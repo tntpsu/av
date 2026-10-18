@@ -9,7 +9,12 @@ Automatically detects problematic frames in recordings:
 - Heading jumps
 """
 
+import logging
 import numpy as np
+
+# Speed limiters retired in trajectory.speed_owner_mode == unified_profile (T-SPEED-OWNER-CONSOLIDATION P2)
+RETIRED_SPEED_LIMITERS = ('comfort', 'preview', 'horizon', 'curve_cap', 'guardrail')
+logger = logging.getLogger(__name__)
 import h5py
 import json
 import sys
@@ -128,6 +133,7 @@ def build_causal_timeline(issues: List[Dict], failure_frame: Optional[int] = Non
         "regime_budget_exceeded": "control",
         "velocity_profile_overspeed": "control",
         "velocity_profile_underspeed": "trajectory",
+        "non_owner_limiter_binding": "trajectory",
         "high_lateral_error": "downstream",
         "out_of_lane": "downstream",
         "emergency_stop": "downstream",
@@ -4045,6 +4051,43 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                             "duration": underspeed_count,
                             "max_deficit_mps": max_deficit,
                         })
+
+            # 12b. SPEED OWNER DRIFT (T-SPEED-OWNER-CONSOLIDATION P2, 2026-10-18)
+            # In trajectory.speed_owner_mode == unified_profile the velocity profile (plus the posted limit,
+            # the planner ramp, ACC and the feasibility backstop) is the ONLY speed owner; the comfort governor,
+            # curve preview, horizon guardrail, curve cap and the flat curve-intent guardrail are retired proxies.
+            # Any frame where one of them still binds means a retired limiter leaked back into the chain.
+            # Mode is read from the recording's own snapshot (legacy_chain recordings bind those limiters by design).
+            if 'control/speed_owner_binding' in f and has_vehicle:
+                try:
+                    _owner_mode = None
+                    if 'meta/runtime_config_json' in f:
+                        _snap = json.loads(f['meta/runtime_config_json'][0])
+                        _owner_mode = (_snap.get('trajectory', {}) or {}).get('speed_owner_mode')
+                    _ob_ds = f['control/speed_owner_binding']
+                    if _owner_mode == 'unified_profile' and _ob_ds.shape[0] >= num_frames and num_frames > 0:
+                        _ob = np.array([x.decode() if isinstance(x, bytes) else str(x) for x in _ob_ds[:num_frames]])
+                        _v = np.array(f['vehicle/speed'][:num_frames], dtype=np.float64)
+                        _retired = np.isin(_ob, RETIRED_SPEED_LIMITERS) & (_v > 1.0)
+                        _cnt = int(np.sum(_retired))
+                        if _cnt >= 3:
+                            _idx = np.where(_retired)[0]
+                            _names, _n = np.unique(_ob[_retired], return_counts=True)
+                            issues.append({
+                                "frame": int(_idx[0]),
+                                "end_frame": int(_idx[-1]),
+                                "type": "non_owner_limiter_binding",
+                                "severity": "high" if _cnt > 0.05 * num_frames else "medium",
+                                "description": (
+                                    f"unified_profile mode but a retired speed limiter owns the target on {_cnt} moving frame(s): "
+                                    + ", ".join(f"{a}={int(b)}" for a, b in zip(_names, _n))
+                                    + ". The profile must be the only curve-speed owner (control/speed_governor.py compute_target_speed)."
+                                ),
+                                "duration": _cnt,
+                                "retired_limiters": {str(a): int(b) for a, b in zip(_names, _n)},
+                            })
+                except Exception as _exc:  # diagnostics never break the detector
+                    logger.debug("speed owner drift check skipped: %s", _exc)
 
             # === Lateral-error recovery term diagnostics ===
             # Design ref: project_recovery_mode_post_limiter.md

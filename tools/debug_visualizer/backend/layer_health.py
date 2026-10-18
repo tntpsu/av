@@ -9,6 +9,8 @@ normalized signals, clamped to [0, 1]. No ML required.
 """
 
 from __future__ import annotations
+import json
+from typing import Optional
 from pathlib import Path
 import sys
 import numpy as np
@@ -50,6 +52,7 @@ class LayerHealthAnalyzer:
     def __init__(self, recording_path: Path) -> None:
         self.path = recording_path
         self.longitudinal_max_accel, self.longitudinal_max_decel = self._load_longitudinal_limits()
+        self._speed_owner_mode: Optional[str] = None   # read once per file in compute()
 
     def compute(self) -> dict:
         """
@@ -58,6 +61,7 @@ class LayerHealthAnalyzer:
         """
         with h5py.File(self.path, 'r') as f:
             n_frames = self._frame_count(f)
+            self._speed_owner_mode = self._read_speed_owner_mode(f)
             has_acc = "vehicle/acc_active" in f
             frames = []
             for i in range(n_frames):
@@ -345,6 +349,13 @@ class LayerHealthAnalyzer:
                 elif overshoot > 0.5:
                     flags.append("velocity_profile_margin_low")
 
+        # Speed owner drift (T-SPEED-OWNER-CONSOLIDATION P2): in unified_profile a retired limiter must never bind
+        if self._speed_owner_mode == "unified_profile":
+            _owner = self._string(f, "control/speed_owner_binding", i)
+            if _owner in ("comfort", "preview", "horizon", "curve_cap", "guardrail"):
+                score -= 0.10
+                flags.append("non_owner_limiter_binding")
+
         return {"score": max(0.0, min(1.0, score)), "flags": flags}
 
     def _score_acc(self, f: h5py.File, i: int) -> dict:
@@ -400,6 +411,24 @@ class LayerHealthAnalyzer:
         return {"score": max(0.0, min(1.0, score)), "flags": flags}
 
     # ── Helpers ───────────────────────────────────────────────────────────────
+
+    def _read_speed_owner_mode(self, f: h5py.File) -> Optional[str]:
+        """trajectory.speed_owner_mode from the recording's own snapshot (None when the snapshot predates the key)."""
+        try:
+            if "meta/runtime_config_json" in f:
+                return (json.loads(f["meta/runtime_config_json"][0]).get("trajectory", {}) or {}).get("speed_owner_mode")
+        except Exception:
+            return None
+        return None
+
+    def _string(self, f: h5py.File, path: str, i: int, default: str = "") -> str:
+        if path not in f:
+            return default
+        try:
+            v = f[path][i]
+            return v.decode() if isinstance(v, bytes) else str(v)
+        except (IndexError, ValueError):
+            return default
 
     def _scalar(self, f: h5py.File, path: str, i: int, default: float = 0.0) -> float:
         """Safely read scalar at index i from an HDF5 dataset."""

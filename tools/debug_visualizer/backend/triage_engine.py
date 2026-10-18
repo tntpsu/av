@@ -8,6 +8,7 @@ Pattern library: maps (signal conditions) → (code pointer, config lever, fix h
 """
 
 from __future__ import annotations
+import json
 from dataclasses import dataclass
 from pathlib import Path
 import numpy as np
@@ -275,6 +276,15 @@ PATTERNS = [
         "config_lever": "trajectory.velocity_profiler.shadow_mode",
         "fix_hint": "Vehicle braking too early or too hard relative to profile. If shadow_mode=true, legacy chain may conflict with profile.",
         "check": lambda m: m.get("velocity_profile_underspeed_rate", 0) > 0.03,
+    },
+    {
+        "id": "non_owner_limiter_binding",
+        "name": "Speed owner drift: a retired limiter binds in unified_profile mode (>0.5% moving frames)",
+        "severity": "instability",
+        "code_pointer": "control/speed_governor.py:SpeedGovernor.compute_target_speed() [unified_profile short-circuits]",
+        "config_lever": "trajectory.speed_owner_mode (kill-switch: legacy_chain)",
+        "fix_hint": "In unified_profile the profile/limit/planner-ramp/ACC/backstop are the only owners. A comfort/preview/horizon/curve_cap/guardrail binding means a bypass is incomplete - fix the short-circuit, never re-tune the retired limiter.",
+        "check": lambda m: m.get("non_owner_limiter_binding_rate", 0) > 0.005,
     },
     # Frenet-frame MPC reference (greedy-swimming-naur.md Phase E)
     {
@@ -1063,6 +1073,10 @@ class TriageEngine:
     def _extract_aggregate_metrics(self) -> dict:
         """Read HDF5 and compute aggregate metrics needed by pattern checks."""
         m: dict = {}
+        # T-TRIAGE-SUMMARY-SCOPE (2026-10-18): the wrong_target / ego_lane contract rates below read a drive-summary
+        # dict that was never wired into this method (NameError on every recording with local_curve_reference fields
+        # since 73e3b91, 2026-04-19 — the whole triage was unavailable for them). Empty until the summary is passed in.
+        summary: dict = {}
         with h5py.File(self.path, 'r') as f:
             def arr(key):
                 if key not in f:
@@ -1071,6 +1085,23 @@ class TriageEngine:
 
             n = self._frame_count(f)
             m["total_frames"] = n
+
+            # Speed owner drift (T-SPEED-OWNER-CONSOLIDATION P2): only meaningful in unified_profile mode
+            try:
+                _owner_mode = None
+                if "meta/runtime_config_json" in f:
+                    _owner_mode = (json.loads(f["meta/runtime_config_json"][0]).get("trajectory", {}) or {}).get("speed_owner_mode")
+                m["speed_owner_mode"] = _owner_mode or "unknown"
+                if _owner_mode == "unified_profile" and "control/speed_owner_binding" in f:
+                    _ob = np.array([x.decode() if isinstance(x, bytes) else str(x) for x in f["control/speed_owner_binding"][:n]])
+                    _v = arr("vehicle/speed")
+                    if _v is not None and len(_ob) == len(_v[:n]):
+                        _mv = _v[:n] > 1.0
+                        if np.any(_mv):
+                            m["non_owner_limiter_binding_rate"] = float(np.mean(np.isin(_ob[_mv], ("comfort", "preview", "horizon", "curve_cap", "guardrail"))))
+            except Exception:
+                pass
+
 
             # Perception
             conf = arr("perception/confidence")
@@ -1776,7 +1807,7 @@ class TriageEngine:
                             len(small_offset),
                             len(poor_perception),
                             len(fallback_mask),
-                            len(curve_local_state_arr),
+                            len(curve_local_state),
                         )
                         local_ref_active = np.asarray(local_ref_active_arr[:active_len], dtype=np.float64) > 0.5
                         preserve_weight = np.asarray(
@@ -1791,7 +1822,7 @@ class TriageEngine:
                         active_fallback = fallback_mask[:active_len]
                         local_active = np.array(
                             [
-                                curve_local_state_arr[i] in {"ENTRY", "COMMIT"}
+                                curve_local_state[i] in {"ENTRY", "COMMIT"}
                                 for i in range(active_len)
                             ],
                             dtype=bool,
@@ -2171,6 +2202,7 @@ class TriageEngine:
             "nmpc_low_speed_fallback": "nmpc_low_speed_fallback_rate",
             "velocity_profile_overspeed": "velocity_profile_overspeed_rate",
             "velocity_profile_underspeed": "velocity_profile_underspeed_rate",
+            "non_owner_limiter_binding": "non_owner_limiter_binding_rate",
         }
         for pat in PATTERNS:
             try:
