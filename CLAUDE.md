@@ -89,6 +89,12 @@ work on a missing `TESTS.md`.
 - **Lateral mode:** LMPC default; **Stanley on tight curves** (map κ ≥ 0.015, PROMOTED 2026-10-16, option B); Pure Pursuit is the solver-failure fallback only; low-speed Stanley < 2 m/s
 - **PID pipeline:** Bypassed in PP mode (S1-M35)
 - **Target speed:** 12.0 m/s
+- **Speed owner (PROMOTED 2026-10-18, T-SPEED-OWNER-CONSOLIDATION P2):** `trajectory.speed_owner_mode: unified_profile` at
+  `lateral_accel_budget_g: 0.08` — the velocity profile is the only curve-speed owner; comfort governor, curve preview, horizon
+  guardrail, curve cap, the 7 m/s curve-intent guardrail and the −0.2 planner bias are retired (`legacy_chain` is the kill-switch).
+  Behaviour-preserving at 0.08 g (±0.4 overall on all six tracks, hill Control 94 → 100). The budget staircase stopped at 0.12 g on
+  hill's LMPC speed margin (R100 ≥ 10 m/s) — do not raise the budget until that, the Stanley R40 error-vs-speed and
+  T-LONG-ARC-SPEED-SHORTFALL are fixed. Owner per frame: `control/speed_owner_binding`. See architecture.md "Speed owner".
 - **Tight-curve lateral (PROMOTED 2026-10-16, option B):** classical Stanley takes PP's slot on map κ ≥ 0.015 at all speeds ≤ 20 m/s
   (`control.regime.stanley_tight_curve_routing`); its law fixes live under `control.lateral.stanley_*` (source-aware
   sign, `radians` units, `gt_path_tangent` heading, `map_horizon` FF with 0.35 s lag-preview, `radians_speed_map` steer-command interface fed by

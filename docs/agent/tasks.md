@@ -1,10 +1,35 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-10-15 (tight-curve research complete; Stanley promotion pending)
+**Last updated:** 2026-10-18 (speed-owner consolidation P2: unified owner PROMOTED at 0.08 g; staircase stopped at 0.12 g)
 
 ---
 
 ## Queued — pick up next
+
+### T-LONG-ARC-SPEED-SHORTFALL — the car holds ~0.2–0.7 m/s under the profile on every arc (2026-10-18, FILED from the staircase)
+
+Visible only now that the speed owner asks for more: in `unified_profile` the profile owns the arc frames and
+commands 4.20 m/s on hairpin_15's R13 at 0.12 g, yet the car holds 3.51 (same as at 0.08 g, where the target was
+3.43). `throttle_before_limits == throttle == 0.16` — nothing clips; `longitudinal_accel_cmd_raw` is 0.19 m/s² for a
+0.69 m/s error = `control.longitudinal.kp 0.25 × error`, `ki 0.02` closes it at ~0.02 m/s² per second. The same
+shortfall is 0.18 m/s on s_loop (5.42 vs 5.60 at 0.08 g; 6.65 vs 6.86 at 0.12 g). Unity applies no
+steering-dependent torque (`CarController.cs` motorTorque = throttle × 1500), so the gap is the controller's
+steady-state error against cornering/rolling resistance, not a limiter. Not a speed-owner issue — the owner is
+right — but it caps what the staircase can buy on tight arcs. Fix candidates (named mechanism, not tuning): a
+feed-forward term from the profile's own a_lon (the profile knows the required acceleration) or an integral
+with authority; verify first with the recorded `longitudinal_accel_cmd_raw` vs measured accel on the arc frames.
+Skill: `/diagnose hairpin_15` on the 0.12 g recordings, then `/plan-feature`.
+
+### T-TRIAGE-SUMMARY-SCOPE — the triage engine crashed on every current recording (2026-10-18, PATCHED to run; wiring still open)
+
+`tools/debug_visualizer/backend/triage_engine.py::_extract_aggregate_metrics` raised `NameError` on every
+recording that carries the local-curve-reference fields: `curve_local_state_arr` (defined as `curve_local_state`,
+fixed) and `summary` (a drive-summary dict that was never passed into the method; since 73e3b91, 2026-04-19).
+Patched to `summary = {}` so the engine runs again — the two rates `wrong_target_straight_reference_drift_rate`
+and `ego_lane_contract_invalid_rate` are therefore 0 until the summary is wired in. Also found:
+`velocity_profile_overspeed_rate` / `velocity_profile_underspeed_rate` are checked by two patterns but computed
+nowhere, so those patterns have never fired. Covered by `tests/test_speed_owner_diagnostics.py` only for the
+new owner-drift pattern; the other three need a synthetic-recording test each. Skill: `/instrument`.
 
 ### T-SAFETY-ESTOP-FRAME — the GT lane-boundary e-stop tests a LOOKAHEAD quantity against an at-car margin (2026-10-15, FIX LANDED, live A/B in progress)
 
@@ -103,6 +128,15 @@ regression" that vanished entirely at a 0.05 m/s² dead-band:
 Proposed `db = 0.10 m/s²`. Scoring change — needs baseline re-freeze.
 
 ### T-SPEED-OWNER-CONSOLIDATION — one owner for the longitudinal command (2026-10-11, DESIGN NOTE)
+
+**P2 status (2026-10-18, journal #67/#68 — plan `~/.claude/plans/eventual-brewing-platypus.md`):** `trajectory.speed_owner_mode`
+(`legacy_chain` default | `unified_profile`) implemented with `control/speed_owner_binding`, snapshot keys, §28b analysis,
+`non_owner_limiter_binding` detector/pattern/flag and tests. Phase 1 (unified at 0.08 g, 18 runs) is behaviour-preserving:
+±0.4 overall on all six, Safety 100, OOL 0, hill Control 94 → 100; hairpin Traj 95.0 → 93.6 and mixed Control 98.2 → 96.1 are
+the retired −0.2 bias. Staircase step 0.12 g (18 runs): s_loop 94.6 → 97.9 (SC 48 → 96, Traj 94.8), hill 97.8 → 98.2 (SC 88 → 100,
+**Control 92.6 — gate FAIL, −1.6**), hairpin 97.3 (Traj 92.2, arc speed unchanged), others flat → **staircase stopped at
+0.12; 0.16/0.20 not run.** Binders: hill LMPC margin on R100 ≥ 10 m/s (reopen T-LATERAL-LMPC-SPEED-MARGIN for hill),
+Stanley R40 error-vs-speed, T-LONG-ARC-SPEED-SHORTFALL. **PROMOTED 2026-10-18 17:00:** `unified_profile` at 0.08 g in production (`legacy_chain` = kill-switch); 0.12 g after the binders.
 
 `docs/plans/speed-owner-consolidation-plan.md`. Five owners (target+map limit, comfort governor,
 velocity profile, preview/curve-cap/backstop, planner, IDM→two accel paths) carry five lateral-accel

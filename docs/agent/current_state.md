@@ -1,7 +1,25 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-10-15 (tight-curve research: Stanley promotion pending regression)
+**Last updated:** 2026-10-18 (speed-owner consolidation P2: unified speed owner PROMOTED at 0.08 g; staircase stopped at 0.12 g on hill LMPC margin)
 **Current milestone:** S2-M1 — **1 of 6 tracks meets the all-layers-≥95 bar (highway_65) as of 2026-10-11**, after the scorer started measuring at-car lateral error (09-28), the real clock (10-05) and speed compliance (10-11). The "5 of 5" of early October was the lookahead frame and a scorer with no task-completion term. ACC emergency brake authority restored on G2 (885 → 2 e-stops, 99.8% reduction) via plan `acc-idm-accel-plumbing.md`. Frenet-frame MPC reference remains in shadow-mode.
+
+
+## Speed-owner consolidation P2 — 2026-10-18 (unified owner PROMOTED at 0.08 g; staircase stopped at 0.12 g)
+
+**Headline:** `trajectory.speed_owner_mode: unified_profile` (velocity profile as the ONLY curve-speed owner; comfort /
+preview / horizon / curve-cap / curve-intent guardrail / −0.2 planner bias retired) reproduces today's scores at 0.08 g
+on all six tracks (±0.4 overall, Safety 100, OOL 0, 18 runs) and lifts hill Control 94 → 100. One budget step to
+0.12 g buys s_loop 94.6 → 97.9 (SpeedCompliance 48 → 96) and hill 97.8 → 98.2 (SC 88 → 100) but fails the step gate on
+hill Control (92.6; LMPC on R100 at 10.7 m/s) and pushes s_loop Traj to 94.8 and hairpin Traj to 92.2 — so the
+staircase stopped there (journal #67/#68; architecture.md "Speed owner"). **PROMOTED 2026-10-18:** production runs `unified_profile` at 0.08 g (`legacy_chain` = kill-switch). 0.12 g is held until the
+three named binders are fixed: hill LMPC speed margin, Stanley R40 error-vs-speed, longitudinal PI shortfall on arcs
+(T-LONG-ARC-SPEED-SHORTFALL — the hairpin arc holds 3.5 m/s against a 4.2 m/s profile).
+
+**Measurement, separately:** the first four unified recordings had all speed-governor / profile fields at 0.00 — the
+recorder's resize list was missing the new `control/speed_owner_binding` (fixed 16:00; memory
+`feedback_recorder_six_location_resize_list`); the runtime snapshot now records `lateral_accel_budget_g` and
+`speed_owner_mode`; the triage engine had crashed on every current recording since April (T-TRIAGE-SUMMARY-SCOPE,
+patched to run). Full suite 2820 passed (one known contention-flaky LMPC symmetry test passes in isolation).
 
 
 ## Tight-curve controller research — 2026-10-15 (funded; Phases 0–1e complete, regression running)

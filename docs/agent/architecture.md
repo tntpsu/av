@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-10-12
+**Last updated:** 2026-10-18
 
 ---
 
@@ -534,3 +534,46 @@ is recorded per frame as `control/stanley_max_steer_rad_used` so an A/B arm can 
 `model_dump()`), orchestrator state dict, recorder (6-location pattern) — and a static check on a recording.
 Follow-ups: T-STEER-INTERFACE-PP-LMPC (PP's `np.radians(30.0)` at two sites; the LMPC actuator ratio),
 T-STANLEY-ENTRY-SATURATION (23 % of hairpin entry frames at the 0.7 clip, untouched by the interface).
+
+## Speed owner (2026-10-18, T-SPEED-OWNER-CONSOLIDATION P2)
+
+One quantity — the curve speed from a lateral-acceleration budget — was approximated by six budgets and a chain of
+limiters (comfort governor 0.20 g, curve-cap peak 0.26 g, dynamic-curve comfort 0.18/0.25 g, profiler key 0.05 g
+overridden, regime 1.5 m/s², a flat 7 m/s curve-intent guardrail, the −0.2 m/s `speed_planner.speed_limit_bias`,
+`speed_limit_preview_*`). The recorded `speed_governor_active_limiter` showed who actually bound on the 10-17 production
+runs: planner (profile − 0.2 bias) 86–100 % of moving frames, governor preview 5–11 % at curve entries, profile 1–3 %,
+comfort / curve_cap 0 %.
+
+`trajectory.speed_owner_mode: legacy_chain | unified_profile` (dataclass default legacy_chain = kill-switch; **production `unified_profile` since 2026-10-18**). In
+`unified_profile` `SpeedGovernor.compute_target_speed` short-circuits comfort, preview, horizon and curve cap, the
+orchestrator skips the curve-intent guardrail, and the planner bias is 0; the velocity profile
+(`trajectory/velocity_profiler.py`, 3-pass v(s) from the track geometry, ONE budget `trajectory.lateral_accel_budget_g`),
+the posted limit, the planner's jerk-limited ramp, ACC (`rebuild_with_constraint`) and the feasibility backstop are the
+only owners. Recorded per frame: `control/speed_owner_binding` ∈ {profile, target_limit, planner, acc, feasibility_backstop,
+guardrail, comfort, preview, horizon, curve_cap}; the runtime snapshot carries `trajectory.lateral_accel_budget_g` and
+`speed_owner_mode`. Diagnostics: issue `non_owner_limiter_binding`, triage pattern of the same name, layer-health flag
+(all three read the mode from the recording's snapshot, legacy recordings are never flagged);
+`analyze_drive_overall.py` §28b "SPEED OWNER" (binding %, profile − final, κ·v² P95). Tests:
+`tests/test_speed_governor.py::TestUnifiedProfileOwnerMode`, `tests/test_speed_owner_diagnostics.py`.
+
+**Measured (journal #67/#68).** Phase 1, unified at 0.08 g, 18 runs: every track within ±0.4 overall of the legacy
+references, Safety 100, OOL 0; hill Control 94 → 100 (the legacy preview braked mid-curve and tripped the
+oscillation-growth metric); hairpin Traj 95.0 → 93.6 and mixed Control 98.2 → 96.1 are the retired −0.2 bias. The April
+"replacing preview/curve_cap costs 97 → 79" result did not recur — the 10-15..17 Stanley / curvature-sign fixes removed
+the lateral loop's dependence on those limiters' side effects. Staircase step 0.12 g (18 runs): s_loop 94.6 → 97.9
+(SpeedCompliance 48 → 96, Traj 96.8 → 94.8), hill 97.8 → 98.2 (SC 88 → 100, Control 94.2 → 92.6), hairpin 98.0 → 97.3
+(Traj 92.2, arc speed unchanged), mixed / highway / sweeping unchanged; κ·v² P95 ≤ 1.4 m/s² everywhere (gate 3.0).
+**Step gate failed on hill Control (−1.6 vs −1.0 allowed) → staircase stopped at 0.12; 0.16 / 0.20 not run.** The
+binders are controller ceilings, not speed-chain items: (1) LMPC on hill's R100 arcs at 10.7 m/s — at-car RMS 0.05 →
+0.07–0.10 m, max 0.19, 0.5–1.4 Hz, growing through the arc (the lightly damped mode of T-LATERAL-LMPC-SPEED-MARGIN, closed
+for mixed R200 but binding on hill); (2) Stanley at-car error on R40 grows 0.075 → 0.123 m from 5.4 to 6.7 m/s; (3) the
+longitudinal PI (kp 0.25, ki 0.02) holds 0.2–0.7 m/s under the profile on arcs (T-LONG-ARC-SPEED-SHORTFALL — hairpin
+cannot use any budget increase). `unified_profile` at 0.08 g was PROMOTED 2026-10-18; a budget step is a user decision after the binders; the staircase
+resumes with `BUDGET=0.12 staircase.sh` once a binder is fixed.
+
+**Rules.** The arm of a budget A/B is asserted from the recording: snapshot keys AND recorded profile speed on the arcs
+(= ref_0.08 · √(b/0.08); the profiler's R is the track's nominal radius — hairpin_15 → 3.43 m/s, while GT lane-centre
+curvature reads R13). A run that drives under the profile on an arc is a longitudinal-controller question
+(`longitudinal_accel_cmd_raw` vs error), never a speed-chain one. Never add another budget or limiter: a new constraint
+goes into the profile's inputs (a_lat budget, a_lon_accel / a_lon_brake) or into ACC's constraint rebuild.
+
