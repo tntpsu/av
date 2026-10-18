@@ -568,5 +568,53 @@
     "prevention": "Controllers command physical angles; one interface converts them with the plant's declared map read per frame (never a fitted constant). Any new Unity field needs four hops (C# struct, bridge Pydantic model, orchestrator dict, recorder) and a static check on a recording.",
     "detection_method": "journal #58 two-speed gain asymmetry -> CarController.cs Lerp -> recorded actual/input ratio by speed bin; snapshot/_used-asserted A/B",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-10-18",
+    "commit_summary": "4e8b490 promote unified_profile speed owner at 0.08 g; record control/speed_owner_binding",
+    "issue": "Six lateral-accel budgets and a limiter chain (comfort governor, preview, horizon, curve cap, 7 m/s guardrail, -0.2 planner bias) approximated one quantity, the curve speed; the recorded active limiter showed the planner binding 86-100 % of frames and comfort/curve-cap never.",
+    "deduction_eliminated": "hill Control 94 -> 100 at 0.08 g (legacy preview braked mid-curve, tripping oscillation-growth); s_loop SpeedCompliance 48.5 -> 53; enables the budget staircase (0.12 g: s_loop 94.6 -> 97.9, hill 97.8 -> 98.2, held on the hill LMPC margin)",
+    "tracks_affected": [
+      "s_loop",
+      "hill_highway",
+      "hairpin_15",
+      "mixed_radius"
+    ],
+    "root_cause": "Proxy stacking: each limiter was added as a post-hoc clamp when the lateral controllers could not track faster curves; the profile (the physics owner) was kept additive because replacing the chain in April regressed 97 -> 79 - a lateral dependence that the 10-15..17 Stanley/curvature-sign fixes removed.",
+    "process_stage": "design",
+    "process_sub": "design/proxy-approximation",
+    "prevention": "One owner per physical quantity, recorded per frame (speed_owner_binding) so a new limiter cannot bind silently; detector non_owner_limiter_binding; measure which limiter binds (recorded field) before touching a speed chain.",
+    "detection_method": "recorded speed_governor_active_limiter distribution on production recordings (Phase 0 of the plan)",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-10-18",
+    "commit_summary": "5ffee19 triage engine runs again on current recordings",
+    "issue": "TriageEngine._extract_aggregate_metrics raised NameError on every recording with local-curve-reference fields (curve_local_state_arr undefined; summary dict never passed) since 73e3b91 (2026-04-19) - /diagnose's triage step was unavailable for six months without anyone noticing; two velocity_profile patterns also check rates that are computed nowhere.",
+    "deduction_eliminated": "none (tooling)",
+    "tracks_affected": [
+      "all"
+    ],
+    "root_cause": "Feature commit added metric code referencing variables from another scope; no test ran the engine on a recording that carried the new fields; the callers swallowed the exception.",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "Every diagnostic backend gets a synthetic-recording smoke test that runs the full metric extraction with the current field set; callers must log, not swallow, backend exceptions.",
+    "detection_method": "manual - ran the new owner-drift detector on a real recording",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-10-18",
+    "commit_summary": "4e8b490 runtime snapshot carries trajectory.lateral_accel_budget_g and speed_owner_mode",
+    "issue": "The plan assumed the A/B arm (budget) could be asserted from meta/runtime_config_json; the snapshot selected keys and carried only the overridden profiler budget, so a budget A/B had no recorded arm.",
+    "deduction_eliminated": "none (measurement)",
+    "tracks_affected": [
+      "all"
+    ],
+    "root_cause": "Snapshot is an allow-list built per key; new owner keys were added to the governor without extending it.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-trace",
+    "prevention": "When adding a config key that defines an experiment arm, add it to the recorder snapshot in the same change and assert it in the scorer; fall back to a behavioural signature (recorded profile speed = ref * sqrt(b/0.08)).",
+    "detection_method": "scorer ARM MISMATCH on every recording",
+    "detection_delay_iterations": 1
   }
 ]
