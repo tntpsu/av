@@ -7472,6 +7472,7 @@ class AVStack:
         )
         if (
             bool(self.trajectory_config.get("curve_intent_speed_guardrail_enabled", True))
+            and str(self.trajectory_config.get("speed_owner_mode", "legacy_chain")) != "unified_profile"   # retired proxy in unified mode
             and not curve_cap_authority_active
         ):
             confidence_low = (
@@ -7578,6 +7579,13 @@ class AVStack:
             'curve_cap_margin_mps': gov_output.curve_cap_margin_mps,
             'curve_cap_shadow_mode': bool(self.speed_governor.config.curve_cap_shadow_mode),
             'speed_governor_active_limiter_code': gov_output.active_limiter_code,
+            # Speed owner binding this frame (T-SPEED-OWNER-CONSOLIDATION P2): which term set target_speed_final.
+            'speed_owner_binding': (
+                'guardrail' if curve_intent_speed_guardrail_active
+                else (gov_output.active_limiter if gov_output.active_limiter not in (None, '', 'none')
+                      else ('planner_ramp' if (gov_output.planned_speed is not None and float(gov_output.planned_speed) < float(gov_output.target_speed) - 0.05)
+                            else 'target_limit'))),
+            'speed_owner_mode': str(self.trajectory_config.get('speed_owner_mode', 'legacy_chain')),
             'speed_governor_cap_tracking_active': gov_output.cap_tracking_active,
             'speed_governor_cap_tracking_error_mps': gov_output.cap_tracking_error_mps,
             'speed_governor_cap_tracking_mode': gov_output.cap_tracking_mode,
@@ -8795,6 +8803,7 @@ class AVStack:
                 control_command['target_speed_slew_active'] = target_speed_slew_active
                 control_command['target_speed_ramp_active'] = target_speed_ramp_active
                 control_command['speed_governor_active_limiter'] = gov_output.active_limiter
+                control_command['speed_owner_binding'] = str(gov.get('speed_owner_binding', 'none') or 'none')   # T-SPEED-OWNER-CONSOLIDATION P2
                 control_command['speed_governor_active_limiter_code'] = (
                     speed_governor_active_limiter_code
                 )
@@ -12288,6 +12297,7 @@ class AVStack:
             teleport_expected_motion_m=control_command.get('teleport_expected_motion_m'),
             teleport_motion_ratio=control_command.get('teleport_motion_ratio'),
             speed_governor_active_limiter=control_command.get('speed_governor_active_limiter', 'none'),
+            speed_owner_binding=str(control_command.get('speed_owner_binding', 'none') or 'none'),
             speed_governor_active_limiter_code=control_command.get(
                 'speed_governor_active_limiter_code', 0
             ),

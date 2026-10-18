@@ -794,3 +794,66 @@ class TestFeasibilityBackstop:
         )
         assert out.feasibility_backstop_active is False
         assert out.active_limiter != "feasibility_backstop"
+
+
+class TestUnifiedProfileOwnerMode:
+    """T-SPEED-OWNER-CONSOLIDATION P2 (2026-10-18): in `speed_owner_mode: unified_profile` the velocity profile is the only
+    curve-speed owner — comfort governor, preview, horizon guardrail and curve cap are bypassed and the planner's
+    speed_limit_bias is 0; the feasibility backstop and the jerk-limited planner ramp remain. legacy_chain is bit-exact."""
+
+    @staticmethod
+    def _gov(mode, **kw):
+        gov = _make_governor(**kw)
+        gov.config.speed_owner_mode = mode     # the helper forwards only a fixed set of keys
+        return gov
+
+    def _run(self, gov, profile_speed, curvature=0.025, preview_curvature=0.025, n=400):
+        """Closed loop on speed: the governor's target_speed is the jerk-limited planner output relative to the current
+        speed, so the current speed follows it; after n frames the ramp has converged to the upstream limiter target."""
+        out = None; v = 5.0
+        for i in range(n):
+            out = gov.compute_target_speed(track_speed_limit=12.0, curvature=curvature, preview_curvature=preview_curvature,
+                                           perception_horizon_m=8.0, current_speed=v, timestamp=i * 0.05,
+                                           confidence=0.9, distance_to_curve=10.0,
+                                           profile_speed=profile_speed, profile_shadow_mode=False)
+            v = float(out.target_speed)
+        return out
+
+    def test_unified_target_is_min_of_limit_and_profile(self):
+        gov = self._gov("unified_profile", max_lat_accel_g=0.05)   # comfort at 0.05 g would bind at 4.4 m/s on R40
+        out = self._run(gov, profile_speed=8.9)
+        assert out.target_speed == pytest.approx(8.9, abs=0.05)          # converged to the profile, no bias
+        assert out.active_limiter in ("profile", "planner")
+
+    def test_legacy_lets_the_comfort_governor_bind_below_the_profile(self):
+        gov = self._gov("legacy_chain", max_lat_accel_g=0.05)
+        out = self._run(gov, profile_speed=8.9)
+        assert out.target_speed < 8.9 - 0.5 and out.active_limiter in ("comfort", "preview", "planner")
+
+    def test_unified_never_reports_a_retired_limiter(self):
+        gov = self._gov("unified_profile", max_lat_accel_g=0.05, preview_enabled=True, horizon_enabled=True)
+        for prof in (3.0, 5.6, 8.9, 12.0):
+            out = self._run(gov, profile_speed=prof, curvature=0.067, preview_curvature=0.067)
+            assert out.active_limiter in ("profile", "none", "feasibility_backstop", "planner"), out.active_limiter
+
+    def test_unified_planner_target_has_no_bias(self):
+        gov = self._gov("unified_profile")
+        out = self._run(gov, profile_speed=5.6)
+        assert out.target_speed == pytest.approx(5.6, abs=0.05)          # legacy settles at 5.6 − 0.2 (the bias)
+        gov_l = self._gov("legacy_chain", max_lat_accel_g=0.25); gov_l.config.speed_planner_speed_limit_bias = -0.2   # production value (the helper zeroes it)
+        out_l = self._run(gov_l, profile_speed=5.6)
+        assert out_l.target_speed == pytest.approx(5.6 - 0.2, abs=0.05)
+
+    def test_default_mode_is_legacy(self):
+        assert SpeedGovernorConfig().speed_owner_mode == "legacy_chain"
+
+    def test_production_yaml_promotes_unified_profile_at_0p08g(self):
+        """PROMOTED 2026-10-18 (journal #67/#68): the YAML runs unified_profile at the ONE 0.08 g budget; the dataclass default
+        above stays legacy_chain so the kill-switch position is one key away. If this fails, someone flipped production."""
+        import yaml
+        from pathlib import Path
+        cfg = yaml.safe_load(Path(__file__).resolve().parents[1].joinpath("config", "av_stack_config.yaml").read_text())
+        tr = cfg["trajectory"]
+        assert tr["speed_owner_mode"] == "unified_profile"
+        assert abs(float(tr["lateral_accel_budget_g"]) - 0.08) < 1e-9
+        assert tr["lateral_accel_budget_enabled"] is True

@@ -1173,6 +1173,49 @@ def list_recordings():
     print()
 
 
+def _print_speed_owner_section(recording_path):
+    """28b. SPEED OWNER (T-SPEED-OWNER-CONSOLIDATION P2, 2026-10-18) — which term set target_speed_final, report-only."""
+    try:
+        import h5py as _h5, numpy as _np, json as _json
+        with _h5.File(recording_path, 'r') as _f:
+            _v = _np.asarray(_f['vehicle/speed'][:], float); _mv = _v > 1.0
+            _k = _np.abs(_np.asarray(_f['ground_truth/path_curvature'][:], float)) if 'ground_truth/path_curvature' in _f else None
+            _cfg = _json.loads(_f['meta/runtime_config_json'][0]).get('trajectory', {}) if 'meta/runtime_config_json' in _f else {}
+            _own = _f['control/speed_owner_binding'][:] if 'control/speed_owner_binding' in _f else None
+            _prof = _np.asarray(_f['control/velocity_profile_speed_mps'][:], float) if 'control/velocity_profile_speed_mps' in _f else None
+            _tsf = _np.asarray(_f['control/target_speed_final'][:], float) if 'control/target_speed_final' in _f else None
+        print("28b. SPEED OWNER (report-only)")
+        _mode = _cfg.get('speed_owner_mode', 'not in snapshot'); _budget = _cfg.get('lateral_accel_budget_g', None)
+        # the runtime snapshot omits these trajectory keys → infer the budget from the recorded profile on the arcs
+        _inf = None
+        if _prof is not None and _k is not None and len(_prof) == len(_k):
+            _arc = (_k >= 0.01) & _np.isfinite(_prof) & (_prof > 0.5)
+            if _arc.sum() > 20:
+                _inf = float(_np.median(_k[_arc] * _prof[_arc] ** 2) / 9.81)
+        print(f"   Mode: {_mode} | budget: {_budget if _budget is not None else 'not in snapshot'} g" + (f" (inferred from profile on arcs: {_inf:.3f} g)" if _inf is not None else ""))
+        if _own is not None and len(_own) != len(_mv):
+            print(f"   Binding owner: field present but EMPTY ({len(_own)} of {len(_mv)} frames) — recorded before the resize-list fix of 2026-10-18")
+        elif _own is not None and _mv.any():
+            _own = _np.array([x.decode() if isinstance(x, bytes) else str(x) for x in _own])
+            _vals, _cnt = _np.unique(_own[_mv], return_counts=True); _tot = max(1, int(_mv.sum()))
+            print("   Binding owner (moving frames): " + ", ".join(f"{a} {100*c/_tot:.0f}%" for a, c in sorted(zip(_vals, _cnt), key=lambda t: -t[1])))
+            _rp = sum(c for a, c in zip(_vals, _cnt) if a in {'comfort', 'preview', 'horizon', 'curve_cap', 'guardrail'}) / _tot * 100
+            if _cfg.get('speed_owner_mode') == 'unified_profile' and _rp > 0.5:
+                print(f"   ⚠ non_owner_limiter_binding: a retired limiter bound {_rp:.1f}% of frames in unified_profile mode")
+        else:
+            print("   Binding owner: field not recorded (pre-2026-10-18 recording)")
+        if _prof is not None and _tsf is not None and _mv.any():
+            _d = _prof[_mv] - _tsf[_mv]
+            print(f"   Profile − final target: median {_np.nanmedian(_d):+.2f} m/s (p90 {_np.nanpercentile(_d, 90):+.2f})  [legacy bias = +0.20]")
+        if _k is not None and _mv.any():
+            _al = _k * _v * _v
+            print(f"   Lateral accel κ·v²: P95 {_np.percentile(_al[_mv], 95):.2f} m/s², max {_al.max():.2f} m/s²  (comfort gate 3.0)")
+        print()
+    except Exception as _ex:  # report-only; never fail the report
+        print(f"28b. SPEED OWNER: unavailable ({_ex!r})")
+
+
+
 def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failure: bool) -> None:
     """Render a CLI report from the canonical summary contract."""
     if not isinstance(summary, dict) or summary.get("error"):
@@ -2605,6 +2648,7 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
     except Exception as _e:  # never let a report-only metric break the report
         _util = None
     print("28. SPEED UTILISATION (report-only)")
+    _print_speed_owner_section(recording_path)
     print("-" * 80)
     print(format_summary(_util))
     print()
@@ -2615,6 +2659,7 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
     acc_detection_contract = summary.get("acc_detection_contract") or {}
     lead_continuity_contract = summary.get("lead_continuity_contract") or {}
     if acc_health is not None:
+
         print("22. ACC PERFORMANCE")
         print("-" * 80)
         print(f"   ACC Active: {acc_health['acc_active_pct']:.1f}% of frames")

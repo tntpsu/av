@@ -56,6 +56,13 @@ def cap_tracking_mode_code(mode: str) -> int:
 class SpeedGovernorConfig:
     """Configuration for the speed governor."""
 
+    # Speed owner (T-SPEED-OWNER-CONSOLIDATION P2, 2026-10-18). "legacy_chain" = every limiter below runs (comfort →
+    # profile → preview → horizon → curve cap → feasibility backstop → planner with speed_limit_bias). "unified_profile" =
+    # the velocity profile (one lateral-accel budget, backward braking / forward accel passes) is the ONLY curve-speed
+    # owner: comfort, preview, horizon and curve cap are bypassed and the planner bias is 0; the feasibility backstop
+    # (a lateral-capability SAFETY ceiling) and the jerk-limited planner ramp remain. Kill-switch: legacy_chain.
+    speed_owner_mode: str = "legacy_chain"
+
     # Comfort governor
     comfort_governor_max_lat_accel_g: float = 0.20
     # T-SPEED-OWNER-CONSOLIDATION P1 (2026-10-11): when the unified trajectory.lateral_accel_budget_g
@@ -245,7 +252,10 @@ class SpeedGovernor:
         if len(self._curvature_history) > max_history:
             self._curvature_history = self._curvature_history[-max_history:]
         stabilized_curvature = max(self._curvature_history)
+        _unified = str(getattr(self.config, "speed_owner_mode", "legacy_chain")) == "unified_profile"
         comfort_speed = self._compute_comfort_speed(stabilized_curvature)
+        if _unified:
+            comfort_speed = float("inf")   # retired proxy: the profile owns the curve speed
         target = min(target, comfort_speed)
 
         # --- 1b. Velocity profile (additional speed ceiling — does NOT skip
@@ -256,7 +266,7 @@ class SpeedGovernor:
             profile_active_flag = True
 
         # --- 2. Curve preview (always runs — side effects feed curve intent/lookahead) ---
-        preview_speed = self._compute_preview_speed(target, preview_curvature, distance_to_curve)
+        preview_speed = None if _unified else self._compute_preview_speed(target, preview_curvature, distance_to_curve)
         if preview_speed is not None:
             target = min(target, preview_speed)
 
@@ -266,6 +276,8 @@ class SpeedGovernor:
                 target, perception_horizon_m, current_speed, curvature, confidence
             )
         )
+        if _unified:
+            horizon_speed = None   # retired proxy
         if horizon_speed is not None:
             target = min(target, horizon_speed)
 
@@ -284,6 +296,8 @@ class SpeedGovernor:
                 local_curve_reference_active=local_curve_reference_active,
             )
         )
+        if _unified:
+            curve_cap_speed = None; curve_cap_active = False   # retired proxy
         if curve_cap_speed is not None and not self.config.curve_cap_shadow_mode:
             target = min(target, curve_cap_speed)
 
@@ -347,7 +361,7 @@ class SpeedGovernor:
             cap_tracking_ceiling = float(curve_cap_speed)
         cap_tracking_context_active = cap_tracking_ceiling is not None
         if self.speed_planner is not None:
-            planner_target = target + self.config.speed_planner_speed_limit_bias
+            planner_target = target + (0.0 if _unified else self.config.speed_planner_speed_limit_bias)
             planner_target = max(0.0, planner_target)
             ps, pa, pj, pa_flag = self.speed_planner.step(
                 planner_target,
@@ -731,6 +745,7 @@ def build_speed_governor(trajectory_cfg: dict, speed_planner_cfg: dict) -> Speed
     cap_comfort_g = legacy_comfort_g if budget_g is not None else None
 
     gov_config = SpeedGovernorConfig(
+        speed_owner_mode=str(trajectory_cfg.get("speed_owner_mode", "legacy_chain")),
         comfort_governor_max_lat_accel_g=comfort_g,
         curve_cap_comfort_lat_accel_g=cap_comfort_g,
         comfort_governor_min_speed=float(

@@ -187,6 +187,10 @@ class DataRecorder:
                     "local_curve_reference_shadow_promote_blend_floor_full"
                 ),
                 "mpc": dict(trajectory_cfg.get("mpc", {})),
+                # T-SPEED-OWNER-CONSOLIDATION P2 (2026-10-18): the two keys that define the speed owner's arm.
+                # Without them an A/B of the budget could only be asserted from the recorded profile speed.
+                "lateral_accel_budget_g": trajectory_cfg.get("lateral_accel_budget_g"),
+                "speed_owner_mode": trajectory_cfg.get("speed_owner_mode", "legacy_chain"),
                 "velocity_profiler": {
                     k: v for k, v in (trajectory_cfg.get("velocity_profiler", {}) or {}).items()
                     if isinstance(v, (bool, int, float, str, type(None)))
@@ -1933,6 +1937,7 @@ class DataRecorder:
             maxshape=max_shape,
             dtype=h5py.string_dtype(encoding='utf-8', length=32)
         )
+        self.h5_file.create_dataset("control/speed_owner_binding", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8', length=32))
 
         self.h5_file.create_dataset(
             "control/speed_governor_comfort_speed",
@@ -7645,6 +7650,7 @@ class DataRecorder:
         target_speed_ramp_active_list = []
         speed_governor_active_limiter_code_list = []
         speed_governor_active_limiter_list = []
+        speed_owner_binding_list = []
         speed_governor_comfort_speed_list = []
         speed_governor_preview_speed_list = []
         speed_governor_horizon_speed_list = []
@@ -8934,6 +8940,7 @@ class DataRecorder:
             speed_governor_active_limiter_list.append(
                 str(getattr(cc, 'speed_governor_active_limiter', 'none') or 'none')
             )
+            speed_owner_binding_list.append(str(getattr(cc, 'speed_owner_binding', 'none') or 'none'))
             speed_governor_comfort_speed_list.append(
                 getattr(cc, 'speed_governor_comfort_speed', -1.0) or -1.0
             )
@@ -9603,7 +9610,7 @@ class DataRecorder:
                        "reference_velocity_source_code",
                        "target_speed_slew_active", "target_speed_ramp_active",
                        "speed_governor_active_limiter_code",
-                       "speed_governor_active_limiter",
+                       "speed_governor_active_limiter", "speed_owner_binding",
                        "speed_governor_comfort_speed", "speed_governor_preview_speed",
                        "speed_governor_horizon_speed",
                        "speed_governor_curve_cap_speed",
@@ -10579,6 +10586,7 @@ class DataRecorder:
                 speed_governor_active_limiter_list,
                 dtype=h5py.string_dtype(encoding='utf-8', length=32),
             )
+            self.h5_file["control/speed_owner_binding"][current_size:] = np.array(speed_owner_binding_list, dtype=h5py.string_dtype(encoding='utf-8', length=32))
             self.h5_file["control/speed_governor_comfort_speed"][current_size:] = speed_governor_comfort_speed_list
             self.h5_file["control/speed_governor_preview_speed"][current_size:] = speed_governor_preview_speed_list
             self.h5_file["control/speed_governor_horizon_speed"][current_size:] = speed_governor_horizon_speed_list

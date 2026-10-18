@@ -586,6 +586,7 @@ class ControlCommand:
     # Speed governor diagnostics
     speed_governor_active_limiter: str = "none"
     speed_governor_active_limiter_code: int = 0
+    speed_owner_binding: str = "none"  # which term set target_speed_final (guardrail | comfort | profile | preview | horizon | curve_cap | feasibility_backstop | planner_ramp | target_limit)
     speed_governor_comfort_speed: Optional[float] = None
     speed_governor_preview_speed: Optional[float] = None
     speed_governor_horizon_speed: Optional[float] = None

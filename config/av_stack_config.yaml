@@ -893,6 +893,11 @@ trajectory:
   # out-of-lane / e-stop as the guard. The curve cap keeps its own 0.20 / 0.26 g until P2.
   lateral_accel_budget_enabled: true
   lateral_accel_budget_g: 0.08
+  # T-SPEED-OWNER-CONSOLIDATION P2 (2026-10-18). legacy_chain = comfort governor + preview + horizon + curve cap + curve-intent
+  # guardrail + planner bias all run (today the planner binds 86-100 % of frames, preview 5-11 % at entries, the rest never).
+  # unified_profile = the velocity profile (this ONE budget) is the only curve-speed owner; those proxies are bypassed; the
+  # feasibility backstop and the jerk-limited planner ramp remain. Retired-proxy keys below are kept for the kill-switch.
+  speed_owner_mode: unified_profile   # legacy_chain | unified_profile
   velocity_profiler:
     enabled: true                          # master switch for velocity profile
     shadow_mode: false                     # ACTIVE: profile is additional speed ceiling
