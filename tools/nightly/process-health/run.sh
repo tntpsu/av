@@ -21,12 +21,49 @@ mkdir -p "$LOG_DIR"
 
 cd "$REPO" || { echo "FATAL: cannot cd to $REPO" > "$LOG"; exit 1; }
 
+# 2026-11-03 — wrapper guards. Two silent failure modes had been counted as success:
+#   * 7 nights (10-24..10-31) `claude -p` printed "Not logged in · Please run /login",
+#     exit 1, after the Unity preflight had already run (project_cli_auth_blackout_2026-10).
+#   * 5 sessions (10-23 x2, 10-24, 11-01, 11-03) the agent read PROMPT.md as a pasted
+#     document, asked a clarifying question nobody could answer, and exited 0 with the
+#     report untouched (feedback_nightly_prompt_misread_as_task).
+# Exit codes: 3 = not logged in (nothing run), 2 = exit 0 but the report was not written.
+REPORT="$REPO/data/reports/process_health_$DATE.md"
+auth_ok() {
+  local st
+  st=$(claude auth status 2>&1 </dev/null || true)
+  if printf '%s' "$st" | grep -q '"loggedIn": *true'; then
+    echo "auth OK: $(printf '%s' "$st" | grep -oE '"email": *"[^"]*"' | head -1)"
+    return 0
+  fi
+  echo "NOT LOGGED IN — claude auth status returned: $st"
+  echo "Run 'claude auth login' (or /login inside an interactive claude) on the Mac mini. Skipping tonight's run."
+  return 1
+}
+report_mtime() { stat -f %m "$REPORT" 2>/dev/null || echo 0; }
+check_run_did_work() {
+  # The agent's own output is in $LOG by now (the block's redirect).
+  if grep -q 'Not logged in' "$LOG" 2>/dev/null; then
+    echo "claude -p reported it is not logged in — exit 3"
+    EXIT=3
+    return
+  fi
+  if [ "${EXIT:-1}" -eq 0 ] && [ "$(report_mtime)" = "$REPORT_MTIME_BEFORE" ]; then
+    echo "NO WORK DONE — exit 0 but $REPORT was not written (agent asked a clarifying question?) — exit 2"
+    EXIT=2
+  fi
+}
+
 # Compose subject in three tiers:
 #   1. Parse data/reports/process_health_<DATE>.md for the canonical metrics.
 #   2. Grep the log for a `^DATE PROCESS_HEALTH ...` line (legacy fallback).
 #   3. Synthesize from exit code (TIMED OUT / WRAPPER FAILED / complete).
 compose_ph_subject() {
   local exit_code=$1
+  case "$exit_code" in
+    3) echo "av process-health $DATE: NOT LOGGED IN — run 'claude auth login' on the Mac mini"; return ;;
+    2) echo "av process-health $DATE: NO WORK DONE — exit 0 but the report was not written"; return ;;
+  esac
   local report="$REPO/data/reports/process_health_$DATE.md"
   if [ -r "$report" ]; then
     local total top_stage top_pct
@@ -72,20 +109,8 @@ notify_on_exit() {
 }
 trap notify_on_exit EXIT
 
-{
-  echo "=== process-health run start $(date -Iseconds) ==="
-  echo "host:    $(hostname)"
-  echo "pwd:     $(pwd)"
-  echo "claude:  $(command -v claude || echo MISSING)"
-  echo "git head before pull: $(git rev-parse --short HEAD)"
-  echo
-
-  echo "--- git fetch + pull ---"
-  git fetch origin
-  git checkout main
-  git pull --ff-only origin main
-  echo "git head after pull:  $(git rev-parse --short HEAD)"
-  echo
+# Everything after the git pull — Unity preflight (acc-sweep), claude -p, watchdog, retention.
+run_job() {
 
   echo "--- claude -p (model=sonnet-5, budget=\$3, max=${CLAUDE_TIMEOUT}s) ---"
   claude -p \
@@ -115,6 +140,33 @@ trap notify_on_exit EXIT
   EXIT=$?
   kill "$WATCHDOG_PID" 2>/dev/null
   wait "$WATCHDOG_PID" 2>/dev/null
+  echo
+}
+
+{
+  echo "=== process-health run start $(date -Iseconds) ==="
+  echo "host:    $(hostname)"
+  echo "pwd:     $(pwd)"
+  echo "claude:  $(command -v claude || echo MISSING)"
+  echo "git head before pull: $(git rev-parse --short HEAD)"
+  echo
+
+  echo "--- git fetch + pull ---"
+  git fetch origin
+  git checkout main
+  git pull --ff-only origin main
+  echo "git head after pull:  $(git rev-parse --short HEAD)"
+  echo
+
+  echo "--- auth check (claude auth status) — before any Unity or claude -p ---"
+  if auth_ok; then
+    REPORT_MTIME_BEFORE=$(report_mtime)
+    echo
+    run_job
+    check_run_did_work
+  else
+    EXIT=3
+  fi
   echo
 
   echo "=== process-health run end exit=$EXIT $(date -Iseconds) ==="

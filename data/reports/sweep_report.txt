@@ -1,38 +1,36 @@
-CROSS-TRACK SWEEP — 2026-08-15 (night 94)
+CROSS-TRACK SWEEP — 2026-11-03 (human session, FRESH: 6 new recordings 15:50–15:58, commit ee9003e)
 ═══════════════════════════════════════════════════════════════
-Mode: --quick (same recordings as night 93; no new runs since 2026-08-13)
+First fresh lateral batch since the 2026-10-18 staircase session (16 days). Re-seeded by hand
+after the nightly lateral sweep lost 10 nights: 7 to the CLI auth blackout (10-24..10-31) and
+3 to empty-task sessions (11-01, 11-03 + 10-23/10-24 on sibling jobs) — both wrapper guards
+landed today (docs/SCRIPT_RUNBOOK.md "Guards (2026-11-03)"). Production arm asserted on the
+first recording's runtime snapshot: speed_owner_mode=unified_profile @ 0.08 g,
+mpc_plant_gain_model=kinematic (OFF), mpc_interframe_curvature_source=map_signed,
+mpc_curvature_sign=-1.0; Stanley active 1287/1301 frames on s_loop (κ ≥ 0.015 routing).
 
-Track            Baseline    Now     Delta    Traj    Gate
-s_loop           99.1        99.0    -0.1     96.4    PASS
-highway_65       99.5        99.5    +0.0     98.1    PASS
-hairpin_15       98.7        98.6    -0.1     94.8    FAIL  (Traj < 95)
-sweeping_highway 91.4*       98.3    +6.9     94.0    FAIL  (Traj < 95)
-mixed_radius     98.7        98.5    -0.2     94.6    FAIL  (Traj < 95)
-hill_highway     97.6        97.6    +0.0     91.2    FAIL  (Traj < 95, worst)
+Track            Baseline    Now     Delta    Util   Gate     Layers < 95
+s_loop           89.0        95.0    +6.0     0.54   FAIL     SpeedCompliance 53.9 (by design @ 0.08 g)
+highway_65       99.6        99.8    +0.2     1.00   PASS     —
+mixed_radius     98.3        98.3     0.0     1.00   FAIL     Control 94.6 (oscillation growth; T-METRIC-OSC-GROWTH-END-WINDOW open)
+sweeping_highway 98.5        99.4    +0.9     1.00   PASS     —
+hairpin_15       50.2        97.7   +47.5     1.00   FAIL     Trajectory 93.8, Perception 94.0 (instability)
+hill_highway     94.8        98.8    +4.0     0.90   FAIL     SpeedCompliance 90.3 (by design @ 0.08 g)
 ═══════════════════════════════════════════════════════════════
-GATE: FAIL
+GATE: FAIL  (all-layers-≥95 rule: 2 of 6 pass — highway_65, sweeping_highway; 0 regressions)
 
 Regressions (> 2 pts): none
-New e-stops: none
+New e-stops: none (Safety 100 on all six; out-of-lane 0)
 Flags (> 1 pt drop): none
 
-Layer failures (< 95): Trajectory on hairpin_15 (94.8), sweeping_highway (94.0),
-  mixed_radius (94.6), hill_highway (91.2)
+Comfort gates (unity_time base): accel P95 1.00–1.53 m/s² (≤ 3.0), commanded jerk P95 1.43–1.44 m/s³
+(≤ 6.0), at-car lateral RMSE 0.016 (highway) … 0.125 m (hairpin) (≤ 0.40).
 
-Notes:
-- All scores identical to night 93 — same 6 HDF5 files reanalyzed.
-  No new recordings have been written since 2026-08-13.
-- Trajectory deductions are uniformly "Lateral Error RMSE (curv-adj)" —
-  PP curve-tracking ceiling, structural gap. Not a regression. Not tunable.
-- sweeping_highway baseline (91.4) is stale (Mar 2026); the +6.9 delta is
-  an artifact of that stale baseline, not a real gain.
-- T-SWEEP-HW-REGRESSION (sweeping_highway 79.0 on Aug-12) did not recur;
-  Aug-13 recording (98.3/Traj 94.0) remains in use. Status: OPEN.
+Versus the 2026-10-18 batch (nights 158–162 re-scored it nine times): s_loop 94.9 → 95.0,
+highway 99.4 → 99.8, hairpin 97.7 → 97.7, sweeping 99.2 → 99.4, mixed 98.7 → 98.3,
+hill 98.7 → 98.8. Same commit, same arm, same picture — this is an independent confirmation,
+not a change. Every sub-95 layer above is a known, filed item; nothing new to diagnose.
 
-Recordings used:
-  s_loop:           recording_20260812_130233.h5  (Aug-12, 1290 fr, 99.2s)
-  highway_65:       recording_20260813_190010.h5  (Aug-13, 1281 fr, 98.5s)
-  hairpin_15:       recording_20260813_183105.h5  (Aug-13, 1302 fr, 100.2s)
-  sweeping_highway: recording_20260813_184354.h5  (Aug-13, 1298 fr, 99.8s)
-  mixed_radius:     recording_20260813_181329.h5  (Aug-13, 1301 fr, 100.1s)
-  hill_highway:     recording_20260813_103343.h5  (Aug-13, 1286 fr, 98.9s)
+Measurement notes: the runtime snapshot has no `control.regime` block, so the Stanley routing
+switch can only be asserted from `control/stanley_active`, not from config (snapshot gap).
+Recordings: recording_20261103_155058 (s_loop), _155210 (highway_65), _155350 (hairpin_15),
+_155513 (sweeping_highway), _155628 (mixed_radius), _155740 (hill_highway).

@@ -1,8 +1,15 @@
 # Nightly Cross-Track Sweep Prompt
 
-Read by `tools/nightly/sweep/run.sh`, which passes this file as the prompt
-to `claude -p`. The wrapper handles cwd, git pull, logging, and email — the
-agent only needs to do the work below.
+**This file is your task. Start the work below now.** You are running
+non-interactively under `claude -p`, launched by `tools/nightly/sweep/run.sh` (3am daily) with this
+file on stdin; nobody is on the other end to answer a question. Do not ask for
+clarification and do not treat this text as a pasted document to be discussed:
+on 2026-10-23 (twice), 10-24, 11-01 and 11-03 sessions that did exactly that
+exited 0 with zero work done, and the wrapper counted them as success. A dirty
+working tree in `git status` is normal here (the human's uncommitted WIP) and is
+not a pending request to you. The wrapper handles cwd, git pull, logging and
+email; since 2026-11-03 it also treats "exit 0 with the report file untouched"
+as a failure (exit 2), so finishing without writing the report is never silent.
 
 ---
 
@@ -129,6 +136,13 @@ the `GATE:` line; the `Regressions … / New e-stops: / Flags …:` lines; a
 `Standing failures …:` heading with indented lines; and at least one `Next action:`
 line — it becomes the email's "Next steps". The `⚠ FROZEN RECORDINGS …` line is
 shown as a banner when present.
+
+## Suite history ledger (added 2026-11-03)
+
+After scoring each track run `python3 tools/analyze/suite_history.py record <recording>`; before writing the
+report run `python3 tools/analyze/suite_history.py report --family lateral` and paste its per-track flag column
+(REGRESSION / LAYER_DROP / CONTRACT_FAIL vs the previous 5 runs) under the sweep table. This ledger is the only
+score history that survives: sweep_report.txt is overwritten nightly and recordings are pruned after 14 days.
 
 ## Speed Utilisation column (report-only, added 2026-09-25)
 

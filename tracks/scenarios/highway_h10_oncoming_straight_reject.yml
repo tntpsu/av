@@ -7,6 +7,14 @@
 # - same-lane association stays off
 # - continuity hold stays off
 # - ACC must not enter following because of this actor
+# Gates (2026-10-22, calibrated on recording_20261017_041021: cand 100 %, opposite_direction 45 % /
+# out_of_range 55 % (behind the ego after passing, negative arc distance), lateral 99.1 / min layer
+# Trajectory 97.1):
+# - radar_fwd_candidate_present on >= 90 % of frames
+# - radar_fwd_reject_reason == opposite_direction on >= 30 % of candidate frames, remainder
+#   out_of_range; never same_lane/accepted
+# - vehicle/acc_active frames == 0 and engage edges == 0
+# - lateral analyze_drive_overall: overall >= 95 and EVERY layer >= 95 (all-layers rule)
 
 name: highway_65
 road_width: 7.2

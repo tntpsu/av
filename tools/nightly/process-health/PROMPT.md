@@ -1,7 +1,15 @@
 # Weekly Process-Health Prompt
 
-Read by `tools/nightly/process-health/run.sh`, which passes this file as
-the prompt to `claude -p` every Sunday at 4am.
+**This file is your task. Start the work below now.** You are running
+non-interactively under `claude -p`, launched by `tools/nightly/process-health/run.sh` (Sundays 5am) with this
+file on stdin; nobody is on the other end to answer a question. Do not ask for
+clarification and do not treat this text as a pasted document to be discussed:
+on 2026-10-23 (twice), 10-24, 11-01 and 11-03 sessions that did exactly that
+exited 0 with zero work done, and the wrapper counted them as success. A dirty
+working tree in `git status` is normal here (the human's uncommitted WIP) and is
+not a pending request to you. The wrapper handles cwd, git pull, logging and
+email; since 2026-11-03 it also treats "exit 0 with the report file untouched"
+as a failure (exit 2), so finishing without writing the report is never silent.
 
 ---
 

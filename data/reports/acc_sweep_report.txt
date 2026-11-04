@@ -1,142 +1,62 @@
-ACC SCENARIO SWEEP — 2026-08-15  (Night 4 post-blackout)
-Recordings: data/recordings/recording_20260814_*.h5  (age 0.5–0.7 days)
-Step 2.5 disabled: AV_NIGHTLY_NO_FRESH_E2E=1
-Sign-flip note: ceeba44 (2026-08-14) fixed 2.5× sign-flip measurement inflation.
-  Tonight's B-scores are accurate post-fix. Underlying oscillation persists.
+ACC SCENARIO SWEEP — Night-73 (2026-11-03)
+══════════════════════════════════════════════════════════════════════════
+Scenario              Base                Rec age  Verdict  Score   Sub
+A1 (autobahn_a1)       autobahn_30         2.00d    PASS     100.0   S100 T100 B100
+A2 (autobahn_a2)       autobahn_30         2.00d    PASS     99.8    S100 T99.3 B100
+H2 (highway_h2)        highway_65          0.01d    PASS     100.0   S100 T100 B100  (e2e fresh)
+H3 (highway_h3)        highway_65          1.00d    PASS     100.0   S100 T100 B100
+H4 (highway_h4)        highway_65          0.00d    PASS     100.0   S100 T100 B100  (e2e fresh)
+H5 (highway_h5)        highway_65          1.00d    PASS     100.0   S100 T100 B100
+H6 (highway_h6)        highway_65          0.00d    PASS     98.6    S100 T95.2 B100  (e2e fresh)
+H7 (highway_h7)        highway_65          0.00d    PASS     100.0   S100 T100 B100  (e2e fresh)
+H8 (highway_h8)        highway_65          2.00d    PASS     97.3    S100 T90.9 B100
+H9 (highway_h9)        highway_65          1.01d    PASS     n/a     (reject OK: cand 100%, wrong_lane 100%, engage 0; lateral 99.0, min layer Traj 96.9)
+H10 (highway_h10)      highway_65          1.00d    PASS     n/a     (reject OK: cand 100%, opposite_direction 44.7%/out_of_range 55.3%, engage 0; lateral 99.0, min layer Traj 96.8)
+H11 (highway_h11)      highway_65          1.00d    PASS     n/a     (free-flow: no candidate, engage 0; lateral 99.0, min layer Traj 96.9)
+G1 (hill_g1)           hill_highway        2.01d    PASS     100.0   S100 T100 B100
+G2 (hill_g2)           hill_highway        2.01d    WARN     100.0   S100 T100 B100
+══════════════════════════════════════════════════════════════════════════
+GATE: PASS
 
-══════════════════════════════════════════════════════════════════════════════════════
-Scenario                              Base           Rec age  Verdict  Score   Sub
-══════════════════════════════════════════════════════════════════════════════════════
-A1  (autobahn_a1_steady)              autobahn_30     0.7d    FAIL     n/a    (ACC 4%; DETECTION_LOSS 91%)
-A2  (autobahn_a2_hard_brake)          autobahn_30     0.7d    PASS     83.6   S100 T50  B93
-H2  (highway_h2_steady)               highway_65      0.7d    PASS     92.5   S100 T77  B97
-H3  (highway_h3_hard_brake)           highway_65      0.5d    PASS     87.9   S100 T80  B70
-H4  (highway_h4_accel_away)           highway_65      0.7d    PASS     88.6   S100 T75  B80
-H5  (highway_h5_stop_go)              highway_65      0.7d    PASS     99.3   S100 T98  B100
-H6  (highway_h6_close_gap)            highway_65      0.7d    PASS    100.0   S100 T100 B100
-H7  (highway_h7_straight_catchup)     highway_65      0.7d    FAIL     95.5   S100 T90  B92
-H8  (highway_h8_curve_catchup)        highway_65      0.7d    FAIL     80.8   S100 T56  B70
-H9  (highway_h9_adj_lane_reject)      highway_65      0.7d    PASS     n/a    (wrong_lane 100%; ACC never followed)
-H10 (highway_h10_oncoming_reject)     highway_65      0.7d    PASS     n/a    (opp_dir 100%; ACC never followed)
-H11 (highway_h11_freeflow_mild_crv)   highway_65      0.7d    FAIL     59.0   (Trajectory 55 RED; capped)
-G1  (hill_g1_grade_following)         hill_highway    0.6d    FAIL     76.8   S75  T64  B100
-G2  (hill_g2_stop_on_grade)           hill_highway    0.6d    FAIL     73.0   S50  T94  B100
-══════════════════════════════════════════════════════════════════════════════════════
-GATE: FAIL
+Changes from Night-72 (2026-11-02):
+    H2/H4/H6/H7 re-seeded fresh — clears the standing SKIPPED backlog (all 4 PASS, non-regressive)
+    H2 PASS (gap RMSE 26.17m, TTC 42.02s, score 100), was SKIPPED (13.04d stale)
+    H4 PASS (gap RMSE 21.31m, TTC 42.64s, score 100), was SKIPPED (13.04d stale)
+    H6 PASS (TTC 13.40s, detection 100%, score 98.6, minor gap-hunting 25.2/min not gated), was SKIPPED (16.04d stale)
+    H7 PASS (post-conv RMSE 2.13m, TTC 20.90s, score 100), was SKIPPED (13.03d stale)
+    A1/A2/H8/G1/G2 unchanged quick-pass reads of Night-71's fresh recordings (2.00-2.01d old)
+    H3/H5/H9/H10/H11 unchanged quick-pass reads of Night-72's fresh recordings (1.00-1.01d old)
 
-Score bands: ≥90 GREEN · 70-89 YELLOW · 40-69 ORANGE · <40 RED
-B = Behavior sub-score; captures longitudinal oscillation / sign-flip rate.
+pass=13 fail=0 warn=1 skip=0 amb=0 total=14
 
-────────────────────────────────────────────────────────────────────────────────
-FAILURES (6)
-────────────────────────────────────────────────────────────────────────────────
+Failures:    none
 
-A1 (autobahn_a1_steady):
-  ACC active only 4.0% of 1909 frames (DETECTION_LOSS 91.4%, CUTOUT 4.4%).
-  Expected "ACC + NMPC active simultaneously; gap RMSE ≤ 0.5m" — ACC prerequisite
-  not met. Hypothesis: ego at 25 m/s target outruns lead at 20 m/s constant;
-  overtake → lead vehicle exits forward radar cone → DETECTION_LOSS.
-  NMPC regime may be overriding ACC speed target. Unchanged from nights 1–3.
-  Score: n/a (<30 ACC-active frames). Action: /e2e to verify — check lead spawn
-  vs ego catchup timeline and whether IDM speed cap applies at autobahn speeds.
+Warnings:
+    G2 — hill_g2 [recording_20261101_040530.h5, 2.01d]
+        Root cause: TTC minimum 2.10s sits in the 2.0-2.5s margin band. Recurring reading
+            across many nights (2.10-2.45s range) tied to the scenario's designed close-following
+            geometry on a 5% uphill grade, not a drifting defect. 0 collisions, 0 e-stops, ego
+            comes to a clean stop (final speed 0.06 m/s).
+        Action: No action needed — this is the scenario's designed stress point, not a regression.
+            Continue monitoring; only escalate if TTC drops below 2.0s on a future sample.
 
-H7 (highway_h7_straight_catchup):
-  Gap RMSE 14.85m >> Expected ≤ 0.5m. P05 gap_error = 4.71m means even at
-  closest-following phases, tracking error is 4.7m vs 0.5m steady-state target.
-  Universal gates all pass (TTC 21.6s, 0 collisions, detection 100%). Score
-  95.5 GREEN (Tracking−9.8 only). The 0.5m criterion in Expected likely intends
-  steady-state only, but even P05 gap_err=4.71m fails it. IDM sign changes=0/min
-  (no hunting). Unchanged from nights 1–3.
+Skipped:     0
+Ambiguous:   0
 
-H8 (highway_h8_curve_catchup):
-  Detection 64.4% [FAIL ≥ 95%]. 7 dropout events. Gap range min 33.4m–149.6m
-  with P50=52.9m — loss of track even at mid-range (should be within radar).
-  Gap RMSE 48.9m [FAIL ≤ 35m]. Accel sign-flips 93.2/min (B70).
-  Score 80.8 YELLOW. NEW FAIL this night (was WARN night-3 when detection
-  was "by design low" at 40.3% during approach from 200m). Tonight's dropouts
-  at close-range (P50=52.9m gap) indicate a tracking loss beyond startup design.
-  Expected "smooth ACC engage at ~60m gap; no hunting; jerk P95 ≤ 4.0" — engagement
-  at 60m gap was intermittent; hunting detectable via sign-flips.
+Score color bands:  >=90 GREEN · 70-89 YELLOW · 40-69 ORANGE · <40 RED
 
-H11 (highway_h11_freeflow_mild_curve):
-  Free-flow lateral test (no traffic actor). Score 59.0 (capped: critical_red_layer).
-  Trajectory 55.0 RED (Lateral RMSE 0.5031m, gate ≤ 0.40m: −25pts). Oscillation
-  amplitude runaway: RMS 0.002→0.867m end-of-run. Curve Local latched on straights
-  30.0% frames (gate ≤ 5%). Highway mild-curve contract blocked (state_hold,
-  mildOnHighErr=81.7%). MPC reference OFFSET (ratio 1.591). Unchanged nights 1–3.
-
-G1 (hill_g1_grade_following):
-  Detection 20.4% [FAIL ≥ 95%]. ACC active only 18.1% of 1927 frames.
-  Gap RMSE 40.6m [FAIL ≤ 35m]. 1 e-stop event (Safety−25).
-  Expected "ACC active across full lap; grade FF + ACC coexist; gap RMSE ≤ 0.5m."
-  Not met on any dimension. Lead radar lock degrades severely on grade transitions
-  (P50 gap at acquisition: 61.7m — well within range; SNR P50=0.00 shows signal
-  loss). Score 76.8 YELLOW (S75). Unchanged nights 1–3.
-
-G2 (hill_g2_stop_on_grade):
-  TTC_min 1.54s [FAIL ≥ 2.0s — universal gate]. 1 e-stop event (Safety−25).
-  1 near-miss (gap=0.1m sustained ≥3 frames, Safety−15). TTC < 2.0s: 25 frames
-  (0.6% of ACC frames). No rollover: pitch max 0.068 rad, roll max 0.003 rad
-  (historical H9 pitch±83°/roll±172° does NOT reproduce on this recording).
-  Expected "ego stops cleanly on grade; no e-stop" — e-stop occurred, TTC gate
-  violated. Score 73.0 YELLOW (S50). Unchanged nights 1–3.
-
-────────────────────────────────────────────────────────────────────────────────
-WARNINGS (0)
-────────────────────────────────────────────────────────────────────────────────
-  None. B70 oscillation noted on H3 (89.8/min) and H4 (49.8/min) but no Expected
-  criteria violated. H3 and H4 upgraded to PASS from night-3 WARN (detection
-  was 81-84%; tonight 100%/99.8% with fresh afternoon recordings post sign-flip fix).
-
-────────────────────────────────────────────────────────────────────────────────
-PASS DETAIL
-────────────────────────────────────────────────────────────────────────────────
-  A2:  TTC 15.3s; 0 coll; Δsteering max=0.017 ≤ 0.10 ✓; detection 100%; score 83.6
-       Gap RMSE 55.9m (startup-only transient; A2 Expected has no RMSE criterion).
-       Sign-flips 37.2/min (B92.8). CUTOUT 78 frames at end as lead brakes to near-stop.
-  H2:  TTC 46.3s; detection 99.7%; 0 coll; gap RMSE 28.0m ≤ 35m; score 92.5 GREEN
-  H3:  TTC 6.5s; detection 100%; 0 coll; gap RMSE 25.2m ≤ 35m; score 87.9 YELLOW
-       Sign-flips 89.8/min (B70) — over-braking oscillation on hard-brake event.
-  H4:  TTC 46.0s; detection 99.8%; 0 coll; gap RMSE 29.7m ≤ 35m; score 88.6 YELLOW
-       Sign-flips 49.8/min (B80).
-  H5:  TTC 3.3s; detection 100%; 0 coll; gap RMSE 7.4m; score 99.3 GREEN
-  H6:  TTC 11.7s; detection 100%; 0 coll; gap RMSE 5.1m; score 100.0 GREEN
-  H9:  Actor (same-dir adjacent lane) detected 100% frames; radar_fwd_reject_reason=
-       wrong_lane 100%; ACC state=DETECTION_LOSS 99.7%; ACC never entered following.
-  H10: Actor (opposite-dir) detected; radar_fwd_reject_reason=opposite_direction 100%;
-       ACC state=CUTOUT 0.2% / DETECTION_LOSS 99.8%; ACC never entered following.
-
-────────────────────────────────────────────────────────────────────────────────
-SKIPPED (0)
-────────────────────────────────────────────────────────────────────────────────
-  None. All 14 scenarios have recordings ≤ 0.7 days old from 2026-08-14 afternoon.
-
-────────────────────────────────────────────────────────────────────────────────
-AMBIGUOUS (0)
-────────────────────────────────────────────────────────────────────────────────
-  None.
-
-────────────────────────────────────────────────────────────────────────────────
-DELTA vs NIGHT-3 (2026-08-14, memory baseline)
-────────────────────────────────────────────────────────────────────────────────
-  Night-3: pass=6 fail=5 warn=3; FAILs=A1/H7/H11/G1/G2
-  Night-4: pass=8 fail=6 warn=0
-  Improved: H3 WARN→PASS (detection 81%→100%), H4 WARN→PASS (84%→99.8%)
-  Regressed: H8 WARN→FAIL (detection 40%→64% but close-range dropouts; gap RMSE 48.9m)
-  Persistent FAILs: A1, H7, H11, G1, G2 (unchanged all 4 nights)
-  Sign-flip context: night-3 used inflated rates (~2.5x per ceeba44); tonight's
-    sign-flip rates are accurate (post-fix). Oscillation is systemic but lower than
-    previously measured. B-floor at 70 still hit on H3, H8.
-
-────────────────────────────────────────────────────────────────────────────────
-CROSS-SCENARIO NOTES
-────────────────────────────────────────────────────────────────────────────────
-  Accel sign-flips elevated across ACC scenarios (post-fix accurate rates):
-    A2: 37.2/min · H2: 33.1/min · H3: 89.8/min · H4: 49.8/min · H7: 38.0/min
-    H8: 93.2/min · G1: not reported (ACC 18% only)
-    Systemic B70 oscillation persists after sign-flip fix. IDM longitudinal control
-    issue. H3 and H8 worst cases (hard-brake and curve-catchup scenarios).
-
-════════════════════════════════════════════════════════════════════════════════
-2026-08-15 ACC_SWEEP gate=FAIL pass=8 fail=6 warn=0 skip=0 amb=0 total=14
-════════════════════════════════════════════════════════════════════════════════
+Notes:
+    - Standing SKIPPED backlog from Night-72 (H2/H4/H6/H7) fully cleared tonight using 4/5 of the
+      e2e cap. 5th slot deliberately left unspent — no FAIL/WARN scenario needed a fresh sample
+      beyond G2 (already reconfirmed on recent data, not stale).
+    - No config/control/scoring commits landed between the oldest fresh recording used tonight
+      (2026-11-01, A1/A2/H8/G1/G2) and now — no config-commit staleness risk on any quick-pass read.
+    - H8's first-engage gap remains ~145m vs the header's descriptive "~60m" (open item carried
+      from Night-71/72) — unchanged, not re-escalated.
+    - PROCESS FINDING (not a scenario result): the H9/H10/H11 "Gates (2026-10-22, calibrated on
+      recording...)" header blocks that this sweep and the last ~11 nights' sweeps have relied on
+      were never committed to git. They exist only as an uncommitted working-tree edit (mtime
+      2026-10-22 18:10) on top of commit 19a1da1. `git show HEAD:<file>` for all three scenario
+      YAMLs lacks the Gates block entirely. If the working tree is ever reset/stashed, every
+      future sweep silently reverts to the vaguer pre-rewrite Expected: text with no numeric
+      gates — flagging for a human to commit this edit.

@@ -1528,5 +1528,64 @@
     "superseded_by": null,
     "resolved_by": null,
     "next": "Decision for the user: (a) promote unified_profile at 0.08 g (behaviour-preserving, hill Control 94 \u2192 100, s_loop SC +5) \u2014 recommended now; (b) 0.12 g: +3.3 s_loop / +0.4 hill overall but s_loop Traj 94.8, hairpin Traj 92.2, hill Control 92.6. Before stepping again: fix the three binders as named mechanisms (LMPC margin on hill via /diagnose hill_highway on the 0.12 recordings; Stanley R40 error-vs-speed; T-LONG-ARC-SPEED-SHORTFALL), then rerun `BUDGET=0.12 staircase.sh`."
+  },
+  {
+    "date": "2026-10-18",
+    "target_metric": "/diagnose hill_highway Control 92.6 at 0.12 g (oscillation_growth_penalty 6.9-8.0) \u2014 the staircase binder",
+    "target_track": "hill_highway (R100 arcs, LMPC-owned)",
+    "approach": "analyze_drive_overall, triage, trace_curve_entry (PP blame discarded: LMPC active 97 %), mpc_pipeline/oscillation tools, analyze_regime_boundaries --decompose, per-arc time series (mean, 2-s RMS windows, FFT peak), recorded LMPC internals on arc frames, actual wheel angle vs kinematic and understeer-corrected steer, scorer window code.",
+    "fix_level": "ARCHITECTURE (proxy stacking around 'the extra steer the plant needs on a curve': q_lat kappa gain + kappa*v^2 fade + disabled bias estimator + actuator gain ratio + kinematic FF)",
+    "hypothesis": "LMPC lightly damped mode at >= 10 m/s (the mixed R200 margin story).",
+    "outcome": "REFUTED as oscillation; CONFIRMED as a steady-state understeer offset that scales with a_lat / q_lat(a_lat). MEASUREMENT: the Control deduction is the oscillation-growth metric: straight-only 2-s RMS windows, first 0.003 -> last 0.085, slope 0.0025 with zero-crossing >= 0.5 Hz over ALL frames. At 10.7 m/s the 60-s run covers 605 m and ends on the straight right after arc 2 (its exit transient is the last window); at 8.7 m/s it covers 530 m and ends ON the arc. Straight-line error itself is also 7x larger at 11.3 m/s (at-car RMS 0.004 -> 0.027 m, steer-rate RMS 0.09 -> 0.17) - small but real. FFT peak 0.2-0.5 Hz on BOTH arms; 2-s RMS windows on the arcs do not grow monotonically. MECHANISM: on every R100 arc the car runs wide by a steady +0.065..0.083 m at 10.7 m/s vs -0.03..+0.03 at 8.7 (left arcs, +right offset = understeer). Actual wheel angle is 1.9-2.0 deg at both speeds; kinematic atan(L*kappa) = 1.43 deg; with the sysid understeer gradient K_us = m/L*(lr/Cf - lf/Cr) = 0.010 rad per m/s^2 the plant needs 1.87 deg at 8.7 (delivered) and 2.08 deg at 10.7 (NOT delivered). The LMPC feedforward is kinematic (no K_us*a_lat term) and Unity settles at 0.72-0.78 of the commanded angle, so the proportional loop supplies the whole understeer load; q_lat's kappa amplification (1+150*0.0099 = 2.49x) is faded with kappa*v^2 between 0.5 and 1.2 m/s^2: q_lat_eff 1.94 at 8.7 m/s (kv2 0.76) -> 1.15 at 10.7 (kv2 1.13); mpc_bias_enabled: false so no integral action (kappa_bias_correction = 0 on every frame). Offset ~ load/gain: predicted x2.5, measured 0.03 -> 0.07. analyze_regime_boundaries predicts e_LMPC 0.081 m at 11.2 m/s on R100 (mismatch term dominant) and puts LMPC at its crossover with PP there. TOOL DEFECT: analyze_drive_overall section 26 'Steering Command vs Actual: MISMATCH' compares the NORMALIZED command (0.078) with radians (0.017); 0.078 x 17.6 deg = 1.37 deg ~ the geometry - a units/frame defect, not a plant finding.",
+    "outcome_status": "DIAGNOSED (no fix applied)",
+    "metric_before": {
+      "hill_Ctrl_0.08": 100.0,
+      "arc_offset_m_0.08": 0.03,
+      "q_lat_eff_0.08": 1.94
+    },
+    "metric_after": {
+      "hill_Ctrl_0.12": 92.6,
+      "arc_offset_m_0.12": 0.07,
+      "q_lat_eff_0.12": 1.15
+    },
+    "root_cause_detail": "Kinematic FF without the understeer term + actuator gain 0.72-0.78 not compensated below the 9 m/s gate + kappa*v^2 fade of the proportional gain + integrator disabled -> curve offset grows with lateral acceleration. Industry standard: feedforward from the steady-state bicycle model WITH understeer gradient (delta = L*kappa + K_us*v^2*kappa) divided by the actuator gain, plus a slow integrator; proportional gain is not scheduled against the disturbance it must reject.",
+    "iterations_spent": 0,
+    "files_changed": [],
+    "superseded_by": null,
+    "resolved_by": null,
+    "next": "(1) T-LMPC-UNDERSTEER-FF (/plan-feature): mpc_ff_model: kinematic | understeer_dynamic - use the existing _feedforward_delta_norm_dynamic (K_us from the sysid stiffnesses, already in config) over the actuator gain ratio for the LMPC FF, kill-switched; validate on the lateral-sign-contract harness (its hill calibration 0.05-0.08 m IS this offset) then Unity A/B hill x5 at 0.12 g unified + mixed/highway regression; then retire the q_lat kappa gain/fade stack. (2) T-METRIC-OSC-GROWTH-END-WINDOW (/revalidate --golden after): the growth metric must not depend on where a 60-s run ends - exclude the 3 s after an arc exit from the straight windows or regress on all windows, and compute the zero-crossing rate on the same frames as the windows. (3) T-TOOL-MODEL-PLANT-UNITS: section 26 must multiply the normalized command by vehicle/max_steer_angle_deg_at_speed before comparing with steering_angle_actual."
+  },
+  {
+    "date": "2026-10-21",
+    "target_metric": "T-LMPC-UNDERSTEER-FF Phase 0.5 gate \u2014 understeer-aware plant gain in the LMPC model (margin + offset, pre-Unity)",
+    "target_track": "hill_highway R100 (and R200/R500 for margin)",
+    "approach": "Implemented trajectory.mpc.mpc_plant_gain_model: kinematic | understeer_gain (+ mpc_plant_gain_actuator_ratio_in_model) in MPCSolver: L_eff(v) = L + K_us\u00b7v\u00b2 with K_us derived from the sysid stiffnesses (0.0100), used by the model rows, the delay forward-sim and both feedforward paths; result fields model_leff_m / model_steer_gain_scale. Legacy mode bit-exact (276 MPC/sign-contract/stability tests). Gate: harness steady offsets (tests/test_lateral_sign_contract.py plant = identified plant) and tools/analyze/lmpc_closed_loop_oracle.py sensitivity peaks, production vs candidates, at the stack's RECORDED per-frame rate limit (hill/mixed/highway: median 0.059\u20130.080, min 0.044, limiter active 1.5\u20135 % of frames).",
+    "fix_level": "ARCHITECTURE (plant gain model); gate result forces a loop-design step first",
+    "hypothesis": "Correct model \u2192 arc offset \u2248 0 at all speeds with margin within \u00d71.25 of production.",
+    "outcome": "OFFSET: CONFIRMED. Harness R100 steady offset production \u22120.082/\u22120.013/+0.133/+0.241 m at 6.6/8.7/10.7/12.0 \u2192 understeer_gain+g: \u22120.125/\u22120.094/\u22120.030/+0.011; R200@11.6 \u22120.073 \u2192 +0.016; R500@12 +0.048 \u2192 +0.002. The low-speed INWARD offset (6.6\u20138.7 m/s) is pre-existing and grows: it is the lookahead reference bias (mpc_e_lat_reference_mode lookahead_gt_legacy), which the legacy model error partially cancelled at 8.7 \u2014 today's near-zero there is two errors cancelling. Also confirmed: the steady state is the model's \u2014 a FF-only change cannot move it (TestSteadyStateIsTheModels). MARGIN: GATE FAILED. Oracle |G_ur| peaks production vs understeer_gain(+g) at 9.7/11.6/13.5 m/s: rate limit 0.15: 2.5/2.4/1.4 \u2192 4.5/4.3/2.5 (\u00d71.8); rate limit 0.06 (the recorded median): 2.5/2.5/1.4 \u2192 13.4/5.1/2.9 with d_rms 0.04 \u2192 0.68/0.91; rate limit 0.044 (recorded minimum): production diverges only at 11.6, candidate diverges at all three. Re-deriving the state weights for the correct model (q_lat \u00d7 s(v)\u00b2, s = g\u00b7L/L_eff = 0.63\u20130.85, 'today's loop gain on the correct model') recovers 9.7 at the loose limit (2.8 vs 2.5) but leaves 11.6 at \u00d71.5 and 13.5 at \u00d71.3, and 7.7\u20139.0\u00d7 at 0.06. MECHANISM: today's validated q_lat 1.0 was tuned against a model that over-stated the plant gain \u00d71.2\u20131.9, so the model error is a de-facto detuning that the production margin relies on; the corrected model makes the loop ~1.8\u00d7 more aggressive in the command domain, and the stack's error-scheduled per-frame rate limiter (0.044\u20130.08, outside the QP: a post-hoc clamp the MPC does not plan against \u2014 its own delta_rate_max / r_steer_rate are separate) turns that into sloppy rate-bound tracking and divergence. Per the plan's stop clause: no Unity run; mode stays OFF (kill-switch kinematic).",
+    "outcome_status": "GATE FAILED \u2014 code landed kill-switched OFF; no Unity",
+    "metric_before": {
+      "harness_R100_offset_10.7": 0.133,
+      "harness_R100_offset_12.0": 0.241,
+      "oracle_sens_9.7_rl0.06": 2.5,
+      "oracle_sens_11.6_rl0.06": 2.5
+    },
+    "metric_after": {
+      "harness_R100_offset_10.7": -0.03,
+      "harness_R100_offset_12.0": 0.011,
+      "oracle_sens_9.7_rl0.06": 13.4,
+      "oracle_sens_11.6_rl0.06": 5.1
+    },
+    "root_cause_detail": "Two coupled defects: (1) the LMPC model omits the understeer term and the actuator gain (fixed, kill-switched); (2) the loop weights and the external per-frame rate limiter were tuned on the wrong model and only hold margin because of it. (2) must be designed for the correct model before (1) can be switched on; the lookahead reference bias (3) becomes the dominant residual offset once (1) is on.",
+    "iterations_spent": 0,
+    "files_changed": [
+      "control/mpc_controller.py",
+      "config/av_stack_config.yaml (keys, legacy position)",
+      "tools/analyze/lmpc_closed_loop_oracle.py (variants)",
+      "tests/test_mpc_plant_gain_model.py"
+    ],
+    "superseded_by": null,
+    "resolved_by": null,
+    "next": "T-LMPC-LOOP-DESIGN-CORRECT-MODEL (/plan-feature): design the LMPC loop for the correct plant model \u2014 make the external per-frame rate limiter consistent with the QP's own delta_rate_max (so the MPC plans within the limit it faces; the limiter is a Smell-5 clamp), then re-derive q_lat / r_steer_rate on the understeer model with the oracle as the gate (sensitivity \u2264 production \u00d71.25 at 9.7/11.6/13.5 for rate limits 0.044\u20130.15), then the e_lat reference bias (at_car / frenet) as the residual offset. Only after that gate passes: Unity hill \u00d75 at 0.12 g unified + highway/mixed/sweeping \u00d73, then the staircase step. Meanwhile the hill 0.12 g binder stands as diagnosed; production stays unified_profile at 0.08 g."
   }
 ]

@@ -6,6 +6,11 @@
 # - no ACC lead following
 # - transport/traffic contracts irrelevant
 # - trajectory score should be used as the primary gate
+# Gates (2026-10-22, calibrated on recording_20261019_041053: no candidate on 100 % of frames,
+# lateral 99.0 / min layer Trajectory 96.9):
+# - radar_fwd_candidate_present on 0 % of frames (reject_reason no_candidate); acc_active frames == 0
+# - lateral analyze_drive_overall: overall >= 95 and EVERY layer >= 95 — Trajectory is the headline
+#   but SpeedCompliance is where a full-speed free-flow run can fail silently; report the min layer
 
 name: highway_65
 road_width: 7.2

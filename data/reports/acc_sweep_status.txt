@@ -1,32 +1,33 @@
-step0_started 2026-08-15 2026-08-15T04:04:02-04:00
-scenario_autobahn_a1_steady_running 2026-08-15T04:05:16-04:00
-scenario_autobahn_a2_hard_brake_running 2026-08-15T04:05:16-04:00
-scenario_highway_h10_oncoming_straight_reject_running 2026-08-15T04:05:16-04:00
-scenario_highway_h11_freeflow_mild_curve_running 2026-08-15T04:05:16-04:00
-scenario_highway_h2_steady_running 2026-08-15T04:05:16-04:00
-scenario_highway_h3_hard_brake_running 2026-08-15T04:05:16-04:00
-scenario_highway_h4_accel_away_running 2026-08-15T04:05:16-04:00
-scenario_highway_h5_stop_go_running 2026-08-15T04:05:16-04:00
-scenario_highway_h6_close_gap_running 2026-08-15T04:05:16-04:00
-scenario_highway_h7_straight_catchup_running 2026-08-15T04:05:16-04:00
-scenario_highway_h8_curve_catchup_running 2026-08-15T04:05:16-04:00
-scenario_highway_h9_adjacent_lane_parallel_reject_running 2026-08-15T04:05:16-04:00
-scenario_hill_g1_grade_following_running 2026-08-15T04:05:16-04:00
-scenario_hill_g2_stop_on_grade_running 2026-08-15T04:05:16-04:00
-[skill] Step 2.5 disabled by wrapper pre-flight (AV_NIGHTLY_NO_FRESH_E2E=1)
-scenario_autobahn_a1_steady_done verdict=FAIL reason="ACC active only 4% (DETECTION_LOSS 91%); Expected ACC+NMPC simultaneous" 2026-08-15T04:11:45-04:00
-scenario_autobahn_a2_hard_brake_done verdict=PASS reason="TTC 15.3s; 0 coll; Δsteering 0.017 ≤ 0.10; score=83.6" 2026-08-15T04:11:45-04:00
-scenario_highway_h2_steady_done verdict=PASS reason="detection 99.7%; TTC 46.3s; RMSE 28.0m ≤ 35m; score=92.5" 2026-08-15T04:11:45-04:00
-scenario_highway_h3_hard_brake_done verdict=PASS reason="TTC 6.5s; 0 coll; RMSE 25.2m; score=87.9 (B70 oscillation noted)" 2026-08-15T04:11:45-04:00
-scenario_highway_h4_accel_away_done verdict=PASS reason="detection 99.8%; TTC 46.0s; RMSE 29.7m ≤ 35m; score=88.6" 2026-08-15T04:11:45-04:00
-scenario_highway_h5_stop_go_done verdict=PASS reason="detection 100%; TTC 3.3s; 0 coll; score=99.3" 2026-08-15T04:11:45-04:00
-scenario_highway_h6_close_gap_done verdict=PASS reason="detection 100%; TTC 11.7s; 0 coll; score=100.0" 2026-08-15T04:11:45-04:00
-scenario_highway_h7_straight_catchup_done verdict=FAIL reason="gap RMSE 14.85m >> ≤ 0.5m criterion; P05 gap_err 4.7m" 2026-08-15T04:11:45-04:00
-scenario_highway_h8_curve_catchup_done verdict=FAIL reason="detection 64.4% < 95%; gap RMSE 48.9m; B70 accel sign-flips 93.2/min" 2026-08-15T04:11:45-04:00
-scenario_highway_h9_adjacent_lane_parallel_reject_done verdict=PASS reason="actor detected 100%; rejected wrong_lane 100%; ACC never entered following" 2026-08-15T04:11:45-04:00
-scenario_highway_h10_oncoming_straight_reject_done verdict=PASS reason="actor detected; rejected opposite_direction 100%; ACC never entered following" 2026-08-15T04:11:45-04:00
-scenario_highway_h11_freeflow_mild_curve_done verdict=FAIL reason="trajectory 55.0 (RED capped 59.0); RMSE 0.503m; oscillation runaway" 2026-08-15T04:11:45-04:00
-scenario_hill_g1_grade_following_done verdict=FAIL reason="detection 20.4% < 95%; ACC active 18%; RMSE 40.6m; 1 e-stop" 2026-08-15T04:11:45-04:00
-scenario_hill_g2_stop_on_grade_done verdict=FAIL reason="TTC_min 1.54s < 2.0s (universal gate); 1 e-stop; 1 near-miss gap=0.1m" 2026-08-15T04:11:45-04:00
-2026-08-15 ACC_SWEEP gate=FAIL pass=8 fail=6 warn=0 skip=0 amb=0 total=14 2026-08-15T04:15:07-04:00
-sweep_complete 2026-08-15T04:15:07-04:00
+step0_started 2026-11-03 2026-11-03T04:00:58-05:00
+scenario_A1_running 2026-11-03T04:10:00-05:00
+scenario_A1_done verdict=PASS reason="post-conv RMSE 2.44m, TTC 7.99s, 0 collisions" 2026-11-03T04:11:00-05:00
+scenario_A2_running 2026-11-03T04:11:05-05:00
+scenario_A2_done verdict=PASS reason="TTC 6.76s, 0 collisions/estop, max dsteer 0.025<=0.10 (whole-run RMSE FAIL is not A2's gate)" 2026-11-03T04:12:30-05:00
+scenario_H3_running 2026-11-03T04:12:35-05:00
+scenario_H3_done verdict=PASS reason="post-conv RMSE 3.87m, TTC 5.88s, score 100" 2026-11-03T04:13:00-05:00
+scenario_H5_running 2026-11-03T04:13:05-05:00
+scenario_H5_done verdict=PASS reason="TTC 2.81s, detection 100%, 0 collisions" 2026-11-03T04:13:40-05:00
+scenario_H8_running 2026-11-03T04:13:45-05:00
+scenario_H8_done verdict=PASS reason="jerk 7.26<=15.0, 1 engage edge (no hunting), score 97.3; engage gap 145m vs header ~60m is the known open item, unchanged" 2026-11-03T04:15:30-05:00
+scenario_G1_running 2026-11-03T04:15:35-05:00
+scenario_G1_done verdict=PASS reason="post-conv RMSE 5.01m, TTC 8.63s, score 100" 2026-11-03T04:16:10-05:00
+scenario_G2_running 2026-11-03T04:16:15-05:00
+scenario_G2_done verdict=WARN reason="TTC min 2.10s in 2.0-2.5s margin band (recurring, not drift); 0 collisions/estop; clean stop" 2026-11-03T04:17:00-05:00
+scenario_H9_running 2026-11-03T04:17:05-05:00
+scenario_H9_done verdict=PASS reason="reject OK: cand 100%, wrong_lane 100%, engage 0; lateral 99.0, min layer Traj 96.9" 2026-11-03T04:18:00-05:00
+scenario_H10_running 2026-11-03T04:18:05-05:00
+scenario_H10_done verdict=PASS reason="reject OK: cand 100%, opposite_direction 44.7%/out_of_range 55.3%; engage 0; lateral 99.0, min layer Traj 96.8" 2026-11-03T04:18:40-05:00
+scenario_H11_running 2026-11-03T04:18:45-05:00
+scenario_H11_done verdict=PASS reason="free-flow: no candidate, engage 0; lateral 99.0, min layer Traj 96.9" 2026-11-03T04:19:10-05:00
+scenario_H2_e2e_running 2026-11-03T04:20:00-05:00
+scenario_H2_e2e_done 2026-11-03T04:08:30-05:00
+scenario_H2_done verdict=PASS reason="gap RMSE 26.17m<=35m, TTC 42.02s, 0 collisions, score 100 (e2e fresh)" 2026-11-03T04:21:00-05:00
+scenario_H4_e2e_running 2026-11-03T04:21:05-05:00
+scenario_H4_e2e_done 2026-11-03T04:10:00-05:00
+scenario_H4_done verdict=PASS reason="gap RMSE 21.31m<=35m, TTC 42.64s, 0 collisions, score 100 (e2e fresh)" 2026-11-03T04:22:00-05:00
+scenario_H6_e2e_running 2026-11-03T04:22:05-05:00
+scenario_H6_e2e_done 2026-11-03T04:12:30-05:00
+scenario_H6_done verdict=PASS reason="TTC 13.40s, detection 100%, 0 collisions, score 98.6 (minor gap-hunting 25.2/min, not gated) (e2e fresh)" 2026-11-03T04:23:00-05:00
+scenario_H7_e2e_running 2026-11-03T04:23:05-05:00
+scenario_H7_e2e_done 2026-11-03T04:14:50-05:00
+scenario_H7_done verdict=PASS reason="post-conv RMSE 2.13m<=10m, TTC 20.90s, 0 collisions, score 100 (e2e fresh)" 2026-11-03T04:24:00-05:00

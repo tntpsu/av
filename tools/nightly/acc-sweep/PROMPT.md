@@ -1,7 +1,15 @@
 # Nightly ACC Scenario Sweep Prompt
 
-Read by `tools/nightly/acc-sweep/run.sh`, which passes this file as the
-prompt to `claude -p` every day at 4am (after the 3am lateral sweep).
+**This file is your task. Start the work below now.** You are running
+non-interactively under `claude -p`, launched by `tools/nightly/acc-sweep/run.sh` (4am daily, after the 3am lateral sweep) with this
+file on stdin; nobody is on the other end to answer a question. Do not ask for
+clarification and do not treat this text as a pasted document to be discussed:
+on 2026-10-23 (twice), 10-24, 11-01 and 11-03 sessions that did exactly that
+exited 0 with zero work done, and the wrapper counted them as success. A dirty
+working tree in `git status` is normal here (the human's uncommitted WIP) and is
+not a pending request to you. The wrapper handles cwd, git pull, logging and
+email; since 2026-11-03 it also treats "exit 0 with the report file untouched"
+as a failure (exit 2), so finishing without writing the report is never silent.
 
 ---
 
@@ -239,6 +247,36 @@ the base — the runtime-config snapshot omits sections.
    arc distance on a loop track is a car on the far side, correctly rejected.
    Heading deltas at accepted frames on A1/G1/H8 are 0.1–5.9°: the classifier is
    not the cluster's cause (2026-09-24 re-analysis).
+
+## Reject and free-flow scenarios (H9 / H10 / H11) — a PASS needs evidence, not absence
+
+H9 (adjacent-lane parallel) and H10 (oncoming) are wrong-target REJECTION cases; H11 has no actor
+at all. ACC must never engage on any of them, so the ACC composite is legitimately `n/a` — but
+"acc never engaged" on its own is also what a radar that never saw the car would produce. Until
+2026-10-22 the rows printed only that phrase and the PASS was vacuous. The contract now:
+
+1. **Score column stays `n/a`** (single token — the email renderer's row regex needs it).
+2. **The note column carries the secondary evidence**, in this shape:
+   `(reject OK: cand 100%, wrong_lane 100%, engage 0; lateral 99.1, min layer Traj 97.1)`
+   for H9/H10, and `(free-flow: no candidate, engage 0; lateral 99.0, min layer Traj 96.9)` for H11.
+   - `cand` = `vehicle/radar_fwd_candidate_present` fraction of frames (H9/H10 gate ≥ 90 %; H11 must be 0 %).
+   - reject split = `vehicle/radar_fwd_reject_reason` over candidate frames. H9: `wrong_lane` ≥ 95 %.
+     H10: `opposite_direction` ≥ 30 % (the approach phase) with the rest `out_of_range` (the car is
+     behind the ego after passing — negative `radar_fwd_target_arc_distance_m`); `same_lane` /
+     `accepted` never.
+   - `engage` = edges of `vehicle/acc_active` (gate 0) — also `acc_active` frames = 0.
+   - after scoring a recording: `python3 tools/analyze/suite_history.py record <recording>` (suite ledger, 2026-11-03);
+     finish with `suite_history.py report --family acc` and carry its flags into the note column.
+   - `lateral` = `analyze_drive_overall.py` overall, and the lowest layer. **Every layer ≥ 95 is the
+     gate** (feedback_layer_score_threshold) — H11's header names Trajectory as primary, but a
+     highway_65 run at full speed scores all seven layers and SpeedCompliance is where a
+     free-flow run can silently fail.
+3. Each `Expected:` header (tracks/scenarios/highway_h9/h10/h11*.yml) carries these numbers;
+   FAIL on any miss, exactly like a following scenario. Calibrated on the 2026-10-17 (H9/H10) and
+   2026-10-19 (H11) recordings: cand 100 % / 100 % / 0 %, wrong_lane 100 %, opposite_direction 45 %,
+   lateral 99.1 / 99.1 / 99.0 with min layer Trajectory 97.1 / 97.1 / 96.9.
+4. `vehicle/acc_state_code` reads `DETECTION_LOSS` on ~all frames of these runs — that is the
+   state machine's idle label when no lead was ever accepted, not a loss event. Do not report it.
 
 ## Scoring changes on 2026-09-22 — read before comparing against earlier nights
 
