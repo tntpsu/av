@@ -69,6 +69,7 @@ If the run fails (non-zero exit) after retry, report the error and stop.
 Run ALL of these in sequence:
 ```bash
 python3 tools/analyze/analyze_drive_overall.py --latest
+python3 tools/analyze/suite_history.py record --latest-per-track   # append the score to data/reports/suite_history.jsonl
 ```
 
 If the scenario is an ACC scenario (h2-h8, a1-a2, g1-g2), also run:

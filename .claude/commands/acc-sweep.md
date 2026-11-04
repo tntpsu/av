@@ -77,7 +77,17 @@ Scenario-specific gates (parsed from `Expected:` line, scenario-by-scenario):
 - Specific TTC bounds (e.g., `≥ 2.5s`)
 - Comfort criteria (e.g., `accel_p95 ≤ 3.0 m/s²`)
 
+Reject / free-flow scenarios (H9, H10, H11 — ACC must NOT engage) are gated on evidence, not on
+absence: `vehicle/radar_fwd_candidate_present` fraction, the `vehicle/radar_fwd_reject_reason`
+split over candidate frames, `vehicle/acc_active` edges = 0, and the lateral
+`analyze_drive_overall.py` score with **every layer ≥ 95**. The numbers live in each file's
+`Expected:` header. "acc never engaged" alone is not a PASS — a radar that never saw the car
+produces the same line.
+
 Use `tools/analyze/acc_pipeline_analysis.py --file <recording>` to extract the relevant metrics rather than rolling your own HDF5 reads.
+
+Append every scored recording to the suite ledger — `python3 tools/analyze/suite_history.py record <recording>` — and end the
+sweep with `python3 tools/analyze/suite_history.py report --family acc` (Δ vs the previous 5 runs per scenario, same scorer).
 
 ## Step 5 — Per-scenario verdict
 
@@ -99,7 +109,9 @@ For each scenario with a recording, run `python3 tools/analyze/acc_pipeline_anal
 The score is a continuous trend signal (Safety/Tracking/Behavior sub-layers,
 weighted 50/30/20); the verdict is the binary pass-bar. **Both must appear** —
 neither replaces the other. Score=`n/a` when ACC was inactive or fewer than
-30 ACC-active frames.
+30 ACC-active frames — and for H9/H10/H11 the note column MUST then carry the
+reject / free-flow evidence (see Step 4), e.g.
+`(reject OK: cand 100%, wrong_lane 100%, engage 0; lateral 99.1, min layer Traj 97.1)`.
 
 ```
 ACC SCENARIO SWEEP
@@ -108,6 +120,8 @@ Scenario              Base                Rec age  Verdict  Score   Sub
 A1 (autobahn_a1)      autobahn            <age>    PASS/FAIL/...  n/a    (ACC inactive)
 H5 (highway_h5)       highway_65          <age>    FAIL     62.5   S25 T100 B100
 H6 (highway_h6)       highway_65          <age>    FAIL     n/a    (<30 ACC frames)
+H9 (highway_h9)       highway_65          <age>    PASS     n/a    (reject OK: cand 100%, wrong_lane 100%, engage 0; lateral 99.1, min layer Traj 97.1)
+H11 (highway_h11)     highway_65          <age>    PASS     n/a    (free-flow: no candidate, engage 0; lateral 99.0, min layer Traj 96.9)
 G2 (hill_g2)          hill_highway        <age>    FAIL     73.7   S60 T90 B83
 ... (all scenarios)
 ══════════════════════════════════════════════════════════════════════════

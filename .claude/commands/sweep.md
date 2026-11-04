@@ -57,9 +57,11 @@ that show `None` for them — that is a snapshot gap, not a wiring failure). Exp
 `speed_drag_gain: 0.0`, `radar_range_offset_m: 4.43`, `cutout_requires_no_lead: True`,
 `a_lat_tracking_budget_g: 0.05`.
 
-After each run, analyze:
+After each run, analyze, then append the score to the suite ledger (the only place score history survives — reports are
+overwritten nightly and recordings are pruned after 14 days):
 ```bash
 python3 tools/analyze/analyze_drive_overall.py <recording>
+python3 tools/analyze/suite_history.py record <recording>
 ```
 
 ## Step 4 — Compare against baselines
@@ -108,6 +110,10 @@ hairpin_15       <base>      <now>   <delta>  PASS/FAIL/FLAG
 hill_highway     <base>      <now>   <delta>  PASS/FAIL/FLAG
 ═══════════════════════════════════════════════════════════════
 GATE: PASS / FAIL
+
+TREND (python3 tools/analyze/suite_history.py report --family lateral): per track Δ vs the median of the
+previous 5 runs on the same scorer, LAYER_DROP / REGRESSION / CONTRACT_FAIL flags, and the suite-by-day roll-up.
+A REGRESSION here with a flat baseline delta means the frozen baseline is stale, not that the stack is fine.
 
 Regressions (> 2 pts): <list or "none">
 New e-stops: <list or "none">
