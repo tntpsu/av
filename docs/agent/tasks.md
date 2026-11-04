@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-03 (T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
+**Last updated:** 2026-11-04 (T-ACC-BRAKE-ACTUATOR-SATURATION diagnosed — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
 
 ---
 
@@ -45,9 +45,60 @@ channel. **Skill:** `/plan-feature` done; Phase 0 via `/plan-feature`-style scor
 `/revalidate --golden`); Phases 3–4 harness-first before Unity. **Depends on:** T-SUITE-HISTORY (done), T-SNAPSHOT-STANLEY-ARM-KEY,
 T-METRIC-ACC-JERK-CADENCE-JITTER (so the comfort layers are trustworthy on the new scenarios).
 
+### T-ACC-BRAKE-ACTUATOR-SATURATION — Unity's brake is bang-bang below ~9 m/s; close following of a slow lead limit-cycles (2026-11-04, DIAGNOSED — named defect, fix not started)
+
+**Symptom.** highway_h6_close_gap LongitudinalComfort 93.9: ACC following-jerk P95 7.22 m/s³ (uniform grid) vs the 6.0
+convention. **Not** a closing-phase brake event: every 10 s window of the 120 s run reads 6–8 m/s³ while the gap sits at
+18.2 ± 0.4 m and ego speed cycles 3.3 ↔ 6.3 m/s around the 5 m/s lead (period ≈ 3 s, ~50 dips per run). The 10-10 and
+10-18 h6 recordings show the same 44–52 dips → predates the 10-18 speed-owner promotion; the old jittered gate (15.0) hid it.
+
+**Measurement (honest).** Recording contracts 0 FAIL / 1 WARN (the Stanley arm key, fixed in the recorder 11-03 — this
+recording predates it). Position-derived speed reproduces the dips (corr 0.93) — they are real. `unity_feedback/*` is sampled
+at 1 Hz, so `actual_throttle_applied` says nothing per frame. Hotspot attribution labels the dip frames
+`commanded_longitudinal_step` / `longitudinal_limiter_transition` — it reads the command, not the actuator (follow-up below).
+The analysis CLI printed the gate as "≤ 4.0" (literal) — fixed 11-04 to read `ACC_JERK_P95_GATE_MPS3`.
+
+**Mechanism (confirmed).** Per cycle: ego under the IDM-integrated target (7.3 while the lead is 5.0; positive IDM accel is not
+routed, the planner's throttle delivers +0.6–1.0 m/s²) → ego passes the lead, IDM turns negative → `ACCController` snaps the
+target to ego speed (`idm_base = min(v_target_prev, ego)`), a −1.4 m/s step → ego is > 0.4 m/s over target → the overspeed
+brake floor (`overspeed_brake_min` 0.03) and `brake = |a|/max_decel` emit **brake 0.03–0.05** → Unity decelerates at **−4 to
+−8 m/s²** with throttle 0 → ego undershoots to 3.7 → IDM +1.2 → repeat. The plant is the cause, not the chain above it:
+
+| speed | Unity brake 0.005–0.02 | 0.02–0.04 | 0.04–0.07 | 0.07–0.12 | 0.12–0.25 |
+|---|---|---|---|---|---|
+| 3–9 m/s | −3.5 | −3.0 | −4.3 | −4.2 | −3.2 m/s² (p50, 23 recent recordings, flat, motor 0) |
+| 9–16 m/s | −0.6 | −0.7 | −0.95 | −1.6 | −2.8 |
+
+Brake 1.0 gives the same ≈ −5 (tyre friction limit). Below ~9 m/s the actuator saturates by ~0.05 input (gain ≈ 100 m/s²
+per unit) while `LongitudinalController` (|a|/max_decel, max_decel 2.4) and `tests/acc_closedloop_harness.py`
+(`PointMassPlant.k_brake = 4.5`, fitted at brake 1.0) assume a proportional brake — a ×20–80 mismatch at the smallest
+requests. CarController.cs: `brakeTorque = b·maxBrakeTorque (3000 Nm/wheel)` + `linearDamping = 5·min(b, 0.2)`, wheelRadius
+0.35, friction stiffness 1.2. **Harness:** h6 shape on the linear plant → jerk P95 0.11, speed 5.00 ± 0.07 (the controller is
+stable on a proportional brake; the harness was a false negative). Same run with a saturating plant (−100/unit, sat −5) →
+jerk 3.05, period 1.8 s, brake p95 0.05 — the cycle reproduces at half amplitude (throttle side and speed-dependent map not
+modelled). h2 at 12 m/s escapes because the map is graded there (brake p50 0.023 → −0.6 m/s², jerk 1.8).
+
+**Fix level: ARCHITECTURE — the plant/actuator contract.** Design smells: post-hoc clamp with a discontinuity (the
+`linearDamping` hack and torque saturation, Smell 5); proxy stacking on "how hard to brake" (`overspeed_brake_min/gain`,
+`brake_aggression`, |a|/max_decel, Unity damping, Smell 2). Candidates, in order: **(A) Unity** — brake input proportional
+to deceleration: scale `maxBrakeTorque` to the wheel-lock torque so 1.0 = friction limit and the range below is linear, drop
+the `linearDamping` term; player rebuild; re-identify K_BRAKE; re-validate H3/A2/G2 (they use brake ≈ 1.0, unchanged at the
+limit) and the harness calibration anchors. **(B) Python** — inverse actuator map brake = g⁻¹(a, v) from the measured curve
+(an actuator calibration, second choice: it bakes a sim artefact into the controller). **(C) rejected** — raising
+`overspeed_brake_threshold` / `continuous_accel_deadband` / jerk limits (tuning around a plant nonlinearity). **Industry:**
+brake-by-wire exposes a deceleration-request interface; the actuator map is identified and inverted, never commanded
+open-loop through an unknown nonlinearity (Rajamani ch. 5; Apollo/Autoware longitudinal calibration tables).
+
+**Follow-ups.** T-ACC-HARNESS-BRAKE-MAP (give `PointMassPlant` the measured speed-dependent brake map so the fix is proven
+offline; recheck the H5/G2 anchors); hotspot attribution should compare the command to `vehicle/brake_torque` + measured
+decel and label `plant_actuator_nonlinearity`; H6's `Expected:` line keeps no jerk clause until the contract is fixed
+(user's call — the nightly reports it as known/named). **Skills:** `/plan-feature T-ACC-BRAKE-ACTUATOR-SATURATION` →
+harness map first → Unity change → `/acc-sweep` + `/e2e highway_h3_hard_brake hill_g2_stop_on_grade`.
+Memory: `project_unity_brake_actuator_saturation`.
+
 ### T-METRIC-ACC-JERK-CADENCE-JITTER — the ACC following-jerk gate measured frame-interval jitter, not the car (2026-11-03, DONE — user: "do all 3")
 
-**Landed 2026-11-03 (same day as the diagnosis):** `scoring_registry.ACC_JERK_GRID = "uniform"` (kill-switch `recorded`); `drive_summary_core.acc_rate_metrics()` resamples each contiguous ACC-active run onto its median dt before the two differences (never across a drop-out); gate re-derived to the longitudinal comfort convention `ACC_JERK_P95_GATE_MPS3 = 6.0` (emergency 15.0 = 2.5×) — on the uniform grid steady following reads 1.6–2.6 m/s³, brake / stop-go 2.5–7.3. Re-scored the whole pool (`suite_history.py record --all --rescore`, new epoch 2e35d54d78): **no lateral row changed** (baselines untouched), 20 ACC rows changed; newest-per-scenario pass count 8 → **13 of 15** (h6 close-gap 93.9 on a real 7.2 m/s³ braking P95 — the one honest breach; g1_v2 is a stale pre-fix recording). Tests `tests/test_acc_jerk_grid.py` (6: jitter invariance, real event still measured, no interpolation across drop-outs, commanded accel on the same grid, registry gates, kill-switch reproduces 11.81 on h2). **Follow-up:** `/diagnose highway_h6_close_gap` — the close-gap approach brakes at 7.2 m/s³ P95 vs the 6.0 convention (IDM approach deceleration vs the longitudinal jerk limiter).
+**Landed 2026-11-03 (same day as the diagnosis):** `scoring_registry.ACC_JERK_GRID = "uniform"` (kill-switch `recorded`); `drive_summary_core.acc_rate_metrics()` resamples each contiguous ACC-active run onto its median dt before the two differences (never across a drop-out); gate re-derived to the longitudinal comfort convention `ACC_JERK_P95_GATE_MPS3 = 6.0` (emergency 15.0 = 2.5×) — on the uniform grid steady following reads 1.6–2.6 m/s³, brake / stop-go 2.5–7.3. Re-scored the whole pool (`suite_history.py record --all --rescore`, new epoch 2e35d54d78): **no lateral row changed** (baselines untouched), 20 ACC rows changed; newest-per-scenario pass count 8 → **13 of 15** (h6 close-gap 93.9 on a real 7.2 m/s³ braking P95 — the one honest breach; g1_v2 is a stale pre-fix recording). Tests `tests/test_acc_jerk_grid.py` (6: jitter invariance, real event still measured, no interpolation across drop-outs, commanded accel on the same grid, registry gates, kill-switch reproduces 11.81 on h2). **Follow-up done 2026-11-04:** `/diagnose highway_h6_close_gap` → T-ACC-BRAKE-ACTUATOR-SATURATION (Unity brake saturates by ~0.05 input below 9 m/s; the 7.2 is a 3 s speed limit cycle, not approach braking).
 
 **Found by** the first suite-history report: LongitudinalComfort on highway_h3_hard_brake 100 (10-09) → 92.0 (10-17) → 91.3
 (11-02), autobahn_a2 100 → 96.2 → 93.9, hill_g1 → 85.0. `/diagnose` h3: no longitudinal config key or ACC/longitudinal
@@ -95,9 +146,9 @@ recordings on disk. `tests/test_suite_history.py` (8). **Follow-ups:** (a) after
 (c) per-field distribution baselines per track (the "pool-level anomaly" idea) belong in SIGNAL-REGISTRY-GATE, reading this
 ledger. **Skill:** `/sweep` and `/acc-sweep` run it; `/scores` should print the flag column (small edit, queued).
 
-### T-PHILVIZ-MCAP-EXPORT — buy the viewer, build the judgment (2026-11-03, CODE LANDED — write path blocked on `pip install mcap`; layout pending)
+### T-PHILVIZ-MCAP-EXPORT — buy the viewer, build the judgment (2026-11-03, DONE 2026-11-04 — mcap installed, round-trip green, layout committed; visual check in Foxglove pending the user)
 
-**Landed (user: "do all 3"):** `tools/analyze/export_mcap.py` (Phase B.1–B.6 + B.8 of the plan: scorer clock, group channels from the allow-list, `/decisions` lanes, `/derived` + labels, `/diagnostics/invariants|issues`, 2 Hz JPEG camera, provenance metadata + runtime-config attachment), route `/api/recording/<f>/export.mcap` (cached, 501 + hint without `mcap`), `tests/test_export_mcap.py` (4 pass on the hill golden + synthetic, 1 round-trip test skips until `mcap` is installed). Hill golden: 0.3 s without images, 3.4 s with 118 images; `/derived` RMS equals the scorer's 0.0349 m. **Still to do once `mcap` is installed:** run the round-trip test, open a golden in Foxglove, export and commit `tools/debug_visualizer/foxglove_layout.json`, point `/diagnose` Step 3 at it; Phase B.7 (pose + lane-line primitives) is phase 2.
+**Landed (user: "do all 3"):** `tools/analyze/export_mcap.py` (Phase B.1–B.6 + B.8 of the plan: scorer clock, group channels from the allow-list, `/decisions` lanes, `/derived` + labels, `/diagnostics/invariants|issues`, 2 Hz JPEG camera, provenance metadata + runtime-config attachment), route `/api/recording/<f>/export.mcap` (cached, 501 + hint without `mcap`), `tests/test_export_mcap.py` (4 pass on the hill golden + synthetic, 1 round-trip test skips until `mcap` is installed). Hill golden: 0.3 s without images, 3.4 s with 118 images; `/derived` RMS equals the scorer's 0.0349 m. **2026-11-04:** `mcap` 1.6.0 installed (`--break-system-packages`, user-approved); `tests/test_export_mcap.py` 6/6 incl. the round-trip. `tools/debug_visualizer/foxglove_layout.json` committed: a Tab panel (Overview / Control / ACC, 18 panels) authored against the exporter's topics — Foxglove is not installed on the Mac mini, so it is verified by `test_layout_paths_match_exporter` (every plotted path exists in the exporter's channels or DEFAULT_FIELDS), not by eye; the user opens an export (`data/exports/*.mcap`) in Foxglove desktop or app.foxglove.dev, imports the layout, adjusts, re-exports — the test keeps paths honest. `/diagnose` Step 4 names it. Phase B.7 (pose + lane-line primitives) is phase 2.
 
 **Problem.** The PhilViz frontend is the weakest and most expensive part (frozen since 2026-05-03; ~5k lines of JS to carry
 every new field); industry teams export logs to a standard container and use Foxglove / Rerun for synced 3D, multi-modal

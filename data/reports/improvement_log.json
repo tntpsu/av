@@ -748,5 +748,25 @@
     "prevention": "acc_rate_metrics() resamples each ACC-active run onto its median dt (ACC_JERK_GRID kill-switch); tests pin jitter invariance; rule: every rate metric states its differentiation grid (metrics.md).",
     "detection_method": "suite_history LAYER_DROP -> /diagnose: no stack change in the window; uniform-dt recompute of the scorer's own formula on 45 ACC recordings",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-04",
+    "commit_summary": "analyze_drive_overall printed the ACC jerk gate as '<= 4.0' while the registry gate was 15.0 then 6.0 \u2014 label now reads ACC_JERK_P95_GATE_MPS3",
+    "issue": "Section 22 'Jerk Gate Metric' hard-coded the 2026-04 gate value in its f-string; the PASS/FAIL flag was right (computed in drive_summary_core) but the printed bar was wrong for seven months, so a reader comparing 7.2 to '4.0' mis-sized the breach",
+    "deduction_eliminated": "none (display only) \u2014 the deduction label in the scorer was fixed 2026-11-03; this is the CLI echo",
+    "tracks_affected": [
+      "highway_h6_close_gap",
+      "highway_h5_stop_go",
+      "highway_h3_hard_brake",
+      "autobahn_a2_hard_brake",
+      "hill_g1_grade_following",
+      "hill_g2_stop_on_grade"
+    ],
+    "root_cause": "a consumer repeated a registry constant as a literal instead of importing it (the registry exists so this cannot happen \u2014 the import was never added when the gate moved 4.0 \u2192 15.0 on 2026-10-07)",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "T-PHILVIZ-SIGNAL-REGISTRY-GATE should also grep consumers for literal copies of registry constants (the invariant lint's layer_score_equals_deductions catches the scorer side, not CLI echoes)",
+    "detection_method": "/diagnose highway_h6_close_gap \u2014 read the gate line next to the registry",
+    "detection_delay_iterations": 0
   }
 ]

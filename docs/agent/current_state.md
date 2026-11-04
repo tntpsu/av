@@ -1,8 +1,27 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-03 (where-every-track-stands readout + suite history ledger (T-SUITE-HISTORY, 110 rows); PhilViz recording invariant lint — invariant_lint.py, 31 tests, fires on the 10-05 goldens; frame/clock parity — scoring_frames.py, 27-test parity suite; nightly outage + wrapper guards; fresh lateral re-seed, no regression; 10-22: ACC reject/free-flow evidence contract; 10-18: speed-owner consolidation P2 PROMOTED at 0.08 g, staircase stopped at 0.12 g)
+**Last updated:** 2026-11-04 (/diagnose h6: Unity brake bang-bang below 9 m/s → T-ACC-BRAKE-ACTUATOR-SATURATION; MCAP export done, Foxglove layout committed; 11-03: where-every-track-stands readout + suite history ledger (T-SUITE-HISTORY, 110 rows); PhilViz recording invariant lint — invariant_lint.py, 31 tests, fires on the 10-05 goldens; frame/clock parity — scoring_frames.py, 27-test parity suite; nightly outage + wrapper guards; fresh lateral re-seed, no regression; 10-22: ACC reject/free-flow evidence contract; 10-18: speed-owner consolidation P2 PROMOTED at 0.08 g, staircase stopped at 0.12 g)
 **Current milestone:** S2-M1 — **1 of 6 tracks meets the all-layers-≥95 bar (highway_65) as of 2026-10-11**, after the scorer started measuring at-car lateral error (09-28), the real clock (10-05) and speed compliance (10-11). The "5 of 5" of early October was the lookahead frame and a scorer with no task-completion term. ACC emergency brake authority restored on G2 (885 → 2 e-stops, 99.8% reduction) via plan `acc-idm-accel-plumbing.md`. Frenet-frame MPC reference remains in shadow-mode.
 
+
+## /diagnose highway_h6_close_gap — 2026-11-04: Unity's brake is bang-bang below 9 m/s; the 7.2 m/s³ is a 3 s speed limit cycle (T-ACC-BRAKE-ACTUATOR-SATURATION)
+
+The one honest ACC comfort breach left after the jerk-grid fix is not approach braking. On recording_20261103_040934 every
+10 s window reads 6–8 m/s³ while the gap holds 18.2 ± 0.4 m and the ego cycles 3.3 ↔ 6.3 m/s around the 5 m/s lead (~50 dips
+per run; the 10-10 and 10-18 h6 recordings have the same count — older than the speed-owner promotion). Each dip: the
+IDM-integrated target runs ahead of the ego, the ego passes the lead, the target snaps to ego speed, the overspeed brake floor
+sends **brake 0.03–0.05**, and Unity decelerates at **−4 to −8 m/s²** (position-derived speed agrees). Measured across 23
+recordings, Unity's brake below ~9 m/s delivers −3 to −4.3 m/s² for ANY input from 0.005 to 0.25 and the same ≈ −5 at 1.0:
+it saturates at the friction limit by ~0.05 input, while `LongitudinalController` (|a|/max_decel) and the harness plant
+(k_brake 4.5) assume a proportional brake — ×20–80 off at the smallest requests. The harness on its linear plant follows the
+lead at 5.00 ± 0.07 (jerk 0.11 — a false negative); with a saturating plant it limit-cycles (jerk 3.05, 1.8 s). Fix level
+ARCHITECTURE (plant/actuator contract): Unity brake proportional to deceleration (A), or an inverse actuator map (B); no
+tuning. Side fixes: the analysis CLI's gate label now reads the registry (was a literal "≤ 4.0"). Details in tasks.md;
+memory `project_unity_brake_actuator_saturation`.
+
+**Also 2026-11-04 — T-PHILVIZ-MCAP-EXPORT closed:** `mcap` installed, round-trip test live (6/6), `foxglove_layout.json`
+committed (Overview / Control / ACC tabs) and pinned to the exporter by test; Foxglove is not on the Mac mini, so the
+visual pass is the user's.
 
 ## Where every track stands — 2026-11-03 22:30 (newest recording per track, all-layers-≥ 95 rule; T-SUITE-HISTORY)
 

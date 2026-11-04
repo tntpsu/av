@@ -367,6 +367,10 @@ memory `feedback_nightly_retro_proposes_into_void`.
   `accel_tracking_enabled: false`, a T-ACC-EQ-BIAS routing item, NOT a reason to re-add the key);
   G2 TTC min ≈ 2.2 s (gate 2.0; was 2.4–2.5); A1 RMSE 3–4 m; A2 TTC ≈ 14 s. A G1 reading just over
   10 m or a G2 TTC of 2.0–2.1 is this known margin loss — report it as such, flag it, do not tune.
+  **H6 WARN (LongitudinalComfort ~94, following jerk ~7 m/s³ on the uniform grid) is a NAMED defect since
+  2026-11-04 — T-ACC-BRAKE-ACTUATOR-SATURATION:** Unity's brake saturates by ~0.05 input below 9 m/s, so
+  close following of the 5 m/s lead limit-cycles (3 s period). Report "known, named, fix pending"; do
+  not tune IDM / jerk limits and do not add a jerk clause to H6's Expected: line (the human decides).
 - **Composite scores dropped 5–10 pts on Night-59 with all 14 gates PASS — scorer artefacts, not a
   regression (2026-10-10 analysis in tasks.md T-ACC-OVERLAY-STACK):** Tracking uses FULL-RUN gap RMSE,
   so a 90–120 s run scores lower than a 200 s run of identical driving (startup transient diluted

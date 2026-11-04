@@ -36,6 +36,7 @@ project_root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(project_root))
 
 from trajectory.utils import smooth_curvature_distance
+from tools.scoring_registry import ACC_JERK_P95_GATE_MPS3  # gate label must track the registry (2026-11-04)
 from tools.drive_summary_core import analyze_recording_summary, select_lateral_error_frame, select_time_base
 
 
@@ -2733,7 +2734,7 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
         print(f"   TTC Minimum:            {ttc_min:<9.2f}s [{_gate(ttc_min, acc_health.get('ttc_min_gate_pass', True))} \u2265 2.00s]")
         print(
             f"   Jerk Gate Metric:       {jerk_p95:<9.3f}m/s\u00b3"
-            f" [{_gate(jerk_p95, acc_health.get('jerk_gate_pass', True))} \u2264 4.0]"
+            f" [{_gate(jerk_p95, acc_health.get('jerk_gate_pass', True))} \u2264 {ACC_JERK_P95_GATE_MPS3:.1f}]"
             f"  ({acc_health.get('acc_jerk_gate_metric_role', 'unknown')})"
         )
         print(
