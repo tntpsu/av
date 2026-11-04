@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-03 (T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
+**Last updated:** 2026-11-03 (T-METRIC-ACC-JERK-CADENCE-JITTER diagnosed; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
 
 ---
 
@@ -25,6 +25,37 @@ synthetic 2× clock (triage jerk equals the unity_time value). Existing PhilViz 
 **Side fix:** triage `interframe_rate_ratio` divided by the LAST stamp, not the span (recorded clock starts at ~3 s). Now a span.
 **Not done here:** CSS/markup beyond the badge and two Control rows; the Projection card "Lateral Error at Lookahead" is
 a genuine lookahead-frame projection and was only retitled.
+
+### T-METRIC-ACC-JERK-CADENCE-JITTER — the ACC following-jerk gate measures frame-interval jitter, not the car (2026-11-03, DIAGNOSED — scorer fix pending the user's call)
+
+**Found by** the first suite-history report: LongitudinalComfort on highway_h3_hard_brake 100 (10-09) → 92.0 (10-17) → 91.3
+(11-02), autobahn_a2 100 → 96.2 → 93.9, hill_g1 → 85.0. `/diagnose` h3: no longitudinal config key or ACC/longitudinal
+commit changed between the 10-09 and 10-17 recordings (44 commits, all lateral); the deduction is "ACC Following Jerk P95
+(filtered)" whose gate value crossed `ACC_JERK_P95_GATE_MPS3 = 15.0` (12.47 → 16.61). **Measurement defect (Design Smell 3,
+frame-rate dependent formula):** `drive_summary_core.py` ~L3800 computes the gate value as the second difference of an
+EMA(α 0.95)-filtered speed divided by the per-frame dt twice, over ACC-active frames, on the recorded clock whose dt runs
+0.033–0.075 s (p05–p95, a 2.2× spread at the control loop's own cadence). Recomputing the SAME speed traces on a uniform dt:
+
+| recording | p95, actual dt | p95, uniform dt |
+|---|---|---|
+| h3 10-09 (pass) | 12.47 | 3.11 |
+| h3 10-17 (fail) | 16.61 | 2.90 |
+| h3 11-02 (fail) | 16.74 | 3.19 |
+| a2 10-14 (pass) / 10-22 (fail) / 11-01 (fail) | 13.15 / 15.76 / 16.22 | 3.51 / 2.47 / 2.49 |
+| h2_steady 11-03 (pass) | 11.81 | 1.39 |
+
+~80 % of the gate value is dt jitter; the vehicle's smoothness on the "failing" h3 runs is equal or better than on the
+passing one. The penalty `(value − 15)·5` capped at 15 turns ±3 m/s³ of jitter noise into an 8–15-point layer swing, so
+LongitudinalComfort is a dice roll on seven ACC scenarios (h3, h5, h6, a2, g1, g2 fail the all-layers-≥95 rule today while
+the ACC composite reads 100 and every per-scenario gate passes). The 2026-10-07 re-base of the gate from 4.0 to 15.0
+("provisional", 381b875) absorbed the clock change but not the jitter. The deduction label still printed "<=4.0 m/s³" —
+fixed 2026-11-03 to read the registry constant. **Fix (scorer, not stack — no A/B):** differentiate on a uniform time grid
+(resample the EMA'd speed at the median dt before the two differences, or equivalently use the ideal-time index), then
+re-derive the gate from the h2_steady / a1_steady distribution (today's uniform-dt values 1.4–3.5 m/s³ suggest the comfort
+gate's own 6.0 m/s³ is the natural bar) and re-freeze the ACC baselines; `tests/fixtures/scoring_baselines.json` +
+`GOLDEN_BELOW_FLOOR` review; `/revalidate --golden` first. Keep `recorded_verified` as the clock (it IS the loop's cadence);
+the defect is dividing by it twice per frame. **Not a tuning task:** the gate number only moves as a consequence of the
+re-derivation. **Skill:** `/plan-feature` (Phase D scoring change; Tier 1 + scoring regression + ACC closed-loop suites).
 
 ### T-SUITE-HISTORY — suite-level score history across tracks and over time (2026-11-03, DONE — uncommitted)
 

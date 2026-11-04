@@ -26,8 +26,10 @@ gates say PASS 13 / FAIL 0 / SKIP 1 (they are prose `Expected:` gates, not the l
 gates_vs_sweep_gates`). The layer failures are all LongitudinalComfort on brake / stop-go scenarios via the "ACC Following
 Jerk P95 (filtered) ≤ 4.0 m/s³" deduction: h5 and h6 sit at a stable 85.0 (deduction capped at 15, every run since
 10-09), while **h3 (100 → 92.0 → 91.3), a2 (100 → 96.2 → 93.9) and g1 (Control 100 → 96.1) declined between 10-09 and
-10-22** — the window in which the unified_profile speed owner was promoted (10-18). Candidate, not conclusion: `/diagnose`
-h3. `hill_g1_grade_following_v2` is a stale 10-07 recording with a contract FAIL (pre-fix curvature sign) — ignore.
+10-22** — the window in which the unified_profile speed owner was promoted (10-18). `/diagnose` h3 (2026-11-03 23:00) REFUTED the speed-owner candidate and found a measurement defect: the gate value is the second
+difference of EMA'd speed divided by the jittery per-frame dt twice, so ~80 % of it is cadence jitter (uniform-dt recompute:
+12.5 → 3.1, 16.6 → 2.9 m/s³); the layer flips 100 ↔ 92 ↔ 85 on noise around the 15.0 gate. T-METRIC-ACC-JERK-CADENCE-JITTER
+(scorer fix, user's call). The sweep's PASS 13 is the truthful ACC verdict today. `hill_g1_grade_following_v2` is a stale 10-07 recording with a contract FAIL (pre-fix curvature sign) — ignore.
 
 **Suite history now exists.** `tools/analyze/suite_history.py` (ledger `data/reports/suite_history.jsonl`, 110 rows
 backfilled from the 115 recordings on disk — the only history there is: six months of nightly reports were overwritten

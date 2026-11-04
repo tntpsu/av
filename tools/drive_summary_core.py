@@ -10584,7 +10584,7 @@ def analyze_recording_summary(
                 {
                     "name": "ACC Following Jerk P95 (filtered)",
                     "value": acc_jerk_penalty,
-                    "limit": "<=4.0 m/s³",
+                    "limit": f"<={ACC_JERK_P95_GATE_MPS3:.1f} m/s³ (filtered following jerk, real clock; T-METRIC-ACC-JERK-CADENCE-JITTER)",
                 },
             ],
         },
