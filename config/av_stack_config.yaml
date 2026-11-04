@@ -926,6 +926,13 @@ trajectory:
     mpc_dt: 0.1                     # prediction step (2s horizon at 20 steps)
     mpc_wheelbase_m: 2.5
     mpc_feedforward_wheelbase_m: 3.65 # sysid-calibrated L_eff at ~10m/s (K_us=0.012, gain=0.684)
+    # T-LMPC-UNDERSTEER-FF (2026-10-21). kinematic = legacy heading-row gain v/L (L 2.5) — the model omits the understeer
+    # term K_us·v²·κ and (below the actuator gate) the actuator gain, so the P-loop carries them as a steady curve offset that
+    # grows with lateral acceleration (hill R100 +0.07 m at 10.7 m/s, journal #69). understeer_gain = L_eff(v) = L + K_us·v²
+    # with K_us derived from mpc_tire_cf/cr_nominal + mpc_vehicle_* (0.0100) in the model rows AND the feedforward (the 2DOF
+    # QP's steady state is the model's, so the FF wheelbase above is a retired proxy in this mode). Kill-switch: kinematic.
+    mpc_plant_gain_model: kinematic   # kinematic | understeer_gain
+    mpc_plant_gain_actuator_ratio_in_model: false   # understeer_gain only: kinematic rows carry mpc_actuator_gain_ratio too
     mpc_max_steer_rad: 0.5236       # 30° — fallback when speed_dependent_steer disabled
     # Speed-dependent max steer angle (matches Unity CarController.cs lines 1398-1403)
     mpc_speed_dependent_steer_enabled: true

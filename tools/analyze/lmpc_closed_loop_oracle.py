@@ -50,9 +50,20 @@ def run(params, v, tau=0.25, delay_frames=2, smith_cap=0.08, Ld=6.3, kappa=0.0, 
     R=X(rs[sl]); U=X(us[sl]); D=X(ds[sl]); G=np.abs(U*np.conj(R))/np.abs(R*np.conj(R)); Pd=np.abs(D*np.conj(R))/np.abs(U*np.conj(R)+R*np.conj(R))
     return dict(G=G, Pd=Pd, tones=tones, d_rms=float(np.sqrt(np.mean(ds[sl]**2))), diverged=len(ds)<int(T/FRAME_DT))
 def variant(**kw): return dataclasses.replace(base, **kw)
+def _s(v):
+    _p=variant(plant_gain_model='understeer_gain', plant_gain_actuator_ratio_in_model=True); _sol=MPCSolver(_p)
+    return _sol._model_actuator_gain()*float(base.wheelbase_m)/_sol._plant_L_eff(v)
 def gv(ratio):  # scale the modelled command->angle authority to a fraction of the map
     return dict(max_steer_low_speed_rad=0.5236*ratio, max_steer_high_speed_rad=0.2793*ratio)
 V={'production': base,
+   'understeer_gain (T-LMPC-UNDERSTEER-FF)': variant(plant_gain_model='understeer_gain'),
+   'understeer_gain + g in model': variant(plant_gain_model='understeer_gain', plant_gain_actuator_ratio_in_model=True),
+   # Weight re-derivation for the corrected model: s(v) = g·L/L_eff(v) is the factor by which the legacy model over-stated the
+   # plant gain; today's validated loop gain expressed on the correct model is q_state × s² (LQR: K ∝ sqrt(q/r)/B).
+   'understeer+g, q_lat×s²': (lambda v: variant(plant_gain_model='understeer_gain', plant_gain_actuator_ratio_in_model=True,
+                                                q_lat=base.q_lat*_s(v)**2)),
+   'understeer+g, q_lat&q_heading×s²': (lambda v: variant(plant_gain_model='understeer_gain', plant_gain_actuator_ratio_in_model=True,
+                                                          q_lat=base.q_lat*_s(v)**2, q_heading=base.q_heading*_s(v)**2)),
    'actuator model tau=0.25': variant(actuator_model_enabled=True, actuator_tau_s=0.25),
    'actuator model tau=0.25 + gain 0.8': variant(actuator_model_enabled=True, actuator_tau_s=0.25, **gv(0.8)),
    'steer gain 0.8 only': variant(**gv(0.8)),
@@ -73,7 +84,7 @@ for rl in RATE:
   for name,p in V.items():
     row=[]
     for v in (9.7, 11.6, 13.5):
-        o=run(p,v,rate_lim=rl)
+        o=run(p(v) if callable(p) else p,v,rate_lim=rl)
         if o is None: row.append(f"v{v:4.1f}: DIVERGED"); continue
         g,fk=peak(o)
         row.append(f"v{v:4.1f} sens {g:5.1f}x@{fk:.2f} drms {o['d_rms']:.2f}{' DIV' if o['diverged'] else ''}")

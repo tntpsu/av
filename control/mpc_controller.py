@@ -234,6 +234,16 @@ class MPCParams:
     # dynamics and to the feedforward alignment; the Unity angle feedback is already normalised by the
     # model max steer, so it reads gain·cmd in steady state and is consistent with this state.
     actuator_gain_ratio: float = 1.0
+    # Plant gain model (T-LMPC-UNDERSTEER-FF, 2026-10-21). "kinematic" = legacy: the heading row's steer gain is v/L with
+    # L = wheelbase_m and no actuator gain below the actuator speed gate. "understeer_gain": L_eff(v) = L + K_us·v² with
+    # K_us = m/L·(lr/Cf − lf/Cr) derived from the sysid stiffnesses already in config (0.0100 rad per m/s²), used by the
+    # model rows, the delay forward-simulation and both feedforward paths. The 2DOF QP's steady state is the MODEL's
+    # (c_head += steer_gain·δ_ff), so a feedforward-only change cannot move the curve offset (journal #69/#70: hill R100
+    # +0.07 m wide at 10.7 m/s because the P-loop carried the understeer load the model omitted). With
+    # plant_gain_actuator_ratio_in_model the kinematic rows also carry actuator_gain_ratio; the actuator-augmented rows
+    # already have it in the δ_actual dynamics and are not scaled twice.
+    plant_gain_model: str = "kinematic"
+    plant_gain_actuator_ratio_in_model: bool = False
     # Sign applied to every curvature this controller receives (kappa_ref and kappa_horizon), in ONE place so
     # the camera-frame dispatch and the inter-frame extrapolation agree. The orchestrator signs curvature
     # +left/−right; the heading row e_heading += steer_gain·δ − κ·v·dt makes +κ demand +δ (a right turn), so
@@ -388,6 +398,43 @@ class MPCSolver:
             return self.p.max_steer_rad
         t = min(max(speed, 0.0) / self.p.max_steer_speed_saturation_mps, 1.0)
         return self.p.max_steer_low_speed_rad * (1.0 - t) + self.p.max_steer_high_speed_rad * t
+
+    # ----- plant gain model (T-LMPC-UNDERSTEER-FF) -----
+    def _understeer_gradient(self) -> float:
+        """K_us = m/L·(lr/Cf − lf/Cr) [rad per m/s²] from the sysid stiffnesses; 0 when they are not set."""
+        p = self.p
+        L = float(p.vehicle_lf_m) + float(p.vehicle_lr_m)
+        cf, cr = float(p.tire_cf_nominal), float(p.tire_cr_nominal)
+        if L <= 0.0 or abs(cf) < 1.0 or abs(cr) < 1.0:
+            return 0.0
+        return (float(p.vehicle_mass_kg) / L) * (float(p.vehicle_lr_m) / cf - float(p.vehicle_lf_m) / cr)
+
+    def _plant_L_eff(self, speed: float) -> float:
+        """Steady-state steer-to-curvature wheelbase the model uses: L (legacy) or L + K_us·v² (understeer_gain)."""
+        L = float(self.p.wheelbase_m)
+        if str(getattr(self.p, "plant_gain_model", "kinematic")) != "understeer_gain":
+            return L
+        return L + self._understeer_gradient() * float(speed) * float(speed)
+
+    def _model_actuator_gain(self) -> float:
+        """Command→angle steady gain the kinematic rows carry (1.0 legacy; the actuator rows carry it in δ_actual)."""
+        p = self.p
+        if str(getattr(p, "plant_gain_model", "kinematic")) != "understeer_gain":
+            return 1.0
+        if not bool(getattr(p, "plant_gain_actuator_ratio_in_model", False)) or p.actuator_model_enabled:
+            return 1.0
+        g = float(p.actuator_gain_ratio)
+        return g if g > 0.0 else 1.0
+
+    def _model_steer_gain(self, speed: float, dt: float) -> float:
+        """Heading-row gain per unit normalized command per step: g·(v/L_eff(v))·δ_max(v)·dt."""
+        return self._model_actuator_gain() * (float(speed) / self._plant_L_eff(speed)) * self._max_steer_at_speed(speed) * dt
+
+    def _ff_wheelbase_for(self, speed: float) -> float:
+        """Wheelbase the feedforward uses: L_eff(v) in understeer_gain (consistent with the model), else the legacy FF wheelbase."""
+        if str(getattr(self.p, "plant_gain_model", "kinematic")) == "understeer_gain":
+            return self._plant_L_eff(speed)
+        return self._ff_wheelbase_m
 
     def _get_horizon(self, speed: float) -> int:
         if self.p.speed_adaptive_horizon and speed >= self.p.speed_adaptive_threshold_mps:
@@ -1012,8 +1059,7 @@ class MPCSolver:
                     x_sim = x_next
                 else:
                     # Kinematic model
-                    _ms = self._max_steer_at_speed(v_safe)
-                    steer_gain = (v_safe / self.p.wheelbase_m) * _ms * dt
+                    steer_gain = self._model_steer_gain(v_safe, dt)
                     x_next = np.zeros(3)
                     x_next[0] = x_sim[0] + v_safe * x_sim[1] * dt
                     x_next[1] = x_sim[1] + u_steer * steer_gain - kk * v_safe * dt
@@ -1046,8 +1092,9 @@ class MPCSolver:
         _diag_c_head_after = 0.0
         if _ff_decomp:
             _ms_ff = self._max_steer_at_speed(v_safe)
+            _ff_L = self._ff_wheelbase_for(v_safe)
             _delta_ff = np.array([
-                self._feedforward_delta_norm(kappa[k], self._ff_wheelbase_m, _ms_ff)
+                self._feedforward_delta_norm(kappa[k], _ff_L, _ms_ff)
                 for k in range(N)
             ], dtype=float)
             if self.p.actuator_model_enabled and not _dyn and float(self.p.actuator_gain_ratio) > 0.0:
@@ -1055,6 +1102,9 @@ class MPCSolver:
                 # settles at g·cmd). Without this the P-feedback must supply the missing (1−g) of the
                 # curve steer and parks at a steady lateral offset (highway R500: +0.22 m, 2026-10-11).
                 _delta_ff = _delta_ff / float(self.p.actuator_gain_ratio)
+            elif self._model_actuator_gain() != 1.0:
+                # Same consistency for the kinematic rows when they carry the actuator gain (understeer_gain mode).
+                _delta_ff = _delta_ff / self._model_actuator_gain()
 
         # --- Update dynamics in A matrix and c vector ---
         # For each step k, linearize around operating point.
@@ -1155,7 +1205,7 @@ class MPCSolver:
 
                 # Row 1: e_heading[k+1] = e_heading + (v/L)·δ_actual·δ_max·dt − κ·v·dt
                 # Steering gain now comes from δ_actual STATE, not δ_cmd input
-                steer_gain = (v_safe / self.p.wheelbase_m) * self._max_steer_at_speed(v_safe) * dt
+                steer_gain = self._model_steer_gain(v_safe, dt)   # L_eff(v) in understeer_gain; g lives in row 3
                 A_data[_ai[(dyn_row + 1, x_col + 3)]] = steer_gain  # δ_actual → heading
 
                 # Row 2: v[k+1] = v + a·dt
@@ -1182,7 +1232,7 @@ class MPCSolver:
                 A_data[_ai[(dyn_row + 0, x_col + 1)]] = v_safe * dt
 
                 # B_k matrix (input)
-                steer_gain = (v_safe / self.p.wheelbase_m) * self._max_steer_at_speed(v_safe) * dt
+                steer_gain = self._model_steer_gain(v_safe, dt)   # g·v/L_eff(v)·δ_max·dt in understeer_gain
                 A_data[_ai[(dyn_row + 1, u_col + 0)]] = steer_gain
                 A_data[_ai[(dyn_row + 2, u_col + 1)]] = dt
 
@@ -1323,13 +1373,16 @@ class MPCSolver:
                     for k in range(N)
                 ], dtype=float)
             else:
+                _ff_L = self._ff_wheelbase_for(v_safe)
                 delta_ff = np.array([
-                    self._feedforward_delta_norm(kappa[k], self._ff_wheelbase_m, _ms_ff)
+                    self._feedforward_delta_norm(kappa[k], _ff_L, _ms_ff)
                     for k in range(N)
                 ], dtype=float)
             if _act and float(self.p.actuator_gain_ratio) > 0.0:
                 # The command that holds curvature κ is δ_ff / g when the actuator settles at g·cmd.
                 delta_ff = delta_ff / float(self.p.actuator_gain_ratio)
+            elif self._model_actuator_gain() != 1.0:
+                delta_ff = delta_ff / self._model_actuator_gain()
 
             r_sr = self._current_r_steer_rate
             for k in range(N - 1):
@@ -1433,6 +1486,9 @@ class MPCSolver:
             'osqp_status': res.info.status,
             'r_steer_rate_effective': self._current_r_steer_rate,
             'q_lat_effective': self._current_q_lat,
+            # plant gain model (T-LMPC-UNDERSTEER-FF): L_eff the model used and its gain factor vs the legacy v/L row
+            'model_leff_m': float(self._plant_L_eff(v_safe)),
+            'model_steer_gain_scale': float(self._model_actuator_gain() * float(self.p.wheelbase_m) / self._plant_L_eff(v_safe)),
         }
         # Delay compensation diagnostics
         result['delay_comp_active'] = _delay_comp
@@ -1966,6 +2022,8 @@ class MPCController:
             'kappa_preview_used': bool(_preview_used),
             'kappa_preview_range': float(np.ptp(kappa_corrected_horizon)) if _preview_used else 0.0,
             'r_steer_rate_effective': result.get('r_steer_rate_effective', self.params.r_steer_rate),
+            'model_leff_m': float(result.get('model_leff_m', self.params.wheelbase_m)),
+            'model_steer_gain_scale': float(result.get('model_steer_gain_scale', 1.0)),
             'leff_value': leff_result['leff_value'],
             'leff_theta': leff_result['leff_theta'],
             'leff_P': leff_result['leff_P'],
