@@ -115,3 +115,66 @@ def test_write_round_trip_needs_mcap(tmp_path: Path) -> None:
         assert {"/vehicle", "/control", "/decisions", "/derived", "/derived/labels"} <= topics
         n_vehicle = sum(1 for _, ch, _ in r.iter_messages(topics=["/vehicle"]))
         assert n_vehicle == 900
+
+
+# ── Foxglove layout (tools/debug_visualizer/foxglove_layout.json, committed 2026-11-04) ─────────────────────────────
+LAYOUT_PATH = REPO_ROOT / "tools" / "debug_visualizer" / "foxglove_layout.json"
+
+
+def _layout_panel_ids(node, acc: set) -> None:
+    if isinstance(node, str):
+        acc.add(node)
+    elif isinstance(node, dict):
+        for k in ("first", "second"):
+            if k in node:
+                _layout_panel_ids(node[k], acc)
+
+
+def test_layout_paths_match_exporter() -> None:
+    """Every panel in the layout tree exists, and every plotted path names a topic/field the exporter emits."""
+    layout = json.loads(LAYOUT_PATH.read_text())
+    cfg = layout["configById"]
+    ids: set = set()
+    _layout_panel_ids(layout["layout"], ids)
+    for pid, c in cfg.items():
+        for tab in c.get("tabs", []):
+            _layout_panel_ids(tab["layout"], ids)
+    missing = ids - set(cfg)
+    assert not missing, f"layout tree references panels with no config: {sorted(missing)}"
+    unused = set(cfg) - ids
+    assert not unused, f"configured panels not placed in any tab: {sorted(unused)}"
+
+    paths = []
+    for pid, c in cfg.items():
+        for p in c.get("paths", []):
+            paths.append((pid, p["value"]))
+        if "topicPath" in c:
+            paths.append((pid, c["topicPath"]))
+        if "imageMode" in c:
+            paths.append((pid, c["imageMode"]["imageTopic"]))
+    assert len(paths) > 30
+
+    p = _golden("hill_highway")
+    if p is None:
+        pytest.skip("hill_highway golden not on disk")
+    with h5py.File(p, "r") as f:
+        bundle = em.build_channels(f, images=False, diagnostics=True, recording_path=p)
+    channels = bundle["channels"]
+    declared = {"/" + x.replace("/", ".", 1) for x in em.DEFAULT_FIELDS}       # fields a recording may lack (ACC on a lateral golden)
+    bad = []
+    for pid, value in paths:
+        topic, _, field = value.partition(".")
+        if topic == "/camera/front":                                           # emitted only with images=True (covered above)
+            continue
+        if topic not in channels:
+            if value in declared and topic.lstrip("/") in em.GROUPS:            # group absent from this golden (unity_feedback predates it)
+                continue
+            bad.append(f"{pid}: topic {topic} not exported"); continue
+        if not field:
+            continue
+        props = channels[topic]["schema"].get("properties")
+        if props is None:                                                      # free-form channels (/derived/labels, diagnostics)
+            continue
+        if field not in props and value not in declared:
+            bad.append(f"{pid}: {value} is neither in the golden's channel nor in DEFAULT_FIELDS")
+    assert not bad, "\n".join(bad)

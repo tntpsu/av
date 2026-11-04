@@ -210,6 +210,15 @@ python3 tools/analyze/counterfactual_layer_swap.py <recording>
 ```
 And suggest opening PhilViz: `python3 tools/debug_visualizer/server.py` → Triage + Blame tabs.
 
+### Any category — synced playback in Foxglove (2026-11-04)
+```bash
+python3 tools/analyze/export_mcap.py <recording> -o data/exports/<name>.mcap   # or GET /api/recording/<f>/export.mcap
+```
+Open the file in Foxglove (desktop or app.foxglove.dev) and import `tools/debug_visualizer/foxglove_layout.json`
+(Overview / Control / ACC tabs: scored-frame lateral error, decision lanes, command chain vs plant, radar gap, lint findings).
+Use it to scrub the worst frames the tools above name; `/derived` carries the scorer's frame and clock, so a number read off
+a plot there is the scorer's number.
+
 ## Step 5 — Industry Context Check
 
 Before proposing a fix, briefly state how top AV companies handle this class of problem:

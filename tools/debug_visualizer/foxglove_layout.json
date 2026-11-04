@@ -1,0 +1,557 @@
+{
+  "_comment": "Foxglove layout for tools/analyze/export_mcap.py output (export_mcap_v1). Import via Foxglove → Layouts → Import. Paths are /<hdf5 group>.<field>; /decisions and /derived are built by the exporter from the scorer's frame resolvers. tests/test_export_mcap.py::test_layout_paths_match_exporter keeps every path here in step with the exporter.",
+  "configById": {
+    "Plot!speed": {
+      "paths": [
+        {
+          "value": "/vehicle.speed",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "ego speed"
+        },
+        {
+          "value": "/trajectory.target_speed",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "planner target"
+        },
+        {
+          "value": "/vehicle.acc_lead_speed_estimate_mps",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "lead estimate (ACC)"
+        }
+      ],
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "sidebarDimension": 240,
+      "foxglovePanelTitle": "Speed — ego vs target vs lead (m/s)"
+    },
+    "Plot!lateral": {
+      "paths": [
+        {
+          "value": "/derived.lateral_error_scored_m",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "scored (at car since 2026-09-28)"
+        },
+        {
+          "value": "/derived.lateral_error_lookahead_m",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "lookahead ref_x (legacy frame)"
+        },
+        {
+          "value": "/ground_truth.selected_lane_cross_track_road_frame_at_car",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "GT road-frame cross-track at car"
+        }
+      ],
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "sidebarDimension": 240,
+      "foxglovePanelTitle": "Lateral error — scored frame (m)"
+    },
+    "Plot!pedals": {
+      "paths": [
+        {
+          "value": "/control.throttle",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "throttle cmd"
+        },
+        {
+          "value": "/control.brake",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "brake cmd"
+        },
+        {
+          "value": "/unity_feedback.actual_throttle_applied",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "throttle applied (1 Hz sample)"
+        },
+        {
+          "value": "/unity_feedback.actual_brake_applied",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "brake applied (1 Hz sample)"
+        }
+      ],
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "sidebarDimension": 240,
+      "foxglovePanelTitle": "Pedals — commanded vs Unity-applied"
+    },
+    "StateTransitions!decisions": {
+      "paths": [
+        {
+          "value": "/decisions.steering_owner",
+          "timestampMethod": "receiveTime",
+          "label": "steering owner"
+        },
+        {
+          "value": "/decisions.speed_owner",
+          "timestampMethod": "receiveTime",
+          "label": "speed owner"
+        },
+        {
+          "value": "/decisions.radar_gate",
+          "timestampMethod": "receiveTime",
+          "label": "radar gate"
+        },
+        {
+          "value": "/decisions.lane_source",
+          "timestampMethod": "receiveTime",
+          "label": "lane source"
+        },
+        {
+          "value": "/derived.out_of_lane",
+          "timestampMethod": "receiveTime",
+          "label": "out of lane (scored frame)"
+        }
+      ],
+      "isSynced": true,
+      "foxglovePanelTitle": "Decision lanes"
+    },
+    "Image!front": {
+      "imageMode": {
+        "imageTopic": "/camera/front"
+      },
+      "foxglovePanelTitle": "Front camera (≤ 2 Hz)"
+    },
+    "RawMessages!invariants": {
+      "topicPath": "/diagnostics/invariants",
+      "diffEnabled": false,
+      "diffMethod": "custom",
+      "diffTopicPath": "",
+      "showFullMessageForDiff": false,
+      "expansion": "all",
+      "foxglovePanelTitle": "Recording contracts (invariant lint)"
+    },
+    "RawMessages!issues": {
+      "topicPath": "/diagnostics/issues",
+      "diffEnabled": false,
+      "diffMethod": "custom",
+      "diffTopicPath": "",
+      "showFullMessageForDiff": false,
+      "expansion": "all",
+      "foxglovePanelTitle": "Issue detector"
+    },
+    "RawMessages!labels": {
+      "topicPath": "/derived/labels",
+      "diffEnabled": false,
+      "diffMethod": "custom",
+      "diffTopicPath": "",
+      "showFullMessageForDiff": false,
+      "expansion": "all",
+      "foxglovePanelTitle": "Scoring frame labels"
+    },
+    "Plot!steering": {
+      "paths": [
+        {
+          "value": "/control.steering_before_limits",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "before limits"
+        },
+        {
+          "value": "/control.steering_post_rate_limit",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "post rate limit"
+        },
+        {
+          "value": "/control.steering_post_jerk_limit",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "post jerk limit"
+        },
+        {
+          "value": "/control.steering",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "final command"
+        },
+        {
+          "value": "/vehicle.steering_input",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "Unity steering input"
+        },
+        {
+          "value": "/unity_feedback.actual_steering_applied",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "applied (1 Hz sample)"
+        }
+      ],
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "sidebarDimension": 240,
+      "foxglovePanelTitle": "Steering — command chain vs plant"
+    },
+    "Plot!wheel": {
+      "paths": [
+        {
+          "value": "/vehicle.steering_angle_actual",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "actual wheel angle"
+        },
+        {
+          "value": "/vehicle.max_steer_angle_deg_at_speed",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "max at speed"
+        }
+      ],
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "sidebarDimension": 240,
+      "foxglovePanelTitle": "Wheel angle vs allowed (deg)"
+    },
+    "Plot!curvature": {
+      "paths": [
+        {
+          "value": "/ground_truth.path_curvature",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "GT map κ"
+        },
+        {
+          "value": "/trajectory.reference_point_curvature",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "reference κ"
+        },
+        {
+          "value": "/control.path_curvature_input",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "controller κ input"
+        },
+        {
+          "value": "/trajectory.reference_point_curvature_preview",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "preview κ"
+        }
+      ],
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "sidebarDimension": 240,
+      "foxglovePanelTitle": "Curvature — one signed (+left) convention since 2026-10-17"
+    },
+    "Plot!heading": {
+      "paths": [
+        {
+          "value": "/vehicle.heading_delta_deg",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "heading Δ vs path tangent"
+        },
+        {
+          "value": "/control.steering_jerk_limit_effective",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "steering jerk limit"
+        },
+        {
+          "value": "/control.steering_rate_limit_after_floor",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "steering rate limit"
+        }
+      ],
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "sidebarDimension": 240,
+      "foxglovePanelTitle": "Heading (deg) and limiter headroom"
+    },
+    "StateTransitions!regime": {
+      "paths": [
+        {
+          "value": "/control.regime",
+          "timestampMethod": "receiveTime",
+          "label": "regime"
+        },
+        {
+          "value": "/control.stanley_active",
+          "timestampMethod": "receiveTime",
+          "label": "Stanley active"
+        },
+        {
+          "value": "/control.mpc_fallback_active",
+          "timestampMethod": "receiveTime",
+          "label": "MPC fallback"
+        },
+        {
+          "value": "/control.speed_owner_binding",
+          "timestampMethod": "receiveTime",
+          "label": "speed owner binding"
+        }
+      ],
+      "isSynced": true,
+      "foxglovePanelTitle": "Lateral regime"
+    },
+    "Plot!gap": {
+      "paths": [
+        {
+          "value": "/vehicle.radar_fwd_distance_m",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "gap"
+        }
+      ],
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "sidebarDimension": 240,
+      "foxglovePanelTitle": "Radar gap (m, bumper frame since 2026-09-22)"
+    },
+    "Plot!accspeed": {
+      "paths": [
+        {
+          "value": "/vehicle.speed",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "ego"
+        },
+        {
+          "value": "/vehicle.acc_lead_speed_estimate_mps",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "lead estimate"
+        },
+        {
+          "value": "/trajectory.target_speed",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "target"
+        }
+      ],
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "sidebarDimension": 240,
+      "foxglovePanelTitle": "ACC speeds (m/s)"
+    },
+    "Plot!acccmd": {
+      "paths": [
+        {
+          "value": "/control.acc_accel_cmd_raw",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "accel cmd raw (m/s²)"
+        },
+        {
+          "value": "/control.throttle",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "throttle"
+        },
+        {
+          "value": "/control.brake",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "brake"
+        },
+        {
+          "value": "/control.longitudinal_jerk_capped",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "jerk capped"
+        }
+      ],
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "sidebarDimension": 240,
+      "foxglovePanelTitle": "ACC command chain"
+    },
+    "StateTransitions!acc": {
+      "paths": [
+        {
+          "value": "/vehicle.acc_state_code",
+          "timestampMethod": "receiveTime",
+          "label": "ACC state"
+        },
+        {
+          "value": "/vehicle.acc_active",
+          "timestampMethod": "receiveTime",
+          "label": "ACC active"
+        },
+        {
+          "value": "/decisions.radar_gate",
+          "timestampMethod": "receiveTime",
+          "label": "radar gate"
+        },
+        {
+          "value": "/vehicle.radar_fwd_reject_reason",
+          "timestampMethod": "receiveTime",
+          "label": "reject reason"
+        },
+        {
+          "value": "/vehicle.lead_collision_detected",
+          "timestampMethod": "receiveTime",
+          "label": "lead contact"
+        }
+      ],
+      "isSynced": true,
+      "foxglovePanelTitle": "ACC state and radar gate"
+    },
+    "Tab!root": {
+      "activeTabIdx": 0,
+      "tabs": [
+        {
+          "title": "Overview",
+          "layout": {
+            "direction": "row",
+            "first": {
+              "direction": "column",
+              "first": {
+                "direction": "column",
+                "first": "Plot!speed",
+                "second": "Plot!pedals",
+                "splitPercentage": 50
+              },
+              "second": {
+                "direction": "column",
+                "first": "Plot!lateral",
+                "second": "StateTransitions!decisions",
+                "splitPercentage": 50
+              },
+              "splitPercentage": 50
+            },
+            "second": {
+              "direction": "column",
+              "first": "Image!front",
+              "second": {
+                "direction": "column",
+                "first": "RawMessages!invariants",
+                "second": {
+                  "direction": "column",
+                  "first": "RawMessages!issues",
+                  "second": "RawMessages!labels",
+                  "splitPercentage": 60
+                },
+                "splitPercentage": 45
+              },
+              "splitPercentage": 40
+            },
+            "splitPercentage": 62
+          }
+        },
+        {
+          "title": "Control",
+          "layout": {
+            "direction": "row",
+            "first": {
+              "direction": "column",
+              "first": "Plot!steering",
+              "second": {
+                "direction": "column",
+                "first": "Plot!wheel",
+                "second": "Plot!curvature",
+                "splitPercentage": 40
+              },
+              "splitPercentage": 40
+            },
+            "second": {
+              "direction": "column",
+              "first": "Plot!heading",
+              "second": {
+                "direction": "column",
+                "first": "StateTransitions!regime",
+                "second": "Plot!lateral",
+                "splitPercentage": 40
+              },
+              "splitPercentage": 35
+            },
+            "splitPercentage": 55
+          }
+        },
+        {
+          "title": "ACC",
+          "layout": {
+            "direction": "row",
+            "first": {
+              "direction": "column",
+              "first": "Plot!gap",
+              "second": {
+                "direction": "column",
+                "first": "Plot!accspeed",
+                "second": "Plot!acccmd",
+                "splitPercentage": 50
+              },
+              "splitPercentage": 35
+            },
+            "second": {
+              "direction": "column",
+              "first": "StateTransitions!acc",
+              "second": "Plot!pedals",
+              "splitPercentage": 50
+            },
+            "splitPercentage": 60
+          }
+        }
+      ]
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1.0
+  },
+  "layout": "Tab!root"
+}
