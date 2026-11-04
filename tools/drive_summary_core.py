@@ -70,6 +70,7 @@ from scoring_registry import (
     ACC_NEAR_MISS_PENALTY_PTS,
     ACC_TTC_WARNING_PENALTY_PER_PCT,
     ACC_GAP_RMSE_GATE_M,
+    ACC_JERK_GRID,
     ACC_JERK_P95_GATE_MPS3,
     ACC_DETECTION_RATE_GATE,
     ACC_MIN_ACTIVE_FRAME_RATE,
@@ -3274,6 +3275,88 @@ def _build_mpc_health_summary(data: Dict, n_frames: int) -> Optional[Dict]:
     }
 
 
+
+def _contiguous_runs(t: np.ndarray, gap_factor: float = 3.0):
+    """Split a (sorted) time vector into runs with no gap larger than gap_factor × the median step."""
+    if t.size < 2:
+        return [np.arange(t.size)]
+    dt = np.diff(t)
+    med = float(np.nanmedian(dt[dt > 1e-6])) if np.any(dt > 1e-6) else 0.0
+    if med <= 0:
+        return [np.arange(t.size)]
+    cuts = np.flatnonzero(dt > gap_factor * med) + 1
+    return np.split(np.arange(t.size), cuts)
+
+
+def acc_rate_metrics(active_time, active_speed, active_cmd_accel=None, *, grid: str = "uniform", alpha: float = 0.95) -> dict:
+    """ACC following-jerk metrics over the ACC-active frames (T-METRIC-ACC-JERK-CADENCE-JITTER, 2026-11-03).
+
+    grid="recorded": legacy — second differences divided by the per-frame dt twice. At the loop's own cadence (dt 0.033–0.075 s)
+    ~80 % of the result is frame-interval jitter (the same traces read 12–17 vs 1.4–3.9 m/s³ on a uniform grid).
+    grid="uniform": each contiguous ACC-active run is resampled (linear interpolation) onto its median dt first, so the number
+    measures the vehicle, not the capture jitter. Runs are never interpolated across an ACC drop-out (gap > 3× median dt).
+    Returns jerk_p95_raw, jerk_p95_filtered (EMA alpha on speed before differentiating), commanded_jerk_p95,
+    commanded_accel_delta_p95 — all 0.0 when there is not enough data.
+    """
+    t = np.asarray(active_time, dtype=float)
+    v = np.asarray(active_speed, dtype=float)
+    c = None if active_cmd_accel is None else np.asarray(active_cmd_accel, dtype=float)
+    out = {"jerk_p95_raw": 0.0, "jerk_p95_filtered": 0.0, "commanded_jerk_p95": 0.0, "commanded_accel_delta_p95": 0.0,
+           "grid": grid, "runs": 0, "grid_dt_s": None}
+    raw_j, filt_j, cmd_j, cmd_d = [], [], [], []
+    grid_dts = []
+    for idx in _contiguous_runs(t):
+        tt, vv = t[idx], v[idx]
+        cc = None if c is None else c[idx]
+        ok = np.isfinite(tt) & np.isfinite(vv)
+        tt, vv = tt[ok], vv[ok]
+        cc = None if cc is None else cc[ok]
+        if tt.size < 3:
+            continue
+        if grid == "uniform":
+            dts = np.diff(tt)
+            dts = dts[dts > 1e-6]
+            if dts.size == 0:
+                continue
+            h = float(np.median(dts))
+            tu = tt[0] + h * np.arange(int(np.floor((tt[-1] - tt[0]) / h)) + 1)
+            if tu.size < 3:
+                continue
+            vv = np.interp(tu, tt, vv)
+            if cc is not None:
+                good = np.isfinite(cc)
+                cc = np.interp(tu, tt[good], cc[good]) if good.sum() >= 2 else None
+            tt = tu
+            grid_dts.append(h)
+        dt = np.diff(tt)
+        dt = np.where(dt > 1e-6, dt, np.nan)
+        raw_acc = np.diff(vv) / dt
+        if raw_acc.size > 1:
+            rj = np.abs(np.diff(raw_acc) / dt[1:]); raw_j.append(rj[np.isfinite(rj)])
+        fs = np.empty_like(vv); fs[0] = vv[0]
+        for k in range(1, vv.size):
+            fs[k] = alpha * fs[k - 1] + (1.0 - alpha) * vv[k]
+        fa = np.diff(fs) / dt
+        if fa.size > 1:
+            fj = np.abs(np.diff(fa) / dt[1:]); filt_j.append(fj[np.isfinite(fj)])
+        if cc is not None:
+            good = np.isfinite(cc)
+            if good.sum() >= 2:
+                cv, ct = cc[good], tt[good]
+                cdt = np.diff(ct); cdt = np.where(cdt > 1e-6, cdt, np.nan)
+                d = np.abs(np.diff(cv)); cmd_d.append(d[np.isfinite(d)])
+                jj = np.abs(np.diff(cv) / cdt); cmd_j.append(jj[np.isfinite(jj)])
+        out["runs"] += 1
+    def _p95(parts):
+        arr = np.concatenate(parts) if parts else np.zeros(0)
+        return float(np.percentile(arr, 95)) if arr.size else 0.0
+    out["jerk_p95_raw"] = _p95(raw_j)
+    out["jerk_p95_filtered"] = _p95(filt_j)
+    out["commanded_jerk_p95"] = _p95(cmd_j)
+    out["commanded_accel_delta_p95"] = _p95(cmd_d)
+    out["grid_dt_s"] = float(np.median(grid_dts)) if grid_dts else None
+    return out
+
 def _build_acc_health_summary(data: Dict, n_frames: int, speed: Optional[np.ndarray] = None) -> Optional[Dict]:
     """
     Compute ACC longitudinal safety metrics from HDF5 data arrays.
@@ -3788,44 +3871,14 @@ def _build_acc_health_summary(data: Dict, n_frames: int, speed: Optional[np.ndar
         if active_idx.size >= 3:
             active_time = time_arr[active_idx]
             active_speed = spd[active_idx]
-            active_dt = np.diff(active_time)
-            active_dt = np.where(active_dt > 1e-6, active_dt, np.nan)
-
-            raw_acc = np.diff(active_speed) / active_dt
-            if raw_acc.size > 1:
-                raw_jerk = np.diff(raw_acc) / active_dt[1:]
-                raw_jerk = np.abs(raw_jerk[np.isfinite(raw_jerk)])
-                if raw_jerk.size > 0:
-                    acc_jerk_p95_raw = float(np.percentile(raw_jerk, 95))
-
-            alpha = 0.95
-            filtered_speed = np.empty_like(active_speed)
-            filtered_speed[0] = active_speed[0]
-            for i in range(1, active_speed.size):
-                filtered_speed[i] = alpha * filtered_speed[i - 1] + (1.0 - alpha) * active_speed[i]
-            filtered_acc = np.diff(filtered_speed) / active_dt
-            if filtered_acc.size > 1:
-                filtered_jerk = np.diff(filtered_acc) / active_dt[1:]
-                filtered_jerk = np.abs(filtered_jerk[np.isfinite(filtered_jerk)])
-                if filtered_jerk.size > 0:
-                    acc_jerk_p95_filtered = float(np.percentile(filtered_jerk, 95))
-
+            active_cmd = None
             if cmd_accel_for_jerk is not None and len(cmd_accel_for_jerk) >= n:
-                active_cmd_accel = np.asarray(cmd_accel_for_jerk[:n], dtype=float)[active_idx]
-                valid_cmd = np.isfinite(active_cmd_accel)
-                if np.sum(valid_cmd) >= 2:
-                    cmd_vals = active_cmd_accel[valid_cmd]
-                    cmd_dt = np.diff(active_time[valid_cmd])
-                    cmd_dt = np.where(cmd_dt > 1e-6, cmd_dt, np.nan)
-                    if cmd_vals.size > 1:
-                        cmd_delta = np.abs(np.diff(cmd_vals))
-                        cmd_delta = cmd_delta[np.isfinite(cmd_delta)]
-                        if cmd_delta.size > 0:
-                            acc_commanded_accel_delta_p95 = float(np.percentile(cmd_delta, 95))
-                        cmd_jerk = np.diff(cmd_vals) / cmd_dt
-                        cmd_jerk = np.abs(cmd_jerk[np.isfinite(cmd_jerk)])
-                        if cmd_jerk.size > 0:
-                            acc_commanded_jerk_p95 = float(np.percentile(cmd_jerk, 95))
+                active_cmd = np.asarray(cmd_accel_for_jerk[:n], dtype=float)[active_idx]
+            rates = acc_rate_metrics(active_time, active_speed, active_cmd, grid=ACC_JERK_GRID)
+            acc_jerk_p95_raw = rates["jerk_p95_raw"]
+            acc_jerk_p95_filtered = rates["jerk_p95_filtered"]
+            acc_commanded_jerk_p95 = rates["commanded_jerk_p95"]
+            acc_commanded_accel_delta_p95 = rates["commanded_accel_delta_p95"]
 
             if np.isfinite(acc_target_speed_arr).any():
                 active_target = acc_target_speed_arr[active_idx]
@@ -3835,7 +3888,7 @@ def _build_acc_health_summary(data: Dict, n_frames: int, speed: Optional[np.ndar
                         np.percentile(np.abs(np.diff(active_target)), 95)
                     )
 
-    jerk_metric_role = "filtered_measured_gate"
+    jerk_metric_role = f"filtered_measured_gate_{ACC_JERK_GRID}_grid"
     jerk_gate_value_mps3 = acc_jerk_p95_filtered
     jerk_gate_pass = jerk_gate_value_mps3 <= ACC_JERK_P95_GATE_MPS3
     raw_jerk_exceeds_gate = acc_jerk_p95_raw > ACC_JERK_P95_GATE_MPS3

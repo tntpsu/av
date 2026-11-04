@@ -171,7 +171,15 @@ ACC_POST_CONV_TOL_FRAC: float = 0.20          # —  — convergence = first ACC
 # active), H4 2.9 m/s³. 15.0 = 4.0 × (0.0769/0.040)². Re-derive from a week of real-clock
 # recordings (T-METRIC-JERK-CADENCE: a frame-rate-dependent jerk gate is the wrong metric;
 # gate a fixed-cutoff filtered jerk or the commanded jerk instead).
-ACC_JERK_P95_GATE_MPS3: float = 15.0        # m/s³ — following jerk, real clock (was 4.0 synthetic-clock)
+# ACC following-jerk metric (T-METRIC-ACC-JERK-CADENCE-JITTER, 2026-11-03). The gate value is the P95 of |d²v/dt²| of an
+# EMA-filtered speed over ACC-active, non-emergency frames. Differentiating on the RECORDED frame grid (dt 0.033–0.075 s at the
+# loop's own cadence) made ~80 % of the number frame-interval jitter: the same traces read 12–17 m/s³ on the recorded grid and
+# 1.4–3.9 m/s³ on a uniform grid (h3 10-09 12.47 → 2.46; h2_steady 11.81 → 1.79). The 2026-10-07 re-base of the gate from
+# 4.0 to 15.0 absorbed the real-clock factor but not the jitter (the synthetic 1/13 s clock had none). "uniform" resamples each
+# contiguous ACC-active run onto its median dt before the two differences; "recorded" is the legacy kill-switch.
+ACC_JERK_GRID: str = "uniform"              # uniform | recorded
+ACC_JERK_P95_GATE_MPS3: float = 6.0         # m/s³ on the uniform grid — the longitudinal comfort convention (JERK_P95_GATE_MPS3);
+                                            # was 15.0 (2026-10-07, recorded grid, real clock) and 4.0 (synthetic clock)
 ACC_DETECTION_RATE_GATE: float = 0.95       # —  — min detection rate when lead present
 ACC_EMERGENCY_BRAKE_GAP_FACTOR: float = 1.5  # —  — gap < factor×speed → emergency brake
 ACC_MIN_ACTIVE_FRAME_RATE: float = 0.10     # —  — min fraction for ACC section to activate
@@ -281,7 +289,7 @@ EMERGENCY_ACC_STATES: frozenset[str] = frozenset({
 })
 ACCEL_P95_EMERGENCY_GATE_MPS2: float = 12.0  # matches IDM -12 m/s² saturation floor
 JERK_P95_EMERGENCY_GATE_MPS3: float = 12.0   # 2× nominal (6.0) for brake-onset transient
-ACC_JERK_P95_EMERGENCY_GATE_MPS3: float = 37.5  # 2.5× nominal follow-mode (15.0; was 10.0 on the synthetic clock)
+ACC_JERK_P95_EMERGENCY_GATE_MPS3: float = 15.0  # 2.5× nominal follow-mode (6.0 on the uniform grid, 2026-11-03; was 37.5 / 10.0)
 
 
 def is_emergency_acc_state(state_code: "str | None") -> bool:

@@ -713,5 +713,40 @@
     "prevention": "Rate metrics differentiate on a uniform time grid (resample first); deduction labels read the registry constant; the suite ledger + /diagnose pair catches a layer that moves without a stack change.",
     "detection_method": "suite_history.py report LAYER_DROP -> /diagnose: config/commit diff found no longitudinal change; uniform-dt recompute of the scorer's own formula on 7 recordings",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-03",
+    "commit_summary": "fix(recorder): control.regime block in the runtime snapshot (T-SNAPSHOT-STANLEY-ARM-KEY)",
+    "issue": "The runtime snapshot carried the speed-owner, budget and MPC arms but not control.regime.stanley_tight_curve_routing, so an A/B on the PROMOTED (10-16) Stanley routing could not assert its arm from the recording.",
+    "deduction_eliminated": "none (measurement)",
+    "tracks_affected": [
+      "all"
+    ],
+    "root_cause": "Snapshot is a per-key allow-list; the regime block was never added when Stanley routing was promoted.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-trace",
+    "prevention": "invariant_lint.snapshot_arm_keys lists every arm key and WARNs on every recording missing one; a promotion commit must extend ARM_KEYS + the snapshot together.",
+    "detection_method": "invariant lint snapshot_arm_keys on every 2026-11-03 recording (first run of the new lint)",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-03",
+    "commit_summary": "fix(scoring): ACC following jerk on a uniform differentiation grid; gate = comfort convention (T-METRIC-ACC-JERK-CADENCE-JITTER)",
+    "issue": "LongitudinalComfort flipped 100/92/85 on seven ACC scenarios because the ACC jerk gate value was ~80% frame-interval jitter (second difference / jittery dt twice); the 10-07 gate re-base to 15.0 had absorbed the real-clock factor but not the jitter (the synthetic clock had none).",
+    "deduction_eliminated": "LongitudinalComfort 85-94 -> 97.8-100 on h3/h5/a2/g1/g2 (pipeline drift, not controller change); h6 93.9 remains as a real 7.2 m/s3 breach",
+    "tracks_affected": [
+      "highway_h3_hard_brake",
+      "highway_h5_stop_go",
+      "highway_h6_close_gap",
+      "autobahn_a2_hard_brake",
+      "hill_g1_grade_following",
+      "hill_g2_stop_on_grade"
+    ],
+    "root_cause": "Rate metric differentiated on the recorded frame grid at the loop's own cadence (dt 0.033-0.075 s) without resampling; the gate was then calibrated on the inflated numbers.",
+    "process_stage": "design",
+    "process_sub": "design/frame-rate-dependent-formula",
+    "prevention": "acc_rate_metrics() resamples each ACC-active run onto its median dt (ACC_JERK_GRID kill-switch); tests pin jitter invariance; rule: every rate metric states its differentiation grid (metrics.md).",
+    "detection_method": "suite_history LAYER_DROP -> /diagnose: no stack change in the window; uniform-dt recompute of the scorer's own formula on 45 ACC recordings",
+    "detection_delay_iterations": 1
   }
 ]

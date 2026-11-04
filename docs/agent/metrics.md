@@ -34,6 +34,7 @@ Overall score = weighted sum of six layers, then limited by a **continuous** cri
 |---|---|---|---|
 | Accel P95 | ≤ 3.0 m/s² | Comfort convention | Reasonable |
 | Jerk P95 | ≤ 6.0 m/s³ | Comfort convention | Reasonable |
+| ACC following jerk P95 (filtered) | ≤ 6.0 m/s³ on a UNIFORM time grid | Same comfort convention; the metric resamples each ACC-active run onto its median dt before differentiating (`ACC_JERK_GRID`, 2026-11-03) | The recorded-grid version was ~80 % cadence jitter (12–17 vs 1.4–3.9 m/s³); its 15.0 gate was provisional |
 | Lateral RMSE (adj) | ≤ 0.40 m | Lane-keeping requirement | Reasonable |
 | Centered frames | ≥ 70% | Project convention | Arbitrary |
 | Steering jerk | ≤ 20 (norm/s²) | Actuator limit | Empirical |

@@ -241,6 +241,15 @@ scorer now tests the car's road-frame cross-track against the half-width from th
 (PP's true heading sits below the 10° floor; PP never left the at-car lane). Fifth and sixth metric-frame defects —
 when a deduction appears on a run whose at-car error is small, check the FRAME of the field the detector reads first.
 
+**ACC following jerk on a uniform grid (2026-11-03, T-METRIC-ACC-JERK-CADENCE-JITTER):** `scoring_registry.ACC_JERK_GRID = "uniform"` —
+the ACC jerk gate value used to be second differences of EMA'd speed divided by the per-frame dt twice; at the loop's own cadence
+(dt 0.033–0.075 s) ~80 % of it was frame-interval jitter (h3 10-09 12.47 → 2.46 m/s³, h2_steady 11.81 → 1.79 on a uniform grid),
+and LongitudinalComfort flipped 100 ↔ 92 ↔ 85 on seven ACC scenarios on noise. Each contiguous ACC-active run is now resampled
+onto its median dt before differentiating; the gate is the longitudinal comfort convention `ACC_JERK_P95_GATE_MPS3 = 6.0`
+(was 15.0 provisional on the recorded grid, 4.0 on the synthetic clock; emergency 15.0 = 2.5×). Kill-switch `"recorded"`. Never
+compare an ACC LongitudinalComfort or jerk number across the 2026-11-03 boundary; rate metrics differentiate on a uniform grid —
+ask what grid a rate was measured on before reading it (`feedback_verify_metric_frame_before_tuning`, instance 11).
+
 **PhilViz follows the same switches (2026-11-03, T-PHILVIZ-FRAME-PARITY):** every PhilViz backend resolves the lateral
 frame, clock, out-of-lane frame and heading source through `tools/debug_visualizer/backend/scoring_frames.py`, which wraps
 the scorer's resolvers; `tests/test_philviz_scoring_frames_parity.py` pins PhilViz's numbers to the scorer's on the goldens.

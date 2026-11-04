@@ -413,8 +413,8 @@ class TestACCEmergencyExemption:
             ACC_JERK_P95_EMERGENCY_GATE_MPS3,
             ACC_JERK_P95_GATE_MPS3,
         )
-        # 2026-10-07: re-based to the real clock (was 10.0 / 4.0 on the synthetic 1/13 s clock)
-        assert ACC_JERK_P95_EMERGENCY_GATE_MPS3 == 37.5
+        # 2026-11-03: uniform differentiation grid (T-METRIC-ACC-JERK-CADENCE-JITTER); was 37.5/15.0 on the recorded grid, 10.0/4.0 synthetic clock
+        assert ACC_JERK_P95_EMERGENCY_GATE_MPS3 == 15.0
         assert ACC_JERK_P95_EMERGENCY_GATE_MPS3 == 2.5 * ACC_JERK_P95_GATE_MPS3
         assert ACC_JERK_P95_EMERGENCY_GATE_MPS3 > ACC_JERK_P95_GATE_MPS3
 

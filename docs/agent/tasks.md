@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-03 (T-CAP-MULTILANE-HIGHWAY planned; T-METRIC-ACC-JERK-CADENCE-JITTER diagnosed; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
+**Last updated:** 2026-11-03 (T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
 
 ---
 
@@ -45,7 +45,9 @@ channel. **Skill:** `/plan-feature` done; Phase 0 via `/plan-feature`-style scor
 `/revalidate --golden`); Phases 3–4 harness-first before Unity. **Depends on:** T-SUITE-HISTORY (done), T-SNAPSHOT-STANLEY-ARM-KEY,
 T-METRIC-ACC-JERK-CADENCE-JITTER (so the comfort layers are trustworthy on the new scenarios).
 
-### T-METRIC-ACC-JERK-CADENCE-JITTER — the ACC following-jerk gate measures frame-interval jitter, not the car (2026-11-03, DIAGNOSED — scorer fix pending the user's call)
+### T-METRIC-ACC-JERK-CADENCE-JITTER — the ACC following-jerk gate measured frame-interval jitter, not the car (2026-11-03, DONE — user: "do all 3")
+
+**Landed 2026-11-03 (same day as the diagnosis):** `scoring_registry.ACC_JERK_GRID = "uniform"` (kill-switch `recorded`); `drive_summary_core.acc_rate_metrics()` resamples each contiguous ACC-active run onto its median dt before the two differences (never across a drop-out); gate re-derived to the longitudinal comfort convention `ACC_JERK_P95_GATE_MPS3 = 6.0` (emergency 15.0 = 2.5×) — on the uniform grid steady following reads 1.6–2.6 m/s³, brake / stop-go 2.5–7.3. Re-scored the whole pool (`suite_history.py record --all --rescore`, new epoch 2e35d54d78): **no lateral row changed** (baselines untouched), 20 ACC rows changed; newest-per-scenario pass count 8 → **13 of 15** (h6 close-gap 93.9 on a real 7.2 m/s³ braking P95 — the one honest breach; g1_v2 is a stale pre-fix recording). Tests `tests/test_acc_jerk_grid.py` (6: jitter invariance, real event still measured, no interpolation across drop-outs, commanded accel on the same grid, registry gates, kill-switch reproduces 11.81 on h2). **Follow-up:** `/diagnose highway_h6_close_gap` — the close-gap approach brakes at 7.2 m/s³ P95 vs the 6.0 convention (IDM approach deceleration vs the longitudinal jerk limiter).
 
 **Found by** the first suite-history report: LongitudinalComfort on highway_h3_hard_brake 100 (10-09) → 92.0 (10-17) → 91.3
 (11-02), autobahn_a2 100 → 96.2 → 93.9, hill_g1 → 85.0. `/diagnose` h3: no longitudinal config key or ACC/longitudinal
@@ -129,7 +131,9 @@ task below). `tests/test_philviz_invariant_lint.py` (24 tests: goldens with a da
 planted violation per contract, triage order, Flask, CLI). **Not covered (by design):** two unsigned fields on a one-direction
 track; a steady arc offset (goes with DECISION-STRIP's `lmpc_steady_curve_offset`). **Side fix:** the triage report raised KeyError on every recording where one of eight grade/regime patterns fired (they lack `code_pointer`); the matcher now uses `.get` and a test renders the report on every golden. **Skill:** `/diagnose` runs it first.
 
-### T-SNAPSHOT-STANLEY-ARM-KEY — the Stanley routing arm is not in the runtime snapshot (2026-11-03, QUEUED — small)
+### T-SNAPSHOT-STANLEY-ARM-KEY — the Stanley routing arm is now in the runtime snapshot (2026-11-03, DONE)
+
+**Landed:** `data/recorder.py` snapshot gains the `control.regime` block (scalars only); `tests/test_recorder_runtime_config.py` asserts `stanley_tight_curve_routing` round-trips; verified live on recording_20261103_232521 (s_loop, 1299 frames): `lint_recording_invariants.py` 0 FAIL · 0 WARN. Multi-lane entry gate (2) satisfied.
 
 **Found by** `invariant_lint.snapshot_arm_keys` on every 2026-11-03 recording: `meta/runtime_config_json` carries
 `trajectory.speed_owner_mode`, `lateral_accel_budget_g` and the three `trajectory.mpc.*` arms but not

@@ -29,7 +29,10 @@ Jerk P95 (filtered) ≤ 4.0 m/s³" deduction: h5 and h6 sit at a stable 85.0 (de
 10-22** — the window in which the unified_profile speed owner was promoted (10-18). `/diagnose` h3 (2026-11-03 23:00) REFUTED the speed-owner candidate and found a measurement defect: the gate value is the second
 difference of EMA'd speed divided by the jittery per-frame dt twice, so ~80 % of it is cadence jitter (uniform-dt recompute:
 12.5 → 3.1, 16.6 → 2.9 m/s³); the layer flips 100 ↔ 92 ↔ 85 on noise around the 15.0 gate. T-METRIC-ACC-JERK-CADENCE-JITTER
-(scorer fix, user's call). The sweep's PASS 13 is the truthful ACC verdict today. `hill_g1_grade_following_v2` is a stale 10-07 recording with a contract FAIL (pre-fix curvature sign) — ignore.
+**— FIXED the same evening (user: "do all 3"):** uniform differentiation grid, gate 6.0 = comfort convention; whole pool re-scored onto
+scorer epoch 2e35d54d78 with zero lateral change; ACC newest-per-scenario pass count 8 → 13 of 15 (h6 close-gap 93.9 is a real
+7.2 m/s³ braking P95, g1_v2 is stale). Also DONE: T-SNAPSHOT-STANLEY-ARM-KEY (`control.regime` in the snapshot; verified on a
+fresh s_loop run, lint 0 WARN) — multi-lane entry gate (2) met. `hill_g1_grade_following_v2` is a stale 10-07 recording with a contract FAIL (pre-fix curvature sign) — ignore.
 
 **Suite history now exists.** `tools/analyze/suite_history.py` (ledger `data/reports/suite_history.jsonl`, 110 rows
 backfilled from the 115 recordings on disk — the only history there is: six months of nightly reports were overwritten
