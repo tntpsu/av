@@ -631,5 +631,67 @@
     "prevention": "When adding a config key that defines an experiment arm, add it to the recorder snapshot in the same change and assert it in the scorer; fall back to a behavioural signature (recorded profile speed = ref * sqrt(b/0.08)).",
     "detection_method": "scorer ARM MISMATCH on every recording",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-03",
+    "commit_summary": "aa5091c fix(nightly): auth and no-work wrapper guards, task-first prompts, heartbeat dedupe",
+    "issue": "Two silent nightly failure modes were counted as success for weeks: 7 nights (10-24..10-31) claude -p died 'Not logged in' after a Unity preflight, and 5 sessions (10-23 x2, 10-24, 11-01, 11-03) read PROMPT.md as a pasted document, asked a question nobody could answer, and exited 0 with the report untouched. The lateral sweep lost 10 nights.",
+    "deduction_eliminated": "none (process) - 10 nights of lateral sweep coverage lost; no regression signal possible in that window",
+    "tracks_affected": [
+      "all"
+    ],
+    "root_cause": "Wrappers trusted the agent's exit status and parsed whatever report file existed; nothing compared report mtime before/after, nothing checked auth before launching Unity, PROMPT.md opened with a 'Read by run.sh' note that read like a document header.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-detection",
+    "prevention": "Derive the wrapper verdict from artefacts, never from the agent: auth_ok before anything (exit 3), report mtime unchanged on exit 0 -> exit 2, only parse a report dated today, dedupe heartbeat lines per scenario. Prompts open with the task sentence.",
+    "detection_method": "manual: human asked 'what happened over night'; read 14 nightly logs and the auth status; cross-checked with the sweep heartbeat and report mtimes",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-03",
+    "commit_summary": "069b75b feat(philviz): scorer frame parity (fix: PhilViz charted the retired lookahead frame and synthetic clock)",
+    "issue": "Every PhilViz backend read control/lateral_error (ref_x at the lookahead) and the recorded clock five weeks after the scorer switched to the at-car frame (09-28) and unity_time (10-05): hill golden triage reported lateral RMSE 0.195 m vs the scorer's 0.035 m, hairpin 0.176 vs 0.579; jerk under-read 2x on synthetic-clock files.",
+    "deduction_eliminated": "none (measurement) - the visualizer and the scorer disagreed on every lateral number and rate",
+    "tracks_affected": [
+      "all"
+    ],
+    "root_cause": "The scorer centralised its switches in scoring_registry; PhilViz had its own hard-coded field names and nothing failed when the two diverged.",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "backend/scoring_frames.py wraps the scorer's resolvers and tests/test_philviz_scoring_frames_parity.py fails if any PhilViz number differs from the scorer on a golden; a new registry switch must be routed through that module in the same commit (CLAUDE.md).",
+    "detection_method": "manual audit when the user asked how out of date PhilViz was: grep of field names in the backends vs scoring_registry, confirmed by scoring the goldens both ways",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-03",
+    "commit_summary": "069b75b fix(philviz): triage report KeyError 'code_pointer' killed /triage-report on every hill recording",
+    "issue": "Eight grade/regime triage patterns shipped without code_pointer/config_lever; _match_patterns indexed the key, so the whole /api/recording/<f>/triage-report returned {'error'} on any recording where one fired (every hill golden). Second swallowed-backend instance after the April-October NameError.",
+    "deduction_eliminated": "none (tooling) - triage was blind on hill-type recordings",
+    "tracks_affected": [
+      "hill_highway",
+      "hill_g1_grade_following",
+      "hill_g2_stop_on_grade"
+    ],
+    "root_cause": "Pattern dicts are free-form; the matcher assumed every key; no test rendered the report on every golden.",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "Matcher reads optional keys with .get; tests/test_philviz_invariant_lint.py renders the triage report on every golden and asserts every pattern's keys. Rule: smoke every backend route on EVERY golden, not one.",
+    "detection_method": "route smoke on all six goldens while verifying the invariant lint's triage hook",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-03",
+    "commit_summary": "34c3e5c feat(analyze): suite-level score history ledger (fix: no score history survived)",
+    "issue": "Six months of nightly sweeps left no time series: sweep_report.txt and acc_sweep_report.txt were overwritten nightly, heartbeat files held one night, 173 sweep and 339 ACC logs carried zero score lines, tests/scores.json held floors only, and recordings were pruned after 14 days. Any trend claim was memory.",
+    "deduction_eliminated": "none (process) - regressions could only be seen against a frozen baseline, never against the previous runs",
+    "tracks_affected": [
+      "all"
+    ],
+    "root_cause": "Every report writer overwrote its file; nothing appended; retention assumed the reports were the history.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-trace",
+    "prevention": "Append-only ledger data/reports/suite_history.jsonl written by /sweep, /acc-sweep, /e2e and the nightly prompts; report compares same-scorer rows within 45 days. Rule: any report that is overwritten must also append a row somewhere.",
+    "detection_method": "user direction to invest in suite-level metrics; survey of reports, heartbeats, logs and retention found no surviving history",
+    "detection_delay_iterations": 0
   }
 ]

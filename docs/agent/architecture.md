@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-03 (PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
+**Last updated:** 2026-11-03 (LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
 
 ---
 
@@ -571,6 +571,25 @@ is recorded per frame as `control/stanley_max_steer_rad_used` so an A/B arm can 
 `model_dump()`), orchestrator state dict, recorder (6-location pattern) — and a static check on a recording.
 Follow-ups: T-STEER-INTERFACE-PP-LMPC (PP's `np.radians(30.0)` at two sites; the LMPC actuator ratio),
 T-STANLEY-ENTRY-SATURATION (23 % of hairpin entry frames at the 0.7 clip, untouched by the interface).
+
+## LMPC plant gain model (2026-10-21, T-LMPC-UNDERSTEER-FF — landed kill-switched OFF)
+
+`trajectory.mpc.mpc_plant_gain_model: kinematic | understeer_gain` (`control/mpc_controller.py`, MPCParams → MPCSolver).
+In the 2DOF decomposition (`mpc_ff_decomposition_enabled: true`) the QP's steady state is where the MODEL predicts zero
+heading drift, so the steady curve offset is dictated by the heading row's steer gain, not by the feedforward:
+`mpc_feedforward_wheelbase_m 3.65` is an inert proxy. `kinematic` (production, bit-exact legacy) uses `v/L` with L = 2.5 m
+and no actuator gain below the 9 m/s actuator gate, over-stating the plant gain by (1 + K_us·v²/L)/g ≈ 1.7–2.1 at 8.7–12 m/s;
+the P-loop supplies the difference as a standing offset that grows with lateral acceleration (hill R100 +0.03 m at 8.7 m/s →
++0.07 m at 10.7 m/s, journal #69). `understeer_gain` puts `L_eff(v) = L + K_us·v²` into the model rows, the delay
+forward-simulation and both feedforward paths, with `K_us = m/L·(lr/Cf − lf/Cr)` derived from `mpc_vehicle_*` and
+`mpc_tire_cf/cr_nominal` (0.0100 rad/(m/s²)) — never a fitted constant; `mpc_plant_gain_actuator_ratio_in_model` adds the
+0.78 actuator gain to the kinematic rows too. Result fields `model_leff_m` / `model_steer_gain_scale` are solver outputs
+(recorder plumbing is Phase C, not landed). **Why OFF:** the Phase 0.5 margin gate failed — `tools/analyze/
+lmpc_closed_loop_oracle.py` shows the corrected model raises the loop gain ×1.6–2.1 at the recorded rate limits
+(0.044–0.08) and today's `q_lat` / `r_steer` were tuned around the wrong model (journal #70). Enable only after
+T-LMPC-LOOP-DESIGN-CORRECT-MODEL re-derives the weights for the correct model and passes the oracle gate. Tests:
+`tests/test_mpc_plant_gain_model.py` (K_us derivation, L_eff, steady state per mode, legacy bit-exact, `__new__` guards).
+Memory: `feedback_mpc_steady_state_is_the_model`.
 
 ## Speed owner (2026-10-18, T-SPEED-OWNER-CONSOLIDATION P2)
 
