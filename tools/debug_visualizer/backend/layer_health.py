@@ -47,12 +47,23 @@ from scoring_registry import (  # noqa: E402
     PROFILE_REVERSAL_URGENCY_HIGH,
 )
 
+# PhilViz follows the scorer's frame/clock switches (T-PHILVIZ-FRAME-PARITY, 2026-11-03). The module is imported
+# three ways across the tree (package-relative, `backend.*`, bare module from server.py's sys.path), hence the fallbacks.
+try:
+    from .scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+except ImportError:
+    try:
+        from backend.scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+    except ImportError:
+        from scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+
 
 class LayerHealthAnalyzer:
     def __init__(self, recording_path: Path) -> None:
         self.path = recording_path
         self.longitudinal_max_accel, self.longitudinal_max_decel = self._load_longitudinal_limits()
         self._speed_owner_mode: Optional[str] = None   # read once per file in compute()
+        self._frames: Optional[dict] = None            # scorer frame/clock resolution, set in compute()
 
     def compute(self) -> dict:
         """
@@ -62,6 +73,8 @@ class LayerHealthAnalyzer:
         with h5py.File(self.path, 'r') as f:
             n_frames = self._frame_count(f)
             self._speed_owner_mode = self._read_speed_owner_mode(f)
+            # Lateral error and dt come from the scorer's frame/clock, not the raw lookahead field / recorded clock.
+            self._frames = resolve_scoring_frames(f, n_frames)
             has_acc = "vehicle/acc_active" in f
             frames = []
             for i in range(n_frames):
@@ -94,6 +107,7 @@ class LayerHealthAnalyzer:
             "layers": layers,
             "frames": frames,
             "summary": summary,
+            "scoring_frames": scoring_frame_labels(self._frames) if self._frames is not None else None,
         }
 
     # ── Per-layer scorers ─────────────────────────────────────────────────────
@@ -177,8 +191,8 @@ class LayerHealthAnalyzer:
         score = 1.0
         flags = []
 
-        # Lateral error (weight 0.40)
-        lat_err = abs(self._scalar(f, "control/lateral_error", i, default=0.0))
+        # Lateral error (weight 0.40) — the SCORED frame (at the car when the recording carries it), not ref_x.
+        lat_err = abs(self._scored_lateral_error(f, i))
         lat_norm = max(0.0, min(1.0, lat_err / CTRL_LATERAL_ERROR_MAX))
         score -= 0.40 * lat_norm
         if lat_err > 0.4:
@@ -468,8 +482,10 @@ class LayerHealthAnalyzer:
         accel_now = (throttle_now * self.longitudinal_max_accel) - (brake_now * self.longitudinal_max_decel)
         accel_prev = (throttle_prev * self.longitudinal_max_accel) - (brake_prev * self.longitudinal_max_decel)
 
-        dt = None
-        if "control/timestamps" in f:
+        dt = self._scored_dt(i)
+        if dt is not None:
+            pass
+        elif "control/timestamps" in f:
             try:
                 dt = float(f["control/timestamps"][i]) - float(f["control/timestamps"][i - 1])
             except (IndexError, ValueError, TypeError):
@@ -485,6 +501,24 @@ class LayerHealthAnalyzer:
         if not np.isfinite(jerk):
             return 0.0
         return abs(float(jerk))
+
+    def _scored_lateral_error(self, f: h5py.File, i: int) -> float:
+        """Lateral error at frame i in the scorer's frame (ref_x sign); falls back to the raw lookahead field."""
+        fr = getattr(self, "_frames", None)
+        series = fr.get("lateral_error") if fr else None
+        if series is not None and i < len(series):
+            v = float(series[i])
+            return v if np.isfinite(v) else 0.0
+        return self._scalar(f, "control/lateral_error", i, default=0.0)
+
+    def _scored_dt(self, i: int) -> Optional[float]:
+        """dt between frames i-1 and i on the scorer's clock; None when the recording has no resolvable clock."""
+        fr = getattr(self, "_frames", None)
+        ts = fr.get("timestamps") if fr else None
+        if ts is None or i <= 0 or i >= len(ts):
+            return None
+        dt = float(ts[i]) - float(ts[i - 1])
+        return dt if np.isfinite(dt) and dt > 1e-6 else None
 
     def _frame_count(self, f: h5py.File) -> int:
         """Infer frame count from the first available dataset."""

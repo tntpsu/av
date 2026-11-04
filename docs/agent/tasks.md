@@ -1,10 +1,206 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-10-18 (speed-owner consolidation P2: unified owner PROMOTED at 0.08 g; staircase stopped at 0.12 g)
+**Last updated:** 2026-11-03 (T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
 
 ---
 
 ## Queued — pick up next
+
+### T-PHILVIZ-FRAME-PARITY — PhilViz displayed the two measurement defects the scorer fixed (2026-11-03, DONE — uncommitted)
+
+Item 1 of the PhilViz re-base (items 2–4 below are PLANNED). Every lateral-error chart, the `high_lateral_error` detector,
+layer_health's Control term and the triage `lateral_rmse_m` read `control/lateral_error` (ref_x at the lookahead, retired
+as the scored quantity 2026-09-28); every chart preset differentiated against `vehicle/timestamps` (the synthetic clock,
+retired 2026-10-05); the out-of-lane detector used the lookahead lane-line test (retired 2026-10-15). No PhilViz module
+imported the four `scoring_registry` switches; only the Summary tab was right because it calls `drive_summary_core`.
+Measured on the goldens before the change: triage lateral RMSE hill_highway 0.195 m vs scorer 0.035 m (5.6×), hairpin_15
+0.176 vs 0.579 (0.3×), s_loop 0.119 vs 0.343, sweeping 0.202 vs 0.120, mixed 0.127 vs 0.059, highway 0.041 vs 0.030.
+**Fix:** `tools/debug_visualizer/backend/scoring_frames.py` wraps the scorer's own resolvers; layer_health, triage_engine,
+diagnostics, issue_detector and server.py read its arrays (see architecture.md §10 for the consumer list and what stays on
+the raw field on purpose). API: `/api/recording/<f>/scoring-frames`; derived chart signals `derived/scoring_time_s`,
+`derived/lateral_error_scored_m`, `derived/lateral_error_at_car_m`; header badge; Control tab shows scored + ref_x.
+**Test:** `tests/test_philviz_scoring_frames_parity.py` (27) — PhilViz == scorer on all six goldens; synthetic
+frame-disagreement (ref_x 0.9 m, at-car 0.05 m → no `high_lateral_error`, no `out_of_lane`, no `centerline_cross`) and
+synthetic 2× clock (triage jerk equals the unity_time value). Existing PhilViz suites: 58 passed.
+**Side fix:** triage `interframe_rate_ratio` divided by the LAST stamp, not the span (recorded clock starts at ~3 s). Now a span.
+**Not done here:** CSS/markup beyond the badge and two Control rows; the Projection card "Lateral Error at Lookahead" is
+a genuine lookahead-frame projection and was only retitled.
+
+### T-SUITE-HISTORY — suite-level score history across tracks and over time (2026-11-03, DONE — uncommitted)
+
+**Problem (user, 2026-11-03: "once we scale scenarios we won't be looking at individual runs").** No score history survived
+anywhere: `sweep_report.txt` / `acc_sweep_report.txt` are overwritten nightly, the heartbeat files hold one night, the 173
+sweep logs and 339 ACC logs carry no score lines, `tests/scores.json` holds floors only, and recordings are pruned after 14
+days (newest 3 per track). Six months of nightly sweeps left no time series. **Landed.** `tools/analyze/suite_history.py`:
+append-only ledger `data/reports/suite_history.jsonl` (row = track, family, recorded_at, scorer hash, stack commit, config
+fingerprint, all layers, comfort metrics in the scorer's frames, experiment arms, invariant-lint verdict) and `report`
+(per track Δ vs the median of the previous 5 runs ON THE SAME SCORER HASH — never across a scoring boundary; flags
+REGRESSION / LAYER_DROP / IMPROVEMENT / CONTRACT_FAIL / STALE / NO_HISTORY; suite-by-day roll-up: tracks, all-layers-≥95
+passes, mean, worst layer, e-stops). JSON report served by PhilViz `/api/dashboards/suite-history`. Wired into `/sweep`,
+`/acc-sweep`, `/e2e` and both nightly PROMPTs (`record` after scoring, `report` before the verdict). Backfilled from the 115
+recordings on disk. `tests/test_suite_history.py` (8). **Follow-ups:** (a) after any scorer change run `record --all
+--rescore`; (b) a dashboards.html card for the roll-up only if the Foxglove route (T-PHILVIZ-MCAP-EXPORT) does not absorb it;
+(c) per-field distribution baselines per track (the "pool-level anomaly" idea) belong in SIGNAL-REGISTRY-GATE, reading this
+ledger. **Skill:** `/sweep` and `/acc-sweep` run it; `/scores` should print the flag column (small edit, queued).
+
+### T-PHILVIZ-MCAP-EXPORT — buy the viewer, build the judgment (2026-11-03, PLANNED — replaces the UI half of DECISION-STRIP)
+
+**Problem.** The PhilViz frontend is the weakest and most expensive part (frozen since 2026-05-03; ~5k lines of JS to carry
+every new field); industry teams export logs to a standard container and use Foxglove / Rerun for synced 3D, multi-modal
+playback and plots, spending their effort on detectors instead. **Design.** `tools/analyze/export_mcap.py <rec.h5>
+[--channels …]` writes an `.mcap` with JSON-schema channels (`mcap` Python library, `jsonschema` encoding so no protobuf
+toolchain): one channel per HDF5 group that PhilViz charts today (vehicle, control, ground_truth, trajectory, perception
+scalars; radar / ACC; the four decision lanes steering-owner / speed-owner / radar-gate / lane-source as enum channels;
+`derived/*` from `scoring_frames.py` so the at-car frame and scored clock are first-class; invariant-lint findings as a
+diagnostics channel; camera JPEGs as `foxglove.CompressedImage` on the stored stride) all stamped on `vehicle/unity_time`.
+Ship a Foxglove layout JSON (`tools/debug_visualizer/foxglove_layout.json`) reproducing the Overview / Control / Chain tabs.
+PhilViz keeps the backend: `/api/recording/<f>/export.mcap` streams the file; the Flask UI is frozen to bug fixes only.
+**Blocked on:** `pip install mcap` (the 2026-11-03 session was not permitted to install packages — user to run it; Brew
+Python wipes site-packages on upgrade, so add it to `reference_nightly_sweep_python_env`). **Acceptance:** a golden opens in
+Foxglove with the layout and shows the same at-car RMSE badge values as `/scoring-frames`; the export round-trips frame
+count and clock; `/diagnose` names the `.mcap` path. **Skill:** `/plan-feature`. **Depends on:** FRAME-PARITY (done),
+INVARIANT-LINT (done); DECISION-STRIP's backend lanes become channels here.
+
+### T-PHILVIZ-INVARIANT-LINT — cross-field contract checks per recording (2026-11-03, DONE — uncommitted; item 5, built before item 2)
+
+**Problem.** The improvement log (37 entries) shows PhilViz detected 1 of 36 fixes and 0 of the 22 since 2026-09-23; ten of
+those 22 were convention errors (sign ×4, frame ×3, units ×2, clock ×1) that look normal frame by frame and were each found
+by hand with an agreement check between two fields for one quantity (zero sign variance of a "signed" field across left and
+right arcs; corr −1.000 between two at-car fields; actual/commanded steer ratio by speed bin; recorded clock 2× unity time;
+layer total ≠ 100 − listed deductions). PhilViz's ~200 detectors are all single-signal thresholds — it had no check of that
+class. **Landed.** `tools/debug_visualizer/backend/invariant_lint.py` (`invariant_lint_v1`, eight contracts, each finding
+carries the two fields, the threshold and the improvement-log precedent); `/api/recording/<f>/invariants` (+ `?score=1`),
+`/meta.invariants` → header badge `contracts: OK | n FAIL · m WARN`; triage pattern `measurement_contract_violation`
+(severity `measurement`, sorted first; report key `invariants`); CLI `tools/analyze/lint_recording_invariants.py` (exit
+2/1/0); `/diagnose` Step 0. **Verified:** the 2026-10-05 goldens FAIL `curvature_sign_vs_steering` naming
+`ground_truth/path_curvature` UNSIGNED on hairpin/mixed/s_loop/sweeping — the 9d482b1 defect, twelve days before it was found
+by hand; all 20 fresh tracks pass; every current recording WARNs that the Stanley routing arm is not in the snapshot (new
+task below). `tests/test_philviz_invariant_lint.py` (24 tests: goldens with a date-flipping expectation, fresh tier, one
+planted violation per contract, triage order, Flask, CLI). **Not covered (by design):** two unsigned fields on a one-direction
+track; a steady arc offset (goes with DECISION-STRIP's `lmpc_steady_curve_offset`). **Side fix:** the triage report raised KeyError on every recording where one of eight grade/regime patterns fired (they lack `code_pointer`); the matcher now uses `.get` and a test renders the report on every golden. **Skill:** `/diagnose` runs it first.
+
+### T-SNAPSHOT-STANLEY-ARM-KEY — the Stanley routing arm is not in the runtime snapshot (2026-11-03, QUEUED — small)
+
+**Found by** `invariant_lint.snapshot_arm_keys` on every 2026-11-03 recording: `meta/runtime_config_json` carries
+`trajectory.speed_owner_mode`, `lateral_accel_budget_g` and the three `trajectory.mpc.*` arms but not
+`control.regime.stanley_tight_curve_routing` (the snapshot's `control` block has only `lateral` / `longitudinal`;
+`data/recorder.py` ~L180–200). An A/B of the PROMOTED 2026-10-16 routing therefore cannot assert its arm from the recording
+(feedback_uncommitted_config_in_recording_snapshot). **Fix:** add `control.regime` (at least `stanley_tight_curve_routing`,
+`stanley_tight_curve_kappa_min` if present) to the snapshot allow-list; the lint's `ARM_KEYS` already expects it, and
+`tests/test_philviz_invariant_lint.py::test_fresh_recordings_have_no_contract_failures` passes before and after. Not a
+control-source change; do it outside a running batch. **Skill:** none needed — one recorder edit + `/e2e` on one track.
+
+### T-PHILVIZ-DECISION-STRIP — a "who decided" timeline as the failure-chain view (2026-11-03, PLANNED — item 2)
+
+**Problem.** Reconstructing a failure chain in PhilViz today means hopping between the Control, Chain, Issues and Layers
+tabs and reading per-frame scalars; `/diagnose` reconstructs the same chain by hand from HDF5 every time (which steering
+law owned the frame, which speed limiter bound, whether the radar accepted or rejected the lead and why, which lane source
+fed the reference). The recorded fields for all four exist and none is charted: `control/stanley_active`, `control/regime`,
+`control/regime_blend_weight`, `control/mpc_fallback_active`; `control/speed_owner_binding` (unified_profile owner per
+frame, backend-only in layer_health:354); `vehicle/radar_fwd_reject_reason`, `radar_fwd_candidate_present`,
+`radar_fwd_track_*`, `vehicle/acc_state_code`; `trajectory.reference_lookahead_owner_commit_*`, lane-source fields.
+**Design.** One strip under the frame scrubber with four lanes (steering owner · speed owner · radar gate · lane source),
+colour = owner, hatched = fallback/blend; score deductions from the Summary tab (per-layer penalties with frame ranges)
+render as markers above it. Click a marker → scrubber lands on the frames, the four lane values at that frame are shown
+with the recorded reason codes, and the existing `blame-trace`, `signal-chain` and `stale-propagation` endpoints become the
+drill-down. Backend: `backend/decision_strip.py` returning run-length-encoded lanes (`decision_strip_v1`), fed by a signal
+registry row per lane (so T-PHILVIZ-SIGNAL-REGISTRY-GATE can assert coverage). Retire the Speed Governor rows (comfort /
+preview / horizon, all retired 2026-10-18) and the Pure Pursuit section in the same change; add Stanley (`stanley_*` fields,
+data_format.py:822-825), speed-owner and radar cards. **Frame rule:** every lateral number on the strip comes from
+`scoring_frames.py`. **Acceptance:** on hairpin_15 and hill_highway goldens the strip shows Stanley on every κ ≥ 0.015
+frame and the speed owner per frame; on an H9/H10 reject scenario the radar lane shows `wrong_lane` / `opposite_direction`
+with 0 engage edges; the three detectors in Phase E of `/plan-feature` for "Stanley saturation", "LMPC steady curve
+offset" (`lmpc_steady_curve_offset`, tasks T-LMPC-UNDERSTEER-FF Phase E) and "metric-frame divergence" land with it.
+**Skill:** `/plan-feature` (together with T-PHILVIZ-API-SCHEMA-CLI — the strip is the schema's first consumer).
+**Depends on:** T-PHILVIZ-FRAME-PARITY (done). **2026-11-03 re-scope:** build the four lanes as a BACKEND payload (`decision_strip_v1`) and render them in Foxglove via T-PHILVIZ-MCAP-EXPORT rather than in visualizer.js; keep the three Phase-E detectors (`lmpc_steady_curve_offset` etc.) in this task.
+
+### T-PHILVIZ-API-SCHEMA-CLI — one backend, two front ends (2026-11-03, PLANNED — item 3)
+
+**Problem.** ~30 `/api/recording/<f>/...` routes (server.py) return ad-hoc dicts with no declared shape, no CLI entry and
+no versioning except a few `schema_version` strings; an agent can use them only after reading server.py. `/diagnose` and
+the nightly prompts therefore write one-off HDF5 scripts (`feedback_use_existing_tools`) and the human and the agent read
+different numbers for the same recording.
+**Design.** (a) `tools/debug_visualizer/backend/api_schema.py`: one dataclass/TypedDict per card payload, a
+`SCHEMAS = {route: (version, type)}` table, and a test that every registered route's response validates against it on a
+golden; (b) `python -m tools.debug_visualizer.api <recording> <card> [--json]` — calls the same backend function the
+route calls (no Flask), prints the validated payload; cards: `scoring-frames`, `summary`, `issues`, `triage-report`,
+`layer-health`, `blame-trace`, `signal-chain`, `decision-strip`; (c) `/api/schema` route listing the table; (d) `/diagnose`
+and `tools/nightly/**/PROMPT.md` call the CLI instead of ad-hoc h5py (runbook sync in the same commit). **Acceptance:**
+`pytest tests/test_philviz_api_schema.py` green; `/diagnose` on a golden quotes the CLI's `scoring-frames` output; the ACC
+prompt's reject-reason evidence comes from the CLI. **Skill:** `/plan-feature`. **Depends on:** FRAME-PARITY (done);
+pairs with DECISION-STRIP.
+
+### T-PHILVIZ-SIGNAL-REGISTRY-GATE — keep PhilViz current by test, not prose (2026-11-03, PLANNED — item 4)
+
+**Problem.** The frontend's last real change was 2026-05-03; since 2026-09-01 PhilViz had 3 commits vs 15 in
+control/trajectory/recorder. Every retired mechanism (speed governor rows, Pure Pursuit section, `speed_governor_
+active_limiter_code` keyed detectors) and every unread new field (`stanley_*`, `mpc_leff_*`, `radar_fwd_track_*`,
+`reference_lookahead_owner_commit_*`, `ego_lane_center_x_at_car`) drifted silently because nothing fails when it happens.
+**Design.** The 6-location HDF5 pattern gains a seventh: `tools/debug_visualizer/backend/signal_registry.py` — one row
+per recorded field: `{field, layer, unit, frame ("at_car"|"lookahead"|"n/a"), card, detector, since}`. Two tests:
+(1) every dataset `data/recorder.py` creates has a registry row (or an explicit `unread` entry with a reason), (2) every
+field/config key PhilViz references (grep of backend + static) exists in `data_format.py` / the config — retired keys fail.
+`/plan-feature` Phase E (detector coverage in issue_detector / triage_engine / layer_health) adds "registry row + card"
+as the fourth required location; `/log-fix` logs a `tooling/philviz-stale` process_sub so `/process-health` can rank it.
+Also verify and close the 2026-05-02 rows T-PHILVIZ-MOBILE / PICKER / SKILLS at the bottom of this file — skills.html,
+tracks.html and dashboards.html exist. **Acceptance:** both tests green with zero `unread` rows for the lateral stack; the
+docs (architecture.md §10, debug_visualizer/README.md, root README "Pure Pursuit/PID") regenerate their tab/card lists
+from the registry or fail a staleness test. **Skill:** `/plan-feature`; `/coverage-matrix`-style gate inside this repo's
+own protocols (TESTS.md does not apply here). **Depends on:** DECISION-STRIP (first consumer of the registry rows). **Fold-in (2026-11-03):** the RUNTIME half of field health (zero-filled / wrong-length / constant must-vary datasets, idle string labels) now lives in `backend/invariant_lint.py::check_field_health`; this task owns the TEST-time half (every recorder dataset has a registry row, every PhilViz field reference exists) and should assert that the lint's `MUST_VARY` / `ARM_KEYS` tables are drawn from the registry rather than hand-listed.
+
+### T-LMPC-UNDERSTEER-FF — the LMPC curve offset grows with lateral acceleration because its feedforward is kinematic (2026-10-18, DIAGNOSED — the staircase binder)
+
+**2026-10-21 — implemented as a MODEL change, Phase 0.5 gate FAILED on margin, mode OFF (journal #70).** Reading the
+solver changed the task: the 2DOF QP (`mpc_ff_decomposition_enabled: true`) settles where the MODEL predicts zero heading
+drift, so a feedforward-only fix cannot move the offset (`mpc_feedforward_wheelbase_m 3.65` is an inert proxy). Landed
+`trajectory.mpc.mpc_plant_gain_model: kinematic | understeer_gain` (+ `mpc_plant_gain_actuator_ratio_in_model`): the heading
+row uses g·v/L_eff(v)·δ_max·dt with L_eff(v) = L + K_us·v², K_us derived from the sysid stiffnesses (0.0100); FF uses the same
+L_eff; result/recording-ready fields `model_leff_m`, `model_steer_gain_scale`; legacy bit-exact; `tests/test_mpc_plant_gain_model.py`.
+Harness (identified plant): R100 offset at 10.7/12.0 m/s +0.133/+0.241 → −0.030/+0.011 — the mechanism is right. But the
+oracle at the stack's RECORDED per-frame rate limit (0.044–0.08) shows sensitivity 2.5× → 13× at 9.7 m/s and divergence
+at 0.044 at all speeds: today's q_lat 1.0 was tuned on a model that over-stated plant gain ×1.2–1.9, so the model error is
+the margin. Weight rescale q_lat×s² recovers only the loose-limit case. Per the plan's stop clause: no Unity, kill-switch
+stays `kinematic`. Follow-up below owns the loop design; the hill 0.12 g binder stands.
+
+### T-LMPC-LOOP-DESIGN-CORRECT-MODEL — design the LMPC loop for the correct plant model before switching it on (2026-10-21)
+
+Three coupled items, in order, each gated by `tools/analyze/lmpc_closed_loop_oracle.py` (sensitivity ≤ production ×1.25
+at 9.7/11.6/13.5 m/s for rate limits 0.044 / 0.06 / 0.15) and the sign-contract harness: (1) the error-scheduled external
+per-frame steering rate limiter (`steering_rate_limit_effective` 0.044–0.08, a post-hoc clamp outside the QP) must be
+consistent with the QP's own `delta_rate_max` / `r_steer_rate` so the MPC plans within the limit it faces; (2) re-derive
+q_lat / r_steer_rate on the `understeer_gain` model (the oracle variants `understeer+g, q_lat×s²` are the starting point);
+(3) the e_lat reference bias (`mpc_e_lat_reference_mode`, lookahead_gt_legacy) becomes the dominant residual offset at low
+speed once the model is right (harness −0.09…−0.12 m at 6.6–8.7 m/s, pre-existing, partially cancelled today). Then Unity
+hill ×5 at 0.12 g unified + highway/mixed/sweeping ×3, then the staircase step. Skill: `/plan-feature`.
+
+
+`/diagnose hill_highway` on the 0.12 g recordings (journal #69). Not an oscillation: on every R100 arc the car runs a
+steady +0.07 m wide at 10.7 m/s (−0.03…+0.03 at 8.7), FFT peak 0.2–0.5 Hz on both arms. The actual wheel angle is
+1.9–2.0° at both speeds; kinematic needs 1.43°, the plant needs 1.43° + K_us·a_lat with the sysid understeer gradient
+K_us = 0.010 rad/(m/s²) → 1.87° at 8.7 (delivered), 2.08° at 10.7 (not). The LMPC FF is `atan(L·κ)` with no understeer
+term, Unity settles at 0.72–0.78 of the command (actuator gain ratio, compensated only above the 9 m/s gate), so the
+proportional loop carries the understeer load — and `mpc_q_lat_kappa_gain 150` is faded with κ·v² (0.5 → 1.2 m/s²):
+q_lat_eff 1.94 → 1.15 from 8.7 to 10.7 m/s; `mpc_bias_enabled: false` (no integrator). Offset ∝ load/gain: ×2.5
+predicted, 0.03 → 0.07 measured. **Fix (ARCHITECTURE — proxy stacking around "extra steer the plant needs"):**
+`trajectory.mpc.mpc_ff_model: kinematic | understeer_dynamic`, reusing `_feedforward_delta_norm_dynamic` (K_us from
+`mpc_tire_cf/cr_nominal`) over the actuator gain ratio; validate on `tests/test_lateral_sign_contract.py` (its hill
+calibration 0.05–0.08 m is this offset), then Unity A/B hill ×5 at 0.12 g unified + mixed/highway; afterwards retire the
+q_lat κ-gain/fade stack. Skill: `/plan-feature`. Unblocks the budget staircase (journal #68).
+
+### T-METRIC-OSC-GROWTH-END-WINDOW — the oscillation-growth penalty depends on where a 60-s run ends (2026-10-18)
+
+`oscillation_rms_window_{start,end}` are the first and last straight-only 2-s windows; at 10.7 m/s hill's run ends on
+the straight right after arc 2 (last window = the arc-exit transient, 0.085 m), at 8.7 m/s it ends ON the arc (last
+window before it, 0.02 m). Same controller behaviour scores 0 vs −7. Straight-line error at 11.3 m/s is also 7× the
+8.7 m/s value (0.004 → 0.027 m at-car) — real but tiny. Fix: exclude N s after an arc exit from the straight windows (or
+regress on all windows, not first/last), and compute `oscillation_zero_crossing_rate_hz` on the same frames as the
+windows. Scoring change → `/revalidate --golden` before any Unity. Skill: `/plan-feature` (scorer).
+
+### T-TOOL-MODEL-PLANT-UNITS — analyze_drive_overall §26 compares a normalized command with radians (2026-10-18)
+
+"Steering Command vs Actual … MISMATCH" reads `control/steering` (normalized ±1) against `steering_angle_actual` (rad):
+0.078 × 17.6° = 1.37° ≈ the 1.43° geometry — there is no mismatch. Multiply by `vehicle/max_steer_angle_deg_at_speed`
+(recorded since 10-17) before comparing; the heading block ("corr 0.0027") needs the same frame audit. Skill: `/instrument`.
 
 ### T-LONG-ARC-SPEED-SHORTFALL — the car holds ~0.2–0.7 m/s under the profile on every arc (2026-10-18, FILED from the staircase)
 

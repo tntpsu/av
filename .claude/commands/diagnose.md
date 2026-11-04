@@ -12,6 +12,10 @@ Otherwise use `--latest`.
 Run BOTH the analysis AND the PhilViz triage engine. The triage engine has 20+ pattern detectors (floor_rescue, heading_oscillation, regime_blend, etc.) that catch known issues automatically — don't rediscover them manually.
 
 ```bash
+# 0. Recording contracts FIRST (sign / frame / clock / steer gain / snapshot arms / field health / layer arithmetic).
+#    A FAIL is a defect in the recording's conventions — every lateral number below inherits it. Exit 2 = FAIL, 1 = WARN.
+python3 tools/analyze/lint_recording_invariants.py --latest
+
 # Primary analysis (metrics + key issues)
 python3 tools/analyze/analyze_drive_overall.py --latest
 

@@ -11,6 +11,16 @@ from typing import Dict, List, Optional
 import math
 import yaml
 
+# PhilViz follows the scorer's frame/clock switches (T-PHILVIZ-FRAME-PARITY, 2026-11-03). The module is imported
+# three ways across the tree (package-relative, `backend.*`, bare module from server.py's sys.path), hence the fallbacks.
+try:
+    from .scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+except ImportError:
+    try:
+        from backend.scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+    except ImportError:
+        from scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+
 
 def safe_float(value, default=0.0):
     """Convert value to float, handling NaN and inf."""
@@ -111,6 +121,7 @@ def analyze_trajectory_vs_steering(
             has_control = "control/steering" in f
             has_ground_truth = "ground_truth/lane_center_x" in f
             has_perception = "perception/left_lane_line_x" in f
+            scored = resolve_scoring_frames(f)  # scorer frame/clock: at-car lateral error, verified clock
             
             if not has_trajectory:
                 return {
@@ -130,7 +141,8 @@ def analyze_trajectory_vs_steering(
             
             # Load control data
             steering = None
-            lateral_error = None
+            lateral_error = None            # SCORED frame (at the car when recorded), ref_x sign
+            lateral_error_lookahead = None  # raw control/lateral_error = ref_x, for the perception-vs-GT comparison
             heading_error = None
             is_straight = None
             path_curvature = None
@@ -158,7 +170,11 @@ def analyze_trajectory_vs_steering(
             if has_control:
                 steering = np.array(f["control/steering"][:])
                 if "control/lateral_error" in f:
-                    lateral_error = np.array(f["control/lateral_error"][:])
+                    lateral_error_lookahead = np.array(f["control/lateral_error"][:])
+                    lateral_error = (
+                        np.asarray(scored["lateral_error"], dtype=float)
+                        if scored.get("lateral_error") is not None else lateral_error_lookahead
+                    )
                 if "control/heading_error" in f:
                     heading_error = np.array(f["control/heading_error"][:])
                 if "control/is_straight" in f:
@@ -166,7 +182,11 @@ def analyze_trajectory_vs_steering(
                 if "control/path_curvature_input" in f:
                     path_curvature = np.array(f["control/path_curvature_input"][:])
                 if "control/timestamps" in f:
-                    control_timestamps = np.array(f["control/timestamps"][:])
+                    # Scored clock (unity_time when the recorded clock is synthetic); same length as the frames.
+                    control_timestamps = (
+                        np.asarray(scored["timestamps"], dtype=float)
+                        if scored.get("timestamps") is not None else np.array(f["control/timestamps"][:])
+                    )
                 if "control/throttle" in f:
                     throttle = np.array(f["control/throttle"][:])
                 if "control/brake" in f:
@@ -255,6 +275,8 @@ def analyze_trajectory_vs_steering(
                 steering = steering[:min_len]
             if lateral_error is not None:
                 lateral_error = lateral_error[:min_len]
+            if lateral_error_lookahead is not None:
+                lateral_error_lookahead = lateral_error_lookahead[:min_len]
             if heading_error is not None:
                 heading_error = heading_error[:min_len]
             if is_straight is not None:
@@ -412,6 +434,8 @@ def analyze_trajectory_vs_steering(
                             steering = steering[:min_len]
                         if lateral_error is not None:
                             lateral_error = lateral_error[:min_len]
+                        if lateral_error_lookahead is not None:
+                            lateral_error_lookahead = lateral_error_lookahead[:min_len]
                         if heading_error is not None:
                             heading_error = heading_error[:min_len]
                         if is_straight is not None:
@@ -823,12 +847,14 @@ def analyze_trajectory_vs_steering(
                         "sign_mismatch": bool(sign_mismatch),
                     })
 
-            # Lateral error disagreement (control vs ground truth)
+            # Lateral error disagreement (control vs ground truth). Both sides are LOOKAHEAD quantities
+            # (ref_x vs the GT lane centre at the reference point) — this is a perception check, so it stays on the
+            # raw field rather than the scored at-car series.
             disagreement_hotspots = []
-            if gt_center is not None and lateral_error is not None and len(gt_center) > 0:
+            if gt_center is not None and lateral_error_lookahead is not None and len(gt_center) > 0:
                 gt_error = -gt_center
-                n_compare = min(len(gt_error), len(lateral_error))
-                diff = (lateral_error[:n_compare] - gt_error[:n_compare])
+                n_compare = min(len(gt_error), len(lateral_error_lookahead))
+                diff = (lateral_error_lookahead[:n_compare] - gt_error[:n_compare])
                 abs_diff = np.abs(diff)
                 sorted_idx = np.argsort(abs_diff)[::-1]
                 min_separation = 10
@@ -847,7 +873,7 @@ def analyze_trajectory_vs_steering(
                     disagreement_hotspots.append({
                         "frame": int(idx),
                         "time": safe_float(time_axis[idx]) if idx < len(time_axis) else 0.0,
-                        "lateral_error": safe_float(float(lateral_error[idx])),
+                        "lateral_error": safe_float(float(lateral_error_lookahead[idx])),
                         "gt_error": safe_float(float(gt_error[idx])),
                         "diff": safe_float(float(diff[idx])),
                         "steering": safe_float(steer_val),
@@ -1581,6 +1607,8 @@ def analyze_trajectory_vs_steering(
                     "steering_correlation": steering_correlation,
                     "steering_correlation_scope": steering_correlation_scope,
                     "lateral_error": lateral_error_analysis,
+                    "lateral_error_frame": scored.get("lateral_error_frame"),
+                    "scoring_frames": scoring_frame_labels(scored),
                     "heading_error": heading_error_analysis,
                     "issues": steering_issues,
                     "warnings": steering_warnings,

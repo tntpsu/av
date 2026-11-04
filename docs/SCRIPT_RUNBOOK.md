@@ -118,6 +118,7 @@ If you are unsure which command to run, start here first.
 - **Email subject composition:** `compose_subject()` in `notify_on_exit` parses `data/reports/nightly_test_report.txt` (Fixed/Real-breaks/Flaky counts) and `data/reports/nightly_status.txt` (delivery= field) directly, instead of relying on the agent printing a literal summary line to stdout. Falls back to log-grep then exit-code-synthesis if the report file is missing.
 - **Model (2026-09-25):** `claude -p --model claude-sonnet-5` (was `claude-sonnet-4-6`). Budget and wall-clock caps unchanged. Rationale: September's costly errors were judgement errors (H8 mis-gated twice on a rule already in memory; an 11-night 'classifier cluster' built without checking reject reasons; the `Proceed?` loop), which a stronger model addresses; cost is bounded by `--max-budget-usd`. Plan: watch two nights for budget-cap hits, then consider `claude-opus-5` for acc-sweep only (raise its cap to $15 if needed).
 - **Email format (2026-09-25):** `notify_on_exit` now passes `--job <job> --log "$LOG"` to `notify.py`; the mail is the rendered HTML report (see `tools/nightly/report_render.py`) with the log tail as an appendix instead of the body.
+- **Guards (2026-11-03):** `auth_ok` runs `claude auth status` before anything else — not logged in → exit 3, subject `NOT LOGGED IN — run 'claude auth login' on the Mac mini`, no `claude -p` call (7 nights 10-24..10-31 died this way, see memory `project_cli_auth_blackout_2026-10`). `check_run_did_work` compares `nightly_test_report.txt`'s mtime before/after: exit 0 with the report untouched → exit 2, subject `NO WORK DONE` (the agent read PROMPT.md as a pasted document and asked a question; 10-23, 10-24). `compose_subject` only parses a report whose first lines carry today's date, so a stale report can no longer mask a dead night. `PROMPT.md` now opens with the task sentence, not the "Read by run.sh" note.
 
 ### `tools/nightly/sweep/run.sh`
 
@@ -132,6 +133,7 @@ If you are unsure which command to run, start here first.
 - **Email subject composition:** `compose_subject()` in `notify_on_exit` parses `data/reports/sweep_status.txt` directly — counts done tracks, sums regressions (delta < -2.0), counts FLAG= markers, identifies worst-delta track. **Gate verdict** is read from `data/reports/sweep_report.txt`'s canonical `GATE: ...` line so the subject reflects the same rule the agent applied (layer-≥95 AND no regressions), not a wrapper-side recomputation. Falls back to log-grep then exit-code-synthesis if files are missing.
 - **Model (2026-09-25):** `claude -p --model claude-sonnet-5` (was `claude-sonnet-4-6`). Budget and wall-clock caps unchanged. Rationale: September's costly errors were judgement errors (H8 mis-gated twice on a rule already in memory; an 11-night 'classifier cluster' built without checking reject reasons; the `Proceed?` loop), which a stronger model addresses; cost is bounded by `--max-budget-usd`. Plan: watch two nights for budget-cap hits, then consider `claude-opus-5` for acc-sweep only (raise its cap to $15 if needed).
 - **Email format (2026-09-25):** `notify_on_exit` now passes `--job <job> --log "$LOG"` to `notify.py`; the mail is the rendered HTML report (see `tools/nightly/report_render.py`) with the log tail as an appendix instead of the body.
+- **Guards (2026-11-03):** same `auth_ok` (exit 3) / `check_run_did_work` on `sweep_report.txt` (exit 2) / dated-report rule as `tools/nightly/run.sh`. The heartbeat parse additionally requires `step0_started <today>` in `sweep_status.txt` and dedupes to the LAST `step_track_<name>_done` line per track before counting. The empty-task failure hit this job on 11-01 and 11-03 (`feedback_nightly_prompt_misread_as_task`).
 
 ### `tools/nightly/acc-sweep/run.sh`
 
@@ -157,6 +159,7 @@ If you are unsure which command to run, start here first.
 - **Known V1 limitation:** ACC scenarios share `track_id` with their base track in `recording_provenance`. Disambiguation is best-effort (filename + ACC-data-presence + recency). A `recording_provenance.scenario_id` field is on the deferred roadmap (see `docs/agent/tasks.md`).
 - **Model (2026-09-25):** `claude -p --model claude-sonnet-5` (was `claude-sonnet-4-6`). Budget and wall-clock caps unchanged. Rationale: September's costly errors were judgement errors (H8 mis-gated twice on a rule already in memory; an 11-night 'classifier cluster' built without checking reject reasons; the `Proceed?` loop), which a stronger model addresses; cost is bounded by `--max-budget-usd`. Plan: watch two nights for budget-cap hits, then consider `claude-opus-5` for acc-sweep only (raise its cap to $15 if needed).
 - **Email format (2026-09-25):** `notify_on_exit` now passes `--job <job> --log "$LOG"` to `notify.py`; the mail is the rendered HTML report (see `tools/nightly/report_render.py`) with the log tail as an appendix instead of the body.
+- **Guards (2026-11-03):** `auth_ok` now runs BEFORE the Unity pre-flight (the 7 dead nights each burned a 10 s Unity launch first); `check_run_did_work` on `acc_sweep_report.txt` (exit 2); dated-report rule. `compose_subject` dedupes `acc_sweep_status.txt` to the LAST `scenario_<id>_done verdict=` line per scenario and ignores `_e2e_done` lines — the agent legitimately writes SKIPPED first and PASS/FAIL after a Step-2.5 re-seed (13 occurrences by 11-01, `feedback_heartbeat_invariant_in_prompt`); the old `grep -c` over-counted both.
 
 ### `tools/nightly/process-health/run.sh`
 
@@ -170,6 +173,7 @@ If you are unsure which command to run, start here first.
 - **Companion files:** `tools/nightly/process-health/PROMPT.md`, `.claude/commands/process-health.md`, `tools/nightly/notify.py`.
 - **Model (2026-09-25):** `claude -p --model claude-sonnet-5` (was `claude-sonnet-4-6`). Budget and wall-clock caps unchanged. Rationale: September's costly errors were judgement errors (H8 mis-gated twice on a rule already in memory; an 11-night 'classifier cluster' built without checking reject reasons; the `Proceed?` loop), which a stronger model addresses; cost is bounded by `--max-budget-usd`. Plan: watch two nights for budget-cap hits, then consider `claude-opus-5` for acc-sweep only (raise its cap to $15 if needed).
 - **Email format (2026-09-25):** `notify_on_exit` now passes `--job <job> --log "$LOG"` to `notify.py`; the mail is the rendered HTML report (see `tools/nightly/report_render.py`) with the log tail as an appendix instead of the body.
+- **Guards (2026-11-03):** `auth_ok` (exit 3) and `check_run_did_work` on `process_health_<DATE>.md` (exit 2: the file did not appear), same shape as the daily wrappers.
 
 ### `tools/nightly/notify.py`
 
@@ -282,6 +286,20 @@ These scripts replay recordings offline and do not require Unity runtime interac
 
 The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics dashboard. Backend modules expose health and triage data to the visualizer; the server is the entry point.
 
+### `tools/analyze/lint_recording_invariants.py`
+
+- **Purpose:** CLI twin of `tools/debug_visualizer/backend/invariant_lint.py` — prints the recording's contract findings (FAIL first, with the improvement-log precedent) or `--json`. Runs the scorer for the layer-arithmetic check unless `--no-score`. Exit 2 = any FAIL, 1 = any WARN, 0 = clean, so wrappers can gate on it.
+- **Use when:** Step 0 of `/diagnose` (`.claude/commands/diagnose.md`), before `analyze_drive_overall.py`; on any recording whose lateral/jerk/sign numbers look wrong; on the first recording of an A/B (the `snapshot_arm_keys` finding says whether the arm can be asserted).
+- **Run:** `python3 tools/analyze/lint_recording_invariants.py --latest` · `python3 tools/analyze/lint_recording_invariants.py <rec> --json`
+
+### `tools/analyze/suite_history.py`
+
+- **Purpose:** The suite-level score history. `record` scores a recording (same scorer as `analyze_drive_overall.py`, plus the invariant lint) and appends one row to `data/reports/suite_history.jsonl` — track, family, recorded_at, scorer hash, stack commit, config fingerprint, every layer, comfort metrics in the scorer's frames, experiment arms from the snapshot, contract verdict. `report` compares each track's latest row with the median of its previous 5 rows **on the same scorer hash** (never across a scoring boundary) and flags REGRESSION / LAYER_DROP / IMPROVEMENT / CONTRACT_FAIL / STALE / NO_HISTORY, plus a suite-by-day roll-up (tracks, all-layers-≥ 95 passes, mean, worst layer, e-stops). Writes `data/reports/suite_history_report.json` (PhilViz `/api/dashboards/suite-history`). Exit 2 on any regression-class flag.
+- **Why it exists (2026-11-03):** no score history survived before it — `sweep_report.txt` / `acc_sweep_report.txt` are overwritten nightly, the heartbeat files hold one night, the 173 sweep logs carry no score lines, and recordings are pruned after 14 days. The ledger starts with a backfill of the 115 recordings on disk.
+- **Use when:** `/sweep`, `/acc-sweep` and `/e2e` call `record` after scoring and `report` before their verdict (so does the nightly PROMPT); after any scorer change run `record --all --rescore` so the history re-bases on the new scorer; `report --family acc` once the scenario suite is too large to read run by run.
+- **Run:** `python3 tools/analyze/suite_history.py record --latest-per-track` · `python3 tools/analyze/suite_history.py report --family lateral` · `python3 tools/analyze/suite_history.py epochs`
+- **Test:** `pytest tests/test_suite_history.py`
+
 ### `tools/debug_visualizer/backend/dashboards.py`
 
 - **Purpose:** Backend parsers for the PhilViz Dashboards page (added 2026-05-02). Reads the same heartbeat/report files the nightly job wrappers consume to compose email subjects (`data/reports/{nightly,sweep,acc_sweep}_status.txt` and `data/reports/{nightly_test,sweep,acc_sweep}_report.txt`) and returns structured JSON for the `/dashboards` mobile-friendly view.
@@ -321,21 +339,43 @@ The PhilViz Flask server gained these endpoints to power the Skills page UI:
 
 - **Purpose:** Python server for the debug visualizer. Converts HDF5 recordings to JSON, serves camera frames, and exposes the backend modules below over HTTP.
 - **Use when:** You want to open a recording in the visualizer UI for frame-level inspection.
+- **Scoring frames (2026-11-03):** `/api/recording/<f>/scoring-frames` (and `/meta.scoring_frames`) reports which field won each `scoring_registry` switch for that recording; `/timeseries` defaults its x axis to `derived/scoring_time_s` and serves `derived/lateral_error_scored_m` / `derived/lateral_error_at_car_m`; `derived/distance_m` integrates on the scored clock; the frame endpoint adds `control.lateral_error_scored` + `lateral_error_frame`. Restart the server after editing any backend module (debug=False).
+- **Invariants (2026-11-03):** `/api/recording/<f>/invariants` runs the cross-field contract lint (`backend/invariant_lint.py`: clock vs unity_time, GT vs reference curvature sign, curvature vs steering sign with the UNSIGNED field named, at-car pair anti-correlation, actual/commanded steer gain per speed bin, snapshot experiment-arm keys, field health; `?score=1` adds layer == 100 − Σ deductions). `/meta.invariants` carries the counts for the header badge (`contracts: OK | n FAIL · m WARN`). CLI twin: `tools/analyze/lint_recording_invariants.py`.
+- **Suite history (2026-11-03):** `/api/dashboards/suite-history` (and `suite_history` inside `/api/dashboards/all`) serves `data/reports/suite_history_report.json` as written by `tools/analyze/suite_history.py report`.
+
+### `tools/debug_visualizer/backend/scoring_frames.py`
+
+- **Purpose:** The one place PhilViz resolves the scorer's four measurement switches (lateral-error frame, time base, out-of-lane frame, heading source). Wraps `drive_summary_core.select_lateral_error_frame` / `select_time_base` / `gt_out_of_lane_mask` / `scored_heading_rmse`; `resolve(f)` returns equal-length arrays + labels, `labels()` the JSON summary, `resolve_path()` / `resolve_open()` a small mtime-keyed cache.
+- **Use when:** Any PhilViz backend needs "the car's lane error", a dt, "did the car leave the lane" or a heading error. Never read `control/lateral_error` or `vehicle/timestamps` directly for those — only for controller-input checks (reference geometry, MPC GT contract), and say so in a comment.
+- **Test:** `pytest tests/test_philviz_scoring_frames_parity.py` — PhilViz triage/layer-health numbers must equal the scorer's on every golden; synthetic frame- and clock-disagreement fixtures fail if a consumer drifts back to a raw field.
+
+### `tools/debug_visualizer/backend/invariant_lint.py`
+
+- **Purpose:** Per-recording cross-field contract lint (`invariant_lint_v1`). Ten of the 22 fixes logged 2026-09-23..10-18 were convention errors (sign ×4, frame ×3, units ×2, clock ×1) that no single-signal threshold can see; each was found by hand with an agreement check between two fields for one quantity. This module declares those agreements: `clock_recorded_vs_unity`, `curvature_sign_gt_vs_reference`, `curvature_sign_vs_steering` (names an UNSIGNED field), `at_car_pair_convention`, `steer_gain_by_speed`, `snapshot_arm_keys`, `field_health` (zero-fill / length drift / constant must-vary / idle string labels), `layer_score_equals_deductions` (needs the scorer summary). Each finding carries PASS/WARN/FAIL/SKIP, the two fields, the threshold and the improvement-log precedent. `lint_path()` caches by mtime.
+- **Use when:** First thing in `/diagnose`, and whenever a lateral number looks implausible — a FAIL means the recording's conventions are broken and every consumer inherits it. Verified: fires `UNSIGNED ground_truth/path_curvature` on the 2026-10-05 goldens (hairpin, mixed, s_loop, sweeping — the 9d482b1 defect) and passes on every 2026-11-03 recording; flags the Stanley routing arm missing from the snapshot on all current recordings.
+- **Blind spot (by design):** two fields that are BOTH unsigned on a one-direction track agree perfectly; the steering check is what catches that, and only where steering changes sign.
+- **Consumers:** `server.py` (`/invariants`, `/meta.invariants`, header badge), `triage_engine.py` (pattern `measurement_contract_violation`, severity `measurement`, sorted first; report key `invariants`), CLI `tools/analyze/lint_recording_invariants.py`.
+- **Test:** `pytest tests/test_philviz_invariant_lint.py` — goldens (pre-fix expectation flips automatically when goldens are re-registered after 2026-10-17), fresh recordings (no FAIL; only the Stanley arm WARN tolerated), one planted violation per contract, triage ordering, Flask routes, CLI exit codes.
 
 ### `tools/debug_visualizer/backend/issue_detector.py`
 
 - **Purpose:** Automatically flag problematic frames in a recording — extreme polynomial coefficients, high lateral error, perception failures, emergency stops, heading jumps.
 - **Use when:** You need a per-frame issue list rather than a global drive-summary verdict.
+- **Frames (2026-11-03):** `high_lateral_error`, `out_of_lane`, `centerline_cross` and the failure-frame search read the scored lateral frame and the scorer's GT out-of-lane mask via `backend/scoring_frames.py` (issue dicts carry `lateral_error_frame` / `out_of_lane_frame`). The mild-curve under-activation detectors, the MPC GT cross-track contract and the mpc_e_lat alignment check stay on `control/lateral_error` on purpose.
 
 ### `tools/debug_visualizer/backend/layer_health.py`
 
 - **Purpose:** PhilViz Phase 3 layer-health scoring. Computes per-frame health scores (0.0–1.0) for each stack layer (Perception, Trajectory, Control) via a weighted linear combination of normalized signals.
 - **Use when:** You want a glanceable per-layer health timeline alongside the recording.
+- **Frames (2026-11-03):** the Control lateral term and the commanded-jerk dt come from `backend/scoring_frames.py`; the result carries `scoring_frames` labels.
 
 ### `tools/debug_visualizer/backend/triage_engine.py`
 
 - **Purpose:** PhilViz Phase 5 triage. Matches failure patterns against a library of known issue signatures, computes per-layer attribution, and generates an ordered action checklist (each item linked to a code pointer, config lever, and fix hint).
 - **Use when:** You want the visualizer to suggest *what to do next* about a flagged failure, not just identify it.
+- **Frames (2026-11-03):** `lateral_rmse_m` / `lateral_p95` / `osc_slope` / grade oscillation read the scored lateral frame and `commanded_jerk_p95` the scored clock (`backend/scoring_frames.py`); the report carries `scoring_frames`; the inter-frame rate ratio now divides by the clock SPAN (the recorded clock starts at ~3 s, unity_time at Unity boot).
+- **Invariants (2026-11-03):** `_extract_aggregate_metrics` runs `backend/invariant_lint.py` and the report carries `invariants` (counts, fail/warn ids, FAIL/WARN findings); pattern `measurement_contract_violation` (severity `measurement`, `SEVERITY_ORDER` −1) sorts above every other match so a broken recording convention is read before any control pattern.
+- **Liveness fix (2026-11-03):** `_match_patterns` reads `code_pointer` / `config_lever` / `fix_hint` with `.get` — eight grade/regime patterns ship without them and the KeyError had been killing the whole `/triage-report` on any recording where one fired (every hill golden). `tests/test_philviz_invariant_lint.py` now renders the report on every golden and checks every pattern's keys.
 
 ## Guardrails
 

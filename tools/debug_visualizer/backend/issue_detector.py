@@ -42,6 +42,16 @@ from scoring_registry import (  # noqa: E402
     TIRE_UNDERSTEER_GRADIENT_MAX,
 )
 
+# PhilViz follows the scorer's frame/clock switches (T-PHILVIZ-FRAME-PARITY, 2026-11-03). The module is imported
+# three ways across the tree (package-relative, `backend.*`, bare module from server.py's sys.path), hence the fallbacks.
+try:
+    from .scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+except ImportError:
+    try:
+        from backend.scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+    except ImportError:
+        from scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+
 
 def safe_float(value, default=0.0):
     """Convert value to float, handling NaN and inf."""
@@ -331,6 +341,19 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                 num_frames = len(f["control/lateral_error"])
             else:
                 return {"error": "No data found in recording"}
+
+            # Scorer frame/clock resolution (T-PHILVIZ-FRAME-PARITY): `scored["lateral_error"]` is the car's lane
+            # error in the scored frame (at_car when recorded); `scored["out_of_lane_mask"]` is the scorer's GT
+            # out-of-lane test. Detectors about the CONTROLLER'S INPUT (reference geometry, MPC GT contract,
+            # mpc_e_lat alignment) keep reading control/lateral_error on purpose.
+            scored = resolve_scoring_frames(f, num_frames)
+            scored_lat = (
+                np.asarray(scored["lateral_error"], dtype=np.float64)[:num_frames]
+                if scored.get("lateral_error") is not None else None
+            )
+            scored_frame_label = (
+                "at-car frame" if scored.get("lateral_error_frame") == "at_car" else "lookahead ref_x frame"
+            )
             
             # Detect failure point if requested
             failure_frame = None
@@ -342,8 +365,8 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                     error_data = gt_lateral_error
                     error_source = "ground_truth"
                 elif has_control:
-                    error_data = np.array(f["control/lateral_error"][:])
-                    error_source = "perception"
+                    error_data = scored_lat if scored_lat is not None else np.array(f["control/lateral_error"][:])
+                    error_source = "control_at_car" if scored.get("lateral_error_frame") == "at_car" else "perception"
                 else:
                     error_data = None
                 
@@ -873,12 +896,13 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                             "max_jitter": safe_float(max_jitter)
                         })
             
-            # 3. DETECT HIGH LATERAL ERROR (perception-based - indicates perception issues)
-            # NOTE: This uses perception-based error, which can be wrong if perception fails
-            # This is useful for detecting perception problems, not actual position errors
+            # 3. DETECT HIGH LATERAL ERROR — in the SCORED frame (at the car when the recording carries it).
+            # Before 2026-11-03 this read control/lateral_error (ref_x at the lookahead): 2–5× the true error on
+            # gentle curves, under-reported on tight ones, so it flagged frames the scorer did not and vice versa.
             if has_control:
-                lateral_error = np.array(f["control/lateral_error"][:num_frames])
+                lateral_error = scored_lat if scored_lat is not None else np.array(f["control/lateral_error"][:num_frames])
                 lateral_error_abs = np.abs(lateral_error)
+                ool_mask_scored = scored.get("out_of_lane_mask")
                 
                 high_error_threshold = 0.5  # meters
                 for frame_idx in range(len(lateral_error_abs)):
@@ -894,11 +918,9 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                             # Check if this is actually a perception issue (high error but car might be in lane)
                             # If we have ground truth, verify if car is actually out of lane
                             is_actual_out_of_lane = False
-                            if has_ground_truth and "ground_truth/left_lane_line_x" in f and "ground_truth/right_lane_line_x" in f:
-                                gt_left = f["ground_truth/left_lane_line_x"][frame_idx]
-                                gt_right = f["ground_truth/right_lane_line_x"][frame_idx]
-                                # Car is at x=0, in lane if (left <= 0 <= right)
-                                is_actual_out_of_lane = not (gt_left <= 0 <= gt_right)
+                            if ool_mask_scored is not None and frame_idx < len(ool_mask_scored):
+                                # The scorer's GT out-of-lane test (OUT_OF_LANE_GT_FRAME) — at_car when recorded.
+                                is_actual_out_of_lane = bool(ool_mask_scored[frame_idx])
                             
                             # Only report if it's a significant error (>0.8m) OR if car is actually out of lane
                             # This filters out false positives from perception errors
@@ -907,7 +929,8 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                                     "frame": int(frame_idx),
                                     "type": "high_lateral_error",
                                     "severity": "medium" if lateral_error_abs[frame_idx] < 1.0 else "high",
-                                    "description": f"High lateral error: {lateral_error_abs[frame_idx]:.3f}m (perception-based{' - car actually out of lane' if is_actual_out_of_lane else ' - may be perception error'})",
+                                    "description": f"High lateral error: {lateral_error_abs[frame_idx]:.3f}m ({scored_frame_label}{' - car out of lane' if is_actual_out_of_lane else ' - car inside the lane'})",
+                                    "lateral_error_frame": scored.get("lateral_error_frame"),
                                     "error_value": float(lateral_error_abs[frame_idx])
                                 })
 
@@ -2686,29 +2709,17 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
             # CRITICAL: Use ground truth lane boundaries if available (most accurate)
             # Only use perception-based error as fallback - perception can be wrong!
             centerline_cross_start_frame = None
-            if has_ground_truth and "ground_truth/left_lane_line_x" in f and "ground_truth/right_lane_line_x" in f:
-                # Use ground truth lane boundaries (most accurate)
-                gt_left = np.array(f["ground_truth/left_lane_line_x"][:num_frames])
-                gt_right = np.array(f["ground_truth/right_lane_line_x"][:num_frames])
-                
-                # Car is at x=0 in vehicle frame
-                # Out of lane if: NOT (left <= 0 <= right)
-                # Calculate distance outside lane for each frame
-                out_of_lane_distances = np.zeros(num_frames)
-                for i in range(num_frames):
-                    if gt_left[i] > 0:
-                        # Car is left of left lane line
-                        out_of_lane_distances[i] = abs(gt_left[i])
-                    elif gt_right[i] < 0:
-                        # Car is right of right lane line
-                        out_of_lane_distances[i] = abs(gt_right[i])
-                    else:
-                        # Car is in lane
-                        out_of_lane_distances[i] = 0.0
+            if scored.get("out_of_lane_source") == "ground_truth_boundaries":
+                # The scorer's GT out-of-lane test (drive_summary_core.gt_out_of_lane_mask, OUT_OF_LANE_GT_FRAME).
+                # 'at_car': |road-frame cross-track of the car| beyond the half-width from the line spacing.
+                # 'lookahead' (legacy): car at x=0 not between the lane-line fields — which sit at the LOOKAHEAD and
+                # flagged a CENTRED car on tight curves (1.17 m inside on hairpin_15).
+                out_of_lane_distances = np.asarray(scored["out_of_lane_excess_m"], dtype=np.float64)[:num_frames]
+                ool_frame_label = scored.get("out_of_lane_frame") or "lookahead"
 
                 # Detect centerline crossing onset (crossing left lane boundary) to help
                 # users ignore downstream diagnostics after entering unsupported state.
-                cross_flags = gt_left > 1e-3
+                cross_flags = np.asarray(left_boundary_cross_mask(scored), dtype=bool)[:num_frames]
                 min_cross_frames = 1
                 run = 0
                 for i, crossed in enumerate(cross_flags):
@@ -2726,12 +2737,13 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                         "severity": "high",
                         "description": (
                             f"Centerline crossed at frame {centerline_cross_start_frame} "
-                            f"(left boundary exceeded for >= {min_cross_frames} frame)."
+                            f"(left boundary exceeded for >= {min_cross_frames} frame, {ool_frame_label} frame)."
                         ),
+                        "out_of_lane_frame": ool_frame_label,
                     })
                 
                 lateral_error_abs = out_of_lane_distances
-                error_source = "ground_truth_boundaries"
+                error_source = f"ground_truth_boundaries_{ool_frame_label}"
             elif has_ground_truth:
                 # Fallback: Use ground truth center if boundaries not available
                 gt_center = np.array(f["ground_truth/lane_center_x"][:num_frames])
@@ -2739,10 +2751,10 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                 lateral_error_abs = np.abs(lateral_error_data)
                 error_source = "ground_truth"
             elif has_control:
-                # Last resort: Use perception-based lateral error (can be wrong if perception fails!)
-                lateral_error_data = np.array(f["control/lateral_error"][:num_frames])
+                # Last resort: the scored lateral error (at_car when recorded, else the perception-based ref_x).
+                lateral_error_data = scored_lat if scored_lat is not None else np.array(f["control/lateral_error"][:num_frames])
                 lateral_error_abs = np.abs(lateral_error_data)
-                error_source = "perception"
+                error_source = "control_at_car" if scored.get("lateral_error_frame") == "at_car" else "perception"
             else:
                 lateral_error_abs = None
                 error_source = None

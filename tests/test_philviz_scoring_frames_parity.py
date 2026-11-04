@@ -1,0 +1,277 @@
+"""
+PhilViz ↔ scorer frame/clock parity (T-PHILVIZ-FRAME-PARITY, 2026-11-03).
+
+The scorer centralised four measurement decisions in tools/scoring_registry.py (lateral-error frame, time base,
+out-of-lane frame, heading source) and resolves them per recording in tools/drive_summary_core.py. PhilViz used to
+read the raw fields: control/lateral_error (ref_x at the lookahead, 2–5× the true error on gentle curves) and the
+recorded clock (synthetic +1/13 s before 2026-10-05). Before this test existed, PhilViz's triage reported a lateral
+RMSE of 0.195 m on the hill_highway golden while the scorer reported 0.035 m.
+
+Two tiers:
+  * golden tier — for each registered golden recording on disk, PhilViz's triage / layer-health / resolver numbers
+    must equal the scorer's (same arrays, so the tolerance is numerical);
+  * synthetic tier — small HDF5 files that make the frame and the clock disagree on purpose, so the test fails if
+    any PhilViz consumer drifts back to a raw field. Runs without recordings.
+
+Run: pytest tests/test_philviz_scoring_frames_parity.py -v
+"""
+
+from __future__ import annotations
+
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+import h5py
+import numpy as np
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "tools" / "debug_visualizer"))
+
+from backend import scoring_frames as sf  # noqa: E402
+from backend.issue_detector import detect_issues  # noqa: E402
+from backend.layer_health import LayerHealthAnalyzer  # noqa: E402
+from backend.triage_engine import TriageEngine, _compute_commanded_jerk_p95, _load_longitudinal_limits  # noqa: E402
+from backend.diagnostics import analyze_trajectory_vs_steering  # noqa: E402
+from tools.drive_summary_core import (  # noqa: E402
+    analyze_recording_summary,
+    select_lateral_error_frame,
+    select_time_base,
+)
+import json  # noqa: E402
+
+GOLDEN_MANIFEST_PATH = REPO_ROOT / "tests" / "fixtures" / "golden_recordings.json"
+
+
+def load_golden_manifest() -> dict:
+    try:
+        return json.loads(GOLDEN_MANIFEST_PATH.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def golden_recording_path(track_id: str):
+    rel = load_golden_manifest().get("tracks", {}).get(track_id)
+    if rel is None:
+        return None
+    p = REPO_ROOT / rel
+    return p if p.exists() else None
+
+
+TRACKS = sorted(load_golden_manifest().get("tracks", {}).keys()) or ["s_loop"]
+
+
+def _golden(track: str) -> Path:
+    p = golden_recording_path(track)
+    if p is None:
+        pytest.skip(f"{track} golden recording not registered or not on disk")
+    return p
+
+
+@lru_cache(maxsize=None)
+def _scorer_summary(path: str) -> dict:
+    return analyze_recording_summary(Path(path))
+
+
+@lru_cache(maxsize=None)
+def _triage_metrics(path: str) -> dict:
+    return TriageEngine(Path(path))._extract_aggregate_metrics()
+
+
+# ── golden tier ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("track", TRACKS)
+def test_triage_lateral_rmse_equals_scorer(track: str) -> None:
+    p = _golden(track)
+    pt = _scorer_summary(str(p))["path_tracking"]
+    m = _triage_metrics(str(p))
+    assert m["lateral_error_frame"] == pt["lateral_error_frame"]
+    assert m["lateral_rmse_m"] == pytest.approx(pt["lateral_error_rmse"], abs=1e-6), (
+        f"{track}: PhilViz triage lateral RMSE {m['lateral_rmse_m']:.4f} != scorer {pt['lateral_error_rmse']:.4f} "
+        f"(lookahead field would read {pt.get('lateral_error_lookahead_rmse')})"
+    )
+
+
+@pytest.mark.parametrize("track", TRACKS)
+def test_triage_time_base_and_commanded_jerk_equal_scorer(track: str) -> None:
+    p = _golden(track)
+    s = _scorer_summary(str(p))
+    m = _triage_metrics(str(p))
+    assert m["time_base"] == s["time_base"]
+    assert m["commanded_jerk_p95"] == pytest.approx(s["comfort"]["commanded_jerk_p95"], rel=1e-6, abs=1e-6)
+
+
+@pytest.mark.parametrize("track", TRACKS)
+def test_layer_health_reports_the_scorer_frames(track: str) -> None:
+    p = _golden(track)
+    s = _scorer_summary(str(p))
+    lh = LayerHealthAnalyzer(p).compute()
+    labels = lh["scoring_frames"]
+    assert labels["lateral_error"]["frame"] == s["path_tracking"]["lateral_error_frame"]
+    assert labels["time_base"]["mode"] == s["time_base"]
+    assert labels["lateral_error"]["scored"]["rmse_m"] == pytest.approx(s["path_tracking"]["lateral_error_rmse"], abs=1e-6)
+    assert labels["heading"]["source"] == s["path_tracking"]["heading_error_scored_source"]
+    assert np.radians(labels["heading"]["rmse_deg"]) == pytest.approx(s["path_tracking"]["heading_error_rmse_scored"], abs=1e-6)
+
+
+@pytest.mark.parametrize("track", TRACKS)
+def test_resolver_matches_the_scorer_selectors(track: str) -> None:
+    """The adapter must pick the same arrays the scorer's own selectors pick (guards precedence drift)."""
+    p = _golden(track)
+    res = sf.resolve_path(p)
+    with h5py.File(p, "r") as f:
+        lookahead = np.asarray(f["control/lateral_error"][:], dtype=float)
+        sel = select_lateral_error_frame(f, lookahead)
+        tb = select_time_base(f, np.asarray(f["vehicle/timestamps"][:], dtype=float))
+    np.testing.assert_allclose(res["lateral_error"], sel["lateral_error"])
+    assert res["lateral_error_frame"] == sel["frame"]
+    np.testing.assert_allclose(res["timestamps"], np.asarray(tb["timestamps"], dtype=float)[: res["n"]])
+    assert res["time_base"] == tb["time_base"]
+    # the raw field is still available for controller-input detectors
+    np.testing.assert_allclose(res["lateral_error_lookahead"], lookahead)
+
+
+# ── synthetic tier ───────────────────────────────────────────────────────────────────────────────────────────────
+
+def _write_frame_disagreement_recording(path: Path, n: int = 120) -> None:
+    """ref_x says the car is 0.9 m off (would trip high_lateral_error); the at-car truth says 0.05 m."""
+    t = np.linspace(0.0, (n - 1) * 0.05, n)
+    with h5py.File(path, "w") as f:
+        f.create_dataset("vehicle/timestamps", data=t)
+        f.create_dataset("control/timestamps", data=t)
+        f.create_dataset("vehicle/unity_time", data=t + 100.0)
+        f.create_dataset("vehicle/speed", data=np.full(n, 8.0, dtype=np.float32))
+        f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/throttle", data=np.full(n, 0.3, dtype=np.float32))
+        f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/lateral_error", data=np.full(n, 0.9, dtype=np.float32))
+        f.create_dataset("control/heading_error", data=np.full(n, 0.30, dtype=np.float32))  # 17° "pursuit angle"
+        f.create_dataset("vehicle/heading_delta_deg", data=np.full(n, 1.0, dtype=np.float32))
+        f.create_dataset("ground_truth/selected_lane_cross_track_road_frame_at_car", data=np.full(n, 0.05, dtype=np.float32))
+        f.create_dataset("ground_truth/lane_center_x", data=np.full(n, -0.9, dtype=np.float32))
+        # GT lane lines as Unity writes them at the LOOKAHEAD: a centred car on a tight curve sees them shifted inside
+        f.create_dataset("ground_truth/left_lane_line_x", data=np.full(n, 0.4, dtype=np.float32))
+        f.create_dataset("ground_truth/right_lane_line_x", data=np.full(n, 4.0, dtype=np.float32))
+        f.create_dataset("perception/left_lane_line_x", data=np.full(n, -1.8, dtype=np.float32))
+        f.create_dataset("perception/right_lane_line_x", data=np.full(n, 1.8, dtype=np.float32))
+        f.create_dataset("perception/num_lanes_detected", data=np.full(n, 2, dtype=np.int8))
+        f.create_dataset("perception/confidence", data=np.full(n, 0.9, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_x", data=np.full(n, 0.9, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_y", data=np.full(n, 6.0, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_heading", data=np.zeros(n, dtype=np.float32))
+
+
+def test_synthetic_philviz_consumers_read_the_at_car_frame(tmp_path: Path) -> None:
+    p = tmp_path / "frame_disagreement.h5"
+    _write_frame_disagreement_recording(p)
+
+    res = sf.resolve_path(p)
+    assert res["lateral_error_frame"] == "at_car"
+    np.testing.assert_allclose(res["lateral_error"], -0.05, atol=1e-6)      # ref_x sign convention
+    np.testing.assert_allclose(res["lateral_error_lookahead"], 0.9, atol=1e-6)
+    assert res["out_of_lane_frame"] == "at_car"
+    assert not res["out_of_lane_mask"].any(), "a centred car must not be out of lane in the at-car frame"
+    assert res["heading_source"] == "gt_path_tangent"
+
+    m = TriageEngine(p)._extract_aggregate_metrics()
+    assert m["lateral_rmse_m"] == pytest.approx(0.05, abs=1e-6)
+    assert m["lateral_error_frame"] == "at_car"
+
+    issues = detect_issues(p)["issues"]
+    kinds = {i["type"] for i in issues}
+    assert "high_lateral_error" not in kinds, [i for i in issues if i["type"] == "high_lateral_error"][:2]
+    assert "out_of_lane" not in kinds
+    assert "centerline_cross" not in kinds, "legacy lookahead test (left line x > 0) must not fire in the at-car frame"
+
+    lh = LayerHealthAnalyzer(p).compute()
+    assert lh["scoring_frames"]["lateral_error"]["frame"] == "at_car"
+    assert not any("lateral_error_high" in fr["control_flags"] for fr in lh["frames"])
+
+    diag = analyze_trajectory_vs_steering(p)
+    ctrl = diag["control_analysis"]
+    assert ctrl["lateral_error_frame"] == "at_car"
+    assert ctrl["lateral_error"]["rmse"] == pytest.approx(0.05, abs=1e-6)
+
+
+def _write_synthetic_clock_recording(path: Path, n: int = 200) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Recorded clock runs 2× faster than Unity time (the pre-2026-10-05 defect); throttle toggles every frame."""
+    unity = 500.0 + np.arange(n) * 0.05            # real: 20 Hz, 10 s
+    recorded = 3.0 + np.arange(n) * 0.10           # synthetic: +0.1 s per frame, 20 s
+    throttle = np.zeros(n, dtype=np.float32)
+    throttle[1::2] = 1.0
+    with h5py.File(path, "w") as f:
+        f.create_dataset("vehicle/timestamps", data=recorded)
+        f.create_dataset("control/timestamps", data=recorded)
+        f.create_dataset("vehicle/unity_time", data=unity)
+        f.create_dataset("vehicle/speed", data=np.full(n, 10.0, dtype=np.float32))
+        f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/throttle", data=throttle)
+        f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/lateral_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/heading_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("perception/left_lane_line_x", data=np.full(n, -1.8, dtype=np.float32))
+    return unity, recorded, throttle
+
+
+def test_synthetic_clock_is_replaced_by_unity_time_everywhere(tmp_path: Path, monkeypatch) -> None:
+    p = tmp_path / "synthetic_clock.h5"
+    unity, recorded, throttle = _write_synthetic_clock_recording(p)
+
+    res = sf.resolve_path(p)
+    assert res["time_base"] == "unity_time"
+    assert res["time_base_field"] == "vehicle/unity_time"
+    assert res["recorded_over_base_ratio"] == pytest.approx(2.0, rel=1e-3)
+    assert res["time_s"][-1] == pytest.approx(unity[-1] - unity[0])
+
+    max_accel, max_decel = _load_longitudinal_limits()
+    expected_unity = _compute_commanded_jerk_p95(throttle, np.zeros_like(throttle), unity, max_accel, max_decel)
+    expected_recorded = _compute_commanded_jerk_p95(throttle, np.zeros_like(throttle), recorded, max_accel, max_decel)
+    assert expected_unity == pytest.approx(2.0 * expected_recorded, rel=1e-6)
+    m = TriageEngine(p)._extract_aggregate_metrics()
+    assert m["time_base"] == "unity_time"
+    assert m["commanded_jerk_p95"] == pytest.approx(expected_unity, rel=1e-6)
+
+    # layer_health's per-frame jerk uses the same dt
+    lh = LayerHealthAnalyzer(p)
+    with h5py.File(p, "r") as f:
+        lh._frames = sf.resolve(f, lh._frame_count(f))
+        jerk = lh._commanded_jerk_at(f, 5)
+    assert jerk == pytest.approx(max_accel / 0.05, rel=1e-6)
+
+    # the chart x axis and the integrated distance follow the scored clock
+    import server as srv
+    monkeypatch.setattr(srv, "RECORDINGS_DIR", tmp_path)
+    client = srv.app.test_client()
+    r = client.get(f"/api/recording/{p.name}/timeseries?signals=derived/distance_m,derived/scoring_time_s")
+    assert r.status_code == 200, r.get_data(as_text=True)
+    d = r.get_json()
+    assert d["time_key"] == "derived/scoring_time_s"
+    assert d["time"][-1] == pytest.approx(unity[-1] - unity[0], abs=1e-6)
+    assert d["signals"]["derived/distance_m"][-1] == pytest.approx(10.0 * (unity[-1] - unity[0]), rel=1e-6)
+    r = client.get(f"/api/recording/{p.name}/scoring-frames")
+    assert r.status_code == 200
+    labels = r.get_json()
+    assert labels["time_base"]["mode"] == "unity_time"
+    assert labels["switches"] == sf.registry_switches()
+    r = client.get(f"/api/recording/{p.name}/meta")
+    assert r.get_json()["scoring_frames"]["time_base"]["mode"] == "unity_time"
+
+
+def test_recording_without_at_car_field_falls_back_to_lookahead(tmp_path: Path) -> None:
+    """Pre-ground-truth files and synthetic fixtures: the adapter must degrade to the raw field, labelled as such."""
+    p = tmp_path / "lookahead_only.h5"
+    n = 50
+    t = np.arange(n) * 0.05
+    with h5py.File(p, "w") as f:
+        f.create_dataset("control/timestamps", data=t)
+        f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/lateral_error", data=np.full(n, 0.25, dtype=np.float32))
+    res = sf.resolve_path(p)
+    assert res["lateral_error_frame"] == "lookahead"
+    assert res["lateral_error_field"] == "control/lateral_error"
+    np.testing.assert_allclose(res["lateral_error"], 0.25, atol=1e-6)
+    assert res["time_base"] == "recorded" and res["recorded_field"] == "control/timestamps"
+    assert res["out_of_lane_source"] is None and res["heading_source"] == "none"
+    labels = sf.labels(res)
+    assert labels["lateral_error"]["at_car"]["rmse_m"] is None

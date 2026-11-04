@@ -1,0 +1,324 @@
+"""
+Recording invariant lint (T-PHILVIZ-INVARIANT-LINT, 2026-11-03).
+
+Ten of the 22 fixes logged between 2026-09-23 and 2026-10-18 were convention errors (sign ×4, frame ×3, units ×2,
+clock ×1). None fired a PhilViz detector: those are thresholds on single signals and a convention error looks normal
+frame by frame. Each was found by a cross-field agreement check done by hand. backend/invariant_lint.py declares those
+agreements and this test pins them three ways:
+
+  * golden tier   — the six 2026-10-05 goldens were recorded BEFORE the Unity curvature-sign fix (9d482b1, 2026-10-17):
+                    the lint must flag `ground_truth/path_curvature` as UNSIGNED on the two-direction tracks and pass the
+                    clock / at-car / steer-gain / layer-arithmetic contracts. If the goldens are re-registered after the
+                    fix (manifest `recorded_at` >= 2026-10-17) the expectation flips to PASS automatically.
+  * fresh tier    — the newest recording per track newer than 2026-10-18 must have no FAIL (skipped when none exist);
+                    the only tolerated WARN is the known snapshot gap (`control.regime.stanley_tight_curve_routing`).
+  * synthetic tier — a clean recording passes every contract; one planted violation per contract FAILs exactly that
+                    contract (negative controls for each check), plus the CLI exit codes and the Flask routes.
+
+Run: pytest tests/test_philviz_invariant_lint.py -v
+"""
+from __future__ import annotations
+
+import glob
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import h5py
+import numpy as np
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "tools" / "debug_visualizer"))
+
+from backend import invariant_lint as il  # noqa: E402
+from backend.triage_engine import PATTERNS, TriageEngine  # noqa: E402
+
+GOLDEN_MANIFEST_PATH = REPO_ROOT / "tests" / "fixtures" / "golden_recordings.json"
+STANLEY_ARM_KEY = "control.regime.stanley_tight_curve_routing"
+TWO_DIRECTION_TRACKS = ("hairpin_15", "mixed_radius", "s_loop")
+CURVATURE_SIGN_FIX_DATE = "2026-10-17"
+
+
+def _manifest() -> dict:
+    try:
+        return json.loads(GOLDEN_MANIFEST_PATH.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def _golden(track: str):
+    rel = _manifest().get("tracks", {}).get(track)
+    p = REPO_ROOT / rel if rel else None
+    return p if p and p.exists() else None
+
+
+TRACKS = sorted(_manifest().get("tracks", {}).keys()) or ["s_loop"]
+
+
+def _by_id(report: dict, fid: str) -> dict:
+    return next(x for x in report["findings"] if x["id"] == fid)
+
+
+# ── golden tier ────────────────────────────────────────────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("track", TRACKS)
+def test_goldens_pass_the_clock_and_at_car_contracts(track: str) -> None:
+    p = _golden(track)
+    if p is None:
+        pytest.skip(f"golden recording for {track} not on disk")
+    rep = il.lint_path(p)
+    assert rep["schema_version"] == il.SCHEMA_VERSION
+    assert rep["track_id"] == track
+    assert _by_id(rep, "clock_recorded_vs_unity")["severity"] == "PASS"       # 10-05 goldens: real capture clock, ratio 1.00
+    assert _by_id(rep, "at_car_pair_convention")["severity"] == "PASS"
+    assert _by_id(rep, "field_health")["severity"] != "FAIL"
+    sg = _by_id(rep, "steer_gain_by_speed")
+    assert sg["severity"] in ("PASS", "SKIP"), sg["detail"]
+    # 2026-10-05 goldens predate the arm-key snapshot (4e8b490, 10-18): WARN with the keys listed, never FAIL.
+    arms = _by_id(rep, "snapshot_arm_keys")
+    assert arms["severity"] in ("WARN", "PASS")
+
+
+@pytest.mark.parametrize("track", TWO_DIRECTION_TRACKS)
+def test_pre_fix_goldens_name_the_unsigned_gt_curvature(track: str) -> None:
+    """The lint fires on the recordings where the 2026-10-17 defect lived: steering changes sign on left and right
+    arcs while ground_truth/path_curvature never does. On post-fix goldens the same contract must PASS."""
+    p = _golden(track)
+    if p is None:
+        pytest.skip(f"golden recording for {track} not on disk")
+    recorded_at = str(_manifest().get("recorded_at", "2026-10-05"))
+    f = _by_id(il.lint_path(p), "curvature_sign_vs_steering")
+    if recorded_at < CURVATURE_SIGN_FIX_DATE:
+        assert f["severity"] == "FAIL", f["detail"]
+        assert "UNSIGNED" in f["detail"] and il.GT_CURVATURE in f["detail"]
+    else:
+        assert f["severity"] == "PASS", f["detail"]
+
+
+def test_layer_arithmetic_passes_with_the_scorer_summary() -> None:
+    p = _golden("hill_highway")
+    if p is None:
+        pytest.skip("hill_highway golden not on disk")
+    from tools.drive_summary_core import analyze_recording_summary
+    rep = il.lint_path(p, summary=analyze_recording_summary(str(p)))
+    f = _by_id(rep, "layer_score_equals_deductions")
+    assert f["severity"] == "PASS", f["detail"]
+    assert f["value"]["layers_checked"] >= 6
+
+
+def test_layer_arithmetic_fails_on_an_unlisted_deduction() -> None:
+    summary = {
+        "layer_score_breakdown": {"Trajectory": {"deductions": [{"name": "lateral", "value": 4.6}], "final_score": 75.4}},
+        "layer_scores": {"Trajectory": 75.4},
+        "layer_weights": {"Trajectory": 1.0},
+        "layer_weighted_contributions": {"Trajectory": 75.4},
+        "overall_base_score": 75.4,
+    }
+    f = il.check_layer_arithmetic(summary)
+    assert f["severity"] == "FAIL" and "Trajectory" in f["detail"]      # the 2026-10-16 heading-penalty signature
+
+
+# ── fresh tier ─────────────────────────────────────────────────────────────────────────────────────────────────────
+def _fresh_per_track() -> dict:
+    out: dict = {}
+    for p in sorted(glob.glob(str(REPO_ROOT / "data" / "recordings" / "recording_2026*.h5")), key=os.path.getmtime):
+        if os.path.basename(p) < "recording_20261018":
+            continue
+        try:
+            with h5py.File(p, "r") as f:
+                meta = json.loads(f.attrs["metadata"]) if "metadata" in f.attrs else {}
+                tid = (meta.get("recording_provenance") or {}).get("track_id")
+                if tid and len(f["vehicle/unity_time"]) >= 200:
+                    out[tid] = p                     # mtime-sorted → newest per track wins
+        except Exception:
+            continue
+    return out
+
+
+def test_fresh_recordings_have_no_contract_failures() -> None:
+    fresh = _fresh_per_track()
+    if not fresh:
+        pytest.skip("no recordings newer than 2026-10-18 on disk")
+    for track, p in fresh.items():
+        rep = il.lint_path(p)
+        assert rep["summary"]["FAIL"] == 0, f"{track} {os.path.basename(p)}: {rep['summary']['fail_ids']}"
+        missing = set(_by_id(rep, "snapshot_arm_keys")["value"]["missing"])
+        # Known gap (2026-11-03): the Stanley routing arm is not in the snapshot. Passes before and after it is fixed.
+        assert missing <= {STANLEY_ARM_KEY}, f"{track}: unexpected missing arm keys {missing}"
+
+
+# ── synthetic tier ─────────────────────────────────────────────────────────────────────────────────────────────────
+def _lerp_max_steer(v: np.ndarray) -> np.ndarray:
+    return 30.0 + (16.0 - 30.0) * np.clip(v / 12.0, 0.0, 1.0)
+
+
+def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool = False, invert_ref: bool = False,
+                     same_sign_at_car: bool = False, fixed_max_steer: bool = False, drop_arm_key: bool = False,
+                     freeze_speed: bool = False, n: int = 900) -> None:
+    rng = np.random.default_rng(0)
+    unity = 10.0 + np.arange(n) / 20.0                               # 20 Hz, 45 s
+    recorded = 3.0 + (unity - unity[0]) * clock_ratio
+    v = np.linspace(3.0, 12.0, n)                                    # ramp so several 2 m/s bins exist
+    if freeze_speed:
+        v = np.zeros(n)
+    seg = np.zeros(n)
+    for k in range(9):                                               # alternate left / right arcs with straights between
+        a, b = k * 100, k * 100 + 70
+        seg[a:b] = 0.012 if k % 2 == 0 else -0.012
+    k_gt = seg + rng.normal(0, 2e-4, n)
+    k_ref = (-k_gt if invert_ref else k_gt)
+    if unsigned_gt:
+        k_gt = np.abs(k_gt)
+    steering = -20.0 * seg + rng.normal(0, 0.005, n)                 # Unity: negative = left, so +left κ → negative command
+    max_deg = _lerp_max_steer(v)
+    cmd_deg = steering * (30.0 if fixed_max_steer else max_deg)      # a fixed 30° normalisation is the 898606a defect
+    actual_deg = -0.8 * cmd_deg + rng.normal(0, 0.05, n)             # Unity wheel angle: opposite sign, gain 0.8
+    lane_center_x = 0.1 * np.sin(unity / 3.0)
+    cross_track = lane_center_x if same_sign_at_car else -lane_center_x
+    cfg = {"trajectory": {"speed_owner_mode": "unified_profile", "lateral_accel_budget_g": 0.08,
+                          "mpc": {"mpc_curvature_sign": -1.0, "mpc_interframe_curvature_source": "map_signed",
+                                  "mpc_plant_gain_model": "kinematic"}},
+           "control": {"regime": {"stanley_tight_curve_routing": True}}}
+    if drop_arm_key:
+        del cfg["control"]["regime"]["stanley_tight_curve_routing"]
+    with h5py.File(path, "w") as f:
+        f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": "synthetic_two_direction"}})
+        f.create_dataset("vehicle/timestamps", data=recorded)
+        f.create_dataset("control/timestamps", data=recorded)
+        f.create_dataset("vehicle/unity_time", data=unity)
+        f.create_dataset("vehicle/speed", data=v.astype(np.float32))
+        f.create_dataset("ground_truth/path_curvature", data=k_gt)
+        f.create_dataset("trajectory/reference_point_curvature", data=k_ref)
+        f.create_dataset("control/steering", data=steering.astype(np.float32))
+        f.create_dataset("vehicle/steering_input", data=steering.astype(np.float32))
+        f.create_dataset("vehicle/max_steer_angle_deg_at_speed", data=max_deg.astype(np.float32))
+        f.create_dataset("vehicle/steering_angle_actual", data=actual_deg.astype(np.float32))
+        f.create_dataset("ground_truth/lane_center_x_at_car", data=lane_center_x)
+        f.create_dataset("ground_truth/selected_lane_cross_track_road_frame_at_car", data=cross_track)
+        f.create_dataset("control/lateral_error", data=(0.3 * np.cos(unity / 3.0)).astype(np.float32))
+        f.create_dataset("control/heading_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("vehicle/heading_delta_deg", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/throttle", data=np.full(n, 0.3, dtype=np.float32))
+        f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("vehicle/acc_state_code", data=np.array([b"IDLE"] * n, dtype="S16"))
+        f.create_dataset("meta/runtime_config_json", (1,), dtype=h5py.string_dtype(), data=[json.dumps(cfg)])
+
+
+def test_clean_synthetic_passes_every_contract(tmp_path: Path) -> None:
+    p = tmp_path / "clean.h5"
+    _write_synthetic(p)
+    rep = il.lint_path(p)
+    assert rep["summary"]["FAIL"] == 0 and rep["summary"]["WARN"] == 0, rep["summary"]
+    for fid in ("clock_recorded_vs_unity", "curvature_sign_gt_vs_reference", "curvature_sign_vs_steering",
+                "at_car_pair_convention", "steer_gain_by_speed", "snapshot_arm_keys", "field_health"):
+        assert _by_id(rep, fid)["severity"] == "PASS", (fid, _by_id(rep, fid)["detail"])
+    sg = _by_id(rep, "steer_gain_by_speed")
+    assert sg["value"]["map_source"] == "recorded_map" and len(sg["value"]["bins"]) >= 3
+    assert all(abs(b["gain"] + 0.8) < 0.05 for b in sg["value"]["bins"])
+    assert _by_id(rep, "layer_score_equals_deductions")["severity"] == "SKIP"   # no summary supplied
+    labels = _by_id(rep, "field_health")["value"]["constant_labels"]
+    assert any(x.startswith("vehicle/acc_state_code=") for x in labels)          # idle label reported, not an event
+
+
+@pytest.mark.parametrize(
+    "kwargs, fid, needle",
+    [
+        ({"clock_ratio": 2.0}, "clock_recorded_vs_unity", "synthetic recorded clock"),
+        ({"unsigned_gt": True}, "curvature_sign_vs_steering", "UNSIGNED"),
+        ({"unsigned_gt": True}, "curvature_sign_gt_vs_reference", il.GT_CURVATURE),
+        ({"invert_ref": True}, "curvature_sign_gt_vs_reference", "INVERTED"),
+        ({"same_sign_at_car": True}, "at_car_pair_convention", "SAME sign"),
+        ({"fixed_max_steer": True}, "steer_gain_by_speed", "speed-INdependent"),
+        ({"freeze_speed": True}, "field_health", "must-vary"),
+    ],
+)
+def test_each_planted_violation_fails_exactly_its_contract(tmp_path: Path, kwargs: dict, fid: str, needle: str) -> None:
+    p = tmp_path / "bad.h5"
+    _write_synthetic(p, **kwargs)
+    rep = il.lint_path(p)
+    f = _by_id(rep, fid)
+    assert f["severity"] == "FAIL", (fid, f["detail"])
+    assert needle in f["detail"], f["detail"]
+    others = [x["id"] for x in rep["findings"] if x["severity"] == "FAIL" and x["id"] != fid]
+    allowed = {"curvature_sign_gt_vs_reference", "curvature_sign_vs_steering"} if "unsigned_gt" in kwargs else set()
+    assert set(others) <= allowed, f"collateral FAILs: {others}"
+
+
+def test_missing_arm_key_is_a_warning_that_names_the_key(tmp_path: Path) -> None:
+    p = tmp_path / "noarm.h5"
+    _write_synthetic(p, drop_arm_key=True)
+    f = _by_id(il.lint_path(p), "snapshot_arm_keys")
+    assert f["severity"] == "WARN" and STANLEY_ARM_KEY in f["detail"]
+    assert f["value"]["missing"] == [STANLEY_ARM_KEY]
+
+
+def test_triage_reads_the_lint_first(tmp_path: Path) -> None:
+    bad = tmp_path / "bad_clock.h5"
+    _write_synthetic(bad, clock_ratio=2.0)
+    rep = TriageEngine(bad).generate_triage()
+    assert rep["invariants"]["FAIL"] >= 1 and "clock_recorded_vs_unity" in rep["invariants"]["fail_ids"]
+    ids = [m["pattern_id"] for m in rep["matched_patterns"]]
+    assert ids and ids[0] == "measurement_contract_violation"              # sorted first: measurement outranks safety
+    clean = tmp_path / "clean.h5"
+    _write_synthetic(clean)
+    rep2 = TriageEngine(clean).generate_triage()
+    assert rep2["invariants"]["FAIL"] == 0
+    assert "measurement_contract_violation" not in [m["pattern_id"] for m in rep2["matched_patterns"]]
+
+
+def test_flask_meta_and_invariants_routes(tmp_path: Path, monkeypatch) -> None:
+    p = tmp_path / "bad_clock.h5"
+    _write_synthetic(p, clock_ratio=2.0)
+    import server as srv
+    monkeypatch.setattr(srv, "RECORDINGS_DIR", tmp_path)
+    client = srv.app.test_client()
+    meta = client.get(f"/api/recording/{p.name}/meta").get_json()
+    assert meta["invariants"]["FAIL"] >= 1 and "clock_recorded_vs_unity" in meta["invariants"]["fail_ids"]
+    inv = client.get(f"/api/recording/{p.name}/invariants").get_json()
+    assert inv["schema_version"] == il.SCHEMA_VERSION
+    assert _by_id(inv, "clock_recorded_vs_unity")["severity"] == "FAIL"
+    assert _by_id(inv, "layer_score_equals_deductions")["severity"] == "SKIP"   # no ?score=1
+    assert client.get("/api/recording/does_not_exist.h5/invariants").status_code == 404
+
+
+def test_cli_exit_codes(tmp_path: Path) -> None:
+    cli = REPO_ROOT / "tools" / "analyze" / "lint_recording_invariants.py"
+    clean, bad, warn = tmp_path / "clean.h5", tmp_path / "bad.h5", tmp_path / "warn.h5"
+    _write_synthetic(clean)
+    _write_synthetic(bad, clock_ratio=2.0)
+    _write_synthetic(warn, drop_arm_key=True)
+    r = subprocess.run([sys.executable, str(cli), str(clean), "--no-score"], capture_output=True, text=True, cwd=REPO_ROOT)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "RECORDING INVARIANTS" in r.stdout and "0 FAIL" in r.stdout
+    r = subprocess.run([sys.executable, str(cli), str(bad), "--no-score", "--json"], capture_output=True, text=True, cwd=REPO_ROOT)
+    assert r.returncode == 2
+    assert json.loads(r.stdout)["summary"]["fail_ids"] == ["clock_recorded_vs_unity"]
+    r = subprocess.run([sys.executable, str(cli), str(warn), "--no-score"], capture_output=True, text=True, cwd=REPO_ROOT)
+    assert r.returncode == 1 and STANLEY_ARM_KEY in r.stdout
+
+
+# ── triage-engine liveness (found while smoking /triage-report on the hill golden, 2026-11-03) ─────────────────────
+def test_every_triage_pattern_carries_the_keys_the_matcher_reads() -> None:
+    """_match_patterns builds a PatternMatch from each fired pattern. A pattern without one of these keys used to raise
+    KeyError and take the whole report down on any recording where it fired (8 grade/regime patterns)."""
+    for pat in PATTERNS:
+        for key in ("id", "name", "severity", "check"):
+            assert key in pat, (pat.get("id"), key)
+    ids = [p["id"] for p in PATTERNS]
+    assert len(ids) == len(set(ids)), "duplicate pattern ids"
+    assert ids[0] == "measurement_contract_violation"
+
+
+@pytest.mark.parametrize("track", TRACKS)
+def test_triage_report_renders_on_every_golden(track: str) -> None:
+    p = _golden(track)
+    if p is None:
+        pytest.skip(f"golden recording for {track} not on disk")
+    rep = TriageEngine(p).generate_triage()
+    assert "matched_patterns" in rep and "invariants" in rep
+    assert rep["invariants"]["FAIL"] == len(rep["invariants"]["fail_ids"])
+    fired = [m["pattern_id"] for m in rep["matched_patterns"]]
+    if rep["invariants"]["FAIL"]:
+        assert fired[0] == "measurement_contract_violation", fired

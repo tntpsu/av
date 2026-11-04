@@ -902,6 +902,55 @@ class Visualizer {
             typeBadge.style.display = 'inline-flex';
             typeBadge.title = parts.join('\n');
         }
+        const framesBadge = document.getElementById('scoring-frames-badge');
+        if (framesBadge) {
+            const sf = meta.scoring_frames || null;
+            if (sf && !sf.error) {
+                const lat = sf.lateral_error || {};
+                const tb = sf.time_base || {};
+                const ool = sf.out_of_lane || {};
+                const hd = sf.heading || {};
+                const fmt = (v) => (Number.isFinite(Number(v)) ? Number(v).toFixed(3) : '-');
+                framesBadge.textContent = `lat: ${lat.frame || '-'} · clock: ${tb.mode || '-'} · ool: ${ool.frame || '-'} · hdg: ${hd.source || '-'}`;
+                framesBadge.title = [
+                    `Lateral error frame: ${lat.frame} (${lat.field})`,
+                    `  scored RMSE ${fmt(lat.scored?.rmse_m)} m · lookahead ref_x RMSE ${fmt(lat.lookahead?.rmse_m)} m`,
+                    `Time base: ${tb.mode} (${tb.field}; recorded/base ratio ${fmt(tb.recorded_over_base_ratio)})`,
+                    `Out-of-lane frame: ${ool.frame || 'n/a'} (${ool.source || 'no GT lines'}; half-width ${fmt(ool.half_width_m)} m)`,
+                    `Heading source: ${hd.source} (${hd.field || '-'})`,
+                    'Source: tools/scoring_registry.py via backend/scoring_frames.py — same resolution as the scorer.',
+                ].join('\n');
+                const legacy = lat.frame !== 'at_car' || (tb.mode !== 'recorded_verified' && tb.mode !== 'unity_time');
+                framesBadge.style.color = legacy ? '#ffb74d' : '#a5d6a7';
+                framesBadge.style.borderColor = legacy ? '#8d6e00' : '#2e7d32';
+                framesBadge.style.display = 'inline-flex';
+            } else {
+                framesBadge.style.display = 'none';
+            }
+        }
+        const invBadge = document.getElementById('invariants-badge');
+        if (invBadge) {
+            const inv = meta.invariants || null;
+            if (inv && !inv.error) {
+                const fails = inv.FAIL || 0, warns = inv.WARN || 0;
+                invBadge.textContent = fails ? `contracts: ${fails} FAIL${warns ? ` · ${warns} WARN` : ''}`
+                    : warns ? `contracts: ${warns} WARN` : 'contracts: OK';
+                const ids = [...(inv.fail_ids || []).map((x) => `FAIL ${x}`), ...(inv.warn_ids || []).map((x) => `WARN ${x}`)];
+                invBadge.title = [
+                    `Recording invariant lint: ${inv.PASS || 0} pass · ${warns} warn · ${fails} fail · ${inv.SKIP || 0} skip`,
+                    ...ids,
+                    'A FAIL is a convention/clock/frame defect in the recording — read it before any lateral number.',
+                    `Details: /api/recording/${encodeURIComponent(this.currentRecording || '')}/invariants (add ?score=1 for the layer arithmetic check)`,
+                ].join('\n');
+                const col = fails ? ['#ef9a9a', '#b71c1c', '#2a1f1f'] : warns ? ['#ffb74d', '#8d6e00', '#2a261f'] : ['#a5d6a7', '#2e7d32', '#1f2a1f'];
+                invBadge.style.color = col[0];
+                invBadge.style.borderColor = col[1];
+                invBadge.style.background = col[2];
+                invBadge.style.display = 'inline-flex';
+            } else {
+                invBadge.style.display = 'none';
+            }
+        }
         if (topdownBadge) {
             const hasTop = Boolean(meta.topdown_available);
             topdownBadge.textContent = hasTop ? 'top-down: available' : 'top-down: unavailable';
@@ -917,7 +966,7 @@ class Visualizer {
         try {
             const data = await this.dataLoader.loadTimeSeries(
                 ['vehicle/road_center_reference_t', 'derived/distance_m'],
-                'vehicle/timestamps'
+                'derived/scoring_time_s'
             );
             const tSeries = data?.signals?.['vehicle/road_center_reference_t'] || null;
             const trackTotal = Number(this.trackCurveWindows?.total_length_m);
@@ -972,7 +1021,7 @@ class Visualizer {
         try {
             const data = await this.dataLoader.loadTimeSeries(
                 ['vehicle/road_frame_lane_center_error', 'control/lateral_error'],
-                'vehicle/timestamps'
+                'derived/scoring_time_s'
             );
             const laneCenterSeries = data?.signals?.['vehicle/road_frame_lane_center_error'] || null;
             const lateralErrorSeries = data?.signals?.['control/lateral_error'] || null;
@@ -5363,7 +5412,7 @@ class Visualizer {
                 recording_id, total_frames, stale_event_count } = data;
         const healthPct = (overall_health * 100).toFixed(1);
         const healthColor = overall_health > 0.8 ? '#4caf50' : overall_health > 0.6 ? '#ff9800' : '#f44336';
-        const sevColor = { safety: '#f44336', instability: '#ff9800', comfort: '#4caf50' };
+        const sevColor = { measurement: '#ba68c8', safety: '#f44336', instability: '#ff9800', comfort: '#4caf50' };
 
         // Tab suggestions per pattern — ordered by most useful first.
         const PATTERN_TABS = {
@@ -7448,7 +7497,12 @@ class Visualizer {
         set('chain-ctrl-steering', c.steering !== undefined ? c.steering.toFixed(4) : '-');
         set('chain-ctrl-throttle', c.throttle !== undefined ? c.throttle.toFixed(4) : '-');
         set('chain-ctrl-brake', c.brake !== undefined ? c.brake.toFixed(4) : '-');
-        set('chain-ctrl-lateral-err', c.lateral_error !== undefined ? `${c.lateral_error.toFixed(3)}m` : '-');
+        set(
+            'chain-ctrl-lateral-err',
+            c.lateral_error_scored !== undefined
+                ? `${c.lateral_error_scored.toFixed(3)}m (${c.lateral_error_frame || 'scored'})`
+                : (c.lateral_error !== undefined ? `${c.lateral_error.toFixed(3)}m (ref_x)` : '-')
+        );
         const ppStaleHold = c.pp_stale_hold_active > 0.5;
         set('chain-ctrl-pp-stale-hold', ppStaleHold ? (isBenignStale ? 'YES' : 'YES ⚠') : 'no');
         setColor('chain-ctrl-pp-stale-hold', (ppStaleHold && !isBenignStale) ? '#ffa500' : (ppStaleHold ? '#888' : ''));
@@ -8222,6 +8276,12 @@ class Visualizer {
             ref && ref.velocity !== undefined ? `${ref.velocity.toFixed(2)} m/s` : '-'
         );
         updateField('control-lateral-error', c.lateral_error !== undefined ? `${c.lateral_error.toFixed(3)}m` : '-');
+        updateField(
+            'control-lateral-error-scored',
+            c.lateral_error_scored !== undefined
+                ? `${c.lateral_error_scored.toFixed(3)}m (${c.lateral_error_frame || 'scored'})`
+                : '-'
+        );
         updateField('control-heading-error', c.heading_error !== undefined ? `${(c.heading_error * 180 / Math.PI).toFixed(2)}°` : '-');
         updateField('control-total-error', c.total_error !== undefined ? c.total_error.toFixed(4) : '-');
         updateField('control-total-error-scaled', c.total_error_scaled !== undefined ? c.total_error_scaled.toFixed(4) : '-');
@@ -10370,7 +10430,8 @@ class Visualizer {
             select.appendChild(option);
         }
         if (!signalNames.includes(this.chartXAxisKey)) {
-            const defaultKey = signalNames.find(name => name.includes('timestamps')) || signalNames[0] || '';
+            const defaultKey = (signalNames.includes('derived/scoring_time_s') ? 'derived/scoring_time_s' : null)
+                || signalNames.find(name => name.includes('timestamps')) || signalNames[0] || '';
             this.chartXAxisKey = defaultKey;
         }
         if (this.chartXAxisKey) {
@@ -10777,7 +10838,7 @@ class Visualizer {
                     'control/path_curvature_input',
                     'control/steering'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'Perception Wiggle Debug',
@@ -10788,7 +10849,7 @@ class Visualizer {
                     'vehicle/road_frame_lane_center_offset',
                     'control/steering'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'Oscillation Lead-In',
@@ -10798,22 +10859,24 @@ class Visualizer {
                     'derived/expected_right_center',
                     'perception/right_lane_line_x',
                     'perception/left_lane_line_x',
+                    'derived/lateral_error_scored_m',
                     'control/lateral_error',
                     'control/heading_error',
                     'control/steering',
                     'vehicle/road_frame_lane_center_offset'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'Steering Errors vs Command',
                 signals: [
+                    'derived/lateral_error_scored_m',
                     'control/lateral_error',
                     'control/heading_error',
                     'control/total_error',
                     'control/steering'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'Steering Limiter Waterfall',
@@ -10825,7 +10888,7 @@ class Visualizer {
                     'control/steering_post_smoothing',
                     'control/steering'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'Steering Limiter Deltas',
@@ -10839,7 +10902,7 @@ class Visualizer {
                     'control/feedback_steering',
                     'control/feedforward_steering'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'Curve Limiters + Overturn Attribution',
@@ -10855,7 +10918,7 @@ class Visualizer {
                     'control/pid_integral',
                     'control/lateral_error'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'Trajectory Reference vs Command',
@@ -10865,19 +10928,20 @@ class Visualizer {
                     'trajectory/reference_point_velocity',
                     'control/steering'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'MPC State vs PP State',
                 signals: [
                     'control/mpc_e_lat',
                     'control/mpc_e_heading',
+                    'derived/lateral_error_scored_m',
                     'control/lateral_error',
                     'control/heading_error',
                     'control/mpc_gt_cross_track_m',
                     'control/mpc_gt_heading_error_rad'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'MPC Regime + Feasibility',
@@ -10890,7 +10954,7 @@ class Visualizer {
                     'control/mpc_using_ground_truth',
                     'control/steering'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'Speed + Curve Cap Tracking',
@@ -10903,7 +10967,7 @@ class Visualizer {
                     'control/throttle',
                     'control/brake'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'PP Lookahead + Gain Dynamics',
@@ -10912,14 +10976,16 @@ class Visualizer {
                     'control/pp_alpha',
                     'control/pp_geometric_steering',
                     'control/pp_feedback_steering',
+                    'derived/lateral_error_scored_m',
                     'control/lateral_error',
                     'ground_truth/path_curvature'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'Curve Entry Transient Debug',
                 signals: [
+                    'derived/lateral_error_scored_m',
                     'control/lateral_error',
                     'control/heading_error',
                     'control/steering',
@@ -10928,7 +10994,7 @@ class Visualizer {
                     'ground_truth/path_curvature',
                     'vehicle/speed'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'MPC Sign Convention Debug',
@@ -10937,6 +11003,7 @@ class Visualizer {
                     'control/mpc_gt_cross_track_at_car_m',
                     'control/mpc_gt_cross_track_lookahead_m',
                     'control/mpc_e_lat',
+                    'derived/lateral_error_scored_m',
                     'control/lateral_error',
                     'control/mpc_gt_heading_error_rad',
                     'control/mpc_e_heading',
@@ -10944,7 +11011,7 @@ class Visualizer {
                     'control/steering',
                     'control/regime'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'MPC GT Contract',
@@ -10952,11 +11019,12 @@ class Visualizer {
                     'control/mpc_gt_cross_track_m',
                     'control/mpc_gt_cross_track_at_car_m',
                     'control/mpc_gt_cross_track_lookahead_m',
+                    'derived/lateral_error_scored_m',
                     'control/lateral_error',
                     'vehicle/road_frame_lateral_offset',
                     'vehicle/road_frame_lane_center_error'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             },
             {
                 name: 'PP vs MPC Steering Comparison',
@@ -10965,10 +11033,11 @@ class Visualizer {
                     'control/pp_geometric_steering',
                     'control/regime',
                     'control/regime_blend_weight',
+                    'derived/lateral_error_scored_m',
                     'control/lateral_error',
                     'vehicle/speed'
                 ],
-                timeKey: 'vehicle/timestamps'
+                timeKey: 'derived/scoring_time_s'
             }
         ];
     }

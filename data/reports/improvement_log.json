@@ -1,5 +1,68 @@
 [
   {
+    "date": "2026-03-22",
+    "commit_summary": "Bridge frame-drop regression \u2014 targetFPS 13\u219215 + persistent executor",
+    "issue": "All hill_highway recordings had 2-4 false teleport-guard fires per run, forcing MPC\u2192PP reset at high speed and causing artifact-driven lateral oscillation. Three A/B tests measured artifact behavior, not real dynamics \u2014 all invalid.",
+    "deduction_eliminated": "Hill highway score recovered from artifact-corrupted runs. Eliminated false teleport-guard fires (forced_pp_transition_count: 0).",
+    "tracks_affected": [
+      "hill_highway"
+    ],
+    "root_cause": "Two compounding bugs: (1) targetFPS changed 15\u219213 which doesn't divide cleanly into Unity 60Hz physics tick, producing occasional 2-frame gaps. (2) Per-frame ThreadPoolExecutor context manager added 20-80ms variable latency. Combined gap exceeded 2.0m teleport threshold.",
+    "process_stage": "implementation",
+    "process_sub": "timing regression \u2014 FPS change + per-frame thread pool creation",
+    "prevention": "CI gate: assert forced_pp_transition_count == 0 on every recording. Assert frame interval P95 < 2\u00d7 expected interval.",
+    "detection_method": "teleport_jump_m HDF5 field showed jumps near 2.0m threshold. Bisection to commit 08eda7f identified the FPS change.",
+    "detection_delay_iterations": 3
+  },
+  {
+    "date": "2026-03-31",
+    "commit_summary": "LMPC oscillation fix \u2014 dual-mechanism rate + gain reduction",
+    "issue": "LMPC oscillated at speeds >= 14 m/s. Bicycle model gain v/L increases linearly with speed while MPC r_steer_rate was fixed \u2014 at 14 m/s the loop gain crossed the stability boundary.",
+    "deduction_eliminated": "Highway straight+MPC P50 oscillation eliminated (0.003m). Highway 97.5, autobahn 96.4.",
+    "tracks_affected": [
+      "highway",
+      "autobahn"
+    ],
+    "root_cause": "r_steer_rate was a fixed constant but the plant gain (v/L in bicycle model) grows linearly with speed. At 14 m/s the open-loop gain crossed unity \u2192 instability. Needed speed-scheduled damping.",
+    "process_stage": "design",
+    "process_sub": "missing physics model \u2014 fixed damping on speed-varying plant gain",
+    "prevention": "Stability analysis: compute gain margin vs speed for any fixed-parameter MPC. Flag when plant gain variation exceeds 2\u00d7 across operating envelope.",
+    "detection_method": "analyze_oscillation_root_cause.py showed amplitude growth correlated with speed. Root cause confirmed by computing v/L gain crossover.",
+    "detection_delay_iterations": 3
+  },
+  {
+    "date": "2026-04-01",
+    "commit_summary": "Inter-frame control extrapolation \u2014 decouple MPC from camera rate",
+    "issue": "Camera pipeline delivers at 7.5 Hz (132ms gaps). Smith predictor delay overshoots 4\u00d7 (266ms vs designed 66ms). MPC corrections reinforce error 80% of the time, causing growing oscillation Q1=0.007m \u2192 Q4=0.408m RMSE over 100s.",
+    "deduction_eliminated": "Highway straight+MPC RMSE 0.146\u21920.025m. Oscillation growth slope 0.0047\u21920.0013 m/s (72% reduction). Score to 97.3.",
+    "tracks_affected": [
+      "highway",
+      "s_loop",
+      "sweeping"
+    ],
+    "root_cause": "MPC designed for 30+ Hz updates but camera only delivers at 7.5 Hz. Smith predictor assumed 66ms delay but actual delay was 266ms (4\u00d7), creating positive feedback. No intermediate updates between camera frames.",
+    "process_stage": "design",
+    "process_sub": "temporal coupling \u2014 control rate coupled to perception rate",
+    "prevention": "Design control and perception as independent rate domains from the start. Assert control update rate >= minimum Hz in acceptance tests.",
+    "detection_method": "analyze_oscillation_root_cause.py showed quartile-over-quartile RMSE growth with 0.18 Hz oscillation frequency matching the Smith predictor overshoot cycle",
+    "detection_delay_iterations": 4
+  },
+  {
+    "date": "2026-04-04",
+    "commit_summary": "Phase-gated map FF \u2014 suppress straight FF, boost entry FF",
+    "issue": "Preview-curvature FF was always active on looped tracks (preview \u03ba always visible). On STRAIGHT segments between curves, constant FF fought the centering correction, causing steering jerk. Control layer scored 80 on s_loop.",
+    "deduction_eliminated": "S_loop control layer 80\u2192100 (+20 pts). Overall s_loop 93.7\u219296.6.",
+    "tracks_affected": [
+      "s_loop"
+    ],
+    "root_cause": "Map preview FF used a global gain with no phase awareness. On looped tracks the preview curvature is always nonzero (next curve visible), so FF drove steering even on straight segments where centering should dominate.",
+    "process_stage": "design",
+    "process_sub": "missing state machine \u2014 continuous FF on discrete driving phases",
+    "prevention": "Phase-gate all feedforward terms by default. FF should only be active in the driving phase where it adds value (ENTRY/SUSTAIN), not globally.",
+    "detection_method": "Steering jerk trace showed periodic FF/centering oscillation on straight segments. Disabling map FF on straights eliminated the jerk.",
+    "detection_delay_iterations": 2
+  },
+  {
     "date": "2026-04-05",
     "commit_summary": "MPC reference alignment \u2014 e_lat uses lookahead GT reference",
     "issue": "MPC optimized at-car closest-point cross-track while scoring measured lookahead-based lateral_error. On curves these diverge by P50=0.413m, causing MPC to oscillate against a misaligned reference.",
@@ -35,21 +98,6 @@
     "detection_delay_iterations": 3
   },
   {
-    "date": "2026-04-04",
-    "commit_summary": "Phase-gated map FF \u2014 suppress straight FF, boost entry FF",
-    "issue": "Preview-curvature FF was always active on looped tracks (preview \u03ba always visible). On STRAIGHT segments between curves, constant FF fought the centering correction, causing steering jerk. Control layer scored 80 on s_loop.",
-    "deduction_eliminated": "S_loop control layer 80\u2192100 (+20 pts). Overall s_loop 93.7\u219296.6.",
-    "tracks_affected": [
-      "s_loop"
-    ],
-    "root_cause": "Map preview FF used a global gain with no phase awareness. On looped tracks the preview curvature is always nonzero (next curve visible), so FF drove steering even on straight segments where centering should dominate.",
-    "process_stage": "design",
-    "process_sub": "missing state machine \u2014 continuous FF on discrete driving phases",
-    "prevention": "Phase-gate all feedforward terms by default. FF should only be active in the driving phase where it adds value (ENTRY/SUSTAIN), not globally.",
-    "detection_method": "Steering jerk trace showed periodic FF/centering oscillation on straight segments. Disabling map FF on straights eliminated the jerk.",
-    "detection_delay_iterations": 2
-  },
-  {
     "date": "2026-04-05",
     "commit_summary": "Regime blend asymmetry fix + Stanley speed threshold",
     "issue": "When transitioning FROM Stanley/MPC back TO Pure Pursuit, no blend was applied \u2014 PP as the base controller had no transition smoothing. This caused a 46.3 steering jerk spike on sloop at the Stanley\u2192PP handoff. Also Stanley was active at 5.0 m/s during curve braking dips, causing wider tracking.",
@@ -64,54 +112,6 @@
     "prevention": "Test all regime transition directions (A\u2192B AND B\u2192A) for steering discontinuity. Regression test: max |\u0394steering| at any regime transition < threshold.",
     "detection_method": "Steering jerk trace showed 46.3 spike at frame ~145 coinciding with Stanley\u2192PP handoff",
     "detection_delay_iterations": 2
-  },
-  {
-    "date": "2026-04-01",
-    "commit_summary": "Inter-frame control extrapolation \u2014 decouple MPC from camera rate",
-    "issue": "Camera pipeline delivers at 7.5 Hz (132ms gaps). Smith predictor delay overshoots 4\u00d7 (266ms vs designed 66ms). MPC corrections reinforce error 80% of the time, causing growing oscillation Q1=0.007m \u2192 Q4=0.408m RMSE over 100s.",
-    "deduction_eliminated": "Highway straight+MPC RMSE 0.146\u21920.025m. Oscillation growth slope 0.0047\u21920.0013 m/s (72% reduction). Score to 97.3.",
-    "tracks_affected": [
-      "highway",
-      "s_loop",
-      "sweeping"
-    ],
-    "root_cause": "MPC designed for 30+ Hz updates but camera only delivers at 7.5 Hz. Smith predictor assumed 66ms delay but actual delay was 266ms (4\u00d7), creating positive feedback. No intermediate updates between camera frames.",
-    "process_stage": "design",
-    "process_sub": "temporal coupling \u2014 control rate coupled to perception rate",
-    "prevention": "Design control and perception as independent rate domains from the start. Assert control update rate >= minimum Hz in acceptance tests.",
-    "detection_method": "analyze_oscillation_root_cause.py showed quartile-over-quartile RMSE growth with 0.18 Hz oscillation frequency matching the Smith predictor overshoot cycle",
-    "detection_delay_iterations": 4
-  },
-  {
-    "date": "2026-03-31",
-    "commit_summary": "LMPC oscillation fix \u2014 dual-mechanism rate + gain reduction",
-    "issue": "LMPC oscillated at speeds >= 14 m/s. Bicycle model gain v/L increases linearly with speed while MPC r_steer_rate was fixed \u2014 at 14 m/s the loop gain crossed the stability boundary.",
-    "deduction_eliminated": "Highway straight+MPC P50 oscillation eliminated (0.003m). Highway 97.5, autobahn 96.4.",
-    "tracks_affected": [
-      "highway",
-      "autobahn"
-    ],
-    "root_cause": "r_steer_rate was a fixed constant but the plant gain (v/L in bicycle model) grows linearly with speed. At 14 m/s the open-loop gain crossed unity \u2192 instability. Needed speed-scheduled damping.",
-    "process_stage": "design",
-    "process_sub": "missing physics model \u2014 fixed damping on speed-varying plant gain",
-    "prevention": "Stability analysis: compute gain margin vs speed for any fixed-parameter MPC. Flag when plant gain variation exceeds 2\u00d7 across operating envelope.",
-    "detection_method": "analyze_oscillation_root_cause.py showed amplitude growth correlated with speed. Root cause confirmed by computing v/L gain crossover.",
-    "detection_delay_iterations": 3
-  },
-  {
-    "date": "2026-03-22",
-    "commit_summary": "Bridge frame-drop regression \u2014 targetFPS 13\u219215 + persistent executor",
-    "issue": "All hill_highway recordings had 2-4 false teleport-guard fires per run, forcing MPC\u2192PP reset at high speed and causing artifact-driven lateral oscillation. Three A/B tests measured artifact behavior, not real dynamics \u2014 all invalid.",
-    "deduction_eliminated": "Hill highway score recovered from artifact-corrupted runs. Eliminated false teleport-guard fires (forced_pp_transition_count: 0).",
-    "tracks_affected": [
-      "hill_highway"
-    ],
-    "root_cause": "Two compounding bugs: (1) targetFPS changed 15\u219213 which doesn't divide cleanly into Unity 60Hz physics tick, producing occasional 2-frame gaps. (2) Per-frame ThreadPoolExecutor context manager added 20-80ms variable latency. Combined gap exceeded 2.0m teleport threshold.",
-    "process_stage": "implementation",
-    "process_sub": "timing regression \u2014 FPS change + per-frame thread pool creation",
-    "prevention": "CI gate: assert forced_pp_transition_count == 0 on every recording. Assert frame interval P95 < 2\u00d7 expected interval.",
-    "detection_method": "teleport_jump_m HDF5 field showed jumps near 2.0m threshold. Bisection to commit 08eda7f identified the FPS change.",
-    "detection_delay_iterations": 3
   },
   {
     "date": "2026-04-06",
@@ -324,6 +324,21 @@
     "prevention": "Every scored quantity names its frame and reference point in scoring_registry; any 'floor' or 'unavoidable error' constant in the scorer must cite the physics (a measurement artifact is a metric bug, not a floor). Cross-check scored error against an independent ground truth (fiducials) when registering goldens.",
     "detection_method": "A/B on pp_map_ff_wheelbase_m: steering changed 25%, in-curve error did not move at all \u2192 decomposed control/lateral_error against mpc_gt_cross_track_at_car_m and the lane-line fiducials",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-10-05",
+    "commit_summary": "8d55428 fix(clock): real capture timestamps from Unity; scorer time base -> vehicle/unity_time (backfilled 2026-11-03)",
+    "issue": "Every recorded timestamp (vehicle/camera/control) was CameraCapture's captureClock, a counter advancing 1/13 s per capture while captures arrived at ~21.6 Hz, so the recorded clock ran 1.9-2.0x faster than Unity time on every file from the April goldens to 2026-10-05. Scorer accel/jerk were ~2x/~3.5x under-reported; orchestrator control_dt (all rate/jerk limiters, EMAs, ACC integration) ran in fake seconds; '13 FPS' was never the machine's rate.",
+    "deduction_eliminated": "none (measurement) - comfort gates had been graded on ~2x-small accel and ~3.5x-small jerk; Control 100 -> 76-80 on curved tracks once scored in real seconds",
+    "tracks_affected": [
+      "all"
+    ],
+    "root_cause": "The synthetic capture clock was sent as the frame timestamp and every consumer differentiated against it; vehicle/stream_front_unity_dt_ms recorded the divergence on every frame (3 s -> 60 s per run) and nothing read it.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "Clock contract per recording: recorded span over unity_time span must sit within 5 % (scoring_registry TIME_BASE_SCORING keeps a verified recorded clock, replaces a synthetic one); the ratio is now printed by the analyzer and resolved for PhilViz by scoring_frames.py. Generalise: an invariant lint that compares two fields for one quantity (clock vs clock, sign vs sign, frame vs frame) would have fired on the first April golden.",
+    "detection_method": "manual: measuring plant gain kappa_actual/steer found rates ~2x off; stopwatch run (60 s requested, recorded span 117.0 s, unity_time 59.9 s); CameraCapture.cs read",
+    "detection_delay_iterations": 2
   },
   {
     "date": "2026-10-09",

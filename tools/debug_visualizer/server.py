@@ -35,6 +35,18 @@ from issue_detector import detect_issues
 from analyze_trajectory_layer_localization import analyze_trajectory_layer_localization
 import skills_runner
 import dashboards
+# Scorer frame/clock resolution shared with every PhilViz backend (T-PHILVIZ-FRAME-PARITY, 2026-11-03).
+from scoring_frames import (
+    resolve_open as _scoring_frames_open,
+    resolve_path as _scoring_frames_path,
+    labels as _scoring_frame_labels,
+    registry_switches as _scoring_registry_switches,
+)
+from invariant_lint import lint_path as _invariant_lint_path, summary_counts as _invariant_summary_counts
+
+SCORING_TIME_SIGNAL = "derived/scoring_time_s"            # the scorer's clock, zeroed at frame 0
+SCORED_LATERAL_SIGNAL = "derived/lateral_error_scored_m"  # lateral error in the scored frame (ref_x sign)
+AT_CAR_LATERAL_SIGNAL = "derived/lateral_error_at_car_m"  # Unity road-frame cross-track at the car (+right)
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for local development
@@ -425,8 +437,20 @@ def get_recording_meta(filename):
             topdown_available = (
                 "camera/topdown_images" in f and len(f["camera/topdown_images"]) > 0
             )
+            try:
+                scoring_frames = _scoring_frame_labels(_scoring_frames_open(f, filepath))
+            except Exception as _sf_err:  # never let the badge break the page
+                scoring_frames = {"error": str(_sf_err)}
+            try:
+                # Cross-field contract checks (sign / frame / clock / gain / snapshot / field health) — counts + ids only;
+                # the findings are at /api/recording/<f>/invariants. Cached by mtime in backend/invariant_lint.py.
+                invariants = _invariant_summary_counts(_invariant_lint_path(filepath))
+            except Exception as _il_err:
+                invariants = {"error": str(_il_err)}
             return jsonify(
                 {
+                    "scoring_frames": scoring_frames,
+                    "invariants": invariants,
                     "recording_type": metadata.get("recording_type", "unknown"),
                     "source_recording": metadata.get("source_recording"),
                     "lock_source_recording": metadata.get("lock_source_recording"),
@@ -437,6 +461,56 @@ def get_recording_meta(filename):
                     "recording_provenance": provenance,
                 }
             )
+    except Exception as e:
+        import traceback
+        return jsonify({"error": str(e), "traceback": traceback.format_exc()}), 500
+
+
+@app.route('/api/recording/<path:filename>/scoring-frames')
+def get_scoring_frames(filename):
+    """Which field won each scorer switch for this recording (lateral frame, clock, OOL frame, heading source).
+
+    Same resolution as tools/drive_summary_core.py; every PhilViz backend reads these arrays. Quote the frame with
+    any lateral RMSE taken from PhilViz — the two frames differ 2–5× on gentle curves.
+    """
+    from urllib.parse import unquote
+    filename = unquote(filename)
+    filepath = RECORDINGS_DIR / filename
+    if not filepath.exists():
+        return jsonify({"error": f"Recording not found: {filename}"}), 404
+    try:
+        payload = _scoring_frame_labels(_scoring_frames_path(filepath))
+        payload["derived_signals"] = {
+            "time": SCORING_TIME_SIGNAL,
+            "lateral_error_scored": SCORED_LATERAL_SIGNAL,
+            "lateral_error_at_car": AT_CAR_LATERAL_SIGNAL,
+        }
+        return jsonify(numpy_to_list(payload))
+    except Exception as e:
+        import traceback
+        return jsonify({"error": str(e), "traceback": traceback.format_exc()}), 500
+
+
+@app.route('/api/recording/<path:filename>/invariants')
+def get_recording_invariants(filename):
+    """Cross-field contract lint for one recording (invariant_lint_v1).
+
+    Checks the agreements that ten 2026-09/10 convention defects broke: recorded clock vs unity_time, GT vs reference
+    curvature sign, curvature vs steering sign (an UNSIGNED field is named), the two at-car lateral fields' declared
+    anti-correlation, actual/commanded steer gain per speed bin, snapshot experiment-arm keys, field health (zero-fill /
+    length drift / idle labels) and, with ?score=1, layer score == 100 - listed deductions. Read FAIL findings before
+    any lateral number from the file. CLI twin: tools/analyze/lint_recording_invariants.py.
+    """
+    from urllib.parse import unquote
+    filename = unquote(filename)
+    filepath = RECORDINGS_DIR / filename
+    if not filepath.exists():
+        return jsonify({"error": f"Recording not found: {filename}"}), 404
+    try:
+        summary = None
+        if request.args.get("score") in ("1", "true", "yes"):
+            summary = analyze_recording_summary(filepath)
+        return jsonify(numpy_to_list(_invariant_lint_path(filepath, summary=summary)))
     except Exception as e:
         import traceback
         return jsonify({"error": str(e), "traceback": traceback.format_exc()}), 500
@@ -468,7 +542,18 @@ def list_signals(filename):
 
             f.visititems(visit)
 
-            # Derived signals
+            # Derived signals — the scorer's clock and lateral frame (T-PHILVIZ-FRAME-PARITY)
+            try:
+                _sf = _scoring_frames_open(f, filepath)
+            except Exception:
+                _sf = None
+            if _sf is not None:
+                if _sf.get("time_s") is not None:
+                    signals.append({"name": SCORING_TIME_SIGNAL, "length": int(len(_sf["time_s"])), "dtype": "float64"})
+                if _sf.get("lateral_error") is not None:
+                    signals.append({"name": SCORED_LATERAL_SIGNAL, "length": int(len(_sf["lateral_error"])), "dtype": "float64"})
+                if _sf.get("lateral_error_at_car") is not None:
+                    signals.append({"name": AT_CAR_LATERAL_SIGNAL, "length": int(len(_sf["lateral_error_at_car"])), "dtype": "float64"})
             if "vehicle/speed" in f and "vehicle/timestamps" in f:
                 signals.append({
                     "name": "derived/distance_m",
@@ -517,8 +602,17 @@ def get_timeseries(filename):
 
     try:
         with h5py.File(filepath, 'r') as f:
-            if not time_key:
-                if "control/timestamps" in f:
+            try:
+                _sf = _scoring_frames_open(f, filepath)
+            except Exception:
+                _sf = None
+            scored_time = _sf.get("time_s") if _sf is not None else None
+            if not time_key or (time_key == SCORING_TIME_SIGNAL and scored_time is None):
+                # Default x axis: the scorer's clock (unity_time when the recorded clock is synthetic); legacy fallbacks
+                # for recordings without a resolvable clock.
+                if scored_time is not None:
+                    time_key = SCORING_TIME_SIGNAL
+                elif "control/timestamps" in f:
                     time_key = "control/timestamps"
                 elif "vehicle/timestamps" in f:
                     time_key = "vehicle/timestamps"
@@ -526,17 +620,33 @@ def get_timeseries(filename):
                     time_key = "camera/timestamps"
 
             time_series = None
-            if time_key and time_key in f and _is_numeric_series(f[time_key]):
+            if time_key == SCORING_TIME_SIGNAL and scored_time is not None:
+                time_series = np.asarray(scored_time, dtype=float)
+            elif time_key and time_key in f and _is_numeric_series(f[time_key]):
                 time_series = f[time_key][:]
 
             series = {}
             min_len = len(time_series) if time_series is not None else None
             for name in signal_names:
-                if name == "derived/distance_m":
+                if name in (SCORING_TIME_SIGNAL, SCORED_LATERAL_SIGNAL, AT_CAR_LATERAL_SIGNAL):
+                    if _sf is None:
+                        continue
+                    _key = {SCORING_TIME_SIGNAL: "time_s", SCORED_LATERAL_SIGNAL: "lateral_error",
+                            AT_CAR_LATERAL_SIGNAL: "lateral_error_at_car"}[name]
+                    _vals = _sf.get(_key)
+                    if _vals is None:
+                        continue
+                    _vals = np.asarray(_vals, dtype=float)
+                    series[name] = _vals
+                    min_len = len(_vals) if min_len is None else min(min_len, len(_vals))
+                elif name == "derived/distance_m":
                     if "vehicle/speed" not in f or "vehicle/timestamps" not in f:
                         continue
                     speed = f["vehicle/speed"][:]
+                    # Integrate on the scorer's clock — a synthetic recorded clock over-states distance by its ratio.
                     base_time = f["vehicle/timestamps"][:]
+                    if _sf is not None and _sf.get("timestamps") is not None and len(_sf["timestamps"]) == len(base_time):
+                        base_time = np.asarray(_sf["timestamps"], dtype=float)
                     base_len = min(len(speed), len(base_time))
                     speed = speed[:base_len]
                     base_time = base_time[:base_len]
@@ -1214,7 +1324,19 @@ def get_frame_data(filename, frame_index):
                     if 'control/pid_error' in f and control_idx < len(f['control/pid_error']):
                         frame_data['control']['pid_error'] = float(f['control/pid_error'][control_idx])
                     if 'control/lateral_error' in f and control_idx < len(f['control/lateral_error']):
+                        # Raw ref_x (lookahead). The scored frame follows below so cards can show both.
                         frame_data['control']['lateral_error'] = float(f['control/lateral_error'][control_idx])
+                        try:
+                            _sf = _scoring_frames_open(f, filepath)
+                            _ser = _sf.get("lateral_error")
+                            if _ser is not None and control_idx < len(_ser) and np.isfinite(_ser[control_idx]):
+                                frame_data['control']['lateral_error_scored'] = float(_ser[control_idx])
+                                frame_data['control']['lateral_error_frame'] = _sf.get("lateral_error_frame")
+                            _ac = _sf.get("lateral_error_at_car")
+                            if _ac is not None and control_idx < len(_ac) and np.isfinite(_ac[control_idx]):
+                                frame_data['control']['lateral_error_at_car_road_frame'] = float(_ac[control_idx])
+                        except Exception:
+                            pass
                     if 'control/heading_error' in f and control_idx < len(f['control/heading_error']):
                         heading_err_rad = float(f['control/heading_error'][control_idx])
                         frame_data['control']['heading_error'] = heading_err_rad
@@ -4489,7 +4611,25 @@ def api_dashboards_all():
         "sweep": dashboards.parse_sweep_status(),
         "acc_sweep": dashboards.parse_acc_sweep_status(),
         "fix_tests": dashboards.parse_fix_tests_status(),
+        "suite_history": _suite_history_report(),
     })
+
+
+def _suite_history_report():
+    """data/reports/suite_history_report.json as written by tools/analyze/suite_history.py report (suite_history_v1)."""
+    p = RECORDINGS_DIR.parent / "reports" / "suite_history_report.json"
+    try:
+        return json.loads(p.read_text())
+    except FileNotFoundError:
+        return {"error": "no report yet — run: python3 tools/analyze/suite_history.py report"}
+    except Exception as exc:
+        return {"error": str(exc)}
+
+
+@app.route('/api/dashboards/suite-history')
+def api_dashboards_suite_history():
+    """Cross-track, over-time score history: per-track Δ vs the previous runs on the same scorer, flags, suite roll-up by day."""
+    return jsonify(_suite_history_report())
 
 
 @app.route('/api/dashboards/sweep')

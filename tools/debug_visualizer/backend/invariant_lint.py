@@ -1,0 +1,483 @@
+"""
+Recording invariant lint — cross-field contract checks (T-PHILVIZ-INVARIANT-LINT, 2026-11-03).
+
+Why this exists. Ten of the 22 fixes logged between 2026-09-23 and 2026-10-18 were convention errors — four sign
+flips, three measurement-frame mismatches, two unit errors and one clock — and none of them was caught by PhilViz.
+PhilViz's ~200 detectors are thresholds on single signals, and a convention error produces data that looks normal
+frame by frame. Every one of those ten was found by hand with a cross-field agreement check: two fields for one
+physical quantity that should agree and did not (zero variance of a "signed" field across left and right arcs;
+corr = -1.000 between two at-car fields; actual/commanded steer ratio by speed bin; recorded clock 2x unity time;
+layer total != 100 - listed deductions). This module declares those agreements as invariants and evaluates them per
+recording. Each invariant names the improvement-log entry that motivated it.
+
+Severity:  PASS — contract holds; WARN — degraded or unverifiable with the frames available; FAIL — the contract is
+broken (a convention, clock or frame defect — read this before any lateral number from the recording); SKIP — fields
+absent. The scorer's own switches are resolved through backend/scoring_frames.py so the clock check uses the same
+ratio the scorer prints.
+
+Public API: lint(f, summary=None) -> dict ; lint_path(path, summary=None) -> dict (mtime-keyed cache) ;
+summary_counts(report) -> dict ; CLI wrapper: tools/analyze/lint_recording_invariants.py.
+"""
+from __future__ import annotations
+
+import json
+import threading
+from collections import OrderedDict
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional
+
+import h5py
+import numpy as np
+
+try:  # package import (tests: from backend import invariant_lint)
+    from . import scoring_frames as _sf
+except ImportError:  # server.py puts tools/debug_visualizer/backend on sys.path
+    try:
+        from backend import scoring_frames as _sf  # type: ignore
+    except ImportError:
+        import scoring_frames as _sf  # type: ignore
+
+SCHEMA_VERSION = "invariant_lint_v1"
+
+# ── Field contracts (one place) ─────────────────────────────────────────────────────────────────────────────────
+GT_CURVATURE = "ground_truth/path_curvature"                       # +left since 2026-10-17 (9d482b1)
+REF_CURVATURE = "trajectory/reference_point_curvature"             # +left since 2026-10-17 (gt_map source)
+STEERING_CMD = "control/steering"                                  # normalized; Unity: negative = left
+STEER_ACTUAL_DEG = "vehicle/steering_angle_actual"                 # Unity wheel angle (deg); sign opposite to input
+STEER_INPUT = "vehicle/steering_input"                             # normalized input Unity received
+MAX_STEER_DEG_AT_SPEED = "vehicle/max_steer_angle_deg_at_speed"    # Unity Lerp(30,16,v/12); recorded since 2026-10-17
+SPEED = "vehicle/speed"
+AT_CAR_LANE_CENTER_X = "ground_truth/lane_center_x_at_car"         # lane centre in the car frame (+right of car)
+AT_CAR_CROSS_TRACK = "ground_truth/selected_lane_cross_track_road_frame_at_car"  # car offset from centre (+right)
+UNITY_TIME = "vehicle/unity_time"
+RECORDED_CLOCK = "vehicle/timestamps"
+SNAPSHOT = "meta/runtime_config_json"
+
+CURVATURE_MIN_ABS = 0.0025           # below this the sign of a curvature is noise (sweeping R300 = 0.0033)
+STEER_MIN_ABS = 0.05                 # normalized; arc-following commands, not small corrections (weave on a one-direction track)
+STEER_CMD_MIN_DEG = 2.0              # steer-gain ratio only where the command is > 2 deg
+STEER_BIN_MIN_FRAMES = 60            # a 2 m/s speed bin needs this many frames (~3 s at 20 Hz; transients wash out)
+ONE_SIGNED_FRAC = 0.02               # a field with < 2 % of one sign while its partner has >= 10 % of both is UNSIGNED
+CLOCK_RATIO_TOL = 0.05               # same 5 % the scorer uses (TIME_BASE_FIELDS / select_time_base)
+SIGN_AGREE_PASS = 0.90
+SIGN_AGREE_FAIL = 0.10               # below this the convention is inverted, not noisy
+PAIR_CORR_MAG = 0.90
+STEER_GAIN_RANGE = (0.5, 1.15)       # |actual / commanded| per speed bin (measured 0.72–0.78 LMPC speeds, ~0.99 Stanley)
+STEER_GAIN_BIN_SPREAD = 1.5          # max/min of per-bin |ratio| (the 2026-10-17 Lerp finding was ~1.9)
+MIN_FRAMES = 30
+
+# Experiment-arm keys the scorer / A/B scorers assert from the snapshot (feedback_uncommitted_config_in_recording_snapshot).
+ARM_KEYS = (
+    "trajectory.speed_owner_mode",
+    "trajectory.lateral_accel_budget_g",
+    "trajectory.mpc.mpc_curvature_sign",
+    "trajectory.mpc.mpc_interframe_curvature_source",
+    "trajectory.mpc.mpc_plant_gain_model",
+    "control.regime.stanley_tight_curve_routing",
+)
+
+# Fields that must vary on any drive; a constant one is a recorder zero-fill (feedback_recorder_six_location_resize_list).
+# (not GT curvature: it is exactly 0 for a whole run on the straight ACC highway scenarios)
+MUST_VARY = (SPEED, STEERING_CMD, UNITY_TIME, AT_CAR_CROSS_TRACK, STEER_ACTUAL_DEG, "control/lateral_error")
+# Dataset groups that legitimately run on their own cadence (length != frame count is not a defect there).
+OWN_CADENCE_PREFIXES = ("camera/topdown", "camera/images", "unity_feedback/", "meta/", "recording_provenance", "events/")
+# String labels whose constant value over a whole run is the state machine's IDLE value, not an event
+# (feedback_diagnostic_labels_can_be_buggy: vehicle/acc_state_code read DETECTION_LOSS on a run with no lead).
+LABEL_NAME_HINTS = ("reason", "state", "source", "code", "owner", "mode")
+
+
+# ── helpers ────────────────────────────────────────────────────────────────────────────────────────────────────
+def _arr(f: h5py.File, name: str) -> Optional[np.ndarray]:
+    if name not in f:
+        return None
+    try:
+        a = np.asarray(f[name][:], dtype=float)
+    except (TypeError, ValueError):
+        return None
+    return a if a.ndim == 1 else None
+
+
+def _finding(fid: str, title: str, severity: str, detail: str, *, value=None, threshold=None,
+             fields=(), motivated_by: str = "") -> Dict[str, Any]:
+    return {
+        "id": fid, "title": title, "severity": severity, "detail": detail,
+        "value": None if value is None else (float(value) if np.isscalar(value) else value),
+        "threshold": threshold, "fields": list(fields), "motivated_by": motivated_by,
+    }
+
+
+def _skip(fid, title, missing, motivated_by):
+    return _finding(fid, title, "SKIP", f"fields absent: {', '.join(missing)}", fields=missing, motivated_by=motivated_by)
+
+
+def _track_id(f: h5py.File) -> Optional[str]:
+    try:
+        meta = json.loads(f.attrs["metadata"]) if "metadata" in f.attrs else {}
+        return (meta.get("recording_provenance") or {}).get("track_id")
+    except Exception:
+        return None
+
+
+def _frame_count(f: h5py.File) -> int:
+    for k in (UNITY_TIME, RECORDED_CLOCK, STEERING_CMD):
+        if k in f:
+            return int(len(f[k]))
+    return 0
+
+
+# ── invariants ─────────────────────────────────────────────────────────────────────────────────────────────────
+def check_clock(f: h5py.File) -> Dict[str, Any]:
+    """Recorded clock span over unity_time span within 5 % — the 2026-10-05 synthetic +1/13 s counter ran 1.9–2.0×."""
+    fid, title, ref = "clock_recorded_vs_unity", "Recorded clock agrees with vehicle/unity_time (span ratio)", "8d55428 (2026-10-05)"
+    rec, ut = _arr(f, RECORDED_CLOCK), _arr(f, UNITY_TIME)
+    if rec is None or ut is None or len(rec) < 2 or len(ut) < 2:
+        return _skip(fid, title, [k for k, a in ((RECORDED_CLOCK, rec), (UNITY_TIME, ut)) if a is None], ref)
+    n = min(len(rec), len(ut))
+    span_u = float(ut[n - 1] - ut[0])
+    if span_u <= 0:
+        return _finding(fid, title, "FAIL", "unity_time span is not positive", value=span_u, fields=[UNITY_TIME], motivated_by=ref)
+    ratio = float(rec[n - 1] - rec[0]) / span_u
+    mono = bool(np.all(np.diff(rec[:n]) >= 0)) and bool(np.all(np.diff(ut[:n]) >= 0))
+    sev = "PASS" if abs(ratio - 1.0) <= CLOCK_RATIO_TOL and mono else "FAIL"
+    detail = f"recorded/unity span ratio {ratio:.3f}" + ("" if mono else "; a clock is non-monotonic")
+    if sev == "FAIL" and abs(ratio - 1.0) > CLOCK_RATIO_TOL:
+        detail += " — synthetic recorded clock; every rate on it is wrong by this factor (scorer substitutes unity_time)"
+    return _finding(fid, title, sev, detail, value=ratio, threshold=f"|ratio-1| <= {CLOCK_RATIO_TOL}",
+                    fields=[RECORDED_CLOCK, UNITY_TIME], motivated_by=ref)
+
+
+def _sign_agreement(a: np.ndarray, b: np.ndarray, mask: np.ndarray, expect_opposite: bool = False):
+    sa, sb = np.sign(a[mask]), np.sign(b[mask])
+    if expect_opposite:
+        sb = -sb
+    return float(np.mean(sa == sb)) if mask.sum() else float("nan"), int(mask.sum())
+
+
+def _sign_fracs(x: np.ndarray) -> Dict[str, float]:
+    return {"neg": float(np.mean(x < 0)), "pos": float(np.mean(x > 0))}
+
+
+def _unsigned_partner(a: np.ndarray, b: np.ndarray, names) -> Optional[str]:
+    """Name the field that never changes sign while its partner carries both signs (>= 10 % each) — an UNSIGNED field.
+    The 2026-10-17 Unity defect: ground_truth/path_curvature had zero sign variance across left and right arcs."""
+    fa, fb = _sign_fracs(a), _sign_fracs(b)
+    both_a = fa["neg"] >= 0.10 and fa["pos"] >= 0.10
+    both_b = fb["neg"] >= 0.10 and fb["pos"] >= 0.10
+    if both_b and min(fa["neg"], fa["pos"]) < ONE_SIGNED_FRAC:
+        return names[0]
+    if both_a and min(fb["neg"], fb["pos"]) < ONE_SIGNED_FRAC:
+        return names[1]
+    return None
+
+
+def _sign_finding(fid, title, agree, n, fields, ref, extra="", unsigned: Optional[str] = None):
+    if n < MIN_FRAMES:
+        return _finding(fid, title, "SKIP", f"only {n} frames with both signals above threshold", value=n, fields=fields, motivated_by=ref)
+    if unsigned is not None:
+        sev, why = "FAIL", f"{unsigned} never changes sign while its partner carries both: UNSIGNED field (|value| recorded as signed)"
+    elif agree >= SIGN_AGREE_PASS:
+        sev, why = "PASS", "same convention"
+    elif agree <= SIGN_AGREE_FAIL:
+        sev, why = "FAIL", "INVERTED convention — one writer carries the opposite sign"
+    else:
+        sev, why = "WARN", "mixed — a writer flips per arc direction or the fields are not one quantity"
+    return _finding(fid, title, sev, f"sign agreement {agree:.3f} over {n} frames: {why}{extra}", value=agree,
+                    threshold=f">= {SIGN_AGREE_PASS} PASS, <= {SIGN_AGREE_FAIL} FAIL, unsigned partner FAIL", fields=fields, motivated_by=ref)
+
+
+def check_curvature_sign_pair(f: h5py.File) -> Dict[str, Any]:
+    """GT map curvature and the planner's reference-point curvature share the +left convention."""
+    fid, title, ref = "curvature_sign_gt_vs_reference", "GT path curvature and reference_point_curvature share one sign convention", "9d482b1 + 6b858ef (2026-10-17)"
+    k_gt, k_ref = _arr(f, GT_CURVATURE), _arr(f, REF_CURVATURE)
+    if k_gt is None or k_ref is None:
+        return _skip(fid, title, [k for k, a in ((GT_CURVATURE, k_gt), (REF_CURVATURE, k_ref)) if a is None], ref)
+    n = min(len(k_gt), len(k_ref)); k_gt, k_ref = k_gt[:n], k_ref[:n]
+    mask = np.isfinite(k_gt) & np.isfinite(k_ref) & (np.abs(k_gt) > CURVATURE_MIN_ABS) & (np.abs(k_ref) > CURVATURE_MIN_ABS / 2)
+    agree, cnt = _sign_agreement(k_gt, k_ref, mask)
+    unsigned = _unsigned_partner(k_gt[mask], k_ref[mask], (GT_CURVATURE, REF_CURVATURE)) if cnt else None
+    extra = ""
+    if cnt:
+        fg, fr = _sign_fracs(k_gt[mask]), _sign_fracs(k_ref[mask])
+        extra = f"; frac<0 gt {fg['neg']:.2f} / ref {fr['neg']:.2f}"
+        if unsigned is None and min(fg["neg"], fg["pos"]) < ONE_SIGNED_FRAC and min(fr["neg"], fr["pos"]) < ONE_SIGNED_FRAC:
+            extra += " (both one-signed on this run — a shared UNSIGNED convention is invisible here; see curvature_sign_vs_steering)"
+    return _sign_finding(fid, title, agree, cnt, [GT_CURVATURE, REF_CURVATURE], ref, extra, unsigned=unsigned)
+
+
+def check_curvature_vs_steering(f: h5py.File) -> Dict[str, Any]:
+    """+left curvature must draw a negative (left) normalized steering command on the arc."""
+    fid, title, ref = "curvature_sign_vs_steering", "Steering command points into the GT arc (κ +left ↔ steering negative)", "9d482b1 (2026-10-17); Lateral Sign Contract"
+    k, st = _arr(f, GT_CURVATURE), _arr(f, STEERING_CMD)
+    if k is None or st is None:
+        return _skip(fid, title, [x for x, a in ((GT_CURVATURE, k), (STEERING_CMD, st)) if a is None], ref)
+    n = min(len(k), len(st)); k, st = k[:n], st[:n]
+    mask = np.isfinite(k) & np.isfinite(st) & (np.abs(k) > CURVATURE_MIN_ABS) & (np.abs(st) > STEER_MIN_ABS)
+    agree, cnt = _sign_agreement(k, st, mask, expect_opposite=True)
+    unsigned = _unsigned_partner(k[mask], st[mask], (GT_CURVATURE, STEERING_CMD)) if cnt else None
+    extra = ""
+    if cnt:
+        fk, fs = _sign_fracs(k[mask]), _sign_fracs(st[mask])
+        extra = f"; frac<0 κ {fk['neg']:.2f} / steering {fs['neg']:.2f}"
+    return _sign_finding(fid, title, agree, cnt, [GT_CURVATURE, STEERING_CMD], ref, extra, unsigned=unsigned)
+
+
+def check_at_car_pair(f: h5py.File) -> Dict[str, Any]:
+    """lane_center_x_at_car (+right of car) and the road-frame cross-track (+right of centre) are the same quantity with
+    opposite sign: corr must be <= -0.9. Stanley read one with the other's sign (7dc39b7)."""
+    fid, title, ref = "at_car_pair_convention", "At-car lane-centre x and road-frame cross-track are anti-correlated (declared opposite sign)", "7dc39b7 (2026-10-16)"
+    a, b = _arr(f, AT_CAR_LANE_CENTER_X), _arr(f, AT_CAR_CROSS_TRACK)
+    if a is None or b is None:
+        return _skip(fid, title, [k for k, x in ((AT_CAR_LANE_CENTER_X, a), (AT_CAR_CROSS_TRACK, b)) if x is None], ref)
+    n = min(len(a), len(b)); a, b = a[:n], b[:n]
+    m = np.isfinite(a) & np.isfinite(b)
+    if m.sum() < MIN_FRAMES or np.std(a[m]) == 0 or np.std(b[m]) == 0:
+        return _finding(fid, title, "SKIP", f"{int(m.sum())} finite frames or a constant field", fields=[AT_CAR_LANE_CENTER_X, AT_CAR_CROSS_TRACK], motivated_by=ref)
+    corr = float(np.corrcoef(a[m], b[m])[0, 1])
+    if corr <= -PAIR_CORR_MAG:
+        sev, why = "PASS", "opposite conventions as declared"
+    elif corr >= PAIR_CORR_MAG:
+        sev, why = "FAIL", "SAME sign — a writer changed convention; any consumer converting between them now flips the error"
+    else:
+        sev, why = "WARN", "weakly related — the fields no longer measure one quantity (lane selection or frame changed?)"
+    return _finding(fid, title, sev, f"corr {corr:+.4f}: {why}", value=corr, threshold=f"<= -{PAIR_CORR_MAG}",
+                    fields=[AT_CAR_LANE_CENTER_X, AT_CAR_CROSS_TRACK], motivated_by=ref)
+
+
+def _declared_max_steer_deg(v: np.ndarray) -> np.ndarray:
+    # CarController.cs: maxSteerAtSpeed = Lerp(30, 16, v / 12) — fallback for recordings before 2026-10-17.
+    t = np.clip(v / 12.0, 0.0, 1.0)
+    return 30.0 + (16.0 - 30.0) * t
+
+
+def check_steer_gain_by_speed(f: h5py.File) -> Dict[str, Any]:
+    """|actual wheel angle| / |commanded angle| per speed bin: within a plausible band, same sign in every bin, and
+    the bins agree. The stack once normalised by a fixed 30° while Unity's limit fell to 16° at 12 m/s (898606a)."""
+    fid, title, ref = "steer_gain_by_speed", "Actual/commanded steer ratio is one gain across speed bins", "898606a (2026-10-17); 7dc39b7 radians (2026-10-16)"
+    act, inp, v = _arr(f, STEER_ACTUAL_DEG), _arr(f, STEER_INPUT), _arr(f, SPEED)
+    if act is None or inp is None or v is None:
+        return _skip(fid, title, [k for k, a in ((STEER_ACTUAL_DEG, act), (STEER_INPUT, inp), (SPEED, v)) if a is None], ref)
+    n = min(len(act), len(inp), len(v)); act, inp, v = act[:n], inp[:n], v[:n]
+    mx = _arr(f, MAX_STEER_DEG_AT_SPEED)
+    source = "recorded_map"
+    if mx is None or not np.isfinite(mx[:n]).any():
+        mx, source = _declared_max_steer_deg(v), "declared_lerp_fallback"
+    else:
+        mx = mx[:n]
+        mx = np.where(np.isfinite(mx), mx, _declared_max_steer_deg(v))
+    cmd_deg = inp * mx
+    base = np.isfinite(act) & np.isfinite(cmd_deg) & (np.abs(cmd_deg) > STEER_CMD_MIN_DEG)
+    bins: List[Dict[str, Any]] = []
+    for lo in range(0, 20, 2):
+        b = base & (v >= lo) & (v < lo + 2)
+        if b.sum() >= STEER_BIN_MIN_FRAMES:
+            # least-squares gain through the origin (weights large commands; actuator lag averages out over a bin)
+            slope = float(np.sum(act[b] * cmd_deg[b]) / np.sum(cmd_deg[b] ** 2))
+            bins.append({"speed_mps": [lo, lo + 2], "n": int(b.sum()), "gain": slope,
+                         "ratio_median": float(np.median(act[b] / cmd_deg[b])),
+                         "frac_opposite_sign": float(np.mean(np.sign(act[b]) == -np.sign(cmd_deg[b])))})
+    if not bins:
+        return _finding(fid, title, "SKIP", f"no speed bin with >= {STEER_BIN_MIN_FRAMES} frames above {STEER_CMD_MIN_DEG} deg", fields=[STEER_ACTUAL_DEG, STEER_INPUT, SPEED], motivated_by=ref)
+    mags = np.array([abs(b["gain"]) for b in bins])
+    signs = np.array([np.sign(b["gain"]) for b in bins])
+    problems = []
+    if not (signs == signs[0]).all():
+        problems.append("sign of the ratio differs between speed bins")
+    if (mags < STEER_GAIN_RANGE[0]).any() or (mags > STEER_GAIN_RANGE[1]).any():
+        problems.append(f"|gain| outside {STEER_GAIN_RANGE} in some bin (units/normalisation defect)")
+    spread = float(mags.max() / max(mags.min(), 1e-9))
+    if len(bins) >= 2 and spread > STEER_GAIN_BIN_SPREAD:
+        problems.append(f"bin spread {spread:.2f} > {STEER_GAIN_BIN_SPREAD}: the command is normalised by a speed-INdependent max")
+    sev = "PASS" if not problems else "FAIL"
+    summary = ", ".join(f"{b['speed_mps'][0]}-{b['speed_mps'][1]} m/s gain {b['gain']:+.2f} (n={b['n']})" for b in bins)
+    return _finding(fid, title, sev, f"[{source}] " + summary + ("" if not problems else "; " + "; ".join(problems)),
+                    value={"bins": bins, "spread": spread, "map_source": source},
+                    threshold=f"|gain| in {STEER_GAIN_RANGE}, bin spread <= {STEER_GAIN_BIN_SPREAD}, one sign",
+                    fields=[STEER_ACTUAL_DEG, STEER_INPUT, SPEED, MAX_STEER_DEG_AT_SPEED], motivated_by=ref)
+
+
+def check_snapshot_arm_keys(f: h5py.File) -> Dict[str, Any]:
+    """Every config key that defines an A/B arm must be in the runtime snapshot, or the arm cannot be asserted."""
+    fid, title, ref = "snapshot_arm_keys", "Runtime snapshot carries every experiment-arm key", "4e8b490 (2026-10-18); feedback_uncommitted_config_in_recording_snapshot"
+    if SNAPSHOT not in f:
+        return _skip(fid, title, [SNAPSHOT], ref)
+    try:
+        raw = f[SNAPSHOT][0]
+        cfg = json.loads(raw.decode() if isinstance(raw, bytes) else str(raw))
+    except Exception as exc:
+        return _finding(fid, title, "FAIL", f"snapshot unreadable: {exc!r}", fields=[SNAPSHOT], motivated_by=ref)
+    present, missing = {}, []
+    for key in ARM_KEYS:
+        node: Any = cfg
+        for part in key.split("."):
+            node = node.get(part) if isinstance(node, dict) else None
+        if node is None:
+            missing.append(key)
+        else:
+            present[key] = node
+    sev = "PASS" if not missing else "WARN"
+    detail = "all arm keys present" if not missing else f"missing: {', '.join(missing)} — an A/B on these cannot assert its arm from the recording"
+    return _finding(fid, title, sev, detail, value={"present": present, "missing": missing}, threshold="all ARM_KEYS present",
+                    fields=[SNAPSHOT], motivated_by=ref)
+
+
+def check_field_health(f: h5py.File) -> Dict[str, Any]:
+    """All-NaN / zero-filled / wrong-length datasets and constant must-vary fields (recorder resize-list omissions)."""
+    fid, title, ref = "field_health", "Recorded fields are populated (no zero-fill, no length drift, must-vary fields vary)", "feedback_recorder_six_location_resize_list (2026-10-18); acc_state_code idle label (2026-10-22)"
+    n_frames = _frame_count(f)
+    names: List[str] = []
+    f.visititems(lambda n, o: names.append(n) if isinstance(o, h5py.Dataset) else None)
+    all_nan, constant, zero, bad_len, idle_labels = [], 0, 0, [], []
+    for name in names:
+        d = f[name]
+        if d.ndim != 1:
+            continue
+        if d.dtype.kind in "SOU":
+            if any(h in name.split("/")[-1] for h in LABEL_NAME_HINTS) and len(d) >= MIN_FRAMES:
+                try:
+                    vals = np.unique(d[:])
+                    if len(vals) == 1:
+                        idle_labels.append(f"{name}={vals[0].decode() if isinstance(vals[0], bytes) else vals[0]}")
+                except Exception:
+                    pass
+            continue
+        if d.dtype.kind not in "fiub":
+            continue
+        a = np.asarray(d[:], dtype=float)
+        if n_frames and len(a) != n_frames and not name.startswith(OWN_CADENCE_PREFIXES):
+            bad_len.append(f"{name}[{len(a)}]")
+        fin = a[np.isfinite(a)]
+        if len(fin) == 0:
+            all_nan.append(name)
+        elif len(fin) >= MIN_FRAMES and fin.std() == 0:
+            constant += 1
+            if fin[0] == 0:
+                zero += 1
+    frozen = [k for k in MUST_VARY if k in f and (lambda a: a is not None and len(a) >= MIN_FRAMES and np.nanstd(a) == 0)(_arr(f, k))]
+    problems = []
+    if frozen:
+        problems.append(f"must-vary fields constant: {', '.join(frozen)}")
+    if bad_len:
+        problems.append(f"length != {n_frames} frames: {', '.join(bad_len[:6])}" + (" …" if len(bad_len) > 6 else ""))
+    sev = "FAIL" if frozen else ("WARN" if bad_len else "PASS")
+    detail = (f"{len(names)} datasets; {constant} constant numeric ({zero} all-zero), {len(all_nan)} all-NaN, "
+              f"{len(idle_labels)} constant string labels (idle values, not events)")
+    if problems:
+        detail += "; " + "; ".join(problems)
+    return _finding(fid, title, sev, detail,
+                    value={"n_datasets": len(names), "constant": constant, "all_zero": zero, "all_nan": all_nan[:40],
+                           "frozen_must_vary": frozen, "length_mismatch": bad_len[:40], "constant_labels": idle_labels[:40]},
+                    threshold="no constant must-vary field; lengths equal outside own-cadence groups",
+                    fields=list(MUST_VARY), motivated_by=ref)
+
+
+def check_layer_arithmetic(summary: Optional[dict]) -> Dict[str, Any]:
+    """Each layer's final score equals 100 - the listed deductions, and the overall base equals the weighted sum.
+    The 2026-10-16 heading-penalty defect showed as 100 - 4.6 != 75.4 in the analyzer's printed list."""
+    fid, title, ref = "layer_score_equals_deductions", "Layer scores equal 100 − listed deductions; overall = Σ weighted layers", "ebcc72c heading penalty (2026-10-16)"
+    if not summary:
+        return _finding(fid, title, "SKIP", "no scorer summary supplied (CLI: default on; API: ?score=1)", motivated_by=ref)
+    bd = summary.get("layer_score_breakdown") or {}
+    scores = summary.get("layer_scores") or {}
+    weights = summary.get("layer_weights") or {}
+    contrib = summary.get("layer_weighted_contributions") or {}
+    problems, checked = [], 0
+    for layer, info in bd.items():
+        if not isinstance(info, dict):
+            continue
+        ded = sum(float(d.get("value", 0.0)) for d in info.get("deductions", []) if isinstance(d, dict))
+        expect = max(0.0, 100.0 - ded)
+        final = float(info.get("final_score", scores.get(layer, float("nan"))))
+        checked += 1
+        if abs(final - expect) > 0.01:
+            problems.append(f"{layer}: final {final:.2f} vs 100-Σded {expect:.2f}")
+        if layer in scores and abs(float(scores[layer]) - final) > 0.01:
+            problems.append(f"{layer}: layer_scores {float(scores[layer]):.2f} != breakdown {final:.2f}")
+    if weights and contrib:
+        for layer, w in weights.items():
+            if layer in scores and layer in contrib and abs(float(scores[layer]) * float(w) - float(contrib[layer])) > 0.01:
+                problems.append(f"{layer}: weighted contribution mismatch")
+        base = summary.get("overall_base_score")
+        if base is not None and abs(float(base) - sum(float(x) for x in contrib.values())) > 0.01:
+            problems.append(f"overall_base {float(base):.2f} != Σ contributions {sum(float(x) for x in contrib.values()):.2f}")
+        if abs(sum(float(w) for w in weights.values()) - 1.0) > 1e-6:
+            problems.append(f"layer weights sum to {sum(float(w) for w in weights.values()):.4f}")
+    sev = "PASS" if not problems else "FAIL"
+    return _finding(fid, title, sev, f"{checked} layers checked" + ("" if not problems else "; " + "; ".join(problems)),
+                    value={"layers_checked": checked, "problems": problems}, threshold="|Δ| <= 0.01", motivated_by=ref)
+
+
+CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
+    check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
+    check_steer_gain_by_speed, check_snapshot_arm_keys, check_field_health,
+]
+
+
+# ── report ─────────────────────────────────────────────────────────────────────────────────────────────────────
+def summary_counts(report: Dict[str, Any]) -> Dict[str, Any]:
+    c = {"PASS": 0, "WARN": 0, "FAIL": 0, "SKIP": 0}
+    for fnd in report.get("findings", []):
+        c[fnd["severity"]] = c.get(fnd["severity"], 0) + 1
+    return {**c, "fail_ids": [x["id"] for x in report.get("findings", []) if x["severity"] == "FAIL"],
+            "warn_ids": [x["id"] for x in report.get("findings", []) if x["severity"] == "WARN"]}
+
+
+def lint(f: h5py.File, summary: Optional[dict] = None, recording: str = "") -> Dict[str, Any]:
+    findings = []
+    for chk in CHECKS:
+        try:
+            findings.append(chk(f))
+        except Exception as exc:  # a broken check must report, never hide (feedback_diagnostic_backend_swallowed_exceptions)
+            findings.append(_finding(chk.__name__, chk.__doc__.splitlines()[0] if chk.__doc__ else chk.__name__, "FAIL",
+                                     f"check raised {exc!r}"))
+    findings.append(check_layer_arithmetic(summary))
+    try:
+        frames = _sf.labels(_sf.resolve(f))
+    except Exception as exc:
+        frames = {"error": str(exc)}
+    rep = {"schema_version": SCHEMA_VERSION, "recording": recording, "track_id": _track_id(f), "n_frames": _frame_count(f),
+           "scoring_frames": frames, "findings": findings}
+    rep["summary"] = summary_counts(rep)
+    return rep
+
+
+_CACHE: "OrderedDict[tuple, Dict[str, Any]]" = OrderedDict()
+_CACHE_MAX = 8
+_LOCK = threading.Lock()
+
+
+def lint_path(path, summary: Optional[dict] = None) -> Dict[str, Any]:
+    p = Path(path)
+    st = p.stat()
+    key = (str(p), st.st_mtime_ns, st.st_size, summary is not None)
+    with _LOCK:
+        if key in _CACHE:
+            _CACHE.move_to_end(key)
+            return _CACHE[key]
+    with h5py.File(p, "r") as f:
+        rep = lint(f, summary=summary, recording=p.name)
+    with _LOCK:
+        _CACHE[key] = rep
+        while len(_CACHE) > _CACHE_MAX:
+            _CACHE.popitem(last=False)
+    return rep
+
+
+def clear_cache() -> None:
+    with _LOCK:
+        _CACHE.clear()
+
+
+def format_text(report: Dict[str, Any]) -> str:
+    s = report["summary"]
+    lines = [f"RECORDING INVARIANTS — {report.get('recording') or ''}  track={report.get('track_id')}  frames={report.get('n_frames')}",
+             f"  {s['FAIL']} FAIL · {s['WARN']} WARN · {s['PASS']} PASS · {s['SKIP']} SKIP   ({report['schema_version']})"]
+    sf_ = report.get("scoring_frames") or {}
+    if isinstance(sf_, dict) and "lateral_error" in sf_:
+        lines.append(f"  scorer frames: lat={sf_['lateral_error'].get('frame')} clock={sf_.get('time_base', {}).get('mode')} "
+                     f"ool={sf_.get('out_of_lane', {}).get('frame')} hdg={sf_.get('heading', {}).get('source')}")
+    order = {"FAIL": 0, "WARN": 1, "PASS": 2, "SKIP": 3}
+    for fnd in sorted(report["findings"], key=lambda x: order[x["severity"]]):
+        lines.append(f"  [{fnd['severity']:4s}] {fnd['id']}: {fnd['detail']}")
+        if fnd["severity"] in ("FAIL", "WARN") and fnd.get("motivated_by"):
+            lines.append(f"         ↳ precedent: {fnd['motivated_by']}")
+    return "\n".join(lines)

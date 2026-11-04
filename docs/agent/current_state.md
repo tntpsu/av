@@ -1,7 +1,135 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-10-18 (speed-owner consolidation P2: unified speed owner PROMOTED at 0.08 g; staircase stopped at 0.12 g on hill LMPC margin)
+**Last updated:** 2026-11-03 (where-every-track-stands readout + suite history ledger (T-SUITE-HISTORY, 110 rows); PhilViz recording invariant lint — invariant_lint.py, 31 tests, fires on the 10-05 goldens; frame/clock parity — scoring_frames.py, 27-test parity suite; nightly outage + wrapper guards; fresh lateral re-seed, no regression; 10-22: ACC reject/free-flow evidence contract; 10-18: speed-owner consolidation P2 PROMOTED at 0.08 g, staircase stopped at 0.12 g)
 **Current milestone:** S2-M1 — **1 of 6 tracks meets the all-layers-≥95 bar (highway_65) as of 2026-10-11**, after the scorer started measuring at-car lateral error (09-28), the real clock (10-05) and speed compliance (10-11). The "5 of 5" of early October was the lookahead frame and a scorer with no task-completion term. ACC emergency brake authority restored on G2 (885 → 2 e-stops, 99.8% reduction) via plan `acc-idm-accel-plumbing.md`. Frenet-frame MPC reference remains in shadow-mode.
+
+
+## Where every track stands — 2026-11-03 22:30 (newest recording per track, all-layers-≥ 95 rule; T-SUITE-HISTORY)
+
+Lateral base tracks (fresh 2026-11-03 batch, commit ee9003eb, unified_profile @ 0.08 g, Stanley on κ ≥ 0.015):
+
+| Track | Overall | Lowest layer | Rule | Why |
+|---|---|---|---|---|
+| highway_65 | 99.8 | Trajectory 99.2 | PASS | — |
+| sweeping_highway | 99.4 | Trajectory 97.6 | PASS | — |
+| hill_highway | 98.8 | SpeedCompliance 90.3 | FAIL | by design at 0.08 g: budget staircase stopped at 0.12 g on the LMPC speed margin (T-LMPC-LOOP-DESIGN-CORRECT-MODEL) |
+| mixed_radius | 98.3 | Control 94.5 | FAIL | oscillation-growth deduction, Control 97.6 → 94.5 vs the previous 5 runs (T-METRIC-OSC-GROWTH-END-WINDOW open) |
+| hairpin_15 | 97.7 | Trajectory 93.8, Perception 94.0 | FAIL | tight-curve instability residue after Stanley (49 → 97.5 overall) |
+| s_loop | 95.0 | SpeedCompliance 53.9 | FAIL | by design at 0.08 g (0.54 of allowed) |
+
+Safety 100 on all six, 0 e-stops, 0 out-of-lane, at-car lateral RMSE 0.016 (highway) … 0.125 m (hairpin). **2 of 6 pass.**
+Of the four failures, two are the speed-owner design item (hill, s_loop), one is a known scorer-window defect plus a
+real oscillation (mixed), one is tight-curve residue (hairpin). Nothing is a lateral-tracking failure any more.
+
+ACC scenarios (newest per scenario, 11-01..11-03): **8 of 15 pass** the layer rule; the ACC sweep's own per-scenario
+gates say PASS 13 / FAIL 0 / SKIP 1 (they are prose `Expected:` gates, not the layer rule — `feedback_acc_pipeline_tool_
+gates_vs_sweep_gates`). The layer failures are all LongitudinalComfort on brake / stop-go scenarios via the "ACC Following
+Jerk P95 (filtered) ≤ 4.0 m/s³" deduction: h5 and h6 sit at a stable 85.0 (deduction capped at 15, every run since
+10-09), while **h3 (100 → 92.0 → 91.3), a2 (100 → 96.2 → 93.9) and g1 (Control 100 → 96.1) declined between 10-09 and
+10-22** — the window in which the unified_profile speed owner was promoted (10-18). Candidate, not conclusion: `/diagnose`
+h3. `hill_g1_grade_following_v2` is a stale 10-07 recording with a contract FAIL (pre-fix curvature sign) — ignore.
+
+**Suite history now exists.** `tools/analyze/suite_history.py` (ledger `data/reports/suite_history.jsonl`, 110 rows
+backfilled from the 115 recordings on disk — the only history there is: six months of nightly reports were overwritten
+and the logs carry no scores). Deltas are same-scorer and within a 45-day baseline window. Lateral suite by day: 11-03 mean
+98.2 / 2 pass; 10-18 98.1 / 3 pass; 10-05 88.4 / 1 pass (4 contract FAILs — the unsigned curvature); 09-26 84.7 / 1 pass.
+`/sweep`, `/acc-sweep`, `/e2e` and both nightly PROMPTs now `record` after scoring and `report` before the verdict.
+PhilViz: `/api/dashboards/suite-history`.
+
+**Capabilities vs improvements (assessment for the user's question).** The ODD is single-lane lane keeping plus one
+same-lane lead and two single-actor reject cases (`docs/ODD.md`, whose Validated Tracks table is from 08-13 and the
+utilisation table from 08-14 — run `/update-odd`). Lateral tracking is no longer the gap on any track; the open lateral items
+are design items with named tasks (LMPC loop re-design for the speed margin, oscillation-growth window, hairpin
+instability). What is missing for the next capability tier is not control quality but *infrastructure that already has to
+exist to grade it*: multi-lane ground truth and lane-selection scoring (today's GT is "selected lane"; H9 shows an adjacent
+lane exists in the scenes), a behaviour layer (lane-change intent, gap acceptance) that nothing in the scorer measures, object
+avoidance targets beyond the one ACC lead, and scenario-suite metrics (this ledger) to grade dozens of scenarios at once.
+Recommendation: start **multi-lane highway with lane-change** as the first new capability, gated on (a) the suite ledger
+running nightly for two weeks so a regression on the base ODD is visible without reading runs, (b) a scorer layer for lane
+selection / lane-change comfort designed BEFORE the behaviour code (requirements-first, the SpeedCompliance lesson), and
+(c) the Stanley arm key in the snapshot so the base ODD's A/Bs stay assertable. Object avoidance follows lane change (it
+needs the same behaviour layer plus a second actor, which the ODD lists as "no mixed traffic yet").
+
+## Recording invariant lint — 2026-11-03 (PhilViz re-base item 5, built first; T-PHILVIZ-INVARIANT-LINT, uncommitted)
+
+**Why.** Asked whether the autumn's fixes were diagnosable through PhilViz or through skills, the improvement log answered:
+PhilViz found 1 of 36 fixes and 0 of the 22 since 2026-09-23 (its triage engine was also dead from April to 10-18). Ten of
+those 22 were convention errors — sign ×4, frame ×3, units ×2, clock ×1 — found by hand with cross-field agreement checks;
+PhilViz had only single-signal thresholds. Detection delay fell 2.3 → 1.2 iterations over the period, from harnesses and
+the `/plan-feature` mechanism gate, not from the visualizer.
+
+**What landed.** `tools/debug_visualizer/backend/invariant_lint.py` with eight contracts (clock span ratio, two curvature
+sign pairs with an UNSIGNED-field verdict, at-car pair anti-correlation, steer gain per speed bin vs Unity's recorded
+max-steer map, snapshot arm keys, field health, layer arithmetic); `/api/recording/<f>/invariants`, `/meta.invariants`,
+header badge `contracts: …`, triage pattern `measurement_contract_violation` sorted first, CLI
+`tools/analyze/lint_recording_invariants.py`, `/diagnose` Step 0. 24 tests.
+
+| Recording set | Result |
+|---|---|
+| 2026-10-05 goldens (pre 9d482b1) | hairpin, mixed, s_loop, sweeping FAIL `curvature_sign_vs_steering`: `ground_truth/path_curvature` UNSIGNED |
+| 20 fresh tracks (newest per track ≥ 10-18) | 0 FAIL; all WARN `snapshot_arm_keys`: `control.regime.stanley_tight_curve_routing` missing |
+| hill golden with scorer summary | `layer_score_equals_deductions` PASS (7 layers) |
+
+**New finding.** The runtime snapshot does not carry the Stanley routing arm → T-SNAPSHOT-STANLEY-ARM-KEY (small, queued).
+**Second finding (Measurement).** `/api/recording/<f>/triage-report` was dead on every recording where one of eight
+grade/regime patterns fired (hill goldens): they ship without `code_pointer` / `config_lever` and the matcher indexed the key.
+Fixed with `.get`; the lint suite now renders the triage report on every golden (second instance of
+`feedback_diagnostic_backend_swallowed_exceptions`).
+Also backfilled the 2026-10-05 clock fix (8d55428) into `data/reports/improvement_log.json` (37 entries).
+
+**Next.** T-PHILVIZ-DECISION-STRIP (+ `lmpc_steady_curve_offset`), then API-SCHEMA-CLI, then SIGNAL-REGISTRY-GATE (which
+should source the lint's `MUST_VARY` / `ARM_KEYS` from the registry).
+
+## PhilViz frame/clock parity — 2026-11-03 (item 1 of 4 of the PhilViz re-base; 2–4 planned in tasks.md)
+
+**Finding.** PhilViz displayed both measurement defects the scorer fixed: every lateral chart / detector / health term
+read `control/lateral_error` (ref_x at the lookahead; scored quantity until 09-28) and every chart preset differentiated
+against `vehicle/timestamps` (the synthetic clock until 10-05); the out-of-lane detector used the lookahead lane-line test
+(10-15). Only the Summary tab was right (it calls `drive_summary_core`). Last real frontend work 2026-05-03.
+
+| Golden | scorer at-car RMSE | PhilViz triage before | PhilViz triage after |
+|---|---|---|---|
+| hill_highway | 0.035 | 0.195 | 0.035 |
+| hairpin_15 | 0.579 | 0.176 | 0.579 |
+| s_loop | 0.343 | 0.119 | 0.343 |
+| sweeping_highway | 0.120 | 0.202 | 0.120 |
+| mixed_radius | 0.059 | 0.127 | 0.059 |
+| highway_65 | 0.030 | 0.041 | 0.030 |
+
+**Change (uncommitted, awaiting "Go" with the 11-03 nightly-guard round).** `tools/debug_visualizer/backend/scoring_frames.py`
+wraps the scorer's resolvers; `layer_health`, `triage_engine`, `diagnostics`, `issue_detector`, `server.py` read its arrays;
+new route `/api/recording/<f>/scoring-frames`, derived chart signals (`derived/scoring_time_s`, `derived/lateral_error_scored_m`,
+`derived/lateral_error_at_car_m`), header badge, Control tab shows scored + ref_x. Controller-input detectors stay on the raw
+field on purpose. Side fix: triage `interframe_rate_ratio` used the last stamp as duration; now the span. **Tests:**
+`tests/test_philviz_scoring_frames_parity.py` 27 passed (goldens + synthetic frame/clock disagreement; the synthetic cases
+flag the pre-change backends); existing PhilViz suites 58 passed. Docs: architecture.md §10, debug_visualizer/README.md,
+SCRIPT_RUNBOOK.md, CLAUDE.md. **Next:** T-PHILVIZ-DECISION-STRIP + T-PHILVIZ-API-SCHEMA-CLI via `/plan-feature` (one plan),
+then T-PHILVIZ-SIGNAL-REGISTRY-GATE.
+
+## Nightly automation outage and wrapper guards — 2026-11-03 (fresh lateral re-seed: no regression)
+
+**What broke.** (1) `claude -p` under launchd printed `Not logged in · Please run /login` on all four jobs for 7 nights
+(10-24..10-31) — the second such lapse (Aug 26–28 first); the human's `/login` on 10-31 fixed it. Each dead night still
+ran the Unity preflight and emailed a generic `WRAPPER FAILED (exit=1)`. (2) Five sessions (10-23 ×2, 10-24, 11-01,
+11-03) read PROMPT.md as a pasted document, asked a clarifying question nobody could answer, exited 0 with the report
+untouched, and were counted as success. The lateral tracks went 16 days without a fresh recording; ACC and the test
+job were fine from 11-01 (Night-71..73 PASS; H8 engaged at 145 m vs the header's "~60 m" — flagged, not a gate fail;
+H8 RMSE drift candidate n=2, reads as noise).
+
+**Fixes (uncommitted until "Go"):** every `tools/nightly/**/run.sh` now runs `auth_ok` (`claude auth status`) BEFORE
+the preflight (exit 3, subject `NOT LOGGED IN`), compares the report mtime before/after `claude -p` (exit 0 + untouched
+→ exit 2, `NO WORK DONE`), only parses a heartbeat/report carrying today's date, and dedupes heartbeat lines to the last
+`_done verdict=` per scenario/track (13-occurrence heartbeat bug). All four PROMPT.md files open with "This file is your
+task. Start the work below now." Runbook bullets "Guards (2026-11-03)". Memories: `project_cli_auth_blackout_2026-10`,
+`feedback_nightly_prompt_misread_as_task`, `feedback_heartbeat_invariant_in_prompt` updated in place.
+
+**Fresh lateral batch 15:50–15:58 (six tracks, ee9003e, arm asserted from the snapshot + Stanley 1287/1301 on s_loop):**
+s_loop 95.0 (bl 89.0), highway_65 99.8 (99.6), hairpin_15 97.7 (50.2), sweeping_highway 99.4 (98.5), mixed_radius 98.3
+(98.3), hill_highway 98.8 (94.8). Zero regressions, Safety 100 everywhere; same picture as the 10-18 batch. All-layers
+≥ 95: highway_65 and sweeping_highway only — the sub-95 layers are the filed items (s_loop/hill SpeedCompliance at
+0.08 g, mixed Control oscillation-growth window metric, hairpin Trajectory 93.8 / Perception 94.0). Snapshot gap: no
+`control.regime` block, so Stanley routing is assertable only from the behavioural signature. Report:
+`data/reports/sweep_report.txt`.
 
 
 ## Speed-owner consolidation P2 — 2026-10-18 (unified owner PROMOTED at 0.08 g; staircase stopped at 0.12 g)
@@ -395,6 +523,10 @@ why. Three retro memories from 2026-09-20 also written.
 - 2am `fix-tests` (existing, --dist loadfile fix for xdist flakies)
 - 3am `sweep` (lateral, ≥95 layer threshold, parses report file for email subject)
 - 4am `acc-sweep` (NEW — 14 ACC scenarios from `tracks/scenarios/`, `--quick` default)
+  - 2026-10-22: H9/H10/H11 (reject + free-flow, ACC must not engage) are gated on EVIDENCE, not absence —
+    candidate-present fraction, reject-reason split, acc_active edges 0, and the lateral score with every layer ≥ 95;
+    gates in each `Expected:` header, row note shape in the acc-sweep PROMPT. Current recordings: H9 wrong_lane 100 %,
+    H10 opposite_direction 45 % / out_of_range 55 %, H11 no candidate; lateral 99.1 / 99.1 / 99.0, min layer Traj 96.9–97.1.
 - Sun 5am `process-health` (moved from 4am)
 - Roadmap: PhilViz mobile + skills UI queued (3 sessions, full design in memory)
 

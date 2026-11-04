@@ -95,6 +95,11 @@ work on a missing `TESTS.md`.
   Behaviour-preserving at 0.08 g (±0.4 overall on all six tracks, hill Control 94 → 100). The budget staircase stopped at 0.12 g on
   hill's LMPC speed margin (R100 ≥ 10 m/s) — do not raise the budget until that, the Stanley R40 error-vs-speed and
   T-LONG-ARC-SPEED-SHORTFALL are fixed. Owner per frame: `control/speed_owner_binding`. See architecture.md "Speed owner".
+- **LMPC plant gain model (landed 2026-10-21, kill-switched OFF):** `trajectory.mpc.mpc_plant_gain_model: kinematic` —
+  `understeer_gain` puts L_eff(v) = L + K_us·v² (K_us from the sysid stiffnesses) into the model's heading row. Do NOT enable it:
+  the Phase 0.5 oracle gate failed at the recorded rate limit (0.044–0.08; journal #70) because today's q_lat/r_steer were tuned
+  around the wrong model. Enable only after T-LMPC-LOOP-DESIGN-CORRECT-MODEL passes its oracle gate. In a 2DOF MPC the steady
+  state is the model's, not the feedforward's — see `tests/test_mpc_plant_gain_model.py`.
 - **Tight-curve lateral (PROMOTED 2026-10-16, option B):** classical Stanley takes PP's slot on map κ ≥ 0.015 at all speeds ≤ 20 m/s
   (`control.regime.stanley_tight_curve_routing`); its law fixes live under `control.lateral.stanley_*` (source-aware
   sign, `radians` units, `gt_path_tangent` heading, `map_horizon` FF with 0.35 s lag-preview, `radians_speed_map` steer-command interface fed by
@@ -235,6 +240,20 @@ scorer now tests the car's road-frame cross-track against the half-width from th
 17.98° on hairpin vs a true 2.95°, a flat −20) and now scores `vehicle/heading_delta_deg`. Goldens unchanged by both
 (PP's true heading sits below the 10° floor; PP never left the at-car lane). Fifth and sixth metric-frame defects —
 when a deduction appears on a run whose at-car error is small, check the FRAME of the field the detector reads first.
+
+**PhilViz follows the same switches (2026-11-03, T-PHILVIZ-FRAME-PARITY):** every PhilViz backend resolves the lateral
+frame, clock, out-of-lane frame and heading source through `tools/debug_visualizer/backend/scoring_frames.py`, which wraps
+the scorer's resolvers; `tests/test_philviz_scoring_frames_parity.py` pins PhilViz's numbers to the scorer's on the goldens.
+A new frame or clock switch in `scoring_registry` must be routed through that module in the same commit. Quote the frame
+(`/api/recording/<f>/scoring-frames`, or the header badge) with any lateral number taken from PhilViz.
+
+**Recording contracts are linted (2026-11-03, T-PHILVIZ-INVARIANT-LINT):** `tools/debug_visualizer/backend/invariant_lint.py`
+checks the cross-field agreements that the autumn's ten sign/frame/unit/clock defects broke (clock vs `unity_time`, curvature
+sign pairs, curvature vs steering sign with the UNSIGNED field named, at-car pair anti-correlation, steer gain per speed bin,
+snapshot arm keys, field health, layer == 100 − Σ deductions). Run `python3 tools/analyze/lint_recording_invariants.py <rec>`
+(or read the `contracts:` header badge / `/api/recording/<f>/invariants`) BEFORE quoting any lateral, jerk or sign-dependent
+number from a recording; a FAIL names the writer to fix — never the consumer. When you add a signed field, a frame, a clock
+or a unit convention, add its agreement check to that module in the same commit (`tests/test_philviz_invariant_lint.py`).
 
 | Metric | Target |
 |---|---|

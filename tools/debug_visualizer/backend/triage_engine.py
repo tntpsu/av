@@ -22,6 +22,23 @@ from backend.layer_health import (
     TIRE_SLIP_ANGLE_SATURATION_RAD,
 )
 
+# PhilViz follows the scorer's frame/clock switches (T-PHILVIZ-FRAME-PARITY, 2026-11-03). The module is imported
+# three ways across the tree (package-relative, `backend.*`, bare module from server.py's sys.path), hence the fallbacks.
+try:
+    from .scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+except ImportError:
+    try:
+        from backend.scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+    except ImportError:
+        from scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+try:
+    from .invariant_lint import lint as lint_invariants, summary_counts as invariant_summary_counts  # noqa: E402
+except ImportError:
+    try:
+        from backend.invariant_lint import lint as lint_invariants, summary_counts as invariant_summary_counts  # noqa: E402
+    except ImportError:
+        from invariant_lint import lint as lint_invariants, summary_counts as invariant_summary_counts  # noqa: E402
+
 
 def _load_longitudinal_limits() -> tuple[float, float]:
     """Load longitudinal limits from config for command-domain jerk computation."""
@@ -83,6 +100,17 @@ def _compute_commanded_jerk_p95(
 # ── Pattern Library ───────────────────────────────────────────────────────────
 # severity: "safety" > "instability" > "comfort"
 PATTERNS = [
+    # Measurement contracts — read FIRST. A broken recording convention (sign / frame / clock / gain / zero-fill) makes
+    # every pattern below it suspect; ten of the 22 fixes logged 2026-09-23..10-18 were this class and none fired a detector.
+    {
+        "id": "measurement_contract_violation",
+        "name": "Recording violates a measurement contract (sign / frame / clock / steer gain / field health)",
+        "severity": "measurement",
+        "code_pointer": "tools/debug_visualizer/backend/invariant_lint.py (CLI: tools/analyze/lint_recording_invariants.py)",
+        "config_lever": "none - fix the writer named in the finding (recorder / Unity / orchestrator), never the consumer",
+        "fix_hint": "Open /api/recording/<f>/invariants: each FAIL names the two fields that disagree and the improvement-log precedent. Do not quote a lateral RMSE, jerk or sign-dependent metric from this recording until the named field is trusted (feedback_verify_metric_frame_before_tuning).",
+        "check": lambda m: m.get("invariant_fail_count", 0) > 0,
+    },
     {
         "id": "safety_ool_event",
         "name": "Out-of-lane event",
@@ -1014,7 +1042,7 @@ PATTERNS = [
     },
 ]
 
-SEVERITY_ORDER = {"safety": 0, "instability": 1, "comfort": 2}
+SEVERITY_ORDER = {"measurement": -1, "safety": 0, "instability": 1, "comfort": 2}
 
 
 @dataclass
@@ -1048,6 +1076,8 @@ class TriageEngine:
         return {
             "recording_id":     self.path.stem,
             "total_frames":     metrics.get("total_frames", 0),
+            "scoring_frames":   metrics.get("scoring_frames"),
+            "invariants":       metrics.get("invariants"),
             "attribution":      attribution,
             "overall_health":   round(overall, 3),
             "stale_event_count": stale_data.get("event_count", 0),
@@ -1085,6 +1115,20 @@ class TriageEngine:
 
             n = self._frame_count(f)
             m["total_frames"] = n
+            # Scorer frame/clock resolution: at-car lateral error, unity_time over a synthetic recorded clock.
+            frames = resolve_scoring_frames(f, n)
+            m["lateral_error_frame"] = frames["lateral_error_frame"]
+            m["time_base"] = frames["time_base"]
+            m["scoring_frames"] = scoring_frame_labels(frames)
+            try:
+                # Cross-field contract lint (sign / frame / clock / gain / snapshot / field health) — invariant_lint_v1.
+                _inv = lint_invariants(f)
+                m["invariants"] = {**invariant_summary_counts(_inv), "findings": [
+                    {k: x[k] for k in ("id", "severity", "detail", "motivated_by")} for x in _inv["findings"] if x["severity"] in ("FAIL", "WARN")]}
+                m["invariant_fail_count"] = int(m["invariants"]["FAIL"])
+            except Exception as _inv_err:
+                m["invariants"] = {"error": str(_inv_err)}
+                m["invariant_fail_count"] = 0
 
             # Speed owner drift (T-SPEED-OWNER-CONSOLIDATION P2): only meaningful in unified_profile mode
             try:
@@ -1126,10 +1170,14 @@ class TriageEngine:
                 m["short_lookahead_rate"] = float(np.mean(lookahead < LOOKAHEAD_CONCERN_M))
 
             # Control
-            lat_err = arr("control/lateral_error")
+            # Scored lateral error (at_car when recorded) — the raw lookahead field is frames["lateral_error_lookahead"].
+            lat_err = frames["lateral_error"]
             throttle = arr("control/throttle")
             brake = arr("control/brake")
-            control_ts = arr("control/timestamps")
+            # Scored clock: unity_time replaces a synthetic recorded clock (pre-2026-10-05 files ran 1.9–2.0× fast).
+            control_ts = frames["timestamps"]
+            if control_ts is None:
+                control_ts = arr("control/timestamps")
             if control_ts is None:
                 control_ts = arr("control/timestamp")
             jerk_cap = arr("control/longitudinal_jerk_capped")
@@ -1418,7 +1466,7 @@ class TriageEngine:
                     m["planner_false_cap_rate"] = float(np.mean(planner_on_straight))
 
                 # Windowed lateral oscillation on grade vs flat
-                grade_lat_err = arr("control/lateral_error")
+                grade_lat_err = frames["lateral_error"]
                 flat_mask = np.abs(road_grade) <= 0.02
                 if grade_lat_err is not None and np.any(graded) and np.sum(graded) > 60:
                     graded_err = np.abs(grade_lat_err[graded])
@@ -2109,7 +2157,8 @@ class TriageEngine:
                     _ts = control_ts if control_ts is not None else arr("control/timestamps")
                     if if_total_arr is not None and len(if_total_arr) > 0:
                         total_if = int(if_total_arr[n - 1]) if n > 0 else 0
-                        duration_s = float(_ts[n - 1]) if _ts is not None and n > 0 and len(_ts) > 0 else 1.0
+                        # Span, not the last stamp: the recorded clock starts at ~3 s and unity_time at Unity boot.
+                        duration_s = float(_ts[n - 1] - _ts[0]) if _ts is not None and n > 1 and len(_ts) >= n else 1.0
                         if duration_s > 0:
                             eff_hz = (n + total_if) / duration_s
                             cam_hz = n / duration_s
@@ -2218,9 +2267,11 @@ class TriageEngine:
                 severity=pat["severity"],
                 occurrences=max(1, int(n * rate)),
                 pct_of_recording=rate,
-                code_pointer=pat["code_pointer"],
-                config_lever=pat["config_lever"],
-                fix_hint=pat["fix_hint"],
+                # .get: eight grade/regime patterns ship without code_pointer / config_lever; indexing them killed the whole
+                # triage report on any recording where one fired (hill goldens, 2026-11-03 — second swallowed-backend instance).
+                code_pointer=pat.get("code_pointer", ""),
+                config_lever=pat.get("config_lever", ""),
+                fix_hint=pat.get("fix_hint", ""),
                 example_frames=[],
             ))
         matches.sort(key=lambda m: (SEVERITY_ORDER[m.severity], -m.occurrences))

@@ -18,6 +18,8 @@
             <div id="recording-meta" style="display:flex; gap:0.4rem; align-items:center; margin-right:0.8rem;">
                 <span id="recording-type-badge" style="display:none; padding:0.2rem 0.5rem; border-radius:999px; font-size:0.75rem; background:#2a2a2a; color:#cfd8dc; border:1px solid #444;">type</span>
                 <span id="topdown-badge" style="display:none; padding:0.2rem 0.5rem; border-radius:999px; font-size:0.75rem; background:#2a2a2a; color:#cfd8dc; border:1px solid #444;">topdown</span>
+                <span id="scoring-frames-badge" title="Which field the scorer (and every PhilViz card) reads for lateral error, clock, out-of-lane and heading — from tools/scoring_registry.py" style="display:none; padding:0.2rem 0.5rem; border-radius:999px; font-size:0.75rem; background:#1f2a1f; color:#a5d6a7; border:1px solid #2e7d32;">frames</span>
+                <span id="invariants-badge" title="Cross-field contract lint (sign, frame, clock, steer gain, snapshot arms, field health) — backend/invariant_lint.py; details at /api/recording/<file>/invariants" style="display:none; padding:0.2rem 0.5rem; border-radius:999px; font-size:0.75rem; background:#1f2a1f; color:#a5d6a7; border:1px solid #2e7d32;">contracts</span>
             </div>
             <div class="header-controls">
                 <select id="recording-select" class="recording-select">
@@ -686,7 +688,7 @@
                             <tr><td>Near-Field Y Offset</td><td id="projection-main-nearfield-y-offset">-</td></tr>
                             <tr><td>Near-Field Blend Distance</td><td id="projection-main-nearfield-blend-distance">-</td></tr>
                         </table>
-                        <h3>Lateral Error at Lookahead</h3>
+                        <h3 title="Planner-vs-oracle projection error at 5/10/15 m ahead. This is a LOOKAHEAD-frame quantity by design; the scored (at-car) lateral error is on the Control tab and in the header badge.">Projected Lateral Error at 5/10/15 m (lookahead frame)</h3>
                         <table class="data-table">
                             <tr><td>Error @ 5m</td><td id="projection-lateral-error-5m">-</td></tr>
                             <tr><td>Error @ 10m</td><td id="projection-lateral-error-10m">-</td></tr>
@@ -753,7 +755,8 @@
                         </table>
                         <h3>PID State</h3>
                         <table class="data-table">
-                            <tr><td>Lateral Error</td><td id="control-lateral-error">-</td></tr>
+                            <tr><td title="The scorer's lateral error: Unity road-frame cross-track of the car vs the selected lane centre (at_car), ref_x sign. Falls back to the lookahead field on recordings without the GT field.">Lateral Error (scored)</td><td id="control-lateral-error-scored">-</td></tr>
+                            <tr><td title="control/lateral_error = ref_x, the reference point 3.7–7.2 m AHEAD of the car. 2–5× the true error on gentle curves, under-reports tight ones. Controller input, not the car's lane error.">Lateral Error (ref_x @ lookahead)</td><td id="control-lateral-error">-</td></tr>
                             <tr><td>Heading Error</td><td id="control-heading-error">-</td></tr>
                             <tr><td>Total Error</td><td id="control-total-error">-</td></tr>
                             <tr><td>Total Error (scaled)</td><td id="control-total-error-scaled">-</td></tr>

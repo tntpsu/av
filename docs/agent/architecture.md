@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-10-18
+**Last updated:** 2026-11-03 (PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
 
 ---
 
@@ -280,6 +280,43 @@ Controls lookahead contraction as the car approaches curves. Three phases:
 - Tabs: Summary, Diagnostics, Triage, Issues, Layers, Compare, Chain, Gates, **MPC Pipeline** (added 2026-03-13)
 - MPC Pipeline tab: regime distribution, 2.8.1-2.8.4 fix status, state quality cards, severe frame inspector
 - `backend/mpc_pipeline.py` — returns `has_mpc: false` for PP-only recordings (safe for all tracks)
+- **Frame/clock parity (2026-11-03, T-PHILVIZ-FRAME-PARITY):** `backend/scoring_frames.py` wraps the scorer's own
+  resolvers (`select_lateral_error_frame`, `select_time_base`, `gt_out_of_lane_mask`, `scored_heading_rmse` from
+  `tools/drive_summary_core.py`) so every PhilViz backend reads the SAME lateral frame, clock, out-of-lane frame and
+  heading source as the scorer; a `scoring_registry` kill-switch flips both. Consumers: `layer_health` (Control lateral
+  term + jerk dt), `triage_engine` (`lateral_rmse_m`/`lateral_p95`, grade oscillation, commanded-jerk dt; interframe
+  duration is now a span, not the last stamp), `diagnostics` (control_analysis RMSE/hotspots, time axis, command
+  profiles), `issue_detector` (`high_lateral_error`, `out_of_lane`, `centerline_cross`, failure frame), `server.py`
+  (`/api/recording/<f>/scoring-frames`, `/meta.scoring_frames`, derived chart signals `derived/scoring_time_s` ·
+  `derived/lateral_error_scored_m` · `derived/lateral_error_at_car_m`, default chart x axis, `derived/distance_m`
+  integrated on the scored clock, frame endpoint `control.lateral_error_scored` + `lateral_error_frame`). Deliberately
+  still on `control/lateral_error`: the reference-geometry under-activation detectors, the MPC GT cross-track contract
+  and the mpc_e_lat alignment check — there the lookahead quantity IS the subject. Before the change PhilViz's triage
+  reported hill_highway golden lateral RMSE 0.195 m vs the scorer's 0.035 m (hairpin 0.176 vs 0.579). Parity test:
+  `tests/test_philviz_scoring_frames_parity.py` (27 tests: six goldens + synthetic frame/clock disagreement). Header
+  badge `lat: at_car · clock: recorded_verified · ool: at_car · hdg: gt_path_tangent` turns amber on a legacy-frame file.
+- **Recording contract lint (2026-11-03, T-PHILVIZ-INVARIANT-LINT).** `tools/debug_visualizer/backend/invariant_lint.py` evaluates
+  cross-field agreements per recording — the class of check that found ten of the 22 fixes logged 2026-09-23..10-18 (sign ×4,
+  frame ×3, units ×2, clock ×1) and that no single-signal threshold detector can see: recorded clock vs `vehicle/unity_time`
+  (span ratio within 5 %), `ground_truth/path_curvature` vs `trajectory/reference_point_curvature` sign, curvature vs
+  `control/steering` sign (a field that never changes sign while its partner does is named UNSIGNED), the two at-car lateral
+  fields' declared anti-correlation (`lane_center_x_at_car` +right of car vs `selected_lane_cross_track_road_frame_at_car`
+  +right of centre), actual/commanded steer gain per 2 m/s bin against Unity's recorded `max_steer_angle_deg_at_speed`
+  (Lerp fallback before 2026-10-17), the snapshot's experiment-arm keys, field health (zero-filled / wrong-length /
+  constant must-vary datasets; constant string labels reported as idle values) and, with the scorer summary, layer score ==
+  100 − Σ listed deductions. Surfaces: `/api/recording/<f>/invariants`, `/meta.invariants` → header badge `contracts: …`,
+  triage pattern `measurement_contract_violation` (severity `measurement`, sorted first), CLI
+  `tools/analyze/lint_recording_invariants.py` (exit 2/1/0), `/diagnose` Step 0. Verified on day one: the 2026-10-05
+  goldens FAIL `curvature_sign_vs_steering` with "ground_truth/path_curvature … UNSIGNED" on hairpin/mixed/s_loop/sweeping
+  (the 9d482b1 defect); all 20 fresh tracks pass; every current recording WARNs that
+  `control.regime.stanley_tight_curve_routing` is not in the snapshot (T-SNAPSHOT-STANLEY-ARM-KEY). Blind spot: two fields
+  that are both unsigned on a one-direction track agree perfectly — only the steering check sees that, and only where the
+  car steers both ways. Test: `tests/test_philviz_invariant_lint.py`. A new sign/frame/clock/unit convention must add a row
+  here in the same commit as the writer.
+- **Known stale surfaces** (filed 2026-11-03 as T-PHILVIZ-DECISION-STRIP / T-PHILVIZ-API-SCHEMA-CLI /
+  T-PHILVIZ-SIGNAL-REGISTRY-GATE): the Control tab still shows the retired Speed Governor rows and a Pure Pursuit
+  section with no Stanley, speed-owner or radar card; detectors key on `speed_governor_active_limiter_code`; the ~30
+  JSON routes have no schema or CLI entry; nothing reads `stanley_*`, `mpc_leff_*`, `radar_fwd_track_*`.
 
 ---
 
