@@ -86,7 +86,7 @@ scalars; radar / ACC; the four decision lanes steering-owner / speed-owner / rad
 diagnostics channel; camera JPEGs as `foxglove.CompressedImage` on the stored stride) all stamped on `vehicle/unity_time`.
 Ship a Foxglove layout JSON (`tools/debug_visualizer/foxglove_layout.json`) reproducing the Overview / Control / Chain tabs.
 PhilViz keeps the backend: `/api/recording/<f>/export.mcap` streams the file; the Flask UI is frozen to bug fixes only.
-**Blocked on:** `pip install mcap` (the 2026-11-03 session was not permitted to install packages — user to run it; Brew
+**Plan (2026-11-03, `/plan-feature`):** `~/.claude/plans/philviz-mcap-export.md` — phases B.1–B.9 (clock from scoring_frames, group channels from a registry-shared allow-list, decision lanes as enum channels, derived + diagnostics channels, JPEG camera on the stored stride, pose), route + cache under `data/exports/`, skip-aware tests, committed Foxglove layout. **Blocked on:** `pip install mcap` (the 2026-11-03 session was not permitted to install packages — user to run it; Brew
 Python wipes site-packages on upgrade, so add it to `reference_nightly_sweep_python_env`). **Acceptance:** a golden opens in
 Foxglove with the layout and shows the same at-car RMSE badge values as `/scoring-frames`; the export round-trips frame
 count and clock; `/diagnose` names the `.mcap` path. **Skill:** `/plan-feature`. **Depends on:** FRAME-PARITY (done),
