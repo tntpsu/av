@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-03 (T-METRIC-ACC-JERK-CADENCE-JITTER diagnosed; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
+**Last updated:** 2026-11-03 (T-CAP-MULTILANE-HIGHWAY planned; T-METRIC-ACC-JERK-CADENCE-JITTER diagnosed; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
 
 ---
 
@@ -25,6 +25,25 @@ synthetic 2× clock (triage jerk equals the unity_time value). Existing PhilViz 
 **Side fix:** triage `interframe_rate_ratio` divided by the LAST stamp, not the span (recorded clock starts at ~3 s). Now a span.
 **Not done here:** CSS/markup beyond the badge and two Control rows; the Projection card "Lateral Error at Lookahead" is
 a genuine lookahead-frame projection and was only retitled.
+
+### T-CAP-MULTILANE-HIGHWAY — multi-lane highway with lane change, requirements first (2026-11-03, PLANNED — next capability tier)
+
+**User decision (2026-11-03):** lateral tracking is no longer the gap on any track; the next capability is multi-lane highway with
+lane change, then object avoidance; mixed traffic stays out. **Plan:** `~/.claude/plans/multilane-highway-lane-change.md`
+(`/plan-feature`). **Entry gates:** two weeks of clean nightly `suite_history.py report --family lateral` on the base ODD, and
+T-SNAPSHOT-STANLEY-ARM-KEY landed. **Shape:** Phase 0 designs the eighth scoring layer **LaneCompliance** (target-lane adherence,
+lane-change success / time-in-target / lateral jerk on a uniform grid / min gap to every actor / unintended crossing; absent on
+recordings without `control/target_lane_index`, so baselines do not move) BEFORE any behaviour code — the SpeedCompliance lesson.
+Phase 1 makes the two lanes first-class (track YAML `lanes` / `lane_width_m` / actor `lane: i` replacing `lane_offset_m`;
+Unity lane count + per-lane offsets — most of it already exists in GroundTruthReporter; recorder + snapshot arm keys + lint
+contracts). Phase 2 a `LaneModel` in the orchestrator with `target_lane_index` driving the reference lane centre (GT-based
+assignment; vision assignment is a later task — the segmentation checkpoint is untrained). Phase 3 `behavior/lane_change.py`:
+MOBIL incentive + safety sharing the production IDM, hysteresis and abort, kill-switched. Phase 4 a time-parameterised
+reference-lane offset profile in the trajectory layer — controllers stay lane-agnostic. Phase 5 scenarios L1–L4 (free change,
+pass slow lead, abort on closing gap, stay-when-unsafe negative control). Phase 6 the three detectors + CLI + MCAP decision
+channel. **Skill:** `/plan-feature` done; Phase 0 via `/plan-feature`-style scoring change (Tier 1 + scoring regression +
+`/revalidate --golden`); Phases 3–4 harness-first before Unity. **Depends on:** T-SUITE-HISTORY (done), T-SNAPSHOT-STANLEY-ARM-KEY,
+T-METRIC-ACC-JERK-CADENCE-JITTER (so the comfort layers are trustworthy on the new scenarios).
 
 ### T-METRIC-ACC-JERK-CADENCE-JITTER — the ACC following-jerk gate measures frame-interval jitter, not the car (2026-11-03, DIAGNOSED — scorer fix pending the user's call)
 
