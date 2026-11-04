@@ -6,7 +6,8 @@ Defines where, when, and how this AV system is designed to operate.
 
 ## System Capabilities
 
-- **Primary function:** Lane-keeping on known closed-loop tracks
+- **Primary function:** Lane-keeping on known closed-loop tracks (single lane; the car is scored against the *selected* lane's centre at the car, `ground_truth/selected_lane_cross_track_road_frame_at_car`)
+- **Speed is scored (2026-10-11):** the `SpeedCompliance` layer grades utilisation of the allowed speed; the unified velocity profile is the ONLY curve-speed owner (`trajectory.speed_owner_mode: unified_profile` at `lateral_accel_budget_g: 0.08`, 2026-10-18)
 - **Speed governed:** 0–25 m/s (configurable per track; autobahn validated at 25 m/s)
 - **Single scripted traffic actor supported for Step 5 ACC validation**
 - **ACC lead following supported for one same-lane lead actor on validated highway scenarios**
@@ -16,6 +17,12 @@ Defines where, when, and how this AV system is designed to operate.
 - **No mixed traffic yet** — cannot currently follow a lead while a second traffic actor is present
 - **No intersections, no pedestrians**
 - **Simulation only** — Unity 6000.3 LTS environment (upgraded from 2021.3 LTS; see `project_unity6_shader_crash.md`)
+
+**Capability roadmap (2026-11-03, user decision):** lateral tracking is no longer the gap on any validated track (see Validated
+Tracks); the next capability tier is **multi-lane highway with lane change** (needs multi-lane ground truth + a lane-selection /
+lane-change scoring layer designed BEFORE the behaviour code), then **object avoidance** (needs the same behaviour layer plus a
+second actor). Mixed traffic, intersections and pedestrians stay out of the ODD. Gated on two weeks of nightly suite-history
+(`tools/analyze/suite_history.py`) so a base-ODD regression is visible without reading runs.
 
 ---
 
@@ -34,8 +41,8 @@ Defines where, when, and how this AV system is designed to operate.
 
 ## Sensor Assumptions
 
-- **Single forward camera** at 30 FPS
-- **Segmentation-based lane detection** (trained model, active by default)
+- **Single forward camera** — Unity renders at 60 FPS; the Python pipeline runs at ~21.6 Hz (the '13 FPS' figure was a synthetic capture counter, fixed 2026-10-05)
+- **Lane detection:** segmentation model wired in but its checkpoint mislabels the car hood as lane, so the **CV pipeline is the de facto active path** (retraining pipeline ready: `tools/segmentation/train_pipeline.sh`)
 - **CV fallback** available via `--use-cv` flag
 - **Simulated forward radar/lead telemetry** for Step 5 ACC scenarios
 - **Lead association is producer-side and single-target only**
@@ -47,6 +54,23 @@ Defines where, when, and how this AV system is designed to operate.
 
 ## Control Modes
 
+**Current (2026-11-03).** LMPC is the default lateral controller; classical Stanley owns tight curves; Pure Pursuit is the
+solver-failure fallback only. Every curvature is signed +left (2026-10-17). Measurement conventions: lateral error scored AT THE CAR
+(2026-09-28), every rate on `vehicle/unity_time` or a verified recorded clock (2026-10-05), out-of-lane and heading in the at-car
+frame (2026-10-15); `tools/analyze/lint_recording_invariants.py` checks a recording's sign/frame/clock/gain contracts before any
+number is quoted (2026-11-03).
+
+| Mode | Speed Range | Curvature | Activation (2026-11-03) |
+|---|---|---|---|
+| Linear MPC (LMPC) | ≤ 20 m/s | map κ < 0.015 | **Default lateral controller.** 2DOF decomposition; `mpc_curvature_sign -1.0`, inter-frame writer on the signed map curvature; speed-gated actuator-lag model; plant-gain model `kinematic` (understeer model landed 10-21, kill-switched OFF — T-LMPC-LOOP-DESIGN-CORRECT-MODEL) |
+| Stanley (tight curve) | ≤ 20 m/s | map κ ≥ 0.015 (R ≤ 67 m) | **PROMOTED 2026-10-16** (`control.regime.stanley_tight_curve_routing`): source-aware sign, radians, `gt_path_tangent` heading, map-horizon FF with 0.35 s preview, steer command normalised by Unity's per-frame `maxSteerAtSpeedDeg` (2026-10-17). s_loop Traj 82→96, hairpin 49→97.5 |
+| Stanley (low speed) | v < 2 m/s | Any | Launch / crawl |
+| Pure Pursuit (PP) | Any | Any | **Fallback only** when the LMPC solver fails; PP recovery term retained |
+| Nonlinear MPC (NMPC) | **DISABLED** | — | Kinematic model can't compete; needs dynamic bicycle + sysid tire params (`project_nmpc_sloop_tuning.md`) |
+| Speed owner | — | — | `unified_profile` velocity profile at 0.08 g is the only curve-speed owner (2026-10-18); comfort governor / curve preview / horizon guardrail / curve cap / 7 m/s guardrail retired (`legacy_chain` kill-switch). Budget staircase stopped at 0.12 g on hill's LMPC speed margin |
+
+<details><summary>Historical control-mode table (Stage 2, superseded 2026-10-16)</summary>
+
 | Mode | Speed Range | Curvature | Activation |
 |---|---|---|---|
 | Stanley | v < 4.5 m/s | Any | Low-speed fallback (parking, hairpin entry) |
@@ -54,6 +78,8 @@ Defines where, when, and how this AV system is designed to operate.
 | Linear MPC (LMPC) | v > 4.0 m/s | κ < 0.020 (R > 50m) | Straights and gentle curves on ACC scenarios |
 | Nonlinear MPC (NMPC) | **DISABLED** | — | Kinematic model can't compete with PP; needs dynamic bicycle + sysid tire params (see `project_nmpc_sloop_tuning.md`) |
 | Regime switching | — | Hysteresis bands | PP↔LMPC: 30-frame hold, 15-frame blend. Lateral-accel budget `κ×v²` unified selector (threshold 1.5) |
+
+</details>
 
 **Step 4 change (2026-03-17):** LMPC is now the primary lateral controller above ~4 m/s. Curvature guard (`mpc_max_curvature=0.020`) prevents MPC on R≤50m curves. Per-track overlays raise `mpc_min_speed_mps` where needed.
 
@@ -102,23 +128,52 @@ Defines where, when, and how this AV system is designed to operate.
 6. **Wrong-target traffic coverage is still single-actor** — adjacent-lane and oncoming reject scenarios are supported in isolation, but not with a simultaneous lead vehicle.
 7. **Mixed traffic is not yet in the ODD** — multi-actor association/ranking is still planned work.
 8. **Wrong-target reject scenarios are contract checks, not clean trajectory-quality references** — current free-flow highway reject runs can expose an unrelated high-speed mild-curve lateral weakness.
-9. **ACC stop-scenario brake authority** — *substantially superseded 2026-08-12.* Fresh runs put H5 at **93.9 GREEN** (TTC min 3.06 s, 0 e-stops, 0 near-miss), up from a 97-day-stale 62.5 ORANGE. G2 remains the one real gate violation at **TTC min 1.52–1.55 s** against a 2.0 s gate (5-run median score 73.1, identical under both reference modes). Do **not** tune `idm_comfortable_decel` — see `project_acc_brake_authority_findings.md`.
-10. **s_loop PP ceiling** — 0.111 m RMSE floor is kinematic model-plant mismatch on PP; LMPC cannot improve curves here. 2DOF / preview weighting implemented but DISABLED (no RMSE gain). See `project_rmse_structural.md`.
+9. **ACC stop-scenario brake authority** — *RESOLVED 2026-09-22* (four stacked causes: cutout hand-off, jerk-cooldown pin, radar range offset, standstill EB latch — `project_acc_g2_cutout_and_cooldown_mechanism.md`; G2 now 99.3). Historical text: *substantially superseded 2026-08-12.* Fresh runs put H5 at **93.9 GREEN** (TTC min 3.06 s, 0 e-stops, 0 near-miss), up from a 97-day-stale 62.5 ORANGE. G2 remains the one real gate violation at **TTC min 1.52–1.55 s** against a 2.0 s gate (5-run median score 73.1, identical under both reference modes). Do **not** tune `idm_comfortable_decel` — see `project_acc_brake_authority_findings.md`.
+10. **s_loop PP ceiling** — *superseded 2026-10-16:* Stanley owns κ ≥ 0.015 and s_loop's at-car RMSE is 0.067 m (Trajectory 96.7). Historical: 0.111 m RMSE floor was kinematic model-plant mismatch on PP; LMPC cannot improve curves here. 2DOF / preview weighting implemented but DISABLED (no RMSE gain). See `project_rmse_structural.md`.
 11. **NMPC disabled** — Kinematic bicycle model cannot compete with PP on validated tracks. Re-enabling requires dynamic bicycle model with sysid tire params. See `project_nmpc_sloop_tuning.md`.
 12. **Unity 6 + macOS 26 shader crash** — `WarmupAllShaders` crashes on Mac Mini + macOS 26. Disabled in `ShaderPrewarmer.cs`; async shader compilation replaces it.
 14. **Path weave sits in the motion-sickness band** — the lateral path oscillates at **~0.24 Hz** (4.1 s period), inside ISO 2631-1's motion-sickness band (0.1–0.5 Hz) and *below* the ride-comfort band our accel/jerk P95 gates address. Under the promoted `lookahead` reference the weave is 1.41 m peak-to-peak (MSDV 5.86); under the superseded `at_car` it was 3.32 m and reached the lane edge (MSDV 8.35, ISO "uncomfortable"). Amplitude-only gates cannot see this. Measure with `tools/analyze/analyze_ride_comfort.py`.
 15. **Longitudinal speed hunting is also in-band** — dominant frequency ~0.157 Hz (6.4 s), peak-to-peak ~1.1 m/s. Small in amplitude (a_w RMS 0.153 m/s², ISO "not uncomfortable") but not currently gated.
 16. **Distractor-guard off-road failure does not reproduce** — the systemic guard → lane-suppression → off-road failure (H9 historically pitch ±83°, roll ±172°, 12–14 m off lane) shows **no crash signature on any of 14 scenarios** as of 2026-08-12: max |pitch| 5.1°, max |roll| 6.4°. Treat as likely fixed; verify before re-opening.
 
+17. **ACC LongitudinalComfort is unreliable on brake / stop-go scenarios (2026-11-03)** — the "ACC Following Jerk P95 (filtered)" gate value is a second difference of EMA'd speed divided by the jittery per-frame dt twice; ~80 % of it is cadence jitter (uniform-dt recompute 12–17 → 1.4–3.5 m/s³), so the layer flips 100 ↔ 92 ↔ 85 on noise around the 15.0 gate on h3/h5/h6/a2/g1/g2. The per-scenario sweep gates (PASS 13/0/1) are the truthful ACC verdict until T-METRIC-ACC-JERK-CADENCE-JITTER lands.
+18. **Stanley routing arm is not in the runtime snapshot** — `control.regime.stanley_tight_curve_routing` is absent from `meta/runtime_config_json`, so an A/B on the promoted routing cannot assert its arm from the recording (T-SNAPSHOT-STANLEY-ARM-KEY; found by the invariant lint on every 2026-11-03 recording).
+19. **hairpin_15 tight-curve residue** — Trajectory 93.8 / Perception 94.0 after the Stanley promotion (overall 49 → 97.7); instability, not tracking.
+20. **mixed_radius Control oscillation-growth deduction** — Control 94.5 (from 97.6 over the previous five runs); partly a scorer run-end window artefact (T-METRIC-OSC-GROWTH-END-WINDOW open), partly real.
+21. **Speed compliance by design** — hill_highway (SpeedCompliance 90.3) and s_loop (53.9) fail the all-layers rule at the 0.08 g budget; raising the budget is blocked by hill's LMPC speed margin (T-LMPC-LOOP-DESIGN-CORRECT-MODEL). Not a tuning item.
+
 13. **Unity segfault ceiling (partially refuted 2026-04-20)** — Historical observation of segfaults after ~36 consecutive launch/kill cycles. Empirical 7-cycle sweep with zero segfaults suggests the ceiling was caused by synchronous `WarmupAllShaders` (fixed in `ShaderPrewarmer.cs`, see `project_unity6_shader_crash.md` and `project_unity_cycle_ceiling_lifted.md`). Rebuild-every-3 ritual may be unnecessary; full 36+ cycle validation still pending.
 
 ### Scoring threshold update (Stage 2)
 
-All layers must be ≥95 to pass (not 60/80). See `feedback_layer_score_threshold.md`. This is stricter than the comfort-gate baseline and reflects the "all-layers-≥95 goal" currently tracked on 5 frozen tracks.
+All layers must be ≥95 to pass (not 60/80). See `feedback_layer_score_threshold.md`. This is stricter than the comfort-gate baseline and reflects the "all-layers-≥95 goal" tracked on the six lateral base tracks and 15 ACC scenarios (suite history: `data/reports/suite_history.jsonl`).
 
 ---
 
 ## Validated Tracks
+
+**Re-measured 2026-11-03** (fresh batch, commit ee9003eb; LMPC default + Stanley κ ≥ 0.015; unified_profile @ 0.08 g; scored at the
+car on the real clock). Rule: every layer ≥ 95. Safety 100, 0 e-stops, 0 out-of-lane on all six.
+
+| Track | Grade Range | Min Radius | Overall | Lowest layer | Rule | Why | Config |
+|---|---|---|---|---|---|---|---|
+| highway_65 | Flat | R800 | 99.8 | Trajectory 99.2 | ✅ PASS | — | `mpc_highway.yaml` |
+| sweeping_highway | Flat | R300+ | 99.4 | Trajectory 97.6 | ✅ PASS | — | `mpc_highway.yaml` |
+| hill_highway | ±5 % (straights only) | R100 | 98.8 | SpeedCompliance 90.3 | ❌ by design | 0.08 g budget (limitation 21) | base config |
+| mixed_radius | Flat | R40–R200 | 98.3 | Control 94.5 | ❌ | oscillation growth (limitation 20) | `mpc_mixed.yaml` |
+| hairpin_15 | Flat | R15 | 97.7 | Trajectory 93.8, Perception 94.0 | ❌ | tight-curve residue (limitation 19) | `mpc_hairpin.yaml` |
+| s_loop | Flat | R40 | 95.0 | SpeedCompliance 53.9 | ❌ by design | 0.08 g budget (limitation 21) | `mpc_sloop.yaml` |
+| autobahn_30 | Flat | R600 | 97.5 (Apr, NMPC baseline; NMPC disabled) | — | — | not in the nightly sweep; autobahn ACC scenarios A1/A2 run at 25 m/s | `mpc_autobahn.yaml` |
+
+At-car lateral RMSE 0.016 m (highway_65) … 0.125 m (hairpin_15). Trend and per-run deltas: `python3 tools/analyze/suite_history.py
+report --family lateral` (ledger since 2026-11-03, backfilled to April).
+
+**Speed-limit utilisation (scored since 2026-10-11 as the SpeedCompliance layer, 8 %).** Median speed vs allowed on the 11-03 batch:
+highway_65 / sweeping_highway / mixed_radius / hairpin_15 **1.00**, hill_highway **0.90**, s_loop **0.54**. The binding constraint is the
+unified velocity profile at `lateral_accel_budget_g: 0.08` (the old `a_lat_tracking_budget_g 0.05` governor chain was retired
+2026-10-18); the 0.12 g step was measured and stopped on hill's LMPC speed margin.
+
+<details><summary>Superseded 2026-08-13/15 table (lookahead_gt_legacy era, utilisation unscored)</summary>
 
 Scores re-measured 2026-08-13/15 on fresh recordings under
 `mpc_e_lat_reference_mode: lookahead_gt_legacy` (promoted 2026-08-15, ce5e7f8).
@@ -148,7 +203,13 @@ declared limits, and this is unscored — see `docs/agent/metrics.md` §7.
 The binding constraint is `a_lat_tracking_budget_g: 0.05` — the velocity
 profiler plans against controller capability, not tire limits.
 
-### ACC Scenarios (Step 5, re-validated 2026-04-20 with `acc.enabled: true`)
+</details>
+
+### ACC Scenarios
+
+**Status 2026-11-03** (nightly `/acc-sweep` Night-73, 11-01..11-03 recordings, production stack): per-scenario `Expected:` gates **PASS 13 / FAIL 0 / WARN 0 / SKIP 1**; backlog fully cleared (ACC sweep baseline memory). Under the all-layers-≥95 rule 8 of 15 pass — every failure is LongitudinalComfort on a brake / stop-go scenario via the jitter-dominated jerk metric (limitation 17), so the gate table is the verdict to trust. Newest per scenario: H2 99.6, H4 99.6, H7 99.8, H8 99.6, H9/H10 99.0 (reject by evidence: candidate %, reject split, 0 engage edges), H11 99.0, A1 99.7, A2 99.5, G2 99.3, H3 99.0, H5 98.8, H6 98.7, G1 97.7; `hill_g1_grade_following_v2` is a stale 10-07 recording with a pre-fix curvature-sign contract FAIL. Resolved since August: G2 TTC (2026-09-22, four stacked causes), G1 e-stops (RLS L_eff inherited from the hill overlay, 2026-10-07), launch freeze (curvature seed, 2026-10-09), overlay stacks (`acc_highway.yaml` is the 8-key minimal overlay, 2026-10-09).
+
+<details><summary>Superseded 2026-08-12 table (kept for audit)</summary>
 
 **Re-validated 2026-08-12 (all 14 scenarios, first full sweep since 2026-05-06).**
 Zero crash signatures; max |pitch| 5.1°, max |roll| 6.4°, max lateral offset 1.76 m.
@@ -166,6 +227,8 @@ Zero crash signatures; max |pitch| 5.1°, max |roll| 6.4°, max lateral offset 1
 | A2 (autobahn hard brake) | PASS | 79.0 | |
 | G1 (grade following) | FAIL | 83.3 | detection **21.1%** — the weakest sensor result in the suite |
 | G2 (stop-on-grade) | FAIL | 73.1 | **TTC min 1.52 s < 2.0 s gate** — the one genuine gate violation left |
+
+</details>
 
 <details><summary>Superseded April 2026 table (kept for audit)</summary>
 
@@ -198,3 +261,4 @@ Zero crash signatures; max |pitch| 5.1°, max |roll| 6.4°, max lateral offset 1
 | 2026-04-21 | ACC emergency brake authority landed (plan `acc-idm-accel-plumbing.md`, commits A/B/C/C.1/D through 390f057). Peels comfort limiters (decel/jerk clip, cooldown scale, accel EMA) off brake path on `EMERGENCY_BRAKE`/`TTC_ESTOP`/`COLLAPSED_GAP_STOP`. G2 e-stops 885 → 2 (99.8% reduction). H5 validation blocked on harness bimodal failure; two-hit tripwire set. Follow-ups filed: T-HEAD-SUPPR, T-ACC-STATE-LATE, T-ACC-UNIFY, T-B1-HDF5-PLUMBING, T-H5-HARNESS. |
 | 2026-04-22 | ACC pre-emergency IDM min-gate landed shadow-mode (commit 533cd40, plan `greedy-swimming-naur.md`). Routes `acc_idm_accel_mps2` as pre-limiter `min(speed_p, idm)` clip during `ACC_ACTIVE`/`CUTOUT` states — covers the 10–15 frame window before state flips to EMERGENCY_BRAKE. Phase 0.5 confirmed G2 onsets show ≥10 consecutive would-gate frames each (max Δ +5.24 m/s²); H2 cruise no-op (max Δ +0.13 m/s²). Default mode `shadow` (telemetry-only); active-mode Phase G2 validation pending. Expected G2: 2 → 0 e-stops. |
 | 2026-08-15 | Re-measured all tracks + 14 ACC scenarios on fresh recordings; promoted `lookahead_gt_legacy`; added ISO 2631-1 ride-comfort limitations (§14–16); recorded speed-limit utilisation; superseded stale ACC brake-authority and distractor-guard entries. See `docs/agent/metrics.md`. |
+| 2026-11-03 | Re-measured six lateral tracks + 15 ACC scenarios on the 11-03 batch under the current stack: LMPC default with Stanley on κ ≥ 0.015 (promoted 10-16) and the steer-command interface (10-17); unified_profile speed owner at 0.08 g (10-18); SpeedCompliance scored (10-11); measurement conventions at-car / unity_time / at-car OOL+heading (09-28, 10-05, 10-15); LMPC understeer model landed OFF (10-21). 2 of 6 lateral tracks pass the all-layers rule, four fail for named reasons (limitations 19–21); ACC gates PASS 13/0/1, LongitudinalComfort layer unreliable on brake scenarios (limitation 17). Validation infrastructure: recording contract lint and suite-history ledger. Capability roadmap: multi-lane highway + lane change next. Fixed stale sensor and control-mode claims. |
