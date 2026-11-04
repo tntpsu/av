@@ -95,7 +95,9 @@ recordings on disk. `tests/test_suite_history.py` (8). **Follow-ups:** (a) after
 (c) per-field distribution baselines per track (the "pool-level anomaly" idea) belong in SIGNAL-REGISTRY-GATE, reading this
 ledger. **Skill:** `/sweep` and `/acc-sweep` run it; `/scores` should print the flag column (small edit, queued).
 
-### T-PHILVIZ-MCAP-EXPORT — buy the viewer, build the judgment (2026-11-03, PLANNED — replaces the UI half of DECISION-STRIP)
+### T-PHILVIZ-MCAP-EXPORT — buy the viewer, build the judgment (2026-11-03, CODE LANDED — write path blocked on `pip install mcap`; layout pending)
+
+**Landed (user: "do all 3"):** `tools/analyze/export_mcap.py` (Phase B.1–B.6 + B.8 of the plan: scorer clock, group channels from the allow-list, `/decisions` lanes, `/derived` + labels, `/diagnostics/invariants|issues`, 2 Hz JPEG camera, provenance metadata + runtime-config attachment), route `/api/recording/<f>/export.mcap` (cached, 501 + hint without `mcap`), `tests/test_export_mcap.py` (4 pass on the hill golden + synthetic, 1 round-trip test skips until `mcap` is installed). Hill golden: 0.3 s without images, 3.4 s with 118 images; `/derived` RMS equals the scorer's 0.0349 m. **Still to do once `mcap` is installed:** run the round-trip test, open a golden in Foxglove, export and commit `tools/debug_visualizer/foxglove_layout.json`, point `/diagnose` Step 3 at it; Phase B.7 (pose + lane-line primitives) is phase 2.
 
 **Problem.** The PhilViz frontend is the weakest and most expensive part (frozen since 2026-05-03; ~5k lines of JS to carry
 every new field); industry teams export logs to a standard container and use Foxglove / Rerun for synced 3D, multi-modal

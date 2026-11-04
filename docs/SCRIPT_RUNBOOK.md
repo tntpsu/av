@@ -300,6 +300,13 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
 - **Run:** `python3 tools/analyze/suite_history.py record --latest-per-track` · `python3 tools/analyze/suite_history.py report --family lateral` · `python3 tools/analyze/suite_history.py epochs`
 - **Test:** `pytest tests/test_suite_history.py`
 
+### `tools/analyze/export_mcap.py`
+
+- **Purpose:** Export a recording to MCAP for Foxglove / Rerun (T-PHILVIZ-MCAP-EXPORT — buy the viewer, build the judgment). JSON-schema channels per HDF5 group from a PhilViz allow-list (`DEFAULT_FIELDS`; `--all` for every 1-D dataset), the four decision lanes (`/decisions`: steering_owner · speed_owner · radar_gate · lane_source), the scorer's derived signals (`/derived`, `/derived/labels` from `backend/scoring_frames.py`), invariant-lint findings and issue-detector hits (`/diagnostics/*`), camera JPEGs capped at 2 Hz (`--image-hz`), provenance metadata and the runtime-config attachment; every message stamped on the scorer's clock. `build_channels()` needs no extra package (tested); `write_mcap()` needs `python3 -m pip install mcap` and says so if absent.
+- **Use when:** opening a recording for playback / 3D / multi-plot inspection in Foxglove instead of the frozen Flask UI; `/diagnose` Step 3 once the layout (`tools/debug_visualizer/foxglove_layout.json`, exported from Foxglove by hand — not yet committed) exists. Budget: hill golden 0.3 s without images, 3.4 s with 118 images.
+- **Run:** `python3 tools/analyze/export_mcap.py --latest` · `python3 tools/analyze/export_mcap.py <rec> -o out.mcap --no-images` · served by PhilViz at `/api/recording/<f>/export.mcap` (cached under `data/exports/`, git-ignored).
+- **Test:** `pytest tests/test_export_mcap.py` (channel assembly on the hill golden and a synthetic recording; the MCAP round-trip skips until `mcap` is installed).
+
 ### `tools/debug_visualizer/backend/dashboards.py`
 
 - **Purpose:** Backend parsers for the PhilViz Dashboards page (added 2026-05-02). Reads the same heartbeat/report files the nightly job wrappers consume to compose email subjects (`data/reports/{nightly,sweep,acc_sweep}_status.txt` and `data/reports/{nightly_test,sweep,acc_sweep}_report.txt`) and returns structured JSON for the `/dashboards` mobile-friendly view.
@@ -342,6 +349,7 @@ The PhilViz Flask server gained these endpoints to power the Skills page UI:
 - **Scoring frames (2026-11-03):** `/api/recording/<f>/scoring-frames` (and `/meta.scoring_frames`) reports which field won each `scoring_registry` switch for that recording; `/timeseries` defaults its x axis to `derived/scoring_time_s` and serves `derived/lateral_error_scored_m` / `derived/lateral_error_at_car_m`; `derived/distance_m` integrates on the scored clock; the frame endpoint adds `control.lateral_error_scored` + `lateral_error_frame`. Restart the server after editing any backend module (debug=False).
 - **Invariants (2026-11-03):** `/api/recording/<f>/invariants` runs the cross-field contract lint (`backend/invariant_lint.py`: clock vs unity_time, GT vs reference curvature sign, curvature vs steering sign with the UNSIGNED field named, at-car pair anti-correlation, actual/commanded steer gain per speed bin, snapshot experiment-arm keys, field health; `?score=1` adds layer == 100 − Σ deductions). `/meta.invariants` carries the counts for the header badge (`contracts: OK | n FAIL · m WARN`). CLI twin: `tools/analyze/lint_recording_invariants.py`.
 - **Suite history (2026-11-03):** `/api/dashboards/suite-history` (and `suite_history` inside `/api/dashboards/all`) serves `data/reports/suite_history_report.json` as written by `tools/analyze/suite_history.py report`.
+- **MCAP export (2026-11-03):** `/api/recording/<f>/export.mcap[?images=0&all=1&diagnostics=0&image_hz=2]` runs `tools/analyze/export_mcap.py` into `data/exports/` (mtime-keyed) and streams the file; 501 with the install hint while the `mcap` package is missing.
 
 ### `tools/debug_visualizer/backend/scoring_frames.py`
 

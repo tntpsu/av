@@ -109,3 +109,5 @@ unity/**/PackageCache/
 
 # Unity build stamp (records the tree hash a player was built from)
 unity/AVSimulation/mybuild.app.stamp
+# MCAP exports (tools/analyze/export_mcap.py) — regenerated on demand
+data/exports/

@@ -516,6 +516,39 @@ def get_recording_invariants(filename):
         return jsonify({"error": str(e), "traceback": traceback.format_exc()}), 500
 
 
+@app.route('/api/recording/<path:filename>/export.mcap')
+def get_recording_mcap(filename):
+    """Export the recording to MCAP for Foxglove / Rerun (T-PHILVIZ-MCAP-EXPORT; tools/analyze/export_mcap.py).
+
+    Cached under data/exports/<stem>.<mtime>.mcap. Query: images=0, all=1, diagnostics=0, image_hz=<float>.
+    Returns 501 with the install hint when the `mcap` package is missing.
+    """
+    from urllib.parse import unquote
+    filename = unquote(filename)
+    filepath = RECORDINGS_DIR / filename
+    if not filepath.exists():
+        return jsonify({"error": f"Recording not found: {filename}"}), 404
+    try:
+        import importlib.util
+        if importlib.util.find_spec("mcap") is None:
+            return jsonify({"error": "the `mcap` package is not installed on the server", "install": "python3 -m pip install mcap"}), 501
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analyze"))
+        import export_mcap as _em
+        images = request.args.get("images", "1") not in ("0", "false", "no")
+        all_fields = request.args.get("all", "0") in ("1", "true", "yes")
+        diagnostics = request.args.get("diagnostics", "1") not in ("0", "false", "no")
+        image_hz = float(request.args.get("image_hz", _em.MAX_IMAGE_HZ_DEFAULT))
+        st = filepath.stat()
+        out = RECORDINGS_DIR.parent / "exports" / f"{filepath.stem}.{st.st_mtime_ns}.{int(images)}{int(all_fields)}{int(diagnostics)}.mcap"
+        if not out.exists():
+            _em.export(filepath, out, all_fields=all_fields, images=images, diagnostics=diagnostics, max_image_hz=image_hz)
+        return send_from_directory(out.parent, out.name, as_attachment=True, download_name=f"{filepath.stem}.mcap",
+                                   mimetype="application/octet-stream")
+    except Exception as e:
+        import traceback
+        return jsonify({"error": str(e), "traceback": traceback.format_exc()}), 500
+
+
 @app.route('/api/recording/<path:filename>/signals')
 def list_signals(filename):
     """List numeric time-series signals available in the recording."""

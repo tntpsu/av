@@ -76,6 +76,11 @@ header badge `contracts: …`, triage pattern `measurement_contract_violation` s
 | hill golden with scorer summary | `layer_score_equals_deductions` PASS (7 layers) |
 
 **New finding.** The runtime snapshot does not carry the Stanley routing arm → T-SNAPSHOT-STANLEY-ARM-KEY (small, queued).
+**MCAP export code landed (2026-11-03, late):** `tools/analyze/export_mcap.py` + `/api/recording/<f>/export.mcap`; channel
+assembly tested on the hill golden (derived RMS == scorer 0.0349 m; 118 images at 2 Hz in 3.4 s); the write path needs
+`python3 -m pip install mcap` (this session could not install packages) — then the round-trip test runs and the Foxglove layout
+gets exported and committed.
+
 **Second finding (Measurement).** `/api/recording/<f>/triage-report` was dead on every recording where one of eight
 grade/regime patterns fired (hill goldens): they ship without `code_pointer` / `config_lever` and the matcher indexed the key.
 Fixed with `.get`; the lint suite now renders the triage report on every golden (second instance of

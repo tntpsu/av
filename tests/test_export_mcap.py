@@ -1,0 +1,117 @@
+"""MCAP export (tools/analyze/export_mcap.py, T-PHILVIZ-MCAP-EXPORT, 2026-11-03).
+
+`build_channels()` is exercised without the `mcap` package (channel set, per-frame counts, scored clock, derived values equal
+the scorer's, decision lanes, diagnostics, image stride, JSON safety). `write_mcap()` round-trip tests skip with a reason when
+`mcap` is not installed (`python3 -m pip install mcap`). Run: pytest tests/test_export_mcap.py -v
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import h5py
+import numpy as np
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "tools" / "analyze"))
+sys.path.insert(0, str(REPO_ROOT / "tools" / "debug_visualizer"))
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+
+import export_mcap as em  # noqa: E402
+from backend import scoring_frames as sf  # noqa: E402
+
+sys.path.insert(0, str(REPO_ROOT / "tests"))
+from test_philviz_invariant_lint import _write_synthetic  # noqa: E402  (clean two-direction synthetic recording)
+
+
+def _golden(track: str):
+    m = json.loads((REPO_ROOT / "tests" / "fixtures" / "golden_recordings.json").read_text())
+    rel = m["tracks"].get(track)
+    p = REPO_ROOT / rel if rel else None
+    return p if p and p.exists() else None
+
+
+def test_default_field_list_exists_on_a_golden() -> None:
+    p = _golden("hill_highway")
+    if p is None:
+        pytest.skip("hill_highway golden not on disk")
+    since_1017 = {"vehicle/max_steer_angle_deg_at_speed", "control/speed_owner_binding", "trajectory/reference_point_curvature",
+                  "trajectory/reference_point_curvature_preview", "control/reference_lookahead_owner_commit_phase_progress",
+                  "control/mpc_fallback_active", "vehicle/longitudinal_acceleration", "trajectory/target_speed", "trajectory/reference_x",
+                  "trajectory/lookahead_distance", "perception/confidence", "perception/lanes_detected", "perception/stale",
+                  "control/acc_accel_cmd_raw", "ground_truth/selected_lane_index", "ground_truth/ego_lane_index",
+                  "vehicle/acc_lead_speed_estimate_mps", "vehicle/lead_collision_detected"}
+    with h5py.File(p, "r") as f:
+        missing = [x for x in em.DEFAULT_FIELDS if x not in f and x not in since_1017]
+        assert not missing, f"allow-listed fields absent from the golden: {missing}"
+        fields = em.list_fields(f)
+        assert len(fields) >= 40 and all(x in em.DEFAULT_FIELDS for x in fields)
+        assert len(em.list_fields(f, all_fields=True)) > 400
+
+
+def test_channels_on_a_golden_match_the_scorer() -> None:
+    p = _golden("hill_highway")
+    if p is None:
+        pytest.skip("hill_highway golden not on disk")
+    with h5py.File(p, "r") as f:
+        b = em.build_channels(f, images=False, diagnostics=True, recording_path=p)
+        res = sf.resolve(f)
+    n = b["meta"]["n_frames"]
+    for topic in ("/vehicle", "/control", "/ground_truth", "/trajectory", "/decisions", "/derived"):
+        assert len(b["channels"][topic]["messages"]) == n, topic
+    ts = [m[0] for m in b["channels"]["/vehicle"]["messages"]]
+    assert ts == sorted(ts) and len(set(ts)) == n                                  # strictly increasing stamps
+    assert ts[-1] - ts[0] == pytest.approx((res["timestamps"][-1] - res["timestamps"][0]) * 1e9, abs=2)
+    scored = np.array([m[1]["lateral_error_scored_m"] for m in b["channels"]["/derived"]["messages"]], dtype=float)
+    labels = b["channels"]["/derived/labels"]["messages"][0][1]
+    assert float(np.sqrt(np.nanmean(scored ** 2))) == pytest.approx(labels["lateral_error"]["scored"]["rmse_m"], rel=1e-3)
+    assert labels["lateral_error"]["frame"] == "at_car" and b["meta"]["lateral_error_frame"] == "at_car"
+    assert len(b["channels"]["/diagnostics/invariants"]["messages"]) == 8
+    assert all(m[1]["steering_owner"] in {"lmpc", "lmpc_blend", "stanley", "stanley_low_speed", "pp_fallback"}
+               for m in b["channels"]["/decisions"]["messages"])
+    assert json.dumps([m[1] for m in b["channels"]["/control"]["messages"][:5]])      # JSON-safe (no NaN/bytes)
+
+
+def test_image_stride_caps_the_frame_rate() -> None:
+    p = _golden("hill_highway")
+    if p is None:
+        pytest.skip("hill_highway golden not on disk")
+    pytest.importorskip("cv2")
+    with h5py.File(p, "r") as f:
+        b = em.build_channels(f, images=True, diagnostics=False, max_image_hz=1.0)
+    span = (b["t_ns"][-1] - b["t_ns"][0]) / 1e9
+    n_img = len(b["channels"]["/camera/front"]["messages"])
+    assert 0 < n_img <= span * 1.0 + 2
+    first = b["channels"]["/camera/front"]["messages"][0][1]
+    assert first["format"] == "jpeg" and first["frame_id"] == "camera_front" and len(first["data"]) > 1000
+
+
+def test_synthetic_recording_exports_every_lane(tmp_path: Path) -> None:
+    p = tmp_path / "syn.h5"
+    _write_synthetic(p)
+    with h5py.File(p, "r") as f:
+        b = em.build_channels(f, images=False, diagnostics=False)
+    n = b["meta"]["n_frames"]
+    assert n == 900 and b["meta"]["clock_bumped"] == 0
+    lanes = b["channels"]["/decisions"]["messages"][0][1]
+    assert set(lanes) == {"steering_owner", "speed_owner", "radar_gate", "lane_source"}
+    assert lanes["speed_owner"] == "unrecorded" and lanes["lane_source"] == "unrecorded"
+    assert "/camera/front" not in b["channels"]
+
+
+def test_write_round_trip_needs_mcap(tmp_path: Path) -> None:
+    mcap = pytest.importorskip("mcap", reason="python3 -m pip install mcap")
+    from mcap.reader import make_reader
+    p = tmp_path / "syn.h5"
+    _write_synthetic(p)
+    out = tmp_path / "syn.mcap"
+    info = em.export(p, out, images=False, diagnostics=False)
+    assert out.exists() and info["messages"] >= 900 * 3
+    with out.open("rb") as fh:
+        r = make_reader(fh)
+        topics = {c.topic for c in r.get_summary().channels.values()}
+        assert {"/vehicle", "/control", "/decisions", "/derived", "/derived/labels"} <= topics
+        n_vehicle = sum(1 for _, ch, _ in r.iter_messages(topics=["/vehicle"]))
+        assert n_vehicle == 900
