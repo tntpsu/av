@@ -35,8 +35,13 @@ def test_runtime_config_snapshot_written_once(tmp_path: Path) -> None:
         assert "radar_range_offset_m" in snap["acc"] and "cutout_requires_no_lead" in snap["acc"]
         assert "a_lat_tracking_budget_g" in snap["trajectory"]["velocity_profiler"]
         assert "curve_cap_peak_lat_accel_g" in snap["trajectory"]["speed_governor"]
+        # 2026-11-03 (T-SNAPSHOT-STANLEY-ARM-KEY): the lateral arm is in the snapshot — the Stanley tight-curve routing
+        # and its κ boundary / speed caps — so an A/B on the promoted routing can be asserted from the recording.
+        regime = snap["control"]["regime"]
+        assert "stanley_tight_curve_routing" in regime and "mpc_max_map_curvature" in regime
+        assert regime["stanley_tight_curve_routing"] == cfg["control"]["regime"]["stanley_tight_curve_routing"]
         # scalar filter: no lists/dicts leak into these sections
-        for sec in (lon, snap["acc"], snap["trajectory"]["velocity_profiler"], snap["trajectory"]["speed_governor"]):
+        for sec in (lon, snap["acc"], snap["trajectory"]["velocity_profiler"], snap["trajectory"]["speed_governor"], regime):
             assert all(isinstance(v, (bool, int, float, str, type(None))) for v in sec.values())
 
 

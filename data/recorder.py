@@ -210,6 +210,13 @@ class DataRecorder:
             },
             "safety": {"max_speed": cfg_public.get("safety", {}).get("max_speed")},
             "control": {
+                # T-SNAPSHOT-STANLEY-ARM-KEY (2026-11-03): the regime block defines the lateral arm (Stanley tight-curve
+                # routing, κ boundary, speed caps). Without it an A/B on the PROMOTED routing could not assert its arm from
+                # the recording — found by backend/invariant_lint.py `snapshot_arm_keys` on every 11-03 recording.
+                "regime": {
+                    k: v for k, v in (cfg_public.get("control", {}).get("regime", {}) or {}).items()
+                    if isinstance(v, (bool, int, float, str, type(None)))
+                },
                 "lateral": {
                     k: v for k, v in (cfg_public.get("control", {}).get("lateral", {})).items()
                     if isinstance(v, (bool, int, float, str, type(None)))
