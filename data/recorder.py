@@ -1788,6 +1788,12 @@ class DataRecorder:
             dtype=np.float32
         )
         self.h5_file.create_dataset(
+            "control/longitudinal_accel_tracking_measured_mps2",
+            shape=(0,),
+            maxshape=max_shape,
+            dtype=np.float32
+        )
+        self.h5_file.create_dataset(
             "control/longitudinal_accel_cmd_smoothed",
             shape=(0,),
             maxshape=max_shape,
@@ -7902,6 +7908,7 @@ class DataRecorder:
         longitudinal_limiter_transition_active_list = []
         longitudinal_limiter_state_code_list = []
         longitudinal_accel_cmd_raw_list = []
+        longitudinal_accel_tracking_measured_mps2_list = []
         longitudinal_accel_cmd_smoothed_list = []
         longitudinal_acc_idm_floor_active_list = []
         longitudinal_acc_idm_floor_candidate_mps2_list = []
@@ -7929,6 +7936,10 @@ class DataRecorder:
             )
             longitudinal_accel_cmd_raw_list.append(
                 float(getattr(cc, 'longitudinal_accel_cmd_raw', 0.0) or 0.0)
+            )
+            _atm = getattr(cc, 'longitudinal_accel_tracking_measured_mps2', None)
+            longitudinal_accel_tracking_measured_mps2_list.append(
+                float(_atm) if _atm is not None else float('nan')
             )
             longitudinal_accel_cmd_smoothed_list.append(
                 float(getattr(cc, 'longitudinal_accel_cmd_smoothed', 0.0) or 0.0)
@@ -9403,6 +9414,7 @@ class DataRecorder:
                        "longitudinal_limiter_transition_active",
                        "longitudinal_limiter_state_code",
                        "longitudinal_accel_cmd_raw",
+                       "longitudinal_accel_tracking_measured_mps2",
                        "longitudinal_accel_cmd_smoothed",
                        "longitudinal_acc_idm_floor_active",
                        "longitudinal_acc_idm_floor_candidate_mps2",
@@ -9791,6 +9803,9 @@ class DataRecorder:
             )
             self.h5_file["control/longitudinal_accel_cmd_raw"][current_size:] = (
                 longitudinal_accel_cmd_raw_list
+            )
+            self.h5_file["control/longitudinal_accel_tracking_measured_mps2"][current_size:] = (
+                longitudinal_accel_tracking_measured_mps2_list
             )
             self.h5_file["control/longitudinal_accel_cmd_smoothed"][current_size:] = (
                 longitudinal_accel_cmd_smoothed_list

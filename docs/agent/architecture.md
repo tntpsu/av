@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-04 (Longitudinal actuator contract — Unity brake as a deceleration request; 11-03: LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
+**Last updated:** 2026-11-05 (Longitudinal inner loop — one acceleration estimate, measured-jerk cap retired; 11-04: Longitudinal actuator contract — Unity brake as a deceleration request; 11-03: LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
 
 ---
 
@@ -630,6 +630,45 @@ a2, g2, h5, hill, mixed, hairpin, highway_65, sweeping): see `docs/agent/tasks.m
 Follow-ups: T-LONG-BRAKE-GAIN-CONTRACT (the controller's `max_decel` 2.4 vs the plant's 5.0 — a ×2.1 linear over-delivery,
 to be A/B'd on its own), T-ACC-HARNESS-REAL-DT (re-identify both anchors at the real frame period now that the brake is
 linear), the hairpin low-speed exception (−0.8 at brake 0.02, 4 m/s, on the legacy player — unexplained).
+
+## Longitudinal inner loop — one acceleration estimate; measured-jerk cap retired (2026-11-04, T-ACC-G2-APPROACH-AUTHORITY-UNMASKED)
+
+The longitudinal path is two-layer: an upper law (the velocity profile on lateral tracks, IDM when a lead is followed — routed as
+`reference_accel` by orchestrator.py ~L8740) emits a desired acceleration, and `LongitudinalController.compute_control`'s
+**accel-tracking PID** (`accel_pid_kp/ki/kd` 0.5/0.02/0.02, `accel_tracking_enabled`) corrects the request by
+`kp·(reference_accel − measured_accel)` before the grade feed-forward, the ±(max_decel + |g sin θ|) clamp, the 0.86 target EMA and
+the command-side jerk limiter (`max_jerk_min/max`, per second). `brake = |a| / effective_max_decel` is the inverse actuator model.
+
+**Measurement contract.** `measured_accel_for_pid` is a difference quotient of ONE filter's consecutive values — the
+`speed_smoothing_alpha` (0.3) EMA of speed, lag 0.43 frame (`accel_tracking_measured_accel_source: same_filter`). From 25a8226
+(2026-02-10) to 2026-11-04 it was `(this frame's 0.3-EMA speed − LAST frame's 0.8-EMA jerk-filter speed) / dt`: two differently
+lagged copies of the same signal, equal to a·(lag_slow + 1 − lag_fast) ≈ **4.6·a** at any frame rate (measured 3.98 on the G2
+approach, 2.96 in free flow). With kp 0.5 the loop pushed back +1.9 m/s² against its own braking (IDM −5.1, PID saw −8.8), delivered
+≈ 45 % of any reference, and — with the +0.88 grade FF — went POSITIVE while the lead was still braking (throttle toward a
+decelerating lead). The defect ran on every track from 2026-10-09, when T-ACC-OVERLAY-STACK removed the ACC overlays'
+`accel_tracking_enabled: false`; the wheel lock (T-ACC-BRAKE-ACTUATOR-SATURATION) hid it on G2 until the brake became
+proportional (Unity TTC 2.10 → 1.56). The harness production-config strict xfail of 2026-09-22 had said so all along; its reason
+blamed the plant (T-ACC-HARNESS-ACCEL-TRACKING-PLANT) — the plant was innocent. `cross_filter_legacy` keeps the old formula bit-exact
+as the kill-switch. The value the loop compared against is recorded every frame as
+`control/longitudinal_accel_tracking_measured_mps2`; `invariant_lint.check_accel_tracking_measurement` WARNs when its p50 ratio to the
+unity_time-derived acceleration leaves 0.5–1.6 over |a| > 1 m/s² (stops read 0.96–1.08, steady following 0.75–0.80; legacy ≈ 4.6).
+
+**Measured-jerk cap retired (`measured_jerk_cap_enabled: false`).** The post-hoc scaling of brake/throttle by `max_jerk / |measured
+jerk|` (max_jerk 0.7) read a second difference of speed on the loop clock — |jerk| p50 9 m/s³, p95 50+ — and fired on 42–45 % of
+frames; the overspeed floor (`overspeed_brake_max` 0.18 → `accel_cmd_raw` −0.432, the −0.43 of the 2026-04 probe) caught the slashed
+brake and the 0.05/frame brake rate limit averaged a 0.96 ↔ 0.18 chattering command down to 0.2–0.4. Only visible at Unity's real
+50 ms frame (the harness's 77 ms base has 2.4× less jerk noise): with the inner loop fixed alone Unity G2 gave 1.57 / 2.03 / 2.29;
+with the cap retired 2.29 / 2.30 / 2.28. Comfort authority is the command-side limiter; `true` restores the cap and the jerk cooldown
+it armed (both legacy mechanisms stay pinned by `TestFlatGroundJerkCooldownPin` with `LEGACY_LON`).
+
+**Why TTC moved the way it did.** A stop ending at gap s0 under deceleration a has TTC_min = √(2·s0/a): LATE, HARD braking lowers
+TTC; EARLY, gentle braking raises it. Delivering IDM's early demand (−0.6 … −2 while the lead brakes) is what restored the margin —
+peak deceleration went DOWN (3.1 → 2.6 m/s² in the harness) while TTC went up. Raising `max_decel` (3.5 / 5.0) gives TTC 1.5 and
+e-stops. **Detection:** `acc_pipeline_analysis.py` card 7 (delivered/IDM while IDM ≤ −1 m/s² — legacy 0.51, fixed 0.85–0.89;
+UNDER_DELIVERED is the first thing to read on any TTC verdict), the lint check above, issue types `inner_loop_measurement_mismatch` /
+`throttle_into_decelerating_lead`, triage pattern `accel_tracking_measurement_mismatch`, layer flag `throttle_into_lead`; the harness
+runs these scenarios with `UNITY_NOISE` at `dt=0.05` (`TestMeasuredJerkCap`). Follow-ups: T-LONG-GRADE-FF-RECAL (1.8 vs physical
+1.0 under the deceleration-request plant), the measured-ACCEL cap (not load-bearing, still noise-driven), T-ACC-EQ-BIAS re-measure.
 
 ## Speed owner (2026-10-18, T-SPEED-OWNER-CONSOLIDATION P2)
 

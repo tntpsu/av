@@ -214,6 +214,13 @@ class LayerHealthAnalyzer:
         if self._brake_step_at(f, i):
             flags.append("brake_step_response")
 
+        # Throttle while IDM asks to brake (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED, 2026-11-04): the accel-tracking inner loop
+        # pushing back against a braking demand. Flag only — the triage pattern names the cause.
+        if (self._scalar(f, "vehicle/acc_active", i, default=0.0) > 0.5
+                and self._scalar(f, "vehicle/acc_idm_accel_mps2", i, default=0.0) < -0.5
+                and self._scalar(f, "control/throttle", i, default=0.0) > 0.02):
+            flags.append("throttle_into_lead")
+
         # Steering jerk limiter active (weight 0.10)
         steer_jerk_active = bool(self._scalar(f, "control/steering_jerk_limited_active",
                                               i, default=0))

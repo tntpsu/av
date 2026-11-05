@@ -726,3 +726,45 @@ def test_detects_plant_actuator_nonlinearity_once_per_brake_onset(tmp_path: Path
 
     prop = tmp_path / "prop.h5"; write(prop, False)
     assert not [i for i in detect_issues(prop).get("issues", []) if i.get("type") == "plant_actuator_nonlinearity"]
+
+
+def test_detects_inner_loop_mismatch_and_throttle_into_decelerating_lead(tmp_path: Path) -> None:
+    """T-ACC-G2-APPROACH-AUTHORITY-UNMASKED (2026-11-04): one issue per run where the accel-tracking PID's recorded
+    acceleration is > 2.5× the truth, one per onset of throttle while IDM asks ≥ 1 m/s² of braking; the latter is attributed
+    to the push-back only when the mismatch is present."""
+    def write(path: Path, ratio: float) -> None:
+        n = 300; dt = 0.05
+        t = np.arange(n) * dt
+        a = np.zeros(n); a[100:160] = -2.0
+        v = (10.0 + np.cumsum(a) * dt).astype(np.float32)
+        idm = np.full(n, 0.5, dtype=np.float32); idm[20:40] = -1.5; idm[100:170] = -3.0; idm[200:220] = -1.5
+        throttle = np.zeros(n, dtype=np.float32); throttle[20:40] = 0.08; throttle[200:220] = 0.08
+        with h5py.File(path, "w") as f:
+            f.create_dataset("vehicle/timestamps", data=t)
+            f.create_dataset("vehicle/unity_time", data=t)
+            f.create_dataset("vehicle/speed", data=v)
+            f.create_dataset("vehicle/acc_active", data=np.ones(n, dtype=np.float32))
+            f.create_dataset("vehicle/acc_idm_accel_mps2", data=idm)
+            f.create_dataset("control/longitudinal_accel_tracking_measured_mps2", data=(np.gradient(v.astype(float), t) * ratio).astype(np.float32))
+            f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/lateral_error", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/throttle", data=throttle)
+            f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("perception/confidence", data=np.ones(n, dtype=np.float32))
+            f.create_dataset("perception/num_lanes_detected", data=np.full(n, 2, dtype=np.int8))
+            f.create_dataset("perception/left_lane_line_x", data=np.zeros(n, dtype=np.float32))
+
+    bad = tmp_path / "bad.h5"; write(bad, 4.6)
+    issues = detect_issues(bad).get("issues", [])
+    mism = [i for i in issues if i.get("type") == "inner_loop_measurement_mismatch"]
+    assert len(mism) == 1 and 95 <= mism[0]["frame"] <= 105 and mism[0]["root_cause"] == "accel_tracking_cross_filter_measurement", mism
+    assert 4.0 <= mism[0]["fields"]["ratio_p50"] <= 5.2
+    thr = [i for i in issues if i.get("type") == "throttle_into_decelerating_lead"]
+    assert [i["frame"] for i in thr] == [20, 200] and all(i["root_cause"] == "accel_tracking_push_back" for i in thr), thr
+
+    good = tmp_path / "good.h5"; write(good, 1.0)
+    issues = detect_issues(good).get("issues", [])
+    assert not [i for i in issues if i.get("type") == "inner_loop_measurement_mismatch"]
+    thr = [i for i in issues if i.get("type") == "throttle_into_decelerating_lead"]
+    assert [i["frame"] for i in thr] == [20, 200] and all(i["root_cause"] == "unexplained" for i in thr), thr
+

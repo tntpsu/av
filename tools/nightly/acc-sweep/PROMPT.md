@@ -371,14 +371,18 @@ memory `feedback_nightly_retro_proposes_into_void`.
   used to lock the wheels at ANY input below 9 m/s (a step to −5 m/s²); the player rebuilt on 2026-11-04
   evening applies brake·5 m/s² proportionally. Consequences you will see: **H6 WARN is gone** (LongC 100,
   jerk ~2.2 on three runs — treat an H6 jerk breach as a REAL regression again); **G1 Control 96 → 100**;
-  **G2 TTC reads 1.5–1.9 s (gate 2.0)** and **H5 TTC ~2.2 (was 2.8)** — the wheel lock had been supplying
-  that margin; the harness predicted 1.57 (`test_g2_ttc_min_meets_gate_production`, strict xfail since
-  09-22). G2 TTC < 2.0 with 0 collisions / 0 e-stops is **known, NAMED — T-ACC-G2-APPROACH-AUTHORITY-UNMASKED
-  (controller fix pending)**: report it as FAIL-known-named, do not tune IDM / `max_decel` / jerk limits and do
-  not touch `brakeAsDecelRequest`. Confirm the arm on every fresh recording first: `python3
+  the wheel lock had been supplying G2's and H5's TTC margin (G2 1.5–1.9 for a few hours on 11-04 evening).
+  **Fixed 2026-11-05 (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED, LANDED):** the accel-tracking inner loop read ≈ 4.6× the
+  true acceleration (`accel_tracking_measured_accel_source: same_filter` fixes it) and the measured-jerk brake cap
+  (`measured_jerk_cap_enabled: false`) slashed the brake on 42–45 % of frames — Unity G2 TTC 2.29 / 2.30 / 2.28, H5
+  3.26. **A G2 or H5 TTC < 2.0 is a REAL regression again.** Before any TTC verdict run `python3
+  tools/analyze/acc_pipeline_analysis.py --file <rec>` and read card 7 (IDM DEMAND DELIVERY): UNDER_DELIVERED or an
+  inner-loop measurement WARN names the controller, not IDM — do not tune IDM / `max_decel` / jerk limits and do
+  not touch `brakeAsDecelRequest`. Both arm keys are in the snapshot (`snapshot_arm_keys` lint). Confirm the brake arm on
+  every fresh recording too: `python3
   tools/analyze/brake_actuator_map.py <rec>` prints `[deceleration-request arm]`; `[ALL ZERO — legacy
   wheel-torque arm]` means the player was not rebuilt — say so instead of scoring. Never compare H5/H6/G1/G2
-  LongitudinalComfort or TTC across the 2026-11-04 rebuild.
+  LongitudinalComfort or TTC across the 2026-11-04 rebuild, nor any ACC TTC / approach number across 2026-11-05.
 - **Composite scores dropped 5–10 pts on Night-59 with all 14 gates PASS — scorer artefacts, not a
   regression (2026-10-10 analysis in tasks.md T-ACC-OVERLAY-STACK):** Tracking uses FULL-RUN gap RMSE,
   so a 90–120 s run scores lower than a 200 s run of identical driving (startup transient diluted

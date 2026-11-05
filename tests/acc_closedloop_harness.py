@@ -47,6 +47,14 @@ adds +0.88 m/s² of feedforward against a −0.49 m/s² physical load — a stan
 +0.39 m/s² propulsive bias.  That is preserved here deliberately; it is part of
 the system under test.
 
+G2 anchor, production config (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED, 2026-11-04): with
+``UNITY_NOISE`` the harness gives TTC 2.02 / 1.70 / 1.59 on the legacy-map / linear /
+deceleration-request plants under the 2026-02-10 accel-tracking measurement — Unity gave
+2.10 (wheel lock) → 1.94 / 1.56 (deceleration request). The strict xfail that blamed the
+plant for this since 09-22 was wrong: the controller's inner loop read ≈ 4.6× the true
+acceleration. With ``accel_tracking_measured_accel_source: same_filter`` the same runs
+give 2.42 / 2.23 / 2.15 and the h6 following speed std drops 0.07 → 0.02.
+
 The per-frame trace uses the HDF5 field names (``acc_state_code``,
 ``radar_fwd_distance_m``, ``target_speed_final`` …) so a harness run can be
 compared column-for-column against a real recording.
@@ -93,6 +101,10 @@ G_MPS2 = 9.81
 # RADAR_RANGE_OFFSET_MEASURED_M)`` models the real sensor; the default 0.0 keeps
 # the idealised bumper-gap radar the earlier tests were written against.
 RADAR_RANGE_OFFSET_MEASURED_M = 4.43
+# Unity-like sensor noise for the controllers: AVBridge.cs radarDistanceNoiseSigma 0.15 m / radarRateNoiseSigma
+# 0.05 m/s; measured per-frame speed noise 0.02–0.03 m/s. Needed to see the measured-jerk brake cap fire the way
+# it does in recordings (37–40 % of approach frames on G2; the noise-free loop gives 0–35 %).
+UNITY_NOISE = dict(speed_noise_sigma_mps=0.03, radar_noise_sigma_m=0.15, radar_rate_noise_sigma_mps=0.05)
 COLLISION_OVERRIDE_RANGE_M = 0.1      # AVBridge.cs:3070 — what the radar reports on contact
 
 _ACC_OWNER_INACTIVE_STATES = {"", "FREE_FLOW", "DETECTION_LOSS", "CUTOUT"}

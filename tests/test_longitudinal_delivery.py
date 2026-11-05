@@ -1,0 +1,78 @@
+"""tools/longitudinal_delivery.py — IDM demand delivery and the inner-loop measurement contract (2026-11-04)."""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools import longitudinal_delivery as ld  # noqa: E402
+
+DT = 0.05
+
+
+def _stop(n=120, idm=-3.0, delivered=1.0, throttle_on=False, pid_ratio=None, v0=20.0):   # 20 → 2 m/s: never stops (a stopped car delivers nothing)
+    """Ego braking at `delivered`·|idm| while IDM asks `idm`; optional throttle and an inner-loop field at `pid_ratio`× the truth."""
+    t = np.arange(n) * DT
+    a = np.full(n, idm * delivered)
+    v = np.maximum(0.0, v0 + np.cumsum(a) * DT)
+    idm_arr = np.full(n, idm)
+    thr = np.full(n, 0.10 if throttle_on else 0.0)
+    pid = None if pid_ratio is None else np.gradient(v, t) * pid_ratio
+    return v, t, idm_arr, thr, pid
+
+
+def test_delivery_ok_when_the_demand_is_met():
+    v, t, idm, thr, _ = _stop()
+    d = ld.idm_delivery(v, t, idm, acc_active=np.ones_like(v), throttle=thr, brake=np.full_like(v, 0.5), accel_cmd_raw=np.full_like(v, -2.0))
+    assert d["verdict"] == "ok" and 0.9 <= d["delivered_ratio_p50"] <= 1.1 and d["throttle_frac"] == 0.0 and d["pinned_frac"] == 0.0
+
+
+def test_under_delivery_and_throttle_are_named():
+    v, t, idm, thr, _ = _stop(delivered=0.4, throttle_on=True)
+    d = ld.idm_delivery(v, t, idm, acc_active=np.ones_like(v), throttle=thr, brake=np.zeros_like(v), accel_cmd_raw=np.full_like(v, -0.432))
+    assert d["verdict"] == "under_delivered" and d["delivered_ratio_p50"] < 0.5
+    assert d["throttle_frac"] == 1.0 and d["brake_zero_frac"] == 1.0 and d["pinned_frac"] == 1.0
+    assert "UNDER_DELIVERED" in d["summary"]
+
+
+def test_delivery_not_exercised_below_the_threshold():
+    v, t, idm, thr, _ = _stop(idm=-0.6)          # IDM above the −1.0 braking threshold → not counted
+    assert ld.idm_delivery(v, t, idm, throttle=thr)["verdict"] == "not_exercised"
+    assert ld.idm_delivery(v[:10], t[:10], idm[:10])["verdict"] == "not_exercised"
+
+
+@pytest.mark.parametrize("ratio,verdict", [(1.0, "ok"), (4.6, "mismatch"), (0.3, "mismatch")])
+def test_measurement_ratio_verdicts(ratio, verdict):
+    v, t, _, _, pid = _stop(pid_ratio=ratio)
+    m = ld.measurement_ratio(pid, v, t)
+    assert m["verdict"] == verdict, m
+    assert abs(m["ratio_p50"] - ratio) < 0.15 * ratio
+
+
+def test_measurement_absent_and_not_exercised():
+    v, t, _, _, _ = _stop()
+    assert ld.measurement_ratio(None, v, t)["verdict"] == "absent"
+    assert ld.measurement_ratio(np.full_like(v, np.nan), v, t)["verdict"] == "absent"
+    flat_v = np.full(200, 8.0); flat_t = np.arange(200) * DT
+    assert ld.measurement_ratio(np.zeros(200), flat_v, flat_t)["verdict"] == "not_exercised"
+
+
+def test_mismatch_runs_find_the_inflated_segment():
+    n = 300; t = np.arange(n) * DT
+    a = np.zeros(n); a[100:160] = -2.0
+    v = 10.0 + np.cumsum(a) * DT
+    pid = np.gradient(v, t) * 4.6
+    runs = ld.mismatch_runs(pid, v, t)
+    assert len(runs) == 1 and 95 <= runs[0][0] <= 105 and 150 <= runs[0][1] <= 165, runs
+    assert ld.mismatch_runs(np.gradient(v, t), v, t) == []
+
+
+def test_throttle_into_lead_onsets_are_rising_edges():
+    n = 100
+    thr = np.zeros(n); thr[10:20] = 0.1; thr[50:60] = 0.1; thr[80:90] = 0.1
+    idm = np.full(n, -1.5); idm[80:90] = -0.2                 # third episode: IDM not braking → not an onset
+    act = np.ones(n)
+    assert list(ld.throttle_into_lead_onsets(thr, idm, act)) == [10, 50]
+    act[50:60] = 0.0                                           # ACC inactive → not counted
+    assert list(ld.throttle_into_lead_onsets(thr, idm, act)) == [10]

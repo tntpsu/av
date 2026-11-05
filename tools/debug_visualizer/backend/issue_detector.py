@@ -3935,6 +3935,54 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                 except Exception as _bexc:  # report, never hide (feedback_diagnostic_backend_swallowed_exceptions)
                     logger.warning("plant_actuator_nonlinearity detector failed: %r", _bexc)
 
+            # ── Inner-loop measurement mismatch / throttle into a decelerating lead ───────────────────────
+            # (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED, 2026-11-04). The accel-tracking PID read ≈ 4.6× the true acceleration and
+            # pushed back against its own braking; the visible symptom is throttle while IDM asks to brake.
+            if 'vehicle/speed' in f and 'vehicle/acc_idm_accel_mps2' in f and 'vehicle/acc_active' in f:
+                try:
+                    from tools.longitudinal_delivery import mismatch_runs, throttle_into_lead_onsets, smoothed_accel
+                except ImportError:  # pragma: no cover
+                    from longitudinal_delivery import mismatch_runs, throttle_into_lead_onsets, smoothed_accel  # type: ignore
+                try:
+                    _tkey = next((k for k in ('vehicle/unity_time', 'vehicle/timestamps', 'vehicle/timestamp') if k in f), None)
+                    if _tkey is not None:
+                        _spd = np.array(f['vehicle/speed'][:num_frames], dtype=float)
+                        _tm = np.array(f[_tkey][:num_frames], dtype=float)
+                        _idm = np.array(f['vehicle/acc_idm_accel_mps2'][:num_frames], dtype=float)
+                        _act = np.array(f['vehicle/acc_active'][:num_frames], dtype=float)
+                        _thr = np.array(f['control/throttle'][:num_frames], dtype=float) if 'control/throttle' in f else None
+                        _pm = (np.array(f['control/longitudinal_accel_tracking_measured_mps2'][:num_frames], dtype=float)
+                               if 'control/longitudinal_accel_tracking_measured_mps2' in f else None)
+                        _runs = mismatch_runs(_pm, _spd, _tm) if _pm is not None else []
+                        _acc = smoothed_accel(_spd, _tm)
+                        for _s0, _e0 in _runs:
+                            _sel = slice(_s0, _e0 + 1)
+                            _ratio = float(np.median(_pm[_sel] / _acc[_sel]))
+                            issues.append({
+                                "frame": int(_s0), "end_frame": int(_e0),
+                                "type": "inner_loop_measurement_mismatch",
+                                "severity": "warning",
+                                "description": (f"Accel-tracking PID measured {_ratio:.1f}× the true acceleration for {_e0 - _s0 + 1} frames "
+                                                f"(cross-filter formula ≈ 4.6×). The inner loop fights its own braking — "
+                                                f"accel_tracking_measured_accel_source, not the gains. T-ACC-G2-APPROACH-AUTHORITY-UNMASKED."),
+                                "fields": {"ratio_p50": _ratio, "frames": int(_e0 - _s0 + 1)},
+                                "root_cause": "accel_tracking_cross_filter_measurement",
+                            })
+                        if _thr is not None:
+                            for _fr in throttle_into_lead_onsets(_thr, _idm, _act):
+                                _fr = int(_fr)
+                                issues.append({
+                                    "frame": _fr,
+                                    "type": "throttle_into_decelerating_lead",
+                                    "severity": "warning",
+                                    "description": (f"Throttle {float(_thr[_fr]):.2f} while IDM asks {float(_idm[_fr]):.2f} m/s² at "
+                                                    f"{float(_spd[_fr]):.1f} m/s — the stack accelerates toward a braking lead."),
+                                    "fields": {"throttle": float(_thr[_fr]), "idm_accel_mps2": float(_idm[_fr]), "speed_mps": float(_spd[_fr])},
+                                    "root_cause": "accel_tracking_push_back" if _runs else "unexplained",
+                                })
+                except Exception as _lexc:  # report, never hide
+                    logger.warning("inner_loop_measurement detector failed: %r", _lexc)
+
             # ── Inter-frame extrapolation issues ────────────────────────────────
             if 'control/interframe_active' in f:
                 if_active_raw = np.array(f['control/interframe_active'][:num_frames], dtype=float)

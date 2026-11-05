@@ -787,5 +787,24 @@
     "prevention": "Identify an actuator map across its whole input range (not at one operating point) before fitting a plant or tuning a controller on it; a per-recording actuator contract check (lint brake_gain_by_speed) and a hotspot label that compares command to delivered decel; list the harness's production-config strict xfails before any plant change - they are the forecast of what the old plant was masking",
     "detection_method": "/diagnose highway_h6_close_gap (uniform-grid jerk gate exposed the cycle) -> position-derived speed -> brake-input vs delivered-decel map over 23 recordings -> harness MeasuredBrakeMapPlant reproducer",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-05",
+    "commit_summary": "fix(control): accel-tracking inner loop reads one acceleration estimate (was a cross-filter difference \u2248 4.6\u00d7 the truth); measured-jerk brake cap retired behind a kill-switch (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED)",
+    "issue": "LongitudinalController's accel-tracking PID compared reference_accel against (this frame's 0.3-EMA speed \u2212 last frame's 0.8-EMA speed)/dt = a\u00b7(lag_slow+1\u2212lag_fast) \u2248 4.6\u00b7a since 2026-02-10; the loop pushed back +1.9 m/s\u00b2 against its own braking, delivered \u2248 45 % of any reference and throttled toward a decelerating lead. A second limiter, the measured-jerk brake cap (max_jerk 0.7 vs a frame-jittered second difference, |jerk| p50 9 m/s\u00b3), fired on 42\u201345 % of frames and the 0.05/frame brake rate limit averaged the chattering brake to 0.2\u20130.4. hill_g2 TTC 1.57 once the wheel lock stopped supplying the margin; H5 2.17.",
+    "deduction_eliminated": "G2 TTC-min gate FAIL (ACC composite Safety \u221210; nightly FAIL-known-named) and H5 margin: Unity G2 TTC 1.57 \u2192 2.29/2.30/2.28, H5 2.17 \u2192 3.26; harness (real dt, Unity noise) 1.58 \u2192 2.22 / 2.47 \u2192 3.26",
+    "tracks_affected": [
+      "hill_g2_stop_on_grade",
+      "highway_h5_stop_go",
+      "highway_h6_close_gap",
+      "hill_g1_grade_following",
+      "all tracks (the inner loop runs on every frame)"
+    ],
+    "root_cause": "A derivative formed from two differently filtered copies of one signal is scaled by their lag difference, not an acceleration; and a post-hoc cap on a measured second difference at the loop's jittery cadence is noise-driven. Both hid behind the WheelCollider brake lock (T-ACC-BRAKE-ACTUATOR-SATURATION) on G2 and behind the ACC overlays' accel_tracking_enabled=false until 2026-10-09. The 2026-09-22 production-config strict xfail reported it and was blamed on the plant.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Record every controller-internal rate the loop acts on and lint it against the unity_time-derived truth (control/longitudinal_accel_tracking_measured_mps2, invariant_lint.check_accel_tracking_measurement); derivatives come from ONE filter's consecutive values; comfort limits act on the command, not on measured jerk; run the harness at the recording's dt with its noise (UNITY_NOISE, dt=0.05) before trusting a limiter is harmless; read a strict xfail's assertion before writing its reason; acc_pipeline_analysis card 7 (IDM demand delivery) on every TTC verdict.",
+    "detection_method": "harness counterfactual grid (tests/acc_closedloop_harness.py, production config, three plants) after 4378d8e unmasked it; instrumented LongitudinalController probe measured PID-input/true accel 3.98; Unity A/B 3+1+1+1+1+1 ACC runs + 6 lateral with the arm asserted from the snapshot key and the recorded measurement ratio",
+    "detection_delay_iterations": 1
   }
 ]

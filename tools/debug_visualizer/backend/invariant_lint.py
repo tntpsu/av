@@ -56,6 +56,8 @@ BRAKE_TORQUE = "vehicle/brake_torque"                             # brakeInput·
 BRAKE_CMD = "control/brake"
 THROTTLE_CMD = "control/throttle"
 BRAKE_APPLIED = "vehicle/brake_accel_applied_mps2"                 # ≤ 0, since 2026-11-04; 0 on a legacy player
+STANLEY_ACTIVE = "control/stanley_active"                          # 1 on frames the Stanley tight-curve law wrote (since 2026-10-16)
+PID_MEASURED = "control/longitudinal_accel_tracking_measured_mps2"  # what the accel-tracking PID compared against; since 2026-11-04
 
 CURVATURE_MIN_ABS = 0.0025           # below this the sign of a curvature is noise (sweeping R300 = 0.0033)
 STEER_MIN_ABS = 0.05                 # normalized; arc-following commands, not small corrections (weave on a one-direction track)
@@ -78,6 +80,8 @@ ARM_KEYS = (
     "trajectory.mpc.mpc_interframe_curvature_source",
     "trajectory.mpc.mpc_plant_gain_model",
     "control.regime.stanley_tight_curve_routing",
+    "control.longitudinal.accel_tracking_measured_accel_source",
+    "control.longitudinal.measured_jerk_cap_enabled",
 )
 
 # Fields that must vary on any drive; a constant one is a recorder zero-fill (feedback_recorder_six_location_resize_list).
@@ -255,8 +259,12 @@ def _declared_max_steer_deg(v: np.ndarray) -> np.ndarray:
 
 def check_steer_gain_by_speed(f: h5py.File) -> Dict[str, Any]:
     """|actual wheel angle| / |commanded angle| per speed bin: within a plausible band, same sign in every bin, and
-    the bins agree. The stack once normalised by a fixed 30° while Unity's limit fell to 16° at 12 m/s (898606a)."""
-    fid, title, ref = "steer_gain_by_speed", "Actual/commanded steer ratio is one gain across speed bins", "898606a (2026-10-17); 7dc39b7 radians (2026-10-16)"
+    the bins agree — PER STEERING LAW. Since 2026-10-16 tight curves (map κ ≥ 0.015) run Stanley (gain ≈ 0.95–1.0 through
+    the radians_speed_map interface) and the rest LMPC (≈ 0.57–0.78); on mixed_radius the 6–8 m/s bin is Stanley and the
+    10–12 bin LMPC, so a cross-law spread is the design, not a normalisation defect (the 11-03 run sat at 1.49, the 11-05
+    run at 1.71). Bins are grouped by `control/stanley_active` when it is recorded. The stack once normalised by a fixed
+    30° while Unity's limit fell to 16° at 12 m/s (898606a) — that defect shows as a spread WITHIN one law."""
+    fid, title, ref = "steer_gain_by_speed", "Actual/commanded steer ratio is one gain across speed bins (per steering law)", "898606a (2026-10-17); 7dc39b7 radians (2026-10-16); T-LINT-STEER-GAIN-BY-CONTROLLER (2026-11-05)"
     act, inp, v = _arr(f, STEER_ACTUAL_DEG), _arr(f, STEER_INPUT), _arr(f, SPEED)
     if act is None or inp is None or v is None:
         return _skip(fid, title, [k for k, a in ((STEER_ACTUAL_DEG, act), (STEER_INPUT, inp), (SPEED, v)) if a is None], ref)
@@ -270,15 +278,21 @@ def check_steer_gain_by_speed(f: h5py.File) -> Dict[str, Any]:
         mx = np.where(np.isfinite(mx), mx, _declared_max_steer_deg(v))
     cmd_deg = inp * mx
     base = np.isfinite(act) & np.isfinite(cmd_deg) & (np.abs(cmd_deg) > STEER_CMD_MIN_DEG)
+    stanley = _arr(f, STANLEY_ACTIVE)
+    laws: List[Tuple[str, np.ndarray]] = [("all", np.ones(n, dtype=bool))]
+    if stanley is not None and np.isfinite(stanley[:n]).any():
+        st = np.nan_to_num(stanley[:n]) > 0.5
+        laws = [("lmpc_pp", ~st), ("stanley", st)]
     bins: List[Dict[str, Any]] = []
-    for lo in range(0, 20, 2):
-        b = base & (v >= lo) & (v < lo + 2)
-        if b.sum() >= STEER_BIN_MIN_FRAMES:
-            # least-squares gain through the origin (weights large commands; actuator lag averages out over a bin)
-            slope = float(np.sum(act[b] * cmd_deg[b]) / np.sum(cmd_deg[b] ** 2))
-            bins.append({"speed_mps": [lo, lo + 2], "n": int(b.sum()), "gain": slope,
-                         "ratio_median": float(np.median(act[b] / cmd_deg[b])),
-                         "frac_opposite_sign": float(np.mean(np.sign(act[b]) == -np.sign(cmd_deg[b])))})
+    for law, lm in laws:
+        for lo in range(0, 20, 2):
+            b = base & lm & (v >= lo) & (v < lo + 2)
+            if b.sum() >= STEER_BIN_MIN_FRAMES:
+                # least-squares gain through the origin (weights large commands; actuator lag averages out over a bin)
+                slope = float(np.sum(act[b] * cmd_deg[b]) / np.sum(cmd_deg[b] ** 2))
+                bins.append({"law": law, "speed_mps": [lo, lo + 2], "n": int(b.sum()), "gain": slope,
+                             "ratio_median": float(np.median(act[b] / cmd_deg[b])),
+                             "frac_opposite_sign": float(np.mean(np.sign(act[b]) == -np.sign(cmd_deg[b])))})
     if not bins:
         return _finding(fid, title, "SKIP", f"no speed bin with >= {STEER_BIN_MIN_FRAMES} frames above {STEER_CMD_MIN_DEG} deg", fields=[STEER_ACTUAL_DEG, STEER_INPUT, SPEED], motivated_by=ref)
     mags = np.array([abs(b["gain"]) for b in bins])
@@ -288,15 +302,19 @@ def check_steer_gain_by_speed(f: h5py.File) -> Dict[str, Any]:
         problems.append("sign of the ratio differs between speed bins")
     if (mags < STEER_GAIN_RANGE[0]).any() or (mags > STEER_GAIN_RANGE[1]).any():
         problems.append(f"|gain| outside {STEER_GAIN_RANGE} in some bin (units/normalisation defect)")
-    spread = float(mags.max() / max(mags.min(), 1e-9))
-    if len(bins) >= 2 and spread > STEER_GAIN_BIN_SPREAD:
-        problems.append(f"bin spread {spread:.2f} > {STEER_GAIN_BIN_SPREAD}: the command is normalised by a speed-INdependent max")
+    spread = 1.0
+    for law in dict.fromkeys(b["law"] for b in bins):
+        lm = np.array([abs(b["gain"]) for b in bins if b["law"] == law])
+        if len(lm) >= 2:
+            spread = max(spread, float(lm.max() / max(lm.min(), 1e-9)))
+    if spread > STEER_GAIN_BIN_SPREAD:
+        problems.append(f"bin spread {spread:.2f} > {STEER_GAIN_BIN_SPREAD} within one steering law: the command is normalised by a speed-INdependent max")
     sev = "PASS" if not problems else "FAIL"
-    summary = ", ".join(f"{b['speed_mps'][0]}-{b['speed_mps'][1]} m/s gain {b['gain']:+.2f} (n={b['n']})" for b in bins)
+    summary = ", ".join(f"{(b['law'] + ' ') if b['law'] != 'all' else ''}{b['speed_mps'][0]}-{b['speed_mps'][1]} m/s gain {b['gain']:+.2f} (n={b['n']})" for b in bins)
     return _finding(fid, title, sev, f"[{source}] " + summary + ("" if not problems else "; " + "; ".join(problems)),
                     value={"bins": bins, "spread": spread, "map_source": source},
                     threshold=f"|gain| in {STEER_GAIN_RANGE}, bin spread <= {STEER_GAIN_BIN_SPREAD}, one sign",
-                    fields=[STEER_ACTUAL_DEG, STEER_INPUT, SPEED, MAX_STEER_DEG_AT_SPEED], motivated_by=ref)
+                    fields=[STEER_ACTUAL_DEG, STEER_INPUT, SPEED, MAX_STEER_DEG_AT_SPEED, STANLEY_ACTIVE], motivated_by=ref)
 
 
 def check_brake_gain_by_speed(f: h5py.File) -> Dict[str, Any]:
@@ -329,6 +347,34 @@ def check_brake_gain_by_speed(f: h5py.File) -> Dict[str, Any]:
                         f"(CarController.brakeAsDecelRequest), not the controller; slow-following jerk/comfort numbers from this recording are the plant's",
                         value=value, threshold=thr, fields=fields, motivated_by=ref)
     return _finding(fid, title, "PASS", f"[{source}] {resp['summary']}", value=value, threshold=thr, fields=fields, motivated_by=ref)
+
+
+def check_accel_tracking_measurement(f: h5py.File) -> Dict[str, Any]:
+    """The accel-tracking inner loop compares reference_accel against the TRUE acceleration. From 2026-02-10 to 2026-11-04 it
+    compared against this frame's 0.3-EMA speed minus LAST frame's 0.8-EMA speed — ≈ 4.6× the true acceleration — and pushed
+    back against its own braking (delivered ≈ 45 % of any reference; hill_g2 lost its TTC margin once the brake plant was
+    proportional). WARN, not FAIL: the recording's conventions are intact, the controller's estimate is what is wrong."""
+    fid, title, ref = "accel_tracking_measurement", "Accel-tracking inner loop measures the true acceleration (ratio ≈ 1)", "T-ACC-G2-APPROACH-AUTHORITY-UNMASKED (2026-11-04)"
+    try:
+        from tools.longitudinal_delivery import measurement_ratio
+    except ImportError:  # pragma: no cover - import layout
+        from longitudinal_delivery import measurement_ratio  # type: ignore
+    pm = _arr(f, PID_MEASURED)
+    v = _arr(f, SPEED)
+    t = _arr(f, UNITY_TIME) if UNITY_TIME in f else _arr(f, RECORDED_CLOCK)
+    if pm is None or v is None or t is None:
+        return _skip(fid, title, [k for k, a in ((PID_MEASURED, pm), (SPEED, v), (UNITY_TIME, t)) if a is None], ref)
+    res = measurement_ratio(pm, v, t)
+    lo, hi = res["ratio_ok"]
+    thr = f"p50(PID-measured / true accel) within {lo}–{hi} over |a| > 1.0 m/s² (n >= 20)"
+    fields = [PID_MEASURED, SPEED, UNITY_TIME]
+    if res["verdict"] in ("absent", "not_exercised"):
+        return _finding(fid, title, "SKIP", res["summary"], value=res, threshold=thr, fields=fields, motivated_by=ref)
+    if res["verdict"] == "mismatch":
+        return _finding(fid, title, "WARN", res["summary"] + " — the inner loop reads a mis-scaled acceleration: fix the controller's "
+                        "estimate (control.longitudinal.accel_tracking_measured_accel_source), never the gains; approach/TTC numbers from this recording are the loop's",
+                        value=res, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", res["summary"], value=res, threshold=thr, fields=fields, motivated_by=ref)
 
 
 def check_snapshot_arm_keys(f: h5py.File) -> Dict[str, Any]:
@@ -444,7 +490,7 @@ def check_layer_arithmetic(summary: Optional[dict]) -> Dict[str, Any]:
 
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
-    check_steer_gain_by_speed, check_brake_gain_by_speed, check_snapshot_arm_keys, check_field_health,
+    check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_snapshot_arm_keys, check_field_health,
 ]
 
 

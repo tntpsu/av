@@ -50,6 +50,7 @@ DEFAULT_FIELDS: Tuple[str, ...] = (
     "vehicle/speed", "vehicle/unity_time", "vehicle/timestamps", "vehicle/steering_angle_actual", "vehicle/steering_input",
     "vehicle/max_steer_angle_deg_at_speed", "vehicle/heading_delta_deg", "vehicle/longitudinal_acceleration",
     "vehicle/brake_torque", "vehicle/motor_torque", "vehicle/brake_accel_applied_mps2",   # actuator input (÷5000) and applied decel (2026-11-04)
+    "control/longitudinal_accel_tracking_measured_mps2",                                   # what the accel-tracking PID compared against (2026-11-04)
     "vehicle/acc_active", "vehicle/acc_state_code", "vehicle/radar_fwd_distance_m", "vehicle/radar_fwd_candidate_present",
     "vehicle/radar_fwd_reject_reason", "vehicle/acc_lead_speed_estimate_mps", "vehicle/lead_collision_detected",
     "vehicle/position", "vehicle/rotation", "vehicle/velocity", "vehicle/angular_velocity",

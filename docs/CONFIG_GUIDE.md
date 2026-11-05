@@ -387,6 +387,8 @@ from a higher value — gentler target ramp-down reduces commanded jerk during d
 | Parameter | Default | Effect |
 |---|---|---|
 | `accel_tracking_error_scale` | 0.35 | Scale for inner accel error correction |
+| `accel_tracking_measured_accel_source` | same_filter | Which acceleration the inner PID compares `reference_accel` against: `same_filter` = consecutive values of the speed-smoothing EMA (a true quotient); `cross_filter_legacy` = the 2026-02-10 formula (this frame's 0.3-EMA speed − last frame's 0.8-EMA speed, ≈ 4.6× the true acceleration — the loop pushed back against its own braking; G2 TTC 1.57). Kill-switch (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED, 2026-11-04) |
+| `measured_jerk_cap_enabled` | false | Legacy `true` scales brake/throttle by `max_jerk / |measured jerk|` where the measured jerk is a second difference of speed on the loop clock (p50 9 m/s³ vs max_jerk 0.7 → fired on 42–45 % of frames; with the 0.05/frame brake rate limit it averaged a 0.96 ↔ 0.18 chattering brake down to 0.2–0.4). Comfort stays with the command-side jerk limiter (`max_jerk_min/max`). `false` also retires the jerk cooldown the cap armed |
 | `accel_pid_kp/ki/kd` | 0.5/0.02/0.02 | Inner accel PID gains |
 | `continuous_accel_control` | true | Maintains continuous accel profile |
 | `accel_target_smoothing_alpha` | 0.86 | EMA on accel target |
@@ -1005,6 +1007,8 @@ Tier key: `1` = primary lever, `2` = subsystem tuning, `3` = advanced/inactive
 | `control.longitudinal.straight_curvature_threshold` | 0.003 | — | 2 |
 | `control.longitudinal.accel_tracking_enabled` | true | — | 2 |
 | `control.longitudinal.accel_tracking_error_scale` | 0.35 | — | 2 |
+| `control.longitudinal.accel_tracking_measured_accel_source` | same_filter | `cross_filter_legacy` = 2026-02-10 defect | 2 |
+| `control.longitudinal.measured_jerk_cap_enabled` | false | `true` = legacy measured-jerk brake cap | 2 |
 | `control.longitudinal.accel_pid_kp` | 0.5 | — | 2 |
 | `control.longitudinal.accel_pid_ki` | 0.02 | — | 2 |
 | `control.longitudinal.accel_pid_kd` | 0.02 | — | 2 |

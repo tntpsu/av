@@ -336,6 +336,9 @@ class ControlCommand:
     longitudinal_limiter_state_code: Optional[float] = None
     longitudinal_accel_cmd_raw: Optional[float] = None
     longitudinal_accel_cmd_smoothed: Optional[float] = None
+    # What the accel-tracking PID compared reference_accel against this frame (NaN before 2026-11-04;
+    # ≈ 4.6× the true acceleration under accel_tracking_measured_accel_source=cross_filter_legacy).
+    longitudinal_accel_tracking_measured_mps2: Optional[float] = None
     # IDM-as-accel-floor (greedy-swimming-naur.md) — pre-emergency min-gate telemetry
     longitudinal_acc_idm_floor_active: Optional[int] = None
     longitudinal_acc_idm_floor_candidate_mps2: Optional[float] = None

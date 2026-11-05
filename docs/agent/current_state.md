@@ -1,8 +1,23 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-04 (T-ACC-BRAKE-ACTUATOR-SATURATION landed + A/B'd, G2 margin unmasked; harness brake-map reproducer; /diagnose h6: Unity brake bang-bang below 9 m/s → T-ACC-BRAKE-ACTUATOR-SATURATION; MCAP export done, Foxglove layout committed; 11-03: where-every-track-stands readout + suite history ledger (T-SUITE-HISTORY, 110 rows); PhilViz recording invariant lint — invariant_lint.py, 31 tests, fires on the 10-05 goldens; frame/clock parity — scoring_frames.py, 27-test parity suite; nightly outage + wrapper guards; fresh lateral re-seed, no regression; 10-22: ACC reject/free-flow evidence contract; 10-18: speed-owner consolidation P2 PROMOTED at 0.08 g, staircase stopped at 0.12 g)
+**Last updated:** 2026-11-05 (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED landed — inner-loop measurement + measured-jerk cap, G2 TTC 2.3 ×3; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION landed + A/B'd, G2 margin unmasked; harness brake-map reproducer; /diagnose h6: Unity brake bang-bang below 9 m/s → T-ACC-BRAKE-ACTUATOR-SATURATION; MCAP export done, Foxglove layout committed; 11-03: where-every-track-stands readout + suite history ledger (T-SUITE-HISTORY, 110 rows); PhilViz recording invariant lint — invariant_lint.py, 31 tests, fires on the 10-05 goldens; frame/clock parity — scoring_frames.py, 27-test parity suite; nightly outage + wrapper guards; fresh lateral re-seed, no regression; 10-22: ACC reject/free-flow evidence contract; 10-18: speed-owner consolidation P2 PROMOTED at 0.08 g, staircase stopped at 0.12 g)
 **Current milestone:** S2-M1 — **1 of 6 tracks meets the all-layers-≥95 bar (highway_65) as of 2026-10-11**, after the scorer started measuring at-car lateral error (09-28), the real clock (10-05) and speed compliance (10-11). The "5 of 5" of early October was the lookahead frame and a scorer with no task-completion term. ACC emergency brake authority restored on G2 (885 → 2 e-stops, 99.8% reduction) via plan `acc-idm-accel-plumbing.md`. Frenet-frame MPC reference remains in shadow-mode.
 
+
+## T-ACC-G2-APPROACH-AUTHORITY-UNMASKED LANDED — 2026-11-05 00:17: the accel-tracking inner loop read 4.6× the true acceleration; measured-jerk cap retired; G2 TTC 2.3 ×3
+
+The G2 margin the wheel lock had been supplying is back, in the controller: `LongitudinalController`'s accel-tracking PID compared
+`reference_accel` against (this frame's 0.3-EMA speed − LAST frame's 0.8-EMA speed)/dt — ≈ 4.6× the true acceleration since 2026-02-10 —
+and pushed back +1.9 m/s² against its own braking (delivered ≈ 45 % of any reference; throttle toward a decelerating lead); the
+measured-jerk brake cap (max_jerk 0.7 vs a frame-jittered second difference) then slashed the brake on 42–45 % of frames and the
+0.05/frame rate limit averaged the chatter to 0.2–0.4. `accel_tracking_measured_accel_source: same_filter` +
+`measured_jerk_cap_enabled: false` (both kill-switched, both in `ARM_KEYS`). Harness at the real 50 ms frame with Unity's noise
+reproduced Unity to the hundredth (1.58 vs 1.57; after: 2.22 / H5 3.26 vs Unity 2.29 / 3.26). **Unity A/B (14 runs):** G2 TTC
+**2.29 / 2.30 / 2.28** (0 contact / e-stop), H5 **3.26**, h6 / g1 / h3 / a2 unchanged, five lateral tracks within ±0.5; s_loop
+SpeedCompliance 66.5 → 57.4 on one run (the planner's curve-entry decel is now delivered — a planner item, confirm with `/sweep`).
+Detection: ACC card 7 (IDM demand delivery), lint `accel_tracking_measurement`, two issue types, a triage pattern, a layer flag,
+recorded field `control/longitudinal_accel_tracking_measured_mps2`. The 09-22 strict xfail that blamed the plant is removed —
+the plant was innocent. `brakeAsDecelRequest` stays true. Full table + follow-ups in tasks.md; improvement_log entry 47.
 
 ## T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — 2026-11-04 evening: Unity brake is a deceleration request; h6 + g1 fixed; G2 margin unmasked
 

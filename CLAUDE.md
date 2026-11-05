@@ -120,6 +120,15 @@ work on a missing `TESTS.md`.
   curve-entry braking across the 2026-11-04 player rebuild. Check the plant before the controller on any longitudinal comfort
   number: `python3 tools/analyze/brake_actuator_map.py <rec>` (lint WARN `brake_gain_by_speed` says the same). See
   architecture.md "Longitudinal actuator contract".
+- **Longitudinal inner loop (LANDED 2026-11-05, T-ACC-G2-APPROACH-AUTHORITY-UNMASKED):** `control.longitudinal.accel_tracking_measured_accel_source:
+  same_filter` — the accel-tracking PID compares `reference_accel` against a difference quotient of ONE filter's consecutive values.
+  `cross_filter_legacy` (the 2026-02-10 formula, this frame's 0.3-EMA speed − LAST frame's 0.8-EMA speed) read ≈ 4.6× the true
+  acceleration; the loop pushed back against its own braking, delivered ≈ 45 % of any reference and throttled toward a decelerating
+  lead (G2 TTC 1.57 once the wheel lock stopped hiding it). `measured_jerk_cap_enabled: false` retires the measured-jerk brake cap
+  (fired on 42–45 % of frames on a frame-jittered second difference; the 0.05/frame brake rate limit then averaged the chattering
+  brake to 0.2–0.4). Unity G2 TTC 2.29 / 2.30 / 2.28, H5 3.26 (harness predicted 2.22 / 3.26). Never compare ACC TTC, approach
+  braking, G1 EQ bias or any longitudinal tracking number across 2026-11-05; read `acc_pipeline_analysis.py` card 7 (IDM demand
+  delivery) before any TTC verdict. See architecture.md "Longitudinal inner loop".
 - **Perception:** Segmentation model active but needs retraining (current checkpoint mislabels car hood as lane). Retraining pipeline ready: `./tools/segmentation/train_pipeline.sh`. See `training/TRAINING_GUIDE.md`.
 
 ---
@@ -422,6 +431,13 @@ the plant to Unity's legacy numbers (highway 0.094 m, hill 0.05–0.08 m) — if
 harness ranking, diff the plant before touching config.
 
 ## Fragile Areas
+
+- **A derivative must be formed from ONE filter's consecutive values.** `measured_accel_for_pid` was `(this frame's 0.3-EMA speed −
+  LAST frame's 0.8-EMA speed) / dt` for nine months — the difference of two differently lagged copies of one signal is
+  a·(lag_slow + 1 − lag_fast) ≈ 4.6·a, not an acceleration, and every A/B that touched longitudinal gains, jerk caps or `max_decel`
+  was tuning around it (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED). Before trusting any controller-internal rate, record it and lint it
+  against the unity_time-derived truth (`check_accel_tracking_measurement` is the template). Measured-jerk / measured-accel caps on
+  the loop clock are noise-driven (|jerk| p50 9 m/s³ vs max_jerk 0.7): comfort limits belong on the COMMAND.
 
 - **`MPCController` instance attributes set in `__init__` must be guarded in `reset()` / `compute_steering()`** —
   several unit tests (`test_leff_estimation`, others) build the controller via `MPCController.__new__(...)`,

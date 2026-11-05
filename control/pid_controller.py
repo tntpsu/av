@@ -4823,7 +4823,9 @@ class LongitudinalController:
                  limiter_transition_hold_frames: int = 3,
                  limiter_transition_smoothing_alpha: float = 0.25,
                  limiter_transition_hysteresis: float = 0.05,
-                 acc_jerk_cooldown_bypass_states: Tuple[str, ...] = ()):
+                 acc_jerk_cooldown_bypass_states: Tuple[str, ...] = (),
+                 accel_tracking_measured_accel_source: str = "cross_filter_legacy",
+                 measured_jerk_cap_enabled: bool = True):
         """
         Initialize longitudinal controller.
         
@@ -4930,6 +4932,22 @@ class LongitudinalController:
         self.acc_jerk_cooldown_bypass_states = tuple(
             str(x).strip() for x in (acc_jerk_cooldown_bypass_states or ())
         )
+        # T-ACC-G2-APPROACH-AUTHORITY-UNMASKED (2026-11-04): which acceleration estimate the accel-tracking PID
+        # compares `reference_accel` against. 'same_filter' = consecutive values of the speed_smoothing_alpha EMA
+        # (a real difference quotient). 'cross_filter_legacy' = the 2026-02-10 formula, this frame's 0.3-EMA speed
+        # minus LAST frame's 0.8-EMA (jerk-filter) speed: the difference of two differently lagged copies of the
+        # same signal, equal to a·(lag_slow + 1 − lag_fast) ≈ 4.6·a. With kp 0.5 the loop pushed back +1.9 m/s²
+        # against its own braking on the G2 approach and throttled toward a decelerating lead (delivered ≈ 45 %
+        # of any reference). Code default = legacy (kill-switch); production YAML sets same_filter.
+        self.accel_tracking_measured_accel_source = str(accel_tracking_measured_accel_source or "cross_filter_legacy").strip()
+        self.last_accel_tracking_measured_mps2 = float('nan')
+        # T-ACC-G2-APPROACH-AUTHORITY-UNMASKED (2026-11-04), second limiter: the measured-jerk cap scales the brake /
+        # throttle by max_jerk / |measured jerk| where the measured jerk is a second difference of speed on the loop
+        # clock (|jerk| p50 9 m/s³, p95 50+ in recordings vs max_jerk 0.7) — it fired on 42–45 % of frames and, with the
+        # 0.05/frame brake rate limit, turned a 0.96 ↔ 0.18 chattering command into a 0.2–0.4 delivered brake on the G2
+        # approach. Comfort is owned by the COMMAND-side jerk limiter (max_jerk_min/max, per-second). False retires the
+        # measured cap (and the cooldown it armed); True = legacy (kill-switch). Production YAML sets false.
+        self.measured_jerk_cap_enabled = bool(measured_jerk_cap_enabled)
         self.startup_elapsed = 0.0
         self.last_throttle = 0.0
         self.last_brake = 0.0
@@ -5043,6 +5061,7 @@ class LongitudinalController:
         
         # Speed smoothing - filter rapid changes
         alpha = self.speed_smoothing_alpha
+        prev_smoothed_speed = self.last_speed
         smoothed_speed = alpha * self.last_speed + (1 - alpha) * current_speed
         self.last_speed = smoothed_speed
         
@@ -5055,8 +5074,14 @@ class LongitudinalController:
             speed_error = raw_speed_error
 
         measured_accel_for_pid = 0.0
-        if self.last_filtered_speed is not None and dt > 0.0:
+        if self.accel_tracking_measured_accel_source == "same_filter":
+            # One filter, its own previous value: a true difference quotient (lag 0.43 frame at alpha 0.3).
+            if self.last_raw_speed is not None and dt > 0.0:
+                measured_accel_for_pid = (smoothed_speed - prev_smoothed_speed) / dt
+        elif self.last_filtered_speed is not None and dt > 0.0:
+            # cross_filter_legacy — kept bit-exact for rollback; ≈ 4.6× the true acceleration (see __init__).
             measured_accel_for_pid = (smoothed_speed - self.last_filtered_speed) / dt
+        self.last_accel_tracking_measured_mps2 = float(measured_accel_for_pid)
         
         # Determine desired acceleration (planner accel + accel tracking PID + speed-error bias).
         desired_accel = reference_accel if reference_accel is not None else 0.0
@@ -5251,9 +5276,7 @@ class LongitudinalController:
             self.pid_throttle.reset()
             self.pid_brake.reset()
 
-            measured_accel = 0.0
-            if self.last_filtered_speed is not None and dt > 0.0:
-                measured_accel = (smoothed_speed - self.last_filtered_speed) / dt
+            measured_accel = measured_accel_for_pid
         else:
             # Mode selection with hysteresis + dwell to prevent oscillation.
             if reference_accel is not None and self.accel_tracking_enabled:
@@ -5392,12 +5415,12 @@ class LongitudinalController:
 
             if self.last_accel is not None and self.max_jerk > 0.0:
                 measured_jerk = (measured_accel - self.last_accel) / dt
-                if measured_jerk > 0.0 and measured_jerk > self.max_jerk:
+                if self.measured_jerk_cap_enabled and measured_jerk > 0.0 and measured_jerk > self.max_jerk:
                     if throttle > 0.0:
                         scale = min(1.0, self.max_jerk / measured_jerk)
                         throttle *= scale
                         jerk_capped = True
-                elif measured_jerk < 0.0 and abs(measured_jerk) > self.max_jerk:
+                elif self.measured_jerk_cap_enabled and measured_jerk < 0.0 and abs(measured_jerk) > self.max_jerk:
                     if brake > 0.0:
                         scale = min(1.0, self.max_jerk / abs(measured_jerk))
                         brake *= scale
@@ -5614,6 +5637,7 @@ class LongitudinalController:
         self.last_limiter_state_code = 0.0
         self.last_acc_idm_floor_active = 0
         self.last_acc_idm_floor_candidate_mps2 = float('nan')
+        self.last_accel_tracking_measured_mps2 = float('nan')
         self._limiter_state_active = False
         self._limiter_state_hold_remaining = 0
         self.longitudinal_mode = "coast"
@@ -5694,6 +5718,8 @@ class VehicleController:
                  longitudinal_limiter_transition_smoothing_alpha: float = 0.25,
                  longitudinal_limiter_transition_hysteresis: float = 0.05,
                  longitudinal_acc_jerk_cooldown_bypass_states: Tuple[str, ...] = (),
+                 longitudinal_accel_tracking_measured_accel_source: str = "cross_filter_legacy",
+                 longitudinal_measured_jerk_cap_enabled: bool = True,
                  steering_smoothing_alpha: float = 0.7,
                  base_error_smoothing_alpha: float = 0.7,
                  heading_error_smoothing_alpha: float = 0.45,
@@ -6272,6 +6298,8 @@ class VehicleController:
             limiter_transition_smoothing_alpha=longitudinal_limiter_transition_smoothing_alpha,
             limiter_transition_hysteresis=longitudinal_limiter_transition_hysteresis,
             acc_jerk_cooldown_bypass_states=longitudinal_acc_jerk_cooldown_bypass_states,
+            accel_tracking_measured_accel_source=longitudinal_accel_tracking_measured_accel_source,
+            measured_jerk_cap_enabled=longitudinal_measured_jerk_cap_enabled,
         )
 
         # --- Regime selector + MPC (wired here, OFF by default via enabled=False) ---
@@ -7182,6 +7210,9 @@ class VehicleController:
                 self.longitudinal_controller.last_limiter_state_code
             )
             result['longitudinal_accel_cmd_raw'] = self.longitudinal_controller.last_accel_cmd_raw
+            result['longitudinal_accel_tracking_measured_mps2'] = float(
+                getattr(self.longitudinal_controller, 'last_accel_tracking_measured_mps2', float('nan'))
+            )
             result['longitudinal_accel_cmd_smoothed'] = (
                 self.longitudinal_controller.last_accel_cmd_smoothed
             )

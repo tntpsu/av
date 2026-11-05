@@ -204,6 +204,18 @@ PATTERNS = [
         "check": lambda m: bool(m.get("brake_actuator_step", False)),
     },
     {
+        "id": "accel_tracking_measurement_mismatch",
+        "name": "Accel-tracking inner loop reads a mis-scaled acceleration (≈ 4.6× — the 2026-02-10 cross-filter formula)",
+        "severity": "measurement",
+        "code_pointer": "control/pid_controller.py LongitudinalController.compute_control — measured_accel_for_pid; lint: invariant_lint.check_accel_tracking_measurement",
+        "config_lever": "control.longitudinal.accel_tracking_measured_accel_source: same_filter (cross_filter_legacy = the defect); control.longitudinal.measured_jerk_cap_enabled",
+        "fix_hint": "The PID compares reference_accel against (0.3-EMA speed now − 0.8-EMA speed last frame)/dt = a·(lag_slow + 1 − lag_fast) ≈ 4.6·a, "
+                    "so it pushes back against its own braking and throttles toward a decelerating lead (delivered ≈ 45 % of any reference; "
+                    "G2 TTC 1.57). Do NOT retune accel_pid_*, max_decel or idm_comfortable_decel; set the measurement source and re-run "
+                    "acc_pipeline_analysis card 7. T-ACC-G2-APPROACH-AUTHORITY-UNMASKED.",
+        "check": lambda m: bool(m.get("accel_tracking_mismatch", False)),
+    },
+    {
         "id": "ctrl_throttle_surge",
         "name": "Throttle surge (rate > limit >5% frames)",
         "severity": "comfort",
@@ -1140,10 +1152,14 @@ class TriageEngine:
                 # Plant contract (WARN, not FAIL): brake_gain_by_speed — T-ACC-BRAKE-ACTUATOR-SATURATION (2026-11-04).
                 m["brake_actuator_step"] = any(x["id"] == "brake_gain_by_speed" and x["severity"] == "WARN"
                                                for x in _inv["findings"])
+                # Inner-loop measurement (WARN): accel_tracking_measurement — T-ACC-G2-APPROACH-AUTHORITY-UNMASKED (2026-11-04).
+                m["accel_tracking_mismatch"] = any(x["id"] == "accel_tracking_measurement" and x["severity"] == "WARN"
+                                                   for x in _inv["findings"])
             except Exception as _inv_err:
                 m["invariants"] = {"error": str(_inv_err)}
                 m["invariant_fail_count"] = 0
                 m["brake_actuator_step"] = False
+                m["accel_tracking_mismatch"] = False
 
             # Speed owner drift (T-SPEED-OWNER-CONSOLIDATION P2): only meaningful in unified_profile mode
             try:

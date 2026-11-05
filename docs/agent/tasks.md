@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-04 (T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — Unity brake is a deceleration request, A/B 18 runs, h6/g1 fixed, G2 margin unmasked → T-ACC-G2-APPROACH-AUTHORITY-UNMASKED open; T-ACC-HARNESS-BRAKE-MAP done — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
+**Last updated:** 2026-11-05 (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED LANDED — accel-tracking inner loop measurement ×4.6 fixed + measured-jerk cap retired, G2 TTC 2.3 ×3, H5 3.26, T-ACC-HARNESS-ACCEL-TRACKING-PLANT closed; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — Unity brake is a deceleration request, A/B 18 runs, h6/g1 fixed, G2 margin unmasked → T-ACC-G2-APPROACH-AUTHORITY-UNMASKED open; T-ACC-HARNESS-BRAKE-MAP done — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
 
 ---
 
@@ -162,7 +162,7 @@ s_loop utilisation +12, nothing collides) and fix G2 in the controller — my re
 until G2's approach law is fixed (restores the lock everywhere, including the h6/g1 limit cycles). Suite history: 12 rows
 recorded (ledger dates are UTC → 2026-11-05), `report` flags no REGRESSION / LAYER_DROP.
 
-### T-ACC-G2-APPROACH-AUTHORITY-UNMASKED — G2's 2.0 s TTC margin was the wheel lock's, not the controller's (2026-11-04, OPEN — controller fix, not tuning)
+### T-ACC-G2-APPROACH-AUTHORITY-UNMASKED — G2's 2.0 s TTC margin was the wheel lock's, not the controller's (2026-11-04, LANDED 2026-11-05 — the accel-tracking inner loop read ≈ 4.6× the true acceleration + the measured-jerk brake cap; Unity G2 TTC 2.29 / 2.30 / 2.28, H5 3.26)
 
 **Symptom.** hill_g2_stop_on_grade TTC min 1.94 / 1.56 s on the deceleration-request player (gate ≥ 2.0; 2.10 before; 0
 collisions, 0 e-stops, 0 near-miss; Safety 98.9). **Evidence.** Harness, production config: TTC 2.00 on the legacy step map,
@@ -173,6 +173,68 @@ approach law to a stopped lead (IDM decel routing / the jerk-cooldown level on g
 `project_acc_g2_cutout_and_cooldown_mechanism`), A/B'd on the harness FIRST (the harness now ranks the plants correctly) then
 `/e2e hill_g2_stop_on_grade` ×3 + `highway_h5_stop_go` (TTC 2.17, same mechanism). Not: `brakeAsDecelRequest=false`, not
 `idm_comfortable_decel` (harness: no effect), not `max_decel`. **Skills:** `/plan-feature T-ACC-G2-APPROACH-AUTHORITY-UNMASKED`.
+
+**LANDED 2026-11-05 00:17 (controller, two kill-switched changes; `brakeAsDecelRequest` stays true).** `/plan-feature` →
+harness counterfactual grid → Phase 0.5 → Unity.
+
+**Mechanism (confirmed, harness + recordings).** `LongitudinalController.compute_control`'s accel-tracking PID compared
+`reference_accel` against `(this frame's 0.3-EMA speed − LAST frame's 0.8-EMA jerk-filter speed) / dt` — two differently lagged
+copies of one signal, = a·(lag_slow + 1 − lag_fast) ≈ **4.6·a** (measured 3.98 on the approach, 2.96 in free flow; since 25a8226,
+2026-02-10; on every track since 10-09 removed the ACC overlays' `accel_tracking_enabled: false`). With kp 0.5 the loop pushed back
++1.9 m/s² against IDM's −5.1 and, with the +0.88 grade FF, went positive while the lead was still braking (throttle toward a
+decelerating lead; delivered/IDM ≈ 0.5 while IDM asked ≥ 1 m/s²). Second limiter, visible only at Unity's real 50 ms frame: the
+measured-jerk brake cap (`max_jerk` 0.7 vs a frame-jittered second difference, |jerk| p50 9 m/s³) fired on 42–45 % of frames and the
+0.05/frame brake rate limit averaged a 0.96 ↔ 0.18 chattering brake down to 0.2–0.4 — the −0.43 `accel_cmd_raw` pin of the 2026-04
+probe is the overspeed floor (0.18 · 2.4) catching it. TTC physics: a stop ending at s0 under decel a has TTC_min = √(2·s0/a) —
+EARLY gentle braking raises TTC, late hard braking lowers it (max_decel 3.5 / 5.0 → TTC 1.5 + e-stops). The 09-22 strict xfail
+(`test_g2_ttc_min_meets_gate_production`) said all this; its reason blamed the plant (T-ACC-HARNESS-ACCEL-TRACKING-PLANT → CLOSED,
+plant exonerated: Unity 1.56 vs harness 1.57 once the lock was gone).
+
+**Fix.** `control.longitudinal.accel_tracking_measured_accel_source: same_filter` (code default `cross_filter_legacy` = bit-exact
+2026-02-10) and `measured_jerk_cap_enabled: false` (code default true; also retires the jerk cooldown the cap armed; the
+command-side limiter `max_jerk_min/max` owns comfort). Plumbed through `VehicleController` → orchestrator; both keys in
+`invariant_lint.ARM_KEYS`. New field `control/longitudinal_accel_tracking_measured_mps2` (what the loop compared against).
+Detection: `tools/longitudinal_delivery.py` → ACC card 7 (IDM demand delivery, threshold −1.0 m/s²: legacy 0.51 / F1 0.56 /
+F1+F2 0.85–0.89), lint `accel_tracking_measurement` (WARN outside 0.5–1.6; stops 0.96–1.08, following 0.75–0.80, legacy ≈ 4.6),
+issues `inner_loop_measurement_mismatch` / `throttle_into_decelerating_lead`, triage `accel_tracking_measurement_mismatch`
+(severity measurement), layer flag `throttle_into_lead`, MCAP field.
+
+**Harness (Phase 0.5 / 0.5b — `UNITY_NOISE`, dt 0.05 = the recordings' median).** G2 production config, new brake-map plant: legacy
+1.58 (Unity 1.57) → F1 alone 1.58–1.90 (Unity 1.57 / 2.03 / 2.29 — the first chain, F1 only) → F1+F2 **2.22** at σ 0.03–0.10; F2
+alone 1.80; `accel_tracking_enabled: false` (the pre-10-09 workaround) 1.94. H5 2.47 → 3.26; h6 following unchanged. Tests:
+`TestAccelTrackingMeasurement` (9), `TestMeasuredJerkCap` (10), `tests/test_longitudinal_accel_tracking.py` (7), delivery / lint /
+issue / layer-health / triage tests; xfail removed; `LEGACY_LON` pins the cooldown-mechanism tests on the legacy cap.
+
+**Unity A/B (14 runs F1+F2 vs 11-04 evening F0, arm asserted from the snapshot keys AND the recorded ratio 0.96–1.03):**
+
+| Scenario | F0 (11-04 eve) | F1+F2 (11-05 00:00) |
+|---|---|---|
+| hill_g2_stop_on_grade ×3 | TTC 1.94 / 1.56 | **TTC 2.29 / 2.30 / 2.28**, 0 contact, 0 e-stop, Safety 99.1–99.3, LongC 100, ACC jerk 1.6–1.8 |
+| highway_h5_stop_go | TTC 2.17, Safety 99.5 | **TTC 3.26**, Safety 100 (harness 3.26) |
+| highway_h6_close_gap | 99.9, LongC 100, jerk 2.1, std 0.06, 0 dips | 99.9, LongC 100, jerk 2.5, std 0.11, 1 dip |
+| hill_g1_grade_following | 99.1, Ctrl 100, Traj 96.9, EQ bias +0.3 | 99.1, Ctrl 100, Traj 96.7, EQ bias +0.5 (T-ACC-EQ-BIAS unchanged — it was already small on the 11-04 player) |
+| h3 / a2 hard brake | TTC 6.2 (a2) | TTC 6.6 / 7.2, Safety 100, LongC 100 |
+| s_loop | 95.8 · SpdC 66.5 · Ctrl 99.8 | 95.0 · **SpdC 57.4** · Ctrl 99.0 (one run; 53.2 on 11-03, 64.7 / 66.5 on 11-04) |
+| hill_highway | 98.8 · SpdC 92.5 | 98.9 · SpdC 92.6 |
+| mixed_radius | 98.3 · Ctrl 95.4 · Traj 95.7 | 98.4 · Ctrl 95.9 · Traj 95.9 |
+| hairpin_15 / highway_65 / sweeping | 97.6 / 99.8 / 99.3 | 97.6 / 99.8 / 99.2 |
+
+The measured-jerk cap is 0 % on every new recording (was 22–45 %). The one lateral mover is s_loop SpeedCompliance (−9 on one run,
+Control −0.8): the planner's curve-entry decel is now delivered in full where the push-back used to under-brake — consistent with
+the plan's Smell-7 note; a planner / speed-owner item (T-LONG-ARC-SPEED-SHORTFALL), not a reason to restore the push-back. Confirm
+with the nightly `/sweep` before reading it as a trend. Suite history: 18 rows recorded (ledger dates UTC), no REGRESSION /
+LAYER_DROP; mixed_radius shows CONTRACT_FAIL from `steer_gain_by_speed` (6–8 m/s gain −0.97 vs 10–12 m/s −0.57: the Stanley vs
+LMPC gain split when both speed bins are populated; the 11-03 mixed recording read −0.94 vs −0.63, spread 1.49, a hair under the
+1.5 bar — a lint blind spot, not a lateral regression: Control 95.9, Traj 95.9. **Fixed in this change:** the check groups bins by
+`control/stanley_active` and applies the spread rule within one law (T-LINT-STEER-GAIN-BY-CONTROLLER, test
+`test_steer_gain_is_judged_per_steering_law`); the ledger row recorded at 00:17 still carries the old FAIL).
+
+**Follow-ups.** T-LONG-GRADE-FF-RECAL (grade_ff_gain 1.8 vs physical 1.0 under the deceleration-request plant: +0.2 s TTC in the
+harness); measured-ACCEL cap (`max_decel` scaling on a noisy per-frame accel, 14–23 % of frames; not load-bearing for G2 — both-caps-off
+= jerk-cap-off); T-LONG-BRAKE-GAIN-CONTRACT (the working inner loop now absorbs the ×1.5–2 plant-gain mismatch — re-measure before
+acting); T-ACC-EQ-BIAS stays open (+0.3–0.5 m today); T-ACC-HARNESS-REAL-DT (the harness default dt must move to 0.05 — this defect was
+invisible at 77 ms). **Skills (done):** `/plan-feature` → harness → 14 `/e2e` → `suite_history.py
+record --all` → `/log-fix` (entry 47). Next: two nights of `/acc-sweep` + `/sweep` on the new arm.
 
 **Follow-ups (T-ACC-BRAKE-ACTUATOR-SATURATION).** T-LONG-BRAKE-GAIN-CONTRACT (controller `max_decel` 2.4 vs plant 5.0 — a ×2.1
 linear over-delivery, its own A/B); T-ACC-HARNESS-REAL-DT (re-identify both anchors at the real dt now that the brake is linear);

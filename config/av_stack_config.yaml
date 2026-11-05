@@ -317,6 +317,13 @@ control:
     # −0.43 floor in the 2026-04-20 H5 probe). Grade and emergency states
     # already bypass it. Kill-switch: [] = legacy behaviour.
     acc_jerk_cooldown_bypass_states: [ACC_ACTIVE, CUTOUT]
+    # T-ACC-G2-APPROACH-AUTHORITY-UNMASKED (2026-11-04): the measured-jerk cap above (max_jerk 0.7 against a second
+    # difference of speed on the loop clock, |jerk| p50 9 m/s³) fired on 42–45 % of frames and, through the 0.05/frame
+    # brake rate limit, averaged a 0.96 ↔ 0.18 chattering brake command down to 0.2–0.4 on the G2 approach (Unity TTC
+    # 1.57 with the inner-loop fix alone; harness at the real 50 ms frame: 1.58–1.90 → 2.22 with the cap retired, H5
+    # 2.47 → 3.26, h6 following unchanged). Comfort stays with the command-side limiter (max_jerk_min/max). false also
+    # retires the jerk cooldown the cap armed. Kill-switch: true = legacy.
+    measured_jerk_cap_enabled: false
     speed_error_to_accel_gain: 0.1
     speed_error_deadband: 0.05
     speed_error_gain_under: 0.12
@@ -337,6 +344,13 @@ control:
     straight_throttle_cap: 0.45
     straight_curvature_threshold: 0.003
     accel_tracking_enabled: true
+    # T-ACC-G2-APPROACH-AUTHORITY-UNMASKED (2026-11-04): the accel-tracking PID's measured acceleration was this
+    # frame's 0.3-EMA speed minus LAST frame's 0.8-EMA (jerk-filter) speed — two differently lagged copies of one
+    # signal, = a·(lag_slow + 1 − lag_fast) ≈ 4.6·a since 2026-02-10. The loop pushed back against its own braking
+    # (G2 approach: IDM −5.1, PID saw −8.8 → +1.9 m/s² push-back; delivered ≈ 45 % of any reference) and throttled
+    # toward a decelerating lead. Harness with Unity noise: G2 TTC 1.59 → 2.15 (new brake map), H5 2.43 → 3.05,
+    # H6 following speed std 0.07 → 0.02. Kill-switch: cross_filter_legacy (bit-exact 2026-02-10 formula).
+    accel_tracking_measured_accel_source: same_filter
     accel_tracking_error_scale: 0.35
     accel_pid_kp: 0.5
     accel_pid_ki: 0.02

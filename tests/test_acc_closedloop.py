@@ -61,6 +61,7 @@ from acc_closedloop_harness import (
     run_closedloop,
     FRAME_DT_MEASURED_S,
     RADAR_RANGE_OFFSET_MEASURED_M,
+    UNITY_NOISE,
     LeadProfile,
     LegacyBrakeMapPlant,
     MeasuredBrakeMapPlant,
@@ -90,7 +91,7 @@ PLANT_GRID = [
 ]
 
 LEGACY_ACC = dict(cutout_requires_no_lead=False)
-LEGACY_LON = dict(acc_jerk_cooldown_bypass_states=())
+LEGACY_LON = dict(acc_jerk_cooldown_bypass_states=(), measured_jerk_cap_enabled=True)   # the cooldown pin needs the measured-jerk cap that arms it (retired 2026-11-04)
 
 
 @pytest.fixture(scope="module")
@@ -242,22 +243,20 @@ class TestG2StopOnGrade:
 
 
 class TestProductionHillConfig:
-    """Production (minimal) hill overlay through the harness. Unity 2026-10-09, 3 runs:
-    G2 TTC min 2.2 s, 0 collisions, clean stops; G1 ACC 98-100 %, post-conv gap RMSE 8.6-9.7 m."""
+    """Production (minimal) hill overlay through the harness.
 
-    @pytest.mark.xfail(
-        strict=True,
-        reason="T-ACC-HARNESS-ACCEL-TRACKING-PLANT: plant fitted to the legacy accel_tracking=off "
-               "law; under production (accel_tracking on) the modelled ego brakes late on the grade "
-               "(TTC ~1.6-1.7 s) while Unity measured 2.2 s x3. Re-fit the plant, then drop the marker.",
-    )
+    Strict xfail from 2026-09-22 to 2026-11-04 under the reason "plant fitted to the legacy accel_tracking=off law …
+    Unity measured 2.2 s". The plant was innocent: Unity's 2.2 s was the WheelCollider lock braking the approach at
+    −1.6 m/s² on 0.04 inputs; once the brake became a deceleration request Unity gave 1.94 / 1.56 and the harness 1.57.
+    The late braking was the accel-tracking PID reading a cross-filter difference ≈ 4.6× the true acceleration
+    (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED); fixed by ``accel_tracking_measured_accel_source: same_filter``."""
+
     def test_g2_ttc_min_meets_gate_production(self, hill_cfg):
         r = run_g2_from_brake_onset(hill_cfg)
         assert r.ttc_min_acc_active() >= TTC_GATE_S, r.summary()
 
     def test_g2_no_collision_and_no_estop_production(self, hill_cfg):
-        """Even with the late-braking plant the production config neither contacts the lead
-        nor e-stops — the part of the Unity result the harness does reproduce."""
+        """The production config neither contacts the lead nor e-stops (true before and after the inner-loop fix)."""
         r = run_g2_from_brake_onset(hill_cfg)
         assert not r.collided, r.summary()
         assert r.frames_in(*ESTOP_STATES) == 0, r.summary()
@@ -679,11 +678,22 @@ class TestBrakeActuatorMap:
         assert m["dips"] < 5, m
 
     def test_h6_limit_cycles_on_the_legacy_map(self, highway_cfg):
-        """Mechanism pin: the cycle the 11-03 recording shows, driven by tiny brake inputs on the WheelCollider plant."""
-        m = following_metrics(run_h6_close_gap(highway_cfg, plant=LegacyBrakeMapPlant()))
+        """Mechanism pin: the cycle the 11-03 recording shows, driven by tiny brake inputs on the WheelCollider plant —
+        under the controller that recording ran (the cross-filter accel measurement, see TestAccelTrackingMeasurement)."""
+        lon = build_longitudinal_controller(highway_cfg, accel_tracking_measured_accel_source="cross_filter_legacy",
+                                            measured_jerk_cap_enabled=True)
+        m = following_metrics(run_h6_close_gap(highway_cfg, plant=LegacyBrakeMapPlant(), longitudinal=lon))
         assert m["dips"] >= 20 and 1.5 <= m["cycle_period_s"] <= 4.0, m
         assert m["speed_p2p"] > 1.0 and m["jerk_p95"] > 2 * self.JERK_SMOOTH, m   # 2.3 vs 0.2 proportional
         assert m["brake_p95"] <= 0.10, m            # the controller never asks for more than 0.1
+
+    def test_h6_still_cycles_on_the_legacy_map_with_the_fixed_inner_loop(self, highway_cfg):
+        """The plant defect is the plant's: the corrected inner loop damps the cycle (36 → 25 dips, p2p 1.7 → 0.8 m/s)
+        but cannot remove it — any brake input below ~0.1 still delivers the friction limit."""
+        m = following_metrics(run_h6_close_gap(highway_cfg, plant=LegacyBrakeMapPlant()))
+        assert m["dips"] >= 15 and 1.5 <= m["cycle_period_s"] <= 5.0, m
+        assert m["speed_p2p"] > 0.5 and m["jerk_p95"] > 1.5 * self.JERK_SMOOTH, m
+        assert m["brake_p95"] <= 0.10, m
 
     def test_h6_follows_smoothly_on_the_measured_map(self, highway_cfg):
         """Was strict-xfail for the hours between the diagnosis and the player rebuild (2026-11-04). The re-identified
@@ -703,3 +713,152 @@ class TestBrakeActuatorMap:
         """G2 brakes near 1.0, where every map and the proportional plant agree (≈ −5)."""
         r = run_g2_from_brake_onset(hill_cfg, plant=plant_cls())
         assert r.frames_in(*ESTOP_STATES) == 0 and not r.collided, r.summary()
+
+
+# ===========================================================================
+# 7.  Accel-tracking inner loop — one acceleration estimate (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED, 2026-11-04)
+# ===========================================================================
+
+class TestAccelTrackingMeasurement:
+    """``LongitudinalController``'s accel-tracking PID compared ``reference_accel`` against
+    ``(smoothed_speed − last_filtered_speed) / dt`` — this frame's 0.3-EMA speed minus LAST frame's 0.8-EMA
+    (jerk-filter) speed: two differently lagged copies of one signal, ≈ a·(4 + 1 − 0.43) = 4.6·a. With kp 0.5 the
+    loop pushed back +1.9 m/s² against its own braking on the G2 approach and throttled toward a decelerating lead.
+    These runs use ``UNITY_NOISE`` so the measured-jerk brake cap fires the way the recordings show (37–40 %)."""
+
+    PLANTS = [pytest.param(LegacyBrakeMapPlant, id="legacy_map"), pytest.param(PointMassPlant, id="linear"),
+              pytest.param(MeasuredBrakeMapPlant, id="decel_request")]
+
+    @staticmethod
+    def _lon(cfg, source):
+        return build_longitudinal_controller(cfg, accel_tracking_measured_accel_source=source)
+
+    def test_production_yaml_selects_same_filter_and_code_default_is_legacy(self, hill_cfg, highway_cfg):
+        from control.pid_controller import LongitudinalController
+        for cfg in (hill_cfg, highway_cfg):
+            assert cfg["control"]["longitudinal"]["accel_tracking_measured_accel_source"] == "same_filter"
+            assert cfg["control"]["longitudinal"]["measured_jerk_cap_enabled"] is False
+            lon = build_longitudinal_controller(cfg)
+            assert lon.accel_tracking_measured_accel_source == "same_filter" and lon.measured_jerk_cap_enabled is False
+        assert LongitudinalController().accel_tracking_measured_accel_source == "cross_filter_legacy"
+        assert LongitudinalController().measured_jerk_cap_enabled is True
+
+    def test_legacy_measurement_reproduces_the_unity_ttc_miss(self, hill_cfg):
+        """Reproducer / rollback proof: the 2026-02-10 formula on the deceleration-request plant → TTC < 2.0
+        (Unity 1.94 / 1.56 on 2026-11-04)."""
+        r = run_g2_from_brake_onset(hill_cfg, plant=MeasuredBrakeMapPlant(),
+                                    longitudinal=self._lon(hill_cfg, "cross_filter_legacy"), **UNITY_NOISE)
+        assert r.ttc_min_acc_active() < TTC_GATE_S, r.summary()
+        assert 1.3 <= r.ttc_min_acc_active() <= 1.9, r.summary()      # Unity 1.56, harness 1.59
+
+    @pytest.mark.parametrize("plant_cls", PLANTS)
+    def test_g2_meets_the_ttc_gate_on_every_plant(self, hill_cfg, plant_cls):
+        r = run_g2_from_brake_onset(hill_cfg, plant=plant_cls(), **UNITY_NOISE)
+        assert r.ttc_min_acc_active() >= TTC_GATE_S, r.summary()
+        assert not r.collided and r.frames_in(*ESTOP_STATES) == 0, r.summary()
+        assert r.min_true_gap() > 1.5, r.summary()
+
+    def test_g2_brakes_earlier_and_gentler_not_harder(self, hill_cfg):
+        """The TTC gain comes from an EARLIER approach (a stop ending at s0 has TTC_min = sqrt(2·s0/a)): peak
+        deceleration goes DOWN and the IDM demand is delivered on more of the approach."""
+        import numpy as np
+        def decel_max(r):
+            v = np.array(r.col("speed")); t = np.array(r.col("t"))
+            return float(-(np.diff(v) / np.diff(t)).min())
+        new = run_g2_from_brake_onset(hill_cfg, plant=MeasuredBrakeMapPlant(), **UNITY_NOISE)
+        old = run_g2_from_brake_onset(hill_cfg, plant=MeasuredBrakeMapPlant(),
+                                      longitudinal=self._lon(hill_cfg, "cross_filter_legacy"), **UNITY_NOISE)
+        assert decel_max(new) < decel_max(old), (decel_max(new), decel_max(old))
+        assert new.ttc_min_acc_active() - old.ttc_min_acc_active() > 0.4
+
+    def test_h5_gains_margin(self, highway_cfg):
+        new = run_h5_stop_go(highway_cfg, plant=MeasuredBrakeMapPlant(), **UNITY_NOISE)
+        old = run_h5_stop_go(highway_cfg, plant=MeasuredBrakeMapPlant(),
+                             longitudinal=self._lon(highway_cfg, "cross_filter_legacy"), **UNITY_NOISE)
+        assert new.ttc_min_acc_active() >= 2.5 and new.ttc_min_acc_active() > old.ttc_min_acc_active(), (new.summary(), old.summary())
+        assert not new.collided and new.frames_in(*ESTOP_STATES) == 0
+
+    def test_h6_following_stays_smooth_and_tightens(self, highway_cfg):
+        """Smell-7 guard: the corrected loop must not re-open the h6 limit cycle on the deceleration-request plant."""
+        m = following_metrics(run_h6_close_gap(highway_cfg, plant=MeasuredBrakeMapPlant(), **UNITY_NOISE))
+        assert m["jerk_p95"] < 1.0 and m["speed_std"] < 0.1 and m["dips"] < 5, m
+
+    def test_measured_accel_matches_the_true_acceleration(self, hill_cfg):
+        """In the loop: PID-measured / true acceleration ≈ 1 with same_filter, ≈ 3–5 with the legacy formula."""
+        import numpy as np
+        from control.pid_controller import LongitudinalController
+        ratios = {}
+        for source in ("same_filter", "cross_filter_legacy"):
+            seen = []
+            class Probe(LongitudinalController):
+                def compute_control(self, *a, **k):
+                    out = super().compute_control(*a, **k)
+                    seen.append(self.last_accel_tracking_measured_mps2)
+                    return out
+            import acc_closedloop_harness as H
+            keep = H.LongitudinalController
+            H.LongitudinalController = Probe
+            try:
+                lon = build_longitudinal_controller(hill_cfg, accel_tracking_measured_accel_source=source)
+            finally:
+                H.LongitudinalController = keep
+            r = run_g2_from_brake_onset(hill_cfg, plant=MeasuredBrakeMapPlant(), longitudinal=lon)
+            t = np.array(r.col("t")); v = np.array(r.col("speed")); a = np.gradient(v, t)
+            sel = (t > 6.5) & (t < 9.0) & (a < -0.5)
+            ratios[source] = float(np.median(np.array(seen)[sel] / a[sel]))
+        assert 0.7 <= ratios["same_filter"] <= 1.3, ratios
+        assert ratios["cross_filter_legacy"] >= 3.0, ratios
+
+
+class TestMeasuredJerkCap:
+    """Second limiter (2026-11-04). With the inner loop fixed, Unity G2 still gave TTC 1.57 / 2.03 / 2.29: the measured-jerk
+    cap (max_jerk 0.7 against a frame-jittered second difference, |jerk| p50 9 m/s³) fired on 42–45 % of frames and the
+    0.05/frame brake rate limit averaged the 0.96 ↔ 0.18 chattering command down to 0.2–0.4. Only visible at Unity's REAL
+    frame period (50 ms): at the harness's 77 ms base the jerk noise is 2.4× smaller and the cap looked harmless."""
+
+    DT = 0.05
+
+    @staticmethod
+    def _lon(cfg, **kw):
+        return build_longitudinal_controller(cfg, **kw)
+
+    def _g2(self, cfg, sigma, **lon_kw):
+        noise = dict(UNITY_NOISE, speed_noise_sigma_mps=sigma)
+        return run_g2_from_brake_onset(cfg, plant=MeasuredBrakeMapPlant(), longitudinal=self._lon(cfg, **lon_kw),
+                                       dt=self.DT, n_frames=int(40.0 / self.DT), **noise)
+
+    @pytest.mark.parametrize("sigma", [0.03, 0.05])
+    def test_fixed_inner_loop_alone_misses_the_gate_at_the_real_frame_period(self, hill_cfg, sigma):
+        """Reproducer of the 2026-11-04 23:40 Unity runs (1.57 / 2.03 / 2.29 with the cap on)."""
+        r = self._g2(hill_cfg, sigma, measured_jerk_cap_enabled=True)
+        assert r.ttc_min_acc_active() < 2.0, r.summary()
+
+    @pytest.mark.parametrize("sigma", [0.03, 0.05, 0.07, 0.10])
+    def test_g2_meets_the_gate_with_the_cap_retired_at_any_noise_level(self, hill_cfg, sigma):
+        r = self._g2(hill_cfg, sigma)
+        assert r.ttc_min_acc_active() >= 2.1, r.summary()
+        assert not r.collided and r.frames_in(*ESTOP_STATES) == 0, r.summary()
+
+    def test_cap_retirement_alone_is_not_enough(self, hill_cfg):
+        """Both limiters stacked: the legacy inner loop with the cap retired still arrives late (harness 1.80)."""
+        r = self._g2(hill_cfg, 0.05, accel_tracking_measured_accel_source="cross_filter_legacy")
+        assert r.ttc_min_acc_active() < 2.0, r.summary()
+
+    def test_h5_at_the_real_frame_period(self, highway_cfg):
+        noise = dict(UNITY_NOISE, speed_noise_sigma_mps=0.05)
+        r = run_h5_stop_go(highway_cfg, plant=MeasuredBrakeMapPlant(), dt=self.DT, n_frames=int(60.0 / self.DT), **noise)
+        assert r.ttc_min_acc_active() >= 2.5 and not r.collided and r.frames_in(*ESTOP_STATES) == 0, r.summary()
+
+    def test_h6_following_at_the_real_frame_period(self, highway_cfg):
+        noise = dict(UNITY_NOISE, speed_noise_sigma_mps=0.05)
+        m = following_metrics(run_h6_close_gap(highway_cfg, plant=MeasuredBrakeMapPlant(), dt=self.DT, n_frames=int(120.0 / self.DT), **noise))
+        assert m["jerk_p95"] < 1.0 and m["speed_std"] < 0.1 and m["dips"] < 5, m
+
+    def test_cap_retirement_does_not_reopen_the_h6_cycle_on_the_new_plant(self, highway_cfg):
+        """F2 alone on the LEGACY map made the h6 cycle worse (48 dips) — the plant defect was the plant's; on the
+        deceleration-request plant retiring the cap changes nothing (0 dips either way)."""
+        for cap in (True, False):
+            m = following_metrics(run_h6_close_gap(highway_cfg, plant=MeasuredBrakeMapPlant(),
+                                                   longitudinal=self._lon(highway_cfg, measured_jerk_cap_enabled=cap), **UNITY_NOISE))
+            assert m["dips"] < 5 and m["jerk_p95"] < 1.0, (cap, m)
+

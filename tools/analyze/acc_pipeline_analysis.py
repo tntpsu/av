@@ -89,6 +89,19 @@ def _latest_recording() -> Path:
     return files[-1]
 
 
+def _overspeed_pin_from_snapshot(f) -> float:
+    """overspeed_brake_max · max_decel from the runtime snapshot (the −0.43 accel_cmd_raw pin); 0.432 when absent."""
+    try:
+        import json as _json
+        raw = f["meta/runtime_config_json"][()]
+        raw = raw.flat[0] if hasattr(raw, "flat") else raw
+        cfg = _json.loads(raw.decode() if isinstance(raw, bytes) else raw)
+        lon = (cfg.get("control") or {}).get("longitudinal") or {}
+        return float(lon.get("overspeed_brake_max", 0.18)) * float(lon.get("max_decel", 2.4))
+    except Exception:
+        return 0.18 * 2.4
+
+
 def _load_acc_arrays(path: Path) -> dict | None:
     """Load all ACC-related arrays from HDF5. Returns None if ACC not present/active."""
     with h5py.File(path, "r") as f:
@@ -162,6 +175,10 @@ def _load_acc_arrays(path: Path) -> dict | None:
             "brake_torque":       arr("vehicle/brake_torque"),
             "throttle_cmd":       ctrl("control/throttle"),
             "brake_applied":      arr("vehicle/brake_accel_applied_mps2"),
+            "accel_cmd_raw":      ctrl("control/longitudinal_accel_cmd_raw"),
+            "pid_measured":       ctrl("control/longitudinal_accel_tracking_measured_mps2"),   # since 2026-11-04
+            "idm_accel":          arr("vehicle/acc_idm_accel_mps2"),
+            "overspeed_pin_mps2": _overspeed_pin_from_snapshot(f),
             "long_jerk_capped":   ctrl("control/longitudinal_jerk_capped"),
             "long_accel_smoothed": ctrl("control/longitudinal_accel_cmd_smoothed"),
             "brake_cmd":          ctrl("control/brake"),
@@ -824,6 +841,35 @@ def _card6_brake_actuator(d: dict) -> dict | None:
     return resp
 
 
+def _card7_idm_delivery(d: dict) -> dict | None:
+    """Card 7 — IDM DEMAND DELIVERY (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED, 2026-11-04): how much of IDM's braking demand the
+    stack delivered, whether it throttled toward a braking lead, how often accel_cmd_raw sat at the overspeed floor, and whether
+    the accel-tracking inner loop measured the true acceleration. On every G2 / H5 recording before the fix: delivered/IDM ≈ 0.5
+    while IDM asked ≥ 1 m/s² — the one-liner that would have flagged 2026-10-09."""
+    try:
+        from tools.longitudinal_delivery import idm_delivery, measurement_ratio, DELIVERY_RATIO_OK, THROTTLE_WHILE_BRAKING_MAX_FRAC
+    except ImportError:  # pragma: no cover
+        from longitudinal_delivery import idm_delivery, measurement_ratio, DELIVERY_RATIO_OK, THROTTLE_WHILE_BRAKING_MAX_FRAC  # type: ignore
+    print("\n" + "=" * 72)
+    print("  CARD 7 — IDM DEMAND DELIVERY  (controller: what IDM asked vs what the stack did)")
+    print("=" * 72)
+    t = d.get("unity_time")
+    if t is None or d.get("speed") is None or d.get("idm_accel") is None:
+        print("  N/A — needs vehicle/unity_time, vehicle/speed and vehicle/acc_idm_accel_mps2.")
+        return None
+    deliv = idm_delivery(d["speed"], t, d["idm_accel"], acc_active=d.get("acc_active"), throttle=d.get("throttle_cmd"),
+                         brake=d.get("brake_cmd"), accel_cmd_raw=d.get("accel_cmd_raw"), pin_mps2=float(d.get("overspeed_pin_mps2") or 0.432))
+    meas = measurement_ratio(d.get("pid_measured"), d["speed"], t)
+    tag = {"ok": "[PASS]", "under_delivered": "[FAIL]", "not_exercised": "[SKIP]"}[deliv["verdict"]]
+    print(f"  {tag} {deliv['summary']}")
+    mtag = {"ok": "[PASS]", "mismatch": "[WARN]"}.get(meas["verdict"], "[SKIP]")
+    print(f"  {mtag} {meas['summary']}")
+    if deliv["verdict"] == "under_delivered":
+        print("         → IDM's braking demand is not reaching the plant. Check the inner-loop measurement above, then the measured-jerk")
+        print("           cap / overspeed floor (control.longitudinal.measured_jerk_cap_enabled); do not raise max_decel or idm_comfortable_decel.")
+    return {"delivery": deliv, "measurement": meas}
+
+
 def run_analysis(path: Path) -> None:
     print(f"\nACC Pipeline Analysis: {path.name}")
 
@@ -840,6 +886,7 @@ def run_analysis(path: Path) -> None:
     _card4_worst_frames(d)
     _card5_acc_score(d)
     _card6_brake_actuator(d)
+    _card7_idm_delivery(d)
     print()
 
 

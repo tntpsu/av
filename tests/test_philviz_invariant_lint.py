@@ -38,6 +38,7 @@ from backend.triage_engine import PATTERNS, TriageEngine  # noqa: E402
 
 GOLDEN_MANIFEST_PATH = REPO_ROOT / "tests" / "fixtures" / "golden_recordings.json"
 STANLEY_ARM_KEY = "control.regime.stanley_tight_curve_routing"
+INNER_LOOP_ARM_KEYS = {"control.longitudinal.accel_tracking_measured_accel_source", "control.longitudinal.measured_jerk_cap_enabled"}
 TWO_DIRECTION_TRACKS = ("hairpin_15", "mixed_radius", "s_loop")
 CURVATURE_SIGN_FIX_DATE = "2026-10-17"
 
@@ -146,7 +147,8 @@ def test_fresh_recordings_have_no_contract_failures() -> None:
         assert rep["summary"]["FAIL"] == 0, f"{track} {os.path.basename(p)}: {rep['summary']['fail_ids']}"
         missing = set(_by_id(rep, "snapshot_arm_keys")["value"]["missing"])
         # Known gap (2026-11-03): the Stanley routing arm is not in the snapshot. Passes before and after it is fixed.
-        assert missing <= {STANLEY_ARM_KEY}, f"{track}: unexpected missing arm keys {missing}"
+        # The two inner-loop arm keys (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED) exist since 2026-11-04 23:30; older recordings lack them.
+        assert missing <= {STANLEY_ARM_KEY} | INNER_LOOP_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
 
 
 # ── synthetic tier ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -180,7 +182,8 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
     cfg = {"trajectory": {"speed_owner_mode": "unified_profile", "lateral_accel_budget_g": 0.08,
                           "mpc": {"mpc_curvature_sign": -1.0, "mpc_interframe_curvature_source": "map_signed",
                                   "mpc_plant_gain_model": "kinematic"}},
-           "control": {"regime": {"stanley_tight_curve_routing": True}}}
+           "control": {"regime": {"stanley_tight_curve_routing": True},
+                       "longitudinal": {"accel_tracking_measured_accel_source": "same_filter", "measured_jerk_cap_enabled": False}}}
     if drop_arm_key:
         del cfg["control"]["regime"]["stanley_tight_curve_routing"]
     with h5py.File(path, "w") as f:
@@ -346,6 +349,43 @@ def _write_brake_recording(path: Path, *, step_plant: bool, n: int = 600, dt: fl
         f.create_dataset("control/throttle", data=throttle)
 
 
+def _write_inner_loop_recording(path: Path, *, ratio, n: int = 300, dt: float = 0.05) -> None:
+    """Ego decelerating at 2 m/s² for 6 s; the inner loop's recorded acceleration is `ratio` × the truth (None = field absent)."""
+    t = 10.0 + np.arange(n) * dt
+    a = np.zeros(n); a[60:180] = -2.0
+    v = (12.0 + np.cumsum(a) * dt).astype(np.float32)
+    with h5py.File(path, "w") as f:
+        f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": "synthetic_inner_loop"}})
+        f.create_dataset("vehicle/unity_time", data=t)
+        f.create_dataset("vehicle/speed", data=v)
+        if ratio is not None:
+            f.create_dataset("control/longitudinal_accel_tracking_measured_mps2", data=(np.gradient(v.astype(float), t) * ratio).astype(np.float32))
+
+
+def test_inner_loop_mismatch_is_a_warning_that_names_the_controller(tmp_path: Path) -> None:
+    p = tmp_path / "inner46.h5"
+    _write_inner_loop_recording(p, ratio=4.6)
+    rep = il.lint_path(p)
+    f = _by_id(rep, "accel_tracking_measurement")
+    assert f["severity"] == "WARN", f["detail"]
+    assert "accel_tracking_measured_accel_source" in f["detail"] and 4.0 <= f["value"]["ratio_p50"] <= 5.2
+    assert rep["summary"]["FAIL"] == 0                      # the controller's estimate is wrong, not the recording's conventions
+
+
+def test_inner_loop_measurement_passes_at_unity_ratio(tmp_path: Path) -> None:
+    p = tmp_path / "inner1.h5"
+    _write_inner_loop_recording(p, ratio=1.0)
+    f = _by_id(il.lint_path(p), "accel_tracking_measurement")
+    assert f["severity"] == "PASS", f["detail"]
+    assert abs(f["value"]["ratio_p50"] - 1.0) < 0.1
+
+
+def test_inner_loop_measurement_skips_when_the_field_is_absent(tmp_path: Path) -> None:
+    p = tmp_path / "inner_none.h5"
+    _write_inner_loop_recording(p, ratio=None)
+    assert _by_id(il.lint_path(p), "accel_tracking_measurement")["severity"] == "SKIP"
+
+
 def test_brake_step_response_is_a_warning_that_names_the_plant(tmp_path: Path) -> None:
     p = tmp_path / "step.h5"
     _write_brake_recording(p, step_plant=True)
@@ -394,3 +434,40 @@ def test_h6_recordings_before_the_fix_warn_and_after_it_pass() -> None:
         assert fnd["severity"] == ("PASS" if new_arm else "WARN"), (os.path.basename(p), new_arm, fnd["detail"])
     if seen == 0:
         pytest.skip("no h6 close-gap recording on disk")
+
+
+def _write_two_law_recording(path: Path, *, with_label: bool, n: int = 600, dt: float = 0.05) -> None:
+    """Slow frames steered by Stanley (gain 0.97), fast frames by LMPC (gain 0.57) — mixed_radius's shape (2026-11-05)."""
+    rng = np.random.default_rng(5)
+    t = 10.0 + np.arange(n) * dt
+    v = np.where(np.arange(n) < n // 2, 7.0, 11.0).astype(np.float32)
+    stanley = (np.arange(n) < n // 2).astype(np.float32)
+    inp = (0.4 * np.sin(np.arange(n) / 9.0)).astype(np.float32)
+    max_deg = np.interp(v, [0.0, 12.0], [30.0, 16.0]).astype(np.float32)
+    gain = np.where(stanley > 0.5, 0.97, 0.57)
+    actual = (-gain * inp * max_deg + rng.normal(0, 0.05, n)).astype(np.float32)
+    with h5py.File(path, "w") as f:
+        f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": "synthetic_two_law"}})
+        f.create_dataset("vehicle/unity_time", data=t)
+        f.create_dataset("vehicle/speed", data=v)
+        f.create_dataset("vehicle/steering_input", data=inp)
+        f.create_dataset("vehicle/steering_angle_actual", data=actual)
+        f.create_dataset("vehicle/max_steer_angle_deg_at_speed", data=max_deg)
+        if with_label:
+            f.create_dataset("control/stanley_active", data=stanley)
+
+
+def test_steer_gain_is_judged_per_steering_law(tmp_path: Path) -> None:
+    """T-LINT-STEER-GAIN-BY-CONTROLLER (2026-11-05): Stanley 0.97 at 6–8 m/s vs LMPC 0.57 at 10–12 is the design, not a
+    normalisation defect — with the `control/stanley_active` label the bins are grouped per law and the check passes;
+    without the label the same recording is (rightly) a FAIL, which is what mixed_radius looked like before the grouping."""
+    p = tmp_path / "two_law.h5"
+    _write_two_law_recording(p, with_label=True)
+    f = _by_id(il.lint_path(p), "steer_gain_by_speed")
+    assert f["severity"] == "PASS", f["detail"]
+    assert {b["law"] for b in f["value"]["bins"]} == {"stanley", "lmpc_pp"}
+    q = tmp_path / "two_law_nolabel.h5"
+    _write_two_law_recording(q, with_label=False)
+    g = _by_id(il.lint_path(q), "steer_gain_by_speed")
+    assert g["severity"] == "FAIL" and "spread" in g["detail"]
+

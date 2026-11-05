@@ -100,3 +100,44 @@ def test_layer_health_flags_brake_step_response_without_deducting(tmp_path: Path
     frames = LayerHealthAnalyzer(recording).compute()["frames"]
     flagged = [i for i, fr in enumerate(frames) if "brake_step_response" in (fr.get("control_flags") or [])]
     assert flagged and set(flagged) <= set(range(6, 20)), flagged     # 5-frame windows that overlap the pulse
+
+
+def test_layer_health_flags_throttle_into_lead_and_triage_reads_the_inner_loop_mismatch(tmp_path: Path) -> None:
+    """T-ACC-G2-APPROACH-AUTHORITY-UNMASKED (2026-11-04): throttle while IDM asks ≥ 1 m/s² of braking → `throttle_into_lead`
+    flag (no deduction); a recorded inner-loop acceleration at 4.6× the truth → triage metric `accel_tracking_mismatch`."""
+    recording = tmp_path / "inner_loop.h5"
+    n = 300
+    t = np.arange(n, dtype=np.float64) * 0.05
+    a = np.zeros(n); a[100:200] = -2.0
+    speed = (10.0 + np.cumsum(a) * 0.05).astype(np.float32)
+    throttle = np.zeros(n, dtype=np.float32); throttle[10:20] = 0.1
+    idm = np.full(n, 0.3, dtype=np.float32); idm[10:20] = -1.5; idm[100:200] = -3.0
+    with h5py.File(recording, "w") as f:
+        f.create_dataset("vehicle/timestamp", data=t)
+        f.create_dataset("vehicle/timestamps", data=t)
+        f.create_dataset("vehicle/unity_time", data=t)
+        f.create_dataset("vehicle/speed", data=speed)
+        f.create_dataset("vehicle/acc_active", data=np.ones(n, dtype=np.float32))
+        f.create_dataset("vehicle/acc_idm_accel_mps2", data=idm)
+        f.create_dataset("control/longitudinal_accel_tracking_measured_mps2", data=(np.gradient(speed.astype(float), t) * 4.6).astype(np.float32))
+        f.create_dataset("trajectory/reference_point_x", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_y", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_heading", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/timestamps", data=t)
+        f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/lateral_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/heading_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/emergency_stop", data=np.zeros(n, dtype=np.int8))
+        f.create_dataset("control/throttle", data=throttle)
+        f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/longitudinal_jerk_capped", data=np.zeros(n, dtype=np.int8))
+        f.create_dataset("control/longitudinal_accel_capped", data=np.zeros(n, dtype=np.int8))
+    frames = LayerHealthAnalyzer(recording).compute()["frames"]
+    flagged = [i for i, fr in enumerate(frames) if "throttle_into_lead" in (fr.get("control_flags") or [])]
+    assert flagged and set(flagged) <= set(range(10, 20)), flagged
+    m = TriageEngine(recording)._extract_aggregate_metrics()
+    assert m.get("accel_tracking_mismatch") is True, m.get("invariants")
+    from backend.triage_engine import PATTERNS
+    pat = next(p for p in PATTERNS if p["id"] == "accel_tracking_measurement_mismatch")
+    assert pat["check"](m) and pat["severity"] == "measurement"
+

@@ -629,6 +629,12 @@ class AVStack:
             longitudinal_acc_jerk_cooldown_bypass_states=tuple(
                 longitudinal_cfg.get('acc_jerk_cooldown_bypass_states', ()) or ()
             ),
+            longitudinal_accel_tracking_measured_accel_source=str(
+                longitudinal_cfg.get('accel_tracking_measured_accel_source', 'cross_filter_legacy')
+            ),
+            longitudinal_measured_jerk_cap_enabled=bool(
+                longitudinal_cfg.get('measured_jerk_cap_enabled', True)
+            ),
             longitudinal_limiter_transition_hysteresis=float(
                 longitudinal_cfg.get('limiter_transition_hysteresis', 0.05)
             ),
@@ -11770,6 +11776,7 @@ class AVStack:
             ),
             longitudinal_limiter_state_code=control_command.get('longitudinal_limiter_state_code'),
             longitudinal_accel_cmd_raw=control_command.get('longitudinal_accel_cmd_raw'),
+            longitudinal_accel_tracking_measured_mps2=control_command.get('longitudinal_accel_tracking_measured_mps2'),
             longitudinal_accel_cmd_smoothed=control_command.get(
                 'longitudinal_accel_cmd_smoothed'
             ),
