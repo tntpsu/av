@@ -322,3 +322,75 @@ def test_triage_report_renders_on_every_golden(track: str) -> None:
     fired = [m["pattern_id"] for m in rep["matched_patterns"]]
     if rep["invariants"]["FAIL"]:
         assert fired[0] == "measurement_contract_violation", fired
+
+
+# ── brake actuator contract (T-ACC-BRAKE-ACTUATOR-SATURATION, 2026-11-04) ──────────────────────────────────────────
+def _write_brake_recording(path: Path, *, step_plant: bool, n: int = 600, dt: float = 0.05) -> None:
+    """Ego ~5 m/s with brake pulses of 0.03; the step plant delivers −4.5 for any input, the proportional one −5·b."""
+    t = 10.0 + np.arange(n) * dt
+    brake = np.zeros(n, dtype=np.float32); throttle = np.full(n, 0.10, dtype=np.float32)
+    for k in range(0, n, 60):
+        brake[k + 20:k + 30] = 0.03
+        throttle[k + 20:k + 30] = 0.0
+    v = np.empty(n); v[0] = 5.0
+    for i in range(1, n):
+        b = brake[i - 1]
+        a = 7.0 * throttle[i - 1] + ((-4.5 if b > 0 else 0.0) if step_plant else -5.0 * b)
+        v[i] = max(0.0, v[i - 1] + a * dt)
+    with h5py.File(path, "w") as f:
+        f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": "synthetic_brake"}})
+        f.create_dataset("vehicle/unity_time", data=t)
+        f.create_dataset("vehicle/speed", data=v.astype(np.float32))
+        f.create_dataset("vehicle/brake_torque", data=(brake * 5000.0).astype(np.float32))
+        f.create_dataset("control/brake", data=brake)
+        f.create_dataset("control/throttle", data=throttle)
+
+
+def test_brake_step_response_is_a_warning_that_names_the_plant(tmp_path: Path) -> None:
+    p = tmp_path / "step.h5"
+    _write_brake_recording(p, step_plant=True)
+    rep = il.lint_path(p)
+    f = _by_id(rep, "brake_gain_by_speed")
+    assert f["severity"] == "WARN", f["detail"]
+    assert "STEP RESPONSE" in f["detail"] and "brakeAsDecelRequest" in f["detail"]
+    assert f["value"]["brake_source"] == "vehicle/brake_torque/5000"
+    assert rep["summary"]["FAIL"] == 0                      # a plant defect, not a recording-convention defect
+
+
+def test_proportional_brake_passes_the_contract(tmp_path: Path) -> None:
+    p = tmp_path / "prop.h5"
+    _write_brake_recording(p, step_plant=False)
+    f = _by_id(il.lint_path(p), "brake_gain_by_speed")
+    assert f["severity"] == "PASS", f["detail"]
+    assert abs(f["value"]["small_request"]["p50"] + 0.15) < 0.05
+
+
+def test_brake_contract_skips_when_not_exercised(tmp_path: Path) -> None:
+    p = tmp_path / "clean.h5"
+    _write_synthetic(p)                                      # brake is all zeros there
+    assert _by_id(il.lint_path(p), "brake_gain_by_speed")["severity"] == "SKIP"
+
+
+def test_h6_recordings_before_the_fix_warn_and_after_it_pass() -> None:
+    """Pins the finding on the real h6 close-gap recordings: WARN on every player before the deceleration-request brake
+    (2026-11-04), PASS on recordings whose applied-brake field is non-zero (the new arm)."""
+    recs = sorted(glob.glob(str(REPO_ROOT / "data" / "recordings" / "recording_2026*.h5")))
+    seen = 0
+    for p in recs:
+        try:
+            with h5py.File(p, "r") as f:
+                meta = json.loads(f.attrs["metadata"]) if "metadata" in f.attrs else {}
+                if (meta.get("recording_provenance") or {}).get("track_id") != "highway_h6_close_gap":
+                    continue
+                if "vehicle/unity_time" not in f or len(f["vehicle/unity_time"]) < 500:
+                    continue
+                new_arm = "vehicle/brake_accel_applied_mps2" in f and np.nanmax(np.abs(f["vehicle/brake_accel_applied_mps2"][:])) > 1e-6
+        except Exception:
+            continue
+        fnd = _by_id(il.lint_path(p), "brake_gain_by_speed")
+        if fnd["severity"] == "SKIP":
+            continue
+        seen += 1
+        assert fnd["severity"] == ("PASS" if new_arm else "WARN"), (os.path.basename(p), new_arm, fnd["detail"])
+    if seen == 0:
+        pytest.skip("no h6 close-gap recording on disk")

@@ -687,3 +687,42 @@ def test_detects_ego_lane_contract_invalid(tmp_path: Path) -> None:
     ego_lane_issues = [i for i in issues if i.get("type") == "ego_lane_contract_invalid"]
     assert len(ego_lane_issues) == 1
     assert ego_lane_issues[0]["root_cause"] == "ego_lane_contract_invalid"
+
+
+def test_detects_plant_actuator_nonlinearity_once_per_brake_onset(tmp_path: Path) -> None:
+    """T-ACC-BRAKE-ACTUATOR-SATURATION (2026-11-04): small brake requests delivered at the friction limit are the
+    plant's step response — one issue per onset, none on a proportional plant."""
+    def write(path: Path, step_plant: bool) -> None:
+        n = 300; dt = 0.05
+        t = np.arange(n) * dt
+        brake = np.zeros(n, dtype=np.float32); throttle = np.full(n, 0.10, dtype=np.float32)
+        for k in range(0, n, 60):
+            brake[k + 20:k + 30] = 0.03
+            throttle[k + 20:k + 30] = 0.0
+        v = np.empty(n, dtype=np.float32); v[0] = 5.0
+        for i in range(1, n):
+            b = brake[i - 1]
+            a = 7.0 * throttle[i - 1] + ((-4.5 if b > 0 else 0.0) if step_plant else -5.0 * b)
+            v[i] = max(0.0, v[i - 1] + a * dt)
+        with h5py.File(path, "w") as f:
+            f.create_dataset("vehicle/timestamps", data=t)
+            f.create_dataset("vehicle/unity_time", data=t)
+            f.create_dataset("vehicle/speed", data=v)
+            f.create_dataset("vehicle/brake_torque", data=brake * 5000.0)
+            f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/lateral_error", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/throttle", data=throttle)
+            f.create_dataset("control/brake", data=brake)
+            f.create_dataset("perception/confidence", data=np.ones(n, dtype=np.float32))
+            f.create_dataset("perception/num_lanes_detected", data=np.full(n, 2, dtype=np.int8))
+            f.create_dataset("perception/left_lane_line_x", data=np.zeros(n, dtype=np.float32))
+
+    step = tmp_path / "step.h5"; write(step, True)
+    hits = [i for i in detect_issues(step).get("issues", []) if i.get("type") == "plant_actuator_nonlinearity"]
+    assert len(hits) == 5, [h["frame"] for h in hits]                     # 5 onsets in 300 frames
+    assert hits[0]["root_cause"] == "brake_actuator_step_response"
+    assert hits[0]["fields"]["brake_source"] == "vehicle/brake_torque/5000"
+    assert hits[0]["fields"]["measured_accel_mps2"] < -2.0
+
+    prop = tmp_path / "prop.h5"; write(prop, False)
+    assert not [i for i in detect_issues(prop).get("issues", []) if i.get("type") == "plant_actuator_nonlinearity"]

@@ -2385,6 +2385,9 @@ class VehicleState(BaseModel):
     desiredSteerAngle: float = 0.0
     motorTorque: float
     brakeTorque: float
+    # Signed acceleration the Unity brake applied this FixedUpdate (≤ 0; deceleration-request brake, 2026-11-04). Optional so
+    # older players still validate; None/0 on a legacy build = the legacy wheel-torque arm.
+    brakeAccelAppliedMps2: Optional[float] = None
     # Vehicle parameters from Unity
     maxSteerAngle: float = 30.0
     wheelbaseMeters: float = 2.5

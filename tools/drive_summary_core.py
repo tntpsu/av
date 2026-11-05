@@ -4372,6 +4372,17 @@ def _build_longitudinal_hotspot_attribution(data: Dict, config: Dict, n_frames: 
         value = arr[idx]
         return safe_float(value, default=None) if np.isfinite(value) else None
 
+    step_mask = None
+    if brake is not None:
+        try:
+            try:
+                from tools.actuator_map import step_frames_mask as _step_frames_mask
+            except ImportError:  # pragma: no cover - import layout
+                from actuator_map import step_frames_mask as _step_frames_mask  # type: ignore
+            step_mask = _step_frames_mask(speed_arr, time_arr, brake, throttle)
+        except Exception:  # the attribution must not fail on a malformed brake field
+            step_mask = None
+
     entries = []
     for row in rows:
         idx = int(row["frame"])
@@ -4387,6 +4398,11 @@ def _build_longitudinal_hotspot_attribution(data: Dict, config: Dict, n_frames: 
 
         throttle_i = _float_at(throttle, idx)
         brake_i = _float_at(brake, idx)
+        speed_i = _float_at(speed_arr, idx)
+        # Plant step response (T-ACC-BRAKE-ACTUATOR-SATURATION): a 5-frame window of SMALL brake requests with throttle
+        # off whose speed slope is ≤ −2 m/s² lies within ±4 frames of this hotspot. Shared predicate:
+        # tools/actuator_map.step_frames_mask (single-frame accel on the loop clock is ±2.5 m/s² noisy, hence the window).
+        near_plant_step_i = bool(step_mask[max(0, idx - 4): idx + 5].any()) if step_mask is not None else False
         target_speed_i = _float_at(target_speed, idx)
         accel_cap_i = _float_at(accel_capped, idx)
         jerk_cap_i = _float_at(jerk_capped, idx)
@@ -4410,6 +4426,11 @@ def _build_longitudinal_hotspot_attribution(data: Dict, config: Dict, n_frames: 
             confidence = "high"
         elif timestamp_irregular_i:
             attribution = "timestamp_gap_derivative_artifact"
+            confidence = "high"
+        elif near_plant_step_i:
+            # A SMALL brake request delivered at the friction limit: the plant's step response, not the command
+            # (T-ACC-BRAKE-ACTUATOR-SATURATION, 2026-11-04 — the h6 limit cycle was labelled commanded_longitudinal_step).
+            attribution = "plant_actuator_nonlinearity"
             confidence = "high"
         elif (
             cmd_jerk_i is not None
@@ -4614,6 +4635,7 @@ def _build_acc_comfort_contract_summary(
         "hotspot_speed_estimation_spike_rate": None,
         "hotspot_timestamp_gap_rate": None,
         "hotspot_commanded_step_rate": None,
+        "hotspot_plant_actuator_rate": None,
         "hotspot_high_confidence_rate": None,
         "hotspot_commanded_vs_measured_mismatch_rate": None,
         "scoring_artifact_likely": False,
@@ -4648,6 +4670,7 @@ def _build_acc_comfort_contract_summary(
     speed_estimation_spike_rate = _attr_rate("physics_or_speed_estimation_spike")
     timestamp_gap_rate = _attr_rate("timestamp_gap_derivative_artifact")
     commanded_step_rate = _attr_rate("commanded_longitudinal_step")
+    plant_actuator_rate = _attr_rate("plant_actuator_nonlinearity")
 
     scoring_artifact_likely = bool(
         raw_spike_dominated
@@ -4742,6 +4765,7 @@ def _build_acc_comfort_contract_summary(
         "hotspot_speed_estimation_spike_rate": safe_float(speed_estimation_spike_rate),
         "hotspot_timestamp_gap_rate": safe_float(timestamp_gap_rate),
         "hotspot_commanded_step_rate": safe_float(commanded_step_rate),
+        "hotspot_plant_actuator_rate": safe_float(plant_actuator_rate),
         "hotspot_high_confidence_rate": safe_float(
             hotspot_attribution.get("high_confidence_rate")
         ),

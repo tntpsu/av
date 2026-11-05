@@ -37,6 +37,14 @@ Four groups:
      before ``acc.radar_range_offset_m`` every gap threshold in the stack sat
      inside the lead vehicle's body. The harness always models the real sensor;
      the production config compensates it, ``_legacy_cfg`` does not.
+  6. Brake actuator map (T-ACC-BRAKE-ACTUATOR-SATURATION, 2026-11-04) — Unity's WheelCollider
+     brake WAS bang-bang below ~9 m/s (brake 0.03 → −3 m/s², the proportional plant says −0.14).
+     ``LegacyBrakeMapPlant`` carries that table; on it the h6 close-gap shape limit-cycles like
+     the 11-03 recording (period ≈ 2.5 s vs 3 s, brake p95 0.05, ~0.4 dips/s) while the
+     proportional plant follows at jerk 0.2 — the harness was a false negative. The same day
+     the brake became a deceleration request (CarController.brakeAsDecelRequest); the
+     re-identified ``MeasuredBrakeMapPlant`` is linear and the smooth-following test — a
+     strict xfail for the hours in between — now passes, as do three Unity runs (0 dips).
 """
 from __future__ import annotations
 
@@ -54,13 +62,17 @@ from acc_closedloop_harness import (
     FRAME_DT_MEASURED_S,
     RADAR_RANGE_OFFSET_MEASURED_M,
     LeadProfile,
+    LegacyBrakeMapPlant,
+    MeasuredBrakeMapPlant,
     PointMassPlant,
+    following_metrics,
     build_acc_controller,
     build_longitudinal_controller,
     load_scenario_config,
     run_g2_from_brake_onset,
     run_g2_from_rest,
     run_h5_stop_go,
+    run_h6_close_gap,
 )
 from control.acc_controller import ACCController, ACCParams  # noqa: E402
 from control.radar_sensor import RadarReading  # noqa: E402
@@ -624,6 +636,70 @@ class TestRealFramePeriod:
     post-10-05 recordings and this passes, remove the marker and move FRAME_DT_MEASURED_S."""
 
     @pytest.mark.xfail(strict=True, reason="plant constants identified in the synthetic time base; re-identify at real dt (T-ACC-HARNESS-REAL-DT)")
-    def test_h5_production_at_real_dt_is_clean(self):
+    def test_h5_production_at_real_dt_is_clean(self, highway_cfg):
         r = run_h5_stop_go(highway_cfg, dt=FRAME_DT_REAL_S, n_frames=int(65.0 / FRAME_DT_REAL_S))
         assert r.frames_in("TTC_ESTOP", "COLLAPSED_GAP_STOP") == 0 and r.min_true_gap > 0.3, r.summary()
+
+
+class TestBrakeActuatorMap:
+    """T-ACC-BRAKE-ACTUATOR-SATURATION (2026-11-04). The h6 close-gap recording cycles
+    3.3 ↔ 6.3 m/s around a 5 m/s lead every ~3 s on brake inputs of 0.03–0.05 (jerk P95
+    7.2 m/s³). The proportional ``PointMassPlant`` (k_brake 4.5, fitted at brake 1.0) hides
+    it; the measured map reproduces it. The anchors (H5 known-good, G2) are re-checked on
+    the measured plant so a future fix is proven against both plants."""
+
+    JERK_SMOOTH = 1.0        # the proportional plant's following jerk is 0.2 m/s³
+    SPEED_STD_SMOOTH = 0.2   # … and its speed std 0.07 m/s
+
+    def test_legacy_map_pins_the_recorded_step_table(self):
+        mp = LegacyBrakeMapPlant()
+        assert mp.brake_decel(5.0, 0.0) == 0.0
+        assert -4.5 <= mp.brake_decel(5.0, 0.03) <= -2.5          # low-speed row: saturated
+        assert -4.5 <= mp.brake_decel(5.0, 0.05) <= -3.5
+        assert mp.brake_decel(5.0, 1.0) == pytest.approx(-5.0)    # friction limit, both rows
+        assert mp.brake_decel(12.0, 1.0) == pytest.approx(-5.0)
+        assert -1.0 <= mp.brake_decel(12.0, 0.03) <= -0.5          # high-speed row: graded
+        lo, hi = mp.brake_decel(7.9, 0.05), mp.brake_decel(10.1, 0.05)
+        assert hi > lo and lo <= mp.brake_decel(9.0, 0.05) <= hi   # monotone blend across 8–10 m/s
+
+    @pytest.mark.parametrize("brake", [0.03, 0.05])
+    def test_small_requests_are_amplified_20x_below_9_mps(self, brake):
+        """The controller's smallest brake outputs (overspeed floor 0.03, |a|/max_decel) land
+        20–80× harder than the proportional model they were tuned against."""
+        ratio = LegacyBrakeMapPlant().brake_decel(5.0, brake) / (-PointMassPlant().k_brake * brake)
+        assert ratio >= 15.0, ratio
+        # … and the re-identified deceleration-request plant is within 25 % of proportional
+        new = MeasuredBrakeMapPlant().brake_decel(5.0, brake) / (-PointMassPlant().k_brake * brake)
+        assert 0.75 <= new <= 1.25, new
+
+    def test_h6_follows_smoothly_on_the_proportional_plant(self, highway_cfg):
+        """Negative control: the controller itself is stable — the false negative on record."""
+        m = following_metrics(run_h6_close_gap(highway_cfg, plant=PointMassPlant()))
+        assert m["jerk_p95"] < self.JERK_SMOOTH and m["speed_std"] < self.SPEED_STD_SMOOTH, m
+        assert m["dips"] < 5, m
+
+    def test_h6_limit_cycles_on_the_legacy_map(self, highway_cfg):
+        """Mechanism pin: the cycle the 11-03 recording shows, driven by tiny brake inputs on the WheelCollider plant."""
+        m = following_metrics(run_h6_close_gap(highway_cfg, plant=LegacyBrakeMapPlant()))
+        assert m["dips"] >= 20 and 1.5 <= m["cycle_period_s"] <= 4.0, m
+        assert m["speed_p2p"] > 1.0 and m["jerk_p95"] > 2 * self.JERK_SMOOTH, m   # 2.3 vs 0.2 proportional
+        assert m["brake_p95"] <= 0.10, m            # the controller never asks for more than 0.1
+
+    def test_h6_follows_smoothly_on_the_measured_map(self, highway_cfg):
+        """Was strict-xfail for the hours between the diagnosis and the player rebuild (2026-11-04). The re-identified
+        deceleration-request map is linear; Unity agrees (h6 ×3: 0 dips, speed std 0.06, ACC jerk 2.1–2.3)."""
+        m = following_metrics(run_h6_close_gap(highway_cfg, plant=MeasuredBrakeMapPlant()))
+        assert m["jerk_p95"] < self.JERK_SMOOTH and m["speed_std"] < self.SPEED_STD_SMOOTH, m
+        assert m["dips"] < 5, m
+
+    @pytest.mark.parametrize("plant_cls", [LegacyBrakeMapPlant, MeasuredBrakeMapPlant], ids=["legacy", "decel_request"])
+    def test_h5_anchor_holds_on_both_measured_maps(self, highway_cfg, plant_cls):
+        r = run_h5_stop_go(highway_cfg, plant=plant_cls())
+        assert r.frames_in(*ESTOP_STATES) == 0 and not r.collided, r.summary()
+        assert r.ttc_min() >= TTC_GATE_S, r.summary()
+
+    @pytest.mark.parametrize("plant_cls", [LegacyBrakeMapPlant, MeasuredBrakeMapPlant], ids=["legacy", "decel_request"])
+    def test_g2_anchor_holds_on_both_measured_maps(self, hill_cfg, plant_cls):
+        """G2 brakes near 1.0, where every map and the proportional plant agree (≈ −5)."""
+        r = run_g2_from_brake_onset(hill_cfg, plant=plant_cls())
+        assert r.frames_in(*ESTOP_STATES) == 0 and not r.collided, r.summary()

@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-04 (T-ACC-BRAKE-ACTUATOR-SATURATION diagnosed — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
+**Last updated:** 2026-11-04 (T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — Unity brake is a deceleration request, A/B 18 runs, h6/g1 fixed, G2 margin unmasked → T-ACC-G2-APPROACH-AUTHORITY-UNMASKED open; T-ACC-HARNESS-BRAKE-MAP done — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
 
 ---
 
@@ -45,7 +45,7 @@ channel. **Skill:** `/plan-feature` done; Phase 0 via `/plan-feature`-style scor
 `/revalidate --golden`); Phases 3–4 harness-first before Unity. **Depends on:** T-SUITE-HISTORY (done), T-SNAPSHOT-STANLEY-ARM-KEY,
 T-METRIC-ACC-JERK-CADENCE-JITTER (so the comfort layers are trustworthy on the new scenarios).
 
-### T-ACC-BRAKE-ACTUATOR-SATURATION — Unity's brake is bang-bang below ~9 m/s; close following of a slow lead limit-cycles (2026-11-04, DIAGNOSED — named defect, fix not started)
+### T-ACC-BRAKE-ACTUATOR-SATURATION — Unity's brake was bang-bang below ~9 m/s; close following of a slow lead limit-cycled (2026-11-04, LANDED — brake is a deceleration request, A/B 18 runs: h6 + g1 fixed, s_loop +12 utilisation, G2 TTC margin unmasked → T-ACC-G2-APPROACH-AUTHORITY-UNMASKED; promotion = user's call)
 
 **Symptom.** highway_h6_close_gap LongitudinalComfort 93.9: ACC following-jerk P95 7.22 m/s³ (uniform grid) vs the 6.0
 convention. **Not** a closing-phase brake event: every 10 s window of the 120 s run reads 6–8 m/s³ while the gap sits at
@@ -89,11 +89,97 @@ limit) and the harness calibration anchors. **(B) Python** — inverse actuator 
 brake-by-wire exposes a deceleration-request interface; the actuator map is identified and inverted, never commanded
 open-loop through an unknown nonlinearity (Rajamani ch. 5; Apollo/Autoware longitudinal calibration tables).
 
-**Follow-ups.** T-ACC-HARNESS-BRAKE-MAP (give `PointMassPlant` the measured speed-dependent brake map so the fix is proven
-offline; recheck the H5/G2 anchors); hotspot attribution should compare the command to `vehicle/brake_torque` + measured
+**Refinement (2026-11-04 pm, before planning the fix).** On recording_20261103_040934: coast (brake 0, throttle 0, 3–9 m/s)
+is +0.16 m/s² p50 — there is no drag; the −5 is the brake path alone. Any brake input > 0.005 reaches −3.8 m/s² ONE frame
+after onset and −4.6 by frame 3 (108 onsets); brake 0.005–0.12 all give −4.6 … −5.3 p50 (same as 1.0). The wheel path is active
+(`useWheelColliders = true`), so the mechanism is `WheelCollider.brakeTorque = b·3000` locking the wheel at any torque — the
+`linearDamping = 5·min(b, 0.2)` hack lives in the `!wheelPathReady` branch and is NOT in play; the "braking backstop"
+(brake > 0.3 → direct velocity reduction at b·5 m/s²) is a third brake mechanism stacked on the same input. **Candidate (B)
+is rejected, not second:** below 9 m/s the map is a step — no brake input delivers −0.1 … −3 m/s², so there is nothing to invert
+(only pulse-width modulation could approximate it). Cross-track brake scan (latest recording per track, moving frames): the
+step bites wherever braking happens at 4–6 m/s — **h6 −5.0 (brake p50 0.01), g1 −4.4 (0.02), s_loop −3.5 (0.01)**, h5 −2.3 at
+3.8 m/s; at ≥ 10 m/s the response is graded (h2/h3/h4/h7/h8/a1/a2 −0.5 … −0.7 at brake 0.02, hill −1.2 at 0.08, mixed −2.1 at
+0.08) but still 5× the proportional model; highway_65 and sweeping_highway never brake; hairpin brakes at 4.2 m/s and reads
+−0.8 at 0.02 — the one low-speed exception, unexplained (curve braking under lateral load?). So the fix changes h6/g1/s_loop
+behaviour materially, the 10 m/s+ tracks mildly, and two tracks not at all.
+
+**T-ACC-HARNESS-BRAKE-MAP — DONE 2026-11-04.** `tests/acc_closedloop_harness.py`: `MeasuredBrakeMapPlant` (the p50 table
+above, verbatim, blended 8–10 m/s; throttle side unchanged), `run_h6_close_gap()` (lead constant 5 m/s, gap 22, target 15,
+120 s), `following_metrics()` (scorer's `acc_rate_metrics` on a uniform grid + settled speed std/p2p, brake p95, cycle period,
+dip count). Result: proportional plant jerk 0.19 / speed std 0.07 / 0 dips; **measured map jerk 2.3 / std 0.37 / p2p 1.7 m/s /
+period 2.5 s / 36 dips in 90 s / brake p95 0.05** — the recording's dip rate (0.4 /s) and brake level exactly, amplitude ~half
+(dt 0.0769 time base, throttle side not re-identified). Anchors on the map plant: H5 TTC 3.11 (linear 2.64), G2 production TTC
+2.00 (linear 1.73), no e-stop/collision on either. `tests/test_acc_closedloop.py::TestBrakeActuatorMap` (7): table pin,
+20× amplification, proportional negative control, cycle mechanism pin, **strict-xfail `test_h6_follows_smoothly_on_the_measured_map`**
+(flips when the actuator contract is fixed and the map re-identified), H5/G2 anchors. Also fixed on the way: `TestRealFramePeriod`
+passed the `highway_cfg` fixture FUNCTION as the config (AttributeError satisfied the strict xfail for the wrong reason); with the
+fixture injected the real-dt claim still holds (still xfails). 98 passed / 4 xfailed.
+
+**LANDED 2026-11-04 (evening) — Unity brake is a deceleration request; A/B done, promotion = the user's call.**
+`CarController.cs`: `brakeAsDecelRequest = true` (kill-switch; `false` = legacy wheel-torque path bit-exact), `brakeDecelMax = 5.0`
+(brake 1.0 = the measured friction limit, applied with `ForceMode.Acceleration` like `motorForce`, clamped to one step's speed),
+`brakeHoldSpeed = 0.3` (wheel torque only holds the car at standstill), `staleCommandBrake 0.3 → 1.0` (keeps the −5 the stale path
+delivered through the lock), the brake > 0.3 velocity backstop gated off under the new mode. New per-frame field
+`vehicle/brake_accel_applied_mps2` (C# struct → bridge model → orchestrator → recorder, 6 locations) is the ARM: all-zero =
+legacy player. Detectability (the defect was invisible for 25 days): `tools/actuator_map.py` (one predicate: 5-frame window of
+small requests, throttle off, slope ≤ −2 m/s² — single-frame speed differences are ±2.5 m/s² noisy on the loop clock) feeds
+`tools/analyze/brake_actuator_map.py` (`--all-tracks`), lint `brake_gain_by_speed` (WARN), hotspot `plant_actuator_nonlinearity`
+(the 11-03 h6 recording: dominant 50 %; the 11-04 run: 0 %), issue type + triage `brake_actuator_saturation` + layer flag
+`brake_step_response`, `acc_pipeline_analysis.py` card 6, MCAP fields. Harness: `MeasuredBrakeMapPlant` re-identified on the new
+player (linear, 5.5 measured / 4.9 applied m/s² per unit → `k_brake` 4.5 left as calibrated), `LegacyBrakeMapPlant` keeps the step
+table as the reproducer, the strict xfail flipped (101 passed / 3 xfailed).
+
+**A/B 2026-11-04 20:10–20:46, 18 runs, player rebuilt once, arm asserted on every recording (brake ≤ 0.05 at 1–9 m/s now
+delivers p50 −0.03 … −0.33, contract −5·b):**
+
+| scenario | before (newest pre-rebuild) | after | verdict |
+|---|---|---|---|
+| highway_h6_close_gap ×3 | 98.6 · LongC 93.9 · jerk 7.2 · ~50 dips | **99.9 · LongC 100 · jerk 2.1–2.3 · 0 dips**, speed 5.00 ± 0.06, TTC 13–14 | FIXED |
+| hill_g1_grade_following ×2 | 98.4 · Ctrl 96.1 · jerk 4.6 | **99.1 · Ctrl 100 · jerk 2.7** | FIXED |
+| s_loop ×2 | 95.0 · SpdC 53.2 · Traj 96.8 | 95.7 / 95.9 · **SpdC 64.7 / 66.5** · Traj 96.1 / 96.2 · Ctrl 100 / 99.8 · OOL 0 | improved (free −3.5 brakes gone) |
+| highway_h3_hard_brake ×2 | 99.7 · jerk 3.9 · TTC 5.9 | 99.5 / 99.6 · jerk 1.4 · TTC 5.5 | unchanged |
+| autobahn_a2_hard_brake | 99.9 · jerk 2.8 · TTC 6.8 | 99.8 · jerk 1.0 · TTC 6.2 | unchanged |
+| highway_h5_stop_go | 99.7 · LongC 97.8 · jerk 6.5 · TTC 2.81 | 99.8 · LongC 100 · jerk 2.3 · **TTC 2.17** | passes; margin shrank |
+| **hill_g2_stop_on_grade ×2** | 99.7 · Safety 99.3 · **TTC 2.10** (nightly "known recurring margin") | 99.7 / 99.6 · Safety 98.9 / 98.8 · **TTC 1.94 / 1.56**, 0 collisions, 0 e-stops, 0 near-miss | **GUARDRAIL MISSED — see below** |
+| hill_highway | 98.8 · SpdC 90.3 · Ctrl 100 | 99.0 · SpdC 92.5 · Ctrl 100 | unchanged |
+| mixed_radius | 98.3 · Ctrl 94.6 | 98.3 · **Ctrl 95.4** | unchanged (+) |
+| hairpin_15 | 97.7 · Traj 93.8 | 97.6 · Traj 93.4 | unchanged |
+| highway_65 / sweeping_highway | 99.8 / 99.4 | 99.8 / 99.3 | unchanged (never brake) |
+
+**G2 — the one degraded guardrail, and the harness predicted it.** `TestProductionHillConfig::test_g2_ttc_min_meets_gate_production`
+has been a strict xfail since 2026-09-22: on a PROPORTIONAL plant the production G2 config stops with TTC 1.73 (linear k 4.5) /
+**1.57 (the re-identified map)**; on the LEGACY step map the harness gives 2.00 — and Unity gave 2.10 before, 1.94 / 1.56 after.
+Mechanism: on the old recording the approach to the stopped lead was braked at **brake p50 0.04 delivering −1.6 m/s²** (the lock);
+now the controller asks brake p50 0.18 / p90 0.30 (≈ the −0.43 m/s² jerk-cooldown level, `project_acc_brake_authority_findings`)
+and gets −1.2 incl. grade, so the ego arrives at the TTC reflex faster. The lock was load-bearing for G2's 2.0 s margin — the
+margin was never the controller's. Fix level: CONTROLLER (ACC approach authority to a stopped lead on grade: full IDM decel
+routing / cooldown pin), **not** the plant and not tuning; opened as T-ACC-G2-APPROACH-AUTHORITY-UNMASKED below. H5's TTC
+(2.81 → 2.17) is the same mechanism, still above the gate. The nightly `/acc-sweep` will report G2 FAIL on TTC until that
+task lands — PROMPT.md names it as known/named (same treatment H6 had this morning).
+
+**Decision for the user.** Keep `brakeAsDecelRequest = true` (the plant now does what the controller asks; two scenarios fixed,
+s_loop utilisation +12, nothing collides) and fix G2 in the controller — my recommendation; or set it `false` in the player
+until G2's approach law is fixed (restores the lock everywhere, including the h6/g1 limit cycles). Suite history: 12 rows
+recorded (ledger dates are UTC → 2026-11-05), `report` flags no REGRESSION / LAYER_DROP.
+
+### T-ACC-G2-APPROACH-AUTHORITY-UNMASKED — G2's 2.0 s TTC margin was the wheel lock's, not the controller's (2026-11-04, OPEN — controller fix, not tuning)
+
+**Symptom.** hill_g2_stop_on_grade TTC min 1.94 / 1.56 s on the deceleration-request player (gate ≥ 2.0; 2.10 before; 0
+collisions, 0 e-stops, 0 near-miss; Safety 98.9). **Evidence.** Harness, production config: TTC 2.00 on the legacy step map,
+1.73 on the linear plant, 1.57 on the re-identified map — the strict xfail `test_g2_ttc_min_meets_gate_production` said so
+since 09-22. Recording: approach braking p50 0.04 → −1.6 m/s² (old) vs p50 0.18 / p90 0.30 → −1.2 (new): the controller requests
+≈ −0.43 m/s² while closing on a stopped lead on a 5 % grade until the TTC reflex. **Fix level: CODE (controller) —** the ACC
+approach law to a stopped lead (IDM decel routing / the jerk-cooldown level on grade; see `project_acc_brake_authority_findings`,
+`project_acc_g2_cutout_and_cooldown_mechanism`), A/B'd on the harness FIRST (the harness now ranks the plants correctly) then
+`/e2e hill_g2_stop_on_grade` ×3 + `highway_h5_stop_go` (TTC 2.17, same mechanism). Not: `brakeAsDecelRequest=false`, not
+`idm_comfortable_decel` (harness: no effect), not `max_decel`. **Skills:** `/plan-feature T-ACC-G2-APPROACH-AUTHORITY-UNMASKED`.
+
+**Follow-ups (T-ACC-BRAKE-ACTUATOR-SATURATION).** T-LONG-BRAKE-GAIN-CONTRACT (controller `max_decel` 2.4 vs plant 5.0 — a ×2.1
+linear over-delivery, its own A/B); T-ACC-HARNESS-REAL-DT (re-identify both anchors at the real dt now that the brake is linear);
+hairpin's low-speed exception on the legacy player (−0.8 at brake 0.02, 4 m/s) — moot on the new player, recorded for the history.
+Previously listed: hotspot attribution should compare the command to `vehicle/brake_torque` + measured
 decel and label `plant_actuator_nonlinearity`; H6's `Expected:` line keeps no jerk clause until the contract is fixed
-(user's call — the nightly reports it as known/named). **Skills:** `/plan-feature T-ACC-BRAKE-ACTUATOR-SATURATION` →
-harness map first → Unity change → `/acc-sweep` + `/e2e highway_h3_hard_brake hill_g2_stop_on_grade`.
+(user's call — the nightly reports it as known/named). **Skills (done 2026-11-04):** `/plan-feature` → Unity change + player rebuild → 18 `/e2e` runs → `suite_history.py record --all`. Next: two nights of `/acc-sweep` + `/sweep`, `/plan-feature T-ACC-G2-APPROACH-AUTHORITY-UNMASKED`.
 Memory: `project_unity_brake_actuator_saturation`.
 
 ### T-METRIC-ACC-JERK-CADENCE-JITTER — the ACC following-jerk gate measured frame-interval jitter, not the car (2026-11-03, DONE — user: "do all 3")

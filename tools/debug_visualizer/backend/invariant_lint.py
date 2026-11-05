@@ -52,6 +52,10 @@ AT_CAR_CROSS_TRACK = "ground_truth/selected_lane_cross_track_road_frame_at_car" 
 UNITY_TIME = "vehicle/unity_time"
 RECORDED_CLOCK = "vehicle/timestamps"
 SNAPSHOT = "meta/runtime_config_json"
+BRAKE_TORQUE = "vehicle/brake_torque"                             # brakeInput·5000 — what Unity received (reporting scale)
+BRAKE_CMD = "control/brake"
+THROTTLE_CMD = "control/throttle"
+BRAKE_APPLIED = "vehicle/brake_accel_applied_mps2"                 # ≤ 0, since 2026-11-04; 0 on a legacy player
 
 CURVATURE_MIN_ABS = 0.0025           # below this the sign of a curvature is noise (sweeping R300 = 0.0033)
 STEER_MIN_ABS = 0.05                 # normalized; arc-following commands, not small corrections (weave on a one-direction track)
@@ -295,6 +299,38 @@ def check_steer_gain_by_speed(f: h5py.File) -> Dict[str, Any]:
                     fields=[STEER_ACTUAL_DEG, STEER_INPUT, SPEED, MAX_STEER_DEG_AT_SPEED], motivated_by=ref)
 
 
+def check_brake_gain_by_speed(f: h5py.File) -> Dict[str, Any]:
+    """Small brake inputs deliver a proportional deceleration (contract −5·b), not the friction limit. Unity's
+    WheelCollider brake locked the wheels at any input below ~9 m/s — brake 0.005 → −3.8 m/s² one frame later — while the
+    controller and the harness assumed a proportional actuator (T-ACC-BRAKE-ACTUATOR-SATURATION, 2026-11-04). WARN, not
+    FAIL: the recording's conventions are intact, the PLANT is; every slow-following comfort number inherits it."""
+    fid, title, ref = "brake_gain_by_speed", "Brake input is a proportional deceleration request (no step response below 9 m/s)", "T-ACC-BRAKE-ACTUATOR-SATURATION (2026-11-04)"
+    try:
+        from tools.actuator_map import brake_input_arrays, brake_response
+    except ImportError:  # pragma: no cover - import layout
+        from actuator_map import brake_input_arrays, brake_response  # type: ignore
+    v = _arr(f, SPEED)
+    t = _arr(f, UNITY_TIME) if UNITY_TIME in f else _arr(f, RECORDED_CLOCK)
+    b, source = brake_input_arrays(f)
+    if v is None or t is None or b is None:
+        return _skip(fid, title, [k for k, a in ((SPEED, v), (UNITY_TIME, t), (BRAKE_TORQUE + "|" + BRAKE_CMD, b)) if a is None], ref)
+    th = _arr(f, THROTTLE_CMD)
+    ap = _arr(f, BRAKE_APPLIED)
+    resp = brake_response(v, t, b, th, ap)
+    small = resp["small_request"]
+    fields = [SPEED, UNITY_TIME, source.split("/5000")[0], THROTTLE_CMD] + ([BRAKE_APPLIED] if ap is not None else [])
+    value = {"small_request": small, "coast": resp["coast"], "onset": resp["onset"], "bins": resp["bins"],
+             "applied": resp["applied"], "brake_source": source}
+    thr = f"p50 decel at brake <= {small['brake_max']} and {small['speed_range_mps'][0]:g}-{small['speed_range_mps'][1]:g} m/s > -2.0 m/s² (contract -5·b)"
+    if small["n"] < 20:
+        return _finding(fid, title, "SKIP", f"[{source}] {resp['summary']}", value=value, threshold=thr, fields=fields, motivated_by=ref)
+    if resp["step_response"]:
+        return _finding(fid, title, "WARN", f"[{source}] {resp['summary']} — actuator step response: fix the PLANT "
+                        f"(CarController.brakeAsDecelRequest), not the controller; slow-following jerk/comfort numbers from this recording are the plant's",
+                        value=value, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", f"[{source}] {resp['summary']}", value=value, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def check_snapshot_arm_keys(f: h5py.File) -> Dict[str, Any]:
     """Every config key that defines an A/B arm must be in the runtime snapshot, or the arm cannot be asserted."""
     fid, title, ref = "snapshot_arm_keys", "Runtime snapshot carries every experiment-arm key", "4e8b490 (2026-10-18); feedback_uncommitted_config_in_recording_snapshot"
@@ -408,7 +444,7 @@ def check_layer_arithmetic(summary: Optional[dict]) -> Dict[str, Any]:
 
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
-    check_steer_gain_by_speed, check_snapshot_arm_keys, check_field_health,
+    check_steer_gain_by_speed, check_brake_gain_by_speed, check_snapshot_arm_keys, check_field_health,
 ]
 
 

@@ -193,6 +193,17 @@ PATTERNS = [
         "check": lambda m: m.get("commanded_jerk_p95", 0) > CTRL_JERK_ALERT,
     },
     {
+        "id": "brake_actuator_saturation",
+        "name": "Brake actuator step response — small brake inputs deliver the friction limit (plant, not controller)",
+        "severity": "comfort",
+        "code_pointer": "unity/AVSimulation/Assets/Scripts/CarController.cs ApplyPhysicsControls() — brakeAsDecelRequest (2026-11-04); lint: invariant_lint.check_brake_gain_by_speed",
+        "config_lever": "none in Python — the plant contract is decel = 5·brake (CarController.brakeDecelMax); brakeAsDecelRequest=false is the legacy wheel-torque path",
+        "fix_hint": "Brake inputs ≤ 0.05 below 9 m/s delivered ≤ −2 m/s² (WheelCollider lock). Do NOT tune overspeed_brake_*/deadband/jerk limits around it; "
+                    "run tools/analyze/brake_actuator_map.py on this recording, then confirm the player carries the deceleration-request brake "
+                    "(vehicle/brake_accel_applied_mps2 non-zero while braking). T-ACC-BRAKE-ACTUATOR-SATURATION.",
+        "check": lambda m: bool(m.get("brake_actuator_step", False)),
+    },
+    {
         "id": "ctrl_throttle_surge",
         "name": "Throttle surge (rate > limit >5% frames)",
         "severity": "comfort",
@@ -1126,9 +1137,13 @@ class TriageEngine:
                 m["invariants"] = {**invariant_summary_counts(_inv), "findings": [
                     {k: x[k] for k in ("id", "severity", "detail", "motivated_by")} for x in _inv["findings"] if x["severity"] in ("FAIL", "WARN")]}
                 m["invariant_fail_count"] = int(m["invariants"]["FAIL"])
+                # Plant contract (WARN, not FAIL): brake_gain_by_speed — T-ACC-BRAKE-ACTUATOR-SATURATION (2026-11-04).
+                m["brake_actuator_step"] = any(x["id"] == "brake_gain_by_speed" and x["severity"] == "WARN"
+                                               for x in _inv["findings"])
             except Exception as _inv_err:
                 m["invariants"] = {"error": str(_inv_err)}
                 m["invariant_fail_count"] = 0
+                m["brake_actuator_step"] = False
 
             # Speed owner drift (T-SPEED-OWNER-CONSOLIDATION P2): only meaningful in unified_profile mode
             try:

@@ -587,6 +587,7 @@ class DataRecorder:
             dtype=np.float32
         )
         self.h5_file.create_dataset("vehicle/max_steer_angle_deg_at_speed", shape=(0,), maxshape=(None,), dtype=np.float32)
+        self.h5_file.create_dataset("vehicle/brake_accel_applied_mps2", shape=(0,), maxshape=(None,), dtype=np.float32)
         self.h5_file.create_dataset(
             "vehicle/steering_angle_actual",
             shape=(0,),
@@ -5396,6 +5397,7 @@ class DataRecorder:
         desired_steer_angles = []
         motor_torques = []
         brake_torques = []
+        brake_accels_applied = []
         timestamps = []
         unity_times = []
         unity_frame_counts = []
@@ -5783,6 +5785,7 @@ class DataRecorder:
             desired_steer_angles.append(getattr(vs, 'desired_steer_angle', 0.0))
             motor_torques.append(vs.motor_torque)
             brake_torques.append(vs.brake_torque)
+            brake_accels_applied.append(float(getattr(vs, 'brake_accel_applied_mps2', 0.0) or 0.0))
             timestamps.append(vs.timestamp)
             unity_times.append(unity_time)
             unity_frame_counts.append(unity_frame_count)
@@ -6542,7 +6545,7 @@ class DataRecorder:
                        "force_fallback_active",
                       "steering_angle", "steering_angle_actual", "max_steer_angle_deg_at_speed",
                       "steering_input", "desired_steer_angle",
-                       "motor_torque", "brake_torque", "camera_8m_screen_y",
+                       "motor_torque", "brake_torque", "brake_accel_applied_mps2", "camera_8m_screen_y",
                        "camera_lookahead_screen_y", "ground_truth_lookahead_distance",
                        "right_lane_fiducials_point_count", "right_lane_fiducials_horizon_meters",
                        "right_lane_fiducials_spacing_meters", "right_lane_fiducials_enabled",
@@ -6727,6 +6730,7 @@ class DataRecorder:
             self.h5_file["vehicle/desired_steer_angle"][current_size:] = desired_steer_angles
             self.h5_file["vehicle/motor_torque"][current_size:] = motor_torques
             self.h5_file["vehicle/brake_torque"][current_size:] = brake_torques
+            self.h5_file["vehicle/brake_accel_applied_mps2"][current_size:] = brake_accels_applied
             self.h5_file["vehicle/unity_time"][current_size:] = np.array(unity_times, dtype=np.float64)
             self.h5_file["vehicle/unity_frame_count"][current_size:] = np.array(unity_frame_counts, dtype=np.int32)
             self.h5_file["vehicle/unity_delta_time"][current_size:] = np.array(unity_delta_times, dtype=np.float32)

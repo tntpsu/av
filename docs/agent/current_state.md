@@ -1,8 +1,22 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-04 (/diagnose h6: Unity brake bang-bang below 9 m/s → T-ACC-BRAKE-ACTUATOR-SATURATION; MCAP export done, Foxglove layout committed; 11-03: where-every-track-stands readout + suite history ledger (T-SUITE-HISTORY, 110 rows); PhilViz recording invariant lint — invariant_lint.py, 31 tests, fires on the 10-05 goldens; frame/clock parity — scoring_frames.py, 27-test parity suite; nightly outage + wrapper guards; fresh lateral re-seed, no regression; 10-22: ACC reject/free-flow evidence contract; 10-18: speed-owner consolidation P2 PROMOTED at 0.08 g, staircase stopped at 0.12 g)
+**Last updated:** 2026-11-04 (T-ACC-BRAKE-ACTUATOR-SATURATION landed + A/B'd, G2 margin unmasked; harness brake-map reproducer; /diagnose h6: Unity brake bang-bang below 9 m/s → T-ACC-BRAKE-ACTUATOR-SATURATION; MCAP export done, Foxglove layout committed; 11-03: where-every-track-stands readout + suite history ledger (T-SUITE-HISTORY, 110 rows); PhilViz recording invariant lint — invariant_lint.py, 31 tests, fires on the 10-05 goldens; frame/clock parity — scoring_frames.py, 27-test parity suite; nightly outage + wrapper guards; fresh lateral re-seed, no regression; 10-22: ACC reject/free-flow evidence contract; 10-18: speed-owner consolidation P2 PROMOTED at 0.08 g, staircase stopped at 0.12 g)
 **Current milestone:** S2-M1 — **1 of 6 tracks meets the all-layers-≥95 bar (highway_65) as of 2026-10-11**, after the scorer started measuring at-car lateral error (09-28), the real clock (10-05) and speed compliance (10-11). The "5 of 5" of early October was the lookahead frame and a scorer with no task-completion term. ACC emergency brake authority restored on G2 (885 → 2 e-stops, 99.8% reduction) via plan `acc-idm-accel-plumbing.md`. Frenet-frame MPC reference remains in shadow-mode.
 
+
+## T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — 2026-11-04 evening: Unity brake is a deceleration request; h6 + g1 fixed; G2 margin unmasked
+
+Same day as the diagnosis. `CarController.brakeAsDecelRequest` (brake = `b · 5 m/s²` via ForceMode.Acceleration, wheel torque
+only as standstill hold, backstop retired, stale brake 1.0), arm field `vehicle/brake_accel_applied_mps2`, one shared
+predicate in `tools/actuator_map.py` behind the lint (`brake_gain_by_speed`), the hotspot label (`plant_actuator_nonlinearity`),
+issue / triage / layer flag, `brake_actuator_map.py --all-tracks` and ACC card 6. **A/B (18 runs, arm asserted):** h6 ×3 99.9 /
+LongC 100 / jerk 2.1–2.3 / 0 dips (was 98.6 / 93.9 / 7.2 / ~50); g1 ×2 99.1 / Ctrl 100 (was 98.4 / 96.1); s_loop SpdC 53 → 65–67
+with Traj within −0.7; h3 / a2 / h5 / hill / mixed / hairpin / highway / sweeping within ±0.3 overall, mixed Control 94.6 → 95.4.
+**G2 TTC 2.10 → 1.94 / 1.56** (gate 2.0; no collision / e-stop): the harness predicted 1.57 — the production G2 config has never
+met 2.0 on a proportional plant (strict xfail since 09-22); the wheel lock supplied the margin. Opened
+T-ACC-G2-APPROACH-AUTHORITY-UNMASKED (controller fix). **Promotion (keep `true`, fix G2 in the controller — my recommendation —
+or set `false` in the player) is the user's call.** Nightly PROMPT names G2's TTC as known/named; H6's clause closed. Full
+table in tasks.md. Harness re-identified (linear), strict xfail flipped, 101 / 3 xfailed.
 
 ## /diagnose highway_h6_close_gap — 2026-11-04: Unity's brake is bang-bang below 9 m/s; the 7.2 m/s³ is a 3 s speed limit cycle (T-ACC-BRAKE-ACTUATOR-SATURATION)
 
@@ -22,6 +36,15 @@ memory `project_unity_brake_actuator_saturation`.
 **Also 2026-11-04 — T-PHILVIZ-MCAP-EXPORT closed:** `mcap` installed, round-trip test live (6/6), `foxglove_layout.json`
 committed (Overview / Control / ACC tabs) and pinned to the exporter by test; Foxglove is not on the Mac mini, so the
 visual pass is the user's.
+
+**Afternoon, same day — harness reproducer landed (T-ACC-HARNESS-BRAKE-MAP done).** `MeasuredBrakeMapPlant` in
+`tests/acc_closedloop_harness.py` carries the measured table; `run_h6_close_gap()` on it limit-cycles at 2.5 s with brake p95
+0.05 and 0.4 dips/s (the recording's rate; amplitude ~half), while the proportional plant follows at jerk 0.19.
+`TestBrakeActuatorMap` (7 tests; 1 strict xfail = the open defect). Refinement from the recording: coast decel ≈ 0, any brake
+> 0.005 reaches −3.8 m/s² one frame after onset → `WheelCollider.brakeTorque` is a step below 9 m/s; the inverse-map candidate
+is rejected (nothing to invert). Cross-track: the step bites on h6 / g1 / s_loop (4–6 m/s braking), is graded on the 10 m/s+
+tracks, and never fires on highway_65 / sweeping_highway. The fix plan (Unity brake as a deceleration request through
+`ForceMode.Acceleration`, wheel torque only as standstill hold, backstop retired) is written and awaits the user's approval.
 
 ## Where every track stands — 2026-11-03 22:30 (newest recording per track, all-layers-≥ 95 rule; T-SUITE-HISTORY)
 

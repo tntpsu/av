@@ -768,5 +768,24 @@
     "prevention": "T-PHILVIZ-SIGNAL-REGISTRY-GATE should also grep consumers for literal copies of registry constants (the invariant lint's layer_score_equals_deductions catches the scorer side, not CLI echoes)",
     "detection_method": "/diagnose highway_h6_close_gap \u2014 read the gate line next to the registry",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-04",
+    "commit_summary": "Unity brake becomes a deceleration request (CarController.brakeAsDecelRequest, 5 m/s\u00b2 at 1.0, wheel torque only as standstill hold); arm field vehicle/brake_accel_applied_mps2; actuator-map identification shared by lint / hotspot / issue / triage / layer flag / CLI / ACC card 6; harness LegacyBrakeMapPlant reproducer + re-identified map",
+    "issue": "Unity's WheelCollider brake locked the wheels at ANY input below ~9 m/s (brake 0.005 -> -3.8 m/s^2 one frame later, same as brake 1.0) while the longitudinal controller (brake = |a|/max_decel) and the harness plant (k_brake 4.5) assumed a proportional actuator; close following of a slow lead limit-cycled (h6 jerk P95 7.2, ~50 dips/run; g1 Control 96) and s_loop got free -3.5 m/s^2 brakes from 0.01 requests; invisible for 25 days because every detector read the command, not the actuator",
+    "deduction_eliminated": "h6 LongitudinalComfort 93.9 -> 100 (ACC jerk P95 7.2 -> 2.1-2.3, 0 dips), g1 Control 96.1 -> 100, s_loop SpeedCompliance 53 -> 65-67, mixed Control 94.6 -> 95.4; unmasked G2 TTC margin 2.10 -> 1.6-1.9 (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED)",
+    "tracks_affected": [
+      "highway_h6_close_gap",
+      "hill_g1_grade_following",
+      "s_loop",
+      "highway_h5_stop_go",
+      "hill_g2_stop_on_grade"
+    ],
+    "root_cause": "Plant/actuator contract: WheelCollider.brakeTorque = b*3000 Nm per wheel is a step function of b below 9 m/s (plus a redundant brake>0.3 velocity backstop and an inert linearDamping hack on the same input); the harness plant was fitted at brake 1.0 only and extrapolated linearly down to 0.03",
+    "process_stage": "design",
+    "process_sub": "design/missing-physics",
+    "prevention": "Identify an actuator map across its whole input range (not at one operating point) before fitting a plant or tuning a controller on it; a per-recording actuator contract check (lint brake_gain_by_speed) and a hotspot label that compares command to delivered decel; list the harness's production-config strict xfails before any plant change - they are the forecast of what the old plant was masking",
+    "detection_method": "/diagnose highway_h6_close_gap (uniform-grid jerk gate exposed the cycle) -> position-derived speed -> brake-input vs delivered-decel map over 23 recordings -> harness MeasuredBrakeMapPlant reproducer",
+    "detection_delay_iterations": 1
   }
 ]

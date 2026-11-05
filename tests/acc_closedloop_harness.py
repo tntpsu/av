@@ -211,6 +211,85 @@ class PointMassPlant:
 
 
 # ---------------------------------------------------------------------------
+# Measured Unity brake maps (T-ACC-BRAKE-ACTUATOR-SATURATION, 2026-11-04)
+# ---------------------------------------------------------------------------
+# p50 net deceleration (m/s²) by brake INPUT bin (brake input = vehicle/brake_torque / 5000 — the
+# CarController.cs reporting scale), flat road, throttle 0.
+#
+# LEGACY (WheelCollider brakeTorque path, 23 recordings 2026-10-10 .. 11-03): below ~9 m/s the
+# actuator saturated at the tyre friction limit at ANY input — brake 0.005–0.02 already gave −3.5
+# where the linear plant predicts −0.06; brake 1.0 ≈ −5 at every speed; graded above 9 m/s. The two
+# rows are blended linearly over 8–10 m/s; below 3 m/s (no data) the low-speed row is used.
+# Verbatim p50s, not smoothed — the low-speed row is flat within noise (−3.0 … −4.3). Kept as the
+# reproducer plant for the h6 limit cycle (LegacyBrakeMapPlant).
+UNITY_BRAKE_MAP_INPUT_PTS = (0.0, 0.0125, 0.03, 0.055, 0.095, 0.185, 1.0)
+UNITY_BRAKE_MAP_LEGACY_DECEL_LOW_SPEED = (0.0, -3.5, -3.0, -4.3, -4.2, -3.2, -5.0)    # 3–9 m/s
+UNITY_BRAKE_MAP_LEGACY_DECEL_HIGH_SPEED = (0.0, -0.6, -0.7, -0.95, -1.6, -2.8, -5.0)  # 9–16 m/s
+UNITY_BRAKE_MAP_BLEND_SPEED_MPS = (8.0, 10.0)
+#
+# DECELERATION-REQUEST brake (CarController.brakeAsDecelRequest, player rebuilt 2026-11-04), identified on
+# three h6 close-gap runs (recording_20261104_201026/201425/201713, 2 959 braking frames at 3–9 m/s):
+# measured p50 −0.04 / −0.08 / −0.14 / −0.22 / −0.37 / −0.45 per bin, applied −0.01 / −0.06 / −0.14 / −0.27 /
+# −0.44 / −0.71 — linear, least-squares 5.5 (measured) / 4.9 (applied) m/s² per unit; 1.0 = brakeDecelMax 5.0
+# by construction. Speed-independent (ForceMode.Acceleration), so one row. PointMassPlant.k_brake 4.5 is within
+# 10 % of the applied gain and is left as calibrated (its time base is the open T-ACC-HARNESS-REAL-DT).
+UNITY_BRAKE_MAP_2026_11_04_DECEL = (0.0, -0.08, -0.14, -0.22, -0.37, -0.45, -5.0)
+
+
+def _interp(x: float, xs, ys) -> float:
+    if x <= xs[0]:
+        return ys[0]
+    for x0, x1, y0, y1 in zip(xs, xs[1:], ys, ys[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return ys[-1]
+
+
+@dataclass
+class MeasuredBrakeMapPlant(PointMassPlant):
+    """``PointMassPlant`` with Unity's MEASURED brake response (table lookup instead of ``-k_brake * b``).
+
+    Throttle, gravity, drag and the actuator lag are unchanged (the throttle side was not
+    re-identified). Default tables = the deceleration-request player (2026-11-04), which is linear;
+    ``LegacyBrakeMapPlant`` carries the WheelCollider step map on which the h6 limit cycle
+    reproduces while the proportional ``PointMassPlant`` follows at jerk 0.2 (the false negative
+    that hid T-ACC-BRAKE-ACTUATOR-SATURATION for 25 days).
+    """
+    input_pts: tuple = UNITY_BRAKE_MAP_INPUT_PTS
+    decel_low_speed: tuple = UNITY_BRAKE_MAP_2026_11_04_DECEL
+    decel_high_speed: tuple = UNITY_BRAKE_MAP_2026_11_04_DECEL
+    blend_speed_mps: tuple = UNITY_BRAKE_MAP_BLEND_SPEED_MPS
+
+    def brake_decel(self, v: float, brake: float) -> float:
+        """Net deceleration (≤ 0, m/s²) Unity delivers for brake input ``brake`` at speed ``v``."""
+        b = min(1.0, max(0.0, float(brake)))
+        if b <= 0.0:
+            return 0.0
+        lo = _interp(b, self.input_pts, self.decel_low_speed)
+        hi = _interp(b, self.input_pts, self.decel_high_speed)
+        v0, v1 = self.blend_speed_mps
+        w = min(1.0, max(0.0, (v - v0) / (v1 - v0)))     # 0 → low-speed row, 1 → high-speed row
+        return lo + (hi - lo) * w
+
+    def step(self, v: float, throttle: float, brake: float, grade_rad: float, dt: float) -> float:
+        self._buf.append((float(throttle), float(brake)))
+        thr, brk = self._buf[0]
+        a = (self.k_throttle * thr
+             + self.brake_decel(v, brk)
+             - G_MPS2 * math.sin(grade_rad) * self.gravity_gain
+             - self.drag_per_mps * v)
+        return max(0.0, v + a * dt)
+
+
+@dataclass
+class LegacyBrakeMapPlant(MeasuredBrakeMapPlant):
+    """The pre-2026-11-04 WheelCollider brake: a step to the friction limit below ~9 m/s. Reproduces the
+    h6 close-gap limit cycle (period 2.5 s, brake p95 0.05, 0.4 dips/s — the recording's rate)."""
+    decel_low_speed: tuple = UNITY_BRAKE_MAP_LEGACY_DECEL_LOW_SPEED
+    decel_high_speed: tuple = UNITY_BRAKE_MAP_LEGACY_DECEL_HIGH_SPEED
+
+
+# ---------------------------------------------------------------------------
 # Result container
 # ---------------------------------------------------------------------------
 
@@ -548,6 +627,61 @@ def run_h5_stop_go(cfg: Optional[dict] = None, **kw) -> ClosedLoopResult:
     )
     params.update(kw)
     return run_closedloop(**params)
+
+def run_h6_close_gap(cfg: Optional[dict] = None, **kw) -> ClosedLoopResult:
+    """highway_h6_close_gap: flat highway_65, lead CONSTANT 5 m/s, ego from rest 22 m behind
+    (the scenario spawns 25 m centre-to-centre), ego target 15 m/s, 120 s.  Sweep 2026-11-03:
+    LongitudinalComfort 93.9 on a 7.2 m/s³ following-jerk P95 — a 3 s speed limit cycle
+    3.3 ↔ 6.3 m/s around the lead driven by brake inputs of 0.03–0.05 (T-ACC-BRAKE-
+    ACTUATOR-SATURATION).  Pass ``plant=LegacyBrakeMapPlant()`` to reproduce it; the
+    proportional plant and the re-identified ``MeasuredBrakeMapPlant`` (2026-11-04 player) do
+    not — Unity confirmed 0 dips / jerk 2.1–2.3 on three runs after the rebuild.
+    """
+    cfg = cfg or load_scenario_config("config/acc_highway.yaml")
+    params = dict(
+        cfg=cfg,
+        lead=LeadProfile(kind="constant", speed=5.0),
+        grade_rad=0.0,
+        ego_speed0=0.0,
+        gap0=22.0,
+        free_flow_target=15.0,
+        n_frames=int(120.0 / FRAME_DT_MEASURED_S),
+    )
+    params.update(kw)
+    return run_closedloop(**params)
+
+
+def following_metrics(res: ClosedLoopResult, settle_s: float = 30.0) -> dict:
+    """Steady-following numbers comparable to the scorer and the h6 diagnosis.
+
+    ``jerk_p95`` is ``drive_summary_core.acc_rate_metrics`` (uniform grid, the production
+    gate's method) over ACC-active frames; ``speed_mean/std/p2p`` and ``brake_p95`` are
+    taken after ``settle_s`` so the approach phase is excluded; ``cycle_period_s`` is the
+    mean spacing of speed-minimum crossings below ``speed_mean`` (0.0 when there is no cycle).
+    """
+    from tools.drive_summary_core import acc_rate_metrics  # local: heavy import
+    import statistics
+    t = res.col("t"); v = res.col("speed"); a = res.col("longitudinal_accel_cmd_raw")
+    act = res.col("acc_active"); brk = res.col("brake")
+    idx = [i for i, on in enumerate(act) if on]
+    jerk = acc_rate_metrics([t[i] for i in idx], [v[i] for i in idx], [a[i] for i in idx], grid="uniform")
+    sl = [i for i in idx if t[i] >= settle_s]
+    vs = [v[i] for i in sl]; bs = sorted(brk[i] for i in sl)
+    out = {"jerk_p95": float(jerk["jerk_p95_filtered"]), "frames": len(sl)}
+    if len(vs) < 10:
+        out.update(speed_mean=float("nan"), speed_std=float("nan"), speed_p2p=float("nan"),
+                   brake_p95=float("nan"), cycle_period_s=0.0)
+        return out
+    mean = statistics.fmean(vs)
+    out.update(speed_mean=mean, speed_std=statistics.pstdev(vs), speed_p2p=max(vs) - min(vs),
+               brake_p95=bs[int(0.95 * (len(bs) - 1))])
+    # local minima more than 0.3 m/s under the mean → one per cycle
+    mins = [t[i] for k, i in enumerate(sl[1:-1], 1)
+            if v[i] < v[sl[k - 1]] and v[i] <= v[sl[k + 1]] and v[i] < mean - 0.3]
+    out["cycle_period_s"] = (mins[-1] - mins[0]) / (len(mins) - 1) if len(mins) >= 3 else 0.0
+    out["dips"] = len(mins)
+    return out
+
 
 
 def print_trace(res: ClosedLoopResult, every: int = 3, start: int = 0, stop: Optional[int] = None) -> None:

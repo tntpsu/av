@@ -158,6 +158,10 @@ def _load_acc_arrays(path: Path) -> dict | None:
             "acc_target_gap": arr("vehicle/acc_target_gap_m"),
             "acc_equilibrium_gap": arr("vehicle/acc_idm_equilibrium_gap_m"),
             "speed": arr("vehicle/speed"),
+            "unity_time":         arr("vehicle/unity_time"),
+            "brake_torque":       arr("vehicle/brake_torque"),
+            "throttle_cmd":       ctrl("control/throttle"),
+            "brake_applied":      arr("vehicle/brake_accel_applied_mps2"),
             "long_jerk_capped":   ctrl("control/longitudinal_jerk_capped"),
             "long_accel_smoothed": ctrl("control/longitudinal_accel_cmd_smoothed"),
             "brake_cmd":          ctrl("control/brake"),
@@ -793,6 +797,33 @@ def _card5_acc_score(d: dict) -> dict | None:
     return score
 
 
+def _card6_brake_actuator(d: dict) -> dict | None:
+    """Card 6 — the PLANT's brake response (T-ACC-BRAKE-ACTUATOR-SATURATION, 2026-11-04): delivered decel per brake input
+    by speed, coast decel, onset response, and applied-vs-measured when the player records it. A STEP RESPONSE verdict
+    means slow-following jerk numbers above are the actuator's, not the controller's."""
+    try:
+        from tools.actuator_map import brake_response, format_text
+    except ImportError:  # pragma: no cover
+        from actuator_map import brake_response, format_text  # type: ignore
+    print("\n" + "=" * 72)
+    print("  CARD 6 — BRAKE ACTUATOR RESPONSE  (plant: delivered decel per brake input, by speed)")
+    print("=" * 72)
+    t = d.get("unity_time")
+    if t is None or d.get("speed") is None:
+        print("  N/A — no vehicle/unity_time (pre-2026-10-05 recording) or no speed.")
+        return None
+    if d.get("brake_torque") is not None and np.nanmax(np.abs(d["brake_torque"])) > 0:
+        b, src = np.clip(d["brake_torque"] / 5000.0, 0.0, 1.0), "vehicle/brake_torque/5000"
+    elif d.get("brake_cmd") is not None:
+        b, src = d["brake_cmd"], "control/brake"
+    else:
+        print("  N/A — no brake field.")
+        return None
+    resp = brake_response(d["speed"], t, b, d.get("throttle_cmd"), d.get("brake_applied"))
+    print("  " + format_text(resp, brake_source=src).replace("\n", "\n  "))
+    return resp
+
+
 def run_analysis(path: Path) -> None:
     print(f"\nACC Pipeline Analysis: {path.name}")
 
@@ -808,6 +839,7 @@ def run_analysis(path: Path) -> None:
     _card3_safety_timeline(d)
     _card4_worst_frames(d)
     _card5_acc_score(d)
+    _card6_brake_actuator(d)
     print()
 
 

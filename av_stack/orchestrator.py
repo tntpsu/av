@@ -8693,6 +8693,8 @@ class AVStack:
                     ),
                     # Unity's max steer at the current speed (deg), per frame (T-STANLEY-FF-SPEED-MAP). NaN when absent.
                     'max_steer_angle_deg_at_speed': float(vehicle_state_dict.get('maxSteerAtSpeedDeg', float('nan')) or float('nan')),
+                    # Unity's applied brake acceleration (≤ 0), 0.0 on a legacy player (T-ACC-BRAKE-ACTUATOR-SATURATION arm key).
+                    'brake_accel_applied_mps2': float(vehicle_state_dict.get('brakeAccelAppliedMps2', 0.0) or 0.0),
                 }
                 
                 # One-shot: apply Unity ground truth geometry to MPC params
@@ -10997,6 +10999,7 @@ class AVStack:
             ),
             motor_torque=vehicle_state_dict.get('motorTorque', 0.0),
             brake_torque=vehicle_state_dict.get('brakeTorque', 0.0),
+            brake_accel_applied_mps2=float(vehicle_state_dict.get('brakeAccelAppliedMps2', 0.0) or 0.0),
             unity_time=vehicle_state_dict.get('unityTime', vehicle_state_dict.get('unity_time', 0.0)),
             unity_frame_count=vehicle_state_dict.get('unityFrameCount', vehicle_state_dict.get('unity_frame_count', 0)),
             unity_delta_time=vehicle_state_dict.get('unityDeltaTime', vehicle_state_dict.get('unity_delta_time', 0.0)),

@@ -112,6 +112,14 @@ work on a missing `TESTS.md`.
   ~57 % of LMPC commands; mixed 96.2→98.8, weave gone). `gt_current` is the legacy kill-switch position.
   Since 2026-10-17 `reference_point['curvature']` is signed (+left) as well, so both LMPC writers share one convention.
 - **LMPC curvature sign:** `trajectory.mpc.mpc_curvature_sign: -1.0` since 2026-10-11 (applied inside `MPCController` for the camera-frame AND inter-frame writers; 1.0 = the legacy wrong-way feedforward, kill-switch). See the Lateral Sign Contract protocol below.
+- **Brake actuator (LANDED 2026-11-04, T-ACC-BRAKE-ACTUATOR-SATURATION):** Unity's brake input is a DECELERATION REQUEST —
+  `brakeInput · brakeDecelMax` (5.0 m/s², the friction limit) via `ForceMode.Acceleration`, wheel torque only as a standstill
+  hold (`CarController.cs` `brakeAsDecelRequest`; `false` = the legacy WheelCollider path, which locked the wheels at ANY input
+  below ~9 m/s: brake 0.005 → −3.8 m/s², the same as 1.0). The arm is in every recording: `vehicle/brake_accel_applied_mps2`
+  (all-zero = legacy player). Never compare ACC LongitudinalComfort / jerk on slow-following scenarios (h6, g1, h5) or s_loop
+  curve-entry braking across the 2026-11-04 player rebuild. Check the plant before the controller on any longitudinal comfort
+  number: `python3 tools/analyze/brake_actuator_map.py <rec>` (lint WARN `brake_gain_by_speed` says the same). See
+  architecture.md "Longitudinal actuator contract".
 - **Perception:** Segmentation model active but needs retraining (current checkpoint mislabels car hood as lane). Retraining pipeline ready: `./tools/segmentation/train_pipeline.sh`. See `training/TRAINING_GUIDE.md`.
 
 ---

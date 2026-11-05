@@ -367,10 +367,18 @@ memory `feedback_nightly_retro_proposes_into_void`.
   `accel_tracking_enabled: false`, a T-ACC-EQ-BIAS routing item, NOT a reason to re-add the key);
   G2 TTC min ≈ 2.2 s (gate 2.0; was 2.4–2.5); A1 RMSE 3–4 m; A2 TTC ≈ 14 s. A G1 reading just over
   10 m or a G2 TTC of 2.0–2.1 is this known margin loss — report it as such, flag it, do not tune.
-  **H6 WARN (LongitudinalComfort ~94, following jerk ~7 m/s³ on the uniform grid) is a NAMED defect since
-  2026-11-04 — T-ACC-BRAKE-ACTUATOR-SATURATION:** Unity's brake saturates by ~0.05 input below 9 m/s, so
-  close following of the 5 m/s lead limit-cycles (3 s period). Report "known, named, fix pending"; do
-  not tune IDM / jerk limits and do not add a jerk clause to H6's Expected: line (the human decides).
+  **Brake actuator contract changed 2026-11-04 (T-ACC-BRAKE-ACTUATOR-SATURATION, LANDED):** Unity's brake
+  used to lock the wheels at ANY input below 9 m/s (a step to −5 m/s²); the player rebuilt on 2026-11-04
+  evening applies brake·5 m/s² proportionally. Consequences you will see: **H6 WARN is gone** (LongC 100,
+  jerk ~2.2 on three runs — treat an H6 jerk breach as a REAL regression again); **G1 Control 96 → 100**;
+  **G2 TTC reads 1.5–1.9 s (gate 2.0)** and **H5 TTC ~2.2 (was 2.8)** — the wheel lock had been supplying
+  that margin; the harness predicted 1.57 (`test_g2_ttc_min_meets_gate_production`, strict xfail since
+  09-22). G2 TTC < 2.0 with 0 collisions / 0 e-stops is **known, NAMED — T-ACC-G2-APPROACH-AUTHORITY-UNMASKED
+  (controller fix pending)**: report it as FAIL-known-named, do not tune IDM / `max_decel` / jerk limits and do
+  not touch `brakeAsDecelRequest`. Confirm the arm on every fresh recording first: `python3
+  tools/analyze/brake_actuator_map.py <rec>` prints `[deceleration-request arm]`; `[ALL ZERO — legacy
+  wheel-torque arm]` means the player was not rebuilt — say so instead of scoring. Never compare H5/H6/G1/G2
+  LongitudinalComfort or TTC across the 2026-11-04 rebuild.
 - **Composite scores dropped 5–10 pts on Night-59 with all 14 gates PASS — scorer artefacts, not a
   regression (2026-10-10 analysis in tasks.md T-ACC-OVERLAY-STACK):** Tracking uses FULL-RUN gap RMSE,
   so a 90–120 s run scores lower than a 200 s run of identical driving (startup transient diluted

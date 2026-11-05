@@ -14,6 +14,7 @@ def _write_hotspot_recording(
     with_command_step: bool = False,
     with_limiter_transition: bool = False,
     with_physics_spike: bool = False,
+    with_brake_step: bool = False,
 ) -> None:
     n = 64
     t = np.arange(n, dtype=np.float64) * 0.033
@@ -34,6 +35,14 @@ def _write_hotspot_recording(
         accel_cap[28:40] = 1
         jerk_cap[28:40] = 1
         speed[28:40] += np.linspace(0.0, 1.2, 12, dtype=np.float32)
+
+    if with_brake_step:
+        # a 0.03 brake request, throttle off, delivered at the friction limit (−4.5 m/s² ≈ −0.15 m/s per 33 ms frame)
+        speed[:] = 5.0
+        throttle[:] = 0.0
+        brake[30:42] = 0.03
+        speed[31:41] -= np.cumsum(np.full(10, 0.15, dtype=np.float32))
+        speed[41:] = speed[40]
 
     if with_physics_spike:
         speed[34] += 5.0
@@ -112,6 +121,18 @@ def test_hotspot_attribution_classifies_commanded_step(tmp_path: Path) -> None:
     summary = analyze_recording_summary(recording)
     attrs = _attributions(summary)
     assert "commanded_longitudinal_step" in attrs
+
+
+def test_hotspot_attribution_names_the_plant_for_a_small_brake_delivered_hard(tmp_path: Path) -> None:
+    """T-ACC-BRAKE-ACTUATOR-SATURATION: the h6 dips were labelled commanded_longitudinal_step because only the command
+    was read; a 0.03 request followed by −4.5 m/s² is the actuator's step response."""
+    recording = tmp_path / "hotspot_brake_step.h5"
+    _write_hotspot_recording(recording, with_brake_step=True)
+
+    summary = analyze_recording_summary(recording)
+    attrs = _attributions(summary)
+    assert "plant_actuator_nonlinearity" in attrs
+    assert "commanded_longitudinal_step" not in attrs
 
 
 def test_hotspot_attribution_classifies_limiter_transition(tmp_path: Path) -> None:

@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-03 (LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
+**Last updated:** 2026-11-04 (Longitudinal actuator contract — Unity brake as a deceleration request; 11-03: LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
 
 ---
 
@@ -590,6 +590,46 @@ lmpc_closed_loop_oracle.py` shows the corrected model raises the loop gain ×1.6
 T-LMPC-LOOP-DESIGN-CORRECT-MODEL re-derives the weights for the correct model and passes the oracle gate. Tests:
 `tests/test_mpc_plant_gain_model.py` (K_us derivation, L_eff, steady state per mode, legacy bit-exact, `__new__` guards).
 Memory: `feedback_mpc_steady_state_is_the_model`.
+
+## Longitudinal actuator contract — Unity brake is a deceleration request (2026-11-04, T-ACC-BRAKE-ACTUATOR-SATURATION)
+
+**Contract.** `brakeInput ∈ [0, 1]` from the longitudinal controller is a deceleration request: Unity applies
+`brakeInput · brakeDecelMax` (5.0 m/s², the measured tyre friction limit) against the velocity with
+`ForceMode.Acceleration` — the same mass-independent convention `motorForce` already used for throttle — clamped so one
+fixed step cannot reverse the car. Gravity acts separately, so on a grade `a = −5·b − g·sin θ`: exactly the harness plant
+(`tests/acc_closedloop_harness.py::PointMassPlant`, k_brake 4.5 ≈ the identified 4.5–4.8). Wheel brake torque is used only
+to hold the car at standstill (`brakeHoldSpeed` 0.3 m/s, incl. the startup parking brake). `staleCommandBrake` is 1.0 (it
+was 0.3, which delivered −5 through the lock below; the stale-command safety stop is unchanged in effect).
+Fields: `CarController.cs` `brakeAsDecelRequest` (kill-switch; `false` = legacy wheel-torque path, bit-exact),
+`brakeDecelMax`, `brakeHoldSpeed`. The arm is visible in every recording: `vehicle/brake_accel_applied_mps2` (≤ 0, what
+the request applied this FixedUpdate; all-zero on a legacy player). Four hops like any Unity field: C# `VehicleState`
+struct → `bridge/server.py` model (`brakeAccelAppliedMps2`, Optional) → orchestrator state dict → recorder (6 locations).
+
+**What it replaced (three mechanisms on one input).** (1) `WheelCollider.brakeTorque = brakeInput · 3000 Nm` per wheel —
+measured across 23 recordings (2026-10-10 .. 11-03): below ~9 m/s ANY input above 0.005 reached −3.8 m/s² one frame after
+onset and −4.6 by frame 3, the same as brake 1.0; coast decel was +0.1 (no drag), so the whole range was a step. Above
+9 m/s the response was graded (brake 0.02 → −0.6). (2) `rb.linearDamping = 5·min(b, 0.2)` — only in the `!wheelPathReady`
+fallback, inert in production, left as is. (3) the "braking backstop" (brake > 0.3 → direct velocity reduction at b·5 m/s²)
+— now gated behind `!brakeAsDecelRequest`; under the request it would double the deceleration.
+
+**Why it mattered.** `LongitudinalController` emits `brake = |a| / max_decel` (2.4) and an overspeed floor of 0.03; the
+harness plant assumed 4.5 m/s² per unit; so the smallest requests landed 20–80× too hard. Close following of a slow lead
+limit-cycled (highway_h6_close_gap 3.3 ↔ 6.3 m/s every 3 s, jerk P95 7.2 m/s³; hill_g1 the same shape) and s_loop's
+curve-entry braking at 6 m/s got a free −3.5 from a 0.01 request. The harness followed h6 at jerk 0.19 on its proportional
+plant — a false negative until `MeasuredBrakeMapPlant` (legacy table) reproduced the cycle offline (2.5 s period, brake
+p95 0.05, 0.4 dips/s). Scorer / PhilViz: hotspot attribution `plant_actuator_nonlinearity`, issue type of the same name,
+triage `brake_actuator_saturation`, layer-health flag `brake_step_response`, lint `brake_gain_by_speed` (WARN on a step
+response), `tools/analyze/brake_actuator_map.py` (`--all-tracks`) and `acc_pipeline_analysis.py` card 6 — all on
+`tools/actuator_map.py` (one predicate: 5-frame window of small requests, throttle off, slope ≤ −2 m/s²; single-frame
+speed differences on the loop clock are ±2.5 m/s² noisy).
+
+**A/B 2026-11-04 (player rebuilt, arm asserted from the new field on every recording).** h6 ×3: brake ≤ 0.05 at 1–9 m/s
+delivers p50 −0.10 … −0.13 (applied −0.14 / measured −0.14), speed 5.00 ± 0.06, **0 dips** (was ~50), ACC jerk P95 2.1–2.3
+(was 7.2), LongitudinalComfort 100 (was 93.9), TTC ≥ 13 s, detection 100 %, 0 collisions. Regression set (g1, s_loop, h3,
+a2, g2, h5, hill, mixed, hairpin, highway_65, sweeping): see `docs/agent/tasks.md` T-ACC-BRAKE-ACTUATOR-SATURATION.
+Follow-ups: T-LONG-BRAKE-GAIN-CONTRACT (the controller's `max_decel` 2.4 vs the plant's 5.0 — a ×2.1 linear over-delivery,
+to be A/B'd on its own), T-ACC-HARNESS-REAL-DT (re-identify both anchors at the real frame period now that the brake is
+linear), the hairpin low-speed exception (−0.8 at brake 0.02, 4 m/s, on the legacy player — unexplained).
 
 ## Speed owner (2026-10-18, T-SPEED-OWNER-CONSOLIDATION P2)
 

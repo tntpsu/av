@@ -209,6 +209,11 @@ class LayerHealthAnalyzer:
         if jerk_cap_active:
             flags.append("jerk_cap_active")
 
+        # Plant step response: a small brake request delivered at the friction limit. Flag only — it is the actuator's
+        # doing, not the controller's (T-ACC-BRAKE-ACTUATOR-SATURATION, 2026-11-04).
+        if self._brake_step_at(f, i):
+            flags.append("brake_step_response")
+
         # Steering jerk limiter active (weight 0.10)
         steer_jerk_active = bool(self._scalar(f, "control/steering_jerk_limited_active",
                                               i, default=0))
@@ -501,6 +506,27 @@ class LayerHealthAnalyzer:
         if not np.isfinite(jerk):
             return 0.0
         return abs(float(jerk))
+
+    def _brake_step_at(self, f: h5py.File, i: int, window: int = 5) -> bool:
+        """0 < brake ≤ 0.10 with throttle off sustained over `window` frames whose speed slope is ≤ −2 m/s² while moving
+        (> 1 m/s): under the proportional contract (−5·b) that is impossible, so it is the plant's step response. The
+        window matters — single-frame speed differences on the loop clock are ±2.5 m/s² noisy (tools/actuator_map.py)."""
+        if "vehicle/speed" not in f or i + window >= len(f["vehicle/speed"]):
+            return False
+        positive = 0
+        for k in range(i, i + window):
+            brake = self._scalar(f, "control/brake", k, default=0.0)
+            if brake > 0.10 or self._scalar(f, "control/throttle", k, default=0.0) > 0.01:
+                return False
+            positive += brake > 0.0
+        if positive < 2:                      # the controller interleaves 0 with its small requests
+            return False
+        v0 = self._scalar(f, "vehicle/speed", i, default=0.0)
+        v1 = self._scalar(f, "vehicle/speed", i + window, default=v0)
+        dt = 0.0
+        for k in range(i + 1, i + window + 1):
+            dt += self._scored_dt(k) or (1.0 / 30.0)
+        return v0 > 1.0 and dt > 1e-3 and (v1 - v0) / dt <= -2.0
 
     def _scored_lateral_error(self, f: h5py.File, i: int) -> float:
         """Lateral error at frame i in the scorer's frame (ref_x sign); falls back to the raw lookahead field."""

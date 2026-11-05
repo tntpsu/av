@@ -42,7 +42,8 @@ def test_default_field_list_exists_on_a_golden() -> None:
                   "control/mpc_fallback_active", "vehicle/longitudinal_acceleration", "trajectory/target_speed", "trajectory/reference_x",
                   "trajectory/lookahead_distance", "perception/confidence", "perception/lanes_detected", "perception/stale",
                   "control/acc_accel_cmd_raw", "ground_truth/selected_lane_index", "ground_truth/ego_lane_index",
-                  "vehicle/acc_lead_speed_estimate_mps", "vehicle/lead_collision_detected"}
+                  "vehicle/acc_lead_speed_estimate_mps", "vehicle/lead_collision_detected",
+                  "vehicle/brake_accel_applied_mps2"}                       # recorded since 2026-11-04 (deceleration-request brake)
     with h5py.File(p, "r") as f:
         missing = [x for x in em.DEFAULT_FIELDS if x not in f and x not in since_1017]
         assert not missing, f"allow-listed fields absent from the golden: {missing}"
@@ -68,7 +69,7 @@ def test_channels_on_a_golden_match_the_scorer() -> None:
     labels = b["channels"]["/derived/labels"]["messages"][0][1]
     assert float(np.sqrt(np.nanmean(scored ** 2))) == pytest.approx(labels["lateral_error"]["scored"]["rmse_m"], rel=1e-3)
     assert labels["lateral_error"]["frame"] == "at_car" and b["meta"]["lateral_error_frame"] == "at_car"
-    assert len(b["channels"]["/diagnostics/invariants"]["messages"]) == 8
+    assert len(b["channels"]["/diagnostics/invariants"]["messages"]) == 9   # one per lint check (brake_gain_by_speed added 2026-11-04) + layer arithmetic
     assert all(m[1]["steering_owner"] in {"lmpc", "lmpc_blend", "stanley", "stanley_low_speed", "pp_fallback"}
                for m in b["channels"]["/decisions"]["messages"])
     assert json.dumps([m[1] for m in b["channels"]["/control"]["messages"][:5]])      # JSON-safe (no NaN/bytes)

@@ -40,8 +40,8 @@ public class CarController : MonoBehaviour
     public bool avControlPriority = true;
     [Tooltip("Max age (seconds) of control commands before safe fallback")]
     public float maxCommandAgeSeconds = 0.2f;
-    [Tooltip("Brake applied when command is stale")]
-    public float staleCommandBrake = 0.3f;
+    [Tooltip("Brake applied when command is stale. 1.0 since 2026-11-04: under the deceleration-request brake 1.0 = brakeDecelMax (−5 m/s²), which is what 0.3 used to deliver through the WheelCollider lock.")]
+    public float staleCommandBrake = 1.0f;
     private float lastAvCommandTime = -999f;
     
     [Header("Ground Truth Mode")]
@@ -117,6 +117,20 @@ public class CarController : MonoBehaviour
     public float wheelMass = 20f;
     public float maxMotorTorque = 1500f;
     public float maxBrakeTorque = 3000f;
+    // T-ACC-BRAKE-ACTUATOR-SATURATION (2026-11-04). Measured on 23 recordings: WheelCollider.brakeTorque = brakeInput·3000
+    // locked the wheels at ANY input below ~9 m/s — brake 0.005 gave −3.8 m/s² one frame after onset, the same as brake 1.0
+    // (tyre friction limit ≈ −5). The longitudinal controller (brake = |a|/max_decel) and the harness plant assume a
+    // proportional brake, so the smallest requests landed 20–80× too hard and close following of a slow lead limit-cycled
+    // (highway_h6_close_gap, hill_g1). Brake is now a DECELERATION REQUEST applied with ForceMode.Acceleration — the same
+    // convention as motorForce — so brakeInput·brakeDecelMax is the deceleration delivered. Wheel brake torque is used only
+    // to hold the car at standstill. brakeAsDecelRequest=false restores the legacy wheel-torque path bit-exact.
+    [Tooltip("true: brake input is a deceleration request (brakeInput·brakeDecelMax m/s² via ForceMode.Acceleration); false: legacy WheelCollider brakeTorque path (locks wheels at any input below ~9 m/s)")]
+    public bool brakeAsDecelRequest = true;
+    [Tooltip("Deceleration (m/s²) delivered at brakeInput = 1.0 — the measured tyre friction limit (≈5, 2026-11-04). Matches the Python harness PointMassPlant.k_brake within 10 %.")]
+    public float brakeDecelMax = 5.0f;
+    [Tooltip("At or below this speed (m/s) a non-zero brake input holds the car with wheel brake torque instead of the deceleration request (standstill / grade hold).")]
+    public float brakeHoldSpeed = 0.3f;
+    private float _brakeAccelAppliedMps2 = 0f;   // signed (≤ 0) acceleration the brake request applied this FixedUpdate; reported per frame
     public float wheelPlacementWidthScale = 0.9f;
     public float wheelPlacementLengthScale = 0.9f;
     public bool logWheelColliderDebug = true;
@@ -1316,6 +1330,7 @@ public class CarController : MonoBehaviour
         // This ensures drag is always 0 unless we explicitly set it for braking
         // Unity might have default drag values or drag might persist from previous frames
         rb.linearDamping = 0f;
+        _brakeAccelAppliedMps2 = 0f;   // 0 unless the deceleration-request brake applies something below
 
         // Startup parking brake: hold the car stationary until AVBridge receives the first
         // Python control command (driveStartTime >= 0).  Without this, the car drifts ~8m
@@ -1473,7 +1488,17 @@ public class CarController : MonoBehaviour
         if (wheelPathReady)
         {
             float motorTorque = smoothedThrottle * maxMotorTorque;
-            float brakeTorque = brakeInput * maxBrakeTorque;
+            // Legacy: brakeInput·maxBrakeTorque per wheel (locks at any input below ~9 m/s — see brakeAsDecelRequest).
+            // Deceleration request: wheels run free while moving; wheel torque only holds the car at standstill.
+            float brakeTorque;
+            if (brakeAsDecelRequest)
+            {
+                brakeTorque = (brakeInput > 0f && currentSpeed <= brakeHoldSpeed) ? maxBrakeTorque : 0f;
+            }
+            else
+            {
+                brakeTorque = brakeInput * maxBrakeTorque;
+            }
             frontLeftWheel.steerAngle = steerAngle;
             frontRightWheel.steerAngle = steerAngle;
             frontLeftWheel.motorTorque = motorTorque;
@@ -1484,6 +1509,16 @@ public class CarController : MonoBehaviour
             frontRightWheel.brakeTorque = brakeTorque;
             rearLeftWheel.brakeTorque = brakeTorque;
             rearRightWheel.brakeTorque = brakeTorque;
+            if (brakeAsDecelRequest && brakeInput > 0f && currentSpeed > brakeHoldSpeed)
+            {
+                // brakeInput·brakeDecelMax m/s² against the velocity, mass-independent (ForceMode.Acceleration, like
+                // motorForce). Clamped so one fixed step can never reverse the car. Gravity still acts separately, so on a
+                // grade a = −brakeInput·brakeDecelMax − g·sin(θ): exactly the harness plant (tests/acc_closedloop_harness.py).
+                float decelRequest = Mathf.Clamp01(brakeInput) * brakeDecelMax;
+                decelRequest = Mathf.Min(decelRequest, currentSpeed / Time.fixedDeltaTime);
+                rb.AddForce(-currentVelocity.normalized * decelRequest, ForceMode.Acceleration);
+                _brakeAccelAppliedMps2 = -decelRequest;
+            }
             if (logWheelColliderDebug && Time.frameCount % 60 == 0)
             {
                 Debug.Log(
@@ -1566,7 +1601,8 @@ public class CarController : MonoBehaviour
         // brake command has no effect.
         currentVelocity = rb.linearVelocity;
         currentSpeed = currentVelocity.magnitude;
-        if (brakeInput > 0.3f && effectiveThrottle < 0.01f && currentSpeed > 1.0f)
+        // Legacy path only: under brakeAsDecelRequest the request above IS the deceleration; stacking this would double it.
+        if (!brakeAsDecelRequest && brakeInput > 0.3f && effectiveThrottle < 0.01f && currentSpeed > 1.0f)
         {
             // Apply direct deceleration proportional to brake input
             // At brakeInput=1.0: decelerate at ~5 m/s² (strong but not jarring)
@@ -1771,6 +1807,7 @@ public class CarController : MonoBehaviour
             desiredSteerAngle = desiredSteerAngle,
             motorTorque = throttleInput * motorForce,
             brakeTorque = brakeInput * brakeForce,
+            brakeAccelAppliedMps2 = _brakeAccelAppliedMps2,
             maxSteerAngle = maxSteerAngle,
             wheelbaseMeters = wheelbaseMeters,
             dynamicModelLf = _dynamicModelLf,
@@ -1867,6 +1904,7 @@ public class VehicleState
     public float desiredSteerAngle;
     public float motorTorque;
     public float brakeTorque;
+    public float brakeAccelAppliedMps2;   // ≤ 0: acceleration the deceleration-request brake applied this FixedUpdate (0 on the legacy path) — the recording's arm key for T-ACC-BRAKE-ACTUATOR-SATURATION
     public float maxSteerAngle = 35f;
     public float wheelbaseMeters = 2.5f;
     // Dynamic bicycle model geometry (from Rigidbody + WheelColliders)

@@ -67,3 +67,36 @@ def test_layer_health_flags_commanded_jerk_spike_without_cap_flags(tmp_path: Pat
 
     assert frames
     assert any("jerk_spike" in (fr.get("control_flags") or []) for fr in frames)
+
+
+def test_layer_health_flags_brake_step_response_without_deducting(tmp_path: Path) -> None:
+    """T-ACC-BRAKE-ACTUATOR-SATURATION (2026-11-04): 0.03 brake, throttle off, −4.5 m/s² → `brake_step_response` flag
+    (the plant's doing — a flag, not a Control deduction)."""
+    recording = tmp_path / "brake_step.h5"
+    n = 40
+    t = np.arange(n, dtype=np.float64) * 0.05
+    throttle = np.zeros(n, dtype=np.float32)
+    brake = np.zeros(n, dtype=np.float32); brake[10:20] = 0.03
+    speed = np.full(n, 6.0, dtype=np.float32)
+    speed[11:21] -= np.cumsum(np.full(10, 0.225, dtype=np.float32))      # −4.5 m/s² while braking
+    speed[21:] = speed[20]
+    with h5py.File(recording, "w") as f:
+        f.create_dataset("vehicle/timestamp", data=t)
+        f.create_dataset("vehicle/timestamps", data=t)
+        f.create_dataset("vehicle/unity_time", data=t)
+        f.create_dataset("vehicle/speed", data=speed)
+        f.create_dataset("trajectory/reference_point_x", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_y", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_heading", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/timestamps", data=t)
+        f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/lateral_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/heading_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/emergency_stop", data=np.zeros(n, dtype=np.int8))
+        f.create_dataset("control/throttle", data=throttle)
+        f.create_dataset("control/brake", data=brake)
+        f.create_dataset("control/longitudinal_jerk_capped", data=np.zeros(n, dtype=np.int8))
+        f.create_dataset("control/longitudinal_accel_capped", data=np.zeros(n, dtype=np.int8))
+    frames = LayerHealthAnalyzer(recording).compute()["frames"]
+    flagged = [i for i, fr in enumerate(frames) if "brake_step_response" in (fr.get("control_flags") or [])]
+    assert flagged and set(flagged) <= set(range(6, 20)), flagged     # 5-frame windows that overlap the pulse

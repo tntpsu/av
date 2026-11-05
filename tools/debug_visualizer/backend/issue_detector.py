@@ -3895,6 +3895,46 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                                         "fields": {"jerk_mps3": float(jerk_arr[ji])},
                                     })
 
+            # ── Brake actuator step response (T-ACC-BRAKE-ACTUATOR-SATURATION, 2026-11-04) ─────────────────
+            # A small brake request (≤ 0.10, throttle off) followed by ≤ −2 m/s² is the PLANT's step response, not a
+            # controller event; one issue per onset so a 50-dip run reads as 50 issues, not 500.
+            if 'vehicle/speed' in f and ('vehicle/brake_torque' in f or 'control/brake' in f):
+                try:
+                    from tools.actuator_map import brake_input_arrays, step_frames_mask
+                except ImportError:  # pragma: no cover
+                    from actuator_map import brake_input_arrays, step_frames_mask  # type: ignore
+                try:
+                    _tkey = next((k for k in ('vehicle/unity_time', 'vehicle/timestamps', 'vehicle/timestamp') if k in f), None)
+                    if _tkey is not None:
+                        _spd = np.array(f['vehicle/speed'][:num_frames], dtype=float)
+                        _tm = np.array(f[_tkey][:num_frames], dtype=float)
+                        _brk, _bsrc = brake_input_arrays(f, num_frames)
+                        _thr = np.array(f['control/throttle'][:num_frames], dtype=float) if 'control/throttle' in f else None
+                        _mask = step_frames_mask(_spd, _tm, _brk, _thr)
+                        _onsets = np.where(_mask[1:] & ~_mask[:-1])[0] + 1
+                        if _mask.size and _mask[0]:
+                            _onsets = np.concatenate(([0], _onsets))
+                        _acc = np.full(len(_spd), np.nan)
+                        _dt = np.diff(_tm[:len(_spd)]); _good = _dt > 1e-3
+                        _acc[:-1][_good] = np.diff(_spd)[_good] / _dt[_good]
+                        for _fr in _onsets:
+                            _fr = int(_fr)
+                            issues.append({
+                                "frame": _fr,
+                                "type": "plant_actuator_nonlinearity",
+                                "severity": "warning",
+                                "description": (
+                                    f"Brake {float(_brk[_fr]):.3f} delivered {float(_acc[_fr]):.1f} m/s² at "
+                                    f"{float(_spd[_fr]):.1f} m/s — plant step response (contract −5·b = "
+                                    f"{-5.0 * float(_brk[_fr]):.2f}). T-ACC-BRAKE-ACTUATOR-SATURATION; fix the plant, not the controller."
+                                ),
+                                "fields": {"brake_input": float(_brk[_fr]), "measured_accel_mps2": float(_acc[_fr]),
+                                           "speed_mps": float(_spd[_fr]), "brake_source": _bsrc},
+                                "root_cause": "brake_actuator_step_response",
+                            })
+                except Exception as _bexc:  # report, never hide (feedback_diagnostic_backend_swallowed_exceptions)
+                    logger.warning("plant_actuator_nonlinearity detector failed: %r", _bexc)
+
             # ── Inter-frame extrapolation issues ────────────────────────────────
             if 'control/interframe_active' in f:
                 if_active_raw = np.array(f['control/interframe_active'][:num_frames], dtype=float)
