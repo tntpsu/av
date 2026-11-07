@@ -128,7 +128,10 @@ work on a missing `TESTS.md`.
   (fired on 42–45 % of frames on a frame-jittered second difference; the 0.05/frame brake rate limit then averaged the chattering
   brake to 0.2–0.4). Unity G2 TTC 2.29 / 2.30 / 2.28, H5 3.26 (harness predicted 2.22 / 3.26). Never compare ACC TTC, approach
   braking, G1 EQ bias or any longitudinal tracking number across 2026-11-05; read `acc_pipeline_analysis.py` card 7 (IDM demand
-  delivery) before any TTC verdict. See architecture.md "Longitudinal inner loop".
+  delivery) before any TTC verdict. See architecture.md "Longitudinal inner loop". **Open (2026-11-07,
+  T-LAT-FOLLOWING-WEAVE-12MPS):** steady following at 12.4 m/s on highway_65 (H2, H4) grows a 0.23 Hz lateral weave over
+  90 s (Control 94.8 one run) — on both inner-loop arms on the post-11-04 stack, ~2× on this one; the ACC gates cannot see it,
+  the suite ledger's LAYER_DROP can. Diagnose on the lateral harness before touching any gain.
 - **Perception:** Segmentation model active but needs retraining (current checkpoint mislabels car hood as lane). Retraining pipeline ready: `./tools/segmentation/train_pipeline.sh`. See `training/TRAINING_GUIDE.md`.
 
 ---

@@ -36,12 +36,16 @@ Read `.claude/commands/sweep.md`. It defines:
 
 Follow it exactly. Two unattended-run additions on top of the playbook:
 
-- **Use `--quick`** unless you know recordings are stale. `--quick` skips fresh
-  Unity launches and analyzes the most recent recording per track. This is
-  the default for nightly runs — fresh launches at 3am risk Unity instability
-  under launchd's non-interactive context (no GUI session). Reserve full
-  fresh runs for cases where the user has explicitly invoked `/sweep` during
-  the day.
+- **Quick pass first, then a bounded fresh-run budget (Step 2.5).** `--quick`
+  analyzes the most recent recording per track with no Unity launch; it is the
+  FIRST pass every night, never the only one. Until 2026-11-07 this job was
+  quick-only, so on a green pool it never produced a recording of its own:
+  nights ~173–175 (11-05..11-07) re-scored the same six human-session files
+  byte-for-byte while asking for "an independent sample" that no job was
+  configured to produce. Step 2.5 spends at most `max_fresh_runs_per_night = 2`
+  Unity launches on the tracks that most need one. The wrapper's pre-flight
+  cadence smoke test can veto them (`AV_NIGHTLY_NO_FRESH_E2E=1`, the ACC
+  sweep's mechanism, added to this wrapper 2026-11-07); honor it.
 - **Stop on first sustained Unity failure.** If `start_av_stack.sh` exits 139
   (segfault) or produces a recording <500KB twice in a row, do NOT keep
   burning time. Skip the rest, write the summary line with the tracks
@@ -61,6 +65,24 @@ The verbatim function is in the `reference_hdf5_track_id` memory (see MEMORY.md)
 If a track's latest recording has < 200 frames, fall back to the next-most-recent
 recording for that track.
 
+## Step 1.6 — Identify the arm from the SNAPSHOT, never from mtime vs commit time
+
+A recording written minutes before a commit landed carries the WORKING TREE's
+config, not the previous commit's (`feedback_uncommitted_config_in_recording_snapshot`).
+Nights ~173 and ~174 attributed the 2026-11-05 00:02–00:16 batch to 4378d8e
+because the files predated 559f68f's git timestamp; every one of them carried
+559f68f's keys, and the report credited an s_loop SpeedCompliance move to the
+wrong commit two nights running. Read the arm from the file:
+
+```bash
+python3 -c "import h5py,json,sys; f=h5py.File(sys.argv[1],'r'); c=json.loads(f['meta/runtime_config_json'][0]); lon=c.get('control',{}).get('longitudinal',{}); tr=c.get('trajectory',{}); b=f['vehicle/brake_accel_applied_mps2'][:] if 'vehicle/brake_accel_applied_mps2' in f else None; print('speed_owner', tr.get('speed_owner_mode'), '| lateral_accel_budget_g', tr.get('lateral_accel_budget_g'), '| accel_src', lon.get('accel_tracking_measured_accel_source'), '| jerk_cap', lon.get('measured_jerk_cap_enabled'), '| brake_arm', 'decel_request' if b is not None and float(abs(b).max())>0 else 'legacy_or_absent')" <recording>
+```
+
+Name the arm in the report's "Production arm" line from THIS output, and compare
+the keys against HEAD's `config/av_stack_config.yaml`. A recording whose keys
+match HEAD is a sample of HEAD's controller, whatever its mtime says; one whose
+keys differ is stale for Step 2.5 purposes, whatever its mtime says.
+
 ## Step 2 — Update heartbeat between tracks
 
 ```bash
@@ -71,6 +93,37 @@ echo "step_track_<name>_done score=<N> baseline=<N> delta=<N> $(date -Iseconds)"
 
 This lets a future debug session reconstruct what happened even if the log
 gets truncated.
+
+## Step 2.5 — Fresh-run budget (`max_fresh_runs_per_night = 2`)
+
+If `AV_NIGHTLY_NO_FRESH_E2E` is set (wrapper pre-flight failed), write
+`step2.5_skipped preflight_cadence_fail $(date -Iseconds)` to the heartbeat and
+go to Step 3. Otherwise pick up to 2 tracks, in this order:
+
+1. **Post-commit stale** — the track's latest recording was written BEFORE the
+   latest commit touching
+   `control/ trajectory/ av_stack/ config/ unity/AVSimulation/Assets/Scripts tracks/<track>.yml`
+   (`git log -1 --format=%ct -- <those paths>` vs the file's mtime) AND its
+   Step 1.6 keys differ from HEAD's config. Oldest first. Mtime alone never
+   qualifies a track; a snapshot that matches HEAD is already a sample of HEAD.
+2. **Rolling coverage** — if nothing qualifies under 1, re-record the single
+   track whose latest recording is oldest, provided it is older than 3 days.
+   This keeps the pool independent of human sessions: every track gets a
+   nightly-produced sample at least every ~18 days even when everything passes.
+
+Run each pick with
+`caffeinate -di ./start_av_stack.sh --skip-unity-build-if-clean --duration 60 --track-yaml tracks/<track>.yml`
+(never force a player rebuild at 3am; `--skip-unity-build-if-clean` rebuilds
+only when C# changed). Kill anything on port 8000 between runs. Verify the
+recording is > 500 KB and > 200 frames; if not, note `UNITY HEALTH` for that
+track, keep its quick-pass row, and do not retry the same track tonight. Score
+a good recording with `analyze_drive_overall.py`, use it as that track's row,
+mark the row `(fresh)` in the table, and append it to the ledger with
+`python3 tools/analyze/suite_history.py record <recording>` so the next delta is
+a same-scorer, fresh-vs-fresh comparison. Heartbeat: emit
+`step_track_<name>_fresh_running` / `step_track_<name>_fresh_done rc=<N> rec=<file>`
+BEFORE the track's single `step_track_<name>_done` line — the wrapper counts
+`_done` lines, and a duplicate double-counts the track.
 
 ## Step 3 — Write the report
 

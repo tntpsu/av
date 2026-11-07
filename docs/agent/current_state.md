@@ -1,8 +1,61 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-05 (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED landed — inner-loop measurement + measured-jerk cap, G2 TTC 2.3 ×3; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION landed + A/B'd, G2 margin unmasked; harness brake-map reproducer; /diagnose h6: Unity brake bang-bang below 9 m/s → T-ACC-BRAKE-ACTUATOR-SATURATION; MCAP export done, Foxglove layout committed; 11-03: where-every-track-stands readout + suite history ledger (T-SUITE-HISTORY, 110 rows); PhilViz recording invariant lint — invariant_lint.py, 31 tests, fires on the 10-05 goldens; frame/clock parity — scoring_frames.py, 27-test parity suite; nightly outage + wrapper guards; fresh lateral re-seed, no regression; 10-22: ACC reject/free-flow evidence contract; 10-18: speed-owner consolidation P2 PROMOTED at 0.08 g, staircase stopped at 0.12 g)
+**Last updated:** 2026-11-07 (nightly cadence: both sweeps gained a fresh-run budget that fires on a green pool — post-commit-stale PASS + rolling coverage; lateral wrapper gained the Unity pre-flight; independent post-559f68f sample recorded 14:33; 11-05: T-ACC-G2-APPROACH-AUTHORITY-UNMASKED landed — inner-loop measurement + measured-jerk cap, G2 TTC 2.3 ×3; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION landed + A/B'd, G2 margin unmasked; harness brake-map reproducer; /diagnose h6: Unity brake bang-bang below 9 m/s → T-ACC-BRAKE-ACTUATOR-SATURATION; MCAP export done, Foxglove layout committed; 11-03: where-every-track-stands readout + suite history ledger (T-SUITE-HISTORY, 110 rows); PhilViz recording invariant lint — invariant_lint.py, 31 tests, fires on the 10-05 goldens; frame/clock parity — scoring_frames.py, 27-test parity suite; nightly outage + wrapper guards; fresh lateral re-seed, no regression; 10-22: ACC reject/free-flow evidence contract; 10-18: speed-owner consolidation P2 PROMOTED at 0.08 g, staircase stopped at 0.12 g)
 **Current milestone:** S2-M1 — **1 of 6 tracks meets the all-layers-≥95 bar (highway_65) as of 2026-10-11**, after the scorer started measuring at-car lateral error (09-28), the real clock (10-05) and speed compliance (10-11). The "5 of 5" of early October was the lookahead frame and a scorer with no task-completion term. ACC emergency brake authority restored on G2 (885 → 2 e-stops, 99.8% reduction) via plan `acc-idm-accel-plumbing.md`. Frenet-frame MPC reference remains in shadow-mode.
 
+
+## Nightly cadence gap closed — 2026-11-07: a green pool never got re-recorded
+
+Three nights after 559f68f (Nights 75–77 ACC, ~173–175 lateral) every nightly report re-scored the same fourteen
+recordings byte-for-byte and asked for "an independent sample" of the new controller. None could come: the lateral
+job was quick-only by rule, and the ACC job's five-run budget only paid for SKIPPED (> 7 d) / FAIL / WARN, so a 14/14
+PASS pool was never re-recorded. The only evidence for the inner-loop fix was the batch the fixing session recorded
+itself. The lateral report also credited an s_loop SpeedCompliance move to 4378d8e two nights running because the
+files predated 559f68f's git timestamp — every one of them carried 559f68f's keys in `meta/runtime_config_json`
+(s_loop SpeedCompliance staged correctly: 53.3 (11-03) → 64.7 / 66.5 (brake fix only) → 57.4 (brake + inner loop)).
+
+Changes (uncommitted, this session): `tools/nightly/acc-sweep/PROMPT.md` Step 2.5 priorities 4 (POST-COMMIT-STALE
+PASS — recording predates the latest commit to `control/ trajectory/ av_stack/ config/ unity/.../Scripts` AND its
+snapshot keys differ from HEAD; exposure-matched first) and 5 (ROLLING COVERAGE — oldest PASS if > 3 d, one per
+night); its staleness `git log` now includes the code paths. `tools/nightly/sweep/PROMPT.md`: quick pass first, then
+Step 2.5 with `max_fresh_runs_per_night = 2` (same two priorities), Step 1.6 arm-from-snapshot. `tools/nightly/sweep/run.sh`:
+the ACC wrapper's Unity pre-flight (`AV_NIGHTLY_NO_FRESH_E2E` veto) and `caffeinate -di` on `claude -p`.
+`.claude/commands/sweep.md`: runtime-config check prints the speed-owner and inner-loop keys. SCRIPT_RUNBOOK.md updated.
+Independent sample (11-07 14:33–14:55, arm asserted from every snapshot: `same_filter` / jerk cap off / decel-request
+brake; inner-loop ratio 0.70–1.06; invariant lint 0 FAIL / 0 WARN on all 11):
+
+| track / scenario | overall | layers of note | vs last |
+|---|---|---|---|
+| s_loop | 95.3 | SpeedCompliance **60.2** (binding: velocity_profile 100 %) | 57.4 (11-05) — second inner-loop sample; brake-only runs were 64.7 / 66.5 |
+| hill_highway | 98.9 | SpeedCompliance 92.6 | unchanged |
+| mixed_radius | 97.9 | Control **93.0** (Oscillation Growth −7.0) | 94.6 / 95.4 / 95.9 / 93.0 across three arms — T-METRIC-OSC-GROWTH-END-WINDOW, not the fix |
+| hairpin_15 | 97.8 | Trajectory 94.1, Perception 94.0 | 93.4 / 94.0 — ceiling |
+| highway_65 / sweeping | 99.7 / 99.3 | all ≥ 97.4 | unchanged |
+| A1 / H4 / H7 / H8 | 99.6 / 99.4 / 99.7 / 99.5 | all layers ≥ 97.7; TTC 8.8 / 44 / 22 / 20 s; 0 contact | H8 Trajectory 90.9 → 98.2 |
+| **H2** | **98.2** | **Control 94.8** (Oscillation Growth −5.2), Trajectory 96.4 (at-car RMSE 0.072 m) | Control 100 on 10-13 / 10-21 / 11-03 — ledger LAYER_DROP; ACC gates all PASS |
+
+Lateral gate 2 of 6 (mixed_radius dipped under 95 on the known end-window metric). ACC: 5 / 5 PASS on their gates.
+
+**H2 finding — a growing 0.23 Hz lateral weave while following at 12.4 m/s on highway_65 (T-LAT-FOLLOWING-WEAVE-12MPS, open).**
+Measurement: steering, heading and at-car error all peak at 0.23 Hz (89–91 % of band power); steering std by 15-s window
+0.009 → 0.013 → 0.030 → 0.051 → 0.092; at-car RMS 0.01 m on the opening straight → 0.13 m at the end; the 11-03 H2 run
+peaked at 0.07 Hz with 0.008 steering std. LMPC the whole time (Stanley 0 %), `mpc_leff_value` frozen at 2.50, 0 fallbacks,
+0 infeasible. H4 (same track, 12.3 m/s) shows the same shape at 0.26 Hz, weaker; H7 at 10 m/s, A1 on autobahn, and the
+60-s free-flow highway_65 run at 11.7 m/s do not. A/B the same afternoon (config toggled to `cross_filter_legacy` +
+`measured_jerk_cap_enabled: true`, restored, recordings moved to `~/av_runtime/ab_recordings/2026-11-07-h2-legacy-inner-loop/`
+so the nightly does not pick them): legacy ×2 steering last-15-s std 0.014 / 0.021, at-car end RMS 0.051 / 0.055, Control
+99.4 / 99.6; new arm ×2 0.092 / 0.039, 0.128 / 0.063, Control 94.8 / 99.0; 11-03 legacy on the pre-11-04 player 0.008,
+0.034, 100. Mechanism NOT established: the longitudinal command and throttle carry no 0.23 Hz component (peak 1.45 Hz,
+share 0.04–0.08), speed std in steady following is LOWER on the new arm (0.05 vs 0.07–0.13), pitch std is lower (0.0003
+vs 0.0009), and the lateral tracks only run 60 s at 11.7 m/s so they cannot see a mode that needs 45 s to grow at 12.4.
+Reads as a lateral stability-margin issue at following speed (the `R200_right_13.5` speed-margin family,
+`project_lmpc_speed_margin_r200`) that something on the post-11-04 stack has made less damped, more so with the fixed
+inner loop; n = 2 per arm, run-to-run amplitude varies 2×. Do not tune: `/diagnose` H2 with the lateral harness
+(`tests/test_lateral_sign_contract.py` plant at 12.4 m/s on R500 with a throttle-holding longitudinal loop) before
+anything else. The ACC gates (TTC / RMSE / collision) cannot see this; only the suite ledger's LAYER_DROP did.
+
+First nightly-produced sample expected the night of 11-07/08 (lateral priority 2 fires on the oldest track; ACC
+priority 5 fires on the oldest PASS).
 
 ## T-ACC-G2-APPROACH-AUTHORITY-UNMASKED LANDED — 2026-11-05 00:17: the accel-tracking inner loop read 4.6× the true acceleration; measured-jerk cap retired; G2 TTC 2.3 ×3
 

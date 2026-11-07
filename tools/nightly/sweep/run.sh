@@ -18,7 +18,7 @@ RUNTIME=/Users/philtullai/av_runtime
 LOG_DIR="$RUNTIME/logs/sweep"
 DATE=$(date +%Y-%m-%d)
 LOG="$LOG_DIR/$DATE.log"
-CLAUDE_TIMEOUT=5400  # 90 min hard ceiling — 6 Unity launches + rebuilds + analysis
+CLAUDE_TIMEOUT=5400  # 90 min hard ceiling — quick pass + up to 2 fresh Unity launches (Step 2.5) + analysis
 
 mkdir -p "$LOG_DIR"
 
@@ -134,6 +134,46 @@ trap notify_on_exit EXIT
 # Everything after the git pull — Unity preflight (acc-sweep), claude -p, watchdog, retention.
 run_job() {
 
+  echo "--- pre-flight cadence smoke test (10s on highway_65) ---"
+  # Same gate as tools/nightly/acc-sweep/run.sh (calibration history and the five
+  # 2026-08-12/13 defects are documented there and in SCRIPT_RUNBOOK.md). Added here
+  # 2026-11-07 because PROMPT.md Step 2.5 now lets the lateral sweep spend up to two
+  # fresh Unity launches a night; a starved Unity must veto them, not poison the pool.
+  # dt_p95 <= 250 ms passes; the smoke recording goes to $RUNTIME/preflight_recordings
+  # so latest_per_track() never scores a 10-second stub as a lap.
+  PREFLIGHT_LOG="$RUNTIME/logs/sweep/preflight-$DATE.log"
+  PREFLIGHT_REC_DIR="$RUNTIME/preflight_recordings"
+  mkdir -p "$PREFLIGHT_REC_DIR"
+  PREFLIGHT_START=$(date +%s)
+  caffeinate -di ./start_av_stack.sh --force --skip-unity-build-if-clean \
+    --duration 10 --track-yaml tracks/highway_65.yml \
+    --recording_dir "$PREFLIGHT_REC_DIR" > "$PREFLIGHT_LOG" 2>&1 || true
+  PREFLIGHT_DT_P95=$(PREFLIGHT_START="$PREFLIGHT_START" PREFLIGHT_REC_DIR="$PREFLIGHT_REC_DIR" /opt/homebrew/bin/python3 - <<'PYEOF' 2>/dev/null || echo 9999
+import glob, os, sys
+import h5py, numpy as np
+start = float(os.environ.get("PREFLIGHT_START", "0"))
+files = sorted(glob.glob(os.environ.get("PREFLIGHT_REC_DIR", "data/recordings") + "/*.h5"), key=os.path.getmtime)
+files = [f for f in files if os.path.getmtime(f) >= start]
+if not files:
+    print(9999); sys.exit(0)
+with h5py.File(files[-1], "r") as h:
+    if "camera/timestamps" not in h:
+        print(9999); sys.exit(0)
+    ts = h["camera/timestamps"][:]
+if len(ts) < 10:
+    print(9999); sys.exit(0)
+print(int(np.percentile(np.diff(ts), 95) * 1000))
+PYEOF
+)
+  echo "preflight dt_p95: ${PREFLIGHT_DT_P95}ms (threshold <=250ms)"
+  if [ "${PREFLIGHT_DT_P95:-9999}" -gt 250 ]; then
+    export AV_NIGHTLY_NO_FRESH_E2E=1
+    echo "PRE-FLIGHT FAIL — Step 2.5 fresh runs disabled tonight (env var set)"
+  else
+    echo "pre-flight PASS — Step 2.5 fresh-run budget available"
+  fi
+  echo
+
   # Storage (2026-10-01): nightly recordings store every 22nd camera image (≈1 Hz at
   # the real ~21.6 Hz; zero placeholders keep camera/images 1:1 with frames). The stack
   # still sees every frame. Full-rate recording is for /diagnose runs, not sweeps.
@@ -143,7 +183,9 @@ run_job() {
   # MCP servers disabled: under launchd's non-interactive context, an
   # MCP server needing OAuth re-auth (e.g. Google Calendar) hangs the
   # whole process — strict-mcp-config + empty inline config skips them.
-  claude -p \
+  # caffeinate -di: no idle/display sleep mid-run; covers the Unity launches Step 2.5 spawns
+  # (2026-11-07 — the ACC wrapper has had this since 2026-08-13).
+  caffeinate -di claude -p \
     --model claude-sonnet-5 \
     --output-format text \
     --permission-mode bypassPermissions \

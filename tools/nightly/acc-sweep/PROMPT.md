@@ -46,12 +46,19 @@ a commit landed only 5 minutes after the "freshest" H2 recording and the gap
 was enough to flip a verdict. Before trusting a quick-pass FAIL/WARN as current
 behavior:
 ```bash
-git log -1 --format='%H %ad %s' --date=iso -- config/av_stack_config.yaml config/acc_*.yaml tracks/scenarios/<name>.yml
+git log -1 --format='%H %ad %s' --date=iso -- control/ trajectory/ av_stack/ config/ unity/AVSimulation/Assets/Scripts tracks/scenarios/<name>.yml
 ```
-If that commit's timestamp is *after* the candidate recording's mtime, don't
-trust the recording — either re-seed fresh via Step 2.5, or if budget-capped,
-read the specific key out of the recording's own `meta/runtime_config_json`
-snapshot and state explicitly in the report that the data predates the fix.
+(Code paths included since 2026-11-07: 559f68f changed the controller in
+`control/pid_controller.py`; a config-only path list would miss a code-only fix.)
+If that commit's timestamp is *after* the candidate recording's mtime, the
+recording is a CANDIDATE for staleness, not stale: a file written minutes
+before the commit can already carry the working tree's config
+(`feedback_uncommitted_config_in_recording_snapshot`; on 2026-11-05 all six
+re-recorded scenarios did). Confirm by reading the commit's keys out of the
+recording's own `meta/runtime_config_json` and comparing with HEAD's YAML. Keys
+match → it is a sample of HEAD, score it as current. Keys differ → re-seed via
+Step 2.5 (priority 4), or if budget-capped, state in the report that the data
+predates the fix.
 
 ## Step 2 — Quick-pass evaluation + heartbeat per scenario
 
@@ -97,7 +104,20 @@ wall ceiling.
 **Priority order** (spend the cap budget on the highest-value scenarios first):
 1. **SKIPPED** — no recording within 7 days (these have NO data)
 2. **FAIL**   — confirm the failure persists with fresh data
-3. **WARN**   — last to consume budget
+3. **WARN**   — confirm the warning with fresh data
+4. **POST-COMMIT-STALE PASS** — quick-pass PASS, but the recording predates the
+   latest commit to `control/ trajectory/ av_stack/ config/ unity/AVSimulation/Assets/Scripts`
+   AND its `meta/runtime_config_json` keys differ from HEAD's config (a snapshot
+   that already matches HEAD is a sample of HEAD — do not spend budget on it).
+   Partition by exposure first (`feedback_acc_sweep_cap_underused_for_fresh_data`,
+   Night-63 rule): braking / approach scenarios, then steady following, then
+   reject / free-flow. Oldest first within a class.
+5. **ROLLING COVERAGE** — if budget remains and nothing qualifies above,
+   re-seed the single oldest PASS recording if it is older than 3 days. One per
+   night. This is what keeps the pool independent of human sessions: on
+   2026-11-05..07 the quick pass was 14/14 PASS three nights running, 0/5 cap
+   used, and no nightly job produced a single recording — the "independent
+   sample" every report asked for could not come from the jobs as written.
 
 Once the cap is hit, leave the remaining stale scenarios with their
 quick-pass verdict and note `reason="cap_reached"` in the report.

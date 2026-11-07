@@ -1,10 +1,33 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-05 (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED LANDED — accel-tracking inner loop measurement ×4.6 fixed + measured-jerk cap retired, G2 TTC 2.3 ×3, H5 3.26, T-ACC-HARNESS-ACCEL-TRACKING-PLANT closed; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — Unity brake is a deceleration request, A/B 18 runs, h6/g1 fixed, G2 margin unmasked → T-ACC-G2-APPROACH-AUTHORITY-UNMASKED open; T-ACC-HARNESS-BRAKE-MAP done — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
+**Last updated:** 2026-11-07 (T-LAT-FOLLOWING-WEAVE-12MPS opened — H2/H4 steady following at 12.4 m/s grow a 0.23 Hz lateral weave, Control 94.8 one run, ledger LAYER_DROP, ACC gates blind; T-NIGHTLY-FRESH-RUN-BUDGET done — both sweeps re-record a green pool (post-commit-stale PASS + rolling coverage), lateral wrapper Unity pre-flight; independent post-559f68f sample recorded; 11-05: T-ACC-G2-APPROACH-AUTHORITY-UNMASKED LANDED — accel-tracking inner loop measurement ×4.6 fixed + measured-jerk cap retired, G2 TTC 2.3 ×3, H5 3.26, T-ACC-HARNESS-ACCEL-TRACKING-PLANT closed; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — Unity brake is a deceleration request, A/B 18 runs, h6/g1 fixed, G2 margin unmasked → T-ACC-G2-APPROACH-AUTHORITY-UNMASKED open; T-ACC-HARNESS-BRAKE-MAP done — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
 
 ---
 
 ## Queued — pick up next
+
+### T-LAT-FOLLOWING-WEAVE-12MPS — steady ACC following at 12.4 m/s on highway_65 grows a 0.23 Hz lateral weave (2026-11-07, OPEN)
+
+Found by the suite ledger (LAYER_DROP, H2 Control 100 → 94.8), not by any ACC gate. Fresh H2 ×2 and H4 ×1 on the
+production arm: steering, heading and at-car error share one 0.23 Hz peak (89–91 % of band power on the worse run);
+steering std by 15-s window 0.009 → 0.013 → 0.030 → 0.051 → 0.092, at-car RMS 0.01 → 0.13 m by the end of 90 s;
+LMPC throughout, `mpc_leff_value` frozen at 2.50, 0 fallbacks / infeasible. H7 at 10 m/s, A1 on autobahn and the
+60-s free-flow highway_65 run at 11.7 m/s do not show it. Same-day A/B with the inner loop in its legacy position
+(`cross_filter_legacy` + `measured_jerk_cap_enabled: true`, n = 2): last-15-s steering std 0.014 / 0.021 and at-car end
+RMS 0.051 / 0.055 (Control 99.4 / 99.6) versus 0.092 / 0.039 and 0.128 / 0.063 (Control 94.8 / 99.0) on the production
+arm, versus 0.008 / 0.034 / 100 on the 11-03 run (pre-11-04 player). So: present on both arms on today's stack, roughly
+twice as strong with the fixed inner loop, absent before 11-04. **Mechanism NOT established** — the longitudinal command
+and throttle carry no 0.23 Hz component (peak 1.45 Hz), steady-following speed std is lower on the new arm (0.05 vs
+0.07–0.13) and so is pitch std; the speed and IDM-accel 0.23 Hz content is consistent with being driven BY the weave.
+Candidate family: lateral stability margin at following speed (`project_lmpc_speed_margin_r200` — there the mode was
+0.4–0.47 Hz on R200 at 11.6 m/s; this is 0.23 Hz on R500/straight at 12.4). Candidate couplings to test, in order:
+(1) `tests/test_lateral_sign_contract.py` plant at 12.4 m/s with a throttle-holding longitudinal loop — does the mode
+exist in the kinematic model at all; (2) drive-wheel torque vs brake-as-decel on the Unity plant's yaw damping (the
+11-04 player change is in BOTH arms today); (3) the 60-s lateral sweep cannot see a 45-s-onset mode — a 120-s
+highway_65 free-flow run at 12.4 m/s (ACC off) separates "following" from "speed + duration". Do not tune q_lat /
+r_steer or the budget; the ACC gates stay as they are (TTC / RMSE / collision are all PASS). Skill: `/diagnose` H2
+then `/plan-feature`. A/B recordings: `~/av_runtime/ab_recordings/2026-11-07-h2-legacy-inner-loop/`.
+
 
 ### T-PHILVIZ-FRAME-PARITY — PhilViz displayed the two measurement defects the scorer fixed (2026-11-03, DONE — uncommitted)
 
@@ -2242,6 +2265,14 @@ NMPC SLSQP cold-start at `kappa=0` with non-zero `e_lat` was producing different
 ---
 
 ## Nightly Automation Roadmap
+
+- **T-NIGHTLY-FRESH-RUN-BUDGET — DONE 2026-11-07 (uncommitted):** a green pool was never re-recorded by any nightly job —
+  the lateral sweep was quick-only by rule and the ACC budget only paid for SKIPPED / FAIL / WARN, so after 559f68f three
+  nights re-scored the same 14 human-session files and asked for an independent sample none of them could produce.
+  Both prompts now spend budget on POST-COMMIT-STALE PASS (snapshot keys differ from HEAD) and ROLLING COVERAGE (oldest
+  PASS > 3 d, one per night); lateral `max_fresh_runs_per_night = 2`, with the ACC wrapper's Unity pre-flight and
+  `caffeinate` added to `tools/nightly/sweep/run.sh`; arm read from the snapshot (Step 1.6), never from mtime vs commit.
+  Watch the first two nights for pre-flight FAILs, Unity health notes and heartbeat double-counts.
 
 Active nightly jobs (launchd, see `tools/nightly/`):
 
