@@ -268,6 +268,30 @@ the base — the runtime-config snapshot omits sections.
    Heading deltas at accepted frames on A1/G1/H8 are 0.1–5.9°: the classifier is
    not the cluster's cause (2026-09-24 re-analysis).
 
+## H8 "no hunting" — the verdict is numeric (settled 2026-11-08, Night-78)
+
+H8's `Expected:` line carries one prose criterion, "no hunting", and the verdict on it has flipped
+by counter: Night-49 set the PASS→WARN precedent, Nights 75–77 read the same stale recording
+(Tracking 82.1, 27.7 sign-flips/min) as PASS, Night-78 read a fresh one with the identical
+signature (27.8/min, 38.4 s convergence) as WARN. Same signal, three nights of `warn=0`, one of
+`warn=1`. From tonight the rule is fixed and it is the composite's own numbers, nothing counted
+by hand:
+
+| Condition on `acc_pipeline_analysis.py` card 5 (post-conv Tracking) | H8 verdict |
+|---|---|
+| Any numeric gate on the `Expected:` line violated (TTC < 2.0 s, jerk P95 > 15.0, collision > 0) | **FAIL** |
+| Tracking sub-score < 90, or gap sign-flips > 20/min, or convergence > 20 s, or an engage/disengage edge deduction | **WARN** |
+| Otherwise | **PASS** |
+
+- The thresholds are the composite's own free bands (`ACC_SCORE_*` in `tools/scoring_registry.py`,
+  T-METRIC-ACC-COMPOSITE-2026-10); when they move, this table moves with them — do not retype a number.
+- Quote the three Tracking terms in the reason string (`hunting N/min, conv N s, edges N`) so the next
+  night can diff them; a WARN whose numbers are within noise of the prior fresh sample is "unchanged
+  signature", not a new finding, and spends no diagnosis.
+- A WARN is not a gate failure (`gate=PASS` stands); the standing recommendation for H8's hunting is a
+  human `/diagnose highway_h8_curve_catchup`. Do not tune IDM or the ACC gains for it from the sweep.
+- The same table applies to any other scenario whose header says "no hunting" or "smooth engage".
+
 ## Reject and free-flow scenarios (H9 / H10 / H11) — a PASS needs evidence, not absence
 
 H9 (adjacent-lane parallel) and H10 (oncoming) are wrong-target REJECTION cases; H11 has no actor

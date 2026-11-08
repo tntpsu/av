@@ -1,10 +1,33 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-08 02:00 (T-LONG-ARC-SPEED-SHORTFALL committed d1f5567 — outer speed loop closed_pi, hairpin SpeedCompliance 100 / Trajectory 90.6, s_loop blocked by inner-loop arc noise; nightly cadence: both sweeps gained a fresh-run budget that fires on a green pool — post-commit-stale PASS + rolling coverage; lateral wrapper gained the Unity pre-flight; independent post-559f68f sample recorded 14:33; 11-05: T-ACC-G2-APPROACH-AUTHORITY-UNMASKED landed — inner-loop measurement + measured-jerk cap, G2 TTC 2.3 ×3; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION landed + A/B'd, G2 margin unmasked; harness brake-map reproducer; /diagnose h6: Unity brake bang-bang below 9 m/s → T-ACC-BRAKE-ACTUATOR-SATURATION; MCAP export done, Foxglove layout committed; 11-03: where-every-track-stands readout + suite history ledger (T-SUITE-HISTORY, 110 rows); PhilViz recording invariant lint — invariant_lint.py, 31 tests, fires on the 10-05 goldens; frame/clock parity — scoring_frames.py, 27-test parity suite; nightly outage + wrapper guards; fresh lateral re-seed, no regression; 10-22: ACC reject/free-flow evidence contract; 10-18: speed-owner consolidation P2 PROMOTED at 0.08 g, staircase stopped at 0.12 g)
+**Last updated:** 2026-11-08 12:15 (Night-78 readout + independent hairpin/hill/G1/H2 samples on d1f5567, EQ-bias confirmed live; T-LONG-ARC-SPEED-SHORTFALL committed d1f5567 — outer speed loop closed_pi, hairpin SpeedCompliance 100 / Trajectory 90.6, s_loop blocked by inner-loop arc noise; nightly cadence: both sweeps gained a fresh-run budget that fires on a green pool — post-commit-stale PASS + rolling coverage; lateral wrapper gained the Unity pre-flight; independent post-559f68f sample recorded 14:33; 11-05: T-ACC-G2-APPROACH-AUTHORITY-UNMASKED landed — inner-loop measurement + measured-jerk cap, G2 TTC 2.3 ×3; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION landed + A/B'd, G2 margin unmasked; harness brake-map reproducer; /diagnose h6: Unity brake bang-bang below 9 m/s → T-ACC-BRAKE-ACTUATOR-SATURATION; MCAP export done, Foxglove layout committed; 11-03: where-every-track-stands readout + suite history ledger (T-SUITE-HISTORY, 110 rows); PhilViz recording invariant lint — invariant_lint.py, 31 tests, fires on the 10-05 goldens; frame/clock parity — scoring_frames.py, 27-test parity suite; nightly outage + wrapper guards; fresh lateral re-seed, no regression; 10-22: ACC reject/free-flow evidence contract; 10-18: speed-owner consolidation P2 PROMOTED at 0.08 g, staircase stopped at 0.12 g)
 **Current milestone:** S2-M1 — **1 of 6 tracks meets the all-layers-≥95 bar (highway_65) as of 2026-10-11**, after the scorer started measuring at-car lateral error (09-28), the real clock (10-05) and speed compliance (10-11). The "5 of 5" of early October was the lookahead frame and a scorer with no task-completion term. ACC emergency brake authority restored on G2 (885 → 2 e-stops, 99.8% reduction) via plan `acc-idm-accel-plumbing.md`. Frenet-frame MPC reference remains in shadow-mode.
 
 
 ## T-LONG-ARC-SPEED-SHORTFALL LANDED (d1f5567, 2026-11-08) — 2026-11-07 19:30: the longitudinal cascade gets its outer speed loop
+
+**Night-78 readout (2026-11-08 11:45, first nightly after the commit).** ACC sweep spent its 5-run cap on H7–H11 (all on
+HEAD 2871191, display-asleep cadence regular-50 ms 0.01): H9 / H10 / H11 never engage ACC, so they are the first
+nightly-produced samples of the outer loop — speed hold [ok] on 1497–1515 planner-owned steady frames each, v − target
+median −0.00 m/s, p10 −0.07…−0.10, a_speed median +0.034 m/s² (steady drag compensation), lint 0 FAIL / 0 WARN; H7 PASS
+unchanged, H8 WARN with its standing hunting signature (27.8/min vs 27.7 stale — not moved by the loop, which is bypassed
+once IDM owns). Lateral sweep ran `--quick` only: Step 2.5 found no post-commit-stale track (the 19:05–19:12 Phase G batch
+already carries HEAD's keys) and rolling coverage needs a recording > 3 days old, so the first INDEPENDENT lateral sample
+on `closed_pi` arrives no earlier than the 2026-11-10/11 night unless run by hand. G1 / H2 equilibrium-bias confirmation
+still open (their latest recordings predate the code). Test suite 3019 pass, 8 xdist flakes all pass serially.
+
+**Independent samples by hand, 2026-11-08 11:52–11:58 (display asleep via `pmset displaysleepnow`, regular-50 ms
+0.03–0.04, HEAD 2871191, lint 0 FAIL / 0 WARN on all four, ledger rows recorded).** hairpin_15 97.3 — Trajectory 92.1
+(Phase G 90.6, pre-fix 94.1), Perception 94.0, SpeedCompliance 100, hold on arcs median +0.01; hill_highway 98.4 —
+SpeedCompliance 89.7 (Phase G 90.0), hold median −0.02 / p10 −0.10. G1 post-conv bias (gap − EQ) **+0.3 m** (11-05
+pre-fix +0.5 m, Sept filing +3…5 m), RMSE 1.38, sign changes 18.7/min, score 100; H2 bias **+0.2 m** (11-07 pre-fix
++1.1 m), RMSE 1.37, score 100 — T-ACC-EQ-BIAS confirmed live. Ledger: no REGRESSION / LAYER_DROP on either family.
+Two findings from the §28b hold line on hairpin (p10 −5.37 m/s, 40 % of steady frames "off target"): on the 80 / 120 m
+straights `control/target_speed_final` is 12.0 while the posted limit is 15 mph (`vehicle/speed_limit` 6.71) — the stack
+never binds the posted limit there; Unity's `CarController` velocity clamp (`speedLimit`, L1618) holds the car at 6.63
+while the outer loop saturates at +0.6 m/s² and `straight_throttle_cap` pins throttle at 0.45. Pre-existing (11-05:
+same 6.61 m/s at throttle 0.30). Filed T-LONG-POSTED-LIMIT-NOT-IN-TARGET (owner chain) and the predicate fix: hold
+error must be against min(target_final, vehicle/speed_limit), as the SpeedCompliance scorer already does.
 
 `/plan-feature` for "the s_loop velocity-profile decel" overturned its own framing: entry/exit frames are 0 % of s_loop's
 under-0.70 frames; the profile's R40 speed 5.60 m/s is exactly 0.70 × the 8.0 limit and the fixed inner loop parked the
