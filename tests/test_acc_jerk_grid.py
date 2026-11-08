@@ -104,9 +104,12 @@ def test_kill_switch_reproduces_the_legacy_value_on_a_real_recording() -> None:
     import h5py
     ledger = REPO_ROOT / "data" / "reports" / "suite_history.jsonl"
     cands = [json.loads(l) for l in ledger.read_text().splitlines()] if ledger.exists() else []
-    cands = [r for r in cands if r["track_id"] == "highway_h2_steady" and r["recorded_at"] >= "2026-11-03"]
+    # The numbers below belong to THE 2026-11-03 recording (recording_20261103_040438): the first selector took the newest
+    # H2 row ≥ 11-03 and broke on the first fresh H2 of 2026-11-07 (jittered vs regular cadence changes the recorded-grid
+    # value: 10.1 vs 11.8). Pin to the dated recording; skip when it is pruned.
+    cands = [r for r in cands if r["track_id"] == "highway_h2_steady" and str(r["recorded_at"]).startswith("2026-11-03")]
     if not cands:
-        pytest.skip("no 2026-11-03 highway_h2_steady recording in the ledger")
+        pytest.skip("the 2026-11-03 highway_h2_steady recording is not in the ledger")
     p = REPO_ROOT / "data" / "recordings" / sorted(cands, key=lambda r: r["recorded_at"])[-1]["recording"]
     if not p.exists():
         pytest.skip("recording pruned")

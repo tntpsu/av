@@ -4825,7 +4825,12 @@ class LongitudinalController:
                  limiter_transition_hysteresis: float = 0.05,
                  acc_jerk_cooldown_bypass_states: Tuple[str, ...] = (),
                  accel_tracking_measured_accel_source: str = "cross_filter_legacy",
-                 measured_jerk_cap_enabled: bool = True):
+                 measured_jerk_cap_enabled: bool = True,
+                 speed_loop_mode: str = "legacy_bias",
+                 speed_loop_tau_s: float = 1.5,
+                 speed_loop_ki: float = 0.05,
+                 speed_loop_integral_limit_mps2: float = 0.3,
+                 speed_loop_max_mps2: float = 0.6):
         """
         Initialize longitudinal controller.
         
@@ -4941,6 +4946,21 @@ class LongitudinalController:
         # of any reference). Code default = legacy (kill-switch); production YAML sets same_filter.
         self.accel_tracking_measured_accel_source = str(accel_tracking_measured_accel_source or "cross_filter_legacy").strip()
         self.last_accel_tracking_measured_mps2 = float('nan')
+        # T-LONG-ARC-SPEED-SHORTFALL (2026-11-07): the OUTER speed loop. The planner (trajectory/speed_planner.py) integrates its
+        # own virtual speed and never re-closes on the car (sync_speed_threshold 50 m/s, speed_error_gain 0.0), and the legacy
+        # speed-error bias below — speed_error_gain_under 0.12 × accel_tracking_error_scale 0.35 = 0.042 m/s² per m/s — cannot
+        # clear continuous_accel_deadband 0.05 until the error exceeds 1.2 m/s. With the accel-tracking PID holding a = 0 the
+        # car parks wherever the entry braking ended (s_loop R40 arcs −0.1 m/s under the 5.60 profile, hairpin R13 −0.7).
+        # closed_pi: a_speed = e_v / tau + ki·∫e_v (clamped), applied on planner-owned frames only — the cascade's outer loop.
+        # Code default = legacy_bias (kill-switch, bit-exact today's path); production YAML sets closed_pi.
+        self.speed_loop_mode = str(speed_loop_mode or "legacy_bias").strip()
+        self.speed_loop_tau_s = max(1e-3, float(speed_loop_tau_s))
+        self.speed_loop_ki = max(0.0, float(speed_loop_ki))
+        self.speed_loop_integral_limit_mps2 = max(0.0, float(speed_loop_integral_limit_mps2))
+        self.speed_loop_max_mps2 = max(0.0, float(speed_loop_max_mps2))
+        self._speed_loop_integral = 0.0          # ∫ e_v dt, seconds·m/s
+        self._speed_loop_clipped_last = False
+        self.last_speed_loop_accel_mps2 = float('nan')
         # T-ACC-G2-APPROACH-AUTHORITY-UNMASKED (2026-11-04), second limiter: the measured-jerk cap scales the brake /
         # throttle by max_jerk / |measured jerk| where the measured jerk is a second difference of speed on the loop
         # clock (|jerk| p50 9 m/s³, p95 50+ in recordings vs max_jerk 0.7) — it fired on 42–45 % of frames and, with the
@@ -5007,6 +5027,7 @@ class LongitudinalController:
         acc_idm_accel_floor_mode: str = 'off',
         acc_idm_accel_floor_states: Tuple[str, ...] = (),
         acc_idm_accel_floor_min_negative: float = 0.0,
+        reference_accel_is_idm: bool = False,
     ) -> Tuple[float, float]:
         """
         Compute throttle and brake commands with speed smoothing and limiting.
@@ -5083,28 +5104,58 @@ class LongitudinalController:
             measured_accel_for_pid = (smoothed_speed - self.last_filtered_speed) / dt
         self.last_accel_tracking_measured_mps2 = float(measured_accel_for_pid)
         
-        # Determine desired acceleration (planner accel + accel tracking PID + speed-error bias).
-        desired_accel = reference_accel if reference_accel is not None else 0.0
+        # Determine desired acceleration: planner accel + OUTER speed loop → INNER accel-tracking PID (+ legacy speed bias).
+        speed_error_effective = speed_error
+        if abs(speed_error_effective) < self.speed_error_deadband:
+            speed_error_effective = 0.0
+        self.last_speed_loop_accel_mps2 = float('nan')
+        a_speed = 0.0
+        _closed_pi_active = (
+            self.speed_loop_mode == "closed_pi"
+            and reference_velocity is not None
+            and not reference_accel_is_idm
+        )
+        if _closed_pi_active:
+            # Outer speed loop (T-LONG-ARC-SPEED-SHORTFALL, 2026-11-07): PI on the RAW speed error on planner-owned frames.
+            # Cascade: its output is added to the inner loop's REFERENCE (below), so the accel-tracking PID delivers the
+            # correction instead of cancelling the acceleration it causes. The planner's jerk-limited ramp owns large
+            # errors (its reference_accel is non-zero there): the integral is HELD at |e_v| > 1.0 and while the command sits
+            # on the accel/decel clamp (anti-windup), and reset only at standstill and on IDM ownership (never inherited).
+            e_v = float(speed_error)
+            if current_speed < 0.3:
+                self._speed_loop_integral = 0.0                 # standstill: nothing to hold
+            elif abs(e_v) > 1.0:
+                pass                                            # the planner's ramp owns it: HOLD the integral (s_loop re-enters
+                                                                # an arc every ~10 s — a reset there never lets the drag term build)
+            elif self.speed_loop_ki > 0.0 and not getattr(self, '_speed_loop_clipped_last', False):
+                i_lim = self.speed_loop_integral_limit_mps2 / self.speed_loop_ki
+                self._speed_loop_integral = float(np.clip(self._speed_loop_integral + e_v * dt, -i_lim, i_lim))
+            a_speed = e_v / self.speed_loop_tau_s + self.speed_loop_ki * self._speed_loop_integral
+            a_speed = float(np.clip(a_speed, -self.speed_loop_max_mps2, self.speed_loop_max_mps2))
+            self.last_speed_loop_accel_mps2 = a_speed
+        else:
+            self._speed_loop_integral = 0.0
+        reference_accel_eff = (reference_accel if reference_accel is not None else 0.0) + a_speed
+        desired_accel = reference_accel_eff
         if self.speed_drag_gain > 0.0:
             desired_accel -= self.speed_drag_gain * float(current_speed)
         if (
             self.continuous_accel_control
             and self.accel_tracking_enabled
-            and reference_accel is not None
+            and (reference_accel is not None or _closed_pi_active)
         ):
-            accel_error = reference_accel - measured_accel_for_pid
+            accel_error = reference_accel_eff - measured_accel_for_pid
             desired_accel += self.accel_pid.update(accel_error, dt)
         else:
             self.accel_pid.reset()
-        speed_error_effective = speed_error
-        if abs(speed_error_effective) < self.speed_error_deadband:
-            speed_error_effective = 0.0
-        if self.accel_tracking_enabled and reference_accel is not None:
-            speed_error_effective *= self.accel_tracking_error_scale
-        if speed_error_effective > 0.0:
-            desired_accel += self.speed_error_gain_under * speed_error_effective
-        else:
-            desired_accel += self.speed_error_gain_over * speed_error_effective
+        if not _closed_pi_active:
+            # legacy_bias — the pre-2026-11-07 speed-error bias, bit-exact (0.12/0.08 × 0.35, below the 0.05 deadband).
+            if self.accel_tracking_enabled and reference_accel is not None:
+                speed_error_effective *= self.accel_tracking_error_scale
+            if speed_error_effective > 0.0:
+                desired_accel += self.speed_error_gain_under * speed_error_effective
+            else:
+                desired_accel += self.speed_error_gain_over * speed_error_effective
         if reference_velocity is not None and current_speed < reference_velocity - 0.5:
             # Prevent decel commands when we're clearly under target speed.
             desired_accel = max(desired_accel, 0.0)
@@ -5136,7 +5187,13 @@ class LongitudinalController:
         )
         if _in_emergency_state:
             effective_max_decel = max(effective_max_decel, abs(emergency_decel_floor))
+        _pre_clip_desired_accel = desired_accel
         desired_accel = np.clip(desired_accel, -effective_max_decel, effective_max_accel)
+        # Anti-windup for the outer speed loop: do not integrate while the command sits on the accel/decel clamp.
+        self._speed_loop_clipped_last = bool(
+            _pre_clip_desired_accel is not None
+            and abs(float(_pre_clip_desired_accel) - float(desired_accel)) > 1e-9
+        )
         self._effective_max_accel = effective_max_accel
         self._effective_max_decel = effective_max_decel
         if self.accel_target_smoothing_alpha is not None:
@@ -5638,6 +5695,9 @@ class LongitudinalController:
         self.last_acc_idm_floor_active = 0
         self.last_acc_idm_floor_candidate_mps2 = float('nan')
         self.last_accel_tracking_measured_mps2 = float('nan')
+        self._speed_loop_integral = 0.0
+        self._speed_loop_clipped_last = False
+        self.last_speed_loop_accel_mps2 = float('nan')
         self._limiter_state_active = False
         self._limiter_state_hold_remaining = 0
         self.longitudinal_mode = "coast"
@@ -5720,6 +5780,11 @@ class VehicleController:
                  longitudinal_acc_jerk_cooldown_bypass_states: Tuple[str, ...] = (),
                  longitudinal_accel_tracking_measured_accel_source: str = "cross_filter_legacy",
                  longitudinal_measured_jerk_cap_enabled: bool = True,
+                 longitudinal_speed_loop_mode: str = "legacy_bias",
+                 longitudinal_speed_loop_tau_s: float = 1.5,
+                 longitudinal_speed_loop_ki: float = 0.05,
+                 longitudinal_speed_loop_integral_limit_mps2: float = 0.3,
+                 longitudinal_speed_loop_max_mps2: float = 0.6,
                  steering_smoothing_alpha: float = 0.7,
                  base_error_smoothing_alpha: float = 0.7,
                  heading_error_smoothing_alpha: float = 0.45,
@@ -6300,6 +6365,11 @@ class VehicleController:
             acc_jerk_cooldown_bypass_states=longitudinal_acc_jerk_cooldown_bypass_states,
             accel_tracking_measured_accel_source=longitudinal_accel_tracking_measured_accel_source,
             measured_jerk_cap_enabled=longitudinal_measured_jerk_cap_enabled,
+            speed_loop_mode=longitudinal_speed_loop_mode,
+            speed_loop_tau_s=longitudinal_speed_loop_tau_s,
+            speed_loop_ki=longitudinal_speed_loop_ki,
+            speed_loop_integral_limit_mps2=longitudinal_speed_loop_integral_limit_mps2,
+            speed_loop_max_mps2=longitudinal_speed_loop_max_mps2,
         )
 
         # --- Regime selector + MPC (wired here, OFF by default via enabled=False) ---
@@ -6350,6 +6420,7 @@ class VehicleController:
         using_stale_perception: bool = False,
         grade_rad: float = 0.0,
         acc_state_code: str = "",
+        reference_accel_is_idm: bool = False,
     ) -> dict:
         """
         Compute control commands.
@@ -7181,6 +7252,7 @@ class VehicleController:
             acc_idm_accel_floor_mode=_floor_mode,
             acc_idm_accel_floor_states=_floor_states,
             acc_idm_accel_floor_min_negative=_floor_min_neg,
+            reference_accel_is_idm=reference_accel_is_idm,
         )
         
         result = {
@@ -7212,6 +7284,9 @@ class VehicleController:
             result['longitudinal_accel_cmd_raw'] = self.longitudinal_controller.last_accel_cmd_raw
             result['longitudinal_accel_tracking_measured_mps2'] = float(
                 getattr(self.longitudinal_controller, 'last_accel_tracking_measured_mps2', float('nan'))
+            )
+            result['longitudinal_speed_loop_accel_mps2'] = float(
+                getattr(self.longitudinal_controller, 'last_speed_loop_accel_mps2', float('nan'))
             )
             result['longitudinal_accel_cmd_smoothed'] = (
                 self.longitudinal_controller.last_accel_cmd_smoothed

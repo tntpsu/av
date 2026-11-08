@@ -76,3 +76,38 @@ def test_throttle_into_lead_onsets_are_rising_edges():
     assert list(ld.throttle_into_lead_onsets(thr, idm, act)) == [10, 50]
     act[50:60] = 0.0                                           # ACC inactive → not counted
     assert list(ld.throttle_into_lead_onsets(thr, idm, act)) == [10]
+
+
+def _hold_arrays(n=400, err=-0.13, cmd=0.0, owner=b"profile", acc=0.0, target_step=False):
+    t = np.arange(n) * 0.05
+    v = 5.60 + err + 0.01 * np.sin(t)
+    tgt = np.full(n, 5.60)
+    ra = np.zeros(n)
+    if target_step:
+        tgt[: n // 2] = np.linspace(15.6, 5.6, n // 2)   # launch ramp (0.05 m/s per frame > HOLD_STEADY_TARGET_RATE): not steady
+        ra[: n // 2] = -1.0                                # and the planner is still asking for acceleration there
+    return dict(speed=v, target_final=tgt, owner=np.array([owner] * n), accel_cmd_raw=np.full(n, cmd),
+                curvature=np.full(n, 0.025), acc_active=np.full(n, acc), reference_accel=ra)
+
+
+def test_speed_hold_authority_reports_the_legacy_shortfall():
+    from tools.longitudinal_delivery import speed_hold_authority
+    r = speed_hold_authority(**_hold_arrays())
+    assert r["verdict"] == "shortfall" and abs(r["err_median_mps"] + 0.13) < 0.01 and r["dead_zone_frac"] > 0.9
+
+
+def test_speed_hold_authority_passes_when_held_and_when_the_loop_is_pushing():
+    from tools.longitudinal_delivery import speed_hold_authority
+    assert speed_hold_authority(**_hold_arrays(err=0.02))["verdict"] == "ok"
+    pushing = speed_hold_authority(**_hold_arrays(err=-0.13, cmd=0.12))
+    assert pushing["verdict"] == "shortfall" and pushing["dead_zone_frac"] == 0.0   # off target but the loop has authority → median rule
+
+
+def test_speed_hold_authority_excludes_acc_owned_and_unsteady_frames():
+    from tools.longitudinal_delivery import speed_hold_authority
+    assert speed_hold_authority(**_hold_arrays(acc=1.0))["verdict"] == "not_exercised"
+    assert speed_hold_authority(**_hold_arrays(owner=b"acc"))["verdict"] == "not_exercised"
+    half = speed_hold_authority(**_hold_arrays(target_step=True))
+    assert half["frames"] < 220, half["frames"]                       # only the steady half counts
+    assert speed_hold_authority(None, None, None, None)["verdict"] == "absent"
+

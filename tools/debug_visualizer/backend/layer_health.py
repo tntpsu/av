@@ -221,6 +221,18 @@ class LayerHealthAnalyzer:
                 and self._scalar(f, "control/throttle", i, default=0.0) > 0.02):
             flags.append("throttle_into_lead")
 
+        # Speed-hold dead zone (T-LONG-ARC-SPEED-SHORTFALL, 2026-11-07): planner-owned frame > 0.1 m/s off target with the
+        # accel command inside the 0.05 m/s² deadband — the outer speed loop has no authority. Flag only; the triage
+        # pattern names the cause (speed_loop_mode).
+        _owner = self._string(f, "control/speed_owner_binding", i)
+        _tgt = self._scalar(f, "control/target_speed_final", i, default=float("nan"))
+        if (_owner in ("profile", "planner", "target_limit")
+                and self._scalar(f, "vehicle/acc_active", i, default=0.0) < 0.5
+                and _tgt == _tgt and _tgt > 0.1
+                and abs(self._scalar(f, "vehicle/speed", i, default=0.0) - _tgt) > 0.10
+                and abs(self._scalar(f, "control/longitudinal_accel_cmd_raw", i, default=0.0)) < 0.05):
+            flags.append("speed_hold_dead_zone")
+
         # Steering jerk limiter active (weight 0.10)
         steer_jerk_active = bool(self._scalar(f, "control/steering_jerk_limited_active",
                                               i, default=0))

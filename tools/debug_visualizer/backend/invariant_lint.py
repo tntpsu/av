@@ -58,6 +58,12 @@ THROTTLE_CMD = "control/throttle"
 BRAKE_APPLIED = "vehicle/brake_accel_applied_mps2"                 # ≤ 0, since 2026-11-04; 0 on a legacy player
 STANLEY_ACTIVE = "control/stanley_active"                          # 1 on frames the Stanley tight-curve law wrote (since 2026-10-16)
 PID_MEASURED = "control/longitudinal_accel_tracking_measured_mps2"  # what the accel-tracking PID compared against; since 2026-11-04
+TARGET_FINAL = "control/target_speed_final"                        # the speed the controller was asked to hold
+SPEED_OWNER = "control/speed_owner_binding"                        # which governor term set it (profile / planner / target_limit / ...)
+ACCEL_CMD_RAW = "control/longitudinal_accel_cmd_raw"
+REFERENCE_ACCEL = "control/reference_accel_mps2"                   # planner accel the controller received (NaN before 2026-11-07 outside ACC)
+CURVATURE_MAP_ABS = "control/curvature_map_abs"
+ACC_ACTIVE = "vehicle/acc_active"
 
 CURVATURE_MIN_ABS = 0.0025           # below this the sign of a curvature is noise (sweeping R300 = 0.0033)
 STEER_MIN_ABS = 0.05                 # normalized; arc-following commands, not small corrections (weave on a one-direction track)
@@ -82,6 +88,7 @@ ARM_KEYS = (
     "control.regime.stanley_tight_curve_routing",
     "control.longitudinal.accel_tracking_measured_accel_source",
     "control.longitudinal.measured_jerk_cap_enabled",
+    "control.longitudinal.speed_loop_mode",
 )
 
 # Fields that must vary on any drive; a constant one is a recorder zero-fill (feedback_recorder_six_location_resize_list).
@@ -377,6 +384,34 @@ def check_accel_tracking_measurement(f: h5py.File) -> Dict[str, Any]:
     return _finding(fid, title, "PASS", res["summary"], value=res, threshold=thr, fields=fields, motivated_by=ref)
 
 
+def check_speed_hold_authority(f: h5py.File) -> Dict[str, Any]:
+    """On planner-owned STEADY frames the car holds target_speed_final. Until 2026-11-07 the speed planner never re-closed on the
+    car and the controller's speed-error bias (0.12 × 0.35 = 0.042 m/s² per m/s) sat under the 0.05 m/s² command deadband, so the
+    stack parked s_loop's R40 arcs 0.1 m/s under the 5.60 profile (= 0.70 × the limit, the SpeedCompliance threshold) and
+    hairpin's R13 0.7 m/s under, with the command inside the deadband on most of those frames. WARN, not FAIL: the
+    recording's conventions are intact; the controller's outer loop has no authority (T-LONG-ARC-SPEED-SHORTFALL)."""
+    fid, title, ref = "speed_hold_authority", "Outer speed loop holds the planner's target on steady frames", "T-LONG-ARC-SPEED-SHORTFALL (2026-11-07)"
+    try:
+        from tools.longitudinal_delivery import speed_hold_authority
+    except ImportError:  # pragma: no cover - import layout
+        from longitudinal_delivery import speed_hold_authority  # type: ignore
+    v = _arr(f, SPEED); tgt = _arr(f, TARGET_FINAL); cmd = _arr(f, ACCEL_CMD_RAW)
+    own = f[SPEED_OWNER][:] if SPEED_OWNER in f else None
+    if v is None or tgt is None or cmd is None or own is None:
+        return _skip(fid, title, [k for k, a in ((SPEED, v), (TARGET_FINAL, tgt), (ACCEL_CMD_RAW, cmd), (SPEED_OWNER, own)) if a is None], ref)
+    res = speed_hold_authority(v, tgt, own, cmd, curvature=_arr(f, CURVATURE_MAP_ABS), reference_accel=_arr(f, REFERENCE_ACCEL),
+                               acc_active=_arr(f, ACC_ACTIVE))
+    thr = "|median(v − target)| ≤ 0.05 m/s on planner-owned steady frames (n ≥ 40); the dead-zone fraction is reported, not judged"
+    fields = [SPEED, TARGET_FINAL, SPEED_OWNER, ACCEL_CMD_RAW]
+    if res["verdict"] in ("absent", "not_exercised"):
+        return _finding(fid, title, "SKIP", res["summary"], value=res, threshold=thr, fields=fields, motivated_by=ref)
+    if res["verdict"] == "shortfall":
+        return _finding(fid, title, "WARN", res["summary"] + " — the outer speed loop has no authority here: "
+                        "control.longitudinal.speed_loop_mode (closed_pi), never speed_error_gain_* / the deadband / the profile",
+                        value=res, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", res["summary"], value=res, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def check_snapshot_arm_keys(f: h5py.File) -> Dict[str, Any]:
     """Every config key that defines an A/B arm must be in the runtime snapshot, or the arm cannot be asserted."""
     fid, title, ref = "snapshot_arm_keys", "Runtime snapshot carries every experiment-arm key", "4e8b490 (2026-10-18); feedback_uncommitted_config_in_recording_snapshot"
@@ -490,7 +525,8 @@ def check_layer_arithmetic(summary: Optional[dict]) -> Dict[str, Any]:
 
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
-    check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_snapshot_arm_keys, check_field_health,
+    check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
+    check_snapshot_arm_keys, check_field_health,
 ]
 
 

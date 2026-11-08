@@ -663,6 +663,59 @@ def run_h6_close_gap(cfg: Optional[dict] = None, **kw) -> ClosedLoopResult:
     return run_closedloop(**params)
 
 
+@dataclass
+class ProfileHoldResult:
+    """Speed-hold run with no lead: the planner at target hands the controller reference_accel 0."""
+    t: List[float]
+    v: List[float]
+    throttle: List[float]
+    brake: List[float]
+    a_speed: List[float]
+    v_ref: float
+
+    def steady_error(self, settle_s: float = 8.0) -> float:
+        """Median (v − v_ref) after settle_s."""
+        sel = [vv - self.v_ref for tt, vv in zip(self.t, self.v) if tt >= settle_s]
+        sel.sort()
+        return sel[len(sel) // 2] if sel else float("nan")
+
+    def command_duty(self, settle_s: float = 8.0, eps: float = 0.01) -> Tuple[float, float]:
+        n = 0; th = 0; br = 0
+        for tt, a, b in zip(self.t, self.throttle, self.brake):
+            if tt < settle_s:
+                continue
+            n += 1; th += int(a > eps); br += int(b > eps)
+        return (th / max(1, n), br / max(1, n))
+
+
+def run_profile_hold(cfg: Optional[dict] = None, *, v_ref: float = 5.6, v0: Optional[float] = None,
+                     drag_mps2: float = 0.1, grade_rad: float = 0.0, T: float = 20.0,
+                     dt: float = FRAME_DT_MEASURED_S, plant: Optional[PointMassPlant] = None,
+                     speed_noise_sigma_mps: float = 0.0, seed: int = 0, **lon_overrides) -> ProfileHoldResult:
+    """T-LONG-ARC-SPEED-SHORTFALL (2026-11-07): hold the profile speed on an arc with constant drag (cornering / rolling
+    resistance, 0.05–0.3 m/s² on s_loop R40 / hairpin R13), no lead, planner at target → reference_accel = 0. The legacy
+    speed-error bias (0.12 × 0.35 = 0.042 m/s² per m/s, under the 0.05 deadband) leaves the car where the entry braking
+    put it; the outer PI (speed_loop_mode closed_pi) closes it. `drag_mps2` is applied at v_ref and scales with v."""
+    cfg = cfg or load_scenario_config("config/acc_highway.yaml")
+    lon = build_longitudinal_controller(cfg, **lon_overrides)
+    lon.max_speed = max(float(lon.max_speed), v_ref + 5.0)
+    plant = plant or PointMassPlant(drag_per_mps=(drag_mps2 / max(0.1, v_ref)))
+    import random as _random
+    rng = _random.Random(seed)
+    v = float(v_ref - 0.2) if v0 is None else float(v0)
+    out = ProfileHoldResult(t=[], v=[], throttle=[], brake=[], a_speed=[], v_ref=float(v_ref))
+    n = int(T / dt)
+    for k in range(n):
+        v_meas = max(0.0, v + (float(rng.gauss(0.0, speed_noise_sigma_mps)) if speed_noise_sigma_mps > 0.0 else 0.0))
+        throttle, brake = lon.compute_control(current_speed=v_meas, reference_velocity=v_ref, dt=dt,
+                                              reference_accel=0.0, current_curvature=0.025, grade_rad=grade_rad,
+                                              acc_state_code="ACC_INACTIVE")
+        out.t.append(k * dt); out.v.append(v); out.throttle.append(float(throttle)); out.brake.append(float(brake))
+        out.a_speed.append(float(getattr(lon, "last_speed_loop_accel_mps2", float("nan"))))
+        v = plant.step(v, throttle, brake, grade_rad, dt)
+    return out
+
+
 def following_metrics(res: ClosedLoopResult, settle_s: float = 30.0) -> dict:
     """Steady-following numbers comparable to the scorer and the h6 diagnosis.
 

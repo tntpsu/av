@@ -352,6 +352,19 @@ control:
     # H6 following speed std 0.07 → 0.02. Kill-switch: cross_filter_legacy (bit-exact 2026-02-10 formula).
     accel_tracking_measured_accel_source: same_filter
     accel_tracking_error_scale: 0.35
+    # T-LONG-ARC-SPEED-SHORTFALL (2026-11-07): the OUTER speed loop. The speed planner integrates its own virtual speed and
+    # never re-closes on the car (speed_planner.sync_speed_threshold 50, speed_error_gain 0.0), so at target it hands the
+    # controller reference_accel 0 wherever the car is; the legacy speed-error bias (speed_error_gain_under 0.12 ×
+    # accel_tracking_error_scale 0.35 = 0.042 m/s² per m/s) cannot clear continuous_accel_deadband 0.05 until the error
+    # exceeds 1.2 m/s, and the accel-tracking PID then holds a = 0 — the car parks where the entry braking ended (s_loop R40
+    # −0.1 m/s under the 5.60 profile = 0.70 × the 8.0 limit, hairpin R13 −0.7). closed_pi: a = e_v / tau + ki·∫e_v on
+    # planner-owned frames (IDM-owned frames untouched), clamped; the proxies below stay for the kill-switch and are retired
+    # by T-LONG-SPEED-PROXY-RETIRE. Kill-switch: legacy_bias (bit-exact pre-11-07 path).
+    speed_loop_mode: closed_pi
+    speed_loop_tau_s: 1.5                   # P: m/s² per m/s of error = 1/tau (0.1 m/s → 0.067, above the 0.05 deadband)
+    speed_loop_ki: 0.05                     # I: m/s² per (m/s · s) — closes drag / cornering-resistance residuals
+    speed_loop_integral_limit_mps2: 0.3     # |ki·∫e| cap
+    speed_loop_max_mps2: 0.6                # |a_speed| cap — a hold loop; transients stay the planner's jerk-limited ramp
     accel_pid_kp: 0.5
     accel_pid_ki: 0.02
     accel_pid_kd: 0.02

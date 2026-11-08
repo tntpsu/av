@@ -768,3 +768,37 @@ def test_detects_inner_loop_mismatch_and_throttle_into_decelerating_lead(tmp_pat
     thr = [i for i in issues if i.get("type") == "throttle_into_decelerating_lead"]
     assert [i["frame"] for i in thr] == [20, 200] and all(i["root_cause"] == "unexplained" for i in thr), thr
 
+
+def test_detects_speed_hold_shortfall_on_planner_owned_steady_frames(tmp_path: Path) -> None:
+    """T-LONG-ARC-SPEED-SHORTFALL (2026-11-07): one issue per run (≥ 60 frames) where a planner-owned frame sits > 0.1 m/s
+    off target_speed_final with the accel command inside the 0.05 m/s² deadband; ACC-owned frames are not counted."""
+    def write(path: Path, err: float, acc: bool, cmd: float) -> None:
+        n = 400; dt = 0.05
+        t = np.arange(n) * dt
+        v = (5.60 + err + 0.01 * np.sin(t)).astype(np.float32)
+        with h5py.File(path, "w") as f:
+            f.create_dataset("vehicle/timestamps", data=t)
+            f.create_dataset("vehicle/unity_time", data=t)
+            f.create_dataset("vehicle/speed", data=v)
+            f.create_dataset("vehicle/acc_active", data=np.full(n, 1.0 if acc else 0.0, dtype=np.float32))
+            f.create_dataset("control/target_speed_final", data=np.full(n, 5.60, dtype=np.float32))
+            f.create_dataset("control/speed_owner_binding", data=np.array([b"profile"] * n))
+            f.create_dataset("control/longitudinal_accel_cmd_raw", data=np.full(n, cmd, dtype=np.float32))
+            f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/lateral_error", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/throttle", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("perception/confidence", data=np.ones(n, dtype=np.float32))
+            f.create_dataset("perception/num_lanes_detected", data=np.full(n, 2, dtype=np.int8))
+            f.create_dataset("perception/left_lane_line_x", data=np.zeros(n, dtype=np.float32))
+
+    bad = tmp_path / "hold_bad.h5"; write(bad, err=-0.13, acc=False, cmd=0.0)
+    issues = [i for i in detect_issues(bad).get("issues", []) if i.get("type") == "speed_hold_shortfall"]
+    assert len(issues) == 1 and issues[0]["root_cause"] == "outer_speed_loop_inactive", issues
+    assert abs(issues[0]["fields"]["err_median_mps"] + 0.13) < 0.02 and issues[0]["fields"]["frames"] >= 300
+
+    pushing = tmp_path / "hold_pushing.h5"; write(pushing, err=-0.13, acc=False, cmd=0.12)   # the outer loop IS acting
+    assert not [i for i in detect_issues(pushing).get("issues", []) if i.get("type") == "speed_hold_shortfall"]
+    acc = tmp_path / "hold_acc.h5"; write(acc, err=-0.13, acc=True, cmd=0.0)                 # ACC owns the speed
+    assert not [i for i in detect_issues(acc).get("issues", []) if i.get("type") == "speed_hold_shortfall"]
+

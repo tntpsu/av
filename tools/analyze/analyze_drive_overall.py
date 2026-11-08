@@ -1208,6 +1208,27 @@ def _print_speed_owner_section(recording_path):
         if _prof is not None and _tsf is not None and _mv.any():
             _d = _prof[_mv] - _tsf[_mv]
             print(f"   Profile − final target: median {_np.nanmedian(_d):+.2f} m/s (p90 {_np.nanpercentile(_d, 90):+.2f})  [legacy bias = +0.20]")
+        # Speed-hold contract (T-LONG-ARC-SPEED-SHORTFALL, 2026-11-07): does the car HOLD the owner's target on steady frames?
+        try:
+            from tools.longitudinal_delivery import speed_hold_authority as _sha
+            with _h5.File(recording_path, 'r') as _f2:
+                _own2 = _f2['control/speed_owner_binding'][:] if 'control/speed_owner_binding' in _f2 else None
+                _cmd2 = _np.asarray(_f2['control/longitudinal_accel_cmd_raw'][:], float) if 'control/longitudinal_accel_cmd_raw' in _f2 else None
+                _kmap = _np.asarray(_f2['control/curvature_map_abs'][:], float) if 'control/curvature_map_abs' in _f2 else None
+                _racc = _np.asarray(_f2['control/reference_accel_mps2'][:], float) if 'control/reference_accel_mps2' in _f2 else None
+                _acc2 = _np.asarray(_f2['vehicle/acc_active'][:], float) if 'vehicle/acc_active' in _f2 else None
+                _sla = _np.asarray(_f2['control/longitudinal_speed_loop_accel_mps2'][:], float) if 'control/longitudinal_speed_loop_accel_mps2' in _f2 else None
+                _lon = _json.loads(_f2['meta/runtime_config_json'][0]).get('control', {}).get('longitudinal', {}) if 'meta/runtime_config_json' in _f2 else {}
+            if _own2 is not None and _tsf is not None and _cmd2 is not None:
+                _h = _sha(_v, _tsf, _own2, _cmd2, curvature=_kmap, reference_accel=_racc, acc_active=_acc2)
+                _mode = _lon.get('speed_loop_mode', 'not in snapshot (pre-2026-11-07 = legacy_bias)')
+                _sl = ''
+                if _sla is not None and _np.isfinite(_sla).any():
+                    _sl = f"; outer-loop accel on its frames median {_np.nanmedian(_sla):+.3f} m/s² (p90 |a| {_np.nanpercentile(_np.abs(_sla[_np.isfinite(_sla)]), 90):.3f})"
+                _tag = {'ok': 'OK', 'shortfall': '⚠ SHORTFALL', 'not_exercised': 'n/a', 'absent': 'n/a'}[_h['verdict']]
+                print(f"   Speed hold [{_tag}] (speed_loop_mode {_mode}): {_h['summary']}{_sl}")
+        except Exception as _hex:
+            print(f"   Speed hold: unavailable ({_hex!r})")
         if _k is not None and _mv.any():
             _al = _k * _v * _v
             print(f"   Lateral accel κ·v²: P95 {_np.percentile(_al[_mv], 95):.2f} m/s², max {_al.max():.2f} m/s²  (comfort gate 3.0)")

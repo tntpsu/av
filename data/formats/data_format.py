@@ -339,6 +339,9 @@ class ControlCommand:
     # What the accel-tracking PID compared reference_accel against this frame (NaN before 2026-11-04;
     # ≈ 4.6× the true acceleration under accel_tracking_measured_accel_source=cross_filter_legacy).
     longitudinal_accel_tracking_measured_mps2: Optional[float] = None
+    # Outer speed-loop contribution to desired accel (T-LONG-ARC-SPEED-SHORTFALL, 2026-11-07); NaN in legacy_bias mode
+    # and on IDM-owned frames.
+    longitudinal_speed_loop_accel_mps2: Optional[float] = None
     # IDM-as-accel-floor (greedy-swimming-naur.md) — pre-emergency min-gate telemetry
     longitudinal_acc_idm_floor_active: Optional[int] = None
     longitudinal_acc_idm_floor_candidate_mps2: Optional[float] = None

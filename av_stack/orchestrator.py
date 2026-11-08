@@ -632,6 +632,11 @@ class AVStack:
             longitudinal_accel_tracking_measured_accel_source=str(
                 longitudinal_cfg.get('accel_tracking_measured_accel_source', 'cross_filter_legacy')
             ),
+            longitudinal_speed_loop_mode=str(longitudinal_cfg.get('speed_loop_mode', 'legacy_bias')),
+            longitudinal_speed_loop_tau_s=float(longitudinal_cfg.get('speed_loop_tau_s', 1.5)),
+            longitudinal_speed_loop_ki=float(longitudinal_cfg.get('speed_loop_ki', 0.05)),
+            longitudinal_speed_loop_integral_limit_mps2=float(longitudinal_cfg.get('speed_loop_integral_limit_mps2', 0.3)),
+            longitudinal_speed_loop_max_mps2=float(longitudinal_cfg.get('speed_loop_max_mps2', 0.6)),
             longitudinal_measured_jerk_cap_enabled=bool(
                 longitudinal_cfg.get('measured_jerk_cap_enabled', True)
             ),
@@ -8755,6 +8760,7 @@ class AVStack:
                     using_stale_perception=using_stale_data,
                     grade_rad=fv.get('smoothed_grade', 0.0),
                     acc_state_code=_acc_state_code_now,
+                    reference_accel_is_idm=bool(_route_idm_to_ctrl),
                 )
                 # Silent e_lat dropout detection.
                 # A "silent dropout" is when the perception layer returns e_lat≈0
@@ -8792,7 +8798,11 @@ class AVStack:
                     control_command['reference_accel_mps2'] = _idm_accel_shadow
                     control_command['reference_accel_source'] = 'acc_idm'
                 else:
-                    control_command['reference_accel_mps2'] = float('nan')
+                    # T-LONG-ARC-SPEED-SHORTFALL (2026-11-07): record the planner accel the controller actually received
+                    # (was NaN whenever IDM was not routed, so no recording showed that the planner asks for 0 at target).
+                    control_command['reference_accel_mps2'] = (
+                        float(planned_accel) if planned_accel is not None else float('nan')
+                    )
                     if not _acc_routing_enabled:
                         control_command['reference_accel_source'] = 'disabled'
                     elif _acc_routing_shadow:
@@ -11777,6 +11787,7 @@ class AVStack:
             longitudinal_limiter_state_code=control_command.get('longitudinal_limiter_state_code'),
             longitudinal_accel_cmd_raw=control_command.get('longitudinal_accel_cmd_raw'),
             longitudinal_accel_tracking_measured_mps2=control_command.get('longitudinal_accel_tracking_measured_mps2'),
+            longitudinal_speed_loop_accel_mps2=control_command.get('longitudinal_speed_loop_accel_mps2'),
             longitudinal_accel_cmd_smoothed=control_command.get(
                 'longitudinal_accel_cmd_smoothed'
             ),

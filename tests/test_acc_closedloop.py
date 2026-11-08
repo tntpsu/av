@@ -73,7 +73,7 @@ from acc_closedloop_harness import (
     run_g2_from_brake_onset,
     run_g2_from_rest,
     run_h5_stop_go,
-    run_h6_close_gap,
+    run_h6_close_gap, run_profile_hold,
 )
 from control.acc_controller import ACCController, ACCParams  # noqa: E402
 from control.radar_sensor import RadarReading  # noqa: E402
@@ -572,38 +572,47 @@ class TestEquilibriumBiasRouting:
     DRAG = 0.10   # m/s² per m/s — matches Unity (throttle ~0.12 to hold 8 m/s)
 
     @staticmethod
-    def _bias(cfg, route_positive):
+    def _bias(cfg, route_positive, speed_loop_mode=None):
+        lon = build_longitudinal_controller(cfg, speed_loop_mode=speed_loop_mode) if speed_loop_mode else None
         r = run_closedloop(cfg=cfg, lead=LeadProfile(kind="constant", speed=8.0), grade_rad=0.0, ego_speed0=0.0,
                            gap0=30.0, free_flow_target=15.0, n_frames=int(200 / FRAME_DT_MEASURED_S),
                            plant=PointMassPlant(drag_per_mps=TestEquilibriumBiasRouting.DRAG),
-                           route_positive_idm_accel=route_positive)
+                           route_positive_idm_accel=route_positive, longitudinal=lon)
         import numpy as np
         tr = r.trace; act = np.array(tr["acc_active"]) > 0.5; t = np.array(tr["t"]); m = act & (t > 100)
         gap = np.array(tr["true_bumper_gap_m"]); v = np.array(tr["speed"]); ts = np.array(tr["acc_target_speed_mps"])
         p = cfg["acc"]; vv = float(v[m].mean()); eq = (p["min_gap_s0_m"] + vv * p["target_gap_time_headway_s"]) / (1 - (vv / 15.0) ** 4) ** 0.5
         return float(np.median(gap[m]) - eq), float(np.median(ts[m] - v[m])), r
 
-    def test_decel_only_routing_parks_above_equilibrium(self, legacy_highway_cfg):
-        bias, lead, _ = self._bias(legacy_highway_cfg, route_positive=False)
+    def test_decel_only_routing_parks_above_equilibrium_with_the_legacy_speed_bias(self, legacy_highway_cfg):
+        """The mechanism, kept on record: with IDM's positive accel NOT routed the controller receives the ACC target
+        SPEED, and the legacy speed-error bias (0.12 × 0.35 = 0.042 m/s² per m/s under the 0.05 deadband) could not
+        reach it — the car parked +2–6 m above equilibrium (T-ACC-EQ-BIAS, four A/Bs 'refuted' because none touched
+        the outer speed loop)."""
+        bias, lead, _ = self._bias(legacy_highway_cfg, route_positive=False, speed_loop_mode="legacy_bias")
         assert bias > 2.0, f"expected the legacy bias with a resistive plant, got {bias:+.1f} m"
         assert lead > 1.0, f"expected the ACC target to lead the ego, got {lead:+.2f} m/s"
+
+    def test_closed_pi_removes_the_bias_with_decel_only_routing(self, legacy_highway_cfg):
+        """T-LONG-ARC-SPEED-SHORTFALL (2026-11-07): the outer speed loop closes the ACC target speed on the frames the
+        owner resolver hands to the controller as a speed — the equilibrium bias goes with it, positive routing not needed."""
+        bias, lead, r = self._bias(legacy_highway_cfg, route_positive=False, speed_loop_mode="closed_pi")
+        assert abs(bias) < 1.0, f"bias {bias:+.1f} m with the outer speed loop"
+        assert abs(lead) < 0.5, f"ACC target − ego {lead:+.2f} m/s"
+        assert not r.collided and r.frames_in(*ESTOP_STATES) == 0
 
     def test_both_sign_routing_removes_the_bias(self, legacy_highway_cfg):
         bias, _, r = self._bias(legacy_highway_cfg, route_positive=True)
         assert abs(bias) < 1.0, f"bias {bias:+.1f} m with positive routing"
         assert not r.collided and r.frames_in(*ESTOP_STATES) == 0
 
-    @pytest.mark.xfail(
-        strict=True,
-        reason="T-ACC-HARNESS-ACCEL-TRACKING-PLANT: the drag plant (0.10 m/s^2 per m/s) was fitted "
-               "to the legacy longitudinal law; under the production law (accel_tracking_enabled) "
-               "the modelled ego tops out at ~7.9 m/s vs a 15 m/s target and loses the 8 m/s lead "
-               "(DETECTION_LOSS), while Unity H2 under the same production config holds 12.6-13.2 m/s "
-               "and follows (2026-10-09 A/B). Re-fit the plant to the production law; "
-               "remove this marker when the ego holds the lead.",
-    )
     def test_production_law_holds_an_8mps_lead_against_drag(self, highway_cfg):
-        """Production stack + resistive plant must still FOLLOW (ACC active in the last 100 s)."""
+        """Production stack + resistive plant must still FOLLOW (ACC active in the last 100 s).
+        Strict xfail from 2026-10-09 to 2026-11-07 under the name T-ACC-HARNESS-ACCEL-TRACKING-PLANT ("the drag plant was
+        fitted to the legacy law; the modelled ego tops out at ~7.9 m/s vs a 15 m/s target"). The plant was innocent a
+        second time: the production law had no outer speed loop — a 0.042 m/s² per m/s bias under a 0.05 m/s² deadband
+        cannot hold a speed against 0.1 m/s² per m/s of drag. speed_loop_mode closed_pi (T-LONG-ARC-SPEED-SHORTFALL)
+        holds it; the marker came off the day the loop landed."""
         import numpy as np
         _, _, r = self._bias(highway_cfg, route_positive=False)
         tr = r.trace; act = np.array(tr["acc_active"]) > 0.5; t = np.array(tr["t"])
@@ -861,4 +870,37 @@ class TestMeasuredJerkCap:
             m = following_metrics(run_h6_close_gap(highway_cfg, plant=MeasuredBrakeMapPlant(),
                                                    longitudinal=self._lon(highway_cfg, measured_jerk_cap_enabled=cap), **UNITY_NOISE))
             assert m["dips"] < 5 and m["jerk_p95"] < 1.0, (cap, m)
+
+
+# ===========================================================================
+# 9.  Outer speed loop — T-LONG-ARC-SPEED-SHORTFALL (2026-11-07)
+# ===========================================================================
+
+class TestOuterSpeedLoop:
+    """The speed planner never re-closes on the car and the legacy speed-error bias (0.042 m/s² per m/s) sits under the
+    0.05 m/s² command deadband, so the production stack held s_loop's R40 arcs 0.1 m/s under the 5.60 profile and
+    hairpin's R13 0.7 m/s under. speed_loop_mode closed_pi adds a PI on the speed error to the inner loop's reference on
+    planner-owned frames; IDM-owned frames are untouched."""
+
+    @pytest.mark.parametrize("drag", [0.05, 0.1, 0.2, 0.3])
+    def test_closed_pi_holds_the_profile_speed_and_legacy_parks_under_it(self, highway_cfg, drag):
+        legacy = run_profile_hold(highway_cfg, drag_mps2=drag, v0=5.4, speed_loop_mode="legacy_bias").steady_error()
+        closed = run_profile_hold(highway_cfg, drag_mps2=drag, v0=5.4, speed_loop_mode="closed_pi").steady_error()
+        assert legacy <= -0.10, legacy
+        assert abs(closed) <= 0.05, closed
+
+    def test_production_config_is_closed_pi(self, highway_cfg, hill_cfg):
+        for cfg in (highway_cfg, hill_cfg):
+            assert cfg["control"]["longitudinal"]["speed_loop_mode"] == "closed_pi"
+
+    def test_g2_and_h5_keep_their_ttc_margin_with_the_outer_loop(self, hill_cfg, highway_cfg):
+        """IDM-owned approach frames bypass the outer loop; the free-flow run-up is planner-owned and now tracks its target."""
+        g2 = run_g2_from_rest(hill_cfg); h5 = run_h5_stop_go(highway_cfg)
+        for r in (g2, h5):
+            assert not r.collided and r.frames_in(*ESTOP_STATES) == 0, r.summary()
+            assert r.ttc_min_acc_active() >= TTC_GATE_S, r.summary()
+
+    def test_h6_following_stays_smooth_with_the_outer_loop(self, highway_cfg):
+        m = following_metrics(run_h6_close_gap(highway_cfg, plant=PointMassPlant()))
+        assert m["jerk_p95"] <= 1.0 and m["dips"] == 0, m
 

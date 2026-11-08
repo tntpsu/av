@@ -216,6 +216,18 @@ PATTERNS = [
         "check": lambda m: bool(m.get("accel_tracking_mismatch", False)),
     },
     {
+        "id": "outer_speed_loop_inactive",
+        "name": "Outer speed loop has no authority — the car parks off the planner's target on steady frames",
+        "severity": "control",
+        "code_pointer": "control/pid_controller.py LongitudinalController.compute_control — speed_loop_mode (closed_pi); trajectory/speed_planner.py never re-closes on the car; lint: invariant_lint.check_speed_hold_authority",
+        "config_lever": "control.longitudinal.speed_loop_mode: closed_pi (legacy_bias = the 0.12 × 0.35 bias under the 0.05 deadband); tau/ki/limits speed_loop_*",
+        "fix_hint": "Planner-owned steady frames sit > 0.1 m/s off target_speed_final with |accel_cmd_raw| < 0.05: the planner's virtual speed reached "
+                    "the target (reference_accel 0) and the speed-error bias cannot clear the deadband until the error is 1.2 m/s. Do NOT retune "
+                    "speed_error_gain_*, the deadband or the profile; set speed_loop_mode closed_pi and re-read analyze_drive_overall §28b 'Speed hold'. "
+                    "On s_loop the profile's 5.60 m/s equals 0.70 × the limit, so SpeedCompliance flips on this error. T-LONG-ARC-SPEED-SHORTFALL.",
+        "check": lambda m: bool(m.get("speed_hold_shortfall", False)),
+    },
+    {
         "id": "ctrl_throttle_surge",
         "name": "Throttle surge (rate > limit >5% frames)",
         "severity": "comfort",
@@ -1155,11 +1167,15 @@ class TriageEngine:
                 # Inner-loop measurement (WARN): accel_tracking_measurement — T-ACC-G2-APPROACH-AUTHORITY-UNMASKED (2026-11-04).
                 m["accel_tracking_mismatch"] = any(x["id"] == "accel_tracking_measurement" and x["severity"] == "WARN"
                                                    for x in _inv["findings"])
+                # Outer speed loop (WARN): speed_hold_authority — T-LONG-ARC-SPEED-SHORTFALL (2026-11-07).
+                m["speed_hold_shortfall"] = any(x["id"] == "speed_hold_authority" and x["severity"] == "WARN"
+                                                for x in _inv["findings"])
             except Exception as _inv_err:
                 m["invariants"] = {"error": str(_inv_err)}
                 m["invariant_fail_count"] = 0
                 m["brake_actuator_step"] = False
                 m["accel_tracking_mismatch"] = False
+                m["speed_hold_shortfall"] = False
 
             # Speed owner drift (T-SPEED-OWNER-CONSOLIDATION P2): only meaningful in unified_profile mode
             try:

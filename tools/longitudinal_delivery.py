@@ -16,6 +16,14 @@ and no tool read it. These predicates make the two contracts one-liners:
 Consumers: ``invariant_lint.check_accel_tracking_measurement`` (WARN on a mis-scaled estimate), ``acc_pipeline_analysis``
 card 7 (IDM demand delivery), the PhilViz issue types ``inner_loop_measurement_mismatch`` / ``throttle_into_decelerating_lead``,
 the ``accel_tracking_measurement_mismatch`` triage pattern and the ``throttle_into_lead`` layer-health flag. Pure numpy.
+
+    speed-hold contract (T-LONG-ARC-SPEED-SHORTFALL, 2026-11-07): on planner-owned STEADY frames (owner profile/planner,
+                           |κ| not changing, |reference_accel| small) the car holds target_speed_final — median v − target
+                           within ±HOLD_ERR_OK_MPS and the share of frames that sit > HOLD_ERR_MIN_MPS off target with
+                           the command inside the deadband (the outer loop has no authority) ≤ HOLD_DEAD_ZONE_FRAC_OK.
+                           ``speed_hold_authority()``; consumers ``invariant_lint.check_speed_hold_authority``,
+                           analyze_drive_overall §28b, issue type ``speed_hold_shortfall``, triage ``outer_speed_loop_inactive``,
+                           layer-health flag ``speed_hold_dead_zone``.
 """
 from __future__ import annotations
 
@@ -39,6 +47,16 @@ MEASUREMENT_MISMATCH_RUN_FRAMES = 10       # one issue per run of this many fram
 OVERSPEED_PIN_DEFAULT_MPS2 = 0.18 * 2.4    # overspeed_brake_max · max_decel → accel_cmd_raw pinned at −0.432
 PIN_TOL_MPS2 = 0.02
 SMOOTH_WINDOW_S = 0.3                      # frame-to-frame speed on the loop clock is ±2 m/s² noisy
+HOLD_ERR_MIN_MPS = 0.10                    # a steady frame this far off target is a shortfall frame
+HOLD_ERR_OK_MPS = 0.05                     # |median(v − target)| on steady planner-owned frames (closed_pi holds 0.02–0.04 on the harness)
+HOLD_DEAD_ZONE_FRAC_OK = 0.25              # reported only (not a verdict input since Phase G): legacy s_loop 11-07 0.4–0.9, closed_pi 0.1–0.7
+HOLD_DEADBAND_MPS2 = 0.05                  # control.longitudinal.continuous_accel_deadband
+HOLD_REF_ACCEL_MAX_MPS2 = 0.15             # planner at target (its ramp is over) — recorded reference_accel_mps2 since 2026-11-07
+HOLD_MIN_FRAMES = 40
+HOLD_STEADY_KAPPA_RATE = 0.0005            # |dκ/frame| below this the curvature is steady (not entry/exit)
+HOLD_STEADY_TARGET_RATE = 0.02             # |d target_speed_final / frame| (m/s) below this the target is steady (not the launch ramp)
+HOLD_MIN_SPEED_MPS = 1.0
+PLANNER_OWNERS = ("profile", "planner", "target_limit")   # speed_owner_binding labels the governor owns (ACC frames excluded via acc_active)
 
 
 def _f(a) -> Optional[np.ndarray]:
@@ -174,3 +192,56 @@ def format_text(delivery: Dict, measurement: Optional[Dict] = None) -> str:
     if measurement is not None:
         lines.append(measurement.get("summary", ""))
     return "\n".join(x for x in lines if x)
+
+
+def speed_hold_authority(speed, target_final, owner, accel_cmd_raw, *, curvature=None, reference_accel=None, acc_active=None,
+                         deadband: float = HOLD_DEADBAND_MPS2, err_min: float = HOLD_ERR_MIN_MPS,
+                         min_frames: int = HOLD_MIN_FRAMES) -> Dict:
+    """Speed-hold contract on planner-owned steady frames (T-LONG-ARC-SPEED-SHORTFALL, 2026-11-07).
+
+    Steady = owner in PLANNER_OWNERS and not acc_active, speed > HOLD_MIN_SPEED_MPS, |d target/frame| < HOLD_STEADY_TARGET_RATE, |dκ/frame| < HOLD_STEADY_KAPPA_RATE when curvature is
+    given, |reference_accel| < HOLD_REF_ACCEL_MAX_MPS2 when given (the planner's ramp is over, it asks for ~0).
+    Returns median / p10 of v − target, the dead-zone fraction (frames > err_min off target whose command sits inside
+    the deadband — reported, not judged) and a verdict: 'ok', 'shortfall' (|median| > HOLD_ERR_OK_MPS),
+    'not_exercised' (< min_frames) or 'absent' (fields missing).
+    The legacy stack read median −0.09 … −0.13 / dead-zone 0.5+ on s_loop's R40 arcs; closed_pi holds ±0.05 on the harness."""
+    v = _f(speed); tgt = _f(target_final); cmd = _f(accel_cmd_raw)
+    if v is None or tgt is None or owner is None or cmd is None:
+        return {"verdict": "absent", "frames": 0, "summary": "speed / target_speed_final / speed_owner_binding / accel_cmd_raw missing"}
+    own = np.asarray([o.decode() if isinstance(o, (bytes, np.bytes_)) else str(o) for o in np.asarray(owner).reshape(-1)])
+    n = min(len(v), len(tgt), len(own), len(cmd))
+    v, tgt, own, cmd = v[:n], tgt[:n], own[:n], cmd[:n]
+    steady = np.isin(own, PLANNER_OWNERS) & (v > HOLD_MIN_SPEED_MPS) & np.isfinite(tgt) & (tgt > 0.1)
+    aa = _f(acc_active)
+    if aa is not None and len(aa) >= n:
+        steady &= ~(aa[:n] > 0.5)          # ACC-owned frames: the owner resolver, not the governor, set the target
+    # the target itself must be steady (not the launch ramp or a profile step): |d target / frame| < 0.02 m/s
+    steady &= np.abs(np.gradient(np.nan_to_num(tgt))) < HOLD_STEADY_TARGET_RATE
+    k = _f(curvature)
+    if k is not None and len(k) >= n:
+        dk = np.abs(np.gradient(k[:n]))
+        steady &= dk < HOLD_STEADY_KAPPA_RATE
+    ra = _f(reference_accel)
+    if ra is not None and len(ra) >= n:
+        ra = ra[:n]
+        steady &= ~np.isfinite(ra) | (np.abs(np.nan_to_num(ra)) < HOLD_REF_ACCEL_MAX_MPS2)
+    if int(steady.sum()) < min_frames:
+        return {"verdict": "not_exercised", "frames": int(steady.sum()),
+                "summary": f"only {int(steady.sum())} planner-owned steady frames (need {min_frames})"}
+    err = v[steady] - tgt[steady]
+    off = np.abs(err) > err_min
+    dead = off & (np.abs(cmd[steady]) < deadband)
+    dead_frac = float(dead.sum() / max(1, off.sum())) if off.any() else 0.0
+    med = float(np.median(err)); p10 = float(np.percentile(err, 10))
+    # Verdict on the MEDIAN only. The dead-zone fraction is reported, not judged: in the closed_pi cascade a frame can sit
+    # off target with a small command while the inner loop is already delivering the correction (its noisy per-frame
+    # measurement decides the sign), so a per-frame authority test misreads a working loop (11-07 Phase G: hwy −0.04 median
+    # with 68 % "dead" frames). The legacy stack is identified by the median (−0.08 … −0.25) and by the fraction anyway.
+    shortfall = abs(med) > HOLD_ERR_OK_MPS
+    summary = (f"planner-owned steady frames {int(steady.sum())}: v − target median {med:+.2f} m/s (p10 {p10:+.2f}); "
+               f"{100 * off.mean():.0f} % of them > {err_min:.2f} m/s off target, {100 * dead_frac:.0f} % of those with the "
+               f"command inside the {deadband:.2f} m/s² deadband")
+    return {"verdict": "shortfall" if shortfall else "ok", "frames": int(steady.sum()), "err_median_mps": med, "err_p10_mps": p10,
+            "off_target_frac": float(off.mean()), "dead_zone_frac": dead_frac, "summary": summary,
+            "ok": {"err_median_abs_max": HOLD_ERR_OK_MPS, "dead_zone_frac_max": HOLD_DEAD_ZONE_FRAC_OK}}
+

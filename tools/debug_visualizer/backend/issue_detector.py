@@ -3983,6 +3983,54 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                 except Exception as _lexc:  # report, never hide
                     logger.warning("inner_loop_measurement detector failed: %r", _lexc)
 
+            # ── Speed-hold shortfall (T-LONG-ARC-SPEED-SHORTFALL, 2026-11-07) ──────────────────────────────────
+            # On planner-owned steady frames the car should hold target_speed_final. Until 11-07 the planner never
+            # re-closed on the car and the controller's speed bias sat under its deadband; the visible symptom is a
+            # sustained |v − target| > 0.1 m/s with the command inside the deadband. One issue per run of ≥ 3 s.
+            if 'control/target_speed_final' in f and 'control/speed_owner_binding' in f and 'control/longitudinal_accel_cmd_raw' in f:
+                try:
+                    from tools.longitudinal_delivery import PLANNER_OWNERS, HOLD_ERR_MIN_MPS, HOLD_DEADBAND_MPS2, HOLD_STEADY_TARGET_RATE
+                except ImportError:  # pragma: no cover
+                    from longitudinal_delivery import PLANNER_OWNERS, HOLD_ERR_MIN_MPS, HOLD_DEADBAND_MPS2, HOLD_STEADY_TARGET_RATE  # type: ignore
+                try:
+                    _spd = np.array(f['vehicle/speed'][:num_frames], dtype=float)
+                    _tgt = np.array(f['control/target_speed_final'][:num_frames], dtype=float)
+                    _cmd = np.array(f['control/longitudinal_accel_cmd_raw'][:num_frames], dtype=float)
+                    _own = np.array([o.decode() if isinstance(o, (bytes, np.bytes_)) else str(o) for o in f['control/speed_owner_binding'][:num_frames]])
+                    _accact = np.array(f['vehicle/acc_active'][:num_frames], dtype=float) if 'vehicle/acc_active' in f else np.zeros(len(_spd))
+                    _n = min(len(_spd), len(_tgt), len(_cmd), len(_own), len(_accact))
+                    _steady = (np.isin(_own[:_n], PLANNER_OWNERS) & (_spd[:_n] > 1.0) & (_accact[:_n] < 0.5)
+                               & (np.abs(np.gradient(np.nan_to_num(_tgt[:_n]))) < HOLD_STEADY_TARGET_RATE))
+                    _err = _spd[:_n] - _tgt[:_n]
+                    _bad = _steady & (np.abs(_err) > HOLD_ERR_MIN_MPS) & (np.abs(_cmd[:_n]) < HOLD_DEADBAND_MPS2)
+                    _tk = next((k for k in ('vehicle/unity_time', 'vehicle/timestamps') if k in f), None)
+                    _tt = np.array(f[_tk][:_n], dtype=float) if _tk else np.arange(_n) * 0.05
+                    _run_min_frames = 60
+                    _i = 0
+                    while _i < _n:
+                        if _bad[_i]:
+                            _j = _i
+                            while _j + 1 < _n and _bad[_j + 1]:
+                                _j += 1
+                            if _j - _i + 1 >= _run_min_frames:
+                                _sel = slice(_i, _j + 1)
+                                _me = float(np.median(_err[_sel]))
+                                issues.append({
+                                    "frame": int(_i), "end_frame": int(_j),
+                                    "type": "speed_hold_shortfall",
+                                    "severity": "warning",
+                                    "description": (f"Car held {_me:+.2f} m/s off the planner's target for {_tt[_j] - _tt[_i]:.1f} s "
+                                                    f"(owner {_own[_i]}) with the accel command inside the {HOLD_DEADBAND_MPS2:.2f} m/s² deadband — "
+                                                    f"the outer speed loop has no authority (speed_loop_mode). T-LONG-ARC-SPEED-SHORTFALL."),
+                                    "fields": {"err_median_mps": _me, "frames": int(_j - _i + 1), "owner": str(_own[_i])},
+                                    "root_cause": "outer_speed_loop_inactive",
+                                })
+                            _i = _j + 1
+                        else:
+                            _i += 1
+                except Exception as _hexc:  # report, never hide
+                    logger.warning("speed_hold_shortfall detector failed: %r", _hexc)
+
             # ── Inter-frame extrapolation issues ────────────────────────────────
             if 'control/interframe_active' in f:
                 if_active_raw = np.array(f['control/interframe_active'][:num_frames], dtype=float)

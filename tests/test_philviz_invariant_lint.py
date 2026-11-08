@@ -39,6 +39,7 @@ from backend.triage_engine import PATTERNS, TriageEngine  # noqa: E402
 GOLDEN_MANIFEST_PATH = REPO_ROOT / "tests" / "fixtures" / "golden_recordings.json"
 STANLEY_ARM_KEY = "control.regime.stanley_tight_curve_routing"
 INNER_LOOP_ARM_KEYS = {"control.longitudinal.accel_tracking_measured_accel_source", "control.longitudinal.measured_jerk_cap_enabled"}
+SPEED_LOOP_ARM_KEY = "control.longitudinal.speed_loop_mode"     # T-LONG-ARC-SPEED-SHORTFALL, exists since 2026-11-07 evening
 TWO_DIRECTION_TRACKS = ("hairpin_15", "mixed_radius", "s_loop")
 CURVATURE_SIGN_FIX_DATE = "2026-10-17"
 
@@ -148,7 +149,8 @@ def test_fresh_recordings_have_no_contract_failures() -> None:
         missing = set(_by_id(rep, "snapshot_arm_keys")["value"]["missing"])
         # Known gap (2026-11-03): the Stanley routing arm is not in the snapshot. Passes before and after it is fixed.
         # The two inner-loop arm keys (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED) exist since 2026-11-04 23:30; older recordings lack them.
-        assert missing <= {STANLEY_ARM_KEY} | INNER_LOOP_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
+        # The outer speed-loop arm key (T-LONG-ARC-SPEED-SHORTFALL) exists since 2026-11-07 evening; older recordings lack it.
+        assert missing <= {STANLEY_ARM_KEY, SPEED_LOOP_ARM_KEY} | INNER_LOOP_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
 
 
 # ── synthetic tier ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -183,7 +185,8 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
                           "mpc": {"mpc_curvature_sign": -1.0, "mpc_interframe_curvature_source": "map_signed",
                                   "mpc_plant_gain_model": "kinematic"}},
            "control": {"regime": {"stanley_tight_curve_routing": True},
-                       "longitudinal": {"accel_tracking_measured_accel_source": "same_filter", "measured_jerk_cap_enabled": False}}}
+                       "longitudinal": {"accel_tracking_measured_accel_source": "same_filter", "measured_jerk_cap_enabled": False,
+                                        "speed_loop_mode": "closed_pi"}}}
     if drop_arm_key:
         del cfg["control"]["regime"]["stanley_tight_curve_routing"]
     with h5py.File(path, "w") as f:
@@ -470,4 +473,52 @@ def test_steer_gain_is_judged_per_steering_law(tmp_path: Path) -> None:
     _write_two_law_recording(q, with_label=False)
     g = _by_id(il.lint_path(q), "steer_gain_by_speed")
     assert g["severity"] == "FAIL" and "spread" in g["detail"]
+
+
+def _write_speed_hold_recording(path: Path, *, err_mps: float, dead: bool, n: int = 400, dt: float = 0.05,
+                                owner: str = "profile", acc_active: bool = False) -> None:
+    """Planner-owned steady cruise on an arc at a 5.60 m/s target; the car sits `err_mps` off it. With `dead` the accel command
+    stays inside the 0.05 m/s² deadband (the legacy stack); otherwise the outer loop is pushing (|cmd| 0.1)."""
+    t = 10.0 + np.arange(n) * dt
+    v = (5.60 + err_mps + 0.01 * np.sin(t)).astype(np.float32)      # varies a little: field_health must not read it as a zero-fill
+    with h5py.File(path, "w") as f:
+        f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": "synthetic_speed_hold"}})
+        f.create_dataset("vehicle/unity_time", data=t)
+        f.create_dataset("vehicle/speed", data=v)
+        f.create_dataset("control/target_speed_final", data=np.full(n, 5.60, dtype=np.float32))
+        f.create_dataset("control/speed_owner_binding", data=np.array([owner.encode()] * n))
+        f.create_dataset("control/longitudinal_accel_cmd_raw", data=np.full(n, 0.0 if dead else -np.sign(err_mps) * 0.1, dtype=np.float32))
+        f.create_dataset("control/curvature_map_abs", data=np.full(n, 0.025, dtype=np.float32))
+        f.create_dataset("vehicle/acc_active", data=np.full(n, 1.0 if acc_active else 0.0, dtype=np.float32))
+
+
+def test_speed_hold_shortfall_is_a_warning_that_names_the_outer_loop(tmp_path: Path) -> None:
+    """T-LONG-ARC-SPEED-SHORTFALL (2026-11-07): −0.13 m/s off the profile with the command inside the deadband (s_loop R40)."""
+    p = tmp_path / "hold_short.h5"
+    _write_speed_hold_recording(p, err_mps=-0.13, dead=True)
+    rep = il.lint_path(p)
+    f = _by_id(rep, "speed_hold_authority")
+    assert f["severity"] == "WARN", f["detail"]
+    assert "speed_loop_mode" in f["detail"] and abs(f["value"]["err_median_mps"] + 0.13) < 0.01
+    assert f["value"]["dead_zone_frac"] > 0.9
+    assert rep["summary"]["FAIL"] == 0                      # the controller's authority is the defect, not the recording
+
+
+def test_speed_hold_passes_when_the_car_holds_the_target(tmp_path: Path) -> None:
+    p = tmp_path / "hold_ok.h5"
+    _write_speed_hold_recording(p, err_mps=0.02, dead=True)
+    assert _by_id(il.lint_path(p), "speed_hold_authority")["severity"] == "PASS"
+
+
+def test_speed_hold_skips_acc_owned_runs_and_missing_fields(tmp_path: Path) -> None:
+    p = tmp_path / "hold_acc.h5"
+    _write_speed_hold_recording(p, err_mps=-0.3, dead=True, acc_active=True)
+    assert _by_id(il.lint_path(p), "speed_hold_authority")["severity"] == "SKIP"
+    q = tmp_path / "hold_nofields.h5"
+    _write_inner_loop_recording(q, ratio=1.0)
+    assert _by_id(il.lint_path(q), "speed_hold_authority")["severity"] == "SKIP"
+
+
+def test_speed_loop_mode_is_an_arm_key() -> None:
+    assert SPEED_LOOP_ARM_KEY in il.ARM_KEYS
 

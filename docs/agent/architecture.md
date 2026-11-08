@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-05 (Longitudinal inner loop — one acceleration estimate, measured-jerk cap retired; 11-04: Longitudinal actuator contract — Unity brake as a deceleration request; 11-03: LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
+**Last updated:** 2026-11-07 (Longitudinal outer speed loop — the cascade's missing layer, T-LONG-ARC-SPEED-SHORTFALL; 11-05: Longitudinal inner loop — one acceleration estimate, measured-jerk cap retired; 11-04: Longitudinal actuator contract — Unity brake as a deceleration request; 11-03: LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
 
 ---
 
@@ -669,6 +669,40 @@ UNDER_DELIVERED is the first thing to read on any TTC verdict), the lint check a
 `throttle_into_decelerating_lead`, triage pattern `accel_tracking_measurement_mismatch`, layer flag `throttle_into_lead`; the harness
 runs these scenarios with `UNITY_NOISE` at `dt=0.05` (`TestMeasuredJerkCap`). Follow-ups: T-LONG-GRADE-FF-RECAL (1.8 vs physical
 1.0 under the deceleration-request plant), the measured-ACCEL cap (not load-bearing, still noise-driven), T-ACC-EQ-BIAS re-measure.
+
+## Longitudinal outer speed loop — the cascade's missing layer (2026-11-07, T-LONG-ARC-SPEED-SHORTFALL)
+
+Until 2026-11-07 the longitudinal cascade had an inner loop and no outer loop. `trajectory/speed_planner.py::SpeedPlanner.step`
+integrates its OWN virtual speed (`_last_speed = planned_speed`) and resyncs to the car only when they differ by
+`sync_speed_threshold` (50 m/s in production; `sync_under_target` false; its `speed_error_gain` 0.0): once the virtual speed
+reaches `desired_speed` it hands the controller `planned_accel = 0` wherever the car is. The controller's speed-error path was
+`speed_error_gain_under 0.12` (`_over 0.08`) × `accel_tracking_error_scale 0.35` = **0.042 m/s² per m/s**, summed into a
+command that passes `continuous_accel_deadband 0.05` — no authority until the error exceeds 1.2 m/s, no integral action.
+The accel-tracking PID (correct since 559f68f) then held `a = 0`: the car parked where the entry braking ended. Measured
+on the 11-07 recordings (`analyze_drive_overall.py` §28b "Speed hold"): s_loop R40 arcs **−0.08 m/s** under the 5.60 profile
+(= 0.70 × the 8.0 limit — the SpeedCompliance threshold, hence the 66 → 60 "give-back" when the inner loop started tracking
+the profile), hairpin R13 −0.15, hill +0.18, highway free-flow −0.25 under the 12.0 target; 40–87 % of the off-target frames
+had the command inside the deadband. The same loop was the ACC equilibrium bias (T-ACC-EQ-BIAS: with IDM's positive accel
+not routed the controller receives the ACC target SPEED and never reached it) and the "production law tops out at 7.9 m/s
+against drag" strict xfail that had blamed the harness plant.
+
+**Law (`LongitudinalController.compute_control`, `speed_loop_mode: closed_pi`):** on planner-owned frames
+(`reference_accel_is_idm` false — the orchestrator passes `_route_idm_to_ctrl`) `a_speed = e_v / speed_loop_tau_s +
+speed_loop_ki · ∫e_v`, clamped to ±`speed_loop_max_mps2`, integral clamped to ±`speed_loop_integral_limit_mps2`, held at
+|e_v| > 1.0 (the planner's jerk-limited ramp owns large errors), held while the command sits on the accel/decel clamp
+(anti-windup), reset at standstill and on IDM ownership. `reference_accel_eff = planned_accel + a_speed` is BOTH the base
+of `desired_accel` and the reference the accel-tracking PID compares against — the outer loop sets the inner loop's
+reference (a cascade), so the inner loop delivers the correction instead of cancelling the acceleration it causes (the
+first implementation added `a_speed` in parallel and the inner PID fought it: harness steady error −0.06…−0.09 vs
+−0.02…−0.04 in cascade). The deadband stays as a command-side comfort constant; the legacy bias keys are untouched
+behind the kill-switch and are retired by T-LONG-SPEED-PROXY-RETIRE. Harness (`tests/acc_closedloop_harness.py::
+run_profile_hold`, constant drag 0.05–0.3 m/s², Unity-like speed noise): legacy −0.16…−0.19 m/s from either side,
+closed_pi −0.02…−0.04, settled within 5 s, speed std 0.017; G2 / H5 TTC and H6 following unchanged (IDM-owned frames
+bypass it). Telemetry: `control/longitudinal_speed_loop_accel_mps2` (NaN in legacy mode / on IDM frames) and
+`control/reference_accel_mps2` now carries the planner accel the controller received (was NaN outside ACC).
+Contract: `invariant_lint.check_speed_hold_authority` (WARN), `tools/longitudinal_delivery.speed_hold_authority`.
+The planner stays a reference shaper: feedback lives in the controller; do not re-enable the planner's dormant
+`speed_error_gain` or lower `sync_speed_threshold` to "help" (two closing loops on one error = the proxy stack again).
 
 ## Speed owner (2026-10-18, T-SPEED-OWNER-CONSOLIDATION P2)
 

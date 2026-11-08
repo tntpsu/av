@@ -1,32 +1,57 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-07 (T-LAT-FOLLOWING-WEAVE-12MPS opened — H2/H4 steady following at 12.4 m/s grow a 0.23 Hz lateral weave, Control 94.8 one run, ledger LAYER_DROP, ACC gates blind; T-NIGHTLY-FRESH-RUN-BUDGET done — both sweeps re-record a green pool (post-commit-stale PASS + rolling coverage), lateral wrapper Unity pre-flight; independent post-559f68f sample recorded; 11-05: T-ACC-G2-APPROACH-AUTHORITY-UNMASKED LANDED — accel-tracking inner loop measurement ×4.6 fixed + measured-jerk cap retired, G2 TTC 2.3 ×3, H5 3.26, T-ACC-HARNESS-ACCEL-TRACKING-PLANT closed; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — Unity brake is a deceleration request, A/B 18 runs, h6/g1 fixed, G2 margin unmasked → T-ACC-G2-APPROACH-AUTHORITY-UNMASKED open; T-ACC-HARNESS-BRAKE-MAP done — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
+**Last updated:** 2026-11-07 19:30 (T-LONG-ARC-SPEED-SHORTFALL LANDED uncommitted — outer speed loop `speed_loop_mode: closed_pi`, hairpin/hill/highway hold the profile, s_loop blocked by inner-loop arc noise → T-LONG-INNER-LOOP-ARC-NOISE, T-ACC-EQ-BIAS closed on the harness; T-LAT-FOLLOWING-WEAVE-12MPS DIAGNOSED — the 0.23 Hz following weave is a cadence-regime effect: regular 50 ms sampling with the display awake vs the nightly's jittered 36/70 ms asleep, inner loop + player exonerated by two `pmset displaysleepnow` runs (Control 100/100), which frame-based stack constant is open; T-NIGHTLY-FRESH-RUN-BUDGET committed 423bb53; T-NIGHTLY-FRESH-RUN-BUDGET done — both sweeps re-record a green pool (post-commit-stale PASS + rolling coverage), lateral wrapper Unity pre-flight; independent post-559f68f sample recorded; 11-05: T-ACC-G2-APPROACH-AUTHORITY-UNMASKED LANDED — accel-tracking inner loop measurement ×4.6 fixed + measured-jerk cap retired, G2 TTC 2.3 ×3, H5 3.26, T-ACC-HARNESS-ACCEL-TRACKING-PLANT closed; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — Unity brake is a deceleration request, A/B 18 runs, h6/g1 fixed, G2 margin unmasked → T-ACC-G2-APPROACH-AUTHORITY-UNMASKED open; T-ACC-HARNESS-BRAKE-MAP done — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
 
 ---
 
 ## Queued — pick up next
 
-### T-LAT-FOLLOWING-WEAVE-12MPS — steady ACC following at 12.4 m/s on highway_65 grows a 0.23 Hz lateral weave (2026-11-07, OPEN)
+### T-LAT-FOLLOWING-WEAVE-12MPS — the 0.23 Hz following weave is a SAMPLING-PATTERN defect: regular 50 ms frames (display awake) lose the LMPC's damping at 12 m/s; the nightly's jittered 36/70 ms frames (display asleep) keep it (2026-11-07, DIAGNOSED — mechanism inside the stack still OPEN)
 
-Found by the suite ledger (LAYER_DROP, H2 Control 100 → 94.8), not by any ACC gate. Fresh H2 ×2 and H4 ×1 on the
-production arm: steering, heading and at-car error share one 0.23 Hz peak (89–91 % of band power on the worse run);
-steering std by 15-s window 0.009 → 0.013 → 0.030 → 0.051 → 0.092, at-car RMS 0.01 → 0.13 m by the end of 90 s;
-LMPC throughout, `mpc_leff_value` frozen at 2.50, 0 fallbacks / infeasible. H7 at 10 m/s, A1 on autobahn and the
-60-s free-flow highway_65 run at 11.7 m/s do not show it. Same-day A/B with the inner loop in its legacy position
-(`cross_filter_legacy` + `measured_jerk_cap_enabled: true`, n = 2): last-15-s steering std 0.014 / 0.021 and at-car end
-RMS 0.051 / 0.055 (Control 99.4 / 99.6) versus 0.092 / 0.039 and 0.128 / 0.063 (Control 94.8 / 99.0) on the production
-arm, versus 0.008 / 0.034 / 100 on the 11-03 run (pre-11-04 player). So: present on both arms on today's stack, roughly
-twice as strong with the fixed inner loop, absent before 11-04. **Mechanism NOT established** — the longitudinal command
-and throttle carry no 0.23 Hz component (peak 1.45 Hz), steady-following speed std is lower on the new arm (0.05 vs
-0.07–0.13) and so is pitch std; the speed and IDM-accel 0.23 Hz content is consistent with being driven BY the weave.
-Candidate family: lateral stability margin at following speed (`project_lmpc_speed_margin_r200` — there the mode was
-0.4–0.47 Hz on R200 at 11.6 m/s; this is 0.23 Hz on R500/straight at 12.4). Candidate couplings to test, in order:
-(1) `tests/test_lateral_sign_contract.py` plant at 12.4 m/s with a throttle-holding longitudinal loop — does the mode
-exist in the kinematic model at all; (2) drive-wheel torque vs brake-as-decel on the Unity plant's yaw damping (the
-11-04 player change is in BOTH arms today); (3) the 60-s lateral sweep cannot see a 45-s-onset mode — a 120-s
-highway_65 free-flow run at 12.4 m/s (ACC off) separates "following" from "speed + duration". Do not tune q_lat /
-r_steer or the budget; the ACC gates stay as they are (TTC / RMSE / collision are all PASS). Skill: `/diagnose` H2
-then `/plan-feature`. A/B recordings: `~/av_runtime/ab_recordings/2026-11-07-h2-legacy-inner-loop/`.
+**Diagnosed 2026-11-07 18:05 (`/diagnose` H2, recording_20261107_144348).** Lint 0 FAIL / 0 WARN; triage engine
+`oscillation_runaway` (lateral p99 0.013 m in the first 300 frames → 0.244 m in the last 300), LMPC 98 % of frames,
+0 fallbacks, rate limiter 0 %, L_eff frozen 2.50. The weave, the player and the inner loop were only CORRELATED: every
+weave-free H2 run (10-13, 10-21, 11-03) was a NIGHTLY run, every weaving run was a DAYTIME run, and the two environments
+sample the control loop differently.
+
+| condition | render Hz | render frames per control frame | regular-50 ms fraction | H2 last-20 s steering std | Control |
+|---|---|---|---|---|---|
+| nightly 10-21 / 11-03 (display asleep, legacy arm, old player) | 56.8 | 2 / 4 alternating (dt 36 / 70 ms, p50 36, mean 49) | 0.01 | 0.005 / 0.008 | 100 / 100 |
+| daytime 11-07 14:43 (production arm) | 60.0 (vsync) | 3 (dt 50 ms, p50 = p95 = 50) | 0.83 | **0.091** | 94.8 |
+| daytime 11-07 14:57 / legacy-loop A/B ×2 / H4 | 59.6 | mixed 2 / 3 / 4 | 0.40–0.49 | 0.035 / 0.018 / 0.020 / 0.051 | 99.0 / 99.4 / 99.6 / 99.4 |
+| **daytime 11-07 18:01 / 18:04 with `pmset displaysleepnow`, production arm, same coasting duty (thr 0.11–0.15, brake 0.03–0.10)** | 57.6 | 2 / 4 alternating | 0.04 / 0.05 | **0.0070 / 0.0085** (at-car end RMS 0.037 / 0.031 m) | **100 / 100** (overall 99.6 / 99.7) |
+
+Mean loop rate is the SAME in both regimes (20.3 vs 20.7 Hz); pipeline latency (`e2e_latency_ms` 22 ms), config
+snapshot (identical except the two 11-05 keys and the newly snapshotted `control.regime` block) and the plant
+(wheel-angle → yaw gain 0.057–0.059 rad/s per deg, 0.1 s lag, on every run) are unchanged. With the display awake Unity
+is vsync-locked at 60 Hz and the GT-synced capture lands every 3rd render frame → a perfectly regular 50 ms sample
+period; with the display asleep the render runs free at ~57 Hz and the capture alternates 2 / 4 frames → 36 / 70 ms.
+Across the seven H2/H4 runs the late steering std rises monotonically with the regular-50 ms fraction (0.01 → 0.005–0.008,
+0.45 → 0.018–0.035, 0.85 → 0.091); two display-asleep runs on the production arm reproduce the nightly's cadence AND its
+absence of weave. The "2× on the fixed inner loop" was the one run that happened to sample at 83 % regular frames; the
+legacy-loop A/B pairs sampled at 45–50 % and sit with the other mixed runs. **Inner loop and 11-04 player exonerated as
+causes.** The r_steer_rate band schedule (latched at 3.75 during the 13.1 m/s catch-up, released to 2.08 near t = 50 s)
+is identical on every run back to April and is not the cause either; the weave grows in the 2.08 band after the release.
+
+**What is still open — WHICH frame-based constant in the stack loses the margin under regular sampling.** The identified
+oracle (`tools/analyze/lmpc_closed_loop_oracle.py`, kinematic + understeer plant) predicts a dead-beat loop at 36 AND
+50 ms at every speed (growth 0.00–0.03) — as its own header says, the margin lives in the real loop, not the model, so
+the offline tools cannot rank candidates. Candidates, all Smell 3 (frame-rate-dependent formula): the Smith predictor's
+`mpc_delay_frames` × dt (72 vs 100 ms assumed delay for the same 22 ms + actuator physical delay), the per-frame
+steering rate limiter (0.15/frame = 4.2/s at 36 ms, 3.0/s at 50 ms), the inter-frame writer's phase (regular 50 ms puts
+the second writer at a fixed phase every cycle), the `speed_for_jerk` / target EMAs. Test on Unity, not offline: an H2
+run with the display awake and ONE candidate converted to time units at a time; the display-asleep pair is the control.
+Any fix must be certified in BOTH cadence regimes (the lateral-sign-contract harness and the oracle cannot see it).
+
+**Measurement rules that follow (apply now):** (a) the cadence PATTERN is an arm — record `regular-50 ms fraction`
+(or render-frames-per-control-frame histogram) next to the snapshot keys in every A/B and in the suite ledger; the
+pre-flight's `dt_p95 > 250 ms` gate cannot see it (both regimes pass). (b) The nightly measures the display-ASLEEP
+regime; a daytime human run measures the AWAKE regime — never compare a lateral Control / oscillation number across the
+two without stating the regime (this is why the ledger's H2 Control was 100 for three weeks and dropped to 94.8 on the
+first daytime run). (c) `docs/agent/performance.md` documents only the awake regime (60 FPS vsync, loop every 3rd frame).
+Skills: `/instrument` (lint check `cadence_pattern` + ledger column), then `/plan-feature T-LAT-FOLLOWING-WEAVE-12MPS`
+for the time-based loop constants. Recordings: 144348 / 145747 (awake), 180112 / 180445 (asleep, ledger rows 11-07);
+legacy A/B pair in `~/av_runtime/ab_recordings/2026-11-07-h2-legacy-inner-loop/`. Do not tune q_lat / r_steer / budget.
 
 
 ### T-PHILVIZ-FRAME-PARITY — PhilViz displayed the two measurement defects the scorer fixed (2026-11-03, DONE — uncommitted)
@@ -480,19 +505,62 @@ windows. Scoring change → `/revalidate --golden` before any Unity. Skill: `/pl
 0.078 × 17.6° = 1.37° ≈ the 1.43° geometry — there is no mismatch. Multiply by `vehicle/max_steer_angle_deg_at_speed`
 (recorded since 10-17) before comparing; the heading block ("corr 0.0027") needs the same frame audit. Skill: `/instrument`.
 
-### T-LONG-ARC-SPEED-SHORTFALL — the car holds ~0.2–0.7 m/s under the profile on every arc (2026-10-18, FILED from the staircase)
+### T-LONG-ARC-SPEED-SHORTFALL — the longitudinal cascade had no OUTER speed loop; closed_pi lands it (2026-10-18 FILED → 2026-11-07 LANDED, uncommitted)
 
-Visible only now that the speed owner asks for more: in `unified_profile` the profile owns the arc frames and
-commands 4.20 m/s on hairpin_15's R13 at 0.12 g, yet the car holds 3.51 (same as at 0.08 g, where the target was
-3.43). `throttle_before_limits == throttle == 0.16` — nothing clips; `longitudinal_accel_cmd_raw` is 0.19 m/s² for a
-0.69 m/s error = `control.longitudinal.kp 0.25 × error`, `ki 0.02` closes it at ~0.02 m/s² per second. The same
-shortfall is 0.18 m/s on s_loop (5.42 vs 5.60 at 0.08 g; 6.65 vs 6.86 at 0.12 g). Unity applies no
-steering-dependent torque (`CarController.cs` motorTorque = throttle × 1500), so the gap is the controller's
-steady-state error against cornering/rolling resistance, not a limiter. Not a speed-owner issue — the owner is
-right — but it caps what the staircase can buy on tight arcs. Fix candidates (named mechanism, not tuning): a
-feed-forward term from the profile's own a_lon (the profile knows the required acceleration) or an integral
-with authority; verify first with the recorded `longitudinal_accel_cmd_raw` vs measured accel on the arc frames.
-Skill: `/diagnose hairpin_15` on the 0.12 g recordings, then `/plan-feature`.
+**What it was.** `trajectory/speed_planner.py` integrates its own virtual speed and never re-closes on the car
+(`sync_speed_threshold` 50 m/s, `sync_under_target` false, `speed_error_gain` 0.0): at target it hands the controller
+`reference_accel = 0` wherever the car is. The controller's speed-error path — `speed_error_gain_under 0.12` ×
+`accel_tracking_error_scale 0.35` = 0.042 m/s² per m/s — sits under `continuous_accel_deadband 0.05` until the error exceeds
+1.2 m/s, with no integral. The accel-tracking PID (correct since 559f68f) then holds a = 0: the car parks where the entry
+braking ended. The 10-18 filing read it as "kp 0.25 × error" (the legacy throttle PID — not the continuous-mode path) and
+blamed cornering drag; the 11-05 plan read the s_loop SpeedCompliance give-back (66 → 60) as "decel shape". Phase-4b of
+the 11-07 `/plan-feature` showed entry/exit frames are 0 % of the under-0.70 frames: the profile's R40 speed 5.60 is
+exactly 0.70 × the 8.0 limit, and the fixed inner loop parked the car 0.1 m/s under it instead of 0.18 over. Same loop:
+**T-ACC-EQ-BIAS** (with IDM's positive accel not routed the controller receives the ACC target SPEED and could not reach it;
+harness bias +2 m → 0.0 with closed_pi, four A/Bs had "refuted" it because none touched the outer loop) and the strict xfail
+`test_production_law_holds_an_8mps_lead_against_drag` (T-ACC-HARNESS-ACCEL-TRACKING-PLANT blamed the plant a second time;
+the marker came off).
+
+**Law.** `control.longitudinal.speed_loop_mode: closed_pi` (kill-switch `legacy_bias`, code default, bit-exact): on
+planner-owned frames (`reference_accel_is_idm` false) `a_speed = e_v / 1.5 + 0.05·∫e_v`, |∫| ≤ 0.3 m/s², |a_speed| ≤ 0.6,
+added to the inner loop's REFERENCE (cascade — the first cut added it in parallel and the inner PID cancelled it: harness
+−0.06…−0.09 vs −0.02…−0.04). Integral HELD at |e_v| > 1.0 (the planner's ramp owns it — a RESET there, the second cut, never
+let the drag term build on s_loop's 10-s arcs) and while the command is on the accel/decel clamp; reset at standstill and on
+IDM ownership. Telemetry `control/longitudinal_speed_loop_accel_mps2`; `control/reference_accel_mps2` now carries the
+planner accel (was NaN outside ACC). Contract: `tools/longitudinal_delivery.speed_hold_authority`, lint
+`speed_hold_authority` (WARN), §28b "Speed hold", issue `speed_hold_shortfall`, triage `outer_speed_loop_inactive`,
+layer flag `speed_hold_dead_zone`; arm key `control.longitudinal.speed_loop_mode`. Harness `run_profile_hold`: legacy
+−0.16…−0.19 m/s from either side at 0.05–0.3 m/s² drag; closed_pi −0.02…−0.04, settled < 5 s, speed std 0.017.
+
+**Phase G (19:03–19:15, nine runs, display-ASLEEP cadence regime 0.03–0.05 regular — the 14:33 baselines were 0.3–0.8):**
+| track | hold error (steady planner-owned, median) 14:33 → now | layers 14:33 → now | read |
+|---|---|---|---|
+| hairpin_15 | −0.15 → **−0.02** (R13 arc 3.26 → 3.41 at target 3.43) | 97.8 → 96.9; SpeedCompliance ~88 → **100**; **Trajectory 94.1 → 90.6** (at-car RMS on R13 0.15 → 0.18–0.23 m); Perception 94.0 | the car now drives the profile; the error-vs-speed cost is the open Stanley R40/R13 item (CLAUDE.md budget blocker #2). Ledger LAYER_DROP |
+| hill_highway | **+0.18 → −0.01** | 98.9 → 98.3; SpeedCompliance 92.6 → **90.0**; Control 100 → 97.7 (one run, osc-growth end window) | the legacy bias ran 0.18 m/s ABOVE the profile; obeying it costs utilisation |
+| highway_65 | −0.25 → **−0.01** (11.75 → 11.98 at 12.0) | 99.7 → 99.8 | droop closed |
+| mixed_radius | −0.06 → −0.02 | 97.9 → 99.3 (Control 93.0 → 100, end-window metric) | |
+| sweeping_highway | → −0.01 | 99.3 → 99.5 | |
+| s_loop ×2 | −0.08 → **−0.07 / −0.08** | 95.3 → 95.3 / 95.3; SpeedCompliance 60.2 → **58.3 / 58.2** | NOT closed — see follow-up; the plan's "+3–5" did not materialise |
+| h6 / g2 | n/a (ACC-owned) | 99.9 / 99.7; G2 TTC **2.31** (2.29 before), IDM delivery 0.83, 0 contact; H6 TTC 22.7, jerk 1.0 | IDM frames bypass the loop, as designed |
+Every recording: arm `closed_pi` asserted from the snapshot, lint 0 FAIL, accel P95 ≤ 2.1, commanded jerk P95 ≤ 2.0, Safety
+100, OOL 0. Guardrail breaches to weigh: hairpin Trajectory −3.5 and hill SpeedCompliance −2.6 — both are the metric
+responding to the car finally driving the profile speed, not loop misbehaviour; neither track passed all-layers-≥95
+before. Rows in the ledger (11-08 UTC). Superseded intermediate runs (integral-RESET cut, 18:45–18:58) moved to
+`~/av_runtime/ab_recordings/2026-11-07-speed-loop-integral-reset/`.
+
+**Follow-ups (named, not tuning):**
+- **T-LONG-INNER-LOOP-ARC-NOISE** — why s_loop did not close: on its R40 arcs the recorded speed swings ±1.5 m/s² frame to
+  frame (`pid_meas` std 1.40; highway 0.25, hairpin 1.00; the 14:33 pre-loop run reads the same 1.33), the inner accel PID
+  (kp 0.5, kd 0.02) turns that into ±0.7 m/s² command chatter → brake on 40 % of steady arc frames, half of them UNDER
+  target (brake median 0.05); a 0.06 m/s² outer-loop push cannot beat asymmetric brake chatter. Candidates: an acceleration
+  ESTIMATE for the PID input (windowed / Kalman on `unity_time`, not a per-frame EMA difference), or kd = 0 with a
+  schedule by speed-noise. Check the Unity speed signal on arcs first (wheel slip vs rigidbody velocity). `/diagnose s_loop`.
+- **T-LONG-SPEED-PROXY-RETIRE** — after two green nightlies: delete `speed_error_gain_under/over`,
+  `accel_tracking_error_scale`, the planner's `speed_error_gain/_max_delta/_deadband`, `sync_speed_threshold`,
+  `sync_under_target*`, and the `legacy_bias` branch.
+- Baselines: hairpin_15's frozen 50.2 is pre-Stanley; with the profile now driven, re-freeze after the Stanley R13
+  error-vs-speed item or document the trade. `tests/fixtures/scoring_baselines.json` untouched today.
+- T-ACC-EQ-BIAS → closed on the harness by this change; confirm on g1/h2 (ACC target − ego ≈ 0) in the next sweep.
 
 ### T-TRIAGE-SUMMARY-SCOPE — the triage engine crashed on every current recording (2026-10-18, PATCHED to run; wiring still open)
 

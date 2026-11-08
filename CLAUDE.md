@@ -128,10 +128,25 @@ work on a missing `TESTS.md`.
   (fired on 42–45 % of frames on a frame-jittered second difference; the 0.05/frame brake rate limit then averaged the chattering
   brake to 0.2–0.4). Unity G2 TTC 2.29 / 2.30 / 2.28, H5 3.26 (harness predicted 2.22 / 3.26). Never compare ACC TTC, approach
   braking, G1 EQ bias or any longitudinal tracking number across 2026-11-05; read `acc_pipeline_analysis.py` card 7 (IDM demand
-  delivery) before any TTC verdict. See architecture.md "Longitudinal inner loop". **Open (2026-11-07,
-  T-LAT-FOLLOWING-WEAVE-12MPS):** steady following at 12.4 m/s on highway_65 (H2, H4) grows a 0.23 Hz lateral weave over
-  90 s (Control 94.8 one run) — on both inner-loop arms on the post-11-04 stack, ~2× on this one; the ACC gates cannot see it,
-  the suite ledger's LAYER_DROP can. Diagnose on the lateral harness before touching any gain.
+  delivery) before any TTC verdict. See architecture.md "Longitudinal inner loop". **Cadence regime (2026-11-07,
+  T-LAT-FOLLOWING-WEAVE-12MPS, diagnosed — stack mechanism open):** with the display AWAKE Unity is vsync-locked at 60 Hz and
+  the control loop samples at a perfectly regular 50 ms; with the display ASLEEP (every nightly run) the render runs free at
+  ~57 Hz and the loop alternates 36 / 70 ms at the same mean rate. The LMPC at 12 m/s weaves at 0.23 Hz under the regular
+  pattern (H2 Control 94.8) and not under the jittered one (100; two `pmset displaysleepnow` runs on the production arm
+  reproduce the nightly). The inner loop and the 11-04 player were exonerated. The cadence PATTERN is an arm: record the
+  regular-50 ms fraction with the snapshot keys, never compare a lateral Control / oscillation number between a nightly and a
+  daytime run without stating it, and certify any lateral fix in both regimes. See tasks.md.
+- **Longitudinal outer speed loop (LANDED 2026-11-07, uncommitted, T-LONG-ARC-SPEED-SHORTFALL):** `control.longitudinal.speed_loop_mode:
+  closed_pi` — a PI on the speed error (τ 1.5 s, ki 0.05, |I| ≤ 0.3, |a| ≤ 0.6 m/s²) added to the accel-tracking loop's REFERENCE on
+  planner-owned frames (IDM-owned frames bypass it). Before: the speed planner never re-closes on the car (`sync_speed_threshold`
+  50, `speed_error_gain` 0.0 → reference_accel 0 at target) and the controller's speed term (0.12 × 0.35 = 0.042 m/s² per m/s) sat
+  under the 0.05 deadband — the car parked where the entry braking ended (s_loop R40 −0.1 m/s under the 5.60 profile = 0.70 × the
+  limit, hairpin R13 −0.15, highway −0.25; the ACC equilibrium bias was the same loop). `legacy_bias` = kill-switch. The planner
+  is a reference shaper: do not re-enable its `speed_error_gain` or lower `sync_speed_threshold` (two closing loops on one error).
+  Known trade: driving the profile costs hairpin Trajectory (94 → 91, Stanley error-vs-speed) and hill SpeedCompliance (92.6 →
+  90, the legacy bias ran 0.18 m/s above the profile). s_loop still parks −0.07: its R40 speed signal swings ±1.5 m/s² per frame
+  and the inner PID brakes on it (T-LONG-INNER-LOOP-ARC-NOISE). Read `analyze_drive_overall.py` §28b "Speed hold" / lint
+  `speed_hold_authority` before any speed-utilisation verdict. See architecture.md "Longitudinal outer speed loop".
 - **Perception:** Segmentation model active but needs retraining (current checkpoint mislabels car hood as lane). Retraining pipeline ready: `./tools/segmentation/train_pipeline.sh`. See `training/TRAINING_GUIDE.md`.
 
 ---

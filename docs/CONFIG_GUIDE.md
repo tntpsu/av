@@ -389,6 +389,11 @@ from a higher value — gentler target ramp-down reduces commanded jerk during d
 | `accel_tracking_error_scale` | 0.35 | Scale for inner accel error correction |
 | `accel_tracking_measured_accel_source` | same_filter | Which acceleration the inner PID compares `reference_accel` against: `same_filter` = consecutive values of the speed-smoothing EMA (a true quotient); `cross_filter_legacy` = the 2026-02-10 formula (this frame's 0.3-EMA speed − last frame's 0.8-EMA speed, ≈ 4.6× the true acceleration — the loop pushed back against its own braking; G2 TTC 1.57). Kill-switch (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED, 2026-11-04) |
 | `measured_jerk_cap_enabled` | false | Legacy `true` scales brake/throttle by `max_jerk / |measured jerk|` where the measured jerk is a second difference of speed on the loop clock (p50 9 m/s³ vs max_jerk 0.7 → fired on 42–45 % of frames; with the 0.05/frame brake rate limit it averaged a 0.96 ↔ 0.18 chattering brake down to 0.2–0.4). Comfort stays with the command-side jerk limiter (`max_jerk_min/max`). `false` also retires the jerk cooldown the cap armed |
+| `speed_loop_mode` | closed_pi | The OUTER speed loop (T-LONG-ARC-SPEED-SHORTFALL, 2026-11-07). `closed_pi`: on planner-owned frames (IDM not routed) a PI on the speed error — `e_v / speed_loop_tau_s + speed_loop_ki·∫e_v`, clamped — is added to the inner accel-tracking loop's REFERENCE (a cascade: the inner loop delivers the correction instead of cancelling it). `legacy_bias` (kill-switch, code default) = the pre-11-07 path: `speed_error_gain_under/over × accel_tracking_error_scale` = 0.042 m/s² per m/s under the 0.05 `continuous_accel_deadband`, which could not hold a speed (s_loop R40 −0.1 m/s, hairpin R13 −0.7, highway −0.25; the ACC equilibrium bias T-ACC-EQ-BIAS was the same loop). The speed planner is a reference shaper and never re-closes on the car (`speed_planner.sync_speed_threshold` 50, `speed_error_gain` 0.0) — by design now that the controller owns feedback |
+| `speed_loop_tau_s` | 1.5 | Outer-loop P as a time constant: m/s² per m/s = 1/τ (0.1 m/s → 0.067 m/s², above the deadband) |
+| `speed_loop_ki` | 0.05 | Outer-loop I, m/s² per (m/s·s); closes drag / cornering-resistance residuals (harness: ±0.02–0.04 m/s at 0.05–0.3 m/s² of drag) |
+| `speed_loop_integral_limit_mps2` | 0.3 | Cap on `ki·∫e_v`. Integral held at |e_v| > 1.0 (the planner's ramp owns it), while the command is on the accel/decel clamp (anti-windup), reset at standstill and on IDM ownership |
+| `speed_loop_max_mps2` | 0.6 | Cap on the outer-loop term — a hold loop; transients stay the planner's jerk-limited ramp |
 | `accel_pid_kp/ki/kd` | 0.5/0.02/0.02 | Inner accel PID gains |
 | `continuous_accel_control` | true | Maintains continuous accel profile |
 | `accel_target_smoothing_alpha` | 0.86 | EMA on accel target |
@@ -1009,6 +1014,7 @@ Tier key: `1` = primary lever, `2` = subsystem tuning, `3` = advanced/inactive
 | `control.longitudinal.accel_tracking_error_scale` | 0.35 | — | 2 |
 | `control.longitudinal.accel_tracking_measured_accel_source` | same_filter | `cross_filter_legacy` = 2026-02-10 defect | 2 |
 | `control.longitudinal.measured_jerk_cap_enabled` | false | `true` = legacy measured-jerk brake cap | 2 |
+| `control.longitudinal.speed_loop_mode` | closed_pi | `legacy_bias` = pre-2026-11-07 sub-deadband speed bias (no outer loop) | 2 |
 | `control.longitudinal.accel_pid_kp` | 0.5 | — | 2 |
 | `control.longitudinal.accel_pid_ki` | 0.02 | — | 2 |
 | `control.longitudinal.accel_pid_kd` | 0.02 | — | 2 |

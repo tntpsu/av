@@ -141,3 +141,44 @@ def test_layer_health_flags_throttle_into_lead_and_triage_reads_the_inner_loop_m
     pat = next(p for p in PATTERNS if p["id"] == "accel_tracking_measurement_mismatch")
     assert pat["check"](m) and pat["severity"] == "measurement"
 
+
+def test_layer_health_flags_speed_hold_dead_zone_and_triage_reads_the_lint(tmp_path: Path) -> None:
+    """T-LONG-ARC-SPEED-SHORTFALL (2026-11-07): planner-owned frame > 0.1 m/s off target with the accel command inside the
+    0.05 m/s² deadband → `speed_hold_dead_zone` flag (no deduction); the lint WARN → triage metric `speed_hold_shortfall`."""
+    recording = tmp_path / "speed_hold.h5"
+    n = 400
+    t = np.arange(n, dtype=np.float64) * 0.05
+    speed = (5.47 + 0.01 * np.sin(t)).astype(np.float32)
+    target = np.full(n, 5.60, dtype=np.float32)
+    cmd = np.zeros(n, dtype=np.float32); cmd[300:] = 0.12          # the loop pushes from frame 300 on
+    with h5py.File(recording, "w") as f:
+        f.create_dataset("vehicle/timestamp", data=t)
+        f.create_dataset("vehicle/timestamps", data=t)
+        f.create_dataset("vehicle/unity_time", data=t)
+        f.create_dataset("vehicle/speed", data=speed)
+        f.create_dataset("vehicle/acc_active", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/target_speed_final", data=target)
+        f.create_dataset("control/speed_owner_binding", data=np.array([b"profile"] * n))
+        f.create_dataset("control/longitudinal_accel_cmd_raw", data=cmd)
+        f.create_dataset("control/curvature_map_abs", data=np.full(n, 0.025, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_x", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_y", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_heading", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/timestamps", data=t)
+        f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/lateral_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/heading_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/emergency_stop", data=np.zeros(n, dtype=np.int8))
+        f.create_dataset("control/throttle", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/longitudinal_jerk_capped", data=np.zeros(n, dtype=np.int8))
+        f.create_dataset("control/longitudinal_accel_capped", data=np.zeros(n, dtype=np.int8))
+    frames = LayerHealthAnalyzer(recording).compute()["frames"]
+    flagged = [i for i, fr in enumerate(frames) if "speed_hold_dead_zone" in (fr.get("control_flags") or [])]
+    assert flagged and max(flagged) < 300 and len(flagged) >= 250, (len(flagged), flagged[:3], flagged[-3:])
+    m = TriageEngine(recording)._extract_aggregate_metrics()
+    assert m.get("speed_hold_shortfall") is True, m.get("invariants")
+    from backend.triage_engine import PATTERNS
+    pat = next(p for p in PATTERNS if p["id"] == "outer_speed_loop_inactive")
+    assert pat["check"](m) and pat["severity"] == "control"
+
