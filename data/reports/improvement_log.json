@@ -806,5 +806,28 @@
     "prevention": "Record every controller-internal rate the loop acts on and lint it against the unity_time-derived truth (control/longitudinal_accel_tracking_measured_mps2, invariant_lint.check_accel_tracking_measurement); derivatives come from ONE filter's consecutive values; comfort limits act on the command, not on measured jerk; run the harness at the recording's dt with its noise (UNITY_NOISE, dt=0.05) before trusting a limiter is harmless; read a strict xfail's assertion before writing its reason; acc_pipeline_analysis card 7 (IDM demand delivery) on every TTC verdict.",
     "detection_method": "harness counterfactual grid (tests/acc_closedloop_harness.py, production config, three plants) after 4378d8e unmasked it; instrumented LongitudinalController probe measured PID-input/true accel 3.98; Unity A/B 3+1+1+1+1+1 ACC runs + 6 lateral with the arm asserted from the snapshot key and the recorded measurement ratio",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-08",
+    "commit_summary": "d1f5567 feat(control): outer PI speed loop closes the planner-controller cascade (T-LONG-ARC-SPEED-SHORTFALL)",
+    "issue": "The car could not hold the velocity-profile speed on arcs: s_loop R40 parked -0.1 m/s under the 5.60 profile (= 0.70 x the 8 m/s limit, the SpeedCompliance threshold), hairpin R13 -0.15, highway cruise -0.25; the same open loop was the +3-5 m ACC equilibrium-gap bias and a strict xfail that blamed the plant.",
+    "deduction_eliminated": "Hold error closed to within 0.02 m/s on hairpin / hill / highway / mixed / sweeping (hairpin SpeedCompliance ~88 -> 100). s_loop unchanged (inner-loop arc speed noise, T-LONG-INNER-LOOP-ARC-NOISE). Accepted trades: hairpin Trajectory 94.1 -> 90.6, hill SpeedCompliance 92.6 -> 90.0 (legacy bias had run above the profile).",
+    "tracks_affected": [
+      "s_loop",
+      "hairpin_15",
+      "hill_highway",
+      "highway_65",
+      "mixed_radius",
+      "sweeping_highway",
+      "highway_h2_steady",
+      "hill_g1_grade"
+    ],
+    "root_cause": "The speed planner integrates its own virtual speed and never re-closes on the car (sync_speed_threshold 50, speed_error_gain 0.0 -> reference_accel 0 at target); the controller's speed term (speed_error_gain_under 0.12 x accel_tracking_error_scale 0.35 = 0.042 m/s^2 per m/s) sat under the 0.05 continuous_accel_deadband with no integral action, so the accel-tracking PID held a = 0 wherever the entry braking ended. Four proxies approximated one missing outer speed loop and together gave it no authority.",
+    "process_stage": "design",
+    "process_sub": "design/missing-physics",
+    "prevention": "A cascade needs a closing loop on the outer quantity; a reference shaper with no feedback plus a correction term smaller than the deadband it feeds is an open loop regardless of the gains around it. Now detected by lint speed_hold_authority and analyze 28b 'Speed hold' (planner-owned steady frames, v - target median).",
+    "detection_method": "plan-feature Step 4b mechanism check on three s_loop recordings (entry/exit = 0 % of under-0.70 frames; arc steady-state error is the mover), then tests/acc_closedloop_harness.py run_profile_hold (legacy -0.16..-0.19 vs closed_pi -0.02..-0.04 at every drag)",
+    "detection_delay_iterations": 2,
+    "notes": "Delay 2: the 10-18 filing blamed the throttle PID gains, the 11-05 note blamed the velocity-profile decel shape. Phase G runs all in the display-asleep cadence regime; two nightlies (same regime) to certify."
   }
 ]

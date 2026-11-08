@@ -136,7 +136,7 @@ work on a missing `TESTS.md`.
   reproduce the nightly). The inner loop and the 11-04 player were exonerated. The cadence PATTERN is an arm: record the
   regular-50 ms fraction with the snapshot keys, never compare a lateral Control / oscillation number between a nightly and a
   daytime run without stating it, and certify any lateral fix in both regimes. See tasks.md.
-- **Longitudinal outer speed loop (LANDED 2026-11-07, uncommitted, T-LONG-ARC-SPEED-SHORTFALL):** `control.longitudinal.speed_loop_mode:
+- **Longitudinal outer speed loop (LANDED 2026-11-07, d1f5567, T-LONG-ARC-SPEED-SHORTFALL):** `control.longitudinal.speed_loop_mode:
   closed_pi` — a PI on the speed error (τ 1.5 s, ki 0.05, |I| ≤ 0.3, |a| ≤ 0.6 m/s²) added to the accel-tracking loop's REFERENCE on
   planner-owned frames (IDM-owned frames bypass it). Before: the speed planner never re-closes on the car (`sync_speed_threshold`
   50, `speed_error_gain` 0.0 → reference_accel 0 at target) and the controller's speed term (0.12 × 0.35 = 0.042 m/s² per m/s) sat

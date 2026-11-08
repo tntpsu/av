@@ -55,6 +55,14 @@ SCORING_CRITICAL_PARAMS: dict[str, str] = {
     "curve_cap_peak_lat_accel_g": "speed_governor",
     "target_speed_mps": "speed_governor",
     "max_speed_mps": "speed_governor",
+    # Longitudinal control (arms + kill-switches; a 0-critical report on d1f5567 showed the list did not know them)
+    "speed_loop_mode": "longitudinal_control",
+    "speed_loop_tau_s": "longitudinal_control",
+    "speed_loop_ki": "longitudinal_control",
+    "speed_loop_integral_limit_mps2": "longitudinal_control",
+    "speed_loop_max_mps2": "longitudinal_control",
+    "accel_tracking_measured_accel_source": "longitudinal_control",
+    "measured_jerk_cap_enabled": "longitudinal_control",
     # Comfort thresholds
     "accel_limit": "comfort",
     "jerk_limit": "comfort",
