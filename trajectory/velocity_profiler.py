@@ -24,6 +24,37 @@ import numpy as np
 
 
 G = 9.81  # m/s²
+MPH_TO_MPS = 0.44704
+
+
+def posted_limits_from_track_config(cfg: dict) -> list[dict]:
+    """Per-segment posted speed limits from a track YAML dict, as [{start_m, end_m, v_limit_mps}].
+
+    Walks `segments` exactly like the orchestrator's curves loader (arc length = R·rad(angle), straight = length) so
+    stations line up with the curvature list. A segment's `speed_limit_mph` (or `speed_mph` / `target_speed_mph`)
+    overrides the top-level `speed_limit_mph` (or `target_speed_mph` / `default_speed_mph`); a track with neither
+    yields []. Same key fallbacks as tools/analyze/analyze_regime_boundaries.load_track.
+    T-LONG-POSTED-LIMIT-NOT-IN-TARGET (2026-11-08): until then the posted limit never entered the owner chain.
+    """
+    cfg = cfg or {}
+    default_mph = cfg.get("speed_limit_mph", cfg.get("target_speed_mph", cfg.get("default_speed_mph", None)))
+    limits: list[dict] = []
+    cursor = 0.0
+    for segment in cfg.get("segments", []) or []:
+        seg = segment or {}
+        seg_type = str(seg.get("type", "straight")).strip().lower()
+        if seg_type == "arc":
+            radius_m = float(seg.get("radius", 0.0) or 0.0)
+            angle_deg = float(seg.get("angle_deg", seg.get("angle", 0.0)) or 0.0)
+            seg_len = max(0.0, abs(radius_m) * math.radians(abs(angle_deg)))
+        else:
+            seg_len = max(0.0, float(seg.get("length_m", seg.get("length", 0.0)) or 0.0))
+        mph = seg.get("speed_limit_mph", seg.get("speed_mph", seg.get("target_speed_mph", default_mph)))
+        if mph is not None and float(mph) > 0.0 and seg_len > 0.0:
+            limits.append({"start_m": float(cursor), "end_m": float(cursor + seg_len),
+                           "v_limit_mps": float(mph) * MPH_TO_MPS})
+        cursor += seg_len
+    return limits
 
 
 @dataclass
@@ -36,6 +67,10 @@ class VelocityProfilerConfig:
     v_max_mps: float           # global speed limit (from target_speed)
     min_speed_mps: float       # floor speed (comfort_governor_min_speed)
     sample_spacing_m: float    # profile resolution (from track YAML)
+    # T-LONG-POSTED-LIMIT-NOT-IN-TARGET (2026-11-08): when True, the per-segment posted limit v_lim(s) from the track YAML is a
+    # per-station ceiling in Pass 1 (the backward pass then shapes the approach to a lower posted segment at a_lon_brake).
+    # False = legacy: the only ceiling is v_max_mps (the config target) and Unity's CarController clamp supplies compliance.
+    posted_limit_ceiling: bool = False
 
 
 @dataclass
@@ -50,6 +85,7 @@ class VelocityProfile:
     # Diagnostics (same shape as stations_m)
     kappa_abs: np.ndarray      # (N,) absolute curvature at each station
     v_curvature: np.ndarray    # (N,) curvature-only speed (before kinematic passes)
+    v_limit: Optional[np.ndarray] = None   # (N,) posted-limit ceiling per station (None when not applied)
 
 
 class VelocityProfiler:
@@ -67,6 +103,7 @@ class VelocityProfiler:
         curves: list[dict],
         total_length_m: float,
         is_loop: bool,
+        limits: Optional[list[dict]] = None,
     ) -> VelocityProfile:
         """Build a velocity profile from track curve segments.
 
@@ -75,6 +112,8 @@ class VelocityProfiler:
                     Only arc segments; straights are implicit (κ=0).
             total_length_m: total track length in metres.
             is_loop: whether the track loops back to the start.
+            limits: optional posted-limit segments {start_m, end_m, v_limit_mps} (posted_limits_from_track_config);
+                    applied as a per-station ceiling only when config.posted_limit_ceiling is True.
 
         Returns:
             VelocityProfile with dense (station, speed) arrays.
@@ -95,6 +134,14 @@ class VelocityProfiler:
         # On straights (κ ≈ 0) the sqrt blows up → already clamped to v_max
         v = v_curv.copy()
 
+        # --- Pass 1b: posted-limit ceiling v_lim(s) (T-LONG-POSTED-LIMIT-NOT-IN-TARGET, 2026-11-08) ---
+        # The posted limit is the same object as v_max — a ceiling — indexed by station. Passes 2–3 then shape the
+        # approach to a lower posted segment with the same comfort decel they use for curves.
+        v_limit: Optional[np.ndarray] = None
+        if getattr(cfg, "posted_limit_ceiling", False) and limits:
+            v_limit = self._sample_limits(stations, limits, cfg.v_max_mps)
+            v = np.minimum(v, v_limit)
+
         # --- Pass 2: backward pass (braking feasibility) ---
         v = self._backward_pass(v, stations, cfg.a_lon_brake_mps2, is_loop)
 
@@ -108,6 +155,7 @@ class VelocityProfiler:
             is_loop=is_loop,
             kappa_abs=kappa,
             v_curvature=v_curv,
+            v_limit=v_limit,
         )
 
     # ------------------------------------------------------------------
@@ -139,6 +187,19 @@ class VelocityProfiler:
         v0, v1 = speeds[idx], speeds[idx + 1]
         t = (s - s0) / (s1 - s0) if s1 > s0 else 0.0
         return float(v0 + t * (v1 - v0))
+
+    def lookup_limit(self, profile: VelocityProfile, odometer_m: float) -> float:
+        """Posted-limit ceiling v_lim at a station (NaN when the profile carries none). Step function, no interpolation:
+        a posted limit changes at a segment boundary, it does not ramp."""
+        if profile.v_limit is None:
+            return float("nan")
+        s = odometer_m
+        if profile.is_loop and profile.total_length_m > 0:
+            s = s % profile.total_length_m
+        stations = profile.stations_m
+        idx = int(np.searchsorted(stations, s, side="right")) - 1
+        idx = max(0, min(idx, len(stations) - 1))
+        return float(profile.v_limit[idx])
 
     # ------------------------------------------------------------------
     # Dynamic constraint (ACC / lead vehicle)
@@ -178,6 +239,7 @@ class VelocityProfiler:
             is_loop=base_profile.is_loop,
             kappa_abs=base_profile.kappa_abs,
             v_curvature=base_profile.v_curvature,
+            v_limit=base_profile.v_limit,
         )
 
     # ------------------------------------------------------------------
@@ -211,6 +273,22 @@ class VelocityProfiler:
                     kappa[i] = kappas[si]
 
         return kappa
+
+    @staticmethod
+    def _sample_limits(stations: np.ndarray, limits: list[dict], v_max: float) -> np.ndarray:
+        """Posted-limit ceiling at each station; v_max where no segment covers the station."""
+        v_lim = np.full(len(stations), float(v_max), dtype=np.float64)
+        if not limits:
+            return v_lim
+        starts = np.array([c["start_m"] for c in limits], dtype=np.float64)
+        ends = np.array([c["end_m"] for c in limits], dtype=np.float64)
+        vals = np.array([c["v_limit_mps"] for c in limits], dtype=np.float64)
+        seg_idx = np.searchsorted(starts, stations, side="right") - 1
+        for i in range(len(stations)):
+            si = seg_idx[i]
+            if 0 <= si < len(limits) and stations[i] < ends[si] + 1e-9:
+                v_lim[i] = min(vals[si], float(v_max))
+        return v_lim
 
     @staticmethod
     def _backward_pass(

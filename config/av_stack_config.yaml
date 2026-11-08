@@ -931,6 +931,15 @@ trajectory:
     a_lat_tracking_budget_g: 0.05          # controller tracking budget (calibrated from closed-loop data)
     a_lon_accel_mps2: 2.0                  # forward pass: max longitudinal acceleration
     a_lon_brake_mps2: 1.8                  # backward pass: max comfortable braking
+    # T-LONG-POSTED-LIMIT-NOT-IN-TARGET (2026-11-08): the per-segment posted limit (tracks/<track>.yml speed_limit_mph) is a
+    # per-station ceiling v_lim(s) in Pass 1; the backward pass shapes the approach to a lower posted segment at a_lon_brake.
+    # Until then the owner chain never bound the posted limit (the governor's "track_speed_limit" was the config target and the
+    # profile's only ceiling the same number): on hairpin_15's 15 mph straights the stack commanded 12.0 m/s and Unity's
+    # CarController clamp held the car at 6.63 while the outer speed loop saturated (+0.6 m/s², throttle pinned at the 0.45
+    # straight cap). Only hairpin_15 (39 % of frames) and s_loop's straights (25 mph, ~2 %) post below the 12 m/s target.
+    # false = legacy (bit-exact). Retired proxies of the same quantity, kept for the proxy-retire commit: speed_limit_preview_*,
+    # speed_limit_slew_rate*, min_speed_limit_ratio, min_speed_floor, _apply_speed_limits (no caller since 2026-10-18).
+    posted_limit_ceiling: true
     # v_max reuses trajectory.target_speed (single source of truth)
     # min_speed reuses speed_governor.comfort_governor_min_speed (single source of truth)
   lookahead_profiler:

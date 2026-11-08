@@ -37,7 +37,7 @@ def test_default_field_list_exists_on_a_golden() -> None:
     p = _golden("hill_highway")
     if p is None:
         pytest.skip("hill_highway golden not on disk")
-    since_1017 = {"vehicle/max_steer_angle_deg_at_speed", "control/speed_owner_binding", "trajectory/reference_point_curvature",
+    since_1017 = {"vehicle/max_steer_angle_deg_at_speed", "control/speed_owner_binding", "trajectory/reference_point_curvature", "control/profile_posted_limit_mps",
                   "trajectory/reference_point_curvature_preview", "control/reference_lookahead_owner_commit_phase_progress",
                   "control/mpc_fallback_active", "vehicle/longitudinal_acceleration", "trajectory/target_speed", "trajectory/reference_x",
                   "trajectory/lookahead_distance", "perception/confidence", "perception/lanes_detected", "perception/stale",
@@ -71,7 +71,7 @@ def test_channels_on_a_golden_match_the_scorer() -> None:
     labels = b["channels"]["/derived/labels"]["messages"][0][1]
     assert float(np.sqrt(np.nanmean(scored ** 2))) == pytest.approx(labels["lateral_error"]["scored"]["rmse_m"], rel=1e-3)
     assert labels["lateral_error"]["frame"] == "at_car" and b["meta"]["lateral_error_frame"] == "at_car"
-    assert len(b["channels"]["/diagnostics/invariants"]["messages"]) == 11   # one per lint check (brake_gain_by_speed, accel_tracking_measurement 2026-11-04; speed_hold_authority 2026-11-07) + layer arithmetic
+    assert len(b["channels"]["/diagnostics/invariants"]["messages"]) == 12   # one per lint check (brake_gain_by_speed, accel_tracking_measurement 2026-11-04; speed_hold_authority 2026-11-07; posted_limit_in_target 2026-11-08) + layer arithmetic
     assert all(m[1]["steering_owner"] in {"lmpc", "lmpc_blend", "stanley", "stanley_low_speed", "pp_fallback"}
                for m in b["channels"]["/decisions"]["messages"])
     assert json.dumps([m[1] for m in b["channels"]["/control"]["messages"][:5]])      # JSON-safe (no NaN/bytes)

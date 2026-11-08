@@ -394,6 +394,7 @@ from a higher value — gentler target ramp-down reduces commanded jerk during d
 | `speed_loop_ki` | 0.05 | Outer-loop I, m/s² per (m/s·s); closes drag / cornering-resistance residuals (harness: ±0.02–0.04 m/s at 0.05–0.3 m/s² of drag) |
 | `speed_loop_integral_limit_mps2` | 0.3 | Cap on `ki·∫e_v`. Integral held at |e_v| > 1.0 (the planner's ramp owns it), while the command is on the accel/decel clamp (anti-windup), reset at standstill and on IDM ownership |
 | `speed_loop_max_mps2` | 0.6 | Cap on the outer-loop term — a hold loop; transients stay the planner's jerk-limited ramp |
+| `trajectory.velocity_profiler.posted_limit_ceiling` | true | The per-segment POSTED limit (`tracks/<track>.yml` `speed_limit_mph`, top-level default) is a per-station ceiling v_lim(s) in the profile's Pass 1; the backward pass shapes the approach to a lower posted segment at `a_lon_brake_mps2` (T-LONG-POSTED-LIMIT-NOT-IN-TARGET, 2026-11-08). `false` (code default) = legacy: the governor's `track_speed_limit` argument was the config `target_speed` and the profile's only ceiling the same number, so the owner chain never bound the posted limit — on hairpin_15's 15 mph straights the stack commanded 12.0 m/s and Unity's `CarController` clamp held the car at 6.63 (outer loop saturated at +0.6, throttle pinned at `straight_throttle_cap`). Only hairpin_15 (39 % of frames) and s_loop's 25 mph straights post below the 12 m/s target. Unity's at-car limit stays a labelled runtime BACKSTOP (owner `posted_limit_backstop`, expected 0 %; lint `posted_limit_in_target` WARNs when it binds = YAML/Unity disagreement). Recorded: `control/profile_posted_limit_mps`, owner label `posted_limit` |
 | `accel_pid_kp/ki/kd` | 0.5/0.02/0.02 | Inner accel PID gains |
 | `continuous_accel_control` | true | Maintains continuous accel profile |
 | `accel_target_smoothing_alpha` | 0.86 | EMA on accel target |
@@ -1015,6 +1016,7 @@ Tier key: `1` = primary lever, `2` = subsystem tuning, `3` = advanced/inactive
 | `control.longitudinal.accel_tracking_measured_accel_source` | same_filter | `cross_filter_legacy` = 2026-02-10 defect | 2 |
 | `control.longitudinal.measured_jerk_cap_enabled` | false | `true` = legacy measured-jerk brake cap | 2 |
 | `control.longitudinal.speed_loop_mode` | closed_pi | `legacy_bias` = pre-2026-11-07 sub-deadband speed bias (no outer loop) | 2 |
+| `trajectory.velocity_profiler.posted_limit_ceiling` | true | `false` = pre-2026-11-08 chain: posted limit never bound, Unity's clamp held the car | 1 |
 | `control.longitudinal.accel_pid_kp` | 0.5 | — | 2 |
 | `control.longitudinal.accel_pid_ki` | 0.02 | — | 2 |
 | `control.longitudinal.accel_pid_kd` | 0.02 | — | 2 |

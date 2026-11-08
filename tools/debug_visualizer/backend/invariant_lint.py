@@ -64,6 +64,7 @@ ACCEL_CMD_RAW = "control/longitudinal_accel_cmd_raw"
 REFERENCE_ACCEL = "control/reference_accel_mps2"                   # planner accel the controller received (NaN before 2026-11-07 outside ACC)
 CURVATURE_MAP_ABS = "control/curvature_map_abs"
 ACC_ACTIVE = "vehicle/acc_active"
+SPEED_LIMIT_POSTED = "vehicle/speed_limit"                         # Unity's posted limit at the car (per-segment speed_limit_mph)
 
 CURVATURE_MIN_ABS = 0.0025           # below this the sign of a curvature is noise (sweeping R300 = 0.0033)
 STEER_MIN_ABS = 0.05                 # normalized; arc-following commands, not small corrections (weave on a one-direction track)
@@ -89,6 +90,7 @@ ARM_KEYS = (
     "control.longitudinal.accel_tracking_measured_accel_source",
     "control.longitudinal.measured_jerk_cap_enabled",
     "control.longitudinal.speed_loop_mode",
+    "trajectory.velocity_profiler.posted_limit_ceiling",
 )
 
 # Fields that must vary on any drive; a constant one is a recorder zero-fill (feedback_recorder_six_location_resize_list).
@@ -400,9 +402,9 @@ def check_speed_hold_authority(f: h5py.File) -> Dict[str, Any]:
     if v is None or tgt is None or cmd is None or own is None:
         return _skip(fid, title, [k for k, a in ((SPEED, v), (TARGET_FINAL, tgt), (ACCEL_CMD_RAW, cmd), (SPEED_OWNER, own)) if a is None], ref)
     res = speed_hold_authority(v, tgt, own, cmd, curvature=_arr(f, CURVATURE_MAP_ABS), reference_accel=_arr(f, REFERENCE_ACCEL),
-                               acc_active=_arr(f, ACC_ACTIVE))
-    thr = "|median(v − target)| ≤ 0.05 m/s on planner-owned steady frames (n ≥ 40); the dead-zone fraction is reported, not judged"
-    fields = [SPEED, TARGET_FINAL, SPEED_OWNER, ACCEL_CMD_RAW]
+                               acc_active=_arr(f, ACC_ACTIVE), speed_limit=_arr(f, SPEED_LIMIT_POSTED))
+    thr = "|median(v − min(target, posted limit))| ≤ 0.05 m/s on planner-owned steady frames (n ≥ 40); the dead-zone fraction is reported, not judged"
+    fields = [SPEED, TARGET_FINAL, SPEED_OWNER, ACCEL_CMD_RAW, SPEED_LIMIT_POSTED]
     if res["verdict"] in ("absent", "not_exercised"):
         return _finding(fid, title, "SKIP", res["summary"], value=res, threshold=thr, fields=fields, motivated_by=ref)
     if res["verdict"] == "shortfall":
@@ -410,6 +412,55 @@ def check_speed_hold_authority(f: h5py.File) -> Dict[str, Any]:
                         "control.longitudinal.speed_loop_mode (closed_pi), never speed_error_gain_* / the deadband / the profile",
                         value=res, threshold=thr, fields=fields, motivated_by=ref)
     return _finding(fid, title, "PASS", res["summary"], value=res, threshold=thr, fields=fields, motivated_by=ref)
+
+
+def check_posted_limit_in_target(f: h5py.File) -> Dict[str, Any]:
+    """The owner chain binds min(config target, posted limit): target_speed_final never sits above vehicle/speed_limit on a moving
+    planner-owned frame. Until 2026-11-08 the governor's `track_speed_limit` argument carried the config target and the profile's only
+    ceiling was the same number, so on hairpin_15's 15 mph straights the stack commanded 12.0 m/s and Unity's CarController clamp held
+    the car at 6.63 while the outer speed loop saturated (+0.6 m/s², throttle pinned at the 0.45 cap). WARN names the owner chain;
+    a second WARN names a track-YAML / Unity disagreement when the runtime backstop (owner `posted_limit_backstop`) binds.
+    SKIP on recordings whose snapshot predates the arm key (legacy chain by construction)."""
+    fid, title, ref = "posted_limit_in_target", "Owner chain binds the posted speed limit", "T-LONG-POSTED-LIMIT-NOT-IN-TARGET (2026-11-08)"
+    try:
+        from tools.longitudinal_delivery import posted_limit_unbound, POSTED_LIMIT_UNBOUND_WARN_FRAC, POSTED_LIMIT_UNBOUND_TOL_MPS, POSTED_LIMIT_BACKSTOP_WARN_FRAC
+    except ImportError:  # pragma: no cover - import layout
+        from longitudinal_delivery import posted_limit_unbound, POSTED_LIMIT_UNBOUND_WARN_FRAC, POSTED_LIMIT_UNBOUND_TOL_MPS, POSTED_LIMIT_BACKSTOP_WARN_FRAC  # type: ignore
+    v = _arr(f, SPEED); tgt = _arr(f, TARGET_FINAL); lim = _arr(f, SPEED_LIMIT_POSTED)
+    if v is None or tgt is None or lim is None:
+        return _skip(fid, title, [k for k, a in ((SPEED, v), (TARGET_FINAL, tgt), (SPEED_LIMIT_POSTED, lim)) if a is None], ref)
+    arm = None
+    if SNAPSHOT in f:
+        try:
+            raw = f[SNAPSHOT][0]
+            cfg = json.loads(raw.decode() if isinstance(raw, bytes) else str(raw))
+            arm = cfg.get("trajectory", {}).get("velocity_profiler", {}).get("posted_limit_ceiling")
+        except Exception:
+            arm = None
+    fields = [SPEED, TARGET_FINAL, SPEED_LIMIT_POSTED, SPEED_OWNER]
+    thr = f"≤ {100 * POSTED_LIMIT_UNBOUND_WARN_FRAC:.0f} % of moving planner frames with target_speed_final > posted limit + {POSTED_LIMIT_UNBOUND_TOL_MPS:.2f} m/s; backstop owner on ≤ {100 * POSTED_LIMIT_BACKSTOP_WARN_FRAC:.0f} % (1–2 % is odometer offset at segment boundaries)"
+    res = posted_limit_unbound(v, tgt, lim, acc_active=_arr(f, ACC_ACTIVE))
+    if arm is None:
+        return _finding(fid, title, "SKIP", f"legacy chain (snapshot predates trajectory.velocity_profiler.posted_limit_ceiling): {res['summary']}",
+                        value=res, threshold=thr, fields=fields, motivated_by=ref)
+    if res["verdict"] == "absent":
+        return _finding(fid, title, "SKIP", res["summary"], value=res, threshold=thr, fields=fields, motivated_by=ref)
+    backstop_frac = 0.0
+    if SPEED_OWNER in f:
+        own = np.asarray([o.decode() if isinstance(o, (bytes, np.bytes_)) else str(o) for o in f[SPEED_OWNER][:]])
+        backstop_frac = float(np.mean(own == "posted_limit_backstop")) if len(own) else 0.0
+    res["backstop_frac"] = backstop_frac
+    if res["verdict"] == "unbound":
+        return _finding(fid, title, "WARN", res["summary"] + " — the owner chain never bound the posted limit; Unity's CarController clamp "
+                        "supplied the compliance (trajectory.velocity_profiler.posted_limit_ceiling, the profile's v_lim(s)), never the throttle cap",
+                        value=res, threshold=thr, fields=fields, motivated_by=ref)
+    if backstop_frac > POSTED_LIMIT_BACKSTOP_WARN_FRAC:
+        return _finding(fid, title, "WARN", f"runtime posted-limit backstop bound on {100 * backstop_frac:.1f} % of frames — the track YAML's "
+                        "segment limits and Unity's at-car speedLimit disagree (check tracks/<track>.yml vs TrackBuilder); 1–2 % at segment "
+                        "boundaries is the stack's odometer running 2–3 m behind Unity's station",
+                        value=res, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", res["summary"] + (f"; backstop {100 * backstop_frac:.1f} %" if backstop_frac else ""),
+                    value=res, threshold=thr, fields=fields, motivated_by=ref)
 
 
 def check_snapshot_arm_keys(f: h5py.File) -> Dict[str, Any]:
@@ -526,7 +577,7 @@ def check_layer_arithmetic(summary: Optional[dict]) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_snapshot_arm_keys, check_field_health,
 ]
 
 

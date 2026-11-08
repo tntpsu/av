@@ -1,6 +1,8 @@
 from pathlib import Path
 import sys
 
+import json
+
 import h5py
 import numpy as np
 
@@ -182,3 +184,47 @@ def test_layer_health_flags_speed_hold_dead_zone_and_triage_reads_the_lint(tmp_p
     pat = next(p for p in PATTERNS if p["id"] == "outer_speed_loop_inactive")
     assert pat["check"](m) and pat["severity"] == "control"
 
+
+def test_layer_health_flags_posted_limit_unbound_and_triage_reads_the_lint(tmp_path: Path) -> None:
+    """T-LONG-POSTED-LIMIT-NOT-IN-TARGET (2026-11-08): target_speed_final 12.0 above the posted 6.706 on a moving planner frame →
+    `posted_limit_unbound` flag (no deduction) and NO `speed_hold_dead_zone` (the hold target is min(target, limit) = 6.706 and the
+    car is 0.08 under it with the command outside the deadband); the lint WARN → triage metric `posted_limit_unbound`."""
+    recording = tmp_path / "posted_limit.h5"
+    n = 400
+    t = np.arange(n, dtype=np.float64) * 0.05
+    speed = (6.63 + 0.01 * np.sin(t)).astype(np.float32)
+    with h5py.File(recording, "w") as f:
+        f.create_dataset("vehicle/timestamp", data=t)
+        f.create_dataset("vehicle/timestamps", data=t)
+        f.create_dataset("vehicle/unity_time", data=t)
+        f.create_dataset("vehicle/speed", data=speed)
+        f.create_dataset("vehicle/speed_limit", data=np.full(n, 6.706, dtype=np.float32))
+        f.create_dataset("vehicle/acc_active", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/target_speed_final", data=np.full(n, 12.0, dtype=np.float32))
+        f.create_dataset("control/speed_owner_binding", data=np.array([b"target_limit"] * n))
+        f.create_dataset("control/longitudinal_accel_cmd_raw", data=np.full(n, 0.54, dtype=np.float32))
+        f.create_dataset("control/curvature_map_abs", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_x", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_y", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_heading", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/timestamps", data=t)
+        f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/lateral_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/heading_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/emergency_stop", data=np.zeros(n, dtype=np.int8))
+        f.create_dataset("control/throttle", data=np.full(n, 0.45, dtype=np.float32))
+        f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/longitudinal_jerk_capped", data=np.zeros(n, dtype=np.int8))
+        f.create_dataset("control/longitudinal_accel_capped", data=np.zeros(n, dtype=np.int8))
+        snap = {"trajectory": {"velocity_profiler": {"posted_limit_ceiling": True}}}
+        ds = f.require_group("meta").create_dataset("runtime_config_json", (1,), dtype=h5py.special_dtype(vlen=str))
+        ds[0] = json.dumps(snap)
+    frames = LayerHealthAnalyzer(recording).compute()["frames"]
+    flagged = [i for i, fr in enumerate(frames) if "posted_limit_unbound" in (fr.get("control_flags") or [])]
+    assert len(flagged) >= 390, len(flagged)
+    assert not [i for i, fr in enumerate(frames) if "speed_hold_dead_zone" in (fr.get("control_flags") or [])]
+    m = TriageEngine(recording)._extract_aggregate_metrics()
+    assert m.get("posted_limit_unbound") is True, m.get("invariants")
+    from backend.triage_engine import PATTERNS
+    pat = next(p for p in PATTERNS if p["id"] == "posted_limit_not_in_owner_chain")
+    assert pat["check"](m) and pat["severity"] == "control"

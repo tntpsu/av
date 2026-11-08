@@ -228,6 +228,19 @@ PATTERNS = [
         "check": lambda m: bool(m.get("speed_hold_shortfall", False)),
     },
     {
+        "id": "posted_limit_not_in_owner_chain",
+        "name": "Posted speed limit is not in the owner chain — Unity's clamp holds the car while the stack commands the config target",
+        "severity": "control",
+        "code_pointer": "trajectory/velocity_profiler.py build_profile Pass 1b (v_lim(s) from posted_limits_from_track_config); av_stack/orchestrator.py _pf_run_speed_governor posted-limit backstop; lint: invariant_lint.check_posted_limit_in_target",
+        "config_lever": "trajectory.velocity_profiler.posted_limit_ceiling: true (false = legacy: the governor's track_speed_limit argument is the config target)",
+        "fix_hint": "target_speed_final sits above vehicle/speed_limit on moving planner-owned frames: the profile's only ceiling was the config "
+                    "target, so the car reaches the posted limit on Unity's CarController velocity clamp with the outer speed loop saturated and the "
+                    "throttle pinned at straight_throttle_cap. Do NOT touch the throttle cap, the outer-loop limits or Unity's clamp; enable the "
+                    "posted-limit ceiling and re-read analyze_drive_overall §28b 'Posted limit'. If the owner is posted_limit_backstop instead, the "
+                    "track YAML and Unity disagree on a segment's speed_limit_mph. T-LONG-POSTED-LIMIT-NOT-IN-TARGET.",
+        "check": lambda m: bool(m.get("posted_limit_unbound", False)),
+    },
+    {
         "id": "ctrl_throttle_surge",
         "name": "Throttle surge (rate > limit >5% frames)",
         "severity": "comfort",
@@ -1170,12 +1183,16 @@ class TriageEngine:
                 # Outer speed loop (WARN): speed_hold_authority — T-LONG-ARC-SPEED-SHORTFALL (2026-11-07).
                 m["speed_hold_shortfall"] = any(x["id"] == "speed_hold_authority" and x["severity"] == "WARN"
                                                 for x in _inv["findings"])
+                # Posted limit in the owner chain (WARN): posted_limit_in_target — T-LONG-POSTED-LIMIT-NOT-IN-TARGET (2026-11-08).
+                m["posted_limit_unbound"] = any(x["id"] == "posted_limit_in_target" and x["severity"] == "WARN"
+                                                for x in _inv["findings"])
             except Exception as _inv_err:
                 m["invariants"] = {"error": str(_inv_err)}
                 m["invariant_fail_count"] = 0
                 m["brake_actuator_step"] = False
                 m["accel_tracking_mismatch"] = False
                 m["speed_hold_shortfall"] = False
+                m["posted_limit_unbound"] = False
 
             # Speed owner drift (T-SPEED-OWNER-CONSOLIDATION P2): only meaningful in unified_profile mode
             try:

@@ -342,6 +342,9 @@ class ControlCommand:
     # Outer speed-loop contribution to desired accel (T-LONG-ARC-SPEED-SHORTFALL, 2026-11-07); NaN in legacy_bias mode
     # and on IDM-owned frames.
     longitudinal_speed_loop_accel_mps2: Optional[float] = None
+    # Posted-limit ceiling v_lim(s) at the car's station from the velocity profile (T-LONG-POSTED-LIMIT-NOT-IN-TARGET,
+    # 2026-11-08); NaN when posted_limit_ceiling is off or the track posts none.
+    profile_posted_limit_mps: Optional[float] = None
     # IDM-as-accel-floor (greedy-swimming-naur.md) — pre-emergency min-gate telemetry
     longitudinal_acc_idm_floor_active: Optional[int] = None
     longitudinal_acc_idm_floor_candidate_mps2: Optional[float] = None

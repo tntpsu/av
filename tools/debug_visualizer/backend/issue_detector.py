@@ -3989,9 +3989,9 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
             # sustained |v − target| > 0.1 m/s with the command inside the deadband. One issue per run of ≥ 3 s.
             if 'control/target_speed_final' in f and 'control/speed_owner_binding' in f and 'control/longitudinal_accel_cmd_raw' in f:
                 try:
-                    from tools.longitudinal_delivery import PLANNER_OWNERS, HOLD_ERR_MIN_MPS, HOLD_DEADBAND_MPS2, HOLD_STEADY_TARGET_RATE
+                    from tools.longitudinal_delivery import HOLD_JUDGED_OWNERS, HOLD_ERR_MIN_MPS, HOLD_DEADBAND_MPS2, HOLD_STEADY_TARGET_RATE
                 except ImportError:  # pragma: no cover
-                    from longitudinal_delivery import PLANNER_OWNERS, HOLD_ERR_MIN_MPS, HOLD_DEADBAND_MPS2, HOLD_STEADY_TARGET_RATE  # type: ignore
+                    from longitudinal_delivery import HOLD_JUDGED_OWNERS, HOLD_ERR_MIN_MPS, HOLD_DEADBAND_MPS2, HOLD_STEADY_TARGET_RATE  # type: ignore
                 try:
                     _spd = np.array(f['vehicle/speed'][:num_frames], dtype=float)
                     _tgt = np.array(f['control/target_speed_final'][:num_frames], dtype=float)
@@ -3999,7 +3999,13 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                     _own = np.array([o.decode() if isinstance(o, (bytes, np.bytes_)) else str(o) for o in f['control/speed_owner_binding'][:num_frames]])
                     _accact = np.array(f['vehicle/acc_active'][:num_frames], dtype=float) if 'vehicle/acc_active' in f else np.zeros(len(_spd))
                     _n = min(len(_spd), len(_tgt), len(_cmd), len(_own), len(_accact))
-                    _steady = (np.isin(_own[:_n], PLANNER_OWNERS) & (_spd[:_n] > 1.0) & (_accact[:_n] < 0.5)
+                    # Hold target is min(target, posted limit) — the scorer's quantity (T-LONG-POSTED-LIMIT-NOT-IN-TARGET, 2026-11-08)
+                    if 'vehicle/speed_limit' in f:
+                        _plim = np.array(f['vehicle/speed_limit'][:num_frames], dtype=float)
+                        _nl = min(_n, len(_plim))
+                        _usel = np.isfinite(_plim[:_nl]) & (_plim[:_nl] > 0.1) & (_plim[:_nl] < _tgt[:_nl])
+                        _tgt = _tgt.copy(); _tgt[:_nl] = np.where(_usel, _plim[:_nl], _tgt[:_nl])
+                    _steady = (np.isin(_own[:_n], HOLD_JUDGED_OWNERS) & (_spd[:_n] > 1.0) & (_accact[:_n] < 0.5)   # posted_limit frames: plant-held, not judged
                                & (np.abs(np.gradient(np.nan_to_num(_tgt[:_n]))) < HOLD_STEADY_TARGET_RATE))
                     _err = _spd[:_n] - _tgt[:_n]
                     _bad = _steady & (np.abs(_err) > HOLD_ERR_MIN_MPS) & (np.abs(_cmd[:_n]) < HOLD_DEADBAND_MPS2)
@@ -4030,6 +4036,50 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                             _i += 1
                 except Exception as _hexc:  # report, never hide
                     logger.warning("speed_hold_shortfall detector failed: %r", _hexc)
+
+            # ── Posted limit not in the owner chain (T-LONG-POSTED-LIMIT-NOT-IN-TARGET, 2026-11-08) ──────────────────
+            # target_speed_final above vehicle/speed_limit for ≥ 3 s while planner-owned: the stack commands the config target
+            # and Unity's CarController clamp holds the car at the posted limit (hairpin straights: 12.0 vs 6.71).
+            if 'control/target_speed_final' in f and 'vehicle/speed_limit' in f:
+                try:
+                    from tools.longitudinal_delivery import POSTED_LIMIT_UNBOUND_TOL_MPS as _PL_TOL
+                except ImportError:  # pragma: no cover
+                    from longitudinal_delivery import POSTED_LIMIT_UNBOUND_TOL_MPS as _PL_TOL  # type: ignore
+                try:
+                    _spd = np.array(f['vehicle/speed'][:num_frames], dtype=float)
+                    _tgt = np.array(f['control/target_speed_final'][:num_frames], dtype=float)
+                    _plim = np.array(f['vehicle/speed_limit'][:num_frames], dtype=float)
+                    _accact = np.array(f['vehicle/acc_active'][:num_frames], dtype=float) if 'vehicle/acc_active' in f else np.zeros(len(_spd))
+                    _n = min(len(_spd), len(_tgt), len(_plim), len(_accact))
+                    _bad = ((_spd[:_n] > 1.0) & (_accact[:_n] < 0.5) & np.isfinite(_plim[:_n]) & (_plim[:_n] > 0.1)
+                            & (_tgt[:_n] > _plim[:_n] + _PL_TOL))
+                    _tk = next((k for k in ('vehicle/unity_time', 'vehicle/timestamps') if k in f), None)
+                    _tt = np.array(f[_tk][:_n], dtype=float) if _tk else np.arange(_n) * 0.05
+                    _i = 0
+                    while _i < _n:
+                        if _bad[_i]:
+                            _j = _i
+                            while _j + 1 < _n and _bad[_j + 1]:
+                                _j += 1
+                            if _tt[_j] - _tt[_i] >= 3.0:
+                                _sel = slice(_i, _j + 1)
+                                issues.append({
+                                    "frame": int(_i), "end_frame": int(_j),
+                                    "type": "posted_limit_unbound",
+                                    "severity": "warning",
+                                    "description": (f"target_speed_final {float(np.median(_tgt[_sel])):.1f} m/s sat above the posted limit "
+                                                    f"{float(np.median(_plim[_sel])):.2f} m/s for {_tt[_j] - _tt[_i]:.1f} s — the owner chain did not bind "
+                                                    f"the posted limit; Unity's clamp held the car (speed {float(np.median(_spd[_sel])):.2f}). "
+                                                    f"T-LONG-POSTED-LIMIT-NOT-IN-TARGET."),
+                                    "fields": {"target_median_mps": float(np.median(_tgt[_sel])), "posted_limit_mps": float(np.median(_plim[_sel])),
+                                               "speed_median_mps": float(np.median(_spd[_sel])), "frames": int(_j - _i + 1)},
+                                    "root_cause": "posted_limit_not_in_owner_chain",
+                                })
+                            _i = _j + 1
+                        else:
+                            _i += 1
+                except Exception as _plexc:  # report, never hide
+                    logger.warning("posted_limit_unbound detector failed: %r", _plexc)
 
             # ── Inter-frame extrapolation issues ────────────────────────────────
             if 'control/interframe_active' in f:

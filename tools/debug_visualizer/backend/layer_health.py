@@ -226,7 +226,15 @@ class LayerHealthAnalyzer:
         # pattern names the cause (speed_loop_mode).
         _owner = self._string(f, "control/speed_owner_binding", i)
         _tgt = self._scalar(f, "control/target_speed_final", i, default=float("nan"))
-        if (_owner in ("profile", "planner", "target_limit")
+        _plim = self._scalar(f, "vehicle/speed_limit", i, default=float("nan"))
+        # Posted limit not bound by the owner chain (T-LONG-POSTED-LIMIT-NOT-IN-TARGET, 2026-11-08). Flag only.
+        if (_plim == _plim and _plim > 0.1 and _tgt == _tgt and _tgt > _plim + 0.10
+                and self._scalar(f, "vehicle/speed", i, default=0.0) > 1.0
+                and self._scalar(f, "vehicle/acc_active", i, default=0.0) < 0.5):
+            flags.append("posted_limit_unbound")
+        if _plim == _plim and _plim > 0.1 and _tgt == _tgt and _plim < _tgt:
+            _tgt = _plim                      # the hold target is min(target, posted limit) — the scorer's quantity
+        if (_owner in ("profile", "planner", "target_limit")        # posted_limit frames are plant-held (Unity speedPrevention band), not judged
                 and self._scalar(f, "vehicle/acc_active", i, default=0.0) < 0.5
                 and _tgt == _tgt and _tgt > 0.1
                 and abs(self._scalar(f, "vehicle/speed", i, default=0.0) - _tgt) > 0.10

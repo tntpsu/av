@@ -147,6 +147,16 @@ work on a missing `TESTS.md`.
   90, the legacy bias ran 0.18 m/s above the profile). s_loop still parks −0.07: its R40 speed signal swings ±1.5 m/s² per frame
   and the inner PID brakes on it (T-LONG-INNER-LOOP-ARC-NOISE). Read `analyze_drive_overall.py` §28b "Speed hold" / lint
   `speed_hold_authority` before any speed-utilisation verdict. See architecture.md "Longitudinal outer speed loop".
+- **Posted speed limit in the profile (LANDED 2026-11-08, uncommitted, T-LONG-POSTED-LIMIT-NOT-IN-TARGET):**
+  `trajectory.velocity_profiler.posted_limit_ceiling: true` — the per-segment `speed_limit_mph` from the track YAML is a per-station
+  ceiling in the velocity profile's Pass 1 (the backward pass shapes the approach). Before: the owner chain NEVER bound the posted
+  limit (the governor's `track_speed_limit` argument was the config target, the profile's only ceiling the same number); on
+  hairpin_15's 15 mph straights the stack commanded 12.0 m/s and Unity's `CarController` clamp held the car at 6.63 while the
+  outer loop saturated at +0.6 m/s² and throttle sat on `straight_throttle_cap`. Only hairpin (39 % of frames) and s_loop's
+  25 mph straights are exposed. `false` = kill-switch. Unity's at-car limit is a labelled BACKSTOP (`posted_limit_backstop`);
+  a run where it binds, or where `target_speed_final` sits above `vehicle/speed_limit`, is a chain defect (lint
+  `posted_limit_in_target`), never a throttle-cap or outer-loop tuning item. The hold line / lint measure the hold against
+  min(target, posted limit) — the SpeedCompliance scorer's quantity. See architecture.md "Posted speed limit".
 - **Perception:** Segmentation model active but needs retraining (current checkpoint mislabels car hood as lane). Retraining pipeline ready: `./tools/segmentation/train_pipeline.sh`. See `training/TRAINING_GUIDE.md`.
 
 ---

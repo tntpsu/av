@@ -256,6 +256,9 @@ SPEED_COMPLIANCE_FREE_RATIO: float     = 0.85    # median v/allowed at or above 
 SPEED_COMPLIANCE_PENALTY_PER_PCT: float = 2.0    # pts per 1 % of median shortfall below the free ratio (soft-capped)
 SPEED_COMPLIANCE_PENALTY_CAP: float    = 60.0
 SPEED_COMPLIANCE_UNDER_RATIO: float    = 0.70    # a frame below this fraction of allowed is "under-utilised"
+# `allowed` = min(posted limit, config target). Since 2026-11-08 (T-LONG-POSTED-LIMIT-NOT-IN-TARGET) the controller binds the SAME
+# minimum (velocity profile v_lim(s)); a recording whose target_speed_final sits above vehicle/speed_limit is a legacy-chain file or
+# the kill-switch (trajectory.velocity_profiler.posted_limit_ceiling: false) — lint `posted_limit_in_target` names it.
 SPEED_COMPLIANCE_UNDER_FREE_PCT: float = 10.0    # % of eligible time under that ratio that is free
 SPEED_COMPLIANCE_UNDER_PENALTY_PER_PCT: float = 0.5
 SPEED_COMPLIANCE_UNDER_PENALTY_CAP: float = 40.0

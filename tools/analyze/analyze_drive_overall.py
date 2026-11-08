@@ -1218,15 +1218,29 @@ def _print_speed_owner_section(recording_path):
                 _racc = _np.asarray(_f2['control/reference_accel_mps2'][:], float) if 'control/reference_accel_mps2' in _f2 else None
                 _acc2 = _np.asarray(_f2['vehicle/acc_active'][:], float) if 'vehicle/acc_active' in _f2 else None
                 _sla = _np.asarray(_f2['control/longitudinal_speed_loop_accel_mps2'][:], float) if 'control/longitudinal_speed_loop_accel_mps2' in _f2 else None
+                _plim = _np.asarray(_f2['vehicle/speed_limit'][:], float) if 'vehicle/speed_limit' in _f2 else None
+                _ppl = _np.asarray(_f2['control/profile_posted_limit_mps'][:], float) if 'control/profile_posted_limit_mps' in _f2 else None
                 _lon = _json.loads(_f2['meta/runtime_config_json'][0]).get('control', {}).get('longitudinal', {}) if 'meta/runtime_config_json' in _f2 else {}
             if _own2 is not None and _tsf is not None and _cmd2 is not None:
-                _h = _sha(_v, _tsf, _own2, _cmd2, curvature=_kmap, reference_accel=_racc, acc_active=_acc2)
+                _h = _sha(_v, _tsf, _own2, _cmd2, curvature=_kmap, reference_accel=_racc, acc_active=_acc2, speed_limit=_plim)
                 _mode = _lon.get('speed_loop_mode', 'not in snapshot (pre-2026-11-07 = legacy_bias)')
                 _sl = ''
                 if _sla is not None and _np.isfinite(_sla).any():
                     _sl = f"; outer-loop accel on its frames median {_np.nanmedian(_sla):+.3f} m/s² (p90 |a| {_np.nanpercentile(_np.abs(_sla[_np.isfinite(_sla)]), 90):.3f})"
                 _tag = {'ok': 'OK', 'shortfall': '⚠ SHORTFALL', 'not_exercised': 'n/a', 'absent': 'n/a'}[_h['verdict']]
                 print(f"   Speed hold [{_tag}] (speed_loop_mode {_mode}): {_h['summary']}{_sl}")
+                # Posted limit in the owner chain (T-LONG-POSTED-LIMIT-NOT-IN-TARGET, 2026-11-08)
+                if _plim is not None:
+                    from tools.longitudinal_delivery import posted_limit_unbound as _plu
+                    _pu = _plu(_v, _tsf, _plim, acc_active=_acc2)
+                    _own_s = _np.asarray([o.decode() if isinstance(o, (bytes, _np.bytes_)) else str(o) for o in _own2])
+                    _pl_bound = float(_np.mean(_own_s == 'posted_limit')) if len(_own_s) else 0.0
+                    _bs = float(_np.mean(_own_s == 'posted_limit_backstop')) if len(_own_s) else 0.0
+                    _ptag = {'ok': 'OK', 'unbound': '⚠ UNBOUND (legacy chain: Unity clamp held the car)', 'absent': 'n/a'}[_pu['verdict']]
+                    _ppl_txt = ''
+                    if _ppl is not None and _np.isfinite(_ppl).any():
+                        _ppl_txt = f"; profile v_lim at car median {_np.nanmedian(_ppl):.2f} m/s"
+                    print(f"   Posted limit [{_ptag}]: {_pu['summary']}; owner posted_limit on {100 * _pl_bound:.0f} % of frames, backstop {100 * _bs:.1f} %{_ppl_txt}")
         except Exception as _hex:
             print(f"   Speed hold: unavailable ({_hex!r})")
         if _k is not None and _mv.any():

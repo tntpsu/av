@@ -111,3 +111,57 @@ def test_speed_hold_authority_excludes_acc_owned_and_unsteady_frames():
     assert half["frames"] < 220, half["frames"]                       # only the steady half counts
     assert speed_hold_authority(None, None, None, None)["verdict"] == "absent"
 
+
+# ── posted limit (T-LONG-POSTED-LIMIT-NOT-IN-TARGET, 2026-11-08) ──────────────────────────────────────────────────────
+
+def _hairpin_like(n=600, v_straight=6.63, target=12.0, limit=6.706):
+    """Legacy-chain hairpin straight: target 12.0, posted 6.706, the car at 6.63 on Unity's clamp."""
+    v = np.full(n, v_straight) + 0.01 * np.sin(np.arange(n) * 0.05)
+    tgt = np.full(n, target); lim = np.full(n, limit)
+    own = np.array([b"target_limit"] * n); cmd = np.full(n, 0.54); aa = np.zeros(n)
+    return v, tgt, lim, own, cmd, aa
+
+
+def test_speed_hold_measures_against_min_of_target_and_posted_limit():
+    v, tgt, lim, own, cmd, aa = _hairpin_like()
+    without = ld.speed_hold_authority(v, tgt, own, cmd, acc_active=aa)
+    with_lim = ld.speed_hold_authority(v, tgt, own, cmd, acc_active=aa, speed_limit=lim)
+    assert without["err_median_mps"] < -5.0                                  # the −5.37 the hairpin sample printed
+    assert abs(with_lim["err_median_mps"] + 0.076) < 0.02 and with_lim["verdict"] == "shortfall"   # 6.63 vs 6.706: a real −0.08
+    assert with_lim["limit_bound_frac"] > 0.99 and "posted limit" in with_lim["summary"]
+
+
+def test_speed_hold_ignores_an_absent_zero_or_higher_limit():
+    v, tgt, lim, own, cmd, aa = _hairpin_like(target=6.60, limit=0.0)
+    a = ld.speed_hold_authority(v, tgt, own, cmd, acc_active=aa)
+    b = ld.speed_hold_authority(v, tgt, own, cmd, acc_active=aa, speed_limit=lim)
+    c = ld.speed_hold_authority(v, tgt, own, cmd, acc_active=aa, speed_limit=np.full_like(lim, np.nan))
+    d = ld.speed_hold_authority(v, tgt, own, cmd, acc_active=aa, speed_limit=np.full_like(lim, 29.06))
+    assert a["err_median_mps"] == b["err_median_mps"] == c["err_median_mps"] == d["err_median_mps"]
+    assert d["limit_bound_frac"] == 0.0 and "posted limit" not in d["summary"]
+
+
+def test_posted_limit_unbound_predicate():
+    v, tgt, lim, own, cmd, aa = _hairpin_like()
+    r = ld.posted_limit_unbound(v, tgt, lim, acc_active=aa)
+    assert r["verdict"] == "unbound" and r["frac"] > 0.99 and abs(r["max_excess_mps"] - 5.294) < 0.01
+    ok = ld.posted_limit_unbound(v, np.full_like(tgt, 6.706), lim, acc_active=aa)
+    assert ok["verdict"] == "ok" and ok["frac"] == 0.0
+    assert ld.posted_limit_unbound(v, tgt, lim, acc_active=np.ones_like(aa))["verdict"] == "absent"    # ACC-owned frames do not count
+    assert ld.posted_limit_unbound(v, tgt, None)["verdict"] == "absent"
+    assert "posted_limit" in ld.PLANNER_OWNERS
+
+
+def test_posted_limit_owned_frames_are_reported_as_a_ratio_not_judged():
+    """Unity's CarController attenuates throttle above 0.90 of the posted limit and cuts it above 0.98, so a posted-limit-owned
+    frame holds ~0.975 of the limit whatever the stack commands (T-UNITY-SPEED-PREVENTION-BAND)."""
+    n = 600
+    v = np.full(n, 6.54) + 0.01 * np.sin(np.arange(n) * 0.05); tgt = np.full(n, 6.706); lim = np.full(n, 6.706)
+    own = np.array([b"posted_limit"] * 300 + [b"profile"] * 300); cmd = np.full(n, 0.05); aa = np.zeros(n)
+    v[300:] = 3.95 + 0.01 * np.sin(np.arange(300) * 0.05); tgt[300:] = 3.96; lim[300:] = 5.36
+    r = ld.speed_hold_authority(v, tgt, own, cmd, acc_active=aa, speed_limit=lim)
+    assert r["verdict"] == "ok" and 280 <= r["frames"] <= 300 and 280 <= r["limit_frames"] <= 300, r   # the target step costs a few "steady" frames
+    assert abs(r["err_median_mps"] + 0.01) < 0.01 and "v/limit median 0.97" in r["summary"], r["summary"]
+    only_limit = ld.speed_hold_authority(v[:300], tgt[:300], own[:300], cmd[:300], acc_active=aa[:300], speed_limit=lim[:300])
+    assert only_limit["verdict"] == "not_exercised" and only_limit["limit_frames"] >= 280
+

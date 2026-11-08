@@ -121,3 +121,19 @@ class TestSnapshotWithoutTheKey:
             f["meta/runtime_config_json"][0] = json.dumps({"trajectory": {}})
         assert not [i for i in detect_issues(p).get("issues", []) if i["type"] == "non_owner_limiter_binding"]
         assert TriageEngine(p)._extract_aggregate_metrics()["speed_owner_mode"] == "unknown"
+
+
+class TestPostedLimitOwners:
+    """T-LONG-POSTED-LIMIT-NOT-IN-TARGET (2026-11-08): `posted_limit` is a legitimate unified-mode owner; `posted_limit_backstop`
+    (Unity's at-car limit binding under the profile) is a YAML/Unity disagreement — the lint names it, not this detector."""
+
+    def test_posted_limit_owner_is_not_a_leak(self, tmp_path: Path) -> None:
+        owners = ["profile"] * 100 + ["posted_limit"] * 80 + ["target_limit"] * 20
+        p = _write(tmp_path / "unified_posted.h5", "unified_profile", owners)
+        assert not [i for i in detect_issues(p).get("issues", []) if i["type"] == "non_owner_limiter_binding"]
+        assert TriageEngine(p)._extract_aggregate_metrics()["non_owner_limiter_binding_rate"] == 0.0
+
+    def test_backstop_owner_is_not_counted_as_a_retired_limiter(self, tmp_path: Path) -> None:
+        owners = ["profile"] * 190 + ["posted_limit_backstop"] * 10
+        p = _write(tmp_path / "unified_backstop.h5", "unified_profile", owners)
+        assert not [i for i in detect_issues(p).get("issues", []) if i["type"] == "non_owner_limiter_binding"]

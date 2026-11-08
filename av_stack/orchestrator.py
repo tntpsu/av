@@ -27,7 +27,7 @@ from control.pid_controller import VehicleController
 from control.acc_controller import ACCController, ACCParams
 from control.radar_sensor import ForwardRadarSensor
 from control.speed_governor import build_speed_governor, SpeedGovernorOutput
-from trajectory.velocity_profiler import VelocityProfiler, VelocityProfilerConfig, VelocityProfile
+from trajectory.velocity_profiler import VelocityProfiler, VelocityProfilerConfig, VelocityProfile, posted_limits_from_track_config
 from trajectory.lookahead_profiler import LookaheadProfiler, LookaheadProfilerConfig, LookaheadProfile
 from control.regime_selector import ControlRegime
 from data.recorder import DataRecorder
@@ -1589,6 +1589,9 @@ class AVStack:
         vp_cfg = trajectory_cfg.get('velocity_profiler', {})
         self._velocity_profiler_enabled: bool = bool(vp_cfg.get('enabled', False))
         self._velocity_profiler_shadow_mode: bool = bool(vp_cfg.get('shadow_mode', True))
+        # T-LONG-POSTED-LIMIT-NOT-IN-TARGET (2026-11-08): the posted per-segment limit is a per-station ceiling in the profile
+        # (False = legacy: Unity's CarController clamp supplied compliance while the stack commanded the config target).
+        self._posted_limit_ceiling: bool = bool(vp_cfg.get('posted_limit_ceiling', False))
         # Lookahead profile (pre-computed Ld vs station)
         self._lookahead_profiler = None  # Optional[LookaheadProfiler]
         self._lookahead_profile = None   # Optional[LookaheadProfile]
@@ -1783,20 +1786,27 @@ class AVStack:
                             v_max_mps=float(self.original_target_speed),
                             min_speed_mps=float(gov_cfg_section.get('comfort_governor_min_speed', 3.0)),
                             sample_spacing_m=float(cfg.get('sample_spacing', 1.0)),
+                            posted_limit_ceiling=self._posted_limit_ceiling,
                         )
+                        # Posted per-segment limits (T-LONG-POSTED-LIMIT-NOT-IN-TARGET): same segment walk as `curves`.
+                        posted_limits = posted_limits_from_track_config(cfg)
                         self._velocity_profiler = VelocityProfiler(vp_config)
                         self._velocity_profile = self._velocity_profiler.build_profile(
                             curves=curves,
                             total_length_m=float(distance_cursor),
                             is_loop=self._track_loop,
+                            limits=posted_limits,
                         )
                         self._velocity_profile_base = self._velocity_profile
+                        _vl = self._velocity_profile.v_limit
                         logger.info(
-                            "[VELOCITY_PROFILE] Built profile: %d stations, v_min=%.2f v_max=%.2f a_lat=%.2fg",
+                            "[VELOCITY_PROFILE] Built profile: %d stations, v_min=%.2f v_max=%.2f a_lat=%.2fg posted_limit_ceiling=%s v_lim=[%s]",
                             len(self._velocity_profile.stations_m),
                             float(self._velocity_profile.speeds_mps.min()),
                             float(self._velocity_profile.speeds_mps.max()),
                             a_lat_max_g,
+                            self._posted_limit_ceiling,
+                            (f"{float(_vl.min()):.2f}..{float(_vl.max()):.2f}" if _vl is not None else "off"),
                         )
                     except Exception as exc:
                         logger.warning("[VELOCITY_PROFILE] Failed to build: %s", exc)
@@ -7364,6 +7374,16 @@ class AVStack:
             profile_speed = self._velocity_profiler.lookup_speed(
                 self._velocity_profile, self._track_odometer_m
             )
+        # Posted-limit ceiling at the car's station (NaN when the switch is off or the track posts none).
+        profile_posted_limit = float('nan')
+        if (
+            self._velocity_profiler_enabled
+            and self._velocity_profiler is not None
+            and self._velocity_profile is not None
+        ):
+            profile_posted_limit = self._velocity_profiler.lookup_limit(
+                self._velocity_profile, self._track_odometer_m
+            )
 
         self.last_speed_for_injection = float(current_speed) if isinstance(current_speed, (int, float)) else 0.0
         # --- Speed Governor: single call replaces 12 serial suppression layers ---
@@ -7505,6 +7525,35 @@ class AVStack:
                 curve_intent_speed_guardrail_active = True
                 target_speed_final = adjusted_target_speed
 
+        # Posted-limit BACKSTOP (T-LONG-POSTED-LIMIT-NOT-IN-TARGET, 2026-11-08): the profile owns the posted limit from the
+        # track YAML; Unity's at-car posted limit is only a safety net for a YAML/Unity disagreement. Expected to bind on
+        # 0 % of frames — lint `posted_limit_in_target` WARNs when it does.
+        posted_limit_backstop_bound = False
+        if self._posted_limit_ceiling and isinstance(speed_limit, (int, float)) and float(speed_limit) > 0.0:
+            if float(target_speed_final) > float(speed_limit) + 0.05:
+                posted_limit_backstop_bound = True
+            target_speed_final = min(float(target_speed_final), float(speed_limit))
+            adjusted_target_speed = min(float(adjusted_target_speed), float(speed_limit))
+        _active_lim = gov_output.active_limiter if gov_output.active_limiter not in (None, '', 'none') else None
+        if posted_limit_backstop_bound:
+            speed_owner_binding = 'posted_limit_backstop'
+        elif curve_intent_speed_guardrail_active:
+            speed_owner_binding = 'guardrail'
+        elif (
+            _active_lim == 'profile'
+            and np.isfinite(profile_posted_limit)
+            and profile_speed is not None
+            and abs(float(profile_speed) - float(profile_posted_limit)) <= 0.01
+            and float(profile_posted_limit) < float(self.original_target_speed) - 0.01
+        ):
+            speed_owner_binding = 'posted_limit'       # the profile's value IS the posted ceiling here (equality), not a curvature speed
+        elif _active_lim is not None:
+            speed_owner_binding = _active_lim
+        elif gov_output.planned_speed is not None and float(gov_output.planned_speed) < float(gov_output.target_speed) - 0.05:
+            speed_owner_binding = 'planner_ramp'
+        else:
+            speed_owner_binding = 'target_limit'
+
         # Telemetry compatibility: legacy variables for HDF5 recording
         curve_speed_limit = gov_output.comfort_speed if gov_output.comfort_speed < 1e6 else None
         curve_preview_speed_limit = gov_output.preview_speed
@@ -7591,11 +7640,9 @@ class AVStack:
             'curve_cap_shadow_mode': bool(self.speed_governor.config.curve_cap_shadow_mode),
             'speed_governor_active_limiter_code': gov_output.active_limiter_code,
             # Speed owner binding this frame (T-SPEED-OWNER-CONSOLIDATION P2): which term set target_speed_final.
-            'speed_owner_binding': (
-                'guardrail' if curve_intent_speed_guardrail_active
-                else (gov_output.active_limiter if gov_output.active_limiter not in (None, '', 'none')
-                      else ('planner_ramp' if (gov_output.planned_speed is not None and float(gov_output.planned_speed) < float(gov_output.target_speed) - 0.05)
-                            else 'target_limit'))),
+            'speed_owner_binding': speed_owner_binding,
+            'profile_posted_limit_mps': float(profile_posted_limit),
+            'posted_limit_backstop_bound': bool(posted_limit_backstop_bound),
             'speed_owner_mode': str(self.trajectory_config.get('speed_owner_mode', 'legacy_chain')),
             'speed_governor_cap_tracking_active': gov_output.cap_tracking_active,
             'speed_governor_cap_tracking_error_mps': gov_output.cap_tracking_error_mps,
@@ -8822,6 +8869,7 @@ class AVStack:
                 control_command['target_speed_ramp_active'] = target_speed_ramp_active
                 control_command['speed_governor_active_limiter'] = gov_output.active_limiter
                 control_command['speed_owner_binding'] = str(gov.get('speed_owner_binding', 'none') or 'none')   # T-SPEED-OWNER-CONSOLIDATION P2
+                control_command['profile_posted_limit_mps'] = float(gov.get('profile_posted_limit_mps', np.nan))   # T-LONG-POSTED-LIMIT-NOT-IN-TARGET
                 control_command['speed_governor_active_limiter_code'] = (
                     speed_governor_active_limiter_code
                 )
@@ -11788,6 +11836,7 @@ class AVStack:
             longitudinal_accel_cmd_raw=control_command.get('longitudinal_accel_cmd_raw'),
             longitudinal_accel_tracking_measured_mps2=control_command.get('longitudinal_accel_tracking_measured_mps2'),
             longitudinal_speed_loop_accel_mps2=control_command.get('longitudinal_speed_loop_accel_mps2'),
+            profile_posted_limit_mps=control_command.get('profile_posted_limit_mps'),
             longitudinal_accel_cmd_smoothed=control_command.get(
                 'longitudinal_accel_cmd_smoothed'
             ),

@@ -802,3 +802,37 @@ def test_detects_speed_hold_shortfall_on_planner_owned_steady_frames(tmp_path: P
     acc = tmp_path / "hold_acc.h5"; write(acc, err=-0.13, acc=True, cmd=0.0)                 # ACC owns the speed
     assert not [i for i in detect_issues(acc).get("issues", []) if i.get("type") == "speed_hold_shortfall"]
 
+
+def test_detects_posted_limit_unbound_and_measures_hold_against_the_limit(tmp_path: Path) -> None:
+    """T-LONG-POSTED-LIMIT-NOT-IN-TARGET (2026-11-08): a legacy hairpin straight (target 12.0, posted 6.706, car 6.63 on Unity's clamp)
+    is one `posted_limit_unbound` run; the speed_hold_shortfall detector measures against min(target, limit) so the 5.4 m/s "error"
+    does not become a hold issue, and a run whose target equals the posted limit is silent."""
+    def write(path: Path, target: float, limit: float) -> None:
+        n = 400; dt = 0.05
+        t = np.arange(n) * dt
+        v = (6.63 + 0.01 * np.sin(t)).astype(np.float32)
+        with h5py.File(path, "w") as f:
+            f.create_dataset("vehicle/timestamps", data=t)
+            f.create_dataset("vehicle/unity_time", data=t)
+            f.create_dataset("vehicle/speed", data=v)
+            f.create_dataset("vehicle/speed_limit", data=np.full(n, limit, dtype=np.float32))
+            f.create_dataset("vehicle/acc_active", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/target_speed_final", data=np.full(n, target, dtype=np.float32))
+            f.create_dataset("control/speed_owner_binding", data=np.array([b"target_limit"] * n))
+            f.create_dataset("control/longitudinal_accel_cmd_raw", data=np.full(n, 0.54, dtype=np.float32))
+            f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/lateral_error", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/throttle", data=np.full(n, 0.45, dtype=np.float32))
+            f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("perception/confidence", data=np.ones(n, dtype=np.float32))
+            f.create_dataset("perception/num_lanes_detected", data=np.full(n, 2, dtype=np.int8))
+            f.create_dataset("perception/left_lane_line_x", data=np.zeros(n, dtype=np.float32))
+
+    legacy = tmp_path / "posted_legacy.h5"; write(legacy, target=12.0, limit=6.706)
+    issues = detect_issues(legacy).get("issues", [])
+    unbound = [i for i in issues if i.get("type") == "posted_limit_unbound"]
+    assert len(unbound) == 1 and unbound[0]["root_cause"] == "posted_limit_not_in_owner_chain", unbound
+    assert abs(unbound[0]["fields"]["posted_limit_mps"] - 6.706) < 0.01 and unbound[0]["fields"]["target_median_mps"] == 12.0
+    assert not [i for i in issues if i.get("type") == "speed_hold_shortfall"]       # the command is outside the deadband anyway
+    bound = tmp_path / "posted_bound.h5"; write(bound, target=6.706, limit=6.706)
+    assert not [i for i in detect_issues(bound).get("issues", []) if i.get("type") == "posted_limit_unbound"]

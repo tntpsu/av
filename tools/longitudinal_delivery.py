@@ -56,7 +56,12 @@ HOLD_MIN_FRAMES = 40
 HOLD_STEADY_KAPPA_RATE = 0.0005            # |dκ/frame| below this the curvature is steady (not entry/exit)
 HOLD_STEADY_TARGET_RATE = 0.02             # |d target_speed_final / frame| (m/s) below this the target is steady (not the launch ramp)
 HOLD_MIN_SPEED_MPS = 1.0
-PLANNER_OWNERS = ("profile", "planner", "target_limit")   # speed_owner_binding labels the governor owns (ACC frames excluded via acc_active)
+PLANNER_OWNERS = ("profile", "planner", "target_limit", "posted_limit")   # speed_owner_binding labels the governor owns (ACC frames excluded via acc_active); posted_limit since 2026-11-08
+HOLD_JUDGED_OWNERS = ("profile", "planner", "target_limit")   # owners whose hold error is JUDGED; posted_limit frames are reported as v/limit (the Unity plant holds
+                                                                # 0.90–0.98 of a posted limit by its own speedPrevention band — T-UNITY-SPEED-PREVENTION-BAND)
+POSTED_LIMIT_BACKSTOP_WARN_FRAC = 0.05     # runtime backstop binding above this = YAML/Unity disagreement; 1–2 % is odometer offset at segment boundaries
+POSTED_LIMIT_UNBOUND_TOL_MPS = 0.10        # target_speed_final above vehicle/speed_limit by more than this = the owner chain did not bind the posted limit
+POSTED_LIMIT_UNBOUND_WARN_FRAC = 0.02      # fraction of moving frames; the legacy chain reads 0.39 on hairpin_15, 0.00 everywhere else
 
 
 def _f(a) -> Optional[np.ndarray]:
@@ -194,7 +199,7 @@ def format_text(delivery: Dict, measurement: Optional[Dict] = None) -> str:
     return "\n".join(x for x in lines if x)
 
 
-def speed_hold_authority(speed, target_final, owner, accel_cmd_raw, *, curvature=None, reference_accel=None, acc_active=None,
+def speed_hold_authority(speed, target_final, owner, accel_cmd_raw, *, curvature=None, reference_accel=None, acc_active=None, speed_limit=None,
                          deadband: float = HOLD_DEADBAND_MPS2, err_min: float = HOLD_ERR_MIN_MPS,
                          min_frames: int = HOLD_MIN_FRAMES) -> Dict:
     """Speed-hold contract on planner-owned steady frames (T-LONG-ARC-SPEED-SHORTFALL, 2026-11-07).
@@ -204,10 +209,21 @@ def speed_hold_authority(speed, target_final, owner, accel_cmd_raw, *, curvature
     Returns median / p10 of v − target, the dead-zone fraction (frames > err_min off target whose command sits inside
     the deadband — reported, not judged) and a verdict: 'ok', 'shortfall' (|median| > HOLD_ERR_OK_MPS),
     'not_exercised' (< min_frames) or 'absent' (fields missing).
-    The legacy stack read median −0.09 … −0.13 / dead-zone 0.5+ on s_loop's R40 arcs; closed_pi holds ±0.05 on the harness."""
+    The legacy stack read median −0.09 … −0.13 / dead-zone 0.5+ on s_loop's R40 arcs; closed_pi holds ±0.05 on the harness.
+    `speed_limit` (vehicle/speed_limit, 2026-11-08): the hold target is min(target_final, posted limit) — the same quantity the
+    SpeedCompliance scorer uses. Before T-LONG-POSTED-LIMIT-NOT-IN-TARGET the owner chain never bound the posted limit, so a
+    legacy hairpin recording reads target 12.0 on straights posted at 6.71 and Unity's clamp holds the car there (p10 −5.37 without
+    the min)."""
     v = _f(speed); tgt = _f(target_final); cmd = _f(accel_cmd_raw)
     if v is None or tgt is None or owner is None or cmd is None:
         return {"verdict": "absent", "frames": 0, "summary": "speed / target_speed_final / speed_owner_binding / accel_cmd_raw missing"}
+    lim = _f(speed_limit)
+    limit_bound_frac = 0.0
+    if lim is not None and len(lim) >= len(tgt):
+        lim = lim[:len(tgt)]
+        _use = np.isfinite(lim) & (lim > 0.1) & (lim < tgt - 1e-6)
+        limit_bound_frac = float(np.mean(_use)) if len(_use) else 0.0
+        tgt = np.where(_use, lim, tgt)
     own = np.asarray([o.decode() if isinstance(o, (bytes, np.bytes_)) else str(o) for o in np.asarray(owner).reshape(-1)])
     n = min(len(v), len(tgt), len(own), len(cmd))
     v, tgt, own, cmd = v[:n], tgt[:n], own[:n], cmd[:n]
@@ -225,9 +241,18 @@ def speed_hold_authority(speed, target_final, owner, accel_cmd_raw, *, curvature
     if ra is not None and len(ra) >= n:
         ra = ra[:n]
         steady &= ~np.isfinite(ra) | (np.abs(np.nan_to_num(ra)) < HOLD_REF_ACCEL_MAX_MPS2)
+    # posted-limit-owned frames are reported, not judged: the Unity plant attenuates throttle above 0.90 of the posted limit and cuts
+    # it above 0.98 (CarController speedPrevention*), so the stack cannot hold the last ~2.5 % however correct its command is.
+    limit_owned = steady & (own == "posted_limit")
+    limit_txt = ""
+    if int(limit_owned.sum()) >= min_frames:
+        ratio = v[limit_owned] / np.where(tgt[limit_owned] > 0.1, tgt[limit_owned], np.nan)
+        limit_txt = (f"; posted-limit-owned frames {int(limit_owned.sum())}: v/limit median {np.nanmedian(ratio):.3f} "
+                     f"(p10 {np.nanpercentile(ratio, 10):.3f}; reported, not judged — Unity holds 0.90–0.98 of a posted limit)")
+    steady &= ~limit_owned
     if int(steady.sum()) < min_frames:
-        return {"verdict": "not_exercised", "frames": int(steady.sum()),
-                "summary": f"only {int(steady.sum())} planner-owned steady frames (need {min_frames})"}
+        return {"verdict": "not_exercised", "frames": int(steady.sum()), "limit_frames": int(limit_owned.sum()),
+                "summary": f"only {int(steady.sum())} judged planner-owned steady frames (need {min_frames}){limit_txt}"}
     err = v[steady] - tgt[steady]
     off = np.abs(err) > err_min
     dead = off & (np.abs(cmd[steady]) < deadband)
@@ -238,10 +263,39 @@ def speed_hold_authority(speed, target_final, owner, accel_cmd_raw, *, curvature
     # measurement decides the sign), so a per-frame authority test misreads a working loop (11-07 Phase G: hwy −0.04 median
     # with 68 % "dead" frames). The legacy stack is identified by the median (−0.08 … −0.25) and by the fraction anyway.
     shortfall = abs(med) > HOLD_ERR_OK_MPS
-    summary = (f"planner-owned steady frames {int(steady.sum())}: v − target median {med:+.2f} m/s (p10 {p10:+.2f}); "
+    _tgt_name = "target" if limit_bound_frac < 0.01 else f"min(target, posted limit; limit lower on {100 * limit_bound_frac:.0f} % of frames)"
+    summary = (f"planner-owned steady frames {int(steady.sum())}: v − {_tgt_name} median {med:+.2f} m/s (p10 {p10:+.2f}); "
                f"{100 * off.mean():.0f} % of them > {err_min:.2f} m/s off target, {100 * dead_frac:.0f} % of those with the "
-               f"command inside the {deadband:.2f} m/s² deadband")
+               f"command inside the {deadband:.2f} m/s² deadband{limit_txt}")
     return {"verdict": "shortfall" if shortfall else "ok", "frames": int(steady.sum()), "err_median_mps": med, "err_p10_mps": p10,
-            "off_target_frac": float(off.mean()), "dead_zone_frac": dead_frac, "summary": summary,
+            "off_target_frac": float(off.mean()), "dead_zone_frac": dead_frac, "limit_bound_frac": limit_bound_frac,
+            "limit_frames": int(limit_owned.sum()), "summary": summary,
             "ok": {"err_median_abs_max": HOLD_ERR_OK_MPS, "dead_zone_frac_max": HOLD_DEAD_ZONE_FRAC_OK}}
+
+
+def posted_limit_unbound(speed, target_final, speed_limit, *, acc_active=None, tol: float = POSTED_LIMIT_UNBOUND_TOL_MPS,
+                         min_speed: float = HOLD_MIN_SPEED_MPS) -> Dict:
+    """Fraction of moving, non-ACC frames whose target_speed_final exceeds the posted limit (vehicle/speed_limit) by > tol
+    (T-LONG-POSTED-LIMIT-NOT-IN-TARGET, 2026-11-08). The owner chain must bind min(config target, posted limit); when it does
+    not, Unity's CarController clamp supplies the compliance while the stack saturates against it (hairpin straights: target 12.0,
+    posted 6.71, throttle pinned at the 0.45 cap, outer loop at +0.6 m/s²). Returns {'verdict': 'ok' | 'unbound' | 'absent',
+    'frac', 'frames', 'max_excess_mps', 'summary'}; the WARN threshold is POSTED_LIMIT_UNBOUND_WARN_FRAC."""
+    v = _f(speed); tgt = _f(target_final); lim = _f(speed_limit)
+    if v is None or tgt is None or lim is None:
+        return {"verdict": "absent", "frac": 0.0, "frames": 0, "summary": "speed / target_speed_final / speed_limit missing"}
+    n = min(len(v), len(tgt), len(lim)); v, tgt, lim = v[:n], tgt[:n], lim[:n]
+    moving = (v > min_speed) & np.isfinite(tgt) & np.isfinite(lim) & (lim > 0.1)
+    aa = _f(acc_active)
+    if aa is not None and len(aa) >= n:
+        moving &= ~(aa[:n] > 0.5)
+    if int(moving.sum()) < HOLD_MIN_FRAMES:
+        return {"verdict": "absent", "frac": 0.0, "frames": int(moving.sum()), "summary": f"only {int(moving.sum())} moving planner frames"}
+    excess = tgt[moving] - lim[moving]
+    over = excess > tol
+    frac = float(over.mean())
+    verdict = "unbound" if frac > POSTED_LIMIT_UNBOUND_WARN_FRAC else "ok"
+    summary = (f"target_speed_final above the posted limit by > {tol:.2f} m/s on {100 * frac:.0f} % of {int(moving.sum())} moving frames"
+               + (f" (max excess {float(excess.max()):+.2f} m/s)" if over.any() else ""))
+    return {"verdict": verdict, "frac": frac, "frames": int(moving.sum()), "max_excess_mps": float(excess.max()) if len(excess) else 0.0,
+            "summary": summary}
 

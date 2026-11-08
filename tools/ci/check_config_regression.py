@@ -63,6 +63,7 @@ SCORING_CRITICAL_PARAMS: dict[str, str] = {
     "speed_loop_max_mps2": "longitudinal_control",
     "accel_tracking_measured_accel_source": "longitudinal_control",
     "measured_jerk_cap_enabled": "longitudinal_control",
+    "posted_limit_ceiling": "longitudinal_control",
     # Comfort thresholds
     "accel_limit": "comfort",
     "jerk_limit": "comfort",

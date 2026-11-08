@@ -13,6 +13,7 @@ from trajectory.velocity_profiler import (
     VelocityProfile,
     VelocityProfiler,
     VelocityProfilerConfig,
+    posted_limits_from_track_config,
 )
 
 # ---------------------------------------------------------------------------
@@ -433,3 +434,106 @@ class TestPerformance:
 
         assert elapsed_ms < 20.0, f"build_profile took {elapsed_ms:.1f}ms (limit 20ms)"
         assert len(profile.stations_m) > 4000, f"Expected >4000 samples, got {len(profile.stations_m)}"
+
+
+# ---------------------------------------------------------------------------
+# Posted-limit ceiling (T-LONG-POSTED-LIMIT-NOT-IN-TARGET, 2026-11-08)
+# ---------------------------------------------------------------------------
+
+_HAIRPIN_YAML = {
+    "speed_limit_mph": 15.0,
+    "segments": [
+        {"type": "straight", "length": 80},
+        {"type": "arc", "radius": 20, "angle_deg": 90, "direction": "left", "speed_limit_mph": 12.0},
+        {"type": "arc", "radius": 15, "angle_deg": 120, "direction": "right", "speed_limit_mph": 8.0},
+        {"type": "straight", "length": 120},
+    ],
+}
+
+
+def _curves_like_orchestrator(cfg: dict) -> tuple[list[dict], float]:
+    cur = 0.0; curves = []
+    for seg in cfg["segments"]:
+        if seg.get("type") == "arc":
+            L = abs(seg["radius"]) * math.radians(abs(seg.get("angle_deg", 0)))
+            curves.append({"start_m": cur, "end_m": cur + L, "curvature_abs": 1.0 / abs(seg["radius"]), "direction_sign": 1.0})
+        else:
+            L = float(seg.get("length", 0))
+        cur += L
+    return curves, cur
+
+
+class TestPostedLimitCeiling:
+    def test_parser_walks_segments_like_the_curves_loader(self):
+        lim = posted_limits_from_track_config(_HAIRPIN_YAML)
+        curves, total = _curves_like_orchestrator(_HAIRPIN_YAML)
+        assert [round(l["v_limit_mps"], 3) for l in lim] == [round(15 * 0.44704, 3), round(12 * 0.44704, 3), round(8 * 0.44704, 3), round(15 * 0.44704, 3)]
+        assert abs(lim[1]["start_m"] - curves[0]["start_m"]) < 1e-9 and abs(lim[2]["end_m"] - curves[1]["end_m"]) < 1e-9
+        assert abs(lim[-1]["end_m"] - total) < 1e-9
+        assert posted_limits_from_track_config({"segments": [{"type": "straight", "length": 50}]}) == []   # no limit anywhere
+
+    def test_straights_are_capped_at_the_posted_limit_and_arcs_are_untouched(self):
+        curves, total = _curves_like_orchestrator(_HAIRPIN_YAML)
+        lim = posted_limits_from_track_config(_HAIRPIN_YAML)
+        base = dict(a_lat_max_mps2=0.08 * G, v_max_mps=12.0)
+        p0 = VelocityProfiler(_default_config(**base)).build_profile(curves, total, False)
+        p1 = VelocityProfiler(_default_config(posted_limit_ceiling=True, **base)).build_profile(curves, total, False, limits=lim)
+        on_arc = p1.kappa_abs > 0.02
+        assert np.allclose(p0.speeds_mps[on_arc], p1.speeds_mps[on_arc])          # profile 3.96 / 3.43 < posted 5.36 / 3.58
+        assert p1.speeds_mps.max() == pytest.approx(15 * 0.44704, abs=1e-6)       # 6.706, never 12
+        assert p0.speeds_mps.max() == pytest.approx(12.0, abs=1e-6)
+        assert p1.v_limit is not None and p0.v_limit is None
+
+    def test_kill_switch_off_is_bit_identical_even_with_limits(self):
+        curves, total = _curves_like_orchestrator(_HAIRPIN_YAML)
+        lim = posted_limits_from_track_config(_HAIRPIN_YAML)
+        p0 = VelocityProfiler(_default_config()).build_profile(curves, total, False)
+        p1 = VelocityProfiler(_default_config(posted_limit_ceiling=False)).build_profile(curves, total, False, limits=lim)
+        assert np.array_equal(p0.speeds_mps, p1.speeds_mps) and p1.v_limit is None
+
+    def test_approach_to_a_lower_posted_segment_obeys_the_brake_limit(self):
+        """Straight posted 25 mph into a straight posted 10 mph: the backward pass brakes at a_lon_brake, so v² − v_lim² ≤ 2·a·d."""
+        cfg = {"speed_limit_mph": 25.0, "segments": [{"type": "straight", "length": 150}, {"type": "straight", "length": 100, "speed_limit_mph": 10.0}]}
+        lim = posted_limits_from_track_config(cfg)
+        prof = VelocityProfiler(_default_config(posted_limit_ceiling=True, v_max_mps=12.0, a_lon_brake_mps2=1.8)).build_profile([], 250.0, False, limits=lim)
+        v_lim = 10 * 0.44704
+        s = prof.stations_m; v = prof.speeds_mps
+        assert v[s >= 150.0].max() == pytest.approx(v_lim, abs=1e-6)
+        before = (s < 150.0)
+        d = 150.0 - s[before]
+        assert np.all(v[before] ** 2 - v_lim ** 2 <= 2 * 1.8 * d + 1e-6)
+        assert v[s < 60.0].max() == pytest.approx(25 * 0.44704, abs=1e-6)          # far from the drop the 25 mph ceiling holds
+
+    def test_lookup_limit_is_a_step_and_loops(self):
+        cfg = {"speed_limit_mph": 25.0, "segments": [{"type": "straight", "length": 100}, {"type": "straight", "length": 100, "speed_limit_mph": 10.0}]}
+        lim = posted_limits_from_track_config(cfg)
+        pr = VelocityProfiler(_default_config(posted_limit_ceiling=True))
+        prof = pr.build_profile([], 200.0, True, limits=lim)
+        assert pr.lookup_limit(prof, 50.0) == pytest.approx(25 * 0.44704, abs=1e-6)
+        assert pr.lookup_limit(prof, 150.0) == pytest.approx(10 * 0.44704, abs=1e-6)
+        assert pr.lookup_limit(prof, 250.0) == pytest.approx(25 * 0.44704, abs=1e-6)   # wraps
+        assert math.isnan(pr.lookup_limit(pr.build_profile([], 200.0, True), 50.0))
+        constrained = pr.rebuild_with_constraint(prof, 20.0, 3.0)
+        assert constrained.v_limit is not None and np.array_equal(constrained.v_limit, prof.v_limit)
+
+    @pytest.mark.parametrize("track", ["hill_highway", "highway_65", "mixed_radius", "sweeping_highway"])
+    def test_real_tracks_whose_posted_limits_exceed_the_profile_are_unchanged(self, track):
+        """Cross-track guardrail: only hairpin_15 (15 / 12 / 8 mph) and s_loop (25 mph straights) post below the 0.08 g profile."""
+        import yaml
+        from pathlib import Path
+        cfg = yaml.safe_load((Path(__file__).resolve().parents[1] / "tracks" / f"{track}.yml").read_text())
+        curves, total = _curves_like_orchestrator(cfg)
+        lim = posted_limits_from_track_config(cfg)
+        base = dict(a_lat_max_mps2=0.08 * G, v_max_mps=12.0, sample_spacing_m=float(cfg.get("sample_spacing", 1.0)))
+        p0 = VelocityProfiler(_default_config(**base)).build_profile(curves, total, bool(cfg.get("loop", True)))
+        p1 = VelocityProfiler(_default_config(posted_limit_ceiling=True, **base)).build_profile(curves, total, bool(cfg.get("loop", True)), limits=lim)
+        assert np.array_equal(p0.speeds_mps, p1.speeds_mps), track
+
+    def test_hairpin_yaml_straights_drop_to_the_posted_limit(self):
+        import yaml
+        from pathlib import Path
+        cfg = yaml.safe_load((Path(__file__).resolve().parents[1] / "tracks" / "hairpin_15.yml").read_text())
+        curves, total = _curves_like_orchestrator(cfg)
+        p1 = VelocityProfiler(_default_config(posted_limit_ceiling=True, a_lat_max_mps2=0.08 * G)).build_profile(
+            curves, total, bool(cfg.get("loop", True)), limits=posted_limits_from_track_config(cfg))
+        assert p1.speeds_mps.max() == pytest.approx(15 * 0.44704, abs=1e-6)

@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-07 (Longitudinal outer speed loop — the cascade's missing layer, T-LONG-ARC-SPEED-SHORTFALL; 11-05: Longitudinal inner loop — one acceleration estimate, measured-jerk cap retired; 11-04: Longitudinal actuator contract — Unity brake as a deceleration request; 11-03: LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
+**Last updated:** 2026-11-08 (Posted speed limit — a per-station ceiling in the profile, T-LONG-POSTED-LIMIT-NOT-IN-TARGET; 11-07: Longitudinal outer speed loop — the cascade's missing layer, T-LONG-ARC-SPEED-SHORTFALL; 11-05: Longitudinal inner loop — one acceleration estimate, measured-jerk cap retired; 11-04: Longitudinal actuator contract — Unity brake as a deceleration request; 11-03: LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
 
 ---
 
@@ -704,6 +704,39 @@ Contract: `invariant_lint.check_speed_hold_authority` (WARN), `tools/longitudina
 The planner stays a reference shaper: feedback lives in the controller; do not re-enable the planner's dormant
 `speed_error_gain` or lower `sync_speed_threshold` to "help" (two closing loops on one error = the proxy stack again).
 
+## Posted speed limit — a per-station ceiling in the profile (2026-11-08, T-LONG-POSTED-LIMIT-NOT-IN-TARGET)
+
+**Defect.** The track YAML posts a speed limit per segment (`speed_limit_mph`; hairpin_15: 15 mph straights, 12 mph R20,
+8 mph R15). Unity reports it at the car (`vehicle/speed_limit`, with previews) and clamps the car to it (`CarController`:
+throttle ×0.15 above 90 % of the limit, cut above 98 %, hard velocity clamp after the physics step). The stack RECORDED it
+and never used it: `_pf_run_speed_governor` passed `original_target_speed` as the governor's `track_speed_limit`, the
+profile's only ceiling was `v_max_mps = original_target_speed`, the curves loader dropped `speed_limit_mph`, and
+`_apply_speed_limits` / the `speed_limit_preview_*` chain had no caller since the 10-18 consolidation. The owner label
+`target_limit` means "config target". On hairpin's straights the stack therefore commanded 12.0 m/s, the outer speed loop
+saturated at +0.6 m/s², throttle sat on `straight_throttle_cap` 0.45 and Unity held the car at 6.63 — since the track
+existed (11-05: same speed on throttle 0.30). The SpeedCompliance scorer uses min(limit, target) and read 100, so nothing
+flagged it until the §28b hold line printed a −5.37 m/s p10 on the first independent closed_pi sample.
+
+**Fix.** `posted_limits_from_track_config(cfg)` (trajectory/velocity_profiler.py) walks the segments exactly like the
+curves loader into `[{start_m, end_m, v_limit_mps}]`; `build_profile(..., limits=)` applies v_lim(s) as a Pass 1 ceiling
+(`v = min(v_curv, v_lim(s))`) when `trajectory.velocity_profiler.posted_limit_ceiling` is true (dataclass default False =
+legacy, bit-exact), and the existing backward/forward passes shape the approach to a lower posted segment at
+`a_lon_brake_mps2` — the job the retired preview chain approximated with a decel constant and hold frames. Arcs are
+untouched wherever the curvature speed is below the posted limit (every arc on every track today). Per frame the orchestrator
+records `control/profile_posted_limit_mps` (`lookup_limit`, a step), labels the owner `posted_limit` when the profile's value
+IS the posted ceiling, and keeps Unity's at-car limit as a labelled runtime BACKSTOP (`posted_limit_backstop`, expected on
+0 % of frames; lint `posted_limit_in_target` WARNs when it binds = the YAML and Unity disagree on a segment).
+
+**Exposure.** Only hairpin_15 (39 % of frames) and s_loop's 25 mph straights (~2 %) post below the 12 m/s target; hill,
+highway, mixed, sweeping and every ACC scenario are bit-identical (`TestPostedLimitCeiling` pins the four unchanged tracks).
+
+**Diagnostics.** `tools/longitudinal_delivery.posted_limit_unbound`; lint `posted_limit_in_target` (WARN; SKIP on legacy
+snapshots); analyze §28b "Posted limit"; issue `posted_limit_unbound` → triage `posted_limit_not_in_owner_chain` (control);
+layer flag `posted_limit_unbound`. `speed_hold_authority` measures against min(target, posted limit) everywhere — the scorer's
+quantity. Rule: a car that reaches the posted limit on Unity's clamp is a chain defect, never a throttle-cap or outer-loop
+tuning item. Retired proxies of the same quantity, listed for T-LONG-SPEED-PROXY-RETIRE: `speed_limit_preview_*` (8 keys),
+`speed_limit_slew_rate*` (3), `min_speed_limit_ratio`, `min_speed_floor`, `_apply_speed_limits`.
+
 ## Speed owner (2026-10-18, T-SPEED-OWNER-CONSOLIDATION P2)
 
 One quantity — the curve speed from a lateral-acceleration budget — was approximated by six budgets and a chain of
@@ -717,8 +750,9 @@ comfort / curve_cap 0 %.
 `unified_profile` `SpeedGovernor.compute_target_speed` short-circuits comfort, preview, horizon and curve cap, the
 orchestrator skips the curve-intent guardrail, and the planner bias is 0; the velocity profile
 (`trajectory/velocity_profiler.py`, 3-pass v(s) from the track geometry, ONE budget `trajectory.lateral_accel_budget_g`),
-the posted limit, the planner's jerk-limited ramp, ACC (`rebuild_with_constraint`) and the feasibility backstop are the
-only owners. Recorded per frame: `control/speed_owner_binding` ∈ {profile, target_limit, planner, acc, feasibility_backstop,
+the posted limit (in the profile since 2026-11-08 — see "Posted speed limit" below; before that this sentence was wrong: the
+governor's `track_speed_limit` argument carried the config target and nothing bound the posted limit), the planner's
+jerk-limited ramp, ACC (`rebuild_with_constraint`) and the feasibility backstop are the only owners. Recorded per frame: `control/speed_owner_binding` ∈ {profile, target_limit, planner, acc, feasibility_backstop,
 guardrail, comfort, preview, horizon, curve_cap}; the runtime snapshot carries `trajectory.lateral_accel_budget_g` and
 `speed_owner_mode`. Diagnostics: issue `non_owner_limiter_binding`, triage pattern of the same name, layer-health flag
 (all three read the mode from the recording's snapshot, legacy recordings are never flagged);

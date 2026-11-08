@@ -1,8 +1,28 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-08 12:15 (Night-78 readout + independent hairpin/hill/G1/H2 samples on d1f5567, EQ-bias confirmed live; T-LONG-ARC-SPEED-SHORTFALL committed d1f5567 — outer speed loop closed_pi, hairpin SpeedCompliance 100 / Trajectory 90.6, s_loop blocked by inner-loop arc noise; nightly cadence: both sweeps gained a fresh-run budget that fires on a green pool — post-commit-stale PASS + rolling coverage; lateral wrapper gained the Unity pre-flight; independent post-559f68f sample recorded 14:33; 11-05: T-ACC-G2-APPROACH-AUTHORITY-UNMASKED landed — inner-loop measurement + measured-jerk cap, G2 TTC 2.3 ×3; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION landed + A/B'd, G2 margin unmasked; harness brake-map reproducer; /diagnose h6: Unity brake bang-bang below 9 m/s → T-ACC-BRAKE-ACTUATOR-SATURATION; MCAP export done, Foxglove layout committed; 11-03: where-every-track-stands readout + suite history ledger (T-SUITE-HISTORY, 110 rows); PhilViz recording invariant lint — invariant_lint.py, 31 tests, fires on the 10-05 goldens; frame/clock parity — scoring_frames.py, 27-test parity suite; nightly outage + wrapper guards; fresh lateral re-seed, no regression; 10-22: ACC reject/free-flow evidence contract; 10-18: speed-owner consolidation P2 PROMOTED at 0.08 g, staircase stopped at 0.12 g)
+**Last updated:** 2026-11-08 14:00 (T-LONG-POSTED-LIMIT-NOT-IN-TARGET landed uncommitted — posted limit in the profile, Unity speed-prevention band found → T-UNITY-SPEED-PREVENTION-BAND; Night-78 readout + independent hairpin/hill/G1/H2 samples on d1f5567, EQ-bias confirmed live; T-LONG-ARC-SPEED-SHORTFALL committed d1f5567 — outer speed loop closed_pi, hairpin SpeedCompliance 100 / Trajectory 90.6, s_loop blocked by inner-loop arc noise; nightly cadence: both sweeps gained a fresh-run budget that fires on a green pool — post-commit-stale PASS + rolling coverage; lateral wrapper gained the Unity pre-flight; independent post-559f68f sample recorded 14:33; 11-05: T-ACC-G2-APPROACH-AUTHORITY-UNMASKED landed — inner-loop measurement + measured-jerk cap, G2 TTC 2.3 ×3; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION landed + A/B'd, G2 margin unmasked; harness brake-map reproducer; /diagnose h6: Unity brake bang-bang below 9 m/s → T-ACC-BRAKE-ACTUATOR-SATURATION; MCAP export done, Foxglove layout committed; 11-03: where-every-track-stands readout + suite history ledger (T-SUITE-HISTORY, 110 rows); PhilViz recording invariant lint — invariant_lint.py, 31 tests, fires on the 10-05 goldens; frame/clock parity — scoring_frames.py, 27-test parity suite; nightly outage + wrapper guards; fresh lateral re-seed, no regression; 10-22: ACC reject/free-flow evidence contract; 10-18: speed-owner consolidation P2 PROMOTED at 0.08 g, staircase stopped at 0.12 g)
 **Current milestone:** S2-M1 — **1 of 6 tracks meets the all-layers-≥95 bar (highway_65) as of 2026-10-11**, after the scorer started measuring at-car lateral error (09-28), the real clock (10-05) and speed compliance (10-11). The "5 of 5" of early October was the lookahead frame and a scorer with no task-completion term. ACC emergency brake authority restored on G2 (885 → 2 e-stops, 99.8% reduction) via plan `acc-idm-accel-plumbing.md`. Frenet-frame MPC reference remains in shadow-mode.
 
+
+## T-LONG-POSTED-LIMIT-NOT-IN-TARGET LANDED (uncommitted) — 2026-11-08 14:00: the posted speed limit enters the owner chain
+
+The §28b hold line on the first independent hairpin sample printed a −5.37 m/s p10: on hairpin's 15 mph straights the stack
+commanded `target_speed_final` 12.0 (the config target) and Unity's `CarController` clamp held the car at 6.63 while the outer
+loop saturated at +0.6 and throttle sat on `straight_throttle_cap` 0.45. The governor's `track_speed_limit` argument was
+`original_target_speed`, the profile's only ceiling the same number; the posted limit was recorded and never used (and
+architecture.md had listed it as an owner). Pre-existing since the track existed. Landed: `posted_limits_from_track_config`
++ a Pass 1b ceiling v_lim(s) in `trajectory/velocity_profiler.py` behind `trajectory.velocity_profiler.posted_limit_ceiling`
+(true; false = legacy), Unity's at-car limit as a labelled backstop, owner labels `posted_limit` / `posted_limit_backstop`,
+field `control/profile_posted_limit_mps`, predicate vs min(target, posted limit), lint `posted_limit_in_target`, §28b
+"Posted limit", issue / triage / layer flag; 20 new tests, 189 + 221 targeted green. Phase 0.5: arcs identical on all six
+tracks; only hairpin (straights 12 → 6.71) and s_loop (25 mph straights 12 → 11.18) move. Phase G (display asleep, 13:24–13:31):
+hairpin 97.7 / 97.2 (Trajectory 93.6 / 91.7, SpeedCompliance 100, target above limit 0 %), s_loop 95.1 (SpeedCompliance 58.3
+unchanged), hill 97.7 / 98.6 (Control 92.0 then 100 — single-run swing, profile/target identical to the 11:53 run), H11 98.9 unchanged;
+after the owner-label fix hairpin 97.1 with `posted_limit` on 38 % of frames (the straights), lint 0 WARN, judged hold +0.02.
+Two findings: (1) the straights are now COMMANDED at 6.71 but held at 0.975 × limit (6.54) on throttle 0.04 — Unity's
+speed-prevention band (×0.15 throttle above 90 %, cut above 98 %) refuses the last 2.5 %: filed T-UNITY-SPEED-PREVENTION-BAND;
+the hold predicate reports posted-limit-owned frames as v/limit and judges only curvature-owned frames. (2) the backstop
+binds ~14 frames at one arc boundary: the stack's odometer runs 2–3 m behind Unity's station (lint threshold 5 %).
 
 ## T-LONG-ARC-SPEED-SHORTFALL LANDED (d1f5567, 2026-11-08) — 2026-11-07 19:30: the longitudinal cascade gets its outer speed loop
 

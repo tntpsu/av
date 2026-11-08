@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-08 12:15 (Night-78 + hand-run independent samples on d1f5567: hairpin/hill/G1/H2 confirm, EQ-bias +0.3/+0.2 m live; T-LONG-POSTED-LIMIT-NOT-IN-TARGET filed; T-LONG-ARC-SPEED-SHORTFALL LANDED d1f5567 — outer speed loop `speed_loop_mode: closed_pi`, hairpin/hill/highway hold the profile, s_loop blocked by inner-loop arc noise → T-LONG-INNER-LOOP-ARC-NOISE, T-ACC-EQ-BIAS closed on the harness; T-LAT-FOLLOWING-WEAVE-12MPS DIAGNOSED — the 0.23 Hz following weave is a cadence-regime effect: regular 50 ms sampling with the display awake vs the nightly's jittered 36/70 ms asleep, inner loop + player exonerated by two `pmset displaysleepnow` runs (Control 100/100), which frame-based stack constant is open; T-NIGHTLY-FRESH-RUN-BUDGET committed 423bb53; T-NIGHTLY-FRESH-RUN-BUDGET done — both sweeps re-record a green pool (post-commit-stale PASS + rolling coverage), lateral wrapper Unity pre-flight; independent post-559f68f sample recorded; 11-05: T-ACC-G2-APPROACH-AUTHORITY-UNMASKED LANDED — accel-tracking inner loop measurement ×4.6 fixed + measured-jerk cap retired, G2 TTC 2.3 ×3, H5 3.26, T-ACC-HARNESS-ACCEL-TRACKING-PLANT closed; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — Unity brake is a deceleration request, A/B 18 runs, h6/g1 fixed, G2 margin unmasked → T-ACC-G2-APPROACH-AUTHORITY-UNMASKED open; T-ACC-HARNESS-BRAKE-MAP done — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
+**Last updated:** 2026-11-08 14:00 (T-LONG-POSTED-LIMIT-NOT-IN-TARGET LANDED uncommitted — posted limit is a per-station ceiling in the profile, hairpin straights commanded at 6.71, Unity's speed-prevention band holds 0.975 of it → T-UNITY-SPEED-PREVENTION-BAND filed; Night-78 + hand-run independent samples on d1f5567: hairpin/hill/G1/H2 confirm, EQ-bias +0.3/+0.2 m live; T-LONG-POSTED-LIMIT-NOT-IN-TARGET filed; T-LONG-ARC-SPEED-SHORTFALL LANDED d1f5567 — outer speed loop `speed_loop_mode: closed_pi`, hairpin/hill/highway hold the profile, s_loop blocked by inner-loop arc noise → T-LONG-INNER-LOOP-ARC-NOISE, T-ACC-EQ-BIAS closed on the harness; T-LAT-FOLLOWING-WEAVE-12MPS DIAGNOSED — the 0.23 Hz following weave is a cadence-regime effect: regular 50 ms sampling with the display awake vs the nightly's jittered 36/70 ms asleep, inner loop + player exonerated by two `pmset displaysleepnow` runs (Control 100/100), which frame-based stack constant is open; T-NIGHTLY-FRESH-RUN-BUDGET committed 423bb53; T-NIGHTLY-FRESH-RUN-BUDGET done — both sweeps re-record a green pool (post-commit-stale PASS + rolling coverage), lateral wrapper Unity pre-flight; independent post-559f68f sample recorded; 11-05: T-ACC-G2-APPROACH-AUTHORITY-UNMASKED LANDED — accel-tracking inner loop measurement ×4.6 fixed + measured-jerk cap retired, G2 TTC 2.3 ×3, H5 3.26, T-ACC-HARNESS-ACCEL-TRACKING-PLANT closed; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — Unity brake is a deceleration request, A/B 18 runs, h6/g1 fixed, G2 margin unmasked → T-ACC-G2-APPROACH-AUTHORITY-UNMASKED open; T-ACC-HARNESS-BRAKE-MAP done — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
 
 ---
 
@@ -555,15 +555,40 @@ before. Rows in the ledger (11-08 UTC). Superseded intermediate runs (integral-R
   target (brake median 0.05); a 0.06 m/s² outer-loop push cannot beat asymmetric brake chatter. Candidates: an acceleration
   ESTIMATE for the PID input (windowed / Kalman on `unity_time`, not a per-frame EMA difference), or kd = 0 with a
   schedule by speed-noise. Check the Unity speed signal on arcs first (wheel slip vs rigidbody velocity). `/diagnose s_loop`.
-- **T-LONG-POSTED-LIMIT-NOT-IN-TARGET (filed 2026-11-08 from the §28b hold line):** on hairpin_15's straights
-  `target_speed_final` = 12.0 while the posted limit is 6.71 m/s (15 mph); Unity's `CarController.speedLimit` velocity
-  clamp (L1618) supplies the compliance, the stack commands +0.6 m/s² (outer loop saturated, `straight_throttle_cap`
-  0.45 pinned) against it for the whole straight. Pre-existing (11-05 same speed at throttle 0.30). The owner chain
-  should bind min(target, posted limit) so the car arrives at the limit under its own command, not Unity's clamp.
-  Companion predicate fix in `tools/longitudinal_delivery.speed_hold_authority` (+ analyze §28b, lint
-  `speed_hold_authority`): the hold error is against min(target_final, `vehicle/speed_limit`) — today it reads a
-  −5.37 m/s p10 on hairpin that the SpeedCompliance scorer (which already uses the min) correctly scores 100.
+- **T-LONG-POSTED-LIMIT-NOT-IN-TARGET — LANDED 2026-11-08 (uncommitted), filed the same day from the §28b hold line:** on
+  hairpin_15's straights `target_speed_final` = 12.0 while the posted limit is 6.71 m/s (15 mph): the governor's
+  `track_speed_limit` argument was `original_target_speed`, the profile's only ceiling the same number, the curves loader
+  dropped `speed_limit_mph`, `_apply_speed_limits` / `speed_limit_preview_*` had no caller — Unity's `CarController` clamp
+  supplied the compliance while the outer loop saturated at +0.6 and throttle sat on `straight_throttle_cap`. Pre-existing
+  since the track existed (11-05: same 6.61 m/s on throttle 0.30). Fix: `posted_limits_from_track_config` + Pass 1b
+  `v = min(v_curv, v_lim(s))` in `trajectory/velocity_profiler.py` behind `trajectory.velocity_profiler.posted_limit_ceiling`
+  (true; false = legacy, bit-exact); Unity's at-car limit kept as a labelled runtime backstop; owner labels `posted_limit`
+  (profile value == v_lim) / `posted_limit_backstop`; field `control/profile_posted_limit_mps`; predicate
+  `speed_hold_authority(speed_limit=)` measures against min(target, posted limit) and REPORTS posted-limit-owned frames as
+  v/limit instead of judging them; `posted_limit_unbound`; lint `posted_limit_in_target`; §28b "Posted limit"; issue /
+  triage / layer flag. Phase 0.5: arcs identical on all six tracks, only hairpin (straights 12 → 6.71) and s_loop (25 mph
+  straights, 12 → 11.18) change. Phase G (display asleep, HEAD 4c8f5f5 + this): hairpin ×2 97.7 / 97.2, Trajectory 93.6 /
+  91.7, SpeedCompliance 100, `target > limit` 0 %, straights now commanded at 6.71 and held at **0.975 × limit (6.54–6.55)
+  with throttle 0.04** — the Unity plant's own speed-prevention band (see T-UNITY-SPEED-PREVENTION-BAND); s_loop 95.1
+  (SpeedCompliance 58.3, unchanged); hill 97.7 / 98.6 (Control 92.0 on the first run, 100 on the rerun — single-run swing; profile and target identical to the
+  pre-change run, 0 backstop frames); H11 98.9, hold −0.00, posted limit 29.06 never binds. After the owner-label fix (equality,
+  not ≤) hairpin ×1 97.1: owner `posted_limit` on 38 % of frames (= the straights), lint 0 WARN, judged hold +0.02 m/s with the
+  482 posted-limit-owned frames reported at v/limit 0.976. Predicate replay on the legacy
+  files: hairpin p10 −5.37 → −0.17, the 11-05 legacy-bias file now correctly reads a −0.12 arc shortfall.
+  - **T-UNITY-SPEED-PREVENTION-BAND (filed 2026-11-08):** `CarController.speedPreventionThreshold` 0.90 / `Cutoff` 0.98 /
+    `ThrottleFactor` 0.15 — above 90 % of the posted limit Unity multiplies the throttle input by 0.15 and above 98 % cuts it, then
+    hard-clamps velocity. A guard written for a stack that ignored the limit; now that the stack binds it, the plant refuses the
+    last 2.5 % (hairpin straights hold 6.54 vs 6.71 on throttle 0.04 — the hold predicate reports these frames as v/limit 0.975,
+    not as a controller shortfall). Fix is Unity-side (narrow the band to e.g. 0.98 / 1.00 or make it a pure clamp) + player
+    rebuild + hairpin A/B; the velocity clamp itself stays as the safety net. Until then a posted-limit-held car reads ≈ 0.975
+    of the limit by construction (SpeedCompliance unaffected: 0.975 ≫ 0.85).
+  - **Odometer vs Unity station at segment boundaries (noted 2026-11-08):** the backstop binds for ~14 frames at one hairpin
+    arc boundary (R20 → R15, 5.36 → 3.58 posted) because `_track_odometer_m` runs 2–3 m behind Unity's `GetSpeedLimitAtT`; the
+    profile has already ramped to 3.96 so the clamp is a −0.38 step with no brake. 1.3–1.4 % of hairpin frames; the lint's
+    backstop WARN threshold is 5 % for that reason. A sustained disagreement (whole segment) would read ≫ 5 %.
 - **T-LONG-SPEED-PROXY-RETIRE** — after two green nightlies: delete `speed_error_gain_under/over`,
+  (+ 11-08: the dead posted-limit proxies `speed_limit_preview_*` ×8, `speed_limit_slew_rate*` ×3, `min_speed_limit_ratio`,
+  `min_speed_floor`, `_apply_speed_limits` — no caller since the 10-18 consolidation, see T-LONG-POSTED-LIMIT-NOT-IN-TARGET)
   `accel_tracking_error_scale`, the planner's `speed_error_gain/_max_delta/_deadband`, `sync_speed_threshold`,
   `sync_under_target*`, and the `legacy_bias` branch.
 - Baselines: hairpin_15's frozen 50.2 is pre-Stanley; with the profile now driven, re-freeze after the Stanley R13

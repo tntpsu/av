@@ -40,6 +40,7 @@ GOLDEN_MANIFEST_PATH = REPO_ROOT / "tests" / "fixtures" / "golden_recordings.jso
 STANLEY_ARM_KEY = "control.regime.stanley_tight_curve_routing"
 INNER_LOOP_ARM_KEYS = {"control.longitudinal.accel_tracking_measured_accel_source", "control.longitudinal.measured_jerk_cap_enabled"}
 SPEED_LOOP_ARM_KEY = "control.longitudinal.speed_loop_mode"     # T-LONG-ARC-SPEED-SHORTFALL, exists since 2026-11-07 evening
+POSTED_LIMIT_ARM_KEY = "trajectory.velocity_profiler.posted_limit_ceiling"   # T-LONG-POSTED-LIMIT-NOT-IN-TARGET, exists since 2026-11-08
 TWO_DIRECTION_TRACKS = ("hairpin_15", "mixed_radius", "s_loop")
 CURVATURE_SIGN_FIX_DATE = "2026-10-17"
 
@@ -150,7 +151,8 @@ def test_fresh_recordings_have_no_contract_failures() -> None:
         # Known gap (2026-11-03): the Stanley routing arm is not in the snapshot. Passes before and after it is fixed.
         # The two inner-loop arm keys (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED) exist since 2026-11-04 23:30; older recordings lack them.
         # The outer speed-loop arm key (T-LONG-ARC-SPEED-SHORTFALL) exists since 2026-11-07 evening; older recordings lack it.
-        assert missing <= {STANLEY_ARM_KEY, SPEED_LOOP_ARM_KEY} | INNER_LOOP_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
+        # The posted-limit arm key (T-LONG-POSTED-LIMIT-NOT-IN-TARGET) exists since 2026-11-08; older recordings lack it.
+        assert missing <= {STANLEY_ARM_KEY, SPEED_LOOP_ARM_KEY, POSTED_LIMIT_ARM_KEY} | INNER_LOOP_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
 
 
 # ── synthetic tier ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -182,6 +184,7 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
     lane_center_x = 0.1 * np.sin(unity / 3.0)
     cross_track = lane_center_x if same_sign_at_car else -lane_center_x
     cfg = {"trajectory": {"speed_owner_mode": "unified_profile", "lateral_accel_budget_g": 0.08,
+                          "velocity_profiler": {"posted_limit_ceiling": True},
                           "mpc": {"mpc_curvature_sign": -1.0, "mpc_interframe_curvature_source": "map_signed",
                                   "mpc_plant_gain_model": "kinematic"}},
            "control": {"regime": {"stanley_tight_curve_routing": True},
@@ -476,20 +479,27 @@ def test_steer_gain_is_judged_per_steering_law(tmp_path: Path) -> None:
 
 
 def _write_speed_hold_recording(path: Path, *, err_mps: float, dead: bool, n: int = 400, dt: float = 0.05,
-                                owner: str = "profile", acc_active: bool = False) -> None:
+                                owner: str = "profile", acc_active: bool = False, target: float = 5.60,
+                                posted_limit: float | None = None, arm_key: bool | None = None) -> None:
     """Planner-owned steady cruise on an arc at a 5.60 m/s target; the car sits `err_mps` off it. With `dead` the accel command
     stays inside the 0.05 m/s² deadband (the legacy stack); otherwise the outer loop is pushing (|cmd| 0.1)."""
     t = 10.0 + np.arange(n) * dt
-    v = (5.60 + err_mps + 0.01 * np.sin(t)).astype(np.float32)      # varies a little: field_health must not read it as a zero-fill
+    v = (target + err_mps + 0.01 * np.sin(t)).astype(np.float32)    # varies a little: field_health must not read it as a zero-fill
     with h5py.File(path, "w") as f:
         f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": "synthetic_speed_hold"}})
         f.create_dataset("vehicle/unity_time", data=t)
         f.create_dataset("vehicle/speed", data=v)
-        f.create_dataset("control/target_speed_final", data=np.full(n, 5.60, dtype=np.float32))
+        f.create_dataset("control/target_speed_final", data=np.full(n, target, dtype=np.float32))
         f.create_dataset("control/speed_owner_binding", data=np.array([owner.encode()] * n))
         f.create_dataset("control/longitudinal_accel_cmd_raw", data=np.full(n, 0.0 if dead else -np.sign(err_mps) * 0.1, dtype=np.float32))
         f.create_dataset("control/curvature_map_abs", data=np.full(n, 0.025, dtype=np.float32))
         f.create_dataset("vehicle/acc_active", data=np.full(n, 1.0 if acc_active else 0.0, dtype=np.float32))
+        if posted_limit is not None:
+            f.create_dataset("vehicle/speed_limit", data=np.full(n, posted_limit, dtype=np.float32))
+        if arm_key is not None:
+            snap = {"trajectory": {"velocity_profiler": {"posted_limit_ceiling": arm_key}}}
+            ds = f.require_group("meta").create_dataset("runtime_config_json", (1,), dtype=h5py.special_dtype(vlen=str))
+            ds[0] = json.dumps(snap)
 
 
 def test_speed_hold_shortfall_is_a_warning_that_names_the_outer_loop(tmp_path: Path) -> None:
@@ -521,4 +531,42 @@ def test_speed_hold_skips_acc_owned_runs_and_missing_fields(tmp_path: Path) -> N
 
 def test_speed_loop_mode_is_an_arm_key() -> None:
     assert SPEED_LOOP_ARM_KEY in il.ARM_KEYS
+
+
+# ── posted limit in the owner chain (T-LONG-POSTED-LIMIT-NOT-IN-TARGET, 2026-11-08) ──────────────────────────────────
+
+def test_speed_hold_measures_against_the_posted_limit_when_it_is_lower(tmp_path: Path) -> None:
+    """Legacy hairpin straight: target 12.0, posted 6.706, car at 6.63 (err_mps is relative to `target` in the writer, so
+    5.60 + err puts the car at 6.63 only when target = 12.0 → err = −5.37)."""
+    p = tmp_path / "hold_posted.h5"
+    _write_speed_hold_recording(p, err_mps=-5.37, dead=False, target=12.0, posted_limit=6.706, owner="target_limit")
+    f = _by_id(il.lint_path(p), "speed_hold_authority")
+    assert f["severity"] == "WARN" and abs(f["value"]["err_median_mps"] + 0.08) < 0.02, f["detail"]   # a real −0.08, not −5.37
+    assert f["value"]["limit_bound_frac"] > 0.99
+
+
+def test_posted_limit_unbound_is_a_warning_on_the_new_arm_and_a_skip_on_a_legacy_recording(tmp_path: Path) -> None:
+    p = tmp_path / "posted_unbound.h5"
+    _write_speed_hold_recording(p, err_mps=-5.37, dead=False, target=12.0, posted_limit=6.706, owner="target_limit", arm_key=True)
+    f = _by_id(il.lint_path(p), "posted_limit_in_target")
+    assert f["severity"] == "WARN" and f["value"]["frac"] > 0.99 and "Unity" in f["detail"], f["detail"]
+    q = tmp_path / "posted_legacy.h5"
+    _write_speed_hold_recording(q, err_mps=-5.37, dead=False, target=12.0, posted_limit=6.706, owner="target_limit")
+    assert _by_id(il.lint_path(q), "posted_limit_in_target")["severity"] == "SKIP"
+
+
+def test_posted_limit_in_target_passes_when_bound_and_warns_on_the_backstop(tmp_path: Path) -> None:
+    p = tmp_path / "posted_ok.h5"
+    _write_speed_hold_recording(p, err_mps=-0.08, dead=False, target=6.706, posted_limit=6.706, owner="posted_limit", arm_key=True)
+    assert _by_id(il.lint_path(p), "posted_limit_in_target")["severity"] == "PASS"
+    h = _by_id(il.lint_path(p), "speed_hold_authority")
+    assert h["severity"] == "SKIP" and h["value"]["limit_frames"] >= 40 and "v/limit median 0.98" in h["detail"]   # plant-held frames: reported, not judged
+    q = tmp_path / "posted_backstop.h5"
+    _write_speed_hold_recording(q, err_mps=-0.08, dead=False, target=6.706, posted_limit=6.706, owner="posted_limit_backstop", arm_key=True)
+    f = _by_id(il.lint_path(q), "posted_limit_in_target")
+    assert f["severity"] == "WARN" and "disagree" in f["detail"]
+
+
+def test_posted_limit_ceiling_is_an_arm_key() -> None:
+    assert POSTED_LIMIT_ARM_KEY in il.ARM_KEYS
 
