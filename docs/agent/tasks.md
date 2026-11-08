@@ -598,9 +598,23 @@ before. Rows in the ledger (11-08 UTC). Superseded intermediate runs (integral-R
     11–13 m/s 0.17 (highway), 0.48 (mixed), 1.95 (hill grade). The inner loop's measured accel tracks it 1:1 (same_filter), so the
     PID is reacting to a real rigid-body oscillation in the 5–7 m/s band (WheelCollider / suspension resonance?), not to a filter
     artefact. This is the s_loop SpeedCompliance ceiling (R40 profile 5.60 sits in the band) and the hairpin-straight 0.975.
-    Next: `/diagnose` hairpin 164129 straight frames — FFT of `vehicle/speed` vs `vehicle/ground_truth_speed` and wheel RPM /
-    suspension telemetry in the 5–7 m/s band; if the oscillation is physical, the fix is the plant (suspension / WheelCollider
-    settings) or an inner-loop measurement band-stop, never gains.
+    **DIAGNOSED 2026-11-08 17:40 (`/diagnose` on 164129 straights + 15 recordings back to 11-03): a WheelCollider tyre limit
+    cycle, not a controller effect and not a resonance.** Spectra are broadband (no peak; sub-Hz wander 0.08–0.22 m/s std).
+    `vehicle/wheel_forward_slip` |mean| is **0.44–0.49 in the 5–7 m/s band and 0.41 at 8.9 m/s, vs 0.002–0.005 at 4 and 12 m/s**;
+    wheel speed sits ±3 m/s (p10/p90) around body speed; contact force constant (3679 N, 4 wheels grounded), body height and pitch
+    flat — the wheels alternately spin and lock against a body that barely moves. Present on EVERY s_loop / hairpin recording
+    from 11-03 (legacy brake, legacy inner loop, legacy outer loop: slip 0.49 / 0.45, accel std 2.1) through today — independent of
+    all three longitudinal arms — and on coasting frames with no command for ≥ 4 frames (slip 0.46, accel std 1.74). The slip sits
+    on the forward friction curve's `extremumSlip` 0.4 (`extremumValue` 1.0 → `asymptoteValue` 0.5 at 0.8: a FALLING curve past the
+    peak is the unstable branch), so once a wheel is past the peak it slides, the friction force drops, the body drags it back, and
+    the pair hunts; the band is where wheel inertia × fixed step × that curve resonate. Consequences: the inner accel loop reads the
+    ±2 m/s² as acceleration and brakes/throttles on 30–36 % of frames (same_filter is honest — the plant IS doing it), s_loop's R40
+    speed (5.60) and hairpin's straights (6.6) live in the band → the s_loop SpeedCompliance ceiling and the hairpin 0.975 are this
+    one plant defect; hill's 8.9 m/s arcs are at its upper edge (slip 0.41, accel std 0.65). Fix is Unity-side: make the friction
+    curve non-falling (asymptoteValue = extremumValue) and/or raise `WheelCollider.wheelDampingRate` (unset → default 0.25), then
+    A/B on s_loop + hairpin + hill with the slip-band lint; harness `PointMassPlant` cannot see it (no tyre). Add lint `wheel_slip_band`
+    (|forward slip| median by speed bin > 0.1 at steady throttle = tyre limit cycle; a legacy-tyre player is detectable from the
+    recording) BEFORE the A/B. Not an inner-loop band-stop: the oscillation is real body motion.
   - **Odometer vs Unity station at segment boundaries (noted 2026-11-08):** the backstop binds for ~14 frames at one hairpin
     arc boundary (R20 → R15, 5.36 → 3.58 posted) because `_track_odometer_m` runs 2–3 m behind Unity's `GetSpeedLimitAtT`; the
     profile has already ramped to 3.96 so the clamp is a −0.38 step with no brake. 1.3–1.4 % of hairpin frames; the lint's

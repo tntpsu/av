@@ -17,7 +17,11 @@ still average 0.975 of the limit. Mechanism: the car now reaches 1.00 and the IN
 signal swings ±0.2 m/s within 0.5 s at steady throttle (accel std 1.5 m/s² in the 5–7 m/s band on hairpin κ = 0, s_loop R40 and
 mixed alike; 0.17 at 12 m/s, 0.31 at 3–5), the PID brakes on 30 % of straight frames. Filed **T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS**
 (absorbs T-LONG-INNER-LOOP-ARC-NOISE: it is a speed band, not cornering). The harness predicted 1.00 because its speed signal is
-clean — a second plant diff found by the controller doing its job.
+clean — a second plant diff found by the controller doing its job. **Diagnosed 17:40:** a WheelCollider tyre limit cycle —
+`vehicle/wheel_forward_slip` 0.44–0.49 in the 5–7 m/s band (0.002–0.005 at 4 and 12 m/s), wheel speed ±3 m/s about the body,
+contact force constant; on every recording since 11-03 under every longitudinal arm and on coasting frames. Slip sits on the
+friction curve's extremumSlip 0.4 with a falling asymptote (0.5) — the unstable branch. Unity-side fix (non-falling curve /
+wheelDampingRate) + lint `wheel_slip_band` first. This is the s_loop SpeedCompliance ceiling and the hairpin 0.975.
 
 ## T-LONG-POSTED-LIMIT-NOT-IN-TARGET LANDED (c84d355) — 2026-11-08 14:00: the posted speed limit enters the owner chain
 
