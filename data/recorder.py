@@ -588,6 +588,9 @@ class DataRecorder:
         )
         self.h5_file.create_dataset("vehicle/max_steer_angle_deg_at_speed", shape=(0,), maxshape=(None,), dtype=np.float32)
         self.h5_file.create_dataset("vehicle/brake_accel_applied_mps2", shape=(0,), maxshape=(None,), dtype=np.float32)
+        self.h5_file.create_dataset("vehicle/throttle_effective", shape=(0,), maxshape=(None,), dtype=np.float32)
+        self.h5_file.create_dataset("vehicle/speed_clamp_active", shape=(0,), maxshape=(None,), dtype=np.int8)
+        self.h5_file.create_dataset("vehicle/speed_clamp_cut_mps", shape=(0,), maxshape=(None,), dtype=np.float32)
         self.h5_file.create_dataset(
             "vehicle/steering_angle_actual",
             shape=(0,),
@@ -5416,6 +5419,9 @@ class DataRecorder:
         motor_torques = []
         brake_torques = []
         brake_accels_applied = []
+        throttle_effectives = []
+        speed_clamp_actives = []
+        speed_clamp_cuts = []
         timestamps = []
         unity_times = []
         unity_frame_counts = []
@@ -5804,6 +5810,10 @@ class DataRecorder:
             motor_torques.append(vs.motor_torque)
             brake_torques.append(vs.brake_torque)
             brake_accels_applied.append(float(getattr(vs, 'brake_accel_applied_mps2', 0.0) or 0.0))
+            _te = getattr(vs, 'throttle_effective', float('nan'))
+            throttle_effectives.append(float(_te) if _te is not None else float('nan'))
+            speed_clamp_actives.append(int(getattr(vs, 'speed_clamp_active', 0) or 0))
+            speed_clamp_cuts.append(float(getattr(vs, 'speed_clamp_cut_mps', 0.0) or 0.0))
             timestamps.append(vs.timestamp)
             unity_times.append(unity_time)
             unity_frame_counts.append(unity_frame_count)
@@ -6563,7 +6573,8 @@ class DataRecorder:
                        "force_fallback_active",
                       "steering_angle", "steering_angle_actual", "max_steer_angle_deg_at_speed",
                       "steering_input", "desired_steer_angle",
-                       "motor_torque", "brake_torque", "brake_accel_applied_mps2", "camera_8m_screen_y",
+                       "motor_torque", "brake_torque", "brake_accel_applied_mps2", "throttle_effective",
+                       "speed_clamp_active", "speed_clamp_cut_mps", "camera_8m_screen_y",
                        "camera_lookahead_screen_y", "ground_truth_lookahead_distance",
                        "right_lane_fiducials_point_count", "right_lane_fiducials_horizon_meters",
                        "right_lane_fiducials_spacing_meters", "right_lane_fiducials_enabled",
@@ -6749,6 +6760,9 @@ class DataRecorder:
             self.h5_file["vehicle/motor_torque"][current_size:] = motor_torques
             self.h5_file["vehicle/brake_torque"][current_size:] = brake_torques
             self.h5_file["vehicle/brake_accel_applied_mps2"][current_size:] = brake_accels_applied
+            self.h5_file["vehicle/throttle_effective"][current_size:] = throttle_effectives
+            self.h5_file["vehicle/speed_clamp_active"][current_size:] = speed_clamp_actives
+            self.h5_file["vehicle/speed_clamp_cut_mps"][current_size:] = speed_clamp_cuts
             self.h5_file["vehicle/unity_time"][current_size:] = np.array(unity_times, dtype=np.float64)
             self.h5_file["vehicle/unity_frame_count"][current_size:] = np.array(unity_frame_counts, dtype=np.int32)
             self.h5_file["vehicle/unity_delta_time"][current_size:] = np.array(unity_delta_times, dtype=np.float32)

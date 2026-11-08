@@ -33,6 +33,11 @@ class VehicleState:
     steering_angle_actual: float = 0.0
     max_steer_angle_deg_at_speed: float = float('nan')  # Unity Lerp(30,16,v/12) at this frame (deg); NaN if not sent
     brake_accel_applied_mps2: float = 0.0  # ≤ 0: acceleration Unity's deceleration-request brake applied this frame; 0.0 on a legacy build (arm key)
+    # Plant audit signals (T-UNITY-SPEED-PREVENTION-BAND, 2026-11-08): throttle the wheels got after Unity's (legacy) band and slew —
+    # NaN on a player before the rebuild (the arm key); hard velocity clamp fired this frame; speed the clamp removed.
+    throttle_effective: float = float('nan')
+    speed_clamp_active: int = 0
+    speed_clamp_cut_mps: float = 0.0
     steering_input: float = 0.0
     desired_steer_angle: float = 0.0
     unity_time: float = 0.0

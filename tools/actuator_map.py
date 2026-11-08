@@ -195,3 +195,63 @@ def format_text(resp: Dict, *, brake_source: str = "") -> str:
                      f"{ap['p50_measured']:+.2f} m/s²" + (f", corr {ap['corr']:.2f}" if ap["corr"] is not None else "")
                      + ("  [ALL ZERO — legacy wheel-torque arm]" if ap["all_zero"] else "  [deceleration-request arm]"))
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# Throttle near the posted limit + hard clamp (T-UNITY-SPEED-PREVENTION-BAND, 2026-11-08)
+# ---------------------------------------------------------------------------
+BAND_RATIO_MIN = 0.90                      # v / posted limit above which Unity's legacy band attenuated the throttle (×0.15; 0 above 0.98)
+BAND_THROTTLE_CMD_MIN = 0.02               # a command this small says nothing about delivery
+BAND_DELIVERY_LEGACY_MAX = 0.5             # median throttle_effective / throttle_cmd below this = the legacy band (reads ≈ 0.15 or 0; new ≈ 1.0 after slew)
+BAND_MIN_FRAMES = 20
+CLAMP_WARN_FRAC = 0.01                     # hard clamp firing on more than this fraction of moving frames: the stack is not owning the limit
+
+
+def throttle_band_response(speed, speed_limit, throttle_cmd, throttle_effective, *, ratio_min: float = BAND_RATIO_MIN,
+                           cmd_min: float = BAND_THROTTLE_CMD_MIN, min_frames: int = BAND_MIN_FRAMES) -> Optional[Dict]:
+    """How much of the commanded throttle the plant applied near the posted limit (v/limit > ratio_min, cmd > cmd_min).
+
+    Returns None when `throttle_effective` is absent (a player before the 2026-11-08 rebuild — the arm key) or when fewer than
+    `min_frames` frames qualify. Otherwise {'n', 'delivery_median' (effective / cmd), 'cut_frac' (effective ≈ 0 while cmd > cmd_min
+    above 0.98), 'v_ratio_median', 'legacy_band' (delivery < BAND_DELIVERY_LEGACY_MAX)}. The legacy band reads ≈ 0.15 / 0; the
+    clamp-only player ≈ 1.0 (the per-second slew is the only difference between command and delivery)."""
+    v, lim, cmd, eff = _f(speed), _f(speed_limit), _f(throttle_cmd), _f(throttle_effective)
+    if v is None or lim is None or cmd is None or eff is None:
+        return None
+    n = min(len(v), len(lim), len(cmd), len(eff)); v, lim, cmd, eff = v[:n], lim[:n], cmd[:n], eff[:n]
+    ok = np.isfinite(eff) & np.isfinite(lim) & (lim > 0.1) & (v > 1.0)
+    if not np.isfinite(eff[ok]).any():
+        return None
+    ratio = np.where(ok, v / np.where(lim > 0.1, lim, np.nan), np.nan)
+    sel = ok & (ratio > ratio_min) & (cmd > cmd_min)
+    if int(sel.sum()) < min_frames:
+        return {"n": int(sel.sum()), "delivery_median": float("nan"), "cut_frac": float("nan"), "v_ratio_median": float("nan"),
+                "legacy_band": False, "summary": f"only {int(sel.sum())} frames above {ratio_min:.2f} of the posted limit with throttle > {cmd_min}"}
+    delivery = eff[sel] / cmd[sel]
+    cut = sel & (ratio > 0.98) & (eff < 0.005)
+    d_med = float(np.median(delivery)); cut_frac = float(cut.sum() / max(1, (sel & (ratio > 0.98)).sum()))
+    legacy = d_med < BAND_DELIVERY_LEGACY_MAX
+    summary = (f"above {ratio_min:.2f} of the posted limit the plant applied {100 * d_med:.0f} % of the commanded throttle "
+               f"({int(sel.sum())} frames; v/limit median {float(np.nanmedian(ratio[sel])):.3f}; throttle cut on {100 * cut_frac:.0f} % of frames above 0.98)")
+    return {"n": int(sel.sum()), "delivery_median": d_med, "cut_frac": cut_frac, "v_ratio_median": float(np.nanmedian(ratio[sel])),
+            "legacy_band": bool(legacy), "summary": summary}
+
+
+def clamp_events(speed_clamp_active, time, speed=None, clamp_cut=None) -> Dict:
+    """Hard velocity clamp firings: frames, fraction of moving frames, runs, max cut (m/s). The clamp is the one plant-side
+    limit; it should fire only where a posted-limit step is reached before the stack's odometer sees it (segment boundaries)."""
+    act, t = _f(speed_clamp_active), _f(time)
+    if act is None or t is None:
+        return {"frames": 0, "frac": 0.0, "runs": 0, "max_cut_mps": 0.0, "summary": "speed_clamp_active missing"}
+    n = min(len(act), len(t)); act = act[:n] > 0.5
+    moving = np.ones(n, dtype=bool)
+    v = _f(speed)
+    if v is not None and len(v) >= n:
+        moving = v[:n] > 1.0
+    frames = int((act & moving).sum()); frac = float(frames / max(1, moving.sum()))
+    runs = int(np.sum(np.diff(np.concatenate([[0], act.astype(int)])) == 1))
+    cut = _f(clamp_cut)
+    max_cut = float(np.nanmax(cut[:n][act])) if cut is not None and len(cut) >= n and act.any() else 0.0
+    return {"frames": frames, "frac": frac, "runs": runs, "max_cut_mps": max_cut,
+            "summary": f"hard clamp fired on {frames} frames ({100 * frac:.1f} % of moving; {runs} run(s); max cut {max_cut:.2f} m/s)"}
+

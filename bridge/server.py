@@ -2388,6 +2388,11 @@ class VehicleState(BaseModel):
     # Signed acceleration the Unity brake applied this FixedUpdate (≤ 0; deceleration-request brake, 2026-11-04). Optional so
     # older players still validate; None/0 on a legacy build = the legacy wheel-torque arm.
     brakeAccelAppliedMps2: Optional[float] = None
+    # Plant audit signals (T-UNITY-SPEED-PREVENTION-BAND, 2026-11-08): throttle the wheels got (after band + slew), hard clamp
+    # fired, speed the clamp removed. Optional so older players still validate; None = pre-rebuild player.
+    throttleEffective: Optional[float] = None
+    speedClampActive: Optional[int] = None
+    speedClampCutMps: Optional[float] = None
     # Vehicle parameters from Unity
     maxSteerAngle: float = 30.0
     wheelbaseMeters: float = 2.5

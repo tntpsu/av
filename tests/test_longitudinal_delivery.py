@@ -165,3 +165,17 @@ def test_posted_limit_owned_frames_are_reported_as_a_ratio_not_judged():
     only_limit = ld.speed_hold_authority(v[:300], tgt[:300], own[:300], cmd[:300], acc_active=aa[:300], speed_limit=lim[:300])
     assert only_limit["verdict"] == "not_exercised" and only_limit["limit_frames"] >= 280
 
+
+def test_posted_limit_frames_are_judged_when_the_plant_delivers_the_throttle():
+    """T-UNITY-SPEED-PREVENTION-BAND: on the 2026-11-08 player (throttle_effective ≈ throttle) posted-limit frames are judged;
+    on a legacy player (effective ≈ 0.15 × command near the limit) they stay reported-only."""
+    n = 400; limit = 6.706
+    v = np.full(n, limit - 0.01) + 0.005 * np.sin(np.arange(n) * 0.05); tgt = np.full(n, limit); lim = np.full(n, limit)
+    own = np.array([b"posted_limit"] * n); cmd = np.full(n, 0.03); aa = np.zeros(n); thr = np.full(n, 0.04)
+    new = ld.speed_hold_authority(v, tgt, own, cmd, acc_active=aa, speed_limit=lim, throttle=thr, throttle_effective=thr)
+    assert new["verdict"] == "ok" and new["frames"] >= 380 and "judged" in new["summary"], new["summary"]
+    v_leg = np.full(n, 0.975 * limit) + 0.005 * np.sin(np.arange(n) * 0.05)
+    legacy = ld.speed_hold_authority(v_leg, tgt, own, cmd, acc_active=aa, speed_limit=lim, throttle=thr, throttle_effective=thr * 0.15)
+    assert legacy["verdict"] == "not_exercised" and legacy["limit_frames"] >= 380 and "legacy player" in legacy["summary"]
+    absent = ld.speed_hold_authority(v_leg, tgt, own, cmd, acc_active=aa, speed_limit=lim)
+    assert absent["verdict"] == "not_exercised" and "reported, not judged" in absent["summary"]

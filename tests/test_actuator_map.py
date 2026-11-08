@@ -69,3 +69,41 @@ def test_measured_accel_is_forward_difference_with_nan_tail():
     a = am.measured_accel([0.0, 1.0, 3.0], [0.0, 0.5, 1.0])
     assert a[0] == pytest.approx(2.0) and a[1] == pytest.approx(4.0) and np.isnan(a[2])
     assert np.isnan(am.measured_accel([1.0, 2.0], [1.0, 1.0])).all()           # non-advancing clock
+
+
+# ── throttle near the posted limit (T-UNITY-SPEED-PREVENTION-BAND, 2026-11-08) ────────────────────────────────────────
+
+def _near_limit(legacy: bool, n: int = 400, limit: float = 6.706):
+    t = np.arange(n) * 0.05
+    v = np.full(n, 0.975 * limit if legacy else 0.999 * limit) + 0.005 * np.sin(t)
+    lim = np.full(n, limit); cmd = np.full(n, 0.04)
+    if legacy:
+        eff = np.where(v > 0.98 * limit, 0.0, cmd * 0.15)
+    else:
+        eff = cmd.copy()
+    return v, lim, cmd, eff, t
+
+
+def test_throttle_band_reads_the_legacy_band_and_the_clamp_only_plant():
+    v, lim, cmd, eff, _ = _near_limit(legacy=True)
+    r = am.throttle_band_response(v, lim, cmd, eff)
+    assert r["legacy_band"] is True and r["delivery_median"] < 0.2 and 0.97 <= r["v_ratio_median"] <= 0.98, r
+    v, lim, cmd, eff, _ = _near_limit(legacy=False)
+    r = am.throttle_band_response(v, lim, cmd, eff)
+    assert r["legacy_band"] is False and abs(r["delivery_median"] - 1.0) < 1e-9 and r["cut_frac"] == 0.0, r
+
+
+def test_throttle_band_is_none_without_the_field_and_not_judged_below_the_band():
+    v, lim, cmd, eff, _ = _near_limit(legacy=False)
+    assert am.throttle_band_response(v, lim, cmd, None) is None
+    assert am.throttle_band_response(v, lim, cmd, np.full_like(eff, np.nan)) is None
+    r = am.throttle_band_response(v * 0.5, lim, cmd, eff)                  # v/limit 0.5: outside the band
+    assert r["n"] == 0 and r["legacy_band"] is False and np.isnan(r["delivery_median"])
+
+
+def test_clamp_events_counts_runs_and_the_largest_cut():
+    n = 300; t = np.arange(n) * 0.05; act = np.zeros(n); act[100:114] = 1; act[250:252] = 1
+    cut = np.zeros(n); cut[100:114] = 0.38; cut[250:252] = 0.05
+    r = am.clamp_events(act, t, speed=np.full(n, 4.0), clamp_cut=cut)
+    assert r["frames"] == 16 and r["runs"] == 2 and r["max_cut_mps"] == pytest.approx(0.38) and abs(r["frac"] - 16 / 300) < 1e-9
+    assert am.clamp_events(None, t)["frames"] == 0

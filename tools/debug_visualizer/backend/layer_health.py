@@ -214,6 +214,16 @@ class LayerHealthAnalyzer:
         if self._brake_step_at(f, i):
             flags.append("brake_step_response")
 
+        # Plant near the posted limit (T-UNITY-SPEED-PREVENTION-BAND, 2026-11-08). Flags only — the actuator's doing.
+        _teff = self._scalar(f, "vehicle/throttle_effective", i, default=float("nan"))
+        _plim_b = self._scalar(f, "vehicle/speed_limit", i, default=0.0)
+        _thr_b = self._scalar(f, "control/throttle", i, default=0.0)
+        _v_b = self._scalar(f, "vehicle/speed", i, default=0.0)
+        if (_teff == _teff and _plim_b > 0.1 and _v_b > 1.0 and _v_b / _plim_b > 0.90 and _thr_b > 0.02 and _teff < 0.5 * _thr_b):
+            flags.append("throttle_attenuated_near_limit")
+        if self._scalar(f, "vehicle/speed_clamp_active", i, default=0.0) > 0.5:
+            flags.append("speed_clamp_active")
+
         # Throttle while IDM asks to brake (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED, 2026-11-04): the accel-tracking inner loop
         # pushing back against a braking demand. Flag only — the triage pattern names the cause.
         if (self._scalar(f, "vehicle/acc_active", i, default=0.0) > 0.5

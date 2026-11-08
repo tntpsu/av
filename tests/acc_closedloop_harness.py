@@ -205,19 +205,39 @@ class PointMassPlant:
     gravity_gain: float = 1.0      # 1.0 = physical g·sin(grade)
     drag_per_mps: float = 0.0
     actuator_lag_frames: int = 1
+    # Unity's posted-limit plant (T-UNITY-SPEED-PREVENTION-BAND, 2026-11-08). `speed_clamp_mps`: the hard velocity clamp
+    # (CarController L1618, v = min(v, limit) after the step). `prevention_band`: the LEGACY soft governor — throttle × 0.15
+    # above 0.90 · limit, 0 above 0.98 · limit (speedPreventionThreshold / Cutoff / ThrottleFactor) — which held a
+    # limit-bound car at ≈ 0.975 × limit whatever the controller asked. The player rebuilt 2026-11-08 has the clamp only.
+    speed_clamp_mps: Optional[float] = None
+    prevention_band: bool = False
+    band_threshold: float = 0.90
+    band_cutoff: float = 0.98
+    band_factor: float = 0.15
 
     def __post_init__(self) -> None:
         n = max(1, self.actuator_lag_frames + 1)
         self._buf: collections.deque = collections.deque([(0.0, 0.0)] * n, maxlen=n)
+        self.last_throttle_effective: float = 0.0
+        self.last_clamp_active: bool = False
 
     def step(self, v: float, throttle: float, brake: float, grade_rad: float, dt: float) -> float:
         self._buf.append((float(throttle), float(brake)))
         thr, brk = self._buf[0]
+        if self.prevention_band and self.speed_clamp_mps is not None and self.speed_clamp_mps > 0.0:
+            if v > self.speed_clamp_mps * self.band_threshold:
+                thr = thr * self.band_factor
+            if v > self.speed_clamp_mps * self.band_cutoff:
+                thr = 0.0
+        self.last_throttle_effective = float(thr)
         a = (self.k_throttle * thr
              - self.k_brake * brk
              - G_MPS2 * math.sin(grade_rad) * self.gravity_gain
              - self.drag_per_mps * v)
         v_new = v + a * dt
+        self.last_clamp_active = bool(self.speed_clamp_mps is not None and v_new > self.speed_clamp_mps)
+        if self.last_clamp_active:
+            v_new = float(self.speed_clamp_mps)
         # A stopped car on an incline does not roll backwards in Unity (brake hold).
         return max(0.0, v_new)
 
@@ -672,6 +692,18 @@ class ProfileHoldResult:
     brake: List[float]
     a_speed: List[float]
     v_ref: float
+    integral: List[float] = field(default_factory=list)       # outer-loop integral state (anti-windup check at a clamp)
+    clamp_active: List[bool] = field(default_factory=list)    # plant hard clamp fired this step
+
+    def steady_ratio(self, settle_s: float = 8.0) -> float:
+        """Median v / v_ref after settle_s (the posted-limit plant reads 0.975 with the legacy band, 1.00 clamp-only)."""
+        sel = sorted(vv / self.v_ref for tt, vv in zip(self.t, self.v) if tt >= settle_s)
+        return sel[len(sel) // 2] if sel else float("nan")
+
+    def steady_std(self, settle_s: float = 8.0) -> float:
+        import statistics
+        sel = [vv for tt, vv in zip(self.t, self.v) if tt >= settle_s]
+        return statistics.pstdev(sel) if len(sel) > 1 else float("nan")
 
     def steady_error(self, settle_s: float = 8.0) -> float:
         """Median (v − v_ref) after settle_s."""
@@ -712,7 +744,9 @@ def run_profile_hold(cfg: Optional[dict] = None, *, v_ref: float = 5.6, v0: Opti
                                               acc_state_code="ACC_INACTIVE")
         out.t.append(k * dt); out.v.append(v); out.throttle.append(float(throttle)); out.brake.append(float(brake))
         out.a_speed.append(float(getattr(lon, "last_speed_loop_accel_mps2", float("nan"))))
+        out.integral.append(float(getattr(lon, "_speed_loop_integral", 0.0)))
         v = plant.step(v, throttle, brake, grade_rad, dt)
+        out.clamp_active.append(bool(getattr(plant, "last_clamp_active", False)))
     return out
 
 

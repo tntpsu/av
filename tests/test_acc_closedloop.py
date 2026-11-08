@@ -904,3 +904,32 @@ class TestOuterSpeedLoop:
         m = following_metrics(run_h6_close_gap(highway_cfg, plant=PointMassPlant()))
         assert m["jerk_p95"] <= 1.0 and m["dips"] == 0, m
 
+
+class TestSpeedClampPlant:
+    """T-UNITY-SPEED-PREVENTION-BAND (2026-11-08): Unity's posted-limit plant. The legacy soft band (throttle × 0.15 above 0.90 of
+    the limit, 0 above 0.98) held a limit-bound car at ≈ 0.975 of the limit whatever the stack commanded and wound the outer
+    loop's integral to its clip; the clamp-only player (hard velocity clamp, no band) lets the stack hold the limit itself."""
+
+    LIMIT = 6.706   # hairpin_15's 15 mph straights
+
+    def test_legacy_band_holds_the_car_under_the_limit_and_winds_the_integral(self, highway_cfg):
+        plant = PointMassPlant(speed_clamp_mps=self.LIMIT, prevention_band=True, drag_per_mps=0.1 / self.LIMIT)
+        r = run_profile_hold(highway_cfg, v_ref=self.LIMIT, v0=6.3, drag_mps2=0.1, T=30, plant=plant, speed_loop_mode="closed_pi")
+        assert 0.965 <= r.steady_ratio() <= 0.985, r.steady_ratio()           # Unity read 0.972–0.977 on hairpin
+        assert r.integral[-1] > 3.0                                           # the error never closes → windup to the clip
+
+    def test_clamp_only_plant_reaches_the_limit_without_a_limit_cycle(self, highway_cfg):
+        for drag in (0.1, 0.3):
+            plant = PointMassPlant(speed_clamp_mps=self.LIMIT, prevention_band=False, drag_per_mps=drag / self.LIMIT)
+            r = run_profile_hold(highway_cfg, v_ref=self.LIMIT, v0=6.3, drag_mps2=drag, T=30, plant=plant, speed_loop_mode="closed_pi")
+            assert r.steady_ratio() >= 0.995, (drag, r.steady_ratio())
+            assert r.steady_std(20.0) < 0.02, (drag, r.steady_std(20.0))      # no 0.95 ↔ 1.00 cycle
+            assert r.integral[-1] * 0.05 < 0.2                                # the integral stays far from its 0.3 clip (the inner PID carries part of the drag)
+
+    def test_clamp_at_the_target_matches_the_unclamped_plant(self, highway_cfg):
+        """The clamp is a bounding invariant: with the stack holding the limit it changes nothing the controller can see."""
+        a = run_profile_hold(highway_cfg, v_ref=self.LIMIT, v0=6.3, drag_mps2=0.1, T=30, speed_loop_mode="closed_pi",
+                             plant=PointMassPlant(speed_clamp_mps=self.LIMIT, drag_per_mps=0.1 / self.LIMIT))
+        b = run_profile_hold(highway_cfg, v_ref=self.LIMIT, v0=6.3, drag_mps2=0.1, T=30, speed_loop_mode="closed_pi",
+                             plant=PointMassPlant(drag_per_mps=0.1 / self.LIMIT))
+        assert abs(a.steady_error() - b.steady_error()) < 0.01 and abs(a.integral[-1] - b.integral[-1]) < 0.1

@@ -147,7 +147,7 @@ work on a missing `TESTS.md`.
   90, the legacy bias ran 0.18 m/s above the profile). s_loop still parks −0.07: its R40 speed signal swings ±1.5 m/s² per frame
   and the inner PID brakes on it (T-LONG-INNER-LOOP-ARC-NOISE). Read `analyze_drive_overall.py` §28b "Speed hold" / lint
   `speed_hold_authority` before any speed-utilisation verdict. See architecture.md "Longitudinal outer speed loop".
-- **Posted speed limit in the profile (LANDED 2026-11-08, uncommitted, T-LONG-POSTED-LIMIT-NOT-IN-TARGET):**
+- **Posted speed limit in the profile (LANDED 2026-11-08, c84d355, T-LONG-POSTED-LIMIT-NOT-IN-TARGET):**
   `trajectory.velocity_profiler.posted_limit_ceiling: true` — the per-segment `speed_limit_mph` from the track YAML is a per-station
   ceiling in the velocity profile's Pass 1 (the backward pass shapes the approach). Before: the owner chain NEVER bound the posted
   limit (the governor's `track_speed_limit` argument was the config target, the profile's only ceiling the same number); on
@@ -157,6 +157,18 @@ work on a missing `TESTS.md`.
   a run where it binds, or where `target_speed_final` sits above `vehicle/speed_limit`, is a chain defect (lint
   `posted_limit_in_target`), never a throttle-cap or outer-loop tuning item. The hold line / lint measure the hold against
   min(target, posted limit) — the SpeedCompliance scorer's quantity. See architecture.md "Posted speed limit".
+- **Throttle actuator (player REBUILT 2026-11-08, uncommitted, T-UNITY-SPEED-PREVENTION-BAND):** `CarController.speedPreventionBandEnabled`
+  false — Unity no longer multiplies the throttle by 0.15 above 0.90 of the posted limit and cuts it above 0.98 (a second, hidden
+  speed controller that held a limit-bound car at 0.975 × limit on throttle ≈ 0 and wound the outer loop's integral to its clip);
+  the hard velocity clamp is the only plant-side limit and is recorded (`vehicle/speed_clamp_active`). The arm is in every
+  recording: `vehicle/throttle_effective` (absent = pre-rebuild player; ≈ 0.15 × `control/throttle` near the limit = legacy band).
+  Never compare a v/limit > 0.90 number (hairpin straights, hill's 30 mph straights) across the 2026-11-08 rebuild; read
+  `analyze_drive_overall.py` §28b "Plant near limit" / lint `throttle_band` before blaming the outer loop or `straight_throttle_cap`.
+  With the band off, hairpin's straights STILL average 0.975 of the limit: Unity's `vehicle/speed` carries a ±0.2 m/s oscillation
+  in the 5–7 m/s band (accel std 1.5 m/s² on hairpin κ = 0 straights, s_loop R40 and mixed alike; 0.17 at 12 m/s) and the inner
+  accel PID chatters on it (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, absorbs T-LONG-INNER-LOOP-ARC-NOISE) — the s_loop SpeedCompliance
+  ceiling lives there too. Do not tune the inner PID or the outer loop around it; diagnose the speed signal first.
+  See architecture.md "Longitudinal actuator contract, throttle side".
 - **Perception:** Segmentation model active but needs retraining (current checkpoint mislabels car hood as lane). Retraining pipeline ready: `./tools/segmentation/train_pipeline.sh`. See `training/TRAINING_GUIDE.md`.
 
 ---

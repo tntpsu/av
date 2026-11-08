@@ -241,6 +241,18 @@ PATTERNS = [
         "check": lambda m: bool(m.get("posted_limit_unbound", False)),
     },
     {
+        "id": "unity_speed_prevention_band",
+        "name": "Unity speed-prevention band attenuates the throttle near the posted limit (plant, not controller)",
+        "severity": "comfort",
+        "code_pointer": "unity/AVSimulation/Assets/Scripts/CarController.cs FixedUpdate — speedPreventionBandEnabled (false since 2026-11-08); lint: invariant_lint.check_throttle_band",
+        "config_lever": "none in Python — the plant contract is: the wheels get the commanded throttle (slew only) up to the hard velocity clamp; speedPreventionBandEnabled=true is the legacy ×0.15 / cut band",
+        "fix_hint": "vehicle/throttle_effective is < 0.5 × control/throttle above 0.90 of the posted limit: the player carries the legacy band and holds a "
+                    "limit-bound car at ≈ 0.975 of the limit whatever the stack commands (the outer loop's integral winds to its clip). Do NOT touch "
+                    "straight_throttle_cap or the outer-loop limits; rebuild the player with the band off and re-read analyze_drive_overall §28b "
+                    "'Plant near limit'. A hard clamp firing on > 1 % of frames is the odometer/station offset or an unbound limit. T-UNITY-SPEED-PREVENTION-BAND.",
+        "check": lambda m: bool(m.get("throttle_band_legacy", False)),
+    },
+    {
         "id": "ctrl_throttle_surge",
         "name": "Throttle surge (rate > limit >5% frames)",
         "severity": "comfort",
@@ -1186,6 +1198,9 @@ class TriageEngine:
                 # Posted limit in the owner chain (WARN): posted_limit_in_target — T-LONG-POSTED-LIMIT-NOT-IN-TARGET (2026-11-08).
                 m["posted_limit_unbound"] = any(x["id"] == "posted_limit_in_target" and x["severity"] == "WARN"
                                                 for x in _inv["findings"])
+                # Plant near the posted limit (WARN): throttle_band — T-UNITY-SPEED-PREVENTION-BAND (2026-11-08).
+                m["throttle_band_legacy"] = any(x["id"] == "throttle_band" and x["severity"] == "WARN"
+                                                for x in _inv["findings"])
             except Exception as _inv_err:
                 m["invariants"] = {"error": str(_inv_err)}
                 m["invariant_fail_count"] = 0
@@ -1193,6 +1208,7 @@ class TriageEngine:
                 m["accel_tracking_mismatch"] = False
                 m["speed_hold_shortfall"] = False
                 m["posted_limit_unbound"] = False
+                m["throttle_band_legacy"] = False
 
             # Speed owner drift (T-SPEED-OWNER-CONSOLIDATION P2): only meaningful in unified_profile mode
             try:

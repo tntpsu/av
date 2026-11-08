@@ -1219,10 +1219,16 @@ def _print_speed_owner_section(recording_path):
                 _acc2 = _np.asarray(_f2['vehicle/acc_active'][:], float) if 'vehicle/acc_active' in _f2 else None
                 _sla = _np.asarray(_f2['control/longitudinal_speed_loop_accel_mps2'][:], float) if 'control/longitudinal_speed_loop_accel_mps2' in _f2 else None
                 _plim = _np.asarray(_f2['vehicle/speed_limit'][:], float) if 'vehicle/speed_limit' in _f2 else None
+                _thr2 = _np.asarray(_f2['control/throttle'][:], float) if 'control/throttle' in _f2 else None
+                _teff = _np.asarray(_f2['vehicle/throttle_effective'][:], float) if 'vehicle/throttle_effective' in _f2 else None
+                _clA = _np.asarray(_f2['vehicle/speed_clamp_active'][:], float) if 'vehicle/speed_clamp_active' in _f2 else None
+                _clC = _np.asarray(_f2['vehicle/speed_clamp_cut_mps'][:], float) if 'vehicle/speed_clamp_cut_mps' in _f2 else None
+                _ut2 = _np.asarray(_f2['vehicle/unity_time'][:], float) if 'vehicle/unity_time' in _f2 else None
                 _ppl = _np.asarray(_f2['control/profile_posted_limit_mps'][:], float) if 'control/profile_posted_limit_mps' in _f2 else None
                 _lon = _json.loads(_f2['meta/runtime_config_json'][0]).get('control', {}).get('longitudinal', {}) if 'meta/runtime_config_json' in _f2 else {}
             if _own2 is not None and _tsf is not None and _cmd2 is not None:
-                _h = _sha(_v, _tsf, _own2, _cmd2, curvature=_kmap, reference_accel=_racc, acc_active=_acc2, speed_limit=_plim)
+                _h = _sha(_v, _tsf, _own2, _cmd2, curvature=_kmap, reference_accel=_racc, acc_active=_acc2, speed_limit=_plim,
+                          throttle=_thr2, throttle_effective=_teff)
                 _mode = _lon.get('speed_loop_mode', 'not in snapshot (pre-2026-11-07 = legacy_bias)')
                 _sl = ''
                 if _sla is not None and _np.isfinite(_sla).any():
@@ -1241,6 +1247,15 @@ def _print_speed_owner_section(recording_path):
                     if _ppl is not None and _np.isfinite(_ppl).any():
                         _ppl_txt = f"; profile v_lim at car median {_np.nanmedian(_ppl):.2f} m/s"
                     print(f"   Posted limit [{_ptag}]: {_pu['summary']}; owner posted_limit on {100 * _pl_bound:.0f} % of frames, backstop {100 * _bs:.1f} %{_ppl_txt}")
+                    # Plant near the limit (T-UNITY-SPEED-PREVENTION-BAND, 2026-11-08): what the wheels got vs the command, and the hard clamp
+                    from tools.actuator_map import throttle_band_response as _tbr, clamp_events as _cev
+                    _band = _tbr(_v, _plim, _thr2, _teff) if _thr2 is not None else None
+                    if _band is None:
+                        print("   Plant near limit [n/a]: vehicle/throttle_effective absent — player before the 2026-11-08 rebuild (legacy speed-prevention band: throttle × 0.15 above 0.90 of the limit, 0 above 0.98)")
+                    else:
+                        _cl = _cev(_clA, _ut2, speed=_v, clamp_cut=_clC)
+                        _btag = '⚠ LEGACY BAND' if _band['legacy_band'] else 'OK'
+                        print(f"   Plant near limit [{_btag}]: {_band['summary']}; {_cl['summary']}")
         except Exception as _hex:
             print(f"   Speed hold: unavailable ({_hex!r})")
         if _k is not None and _mv.any():

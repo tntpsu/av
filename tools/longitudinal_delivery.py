@@ -200,6 +200,7 @@ def format_text(delivery: Dict, measurement: Optional[Dict] = None) -> str:
 
 
 def speed_hold_authority(speed, target_final, owner, accel_cmd_raw, *, curvature=None, reference_accel=None, acc_active=None, speed_limit=None,
+                         throttle=None, throttle_effective=None,
                          deadband: float = HOLD_DEADBAND_MPS2, err_min: float = HOLD_ERR_MIN_MPS,
                          min_frames: int = HOLD_MIN_FRAMES) -> Dict:
     """Speed-hold contract on planner-owned steady frames (T-LONG-ARC-SPEED-SHORTFALL, 2026-11-07).
@@ -241,15 +242,27 @@ def speed_hold_authority(speed, target_final, owner, accel_cmd_raw, *, curvature
     if ra is not None and len(ra) >= n:
         ra = ra[:n]
         steady &= ~np.isfinite(ra) | (np.abs(np.nan_to_num(ra)) < HOLD_REF_ACCEL_MAX_MPS2)
-    # posted-limit-owned frames are reported, not judged: the Unity plant attenuates throttle above 0.90 of the posted limit and cuts
-    # it above 0.98 (CarController speedPrevention*), so the stack cannot hold the last ~2.5 % however correct its command is.
+    # posted-limit-owned frames: JUDGED on the 2026-11-08 player (the plant applies the commanded throttle up to the hard clamp —
+    # `throttle_effective` present and ≥ 0.5 of the command near the limit); REPORTED, not judged, on a legacy player, whose
+    # speed-prevention band (throttle × 0.15 above 0.90 of the limit, 0 above 0.98) held the car at ≈ 0.975 whatever the stack asked.
     limit_owned = steady & (own == "posted_limit")
     limit_txt = ""
-    if int(limit_owned.sum()) >= min_frames:
+    plant_delivers = False
+    if limit_owned.any() and throttle is not None and throttle_effective is not None:
+        try:
+            from tools.actuator_map import throttle_band_response
+        except ImportError:  # pragma: no cover
+            from actuator_map import throttle_band_response  # type: ignore
+        band = throttle_band_response(v, lim if lim is not None else tgt, _f(throttle), _f(throttle_effective), min_frames=5)
+        plant_delivers = bool(band is not None and np.isfinite(band.get("delivery_median", np.nan)) and not band["legacy_band"])
+    if int(limit_owned.sum()) >= min_frames and not plant_delivers:
         ratio = v[limit_owned] / np.where(tgt[limit_owned] > 0.1, tgt[limit_owned], np.nan)
         limit_txt = (f"; posted-limit-owned frames {int(limit_owned.sum())}: v/limit median {np.nanmedian(ratio):.3f} "
-                     f"(p10 {np.nanpercentile(ratio, 10):.3f}; reported, not judged — Unity holds 0.90–0.98 of a posted limit)")
-    steady &= ~limit_owned
+                     f"(p10 {np.nanpercentile(ratio, 10):.3f}; reported, not judged — legacy player: Unity's band holds 0.90–0.98 of a posted limit)")
+    if not plant_delivers:
+        steady &= ~limit_owned
+    else:
+        limit_txt = f"; {int(limit_owned.sum())} posted-limit-owned frames judged (plant delivers the commanded throttle)"
     if int(steady.sum()) < min_frames:
         return {"verdict": "not_exercised", "frames": int(steady.sum()), "limit_frames": int(limit_owned.sum()),
                 "summary": f"only {int(steady.sum())} judged planner-owned steady frames (need {min_frames}){limit_txt}"}

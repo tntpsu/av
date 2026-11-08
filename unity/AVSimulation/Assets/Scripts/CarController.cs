@@ -22,6 +22,13 @@ public class CarController : MonoBehaviour
     public float brakeForce = 5000f;  // NOTE: This is ONLY for reporting brakeTorque, NOT for physics!
     [Tooltip("Maximum allowed speed in m/s - hard limit")]
     public float maxSpeed = 13.0f;  // FIXED: Hard speed limit
+    // T-UNITY-SPEED-PREVENTION-BAND (2026-11-08). The three constants below were a plant-side soft governor: throttle × 0.15
+    // above 0.90 · limit and 0 above 0.98 · limit, written for a stack that never bound the posted limit. Since the Python
+    // stack binds min(target, posted limit) itself (T-LONG-POSTED-LIMIT-NOT-IN-TARGET) the band fought its outer speed loop
+    // and held a limit-bound car at ≈ 0.975 · limit on throttle ≈ 0 (hairpin_15 straights). The hard velocity clamp below is
+    // the only plant-side limit now; speedPreventionBandEnabled = true restores the legacy band bit-exact.
+    [Tooltip("Legacy soft governor near the posted limit (×speedPreventionThrottleFactor above the threshold, 0 above the cutoff). false since 2026-11-08: the stack owns the approach, the hard clamp alone bounds the car.")]
+    public bool speedPreventionBandEnabled = false;
     [Tooltip("Start reducing throttle at this fraction of max speed")]
     public float speedPreventionThreshold = 0.90f;
     [Tooltip("Cut throttle completely at this fraction of max speed")]
@@ -131,6 +138,9 @@ public class CarController : MonoBehaviour
     [Tooltip("At or below this speed (m/s) a non-zero brake input holds the car with wheel brake torque instead of the deceleration request (standstill / grade hold).")]
     public float brakeHoldSpeed = 0.3f;
     private float _brakeAccelAppliedMps2 = 0f;   // signed (≤ 0) acceleration the brake request applied this FixedUpdate; reported per frame
+    private float _throttleEffectiveApplied = 0f; // throttle the wheels actually got this FixedUpdate (after band + slew); the recording's arm key for T-UNITY-SPEED-PREVENTION-BAND
+    private int _speedClampActive = 0;            // 1 when the hard velocity clamp fired this FixedUpdate
+    private float _speedClampCutMps = 0f;         // speed removed by the clamp this FixedUpdate (≥ 0)
     public float wheelPlacementWidthScale = 0.9f;
     public float wheelPlacementLengthScale = 0.9f;
     public bool logWheelColliderDebug = true;
@@ -1462,15 +1472,19 @@ public class CarController : MonoBehaviour
         }
         
         float effectiveMaxSpeed = (speedLimit > 0.0f) ? speedLimit : maxSpeed;
-        if (currentSpeed > effectiveMaxSpeed * speedPreventionThreshold)
+        if (speedPreventionBandEnabled)
         {
-            // Reduce throttle input to prevent further acceleration
-            effectiveThrottle = throttleInput * speedPreventionThrottleFactor;
-        }
-        if (currentSpeed > effectiveMaxSpeed * speedPreventionCutoff)
-        {
-            // Almost at limit - cut throttle completely
-            effectiveThrottle = 0.0f;
+            // Legacy soft governor (T-UNITY-SPEED-PREVENTION-BAND) — off by default since 2026-11-08; see the field comment.
+            if (currentSpeed > effectiveMaxSpeed * speedPreventionThreshold)
+            {
+                // Reduce throttle input to prevent further acceleration
+                effectiveThrottle = throttleInput * speedPreventionThrottleFactor;
+            }
+            if (currentSpeed > effectiveMaxSpeed * speedPreventionCutoff)
+            {
+                // Almost at limit - cut throttle completely
+                effectiveThrottle = 0.0f;
+            }
         }
 
         // Apply throttle slew limiting to avoid step inputs causing jerk spikes
@@ -1478,6 +1492,7 @@ public class CarController : MonoBehaviour
         float maxDelta = throttleSlewRatePerSecond * Time.fixedDeltaTime;
         float smoothedThrottle = Mathf.MoveTowards(lastThrottleApplied, desiredThrottle, maxDelta);
         lastThrottleApplied = smoothedThrottle;
+        _throttleEffectiveApplied = smoothedThrottle;   // what the wheels get (band × slew); ≈ throttleInput on the 2026-11-08 player
 
         // DEBUG: Log throttle values to diagnose why car isn't moving
         if (Time.frameCount % 60 == 0) // Log every 60 frames (~2 seconds at 30fps)
@@ -1615,8 +1630,14 @@ public class CarController : MonoBehaviour
 
         // Hard speed limit - cap velocity at the END after all forces are applied.
         // This ensures the limit is enforced regardless of any forces applied earlier.
+        // Recorded per frame (speedClampActive / speedClampCutMps): the clamp is the one plant-side limit and must be auditable —
+        // it should fire only at a posted-limit step the stack's odometer has not reached yet (T-UNITY-SPEED-PREVENTION-BAND).
+        _speedClampActive = 0;
+        _speedClampCutMps = 0f;
         if (currentSpeed > effectiveMaxSpeed)
         {
+            _speedClampActive = 1;
+            _speedClampCutMps = currentSpeed - effectiveMaxSpeed;
             rb.linearVelocity = currentVelocity.normalized * effectiveMaxSpeed;
         }
 
@@ -1808,6 +1829,9 @@ public class CarController : MonoBehaviour
             motorTorque = throttleInput * motorForce,
             brakeTorque = brakeInput * brakeForce,
             brakeAccelAppliedMps2 = _brakeAccelAppliedMps2,
+            throttleEffective = _throttleEffectiveApplied,
+            speedClampActive = _speedClampActive,
+            speedClampCutMps = _speedClampCutMps,
             maxSteerAngle = maxSteerAngle,
             wheelbaseMeters = wheelbaseMeters,
             dynamicModelLf = _dynamicModelLf,
@@ -1905,6 +1929,9 @@ public class VehicleState
     public float motorTorque;
     public float brakeTorque;
     public float brakeAccelAppliedMps2;   // ≤ 0: acceleration the deceleration-request brake applied this FixedUpdate (0 on the legacy path) — the recording's arm key for T-ACC-BRAKE-ACTUATOR-SATURATION
+    public float throttleEffective;       // throttle the wheels got this FixedUpdate (after the legacy band and the slew); absent on players before 2026-11-08 — the arm key for T-UNITY-SPEED-PREVENTION-BAND
+    public int speedClampActive;          // 1 when the hard velocity clamp fired this FixedUpdate
+    public float speedClampCutMps;        // speed removed by the clamp this FixedUpdate (≥ 0)
     public float maxSteerAngle = 35f;
     public float wheelbaseMeters = 2.5f;
     // Dynamic bicycle model geometry (from Rigidbody + WheelColliders)

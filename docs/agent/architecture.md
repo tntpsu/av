@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-08 (Posted speed limit — a per-station ceiling in the profile, T-LONG-POSTED-LIMIT-NOT-IN-TARGET; 11-07: Longitudinal outer speed loop — the cascade's missing layer, T-LONG-ARC-SPEED-SHORTFALL; 11-05: Longitudinal inner loop — one acceleration estimate, measured-jerk cap retired; 11-04: Longitudinal actuator contract — Unity brake as a deceleration request; 11-03: LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
+**Last updated:** 2026-11-08 (Longitudinal actuator contract, throttle side — Unity speed-prevention band off, T-UNITY-SPEED-PREVENTION-BAND; Posted speed limit — a per-station ceiling in the profile, T-LONG-POSTED-LIMIT-NOT-IN-TARGET; 11-07: Longitudinal outer speed loop — the cascade's missing layer, T-LONG-ARC-SPEED-SHORTFALL; 11-05: Longitudinal inner loop — one acceleration estimate, measured-jerk cap retired; 11-04: Longitudinal actuator contract — Unity brake as a deceleration request; 11-03: LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
 
 ---
 
@@ -630,6 +630,31 @@ a2, g2, h5, hill, mixed, hairpin, highway_65, sweeping): see `docs/agent/tasks.m
 Follow-ups: T-LONG-BRAKE-GAIN-CONTRACT (the controller's `max_decel` 2.4 vs the plant's 5.0 — a ×2.1 linear over-delivery,
 to be A/B'd on its own), T-ACC-HARNESS-REAL-DT (re-identify both anchors at the real frame period now that the brake is
 linear), the hairpin low-speed exception (−0.8 at brake 0.02, 4 m/s, on the legacy player — unexplained).
+
+## Longitudinal actuator contract, throttle side — no soft governor near the posted limit (2026-11-08, T-UNITY-SPEED-PREVENTION-BAND)
+
+**Defect.** `CarController.cs` carried a second, hidden speed controller: above `speedPreventionThreshold` 0.90 of the posted
+`speedLimit` the throttle input was multiplied by `speedPreventionThrottleFactor` 0.15, above `speedPreventionCutoff` 0.98 it
+was cut to 0, and a hard velocity clamp after the physics step capped the car at the limit. Written for a stack that never
+bound the posted limit, it became the binding element the moment the stack did (c84d355): on hairpin_15's 15 mph straights
+the car limit-cycled between 0.95 and 1.00 of the limit on throttle ≈ 0 (median 0.972–0.977) while the outer speed loop
+asked +0.13 m/s² and its integral wound to the clip; on hill it attenuated 12 % of frames (30 mph straights at 12.2 m/s).
+The harness plant never modelled the band, so every harness prediction near a posted limit was off by it.
+
+**Contract (player rebuilt 2026-11-08).** The wheels get the commanded throttle (the per-second slew is the only difference)
+up to the hard velocity clamp, which is the one plant-side limit and is recorded when it fires. `speedPreventionBandEnabled`
+(false) restores the legacy band bit-exact. Harness: `PointMassPlant(speed_clamp_mps=, prevention_band=)` reproduces both
+plants (legacy 0.978 vs clamp-only 0.999 at the hairpin limit; `TestSpeedClampPlant`).
+
+**Audit signals (per frame, from Unity):** `vehicle/throttle_effective` (what the wheels got — absent on a pre-rebuild
+player, the arm key), `vehicle/speed_clamp_active`, `vehicle/speed_clamp_cut_mps`. `tools/actuator_map.throttle_band_response`
+/ `clamp_events`; lint `throttle_band` (WARN on a legacy band — delivery < 0.5 of the command above 0.90 of the limit — or on
+the clamp firing on > 1 % of moving frames; SKIP on a pre-rebuild player); analyze §28b "Plant near limit"; issue
+`throttle_attenuated_near_limit` → triage `unity_speed_prevention_band` (comfort); layer flags `throttle_attenuated_near_limit`,
+`speed_clamp_active`. `speed_hold_authority` judges posted-limit-owned frames on the new plant and reports them as v/limit on a
+legacy one. Rule: a plant-side nonlinearity is found by recording what the actuator DID beside what the controller ASKED —
+the brake (11-04) and the throttle (11-08) were both invisible until that pair existed. The clamp firing anywhere but a
+posted-limit step the odometer has not reached yet is a chain defect (T-ODOMETER-STATION-OFFSET).
 
 ## Longitudinal inner loop — one acceleration estimate; measured-jerk cap retired (2026-11-04, T-ACC-G2-APPROACH-AUTHORITY-UNMASKED)
 

@@ -259,6 +259,8 @@ SPEED_COMPLIANCE_UNDER_RATIO: float    = 0.70    # a frame below this fraction o
 # `allowed` = min(posted limit, config target). Since 2026-11-08 (T-LONG-POSTED-LIMIT-NOT-IN-TARGET) the controller binds the SAME
 # minimum (velocity profile v_lim(s)); a recording whose target_speed_final sits above vehicle/speed_limit is a legacy-chain file or
 # the kill-switch (trajectory.velocity_profiler.posted_limit_ceiling: false) — lint `posted_limit_in_target` names it.
+# Plant side (T-UNITY-SPEED-PREVENTION-BAND, player rebuilt 2026-11-08): no soft governor near the limit any more — a limit-bound car
+# reads ≈ 1.00 of the posted limit; a legacy player (vehicle/throttle_effective absent) held ≈ 0.975 (lint `throttle_band`).
 SPEED_COMPLIANCE_UNDER_FREE_PCT: float = 10.0    # % of eligible time under that ratio that is free
 SPEED_COMPLIANCE_UNDER_PENALTY_PER_PCT: float = 0.5
 SPEED_COMPLIANCE_UNDER_PENALTY_CAP: float = 40.0

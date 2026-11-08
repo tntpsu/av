@@ -836,3 +836,34 @@ def test_detects_posted_limit_unbound_and_measures_hold_against_the_limit(tmp_pa
     assert not [i for i in issues if i.get("type") == "speed_hold_shortfall"]       # the command is outside the deadband anyway
     bound = tmp_path / "posted_bound.h5"; write(bound, target=6.706, limit=6.706)
     assert not [i for i in detect_issues(bound).get("issues", []) if i.get("type") == "posted_limit_unbound"]
+
+
+def test_detects_throttle_attenuated_near_limit_only_on_the_legacy_plant(tmp_path: Path) -> None:
+    """T-UNITY-SPEED-PREVENTION-BAND (2026-11-08): throttle_effective < 0.5 × command for ≥ 2 s above 0.90 of the posted limit."""
+    def write(path: Path, delivery: float | None) -> None:
+        n = 400; dt = 0.05; t = np.arange(n) * dt; limit = 6.706
+        v = (0.975 * limit + 0.005 * np.sin(t)).astype(np.float32)
+        with h5py.File(path, "w") as f:
+            f.create_dataset("vehicle/timestamps", data=t); f.create_dataset("vehicle/unity_time", data=t)
+            f.create_dataset("vehicle/speed", data=v)
+            f.create_dataset("vehicle/speed_limit", data=np.full(n, limit, dtype=np.float32))
+            f.create_dataset("vehicle/acc_active", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/target_speed_final", data=np.full(n, limit, dtype=np.float32))
+            f.create_dataset("control/speed_owner_binding", data=np.array([b"posted_limit"] * n))
+            f.create_dataset("control/longitudinal_accel_cmd_raw", data=np.full(n, 0.05, dtype=np.float32))
+            f.create_dataset("control/throttle", data=np.full(n, 0.04, dtype=np.float32))
+            if delivery is not None:
+                f.create_dataset("vehicle/throttle_effective", data=np.full(n, 0.04 * delivery, dtype=np.float32))
+            f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/lateral_error", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("perception/confidence", data=np.ones(n, dtype=np.float32))
+            f.create_dataset("perception/num_lanes_detected", data=np.full(n, 2, dtype=np.int8))
+            f.create_dataset("perception/left_lane_line_x", data=np.zeros(n, dtype=np.float32))
+    legacy = tmp_path / "band_legacy.h5"; write(legacy, 0.15)
+    issues = [i for i in detect_issues(legacy).get("issues", []) if i.get("type") == "throttle_attenuated_near_limit"]
+    assert len(issues) == 1 and issues[0]["root_cause"] == "unity_speed_prevention_band" and issues[0]["fields"]["delivery_median"] < 0.2, issues
+    new = tmp_path / "band_new.h5"; write(new, 1.0)
+    assert not [i for i in detect_issues(new).get("issues", []) if i.get("type") == "throttle_attenuated_near_limit"]
+    absent = tmp_path / "band_absent.h5"; write(absent, None)
+    assert not [i for i in detect_issues(absent).get("issues", []) if i.get("type") == "throttle_attenuated_near_limit"]

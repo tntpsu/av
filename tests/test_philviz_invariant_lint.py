@@ -480,7 +480,9 @@ def test_steer_gain_is_judged_per_steering_law(tmp_path: Path) -> None:
 
 def _write_speed_hold_recording(path: Path, *, err_mps: float, dead: bool, n: int = 400, dt: float = 0.05,
                                 owner: str = "profile", acc_active: bool = False, target: float = 5.60,
-                                posted_limit: float | None = None, arm_key: bool | None = None) -> None:
+                                posted_limit: float | None = None, arm_key: bool | None = None,
+                                throttle_cmd: float | None = None, throttle_delivery: float | None = None,
+                                clamp_frac: float = 0.0) -> None:
     """Planner-owned steady cruise on an arc at a 5.60 m/s target; the car sits `err_mps` off it. With `dead` the accel command
     stays inside the 0.05 m/s² deadband (the legacy stack); otherwise the outer loop is pushing (|cmd| 0.1)."""
     t = 10.0 + np.arange(n) * dt
@@ -496,6 +498,13 @@ def _write_speed_hold_recording(path: Path, *, err_mps: float, dead: bool, n: in
         f.create_dataset("vehicle/acc_active", data=np.full(n, 1.0 if acc_active else 0.0, dtype=np.float32))
         if posted_limit is not None:
             f.create_dataset("vehicle/speed_limit", data=np.full(n, posted_limit, dtype=np.float32))
+        if throttle_cmd is not None:
+            f.create_dataset("control/throttle", data=np.full(n, throttle_cmd, dtype=np.float32))
+        if throttle_delivery is not None:
+            f.create_dataset("vehicle/throttle_effective", data=np.full(n, (throttle_cmd or 0.0) * throttle_delivery, dtype=np.float32))
+            clamp = np.zeros(n, dtype=np.int8); clamp[: int(clamp_frac * n)] = 1
+            f.create_dataset("vehicle/speed_clamp_active", data=clamp)
+            f.create_dataset("vehicle/speed_clamp_cut_mps", data=np.where(clamp > 0, 0.3, 0.0).astype(np.float32))
         if arm_key is not None:
             snap = {"trajectory": {"velocity_profiler": {"posted_limit_ceiling": arm_key}}}
             ds = f.require_group("meta").create_dataset("runtime_config_json", (1,), dtype=h5py.special_dtype(vlen=str))
@@ -569,4 +578,45 @@ def test_posted_limit_in_target_passes_when_bound_and_warns_on_the_backstop(tmp_
 
 def test_posted_limit_ceiling_is_an_arm_key() -> None:
     assert POSTED_LIMIT_ARM_KEY in il.ARM_KEYS
+
+
+# ── plant near the posted limit (T-UNITY-SPEED-PREVENTION-BAND, 2026-11-08) ─────────────────────────────────────────
+
+def test_throttle_band_warns_on_the_legacy_band_and_passes_on_the_clamp_only_player(tmp_path: Path) -> None:
+    p = tmp_path / "band_legacy.h5"
+    _write_speed_hold_recording(p, err_mps=-0.17, dead=False, target=6.706, posted_limit=6.706, owner="posted_limit", arm_key=True,
+                                throttle_cmd=0.04, throttle_delivery=0.15)
+    f = _by_id(il.lint_path(p), "throttle_band")
+    assert f["severity"] == "WARN" and "speedPreventionBandEnabled" in f["detail"], f["detail"]
+    assert _by_id(il.lint_path(p), "speed_hold_authority")["severity"] == "SKIP"           # legacy plant: reported, not judged
+    q = tmp_path / "band_new.h5"
+    _write_speed_hold_recording(q, err_mps=-0.01, dead=False, target=6.706, posted_limit=6.706, owner="posted_limit", arm_key=True,
+                                throttle_cmd=0.04, throttle_delivery=1.0)
+    assert _by_id(il.lint_path(q), "throttle_band")["severity"] == "PASS"
+    h = _by_id(il.lint_path(q), "speed_hold_authority")
+    assert h["severity"] == "PASS" and h["frames"] if "frames" in h else True
+    assert "judged" in h["detail"]                                                          # the new plant lets the hold be judged
+
+
+def test_throttle_band_skips_a_pre_rebuild_player_and_warns_on_a_busy_clamp(tmp_path: Path) -> None:
+    p = tmp_path / "band_absent.h5"
+    _write_speed_hold_recording(p, err_mps=-0.17, dead=False, target=6.706, posted_limit=6.706, owner="posted_limit", arm_key=True,
+                                throttle_cmd=0.04)
+    assert _by_id(il.lint_path(p), "throttle_band")["severity"] == "SKIP"
+    q = tmp_path / "band_clamp.h5"
+    _write_speed_hold_recording(q, err_mps=-0.01, dead=False, target=6.706, posted_limit=6.706, owner="posted_limit", arm_key=True,
+                                throttle_cmd=0.04, throttle_delivery=1.0, clamp_frac=0.05)
+    f = _by_id(il.lint_path(q), "throttle_band")
+    assert f["severity"] == "WARN" and "clamp" in f["detail"], f["detail"]
+
+
+def test_throttle_band_is_skip_on_every_recording_before_the_rebuild() -> None:
+    """Pins the rebuild date: no recording on disk before 2026-11-08 14:00 carries vehicle/throttle_effective."""
+    recs = sorted(glob.glob(os.path.join(REPO_ROOT, "data", "recordings", "recording_202611*.h5")))
+    old = [p for p in recs if os.path.basename(p) < "recording_20261108_140000"]
+    if not old:
+        pytest.skip("no pre-rebuild recordings on disk")
+    for p in old[-3:]:
+        with h5py.File(p, "r") as f:
+            assert "vehicle/throttle_effective" not in f, os.path.basename(p)
 

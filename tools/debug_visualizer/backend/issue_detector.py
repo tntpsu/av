@@ -4081,6 +4081,44 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                 except Exception as _plexc:  # report, never hide
                     logger.warning("posted_limit_unbound detector failed: %r", _plexc)
 
+            # ── Unity speed-prevention band attenuating the throttle near the posted limit (T-UNITY-SPEED-PREVENTION-BAND) ──
+            # Plant, not controller: throttle_effective < 0.5 × throttle for ≥ 2 s while v/limit > 0.90. Absent field = legacy player (silent).
+            if 'vehicle/throttle_effective' in f and 'vehicle/speed_limit' in f and 'control/throttle' in f:
+                try:
+                    _spd = np.array(f['vehicle/speed'][:num_frames], dtype=float)
+                    _plim = np.array(f['vehicle/speed_limit'][:num_frames], dtype=float)
+                    _thr = np.array(f['control/throttle'][:num_frames], dtype=float)
+                    _eff = np.array(f['vehicle/throttle_effective'][:num_frames], dtype=float)
+                    _n = min(len(_spd), len(_plim), len(_thr), len(_eff))
+                    _bad = (np.isfinite(_eff[:_n]) & (_plim[:_n] > 0.1) & (_spd[:_n] > 1.0) & (_spd[:_n] / np.where(_plim[:_n] > 0.1, _plim[:_n], np.nan) > 0.90)
+                            & (_thr[:_n] > 0.02) & (_eff[:_n] < 0.5 * _thr[:_n]))
+                    _tk = next((k for k in ('vehicle/unity_time', 'vehicle/timestamps') if k in f), None)
+                    _tt = np.array(f[_tk][:_n], dtype=float) if _tk else np.arange(_n) * 0.05
+                    _i = 0
+                    while _i < _n:
+                        if _bad[_i]:
+                            _j = _i
+                            while _j + 1 < _n and _bad[_j + 1]:
+                                _j += 1
+                            if _tt[_j] - _tt[_i] >= 2.0:
+                                _sel = slice(_i, _j + 1)
+                                issues.append({
+                                    "frame": int(_i), "end_frame": int(_j),
+                                    "type": "throttle_attenuated_near_limit",
+                                    "severity": "warning",
+                                    "description": (f"Unity applied {100 * float(np.median(_eff[_sel] / _thr[_sel])):.0f} % of the commanded throttle for "
+                                                    f"{_tt[_j] - _tt[_i]:.1f} s at {float(np.median(_spd[_sel] / _plim[_sel])):.3f} of the posted limit — the plant's "
+                                                    f"speed-prevention band, not the controller. T-UNITY-SPEED-PREVENTION-BAND."),
+                                    "fields": {"delivery_median": float(np.median(_eff[_sel] / _thr[_sel])), "v_ratio_median": float(np.median(_spd[_sel] / _plim[_sel])),
+                                               "frames": int(_j - _i + 1)},
+                                    "root_cause": "unity_speed_prevention_band",
+                                })
+                            _i = _j + 1
+                        else:
+                            _i += 1
+                except Exception as _tbexc:  # report, never hide
+                    logger.warning("throttle_attenuated_near_limit detector failed: %r", _tbexc)
+
             # ── Inter-frame extrapolation issues ────────────────────────────────
             if 'control/interframe_active' in f:
                 if_active_raw = np.array(f['control/interframe_active'][:num_frames], dtype=float)
