@@ -829,5 +829,22 @@
     "detection_method": "plan-feature Step 4b mechanism check on three s_loop recordings (entry/exit = 0 % of under-0.70 frames; arc steady-state error is the mover), then tests/acc_closedloop_harness.py run_profile_hold (legacy -0.16..-0.19 vs closed_pi -0.02..-0.04 at every drag)",
     "detection_delay_iterations": 2,
     "notes": "Delay 2: the 10-18 filing blamed the throttle PID gains, the 11-05 note blamed the velocity-profile decel shape. Phase G runs all in the display-asleep cadence regime; two nightlies (same regime) to certify."
+  },
+  {
+    "date": "2026-11-08",
+    "commit_summary": "c84d355 feat(trajectory): posted speed limit is a per-station ceiling in the velocity profile (T-LONG-POSTED-LIMIT-NOT-IN-TARGET)",
+    "issue": "The track's posted speed limit never entered the owner chain: on hairpin_15's 15 mph straights the stack commanded 12.0 m/s and Unity's CarController clamp held the car at 6.63 while the outer speed loop saturated at +0.6 m/s^2 and throttle sat on straight_throttle_cap. SpeedCompliance read 100 (the scorer already uses min(limit, target)).",
+    "deduction_eliminated": "None on the scorer (hairpin SpeedCompliance 100 before and after). The stack now commands the posted limit itself (target above limit on 0 % of frames); the 28b hold line stops printing a -5.37 m/s p10 on hairpin.",
+    "tracks_affected": [
+      "hairpin_15",
+      "s_loop"
+    ],
+    "root_cause": "SpeedGovernor.compute_target_speed(track_speed_limit=...) received original_target_speed (the config target); VelocityProfilerConfig.v_max_mps was the same number; the track loader parsed segment geometry but dropped speed_limit_mph; _apply_speed_limits and speed_limit_preview_* had no caller since the 10-18 consolidation. architecture.md listed 'the posted limit' as an owner.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "When a name or a doc says a signal is bound, read the call site and the value passed. A controller saturating against a plant limiter means something else owns the quantity. Now detected by lint posted_limit_in_target and analyze 28b 'Posted limit'; the hold predicate measures against the scorer's quantity min(target, posted limit).",
+    "detection_method": "analyze_drive_overall 28b speed-hold line on the first independent closed_pi hairpin sample (p10 -5.37 m/s), then frame listing of the off-target frames (target 12.0 vs vehicle/speed_limit 6.706) and a grep of the governor's track_speed_limit call site",
+    "detection_delay_iterations": 1,
+    "notes": "Delay 1: the first read blamed the hold predicate's steady-frame filter. Exposed a Unity plant guard (speedPrevention band 0.90/0.98, throttle x0.15) that holds a limit-bound car at 0.975 of the limit -> T-UNITY-SPEED-PREVENTION-BAND; and a 2-3 m odometer offset vs Unity's station at segment boundaries."
   }
 ]
