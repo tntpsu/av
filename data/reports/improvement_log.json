@@ -846,5 +846,22 @@
     "detection_method": "analyze_drive_overall 28b speed-hold line on the first independent closed_pi hairpin sample (p10 -5.37 m/s), then frame listing of the off-target frames (target 12.0 vs vehicle/speed_limit 6.706) and a grep of the governor's track_speed_limit call site",
     "detection_delay_iterations": 1,
     "notes": "Delay 1: the first read blamed the hold predicate's steady-frame filter. Exposed a Unity plant guard (speedPrevention band 0.90/0.98, throttle x0.15) that holds a limit-bound car at 0.975 of the limit -> T-UNITY-SPEED-PREVENTION-BAND; and a 2-3 m odometer offset vs Unity's station at segment boundaries."
+  },
+  {
+    "date": "2026-11-08",
+    "commit_summary": "8515210 feat(unity): speed-prevention band off - plant applies the commanded throttle up to the hard clamp (T-UNITY-SPEED-PREVENTION-BAND)",
+    "issue": "Unity's CarController carried a soft speed governor (throttle x0.15 above 0.90 of the posted limit, cut above 0.98) - a second controller on the same quantity the stack now owns. A limit-bound car held 0.975 of the limit on throttle ~0 while the outer loop asked +0.13 m/s^2 and its integral wound to the clip.",
+    "deduction_eliminated": "None on the scorer (hairpin SpeedCompliance 100 before and after). The plant now delivers the commanded throttle (0.76 of command in the band vs 0.15/0); the hairpin straights still read 0.975 because of the inner loop's chatter on Unity's speed-signal noise (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS).",
+    "tracks_affected": [
+      "hairpin_15",
+      "hill_highway"
+    ],
+    "root_cause": "Plant-side guard written for a controller that did not bind the posted limit; the day the controller did, the guard became a hidden second controller. The harness plant never modelled it, so every harness prediction near a posted limit was off by the band.",
+    "process_stage": "design",
+    "process_sub": "design/proxy-approximation",
+    "prevention": "A plant guard is a controller; record what the actuator DID beside what the controller ASKED (vehicle/throttle_effective, speed_clamp_active) so any plant-side authority is visible, and model every plant nonlinearity in the harness. Lint throttle_band now names a legacy band and a busy clamp.",
+    "detection_method": "28b hold line v/limit 0.975 on the first independent posted-limit sample + throttle-vs-acceleration bins by v/limit (0.115 throttle gave +1.3 m/s^2 below 0.90, 0.035 gave +0.12 inside the band) + CarController.cs read",
+    "detection_delay_iterations": 0,
+    "notes": "Found in the same pass that landed T-LONG-POSTED-LIMIT-NOT-IN-TARGET. Removing the band exposed the next layer: Unity's vehicle/speed oscillates +/-0.2 m/s in the 5-7 m/s band (accel std 1.5 m/s^2 on straights and arcs alike) and the inner accel PID chatters on it - the s_loop SpeedCompliance ceiling and the hairpin 0.975 are the same defect."
   }
 ]
