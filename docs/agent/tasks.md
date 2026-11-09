@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-08 23:10 (T-HARNESS-PLANT-REFIT-POST-TYRE DONE — harness plant 10.1 / 5.0 / lag 0.09 s at the real 35 ms period, 159 tests, fresh H5/G2/H6 anchors reproduced, T-ACC-HARNESS-REAL-DT closed; steer-injection re-run reads 1.4–1.9× the kinematic model — units check before use; T-LINT-INJECTION-ARM filed; T-CAP-MULTILANE-HIGHWAY Phase 0 DONE — LaneCompliance layer, absent until target_lane_index, goldens identical; T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS LANDED 6af51ce — WheelCollider sub-steps, slip 0.45 → 0.002, 5–9 m/s accel noise 2.2 → 0.3, s_loop brake duty 0.36 → 0.06, hairpin straights 0.994 of the limit; T-LONG-INNER-LOOP-ARC-NOISE closed; T-UNITY-SPEED-PREVENTION-BAND committed 8515210 — player rebuilt, band off, plant signals recorded; hairpin straights still 0.975: Unity speed-signal noise in the 5–7 m/s band → T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS absorbs T-LONG-INNER-LOOP-ARC-NOISE; T-LONG-POSTED-LIMIT-NOT-IN-TARGET committed c84d355 — posted limit is a per-station ceiling in the profile, hairpin straights commanded at 6.71, Unity's speed-prevention band holds 0.975 of it → T-UNITY-SPEED-PREVENTION-BAND filed; Night-78 + hand-run independent samples on d1f5567: hairpin/hill/G1/H2 confirm, EQ-bias +0.3/+0.2 m live; T-LONG-POSTED-LIMIT-NOT-IN-TARGET filed; T-LONG-ARC-SPEED-SHORTFALL LANDED d1f5567 — outer speed loop `speed_loop_mode: closed_pi`, hairpin/hill/highway hold the profile, s_loop blocked by inner-loop arc noise → T-LONG-INNER-LOOP-ARC-NOISE, T-ACC-EQ-BIAS closed on the harness; T-LAT-FOLLOWING-WEAVE-12MPS DIAGNOSED — the 0.23 Hz following weave is a cadence-regime effect: regular 50 ms sampling with the display awake vs the nightly's jittered 36/70 ms asleep, inner loop + player exonerated by two `pmset displaysleepnow` runs (Control 100/100), which frame-based stack constant is open; T-NIGHTLY-FRESH-RUN-BUDGET committed 423bb53; T-NIGHTLY-FRESH-RUN-BUDGET done — both sweeps re-record a green pool (post-commit-stale PASS + rolling coverage), lateral wrapper Unity pre-flight; independent post-559f68f sample recorded; 11-05: T-ACC-G2-APPROACH-AUTHORITY-UNMASKED LANDED — accel-tracking inner loop measurement ×4.6 fixed + measured-jerk cap retired, G2 TTC 2.3 ×3, H5 3.26, T-ACC-HARNESS-ACCEL-TRACKING-PLANT closed; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — Unity brake is a deceleration request, A/B 18 runs, h6/g1 fixed, G2 margin unmasked → T-ACC-G2-APPROACH-AUTHORITY-UNMASKED open; T-ACC-HARNESS-BRAKE-MAP done — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
+**Last updated:** 2026-11-08 23:50 (T-HARNESS-PLANT-REFIT-POST-TYRE DONE — harness plant 10.1 / 5.0 / lag 0.09 s at the real 35 ms period, 159 tests, fresh H5/G2/H6 anchors reproduced, T-ACC-HARNESS-REAL-DT closed; steer-injection RESOLVED — the 1.9× was the tool comparing a per-rad measurement with a per-unit+understeer model (×0.50), the sub-stepped tyre delivers 0.9–1.0 of Ackermann per rad (10-11: 0.4–0.5), LMPC loop sensitivity 6–7× → 1.5×, tool fixed + two 0.25-amplitude runs; T-LINT-INJECTION-ARM filed; T-CAP-MULTILANE-HIGHWAY Phase 0 DONE — LaneCompliance layer, absent until target_lane_index, goldens identical; T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS LANDED 6af51ce — WheelCollider sub-steps, slip 0.45 → 0.002, 5–9 m/s accel noise 2.2 → 0.3, s_loop brake duty 0.36 → 0.06, hairpin straights 0.994 of the limit; T-LONG-INNER-LOOP-ARC-NOISE closed; T-UNITY-SPEED-PREVENTION-BAND committed 8515210 — player rebuilt, band off, plant signals recorded; hairpin straights still 0.975: Unity speed-signal noise in the 5–7 m/s band → T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS absorbs T-LONG-INNER-LOOP-ARC-NOISE; T-LONG-POSTED-LIMIT-NOT-IN-TARGET committed c84d355 — posted limit is a per-station ceiling in the profile, hairpin straights commanded at 6.71, Unity's speed-prevention band holds 0.975 of it → T-UNITY-SPEED-PREVENTION-BAND filed; Night-78 + hand-run independent samples on d1f5567: hairpin/hill/G1/H2 confirm, EQ-bias +0.3/+0.2 m live; T-LONG-POSTED-LIMIT-NOT-IN-TARGET filed; T-LONG-ARC-SPEED-SHORTFALL LANDED d1f5567 — outer speed loop `speed_loop_mode: closed_pi`, hairpin/hill/highway hold the profile, s_loop blocked by inner-loop arc noise → T-LONG-INNER-LOOP-ARC-NOISE, T-ACC-EQ-BIAS closed on the harness; T-LAT-FOLLOWING-WEAVE-12MPS DIAGNOSED — the 0.23 Hz following weave is a cadence-regime effect: regular 50 ms sampling with the display awake vs the nightly's jittered 36/70 ms asleep, inner loop + player exonerated by two `pmset displaysleepnow` runs (Control 100/100), which frame-based stack constant is open; T-NIGHTLY-FRESH-RUN-BUDGET committed 423bb53; T-NIGHTLY-FRESH-RUN-BUDGET done — both sweeps re-record a green pool (post-commit-stale PASS + rolling coverage), lateral wrapper Unity pre-flight; independent post-559f68f sample recorded; 11-05: T-ACC-G2-APPROACH-AUTHORITY-UNMASKED LANDED — accel-tracking inner loop measurement ×4.6 fixed + measured-jerk cap retired, G2 TTC 2.3 ×3, H5 3.26, T-ACC-HARNESS-ACCEL-TRACKING-PLANT closed; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — Unity brake is a deceleration request, A/B 18 runs, h6/g1 fixed, G2 margin unmasked → T-ACC-G2-APPROACH-AUTHORITY-UNMASKED open; T-ACC-HARNESS-BRAKE-MAP done — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
 
 ---
 
@@ -489,9 +489,11 @@ speed once the model is right (harness −0.09…−0.12 m at 6.6–8.7 m/s, pre
 hill ×5 at 0.12 g unified + highway/mixed/sweeping ×3, then the staircase step. Skill: `/plan-feature`.
 
 **Inputs re-measured on the sub-stepped player (2026-11-08):** C_f 67 k / C_r 127 k N/rad (2.6× the values K_us was derived from);
-steer-injection per-rad gains 7.60 m @ 12 m/s / 3.17 m @ 8 m/s read 1.4–1.9× the kinematic+actuator model and need a units check
-first — see T-HARNESS-PLANT-REFIT-POST-TYRE "Lateral plant" under T-LONG-ARC-SPEED-SHORTFALL's follow-ups. Re-derive K_us and the
-oracle variants from these before re-running the Phase 0.5 gate; the 10-21 gate result was measured on the old tyre.
+steer injection at amplitude 0.25 (`data/reports/sysid/sysid_2026-11-08_injection.json`, tool per-rad model fixed 23:50): lateral
+displacement per rad of ACTUAL steer **0.91 × Ackermann at 12 m/s, 1.04 at 8** (10-11 tyre re-read: 0.38–0.57), L_eff from yaw
+3.2–3.8 m (unchanged from 10-11), actuator τ ≈ 0.20–0.25 s, loop sensitivity at 0.4–0.5 Hz **1.4–1.7× (was 6–7×)** — see
+T-HARNESS-PLANT-REFIT-POST-TYRE "Lateral plant". The plant moved TOWARD the kinematic internal model: re-run the Phase 0.5
+oracle gate on the new plant FIRST; the 10-21 FAIL and the 10-11 fix ranking were measured on the old tyre.
 
 
 `/diagnose hill_highway` on the 0.12 g recordings (journal #69). Not an oscillation: on every R100 arc the car runs a
@@ -686,17 +688,37 @@ before. Rows in the ledger (11-08 UTC). Superseded intermediate runs (integral-R
     and `TestPlantIdentification2026_11_08` (+3). `PLANT_GRID` is (10.1, 5.0) ± 20 %. 159 tests, 6.5 s; full suite 3082 passed —
     `test_arc_entry_is_symmetric` failed once under full-suite load and passes 3/3 serially (solver jitter, `feedback_mpc_tests_xdist_flaky`),
     `test_fresh_recordings_have_no_contract_failures` fails on the injection recording below (lint, by construction). T-ACC-HARNESS-REAL-DT CLOSED.
-    **Lateral plant — steer injection on the new player (215325 @ 12.0 m/s, 215518 @ 8.0 m/s, highway_65, amplitude 0.1, display
-    asleep, dt 35 ms), inputs for T-LMPC-LOOP-DESIGN-CORRECT-MODEL, not yet usable as-is:** mid-band |P| per rad of ACTUAL steer
-    **7.60 m at 12 m/s** (kin+act model 3.98, ratio 1.9; 10-11 at 11.6: 2.86, ratio 0.74) and **3.17 m at 8** (model 2.27, ratio 1.4;
-    10-11 at 7.6: 1.68–1.73, ratio 0.80–0.88). A (wheel angle per unit) 8.7 / 9.5 °/unit vs 9.7 / 16–17 on 10-11 — the per-unit
-    scale changed with the 10-17 steer-command interface, compare per rad only. The reported sensitivity peaks (20.5× @ 0.65 Hz,
-    8.2× @ 0.53 Hz) sit in bins with SNR −14 / −9 dB and are noise; the trustworthy |G_ur| maxima are 3.3 and 1.9 at 0.43 Hz (10-11:
-    7.2 / 5.2–9.4). Reading: displacement per rad of actual steer roughly DOUBLED vs the 10-11 fit and now exceeds the kinematic +
-    actuator model by 1.4–1.9× at both speeds — a car cannot out-run its kinematic response, and a 2.6× stiffer tyre moves the ratio
-    toward 1, not 2, so before these numbers feed any model: (1) confirm the tool's actual-steer field and its units after the 10-17
-    `radians_speed_map` interface (a stale per-unit → degrees map would halve A and double the per-rad gain exactly like this),
-    (2) repeat at amplitude 0.25 (the 10-11 SNR recipe), (3) refit τ. Cornering stiffness C_f 67 k / C_r 127 k (e7be9a5) stands.
+    **Lateral plant — steer injection on the new player, RESOLVED 23:50 (215325 / 233841 @ 12.0 m/s, 215518 / 234030 @ 8.0 m/s,
+    highway_65 straight, amplitude 0.10 and 0.25, display asleep, dt 35 ms; `data/reports/sysid/sysid_2026-11-08_injection.json`):**
+    the 23:00 reading "1.4–1.9× kinematic, not physical, suspect units" was a MODEL-COMPARISON defect in `sysid_steer_injection.py`, not a
+    units problem. Units are self-consistent: `vehicle/steering_angle_actual` ≡ `vehicle/wheel_steer_angle_actual` (ratio 1.000, corr
+    1.000; degrees, the WheelCollider angle after the actuator) and `desired_steer_angle` = `steering_input` × `max_steer_angle_deg_at_speed`
+    (16.0°/unit at 12 m/s, 20.7 at 8 — exactly the 10-17 interface). The per-rad measurement S_dr/S_ar has the actuator removed by
+    construction; the summary compared it with `kinematic_model`, which keeps the actuator 1/(1+sτ) (×0.83 at 0.43 Hz) AND the pre-tyre-fix
+    K_us 0.0046 (L_eff 3.98 m, ×0.60) — together ×0.50 at 12 m/s. Fixed: the per-rad summary is now against the actuator-free Ackermann
+    response v²/(L·ω²) (`ackermann_per_rad`) with `L_eff from yaw` beside it; the per-unit columns were and are apples-to-apples.
+
+    | run | v | amp | sidecar corr | mid-band SNR | \|P\| per rad of actual steer | Ackermann | ratio | L_eff from yaw |
+    |---|---|---|---|---|---|---|---|---|
+    | 215325 | 12.0 | 0.10 | 0.77 | 6–8 dB | 7.60 m | 7.96 | 0.96 | 3.92 m |
+    | 233841 | 12.0 | 0.25 | 0.89 | 11–13 dB | 6.78 m | 7.45 | **0.91** (0.85–0.93 per tone, 0.25–0.50 Hz) | 3.75 m |
+    | 215518 | 8.0 | 0.10 | 0.95 | 4–6 dB | 3.17 m | 3.54 | 0.89 | 3.32 m |
+    | 234030 | 8.0 | 0.25 | 0.98 | 9–14 dB | 3.45 m | 3.32 | **1.04** (0.97–1.05 per tone, 0.25–0.63 Hz) | 3.21 m |
+
+    The sub-stepped tyre delivers **0.9–1.0 of the Ackermann lateral displacement per rad of actual steer** at both speeds (the car-origin
+    l_r·ψ̇ term adds ≈ 1.05, so 1.04 is inside the kinematic ceiling). Re-reading the 10-11 JSON the same way: every 10-11 run was
+    **0.38–0.57 of Ackermann** (printed then as "0.69–1.00 of the model") with L_eff from yaw 3.4–4.1 m — so the yaw response per rad did
+    NOT change with the tyre fix (L_eff 3.2–3.9 m then and now; K_us ≈ 0.0035–0.0045 in the L·(1+K_us·v²) form) while lateral displacement
+    per unit yaw DOUBLED: the limit-cycling tyre let the body slide against the turn, the sub-stepped one tracks. Actuator at 12 m/s /
+    0.25: A 13.9°/unit vs 16.0 desired → 0.87 mid-band → τ ≈ 0.20–0.25 s (Unity `steeringTimeConstant` 0.25 ✓). A at 8 m/s is
+    ill-conditioned (|G_ur| ≈ 1.0–1.4: the controller cancels the tone and S_ur+S_rr collapses) — never quote it; the per-rad ratio and
+    L_eff cancel that denominator and are fine. Loop sensitivity at 0.4–0.5 Hz, 12 m/s: **1.4–1.7× (10-11: 6–7×)** — the LMPC on the
+    new tyre is far better damped at the R200 mode; the 20.5× / 8.2× "peaks" were SNR −14 / −9 dB bins. Amplitude 0.25 buys 5–6 dB and
+    the car stays within d_rms 0.09 / 0.14 m on the straight, no e-stop. **Consequence for T-LMPC-LOOP-DESIGN-CORRECT-MODEL:** the plant
+    moved TOWARD the LMPC's kinematic internal model (lateral per rad 0.9–1.0 of Ackermann vs 0.4–0.5 when the 10-21 oracle gate failed);
+    re-run the Phase 0.5 oracle gate on the new plant before any model or weight change — the 10-21 FAIL and the 10-11 "actuator in the
+    MPC cuts the peak 2–3×" ranking were both measured on the old tyre. Tests `tests/test_sysid_injection.py` (+2) pin the contract;
+    `feedback_verify_metric_frame_before_tuning` instance 15 (a per-rad measurement compared with a per-unit model).
     **Follow-up T-LINT-INJECTION-ARM:** the injection recording FAILS `steer_gain_by_speed` (−0.46, 6–8 m/s bin) by construction —
     the command field does not carry the injected steer and the lint has no injection-arm exemption; the recording-dependent
     `test_fresh_recordings_have_no_contract_failures` fails while it is the newest highway_65 file (`feedback_recording_dependent_tests_cycle`).
@@ -921,6 +943,11 @@ steer gain) + actuator lag (τ 0.25, `mpc_actuator_model_enabled`) — the oracl
 (3) A/B on the mixed_radius reproducer (`lateral_accel_budget_enabled: true`) with OOL = 0 as the guard;
 (4) resume T-SPEED-OWNER-CONSOLIDATION P1. April's actuator-model and dynamic-model verdicts were made
 on the synthetic clock (dt 1.5× wrong) and at 0.05 g speeds — re-test, do not carry them over.
+
+**Re-read 2026-11-08 (tool fix — T-HARNESS-PLANT-REFIT-POST-TYRE "Lateral plant"):** the per-rad column in the table below was
+compared with a model that still contained the actuator and the understeer; against the actuator-free Ackermann response every
+10-11 run delivered **0.38–0.57** of the kinematic lateral displacement per rad of actual steer (L_eff from yaw 3.4–4.1 m). "The
+vehicle IS the kinematic + understeer model" was the comparison bias, not the plant; the sensitivity peaks and τ stand.
 
 **Plant identified 2026-10-11 (closed-loop multisine injection, `tools/sysid_injection.py` +
 `tools/analyze/sysid_steer_injection.py`; 10 runs, highway_65 straight at 7.6/9.7/11.6/13.5 m/s and

@@ -13,6 +13,15 @@ so the controller's own activity between tones does not bias the estimate). Outp
 r is regenerated from the recording's runtime config and `vehicle/unity_time`, time-aligned by
 cross-correlation against (vehicle/steering_input − control/steering).
 
+Per-rad contract (2026-11-08): |P| per rad = S_dr / S_ar divides the cross-track by the ACTUAL wheel angle
+(`vehicle/steering_angle_actual` == `vehicle/wheel_steer_angle_actual`, degrees, WheelCollider after the actuator),
+so the actuator is already removed. It is compared with the actuator-FREE Ackermann response v²/(L·ω²)
+(`ackermann_per_rad`) and with the same response under a stated understeer (L_eff = L·(1 + K_us·v²)); the per-UNIT
+columns keep the actuator in both measurement and model. Until 2026-11-08 the per-rad summary was compared against
+`kinematic_model`, which contains the actuator 1/(1+sτ) AND the pre-tyre-fix K_us 0.0046 — a ×2.0 bias at 12 m/s that
+read the 10-11 tyre as "the kinematic model" (it delivered 0.4–0.5 of Ackermann) and the sub-stepped tyre as
+"1.9× kinematic" (it delivers 0.7–0.96). L_eff from yaw = v / (yaw rate per rad of actual steer) is reported beside it.
+
 Usage:
     python3 tools/analyze/sysid_steer_injection.py <recording.h5> [more.h5 ...]  [--json out.json]
 """
@@ -112,6 +121,8 @@ def identify(path: str) -> dict:
     # mid-band summary (0.35-0.55 Hz, the R200 mode): median over tones in band
     band = (tones >= 0.33) & (tones <= 0.58)
     k_peak = int(np.argmax(np.abs(G_ur)))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        leff_yaw = np.where(np.abs(A) > 1e-9, vm / (np.abs(P_yr) / np.abs(A)), np.nan)   # v / (yaw rate per rad of ACTUAL steer)
     return {
         "file": Path(path).name, "speed_mean_mps": vm, "frames": int(i1 - i0), "dt_s": dt,
         "r_alignment_corr": corr, "r_shift_s": float(shift), "r_source": source, "injection": cfg.__dict__,
@@ -125,12 +136,27 @@ def identify(path: str) -> dict:
                     "P_d_midband_m_per_unit": float(np.median(np.abs(P_d[band]))) if band.any() else None,
                     "A_midband_deg_per_unit": float(np.median(np.degrees(np.abs(A[band])))) if band.any() else None,
                     "P_per_rad_midband_m": float(np.median(np.abs(P_per_rad[band]))) if band.any() else None,
-                    "kin_P_per_rad_midband_m": float(np.median([abs(kinematic_model(vm, fk, cmd_gain_deg=180/math.pi)) for fk in tones[band]])) if band.any() else None}, "snr_r_db": (10 * np.log10(np.abs(Srr) / max(1e-12, np.median(np.abs(_tone_xspec(rec[sl] - r[sl], rec[sl] - r[sl], dt, tones)))))).tolist(),
+                    "ackermann_per_rad_midband_m": float(np.median([ackermann_per_rad(vm, fk) for fk in tones[band]])) if band.any() else None,
+                    "understeer_0046_per_rad_midband_m": float(np.median([ackermann_per_rad(vm, fk, Kus=KUS_PRE_TYRE_FIX) for fk in tones[band]])) if band.any() else None,
+                    "leff_from_yaw_midband_m": float(np.median(leff_yaw[band][np.isfinite(leff_yaw[band])])) if band.any() and np.isfinite(leff_yaw[band]).any() else None},
+        "ackermann_per_rad_m": [ackermann_per_rad(vm, fk) for fk in tones], "leff_from_yaw_m": leff_yaw.tolist(), "snr_r_db": (10 * np.log10(np.abs(Srr) / max(1e-12, np.median(np.abs(_tone_xspec(rec[sl] - r[sl], rec[sl] - r[sl], dt, tones)))))).tolist(),
     }
 
 
-def kinematic_model(v: float, f: float, L=2.5, Kus=0.0046, tau=0.25, delay=0.10, cmd_gain_deg=None) -> complex:
-    """steer command → lateral position, kinematic + understeer + first-order actuator + delay."""
+KUS_PRE_TYRE_FIX = 0.0046        # L_eff = L·(1 + K_us·v²) fitted on the pre-2026-11-08 limit-cycling tyre; kept for the 10-11 comparison only
+
+
+def ackermann_per_rad(v: float, f: float, L=2.5, Kus=0.0) -> float:
+    """|lateral position per rad of ACTUAL front-wheel angle| at frequency f: v² / (L_eff·ω²), no actuator, no delay.
+    Kus=0 is pure Ackermann at the rear axle; measured at the car's origin the kinematic bicycle adds the l_r·yaw-rate term,
+    |1 + j·l_r·ω/v| ≈ 1.04–1.07 at 0.4 Hz / 8–12 m/s, so a ratio well above ~1.1 is a measurement defect, not a plant property."""
+    w = 2 * math.pi * f
+    return v * v / (L * (1 + Kus * v * v) * w * w)
+
+
+def kinematic_model(v: float, f: float, L=2.5, Kus=KUS_PRE_TYRE_FIX, tau=0.25, delay=0.10, cmd_gain_deg=None) -> complex:
+    """steer COMMAND (per unit) → lateral position: kinematic + understeer + first-order actuator + delay.
+    Compare with per-UNIT measurements only (P_d); the per-rad measurement has the actuator removed — use ackermann_per_rad."""
     w = 2 * math.pi * f; s = 1j * w
     ms = math.radians(cmd_gain_deg) if cmd_gain_deg else float(np.interp(v, [0, 12], [0.5236, 0.2793])) * 0.85
     Leff = L * (1 + Kus * v * v)
@@ -143,11 +169,16 @@ def main() -> int:
     for p in a.recordings:
         r = identify(p); results.append(r)
         print(f"\n== {r['file']}  v={r['speed_mean_mps']:.1f} m/s  frames {r['frames']}  r {r['r_source']} corr {r['r_alignment_corr']:.2f} (shift {r['r_shift_s']:+.2f}s)  d_rms {r['d_rms_window_m']:.3f} m  steer_input p95 {r['steering_input_p95']:.2f}")
-        sm = r["summary"]; print(f"   SUMMARY mid-band 0.33-0.58 Hz: |P_d| {sm['P_d_midband_m_per_unit']:.3f} m/unit  A {sm['A_midband_deg_per_unit']:.1f}°/unit  |P| per rad {sm['P_per_rad_midband_m']:.2f} m (kin+act model {sm['kin_P_per_rad_midband_m']:.2f})  sensitivity peak {sm['sens_peak']:.1f}x @ {sm['sens_peak_hz']:.2f} Hz")
-        print(f"   {'f Hz':>6s} {'|P_d| m/u':>10s} {'∠P_d':>7s} {'kin model':>10s} {'ratio':>6s} | {'|P_yaw|':>8s} {'∠':>6s} | {'A °/u':>6s} {'∠A':>6s} | {'|G_ur|':>6s} {'SNR dB':>6s}")
+        sm = r["summary"]; ack = sm["ackermann_per_rad_midband_m"]; prad = sm["P_per_rad_midband_m"]
+        print(f"   SUMMARY mid-band 0.33-0.58 Hz: |P_d| {sm['P_d_midband_m_per_unit']:.3f} m/unit  A {sm['A_midband_deg_per_unit']:.1f}°/unit  "
+              f"|P| per rad of ACTUAL steer {prad:.2f} m = {prad/ack:.2f} x Ackermann v²/(L·ω²) {ack:.2f} m (actuator-free; "
+              f"understeer-{KUS_PRE_TYRE_FIX} model {sm['understeer_0046_per_rad_midband_m']:.2f})  L_eff from yaw {sm['leff_from_yaw_midband_m'] if sm['leff_from_yaw_midband_m'] is not None else float('nan'):.2f} m  "
+              f"sensitivity peak {sm['sens_peak']:.1f}x @ {sm['sens_peak_hz']:.2f} Hz")
+        print(f"   {'f Hz':>6s} {'|P_d| m/u':>10s} {'∠P_d':>7s} {'kin+act/u':>10s} {'ratio':>6s} | {'|P|/rad':>8s} {'Ackerm.':>8s} {'ratio':>6s} {'L_eff':>6s} | {'|P_yaw|':>8s} {'∠':>6s} | {'A °/u':>6s} {'∠A':>6s} | {'|G_ur|':>6s} {'SNR dB':>6s}")
         for i, fk in enumerate(r["tones_hz"]):
             km = abs(kinematic_model(r["speed_mean_mps"], fk, cmd_gain_deg=r["A_abs_deg_per_unit"][i] if r["A_abs_deg_per_unit"][i] > 1 else None))
-            print(f"   {fk:6.3f} {r['P_d_abs_m_per_unit'][i]:10.3f} {r['P_d_phase_deg'][i]:7.0f} {km:10.3f} {r['P_d_abs_m_per_unit'][i]/max(km,1e-9):6.2f} | {r['P_yaw_abs_radps_per_unit'][i]:8.3f} {r['P_yaw_phase_deg'][i]:6.0f} | {r['A_abs_deg_per_unit'][i]:6.1f} {r['A_phase_deg'][i]:6.0f} | {r['G_ur_abs'][i]:6.2f} {r['snr_r_db'][i]:6.1f}")
+            ak = r["ackermann_per_rad_m"][i]; le = r["leff_from_yaw_m"][i]
+            print(f"   {fk:6.3f} {r['P_d_abs_m_per_unit'][i]:10.3f} {r['P_d_phase_deg'][i]:7.0f} {km:10.3f} {r['P_d_abs_m_per_unit'][i]/max(km,1e-9):6.2f} | {r['P_per_rad_abs_m'][i]:8.2f} {ak:8.2f} {r['P_per_rad_abs_m'][i]/max(ak,1e-9):6.2f} {(le if le is not None and np.isfinite(le) else float('nan')):6.2f} | {r['P_yaw_abs_radps_per_unit'][i]:8.3f} {r['P_yaw_phase_deg'][i]:6.0f} | {r['A_abs_deg_per_unit'][i]:6.1f} {r['A_phase_deg'][i]:6.0f} | {r['G_ur_abs'][i]:6.2f} {r['snr_r_db'][i]:6.1f}")
     if a.json:
         Path(a.json).parent.mkdir(parents=True, exist_ok=True); Path(a.json).write_text(json.dumps(results, indent=1))
         print("wrote", a.json)
