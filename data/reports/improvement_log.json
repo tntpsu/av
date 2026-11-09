@@ -918,5 +918,20 @@
     "prevention": "Write a model comparison as the SAME transfer function as the measurement (input, output, removed stages) and assert the physical ceiling in the tool (ratio vs Ackermann printed; >~1.1 flagged). Added: ackermann_per_rad + L_eff-from-yaw in the summary, tests pinning the contract and the historical bias; feedback_verify_metric_frame_before_tuning instance 15.",
     "detection_method": "units check of vehicle/steering_angle_actual vs wheel_steer_angle_actual and desired_steer_angle on the injection recordings (self-consistent), then per-tone recomputation against v^2/(L*omega^2) from the stored JSON",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-09",
+    "commit_summary": "e2ac7c5 T-LINT-INJECTION-ARM: experiment recordings are a recorded arm (experiment.steering_injection in the snapshot); invariant_lint.experiment_arm() shared by the lint (steer_gain_by_speed SKIP) and every freshest-per-track picker (sweep reference fn, suite_history, lint test, brake map)",
+    "issue": "Four steer-injection plant-ID recordings carried a production track_id (highway_65) and nothing recorded that they were experiments; the recording-dependent lint test took the newest one as highway_65's sample (REAL_BREAK: steer_gain_by_speed -0.48 at 8-10 m/s, diluted by construction) and the lateral sweep's latest_per_track() would have scored it as a Control 85 regression",
+    "deduction_eliminated": "none (tooling): a false REAL_BREAK and a would-be false highway_65 regression; the 234030 file now lints 0 FAIL with the arm named",
+    "tracks_affected": [
+      "highway_65"
+    ],
+    "root_cause": "The experiment arm lived only in the config overlay (filename) and never in the recording; every 'freshest per track' picker filtered on track_id + frame count + mtime and had no notion of an experiment, and the lint had no exemption for an excitation added after the recorded command",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-detection",
+    "prevention": "Every A/B or experiment switch is an ARM KEY in the recorder snapshot the day it is introduced (snapshot_arm_keys WARNs otherwise); pickers filter on recorded arms, never on filename or mtime; one shared predicate instead of per-consumer checks",
+    "detection_method": "predicted the evening before from the lint on the injection recording; confirmed by the 02:17 test nightly REAL_BREAK and the 03:00 sweep's overlay-path catch",
+    "detection_delay_iterations": 0
   }
 ]
