@@ -348,6 +348,25 @@ PROFILE_REVERSAL_TRACKING_ERROR_M: float = 0.10  # m — post-reversal steering 
 OSCILLATION_AMPLITUDE_GROWTH_THRESHOLD_MPS: float = 0.001  # m/s — RMS growth slope below this is benign
 OSCILLATION_AMPLITUDE_GROWTH_SCALE: float = 5000.0         # penalty per unit slope (0.001→0, 0.003→10)
 OSCILLATION_AMPLITUDE_GROWTH_MAX_PENALTY: float = 15.0     # max points deducted in Control layer
+# Which frames the growth slope is fitted on (T-METRIC-OSC-GROWTH-END-WINDOW, 2026-11-09).
+#   "stationary"      — the scored (at-car) error, 2-s windows that sit on ONE operating point (map curvature constant
+#                       within DKAPPA and speed constant within ACCEL over the window ± SETTLE), demeaned per window so
+#                       the arc tracking bias is not an "amplitude"; growth = pooled slope within each stationary stretch
+#                       of >= MIN_WINDOWS whose envelope rises monotonically (Spearman rho >= RHO_MIN). Arcs count.
+#   "legacy_straight" — kill-switch: the 2026-04 metric (control/mpc_e_lat — the LOOKAHEAD quantity — on MPC frames,
+#                       straight-only windows by curvature_map_abs < 0.003, one regression across every straight of the
+#                       run). It scored the end-of-run arc phase and the launch ramp, and was blind to the growing 0.5 Hz
+#                       LMPC oscillation on sweeping_highway's and hill_highway's constant-radius arcs.
+OSCILLATION_GROWTH_WINDOWS: str = "stationary"
+OSCILLATION_STATIONARY_SETTLE_S: float = 3.0        # s   — margin either side of a window with no change of operating point
+                                                    #       (hill 132650's arc-exit decay still sat inside 2 s)
+OSCILLATION_STATIONARY_ACCEL_MPS2: float = 0.25     # m/s² — |dv/dt| over window ± margin; the launch ramp ends ≈ 11.7 m/s
+                                                    #       on every track and 0.5 admitted its 9–11 m/s windows
+OSCILLATION_STATIONARY_DKAPPA: float = 0.001        # 1/m — ptp of curvature_map_abs over window ± margin (hill's R100 arcs
+                                                    #       read 0.0099–0.0100; clothoids and exits are excluded)
+OSCILLATION_GROWTH_MIN_WINDOWS: int = 5             # —   a stretch of >= 5 consecutive windows (>= 6 s) is scorable
+OSCILLATION_GROWTH_MONOTONE_RHO_MIN: float = 0.7    # —   Spearman rho(time, envelope); a burst that recovers (s_loop R40
+                                                    #       132536: 0.08→0.75→0.18 m, rho 0.57) is a disturbance, not growth
 
 # ── Inter-frame control extrapolation ─────────────────────────────────────────
 INTERFRAME_STALE_GT_THRESHOLD_MS: float = 50.0     # ms — skip inter-frame if GT older than this

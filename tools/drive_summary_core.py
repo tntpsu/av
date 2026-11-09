@@ -14,6 +14,7 @@ import h5py
 import numpy as np
 import yaml
 from scipy.fft import fft, fftfreq
+from scipy.stats import spearmanr
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
@@ -79,6 +80,12 @@ from scoring_registry import (
     OSCILLATION_AMPLITUDE_GROWTH_THRESHOLD_MPS,
     OSCILLATION_AMPLITUDE_GROWTH_SCALE,
     OSCILLATION_AMPLITUDE_GROWTH_MAX_PENALTY,
+    OSCILLATION_GROWTH_WINDOWS,
+    OSCILLATION_STATIONARY_SETTLE_S,
+    OSCILLATION_STATIONARY_ACCEL_MPS2,
+    OSCILLATION_STATIONARY_DKAPPA,
+    OSCILLATION_GROWTH_MIN_WINDOWS,
+    OSCILLATION_GROWTH_MONOTONE_RHO_MIN,
     PERCEPTION_BLIND_RATE_GATE,
     PERCEPTION_BLIND_PENALTY_MAX,
     is_emergency_acc_state,
@@ -5596,6 +5603,215 @@ def select_lateral_error_frame(f, lookahead, frame: str = LATERAL_ERROR_SCORING_
         return out
     return out
 
+def _oscillation_curve_fraction(gt_path_curvature, n_frames: Optional[int]) -> float:
+    """Fraction of frames with |GT path curvature| > 0.002 — reported beside the growth metric."""
+    if gt_path_curvature is None:
+        return 0.0
+    arr = np.asarray(gt_path_curvature[:n_frames] if n_frames is not None else gt_path_curvature, dtype=float)
+    arr = arr[np.isfinite(arr)]
+    return float(np.mean(np.abs(arr) > 0.002)) if arr.size else 0.0
+
+
+def oscillation_envelope_growth(
+    e, t, kappa, speed, *, n_frames: Optional[int] = None, mode: Optional[str] = None,
+    mpc_e_lat=None, mpc_using_ground_truth=None, gt_path_curvature=None,
+    window_s: float = 2.0, step_s: float = 1.0,
+    settle_s: float = OSCILLATION_STATIONARY_SETTLE_S, accel_thr: float = OSCILLATION_STATIONARY_ACCEL_MPS2,
+    dkappa: float = OSCILLATION_STATIONARY_DKAPPA, min_windows: int = OSCILLATION_GROWTH_MIN_WINDOWS,
+    rho_min: float = OSCILLATION_GROWTH_MONOTONE_RHO_MIN,
+) -> Dict:
+    """The Control layer's oscillation-growth quantities (T-METRIC-OSC-GROWTH-END-WINDOW, 2026-11-09).
+
+    ``e`` is the SCORED lateral-error series (at the car when the recording carries it), ``t`` the scored clock,
+    ``kappa`` = control/curvature_map_abs, ``speed`` = vehicle/speed. PhilViz calls this function on the arrays
+    ``scoring_frames.resolve`` returns so the scorer and the triage engine read one number.
+
+    mode "stationary": a 2-s window counts only when it sits on ONE operating point — curvature_map_abs varies by
+    less than ``dkappa`` and the speed trend by less than ``accel_thr`` over [start − settle, start + window + settle]
+    (clipped to the run; run edges are not arcs). The window envelope is the RMS of the DEMEANED window (the
+    oscillatory component — an arc's tracking bias is not an amplitude). Windows group into stretches of consecutive
+    centres; a stretch of >= ``min_windows`` whose envelope rises monotonically (Spearman rho >= ``rho_min``) with a
+    positive slope is GROWING; the scored slope is the pooled fixed-effects fit over the growing stretches (each
+    stretch's time and envelope centred). Launch ramps, arc-entry/exit transients and bursts that recover never
+    contribute; a limit cycle growing on a constant-radius arc does.
+
+    mode "legacy_straight": the 2026-04 metric, bit-for-bit — control/mpc_e_lat on MPC frames (the lookahead
+    quantity), straight-only windows by curvature_map_abs < 0.003, one regression across every straight of the run,
+    whole-run zero-crossing rate, the 30 %-curve-fraction runaway gate.
+    """
+    if mode is None:
+        mode = OSCILLATION_GROWTH_WINDOWS  # read at call time so a test (or the kill-switch) can flip the module global
+    out: Dict = {
+        "oscillation_growth_windows": mode,
+        "oscillation_zero_crossing_rate_hz": 0.0,
+        "oscillation_rms_growth_slope_mps": 0.0,
+        "oscillation_rms_window_start_m": 0.0,
+        "oscillation_rms_window_end_m": 0.0,
+        "oscillation_rms_window_p95_m": 0.0,
+        "oscillation_rms_windows_count": 0,
+        "oscillation_stationary_windows_count": 0,
+        "oscillation_stretches": [],
+        "oscillation_growth_measurable": False,
+        "oscillation_amplitude_runaway": False,
+        "oscillation_curve_suppressed": False,
+        "oscillation_curve_fraction": _oscillation_curve_fraction(gt_path_curvature, n_frames),
+    }
+    if e is None or t is None:
+        return out
+    e_raw = np.asarray(e[:n_frames] if n_frames is not None else e, dtype=float)
+    t_arr = np.asarray(t[:n_frames] if n_frames is not None else t, dtype=float)
+    n = min(len(e_raw), len(t_arr))
+    e_raw, t_arr = e_raw[:n], t_arr[:n]
+    if n <= 2:
+        return out
+
+    if mode == "legacy_straight":
+        e_series = e_raw
+        if mpc_e_lat is not None and mpc_using_ground_truth is not None:
+            mpc_e = np.asarray(mpc_e_lat[:n], dtype=float)
+            mpc_active = np.asarray(mpc_using_ground_truth[:n], dtype=float) > 0.5
+            if len(mpc_e) == n and len(mpc_active) == n:
+                e_series = np.where(mpc_active, mpc_e, e_raw)
+        finite_mask = np.isfinite(e_series) & np.isfinite(t_arr)
+        if not np.any(finite_mask):
+            return out
+        e_series = e_series[finite_mask]
+        t_series = t_arr[finite_mask]
+        if e_series.size <= 2:
+            return out
+        duration_s = max(1e-6, float(t_series[-1] - t_series[0]))
+        sign_series = np.sign(e_series)
+        zero_crossings = int(np.sum((sign_series[1:] * sign_series[:-1]) < 0))
+        zcr = safe_float(zero_crossings / duration_s)
+        if kappa is not None:
+            _kappa_arr = np.asarray(kappa[:n], dtype=float)[finite_mask]
+            straight = _kappa_arr < 0.003
+        else:
+            straight = np.ones(len(e_series), dtype=bool)
+        rms_times, rms_values = [], []
+        start_t = float(t_series[0]); end_t = float(t_series[-1])
+        while start_t + window_s <= end_t + 1e-9:
+            t_mask = (t_series >= start_t) & (t_series < (start_t + window_s))
+            win_mask = t_mask & straight
+            if np.sum(win_mask) >= 3:
+                rms_times.append(start_t + (window_s * 0.5))
+                rms_values.append(float(np.sqrt(np.mean(e_series[win_mask] ** 2))))
+            start_t += step_s
+        slope = 0.0
+        if rms_values:
+            rms_arr = np.asarray(rms_values, dtype=float)
+            out["oscillation_rms_window_start_m"] = safe_float(rms_arr[0])
+            out["oscillation_rms_window_end_m"] = safe_float(rms_arr[-1])
+            out["oscillation_rms_window_p95_m"] = safe_float(np.percentile(rms_arr, 95))
+            if len(rms_values) >= 2:
+                slope = safe_float(np.polyfit(np.asarray(rms_times, dtype=float), rms_arr, 1)[0])
+        curve_fraction = out["oscillation_curve_fraction"]
+        if curve_fraction > 0.30:
+            runaway = bool(zcr >= 0.5 and slope > 0.002)
+            out["oscillation_curve_suppressed"] = bool(zcr >= 0.2 and slope > 0.002 and not runaway)
+        else:
+            runaway = bool(zcr >= 0.2 and slope > 0.002)
+        out.update({
+            "oscillation_zero_crossing_rate_hz": zcr,
+            "oscillation_rms_growth_slope_mps": slope,
+            "oscillation_rms_windows_count": int(len(rms_values)),
+            "oscillation_stationary_windows_count": int(len(rms_values)),
+            "oscillation_growth_measurable": len(rms_values) >= 2,
+            "oscillation_amplitude_runaway": runaway,
+        })
+        return out
+
+    # ── stationary operating point ──────────────────────────────────────────────────────────────────────────────
+    finite_mask = np.isfinite(e_raw) & np.isfinite(t_arr)
+    kap = np.asarray(kappa[:n], dtype=float) if kappa is not None else np.zeros(n)
+    spd = np.asarray(speed[:n], dtype=float) if speed is not None else None
+    if len(kap) != n:
+        kap = np.zeros(n)
+    if spd is not None and len(spd) != n:
+        spd = None
+    finite_mask &= np.isfinite(kap)
+    if spd is not None:
+        finite_mask &= np.isfinite(spd)
+    if not np.any(finite_mask):
+        return out
+    e_s, t_s, kap = e_raw[finite_mask], t_arr[finite_mask], kap[finite_mask]
+    spd = spd[finite_mask] if spd is not None else None
+    if e_s.size <= 2:
+        return out
+    t0, t1 = float(t_s[0]), float(t_s[-1])
+    centres, env, zc_rates, kap_med, spd_mean, first_idx, last_idx = [], [], [], [], [], [], []
+    start_t = t0
+    while start_t + window_s <= t1 + 1e-9:
+        m = (t_s >= start_t) & (t_s < start_t + window_s)
+        ok = int(np.sum(m)) >= 3
+        if ok:
+            lo = max(start_t - settle_s, t0); hi = min(start_t + window_s + settle_s, t1 + 1e-9)
+            pre = (t_s >= lo) & (t_s <= hi)
+            ok = int(np.sum(pre)) >= 2 and float(np.ptp(kap[pre])) < dkappa
+            if ok and spd is not None:
+                ok = abs(float(np.polyfit(t_s[pre], spd[pre], 1)[0])) < accel_thr
+        if ok:
+            x = e_s[m]; xm = x - float(np.mean(x))
+            sg = np.sign(xm)
+            dur = max(1e-6, float(t_s[m][-1] - t_s[m][0]))
+            centres.append(start_t + window_s * 0.5)
+            env.append(float(np.sqrt(np.mean(xm ** 2))))
+            zc_rates.append(int(np.sum((sg[1:] * sg[:-1]) < 0)) / dur)
+            kap_med.append(float(np.median(kap[m])))
+            spd_mean.append(float(np.mean(spd[m])) if spd is not None else float("nan"))
+            idx = np.where(m)[0]; first_idx.append(int(idx[0])); last_idx.append(int(idx[-1]))
+        start_t += step_s
+    n_win = len(centres)
+    out["oscillation_stationary_windows_count"] = n_win
+    out["oscillation_rms_windows_count"] = n_win
+    if n_win == 0:
+        return out
+    env_arr = np.asarray(env, dtype=float); c_arr = np.asarray(centres, dtype=float)
+    out["oscillation_rms_window_start_m"] = safe_float(env_arr[0])
+    out["oscillation_rms_window_end_m"] = safe_float(env_arr[-1])
+    out["oscillation_rms_window_p95_m"] = safe_float(np.percentile(env_arr, 95))
+    out["oscillation_zero_crossing_rate_hz"] = safe_float(np.mean(zc_rates))
+
+    # stretches = runs of consecutive window centres
+    groups, cur = [], [0]
+    for i in range(1, n_win):
+        if abs(c_arr[i] - c_arr[i - 1] - step_s) < 1e-6:
+            cur.append(i)
+        else:
+            groups.append(cur); cur = [i]
+    groups.append(cur)
+    xs, ys, stretches = [], [], []
+    for g in groups:
+        gi = np.asarray(g); tt = c_arr[gi]; rr = env_arr[gi]
+        scorable = len(g) >= min_windows
+        sl = float(np.polyfit(tt, rr, 1)[0]) if len(g) >= 2 else 0.0
+        rho = 0.0
+        if len(g) >= 3:
+            r = spearmanr(tt, rr).correlation
+            rho = float(r) if np.isfinite(r) else 0.0
+        growing = bool(scorable and sl > 0.0 and rho >= rho_min)
+        stretches.append({
+            "t0_s": safe_float(tt[0] - window_s * 0.5), "t1_s": safe_float(tt[-1] + window_s * 0.5),
+            "frame_start": first_idx[g[0]], "frame_end": last_idx[g[-1]],
+            "n_windows": int(len(g)), "kappa": safe_float(np.median(np.asarray(kap_med)[gi])),
+            "speed_mps": safe_float(np.nanmean(np.asarray(spd_mean)[gi])) if spd is not None else None,
+            "rms_start_m": safe_float(rr[0]), "rms_end_m": safe_float(rr[-1]), "rms_mean_m": safe_float(np.mean(rr)),
+            "slope_mps": safe_float(sl), "rho": safe_float(rho),
+            "zero_crossing_rate_hz": safe_float(np.mean(np.asarray(zc_rates)[gi])),
+            "scorable": scorable, "growing": growing,
+        })
+        if growing:
+            xs.extend((tt - tt.mean()).tolist()); ys.extend((rr - rr.mean()).tolist())
+    slope = float(np.polyfit(np.asarray(xs), np.asarray(ys), 1)[0]) if len(xs) >= 2 else 0.0
+    out.update({
+        "oscillation_stretches": stretches,
+        "oscillation_growth_measurable": any(st["scorable"] for st in stretches),
+        "oscillation_rms_growth_slope_mps": safe_float(slope),
+        "oscillation_amplitude_runaway": bool(out["oscillation_zero_crossing_rate_hz"] >= 0.2 and slope > 0.002),
+    })
+    return out
+
+
 def critical_layer_cap(layer_score: float, mode: str = OVERALL_CRITICAL_CAP_MODE) -> float:
     """Overall-score ceiling implied by one critical layer (Safety / Trajectory).
 
@@ -7857,101 +8073,23 @@ def analyze_recording_summary(
         except:
             oscillation_frequency = 0.0
     oscillation_frequency = safe_float(oscillation_frequency)
-    oscillation_zero_crossing_rate_hz = 0.0
-    oscillation_rms_growth_slope_mps = 0.0
-    oscillation_rms_window_start_m = 0.0
-    oscillation_rms_window_end_m = 0.0
-    oscillation_rms_window_p95_m = 0.0
-    oscillation_rms_windows_count = 0
-    oscillation_amplitude_runaway = False
-    oscillation_curve_suppressed = False
-    curve_fraction = 0.0
-    if data.get('lateral_error') is not None and data.get('time') is not None:
-        # Build regime-aware lateral error for oscillation analysis:
-        # use mpc_e_lat (true cross-track) where MPC is active, PP lateral_error elsewhere
-        e_series_raw = np.asarray(data['lateral_error'][:n_frames], dtype=float)
-        if data.get('mpc_e_lat') is not None and data.get('mpc_using_ground_truth') is not None:
-            mpc_e = np.asarray(data['mpc_e_lat'][:n_frames], dtype=float)
-            mpc_active = np.asarray(data['mpc_using_ground_truth'][:n_frames], dtype=float) > 0.5
-            e_series = np.where(mpc_active, mpc_e, e_series_raw)
-        else:
-            e_series = e_series_raw
-        t_series = np.asarray(data['time'][:n_frames], dtype=float)
-        finite_mask = np.isfinite(e_series) & np.isfinite(t_series)
-        if np.any(finite_mask):
-            e_series = e_series[finite_mask]
-            t_series = t_series[finite_mask]
-            if e_series.size > 2:
-                duration_s = max(1e-6, float(t_series[-1] - t_series[0]))
-                sign_series = np.sign(e_series)
-                zero_crossings = int(np.sum((sign_series[1:] * sign_series[:-1]) < 0))
-                oscillation_zero_crossing_rate_hz = safe_float(zero_crossings / duration_s)
-
-                # Track amplitude growth using 2s rolling RMS windows (step 1s).
-                # Compute on straight-only frames to avoid counting steady-state
-                # curve tracking bias as oscillation growth (regime-change artifact).
-                window_s = 2.0
-                step_s = 1.0
-                # Build straight mask from curvature
-                _kappa_osc = data.get('curvature_map_abs')
-                if _kappa_osc is not None:
-                    _kappa_arr = np.asarray(_kappa_osc[:n_frames], dtype=float)
-                    _kappa_arr = _kappa_arr[finite_mask]
-                    _straight_mask_osc = _kappa_arr < 0.003
-                else:
-                    _straight_mask_osc = np.ones(len(e_series), dtype=bool)
-                rms_times = []
-                rms_values = []
-                start_t = float(t_series[0])
-                end_t = float(t_series[-1])
-                while start_t + window_s <= end_t + 1e-9:
-                    t_mask = (t_series >= start_t) & (t_series < (start_t + window_s))
-                    win_mask = t_mask & _straight_mask_osc
-                    if np.sum(win_mask) >= 3:
-                        rms_times.append(start_t + (window_s * 0.5))
-                        rms_values.append(float(np.sqrt(np.mean(e_series[win_mask] ** 2))))
-                    start_t += step_s
-                oscillation_rms_windows_count = int(len(rms_values))
-                if rms_values:
-                    rms_arr = np.asarray(rms_values, dtype=float)
-                    oscillation_rms_window_start_m = safe_float(rms_arr[0])
-                    oscillation_rms_window_end_m = safe_float(rms_arr[-1])
-                    oscillation_rms_window_p95_m = safe_float(np.percentile(rms_arr, 95))
-                    if len(rms_values) >= 2:
-                        times_arr = np.asarray(rms_times, dtype=float)
-                        slope, _ = np.polyfit(times_arr, rms_arr, 1)
-                        oscillation_rms_growth_slope_mps = safe_float(slope)
-
-                # Runaway heuristic: oscillating sign changes + growing RMS envelope.
-                # Gate on curvature: sustained curves produce monotonic RMS growth
-                # from tracking bias, not oscillation.  If >30% of frames are in
-                # curves (|κ| > 0.002 rad/m), require a higher zero-crossing rate
-                # to distinguish real oscillation from steady-state curve tracking error.
-                oscillation_curve_suppressed = False
-                curve_fraction = 0.0
-                gt_curv_osc = data.get('gt_path_curvature')
-                if gt_curv_osc is not None:
-                    gt_curv_arr = np.asarray(gt_curv_osc[:n_frames], dtype=float)
-                    gt_curv_finite = gt_curv_arr[np.isfinite(gt_curv_arr)]
-                    if gt_curv_finite.size > 0:
-                        curve_fraction = float(np.mean(np.abs(gt_curv_finite) > 0.002))
-
-                if curve_fraction > 0.30:
-                    # On curved tracks, require stronger evidence of oscillation:
-                    # higher zero-crossing rate (true oscillation crosses zero frequently)
-                    oscillation_amplitude_runaway = bool(
-                        oscillation_zero_crossing_rate_hz >= 0.5
-                        and oscillation_rms_growth_slope_mps > 0.002
-                    )
-                    if (oscillation_zero_crossing_rate_hz >= 0.2
-                            and oscillation_rms_growth_slope_mps > 0.002
-                            and not oscillation_amplitude_runaway):
-                        oscillation_curve_suppressed = True
-                else:
-                    oscillation_amplitude_runaway = bool(
-                        oscillation_zero_crossing_rate_hz >= 0.2
-                        and oscillation_rms_growth_slope_mps > 0.002
-                    )
+    # Oscillation growth on a stationary operating point (T-METRIC-OSC-GROWTH-END-WINDOW, 2026-11-09):
+    # the scored (at-car) series on the scored clock; the legacy branch (mpc_e_lat on MPC frames, straight-only
+    # windows, one regression across the run) lives behind scoring_registry.OSCILLATION_GROWTH_WINDOWS.
+    _osc = oscillation_envelope_growth(
+        data.get('lateral_error'), data.get('time'), data.get('curvature_map_abs'), data.get('speed'),
+        n_frames=n_frames, mpc_e_lat=data.get('mpc_e_lat'), mpc_using_ground_truth=data.get('mpc_using_ground_truth'),
+        gt_path_curvature=data.get('gt_path_curvature'),
+    )
+    oscillation_zero_crossing_rate_hz = _osc["oscillation_zero_crossing_rate_hz"]
+    oscillation_rms_growth_slope_mps = _osc["oscillation_rms_growth_slope_mps"]
+    oscillation_rms_window_start_m = _osc["oscillation_rms_window_start_m"]
+    oscillation_rms_window_end_m = _osc["oscillation_rms_window_end_m"]
+    oscillation_rms_window_p95_m = _osc["oscillation_rms_window_p95_m"]
+    oscillation_rms_windows_count = _osc["oscillation_rms_windows_count"]
+    oscillation_amplitude_runaway = _osc["oscillation_amplitude_runaway"]
+    oscillation_curve_suppressed = _osc["oscillation_curve_suppressed"]
+    curve_fraction = _osc["oscillation_curve_fraction"]
 
     # 2.5 SPEED CONTROL + COMFORT
     speed_error_rmse = 0.0
@@ -11632,6 +11770,10 @@ def analyze_recording_summary(
             "oscillation_amplitude_runaway": bool(oscillation_amplitude_runaway),
             "oscillation_curve_suppressed": bool(oscillation_curve_suppressed),
             "oscillation_curve_fraction": safe_float(curve_fraction),
+            "oscillation_growth_windows": _osc["oscillation_growth_windows"],
+            "oscillation_stationary_windows_count": int(_osc["oscillation_stationary_windows_count"]),
+            "oscillation_growth_measurable": bool(_osc["oscillation_growth_measurable"]),
+            "oscillation_stretches": _osc["oscillation_stretches"],
         },
         "curve_intent_diagnostics": curve_intent_diag,
         "curve_local_contract": curve_local_contract,

@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 # Imported from scoring_registry — single source of truth.
 # Re-exported here so triage_engine.py and blame_tracer.py need zero changes.
 from scoring_registry import (  # noqa: E402
+    OSCILLATION_AMPLITUDE_GROWTH_THRESHOLD_MPS,
     PERCEPTION_CONF_FLOOR,
     TRAJ_REF_ERROR_MAX_M,
     CTRL_LATERAL_ERROR_MAX,
@@ -50,12 +51,12 @@ from scoring_registry import (  # noqa: E402
 # PhilViz follows the scorer's frame/clock switches (T-PHILVIZ-FRAME-PARITY, 2026-11-03). The module is imported
 # three ways across the tree (package-relative, `backend.*`, bare module from server.py's sys.path), hence the fallbacks.
 try:
-    from .scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+    from .scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask, oscillation_growth as scored_oscillation_growth, oscillation_growth_frame_mask  # noqa: E402
 except ImportError:
     try:
-        from backend.scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+        from backend.scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask, oscillation_growth as scored_oscillation_growth, oscillation_growth_frame_mask  # noqa: E402
     except ImportError:
-        from scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+        from scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask, oscillation_growth as scored_oscillation_growth, oscillation_growth_frame_mask  # noqa: E402
 
 
 class LayerHealthAnalyzer:
@@ -64,6 +65,7 @@ class LayerHealthAnalyzer:
         self.longitudinal_max_accel, self.longitudinal_max_decel = self._load_longitudinal_limits()
         self._speed_owner_mode: Optional[str] = None   # read once per file in compute()
         self._frames: Optional[dict] = None            # scorer frame/clock resolution, set in compute()
+        self._osc_growth_mask: Optional[np.ndarray] = None   # frames inside a GROWING stationary stretch (scorer's metric)
 
     def compute(self) -> dict:
         """
@@ -75,6 +77,12 @@ class LayerHealthAnalyzer:
             self._speed_owner_mode = self._read_speed_owner_mode(f)
             # Lateral error and dt come from the scorer's frame/clock, not the raw lookahead field / recorded clock.
             self._frames = resolve_scoring_frames(f, n_frames)
+            # Oscillation growth is a run-level quantity (T-METRIC-OSC-GROWTH-END-WINDOW): compute the scorer's stretch
+            # table once and flag the frames inside a growing stretch; the score itself is not moved per frame.
+            try:
+                self._osc_growth_mask = oscillation_growth_frame_mask(scored_oscillation_growth(f, self._frames), n_frames)
+            except Exception:
+                self._osc_growth_mask = None
             has_acc = "vehicle/acc_active" in f
             frames = []
             for i in range(n_frames):
@@ -283,6 +291,10 @@ class LayerHealthAnalyzer:
                 and abs(self._scalar(f, "vehicle/speed", i, default=0.0) - _tgt) > 0.10
                 and abs(self._scalar(f, "control/longitudinal_accel_cmd_raw", i, default=0.0)) < 0.05):
             flags.append("speed_hold_dead_zone")
+
+        # Inside a stationary stretch whose oscillation envelope is growing (the Control 'Oscillation Growth' deduction).
+        if self._osc_growth_mask is not None and i < len(self._osc_growth_mask) and bool(self._osc_growth_mask[i]):
+            flags.append("oscillation_growth_stretch")
 
         # Steering jerk limiter active (weight 0.10)
         steer_jerk_active = bool(self._scalar(f, "control/steering_jerk_limited_active",

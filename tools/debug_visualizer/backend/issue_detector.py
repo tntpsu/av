@@ -45,12 +45,12 @@ from scoring_registry import (  # noqa: E402
 # PhilViz follows the scorer's frame/clock switches (T-PHILVIZ-FRAME-PARITY, 2026-11-03). The module is imported
 # three ways across the tree (package-relative, `backend.*`, bare module from server.py's sys.path), hence the fallbacks.
 try:
-    from .scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+    from .scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask, oscillation_growth as scored_oscillation_growth, oscillation_growth_frame_mask  # noqa: E402
 except ImportError:
     try:
-        from backend.scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+        from backend.scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask, oscillation_growth as scored_oscillation_growth, oscillation_growth_frame_mask  # noqa: E402
     except ImportError:
-        from scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+        from scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask, oscillation_growth as scored_oscillation_growth, oscillation_growth_frame_mask  # noqa: E402
 
 
 def safe_float(value, default=0.0):
@@ -3436,6 +3436,36 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                                     f"{_r_eff_info}"
                                 ),
                             })
+
+            # 9b. LATERAL OSCILLATION GROWTH on a stationary operating point (T-METRIC-OSC-GROWTH-END-WINDOW, 2026-11-09).
+            # The scorer's quantity: one issue per GROWING stretch (constant curvature_map_abs and speed over the stretch,
+            # demeaned at-car envelope rising monotonically). The known signature is the 0.5 Hz LMPC limit cycle on a
+            # constant-radius arc; launch ramps, arc exits and bursts that recover never produce one.
+            try:
+                _osc = scored_oscillation_growth(f, scored)
+                for _st in _osc.get("oscillation_stretches") or []:
+                    if not _st.get("growing"):
+                        continue
+                    _k = _st.get("kappa") or 0.0
+                    _r = f"R{1.0 / _k:.0f}" if _k > 1e-4 else "straight"
+                    _v = _st.get("speed_mps")
+                    issues.append({
+                        "frame": int(_st["frame_start"]),
+                        "type": "lateral_oscillation_growth",
+                        "severity": "high",
+                        "message": (
+                            f"Lateral oscillation growing on a stationary stretch {_st['t0_s']:.0f}–{_st['t1_s']:.0f} s "
+                            f"(kappa {_k:.4f} {_r}, {_v:.1f} m/s): " if _v is not None else
+                            f"Lateral oscillation growing on a stationary stretch {_st['t0_s']:.0f}–{_st['t1_s']:.0f} s "
+                            f"(kappa {_k:.4f} {_r}): "
+                        ) + (
+                            f"demeaned at-car envelope {_st['rms_start_m']:.3f} → {_st['rms_end_m']:.3f} m over "
+                            f"{_st['n_windows']} windows, slope {_st['slope_mps'] * 1000:.1f} mm/s, rho {_st['rho']:.2f}, "
+                            f"{_st['zero_crossing_rate_hz'] / 2.0:.2f} Hz — Control 'Oscillation Growth' deduction"
+                        ),
+                    })
+            except Exception as _oexc:
+                logger.warning("lateral_oscillation_growth detector failed: %r", _oexc)
 
             # 10. GT BOUNDARY SANITY (Step 3D)
             # Unity GroundTruthReporter can produce corrupt boundary values (5000+ m).

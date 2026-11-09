@@ -1389,6 +1389,7 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
     print(
         "   Oscillation Zero-Crossing Rate: "
         f"{control_smoothness.get('oscillation_zero_crossing_rate_hz', 0.0):.2f} Hz"
+        f"{' (stationary windows)' if control_smoothness.get('oscillation_growth_windows') == 'stationary' else ''}"
     )
     print(
         "   Oscillation RMS Growth Slope: "
@@ -1399,6 +1400,23 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
         f"{control_smoothness.get('oscillation_rms_window_start_m', 0.0):.3f} m -> "
         f"{control_smoothness.get('oscillation_rms_window_end_m', 0.0):.3f} m"
     )
+    _osc_mode = control_smoothness.get('oscillation_growth_windows', 'legacy_straight')
+    if _osc_mode == 'stationary':
+        _stretches = control_smoothness.get('oscillation_stretches') or []
+        print(
+            "   Oscillation Growth windows: stationary operating point (demeaned at-car envelope; "
+            f"{control_smoothness.get('oscillation_stationary_windows_count', 0)} windows, {len(_stretches)} stretches"
+            f"{'' if control_smoothness.get('oscillation_growth_measurable') else ' — NOT MEASURABLE: no stretch of >= 5 windows'})"
+        )
+        for _st in _stretches:
+            _k = _st.get('kappa') or 0.0
+            _v = _st.get('speed_mps')
+            print(
+                f"     {_st['t0_s']:5.1f}–{_st['t1_s']:5.1f} s  κ {_k:.4f}{'' if _k < 1e-4 else f' (R{1.0/_k:.0f})'}"
+                f"{'' if _v is None else f'  v {_v:4.1f} m/s'}  {_st['n_windows']:2d} win  "
+                f"rms {_st['rms_start_m']:.3f}→{_st['rms_end_m']:.3f} m  slope {_st['slope_mps']*1000:+.2f} mm/s  "
+                f"ρ {_st['rho']:+.2f}  {'GROWING' if _st['growing'] else ('short' if not _st['scorable'] else 'stable')}"
+            )
     if control_smoothness.get('oscillation_curve_suppressed'):
         curve_frac = control_smoothness.get('oscillation_curve_fraction', 0.0)
         print(

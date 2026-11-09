@@ -17,6 +17,7 @@ import yaml
 
 from backend.layer_health import (
     CTRL_JERK_GATE, CTRL_JERK_ALERT,
+    OSCILLATION_AMPLITUDE_GROWTH_THRESHOLD_MPS,
     LOOKAHEAD_CONCERN_M, BENIGN_STALE_REASONS,
     TIRE_EKF_INNOVATION_DIVERGENCE,
     TIRE_SLIP_ANGLE_SATURATION_RAD,
@@ -25,12 +26,12 @@ from backend.layer_health import (
 # PhilViz follows the scorer's frame/clock switches (T-PHILVIZ-FRAME-PARITY, 2026-11-03). The module is imported
 # three ways across the tree (package-relative, `backend.*`, bare module from server.py's sys.path), hence the fallbacks.
 try:
-    from .scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+    from .scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask, oscillation_growth as scored_oscillation_growth, oscillation_growth_frame_mask  # noqa: E402
 except ImportError:
     try:
-        from backend.scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+        from backend.scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask, oscillation_growth as scored_oscillation_growth, oscillation_growth_frame_mask  # noqa: E402
     except ImportError:
-        from scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask  # noqa: E402
+        from scoring_frames import resolve as resolve_scoring_frames, labels as scoring_frame_labels, left_boundary_cross_mask, oscillation_growth as scored_oscillation_growth, oscillation_growth_frame_mask  # noqa: E402
 try:
     from .invariant_lint import lint as lint_invariants, summary_counts as invariant_summary_counts  # noqa: E402
 except ImportError:
@@ -296,16 +297,19 @@ PATTERNS = [
     },
     {
         "id": "ctrl_lateral_oscillation",
-        "name": "Lateral oscillation (positive osc_slope)",
+        "name": "Lateral oscillation growing on a stationary operating point",
         "severity": "instability",
-        "code_pointer": "control/pid_controller.py:pure_pursuit_steer() (~line 1400)",
-        "config_lever": "control.lateral.pp_feedback_gain / trajectory.mpc.mpc_r_steer_rate_scheduling_enabled",
+        "code_pointer": "tools/drive_summary_core.py:oscillation_envelope_growth() — the Control 'Oscillation Growth' deduction",
+        "config_lever": "trajectory.mpc.* (LMPC speed margin on the arc / cadence regime) — NOT pp_feedback_gain",
         "fix_hint": (
-            "If PP-mode: reduce pp_feedback_gain (0.10→0.08) or increase reference_smoothing. "
-            "If MPC-mode at speed: enable r_steer_rate scheduling (mpc_r_steer_rate_scheduling_enabled: true). "
-            "Scheduling is curvature-gated. Also verify mpc_elat_ramp_rate_m_per_frame is 0.0 (ramp limiter causes limit cycles)."
+            "The demeaned at-car error envelope rises monotonically within a stretch of constant curvature and speed "
+            "(see osc_stretches: t0–t1, kappa, speed, rms_start→rms_end, rho). A growing 0.5 Hz LMPC limit cycle on a "
+            "constant-radius arc (hill_highway R100 at 8.9 m/s, sweeping_highway kappa 0.0033 at 11 m/s, mixed R200 under "
+            "the regular 50 ms cadence) is the known signature — read project_lmpc_speed_margin_r200 / "
+            "T-LAT-FOLLOWING-WEAVE-12MPS before tuning any gain. Launch ramps, arc exits and bursts that recover never "
+            "fire this pattern (T-METRIC-OSC-GROWTH-END-WINDOW, 2026-11-09)."
         ),
-        "check": lambda m: m.get("osc_slope", -1) > 0.0,
+        "check": lambda m: m.get("osc_slope", -1) > OSCILLATION_AMPLITUDE_GROWTH_THRESHOLD_MPS,
     },
     {
         "id": "recovery_signal_disagreement",
@@ -1310,8 +1314,14 @@ class TriageEngine:
                 abs_err = np.abs(lat_err)
                 m["lateral_p95"] = float(np.percentile(abs_err, 95))
                 m["lateral_rmse_m"] = float(np.sqrt(np.mean(lat_err ** 2)))
-                x = np.arange(len(abs_err))
-                m["osc_slope"] = float(np.polyfit(x, abs_err, 1)[0])
+                # Oscillation growth = the scorer's quantity (T-METRIC-OSC-GROWTH-END-WINDOW, 2026-11-09): the demeaned
+                # at-car envelope's slope within stationary stretches — not a polyfit of |e| against the frame index.
+                _osc = scored_oscillation_growth(f, frames)
+                m["osc_slope"] = float(_osc["oscillation_rms_growth_slope_mps"])
+                m["osc_growth_windows"] = _osc["oscillation_growth_windows"]
+                m["osc_growth_measurable"] = bool(_osc["oscillation_growth_measurable"])
+                m["osc_stretches"] = [st for st in _osc["oscillation_stretches"] if st.get("growing")]
+                m["osc_zero_crossing_rate_hz"] = float(_osc["oscillation_zero_crossing_rate_hz"])
             max_accel, max_decel = _load_longitudinal_limits()
             m["commanded_jerk_p95"] = _compute_commanded_jerk_p95(
                 throttle=throttle,

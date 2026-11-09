@@ -16,7 +16,7 @@ Overall score = weighted sum of six layers, then limited by a **continuous** cri
 |---|---|---|---|
 | Safety | 27.1% | Did we avoid harm? | Out-of-lane events, emergency stops, collisions |
 | Trajectory | 25.4% | Did we follow the path? | Lateral Error RMSE (curv-adj), Lateral P95 |
-| Control | 13.5% | Was actuation clean? | Steering jerk, oscillation growth |
+| Control | 13.5% | Was actuation clean? | Steering jerk, oscillation growth (demeaned at-car envelope on a stationary operating point, 2026-11-09 — see §3b) |
 | Perception | 11.9% | Did we see correctly? | Lane detection, stale data, instability, jitter |
 | LongitudinalComfort | 6.8% | Was speed control smooth? | Accel P95, jerk P95 |
 | SignalIntegrity | 7.4% | Were signals trustworthy? | Heading suppression, reference jitter |
@@ -61,10 +61,35 @@ error is recognisable, not just the instances.
 | `stream_front_unity_dt_ms` | Subtracts Unity sim clock from a different clock | Reported 9.3 s "staleness"; true frame age 39.5 ms | Open (T-PERF-METRIC-1) |
 | `cadence_breakdown` QUEUE_BACKLOG | Fires on `depth ≈ capacity` for a ring buffer designed to sit full | False alarm | Open (T-PERF-METRIC-2) |
 | `cadence_breakdown` PACKET_FALLBACK | Flags configured `packet_shadow` mode as a fault | False alarm | Open (T-PERF-METRIC-2) |
+| `oscillation_rms_growth_slope_mps` | Read `control/mpc_e_lat` (the LOOKAHEAD quantity) on MPC frames — 97 % of hill's — two months after every other lateral metric moved to the car | hill 192742's last window 0.47 m (at the car 0.03–0.12); −8.3 Control on a run that grew nowhere | Fixed 2026-11-09 (T-METRIC-OSC-GROWTH-END-WINDOW) |
+| `oscillation_rms_growth_slope_mps` | One regression across every straight window of the run: the launch ramp, arc-exit transients and a later straight at a different speed all read as "growth" | mixed_radius −2.9 … −7.0 from 18 launch windows vs ONE window 35 s later; hill's deduction set by the end-of-run arc phase | Fixed 2026-11-09 |
+| `oscillation_rms_growth_slope_mps` | Straight-only windows (κ < 0.003) — blind to arcs, where the growing oscillations are | sweeping golden: 0.5 Hz, 0.08 → 0.47 m p2p over its κ 0.0033 arc, Control 100; hill 164254 R100 arc 0.08 → 0.19 m, Control 100 | Fixed 2026-11-09 |
 
 **The recurring pattern: a metric names a physical quantity but computes
 something else.** Before trusting any diagnostic, read the function that emits
 it (`feedback_read_source_function_before_designing_fix`).
+
+### 3b. Oscillation growth — definition (2026-11-09, T-METRIC-OSC-GROWTH-END-WINDOW)
+
+Instability of the lateral loop = the oscillatory component's amplitude rising while the operating point is
+stationary. `drive_summary_core.oscillation_envelope_growth()`:
+
+- **Frames:** the scored (at-car) lateral error on the scored clock — `control/mpc_e_lat` is never read (it is ref_x).
+- **Stationary window:** a 2-s window (step 1 s) whose `curvature_map_abs` varies by < 0.001 1/m and whose speed trend
+  is < 0.25 m/s² over the window ± 3 s. Constant-radius arcs qualify; clothoids, arc exits and the launch ramp do not
+  (the LMPC is scheduled on (κ, v) — different operating points are different loops and are never compared).
+- **Envelope:** RMS of the demeaned window — an arc's tracking bias and a slow offset drift are not an amplitude.
+- **Stretch:** consecutive stationary windows; scorable at ≥ 5 (≥ 6 s). A stretch is GROWING when its slope is
+  positive and Spearman ρ(time, envelope) ≥ 0.7 — a burst that recovers (s_loop R40: 0.08 → 0.75 → 0.18 m, ρ 0.57)
+  is a disturbance response, scored by Trajectory P95, not instability.
+- **Scored slope:** pooled fixed-effects fit over the growing stretches; penalty `(slope − 0.001) × 5000`, cap 15.
+  Zero-crossing rate is the per-window mean on the same frames. `oscillation_growth_measurable` is False when no
+  stretch reaches 5 windows — the report says so instead of printing a clean 100.
+- **Known signature:** a 0.5 Hz LMPC limit cycle growing on a constant arc — hill R100 at 8.9 m/s (11-08: 164254,
+  192326, 132650; p2p 0.08 → 0.19 m), sweeping κ 0.0033 at 11 m/s (Oct-5 golden), mixed R200 at 11.8 m/s under the
+  regular 50 ms cadence (143609). See tasks T-LMPC-ARC-OSCILLATION-GROWTH-R100.
+- Kill-switch `scoring_registry.OSCILLATION_GROWTH_WINDOWS = "legacy_straight"`; PhilViz reads the same function
+  (`scoring_frames.oscillation_growth`).
 
 ---
 

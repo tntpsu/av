@@ -53,7 +53,8 @@ BASELINE_SCORES: dict[str, float] = {
     "s_loop":           89.0,   # 2026-10-11: SpeedCompliance 31 (0.49 of allowed); 10-10 continuous cap (was 79.0 step)
     "highway_65":       99.6,
     "hairpin_15":       50.2,   # 2026-10-10: continuous critical cap (was 59.0 = step cap at Traj 50.2)
-    "sweeping_highway": 98.5,   # 2026-10-11: SpeedCompliance layer (100) re-weights
+    "sweeping_highway": 96.4,   # 2026-11-09: Control 100→85 — the stationary oscillation-growth metric scores the golden's
+                                #   growing 0.5 Hz LMPC oscillation on its κ 0.0033 arc (T-METRIC-OSC-GROWTH-END-WINDOW); was 98.5
     "mixed_radius":     98.3,   # 2026-10-11: SpeedCompliance 88 (0.78 of allowed)
     "hill_highway":     94.8,   # 2026-10-11: SpeedCompliance 40 (0.56 of allowed, curve cap binding 74 % of time)
 }

@@ -103,6 +103,20 @@ def test_triage_time_base_and_commanded_jerk_equal_scorer(track: str) -> None:
 
 
 @pytest.mark.parametrize("track", TRACKS)
+def test_triage_osc_slope_equals_scorer(track: str) -> None:
+    """The Control 'Oscillation Growth' quantity (T-METRIC-OSC-GROWTH-END-WINDOW): PhilViz's osc_slope IS the scorer's
+    slope — not a polyfit of |e| against the frame index — and the two see the same growing stretches."""
+    p = _golden(track)
+    cs = _scorer_summary(str(p))["control_smoothness"]
+    m = _triage_metrics(str(p))
+    assert m["osc_growth_windows"] == cs["oscillation_growth_windows"] == sf.registry_switches()["oscillation_growth_windows"]
+    assert m["osc_slope"] == pytest.approx(cs["oscillation_rms_growth_slope_mps"], abs=1e-9)
+    assert m["osc_growth_measurable"] == cs["oscillation_growth_measurable"]
+    assert [(s["t0_s"], s["t1_s"]) for s in m["osc_stretches"]] == [
+        (s["t0_s"], s["t1_s"]) for s in cs["oscillation_stretches"] if s["growing"]]
+
+
+@pytest.mark.parametrize("track", TRACKS)
 def test_layer_health_reports_the_scorer_frames(track: str) -> None:
     p = _golden(track)
     s = _scorer_summary(str(p))
@@ -187,6 +201,7 @@ def test_synthetic_philviz_consumers_read_the_at_car_frame(tmp_path: Path) -> No
     lh = LayerHealthAnalyzer(p).compute()
     assert lh["scoring_frames"]["lateral_error"]["frame"] == "at_car"
     assert not any("lateral_error_high" in fr["control_flags"] for fr in lh["frames"])
+    assert lh["scoring_frames"]["switches"]["oscillation_growth_windows"] == sf.registry_switches()["oscillation_growth_windows"]
 
     diag = analyze_trajectory_vs_steering(p)
     ctrl = diag["control_analysis"]
@@ -275,3 +290,49 @@ def test_recording_without_at_car_field_falls_back_to_lookahead(tmp_path: Path) 
     assert res["out_of_lane_source"] is None and res["heading_source"] == "none"
     labels = sf.labels(res)
     assert labels["lateral_error"]["at_car"]["rmse_m"] is None
+
+
+def _write_growing_arc_recording(path: Path, n: int = 1500) -> None:
+    """A constant R100 arc at 8.9 m/s whose at-car oscillation grows (the hill_highway 164254 signature) while the
+    lookahead field is flat: every PhilViz consumer must see the growth on the SCORED series."""
+    t = np.arange(n) * 0.035
+    e_car = 0.15 + (0.01 + 0.003 * t) * np.sin(2 * np.pi * 0.5 * t)
+    with h5py.File(path, "w") as f:
+        f.create_dataset("vehicle/timestamps", data=t)
+        f.create_dataset("vehicle/unity_time", data=t + 100.0)
+        f.create_dataset("vehicle/speed", data=np.full(n, 8.9, dtype=np.float32))
+        f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/throttle", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/lateral_error", data=np.full(n, 0.9, dtype=np.float32))   # lookahead: flat
+        f.create_dataset("control/heading_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/curvature_map_abs", data=np.full(n, 0.01, dtype=np.float32))
+        f.create_dataset("ground_truth/selected_lane_cross_track_road_frame_at_car", data=(-e_car).astype(np.float32))
+        f.create_dataset("ground_truth/left_lane_line_x", data=np.full(n, -1.8, dtype=np.float32))
+        f.create_dataset("ground_truth/right_lane_line_x", data=np.full(n, 1.8, dtype=np.float32))
+        f.create_dataset("perception/left_lane_line_x", data=np.full(n, -1.8, dtype=np.float32))
+
+
+def test_synthetic_growing_arc_is_seen_by_every_philviz_consumer(tmp_path: Path) -> None:
+    p = tmp_path / "growing_arc.h5"
+    _write_growing_arc_recording(p)
+    with h5py.File(p, "r") as f:
+        frames = sf.resolve(f)
+        osc = sf.oscillation_growth(f, frames)
+    assert frames["lateral_error_frame"] == "at_car"
+    assert osc["oscillation_growth_windows"] == "stationary"
+    growing = [s for s in osc["oscillation_stretches"] if s["growing"]]
+    assert len(growing) == 1 and growing[0]["kappa"] == pytest.approx(0.01)
+    assert osc["oscillation_rms_growth_slope_mps"] == pytest.approx(0.003 / np.sqrt(2), rel=0.15)
+
+    m = TriageEngine(p)._extract_aggregate_metrics()
+    assert m["osc_slope"] == pytest.approx(osc["oscillation_rms_growth_slope_mps"], abs=1e-9)
+    assert len(m["osc_stretches"]) == 1
+
+    issues = [i for i in detect_issues(p)["issues"] if i["type"] == "lateral_oscillation_growth"]
+    assert len(issues) == 1 and issues[0]["frame"] == growing[0]["frame_start"]
+    assert "R100" in issues[0]["message"]
+
+    lh = LayerHealthAnalyzer(p).compute()
+    flagged = [fr["frame_idx"] for fr in lh["frames"] if "oscillation_growth_stretch" in fr["control_flags"]]
+    assert flagged and flagged[0] == growing[0]["frame_start"] and flagged[-1] == growing[0]["frame_end"]

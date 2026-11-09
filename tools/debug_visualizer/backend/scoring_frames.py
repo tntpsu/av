@@ -45,6 +45,7 @@ for _p in (_REPO_ROOT, _REPO_ROOT / "tools"):
 from scoring_registry import (  # noqa: E402
     GT_LANE_BOUNDARY_MAX_ABS_M,
     LATERAL_ERROR_SCORING_FRAME,
+    OSCILLATION_GROWTH_WINDOWS,
     OUT_OF_LANE_FALLBACK_HALF_WIDTH_M,
     OUT_OF_LANE_GT_FRAME,
     TIME_BASE_SCORING,
@@ -52,6 +53,7 @@ from scoring_registry import (  # noqa: E402
 )
 from tools.drive_summary_core import (  # noqa: E402
     gt_out_of_lane_mask,
+    oscillation_envelope_growth,
     scored_heading_rmse,
     select_lateral_error_frame,
     select_time_base,
@@ -77,12 +79,13 @@ SCHEMA_VERSION = "scoring_frames_v1"
 
 
 def registry_switches() -> Dict[str, str]:
-    """The four registry switches PhilViz follows, as the API reports them."""
+    """The registry switches PhilViz follows, as the API reports them (four frames/clocks + the oscillation-growth windows)."""
     return {
         "lateral_error_scoring_frame": LATERAL_ERROR_SCORING_FRAME,
         "time_base_scoring": TIME_BASE_SCORING,
         "out_of_lane_gt_frame": OUT_OF_LANE_GT_FRAME,
         "trajectory_heading_source": TRAJECTORY_HEADING_SOURCE,
+        "oscillation_growth_windows": OSCILLATION_GROWTH_WINDOWS,
     }
 
 
@@ -329,6 +332,37 @@ def resolve_open(f: h5py.File, path, n: Optional[int] = None) -> Dict:
         while len(_CACHE) > _CACHE_MAX:
             _CACHE.popitem(last=False)
     return res
+
+
+def oscillation_growth(f: h5py.File, frames: Dict) -> Dict:
+    """The scorer's oscillation-growth quantities on the resolved frames (T-METRIC-OSC-GROWTH-END-WINDOW, 2026-11-09).
+
+    Every PhilViz consumer that means "is the lateral loop's oscillation growing" (triage ``osc_slope`` / pattern
+    ``ctrl_lateral_oscillation``, issue ``lateral_oscillation_growth``, layer-health flag ``oscillation_growth_stretch``)
+    reads this dict, so the scorer and PhilViz agree on the frames, the clock, the stationary windows and the slope.
+    """
+    n = int(frames.get("n") or 0)
+    e = frames.get("lateral_error")
+    t = frames.get("time_s")
+    if e is None or t is None or n == 0:
+        return oscillation_envelope_growth(None, None, None, None)
+    kappa = _read(f, "control/curvature_map_abs", n)
+    speed = _read(f, "vehicle/speed", n)
+    return oscillation_envelope_growth(
+        np.asarray(e, dtype=float)[:n], np.asarray(t, dtype=float)[:n], kappa, speed, n_frames=n,
+        mpc_e_lat=_read(f, "control/mpc_e_lat", n), mpc_using_ground_truth=_read(f, "control/mpc_using_ground_truth", n),
+        gt_path_curvature=_read(f, "ground_truth/path_curvature", n),
+    )
+
+
+def oscillation_growth_frame_mask(osc: Dict, n: int) -> np.ndarray:
+    """Boolean per-frame mask of the GROWING stretches in an :func:`oscillation_growth` result."""
+    mask = np.zeros(int(n), dtype=bool)
+    for st in osc.get("oscillation_stretches") or []:
+        if st.get("growing"):
+            a, b = int(st["frame_start"]), int(st["frame_end"])
+            mask[max(0, a):min(int(n), b + 1)] = True
+    return mask
 
 
 def clear_cache() -> None:

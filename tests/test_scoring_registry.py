@@ -468,3 +468,18 @@ def test_lane_compliance_constants_t_cap_multilane_phase0():
     assert reg.LANE_CHANGE_LATERAL_JERK_P95_MAX == 6.0   # report-only until Phase 1
     assert reg.LANE_UNINTENDED_CROSSING_PENALTY == 10.0 and reg.LANE_UNINTENDED_CROSSING_PENALTY_CAP == 40.0
     assert reg.LANE_CHANGE_MIN_GAP_M == 8.0
+
+
+def test_oscillation_growth_constants_t_metric_osc_growth_end_window():
+    """Oscillation growth on a stationary operating point (T-METRIC-OSC-GROWTH-END-WINDOW, 2026-11-09) — measured on
+    23 recordings; hard-asserted like every other constant."""
+    import scoring_registry as reg
+    assert reg.OSCILLATION_AMPLITUDE_GROWTH_THRESHOLD_MPS == 0.001
+    assert reg.OSCILLATION_AMPLITUDE_GROWTH_SCALE == 5000.0
+    assert reg.OSCILLATION_AMPLITUDE_GROWTH_MAX_PENALTY == 15.0
+    assert reg.OSCILLATION_GROWTH_WINDOWS == "stationary"          # kill-switch: "legacy_straight"
+    assert reg.OSCILLATION_STATIONARY_SETTLE_S == 3.0
+    assert reg.OSCILLATION_STATIONARY_ACCEL_MPS2 == 0.25
+    assert reg.OSCILLATION_STATIONARY_DKAPPA == 0.001
+    assert reg.OSCILLATION_GROWTH_MIN_WINDOWS == 5
+    assert reg.OSCILLATION_GROWTH_MONOTONE_RHO_MIN == 0.7

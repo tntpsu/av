@@ -339,6 +339,19 @@ a field no writer produces yet. The layer is ABSENT until the behaviour layer re
 an overall score across the day the field first appears. Lateral jerk is report-only (a third derivative of a 28 Hz position is
 noise); definitions in `docs/agent/metrics.md` §7b.
 
+**Oscillation growth on a stationary operating point (2026-11-09, T-METRIC-OSC-GROWTH-END-WINDOW):**
+`scoring_registry.OSCILLATION_GROWTH_WINDOWS = "stationary"` — the Control "Oscillation Growth" deduction is the slope of the
+DEMEANED at-car error envelope within stretches of constant map curvature and speed (2-s windows, ± 3 s settle margin, ≥ 5
+windows, Spearman ρ ≥ 0.7 so a burst that recovers never counts); constant-radius ARCS count. The 2026-04 metric
+(`"legacy_straight"`) read `control/mpc_e_lat` — the LOOKAHEAD quantity — on 97 % of hill's frames, regressed across every
+straight of the run (launch ramp, arc exits and a later straight all read as "growth": hill's Control 92–100 band was the
+end-of-run arc phase, mixed's −3…−7 was 18 launch windows vs one later window) and was blind to the growing 0.5 Hz LMPC
+oscillation on sweeping's κ 0.0033 arc (golden Control 100 → 85, truthfully) and hill's R100 arcs at 8.9 m/s (164254: 0 → −8.2).
+Never compare a Control oscillation-growth number across 2026-11-09; read analyze §3's per-stretch lines (`GROWING` names
+t0–t1, κ, v, rms start → end, ρ) before attributing a Control delta — a growing arc is T-LMPC-ARC-OSCILLATION-GROWTH-R100
+(LMPC speed margin / cadence regime), not a tuning item. PhilViz triage `osc_slope`, issue `lateral_oscillation_growth` and the
+layer-health flag read the same function (`scoring_frames.oscillation_growth`). Sweeping's baseline re-frozen 98.5 → 96.4.
+
 | Metric | Target |
 |---|---|
 | Accel P95 | ≤ 3.0 m/s² |
