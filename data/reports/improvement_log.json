@@ -863,5 +863,25 @@
     "detection_method": "28b hold line v/limit 0.975 on the first independent posted-limit sample + throttle-vs-acceleration bins by v/limit (0.115 throttle gave +1.3 m/s^2 below 0.90, 0.035 gave +0.12 inside the band) + CarController.cs read",
     "detection_delay_iterations": 0,
     "notes": "Found in the same pass that landed T-LONG-POSTED-LIMIT-NOT-IN-TARGET. Removing the band exposed the next layer: Unity's vehicle/speed oscillates +/-0.2 m/s in the 5-7 m/s band (accel std 1.5 m/s^2 on straights and arcs alike) and the inner accel PID chatters on it - the s_loop SpeedCompliance ceiling and the hairpin 0.975 are the same defect."
+  },
+  {
+    "date": "2026-11-08",
+    "commit_summary": "6af51ce fix(unity): WheelCollider sub-steps end the tyre limit cycle in the 5-9 m/s band (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS)",
+    "issue": "Unity's vehicle/speed carried +/-0.2 m/s broadband noise (accel std 2.0-2.3 m/s^2) wherever the car ran at 5-9 m/s - s_loop R40, hairpin straights, mixed arcs, hill R100 - and the inner accel loop braked/throttled on 30-36 % of frames fighting it; the s_loop SpeedCompliance ceiling and the hairpin 0.975-of-limit hold were this.",
+    "deduction_eliminated": "No score moved beyond noise (s_loop SpeedCompliance 57 -> 55-57: the clean hold sits just under the 0.70 x 8.0 threshold; the 0.08 g profile is the ceiling). Plant: slip 0.45 -> 0.002, band accel noise 2.2 -> 0.3, s_loop arc brake duty 0.36 -> 0.06, hairpin straights 0.975 -> 0.994 of the limit, G2 brake map reads the contract with tight spreads.",
+    "tracks_affected": [
+      "s_loop",
+      "hairpin_15",
+      "hill_highway",
+      "mixed_radius",
+      "hill_g2_stop_on_grade"
+    ],
+    "root_cause": "WheelCollider integration instability: GT-synced capture forces the physics step to 1/30 s and the tyre, stepped once per 33 ms against a stiff falling friction curve, alternated spin/lock (slip +/-0.45, wheel speed +/-3-6 m/s about the body). Present on every recording since at least 11-03, independent of every longitudinal controller arm, on coasting frames.",
+    "process_stage": "design",
+    "process_sub": "design/frame-rate-dependent-plant",
+    "prevention": "Bin the plant's own state signals (wheel slip, contact force, rpm) by the operating variable before touching any loop; a speed-band-dependent, arm-independent noise is the plant. Lint wheel_slip_band + analyze 28b 'Tyre' now name it; vehicle/tyre_substeps records the arm. The harness has no tyre and cannot show this class of defect.",
+    "detection_method": "/diagnose on hairpin straights: spectra (broadband), repeated-sample / clock-jitter / coast-frame probes (negative), wheel_forward_slip by speed bin (0.45 in band, 0.002 outside), per-wheel bimodality, bracket across 15 recordings and three controller arms",
+    "detection_delay_iterations": 3,
+    "notes": "Delay 3: filed as s_loop 'arc noise' (11-07), read as the hairpin hold shortfall (11-08 noon), survived the speed-prevention band removal (11-08 afternoon). The brake map's +/-1 m/s^2 spreads on G2 were the same tyre."
   }
 ]
