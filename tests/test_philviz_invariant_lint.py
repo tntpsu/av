@@ -41,6 +41,9 @@ STANLEY_ARM_KEY = "control.regime.stanley_tight_curve_routing"
 INNER_LOOP_ARM_KEYS = {"control.longitudinal.accel_tracking_measured_accel_source", "control.longitudinal.measured_jerk_cap_enabled"}
 SPEED_LOOP_ARM_KEY = "control.longitudinal.speed_loop_mode"     # T-LONG-ARC-SPEED-SHORTFALL, exists since 2026-11-07 evening
 POSTED_LIMIT_ARM_KEY = "trajectory.velocity_profiler.posted_limit_ceiling"   # T-LONG-POSTED-LIMIT-NOT-IN-TARGET, exists since 2026-11-08
+EXPERIMENT_ARM_KEY = il.EXPERIMENT_ARM_KEY                                   # T-LINT-INJECTION-ARM, exists since 2026-11-09
+INJECTION_RECORDINGS_2026_11_08 = ("recording_20261108_215325.h5", "recording_20261108_215518.h5",
+                                   "recording_20261108_233841.h5", "recording_20261108_234030.h5")
 TWO_DIRECTION_TRACKS = ("hairpin_15", "mixed_radius", "s_loop")
 CURVATURE_SIGN_FIX_DATE = "2026-10-17"
 
@@ -124,16 +127,18 @@ def test_layer_arithmetic_fails_on_an_unlisted_deduction() -> None:
 
 
 # ── fresh tier ─────────────────────────────────────────────────────────────────────────────────────────────────────
-def _fresh_per_track() -> dict:
+def _fresh_per_track(recordings_dir: Path | None = None) -> dict:
+    """Newest recording per track newer than 2026-10-18. An experiment recording (`il.experiment_arm`) is not a track's sample:
+    the 2026-11-09 nightly REAL_BREAK was this picker taking the 8 m/s steer-injection run as highway_65 (T-LINT-INJECTION-ARM)."""
     out: dict = {}
-    for p in sorted(glob.glob(str(REPO_ROOT / "data" / "recordings" / "recording_2026*.h5")), key=os.path.getmtime):
+    for p in sorted(glob.glob(str((recordings_dir or REPO_ROOT / "data" / "recordings") / "recording_2026*.h5")), key=os.path.getmtime):
         if os.path.basename(p) < "recording_20261018":
             continue
         try:
             with h5py.File(p, "r") as f:
                 meta = json.loads(f.attrs["metadata"]) if "metadata" in f.attrs else {}
                 tid = (meta.get("recording_provenance") or {}).get("track_id")
-                if tid and len(f["vehicle/unity_time"]) >= 200:
+                if tid and len(f["vehicle/unity_time"]) >= 200 and not il.experiment_arm(f):
                     out[tid] = p                     # mtime-sorted → newest per track wins
         except Exception:
             continue
@@ -152,7 +157,8 @@ def test_fresh_recordings_have_no_contract_failures() -> None:
         # The two inner-loop arm keys (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED) exist since 2026-11-04 23:30; older recordings lack them.
         # The outer speed-loop arm key (T-LONG-ARC-SPEED-SHORTFALL) exists since 2026-11-07 evening; older recordings lack it.
         # The posted-limit arm key (T-LONG-POSTED-LIMIT-NOT-IN-TARGET) exists since 2026-11-08; older recordings lack it.
-        assert missing <= {STANLEY_ARM_KEY, SPEED_LOOP_ARM_KEY, POSTED_LIMIT_ARM_KEY} | INNER_LOOP_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
+        # The experiment arm key (T-LINT-INJECTION-ARM) exists since 2026-11-09; older recordings lack it.
+        assert missing <= {STANLEY_ARM_KEY, SPEED_LOOP_ARM_KEY, POSTED_LIMIT_ARM_KEY, EXPERIMENT_ARM_KEY} | INNER_LOOP_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
 
 
 # ── synthetic tier ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -162,7 +168,7 @@ def _lerp_max_steer(v: np.ndarray) -> np.ndarray:
 
 def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool = False, invert_ref: bool = False,
                      same_sign_at_car: bool = False, fixed_max_steer: bool = False, drop_arm_key: bool = False,
-                     freeze_speed: bool = False, n: int = 900) -> None:
+                     freeze_speed: bool = False, n: int = 900, injection: str | None = None) -> None:
     rng = np.random.default_rng(0)
     unity = 10.0 + np.arange(n) / 20.0                               # 20 Hz, 45 s
     recorded = 3.0 + (unity - unity[0]) * clock_ratio
@@ -190,8 +196,17 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
            "control": {"regime": {"stanley_tight_curve_routing": True},
                        "longitudinal": {"accel_tracking_measured_accel_source": "same_filter", "measured_jerk_cap_enabled": False,
                                         "speed_loop_mode": "closed_pi"}}}
+    cfg["experiment"] = {"steering_injection": {"enabled": False, "amplitude": 0.10}}   # the 2026-11-09+ recorder records the arm OFF
     if drop_arm_key:
         del cfg["control"]["regime"]["stanley_tight_curve_routing"]
+    if injection == "arm":                                           # a 2026-11-09+ injection recording: the arm is in the snapshot
+        cfg["experiment"] = {"steering_injection": {"enabled": True, "amplitude": 0.25}}
+        cfg["config_overlay_path"] = "/x/config/exp_sysid2_v12.yaml"
+    elif injection == "overlay":                                     # a 2026-10-11 / 11-08 injection recording: overlay path only
+        cfg["config_overlay_path"] = "/x/config/exp_sysid2_v08.yaml"
+    elif injection == "production":                                  # a production overlay with the arm recorded OFF
+        cfg["experiment"] = {"steering_injection": {"enabled": False, "amplitude": 0.10}}
+        cfg["config_overlay_path"] = "/x/config/mpc_hill_highway.yaml"
     with h5py.File(path, "w") as f:
         f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": "synthetic_two_direction"}})
         f.create_dataset("vehicle/timestamps", data=recorded)
@@ -717,4 +732,69 @@ def test_throttle_band_is_skip_on_every_recording_before_the_rebuild() -> None:
     for p in old[-3:]:
         with h5py.File(p, "r") as f:
             assert "vehicle/throttle_effective" not in f, os.path.basename(p)
+
+
+# ── experiment arm (T-LINT-INJECTION-ARM, 2026-11-09) ──────────────────────────────────────────────────────────────
+def test_experiment_arm_reads_the_snapshot_key_then_the_overlay_path(tmp_path: Path) -> None:
+    """The arm in the snapshot wins; recordings from before the key was recorded are recognised by their exp_* overlay; a
+    production overlay with the arm recorded OFF is a production drive."""
+    cases = {None: None, "arm": "steering_injection", "overlay": "overlay:exp_sysid2_v08.yaml", "production": None}
+    for mode, expected in cases.items():
+        p = tmp_path / f"{mode}.h5"
+        _write_synthetic(p, injection=mode)
+        with h5py.File(p, "r") as f:
+            assert il.experiment_arm(f) == expected, mode
+    assert il.experiment_arm({}) is None and il.experiment_arm(None) is None
+    assert il.EXPERIMENT_ARM_KEY in il.ARM_KEYS
+
+
+def test_steer_gain_skips_on_an_injection_recording_and_the_report_names_the_arm(tmp_path: Path) -> None:
+    """The 2026-11-09 test-nightly REAL_BREAK: recording_20261108_234030 (8 m/s, amplitude 0.25) read lmpc_pp −0.48 at 8–10 m/s
+    because the excitation is added after the recorded command. Same signals → FAIL on a production snapshot, SKIP on the arm."""
+    prod, inj = tmp_path / "prod.h5", tmp_path / "inj.h5"
+    _write_synthetic(prod, fixed_max_steer=True)                       # the 898606a defect must still FAIL on a production drive
+    _write_synthetic(inj, fixed_max_steer=True, injection="arm")
+    assert _by_id(il.lint_path(prod), "steer_gain_by_speed")["severity"] == "FAIL"
+    rep = il.lint_path(inj)
+    f = _by_id(rep, "steer_gain_by_speed")
+    assert f["severity"] == "SKIP" and "steering_injection" in f["detail"] and "by construction" in f["detail"]
+    assert rep["experiment_arm"] == "steering_injection" and rep["summary"]["FAIL"] == 0
+    assert "EXPERIMENT=steering_injection" in il.format_text(rep).splitlines()[0]
+    _write_synthetic(tmp_path / "clean.h5")
+    assert _by_id(il.lint_path(tmp_path / "clean.h5"), "steer_gain_by_speed")["severity"] == "PASS"   # the SKIP is the arm's, not a weaker check
+
+
+def test_fresh_per_track_rejects_an_experiment_recording_in_favour_of_the_older_production_drive(tmp_path: Path) -> None:
+    """Two recordings of one track, the injection run NEWER: the picker must return the production drive (the sweep's
+    latest_per_track, suite_history.latest_per_track and brake_actuator_map.latest_per_track apply the same rule)."""
+    prod, inj = tmp_path / "recording_20261108_192742.h5", tmp_path / "recording_20261108_234030.h5"
+    _write_synthetic(prod)
+    _write_synthetic(inj, injection="overlay")
+    os.utime(prod, (1_700_000_000, 1_700_000_000)); os.utime(inj, (1_700_000_100, 1_700_000_100))
+    picked = _fresh_per_track(tmp_path)
+    assert picked == {"synthetic_two_direction": str(prod)}, picked
+    sys.path.insert(0, str(REPO_ROOT / "tools" / "analyze"))
+    import suite_history as sh
+    assert sh.ARM_KEYS["steering_injection"] == ("experiment", "steering_injection", "enabled")
+    orig = sh._all_recordings
+    try:
+        sh._all_recordings = lambda: [prod, inj]                     # type: ignore[assignment]
+        assert sh.latest_per_track() == {"synthetic_two_direction": prod}
+    finally:
+        sh._all_recordings = orig
+
+
+def test_the_2026_11_08_injection_recordings_lint_clean_with_the_steer_gain_check_skipped() -> None:
+    """The four real injection files, when on disk: no FAIL, steer_gain_by_speed SKIP naming the exp_sysid overlay, and none of
+    them is a freshest-per-track pick."""
+    on_disk = [REPO_ROOT / "data" / "recordings" / n for n in INJECTION_RECORDINGS_2026_11_08 if (REPO_ROOT / "data" / "recordings" / n).exists()]
+    if not on_disk:
+        pytest.skip("2026-11-08 injection recordings not on disk")
+    fresh = set(_fresh_per_track().values())
+    for p in on_disk:
+        rep = il.lint_path(p)
+        assert rep["summary"]["FAIL"] == 0, (p.name, rep["summary"]["fail_ids"])
+        f = _by_id(rep, "steer_gain_by_speed")
+        assert f["severity"] == "SKIP" and "exp_sysid" in f["detail"], (p.name, f["detail"])
+        assert str(p) not in fresh, p.name
 

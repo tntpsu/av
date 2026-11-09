@@ -327,6 +327,10 @@ snapshot arm keys, field health, layer == 100 − Σ deductions). Run `python3 t
 (or read the `contracts:` header badge / `/api/recording/<f>/invariants`) BEFORE quoting any lateral, jerk or sign-dependent
 number from a recording; a FAIL names the writer to fix — never the consumer. When you add a signed field, a frame, a clock
 or a unit convention, add its agreement check to that module in the same commit (`tests/test_philviz_invariant_lint.py`).
+An EXPERIMENT recording (steer-injection plant ID: snapshot `experiment.steering_injection.enabled`, or a `config/exp_*.yaml`
+overlay on files before 2026-11-09 — `invariant_lint.experiment_arm`) is not a track's sample: the lint header says
+`EXPERIMENT=…`, `steer_gain_by_speed` SKIPs on it by construction, and every freshest-per-track picker (sweep, suite history,
+lint test, brake map) rejects it (T-LINT-INJECTION-ARM, 2026-11-09 — the test nightly had reported one as a REAL_BREAK).
 
 **LaneCompliance (2026-11-08, T-CAP-MULTILANE-HIGHWAY Phase 0):** an eighth layer (8 %, others × 0.92) scores time in the TARGET
 lane, lane-change success / abort, lateral accel during a change and unintended crossings against `control/target_lane_index` —

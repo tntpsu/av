@@ -62,6 +62,7 @@ ARM_KEYS = {
     "mpc_curvature_sign": ("trajectory", "mpc", "mpc_curvature_sign"),
     "mpc_interframe_curvature_source": ("trajectory", "mpc", "mpc_interframe_curvature_source"),
     "stanley_tight_curve_routing": ("control", "regime", "stanley_tight_curve_routing"),
+    "steering_injection": ("experiment", "steering_injection", "enabled"),   # T-LINT-INJECTION-ARM (2026-11-09)
 }
 
 
@@ -222,13 +223,20 @@ def _all_recordings() -> List[Path]:
 
 
 def latest_per_track() -> Dict[str, Path]:
+    """Newest valid recording per track_id. An experiment recording (steer injection — `invariant_lint.experiment_arm`) is not
+    a track's sample and is skipped (T-LINT-INJECTION-ARM, 2026-11-09: the 11-08 injection run would have been highway_65's row)."""
     import h5py
+    try:
+        from backend.invariant_lint import experiment_arm
+    except Exception:  # pragma: no cover
+        def experiment_arm(_f):
+            return None
     out: Dict[str, Path] = {}
     for p in _all_recordings():
         try:
             with h5py.File(p, "r") as f:
                 tid = (json.loads(f.attrs["metadata"]).get("recording_provenance") or {}).get("track_id") if "metadata" in f.attrs else None
-                if tid and "vehicle/unity_time" in f and len(f["vehicle/unity_time"]) >= MIN_FRAMES:
+                if tid and "vehicle/unity_time" in f and len(f["vehicle/unity_time"]) >= MIN_FRAMES and not experiment_arm(f):
                     out[tid] = p
         except Exception:
             continue

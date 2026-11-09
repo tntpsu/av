@@ -40,8 +40,13 @@ def test_runtime_config_snapshot_written_once(tmp_path: Path) -> None:
         regime = snap["control"]["regime"]
         assert "stanley_tight_curve_routing" in regime and "mpc_max_map_curvature" in regime
         assert regime["stanley_tight_curve_routing"] == cfg["control"]["regime"]["stanley_tight_curve_routing"]
+        # 2026-11-09 (T-LINT-INJECTION-ARM): the plant-ID excitation is an experiment arm in the snapshot — the base config
+        # records it OFF, an exp_sysid overlay ON — so pickers and the lint can tell an experiment from a track sample.
+        inj = snap["experiment"]["steering_injection"]
+        assert inj["enabled"] is False and "amplitude" in inj
+        assert inj["enabled"] == cfg["experiment"]["steering_injection"]["enabled"]
         # scalar filter: no lists/dicts leak into these sections
-        for sec in (lon, snap["acc"], snap["trajectory"]["velocity_profiler"], snap["trajectory"]["speed_governor"], regime):
+        for sec in (lon, snap["acc"], snap["trajectory"]["velocity_profiler"], snap["trajectory"]["speed_governor"], regime, inj):
             assert all(isinstance(v, (bool, int, float, str, type(None))) for v in sec.values())
 
 

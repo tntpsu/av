@@ -49,6 +49,11 @@ def latest_per_track(recordings_dir="data/recordings"):
                 tid = meta['recording_provenance']['track_id']
                 frames = meta.get('total_frames', 0)
                 if frames < 200: continue
+                # Experiment runs (steer injection, config/exp_*.yaml) are not a track's sample (T-LINT-INJECTION-ARM, 2026-11-09)
+                if 'meta/runtime_config_json' in f:
+                    snap = json.loads(f['meta/runtime_config_json'][0])
+                    inj = ((snap.get('experiment') or {}).get('steering_injection') or {}).get('enabled')
+                    if inj or os.path.basename(snap.get('config_overlay_path') or '').startswith('exp_'): continue
                 mtime = os.path.getmtime(path)
                 if tid not in best or mtime > best[tid][0]:
                     best[tid] = (mtime, path)

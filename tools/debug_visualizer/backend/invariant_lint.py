@@ -52,6 +52,8 @@ AT_CAR_CROSS_TRACK = "ground_truth/selected_lane_cross_track_road_frame_at_car" 
 UNITY_TIME = "vehicle/unity_time"
 RECORDED_CLOCK = "vehicle/timestamps"
 SNAPSHOT = "meta/runtime_config_json"
+EXPERIMENT_ARM_KEY = "experiment.steering_injection.enabled"       # plant-ID excitation (tools/sysid_injection.py); in the snapshot since 2026-11-09
+EXPERIMENT_OVERLAY_PREFIX = "exp_"                                 # config/exp_sysid*.yaml — the only arm the 2026-10/11 injection recordings carry
 BRAKE_TORQUE = "vehicle/brake_torque"                             # brakeInput·5000 — what Unity received (reporting scale)
 BRAKE_CMD = "control/brake"
 THROTTLE_CMD = "control/throttle"
@@ -104,6 +106,7 @@ ARM_KEYS = (
     "control.longitudinal.measured_jerk_cap_enabled",
     "control.longitudinal.speed_loop_mode",
     "trajectory.velocity_profiler.posted_limit_ceiling",
+    EXPERIMENT_ARM_KEY,
 )
 
 # Fields that must vary on any drive; a constant one is a recorder zero-fill (feedback_recorder_six_location_resize_list).
@@ -153,6 +156,42 @@ def _frame_count(f: h5py.File) -> int:
         if k in f:
             return int(len(f[k]))
     return 0
+
+
+def read_snapshot(f: h5py.File) -> Optional[Dict[str, Any]]:
+    """The runtime config snapshot (`meta/runtime_config_json`) as a dict, or None when absent or unreadable."""
+    if SNAPSHOT not in f:
+        return None
+    try:
+        raw = f[SNAPSHOT][0]
+        cfg = json.loads(raw.decode() if isinstance(raw, bytes) else str(raw))
+        return cfg if isinstance(cfg, dict) else None
+    except Exception:
+        return None
+
+
+def experiment_arm(f_or_snapshot) -> Optional[str]:
+    """Name of the experiment a recording was made under, or None for a production drive (T-LINT-INJECTION-ARM, 2026-11-09).
+
+    `steering_injection` when the snapshot's `experiment.steering_injection.enabled` is set (in the snapshot since 2026-11-09);
+    `overlay:<file>` when the overlay path is a `config/exp_*.yaml` (the 2026-10-11 and 2026-11-08 injection recordings predate
+    the key). An experiment recording is NOT a track's sample: every freshest-per-track picker (the sweep's `latest_per_track()`,
+    `suite_history.latest_per_track()`, the lint test's `_fresh_per_track()`) rejects it, and `steer_gain_by_speed` SKIPs on it —
+    the excitation is added AFTER the recorded command, so the actual/commanded ratio is diluted by construction (the 2026-11-09
+    test-nightly REAL_BREAK on recording_20261108_234030: lmpc_pp −0.48 at 8–10 m/s, and the same night's sweep would have scored
+    that file as highway_65's lateral row, Control 85)."""
+    if f_or_snapshot is None:
+        return None
+    cfg = f_or_snapshot if isinstance(f_or_snapshot, dict) else read_snapshot(f_or_snapshot)
+    if not cfg:
+        return None
+    inj = (cfg.get("experiment") or {}).get("steering_injection") or {}
+    if isinstance(inj, dict) and inj.get("enabled"):
+        return "steering_injection"
+    overlay = str(cfg.get("config_overlay_path") or "").replace("\\", "/").rsplit("/", 1)[-1]
+    if overlay.startswith(EXPERIMENT_OVERLAY_PREFIX):
+        return f"overlay:{overlay}"
+    return None
 
 
 # ── invariants ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -286,7 +325,12 @@ def check_steer_gain_by_speed(f: h5py.File) -> Dict[str, Any]:
     10–12 bin LMPC, so a cross-law spread is the design, not a normalisation defect (the 11-03 run sat at 1.49, the 11-05
     run at 1.71). Bins are grouped by `control/stanley_active` when it is recorded. The stack once normalised by a fixed
     30° while Unity's limit fell to 16° at 12 m/s (898606a) — that defect shows as a spread WITHIN one law."""
-    fid, title, ref = "steer_gain_by_speed", "Actual/commanded steer ratio is one gain across speed bins (per steering law)", "898606a (2026-10-17); 7dc39b7 radians (2026-10-16); T-LINT-STEER-GAIN-BY-CONTROLLER (2026-11-05)"
+    fid, title, ref = "steer_gain_by_speed", "Actual/commanded steer ratio is one gain across speed bins (per steering law)", "898606a (2026-10-17); 7dc39b7 radians (2026-10-16); T-LINT-STEER-GAIN-BY-CONTROLLER (2026-11-05); T-LINT-INJECTION-ARM (2026-11-09)"
+    arm = experiment_arm(f)
+    if arm:
+        return _finding(fid, title, "SKIP", f"experiment recording ({arm}): the steering excitation is added AFTER the recorded command, "
+                        "so the actual/commanded ratio is diluted by construction — not a plant or normalisation number; not a track sample",
+                        value={"experiment_arm": arm}, fields=[SNAPSHOT], motivated_by=ref)
     act, inp, v = _arr(f, STEER_ACTUAL_DEG), _arr(f, STEER_INPUT), _arr(f, SPEED)
     if act is None or inp is None or v is None:
         return _skip(fid, title, [k for k, a in ((STEER_ACTUAL_DEG, act), (STEER_INPUT, inp), (SPEED, v)) if a is None], ref)
@@ -742,7 +786,7 @@ def lint(f: h5py.File, summary: Optional[dict] = None, recording: str = "") -> D
     except Exception as exc:
         frames = {"error": str(exc)}
     rep = {"schema_version": SCHEMA_VERSION, "recording": recording, "track_id": _track_id(f), "n_frames": _frame_count(f),
-           "scoring_frames": frames, "findings": findings}
+           "experiment_arm": experiment_arm(f), "scoring_frames": frames, "findings": findings}
     rep["summary"] = summary_counts(rep)
     return rep
 
@@ -776,7 +820,8 @@ def clear_cache() -> None:
 
 def format_text(report: Dict[str, Any]) -> str:
     s = report["summary"]
-    lines = [f"RECORDING INVARIANTS — {report.get('recording') or ''}  track={report.get('track_id')}  frames={report.get('n_frames')}",
+    lines = [f"RECORDING INVARIANTS — {report.get('recording') or ''}  track={report.get('track_id')}  frames={report.get('n_frames')}"
+             + (f"  EXPERIMENT={report['experiment_arm']} (not a track sample)" if report.get("experiment_arm") else ""),
              f"  {s['FAIL']} FAIL · {s['WARN']} WARN · {s['PASS']} PASS · {s['SKIP']} SKIP   ({report['schema_version']})"]
     sf_ = report.get("scoring_frames") or {}
     if isinstance(sf_, dict) and "lateral_error" in sf_:

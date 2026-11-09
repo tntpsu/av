@@ -65,6 +65,16 @@ The verbatim function is in the `reference_hdf5_track_id` memory (see MEMORY.md)
 If a track's latest recording has < 200 frames, fall back to the next-most-recent
 recording for that track.
 
+**Experiment recordings are not a track's sample (2026-11-09, T-LINT-INJECTION-ARM).**
+The verbatim function skips a recording whose snapshot has
+`experiment.steering_injection.enabled` or whose `config_overlay_path` is a
+`config/exp_*.yaml` (steer-injection plant-ID runs). Night ~177 caught the 2026-11-08
+injection run by hand (it would have read highway_65 Control 85.0 / Oscillation Growth
+−15 — a sysid artifact, not a regression); the function now does it. If you copy an
+older version of the function from anywhere else, it will pick those files — use the
+memory's current text. `lint_recording_invariants.py` prints `EXPERIMENT=…` in its
+header on such a file; never score one as a track row.
+
 ## Step 1.6 — Identify the arm from the SNAPSHOT, never from mtime vs commit time
 
 A recording written minutes before a commit landed carries the WORKING TREE's

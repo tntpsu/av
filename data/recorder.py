@@ -234,6 +234,15 @@ class DataRecorder:
                 k: v for k, v in (cfg_public.get("acc", {}) or {}).items()
                 if isinstance(v, (bool, int, float, str, type(None)))
             },
+            # T-LINT-INJECTION-ARM (2026-11-09): the plant-identification excitation is an experiment arm. Until it was in the
+            # snapshot the 2026-11-08 injection recordings were recognisable only by their overlay path, and two freshest-per-
+            # track pickers (lint test, sweep) took one as highway_65's lateral sample. Same scalar filter as the other sections.
+            "experiment": {
+                "steering_injection": {
+                    k: v for k, v in (((cfg_public.get("experiment") or {}).get("steering_injection") or {}).items())
+                    if isinstance(v, (bool, int, float, str, type(None)))
+                },
+            },
             "stack": {
                 k: (cfg_public.get("stack") or {}).get(k)
                 for k in (
