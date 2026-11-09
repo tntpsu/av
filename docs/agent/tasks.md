@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-08 21:00 (T-CAP-MULTILANE-HIGHWAY Phase 0 DONE — LaneCompliance layer, absent until target_lane_index, goldens identical; T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS LANDED 6af51ce — WheelCollider sub-steps, slip 0.45 → 0.002, 5–9 m/s accel noise 2.2 → 0.3, s_loop brake duty 0.36 → 0.06, hairpin straights 0.994 of the limit; T-LONG-INNER-LOOP-ARC-NOISE closed; T-UNITY-SPEED-PREVENTION-BAND committed 8515210 — player rebuilt, band off, plant signals recorded; hairpin straights still 0.975: Unity speed-signal noise in the 5–7 m/s band → T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS absorbs T-LONG-INNER-LOOP-ARC-NOISE; T-LONG-POSTED-LIMIT-NOT-IN-TARGET committed c84d355 — posted limit is a per-station ceiling in the profile, hairpin straights commanded at 6.71, Unity's speed-prevention band holds 0.975 of it → T-UNITY-SPEED-PREVENTION-BAND filed; Night-78 + hand-run independent samples on d1f5567: hairpin/hill/G1/H2 confirm, EQ-bias +0.3/+0.2 m live; T-LONG-POSTED-LIMIT-NOT-IN-TARGET filed; T-LONG-ARC-SPEED-SHORTFALL LANDED d1f5567 — outer speed loop `speed_loop_mode: closed_pi`, hairpin/hill/highway hold the profile, s_loop blocked by inner-loop arc noise → T-LONG-INNER-LOOP-ARC-NOISE, T-ACC-EQ-BIAS closed on the harness; T-LAT-FOLLOWING-WEAVE-12MPS DIAGNOSED — the 0.23 Hz following weave is a cadence-regime effect: regular 50 ms sampling with the display awake vs the nightly's jittered 36/70 ms asleep, inner loop + player exonerated by two `pmset displaysleepnow` runs (Control 100/100), which frame-based stack constant is open; T-NIGHTLY-FRESH-RUN-BUDGET committed 423bb53; T-NIGHTLY-FRESH-RUN-BUDGET done — both sweeps re-record a green pool (post-commit-stale PASS + rolling coverage), lateral wrapper Unity pre-flight; independent post-559f68f sample recorded; 11-05: T-ACC-G2-APPROACH-AUTHORITY-UNMASKED LANDED — accel-tracking inner loop measurement ×4.6 fixed + measured-jerk cap retired, G2 TTC 2.3 ×3, H5 3.26, T-ACC-HARNESS-ACCEL-TRACKING-PLANT closed; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — Unity brake is a deceleration request, A/B 18 runs, h6/g1 fixed, G2 margin unmasked → T-ACC-G2-APPROACH-AUTHORITY-UNMASKED open; T-ACC-HARNESS-BRAKE-MAP done — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
+**Last updated:** 2026-11-08 23:10 (T-HARNESS-PLANT-REFIT-POST-TYRE DONE — harness plant 10.1 / 5.0 / lag 0.09 s at the real 35 ms period, 159 tests, fresh H5/G2/H6 anchors reproduced, T-ACC-HARNESS-REAL-DT closed; steer-injection re-run reads 1.4–1.9× the kinematic model — units check before use; T-LINT-INJECTION-ARM filed; T-CAP-MULTILANE-HIGHWAY Phase 0 DONE — LaneCompliance layer, absent until target_lane_index, goldens identical; T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS LANDED 6af51ce — WheelCollider sub-steps, slip 0.45 → 0.002, 5–9 m/s accel noise 2.2 → 0.3, s_loop brake duty 0.36 → 0.06, hairpin straights 0.994 of the limit; T-LONG-INNER-LOOP-ARC-NOISE closed; T-UNITY-SPEED-PREVENTION-BAND committed 8515210 — player rebuilt, band off, plant signals recorded; hairpin straights still 0.975: Unity speed-signal noise in the 5–7 m/s band → T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS absorbs T-LONG-INNER-LOOP-ARC-NOISE; T-LONG-POSTED-LIMIT-NOT-IN-TARGET committed c84d355 — posted limit is a per-station ceiling in the profile, hairpin straights commanded at 6.71, Unity's speed-prevention band holds 0.975 of it → T-UNITY-SPEED-PREVENTION-BAND filed; Night-78 + hand-run independent samples on d1f5567: hairpin/hill/G1/H2 confirm, EQ-bias +0.3/+0.2 m live; T-LONG-POSTED-LIMIT-NOT-IN-TARGET filed; T-LONG-ARC-SPEED-SHORTFALL LANDED d1f5567 — outer speed loop `speed_loop_mode: closed_pi`, hairpin/hill/highway hold the profile, s_loop blocked by inner-loop arc noise → T-LONG-INNER-LOOP-ARC-NOISE, T-ACC-EQ-BIAS closed on the harness; T-LAT-FOLLOWING-WEAVE-12MPS DIAGNOSED — the 0.23 Hz following weave is a cadence-regime effect: regular 50 ms sampling with the display awake vs the nightly's jittered 36/70 ms asleep, inner loop + player exonerated by two `pmset displaysleepnow` runs (Control 100/100), which frame-based stack constant is open; T-NIGHTLY-FRESH-RUN-BUDGET committed 423bb53; T-NIGHTLY-FRESH-RUN-BUDGET done — both sweeps re-record a green pool (post-commit-stale PASS + rolling coverage), lateral wrapper Unity pre-flight; independent post-559f68f sample recorded; 11-05: T-ACC-G2-APPROACH-AUTHORITY-UNMASKED LANDED — accel-tracking inner loop measurement ×4.6 fixed + measured-jerk cap retired, G2 TTC 2.3 ×3, H5 3.26, T-ACC-HARNESS-ACCEL-TRACKING-PLANT closed; 11-04: T-ACC-BRAKE-ACTUATOR-SATURATION LANDED — Unity brake is a deceleration request, A/B 18 runs, h6/g1 fixed, G2 margin unmasked → T-ACC-G2-APPROACH-AUTHORITY-UNMASKED open; T-ACC-HARNESS-BRAKE-MAP done — Unity brake bang-bang below 9 m/s, h6 limit cycle; T-PHILVIZ-MCAP-EXPORT done, Foxglove layout committed; 11-03: T-METRIC-ACC-JERK-CADENCE-JITTER + T-SNAPSHOT-STANLEY-ARM-KEY done; T-CAP-MULTILANE-HIGHWAY planned; T-SUITE-HISTORY done, T-PHILVIZ-MCAP-EXPORT planned; PhilViz re-base: FRAME-PARITY + INVARIANT-LINT done, T-SNAPSHOT-STANLEY-ARM-KEY queued; DECISION-STRIP / API-SCHEMA-CLI / SIGNAL-REGISTRY-GATE planned; 10-21: LMPC understeer model landed kill-switched, Phase 0.5 gate failed → T-LMPC-LOOP-DESIGN-CORRECT-MODEL)
 
 ---
 
@@ -488,6 +488,11 @@ q_lat / r_steer_rate on the `understeer_gain` model (the oracle variants `unders
 speed once the model is right (harness −0.09…−0.12 m at 6.6–8.7 m/s, pre-existing, partially cancelled today). Then Unity
 hill ×5 at 0.12 g unified + highway/mixed/sweeping ×3, then the staircase step. Skill: `/plan-feature`.
 
+**Inputs re-measured on the sub-stepped player (2026-11-08):** C_f 67 k / C_r 127 k N/rad (2.6× the values K_us was derived from);
+steer-injection per-rad gains 7.60 m @ 12 m/s / 3.17 m @ 8 m/s read 1.4–1.9× the kinematic+actuator model and need a units check
+first — see T-HARNESS-PLANT-REFIT-POST-TYRE "Lateral plant" under T-LONG-ARC-SPEED-SHORTFALL's follow-ups. Re-derive K_us and the
+oracle variants from these before re-running the Phase 0.5 gate; the 10-21 gate result was measured on the old tyre.
+
 
 `/diagnose hill_highway` on the 0.12 g recordings (journal #69). Not an oscillation: on every R100 arc the car runs a
 steady +0.07 m wide at 10.7 m/s (−0.03…+0.03 at 8.7), FFT peak 0.2–0.5 Hz on both arms. The actual wheel angle is
@@ -647,7 +652,7 @@ before. Rows in the ledger (11-08 UTC). Superseded intermediate runs (integral-R
     0.7/s throttle slew makes pulsed commands read 0.46–0.52 delivery on hill's straights (`BAND_DELIVERY_LEGACY_MAX` 0.35).
     Follow-up: re-check the 2026-10 sysid steering-gain residuals on the sub-stepped tyre (`project_sysid_results`); re-fit the
     harness `PointMassPlant.k_throttle` / brake map on post-rebuild recordings (the brake map's spreads collapsed).
-  - **T-HARNESS-PLANT-REFIT-POST-TYRE (filed 2026-11-08 21:40, measured):** on the nine sub-stepped Phase G recordings the
+  - **T-HARNESS-PLANT-REFIT-POST-TYRE (filed 2026-11-08 21:40, DONE 23:10 — see below):** on the nine sub-stepped Phase G recordings the
     throttle gain fits `a = k·throttle_effective + c` with **k = 8.4–11.2, pooled 8.9 m/s² per unit** (steady frames, flat, 3–14 m/s,
     1-frame lag) vs the harness `PointMassPlant.k_throttle` 7.0 fitted on the limit-cycling tyre — the harness under-predicts
     throttle authority by ≈ 27 %. Brake: `brake_actuator_map.py --all-tracks` proportional on every exercised track (small requests
@@ -660,6 +665,41 @@ before. Rows in the ledger (11-08 UTC). Superseded intermediate runs (integral-R
     frames) — ≈ 2.6× stiffer; hairpin agrees (70 k / 134 k vs 38 k / 52 k on fewer frames). The LMPC understeer model's K_us
     (`mpc_plant_gain_model: kinematic`, kill-switched OFF, T-LMPC-LOOP-DESIGN-CORRECT-MODEL) was derived from the OLD stiffnesses
     and is stale; so is the 0.78 steer-gain ratio. Re-identify on the new player before any lateral re-base work.
+    **DONE 2026-11-08 23:10 (T-HARNESS-PLANT-REFIT-POST-TYRE) — harness re-identified on the sub-stepped player, moved to the real
+    frame period.** `tests/acc_closedloop_harness.py`: `PointMassPlant` k_throttle 7.0 → **10.1**, k_brake 4.5 → **5.0**, the lag is a
+    TIME (`actuator_lag_s 0.09` → 3 frames at 35 ms, 2 at 50, 1 at 77; `actuator_lag_frames` stays as an explicit override),
+    `FRAME_DT_MEASURED_S 0.0769 → 0.035` with `FRAME_DT_AWAKE_S 0.050`, `FRAME_DT_PATTERN_ASLEEP (0.034, 0.070)` (`run_closedloop(dt_pattern=)`
+    reproduces the nightly's alternation) and `FRAME_DT_LEGACY_SYNTHETIC_S 0.0769`; `UNITY_BRAKE_MAP_2026_11_08_DECEL` (−0.06 / −0.15 /
+    −0.27 / −0.46 / −1.07, linear −5.23·b) is `MeasuredBrakeMapPlant`'s default; `PointMassPlant.legacy_constants()` and
+    `measured_map_plant_2026_11_04()` name the September and 11-04 plants. Fresh anchors (production config, 11-08 recordings):
+    | anchor | Unity 11-08 | harness 0.035 | 0.034/0.070 | 0.050 | 0.0769 (old base) |
+    |---|---|---|---|---|---|
+    | H5 TTC_min / contact (214351) | 3.25 / none | 3.37 / none | 3.18 | 3.25 | 3.03 |
+    | G2 TTC_min (214915, 193255) | 2.28 / 2.30 | 2.45 | — | 2.39 | — |
+    | H6 close-gap (214632: RMSE 0.31, no cycle) | smooth | std 0.006, 0 dips, jerk 0.17 | — | — | — |
+    Eight tests moved when the constants changed; each was a reproducer anchored to a Unity number on an OLDER plant, so each now
+    names that plant explicitly (September plant + synthetic clock: H5 legacy-overlay PASS, radar-frame half-metre, EQ-bias legacy
+    reproducer — on the 11-08 plant the legacy bias reads +0.6 m, drag ÷ sub-deadband authority shrinks with k_throttle, which is why
+    four A/Bs never saw a cliff; 11-04 plant: h6 legacy-map cycle with the fixed inner loop, G2 cross-filter TTC 1.3–1.9, decel-max
+    ordering, the two jerk-cap reproducers at 50 ms). `TestRealFramePeriod` lost its strict xfail (its assertion had compared a bound
+    method with a number — it had never run) and now pins H5 at 2.8–3.7 in both cadence regimes, plus new G2 / H6 fresh-anchor tests
+    and `TestPlantIdentification2026_11_08` (+3). `PLANT_GRID` is (10.1, 5.0) ± 20 %. 159 tests, 6.5 s; full suite 3082 passed —
+    `test_arc_entry_is_symmetric` failed once under full-suite load and passes 3/3 serially (solver jitter, `feedback_mpc_tests_xdist_flaky`),
+    `test_fresh_recordings_have_no_contract_failures` fails on the injection recording below (lint, by construction). T-ACC-HARNESS-REAL-DT CLOSED.
+    **Lateral plant — steer injection on the new player (215325 @ 12.0 m/s, 215518 @ 8.0 m/s, highway_65, amplitude 0.1, display
+    asleep, dt 35 ms), inputs for T-LMPC-LOOP-DESIGN-CORRECT-MODEL, not yet usable as-is:** mid-band |P| per rad of ACTUAL steer
+    **7.60 m at 12 m/s** (kin+act model 3.98, ratio 1.9; 10-11 at 11.6: 2.86, ratio 0.74) and **3.17 m at 8** (model 2.27, ratio 1.4;
+    10-11 at 7.6: 1.68–1.73, ratio 0.80–0.88). A (wheel angle per unit) 8.7 / 9.5 °/unit vs 9.7 / 16–17 on 10-11 — the per-unit
+    scale changed with the 10-17 steer-command interface, compare per rad only. The reported sensitivity peaks (20.5× @ 0.65 Hz,
+    8.2× @ 0.53 Hz) sit in bins with SNR −14 / −9 dB and are noise; the trustworthy |G_ur| maxima are 3.3 and 1.9 at 0.43 Hz (10-11:
+    7.2 / 5.2–9.4). Reading: displacement per rad of actual steer roughly DOUBLED vs the 10-11 fit and now exceeds the kinematic +
+    actuator model by 1.4–1.9× at both speeds — a car cannot out-run its kinematic response, and a 2.6× stiffer tyre moves the ratio
+    toward 1, not 2, so before these numbers feed any model: (1) confirm the tool's actual-steer field and its units after the 10-17
+    `radians_speed_map` interface (a stale per-unit → degrees map would halve A and double the per-rad gain exactly like this),
+    (2) repeat at amplitude 0.25 (the 10-11 SNR recipe), (3) refit τ. Cornering stiffness C_f 67 k / C_r 127 k (e7be9a5) stands.
+    **Follow-up T-LINT-INJECTION-ARM:** the injection recording FAILS `steer_gain_by_speed` (−0.46, 6–8 m/s bin) by construction —
+    the command field does not carry the injected steer and the lint has no injection-arm exemption; the recording-dependent
+    `test_fresh_recordings_have_no_contract_failures` fails while it is the newest highway_65 file (`feedback_recording_dependent_tests_cycle`).
   - **Odometer vs Unity station at segment boundaries (noted 2026-11-08):** the backstop binds for ~14 frames at one hairpin
     arc boundary (R20 → R15, 5.36 → 3.58 posted) because `_track_odometer_m` runs 2–3 m behind Unity's `GetSpeedLimitAtT`; the
     profile has already ramped to 3.96 so the clamp is a −0.38 step with no brake. 1.3–1.4 % of hairpin frames; the lint's
@@ -1775,7 +1815,11 @@ raw-ish measured jerk moves whenever the loop rate moves (it did: 21.6 Hz full-r
 with the camera stride). Gate a fixed-cutoff low-passed jerk (e.g. 2 Hz Butterworth on
 speed → d²/dt²) or the commanded jerk instead.
 
-### T-ACC-HARNESS-REAL-DT — the closed-loop harness is calibrated in the synthetic time base (2026-10-07)
+### T-ACC-HARNESS-REAL-DT — the closed-loop harness is calibrated in the synthetic time base (2026-10-07) — CLOSED 2026-11-08
+
+**CLOSED by T-HARNESS-PLANT-REFIT-POST-TYRE:** the plant was re-identified on the sub-stepped player in the real time base
+(k_throttle 10.1, k_brake 5.0, lag 0.09 s, `FRAME_DT_MEASURED_S 0.035` jittered 34/70 or regular 50) and `TestRealFramePeriod` passes
+in both cadence regimes on the fresh H5 anchor. The 10-07 reading was right: the collision at the real dt was the plant's.
 
 `FRAME_DT_MEASURED_S = 0.0769` was the counter. Switching the harness to the real period
 (0.036, median of 19,394 post-fix frames) makes the production config run H5 into

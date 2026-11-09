@@ -429,11 +429,20 @@ python tools/ci/check_config_regression.py --critical-only  # scoring-critical p
 
 ## Testing Protocol — ACC Closed-Loop (2026-09-22)
 
-`tests/test_acc_closedloop.py` — 60 tests, ~1.7 s, no Unity. Closes the
+`tests/test_acc_closedloop.py` — ~160 tests, ~7 s, no Unity. Closes the
 longitudinal loop (radar → ACC → owner-resolver → LongitudinalController → safety
 clip → point-mass plant) with the **production controllers built from the real
-merged YAML**. Harness in `tests/acc_closedloop_harness.py`; calibrated against a
-known-good (H5) and a known-bad (G2) sweep result.
+merged YAML**. Harness in `tests/acc_closedloop_harness.py`. **Plant identified on
+the 2026-11-08 sub-stepped player in the REAL time base (T-HARNESS-PLANT-REFIT-POST-TYRE):**
+k_throttle 10.1 m/s² per unit effective throttle, brake −5·b linear, actuator lag
+0.09 s (a time, converted at the run's dt), `FRAME_DT_MEASURED_S 0.035` with
+`dt_pattern=FRAME_DT_PATTERN_ASLEEP` (34/70 ms, the nightly) and `FRAME_DT_AWAKE_S`
+0.050; anchored on the fresh H5 (TTC 3.25) / G2 (2.28) / H6 recordings. The
+September (7.0 / 4.5 / 1 frame / 0.0769 synthetic) and 11-04 plants survive as
+`PointMassPlant.legacy_constants()` / `measured_map_plant_2026_11_04()` for the
+reproducers anchored to Unity numbers of those days — a reproducer runs on the plant
+it was measured against, never on today's. Re-identify after ANY Unity plant change
+(three plant fixes in one week each moved a harness constant).
 
 **Run when you touch:** `control/acc_controller.py`, the longitudinal path in
 `control/pid_controller.py`, `_pf_resolve_longitudinal_target` or the ACC

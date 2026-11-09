@@ -86,8 +86,14 @@ from control.radar_sensor import ForwardRadarSensor            # noqa: E402
 # identified in that time base; at the real dt the same plant predicts an H5 collision
 # that Unity never shows (see TestRealFramePeriod). Re-identify the plant on post-10-05
 # recordings before switching (T-ACC-HARNESS-REAL-DT).
-FRAME_DT_MEASURED_S = 0.0769          # harness time base (synthetic-counter era, calibrated)
+# 2026-11-08 (T-HARNESS-PLANT-REFIT-POST-TYRE): the plant was re-identified on the sub-stepped tyre (6af51ce) in the REAL time
+# base — every 11-08 recording runs at a 35 ms median period, alternating 34 / 70 ms with the display asleep (the nightly's regime)
+# and a regular 50 ms awake. The synthetic 0.0769 s base is kept only for the September reproducers (`FRAME_DT_LEGACY_SYNTHETIC_S`).
+FRAME_DT_MEASURED_S = 0.035           # harness time base: the 2026-11-08 player's median frame period (display asleep)
 FRAME_DT_REAL_S = 0.036               # real frame period: median of 19,394 post-clock-fix frames (2026-10-05/06)
+FRAME_DT_AWAKE_S = 0.050              # display awake: vsync-locked, regular (T-LAT-FOLLOWING-WEAVE-12MPS cadence regime)
+FRAME_DT_PATTERN_ASLEEP = (0.034, 0.070)   # display asleep: alternating 2 / 4 render frames per control frame
+FRAME_DT_LEGACY_SYNTHETIC_S = 0.0769  # the synthetic capture counter the September plant was fitted in (T-CLOCK-SYNTHETIC-CAPTURE-TIMESTAMP)
 ACC_DT_PRODUCTION_S = 1.0 / 30.0      # orchestrator.py:9864 hardcode
 
 G_MPS2 = 9.81
@@ -200,11 +206,17 @@ class LeadProfile:
 
 @dataclass
 class PointMassPlant:
-    k_throttle: float = 7.0        # m/s² per unit throttle (calibrated, see module doc)
-    k_brake: float = 4.5           # m/s² per unit brake
+    # 2026-11-08 identification on the sub-stepped player (T-HARNESS-PLANT-REFIT-POST-TYRE; recordings 192037 … 193033 +
+    # 214351 / 214632 / 214915 / 215059): throttle gain 10.1 m/s² per unit EFFECTIVE throttle (8.8 … 11.2 across eight tracks,
+    # gravity removed, 1-frame lag), brake −5.23·b (linear, the −5·b contract; 1 208 braking frames), actuator lag 70–100 ms
+    # (2–3 frames at 35 ms). The September constants (7.0 / 4.5 / 1 frame at 77 ms) were fitted on the limit-cycling tyre in the
+    # synthetic time base — `legacy_constants()` keeps them for the reproducers.
+    k_throttle: float = 10.1       # m/s² per unit throttle (2026-11-08 player)
+    k_brake: float = 5.0           # m/s² per unit brake (2026-11-08 player; Unity brakeDecelMax)
     gravity_gain: float = 1.0      # 1.0 = physical g·sin(grade)
     drag_per_mps: float = 0.0
-    actuator_lag_frames: int = 1
+    actuator_lag_s: float = 0.09   # command → delivered acceleration (a TIME; frames derived from the run's dt)
+    actuator_lag_frames: Optional[int] = None   # explicit override (legacy tests); None → round(actuator_lag_s / dt), min 1
     # Unity's posted-limit plant (T-UNITY-SPEED-PREVENTION-BAND, 2026-11-08). `speed_clamp_mps`: the hard velocity clamp
     # (CarController L1618, v = min(v, limit) after the step). `prevention_band`: the LEGACY soft governor — throttle × 0.15
     # above 0.90 · limit, 0 above 0.98 · limit (speedPreventionThreshold / Cutoff / ThrottleFactor) — which held a
@@ -216,14 +228,34 @@ class PointMassPlant:
     band_factor: float = 0.15
 
     def __post_init__(self) -> None:
-        n = max(1, self.actuator_lag_frames + 1)
-        self._buf: collections.deque = collections.deque([(0.0, 0.0)] * n, maxlen=n)
+        self._buf: Optional[collections.deque] = None
+        self._buf_frames: int = -1
         self.last_throttle_effective: float = 0.0
         self.last_clamp_active: bool = False
 
-    def step(self, v: float, throttle: float, brake: float, grade_rad: float, dt: float) -> float:
+    @classmethod
+    def legacy_constants(cls, **kw) -> "PointMassPlant":
+        """The September 2026 plant: fitted on recording_20260908_041941 (limit-cycling tyre, synthetic 1/13 s clock)."""
+        return cls(k_throttle=kw.pop("k_throttle", 7.0), k_brake=kw.pop("k_brake", 4.5),
+                   actuator_lag_frames=kw.pop("actuator_lag_frames", 1), **kw)
+
+    def lag_frames(self, dt: float) -> int:
+        if self.actuator_lag_frames is not None:
+            return max(0, int(self.actuator_lag_frames))
+        return max(1, int(round(self.actuator_lag_s / max(1e-3, float(dt)))))
+
+    def _delayed(self, throttle: float, brake: float, dt: float):
+        frames = self.lag_frames(dt)
+        if self._buf is None or frames != self._buf_frames:
+            old = list(self._buf) if self._buf is not None else []
+            n = frames + 1
+            self._buf = collections.deque(([(0.0, 0.0)] * n + old)[-n:], maxlen=n)
+            self._buf_frames = frames
         self._buf.append((float(throttle), float(brake)))
-        thr, brk = self._buf[0]
+        return self._buf[0]
+
+    def step(self, v: float, throttle: float, brake: float, grade_rad: float, dt: float) -> float:
+        thr, brk = self._delayed(throttle, brake, dt)
         if self.prevention_band and self.speed_clamp_mps is not None and self.speed_clamp_mps > 0.0:
             if v > self.speed_clamp_mps * self.band_threshold:
                 thr = thr * self.band_factor
@@ -266,6 +298,11 @@ UNITY_BRAKE_MAP_BLEND_SPEED_MPS = (8.0, 10.0)
 # by construction. Speed-independent (ForceMode.Acceleration), so one row. PointMassPlant.k_brake 4.5 is within
 # 10 % of the applied gain and is left as calibrated (its time base is the open T-ACC-HARNESS-REAL-DT).
 UNITY_BRAKE_MAP_2026_11_04_DECEL = (0.0, -0.08, -0.14, -0.22, -0.37, -0.45, -5.0)
+# 2026-11-08 player (sub-stepped tyre; h5 214351 + h6 214632 + g2 214915, 1 208 braking frames at 3–12 m/s, gravity removed):
+# measured p50 per bin −0.06 / −0.15 / −0.27 / −0.46 / −1.07, applied −0.07 / −0.14 / −0.26 / −0.44 / −1.04 — linear least
+# squares −5.23·b + 0.05. The 11-04 table's −0.45 at 0.12–0.25 was the limit-cycling tyre, not the actuator. This is the table
+# `MeasuredBrakeMapPlant` defaults to; it is the −5·b contract within 10 %, so `PointMassPlant(k_brake=5.0)` is equivalent.
+UNITY_BRAKE_MAP_2026_11_08_DECEL = (0.0, -0.06, -0.15, -0.27, -0.46, -1.07, -5.0)
 
 
 def _interp(x: float, xs, ys) -> float:
@@ -288,8 +325,8 @@ class MeasuredBrakeMapPlant(PointMassPlant):
     that hid T-ACC-BRAKE-ACTUATOR-SATURATION for 25 days).
     """
     input_pts: tuple = UNITY_BRAKE_MAP_INPUT_PTS
-    decel_low_speed: tuple = UNITY_BRAKE_MAP_2026_11_04_DECEL
-    decel_high_speed: tuple = UNITY_BRAKE_MAP_2026_11_04_DECEL
+    decel_low_speed: tuple = UNITY_BRAKE_MAP_2026_11_08_DECEL
+    decel_high_speed: tuple = UNITY_BRAKE_MAP_2026_11_08_DECEL
     blend_speed_mps: tuple = UNITY_BRAKE_MAP_BLEND_SPEED_MPS
 
     def brake_decel(self, v: float, brake: float) -> float:
@@ -304,13 +341,20 @@ class MeasuredBrakeMapPlant(PointMassPlant):
         return lo + (hi - lo) * w
 
     def step(self, v: float, throttle: float, brake: float, grade_rad: float, dt: float) -> float:
-        self._buf.append((float(throttle), float(brake)))
-        thr, brk = self._buf[0]
+        thr, brk = self._delayed(throttle, brake, dt)
         a = (self.k_throttle * thr
              + self.brake_decel(v, brk)
              - G_MPS2 * math.sin(grade_rad) * self.gravity_gain
              - self.drag_per_mps * v)
         return max(0.0, v + a * dt)
+
+
+def measured_map_plant_2026_11_04(**kw) -> "MeasuredBrakeMapPlant":
+    """The 2026-11-04 player as the harness knew it on 11-04/05: deceleration-request brake table of that day, September
+    gains (7.0 / 4.5) and a 1-frame lag — the plant on which the inner-loop (559f68f) and jerk-cap reproducers were anchored
+    to Unity 1.56 / 1.94 / 2.29. Kept so those tests keep documenting what they found; production anchors use the 11-08 plant."""
+    return MeasuredBrakeMapPlant.legacy_constants(decel_low_speed=UNITY_BRAKE_MAP_2026_11_04_DECEL,
+                                                   decel_high_speed=UNITY_BRAKE_MAP_2026_11_04_DECEL, **kw)
 
 
 @dataclass
@@ -406,6 +450,7 @@ def run_closedloop(
     free_flow_target: float = 12.0,
     n_frames: int = 400,
     dt: float = FRAME_DT_MEASURED_S,
+    dt_pattern: Optional[tuple] = None,    # per-frame dt sequence, e.g. FRAME_DT_PATTERN_ASLEEP (34 / 70 ms alternating); None → constant dt
     acc_dt: Optional[float] = None,        # None → 1/30 unless cfg acc.use_measured_dt (T-ACC-DT-HARDCODE)
     plant: Optional[PointMassPlant] = None,
     acc: Optional[ACCController] = None,
@@ -471,7 +516,9 @@ def run_closedloop(
     estop_latched = False
     t = 0.0
 
+    _dt_nominal = float(dt)
     for i in range(n_frames):
+        dt = float(dt_pattern[i % len(dt_pattern)]) if dt_pattern else _dt_nominal
         v_lead = lead.speed_at(t)
 
         # ── radar (centre-to-centre frame + collision override) ─────────────

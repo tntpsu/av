@@ -60,6 +60,9 @@ from acc_closedloop_harness import (
     ACC_DT_PRODUCTION_S,
     run_closedloop,
     FRAME_DT_MEASURED_S,
+    FRAME_DT_LEGACY_SYNTHETIC_S,
+    FRAME_DT_PATTERN_ASLEEP,
+    FRAME_DT_AWAKE_S,
     RADAR_RANGE_OFFSET_MEASURED_M,
     UNITY_NOISE,
     LeadProfile,
@@ -73,7 +76,8 @@ from acc_closedloop_harness import (
     run_g2_from_brake_onset,
     run_g2_from_rest,
     run_h5_stop_go,
-    run_h6_close_gap, run_profile_hold,
+    run_h6_close_gap, run_profile_hold, measured_map_plant_2026_11_04, UNITY_BRAKE_MAP_2026_11_04_DECEL,
+    UNITY_BRAKE_MAP_2026_11_08_DECEL,
 )
 from control.acc_controller import ACCController, ACCParams  # noqa: E402
 from control.radar_sensor import RadarReading  # noqa: E402
@@ -83,11 +87,11 @@ pytestmark = pytest.mark.control
 TTC_GATE_S = 2.0          # scoring_registry.ACC_TTC_MIN_GATE_S — the G2/H5 Expected: line
 ESTOP_STATES = ("TTC_ESTOP", "COLLAPSED_GAP_STOP")
 
-# Plant calibration grid: ±30 % around the values fitted to the 2026-09-08 recording.
+# Plant calibration grid: ±20 % around the values identified on the 2026-11-08 sub-stepped player (10.1 / 5.0).
 PLANT_GRID = [
     pytest.param(PointMassPlant(k_throttle=kt, k_brake=kb), id=f"kt{kt:g}-kb{kb:g}")
-    for kt in (5.0, 7.0, 9.0)
-    for kb in (3.5, 4.5, 6.0)
+    for kt in (8.0, 10.1, 12.0)
+    for kb in (4.0, 5.0, 6.0)
 ]
 
 LEGACY_ACC = dict(cutout_requires_no_lead=False)
@@ -167,8 +171,9 @@ class TestHarnessCalibration:
         build_longitudinal_controller(hill_cfg)
 
     def test_h5_stop_go_matches_sweep_pass(self, legacy_highway_cfg):
-        """Known-GOOD: H5 scored PASS 100.0 on night 27 (legacy overlay stack).  The harness must agree."""
-        r = run_h5_stop_go(_legacy_cfg(legacy_highway_cfg))
+        """Known-GOOD: H5 scored PASS 100.0 on night 27 (legacy overlay stack).  The harness must agree — on the plant of
+        that era (September gains, synthetic 1/13 s clock); the 11-08 plant is anchored by the production tests below."""
+        r = run_h5_stop_go(_legacy_cfg(legacy_highway_cfg), plant=PointMassPlant.legacy_constants(), dt=FRAME_DT_LEGACY_SYNTHETIC_S)
         assert r.frames_in(*ESTOP_STATES) == 0, r.summary()
         assert not r.collided, r.summary()
         assert r.ttc_min_acc_active() >= TTC_GATE_S, r.summary()
@@ -345,7 +350,7 @@ class TestG2Mechanism:
         """orchestrator.py:9864 steps ACC with dt=1/30 while frames arrive at 1/13.
         Correcting it does not rescue G2 (the CUTOUT hand-off is unaffected by
         integration rate) — but it IS a real bug, quantified in the next test."""
-        r = run_g2_from_brake_onset(legacy_hill_cfg, acc_dt=FRAME_DT_MEASURED_S,
+        r = run_g2_from_brake_onset(legacy_hill_cfg, acc_dt=FRAME_DT_LEGACY_SYNTHETIC_S,
                                     acc=_legacy_acc(legacy_hill_cfg), longitudinal=_legacy_lon(legacy_hill_cfg))
         assert r.frames_in(*ESTOP_STATES) > 0, r.summary()
 
@@ -383,8 +388,8 @@ class TestG2Mechanism:
                 last = out.target_speed
             return last - first
 
-        ratio = delta_target(FRAME_DT_MEASURED_S) / delta_target(ACC_DT_PRODUCTION_S)
-        expected = FRAME_DT_MEASURED_S / ACC_DT_PRODUCTION_S      # ≈ 2.31
+        ratio = delta_target(FRAME_DT_LEGACY_SYNTHETIC_S) / delta_target(ACC_DT_PRODUCTION_S)
+        expected = FRAME_DT_LEGACY_SYNTHETIC_S / ACC_DT_PRODUCTION_S      # ≈ 2.31 (the synthetic-era finding, kept on its own time base)
         assert math.isclose(ratio, expected, rel_tol=0.05), (ratio, expected)
 
 
@@ -551,8 +556,8 @@ class TestRadarFrame:
         """The sweep scored H5 PASS 100.0 with a reported minimum gap of ~5.8 m.
         In the legacy frame that is ~0.5 m bumper-to-bumper — which is why the
         2026-09-09 H5 run physically contacted the lead (6615 override frames) and
-        was still reported as 0 collisions."""
-        r = run_h5_stop_go(_legacy_cfg(legacy_highway_cfg))
+        was still reported as 0 collisions. (September plant and clock — the finding is about the radar FRAME.)"""
+        r = run_h5_stop_go(_legacy_cfg(legacy_highway_cfg), plant=PointMassPlant.legacy_constants(), dt=FRAME_DT_LEGACY_SYNTHETIC_S)
         assert not r.collided, r.summary()
         assert r.min_gap() > 4.0, r.summary()          # what the sweep saw
         assert r.min_true_gap() < 1.0, r.summary()     # what was physically there
@@ -572,11 +577,11 @@ class TestEquilibriumBiasRouting:
     DRAG = 0.10   # m/s² per m/s — matches Unity (throttle ~0.12 to hold 8 m/s)
 
     @staticmethod
-    def _bias(cfg, route_positive, speed_loop_mode=None):
+    def _bias(cfg, route_positive, speed_loop_mode=None, plant=None, dt=FRAME_DT_MEASURED_S):
         lon = build_longitudinal_controller(cfg, speed_loop_mode=speed_loop_mode) if speed_loop_mode else None
         r = run_closedloop(cfg=cfg, lead=LeadProfile(kind="constant", speed=8.0), grade_rad=0.0, ego_speed0=0.0,
-                           gap0=30.0, free_flow_target=15.0, n_frames=int(200 / FRAME_DT_MEASURED_S),
-                           plant=PointMassPlant(drag_per_mps=TestEquilibriumBiasRouting.DRAG),
+                           gap0=30.0, free_flow_target=15.0, n_frames=int(200 / dt), dt=dt,
+                           plant=plant or PointMassPlant(drag_per_mps=TestEquilibriumBiasRouting.DRAG),
                            route_positive_idm_accel=route_positive, longitudinal=lon)
         import numpy as np
         tr = r.trace; act = np.array(tr["acc_active"]) > 0.5; t = np.array(tr["t"]); m = act & (t > 100)
@@ -588,8 +593,10 @@ class TestEquilibriumBiasRouting:
         """The mechanism, kept on record: with IDM's positive accel NOT routed the controller receives the ACC target
         SPEED, and the legacy speed-error bias (0.12 × 0.35 = 0.042 m/s² per m/s under the 0.05 deadband) could not
         reach it — the car parked +2–6 m above equilibrium (T-ACC-EQ-BIAS, four A/Bs 'refuted' because none touched
-        the outer speed loop)."""
-        bias, lead, _ = self._bias(legacy_highway_cfg, route_positive=False, speed_loop_mode="legacy_bias")
+        the outer speed loop). Measured on the September plant (k_throttle 7: the bias is drag ÷ the sub-deadband authority, so
+        a stronger throttle gain shrinks it — on the 11-08 plant it reads +0.6 m, which is why the four A/Bs never saw a cliff)."""
+        bias, lead, _ = self._bias(legacy_highway_cfg, route_positive=False, speed_loop_mode="legacy_bias",
+                                   plant=PointMassPlant.legacy_constants(drag_per_mps=self.DRAG), dt=FRAME_DT_LEGACY_SYNTHETIC_S)
         assert bias > 2.0, f"expected the legacy bias with a resistive plant, got {bias:+.1f} m"
         assert lead > 1.0, f"expected the ACC target to lead the ego, got {lead:+.2f} m/s"
 
@@ -643,10 +650,27 @@ class TestRealFramePeriod:
     are what the fake clock calibrated. Strict xfail: when the plant is re-identified on
     post-10-05 recordings and this passes, remove the marker and move FRAME_DT_MEASURED_S."""
 
-    @pytest.mark.xfail(strict=True, reason="plant constants identified in the synthetic time base; re-identify at real dt (T-ACC-HARNESS-REAL-DT)")
     def test_h5_production_at_real_dt_is_clean(self, highway_cfg):
-        r = run_h5_stop_go(highway_cfg, dt=FRAME_DT_REAL_S, n_frames=int(65.0 / FRAME_DT_REAL_S))
-        assert r.frames_in("TTC_ESTOP", "COLLAPSED_GAP_STOP") == 0 and r.min_true_gap > 0.3, r.summary()
+        """CLOSED 2026-11-08 (T-HARNESS-PLANT-REFIT-POST-TYRE): on the re-identified plant the production H5 is clean at the real
+        period in both cadence regimes and lands on the fresh Unity anchor (recording_20261108_214351: TTC 3.25, 0 contact).
+        (Until today this test compared a bound method with a number inside a strict xfail — it had never run its assertion.)"""
+        for dt, pattern in ((FRAME_DT_MEASURED_S, None), (FRAME_DT_MEASURED_S, FRAME_DT_PATTERN_ASLEEP), (FRAME_DT_AWAKE_S, None)):
+            r = run_h5_stop_go(highway_cfg, dt=dt, dt_pattern=pattern, n_frames=int(65.0 / dt))
+            assert r.frames_in("TTC_ESTOP", "COLLAPSED_GAP_STOP") == 0 and not r.collided, r.summary()
+            assert r.min_true_gap() > 0.3, r.summary()
+            assert 2.8 <= r.ttc_min_acc_active() <= 3.7, (dt, pattern, r.ttc_min_acc_active())    # Unity 3.25 ± 0.4
+
+    def test_g2_production_lands_on_the_fresh_unity_anchor(self, hill_cfg):
+        """recording_20261108_214915 / 193255 (sub-stepped player): TTC 2.28 / 2.30, 0 contact."""
+        for dt in (FRAME_DT_MEASURED_S, FRAME_DT_AWAKE_S):
+            r = run_g2_from_brake_onset(hill_cfg, dt=dt, **UNITY_NOISE)
+            assert not r.collided and r.frames_in(*ESTOP_STATES) == 0, r.summary()
+            assert 2.05 <= r.ttc_min_acc_active() <= 2.6, (dt, r.ttc_min_acc_active())            # Unity 2.28–2.30 ± 0.25
+
+    def test_h6_production_follows_smoothly_at_the_real_period(self, highway_cfg):
+        """recording_20261108_214632: post-conv RMSE 0.31 m, TTC 22 s, no cycle."""
+        m = following_metrics(run_h6_close_gap(highway_cfg, dt=FRAME_DT_MEASURED_S, dt_pattern=FRAME_DT_PATTERN_ASLEEP))
+        assert m["dips"] < 3 and m["speed_std"] < 0.2 and m["jerk_p95"] < 1.5, m
 
 
 class TestBrakeActuatorMap:
@@ -698,8 +722,9 @@ class TestBrakeActuatorMap:
 
     def test_h6_still_cycles_on_the_legacy_map_with_the_fixed_inner_loop(self, highway_cfg):
         """The plant defect is the plant's: the corrected inner loop damps the cycle (36 → 25 dips, p2p 1.7 → 0.8 m/s)
-        but cannot remove it — any brake input below ~0.1 still delivers the friction limit."""
-        m = following_metrics(run_h6_close_gap(highway_cfg, plant=LegacyBrakeMapPlant()))
+        but cannot remove it — any brake input below ~0.1 still delivers the friction limit. (11-04 anchor: that player's gains and
+        the synthetic clock the reproducer was calibrated in.)"""
+        m = following_metrics(run_h6_close_gap(highway_cfg, plant=LegacyBrakeMapPlant.legacy_constants(), dt=FRAME_DT_LEGACY_SYNTHETIC_S))
         assert m["dips"] >= 15 and 1.5 <= m["cycle_period_s"] <= 5.0, m
         assert m["speed_p2p"] > 0.5 and m["jerk_p95"] > 1.5 * self.JERK_SMOOTH, m
         assert m["brake_p95"] <= 0.10, m
@@ -755,10 +780,10 @@ class TestAccelTrackingMeasurement:
     def test_legacy_measurement_reproduces_the_unity_ttc_miss(self, hill_cfg):
         """Reproducer / rollback proof: the 2026-02-10 formula on the deceleration-request plant → TTC < 2.0
         (Unity 1.94 / 1.56 on 2026-11-04)."""
-        r = run_g2_from_brake_onset(hill_cfg, plant=MeasuredBrakeMapPlant(),
+        r = run_g2_from_brake_onset(hill_cfg, plant=measured_map_plant_2026_11_04(), dt=FRAME_DT_LEGACY_SYNTHETIC_S,
                                     longitudinal=self._lon(hill_cfg, "cross_filter_legacy"), **UNITY_NOISE)
         assert r.ttc_min_acc_active() < TTC_GATE_S, r.summary()
-        assert 1.3 <= r.ttc_min_acc_active() <= 1.9, r.summary()      # Unity 1.56, harness 1.59
+        assert 1.3 <= r.ttc_min_acc_active() <= 1.9, r.summary()      # Unity 1.56, harness 1.59 (11-04 plant)
 
     @pytest.mark.parametrize("plant_cls", PLANTS)
     def test_g2_meets_the_ttc_gate_on_every_plant(self, hill_cfg, plant_cls):
@@ -774,8 +799,8 @@ class TestAccelTrackingMeasurement:
         def decel_max(r):
             v = np.array(r.col("speed")); t = np.array(r.col("t"))
             return float(-(np.diff(v) / np.diff(t)).min())
-        new = run_g2_from_brake_onset(hill_cfg, plant=MeasuredBrakeMapPlant(), **UNITY_NOISE)
-        old = run_g2_from_brake_onset(hill_cfg, plant=MeasuredBrakeMapPlant(),
+        new = run_g2_from_brake_onset(hill_cfg, plant=measured_map_plant_2026_11_04(), dt=FRAME_DT_LEGACY_SYNTHETIC_S, **UNITY_NOISE)
+        old = run_g2_from_brake_onset(hill_cfg, plant=measured_map_plant_2026_11_04(), dt=FRAME_DT_LEGACY_SYNTHETIC_S,
                                       longitudinal=self._lon(hill_cfg, "cross_filter_legacy"), **UNITY_NOISE)
         assert decel_max(new) < decel_max(old), (decel_max(new), decel_max(old))
         assert new.ttc_min_acc_active() - old.ttc_min_acc_active() > 0.4
@@ -832,8 +857,9 @@ class TestMeasuredJerkCap:
         return build_longitudinal_controller(cfg, **kw)
 
     def _g2(self, cfg, sigma, **lon_kw):
+        # The 2026-11-04 player (old tyre) at Unity's awake 50 ms period — the plant these reproducers were anchored on.
         noise = dict(UNITY_NOISE, speed_noise_sigma_mps=sigma)
-        return run_g2_from_brake_onset(cfg, plant=MeasuredBrakeMapPlant(), longitudinal=self._lon(cfg, **lon_kw),
+        return run_g2_from_brake_onset(cfg, plant=measured_map_plant_2026_11_04(), longitudinal=self._lon(cfg, **lon_kw),
                                        dt=self.DT, n_frames=int(40.0 / self.DT), **noise)
 
     @pytest.mark.parametrize("sigma", [0.03, 0.05])
@@ -933,3 +959,32 @@ class TestSpeedClampPlant:
         b = run_profile_hold(highway_cfg, v_ref=self.LIMIT, v0=6.3, drag_mps2=0.1, T=30, speed_loop_mode="closed_pi",
                              plant=PointMassPlant(drag_per_mps=0.1 / self.LIMIT))
         assert abs(a.steady_error() - b.steady_error()) < 0.01 and abs(a.integral[-1] - b.integral[-1]) < 0.1
+
+
+class TestPlantIdentification2026_11_08:
+    """T-HARNESS-PLANT-REFIT-POST-TYRE: the plant constants are the sub-stepped player's measured values, the lag is a time."""
+
+    def test_constants_match_the_identification(self):
+        p = PointMassPlant()
+        assert p.k_throttle == pytest.approx(10.1) and p.k_brake == pytest.approx(5.0) and p.actuator_lag_s == pytest.approx(0.09)
+        assert PointMassPlant.legacy_constants().k_throttle == 7.0 and PointMassPlant.legacy_constants().k_brake == 4.5
+        assert FRAME_DT_MEASURED_S == pytest.approx(0.035) and FRAME_DT_LEGACY_SYNTHETIC_S == pytest.approx(0.0769)
+
+    def test_lag_converts_to_frames_at_each_time_base(self):
+        p = PointMassPlant()
+        assert p.lag_frames(0.035) == 3 and p.lag_frames(0.05) == 2 and p.lag_frames(0.0769) == 1
+        assert PointMassPlant.legacy_constants().lag_frames(0.035) == 1          # explicit frame override wins
+        # the delayed command reaches the plant after lag_frames steps
+        v = 5.0
+        for k in range(3):
+            v2 = p.step(v, 1.0, 0.0, 0.0, 0.035)
+            assert v2 == pytest.approx(v), k     # still the zero-filled buffer
+            v = v2
+        assert p.step(v, 1.0, 0.0, 0.0, 0.035) > v
+
+    def test_measured_brake_map_is_the_linear_contract(self):
+        mp = MeasuredBrakeMapPlant()
+        for b in (0.03, 0.055, 0.095, 0.185, 0.5):
+            assert mp.brake_decel(6.0, b) == pytest.approx(-5.0 * b, rel=0.25), (b, mp.brake_decel(6.0, b))
+        assert UNITY_BRAKE_MAP_2026_11_08_DECEL[-1] == -5.0 and UNITY_BRAKE_MAP_2026_11_04_DECEL[5] == -0.45   # the tyre-polluted bin, kept for the record
+
