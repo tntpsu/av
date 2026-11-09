@@ -655,6 +655,11 @@ before. Rows in the ledger (11-08 UTC). Superseded intermediate runs (integral-R
     `TestHarnessCalibration`'s pinned numbers): `/plan-feature` — refit k_throttle, re-pin the calibration tests from the new
     recordings, re-run the Phase 0.5 hold / clamp tables. Sysid steering gain (0.78 ratio, `project_sysid_results`) needs a
     steer-injection run (`sysid_steer_injection.py`) on the new player — one Unity run, same plan.
+    **Lateral plant moved too (measured 21:50):** `sysid_dynamic_model.py` on mixed_radius reads tyre cornering stiffness
+    C_f 67 k / C_r 127 k N/rad on the sub-stepped tyre (192906, 818 valid frames) vs 26 k / 47 k on the old tyre (191003, 793
+    frames) — ≈ 2.6× stiffer; hairpin agrees (70 k / 134 k vs 38 k / 52 k on fewer frames). The LMPC understeer model's K_us
+    (`mpc_plant_gain_model: kinematic`, kill-switched OFF, T-LMPC-LOOP-DESIGN-CORRECT-MODEL) was derived from the OLD stiffnesses
+    and is stale; so is the 0.78 steer-gain ratio. Re-identify on the new player before any lateral re-base work.
   - **Odometer vs Unity station at segment boundaries (noted 2026-11-08):** the backstop binds for ~14 frames at one hairpin
     arc boundary (R20 → R15, 5.36 → 3.58 posted) because `_track_odometer_m` runs 2–3 m behind Unity's `GetSpeedLimitAtT`; the
     profile has already ramped to 3.96 so the clamp is a −0.38 step with no brake. 1.3–1.4 % of hairpin frames; the lint's
