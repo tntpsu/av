@@ -933,5 +933,24 @@
     "prevention": "Every A/B or experiment switch is an ARM KEY in the recorder snapshot the day it is introduced (snapshot_arm_keys WARNs otherwise); pickers filter on recorded arms, never on filename or mtime; one shared predicate instead of per-consumer checks",
     "detection_method": "predicted the evening before from the lint on the injection recording; confirmed by the 02:17 test nightly REAL_BREAK and the 03:00 sweep's overlay-path catch",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-09",
+    "commit_summary": "6b81202 \u2014 Control 'Oscillation Growth' re-based on a stationary operating point: demeaned at-car envelope within stretches of constant curvature and speed, growing only when monotone; arcs count (T-METRIC-OSC-GROWTH-END-WINDOW)",
+    "issue": "The deduction read control/mpc_e_lat (the LOOKAHEAD quantity) on 97 % of hill's frames, regressed one line across every straight window of the run (launch ramp, arc-exit transients and a later straight at another speed all read as growth; hill's 92\u2013100 Control band was the end-of-run arc phase, mixed's \u22123\u2026\u22127 was 18 launch windows vs one later window), and excluded arcs \u2014 where the real growing 0.5 Hz LMPC oscillations are (sweeping golden 0.08\u21920.47 m p2p at Control 100; hill 164254 R100 arc growing at Control 100 while a flat run took \u22128.3).",
+    "deduction_eliminated": "Control Oscillation Growth: hill 11-08 runs 8.3/2.4/8.0/0 \u2192 4.3/8.3/12.1/8.2 (moved to the runs whose arcs grow), mixed asleep runs 5.5/4.6/4.1/2.9 \u2192 0, s_loop golden 2.1 \u2192 0, hairpin golden 3.1 \u2192 0, sweeping golden 0 \u2192 15.0 (truthful; baseline 98.5 \u2192 96.4)",
+    "tracks_affected": [
+      "hill_highway",
+      "mixed_radius",
+      "sweeping_highway",
+      "s_loop",
+      "hairpin_15"
+    ],
+    "root_cause": "Three proxies for 'exclude curve tracking bias from an oscillation amplitude' \u2014 the mpc_e_lat swap (a frame decision outside select_lateral_error_frame), a straight-only window mask and a 30 %-curve-fraction gate \u2014 stood in for the physical definition (zero-mean envelope on a stationary (\u03ba, v) operating point). A trend fitted across different track segments scores track composition and the end-of-run phase, not instability.",
+    "process_stage": "design",
+    "process_sub": "design/proxy-approximation",
+    "prevention": "Every per-frame np.where() that substitutes a controller field for the scored series is a frame decision and goes through the scorer's resolvers; a growth/trend metric compares like with like (same segment, speed, curvature) and demeans before calling anything an amplitude; when a metric reads zero on the track where the symptom is loudest, suspect its mask before its threshold; measure the candidate on the recordings before writing it (23 here).",
+    "detection_method": "manual \u2014 seven same-arm hill runs spanning Control 91.7\u2013100 on one deduction; per-window tables of the at-car, mpc_e_lat and steering series on 23 recordings; prototype of each candidate metric before the code",
+    "detection_delay_iterations": 1
   }
 ]
