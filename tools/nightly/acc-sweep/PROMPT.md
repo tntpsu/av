@@ -107,8 +107,12 @@ wall ceiling.
 3. **WARN**   — confirm the warning with fresh data
 4. **POST-COMMIT-STALE PASS** — quick-pass PASS, but the recording predates the
    latest commit to `control/ trajectory/ av_stack/ config/ unity/AVSimulation/Assets/Scripts`
-   AND its `meta/runtime_config_json` keys differ from HEAD's config (a snapshot
-   that already matches HEAD is a sample of HEAD — do not spend budget on it).
+   AND EITHER its `meta/runtime_config_json` keys differ from HEAD's config OR it predates
+   the current Unity PLAYER — a player change is never in the snapshot; read the recording's
+   player arm fields: `vehicle/tyre_substeps` absent = before the 2026-11-08 tyre rebuild,
+   `vehicle/throttle_effective` absent = before the 11-08 band removal, `brake_accel_applied_mps2`
+   all-zero = before the 11-04 brake. (A snapshot AND player that match HEAD are a sample of
+   HEAD — do not spend budget on it.)
    Partition by exposure first (`feedback_acc_sweep_cap_underused_for_fresh_data`,
    Night-63 rule): braking / approach scenarios, then steady following, then
    reject / free-flow. Oldest first within a class.
@@ -267,6 +271,15 @@ the base — the runtime-config snapshot omits sections.
    arc distance on a loop track is a car on the far side, correctly rejected.
    Heading deltas at accepted frames on A1/G1/H8 are 0.1–5.9°: the classifier is
    not the cluster's cause (2026-09-24 re-analysis).
+
+## 2026-11-08 — the player was rebuilt twice; every ACC recording before 19:20 is on the old tyre
+
+Commits 8515210 (speed-prevention band off, 16:37) and 6af51ce (WheelCollider sub-steps, 19:20) rebuilt the player. Substeps act at
+every speed, so the whole ACC pool is post-commit stale by the player-arm rule above (`vehicle/tyre_substeps` absent); spend the cap
+on the exposure partition as usual. Expected and NOT regressions: G2 TTC 2.30 (verified on the new player), a brake map that now reads
+the −5·b contract with TIGHT spreads (the tyre noise had widened it), LongitudinalComfort on slow-following scenarios (h6, g1, h5)
+possibly BETTER — the inner loop no longer fights ±2 m/s² of tyre noise below 9 m/s. Lint `wheel_slip_band` WARN on an old recording
+is the plant, not a finding. Never compare a slow-following jerk or a 5–9 m/s number across the 2026-11-08 rebuilds.
 
 ## H8 "no hunting" — the verdict is numeric (settled 2026-11-08, Night-78)
 

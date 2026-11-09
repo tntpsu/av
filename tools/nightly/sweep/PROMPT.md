@@ -94,6 +94,18 @@ echo "step_track_<name>_done score=<N> baseline=<N> delta=<N> $(date -Iseconds)"
 This lets a future debug session reconstruct what happened even if the log
 gets truncated.
 
+## 2026-11-08 — plant rebuilt twice; what tonight's numbers mean
+
+Commits 8515210 (speed-prevention band off) and 6af51ce (WheelCollider sub-steps) rebuilt the Unity player on 2026-11-08; c84d355
+put the posted speed limit into the velocity profile; d1f5567 added the outer speed loop. Every recording before 2026-11-08 19:20
+is on the single-step tyre (lint `wheel_slip_band` WARN in the 5–9 m/s band — that WARN on an OLD recording is the plant, not a
+regression; on a NEW recording it is a real finding). Expected on the new player and NOT regressions: s_loop SpeedCompliance 55–57
+(the clean 5.55 m/s hold sits just under the 0.70 × 8.0 threshold the tyre noise used to straddle — the 0.08 g profile is the
+ceiling); hairpin Trajectory 92–94 and Perception 94 (limitation 19), its straights at 0.99–1.00 of the posted limit; hill
+SpeedCompliance ≈ 90 (budget) and Control 92–100 run to run (T-METRIC-OSC-GROWTH-END-WINDOW). New lint checks exist
+(`posted_limit_in_target`, `throttle_band`, `wheel_slip_band`, `lane_index_contract`) and §29 "LANE COMPLIANCE" prints report-only.
+Read §28b "Tyre" and "Plant near limit" before attributing any 5–9 m/s longitudinal number to the controller.
+
 ## Step 2.5 — Fresh-run budget (`max_fresh_runs_per_night = 2`)
 
 If `AV_NIGHTLY_NO_FRESH_E2E` is set (wrapper pre-flight failed), write
@@ -103,9 +115,14 @@ go to Step 3. Otherwise pick up to 2 tracks, in this order:
 1. **Post-commit stale** — the track's latest recording was written BEFORE the
    latest commit touching
    `control/ trajectory/ av_stack/ config/ unity/AVSimulation/Assets/Scripts tracks/<track>.yml`
-   (`git log -1 --format=%ct -- <those paths>` vs the file's mtime) AND its
-   Step 1.6 keys differ from HEAD's config. Oldest first. Mtime alone never
-   qualifies a track; a snapshot that matches HEAD is already a sample of HEAD.
+   (`git log -1 --format=%ct -- <those paths>` vs the file's mtime) AND EITHER its
+   Step 1.6 keys differ from HEAD's config OR the recording predates the current
+   Unity PLAYER — a player change is never in the config snapshot; it is read from
+   the recording's **player arm fields**: `vehicle/tyre_substeps` absent (player before
+   the 2026-11-08 tyre rebuild), `vehicle/throttle_effective` absent (before the 11-08
+   band removal), `vehicle/brake_accel_applied_mps2` all-zero (before the 11-04 brake).
+   Oldest first. Mtime alone never qualifies a track; a snapshot AND player that match
+   HEAD are already a sample of HEAD.
 2. **Rolling coverage** — if nothing qualifies under 1, re-record the single
    track whose latest recording is oldest, provided it is older than 3 days.
    This keeps the pool independent of human sessions: every track gets a

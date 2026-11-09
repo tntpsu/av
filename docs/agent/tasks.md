@@ -647,6 +647,14 @@ before. Rows in the ledger (11-08 UTC). Superseded intermediate runs (integral-R
     0.7/s throttle slew makes pulsed commands read 0.46–0.52 delivery on hill's straights (`BAND_DELIVERY_LEGACY_MAX` 0.35).
     Follow-up: re-check the 2026-10 sysid steering-gain residuals on the sub-stepped tyre (`project_sysid_results`); re-fit the
     harness `PointMassPlant.k_throttle` / brake map on post-rebuild recordings (the brake map's spreads collapsed).
+  - **T-HARNESS-PLANT-REFIT-POST-TYRE (filed 2026-11-08 21:40, measured):** on the nine sub-stepped Phase G recordings the
+    throttle gain fits `a = k·throttle_effective + c` with **k = 8.4–11.2, pooled 8.9 m/s² per unit** (steady frames, flat, 3–14 m/s,
+    1-frame lag) vs the harness `PointMassPlant.k_throttle` 7.0 fitted on the limit-cycling tyre — the harness under-predicts
+    throttle authority by ≈ 27 %. Brake: `brake_actuator_map.py --all-tracks` proportional on every exercised track (small requests
+    p50 −0.13 … −0.24, contract −0.25). Do the re-fit AFTER tonight's ACC nightly re-records on the new player (G2 / H5 / H6 drive
+    `TestHarnessCalibration`'s pinned numbers): `/plan-feature` — refit k_throttle, re-pin the calibration tests from the new
+    recordings, re-run the Phase 0.5 hold / clamp tables. Sysid steering gain (0.78 ratio, `project_sysid_results`) needs a
+    steer-injection run (`sysid_steer_injection.py`) on the new player — one Unity run, same plan.
   - **Odometer vs Unity station at segment boundaries (noted 2026-11-08):** the backstop binds for ~14 frames at one hairpin
     arc boundary (R20 → R15, 5.36 → 3.58 posted) because `_track_odometer_m` runs 2–3 m behind Unity's `GetSpeedLimitAtT`; the
     profile has already ramped to 3.96 so the clamp is a −0.38 step with no brake. 1.3–1.4 % of hairpin frames; the lint's
