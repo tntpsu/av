@@ -883,5 +883,23 @@
     "detection_method": "/diagnose on hairpin straights: spectra (broadband), repeated-sample / clock-jitter / coast-frame probes (negative), wheel_forward_slip by speed bin (0.45 in band, 0.002 outside), per-wheel bimodality, bracket across 15 recordings and three controller arms",
     "detection_delay_iterations": 3,
     "notes": "Delay 3: filed as s_loop 'arc noise' (11-07), read as the hairpin hold shortfall (11-08 noon), survived the speed-prevention band removal (11-08 afternoon). The brake map's +/-1 m/s^2 spreads on G2 were the same tyre."
+  },
+  {
+    "date": "2026-11-08",
+    "commit_summary": "c1611a0 test(harness): re-identify the ACC closed-loop plant on the sub-stepped player in the real time base (T-HARNESS-PLANT-REFIT-POST-TYRE)",
+    "issue": "Every harness plant constant (k_throttle 7.0, k_brake 4.5, 1-frame lag at 77 ms, 11-04 brake table, FRAME_DT 0.0769) had been fitted on a limit-cycling tyre in the synthetic 1/13 s clock; the 10-07 real-dt test ran the production H5 into a collision and was xfail'd with a malformed assertion that never executed.",
+    "deduction_eliminated": "none (tooling): harness plant now reproduces the fresh Unity anchors \u2014 H5 TTC 3.25 -> 3.18-3.37, G2 2.28 -> 2.39-2.45, H6 smooth; TestRealFramePeriod passes in both cadence regimes; T-ACC-HARNESS-REAL-DT closed",
+    "tracks_affected": [
+      "highway_h5_stop_go",
+      "hill_g2",
+      "highway_h6",
+      "highway_h2"
+    ],
+    "root_cause": "Plant constants were identified as frame counts and per-frame gains from one recording on a defective plant (tyre limit cycle) and a 2x-wrong clock; because the controller's loops dominate, the harness kept predicting the controller correctly and nothing flagged the plant until a test ran at the real dt. Three Unity plant fixes in one week (brake, speed band, tyre) each moved a constant with no re-identification step.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/wrong-calibration",
+    "prevention": "Identify plant constants from the actuator's own recorded outputs (throttle_effective, brake_accel_applied, unity_time), in physical units (lag as a time, gains per second), pooled over several tracks; re-identify after ANY plant change; keep each reproducer on the plant it was measured against via a named constructor; read the assertion of any long-lived strict xfail.",
+    "detection_method": "T-ACC-HARNESS-REAL-DT xfail (10-07) + brake_actuator_map.py / throttle fit on the 11-08 Phase G recordings + fresh H5/G2/H6/H2 anchors",
+    "detection_delay_iterations": 1
   }
 ]
