@@ -901,5 +901,22 @@
     "prevention": "Identify plant constants from the actuator's own recorded outputs (throttle_effective, brake_accel_applied, unity_time), in physical units (lag as a time, gains per second), pooled over several tracks; re-identify after ANY plant change; keep each reproducer on the plant it was measured against via a named constructor; read the assertion of any long-lived strict xfail.",
     "detection_method": "T-ACC-HARNESS-REAL-DT xfail (10-07) + brake_actuator_map.py / throttle fit on the 11-08 Phase G recordings + fresh H5/G2/H6/H2 anchors",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-08",
+    "commit_summary": "7582d46 fix(tools): steer-injection per-rad gain compared with the actuator-free Ackermann response; two amplitude-0.25 runs (T-HARNESS-PLANT-REFIT-POST-TYRE lateral)",
+    "issue": "sysid_steer_injection.py compared |P| per rad of ACTUAL steer (actuator removed by construction) with kinematic_model(), which still contained the actuator 1/(1+s*tau) and the pre-tyre-fix understeer K_us 0.0046 (x0.50 at 12 m/s). The 10-11 campaign read the limit-cycling tyre as 'the kinematic + understeer model' (really 0.38-0.57 of Ackermann) and the 11-08 re-run read the sub-stepped tyre as '1.9x kinematic, non-physical, suspect units' (really 0.96).",
+    "deduction_eliminated": "none (tooling); unblocks T-LMPC-LOOP-DESIGN-CORRECT-MODEL with a correct plant: lateral per rad 0.91/1.04 of Ackermann at 12/8 m/s, L_eff from yaw 3.2-3.8 m, tau 0.20-0.25 s, LMPC loop sensitivity 6-7x -> 1.4-1.7x",
+    "tracks_affected": [
+      "highway_65",
+      "mixed_radius",
+      "hill_highway"
+    ],
+    "root_cause": "A measurement and its reference model were written as different transfer functions: per-rad-of-actual-steer (actuator out) vs per-unit-of-command (actuator in) with an understeer constant fitted on the old tyre. The two factors multiplied to exactly 2.0 at 12 m/s, so a physical plant read as a ceiling violation and a defective one as 'the model'.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "Write a model comparison as the SAME transfer function as the measurement (input, output, removed stages) and assert the physical ceiling in the tool (ratio vs Ackermann printed; >~1.1 flagged). Added: ackermann_per_rad + L_eff-from-yaw in the summary, tests pinning the contract and the historical bias; feedback_verify_metric_frame_before_tuning instance 15.",
+    "detection_method": "units check of vehicle/steering_angle_actual vs wheel_steer_angle_actual and desired_steer_angle on the injection recordings (self-consistent), then per-tone recomputation against v^2/(L*omega^2) from the stored JSON",
+    "detection_delay_iterations": 1
   }
 ]
