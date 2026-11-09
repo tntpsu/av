@@ -591,6 +591,7 @@ class DataRecorder:
         self.h5_file.create_dataset("vehicle/throttle_effective", shape=(0,), maxshape=(None,), dtype=np.float32)
         self.h5_file.create_dataset("vehicle/speed_clamp_active", shape=(0,), maxshape=(None,), dtype=np.int8)
         self.h5_file.create_dataset("vehicle/speed_clamp_cut_mps", shape=(0,), maxshape=(None,), dtype=np.float32)
+        self.h5_file.create_dataset("vehicle/tyre_substeps", shape=(0,), maxshape=(None,), dtype=np.int8)
         self.h5_file.create_dataset(
             "vehicle/steering_angle_actual",
             shape=(0,),
@@ -5422,6 +5423,7 @@ class DataRecorder:
         throttle_effectives = []
         speed_clamp_actives = []
         speed_clamp_cuts = []
+        tyre_substeps_list = []
         timestamps = []
         unity_times = []
         unity_frame_counts = []
@@ -5814,6 +5816,7 @@ class DataRecorder:
             throttle_effectives.append(float(_te) if _te is not None else float('nan'))
             speed_clamp_actives.append(int(getattr(vs, 'speed_clamp_active', 0) or 0))
             speed_clamp_cuts.append(float(getattr(vs, 'speed_clamp_cut_mps', 0.0) or 0.0))
+            tyre_substeps_list.append(int(getattr(vs, 'tyre_substeps', 0) or 0))
             timestamps.append(vs.timestamp)
             unity_times.append(unity_time)
             unity_frame_counts.append(unity_frame_count)
@@ -6574,7 +6577,7 @@ class DataRecorder:
                       "steering_angle", "steering_angle_actual", "max_steer_angle_deg_at_speed",
                       "steering_input", "desired_steer_angle",
                        "motor_torque", "brake_torque", "brake_accel_applied_mps2", "throttle_effective",
-                       "speed_clamp_active", "speed_clamp_cut_mps", "camera_8m_screen_y",
+                       "speed_clamp_active", "speed_clamp_cut_mps", "tyre_substeps", "camera_8m_screen_y",
                        "camera_lookahead_screen_y", "ground_truth_lookahead_distance",
                        "right_lane_fiducials_point_count", "right_lane_fiducials_horizon_meters",
                        "right_lane_fiducials_spacing_meters", "right_lane_fiducials_enabled",
@@ -6763,6 +6766,7 @@ class DataRecorder:
             self.h5_file["vehicle/throttle_effective"][current_size:] = throttle_effectives
             self.h5_file["vehicle/speed_clamp_active"][current_size:] = speed_clamp_actives
             self.h5_file["vehicle/speed_clamp_cut_mps"][current_size:] = speed_clamp_cuts
+            self.h5_file["vehicle/tyre_substeps"][current_size:] = tyre_substeps_list
             self.h5_file["vehicle/unity_time"][current_size:] = np.array(unity_times, dtype=np.float64)
             self.h5_file["vehicle/unity_frame_count"][current_size:] = np.array(unity_frame_counts, dtype=np.int32)
             self.h5_file["vehicle/unity_delta_time"][current_size:] = np.array(unity_delta_times, dtype=np.float32)

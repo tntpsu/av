@@ -2393,6 +2393,8 @@ class VehicleState(BaseModel):
     throttleEffective: Optional[float] = None
     speedClampActive: Optional[int] = None
     speedClampCutMps: Optional[float] = None
+    # WheelCollider sub-steps per physics step (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08); None/0 = legacy single-step player.
+    tyreSubsteps: Optional[int] = None
     # Vehicle parameters from Unity
     maxSteerAngle: float = 30.0
     wheelbaseMeters: float = 2.5

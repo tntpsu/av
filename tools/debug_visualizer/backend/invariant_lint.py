@@ -59,6 +59,8 @@ BRAKE_APPLIED = "vehicle/brake_accel_applied_mps2"                 # ≤ 0, sinc
 THROTTLE_EFFECTIVE = "vehicle/throttle_effective"                  # throttle the wheels got (band × slew); absent before the 2026-11-08 player
 SPEED_CLAMP_ACTIVE = "vehicle/speed_clamp_active"                  # Unity hard velocity clamp fired this frame
 SPEED_CLAMP_CUT = "vehicle/speed_clamp_cut_mps"
+WHEEL_FWD_SLIP = "vehicle/wheel_forward_slip"                      # (N, 4) WheelCollider forward slip
+TYRE_SUBSTEPS = "vehicle/tyre_substeps"                           # 0 = legacy single-step player (absent before the 2026-11-08 tyre rebuild)
 STANLEY_ACTIVE = "control/stanley_active"                          # 1 on frames the Stanley tight-curve law wrote (since 2026-10-16)
 PID_MEASURED = "control/longitudinal_accel_tracking_measured_mps2"  # what the accel-tracking PID compared against; since 2026-11-04
 TARGET_FINAL = "control/target_speed_final"                        # the speed the controller was asked to hold
@@ -411,9 +413,18 @@ def check_speed_hold_authority(f: h5py.File) -> Dict[str, Any]:
     fields = [SPEED, TARGET_FINAL, SPEED_OWNER, ACCEL_CMD_RAW, SPEED_LIMIT_POSTED]
     if res["verdict"] in ("absent", "not_exercised"):
         return _finding(fid, title, "SKIP", res["summary"], value=res, threshold=thr, fields=fields, motivated_by=ref)
+    tyre_note = ""
+    try:
+        from tools.actuator_map import wheel_slip_by_speed as _wsbs
+        _sl = f[WHEEL_FWD_SLIP][:] if WHEEL_FWD_SLIP in f else None
+        _ws = _wsbs(v, _sl, _arr(f, THROTTLE_CMD), _arr(f, BRAKE_CMD)) if _sl is not None else None
+        if _ws is not None and _ws["limit_cycle"]:
+            tyre_note = " (tyre limit cycle on this recording — see wheel_slip_band; the hold error in that speed band is the plant's)"
+    except Exception:  # pragma: no cover - advisory only
+        tyre_note = ""
     if res["verdict"] == "shortfall":
         return _finding(fid, title, "WARN", res["summary"] + " — the outer speed loop has no authority here: "
-                        "control.longitudinal.speed_loop_mode (closed_pi), never speed_error_gain_* / the deadband / the profile",
+                        "control.longitudinal.speed_loop_mode (closed_pi), never speed_error_gain_* / the deadband / the profile" + tyre_note,
                         value=res, threshold=thr, fields=fields, motivated_by=ref)
     return _finding(fid, title, "PASS", res["summary"], value=res, threshold=thr, fields=fields, motivated_by=ref)
 
@@ -476,9 +487,9 @@ def check_throttle_band(f: h5py.File) -> Dict[str, Any]:
     owning the limit, or the odometer offset at segment boundaries is growing). SKIP on a player before the rebuild (field absent)."""
     fid, title, ref = "throttle_band", "Plant applies the commanded throttle near the posted limit (hard clamp only)", "T-UNITY-SPEED-PREVENTION-BAND (2026-11-08)"
     try:
-        from tools.actuator_map import throttle_band_response, clamp_events, CLAMP_WARN_FRAC
+        from tools.actuator_map import throttle_band_response, clamp_events, CLAMP_WARN_FRAC, CLAMP_WARN_CUT_MPS
     except ImportError:  # pragma: no cover - import layout
-        from actuator_map import throttle_band_response, clamp_events, CLAMP_WARN_FRAC  # type: ignore
+        from actuator_map import throttle_band_response, clamp_events, CLAMP_WARN_FRAC, CLAMP_WARN_CUT_MPS  # type: ignore
     v = _arr(f, SPEED); lim = _arr(f, SPEED_LIMIT_POSTED); cmd = _arr(f, THROTTLE_CMD); eff = _arr(f, THROTTLE_EFFECTIVE)
     if v is None or lim is None or cmd is None or eff is None:
         return _skip(fid, title, [k for k, a in ((SPEED, v), (SPEED_LIMIT_POSTED, lim), (THROTTLE_CMD, cmd), (THROTTLE_EFFECTIVE, eff)) if a is None], ref)
@@ -486,7 +497,7 @@ def check_throttle_band(f: h5py.File) -> Dict[str, Any]:
     band = throttle_band_response(v, lim, cmd, eff)
     clamp = clamp_events(_arr(f, SPEED_CLAMP_ACTIVE), t, speed=v, clamp_cut=_arr(f, SPEED_CLAMP_CUT))
     fields = [SPEED, SPEED_LIMIT_POSTED, THROTTLE_CMD, THROTTLE_EFFECTIVE, SPEED_CLAMP_ACTIVE]
-    thr = f"median throttle_effective / throttle ≥ 0.5 above 0.90 of the posted limit; hard clamp on ≤ {100 * CLAMP_WARN_FRAC:.0f} % of moving frames"
+    thr = f"median throttle_effective / throttle ≥ 0.35 above 0.90 of the posted limit; hard clamp on ≤ {100 * CLAMP_WARN_FRAC:.0f} % of moving frames or trimming ≤ {CLAMP_WARN_CUT_MPS:.2f} m/s (riding the limit is benign)"
     value = {"band": band, "clamp": clamp}
     if band is None:
         return _finding(fid, title, "SKIP", "throttle_effective carries no finite value (pre-2026-11-08 player)", value=value, threshold=thr, fields=fields, motivated_by=ref)
@@ -495,12 +506,45 @@ def check_throttle_band(f: h5py.File) -> Dict[str, Any]:
                         "(CarController.speedPreventionBandEnabled = false, player rebuild), never straight_throttle_cap or the outer loop; "
                         "the hold predicate reports posted-limit frames as v/limit on this recording",
                         value=value, threshold=thr, fields=fields, motivated_by=ref)
-    if clamp["frac"] > CLAMP_WARN_FRAC:
+    if clamp["frac"] > CLAMP_WARN_FRAC and clamp["max_cut_mps"] > CLAMP_WARN_CUT_MPS:
         return _finding(fid, title, "WARN", clamp["summary"] + " — the stack is not holding the posted limit: many short runs = the inner "
                         "accel loop chattering on the speed signal's noise peaks (T-LONG-INNER-LOOP-ARC-NOISE; hairpin straights 4.6–4.9 % on the "
                         "2026-11-08 player), a few long runs at segment boundaries = the odometer behind Unity's station; read §28b 'Posted limit' and 'Plant near limit'",
                         value=value, threshold=thr, fields=fields, motivated_by=ref)
     return _finding(fid, title, "PASS", band["summary"] + "; " + clamp["summary"], value=value, threshold=thr, fields=fields, motivated_by=ref)
+
+
+def check_wheel_slip_band(f: h5py.File) -> Dict[str, Any]:
+    """The tyre integrates cleanly at every speed: |forward slip| median per 1 m/s bin on steady frames stays under 0.10. Unity's
+    WheelCollider, stepped once per 33 ms physics step (GT-synced capture) against a stiff falling friction curve, limit-cycled in the
+    5–9 m/s band (slip ±0.45, wheel speed ±3–6 m/s about the body, sign flipping every frame) on every recording to 2026-11-08; the
+    stack read it as ±2 m/s² of acceleration (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS; s_loop's SpeedCompliance ceiling and hairpin's
+    0.975-of-limit hold). WARN, not FAIL: the PLANT is wrong — never the inner loop, the deadband or the outer loop. SKIP when the
+    slip field is absent."""
+    fid, title, ref = "wheel_slip_band", "Tyre integrates cleanly (no WheelCollider limit cycle by speed band)", "T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS (2026-11-08)"
+    try:
+        from tools.actuator_map import wheel_slip_by_speed, SLIP_LIMIT_CYCLE_MEDIAN
+    except ImportError:  # pragma: no cover - import layout
+        from actuator_map import wheel_slip_by_speed, SLIP_LIMIT_CYCLE_MEDIAN  # type: ignore
+    v = _arr(f, SPEED)
+    slip = f[WHEEL_FWD_SLIP][:] if WHEEL_FWD_SLIP in f else None
+    if v is None or slip is None:
+        return _skip(fid, title, [k for k, a in ((SPEED, v), (WHEEL_FWD_SLIP, slip)) if a is None], ref)
+    res = wheel_slip_by_speed(v, slip, _arr(f, THROTTLE_CMD), _arr(f, BRAKE_CMD))
+    sub = _arr(f, TYRE_SUBSTEPS)
+    substeps = int(np.nanmax(sub)) if sub is not None and len(sub) else None
+    fields = [SPEED, WHEEL_FWD_SLIP, THROTTLE_CMD, BRAKE_CMD] + ([TYRE_SUBSTEPS] if sub is not None else [])
+    thr = f"|forward slip| median ≤ {SLIP_LIMIT_CYCLE_MEDIAN:.2f} in every 1 m/s bin with ≥ 60 steady frames"
+    arm = f"tyre_substeps {substeps}" if substeps is not None else "tyre_substeps absent (pre-rebuild player)"
+    value = {**(res or {}), "tyre_substeps": substeps}
+    if res is None or not res["bins"]:
+        return _finding(fid, title, "SKIP", (res or {}).get("summary", "no slip data") + f" [{arm}]", value=value, threshold=thr, fields=fields, motivated_by=ref)
+    if res["limit_cycle"]:
+        return _finding(fid, title, "WARN", res["summary"] + f" [{arm}] — a WheelCollider integration limit cycle: fix the PLANT "
+                        "(CarController.wheelSubsteps*, player rebuild), never the inner accel loop, the deadband or the outer loop; every "
+                        "hold / SpeedCompliance number in that speed band on this recording is the tyre's",
+                        value=value, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", res["summary"] + f" [{arm}]", value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
 def check_snapshot_arm_keys(f: h5py.File) -> Dict[str, Any]:
@@ -617,7 +661,7 @@ def check_layer_arithmetic(summary: Optional[dict]) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_snapshot_arm_keys, check_field_health,
 ]
 
 

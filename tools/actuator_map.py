@@ -202,9 +202,12 @@ def format_text(resp: Dict, *, brake_source: str = "") -> str:
 # ---------------------------------------------------------------------------
 BAND_RATIO_MIN = 0.90                      # v / posted limit above which Unity's legacy band attenuated the throttle (×0.15; 0 above 0.98)
 BAND_THROTTLE_CMD_MIN = 0.02               # a command this small says nothing about delivery
-BAND_DELIVERY_LEGACY_MAX = 0.5             # median throttle_effective / throttle_cmd below this = the legacy band (reads ≈ 0.15 or 0; new ≈ 1.0 after slew)
+BAND_DELIVERY_LEGACY_MAX = 0.35            # median throttle_effective / throttle_cmd below this = the legacy band (reads ≈ 0.15 or 0). The clamp-only player reads
+                                           # 0.46–1.02: Unity's per-second throttle slew (0.7/s) lags the stack's short pulses, so delivery is < 1 on pulsed commands
+                                           # (hill's 30 mph straights 0.46–0.52 on 2026-11-08) — not a band
 BAND_MIN_FRAMES = 20
-CLAMP_WARN_FRAC = 0.01                     # hard clamp firing on more than this fraction of moving frames: the stack is not owning the limit
+CLAMP_WARN_FRAC = 0.01                     # hard clamp firing on more than this fraction of moving frames AND trimming more than CLAMP_WARN_CUT_MPS: the stack is not holding the limit
+CLAMP_WARN_CUT_MPS = 0.10                  # a car holding exactly the posted limit rides the clamp by a few hundredths (hairpin 0.06–0.07 m/s on the sub-stepped tyre) — benign
 
 
 def throttle_band_response(speed, speed_limit, throttle_cmd, throttle_effective, *, ratio_min: float = BAND_RATIO_MIN,
@@ -254,4 +257,60 @@ def clamp_events(speed_clamp_active, time, speed=None, clamp_cut=None) -> Dict:
     max_cut = float(np.nanmax(cut[:n][act])) if cut is not None and len(cut) >= n and act.any() else 0.0
     return {"frames": frames, "frac": frac, "runs": runs, "max_cut_mps": max_cut,
             "summary": f"hard clamp fired on {frames} frames ({100 * frac:.1f} % of moving; {runs} run(s); max cut {max_cut:.2f} m/s)"}
+
+
+# ---------------------------------------------------------------------------
+# Tyre limit cycle — WheelCollider forward slip by speed bin (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08)
+# ---------------------------------------------------------------------------
+SLIP_SPEED_BINS: Tuple[Tuple[float, float], ...] = tuple((float(lo), float(lo + 1)) for lo in range(3, 16))
+SLIP_LIMIT_CYCLE_MEDIAN = 0.10             # |forward slip| median in a bin above this = the tyre is hunting (legacy player 0.41–0.49; clean 0.002–0.01)
+SLIP_STEADY_THROTTLE_MAX = 0.15
+SLIP_STEADY_BRAKE_MAX = 0.10
+SLIP_BIN_MIN_FRAMES = 60
+
+
+def wheel_slip_by_speed(speed, forward_slip, throttle=None, brake=None, *, bins=SLIP_SPEED_BINS,
+                        min_frames: int = SLIP_BIN_MIN_FRAMES) -> Optional[Dict]:
+    """Median |forward slip| (mean over the four wheels) per 1 m/s speed bin on steady frames (throttle < 0.15, brake < 0.1), the
+    per-frame slip-sign flip fraction, and `limit_cycle` = any populated bin above SLIP_LIMIT_CYCLE_MEDIAN. None when the slip
+    field is absent. The legacy single-step player reads 0.41–0.49 in the 5–9 m/s bins with the sign flipping on ~45 % of
+    consecutive frames (wheels alternately spinning and locking against the body); a correctly integrated tyre reads < 0.02."""
+    v = _f(speed)
+    if v is None or forward_slip is None:
+        return None
+    fs = np.asarray(forward_slip, dtype=float)
+    if fs.ndim == 2:
+        slip_mean = fs.mean(axis=1); sign = np.sign(fs[:, 0])
+    else:
+        slip_mean = fs.reshape(-1); sign = np.sign(slip_mean)
+    n = min(len(v), len(slip_mean)); v, slip_mean, sign = v[:n], slip_mean[:n], sign[:n]
+    steady = np.ones(n, dtype=bool)
+    th, br = _f(throttle), _f(brake)
+    if th is not None and len(th) >= n:
+        steady &= th[:n] < SLIP_STEADY_THROTTLE_MAX
+    if br is not None and len(br) >= n:
+        steady &= br[:n] < SLIP_STEADY_BRAKE_MAX
+    steady &= np.isfinite(slip_mean)
+    out_bins = []
+    worst = None
+    for lo, hi in bins:
+        m = steady & (v >= lo) & (v < hi)
+        if int(m.sum()) < min_frames:
+            continue
+        med = float(np.median(np.abs(slip_mean[m])))
+        flips = float(np.mean(sign[m][1:] != sign[m][:-1])) if m.sum() > 1 else 0.0
+        out_bins.append({"speed_lo": lo, "speed_hi": hi, "n": int(m.sum()), "slip_median": med, "sign_flip_frac": flips})
+        if med > SLIP_LIMIT_CYCLE_MEDIAN and (worst is None or med > worst["slip_median"]):
+            worst = out_bins[-1]
+    limit_cycle = worst is not None
+    cyc = [b for b in out_bins if b["slip_median"] > SLIP_LIMIT_CYCLE_MEDIAN]
+    if limit_cycle:
+        summary = (f"tyre limit cycle: |forward slip| median {worst['slip_median']:.2f} at {worst['speed_lo']:.0f}–{worst['speed_hi']:.0f} m/s "
+                   f"(sign flips on {100 * worst['sign_flip_frac']:.0f} % of frames); band {cyc[0]['speed_lo']:.0f}–{cyc[-1]['speed_hi']:.0f} m/s "
+                   f"over {len(cyc)} bin(s)")
+    elif out_bins:
+        summary = f"tyre steady: |forward slip| median ≤ {max(b['slip_median'] for b in out_bins):.3f} across {len(out_bins)} speed bin(s)"
+    else:
+        summary = "no speed bin with enough steady frames"
+    return {"bins": out_bins, "limit_cycle": bool(limit_cycle), "worst": worst, "summary": summary}
 

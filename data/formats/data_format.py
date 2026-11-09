@@ -38,6 +38,8 @@ class VehicleState:
     throttle_effective: float = float('nan')
     speed_clamp_active: int = 0
     speed_clamp_cut_mps: float = 0.0
+    # WheelCollider sub-steps per physics step (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08); 0 = legacy single-step player (arm key)
+    tyre_substeps: int = 0
     steering_input: float = 0.0
     desired_steer_angle: float = 0.0
     unity_time: float = 0.0

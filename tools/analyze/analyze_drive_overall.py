@@ -1224,6 +1224,9 @@ def _print_speed_owner_section(recording_path):
                 _clA = _np.asarray(_f2['vehicle/speed_clamp_active'][:], float) if 'vehicle/speed_clamp_active' in _f2 else None
                 _clC = _np.asarray(_f2['vehicle/speed_clamp_cut_mps'][:], float) if 'vehicle/speed_clamp_cut_mps' in _f2 else None
                 _ut2 = _np.asarray(_f2['vehicle/unity_time'][:], float) if 'vehicle/unity_time' in _f2 else None
+                _wslip = _f2['vehicle/wheel_forward_slip'][:] if 'vehicle/wheel_forward_slip' in _f2 else None
+                _brk2 = _np.asarray(_f2['control/brake'][:], float) if 'control/brake' in _f2 else None
+                _tsub = _np.asarray(_f2['vehicle/tyre_substeps'][:], float) if 'vehicle/tyre_substeps' in _f2 else None
                 _ppl = _np.asarray(_f2['control/profile_posted_limit_mps'][:], float) if 'control/profile_posted_limit_mps' in _f2 else None
                 _lon = _json.loads(_f2['meta/runtime_config_json'][0]).get('control', {}).get('longitudinal', {}) if 'meta/runtime_config_json' in _f2 else {}
             if _own2 is not None and _tsf is not None and _cmd2 is not None:
@@ -1256,6 +1259,15 @@ def _print_speed_owner_section(recording_path):
                         _cl = _cev(_clA, _ut2, speed=_v, clamp_cut=_clC)
                         _btag = '⚠ LEGACY BAND' if _band['legacy_band'] else 'OK'
                         print(f"   Plant near limit [{_btag}]: {_band['summary']}; {_cl['summary']}")
+                # Tyre (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08): WheelCollider forward slip by speed bin
+                if _wslip is not None:
+                    from tools.actuator_map import wheel_slip_by_speed as _wsb
+                    _ws = _wsb(_v, _wslip, _thr2, _brk2)
+                    _arm = (f"tyre_substeps {int(_np.nanmax(_tsub))}" if _tsub is not None and len(_tsub) else "tyre_substeps absent — legacy single-step player")
+                    if _ws is not None:
+                        _ttag = '⚠ LIMIT CYCLE (plant)' if _ws['limit_cycle'] else 'OK'
+                        _tbl = ' '.join(f"{b['speed_lo']:.0f}-{b['speed_hi']:.0f}:{b['slip_median']:.2f}" for b in _ws['bins'])
+                        print(f"   Tyre [{_ttag}] ({_arm}): {_ws['summary']}; |slip| median by m/s bin {_tbl}")
         except Exception as _hex:
             print(f"   Speed hold: unavailable ({_hex!r})")
         if _k is not None and _mv.any():

@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-08 (Longitudinal actuator contract, throttle side — Unity speed-prevention band off, T-UNITY-SPEED-PREVENTION-BAND; Posted speed limit — a per-station ceiling in the profile, T-LONG-POSTED-LIMIT-NOT-IN-TARGET; 11-07: Longitudinal outer speed loop — the cascade's missing layer, T-LONG-ARC-SPEED-SHORTFALL; 11-05: Longitudinal inner loop — one acceleration estimate, measured-jerk cap retired; 11-04: Longitudinal actuator contract — Unity brake as a deceleration request; 11-03: LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
+**Last updated:** 2026-11-08 (Longitudinal actuator contract, tyre — WheelCollider sub-steps, T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS; throttle side — Unity speed-prevention band off, T-UNITY-SPEED-PREVENTION-BAND; Posted speed limit — a per-station ceiling in the profile, T-LONG-POSTED-LIMIT-NOT-IN-TARGET; 11-07: Longitudinal outer speed loop — the cascade's missing layer, T-LONG-ARC-SPEED-SHORTFALL; 11-05: Longitudinal inner loop — one acceleration estimate, measured-jerk cap retired; 11-04: Longitudinal actuator contract — Unity brake as a deceleration request; 11-03: LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
 
 ---
 
@@ -655,6 +655,30 @@ the clamp firing on > 1 % of moving frames; SKIP on a pre-rebuild player); analy
 legacy one. Rule: a plant-side nonlinearity is found by recording what the actuator DID beside what the controller ASKED —
 the brake (11-04) and the throttle (11-08) were both invisible until that pair existed. The clamp firing anywhere but a
 posted-limit step the odometer has not reached yet is a chain defect (T-ODOMETER-STATION-OFFSET).
+
+## Longitudinal actuator contract, tyre — WheelCollider sub-steps end the 5–9 m/s limit cycle (2026-11-08, T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS)
+
+**Defect.** In GT-synced capture `CameraCapture` forces the physics step to 1/30 s (not the project's 0.02). A WheelCollider
+stepped once per 33 ms against a 20 kg wheel and a stiff, falling forward-friction curve (extremum 1.0 at slip 0.4 →
+asymptote 0.5 at 0.8) over-corrects every step in the 5–9 m/s band: `vehicle/wheel_forward_slip` sits at ±0.45 with its sign
+flipping on ~45–50 % of consecutive frames, wheel speed is bimodal at ±3–6 m/s about the body, contact force / height / pitch
+are flat — the wheels spin up and lock down against a body that barely moves. The body's acceleration reads ±2 m/s² (std
+2.0–2.3) on every s_loop / hairpin recording since at least 11-03, under every brake / inner / outer arm and on coasting frames;
+at 4 m/s and 12 m/s the same tyre is clean (0.3 / 0.07). The inner accel loop, honest, braked and throttled on 30–36 % of
+frames fighting it; the outer loop's ±0.1 m/s² could not win. s_loop's SpeedCompliance ceiling and hairpin's 0.975-of-limit
+hold after the band removal were this one defect; three controller-side investigations (T-LONG-INNER-LOOP-ARC-NOISE, the
+hairpin hold shortfall, T-UNITY-SPEED-PREVENTION-BAND's non-result) circled it.
+
+**Contract (player rebuilt 2026-11-08 evening).** `CarController.wheelSubstepsBelowThreshold` 8 / `wheelSubstepsAboveThreshold`
+4 / `wheelSubstepSpeedThreshold` 10 m/s → `WheelCollider.ConfigureVehicleSubsteps` at wheel creation; the tyre integrates
+sub-stepped inside each physics step; friction curve, masses and forces unchanged. 0 = legacy single step (kill-switch).
+Arm per frame: `vehicle/tyre_substeps` (absent / 0 on a legacy player). Audit: `tools/actuator_map.wheel_slip_by_speed`
+(|slip| median per 1 m/s bin on steady pedals, sign-flip fraction; `limit_cycle` above 0.10), lint `wheel_slip_band` (WARN
+names the plant; `speed_hold_authority` appends a tyre note when it fires), analyze §28b "Tyre", `brake_actuator_map.py`
+(the plant-map tool now prints the slip table), issue `tyre_limit_cycle` → triage `wheelcollider_substep_instability`
+(comfort), layer flag `tyre_limit_cycle`. Rule: before any longitudinal verdict in the 5–9 m/s band (s_loop R40, hairpin
+straights, hill R100, mixed's 18 mph arcs) read the slip table; a hold / comfort / SpeedCompliance number on a legacy-tyre
+recording in that band is the plant's. The harness `PointMassPlant` has no tyre and cannot show this.
 
 ## Longitudinal inner loop — one acceleration estimate; measured-jerk cap retired (2026-11-04, T-ACC-G2-APPROACH-AUTHORITY-UNMASKED)
 

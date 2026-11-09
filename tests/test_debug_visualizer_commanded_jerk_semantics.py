@@ -272,3 +272,40 @@ def test_layer_health_flags_the_throttle_band_and_the_clamp_and_triage_reads_the
     from backend.triage_engine import PATTERNS
     pat = next(p for p in PATTERNS if p["id"] == "unity_speed_prevention_band")
     assert pat["check"](m) and pat["severity"] == "comfort"
+
+
+def test_layer_health_flags_the_tyre_limit_cycle_and_triage_reads_the_lint(tmp_path: Path) -> None:
+    """T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS (2026-11-08): forward slip ±0.45 at steady pedals → `tyre_limit_cycle` flag; the lint WARN →
+    triage metric `tyre_limit_cycle` → pattern `wheelcollider_substep_instability` (comfort, the plant)."""
+    recording = tmp_path / "tyre.h5"
+    n = 400; t = np.arange(n, dtype=np.float64) * 0.035
+    with h5py.File(recording, "w") as f:
+        f.create_dataset("vehicle/timestamp", data=t); f.create_dataset("vehicle/timestamps", data=t); f.create_dataset("vehicle/unity_time", data=t)
+        f.create_dataset("vehicle/speed", data=(6.4 + 0.1 * np.where(np.arange(n) % 2 == 0, 1.0, -1.0)).astype(np.float32))
+        sl = (0.45 * np.where(np.arange(n) % 2 == 0, 1.0, -1.0))[:, None] * np.ones((n, 4))
+        f.create_dataset("vehicle/wheel_forward_slip", data=sl.astype(np.float32))
+        f.create_dataset("vehicle/acc_active", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/target_speed_final", data=np.full(n, 6.4, dtype=np.float32))
+        f.create_dataset("control/speed_owner_binding", data=np.array([b"profile"] * n))
+        f.create_dataset("control/longitudinal_accel_cmd_raw", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/curvature_map_abs", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_x", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_y", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_heading", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/timestamps", data=t)
+        f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/lateral_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/heading_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/emergency_stop", data=np.zeros(n, dtype=np.int8))
+        f.create_dataset("control/throttle", data=np.full(n, 0.04, dtype=np.float32))
+        f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/longitudinal_jerk_capped", data=np.zeros(n, dtype=np.int8))
+        f.create_dataset("control/longitudinal_accel_capped", data=np.zeros(n, dtype=np.int8))
+    frames = LayerHealthAnalyzer(recording).compute()["frames"]
+    flagged = [i for i, fr in enumerate(frames) if "tyre_limit_cycle" in (fr.get("control_flags") or [])]
+    assert len(flagged) >= 390, len(flagged)
+    m = TriageEngine(recording)._extract_aggregate_metrics()
+    assert m.get("tyre_limit_cycle") is True, m.get("invariants")
+    from backend.triage_engine import PATTERNS
+    pat = next(p for p in PATTERNS if p["id"] == "wheelcollider_substep_instability")
+    assert pat["check"](m) and pat["severity"] == "comfort"

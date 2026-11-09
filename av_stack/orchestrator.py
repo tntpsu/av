@@ -8757,6 +8757,7 @@ class AVStack:
                     'throttle_effective': (float(vehicle_state_dict['throttleEffective']) if vehicle_state_dict.get('throttleEffective') is not None else float('nan')),
                     'speed_clamp_active': int(vehicle_state_dict.get('speedClampActive') or 0),
                     'speed_clamp_cut_mps': float(vehicle_state_dict.get('speedClampCutMps') or 0.0),
+                    'tyre_substeps': int(vehicle_state_dict.get('tyreSubsteps') or 0),
                 }
                 
                 # One-shot: apply Unity ground truth geometry to MPC params
@@ -11071,6 +11072,7 @@ class AVStack:
             throttle_effective=(float(vehicle_state_dict['throttleEffective']) if vehicle_state_dict.get('throttleEffective') is not None else float('nan')),
             speed_clamp_active=int(vehicle_state_dict.get('speedClampActive') or 0),
             speed_clamp_cut_mps=float(vehicle_state_dict.get('speedClampCutMps') or 0.0),
+            tyre_substeps=int(vehicle_state_dict.get('tyreSubsteps') or 0),
             unity_time=vehicle_state_dict.get('unityTime', vehicle_state_dict.get('unity_time', 0.0)),
             unity_frame_count=vehicle_state_dict.get('unityFrameCount', vehicle_state_dict.get('unity_frame_count', 0)),
             unity_delta_time=vehicle_state_dict.get('unityDeltaTime', vehicle_state_dict.get('unity_delta_time', 0.0)),

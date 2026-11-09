@@ -4119,6 +4119,42 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                 except Exception as _tbexc:  # report, never hide
                     logger.warning("throttle_attenuated_near_limit detector failed: %r", _tbexc)
 
+            # ── Tyre limit cycle (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08): |forward slip| > 0.3 for ≥ 2 s at steady throttle ──
+            if 'vehicle/wheel_forward_slip' in f:
+                try:
+                    _spd = np.array(f['vehicle/speed'][:num_frames], dtype=float)
+                    _fs = np.array(f['vehicle/wheel_forward_slip'][:num_frames], dtype=float)
+                    _fs1 = np.abs(_fs).mean(axis=1) if _fs.ndim == 2 else np.abs(_fs)
+                    _thr = np.array(f['control/throttle'][:num_frames], dtype=float) if 'control/throttle' in f else np.zeros(len(_spd))
+                    _brk = np.array(f['control/brake'][:num_frames], dtype=float) if 'control/brake' in f else np.zeros(len(_spd))
+                    _n = min(len(_spd), len(_fs1), len(_thr), len(_brk))
+                    _bad = (_spd[:_n] > 1.0) & (_thr[:_n] < 0.15) & (_brk[:_n] < 0.1) & (_fs1[:_n] > 0.3)
+                    _tk = next((k for k in ('vehicle/unity_time', 'vehicle/timestamps') if k in f), None)
+                    _tt = np.array(f[_tk][:_n], dtype=float) if _tk else np.arange(_n) * 0.05
+                    _i = 0
+                    while _i < _n:
+                        if _bad[_i]:
+                            _j = _i
+                            while _j + 1 < _n and (_bad[_j + 1] or (_j + 2 < _n and _bad[_j + 2])):   # tolerate single clean frames inside a cycle
+                                _j += 1
+                            if _tt[_j] - _tt[_i] >= 2.0:
+                                _sel = slice(_i, _j + 1)
+                                issues.append({
+                                    "frame": int(_i), "end_frame": int(_j),
+                                    "type": "tyre_limit_cycle",
+                                    "severity": "warning",
+                                    "description": (f"WheelCollider forward slip {float(np.median(_fs1[_sel])):.2f} for {_tt[_j] - _tt[_i]:.1f} s at "
+                                                    f"{float(np.median(_spd[_sel])):.1f} m/s with steady pedals — the tyre integration limit-cycles "
+                                                    f"(plant, not controller). T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS."),
+                                    "fields": {"slip_median": float(np.median(_fs1[_sel])), "speed_median": float(np.median(_spd[_sel])), "frames": int(_j - _i + 1)},
+                                    "root_cause": "wheelcollider_substep_instability",
+                                })
+                            _i = _j + 1
+                        else:
+                            _i += 1
+                except Exception as _tyexc:  # report, never hide
+                    logger.warning("tyre_limit_cycle detector failed: %r", _tyexc)
+
             # ── Inter-frame extrapolation issues ────────────────────────────────
             if 'control/interframe_active' in f:
                 if_active_raw = np.array(f['control/interframe_active'][:num_frames], dtype=float)

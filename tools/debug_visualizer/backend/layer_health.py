@@ -223,6 +223,17 @@ class LayerHealthAnalyzer:
             flags.append("throttle_attenuated_near_limit")
         if self._scalar(f, "vehicle/speed_clamp_active", i, default=0.0) > 0.5:
             flags.append("speed_clamp_active")
+        # Tyre limit cycle (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08): |forward slip| > 0.3 at steady pedals. Flag only — the plant's.
+        try:
+            if "vehicle/wheel_forward_slip" in f:
+                _row = f["vehicle/wheel_forward_slip"][i]
+                _slip = float(np.mean(np.abs(_row))) if np.ndim(_row) else float(abs(_row))
+                if (_slip > 0.3 and self._scalar(f, "vehicle/speed", i, default=0.0) > 1.0
+                        and self._scalar(f, "control/throttle", i, default=0.0) < 0.15
+                        and self._scalar(f, "control/brake", i, default=0.0) < 0.1):
+                    flags.append("tyre_limit_cycle")
+        except Exception:
+            pass
 
         # Throttle while IDM asks to brake (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED, 2026-11-04): the accel-tracking inner loop
         # pushing back against a braking demand. Flag only — the triage pattern names the cause.

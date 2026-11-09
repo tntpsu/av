@@ -253,6 +253,19 @@ PATTERNS = [
         "check": lambda m: bool(m.get("throttle_band_legacy", False)),
     },
     {
+        "id": "wheelcollider_substep_instability",
+        "name": "Tyre limit cycle — WheelCollider forward slip hunts in a speed band (plant, not controller)",
+        "severity": "comfort",
+        "code_pointer": "unity/AVSimulation/Assets/Scripts/CarController.cs wheelSubsteps* → WheelCollider.ConfigureVehicleSubsteps (2026-11-08); lint: invariant_lint.check_wheel_slip_band",
+        "config_lever": "none in Python — the plant contract is a steadily rolling tyre (|forward slip| < 0.1 at steady pedals); vehicle/tyre_substeps 0 = legacy single-step player",
+        "fix_hint": "|forward slip| median 0.4–0.5 in a 1 m/s speed bin with the sign flipping every frame: the wheel spins up and locks down "
+                    "against the body once per 33 ms physics step. The stack reads it as ±2 m/s² of acceleration and the inner loop brakes on "
+                    "30 % of frames. Do NOT touch accel_pid_*, the deadband, the EMAs or the outer loop; rebuild the player with wheel "
+                    "sub-steps and re-read analyze_drive_overall §28b 'Tyre'. s_loop's SpeedCompliance ceiling and hairpin's 0.975 hold were this. "
+                    "T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS.",
+        "check": lambda m: bool(m.get("tyre_limit_cycle", False)),
+    },
+    {
         "id": "ctrl_throttle_surge",
         "name": "Throttle surge (rate > limit >5% frames)",
         "severity": "comfort",
@@ -1201,6 +1214,9 @@ class TriageEngine:
                 # Plant near the posted limit (WARN): throttle_band — T-UNITY-SPEED-PREVENTION-BAND (2026-11-08).
                 m["throttle_band_legacy"] = any(x["id"] == "throttle_band" and x["severity"] == "WARN"
                                                 for x in _inv["findings"])
+                # Tyre limit cycle (WARN): wheel_slip_band — T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS (2026-11-08).
+                m["tyre_limit_cycle"] = any(x["id"] == "wheel_slip_band" and x["severity"] == "WARN"
+                                            for x in _inv["findings"])
             except Exception as _inv_err:
                 m["invariants"] = {"error": str(_inv_err)}
                 m["invariant_fail_count"] = 0
@@ -1209,6 +1225,7 @@ class TriageEngine:
                 m["speed_hold_shortfall"] = False
                 m["posted_limit_unbound"] = False
                 m["throttle_band_legacy"] = False
+                m["tyre_limit_cycle"] = False
 
             # Speed owner drift (T-SPEED-OWNER-CONSOLIDATION P2): only meaningful in unified_profile mode
             try:

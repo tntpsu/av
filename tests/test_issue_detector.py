@@ -867,3 +867,28 @@ def test_detects_throttle_attenuated_near_limit_only_on_the_legacy_plant(tmp_pat
     assert not [i for i in detect_issues(new).get("issues", []) if i.get("type") == "throttle_attenuated_near_limit"]
     absent = tmp_path / "band_absent.h5"; write(absent, None)
     assert not [i for i in detect_issues(absent).get("issues", []) if i.get("type") == "throttle_attenuated_near_limit"]
+
+
+def test_detects_the_tyre_limit_cycle_only_at_steady_pedals(tmp_path: Path) -> None:
+    """T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS (2026-11-08): |forward slip| > 0.3 for ≥ 2 s with throttle < 0.15 and brake < 0.1."""
+    def write(path: Path, slip: float, throttle: float) -> None:
+        n = 400; t = np.arange(n) * 0.035
+        with h5py.File(path, "w") as f:
+            f.create_dataset("vehicle/timestamps", data=t); f.create_dataset("vehicle/unity_time", data=t)
+            f.create_dataset("vehicle/speed", data=np.full(n, 6.4, dtype=np.float32))
+            sl = (slip * np.where(np.arange(n) % 2 == 0, 1.0, -1.0))[:, None] * np.ones((n, 4))
+            f.create_dataset("vehicle/wheel_forward_slip", data=sl.astype(np.float32))
+            f.create_dataset("control/throttle", data=np.full(n, throttle, dtype=np.float32))
+            f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/lateral_error", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("perception/confidence", data=np.ones(n, dtype=np.float32))
+            f.create_dataset("perception/num_lanes_detected", data=np.full(n, 2, dtype=np.int8))
+            f.create_dataset("perception/left_lane_line_x", data=np.zeros(n, dtype=np.float32))
+    bad = tmp_path / "tyre_bad.h5"; write(bad, 0.45, 0.04)
+    issues = [i for i in detect_issues(bad).get("issues", []) if i.get("type") == "tyre_limit_cycle"]
+    assert len(issues) == 1 and issues[0]["root_cause"] == "wheelcollider_substep_instability" and issues[0]["fields"]["slip_median"] > 0.4, issues
+    good = tmp_path / "tyre_good.h5"; write(good, 0.004, 0.04)
+    assert not [i for i in detect_issues(good).get("issues", []) if i.get("type") == "tyre_limit_cycle"]
+    launch = tmp_path / "tyre_launch.h5"; write(launch, 0.45, 0.6)
+    assert not [i for i in detect_issues(launch).get("issues", []) if i.get("type") == "tyre_limit_cycle"]

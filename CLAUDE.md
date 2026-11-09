@@ -157,7 +157,7 @@ work on a missing `TESTS.md`.
   a run where it binds, or where `target_speed_final` sits above `vehicle/speed_limit`, is a chain defect (lint
   `posted_limit_in_target`), never a throttle-cap or outer-loop tuning item. The hold line / lint measure the hold against
   min(target, posted limit) — the SpeedCompliance scorer's quantity. See architecture.md "Posted speed limit".
-- **Throttle actuator (player REBUILT 2026-11-08, uncommitted, T-UNITY-SPEED-PREVENTION-BAND):** `CarController.speedPreventionBandEnabled`
+- **Throttle actuator (player REBUILT 2026-11-08, 8515210, T-UNITY-SPEED-PREVENTION-BAND):** `CarController.speedPreventionBandEnabled`
   false — Unity no longer multiplies the throttle by 0.15 above 0.90 of the posted limit and cuts it above 0.98 (a second, hidden
   speed controller that held a limit-bound car at 0.975 × limit on throttle ≈ 0 and wound the outer loop's integral to its clip);
   the hard velocity clamp is the only plant-side limit and is recorded (`vehicle/speed_clamp_active`). The arm is in every
@@ -169,6 +169,13 @@ work on a missing `TESTS.md`.
   accel PID chatters on it (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, absorbs T-LONG-INNER-LOOP-ARC-NOISE) — the s_loop SpeedCompliance
   ceiling lives there too. Do not tune the inner PID or the outer loop around it; diagnose the speed signal first.
   See architecture.md "Longitudinal actuator contract, throttle side".
+- **Tyre (player REBUILT 2026-11-08 evening, T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS):** the 5–9 m/s speed noise above was
+  a WheelCollider limit cycle — one tyre integration step per 33 ms GT-sync physics step against a stiff falling friction curve;
+  `vehicle/wheel_forward_slip` ±0.45 flipping sign every frame, wheel speed ±3–6 m/s about the body, on EVERY recording since
+  11-03 under every longitudinal arm and on coasting frames. `CarController.wheelSubsteps*` → `WheelCollider.ConfigureVehicleSubsteps`
+  (8 below 10 m/s, 4 above; 0 = legacy). Arm: `vehicle/tyre_substeps` (absent = legacy tyre). Never compare any 5–9 m/s hold,
+  SpeedCompliance (s_loop, hill) or low-speed LongitudinalComfort number across this rebuild; read §28b "Tyre" / lint
+  `wheel_slip_band` before any longitudinal verdict in that band. See architecture.md "Longitudinal actuator contract, tyre".
 - **Perception:** Segmentation model active but needs retraining (current checkpoint mislabels car hood as lane). Retraining pipeline ready: `./tools/segmentation/train_pipeline.sh`. See `training/TRAINING_GUIDE.md`.
 
 ---

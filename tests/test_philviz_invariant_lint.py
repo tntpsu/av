@@ -482,7 +482,7 @@ def _write_speed_hold_recording(path: Path, *, err_mps: float, dead: bool, n: in
                                 owner: str = "profile", acc_active: bool = False, target: float = 5.60,
                                 posted_limit: float | None = None, arm_key: bool | None = None,
                                 throttle_cmd: float | None = None, throttle_delivery: float | None = None,
-                                clamp_frac: float = 0.0) -> None:
+                                clamp_frac: float = 0.0, tyre_slip: float | None = None, tyre_substeps: int | None = None) -> None:
     """Planner-owned steady cruise on an arc at a 5.60 m/s target; the car sits `err_mps` off it. With `dead` the accel command
     stays inside the 0.05 m/s² deadband (the legacy stack); otherwise the outer loop is pushing (|cmd| 0.1)."""
     t = 10.0 + np.arange(n) * dt
@@ -505,6 +505,14 @@ def _write_speed_hold_recording(path: Path, *, err_mps: float, dead: bool, n: in
             clamp = np.zeros(n, dtype=np.int8); clamp[: int(clamp_frac * n)] = 1
             f.create_dataset("vehicle/speed_clamp_active", data=clamp)
             f.create_dataset("vehicle/speed_clamp_cut_mps", data=np.where(clamp > 0, 0.3, 0.0).astype(np.float32))
+        if tyre_slip is not None:
+            sl = (tyre_slip * np.where(np.arange(n) % 2 == 0, 1.0, -1.0))[:, None] * np.ones((n, 4), dtype=np.float32)
+            f.create_dataset("vehicle/wheel_forward_slip", data=sl.astype(np.float32))
+            if "control/throttle" not in f:
+                f.create_dataset("control/throttle", data=np.full(n, 0.04, dtype=np.float32))
+            f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+        if tyre_substeps is not None:
+            f.create_dataset("vehicle/tyre_substeps", data=np.full(n, tyre_substeps, dtype=np.int8))
         if arm_key is not None:
             snap = {"trajectory": {"velocity_profiler": {"posted_limit_ceiling": arm_key}}}
             ds = f.require_group("meta").create_dataset("runtime_config_json", (1,), dtype=h5py.special_dtype(vlen=str))
@@ -608,6 +616,50 @@ def test_throttle_band_skips_a_pre_rebuild_player_and_warns_on_a_busy_clamp(tmp_
                                 throttle_cmd=0.04, throttle_delivery=1.0, clamp_frac=0.05)
     f = _by_id(il.lint_path(q), "throttle_band")
     assert f["severity"] == "WARN" and "clamp" in f["detail"], f["detail"]
+
+
+# ── tyre limit cycle (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08) ────────────────────────────────────────────────────
+
+def test_wheel_slip_band_warns_on_the_legacy_tyre_and_passes_on_a_sub_stepped_one(tmp_path: Path) -> None:
+    p = tmp_path / "tyre_legacy.h5"
+    _write_speed_hold_recording(p, err_mps=-0.08, dead=False, target=6.40, posted_limit=6.706, owner="profile", tyre_slip=0.45)
+    f = _by_id(il.lint_path(p), "wheel_slip_band")
+    assert f["severity"] == "WARN" and "wheelSubsteps" in f["detail"] and "absent" in f["detail"], f["detail"]
+    h = _by_id(il.lint_path(p), "speed_hold_authority")
+    assert h["severity"] == "WARN" and "tyre limit cycle" in h["detail"]           # the hold shortfall is attributed to the plant
+    q = tmp_path / "tyre_new.h5"
+    _write_speed_hold_recording(q, err_mps=-0.01, dead=False, target=6.40, posted_limit=6.706, owner="profile", tyre_slip=0.004, tyre_substeps=8)
+    g = _by_id(il.lint_path(q), "wheel_slip_band")
+    assert g["severity"] == "PASS" and "tyre_substeps 8" in g["detail"], g["detail"]
+
+
+def test_wheel_slip_band_skips_without_the_slip_field(tmp_path: Path) -> None:
+    p = tmp_path / "tyre_absent.h5"
+    _write_speed_hold_recording(p, err_mps=-0.01, dead=False)
+    assert _by_id(il.lint_path(p), "wheel_slip_band")["severity"] == "SKIP"
+
+
+def test_wheel_slip_band_warns_on_every_s_loop_and_hairpin_recording_before_the_tyre_rebuild() -> None:
+    """Pins the 2026-11-08 tyre rebuild: every single-step player recording with time in the 5–9 m/s band limit-cycles."""
+    recs = sorted(glob.glob(os.path.join(REPO_ROOT, "data", "recordings", "recording_202611*.h5")))
+    seen = 0
+    for p in recs[::-1]:
+        if os.path.basename(p) >= "recording_20261108_180000":
+            continue
+        try:
+            with h5py.File(p, "r") as f:
+                meta = json.loads(f.attrs["metadata"]) if "metadata" in f.attrs else {}
+                tid = (meta.get("recording_provenance") or {}).get("track_id")
+                if tid not in ("s_loop", "hairpin_15") or "vehicle/wheel_forward_slip" not in f or "vehicle/tyre_substeps" in f:
+                    continue
+        except Exception:
+            continue
+        assert _by_id(il.lint_path(p), "wheel_slip_band")["severity"] == "WARN", os.path.basename(p)
+        seen += 1
+        if seen >= 4:
+            break
+    if seen == 0:
+        pytest.skip("no pre-rebuild s_loop / hairpin recording on disk")
 
 
 def test_throttle_band_is_skip_on_every_recording_before_the_rebuild() -> None:

@@ -122,6 +122,17 @@ public class CarController : MonoBehaviour
         public float wheelSpring = 45000f;
     public float wheelDamper = 6000f;
     public float wheelMass = 20f;
+    // T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS (2026-11-08). In GT-synced capture the physics step is 1/30 s (CameraCapture
+    // gtSyncFixedDeltaSeconds); a WheelCollider integrating a 20 kg wheel against a stiff, falling friction curve once per 33 ms
+    // step limit-cycles in the 5–9 m/s band (forward slip ±0.45, wheel speed ±3–6 m/s about the body, sign flipping every frame)
+    // and the Python stack read that as ±2 m/s² of acceleration all autumn. Unity's remedy is to sub-step the vehicle's wheel
+    // simulation inside each physics step (WheelCollider.ConfigureVehicleSubsteps). 0 below = legacy single step (kill-switch).
+    [Tooltip("WheelCollider sub-steps per physics step below wheelSubstepSpeedThreshold (0 = legacy single step). Reported per frame as tyreSubsteps.")]
+    public int wheelSubstepsBelowThreshold = 8;
+    [Tooltip("WheelCollider sub-steps per physics step above the threshold.")]
+    public int wheelSubstepsAboveThreshold = 4;
+    [Tooltip("Speed (m/s) separating the two sub-step counts.")]
+    public float wheelSubstepSpeedThreshold = 10f;
     public float maxMotorTorque = 1500f;
     public float maxBrakeTorque = 3000f;
     // T-ACC-BRAKE-ACTUATOR-SATURATION (2026-11-04). Measured on 23 recordings: WheelCollider.brakeTorque = brakeInput·3000
@@ -366,6 +377,12 @@ public class CarController : MonoBehaviour
 
         wheelCollidersReady = frontLeftWheel != null && frontRightWheel != null
             && rearLeftWheel != null && rearRightWheel != null;
+        // Sub-step the tyre integration (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS); one call configures every wheel on this rigidbody.
+        if (wheelCollidersReady && wheelSubstepsBelowThreshold > 0)
+        {
+            frontLeftWheel.ConfigureVehicleSubsteps(wheelSubstepSpeedThreshold, wheelSubstepsBelowThreshold, Mathf.Max(1, wheelSubstepsAboveThreshold));
+            Debug.Log($"WheelColliders: substeps below {wheelSubstepSpeedThreshold:F1} m/s = {wheelSubstepsBelowThreshold}, above = {wheelSubstepsAboveThreshold}");
+        }
         Debug.Log(
             $"WheelColliders: ready={wheelCollidersReady} boundsCenter={bounds.center} " +
             $"halfWidth={halfWidth:F2} halfLength={halfLength:F2} wheelRadius={wheelRadius:F2}"
@@ -1832,6 +1849,7 @@ public class CarController : MonoBehaviour
             throttleEffective = _throttleEffectiveApplied,
             speedClampActive = _speedClampActive,
             speedClampCutMps = _speedClampCutMps,
+            tyreSubsteps = wheelCollidersReady ? wheelSubstepsBelowThreshold : 0,
             maxSteerAngle = maxSteerAngle,
             wheelbaseMeters = wheelbaseMeters,
             dynamicModelLf = _dynamicModelLf,
@@ -1932,6 +1950,7 @@ public class VehicleState
     public float throttleEffective;       // throttle the wheels got this FixedUpdate (after the legacy band and the slew); absent on players before 2026-11-08 — the arm key for T-UNITY-SPEED-PREVENTION-BAND
     public int speedClampActive;          // 1 when the hard velocity clamp fired this FixedUpdate
     public float speedClampCutMps;        // speed removed by the clamp this FixedUpdate (≥ 0)
+    public int tyreSubsteps;              // WheelCollider sub-steps per physics step below the threshold (0 = legacy single-step player) — the arm key for T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS
     public float maxSteerAngle = 35f;
     public float wheelbaseMeters = 2.5f;
     // Dynamic bicycle model geometry (from Rigidbody + WheelColliders)

@@ -107,3 +107,37 @@ def test_clamp_events_counts_runs_and_the_largest_cut():
     r = am.clamp_events(act, t, speed=np.full(n, 4.0), clamp_cut=cut)
     assert r["frames"] == 16 and r["runs"] == 2 and r["max_cut_mps"] == pytest.approx(0.38) and abs(r["frac"] - 16 / 300) < 1e-9
     assert am.clamp_events(None, t)["frames"] == 0
+
+
+# ── tyre limit cycle (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08) ────────────────────────────────────────────────────
+
+def _slip_trace(limit_cycle: bool, n: int = 600, v0: float = 6.4):
+    """Steady 6.4 m/s cruise; the legacy single-step tyre alternates ±0.45 forward slip every frame on all four wheels."""
+    t = np.arange(n) * 0.035
+    v = np.full(n, v0) + (0.1 * np.sign(np.sin(np.arange(n) * np.pi)) if limit_cycle else 0.0)
+    if limit_cycle:
+        slip = (0.45 * np.where(np.arange(n) % 2 == 0, 1.0, -1.0))[:, None] * np.ones((n, 4))
+    else:
+        slip = np.full((n, 4), 0.004) * np.where(np.arange(n)[:, None] % 3 == 0, 1.0, -1.0)
+    thr = np.full(n, 0.04); brk = np.zeros(n)
+    return v, slip, thr, brk
+
+
+def test_wheel_slip_by_speed_reads_the_legacy_limit_cycle_and_a_clean_tyre():
+    v, slip, thr, brk = _slip_trace(True)
+    r = am.wheel_slip_by_speed(v, slip, thr, brk)
+    assert r["limit_cycle"] is True and r["worst"]["slip_median"] == pytest.approx(0.45, abs=0.01) and r["worst"]["speed_lo"] == 6.0
+    assert r["worst"]["sign_flip_frac"] > 0.9 and "limit cycle" in r["summary"]
+    v, slip, thr, brk = _slip_trace(False)
+    r = am.wheel_slip_by_speed(v, slip, thr, brk)
+    assert r["limit_cycle"] is False and r["bins"] and r["bins"][0]["slip_median"] < 0.01 and "steady" in r["summary"]
+
+
+def test_wheel_slip_by_speed_ignores_pedal_transients_and_is_none_without_the_field():
+    v, slip, thr, brk = _slip_trace(True)
+    thr_hard = np.full_like(thr, 0.5)                               # launching: slip is legitimate, not judged
+    r = am.wheel_slip_by_speed(v, slip, thr_hard, brk)
+    assert r["limit_cycle"] is False and not r["bins"]
+    assert am.wheel_slip_by_speed(v, None, thr, brk) is None
+    r1 = am.wheel_slip_by_speed(v, slip.mean(axis=1), thr, brk)   # 1-D slip accepted
+    assert r1["limit_cycle"] is True

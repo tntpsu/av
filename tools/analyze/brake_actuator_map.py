@@ -26,7 +26,7 @@ import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
-from tools.actuator_map import brake_input_arrays, brake_response, format_text  # noqa: E402
+from tools.actuator_map import brake_input_arrays, brake_response, format_text, wheel_slip_by_speed  # noqa: E402
 
 
 def _latest_recording() -> Path:
@@ -108,6 +108,20 @@ def main() -> int:
     else:
         print(f"{path.name}")
         print(format_text(resp, brake_source=src))
+        # Tyre (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08): forward slip by speed bin — the plant map's other actuator
+        try:
+            with h5py.File(path, "r") as f:
+                if "vehicle/wheel_forward_slip" in f and "vehicle/speed" in f:
+                    ws = wheel_slip_by_speed(f["vehicle/speed"][:], f["vehicle/wheel_forward_slip"][:],
+                                             f["control/throttle"][:] if "control/throttle" in f else None,
+                                             f["control/brake"][:] if "control/brake" in f else None)
+                    sub = int(np.max(f["vehicle/tyre_substeps"][:])) if "vehicle/tyre_substeps" in f and len(f["vehicle/tyre_substeps"]) else None
+                    if ws is not None:
+                        print(f"\nTyre ({'tyre_substeps ' + str(sub) if sub is not None else 'legacy single-step player'}): {ws['summary']}")
+                        for b in ws["bins"]:
+                            print(f"   {b['speed_lo']:4.0f}-{b['speed_hi']:2.0f} m/s  n={b['n']:4d}  |slip| median {b['slip_median']:.3f}  sign flips {100 * b['sign_flip_frac']:3.0f} %")
+        except Exception as exc:  # report-only
+            print(f"Tyre: unavailable ({exc!r})")
     return 1 if resp["step_response"] else 0
 
 
