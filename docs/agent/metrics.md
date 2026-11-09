@@ -21,6 +21,7 @@ Overall score = weighted sum of six layers, then limited by a **continuous** cri
 | LongitudinalComfort | 6.8% | Was speed control smooth? | Accel P95, jerk P95 |
 | SignalIntegrity | 7.4% | Were signals trustworthy? | Heading suppression, reference jitter |
 | SpeedCompliance | 8.0% | Did we use the road we were given? | median v/allowed < 0.85, time under 0.70 (2026-10-11; absent on ACC runs → six-layer weights) |
+| LaneCompliance | 8.0% | Were we in the lane we were supposed to be in, and did we change lanes well? | time in target lane < 0.95, failed / aborted changes, lateral accel p95 > 1.5 m/s² during a change, unintended crossings (2026-11-08, T-CAP-MULTILANE-HIGHWAY Phase 0; ABSENT until `control/target_lane_index` is recorded → seven-layer weights; report-only line in analyze §29) |
 
 **Pass bar: every layer ≥ 95.** The 60/80 thresholds in
 `test_scoring_regression.py` are drift-detection floors, not the pass bar — see
@@ -151,6 +152,33 @@ Not yet wired into the scoring layers — see §7.
 | Human-referenced benchmark | Waymo benchmarks against attentive-human response | — (arguably out of scope for a sim research stack) |
 
 ---
+
+## 7b. LaneCompliance — definitions (T-CAP-MULTILANE-HIGHWAY Phase 0, 2026-11-08)
+
+Module `tools/lane_compliance.py`; registry block `LANE_*`. Defined BEFORE the lane-change behaviour exists so the behaviour is built
+against a fixed yardstick (the SpeedCompliance lesson).
+
+- **Reference:** `control/target_lane_index` per frame (the behaviour layer writes it from Phase 3). Until it exists the layer is
+  ABSENT from the score and the module reports what it would score with target = `ground_truth/ego_lane_index`.
+- **Geometry (at the car, road frame, +right):** lane width = median GT lane-line spacing (fallback 3.6; `ground_truth/lane_width_m`
+  from Phase 1); N = 2 lanes until `ground_truth/lane_count`; lane i centre offset = (i − (N−1)/2)·width; cross-track to the TARGET
+  centre = `selected_lane_cross_track_road_frame_at_car` + (selected offset − target offset); **in lane** = |ct_target| ≤ width/2 −
+  `EGO_HALF_WIDTH_M` 0.9. Never from the lookahead lane lines (T-METRIC-OOL-FRAME).
+- **Eligible frames:** after the 10 s start-up, speed > 1 m/s.
+- **Lane change** = a change of the target: *success* if in the target lane within `LANE_CHANGE_T_MAX_S` 6 s and held
+  `LANE_CHANGE_HOLD_S` 2 s; *aborted* if the target reverts first; *failed* otherwise. Manoeuvre window = change → hold end + 1 s.
+- **Unintended crossing** = ≥ 3 consecutive eligible frames outside the target lane while the target is unchanged, outside manoeuvre
+  windows, after the car has been in the target lane since the last target change (a car still in the old lane after a failed
+  change is the failed change, not a crossing).
+- **Comfort:** lateral acceleration p95 of ct_target over the manoeuvre windows on a 10 Hz uniform grid after a 0.5 s moving average
+  (a 3.6 m cosine change in 4 s peaks at A/2·(π/T)² = 1.1 m/s²; free ≤ 1.5). Lateral **jerk** is reported, not scored: a third
+  derivative of a 28 Hz sampled position with mm quantisation and clock jitter is noise (closed form 0.87 m/s³, measured 41 on the
+  first attempt) — it becomes scorable with an IMU-grade lateral signal (Phase 1).
+- **Gap:** min `radar_fwd_distance_m` during manoeuvres, reported "lead only" (every actor from Phase 1); the deduction is reserved (0).
+- **Deductions (soft-knee):** time-in-target shortfall below 0.95 (2 pts / %, cap 60); 15 per failed / aborted change (cap 45);
+  10 per (m/s² over 1.5) lateral accel (cap 30); 10 per unintended crossing (cap 40).
+- **Honest baseline:** report-only on the five 2026-10-05 goldens — 100 % in lane everywhere except hairpin_15 (73.7 %, 3 crossings:
+  the PP-era R15 excursions of limitation 19); the 2026-11-08 Stanley-era hairpin reads 100 %.
 
 ## 8. How to add a metric here
 

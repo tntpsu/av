@@ -662,6 +662,52 @@ def test_wheel_slip_band_warns_on_every_s_loop_and_hairpin_recording_before_the_
         pytest.skip("no pre-rebuild s_loop / hairpin recording on disk")
 
 
+# ── lane-index contract (T-CAP-MULTILANE-HIGHWAY Phase 0, 2026-11-08) ────────────────────────────────────────────────
+
+def _write_lane_recording(path: Path, *, n: int = 400, sel: int = 1, ego: int = 1, sel_off: float = 1.8, ego_off: float = 1.8,
+                          target=None) -> None:
+    t = np.arange(n) * 0.05
+    with h5py.File(path, "w") as f:
+        f.create_dataset("vehicle/unity_time", data=t)
+        f.create_dataset("vehicle/speed", data=(10.0 + 0.01 * np.sin(t)).astype(np.float32))
+        f.create_dataset("ground_truth/selected_lane_index", data=np.full(n, sel, dtype=np.int32))
+        f.create_dataset("ground_truth/ego_lane_index", data=np.full(n, ego, dtype=np.int32))
+        f.create_dataset("ground_truth/selected_lane_center_offset_road_frame", data=np.full(n, sel_off, dtype=np.float32))
+        f.create_dataset("ground_truth/ego_lane_center_offset_road_frame", data=np.full(n, ego_off, dtype=np.float32))
+        f.create_dataset("ground_truth/selected_lane_cross_track_road_frame_at_car", data=(0.05 * np.sin(t)).astype(np.float32))
+        f.create_dataset("ground_truth/left_lane_line_x", data=np.full(n, -1.8, dtype=np.float32))
+        f.create_dataset("ground_truth/right_lane_line_x", data=np.full(n, 1.8, dtype=np.float32))
+        if target is not None:
+            f.create_dataset("control/target_lane_index", data=np.asarray(target, dtype=np.int32))
+
+
+def test_lane_index_contract_passes_on_consistent_lanes_and_fails_on_an_offset_mismatch(tmp_path: Path) -> None:
+    p = tmp_path / "lanes_ok.h5"
+    _write_lane_recording(p)
+    f = _by_id(il.lint_path(p), "lane_index_contract")
+    assert f["severity"] == "PASS" and "not recorded yet" in f["detail"], f["detail"]
+    q = tmp_path / "lanes_bad.h5"
+    _write_lane_recording(q, sel=1, ego=0, sel_off=1.8, ego_off=1.8)           # indices differ, offsets equal → a writer bug
+    g = _by_id(il.lint_path(q), "lane_index_contract")
+    assert g["severity"] == "FAIL" and "WRITER" in g["detail"], g["detail"]
+    r = tmp_path / "lanes_two.h5"
+    _write_lane_recording(r, sel=1, ego=0, sel_off=1.8, ego_off=-1.8)         # one lane width apart → fine
+    assert _by_id(il.lint_path(r), "lane_index_contract")["severity"] == "PASS"
+
+
+def test_lane_index_contract_checks_the_target_lane_range_and_skips_without_fields(tmp_path: Path) -> None:
+    p = tmp_path / "lanes_target.h5"
+    _write_lane_recording(p, target=np.r_[np.ones(200), np.zeros(200)])
+    f = _by_id(il.lint_path(p), "lane_index_contract")
+    assert f["severity"] == "PASS" and "target lane present" in f["detail"]
+    q = tmp_path / "lanes_target_bad.h5"
+    _write_lane_recording(q, target=np.full(400, 2))
+    assert _by_id(il.lint_path(q), "lane_index_contract")["severity"] == "FAIL"
+    r = tmp_path / "lanes_absent.h5"
+    _write_speed_hold_recording(r, err_mps=-0.01, dead=False)
+    assert _by_id(il.lint_path(r), "lane_index_contract")["severity"] == "SKIP"
+
+
 def test_throttle_band_is_skip_on_every_recording_before_the_rebuild() -> None:
     """Pins the rebuild date: no recording on disk before 2026-11-08 14:00 carries vehicle/throttle_effective."""
     recs = sorted(glob.glob(os.path.join(REPO_ROOT, "data", "recordings", "recording_202611*.h5")))

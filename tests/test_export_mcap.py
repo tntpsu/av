@@ -72,7 +72,7 @@ def test_channels_on_a_golden_match_the_scorer() -> None:
     labels = b["channels"]["/derived/labels"]["messages"][0][1]
     assert float(np.sqrt(np.nanmean(scored ** 2))) == pytest.approx(labels["lateral_error"]["scored"]["rmse_m"], rel=1e-3)
     assert labels["lateral_error"]["frame"] == "at_car" and b["meta"]["lateral_error_frame"] == "at_car"
-    assert len(b["channels"]["/diagnostics/invariants"]["messages"]) == 14   # one per lint check (brake_gain_by_speed, accel_tracking_measurement 2026-11-04; speed_hold_authority 2026-11-07; posted_limit_in_target + throttle_band + wheel_slip_band 2026-11-08) + layer arithmetic
+    assert len(b["channels"]["/diagnostics/invariants"]["messages"]) == 15   # one per lint check (brake_gain_by_speed, accel_tracking_measurement 2026-11-04; speed_hold_authority 2026-11-07; posted_limit_in_target + throttle_band + wheel_slip_band + lane_index_contract 2026-11-08) + layer arithmetic
     assert all(m[1]["steering_owner"] in {"lmpc", "lmpc_blend", "stanley", "stanley_low_speed", "pp_fallback"}
                for m in b["channels"]["/decisions"]["messages"])
     assert json.dumps([m[1] for m in b["channels"]["/control"]["messages"][:5]])      # JSON-safe (no NaN/bytes)

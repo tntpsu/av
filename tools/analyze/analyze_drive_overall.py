@@ -2716,6 +2716,23 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
     print(format_summary(_util))
     print()
 
+    # Section 29: LaneCompliance (T-CAP-MULTILANE-HIGHWAY Phase 0, 2026-11-08) — report-only until the behaviour layer writes
+    # control/target_lane_index; then the eighth scored layer.
+    try:
+        from tools.lane_compliance import compute_lane_compliance as _clc, format_summary as _lc_fmt
+        _lane = _clc(recording_path)
+    except Exception as _e:
+        _lane = {"status": f"error: {_e!r}"[:120], "scored": False}
+    print("29. LANE COMPLIANCE (report-only until control/target_lane_index exists)")
+    print("-" * 80)
+    print(_lc_fmt(_lane))
+    if isinstance(_lane, dict) and _lane.get("status") == "ok":
+        for _c in _lane.get("lane_changes", [])[:8]:
+            print(f"      change @ {_c['t_s']:.1f}s lane {_c['from']} → {_c['to']}: {_c['outcome']}" + (f" in {_c['completion_s']:.1f}s" if _c.get('completion_s') is not None else ""))
+        for _x in _lane.get("unintended_crossings", [])[:8]:
+            print(f"      unintended crossing @ {_x['t_s']:.1f}s frames {_x['frame']}–{_x['end_frame']} (max excess {_x['max_excess_m']:.2f} m)")
+    print()
+
     # Section 16: ACC Performance (only when ACC was active)
     acc_health = summary.get("acc_health")
     acc_comfort_contract = summary.get("acc_comfort_contract") or {}

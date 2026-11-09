@@ -58,6 +58,8 @@ from scoring_registry import (
     OVERALL_CRITICAL_CAP_MODE,
     SPEED_COMPLIANCE_LAYER_ENABLED,
     SPEED_COMPLIANCE_WEIGHT,
+    LANE_COMPLIANCE_LAYER_ENABLED,
+    LANE_COMPLIANCE_WEIGHT,
     HEADING_PENALTY_FLOOR_DEG,
     TRAJECTORY_HEADING_SOURCE,
     ACC_COLLISION_GATE,
@@ -10767,6 +10769,38 @@ def analyze_recording_summary(
         layer_weights = {k: w * (1.0 - SPEED_COMPLIANCE_WEIGHT) for k, w in layer_weights.items()}
         layer_weights["SpeedCompliance"] = SPEED_COMPLIANCE_WEIGHT
 
+    # LaneCompliance (T-CAP-MULTILANE-HIGHWAY Phase 0, 2026-11-08): was the car in the lane it was supposed to be in?
+    # Absent (weights unchanged) until the recording carries control/target_lane_index — the summary is always carried
+    # (report-only, target = the configured ego lane) so analyze §29 can print it.
+    lane_compliance_summary = None
+    lane_compliance = None
+    if LANE_COMPLIANCE_LAYER_ENABLED:
+        try:
+            try:
+                from tools.lane_compliance import compute_lane_compliance, score_lane_compliance
+            except ImportError:
+                from lane_compliance import compute_lane_compliance, score_lane_compliance  # type: ignore
+            lane_compliance_summary = compute_lane_compliance(recording_path)
+            lane_compliance = score_lane_compliance(lane_compliance_summary)
+        except Exception as exc:  # scoring must never fail on a report-only metric
+            lane_compliance = None
+            lane_compliance_summary = {"status": f"error: {exc!r}"[:160], "scored": False}
+    if lane_compliance is not None:
+        lc_layer = {
+            "base_score": 100.0,
+            "deductions": [
+                {k: (safe_float(v) if k == "value" else v) for k, v in d.items()}
+                for d in lane_compliance["deductions"]
+            ],
+        }
+        lc_total = sum(float(d["value"]) for d in lc_layer["deductions"])
+        lc_layer["total_deduction"] = safe_float(lc_total)
+        lc_layer["final_score"] = safe_float(max(0.0, 100.0 - lc_total))
+        layer_breakdowns["LaneCompliance"] = lc_layer
+        layer_scores["LaneCompliance"] = lc_layer["final_score"]
+        layer_weights = {k: w * (1.0 - LANE_COMPLIANCE_WEIGHT) for k, w in layer_weights.items()}
+        layer_weights["LaneCompliance"] = LANE_COMPLIANCE_WEIGHT
+
     weighted_contributions = {
         layer: safe_float(layer_scores.get(layer, 0.0) * weight)
         for layer, weight in layer_weights.items()
@@ -11549,6 +11583,7 @@ def analyze_recording_summary(
                 "cap_reason": cap_reason,
                 "cap_mode": OVERALL_CRITICAL_CAP_MODE,
                 "speed_utilisation": speed_utilisation,
+                "lane_compliance": lane_compliance_summary,
                 "critical_layer_status": critical_layer_colors,
             },
         },

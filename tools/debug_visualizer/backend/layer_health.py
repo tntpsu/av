@@ -223,6 +223,28 @@ class LayerHealthAnalyzer:
             flags.append("throttle_attenuated_near_limit")
         if self._scalar(f, "vehicle/speed_clamp_active", i, default=0.0) > 0.5:
             flags.append("speed_clamp_active")
+        # Outside the target lane (T-CAP-MULTILANE-HIGHWAY Phase 0, 2026-11-08): |cross-track to the target-lane centre| > half-width −
+        # ego half-width. Target = control/target_lane_index when present, else the configured ego lane. Flag only.
+        try:
+            _ct = self._scalar(f, "ground_truth/selected_lane_cross_track_road_frame_at_car", i, default=float("nan"))
+            if _ct == _ct:
+                _sel_off = self._scalar(f, "ground_truth/selected_lane_center_offset_road_frame", i, default=0.0)
+                _ego_i = self._scalar(f, "ground_truth/ego_lane_index", i, default=1.0)
+                _tgt_i = self._scalar(f, "control/target_lane_index", i, default=_ego_i) if "control/target_lane_index" in f else _ego_i
+                _lw = getattr(self, "_lane_width_m", None)
+                if _lw is None:
+                    try:
+                        from tools.lane_compliance import lane_width_from_lines
+                    except ImportError:  # pragma: no cover
+                        from lane_compliance import lane_width_from_lines  # type: ignore
+                    _lw = lane_width_from_lines(f["ground_truth/left_lane_line_x"][:] if "ground_truth/left_lane_line_x" in f else None,
+                                                f["ground_truth/right_lane_line_x"][:] if "ground_truth/right_lane_line_x" in f else None)
+                    self._lane_width_m = _lw
+                _tgt_off = (round(_tgt_i) - 0.5) * _lw
+                if abs(_ct + (_sel_off - _tgt_off)) > _lw / 2.0 - 0.9 and self._scalar(f, "vehicle/speed", i, default=0.0) > 1.0:
+                    flags.append("outside_target_lane")
+        except Exception:
+            pass
         # Tyre limit cycle (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08): |forward slip| > 0.3 at steady pedals. Flag only — the plant's.
         try:
             if "vehicle/wheel_forward_slip" in f:

@@ -1,0 +1,189 @@
+"""LaneCompliance layer (T-CAP-MULTILANE-HIGHWAY Phase 0, 2026-11-08) — synthetic traces + golden identity.
+
+The layer is defined before any lane-change behaviour exists. It must (a) leave every existing recording's score untouched
+(absent without control/target_lane_index), (b) fire the intended deductions on synthetic traces, (c) report honestly on the
+goldens (target = ego lane).
+"""
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import h5py
+import numpy as np
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+
+from tools.lane_compliance import compute_lane_compliance, score_lane_compliance, format_summary, lane_width_from_lines, lane_center_offset  # noqa: E402
+from tools import scoring_registry as reg  # noqa: E402
+
+LANE_W = 3.6
+DT = 0.035
+
+
+def _write(path: Path, *, n: int = 1400, ct=None, target=None, speed: float = 10.0, sel_lane: int = 1, gap=None) -> Path:
+    """Two lanes at ±1.8 m; the car's cross-track to the SELECTED lane centre is `ct`; `target` (optional) = control/target_lane_index."""
+    rng = np.random.default_rng(0)
+    t = np.cumsum(np.full(n, DT) + rng.normal(0.0, 0.004, n)); t -= t[0]
+    ct = np.zeros(n) if ct is None else np.asarray(ct, dtype=float)
+    sel = np.full(n, sel_lane, dtype=np.int32)
+    with h5py.File(path, "w") as f:
+        f.create_dataset("vehicle/unity_time", data=t)
+        f.create_dataset("vehicle/timestamps", data=t)
+        f.create_dataset("vehicle/speed", data=np.full(n, speed, dtype=np.float32))
+        f.create_dataset("ground_truth/selected_lane_index", data=sel)
+        f.create_dataset("ground_truth/ego_lane_index", data=sel)
+        f.create_dataset("ground_truth/selected_lane_center_offset_road_frame", data=np.full(n, lane_center_offset(sel_lane, 2, LANE_W), dtype=np.float32))
+        f.create_dataset("ground_truth/ego_lane_center_offset_road_frame", data=np.full(n, lane_center_offset(sel_lane, 2, LANE_W), dtype=np.float32))
+        f.create_dataset("ground_truth/selected_lane_cross_track_road_frame_at_car", data=ct.astype(np.float32))
+        f.create_dataset("ground_truth/left_lane_line_x", data=np.full(n, -LANE_W / 2, dtype=np.float32))
+        f.create_dataset("ground_truth/right_lane_line_x", data=np.full(n, LANE_W / 2, dtype=np.float32))
+        if target is not None:
+            f.create_dataset("control/target_lane_index", data=np.asarray(target, dtype=np.int32))
+        if gap is not None:
+            f.create_dataset("vehicle/radar_fwd_distance_m", data=np.asarray(gap, dtype=np.float32))
+    return path
+
+
+def _cosine_ramp(n: int, i0: int, dur_s: float, amp: float) -> np.ndarray:
+    """Cross-track to the ORIGINAL (selected) lane centre during a change to the left-hand lane: 0 → −amp over dur_s."""
+    k = int(round(dur_s / DT)); ct = np.zeros(n)
+    ramp = -amp * (1 - np.cos(np.pi * np.arange(k) / k)) / 2
+    ct[i0:i0 + k] = ramp; ct[i0 + k:] = -amp
+    return ct
+
+
+class TestAbsentLayer:
+    def test_without_the_target_field_the_layer_is_absent_but_the_summary_reports(self, tmp_path):
+        p = _write(tmp_path / "plain.h5")
+        s = compute_lane_compliance(p)
+        assert s["status"] == "ok" and s["scored"] is False and s["target_source"].startswith("ego lane")
+        assert s["time_in_target_lane_frac"] == 1.0 and s["n_changes"] == 0 and s["n_unintended_crossings"] == 0
+        assert score_lane_compliance(s) is None
+        assert "report-only" in format_summary(s)
+
+    def test_missing_gt_fields_report_absent(self, tmp_path):
+        p = tmp_path / "nogt.h5"
+        with h5py.File(p, "w") as f:
+            f.create_dataset("vehicle/unity_time", data=np.arange(100) * DT); f.create_dataset("vehicle/speed", data=np.full(100, 5.0))
+        s = compute_lane_compliance(p)
+        assert s["status"] == "absent" and score_lane_compliance(s) is None and "n/a" in format_summary(s)
+
+
+class TestScoredTraces:
+    def test_centred_car_with_a_constant_target_scores_100(self, tmp_path):
+        n = 1400
+        p = _write(tmp_path / "centred.h5", n=n, target=np.ones(n))
+        s = compute_lane_compliance(p); sc = score_lane_compliance(s)
+        assert s["scored"] and sc["score"] == 100.0 and s["n_changes"] == 0
+
+    def test_clean_lane_change_succeeds_with_comfort_jerk(self, tmp_path):
+        n = 1400; i0 = 600; dur = 4.0
+        target = np.ones(n, dtype=int); target[i0:] = 0            # right lane (1) → left lane (0)
+        ct = _cosine_ramp(n, i0, dur, LANE_W)                       # car moves −3.6 m relative to the selected (right) lane centre
+        p = _write(tmp_path / "change.h5", n=n, ct=ct, target=target)
+        s = compute_lane_compliance(p); sc = score_lane_compliance(s)
+        assert s["n_changes"] == 1 and s["n_success"] == 1 and s["lane_changes"][0]["outcome"] == "success", s["lane_changes"]
+        assert 2.0 <= s["lane_changes"][0]["completion_s"] <= dur + 0.5
+        assert s["time_in_target_lane_frac"] > 0.93 and s["n_unintended_crossings"] == 0
+        peak = (LANE_W / 2) * (math.pi / dur) ** 2                 # closed-form peak lateral accel of the cosine ramp (1.11 m/s²)
+        assert 0.6 * peak <= s["lateral_accel_p95_mps2"] <= 1.3 * peak, (s["lateral_accel_p95_mps2"], peak)
+        assert math.isfinite(s["lateral_jerk_p95_mps3"])          # reported, not scored
+        assert sc["score"] >= 95.0, sc
+
+    def test_slow_change_fails_and_is_penalised(self, tmp_path):
+        n = 1800; i0 = 600
+        target = np.ones(n, dtype=int); target[i0:] = 0
+        ct = _cosine_ramp(n, i0, 9.0, LANE_W)                       # 9 s > T_MAX 6 s
+        s = compute_lane_compliance(_write(tmp_path / "slow.h5", n=n, ct=ct, target=target)); sc = score_lane_compliance(s)
+        assert s["n_failed"] == 1 and s["n_success"] == 0
+        assert sc["score"] < 100.0 and any(d["name"].startswith("Lane changes") and d["value"] > 10 for d in sc["deductions"])
+
+    def test_target_reverting_before_completion_is_an_abort(self, tmp_path):
+        n = 1400; i0 = 600
+        target = np.ones(n, dtype=int); target[i0:i0 + 40] = 0     # 1.4 s of intent, then back
+        ct = np.zeros(n); ct[i0:i0 + 40] = -0.3 * np.arange(40) / 40
+        s = compute_lane_compliance(_write(tmp_path / "abort.h5", n=n, ct=ct, target=target))
+        assert s["n_aborted"] == 1 and s["lane_changes"][0]["outcome"] == "aborted"
+
+    def test_excursion_without_intent_is_an_unintended_crossing(self, tmp_path):
+        n = 1400
+        ct = np.zeros(n); ct[700:712] = 1.2                         # 1.2 m > in-lane band 0.9 for 12 frames
+        s = compute_lane_compliance(_write(tmp_path / "cross.h5", n=n, ct=ct, target=np.ones(n)))
+        sc = score_lane_compliance(s)
+        assert s["n_unintended_crossings"] == 1 and s["unintended_crossings"][0]["max_excess_m"] == pytest.approx(0.3, abs=0.02)
+        assert any(d["name"] == "Unintended lane crossings" and d["value"] > 5 for d in sc["deductions"])
+
+    def test_startup_and_stopped_frames_are_not_eligible(self, tmp_path):
+        n = 1400
+        ct = np.zeros(n); ct[:200] = 2.0                           # wide during the 10 s start-up only
+        s = compute_lane_compliance(_write(tmp_path / "startup.h5", n=n, ct=ct, target=np.ones(n)))
+        assert s["time_in_target_lane_frac"] == 1.0 and s["n_unintended_crossings"] == 0
+        s2 = compute_lane_compliance(_write(tmp_path / "stopped.h5", n=n, speed=0.0, target=np.ones(n)))
+        assert s2["status"] == "insufficient" and score_lane_compliance(s2) is None
+
+    def test_min_lead_gap_is_reported_from_the_radar_during_the_manoeuvre(self, tmp_path):
+        n = 1400; i0 = 600
+        target = np.ones(n, dtype=int); target[i0:] = 0
+        gap = np.full(n, 40.0); gap[i0:i0 + 60] = 12.0
+        s = compute_lane_compliance(_write(tmp_path / "gap.h5", n=n, ct=_cosine_ramp(n, i0, 4.0, LANE_W), target=target, gap=gap))
+        assert s["min_lead_gap_m"] == pytest.approx(12.0)
+
+
+class TestGeometryHelpers:
+    def test_lane_width_from_lines_and_centre_offsets(self):
+        assert lane_width_from_lines(np.full(10, -1.8), np.full(10, 1.8)) == pytest.approx(3.6)
+        assert lane_width_from_lines(np.full(10, 30.0), np.full(10, 33.0)) == pytest.approx(3.6)   # implausible → fallback
+        assert lane_width_from_lines(None, None) == pytest.approx(3.6)
+        assert list(lane_center_offset([0, 1], 2, 3.6)) == pytest.approx([-1.8, 1.8])
+        assert list(lane_center_offset([0, 1, 2], 3, 3.6)) == pytest.approx([-3.6, 0.0, 3.6])
+
+
+class TestGoldens:
+    """Every golden scores identically (the layer is absent) and the report-only summary is honest."""
+
+    @pytest.fixture(scope="class")
+    def goldens(self):
+        d = json.loads((REPO_ROOT / "tests" / "fixtures" / "golden_recordings.json").read_text())
+        paths = {k: REPO_ROOT / v for k, v in d["tracks"].items() if (REPO_ROOT / v).exists()}
+        if not paths:
+            pytest.skip("golden recordings not on disk")
+        return paths
+
+    def test_layer_absent_on_every_golden(self, goldens):
+        for track, p in goldens.items():
+            s = compute_lane_compliance(p)
+            assert s["status"] == "ok" and s["scored"] is False, (track, s.get("status"))
+            assert score_lane_compliance(s) is None, track
+
+    def test_report_only_summary_is_honest_on_the_goldens(self, goldens):
+        for track, p in goldens.items():
+            s = compute_lane_compliance(p)
+            if track == "hairpin_15":   # the 2026-10-05 PP-era golden leaves the at-car lane on R15 (limitation 19) — must show, not hide
+                assert s["time_in_target_lane_frac"] < 0.9 and s["n_unintended_crossings"] >= 1, s
+            else:
+                assert s["time_in_target_lane_frac"] >= 0.98, (track, s["time_in_target_lane_frac"])
+            assert s["n_changes"] == 0, track
+
+    def test_scorer_summary_carries_the_lane_summary_and_no_lane_layer(self, goldens):
+        from tools.drive_summary_core import analyze_recording_summary
+        p = goldens.get("highway_65") or next(iter(goldens.values()))
+        summary = analyze_recording_summary(p)
+        def find(d, key):
+            if isinstance(d, dict):
+                if key in d:
+                    return d[key]
+                for v in d.values():
+                    r = find(v, key)
+                    if r is not None:
+                        return r
+            return None
+        lane = find(summary, "lane_compliance")
+        assert isinstance(lane, dict) and lane.get("status") == "ok" and lane.get("scored") is False
+        layers = find(summary, "layer_scores") or {}
+        assert "LaneCompliance" not in layers and "SpeedCompliance" in layers

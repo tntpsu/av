@@ -892,3 +892,34 @@ def test_detects_the_tyre_limit_cycle_only_at_steady_pedals(tmp_path: Path) -> N
     assert not [i for i in detect_issues(good).get("issues", []) if i.get("type") == "tyre_limit_cycle"]
     launch = tmp_path / "tyre_launch.h5"; write(launch, 0.45, 0.6)
     assert not [i for i in detect_issues(launch).get("issues", []) if i.get("type") == "tyre_limit_cycle"]
+
+
+def test_detects_unintended_lane_crossing_and_failed_lane_change(tmp_path: Path) -> None:
+    """LaneCompliance (T-CAP-MULTILANE-HIGHWAY Phase 0, 2026-11-08): an excursion without intent and a change that never completes."""
+    n = 1400; dt = 0.035; t = np.arange(n) * dt
+    ct = np.zeros(n); ct[700:712] = 1.2
+    target = np.ones(n, dtype=np.int32); target[1000:] = 0            # intent at 35 s, car never moves → failed
+    p = tmp_path / "lane.h5"
+    with h5py.File(p, "w") as f:
+        f.create_dataset("vehicle/unity_time", data=t); f.create_dataset("vehicle/timestamps", data=t)
+        f.create_dataset("vehicle/speed", data=np.full(n, 10.0, dtype=np.float32))
+        f.create_dataset("ground_truth/selected_lane_index", data=np.ones(n, dtype=np.int32))
+        f.create_dataset("ground_truth/ego_lane_index", data=np.ones(n, dtype=np.int32))
+        f.create_dataset("ground_truth/selected_lane_center_offset_road_frame", data=np.full(n, 1.8, dtype=np.float32))
+        f.create_dataset("ground_truth/ego_lane_center_offset_road_frame", data=np.full(n, 1.8, dtype=np.float32))
+        f.create_dataset("ground_truth/selected_lane_cross_track_road_frame_at_car", data=ct.astype(np.float32))
+        f.create_dataset("ground_truth/left_lane_line_x", data=np.full(n, -1.8, dtype=np.float32))
+        f.create_dataset("ground_truth/right_lane_line_x", data=np.full(n, 1.8, dtype=np.float32))
+        f.create_dataset("control/target_lane_index", data=target)
+        f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/lateral_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/throttle", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("perception/confidence", data=np.ones(n, dtype=np.float32))
+        f.create_dataset("perception/num_lanes_detected", data=np.full(n, 2, dtype=np.int8))
+        f.create_dataset("perception/left_lane_line_x", data=np.zeros(n, dtype=np.float32))
+    issues = detect_issues(p).get("issues", [])
+    cross = [i for i in issues if i.get("type") == "unintended_lane_crossing"]
+    assert len(cross) == 1 and cross[0]["frame"] == 700 and cross[0]["root_cause"] == "unintended_lane_departure", cross
+    failed = [i for i in issues if i.get("type") == "lane_change_failed"]
+    assert len(failed) == 1 and failed[0]["fields"]["outcome"] == "failed", failed

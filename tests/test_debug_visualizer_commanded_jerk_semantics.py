@@ -309,3 +309,47 @@ def test_layer_health_flags_the_tyre_limit_cycle_and_triage_reads_the_lint(tmp_p
     from backend.triage_engine import PATTERNS
     pat = next(p for p in PATTERNS if p["id"] == "wheelcollider_substep_instability")
     assert pat["check"](m) and pat["severity"] == "comfort"
+
+
+def test_layer_health_flags_outside_target_lane_and_triage_reads_the_lane_summary(tmp_path: Path) -> None:
+    """LaneCompliance (T-CAP-MULTILANE-HIGHWAY Phase 0, 2026-11-08): `outside_target_lane` on the excursion frames; the triage metric
+    `lane_compliance_breach` from the lane summary → pattern `lane_compliance_breach` (safety)."""
+    recording = tmp_path / "lane_health.h5"
+    n = 1000; t = np.arange(n, dtype=np.float64) * 0.035
+    ct = np.zeros(n); ct[600:620] = 1.3
+    with h5py.File(recording, "w") as f:
+        f.create_dataset("vehicle/timestamp", data=t); f.create_dataset("vehicle/timestamps", data=t); f.create_dataset("vehicle/unity_time", data=t)
+        f.create_dataset("vehicle/speed", data=np.full(n, 10.0, dtype=np.float32))
+        f.create_dataset("vehicle/acc_active", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("ground_truth/selected_lane_index", data=np.ones(n, dtype=np.int32))
+        f.create_dataset("ground_truth/ego_lane_index", data=np.ones(n, dtype=np.int32))
+        f.create_dataset("ground_truth/selected_lane_center_offset_road_frame", data=np.full(n, 1.8, dtype=np.float32))
+        f.create_dataset("ground_truth/ego_lane_center_offset_road_frame", data=np.full(n, 1.8, dtype=np.float32))
+        f.create_dataset("ground_truth/selected_lane_cross_track_road_frame_at_car", data=ct.astype(np.float32))
+        f.create_dataset("ground_truth/left_lane_line_x", data=np.full(n, -1.8, dtype=np.float32))
+        f.create_dataset("ground_truth/right_lane_line_x", data=np.full(n, 1.8, dtype=np.float32))
+        f.create_dataset("control/target_lane_index", data=np.ones(n, dtype=np.int32))
+        f.create_dataset("control/target_speed_final", data=np.full(n, 10.0, dtype=np.float32))
+        f.create_dataset("control/speed_owner_binding", data=np.array([b"profile"] * n))
+        f.create_dataset("control/longitudinal_accel_cmd_raw", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/curvature_map_abs", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_x", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_y", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("trajectory/reference_point_heading", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/timestamps", data=t)
+        f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/lateral_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/heading_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/emergency_stop", data=np.zeros(n, dtype=np.int8))
+        f.create_dataset("control/throttle", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/brake", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/longitudinal_jerk_capped", data=np.zeros(n, dtype=np.int8))
+        f.create_dataset("control/longitudinal_accel_capped", data=np.zeros(n, dtype=np.int8))
+    frames = LayerHealthAnalyzer(recording).compute()["frames"]
+    flagged = [i for i, fr in enumerate(frames) if "outside_target_lane" in (fr.get("control_flags") or [])]
+    assert flagged and min(flagged) >= 600 and max(flagged) <= 619 and len(flagged) >= 18, (len(flagged), flagged[:3])
+    m = TriageEngine(recording)._extract_aggregate_metrics()
+    assert m.get("lane_compliance_breach") is True, m.get("lane_compliance")
+    from backend.triage_engine import PATTERNS
+    pat = next(p for p in PATTERNS if p["id"] == "lane_compliance_breach")
+    assert pat["check"](m) and pat["severity"] == "safety"

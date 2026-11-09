@@ -61,6 +61,14 @@ SPEED_CLAMP_ACTIVE = "vehicle/speed_clamp_active"                  # Unity hard 
 SPEED_CLAMP_CUT = "vehicle/speed_clamp_cut_mps"
 WHEEL_FWD_SLIP = "vehicle/wheel_forward_slip"                      # (N, 4) WheelCollider forward slip
 TYRE_SUBSTEPS = "vehicle/tyre_substeps"                           # 0 = legacy single-step player (absent before the 2026-11-08 tyre rebuild)
+GT_SEL_LANE_IDX = "ground_truth/selected_lane_index"
+GT_EGO_LANE_IDX = "ground_truth/ego_lane_index"
+GT_SEL_LANE_OFF = "ground_truth/selected_lane_center_offset_road_frame"
+GT_EGO_LANE_OFF = "ground_truth/ego_lane_center_offset_road_frame"
+TARGET_LANE_IDX = "control/target_lane_index"                     # written by the behaviour layer (T-CAP-MULTILANE-HIGHWAY Phase 3); absent until then
+GT_LANE_COUNT = "ground_truth/lane_count"                         # Phase 1; two lanes assumed until recorded
+GT_LEFT_LINE = "ground_truth/left_lane_line_x"                    # lookahead-frame GT lane lines (spacing = lane width)
+GT_RIGHT_LINE = "ground_truth/right_lane_line_x"
 STANLEY_ACTIVE = "control/stanley_active"                          # 1 on frames the Stanley tight-curve law wrote (since 2026-10-16)
 PID_MEASURED = "control/longitudinal_accel_tracking_measured_mps2"  # what the accel-tracking PID compared against; since 2026-11-04
 TARGET_FINAL = "control/target_speed_final"                        # the speed the controller was asked to hold
@@ -547,6 +555,52 @@ def check_wheel_slip_band(f: h5py.File) -> Dict[str, Any]:
     return _finding(fid, title, "PASS", res["summary"] + f" [{arm}]", value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
+def check_lane_index_contract(f: h5py.File) -> Dict[str, Any]:
+    """Lane indices and lane-centre offsets agree (T-CAP-MULTILANE-HIGHWAY Phase 0, 2026-11-08). selected / ego lane indices lie in
+    [0, lane_count) (2 until Phase 1 records lane_count); when the indices agree the two road-frame centre offsets agree (|Δ| < 0.01 m);
+    when they differ the offsets differ by exactly one lane width (± 0.1 m); control/target_lane_index, when present, is integer-valued in
+    the same range. A lane-index / offset sign or indexing error would move every LaneCompliance number — this names the writer on day one."""
+    fid, title, ref = "lane_index_contract", "GT lane indices and lane-centre offsets agree (target lane in range)", "T-CAP-MULTILANE-HIGHWAY Phase 0 (2026-11-08)"
+    si, ei, so, eo = _arr(f, GT_SEL_LANE_IDX), _arr(f, GT_EGO_LANE_IDX), _arr(f, GT_SEL_LANE_OFF), _arr(f, GT_EGO_LANE_OFF)
+    if si is None or ei is None or so is None or eo is None:
+        return _skip(fid, title, [k for k, a in ((GT_SEL_LANE_IDX, si), (GT_EGO_LANE_IDX, ei), (GT_SEL_LANE_OFF, so), (GT_EGO_LANE_OFF, eo)) if a is None], ref)
+    n = min(len(si), len(ei), len(so), len(eo)); si, ei, so, eo = si[:n], ei[:n], so[:n], eo[:n]
+    lane_count = int(np.nanmax(_arr(f, GT_LANE_COUNT))) if GT_LANE_COUNT in f else 2
+    try:
+        from tools.lane_compliance import lane_width_from_lines
+    except ImportError:  # pragma: no cover
+        from lane_compliance import lane_width_from_lines  # type: ignore
+    width = lane_width_from_lines(_arr(f, GT_LEFT_LINE) if GT_LEFT_LINE in f else None, _arr(f, GT_RIGHT_LINE) if GT_RIGHT_LINE in f else None)
+    fields = [GT_SEL_LANE_IDX, GT_EGO_LANE_IDX, GT_SEL_LANE_OFF, GT_EGO_LANE_OFF]
+    problems = []
+    for name, a in ((GT_SEL_LANE_IDX, si), (GT_EGO_LANE_IDX, ei)):
+        bad = np.isfinite(a) & ((a < 0) | (a >= lane_count) | (np.abs(a - np.round(a)) > 1e-6))
+        if bad.any():
+            problems.append(f"{name} outside [0, {lane_count}) or non-integer on {int(bad.sum())} frames")
+    same = np.isfinite(si) & np.isfinite(ei) & (np.round(si) == np.round(ei))
+    d = np.abs(so - eo)
+    if same.any() and np.nanmedian(d[same]) > 0.01:
+        problems.append(f"indices agree but centre offsets differ by {float(np.nanmedian(d[same])):.3f} m (median)")
+    diff = np.isfinite(si) & np.isfinite(ei) & (np.round(si) != np.round(ei))
+    if diff.any() and abs(float(np.nanmedian(d[diff])) - width) > 0.1:
+        problems.append(f"indices differ but centre offsets differ by {float(np.nanmedian(d[diff])):.2f} m, not one lane width {width:.2f}")
+    tgt = _arr(f, TARGET_LANE_IDX)
+    if tgt is not None:
+        fields.append(TARGET_LANE_IDX)
+        bad = np.isfinite(tgt) & ((tgt < 0) | (tgt >= lane_count) | (np.abs(tgt - np.round(tgt)) > 1e-6))
+        if bad.any():
+            problems.append(f"{TARGET_LANE_IDX} outside [0, {lane_count}) or non-integer on {int(bad.sum())} frames")
+    thr = f"indices in [0, {lane_count}); equal indices → equal offsets (< 0.01 m); different indices → offsets one lane width ({width:.2f} m) apart"
+    value = {"lane_count": lane_count, "lane_width_m": width, "frames_same_lane": int(same.sum()), "frames_diff_lane": int(diff.sum()),
+             "target_present": tgt is not None}
+    if problems:
+        return _finding(fid, title, "FAIL", "; ".join(problems) + " — fix the WRITER (GroundTruthReporter / AVBridge lane fields), never the consumer",
+                        value=value, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", f"{int(same.sum())} frames same lane, {int(diff.sum())} different; offsets consistent; "
+                    + ("target lane present and in range" if tgt is not None else "target lane not recorded yet (report-only LaneCompliance)"),
+                    value=value, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def check_snapshot_arm_keys(f: h5py.File) -> Dict[str, Any]:
     """Every config key that defines an A/B arm must be in the runtime snapshot, or the arm cannot be asserted."""
     fid, title, ref = "snapshot_arm_keys", "Runtime snapshot carries every experiment-arm key", "4e8b490 (2026-10-18); feedback_uncommitted_config_in_recording_snapshot"
@@ -661,7 +715,7 @@ def check_layer_arithmetic(summary: Optional[dict]) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_snapshot_arm_keys, check_field_health,
 ]
 
 

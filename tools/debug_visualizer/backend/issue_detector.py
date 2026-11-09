@@ -4155,6 +4155,38 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                 except Exception as _tyexc:  # report, never hide
                     logger.warning("tyre_limit_cycle detector failed: %r", _tyexc)
 
+            # ── LaneCompliance (T-CAP-MULTILANE-HIGHWAY Phase 0, 2026-11-08): unintended crossings + failed lane changes ────────
+            # Reads control/target_lane_index when present, else the configured ego lane — live on today's recordings like the OOL frames.
+            if 'ground_truth/selected_lane_cross_track_road_frame_at_car' in f and 'ground_truth/ego_lane_index' in f:
+                try:
+                    try:
+                        from tools.lane_compliance import compute_lane_compliance as _clc
+                    except ImportError:  # pragma: no cover
+                        from lane_compliance import compute_lane_compliance as _clc  # type: ignore
+                    _lane = _clc(f.filename)
+                    if isinstance(_lane, dict) and _lane.get("status") == "ok":
+                        for _x in _lane.get("unintended_crossings", []):
+                            issues.append({
+                                "frame": int(_x["frame"]), "end_frame": int(_x["end_frame"]),
+                                "type": "unintended_lane_crossing", "severity": "warning",
+                                "description": (f"Car left its target lane ({_lane['target_source']}) with no lane-change intent for "
+                                                f"{_x['end_frame'] - _x['frame'] + 1} frames (max {_x['max_excess_m']:.2f} m past the in-lane band). "
+                                                f"LaneCompliance (T-CAP-MULTILANE-HIGHWAY Phase 0)."),
+                                "fields": {"max_excess_m": float(_x["max_excess_m"]), "target_source": _lane["target_source"]},
+                                "root_cause": "lateral_tracking_excursion" if not _lane.get("scored") else "unintended_lane_departure",
+                            })
+                        for _c in _lane.get("lane_changes", []):
+                            if _c["outcome"] in ("failed", "aborted", "superseded"):
+                                issues.append({
+                                    "frame": int(_c["frame"]), "type": "lane_change_failed", "severity": "warning",
+                                    "description": (f"Lane change {_c['from']} → {_c['to']} at {_c['t_s']:.1f}s {_c['outcome']} "
+                                                    f"(T_max {6.0:.0f} s, hold 2 s). LaneCompliance."),
+                                    "fields": {"from": _c["from"], "to": _c["to"], "outcome": _c["outcome"]},
+                                    "root_cause": "lane_change_not_completed",
+                                })
+                except Exception as _lcexc:  # report, never hide
+                    logger.warning("lane_compliance detector failed: %r", _lcexc)
+
             # ── Inter-frame extrapolation issues ────────────────────────────────
             if 'control/interframe_active' in f:
                 if_active_raw = np.array(f['control/interframe_active'][:num_frames], dtype=float)

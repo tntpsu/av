@@ -266,6 +266,17 @@ PATTERNS = [
         "check": lambda m: bool(m.get("tyre_limit_cycle", False)),
     },
     {
+        "id": "lane_compliance_breach",
+        "name": "LaneCompliance — the car left its target lane without intent, or a lane change did not complete",
+        "severity": "safety",
+        "code_pointer": "tools/lane_compliance.py compute_lane_compliance (target = control/target_lane_index, else the ego lane); the behaviour layer (T-CAP-MULTILANE-HIGHWAY Phase 3) will own the target",
+        "config_lever": "none yet — Phase 0 defines the layer; the lane-change behaviour (behavior.lane_change.*) arrives in Phase 3",
+        "fix_hint": "An unintended crossing on a recording without a target-lane field is a lateral tracking excursion (see the Trajectory / Safety layers); "
+                    "once control/target_lane_index exists it is a lane-keeping breach, and a failed / aborted change is the behaviour layer's. "
+                    "Read analyze_drive_overall §29 'LANE COMPLIANCE'. T-CAP-MULTILANE-HIGHWAY.",
+        "check": lambda m: bool(m.get("lane_compliance_breach", False)),
+    },
+    {
         "id": "ctrl_throttle_surge",
         "name": "Throttle surge (rate > limit >5% frames)",
         "severity": "comfort",
@@ -1226,6 +1237,20 @@ class TriageEngine:
                 m["posted_limit_unbound"] = False
                 m["throttle_band_legacy"] = False
                 m["tyre_limit_cycle"] = False
+
+            # LaneCompliance (T-CAP-MULTILANE-HIGHWAY Phase 0, 2026-11-08): crossings / failed changes from the lane summary.
+            try:
+                try:
+                    from tools.lane_compliance import compute_lane_compliance as _clc
+                except ImportError:  # pragma: no cover
+                    from lane_compliance import compute_lane_compliance as _clc  # type: ignore
+                _lane = _clc(self.path)
+                m["lane_compliance"] = _lane
+                m["lane_compliance_breach"] = bool(isinstance(_lane, dict) and _lane.get("status") == "ok"
+                                                   and (_lane.get("n_unintended_crossings", 0) > 0 or _lane.get("n_failed", 0) + _lane.get("n_aborted", 0) > 0))
+            except Exception as _lane_err:
+                m["lane_compliance"] = {"status": f"error: {_lane_err!r}"[:120]}
+                m["lane_compliance_breach"] = False
 
             # Speed owner drift (T-SPEED-OWNER-CONSOLIDATION P2): only meaningful in unified_profile mode
             try:

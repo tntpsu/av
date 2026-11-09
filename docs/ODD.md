@@ -18,7 +18,7 @@ Defines where, when, and how this AV system is designed to operate.
 - **No intersections, no pedestrians**
 - **Simulation only** — Unity 6000.3 LTS environment (upgraded from 2021.3 LTS; see `project_unity6_shader_crash.md`)
 
-**Capability roadmap (2026-11-03, user decision):** lateral tracking is no longer the gap on any validated track (see Validated
+**Capability roadmap (2026-11-03, user decision; Phase 0 — the LaneCompliance scoring layer — done 2026-11-08, absent from scores until the behaviour layer records `control/target_lane_index`):** lateral tracking is no longer the gap on any validated track (see Validated
 Tracks); the next capability tier is **multi-lane highway with lane change** (needs multi-lane ground truth + a lane-selection /
 lane-change scoring layer designed BEFORE the behaviour code), then **object avoidance** (needs the same behaviour layer plus a
 second actor). Mixed traffic, intersections and pedestrians stay out of the ODD. Gated on two weeks of nightly suite-history

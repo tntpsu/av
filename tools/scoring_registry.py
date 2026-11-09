@@ -264,6 +264,35 @@ SPEED_COMPLIANCE_UNDER_RATIO: float    = 0.70    # a frame below this fraction o
 SPEED_COMPLIANCE_UNDER_FREE_PCT: float = 10.0    # % of eligible time under that ratio that is free
 SPEED_COMPLIANCE_UNDER_PENALTY_PER_PCT: float = 0.5
 SPEED_COMPLIANCE_UNDER_PENALTY_CAP: float = 40.0
+
+# ── LaneCompliance layer (T-CAP-MULTILANE-HIGHWAY Phase 0, 2026-11-08) ──────────────────────────────
+# The eighth layer, defined BEFORE the lane-change behaviour exists (the SpeedCompliance lesson): was the car in the lane
+# it was supposed to be in (control/target_lane_index, written by the behaviour layer from Phase 3), did each lane change
+# complete within LANE_CHANGE_T_MAX_S and hold LANE_CHANGE_HOLD_S, was it comfortable (lateral jerk on a uniform grid), did
+# the car ever leave its target lane without intent. ABSENT (seven-layer weights unchanged) on every recording without the
+# target-lane field — every existing recording scores identically; tools/lane_compliance.py reports what it WOULD score
+# with target = the configured ego lane. Targets from ROADMAP Phase 4 (success ≥ 95 %, time-in-target ≥ 95 %, jerk ≤ 6.0).
+LANE_COMPLIANCE_LAYER_ENABLED: bool    = True
+LANE_COMPLIANCE_WEIGHT: float          = 0.08    # the other seven layers scale by (1 − this), as SpeedCompliance did
+LANE_TARGET_FIELD: str                 = "control/target_lane_index"
+EGO_HALF_WIDTH_M: float                = 0.9     # the car's half-width: in-lane = |cross-track to the target centre| ≤ lane half-width − this
+LANE_TIME_IN_TARGET_FREE_FRAC: float   = 0.95    # fraction of eligible time in the target lane that is free
+LANE_TIME_IN_TARGET_PENALTY_PER_PCT: float = 2.0
+LANE_TIME_IN_TARGET_PENALTY_CAP: float = 60.0
+LANE_CHANGE_T_MAX_S: float             = 6.0     # a change not completed within this is failed
+LANE_CHANGE_HOLD_S: float              = 2.0     # success = in the target lane and held this long
+LANE_CHANGE_FAIL_PENALTY: float        = 15.0    # per failed / aborted change (soft-capped)
+LANE_CHANGE_FAIL_PENALTY_CAP: float    = 45.0
+LANE_CHANGE_LATERAL_ACCEL_P95_MAX: float = 1.5   # scored comfort term: lateral accel p95 during a change (10 Hz grid, 0.5 s smoothing);
+                                                 # a 3.6 m cosine change over 4 s peaks at 1.1 m/s² (A/2·(π/T)²); ISO 2631 comfort ≈ 1.5
+LANE_LATERAL_ACCEL_PENALTY_PER_MPS2: float = 10.0
+LANE_LATERAL_ACCEL_PENALTY_CAP: float  = 30.0
+LANE_CHANGE_LATERAL_JERK_P95_MAX: float = 6.0    # REPORT-ONLY until an IMU-grade lateral signal is recorded (Phase 1): a third derivative
+                                                 # of a 28 Hz sampled position with mm quantisation and clock jitter is noise (synthetic 3.6 m / 4 s
+                                                 # change: closed form 0.87 m/s³, measured 41 on the first attempt)
+LANE_UNINTENDED_CROSSING_PENALTY: float = 10.0   # per ≥ 3-frame excursion out of the target lane with the target unchanged
+LANE_UNINTENDED_CROSSING_PENALTY_CAP: float = 40.0
+LANE_CHANGE_MIN_GAP_M: float           = 8.0     # reserved: IDM s0 + one car; scored from every actor once Phase 1 records them
 # ACC engage/disengage toggling (the H8 Night-58 mechanism: 27 edges in 120 s via out_of_cone
 # dropouts). Measured over the whole run, not ACC-active frames — a dropout removes itself from the
 # active mask, which is exactly why no other term saw it. Healthy pool 0–1 edges/min; hunting runs

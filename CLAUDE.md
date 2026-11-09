@@ -328,6 +328,13 @@ snapshot arm keys, field health, layer == 100 − Σ deductions). Run `python3 t
 number from a recording; a FAIL names the writer to fix — never the consumer. When you add a signed field, a frame, a clock
 or a unit convention, add its agreement check to that module in the same commit (`tests/test_philviz_invariant_lint.py`).
 
+**LaneCompliance (2026-11-08, T-CAP-MULTILANE-HIGHWAY Phase 0):** an eighth layer (8 %, others × 0.92) scores time in the TARGET
+lane, lane-change success / abort, lateral accel during a change and unintended crossings against `control/target_lane_index` —
+a field no writer produces yet. The layer is ABSENT until the behaviour layer records it; every recording to date scores identically
+(`tests/test_lane_compliance.py::TestGoldens`), and analyze §29 prints the would-be score with target = the ego lane. Never compare
+an overall score across the day the field first appears. Lateral jerk is report-only (a third derivative of a 28 Hz position is
+noise); definitions in `docs/agent/metrics.md` §7b.
+
 | Metric | Target |
 |---|---|
 | Accel P95 | ≤ 3.0 m/s² |

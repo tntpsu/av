@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-08 (Longitudinal actuator contract, tyre — WheelCollider sub-steps, T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS; throttle side — Unity speed-prevention band off, T-UNITY-SPEED-PREVENTION-BAND; Posted speed limit — a per-station ceiling in the profile, T-LONG-POSTED-LIMIT-NOT-IN-TARGET; 11-07: Longitudinal outer speed loop — the cascade's missing layer, T-LONG-ARC-SPEED-SHORTFALL; 11-05: Longitudinal inner loop — one acceleration estimate, measured-jerk cap retired; 11-04: Longitudinal actuator contract — Unity brake as a deceleration request; 11-03: LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
+**Last updated:** 2026-11-08 (LaneCompliance — the eighth layer before the behaviour, T-CAP-MULTILANE-HIGHWAY Phase 0; Longitudinal actuator contract, tyre — WheelCollider sub-steps, T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS; throttle side — Unity speed-prevention band off, T-UNITY-SPEED-PREVENTION-BAND; Posted speed limit — a per-station ceiling in the profile, T-LONG-POSTED-LIMIT-NOT-IN-TARGET; 11-07: Longitudinal outer speed loop — the cascade's missing layer, T-LONG-ARC-SPEED-SHORTFALL; 11-05: Longitudinal inner loop — one acceleration estimate, measured-jerk cap retired; 11-04: Longitudinal actuator contract — Unity brake as a deceleration request; 11-03: LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
 
 ---
 
@@ -752,6 +752,19 @@ bypass it). Telemetry: `control/longitudinal_speed_loop_accel_mps2` (NaN in lega
 Contract: `invariant_lint.check_speed_hold_authority` (WARN), `tools/longitudinal_delivery.speed_hold_authority`.
 The planner stays a reference shaper: feedback lives in the controller; do not re-enable the planner's dormant
 `speed_error_gain` or lower `sync_speed_threshold` to "help" (two closing loops on one error = the proxy stack again).
+
+## LaneCompliance — the yardstick for lane change, built before the behaviour (2026-11-08, T-CAP-MULTILANE-HIGHWAY Phase 0)
+
+The eighth scoring layer exists before any lane-change code. Its reference is one integer per frame, `control/target_lane_index`,
+which the behaviour layer (Phase 3, MOBIL on the production IDM) will write; the trajectory layer (Phase 4) will move the reference
+lane centre to `lane_model.center_offset(target_lane_index)` along a time-parameterised profile; the controllers never learn about
+lanes. Until the field exists the layer is ABSENT (seven-layer weights unchanged — every recording to date scores identically, pinned
+by `tests/test_lane_compliance.py::TestGoldens`) and `tools/lane_compliance.py` reports what it would score with target = the
+configured ego lane (analyze §29, `summary["lane_compliance"]`). Geometry at the car from the GT lane index / centre-offset fields
+that already exist; lint `lane_index_contract` (FAIL-class) pins their agreement (equal indices → equal offsets; different → one lane
+width apart; target in range). Diagnostics: issues `unintended_lane_crossing` / `lane_change_failed`, triage `lane_compliance_breach`
+(safety), layer flag `outside_target_lane`. Definitions in metrics.md §7b. What Phase 1 must record for the layer to be complete:
+`ground_truth/lane_count`, `lane_width_m`, every actor's lane index (the gap term), and an IMU-grade lateral signal (the jerk term).
 
 ## Posted speed limit — a per-station ceiling in the profile (2026-11-08, T-LONG-POSTED-LIMIT-NOT-IN-TARGET)
 
