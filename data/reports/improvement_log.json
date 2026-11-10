@@ -952,5 +952,21 @@
     "prevention": "Every per-frame np.where() that substitutes a controller field for the scored series is a frame decision and goes through the scorer's resolvers; a growth/trend metric compares like with like (same segment, speed, curvature) and demeans before calling anything an amplitude; when a metric reads zero on the track where the symptom is loudest, suspect its mask before its threshold; measure the candidate on the recordings before writing it (23 here).",
     "detection_method": "manual \u2014 seven same-arm hill runs spanning Control 91.7\u2013100 on one deduction; per-window tables of the at-car, mpc_e_lat and steering series on 23 recordings; prototype of each candidate metric before the code",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-09",
+    "commit_summary": "b1338dc fix(lmpc): one actuator-augmented solver at every speed \u2014 the 9.0 m/s speed gate sat on hill's 8.86 m/s profile speed and let the entry braking pick the QP that drove each arc (T-LMPC-ARC-OSCILLATION-GROWTH-R100)",
+    "issue": "hill_highway Control scored 85\u2013100 run to run on one arm: a 0.5 Hz LMPC oscillation grew on some R100 arcs and not others. The MPCController dispatched between a kinematic and an actuator-augmented QP by speed with hysteresis (9.0 \u00b1 0.5 m/s); hill's 0.08 g profile speed on R100 is 8.86 m/s, inside the band, so whether an arc ran the kinematic solver (\u03ba-scheduled q_lat 1.9 \u2014 grew on 5 of 8 stretches) or the actuator solver (0 of 6, \u22120.08 m inside) was decided by a 0.2 m/s braking undershoot.",
+    "deduction_eliminated": "Control 'Oscillation Growth' \u22128\u2026\u221215 on ~half of hill's runs \u2192 0 on 7/7 ungated runs in both cadence regimes (A/B 20 Unity runs; highway/sweeping/mixed/hairpin/s_loop unchanged). Remaining: the actuator solver's \u22120.08 m inside arc offset under the nightly cadence (two-writer / lookahead-reference item).",
+    "tracks_affected": [
+      "hill_highway",
+      "sweeping_highway (Oct-5 golden, same mechanism on the pre-actuator kinematic solver)"
+    ],
+    "root_cause": "A binary speed gate between two controller STRUCTURES (2026-10-12, to keep the actuator FF offset off hill's then-6.6 m/s arcs) and the lateral-accel budget promotion that moved hill's arcs to 8.86 m/s landed the same day; nothing re-checked the threshold against the new profile speeds. Inside the hysteresis band the controller is a function of the entry transient, not the state. The solver state was not recorded, so the run-to-run band looked like controller variance for a month (10-18 filing: 'depends on where the run ends').",
+    "process_stage": "design",
+    "process_sub": "design/state-discretization",
+    "prevention": "Operating-point audit for every speed-thresholded switch whenever a speed owner or budget changes (list each track's profile speed \u221a(g\u00b79.81\u00b7R) and assert none sits inside a band \u2014 feedback_gate_band_on_operating_point); record state-machine state as a field (control/mpc_actuator_model_active landed); lint lmpc_solver_dispatch WARNs on in-band dwell / arc switches; prefer one model valid across the range over two structures.",
+    "detection_method": "analyze \u00a73 stationary stretch lines (T-METRIC-OSC-GROWTH-END-WINDOW) + MPCController dispatch reconstructed from vehicle/speed on 14 stretches, confirmed by the recorded QP solve time (0.31 vs 0.26 ms) and then by the recorded fields in the A/B",
+    "detection_delay_iterations": 2
   }
 ]
