@@ -9,7 +9,7 @@ import math
 import numpy as np
 import pytest
 
-from control.mpc_controller import MPCParams, MPCSolver
+from control.mpc_controller import MPCController, MPCParams, MPCSolver
 
 
 def _make_params(**overrides) -> MPCParams:
@@ -335,6 +335,34 @@ class TestActuatorSpeedGate:
         c = self._ctrl(mpc_actuator_speed_gate_mps=9.0)
         self._settle_one(c, 11.6); assert c._actuator_active is True
         c.reset(); assert c._actuator_active is False and c.solver is c._solver_kinematic
+
+
+class TestProductionIsUngated:
+    """T-LMPC-ARC-OSCILLATION-GROWTH-R100 (2026-11-09): the 9.0 m/s gate sat on hill's 8.86 m/s profile speed, so the entry braking
+    chose the QP structure per arc (kinematic grew on 5 of 8 stretches, actuator flat on 6 of 6). Production runs ONE actuator-augmented
+    solver; the legacy overlay restores the two-solver dispatch bit-exact."""
+
+    def test_production_config_runs_one_actuator_solver(self):
+        from av_stack.config import load_config
+        c = MPCController(load_config(None))
+        assert c.params.actuator_model_enabled and c.params.actuator_speed_gate_mps == 0.0
+        assert not getattr(c, "_actuator_gated", True)
+        assert c.solver._N > 0 and c.solver._nx == 4          # actuator-augmented QP (4 states)
+
+    def test_legacy_overlay_restores_the_two_solver_dispatch(self):
+        from av_stack.config import load_config
+        c = MPCController(load_config("config/exp_ab_lmpc_gate_9.yaml"))
+        assert c.params.actuator_speed_gate_mps == 9.0 and getattr(c, "_actuator_gated", False)
+        assert c._solver_kinematic._nx == 3 and c._solver_actuator._nx == 4
+
+    def test_result_reports_the_solver_structure_and_q_lat(self):
+        from av_stack.config import load_config
+        c = MPCController(load_config(None))
+        N = c.solver._N
+        res = c.compute_steering(e_lat=0.05, e_heading=0.0, current_speed=8.9, last_delta_norm=0.0, kappa_ref=0.01,
+                                 v_target=12.0, v_max=15.0, dt=0.05, kappa_horizon=np.full(N, 0.01))
+        assert res["actuator_model_active"] is True
+        assert 1.5 < res["q_lat_effective"] < 2.0            # κ 0.01 at 8.9 m/s: 150 κ-gain saturated, κv² 0.79 mid-fade
 
 
 class TestKappaTransitionWarmupTrigger:

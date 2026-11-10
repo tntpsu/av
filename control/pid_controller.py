@@ -6686,6 +6686,8 @@ class VehicleController:
             lateral_metadata['mpc_feasible'] = mpc_result.get('mpc_feasible', False)
             lateral_metadata['mpc_solve_time_ms'] = mpc_result.get('solve_time_ms', 0.0)
             lateral_metadata['mpc_r_steer_rate_effective'] = mpc_result.get('r_steer_rate_effective', 0.0)
+            lateral_metadata['mpc_actuator_model_active'] = bool(mpc_result.get('actuator_model_active', False))
+            lateral_metadata['mpc_q_lat_effective'] = float(mpc_result.get('q_lat_effective', 0.0))
             lateral_metadata['mpc_e_lat'] = mpc_result.get('e_lat_input', 0.0)
             # True when MPC e_lat ramp limiter clamped a frame-to-frame step (HDF5 diagnostic).
             lateral_metadata['mpc_elat_ramp_active'] = bool(

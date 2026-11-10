@@ -849,6 +849,8 @@ class ControlCommand:
     mpc_smith_e_heading_predicted: float = 0.0 # Smith-predicted e_heading fed to MPC
     mpc_delay_frames_used: int = 0             # Number of delay frames used in Smith predictor
     mpc_r_steer_rate_effective: float = 0.0   # Speed-scheduled r_steer_rate used by MPC QP
+    mpc_actuator_model_active: bool = False   # QP structure this frame: actuator-augmented (True) or kinematic (T-LMPC-ARC-OSCILLATION-GROWTH-R100)
+    mpc_q_lat_effective: float = 0.0          # κ/v-scheduled q_lat the QP ran with (mpc_q_lat × κ-gain × κv² fade)
     grade_compensation_active: float = 0.0     # 1.0 when grade compensation is active (|grade| > 0.001)
     effective_max_accel: float = 0.0          # Grade-adjusted max acceleration (m/s²)
     # Silent e_lat dropout detection: e_lat≈0 but perception NOT flagged stale.

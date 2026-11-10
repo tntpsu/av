@@ -2022,6 +2022,11 @@ class MPCController:
             'kappa_preview_used': bool(_preview_used),
             'kappa_preview_range': float(np.ptp(kappa_corrected_horizon)) if _preview_used else 0.0,
             'r_steer_rate_effective': result.get('r_steer_rate_effective', self.params.r_steer_rate),
+            # Which QP structure produced this command and the κ/v-scheduled lateral weight it ran with (T-LMPC-ARC-OSCILLATION-
+            # GROWTH-R100, 2026-11-09: both had to be reconstructed from speed on the 11-08 recordings). getattr: __new__ instances.
+            'actuator_model_active': bool(getattr(self, '_actuator_active', self.params.actuator_model_enabled))
+                                     if getattr(self, '_actuator_gated', False) else bool(self.params.actuator_model_enabled),
+            'q_lat_effective': float(result.get('q_lat_effective', getattr(getattr(self, 'solver', None), '_current_q_lat', self.params.q_lat))),
             'model_leff_m': float(result.get('model_leff_m', self.params.wheelbase_m)),
             'model_steer_gain_scale': float(result.get('model_steer_gain_scale', 1.0)),
             'leff_value': leff_result['leff_value'],

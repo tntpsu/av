@@ -101,6 +101,7 @@ ARM_KEYS = (
     "trajectory.mpc.mpc_curvature_sign",
     "trajectory.mpc.mpc_interframe_curvature_source",
     "trajectory.mpc.mpc_plant_gain_model",
+    "trajectory.mpc.mpc_actuator_speed_gate_mps",       # 2026-11-09: 0 = one actuator-augmented solver; 9.0 = legacy two-solver dispatch
     "control.regime.stanley_tight_curve_routing",
     "control.longitudinal.accel_tracking_measured_accel_source",
     "control.longitudinal.measured_jerk_cap_enabled",
@@ -756,10 +757,51 @@ def check_layer_arithmetic(summary: Optional[dict]) -> Dict[str, Any]:
                     value={"layers_checked": checked, "problems": problems}, threshold="|Δ| <= 0.01", motivated_by=ref)
 
 
+def check_lmpc_solver_dispatch(f: h5py.File) -> Dict[str, Any]:
+    """The LMPC's two-solver speed gate must not sit on the operating point (T-LMPC-ARC-OSCILLATION-GROWTH-R100, 2026-11-09).
+
+    With `mpc_actuator_speed_gate_mps` > 0 the controller dispatches between a kinematic and an actuator-augmented QP by speed with
+    hysteresis; a track whose profile speed sits inside the band runs whichever solver the entry transient left armed (hill R100 at
+    8.86 m/s inside 8.5–9.5: kinematic grew on 5 of 8 arcs, actuator flat on 6 of 6). WARN when LMPC frames dwell inside the band
+    (> 20 %) or the structure switches on an arc. SKIP with one solver (gate 0 or actuator off). Reads tools/lmpc_dispatch."""
+    fid, title, ref = "lmpc_solver_dispatch", "LMPC solver speed gate is not on the operating point", "T-LMPC-ARC-OSCILLATION-GROWTH-R100 (2026-11-09)"
+    try:
+        from tools.lmpc_dispatch import solver_dispatch, DWELL_WARN_FRACTION
+    except Exception as exc:  # pragma: no cover
+        return _finding(fid, title, "SKIP", f"helper unavailable: {exc!r}", motivated_by=ref)
+    if SPEED not in f or SNAPSHOT not in f:
+        return _skip(fid, title, [k for k in (SPEED, SNAPSHOT) if k not in f], ref)
+    d = solver_dispatch(f)
+    fields = [SPEED, "control/regime", "control/curvature_map_abs", "control/mpc_actuator_model_active"]
+    if not d["enabled"] or d["gate_mps"] <= 0.0:
+        return _finding(fid, title, "SKIP", "one solver (actuator model " + ("ungated" if d["enabled"] else "off") + ") — no dispatch to check",
+                        value={"source": d["source"], "gate_mps": d["gate_mps"]}, fields=fields, motivated_by=ref)
+    if not d["lmpc_mask"].any():
+        return _finding(fid, title, "SKIP", "no LINEAR_MPC frames", value={"source": d["source"]}, fields=fields, motivated_by=ref)
+    lo, hi = d["gate_mps"] - d["hysteresis_mps"], d["gate_mps"] + d["hysteresis_mps"]
+    value = {"source": d["source"], "gate_mps": d["gate_mps"], "band_mps": [lo, hi], "dwell_in_band_frac": round(d["dwell_in_band_frac"], 3),
+             "switches": int(d["switches"].size), "switches_on_arc": [int(i) for i in d["switches_on_arc"]],
+             "arc_speed_median_mps": None if not np.isfinite(d["arc_speed_median_mps"]) else round(d["arc_speed_median_mps"], 2),
+             "actuator_frac": round(float(d["actuator_active"][d["lmpc_mask"]].mean()), 3)}
+    thr = f"dwell <= {DWELL_WARN_FRACTION:.0%} of LMPC frames inside ({lo:.1f}, {hi:.1f}) m/s and no switch on an arc"
+    problems = []
+    if d["dwell_in_band_frac"] > DWELL_WARN_FRACTION:
+        problems.append(f"{d['dwell_in_band_frac']:.0%} of LMPC frames sit inside the gate band {lo:.1f}–{hi:.1f} m/s"
+                        + (f" (arc speed median {d['arc_speed_median_mps']:.2f})" if np.isfinite(d["arc_speed_median_mps"]) else ""))
+    if d["switches_on_arc"].size:
+        problems.append(f"{d['switches_on_arc'].size} solver switch(es) on an arc at frames {value['switches_on_arc'][:6]}")
+    if problems:
+        return _finding(fid, title, "WARN", "; ".join(problems) + f" — which QP drives the arc is the entry transient's choice ({d['source']}); "
+                        "ungate (mpc_actuator_speed_gate_mps 0) or move the operating point, never tune q_lat around it",
+                        value=value, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", f"gate {d['gate_mps']:.1f} m/s; {d['dwell_in_band_frac']:.0%} of LMPC frames in band, "
+                    f"{d['switches'].size} switch(es), none on an arc ({d['source']})", value=value, threshold=thr, fields=fields, motivated_by=ref)
+
+
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lmpc_solver_dispatch, check_snapshot_arm_keys, check_field_health,
 ]
 
 

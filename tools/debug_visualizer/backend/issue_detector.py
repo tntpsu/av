@@ -3467,6 +3467,28 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
             except Exception as _oexc:
                 logger.warning("lateral_oscillation_growth detector failed: %r", _oexc)
 
+            # 9c. LMPC SOLVER SWITCH ON AN ARC (T-LMPC-ARC-OSCILLATION-GROWTH-R100, 2026-11-09). The two-solver speed gate
+            # (kinematic / actuator-augmented QP, hysteresis) flipped the QP structure while the car was on an arc: on the
+            # 11-08 hill runs this is why some R100 arcs ran the kinematic solver (grew) and others the actuator one (flat).
+            try:
+                from tools.lmpc_dispatch import solver_dispatch as _solver_dispatch, ARC_KAPPA_MIN as _ARC_K
+                _disp = _solver_dispatch(f)
+                for _fi in _disp.get("switches_on_arc", []):
+                    _fi = int(_fi)
+                    _to = "actuator-augmented" if bool(_disp["actuator_active"][_fi]) else "kinematic"
+                    issues.append({
+                        "frame": _fi,
+                        "type": "lmpc_solver_switch_on_arc",
+                        "severity": "medium",
+                        "message": (
+                            f"LMPC QP structure switched to the {_to} solver on an arc (|kappa_map| >= {_ARC_K}) — speed gate "
+                            f"{_disp['gate_mps']:.1f} ± {_disp['hysteresis_mps']:.1f} m/s crossed; which solver drives this arc is the entry "
+                            f"transient's choice ({_disp['source']}). Not a tuning item: ungate or move the operating point."
+                        ),
+                    })
+            except Exception as _dexc:
+                logger.warning("lmpc_solver_switch_on_arc detector failed: %r", _dexc)
+
             # 10. GT BOUNDARY SANITY (Step 3D)
             # Unity GroundTruthReporter can produce corrupt boundary values (5000+ m).
             # Flag frames where GT boundaries are implausible.

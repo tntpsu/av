@@ -66,6 +66,7 @@ class LayerHealthAnalyzer:
         self._speed_owner_mode: Optional[str] = None   # read once per file in compute()
         self._frames: Optional[dict] = None            # scorer frame/clock resolution, set in compute()
         self._osc_growth_mask: Optional[np.ndarray] = None   # frames inside a GROWING stationary stretch (scorer's metric)
+        self._lmpc_in_band_mask: Optional[np.ndarray] = None  # LMPC frames inside the two-solver speed gate's hysteresis band
 
     def compute(self) -> dict:
         """
@@ -81,6 +82,12 @@ class LayerHealthAnalyzer:
             # table once and flag the frames inside a growing stretch; the score itself is not moved per frame.
             try:
                 self._osc_growth_mask = oscillation_growth_frame_mask(scored_oscillation_growth(f, self._frames), n_frames)
+                try:
+                    from tools.lmpc_dispatch import solver_dispatch as _solver_dispatch
+                    _disp = _solver_dispatch(f)
+                    self._lmpc_in_band_mask = np.asarray(_disp["in_band"], dtype=bool) if _disp["n_frames"] == n_frames else None
+                except Exception:
+                    self._lmpc_in_band_mask = None
             except Exception:
                 self._osc_growth_mask = None
             has_acc = "vehicle/acc_active" in f
@@ -295,6 +302,9 @@ class LayerHealthAnalyzer:
         # Inside a stationary stretch whose oscillation envelope is growing (the Control 'Oscillation Growth' deduction).
         if self._osc_growth_mask is not None and i < len(self._osc_growth_mask) and bool(self._osc_growth_mask[i]):
             flags.append("oscillation_growth_stretch")
+        # LMPC frame inside the two-solver speed gate's hysteresis band (flag only — T-LMPC-ARC-OSCILLATION-GROWTH-R100).
+        if self._lmpc_in_band_mask is not None and i < len(self._lmpc_in_band_mask) and bool(self._lmpc_in_band_mask[i]):
+            flags.append("lmpc_gate_band")
 
         # Steering jerk limiter active (weight 0.10)
         steer_jerk_active = bool(self._scalar(f, "control/steering_jerk_limited_active",

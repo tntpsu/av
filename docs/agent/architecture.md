@@ -390,15 +390,20 @@ Golden recordings (all 5 registered in `tests/fixtures/golden_recordings.json`):
 
 1. **`--track-yaml` is mandatory.** Without it the vehicle falls through the road (315,000N impulse crash).
 2. **MPC q_lat operating-point sensitivity:** q_lat=10.0 (base) works on highway (κ≈0.003) but causes hunting on moderate curves (κ=0.007). Highway and mixed_radius overlays use q_lat=0.5. s_loop MPC never activates so q_lat is irrelevant for s_loop.
-**Speed-gated actuator-lag model (2026-10-12, T-LATERAL-LMPC-SPEED-MARGIN).** In the LINEAR_MPC regime the
-controller can run an actuator-augmented QP (4-state: adds the first-order steering actuator, tau 0.25 s) that
-fixes the high-speed loop margin (the 0.4-0.5 Hz mode crosses unity gain between 9.8 and 11.6 m/s). Because the
-augmented feedforward carries a curvature-scaled steady offset that only costs tight LOW-speed curves,
-`MPCController` holds TWO solvers (kinematic + actuator-augmented) and dispatches per frame by speed with
-hysteresis: actuator above `mpc_actuator_speed_gate_mps` (9.0), kinematic below. The QP structure is fixed per
-solver (no per-frame rebuild). `mpc_curvature_sign: -1.0` (2026-10-11) feeds the solver its own curvature
-convention in both the camera-frame and inter-frame writers. Kill-switches: `mpc_actuator_model_enabled`,
-`mpc_actuator_speed_gate_mps: 0` (ungated).
+**Actuator-lag model, UNGATED since 2026-11-09 (T-LATERAL-LMPC-SPEED-MARGIN 2026-10-12 → T-LMPC-ARC-OSCILLATION-GROWTH-R100).** In the
+LINEAR_MPC regime the controller runs the actuator-augmented QP (4-state: adds the first-order steering actuator, tau 0.25 s) on every frame
+(`mpc_actuator_speed_gate_mps: 0`). It fixes the high-speed loop margin (the 0.4–0.5 Hz mode crosses unity gain between 9.8 and 11.6 m/s).
+History: because the augmented feedforward carried a curvature-scaled steady offset on hill's then-6.6 m/s R100 arcs, 2026-10-12 gated it by
+speed (actuator above 9.0 m/s, kinematic below, hysteresis 0.5, two solvers, `MPCController.compute_steering` dispatch) — and the 0.08 g budget
+promoted the same day moved hill's arcs to 8.86 m/s, INSIDE the band. Which solver drove an arc then depended on whether the entry braking
+touched 8.5 m/s: on the seven 2026-11-08 hill runs (14 arc stretches) the kinematic solver at the κ-scheduled q_lat 1.9 grew a 0.5 Hz
+oscillation on 5 of 8 stretches (the Control "Oscillation Growth" band 92–100), the actuator solver on 0 of 6 while holding −0.08 m inside
+(the two-writer / lookahead-reference offset, T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3). The QP structure is fixed per solver (no per-frame
+rebuild). `mpc_curvature_sign: -1.0` (2026-10-11) feeds the solver its own curvature convention in both the camera-frame and inter-frame
+writers. Kill-switches: `mpc_actuator_model_enabled`, `mpc_actuator_speed_gate_mps: 9.0` (the legacy two-solver dispatch, bit-exact;
+A/B overlay `config/exp_ab_lmpc_gate_9.yaml`). Per-frame state is recorded: `control/mpc_actuator_model_active`, `control/mpc_q_lat_effective`
+(`tools/lmpc_dispatch.py` reconstructs both from speed on older files). A speed-thresholded switch between two controller STRUCTURES must be
+re-checked against every track's profile speed whenever a speed owner moves them (lint `lmpc_solver_dispatch`).
 
 3. **Regime mask in analysis scripts:** `mpc_mask = regime >= 0.5` (not `>= 1.5`). Regime encoding: 0=PP, 1=LINEAR_MPC, 2=NONLINEAR_MPC. Using `>= 1.5` silently drops all current MPC frames.
 4. **Curvature undercall is fundamental, not a training bug.** Camera lane polynomials see κ≈0.52× actual on R15. This is geometric — second-derivative amplification of noise. Map curvature is the correct source; do not attempt to fix via retraining.
@@ -587,7 +592,15 @@ forward-simulation and both feedforward paths, with `K_us = m/L·(lr/Cf − lf/C
 (recorder plumbing is Phase C, not landed). **Why OFF:** the Phase 0.5 margin gate failed — `tools/analyze/
 lmpc_closed_loop_oracle.py` shows the corrected model raises the loop gain ×1.6–2.1 at the recorded rate limits
 (0.044–0.08) and today's `q_lat` / `r_steer` were tuned around the wrong model (journal #70). Enable only after
-T-LMPC-LOOP-DESIGN-CORRECT-MODEL re-derives the weights for the correct model and passes the oracle gate. Tests:
+T-LMPC-LOOP-DESIGN-CORRECT-MODEL re-derives the weights for the correct model and passes the oracle gate. **2026-11-09:** that
+straight-line oracle drives `MPCSolver` directly (so its "production" row has always been the actuator solver, and its κ path was never
+exercised); `tools/lmpc_loop_oracle.py` closes the loop through the production controller with BOTH writers on an arc, and on the 11-08
+plant it does NOT reproduce the recordings (sensitivity 2.6–3.7× vs 1.4–1.7×; R100 steady offsets depend on the inter-frame hold fraction,
+which drifts in Unity) — the two-writer loop's margin and steady state are certified in Unity, in both cadence regimes, until an oracle
+passes `--acceptance`. The 11-08 chain measurement that matters for item 3: on R100 at 8.9 the camera-frame LMPC steers to a lookahead
+error of +0.06…+0.13 m that is pure geometry (−½Ld²κ) while the inter-frame writer steers to the at-car error ≈ 0, so the two commands
+differ by 40 % at steady state and the actuator receives both, time-multiplexed; `mpc_actuator_gain_ratio` 0.78 is wheel ÷ camera command
+and bundles that dilution (the actuator's DC gain is 1.0: wheel/desired 1.03–1.07). Tests:
 `tests/test_mpc_plant_gain_model.py` (K_us derivation, L_eff, steady state per mode, legacy bit-exact, `__new__` guards).
 Memory: `feedback_mpc_steady_state_is_the_model`.
 

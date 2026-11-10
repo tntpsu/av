@@ -1,0 +1,6 @@
+# A/B arm overlay — T-LMPC-ARC-OSCILLATION-GROWTH-R100 (2026-11-09): the LEGACY two-solver dispatch (actuator-augmented QP
+# above 9.0 m/s ± 0.5 hysteresis, kinematic below) for the A side of the ungating A/B. Base config is the B side (gate 0.0).
+# Assert the arm from the snapshot: trajectory.mpc.mpc_actuator_speed_gate_mps (invariant_lint.ARM_KEYS). Not a scenario overlay.
+trajectory:
+  mpc:
+    mpc_actuator_speed_gate_mps: 9.0

@@ -39,6 +39,7 @@ from backend.triage_engine import PATTERNS, TriageEngine  # noqa: E402
 GOLDEN_MANIFEST_PATH = REPO_ROOT / "tests" / "fixtures" / "golden_recordings.json"
 STANLEY_ARM_KEY = "control.regime.stanley_tight_curve_routing"
 INNER_LOOP_ARM_KEYS = {"control.longitudinal.accel_tracking_measured_accel_source", "control.longitudinal.measured_jerk_cap_enabled"}
+ACTUATOR_GATE_ARM_KEY = "trajectory.mpc.mpc_actuator_speed_gate_mps"   # 2026-11-09: in every snapshot since 2026-10-12; goldens before that lack it
 SPEED_LOOP_ARM_KEY = "control.longitudinal.speed_loop_mode"     # T-LONG-ARC-SPEED-SHORTFALL, exists since 2026-11-07 evening
 POSTED_LIMIT_ARM_KEY = "trajectory.velocity_profiler.posted_limit_ceiling"   # T-LONG-POSTED-LIMIT-NOT-IN-TARGET, exists since 2026-11-08
 EXPERIMENT_ARM_KEY = il.EXPERIMENT_ARM_KEY                                   # T-LINT-INJECTION-ARM, exists since 2026-11-09
@@ -158,7 +159,7 @@ def test_fresh_recordings_have_no_contract_failures() -> None:
         # The outer speed-loop arm key (T-LONG-ARC-SPEED-SHORTFALL) exists since 2026-11-07 evening; older recordings lack it.
         # The posted-limit arm key (T-LONG-POSTED-LIMIT-NOT-IN-TARGET) exists since 2026-11-08; older recordings lack it.
         # The experiment arm key (T-LINT-INJECTION-ARM) exists since 2026-11-09; older recordings lack it.
-        assert missing <= {STANLEY_ARM_KEY, SPEED_LOOP_ARM_KEY, POSTED_LIMIT_ARM_KEY, EXPERIMENT_ARM_KEY} | INNER_LOOP_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
+        assert missing <= {STANLEY_ARM_KEY, SPEED_LOOP_ARM_KEY, POSTED_LIMIT_ARM_KEY, EXPERIMENT_ARM_KEY, ACTUATOR_GATE_ARM_KEY} | INNER_LOOP_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
 
 
 # ── synthetic tier ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -192,7 +193,7 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
     cfg = {"trajectory": {"speed_owner_mode": "unified_profile", "lateral_accel_budget_g": 0.08,
                           "velocity_profiler": {"posted_limit_ceiling": True},
                           "mpc": {"mpc_curvature_sign": -1.0, "mpc_interframe_curvature_source": "map_signed",
-                                  "mpc_plant_gain_model": "kinematic"}},
+                                  "mpc_plant_gain_model": "kinematic", "mpc_actuator_speed_gate_mps": 0.0}},
            "control": {"regime": {"stanley_tight_curve_routing": True},
                        "longitudinal": {"accel_tracking_measured_accel_source": "same_filter", "measured_jerk_cap_enabled": False,
                                         "speed_loop_mode": "closed_pi"}}}

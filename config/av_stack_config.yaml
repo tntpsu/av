@@ -1026,7 +1026,13 @@ trajectory:
     mpc_interframe_curvature_source: map_signed   # PROMOTED 2026-10-17 (journal #61, valid snapshot-verified A/B: mixed 96.2->98.8) | gt_current = legacy (unsigned GT curvature)
     mpc_actuator_model_enabled: true
     mpc_actuator_tau_s: 0.25
-    mpc_actuator_speed_gate_mps: 9.0       # >0 = actuator model active only above this speed (two-solver dispatch, hysteresis 0.5); 0 = ungated. Targets the high-speed margin without the low-speed curve offset (T-LATERAL-LMPC-SPEED-MARGIN 2026-10-12)
+    # 2026-11-09 (T-LMPC-ARC-OSCILLATION-GROWTH-R100): UNGATED. The 9.0 gate (2026-10-12) kept the actuator-augmented QP off hill's
+    # then-6.6 m/s R100 arcs; the 0.08 g budget promoted the same day moved those arcs to 8.86 m/s — INSIDE the gate's 8.5–9.5 hysteresis
+    # band — so which solver drove an arc was decided by whether the entry braking touched 8.5. Seven 11-08 hill runs, 14 arc stretches:
+    # kinematic solver (κ-scheduled q_lat 1.9) grew a 0.5 Hz oscillation on 5 of 8, the actuator solver on 0 of 6 (steady −0.08 m inside
+    # on hill's arcs — the two-writer/reference item of T-LMPC-LOOP-DESIGN-CORRECT-MODEL, not this gate). 9.0 = kill-switch (two-solver
+    # dispatch, bit-exact). The actuator is a property of the car at every speed, not of being above 9 m/s.
+    mpc_actuator_speed_gate_mps: 0.0       # >0 = actuator model active only above this speed (two-solver dispatch, hysteresis 0.5); 0 = ungated (PROMOTED 2026-11-09; 9.0 = legacy gate, T-LATERAL-LMPC-SPEED-MARGIN 2026-10-12)
     mpc_actuator_speed_gate_hysteresis_mps: 0.5
     mpc_actuator_gain_ratio: 0.78          # identified 2026-10-11: actuator settles at 0.65-0.85 of cmd*max_steer (inert while the model is off)
     mpc_actuator_q_lat: 0.0                # 0 = use q_lat; 4.0 restored the kinematic static response in replay but left the lane on the R200 reproducer (2026-10-11)

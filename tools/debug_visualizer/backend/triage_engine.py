@@ -312,6 +312,21 @@ PATTERNS = [
         "check": lambda m: m.get("osc_slope", -1) > OSCILLATION_AMPLITUDE_GROWTH_THRESHOLD_MPS,
     },
     {
+        "id": "lmpc_gate_at_operating_speed",
+        "name": "LMPC two-solver speed gate sits on the operating point",
+        "severity": "instability",
+        "code_pointer": "control/mpc_controller.py:MPCController.compute_steering — actuator_speed_gate dispatch (hysteresis)",
+        "config_lever": "trajectory.mpc.mpc_actuator_speed_gate_mps (0 = one actuator-augmented solver) — never mpc_q_lat / kappa_gain",
+        "fix_hint": (
+            "LMPC frames dwell inside the gate's hysteresis band (lmpc_gate_dwell_frac) or the QP structure switched on an arc "
+            "(lmpc_switches_on_arc): the kinematic or the actuator-augmented solver drives the arc depending on the entry "
+            "braking, not on design. 2026-11-08 hill R100 at 8.86 m/s inside 8.5–9.5: kinematic grew a 0.5 Hz oscillation on "
+            "5 of 8 arcs, actuator flat on 6 of 6 (−0.08 m inside). Ungated 2026-11-09 (T-LMPC-ARC-OSCILLATION-GROWTH-R100); "
+            "the inside offset is T-LMPC-LOOP-DESIGN-CORRECT-MODEL's two-writer / reference item."
+        ),
+        "check": lambda m: m.get("lmpc_gate_mps", 0.0) > 0.0 and (m.get("lmpc_gate_dwell_frac", 0.0) > 0.20 or m.get("lmpc_switches_on_arc", 0) > 0),
+    },
+    {
         "id": "recovery_signal_disagreement",
         "name": "Recovery term driven by at-car despite low lateral RMSE",
         "severity": "instability",
@@ -1321,6 +1336,17 @@ class TriageEngine:
                 m["osc_growth_windows"] = _osc["oscillation_growth_windows"]
                 m["osc_growth_measurable"] = bool(_osc["oscillation_growth_measurable"])
                 m["osc_stretches"] = [st for st in _osc["oscillation_stretches"] if st.get("growing")]
+                # LMPC solver dispatch (T-LMPC-ARC-OSCILLATION-GROWTH-R100): gate band dwell and switches on arcs.
+                try:
+                    from tools.lmpc_dispatch import solver_dispatch as _solver_dispatch
+                    _disp = _solver_dispatch(f)
+                    m["lmpc_gate_mps"] = float(_disp["gate_mps"]) if _disp["enabled"] else 0.0
+                    m["lmpc_gate_dwell_frac"] = float(_disp["dwell_in_band_frac"])
+                    m["lmpc_switches_on_arc"] = int(len(_disp["switches_on_arc"]))
+                    m["lmpc_dispatch_source"] = _disp["source"]
+                    m["lmpc_arc_speed_median_mps"] = float(_disp["arc_speed_median_mps"])
+                except Exception as _dexc:
+                    logger.debug("lmpc dispatch metrics unavailable: %r", _dexc)
                 m["osc_zero_crossing_rate_hz"] = float(_osc["oscillation_zero_crossing_rate_hz"])
             max_accel, max_decel = _load_longitudinal_limits()
             m["commanded_jerk_p95"] = _compute_commanded_jerk_p95(

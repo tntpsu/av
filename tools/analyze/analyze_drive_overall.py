@@ -1408,14 +1408,38 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
             f"{control_smoothness.get('oscillation_stationary_windows_count', 0)} windows, {len(_stretches)} stretches"
             f"{'' if control_smoothness.get('oscillation_growth_measurable') else ' — NOT MEASURABLE: no stretch of >= 5 windows'})"
         )
+        # Which LMPC QP structure drove each stretch (T-LMPC-ARC-OSCILLATION-GROWTH-R100): recorded since 2026-11-09, reconstructed
+        # from speed and the snapshot's speed gate before — the 11-08 hill growers were all kinematic-solver arcs.
+        _disp = None
+        try:
+            import h5py as _h5
+            from tools.lmpc_dispatch import solver_dispatch as _solver_dispatch, solver_label as _solver_label
+            with _h5.File(recording_path, 'r') as _fd:
+                _disp = _solver_dispatch(_fd)
+        except Exception:
+            _disp = None
         for _st in _stretches:
             _k = _st.get('kappa') or 0.0
             _v = _st.get('speed_mps')
+            _solver = ''
+            if _disp is not None and _disp.get('enabled') and 'frame_start' in _st and 'frame_end' in _st:
+                _solver = f"  solver={_solver_label(_disp, int(_st['frame_start']), int(_st['frame_end']))}"
             print(
                 f"     {_st['t0_s']:5.1f}–{_st['t1_s']:5.1f} s  κ {_k:.4f}{'' if _k < 1e-4 else f' (R{1.0/_k:.0f})'}"
                 f"{'' if _v is None else f'  v {_v:4.1f} m/s'}  {_st['n_windows']:2d} win  "
                 f"rms {_st['rms_start_m']:.3f}→{_st['rms_end_m']:.3f} m  slope {_st['slope_mps']*1000:+.2f} mm/s  "
-                f"ρ {_st['rho']:+.2f}  {'GROWING' if _st['growing'] else ('short' if not _st['scorable'] else 'stable')}"
+                f"ρ {_st['rho']:+.2f}  {'GROWING' if _st['growing'] else ('short' if not _st['scorable'] else 'stable')}{_solver}"
+            )
+        if _disp is not None and _disp.get('enabled'):
+            _gate = _disp['gate_mps']
+            _lm = _disp['lmpc_mask']
+            _af = float(_disp['actuator_active'][_lm].mean()) if _lm.any() else float('nan')
+            print(
+                "   LMPC solver dispatch: "
+                + (f"one actuator-augmented solver (gate 0)" if _gate <= 0 else
+                   f"gate {_gate:.1f} ± {_disp['hysteresis_mps']:.1f} m/s — {_disp['dwell_in_band_frac']*100:.0f}% of LMPC frames inside the band, "
+                   f"{_af*100:.0f}% on the actuator solver, {len(_disp['switches'])} switch(es), {len(_disp['switches_on_arc'])} on arcs")
+                + f"  [{_disp['source']}]"
             )
     if control_smoothness.get('oscillation_curve_suppressed'):
         curve_frac = control_smoothness.get('oscillation_curve_fraction', 0.0)
@@ -3229,6 +3253,27 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
 
                 print("26. MODEL-PLANT COMPARISON")
                 print("-" * 80)
+                # LMPC QP structure per frame (T-LMPC-ARC-OSCILLATION-GROWTH-R100, 2026-11-09): the two-solver speed gate must not
+                # sit on the operating point; the arc that grew ran whichever solver the entry braking left armed.
+                try:
+                    from tools.lmpc_dispatch import solver_dispatch as _solver_dispatch
+                    _dsp = _solver_dispatch(f)
+                    if _dsp.get('enabled'):
+                        _lmm = _dsp['lmpc_mask']
+                        _afr = float(_dsp['actuator_active'][_lmm].mean()) if _lmm.any() else float('nan')
+                        if _dsp['gate_mps'] <= 0:
+                            print(f"   LMPC solver: one actuator-augmented QP on every LMPC frame (speed gate 0)  [{_dsp['source']}]")
+                        else:
+                            print(f"   LMPC solver dispatch: gate {_dsp['gate_mps']:.1f} ± {_dsp['hysteresis_mps']:.1f} m/s — "
+                                  f"{_afr*100:.0f}% of LMPC frames on the actuator QP, {_dsp['dwell_in_band_frac']*100:.0f}% inside the band, "
+                                  f"{len(_dsp['switches'])} switch(es) ({len(_dsp['switches_on_arc'])} on arcs)"
+                                  + (f", arc speed median {_dsp['arc_speed_median_mps']:.2f} m/s" if np.isfinite(_dsp['arc_speed_median_mps']) else '')
+                                  + f"  [{_dsp['source']}]"
+                                  + ("  ← operating point INSIDE the gate band: the entry transient picks the QP (lint lmpc_solver_dispatch)" if _dsp['dwell_in_band_frac'] > 0.2 or len(_dsp['switches_on_arc']) else ''))
+                    else:
+                        print("   LMPC solver: kinematic QP (actuator model off)")
+                except Exception as _dexc:
+                    print(f"   LMPC solver dispatch: unavailable ({_dexc!r})")
 
                 if _mpc_frames < 10:
                     print(f"   MPC active {_mpc_frames} frames — insufficient for comparison")

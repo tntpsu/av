@@ -100,6 +100,18 @@ work on a missing `TESTS.md`.
   the Phase 0.5 oracle gate failed at the recorded rate limit (0.044–0.08; journal #70) because today's q_lat/r_steer were tuned
   around the wrong model. Enable only after T-LMPC-LOOP-DESIGN-CORRECT-MODEL passes its oracle gate. In a 2DOF MPC the steady
   state is the model's, not the feedforward's — see `tests/test_mpc_plant_gain_model.py`.
+- **LMPC actuator-lag model UNGATED (PROMOTED 2026-11-09, T-LMPC-ARC-OSCILLATION-GROWTH-R100):** `trajectory.mpc.mpc_actuator_speed_gate_mps: 0.0` —
+  ONE actuator-augmented QP at every speed. The 10-12 gate (actuator above 9.0 ± 0.5 m/s, kinematic below) landed the same day the 0.08 g budget put
+  hill's R100 arcs at 8.86 m/s — inside the band — so the QP that drove an arc was the entry braking's choice: on the 11-08 runs the kinematic solver
+  (κ-scheduled q_lat 1.9) grew a 0.5 Hz oscillation on 5 of 8 arcs (Control 85–100 run to run), the actuator solver on 0 of 6. A/B 20 runs in both
+  cadence regimes: ungated hill Control 100 ×7, no regression elsewhere. `9.0` = kill-switch (two-solver dispatch; overlay
+  `config/exp_ab_lmpc_gate_9.yaml`). Per-frame solver state is recorded (`control/mpc_actuator_model_active`, `control/mpc_q_lat_effective`); lint
+  `lmpc_solver_dispatch` WARNs when LMPC frames dwell inside any gate band or the structure switches on an arc. Known cost: the actuator solver holds
+  hill's arcs −0.08 m inside under the nightly cadence (0 … −0.045 awake) — the camera-frame writer steers to the lookahead `mpc_e_lat` (+0.06 … +0.13 m
+  of −½Ld²κ geometry) while the inter-frame writer steers to the at-car error, two commands ~40 % apart into one actuator; `mpc_actuator_gain_ratio`
+  0.78 is that dilution (wheel ÷ camera command; the actuator's DC gain is 1.0), NOT a tuning knob — T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3. A speed
+  threshold between two controller structures must be re-checked against every track's profile speed whenever a speed owner moves
+  (`feedback_gate_band_on_operating_point`).
 - **Tight-curve lateral (PROMOTED 2026-10-16, option B):** classical Stanley takes PP's slot on map κ ≥ 0.015 at all speeds ≤ 20 m/s
   (`control.regime.stanley_tight_curve_routing`); its law fixes live under `control.lateral.stanley_*` (source-aware
   sign, `radians` units, `gt_path_tangent` heading, `map_horizon` FF with 0.35 s lag-preview, `radians_speed_map` steer-command interface fed by
@@ -348,7 +360,7 @@ straight of the run (launch ramp, arc exits and a later straight all read as "gr
 end-of-run arc phase, mixed's −3…−7 was 18 launch windows vs one later window) and was blind to the growing 0.5 Hz LMPC
 oscillation on sweeping's κ 0.0033 arc (golden Control 100 → 85, truthfully) and hill's R100 arcs at 8.9 m/s (164254: 0 → −8.2).
 Never compare a Control oscillation-growth number across 2026-11-09; read analyze §3's per-stretch lines (`GROWING` names
-t0–t1, κ, v, rms start → end, ρ) before attributing a Control delta — a growing arc is T-LMPC-ARC-OSCILLATION-GROWTH-R100
+t0–t1, κ, v, rms start → end, ρ) before attributing a Control delta — a growing arc was T-LMPC-ARC-OSCILLATION-GROWTH-R100 (the LMPC two-solver speed gate on hill's 8.86 m/s profile speed — UNGATED 2026-11-09; read analyze §3's `solver=` token)
 (LMPC speed margin / cadence regime), not a tuning item. PhilViz triage `osc_slope`, issue `lateral_oscillation_growth` and the
 layer-health flag read the same function (`scoring_frames.oscillation_growth`). Sweeping's baseline re-frozen 98.5 → 96.4.
 
