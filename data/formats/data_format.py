@@ -851,6 +851,8 @@ class ControlCommand:
     mpc_r_steer_rate_effective: float = 0.0   # Speed-scheduled r_steer_rate used by MPC QP
     mpc_actuator_model_active: bool = False   # QP structure this frame: actuator-augmented (True) or kinematic (T-LMPC-ARC-OSCILLATION-GROWTH-R100)
     mpc_q_lat_effective: float = 0.0          # κ/v-scheduled q_lat the QP ran with (mpc_q_lat × κ-gain × κv² fade)
+    mpc_preview_ld_m: float = 0.0             # Ld of the lookahead-augmented cost, ONE value for both writers (0 = cost off; T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3)
+    interframe_steering_sent: float = float('nan')  # the inter-frame writer's LAST command this cycle (NaN = did not fire); the camera writer's is `steering`
     grade_compensation_active: float = 0.0     # 1.0 when grade compensation is active (|grade| > 0.001)
     effective_max_accel: float = 0.0          # Grade-adjusted max acceleration (m/s²)
     # Silent e_lat dropout detection: e_lat≈0 but perception NOT flagged stale.

@@ -170,6 +170,10 @@ class UnityFramePlant:
             'gt_cross_track_control_source_code': 'road_frame_at_car',
             'gt_cross_track_source_code': 'road_frame_at_car',
             'gt_heading_error_rad': heading_err_right,
+            # 2026-11-10: the ONE preview distance of the lookahead-augmented cost (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3). The
+            # harness hands the planner Ld the same 6.0 m so `planner` and `gt_lookahead` sources coincide offline.
+            'gt_lookahead_distance_m': GT_LOOKAHEAD_M,
+            'reference_lookahead_active': GT_LOOKAHEAD_M,
         }
         current_state = {
             'heading': self.theta,
@@ -197,6 +201,11 @@ class UnityFramePlant:
 # ---------------------------------------------------------------------------
 # Production controller driver
 # ---------------------------------------------------------------------------
+
+LEGACY_REFERENCE = dict(mpc_e_lat_reference_mode='lookahead_gt_legacy', mpc_lookahead_cost_enabled=False)   # the camera writer of every A/B before 2026-11-10
+ONE_REFERENCE = dict(mpc_e_lat_reference_mode='at_car_gt_legacy', mpc_lookahead_cost_enabled=False)        # C1 (2026-11-10): at-car for both writers, measured in Unity, not promoted
+ONE_REFERENCE_COST = dict(mpc_e_lat_reference_mode='at_car_gt_legacy', mpc_lookahead_cost_enabled=True)    # C2 (2026-11-10): + explicit preview cost — collapsed the DC gain on e_car
+
 
 def _production_cfg(**mpc_overrides) -> dict:
     """Production controller for the SIGN / reference / warm-up contract, which is the kinematic plant. The
@@ -276,7 +285,7 @@ PERCEPTION_NOISE_HEADING = 0.022  # rad, 1σ
 
 def run_closed_loop_interframe(kappa: float, speed: float, n_camera: int = 220, d0_right: float = 0.0,
                                cfg: Optional[dict] = None, noise: bool = True,
-                               seed: int = 0, interframe_curvature: str = 'signed') -> Dict[str, np.ndarray]:
+                               seed: int = 0, interframe_curvature: str = 'signed', writers: int = 2) -> Dict[str, np.ndarray]:
     """Drive the production VehicleController with BOTH writers around Path(kappa). One camera-frame
     compute_control per 0.05 s and one compute_interframe_steering on the 0.025 s half-tick, plant stepping
     at FINE_DT. Records the at-car offset / command / regime at the camera ticks (what the recorder logs)."""
@@ -310,7 +319,7 @@ def run_closed_loop_interframe(kappa: float, speed: float, n_camera: int = 220, 
         plant.step(cmd, dt=FINE_DT)
         # --- inter-frame half-tick: compute_interframe_steering on FRESH GT state (no perception noise) ---
         istate, iref = plant.observe()
-        res = vc.compute_interframe_steering(
+        res = None if writers < 2 else vc.compute_interframe_steering(
             e_lat=iref['gt_cross_track_road_frame_at_car_m'], e_heading=iref['gt_heading_error_rad'],
             speed=speed, curvature=kappa_cam, dt=FINE_DT,
             imu_yaw_rate=-istate['angular_velocity_y'])
@@ -633,7 +642,7 @@ class TestHarnessCalibration:
 
     @staticmethod
     def _steady(kappa, speed, sign):
-        r = run_closed_loop(kappa, speed, cfg=_production_cfg(mpc_curvature_sign=sign))
+        r = run_closed_loop(kappa, speed, cfg=_production_cfg(mpc_curvature_sign=sign, **LEGACY_REFERENCE))
         return float(np.mean(np.abs(r['d'][_arc_frames(speed)]))), float(np.max(np.abs(r['d'])))
 
     @pytest.mark.parametrize("kappa,speed,sign,unity_signed", [
@@ -650,7 +659,7 @@ class TestHarnessCalibration:
 
     @staticmethod
     def _steady_signed(kappa, speed, sign):
-        r = run_closed_loop(kappa, speed, cfg=_production_cfg(mpc_curvature_sign=sign))
+        r = run_closed_loop(kappa, speed, cfg=_production_cfg(mpc_curvature_sign=sign, **LEGACY_REFERENCE))
         return float(np.mean(r['d'][_arc_frames(speed)]))
 
     @pytest.mark.parametrize("kappa,speed,legacy_m,flipped_m", [
@@ -675,6 +684,8 @@ class TestHarnessCalibration:
 
 
 class TestInterframeWriterCurvatureSign:
+    # The 2026-10-17 reproducer was measured with the lookahead-reference camera writer; it runs on that reference (LEGACY_REFERENCE),
+    # as the calibration tests do — a reproducer runs on the configuration it was measured against (2026-11-10).
     """2026-10-17 (T-LATERAL-DUAL-CURVATURE-SIGN): the orchestrator hands compute_interframe_steering
     `gated['current_path_curvature']` = Unity's groundTruthPathCurvature, which is UNSIGNED (on sweeping_highway, all left
     curves, reference_point_curvature is +0.0033 on every frame), while the camera-frame writer runs the solver on the signed
@@ -692,20 +703,92 @@ class TestInterframeWriterCurvatureSign:
         return float(np.mean(cam)), float(np.mean(inter)), float(np.mean(d))
 
     def test_signed_feed_is_mirror_symmetric_across_turning_direction(self):
-        L = self._steady(run_closed_loop_interframe(+0.005, 8.0, n_camera=400, noise=False, interframe_curvature='signed'))
-        R = self._steady(run_closed_loop_interframe(-0.005, 8.0, n_camera=400, noise=False, interframe_curvature='signed'))
+        L = self._steady(run_closed_loop_interframe(+0.005, 8.0, n_camera=400, noise=False, interframe_curvature='signed', cfg=_production_cfg(**LEGACY_REFERENCE)))
+        R = self._steady(run_closed_loop_interframe(-0.005, 8.0, n_camera=400, noise=False, interframe_curvature='signed', cfg=_production_cfg(**LEGACY_REFERENCE)))
         assert L[1] / L[0] == pytest.approx(R[1] / R[0], abs=0.05)           # same inter/camera ratio both ways
         assert L[2] == pytest.approx(-R[2], abs=0.01)                         # mirrored steady offset
 
     def test_unsigned_feed_is_harmless_on_a_left_curve(self):
-        S = self._steady(run_closed_loop_interframe(+0.005, 8.0, n_camera=400, noise=False, interframe_curvature='signed'))
-        U = self._steady(run_closed_loop_interframe(+0.005, 8.0, n_camera=400, noise=False, interframe_curvature='unsigned_like_production'))
+        S = self._steady(run_closed_loop_interframe(+0.005, 8.0, n_camera=400, noise=False, interframe_curvature='signed', cfg=_production_cfg(**LEGACY_REFERENCE)))
+        U = self._steady(run_closed_loop_interframe(+0.005, 8.0, n_camera=400, noise=False, interframe_curvature='unsigned_like_production', cfg=_production_cfg(**LEGACY_REFERENCE)))
         assert U[1] / U[0] == pytest.approx(S[1] / S[0], abs=0.05) and U[2] == pytest.approx(S[2], abs=0.01)
 
     def test_unsigned_feed_starves_the_interframe_writer_on_a_right_curve(self):
         """The defect on record: inter-frame command < 0.5 of the camera command and the steady offset ≥ 1.5× the signed case."""
-        S = self._steady(run_closed_loop_interframe(-0.005, 8.0, n_camera=400, noise=False, interframe_curvature='signed'))
-        U = self._steady(run_closed_loop_interframe(-0.005, 8.0, n_camera=400, noise=False, interframe_curvature='unsigned_like_production'))
+        S = self._steady(run_closed_loop_interframe(-0.005, 8.0, n_camera=400, noise=False, interframe_curvature='signed', cfg=_production_cfg(**LEGACY_REFERENCE)))
+        U = self._steady(run_closed_loop_interframe(-0.005, 8.0, n_camera=400, noise=False, interframe_curvature='unsigned_like_production', cfg=_production_cfg(**LEGACY_REFERENCE)))
         assert np.sign(U[1]) == np.sign(U[0])                                 # sign survives (feedback) ...
         assert U[1] / U[0] < 0.5 and S[1] / S[0] > 0.6                        # ... magnitude does not
         assert abs(U[2]) > 1.5 * abs(S[2])
+
+
+# ===========================================================================
+# 8. One reference for both writers (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10)
+# ===========================================================================
+
+class TestOneReferenceTwoWriters:
+    """The camera writer's lookahead e_lat is e_car + Ld·sin ψ + ½Ld²κ_left (the recordings' identity, residual ≤ 0.03 m); the
+    inter-frame writer steers to e_car. ONE_REFERENCE / ONE_REFERENCE_COST feed both writers the at-car error (the latter keeps the
+    heading preview as the lookahead-augmented cost with ONE Ld) so the two QP inputs agree — measured in Unity 2026-11-10, NOT
+    promoted (tasks.md). Direction-only on this plant: its 0.45 lateral ratio carries an outside load Unity does not (at-car
+    R200 right @ 13.5: legacy −0.161 → at-car −0.258 → with the cost −0.315 m), so no steady offset here is a Unity prediction."""
+
+    def test_harness_lookahead_field_obeys_the_recordings_identity(self):
+        """Drive onto the left R100 arc first (the harness path has a straight run-in), then check the geometry at the car."""
+        _, plant = self._writer_inputs(_production_cfg(**ONE_REFERENCE), n_camera=150)
+        _, ref = plant.observe()
+        kappa_here = float(ref['curvature'])
+        assert kappa_here == pytest.approx(0.010, rel=0.05)              # on the arc
+        e_look = -ref['gt_cross_track_lookahead_m']
+        d = ref['gt_cross_track_road_frame_at_car_m']; psi = ref['gt_heading_error_rad']; Ld = ref['gt_lookahead_distance_m']
+        assert Ld == GT_LOOKAHEAD_M
+        assert e_look == pytest.approx(d + Ld * math.sin(psi) + 0.5 * Ld ** 2 * kappa_here, abs=0.01)
+
+    @staticmethod
+    def _writer_inputs(cfg, n_camera=120, kappa=+0.010, speed=8.8):
+        """Run both writers and capture the e_lat / Ld each hands the QP (wrapping MPCController.compute_steering)."""
+        vc = VehicleController(full_config=cfg)
+        vc.longitudinal_controller.max_speed = TRACK_SPEED_LIMIT_MPS
+        plant = UnityFramePlant(Path(kappa), speed, delay_frames=max(1, round(0.10 / FINE_DT)))
+        calls = []
+        real = vc._mpc_controller.compute_steering
+
+        def spy(*a, **kw):
+            res = real(*a, **kw)
+            calls.append((kw.get('e_lat'), kw.get('lookahead_distance', 'missing'), res.get('preview_ld_m')))
+            return res
+        vc._mpc_controller.compute_steering = spy
+        for _ in range(n_camera):
+            state, ref = plant.observe()
+            out = vc.compute_control(state, ref, return_metadata=True)
+            cmd = float(out['steering']); vc.update_last_steering_norm(cmd); plant.step(cmd, dt=FINE_DT)
+            istate, iref = plant.observe()
+            res = vc.compute_interframe_steering(e_lat=iref['gt_cross_track_road_frame_at_car_m'], e_heading=iref['gt_heading_error_rad'],
+                                                 speed=speed, curvature=float(ref['curvature']), dt=FINE_DT, imu_yaw_rate=-istate['angular_velocity_y'])
+            icmd = float(res['steering']) if res else cmd
+            vc.update_last_steering_norm(icmd); plant.step(icmd, dt=FINE_DT)
+        return calls, plant
+
+    def test_one_reference_writers_agree_on_the_qp_input_and_share_one_ld(self):
+        calls, _ = self._writer_inputs(_production_cfg(**ONE_REFERENCE_COST))
+        cam = calls[-20::2]; inter = calls[-19::2]                       # alternate camera / inter-frame calls at the end of the run
+        gaps = [abs(c[0] - i[0]) for c, i in zip(cam, inter)]
+        assert max(gaps) < 0.02, gaps                                    # both writers hand the QP the at-car error
+        assert all(c[1] == pytest.approx(GT_LOOKAHEAD_M) for c in cam)  # camera frame passes the GT Ld
+        assert all(i[1] is None for i in inter)                         # inter-frame passes None → inherits
+        assert all(abs(x[2] - GT_LOOKAHEAD_M) < 1e-6 for x in cam + inter)   # and both ran the cost with Ld 6.0
+
+    def test_legacy_reference_writers_disagree_by_the_geometry(self):
+        calls, _ = self._writer_inputs(_production_cfg(**LEGACY_REFERENCE))
+        cam = calls[-20::2]; inter = calls[-19::2]
+        gaps = [c[0] - i[0] for c, i in zip(cam, inter)]
+        assert 0.08 < np.mean(gaps) < 0.25                               # ½Ld²κ = 0.18 at R100 plus Ld·sin ψ of the harness car's inward heading
+        assert all(x[2] == 0.0 for x in cam + inter)                     # cost off on the legacy arm
+
+    def test_camera_only_legacy_sits_further_inside_than_two_writers(self):
+        """The hold-fraction mechanism: with the inter-frame writer off, the lookahead reference's geometry sets the whole offset."""
+        cfg = _production_cfg(**LEGACY_REFERENCE)
+        two = run_closed_loop_interframe(+0.010, 8.8, n_camera=200, cfg=cfg, noise=False, writers=2)
+        one = run_closed_loop_interframe(+0.010, 8.8, n_camera=200, cfg=cfg, noise=False, writers=1)
+        d2 = float(np.mean(two['d'][120:])); d1 = float(np.mean(one['d'][120:]))
+        assert d1 < d2 - 0.03, (d1, d2)                                  # camera-only is further left (inside the left arc)

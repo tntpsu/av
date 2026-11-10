@@ -1,0 +1,7 @@
+# A/B legacy arm P — T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3 (2026-11-10): the pre-2026-11-10 camera writer (lookahead reference,
+# no explicit preview cost) with the inter-frame writer on — bit-exact the 2026-11-09 production. Base config is the B side.
+# Assert the arm from the snapshot (trajectory.mpc.mpc_e_lat_reference_mode). Not a scenario overlay.
+trajectory:
+  mpc:
+    mpc_e_lat_reference_mode: lookahead_gt_legacy
+    mpc_lookahead_cost_enabled: false

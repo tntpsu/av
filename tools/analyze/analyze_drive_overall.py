@@ -1411,11 +1411,22 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
         # Which LMPC QP structure drove each stretch (T-LMPC-ARC-OSCILLATION-GROWTH-R100): recorded since 2026-11-09, reconstructed
         # from speed and the snapshot's speed gate before — the 11-08 hill growers were all kinematic-solver arcs.
         _disp = None
+        _wrefs = None
         try:
             import h5py as _h5
             from tools.lmpc_dispatch import solver_dispatch as _solver_dispatch, solver_label as _solver_label
+            from tools.lmpc_writers import writer_references as _writer_references, stretch_gap_label as _stretch_gap_label
             with _h5.File(recording_path, 'r') as _fd:
                 _disp = _solver_dispatch(_fd)
+                # Camera vs inter-frame writer reference gap per stretch (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10):
+                # a non-zero `ref_gap=` means the two LMPC writers steer to different references and the steady offset is the
+                # cadence regime's hold-fraction compromise — read it before attributing an arc offset to a gain.
+                try:
+                    _wrefs = _writer_references(_fd)
+                    if not _wrefs.get('present'):
+                        _wrefs = None
+                except Exception:
+                    _wrefs = None
         except Exception:
             _disp = None
         for _st in _stretches:
@@ -1424,6 +1435,10 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
             _solver = ''
             if _disp is not None and _disp.get('enabled') and 'frame_start' in _st and 'frame_end' in _st:
                 _solver = f"  solver={_solver_label(_disp, int(_st['frame_start']), int(_st['frame_end']))}"
+            if _wrefs is not None and 'frame_start' in _st and 'frame_end' in _st:
+                _gap_tok = _stretch_gap_label(_wrefs, int(_st['frame_start']), int(_st['frame_end']))
+                if _gap_tok:
+                    _solver += '  ' + _gap_tok
             print(
                 f"     {_st['t0_s']:5.1f}–{_st['t1_s']:5.1f} s  κ {_k:.4f}{'' if _k < 1e-4 else f' (R{1.0/_k:.0f})'}"
                 f"{'' if _v is None else f'  v {_v:4.1f} m/s'}  {_st['n_windows']:2d} win  "
@@ -3272,6 +3287,28 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
                                   + ("  ← operating point INSIDE the gate band: the entry transient picks the QP (lint lmpc_solver_dispatch)" if _dsp['dwell_in_band_frac'] > 0.2 or len(_dsp['switches_on_arc']) else ''))
                     else:
                         print("   LMPC solver: kinematic QP (actuator model off)")
+                    # The two LMPC writers' references (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10): camera e_lat vs the
+                    # inter-frame writer's at-car e_lat on arc frames, the car's offset and the camera hold fraction it implies.
+                    try:
+                        from tools.lmpc_writers import writer_gap_report as _writer_gap_report
+                        _wr = _writer_gap_report(f)
+                        if _wr.get('present'):
+                            _arms = _wr['arms']
+                            _hdr = (f"   LMPC writer references: camera {_wr.get('camera_source_main', '?')} (mode {_arms['reference_mode']}), inter-frame at-car"
+                                    f"{'' if _arms['interframe_enabled'] else ' (inter-frame writer OFF)'}; lookahead cost {'on' if _arms['lookahead_cost'] else 'off'}"
+                                    + (f" Ld {_wr['preview_ld_m']:.1f} m ({_arms['lookahead_cost_source']})" if np.isfinite(_wr.get('preview_ld_m', float('nan'))) else '')
+                                    + f"; inter-frame fired on {_wr['interframe_fired_frac']*100:.0f}% of LMPC cycles")
+                            if np.isfinite(_wr['arc_gap_mean']):
+                                _hdr += f"; arc reference gap {_wr['arc_gap_mean']:+.3f} m" + ("  ← TWO references: the steady offset follows the cadence regime (lint lmpc_writer_reference_gap)" if _wr['verdict'] == 'two_references' else '  (one reference)')
+                            print(_hdr)
+                            for _s in _wr.get('stretches', []):
+                                if not np.isfinite(_s['gap_mean']):
+                                    continue
+                                print(f"      {_s['t0_s']:5.1f}–{_s['t1_s']:5.1f} s v {_s['speed_mps']:4.1f}: camera e_lat {_s['camera_e_lat_mean']:+.3f}  inter-frame {_s['interframe_e_lat_mean']:+.3f}  "
+                                      f"gap {_s['gap_mean']:+.3f} (geometry {_s['geometry_gap_pred']:+.3f})  at-car {_s['at_car_mean']:+.3f} m  "
+                                      f"implied camera hold {_s['implied_w_cam']:.2f} (count model {_s['model_w_cam']:.2f} → {_s['predicted_offset_model']:+.3f})")
+                    except Exception as _wexc:
+                        print(f"   LMPC writer references: unavailable ({_wexc!r})")
                 except Exception as _dexc:
                     print(f"   LMPC solver dispatch: unavailable ({_dexc!r})")
 

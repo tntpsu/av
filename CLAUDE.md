@@ -107,9 +107,15 @@ work on a missing `TESTS.md`.
   cadence regimes: ungated hill Control 100 ×7, no regression elsewhere. `9.0` = kill-switch (two-solver dispatch; overlay
   `config/exp_ab_lmpc_gate_9.yaml`). Per-frame solver state is recorded (`control/mpc_actuator_model_active`, `control/mpc_q_lat_effective`); lint
   `lmpc_solver_dispatch` WARNs when LMPC frames dwell inside any gate band or the structure switches on an arc. Known cost: the actuator solver holds
-  hill's arcs −0.08 m inside under the nightly cadence (0 … −0.045 awake) — the camera-frame writer steers to the lookahead `mpc_e_lat` (+0.06 … +0.13 m
-  of −½Ld²κ geometry) while the inter-frame writer steers to the at-car error, two commands ~40 % apart into one actuator; `mpc_actuator_gain_ratio`
-  0.78 is that dilution (wheel ÷ camera command; the actuator's DC gain is 1.0), NOT a tuning knob — T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3. A speed
+  hill's arcs −0.08 m inside under the nightly cadence (0 … −0.045 awake) — **measured 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3):**
+  the camera-frame writer's `mpc_e_lat` = e_car + Ld·sin ψ − ½Ld²κ (Unity's lookahead field, Ld 6.0; a 0.157 m constant on R100) while the
+  inter-frame writer steers to e_car, and the car settles at −(camera hold fraction)·0.157 — a function of the cadence regime (camera-only
+  arm −0.163 in both). One at-car reference for both writers (`mpc_e_lat_reference_mode: at_car_gt_legacy`, cost off; overlay
+  `config/exp_ab_at_car_no_preview.yaml`) makes the writers agree and leaves the MODEL's load (hill +0.02 asleep / +0.03…+0.075 awake,
+  mixed R200 −0.10, sweeping R300 +0.06, Control 100) — NOT promoted (missed its ±0.03 m gate awake by 0.01–0.045); the preview as a
+  COST (`mpc_lookahead_cost_enabled`) collapses the QP's gain on e_car and is rejected. `mpc_actuator_gain_ratio` 0.78 is wheel ÷ camera
+  command (the actuator's DC gain is 1.0), NOT a tuning knob. Read analyze §3's `ref_gap=` / lint `lmpc_writer_reference_gap` before any
+  lateral steady offset (`tools/lmpc_writers.py`). A speed
   threshold between two controller structures must be re-checked against every track's profile speed whenever a speed owner moves
   (`feedback_gate_band_on_operating_point`).
 - **Tight-curve lateral (PROMOTED 2026-10-16, option B):** classical Stanley takes PP's slot on map κ ≥ 0.015 at all speeds ≤ 20 m/s

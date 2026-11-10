@@ -313,6 +313,12 @@ class MPCParams:
     # stay correct while the cost looks ahead.
     # Requires the caller to pass at-car e_lat and the lookahead distance Ld.
     lookahead_cost_enabled: bool = False
+    # 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3): ONE preview distance for both writers. 'gt_lookahead' = Unity's
+    # groundTruthLookaheadDistance (6.0 m), 'planner' = the legacy reference_lookahead_active. The camera frame stashes Ld in
+    # MPCController._preview_Ld and the inter-frame writer (lookahead_distance=None) inherits it; Ld ramps 0 → 1 over
+    # lookahead_cost_speed_ramp_mps (smoothstep) instead of the legacy hard zero below 3 m/s.
+    lookahead_cost_distance_source: str = 'planner'
+    lookahead_cost_speed_ramp_mps: tuple = (2.0, 3.0)
 
     # Lateral-error EMA pre-filter: smooth the e_lat signal before passing to the QP.
     # Perception noise (σ≈0.05 m) creates alternating-sign e_lat measurements that
@@ -1550,6 +1556,7 @@ class MPCController:
         self._fallback_frames = 0       # frames spent in fallback — for recovery
         self._last_steering = 0.0
         self._frames_since_reset = 0
+        self._preview_Ld = 0.0          # lookahead-cost Ld stashed by the camera frame, inherited by the inter-frame writer
         # Lateral bias estimator: slow EMA of e_lat → curvature correction
         self._bias_ema = 0.0
         self._bias_correction = 0.0
@@ -1592,7 +1599,7 @@ class MPCController:
                          imu_yaw_rate: Optional[float] = None,
                          delta_actual_norm: Optional[float] = None,
                          committed_steering_norm: Optional[list] = None,
-                         lookahead_distance: float = 0.0,
+                         lookahead_distance: Optional[float] = 0.0,
                          wheel_sideways_slip: Optional[np.ndarray] = None) -> dict:
         """
         Compute MPC steering. Called by VehicleController each frame.
@@ -1620,6 +1627,20 @@ class MPCController:
                        mpc_fallback_active, mpc_consecutive_failures,
                        e_lat_input, e_heading_input, kappa_ref_used
         """
+        # One preview distance for both writers (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10): the camera frame passes
+        # its Ld and it is stashed; the inter-frame writer passes None and inherits it, so the QP cost never toggles between the
+        # two writers. Ld ramps in over lookahead_cost_speed_ramp (smoothstep) — a continuous replacement for the legacy hard
+        # zero below 3 m/s. getattr: instances built via MPCController.__new__ never ran __init__.
+        if lookahead_distance is None:
+            lookahead_distance = float(getattr(self, '_preview_Ld', 0.0))
+        else:
+            lookahead_distance = float(lookahead_distance or 0.0)
+            self._preview_Ld = lookahead_distance
+        if lookahead_distance > 0.0:
+            _ramp = getattr(self.params, 'lookahead_cost_speed_ramp_mps', (2.0, 3.0)) or (2.0, 3.0)
+            _lo, _hi = float(_ramp[0]), float(_ramp[1])
+            _x = 1.0 if _hi <= _lo else min(1.0, max(0.0, (float(current_speed) - _lo) / (_hi - _lo)))
+            lookahead_distance *= _x * _x * (3.0 - 2.0 * _x)
         if self.params.curvature_sign != 1.0:
             kappa_ref = float(kappa_ref) * self.params.curvature_sign
             if kappa_horizon is not None:
@@ -2027,6 +2048,9 @@ class MPCController:
             'actuator_model_active': bool(getattr(self, '_actuator_active', self.params.actuator_model_enabled))
                                      if getattr(self, '_actuator_gated', False) else bool(self.params.actuator_model_enabled),
             'q_lat_effective': float(result.get('q_lat_effective', getattr(getattr(self, 'solver', None), '_current_q_lat', self.params.q_lat))),
+            # The Ld the lookahead-augmented cost ran with this call (0 = cost off) — recorded as control/mpc_preview_ld_m so the two
+            # writers can be shown to share one preview (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3).
+            'preview_ld_m': float(lookahead_distance) if self.params.lookahead_cost_enabled else 0.0,
             'model_leff_m': float(result.get('model_leff_m', self.params.wheelbase_m)),
             'model_steer_gain_scale': float(result.get('model_steer_gain_scale', 1.0)),
             'leff_value': leff_result['leff_value'],
@@ -2073,6 +2097,7 @@ class MPCController:
         self._fallback_frames = 0
         self._last_steering = 0.0
         self._frames_since_reset = 0
+        self._preview_Ld = 0.0
         self._bias_ema = 0.0
         self._bias_correction = 0.0
         self._last_kappa_ref = 0.0

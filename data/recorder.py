@@ -229,6 +229,14 @@ class DataRecorder:
                     k: v for k, v in (cfg_public.get("control", {}).get("longitudinal", {})).items()
                     if isinstance(v, (bool, int, float, str, type(None)))
                 },
+                # 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3): the inter-frame LMPC writer's on/off is an A/B arm
+                # (`control.interframe_extrapolation.enabled`, invariant_lint.ARM_KEYS); the control section is an allow-list of
+                # sub-sections, so without this entry no recording could assert it (lmpc_writers.reference_arms fell back to the
+                # recorded inter-frame activity on every 11-10 run).
+                "interframe_extrapolation": {
+                    k: v for k, v in (cfg_public.get("control", {}).get("interframe_extrapolation", {}) or {}).items()
+                    if isinstance(v, (bool, int, float, str, type(None)))
+                },
             },
             "acc": {
                 k: v for k, v in (cfg_public.get("acc", {}) or {}).items()
@@ -2898,6 +2906,8 @@ class DataRecorder:
         self.h5_file.create_dataset("control/mpc_r_steer_rate_effective", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_actuator_model_active", shape=(0,), maxshape=max_shape, dtype=np.bool_)
         self.h5_file.create_dataset("control/mpc_q_lat_effective", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/mpc_preview_ld_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/interframe_steering_sent", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/grade_compensation_active", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/effective_max_accel", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/nmpc_used", shape=(0,), maxshape=max_shape, dtype=np.float32)
@@ -7927,6 +7937,8 @@ class DataRecorder:
         mpc_r_steer_rate_effective_list = []
         mpc_actuator_model_active_list = []
         mpc_q_lat_effective_list = []
+        mpc_preview_ld_m_list = []
+        interframe_steering_sent_list = []
         grade_compensation_active_list = []
         effective_max_accel_list = []
         diag_silent_elat_dropout_active_list = []
@@ -9436,6 +9448,8 @@ class DataRecorder:
             mpc_r_steer_rate_effective_list.append(float(getattr(cc, 'mpc_r_steer_rate_effective', 0.0)))
             mpc_actuator_model_active_list.append(bool(getattr(cc, 'mpc_actuator_model_active', False)))
             mpc_q_lat_effective_list.append(float(getattr(cc, 'mpc_q_lat_effective', 0.0)))
+            mpc_preview_ld_m_list.append(float(getattr(cc, 'mpc_preview_ld_m', 0.0)))
+            interframe_steering_sent_list.append(float(getattr(cc, 'interframe_steering_sent', float('nan'))))
             grade_compensation_active_list.append(float(getattr(cc, 'grade_compensation_active', 0.0)))
             effective_max_accel_list.append(float(getattr(cc, 'effective_max_accel', 0.0)))
             diag_silent_elat_dropout_active_list.append(
@@ -9833,6 +9847,8 @@ class DataRecorder:
                        "mpc_r_steer_rate_effective",
                        "mpc_actuator_model_active",
                        "mpc_q_lat_effective",
+                       "mpc_preview_ld_m",
+                       "interframe_steering_sent",
                        "grade_compensation_active",
                        "diag_silent_elat_dropout_active",
                        "mpc_elat_ramp_active",
@@ -11118,6 +11134,8 @@ class DataRecorder:
             self.h5_file["control/mpc_r_steer_rate_effective"][current_size:] = np.array(mpc_r_steer_rate_effective_list, dtype=np.float32)
             self.h5_file["control/mpc_actuator_model_active"][current_size:] = np.array(mpc_actuator_model_active_list, dtype=np.bool_)
             self.h5_file["control/mpc_q_lat_effective"][current_size:] = np.array(mpc_q_lat_effective_list, dtype=np.float32)
+            self.h5_file["control/mpc_preview_ld_m"][current_size:] = np.array(mpc_preview_ld_m_list, dtype=np.float32)
+            self.h5_file["control/interframe_steering_sent"][current_size:] = np.array(interframe_steering_sent_list, dtype=np.float32)
             self.h5_file["control/grade_compensation_active"][current_size:] = np.array(grade_compensation_active_list, dtype=np.float32)
             self.h5_file["control/effective_max_accel"][current_size:] = np.array(effective_max_accel_list, dtype=np.float32)
             self.h5_file["control/diag_silent_elat_dropout_active"][current_size:] = np.array(

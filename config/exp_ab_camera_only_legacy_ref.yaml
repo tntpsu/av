@@ -1,0 +1,11 @@
+# A/B diagnostic arm C3 — T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3 (2026-11-10): the camera-frame writer ALONE on the legacy lookahead
+# reference (inter-frame writer off). Prediction: the car sits at the lookahead reference's zero, −½Ld²κ + Ld·sin ψ ≈ −0.157 m inside
+# on hill's R100, in BOTH cadence regimes — the hold-fraction model's proof. Assert the arm from the snapshot
+# (control.interframe_extrapolation.enabled, trajectory.mpc.mpc_e_lat_reference_mode; invariant_lint.ARM_KEYS). Not a scenario overlay.
+control:
+  interframe_extrapolation:
+    enabled: false
+trajectory:
+  mpc:
+    mpc_e_lat_reference_mode: lookahead_gt_legacy
+    mpc_lookahead_cost_enabled: false

@@ -107,6 +107,14 @@ class OraclePlant(UnityFramePlant):
         self.pos = self.pos + self.speed * dt * np.array([math.cos(direction), math.sin(direction)])
 
 
+REFERENCE_ARMS = {   # T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3 (2026-11-10): the camera writer's reference / preview arms
+    'P_lookahead': dict(mpc_e_lat_reference_mode='lookahead_gt_legacy', mpc_lookahead_cost_enabled=False),   # pre-2026-11-10 production
+    'C1_at_car': dict(mpc_e_lat_reference_mode='at_car_gt_legacy', mpc_lookahead_cost_enabled=False),         # one reference, no preview — Unity 2026-11-10: writers agree, offset = model load; not promoted
+    'C2_at_car_cost': dict(mpc_e_lat_reference_mode='at_car_gt_legacy', mpc_lookahead_cost_enabled=True,       # measured 2026-11-10: DC gain on e_car collapses (hill +0.08…+0.16 outside)
+                           mpc_lookahead_cost_distance_source='gt_lookahead'),
+}
+
+
 def oracle_cfg(actuator: bool, gate_mps: float = 0.0, **mpc_overrides) -> dict:
     """Production config with ONE solver (gate 0) of the requested structure; `mpc_overrides` are trajectory.mpc keys."""
     cfg = copy.deepcopy(load_config(None))
@@ -325,6 +333,11 @@ def candidates() -> Dict[str, dict]:
         "actuator solver, ratio 0.87 (C1: ungated, 11-08 plant)": oracle_cfg(actuator=True, mpc_actuator_gain_ratio=0.87),
         "C1 + κ-schedule off (C2, info)": oracle_cfg(actuator=True, mpc_actuator_gain_ratio=0.87, mpc_q_lat_kappa_gain=0.0),
         "kinematic, κ-schedule off (negative control)": oracle_cfg(actuator=False, mpc_q_lat_kappa_gain=0.0),
+        # Reference arms (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10) — direction only: the oracle's own at-car load
+        # (−0.15 m camera-only at R100) is not Unity's (≈ 0 at 8.9 m/s); Unity in both cadence regimes certifies the offsets.
+        "P: lookahead reference (camera writer before 2026-11-10)": oracle_cfg(actuator=True, **REFERENCE_ARMS["P_lookahead"]),
+        "C1: at-car reference for both writers, no preview (Unity 2026-11-10: hill +0.02 asleep / +0.03…+0.075 awake)": oracle_cfg(actuator=True, **REFERENCE_ARMS["C1_at_car"]),
+        "C2: at-car + lookahead cost, one Ld (Unity 2026-11-10: gain collapse, rejected)": oracle_cfg(actuator=True, **REFERENCE_ARMS["C2_at_car_cost"]),
     }
 
 

@@ -597,10 +597,18 @@ straight-line oracle drives `MPCSolver` directly (so its "production" row has al
 exercised); `tools/lmpc_loop_oracle.py` closes the loop through the production controller with BOTH writers on an arc, and on the 11-08
 plant it does NOT reproduce the recordings (sensitivity 2.6–3.7× vs 1.4–1.7×; R100 steady offsets depend on the inter-frame hold fraction,
 which drifts in Unity) — the two-writer loop's margin and steady state are certified in Unity, in both cadence regimes, until an oracle
-passes `--acceptance`. The 11-08 chain measurement that matters for item 3: on R100 at 8.9 the camera-frame LMPC steers to a lookahead
-error of +0.06…+0.13 m that is pure geometry (−½Ld²κ) while the inter-frame writer steers to the at-car error ≈ 0, so the two commands
-differ by 40 % at steady state and the actuator receives both, time-multiplexed; `mpc_actuator_gain_ratio` 0.78 is wheel ÷ camera command
-and bundles that dilution (the actuator's DC gain is 1.0: wheel/desired 1.03–1.07). Tests:
+passes `--acceptance`. **Item 3 measured 2026-11-10 (not promoted):** the two LMPC writers steer to two references — the camera writer's
+`mpc_e_lat` is Unity's lookahead field, which on every LMPC frame equals **e_car + Ld·sin ψ − ½Ld²κ_mpc** (Ld = `vehicle/ground_truth_lookahead_distance`
+6.0 m; residual ≤ 0.03 m), the inter-frame writer's is e_car — so they differ by a constant 0.157 m on hill R100 and the car settles at
+−w_cam·gap, w_cam the camera command's hold fraction (asleep 34/70 ms ≈ 0.5 → −0.08 m inside; awake regular 50 ms 0 … 0.3, phase-locked →
+0 … −0.05; camera-only arm −0.163 in both regimes). `mpc_actuator_gain_ratio` 0.78 is wheel ÷ camera command and bundles that dilution (the
+actuator's DC gain is 1.0: wheel/desired 1.03–1.07). One at-car reference for both writers (`mpc_e_lat_reference_mode: at_car_gt_legacy`,
+overlay `config/exp_ab_at_car_no_preview.yaml`) makes the gap 0.000 and leaves the MODEL's load: hill +0.015…+0.021 asleep (Traj 98.8) /
++0.03…+0.075 awake, mixed R200 −0.10, sweeping R300 +0.06, Control 100 — production stays on the legacy reference (missed its ±0.03 gate
+awake); the preview as an explicit COST (`mpc_lookahead_cost_enabled`, one Ld held by `MPCController._preview_Ld`, the inter-frame call
+passes `None` and inherits it) is rejected: the QP trades e for ψ and its DC gain on e_car collapses (hill +0.08…+0.16 outside). Measure
+with `tools/lmpc_writers.py` (lint `lmpc_writer_reference_gap`, analyze §3 `ref_gap=` / §26); fields `control/mpc_preview_ld_m`,
+`control/interframe_steering_sent`; the snapshot's control section carries `interframe_extrapolation` since 2026-11-10. Tests:
 `tests/test_mpc_plant_gain_model.py` (K_us derivation, L_eff, steady state per mode, legacy bit-exact, `__new__` guards).
 Memory: `feedback_mpc_steady_state_is_the_model`.
 

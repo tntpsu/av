@@ -327,6 +327,24 @@ PATTERNS = [
         "check": lambda m: m.get("lmpc_gate_mps", 0.0) > 0.0 and (m.get("lmpc_gate_dwell_frac", 0.0) > 0.20 or m.get("lmpc_switches_on_arc", 0) > 0),
     },
     {
+        "id": "lmpc_two_reference_offset",
+        "name": "LMPC writers steer to two references — steady offset follows the cadence regime",
+        "severity": "instability",
+        "code_pointer": "control/pid_controller.py:_select_mpc_e_lat_reference (camera writer) vs av_stack/orchestrator.py:_run_interframe_update (inter-frame writer, at-car)",
+        "config_lever": "trajectory.mpc.mpc_e_lat_reference_mode at_car_gt_legacy for ONE reference (cost OFF; overlay config/exp_ab_at_car_no_preview.yaml) — never mpc_actuator_gain_ratio / q_lat",
+        "fix_hint": (
+            "The camera-frame LMPC writer's e_lat and the inter-frame writer's at-car e_lat differ on arc frames "
+            "(lmpc_writer_gap_m); the two commands feed one actuator time-multiplexed and the car settles at −w_cam·gap where w_cam "
+            "is the camera command's hold fraction (lmpc_cam_hold_frac) — asleep 34/70 ms ≈ 0.5, awake regular 50 ms 0 … 0.3 by "
+            "phase lock. 2026-11-09 hill R100: gap 0.157 m (= ½Ld²κ − Ld·sin ψ with Ld 6.0), −0.08 m inside asleep, 0 … −0.05 awake. "
+            "Measured 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3): one at-car reference for both writers makes the gap 0 and "
+            "leaves the model's load (hill +0.02 asleep / +0.03–0.075 awake, mixed R200 −0.10, sweeping +0.06) — not promoted on its own "
+            "gate; the lookahead COST variant collapsed the QP's gain on e_car (rejected). Production is still the legacy two-reference loop."
+        ),
+        "check": lambda m: (m.get("lmpc_writer_gap_m", 0.0) == m.get("lmpc_writer_gap_m", 0.0)
+                            and abs(m.get("lmpc_writer_gap_m", 0.0)) > 0.03 and m.get("lmpc_writer_arc_offset_m", 0.0) > 0.03),
+    },
+    {
         "id": "recovery_signal_disagreement",
         "name": "Recovery term driven by at-car despite low lateral RMSE",
         "severity": "instability",
@@ -1347,6 +1365,19 @@ class TriageEngine:
                     m["lmpc_arc_speed_median_mps"] = float(_disp["arc_speed_median_mps"])
                 except Exception as _dexc:
                     logger.debug("lmpc dispatch metrics unavailable: %r", _dexc)
+                # LMPC writer references (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10): camera vs inter-frame e_lat gap on arcs.
+                try:
+                    from tools.lmpc_writers import writer_gap_report as _writer_gap_report
+                    _wr = _writer_gap_report(f)
+                    m["lmpc_writer_gap_m"] = float(_wr["arc_gap_mean"]) if _wr.get("present") else float("nan")
+                    m["lmpc_writer_verdict"] = str(_wr.get("verdict", "absent"))
+                    m["lmpc_camera_source"] = str(_wr.get("camera_source_main", ""))
+                    m["lmpc_preview_ld_m"] = float(_wr.get("preview_ld_m", float("nan")))
+                    _ws = [s for s in _wr.get("stretches", []) if s["gap_mean"] == s["gap_mean"]]
+                    m["lmpc_writer_arc_offset_m"] = float(max((abs(s["at_car_mean"]) for s in _ws), default=float("nan")))
+                    m["lmpc_cam_hold_frac"] = float(np.nanmean([s["implied_w_cam"] for s in _ws])) if _ws else float("nan")
+                except Exception as _wexc:
+                    logger.debug("lmpc writer metrics unavailable: %r", _wexc)
                 m["osc_zero_crossing_rate_hz"] = float(_osc["oscillation_zero_crossing_rate_hz"])
             max_accel, max_decel = _load_longitudinal_limits()
             m["commanded_jerk_p95"] = _compute_commanded_jerk_p95(

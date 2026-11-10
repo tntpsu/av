@@ -472,3 +472,87 @@ class TestKinematicModel:
         r_ld5 = _solve(p, Ld=5.0, e_lat=0.0, e_heading=0.03)
         assert r_ld0['feasible'] and r_ld5['feasible']
         assert abs(r_ld5['steering_normalized']) > abs(r_ld0['steering_normalized']) * 1.2
+
+
+# ---------------------------------------------------------------------------
+# One preview distance for both writers (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10)
+# ---------------------------------------------------------------------------
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from control.mpc_controller import MPCController  # noqa: E402
+
+
+def _ctrl(**over) -> MPCController:
+    """Production-shaped controller (config dict → MPCParams.from_config): kinematic + actuator-augmented QP, lookahead cost on."""
+    mpc = {"mpc_dynamic_model_enabled": False, "mpc_actuator_model_enabled": True, "mpc_actuator_speed_gate_mps": 0.0,
+           "mpc_lookahead_cost_enabled": True, "mpc_lookahead_cost_distance_source": "gt_lookahead",
+           "mpc_lookahead_cost_speed_ramp_mps": [2.0, 3.0], "mpc_q_lat": 1.0, "mpc_q_heading": 10.0, "mpc_horizon": 20, "mpc_dt": 0.05}
+    mpc.update({f"mpc_{k}": v for k, v in over.items()})
+    return MPCController({"trajectory": {"mpc": mpc}})
+
+
+def _steer(c: MPCController, *, e_lat=0.05, v=8.8, ld=6.0, kappa=0.0):
+    return c.compute_steering(e_lat=e_lat, e_heading=0.0, current_speed=v, last_delta_norm=0.0, kappa_ref=kappa,
+                              v_target=v, v_max=15.0, dt=0.05, lookahead_distance=ld)
+
+
+class TestOnePreviewDistance:
+    """The camera frame stashes Ld; the inter-frame writer (lookahead_distance=None) inherits it; the QP never toggles."""
+
+    def test_params_map_from_config_keys(self):
+        cfg = {"trajectory": {"mpc": {"mpc_lookahead_cost_enabled": True, "mpc_lookahead_cost_distance_source": "gt_lookahead",
+                                      "mpc_lookahead_cost_speed_ramp_mps": [2.0, 3.0]}}}
+        p = MPCParams.from_config(cfg)
+        assert p.lookahead_cost_enabled and p.lookahead_cost_distance_source == "gt_lookahead"
+        assert tuple(p.lookahead_cost_speed_ramp_mps) == (2.0, 3.0)
+
+    def test_inter_frame_call_inherits_the_camera_frames_ld(self):
+        c = _ctrl()
+        r_cam = _steer(c, ld=6.0)
+        assert r_cam["preview_ld_m"] == pytest.approx(6.0) and c._preview_Ld == pytest.approx(6.0)
+        r_if = c.compute_steering(e_lat=0.05, e_heading=0.0, current_speed=8.8, last_delta_norm=0.0, kappa_ref=0.0,
+                                  v_target=8.8, v_max=15.0, dt=0.10, lookahead_distance=None)
+        assert r_if["preview_ld_m"] == pytest.approx(6.0)
+        assert c.solver._current_Ld == pytest.approx(6.0)          # no rebuild to Ld 0 between the two writers
+
+    def test_both_writers_see_the_same_p_matrix(self):
+        c = _ctrl()
+        _steer(c, ld=6.0)
+        P_cam = c.solver._P.copy() if hasattr(c.solver, "_P") else None
+        c.compute_steering(e_lat=0.05, e_heading=0.0, current_speed=8.8, last_delta_norm=0.0, kappa_ref=0.0,
+                           v_target=8.8, v_max=15.0, dt=0.10, lookahead_distance=None)
+        if P_cam is not None:
+            assert (c.solver._P != P_cam).nnz == 0
+        else:
+            assert c.solver._current_Ld == pytest.approx(6.0)
+
+    def test_speed_ramp_is_continuous_and_zero_below_two_mps(self):
+        lds = []
+        for v in (1.0, 2.0, 2.25, 2.5, 2.75, 3.0, 8.0):
+            c = _ctrl()
+            lds.append(_steer(c, v=v, ld=6.0)["preview_ld_m"])
+        assert lds[0] == 0.0 and lds[1] == 0.0
+        assert all(b > a for a, b in zip(lds[1:5], lds[2:6]))     # monotone through the ramp
+        assert lds[4] == pytest.approx(6.0 * 0.84375, abs=1e-6)   # smoothstep(0.75) = 0.84375
+        assert lds[5] == pytest.approx(6.0) and lds[6] == pytest.approx(6.0)
+
+    def test_cost_off_reports_zero_and_ignores_ld(self):
+        c = _ctrl(lookahead_cost_enabled=False)
+        r = _steer(c, ld=6.0)
+        assert r["preview_ld_m"] == 0.0 and c.solver._current_Ld == 0.0
+
+    def test_actuator_layout_cross_term_sits_on_e_lat_and_e_heading(self):
+        c = _ctrl()
+        _steer(c, ld=6.0)
+        s = c.solver
+        nx, nu = s._nx, s._nu
+        P = s._P.tocoo() if hasattr(s, "_P") else None
+        if P is None:
+            pytest.skip("solver does not expose _P")
+        # step-0 cross term: (row e_lat, col e_heading) = q_lat_eff · Ld · step0_scale
+        vals = {(int(r), int(cc)): float(v) for r, cc, v in zip(P.row, P.col, P.data)}
+        assert (0, 1) in vals and vals[(0, 1)] > 0.0
+        assert nx == 4                                            # e_lat, e_heading, v, δ_actual (actuator-augmented)
+
+    def test_new_instance_without_init_has_no_attribute_error(self):
+        c = MPCController.__new__(MPCController)
+        assert getattr(c, "_preview_Ld", 0.0) == 0.0

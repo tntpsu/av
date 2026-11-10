@@ -67,6 +67,7 @@ class LayerHealthAnalyzer:
         self._frames: Optional[dict] = None            # scorer frame/clock resolution, set in compute()
         self._osc_growth_mask: Optional[np.ndarray] = None   # frames inside a GROWING stationary stretch (scorer's metric)
         self._lmpc_in_band_mask: Optional[np.ndarray] = None  # LMPC frames inside the two-solver speed gate's hysteresis band
+        self._lmpc_writer_gap_mask: Optional[np.ndarray] = None  # LMPC arc frames inside a stretch where the two writers' references differ
 
     def compute(self) -> dict:
         """
@@ -88,6 +89,16 @@ class LayerHealthAnalyzer:
                     self._lmpc_in_band_mask = np.asarray(_disp["in_band"], dtype=bool) if _disp["n_frames"] == n_frames else None
                 except Exception:
                     self._lmpc_in_band_mask = None
+                try:
+                    from tools.lmpc_writers import writer_gap_report as _writer_gap_report, GAP_WARN_M as _GAP_WARN
+                    _wr = _writer_gap_report(f)
+                    _wm = np.zeros(n_frames, dtype=bool)
+                    for _s in _wr.get("stretches", []):
+                        if _s["gap_mean"] == _s["gap_mean"] and abs(_s["gap_mean"]) > _GAP_WARN:
+                            _wm[int(_s["frame_start"]):int(_s["frame_end"]) + 1] = True
+                    self._lmpc_writer_gap_mask = _wm if _wm.any() else None
+                except Exception:
+                    self._lmpc_writer_gap_mask = None
             except Exception:
                 self._osc_growth_mask = None
             has_acc = "vehicle/acc_active" in f
@@ -305,6 +316,10 @@ class LayerHealthAnalyzer:
         # LMPC frame inside the two-solver speed gate's hysteresis band (flag only — T-LMPC-ARC-OSCILLATION-GROWTH-R100).
         if self._lmpc_in_band_mask is not None and i < len(self._lmpc_in_band_mask) and bool(self._lmpc_in_band_mask[i]):
             flags.append("lmpc_gate_band")
+        # LMPC arc frame inside a stretch where the camera and inter-frame writers steer to different references (flag only —
+        # T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3).
+        if self._lmpc_writer_gap_mask is not None and i < len(self._lmpc_writer_gap_mask) and bool(self._lmpc_writer_gap_mask[i]):
+            flags.append("lmpc_writer_gap")
 
         # Steering jerk limiter active (weight 0.10)
         steer_jerk_active = bool(self._scalar(f, "control/steering_jerk_limited_active",

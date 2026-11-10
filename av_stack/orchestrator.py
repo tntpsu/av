@@ -1370,6 +1370,10 @@ class AVStack:
         self._interframe_last_e_lat: float = 0.0
         self._interframe_last_e_heading: float = 0.0
         self._interframe_dt_actual: float = 0.0
+        # The inter-frame writer's LAST command this cycle (NaN when it did not fire) — recorded as control/interframe_steering_sent so
+        # both writers' commands are in the file (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10).
+        self._interframe_last_steering_sent: float = float('nan')
+        self._interframe_steering_sent_last_cycle: float = float('nan')
 
         # Grade EMA smoothing (Step 3)
         grade_ema_alpha = float(control_cfg.get('grade_ema_alpha', 0.3))
@@ -4795,6 +4799,8 @@ class AVStack:
         if self._interframe_enabled:
             # Snapshot the count BEFORE resetting (used in ControlCommand construction)
             self._interframe_updates_last_cycle = self._interframe_count_since_camera
+            self._interframe_steering_sent_last_cycle = self._interframe_last_steering_sent
+            self._interframe_last_steering_sent = float('nan')
             self._last_full_frame_context = {
                 'curvature_signed': (float(gated.get('current_path_curvature_map_signed', 0.0))
                                      if self._interframe_curvature_source == 'map_signed'
@@ -4940,6 +4946,7 @@ class AVStack:
             self._interframe_last_e_lat = e_lat
             self._interframe_last_e_heading = e_heading
             self._interframe_dt_actual = dt
+            self._interframe_last_steering_sent = steering
 
         # Stash vehicle state for next inter-frame call
         self._last_interframe_vehicle_state = dict(vehicle_state_dict)
@@ -8728,6 +8735,16 @@ class AVStack:
                 reference_point['gt_cross_track_control_source_code'] = gt_cross_track_source_code
                 reference_point['gt_cross_track_source_code'] = gt_cross_track_source_code
                 reference_point['gt_heading_error_rad'] = float(vehicle_state_dict.get('headingDeltaDeg', 0.0)) * (np.pi / 180.0)
+                # Unity's GT lookahead distance (6.0 m): the ONE preview distance of the LMPC lookahead-augmented cost for both
+                # writers (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10; `mpc_lookahead_cost_distance_source: gt_lookahead`).
+                _gt_ld = vehicle_state_dict.get('groundTruthLookaheadDistance')
+                if _gt_ld is None:
+                    _gt_ld = vehicle_state_dict.get('ground_truth_lookahead_distance')
+                if _gt_ld is not None:
+                    try:
+                        reference_point['gt_lookahead_distance_m'] = float(_gt_ld)
+                    except (TypeError, ValueError):
+                        pass
 
                 # 3. Control: Compute control commands
                 current_state = {
@@ -12760,6 +12777,7 @@ class AVStack:
             mpc_r_steer_rate_effective=float(control_command.get('mpc_r_steer_rate_effective', 0.0)),
             mpc_actuator_model_active=bool(control_command.get('mpc_actuator_model_active', False)),
             mpc_q_lat_effective=float(control_command.get('mpc_q_lat_effective', 0.0)),
+            mpc_preview_ld_m=float(control_command.get('mpc_preview_ld_m', 0.0)),
             grade_compensation_active=1.0 if abs(getattr(self, '_smoothed_grade', 0.0)) > 0.001 else 0.0,
             diag_silent_elat_dropout_active=bool(control_command.get('diag_silent_elat_dropout_active', False)),
             mpc_elat_ramp_active=bool(control_command.get('mpc_elat_ramp_active', False)),
@@ -12776,6 +12794,7 @@ class AVStack:
             interframe_last_e_lat=self._interframe_last_e_lat,
             interframe_last_e_heading=self._interframe_last_e_heading,
             interframe_dt_actual=self._interframe_dt_actual,
+            interframe_steering_sent=float(getattr(self, '_interframe_steering_sent_last_cycle', float('nan'))),
             effective_max_accel=float(getattr(
                 getattr(getattr(self, 'controller', None), 'longitudinal_controller', None),
                 '_effective_max_accel', 0.0)),

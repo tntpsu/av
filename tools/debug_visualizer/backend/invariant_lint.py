@@ -102,6 +102,10 @@ ARM_KEYS = (
     "trajectory.mpc.mpc_interframe_curvature_source",
     "trajectory.mpc.mpc_plant_gain_model",
     "trajectory.mpc.mpc_actuator_speed_gate_mps",       # 2026-11-09: 0 = one actuator-augmented solver; 9.0 = legacy two-solver dispatch
+    "trajectory.mpc.mpc_e_lat_reference_mode",          # 2026-11-10: at_car_gt_legacy = ONE reference for both LMPC writers; lookahead_gt_legacy = legacy camera writer
+    "trajectory.mpc.mpc_lookahead_cost_enabled",        # 2026-11-10: the heading preview as an explicit cost term (both writers)
+    "trajectory.mpc.mpc_lookahead_cost_distance_source",# 2026-11-10: gt_lookahead (6.0 m, one Ld) | planner (legacy)
+    "control.interframe_extrapolation.enabled",         # 2026-11-10: the inter-frame writer (diagnostic arm C3 = off)
     "control.regime.stanley_tight_curve_routing",
     "control.longitudinal.accel_tracking_measured_accel_source",
     "control.longitudinal.measured_jerk_cap_enabled",
@@ -798,10 +802,59 @@ def check_lmpc_solver_dispatch(f: h5py.File) -> Dict[str, Any]:
                     f"{d['switches'].size} switch(es), none on an arc ({d['source']})", value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
+def check_lmpc_writer_references(f: h5py.File) -> Dict[str, Any]:
+    """The two LMPC steering writers must steer to ONE reference (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10).
+
+    The camera-frame writer's e_lat (`control/mpc_e_lat`) and the inter-frame writer's (`control/interframe_last_e_lat`, the at-car
+    error) feed one actuator time-multiplexed; when they differ the car settles at −w_cam·gap, where w_cam is the camera command's
+    hold fraction — a function of the cadence regime (hill R100: gap 0.157 m, −0.08 m inside asleep, 0 … −0.05 awake). WARN when the
+    mean gap on LMPC arc frames where the inter-frame writer fired exceeds GAP_WARN_M; SKIP without LMPC frames, inter-frame sends or
+    arc frames. Reads tools/lmpc_writers."""
+    fid, title, ref = "lmpc_writer_reference_gap", "Both LMPC writers steer to one lateral reference", "T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3 (2026-11-10)"
+    try:
+        from tools.lmpc_writers import writer_gap_report, GAP_WARN_M, CAMERA_E_LAT, INTERFRAME_E_LAT, INTERFRAME_COUNT
+    except Exception as exc:  # pragma: no cover
+        return _finding(fid, title, "SKIP", f"helper unavailable: {exc!r}", motivated_by=ref)
+    fields = [CAMERA_E_LAT, INTERFRAME_E_LAT, INTERFRAME_COUNT, "control/regime", "control/curvature_map_abs"]
+    missing = [k for k in (CAMERA_E_LAT, INTERFRAME_COUNT) if k not in f]
+    if missing:
+        return _skip(fid, title, missing, ref)
+    r = writer_gap_report(f)
+    arms = r["arms"]
+    value = {"verdict": r["verdict"], "camera_source": r.get("camera_source_main", ""), "reference_mode": arms["reference_mode"],
+             "lookahead_cost": arms["lookahead_cost"], "lookahead_cost_source": arms["lookahead_cost_source"],
+             "interframe_enabled": arms["interframe_enabled"], "n_lmpc": r.get("n_lmpc", 0), "n_lmpc_arc": r.get("n_lmpc_arc", 0),
+             "interframe_fired_frac": None if not np.isfinite(r.get("interframe_fired_frac", float("nan"))) else round(r["interframe_fired_frac"], 3),
+             "arc_gap_mean_m": None if not np.isfinite(r["arc_gap_mean"]) else round(r["arc_gap_mean"], 4),
+             "identity_residual_std_m": None if not np.isfinite(r.get("identity_residual_std", float("nan"))) else round(r["identity_residual_std"], 4),
+             "stretches": [{k: (round(v, 4) if isinstance(v, float) and np.isfinite(v) else (None if isinstance(v, float) else v))
+                            for k, v in s.items() if k in ("t0_s", "t1_s", "speed_mps", "camera_e_lat_mean", "interframe_e_lat_mean",
+                                                            "gap_mean", "at_car_mean", "implied_w_cam", "model_w_cam", "predicted_offset_model")}
+                           for s in r["stretches"]]}
+    thr = f"|mean camera − inter-frame e_lat| on LMPC arc frames <= {GAP_WARN_M:.2f} m"
+    if r["verdict"] in ("no_lmpc", "no_interframe", "no_arc_frames"):
+        why = {"no_lmpc": "no LINEAR_MPC frames", "no_interframe": "the inter-frame writer never fired (one writer)",
+               "no_arc_frames": "no LMPC arc frames with an inter-frame send (straight-line run: the references differ only by the heading preview)"}[r["verdict"]]
+        return _finding(fid, title, "SKIP", why, value=value, fields=fields, motivated_by=ref)
+    if r["verdict"] == "two_references":
+        worst = max(r["stretches"], key=lambda s: abs(s["gap_mean"]) if np.isfinite(s["gap_mean"]) else 0.0, default=None)
+        detail = ""
+        if worst is not None and np.isfinite(worst["gap_mean"]):
+            detail = (f"; worst stretch {worst['t0_s']:.0f}–{worst['t1_s']:.0f} s: camera {worst['camera_e_lat_mean']:+.3f} vs inter-frame "
+                      f"{worst['interframe_e_lat_mean']:+.3f} m, at-car offset {worst['at_car_mean']:+.3f} m (implied camera hold {worst['implied_w_cam']:.2f})")
+        return _finding(fid, title, "WARN", f"the two LMPC writers steer to different references: mean gap {r['arc_gap_mean']:+.3f} m on LMPC arc frames "
+                        f"(camera {r['camera_source_main']}, inter-frame at-car){detail} — the steady offset follows the cadence regime's hold "
+                        "fraction; one reference for both writers (mpc_e_lat_reference_mode at_car_gt_legacy, cost OFF — measured 2026-11-10, "
+                        "see tasks.md), never mpc_actuator_gain_ratio or q_lat", value=value, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", f"one reference: mean gap {r['arc_gap_mean']:+.3f} m on {r['n_lmpc_arc']} LMPC arc frames "
+                    f"(camera {r['camera_source_main']}, inter-frame at-car, lookahead cost {'on' if arms['lookahead_cost'] else 'off'})",
+                    value=value, threshold=thr, fields=fields, motivated_by=ref)
+
+
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lmpc_solver_dispatch, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_snapshot_arm_keys, check_field_health,
 ]
 
 

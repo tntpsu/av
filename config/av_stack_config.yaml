@@ -1056,7 +1056,21 @@ trajectory:
     #   d_frenet ≈ gt_cross_track_lookahead + Ld·sin(gt_heading_error)
     # with +0.9872 correlation and 0.051 m RMS vs gt_cross_track_at_car.
     # See .claude/plans/greedy-swimming-naur.md and project_frenet_mpc_reference.md.
-    mpc_e_lat_reference_mode: lookahead_gt_legacy    # 2026-04-19: switched from frenet_linearized. Phase 0.5 empirical analysis disproved the "Ld·sin(e_h) is PD-damping" framing (corr with d/dt(e_h) = 0.06, not >0.5). The lookahead bundle is a hidden P-gain on heading (+128 to q_heading for Ld=8, q_lat=2) causing 0.23 Hz oscillation on H2. Probe: at_car restores H2 79→98.8. mixed_radius regression handled by mpc_ff_decomposition_enabled above. See project_h2_damping_on_straights.md (CORRECTED) + plan decomposed-mpc-reference.md.
+    # 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3) — MEASURED, NOT PROMOTED (missed its own gate by 0.01–0.04 m; see tasks.md).
+    # The camera-frame writer steers to Unity's lookahead field, which on every LMPC frame is e_car + Ld·sin ψ − ½Ld²κ (Ld 6.0; residual
+    # ≤ 0.03 m): the at-car error, a heading preview and a curvature constant (0.157 m on hill R100). The inter-frame writer (20 Hz state
+    # packets) steers to the at-car error, so the car settles at −w_cam·0.157 where w_cam is the camera command's hold fraction — −0.08 m
+    # inside under the nightly 34/70 ms cadence, 0 … −0.05 awake: the steady offset is a function of the cadence regime (camera-only
+    # arm: −0.163 in both regimes, the hold model's proof). ONE reference (`at_car_gt_legacy` for both writers, cost OFF — overlay
+    # config/exp_ab_at_car_no_preview.yaml) makes the writers agree (gap 0.000) and the offset becomes the model's load: hill +0.015…+0.021
+    # asleep (Traj 96.8–97.2 → 98.7–98.8, overall +0.4), +0.03…+0.075 awake (≈ legacy), mixed R200 −0.10 (Traj 96.7 → 96.2), sweeping
+    # R300 +0.06 (98.0 → 97.6), Control 100 everywhere, cadence-independent to 0.015–0.055. at_car + mpc_lookahead_cost (overlay
+    # exp_ab_lookahead_reference.yaml is the legacy) is WORSE: as a COST the preview lets heading substitute for position and the QP's DC
+    # gain on e_car collapses (hill +0.08…+0.16 outside, a GROWING arc). The 2026-08-15 A/B that promoted lookahead_gt_legacy was scored in
+    # the lookahead frame with a wrong-way FF and an unsigned inter-frame κ — it does not transfer. Promotion path: flip this key to
+    # at_car_gt_legacy once the model load (items 1–2, understeer) is fixed or the user accepts the 0.1 mixed/sweeping cost for a
+    # cadence-independent nightly. Read analyze §3 `ref_gap=` / lint lmpc_writer_reference_gap before any lateral steady offset.
+    mpc_e_lat_reference_mode: lookahead_gt_legacy    # legacy camera-writer reference (two references in production — see above). History — 2026-04-19: switched from frenet_linearized.
     mpc_e_lat_frenet_shadow_mode: true            # Retained for shadow telemetry (mpc_e_lat_frenet_linearized_m, shadow_delta) during this activation window.
     # DEPRECATED: retained for one release cycle; ignored when reference_mode != *_legacy.
     # Removal target: after Phase G baseline update lands (see plan Phase H).
@@ -1104,7 +1118,9 @@ trajectory:
     # in the QP cost via cross-terms.  Decouples model accuracy from
     # anticipatory tracking — the dynamics stay correct while the cost looks
     # ahead.  Replaces direct lookahead reference (mpc_e_lat_use_lookahead_reference).
-    mpc_lookahead_cost_enabled: false       # disabled: using lookahead reference directly instead
+    mpc_lookahead_cost_enabled: false       # 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3): tried ON with at_car_gt_legacy as the explicit heading preview — as a COST the QP satisfies (e + Ld·ψ) with ψ instead of e and its DC gain on e_car collapses: hill +0.08…+0.16 m OUTSIDE awake, +0.05 asleep, mixed R200 −0.16, one GROWING arc. Keep OFF; the preview belongs in the STATE if it is wanted. Both writers share one Ld when on (below).
+    mpc_lookahead_cost_distance_source: gt_lookahead   # ONE Ld for both writers when the cost is on, held by MPCController: gt_lookahead = Unity's groundTruthLookaheadDistance (6.0 m, the value the loop was validated with); planner = legacy reference_lookahead_active (3–4.4 m, camera frames only — the inter-frame writer then toggled Ld to 0)
+    mpc_lookahead_cost_speed_ramp_mps: [2.0, 3.0]      # Ld scales 0 → 1 (smoothstep) over this band instead of the legacy hard zero below 3.0 m/s (LMPC is not active below 2 m/s)
     mpc_grade_clamp_rad: 0.15             # Max grade input to MPC (~8.5°)
     mpc_grade_ff_gain: 1.8                # Unity WheelCollider physics calibration
     # ── Online effective wheelbase estimation (RLS) ────────────────────────────

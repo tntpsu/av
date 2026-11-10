@@ -1,0 +1,7 @@
+# A/B ablation arm C1 — T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3 (2026-11-10): at-car reference for both writers WITHOUT the explicit
+# heading-preview cost (what the lookahead reference carried as q_lat·Ld² on heading). Informational: shows the preview term's role on
+# the H2 awake weave fixture. Assert the arm from the snapshot (trajectory.mpc.mpc_lookahead_cost_enabled). Not a scenario overlay.
+trajectory:
+  mpc:
+    mpc_e_lat_reference_mode: at_car_gt_legacy
+    mpc_lookahead_cost_enabled: false

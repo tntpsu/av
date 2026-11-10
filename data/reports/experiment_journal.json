@@ -297,7 +297,7 @@
       "tools/analyze/run_ab_batch.py",
       "tools/analyze/run_gate_and_triage.py"
     ],
-    "superseded_by": null,
+    "superseded_by": "#72 (2026-11-10): the ranking was scored in the lookahead frame with a wrong-way FF (10-11) and unsigned inter-frame \u03ba (10-17); re-measured with one at-car reference",
     "resolved_by": null
   },
   {
@@ -1626,5 +1626,36 @@
     "superseded_by": null,
     "resolved_by": null,
     "next": "T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3: two writers with different references (lookahead vs at-car) into one actuator - design the reference, not mpc_actuator_gain_ratio; measure control/interframe_updates_this_cycle on an awake H2 for T-LAT-FOLLOWING-WEAVE-12MPS."
+  },
+  {
+    "date": "2026-11-10",
+    "target_metric": "T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3 \u2014 one lateral reference for both LMPC writers (hill R100 steady at-car offset, cadence-independence)",
+    "target_track": "hill_highway (+ mixed_radius, sweeping_highway, highway_h2_steady)",
+    "approach": "Measured on the 11-09 hill runs that the camera writer's mpc_e_lat = e_car + Ld\u00b7sin \u03c8 \u2212 \u00bdLd\u00b2\u03ba_mpc (Ld 6.0, residual \u2264 0.03 m) while the inter-frame writer steers to e_car; the car settles at \u2212w_cam\u00b7gap (gap 0.157 on R100; asleep w_cam \u2248 0.5 \u2192 \u22120.08, awake 0\u20260.3 \u2192 0\u2026\u22120.05). Arms in Unity, both cadence regimes (22 runs): C3 camera-only legacy (hold-model proof), C2 at_car_gt_legacy + mpc_lookahead_cost_enabled (one Ld 6.0 held by MPCController, inter-frame inherits), C1 at_car_gt_legacy cost OFF. New: tools/lmpc_writers.py, lint lmpc_writer_reference_gap, analyze \u00a73 ref_gap= / \u00a726, PhilViz issue/triage/flag, fields control/mpc_preview_ld_m + control/interframe_steering_sent, snapshot gains control.interframe_extrapolation, 4 ARM keys, 25 tests.",
+    "fix_level": "ARCHITECTURE (reference structure); measured, NOT promoted",
+    "hypothesis": "One at-car reference for both writers makes the hill offset 0 \u00b1 0.03 in both regimes; the preview kept as an explicit cost preserves damping.",
+    "outcome": "PARTIAL / NEGATIVE",
+    "outcome_status": "CLOSED",
+    "metric_before": -0.085,
+    "metric_after": 0.018,
+    "root_cause_of_failure": "model load exposed; preview-as-cost collapses DC gain",
+    "root_cause_detail": "C3 (camera only, legacy ref): hill at-car \u22120.163/\u22120.166 asleep \u00d72, \u22120.166/\u22120.161 awake \u2014 the hold-fraction model's \u22120.157 prediction holds in both regimes (side effect: inter-frame off halves the camera rate, 737 frames/60 s). C2 (at-car + lookahead cost): writers agree (gap 0.000) but hill +0.080\u2026+0.163 OUTSIDE awake (one GROWING arc, Control 89.2), +0.048\u2026+0.055 asleep, mixed R200 \u22120.160 \u2014 as a COST the QP satisfies (e + Ld\u00b7\u03c8) with \u03c8 instead of e and its DC gain on e_car collapses; the legacy loop propagated the preview as a STATE and kept full gain. REJECTED. C1 (at-car, cost off): gap 0.000; hill asleep \u00d73 +0.015\u2026+0.021 (Traj 98.7\u201398.8, overall 98.85\u201398.88 vs legacy 96.8\u201397.2 / 98.38\u201398.49), hill awake \u00d72 +0.029/+0.044 and +0.048/+0.075 (Traj 98.1 / 97.0 vs legacy 98.4\u201398.7), mixed R200 \u22120.095 asleep / \u22120.109 awake (Traj 96.2 / 95.7 vs 96.7), sweeping R300 +0.062 (Traj 97.6 vs 98.0), H2 99.58 asleep / 99.49 awake Control 100, Control 100 on every C1 run, lint 0 FAIL. The 12 m/s offsets are the predicted model load (journal #70 'two errors cancelling': the lookahead geometry had been cancelling 0.02\u20130.04 of it). Gate: |offset| \u2264 0.03 both regimes and |asleep \u2212 awake| \u2264 0.03 \u2014 met asleep, missed awake by 0.01\u20130.045; mixed Traj guardrail 96.3 missed by 0.1. Per the plan's STOP rule production stays on lookahead_gt_legacy; C1 is the promotion candidate once the model load (items 1\u20132) is fixed or the user accepts the 0.1 mixed/sweeping cost for a cadence-independent nightly (+0.4 hill). The 2026-08-15 lookahead promotion (#15) was scored in the lookahead frame with a wrong-way FF and unsigned inter-frame \u03ba \u2014 superseded as a ranking.",
+    "iterations_spent": 1,
+    "files_changed": [
+      "config/av_stack_config.yaml (comments; keys mpc_lookahead_cost_distance_source / _speed_ramp_mps added, cost off, reference legacy)",
+      "control/mpc_controller.py",
+      "control/pid_controller.py",
+      "av_stack/orchestrator.py",
+      "data/recorder.py",
+      "data/formats/data_format.py",
+      "tools/lmpc_writers.py",
+      "tools/lmpc_loop_oracle.py",
+      "tools/debug_visualizer/backend/{invariant_lint,issue_detector,triage_engine,layer_health}.py",
+      "tools/analyze/analyze_drive_overall.py",
+      "config/exp_ab_{lookahead_reference,at_car_no_preview,at_car_no_preview_h2,camera_only_legacy_ref}.yaml",
+      "tests/*"
+    ],
+    "superseded_by": null,
+    "resolved_by": null
   }
 ]

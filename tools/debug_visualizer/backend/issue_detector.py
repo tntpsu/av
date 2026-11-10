@@ -3489,6 +3489,30 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
             except Exception as _dexc:
                 logger.warning("lmpc_solver_switch_on_arc detector failed: %r", _dexc)
 
+            # 9d. LMPC WRITER REFERENCE GAP (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10). The camera-frame and the
+            # inter-frame LMPC writers steered to different references (lookahead field vs at-car error) into one actuator; the
+            # car settles at −w_cam·gap, a function of the cadence regime. One issue per LMPC arc stretch whose mean gap > 0.03 m.
+            try:
+                from tools.lmpc_writers import writer_gap_report as _writer_gap_report, GAP_WARN_M as _GAP_WARN
+                _wr = _writer_gap_report(f)
+                for _s in _wr.get("stretches", []):
+                    if not (_s["gap_mean"] == _s["gap_mean"]) or abs(_s["gap_mean"]) <= _GAP_WARN:
+                        continue
+                    issues.append({
+                        "frame": int(_s["frame_start"]),
+                        "type": "lmpc_writer_reference_gap",
+                        "severity": "medium",
+                        "message": (
+                            f"LMPC writers disagree on the lateral reference over {_s['t0_s']:.0f}–{_s['t1_s']:.0f} s "
+                            f"({_s['speed_mps']:.1f} m/s): camera {_s['camera_source']} e_lat {_s['camera_e_lat_mean']:+.3f} vs inter-frame "
+                            f"at-car {_s['interframe_e_lat_mean']:+.3f} m (gap {_s['gap_mean']:+.3f}); the car sits at {_s['at_car_mean']:+.3f} m "
+                            f"= −(camera hold {_s['implied_w_cam']:.2f}) × gap — the steady offset follows the cadence regime. One reference "
+                            f"for both writers (mpc_e_lat_reference_mode at_car_gt_legacy, cost off; measured 2026-11-10, see tasks.md), not a gain."
+                        ),
+                    })
+            except Exception as _wexc:
+                logger.warning("lmpc_writer_reference_gap detector failed: %r", _wexc)
+
             # 10. GT BOUNDARY SANITY (Step 3D)
             # Unity GroundTruthReporter can produce corrupt boundary values (5000+ m).
             # Flag frames where GT boundaries are implausible.

@@ -6631,9 +6631,9 @@ class VehicleController:
             # Lookahead distance for augmented cost (0 when disabled or at
             # crawl speed — no anticipation needed, and Ld*heading augmentation
             # can cause infeasibility before the car reaches cruising speed).
-            _mpc_Ld = 0.0
-            if _la_cost_enabled and v_now >= 3.0:
-                _mpc_Ld = float(reference_point.get('reference_lookahead_active', 0.0) or 0.0)
+            # One preview distance for both writers (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10): the controller
+            # ramps it in with speed and stashes it for the inter-frame writer.
+            _mpc_Ld = self._lookahead_cost_distance(reference_point, _mpc_cfg_ref) if _la_cost_enabled else 0.0
 
             mpc_result = self._mpc_controller.compute_steering(
                 e_lat=predicted_e_lat,
@@ -6688,6 +6688,7 @@ class VehicleController:
             lateral_metadata['mpc_r_steer_rate_effective'] = mpc_result.get('r_steer_rate_effective', 0.0)
             lateral_metadata['mpc_actuator_model_active'] = bool(mpc_result.get('actuator_model_active', False))
             lateral_metadata['mpc_q_lat_effective'] = float(mpc_result.get('q_lat_effective', 0.0))
+            lateral_metadata['mpc_preview_ld_m'] = float(mpc_result.get('preview_ld_m', 0.0))
             lateral_metadata['mpc_e_lat'] = mpc_result.get('e_lat_input', 0.0)
             # True when MPC e_lat ramp limiter clamped a frame-to-frame step (HDF5 diagnostic).
             lateral_metadata['mpc_elat_ramp_active'] = bool(
@@ -6919,9 +6920,7 @@ class VehicleController:
 
             # LMPC fallback (or LMPC-primary when NMPC unavailable)
             if not nmpc_used:
-                _mpc_Ld2 = 0.0
-                if _la_cost_enabled and v_now >= 3.0:
-                    _mpc_Ld2 = float(reference_point.get('reference_lookahead_active', 0.0) or 0.0)
+                _mpc_Ld2 = self._lookahead_cost_distance(reference_point, _mpc_cfg_ref2) if _la_cost_enabled else 0.0
                 mpc_result = self._mpc_controller.compute_steering(
                     e_lat=predicted_e_lat,
                     e_heading=raw_e_heading,
@@ -7302,6 +7301,22 @@ class VehicleController:
 
         return result
     
+    @staticmethod
+    def _lookahead_cost_distance(reference_point: dict, mpc_cfg: dict) -> float:
+        """The ONE preview distance Ld for the lookahead-augmented cost (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10).
+
+        `mpc_lookahead_cost_distance_source: gt_lookahead` → Unity's groundTruthLookaheadDistance (reference_point
+        'gt_lookahead_distance_m', 6.0 m — the value the loop was validated with through the lookahead reference);
+        `planner` → the legacy `reference_lookahead_active` (3–4.4 m). The speed ramp lives in MPCController.compute_steering.
+        """
+        src = str(mpc_cfg.get('mpc_lookahead_cost_distance_source', 'planner') or 'planner')
+        if src == 'gt_lookahead':
+            ld = reference_point.get('gt_lookahead_distance_m')
+            if ld is None:
+                ld = reference_point.get('reference_lookahead_active', 0.0)
+            return float(ld or 0.0)
+        return float(reference_point.get('reference_lookahead_active', 0.0) or 0.0)
+
     def compute_interframe_steering(
         self,
         e_lat: float,
@@ -7342,6 +7357,8 @@ class VehicleController:
             dt=dt or 0.033,
             grade_rad=grade_rad,
             imu_yaw_rate=imu_yaw_rate,
+            # Inherit the camera frame's preview distance (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3): both writers run ONE cost.
+            lookahead_distance=None,
         )
 
         if mpc_result is None or mpc_result.get('mpc_fallback_active'):
