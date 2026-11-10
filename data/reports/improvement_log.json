@@ -968,5 +968,23 @@
     "prevention": "Operating-point audit for every speed-thresholded switch whenever a speed owner or budget changes (list each track's profile speed \u221a(g\u00b79.81\u00b7R) and assert none sits inside a band \u2014 feedback_gate_band_on_operating_point); record state-machine state as a field (control/mpc_actuator_model_active landed); lint lmpc_solver_dispatch WARNs on in-band dwell / arc switches; prefer one model valid across the range over two structures.",
     "detection_method": "analyze \u00a73 stationary stretch lines (T-METRIC-OSC-GROWTH-END-WINDOW) + MPCController dispatch reconstructed from vehicle/speed on 14 stretches, confirmed by the recorded QP solve time (0.31 vs 0.26 ms) and then by the recorded fields in the A/B",
     "detection_delay_iterations": 2
+  },
+  {
+    "date": "2026-11-10",
+    "commit_summary": "1a3f382 \u2014 the two LMPC steering writers steer to two references (camera: Unity lookahead field = e_car + Ld\u00b7sin \u03c8 \u2212 \u00bdLd\u00b2\u03ba; inter-frame: e_car); hill's \u22120.08 m nightly offset is the camera command's hold fraction \u00d7 0.157 m, i.e. the cadence regime. Measured on recordings, proven in Unity (camera-only arm \u22120.163 both regimes); one at-car reference measured (gap 0, offset = model load) and NOT promoted on its own gate; helper + lint + fields + snapshot arm landed (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3)",
+    "issue": "Two controllers with different lateral references time-multiplexed into one actuator: the steady offset was a scheduling artefact that moved with the display-sleep cadence and was being read as a tuning offset (mpc_actuator_gain_ratio bundled it). No recorded field held the inter-frame writer's command and the snapshot could not assert the inter-frame arm (control section = allow-list of three sub-sections).",
+    "deduction_eliminated": "None in production yet (reference kept legacy): candidate C1 = hill Trajectory 96.8\u201397.2 \u2192 98.7\u201398.8 asleep (+0.4 overall), \u22120.1 mixed / sweeping; detection landed (lint lmpc_writer_reference_gap WARNs on every legacy arc recording)",
+    "tracks_affected": [
+      "hill_highway",
+      "mixed_radius",
+      "sweeping_highway",
+      "highway_h2_steady"
+    ],
+    "root_cause": "The camera-frame writer's e_lat source (mpc_e_lat_reference_mode lookahead_gt_legacy) is a bundled signal \u2014 at-car error + heading preview + \u00bdLd\u00b2\u03ba geometry \u2014 fed as the QP STATE, while the inter-frame writer fed the at-car error; nobody compared the two writers' references, and the 2026-08-15 A/B that chose the lookahead reference was scored in the lookahead frame with a wrong-way FF and an unsigned inter-frame \u03ba.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Every writer of one actuator must take its reference from one place (MPCParams), never a call-site choice; a steady offset that depends on the cadence regime is two references \u2014 check with tools/lmpc_writers.py (analyze \u00a73 ref_gap=) before any gain; when a key becomes an A/B arm, check its whole path is in the snapshot writer (snapshot_arm_keys fires only on the next recording); a historical A/B ranking inherits its day's frame and sign defects \u2014 re-list them before reusing it.",
+    "detection_method": "tools/lmpc_writers.py identity check on 24 arc stretches + hold-fraction model (p0_two_writers.py), confirmed by the camera-only Unity arm; the sign-contract harness and the arc oracle were direction-only",
+    "detection_delay_iterations": 1
   }
 ]
