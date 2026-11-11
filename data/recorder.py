@@ -191,6 +191,8 @@ class DataRecorder:
                 # Without them an A/B of the budget could only be asserted from the recorded profile speed.
                 "lateral_accel_budget_g": trajectory_cfg.get("lateral_accel_budget_g"),
                 "speed_owner_mode": trajectory_cfg.get("speed_owner_mode", "legacy_chain"),
+                # 2026-11-11: the lane-reference arm (lint ARM key; the 11-11 nightly WARNed snapshot_arm_keys on every file without it)
+                "lane_reference_source": trajectory_cfg.get("lane_reference_source", "unity_selected"),
                 "velocity_profiler": {
                     k: v for k, v in (trajectory_cfg.get("velocity_profiler", {}) or {}).items()
                     if isinstance(v, (bool, int, float, str, type(None)))

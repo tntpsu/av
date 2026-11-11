@@ -1,5 +1,5 @@
-# A/B overlay — the controller's at-car reference from the orchestrator's LaneModel (T-CAP-MULTILANE-HIGHWAY Phase 2, 2026-11-11):
-# road-frame offset − centre offset of the TARGET lane, both LMPC writers; identical to Unity's selected-lane field while target == selected
-# (lint lane_reference_identity). Base = unity_selected until this A/B passes; then the base flips.
+# Kill-switch overlay — the controller's at-car reference from Unity's selected-lane field (`unity_selected`, the pre-2026-11-11 path) instead of
+# the orchestrator's LaneModel (`lane_model`, PROMOTED 2026-11-11 13:30 after the Unity identity A/B: lint lane_reference_identity 0 bad frames /
+# max|Δ| 0.000 m on six tracks + H2 + H9, H9 wrong_lane 100 %). Both arms build and record the LaneModel; only `lane_model` steers to it.
 trajectory:
-  lane_reference_source: lane_model
+  lane_reference_source: unity_selected

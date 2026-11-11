@@ -657,11 +657,26 @@ the behaviour layer, Phase 3), `control/lane_reference_source`, `control/lane_re
 `lane_model` steers to the model's target-lane cross-track (the one place a lane change, Phase 4, moves the reference); `unity_selected` steers
 to Unity's field (legacy). Identity: while target == selected the two are the same arithmetic on the same Unity state — `tools/lane_model_replay.py`
 reads 0.000000 m on every golden, lint `lane_reference_identity` (FAIL-class) checks it per recording, analyze §29 prints it, PhilViz issue /
-triage / flag `lane_reference_*`. The base config stays on `unity_selected` until the Unity identity A/B on the rebuilt player
-(`config/exp_ab_lane_reference_lane_model.yaml`). `ControlCommand.target_lane_index` reaches Unity so the radar's same-lane association can follow
+triage / flag `lane_reference_*`. **PROMOTED 2026-11-11 13:30:** the base is `lane_model`; `unity_selected` is the kill-switch
+(`config/exp_ab_lane_reference_unity_selected.yaml`). Unity identity A/B on the rebuilt player (11 runs, asleep regime): 0 bad frames and max |Δ|
+0.000 m on highway / mixed / hill / s_loop / hairpin / sweeping / H2 / H9, H9 `wrong_lane` 100 %, same-player controls (highway, hill) within
+run-to-run scatter — the promotion rests on the identity, not on layer deltas smaller than that scatter. `ControlCommand.target_lane_index` reaches Unity so the radar's same-lane association can follow
 the target lane from Phase 3. Scoring: LaneCompliance (Phase 0) activates the moment `control/target_lane_index` is recorded — the first such
 recordings are the 2026-11-11 nightly's; never compare an overall score across that night. Tests: `tests/test_lane_model.py`,
 `test_lane_model_replay.py`, `test_lane_reference_hand_off.py`, `test_track_coverage.py::TestLaneLayout`.
+
+**N-lane geometry in Unity (2026-11-11 daytime).** `RoadGenerator.CreateLaneLines` draws N − 1 white dashed dividers at (k − N/2)·w for N ≠ 2
+(two lanes keep the legacy yellow centre line). `GroundTruthReporter.GetSelectedLaneLineOffsets()` is the one definition of "the lane lines": the
+SELECTED lane's centre ∓ w/2 from the road centre (+right) — both lane-line computations (at the car and at the lookahead) read it, and
+`GetLaneCenterAtCar / AtLookahead(i)` place lane i at (i − selected) widths from that pair's midpoint; `GetLaneCenterPosition(…, laneCount)` and the
+start pose use (i − (N−1)/2)·w. For N = 2 every one of these evaluates to the legacy floats bit for bit (centre(1) = 0.5·3.6f, ∓ 0.5·3.6f → 0 and
+3.6f), which the identity A/B above proves on the recordings. `currentLane` starts as the configured ego lane. `tracks/highway_3lane.yml` is the
+worked example (10.8 m carriageway, `lanes: 3`, `lane_width_m: 3.6`, `ego_lane: 2`; recording 125107: lane_count 3 × 3.60, line spacing 3.600, target
+lane 2, sub-millimetre from 25 s). **Known launch defect on multi-lane roads:** the CV perception fallback pairs the left divider with a line beyond
+the right edge (one 7 m lane) and the low-speed lateral writer (regime −1 below ~2.3 s, blended with the PP pipeline) follows that perception
+reference while the LMPC follows the lane model — 1.06 m at 4 s, recovered by 15 s; two writers, two references (T-LAUNCH-LOW-SPEED-WRITER-
+PERCEPTION-REFERENCE). The two-lane tracks never showed it because perception and GT agree there. Perception is report-only on multi-lane tracks
+until the segmentation retraining (T-PERC-MULTILANE-CV-FALLBACK).
 
 ## Longitudinal actuator contract — Unity brake is a deceleration request (2026-11-04, T-ACC-BRAKE-ACTUATOR-SATURATION)
 

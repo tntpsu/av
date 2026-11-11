@@ -510,10 +510,11 @@ trajectory:
   # (`av_stack/lane_model.py`: road-frame offset − centre offset of the TARGET lane, both LMPC writers through `_lane_reference_cross_track`)
   # — identical to Unity's `groundTruthSelectedLaneCrossTrackRoadFrameAtCar` while target == selected (lint `lane_reference_identity`), and the
   # one place a lane change (Phase 3–4) will move the reference. `unity_selected` = legacy kill-switch (Unity's fixed currentLane).
-  # 2026-11-11 00:00 code landed with the identity proven OFFLINE (tools/lane_model_replay.py: 0.000000 m on six goldens); the base stays on
-  # `unity_selected` until the Unity identity A/B (overlay config/exp_ab_lane_reference_lane_model.yaml) — the LaneModel is built and recorded in
-  # both modes, only `lane_model` steers to it.
-  lane_reference_source: unity_selected   # lane_model | unity_selected
+  # 2026-11-11 00:00 code landed with the identity proven OFFLINE (tools/lane_model_replay.py: 0.000000 m on six goldens). PROMOTED 2026-11-11 13:30
+  # after the Unity identity A/B on the rebuilt player (11 runs, asleep regime): lint lane_reference_identity 0 bad frames / max|Δ| 0.000 m on the six
+  # tracks + H2 + H9 (1262–1901 frames each), H9 wrong_lane 100 %, same-player controls within run-to-run scatter (highway Δ 0.00, hill Traj 0.27).
+  # `unity_selected` = kill-switch (overlay config/exp_ab_lane_reference_unity_selected.yaml); the LaneModel is built and recorded in both modes.
+  lane_reference_source: lane_model   # lane_model | unity_selected
   dynamic_reference_lookahead: true
   curve_scheduler_mode: phase_active   # validated on s_loop + mixed_radius; highway unaffected (no curves)
   reference_lookahead_phase_active_entry_scale_min: 0.90

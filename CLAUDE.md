@@ -147,14 +147,18 @@ work on a missing `TESTS.md`.
   (overlay `config/exp_ab_lmpc_heading_body.yaml`); Stanley and the scorer keep the body heading. Read analyze §26 "LMPC heading state" / lint
   `lmpc_heading_source` (`travel_minus_road_deg` = the GT tangent's own bias, `body_slip_deg`, `qp_heading_minus_course_deg`) before attributing an arc
   offset to a weight. The filed "lane-station" hypothesis (T-GT-ROAD-HEADING-LANE-STATION) was refuted by that measurement (travel − road −0.002°).
-- **Lane model (CODE LANDED 2026-11-11 01:20, T-CAP-MULTILANE-HIGHWAY Phases 1–2; Unity identity A/B pending):** `trajectory.lane_reference_source:
-  unity_selected` (legacy, the base until the daytime A/B) | `lane_model` (`av_stack/lane_model.py`: road-frame offset − centre offset of the TARGET
-  lane, ONE orchestrator helper for both LMPC writers — identical to Unity's selected-lane field while target == selected, 0.000000 m on every golden
-  offline; lint `lane_reference_identity` FAIL-class). Lanes are first-class in the track YAML (`lanes` / `lane_width_m` / `ego_lane`, actor `lane: i`;
-  defaults = today's 2 × 3.6, ego right) and in Unity (`groundTruthLaneCount` / `LaneWidthM`, `radar_fwd_target_lane_index`; player REBUILD needed).
-  `control/target_lane_index` (= ego lane until Phase 3) is recorded in both modes → **the LaneCompliance layer activates on the first recordings
-  after this commit (the 2026-11-11 nightly): overall ≈ 0.92·old + 8 — never compare an overall score across that night.** Overlay
-  `config/exp_ab_lane_reference_lane_model.yaml` is the A/B arm; `tools/lane_model_replay.py` the offline identity. See architecture.md "Lane model".
+- **Lane model (PROMOTED 2026-11-11 13:30, T-CAP-MULTILANE-HIGHWAY Phases 1–2 + Phase G):** `trajectory.lane_reference_source: lane_model` —
+  `av_stack/lane_model.py` (road-frame offset − centre offset of the TARGET lane, ONE orchestrator helper for both LMPC writers); `unity_selected` =
+  kill-switch (overlay `config/exp_ab_lane_reference_unity_selected.yaml`). Unity identity A/B 11 runs on the rebuilt player: lint
+  `lane_reference_identity` 0 bad frames / max |Δ| 0.000 m on six tracks + H2 + H9, H9 `wrong_lane` 100 %, same-player controls within run-to-run
+  scatter. Lanes are first-class in the track YAML (`lanes` / `lane_width_m` / `ego_lane`, actor `lane: i`; defaults = 2 × 3.6, ego right) and in
+  Unity: N − 1 dashed dividers (two lanes keep the yellow centre line), the SELECTED lane's GT lines = centre ∓ w/2, lane centres / start pose from the
+  lane count (N = 2 bit-exact). `tracks/highway_3lane.yml` (10.8 m, 3 × 3.6, ego lane 2) is the worked example: first drive 93.5, sub-millimetre after
+  25 s; its deficit is a LAUNCH wobble — the CV perception pairs the wrong lines on dashed dividers and the low-speed lateral writer follows the
+  perception reference while the LMPC follows the lane model (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE, T-PERC-MULTILANE-CV-FALLBACK). On a
+  multi-lane track read the perception layer as report-only. `control/target_lane_index` (= ego lane until Phase 3) activated the LaneCompliance
+  layer on the 2026-11-11 nightly (overall ≈ 0.92·old + 8 — never compare an overall score across that night). `tools/lane_model_replay.py` is the
+  offline identity. See architecture.md "Lane model".
 - **Tight-curve lateral (PROMOTED 2026-10-16, option B):** classical Stanley takes PP's slot on map κ ≥ 0.015 at all speeds ≤ 20 m/s
   (`control.regime.stanley_tight_curve_routing`); its law fixes live under `control.lateral.stanley_*` (source-aware
   sign, `radians` units, `gt_path_tangent` heading, `map_horizon` FF with 0.35 s lag-preview, `radians_speed_map` steer-command interface fed by

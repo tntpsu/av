@@ -1041,5 +1041,37 @@
     "prevention": "For every loop input that comes from a GT field, state which physical quantity the model row assumes and which the field measures (body vs course, lookahead vs at-car, chord vs tangent) — the lint's kinematic invariant (ψ on a steady arc = atan(ė/v) = 0) catches the mismatch on any recording. Before removing a term from a loop input, measure corr(term, d/dt error) and its lead vs the command on the ARCS where the loop works, not its noise on straights (Smell 7, second instance after 2026-04-19): a bias correction must be a low-passed estimate that keeps the fast part.",
     "detection_method": "tools/lmpc_plant_gain.py travel−road / body−travel per arc (positions vs GT tangent vs body heading) after the 26149b6 chain trace left a +0.39° heading bias; the course arm's instability found by Unity (STOP rule), its mechanism by corr/lag of β against steering and ė on the stable run",
     "detection_delay_iterations": 2
+  },
+  {
+    "date": "2026-11-11",
+    "commit_summary": "PhilViz: every response serialises NaN/Inf as null (_FiniteJSONProvider); the curve-window \"Expected:\" label follows the recording's track_id",
+    "issue": "The Summary tab failed with \"Unexpected token N … is not valid JSON\" on any recording whose summary carried a NaN (lateral_accel_p95_mps2 on a run without a scored arc, min_lead_gap_m without a lead); the bottom bar read \"s_loop: STRAIGHT -> next C1\" on every file whatever its track.",
+    "deduction_eliminated": "none (diagnostic surface) — the Summary panel was blank on highway_65 nightly files",
+    "tracks_affected": [
+      "highway_65",
+      "highway_3lane",
+      "any recording with a NaN summary field"
+    ],
+    "root_cause": "Python json emits the bare token NaN (allow_nan default) and the browser rejects it; sanitize_non_finite_for_json existed but was applied per route, not at the provider; the track key for the curve windows was a hard-coded default.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Serialisation contracts belong at the framework boundary (one JSON provider), not in each route; a smoke test asserts no NaN token in any response.",
+    "detection_method": "headless-Chrome screenshot of PhilViz while answering \"what does the highway look like\"",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-11",
+    "commit_summary": "Recorder snapshot allow-list gains trajectory.lane_reference_source (lint ARM key)",
+    "issue": "Every 2026-11-11 recording WARNed snapshot_arm_keys: the lane-reference arm was recorded per frame (control/lane_reference_source) but absent from meta/runtime_config_json, so the A/B could not assert its arm from the snapshot.",
+    "deduction_eliminated": "none (lint WARN on every file)",
+    "tracks_affected": [
+      "all"
+    ],
+    "root_cause": "The runtime-config snapshot is a hand-written allow-list in data/recorder.py; the new arm key was added to the lint ARM_KEYS and the config but not to the snapshot writer (feedback_recorder_six_location_resize_list, snapshot variant).",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-config",
+    "prevention": "The lint synthetic-snapshot fixture should be generated from the recorder allow-list (one source) so an ARM key missing from the snapshot fails the unit test, not the nightly.",
+    "detection_method": "lint_recording_invariants on the first daytime run",
+    "detection_delay_iterations": 0
   }
 ]
