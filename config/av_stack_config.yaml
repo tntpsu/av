@@ -919,7 +919,13 @@ trajectory:
   # 0.20 g / 2.5 = 0.08 g effective. Ladder 0.08 -> 0.12 -> 0.16 -> 0.20, each step a 6-track A/B with
   # out-of-lane / e-stop as the guard. The curve cap keeps its own 0.20 / 0.26 g until P2.
   lateral_accel_budget_enabled: true
-  lateral_accel_budget_g: 0.08
+  # 0.08 → 0.10 PROMOTED 2026-11-11 00:20 (T-SPEED-BUDGET-STAIRCASE-RESUME): hill R100 8.86 → 9.90 m/s, s_loop R40 5.60 → 6.26, hairpin R13 3.19 → 3.57;
+  # mixed/sweeping/highway unchanged (the 12.0 target binds). Unity 9 runs both regimes: hill overall 98.97 → 99.61–99.69 with SpeedCompliance 89.9 → 100
+  # (all layers ≥ 95), arcs −0.004…−0.010 m, Control 100, no growing stretch; s_loop 95.3 → 97.6/97.7 (SpeedCompliance 55.9 → 86.6, Trajectory 96.8 → 96.1–96.3,
+  # R40 at-car rms 0.063 → 0.078); hairpin 97.6 (Trajectory 93.4 → 93.2); mixed control 99.4. The sign-contract harness put the LMPC's margin cliff at 9.3 m/s
+  # on κ 0.010 — Unity at 9.9 shows decaying envelopes (the harness is pessimistic for today's loop; direction only). 0.12 g is NOT viable yet: Stanley's R40
+  # error grows ∝ v² (predicted s_loop Trajectory 94.5 at 6.86 m/s) — T-STANLEY-ERROR-VS-SPEED first. Kill-switch 0.08 (`config/exp_ab_budget_0_08.yaml`).
+  lateral_accel_budget_g: 0.10
   # T-SPEED-OWNER-CONSOLIDATION P2 (2026-10-18). legacy_chain = comfort governor + preview + horizon + curve cap + curve-intent
   # guardrail + planner bias all run (today the planner binds 86-100 % of frames, preview 5-11 % at entries, the rest never).
   # unified_profile = the velocity profile (this ONE budget) is the only curve-speed owner; those proxies are bypassed; the

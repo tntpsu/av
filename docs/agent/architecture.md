@@ -889,6 +889,15 @@ longitudinal PI (kp 0.25, ki 0.02) holds 0.2–0.7 m/s under the profile on arcs
 cannot use any budget increase). `unified_profile` at 0.08 g was PROMOTED 2026-10-18; a budget step is a user decision after the binders; the staircase
 resumes with `BUDGET=0.12 staircase.sh` once a binder is fixed.
 
+**Step 0.10 g PROMOTED 2026-11-11 00:20 (T-SPEED-BUDGET-STAIRCASE-RESUME).** After the LMPC re-base (26149b6, 8929d41) and the 11-07 outer loop, a
+2-run hill probe (asleep + awake) at 0.10 g showed decaying arc envelopes at 9.9 m/s (Control 100, SpeedCompliance 100) and the 7-run step held every
+gate: hill 99.61–99.69 ×5 (ALL layers ≥ 95), s_loop 95.3 → 97.6/97.7 (SpeedCompliance 55.9 → 86.6, Trajectory 96.1–96.3; R40 rms 0.063 → 0.078 at
+6.30 m/s), hairpin 97.57 (Traj 93.2), mixed unchanged. `config/exp_ab_budget_0_08.yaml` = kill-switch. The sign-contract harness put today's loop's
+margin cliff at 9.3 m/s on κ 0.010 (and the legacy loop's above 12, though Unity grew at 10.7 on 10-18): the harness ranks loops, it does not
+measure margin — a budget step is certified in Unity, both regimes. **0.12 g is gated by T-STANLEY-ERROR-VS-SPEED** (Stanley R40/R13 error ∝ v²:
+s_loop Trajectory predicted 94.5 at 6.86 m/s) **and T-LMPC-SPEED-MARGIN-DESIGN** (a hill probe at 10.85 before any step; speed-scheduled weights if it
+grows). 4 of 6 tracks pass the all-layers rule (highway, sweeping, mixed, hill).
+
 **Rules.** The arm of a budget A/B is asserted from the recording: snapshot keys AND recorded profile speed on the arcs
 (= ref_0.08 · √(b/0.08); the profiler's R is the track's nominal radius — hairpin_15 → 3.43 m/s, while GT lane-centre
 curvature reads R13). A run that drives under the profile on an arc is a longitudinal-controller question

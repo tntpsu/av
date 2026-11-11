@@ -1,0 +1,4 @@
+# A/B overlay — the LEGACY lateral-acceleration budget 0.08 g (production 2026-10-18 → 2026-11-11; 0.10 since T-SPEED-BUDGET-STAIRCASE-RESUME).
+# Kill-switch for the 0.10 step: hill R100 9.90 → 8.86 m/s, s_loop R40 6.26 → 5.60, hairpin R13 3.57 → 3.19. Nothing else.
+trajectory:
+  lateral_accel_budget_g: 0.08

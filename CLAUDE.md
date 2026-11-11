@@ -90,11 +90,14 @@ work on a missing `TESTS.md`.
 - **PID pipeline:** Bypassed in PP mode (S1-M35)
 - **Target speed:** 12.0 m/s
 - **Speed owner (PROMOTED 2026-10-18, T-SPEED-OWNER-CONSOLIDATION P2):** `trajectory.speed_owner_mode: unified_profile` at
-  `lateral_accel_budget_g: 0.08` — the velocity profile is the only curve-speed owner; comfort governor, curve preview, horizon
+  `lateral_accel_budget_g: 0.10` (0.08 until 2026-11-11 00:20; `config/exp_ab_budget_0_08.yaml` = kill-switch) — the velocity profile is the only curve-speed owner; comfort governor, curve preview, horizon
   guardrail, curve cap, the 7 m/s curve-intent guardrail and the −0.2 planner bias are retired (`legacy_chain` is the kill-switch).
-  Behaviour-preserving at 0.08 g (±0.4 overall on all six tracks, hill Control 94 → 100). The budget staircase stopped at 0.12 g on
-  hill's LMPC speed margin (R100 ≥ 10 m/s) — do not raise the budget until that, the Stanley R40 error-vs-speed and
-  T-LONG-ARC-SPEED-SHORTFALL are fixed. Owner per frame: `control/speed_owner_binding`. See architecture.md "Speed owner".
+  Behaviour-preserving at 0.08 g (±0.4 overall on all six tracks, hill Control 94 → 100). **Step 0.10 g PROMOTED 2026-11-11** after the
+  LMPC re-base and the 11-07 outer loop: hill SpeedCompliance 89.9 → 100 (all layers ≥ 95, 99.6 ×5 both regimes, R100 arcs decaying at 9.9 m/s),
+  s_loop 95.3 → 97.7 (SpeedCompliance 56 → 87, Trajectory 96.1–96.3), hairpin / mixed unchanged. **Do not step to 0.12 g** until T-STANLEY-ERROR-VS-SPEED
+  (Stanley R40/R13 error ∝ v²: s_loop Trajectory predicted 94.5 at 6.86 m/s) and a hill margin probe at 10.85 m/s (T-LMPC-SPEED-MARGIN-DESIGN: the
+  sign-contract harness put today's loop's cliff at 9.3 m/s, Unity holds 9.9 — the harness ranks loops, it does not measure margin). Certify every
+  budget step in Unity in BOTH cadence regimes. Owner per frame: `control/speed_owner_binding`. See architecture.md "Speed owner".
 - **LMPC plant gain model (landed 2026-10-21, kill-switched OFF):** `trajectory.mpc.mpc_plant_gain_model: kinematic` —
   `understeer_gain` puts L_eff(v) = L + K_us·v² (K_us from the sysid stiffnesses) into the model's heading row. Do NOT enable it:
   the Phase 0.5 oracle gate failed at the recorded rate limit (0.044–0.08; journal #70) because today's q_lat/r_steer were tuned

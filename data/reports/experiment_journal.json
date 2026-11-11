@@ -1727,5 +1727,23 @@
     "files_changed": "['config/av_stack_config.yaml', 'config/exp_ab_lmpc_heading_body.yaml', 'av_stack/orchestrator.py', 'control/pid_controller.py', 'control/mpc_controller.py', 'bridge/server.py', 'data/formats/data_format.py', 'data/recorder.py', 'unity/AVSimulation/Assets/Scripts/GroundTruthReporter.cs', 'CarController.cs', 'AVBridge.cs', 'tools/lmpc_plant_gain.py', 'tools/debug_visualizer/backend/{invariant_lint,issue_detector,triage_engine,layer_health}.py', 'tools/analyze/analyze_drive_overall.py', 'tests/test_lmpc_heading_source.py', 'tests/test_lmpc_plant_gain.py', 'tests/test_philviz_lmpc_plant_gain_consumers.py', 'tests/test_recorder_two_writer_fields.py', 'tests/test_philviz_invariant_lint.py', 'tests/test_export_mcap.py', 'docs/*']",
     "superseded_by": null,
     "resolved_by": null
+  },
+  {
+    "date": "2026-11-11",
+    "target_metric": "T-SPEED-BUDGET-STAIRCASE-RESUME — lateral_accel_budget_g 0.08 → 0.10 (hill SpeedCompliance, s_loop SpeedCompliance), step gated by the LMPC speed margin at 9.9 m/s",
+    "target_track": "hill_highway, s_loop (+ hairpin_15, mixed_radius control)",
+    "approach": "Phase 0: SpeedCompliance replay (hill 100 at 0.10, s_loop ≈ 84–87), Stanley R40 error ∝ v^2.3 (predicted 0.105 at 6.26), sign-contract harness speed sweep on κ 0.010 (today's loop limit-cycles from 9.3 m/s; legacy stable to 12 on the harness though Unity grew at 10.7 on 10-18). Phase 0.6: 2-run Unity probe hill asleep + awake at 0.10 g → decaying envelopes, Control 100. Phase G: hill ×3 more, s_loop ×2, hairpin ×1, mixed ×1 control. Promote base key; re-record hill + s_loop on the base.",
+    "fix_level": "CONFIG (one physical budget value) gated by a Unity margin measurement",
+    "hypothesis": "At 0.10 g hill reaches SpeedCompliance 100 and keeps Control 100 if the LMPC's margin at 9.9 m/s holds; s_loop Trajectory stays ≥ 95 (predicted 95.6).",
+    "outcome": "IMPROVEMENT — PROMOTED",
+    "outcome_status": "CLOSED",
+    "metric_before": 89.9,
+    "metric_after": 100.0,
+    "root_cause_of_failure": null,
+    "root_cause_detail": "hill ×5 (3 asleep, 2 awake): overall 99.61–99.69, SpeedCompliance 100, Trajectory 98.4–98.8, Control 100, arcs −0.004…−0.010 m with rms first→second half 0.019→0.006, steering std 0.013–0.023, no GROWING, lint clean; s_loop 97.62/97.71 (SC 86.5/86.7, Traj 96.1/96.3, R40 rms 0.078 at 6.30 — better than the 0.105 predicted from the 10-18 pre-tyre pair); hairpin 97.57 (Traj 93.2, −0.2); mixed 99.36. The harness cliff at 9.3 m/s did not appear in Unity at 9.9 → the harness ranks loops, it does not measure margin. 0.12 g deferred: s_loop Trajectory predicted 94.5 (T-STANLEY-ERROR-VS-SPEED) and no Unity margin data above 9.9 (T-LMPC-SPEED-MARGIN-DESIGN).",
+    "iterations_spent": 1,
+    "files_changed": "['config/av_stack_config.yaml', 'config/exp_ab_budget_0_08.yaml', 'docs/*']",
+    "superseded_by": null,
+    "resolved_by": null
   }
 ]
