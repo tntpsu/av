@@ -847,13 +847,15 @@ class TestUnifiedProfileOwnerMode:
     def test_default_mode_is_legacy(self):
         assert SpeedGovernorConfig().speed_owner_mode == "legacy_chain"
 
-    def test_production_yaml_promotes_unified_profile_at_0p08g(self):
-        """PROMOTED 2026-10-18 (journal #67/#68): the YAML runs unified_profile at the ONE 0.08 g budget; the dataclass default
-        above stays legacy_chain so the kill-switch position is one key away. If this fails, someone flipped production."""
+    def test_production_yaml_promotes_unified_profile_at_0p10g(self):
+        """PROMOTED 2026-10-18 (journal #67/#68) at 0.08 g; staircase step to 0.10 g PROMOTED 2026-11-11 00:20 (journal #76,
+        T-SPEED-BUDGET-STAIRCASE-RESUME: hill all layers ≥ 95, s_loop 95.3 → 97.7). The YAML runs unified_profile at the ONE budget; the dataclass
+        default above stays legacy_chain so the kill-switch position is one key away. If this fails, someone flipped production — 0.12 g is
+        gated by T-STANLEY-ERROR-VS-SPEED and a hill margin probe at 10.85 m/s."""
         import yaml
         from pathlib import Path
         cfg = yaml.safe_load(Path(__file__).resolve().parents[1].joinpath("config", "av_stack_config.yaml").read_text())
         tr = cfg["trajectory"]
         assert tr["speed_owner_mode"] == "unified_profile"
-        assert abs(float(tr["lateral_accel_budget_g"]) - 0.08) < 1e-9
+        assert abs(float(tr["lateral_accel_budget_g"]) - 0.10) < 1e-9
         assert tr["lateral_accel_budget_enabled"] is True
