@@ -234,7 +234,12 @@ class TestEscapePrevention:
         latest = recordings[0]
         
         with h5py.File(latest, 'r') as f:
-            lat_err = f['control/lateral_error'][:]
+            # 2026-11-11: the CAR's offset (at-car road-frame cross-track, the scorer's frame since 2026-09-28), not control/lateral_error —
+            # that is the reference point's offset 4–7 m AHEAD, which sits at 2.9–3.0 m on hairpin_15's R15 apex by geometry on every run
+            # (feedback_verify_metric_frame_before_tuning). Pre-09-28 files without the field keep the legacy quantity.
+            key = ('ground_truth/selected_lane_cross_track_road_frame_at_car'
+                   if 'ground_truth/selected_lane_cross_track_road_frame_at_car' in f else 'control/lateral_error')
+            lat_err = f[key][:]
             
             if len(lat_err) < 10:
                 pytest.skip("Not enough frames")
@@ -243,7 +248,7 @@ class TestEscapePrevention:
             max_error = np.max(np.abs(lat_err))
             
             assert max_error < 3.0, (
-                f"Car escaped lane bounds! Max lateral error: {max_error:.3f}m. "
+                f"Car escaped lane bounds! Max lateral error: {max_error:.3f}m ({key}). "
                 f"Car went completely off course."
             )
     
