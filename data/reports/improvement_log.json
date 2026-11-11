@@ -986,5 +986,43 @@
     "prevention": "Every writer of one actuator must take its reference from one place (MPCParams), never a call-site choice; a steady offset that depends on the cadence regime is two references \u2014 check with tools/lmpc_writers.py (analyze \u00a73 ref_gap=) before any gain; when a key becomes an A/B arm, check its whole path is in the snapshot writer (snapshot_arm_keys fires only on the next recording); a historical A/B ranking inherits its day's frame and sign defects \u2014 re-list them before reusing it.",
     "detection_method": "tools/lmpc_writers.py identity check on 24 arc stretches + hold-fraction model (p0_two_writers.py), confirmed by the camera-only Unity arm; the sign-contract harness and the arc oracle were direction-only",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-10",
+    "tracks_affected": [
+      "hill_highway",
+      "mixed_radius",
+      "sweeping_highway",
+      "highway_65",
+      "highway_h2_steady"
+    ],
+    "detection_delay_iterations": 3,
+    "detection_method": "tools/lmpc_plant_gain.py \u2014 the steering chain traced in ONE unit (QP output \u2192 sent \u2192 Unity input \u2192 desired\u00b0 \u2192 wheel\u00b0, tan(wheel)/\u03ba per arc) on the one-reference recordings; the offline steady-command / DC-gain probe on the production solver (tools/lmpc_gain_hold.py) for the double count; the sign-contract harness single-writer loop for the stale actuator state; atan(\u0117/v) = 0 on steady arcs for the heading bias",
+    "commit_summary": "26149b6 \u2014 LMPC command interface: both writers multiplied the QP's normalised command by control.lateral.max_steering 0.7 although the QP and Unity normalise by the same max-steer-at-speed; mpc_actuator_gain_ratio 0.78 (identified 10-11) was that 0.7 \u00d7 the plant's 1.02 DC gain. Fixed with mpc_output_units speed_map (one helper pair for both writers), g 1.0; the camera writer's stale measured actuator state replaced by the controller's own command (mpc_actuator_state_source). T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1\u20132.",
+    "issue": "A unit error on the controller's output path (PP's output scale applied to the LMPC) was modelled as an actuator property for a month; a stale measured actuator state made the two writers command 0.77 apart.",
+    "deduction_eliminated": "Together with the plant-wheelbase fix: hill Trajectory 96.8\u201397.2 \u2192 99.1\u201399.2 (overall +0.5), mixed/sweeping arc offsets \u22120.08\u2026\u22120.11 / +0.06 \u2192 \u22120.064 / +0.042, cadence-independent; lint lmpc_command_interface detects a recurrence",
+    "root_cause": "Normalised commands with two different maxima were assumed; the LMPC's output used PP's `\u00d7 max_steering` convention (Stanley got the speed-map interface on 10-17, the LMPC did not); the actuator-model state was fed the measured wheel without delay compensation.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Before identifying any gain, write the command chain in ONE unit and read every ratio off recordings (lint lmpc_command_interface: interface ratio, implied L_eff, writers' ratio); a constant that fits is not attributed until the chain is traced; a measured state fed to a model must be current or delay-compensated \u2014 otherwise use the model's own state."
+  },
+  {
+    "date": "2026-11-10",
+    "tracks_affected": [
+      "hill_highway",
+      "mixed_radius",
+      "sweeping_highway",
+      "highway_65",
+      "highway_h2_steady"
+    ],
+    "detection_delay_iterations": 3,
+    "detection_method": "tools/lmpc_plant_gain.py \u2014 the steering chain traced in ONE unit (QP output \u2192 sent \u2192 Unity input \u2192 desired\u00b0 \u2192 wheel\u00b0, tan(wheel)/\u03ba per arc) on the one-reference recordings; the offline steady-command / DC-gain probe on the production solver (tools/lmpc_gain_hold.py) for the double count; the sign-contract harness single-writer loop for the stale actuator state; atan(\u0117/v) = 0 on steady arcs for the heading bias",
+    "commit_summary": "26149b6 \u2014 LMPC plant model: the model's steer-to-yaw wheelbase was 2.5 m against the plant's 3.6 (tan(wheel)/\u03ba on eleven arcs), the right number sat in the inert mpc_feedforward_wheelbase_m; the actuator-augmented QP double-counted its feedforward (solution add-back without the actuator-row substitution, 1.58\u00d7 the model's need, hidden by the 0.7 interface); Unity's road heading was the chord half a sample behind the car. Fixed: measured_leff 3.6 in model + FF, actuator-row \u03b4_ff, centred road tangent (C#).",
+    "issue": "The 2DOF LMPC's steady state is the model's; the model carried the wrong steer-to-yaw gain and a double-counted feedforward, and the heading reference it was driven to had a curvature-proportional measurement bias.",
+    "deduction_eliminated": "hill R100 arc offset \u22120.08 (nightly) / 0\u2026\u22120.05 (awake) \u2192 \u22120.006\u2026\u22120.012 in both regimes; hill heading bias 0.20\u00b0 \u2192 0.04\u00b0; sweeping Trajectory 98.0 \u2192 98.3",
+    "root_cause": "Missing physics in the model (plant L_eff, actuator-row feedforward) and a ground-truth tangent taken from the wrong station; two errors (double count \u00d7 0.7 interface) cancelled closely enough to pass every A/B.",
+    "process_stage": "design",
+    "process_sub": "design/missing-physics",
+    "prevention": "The oracle test TestSteadyStateIsTheModels must probe every QP LAYOUT (kinematic AND actuator) with the state held at zero and the actuator at the model's need \u2014 the double count was invisible to the model-propagated test; a kinematic invariant (steady heading error = 0 on an arc) belongs in the lint for every GT heading field; two cancelling errors are found by tracing the chain in one unit, not by A/B."
   }
 ]
