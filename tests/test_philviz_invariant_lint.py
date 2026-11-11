@@ -43,7 +43,8 @@ ACTUATOR_GATE_ARM_KEY = "trajectory.mpc.mpc_actuator_speed_gate_mps"   # 2026-11
 WRITER_REFERENCE_ARM_KEYS = {"trajectory.mpc.mpc_e_lat_reference_mode", "trajectory.mpc.mpc_lookahead_cost_enabled",
                              "trajectory.mpc.mpc_lookahead_cost_distance_source", "control.interframe_extrapolation.enabled",
                              "trajectory.mpc.mpc_output_units", "trajectory.mpc.mpc_plant_leff_m", "trajectory.mpc.mpc_actuator_gain_ratio",
-                             "trajectory.mpc.mpc_ff_decomposition_actuator_consistent", "trajectory.mpc.mpc_actuator_state_source"}   # 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–3); new keys that day — recordings before lack them
+                             "trajectory.mpc.mpc_ff_decomposition_actuator_consistent", "trajectory.mpc.mpc_actuator_state_source",
+                             "trajectory.mpc.mpc_heading_error_source", "trajectory.mpc.mpc_heading_slip_filter_tau_s"}   # 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–3); new keys that day — recordings before lack them
 SPEED_LOOP_ARM_KEY = "control.longitudinal.speed_loop_mode"     # T-LONG-ARC-SPEED-SHORTFALL, exists since 2026-11-07 evening
 POSTED_LIMIT_ARM_KEY = "trajectory.velocity_profiler.posted_limit_ceiling"   # T-LONG-POSTED-LIMIT-NOT-IN-TARGET, exists since 2026-11-08
 EXPERIMENT_ARM_KEY = il.EXPERIMENT_ARM_KEY                                   # T-LINT-INJECTION-ARM, exists since 2026-11-09
@@ -201,7 +202,7 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
                                   "mpc_e_lat_reference_mode": "at_car_gt_legacy", "mpc_lookahead_cost_enabled": True,
                                   "mpc_lookahead_cost_distance_source": "gt_lookahead", "mpc_output_units": "speed_map",
                                   "mpc_plant_leff_m": 3.6, "mpc_actuator_gain_ratio": 1.0, "mpc_ff_decomposition_actuator_consistent": True,
-                                  "mpc_actuator_state_source": "command"}},
+                                  "mpc_actuator_state_source": "command", "mpc_heading_error_source": "body_minus_slow_slip", "mpc_heading_slip_filter_tau_s": 3.0}},
            "control": {"regime": {"stanley_tight_curve_routing": True}, "interframe_extrapolation": {"enabled": True},
                        "longitudinal": {"accel_tracking_measured_accel_source": "same_filter", "measured_jerk_cap_enabled": False,
                                         "speed_loop_mode": "closed_pi"}}}

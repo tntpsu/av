@@ -621,12 +621,28 @@ actuator QP's zero-error command was 1.58× its model's need. The actuator model
 (`mpc_actuator_state_source: command`); the measured wheel angle is ~100 ms + τ stale and, read as the current state, made the camera writer
 over-correct. Weights are unchanged at the design gain (`tools/lmpc_gain_hold.py`: no single state-weight scale holds both of today's Unity-domain
 gains). Unity's road heading is the centred tangent at the car's station (`GroundTruthReporter.roadHeadingCenteredTangent`; the legacy chord sat half
-a sample behind — hill 0.2°). Unity, 18 runs in both regimes: hill arcs −0.006…−0.012 m (Traj 99.1–99.2), mixed −0.064 (a second GT station defect
-remains: the lane path's t applied to the centre path, T-GT-ROAD-HEADING-LANE-STATION), sweeping +0.042, Control 100 everywhere. Measure with
+a sample behind — hill 0.2°). Unity, 18 runs in both regimes: hill arcs −0.006…−0.012 m (Traj 99.1–99.2), mixed −0.064 (the body heading's steady sideslip — resolved the same night, next paragraph), sweeping +0.042, Control 100 everywhere. Measure with
 `tools/lmpc_plant_gain.py` (lint `lmpc_command_interface`, analyze §3 `leff=` / §26); fields `control/mpc_steering_normalized`, `control/mpc_command_scale`,
 `vehicle/road_heading_centered_tangent`. Tests:
 `tests/test_mpc_plant_gain_model.py` (K_us derivation, L_eff, steady state per mode, legacy bit-exact, `__new__` guards).
 Memory: `feedback_mpc_steady_state_is_the_model`.
+
+**LMPC heading state — body minus its slow sideslip (PROMOTED 2026-11-10 23:30, T-GT-HEADING-IS-BODY-NOT-COURSE).** The kinematic model
+row is ė = v·sin ψ: ψ is the COURSE (velocity direction). Both writers were driven on Unity's `headingDeltaDeg` (BODY − road tangent), and the
+WheelCollider car holds a steady sideslip β on arcs (body − travel: mixed R200 +0.39°, sweeping R300 −0.27°, hill R100 +0.06°, sign of the turn)
+that the QP corrected through K_ψ as a constant error — −(K_ψ/K_e)·β = 0.05 m outside on mixed, the residual after the model fixes. The travel
+direction from world positions equals the GT road tangent to −0.002° on every arc (the "lane-station" hypothesis is refuted; one `TrackPath`
+serves search and tangent). Unity reports the rigidbody's planar course (`GroundTruthReporter.lastCourseDeltaDeg` / `lastBodySlipDeg` →
+`vehicle/course_delta_deg` / `vehicle/body_slip_deg`, NaN on a pre-rebuild player). ONE orchestrator helper, `_lmpc_heading_error_rad`, resolves
+`trajectory.mpc.mpc_heading_error_source` for BOTH writers (camera: `reference_point['lmpc_heading_error_rad']`; inter-frame: `_run_interframe_update`);
+Stanley and the scorer keep the body heading. `body_minus_slow_slip` = body − LP(body − course, `mpc_heading_slip_filter_tau_s` 3.0 s), blended to
+body below 3 m/s, one filter state advanced on `unityTime`. The pure `course` is a recorded NEGATIVE result (journal #74): β's FAST part is the yaw
+lead that damps the loop (β leads steering by 7 frames, corr(β, ė) +0.64 on the stable arm) and removing it made mixed and H2 unstable (57 / 49);
+τ 3 s passes 11 % of β at 0.5 Hz and settles 3.2 s after arc entry. Unity 10 runs both regimes: mixed −0.001…−0.002 (Traj 97.4–97.8), sweeping
+−0.002 (99.5), hill −0.007…−0.011 (99.0–99.1), H2 99.9, Control 100, lint 0 FAIL 0 WARN. `body` = kill-switch (overlay
+`config/exp_ab_lmpc_heading_body.yaml`). Measure with `tools/lmpc_plant_gain.py` (`travel_minus_road_deg`, `body_slip_deg`,
+`qp_heading_minus_course_deg`; lint `lmpc_heading_source`, analyze §26 "LMPC heading state" / §3 `slip=`). Tests `tests/test_lmpc_heading_source.py`.
+Memory: `feedback_verify_metric_frame_before_tuning` #19 — a bias correction must be a LOW-PASSED estimate that keeps the fast part.
 
 ## Longitudinal actuator contract — Unity brake is a deceleration request (2026-11-04, T-ACC-BRAKE-ACTUATOR-SATURATION)
 

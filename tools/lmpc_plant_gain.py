@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import json
 import math
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import h5py
 import numpy as np
@@ -34,11 +34,17 @@ UNITY_MAX_DEG = "vehicle/max_steer_angle_deg_at_speed"
 DESIRED_DEG = "vehicle/desired_steer_angle"
 WHEEL_DEG = "vehicle/wheel_steer_angle_actual"
 HEADING = "control/mpc_e_heading"
+POSITION = "vehicle/position"                      # world (x, y, z); the travel direction is its central difference (course from positions)
+CAR_HEADING = "vehicle/car_heading_deg"            # Unity body heading, deg
+ROAD_HEADING = "vehicle/road_heading_deg"          # Unity road tangent at the car's station, deg
+COURSE_DELTA = "vehicle/course_delta_deg"          # recorded since 2026-11-10 evening: course − road, deg, + right (NaN = pre-rebuild player)
+BODY_SLIP = "vehicle/body_slip_deg"                # recorded since 2026-11-10 evening: body − course, deg, + right
 MODEL_LEFF = "control/mpc_leff_value"
 
 INTERFACE_BAND = (0.95, 1.05)     # camera sent ÷ QP output — one unit system means 1.0 (legacy: 0.70 = control.lateral.max_steering)
 LEFF_BAND = (0.90, 1.10)          # implied plant L_eff ÷ model L_eff
 WRITER_BAND = (0.95, 1.05)        # inter-frame command ÷ camera command at the same state
+HEADING_SLIP_BAND_DEG = 0.10      # |ψ fed to the QP − (course − road)| on a steady arc; the kinematic model's ψ is the course (body slip is 0.06–0.39° on the 11-10 arcs)
 WRITER_ABS_MIN = 0.005            # a ratio outside the band only counts when the commands differ by at least this (sweeping's 0.042 vs 0.044 is noise)
 
 
@@ -67,6 +73,7 @@ def model_arms(f_or_cfg) -> Dict[str, Any]:
     model_leff = (leff_cfg if (mode == "measured_leff" and leff_cfg > 0) else L)
     model_dc_leff = model_leff / (g if (act and g > 0) else 1.0)
     return {"output_units": units, "max_steering": float(lat.get("max_steering", 0.7) or 0.7), "plant_gain_model": mode,
+            "heading_error_source": str(m.get("mpc_heading_error_source", "body")),
             "plant_leff_m": leff_cfg, "wheelbase_m": L, "actuator_gain_ratio": g, "actuator_model_enabled": act,
             "model_leff_m": model_leff, "model_dc_leff_m": model_dc_leff,
             "expected_interface": 1.0 if units == "speed_map" else float(lat.get("max_steering", 0.7) or 0.7)}
@@ -81,6 +88,39 @@ def _arr(f: h5py.File, key: str, n: int) -> np.ndarray:
     return a
 
 
+def heading_vs_course(f: h5py.File, n: int, half_window: int = 4) -> Tuple[np.ndarray, np.ndarray]:
+    """(travel − road, body − travel) in degrees per frame; the travel direction is the central difference of the world position
+    over ±half_window frames (≈ ±0.14 s). On a steady arc the travel direction IS the course: the kinematic heading error is
+    atan(ė/v) = 0 there, so travel − road reads the GT road tangent's own bias (−0.002° on the 11-10 arcs after the centred tangent)
+    and body − travel the car's sideslip (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10)."""
+    nan = np.full(n, np.nan)
+    if POSITION not in f or CAR_HEADING not in f or ROAD_HEADING not in f:
+        return nan, nan
+    pos = np.asarray(f[POSITION][:], dtype=float)
+    if pos.ndim != 2 or pos.shape[0] != n or pos.shape[1] < 3:
+        return nan, nan
+    car = _arr(f, CAR_HEADING, n); road = _arr(f, ROAD_HEADING, n)
+    h = max(1, int(half_window))
+    travel = np.full(n, np.nan)
+    dx = pos[2 * h:, 0] - pos[:-2 * h, 0]; dz = pos[2 * h:, 2] - pos[:-2 * h, 2]
+    moving = (dx * dx + dz * dz) > 0.01
+    tr = np.degrees(np.arctan2(dx, dz))
+    travel[h:n - h] = np.where(moving, tr, np.nan)
+
+    def _wrap(a: np.ndarray) -> np.ndarray:
+        return (a + 180.0) % 360.0 - 180.0
+    return _wrap(travel - road), _wrap(car - travel)
+
+
+def stretch_slip_label(report_or_f, start: int, end: int) -> str:
+    """`slip=+0.39°` for the arc stretch covering [start, end] (body − travel), empty elsewhere — analyze §3's stretch token."""
+    rep = report_or_f if isinstance(report_or_f, dict) else arc_plant_gain(report_or_f)
+    for s in rep.get("stretches", []):
+        if s["frame_start"] <= start and end <= s["frame_end"] and np.isfinite(s.get("body_slip_deg", float("nan"))):
+            return f"slip={s['body_slip_deg']:+.2f}°"
+    return ""
+
+
 def arc_plant_gain(f: h5py.File) -> Dict[str, Any]:
     """Per LMPC arc stretch: κ, v, wheel°, δmax°, Unity input, camera / inter-frame sent, QP output, implied L_eff, ratios."""
     refs = writer_references(f)
@@ -93,6 +133,8 @@ def arc_plant_gain(f: h5py.File) -> Dict[str, Any]:
     v = _arr(f, SPEED, n); wheel = _arr(f, WHEEL_DEG, n); mx = _arr(f, UNITY_MAX_DEG, n); des = _arr(f, DESIRED_DEG, n)
     inp = _arr(f, UNITY_INPUT, n); cam = _arr(f, CAMERA_SENT, n); ifs = _arr(f, INTERFRAME_STEERING, n); qp = _arr(f, QP_OUTPUT, n)
     psi = _arr(f, HEADING, n); scale_rec = _arr(f, COMMAND_SCALE, n)
+    travel_minus_road, body_minus_travel = heading_vs_course(f, n)
+    course_rec = _arr(f, COURSE_DELTA, n)
     fired = refs["interframe_fired"]
     qp_source = "recorded" if np.isfinite(qp).any() else "reconstructed"
     if qp_source == "reconstructed":
@@ -123,10 +165,20 @@ def arc_plant_gain(f: h5py.File) -> Dict[str, Any]:
                     "unity_input_mean": inp_m, "interface_ratio": interface, "expected_interface": arms["expected_interface"],
                     "unity_over_camera": unity_over_camera,
                     "writer_cmd_ratio": writer_ratio, "heading_bias_deg": float(math.degrees(np.nanmean(psi[sl]))) if np.isfinite(psi[sl]).any() else float("nan"),
+                    "travel_minus_road_deg": float(np.nanmean(travel_minus_road[sl])) if np.isfinite(travel_minus_road[sl]).any() else float("nan"),
+                    "body_slip_deg": float(np.nanmean(body_minus_travel[sl])) if np.isfinite(body_minus_travel[sl]).any() else float("nan"),
+                    "course_delta_recorded_deg": float(np.nanmean(course_rec[sl])) if np.isfinite(course_rec[sl]).any() else float("nan"),
                     "at_car_mean": float(np.nanmean(refs["at_car"][sl])), "command_scale_recorded": float(np.nanmean(scale_rec[sl])) if np.isfinite(scale_rec[sl]).any() else float("nan")})
+    for s_ in out:
+        s_["qp_heading_minus_course_deg"] = (s_["heading_bias_deg"] - s_["travel_minus_road_deg"]
+                                             if np.isfinite(s_["heading_bias_deg"]) and np.isfinite(s_["travel_minus_road_deg"]) else float("nan"))
     if not out:
         verdict = "no_arc_frames"
+        heading_verdict = "no_arc_frames"
     else:
+        hq = np.nanmedian([abs(s_["qp_heading_minus_course_deg"]) for s_ in out])
+        heading_verdict = ("unmeasured" if not np.isfinite(hq) else
+                           "qp_heading_is_course" if hq <= HEADING_SLIP_BAND_DEG else "qp_heading_carries_body_slip")
         bad = []
         itf = np.nanmedian([s["interface_ratio"] for s in out]); lr = np.nanmedian([s["leff_ratio"] for s in out]); wr = np.nanmedian([s["writer_cmd_ratio"] for s in out])
         if np.isfinite(itf) and not (INTERFACE_BAND[0] <= itf <= INTERFACE_BAND[1]):
@@ -138,6 +190,9 @@ def arc_plant_gain(f: h5py.File) -> Dict[str, Any]:
             bad.append("writer_split")
         verdict = "model_matches_plant" if not bad else "mismatch:" + "+".join(bad)
     return {"present": True, "arms": arms, "stretches": out, "verdict": verdict, "qp_source": qp_source,
+            "heading_verdict": heading_verdict, "heading_source": arms["heading_error_source"],
+            "body_slip_deg": float(np.nanmedian([s_["body_slip_deg"] for s_ in out])) if out else float("nan"),
+            "qp_heading_minus_course_deg": float(np.nanmedian([s_["qp_heading_minus_course_deg"] for s_ in out])) if out else float("nan"),
             "interface_ratio": float(np.nanmedian([s["interface_ratio"] for s in out])) if out else float("nan"),
             "leff_ratio": float(np.nanmedian([s["leff_ratio"] for s in out])) if out else float("nan"),
             "implied_leff_m": float(np.nanmedian([s["implied_leff_m"] for s in out])) if out else float("nan"),
@@ -169,7 +224,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         for s in r["stretches"]:
             print(f"   {s['t0_s']:5.1f}–{s['t1_s']:5.1f}s κ {s['kappa_map']:.4f} v {s['speed_mps']:4.1f}: wheel {s['wheel_deg']:.2f}° / δmax {s['max_steer_deg']:.1f}° → L_eff {s['implied_leff_m']:.2f} "
                   f"(model DC {s['model_dc_leff_m']:.2f}, ratio {s['leff_ratio']:.2f})  QP {s['qp_output_mean']:+.4f} cam {s['camera_sent_mean']:+.4f} if {s['interframe_sent_mean']:+.4f} "
-                  f"Unity {s['unity_input_mean']:+.4f}  interface {s['interface_ratio']:.3f} (Unity/cam {s['unity_over_camera']:.2f})  writers {s['writer_cmd_ratio']:.3f}  ψ {s['heading_bias_deg']:+.2f}°  at-car {s['at_car_mean']:+.3f}")
+                  f"Unity {s['unity_input_mean']:+.4f}  interface {s['interface_ratio']:.3f} (Unity/cam {s['unity_over_camera']:.2f})  writers {s['writer_cmd_ratio']:.3f}  "
+                  f"ψ_qp {s['heading_bias_deg']:+.2f}°  course−road {s['travel_minus_road_deg']:+.3f}°  body slip {s['body_slip_deg']:+.2f}°  at-car {s['at_car_mean']:+.3f}")
     return 0
 
 

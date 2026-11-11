@@ -22,15 +22,18 @@ REC_MIXED = REPO / "data/recordings/recording_20261110_102543.h5"
 REC_SWEEP = REPO / "data/recordings/recording_20261110_102426.h5"
 
 
-def _snapshot(units="normalized_legacy", mode="kinematic", leff=0.0, g=0.78, act=True, max_steering=0.7):
+def _snapshot(units="normalized_legacy", mode="kinematic", leff=0.0, g=0.78, act=True, max_steering=0.7, heading_source="body"):
     return json.dumps({"trajectory": {"mpc": {"mpc_output_units": units, "mpc_plant_gain_model": mode, "mpc_plant_leff_m": leff,
                                               "mpc_wheelbase_m": 2.5, "mpc_actuator_gain_ratio": g, "mpc_actuator_model_enabled": act,
-                                              "mpc_e_lat_reference_mode": "at_car_gt_legacy"}},
+                                              "mpc_e_lat_reference_mode": "at_car_gt_legacy", "mpc_heading_error_source": heading_source}},
                        "control": {"lateral": {"max_steering": max_steering}, "interframe_extrapolation": {"enabled": True}}})
 
 
-def _write(path, *, n=600, kappa=0.010, speed=8.8, leff_plant=3.6, interface=0.7, writer_ratio=1.0, snapshot=None, fired_every=2):
-    """A steady LMPC arc: the wheel holds atan(L_plant·κ); the camera QP output q sends q×interface; inter-frame sends ratio × that."""
+def _write(path, *, n=600, kappa=0.010, speed=8.8, leff_plant=3.6, interface=0.7, writer_ratio=1.0, snapshot=None, fired_every=2,
+           body_slip_deg=0.0, qp_heading_from="body"):
+    """A steady LMPC arc: the wheel holds atan(L_plant·κ); the camera QP output q sends q×interface; inter-frame sends ratio × that.
+    The car travels the arc exactly (course = road tangent) with its body `body_slip_deg` off the travel; the QP's ψ is the body
+    heading (`qp_heading_from="body"`, legacy) or the course (0)."""
     t = np.arange(n) * 0.05
     on = np.arange(n) >= 100
     k = np.where(on, kappa, 0.0)
@@ -63,7 +66,19 @@ def _write(path, *, n=600, kappa=0.010, speed=8.8, leff_plant=3.6, interface=0.7
         f.create_dataset(pg.UNITY_MAX_DEG, data=np.full(n, maxdeg, dtype=np.float32))
         f.create_dataset(pg.DESIRED_DEG, data=(-wheel_deg).astype(np.float32))
         f.create_dataset(pg.WHEEL_DEG, data=wheel_deg.astype(np.float32))
-        f.create_dataset(pg.HEADING, data=np.zeros(n, dtype=np.float32))
+        # world path: arc of curvature κ (turning +x = right in Unity heading atan2(x, z)); travel direction == road tangent
+        s_odo = np.cumsum(np.r_[0.0, np.full(n - 1, speed * 0.05)])
+        if kappa > 0:
+            R = 1.0 / kappa; th = kappa * s_odo
+            pos = np.stack([R * (1 - np.cos(th)), np.full(n, 0.8), R * np.sin(th)], axis=1)
+        else:
+            th = np.zeros(n); pos = np.stack([np.zeros(n), np.full(n, 0.8), s_odo], axis=1)
+        road_deg = np.degrees(th) % 360.0
+        f.create_dataset(pg.POSITION, data=pos.astype(np.float32))
+        f.create_dataset(pg.ROAD_HEADING, data=road_deg.astype(np.float32))
+        f.create_dataset(pg.CAR_HEADING, data=((road_deg + body_slip_deg) % 360.0).astype(np.float32))
+        psi_qp = np.where(on, math.radians(body_slip_deg) if qp_heading_from == "body" else 0.0, 0.0)
+        f.create_dataset(pg.HEADING, data=psi_qp.astype(np.float32))
         f.create_dataset(lw.SNAPSHOT, data=np.array([snapshot or _snapshot()], dtype=h5py.string_dtype()))
     return path
 
@@ -142,3 +157,61 @@ class TestOneReferenceRecordings:
             assert 0.1 < abs(s["heading_bias_deg"]) < 1.0
             signs.append(np.sign(s["heading_bias_deg"]) == np.sign(s["kappa_mpc"]))
         assert all(signs)
+
+
+REC_MIXED_FIXED = REPO / "data/recordings/recording_20261110_205613.h5"      # fixed set (26149b6), body heading as ψ: slip +0.39°
+REC_SWEEP_FIXED = REPO / "data/recordings/recording_20261110_205446.h5"      # −0.27°
+REC_HILL_FIXED = REPO / "data/recordings/recording_20261110_210608.h5"       # +0.06°
+
+
+class TestHeadingIsBodyNotCourse:
+    """T-GT-HEADING-IS-BODY-NOT-COURSE (2026-11-10): the travel direction from positions equals the GT road tangent on steady arcs;
+    the body heading does not — and the QP was driven on the body heading."""
+
+    def test_synthetic_body_slip_in_the_qp_heading_warns(self, tmp_path):
+        p = _write(tmp_path / "body.h5", interface=1.0, writer_ratio=1.0, body_slip_deg=0.39, qp_heading_from="body",
+                   snapshot=_snapshot(units="speed_map", mode="measured_leff", leff=3.6, g=1.0, heading_source="body"))
+        with h5py.File(p, "r") as f:
+            r = pg.arc_plant_gain(f)
+            fnd = il.check_lmpc_heading_source(f)
+        s0 = r["stretches"][0]
+        assert abs(s0["travel_minus_road_deg"]) < 0.02                      # the course IS the tangent
+        assert s0["body_slip_deg"] == pytest.approx(0.39, abs=0.02)
+        assert s0["qp_heading_minus_course_deg"] == pytest.approx(0.39, abs=0.02)
+        assert r["heading_verdict"] == "qp_heading_carries_body_slip" and r["heading_source"] == "body"
+        assert fnd["severity"] == "WARN" and "body slip" in fnd["detail"] and "never q_heading" in fnd["detail"]
+        assert pg.stretch_slip_label(r, s0["frame_start"], s0["frame_end"]).startswith("slip=+0.39")
+
+    def test_synthetic_course_as_the_qp_heading_passes(self, tmp_path):
+        p = _write(tmp_path / "course.h5", interface=1.0, writer_ratio=1.0, body_slip_deg=0.39, qp_heading_from="course",
+                   snapshot=_snapshot(units="speed_map", mode="measured_leff", leff=3.6, g=1.0, heading_source="course"))
+        with h5py.File(p, "r") as f:
+            r = pg.arc_plant_gain(f)
+            fnd = il.check_lmpc_heading_source(f)
+        assert r["heading_verdict"] == "qp_heading_is_course"
+        assert r["stretches"][0]["body_slip_deg"] == pytest.approx(0.39, abs=0.02)   # the slip is still there — it just is not the QP's ψ
+        assert fnd["severity"] == "PASS"
+
+    def test_straight_run_skips_the_heading_check(self, tmp_path):
+        p = _write(tmp_path / "straight.h5", kappa=0.0)
+        with h5py.File(p, "r") as f:
+            assert il.check_lmpc_heading_source(f)["severity"] == "SKIP"
+
+    def test_check_registered_before_arm_keys_and_key_is_an_arm(self):
+        names = [c.__name__ for c in il.CHECKS]
+        assert names.index("check_lmpc_heading_source") < names.index("check_snapshot_arm_keys")
+        assert "trajectory.mpc.mpc_heading_error_source" in il.ARM_KEYS
+
+    @pytest.mark.skipif(not (REC_MIXED_FIXED.exists() and REC_SWEEP_FIXED.exists() and REC_HILL_FIXED.exists()), reason="2026-11-10 fixed-set recordings not on disk")
+    @pytest.mark.parametrize("rec,slip_lo,slip_hi", [(REC_MIXED_FIXED, 0.33, 0.45), (REC_SWEEP_FIXED, -0.32, -0.22), (REC_HILL_FIXED, 0.0, 0.12)])
+    def test_fixed_set_recordings_travel_is_the_tangent_and_the_body_is_not(self, rec, slip_lo, slip_hi):
+        """Measured 2026-11-10 22:30: travel − road −0.002 / −0.002 / −0.013°; body − travel +0.389 / −0.265 / +0.063°; the QP's ψ was the body."""
+        with h5py.File(rec, "r") as f:
+            r = pg.arc_plant_gain(f)
+            fnd = il.check_lmpc_heading_source(f)
+        s0 = r["stretches"][0]
+        assert abs(s0["travel_minus_road_deg"]) < 0.05
+        assert slip_lo < s0["body_slip_deg"] < slip_hi
+        assert r["heading_source"] == "body"
+        if abs(s0["body_slip_deg"]) > pg.HEADING_SLIP_BAND_DEG:
+            assert r["heading_verdict"] == "qp_heading_carries_body_slip" and fnd["severity"] == "WARN"

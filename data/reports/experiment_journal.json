@@ -28,7 +28,7 @@
     "metric_before": 0.111,
     "metric_after": 0.111,
     "root_cause_of_failure": "model_plant_mismatch",
-    "root_cause_detail": "Stability boundary (q_lat\u22482.5) is whole-horizon model-plant mismatch, not step-0 aggressiveness",
+    "root_cause_detail": "Stability boundary (q_lat≈2.5) is whole-horizon model-plant mismatch, not step-0 aggressiveness",
     "iterations_spent": 2,
     "files_changed": [
       "control/mpc_controller.py",
@@ -57,7 +57,7 @@
     "date": "2026-04-14",
     "target_metric": "lateral_rmse",
     "target_track": "s_loop",
-    "approach": "Higher q_lat (2.0 \u2192 5.0)",
+    "approach": "Higher q_lat (2.0 → 5.0)",
     "fix_level": "TUNING",
     "hypothesis": "More aggressive lateral tracking weight reduces steady-state error",
     "outcome": "REGRESSION",
@@ -74,7 +74,7 @@
     "date": "2026-04-14",
     "target_metric": "lateral_rmse",
     "target_track": "s_loop",
-    "approach": "Wheelbase correction (L=2.5 \u2192 3.65)",
+    "approach": "Wheelbase correction (L=2.5 → 3.65)",
     "fix_level": "TUNING",
     "hypothesis": "Matching L_model to L_eff eliminates understeer bias",
     "outcome": "NO_IMPROVEMENT",
@@ -91,14 +91,14 @@
     "date": "2026-04-14",
     "target_metric": "lateral_rmse",
     "target_track": "s_loop",
-    "approach": "Lower r_steer_rate (2.0 \u2192 1.0)",
+    "approach": "Lower r_steer_rate (2.0 → 1.0)",
     "fix_level": "TUNING",
     "hypothesis": "Less rate penalty allows faster curve entry steering ramp",
     "outcome": "REGRESSION",
     "metric_before": 0.111,
     "metric_after": 0.4,
     "root_cause_of_failure": "oscillation",
-    "root_cause_detail": "Rate penalty is load-bearing for stability \u2014 reducing it with model-plant mismatch present causes oscillation",
+    "root_cause_detail": "Rate penalty is load-bearing for stability — reducing it with model-plant mismatch present causes oscillation",
     "iterations_spent": 1,
     "files_changed": [
       "config/av_stack_config.yaml"
@@ -139,8 +139,8 @@
     },
     "path_forward_options": [
       "Increase q_heading to restore damping lost from removed preview",
-      "Add explicit q_lat_preview cost term on e_lat + Ld*sin(e_h) \u2014 makes preview tunable",
-      "Implement frenet_map_exact (Phase 2) with horizon-propagated reference \u2014 preview becomes structural"
+      "Add explicit q_lat_preview cost term on e_lat + Ld*sin(e_h) — makes preview tunable",
+      "Implement frenet_map_exact (Phase 2) with horizon-propagated reference — preview becomes structural"
     ]
   },
   {
@@ -155,7 +155,7 @@
     "metric_before": 79.0,
     "metric_after": 98.8,
     "root_cause_of_failure": "proxy_approximation",
-    "root_cause_detail": "H2 restored cleanly to 98.8 (>baseline 98.1) \u2014 confirms damping-on-straights hypothesis. mixed_radius regressed 98.7->96.6 with Trajectory layer 87.7 (late turn-in C1, apex cutting C2). 7e3caf0 is load-bearing for curves: lookahead projection bundled at-car d + Ld*sin(e_h) heading damping + Ld^2*k/2 curvature preview into one scalar. Need decomposed fix (separate cost terms).",
+    "root_cause_detail": "H2 restored cleanly to 98.8 (>baseline 98.1) — confirms damping-on-straights hypothesis. mixed_radius regressed 98.7->96.6 with Trajectory layer 87.7 (late turn-in C1, apex cutting C2). 7e3caf0 is load-bearing for curves: lookahead projection bundled at-car d + Ld*sin(e_h) heading damping + Ld^2*k/2 curvature preview into one scalar. Need decomposed fix (separate cost terms).",
     "iterations_spent": 1,
     "files_changed": [
       "config/av_stack_config.yaml (probe branch only)"
@@ -167,14 +167,14 @@
     "date": "2026-04-19",
     "target_metric": "overall_score",
     "target_track": "highway_h2 + 5 frozen tracks",
-    "approach": "Decomposed MPC reference: at_car_gt_legacy e_lat + mpc_ff_decomposition_enabled=true. Removes hidden q_lat\u00b7Ld\u00b2 heading P-gain, adds explicit \u03b4_ff = atan(L\u00b7\u03ba_ref).",
+    "approach": "Decomposed MPC reference: at_car_gt_legacy e_lat + mpc_ff_decomposition_enabled=true. Removes hidden q_lat·Ld² heading P-gain, adds explicit δ_ff = atan(L·κ_ref).",
     "fix_level": "CODE_PATCH",
-    "hypothesis": "Phase 0.5 empirical analysis showed Ld\u00b7sin(e_h) in the 7e3caf0 bundle is a P-gain on heading (corr with d/dt(e_h) = 0.06, not damping). The bundle adds +128 to q_heading (Ld=8, q_lat=2) and a destabilizing d\u00b7e_h cross-term. Removing the bundle + activating explicit FF should restore H2 without regressing curve tracks.",
+    "hypothesis": "Phase 0.5 empirical analysis showed Ld·sin(e_h) in the 7e3caf0 bundle is a P-gain on heading (corr with d/dt(e_h) = 0.06, not damping). The bundle adds +128 to q_heading (Ld=8, q_lat=2) and a destabilizing d·e_h cross-term. Removing the bundle + activating explicit FF should restore H2 without regressing curve tracks.",
     "outcome": "IMPROVEMENT",
     "metric_before": 79.0,
     "metric_after": 98.8,
     "root_cause_of_failure": null,
-    "root_cause_detail": "Hypothesis confirmed. H2 79\u219298.8 (+19.8). All 6 tracks within \u00b12.0 baseline tolerance. Net system delta +16.9. Residual Traj softness on mixed_radius (92.6) and hill_highway (86.5) is curve-entry transient dynamics, not FF scaling (d\u00b7sign(\u03ba) P95 near zero, no understeer bias). Deferred to separate iterate target.",
+    "root_cause_detail": "Hypothesis confirmed. H2 79→98.8 (+19.8). All 6 tracks within ±2.0 baseline tolerance. Net system delta +16.9. Residual Traj softness on mixed_radius (92.6) and hill_highway (86.5) is curve-entry transient dynamics, not FF scaling (d·sign(κ) P95 near zero, no understeer bias). Deferred to separate iterate target.",
     "iterations_spent": 1,
     "files_changed": [
       "config/av_stack_config.yaml",
@@ -204,7 +204,7 @@
     "target_track": "hill_g2_stop_on_grade",
     "approach": "Enable acc.enabled=true to re-validate ACC scenarios post decomposed-MPC lateral fix",
     "fix_level": "CONFIG",
-    "hypothesis": "Same as H5 \u2014 capability flag flip should unblock scenario validation now that lateral stack is healthy.",
+    "hypothesis": "Same as H5 — capability flag flip should unblock scenario validation now that lateral stack is healthy.",
     "outcome": "REGRESSION",
     "metric_before": null,
     "metric_after": 79.0,
@@ -239,14 +239,14 @@
     "date": "2026-04-21",
     "target_metric": "g2_e_stop_count",
     "target_track": "hill_g2_stop_on_grade",
-    "approach": "ACC emergency brake authority: Commit C (decel/jerk widening in EMERGENCY_BRAKE/TTC_ESTOP/COLLAPSED_GAP_STOP) + C.1 (jerk cooldown bypass in emergency states) + D (B1 orchestrator short-circuit for EMERGENCY_BRAKE \u2192 brake=1.0). Joint attribution: all three commits land the result together; unit tests cover each independently.",
+    "approach": "ACC emergency brake authority: Commit C (decel/jerk widening in EMERGENCY_BRAKE/TTC_ESTOP/COLLAPSED_GAP_STOP) + C.1 (jerk cooldown bypass in emergency states) + D (B1 orchestrator short-circuit for EMERGENCY_BRAKE → brake=1.0). Joint attribution: all three commits land the result together; unit tests cover each independently.",
     "fix_level": "CODE_PATCH",
-    "hypothesis": "IDM -12 m/s\u00b2 saturation was being clipped by three stacked comfort limiters (dynamic_max_jerk clip, jerk_cooldown_scale 0.4x multiplier, accel_target_smoothing EMA \u03b1=0.86). Each commit peels one limiter off the brake signal chain during ACC emergency states.",
+    "hypothesis": "IDM -12 m/s² saturation was being clipped by three stacked comfort limiters (dynamic_max_jerk clip, jerk_cooldown_scale 0.4x multiplier, accel_target_smoothing EMA α=0.86). Each commit peels one limiter off the brake signal chain during ACC emergency states.",
     "outcome": "IMPROVEMENT",
     "metric_before": 885,
     "metric_after": 2,
     "root_cause_of_failure": null,
-    "root_cause_detail": "E2E confirmed: EMERGENCY_BRAKE frames 4/4 @ brake=1.0 (D path), COLLAPSED_GAP_STOP 2748/2778 @ brake=1.0 (C+C.1 path). 99.8 pct e-stop reduction. Safety/Trajectory/Control layers: 78/99/100. Residual 2 e-stops attributed to upstream speed-profile overspeed (feasibility overspeed 7.7 pct), NOT actuator authority \u2014 out of scope for this plan.",
+    "root_cause_detail": "E2E confirmed: EMERGENCY_BRAKE frames 4/4 @ brake=1.0 (D path), COLLAPSED_GAP_STOP 2748/2778 @ brake=1.0 (C+C.1 path). 99.8 pct e-stop reduction. Safety/Trajectory/Control layers: 78/99/100. Residual 2 e-stops attributed to upstream speed-profile overspeed (feasibility overspeed 7.7 pct), NOT actuator authority — out of scope for this plan.",
     "iterations_spent": 3,
     "files_changed": [
       "control/pid_controller.py",
@@ -266,7 +266,7 @@
     "target_track": "g2_stop_on_grade",
     "approach": "Add minimum-sample-size guard (n_approach >= 30) to heading-suppression and rate-limit-saturation penalty formulas in drive_summary_core.py. Below threshold, rate is still computed for telemetry but no penalty is applied.",
     "fix_level": "CODE_PATCH",
-    "hypothesis": "On straight-dominated scenarios like hill_g2 the approach-frame denominator is 2 (out of 3000+). With both of 2 frames gated, the rate computes to 100% \u2192 -25 penalty. This is a scoring artifact, not a controller bug: lateral RMSE 0.02m, time-in-lane 100%. Industry standard N>=30 sample size for binomial rate inference should cleanly separate this from curve-heavy tracks (n_approach usually >40 on the 5 frozen tracks).",
+    "hypothesis": "On straight-dominated scenarios like hill_g2 the approach-frame denominator is 2 (out of 3000+). With both of 2 frames gated, the rate computes to 100% → -25 penalty. This is a scoring artifact, not a controller bug: lateral RMSE 0.02m, time-in-lane 100%. Industry standard N>=30 sample size for binomial rate inference should cleanly separate this from curve-heavy tracks (n_approach usually >40 on the 5 frozen tracks).",
     "outcome": "IMPROVEMENT",
     "metric_before": 25.0,
     "metric_after": 0.0,
@@ -297,7 +297,7 @@
       "tools/analyze/run_ab_batch.py",
       "tools/analyze/run_gate_and_triage.py"
     ],
-    "superseded_by": "#72 (2026-11-10): the ranking was scored in the lookahead frame with a wrong-way FF (10-11) and unsigned inter-frame \u03ba (10-17); re-measured with one at-car reference",
+    "superseded_by": "#72 (2026-11-10): the ranking was scored in the lookahead frame with a wrong-way FF (10-11) and unsigned inter-frame κ (10-17); re-measured with one at-car reference",
     "resolved_by": null
   },
   {
@@ -417,7 +417,7 @@
     "metric_before": 0.44,
     "metric_after": 0.14,
     "root_cause_of_failure": null,
-    "root_cause_detail": "highway_65: shortfall +0.44 -> +0.14 m/s (5/5 disjoint), util 0.91 -> 0.94, lateral RMSE 0.039 -> 0.045. mixed_radius: mean speed 9.39 -> 9.78 (+4%), util 0.74 -> 0.78, lateral RMSE 0.112 -> 0.123 (+0.011, inside +-0.03 tolerance; quartiles A q75 0.123 vs B q25 0.121), steering jerk max 10.3 -> 11.3, 0 e-stops / 0 OOL both arms. Lateral cost = PP tracking ceiling at higher speed, previously masked by under-speed. Residual +0.14 shortfall = 0.05 deadband + P-only loop; the -0.2 planner speed_limit_bias is deliberate and untouched. Score level (analyze_drive_overall, fresh mixed_radius): Overall 98.7 -> 98.3, Trajectory 95.1 -> 94.6 \u2014 the slower car was a marginal PASS on the >=95 gate, the correctly-driven car a marginal FAIL (frozen Aug-13 golden reads 94.6). Applied anyway: correctness over a pass bought with under-speed; kill-switch documented.",
+    "root_cause_detail": "highway_65: shortfall +0.44 -> +0.14 m/s (5/5 disjoint), util 0.91 -> 0.94, lateral RMSE 0.039 -> 0.045. mixed_radius: mean speed 9.39 -> 9.78 (+4%), util 0.74 -> 0.78, lateral RMSE 0.112 -> 0.123 (+0.011, inside +-0.03 tolerance; quartiles A q75 0.123 vs B q25 0.121), steering jerk max 10.3 -> 11.3, 0 e-stops / 0 OOL both arms. Lateral cost = PP tracking ceiling at higher speed, previously masked by under-speed. Residual +0.14 shortfall = 0.05 deadband + P-only loop; the -0.2 planner speed_limit_bias is deliberate and untouched. Score level (analyze_drive_overall, fresh mixed_radius): Overall 98.7 -> 98.3, Trajectory 95.1 -> 94.6 — the slower car was a marginal PASS on the >=95 gate, the correctly-driven car a marginal FAIL (frozen Aug-13 golden reads 94.6). Applied anyway: correctness over a pass bought with under-speed; kill-switch documented.",
     "iterations_spent": 1,
     "files_changed": [
       "config/av_stack_config.yaml",
@@ -623,7 +623,7 @@
     "metric_before": null,
     "metric_after": null,
     "root_cause_of_failure": null,
-    "root_cause_detail": "cap = min(target, v_entry) - margin subtracts the 0.4 margin even when the curve allows far more than the target; highway_65 preview kappa 0.002 == curve_cap_curvature_min triggers map_preview_active from frame 0 \u2192 cap = target - 0.4 for whole runs (11.6 @12, 14.6 @15). Not the comfort-speed spike. Unit-tested; Unity A/B pending.",
+    "root_cause_detail": "cap = min(target, v_entry) - margin subtracts the 0.4 margin even when the curve allows far more than the target; highway_65 preview kappa 0.002 == curve_cap_curvature_min triggers map_preview_active from frame 0 → cap = target - 0.4 for whole runs (11.6 @12, 14.6 @15). Not the comfort-speed spike. Unit-tested; Unity A/B pending.",
     "iterations_spent": 1,
     "files_changed": [
       "control/speed_governor.py",
@@ -639,13 +639,13 @@
     "target_track": "hill_g1_grade_following",
     "approach": "Counterfactual series on the G1 scenario (60 s each): production overlay x5; minus lateral block x5; ACC off x2; no overlay x2; updated geometry x2; minus longitudinal x2; accel_tracking restored x2; minus distractor keys x2; mpc_leff_estimation_enabled=false x5.",
     "fix_level": "CONFIG (overlay inheritance)",
-    "hypothesis": "(nightly) radar gap 0.0 \u2192 EB false stop; (mine, in order) overlay lateral overrides \u2192 longitudinal hunting \u2192 distractor guard \u2192 track geometry \u2192 inherited RLS L_eff estimator.",
+    "hypothesis": "(nightly) radar gap 0.0 → EB false stop; (mine, in order) overlay lateral overrides → longitudinal hunting → distractor guard → track geometry → inherited RLS L_eff estimator.",
     "outcome": "ROOT_CAUSE_FOUND",
     "outcome_status": "RESOLVED",
     "metric_before": 0.28,
     "metric_after": 0.03,
     "root_cause_of_failure": null,
-    "root_cause_detail": "Only removing the WHOLE overlay or disabling mpc_leff_estimation_enabled (inherited from mpc_hill_highway.yaml) removes the 0.5 Hz \u00b10.70 steering limit cycle: control/mpc_leff_value pegs at the 8.0 m clamp in the R100 arcs (true 2.5), LMPC (the active regime on hill curves) saturates. Base disabled the estimator 2026-04-06 as unstable; overlay kept it on. Four earlier hypotheses refuted by A/B, each ~4 min of Unity.",
+    "root_cause_detail": "Only removing the WHOLE overlay or disabling mpc_leff_estimation_enabled (inherited from mpc_hill_highway.yaml) removes the 0.5 Hz ±0.70 steering limit cycle: control/mpc_leff_value pegs at the 8.0 m clamp in the R100 arcs (true 2.5), LMPC (the active regime on hill curves) saturates. Base disabled the estimator 2026-04-06 as unstable; overlay kept it on. Four earlier hypotheses refuted by A/B, each ~4 min of Unity.",
     "iterations_spent": 6,
     "files_changed": [
       "config/mpc_hill_highway.yaml",
@@ -863,7 +863,7 @@
     "target_metric": "LMPC stability margin at speed (T-LATERAL-LMPC-SPEED-MARGIN)",
     "target_track": "highway_65 (ID), mixed_radius R200 (reproducer)",
     "approach": "Closed-loop plant ID with a known multisine steering injection after the controller (new tools), 10 runs at 7.6-13.5 m/s on straight and R200; calibrated offline oracle to rank fixes; Unity A/B of the top candidate (mpc_actuator_model_enabled, tau 0.25) on the reproducer with the 0.08 g budget, 5 pairs.",
-    "fix_level": "ARCHITECTURE (controller model) \u2014 candidate, not promoted",
+    "fix_level": "ARCHITECTURE (controller model) — candidate, not promoted",
     "hypothesis": "The LMPC's unmodelled 0.25 s actuator lag (-33 deg at the 0.45 Hz mode) and 0.65-0.85x actuator gain, not vehicle dynamics, take the loop to unity gain between 9.8 and 11.6 m/s on R200.",
     "outcome": "MIXED",
     "outcome_status": "OPEN",
@@ -936,7 +936,7 @@
     "target_metric": "LMPC speed margin at 11.6 (OOL/RMSE) vs steady curve offset (at-car), on the corrected sign -1",
     "target_track": "mixed_radius R200 @11.6 budget-on (margin); hill_highway R100 @6.6 + highway_65 R500 @12 (offset)",
     "approach": "Unity A/B mpc_actuator_model_enabled off vs on (tau 0.25) on top of the promoted mpc_curvature_sign -1, 5 pairs/track. The 2026-10-11 actuator A/B had been confounded by the wrong-way FF (sign +1); this is the clean test. Oracle (straight-line sensitivity) ranked the actuator model as the decisive, only-stable margin fix beforehand.",
-    "fix_level": "ARCHITECTURE (controller model) \u2014 margin fix confirmed, promotion BLOCKED by a curvature-scaled offset",
+    "fix_level": "ARCHITECTURE (controller model) — margin fix confirmed, promotion BLOCKED by a curvature-scaled offset",
     "hypothesis": "With the FF now pointing the right way, the actuator model fixes the margin AND the October steady offset is gone.",
     "outcome": "MIXED",
     "outcome_status": "SUPERSEDED",
@@ -947,18 +947,18 @@
     "iterations_spent": 2,
     "files_changed": [
       "tools/analyze/lmpc_closed_loop_oracle.py (candidate set)",
-      "(no production change \u2014 kill-switch stays off)"
+      "(no production change — kill-switch stays off)"
     ],
     "superseded_by": "2d2404e (speed-gated actuator)",
     "resolved_by": null,
-    "next": "Decision: (A) promote as-is \u2014 hill is ALREADY a FAIL (SpeedCompliance 43.8) so no gate-status change, and fixing lane departures at speed dominates a 0.05 m hill offset; or (C, recommended) speed-gate the actuator model (active >~9 m/s) so hill (6.6) never sees it \u2014 matches the fix to its high-speed mechanism, needs a QP rebuild on the speed threshold with hysteresis. (B) fix the actuator FF offset in the decomposition/alignment path \u2014 deepest, uncertain. Then one Unity A/B and the six-track regression."
+    "next": "Decision: (A) promote as-is — hill is ALREADY a FAIL (SpeedCompliance 43.8) so no gate-status change, and fixing lane departures at speed dominates a 0.05 m hill offset; or (C, recommended) speed-gate the actuator model (active >~9 m/s) so hill (6.6) never sees it — matches the fix to its high-speed mechanism, needs a QP rebuild on the speed threshold with hysteresis. (B) fix the actuator FF offset in the decomposition/alignment path — deepest, uncertain. Then one Unity A/B and the six-track regression."
   },
   {
     "date": "2026-10-12",
     "target_metric": "LMPC high-speed margin (R200 OOL) without a low-speed curve-offset regression",
     "target_track": "mixed_radius R200 @11.6 budget-on (margin) + six-track regression",
     "approach": "Speed-gated actuator model: MPCController holds a kinematic and an actuator-augmented solver, dispatches per frame by speed with hysteresis (mpc_actuator_speed_gate_mps=9.0). Margin A/B on mixed budget-on, then a fresh six-track /sweep on the promoted config.",
-    "fix_level": "ARCHITECTURE (controller) \u2014 PROMOTED",
+    "fix_level": "ARCHITECTURE (controller) — PROMOTED",
     "hypothesis": "The actuator model fixes the margin only at speed; gating it above 9 m/s keeps the fix where the margin problem is and leaves hill (6.6 m/s) kinematic so the structural offset never applies.",
     "outcome": "IMPROVEMENT",
     "outcome_status": "RESOLVED",
@@ -974,21 +974,21 @@
     ],
     "superseded_by": null,
     "resolved_by": "2d2404e",
-    "next": "Tonight Night-62 confirms the sign promotion AND the gated actuator together (both independently A/B-validated). Then the P1 lateral-budget ladder is UNBLOCKED (it was gated on this margin) \u2014 raise lateral_accel_budget_g step by step with the six-track regression. Follow-ups: the left-only kappa_transition_warmup (|d kappa|), and verify the gated actuator on the hill/highway ACC scenarios (they run the LMPC above 9 m/s)."
+    "next": "Tonight Night-62 confirms the sign promotion AND the gated actuator together (both independently A/B-validated). Then the P1 lateral-budget ladder is UNBLOCKED (it was gated on this margin) — raise lateral_accel_budget_g step by step with the six-track regression. Follow-ups: the left-only kappa_transition_warmup (|d kappa|), and verify the gated actuator on the hill/highway ACC scenarios (they run the LMPC above 9 m/s)."
   },
   {
     "date": "2026-10-12",
     "target_metric": "curve speed (SpeedCompliance) across the stack without a tracking/OOL regression",
     "target_track": "all six lateral tracks",
     "approach": "Re-run P1 step 1 (lateral_accel_budget_enabled false->true at 0.08 g) on the gated-actuator + sign stack. A/B on mixed/hill/s_loop, then budget-ON sweep of highway/sweeping/hairpin.",
-    "fix_level": "CONFIG (promoted) \u2014 on top of the ARCHITECTURE margin fix",
+    "fix_level": "CONFIG (promoted) — on top of the ARCHITECTURE margin fix",
     "hypothesis": "With the margin and sign fixed, the 0.08 budget that previously put mixed OOL is now a pure speed gain.",
     "outcome": "IMPROVEMENT",
     "outcome_status": "RESOLVED",
     "metric_before": 94.4,
     "metric_after": 100.0,
     "root_cause_of_failure": null,
-    "root_cause_detail": "Six tracks vs frozen baselines: s_loop 89.0->91.2, highway 99.6->99.8, hairpin 50.2->49.2, sweeping 98.5->99.2, mixed 98.3->98.4, hill 94.8->97.7. No >2pt drop, no new OOL. SpeedCompliance up on every sub-100 track (s_loop 34.8->47.5, hill 43.5->86.6, mixed 94.4->100, hairpin 88->99.4). mixed budget off->on: Traj 93.5->95.1, RMSE 0.115->0.099, OOL 0 (was 3/4 pre-fix). hill drives curves at 8.6 vs 6.5 m/s with BETTER tracking (RMSE 0.058->0.047) \u2014 the sign fix, not the actuator (hill curves stay below the 9 m/s gate).",
+    "root_cause_detail": "Six tracks vs frozen baselines: s_loop 89.0->91.2, highway 99.6->99.8, hairpin 50.2->49.2, sweeping 98.5->99.2, mixed 98.3->98.4, hill 94.8->97.7. No >2pt drop, no new OOL. SpeedCompliance up on every sub-100 track (s_loop 34.8->47.5, hill 43.5->86.6, mixed 94.4->100, hairpin 88->99.4). mixed budget off->on: Traj 93.5->95.1, RMSE 0.115->0.099, OOL 0 (was 3/4 pre-fix). hill drives curves at 8.6 vs 6.5 m/s with BETTER tracking (RMSE 0.058->0.047) — the sign fix, not the actuator (hill curves stay below the 9 m/s gate).",
     "iterations_spent": 1,
     "files_changed": [
       "config/av_stack_config.yaml (lateral_accel_budget_enabled true)"
@@ -999,7 +999,7 @@
   },
   {
     "date": "2026-10-12",
-    "target_metric": "tight-curve Trajectory floor (s_loop R40, hairpin R15) \u2014 characterization",
+    "target_metric": "tight-curve Trajectory floor (s_loop R40, hairpin R15) — characterization",
     "target_track": "s_loop, hairpin_15",
     "approach": "Offline: decompose the PP tracking error on today fresh recordings (bias vs noise, curvature correlation, steering saturation, inside/outside); then run the improved LMPC on R40/R15 geometry in the Unity-frame harness vs the PP boundary.",
     "fix_level": "characterization (no change)",
@@ -1009,7 +1009,7 @@
     "metric_before": 0.0,
     "metric_after": 0.0,
     "root_cause_of_failure": null,
-    "root_cause_detail": "PP error is control-law, not authority/physics: s_loop R40 RMS 0.36 (97% random, steering headroom to 0.50/0.70), hairpin R15 RMS 0.98 (runs WIDE, steering saturates recovering, but steady-state demand only 0.33 norm). Both run PP (mpc_max_map_curvature 0.015 routes them off the LMPC). Harness: improved LMPC tracks R40 0.24 / R15 0.41 vs PP much worse \u2014 points the fix at EXTENDING THE LMPC BOUNDARY first, before the dynamic model. CAVEAT: harness is kinematic, cannot prove Unity transfer (old feedback_sloop_pp_ceiling said OLD LMPC could not help; premise may have changed). Config untouched.",
+    "root_cause_detail": "PP error is control-law, not authority/physics: s_loop R40 RMS 0.36 (97% random, steering headroom to 0.50/0.70), hairpin R15 RMS 0.98 (runs WIDE, steering saturates recovering, but steady-state demand only 0.33 norm). Both run PP (mpc_max_map_curvature 0.015 routes them off the LMPC). Harness: improved LMPC tracks R40 0.24 / R15 0.41 vs PP much worse — points the fix at EXTENDING THE LMPC BOUNDARY first, before the dynamic model. CAVEAT: harness is kinematic, cannot prove Unity transfer (old feedback_sloop_pp_ceiling said OLD LMPC could not help; premise may have changed). Config untouched.",
     "iterations_spent": 1,
     "files_changed": [
       "docs/plans/path-to-all-green.md"
@@ -1023,14 +1023,14 @@
     "target_metric": "tight-curve Trajectory (s_loop R40, hairpin R15) via extending the LMPC regime boundary",
     "target_track": "s_loop, hairpin_15",
     "approach": "Unity A/B control.regime.mpc_max_map_curvature 0.015 (PP) vs 0.08 (LMPC) on the promoted stack, 5 pairs each.",
-    "fix_level": "CONFIG (regime boundary) \u2014 REFUTED as-is",
+    "fix_level": "CONFIG (regime boundary) — REFUTED as-is",
     "hypothesis": "Routing the tight tracks to the improved LMPC tracks them better than PP (harness said R40 0.24 / R15 0.41).",
     "outcome": "MIXED",
     "outcome_status": "OPEN",
     "metric_before": 49.8,
     "metric_after": 29.0,
     "root_cause_of_failure": "lmpc_tight_curve_aggressiveness",
-    "root_cause_detail": "The LMPC tracks the sustained tight ARC far better than PP (hairpin tight-RMS 0.955->0.072, Traj 50.6->85.5; s_loop 0.367->0.233) \u2014 refuting feedback_sloop_pp_ceiling (kinematic LMPC CAN track R15). BUT overall collapses: hairpin 49.8->29.0 (Control 97.6->65.0, OOL 0->5), s_loop 91.0->38.5 (Control 98->72, OOL 0->4). The LMPC holds the line with aggressive, jerky, occasionally-unstable steering. So Blocker 2 is a comfort/stability/transition problem at tight radius, NOT tracking capability. Kinematic harness over-promised the overall (right about sustained-arc tracking, blind to the Control collapse / OOL) \u2014 same lesson as the margin. Config restored to production (mpc_max_map_curvature 0.015).",
+    "root_cause_detail": "The LMPC tracks the sustained tight ARC far better than PP (hairpin tight-RMS 0.955->0.072, Traj 50.6->85.5; s_loop 0.367->0.233) — refuting feedback_sloop_pp_ceiling (kinematic LMPC CAN track R15). BUT overall collapses: hairpin 49.8->29.0 (Control 97.6->65.0, OOL 0->5), s_loop 91.0->38.5 (Control 98->72, OOL 0->4). The LMPC holds the line with aggressive, jerky, occasionally-unstable steering. So Blocker 2 is a comfort/stability/transition problem at tight radius, NOT tracking capability. Kinematic harness over-promised the overall (right about sustained-arc tracking, blind to the Control collapse / OOL) — same lesson as the margin. Config restored to production (mpc_max_map_curvature 0.015).",
     "iterations_spent": 1,
     "files_changed": [
       "docs/plans/path-to-all-green.md"
@@ -1044,17 +1044,17 @@
     "target_metric": "tight-curve Control collapse + OOL when the LMPC runs s_loop/hairpin (probe A: can steering-rate damping tame it?)",
     "target_track": "s_loop, hairpin_15",
     "approach": "Boundary extended (mpc_max_map_curvature 0.08, LMPC on tight) + damping reach raised (r_steer_rate_kappa_saturate 0.07); A/B mpc_r_steer_rate_kappa_gain 0.0 vs 30.0, 5 pairs/track. Config restored after.",
-    "fix_level": "TUNING probe \u2014 REFUTED",
+    "fix_level": "TUNING probe — REFUTED",
     "hypothesis": "More curvature-scheduled steering-rate damping damps the high-frequency chatter and recovers Control/OOL while keeping the arc tracking.",
     "outcome": "NO_IMPROVEMENT",
     "outcome_status": "RESOLVED",
     "metric_before": 5,
     "metric_after": 5,
     "root_cause_of_failure": "oscillation",
-    "root_cause_detail": "s_loop: damping INERT \u2014 chatter 12.4->12.7 rev/s, Control 65->68, OOL 5->5, overall 25->30 (both catastrophic vs PP 91). hairpin: damping modestly cuts chatter 15.1->12.7 and Control 65->73 on the sustained arc, arc RMS stays excellent 0.071->0.070, but OOL 5->5 and overall 28.8->28.9. Every run leaves the lane in both tracks regardless of damping. So the dominant failure is NOT the chatter (secondary, partly tunable on a sustained arc) but the out-of-lane at the regime handoff/transitions, which the steering-rate penalty cannot touch. Confirms the fix level is ARCHITECTURE: the binary PP<->LMPC gate (mpc_max_map_curvature, design smell 1) throws the car out at entry/exit even though the LMPC tracks the arc. The old warning on this knob (0.44 m offset) did not bite at gain 30 (bias ~-0.09/-0.02).",
+    "root_cause_detail": "s_loop: damping INERT — chatter 12.4->12.7 rev/s, Control 65->68, OOL 5->5, overall 25->30 (both catastrophic vs PP 91). hairpin: damping modestly cuts chatter 15.1->12.7 and Control 65->73 on the sustained arc, arc RMS stays excellent 0.071->0.070, but OOL 5->5 and overall 28.8->28.9. Every run leaves the lane in both tracks regardless of damping. So the dominant failure is NOT the chatter (secondary, partly tunable on a sustained arc) but the out-of-lane at the regime handoff/transitions, which the steering-rate penalty cannot touch. Confirms the fix level is ARCHITECTURE: the binary PP<->LMPC gate (mpc_max_map_curvature, design smell 1) throws the car out at entry/exit even though the LMPC tracks the arc. The old warning on this knob (0.44 m offset) did not bite at gain 30 (bias ~-0.09/-0.02).",
     "iterations_spent": 1,
     "files_changed": [
-      "(none \u2014 probe only, config restored)"
+      "(none — probe only, config restored)"
     ],
     "superseded_by": null,
     "resolved_by": "probe conclusive",
@@ -1062,10 +1062,10 @@
   },
   {
     "date": "2026-10-15",
-    "target_metric": "tight-curve OOL/Safety collapse when the LMPC runs s_loop/hairpin \u2014 ROOT CAUSE",
+    "target_metric": "tight-curve OOL/Safety collapse when the LMPC runs s_loop/hairpin — ROOT CAUSE",
     "target_track": "s_loop, hairpin_15",
     "approach": "/plan-feature mechanism verification on the 12 LMPC-on-tight probe runs: localize the OOL frames, read at-car vs lane-line signals at the e-stop, trace the lane-line fields to Unity source.",
-    "fix_level": "REQUIREMENTS / measurement frame (safety e-stop) \u2014 kill-switched fix landed; live A/B in progress",
+    "fix_level": "REQUIREMENTS / measurement frame (safety e-stop) — kill-switched fix landed; live A/B in progress",
     "hypothesis": "The \"out-of-lane\" is a real LMPC failure needing a regime-blend architecture. (PARTLY right: the OOL on the RECORDED runs was a false e-stop, but with it fixed the LMPC genuinely drifts off.)",
     "outcome": "MIXED",
     "outcome_status": "RESOLVED",
@@ -1081,41 +1081,41 @@
     ],
     "superseded_by": null,
     "resolved_by": "e-stop fix + clean A/B",
-    "next": "Blocker 2 is a genuine PP ceiling: no controller we have beats PP on R15/R40 (kinematic LMPC under-steers; dynamic model failed CFL). Options: (a) formalize s_loop/hairpin Traj as accepted floors with this evidence (GOLDEN_BELOW_FLOOR already lists them); (b) research a genuinely better tight-curve controller (large-angle / pursuit-MPC hybrid) \u2014 separate roadmap item. The e-stop frame fix is correct and production-neutral; keep it for correctness + clean future experiments (decision pending)."
+    "next": "Blocker 2 is a genuine PP ceiling: no controller we have beats PP on R15/R40 (kinematic LMPC under-steers; dynamic model failed CFL). Options: (a) formalize s_loop/hairpin Traj as accepted floors with this evidence (GOLDEN_BELOW_FLOOR already lists them); (b) research a genuinely better tight-curve controller (large-angle / pursuit-MPC hybrid) — separate roadmap item. The e-stop frame fix is correct and production-neutral; keep it for correctness + clean future experiments (decision pending)."
   },
   {
     "date": "2026-10-15",
-    "target_metric": "tight-curve controller research \u2014 Phase 0 re-baseline of the dynamic bicycle model on the clean stack",
+    "target_metric": "tight-curve controller research — Phase 0 re-baseline of the dynamic bicycle model on the clean stack",
     "target_track": "s_loop, hairpin_15, mixed_radius",
     "approach": "Dynamic model ON (mpc_dynamic_model_enabled) with steer_gain_ratio corrected to the measured 0.78 (config had 1.0; its documented blocker was exactly des/exp=0.78), tight curves routed to MPC (mpc_max_map_curvature 0.08), tire EKF off/nominal. 5 fresh runs/track vs the PP baseline. Config restored.",
-    "fix_level": "ARCHITECTURE (controller) \u2014 research Phase 0",
+    "fix_level": "ARCHITECTURE (controller) — research Phase 0",
     "hypothesis": "The dynamic model (historically 95 on s_loop) was blocked only by the 0.78 steering-gain mismatch I have now measured; correcting it + the clean e-stop makes it beat PP on tight curves.",
     "outcome": "NO_IMPROVEMENT",
     "outcome_status": "RESOLVED",
     "metric_before": 91.1,
     "metric_after": 73.7,
     "root_cause_of_failure": "model_plant_mismatch",
-    "root_cause_detail": "Dynamic model worse than PP EVERYWHERE, at-car frame: s_loop 91.1->73.7 (Traj 82->71, OOL 0->8 at the R40 reversals \u2014 tracks the arc better, RMSE 0.37->0.275, but leaves the lane); hairpin 49.3->28.9 (RMSE 0.97->1.80, OOL 4, breaks down at R15 large heading); mixed_radius 98.3->33.7 (RMSE 2.49, drifts to 3.3 m \u2014 CATASTROPHIC on a gentle R200 the kinematic LMPC handles at 98). The historical \"95 on s_loop\" was lookahead-frame inflation (pre-09-28 at-car switch). Steering-gain fix (0.78) was necessary but nowhere near sufficient. Caveat: tire EKF was off (nominal params), but a model that destroys R200 is not viable. Combined with the kinematic-LMPC result, the entire optimization-MPC family is refuted for the tight-curve floor: they track the sustained arc better than PP but fail the reversals/exits, while PP survives the transitions and only apex-cuts.",
+    "root_cause_detail": "Dynamic model worse than PP EVERYWHERE, at-car frame: s_loop 91.1->73.7 (Traj 82->71, OOL 0->8 at the R40 reversals — tracks the arc better, RMSE 0.37->0.275, but leaves the lane); hairpin 49.3->28.9 (RMSE 0.97->1.80, OOL 4, breaks down at R15 large heading); mixed_radius 98.3->33.7 (RMSE 2.49, drifts to 3.3 m — CATASTROPHIC on a gentle R200 the kinematic LMPC handles at 98). The historical \"95 on s_loop\" was lookahead-frame inflation (pre-09-28 at-car switch). Steering-gain fix (0.78) was necessary but nowhere near sufficient. Caveat: tire EKF was off (nominal params), but a model that destroys R200 is not viable. Combined with the kinematic-LMPC result, the entire optimization-MPC family is refuted for the tight-curve floor: they track the sustained arc better than PP but fail the reversals/exits, while PP survives the transitions and only apex-cuts.",
     "iterations_spent": 1,
     "files_changed": [
-      "(none \u2014 research re-baseline, config restored)"
+      "(none — research re-baseline, config restored)"
     ],
     "superseded_by": null,
     "resolved_by": "Phase 0 conclusive",
-    "next": "Phase 1: Stanley controller extended to the 3-5 m/s tight-curve band (currently capped at 2 m/s) \u2014 the one untried, differently-shaped law (geometric + explicit heading term, PP-like transition robustness with less apex-cutting; built for tight large-heading maneuvers). Alternate: curvature-adaptive PP lookahead to reduce apex-cutting while keeping PP transition robustness. If both lose to PP, formalize the s_loop/hairpin floors."
+    "next": "Phase 1: Stanley controller extended to the 3-5 m/s tight-curve band (currently capped at 2 m/s) — the one untried, differently-shaped law (geometric + explicit heading term, PP-like transition robustness with less apex-cutting; built for tight large-heading maneuvers). Alternate: curvature-adaptive PP lookahead to reduce apex-cutting while keeping PP transition robustness. If both lose to PP, formalize the s_loop/hairpin floors."
   },
   {
     "date": "2026-10-15",
-    "target_metric": "tight-curve controller research \u2014 Phase 1: classical Stanley on the 3\u20139 m/s tight-curve band",
+    "target_metric": "tight-curve controller research — Phase 1: classical Stanley on the 3–9 m/s tight-curve band",
     "target_track": "s_loop, hairpin_15",
-    "approach": "Three Stanley defects found BEFORE Unity and fixed behind kill-switches (legacy defaults bit-exact): (1) cross-track sign inverted for the road_frame_at_car source (car offset, +right; Stanley assumed the lane-centre convention; corr \u22121.000 over 993 frames); (2) radian command passed as NORMALIZED \u00d70.7 (\u22480.37\u00d7 gain; FF not physical) \u2192 stanley_output_units radians (PP 30\u00b0 normalization, CLIP like PP); (3) VehicleController(full_config=\u2026) never read control.lateral.stanley_* (Smell 6) \u2192 harness A/B variants bit-identical; now resolved from cfg. Experiment routing: cap 9.0 m/s, inhibit 0.0, FF on. 5 fresh runs/track vs same-day PP baseline. Config restored.",
+    "approach": "Three Stanley defects found BEFORE Unity and fixed behind kill-switches (legacy defaults bit-exact): (1) cross-track sign inverted for the road_frame_at_car source (car offset, +right; Stanley assumed the lane-centre convention; corr −1.000 over 993 frames); (2) radian command passed as NORMALIZED ×0.7 (≈0.37× gain; FF not physical) → stanley_output_units radians (PP 30° normalization, CLIP like PP); (3) VehicleController(full_config=…) never read control.lateral.stanley_* (Smell 6) → harness A/B variants bit-identical; now resolved from cfg. Experiment routing: cap 9.0 m/s, inhibit 0.0, FF on. 5 fresh runs/track vs same-day PP baseline. Config restored.",
     "fix_level": "CODE PATCH (sign/units/forwarding defects) + ARCHITECTURE (controller for the tight regime)",
     "hypothesis": "Classical Stanley, correctly wired, beats PP on R40/R15 because it is a geometric law with an explicit heading term (transition-robust like PP, less apex-cutting).",
     "outcome": "IMPROVED",
     "outcome_status": "CONFIRMED",
     "metric_before": 49.3,
     "metric_after": 87.2,
-    "root_cause_detail": "s_loop: overall 91.1\u219292.8, Traj 81.9\u219292.4, at-car RMSE 0.37\u21920.152, max 0.8\u21920.35, OOL 0, Control ~96\u219292.8 (87\u201398, oscillation-growth detector: 0.4 Hz weave). hairpin: overall 49.3\u219287.2, Traj 50.1\u219273.7, RMSE 0.97\u21920.284, max 1.37\u21920.63, OOL 0, Control 96.8, SC 95.4\u219298.9. Every run Stanley-owned (0.99) with the cross-track term opposing the offset 100 %. Residual mechanism (both tracks): Stanley heading term = PP heading_to_ref = pursuit angle CONTAINING cross-track (corr +0.59 s_loop / +0.82 hairpin with the car offset; \u22120.68 with the true heading error) \u2192 the two terms FIGHT (corr(ct,hd) \u22120.5\u2026\u22120.83) \u2192 underdamped weave / Control penalty. Harness invalid at R15 for every controller (PP diverges 49 m) \u2014 Unity is the verdict; harness used only in its calibrated regime (R200 hold 0.08 m).",
+    "root_cause_detail": "s_loop: overall 91.1→92.8, Traj 81.9→92.4, at-car RMSE 0.37→0.152, max 0.8→0.35, OOL 0, Control ~96→92.8 (87–98, oscillation-growth detector: 0.4 Hz weave). hairpin: overall 49.3→87.2, Traj 50.1→73.7, RMSE 0.97→0.284, max 1.37→0.63, OOL 0, Control 96.8, SC 95.4→98.9. Every run Stanley-owned (0.99) with the cross-track term opposing the offset 100 %. Residual mechanism (both tracks): Stanley heading term = PP heading_to_ref = pursuit angle CONTAINING cross-track (corr +0.59 s_loop / +0.82 hairpin with the car offset; −0.68 with the true heading error) → the two terms FIGHT (corr(ct,hd) −0.5…−0.83) → underdamped weave / Control penalty. Harness invalid at R15 for every controller (PP diverges 49 m) — Unity is the verdict; harness used only in its calibrated regime (R200 hold 0.08 m).",
     "iterations_spent": 1,
     "files_changed": [
       "control/pid_controller.py",
@@ -1125,13 +1125,13 @@
     ],
     "superseded_by": null,
     "resolved_by": null,
-    "next": "Phase 1b (running): stanley_heading_source gt_path_tangent (orchestrator headingDeltaDeg, negated) \u2014 harness: regulates with less overshoot. Then: proper routing design (Stanley on tight curves by \u03ba, not \"below 9 m/s everywhere\") + 6-track regression + promotion; hairpin Traj 73.7 still needs RMSE ~0.1 for 95."
+    "next": "Phase 1b (running): stanley_heading_source gt_path_tangent (orchestrator headingDeltaDeg, negated) — harness: regulates with less overshoot. Then: proper routing design (Stanley on tight curves by κ, not \"below 9 m/s everywhere\") + 6-track regression + promotion; hairpin Traj 73.7 still needs RMSE ~0.1 for 95."
   },
   {
     "date": "2026-10-15",
-    "target_metric": "tight-curve research Phase 1b \u2014 Stanley heading source gt_path_tangent (true path-tangent heading instead of PP pursuit angle)",
+    "target_metric": "tight-curve research Phase 1b — Stanley heading source gt_path_tangent (true path-tangent heading instead of PP pursuit angle)",
     "target_track": "s_loop, hairpin_15",
-    "approach": "stanley_heading_source: gt_path_tangent (orchestrator headingDeltaDeg, negated into Stanley steer-right-positive). Mechanism: PP heading_error is the pursuit angle and CONTAINS cross-track (corr +0.59 s_loop / +0.82 hairpin with the car offset); Stanley terms fought (corr \u22120.5\u2026\u22120.83) \u2192 0.4 Hz weave, Control 87\u201398. Harness: regulates with less overshoot. 5 runs/track vs Phase 1.",
+    "approach": "stanley_heading_source: gt_path_tangent (orchestrator headingDeltaDeg, negated into Stanley steer-right-positive). Mechanism: PP heading_error is the pursuit angle and CONTAINS cross-track (corr +0.59 s_loop / +0.82 hairpin with the car offset); Stanley terms fought (corr −0.5…−0.83) → 0.4 Hz weave, Control 87–98. Harness: regulates with less overshoot. 5 runs/track vs Phase 1.",
     "fix_level": "CODE PATCH (kill-switched)",
     "hypothesis": "Removing the position contamination from the heading term removes the weave and improves Control without hurting tracking.",
     "outcome": "REGRESSION",
@@ -1139,7 +1139,7 @@
     "metric_before": 92.8,
     "metric_after": 66.2,
     "root_cause_of_failure": "load_bearing_term_removed",
-    "root_cause_detail": "Weave mechanism CONFIRMED (s_loop Control 92.8\u219299.9, hairpin 96.8\u2192100, d-mode 0.4 Hz gone, heading term corr +1.00 with \u2212headingDeltaDeg). But s_loop overall 92.8\u219266.2, Traj 92.4\u219263.5, Saf 100\u219274.6, OOL 0\u21921/run, arc RMSE 0.152\u21920.318; hairpin overall 87.2\u219253.3, Traj 73.7\u219254.2, OOL 0\u21923/run, max 0.63\u21921.02. The pursuit angle was LOAD-BEARING (Smell 7): heading-term RMS 0.133\u21920.038 \u2014 it supplied ~0.1 rad of arc steer and ANTICIPATION. Excursion anatomy (s_loop frame 1208): at the S-reversal \u03ba flips, error builds +0.09\u2192\u22120.85 m in 1.4 s, steering swings +0.5 only ~0.5 s AFTER the error \u2014 pure lag (actuator \u03c4 0.25 s + 2 frames \u2248 0.35 s \u2248 1.9 m at 5.3 m/s) that the at-car FF cannot see; Phase 1 had the steer at \u22120.73 BEFORE the error. Second residual: FF shortfall \u2014 plant delivers 0.78\u00d7 so the arc needs a persistent cross-track error (predicts R40 0.11 m vs observed 0.124; R15 ~0.2 vs 0.28).",
+    "root_cause_detail": "Weave mechanism CONFIRMED (s_loop Control 92.8→99.9, hairpin 96.8→100, d-mode 0.4 Hz gone, heading term corr +1.00 with −headingDeltaDeg). But s_loop overall 92.8→66.2, Traj 92.4→63.5, Saf 100→74.6, OOL 0→1/run, arc RMSE 0.152→0.318; hairpin overall 87.2→53.3, Traj 73.7→54.2, OOL 0→3/run, max 0.63→1.02. The pursuit angle was LOAD-BEARING (Smell 7): heading-term RMS 0.133→0.038 — it supplied ~0.1 rad of arc steer and ANTICIPATION. Excursion anatomy (s_loop frame 1208): at the S-reversal κ flips, error builds +0.09→−0.85 m in 1.4 s, steering swings +0.5 only ~0.5 s AFTER the error — pure lag (actuator τ 0.25 s + 2 frames ≈ 0.35 s ≈ 1.9 m at 5.3 m/s) that the at-car FF cannot see; Phase 1 had the steer at −0.73 BEFORE the error. Second residual: FF shortfall — plant delivers 0.78× so the arc needs a persistent cross-track error (predicts R40 0.11 m vs observed 0.124; R15 ~0.2 vs 0.28).",
     "iterations_spent": 1,
     "files_changed": [
       "control/pid_controller.py",
@@ -1149,20 +1149,20 @@
     ],
     "superseded_by": "Phase 1c",
     "resolved_by": null,
-    "next": "Phase 1c (running), three attributable arms on s_loop with stanley_ff_plant_gain 0.78: (A) PP-angle heading, (B) gt heading, (C) gt heading + stanley_ff_preview_tau_s 0.35 (\u03ba at v\u00b7\u03c4 on the map horizon). Prediction: A > B; C \u2248/> A without the weave. Winner \u2192 hairpin, then \u03ba-routing (stanley_tight_curve_routing, staged+tested) + 6-track regression before promotion."
+    "next": "Phase 1c (running), three attributable arms on s_loop with stanley_ff_plant_gain 0.78: (A) PP-angle heading, (B) gt heading, (C) gt heading + stanley_ff_preview_tau_s 0.35 (κ at v·τ on the map horizon). Prediction: A > B; C ≈/> A without the weave. Winner → hairpin, then κ-routing (stanley_tight_curve_routing, staged+tested) + 6-track regression before promotion."
   },
   {
     "date": "2026-10-15",
-    "target_metric": "tight-curve research Phase 1c \u2014 three Stanley arms on s_loop (FF plant gain 0.78; heading source; lag-preview FF from the map horizon)",
+    "target_metric": "tight-curve research Phase 1c — three Stanley arms on s_loop (FF plant gain 0.78; heading source; lag-preview FF from the map horizon)",
     "target_track": "s_loop",
-    "approach": "4 runs/arm, all with source-aware sign + radians + FF on + cap 9. A: PP-angle heading + FF/0.78. B: gt heading + FF/0.78. C: gt heading + FF/0.78 + stanley_ff_preview_tau_s 0.35 (\u03ba interpolated at v\u00b7\u03c4 on curvature_horizon_signed).",
+    "approach": "4 runs/arm, all with source-aware sign + radians + FF on + cap 9. A: PP-angle heading + FF/0.78. B: gt heading + FF/0.78. C: gt heading + FF/0.78 + stanley_ff_preview_tau_s 0.35 (κ interpolated at v·τ on curvature_horizon_signed).",
     "fix_level": "CODE PATCH (kill-switched) + SIGN DEFECT FOUND",
-    "hypothesis": "FF shortfall (plant 0.78\u00d7) explains the arc offset; lag-preview restores the anticipation lost with the true heading.",
+    "hypothesis": "FF shortfall (plant 0.78×) explains the arc offset; lag-preview restores the anticipation lost with the true heading.",
     "outcome": "IMPROVED (arm C) / REFUTED (A, B, and the shortfall hypothesis)",
     "outcome_status": "CONFIRMED",
     "metric_before": 92.8,
     "metric_after": 94.2,
-    "root_cause_detail": "A: 92.0/Traj 91.4/Ctrl 89.5 (slightly worse than Phase 1 \u2014 pursuit angle is already an implicit FF; exact FF double-counts). B: 57.8/Traj 58.7, arc offset grew OUTSIDE (\u22120.285\u2192\u22120.351 m) with MORE FF gain \u2014 physically impossible for an into-curve FF \u2192 the FF was steering OUT of the curve. ROOT CAUSE (source + data): reference_point[\"curvature\"] is +RIGHT (sign from the reference heading; 1.00 agreement with groundTruthPathCurvature, itself +right: first s_loop arc is direction \"right\" with \u03ba_GT>0) while curvature_horizon_signed is +LEFT (track profile direction_sign = \u22121 for \"right\"). The Stanley FF formula \u2212atan(L\u00b7\u03ba) is written for +left; the legacy source fed it the +right field \u2192 inverted FF on every prior Stanley FF trial (incl. the YAML-noted \"no gain\" hairpin A/B). Arm C read the horizon (+left) \u2192 right-signed FF (+ a 1.9 m preview): overall 94.2 (4 runs within 0.1), Traj 95.4 (FIRST s_loop \u226595), Ctrl 100, Saf 100, at-car RMSE 0.082 (PP 0.37), max 0.43, OOL 0; overall held at 94.2 by SpeedCompliance 48 (speed-owner design floor). Sign vs preview attribution pending (Phase 1e arm D, \u03c4=0). COROLLARY (filed, not fixed): the LMPC takes kappa_ref from reference_point[\"curvature\"] (+right) and kappa_horizon from the map (+left) and applies ONE mpc_curvature_sign to both \u2192 one of its two curvature inputs is inverted relative to the other; the sign-contract harness emits both from one Path and cannot see it.",
+    "root_cause_detail": "A: 92.0/Traj 91.4/Ctrl 89.5 (slightly worse than Phase 1 — pursuit angle is already an implicit FF; exact FF double-counts). B: 57.8/Traj 58.7, arc offset grew OUTSIDE (−0.285→−0.351 m) with MORE FF gain — physically impossible for an into-curve FF → the FF was steering OUT of the curve. ROOT CAUSE (source + data): reference_point[\"curvature\"] is +RIGHT (sign from the reference heading; 1.00 agreement with groundTruthPathCurvature, itself +right: first s_loop arc is direction \"right\" with κ_GT>0) while curvature_horizon_signed is +LEFT (track profile direction_sign = −1 for \"right\"). The Stanley FF formula −atan(L·κ) is written for +left; the legacy source fed it the +right field → inverted FF on every prior Stanley FF trial (incl. the YAML-noted \"no gain\" hairpin A/B). Arm C read the horizon (+left) → right-signed FF (+ a 1.9 m preview): overall 94.2 (4 runs within 0.1), Traj 95.4 (FIRST s_loop ≥95), Ctrl 100, Saf 100, at-car RMSE 0.082 (PP 0.37), max 0.43, OOL 0; overall held at 94.2 by SpeedCompliance 48 (speed-owner design floor). Sign vs preview attribution pending (Phase 1e arm D, τ=0). COROLLARY (filed, not fixed): the LMPC takes kappa_ref from reference_point[\"curvature\"] (+right) and kappa_horizon from the map (+left) and applies ONE mpc_curvature_sign to both → one of its two curvature inputs is inverted relative to the other; the sign-contract harness emits both from one Path and cannot see it.",
     "iterations_spent": 3,
     "files_changed": [
       "control/pid_controller.py",
@@ -1172,20 +1172,20 @@
     ],
     "superseded_by": null,
     "resolved_by": null,
-    "next": "Phase 1e (running): arm C config on hairpin \u00d75; arm D (\u03c4=0) on s_loop \u00d74 for sign-vs-preview attribution. Then \u03ba-routing 6-track regression (stanley_tight_curve_routing) \u2192 promotion. File T-LATERAL-DUAL-CURVATURE-SIGN for the LMPC."
+    "next": "Phase 1e (running): arm C config on hairpin ×5; arm D (τ=0) on s_loop ×4 for sign-vs-preview attribution. Then κ-routing 6-track regression (stanley_tight_curve_routing) → promotion. File T-LATERAL-DUAL-CURVATURE-SIGN for the LMPC."
   },
   {
     "date": "2026-10-15",
-    "target_metric": "tight-curve research Phase 1e \u2014 arm C on hairpin; sign-vs-preview attribution (arm D, \u03c4=0); scorer out-of-lane frame defect",
+    "target_metric": "tight-curve research Phase 1e — arm C on hairpin; sign-vs-preview attribution (arm D, τ=0); scorer out-of-lane frame defect",
     "target_track": "hairpin_15, s_loop",
-    "approach": "Arm C config (source-aware sign, radians, gt heading, FF from map horizon +left, \u03c4 0.35, gain 1.0) \u00d75 on hairpin; arm D (same, \u03c4 0) \u00d74 on s_loop.",
+    "approach": "Arm C config (source-aware sign, radians, gt heading, FF from map horizon +left, τ 0.35, gain 1.0) ×5 on hairpin; arm D (same, τ 0) ×4 on s_loop.",
     "fix_level": "CODE PATCH (kill-switched) + MEASUREMENT DEFECT (scorer)",
     "hypothesis": "Right-signed FF is the main gain; lag-preview adds anticipation at reversals.",
     "outcome": "IMPROVED (both confirmed)",
     "outcome_status": "CONFIRMED",
     "metric_before": 87.2,
     "metric_after": null,
-    "root_cause_detail": "MECHANISM \u2014 hairpin arm C: at-car RMSE 0.089 (Phase 1 0.284, PP 0.97), max 0.48, Control 100, 5 runs within 0.6. Attribution on s_loop: arm B (inverted FF) 57.8 \u2192 arm D (right-signed FF, \u03c4 0) 93.1 / Traj 91.8 / RMSE 0.107 \u2192 arm C (\u03c4 0.35) 94.2 / Traj 95.4 / RMSE 0.082: the SIGN carries the bulk, the lag-preview is a real second-order gain (+3.6 Traj) that takes s_loop over 95. MEASUREMENT \u2014 hairpin arm C scored Safety 74.3 / OOL 1 per run / Traj 76.7 despite max 0.49 m in a 1.80 m half-lane: the scorer's out-of-lane test is \"car at x=0 between ground_truth/left|right_lane_line_x\", and those Unity fields are computed AT THE LOOKAHEAD (T-SAFETY-ESTOP-FRAME): on the R15 arc the line-centre is displaced 1.17 m (straights: 0.000) \u2014 all 27 flagged frames on the arc, PP (running wide the other way) passed. Fifth metric-frame defect. Fix: scoring_registry.OUT_OF_LANE_GT_FRAME=\"at_car\" (|road-frame cross-track| > half-width from line spacing; shared helper gt_out_of_lane_mask at both scorer sites; \"lookahead\" legacy). Goldens unchanged (116 passed/5 xfailed; comfort gate 32/3) \u2192 no refreeze. tests/test_scorer_out_of_lane_frame.py (9). CORRECTION (22:50): the arm C vs arm D comparison was CONFOUNDED \u2014 arm C ran with stanley_ff_plant_gain 0.78 (Phase 1c set_common), arm D and the \u03ba-routed regression with 1.0. Right-signed FF, s_loop: \u03c40/g1.0 93.1 (Traj 91.8, RMSE 0.107); \u03c40.35/g1.0 92.8 (91.2, 0.112); \u03c40.35/g0.78 94.2 (95.4, 0.082). \u2192 lag-preview is NEUTRAL; the plant-gain compensation is the second-order gain (+3.6 Traj), as the physics first predicted \u2014 it was \"refuted\" on arm B only because the FF there was INVERTED (more wrong FF had to hurt). Promotable law = right-signed horizon FF / 0.78.",
+    "root_cause_detail": "MECHANISM — hairpin arm C: at-car RMSE 0.089 (Phase 1 0.284, PP 0.97), max 0.48, Control 100, 5 runs within 0.6. Attribution on s_loop: arm B (inverted FF) 57.8 → arm D (right-signed FF, τ 0) 93.1 / Traj 91.8 / RMSE 0.107 → arm C (τ 0.35) 94.2 / Traj 95.4 / RMSE 0.082: the SIGN carries the bulk, the lag-preview is a real second-order gain (+3.6 Traj) that takes s_loop over 95. MEASUREMENT — hairpin arm C scored Safety 74.3 / OOL 1 per run / Traj 76.7 despite max 0.49 m in a 1.80 m half-lane: the scorer's out-of-lane test is \"car at x=0 between ground_truth/left|right_lane_line_x\", and those Unity fields are computed AT THE LOOKAHEAD (T-SAFETY-ESTOP-FRAME): on the R15 arc the line-centre is displaced 1.17 m (straights: 0.000) — all 27 flagged frames on the arc, PP (running wide the other way) passed. Fifth metric-frame defect. Fix: scoring_registry.OUT_OF_LANE_GT_FRAME=\"at_car\" (|road-frame cross-track| > half-width from line spacing; shared helper gt_out_of_lane_mask at both scorer sites; \"lookahead\" legacy). Goldens unchanged (116 passed/5 xfailed; comfort gate 32/3) → no refreeze. tests/test_scorer_out_of_lane_frame.py (9). CORRECTION (22:50): the arm C vs arm D comparison was CONFOUNDED — arm C ran with stanley_ff_plant_gain 0.78 (Phase 1c set_common), arm D and the κ-routed regression with 1.0. Right-signed FF, s_loop: τ0/g1.0 93.1 (Traj 91.8, RMSE 0.107); τ0.35/g1.0 92.8 (91.2, 0.112); τ0.35/g0.78 94.2 (95.4, 0.082). → lag-preview is NEUTRAL; the plant-gain compensation is the second-order gain (+3.6 Traj), as the physics first predicted — it was \"refuted\" on arm B only because the FF there was INVERTED (more wrong FF had to hurt). Promotable law = right-signed horizon FF / 0.78.",
     "iterations_spent": 2,
     "files_changed": [
       "tools/drive_summary_core.py",
@@ -1194,38 +1194,38 @@
     ],
     "superseded_by": null,
     "resolved_by": null,
-    "next": "Six-track regression (running, gain 1.0) validates routing + law on the 4 gentle tracks (Stanley only at launch, \u03ba\u22480, gain irrelevant). Then tight tracks \u00d75 with stanley_ff_plant_gain 0.78 under the \u03ba-routing \u2192 promotion numbers."
+    "next": "Six-track regression (running, gain 1.0) validates routing + law on the 4 gentle tracks (Stanley only at launch, κ≈0, gain irrelevant). Then tight tracks ×5 with stanley_ff_plant_gain 0.78 under the κ-routing → promotion numbers."
   },
   {
     "date": "2026-10-15",
-    "target_metric": "six-track regression of the promotable Stanley \u03ba-routing \u2014 mixed_radius finding",
+    "target_metric": "six-track regression of the promotable Stanley κ-routing — mixed_radius finding",
     "target_track": "mixed_radius",
-    "approach": "stanley_tight_curve_routing (Stanley in PP's \u03ba\u22650.015 slot, cap 9 m/s), law fixes on, FF gain 1.0; 5 runs.",
+    "approach": "stanley_tight_curve_routing (Stanley in PP's κ≥0.015 slot, cap 9 m/s), law fixes on, FF gain 1.0; 5 runs.",
     "fix_level": "ARCHITECTURE (routing)",
     "hypothesis": "Gentle tracks unaffected (Stanley only at launch).",
-    "outcome": "REGRESSION on mixed (84.0 vs 98.3) \u2014 NOT caused by Stanley",
-    "outcome_status": "DIAGNOSED \u2014 weave is production-side; handoff is candidate-side (fixed by cap 20, verifying)",
+    "outcome": "REGRESSION on mixed (84.0 vs 98.3) — NOT caused by Stanley",
+    "outcome_status": "DIAGNOSED — weave is production-side; handoff is candidate-side (fixed by cap 20, verifying)",
     "metric_before": 98.3,
     "metric_after": 84.0,
-    "root_cause_detail": "Bimodal: runs 98.5/98.0 (clean, above baseline) vs 86.1/49.2/88.3. Launch Stanley is benign (|d| 0.000, clean handoff at 3.6 m/s) \u2014 hypothesis refuted. (1) mixed_radius has an R40 section (\u03ba 0.025) after a 450 m straight; production routes it to PP via the 25 m preview while the car is still at 11.6 m/s on the straight. In the 49.2 run PP at 11.6 m/s saturated steering \u00b10.7 and diverged (+0.11\u2192\u22120.52\u2192+0.99\u2192\u22121.05); Stanley received the car at 8.4 m/s (below the 9 m/s tight cap) already 1.05 m off \u2192 genuine at-car e-stop at \u22122.07. The 9 m/s cap creates an LMPC\u2192PP\u2192Stanley triple handoff on corner entry. (2) Upstream, 3/5 runs show the known lightly damped LMPC R200 mode (0.35 Hz, RMS\u21920.3, max \u22481.0) vs 1/6 on 10-12 \u2014 chance or real: needs a same-night production control. Stanley's own segments were clean in every run. SAME-NIGHT PRODUCTION CONTROL (23:15, config untouched, 5 runs): overall 93.0 (76.3/95.8/98.8/96.8/97.3) vs its 98.3 baseline; the LMPC R200 weave is present in 3/5 PRODUCTION runs too (arc max 0.94/0.78/0.84 m) \u2014 the weave is tonight's production behaviour, not the candidate (3/5 both arms; 1/6 on 10-12 under the same config \u2192 flag for the nightly: possibly load/latency after ~4 h of back-to-back Unity runs since the 0.35 Hz mode sits at the LMPC margin). The candidate's worse worst-case (49.2 with e-stop vs production 76.3 without) is the 9 m/s cap handing Stanley a diverging car mid-corner; production's PP recovered on that approach. Final candidate (cap 20) removes the handoff.",
+    "root_cause_detail": "Bimodal: runs 98.5/98.0 (clean, above baseline) vs 86.1/49.2/88.3. Launch Stanley is benign (|d| 0.000, clean handoff at 3.6 m/s) — hypothesis refuted. (1) mixed_radius has an R40 section (κ 0.025) after a 450 m straight; production routes it to PP via the 25 m preview while the car is still at 11.6 m/s on the straight. In the 49.2 run PP at 11.6 m/s saturated steering ±0.7 and diverged (+0.11→−0.52→+0.99→−1.05); Stanley received the car at 8.4 m/s (below the 9 m/s tight cap) already 1.05 m off → genuine at-car e-stop at −2.07. The 9 m/s cap creates an LMPC→PP→Stanley triple handoff on corner entry. (2) Upstream, 3/5 runs show the known lightly damped LMPC R200 mode (0.35 Hz, RMS→0.3, max ≈1.0) vs 1/6 on 10-12 — chance or real: needs a same-night production control. Stanley's own segments were clean in every run. SAME-NIGHT PRODUCTION CONTROL (23:15, config untouched, 5 runs): overall 93.0 (76.3/95.8/98.8/96.8/97.3) vs its 98.3 baseline; the LMPC R200 weave is present in 3/5 PRODUCTION runs too (arc max 0.94/0.78/0.84 m) — the weave is tonight's production behaviour, not the candidate (3/5 both arms; 1/6 on 10-12 under the same config → flag for the nightly: possibly load/latency after ~4 h of back-to-back Unity runs since the 0.35 Hz mode sits at the LMPC margin). The candidate's worse worst-case (49.2 with e-stop vs production 76.3 without) is the 9 m/s cap handing Stanley a diverging car mid-corner; production's PP recovered on that approach. Final candidate (cap 20) removes the handoff.",
     "iterations_spent": 1,
     "files_changed": [],
     "superseded_by": null,
     "resolved_by": null,
-    "next": "(a) stanley_tight_curve_max_speed_mps 9\u219220 (Stanley replaces PP on tight curves at all speeds; harness R200@8 m/s hold 0.08 m; PP remains the solver-failure fallback only); (b) interleaved mixed production control \u00d75 for the LMPC weave rate; (c) final candidate (g 0.78, cap 20) on s_loop/hairpin/mixed \u00d75."
+    "next": "(a) stanley_tight_curve_max_speed_mps 9→20 (Stanley replaces PP on tight curves at all speeds; harness R200@8 m/s hold 0.08 m; PP remains the solver-failure fallback only); (b) interleaved mixed production control ×5 for the LMPC weave rate; (c) final candidate (g 0.78, cap 20) on s_loop/hairpin/mixed ×5."
   },
   {
     "date": "2026-10-15",
-    "target_metric": "six-track \u00d75 regression \u2014 Stanley \u03ba-routing (gain 1.0, tight cap 9) + both scorer frame fixes",
+    "target_metric": "six-track ×5 regression — Stanley κ-routing (gain 1.0, tight cap 9) + both scorer frame fixes",
     "target_track": "all six lateral tracks",
-    "approach": "stanley_tight_curve_routing true with the law fixes (source-aware sign, radians, gt heading, map-horizon FF \u03c4 0.35, gain 1.0); low-speed Stanley path legacy. Scored under OUT_OF_LANE_GT_FRAME=at_car and TRAJECTORY_HEADING_SOURCE=gt_path_tangent (goldens unchanged under both: 148 passed / 8 xfailed).",
+    "approach": "stanley_tight_curve_routing true with the law fixes (source-aware sign, radians, gt heading, map-horizon FF τ 0.35, gain 1.0); low-speed Stanley path legacy. Scored under OUT_OF_LANE_GT_FRAME=at_car and TRAJECTORY_HEADING_SOURCE=gt_path_tangent (goldens unchanged under both: 148 passed / 8 xfailed).",
     "fix_level": "ARCHITECTURE (routing) + MEASUREMENT (two scorer frames)",
     "hypothesis": "Stanley in PP's slot improves the tight tracks and leaves the four gentle tracks within tolerance.",
     "outcome": "IMPROVED on 5/6; mixed diagnosed (not Stanley)",
     "outcome_status": "CONFIRMED",
     "metric_before": null,
     "metric_after": null,
-    "root_cause_detail": "vs frozen baselines (corrected scorer): s_loop 89.0\u219293.6 (Traj 94.4, Ctrl 98.5, Saf 100; SC 48.5 = speed-owner design floor); hairpin_15 50.2\u219297.8 (Traj 95.2, Ctrl 100, Saf 100, SC 96.5; runs 97.5\u201398.0); highway_65 99.6\u219299.6; sweeping 98.5\u219299.3; hill 94.8\u219296.6 (Control 89.7 pre-existing oscillation, SC 85.7); mixed_radius 98.3\u219284.0 bimodal (98.5/98.0 clean; 86.1/49.2/88.3 with the known LMPC R200 weave 3/5 + PP-at-11.6 m/s divergence on the R40 approach before the 9 m/s Stanley cap \u2014 journal #56). Stanley owned 98 % of frames on the tight tracks and 3\u20138 % (launch) elsewhere, clean in every launch. Arm C law (gain 0.78) re-scored: s_loop 94.3 / Traj 95.9; hairpin 97.9 / Traj 95.6.",
+    "root_cause_detail": "vs frozen baselines (corrected scorer): s_loop 89.0→93.6 (Traj 94.4, Ctrl 98.5, Saf 100; SC 48.5 = speed-owner design floor); hairpin_15 50.2→97.8 (Traj 95.2, Ctrl 100, Saf 100, SC 96.5; runs 97.5–98.0); highway_65 99.6→99.6; sweeping 98.5→99.3; hill 94.8→96.6 (Control 89.7 pre-existing oscillation, SC 85.7); mixed_radius 98.3→84.0 bimodal (98.5/98.0 clean; 86.1/49.2/88.3 with the known LMPC R200 weave 3/5 + PP-at-11.6 m/s divergence on the R40 approach before the 9 m/s Stanley cap — journal #56). Stanley owned 98 % of frames on the tight tracks and 3–8 % (launch) elsewhere, clean in every launch. Arm C law (gain 0.78) re-scored: s_loop 94.3 / Traj 95.9; hairpin 97.9 / Traj 95.6.",
     "iterations_spent": 1,
     "files_changed": [
       "control/regime_selector.py",
@@ -1238,31 +1238,31 @@
     ],
     "superseded_by": null,
     "resolved_by": null,
-    "next": "Final candidate (running): gain 0.78 + tight cap 20 (Stanley replaces PP on tight curves at all speeds; removes the LMPC\u2192PP\u2192Stanley corner-entry handoff) on s_loop/hairpin/mixed \u00d75, with a same-night mixed production control \u00d75 for the LMPC weave rate. Then promotion decision (user) + /log-fix."
+    "next": "Final candidate (running): gain 0.78 + tight cap 20 (Stanley replaces PP on tight curves at all speeds; removes the LMPC→PP→Stanley corner-entry handoff) on s_loop/hairpin/mixed ×5, with a same-night mixed production control ×5 for the LMPC weave rate. Then promotion decision (user) + /log-fix."
   },
   {
     "date": "2026-10-15",
-    "target_metric": "final candidate \u00d75 \u2014 Stanley \u03ba-routing, tight cap 20, FF plant gain 0.78 (s_loop, hairpin; mixed running)",
+    "target_metric": "final candidate ×5 — Stanley κ-routing, tight cap 20, FF plant gain 0.78 (s_loop, hairpin; mixed running)",
     "target_track": "s_loop, hairpin_15, mixed_radius",
-    "approach": "Same law as arm C with the promotable routing (Stanley takes PP's \u03ba\u22650.015 slot at all speeds \u226420 m/s; low-speed path legacy). Scored under both scorer frame fixes. Same-night mixed production control \u00d75 for the LMPC weave rate.",
+    "approach": "Same law as arm C with the promotable routing (Stanley takes PP's κ≥0.015 slot at all speeds ≤20 m/s; low-speed path legacy). Scored under both scorer frame fixes. Same-night mixed production control ×5 for the LMPC weave rate.",
     "fix_level": "ARCHITECTURE (routing) + CODE PATCH (law)",
-    "hypothesis": "Cap 20 removes the LMPC\u2192PP\u2192Stanley corner-entry handoff on mixed; gain 0.78 is the right FF compensation on the tight tracks.",
-    "outcome": "s_loop IMPROVED to Traj \u226595; mixed RESOLVED (97.8 vs production 93.0 same night); hairpin Traj 93.3 at g 0.78 vs 95.2 at g 1.0 (speed-dependent FF gain)",
+    "hypothesis": "Cap 20 removes the LMPC→PP→Stanley corner-entry handoff on mixed; gain 0.78 is the right FF compensation on the tight tracks.",
+    "outcome": "s_loop IMPROVED to Traj ≥95; mixed RESOLVED (97.8 vs production 93.0 same night); hairpin Traj 93.3 at g 0.78 vs 95.2 at g 1.0 (speed-dependent FF gain)",
     "outcome_status": "DIAGNOSED",
     "metric_before": null,
     "metric_after": null,
-    "root_cause_detail": "s_loop \u00d75: 94.3 (94.2\u201394.5), Traj 95.9, Ctrl 100, Saf 100, RMSE 0.083, OOL 0 \u2014 all layers \u226595 except SpeedCompliance 48.2 (speed-owner floor). hairpin \u00d75: 97.5 (97.4\u201397.6), Traj 93.3, RMSE 0.135, Ctrl 100, Saf 100, SC 99.0, Perception 94.0 \u2014 vs the gain-1.0 regression runs 97.8 / Traj 95.2 / RMSE 0.095. The 0.78 FF gain helps at 5.3 m/s (s_loop 0.112\u21920.083) and hurts at 4 m/s (hairpin 0.095\u21920.135): Unity's max steer is SPEED-DEPENDENT (harness map 0.5236 rad @0 \u2192 0.2793 @12 m/s) while the Python side normalizes by a fixed 30\u00b0 \u2192 the correct FF compensation is a function of speed; a constant is right at one speed only. Single cap-20 mixed run (gain 0.78): 97.9, Stanley took the R40 approach at 6\u201311.8 m/s with max|d| 0.19 (PP had diverged to 1.05) \u2014 the corner-entry handoff is removed. mixed_radius \u00d75 (cap 20, g 0.78): 97.8 (95.6/98.0/98.1/98.6/98.7), Traj 93.6, Ctrl 95.8, Saf 100, SC 100, RMSE 0.126, max 0.54, OOL 0, e-stops 0 \u2014 vs same-night production 93.0 (76.3\u202698.8) and baseline 98.3. Stanley owned the R40 zone (preview \u03ba\u22650.015) at 5.8\u201311.8 m/s with max|d| 0.17\u20130.24 in 4/5 runs (0.70 in the run that inherited an LMPC weave); the LMPC R200 weave is still present in 3/5 (max 0.63\u20130.75) but never becomes a departure. Corner-entry handoff resolved; mixed is no longer a regression (candidate > same-night production). OPTION A on mixed (cap 20, g 1.0) \u00d75: 96.5 (92.0/96.0/97.6/97.9/98.8), Traj 89.7, Ctrl 93.4, Saf 100, RMSE 0.172, max 0.70, OOL 0 \u2014 below option B (97.8) and above same-night production (93.0). Across the tight tracks: A = 93.6/97.8/96.5 (Traj 94.4/95.2/89.7); B = 94.3/97.5/97.8 (Traj 95.9/93.3/93.6). B wins 2/3 and the total; both beat production; gentle tracks unaffected (Stanley only at launch, \u03ba\u22480, gain irrelevant).",
+    "root_cause_detail": "s_loop ×5: 94.3 (94.2–94.5), Traj 95.9, Ctrl 100, Saf 100, RMSE 0.083, OOL 0 — all layers ≥95 except SpeedCompliance 48.2 (speed-owner floor). hairpin ×5: 97.5 (97.4–97.6), Traj 93.3, RMSE 0.135, Ctrl 100, Saf 100, SC 99.0, Perception 94.0 — vs the gain-1.0 regression runs 97.8 / Traj 95.2 / RMSE 0.095. The 0.78 FF gain helps at 5.3 m/s (s_loop 0.112→0.083) and hurts at 4 m/s (hairpin 0.095→0.135): Unity's max steer is SPEED-DEPENDENT (harness map 0.5236 rad @0 → 0.2793 @12 m/s) while the Python side normalizes by a fixed 30° → the correct FF compensation is a function of speed; a constant is right at one speed only. Single cap-20 mixed run (gain 0.78): 97.9, Stanley took the R40 approach at 6–11.8 m/s with max|d| 0.19 (PP had diverged to 1.05) — the corner-entry handoff is removed. mixed_radius ×5 (cap 20, g 0.78): 97.8 (95.6/98.0/98.1/98.6/98.7), Traj 93.6, Ctrl 95.8, Saf 100, SC 100, RMSE 0.126, max 0.54, OOL 0, e-stops 0 — vs same-night production 93.0 (76.3…98.8) and baseline 98.3. Stanley owned the R40 zone (preview κ≥0.015) at 5.8–11.8 m/s with max|d| 0.17–0.24 in 4/5 runs (0.70 in the run that inherited an LMPC weave); the LMPC R200 weave is still present in 3/5 (max 0.63–0.75) but never becomes a departure. Corner-entry handoff resolved; mixed is no longer a regression (candidate > same-night production). OPTION A on mixed (cap 20, g 1.0) ×5: 96.5 (92.0/96.0/97.6/97.9/98.8), Traj 89.7, Ctrl 93.4, Saf 100, RMSE 0.172, max 0.70, OOL 0 — below option B (97.8) and above same-night production (93.0). Across the tight tracks: A = 93.6/97.8/96.5 (Traj 94.4/95.2/89.7); B = 94.3/97.5/97.8 (Traj 95.9/93.3/93.6). B wins 2/3 and the total; both beat production; gentle tracks unaffected (Stanley only at launch, κ≈0, gain irrelevant).",
     "iterations_spent": 1,
     "files_changed": [
       "config/av_stack_config.yaml (experiment values; restored)"
     ],
     "superseded_by": null,
     "resolved_by": null,
-    "next": "RECOMMEND OPTION B (cap 20 + gain 0.78): better on s_loop and mixed (the 5\u201311 m/s band where 0.78 is the measured delivery ratio), 0.3 behind A on hairpin (4 m/s). Follow-up T-STANLEY-FF-SPEED-MAP (speed-dependent normalization) should lift hairpin Traj back \u226595. Promotion is the user's decision."
+    "next": "RECOMMEND OPTION B (cap 20 + gain 0.78): better on s_loop and mixed (the 5–11 m/s band where 0.78 is the measured delivery ratio), 0.3 behind A on hairpin (4 m/s). Follow-up T-STANLEY-FF-SPEED-MAP (speed-dependent normalization) should lift hairpin Traj back ≥95. Promotion is the user's decision."
   },
   {
     "date": "2026-10-16",
-    "target_metric": "PROMOTION \u2014 Stanley tight-curve controller, option B",
+    "target_metric": "PROMOTION — Stanley tight-curve controller, option B",
     "target_track": "all six lateral tracks",
     "approach": "config/av_stack_config.yaml: control.regime.stanley_tight_curve_routing true, stanley_tight_curve_max_speed_mps 20.0; control.lateral: stanley_cross_track_source_aware true, stanley_output_units radians, stanley_curvature_ff_enabled true, stanley_ff_curvature_source map_horizon, stanley_heading_source gt_path_tangent, stanley_ff_preview_tau_s 0.35, stanley_ff_plant_gain 0.78. Low-speed Stanley path unchanged (cap 2.0, inhibit 0.004) but now runs the corrected law at launch (benign: |d| 0.000 at every launch in the regression).",
     "fix_level": "ARCHITECTURE",
@@ -1271,7 +1271,7 @@
     "outcome_status": "PROMOTED",
     "metric_before": null,
     "metric_after": null,
-    "root_cause_detail": "Evidence: journal #51\u2013#58. Tight tracks \u00d75 (corrected scorer): s_loop 89.0\u219294.3 (Traj 95.9, Ctrl 100, Saf 100, RMSE 0.083); hairpin 50.2\u219297.5 (Traj 93.3, Ctrl 100, Saf 100, RMSE 0.135); mixed 98.3\u219297.8 vs same-night production 93.0 (LMPC R200 weave production-side). Gentle tracks (Stanley at launch only): highway 99.6=, sweeping +0.8, hill +1.8. Pure Pursuit remains the solver-failure fallback; tests/test_lateral_sign_contract.py now holds both tight-arc owners to the same sign contract.",
+    "root_cause_detail": "Evidence: journal #51–#58. Tight tracks ×5 (corrected scorer): s_loop 89.0→94.3 (Traj 95.9, Ctrl 100, Saf 100, RMSE 0.083); hairpin 50.2→97.5 (Traj 93.3, Ctrl 100, Saf 100, RMSE 0.135); mixed 98.3→97.8 vs same-night production 93.0 (LMPC R200 weave production-side). Gentle tracks (Stanley at launch only): highway 99.6=, sweeping +0.8, hill +1.8. Pure Pursuit remains the solver-failure fallback; tests/test_lateral_sign_contract.py now holds both tight-arc owners to the same sign contract.",
     "iterations_spent": 0,
     "files_changed": [
       "config/av_stack_config.yaml",
@@ -1280,20 +1280,20 @@
     ],
     "superseded_by": null,
     "resolved_by": null,
-    "next": "Nightly sweep on the promoted stack (fresh 6-track data); /log-fix \u00d73 after commit; T-STANLEY-FF-SPEED-MAP (hairpin Traj \u226595); T-LATERAL-DUAL-CURVATURE-SIGN; speed-owner consolidation (SpeedCompliance floors)."
+    "next": "Nightly sweep on the promoted stack (fresh 6-track data); /log-fix ×3 after commit; T-STANLEY-FF-SPEED-MAP (hairpin Traj ≥95); T-LATERAL-DUAL-CURVATURE-SIGN; speed-owner consolidation (SpeedCompliance floors)."
   },
   {
     "date": "2026-10-17",
-    "target_metric": "CORRECTION \u2014 reference_point[\"curvature\"] is UNSIGNED (not +right)",
+    "target_metric": "CORRECTION — reference_point[\"curvature\"] is UNSIGNED (not +right)",
     "target_track": "sweeping_highway, mixed_radius, s_loop",
-    "approach": "Read-only on recordings: trajectory/reference_point_curvature on sweeping_highway (all LEFT arcs) is +0.0033 on every arc frame (min=max, 0 % negative); on s_loop it has zero variance across left and right arcs; ground_truth/path_curvature and unity_feedback/path_curvature_calculated are likewise never negative. mpc_kappa_ref (post mpc_curvature_sign) IS signed (\u2212left/+right) because the LMPC runs on the signed map horizon (preview used 100 %).",
+    "approach": "Read-only on recordings: trajectory/reference_point_curvature on sweeping_highway (all LEFT arcs) is +0.0033 on every arc frame (min=max, 0 % negative); on s_loop it has zero variance across left and right arcs; ground_truth/path_curvature and unity_feedback/path_curvature_calculated are likewise never negative. mpc_kappa_ref (post mpc_curvature_sign) IS signed (−left/+right) because the LMPC runs on the signed map horizon (preview used 100 %).",
     "fix_level": "MEASUREMENT (characterization)",
     "hypothesis": null,
     "outcome": "CORRECTED",
     "outcome_status": "CORRECTED",
     "metric_before": null,
     "metric_after": null,
-    "root_cause_detail": "Journal #54/#57 and the 10-15 docs said reference_point[\"curvature\"] was \"+right\" because it \"agreed 1.00 with ground_truth/path_curvature\" \u2014 but that GT field is unsigned, so the agreement was between two positive numbers (the s_loop zero-variance signature was missed). Mechanism: orchestrator ~5315 takes gt_curvature_signed from Unity \"directly\"; Unity sends |\u03ba|; the sign fallback resolves to +1 \u2192 reference_point[\"curvature\"] = |\u03ba|. Consequences unchanged in direction: Stanley's legacy FF (\u2212atan(L\u00b7|\u03ba|)) steered LEFT on every curve \u2014 wrong on every right-hand one (s_loop's first arc, all of mixed) \u2014 and the map-horizon source is the correct fix. LMPC: kappa_ref = |\u03ba|\u00b7(\u22121) always negative internally; the QP uses the signed horizon, so only the bias-correction sign guards and the non-preview copysign branch see the wrong sign (right-hand curves). T-LATERAL-DUAL-CURVATURE-SIGN rewritten accordingly.",
+    "root_cause_detail": "Journal #54/#57 and the 10-15 docs said reference_point[\"curvature\"] was \"+right\" because it \"agreed 1.00 with ground_truth/path_curvature\" — but that GT field is unsigned, so the agreement was between two positive numbers (the s_loop zero-variance signature was missed). Mechanism: orchestrator ~5315 takes gt_curvature_signed from Unity \"directly\"; Unity sends |κ|; the sign fallback resolves to +1 → reference_point[\"curvature\"] = |κ|. Consequences unchanged in direction: Stanley's legacy FF (−atan(L·|κ|)) steered LEFT on every curve — wrong on every right-hand one (s_loop's first arc, all of mixed) — and the map-horizon source is the correct fix. LMPC: kappa_ref = |κ|·(−1) always negative internally; the QP uses the signed horizon, so only the bias-correction sign guards and the non-preview copysign branch see the wrong sign (right-hand curves). T-LATERAL-DUAL-CURVATURE-SIGN rewritten accordingly.",
     "iterations_spent": 0,
     "files_changed": [
       "docs/agent/tasks.md",
@@ -1309,14 +1309,14 @@
     "date": "2026-10-17",
     "target_metric": "LMPC inter-frame writer receives UNSIGNED curvature (T-LATERAL-DUAL-CURVATURE-SIGN, part 2)",
     "target_track": "mixed_radius (all right), sweeping_highway (all left), hill_highway",
-    "approach": "Source: orchestrator inter-frame ctx curvature_signed = gated[current_path_curvature] = Unity groundTruthPathCurvature (unsigned); the camera-frame writer runs the solver on the signed map horizon (preview used 100 %). Harness: added interframe_curvature=\"unsigned_like_production\" to run_closed_loop_interframe (it had always passed the plant's signed \u03ba \u2014 the sensor-model mismatch that hid this).",
+    "approach": "Source: orchestrator inter-frame ctx curvature_signed = gated[current_path_curvature] = Unity groundTruthPathCurvature (unsigned); the camera-frame writer runs the solver on the signed map horizon (preview used 100 %). Harness: added interframe_curvature=\"unsigned_like_production\" to run_closed_loop_interframe (it had always passed the plant's signed κ — the sensor-model mismatch that hid this).",
     "fix_level": "CODE PATCH (kill-switched: trajectory.mpc.mpc_interframe_curvature_source gt_current|map_signed)",
-    "hypothesis": "Right-hand curves are under-steered by the inter-frame writer (57 % of LMPC commands) while the camera writer overcompensates \u2192 doubled steady offset + command sawtooth; left-hand curves unaffected.",
-    "outcome": "IMPROVED \u2014 mechanism CONFIRMED in Unity (valid, snapshot-verified A/B)",
+    "hypothesis": "Right-hand curves are under-steered by the inter-frame writer (57 % of LMPC commands) while the camera writer overcompensates → doubled steady offset + command sawtooth; left-hand curves unaffected.",
+    "outcome": "IMPROVED — mechanism CONFIRMED in Unity (valid, snapshot-verified A/B)",
     "outcome_status": "CONFIRMED",
     "metric_before": 96.2,
     "metric_after": 98.8,
-    "root_cause_detail": "Harness R200 @ 8 m/s, steady means: signed feed L/R mirror (inter/camera 0.71 both, offset \u00b10.038). Unsigned feed: LEFT identical to signed; RIGHT inter/camera 0.28, camera +0.087 (vs +0.066), steady offset \u22120.077 (2\u00d7). Matches production: sweeping (left) 99.3 vs mixed (right) 95\u201398 with a 0.35 Hz weave. Tests: tests/test_lateral_sign_contract.py::TestInterframeWriterCurvatureSign (3). UNITY A/B (00:27\u201300:46, 3 runs/arm): mixed_radius (all right) gt_current 91.9 (98.1/81.9/95.9, Traj 86.0, arc RMSE 0.256, Ctrl 92.9, steer-rate RMS 0.50/s) \u2192 map_signed 98.6 (97.8/99.0/98.9, Traj 94.9, arc RMSE 0.142, Ctrl 99.0, 0.31/s). hill 97.4\u219297.4 (arc RMSE 0.070\u21920.059). sweeping (all left) 99.3\u219299.4. R200 weave: legacy grows in 2/3 runs (max 0.65, 1.09); map_signed \u2014 the one run that started at 0.26 m DECAYS to 0.04. The week-long \"LMPC R200 weave\" is the two writers alternating right-way/wrong-way FF on right-hand curves. RETRACTION 01:15: the 00:27 A/B was INVALID \u2014 the arm switch used a BSD-sed-incompatible pattern (\\s), the readback line after the switch still read gt_current and every arm-M recording's runtime snapshot says gt_current. The 98.6-vs-91.9 difference was the bimodal weave (3 runs/arm), not the fix. The harness result stands; Unity verification re-run 01:17 with a Python toggle + snapshot-verified scoring. VALID A/B 01:03\u201301:20 (python toggle with readback; every recording's runtime snapshot asserted; 4 runs/arm on mixed, 2 on sweeping): mixed gt_current 96.2 (95.9/99.0/94.5/95.3, Traj 91.0, Ctrl 88.7, arc RMSE 0.189, max 0.69, steer-rate RMS 0.44/s; R200 weave grows in 3/4 runs, peaks 0.67/0.91/0.91) \u2192 map_signed 98.8 (98.6/98.9/98.6/99.0, Traj 96.2, Ctrl 98.1, arc RMSE 0.100, max 0.21, 0.23/s; no run grows, peaks 0.16\u20130.23). sweeping (all left) 99.3 \u2192 99.2 (neutral, as predicted).",
+    "root_cause_detail": "Harness R200 @ 8 m/s, steady means: signed feed L/R mirror (inter/camera 0.71 both, offset ±0.038). Unsigned feed: LEFT identical to signed; RIGHT inter/camera 0.28, camera +0.087 (vs +0.066), steady offset −0.077 (2×). Matches production: sweeping (left) 99.3 vs mixed (right) 95–98 with a 0.35 Hz weave. Tests: tests/test_lateral_sign_contract.py::TestInterframeWriterCurvatureSign (3). UNITY A/B (00:27–00:46, 3 runs/arm): mixed_radius (all right) gt_current 91.9 (98.1/81.9/95.9, Traj 86.0, arc RMSE 0.256, Ctrl 92.9, steer-rate RMS 0.50/s) → map_signed 98.6 (97.8/99.0/98.9, Traj 94.9, arc RMSE 0.142, Ctrl 99.0, 0.31/s). hill 97.4→97.4 (arc RMSE 0.070→0.059). sweeping (all left) 99.3→99.4. R200 weave: legacy grows in 2/3 runs (max 0.65, 1.09); map_signed — the one run that started at 0.26 m DECAYS to 0.04. The week-long \"LMPC R200 weave\" is the two writers alternating right-way/wrong-way FF on right-hand curves. RETRACTION 01:15: the 00:27 A/B was INVALID — the arm switch used a BSD-sed-incompatible pattern (\\s), the readback line after the switch still read gt_current and every arm-M recording's runtime snapshot says gt_current. The 98.6-vs-91.9 difference was the bimodal weave (3 runs/arm), not the fix. The harness result stands; Unity verification re-run 01:17 with a Python toggle + snapshot-verified scoring. VALID A/B 01:03–01:20 (python toggle with readback; every recording's runtime snapshot asserted; 4 runs/arm on mixed, 2 on sweeping): mixed gt_current 96.2 (95.9/99.0/94.5/95.3, Traj 91.0, Ctrl 88.7, arc RMSE 0.189, max 0.69, steer-rate RMS 0.44/s; R200 weave grows in 3/4 runs, peaks 0.67/0.91/0.91) → map_signed 98.8 (98.6/98.9/98.6/99.0, Traj 96.2, Ctrl 98.1, arc RMSE 0.100, max 0.21, 0.23/s; no run grows, peaks 0.16–0.23). sweeping (all left) 99.3 → 99.2 (neutral, as predicted).",
     "iterations_spent": 1,
     "files_changed": [
       "av_stack/orchestrator.py",
@@ -1329,7 +1329,7 @@
   },
   {
     "date": "2026-10-17",
-    "target_metric": "independent six-track sample of the PROMOTED stack (option B), 2 runs/track, 00:11\u201300:25",
+    "target_metric": "independent six-track sample of the PROMOTED stack (option B), 2 runs/track, 00:11–00:25",
     "target_track": "all six lateral tracks",
     "approach": "Production config untouched; first data on the promoted stack not generated during the research itself (the 10-16 nightly ran --quick and re-scored the promotion runs).",
     "fix_level": "VALIDATION",
@@ -1347,7 +1347,7 @@
   },
   {
     "date": "2026-10-17",
-    "target_metric": "PROMOTION \u2014 mpc_interframe_curvature_source: map_signed (after the valid A/B)",
+    "target_metric": "PROMOTION — mpc_interframe_curvature_source: map_signed (after the valid A/B)",
     "target_track": "all LMPC tracks (right-hand curves)",
     "approach": "config/av_stack_config.yaml; legacy gt_current remains the kill-switch position.",
     "fix_level": "CODE PATCH (correctness)",
@@ -1356,7 +1356,7 @@
     "outcome_status": "PROMOTED",
     "metric_before": 96.2,
     "metric_after": 98.8,
-    "root_cause_detail": "Evidence: journal #61 (harness + Unity A/B \u00d73). Neutral on left-hand tracks and hill.",
+    "root_cause_detail": "Evidence: journal #61 (harness + Unity A/B ×3). Neutral on left-hand tracks and hill.",
     "iterations_spent": 0,
     "files_changed": [
       "config/av_stack_config.yaml"
@@ -1367,7 +1367,7 @@
   },
   {
     "date": "2026-10-17",
-    "target_metric": "evening six-track pass on the fully promoted stack (Stanley + inter-frame map_signed), 1 run/track, 18:02\u201318:09",
+    "target_metric": "evening six-track pass on the fully promoted stack (Stanley + inter-frame map_signed), 1 run/track, 18:02–18:09",
     "target_track": "all six lateral tracks",
     "approach": "Production config untouched; gives tonight's quick-mode sweep independent same-day data.",
     "fix_level": "VALIDATION",
@@ -1376,25 +1376,25 @@
     "outcome_status": "CONFIRMED",
     "metric_before": null,
     "metric_after": null,
-    "root_cause_detail": "mixed 98.9 (all layers \u226595, min 96.6), hairpin 97.7 (Traj 94.5, Perception 94.0), s_loop 94.5 (Traj 96.2; SC 49.6 floor), hill 98.5 (Traj 98.4, Control 100, SC 86.1 floor), highway 99.7, sweeping 99.4; Safety 100 / OOL 0 everywhere. Hill Control has gone 86 \u2192 91 \u2192 94 \u2192 100 across the two promotions \u2014 its only remaining blocker is the speed-owner floor.",
+    "root_cause_detail": "mixed 98.9 (all layers ≥95, min 96.6), hairpin 97.7 (Traj 94.5, Perception 94.0), s_loop 94.5 (Traj 96.2; SC 49.6 floor), hill 98.5 (Traj 98.4, Control 100, SC 86.1 floor), highway 99.7, sweeping 99.4; Safety 100 / OOL 0 everywhere. Hill Control has gone 86 → 91 → 94 → 100 across the two promotions — its only remaining blocker is the speed-owner floor.",
     "iterations_spent": 0,
     "files_changed": [],
     "superseded_by": null,
     "resolved_by": null,
-    "next": "Unity GetPathCurvature sign-axis fix (Vector3.forward \u2192 Vector3.up) under sign check now."
+    "next": "Unity GetPathCurvature sign-axis fix (Vector3.forward → Vector3.up) under sign check now."
   },
   {
     "date": "2026-10-17",
-    "target_metric": "T-LATERAL-DUAL-CURVATURE-SIGN \u2014 source fix: signed GT curvature from Unity + signed reference_point[\"curvature\"]",
+    "target_metric": "T-LATERAL-DUAL-CURVATURE-SIGN — source fix: signed GT curvature from Unity + signed reference_point[\"curvature\"]",
     "target_track": "all tracks (every consumer of the reference curvature)",
-    "approach": "Two layers. (1) Unity GroundTruthReporter.GetPathCurvature: the heading-change sign dotted the cross product with Vector3.forward; the ground plane is XZ with +Y up (every other frame computation uses Vector3.Cross(Vector3.up, dir) and Atan2(x, z)), so Dot \u2248 0 and Mathf.Sign(0) = +1 \u2192 unsigned on every recording. Fixed to Vector3.up and negated to the map's +left convention; verified by rebuild + runs: sweeping (all left) +0.0033 on every arc frame, mixed (all right) \u22120.0050. (2) Orchestrator: reference_point[\"curvature\"] took its sign from the planner's UNSIGNED value first; new pure function select_reference_curvature_sign with kill-switch trajectory.reference_curvature_sign_source (planner = legacy | gt_map = signed GT/map first). 5 unit tests.",
+    "approach": "Two layers. (1) Unity GroundTruthReporter.GetPathCurvature: the heading-change sign dotted the cross product with Vector3.forward; the ground plane is XZ with +Y up (every other frame computation uses Vector3.Cross(Vector3.up, dir) and Atan2(x, z)), so Dot ≈ 0 and Mathf.Sign(0) = +1 → unsigned on every recording. Fixed to Vector3.up and negated to the map's +left convention; verified by rebuild + runs: sweeping (all left) +0.0033 on every arc frame, mixed (all right) −0.0050. (2) Orchestrator: reference_point[\"curvature\"] took its sign from the planner's UNSIGNED value first; new pure function select_reference_curvature_sign with kill-switch trajectory.reference_curvature_sign_source (planner = legacy | gt_map = signed GT/map first). 5 unit tests.",
     "fix_level": "DESIGN (one convention per physical quantity, converted at the source)",
     "hypothesis": "Every consumer (LMPC camera kappa_ref bias guards, local-curve-reference direction, Stanley legacy FF source, recorded trajectory/reference_point_curvature) receives a signed +left curvature; PP unaffected (it re-signs by heading).",
-    "outcome": "CONFIRMED \u2014 no regression on six tracks; signs correct at every layer",
+    "outcome": "CONFIRMED — no regression on six tracks; signs correct at every layer",
     "outcome_status": "CONFIRMED",
     "metric_before": null,
     "metric_after": null,
-    "root_cause_detail": "Wrong up-axis in one sign computation (Unity) + an unsigned planner value consulted first (orchestrator). Both hid behind the fact that |\u03ba| was always \"right\" for the controllers' abs-only uses. VALIDATION 18:19\u201318:36 (\u00d72, Unity fixed + gt_map) vs today's legacy (\u00d73): mixed 97.8\u219298.8 (Traj 94.1\u219296.4), hairpin 97.3\u219297.6 (Traj 92.8\u219294.3), s_loop 94.4=, hill 97.8\u219297.7, highway 99.7\u219299.8, sweeping 99.4\u219299.3. Recorded trajectory/reference_point_curvature now +0.0033 on sweeping (left) and \u22120.0050 on mixed (right); LMPC mpc_kappa_ref (post \u22121) = \u2212GT on both \u2192 kappa_ref and horizon share one convention. Full suite 2796 passed.",
+    "root_cause_detail": "Wrong up-axis in one sign computation (Unity) + an unsigned planner value consulted first (orchestrator). Both hid behind the fact that |κ| was always \"right\" for the controllers' abs-only uses. VALIDATION 18:19–18:36 (×2, Unity fixed + gt_map) vs today's legacy (×3): mixed 97.8→98.8 (Traj 94.1→96.4), hairpin 97.3→97.6 (Traj 92.8→94.3), s_loop 94.4=, hill 97.8→97.7, highway 99.7→99.8, sweeping 99.4→99.3. Recorded trajectory/reference_point_curvature now +0.0033 on sweeping (left) and −0.0050 on mixed (right); LMPC mpc_kappa_ref (post −1) = −GT on both → kappa_ref and horizon share one convention. Full suite 2796 passed.",
     "iterations_spent": 1,
     "files_changed": [
       "unity/AVSimulation/Assets/Scripts/GroundTruthReporter.cs",
@@ -1408,16 +1408,16 @@
   },
   {
     "date": "2026-10-17",
-    "target_metric": "T-STANLEY-FF-SPEED-MAP \u2014 steer-command interface normalized by Unity's speed-dependent max steer (plan approved 19:xx)",
+    "target_metric": "T-STANLEY-FF-SPEED-MAP — steer-command interface normalized by Unity's speed-dependent max steer (plan approved 19:xx)",
     "target_track": "hairpin_15 (primary), s_loop, mixed_radius",
     "approach": "New control/steer_interface.py (unity_max_steer_rad mirror of CarController Lerp(30,16,v/12); resolve_max_steer_rad prefers Unity's per-frame maxSteerAtSpeedDeg; steer_rad_to_normalized). Stanley mode stanley_output_units=radians_speed_map normalizes the law's radians by the plant's max steer at the current speed and IGNORES stanley_ff_plant_gain (the map replaces the constant). Unity reports maxSteerAtSpeedDeg per frame (CarController.cs); recorded as vehicle/max_steer_angle_deg_at_speed; the normalization used is recorded as control/stanley_max_steer_rad_used (A/B arm assertion). Kill-switches: output_units (radians = promoted legacy), stanley_max_steer_source (unity_state | mirror).",
     "fix_level": "ARCHITECTURE (actuator-interface layer)",
-    "hypothesis": "Delivered wheel angle equals the law at every speed: hairpin mid-arc FF 11.3\u00b0\u219210.2\u00b0 (needed 9.9\u00b0), s_loop gain preserved (1.255 vs 1.28), mixed R40 approach FF \u00d71.45\u20131.8 (exact). Expected hairpin Traj 94.3\u2192\u226595 if the saturated entry (23 % of entry frames at the 0.7 clip, untouched here) does not dominate.",
-    "outcome": "PROMOTED 2026-10-17 (user: \"go\") \u2014 tight tracks improved, gentle unchanged (hill Control 2-run band noted)",
+    "hypothesis": "Delivered wheel angle equals the law at every speed: hairpin mid-arc FF 11.3°→10.2° (needed 9.9°), s_loop gain preserved (1.255 vs 1.28), mixed R40 approach FF ×1.45–1.8 (exact). Expected hairpin Traj 94.3→≥95 if the saturated entry (23 % of entry frames at the 0.7 clip, untouched here) does not dominate.",
+    "outcome": "PROMOTED 2026-10-17 (user: \"go\") — tight tracks improved, gentle unchanged (hill Control 2-run band noted)",
     "outcome_status": "PROMOTED",
     "metric_before": 93.9,
     "metric_after": 95.0,
-    "root_cause_detail": "Mechanism verification: hairpin worst frames (3.2 m/s, +0.51 m, cmd \u22120.700) are clip-saturated \u2192 unchanged by the map; the other 91 % of arc frames change (FF exactness, feedback \u00d71/r). Recorded delivery ratio matches the Unity Lerp within 1\u00b0 from 2\u201310 m/s; above 10 m/s the measured 11\u00b0 is actuator dynamics (the LMPC's 0.78 quantity), not the static map. STATIC CHECK #1 (20:11): rebuild OK, but vehicle/max_steer_angle_deg_at_speed was NaN on every frame \u2014 the bridge validates Unity's JSON through a Pydantic VehicleState model and model_dump() drops undeclared fields (the plan's Phase C listed \"bridge changes if Unity data is needed\" and I skipped it). Fixed: maxSteerAtSpeedDeg: Optional[float] = None in bridge/server.py (+ test). Lesson: a new Unity field needs FOUR hops (C# struct, bridge model, orchestrator state dict, recorder), and the static check is what catches a missed one. A/B 20:16\u201321:1x (5/arm, arm asserted via snapshot + control/stanley_max_steer_rad_used): hairpin 97.5\u219297.8, Traj 93.9\u219295.0 (FIRST \u226595), arc RMSE 0.192\u21920.158, Perception 94.0 the only sub-95 layer; s_loop 94.4\u219294.6, Traj 96.0\u219296.8, RMSE 0.090\u21920.072; mixed 98.9=98.9, Traj 96.4=, RMSE 0.139\u21920.090. Control 100 (hairpin, s_loop), 98.9 (mixed). Steering-rate RMS +0.03\u20130.05/s (hairpin 0.39\u21920.42, s_loop 0.37\u21920.42) \u2014 noted vs the guardrail, no Control deduction. Safety 100 / OOL 0 on all 30 runs. Gentle \u00d72: highway 99.7\u219299.8, sweeping 99.3\u219299.2, hill 98.4\u219297.8 (Control 99.2\u219294.2 \u2014 within hill's known 94\u2013100 band; Stanley touches hill only at launch; nightly to confirm). Full suite 2821 passed.",
+    "root_cause_detail": "Mechanism verification: hairpin worst frames (3.2 m/s, +0.51 m, cmd −0.700) are clip-saturated → unchanged by the map; the other 91 % of arc frames change (FF exactness, feedback ×1/r). Recorded delivery ratio matches the Unity Lerp within 1° from 2–10 m/s; above 10 m/s the measured 11° is actuator dynamics (the LMPC's 0.78 quantity), not the static map. STATIC CHECK #1 (20:11): rebuild OK, but vehicle/max_steer_angle_deg_at_speed was NaN on every frame — the bridge validates Unity's JSON through a Pydantic VehicleState model and model_dump() drops undeclared fields (the plan's Phase C listed \"bridge changes if Unity data is needed\" and I skipped it). Fixed: maxSteerAtSpeedDeg: Optional[float] = None in bridge/server.py (+ test). Lesson: a new Unity field needs FOUR hops (C# struct, bridge model, orchestrator state dict, recorder), and the static check is what catches a missed one. A/B 20:16–21:1x (5/arm, arm asserted via snapshot + control/stanley_max_steer_rad_used): hairpin 97.5→97.8, Traj 93.9→95.0 (FIRST ≥95), arc RMSE 0.192→0.158, Perception 94.0 the only sub-95 layer; s_loop 94.4→94.6, Traj 96.0→96.8, RMSE 0.090→0.072; mixed 98.9=98.9, Traj 96.4=, RMSE 0.139→0.090. Control 100 (hairpin, s_loop), 98.9 (mixed). Steering-rate RMS +0.03–0.05/s (hairpin 0.39→0.42, s_loop 0.37→0.42) — noted vs the guardrail, no Control deduction. Safety 100 / OOL 0 on all 30 runs. Gentle ×2: highway 99.7→99.8, sweeping 99.3→99.2, hill 98.4→97.8 (Control 99.2→94.2 — within hill's known 94–100 band; Stanley touches hill only at launch; nightly to confirm). Full suite 2821 passed.",
     "iterations_spent": 0,
     "files_changed": [
       "control/steer_interface.py",
@@ -1434,15 +1434,15 @@
     ],
     "superseded_by": null,
     "resolved_by": null,
-    "next": "Static check (field recorded \u2248 mirror); A/B P=radians/0.78 vs M=radians_speed_map \u00d75 on the tight tracks + \u00d72 gentle; promotion = user decision; file T-STANLEY-ENTRY-SATURATION and T-STEER-INTERFACE-PP-LMPC."
+    "next": "Static check (field recorded ≈ mirror); A/B P=radians/0.78 vs M=radians_speed_map ×5 on the tight tracks + ×2 gentle; promotion = user decision; file T-STANLEY-ENTRY-SATURATION and T-STEER-INTERFACE-PP-LMPC."
   },
   {
     "date": "2026-10-18",
-    "target_metric": "T-SPEED-OWNER-CONSOLIDATION P2 \u2014 Phase 0/1: owner instrumentation + unified_profile mode (behaviour-preserving at 0.08 g)",
+    "target_metric": "T-SPEED-OWNER-CONSOLIDATION P2 — Phase 0/1: owner instrumentation + unified_profile mode (behaviour-preserving at 0.08 g)",
     "target_track": "all six lateral tracks",
-    "approach": "Phase 0: recorded control/speed_owner_binding (guardrail | comfort | profile | preview | horizon | curve_cap | feasibility_backstop | planner_ramp | target_limit) and speed_owner_mode in the command dict. Smell-7 measurement on the 10-17/18 recordings: active limiter = planner (jerk-limited ramp) 86\u2013100 % of moving frames, governor preview 5\u201311 % at curve entries (brakes earlier than the profile: s_loop 8.1 vs profile 9.6 on those frames), profile 1\u20133 %, comfort/curve_cap 0 %; profile \u2212 final = +0.20 median everywhere (= speed_planner.speed_limit_bias). Phase 1: trajectory.speed_owner_mode (legacy_chain | unified_profile): unified bypasses comfort governor, preview, horizon guardrail, curve cap, the 7 m/s curve-intent guardrail and zeroes the planner bias; the feasibility backstop (lateral-capability safety ceiling) and the planner ramp remain. 5 governor tests; _apply_speed_limits (trajectory clamp with its own 3.0 m/s\u00b2 cap and min_speed_limit_ratio) found to have NO call site (dead code).",
+    "approach": "Phase 0: recorded control/speed_owner_binding (guardrail | comfort | profile | preview | horizon | curve_cap | feasibility_backstop | planner_ramp | target_limit) and speed_owner_mode in the command dict. Smell-7 measurement on the 10-17/18 recordings: active limiter = planner (jerk-limited ramp) 86–100 % of moving frames, governor preview 5–11 % at curve entries (brakes earlier than the profile: s_loop 8.1 vs profile 9.6 on those frames), profile 1–3 %, comfort/curve_cap 0 %; profile − final = +0.20 median everywhere (= speed_planner.speed_limit_bias). Phase 1: trajectory.speed_owner_mode (legacy_chain | unified_profile): unified bypasses comfort governor, preview, horizon guardrail, curve cap, the 7 m/s curve-intent guardrail and zeroes the planner bias; the feasibility backstop (lateral-capability safety ceiling) and the planner ramp remain. 5 governor tests; _apply_speed_limits (trajectory clamp with its own 3.0 m/s² cap and min_speed_limit_ratio) found to have NO call site (dead code).",
     "fix_level": "ARCHITECTURE (one owner; proxies retired behind a kill-switch)",
-    "hypothesis": "At the same 0.08 g budget the unified owner reproduces today's scores within \u00b11 (the profile already binds); entries may change slightly because the governor preview (decel 1.2) braked earlier than the profile's backward pass (1.8).",
+    "hypothesis": "At the same 0.08 g budget the unified owner reproduces today's scores within ±1 (the profile already binds); entries may change slightly because the governor preview (decel 1.2) braked earlier than the profile's backward pass (1.8).",
     "outcome": "VALIDATED (Phase 1 gate PASS). Six tracks x2 unified_profile at 0.08 g + rerun x2 on s_loop/hill/hairpin (n=4 tight), legacy references = 10-17 evening production x2, same scorer. Overall unified vs legacy: s_loop 94.9 vs 94.6 (SC 53 vs 48.5), hill 98.2 (n=4: 98.5/97.0/98.6/98.8) vs 97.8, hairpin 97.7 (n=4) vs 98.0, mixed 98.5 vs 98.7, highway 99.7 vs 99.8, sweeping 99.4 vs 99.2. Safety 100 and OOL 0 on all 18 runs. Owner binding (recorded control/speed_owner_binding, moving frames): s_loop profile 83 / planner-ramp 17; hill profile 62 / target_limit 19 / planner 19; hairpin profile 59 / planner 29 / limit 12; highway+sweeping target_limit 87 / planner 13; no retired limiter (comfort/preview/horizon/curve_cap/guardrail) binds on any frame. Layer moves explained by the retired -0.2 bias (and the entry preview): hairpin arc target 3.23 -> 3.43 m/s (exactly the bias), arc v 3.3 -> 3.5, at-car RMSE on the R13 arc 0.16 -> 0.20 m (entry 0.25->0.28, steady 0.12->0.16), Trajectory 95.0 -> 93.6, kappa*v^2 P95 0.94 -> 1.03 (gate 3.0); mixed arc v 6.46 -> 6.77, accel P95 2.3 -> 2.5 m/s^2, Control 98.2 -> 96.1, lateral error and steer-rate unchanged. Hill's one Control 88 run (legacy band 93-100) did not recur in the rerun (100/100). PROMOTED 2026-10-18 17:00 (user: Go): trajectory.speed_owner_mode: unified_profile at 0.08 g; staircase to 0.12 g held until the three binders are fixed (journal #68).",
     "outcome_status": "PROMOTED",
     "metric_before": {
@@ -1465,7 +1465,7 @@
       "hairpin_Traj": 93.6,
       "mixed_Ctrl": 96.1
     },
-    "root_cause_detail": "Proxy stacking: six lateral-accel budgets for one quantity (0.05 profiler key overridden, 0.08 unified, 0.20 comfort governor, 0.26 curve-cap peak, 0.18/0.25 dynamic-curve comfort, 1.5 m/s\u00b2 regime) + a flat 7 m/s guardrail + four braking decels (1.2 preview, 1.8 profile, 2.5 speed-limit preview, 3.0 IDM). The owner (profile) already wins on the arcs; the chain adds the bias and early entry braking.",
+    "root_cause_detail": "Proxy stacking: six lateral-accel budgets for one quantity (0.05 profiler key overridden, 0.08 unified, 0.20 comfort governor, 0.26 curve-cap peak, 0.18/0.25 dynamic-curve comfort, 1.5 m/s² regime) + a flat 7 m/s guardrail + four braking decels (1.2 preview, 1.8 profile, 2.5 speed-limit preview, 3.0 IDM). The owner (profile) already wins on the arcs; the chain adds the bias and early entry braking.",
     "iterations_spent": 0,
     "files_changed": [
       "av_stack/orchestrator.py",
@@ -1483,13 +1483,13 @@
   },
   {
     "date": "2026-10-18",
-    "target_metric": "T-SPEED-OWNER-CONSOLIDATION P2 \u2014 Phase 2 staircase step 1: lateral_accel_budget_g 0.08 \u2192 0.12 g in unified_profile",
+    "target_metric": "T-SPEED-OWNER-CONSOLIDATION P2 — Phase 2 staircase step 1: lateral_accel_budget_g 0.08 → 0.12 g in unified_profile",
     "target_track": "all six lateral tracks (tight x3, gentle x3; 18 runs)",
-    "approach": "One key moved (trajectory.lateral_accel_budget_g 0.12) with speed_owner_mode unified_profile; arm asserted per recording from the runtime snapshot (both keys recorded since 16:20) AND from the recorded profile speed on the arcs (= ref_0.08\u00b7sqrt(0.12/0.08), all ratios 1.00). Gate per step: Safety 100, OOL 0, \u03ba\u00b7v\u00b2 P95 \u2264 3.0, Control \u2265 legacy\u22121, steer-rate RMS \u2264 legacy+0.05, no track \u22121 overall. Config restored to legacy_chain / 0.08 after the batch.",
+    "approach": "One key moved (trajectory.lateral_accel_budget_g 0.12) with speed_owner_mode unified_profile; arm asserted per recording from the runtime snapshot (both keys recorded since 16:20) AND from the recorded profile speed on the arcs (= ref_0.08·sqrt(0.12/0.08), all ratios 1.00). Gate per step: Safety 100, OOL 0, κ·v² P95 ≤ 3.0, Control ≥ legacy−1, steer-rate RMS ≤ legacy+0.05, no track −1 overall. Config restored to legacy_chain / 0.08 after the batch.",
     "fix_level": "ARCHITECTURE (stated comfort budget replaces a controller-capability proxy)",
     "hypothesis": "0.12 g passes everywhere; hairpin entry saturation and hill LMPC margin are the first binders at later steps.",
-    "outcome": "GATE FAIL on hill Control \u2192 staircase STOPPED at 0.12 (0.16/0.20 not run). Results vs legacy 10-17 refs (n=2) [and vs unified 0.08 (n=2\u20134)]: s_loop 94.6 \u2192 97.9 (SpeedCompliance 48.5 \u2192 96.4, util 0.83; Traj 96.8 \u2192 94.8: Stanley at-car RMS on R40 0.075 \u2192 0.123 m at 6.7 m/s, entry 0.16 \u2192 0.21, steady 0.05 \u2192 0.10; Control 100 \u2192 99.3; steer-rate RMS 0.497 \u2192 0.516). hairpin 98.0 \u2192 97.3 (Traj 95.0 \u2192 92.2 [unified 0.08: 93.6]; SC 100; the R13 arc speed did NOT rise: 3.51 vs 3.5 at 0.08 while the profile commands 4.20 \u2014 longitudinal PI shortfall, see T-LONG-ARC-SPEED-SHORTFALL; approach 4.1 \u2192 4.8 m/s). mixed 98.7 \u2192 98.6 (Control 98.2 \u2192 97.0, runs 94.9/97.6/98.6; R40 arcs 6.5 \u2192 8.4 m/s; \u03ba\u00b7v\u00b2 P95 1.14). hill 97.8 \u2192 98.2 (SC 88.3 \u2192 100, util 0.95; Traj 98.0 \u2192 96.8; Control 94.2 \u2192 92.6 [unified 0.08: 100.0] = oscillation_growth_penalty 6.9\u20138.0 on the R100 arcs at 10.65 m/s, LMPC-owned (stanley_active 0): at-car RMS 0.05 \u2192 0.07\u20130.10, max 0.09 \u2192 0.19, zero-crossings 0.5\u20131.4 Hz, second-half RMS > first-half \u2014 the known lightly damped LMPC mode above ~10 m/s). highway 99.8 \u2192 99.8, sweeping 99.2 \u2192 99.3 (profile never binds; owner target_limit 87 %). Safety 100 and OOL 0 on all 18; \u03ba\u00b7v\u00b2 P95 max 1.37 (gate 3.0). Gate: Control \u22121.6 on hill (limit \u22121.0) \u2192 FAIL; every other criterion passes. All-layers-\u226595: no track newly passes (s_loop swaps an SC fail for a Traj fail; hill swaps SC for Control).",
-    "outcome_status": "MEASURED \u2014 step gate FAIL (named binder), promotion = user's decision",
+    "outcome": "GATE FAIL on hill Control → staircase STOPPED at 0.12 (0.16/0.20 not run). Results vs legacy 10-17 refs (n=2) [and vs unified 0.08 (n=2–4)]: s_loop 94.6 → 97.9 (SpeedCompliance 48.5 → 96.4, util 0.83; Traj 96.8 → 94.8: Stanley at-car RMS on R40 0.075 → 0.123 m at 6.7 m/s, entry 0.16 → 0.21, steady 0.05 → 0.10; Control 100 → 99.3; steer-rate RMS 0.497 → 0.516). hairpin 98.0 → 97.3 (Traj 95.0 → 92.2 [unified 0.08: 93.6]; SC 100; the R13 arc speed did NOT rise: 3.51 vs 3.5 at 0.08 while the profile commands 4.20 — longitudinal PI shortfall, see T-LONG-ARC-SPEED-SHORTFALL; approach 4.1 → 4.8 m/s). mixed 98.7 → 98.6 (Control 98.2 → 97.0, runs 94.9/97.6/98.6; R40 arcs 6.5 → 8.4 m/s; κ·v² P95 1.14). hill 97.8 → 98.2 (SC 88.3 → 100, util 0.95; Traj 98.0 → 96.8; Control 94.2 → 92.6 [unified 0.08: 100.0] = oscillation_growth_penalty 6.9–8.0 on the R100 arcs at 10.65 m/s, LMPC-owned (stanley_active 0): at-car RMS 0.05 → 0.07–0.10, max 0.09 → 0.19, zero-crossings 0.5–1.4 Hz, second-half RMS > first-half — the known lightly damped LMPC mode above ~10 m/s). highway 99.8 → 99.8, sweeping 99.2 → 99.3 (profile never binds; owner target_limit 87 %). Safety 100 and OOL 0 on all 18; κ·v² P95 max 1.37 (gate 3.0). Gate: Control −1.6 on hill (limit −1.0) → FAIL; every other criterion passes. All-layers-≥95: no track newly passes (s_loop swaps an SC fail for a Traj fail; hill swaps SC for Control).",
+    "outcome_status": "MEASURED — step gate FAIL (named binder), promotion = user's decision",
     "metric_before": {
       "s_loop": 94.6,
       "hill_highway": 97.8,
@@ -1516,7 +1516,7 @@
       "s_loop_Traj": 94.8,
       "hairpin_Traj": 92.2
     },
-    "root_cause_detail": "Three binders, all lateral/longitudinal controller ceilings, none in the speed chain: (1) LMPC speed margin on hill R100 \u2265 10 m/s (T-LATERAL-LMPC-SPEED-MARGIN was closed on mixed R200 with the speed-gated actuator model; it binds on hill at 10.7); (2) Stanley at-car error grows ~1.6\u00d7 from 5.4 to 6.7 m/s on R40 (s_loop Traj below 95); (3) longitudinal PI (kp 0.25, ki 0.02) holds 0.2\u20130.7 m/s under the profile on arcs (hairpin cannot use the budget at all).",
+    "root_cause_detail": "Three binders, all lateral/longitudinal controller ceilings, none in the speed chain: (1) LMPC speed margin on hill R100 ≥ 10 m/s (T-LATERAL-LMPC-SPEED-MARGIN was closed on mixed R200 with the speed-gated actuator model; it binds on hill at 10.7); (2) Stanley at-car error grows ~1.6× from 5.4 to 6.7 m/s on R40 (s_loop Traj below 95); (3) longitudinal PI (kp 0.25, ki 0.02) holds 0.2–0.7 m/s under the profile on arcs (hairpin cannot use the budget at all).",
     "iterations_spent": 1,
     "files_changed": [
       "config/av_stack_config.yaml (restored)",
@@ -1527,11 +1527,11 @@
     ],
     "superseded_by": null,
     "resolved_by": null,
-    "next": "Decision for the user: (a) promote unified_profile at 0.08 g (behaviour-preserving, hill Control 94 \u2192 100, s_loop SC +5) \u2014 recommended now; (b) 0.12 g: +3.3 s_loop / +0.4 hill overall but s_loop Traj 94.8, hairpin Traj 92.2, hill Control 92.6. Before stepping again: fix the three binders as named mechanisms (LMPC margin on hill via /diagnose hill_highway on the 0.12 recordings; Stanley R40 error-vs-speed; T-LONG-ARC-SPEED-SHORTFALL), then rerun `BUDGET=0.12 staircase.sh`."
+    "next": "Decision for the user: (a) promote unified_profile at 0.08 g (behaviour-preserving, hill Control 94 → 100, s_loop SC +5) — recommended now; (b) 0.12 g: +3.3 s_loop / +0.4 hill overall but s_loop Traj 94.8, hairpin Traj 92.2, hill Control 92.6. Before stepping again: fix the three binders as named mechanisms (LMPC margin on hill via /diagnose hill_highway on the 0.12 recordings; Stanley R40 error-vs-speed; T-LONG-ARC-SPEED-SHORTFALL), then rerun `BUDGET=0.12 staircase.sh`."
   },
   {
     "date": "2026-10-18",
-    "target_metric": "/diagnose hill_highway Control 92.6 at 0.12 g (oscillation_growth_penalty 6.9-8.0) \u2014 the staircase binder",
+    "target_metric": "/diagnose hill_highway Control 92.6 at 0.12 g (oscillation_growth_penalty 6.9-8.0) — the staircase binder",
     "target_track": "hill_highway (R100 arcs, LMPC-owned)",
     "approach": "analyze_drive_overall, triage, trace_curve_entry (PP blame discarded: LMPC active 97 %), mpc_pipeline/oscillation tools, analyze_regime_boundaries --decompose, per-arc time series (mean, 2-s RMS windows, FFT peak), recorded LMPC internals on arc frames, actual wheel angle vs kinematic and understeer-corrected steer, scorer window code.",
     "fix_level": "ARCHITECTURE (proxy stacking around 'the extra steer the plant needs on a curve': q_lat kappa gain + kappa*v^2 fade + disabled bias estimator + actuator gain ratio + kinematic FF)",
@@ -1557,13 +1557,13 @@
   },
   {
     "date": "2026-10-21",
-    "target_metric": "T-LMPC-UNDERSTEER-FF Phase 0.5 gate \u2014 understeer-aware plant gain in the LMPC model (margin + offset, pre-Unity)",
+    "target_metric": "T-LMPC-UNDERSTEER-FF Phase 0.5 gate — understeer-aware plant gain in the LMPC model (margin + offset, pre-Unity)",
     "target_track": "hill_highway R100 (and R200/R500 for margin)",
-    "approach": "Implemented trajectory.mpc.mpc_plant_gain_model: kinematic | understeer_gain (+ mpc_plant_gain_actuator_ratio_in_model) in MPCSolver: L_eff(v) = L + K_us\u00b7v\u00b2 with K_us derived from the sysid stiffnesses (0.0100), used by the model rows, the delay forward-sim and both feedforward paths; result fields model_leff_m / model_steer_gain_scale. Legacy mode bit-exact (276 MPC/sign-contract/stability tests). Gate: harness steady offsets (tests/test_lateral_sign_contract.py plant = identified plant) and tools/analyze/lmpc_closed_loop_oracle.py sensitivity peaks, production vs candidates, at the stack's RECORDED per-frame rate limit (hill/mixed/highway: median 0.059\u20130.080, min 0.044, limiter active 1.5\u20135 % of frames).",
+    "approach": "Implemented trajectory.mpc.mpc_plant_gain_model: kinematic | understeer_gain (+ mpc_plant_gain_actuator_ratio_in_model) in MPCSolver: L_eff(v) = L + K_us·v² with K_us derived from the sysid stiffnesses (0.0100), used by the model rows, the delay forward-sim and both feedforward paths; result fields model_leff_m / model_steer_gain_scale. Legacy mode bit-exact (276 MPC/sign-contract/stability tests). Gate: harness steady offsets (tests/test_lateral_sign_contract.py plant = identified plant) and tools/analyze/lmpc_closed_loop_oracle.py sensitivity peaks, production vs candidates, at the stack's RECORDED per-frame rate limit (hill/mixed/highway: median 0.059–0.080, min 0.044, limiter active 1.5–5 % of frames).",
     "fix_level": "ARCHITECTURE (plant gain model); gate result forces a loop-design step first",
-    "hypothesis": "Correct model \u2192 arc offset \u2248 0 at all speeds with margin within \u00d71.25 of production.",
-    "outcome": "OFFSET: CONFIRMED. Harness R100 steady offset production \u22120.082/\u22120.013/+0.133/+0.241 m at 6.6/8.7/10.7/12.0 \u2192 understeer_gain+g: \u22120.125/\u22120.094/\u22120.030/+0.011; R200@11.6 \u22120.073 \u2192 +0.016; R500@12 +0.048 \u2192 +0.002. The low-speed INWARD offset (6.6\u20138.7 m/s) is pre-existing and grows: it is the lookahead reference bias (mpc_e_lat_reference_mode lookahead_gt_legacy), which the legacy model error partially cancelled at 8.7 \u2014 today's near-zero there is two errors cancelling. Also confirmed: the steady state is the model's \u2014 a FF-only change cannot move it (TestSteadyStateIsTheModels). MARGIN: GATE FAILED. Oracle |G_ur| peaks production vs understeer_gain(+g) at 9.7/11.6/13.5 m/s: rate limit 0.15: 2.5/2.4/1.4 \u2192 4.5/4.3/2.5 (\u00d71.8); rate limit 0.06 (the recorded median): 2.5/2.5/1.4 \u2192 13.4/5.1/2.9 with d_rms 0.04 \u2192 0.68/0.91; rate limit 0.044 (recorded minimum): production diverges only at 11.6, candidate diverges at all three. Re-deriving the state weights for the correct model (q_lat \u00d7 s(v)\u00b2, s = g\u00b7L/L_eff = 0.63\u20130.85, 'today's loop gain on the correct model') recovers 9.7 at the loose limit (2.8 vs 2.5) but leaves 11.6 at \u00d71.5 and 13.5 at \u00d71.3, and 7.7\u20139.0\u00d7 at 0.06. MECHANISM: today's validated q_lat 1.0 was tuned against a model that over-stated the plant gain \u00d71.2\u20131.9, so the model error is a de-facto detuning that the production margin relies on; the corrected model makes the loop ~1.8\u00d7 more aggressive in the command domain, and the stack's error-scheduled per-frame rate limiter (0.044\u20130.08, outside the QP: a post-hoc clamp the MPC does not plan against \u2014 its own delta_rate_max / r_steer_rate are separate) turns that into sloppy rate-bound tracking and divergence. Per the plan's stop clause: no Unity run; mode stays OFF (kill-switch kinematic).",
-    "outcome_status": "GATE FAILED \u2014 code landed kill-switched OFF; no Unity",
+    "hypothesis": "Correct model → arc offset ≈ 0 at all speeds with margin within ×1.25 of production.",
+    "outcome": "OFFSET: CONFIRMED. Harness R100 steady offset production −0.082/−0.013/+0.133/+0.241 m at 6.6/8.7/10.7/12.0 → understeer_gain+g: −0.125/−0.094/−0.030/+0.011; R200@11.6 −0.073 → +0.016; R500@12 +0.048 → +0.002. The low-speed INWARD offset (6.6–8.7 m/s) is pre-existing and grows: it is the lookahead reference bias (mpc_e_lat_reference_mode lookahead_gt_legacy), which the legacy model error partially cancelled at 8.7 — today's near-zero there is two errors cancelling. Also confirmed: the steady state is the model's — a FF-only change cannot move it (TestSteadyStateIsTheModels). MARGIN: GATE FAILED. Oracle |G_ur| peaks production vs understeer_gain(+g) at 9.7/11.6/13.5 m/s: rate limit 0.15: 2.5/2.4/1.4 → 4.5/4.3/2.5 (×1.8); rate limit 0.06 (the recorded median): 2.5/2.5/1.4 → 13.4/5.1/2.9 with d_rms 0.04 → 0.68/0.91; rate limit 0.044 (recorded minimum): production diverges only at 11.6, candidate diverges at all three. Re-deriving the state weights for the correct model (q_lat × s(v)², s = g·L/L_eff = 0.63–0.85, 'today's loop gain on the correct model') recovers 9.7 at the loose limit (2.8 vs 2.5) but leaves 11.6 at ×1.5 and 13.5 at ×1.3, and 7.7–9.0× at 0.06. MECHANISM: today's validated q_lat 1.0 was tuned against a model that over-stated the plant gain ×1.2–1.9, so the model error is a de-facto detuning that the production margin relies on; the corrected model makes the loop ~1.8× more aggressive in the command domain, and the stack's error-scheduled per-frame rate limiter (0.044–0.08, outside the QP: a post-hoc clamp the MPC does not plan against — its own delta_rate_max / r_steer_rate are separate) turns that into sloppy rate-bound tracking and divergence. Per the plan's stop clause: no Unity run; mode stays OFF (kill-switch kinematic).",
+    "outcome_status": "GATE FAILED — code landed kill-switched OFF; no Unity",
     "metric_before": {
       "harness_R100_offset_10.7": 0.133,
       "harness_R100_offset_12.0": 0.241,
@@ -1586,7 +1586,7 @@
     ],
     "superseded_by": "#73 (2026-11-10): the model error was the 0.7 command interface + L_eff 3.6 + a double-counted FF, fixed and certified in Unity in both regimes; the oracle margin gate is not an instrument (#71)",
     "resolved_by": null,
-    "next": "T-LMPC-LOOP-DESIGN-CORRECT-MODEL (/plan-feature): design the LMPC loop for the correct plant model \u2014 make the external per-frame rate limiter consistent with the QP's own delta_rate_max (so the MPC plans within the limit it faces; the limiter is a Smell-5 clamp), then re-derive q_lat / r_steer_rate on the understeer model with the oracle as the gate (sensitivity \u2264 production \u00d71.25 at 9.7/11.6/13.5 for rate limits 0.044\u20130.15), then the e_lat reference bias (at_car / frenet) as the residual offset. Only after that gate passes: Unity hill \u00d75 at 0.12 g unified + highway/mixed/sweeping \u00d73, then the staircase step. Meanwhile the hill 0.12 g binder stands as diagnosed; production stays unified_profile at 0.08 g."
+    "next": "T-LMPC-LOOP-DESIGN-CORRECT-MODEL (/plan-feature): design the LMPC loop for the correct plant model — make the external per-frame rate limiter consistent with the QP's own delta_rate_max (so the MPC plans within the limit it faces; the limiter is a Smell-5 clamp), then re-derive q_lat / r_steer_rate on the understeer model with the oracle as the gate (sensitivity ≤ production ×1.25 at 9.7/11.6/13.5 for rate limits 0.044–0.15), then the e_lat reference bias (at_car / frenet) as the residual offset. Only after that gate passes: Unity hill ×5 at 0.12 g unified + highway/mixed/sweeping ×3, then the staircase step. Meanwhile the hill 0.12 g binder stands as diagnosed; production stays unified_profile at 0.08 g."
   },
   {
     "date": "2026-11-09",
@@ -1629,17 +1629,17 @@
   },
   {
     "date": "2026-11-10",
-    "target_metric": "T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3 \u2014 one lateral reference for both LMPC writers (hill R100 steady at-car offset, cadence-independence)",
+    "target_metric": "T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3 — one lateral reference for both LMPC writers (hill R100 steady at-car offset, cadence-independence)",
     "target_track": "hill_highway (+ mixed_radius, sweeping_highway, highway_h2_steady)",
-    "approach": "Measured on the 11-09 hill runs that the camera writer's mpc_e_lat = e_car + Ld\u00b7sin \u03c8 \u2212 \u00bdLd\u00b2\u03ba_mpc (Ld 6.0, residual \u2264 0.03 m) while the inter-frame writer steers to e_car; the car settles at \u2212w_cam\u00b7gap (gap 0.157 on R100; asleep w_cam \u2248 0.5 \u2192 \u22120.08, awake 0\u20260.3 \u2192 0\u2026\u22120.05). Arms in Unity, both cadence regimes (22 runs): C3 camera-only legacy (hold-model proof), C2 at_car_gt_legacy + mpc_lookahead_cost_enabled (one Ld 6.0 held by MPCController, inter-frame inherits), C1 at_car_gt_legacy cost OFF. New: tools/lmpc_writers.py, lint lmpc_writer_reference_gap, analyze \u00a73 ref_gap= / \u00a726, PhilViz issue/triage/flag, fields control/mpc_preview_ld_m + control/interframe_steering_sent, snapshot gains control.interframe_extrapolation, 4 ARM keys, 25 tests.",
+    "approach": "Measured on the 11-09 hill runs that the camera writer's mpc_e_lat = e_car + Ld·sin ψ − ½Ld²κ_mpc (Ld 6.0, residual ≤ 0.03 m) while the inter-frame writer steers to e_car; the car settles at −w_cam·gap (gap 0.157 on R100; asleep w_cam ≈ 0.5 → −0.08, awake 0…0.3 → 0…−0.05). Arms in Unity, both cadence regimes (22 runs): C3 camera-only legacy (hold-model proof), C2 at_car_gt_legacy + mpc_lookahead_cost_enabled (one Ld 6.0 held by MPCController, inter-frame inherits), C1 at_car_gt_legacy cost OFF. New: tools/lmpc_writers.py, lint lmpc_writer_reference_gap, analyze §3 ref_gap= / §26, PhilViz issue/triage/flag, fields control/mpc_preview_ld_m + control/interframe_steering_sent, snapshot gains control.interframe_extrapolation, 4 ARM keys, 25 tests.",
     "fix_level": "ARCHITECTURE (reference structure); measured, NOT promoted",
-    "hypothesis": "One at-car reference for both writers makes the hill offset 0 \u00b1 0.03 in both regimes; the preview kept as an explicit cost preserves damping.",
+    "hypothesis": "One at-car reference for both writers makes the hill offset 0 ± 0.03 in both regimes; the preview kept as an explicit cost preserves damping.",
     "outcome": "PARTIAL / NEGATIVE",
     "outcome_status": "CLOSED",
     "metric_before": -0.085,
     "metric_after": 0.018,
     "root_cause_of_failure": "model load exposed; preview-as-cost collapses DC gain",
-    "root_cause_detail": "C3 (camera only, legacy ref): hill at-car \u22120.163/\u22120.166 asleep \u00d72, \u22120.166/\u22120.161 awake \u2014 the hold-fraction model's \u22120.157 prediction holds in both regimes (side effect: inter-frame off halves the camera rate, 737 frames/60 s). C2 (at-car + lookahead cost): writers agree (gap 0.000) but hill +0.080\u2026+0.163 OUTSIDE awake (one GROWING arc, Control 89.2), +0.048\u2026+0.055 asleep, mixed R200 \u22120.160 \u2014 as a COST the QP satisfies (e + Ld\u00b7\u03c8) with \u03c8 instead of e and its DC gain on e_car collapses; the legacy loop propagated the preview as a STATE and kept full gain. REJECTED. C1 (at-car, cost off): gap 0.000; hill asleep \u00d73 +0.015\u2026+0.021 (Traj 98.7\u201398.8, overall 98.85\u201398.88 vs legacy 96.8\u201397.2 / 98.38\u201398.49), hill awake \u00d72 +0.029/+0.044 and +0.048/+0.075 (Traj 98.1 / 97.0 vs legacy 98.4\u201398.7), mixed R200 \u22120.095 asleep / \u22120.109 awake (Traj 96.2 / 95.7 vs 96.7), sweeping R300 +0.062 (Traj 97.6 vs 98.0), H2 99.58 asleep / 99.49 awake Control 100, Control 100 on every C1 run, lint 0 FAIL. The 12 m/s offsets are the predicted model load (journal #70 'two errors cancelling': the lookahead geometry had been cancelling 0.02\u20130.04 of it). Gate: |offset| \u2264 0.03 both regimes and |asleep \u2212 awake| \u2264 0.03 \u2014 met asleep, missed awake by 0.01\u20130.045; mixed Traj guardrail 96.3 missed by 0.1. Per the plan's STOP rule production stays on lookahead_gt_legacy; C1 is the promotion candidate once the model load (items 1\u20132) is fixed or the user accepts the 0.1 mixed/sweeping cost for a cadence-independent nightly (+0.4 hill). The 2026-08-15 lookahead promotion (#15) was scored in the lookahead frame with a wrong-way FF and unsigned inter-frame \u03ba \u2014 superseded as a ranking.",
+    "root_cause_detail": "C3 (camera only, legacy ref): hill at-car −0.163/−0.166 asleep ×2, −0.166/−0.161 awake — the hold-fraction model's −0.157 prediction holds in both regimes (side effect: inter-frame off halves the camera rate, 737 frames/60 s). C2 (at-car + lookahead cost): writers agree (gap 0.000) but hill +0.080…+0.163 OUTSIDE awake (one GROWING arc, Control 89.2), +0.048…+0.055 asleep, mixed R200 −0.160 — as a COST the QP satisfies (e + Ld·ψ) with ψ instead of e and its DC gain on e_car collapses; the legacy loop propagated the preview as a STATE and kept full gain. REJECTED. C1 (at-car, cost off): gap 0.000; hill asleep ×3 +0.015…+0.021 (Traj 98.7–98.8, overall 98.85–98.88 vs legacy 96.8–97.2 / 98.38–98.49), hill awake ×2 +0.029/+0.044 and +0.048/+0.075 (Traj 98.1 / 97.0 vs legacy 98.4–98.7), mixed R200 −0.095 asleep / −0.109 awake (Traj 96.2 / 95.7 vs 96.7), sweeping R300 +0.062 (Traj 97.6 vs 98.0), H2 99.58 asleep / 99.49 awake Control 100, Control 100 on every C1 run, lint 0 FAIL. The 12 m/s offsets are the predicted model load (journal #70 'two errors cancelling': the lookahead geometry had been cancelling 0.02–0.04 of it). Gate: |offset| ≤ 0.03 both regimes and |asleep − awake| ≤ 0.03 — met asleep, missed awake by 0.01–0.045; mixed Traj guardrail 96.3 missed by 0.1. Per the plan's STOP rule production stays on lookahead_gt_legacy; C1 is the promotion candidate once the model load (items 1–2) is fixed or the user accepts the 0.1 mixed/sweeping cost for a cadence-independent nightly (+0.4 hill). The 2026-08-15 lookahead promotion (#15) was scored in the lookahead frame with a wrong-way FF and unsigned inter-frame κ — superseded as a ranking.",
     "iterations_spent": 1,
     "files_changed": [
       "config/av_stack_config.yaml (comments; keys mpc_lookahead_cost_distance_source / _speed_ramp_mps added, cost off, reference legacy)",
@@ -1660,17 +1660,17 @@
   },
   {
     "date": "2026-11-10",
-    "target_metric": "T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1\u20133 \u2014 LMPC command interface, plant wheelbase, actuator-row feedforward, actuator state, road heading; steady at-car arc offset in both cadence regimes",
+    "target_metric": "T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–3 — LMPC command interface, plant wheelbase, actuator-row feedforward, actuator state, road heading; steady at-car arc offset in both cadence regimes",
     "target_track": "hill_highway (+ mixed_radius, sweeping_highway, highway_65, highway_h2_steady, hairpin_15, s_loop)",
-    "approach": "Traced the steering command in ONE unit on the one-reference recordings (tools/lmpc_plant_gain.py): QP output \u2192 sent \u2192 Unity input \u2192 desired\u00b0 \u2192 wheel\u00b0, plus tan(wheel)/\u03ba per arc. Found (1) both writers \u00d7 control.lateral.max_steering 0.7 (QP and Unity normalise by the same max-steer-at-speed), (2) plant steer-to-yaw wheelbase 3.54\u20133.67 m vs model 2.5, (3) the actuator-augmented QP double-counting \u03b4_ff (add-back without the actuator-row substitution; 1.58\u00d7 at e=\u03c8=0), (4) a ~100 ms-stale measured actuator state fed by the camera writer only (writers 0.77 apart), (5) Unity's road heading = chord half a sample behind the car (0.2\u00b0 on hill). Fixed set, all kill-switched: mpc_output_units speed_map, mpc_plant_gain_model measured_leff + mpc_plant_leff_m 3.6, mpc_actuator_gain_ratio 1.0, mpc_ff_decomposition_actuator_consistent, mpc_actuator_state_source command, GroundTruthReporter.roadHeadingCenteredTangent (player rebuilt), mpc_e_lat_reference_mode at_car_gt_legacy. Weights unchanged: tools/lmpc_gain_hold.py found no single state-weight scale holding both of today's Unity-domain DC gains (STOP); the harness (plant DC 1.0, actuator state = command) is stable on both writer loops.",
+    "approach": "Traced the steering command in ONE unit on the one-reference recordings (tools/lmpc_plant_gain.py): QP output → sent → Unity input → desired° → wheel°, plus tan(wheel)/κ per arc. Found (1) both writers × control.lateral.max_steering 0.7 (QP and Unity normalise by the same max-steer-at-speed), (2) plant steer-to-yaw wheelbase 3.54–3.67 m vs model 2.5, (3) the actuator-augmented QP double-counting δ_ff (add-back without the actuator-row substitution; 1.58× at e=ψ=0), (4) a ~100 ms-stale measured actuator state fed by the camera writer only (writers 0.77 apart), (5) Unity's road heading = chord half a sample behind the car (0.2° on hill). Fixed set, all kill-switched: mpc_output_units speed_map, mpc_plant_gain_model measured_leff + mpc_plant_leff_m 3.6, mpc_actuator_gain_ratio 1.0, mpc_ff_decomposition_actuator_consistent, mpc_actuator_state_source command, GroundTruthReporter.roadHeadingCenteredTangent (player rebuilt), mpc_e_lat_reference_mode at_car_gt_legacy. Weights unchanged: tools/lmpc_gain_hold.py found no single state-weight scale holding both of today's Unity-domain DC gains (STOP); the harness (plant DC 1.0, actuator state = command) is stable on both writer loops.",
     "fix_level": "ARCHITECTURE (command interface, actuator-state source) + CONFIG (two measured plant constants) + CODE PATCH (actuator-row FF substitution; C# centred tangent)",
-    "hypothesis": "With the model's DC gain equal to the plant's and one unit end to end, the feedforward is exact and the steady at-car offset vanishes at every (\u03ba, v) independent of cadence regime and hold fraction.",
-    "outcome": "IMPROVEMENT \u2014 PROMOTED",
+    "hypothesis": "With the model's DC gain equal to the plant's and one unit end to end, the feedforward is exact and the steady at-car offset vanishes at every (κ, v) independent of cadence regime and hold fraction.",
+    "outcome": "IMPROVEMENT — PROMOTED",
     "outcome_status": "CLOSED",
     "metric_before": -0.085,
     "metric_after": -0.009,
     "root_cause_of_failure": null,
-    "root_cause_detail": "Unity 18 runs 2026-11-10 20:42\u201321:10, both regimes. V1 (fixed set, design gain): hill asleep \u00d73 \u22120.006\u2026\u22120.012 m (Traj 99.1\u201399.2, overall 98.97\u201398.99 vs legacy 96.8\u201397.2 / 98.4), hill awake \u00d72 \u22120.005\u2026\u22120.012 (Traj 98.9/99.3, overall 98.93/99.01 vs 98.7) \u2014 cadence-independent to 0.004; mixed R200 \u22120.063/\u22120.064 asleep, \u22120.064 awake (Traj 96.9; legacy \u22120.077\u2026\u22120.109), sweeping R300 +0.042 \u00d72 (Traj 98.3 vs 98.0), highway 99.84, H2 99.72 asleep / 99.70 awake Control 100, hairpin 97.61, s_loop 95.32. Interface 1.000, writers 0.99\u20131.02, implied L_eff \u00f7 model 0.98\u20131.02, plant DC 1.00, hill heading bias 0.20\u00b0 \u2192 0.04\u00b0, Control 100 on every run, no GROWING, lint 0 FAIL. V2 (weights \u00d7 0.5): hill same, mixed \u22120.073 \u2014 no gain. Criterion miss: mixed \u22120.064 vs \u2264 0.03 \u2014 its heading bias is still +0.39\u00b0 (sweeping \u22120.27\u00b0): a SECOND GT station defect on two-lane tracks (nearest-sample search over the LANE path, its normalised t applied to the CENTRE path) \u2192 T-GT-ROAD-HEADING-LANE-STATION; worth 0.05\u20130.06 m through K_\u03c8 \u2248 3.7 per rad. Also filed T-LMPC-RATE-LIMITER-CONSISTENCY (external limiter binds 2.5\u20136.7 % of LMPC arc frames). Supersedes journal #70's oracle gate (the oracle is not a margin instrument, #71); the 10-11 'actuator gain 0.65\u20130.85' measurement stands, its attribution does not.",
+    "root_cause_detail": "Unity 18 runs 2026-11-10 20:42–21:10, both regimes. V1 (fixed set, design gain): hill asleep ×3 −0.006…−0.012 m (Traj 99.1–99.2, overall 98.97–98.99 vs legacy 96.8–97.2 / 98.4), hill awake ×2 −0.005…−0.012 (Traj 98.9/99.3, overall 98.93/99.01 vs 98.7) — cadence-independent to 0.004; mixed R200 −0.063/−0.064 asleep, −0.064 awake (Traj 96.9; legacy −0.077…−0.109), sweeping R300 +0.042 ×2 (Traj 98.3 vs 98.0), highway 99.84, H2 99.72 asleep / 99.70 awake Control 100, hairpin 97.61, s_loop 95.32. Interface 1.000, writers 0.99–1.02, implied L_eff ÷ model 0.98–1.02, plant DC 1.00, hill heading bias 0.20° → 0.04°, Control 100 on every run, no GROWING, lint 0 FAIL. V2 (weights × 0.5): hill same, mixed −0.073 — no gain. Criterion miss: mixed −0.064 vs ≤ 0.03 — its heading bias is still +0.39° (sweeping −0.27°): a SECOND GT station defect on two-lane tracks (nearest-sample search over the LANE path, its normalised t applied to the CENTRE path) → T-GT-ROAD-HEADING-LANE-STATION; worth 0.05–0.06 m through K_ψ ≈ 3.7 per rad. Also filed T-LMPC-RATE-LIMITER-CONSISTENCY (external limiter binds 2.5–6.7 % of LMPC arc frames). Supersedes journal #70's oracle gate (the oracle is not a margin instrument, #71); the 10-11 'actuator gain 0.65–0.85' measurement stands, its attribution does not.",
     "iterations_spent": 1,
     "files_changed": [
       "config/av_stack_config.yaml",
@@ -1689,6 +1689,42 @@
       "config/exp_ab_lmpc_{legacy_interface,gain_hold_w05}.yaml",
       "tests/*"
     ],
+    "superseded_by": null,
+    "resolved_by": null
+  },
+  {
+    "date": "2026-11-10",
+    "target_metric": "T-GT-HEADING-IS-BODY-NOT-COURSE — LMPC heading state = COURSE (velocity direction) instead of the body heading; steady at-car offset on mixed R200 (−0.064) / sweeping R300 (+0.042)",
+    "target_track": "mixed_radius (+ sweeping_highway, hill_highway, highway_h2_steady)",
+    "approach": "Phase 0 refuted the filed lane-station hypothesis (one TrackPath for search and tangent; travel direction from world positions equals the GT road tangent to −0.002°) and named the residual: the body heading sits a steady sideslip β off the travel on arcs (mixed +0.39°, sweeping −0.27°, hill +0.06°; wheel_sideways_slip same sign on all four wheels) and the QP corrects β through K_ψ as a constant error (−(K_ψ/K_e)·β = 0.05 m). Unity reports the rigidbody velocity direction (courseDeltaDeg / bodySlipDeg, new GT fields); `mpc_heading_error_source: course` fed it to both writers through one orchestrator helper (blend to body below 3 m/s). Smell-7 check measured only the course's NOISE on H2 straights (std equal to the body's) — not its dynamic role on arcs.",
+    "fix_level": "ARCHITECTURE (which signal drives the LMPC heading state, both writers)",
+    "hypothesis": "ψ = course removes the steady slip bias; the dynamic part of ψ is the same in both signals, so the loop is unchanged. Predicted mixed −0.064 → −0.014, sweeping +0.042 → +0.008.",
+    "outcome": "REGRESSION — UNSTABLE; NOT promoted (STOP rule). Superseded the same hour by `body_minus_slow_slip` (journal #75).",
+    "outcome_status": "CLOSED",
+    "metric_before": -0.064,
+    "metric_after": -0.022,
+    "root_cause_of_failure": "load-bearing term removed (Smell 7, the 2026-04-19 Frenet precedent): the slip's FAST part is the yaw lead that damps the loop",
+    "root_cause_detail": "Unity 4 runs 22:46–22:53 on `course`: mixed awake 57.2 (Trajectory 58.2; at-car ±1.1 m on the R200 arc, steering std 0.3–0.57; lint FAIL curvature_sign_vs_steering + steer_gain_by_speed), H2 awake 49.2 (Safety 51.9), H2 asleep 91.7 (Traj 76.2), hill awake 98.97 (stable at 8.8 m/s). Measured on the stable body-heading run 205613: β = body − travel LEADS steering by 7 frames (corr −0.53), corr(β, ė) +0.64 — when steering rises the body yaws before the velocity vector follows, and the body heading hands that early yaw to the controller; the course drops it and the heading channel gains ~0.35 s of lag at K_ψ ≈ 3.7/rad. Only the slow part of β is a bias: LP(β, τ 3 s) has std 0.10° on the arc, settles 3.2 s after entry, and the part kept in the body heading still correlates +0.41 with ė. The course field itself is right: Unity's rigidbody course − road matches the position-derived travel to 0.03°.",
+    "iterations_spent": 1,
+    "files_changed": "['config/av_stack_config.yaml', 'av_stack/orchestrator.py', 'control/pid_controller.py', 'control/mpc_controller.py', 'bridge/server.py', 'data/formats/data_format.py', 'data/recorder.py', 'unity/.../GroundTruthReporter.cs', 'CarController.cs', 'AVBridge.cs', 'tools/lmpc_plant_gain.py', 'tools/debug_visualizer/backend/invariant_lint.py', 'issue_detector.py', 'triage_engine.py', 'layer_health.py', 'tools/analyze/analyze_drive_overall.py', 'tests/test_lmpc_heading_source.py', 'tests/test_lmpc_plant_gain.py']",
+    "superseded_by": 75,
+    "resolved_by": null
+  },
+  {
+    "date": "2026-11-10",
+    "target_metric": "T-GT-HEADING-IS-BODY-NOT-COURSE — LMPC heading state = body heading − LP(sideslip, 3 s) for both writers; steady at-car arc offset (mixed R200 −0.064, sweeping R300 +0.042)",
+    "target_track": "mixed_radius (+ sweeping_highway, hill_highway, highway_65, highway_h2_steady)",
+    "approach": "After the pure course arm went unstable (#74), measured the removed term's dynamic role on the stable body-arm run: β = body − travel leads steering by 7 frames (corr −0.53), corr(β, ė) +0.64 — the slip's fast part is the loop's yaw lead; only its slow part is a bias (LP(β, 3 s): std 0.10° on the arc, settles 3.2 s after entry, the part kept still correlates +0.41 with ė). Implemented `mpc_heading_error_source: body_minus_slow_slip` in the one orchestrator helper both writers read: ψ = body − LP(body − course, mpc_heading_slip_filter_tau_s 3.0), blended to body below 3 m/s, one filter state advanced on unityTime (same/older stamp → no update, gap > 2 s → re-seed). Stanley and the scorer keep the body heading.",
+    "fix_level": "ARCHITECTURE (which signal drives the LMPC heading state, both writers) + CONFIG (one physically bounded time constant: ≥ 6× the measured slip lead)",
+    "hypothesis": "Removing only the steady sideslip bias takes the arc offset to ≈ 0 at every (κ, v) while the yaw lead stays in the loop, so stability is the body arm's.",
+    "outcome": "IMPROVEMENT — PROMOTED",
+    "outcome_status": "CLOSED",
+    "metric_before": -0.064,
+    "metric_after": -0.002,
+    "root_cause_of_failure": null,
+    "root_cause_detail": "Unity 10 runs 2026-11-10 22:56–23:13, both regimes: mixed awake −0.001 m (Traj 97.4, overall 99.33), mixed asleep −0.002 / −0.002 (97.7 / 97.8, 99.42 / 99.43); sweeping −0.002 ×2 (Traj 98.3 → 99.5, 99.86); hill awake −0.011 / −0.009 (Traj 99.0, 98.95), asleep −0.010 / −0.007 (99.1, 98.97); highway 99.91; H2 99.88 awake / 99.90 asleep; ψ fed to the QP within 0.054° of the course on every arc (body heading +0.39° / −0.27° / +0.05°), Control 100 everywhere, straight e_car std ≤ 0.0003 m at 12 m/s, no GROWING, lint 0 FAIL 0 WARN, interface 1.000, L_eff ratio 0.99–1.02. Legacy body arm (gJ 20:42–21:10): mixed −0.064 / −0.063, sweeping +0.042, hill ±0.01.",
+    "iterations_spent": 2,
+    "files_changed": "['config/av_stack_config.yaml', 'config/exp_ab_lmpc_heading_body.yaml', 'av_stack/orchestrator.py', 'control/pid_controller.py', 'control/mpc_controller.py', 'bridge/server.py', 'data/formats/data_format.py', 'data/recorder.py', 'unity/AVSimulation/Assets/Scripts/GroundTruthReporter.cs', 'CarController.cs', 'AVBridge.cs', 'tools/lmpc_plant_gain.py', 'tools/debug_visualizer/backend/{invariant_lint,issue_detector,triage_engine,layer_health}.py', 'tools/analyze/analyze_drive_overall.py', 'tests/test_lmpc_heading_source.py', 'tests/test_lmpc_plant_gain.py', 'tests/test_philviz_lmpc_plant_gain_consumers.py', 'tests/test_recorder_two_writer_fields.py', 'tests/test_philviz_invariant_lint.py', 'tests/test_export_mcap.py', 'docs/*']",
     "superseded_by": null,
     "resolved_by": null
   }

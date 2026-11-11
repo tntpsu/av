@@ -359,6 +359,20 @@ PATTERNS = [
         "check": lambda m: str(m.get("lmpc_plant_gain_verdict", "")).startswith("mismatch"),
     },
     {
+        "id": "lmpc_heading_source_body",
+        "name": "LMPC heading state is the body heading (carries the sideslip), not the course",
+        "severity": "instability",
+        "code_pointer": "av_stack/orchestrator.py:_lmpc_heading_error_rad (both writers) · GroundTruthReporter.cs:GetRoadFrameMetrics (courseDeltaDeg)",
+        "config_lever": "trajectory.mpc.mpc_heading_error_source course (body = legacy kill-switch) — never q_heading",
+        "fix_hint": (
+            "The ψ fed to the QP differs from the course − road tangent by lmpc_qp_heading_minus_course_deg on steady LMPC arcs: the kinematic "
+            "model's ψ is the velocity direction, but the body heading carries a sideslip β (lmpc_body_slip_deg: mixed R200 +0.39°, sweeping R300 "
+            "−0.27°, hill R100 +0.06° on 2026-11-10) that the QP corrects through K_ψ as a constant error — −(K_ψ/K_e)·β ≈ 0.05 m outside the arc. "
+            "Switch the heading SOURCE to the course (T-GT-HEADING-IS-BODY-NOT-COURSE); a weight change moves margin, not this bias."
+        ),
+        "check": lambda m: str(m.get("lmpc_heading_verdict", "")) == "qp_heading_carries_body_slip",
+    },
+    {
         "id": "recovery_signal_disagreement",
         "name": "Recovery term driven by at-car despite low lateral RMSE",
         "severity": "instability",
@@ -1402,6 +1416,10 @@ class TriageEngine:
                     m["lmpc_leff_ratio"] = float(_pgr.get("leff_ratio", float("nan")))
                     m["lmpc_writer_cmd_ratio"] = float(_pgr.get("writer_cmd_ratio", float("nan")))
                     m["lmpc_plant_gain_verdict"] = str(_pgr.get("verdict", "absent"))
+                    m["lmpc_heading_verdict"] = str(_pgr.get("heading_verdict", "absent"))
+                    m["lmpc_heading_source"] = str(_pgr.get("heading_source", "body"))
+                    m["lmpc_body_slip_deg"] = float(_pgr.get("body_slip_deg", float("nan")))
+                    m["lmpc_qp_heading_minus_course_deg"] = float(_pgr.get("qp_heading_minus_course_deg", float("nan")))
                 except Exception as _pgexc:
                     logger.debug("lmpc plant gain metrics unavailable: %r", _pgexc)
                 m["osc_zero_crossing_rate_hz"] = float(_osc["oscillation_zero_crossing_rate_hz"])

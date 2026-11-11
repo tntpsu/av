@@ -129,10 +129,20 @@ work on a missing `TESTS.md`.
   Unity's road heading is the centred tangent at the car (`GroundTruthReporter.roadHeadingCenteredTangent`, arm `vehicle/road_heading_centered_tangent`;
   the legacy chord sat half a sample behind). Unity 18 runs both regimes: hill arcs −0.006…−0.012 m asleep AND awake (Traj 96.8–97.2 → 99.1–99.2),
   mixed −0.064 (was −0.08…−0.11), sweeping +0.042, H2 99.7, Control 100 everywhere. Weights unchanged (design gain; `tools/lmpc_gain_hold.py` STOP).
-  Known residual: mixed/sweeping carry a +0.39° / −0.27° GT heading bias on arcs — a second station defect (lane-path t on the centre path,
-  T-GT-ROAD-HEADING-LANE-STATION), worth 0.05 m through K_ψ. Read analyze §26 "LMPC plant gain" / lint `lmpc_command_interface` (interface ratio,
+  The +0.39° / −0.27° heading bias left on mixed/sweeping's arcs was the body heading's steady SIDESLIP, resolved 23:30 (next bullet). Read analyze §26 "LMPC plant gain" / lint `lmpc_command_interface` (interface ratio,
   implied L_eff vs model, writers' command ratio) before any lateral steady offset; never re-identify an "actuator gain" without tracing the chain
   QP → sent → Unity input → wheel in ONE unit (`tools/lmpc_plant_gain.py`). Overlay `config/exp_ab_lmpc_legacy_interface.yaml` = the legacy set.
+- **LMPC heading state = body − slow sideslip (PROMOTED 2026-11-10 23:30, T-GT-HEADING-IS-BODY-NOT-COURSE):** `trajectory.mpc.mpc_heading_error_source:
+  body_minus_slow_slip` — both LMPC writers are driven, through ONE orchestrator helper (`_lmpc_heading_error_rad`), on Unity's body heading minus a
+  3 s low-pass of the sideslip (body − course; Unity reports the rigidbody course as `vehicle/course_delta_deg` / `vehicle/body_slip_deg`, player
+  rebuilt). The kinematic model's ψ is the COURSE; the body heading carried a steady slip β on arcs (mixed R200 +0.39°, sweeping R300 −0.27°) that
+  the QP corrected through K_ψ as a constant error (−(K_ψ/K_e)·β = 0.05 m outside — the residual after the model fixes). **The pure `course` is
+  UNSTABLE (mixed 57, H2 awake 49; journal #74):** β's fast part is the yaw lead that damps the loop (β leads steering by 7 frames) — never feed the
+  raw course or lower q_heading for this; a slip correction must be low-passed (`mpc_heading_slip_filter_tau_s` 3.0 ≥ 6× the lead). Unity 10 runs
+  both regimes: mixed −0.001 (Traj 96.9 → 97.4–97.8), sweeping −0.002 (98.3 → 99.5), hill ±0.01 held, Control 100, lint clean. `body` = kill-switch
+  (overlay `config/exp_ab_lmpc_heading_body.yaml`); Stanley and the scorer keep the body heading. Read analyze §26 "LMPC heading state" / lint
+  `lmpc_heading_source` (`travel_minus_road_deg` = the GT tangent's own bias, `body_slip_deg`, `qp_heading_minus_course_deg`) before attributing an arc
+  offset to a weight. The filed "lane-station" hypothesis (T-GT-ROAD-HEADING-LANE-STATION) was refuted by that measurement (travel − road −0.002°).
 - **Tight-curve lateral (PROMOTED 2026-10-16, option B):** classical Stanley takes PP's slot on map κ ≥ 0.015 at all speeds ≤ 20 m/s
   (`control.regime.stanley_tight_curve_routing`); its law fixes live under `control.lateral.stanley_*` (source-aware
   sign, `radians` units, `gt_path_tangent` heading, `map_horizon` FF with 0.35 s lag-preview, `radians_speed_map` steer-command interface fed by

@@ -4842,6 +4842,56 @@ class AVStack:
     # Inter-frame control extrapolation
     # ------------------------------------------------------------------
 
+    def _lmpc_heading_error_rad(self, vehicle_state_dict: dict, speed: float) -> float:
+        """The heading state BOTH LMPC writers are driven on (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10).
+
+        The kinematic model row is ė = v·sin ψ, so ψ is the COURSE (velocity direction). `mpc_heading_error_source: course` uses Unity's
+        `courseDeltaDeg` (course − road tangent, + right) blended into the body heading below 3 m/s (smoothstep over 1–3 m/s, where the
+        course is noise); `body` (legacy) is `headingDeltaDeg`, which carries the WheelCollider car's steady sideslip on arcs (mixed R200
+        +0.39°, sweeping R300 −0.27°) that the QP then corrects as a constant error through K_ψ. Stanley and the scorer keep the body
+        heading (`gt_heading_error_rad`, `vehicle/heading_delta_deg`). A player before the rebuild sends no course → body.
+        """
+        body_rad = float(vehicle_state_dict.get('headingDeltaDeg', 0.0) or 0.0) * (np.pi / 180.0)
+        mpc_cfg = ((self.config or {}).get('trajectory', {}) or {}).get('mpc', {}) if isinstance(self.config, dict) else {}
+        mode = str(mpc_cfg.get('mpc_heading_error_source', 'body'))
+        if mode not in ('course', 'body_minus_slow_slip'):
+            return body_rad
+        course = vehicle_state_dict.get('courseDeltaDeg')
+        try:
+            course_rad = float(course) * (np.pi / 180.0)
+        except (TypeError, ValueError):
+            return body_rad
+        if not np.isfinite(course_rad):
+            return body_rad
+        x = (float(speed) - 1.0) / 2.0
+        w = 0.0 if x <= 0.0 else 1.0 if x >= 1.0 else x * x * (3.0 - 2.0 * x)
+        if mode == 'course':
+            return w * course_rad + (1.0 - w) * body_rad
+        # body_minus_slow_slip (2026-11-10 22:55): the course alone is UNSTABLE — the slip's fast part is the yaw lead that damps the loop
+        # (β = body − course leads steering by 7–10 frames). Remove only the steady sideslip bias: ψ = body − LP(β, τ), τ ≫ the lead.
+        # One filter state for both writers, advanced on Unity time (the two paths may present the same or an older state: dt ≤ 0 → no update;
+        # a gap > 2 s = a new run → re-seed).
+        beta_rad = body_rad - course_rad
+        tau = float(mpc_cfg.get('mpc_heading_slip_filter_tau_s', 3.0) or 3.0)
+        ts = vehicle_state_dict.get('unityTime', vehicle_state_dict.get('unity_time'))
+        try:
+            ts = float(ts)
+        except (TypeError, ValueError):
+            ts = float('nan')
+        lp = getattr(self, '_lmpc_slip_lp_rad', None)
+        lp_t = getattr(self, '_lmpc_slip_lp_time', None)
+        if lp is None or lp_t is None or not np.isfinite(ts) or ts - lp_t > 2.0:
+            lp = beta_rad
+        else:
+            dt = ts - lp_t
+            if dt > 0.0:
+                a = dt / (tau + dt)
+                lp = lp + a * (beta_rad - lp)
+        self._lmpc_slip_lp_rad = float(lp)
+        if np.isfinite(ts) and (lp_t is None or ts >= lp_t):
+            self._lmpc_slip_lp_time = ts
+        return body_rad - w * float(lp)
+
     def _run_interframe_update(self) -> None:
         """Run lightweight MPC update between camera frames using fresh GT state.
 
@@ -4900,7 +4950,7 @@ class AVStack:
             e_lat = float(gt_raw)
         else:
             e_lat = -float(gt_raw)
-        e_heading = heading_deg * (_math.pi / 180.0)
+        e_heading = self._lmpc_heading_error_rad(vehicle_state_dict, speed)   # course when configured; heading_deg (body) is the legacy value
 
         # Discontinuity guards
         if self._last_interframe_vehicle_state is not None:
@@ -8735,6 +8785,8 @@ class AVStack:
                 reference_point['gt_cross_track_control_source_code'] = gt_cross_track_source_code
                 reference_point['gt_cross_track_source_code'] = gt_cross_track_source_code
                 reference_point['gt_heading_error_rad'] = float(vehicle_state_dict.get('headingDeltaDeg', 0.0)) * (np.pi / 180.0)
+                # The LMPC's heading state (course when `mpc_heading_error_source: course`); `gt_heading_error_rad` stays the body heading for Stanley.
+                reference_point['lmpc_heading_error_rad'] = self._lmpc_heading_error_rad(vehicle_state_dict, float(vehicle_state_dict.get('speed', 0.0) or 0.0))
                 # Unity's GT lookahead distance (6.0 m): the ONE preview distance of the LMPC lookahead-augmented cost for both
                 # writers (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10; `mpc_lookahead_cost_distance_source: gt_lookahead`).
                 _gt_ld = vehicle_state_dict.get('groundTruthLookaheadDistance')
@@ -8774,6 +8826,8 @@ class AVStack:
                     'throttle_effective': (float(vehicle_state_dict['throttleEffective']) if vehicle_state_dict.get('throttleEffective') is not None else float('nan')),
                     'speed_clamp_active': int(vehicle_state_dict.get('speedClampActive') or 0),
                     'road_heading_centered_tangent': int(vehicle_state_dict.get('roadHeadingCenteredTangent') or 0),
+                    'course_delta_deg': (float(vehicle_state_dict['courseDeltaDeg']) if vehicle_state_dict.get('courseDeltaDeg') is not None else float('nan')),
+                    'body_slip_deg': (float(vehicle_state_dict['bodySlipDeg']) if vehicle_state_dict.get('bodySlipDeg') is not None else float('nan')),
                     'speed_clamp_cut_mps': float(vehicle_state_dict.get('speedClampCutMps') or 0.0),
                     'tyre_substeps': int(vehicle_state_dict.get('tyreSubsteps') or 0),
                 }
@@ -11090,6 +11144,8 @@ class AVStack:
             throttle_effective=(float(vehicle_state_dict['throttleEffective']) if vehicle_state_dict.get('throttleEffective') is not None else float('nan')),
             speed_clamp_active=int(vehicle_state_dict.get('speedClampActive') or 0),
             road_heading_centered_tangent=int(vehicle_state_dict.get('roadHeadingCenteredTangent') or 0),
+            course_delta_deg=(float(vehicle_state_dict['courseDeltaDeg']) if vehicle_state_dict.get('courseDeltaDeg') is not None else float('nan')),
+            body_slip_deg=(float(vehicle_state_dict['bodySlipDeg']) if vehicle_state_dict.get('bodySlipDeg') is not None else float('nan')),
             speed_clamp_cut_mps=float(vehicle_state_dict.get('speedClampCutMps') or 0.0),
             tyre_substeps=int(vehicle_state_dict.get('tyreSubsteps') or 0),
             unity_time=vehicle_state_dict.get('unityTime', vehicle_state_dict.get('unity_time', 0.0)),

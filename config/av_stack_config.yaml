@@ -1057,6 +1057,18 @@ trajectory:
     # over-correct (harness single-writer loop diverges with g 1.0) and the two writers command 0.77 apart. command = the actuator model runs
     # on the controller's last command for BOTH writers (an internal actuator model). measured = legacy.
     mpc_actuator_state_source: command
+    # Heading state source for BOTH LMPC writers (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10). The model row is ė = v·sin ψ — ψ is the
+    # COURSE (velocity direction). `body` (legacy) fed Unity's body heading − road tangent; the WheelCollider car holds a steady sideslip
+    # on arcs (body − travel: mixed R200 +0.39°, sweeping R300 −0.27°, hill R100 +0.06°) that the QP corrected through K_ψ as a constant
+    # heading error: −(K_ψ/K_e)·β = 0.05 m outside on mixed, 0.034 on sweeping. `course` = Unity's velocity-direction heading error
+    # (`courseDeltaDeg`), blended to body below 3 m/s (smoothstep 1–3) — UNSTABLE in Unity (mixed R200 ±1.1 m, 2026-11-10 22:49): the slip's
+    # FAST part is the yaw lead that damps the loop (β leads steering by 7 frames, corr(β, ė) +0.64 on the stable arm); the course removes it.
+    # `body_minus_slow_slip` = body − LP(body − course, τ): removes only the steady sideslip bias and keeps the lead. Stanley and the scorer keep
+    # the body heading. `body` = kill-switch.
+    mpc_heading_error_source: body_minus_slow_slip
+    # τ of the slip-bias filter: ≥ 6× the measured slip lead (7–10 frames ≈ 0.35–0.5 s), so at the loop's 0.5 Hz the filter passes 11 % of β's
+    # dynamic content (course = 100 %, unstable); LP β reaches 90 % of the arc's steady slip 3.2 s after entry (arcs are 12–30 s).
+    mpc_heading_slip_filter_tau_s: 3.0
     mpc_actuator_q_lat: 0.0                # 0 = use q_lat; 4.0 restored the kinematic static response in replay but left the lane on the R200 reproducer (2026-10-11)
     mpc_actuator_rate_limit_deg_per_s: 90.0
     mpc_q_actuator: 0.0

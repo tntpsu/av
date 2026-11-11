@@ -111,6 +111,8 @@ ARM_KEYS = (
     "trajectory.mpc.mpc_actuator_gain_ratio",            # 2026-11-10: 1.0 = plant DC gain; 0.78 = the legacy shadow of the 0.7 interface
     "trajectory.mpc.mpc_ff_decomposition_actuator_consistent",   # 2026-11-10: actuator row carries α·g·δ_ff (false = legacy double count)
     "trajectory.mpc.mpc_actuator_state_source",          # 2026-11-10: command = actuator model on the controller's own command for both writers; measured = legacy stale wheel
+    "trajectory.mpc.mpc_heading_error_source",           # 2026-11-10 evening: body_minus_slow_slip = body heading − LP(sideslip) for both writers; course = velocity direction (UNSTABLE, negative result); body = legacy
+    "trajectory.mpc.mpc_heading_slip_filter_tau_s",      # 2026-11-10 evening: τ of the slip-bias filter (3.0 s)
     "control.regime.stanley_tight_curve_routing",
     "control.longitudinal.accel_tracking_measured_accel_source",
     "control.longitudinal.measured_jerk_cap_enabled",
@@ -902,10 +904,49 @@ def check_lmpc_command_interface(f: h5py.File) -> Dict[str, Any]:
                     value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
+def check_lmpc_heading_source(f: h5py.File) -> Dict[str, Any]:
+    """The heading state the LMPC is driven on is the COURSE (velocity direction), not the body heading
+    (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10).
+
+    The kinematic model row is ė = v·sin ψ, so ψ is the velocity direction by definition; on a steady arc the kinematic heading error
+    is atan(ė/v) = 0 while Unity's body sits a sideslip β off its travel (mixed R200 +0.39°, sweeping R300 −0.27°, hill R100 +0.06°,
+    sign of the turn). Fed as e_heading, β is a constant error the QP corrects through K_ψ: −(K_ψ/K_e)·β ≈ 0.05 m outside on mixed.
+    On LMPC arc stretches: WARN when |mean(control/mpc_e_heading) − mean(travel − road)| > HEADING_SLIP_BAND_DEG (the travel direction
+    from world positions is the course); PASS inside; SKIP without arcs. Reads tools/lmpc_plant_gain."""
+    fid, title, ref = "lmpc_heading_source", "LMPC heading state is the course (velocity direction), not the body heading", "T-GT-HEADING-IS-BODY-NOT-COURSE (2026-11-10)"
+    try:
+        from tools.lmpc_plant_gain import arc_plant_gain, HEADING_SLIP_BAND_DEG, HEADING, POSITION, CAR_HEADING, ROAD_HEADING, COURSE_DELTA
+    except Exception as exc:  # pragma: no cover
+        return _finding(fid, title, "SKIP", f"helper unavailable: {exc!r}", motivated_by=ref)
+    fields = [HEADING, POSITION, CAR_HEADING, ROAD_HEADING, COURSE_DELTA, "control/curvature_map_abs", "control/regime"]
+    missing = [k for k in (HEADING, POSITION, CAR_HEADING, ROAD_HEADING) if k not in f]
+    if missing:
+        return _skip(fid, title, missing, ref)
+    r = arc_plant_gain(f)
+    if not r.get("present") or r.get("heading_verdict") in (None, "no_arc_frames", "unmeasured"):
+        return _finding(fid, title, "SKIP", "no LMPC arc frames with a measurable course (the body slip is an arc quantity)",
+                        value={"heading_verdict": r.get("heading_verdict")}, fields=fields, motivated_by=ref)
+    value = {"heading_verdict": r["heading_verdict"], "heading_source": r["heading_source"],
+             "qp_heading_minus_course_deg": round(r["qp_heading_minus_course_deg"], 3) if np.isfinite(r["qp_heading_minus_course_deg"]) else None,
+             "body_slip_deg": round(r["body_slip_deg"], 3) if np.isfinite(r["body_slip_deg"]) else None,
+             "stretches": [{k: (round(v, 4) if isinstance(v, float) and np.isfinite(v) else (None if isinstance(v, float) else v))
+                            for k, v in s.items() if k in ("t0_s", "t1_s", "kappa_map", "speed_mps", "heading_bias_deg", "travel_minus_road_deg",
+                                                            "body_slip_deg", "course_delta_recorded_deg", "qp_heading_minus_course_deg", "at_car_mean")}
+                           for s in r["stretches"]]}
+    thr = f"|ψ_qp − (course − road)| ≤ {HEADING_SLIP_BAND_DEG}° on steady LMPC arcs"
+    if r["heading_verdict"] == "qp_heading_is_course":
+        return _finding(fid, title, "PASS", f"ψ fed to the QP is within {r['qp_heading_minus_course_deg']:+.3f}° of the course on the arcs "
+                        f"(body slip {r['body_slip_deg']:+.2f}°; source {r['heading_source']})", value=value, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "WARN", f"the LMPC's heading state carries the body slip: ψ_qp − course {r['qp_heading_minus_course_deg']:+.2f}° "
+                    f"(body − travel {r['body_slip_deg']:+.2f}°; mpc_heading_error_source {r['heading_source']}) — the kinematic model's ψ is the "
+                    f"velocity direction; through K_ψ this parks the car −(K_ψ/K_e)·β outside the arc. Fix the heading SOURCE, never q_heading",
+                    value=value, threshold=thr, fields=fields, motivated_by=ref)
+
+
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_snapshot_arm_keys, check_field_health,
 ]
 
 

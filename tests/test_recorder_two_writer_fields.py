@@ -35,17 +35,21 @@ def test_command_chain_and_road_heading_fields_round_trip(tmp_path: Path) -> Non
     from data.formats.data_format import VehicleState
     import numpy as np
     rec = DataRecorder(str(tmp_path), recording_name="chain_fields")
-    for i, (qp, scale, cen) in enumerate(((-0.162, 0.7, 0), (-0.104, 1.0, 1))):
+    for i, (qp, scale, cen, course, slip) in enumerate(((-0.162, 0.7, 0, float('nan'), float('nan')), (-0.104, 1.0, 1, -0.002, 0.389))):
         cc = ControlCommand(timestamp=float(i), steering=-0.1, throttle=0.0, brake=0.0, mpc_steering_normalized=qp, mpc_command_scale=scale)
         vs = VehicleState(timestamp=float(i), position=np.zeros(3), rotation=np.array([0.0, 0.0, 0.0, 1.0]), velocity=np.zeros(3),
                           angular_velocity=np.zeros(3), speed=8.8, steering_angle=0.0, motor_torque=0.0, brake_torque=0.0,
-                          road_heading_centered_tangent=cen)
+                          road_heading_centered_tangent=cen, course_delta_deg=course, body_slip_deg=slip)
         rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, control_command=cc, vehicle_state=vs))
     rec.close()
     with h5py.File(rec.output_file, "r") as f:
         assert [round(float(x), 3) for x in f["control/mpc_steering_normalized"][:]] == [-0.162, -0.104]
         assert [round(float(x), 1) for x in f["control/mpc_command_scale"][:]] == [0.7, 1.0]
         assert f["vehicle/road_heading_centered_tangent"][:].tolist() == [0, 1]
+        # course / body slip (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10): NaN = pre-rebuild player
+        cd = f["vehicle/course_delta_deg"][:]; bs = f["vehicle/body_slip_deg"][:]
+        assert np.isnan(cd[0]) and np.isnan(bs[0])
+        assert round(float(cd[1]), 3) == -0.002 and round(float(bs[1]), 3) == 0.389
 
 
 def test_defaults_mean_no_inter_frame_send_and_cost_off() -> None:

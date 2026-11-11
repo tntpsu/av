@@ -38,6 +38,9 @@ class VehicleState:
     throttle_effective: float = float('nan')
     speed_clamp_active: int = 0
     road_heading_centered_tangent: int = 0   # 2026-11-10: Unity's road heading is the centred tangent at the car's station (1) — 0 = legacy player (chord of the sample segment, half a sample behind)
+    # Course vs body heading (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10): the LMPC's kinematic heading state is the COURSE; NaN = pre-rebuild player (arm key)
+    course_delta_deg: float = float('nan')   # course (velocity direction) − road tangent, deg, + right
+    body_slip_deg: float = float('nan')      # body heading − course, deg, + right
     speed_clamp_cut_mps: float = 0.0
     # WheelCollider sub-steps per physics step (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08); 0 = legacy single-step player (arm key)
     tyre_substeps: int = 0

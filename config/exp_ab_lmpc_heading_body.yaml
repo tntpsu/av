@@ -1,0 +1,6 @@
+# A/B overlay — the LEGACY LMPC heading state (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10): both writers driven on Unity's BODY heading − road
+# tangent, which carries the WheelCollider car's steady sideslip on arcs (mixed R200 +0.39°, sweeping R300 −0.27°) that the QP corrects through
+# K_ψ as a constant error (mixed −0.064 m, sweeping +0.042). Production (`body_minus_slow_slip`) removes only the slip's steady part.
+trajectory:
+  mpc:
+    mpc_heading_error_source: body

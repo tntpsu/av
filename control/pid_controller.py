@@ -6498,7 +6498,9 @@ class VehicleController:
             # Use at-car ground-truth cross-track and heading when available,
             # falling back to PP-derived if not.
             gt_cross_track = reference_point.get('gt_cross_track_m')
-            gt_heading = reference_point.get('gt_heading_error_rad')
+            # The LMPC's heading state is the COURSE when the orchestrator provides it (mpc_heading_error_source, 2026-11-10); the body
+            # heading (`gt_heading_error_rad`) stays for Stanley and the scorer.
+            gt_heading = reference_point.get('lmpc_heading_error_rad', reference_point.get('gt_heading_error_rad'))
             gt_cross_track_at_car = reference_point.get('gt_cross_track_at_car_m')
             gt_cross_track_road_frame_at_car = reference_point.get(
                 'gt_cross_track_road_frame_at_car_m'
@@ -6808,7 +6810,9 @@ class VehicleController:
             #
             # e_lat / e_heading sign conventions: identical to LINEAR_MPC block above.
             gt_cross_track = reference_point.get('gt_cross_track_m')
-            gt_heading = reference_point.get('gt_heading_error_rad')
+            # The LMPC's heading state is the COURSE when the orchestrator provides it (mpc_heading_error_source, 2026-11-10); the body
+            # heading (`gt_heading_error_rad`) stays for Stanley and the scorer.
+            gt_heading = reference_point.get('lmpc_heading_error_rad', reference_point.get('gt_heading_error_rad'))
             gt_cross_track_at_car = reference_point.get('gt_cross_track_at_car_m')
             gt_cross_track_road_frame_at_car = reference_point.get(
                 'gt_cross_track_road_frame_at_car_m'

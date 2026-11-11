@@ -252,6 +252,10 @@ class MPCParams:
     # (harness: single-writer loop diverges); the inter-frame writer always used its own last command. 'command' = the model runs on the
     # controller's last command for BOTH writers (an internal actuator model, the standard when the measurement is delayed more than τ).
     actuator_state_source: str = 'measured'
+    # Heading state source for both writers, resolved in the ORCHESTRATOR (`_lmpc_heading_error_rad`) where the two writers meet; recorded
+    # here so the params carry the arm: 'course' = velocity direction (2026-11-10, T-GT-HEADING-IS-BODY-NOT-COURSE), 'body' = legacy.
+    heading_error_source: str = 'body'
+    heading_slip_filter_tau_s: float = 3.0   # body_minus_slow_slip: τ of the slip-bias low-pass (orchestrator helper)
     # Plant gain model (T-LMPC-UNDERSTEER-FF, 2026-10-21). "kinematic" = legacy: the heading row's steer gain is v/L with
     # L = wheelbase_m and no actuator gain below the actuator speed gate. "understeer_gain": L_eff(v) = L + K_us·v² with
     # K_us = m/L·(lr/Cf − lf/Cr) derived from the sysid stiffnesses already in config (0.0100 rad per m/s²), used by the

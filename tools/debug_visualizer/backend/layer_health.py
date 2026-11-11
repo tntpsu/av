@@ -111,8 +111,17 @@ class LayerHealthAnalyzer:
                         if _off:
                             _gm[int(_s["frame_start"]):int(_s["frame_end"]) + 1] = True
                     self._lmpc_model_gain_mask = _gm if _gm.any() else None
+                    # Heading state carries the body slip (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10) — same report.
+                    from tools.lmpc_plant_gain import HEADING_SLIP_BAND_DEG as _HSB
+                    _hm = np.zeros(n_frames, dtype=bool)
+                    for _s in _pgr.get("stretches", []):
+                        _d = _s.get("qp_heading_minus_course_deg", float("nan"))
+                        if _d == _d and abs(_d) > _HSB:
+                            _hm[int(_s["frame_start"]):int(_s["frame_end"]) + 1] = True
+                    self._lmpc_heading_slip_mask = _hm if _hm.any() else None
                 except Exception:
                     self._lmpc_model_gain_mask = None
+                    self._lmpc_heading_slip_mask = None
             except Exception:
                 self._osc_growth_mask = None
             has_acc = "vehicle/acc_active" in f
@@ -337,6 +346,10 @@ class LayerHealthAnalyzer:
         # LMPC arc frame where the command interface, the plant L_eff or the writers' command ratio is off (flag only — items 1–2).
         if self._lmpc_model_gain_mask is not None and i < len(self._lmpc_model_gain_mask) and bool(self._lmpc_model_gain_mask[i]):
             flags.append("lmpc_model_gain_mismatch")
+        # LMPC arc frame where the ψ fed to the QP differs from the course by more than the body-slip band (flag only — T-GT-HEADING-IS-BODY-NOT-COURSE).
+        _hsm = getattr(self, "_lmpc_heading_slip_mask", None)
+        if _hsm is not None and i < len(_hsm) and bool(_hsm[i]):
+            flags.append("lmpc_heading_body_slip")
 
         # Steering jerk limiter active (weight 0.10)
         steer_jerk_active = bool(self._scalar(f, "control/steering_jerk_limited_active",

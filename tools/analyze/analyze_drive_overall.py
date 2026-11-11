@@ -1416,7 +1416,7 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
             import h5py as _h5
             from tools.lmpc_dispatch import solver_dispatch as _solver_dispatch, solver_label as _solver_label
             from tools.lmpc_writers import writer_references as _writer_references, stretch_gap_label as _stretch_gap_label
-            from tools.lmpc_plant_gain import arc_plant_gain as _arc_plant_gain, stretch_leff_label as _stretch_leff_label
+            from tools.lmpc_plant_gain import arc_plant_gain as _arc_plant_gain, stretch_leff_label as _stretch_leff_label, stretch_slip_label as _stretch_slip_label
             _pg = None
             with _h5.File(recording_path, 'r') as _fd:
                 _disp = _solver_dispatch(_fd)
@@ -1449,6 +1449,9 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
                 _leff_tok = _stretch_leff_label(_pg, int(_st['frame_start']), int(_st['frame_end']))
                 if _leff_tok:
                     _solver += '  ' + _leff_tok
+                _slip_tok = _stretch_slip_label(_pg, int(_st['frame_start']), int(_st['frame_end']))
+                if _slip_tok:
+                    _solver += '  ' + _slip_tok
             print(
                 f"     {_st['t0_s']:5.1f}–{_st['t1_s']:5.1f} s  κ {_k:.4f}{'' if _k < 1e-4 else f' (R{1.0/_k:.0f})'}"
                 f"{'' if _v is None else f'  v {_v:4.1f} m/s'}  {_st['n_windows']:2d} win  "
@@ -3330,9 +3333,16 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
                                   f"{_pgr['implied_leff_m']:.2f} m vs model {_pa['model_dc_leff_m']:.2f} ({_pa['plant_gain_model']}, g {_pa['actuator_gain_ratio']:.2f}; ratio {_pgr['leff_ratio']:.2f}), "
                                   f"writers inter÷camera {_pgr['writer_cmd_ratio']:.2f}, plant DC wheel÷desired {_pgr['plant_dc_gain']:.2f} [{_pgr['qp_source']}]"
                                   + ('  ← MODEL ≠ PLANT (lint lmpc_command_interface)' if _pgr['verdict'].startswith('mismatch') else ''))
+                            # Heading state source (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10): the kinematic model's ψ is the course.
+                            _hv = _pgr.get('heading_verdict', 'unmeasured')
+                            if _hv not in ('unmeasured', 'no_arc_frames'):
+                                print(f"   LMPC heading state: {_hv} — ψ_qp − course {_pgr['qp_heading_minus_course_deg']:+.3f}°, body slip (body − travel) "
+                                      f"{_pgr['body_slip_deg']:+.2f}° [mpc_heading_error_source {_pgr['heading_source']}]"
+                                      + ('  ← BODY SLIP IN THE HEADING STATE (lint lmpc_heading_source)' if _hv == 'qp_heading_carries_body_slip' else ''))
                             for _s in _pgr['stretches']:
                                 print(f"      {_s['t0_s']:5.1f}–{_s['t1_s']:5.1f} s κ {_s['kappa_map']:.4f} v {_s['speed_mps']:4.1f}: wheel {_s['wheel_deg']:.2f}° / δmax {_s['max_steer_deg']:.1f}° → L_eff {_s['implied_leff_m']:.2f}  "
-                                      f"QP {_s['qp_output_mean']:+.4f} → sent {_s['camera_sent_mean']:+.4f} / if {_s['interframe_sent_mean']:+.4f} → Unity {_s['unity_input_mean']:+.4f}  ψ_meas {_s['heading_bias_deg']:+.2f}°  at-car {_s['at_car_mean']:+.3f}")
+                                      f"QP {_s['qp_output_mean']:+.4f} → sent {_s['camera_sent_mean']:+.4f} / if {_s['interframe_sent_mean']:+.4f} → Unity {_s['unity_input_mean']:+.4f}  "
+                                      f"ψ_qp {_s['heading_bias_deg']:+.2f}° course−road {_s['travel_minus_road_deg']:+.3f}° slip {_s['body_slip_deg']:+.2f}°  at-car {_s['at_car_mean']:+.3f}")
                     except Exception as _pgexc:
                         print(f"   LMPC plant gain: unavailable ({_pgexc!r})")
                 except Exception as _dexc:

@@ -41,6 +41,11 @@ public class GroundTruthReporter : MonoBehaviour
     // which the LMPC's heading gain turned into 0.03–0.08 m of outside offset. true = centred tangent (centre(s+0.5 m) − centre(s−0.5 m)),
     // the same construction GetReferencePoint uses for the lookahead; false = legacy chord. Recorded per frame as roadHeadingCenteredTangent.
     public bool roadHeadingCenteredTangent = true;
+    // Course (velocity-direction) heading error and body slip, refreshed by every GetRoadFrameMetrics() call (2026-11-10,
+    // T-GT-HEADING-IS-BODY-NOT-COURSE): the LMPC's kinematic heading state is the COURSE; the body sits 0.06–0.39° off its own
+    // travel on steady arcs (WheelCollider sideslip). Below 0.5 m/s the course is undefined and equals the body heading.
+    public float lastCourseDeltaDeg = 0.0f;   // course − road tangent, deg, + right (same convention as headingDeltaDeg)
+    public float lastBodySlipDeg = 0.0f;      // body − course, deg, + right
     
     [Tooltip("Reference speed for time-based path (m/s)")]
     public float referenceSpeed = 5.0f;
@@ -1447,6 +1452,21 @@ public class GroundTruthReporter : MonoBehaviour
 
         // Signed difference in degrees (-180..180), positive = car heading to the right of road heading.
         float headingDeltaDeg = Mathf.DeltaAngle(roadHeadingDeg, carHeadingDeg);
+
+        // Course heading from the rigidbody's planar velocity; the body heading when (nearly) stationary.
+        float courseHeadingDeg = carHeadingDeg;
+        if (cachedCarRigidbody != null)
+        {
+            Vector3 vel = cachedCarRigidbody.velocity;
+            vel.y = 0.0f;
+            if (vel.sqrMagnitude > 0.25f)
+            {
+                courseHeadingDeg = Mathf.Atan2(vel.x, vel.z) * Mathf.Rad2Deg;
+                if (courseHeadingDeg < 0.0f) courseHeadingDeg += 360.0f;
+            }
+        }
+        lastCourseDeltaDeg = Mathf.DeltaAngle(roadHeadingDeg, courseHeadingDeg);
+        lastBodySlipDeg = Mathf.DeltaAngle(courseHeadingDeg, carHeadingDeg);
 
         return (roadHeadingDeg, carHeadingDeg, headingDeltaDeg, roadLateralOffset);
     }

@@ -3542,6 +3542,29 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
             except Exception as _pgexc:
                 logger.warning("lmpc_model_gain_mismatch detector failed: %r", _pgexc)
 
+            # 9f. LMPC HEADING STATE CARRIES THE BODY SLIP (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10): the kinematic model's ψ is the
+            # course; the body heading sits a sideslip β off the travel direction on arcs and the QP corrects β as a constant error.
+            try:
+                from tools.lmpc_plant_gain import arc_plant_gain as _arc_plant_gain2, HEADING_SLIP_BAND_DEG as _HSB
+                _pgr2 = _arc_plant_gain2(f)
+                for _s in _pgr2.get("stretches", []):
+                    _d = _s.get("qp_heading_minus_course_deg", float("nan"))
+                    if not (_d == _d) or abs(_d) <= _HSB:
+                        continue
+                    issues.append({
+                        "frame": int(_s["frame_start"]),
+                        "type": "lmpc_heading_body_slip",
+                        "severity": "medium",
+                        "message": (
+                            f"LMPC heading state carries the body slip over {_s['t0_s']:.0f}–{_s['t1_s']:.0f} s ({_s['speed_mps']:.1f} m/s, κ {_s['kappa_map']:.4f}): "
+                            f"ψ_qp {_s['heading_bias_deg']:+.2f}° vs course − road {_s['travel_minus_road_deg']:+.3f}° (body − travel {_s['body_slip_deg']:+.2f}°); "
+                            f"the car sits at {_s['at_car_mean']:+.3f} m. The kinematic model's ψ is the velocity direction — mpc_heading_error_source "
+                            f"({_pgr2.get('heading_source')}), never q_heading."
+                        ),
+                    })
+            except Exception as _pgexc2:
+                logger.warning("lmpc_heading_body_slip detector failed: %r", _pgexc2)
+
             # 10. GT BOUNDARY SANITY (Step 3D)
             # Unity GroundTruthReporter can produce corrupt boundary values (5000+ m).
             # Flag frames where GT boundaries are implausible.
