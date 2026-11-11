@@ -61,6 +61,7 @@ public class LeadVehicle : MonoBehaviour
         _follower.waypoints        = waypoints;
         _follower.loop             = trackLoop;
         _follower.laneOffsetM      = cfg.laneOffsetM;
+        _follower.laneIndex        = cfg.laneIndex;
         _follower.SetTravelDirection(cfg.travelDirection);
         _follower.isMovementEnabled = false;
 

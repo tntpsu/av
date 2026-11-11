@@ -335,6 +335,18 @@ These scripts replay recordings offline and do not require Unity runtime interac
   `mpc_actuator_state_source`). CLI `python3 -m tools.lmpc_plant_gain <rec>…`. Consumers: lint `lmpc_command_interface`, analyze §3 `leff=` token +
   §26 "LMPC plant gain" block, PhilViz issue `lmpc_model_gain_mismatch` / triage `lmpc_model_dc_gain_mismatch` / flag `lmpc_model_gain_mismatch`.
   Tests `tests/test_lmpc_plant_gain.py`, `tests/test_philviz_lmpc_plant_gain_consumers.py`.
+- **Lane model — the reference lane as a Python object (2026-11-11, T-CAP-MULTILANE-HIGHWAY Phase 1–2):** `av_stack/lane_model.py::LaneModel`
+  (`lane_count`, `lane_width_m`, `ego_lane_index`, `target_lane_index`, `center_offset(i)` = (i − (N−1)/2)·w, `cross_track_to(i)` +right,
+  `from_vehicle_state(vsd)` — Phase 1 fields `groundTruthLaneCount` / `groundTruthLaneWidthM` or, on a pre-rebuild player, 2 lanes derived from the
+  two recorded centre offsets). `av_stack/track_geometry.py::lane_layout(track_cfg)` / `actor_lane_offset_m(actor, layout)` are the Python twin of
+  Unity's TrackLoader defaults (`lanes` 2, `lane_width_m` road_width/lanes, `ego_lane` right; actor `lane: i` replaces `lane_offset_m`). The orchestrator
+  helper `_lane_reference_cross_track(vsd)` feeds BOTH LMPC writers (`trajectory.lane_reference_source: lane_model | unity_selected`); recorded
+  `control/target_lane_index`, `control/lane_reference_source`, `control/lane_reference_cross_track_m`, `ground_truth/lane_count`,
+  `ground_truth/lane_width_m`, `vehicle/radar_fwd_target_lane_index`. **`tools/lane_model_replay.py [rec…]`** rebuilds the model from a recording's GT
+  fields and reports max |Δ| vs Unity's selected-lane cross-track (goldens: 0.000000 m); `tools/lane_compliance.py::lane_reference_identity(f)` is the
+  shared helper of lint `lane_reference_identity` (FAIL-class), analyze §29 "Lane reference" line, PhilViz issue `lane_reference_mismatch` / triage
+  `lane_reference_identity_broken` / flag `lane_reference_mismatch`. Tests `tests/test_lane_model.py`, `test_lane_model_replay.py`,
+  `test_lane_reference_hand_off.py`, `test_track_coverage.py::TestLaneLayout`.
 - **Course vs body heading per arc (2026-11-10 evening, T-GT-HEADING-IS-BODY-NOT-COURSE):** the same helper's stretches carry
   `travel_minus_road_deg` (the travel direction from `vehicle/position`'s ±4-frame central difference minus Unity's road tangent — on a steady
   arc the travel direction IS the course and the kinematic heading error is 0, so this reads the GT tangent's own bias: −0.002° after the

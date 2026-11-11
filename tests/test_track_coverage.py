@@ -433,3 +433,37 @@ class TestGradeElevation:
                 assert grade == 0.0, (
                     f"{track_name} segment {i}: unexpected grade={grade} on flat track"
                 )
+
+
+# ── Tests: lane layout (T-CAP-MULTILANE-HIGHWAY Phase 1, 2026-11-11) ────────────────────────────────────────────────
+
+SCENARIOS_DIR = TRACKS_DIR / "scenarios"
+
+
+class TestLaneLayout:
+    def test_no_scenario_authors_both_lane_and_lane_offset(self):
+        from av_stack.track_geometry import lane_layout, actor_lane_offset_m
+        for path in sorted(SCENARIOS_DIR.glob("*.yml")):
+            with open(path) as fh:
+                cfg = yaml.safe_load(fh)
+            lv = (cfg or {}).get("lead_vehicle") or {}
+            assert not ("lane" in lv and "lane_offset_m" in lv), f"{path.name}: author either lane: i or lane_offset_m, not both"
+            if "lane" in lv:
+                L = lane_layout(cfg)
+                assert 0 <= int(lv["lane"]) < L.lanes, f"{path.name}: lane {lv['lane']} outside [0, {L.lanes})"
+                assert abs(actor_lane_offset_m(lv, L)) <= L.lanes * L.lane_width_m / 2
+
+    def test_h9_actor_by_lane_index_sits_where_the_metre_offset_did(self):
+        from av_stack.track_geometry import lane_layout, actor_lane_offset_m
+        with open(SCENARIOS_DIR / "highway_h9_adjacent_lane_parallel_reject.yml") as fh:
+            cfg = yaml.safe_load(fh)
+        lv = cfg["lead_vehicle"]
+        assert lv.get("lane") == 0 and "lane_offset_m" not in lv
+        assert actor_lane_offset_m(lv, lane_layout(cfg)) == pytest.approx(-1.8)
+
+    def test_every_track_derives_the_legacy_two_lane_layout(self):
+        from av_stack.track_geometry import lane_layout
+        for name in ALL_TRACKS:
+            L = lane_layout(load_track(name))
+            assert L.lanes == 2 and L.ego_lane == 1 and L.lane_width_m == pytest.approx(float(load_track(name).get("road_width", 7.2)) / 2)
+

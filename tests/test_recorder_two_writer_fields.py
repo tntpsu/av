@@ -55,3 +55,29 @@ def test_command_chain_and_road_heading_fields_round_trip(tmp_path: Path) -> Non
 def test_defaults_mean_no_inter_frame_send_and_cost_off() -> None:
     cc = ControlCommand(timestamp=0.0, steering=0.0, throttle=0.0, brake=0.0)
     assert cc.mpc_preview_ld_m == 0.0 and math.isnan(cc.interframe_steering_sent)
+
+
+def test_lane_model_fields_round_trip(tmp_path: Path) -> None:
+    """T-CAP-MULTILANE-HIGHWAY Phase 1–2 (2026-11-11): ground_truth/lane_count, lane_width_m, vehicle/radar_fwd_target_lane_index,
+    control/target_lane_index, lane_reference_source, lane_reference_cross_track_m."""
+    from data.formats.data_format import VehicleState
+    import numpy as np
+    rec = DataRecorder(str(tmp_path), recording_name="lane_fields")
+    for i, (tgt, src, ct, lc, lw, lead) in enumerate(((-1, '', float('nan'), 0, 0.0, -1), (1, 'lane_model', -0.06, 2, 3.6, 0))):
+        cc = ControlCommand(timestamp=float(i), steering=0.0, throttle=0.0, brake=0.0, target_lane_index=tgt, lane_reference_source=src, lane_reference_cross_track_m=ct)
+        vs = VehicleState(timestamp=float(i), position=np.zeros(3), rotation=np.array([0.0, 0.0, 0.0, 1.0]), velocity=np.zeros(3),
+                          angular_velocity=np.zeros(3), speed=8.8, steering_angle=0.0, motor_torque=0.0, brake_torque=0.0,
+                          ground_truth_lane_count=lc, ground_truth_lane_width_m=lw, radar_fwd_target_lane_index=lead,
+                          ground_truth_selected_lane_index=1, ground_truth_ego_lane_index=1,
+                          ground_truth_left_lane_line_x=-1.8, ground_truth_right_lane_line_x=1.8)   # the recorder's GT branch needs non-zero lines
+        rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, control_command=cc, vehicle_state=vs))
+    rec.close()
+    with h5py.File(rec.output_file, "r") as f:
+        assert f["control/target_lane_index"][:].tolist() == [-1, 1]
+        assert [x.decode() if isinstance(x, bytes) else str(x) for x in f["control/lane_reference_source"][:]] == ['', 'lane_model']
+        ct = f["control/lane_reference_cross_track_m"][:]
+        assert np.isnan(ct[0]) and round(float(ct[1]), 3) == -0.06
+        assert f["ground_truth/lane_count"][:].tolist() == [0, 2]
+        assert [round(float(x), 2) for x in f["ground_truth/lane_width_m"][:]] == [0.0, 3.6]
+        assert f["vehicle/radar_fwd_target_lane_index"][:].tolist() == [-1, 0]
+

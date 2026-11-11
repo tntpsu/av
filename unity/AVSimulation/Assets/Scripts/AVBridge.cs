@@ -1258,6 +1258,8 @@ private float? lastCarT = null;
             );
             currentState.groundTruthSelectedLaneIndex = selectedLaneIndex;
             currentState.groundTruthEgoLaneIndex = egoLaneIndex;
+            currentState.groundTruthLaneCount = groundTruthReporter.GetLaneCount();
+            currentState.groundTruthLaneWidthM = groundTruthReporter.GetLaneWidthMeters();
             currentState.groundTruthLaneSelectionSource = groundTruthReporter.GetLaneSelectionSource();
             currentState.groundTruthLaneSelectionReason = groundTruthReporter.GetLaneSelectionReason();
             currentState.groundTruthLaneSelectionMatchesEgo = groundTruthReporter.SelectedLaneMatchesEgoLane();
@@ -3005,6 +3007,7 @@ private float? lastCarT = null;
         if (leadFollower != null)
         {
             state.radar_fwd_target_lane_offset_m = leadFollower.laneOffsetM;
+            state.radar_fwd_target_lane_index = leadFollower.laneIndex;
         }
     }
 
@@ -3243,6 +3246,7 @@ public class ControlCommand
     // Scene lighting: sun altitude in degrees (0=horizon, 90=overhead, -1=no change)
     public float sun_altitude_deg = -1.0f;
     public float sun_azimuth_deg = -1.0f;
+    public int target_lane_index = -1;  // T-CAP-MULTILANE-HIGHWAY Phase 2: the planner's target lane (0 = left); -1 = not set. Read now, drives the radar's lane from Phase 3
 }
 
 [System.Serializable]

@@ -233,3 +233,34 @@ def validate_track_geometry(track_cfg: dict) -> list[str]:
     violations = find_geometry_violations(pts, road_width_m=road_width_m, spacing_m=spacing_m, is_loop=is_loop)
 
     return [f"{track_name}: {v.detail}" for v in violations]
+
+
+class LaneLayout(NamedTuple):
+    lanes: int
+    lane_width_m: float
+    ego_lane: int
+
+
+def lane_layout(track_cfg: dict) -> LaneLayout:
+    """Lane layout of a track YAML (T-CAP-MULTILANE-HIGHWAY Phase 1, 2026-11-11): `lanes` (default 2), `lane_width_m` (default
+    road_width / lanes — what GroundTruthReporter derived before the keys existed: 7.2 → 2 × 3.6), `ego_lane` (default the right lane,
+    lanes − 1, = `startInRightLane`). The same derivation Unity's TrackLoader applies, so Python consumers and tests agree with the player."""
+    lanes = int(track_cfg.get("lanes") or 0)
+    if lanes <= 0:
+        lanes = 2
+    road_width = float(track_cfg.get("road_width", 7.2) or 7.2)
+    width = float(track_cfg.get("lane_width_m") or 0.0)
+    if width <= 0.0:
+        width = road_width / lanes
+    ego = track_cfg.get("ego_lane")
+    ego = lanes - 1 if ego is None else min(max(int(ego), 0), lanes - 1)
+    return LaneLayout(lanes, width, ego)
+
+
+def actor_lane_offset_m(actor_cfg: dict, layout: LaneLayout) -> float:
+    """Metre offset (+right) of a scenario actor: from `lane` (index) when authored, else the deprecated `lane_offset_m`."""
+    if actor_cfg.get("lane") is not None:
+        i = min(max(int(actor_cfg["lane"]), 0), layout.lanes - 1)
+        return (i - (layout.lanes - 1) * 0.5) * layout.lane_width_m
+    return float(actor_cfg.get("lane_offset_m", 0.0) or 0.0)
+

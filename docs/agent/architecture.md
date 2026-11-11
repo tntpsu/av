@@ -644,6 +644,25 @@ lead that damps the loop (β leads steering by 7 frames, corr(β, ė) +0.64 on t
 `qp_heading_minus_course_deg`; lint `lmpc_heading_source`, analyze §26 "LMPC heading state" / §3 `slip=`). Tests `tests/test_lmpc_heading_source.py`.
 Memory: `feedback_verify_metric_frame_before_tuning` #19 — a bias correction must be a LOW-PASSED estimate that keeps the fast part.
 
+## Lane model — the reference lane is a Python object (2026-11-11, T-CAP-MULTILANE-HIGHWAY Phases 1–2)
+
+Until 2026-11-11 "which lane" lived in Unity: `GroundTruthReporter.currentLane` (a fixed field, the right lane), `startInRightLane`, and the
+scenario actor's `lane_offset_m` in metres; the Python stack consumed one derived number, `groundTruthSelectedLaneCrossTrackRoadFrameAtCar`.
+Now the track YAML carries `lanes` / `lane_width_m` / `ego_lane` (defaults = the legacy 2 × road_width/2, ego right) and actors are placed by
+`lane: i` (TrackLoader derives (i − (N−1)/2)·w); Unity reports `groundTruthLaneCount` / `groundTruthLaneWidthM` / `radar_fwd_target_lane_index`
+and `GetLaneCenterOffsetForLane(i)` is the general form. `av_stack/lane_model.py::LaneModel` is the planner's lane object (count, width, ego,
+TARGET, `cross_track_to(i)` = road-frame offset − centre offset, +right); the orchestrator builds it every frame
+(`_lane_reference_cross_track`, ONE helper for the camera and inter-frame LMPC writers) and records `control/target_lane_index` (= ego lane until
+the behaviour layer, Phase 3), `control/lane_reference_source`, `control/lane_reference_cross_track_m`. `trajectory.lane_reference_source`:
+`lane_model` steers to the model's target-lane cross-track (the one place a lane change, Phase 4, moves the reference); `unity_selected` steers
+to Unity's field (legacy). Identity: while target == selected the two are the same arithmetic on the same Unity state — `tools/lane_model_replay.py`
+reads 0.000000 m on every golden, lint `lane_reference_identity` (FAIL-class) checks it per recording, analyze §29 prints it, PhilViz issue /
+triage / flag `lane_reference_*`. The base config stays on `unity_selected` until the Unity identity A/B on the rebuilt player
+(`config/exp_ab_lane_reference_lane_model.yaml`). `ControlCommand.target_lane_index` reaches Unity so the radar's same-lane association can follow
+the target lane from Phase 3. Scoring: LaneCompliance (Phase 0) activates the moment `control/target_lane_index` is recorded — the first such
+recordings are the 2026-11-11 nightly's; never compare an overall score across that night. Tests: `tests/test_lane_model.py`,
+`test_lane_model_replay.py`, `test_lane_reference_hand_off.py`, `test_track_coverage.py::TestLaneLayout`.
+
 ## Longitudinal actuator contract — Unity brake is a deceleration request (2026-11-04, T-ACC-BRAKE-ACTUATOR-SATURATION)
 
 **Contract.** `brakeInput ∈ [0, 1]` from the longitudinal controller is a deceleration request: Unity applies

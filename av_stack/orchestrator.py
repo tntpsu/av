@@ -4892,6 +4892,43 @@ class AVStack:
             self._lmpc_slip_lp_time = ts
         return body_rad - w * float(lp)
 
+    def _lane_reference_source(self) -> str:
+        cfg = (self.config or {}).get('trajectory', {}) if isinstance(self.config, dict) else {}
+        return str((cfg or {}).get('lane_reference_source', 'unity_selected') or 'unity_selected')
+
+    def _lane_reference_cross_track(self, vehicle_state_dict: dict):
+        """The at-car lateral reference BOTH LMPC writers steer to, +right (T-CAP-MULTILANE-HIGHWAY Phase 2, 2026-11-11).
+
+        `lane_reference_source: lane_model` — the orchestrator's `LaneModel` (av_stack/lane_model.py) built from this frame's GT state:
+        road-frame offset − centre offset of the TARGET lane (= the ego lane until the behaviour layer, Phase 3, writes it). Equals Unity's
+        `groundTruthSelectedLaneCrossTrackRoadFrameAtCar` to the float while target == selected (lint `lane_reference_identity`), and is the
+        one place a lane change will move the reference. `unity_selected` — Unity's field (legacy kill-switch). Returns None when neither is
+        available; records what was used for the frame (`control/lane_reference_source`, `control/lane_reference_cross_track_m`).
+        """
+        from av_stack.lane_model import LaneModel
+        unity_val = vehicle_state_dict.get('groundTruthSelectedLaneCrossTrackRoadFrameAtCar')
+        if unity_val is None:
+            unity_val = vehicle_state_dict.get('ground_truth_selected_lane_cross_track_road_frame_at_car')
+        cfg_t = (self.config or {}).get('trajectory', {}) if isinstance(self.config, dict) else {}
+        mode = str((cfg_t or {}).get('lane_reference_source', 'unity_selected') or 'unity_selected')
+        target = getattr(self, '_lane_target_index', None)          # Phase 3 writes this; None = ego lane
+        # The model is built in BOTH modes (it records control/target_lane_index = the ego lane and activates the LaneCompliance layer);
+        # only `lane_model` STEERS to it. `unity_selected` keeps Unity's field as the reference (legacy, bit-exact).
+        model = LaneModel.from_vehicle_state(vehicle_state_dict, target_lane_index=target)
+        self._lane_model = model
+        if model is not None and mode == 'lane_model':
+            val = float(model.target_cross_track_m)
+            self._lane_reference_source_used = 'lane_model'
+        elif unity_val is not None:
+            val = float(unity_val)
+            self._lane_reference_source_used = 'unity_selected'
+        else:
+            self._lane_reference_source_used = ''
+            self._lane_reference_cross_track_used = float('nan')
+            return None
+        self._lane_reference_cross_track_used = val
+        return val
+
     def _run_interframe_update(self) -> None:
         """Run lightweight MPC update between camera frames using fresh GT state.
 
@@ -4933,10 +4970,9 @@ class AVStack:
 
         # Extract GT signals
         source_code = ctx.get('gt_cross_track_source_code', '')
-        gt_raw = vehicle_state_dict.get(
-            'groundTruthSelectedLaneCrossTrackRoadFrameAtCar',
-            vehicle_state_dict.get('groundTruthLaneCenterXAtCar'),
-        )
+        gt_raw = self._lane_reference_cross_track(vehicle_state_dict)   # same reference as the camera writer (Phase 2)
+        if gt_raw is None:
+            gt_raw = vehicle_state_dict.get('groundTruthLaneCenterXAtCar')
         heading_deg = float(vehicle_state_dict.get('headingDeltaDeg', 0.0))
         speed = float(vehicle_state_dict.get('speed', 0.0))
 
@@ -8729,13 +8765,9 @@ class AVStack:
                     gt_lane_center_x_at_car = vehicle_state_dict.get(
                         'ground_truth_lane_center_x_at_car'
                     )
-                gt_lane_cross_track_road_frame_at_car = vehicle_state_dict.get(
-                    'groundTruthSelectedLaneCrossTrackRoadFrameAtCar'
-                )
-                if gt_lane_cross_track_road_frame_at_car is None:
-                    gt_lane_cross_track_road_frame_at_car = vehicle_state_dict.get(
-                        'ground_truth_selected_lane_cross_track_road_frame_at_car'
-                    )
+                # The at-car lateral reference for the camera writer — the LaneModel's target-lane cross-track, or Unity's selected-lane field
+                # (`trajectory.lane_reference_source`); the inter-frame writer reads the same helper (T-CAP-MULTILANE-HIGHWAY Phase 2).
+                gt_lane_cross_track_road_frame_at_car = self._lane_reference_cross_track(vehicle_state_dict)
 
                 gt_cross_track = None
                 gt_cross_track_source_code = ''
@@ -9983,7 +10015,8 @@ class AVStack:
             self.bridge.set_control_command(
                 steering=steering_to_send,
                 throttle=control_command['throttle'],
-                brake=control_command['brake']
+                brake=control_command['brake'],
+                target_lane_index=int(getattr(getattr(self, '_lane_model', None), 'target_lane_index', -1) if getattr(self, '_lane_model', None) is not None else -1),
             )
             t_send_end = time.monotonic()
             latency_ctx["control_sent_mono_s"] = float(t_send_end)
@@ -10069,6 +10102,7 @@ class AVStack:
                 'radar_fwd_target_heading_delta_deg': 0.0,
                 'radar_fwd_target_same_lane_confidence': -1.0,
                 'radar_fwd_target_lane_offset_m': 0.0,
+                'radar_fwd_target_lane_index': -1,
                 'radar_fwd_target_arc_distance_m': 0.0,
                 'radar_fwd_association_eligible': 0.0,
                 'radar_fwd_track_active': 0.0,
@@ -10118,6 +10152,7 @@ class AVStack:
             'radar_fwd_target_lane_offset_m': float(
                 vehicle_state_dict.get('radar_fwd_target_lane_offset_m', 0.0) or 0.0
             ),
+            'radar_fwd_target_lane_index': int(vehicle_state_dict.get('radar_fwd_target_lane_index', -1) if vehicle_state_dict.get('radar_fwd_target_lane_index') is not None else -1),
             'radar_fwd_target_arc_distance_m': float(
                 vehicle_state_dict.get('radar_fwd_target_arc_distance_m', 0.0) or 0.0
             ),
@@ -11480,6 +11515,8 @@ class AVStack:
             ground_truth_lane_center_x_at_car=gt_lane_center_x_at_car,
             ground_truth_selected_lane_index=int(gt_selected_lane_index or 0),
             ground_truth_ego_lane_index=int(gt_ego_lane_index or 0),
+            ground_truth_lane_count=int(vehicle_state_dict.get('groundTruthLaneCount') or 0),
+            ground_truth_lane_width_m=float(vehicle_state_dict.get('groundTruthLaneWidthM') or 0.0),
             ground_truth_lane_selection_source=gt_lane_selection_source,
             ground_truth_lane_selection_reason=gt_lane_selection_reason,
             ground_truth_lane_selection_matches_ego=bool(gt_lane_selection_matches_ego),
@@ -12838,6 +12875,9 @@ class AVStack:
             mpc_preview_ld_m=float(control_command.get('mpc_preview_ld_m', 0.0)),
             mpc_steering_normalized=float(control_command.get('mpc_steering_normalized', 0.0)),
             mpc_command_scale=float(control_command.get('mpc_command_scale', 0.0)),
+            target_lane_index=int(getattr(getattr(self, '_lane_model', None), 'target_lane_index', -1) if getattr(self, '_lane_model', None) is not None else -1),
+            lane_reference_source=str(getattr(self, '_lane_reference_source_used', '') or ''),
+            lane_reference_cross_track_m=float(getattr(self, '_lane_reference_cross_track_used', float('nan'))),
             grade_compensation_active=1.0 if abs(getattr(self, '_smoothed_grade', 0.0)) > 0.001 else 0.0,
             diag_silent_elat_dropout_active=bool(control_command.get('diag_silent_elat_dropout_active', False)),
             mpc_elat_ramp_active=bool(control_command.get('mpc_elat_ramp_active', False)),

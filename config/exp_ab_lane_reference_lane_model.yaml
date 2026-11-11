@@ -1,0 +1,5 @@
+# A/B overlay — the controller's at-car reference from the orchestrator's LaneModel (T-CAP-MULTILANE-HIGHWAY Phase 2, 2026-11-11):
+# road-frame offset − centre offset of the TARGET lane, both LMPC writers; identical to Unity's selected-lane field while target == selected
+# (lint lane_reference_identity). Base = unity_selected until this A/B passes; then the base flips.
+trajectory:
+  lane_reference_source: lane_model

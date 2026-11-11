@@ -506,6 +506,14 @@ trajectory:
   # 2026-10-17: sign of reference_point['curvature']. planner (legacy) resolved to +1 on every frame (the planner's value is
   # unsigned); gt_map takes the signed GT/map path curvature at the car first (+left, matches the map profile).
   reference_curvature_sign_source: gt_map   # planner | gt_map
+  # T-CAP-MULTILANE-HIGHWAY Phase 2 (2026-11-11): the controller's at-car lateral reference comes from the orchestrator's LaneModel
+  # (`av_stack/lane_model.py`: road-frame offset − centre offset of the TARGET lane, both LMPC writers through `_lane_reference_cross_track`)
+  # — identical to Unity's `groundTruthSelectedLaneCrossTrackRoadFrameAtCar` while target == selected (lint `lane_reference_identity`), and the
+  # one place a lane change (Phase 3–4) will move the reference. `unity_selected` = legacy kill-switch (Unity's fixed currentLane).
+  # 2026-11-11 00:00 code landed with the identity proven OFFLINE (tools/lane_model_replay.py: 0.000000 m on six goldens); the base stays on
+  # `unity_selected` until the Unity identity A/B (overlay config/exp_ab_lane_reference_lane_model.yaml) — the LaneModel is built and recorded in
+  # both modes, only `lane_model` steers to it.
+  lane_reference_source: unity_selected   # lane_model | unity_selected
   dynamic_reference_lookahead: true
   curve_scheduler_mode: phase_active   # validated on s_loop + mixed_radius; highway unaffected (no curves)
   reference_lookahead_phase_active_entry_scale_min: 0.90

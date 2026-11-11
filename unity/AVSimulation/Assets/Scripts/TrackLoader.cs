@@ -78,6 +78,9 @@ public static class TrackLoader
                         line.StartsWith("name:") ||
                         line.StartsWith("loop:") ||
                         line.StartsWith("road_width:") ||
+                        line.StartsWith("lanes:") ||
+                        line.StartsWith("lane_width_m:") ||
+                        line.StartsWith("ego_lane:") ||
                         line.StartsWith("lane_line_width:") ||
                         line.StartsWith("sample_spacing:") ||
                         line.StartsWith("start_distance:") ||   // top-level (no _m suffix)
@@ -191,6 +194,14 @@ public static class TrackLoader
             }
         }
 
+        // Lane layout defaults (Phase 1): 2 lanes of roadWidth/2 — exactly what GroundTruthReporter derived before the keys existed.
+        if (config.lanes <= 0) config.lanes = 2;
+        if (config.laneWidthM <= 0f) config.laneWidthM = config.roadWidth / config.lanes;
+        // An actor authored by lane INDEX gets its metre offset derived: (i − (N−1)/2)·laneWidth (+right).
+        if (config.leadVehicle != null && config.leadVehicle.laneIndex >= 0)
+        {
+            config.leadVehicle.laneOffsetM = (config.leadVehicle.laneIndex - (config.lanes - 1) * 0.5f) * config.laneWidthM;
+        }
         return config;
     }
 
@@ -232,6 +243,15 @@ public static class TrackLoader
                 break;
             case "road_width":
                 if (TryParseFloat(value, out float rw)) config.roadWidth = rw;
+                break;
+            case "lanes":
+                if (int.TryParse(value.Trim(), out int ln)) config.lanes = ln;
+                break;
+            case "lane_width_m":
+                if (TryParseFloat(value, out float lwm)) config.laneWidthM = lwm;
+                break;
+            case "ego_lane":
+                if (int.TryParse(value.Trim(), out int el)) config.egoLane = el;
                 break;
             case "lane_line_width":
                 if (TryParseFloat(value, out float lw)) config.laneLineWidth = lw;
@@ -330,6 +350,9 @@ public static class TrackLoader
                 break;
             case "lane_offset_m":
                 if (TryParseFloat(value, out float lom)) lv.laneOffsetM = lom;
+                break;
+            case "lane":
+                if (int.TryParse(value.Trim(), out int li)) lv.laneIndex = li;
                 break;
         }
     }

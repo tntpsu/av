@@ -81,6 +81,7 @@ work on a missing `TESTS.md`.
 | `bridge/server.py` | — | FastAPI Unity↔Python bridge. |
 | `data/recorder.py` | — | Async HDF5 recording. |
 | `tools/scoring_registry.py` | ~60 | Single source of truth for 25+ scoring thresholds. Update here, not in consumers. |
+| `av_stack/lane_model.py` | ~110 | The reference lane as a Python object (T-CAP-MULTILANE-HIGHWAY Phase 2). Both LMPC writers read `_lane_reference_cross_track`; a lane change is this reference moving. |
 
 ---
 
@@ -146,6 +147,14 @@ work on a missing `TESTS.md`.
   (overlay `config/exp_ab_lmpc_heading_body.yaml`); Stanley and the scorer keep the body heading. Read analyze §26 "LMPC heading state" / lint
   `lmpc_heading_source` (`travel_minus_road_deg` = the GT tangent's own bias, `body_slip_deg`, `qp_heading_minus_course_deg`) before attributing an arc
   offset to a weight. The filed "lane-station" hypothesis (T-GT-ROAD-HEADING-LANE-STATION) was refuted by that measurement (travel − road −0.002°).
+- **Lane model (CODE LANDED 2026-11-11 01:20, T-CAP-MULTILANE-HIGHWAY Phases 1–2; Unity identity A/B pending):** `trajectory.lane_reference_source:
+  unity_selected` (legacy, the base until the daytime A/B) | `lane_model` (`av_stack/lane_model.py`: road-frame offset − centre offset of the TARGET
+  lane, ONE orchestrator helper for both LMPC writers — identical to Unity's selected-lane field while target == selected, 0.000000 m on every golden
+  offline; lint `lane_reference_identity` FAIL-class). Lanes are first-class in the track YAML (`lanes` / `lane_width_m` / `ego_lane`, actor `lane: i`;
+  defaults = today's 2 × 3.6, ego right) and in Unity (`groundTruthLaneCount` / `LaneWidthM`, `radar_fwd_target_lane_index`; player REBUILD needed).
+  `control/target_lane_index` (= ego lane until Phase 3) is recorded in both modes → **the LaneCompliance layer activates on the first recordings
+  after this commit (the 2026-11-11 nightly): overall ≈ 0.92·old + 8 — never compare an overall score across that night.** Overlay
+  `config/exp_ab_lane_reference_lane_model.yaml` is the A/B arm; `tools/lane_model_replay.py` the offline identity. See architecture.md "Lane model".
 - **Tight-curve lateral (PROMOTED 2026-10-16, option B):** classical Stanley takes PP's slot on map κ ≥ 0.015 at all speeds ≤ 20 m/s
   (`control.regime.stanley_tight_curve_routing`); its law fixes live under `control.lateral.stanley_*` (source-aware
   sign, `radians` units, `gt_path_tangent` heading, `map_horizon` FF with 0.35 s lag-preview, `radians_speed_map` steer-command interface fed by

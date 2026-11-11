@@ -294,6 +294,24 @@ class LayerHealthAnalyzer:
                     flags.append("outside_target_lane")
         except Exception:
             pass
+        # LaneModel reference ≠ Unity's selected-lane cross-track on this frame (T-CAP-MULTILANE-HIGHWAY Phase 2; flag only).
+        try:
+            _lrm = getattr(self, "_lane_reference_bad_mask", None)
+            if _lrm is None and "control/lane_reference_cross_track_m" in f:
+                try:
+                    from tools.lane_compliance import lane_reference_identity as _lri
+                except ImportError:  # pragma: no cover
+                    from lane_compliance import lane_reference_identity as _lri  # type: ignore
+                _ri = _lri(f)
+                _lrm = np.zeros(len(f["control/lane_reference_cross_track_m"]), dtype=bool)
+                for _fr in _ri.get("bad_frames", []):
+                    if _fr < len(_lrm):
+                        _lrm[_fr] = True
+                self._lane_reference_bad_mask = _lrm
+            if _lrm is not None and i < len(_lrm) and bool(_lrm[i]):
+                flags.append("lane_reference_mismatch")
+        except Exception:
+            pass
         # Tyre limit cycle (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08): |forward slip| > 0.3 at steady pedals. Flag only — the plant's.
         try:
             if "vehicle/wheel_forward_slip" in f:

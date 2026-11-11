@@ -71,7 +71,7 @@ segments:
 lead_vehicle:
   enabled: true
   start_distance_m: 30.0
-  lane_offset_m: -1.8
+  lane: 0            # left lane (index); was lane_offset_m: -1.8 — derived (0 − 0.5)·3.6 = −1.8 (T-CAP-MULTILANE-HIGHWAY Phase 1, 2026-11-11)
   speed_profile:
     type: constant
     speed_mps: 12.0

@@ -113,6 +113,7 @@ ARM_KEYS = (
     "trajectory.mpc.mpc_actuator_state_source",          # 2026-11-10: command = actuator model on the controller's own command for both writers; measured = legacy stale wheel
     "trajectory.mpc.mpc_heading_error_source",           # 2026-11-10 evening: body_minus_slow_slip = body heading − LP(sideslip) for both writers; course = velocity direction (UNSTABLE, negative result); body = legacy
     "trajectory.mpc.mpc_heading_slip_filter_tau_s",      # 2026-11-10 evening: τ of the slip-bias filter (3.0 s)
+    "trajectory.lane_reference_source",                  # 2026-11-11: lane_model = the orchestrator's LaneModel owns the at-car reference (T-CAP-MULTILANE-HIGHWAY Phase 2); unity_selected = legacy
     "control.regime.stanley_tight_curve_routing",
     "control.longitudinal.accel_tracking_measured_accel_source",
     "control.longitudinal.measured_jerk_cap_enabled",
@@ -943,10 +944,34 @@ def check_lmpc_heading_source(f: h5py.File) -> Dict[str, Any]:
                     value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
+def check_lane_reference_identity(f: h5py.File) -> Dict[str, Any]:
+    """The LaneModel's reference equals Unity's selected-lane cross-track while the target lane is the selected lane
+    (T-CAP-MULTILANE-HIGHWAY Phase 2, 2026-11-11). FAIL-class: a difference is a frame / sign / indexing defect in the new reference path
+    (the same quantity computed twice from the same Unity state); SKIP without the Phase 2 fields or without lane_model frames."""
+    fid, title, ref = "lane_reference_identity", "LaneModel reference equals Unity's selected-lane cross-track (target == selected)", "T-CAP-MULTILANE-HIGHWAY Phase 2 (2026-11-11)"
+    try:
+        from tools.lane_compliance import lane_reference_identity, F_REF_CT, F_REF_SOURCE, F_CT_SEL, F_TARGET, LANE_REFERENCE_IDENTITY_TOL_M
+    except Exception as exc:  # pragma: no cover
+        return _finding(fid, title, "SKIP", f"helper unavailable: {exc!r}", motivated_by=ref)
+    fields = [F_REF_CT, F_REF_SOURCE, F_CT_SEL, F_TARGET]
+    r = lane_reference_identity(f)
+    thr = f"|lane_reference_cross_track − selected_lane_cross_track| ≤ {LANE_REFERENCE_IDENTITY_TOL_M} m on every lane_model frame with target == selected"
+    if r["status"] == "absent":
+        return _finding(fid, title, "SKIP", "no Phase 2 lane-reference fields (recording before 2026-11-11)", fields=fields, motivated_by=ref)
+    if r["status"] == "no_lane_model_frames":
+        return _finding(fid, title, "SKIP", f"the reference never came from the LaneModel (sources {r['source_counts']})", value=r, fields=fields, motivated_by=ref)
+    if r["status"] == "ok":
+        return _finding(fid, title, "PASS", f"{r['n_checked']} lane_model frames, max |Δ| {r['max_abs_diff_m']:.5f} m (sources {r['source_counts']})",
+                        value=r, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "FAIL", f"{r['n_bad']} of {r['n_checked']} lane_model frames differ from Unity's selected-lane cross-track (max |Δ| "
+                    f"{r['max_abs_diff_m']:.3f} m) — a frame / sign / lane-index defect in av_stack/lane_model.py or the GT lane fields; fix the WRITER",
+                    value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_snapshot_arm_keys, check_field_health,
 ]
 
 

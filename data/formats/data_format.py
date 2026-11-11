@@ -154,6 +154,8 @@ class VehicleState:
     ground_truth_lane_center_x_at_car: float = 0.0
     ground_truth_selected_lane_index: int = 0
     ground_truth_ego_lane_index: int = 0
+    ground_truth_lane_count: int = 0          # T-CAP-MULTILANE-HIGHWAY Phase 1 (2026-11-11); 0 = pre-rebuild player (arm)
+    ground_truth_lane_width_m: float = 0.0
     ground_truth_lane_selection_source: str = ""
     ground_truth_lane_selection_reason: str = ""
     ground_truth_lane_selection_matches_ego: bool = True
@@ -298,6 +300,7 @@ class VehicleState:
     radar_fwd_target_heading_delta_deg: float = 0.0
     radar_fwd_target_same_lane_confidence: float = -1.0
     radar_fwd_target_lane_offset_m: float = 0.0
+    radar_fwd_target_lane_index: int = -1     # lead actor's lane index; -1 = none (Phase 1)
     radar_fwd_target_arc_distance_m: float = 0.0
     radar_fwd_association_eligible: float = 0.0
     radar_fwd_track_active: float = 0.0
@@ -858,6 +861,10 @@ class ControlCommand:
     mpc_preview_ld_m: float = 0.0             # Ld of the lookahead-augmented cost, ONE value for both writers (0 = cost off; T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3)
     mpc_steering_normalized: float = 0.0     # the camera writer's QP output before the command interface (units of max-steer-at-speed)
     mpc_command_scale: float = 0.0           # interface factor applied: 1.0 speed_map, 0.7 (= control.lateral.max_steering) legacy; 0 = not LMPC
+    # T-CAP-MULTILANE-HIGHWAY Phase 2 (2026-11-11): the LaneModel's reference lane. target_lane_index -1 = no lane model this frame.
+    target_lane_index: int = -1
+    lane_reference_source: str = ''          # 'lane_model' | 'unity_selected' (kill-switch) | '' (no lane reference formed)
+    lane_reference_cross_track_m: float = float('nan')   # the at-car cross-track handed to the controller (+right), the quantity the identity lint checks
     interframe_steering_sent: float = float('nan')  # the inter-frame writer's LAST command this cycle (NaN = did not fire); the camera writer's is `steering`
     grade_compensation_active: float = 0.0     # 1.0 when grade compensation is active (|grade| > 0.001)
     effective_max_accel: float = 0.0          # Grade-adjusted max acceleration (m/s²)

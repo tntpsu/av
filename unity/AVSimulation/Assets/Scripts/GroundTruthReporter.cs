@@ -36,6 +36,16 @@ public class GroundTruthReporter : MonoBehaviour
 
     [Tooltip("Start the car in the center of the right lane when using dynamic ground truth")]
     public bool startInRightLane = true;
+    // Lane layout from the track config (T-CAP-MULTILANE-HIGHWAY Phase 1, 2026-11-11). laneCount 2 and configuredEgoLane −1 reproduce the
+    // legacy two-lane behaviour bit for bit: per-lane centre offset (i − (N−1)/2)·(roadWidth/N) = ±roadWidth/4 for N = 2.
+    public int laneCount = 2;
+    public int configuredEgoLane = -1;       // −1 = startInRightLane decides
+    public void ApplyLaneLayout(int lanes, float laneWidthM, int egoLane)
+    {
+        laneCount = Mathf.Max(1, lanes);
+        configuredEgoLane = egoLane;
+        if (laneWidthM > 0f) laneWidth = laneWidthM;
+    }
     // 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL): the road heading reported to the stack used TrackPath.GetDirectionAtDistance at the
     // nearest SAMPLE, i.e. the chord of the segment ending there — half a sample behind the car (0.2–0.5° on every arc, the sign of κ),
     // which the LMPC's heading gain turned into 0.03–0.08 m of outside offset. true = centred tangent (centre(s+0.5 m) − centre(s−0.5 m)),
@@ -304,12 +314,33 @@ public class GroundTruthReporter : MonoBehaviour
 
     private int NormalizeLaneIndex(int laneIndex)
     {
-        return laneIndex <= 0 ? LeftLaneIndex : RightLaneIndex;
+        return Mathf.Clamp(laneIndex, 0, Mathf.Max(0, GetLaneCount() - 1));
     }
 
     public int GetConfiguredEgoLaneIndex()
     {
-        return startInRightLane ? RightLaneIndex : LeftLaneIndex;
+        TrackConfig c = ActiveTrackConfigOrNull();
+        if (c != null && c.egoLane >= 0) return NormalizeLaneIndex(c.egoLane);
+        if (configuredEgoLane >= 0) return NormalizeLaneIndex(configuredEgoLane);
+        return startInRightLane ? Mathf.Max(0, GetLaneCount() - 1) : LeftLaneIndex;
+    }
+
+    private TrackConfig ActiveTrackConfigOrNull()
+    {
+        return roadGenerator != null ? roadGenerator.ActiveTrackConfig : null;
+    }
+
+    public int GetLaneCount()
+    {
+        TrackConfig c = ActiveTrackConfigOrNull();
+        if (c != null && c.lanes > 0) return c.lanes;
+        return Mathf.Max(1, laneCount);
+    }
+
+    public float GetLaneWidthMeters()
+    {
+        float roadWidth = GetRoadWidthMeters();
+        return roadWidth > 0f ? roadWidth / GetLaneCount() : laneWidth;
     }
 
     public int GetSelectedLaneIndex()
@@ -1525,9 +1556,11 @@ public class GroundTruthReporter : MonoBehaviour
         {
             return 0.0f;
         }
-        float laneOffset = roadWidth * 0.25f;
-        float sign = laneIndex <= 0 ? -1f : 1f;
-        return laneOffset * sign;
+        // (i − (N−1)/2)·laneWidth, +right. N = 2: ±roadWidth/4 — numerically the legacy two-valued form.
+        int n = GetLaneCount();
+        float lw = roadWidth / n;
+        int i = Mathf.Clamp(laneIndex, 0, n - 1);
+        return (i - (n - 1) * 0.5f) * lw;
     }
 
     public float GetCurrentLaneCenterOffsetMeters()

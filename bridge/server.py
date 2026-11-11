@@ -2450,6 +2450,8 @@ class VehicleState(BaseModel):
     groundTruthLaneCenterXAtCar: float = 0.0  # Selected lane center at the car's current position in vehicle frame
     groundTruthSelectedLaneIndex: int = 0
     groundTruthEgoLaneIndex: int = 0
+    groundTruthLaneCount: int = 0        # T-CAP-MULTILANE-HIGHWAY Phase 1 (2026-11-11): lanes of the road; 0 = pre-rebuild player
+    groundTruthLaneWidthM: float = 0.0   # lane width (m)
     groundTruthLaneSelectionSource: str = ""
     groundTruthLaneSelectionReason: str = ""
     groundTruthLaneSelectionMatchesEgo: bool = True
@@ -2569,6 +2571,7 @@ class VehicleState(BaseModel):
     radar_fwd_target_heading_delta_deg: float = 0.0
     radar_fwd_target_same_lane_confidence: float = -1.0
     radar_fwd_target_lane_offset_m: float = 0.0
+    radar_fwd_target_lane_index: int = -1   # lead actor's lane index (0 = left); -1 = none / authored by metre offset (Phase 1)
     radar_fwd_target_arc_distance_m: float = 0.0
     radar_fwd_association_eligible: float = 0.0
     radar_fwd_track_active: float = 0.0
@@ -2594,6 +2597,7 @@ class ControlCommand(BaseModel):
     emergency_stop: bool = False  # Emergency stop flag from AV stack
     sun_altitude_deg: float = -1.0  # Sun altitude (0=horizon, 90=overhead, -1=no change)
     sun_azimuth_deg: float = -1.0   # Sun azimuth (0=north, 90=east, -1=no change)
+    target_lane_index: int = -1     # T-CAP-MULTILANE-HIGHWAY Phase 2: the planner's target lane (0 = left); -1 = not set. Unity reads it; the radar follows it from Phase 3
 
 
 class GroundTruthMode(BaseModel):

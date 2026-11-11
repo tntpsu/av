@@ -4314,6 +4314,24 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                                 })
                 except Exception as _lcexc:  # report, never hide
                     logger.warning("lane_compliance detector failed: %r", _lcexc)
+                # Phase 2 (2026-11-11): the LaneModel reference must equal Unity's selected-lane cross-track while target == selected.
+                try:
+                    try:
+                        from tools.lane_compliance import lane_reference_identity as _lri
+                    except ImportError:  # pragma: no cover
+                        from lane_compliance import lane_reference_identity as _lri  # type: ignore
+                    _ri = _lri(f)
+                    if _ri.get("status") == "mismatch":
+                        for _fr in _ri["bad_frames"][:20]:
+                            issues.append({
+                                "frame": int(_fr), "type": "lane_reference_mismatch", "severity": "high",
+                                "description": (f"LaneModel reference differs from Unity's selected-lane cross-track (max |Δ| {_ri['max_abs_diff_m']:.3f} m over "
+                                                f"{_ri['n_bad']} frames) — a frame / sign / lane-index defect in av_stack/lane_model.py (T-CAP-MULTILANE-HIGHWAY Phase 2)."),
+                                "fields": {"max_abs_diff_m": float(_ri["max_abs_diff_m"]), "n_bad": int(_ri["n_bad"])},
+                                "root_cause": "lane_reference_identity_broken",
+                            })
+                except Exception as _lriexc:
+                    logger.warning("lane_reference_identity detector failed: %r", _lriexc)
 
             # ── Inter-frame extrapolation issues ────────────────────────────────
             if 'control/interframe_active' in f:

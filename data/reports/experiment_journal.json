@@ -1745,5 +1745,23 @@
     "files_changed": "['config/av_stack_config.yaml', 'config/exp_ab_budget_0_08.yaml', 'docs/*']",
     "superseded_by": null,
     "resolved_by": null
+  },
+  {
+    "date": "2026-11-11",
+    "target_metric": "T-CAP-MULTILANE-HIGHWAY Phases 1–2 — lanes first-class (YAML → Unity → recorder) + LaneModel owning the at-car reference for both writers; behaviour unchanged (identity)",
+    "target_track": "all lateral tracks + H2 / H9 (identity), no new scenario",
+    "approach": "Phase 0.5 replay: LaneModel rebuilt from recorded GT reproduces Unity's selected-lane cross-track to 0.000000 m on six goldens + three fresh files. Landed TrackConfig/TrackLoader lane keys (lanes, lane_width_m, ego_lane, actor lane), generalised GroundTruthReporter per-lane offsets, three Unity state fields, av_stack/lane_model.py, track_geometry.lane_layout, one orchestrator helper for both LMPC writers with kill-switch trajectory.lane_reference_source, six recorded fields, ControlCommand.target_lane_index to Unity, lint lane_reference_identity, analyze §29 line, PhilViz issue/triage/flag, tools/lane_model_replay.py, 33 tests.",
+    "fix_level": "ARCHITECTURE (a LaneModel owns the reference lane; kill-switched)",
+    "hypothesis": "Every existing recording and a fresh sweep score identically in both reference arms; the LaneCompliance layer appears at 100.",
+    "outcome": "CODE LANDED — Unity identity A/B pending (daytime 2026-11-11); base on unity_selected",
+    "outcome_status": "OPEN",
+    "metric_before": null,
+    "metric_after": null,
+    "root_cause_of_failure": null,
+    "root_cause_detail": "Offline identity exact. Base config left on unity_selected so the 02:00 nightly runs the legacy reference bit for bit while recording the new fields (LaneCompliance activates: target = ego lane). Phase G: overlay exp_ab_lane_reference_lane_model.yaml on 6 tracks + H2 + H9 vs base — every layer within ±0.05, lint identity PASS, H9 wrong_lane ≥ 95 %; then flip the base.",
+    "iterations_spent": 1,
+    "files_changed": "['unity/.../TrackConfig.cs','TrackLoader.cs','GroundTruthReporter.cs','CarController.cs','AVBridge.cs','TrackWaypointFollower.cs','LeadVehicle.cs','av_stack/lane_model.py','av_stack/track_geometry.py','av_stack/orchestrator.py','bridge/client.py','bridge/server.py','data/formats/data_format.py','data/recorder.py','config/av_stack_config.yaml','config/exp_ab_lane_reference_lane_model.yaml','tracks/scenarios/highway_h9_adjacent_lane_parallel_reject.yml','tools/lane_compliance.py','tools/lane_model_replay.py','tools/debug_visualizer/backend/{invariant_lint,issue_detector,triage_engine,layer_health}.py','tools/analyze/analyze_drive_overall.py','tests/*']",
+    "superseded_by": null,
+    "resolved_by": null
   }
 ]

@@ -1240,6 +1240,7 @@ class UnityBridgeClient:
         randomize_seed: int | None = None,
         sun_altitude_deg: float = -1.0,
         sun_azimuth_deg: float = -1.0,
+        target_lane_index: int = -1,   # T-CAP-MULTILANE-HIGHWAY Phase 2: the planner's target lane; -1 = not set
     ) -> dict:
         command = {
             "steering": float(steering),
@@ -1251,6 +1252,7 @@ class UnityBridgeClient:
             "randomize_request_id": int(randomize_request_id),
             "sun_altitude_deg": float(sun_altitude_deg),
             "sun_azimuth_deg": float(sun_azimuth_deg),
+            "target_lane_index": int(target_lane_index),
         }
         if randomize_seed is not None:
             command["randomize_seed"] = int(randomize_seed)
@@ -1354,6 +1356,7 @@ class UnityBridgeClient:
         randomize_seed: int | None = None,
         sun_altitude_deg: float = -1.0,
         sun_azimuth_deg: float = -1.0,
+        target_lane_index: int = -1,   # T-CAP-MULTILANE-HIGHWAY Phase 2: the planner's target lane; -1 = not set
     ) -> bool:
         """Enqueue a control command for fire-and-forget delivery to Unity.
 
@@ -1382,6 +1385,7 @@ class UnityBridgeClient:
             randomize_seed=randomize_seed,
             sun_altitude_deg=sun_altitude_deg,
             sun_azimuth_deg=sun_azimuth_deg,
+            target_lane_index=target_lane_index,
         )
         # Latest-wins: drain any unsent command, then enqueue the new one.
         try:

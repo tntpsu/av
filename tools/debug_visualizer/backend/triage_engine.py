@@ -278,6 +278,17 @@ PATTERNS = [
         "check": lambda m: bool(m.get("lane_compliance_breach", False)),
     },
     {
+        "id": "lane_reference_identity_broken",
+        "name": "LaneModel reference ≠ Unity selected-lane cross-track (target == selected)",
+        "severity": "safety",
+        "code_pointer": "av_stack/lane_model.py LaneModel.cross_track_to · av_stack/orchestrator.py _lane_reference_cross_track (both writers)",
+        "config_lever": "trajectory.lane_reference_source unity_selected (kill-switch) while the WRITER is fixed — never a controller gain",
+        "fix_hint": "The controller was steered to a reference that is not the selected lane's centre although the target lane IS the selected lane "
+                    "(lane_reference_max_abs_diff_m). The same Unity state produces both numbers; a difference is a lane-index / sign / lane-width "
+                    "defect in the LaneModel or the GT lane fields (lint lane_reference_identity). T-CAP-MULTILANE-HIGHWAY Phase 2.",
+        "check": lambda m: str(m.get("lane_reference_identity", "")) == "mismatch",
+    },
+    {
         "id": "ctrl_throttle_surge",
         "name": "Throttle surge (rate > limit >5% frames)",
         "severity": "comfort",
@@ -1316,6 +1327,14 @@ class TriageEngine:
             except Exception as _lane_err:
                 m["lane_compliance"] = {"status": f"error: {_lane_err!r}"[:120]}
                 m["lane_compliance_breach"] = False
+            try:
+                from tools.lane_compliance import lane_reference_identity as _lri
+                _ri = _lri(f)
+                m["lane_reference_identity"] = str(_ri.get("status", "absent"))
+                m["lane_reference_max_abs_diff_m"] = float(_ri.get("max_abs_diff_m", float("nan")))
+                m["lane_reference_sources"] = dict(_ri.get("source_counts", {}))
+            except Exception as _lriexc:
+                logger.debug("lane reference identity unavailable: %r", _lriexc)
 
             # Speed owner drift (T-SPEED-OWNER-CONSOLIDATION P2): only meaningful in unified_profile mode
             try:

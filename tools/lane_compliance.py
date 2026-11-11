@@ -56,6 +56,11 @@ F_RIGHT = "ground_truth/right_lane_line_x"
 F_GAP = "vehicle/radar_fwd_distance_m"
 F_LANE_COUNT = "ground_truth/lane_count"          # Phase 1
 F_LANE_WIDTH = "ground_truth/lane_width_m"        # Phase 1
+F_TARGET = "control/target_lane_index"             # Phase 2
+F_REF_SOURCE = "control/lane_reference_source"     # Phase 2: 'lane_model' | 'unity_selected' | ''
+F_REF_CT = "control/lane_reference_cross_track_m"  # Phase 2: the at-car reference handed to the controller (+right)
+F_RFO = "vehicle/road_frame_lateral_offset"
+LANE_REFERENCE_IDENTITY_TOL_M = 0.001              # lane_model reference == Unity's selected-lane cross-track while target == selected
 
 
 def _reg():
@@ -138,7 +143,8 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
         lane_width = float(np.nanmedian(_arr(f, F_LANE_WIDTH, n))) if F_LANE_WIDTH in f else lane_width_from_lines(left, right)
     if any(a is None for a in (t, v, sel_idx, ego_idx, sel_off, ct_sel)) or (scored and tgt is None):
         return {"status": "absent", "scored": False, "missing": ["length mismatch"]}
-    target = np.round(tgt).astype(int) if scored else np.round(ego_idx).astype(int)
+    # Phase 2 (2026-11-11): −1 = no LaneModel on that frame (pre-launch / missing GT) → the ego lane, never a clamp to lane 0.
+    target = (np.where(np.isfinite(tgt) & (tgt >= 0), np.round(tgt), np.round(ego_idx)).astype(int) if scored else np.round(ego_idx).astype(int))
     target_source = "control/target_lane_index" if scored else "ego lane (report-only)"
     half = lane_width / 2.0
     in_band = half - float(reg.EGO_HALF_WIDTH_M)
@@ -304,3 +310,28 @@ def main(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
+
+
+def lane_reference_identity(f) -> Dict:
+    """T-CAP-MULTILANE-HIGHWAY Phase 2 (2026-11-11): on frames where the controller's reference came from the LaneModel and the target lane
+    equals Unity's selected lane, `control/lane_reference_cross_track_m` must equal `ground_truth/selected_lane_cross_track_road_frame_at_car`
+    (both are road-frame offset − the same lane's centre offset). Returns {status, n_checked, n_bad, max_abs_diff_m, bad_frames, source_counts};
+    status 'absent' without the Phase 2 fields, 'no_lane_model_frames' when the source was never lane_model, else 'ok' / 'mismatch'."""
+    if F_REF_CT not in f or F_REF_SOURCE not in f or F_CT_SEL not in f:
+        return {"status": "absent", "n_checked": 0, "n_bad": 0, "max_abs_diff_m": float("nan"), "bad_frames": [], "source_counts": {}}
+    n = len(f[F_REF_CT])
+    ref = np.asarray(f[F_REF_CT][:n], dtype=float)
+    src = np.asarray([x.decode() if isinstance(x, bytes) else str(x) for x in f[F_REF_SOURCE][:n]])
+    sel_ct = _arr(f, F_CT_SEL, n)
+    tgt = _arr(f, F_TARGET, n); sel = _arr(f, F_SEL_IDX, n)
+    counts = {str(k): int(v) for k, v in zip(*np.unique(src, return_counts=True))}
+    m = (src == "lane_model") & np.isfinite(ref) & np.isfinite(sel_ct)
+    if tgt is not None and sel is not None:
+        m &= np.isfinite(tgt) & np.isfinite(sel) & (np.round(tgt) == np.round(sel))
+    if not m.any():
+        return {"status": "no_lane_model_frames", "n_checked": 0, "n_bad": 0, "max_abs_diff_m": float("nan"), "bad_frames": [], "source_counts": counts}
+    d = np.abs(ref - sel_ct)
+    bad = m & (d > LANE_REFERENCE_IDENTITY_TOL_M)
+    return {"status": "ok" if not bad.any() else "mismatch", "n_checked": int(m.sum()), "n_bad": int(bad.sum()),
+            "max_abs_diff_m": float(np.nanmax(d[m])), "bad_frames": [int(i) for i in np.where(bad)[0][:50]], "source_counts": counts}
+

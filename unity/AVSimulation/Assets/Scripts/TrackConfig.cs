@@ -17,6 +17,7 @@ public class LeadVehicleConfig
     public float brakeToSpeedMps = 5.0f;     // hard_brake: target speed after braking
     public float stopGoPeriodS = 10.0f;      // stop_go: period of full stop→go cycle (s)
     public float stopGoTopSpeedMps = 20.0f;  // stop_go: top speed in cycle
+    public int laneIndex = -1;               // lane index (0 = left); -1 = unset → laneOffsetM is authored (T-CAP-MULTILANE-HIGHWAY Phase 1, 2026-11-11)
     public float laneOffsetM = 0.0f;         // lateral offset from centerline (m); positive = right lane
                                              // Use roadWidth/4 for right lane of a 2-lane road.
 }
@@ -27,6 +28,10 @@ public class TrackConfig
     public string name = "track";
     public string template = "";
     public float roadWidth = 7.2f;
+    // Lane layout (T-CAP-MULTILANE-HIGHWAY Phase 1, 2026-11-11): 0 / −1 = derive as before (2 lanes of roadWidth/2, ego right).
+    public int lanes = 0;
+    public float laneWidthM = 0f;
+    public int egoLane = -1;                 // 0 = left … lanes−1 = right; −1 = GroundTruthReporter.startInRightLane
     public float laneLineWidth = 0.2f;
     public float sampleSpacing = 1f;
     public bool loop = true;

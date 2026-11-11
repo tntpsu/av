@@ -31,6 +31,7 @@ public class TrackWaypointFollower : MonoBehaviour
     [Tooltip("Lateral offset from centerline (m). Positive = right lane. " +
              "Use roadWidth/4 for the right lane of a 2-lane road.")]
     public float laneOffsetM = 0.0f;
+    public int laneIndex = -1;   // lane index of this actor (Phase 1); −1 = authored by metre offset only
 
     [Tooltip("Vertical offset above track surface (m). Match this to the ego car's " +
              "effective ride height so the camera perspective is consistent between GT and AV runs. " +

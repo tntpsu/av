@@ -2796,6 +2796,21 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
     print("29. LANE COMPLIANCE (report-only until control/target_lane_index exists)")
     print("-" * 80)
     print(_lc_fmt(_lane))
+    # Phase 2 (2026-11-11): which reference the controller steered to, and the identity against Unity's selected-lane field.
+    try:
+        from tools.lane_compliance import lane_reference_identity as _lri
+        with h5py.File(recording_path, 'r') as _lf:
+            _ri = _lri(_lf)
+            _lc_n = int(np.nanmax(_lf['ground_truth/lane_count'][:])) if 'ground_truth/lane_count' in _lf else 0
+            _lc_w = float(np.nanmedian(_lf['ground_truth/lane_width_m'][:])) if 'ground_truth/lane_width_m' in _lf else float('nan')
+            _tgt = _lf['control/target_lane_index'][:] if 'control/target_lane_index' in _lf else None
+        if _ri["status"] != "absent":
+            _tgt_s = f"target lane {int(np.nanmedian(_tgt[_tgt >= 0])) if _tgt is not None and (_tgt >= 0).any() else '-'}"
+            print(f"   Lane reference: sources {_ri['source_counts']}  {_tgt_s}  lane_count {_lc_n or 'pre-rebuild'} width {_lc_w:.2f} m  "
+                  f"identity vs Unity selected-lane: {_ri['status']} (n {_ri['n_checked']}, max |Δ| {_ri['max_abs_diff_m']:.5f} m)"
+                  + ("  ← FAIL (lint lane_reference_identity)" if _ri["status"] == "mismatch" else ""))
+    except Exception as _lre:
+        print(f"   Lane reference: unavailable ({_lre!r})")
     if isinstance(_lane, dict) and _lane.get("status") == "ok":
         for _c in _lane.get("lane_changes", [])[:8]:
             print(f"      change @ {_c['t_s']:.1f}s lane {_c['from']} → {_c['to']}: {_c['outcome']}" + (f" in {_c['completion_s']:.1f}s" if _c.get('completion_s') is not None else ""))
