@@ -87,3 +87,14 @@ def test_grade_lateral_flat_focus_json(philviz_client) -> None:
     assert data is not None
     assert "error" not in data
     assert "flat_high_lateral_ranges" in data
+
+
+def test_every_response_serialises_non_finite_as_null(philviz_client) -> None:
+    """2026-11-11: the app's JSON provider replaces NaN / Inf with null on EVERY route. Python's json emits the bare token `NaN`,
+    which the browser's JSON.parse rejects — the Summary tab died on any recording whose summary carried one."""
+    import json
+    import tools.debug_visualizer.server as srv
+    with srv.app.app_context():
+        payload = srv.jsonify({"a": float("nan"), "b": [1.0, float("inf"), {"c": np.float32("nan")}], "d": 0.5}).get_data(as_text=True)
+    assert "NaN" not in payload and "Infinity" not in payload
+    assert json.loads(payload) == {"a": None, "b": [1.0, None, {"c": None}], "d": 0.5}

@@ -855,7 +855,10 @@ class Visualizer {
                 this.currentRecordingMeta = null;
             }
             this.updateRecordingMetaBadges();
-            await this.loadTrackCurveWindows('s_loop');
+            // The curve-window expectation follows the RECORDING's track (2026-11-11): the bottom bar used to read
+            // "s_loop: STRAIGHT -> next C1" on every file whatever track it was.
+            const prov = this.currentRecordingMeta?.metadata?.recording_provenance;
+            await this.loadTrackCurveWindows(String(prov?.track_id || this.expectedTrackKey));
             await this.loadDistanceFromStartSeries();
             await this.loadRightLaneCenterBaseline();
             this.topdownAvailable = Boolean(this.currentRecordingMeta?.topdown_available ?? true);

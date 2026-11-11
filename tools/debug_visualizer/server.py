@@ -6,6 +6,7 @@ Converts HDF5 recordings to JSON and serves camera frames.
 import h5py
 import numpy as np
 from flask import Flask, jsonify, send_from_directory, request
+from flask.json.provider import DefaultJSONProvider
 from flask_cors import CORS
 from pathlib import Path
 import base64
@@ -49,6 +50,18 @@ SCORED_LATERAL_SIGNAL = "derived/lateral_error_scored_m"  # lateral error in the
 AT_CAR_LATERAL_SIGNAL = "derived/lateral_error_at_car_m"  # Unity road-frame cross-track at the car (+right)
 
 app = Flask(__name__)
+
+
+class _FiniteJSONProvider(DefaultJSONProvider):
+    """Every response replaces NaN / Inf with null before serialisation (2026-11-11): Python's json emits the bare token
+    `NaN`, which the browser's JSON.parse rejects — the Summary tab died on any recording whose summary carried a NaN
+    (lateral_accel_p95_mps2 on a straight-only run, min_lead_gap_m without a lead). One provider, every route."""
+
+    def dumps(self, obj, **kwargs):
+        return super().dumps(sanitize_non_finite_for_json(obj), **kwargs)
+
+
+app.json = _FiniteJSONProvider(app)
 CORS(app)  # Enable CORS for local development
 logging.getLogger("werkzeug").setLevel(logging.ERROR)
 app.logger.setLevel(logging.ERROR)

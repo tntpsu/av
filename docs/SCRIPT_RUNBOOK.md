@@ -481,6 +481,11 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
 
 ### `tools/debug_visualizer/server.py` — Skills + Tracks + Configs + Sites APIs (added 2026-05-02)
 
+**JSON contract (2026-11-11):** every response goes through `_FiniteJSONProvider` — NaN / Inf become `null` before serialisation
+(Python's `json` emits the bare token `NaN`, which the browser's `JSON.parse` rejects; the Summary tab died on any recording whose
+summary carried one, e.g. `lateral_accel_p95_mps2` on a run without a scored arc). The front end's curve-window expectation
+(bottom bar "Expected:") follows the recording's `recording_provenance.track_id` since the same day — it used to be pinned to `s_loop`.
+
 The PhilViz Flask server gained these endpoints to power the Skills page UI:
 - `GET /api/skills/list` — discover slash commands from `.claude/commands/*.md`
 - `POST /api/skills/run` — spawn `claude -p` with the chosen skill (returns `job_id`)
