@@ -174,6 +174,8 @@ public class GroundTruthReporter : MonoBehaviour
             if (roadGenerator != null)
             {
                 useDynamicGroundTruth = true;
+                // The selected lane starts as the configured ego lane (N − 1 = the legacy right lane for two lanes).
+                currentLane = GetConfiguredEgoLaneIndex();
                 // Ensure dynamic tracks treat the center line as the left lane line by default,
                 // unless overridden by command-line flag.
                 if (!commandLineCenterLineAsLeftLane.HasValue)
@@ -196,7 +198,7 @@ public class GroundTruthReporter : MonoBehaviour
                         if (startInRightLane)
                         {
                             Vector3 roadRight = Vector3.Cross(Vector3.up, startDir).normalized;
-                            float laneOffset = roadGenerator.roadWidth * 0.25f;
+                            float laneOffset = GetLaneCount() == 2 ? roadGenerator.roadWidth * 0.25f : GetLaneCenterOffsetForLane(GetConfiguredEgoLaneIndex());
                             startPos += roadRight * laneOffset;
                         }
 
@@ -231,7 +233,7 @@ public class GroundTruthReporter : MonoBehaviour
                             Vector3 startPos = roadGenerator.GetOvalCenterPoint(0f);
                             Vector3 startDir = roadGenerator.GetOvalDirection(0f);
                             Vector3 roadRight = Vector3.Cross(Vector3.up, startDir).normalized;
-                            float laneOffset = roadGenerator.roadWidth * 0.25f;
+                            float laneOffset = GetLaneCount() == 2 ? roadGenerator.roadWidth * 0.25f : GetLaneCenterOffsetForLane(GetConfiguredEgoLaneIndex());
                             startPos += roadRight * laneOffset;
                             if (cachedCarRigidbody != null)
                             {
@@ -543,7 +545,7 @@ public class GroundTruthReporter : MonoBehaviour
             direction = roadGenerator.GetOvalDirection(t);
         }
         
-        Vector3 position = GetLaneCenterPosition(roadCenter, direction, roadGenerator.roadWidth, currentLane);
+        Vector3 position = GetLaneCenterPosition(roadCenter, direction, roadGenerator.roadWidth, currentLane, GetLaneCount());
         
         // Validate direction vector
         if (direction.sqrMagnitude < 0.01f)
@@ -566,13 +568,20 @@ public class GroundTruthReporter : MonoBehaviour
         Vector3 roadCenter,
         Vector3 roadDirection,
         float roadWidth,
-        int laneIndex
+        int laneIndex,
+        int laneCount = 2
     )
     {
         Vector3 roadRight = Vector3.Cross(Vector3.up, roadDirection).normalized;
-        float laneOffset = roadWidth * 0.25f;
-        float sign = laneIndex <= 0 ? -1f : 1f;
-        return roadCenter + roadRight * (laneOffset * sign);
+        int n = Mathf.Max(1, laneCount);
+        if (n == 2)
+        {
+            float laneOffset = roadWidth * 0.25f;      // legacy two-valued form, bit for bit
+            float sign = laneIndex <= 0 ? -1f : 1f;
+            return roadCenter + roadRight * (laneOffset * sign);
+        }
+        int i = Mathf.Clamp(laneIndex, 0, n - 1);
+        return roadCenter + roadRight * ((i - (n - 1) * 0.5f) * (roadWidth / n));
     }
 
     /// <summary>
@@ -877,12 +886,10 @@ public class GroundTruthReporter : MonoBehaviour
         Vector3 direction = roadGenerator.GetOvalDirection(t);
         Vector3 roadRight = Vector3.Cross(Vector3.up, direction).normalized;
         
-        // Compute left and right lane positions in world space
-        float halfWidth = roadGenerator.roadWidth * 0.5f;
-        Vector3 leftLaneWorld = useCenterLineAsLeftLane
-            ? roadCenter
-            : roadCenter - roadRight * halfWidth;
-        Vector3 rightLaneWorld = roadCenter + roadRight * halfWidth;
+        // Compute left and right lane positions in world space — the SELECTED lane's lines (any lane count)
+        var (leftLineOffset, rightLineOffset) = GetSelectedLaneLineOffsets();
+        Vector3 leftLaneWorld = roadCenter + roadRight * leftLineOffset;
+        Vector3 rightLaneWorld = roadCenter + roadRight * rightLineOffset;
         
         // Convert to vehicle coordinates (lateral offset)
         // Vehicle frame: car's forward = +Y, car's right = +X
@@ -1068,11 +1075,9 @@ public class GroundTruthReporter : MonoBehaviour
         
         // Calculate lane positions using camera's coordinate system
         // This ensures width is preserved when converting to vehicle coordinates
-        float halfWidth = roadGenerator.roadWidth * 0.5f;
-        Vector3 leftLaneWorld = useCenterLineAsLeftLane
-            ? roadCenterAtStraightAhead
-            : roadCenterAtStraightAhead - coordReferenceRight * halfWidth;
-        Vector3 rightLaneWorld = roadCenterAtStraightAhead + coordReferenceRight * halfWidth;
+        var (leftLineOffset, rightLineOffset) = GetSelectedLaneLineOffsets();   // the SELECTED lane's lines, any lane count
+        Vector3 leftLaneWorld = roadCenterAtStraightAhead + coordReferenceRight * leftLineOffset;
+        Vector3 rightLaneWorld = roadCenterAtStraightAhead + coordReferenceRight * rightLineOffset;
         
         // Convert to vehicle coordinates (lateral offset from camera, not car)
         // CRITICAL FIX: Use camera position for coordinate conversion to match perception
@@ -1110,11 +1115,14 @@ public class GroundTruthReporter : MonoBehaviour
         // between centerline and right edge.
         if (useCenterLineAsLeftLane)
         {
-            if (laneIndex <= 0)
-            {
-                return leftX - (laneWidth * 0.5f);
-            }
-            return (leftX + rightX) * 0.5f;
+            // The line pair is the SELECTED lane's; lane i sits (i − selected) lane widths from its midpoint (any lane count).
+            // N = 2, selected 1: i = 0 → midpoint − width = leftX − width/2 (the legacy value), i = 1 → midpoint.
+            int i = NormalizeLaneIndex(laneIndex);
+            int sel = GetSelectedLaneIndex();
+            float mid = (leftX + rightX) * 0.5f;
+            if (i == sel) return mid;
+            if (i == sel - 1) return leftX - (laneWidth * 0.5f);
+            return mid + (i - sel) * laneWidth;
         }
 
         // Otherwise, left/right are road edges (two lanes).
@@ -1141,11 +1149,14 @@ public class GroundTruthReporter : MonoBehaviour
 
         if (useCenterLineAsLeftLane)
         {
-            if (laneIndex <= 0)
-            {
-                return leftX - (laneWidth * 0.5f);
-            }
-            return (leftX + rightX) * 0.5f;
+            // The line pair is the SELECTED lane's; lane i sits (i − selected) lane widths from its midpoint (any lane count).
+            // N = 2, selected 1: i = 0 → midpoint − width = leftX − width/2 (the legacy value), i = 1 → midpoint.
+            int i = NormalizeLaneIndex(laneIndex);
+            int sel = GetSelectedLaneIndex();
+            float mid = (leftX + rightX) * 0.5f;
+            if (i == sel) return mid;
+            if (i == sel - 1) return leftX - (laneWidth * 0.5f);
+            return mid + (i - sel) * laneWidth;
         }
 
         float roadCenter = (leftX + rightX) * 0.5f;
@@ -1275,7 +1286,8 @@ public class GroundTruthReporter : MonoBehaviour
                 roadCenter,
                 roadDirection.normalized,
                 roadGenerator.roadWidth,
-                currentLane
+                currentLane,
+                GetLaneCount()
             );
             Vector3 toLaneCenter = laneCenterPoint - carPos;
 
@@ -1335,7 +1347,8 @@ public class GroundTruthReporter : MonoBehaviour
                 roadCenter,
                 roadDirection.normalized,
                 roadGenerator.roadWidth,
-                currentLane
+                currentLane,
+                GetLaneCount()
             );
             samples[3 * i] = laneCenterPoint.x;
             samples[3 * i + 1] = laneCenterPoint.y;
@@ -1547,6 +1560,23 @@ public class GroundTruthReporter : MonoBehaviour
             return roadGenerator.roadWidth;
         }
         return laneWidth;
+    }
+
+    /// <summary>
+    /// The SELECTED lane's left/right line offsets from the road centre (+right), for any lane count
+    /// (T-CAP-MULTILANE-HIGHWAY Phase 1, 2026-11-11). Legacy two-lane: the centre line (0) and the right edge (+roadWidth/2);
+    /// the general form centre(selected) ∓ laneWidth/2 evaluates to exactly those two floats for N = 2, lane 1.
+    /// </summary>
+    public (float leftOffset, float rightOffset) GetSelectedLaneLineOffsets()
+    {
+        float halfRoad = roadGenerator != null ? roadGenerator.roadWidth * 0.5f : 0f;
+        if (!useCenterLineAsLeftLane)
+        {
+            return (-halfRoad, halfRoad);   // legacy single-lane-pair road: the two edges
+        }
+        float c = GetLaneCenterOffsetForLane(currentLane);
+        float halfLane = GetLaneWidthMeters() * 0.5f;
+        return (c - halfLane, c + halfLane);
     }
 
     public float GetLaneCenterOffsetForLane(int laneIndex)

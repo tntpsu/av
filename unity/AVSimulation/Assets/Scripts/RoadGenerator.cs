@@ -509,8 +509,25 @@ public class RoadGenerator : MonoBehaviour
             rightLaneLineObject = CreateLaneLineFromPath("RightEdgeLine", roadWidth * 0.5f, whiteLaneMaterial);
             generatedObjects.Add(rightLaneLineObject);
 
-            centerLeftLineObject = CreateDashedLaneLineFromPath("CenterLine", 0f, yellowLaneMaterial);
-            generatedObjects.Add(centerLeftLineObject);
+            int lanes = activeTrackConfig != null ? Mathf.Max(1, activeTrackConfig.lanes) : 2;
+            if (lanes == 2)
+            {
+                centerLeftLineObject = CreateDashedLaneLineFromPath("CenterLine", 0f, yellowLaneMaterial);
+                generatedObjects.Add(centerLeftLineObject);
+            }
+            else
+            {
+                // N lanes: N − 1 white dashed dividers at the internal lane boundaries (one-way carriageway)
+                // (T-CAP-MULTILANE-HIGHWAY Phase 1, 2026-11-11). A two-lane road keeps the legacy yellow centre line.
+                float laneWidthM = roadWidth / lanes;
+                for (int k = 1; k < lanes; k++)
+                {
+                    float offset = (k - lanes * 0.5f) * laneWidthM;
+                    GameObject divider = CreateDashedLaneLineFromPath($"LaneDivider{k}", offset, whiteLaneMaterial);
+                    generatedObjects.Add(divider);
+                    if (k == 1) centerLeftLineObject = divider;
+                }
+            }
             centerRightLineObject = null;
             return;
         }

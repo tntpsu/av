@@ -461,6 +461,17 @@ class TestLaneLayout:
         assert lv.get("lane") == 0 and "lane_offset_m" not in lv
         assert actor_lane_offset_m(lv, lane_layout(cfg)) == pytest.approx(-1.8)
 
+    def test_three_lane_highway_declares_its_layout(self):
+        """tracks/highway_3lane.yml (Phase 1 worked example): 3 × 3.6 m on a 10.8 m carriageway, ego in the right lane (index 2);
+        lane centres −3.6 / 0 / +3.6 and dividers at ±1.8 — what RoadGenerator draws and GroundTruthReporter reports."""
+        from av_stack.lane_model import lane_center_offset
+        from av_stack.track_geometry import lane_layout
+        cfg = load_track("highway_3lane")
+        L = lane_layout(cfg)
+        assert (L.lanes, L.lane_width_m, L.ego_lane) == (3, pytest.approx(3.6), 2)
+        assert float(cfg["road_width"]) == pytest.approx(L.lanes * L.lane_width_m)
+        assert [lane_center_offset(i, L.lanes, L.lane_width_m) for i in range(3)] == pytest.approx([-3.6, 0.0, 3.6])
+
     def test_every_track_derives_the_legacy_two_lane_layout(self):
         from av_stack.track_geometry import lane_layout
         for name in ALL_TRACKS:
