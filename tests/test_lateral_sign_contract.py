@@ -128,6 +128,7 @@ class UnityFramePlant:
     gain: float = ACTUATOR_GAIN
     tau_s: float = ACTUATOR_TAU_S
     delay_frames: int = PIPELINE_DELAY_FRAMES
+    ref_x_offset_m: float = 0.0                # 2026-11-11: a PERCEPTION error on the trajectory's reference point only (GT fields stay truthful)
     pos: np.ndarray = field(default_factory=lambda: np.zeros(2))
     theta: float = 0.0                         # CCW heading, world frame
     wheel_rad: float = 0.0                     # signed in Unity's command sense (+ right)
@@ -155,7 +156,7 @@ class UnityFramePlant:
         dists = np.arange(0.0, 62.0, 2.0)
         kappas = np.array([self.path.curvature_at(s_car + d) for d in dists])
         reference_point = {
-            'x': centre_at_look_right,
+            'x': centre_at_look_right + self.ref_x_offset_m,
             'y': GT_LOOKAHEAD_M,
             'heading': float(-(th_look - self.theta)),                      # path heading in vehicle frame, + right
             'velocity': self.speed,
@@ -266,6 +267,33 @@ def run_closed_loop(kappa: float, speed: float, n_frames: int = 400, d0_right: f
         regime.append(int(out.get('regime', -9))); e_lat.append(float(out.get('mpc_e_lat', np.nan)))
         plant.step(cmd)
     return {'d': np.array(d), 'u': np.array(u), 'regime': np.array(regime), 'e_lat': np.array(e_lat)}
+
+
+def run_launch(cfg: Optional[dict] = None, ref_x_offset_m: float = 0.0, v0: float = 0.3, v1: float = 4.5, ramp_s: float = 3.0,
+               n_frames: int = 160) -> Dict[str, np.ndarray]:
+    """A launch on a straight: the plant's speed ramps v0 → v1 over ramp_s so the regime selector walks LMPC → Stanley (< 2 m/s) → LMPC
+    (> 2.5 m/s) with its hold and crossfade windows, while the trajectory's reference point carries a perception error of
+    ref_x_offset_m (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE, 2026-11-11). Returns d (+right), u, regime, blend weight."""
+    cfg = cfg or _production_cfg()
+    vc = VehicleController(full_config=cfg)
+    vc.longitudinal_controller.max_speed = TRACK_SPEED_LIMIT_MPS
+    plant = UnityFramePlant(Path(0.0), v0, gain=_plant_gain_for(cfg, None), ref_x_offset_m=ref_x_offset_m)
+    d, u, regime, w = [], [], [], []
+    for i in range(n_frames):
+        plant.speed = v0 + (v1 - v0) * min(1.0, i * FRAME_DT / ramp_s)
+        state, ref = plant.observe()
+        out = vc.compute_control(state, ref, return_metadata=True)
+        cmd = float(out['steering'])
+        d.append(ref['gt_cross_track_road_frame_at_car_m']); u.append(cmd)
+        regime.append(int(out.get('regime', -9))); w.append(float(out.get('regime_blend_weight', 1.0)))
+        plant.step(cmd)
+    return {'d': np.array(d), 'u': np.array(u), 'regime': np.array(regime), 'w': np.array(w)}
+
+
+def _blend_partner_cfg(mode: str) -> dict:
+    cfg = _production_cfg()
+    cfg['control']['regime']['transition_blend_partner'] = mode
+    return cfg
 
 
 def _arc_frames(speed: float, straight_m: float = 40.0, settle_s: float = 6.0) -> slice:
@@ -821,3 +849,32 @@ class TestOneReferenceTwoWriters:
         one = run_closed_loop_interframe(+0.010, 8.8, n_camera=200, cfg=cfg, noise=False, writers=1)
         d2 = float(np.mean(two['d'][120:])); d1 = float(np.mean(one['d'][120:]))
         assert d1 < d2 - 0.03, (d1, d2)                                  # camera-only is further left (inside the left arc)
+
+
+class TestLaunchHandOff:
+    """T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE (2026-11-11): a regime crossfade blends from the OUTGOING controller's command. With the
+    perception reference 3 m right (highway_3lane: the CV fallback's mis-paired dividers) the Pure Pursuit pipeline sits at its clip; the
+    legacy partner (`pp_pipeline`) injects it into both launch windows (Unity: 1.06 m at 4 s), `stanley_law` does not."""
+
+    def test_launch_walks_through_both_windows(self):
+        r = run_launch(_blend_partner_cfg('stanley_law'), ref_x_offset_m=0.0)
+        regs = [int(x) for x in r['regime']]
+        assert -1 in regs and regs[-1] == 1, set(regs)                     # Stanley at low speed, LMPC once the ramp passes 2.5 m/s
+        assert np.sum(r['w'] < 1.0) >= 10                                  # at least one crossfade window seen
+
+    def test_legacy_partner_injects_the_perception_reference(self):
+        r = run_launch(_blend_partner_cfg('pp_pipeline'), ref_x_offset_m=3.0)
+        assert np.max(np.abs(r['d'][: int(4.0 / FRAME_DT)])) >= 0.15, np.max(np.abs(r['d']))
+        win = r['w'] < 1.0
+        assert np.max(np.abs(r['u'][win])) >= 0.2
+
+    def test_stanley_law_partner_ignores_the_perception_reference(self):
+        r = run_launch(_blend_partner_cfg('stanley_law'), ref_x_offset_m=3.0)
+        assert np.max(np.abs(r['d'])) <= 0.05, np.max(np.abs(r['d']))
+        win = r['w'] < 1.0
+        assert np.max(np.abs(r['u'][win])) <= 0.05
+
+    def test_agreeing_perception_makes_the_arms_identical(self):
+        a = run_launch(_blend_partner_cfg('pp_pipeline'), ref_x_offset_m=0.0)
+        b = run_launch(_blend_partner_cfg('stanley_law'), ref_x_offset_m=0.0)
+        assert np.max(np.abs(a['u'] - b['u'])) < 2e-3 and np.max(np.abs(a['d'] - b['d'])) < 2e-3

@@ -480,6 +480,13 @@ control:
     # Tight-curve routing (2026-10-15): Stanley takes PP's slot at map κ ≥ mpc_max_map_curvature while v ≤ cap.
     stanley_tight_curve_routing: true   # PROMOTED 2026-10-16: Stanley takes PP's κ≥0.015 slot
     stanley_tight_curve_max_speed_mps: 20.0   # PROMOTED 2026-10-16: all speeds (9.0 created an LMPC→PP→Stanley corner-entry handoff on mixed)
+    # Regime crossfade partner (2026-11-11, T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE): every LMPC↔Stanley transition used to blend
+    # (1 − w)·PP_live + w·incoming, PP's live command being the perception reference point — on highway_3lane the CV fallback put that
+    # point 3.1 m right (PP at its 0.70 clip) and both launch transitions injected it (1.06 m at 4 s). `stanley_law` blends from the LIVE
+    # GT-based Stanley law (the outgoing controller in a Stanley→X window, the incoming in an X→Stanley one — the legacy partner's
+    # behaviour whenever perception agreed with GT, harness hand-off 0.50 m both; a frozen hold 0.79 / the previous command 0.64 were
+    # rejected: a replayed command cannot see the state turning); the inter-frame writer applies the same blend; `pp_pipeline` = legacy.
+    transition_blend_partner: stanley_law   # stanley_law | pp_pipeline (kill-switch, overlay config/exp_ab_blend_partner_pp.yaml)
     # LMPC → NMPC upshift thresholds (Step 5)
     lmpc_max_speed_mps: 20.0           # above this + upshift_hysteresis → NONLINEAR_MPC
     lmpc_max_heading_error_rad: 0.25   # large heading error → NONLINEAR_MPC (LMPC linearisation breaks)

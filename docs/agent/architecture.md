@@ -678,6 +678,32 @@ reference while the LMPC follows the lane model — 1.06 m at 4 s, recovered by 
 PERCEPTION-REFERENCE). The two-lane tracks never showed it because perception and GT agree there. Perception is report-only on multi-lane tracks
 until the segmentation retraining (T-PERC-MULTILANE-CV-FALLBACK).
 
+## Regime transition — the crossfade partner is the live Stanley law (2026-11-11, T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE)
+
+`VehicleController.compute_control` runs the Pure Pursuit pipeline first (its reference is the trajectory's reference point — the perception
+lane centre at the lookahead), then the regime selector picks LMPC / Stanley / NMPC / PP and, while `regime_blend_weight` w < 1, the command is
+`(1 − w)·partner + w·incoming`. Until 2026-11-11 the partner was PP's live command in every branch (only the PP-return path used the previous
+command), so every LMPC↔Stanley hand-off carried PP's opinion; on two-lane roads perception agrees with the ground truth and the injection was
+≤ 0.004, on `highway_3lane` the CV fallback mis-paired the dashed dividers (one 7 m "lane", reference point +3.1 m), PP sat at its 0.70 clip and
+the two launch windows (LMPC→Stanley at 0.8 s, Stanley→LMPC at 2.3 s) crossfaded from it: 1.06 m at 4 s, heading 11°, recovered by 15 s.
+**Now** (`control.regime.transition_blend_partner: stanley_law`): the partner is the LIVE GT-based Stanley law evaluated on this frame's state
+(`_stanley_command()`, the same method the Stanley regime runs — cross-track at the car, path-tangent heading, map-horizon FF, Unity's max
+steer at speed). In a Stanley→X window that is the outgoing controller itself (true bumpless transfer); in an X→Stanley window it is the
+incoming one and the window collapses to Stanley at once — which is what the legacy PP partner amounted to whenever perception agreed with the
+ground truth. Every blend site (LMPC, Stanley, NMPC, PP-return) and the inter-frame writer in `compute_interframe_steering` use it; without a
+GT cross-track the partner falls back to the previous frame's command (`previous_cmd`). `pp_pipeline` is the kill-switch (legacy arithmetic
+bit for bit; overlay `config/exp_ab_blend_partner_pp.yaml`). **Two variants were rejected on the harness** (LMPC→Stanley hand-off mid-correction
+from a 0.5 m offset, `TestCrossTrackSignInTheClosedLoop`): the outgoing command frozen for the window overshot to 0.79 m and the previous command
+replayed (the 2.9.1 recursive form) to 0.64 m, against 0.50 for legacy PP and for stanley_law — a replayed command cannot see the state turning;
+the partner must be live and read the trusted reference. Recorded per frame: `control/regime_blend_partner_cmd`, `control/regime_blend_partner_source`,
+`control/regime_blend_incoming_cmd`; `tools/regime_transitions.py` lists every window (outgoing / partner / incoming / sent — on pre-field files
+the partner is estimated from the PP pipeline's final command); lint `regime_transition_partner` WARNs when |partner − outgoing| > 0.05 inside a
+window; analyze §25 prints the windows; PhilViz issue `regime_transition_injection`, triage `regime_blend_partner_mismatch`, layer-health flag.
+Harness: `run_launch()` in `tests/test_lateral_sign_contract.py` (speed ramp through both windows with a perception offset on the reference
+point only) — legacy 1.14 m at 4.5 s, stanley_law 0.000, agreeing perception identical. **Mixed's known defect** (filed, not the partner): the
+regime guard uses max(at-car, preview) curvature and the preview reads the R60 arc ~100 m early, so Stanley takes over at 46.4 s on a 12 m/s
+straight and oscillates ±0.15–0.2 m until the arc at 54 s on every arm (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY).
+
 ## Longitudinal actuator contract — Unity brake is a deceleration request (2026-11-04, T-ACC-BRAKE-ACTUATOR-SATURATION)
 
 **Contract.** `brakeInput ∈ [0, 1]` from the longitudinal controller is a deceleration request: Unity applies

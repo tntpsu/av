@@ -4333,6 +4333,27 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                 except Exception as _lriexc:
                     logger.warning("lane_reference_identity detector failed: %r", _lriexc)
 
+            # Regime crossfade partner (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE, 2026-11-11): a window whose partner is not the outgoing command.
+            try:
+                try:
+                    from tools.regime_transitions import transition_windows as _rtw, INJECTION_WARN_CMD as _rt_thr
+                except ImportError:  # pragma: no cover
+                    from regime_transitions import transition_windows as _rtw, INJECTION_WARN_CMD as _rt_thr  # type: ignore
+                _rt = _rtw(f)
+                if _rt.get("status") == "injection":
+                    for _wd in _rt["windows"]:
+                        if _wd.get("partner_max_dev", 0.0) > _rt_thr:
+                            issues.append({
+                                "frame": int(_wd["start"]), "type": "regime_transition_injection", "severity": "high",
+                                "description": (f"Regime crossfade {_wd['from_name']}→{_wd['to_name']} blended from {_wd['source']} at {_wd['partner_mean']:+.3f} while the "
+                                                f"outgoing command was {_wd['outgoing_cmd']:+.3f} ({_wd['partner_max_dev']:.3f} from the nearest party) — a third controller's reference "
+                                                f"entered the hand-off (legacy pp_pipeline: PP live on the perception reference). Fix the partner, never a gain."),
+                                "fields": {"from": _wd["from"], "to": _wd["to"], "partner_max_dev": float(_wd["partner_max_dev"]), "n_frames": int(_wd["n"])},
+                                "root_cause": "regime_blend_partner_mismatch",
+                            })
+            except Exception as _rtexc:
+                logger.warning("regime_transition detector failed: %r", _rtexc)
+
             # ── Inter-frame extrapolation issues ────────────────────────────────
             if 'control/interframe_active' in f:
                 if_active_raw = np.array(f['control/interframe_active'][:num_frames], dtype=float)

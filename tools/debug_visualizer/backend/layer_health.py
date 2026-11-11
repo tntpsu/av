@@ -312,6 +312,22 @@ class LayerHealthAnalyzer:
                 flags.append("lane_reference_mismatch")
         except Exception:
             pass
+        # Regime crossfade partner (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE, 2026-11-11): frames inside a window whose partner ≠ outgoing.
+        try:
+            _rtm = getattr(self, "_regime_injection_mask", None)
+            if _rtm is None:
+                from tools.regime_transitions import transition_windows as _rtw, INJECTION_WARN_CMD as _rt_thr
+                _rt = _rtw(f)
+                _rtm = np.zeros(self._n_frames(f) if hasattr(self, "_n_frames") else len(f["control/steering"]), dtype=bool)
+                if _rt.get("status") == "injection":
+                    for _wd in _rt["windows"]:
+                        if _wd.get("partner_max_dev", 0.0) > _rt_thr:
+                            _rtm[_wd["start"]:_wd["end"] + 1] = True
+                self._regime_injection_mask = _rtm
+            if i < len(_rtm) and bool(_rtm[i]):
+                flags.append("regime_transition_injection")
+        except Exception:
+            pass
         # Tyre limit cycle (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08): |forward slip| > 0.3 at steady pedals. Flag only — the plant's.
         try:
             if "vehicle/wheel_forward_slip" in f:

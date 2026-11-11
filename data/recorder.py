@@ -2915,6 +2915,9 @@ class DataRecorder:
         self.h5_file.create_dataset("control/mpc_preview_ld_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/target_lane_index", shape=(0,), maxshape=max_shape, dtype=np.int8)
         self.h5_file.create_dataset("control/lane_reference_source", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8', length=16))
+        self.h5_file.create_dataset("control/regime_blend_partner_cmd", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/regime_blend_partner_source", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8', length=16))
+        self.h5_file.create_dataset("control/regime_blend_incoming_cmd", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/lane_reference_cross_track_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/interframe_steering_sent", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_steering_normalized", shape=(0,), maxshape=max_shape, dtype=np.float32)
@@ -7976,6 +7979,9 @@ class DataRecorder:
         mpc_preview_ld_m_list = []
         target_lane_index_list = []
         lane_reference_source_list = []
+        regime_blend_partner_cmd_list = []
+        regime_blend_partner_source_list = []
+        regime_blend_incoming_cmd_list = []
         lane_reference_cross_track_list = []
         interframe_steering_sent_list = []
         mpc_steering_normalized_list = []
@@ -9492,6 +9498,9 @@ class DataRecorder:
             mpc_preview_ld_m_list.append(float(getattr(cc, 'mpc_preview_ld_m', 0.0)))
             target_lane_index_list.append(int(getattr(cc, 'target_lane_index', -1)))
             lane_reference_source_list.append(str(getattr(cc, 'lane_reference_source', '') or ''))
+            regime_blend_partner_cmd_list.append(float(getattr(cc, 'regime_blend_partner_cmd', float('nan'))))
+            regime_blend_partner_source_list.append(str(getattr(cc, 'regime_blend_partner_source', '') or ''))
+            regime_blend_incoming_cmd_list.append(float(getattr(cc, 'regime_blend_incoming_cmd', float('nan'))))
             _lrc = getattr(cc, 'lane_reference_cross_track_m', float('nan')); lane_reference_cross_track_list.append(float(_lrc) if _lrc is not None else float('nan'))
             interframe_steering_sent_list.append(float(getattr(cc, 'interframe_steering_sent', float('nan'))))
             mpc_steering_normalized_list.append(float(getattr(cc, 'mpc_steering_normalized', 0.0)))
@@ -9895,6 +9904,7 @@ class DataRecorder:
                        "mpc_q_lat_effective",
                        "mpc_preview_ld_m",
                        "target_lane_index", "lane_reference_source", "lane_reference_cross_track_m",
+                       "regime_blend_partner_cmd", "regime_blend_partner_source", "regime_blend_incoming_cmd",
                        "interframe_steering_sent",
                        "mpc_steering_normalized",
                        "mpc_command_scale",
@@ -11186,6 +11196,9 @@ class DataRecorder:
             self.h5_file["control/mpc_preview_ld_m"][current_size:] = np.array(mpc_preview_ld_m_list, dtype=np.float32)
             self.h5_file["control/target_lane_index"][current_size:] = np.array(target_lane_index_list, dtype=np.int8)
             self.h5_file["control/lane_reference_source"][current_size:] = np.array(lane_reference_source_list, dtype=h5py.string_dtype(encoding='utf-8', length=16))
+            self.h5_file["control/regime_blend_partner_cmd"][current_size:] = regime_blend_partner_cmd_list
+            self.h5_file["control/regime_blend_partner_source"][current_size:] = np.array(regime_blend_partner_source_list, dtype=h5py.string_dtype(encoding='utf-8', length=16))
+            self.h5_file["control/regime_blend_incoming_cmd"][current_size:] = regime_blend_incoming_cmd_list
             self.h5_file["control/lane_reference_cross_track_m"][current_size:] = np.array(lane_reference_cross_track_list, dtype=np.float32)
             self.h5_file["control/interframe_steering_sent"][current_size:] = np.array(interframe_steering_sent_list, dtype=np.float32)
             self.h5_file["control/mpc_steering_normalized"][current_size:] = np.array(mpc_steering_normalized_list, dtype=np.float32)

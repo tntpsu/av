@@ -3256,6 +3256,13 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
                         _rmse = float(np.sqrt(np.mean(_e_lat[_combined] ** 2)))
                         _p50 = float(np.median(_e_lat[_combined]))
                         print(f"   {_name:10s}  {_seg_name:10s}  {_rmse:6.4f}m  {_p50:6.4f}m  {_cnt:7d}")
+                # Regime transitions (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE, 2026-11-11): what each crossfade blended FROM.
+                try:
+                    from tools.regime_transitions import transition_windows as _tw, format_windows as _fw
+                    for _ln in _fw(_tw(f)):
+                        print("   " + _ln)
+                except Exception as _twexc:
+                    print(f"   Regime transitions: unavailable ({_twexc!r})")
                 print()
     except Exception as _exc:
         print("25. PER-REGIME ERROR BREAKDOWN")

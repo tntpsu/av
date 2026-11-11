@@ -479,6 +479,16 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
 - **Storage:** in-process job dict, `MAX_BUFFER_LINES=5000` per job. No persistence across server restarts (acceptable for V1).
 - **Model (2026-09-25):** `claude -p --model claude-sonnet-5` (was `claude-sonnet-4-6`). Budget and wall-clock caps unchanged. Rationale: September's costly errors were judgement errors (H8 mis-gated twice on a rule already in memory; an 11-night 'classifier cluster' built without checking reject reasons; the `Proceed?` loop), which a stronger model addresses; cost is bounded by `--max-budget-usd`. Plan: watch two nights for budget-cap hits, then consider `claude-opus-5` for acc-sweep only (raise its cap to $15 if needed).
 
+### `tools/regime_transitions.py` — regime crossfade windows and their partner (added 2026-11-11)
+
+- **Use when:** a launch or a regime hand-off shows a steering step that neither party commanded (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE).
+  `python3 tools/regime_transitions.py <rec.h5>` lists every blend window (`regime_blend_weight` < 1): from/to regime, the OUTGOING command (the
+  frame before the window), the partner the crossfade blended from (`control/regime_blend_partner_cmd` / `_source`; on files before 2026-11-11 PM
+  the partner is estimated from the PP pipeline's final command), the incoming controller's own command and the command sent. Exit 1 when a window's
+  partner sits more than 0.05 from the outgoing command (a third controller's reference entered the hand-off — legacy `pp_pipeline` arm).
+- **Consumers:** lint `regime_transition_partner` (WARN-class), analyze §25 "Regime transitions", PhilViz issue `regime_transition_injection` /
+  triage `regime_blend_partner_mismatch` / layer-health flag — one helper, `transition_windows(f)`.
+
 ### `tools/debug_visualizer/server.py` — Skills + Tracks + Configs + Sites APIs (added 2026-05-02)
 
 **JSON contract (2026-11-11):** every response goes through `_FiniteJSONProvider` — NaN / Inf become `null` before serialisation

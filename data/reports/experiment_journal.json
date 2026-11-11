@@ -1781,5 +1781,23 @@
     "files_changed": "['unity/.../RoadGenerator.cs', 'GroundTruthReporter.cs', 'tracks/highway_3lane.yml', 'tests/test_track_coverage.py']",
     "superseded_by": null,
     "resolved_by": null
+  },
+  {
+    "date": "2026-11-11",
+    "target_metric": "T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE — highway_3lane launch |ct| 0–6 s (1.06 m → ≤ 0.05) with every two-lane track unchanged; the regime crossfade partner",
+    "target_track": "highway_3lane (primary), mixed_radius (the one at-speed transition), highway_65 / hill / s_loop / hairpin / sweeping / H2 (regression)",
+    "approach": "Phase 0 proved from the recorded fields that both launch windows blended (1 − w)·PP_live + w·incoming with PP at its 0.70 clip on the mis-paired perception reference. Fix: control.regime.transition_blend_partner stanley_law — the partner is the LIVE GT-based Stanley law (_stanley_command, one method for the regime and the partner); LMPC / Stanley / NMPC / PP-return / inter-frame writer all blend from it; pp_pipeline = legacy. Two variants rejected on the harness (LMPC→Stanley hand-off mid-correction from 0.5 m): outgoing command frozen 0.79 m, previous command replayed 0.64, legacy PP 0.50, stanley_law 0.50. Harness run_launch: legacy 1.14 m, stanley_law 0.000. Unity: outgoing_held chain 13 runs + stanley_law re-cert 8 runs, both regimes.",
+    "fix_level": "ARCHITECTURE (which signal a hand-off blends from; kill-switched)",
+    "hypothesis": "highway_3lane launch ≤ 0.05 m and Control / Trajectory ≥ 95; two-lane tracks identical within scatter (their partner mismatch was ≤ 0.004); mixed R60 entry within 0.03 m.",
+    "outcome": "highway_3lane launch 0.000 m / heading 0.0° in both regimes, Control 100, Trajectory 99.7, overall 93.5 → 97.41 / 97.42 / 97.41 (legacy control on the same player 93.77, 0.97 m, lint injection 0.766). Regression within scatter: highway 99.92, hill 99.70, s_loop 97.86, hairpin 97.71, sweeping 99.85, H2 99.91; lint 0 FAIL 0 WARN. Mixed 99.30 / 99.16 / 99.13 vs 99.27 / 99.43 (Traj 97.0–97.2 vs 97.4–97.8): the early preview hand-off parks Stanley at 12 m/s on a straight for 7 s where it oscillates ±0.15–0.2 m on both arms; the held partner seeds the first swing ~0.03 m larger (arc entry 0.240 vs 0.205). PROMOTED; the hand-off timing filed as T-REGIME-PREVIEW-HANDOFF-TOO-EARLY.",
+    "outcome_status": "SUCCESS",
+    "metric_before": "highway_3lane launch 1.06 m, overall 93.5",
+    "metric_after": "launch 0.000 m, overall 97.4 (×3, both regimes)",
+    "root_cause_of_failure": null,
+    "root_cause_detail": "design/signal-routing: the regime crossfade partner was a third controller (PP on the perception reference) in every LMPC↔Stanley branch; only the PP-return path used the outgoing command. Invisible on two-lane roads because perception agreed with GT. Second lesson: the partner must be LIVE — a held or replayed command cannot see the state turning (Smell 7 caught by the sign-contract suite, not by the Phase 0 recordings, whose launch windows had nothing happening).",
+    "iterations_spent": 1,
+    "files_changed": "['control/pid_controller.py (_stanley_command extracted, _regime_blend_partner)', 'control/regime_selector.py', 'config/av_stack_config.yaml', 'config/exp_ab_blend_partner_pp.yaml', 'data/formats/data_format.py', 'data/recorder.py', 'av_stack/orchestrator.py', 'tools/regime_transitions.py', 'tools/debug_visualizer/backend/{invariant_lint,issue_detector,triage_engine,layer_health}.py', 'tools/analyze/analyze_drive_overall.py', 'tests/test_lateral_sign_contract.py', 'tests/test_regime_blend_partner.py', 'tests/test_philviz_regime_transition_consumers.py']",
+    "superseded_by": null,
+    "resolved_by": null
   }
 ]

@@ -1,0 +1,6 @@
+# Kill-switch overlay — regime crossfades blend from the Pure Pursuit pipeline's LIVE command (the pre-2026-11-11 behaviour) instead of
+# the live GT-based Stanley law. Reproduces the highway_3lane launch swing (recording_20261111_125107: PP at +0.70 on the
+# mis-paired perception reference, both launch transitions crossfading from it). T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE.
+control:
+  regime:
+    transition_blend_partner: pp_pipeline

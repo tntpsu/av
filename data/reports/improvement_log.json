@@ -1073,5 +1073,21 @@
     "prevention": "The lint synthetic-snapshot fixture should be generated from the recorder allow-list (one source) so an ARM key missing from the snapshot fails the unit test, not the nightly.",
     "detection_method": "lint_recording_invariants on the first daytime run",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-11",
+    "commit_summary": "Regime crossfades blend from the LIVE GT-based Stanley law (transition_blend_partner stanley_law), inter-frame writer included; pp_pipeline = legacy",
+    "issue": "Every LMPC↔Stanley hand-off blended (1 − w)·PP_live + w·incoming with PP on the trajectory's perception reference point; on highway_3lane the CV fallback mis-paired the dashed dividers, PP sat at its 0.70 clip and both launch windows injected it: 1.06 m at 4 s, Control 88, Trajectory 92.",
+    "deduction_eliminated": "highway_3lane: Trajectory RMSE 7.8 + Control Straight Sign Mismatch 12 (93.5 → 97.4)",
+    "tracks_affected": [
+      "highway_3lane",
+      "any track where perception disagrees with the GT at a hand-off"
+    ],
+    "root_cause": "The 2.9.1 PP-return fix used the previous command for ONE direction; the other three branches kept PP as the blend partner. A third controller's reference in a hand-off is invisible while its reference agrees with the parties'.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "A crossfade partner must be a party to the switch AND live (recorded per frame, linted: regime_transition_partner); a held / replayed command doubled a mid-correction hand-off overshoot on the harness. On any new road / sensor condition, run tools/regime_transitions.py on the first recording. feedback_time_multiplexed_writers_one_reference instance 3.",
+    "detection_method": "first three-lane drive (recording 125107) + frame-level fit of the blend formula; harness run_launch reproduced 1.14 m",
+    "detection_delay_iterations": 0
   }
 ]

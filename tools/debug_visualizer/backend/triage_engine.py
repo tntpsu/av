@@ -289,6 +289,18 @@ PATTERNS = [
         "check": lambda m: str(m.get("lane_reference_identity", "")) == "mismatch",
     },
     {
+        "id": "regime_blend_partner_mismatch",
+        "name": "Regime crossfade blended from a third controller (partner ≠ outgoing command)",
+        "severity": "safety",
+        "code_pointer": "control/pid_controller.py VehicleController._regime_blend_partner (LMPC / Stanley / NMPC / PP-return blend sites, inter-frame writer)",
+        "config_lever": "control.regime.transition_blend_partner stanley_law (pp_pipeline = legacy kill-switch) — never a controller gain",
+        "fix_hint": "Inside a blend window the command was (1 − w)·partner + w·incoming with a partner that is not the outgoing controller's last "
+                    "command (regime_transition_max_injection). Legacy: the Pure Pursuit pipeline's live command on the perception reference point — "
+                    "on highway_3lane the CV fallback put it 3.1 m right and both launch transitions injected 0.70 (1.06 m at 4 s). "
+                    "T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE.",
+        "check": lambda m: str(m.get("regime_transition_status", "")) == "injection",
+    },
+    {
         "id": "ctrl_throttle_surge",
         "name": "Throttle surge (rate > limit >5% frames)",
         "severity": "comfort",
@@ -1335,6 +1347,16 @@ class TriageEngine:
                 m["lane_reference_sources"] = dict(_ri.get("source_counts", {}))
             except Exception as _lriexc:
                 logger.debug("lane reference identity unavailable: %r", _lriexc)
+
+            # Regime crossfade partner (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE, 2026-11-11)
+            try:
+                from tools.regime_transitions import transition_windows as _rtw
+                _rt = _rtw(f)
+                m["regime_transition_status"] = str(_rt.get("status", "absent"))
+                m["regime_transition_count"] = int(_rt.get("n_windows", 0))
+                m["regime_transition_max_injection"] = float(_rt.get("max_injection", float("nan")))
+            except Exception as _rtexc:
+                logger.debug("regime transitions unavailable: %r", _rtexc)
 
             # Speed owner drift (T-SPEED-OWNER-CONSOLIDATION P2): only meaningful in unified_profile mode
             try:

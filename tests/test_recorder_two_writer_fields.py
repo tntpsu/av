@@ -81,3 +81,18 @@ def test_lane_model_fields_round_trip(tmp_path: Path) -> None:
         assert [round(float(x), 2) for x in f["ground_truth/lane_width_m"][:]] == [0.0, 3.6]
         assert f["vehicle/radar_fwd_target_lane_index"][:].tolist() == [-1, 0]
 
+
+def test_regime_blend_partner_fields_round_trip(tmp_path: Path) -> None:
+    """T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE (2026-11-11): control/regime_blend_partner_cmd, regime_blend_partner_source,
+    regime_blend_incoming_cmd."""
+    import numpy as np
+    rec = DataRecorder(str(tmp_path), recording_name="blend_fields")
+    for i, (p, src, inc) in enumerate(((float('nan'), '', float('nan')), (-0.06, 'stanley_law', 0.12), (0.70, 'pp_pipeline', -0.01))):
+        cc = ControlCommand(timestamp=float(i), steering=0.0, throttle=0.0, brake=0.0, regime_blend_partner_cmd=p, regime_blend_partner_source=src, regime_blend_incoming_cmd=inc)
+        rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, control_command=cc))
+    rec.close()
+    with h5py.File(rec.output_file, "r") as f:
+        pc = f["control/regime_blend_partner_cmd"][:]; ic = f["control/regime_blend_incoming_cmd"][:]
+        assert np.isnan(pc[0]) and [round(float(x), 2) for x in pc[1:]] == [-0.06, 0.70]
+        assert np.isnan(ic[0]) and [round(float(x), 2) for x in ic[1:]] == [0.12, -0.01]
+        assert [x.decode() if isinstance(x, bytes) else str(x) for x in f["control/regime_blend_partner_source"][:]] == ['', 'stanley_law', 'pp_pipeline']

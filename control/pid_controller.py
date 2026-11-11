@@ -6402,6 +6402,8 @@ class VehicleController:
         self._last_steering_norm = 0.0
         self._last_mpc_steering = 0.0  # for MPC-aware rate limiter (2.8.3)
         self._last_regime_steering = 0.0  # for regime transition blend (2.9.1)
+        # 2026-11-11 (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE): which partner the regime crossfade blended from this frame.
+        self._blend_partner_source = 'none'  # 'stanley_law' | 'previous_cmd' | 'pp_pipeline' | 'none' — recorded per frame
         # Universal output jerk limiter — applied after ALL controllers (PP, MPC, NMPC)
         self._output_jerk_last_rate = 0.0
         _lat_cfg = self._full_config.get('control', {}).get('lateral', {})
@@ -6493,6 +6495,11 @@ class VehicleController:
             map_curvature_abs=_regime_map_curvature,
             mpc_fallback_active=mpc_fallback,
         )
+
+        # The crossfade partner for this frame (one rule for every transition; see _regime_blend_partner). `steering` here is the
+        # Pure Pursuit pipeline's command on the trajectory's reference point — the legacy partner.
+        _blend_partner = self._regime_blend_partner(regime, blend_weight, steering, current_state, reference_point, lateral_metadata)
+        _blend_incoming = float(steering)   # the incoming controller's own command; each branch overwrites it
 
         if regime == ControlRegime.LINEAR_MPC and self._mpc_controller is not None:
             # Use at-car ground-truth cross-track and heading when available,
@@ -6668,12 +6675,14 @@ class VehicleController:
                 # Solver failed — keep PP steering unchanged
                 pass
             elif blend_weight < 1.0:
-                # Smooth blend: (1-w)*PP + w*MPC
+                # Smooth blend: (1-w)*partner + w*MPC (partner = the live Stanley law, or PP live under the kill-switch)
                 mpc_steer = self._mpc_norm_to_command(mpc_result['steering_normalized'])
-                steering = (1.0 - blend_weight) * steering + blend_weight * mpc_steer
+                _blend_incoming = float(mpc_steer)
+                steering = (1.0 - blend_weight) * _blend_partner + blend_weight * mpc_steer
             else:
                 # Full MPC
                 steering = self._mpc_norm_to_command(mpc_result['steering_normalized'])
+                _blend_incoming = float(steering)
 
             # 2.8.3: MPC-aware frame-to-frame rate limiter.
             # Much looser than PP's limiter — MPC's QP already penalizes rate via
@@ -6962,9 +6971,11 @@ class VehicleController:
                 pass  # keep PP steering
             elif blend_weight < 1.0:
                 ctrl_steer = float(active_result['steering_normalized']) * self.lateral_controller.max_steering
-                steering = (1.0 - blend_weight) * steering + blend_weight * ctrl_steer
+                _blend_incoming = float(ctrl_steer)
+                steering = (1.0 - blend_weight) * _blend_partner + blend_weight * ctrl_steer
             else:
                 steering = float(active_result['steering_normalized']) * self.lateral_controller.max_steering
+                _blend_incoming = float(steering)
 
             # Safety rate limiter (same as LMPC)
             _mpc_cfg_rt = self._full_config.get('trajectory', {}).get('mpc', {})
@@ -7058,70 +7069,11 @@ class VehicleController:
             #   MPC negates it because its e_lat>0 = car RIGHT. Stanley uses same sign as ref_x:
             #   lat_error>0 → steer right. So we negate MPC's convention.
             # Fall back to ref_x if GT not available.
-            gt_cross_track = reference_point.get('gt_cross_track_m')
-            if gt_cross_track is not None:
-                # gt_cross_track > 0 → lane center RIGHT of car → car is LEFT → steer right.
-                # Stanley: lat_error > 0 → arctan2(k*lat_error, v) > 0 → steer right.
-                # Sign: use +gt_cross_track directly (NO negation — opposite of MPC convention).
-                # MPC negates because its e_lat>0 means car-is-RIGHT; Stanley's lat_error>0 means steer-right.
-                lat_err = float(gt_cross_track)
-                # 2026-10-15: the first-priority source 'road_frame_at_car' is the CAR's offset (+right) — the exact
-                # negative of the lane-centre convention assumed above (corr −1.000 vs lane_center_x_at_car over
-                # 993 frames). Without this flip Stanley's cross-track feedback is inverted on that source.
-                if (getattr(self.lateral_controller, 'stanley_cross_track_source_aware', False)
-                        and reference_point.get('gt_cross_track_source_code') == 'road_frame_at_car'):
-                    lat_err = -lat_err
-            else:
-                lat_err = float(lateral_metadata.get('lateral_error', 0.0))
-            # Always use PP-derived heading_error for heading term (same as internal Stanley formula).
-            hdg_err = float(lateral_metadata.get('heading_error', 0.0))
-            # 2026-10-15: PP's heading_error is the pursuit angle to the lookahead point — it CONTAINS cross-track
-            # (corr +0.59 with the car offset, −0.68 with the true heading error on s_loop). Classical Stanley needs
-            # the path-tangent heading error; the orchestrator's gt_heading_error_rad (headingDeltaDeg, + = car
-            # pointing right) is that. Stanley's term is steer-right-positive, so pointing right → negative.
-            if (getattr(self.lateral_controller, 'stanley_heading_source', 'pp_heading_to_ref') == 'gt_path_tangent'
-                    and reference_point.get('gt_heading_error_rad') is not None):
-                hdg_err = -float(reference_point['gt_heading_error_rad'])
-            speed_for_stanley = float(current_state.get('speed', 0.0))
-            # Curvature feedforward: signed path curvature at nearest map point.
-            # reference_point['curvature'] = curvature_primary_abs * curvature_sign (+1=left, -1=right).
-            stanley_curvature = reference_point.get('curvature')
-            # 2026-10-15: lag-preview FF. The at-car κ cannot anticipate an S-reversal; the plant answers ≈0.35 s late
-            # (actuator τ 0.25 s + 2 frames), ≈1.9 m at 5.3 m/s — the Phase 1b excursion (−0.85 m) sat exactly there.
-            # Evaluate κ at v·τ along the map horizon (same sign convention as 'curvature'; LMPC applies one sign to both).
-            # 2026-10-15 SIGN: reference_point['curvature'] is +RIGHT (sign from the reference heading; agrees 1.00 with
-            # groundTruthPathCurvature), while the map horizon is +LEFT (track profile direction_sign = -1 for 'right').
-            # The FF formula -atan(L·κ) is written for +left → the legacy 'reference_point' source steers OUT of the
-            # curve (Phase 1c arms A/B: more FF gain → more under-steer). 'map_horizon' reads the +left field.
-            _tau_prev = getattr(self.lateral_controller, 'stanley_ff_preview_tau_s', 0.0)
-            if getattr(self.lateral_controller, 'stanley_ff_curvature_source', 'reference_point') == 'map_horizon':
-                _hs = reference_point.get('curvature_horizon_signed'); _hd = reference_point.get('curvature_horizon_distances')
-                if _hs is not None and _hd is not None and len(_hs) > 0 and len(_hs) == len(_hd):
-                    stanley_curvature = float(np.interp(speed_for_stanley * _tau_prev,
-                                                        np.asarray(_hd, dtype=float), np.asarray(_hs, dtype=float)))
-            _ms_src = getattr(self.lateral_controller, 'stanley_max_steer_source', 'unity_state')
-            _ms_deg = current_state.get('max_steer_angle_deg_at_speed') if _ms_src == 'unity_state' else None
-            _ms_rad = resolve_max_steer_rad(speed_for_stanley, _ms_deg)
-            stanley_result = self.lateral_controller.compute_stanley_from_errors(
-                lateral_error=lat_err,
-                heading_error=hdg_err,
-                speed=speed_for_stanley,
-                curvature=stanley_curvature,
-                max_steer_rad_at_speed=_ms_rad,
-            )
-            if getattr(self.lateral_controller, 'stanley_output_units', 'normalized_legacy') in ('radians', 'radians_speed_map'):
-                # Same finalization as Pure Pursuit: a normalized command CLIPPED to ±max_steering.
-                stanley_steer = float(np.clip(float(stanley_result['steering_normalized']),
-                                             -self.lateral_controller.max_steering,
-                                             self.lateral_controller.max_steering))
-            else:
-                stanley_steer = (
-                    float(stanley_result['steering_normalized'])
-                    * self.lateral_controller.max_steering
-                )
+            stanley_steer, stanley_result = self._stanley_command(current_state, reference_point, lateral_metadata)
+            _blend_incoming = float(stanley_steer)
             if blend_weight < 1.0:
-                # Smooth blend: (1-w)*PP + w*Stanley
-                steering = (1.0 - blend_weight) * steering + blend_weight * stanley_steer
+                # Smooth blend: (1-w)*partner + w*Stanley (partner = the live Stanley law = Stanley itself, or PP live under the kill-switch)
+                steering = (1.0 - blend_weight) * _blend_partner + blend_weight * stanley_steer
             else:
                 steering = stanley_steer
             lateral_metadata['stanley_active'] = 1.0
@@ -7202,13 +7154,23 @@ class VehicleController:
         # controller IS the active regime).  Without this, the output jumps from
         # the previous controller's value to PP's value in one frame → jerk spike.
         if regime == ControlRegime.PURE_PURSUIT and blend_weight < 1.0:
-            steering = self._last_regime_steering + blend_weight * (
-                steering - self._last_regime_steering
-            )
+            if self._blend_partner_source in ('stanley_law', 'previous_cmd'):
+                # One rule for every transition: blend from the partner to PP's live command.
+                _blend_incoming = float(steering)
+                steering = (1.0 - blend_weight) * _blend_partner + blend_weight * steering
+            else:
+                # Legacy (2.9.1): recursive ramp from the previous frame's blended command.
+                steering = self._last_regime_steering + blend_weight * (
+                    steering - self._last_regime_steering
+                )
         self._last_regime_steering = steering
 
         lateral_metadata['regime'] = int(regime)
         lateral_metadata['regime_blend_weight'] = float(blend_weight)
+        lateral_metadata['regime_blend_partner_cmd'] = float(_blend_partner)
+        self._blend_partner_last = float(_blend_partner)
+        lateral_metadata['regime_blend_partner_source'] = str(self._blend_partner_source)
+        lateral_metadata['regime_blend_incoming_cmd'] = float(_blend_incoming)
         lateral_metadata['regime_lateral_accel_mps2'] = float(self._regime_selector.last_lateral_accel)
         _budget_thr = self._regime_selector.config.mpc_max_lateral_accel_mps2
         _budget_hyst = self._regime_selector.config.mpc_lateral_accel_hysteresis_mps2
@@ -7356,6 +7318,104 @@ class VehicleController:
             return float(ld or 0.0)
         return float(reference_point.get('reference_lookahead_active', 0.0) or 0.0)
 
+    def _stanley_command(self, current_state: dict, reference_point: dict, lateral_metadata: dict):
+        """The Stanley law's command from the GT fields (cross-track at the car, path-tangent heading, map-horizon FF, Unity's
+        max-steer-at-speed): the Stanley regime's own command, and — since 2026-11-11 — the LIVE partner of every regime crossfade
+        (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE). Returns (stanley_steer in command units, stanley_result)."""
+        gt_cross_track = reference_point.get('gt_cross_track_m')
+        if gt_cross_track is not None:
+            # gt_cross_track > 0 → lane center RIGHT of car → car is LEFT → steer right.
+            # Stanley: lat_error > 0 → arctan2(k*lat_error, v) > 0 → steer right.
+            # Sign: use +gt_cross_track directly (NO negation — opposite of MPC convention).
+            # MPC negates because its e_lat>0 means car-is-RIGHT; Stanley's lat_error>0 means steer-right.
+            lat_err = float(gt_cross_track)
+            # 2026-10-15: the first-priority source 'road_frame_at_car' is the CAR's offset (+right) — the exact
+            # negative of the lane-centre convention assumed above (corr −1.000 vs lane_center_x_at_car over
+            # 993 frames). Without this flip Stanley's cross-track feedback is inverted on that source.
+            if (getattr(self.lateral_controller, 'stanley_cross_track_source_aware', False)
+                    and reference_point.get('gt_cross_track_source_code') == 'road_frame_at_car'):
+                lat_err = -lat_err
+        else:
+            lat_err = float(lateral_metadata.get('lateral_error', 0.0))
+        # Always use PP-derived heading_error for heading term (same as internal Stanley formula).
+        hdg_err = float(lateral_metadata.get('heading_error', 0.0))
+        # 2026-10-15: PP's heading_error is the pursuit angle to the lookahead point — it CONTAINS cross-track
+        # (corr +0.59 with the car offset, −0.68 with the true heading error on s_loop). Classical Stanley needs
+        # the path-tangent heading error; the orchestrator's gt_heading_error_rad (headingDeltaDeg, + = car
+        # pointing right) is that. Stanley's term is steer-right-positive, so pointing right → negative.
+        if (getattr(self.lateral_controller, 'stanley_heading_source', 'pp_heading_to_ref') == 'gt_path_tangent'
+                and reference_point.get('gt_heading_error_rad') is not None):
+            hdg_err = -float(reference_point['gt_heading_error_rad'])
+        speed_for_stanley = float(current_state.get('speed', 0.0))
+        # Curvature feedforward: signed path curvature at nearest map point.
+        # reference_point['curvature'] = curvature_primary_abs * curvature_sign (+1=left, -1=right).
+        stanley_curvature = reference_point.get('curvature')
+        # 2026-10-15: lag-preview FF. The at-car κ cannot anticipate an S-reversal; the plant answers ≈0.35 s late
+        # (actuator τ 0.25 s + 2 frames), ≈1.9 m at 5.3 m/s — the Phase 1b excursion (−0.85 m) sat exactly there.
+        # Evaluate κ at v·τ along the map horizon (same sign convention as 'curvature'; LMPC applies one sign to both).
+        # 2026-10-15 SIGN: reference_point['curvature'] is +RIGHT (sign from the reference heading; agrees 1.00 with
+        # groundTruthPathCurvature), while the map horizon is +LEFT (track profile direction_sign = -1 for 'right').
+        # The FF formula -atan(L·κ) is written for +left → the legacy 'reference_point' source steers OUT of the
+        # curve (Phase 1c arms A/B: more FF gain → more under-steer). 'map_horizon' reads the +left field.
+        _tau_prev = getattr(self.lateral_controller, 'stanley_ff_preview_tau_s', 0.0)
+        if getattr(self.lateral_controller, 'stanley_ff_curvature_source', 'reference_point') == 'map_horizon':
+            _hs = reference_point.get('curvature_horizon_signed'); _hd = reference_point.get('curvature_horizon_distances')
+            if _hs is not None and _hd is not None and len(_hs) > 0 and len(_hs) == len(_hd):
+                stanley_curvature = float(np.interp(speed_for_stanley * _tau_prev,
+                                                    np.asarray(_hd, dtype=float), np.asarray(_hs, dtype=float)))
+        _ms_src = getattr(self.lateral_controller, 'stanley_max_steer_source', 'unity_state')
+        _ms_deg = current_state.get('max_steer_angle_deg_at_speed') if _ms_src == 'unity_state' else None
+        _ms_rad = resolve_max_steer_rad(speed_for_stanley, _ms_deg)
+        stanley_result = self.lateral_controller.compute_stanley_from_errors(
+            lateral_error=lat_err,
+            heading_error=hdg_err,
+            speed=speed_for_stanley,
+            curvature=stanley_curvature,
+            max_steer_rad_at_speed=_ms_rad,
+        )
+        if getattr(self.lateral_controller, 'stanley_output_units', 'normalized_legacy') in ('radians', 'radians_speed_map'):
+            # Same finalization as Pure Pursuit: a normalized command CLIPPED to ±max_steering.
+            stanley_steer = float(np.clip(float(stanley_result['steering_normalized']),
+                                         -self.lateral_controller.max_steering,
+                                         self.lateral_controller.max_steering))
+        else:
+            stanley_steer = (
+                float(stanley_result['steering_normalized'])
+                * self.lateral_controller.max_steering
+            )
+        return stanley_steer, stanley_result
+
+    def _regime_blend_partner(self, regime, blend_weight: float, pp_steering: float, current_state: dict = None,
+                              reference_point: dict = None, lateral_metadata: dict = None) -> float:
+        """What a regime crossfade blends FROM (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE, 2026-11-11).
+
+        `control.regime.transition_blend_partner`:
+          stanley_law — the LIVE GT-based Stanley law on this frame's state (`_stanley_command`): the outgoing controller itself in a
+                        Stanley→X window; in an X→Stanley window the incoming one, so the window collapses to Stanley at once — which is
+                        what the legacy PP partner amounted to whenever perception agreed with the ground truth. No third controller's
+                        reference ever enters. Harness LMPC→Stanley hand-off mid-correction: legacy 0.50 m, stanley_law 0.50; a frozen
+                        hold of the outgoing command 0.79 and the previous command replayed 0.64 — a replayed command cannot see the
+                        state turning, the partner must be live (both rejected 2026-11-11 evening).
+          pp_pipeline — legacy: the Pure Pursuit pipeline's LIVE command on the trajectory's reference point (perception). On the
+                        first three-lane drive it sat at the +0.70 clip while the lane-model controllers read 0 and both launch
+                        transitions crossfaded from it (1.06 m at 4 s). Bit-exact with the pre-11-11 arithmetic.
+        Without the GT cross-track (no ground truth) the Stanley law cannot be formed and the partner falls back to the previous
+        frame's command. Returns the partner; `_blend_partner_source` says which. A window is `blend_weight < 1`.
+        """
+        sel = getattr(self, '_regime_selector', None)
+        mode = str(getattr(getattr(sel, 'config', None), 'transition_blend_partner', 'pp_pipeline') or 'pp_pipeline')
+        if blend_weight >= 1.0:
+            self._blend_partner_source = 'none'
+            return float(pp_steering)
+        if mode != 'stanley_law':
+            self._blend_partner_source = 'pp_pipeline'
+            return float(pp_steering)
+        if reference_point is not None and reference_point.get('gt_cross_track_m') is not None:
+            self._blend_partner_source = 'stanley_law'
+            return float(self._stanley_command(current_state or {}, reference_point, dict(lateral_metadata or {}))[0])
+        self._blend_partner_source = 'previous_cmd'
+        return float(getattr(self, '_last_regime_steering', 0.0))
+
     def compute_interframe_steering(
         self,
         e_lat: float,
@@ -7406,6 +7466,11 @@ class VehicleController:
         # Called through the class: the inter-frame unit tests invoke this method unbound on a test double, and a double's own
         # attribute would otherwise shadow the real interface helper.
         steering = VehicleController._mpc_norm_to_command(self, mpc_result['steering_normalized'])
+        # 2026-11-11: inside a crossfade window both writers send the same blend — (1 − w)·previous command + w·LMPC — instead of the
+        # inter-frame writer sending pure LMPC while the camera writer crossfades (legacy `pp_pipeline` keeps the pure LMPC).
+        if blend < 1.0 and getattr(self, '_blend_partner_source', 'none') in ('stanley_law', 'previous_cmd'):
+            # the camera writer's partner value this cycle (Stanley law or the previous command) — recorded in regime_blend_partner_cmd
+            steering = (1.0 - blend) * float(getattr(self, '_blend_partner_last', getattr(self, '_last_regime_steering', 0.0))) + blend * steering
 
         # Rate limit (same as full-frame path, scaled to inter-frame dt)
         _mpc_cfg_rt = self._full_config.get('trajectory', {}).get('mpc', {})
@@ -7458,6 +7523,7 @@ class VehicleController:
         self._last_steering_norm = 0.0
         self._last_mpc_steering = 0.0
         self._last_regime_steering = 0.0
+        self._blend_partner_source = 'none'
         _mpc_cfg = self._full_config.get('trajectory', {}).get('mpc', {})
         _delay_frames = int(_mpc_cfg.get('mpc_delay_frames', 2))
         self._steering_ring_buffer = [0.0] * _delay_frames

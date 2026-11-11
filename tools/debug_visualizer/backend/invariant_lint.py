@@ -115,6 +115,7 @@ ARM_KEYS = (
     "trajectory.mpc.mpc_heading_slip_filter_tau_s",      # 2026-11-10 evening: τ of the slip-bias filter (3.0 s)
     "trajectory.lane_reference_source",                  # 2026-11-11: lane_model = the orchestrator's LaneModel owns the at-car reference (T-CAP-MULTILANE-HIGHWAY Phase 2); unity_selected = legacy
     "control.regime.stanley_tight_curve_routing",
+    "control.regime.transition_blend_partner",         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)
     "control.longitudinal.accel_tracking_measured_accel_source",
     "control.longitudinal.measured_jerk_cap_enabled",
     "control.longitudinal.speed_loop_mode",
@@ -944,6 +945,37 @@ def check_lmpc_heading_source(f: h5py.File) -> Dict[str, Any]:
                     value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
+def check_regime_transition_partner(f: h5py.File) -> Dict[str, Any]:
+    """A regime crossfade blends from the OUTGOING controller's last command (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE, 2026-11-11).
+    WARN-class: inside a window (regime_blend_weight < 1) a partner further than 0.05 from BOTH parties (the command sent before the
+    window and the incoming controller's own command) means a third controller's opinion entered the command — under the legacy `pp_pipeline` arm the Pure Pursuit pipeline's live command on the perception reference
+    (highway_3lane launch: 0.70 while both parties read 0). Files without the partner fields use the PP pipeline's final command as the
+    legacy partner estimate. SKIP without blend fields; PASS with no transitions."""
+    fid, title, ref = "regime_transition_partner", "Regime crossfade blends from the outgoing controller's command", "T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE (2026-11-11)"
+    try:
+        from tools.regime_transitions import transition_windows, F_PARTNER, F_SOURCE, F_W, F_SENT, INJECTION_WARN_CMD
+    except Exception as exc:  # pragma: no cover
+        return _finding(fid, title, "SKIP", f"helper unavailable: {exc!r}", motivated_by=ref)
+    fields = [F_W, F_SENT, F_PARTNER, F_SOURCE]
+    r = transition_windows(f)
+    thr = f"|partner − nearest party (outgoing or incoming command)| ≤ {INJECTION_WARN_CMD} inside every blend window"
+    if r["status"] == "absent":
+        return _finding(fid, title, "SKIP", "no regime blend fields", fields=fields, motivated_by=ref)
+    if r["status"] == "no_transitions":
+        return _finding(fid, title, "PASS", "no regime transition in this recording", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    if r["status"] == "legacy_fields":
+        return _finding(fid, title, "SKIP", f"{r['n_windows']} window(s) but no partner field or PP command to estimate it", value=r, fields=fields, motivated_by=ref)
+    est = " (partner estimated from the PP pipeline's final command: pre-11-11 file)" if r.get("partner_estimated") else ""
+    if r["status"] == "ok":
+        return _finding(fid, title, "PASS", f"{r['n_windows']} window(s), max |partner − nearest party| {r['max_injection']:.3f} (sources {r['source_counts']}){est}",
+                        value=r, threshold=thr, fields=fields, motivated_by=ref)
+    worst = max(r["windows"], key=lambda w: w["partner_max_dev"])
+    return _finding(fid, title, "WARN", f"{r['n_windows']} window(s); at t {worst['t0_s']:.1f} s {worst['from_name']}→{worst['to_name']} the partner "
+                    f"({worst['source']}) sat {worst['partner_max_dev']:.3f} from both parties (outgoing {worst['outgoing_cmd']:+.3f}) — a third controller's "
+                    f"reference entered the crossfade (legacy pp_pipeline arm: PP live on the perception reference); control.regime.transition_blend_partner stanley_law{est}",
+                    value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def check_lane_reference_identity(f: h5py.File) -> Dict[str, Any]:
     """The LaneModel's reference equals Unity's selected-lane cross-track while the target lane is the selected lane
     (T-CAP-MULTILANE-HIGHWAY Phase 2, 2026-11-11). FAIL-class: a difference is a frame / sign / indexing defect in the new reference path
@@ -971,7 +1003,7 @@ def check_lane_reference_identity(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_regime_transition_partner, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_snapshot_arm_keys, check_field_health,
 ]
 
 

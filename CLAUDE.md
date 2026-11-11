@@ -159,6 +159,19 @@ work on a missing `TESTS.md`.
   multi-lane track read the perception layer as report-only. `control/target_lane_index` (= ego lane until Phase 3) activated the LaneCompliance
   layer on the 2026-11-11 nightly (overall ≈ 0.92·old + 8 — never compare an overall score across that night). `tools/lane_model_replay.py` is the
   offline identity. See architecture.md "Lane model".
+- **Regime crossfade partner (PROMOTED 2026-11-11 evening, T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE):** `control.regime.transition_blend_partner:
+  stanley_law` — a regime hand-off blends (1 − w)·partner + w·incoming, and the partner is the LIVE GT-based Stanley law on this frame's state
+  (`VehicleController._stanley_command`, one method for the Stanley regime and the partner; the inter-frame writer applies the same blend).
+  Legacy `pp_pipeline` (kill-switch, overlay `config/exp_ab_blend_partner_pp.yaml`) blended from the Pure Pursuit pipeline's LIVE command on the
+  trajectory's perception reference point: on the first three-lane drive the CV fallback put that point 3.1 m right, PP sat at its 0.70 clip, and
+  both launch transitions injected it (1.06 m at 4 s) while the LMPC and Stanley read 0. **Two variants were rejected on the harness the same
+  evening** (`tests/test_stanley_tight_curve_contract.py`, an LMPC→Stanley hand-off mid-correction from a 0.5 m offset): the outgoing command
+  FROZEN for the window 0.79 m, the previous command replayed 0.64 m, legacy PP 0.50, stanley_law 0.50 — a replayed command cannot see the state
+  turning; the partner must be live and read the trusted reference. Unity: highway_3lane launch 0.000 m in both regimes (93.5 → 97.4), every
+  two-lane track within scatter, lint 0 FAIL 0 WARN. **Known on mixed:** the regime guard hands LMPC to Stanley 7 s before the R60 arc on the
+  PREVIEW curvature and Stanley oscillates ±0.15–0.2 m at 12 m/s on that straight on every arm (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY). Fields
+  `control/regime_blend_partner_cmd` / `_source` / `regime_blend_incoming_cmd`; lint `regime_transition_partner` (WARN), analyze §25 "Regime
+  transitions", `tools/regime_transitions.py`. A crossfade partner must be a party to the switch and LIVE (`feedback_time_multiplexed_writers_one_reference`, instance 3).
 - **Tight-curve lateral (PROMOTED 2026-10-16, option B):** classical Stanley takes PP's slot on map κ ≥ 0.015 at all speeds ≤ 20 m/s
   (`control.regime.stanley_tight_curve_routing`); its law fixes live under `control.lateral.stanley_*` (source-aware
   sign, `radians` units, `gt_path_tangent` heading, `map_horizon` FF with 0.35 s lag-preview, `radians_speed_map` steer-command interface fed by
@@ -577,6 +590,13 @@ harness ranking, diff the plant before touching config.
   was tuning around it (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED). Before trusting any controller-internal rate, record it and lint it
   against the unity_time-derived truth (`check_accel_tracking_measurement` is the template). Measured-jerk / measured-accel caps on
   the loop clock are noise-driven (|jerk| p50 9 m/s³ vs max_jerk 0.7): comfort limits belong on the COMMAND.
+
+- **A regime crossfade blends between the two parties of the switch — never from a third controller.** Until 2026-11-11 every LMPC↔Stanley
+  hand-off blended from the Pure Pursuit pipeline's live command (its reference is the perception point); it was invisible for a year because
+  perception agreed with the ground truth on every two-lane track, and the first three-lane road exposed it as a 1.06 m launch swing. When a
+  new road, sensor or lane condition appears, read `tools/regime_transitions.py` on the first recording: the partner must equal the command
+  sent the frame before the window or a live party's command (lint `regime_transition_partner`). And it must be LIVE: holding or replaying
+  the outgoing command through the window doubled a mid-correction hand-off overshoot on the harness (0.33 → 0.79 m).
 
 - **`MPCController` instance attributes set in `__init__` must be guarded in `reset()` / `compute_steering()`** —
   several unit tests (`test_leff_estimation`, others) build the controller via `MPCController.__new__(...)`,

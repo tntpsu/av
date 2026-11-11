@@ -866,6 +866,10 @@ class ControlCommand:
     lane_reference_source: str = ''          # 'lane_model' | 'unity_selected' (kill-switch) | '' (no lane reference formed)
     lane_reference_cross_track_m: float = float('nan')   # the at-car cross-track handed to the controller (+right), the quantity the identity lint checks
     interframe_steering_sent: float = float('nan')  # the inter-frame writer's LAST command this cycle (NaN = did not fire); the camera writer's is `steering`
+    # T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE (2026-11-11): the regime crossfade's partner and the incoming controller's own command.
+    regime_blend_partner_cmd: float = float('nan')     # what the crossfade blended FROM (= `steering` outside a window)
+    regime_blend_partner_source: str = ''              # 'stanley_law' | 'previous_cmd' (no GT) | 'pp_pipeline' (legacy) | 'none' (no window open)
+    regime_blend_incoming_cmd: float = float('nan')    # the incoming controller's own command this frame
     grade_compensation_active: float = 0.0     # 1.0 when grade compensation is active (|grade| > 0.001)
     effective_max_accel: float = 0.0          # Grade-adjusted max acceleration (m/s²)
     # Silent e_lat dropout detection: e_lat≈0 but perception NOT flagged stale.

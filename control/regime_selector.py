@@ -76,6 +76,11 @@ class RegimeConfig:
     # C2 while κ≈0.01), which combined with perception dropout caused large steering
     # jerk.  0.0 = disabled (legacy behaviour).  ~0.004–0.005 blocks R≤250 m curves.
     stanley_inhibit_curvature_abs: float = 0.004
+    # 2026-11-11 (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE): what a regime crossfade blends FROM. `stanley_law` = the LIVE GT-based
+    # Stanley law (the outgoing controller in a Stanley→X window, the incoming in an X→Stanley one; no third controller's reference).
+    # `pp_pipeline` = legacy: the Pure Pursuit pipeline's LIVE command on the trajectory's (perception) reference point — on the first
+    # three-lane drive it sat at the +0.70 clip while the lane-model controllers read 0, and both launch transitions crossfaded from it.
+    transition_blend_partner: str = "pp_pipeline"
     # Tight-curve routing (2026-10-15 research): Stanley takes the slot PP holds today — the LMPC curvature ceiling
     # (map κ ≥ mpc_max_map_curvature, with preview) — while below this speed. Kill-switch; False = legacy PP.
     stanley_tight_curve_routing: bool = False
@@ -112,6 +117,7 @@ class RegimeConfig:
             "stanley_blend_frames", "stanley_min_hold_frames",
             "stanley_inhibit_curvature_abs",
             "stanley_tight_curve_routing", "stanley_tight_curve_max_speed_mps",
+            "transition_blend_partner",
             # Deprecated — still loaded if present for backward compat
             "pp_max_speed_mps", "upshift_hysteresis_mps", "downshift_hysteresis_mps",
             "mpc_min_speed_mps", "mpc_max_curvature", "mpc_curvature_hysteresis",
