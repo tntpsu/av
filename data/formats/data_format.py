@@ -37,6 +37,7 @@ class VehicleState:
     # NaN on a player before the rebuild (the arm key); hard velocity clamp fired this frame; speed the clamp removed.
     throttle_effective: float = float('nan')
     speed_clamp_active: int = 0
+    road_heading_centered_tangent: int = 0   # 2026-11-10: Unity's road heading is the centred tangent at the car's station (1) — 0 = legacy player (chord of the sample segment, half a sample behind)
     speed_clamp_cut_mps: float = 0.0
     # WheelCollider sub-steps per physics step (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08); 0 = legacy single-step player (arm key)
     tyre_substeps: int = 0
@@ -852,6 +853,8 @@ class ControlCommand:
     mpc_actuator_model_active: bool = False   # QP structure this frame: actuator-augmented (True) or kinematic (T-LMPC-ARC-OSCILLATION-GROWTH-R100)
     mpc_q_lat_effective: float = 0.0          # κ/v-scheduled q_lat the QP ran with (mpc_q_lat × κ-gain × κv² fade)
     mpc_preview_ld_m: float = 0.0             # Ld of the lookahead-augmented cost, ONE value for both writers (0 = cost off; T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3)
+    mpc_steering_normalized: float = 0.0     # the camera writer's QP output before the command interface (units of max-steer-at-speed)
+    mpc_command_scale: float = 0.0           # interface factor applied: 1.0 speed_map, 0.7 (= control.lateral.max_steering) legacy; 0 = not LMPC
     interframe_steering_sent: float = float('nan')  # the inter-frame writer's LAST command this cycle (NaN = did not fire); the camera writer's is `steering`
     grade_compensation_active: float = 0.0     # 1.0 when grade compensation is active (|grade| > 0.001)
     effective_max_accel: float = 0.0          # Grade-adjusted max acceleration (m/s²)

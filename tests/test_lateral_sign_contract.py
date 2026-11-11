@@ -53,7 +53,8 @@ from control.regime_selector import ControlRegime
 
 FRAME_DT = 0.05           # 20 Hz control loop (the machine runs ~21.6 Hz)
 GT_LOOKAHEAD_M = 6.0      # Unity's ground-truth lookahead distance (vehicle/ground_truth_lookahead_distance)
-ACTUATOR_GAIN = 0.80      # fraction of the modelled max-steer map actually delivered
+ACTUATOR_GAIN = 0.80      # fraction of the modelled max-steer map actually delivered (the 2026-10-11 plant; calibration pins)
+PLANT_DC_GAIN_2026_11_08 = 1.0   # wheel actual ÷ desired 1.02–1.07 on the sub-stepped tyre — the plant the fixed LMPC model (g 1.0) is identified against
 ACTUATOR_TAU_S = 0.25
 PIPELINE_DELAY_FRAMES = 2
 TRACK_SPEED_LIMIT_MPS = 15.7   # vehicle/speed_limit on the mixed_radius arcs; hill is 15.1
@@ -180,6 +181,9 @@ class UnityFramePlant:
             'speed': self.speed,
             'position': (float(self.pos[0]), float(self.pos[1])),
             'angular_velocity_y': -self.yaw_rate_ccw,                        # Unity: negative = left turn
+            # 2026-11-10: the measured wheel angle the camera writer feeds the actuator-augmented QP (Unity's steering_angle_actual has the
+            # opposite sign to the command; the orchestrator negates it). Without it the camera QP saw an actuator at zero every frame.
+            'steering_angle_actual_deg': -math.degrees(self.wheel_rad),
         }
         return current_state, reference_point
 
@@ -202,9 +206,14 @@ class UnityFramePlant:
 # Production controller driver
 # ---------------------------------------------------------------------------
 
-LEGACY_REFERENCE = dict(mpc_e_lat_reference_mode='lookahead_gt_legacy', mpc_lookahead_cost_enabled=False)   # the camera writer of every A/B before 2026-11-10
-ONE_REFERENCE = dict(mpc_e_lat_reference_mode='at_car_gt_legacy', mpc_lookahead_cost_enabled=False)        # C1 (2026-11-10): at-car for both writers, measured in Unity, not promoted
-ONE_REFERENCE_COST = dict(mpc_e_lat_reference_mode='at_car_gt_legacy', mpc_lookahead_cost_enabled=True)    # C2 (2026-11-10): + explicit preview cost — collapsed the DC gain on e_car
+LEGACY_INTERFACE = dict(mpc_output_units='normalized_legacy', mpc_plant_gain_model='kinematic', mpc_actuator_gain_ratio=0.78,
+                        mpc_feedforward_wheelbase_m=3.65, mpc_ff_decomposition_actuator_consistent=False,
+                        mpc_actuator_state_source='measured')   # the LMPC command interface + model of every A/B before 2026-11-10
+LEGACY_REFERENCE = dict(mpc_e_lat_reference_mode='lookahead_gt_legacy', mpc_lookahead_cost_enabled=False, **LEGACY_INTERFACE)   # the camera writer of every A/B before 2026-11-10
+INTERFACE_FIX = dict(mpc_output_units='speed_map', mpc_plant_gain_model='measured_leff', mpc_plant_leff_m=3.6, mpc_actuator_gain_ratio=1.0,
+                     mpc_feedforward_wheelbase_m=0.0, mpc_ff_decomposition_actuator_consistent=True, mpc_actuator_state_source='command')   # items 1–2 (2026-11-10)
+ONE_REFERENCE = dict(mpc_e_lat_reference_mode='at_car_gt_legacy', mpc_lookahead_cost_enabled=False, **LEGACY_INTERFACE)   # C1 (2026-11-10 morning): at-car for both writers on the legacy interface/model
+ONE_REFERENCE_COST = dict(mpc_e_lat_reference_mode='at_car_gt_legacy', mpc_lookahead_cost_enabled=True, **LEGACY_INTERFACE)   # C2 (2026-11-10): + explicit preview cost — collapsed the DC gain on e_car
 
 
 def _production_cfg(**mpc_overrides) -> dict:
@@ -218,11 +227,27 @@ def _production_cfg(**mpc_overrides) -> dict:
     cfg['trajectory']['mpc']['mpc_actuator_model_enabled'] = False
     cfg['trajectory']['mpc']['mpc_actuator_speed_gate_mps'] = 0.0
     cfg['trajectory']['mpc'].update(mpc_overrides)
+    # 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2): the fixed command interface (speed_map) is identified WITH the actuator-
+    # augmented model (g 1.0, L_eff 3.6, actuator state from the command); the kinematic 3-state variant at the identity interface runs
+    # 1/0.7 hotter than it was ever validated and oscillates on this plant. Production tests therefore keep the actuator model ON unless
+    # a test overrides it; the legacy-interface arms (LEGACY_REFERENCE / LEGACY_INTERFACE) stay on the kinematic calibration plant.
+    if str(cfg['trajectory']['mpc'].get('mpc_output_units', 'normalized_legacy')) == 'speed_map' and 'mpc_actuator_model_enabled' not in mpc_overrides:
+        cfg['trajectory']['mpc']['mpc_actuator_model_enabled'] = True
     return cfg
 
 
+def _plant_gain_for(cfg: dict, plant_gain: Optional[float]) -> float:
+    """A reproducer runs on the plant it was measured against: the legacy command interface (normalized_legacy, every A/B before
+    2026-11-10) on the 10-11 plant (ACTUATOR_GAIN 0.8); the fixed set (speed_map, model identified on the sub-stepped tyre) on the
+    11-08 plant (DC gain 1.0). An explicit plant_gain wins."""
+    if plant_gain is not None:
+        return float(plant_gain)
+    units = str((cfg or {}).get('trajectory', {}).get('mpc', {}).get('mpc_output_units', 'normalized_legacy'))
+    return ACTUATOR_GAIN if units == 'normalized_legacy' else PLANT_DC_GAIN_2026_11_08
+
+
 def run_closed_loop(kappa: float, speed: float, n_frames: int = 400, d0_right: float = 0.0,
-                    cfg: Optional[dict] = None) -> Dict[str, np.ndarray]:
+                    cfg: Optional[dict] = None, plant_gain: Optional[float] = None) -> Dict[str, np.ndarray]:
     """Drive the production VehicleController around `Path(kappa)` at constant speed. Returns the
     at-car offset (+right), the raw command, the regime and the controller's e_lat per frame."""
     cfg = cfg or _production_cfg()
@@ -231,7 +256,7 @@ def run_closed_loop(kappa: float, speed: float, n_frames: int = 400, d0_right: f
     # built from config alone it is 10.0, and the QP's speed bound then makes every solve above 10 m/s
     # "infeasible" → fallback (harness artifact found 2026-10-11; Unity solves 100 % of arc frames at 11.6).
     vc.longitudinal_controller.max_speed = TRACK_SPEED_LIMIT_MPS
-    plant = UnityFramePlant(Path(kappa), speed, d0_right=d0_right)
+    plant = UnityFramePlant(Path(kappa), speed, d0_right=d0_right, gain=_plant_gain_for(cfg, plant_gain))
     d, u, regime, e_lat = [], [], [], []
     for _ in range(n_frames):
         state, ref = plant.observe()
@@ -285,7 +310,8 @@ PERCEPTION_NOISE_HEADING = 0.022  # rad, 1σ
 
 def run_closed_loop_interframe(kappa: float, speed: float, n_camera: int = 220, d0_right: float = 0.0,
                                cfg: Optional[dict] = None, noise: bool = True,
-                               seed: int = 0, interframe_curvature: str = 'signed', writers: int = 2) -> Dict[str, np.ndarray]:
+                               seed: int = 0, interframe_curvature: str = 'signed', writers: int = 2,
+                               plant_gain: Optional[float] = None) -> Dict[str, np.ndarray]:
     """Drive the production VehicleController with BOTH writers around Path(kappa). One camera-frame
     compute_control per 0.05 s and one compute_interframe_steering on the 0.025 s half-tick, plant stepping
     at FINE_DT. Records the at-car offset / command / regime at the camera ticks (what the recorder logs)."""
@@ -293,7 +319,7 @@ def run_closed_loop_interframe(kappa: float, speed: float, n_camera: int = 220, 
     vc = VehicleController(full_config=cfg)
     vc.longitudinal_controller.max_speed = TRACK_SPEED_LIMIT_MPS
     plant = UnityFramePlant(Path(kappa), speed, d0_right=d0_right,
-                            delay_frames=max(1, round(0.10 / FINE_DT)))
+                            delay_frames=max(1, round(0.10 / FINE_DT)), gain=_plant_gain_for(cfg, plant_gain))
     rng = np.random.default_rng(seed)
     d, u, regime, u_inter = [], [], [], []
     kappa_cam = 0.0
@@ -488,7 +514,7 @@ class TestClosedLoopUnityFrame:
 
     @pytest.mark.parametrize("kappa,speed", ARCS)
     def test_production_lmpc_stays_in_lane_on_both_arc_directions(self, kappa, speed):
-        r = run_closed_loop(kappa, speed)
+        r = run_closed_loop(kappa, speed)   # production cfg → the 11-08 plant (DC gain 1.0) by _plant_gain_for
         steady = _arc_frames(speed)
         assert (r['regime'][steady] == int(ControlRegime.LINEAR_MPC)).all(), f"regimes {np.unique(r['regime'][steady])}"
         assert float(np.max(np.abs(r['d']))) < 0.60, f"left the lane: max |d| {np.max(np.abs(r['d'])):.2f} m"
@@ -521,8 +547,11 @@ class TestClosedLoopUnityFrame:
         fallback, so BOTH owners are held to the same sign contract. Sign only — the plant is identified for 6–13 m/s and
         is not a verdict on tight-arc convergence (it diverges at R15 for every controller); the direction of the net
         reaction is asserted. PP is checked at R15/4 m/s as before; Stanley at R40/5.3 m/s, inside the regime where
-        the harness is at least stable for it."""
-        cfg = _production_cfg()
+        the harness is at least stable for it. 2026-11-10: the LMPC that drives the APPROACH runs on the legacy interface here —
+        under the fixed set (speed_map, g 1.0, L_eff 3.6) it saturates on this R40 approach, which the plant is not identified for,
+        and Stanley's first frames then correct the LMPC's displacement; the fixed set's tight-arc entry is measured in Unity
+        (hairpin_15 / s_loop runs), not here."""
+        cfg = _production_cfg(**LEGACY_INTERFACE)
         if owner == "pp_legacy_routing":
             cfg['control']['regime']['stanley_tight_curve_routing'] = False
             kappa, speed, want = direction / 15.0, 4.0, int(ControlRegime.PURE_PURSUIT)

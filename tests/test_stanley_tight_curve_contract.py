@@ -27,7 +27,7 @@ from control.regime_selector import ControlRegime
 
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from test_lateral_sign_contract import run_closed_loop, _production_cfg, _arc_frames  # noqa: E402
+from test_lateral_sign_contract import run_closed_loop, _production_cfg, _arc_frames, ACTUATOR_GAIN  # noqa: E402
 
 
 def _lc(**kw) -> LateralController:
@@ -92,11 +92,12 @@ class TestCrossTrackSignInTheClosedLoop:
     def test_legacy_sign_alone_is_positive_feedback_documenting_the_defect(self):
         # heading weight 0 → pure cross-track feedback: inverted sign must drive the car away, not back.
         c = _stanley_cfg(aware=False, units='radians', ff=False); c['control']['lateral']['stanley_heading_weight'] = 0.0
-        r = run_closed_loop(0.0, 8.0, n_frames=400, d0_right=0.5, cfg=c)
+        r = run_closed_loop(0.0, 8.0, n_frames=400, d0_right=0.5, cfg=c, plant_gain=ACTUATOR_GAIN)
         assert np.abs(r['d']).max() > 2.0
 
     def test_legacy_sign_with_heading_term_still_drifts_away(self):
-        r = run_closed_loop(0.0, 8.0, n_frames=400, d0_right=0.5, cfg=_stanley_cfg(aware=False, units='radians', ff=False))
+        # 2026-11-10: a reproducer runs on the plant it was measured against — the 10-11 plant (ACTUATOR_GAIN), not the fixed set's 1.0.
+        r = run_closed_loop(0.0, 8.0, n_frames=400, d0_right=0.5, cfg=_stanley_cfg(aware=False, units='radians', ff=False), plant_gain=ACTUATOR_GAIN)
         assert r['d'][-1] > 1.0                                  # ends further right than it started
 
     def test_source_aware_sign_returns_the_car_to_centre(self):

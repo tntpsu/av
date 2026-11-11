@@ -30,6 +30,24 @@ def test_two_writer_fields_round_trip(tmp_path: Path) -> None:
     assert all(abs(x - 1.9) < 1e-6 for x in q.tolist())   # the sibling written in the same resize block is intact (float32)
 
 
+def test_command_chain_and_road_heading_fields_round_trip(tmp_path: Path) -> None:
+    """2026-11-10 (items 1–2): control/mpc_steering_normalized, control/mpc_command_scale and vehicle/road_heading_centered_tangent."""
+    from data.formats.data_format import VehicleState
+    import numpy as np
+    rec = DataRecorder(str(tmp_path), recording_name="chain_fields")
+    for i, (qp, scale, cen) in enumerate(((-0.162, 0.7, 0), (-0.104, 1.0, 1))):
+        cc = ControlCommand(timestamp=float(i), steering=-0.1, throttle=0.0, brake=0.0, mpc_steering_normalized=qp, mpc_command_scale=scale)
+        vs = VehicleState(timestamp=float(i), position=np.zeros(3), rotation=np.array([0.0, 0.0, 0.0, 1.0]), velocity=np.zeros(3),
+                          angular_velocity=np.zeros(3), speed=8.8, steering_angle=0.0, motor_torque=0.0, brake_torque=0.0,
+                          road_heading_centered_tangent=cen)
+        rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, control_command=cc, vehicle_state=vs))
+    rec.close()
+    with h5py.File(rec.output_file, "r") as f:
+        assert [round(float(x), 3) for x in f["control/mpc_steering_normalized"][:]] == [-0.162, -0.104]
+        assert [round(float(x), 1) for x in f["control/mpc_command_scale"][:]] == [0.7, 1.0]
+        assert f["vehicle/road_heading_centered_tangent"][:].tolist() == [0, 1]
+
+
 def test_defaults_mean_no_inter_frame_send_and_cost_off() -> None:
     cc = ControlCommand(timestamp=0.0, steering=0.0, throttle=0.0, brake=0.0)
     assert cc.mpc_preview_ld_m == 0.0 and math.isnan(cc.interframe_steering_sent)

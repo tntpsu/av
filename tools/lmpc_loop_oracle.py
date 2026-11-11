@@ -112,13 +112,26 @@ REFERENCE_ARMS = {   # T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3 (2026-11-10): the
     'C1_at_car': dict(mpc_e_lat_reference_mode='at_car_gt_legacy', mpc_lookahead_cost_enabled=False),         # one reference, no preview — Unity 2026-11-10: writers agree, offset = model load; not promoted
     'C2_at_car_cost': dict(mpc_e_lat_reference_mode='at_car_gt_legacy', mpc_lookahead_cost_enabled=True,       # measured 2026-11-10: DC gain on e_car collapses (hill +0.08…+0.16 outside)
                            mpc_lookahead_cost_distance_source='gt_lookahead'),
+    # items 1–2 (2026-11-10): the command interface (×0.7 legacy), the plant L_eff (3.6 vs 2.5/0.78) and the actuator-row feedforward
+    'A_legacy_interface': dict(mpc_e_lat_reference_mode='at_car_gt_legacy', mpc_lookahead_cost_enabled=False, mpc_output_units='normalized_legacy',
+                               mpc_plant_gain_model='kinematic', mpc_actuator_gain_ratio=0.78, mpc_feedforward_wheelbase_m=3.65, mpc_ff_decomposition_actuator_consistent=False, mpc_actuator_state_source='measured'),
+    'V1_model_fix': dict(mpc_e_lat_reference_mode='at_car_gt_legacy', mpc_lookahead_cost_enabled=False, mpc_output_units='speed_map',
+                         mpc_plant_gain_model='measured_leff', mpc_plant_leff_m=3.6, mpc_actuator_gain_ratio=1.0, mpc_feedforward_wheelbase_m=0.0, mpc_ff_decomposition_actuator_consistent=True, mpc_actuator_state_source='command'),
 }
 
 
+LEGACY_PRODUCTION_2026_11_09 = dict(   # the LMPC the oracle's acceptance gate and negative result were recorded against (journal #71)
+    mpc_output_units='normalized_legacy', mpc_plant_gain_model='kinematic', mpc_actuator_gain_ratio=0.78, mpc_feedforward_wheelbase_m=3.65,
+    mpc_ff_decomposition_actuator_consistent=False, mpc_actuator_state_source='measured',
+    mpc_e_lat_reference_mode='lookahead_gt_legacy', mpc_lookahead_cost_enabled=False)
+
+
 def oracle_cfg(actuator: bool, gate_mps: float = 0.0, **mpc_overrides) -> dict:
-    """Production config with ONE solver (gate 0) of the requested structure; `mpc_overrides` are trajectory.mpc keys."""
+    """The 2026-11-09 production LMPC (LEGACY_PRODUCTION_2026_11_09 applied over today's YAML) with ONE solver (gate 0) of the requested
+    structure; `mpc_overrides` are trajectory.mpc keys — the REFERENCE_ARMS rows override the legacy set to reach today's production (V1)."""
     cfg = copy.deepcopy(load_config(None))
     m = cfg["trajectory"]["mpc"]
+    m.update(LEGACY_PRODUCTION_2026_11_09)
     m["mpc_actuator_model_enabled"] = bool(actuator)
     m["mpc_actuator_speed_gate_mps"] = float(gate_mps)
     m.update(mpc_overrides)

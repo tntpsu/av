@@ -36,6 +36,11 @@ public class GroundTruthReporter : MonoBehaviour
 
     [Tooltip("Start the car in the center of the right lane when using dynamic ground truth")]
     public bool startInRightLane = true;
+    // 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL): the road heading reported to the stack used TrackPath.GetDirectionAtDistance at the
+    // nearest SAMPLE, i.e. the chord of the segment ending there — half a sample behind the car (0.2–0.5° on every arc, the sign of κ),
+    // which the LMPC's heading gain turned into 0.03–0.08 m of outside offset. true = centred tangent (centre(s+0.5 m) − centre(s−0.5 m)),
+    // the same construction GetReferencePoint uses for the lookahead; false = legacy chord. Recorded per frame as roadHeadingCenteredTangent.
+    public bool roadHeadingCenteredTangent = true;
     
     [Tooltip("Reference speed for time-based path (m/s)")]
     public float referenceSpeed = 5.0f;
@@ -1417,6 +1422,18 @@ public class GroundTruthReporter : MonoBehaviour
         float tCar = FindClosestPointOnOval(carPos);
         Vector3 roadCenterAtCar = roadGenerator.GetOvalCenterPoint(tCar);
         Vector3 roadDirection = roadGenerator.GetOvalDirection(tCar).normalized;
+        if (roadHeadingCenteredTangent)
+        {
+            float pathLen = roadGenerator.GetPathLength();
+            if (pathLen > 1.0f)
+            {
+                float sCar = tCar * pathLen;
+                float h = Mathf.Clamp(pathLen * 0.001f, 0.1f, 0.5f);
+                Vector3 centred = roadGenerator.GetCenterPointAtDistance(sCar + h) - roadGenerator.GetCenterPointAtDistance(sCar - h);
+                centred.y = 0.0f;
+                if (centred.sqrMagnitude > 1e-6f) roadDirection = centred.normalized;
+            }
+        }
         Vector3 roadRight = Vector3.Cross(Vector3.up, roadDirection).normalized;
 
         // Positive = car is to the right of road center in road frame.

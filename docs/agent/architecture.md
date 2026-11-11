@@ -608,7 +608,23 @@ overlay `config/exp_ab_at_car_no_preview.yaml`) makes the gap 0.000 and leaves t
 awake); the preview as an explicit COST (`mpc_lookahead_cost_enabled`, one Ld held by `MPCController._preview_Ld`, the inter-frame call
 passes `None` and inherits it) is rejected: the QP trades e for ψ and its DC gain on e_car collapses (hill +0.08…+0.16 outside). Measure
 with `tools/lmpc_writers.py` (lint `lmpc_writer_reference_gap`, analyze §3 `ref_gap=` / §26); fields `control/mpc_preview_ld_m`,
-`control/interframe_steering_sent`; the snapshot's control section carries `interframe_extrapolation` since 2026-11-10. Tests:
+`control/interframe_steering_sent`; the snapshot's control section carries `interframe_extrapolation` since 2026-11-10. **Items 1–3 PROMOTED
+2026-11-10 21:30 — the LMPC command interface and plant model.** The QP's normalised command is in units of `_max_steer_at_speed(v)` (the Unity Lerp
+30°→16°) and Unity's input in units of the SAME `maxSteerAtSpeedDeg`; both writers nevertheless multiplied it by `control.lateral.max_steering` 0.7
+(`mpc_output_units: normalized_legacy`) — `mpc_actuator_gain_ratio` 0.78 was that 0.7 × the plant's 1.02 DC gain. `speed_map` sends the QP command
+as-is (clipped to ±max_steering) through ONE helper pair (`VehicleController._mpc_norm_to_command` / `_command_to_mpc_norm`) used by the camera
+frame, the inter-frame writer, the warm start and the delay compensation. The plant's steer-to-yaw wheelbase is tan(wheel)/κ = 3.54–3.67 m on every
+arc (sysid yaw 3.2–3.8): `mpc_plant_gain_model: measured_leff` + `mpc_plant_leff_m 3.6` puts it into the heading row AND the feedforward (the inert
+`mpc_feedforward_wheelbase_m` 3.65 is retired to 0). The 2DOF decomposition added δ_ff to the solution for every layout but substituted it into the
+dynamics only on the kinematic rows; the actuator rows now carry α·g·δ_ff[k] (`mpc_ff_decomposition_actuator_consistent`) — without it the
+actuator QP's zero-error command was 1.58× its model's need. The actuator model runs on the controller's own last command for both writers
+(`mpc_actuator_state_source: command`); the measured wheel angle is ~100 ms + τ stale and, read as the current state, made the camera writer
+over-correct. Weights are unchanged at the design gain (`tools/lmpc_gain_hold.py`: no single state-weight scale holds both of today's Unity-domain
+gains). Unity's road heading is the centred tangent at the car's station (`GroundTruthReporter.roadHeadingCenteredTangent`; the legacy chord sat half
+a sample behind — hill 0.2°). Unity, 18 runs in both regimes: hill arcs −0.006…−0.012 m (Traj 99.1–99.2), mixed −0.064 (a second GT station defect
+remains: the lane path's t applied to the centre path, T-GT-ROAD-HEADING-LANE-STATION), sweeping +0.042, Control 100 everywhere. Measure with
+`tools/lmpc_plant_gain.py` (lint `lmpc_command_interface`, analyze §3 `leff=` / §26); fields `control/mpc_steering_normalized`, `control/mpc_command_scale`,
+`vehicle/road_heading_centered_tangent`. Tests:
 `tests/test_mpc_plant_gain_model.py` (K_us derivation, L_eff, steady state per mode, legacy bit-exact, `__new__` guards).
 Memory: `feedback_mpc_steady_state_is_the_model`.
 

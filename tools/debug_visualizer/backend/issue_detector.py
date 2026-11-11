@@ -3513,6 +3513,35 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
             except Exception as _wexc:
                 logger.warning("lmpc_writer_reference_gap detector failed: %r", _wexc)
 
+            # 9e. LMPC MODEL ≠ PLANT GAIN (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2, 2026-11-10): the command interface scaled the QP
+            # output (×0.7), the model's steer-to-yaw wheelbase was 2.5 m against the plant's 3.6, and the two writers commanded 0.77 apart.
+            try:
+                from tools.lmpc_plant_gain import arc_plant_gain as _arc_plant_gain, INTERFACE_BAND as _IB, LEFF_BAND as _LB, WRITER_BAND as _WB
+                _pgr = _arc_plant_gain(f)
+                for _s in _pgr.get("stretches", []):
+                    _bad = []
+                    if _s["interface_ratio"] == _s["interface_ratio"] and not (_IB[0] <= _s["interface_ratio"] <= _IB[1]):
+                        _bad.append(f"interface {_s['interface_ratio']:.2f}")
+                    if _s["leff_ratio"] == _s["leff_ratio"] and not (_LB[0] <= _s["leff_ratio"] <= _LB[1]):
+                        _bad.append(f"L_eff {_s['implied_leff_m']:.2f} m vs model {_s['model_dc_leff_m']:.2f}")
+                    if _s["writer_cmd_ratio"] == _s["writer_cmd_ratio"] and not (_WB[0] <= _s["writer_cmd_ratio"] <= _WB[1]):
+                        _bad.append(f"writers {_s['writer_cmd_ratio']:.2f}")
+                    if not _bad:
+                        continue
+                    issues.append({
+                        "frame": int(_s["frame_start"]),
+                        "type": "lmpc_model_gain_mismatch",
+                        "severity": "medium",
+                        "message": (
+                            f"LMPC model ≠ plant over {_s['t0_s']:.0f}–{_s['t1_s']:.0f} s ({_s['speed_mps']:.1f} m/s, κ {_s['kappa_map']:.4f}): "
+                            + ", ".join(_bad)
+                            + f"; the car sits at {_s['at_car_mean']:+.3f} m. Plant constants and the command interface (mpc_output_units, "
+                            f"mpc_plant_leff_m, mpc_actuator_gain_ratio, mpc_ff_decomposition_actuator_consistent), not a gain."
+                        ),
+                    })
+            except Exception as _pgexc:
+                logger.warning("lmpc_model_gain_mismatch detector failed: %r", _pgexc)
+
             # 10. GT BOUNDARY SANITY (Step 3D)
             # Unity GroundTruthReporter can produce corrupt boundary values (5000+ m).
             # Flag frames where GT boundaries are implausible.

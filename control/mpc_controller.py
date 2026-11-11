@@ -234,6 +234,24 @@ class MPCParams:
     # dynamics and to the feedforward alignment; the Unity angle feedback is already normalised by the
     # model max steer, so it reads gain·cmd in steady state and is consistent with this state.
     actuator_gain_ratio: float = 1.0
+    # 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2): the QP's normalised command is in units of _max_steer_at_speed(v) — the
+    # same Unity Lerp 30°→16° that Unity's input uses — so `output_units: speed_map` sends it as-is (clipped to ±max_steering) while
+    # `normalized_legacy` multiplies by control.lateral.max_steering (0.7): a pure gain error that actuator_gain_ratio 0.78 had been
+    # modelling by accident. `plant_gain_model: measured_leff` puts the plant's measured steer-to-yaw wheelbase (plant_leff_m, 3.6 m
+    # from tan(wheel)/κ on eleven arcs) into the heading row AND the feedforward; 0 falls back to wheelbase_m.
+    output_units: str = 'normalized_legacy'
+    plant_leff_m: float = 0.0
+    # 2026-11-10: the 2DOF decomposition adds δ_ff back to the solution (δ = ε + δ_ff) but only the KINEMATIC rows substituted it into
+    # the dynamics (c_head += steer_gain·δ_ff); the actuator-augmented rows never did, so since 2026-10-12 the actuator QP has solved for
+    # the FULL curve steer in ε and then added δ_ff on top — a double-counted feedforward (zero-error command 1.5–2.0× the model's need;
+    # the 0.7 command interface cancelled it). True = the actuator row carries α·g·δ_ff[k] so ε is the residual it was meant to be.
+    # False = legacy (bit-exact 2026-11-09 production), the kill-switch.
+    ff_decomposition_actuator_consistent: bool = False
+    # 2026-11-10: which actuator state the camera-frame writer hands the actuator-augmented QP. 'measured' (legacy) = Unity's wheel angle,
+    # which is ~100 ms stale plus the actuator lag — with g 1.0 the QP read it as a large actuator deficit every frame and over-corrected
+    # (harness: single-writer loop diverges); the inter-frame writer always used its own last command. 'command' = the model runs on the
+    # controller's last command for BOTH writers (an internal actuator model, the standard when the measurement is delayed more than τ).
+    actuator_state_source: str = 'measured'
     # Plant gain model (T-LMPC-UNDERSTEER-FF, 2026-10-21). "kinematic" = legacy: the heading row's steer gain is v/L with
     # L = wheelbase_m and no actuator gain below the actuator speed gate. "understeer_gain": L_eff(v) = L + K_us·v² with
     # K_us = m/L·(lr/Cf − lf/Cr) derived from the sysid stiffnesses already in config (0.0100 rad per m/s²), used by the
@@ -418,7 +436,11 @@ class MPCSolver:
     def _plant_L_eff(self, speed: float) -> float:
         """Steady-state steer-to-curvature wheelbase the model uses: L (legacy) or L + K_us·v² (understeer_gain)."""
         L = float(self.p.wheelbase_m)
-        if str(getattr(self.p, "plant_gain_model", "kinematic")) != "understeer_gain":
+        mode = str(getattr(self.p, "plant_gain_model", "kinematic"))
+        if mode == "measured_leff":
+            leff = float(getattr(self.p, "plant_leff_m", 0.0) or 0.0)
+            return leff if leff > 0.0 else L
+        if mode != "understeer_gain":
             return L
         return L + self._understeer_gradient() * float(speed) * float(speed)
 
@@ -438,7 +460,7 @@ class MPCSolver:
 
     def _ff_wheelbase_for(self, speed: float) -> float:
         """Wheelbase the feedforward uses: L_eff(v) in understeer_gain (consistent with the model), else the legacy FF wheelbase."""
-        if str(getattr(self.p, "plant_gain_model", "kinematic")) == "understeer_gain":
+        if str(getattr(self.p, "plant_gain_model", "kinematic")) in ("understeer_gain", "measured_leff"):
             return self._plant_L_eff(speed)
         return self._ff_wheelbase_m
 
@@ -1225,12 +1247,17 @@ class MPCSolver:
                 for s in range(nx):
                     A_data[_ai[(dyn_row + s, x_next_col + s)]] = -1.0
 
-                # Affine term c_k
+                # Affine term c_k. 2DOF (2026-11-10, T-LMPC-LOOP-DESIGN-CORRECT-MODEL): the actuator row carries α·g·δ_ff[k] so the
+                # dynamics see the SAME command the solution reports (δ = ε + δ_ff); without it ε had to supply the whole curve steer and
+                # the add-back doubled it. Kill-switch ff_decomposition_actuator_consistent=False = the legacy double count.
+                _c_da = 0.0
+                if _ff_decomp and bool(getattr(self.p, 'ff_decomposition_actuator_consistent', False)):
+                    _c_da = _act_alpha * float(self.p.actuator_gain_ratio) * float(_delta_ff[k])
                 c_vec.append(np.array([
                     0.0,                           # c_lat
                     -kk * v_safe * dt,             # c_heading (curvature)
                     gravity_accel_offset * dt,     # c_v (grade)
-                    0.0,                           # c_delta_actual
+                    _c_da,                         # c_delta_actual (2DOF feedforward through the actuator)
                 ]))
             else:
                 # ── Kinematic bicycle model (3 states) ────────────────────

@@ -1,0 +1,12 @@
+# A/B legacy arm — T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2 (2026-11-10): the 2026-11-10-morning LMPC on the one-reference base —
+# command × 0.7 (normalized_legacy), kinematic model L 2.5, actuator gain ratio 0.78, feedforward wheelbase 3.65, the double-counted
+# actuator-row feedforward. Base config is the fixed set. Assert the arm from the snapshot (trajectory.mpc.mpc_output_units,
+# mpc_plant_gain_model, mpc_actuator_gain_ratio, mpc_ff_decomposition_actuator_consistent; invariant_lint.ARM_KEYS). Not a scenario overlay.
+trajectory:
+  mpc:
+    mpc_output_units: normalized_legacy
+    mpc_plant_gain_model: kinematic
+    mpc_actuator_gain_ratio: 0.78
+    mpc_feedforward_wheelbase_m: 3.65
+    mpc_ff_decomposition_actuator_consistent: false
+    mpc_actuator_state_source: measured

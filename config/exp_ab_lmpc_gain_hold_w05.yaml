@@ -1,0 +1,9 @@
+# A/B informational arm V2 — T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 2 (2026-11-10): the fixed set with the state weights × 0.5
+# (q_lat, q_heading, kappa_gain). tools/lmpc_gain_hold.py found no single scale that holds both of today's Unity-domain gains (K_e matches
+# at w 0.20 with K_psi +33 %); the harness (tests/test_lateral_sign_contract.py, plant DC gain 1.0, actuator state = command) is stable at
+# w 1.0 and w 0.5 on both writer loops. Production runs the design gain (w 1.0); this arm measures a lower gain. Not a scenario overlay.
+trajectory:
+  mpc:
+    mpc_q_lat: 0.5
+    mpc_q_heading: 5.0
+    mpc_q_lat_kappa_gain: 75.0

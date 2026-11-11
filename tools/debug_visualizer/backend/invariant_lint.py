@@ -106,6 +106,11 @@ ARM_KEYS = (
     "trajectory.mpc.mpc_lookahead_cost_enabled",        # 2026-11-10: the heading preview as an explicit cost term (both writers)
     "trajectory.mpc.mpc_lookahead_cost_distance_source",# 2026-11-10: gt_lookahead (6.0 m, one Ld) | planner (legacy)
     "control.interframe_extrapolation.enabled",         # 2026-11-10: the inter-frame writer (diagnostic arm C3 = off)
+    "trajectory.mpc.mpc_output_units",                   # 2026-11-10: speed_map = QP command sent as-is; normalized_legacy = × max_steering 0.7
+    "trajectory.mpc.mpc_plant_leff_m",                   # 2026-11-10: the model's steer-to-yaw wheelbase (3.6 measured; with mpc_plant_gain_model measured_leff)
+    "trajectory.mpc.mpc_actuator_gain_ratio",            # 2026-11-10: 1.0 = plant DC gain; 0.78 = the legacy shadow of the 0.7 interface
+    "trajectory.mpc.mpc_ff_decomposition_actuator_consistent",   # 2026-11-10: actuator row carries α·g·δ_ff (false = legacy double count)
+    "trajectory.mpc.mpc_actuator_state_source",          # 2026-11-10: command = actuator model on the controller's own command for both writers; measured = legacy stale wheel
     "control.regime.stanley_tight_curve_routing",
     "control.longitudinal.accel_tracking_measured_accel_source",
     "control.longitudinal.measured_jerk_cap_enabled",
@@ -851,10 +856,56 @@ def check_lmpc_writer_references(f: h5py.File) -> Dict[str, Any]:
                     value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
+def check_lmpc_command_interface(f: h5py.File) -> Dict[str, Any]:
+    """The LMPC's command reaches Unity in one unit system and its model matches the plant's steer-to-yaw gain
+    (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2, 2026-11-10).
+
+    On LMPC arc stretches, three ratios must be 1: camera sent ÷ QP output (the interface — legacy 0.70 = control.lateral.max_steering),
+    tan(wheel)/κ ÷ the model's DC wheelbase L_eff/g (legacy 3.54–3.67 vs 3.21), and the inter-frame ÷ camera command at the same state
+    (legacy 0.77: the camera path fed the measured actuator state while the model expected g·cmd). WARN names the one(s) off; SKIP without
+    LMPC arc frames. Reads tools/lmpc_plant_gain."""
+    fid, title, ref = "lmpc_command_interface", "LMPC command interface and plant gain are one unit system", "T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2 (2026-11-10)"
+    try:
+        from tools.lmpc_plant_gain import arc_plant_gain, INTERFACE_BAND, LEFF_BAND, WRITER_BAND, WHEEL_DEG, UNITY_MAX_DEG, CAMERA_SENT, QP_OUTPUT
+    except Exception as exc:  # pragma: no cover
+        return _finding(fid, title, "SKIP", f"helper unavailable: {exc!r}", motivated_by=ref)
+    fields = [QP_OUTPUT, CAMERA_SENT, "vehicle/steering_input", WHEEL_DEG, UNITY_MAX_DEG, "control/curvature_map_abs", "control/regime"]
+    missing = [k for k in (WHEEL_DEG, UNITY_MAX_DEG, CAMERA_SENT) if k not in f]
+    if missing:
+        return _skip(fid, title, missing, ref)
+    r = arc_plant_gain(f)
+    if not r.get("present") or r["verdict"] in ("absent", "no_arc_frames"):
+        return _finding(fid, title, "SKIP", "no LMPC arc frames (the three ratios are measured on arcs)", value={"verdict": r.get("verdict")}, fields=fields, motivated_by=ref)
+    arms = r["arms"]
+    value = {"verdict": r["verdict"], "output_units": arms["output_units"], "plant_gain_model": arms["plant_gain_model"],
+             "model_dc_leff_m": round(arms["model_dc_leff_m"], 3), "actuator_gain_ratio": arms["actuator_gain_ratio"], "qp_source": r["qp_source"],
+             "interface_ratio": None if not np.isfinite(r["interface_ratio"]) else round(r["interface_ratio"], 3),
+             "implied_leff_m": None if not np.isfinite(r["implied_leff_m"]) else round(r["implied_leff_m"], 3),
+             "leff_ratio": None if not np.isfinite(r["leff_ratio"]) else round(r["leff_ratio"], 3),
+             "writer_cmd_ratio": None if not np.isfinite(r["writer_cmd_ratio"]) else round(r["writer_cmd_ratio"], 3),
+             "plant_dc_gain": None if not np.isfinite(r["plant_dc_gain"]) else round(r["plant_dc_gain"], 3),
+             "stretches": [{k: (round(v, 4) if isinstance(v, float) and np.isfinite(v) else (None if isinstance(v, float) else v))
+                            for k, v in s.items() if k in ("t0_s", "t1_s", "kappa_map", "speed_mps", "wheel_deg", "implied_leff_m", "leff_ratio",
+                                                            "interface_ratio", "writer_cmd_ratio", "heading_bias_deg", "at_car_mean")} for s in r["stretches"]]}
+    thr = f"interface {INTERFACE_BAND}, L_eff ratio {LEFF_BAND}, writer ratio {WRITER_BAND}"
+    if r["verdict"] == "model_matches_plant":
+        return _finding(fid, title, "PASS", f"interface {r['interface_ratio']:.3f}, implied L_eff {r['implied_leff_m']:.2f} m vs model {arms['model_dc_leff_m']:.2f} "
+                        f"(ratio {r['leff_ratio']:.2f}), writers {r['writer_cmd_ratio']:.2f} [{r['qp_source']}]", value=value, threshold=thr, fields=fields, motivated_by=ref)
+    parts = []
+    if "interface" in r["verdict"]:
+        parts.append(f"the sent command is {r['interface_ratio']:.2f}× the QP output (control.lateral.max_steering applied to the LMPC; mpc_output_units {arms['output_units']})")
+    if "plant_leff" in r["verdict"]:
+        parts.append(f"the plant holds the arc with L_eff {r['implied_leff_m']:.2f} m while the model's DC wheelbase is {arms['model_dc_leff_m']:.2f} (ratio {r['leff_ratio']:.2f})")
+    if "writer_split" in r["verdict"]:
+        parts.append(f"the inter-frame writer commands {r['writer_cmd_ratio']:.2f}× the camera writer at the same state (actuator state fed in a unit the model does not expect)")
+    return _finding(fid, title, "WARN", "; ".join(parts) + " — plant constants and the interface, never q_lat / mpc_actuator_gain_ratio as a knob",
+                    value=value, threshold=thr, fields=fields, motivated_by=ref)
+
+
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_snapshot_arm_keys, check_field_health,
 ]
 
 

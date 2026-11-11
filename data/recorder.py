@@ -607,6 +607,7 @@ class DataRecorder:
         self.h5_file.create_dataset("vehicle/brake_accel_applied_mps2", shape=(0,), maxshape=(None,), dtype=np.float32)
         self.h5_file.create_dataset("vehicle/throttle_effective", shape=(0,), maxshape=(None,), dtype=np.float32)
         self.h5_file.create_dataset("vehicle/speed_clamp_active", shape=(0,), maxshape=(None,), dtype=np.int8)
+        self.h5_file.create_dataset("vehicle/road_heading_centered_tangent", shape=(0,), maxshape=(None,), dtype=np.int8)
         self.h5_file.create_dataset("vehicle/speed_clamp_cut_mps", shape=(0,), maxshape=(None,), dtype=np.float32)
         self.h5_file.create_dataset("vehicle/tyre_substeps", shape=(0,), maxshape=(None,), dtype=np.int8)
         self.h5_file.create_dataset(
@@ -2908,6 +2909,8 @@ class DataRecorder:
         self.h5_file.create_dataset("control/mpc_q_lat_effective", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_preview_ld_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/interframe_steering_sent", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/mpc_steering_normalized", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/mpc_command_scale", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/grade_compensation_active", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/effective_max_accel", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/nmpc_used", shape=(0,), maxshape=max_shape, dtype=np.float32)
@@ -5443,6 +5446,7 @@ class DataRecorder:
         brake_accels_applied = []
         throttle_effectives = []
         speed_clamp_actives = []
+        road_heading_centered_tangents = []
         speed_clamp_cuts = []
         tyre_substeps_list = []
         timestamps = []
@@ -5836,6 +5840,7 @@ class DataRecorder:
             _te = getattr(vs, 'throttle_effective', float('nan'))
             throttle_effectives.append(float(_te) if _te is not None else float('nan'))
             speed_clamp_actives.append(int(getattr(vs, 'speed_clamp_active', 0) or 0))
+            road_heading_centered_tangents.append(int(getattr(vs, 'road_heading_centered_tangent', 0) or 0))
             speed_clamp_cuts.append(float(getattr(vs, 'speed_clamp_cut_mps', 0.0) or 0.0))
             tyre_substeps_list.append(int(getattr(vs, 'tyre_substeps', 0) or 0))
             timestamps.append(vs.timestamp)
@@ -6598,7 +6603,7 @@ class DataRecorder:
                       "steering_angle", "steering_angle_actual", "max_steer_angle_deg_at_speed",
                       "steering_input", "desired_steer_angle",
                        "motor_torque", "brake_torque", "brake_accel_applied_mps2", "throttle_effective",
-                       "speed_clamp_active", "speed_clamp_cut_mps", "tyre_substeps", "camera_8m_screen_y",
+                       "speed_clamp_active", "road_heading_centered_tangent", "speed_clamp_cut_mps", "tyre_substeps", "camera_8m_screen_y",
                        "camera_lookahead_screen_y", "ground_truth_lookahead_distance",
                        "right_lane_fiducials_point_count", "right_lane_fiducials_horizon_meters",
                        "right_lane_fiducials_spacing_meters", "right_lane_fiducials_enabled",
@@ -6786,6 +6791,7 @@ class DataRecorder:
             self.h5_file["vehicle/brake_accel_applied_mps2"][current_size:] = brake_accels_applied
             self.h5_file["vehicle/throttle_effective"][current_size:] = throttle_effectives
             self.h5_file["vehicle/speed_clamp_active"][current_size:] = speed_clamp_actives
+            self.h5_file["vehicle/road_heading_centered_tangent"][current_size:] = road_heading_centered_tangents
             self.h5_file["vehicle/speed_clamp_cut_mps"][current_size:] = speed_clamp_cuts
             self.h5_file["vehicle/tyre_substeps"][current_size:] = tyre_substeps_list
             self.h5_file["vehicle/unity_time"][current_size:] = np.array(unity_times, dtype=np.float64)
@@ -7939,6 +7945,8 @@ class DataRecorder:
         mpc_q_lat_effective_list = []
         mpc_preview_ld_m_list = []
         interframe_steering_sent_list = []
+        mpc_steering_normalized_list = []
+        mpc_command_scale_list = []
         grade_compensation_active_list = []
         effective_max_accel_list = []
         diag_silent_elat_dropout_active_list = []
@@ -9450,6 +9458,8 @@ class DataRecorder:
             mpc_q_lat_effective_list.append(float(getattr(cc, 'mpc_q_lat_effective', 0.0)))
             mpc_preview_ld_m_list.append(float(getattr(cc, 'mpc_preview_ld_m', 0.0)))
             interframe_steering_sent_list.append(float(getattr(cc, 'interframe_steering_sent', float('nan'))))
+            mpc_steering_normalized_list.append(float(getattr(cc, 'mpc_steering_normalized', 0.0)))
+            mpc_command_scale_list.append(float(getattr(cc, 'mpc_command_scale', 0.0)))
             grade_compensation_active_list.append(float(getattr(cc, 'grade_compensation_active', 0.0)))
             effective_max_accel_list.append(float(getattr(cc, 'effective_max_accel', 0.0)))
             diag_silent_elat_dropout_active_list.append(
@@ -9849,6 +9859,8 @@ class DataRecorder:
                        "mpc_q_lat_effective",
                        "mpc_preview_ld_m",
                        "interframe_steering_sent",
+                       "mpc_steering_normalized",
+                       "mpc_command_scale",
                        "grade_compensation_active",
                        "diag_silent_elat_dropout_active",
                        "mpc_elat_ramp_active",
@@ -11136,6 +11148,8 @@ class DataRecorder:
             self.h5_file["control/mpc_q_lat_effective"][current_size:] = np.array(mpc_q_lat_effective_list, dtype=np.float32)
             self.h5_file["control/mpc_preview_ld_m"][current_size:] = np.array(mpc_preview_ld_m_list, dtype=np.float32)
             self.h5_file["control/interframe_steering_sent"][current_size:] = np.array(interframe_steering_sent_list, dtype=np.float32)
+            self.h5_file["control/mpc_steering_normalized"][current_size:] = np.array(mpc_steering_normalized_list, dtype=np.float32)
+            self.h5_file["control/mpc_command_scale"][current_size:] = np.array(mpc_command_scale_list, dtype=np.float32)
             self.h5_file["control/grade_compensation_active"][current_size:] = np.array(grade_compensation_active_list, dtype=np.float32)
             self.h5_file["control/effective_max_accel"][current_size:] = np.array(effective_max_accel_list, dtype=np.float32)
             self.h5_file["control/diag_silent_elat_dropout_active"][current_size:] = np.array(

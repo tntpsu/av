@@ -127,7 +127,8 @@ class TestKillSwitchIsBitExact:
     def test_default_params_are_legacy(self):
         assert MPCParams().plant_gain_model == "kinematic"
         assert MPCParams().plant_gain_actuator_ratio_in_model is False
-        assert BASE.plant_gain_model == "kinematic", "production YAML must stay on the kill-switch position until the loop is redesigned"
+        # 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2): the loop WAS redesigned — production is the measured plant wheelbase.
+        assert BASE.plant_gain_model == "measured_leff" and BASE.plant_leff_m == pytest.approx(3.6)
 
     def test_legacy_solution_is_unchanged_by_the_new_code_path(self):
         a = _solver(plant_gain_model="kinematic")
@@ -159,3 +160,54 @@ class TestKillSwitchIsBitExact:
             max_steer_low_speed_rad = BASE.max_steer_low_speed_rad; max_steer_high_speed_rad = BASE.max_steer_high_speed_rad
         s.p = _OldParams()
         assert s._plant_L_eff(10.0) == 2.5 and s._model_actuator_gain() == 1.0
+
+
+# ---------------------------------------------------------------------------
+# measured_leff + the actuator-row feedforward (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2, 2026-11-10)
+# ---------------------------------------------------------------------------
+class TestMeasuredLeffAndActuatorRowFeedforward:
+    """The plant's steer-to-yaw wheelbase (3.6 m measured) in the heading row AND the feedforward, and the 2DOF decomposition carried
+    through the actuator row so the solution's add-back is not a double count."""
+
+    def test_measured_leff_mode_uses_plant_leff_in_model_and_ff(self):
+        s = _solver(plant_gain_model="measured_leff", plant_leff_m=3.6, actuator_model_enabled=False)
+        assert s._plant_L_eff(8.8) == pytest.approx(3.6) and s._ff_wheelbase_for(8.8) == pytest.approx(3.6)
+        v, kappa = 8.8, 0.010
+        cmd = abs(_steady_command(s, kappa, v))
+        assert cmd == pytest.approx(math.atan(3.6 * kappa) / s._max_steer_at_speed(v), rel=0.08)
+
+    def test_measured_leff_zero_falls_back_to_wheelbase(self):
+        s = _solver(plant_gain_model="measured_leff", plant_leff_m=0.0)
+        assert s._plant_L_eff(8.8) == pytest.approx(BASE.wheelbase_m)
+
+    def test_legacy_kinematic_solution_unchanged_by_the_new_mode_and_flag(self):
+        a = _solver(plant_gain_model="kinematic")
+        b = _solver(plant_gain_model="kinematic", ff_decomposition_actuator_consistent=False, plant_leff_m=3.6)   # the flag is inert off the actuator rows
+        N = a._N
+        kw = dict(e_lat=0.12, e_heading=-0.02, v=10.7, last_delta_norm=-0.05, kappa_ref_horizon=np.full(N, 0.0099),
+                  v_target=12.0, v_max=15.0, dt=BASE.dt, delta_actual_norm=-0.05, lookahead_distance=0.0)
+        assert a.solve(**kw)["steering_normalized"] == pytest.approx(b.solve(**kw)["steering_normalized"], abs=1e-9)
+
+    @staticmethod
+    def _probe_ratio(consistent: bool) -> float:
+        """Zero-error command ÷ the model's own steady need with the actuator state AT that need — 1.0 means no double count."""
+        s = _solver(plant_gain_model="measured_leff", plant_leff_m=3.6, actuator_model_enabled=True, actuator_gain_ratio=1.0,
+                    ff_decomposition_enabled=True, ff_decomposition_actuator_consistent=consistent)
+        v, kappa = 8.8, -0.010
+        need = math.atan(3.6 * 0.010) / s._max_steer_at_speed(v)
+        N = s._N
+        r = None
+        for _ in range(5):
+            r = s.solve(e_lat=0.0, e_heading=0.0, v=v, last_delta_norm=-need, kappa_ref_horizon=np.full(N, kappa), v_target=v, v_max=15.0,
+                        dt=s.p.dt, delta_actual_norm=-need, lookahead_distance=0.0)
+        return abs(float(r["steering_normalized"])) / need
+
+    def test_actuator_row_feedforward_removes_the_double_count(self):
+        assert self._probe_ratio(True) == pytest.approx(1.0, abs=0.03)
+
+    def test_legacy_actuator_rows_double_count_the_feedforward(self):
+        """The defect on record: ε solved for the full curve steer and δ_ff was added on top (1.5–2.0× at e = ψ = 0)."""
+        assert self._probe_ratio(False) > 1.4
+
+    def test_default_flag_is_legacy(self):
+        assert MPCParams().ff_decomposition_actuator_consistent is False and MPCParams().output_units == "normalized_legacy"

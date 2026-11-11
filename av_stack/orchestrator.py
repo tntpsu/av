@@ -8773,6 +8773,7 @@ class AVStack:
                     # Plant audit (T-UNITY-SPEED-PREVENTION-BAND): throttle the wheels got (NaN on a pre-2026-11-08 player), clamp.
                     'throttle_effective': (float(vehicle_state_dict['throttleEffective']) if vehicle_state_dict.get('throttleEffective') is not None else float('nan')),
                     'speed_clamp_active': int(vehicle_state_dict.get('speedClampActive') or 0),
+                    'road_heading_centered_tangent': int(vehicle_state_dict.get('roadHeadingCenteredTangent') or 0),
                     'speed_clamp_cut_mps': float(vehicle_state_dict.get('speedClampCutMps') or 0.0),
                     'tyre_substeps': int(vehicle_state_dict.get('tyreSubsteps') or 0),
                 }
@@ -11088,6 +11089,7 @@ class AVStack:
             brake_accel_applied_mps2=float(vehicle_state_dict.get('brakeAccelAppliedMps2', 0.0) or 0.0),
             throttle_effective=(float(vehicle_state_dict['throttleEffective']) if vehicle_state_dict.get('throttleEffective') is not None else float('nan')),
             speed_clamp_active=int(vehicle_state_dict.get('speedClampActive') or 0),
+            road_heading_centered_tangent=int(vehicle_state_dict.get('roadHeadingCenteredTangent') or 0),
             speed_clamp_cut_mps=float(vehicle_state_dict.get('speedClampCutMps') or 0.0),
             tyre_substeps=int(vehicle_state_dict.get('tyreSubsteps') or 0),
             unity_time=vehicle_state_dict.get('unityTime', vehicle_state_dict.get('unity_time', 0.0)),
@@ -12778,6 +12780,8 @@ class AVStack:
             mpc_actuator_model_active=bool(control_command.get('mpc_actuator_model_active', False)),
             mpc_q_lat_effective=float(control_command.get('mpc_q_lat_effective', 0.0)),
             mpc_preview_ld_m=float(control_command.get('mpc_preview_ld_m', 0.0)),
+            mpc_steering_normalized=float(control_command.get('mpc_steering_normalized', 0.0)),
+            mpc_command_scale=float(control_command.get('mpc_command_scale', 0.0)),
             grade_compensation_active=1.0 if abs(getattr(self, '_smoothed_grade', 0.0)) > 0.001 else 0.0,
             diag_silent_elat_dropout_active=bool(control_command.get('diag_silent_elat_dropout_active', False)),
             mpc_elat_ramp_active=bool(control_command.get('mpc_elat_ramp_active', False)),

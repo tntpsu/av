@@ -6589,8 +6589,7 @@ class VehicleController:
             # Normalize ring buffer for QP delay compensation
             _committed_norm = None
             if _delay_comp_enabled and self._steering_ring_buffer:
-                _max_steer = self.lateral_controller.max_steering
-                _committed_norm = [s / max(1e-6, _max_steer) for s in self._steering_ring_buffer]
+                _committed_norm = [self._command_to_mpc_norm(s) for s in self._steering_ring_buffer]
 
             # Build MPC curvature preview horizon: interpolate distance-sampled
             # curvature from the trajectory planner to MPC time steps.
@@ -6627,6 +6626,11 @@ class VehicleController:
                 -_steer_actual_deg / max(_max_steer_deg, 1.0)
                 if _max_steer_deg > 0.1 else None
             )
+            # 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2): with `mpc_actuator_state_source: command` the actuator model runs on
+            # the controller's own last command (None → the solver uses last_delta_norm), as the inter-frame writer always has; the measured
+            # wheel angle is ~100 ms stale plus the actuator lag and, read as the current state, made the camera writer over-correct.
+            if str(getattr(self._mpc_controller.params, 'actuator_state_source', 'measured')) == 'command':
+                _delta_actual_norm = None
 
             # Lookahead distance for augmented cost (0 when disabled or at
             # crawl speed — no anticipation needed, and Ld*heading augmentation
@@ -6663,11 +6667,11 @@ class VehicleController:
                 pass
             elif blend_weight < 1.0:
                 # Smooth blend: (1-w)*PP + w*MPC
-                mpc_steer = float(mpc_result['steering_normalized']) * self.lateral_controller.max_steering
+                mpc_steer = self._mpc_norm_to_command(mpc_result['steering_normalized'])
                 steering = (1.0 - blend_weight) * steering + blend_weight * mpc_steer
             else:
                 # Full MPC
-                steering = float(mpc_result['steering_normalized']) * self.lateral_controller.max_steering
+                steering = self._mpc_norm_to_command(mpc_result['steering_normalized'])
 
             # 2.8.3: MPC-aware frame-to-frame rate limiter.
             # Much looser than PP's limiter — MPC's QP already penalizes rate via
@@ -6689,6 +6693,9 @@ class VehicleController:
             lateral_metadata['mpc_actuator_model_active'] = bool(mpc_result.get('actuator_model_active', False))
             lateral_metadata['mpc_q_lat_effective'] = float(mpc_result.get('q_lat_effective', 0.0))
             lateral_metadata['mpc_preview_ld_m'] = float(mpc_result.get('preview_ld_m', 0.0))
+            # The chain QP output → sent command → Unity input in one unit system (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2).
+            lateral_metadata['mpc_steering_normalized'] = float(mpc_result.get('steering_normalized', 0.0))
+            lateral_metadata['mpc_command_scale'] = self._mpc_command_scale()
             lateral_metadata['mpc_e_lat'] = mpc_result.get('e_lat_input', 0.0)
             # True when MPC e_lat ramp limiter clamped a frame-to-frame step (HDF5 diagnostic).
             lateral_metadata['mpc_elat_ramp_active'] = bool(
@@ -7301,6 +7308,34 @@ class VehicleController:
 
         return result
     
+    def _mpc_output_units(self) -> str:
+        """`trajectory.mpc.mpc_output_units`: 'speed_map' (2026-11-10) sends the QP's normalised command — units of the model's
+        max-steer-at-speed, the same Unity Lerp 30°→16° Unity's input uses — as-is, clipped to ±control.lateral.max_steering;
+        'normalized_legacy' multiplied it by max_steering (0.7): a pure gain error between two equal maxima that
+        mpc_actuator_gain_ratio 0.78 had been modelling by accident (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2)."""
+        p = getattr(getattr(self, '_mpc_controller', None), 'params', None)
+        units = getattr(p, 'output_units', None)
+        if not isinstance(units, str):   # no controller yet, or a test double
+            units = self._full_config.get('trajectory', {}).get('mpc', {}).get('mpc_output_units', 'normalized_legacy')
+        return str(units or 'normalized_legacy')
+
+    def _mpc_norm_to_command(self, steering_normalized: float) -> float:
+        """QP normalised command → the command Unity receives. ONE place for both LMPC writers (camera frame and inter-frame)."""
+        m = float(self.lateral_controller.max_steering)
+        if VehicleController._mpc_output_units(self) == 'speed_map':
+            return float(np.clip(float(steering_normalized), -m, m))
+        return float(steering_normalized) * m
+
+    def _command_to_mpc_norm(self, command: float) -> float:
+        """Inverse of _mpc_norm_to_command (warm start, delay compensation): identity in speed_map, ÷ max_steering legacy."""
+        if VehicleController._mpc_output_units(self) == 'speed_map':
+            return float(command)
+        return float(command) / max(1e-6, float(self.lateral_controller.max_steering))
+
+    def _mpc_command_scale(self) -> float:
+        """The interface factor applied this frame (recorded as control/mpc_command_scale): 1.0 speed_map, max_steering legacy."""
+        return 1.0 if VehicleController._mpc_output_units(self) == 'speed_map' else float(self.lateral_controller.max_steering)
+
     @staticmethod
     def _lookahead_cost_distance(reference_point: dict, mpc_cfg: dict) -> float:
         """The ONE preview distance Ld for the lookahead-augmented cost (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10).
@@ -7364,7 +7399,9 @@ class VehicleController:
         if mpc_result is None or mpc_result.get('mpc_fallback_active'):
             return None
 
-        steering = float(mpc_result['steering_normalized']) * self.lateral_controller.max_steering
+        # Called through the class: the inter-frame unit tests invoke this method unbound on a test double, and a double's own
+        # attribute would otherwise shadow the real interface helper.
+        steering = VehicleController._mpc_norm_to_command(self, mpc_result['steering_normalized'])
 
         # Rate limit (same as full-frame path, scaled to inter-frame dt)
         _mpc_cfg_rt = self._full_config.get('trajectory', {}).get('mpc', {})
@@ -7399,7 +7436,7 @@ class VehicleController:
         from control.regime_selector import ControlRegime
         regime = self._regime_selector.active_regime
         if regime in (ControlRegime.LINEAR_MPC, ControlRegime.NONLINEAR_MPC):
-            self._last_steering_norm = actual_steering / max(1e-6, self.lateral_controller.max_steering)
+            self._last_steering_norm = VehicleController._command_to_mpc_norm(self, actual_steering)
         # Always push actual steering into ring buffer for Smith predictor (pop oldest, append newest)
         if self._steering_ring_buffer:
             self._steering_ring_buffer.pop(0)

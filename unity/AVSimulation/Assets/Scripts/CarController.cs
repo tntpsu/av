@@ -2084,6 +2084,7 @@ public class VehicleState
     public float roadHeadingDeg = 0.0f;  // Road tangent heading (deg)
     public float carHeadingDeg = 0.0f;  // Car heading (deg)
     public float headingDeltaDeg = 0.0f;  // Car - road heading delta (deg, -180..180)
+    public int roadHeadingCenteredTangent = 0;  // 1 = roadHeadingDeg is the centred tangent at the car's station (2026-11-10); 0 = legacy chord half a sample behind
     public float roadFrameLaneCenterOffset = 0.0f;  // Road center lookahead offset in road frame (m, +right)
     public float roadFrameLaneCenterError = 0.0f;  // Car offset vs lookahead center in road frame (m, +right)
     public float vehicleFrameLookaheadOffset = 0.0f;  // Lookahead road center offset in vehicle frame (m, +right)

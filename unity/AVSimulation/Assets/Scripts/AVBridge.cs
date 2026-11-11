@@ -1417,6 +1417,7 @@ private float? lastCarT = null;
             currentState.roadHeadingDeg = roadHeadingDeg;
             currentState.carHeadingDeg = carHeadingDeg;
             currentState.headingDeltaDeg = headingDeltaDeg;
+            currentState.roadHeadingCenteredTangent = groundTruthReporter.roadHeadingCenteredTangent ? 1 : 0;
             currentState.roadFrameLateralOffset = roadLateralOffset;
             float selectedLaneCenterOffsetRoadFrame = groundTruthReporter.GetLaneCenterOffsetForLane(
                 selectedLaneIndex

@@ -961,13 +961,19 @@ trajectory:
     mpc_horizon: 20
     mpc_dt: 0.1                     # prediction step (2s horizon at 20 steps)
     mpc_wheelbase_m: 2.5
-    mpc_feedforward_wheelbase_m: 3.65 # sysid-calibrated L_eff at ~10m/s (K_us=0.012, gain=0.684)
+    # 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2): the plant's steer-to-yaw wheelbase is 3.6 m, not 2.5 — tan(wheel)/κ on eleven
+    # LMPC arcs: 3.54 (κ 0.010, 8.7 m/s), 3.66 (0.005, 12.0), 3.65 (0.0033, 12.0); sysid yaw 3.2–3.8; journal #69's constant 1.9–2.0° wheel.
+    # `measured_leff` puts it into the heading row AND the feedforward (the 3.65 that sat in mpc_feedforward_wheelbase_m was inert: the 2DOF
+    # steady state is the model's). kinematic = kill-switch (L 2.5). understeer_gain (stiffness route, K_us 0.010 — the measured slope is
+    # ≈ 0.002) stays as a variant.
+    mpc_plant_leff_m: 3.6
+    mpc_feedforward_wheelbase_m: 0.0  # 0 = the model's L (L_eff in measured_leff). Was 3.65 (sysid L_eff at ~10 m/s) — inert in the 2DOF loop, retired 2026-11-10
     # T-LMPC-UNDERSTEER-FF (2026-10-21). kinematic = legacy heading-row gain v/L (L 2.5) — the model omits the understeer
     # term K_us·v²·κ and (below the actuator gate) the actuator gain, so the P-loop carries them as a steady curve offset that
     # grows with lateral acceleration (hill R100 +0.07 m at 10.7 m/s, journal #69). understeer_gain = L_eff(v) = L + K_us·v²
     # with K_us derived from mpc_tire_cf/cr_nominal + mpc_vehicle_* (0.0100) in the model rows AND the feedforward (the 2DOF
     # QP's steady state is the model's, so the FF wheelbase above is a retired proxy in this mode). Kill-switch: kinematic.
-    mpc_plant_gain_model: kinematic   # kinematic | understeer_gain
+    mpc_plant_gain_model: measured_leff   # 2026-11-10: L_eff 3.6 in the model row and the FF (see mpc_plant_leff_m). kinematic = kill-switch; understeer_gain = stiffness variant (OFF since 10-21, journal #70)
     mpc_plant_gain_actuator_ratio_in_model: false   # understeer_gain only: kinematic rows carry mpc_actuator_gain_ratio too
     mpc_max_steer_rad: 0.5236       # 30° — fallback when speed_dependent_steer disabled
     # Speed-dependent max steer angle (matches Unity CarController.cs lines 1398-1403)
@@ -1019,6 +1025,13 @@ trajectory:
     # via kinematic bicycle model: δ_ff = atan(L·κ_ref). See plan/decomposed-
     # mpc-reference.md §Phase B-NEW and project_h2_damping_on_straights.md.
     mpc_ff_decomposition_enabled: true
+    # 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2): the LMPC's command interface. The QP's normalised command is in units of
+    # its max-steer-at-speed (the Unity Lerp 30°→16°) and Unity's input is in units of the SAME maxSteerAtSpeedDeg (19.8° at 8.7 m/s, 16.0°
+    # at 12.0, recorded), yet both writers multiplied the QP output by control.lateral.max_steering 0.7 on the way out (camera QP −0.162 →
+    # sent −0.113 → Unity −0.1005 on hill R100). speed_map = send as-is, clipped to ±max_steering (Stanley's 2026-10-17 interface);
+    # normalized_legacy = × 0.7 (bit-exact 2026-11-10 production, the kill-switch). Interface, plant L_eff, gain ratio and the actuator-row
+    # feedforward are coupled: flip them together (overlay config/exp_ab_lmpc_legacy_interface.yaml is the legacy set).
+    mpc_output_units: speed_map
     # Steering actuator model
     mpc_curvature_sign: -1.0               # PROMOTED 2026-10-11 (valid A/B, sign applied in MPCController for both writers): the heading row makes +κ demand a right turn while the orchestrator's +κ is left, so 1.0 ran a wrong-way feedforward on every arc. 5 pairs/track: highway 99.4→99.8 (Traj 98.2→99.1), sweeping 98.2→99.0 (Traj 92.8→96.0), hill 94.4→94.1 (offset +0.05 out → −0.07 in), mixed@9.8 96.6→95.9 (bimodal Control, steering p95 0.26→0.42 — watch), mixed@11.6 margin unchanged. 1.0 = legacy kill-switch. tests/test_lateral_sign_contract.py
     # 2026-10-17: curvature handed to the INTER-FRAME LMPC writer. gt_current (legacy) = Unity's groundTruthPathCurvature,
@@ -1034,7 +1047,16 @@ trajectory:
     # dispatch, bit-exact). The actuator is a property of the car at every speed, not of being above 9 m/s.
     mpc_actuator_speed_gate_mps: 0.0       # >0 = actuator model active only above this speed (two-solver dispatch, hysteresis 0.5); 0 = ungated (PROMOTED 2026-11-09; 9.0 = legacy gate, T-LATERAL-LMPC-SPEED-MARGIN 2026-10-12)
     mpc_actuator_speed_gate_hysteresis_mps: 0.5
-    mpc_actuator_gain_ratio: 0.78          # identified 2026-10-11: actuator settles at 0.65-0.85 of cmd*max_steer (inert while the model is off)
+    mpc_actuator_gain_ratio: 1.0           # 2026-11-10: the plant's DC gain (wheel actual ÷ desired 1.02 steady, 1.03–1.07 on the 11-08 arcs). The 0.78 identified 2026-10-11 ('actuator settles at 0.65–0.85 of cmd·max_steer') was control.lateral.max_steering 0.7 × that DC gain — the command interface, not the actuator (see mpc_output_units). 0.78 = legacy
+    # 2026-11-10: the 2DOF decomposition adds δ_ff back to the solution for every layout but only the kinematic rows substituted it into the
+    # dynamics; the actuator-augmented rows (production since 10-12) solved for the FULL curve steer in ε and added δ_ff on top — zero-error
+    # command 1.5–2.0× the model's need, cancelled by the 0.7 interface. true = the actuator row carries α·g·δ_ff[k]. false = legacy double count.
+    mpc_ff_decomposition_actuator_consistent: true
+    # 2026-11-10: the camera-frame writer fed the QP Unity's MEASURED wheel angle as the actuator state — ~100 ms stale plus the 0.25 s actuator
+    # lag — while the inter-frame writer used its own last command; read as the current state, the stale measurement made the camera writer
+    # over-correct (harness single-writer loop diverges with g 1.0) and the two writers command 0.77 apart. command = the actuator model runs
+    # on the controller's last command for BOTH writers (an internal actuator model). measured = legacy.
+    mpc_actuator_state_source: command
     mpc_actuator_q_lat: 0.0                # 0 = use q_lat; 4.0 restored the kinematic static response in replay but left the lane on the R200 reproducer (2026-10-11)
     mpc_actuator_rate_limit_deg_per_s: 90.0
     mpc_q_actuator: 0.0
@@ -1070,7 +1092,7 @@ trajectory:
     # the lookahead frame with a wrong-way FF and an unsigned inter-frame κ — it does not transfer. Promotion path: flip this key to
     # at_car_gt_legacy once the model load (items 1–2, understeer) is fixed or the user accepts the 0.1 mixed/sweeping cost for a
     # cadence-independent nightly. Read analyze §3 `ref_gap=` / lint lmpc_writer_reference_gap before any lateral steady offset.
-    mpc_e_lat_reference_mode: lookahead_gt_legacy    # legacy camera-writer reference (two references in production — see above). History — 2026-04-19: switched from frenet_linearized.
+    mpc_e_lat_reference_mode: at_car_gt_legacy    # PROMOTED 2026-11-10 together with the command interface + plant model (items 1–3): ONE at-car reference for both writers. lookahead_gt_legacy = kill-switch (the two-reference loop). History — 2026-04-19: switched from frenet_linearized.
     mpc_e_lat_frenet_shadow_mode: true            # Retained for shadow telemetry (mpc_e_lat_frenet_linearized_m, shadow_delta) during this activation window.
     # DEPRECATED: retained for one release cycle; ignored when reference_mode != *_legacy.
     # Removal target: after Phase G baseline update lands (see plan Phase H).

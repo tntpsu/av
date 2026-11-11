@@ -68,6 +68,7 @@ class LayerHealthAnalyzer:
         self._osc_growth_mask: Optional[np.ndarray] = None   # frames inside a GROWING stationary stretch (scorer's metric)
         self._lmpc_in_band_mask: Optional[np.ndarray] = None  # LMPC frames inside the two-solver speed gate's hysteresis band
         self._lmpc_writer_gap_mask: Optional[np.ndarray] = None  # LMPC arc frames inside a stretch where the two writers' references differ
+        self._lmpc_model_gain_mask: Optional[np.ndarray] = None  # LMPC arc frames where interface / plant L_eff / writer command ratio is off
 
     def compute(self) -> dict:
         """
@@ -99,6 +100,19 @@ class LayerHealthAnalyzer:
                     self._lmpc_writer_gap_mask = _wm if _wm.any() else None
                 except Exception:
                     self._lmpc_writer_gap_mask = None
+                try:
+                    from tools.lmpc_plant_gain import arc_plant_gain as _arc_plant_gain, INTERFACE_BAND as _IB, LEFF_BAND as _LB, WRITER_BAND as _WB
+                    _pgr = _arc_plant_gain(f)
+                    _gm = np.zeros(n_frames, dtype=bool)
+                    for _s in _pgr.get("stretches", []):
+                        _off = ((_s["interface_ratio"] == _s["interface_ratio"] and not (_IB[0] <= _s["interface_ratio"] <= _IB[1]))
+                                or (_s["leff_ratio"] == _s["leff_ratio"] and not (_LB[0] <= _s["leff_ratio"] <= _LB[1]))
+                                or (_s["writer_cmd_ratio"] == _s["writer_cmd_ratio"] and not (_WB[0] <= _s["writer_cmd_ratio"] <= _WB[1])))
+                        if _off:
+                            _gm[int(_s["frame_start"]):int(_s["frame_end"]) + 1] = True
+                    self._lmpc_model_gain_mask = _gm if _gm.any() else None
+                except Exception:
+                    self._lmpc_model_gain_mask = None
             except Exception:
                 self._osc_growth_mask = None
             has_acc = "vehicle/acc_active" in f
@@ -320,6 +334,9 @@ class LayerHealthAnalyzer:
         # T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3).
         if self._lmpc_writer_gap_mask is not None and i < len(self._lmpc_writer_gap_mask) and bool(self._lmpc_writer_gap_mask[i]):
             flags.append("lmpc_writer_gap")
+        # LMPC arc frame where the command interface, the plant L_eff or the writers' command ratio is off (flag only — items 1–2).
+        if self._lmpc_model_gain_mask is not None and i < len(self._lmpc_model_gain_mask) and bool(self._lmpc_model_gain_mask[i]):
+            flags.append("lmpc_model_gain_mismatch")
 
         # Steering jerk limiter active (weight 0.10)
         steer_jerk_active = bool(self._scalar(f, "control/steering_jerk_limited_active",

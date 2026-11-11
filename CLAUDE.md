@@ -115,9 +115,24 @@ work on a missing `TESTS.md`.
   mixed R200 −0.10, sweeping R300 +0.06, Control 100) — NOT promoted (missed its ±0.03 m gate awake by 0.01–0.045); the preview as a
   COST (`mpc_lookahead_cost_enabled`) collapses the QP's gain on e_car and is rejected. `mpc_actuator_gain_ratio` 0.78 is wheel ÷ camera
   command (the actuator's DC gain is 1.0), NOT a tuning knob. Read analyze §3's `ref_gap=` / lint `lmpc_writer_reference_gap` before any
-  lateral steady offset (`tools/lmpc_writers.py`). A speed
+  lateral steady offset (`tools/lmpc_writers.py`). **Superseded the same evening — see the next bullet (items 1–3 PROMOTED).** A speed
   threshold between two controller structures must be re-checked against every track's profile speed whenever a speed owner moves
   (`feedback_gate_band_on_operating_point`).
+- **LMPC command interface + plant model + one reference (PROMOTED 2026-11-10 21:30, T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–3):**
+  `trajectory.mpc.mpc_output_units: speed_map` — the QP's normalised command (units of its max-steer-at-speed = Unity's `maxSteerAtSpeedDeg`) is
+  Unity's input, clipped to ±`control.lateral.max_steering`; BOTH LMPC writers used to multiply it by that 0.7 (`normalized_legacy` = kill-switch),
+  and `mpc_actuator_gain_ratio` 0.78 (now **1.0**, the plant's DC gain) was that 0.7 × 1.02. `mpc_plant_gain_model: measured_leff`, `mpc_plant_leff_m: 3.6`
+  — the plant's steer-to-yaw wheelbase, tan(wheel)/κ on eleven arcs (model + feedforward; `kinematic` = kill-switch, L 2.5).
+  `mpc_ff_decomposition_actuator_consistent: true` — the actuator-augmented QP had added δ_ff back to its solution without substituting it into the
+  actuator row (zero-error command 1.58× the model's need; the 0.7 cancelled it). `mpc_actuator_state_source: command` — the camera writer fed a
+  ~100 ms-stale wheel angle as the actuator state (writers 0.77 apart). `mpc_e_lat_reference_mode: at_car_gt_legacy` — one reference for both writers.
+  Unity's road heading is the centred tangent at the car (`GroundTruthReporter.roadHeadingCenteredTangent`, arm `vehicle/road_heading_centered_tangent`;
+  the legacy chord sat half a sample behind). Unity 18 runs both regimes: hill arcs −0.006…−0.012 m asleep AND awake (Traj 96.8–97.2 → 99.1–99.2),
+  mixed −0.064 (was −0.08…−0.11), sweeping +0.042, H2 99.7, Control 100 everywhere. Weights unchanged (design gain; `tools/lmpc_gain_hold.py` STOP).
+  Known residual: mixed/sweeping carry a +0.39° / −0.27° GT heading bias on arcs — a second station defect (lane-path t on the centre path,
+  T-GT-ROAD-HEADING-LANE-STATION), worth 0.05 m through K_ψ. Read analyze §26 "LMPC plant gain" / lint `lmpc_command_interface` (interface ratio,
+  implied L_eff vs model, writers' command ratio) before any lateral steady offset; never re-identify an "actuator gain" without tracing the chain
+  QP → sent → Unity input → wheel in ONE unit (`tools/lmpc_plant_gain.py`). Overlay `config/exp_ab_lmpc_legacy_interface.yaml` = the legacy set.
 - **Tight-curve lateral (PROMOTED 2026-10-16, option B):** classical Stanley takes PP's slot on map κ ≥ 0.015 at all speeds ≤ 20 m/s
   (`control.regime.stanley_tight_curve_routing`); its law fixes live under `control.lateral.stanley_*` (source-aware
   sign, `radians` units, `gt_path_tangent` heading, `map_horizon` FF with 0.35 s lag-preview, `radians_speed_map` steer-command interface fed by

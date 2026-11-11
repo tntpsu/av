@@ -2392,6 +2392,7 @@ class VehicleState(BaseModel):
     # fired, speed the clamp removed. Optional so older players still validate; None = pre-rebuild player.
     throttleEffective: Optional[float] = None
     speedClampActive: Optional[int] = None
+    roadHeadingCenteredTangent: Optional[int] = None   # 2026-11-10: 1 = road heading is the centred tangent at the car (absent/0 = legacy chord)
     speedClampCutMps: Optional[float] = None
     # WheelCollider sub-steps per physics step (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08); None/0 = legacy single-step player.
     tyreSubsteps: Optional[int] = None

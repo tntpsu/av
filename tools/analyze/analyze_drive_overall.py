@@ -1416,8 +1416,14 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
             import h5py as _h5
             from tools.lmpc_dispatch import solver_dispatch as _solver_dispatch, solver_label as _solver_label
             from tools.lmpc_writers import writer_references as _writer_references, stretch_gap_label as _stretch_gap_label
+            from tools.lmpc_plant_gain import arc_plant_gain as _arc_plant_gain, stretch_leff_label as _stretch_leff_label
+            _pg = None
             with _h5.File(recording_path, 'r') as _fd:
                 _disp = _solver_dispatch(_fd)
+                try:
+                    _pg = _arc_plant_gain(_fd)
+                except Exception:
+                    _pg = None
                 # Camera vs inter-frame writer reference gap per stretch (T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3, 2026-11-10):
                 # a non-zero `ref_gap=` means the two LMPC writers steer to different references and the steady offset is the
                 # cadence regime's hold-fraction compromise — read it before attributing an arc offset to a gain.
@@ -1439,6 +1445,10 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
                 _gap_tok = _stretch_gap_label(_wrefs, int(_st['frame_start']), int(_st['frame_end']))
                 if _gap_tok:
                     _solver += '  ' + _gap_tok
+            if _pg is not None and 'frame_start' in _st and 'frame_end' in _st:
+                _leff_tok = _stretch_leff_label(_pg, int(_st['frame_start']), int(_st['frame_end']))
+                if _leff_tok:
+                    _solver += '  ' + _leff_tok
             print(
                 f"     {_st['t0_s']:5.1f}–{_st['t1_s']:5.1f} s  κ {_k:.4f}{'' if _k < 1e-4 else f' (R{1.0/_k:.0f})'}"
                 f"{'' if _v is None else f'  v {_v:4.1f} m/s'}  {_st['n_windows']:2d} win  "
@@ -3309,6 +3319,22 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
                                       f"implied camera hold {_s['implied_w_cam']:.2f} (count model {_s['model_w_cam']:.2f} → {_s['predicted_offset_model']:+.3f})")
                     except Exception as _wexc:
                         print(f"   LMPC writer references: unavailable ({_wexc!r})")
+                    # The command chain in one unit (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2, 2026-11-10): QP output → sent → Unity input →
+                    # wheel, the plant's steer-to-yaw wheelbase per arc vs the model's, and the two writers' command ratio.
+                    try:
+                        from tools.lmpc_plant_gain import arc_plant_gain as _arc_plant_gain
+                        _pgr = _arc_plant_gain(f)
+                        if _pgr.get('present') and _pgr.get('stretches'):
+                            _pa = _pgr['arms']
+                            print(f"   LMPC plant gain: {_pgr['verdict']} — interface {_pgr['interface_ratio']:.3f} (sent ÷ QP; {_pa['output_units']}), implied L_eff "
+                                  f"{_pgr['implied_leff_m']:.2f} m vs model {_pa['model_dc_leff_m']:.2f} ({_pa['plant_gain_model']}, g {_pa['actuator_gain_ratio']:.2f}; ratio {_pgr['leff_ratio']:.2f}), "
+                                  f"writers inter÷camera {_pgr['writer_cmd_ratio']:.2f}, plant DC wheel÷desired {_pgr['plant_dc_gain']:.2f} [{_pgr['qp_source']}]"
+                                  + ('  ← MODEL ≠ PLANT (lint lmpc_command_interface)' if _pgr['verdict'].startswith('mismatch') else ''))
+                            for _s in _pgr['stretches']:
+                                print(f"      {_s['t0_s']:5.1f}–{_s['t1_s']:5.1f} s κ {_s['kappa_map']:.4f} v {_s['speed_mps']:4.1f}: wheel {_s['wheel_deg']:.2f}° / δmax {_s['max_steer_deg']:.1f}° → L_eff {_s['implied_leff_m']:.2f}  "
+                                      f"QP {_s['qp_output_mean']:+.4f} → sent {_s['camera_sent_mean']:+.4f} / if {_s['interframe_sent_mean']:+.4f} → Unity {_s['unity_input_mean']:+.4f}  ψ_meas {_s['heading_bias_deg']:+.2f}°  at-car {_s['at_car_mean']:+.3f}")
+                    except Exception as _pgexc:
+                        print(f"   LMPC plant gain: unavailable ({_pgexc!r})")
                 except Exception as _dexc:
                     print(f"   LMPC solver dispatch: unavailable ({_dexc!r})")
 

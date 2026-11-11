@@ -345,6 +345,20 @@ PATTERNS = [
                             and abs(m.get("lmpc_writer_gap_m", 0.0)) > 0.03 and m.get("lmpc_writer_arc_offset_m", 0.0) > 0.03),
     },
     {
+        "id": "lmpc_model_dc_gain_mismatch",
+        "name": "LMPC command interface / plant gain not one unit system",
+        "severity": "instability",
+        "code_pointer": "control/pid_controller.py:_mpc_norm_to_command (both writers) · control/mpc_controller.py:MPCSolver._plant_L_eff / actuator-row feedforward",
+        "config_lever": "trajectory.mpc.mpc_output_units speed_map + mpc_plant_gain_model measured_leff (mpc_plant_leff_m 3.6) + mpc_actuator_gain_ratio 1.0 + mpc_ff_decomposition_actuator_consistent — never q_lat / kappa_gain",
+        "fix_hint": (
+            "The sent command is not the QP output (lmpc_interface_ratio ≠ 1: control.lateral.max_steering 0.7 applied to the LMPC), "
+            "or the plant holds the arc with a steer-to-yaw wheelbase the model does not have (lmpc_implied_leff_m 3.5–3.7 vs lmpc_model_leff_m), "
+            "or the two writers command differently at the same state (lmpc_writer_cmd_ratio 0.77). Each is a plant constant or an interface "
+            "unit, measured 2026-11-10 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2); the 0.78 'actuator gain ratio' was 0.7 × the plant's DC gain."
+        ),
+        "check": lambda m: str(m.get("lmpc_plant_gain_verdict", "")).startswith("mismatch"),
+    },
+    {
         "id": "recovery_signal_disagreement",
         "name": "Recovery term driven by at-car despite low lateral RMSE",
         "severity": "instability",
@@ -1378,6 +1392,18 @@ class TriageEngine:
                     m["lmpc_cam_hold_frac"] = float(np.nanmean([s["implied_w_cam"] for s in _ws])) if _ws else float("nan")
                 except Exception as _wexc:
                     logger.debug("lmpc writer metrics unavailable: %r", _wexc)
+                # LMPC command interface + plant gain (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2, 2026-11-10).
+                try:
+                    from tools.lmpc_plant_gain import arc_plant_gain as _arc_plant_gain
+                    _pgr = _arc_plant_gain(f)
+                    m["lmpc_interface_ratio"] = float(_pgr.get("interface_ratio", float("nan")))
+                    m["lmpc_implied_leff_m"] = float(_pgr.get("implied_leff_m", float("nan")))
+                    m["lmpc_model_leff_m"] = float(_pgr["arms"]["model_dc_leff_m"]) if _pgr.get("arms") else float("nan")
+                    m["lmpc_leff_ratio"] = float(_pgr.get("leff_ratio", float("nan")))
+                    m["lmpc_writer_cmd_ratio"] = float(_pgr.get("writer_cmd_ratio", float("nan")))
+                    m["lmpc_plant_gain_verdict"] = str(_pgr.get("verdict", "absent"))
+                except Exception as _pgexc:
+                    logger.debug("lmpc plant gain metrics unavailable: %r", _pgexc)
                 m["osc_zero_crossing_rate_hz"] = float(_osc["oscillation_zero_crossing_rate_hz"])
             max_accel, max_decel = _load_longitudinal_limits()
             m["commanded_jerk_p95"] = _compute_commanded_jerk_p95(
