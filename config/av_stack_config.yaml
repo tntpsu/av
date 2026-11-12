@@ -1167,6 +1167,13 @@ trajectory:
     mpc_v_min: 1.0
     mpc_v_max: 15.0
     mpc_max_consecutive_failures: 5
+    # 2026-11-12 (T-CAP-MULTILANE-HIGHWAY Phase 3 harness, T-LMPC-OSQP-INACCURATE-STATUS): OSQP reports 'solved inaccurate' (with a space);
+    # the controller's accept list spelled it with an underscore, so every inaccurate solve has counted as a FAILURE and
+    # mpc_max_consecutive_failures of them hand the wheel to the Pure Pursuit fallback. The status is now recorded per frame
+    # (control/mpc_solver_status). false = the legacy classification (bit-identical base); true = an inaccurate solve is a solution (OSQP
+    # semantics) — the arm in config/exp_ab_lmpc_accept_inaccurate.yaml, to be A/B'd on the six tracks once the nightly shows how often
+    # the status occurs. The lane change itself no longer needs it (its path is geometric; the time-parameterised first build did).
+    mpc_solver_accept_inaccurate: false
     mpc_max_solve_time_ms: 8.0
     mpc_speed_adaptive_horizon: false
     mpc_curvature_preview_enabled: true
@@ -1445,6 +1452,23 @@ acc:
   # every gap gate fires after contact. Subtracted in ForwardRadarSensor.
   # Kill-switch: 0.0 = legacy frame. Reproducer: tests/test_acc_closedloop.py
   radar_range_offset_m: 4.43
+
+# ── Behaviour layer (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12) ─────────────────────────────────────
+behavior:
+  lane_change:
+    # MOBIL (Treiber & Kesting) on the production IDM (the `acc:` block's a / b / T / s0 — ONE car-following model for the longitudinal
+    # and the lateral behaviour). Landed kill-switched OFF; the arm is `config/exp_ab_lane_change_on.yaml`. Only a road whose track
+    # YAML says `lane_change_permitted: true` (highway_3lane) can ever change lanes — the two-lane two-way base tracks and every ACC
+    # scenario are unaffected by construction. The change is executed as a reference PATH (offset + heading + curvature to every
+    # lateral writer, av_stack/lane_change_reference.py); its duration is DERIVED from trajectory.lateral_accel_budget_g (minimum-jerk
+    # peak accel 5.77·w/T² = the budget left after the road's κ·v²: 4.60 s for 3.6 m at 0.10 g on a straight) — no second comfort knob.
+    enabled: false
+    politeness: 0.3                 # p: weight of the followers' acceleration change in the incentive (Treiber 0.2–0.5)
+    incentive_threshold_mps2: 0.3   # Δa_th: the incentive must exceed this (Treiber 0.1–0.3; a lead 1 m/s under v0 at 12 m/s reads +0.59)
+    confirm_s: 1.0                  # the incentive must hold above Δa_th this long before the commit (continuous utility, time hysteresis)
+    min_dwell_s: 5.0                # no new change this long after one completes
+    max_duration_s: 6.0             # a change whose budget-derived duration exceeds this is infeasible here (= scorer LANE_CHANGE_T_MAX_S)
+    abort_progress_max: 0.5         # an unsafe change is reversed while the reference is still on the origin side of the divider
 
 # ── Experiments (never on in production; overlays config/exp_*.yaml switch them on) ─────────────────
 experiment:

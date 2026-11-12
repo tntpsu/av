@@ -156,6 +156,7 @@ class VehicleState:
     ground_truth_ego_lane_index: int = 0
     ground_truth_lane_count: int = 0          # T-CAP-MULTILANE-HIGHWAY Phase 1 (2026-11-11); 0 = pre-rebuild player (arm)
     ground_truth_lane_width_m: float = 0.0
+    ground_truth_lane_change_permitted: int = 0   # Phase 3 (2026-11-12): the road's rule (track YAML lane_change_permitted); 0 on two-way roads and pre-rebuild players
     ground_truth_lane_selection_source: str = ""
     ground_truth_lane_selection_reason: str = ""
     ground_truth_lane_selection_matches_ego: bool = True
@@ -301,6 +302,7 @@ class VehicleState:
     radar_fwd_target_same_lane_confidence: float = -1.0
     radar_fwd_target_lane_offset_m: float = 0.0
     radar_fwd_target_lane_index: int = -1     # lead actor's lane index; -1 = none (Phase 1)
+    radar_fwd_target_speed_mps: float = float('nan')   # the candidate actor's road speed, accepted or not (Phase 3, 2026-11-12); NaN = pre-rebuild player
     radar_fwd_target_arc_distance_m: float = 0.0
     radar_fwd_association_eligible: float = 0.0
     radar_fwd_track_active: float = 0.0
@@ -778,6 +780,7 @@ class ControlCommand:
     lateral_error_recovery_shadow_mode: int = 0
     # MPC telemetry (zero-filled when MPC is inactive)
     mpc_feasible: bool = False
+    mpc_solver_status: str = ''              # OSQP status per frame ('solved' | 'solved_inaccurate' | 'maximum_iterations_reached' | …; '' = not LMPC) — 2026-11-12
     mpc_solve_time_ms: float = 0.0
     mpc_e_lat: float = 0.0
     mpc_e_heading: float = 0.0
@@ -872,6 +875,17 @@ class ControlCommand:
     target_lane_index: int = -1
     lane_reference_source: str = ''          # 'lane_model' | 'unity_selected' (kill-switch) | '' (no lane reference formed)
     lane_reference_cross_track_m: float = float('nan')   # the at-car cross-track handed to the controller (+right), the quantity the identity lint checks
+    # T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the behaviour layer's decision and its reference path (behavior/lane_change.py, av_stack/lane_change_reference.py).
+    lane_change_state: str = ''              # keep | prepare | changing | abort | cooldown ('' = behaviour layer off / no lane model)
+    lane_change_reason: str = ''             # disabled | not_permitted | no_incentive | unsafe_follower | unsafe_leader | infeasible_budget | regime_not_lmpc | confirming | committed | changing | aborted_* | cooldown
+    lane_change_incentive_mps2: float = float('nan')      # MOBIL incentive of the best candidate lane this frame
+    lane_change_safety_margin_mps2: float = float('nan')  # min(a_new_follower_after, a_ego_after) + b_safe; >= 0 = safe
+    lane_change_progress: float = float('nan')            # path progress 0..1 while a path exists
+    lane_change_duration_s: float = float('nan')          # the path's nominal duration (length / design speed)
+    lane_change_length_m: float = float('nan')            # the path's length in distance travelled (geometry; replayable)
+    lane_change_station_m: float = float('nan')           # distance travelled (m), the path's parameter this frame
+    lane_reference_offset_m: float = float('nan')         # the reference's road-frame offset (+right) the controller was steered to: the lane centre, or the path's y(t)
+    lane_change_curvature_ref: float = 0.0                # the path's curvature added to the controller's feedforward this frame (+left); 0 when idle
     interframe_steering_sent: float = float('nan')  # the inter-frame writer's LAST command this cycle (NaN = did not fire); the camera writer's is `steering`
     # T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE (2026-11-11): the regime crossfade's partner and the incoming controller's own command.
     regime_blend_partner_cmd: float = float('nan')     # what the crossfade blended FROM (= `steering` outside a window)

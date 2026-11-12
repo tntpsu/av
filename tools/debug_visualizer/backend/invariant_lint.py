@@ -115,6 +115,8 @@ ARM_KEYS = (
     "trajectory.mpc.mpc_heading_slip_filter_tau_s",      # 2026-11-10 evening: τ of the slip-bias filter (3.0 s)
     "trajectory.mpc.mpc_heading_slip_steady_model",      # 2026-11-11 PM: kappa_scheduled = β_ss(κ, v) subtracted at once, LP on the deviation; none = legacy LP of the whole slip
     "trajectory.lane_reference_source",                  # 2026-11-11: lane_model = the orchestrator's LaneModel owns the at-car reference (T-CAP-MULTILANE-HIGHWAY Phase 2); unity_selected = legacy
+    "behavior.lane_change.enabled",                      # 2026-11-12: the lane-change behaviour (MOBIL on the production IDM, Phase 3); false = kill-switch
+    "trajectory.mpc.mpc_solver_accept_inaccurate",      # 2026-11-12: true = OSQP 'solved inaccurate' is a solution; false = legacy (counted as a failure → PP fallback)
     "control.regime.stanley_tight_curve_routing",
     "control.regime.transition_blend_partner",
     "control.regime.regime_preview_mode",              # 2026-11-11 PM: handoff_horizon = max map κ within v·t_handoff; curve_entry_preview = legacy (the next curve's κ however far away)         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)
@@ -1039,10 +1041,58 @@ def check_lane_reference_identity(f: h5py.File) -> Dict[str, Any]:
                     value=r, threshold=thr, fields=fields, motivated_by=ref)
 
 
+def check_lane_change_reference_replay(f: h5py.File) -> Dict[str, Any]:
+    """The reference the controller was steered to during a lane change is the commanded path (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12).
+    FAIL-class: `lane_reference_cross_track_m` must equal road-frame offset − `lane_reference_offset_m` on every frame (1 mm), and on a
+    committed change the recorded offset must follow the minimum-jerk path rebuilt from the commit frame (5 mm). A mismatch is a defect in
+    the orchestrator's reference helpers / lane_change_reference.py — fix the WRITER; the scorer's lane-change substitution trusts this."""
+    fid, title, ref = "lane_change_reference_replay", "Lane-change reference equals the commanded path (algebra 1 mm; minimum-jerk replay 5 mm)", "T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12)"
+    try:
+        from tools.lane_change_analysis import reference_replay, F_REF_OFF, F_REF_CT, F_RFO, F_DUR, F_REASON, ALGEBRA_TOL_M, PATH_TOL_M
+    except Exception as exc:  # pragma: no cover
+        return _finding(fid, title, "SKIP", f"helper unavailable: {exc!r}", motivated_by=ref)
+    fields = [F_REF_OFF, F_REF_CT, F_RFO, F_DUR, F_REASON]
+    r = reference_replay(f)
+    thr = f"|ref_ct − (rfo − ref_offset)| ≤ {ALGEBRA_TOL_M} m every frame; |ref_offset − path| ≤ {PATH_TOL_M} m on committed paths"
+    if r["status"] == "absent":
+        return _finding(fid, title, "SKIP", "no Phase 3 lane-change reference fields (recording before 2026-11-12)", fields=fields, motivated_by=ref)
+    if r["status"] == "no_frames":
+        return _finding(fid, title, "SKIP", "no frames with a lane reference offset", value=r, fields=fields, motivated_by=ref)
+    detail = (f"algebra on {r['n_checked']} frames max |Δ| {r['max_abs_diff_m']:.5f} m; {r['n_paths']} committed path(s) ({r['n_aborted']} aborted, skipped) "
+              f"max |Δ| {r['path_max_abs_diff_m']:.4f} m")
+    if r["status"] == "ok":
+        return _finding(fid, title, "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "FAIL", detail + f" — {r['n_bad']} algebra / {len(r.get('path_bad_frames', []))} path frames differ: the reference the controller "
+                    "followed is not the commanded path; fix av_stack/orchestrator.py's reference helpers / lane_change_reference.py (the WRITER)",
+                    value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
+def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
+    """Every committed lane change satisfied MOBIL's own rules as recorded (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12): incentive above
+    Δa_th, safety margin ≥ 0, a road that permits changes, a duration within max_duration_s, the LMPC regime on the frame before. WARN-class:
+    a violation is a behaviour-layer defect (behavior/lane_change.py), never a controller or scorer item."""
+    fid, title, ref = "lane_change_decision_contract", "Every committed lane change met MOBIL's incentive / safety / permission / budget / regime rules", "T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12)"
+    try:
+        from tools.lane_change_analysis import decision_contract, F_REASON, F_INC, F_MARGIN, F_DUR, F_PERMITTED, F_REGIME
+    except Exception as exc:  # pragma: no cover
+        return _finding(fid, title, "SKIP", f"helper unavailable: {exc!r}", motivated_by=ref)
+    fields = [F_REASON, F_INC, F_MARGIN, F_DUR, F_PERMITTED, F_REGIME]
+    r = decision_contract(f)
+    if r["status"] == "absent":
+        return _finding(fid, title, "SKIP", "no Phase 3 decision fields (recording before 2026-11-12)", fields=fields, motivated_by=ref)
+    val = {k: v for k, v in r.items() if k != "events"}
+    thr = f"incentive > {r.get('threshold_mps2', 0.3):.2f} m/s², margin ≥ 0, permitted, duration ≤ {r.get('max_duration_s', 6.0):.1f} s, regime 1 before the commit"
+    if r["status"] == "ok":
+        return _finding(fid, title, "PASS", f"behaviour {'ON' if r['enabled'] else 'OFF'}: {r['n_commits']} commit(s), {r['n_aborts']} abort(s), no violation",
+                        value=val, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "WARN", f"{len(r['violations'])} violation(s): " + "; ".join(v["what"] for v in r["violations"][:4]) +
+                    " — a behaviour-layer defect (behavior/lane_change.py), not a controller or scorer item", value=val, threshold=thr, fields=fields, motivated_by=ref)
+
+
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_snapshot_arm_keys, check_field_health,
 ]
 
 

@@ -2814,6 +2814,13 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
     if isinstance(_lane, dict) and _lane.get("status") == "ok":
         for _c in _lane.get("lane_changes", [])[:8]:
             print(f"      change @ {_c['t_s']:.1f}s lane {_c['from']} → {_c['to']}: {_c['outcome']}" + (f" in {_c['completion_s']:.1f}s" if _c.get('completion_s') is not None else ""))
+    # Phase 3 (2026-11-12): the behaviour layer's decisions (MOBIL terms at each commit), the decision contract and the reference-path replay.
+    try:
+        from tools.lane_change_analysis import summary_lines as _lc_lines
+        for _ln in _lc_lines(recording_path):
+            print(_ln)
+    except Exception as _lce:
+        print(f"   Lane change: unavailable ({_lce!r})")
         for _x in _lane.get("unintended_crossings", [])[:8]:
             print(f"      unintended crossing @ {_x['t_s']:.1f}s frames {_x['frame']}–{_x['end_frame']} (max excess {_x['max_excess_m']:.2f} m)")
     print()

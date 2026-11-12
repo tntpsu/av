@@ -239,6 +239,7 @@ class LaneLayout(NamedTuple):
     lanes: int
     lane_width_m: float
     ego_lane: int
+    lane_change_permitted: bool = False   # Phase 3 (2026-11-12): the road's traffic rule — only a one-way multi-lane road may change lanes
 
 
 def lane_layout(track_cfg: dict) -> LaneLayout:
@@ -254,7 +255,8 @@ def lane_layout(track_cfg: dict) -> LaneLayout:
         width = road_width / lanes
     ego = track_cfg.get("ego_lane")
     ego = lanes - 1 if ego is None else min(max(int(ego), 0), lanes - 1)
-    return LaneLayout(lanes, width, ego)
+    permitted = bool(track_cfg.get("lane_change_permitted", False))
+    return LaneLayout(lanes, width, ego, permitted)
 
 
 def actor_lane_offset_m(actor_cfg: dict, layout: LaneLayout) -> float:

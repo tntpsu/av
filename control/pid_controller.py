@@ -6704,6 +6704,7 @@ class VehicleController:
             lateral_metadata['mpc_rate_limiter_active'] = mpc_rate_limiter_active
 
             lateral_metadata['mpc_feasible'] = mpc_result.get('mpc_feasible', False)
+            lateral_metadata['mpc_solver_status'] = str(mpc_result.get('mpc_osqp_status', '') or '')
             lateral_metadata['mpc_solve_time_ms'] = mpc_result.get('solve_time_ms', 0.0)
             lateral_metadata['mpc_r_steer_rate_effective'] = mpc_result.get('r_steer_rate_effective', 0.0)
             lateral_metadata['mpc_actuator_model_active'] = bool(mpc_result.get('actuator_model_active', False))

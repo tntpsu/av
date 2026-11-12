@@ -2016,6 +2016,7 @@ public class VehicleState
     public int groundTruthEgoLaneIndex = 0;  // Explicit ego-lane index for guard/control contracts
     public int groundTruthLaneCount = 0;  // Lane count of the road (T-CAP-MULTILANE-HIGHWAY Phase 1, 2026-11-11); 0 = pre-rebuild player
     public float groundTruthLaneWidthM = 0f;  // Lane width (m)
+    public bool groundTruthLaneChangePermitted = false;  // Phase 3 (2026-11-12): track YAML lane_change_permitted (the road's rule)
     public string groundTruthLaneSelectionSource = "unknown";  // How selected lane was chosen
     public string groundTruthLaneSelectionReason = "unknown";  // Why selected lane was chosen
     public bool groundTruthLaneSelectionMatchesEgo = true;  // Whether selected lane equals explicit ego lane
@@ -2138,7 +2139,8 @@ public class VehicleState
     public float radar_fwd_target_heading_delta_deg = 0.0f;
     public float radar_fwd_target_same_lane_confidence = -1.0f;
     public float radar_fwd_target_lane_offset_m = 0.0f;
-    public int radar_fwd_target_lane_index = -1;  // lead actor's lane index (0 = left); −1 = none / unknown (Phase 1)
+    public int radar_fwd_target_lane_index = -1;  // lead actor's lane index (0 = left); −1 = none / unknown (Phase 1; populated on every candidate since Phase 3)
+    public float radar_fwd_target_speed_mps = 0f;  // the candidate actor's road speed, accepted or not (Phase 3, 2026-11-12) — MOBIL's Δv
     public float radar_fwd_target_arc_distance_m = 0.0f;
     public float radar_fwd_association_eligible = 0.0f;
     public float radar_fwd_track_active = 0.0f;

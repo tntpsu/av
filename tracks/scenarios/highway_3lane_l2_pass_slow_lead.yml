@@ -1,0 +1,85 @@
+# L2 — Pass a slow lead by changing lane (highway_3lane, T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12)
+# One traffic actor in the ego's lane (lane 2, the right lane of three), same direction, 10 m/s against the ego's 15 m/s
+# free-flow target (config/acc_highway.yaml). The ego engages ACC behind it; MOBIL's incentive (a_IDM free at v0 − a_IDM following
+# = +1.5 m/s² on the H7 geometry, Phase 0) exceeds Δa_th, the middle lane (1) is free, the road permits changes
+# (`lane_change_permitted: true`), so the behaviour layer commits ONE change 2 → 1 along a minimum-jerk reference path whose
+# duration comes from the 0.10 g lateral budget (4.6 s on the straight), the ACC keeps the slow lead until the car crosses the divider
+# (Unity accepts a lead in the current OR the target lane during a change) and releases to free flow after.
+# Expected:
+# - exactly one lane change, 2 → 1, outcome `success` (in the target lane within 6 s and held 2 s)
+# - no further change (lane 1 is the target for the rest of the run; cooldown then no incentive)
+# - LaneCompliance >= 95; lateral accel p95 during the manoeuvre <= 1.5 m/s² (10 Hz grid); 0 unintended crossings
+# - vehicle/lead_collision_detected == 0 on every frame; min radar gap during the manoeuvre >= 8 m
+# - control/speed_owner / final owner stays `acc` until the car has crossed the divider, then the planner (free flow toward 15 m/s)
+# - lint 0 FAIL (lane_change_reference_replay, lane_change_decision_contract, lane_reference_identity); control/lane_change_reason
+#   reads `committed` once, `not_permitted` never
+# - every layer >= 95 except Perception (report-only on multi-lane roads until T-PERC-MULTILANE-CV-FALLBACK)
+# Launch: ./start_av_stack.sh --skip-unity-build-if-clean --config config/acc_highway.yaml \
+#           --track-yaml tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml --duration 90
+#         (+ the behaviour arm while it is kill-switched: merge config/exp_ab_lane_change_on.yaml into the overlay)
+
+name: highway_3lane
+road_width: 10.8
+lanes: 3
+lane_width_m: 3.6
+ego_lane: 2
+lane_change_permitted: true
+lane_line_width: 0.2
+sample_spacing: 1.0
+loop: true
+start_distance: 10.0
+speed_limit_mph: 65.0
+segments:
+  - type: straight
+    length: 550
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: right
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 550
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+
+lead_vehicle:
+  enabled: true
+  start_distance_m: 30.0
+  lane: 2            # the ego's lane (right lane of three); lanes 0 / 1 are free
+  speed_profile:
+    type: constant
+    speed_mps: 10.0

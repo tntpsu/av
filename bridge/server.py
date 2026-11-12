@@ -2452,6 +2452,7 @@ class VehicleState(BaseModel):
     groundTruthEgoLaneIndex: int = 0
     groundTruthLaneCount: int = 0        # T-CAP-MULTILANE-HIGHWAY Phase 1 (2026-11-11): lanes of the road; 0 = pre-rebuild player
     groundTruthLaneWidthM: float = 0.0   # lane width (m)
+    groundTruthLaneChangePermitted: bool = False   # Phase 3 (2026-11-12): the track YAML's lane_change_permitted (false on two-way roads / pre-rebuild players)
     groundTruthLaneSelectionSource: str = ""
     groundTruthLaneSelectionReason: str = ""
     groundTruthLaneSelectionMatchesEgo: bool = True
@@ -2572,6 +2573,7 @@ class VehicleState(BaseModel):
     radar_fwd_target_same_lane_confidence: float = -1.0
     radar_fwd_target_lane_offset_m: float = 0.0
     radar_fwd_target_lane_index: int = -1   # lead actor's lane index (0 = left); -1 = none / authored by metre offset (Phase 1)
+    radar_fwd_target_speed_mps: float = float('nan')   # the candidate actor's road speed, accepted or not (Phase 3); NaN = pre-rebuild player
     radar_fwd_target_arc_distance_m: float = 0.0
     radar_fwd_association_eligible: float = 0.0
     radar_fwd_track_active: float = 0.0

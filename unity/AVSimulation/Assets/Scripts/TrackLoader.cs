@@ -81,6 +81,7 @@ public static class TrackLoader
                         line.StartsWith("lanes:") ||
                         line.StartsWith("lane_width_m:") ||
                         line.StartsWith("ego_lane:") ||
+                        line.StartsWith("lane_change_permitted:") ||
                         line.StartsWith("lane_line_width:") ||
                         line.StartsWith("sample_spacing:") ||
                         line.StartsWith("start_distance:") ||   // top-level (no _m suffix)
@@ -252,6 +253,9 @@ public static class TrackLoader
                 break;
             case "ego_lane":
                 if (int.TryParse(value.Trim(), out int el)) config.egoLane = el;
+                break;
+            case "lane_change_permitted":
+                config.laneChangePermitted = value.Trim().ToLowerInvariant().StartsWith("t") || value.Trim() == "1";
                 break;
             case "lane_line_width":
                 if (TryParseFloat(value, out float lw)) config.laneLineWidth = lw;

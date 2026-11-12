@@ -1,0 +1,6 @@
+# ARM (2026-11-12, T-LMPC-OSQP-INACCURATE-STATUS): an OSQP 'solved inaccurate' solve is a solution, not a failure. The base keeps the
+# legacy classification (every inaccurate solve counts toward mpc_max_consecutive_failures → Pure Pursuit fallback) until this arm has
+# been A/B'd on the six tracks in both cadence regimes. Found by the lane-change harness; recorded per frame in control/mpc_solver_status.
+trajectory:
+  mpc:
+    mpc_solver_accept_inaccurate: true

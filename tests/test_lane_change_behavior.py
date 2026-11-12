@@ -1,0 +1,272 @@
+"""The lane-change behaviour layer (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12): behavior/lane_change.py, closed through
+tests/lane_change_harness.py and graded by the REAL LaneCompliance scorer and the real lint checks.
+
+MOBIL's terms against the production IDM, the time hysteresis (confirm / dwell), the road's permission, the budget feasibility, the regime
+gate, the abort rule; then the closed-loop scenarios: L1 scripted change left/right mirror (the executor alone), L2 pass a slow lead (MOBIL
+decides; the ACC keeps the old lead until the divider), L3 abort on an accelerating adjacent follower, L4 stay when unsafe (negative
+control). The harness is direction-only (straight road, no sideslip); Unity certifies."""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+import h5py
+import numpy as np
+import pytest
+import yaml
+
+from av_stack.lane_change_reference import G_MPS2, duration_from_budget
+from behavior.lane_change import (LaneChangeConfig, LaneChangeObservation, LaneChangePlanner, LaneTraffic, Neighbour, change_duration_s,
+                                  mobil_terms)
+from control.acc_controller import ACCParams, idm_acceleration
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def _cfg(**over) -> LaneChangeConfig:
+    base = dict(enabled=True, politeness=0.3, incentive_threshold_mps2=0.3, confirm_s=1.0, min_dwell_s=5.0, max_duration_s=6.0,
+                abort_progress_max=0.5, lateral_accel_budget_g=0.10, idm=ACCParams(min_gap_m=2.0, time_headway_s=1.5, max_accel_mps2=2.0, comfortable_decel_mps2=3.0))
+    base.update(over)
+    return LaneChangeConfig(**base)
+
+
+def _obs(t, traffic, *, station=None, v=12.0, v0=15.0, physical=2, target=2, permitted=True, lmpc=True, kappa=None, lanes=3):
+    return LaneChangeObservation(t=t, station_m=(v * t if station is None else station), speed_mps=v, free_flow_speed_mps=v0, lane_count=lanes,
+                                 lane_width_m=3.6, physical_lane=physical, current_target=target, traffic=traffic, permitted=permitted,
+                                 regime_is_lmpc=lmpc, kappa_horizon=kappa)
+
+
+class TestMobilTerms:
+    def test_idm_is_the_production_formula(self):
+        p = ACCParams()
+        from control.acc_controller import ACCController
+        c = ACCController(p)
+        for v, v0, gap, dv in ((10.0, 12.0, 30.0, 0.0), (5.0, 8.8, 15.3, -0.2), (12.0, 15.0, 1e9, 0.0)):
+            assert idm_acceleration(p, v, v0, gap, dv) == c._idm(v, v0, gap, dv)
+
+    def test_slow_lead_ahead_gives_the_phase_0_incentive(self):
+        """H7's geometry (lead 10 m/s, gap 31, ego 10, v0 14.5) on the ACC highway overlay's IDM (T 2.5 s, b 2.5): the recorded a_IDM
+        following was 0.00 and a_free 1.53 → incentive +1.54 (Phase 0)."""
+        cfg = _cfg(idm=ACCParams(min_gap_m=2.0, time_headway_s=2.5, max_accel_mps2=2.0, comfortable_decel_mps2=2.5))
+        tr = LaneTraffic(); tr.add(2, 31.0, 10.0)
+        m = mobil_terms(cfg, 10.0, 14.5, 2, 1, tr)
+        assert m.safe and 1.3 < m.incentive_mps2 < 1.8 and m.delta_a_new_follower == 0.0 and m.delta_a_old_follower == 0.0
+        assert m.incentive_mps2 == pytest.approx(idm_acceleration(cfg.idm, 10.0, 14.5, 1e6, 0.0) - idm_acceleration(cfg.idm, 10.0, 14.5, 31.0, 0.0))
+
+    def test_no_traffic_means_no_incentive_and_mirror_symmetry(self):
+        cfg = _cfg()
+        empty = LaneTraffic()
+        assert mobil_terms(cfg, 12.0, 15.0, 2, 1, empty).incentive_mps2 == pytest.approx(0.0)
+        tr = LaneTraffic(); tr.add(1, 31.0, 10.0)
+        left = mobil_terms(cfg, 10.0, 14.5, 1, 0, tr); right = mobil_terms(cfg, 10.0, 14.5, 1, 2, tr)
+        assert left.incentive_mps2 == pytest.approx(right.incentive_mps2) and left.safe and right.safe
+
+    def test_close_follower_in_the_target_lane_is_unsafe(self):
+        cfg = _cfg()
+        tr = LaneTraffic(); tr.add(2, 31.0, 10.0); tr.add(1, -8.0, 12.0)        # follower 8 m behind, 2 m/s faster
+        m = mobil_terms(cfg, 10.0, 14.5, 2, 1, tr)
+        assert not m.safe and m.unsafe_reason == "unsafe_follower" and m.a_new_follower_after < -cfg.b_safe_mps2
+
+    def test_politeness_weighs_the_followers(self):
+        tr = LaneTraffic(); tr.add(2, 31.0, 10.0); tr.add(1, -40.0, 14.0)
+        selfish = mobil_terms(_cfg(politeness=0.0), 10.0, 14.5, 2, 1, tr)
+        polite = mobil_terms(_cfg(politeness=1.0), 10.0, 14.5, 2, 1, tr)
+        assert selfish.delta_a_new_follower < 0.0 and polite.incentive_mps2 < selfish.incentive_mps2
+
+    def test_alongside_actor_is_a_zero_gap_and_unsafe(self):
+        """H9: the adjacent-lane actor at arc −2.9 m (centre to centre) is alongside — gap 0 — and must never be a change target."""
+        vsd = {"radar_fwd_candidate_present": 1.0, "radar_fwd_target_lane_index": 0, "radar_fwd_target_arc_distance_m": -2.9,
+               "radar_fwd_target_speed_mps": 12.0, "speed": 12.0}
+        tr = LaneTraffic.from_radar_candidate(vsd, lane_count=2, lane_width_m=3.6, range_offset_m=4.43)
+        assert tr.follower(0) == Neighbour(0.0, 12.0) and tr.leader(0) is None
+        m = mobil_terms(_cfg(), 12.0, 15.0, 1, 0, tr)
+        assert not m.safe
+
+    def test_radar_candidate_view_places_the_actor_by_lane_and_side(self):
+        vsd = {"radar_fwd_candidate_present": 1.0, "radar_fwd_target_lane_index": -1, "radar_fwd_target_lane_offset_m": -3.6,
+               "radar_fwd_target_arc_distance_m": 44.4, "radar_fwd_target_speed_mps": float("nan"), "radar_fwd_detected": 1.0,
+               "radar_fwd_range_rate_mps": 3.0, "speed": 13.0}
+        tr = LaneTraffic.from_radar_candidate(vsd, lane_count=3, lane_width_m=3.6, range_offset_m=4.43)
+        assert tr.leader(0) == Neighbour(pytest.approx(44.4 - 4.43, abs=1e-6), 10.0)   # lane from the offset (−3.6 = lane 0 of 3), speed from the range rate
+        assert LaneTraffic.from_radar_candidate({"radar_fwd_candidate_present": 0.0}, lane_count=3, lane_width_m=3.6, range_offset_m=4.43).leaders == {}
+
+
+class TestFeasibility:
+    def test_duration_from_the_budget_and_the_road(self):
+        cfg = _cfg()
+        T, a_rem = change_duration_s(cfg, 3.6, 12.0, None)
+        assert T == pytest.approx(duration_from_budget(3.6, 0.10 * G_MPS2)) and a_rem == pytest.approx(0.10 * G_MPS2)
+        T_arc, a_arc = change_duration_s(cfg, 3.6, 12.0, [(d, 0.002) for d in range(0, 80, 2)])      # R500 ahead
+        assert T_arc > T and a_arc == pytest.approx(0.10 * G_MPS2 - 0.002 * 144.0)
+        T_tight, _ = change_duration_s(cfg, 3.6, 12.0, [(d, 0.008) for d in range(0, 80, 2)])        # R125 at 12 m/s eats the budget
+        assert not math.isfinite(T_tight) or T_tight > cfg.max_duration_s
+
+    def test_config_round_trip_and_the_scorer_pin(self):
+        cfg_yaml = yaml.safe_load(open(REPO / "config/av_stack_config.yaml"))
+        c = LaneChangeConfig.from_config(cfg_yaml)
+        from tools.scoring_registry import LANE_CHANGE_T_MAX_S
+        assert c.enabled is False and c.max_duration_s == LANE_CHANGE_T_MAX_S and c.idm.time_headway_s == cfg_yaml["acc"]["target_gap_time_headway_s"]
+        assert c.lateral_accel_budget_g == cfg_yaml["trajectory"]["lateral_accel_budget_g"] and c.b_safe_mps2 == cfg_yaml["acc"]["idm_comfortable_decel_mps2"]
+        ov = yaml.safe_load(open(REPO / "config/exp_ab_lane_change_on.yaml"))
+        assert ov["behavior"]["lane_change"]["enabled"] is True
+        assert yaml.safe_load(open(REPO / "tracks/highway_3lane.yml"))["lane_change_permitted"] is True
+        assert "lane_change_permitted" not in yaml.safe_load(open(REPO / "tracks/highway_65.yml"))
+
+
+class TestPlannerStateMachine:
+    def _slow_lead(self):
+        tr = LaneTraffic(); tr.add(2, 31.0, 10.0); return tr
+
+    def test_disabled_planner_keeps_the_current_target_and_no_path(self):
+        p = LaneChangePlanner(_cfg(enabled=False))
+        d = p.step(_obs(0.0, self._slow_lead(), v=10.0, v0=14.5))
+        assert d.state == "keep" and d.reason == "disabled" and d.target_lane == 2 and d.path is None
+
+    def test_commit_needs_the_incentive_to_hold_for_confirm_s(self):
+        p = LaneChangePlanner(_cfg())
+        tr = self._slow_lead()
+        d0 = p.step(_obs(0.0, tr, v=10.0, v0=14.5)); d5 = p.step(_obs(0.5, tr, v=10.0, v0=14.5)); d1 = p.step(_obs(1.0, tr, v=10.0, v0=14.5))
+        assert d0.state == "prepare" and d0.reason == "confirming" and d5.reason == "confirming" and d0.target_lane == 2
+        assert d1.state == "changing" and d1.reason == "committed" and d1.target_lane == 1 and d1.path is not None
+        assert d1.path.from_lane == 2 and d1.path.to_lane == 1 and d1.path.length_m == pytest.approx(10.0 * duration_from_budget(3.6, 0.10 * G_MPS2))
+        assert d1.path.offset(d1.path.u0) == pytest.approx(3.6) and d1.path.offset(d1.path.u0 + d1.path.length_m) == pytest.approx(0.0)
+
+    def test_an_interrupted_incentive_restarts_the_confirmation(self):
+        p = LaneChangePlanner(_cfg())
+        tr = self._slow_lead()
+        p.step(_obs(0.0, tr, v=10.0, v0=14.5)); p.step(_obs(0.6, LaneTraffic(), v=10.0, v0=14.5))     # lead gone → no incentive
+        d = p.step(_obs(1.2, tr, v=10.0, v0=14.5))
+        assert d.reason == "confirming" and d.target_lane == 2
+
+    def test_not_permitted_and_regime_and_budget_block_the_commit(self):
+        tr = self._slow_lead()
+        p = LaneChangePlanner(_cfg()); d = p.step(_obs(0.0, tr, v=10.0, v0=14.5, permitted=False))
+        assert d.reason == "not_permitted" and d.target_lane == 2 and d.incentive_mps2 == 0.0
+        p = LaneChangePlanner(_cfg()); d = p.step(_obs(0.0, tr, v=10.0, v0=14.5, lmpc=False))
+        assert d.reason == "regime_not_lmpc" and d.incentive_mps2 > 0.3
+        p = LaneChangePlanner(_cfg()); d = p.step(_obs(0.0, tr, v=10.0, v0=14.5, kappa=[(dd, 0.02) for dd in range(0, 60, 2)]))
+        assert d.reason == "infeasible_budget"
+
+    def test_unsafe_follower_blocks_and_is_reported(self):
+        tr = self._slow_lead(); tr.add(1, -8.0, 12.0)
+        d = LaneChangePlanner(_cfg()).step(_obs(0.0, tr, v=10.0, v0=14.5))
+        assert d.reason == "unsafe_follower" and d.safety_margin_mps2 < 0.0 and d.target_lane == 2
+
+    def test_abort_while_on_the_origin_side_then_cooldown(self):
+        p = LaneChangePlanner(_cfg())
+        tr = self._slow_lead()
+        for t in (0.0, 0.5, 1.0):
+            d = p.step(_obs(t, tr, v=10.0, v0=14.5))
+        assert d.state == "changing"
+        u_commit = d.path.u0
+        # 1 s later (10 m, progress ≈ 0.22) a fast follower appears close behind in the target lane → abort, target back to 2
+        tr2 = self._slow_lead(); tr2.add(1, -6.0, 14.0)
+        d = p.step(_obs(2.0, tr2, v=10.0, v0=14.5, station=u_commit + 10.0, physical=2, target=1))
+        assert d.state == "abort" and d.reason == "aborted_follower" and d.target_lane == 2 and d.path.to_lane == 2
+        assert d.path.offset(u_commit + 10.0) == pytest.approx(p.last.path.offset(u_commit + 10.0))
+        # the abort path runs out → cooldown → keep
+        u_end = d.path.u0 + d.path.length_m + 0.1
+        d2 = p.step(_obs(5.0, tr2, v=10.0, v0=14.5, station=u_end, target=2))
+        assert d2.state == "cooldown"
+        d3 = p.step(_obs(11.0, LaneTraffic(), v=10.0, v0=14.5, station=u_end + 60.0, target=2))
+        assert d3.state == "keep" and d3.reason == "no_incentive"
+
+    def test_past_the_abort_point_the_change_is_committed(self):
+        p = LaneChangePlanner(_cfg())
+        tr = self._slow_lead()
+        for t in (0.0, 0.5, 1.0):
+            d = p.step(_obs(t, tr, v=10.0, v0=14.5))
+        u_commit = d.path.u0; L = d.path.length_m
+        tr2 = self._slow_lead(); tr2.add(1, -6.0, 14.0)
+        d = p.step(_obs(4.0, tr2, v=10.0, v0=14.5, station=u_commit + 0.6 * L, physical=1, target=1))
+        assert d.state == "changing" and d.reason == "committed_past_abort_point" and d.target_lane == 1
+
+
+# ── closed loop ──────────────────────────────────────────────────────────────────────────────────────────────────────
+@pytest.fixture(scope="module")
+def harness():
+    import tests.lane_change_harness as H
+    return H
+
+
+@pytest.fixture(scope="module")
+def l2(harness, tmp_path_factory):
+    tr = harness.run_l2_pass_slow_lead(duration_s=45.0)
+    p = tmp_path_factory.mktemp("lc") / "l2.h5"
+    s, sc = harness.score(tr, p)
+    return tr, p, s, sc
+
+
+class TestClosedLoop:
+    def test_l1_scripted_change_is_tracked_and_mirror_symmetric(self, harness, tmp_path):
+        r = harness.run_l1_scripted(to_lane=1, origin_lane=2, request_at_s=12.0, duration_s=28.0)
+        l = harness.run_l1_scripted(to_lane=1, origin_lane=0, request_at_s=12.0, duration_s=28.0)
+        assert r.max_abs_tracking_error() < 0.25 and l.max_abs_tracking_error() < 0.25           # the LMPC lags the geometric path by < 0.25 m
+        assert abs(r.col("rfo")[-1]) < 0.02 and abs(l.col("rfo")[-1]) < 0.02                      # both end on the middle lane's centre
+        d_r = r.col("rfo") - 3.6; d_l = l.col("rfo") + 3.6
+        assert np.max(np.abs(d_r + d_l)) < 1e-3                                                   # exact mirror
+        s, sc = harness.score(r, tmp_path / "l1.h5")
+        assert s["n_changes"] == 1 and s["n_success"] == 1 and s["lateral_accel_p95_mps2"] < 1.5
+
+    def test_l2_mobil_passes_the_slow_lead(self, l2):
+        tr, p, s, sc = l2
+        t = tr.col("t")
+        assert len(tr.commits()) == 1 and tr.aborts() == [] and tr.final_target() == 1
+        i = tr.commits()[0]
+        assert 12.0 <= t[i] <= 16.0 and tr.col("incentive")[i] > 0.3 and tr.col("safety_margin" if False else "margin")[i] >= 0.0
+        assert tr.max_abs_tracking_error() < 0.25 and int(tr.col("collided").max()) == 0
+        assert s["n_changes"] == 1 and s["n_success"] == 1 and s["n_failed"] == 0 and s["n_aborted"] == 0
+        assert s["lateral_accel_p95_mps2"] < 1.5 and s["n_unintended_crossings"] == 0
+        assert s["lane_changes"][0]["from"] == 2 and s["lane_changes"][0]["to"] == 1
+
+    def test_l2_acc_keeps_the_old_lead_until_the_divider_then_releases(self, l2):
+        """Unity's association rule (a lead in the physical OR the target lane): the ACC owns the speed until the car crosses the divider."""
+        tr, p, s, sc = l2
+        i = tr.commits()[0]; ph = tr.col("physical"); own = tr.col("owner"); v = tr.col("speed")
+        cross = next(k for k in range(i, len(ph)) if ph[k] != ph[i])
+        assert np.all(own[i:cross] == "acc")
+        assert np.all(own[cross + 10:cross + 60] == "speed_governor")
+        assert v[-1] > 14.0                                                                   # free flow again after the pass
+
+    def test_l2_recording_passes_the_lint_checks_and_the_replay_is_exact(self, l2):
+        tr, p, s, sc = l2
+        from tools.lane_change_analysis import decision_contract, reference_replay, scored_at_car_series, manoeuvre_windows
+        from tools.debug_visualizer.backend import invariant_lint as il
+        with h5py.File(p, "r") as f:
+            rr = reference_replay(f); dc = decision_contract(f)
+            assert rr["status"] == "ok" and rr["n_paths"] == 1 and rr["path_max_abs_diff_m"] < 1e-4 and rr["max_abs_diff_m"] < 1e-5
+            assert dc["status"] == "ok" and dc["n_commits"] == 1 and dc["enabled"] is True
+            wins = manoeuvre_windows(f)
+            raw = np.asarray(f["ground_truth/selected_lane_cross_track_road_frame_at_car"][:], dtype=float)
+            scored, info = scored_at_car_series(f, raw)
+            assert len(wins) == 1 and info["substituted_frames"] > 50
+            a, b = wins[0]
+            assert np.allclose(scored[a:b + 1], f["control/lane_reference_cross_track_m"][a:b + 1], atol=1e-6)
+            assert np.array_equal(scored[:a], raw[:a]) and np.array_equal(scored[b + 1:], raw[b + 1:])
+            fr = il.check_lane_change_reference_replay(f); fc = il.check_lane_change_decision_contract(f)
+        assert fr["severity"] == "PASS" and fc["severity"] == "PASS"
+
+    def test_l3_aborts_when_the_target_lane_follower_accelerates(self, harness, tmp_path):
+        tr = harness.run_l3_abort()
+        t = tr.col("t")
+        assert len(tr.aborts()) >= 1 and int(tr.col("collided").max()) == 0
+        a = tr.aborts()[0]; c = tr.commits()[0]
+        assert c < a and tr.col("progress")[a - 1] < 0.5                                       # aborted on the origin side
+        assert tr.col("target")[a] == 2
+        back = next(k for k in range(a, len(t)) if tr.col("state")[k] == "cooldown")
+        assert abs(tr.col("rfo")[back] - 3.6) < 0.5                                           # back on the origin lane when the abort path ends
+        s, sc = harness.score(tr, tmp_path / "l3.h5")
+        assert s["n_aborted"] == 1
+        from tools.lane_change_analysis import reference_replay
+        with h5py.File(tmp_path / "l3.h5", "r") as f:
+            rr = reference_replay(f)
+        assert rr["status"] == "ok" and rr["n_aborted"] == 1 and rr["max_abs_diff_m"] < 1e-5
+
+    def test_l4_never_changes_behind_an_unsafe_follower(self, harness, tmp_path):
+        tr = harness.run_l4_stay_when_unsafe()
+        t = tr.col("t"); reasons = set(tr.col("reason")[t >= 12.0])
+        assert tr.commits() == [] and tr.final_target() == 2 and reasons <= {"no_incentive", "unsafe_follower", "confirming"}
+        assert np.nanmin(tr.col("margin")[t >= 12.0]) < 0.0                                  # the follower would have had to brake harder than b
+        assert np.nanmax(tr.col("incentive")[t >= 12.0]) < 0.3                               # … and the politeness term already says no
+        s, sc = harness.score(tr, tmp_path / "l4.h5")
+        assert s["n_changes"] == 0 and s["time_in_target_lane_frac"] > 0.99

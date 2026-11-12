@@ -32,6 +32,7 @@ public class TrackConfig
     public int lanes = 0;
     public float laneWidthM = 0f;
     public int egoLane = -1;                 // 0 = left … lanes−1 = right; −1 = GroundTruthReporter.startInRightLane
+    public bool laneChangePermitted = false; // Phase 3 (2026-11-12): the road's rule — only a one-way multi-lane road may change lanes (two-way tracks stay false)
     public float laneLineWidth = 0.2f;
     public float sampleSpacing = 1f;
     public bool loop = true;

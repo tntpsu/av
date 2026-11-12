@@ -72,7 +72,7 @@ def test_channels_on_a_golden_match_the_scorer() -> None:
     labels = b["channels"]["/derived/labels"]["messages"][0][1]
     assert float(np.sqrt(np.nanmean(scored ** 2))) == pytest.approx(labels["lateral_error"]["scored"]["rmse_m"], rel=1e-3)
     assert labels["lateral_error"]["frame"] == "at_car" and b["meta"]["lateral_error_frame"] == "at_car"
-    assert len(b["channels"]["/diagnostics/invariants"]["messages"]) == 22   # one per lint check (regime_transition_partner + regime_handoff_lead 2026-11-11 PM; (brake_gain_by_speed, accel_tracking_measurement 2026-11-04; speed_hold_authority 2026-11-07; posted_limit_in_target + throttle_band + wheel_slip_band + lane_index_contract 2026-11-08; lmpc_solver_dispatch 2026-11-09; lmpc_writer_reference_gap + lmpc_command_interface + lmpc_heading_source 2026-11-10; lane_reference_identity 2026-11-11) + layer arithmetic
+    assert len(b["channels"]["/diagnostics/invariants"]["messages"]) == 24   # one per lint check (lane_change_reference_replay + lane_change_decision_contract 2026-11-12; regime_transition_partner + regime_handoff_lead 2026-11-11 PM; (brake_gain_by_speed, accel_tracking_measurement 2026-11-04; speed_hold_authority 2026-11-07; posted_limit_in_target + throttle_band + wheel_slip_band + lane_index_contract 2026-11-08; lmpc_solver_dispatch 2026-11-09; lmpc_writer_reference_gap + lmpc_command_interface + lmpc_heading_source 2026-11-10; lane_reference_identity 2026-11-11) + layer arithmetic
     assert all(m[1]["steering_owner"] in {"lmpc", "lmpc_blend", "stanley", "stanley_low_speed", "pp_fallback"}
                for m in b["channels"]["/decisions"]["messages"])
     assert json.dumps([m[1] for m in b["channels"]["/control"]["messages"][:5]])      # JSON-safe (no NaN/bytes)
@@ -100,8 +100,8 @@ def test_synthetic_recording_exports_every_lane(tmp_path: Path) -> None:
     n = b["meta"]["n_frames"]
     assert n == 900 and b["meta"]["clock_bumped"] == 0
     lanes = b["channels"]["/decisions"]["messages"][0][1]
-    assert set(lanes) == {"steering_owner", "speed_owner", "radar_gate", "lane_source"}
-    assert lanes["speed_owner"] == "unrecorded" and lanes["lane_source"] == "unrecorded"
+    assert set(lanes) == {"steering_owner", "speed_owner", "radar_gate", "lane_source", "lane_change_state"}
+    assert lanes["speed_owner"] == "unrecorded" and lanes["lane_source"] == "unrecorded" and lanes["lane_change_state"] == "unrecorded"
     assert "/camera/front" not in b["channels"]
 
 

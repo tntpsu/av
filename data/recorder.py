@@ -129,7 +129,7 @@ class DataRecorder:
         }
 
     def write_runtime_config_snapshot(
-        self, config: dict, config_path: Optional[str] = None
+        self, config: dict, config_path: Optional[str] = None, track: Optional[dict] = None
     ) -> None:
         """Persist merged runtime config + resolved MPCParams once per HDF5 file.
 
@@ -253,6 +253,15 @@ class DataRecorder:
                     if isinstance(v, (bool, int, float, str, type(None)))
                 },
             },
+            # T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the behaviour layer's arm (lint ARM key behavior.lane_change.enabled) and the
+            # loaded track's lane layout + traffic rule (`lane_change_permitted`), so a lane-change recording states its arm and its road.
+            "behavior": {
+                "lane_change": {
+                    k: v for k, v in (((cfg_public.get("behavior") or {}).get("lane_change") or {}).items())
+                    if isinstance(v, (bool, int, float, str, type(None)))
+                },
+            },
+            "track": {k: v for k, v in (track or {}).items() if isinstance(v, (bool, int, float, str, type(None)))},
             "stack": {
                 k: (cfg_public.get("stack") or {}).get(k)
                 for k in (
@@ -462,6 +471,7 @@ class DataRecorder:
         self.h5_file.create_dataset("vehicle/radar_fwd_target_same_lane_confidence", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("vehicle/radar_fwd_target_lane_offset_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("vehicle/radar_fwd_target_lane_index", shape=(0,), maxshape=max_shape, dtype=np.int8)
+        self.h5_file.create_dataset("vehicle/radar_fwd_target_speed_mps", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("vehicle/radar_fwd_target_arc_distance_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("vehicle/radar_fwd_association_eligible", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("vehicle/radar_fwd_track_active", shape=(0,), maxshape=max_shape, dtype=np.float32)
@@ -2804,6 +2814,7 @@ class DataRecorder:
             dtype=np.int8,
         )
         self.h5_file.create_dataset("control/mpc_feasible", shape=(0,), maxshape=max_shape, dtype=np.int8)
+        self.h5_file.create_dataset("control/mpc_solver_status", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8', length=32))
         self.h5_file.create_dataset("control/mpc_solve_time_ms", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_e_lat", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_e_heading", shape=(0,), maxshape=max_shape, dtype=np.float32)
@@ -2922,6 +2933,16 @@ class DataRecorder:
         self.h5_file.create_dataset("control/regime_blend_partner_source", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8', length=16))
         self.h5_file.create_dataset("control/regime_blend_incoming_cmd", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/lane_reference_cross_track_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/lane_change_state", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8', length=16))
+        self.h5_file.create_dataset("control/lane_change_reason", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8', length=32))
+        self.h5_file.create_dataset("control/lane_change_incentive_mps2", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/lane_change_safety_margin_mps2", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/lane_change_progress", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/lane_change_duration_s", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/lane_change_length_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/lane_change_station_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/lane_reference_offset_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/lane_change_curvature_ref", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/interframe_steering_sent", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_steering_normalized", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_command_scale", shape=(0,), maxshape=max_shape, dtype=np.float32)
@@ -4799,6 +4820,7 @@ class DataRecorder:
         )
         self.h5_file.create_dataset("ground_truth/lane_count", shape=(0,), maxshape=max_shape, dtype=np.int8)
         self.h5_file.create_dataset("ground_truth/lane_width_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("ground_truth/lane_change_permitted", shape=(0,), maxshape=max_shape, dtype=np.int8)
         self.h5_file.create_dataset(
             "ground_truth/lane_selection_source",
             shape=(0,),
@@ -5409,6 +5431,7 @@ class DataRecorder:
         radar_fwd_target_same_lane_confidence_list = []
         radar_fwd_target_lane_offset_m_list = []
         radar_fwd_target_lane_index_list = []
+        radar_fwd_target_speed_mps_list = []
         radar_fwd_target_arc_distance_m_list = []
         radar_fwd_association_eligible_list = []
         radar_fwd_track_active_list = []
@@ -5487,6 +5510,7 @@ class DataRecorder:
         gt_ego_lane_index = []
         gt_lane_count = []
         gt_lane_width_m = []
+        gt_lane_change_permitted = []
         gt_lane_selection_source = []
         gt_lane_selection_reason = []
         gt_lane_selection_matches_ego = []
@@ -5741,6 +5765,7 @@ class DataRecorder:
                 float(getattr(vs, 'radar_fwd_target_lane_offset_m', 0.0))
             )
             radar_fwd_target_lane_index_list.append(int(getattr(vs, 'radar_fwd_target_lane_index', -1) if getattr(vs, 'radar_fwd_target_lane_index', None) is not None else -1))
+            _rts = getattr(vs, 'radar_fwd_target_speed_mps', float('nan')); radar_fwd_target_speed_mps_list.append(float(_rts) if _rts is not None else float('nan'))
             radar_fwd_target_arc_distance_m_list.append(
                 float(getattr(vs, 'radar_fwd_target_arc_distance_m', 0.0))
             )
@@ -5904,6 +5929,7 @@ class DataRecorder:
                 )
                 gt_lane_count.append(int(getattr(vs, 'ground_truth_lane_count', 0) or 0))
                 gt_lane_width_m.append(float(getattr(vs, 'ground_truth_lane_width_m', 0.0) or 0.0))
+                gt_lane_change_permitted.append(int(getattr(vs, 'ground_truth_lane_change_permitted', 0) or 0))
                 gt_lane_selection_source.append(
                     str(getattr(vs, 'ground_truth_lane_selection_source', '') or '')
                 )
@@ -5940,6 +5966,7 @@ class DataRecorder:
                 gt_ego_lane_index.append(0)
                 gt_lane_count.append(0)
                 gt_lane_width_m.append(0.0)
+                gt_lane_change_permitted.append(0)
                 gt_lane_selection_source.append("")
                 gt_lane_selection_reason.append("")
                 gt_lane_selection_matches_ego.append(1)
@@ -6602,6 +6629,7 @@ class DataRecorder:
                        "radar_fwd_target_same_lane_confidence",
                        "radar_fwd_target_lane_offset_m",
                        "radar_fwd_target_lane_index",
+                       "radar_fwd_target_speed_mps",
                        "radar_fwd_target_arc_distance_m",
                        "radar_fwd_association_eligible",
                        "radar_fwd_track_active",
@@ -6701,6 +6729,7 @@ class DataRecorder:
                 radar_fwd_target_lane_offset_m_list, dtype=np.float32
             )
             self.h5_file["vehicle/radar_fwd_target_lane_index"][current_size:] = np.array(radar_fwd_target_lane_index_list, dtype=np.int8)
+            self.h5_file["vehicle/radar_fwd_target_speed_mps"][current_size:] = np.array(radar_fwd_target_speed_mps_list, dtype=np.float32)
             self.h5_file["vehicle/radar_fwd_target_arc_distance_m"][current_size:] = np.array(
                 radar_fwd_target_arc_distance_m_list, dtype=np.float32
             )
@@ -6921,6 +6950,7 @@ class DataRecorder:
                         self.h5_file["ground_truth/ego_lane_index"].resize((gt_new_size,))
                         self.h5_file["ground_truth/lane_count"].resize((gt_new_size,))
                         self.h5_file["ground_truth/lane_width_m"].resize((gt_new_size,))
+                        self.h5_file["ground_truth/lane_change_permitted"].resize((gt_new_size,))
                         self.h5_file["ground_truth/lane_selection_source"].resize((gt_new_size,))
                         self.h5_file["ground_truth/lane_selection_reason"].resize((gt_new_size,))
                         self.h5_file["ground_truth/lane_selection_matches_ego"].resize((gt_new_size,))
@@ -6941,6 +6971,7 @@ class DataRecorder:
                         self.h5_file["ground_truth/ego_lane_index"][gt_current_size:] = np.array(gt_ego_lane_index, dtype=np.int8)
                         self.h5_file["ground_truth/lane_count"][gt_current_size:] = np.array(gt_lane_count, dtype=np.int8)
                         self.h5_file["ground_truth/lane_width_m"][gt_current_size:] = np.array(gt_lane_width_m, dtype=np.float32)
+                        self.h5_file["ground_truth/lane_change_permitted"][gt_current_size:] = np.array(gt_lane_change_permitted, dtype=np.int8)
                         self.h5_file["ground_truth/lane_selection_source"][gt_current_size:] = np.array(gt_lane_selection_source, dtype=object)
                         self.h5_file["ground_truth/lane_selection_reason"][gt_current_size:] = np.array(gt_lane_selection_reason, dtype=object)
                         self.h5_file["ground_truth/lane_selection_matches_ego"][gt_current_size:] = np.array(gt_lane_selection_matches_ego, dtype=np.int8)
@@ -7902,6 +7933,7 @@ class DataRecorder:
         lateral_error_recovery_e_lat_source_list = []
         lateral_error_recovery_shadow_mode_list = []
         mpc_feasible_list = []
+        mpc_solver_status_list = []
         mpc_solve_time_ms_list = []
         mpc_e_lat_list = []
         mpc_e_heading_list = []
@@ -7989,6 +8021,16 @@ class DataRecorder:
         mpc_preview_ld_m_list = []
         target_lane_index_list = []
         lane_reference_source_list = []
+        lane_change_state_list = []
+        lane_change_reason_list = []
+        lane_change_incentive_mps2_list = []
+        lane_change_safety_margin_mps2_list = []
+        lane_change_progress_list = []
+        lane_change_duration_s_list = []
+        lane_change_length_m_list = []
+        lane_change_station_m_list = []
+        lane_reference_offset_m_list = []
+        lane_change_curvature_ref_list = []
         regime_blend_partner_cmd_list = []
         regime_blend_partner_source_list = []
         regime_blend_incoming_cmd_list = []
@@ -9378,6 +9420,7 @@ class DataRecorder:
                 int(getattr(cc, 'lateral_error_recovery_shadow_mode', 0))
             )
             mpc_feasible_list.append(int(getattr(cc, 'mpc_feasible', False)))
+            mpc_solver_status_list.append(str(getattr(cc, 'mpc_solver_status', '') or ''))
             mpc_solve_time_ms_list.append(float(getattr(cc, 'mpc_solve_time_ms', 0.0)))
             mpc_e_lat_list.append(float(getattr(cc, 'mpc_e_lat', 0.0)))
             mpc_e_heading_list.append(float(getattr(cc, 'mpc_e_heading', 0.0)))
@@ -9517,6 +9560,16 @@ class DataRecorder:
             regime_blend_partner_source_list.append(str(getattr(cc, 'regime_blend_partner_source', '') or ''))
             regime_blend_incoming_cmd_list.append(float(getattr(cc, 'regime_blend_incoming_cmd', float('nan'))))
             _lrc = getattr(cc, 'lane_reference_cross_track_m', float('nan')); lane_reference_cross_track_list.append(float(_lrc) if _lrc is not None else float('nan'))
+            lane_change_state_list.append(str(getattr(cc, 'lane_change_state', '') or ''))
+            lane_change_reason_list.append(str(getattr(cc, 'lane_change_reason', '') or ''))
+            _v = getattr(cc, 'lane_change_incentive_mps2', float('nan')); lane_change_incentive_mps2_list.append(float(_v) if _v is not None else float('nan'))
+            _v = getattr(cc, 'lane_change_safety_margin_mps2', float('nan')); lane_change_safety_margin_mps2_list.append(float(_v) if _v is not None else float('nan'))
+            _v = getattr(cc, 'lane_change_progress', float('nan')); lane_change_progress_list.append(float(_v) if _v is not None else float('nan'))
+            _v = getattr(cc, 'lane_change_duration_s', float('nan')); lane_change_duration_s_list.append(float(_v) if _v is not None else float('nan'))
+            _v = getattr(cc, 'lane_change_length_m', float('nan')); lane_change_length_m_list.append(float(_v) if _v is not None else float('nan'))
+            _v = getattr(cc, 'lane_change_station_m', float('nan')); lane_change_station_m_list.append(float(_v) if _v is not None else float('nan'))
+            _v = getattr(cc, 'lane_reference_offset_m', float('nan')); lane_reference_offset_m_list.append(float(_v) if _v is not None else float('nan'))
+            _v = getattr(cc, 'lane_change_curvature_ref', 0.0); lane_change_curvature_ref_list.append(float(_v) if _v is not None else 0.0)
             interframe_steering_sent_list.append(float(getattr(cc, 'interframe_steering_sent', float('nan'))))
             mpc_steering_normalized_list.append(float(getattr(cc, 'mpc_steering_normalized', 0.0)))
             mpc_command_scale_list.append(float(getattr(cc, 'mpc_command_scale', 0.0)))
@@ -9867,7 +9920,7 @@ class DataRecorder:
                        "lateral_error_recovery_smoothstep_weight",
                        "lateral_error_recovery_e_lat_source",
                        "lateral_error_recovery_shadow_mode",
-                       "mpc_feasible", "mpc_solve_time_ms",
+                       "mpc_feasible", "mpc_solver_status", "mpc_solve_time_ms",
                        "mpc_e_lat", "mpc_e_heading", "mpc_kappa_ref",
                        "mpc_heading_slip_steady_rad", "mpc_heading_slip_lp_rad", "mpc_heading_state_rad",
                        "mpc_kappa_bias_correction", "mpc_kappa_bias_ema",
@@ -9921,6 +9974,7 @@ class DataRecorder:
                        "mpc_q_lat_effective",
                        "mpc_preview_ld_m",
                        "target_lane_index", "lane_reference_source", "lane_reference_cross_track_m",
+                       "lane_change_state", "lane_change_reason", "lane_change_incentive_mps2", "lane_change_safety_margin_mps2", "lane_change_progress", "lane_change_duration_s", "lane_change_length_m", "lane_change_station_m", "lane_reference_offset_m", "lane_change_curvature_ref",
                        "regime_blend_partner_cmd", "regime_blend_partner_source", "regime_blend_incoming_cmd",
                        "interframe_steering_sent",
                        "mpc_steering_normalized",
@@ -11072,6 +11126,7 @@ class DataRecorder:
                 lateral_error_recovery_shadow_mode_list
             )
             self.h5_file["control/mpc_feasible"][current_size:] = mpc_feasible_list
+            self.h5_file["control/mpc_solver_status"][current_size:] = np.array(mpc_solver_status_list, dtype=h5py.string_dtype(encoding='utf-8', length=32))
             self.h5_file["control/mpc_solve_time_ms"][current_size:] = mpc_solve_time_ms_list
             self.h5_file["control/mpc_e_lat"][current_size:] = mpc_e_lat_list
             self.h5_file["control/mpc_e_heading"][current_size:] = mpc_e_heading_list
@@ -11222,6 +11277,16 @@ class DataRecorder:
             self.h5_file["control/regime_blend_partner_source"][current_size:] = np.array(regime_blend_partner_source_list, dtype=h5py.string_dtype(encoding='utf-8', length=16))
             self.h5_file["control/regime_blend_incoming_cmd"][current_size:] = regime_blend_incoming_cmd_list
             self.h5_file["control/lane_reference_cross_track_m"][current_size:] = np.array(lane_reference_cross_track_list, dtype=np.float32)
+            self.h5_file["control/lane_change_state"][current_size:] = np.array(lane_change_state_list, dtype=h5py.string_dtype(encoding='utf-8', length=16))
+            self.h5_file["control/lane_change_reason"][current_size:] = np.array(lane_change_reason_list, dtype=h5py.string_dtype(encoding='utf-8', length=32))
+            self.h5_file["control/lane_change_incentive_mps2"][current_size:] = np.array(lane_change_incentive_mps2_list, dtype=np.float32)
+            self.h5_file["control/lane_change_safety_margin_mps2"][current_size:] = np.array(lane_change_safety_margin_mps2_list, dtype=np.float32)
+            self.h5_file["control/lane_change_progress"][current_size:] = np.array(lane_change_progress_list, dtype=np.float32)
+            self.h5_file["control/lane_change_duration_s"][current_size:] = np.array(lane_change_duration_s_list, dtype=np.float32)
+            self.h5_file["control/lane_change_length_m"][current_size:] = np.array(lane_change_length_m_list, dtype=np.float32)
+            self.h5_file["control/lane_change_station_m"][current_size:] = np.array(lane_change_station_m_list, dtype=np.float32)
+            self.h5_file["control/lane_reference_offset_m"][current_size:] = np.array(lane_reference_offset_m_list, dtype=np.float32)
+            self.h5_file["control/lane_change_curvature_ref"][current_size:] = np.array(lane_change_curvature_ref_list, dtype=np.float32)
             self.h5_file["control/interframe_steering_sent"][current_size:] = np.array(interframe_steering_sent_list, dtype=np.float32)
             self.h5_file["control/mpc_steering_normalized"][current_size:] = np.array(mpc_steering_normalized_list, dtype=np.float32)
             self.h5_file["control/mpc_command_scale"][current_size:] = np.array(mpc_command_scale_list, dtype=np.float32)

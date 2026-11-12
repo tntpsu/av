@@ -350,6 +350,29 @@ public class GroundTruthReporter : MonoBehaviour
         return NormalizeLaneIndex(currentLane);
     }
 
+    /// <summary>Phase 3 (T-CAP-MULTILANE-HIGHWAY, 2026-11-12): the planner's TARGET lane becomes the selected lane, so every
+    /// selected-lane ground-truth field (cross-track at the car, lane lines, lane centre at the lookahead) and the radar's lane
+    /// association follow the behaviour layer's decision at the frame it is received.</summary>
+    public void SetSelectedLane(int laneIndex)
+    {
+        currentLane = NormalizeLaneIndex(laneIndex);
+    }
+
+    /// <summary>The lane whose centre is nearest to a road-frame lateral offset (+right): the lane a vehicle is physically IN.</summary>
+    public int GetLaneIndexAtOffset(float roadLateralOffsetM)
+    {
+        float w = Mathf.Max(0.1f, GetLaneWidthMeters());
+        int n = GetLaneCount();
+        return NormalizeLaneIndex(Mathf.RoundToInt(roadLateralOffsetM / w + (n - 1) * 0.5f));
+    }
+
+    /// <summary>The road's traffic rule from the track YAML (`lane_change_permitted`); false on two-way roads.</summary>
+    public bool GetLaneChangePermitted()
+    {
+        TrackConfig c = ActiveTrackConfigOrNull();
+        return c != null && c.laneChangePermitted;
+    }
+
     public bool SelectedLaneMatchesEgoLane()
     {
         return GetSelectedLaneIndex() == GetConfiguredEgoLaneIndex();

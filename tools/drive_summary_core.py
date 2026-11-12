@@ -5592,6 +5592,14 @@ def select_lateral_error_frame(f, lookahead, frame: str = LATERAL_ERROR_SCORING_
         if raw.ndim != 1 or raw.size < n:
             continue
         raw = raw[:n]
+        # Phase 3 (2026-11-12): inside a commanded lane change the scored series is the car vs the commanded reference path
+        # (LATERAL_ERROR_LANE_CHANGE_MODE); identity without target changes. One helper for the scorer and PhilViz.
+        try:
+            from tools.lane_change_analysis import scored_at_car_series as _lc_scored
+        except ImportError:  # tools/ on sys.path
+            from lane_change_analysis import scored_at_car_series as _lc_scored  # type: ignore
+        raw, _lc_info = _lc_scored(f, raw, n)
+        out['lane_change_windows'] = _lc_info.get('windows', [])
         finite = np.isfinite(raw)
         # The MPC path records 0.0 when Unity's field was absent for the frame
         # (single-writer default): treat an exactly-zero majority as missing.
@@ -7701,6 +7709,15 @@ def analyze_recording_summary(
                 np.array(f['ground_truth/selected_lane_cross_track_road_frame_at_car'][:])
                 if 'ground_truth/selected_lane_cross_track_road_frame_at_car' in f else None
             )
+            # Phase 3 (2026-11-12): the out-of-lane mask and every at-car consumer read the car vs the commanded reference path inside a
+            # commanded lane change (LATERAL_ERROR_LANE_CHANGE_MODE); identity without target changes.
+            if data['gt_selected_lane_cross_track_road_frame_at_car'] is not None:
+                try:
+                    from tools.lane_change_analysis import scored_at_car_series as _lc_scored
+                except ImportError:  # pragma: no cover
+                    from lane_change_analysis import scored_at_car_series as _lc_scored  # type: ignore
+                data['gt_selected_lane_cross_track_road_frame_at_car'], _ = _lc_scored(
+                    f, data['gt_selected_lane_cross_track_road_frame_at_car'], len(data['gt_selected_lane_cross_track_road_frame_at_car']))
             data['gt_ego_lane_center_offset_road_frame'] = (
                 np.array(f['ground_truth/ego_lane_center_offset_road_frame'][:])
                 if 'ground_truth/ego_lane_center_offset_road_frame' in f else None

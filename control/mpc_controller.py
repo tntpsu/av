@@ -142,6 +142,11 @@ class MPCParams:
     # Solve budget
     max_solve_time_ms: float = 8.0
     max_consecutive_failures: int = 3
+    # T-LMPC-OSQP-INACCURATE-STATUS (found by the lane-change harness 2026-11-12): OSQP reports 'solved inaccurate' (a SPACE); the accept
+    # list spelled it 'solved_inaccurate', so every inaccurate solve has counted as a FAILURE and max_consecutive_failures of them hand the
+    # wheel to the Pure Pursuit fallback. False = that legacy classification (the base, bit-identical); True = an inaccurate solve is a
+    # solution (OSQP's own semantics: tolerances not yet met, iterate returned) — the arm, pending a six-track A/B. The status is recorded.
+    solver_accept_inaccurate: bool = False
     fallback_recovery_frames: int = 30  # try again after this many frames in fallback
 
     # Startup warmup: relax constraints for first N frames after activation
@@ -1466,8 +1471,11 @@ class MPCSolver:
         res = self._prob.solve()
         solve_ms = (time.perf_counter() - t0) * 1000.0
 
-        # Check feasibility
-        if res.info.status not in ('solved', 'solved_inaccurate'):
+        # Check feasibility. OSQP's Python status strings carry spaces ('solved inaccurate', 'maximum iterations reached'); normalise
+        # before comparing, and accept the inaccurate solution unless the kill-switch asks for the legacy (solved-only) classification.
+        _status_norm = str(res.info.status).replace(' ', '_')
+        _ok_statuses = ('solved', 'solved_inaccurate') if bool(getattr(self.p, 'solver_accept_inaccurate', False)) else ('solved',)
+        if _status_norm not in _ok_statuses:
             logger.debug(
                 "MPC QP infeasible: status=%s, v=%.1f, e_lat=%.4f, e_heading=%.4f, "
                 "last_delta=%.4f, kappa0=%.5f, q_lat=%.1f, rate_max=%.3f",
@@ -2048,6 +2056,7 @@ class MPCController:
             'steering_normalized': result['steering_normalized'],
             'accel': result.get('accel', 0.0),
             'mpc_feasible': result['feasible'],
+            'mpc_osqp_status': str(result.get('osqp_status', '') or '').replace(' ', '_'),   # 2026-11-12: recorded per frame (control/mpc_solver_status)
             'solve_time_ms': result.get('solve_time_ms', 0.0),
             'mpc_fallback_active': self._fallback_active,
             'mpc_consecutive_failures': self._consecutive_failures,

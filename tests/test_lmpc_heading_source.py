@@ -64,7 +64,7 @@ class TestBothWritersOneHelper:
         src = inspect.getsource(orch)
         assert "reference_point['lmpc_heading_error_rad'] = self._lmpc_heading_error_rad(" in src
         assert "e_heading = self._lmpc_heading_error_rad(vehicle_state_dict, speed)" in src
-        assert "reference_point['gt_heading_error_rad'] = float(vehicle_state_dict.get('headingDeltaDeg', 0.0)) * (np.pi / 180.0)" in src
+        assert "reference_point['gt_heading_error_rad'] = (float(vehicle_state_dict.get('headingDeltaDeg', 0.0)) * (np.pi / 180.0)"   # the body heading (minus the lane-change path's heading while a change is active, Phase 3 2026-11-12) in src
 
     def test_controller_prefers_the_lmpc_heading_when_present(self):
         import inspect

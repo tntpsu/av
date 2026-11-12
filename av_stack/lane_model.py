@@ -33,6 +33,7 @@ class LaneModel:
     target_lane_index: int
     road_frame_lateral_offset_m: float           # car vs road centre, +right (Unity `roadFrameLateralOffset`)
     source: str = "gt"                            # how lane_count / width were obtained: 'gt' (Phase 1 fields) | 'derived' (two offsets) | 'default'
+    lane_change_permitted: bool = False           # the ROAD's rule (track YAML `lane_change_permitted`, Unity `groundTruthLaneChangePermitted`): a two-lane two-way road never changes lanes (Phase 3)
 
     def center_offset(self, lane_index: int) -> float:
         return lane_center_offset(lane_index, self.lane_count, self.lane_width_m)
@@ -47,6 +48,14 @@ class LaneModel:
     @property
     def target_cross_track_m(self) -> float:
         return self.cross_track_to(self.target_lane_index)
+
+    @property
+    def physical_lane_index(self) -> int:
+        """The lane the car is physically IN — the nearest lane centre to its road-frame offset (MOBIL's current lane; the ego lane
+        index Unity reports is the CONFIGURED start lane and does not move with the car)."""
+        n = max(1, int(self.lane_count))
+        i = int(round(float(self.road_frame_lateral_offset_m) / max(float(self.lane_width_m), 0.1) + (n - 1) * 0.5))
+        return min(max(i, 0), n - 1)
 
     @staticmethod
     def from_vehicle_state(vsd: Mapping[str, Any], target_lane_index: Optional[int] = None) -> Optional["LaneModel"]:
@@ -90,5 +99,10 @@ class LaneModel:
                 w = LANE_WIDTH_FALLBACK_M; source = 'default'
         ego = min(max(ego, 0), n - 1)
         tgt = ego if target_lane_index is None else min(max(int(target_lane_index), 0), n - 1)
+        perm = vsd.get('groundTruthLaneChangePermitted', vsd.get('ground_truth_lane_change_permitted', False))
+        try:
+            perm = bool(int(perm)) if not isinstance(perm, bool) else perm
+        except (TypeError, ValueError):
+            perm = False
         return LaneModel(lane_count=n, lane_width_m=w, ego_lane_index=ego, target_lane_index=tgt,
-                         road_frame_lateral_offset_m=rfo, source=source)
+                         road_frame_lateral_offset_m=rfo, source=source, lane_change_permitted=perm)

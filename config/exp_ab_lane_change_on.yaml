@@ -1,0 +1,6 @@
+# T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the lane-change behaviour ON (MOBIL on the production IDM, reference-path executor).
+# Base = off until the Unity gate on highway_3lane_l2_pass_slow_lead passes in both cadence regimes. Only roads with
+# `lane_change_permitted: true` in their track YAML can change lanes; stack this with config/acc_highway.yaml for the L2 scenario.
+behavior:
+  lane_change:
+    enabled: true

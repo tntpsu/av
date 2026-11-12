@@ -347,6 +347,14 @@ These scripts replay recordings offline and do not require Unity runtime interac
   shared helper of lint `lane_reference_identity` (FAIL-class), analyze §29 "Lane reference" line, PhilViz issue `lane_reference_mismatch` / triage
   `lane_reference_identity_broken` / flag `lane_reference_mismatch`. Tests `tests/test_lane_model.py`, `test_lane_model_replay.py`,
   `test_lane_reference_hand_off.py`, `test_track_coverage.py::TestLaneLayout`.
+- **`tools/lane_change_analysis.py <rec.h5>`** (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12): the behaviour layer's decisions (MOBIL terms at each
+  commit, aborts, the ACC owner through the manoeuvre), the decision contract (incentive / safety / permission / budget / regime) and the
+  reference-path replay (ref_ct ≡ rfo − offset; the recorded offset follows the minimum-jerk path in distance travelled rebuilt from the commit
+  frame). ONE helper for the scorer's lane-change substitution (`scored_at_car_series`, `LATERAL_ERROR_LANE_CHANGE_MODE`), lint
+  `lane_change_reference_replay` / `lane_change_decision_contract`, analyze §29 and the PhilViz consumers. **`tests/lane_change_harness.py`**:
+  the closed-loop lane-change harness (ACC point-mass plant + sign-contract lateral plant + production controllers + N scripted actors;
+  `run_l1_scripted` / `run_l2_pass_slow_lead` / `run_l3_abort` / `run_l4_stay_when_unsafe`, `score()` writes the trace as a recording and grades it
+  with the real LaneCompliance scorer); `python3 tests/lane_change_harness.py` prints the L2 summary.
 - **Course vs body heading per arc (2026-11-10 evening, T-GT-HEADING-IS-BODY-NOT-COURSE):** the same helper's stretches carry
   `travel_minus_road_deg` (the travel direction from `vehicle/position`'s ±4-frame central difference minus Unity's road tangent — on a steady
   arc the travel direction IS the course and the kinematic heading error is 0, so this reads the GT tangent's own bias: −0.002° after the

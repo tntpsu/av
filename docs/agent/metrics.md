@@ -205,6 +205,15 @@ against a fixed yardstick (the SpeedCompliance lesson).
 - **Honest baseline:** report-only on the five 2026-10-05 goldens — 100 % in lane everywhere except hairpin_15 (73.7 %, 3 crossings:
   the PP-era R15 excursions of limitation 19); the 2026-11-08 Stanley-era hairpin reads 100 %.
 
+**Lane-change windows in the Trajectory and Safety layers (2026-11-12, Phase 3):** inside a manoeuvre window (a change of `control/target_lane_index` →
+LANE_CHANGE_T_MAX_S + LANE_CHANGE_HOLD_S + 1 s) the at-car lateral error and the out-of-lane mask read `control/lane_reference_cross_track_m` — the car
+vs the COMMANDED reference path — instead of Unity's selected-lane cross-track (which steps by one lane width at the commit, since Unity's selected lane
+follows the target). The controller's path-tracking error is still scored; a car doing what it was asked is not out of lane. Identity on every recording
+without a target change. `scoring_registry.LATERAL_ERROR_LANE_CHANGE_MODE` (`planner_reference` | `lane_centre` kill-switch),
+`tools/lane_change_analysis.py::scored_at_car_series`, routed through `scoring_frames` (PhilViz parity). The reference is GT-verified outside windows
+(lint `lane_reference_identity`) and inside (lint `lane_change_reference_replay`). Known: the LaneCompliance lateral-accel term on an ABORTED change
+reads the one-lane-width step of its own ct_target series (72 m/s² on the harness L3), not the car — the layer's abort semantics are a follow-up.
+
 ## 8. How to add a metric here
 
 1. Name the **physical quantity** first. If you cannot state it, the metric is a proxy — see the `feedback_tuning_vs_architecture` smell list.

@@ -1,0 +1,185 @@
+"""The lane-change reference PATH (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12).
+
+A lane change is the controller's reference moving from one lane centre to the next along a smooth path, and the path hands EVERY
+lateral writer three quantities, never the offset alone: the reference offset y (road frame, +right), the reference heading relative to
+the road tangent (+right, the convention of Unity's `headingDeltaDeg`) and the reference curvature (+left, the orchestrator's
+convention). An offset without its heading and curvature is a reference the LMPC's heading term fights and its feedforward never sees.
+
+The path is a quintic in DISTANCE TRAVELLED u (metres since the commit), not in time: y(u) = y0 + (y1 − y0)·(10τ³ − 15τ⁴ + 6τ⁵),
+τ = u/L. Its heading atan(dy/du) and curvature −y″/(1 + y′²)^{3/2} are geometry — independent of the car's speed. The first build was
+parameterised in time (y(t)); its heading reference atan(ẏ/v) then GREW as the car braked behind the lead it was about to pass, coupling
+the lateral reference to the longitudinal state, and the LMPC's QP stopped converging on every braking lane change (harness, 2026-11-12:
+153 of 280 solves inaccurate, the car 4 m off the path; with the heading frozen at the commit speed the same loop tracked within 0.32 m).
+A geometric path has no such coupling: a slower car simply takes longer and its lateral acceleration falls as v².
+
+The LENGTH comes from physics: at the design speed v_d the minimum-jerk profile's peak lateral acceleration is (10/√3)·w·v_d²/L², so
+L = v_d·√((10/√3)·w / a) for the lateral acceleration budget a that remains after the road's own κ·v² (`trajectory.lateral_accel_budget_g`
+— the ONE lateral comfort owner, the same number that sets the curve speeds). At 0.10 g on a straight, 3.6 m takes 4.60 s at the design
+speed (L = 4.60·v_d). A car that speeds up after the commit sees (v/v_d)² of the budget: the ACC keeps the old lead until the divider,
+so the outer loop's ≤ 0.6 m/s² authority bounds that to ≈ 1.4× on a slow commit.
+
+ONE module for the orchestrator (`_lane_reference_cross_track`, `_lmpc_heading_error_rad`, the camera writer's `gt_heading_error_rad`,
+both writers' curvature) and for the harness (`tests/lane_change_harness.py`): the sign of each quantity is pinned by a mirrored
+closed-loop test, never by hand.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Any, Dict, Optional, Sequence, Tuple
+
+G_MPS2 = 9.80665
+MIN_JERK_PEAK_ACCEL_FACTOR = 10.0 / math.sqrt(3.0)   # 5.7735: peak |ÿ| of the minimum-jerk profile = factor · w / T² (T = L / v_d)
+SPEED_FLOOR_MPS = 0.5
+
+
+def duration_from_budget(width_m: float, a_budget_mps2: float, *, t_min_s: float = 1.0) -> float:
+    """Minimum-jerk duration at the design speed whose peak lateral acceleration equals the budget: T = √(5.7735·w / a). ∞ without budget."""
+    w = abs(float(width_m))
+    a = float(a_budget_mps2)
+    if not (a > 0.0) or w <= 0.0:
+        return float("inf")
+    return max(float(t_min_s), math.sqrt(MIN_JERK_PEAK_ACCEL_FACTOR * w / a))
+
+
+def length_from_budget(width_m: float, a_budget_mps2: float, design_speed_mps: float, *, t_min_s: float = 1.0) -> float:
+    """Path length L = v_d · T_budget (metres); ∞ without budget."""
+    T = duration_from_budget(width_m, a_budget_mps2, t_min_s=t_min_s)
+    return max(float(design_speed_mps), SPEED_FLOOR_MPS) * T if math.isfinite(T) else float("inf")
+
+
+def _quintic_coeffs(y0: float, v0: float, a0: float, y1: float, L: float) -> Tuple[float, float, float, float, float, float]:
+    """y(u) = Σ c_k u^k with y(0)=y0, y'(0)=v0, y''(0)=a0, y(L)=y1, y'(L)=0, y''(L)=0 (derivatives w.r.t. u)."""
+    L2, L3, L4, L5 = L * L, L ** 3, L ** 4, L ** 5
+    c0, c1, c2 = y0, v0, 0.5 * a0
+    dy = y1 - (c0 + c1 * L + c2 * L2)
+    dv = -(c1 + 2.0 * c2 * L)
+    da = -(2.0 * c2)
+    c3 = (10.0 * dy - 4.0 * dv * L + 0.5 * da * L2) / L3
+    c4 = (-15.0 * dy + 7.0 * dv * L - da * L2) / L4
+    c5 = (6.0 * dy - 3.0 * dv * L + 0.5 * da * L2) / L5
+    return c0, c1, c2, c3, c4, c5
+
+
+@dataclass(frozen=True)
+class LaneChangePath:
+    """A quintic lateral reference path in distance travelled: from offset `y0` (with initial slope / curvature-rate) at station `u0` to the
+    lane centre `y1` at `u0 + length_m`. Offsets are road-frame, +right; slopes are dy/du."""
+    u0: float
+    length_m: float
+    y0: float
+    y1: float
+    from_lane: int
+    to_lane: int
+    design_speed_mps: float = 12.0        # the speed the length was designed for (peak accel = budget at this speed)
+    t0: float = float("nan")              # Unity time of the commit (diagnostics only)
+    slope0: float = 0.0                   # dy/du at u0 (0 from rest; matched on an abort)
+    curv0: float = 0.0                    # d²y/du² at u0
+
+    @staticmethod
+    def minimum_jerk(u0: float, y0: float, y1: float, length_m: float, from_lane: int, to_lane: int, *, design_speed_mps: float,
+                     t0: float = float("nan")) -> "LaneChangePath":
+        return LaneChangePath(u0=float(u0), length_m=float(length_m), y0=float(y0), y1=float(y1), from_lane=int(from_lane),
+                              to_lane=int(to_lane), design_speed_mps=float(design_speed_mps), t0=float(t0))
+
+    @property
+    def duration_s(self) -> float:
+        """Nominal duration at the design speed."""
+        return self.length_m / max(self.design_speed_mps, SPEED_FLOOR_MPS)
+
+    def _coeffs(self):
+        return _quintic_coeffs(self.y0, self.slope0, self.curv0, self.y1, max(self.length_m, 1e-6))
+
+    def tau_u(self, u: float) -> float:
+        return min(max(float(u) - self.u0, 0.0), self.length_m)
+
+    def progress(self, u: float) -> float:
+        return self.tau_u(u) / max(self.length_m, 1e-9)
+
+    def active(self, u: float) -> bool:
+        return self.u0 <= float(u) < self.u0 + self.length_m
+
+    def finished(self, u: float) -> bool:
+        return float(u) >= self.u0 + self.length_m
+
+    def offset(self, u: float) -> float:
+        s = self.tau_u(u)
+        c = self._coeffs()
+        return c[0] + c[1] * s + c[2] * s ** 2 + c[3] * s ** 3 + c[4] * s ** 4 + c[5] * s ** 5
+
+    def slope(self, u: float) -> float:
+        """dy/du (dimensionless), 0 outside the active span."""
+        if not self.active(u):
+            return 0.0
+        s = self.tau_u(u)
+        c = self._coeffs()
+        return c[1] + 2.0 * c[2] * s + 3.0 * c[3] * s ** 2 + 4.0 * c[4] * s ** 3 + 5.0 * c[5] * s ** 4
+
+    def slope_rate(self, u: float) -> float:
+        """d²y/du² (1/m), 0 outside the active span."""
+        if not self.active(u):
+            return 0.0
+        s = self.tau_u(u)
+        c = self._coeffs()
+        return 2.0 * c[2] + 6.0 * c[3] * s + 12.0 * c[4] * s ** 2 + 20.0 * c[5] * s ** 3
+
+    def heading_rad(self, u: float, speed_mps: Optional[float] = None) -> float:
+        """Reference heading relative to the road tangent, +right (the sign of Unity's headingDeltaDeg): atan(dy/du). Geometry — the
+        speed argument is accepted for call-site symmetry and ignored."""
+        return math.atan(self.slope(u))
+
+    def curvature(self, u: float, speed_mps: Optional[float] = None) -> float:
+        """Reference curvature, +left (the orchestrator's convention): a path bending to the right (y″ > 0) has negative curvature."""
+        yp = self.slope(u)
+        return -self.slope_rate(u) / (1.0 + yp * yp) ** 1.5
+
+    def lateral_accel(self, u: float, speed_mps: float) -> float:
+        """Lateral acceleration of a car following the path at `speed_mps` (m/s²): y″·v²."""
+        v = float(speed_mps)
+        return self.slope_rate(u) * v * v
+
+    def peak_lateral_accel(self, speed_mps: Optional[float] = None) -> float:
+        """Peak |ÿ| at the design speed (closed form for a from-rest profile; sampled for a matched-state one)."""
+        v = float(self.design_speed_mps if speed_mps is None else speed_mps)
+        if self.slope0 == 0.0 and self.curv0 == 0.0:
+            T = self.length_m / max(v, SPEED_FLOOR_MPS)
+            return MIN_JERK_PEAK_ACCEL_FACTOR * abs(self.y1 - self.y0) / max(T, 1e-9) ** 2
+        return max(abs(self.lateral_accel(self.u0 + k * self.length_m / 200.0, v)) for k in range(201))
+
+    def reversed_from(self, u: float, y_target: float, length_m: float, to_lane: int, *, t: float = float("nan")) -> "LaneChangePath":
+        """An abort: a new path from this path's CURRENT state (offset, slope, slope rate) to `y_target` — continuous in position, heading
+        and curvature, so the controllers see no step."""
+        return LaneChangePath(u0=float(u), length_m=float(length_m), y0=self.offset(u), y1=float(y_target), from_lane=self.to_lane,
+                              to_lane=int(to_lane), design_speed_mps=self.design_speed_mps, t0=float(t), slope0=self.slope(u),
+                              curv0=self.slope_rate(u))
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {"u0": self.u0, "length_m": self.length_m, "y0": self.y0, "y1": self.y1, "from_lane": self.from_lane, "to_lane": self.to_lane,
+                "design_speed_mps": self.design_speed_mps, "t0": self.t0, "slope0": self.slope0, "curv0": self.curv0}
+
+
+def path_curvature_over_horizon(path: Optional[LaneChangePath], u: float, distances_m: Sequence[float]) -> Optional[list]:
+    """The path's curvature at each horizon distance d ahead of the car (station u + d). None when idle."""
+    if path is None or not path.active(u):
+        return None
+    return [path.curvature(float(u) + float(d)) for d in distances_m]
+
+
+def apply_to_reference(reference_point: Dict[str, Any], path: Optional[LaneChangePath], u: float) -> float:
+    """Add the path's curvature to the reference point's at-car curvature and its signed horizon (both LMPC feedforward sources). Returns
+    the at-car curvature added (0.0 when idle). The offset and heading are applied where those quantities are formed (the lane reference
+    helper and the heading helpers) so every writer reads one path."""
+    if path is None or not path.active(u):
+        return 0.0
+    k = path.curvature(u)
+    cur = reference_point.get("curvature")
+    if isinstance(cur, (int, float)) and math.isfinite(float(cur)):
+        reference_point["curvature"] = float(cur) + k
+    else:
+        reference_point["curvature"] = k
+    hs = reference_point.get("curvature_horizon_signed")
+    hd = reference_point.get("curvature_horizon_distances")
+    if hs is not None and hd is not None and len(hs) == len(hd) and len(hs) > 0:
+        add = path_curvature_over_horizon(path, u, hd)
+        reference_point["curvature_horizon_signed"] = [float(a) + float(b) for a, b in zip(hs, add)]
+    return k

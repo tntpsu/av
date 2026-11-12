@@ -1,0 +1,28 @@
+# T-CAP-MULTILANE-HIGHWAY Phase 3 gate overlay (2026-11-12): config/acc_highway.yaml (ego v0 15, the scenario's ACC block) MERGED with
+# config/exp_ab_lane_change_on.yaml (the behaviour arm) — one YAML, never two --config flags (a concatenated overlay with duplicate top-level
+# keys silently drops the first block's keys). Used for tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml while the base is kill-switched.
+trajectory:
+  target_speed: 15.0
+  mpc:
+    mpc_v_max: 17.0
+control:
+  longitudinal:
+    max_speed: 17.0
+safety:
+  max_speed: 17.0
+acc:
+  enabled: true
+  gap_alpha: 0.3
+  rate_alpha: 0.2
+  target_gap_time_headway_s: 2.5
+  min_gap_s0_m: 2.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 2.5
+  cutout_speed_mps: 0.05
+  fallback_frames: 5
+  reengage_frames: 3
+  disengage_ramp_mps2: 2.0
+  detection_range_m: 150.0
+behavior:
+  lane_change:
+    enabled: true

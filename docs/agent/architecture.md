@@ -678,6 +678,55 @@ reference while the LMPC follows the lane model — 1.06 m at 4 s, recovered by 
 PERCEPTION-REFERENCE). The two-lane tracks never showed it because perception and GT agree there. Perception is report-only on multi-lane tracks
 until the segmentation retraining (T-PERC-MULTILANE-CV-FALLBACK).
 
+## Behaviour layer — the lane-change decision and its reference PATH (2026-11-12, T-CAP-MULTILANE-HIGHWAY Phase 3; landed kill-switched)
+
+`behavior/lane_change.py::LaneChangePlanner` decides the TARGET lane once per camera frame (`_pf_plan_lane_change`, after the trajectory, before
+the steering stage) with MOBIL on the production IDM: `control.acc_controller.idm_acceleration` is ONE car-following model for the ACC and for
+MOBIL's Δa terms (incentive = Δa_ego + p·(Δa_new_follower + Δa_old_follower) > Δa_th; safety: the new follower and the ego behind its new leader
+never below −b, b = `acc.idm_comfortable_decel_mps2`). The utility is continuous; the commit is hysteretic in time (`confirm_s`, `min_dwell_s`);
+an unsafe change aborts while the reference is still on the origin side (`abort_progress_max`, a matched-state reversal); the ROAD decides whether
+changes are allowed (`lane_change_permitted` in the track YAML — only `highway_3lane`; every two-lane two-way track and every ACC scenario is
+unaffected by construction); the regime must be the LMPC at the commit (Stanley has no path-curvature input). Traffic = Unity's ONE radar candidate
+as a per-lane leader / follower view (`LaneTraffic.from_radar_candidate`: lane index, signed arc distance, the actor's road speed
+`radar_fwd_target_speed_mps`); the free-flow speed is the PLANNER's `governor_target_speed_mps`, never the ACC output (Phase 0: that makes every
+incentive 0). Config `behavior.lane_change.*` (`enabled: false` = kill-switch; arm `config/exp_ab_lane_change_on.yaml`); snapshot sections
+`behavior` and `track`; lint ARM key `behavior.lane_change.enabled`.
+
+**Executor — a path, not an offset (`av_stack/lane_change_reference.py`).** The reference moves along a quintic in DISTANCE TRAVELLED u (minimum
+jerk from rest), and every lateral writer reads three quantities from it: `_lane_reference_cross_track` subtracts y(u) (source
+`lane_change_profile` while active), `_lmpc_heading_error_rad` and the camera writer's `gt_heading_error_rad` subtract atan(dy/du) (+right), the
+steering stage's `apply_to_reference` adds −y″/(1+y′²)^{3/2} (+left) to the at-car curvature and the signed horizon and the inter-frame writer adds
+it to its κ — ONE path for the camera writer, the inter-frame writer and Stanley (the crossfade partner); module-level helpers keyed on the station
+`_lane_change_u` (integrated on Unity time per camera frame, extrapolated by speed for a fresher state). Length = v_commit × √(5.77·w / a_rem),
+a_rem = `lateral_accel_budget_g`·g − max|κ_map|·v² over the reach — the ONE lateral comfort owner; 4.60 s at 0.10 g on a straight; a slower car
+takes longer at v² less acceleration. **Negative result (harness, same day):** the first build parameterised the path in TIME; its heading
+reference atan(ẏ/v) grew as the car braked behind the lead it was about to pass, and the LMPC's QP stopped converging on every braking change
+(153/280 solves inaccurate, 4 m off the path; with the heading frozen at the commit speed the same loop tracked within 0.32 m). A geometric path
+has no speed coupling — 800/800 solves, 0.09–0.19 m peak lag.
+
+**Unity (player rebuild required).** The received `target_lane_index` sets `GroundTruthReporter.currentLane` (every selected-lane GT field and the
+OOL frame follow the decision); the radar's same-lane scale is one lane width (== roadWidth/2 bit for bit on two lanes) and during a change a lead in
+the car's PHYSICAL lane or in the target lane is same-lane — the ACC keeps the old lead until the car crosses the divider and picks up the new
+lane's lead at once (harness L2: ACC-owned 47/47 frames to the divider, free flow after); `radar_fwd_target_lane_index` is populated on every
+candidate (Phase 1 set it only on the fallback branch — it read −1 on every frame), `radar_fwd_target_speed_mps` is new, `groundTruthLaneChangePermitted`
+carries the road's rule.
+
+**Scoring, lint, consumers.** `scoring_registry.LATERAL_ERROR_LANE_CHANGE_MODE: planner_reference` — inside a manoeuvre window (target change →
+T_MAX + HOLD + 1 s) the Trajectory layer's at-car error and the OOL mask read the car vs the COMMANDED path (`control/lane_reference_cross_track_m`),
+not vs the new lane's centre; identity without target changes (`lane_centre` = kill-switch; `tools/lane_change_analysis.py::scored_at_car_series`,
+routed through `scoring_frames`). Lint `lane_change_reference_replay` (FAIL: ref_ct ≡ rfo − offset to 1 mm; the recorded offset follows the
+minimum-jerk path rebuilt from the commit frame's station and length to 5 mm) and `lane_change_decision_contract` (WARN: a commit against MOBIL's own
+rules). Recorded: `control/lane_change_state|reason|incentive_mps2|safety_margin_mps2|progress|duration_s|length_m|station_m`,
+`lane_reference_offset_m`, `lane_change_curvature_ref`, `mpc_solver_status`; analyze §29 "Lane change" lines; PhilViz issues
+`lane_change_unsafe_commit` / `lane_change_reference_mismatch`, triage `lane_change_incentive_without_safety` / `lane_change_profile_replay_broken`,
+flags `lane_change_active` / `lane_change_reference_mismatch`; MCAP `/decisions.lane_change_state`. **Harness** `tests/lane_change_harness.py`
+(ACC point-mass plant + sign-contract lateral plant + production controllers + N scripted actors, graded by the REAL LaneCompliance scorer):
+L1 scripted change left/right exact mirror (0.19 m lag), L2 pass a slow lead (commit incentive +1.6, success in 2.95 s, lateral accel p95 1.16,
+no collision, replay exact), L3 abort on an accelerating follower (back on the origin lane, retry after the cooldown), L4 stay when unsafe.
+**Found on the way:** OSQP's status string is `solved inaccurate` (a space) — the LMPC's accept list spelled it with an underscore, so every
+inaccurate solve has counted toward `mpc_max_consecutive_failures` and the PP fallback (T-LMPC-OSQP-INACCURATE-STATUS; landed `mpc_solver_accept_inaccurate:
+false` = legacy, arm `config/exp_ab_lmpc_accept_inaccurate.yaml`, status recorded). Unity gate: `tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml`.
+
 ## Regime transition — the crossfade partner is the live Stanley law (2026-11-11, T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE)
 
 `VehicleController.compute_control` runs the Pure Pursuit pipeline first (its reference is the trajectory's reference point — the perception

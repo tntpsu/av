@@ -1260,6 +1260,7 @@ private float? lastCarT = null;
             currentState.groundTruthEgoLaneIndex = egoLaneIndex;
             currentState.groundTruthLaneCount = groundTruthReporter.GetLaneCount();
             currentState.groundTruthLaneWidthM = groundTruthReporter.GetLaneWidthMeters();
+            currentState.groundTruthLaneChangePermitted = groundTruthReporter.GetLaneChangePermitted();   // Phase 3: the road's rule, recorded as the arm
             currentState.groundTruthLaneSelectionSource = groundTruthReporter.GetLaneSelectionSource();
             currentState.groundTruthLaneSelectionReason = groundTruthReporter.GetLaneSelectionReason();
             currentState.groundTruthLaneSelectionMatchesEgo = groundTruthReporter.SelectedLaneMatchesEgoLane();
@@ -2297,6 +2298,11 @@ private float? lastCarT = null;
                         command.throttle,
                         command.brake
                     );
+                    // T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the planner's target lane drives the selected lane (GT fields + radar association).
+                    if (command.target_lane_index >= 0 && groundTruthReporter != null)
+                    {
+                        groundTruthReporter.SetSelectedLane(command.target_lane_index);
+                    }
                     
                     lastControlCommand = command;
                     // Require a non-trivial throttle command before releasing the parking brake
@@ -2921,9 +2927,19 @@ private float? lastCarT = null;
     )
     {
         state.radar_fwd_candidate_present = 1.0f;
+        // Phase 3 (2026-11-12): the candidate's lane index and road speed on EVERY path (the Phase 1 lane index was set only on the
+        // fallback branch below, so it read −1 whenever the GT road-frame metrics were valid — i.e. always).
+        TrackWaypointFollower candidateFollower = leadVehicle != null ? leadVehicle.GetComponent<TrackWaypointFollower>() : null;
+        if (candidateFollower != null)
+        {
+            state.radar_fwd_target_lane_index = candidateFollower.laneIndex;
+            state.radar_fwd_target_speed_mps = candidateFollower.CurrentSpeed;
+        }
         state.radar_fwd_target_same_lane_confidence = -1.0f;
         state.radar_fwd_target_lane_offset_m = 0.0f;
         state.radar_fwd_target_arc_distance_m = 0.0f;
+        state.radar_fwd_target_lane_index = -1;
+        state.radar_fwd_target_speed_mps = 0.0f;
 
         Vector3 toLead = leadWorldPos - carTx.position;
         if (toLead.sqrMagnitude > 1e-6f)
@@ -2977,8 +2993,12 @@ private float? lastCarT = null;
             {
                 state.radar_fwd_target_lane_offset_m = leadRoadLateralOffset;
                 float expectedLaneOffset = groundTruthReporter.GetCurrentLaneCenterOffsetMeters();
-                float laneWidth = Mathf.Max(0.1f, groundTruthReporter.GetRoadWidthMeters() * 0.5f);
-                float laneDelta = Mathf.Abs(leadRoadLateralOffset - expectedLaneOffset);
+                // Phase 3 (2026-11-12): the scale is ONE lane width (== roadWidth/2 bit for bit on two-lane roads), and during a lane change
+                // a lead in the car's PHYSICAL lane counts as same-lane too (the selected lane is the planner's target), so the ACC keeps
+                // the old lead until the car has crossed the divider and picks up the new lane's lead at once.
+                float laneWidth = Mathf.Max(0.1f, groundTruthReporter.GetLaneWidthMeters());
+                float physicalLaneOffset = groundTruthReporter.GetLaneCenterOffsetForLane(groundTruthReporter.GetLaneIndexAtOffset(egoRoadLateralOffset));
+                float laneDelta = Mathf.Min(Mathf.Abs(leadRoadLateralOffset - expectedLaneOffset), Mathf.Abs(leadRoadLateralOffset - physicalLaneOffset));
                 state.radar_fwd_target_same_lane_confidence = Mathf.Clamp01(
                     1.0f - (laneDelta / laneWidth)
                 );
@@ -3030,6 +3050,8 @@ private float? lastCarT = null;
         state.radar_fwd_target_same_lane_confidence = -1.0f;
         state.radar_fwd_target_lane_offset_m = 0.0f;
         state.radar_fwd_target_arc_distance_m = 0.0f;
+        state.radar_fwd_target_lane_index = -1;
+        state.radar_fwd_target_speed_mps = 0.0f;
         state.radar_fwd_association_eligible = 0.0f;
         state.radar_fwd_track_active = forwardLeadTrack.active ? 1.0f : 0.0f;
         state.radar_fwd_track_source = forwardLeadTrack.active ? forwardLeadTrack.source : "none";

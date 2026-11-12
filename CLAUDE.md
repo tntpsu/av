@@ -82,6 +82,8 @@ work on a missing `TESTS.md`.
 | `data/recorder.py` | — | Async HDF5 recording. |
 | `tools/scoring_registry.py` | ~60 | Single source of truth for 25+ scoring thresholds. Update here, not in consumers. |
 | `av_stack/lane_model.py` | ~110 | The reference lane as a Python object (T-CAP-MULTILANE-HIGHWAY Phase 2). Both LMPC writers read `_lane_reference_cross_track`; a lane change is this reference moving. |
+| `behavior/lane_change.py` | ~330 | The behaviour layer (Phase 3): MOBIL on the production IDM decides the target lane; kill-switched by `behavior.lane_change.enabled`. |
+| `av_stack/lane_change_reference.py` | ~190 | The lane-change reference PATH in distance travelled — offset, heading AND curvature to every lateral writer. Never parameterise it in time. |
 
 ---
 
@@ -187,6 +189,20 @@ work on a missing `TESTS.md`.
   heading filter; with the κ-scheduled heading state (previous bullet) the 11-12 gate read hairpin 93.4, s_loop 96.5, mixed 97.9 (legacy 92.7 /
   96.2–96.5 / 97.4), mixed's straight 0.10 → 0.05 m rms. Lint `regime_handoff_lead` WARNs on a hand-off > 3 s before the arc. A hand-off horizon
   is a TIME at the current speed, and a hand-off exposes the INCOMING controller's state — certify the exit side like the entry.
+- **Lane change (LANDED 2026-11-12 kill-switched OFF, T-CAP-MULTILANE-HIGHWAY Phase 3):** `behavior.lane_change.enabled: false` — MOBIL on the production
+  IDM (`control.acc_controller.idm_acceleration`, one car-following model for the ACC and the lane change) decides the TARGET lane with time hysteresis
+  (`confirm_s`, `min_dwell_s`), aborts while on the origin side, and only on a road whose track YAML says `lane_change_permitted: true` (highway_3lane;
+  every two-lane two-way track and ACC scenario is unaffected by construction). The change is a reference PATH in DISTANCE TRAVELLED
+  (`av_stack/lane_change_reference.py`): offset, heading and curvature to BOTH LMPC writers and Stanley through the orchestrator's one set of helpers;
+  length = v_commit × √(5.77·w / remaining budget) from `trajectory.lateral_accel_budget_g` (no second comfort knob). Unity follows the target
+  (`currentLane`), the radar accepts a lead in the physical OR the target lane during a change (the ACC keeps the old lead to the divider), and
+  the candidate's lane index / speed are reported. Scorer: inside a manoeuvre window the Trajectory at-car error and the OOL mask read the car vs the
+  commanded path (`LATERAL_ERROR_LANE_CHANGE_MODE`, identity otherwise). Harness `tests/lane_change_harness.py` (L1–L4, graded by the real
+  LaneCompliance scorer). Unity gate: `tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml` with `config/exp_ab_lane_change_on.yaml` + `acc_highway.yaml`,
+  both cadence regimes; promote = flip the base to true. Read analyze §29 "Lane change" / lint `lane_change_reference_replay` and
+  `lane_change_decision_contract` before any lane-change verdict. **Found on the way (T-LMPC-OSQP-INACCURATE-STATUS):** OSQP's `solved inaccurate`
+  (a space) never matched the LMPC's `solved_inaccurate`, so every inaccurate solve counted toward the PP fallback; landed as the legacy
+  classification (`mpc_solver_accept_inaccurate: false`, arm `config/exp_ab_lmpc_accept_inaccurate.yaml`) with `control/mpc_solver_status` recorded.
 - **Tight-curve lateral (PROMOTED 2026-10-16, option B):** classical Stanley takes PP's slot on map κ ≥ 0.015 at all speeds ≤ 20 m/s
   (`control.regime.stanley_tight_curve_routing`); its law fixes live under `control.lateral.stanley_*` (source-aware
   sign, `radians` units, `gt_path_tangent` heading, `map_horizon` FF with 0.35 s lag-preview, `radians_speed_map` steer-command interface fed by
@@ -606,6 +622,11 @@ harness ranking, diff the plant before touching config.
   against the unity_time-derived truth (`check_accel_tracking_measurement` is the template). Measured-jerk / measured-accel caps on
   the loop clock are noise-driven (|jerk| p50 9 m/s³ vs max_jerk 0.7): comfort limits belong on the COMMAND.
 
+- **A lane change is a reference PATH in distance travelled — offset, heading AND curvature to every lateral writer — never an offset alone and
+  never a function of time.** The first Phase 3 build moved the reference along y(t); its heading reference atan(ẏ/v) grew as the car braked behind
+  the lead it was passing, and the LMPC's QP stopped converging on every braking change (harness 2026-11-12: 153/280 inaccurate solves, 4 m off the
+  path). A geometric y(u) has no speed coupling (800/800 solves). Also: during a change the ACC must accept the lead in the physical OR the target
+  lane (the virtual lead), and MOBIL's free-flow speed is the planner's target, never the ACC output (incentive 0 by construction).
 - **A regime crossfade blends between the two parties of the switch — never from a third controller.** Until 2026-11-11 every LMPC↔Stanley
   hand-off blended from the Pure Pursuit pipeline's live command (its reference is the perception point); it was invisible for a year because
   perception agreed with the ground truth on every two-lane track, and the first three-lane road exposed it as a 1.06 m launch swing. When a

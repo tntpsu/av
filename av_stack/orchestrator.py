@@ -1222,7 +1222,7 @@ class AVStack:
         if record_data:
             self.recorder = DataRecorder(recording_dir)
             logger.info(f"Data recording enabled: {self.recorder.output_file}")
-            self.recorder.write_runtime_config_snapshot(config, self._config_path)
+            self.recorder.write_runtime_config_snapshot(config, self._config_path, track=self._track_snapshot_dict(track_yaml_path))
             self.recorder.metadata["segmentation_enabled"] = bool(use_segmentation)
             if segmentation_model_path:
                 self.recorder.metadata["segmentation_checkpoint"] = str(
@@ -1360,6 +1360,19 @@ class AVStack:
         self._interframe_curvature_source = str(
             (config.get('trajectory', {}) or {}).get('mpc', {}).get('mpc_interframe_curvature_source', 'gt_current'))
         self._last_full_frame_context: Optional[dict] = None
+        # T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the behaviour layer (MOBIL on the production IDM, behavior/lane_change.py) and the
+        # reference PATH it hands every lateral writer (av_stack/lane_change_reference.py). Kill-switched by behavior.lane_change.enabled;
+        # with it off nothing below is touched (`_lane_target_index` None = the ego lane, no path, bit-identical reference).
+        from behavior.lane_change import LaneChangePlanner
+        self._lane_change_planner = LaneChangePlanner.from_config(config)
+        self._lane_change_path = None
+        self._lane_change_decision = None
+        self._lane_target_index = None
+        self._lane_change_u: Optional[float] = None       # distance travelled (m) — the path's parameter, advanced per camera frame
+        self._lane_change_u_time: float = float('nan')
+        self._lane_change_kappa_ref: float = 0.0
+        self._lane_reference_offset_used: float = float('nan')
+        self._last_regime: int = 0
         self._interframe_count_since_camera: int = 0
         self._interframe_updates_last_cycle: int = 0
         self._interframe_total_count: int = 0
@@ -4783,11 +4796,13 @@ class AVStack:
         gov = self._pf_apply_acc_override(gov, vehicle_state_dict)
         gov = self._pf_resolve_longitudinal_target(gov, vehicle_state_dict)
         traj = self._pf_plan_trajectory(pr, gated, gov, vehicle_state_dict, timestamp)
+        self._pf_plan_lane_change(traj, gov, gated, vehicle_state_dict)   # T-CAP-MULTILANE-HIGHWAY Phase 3: the behaviour layer
         perf_planning_ms = (time.perf_counter() - t_plan0) * 1000.0
 
         t_ctrl0 = time.perf_counter()
         cmd = self._pf_compute_steering(traj, gov, gated, vehicle_state_dict, fv, timestamp)
         cmd = self._pf_apply_safety(cmd, traj, gated, gov, vehicle_state_dict, fv, timestamp)
+        self._last_regime = int(cmd.get('regime', 0) or 0)   # the behaviour layer commits a lane change only from the LMPC regime (1)
         # 2.8.2: feed actual sent steering back to MPC warm-start
         actual_steering = float(cmd.get('steering', 0.0))
         self.controller.update_last_steering_norm(actual_steering)
@@ -4852,21 +4867,23 @@ class AVStack:
         heading (`gt_heading_error_rad`, `vehicle/heading_delta_deg`). A player before the rebuild sends no course → body.
         """
         body_rad = float(vehicle_state_dict.get('headingDeltaDeg', 0.0) or 0.0) * (np.pi / 180.0)
+        # Phase 3 (2026-11-12): heading error relative to the lane-change reference PATH while one is active (0 when idle).
+        _path_hdg = _lane_change_path_heading_rad(getattr(self, '_lane_change_path', None), vehicle_state_dict, _lane_change_station(self, vehicle_state_dict))
         mpc_cfg = ((self.config or {}).get('trajectory', {}) or {}).get('mpc', {}) if isinstance(self.config, dict) else {}
         mode = str(mpc_cfg.get('mpc_heading_error_source', 'body'))
         if mode not in ('course', 'body_minus_slow_slip'):
-            return body_rad
+            return body_rad - _path_hdg
         course = vehicle_state_dict.get('courseDeltaDeg')
         try:
             course_rad = float(course) * (np.pi / 180.0)
         except (TypeError, ValueError):
-            return body_rad
+            return body_rad - _path_hdg
         if not np.isfinite(course_rad):
-            return body_rad
+            return body_rad - _path_hdg
         x = (float(speed) - 1.0) / 2.0
         w = 0.0 if x <= 0.0 else 1.0 if x >= 1.0 else x * x * (3.0 - 2.0 * x)
         if mode == 'course':
-            return w * course_rad + (1.0 - w) * body_rad
+            return w * course_rad + (1.0 - w) * body_rad - _path_hdg
         # body_minus_slow_slip (2026-11-10 22:55): the course alone is UNSTABLE — the slip's fast part is the yaw lead that damps the loop
         # (β = body − course leads steering by 7–10 frames). Remove only the steady sideslip bias: ψ = body − LP(β, τ), τ ≫ the lead.
         # One filter state for both writers, advanced on Unity time (the two paths may present the same or an older state: dt ≤ 0 → no update;
@@ -4908,7 +4925,7 @@ class AVStack:
         self._lmpc_slip_lp_rad = float(lp)
         if np.isfinite(ts) and (lp_t is None or ts >= lp_t):
             self._lmpc_slip_lp_time = ts
-        state = body_rad - w * (float(lp) + float(steady_rad))
+        state = body_rad - w * (float(lp) + float(steady_rad)) - _path_hdg
         self._lmpc_heading_state_rad = float(state)
         return state
 
@@ -4937,14 +4954,25 @@ class AVStack:
         model = LaneModel.from_vehicle_state(vehicle_state_dict, target_lane_index=target)
         self._lane_model = model
         if model is not None and mode == 'lane_model':
-            val = float(model.target_cross_track_m)
-            self._lane_reference_source_used = 'lane_model'
+            # Phase 3: while a lane-change path is ACTIVE the reference is the path's offset y(t), not the target lane's centre
+            # (`lane_change_profile`); once the path has finished y(t) == the target centre and the plain lane model takes over.
+            _y_path = _lane_change_path_offset(getattr(self, '_lane_change_path', None), vehicle_state_dict, _lane_change_station(self, vehicle_state_dict))
+            if _y_path is not None:
+                val = float(model.road_frame_lateral_offset_m) - _y_path
+                self._lane_reference_source_used = 'lane_change_profile'
+                self._lane_reference_offset_used = _y_path
+            else:
+                val = float(model.target_cross_track_m)
+                self._lane_reference_source_used = 'lane_model'
+                self._lane_reference_offset_used = float(model.center_offset(model.target_lane_index))
         elif unity_val is not None:
             val = float(unity_val)
             self._lane_reference_source_used = 'unity_selected'
+            self._lane_reference_offset_used = float('nan')
         else:
             self._lane_reference_source_used = ''
             self._lane_reference_cross_track_used = float('nan')
+            self._lane_reference_offset_used = float('nan')
             return None
         self._lane_reference_cross_track_used = val
         return val
@@ -5031,7 +5059,7 @@ class AVStack:
             e_lat=e_lat,
             e_heading=e_heading,
             speed=speed,
-            curvature=ctx.get('curvature_signed', 0.0),
+            curvature=float(ctx.get('curvature_signed', 0.0) or 0.0) + _lane_change_path_curvature(getattr(self, '_lane_change_path', None), vehicle_state_dict, _lane_change_station(self, vehicle_state_dict)),
             dt=dt,
             grade_rad=ctx.get('grade_rad', 0.0),
             imu_yaw_rate=_imu_yaw_rate,
@@ -8578,9 +8606,88 @@ class AVStack:
             'reference_lookahead': reference_lookahead,
         }
 
+    def _track_snapshot_dict(self, track_yaml_path: Optional[str]) -> dict:
+        """The loaded track's lane layout and traffic rule for the runtime snapshot (Phase 3): `lanes`, `lane_width_m`, `ego_lane`,
+        `lane_change_permitted`. Also remembers the rule for the behaviour layer on a player that does not report it."""
+        out: dict = {"yaml": Path(track_yaml_path).name if track_yaml_path else None}
+        self._track_lane_change_permitted = False
+        if not track_yaml_path:
+            return out
+        try:
+            import yaml as _yaml
+            from av_stack.track_geometry import lane_layout as _lane_layout
+            with open(track_yaml_path, 'r') as _fh:
+                _cfg = _yaml.safe_load(_fh) or {}
+            _lay = _lane_layout(_cfg)
+            out.update({"name": _cfg.get("name"), "lanes": int(_lay.lanes), "lane_width_m": float(_lay.lane_width_m),
+                        "ego_lane": int(_lay.ego_lane), "lane_change_permitted": bool(_lay.lane_change_permitted)})
+            self._track_lane_change_permitted = bool(_lay.lane_change_permitted)
+        except Exception as _exc:  # pragma: no cover
+            logger.warning("track snapshot unavailable for %s: %r", track_yaml_path, _exc)
+        return out
+
+    def _pf_plan_lane_change(self, traj: dict, gov: dict, gated: dict, vehicle_state_dict: dict) -> None:
+        """The behaviour layer's per-frame step (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12): MOBIL on the production IDM decides the
+        TARGET lane and owns the reference path (`_lane_change_path`) that `_lane_reference_cross_track`, both heading helpers and the
+        curvature feeds read. Inputs: the LaneModel from this frame's GT state (physical lane, lane count / width, the road's
+        `lane_change_permitted`), the ONE radar candidate as per-lane traffic, the planner's free-flow target (never the ACC output), the
+        signed map horizon (budget feasibility) and the previous frame's regime (commit only from the LMPC). Off → nothing is set."""
+        planner = getattr(self, '_lane_change_planner', None)
+        if planner is None:
+            return
+        if not planner.cfg.enabled:
+            self._lane_target_index = None
+            self._lane_change_path = None
+            self._lane_change_decision = None
+            return
+        from av_stack.lane_model import LaneModel
+        from behavior.lane_change import LaneChangeObservation, LaneTraffic
+        model = LaneModel.from_vehicle_state(vehicle_state_dict, target_lane_index=getattr(self, '_lane_target_index', None))
+        t_now = _lane_change_vsd_time(vehicle_state_dict)
+        if model is None or t_now is None:
+            self._lane_change_decision = None
+            return
+        speed = float(vehicle_state_dict.get('speed', 0.0) or 0.0)
+        # The path's parameter: distance travelled, integrated on Unity time (a gap > 2 s = a new run → restart the count).
+        _u = getattr(self, '_lane_change_u', None); _tu = getattr(self, '_lane_change_u_time', float('nan'))
+        if _u is None or not np.isfinite(_tu) or t_now - _tu > 2.0 or t_now < _tu:
+            self._lane_change_u = 0.0 if _u is None else float(_u)
+        else:
+            self._lane_change_u = float(_u) + max(0.0, speed) * (t_now - _tu)
+        self._lane_change_u_time = t_now
+        v0 = gov.get('governor_target_speed_mps', gov.get('adjusted_target_speed'))
+        try:
+            v0 = float(v0)
+        except (TypeError, ValueError):
+            v0 = speed
+        if not np.isfinite(v0) or v0 <= 0.0:
+            v0 = max(speed, 1.0)
+        ks = gated.get('curvature_horizon_signed'); kd = gated.get('curvature_horizon_distances')
+        horizon = None
+        if ks is not None and kd is not None and len(ks) == len(kd) and len(ks) > 0:
+            horizon = [(float(d), float(k)) for d, k in zip(kd, ks)]
+        range_off = float(((self.config or {}).get('acc') or {}).get('radar_range_offset_m', 4.43) or 0.0) if isinstance(self.config, dict) else 4.43
+        traffic = LaneTraffic.from_radar_candidate(vehicle_state_dict, lane_count=model.lane_count, lane_width_m=model.lane_width_m,
+                                                   range_offset_m=range_off)
+        current_target = int(self._lane_target_index) if getattr(self, '_lane_target_index', None) is not None else int(model.ego_lane_index)
+        obs = LaneChangeObservation(
+            t=t_now, station_m=float(self._lane_change_u), speed_mps=speed, free_flow_speed_mps=v0, lane_count=int(model.lane_count), lane_width_m=float(model.lane_width_m),
+            physical_lane=int(model.physical_lane_index), current_target=current_target, traffic=traffic,
+            permitted=bool(model.lane_change_permitted or getattr(self, '_track_lane_change_permitted', False)),
+            regime_is_lmpc=(int(getattr(self, '_last_regime', 0)) == 1), kappa_horizon=horizon,
+        )
+        decision = planner.step(obs)
+        self._lane_change_decision = decision
+        self._lane_change_path = decision.path
+        self._lane_target_index = int(decision.target_lane)
+
     def _pf_compute_steering(self, traj: dict, gov: dict, gated: dict, vehicle_state_dict: dict, fv: dict, timestamp: float) -> dict:
         """Compute steering/throttle/brake control command. Returns cmd dict."""
         reference_point = traj['reference_point']
+        # Phase 3 (2026-11-12): the lane-change path's curvature is part of the reference both LMPC writers' feedforward sees.
+        from av_stack.lane_change_reference import apply_to_reference as _lc_apply
+        _lc_u = _lane_change_station(self, vehicle_state_dict)
+        self._lane_change_kappa_ref = (_lc_apply(reference_point, getattr(self, '_lane_change_path', None), _lc_u) if _lc_u is not None else 0.0)
         trajectory = traj['trajectory']
         reference_lookahead = traj['reference_lookahead']
         current_speed = gated['current_speed']
@@ -8836,7 +8943,9 @@ class AVStack:
                 )
                 reference_point['gt_cross_track_control_source_code'] = gt_cross_track_source_code
                 reference_point['gt_cross_track_source_code'] = gt_cross_track_source_code
-                reference_point['gt_heading_error_rad'] = float(vehicle_state_dict.get('headingDeltaDeg', 0.0)) * (np.pi / 180.0)
+                reference_point['gt_heading_error_rad'] = (float(vehicle_state_dict.get('headingDeltaDeg', 0.0)) * (np.pi / 180.0)
+                                                          - _lane_change_path_heading_rad(getattr(self, '_lane_change_path', None), vehicle_state_dict,
+                                                                                          _lane_change_station(self, vehicle_state_dict)))   # Phase 3: relative to the lane-change path while active
                 # The LMPC's heading state (course when `mpc_heading_error_source: course`); `gt_heading_error_rad` stays the body heading for Stanley.
                 reference_point['lmpc_heading_error_rad'] = self._lmpc_heading_error_rad(vehicle_state_dict, float(vehicle_state_dict.get('speed', 0.0) or 0.0))
                 # Unity's GT lookahead distance (6.0 m): the ONE preview distance of the LMPC lookahead-augmented cost for both
@@ -11537,6 +11646,7 @@ class AVStack:
             ground_truth_ego_lane_index=int(gt_ego_lane_index or 0),
             ground_truth_lane_count=int(vehicle_state_dict.get('groundTruthLaneCount') or 0),
             ground_truth_lane_width_m=float(vehicle_state_dict.get('groundTruthLaneWidthM') or 0.0),
+            ground_truth_lane_change_permitted=int(bool(vehicle_state_dict.get('groundTruthLaneChangePermitted') or False)),
             ground_truth_lane_selection_source=gt_lane_selection_source,
             ground_truth_lane_selection_reason=gt_lane_selection_reason,
             ground_truth_lane_selection_matches_ego=bool(gt_lane_selection_matches_ego),
@@ -11893,6 +12003,7 @@ class AVStack:
             radar_fwd_target_arc_distance_m=float(
                 vehicle_state_dict.get('radar_fwd_target_arc_distance_m', 0.0)
             ),
+            radar_fwd_target_speed_mps=float(vehicle_state_dict.get('radar_fwd_target_speed_mps', float('nan')) if vehicle_state_dict.get('radar_fwd_target_speed_mps') is not None else float('nan')),
             radar_fwd_association_eligible=float(
                 vehicle_state_dict.get('radar_fwd_association_eligible', 0.0)
             ),
@@ -12768,6 +12879,7 @@ class AVStack:
                 control_command.get('lateral_error_recovery_shadow_mode', 0)
             ),
             mpc_feasible=bool(control_command.get('mpc_feasible', False)),
+            mpc_solver_status=str(control_command.get('mpc_solver_status', '') or ''),
             mpc_solve_time_ms=float(control_command.get('mpc_solve_time_ms', 0.0)),
             mpc_e_lat=float(control_command.get('mpc_e_lat', 0.0)),
             mpc_e_heading=float(control_command.get('mpc_e_heading', 0.0)),
@@ -12903,6 +13015,17 @@ class AVStack:
             target_lane_index=int(getattr(getattr(self, '_lane_model', None), 'target_lane_index', -1) if getattr(self, '_lane_model', None) is not None else -1),
             lane_reference_source=str(getattr(self, '_lane_reference_source_used', '') or ''),
             lane_reference_cross_track_m=float(getattr(self, '_lane_reference_cross_track_used', float('nan'))),
+            # T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the behaviour layer's decision and the path the reference followed this frame.
+            lane_change_state=str(getattr(getattr(self, '_lane_change_decision', None), 'state', '') or ''),
+            lane_change_reason=str(getattr(getattr(self, '_lane_change_decision', None), 'reason', '') or ''),
+            lane_change_incentive_mps2=float(getattr(getattr(self, '_lane_change_decision', None), 'incentive_mps2', float('nan'))),
+            lane_change_safety_margin_mps2=float(getattr(getattr(self, '_lane_change_decision', None), 'safety_margin_mps2', float('nan'))),
+            lane_change_progress=float(getattr(getattr(self, '_lane_change_decision', None), 'progress', float('nan'))),
+            lane_change_duration_s=float(getattr(getattr(self, '_lane_change_decision', None), 'duration_s', float('nan'))),
+            lane_change_length_m=float(getattr(getattr(self, '_lane_change_decision', None), 'length_m', float('nan'))),
+            lane_change_station_m=float(getattr(self, '_lane_change_u', float('nan')) if getattr(self, '_lane_change_u', None) is not None else float('nan')),
+            lane_reference_offset_m=float(getattr(self, '_lane_reference_offset_used', float('nan'))),
+            lane_change_curvature_ref=float(getattr(self, '_lane_change_kappa_ref', 0.0) or 0.0),
             regime_blend_partner_cmd=float(control_command.get('regime_blend_partner_cmd', float('nan'))),
             regime_blend_partner_source=str(control_command.get('regime_blend_partner_source', '') or ''),
             regime_blend_incoming_cmd=float(control_command.get('regime_blend_incoming_cmd', float('nan'))),
@@ -13384,6 +13507,55 @@ def main():
         )
     else:
         av_stack.run(max_frames=args.max_frames, duration=args.duration)
+
+
+
+# ── T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the lane-change reference PATH, read by every lateral writer ───────────────────
+# A lane change moves the controller's reference along a quintic path (av_stack/lane_change_reference.py). The path hands the writers
+# three quantities — offset, heading and curvature — through these helpers, so the camera writer, the inter-frame writer and Stanley
+# (the crossfade partner) track ONE moving path. Module functions (not methods): the reference helpers are unit-tested on bare
+# namespaces (tests/test_lane_reference_hand_off.py, test_lmpc_heading_source.py).
+def _lane_change_vsd_time(vehicle_state_dict) -> Optional[float]:
+    try:
+        t = float(vehicle_state_dict.get('unityTime', vehicle_state_dict.get('unity_time')))
+    except (TypeError, ValueError):
+        return None
+    return t if np.isfinite(t) else None
+
+
+def _lane_change_station(owner, vehicle_state_dict) -> Optional[float]:
+    """The path's parameter for this frame: the distance travelled since the behaviour layer started counting (`_lane_change_u`, advanced
+    once per camera frame), extrapolated by speed × elapsed Unity time for a fresher state (the inter-frame writer). None = no station."""
+    u = getattr(owner, '_lane_change_u', None)
+    if u is None:
+        return None
+    t = _lane_change_vsd_time(vehicle_state_dict)
+    t_u = getattr(owner, '_lane_change_u_time', None)
+    if t is None or t_u is None or not np.isfinite(float(t_u)):
+        return float(u)
+    v = float(vehicle_state_dict.get('speed', 0.0) or 0.0)
+    return float(u) + max(0.0, min(t - float(t_u), 0.5)) * max(v, 0.0)
+
+
+def _lane_change_path_offset(path, vehicle_state_dict, u: Optional[float]) -> Optional[float]:
+    """The path's reference offset (+right) at station u, None while no path is ACTIVE (idle = the lane centre)."""
+    if path is None or u is None or not path.active(u):
+        return None
+    return float(path.offset(u))
+
+
+def _lane_change_path_heading_rad(path, vehicle_state_dict, u: Optional[float]) -> float:
+    """The path's heading relative to the road tangent (+right, Unity's headingDeltaDeg sign) at station u; 0 when idle."""
+    if path is None or u is None or not path.active(u):
+        return 0.0
+    return float(path.heading_rad(u))
+
+
+def _lane_change_path_curvature(path, vehicle_state_dict, u: Optional[float]) -> float:
+    """The path's curvature (+left, the orchestrator's convention) at station u; 0 when idle."""
+    if path is None or u is None or not path.active(u):
+        return 0.0
+    return float(path.curvature(u))
 
 
 if __name__ == "__main__":

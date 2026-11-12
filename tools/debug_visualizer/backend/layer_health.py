@@ -289,7 +289,15 @@ class LayerHealthAnalyzer:
                     _lw = lane_width_from_lines(f["ground_truth/left_lane_line_x"][:] if "ground_truth/left_lane_line_x" in f else None,
                                                 f["ground_truth/right_lane_line_x"][:] if "ground_truth/right_lane_line_x" in f else None)
                     self._lane_width_m = _lw
-                _tgt_off = (round(_tgt_i) - 0.5) * _lw
+                _n_lanes = getattr(self, "_lane_count_n", None)
+                if _n_lanes is None:
+                    try:
+                        _lc_arr = f["ground_truth/lane_count"][:] if "ground_truth/lane_count" in f else None
+                        _n_lanes = int(np.nanmax(_lc_arr)) if _lc_arr is not None and len(_lc_arr) and np.nanmax(_lc_arr) > 0 else 2
+                    except Exception:
+                        _n_lanes = 2
+                    self._lane_count_n = _n_lanes
+                _tgt_off = (round(_tgt_i) - (_n_lanes - 1) * 0.5) * _lw   # N lanes (Phase 3, 2026-11-12); N = 2 gives the legacy (i − 0.5)·w
                 if abs(_ct + (_sel_off - _tgt_off)) > _lw / 2.0 - 0.9 and self._scalar(f, "vehicle/speed", i, default=0.0) > 1.0:
                     flags.append("outside_target_lane")
         except Exception:
@@ -310,6 +318,29 @@ class LayerHealthAnalyzer:
                 self._lane_reference_bad_mask = _lrm
             if _lrm is not None and i < len(_lrm) and bool(_lrm[i]):
                 flags.append("lane_reference_mismatch")
+        except Exception:
+            pass
+        # Phase 3 (2026-11-12): a lane change in flight, and a reference that left the commanded path on this frame.
+        try:
+            if "control/lane_change_state" in f:
+                _lcs = f["control/lane_change_state"][i]
+                _lcs = _lcs.decode() if isinstance(_lcs, bytes) else str(_lcs)
+                if _lcs in ("changing", "abort"):
+                    flags.append("lane_change_active")
+            _lcm = getattr(self, "_lane_change_replay_bad_mask", None)
+            if _lcm is None and "control/lane_reference_offset_m" in f:
+                try:
+                    from tools.lane_change_analysis import reference_replay as _lcrr
+                except ImportError:  # pragma: no cover
+                    from lane_change_analysis import reference_replay as _lcrr  # type: ignore
+                _rr = _lcrr(f)
+                _lcm = np.zeros(len(f["control/lane_reference_offset_m"]), dtype=bool)
+                for _fr in _rr.get("bad_frames", []):
+                    if _fr < len(_lcm):
+                        _lcm[_fr] = True
+                self._lane_change_replay_bad_mask = _lcm
+            if _lcm is not None and i < len(_lcm) and bool(_lcm[i]):
+                flags.append("lane_change_reference_mismatch")
         except Exception:
             pass
         # Regime crossfade partner (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE, 2026-11-11): frames inside a window whose partner ≠ outgoing.

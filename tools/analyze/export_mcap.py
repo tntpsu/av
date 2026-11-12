@@ -6,7 +6,7 @@ playback UI moves to a standard log container. Channels (JSON-schema encoded, on
 scorer's clock from backend/scoring_frames.py):
 
   /vehicle /control /ground_truth /trajectory /perception /unity_feedback   allow-listed scalar fields per HDF5 group
-  /decisions          steering_owner · speed_owner · radar_gate · lane_source   (the four decision lanes, enum strings)
+  /decisions          steering_owner · speed_owner · radar_gate · lane_source · lane_change_state   (the decision lanes, enum strings)
   /derived            scoring_time_s · lateral_error_scored_m · lateral_error_at_car_m · lateral_error_lookahead_m · out_of_lane
   /derived/labels     one message at t0: scoring_frames.labels()  (which field won each registry switch)
   /diagnostics/invariants   one message per invariant-lint finding at t0
@@ -162,7 +162,11 @@ def _owner_lanes(f: h5py.File, n: int) -> Dict[str, List[str]]:
             radar_gate.append("unrecorded")
     src = arr("ground_truth/lane_selection_source")
     lane_source = [(_json_value(src, i) or "unknown") for i in range(n)] if src is not None else ["unrecorded"] * n
-    return {"steering_owner": steering_owner, "speed_owner": speed_owner, "radar_gate": radar_gate, "lane_source": lane_source}
+    # T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the behaviour layer's lane-change state (keep | prepare | changing | abort | cooldown).
+    lcs = arr("control/lane_change_state")
+    lane_change_state = [(_json_value(lcs, i) or "off") for i in range(n)] if lcs is not None else ["unrecorded"] * n
+    return {"steering_owner": steering_owner, "speed_owner": speed_owner, "radar_gate": radar_gate, "lane_source": lane_source,
+            "lane_change_state": lane_change_state}
 
 
 # ── channel assembly (no mcap dependency) ───────────────────────────────────────────────────────────────────────

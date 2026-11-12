@@ -293,6 +293,14 @@ LANE_CHANGE_LATERAL_JERK_P95_MAX: float = 6.0    # REPORT-ONLY until an IMU-grad
 LANE_UNINTENDED_CROSSING_PENALTY: float = 10.0   # per ≥ 3-frame excursion out of the target lane with the target unchanged
 LANE_UNINTENDED_CROSSING_PENALTY_CAP: float = 40.0
 LANE_CHANGE_MIN_GAP_M: float           = 8.0     # reserved: IDM s0 + one car; scored from every actor once Phase 1 records them
+# Phase 3 (2026-11-12): during a COMMANDED lane change the Trajectory layer's at-car lateral error and the out-of-lane mask read the
+# car vs the commanded reference path (control/lane_reference_cross_track_m) inside the manoeuvre window (change → T_MAX + HOLD +
+# pad), not vs the new lane's centre (a 3.6 m excursion for ~4 s would read as ~0.5 m RMSE on a 60 s run — a deduction for doing what
+# was asked). The controller's path-tracking error is STILL scored; the reference is GT-verified by lint lane_reference_identity
+# outside windows and lane_change_reference_replay inside. Identity on every recording without a target change. "lane_centre" =
+# kill-switch (the raw Unity field everywhere). tools/lane_change_analysis.py::scored_at_car_series; routed through scoring_frames.
+LATERAL_ERROR_LANE_CHANGE_MODE: str    = "planner_reference"   # "planner_reference" | "lane_centre"
+LANE_CHANGE_SCORING_WINDOW_PAD_S: float = 1.0
 # ACC engage/disengage toggling (the H8 Night-58 mechanism: 27 edges in 120 s via out_of_cone
 # dropouts). Measured over the whole run, not ACC-active frames — a dropout removes itself from the
 # active mask, which is exactly why no other term saw it. Healthy pool 0–1 edges/min; hunting runs

@@ -4350,6 +4350,33 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                             })
                 except Exception as _lriexc:
                     logger.warning("lane_reference_identity detector failed: %r", _lriexc)
+                # Phase 3 (2026-11-12): the behaviour layer — a commit that broke MOBIL's own rules, and a reference that left the commanded path.
+                try:
+                    try:
+                        from tools.lane_change_analysis import decision_contract as _lcdc, reference_replay as _lcrr
+                    except ImportError:  # pragma: no cover
+                        from lane_change_analysis import decision_contract as _lcdc, reference_replay as _lcrr  # type: ignore
+                    _dc = _lcdc(f)
+                    for _v in _dc.get("violations", [])[:20]:
+                        issues.append({
+                            "frame": int(_v["frame"]), "type": "lane_change_unsafe_commit", "severity": "high",
+                            "description": (f"Lane change committed against MOBIL's own rules: {_v['what']} — a behaviour-layer defect "
+                                            f"(behavior/lane_change.py; T-CAP-MULTILANE-HIGHWAY Phase 3), never a controller item."),
+                            "fields": {"what": _v["what"]}, "root_cause": "lane_change_decision_contract_broken",
+                        })
+                    _rr = _lcrr(f)
+                    if _rr.get("status") == "mismatch":
+                        for _fr in _rr.get("bad_frames", [])[:20]:
+                            issues.append({
+                                "frame": int(_fr), "type": "lane_change_reference_mismatch", "severity": "high",
+                                "description": (f"The controller's reference left the commanded lane-change path (algebra max |Δ| {_rr['max_abs_diff_m']:.3f} m, "
+                                                f"path max |Δ| {_rr['path_max_abs_diff_m']:.3f} m) — a reference-helper defect in the orchestrator / "
+                                                f"lane_change_reference.py (T-CAP-MULTILANE-HIGHWAY Phase 3); the scorer's lane-change substitution trusts this path."),
+                                "fields": {"max_abs_diff_m": float(_rr["max_abs_diff_m"]), "path_max_abs_diff_m": float(_rr["path_max_abs_diff_m"])},
+                                "root_cause": "lane_change_reference_replay_broken",
+                            })
+                except Exception as _lcexc2:
+                    logger.warning("lane_change detectors failed: %r", _lcexc2)
 
             # Regime crossfade partner (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE, 2026-11-11): a window whose partner is not the outgoing command.
             try:

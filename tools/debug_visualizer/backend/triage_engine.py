@@ -289,6 +289,28 @@ PATTERNS = [
         "check": lambda m: str(m.get("lane_reference_identity", "")) == "mismatch",
     },
     {
+        "id": "lane_change_incentive_without_safety",
+        "name": "Lane change committed against MOBIL's own rules (incentive / safety / permission / budget / regime)",
+        "severity": "safety",
+        "code_pointer": "behavior/lane_change.py LaneChangePlanner.step · mobil_terms · change_duration_s",
+        "config_lever": "behavior.lane_change.enabled false (kill-switch) while the behaviour is fixed — never a controller gain, never the scorer",
+        "fix_hint": "A `committed` frame whose recorded incentive ≤ Δa_th, whose safety margin < 0, on a road with lane_change_permitted 0, with a path "
+                    "duration above max_duration_s, or from a non-LMPC regime (lint lane_change_decision_contract). Read analyze §29 'Lane change'. "
+                    "T-CAP-MULTILANE-HIGHWAY Phase 3.",
+        "check": lambda m: int(m.get("lane_change_n_violations", 0) or 0) > 0,
+    },
+    {
+        "id": "lane_change_profile_replay_broken",
+        "name": "Controller reference left the commanded lane-change path",
+        "severity": "measurement",
+        "code_pointer": "av_stack/orchestrator.py _lane_reference_cross_track / _lmpc_heading_error_rad / _pf_compute_steering · av_stack/lane_change_reference.py",
+        "config_lever": "none — a WRITER defect; the scorer's LATERAL_ERROR_LANE_CHANGE_MODE substitution trusts this path (kill-switch lane_centre)",
+        "fix_hint": "lane_reference_cross_track_m ≠ road-frame offset − lane_reference_offset_m, or the recorded offset does not follow the minimum-jerk "
+                    "path rebuilt from the commit frame (lint lane_change_reference_replay). Every lateral number inside the manoeuvre windows inherits it. "
+                    "T-CAP-MULTILANE-HIGHWAY Phase 3.",
+        "check": lambda m: str(m.get("lane_change_replay", "")) == "mismatch",
+    },
+    {
         "id": "regime_blend_partner_mismatch",
         "name": "Regime crossfade blended from a third controller (partner ≠ outgoing command)",
         "severity": "safety",
@@ -1370,6 +1392,21 @@ class TriageEngine:
                 m["lane_reference_sources"] = dict(_ri.get("source_counts", {}))
             except Exception as _lriexc:
                 logger.debug("lane reference identity unavailable: %r", _lriexc)
+            # Phase 3 (2026-11-12): the behaviour layer's decision contract and the reference-path replay.
+            try:
+                try:
+                    from tools.lane_change_analysis import decision_contract as _lcdc, reference_replay as _lcrr
+                except ImportError:  # pragma: no cover
+                    from lane_change_analysis import decision_contract as _lcdc, reference_replay as _lcrr  # type: ignore
+                _dc = _lcdc(f); _rr = _lcrr(f)
+                m["lane_change_contract"] = str(_dc.get("status", "absent"))
+                m["lane_change_n_violations"] = int(len(_dc.get("violations", [])))
+                m["lane_change_n_commits"] = int(_dc.get("n_commits", 0)); m["lane_change_n_aborts"] = int(_dc.get("n_aborts", 0))
+                m["lane_change_enabled"] = bool(_dc.get("enabled", False))
+                m["lane_change_replay"] = str(_rr.get("status", "absent"))
+                m["lane_change_replay_max_abs_diff_m"] = float(max(_rr.get("max_abs_diff_m", float("nan")) or 0.0, _rr.get("path_max_abs_diff_m", float("nan")) or 0.0))
+            except Exception as _lcexc:
+                logger.debug("lane change analysis unavailable: %r", _lcexc)
 
             # Regime crossfade partner (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE, 2026-11-11)
             try:

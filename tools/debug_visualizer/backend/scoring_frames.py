@@ -44,6 +44,7 @@ for _p in (_REPO_ROOT, _REPO_ROOT / "tools"):
 
 from scoring_registry import (  # noqa: E402
     GT_LANE_BOUNDARY_MAX_ABS_M,
+    LATERAL_ERROR_LANE_CHANGE_MODE,
     LATERAL_ERROR_SCORING_FRAME,
     OSCILLATION_GROWTH_WINDOWS,
     OUT_OF_LANE_FALLBACK_HALF_WIDTH_M,
@@ -86,6 +87,7 @@ def registry_switches() -> Dict[str, str]:
         "out_of_lane_gt_frame": OUT_OF_LANE_GT_FRAME,
         "trajectory_heading_source": TRAJECTORY_HEADING_SOURCE,
         "oscillation_growth_windows": OSCILLATION_GROWTH_WINDOWS,
+        "lateral_error_lane_change_mode": LATERAL_ERROR_LANE_CHANGE_MODE,   # Phase 3 (2026-11-12)
     }
 
 
@@ -177,6 +179,11 @@ def resolve(f: h5py.File, n: Optional[int] = None) -> Dict:
     gt_left = _read(f, GT_LEFT_LINE_FIELD, n)
     gt_right = _read(f, GT_RIGHT_LINE_FIELD, n)
     d_at_car_raw = _read(f, AT_CAR_GT_FIELD, n)
+    # Phase 3 (2026-11-12): inside a commanded lane change the at-car series is the car vs the commanded reference path — the same
+    # substitution the scorer applies (tools/lane_change_analysis.scored_at_car_series), so PhilViz's OOL mask equals the scorer's.
+    if d_at_car_raw is not None:
+        from tools.lane_change_analysis import scored_at_car_series as _lc_scored
+        d_at_car_raw, _ = _lc_scored(f, d_at_car_raw, n)
     if gt_left is not None and gt_right is not None and gt_left.size == n and gt_right.size == n:
         mask, excess, half = gt_out_of_lane_mask(
             OUT_OF_LANE_GT_FRAME, gt_left, gt_right, d_at_car_raw,

@@ -51,6 +51,7 @@ its ACC overlay.** Verify after any re-seed: the recording's merged config must 
 | `highway_h11_freeflow_mild_curve` | h11, freeflow | `tracks/scenarios/highway_h11_freeflow_mild_curve.yml` | `config/acc_highway.yaml` | 90 | lateral-only, no lead in range |
 | `hill_g1_grade_following` | g1, grade following | `tracks/scenarios/hill_g1_grade_following.yml` | `config/acc_hill_highway.yaml` | 90 | lead 5.5 up/down grade |
 | `hill_g2_stop_on_grade` | g2, stop on grade | `tracks/scenarios/hill_g2_stop_on_grade.yml` | `config/acc_hill_highway.yaml` | 90 | lead 10→stop on grade |
+| `highway_3lane_l2_pass_slow_lead` | l2, pass slow lead, lane change | `tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml` | `config/acc_highway.yaml` (+ `config/exp_ab_lane_change_on.yaml` while the behaviour is kill-switched — merge, never two `--config`) | 90 | ego 15 / lead 10 in the ego lane of three; MOBIL changes 2 → 1 and passes (T-CAP-MULTILANE-HIGHWAY Phase 3) |
 
 `config/acc_highway.yaml` sets `control.longitudinal.target_speed: 15.0`; `config/acc_autobahn.yaml`
 and `config/acc_hill_highway.yaml` set their own. The overlays are the minimal 2026-10-09 form (ACC block

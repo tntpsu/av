@@ -7,6 +7,7 @@ road_width: 10.8
 lanes: 3
 lane_width_m: 3.6
 ego_lane: 2
+lane_change_permitted: true   # one-way carriageway: the behaviour layer may change lanes here (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12); two-lane two-way tracks default false
 lane_line_width: 0.2
 sample_spacing: 1.0
 loop: true

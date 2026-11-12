@@ -1,0 +1,391 @@
+"""Lane-change decision — MOBIL on the production IDM (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12).
+
+MOBIL (Treiber & Kesting, "Minimizing Overall Braking Induced by Lane changes"): a change into lane j is wanted when
+
+    incentive = Δa_ego + p · (Δa_new_follower + Δa_old_follower)  >  Δa_th
+
+and safe when the new follower would not have to brake harder than b (a_new_follower_after ≥ −b) — here also the ego behind its new leader
+(a_ego_after ≥ −b: no cutting in where the ego itself would have to brake). Every acceleration is the SAME IDM the ACC follows with
+(`control.acc_controller.idm_acceleration`, parameters from the `acc:` block) — one car-following model for the longitudinal and the lateral
+behaviour. The utility is continuous; the commit is hysteretic in TIME (the incentive must hold above Δa_th for `confirm_s`, a completed
+change is followed by `min_dwell_s`), and the change can be aborted while the reference is still on the origin side (`abort_progress_max`).
+
+Feasibility is physics: the path's duration comes from the lateral acceleration budget that remains after the road's own κ·v²
+(`trajectory.lateral_accel_budget_g` — the number that already sets the curve speeds) and must fit `max_duration_s` (= the LaneCompliance
+scorer's LANE_CHANGE_T_MAX_S). The ROAD decides whether changes are allowed at all (`lane_change_permitted` in the track YAML — a two-lane
+two-way road never changes lanes, however slow its lead); the regime must be the LMPC at commit (Stanley has no path-curvature input).
+
+Sensing (Phase 3): Unity reports ONE actor — the forward radar's candidate, accepted or not, with its lane, signed arc distance and speed.
+`LaneTraffic.from_radar_candidate` turns it into the per-lane leader / follower view MOBIL reads; the harness builds the same view from N
+scripted actors. The free-flow speed v0 is the PLANNER's target (`governor_target_speed_mps`), never the ACC's output (= the lead's speed,
+which makes every incentive 0 by construction — found in Phase 0 on H7 / H2 / H6).
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field, replace
+from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
+
+from av_stack.lane_change_reference import G_MPS2, SPEED_FLOOR_MPS, LaneChangePath, duration_from_budget
+from av_stack.lane_model import lane_center_offset
+from control.acc_controller import ACCParams, idm_acceleration
+
+FREE_GAP_M = 1.0e6
+STATES = ("keep", "prepare", "changing", "abort", "cooldown")
+REASONS = ("disabled", "not_permitted", "no_candidate_lane", "no_incentive", "unsafe_follower", "unsafe_leader", "infeasible_budget",
+           "regime_not_lmpc", "confirming", "committed", "changing", "committed_past_abort_point", "aborted_follower", "aborted_leader",
+           "aborting", "cooldown")
+
+
+@dataclass(frozen=True)
+class Neighbour:
+    """A vehicle ahead of or behind the ego in some lane: bumper-to-bumper gap (≥ 0; 0 = alongside / overlapping) and its road speed."""
+    gap_m: float
+    speed_mps: float
+
+
+@dataclass
+class LaneTraffic:
+    leaders: Dict[int, Neighbour] = field(default_factory=dict)      # lane → nearest vehicle ahead
+    followers: Dict[int, Neighbour] = field(default_factory=dict)    # lane → nearest vehicle behind
+
+    def leader(self, lane: int) -> Optional[Neighbour]:
+        return self.leaders.get(int(lane))
+
+    def follower(self, lane: int) -> Optional[Neighbour]:
+        return self.followers.get(int(lane))
+
+    def add(self, lane: int, signed_gap_m: float, speed_mps: float, ahead: Optional[bool] = None) -> None:
+        """signed_gap_m: bumper gap, + ahead of the ego, − behind (`ahead` overrides the sign — an alongside actor whose clipped gap is 0 keeps
+        its side). The nearest per lane and side wins."""
+        lane = int(lane)
+        if ahead is None:
+            ahead = signed_gap_m >= 0.0
+        gap = abs(float(signed_gap_m))
+        book = self.leaders if ahead else self.followers
+        cur = book.get(lane)
+        if cur is None or gap < cur.gap_m:
+            book[lane] = Neighbour(gap, float(speed_mps))
+
+    @staticmethod
+    def lane_from_offset(lane_offset_m: float, lane_count: int, lane_width_m: float) -> int:
+        n = max(1, int(lane_count))
+        i = int(round(float(lane_offset_m) / max(float(lane_width_m), 0.1) + (n - 1) * 0.5))
+        return min(max(i, 0), n - 1)
+
+    @staticmethod
+    def from_radar_candidate(vsd: Mapping[str, Any], *, lane_count: int, lane_width_m: float, range_offset_m: float) -> "LaneTraffic":
+        """The Phase 3 sensor view: Unity's ONE forward-radar candidate (present or not), placed by its lane index (or its road-frame lane
+        offset on a player that does not report the index), ahead/behind by the signed arc distance (centre-to-centre; `range_offset_m`
+        = `acc.radar_range_offset_m` converts to a bumper gap), with its road speed (`radar_fwd_target_speed_mps`; the accepted lead's
+        speed = ego − range rate when the field is absent)."""
+        tr = LaneTraffic()
+        present = float(vsd.get("radar_fwd_candidate_present", 0.0) or 0.0) > 0.5
+        if not present:
+            return tr
+        lane_idx = vsd.get("radar_fwd_target_lane_index")
+        try:
+            lane_idx = int(lane_idx) if lane_idx is not None else -1
+        except (TypeError, ValueError):
+            lane_idx = -1
+        if lane_idx < 0:
+            lane_idx = LaneTraffic.lane_from_offset(float(vsd.get("radar_fwd_target_lane_offset_m", 0.0) or 0.0), lane_count, lane_width_m)
+        arc = float(vsd.get("radar_fwd_target_arc_distance_m", 0.0) or 0.0)
+        speed = vsd.get("radar_fwd_target_speed_mps")
+        if speed is None or not math.isfinite(float(speed)):
+            ego_v = float(vsd.get("speed", 0.0) or 0.0)
+            speed = ego_v - float(vsd.get("radar_fwd_range_rate_mps", 0.0) or 0.0) if float(vsd.get("radar_fwd_detected", 0.0) or 0.0) > 0.5 else ego_v
+        gap = abs(arc) - float(range_offset_m)
+        gap = max(0.0, gap)
+        tr.add(lane_idx, gap, float(speed), ahead=(arc >= 0.0))
+        return tr
+
+
+@dataclass
+class LaneChangeConfig:
+    enabled: bool = False
+    politeness: float = 0.3
+    incentive_threshold_mps2: float = 0.3
+    confirm_s: float = 1.0
+    min_dwell_s: float = 5.0
+    max_duration_s: float = 6.0
+    abort_progress_max: float = 0.5
+    lateral_accel_budget_g: float = 0.10
+    idm: ACCParams = field(default_factory=ACCParams)
+
+    @classmethod
+    def from_config(cls, cfg: Mapping[str, Any]) -> "LaneChangeConfig":
+        lc = ((cfg.get("behavior") or {}).get("lane_change") or {}) if isinstance(cfg, Mapping) else {}
+        traj = (cfg.get("trajectory") or {}) if isinstance(cfg, Mapping) else {}
+        acc = (cfg.get("acc") or {}) if isinstance(cfg, Mapping) else {}
+        return cls(
+            enabled=bool(lc.get("enabled", False)),
+            politeness=float(lc.get("politeness", 0.3)),
+            incentive_threshold_mps2=float(lc.get("incentive_threshold_mps2", 0.3)),
+            confirm_s=float(lc.get("confirm_s", 1.0)),
+            min_dwell_s=float(lc.get("min_dwell_s", 5.0)),
+            max_duration_s=float(lc.get("max_duration_s", 6.0)),
+            abort_progress_max=float(lc.get("abort_progress_max", 0.5)),
+            lateral_accel_budget_g=float(traj.get("lateral_accel_budget_g", 0.10) or 0.10),
+            idm=ACCParams.from_config(dict(acc)),
+        )
+
+    @property
+    def b_safe_mps2(self) -> float:
+        return float(self.idm.comfortable_decel_mps2)
+
+    @property
+    def lateral_accel_budget_mps2(self) -> float:
+        return float(self.lateral_accel_budget_g) * G_MPS2
+
+
+@dataclass
+class LaneChangeObservation:
+    t: float                              # Unity time (s)
+    station_m: float                      # distance travelled (m), monotonic — the path's parameter
+    speed_mps: float
+    free_flow_speed_mps: float            # the PLANNER's target (governor_target_speed_mps)
+    lane_count: int
+    lane_width_m: float
+    physical_lane: int                    # the lane the car is IN (nearest centre)
+    current_target: int                   # the lane the reference is on now
+    traffic: LaneTraffic
+    permitted: bool = False
+    regime_is_lmpc: bool = True
+    kappa_horizon: Optional[Sequence[Tuple[float, float]]] = None   # (distance_m, signed κ) ahead of the car
+
+
+@dataclass
+class MobilTerms:
+    lane: int
+    incentive_mps2: float
+    delta_a_ego: float
+    delta_a_new_follower: float
+    delta_a_old_follower: float
+    a_ego_after: float
+    a_new_follower_after: float
+    safe: bool
+    unsafe_reason: str = ""
+
+    @property
+    def safety_margin_mps2(self) -> float:
+        return float(min(self.a_new_follower_after, self.a_ego_after))   # + b_safe is added by the caller for the recorded margin
+
+
+def _idm(p: ACCParams, v: float, v0: float, leader: Optional[Neighbour]) -> float:
+    if leader is None:
+        return idm_acceleration(p, v, v0, FREE_GAP_M, 0.0)
+    return idm_acceleration(p, v, v0, leader.gap_m, v - leader.speed_mps)
+
+
+def mobil_terms(cfg: LaneChangeConfig, v: float, v0: float, from_lane: int, to_lane: int, traffic: LaneTraffic,
+                car_length_m: float = 4.43) -> MobilTerms:
+    """MOBIL's incentive and safety terms for the ego moving from `from_lane` to `to_lane` (Treiber & Kesting 2007, symmetric form)."""
+    p = cfg.idm
+    lead_c = traffic.leader(from_lane)
+    lead_n = traffic.leader(to_lane)
+    fol_n = traffic.follower(to_lane)
+    fol_o = traffic.follower(from_lane)
+    # ego
+    a_c = _idm(p, v, v0, lead_c)
+    a_c_new = _idm(p, v, v0, lead_n)
+    # new follower: today behind lead_n (or free); after the change behind the ego
+    if fol_n is not None:
+        if lead_n is not None:
+            a_n = idm_acceleration(p, fol_n.speed_mps, v0, fol_n.gap_m + car_length_m + lead_n.gap_m, fol_n.speed_mps - lead_n.speed_mps)
+        else:
+            a_n = idm_acceleration(p, fol_n.speed_mps, v0, FREE_GAP_M, 0.0)
+        a_n_after = idm_acceleration(p, fol_n.speed_mps, v0, fol_n.gap_m, fol_n.speed_mps - v)
+    else:
+        a_n = a_n_after = idm_acceleration(p, v, v0, FREE_GAP_M, 0.0)
+    # old follower: today behind the ego; after the change behind lead_c (or free)
+    if fol_o is not None:
+        a_o = idm_acceleration(p, fol_o.speed_mps, v0, fol_o.gap_m, fol_o.speed_mps - v)
+        if lead_c is not None:
+            a_o_after = idm_acceleration(p, fol_o.speed_mps, v0, fol_o.gap_m + car_length_m + lead_c.gap_m, fol_o.speed_mps - lead_c.speed_mps)
+        else:
+            a_o_after = idm_acceleration(p, fol_o.speed_mps, v0, FREE_GAP_M, 0.0)
+    else:
+        a_o = a_o_after = 0.0
+    d_ego = a_c_new - a_c
+    d_n = a_n_after - a_n
+    d_o = a_o_after - a_o
+    incentive = d_ego + cfg.politeness * (d_n + d_o)
+    safe, why = True, ""
+    if fol_n is not None and a_n_after < -cfg.b_safe_mps2:
+        safe, why = False, "unsafe_follower"
+    elif lead_n is not None and a_c_new < -cfg.b_safe_mps2:
+        safe, why = False, "unsafe_leader"
+    return MobilTerms(lane=int(to_lane), incentive_mps2=float(incentive), delta_a_ego=float(d_ego), delta_a_new_follower=float(d_n),
+                      delta_a_old_follower=float(d_o), a_ego_after=float(a_c_new), a_new_follower_after=float(a_n_after), safe=safe,
+                      unsafe_reason=why)
+
+
+def remaining_budget_mps2(cfg: LaneChangeConfig, speed_mps: float, kappa_horizon: Optional[Sequence[Tuple[float, float]]],
+                          duration_guess_s: float) -> Tuple[float, float]:
+    """(a_remaining, κ_max): the lateral budget left after the road's own κ·v² over the distance the change will cover."""
+    a_budget = cfg.lateral_accel_budget_mps2
+    v = max(float(speed_mps), 0.0)
+    k_max = 0.0
+    if kappa_horizon:
+        reach = v * float(duration_guess_s)
+        ks = [abs(float(k)) for d, k in kappa_horizon if float(d) <= reach + 1e-9 and math.isfinite(float(k))]
+        if ks:
+            k_max = max(ks)
+    return a_budget - k_max * v * v, k_max
+
+
+def change_duration_s(cfg: LaneChangeConfig, lane_width_m: float, speed_mps: float,
+                      kappa_horizon: Optional[Sequence[Tuple[float, float]]]) -> Tuple[float, float]:
+    """The path duration from the remaining budget (one refinement of the reach) and the remaining budget itself."""
+    t_straight = duration_from_budget(lane_width_m, cfg.lateral_accel_budget_mps2)
+    a_rem, _ = remaining_budget_mps2(cfg, speed_mps, kappa_horizon, t_straight)
+    t = duration_from_budget(lane_width_m, a_rem)
+    if math.isfinite(t):
+        a_rem, _ = remaining_budget_mps2(cfg, speed_mps, kappa_horizon, t)
+        t = duration_from_budget(lane_width_m, a_rem)
+    return t, a_rem
+
+
+@dataclass
+class LaneChangeDecision:
+    target_lane: int
+    state: str
+    reason: str
+    incentive_mps2: float = float("nan")
+    safety_margin_mps2: float = float("nan")      # min(a_new_follower_after, a_ego_after) + b_safe; ≥ 0 = safe
+    duration_s: float = float("nan")              # nominal: length / design speed
+    length_m: float = float("nan")
+    progress: float = float("nan")
+    candidate_lane: int = -1
+    path: Optional[LaneChangePath] = None
+
+    def as_record(self) -> Dict[str, Any]:
+        return {"lane_change_state": self.state, "lane_change_reason": self.reason, "lane_change_incentive_mps2": self.incentive_mps2,
+                "lane_change_safety_margin_mps2": self.safety_margin_mps2, "lane_change_progress": self.progress,
+                "lane_change_duration_s": self.duration_s, "lane_change_length_m": self.length_m, "target_lane_index": self.target_lane}
+
+
+class LaneChangePlanner:
+    """The behaviour layer's state machine: keep → prepare → changing → cooldown → keep, with abort while on the origin side."""
+
+    def __init__(self, cfg: LaneChangeConfig):
+        self.cfg = cfg
+        self.reset()
+
+    @classmethod
+    def from_config(cls, cfg: Mapping[str, Any]) -> "LaneChangePlanner":
+        return cls(LaneChangeConfig.from_config(cfg))
+
+    def reset(self) -> None:
+        self.state = "keep"
+        self.target: Optional[int] = None
+        self.path: Optional[LaneChangePath] = None
+        self.prepare_lane: int = -1
+        self.prepare_since: float = float("nan")
+        self.cooldown_until: float = float("-inf")
+        self.origin_lane: int = -1
+        self.last: Optional[LaneChangeDecision] = None
+
+    # -- helpers -------------------------------------------------------------------------------------------------
+    def _decide(self, obs: LaneChangeObservation, **kw) -> LaneChangeDecision:
+        d = LaneChangeDecision(target_lane=int(kw.pop("target_lane", obs.current_target)), state=self.state, path=self.path, **kw)
+        if self.path is not None:
+            d.progress = self.path.progress(obs.station_m)
+            d.duration_s = self.path.duration_s
+            d.length_m = self.path.length_m
+        self.last = d
+        return d
+
+    def _candidates(self, obs: LaneChangeObservation) -> list:
+        lanes = []
+        for j in (obs.physical_lane - 1, obs.physical_lane + 1):
+            if 0 <= j < obs.lane_count and j != obs.current_target:
+                lanes.append(j)
+        return lanes
+
+    # -- the per-frame step ---------------------------------------------------------------------------------------
+    def step(self, obs: LaneChangeObservation) -> LaneChangeDecision:
+        cfg = self.cfg
+        t = float(obs.t)
+        if not cfg.enabled:
+            self.state = "keep"; self.path = None
+            return self._decide(obs, reason="disabled", target_lane=obs.current_target)
+        if self.target is None:
+            self.target = int(obs.current_target)
+
+        if self.state in ("changing", "abort"):
+            assert self.path is not None
+            if self.path.finished(obs.station_m):
+                self.state = "cooldown"
+                self.cooldown_until = t + cfg.min_dwell_s
+                return self._decide(obs, reason="cooldown", target_lane=self.target)
+            if self.state == "changing":
+                terms = mobil_terms(cfg, obs.speed_mps, obs.free_flow_speed_mps, self.origin_lane, self.target, obs.traffic)
+                margin = terms.safety_margin_mps2 + cfg.b_safe_mps2
+                if not terms.safe:
+                    if self.path.progress(obs.station_m) < cfg.abort_progress_max:
+                        back = lane_center_offset(self.origin_lane, obs.lane_count, obs.lane_width_m)
+                        dur, _ = change_duration_s(cfg, abs(self.path.offset(obs.station_m) - back), obs.speed_mps, obs.kappa_horizon)
+                        dur = min(max(dur, 1.0), cfg.max_duration_s)
+                        v_d = max(obs.speed_mps, self.path.design_speed_mps, SPEED_FLOOR_MPS)
+                        self.path = self.path.reversed_from(obs.station_m, back, dur * v_d, self.origin_lane, t=t)
+                        self.target = self.origin_lane
+                        self.state = "abort"
+                        return self._decide(obs, reason="aborted_" + terms.unsafe_reason.split("_", 1)[1], target_lane=self.target,
+                                            incentive_mps2=terms.incentive_mps2, safety_margin_mps2=margin, candidate_lane=terms.lane)
+                    return self._decide(obs, reason="committed_past_abort_point", target_lane=self.target,
+                                        incentive_mps2=terms.incentive_mps2, safety_margin_mps2=margin, candidate_lane=terms.lane)
+                return self._decide(obs, reason="changing", target_lane=self.target, incentive_mps2=terms.incentive_mps2,
+                                    safety_margin_mps2=margin, candidate_lane=terms.lane)
+            return self._decide(obs, reason="aborting", target_lane=self.target)
+
+        if self.state == "cooldown":
+            if t < self.cooldown_until:
+                return self._decide(obs, reason="cooldown", target_lane=self.target)
+            self.state = "keep"; self.path = None
+
+        # keep / prepare: evaluate the adjacent lanes
+        self.target = int(obs.current_target)
+        if not obs.permitted:
+            self.state = "keep"; self.prepare_lane = -1
+            return self._decide(obs, reason="not_permitted", target_lane=self.target, incentive_mps2=0.0)
+        cands = self._candidates(obs)
+        if not cands:
+            self.state = "keep"; self.prepare_lane = -1
+            return self._decide(obs, reason="no_candidate_lane", target_lane=self.target, incentive_mps2=0.0)
+        terms = [mobil_terms(cfg, obs.speed_mps, obs.free_flow_speed_mps, obs.physical_lane, j, obs.traffic) for j in cands]
+        best = max(terms, key=lambda x: x.incentive_mps2)
+        margin = best.safety_margin_mps2 + cfg.b_safe_mps2
+        common = dict(incentive_mps2=best.incentive_mps2, safety_margin_mps2=margin, candidate_lane=best.lane)
+        if not best.safe:                                   # the safety criterion is a hard constraint — reported before the utility
+            self.state = "keep"; self.prepare_lane = -1
+            return self._decide(obs, reason=best.unsafe_reason, target_lane=self.target, **common)
+        if best.incentive_mps2 <= cfg.incentive_threshold_mps2:
+            self.state = "keep"; self.prepare_lane = -1
+            return self._decide(obs, reason="no_incentive", target_lane=self.target, **common)
+        dur, a_rem = change_duration_s(cfg, obs.lane_width_m, obs.speed_mps, obs.kappa_horizon)
+        if not math.isfinite(dur) or dur > cfg.max_duration_s:
+            self.state = "keep"; self.prepare_lane = -1
+            return self._decide(obs, reason="infeasible_budget", target_lane=self.target, duration_s=dur, **common)
+        if not obs.regime_is_lmpc:
+            self.state = "keep"; self.prepare_lane = -1
+            return self._decide(obs, reason="regime_not_lmpc", target_lane=self.target, duration_s=dur, **common)
+        # confirm in time
+        if self.prepare_lane != best.lane or not math.isfinite(self.prepare_since):
+            self.prepare_lane = best.lane; self.prepare_since = t
+        self.state = "prepare"
+        if t - self.prepare_since < cfg.confirm_s:
+            return self._decide(obs, reason="confirming", target_lane=self.target, duration_s=dur, **common)
+        # commit: the path starts from the current reference (the origin lane's centre), at rest
+        y0 = lane_center_offset(obs.current_target, obs.lane_count, obs.lane_width_m)
+        y1 = lane_center_offset(best.lane, obs.lane_count, obs.lane_width_m)
+        self.origin_lane = int(obs.current_target)
+        # The path is GEOMETRY: length = design speed × the budget duration (the commit speed; a slower car takes longer, a faster one
+        # sees (v/v_d)² of the budget — bounded by the outer loop's authority while the ACC still holds the old lead).
+        v_d = max(obs.speed_mps, SPEED_FLOOR_MPS)
+        self.path = LaneChangePath.minimum_jerk(obs.station_m, y0, y1, dur * v_d, self.origin_lane, best.lane, design_speed_mps=v_d, t0=t)
+        self.target = int(best.lane)
+        self.state = "changing"
+        self.prepare_lane = -1; self.prepare_since = float("nan")
+        return self._decide(obs, reason="committed", target_lane=self.target, duration_s=dur, **common)

@@ -84,6 +84,25 @@ class ACCParams:
         )
 
 
+def idm_acceleration(p: "ACCParams", ego_speed: float, free_flow_speed: float, gap: float, delta_v: float) -> float:
+    """The Intelligent Driver Model's acceleration (m/s²) — ONE car-following model for the longitudinal behaviour (ACC) and the
+    lateral behaviour (MOBIL, `behavior/lane_change.py`, T-CAP-MULTILANE-HIGHWAY Phase 3).
+
+    a_IDM = a·[1 − (v/v0)⁴ − (s*(v, Δv)/gap)²],  s* = s0 + max(0, v·T + v·Δv / (2√(a·b))).
+    delta_v: + = closing (ego faster than the vehicle ahead), − = pulling away. gap = ∞ (or any value ≥ 1e6) means free road.
+    Clamped to [−4b, a].
+    """
+    v = float(ego_speed)
+    v0 = max(float(free_flow_speed), 1e-6)
+    sqrt_ab = math.sqrt(p.max_accel_mps2 * p.comfortable_decel_mps2)
+    s_star = p.min_gap_m + max(0.0, v * p.time_headway_s + v * float(delta_v) / (2.0 * sqrt_ab))
+    gap_safe = max(float(gap), 1e-3)
+    ratio_v = (v / v0) ** 4
+    ratio_s = (s_star / gap_safe) ** 2
+    a_idm = p.max_accel_mps2 * (1.0 - ratio_v - ratio_s)
+    return float(max(-4.0 * p.comfortable_decel_mps2, min(p.max_accel_mps2, a_idm)))
+
+
 @dataclass
 class ACCOutput:
     """
@@ -466,27 +485,7 @@ class ACCController:
         delta_v: + = closing (ego faster than lead), − = pulling away.
         Returns a_IDM clamped to [−4b, a_max].
         """
-        p = self._p
-        v = ego_speed
-        v0 = max(free_flow_speed, 1e-6)
-
-        # Desired gap  s*(v, Δv)
-        sqrt_ab = math.sqrt(p.max_accel_mps2 * p.comfortable_decel_mps2)
-        s_star = p.min_gap_m + max(
-            0.0,
-            v * p.time_headway_s + v * delta_v / (2.0 * sqrt_ab),
-        )
-
-        gap_safe = max(gap, 1e-3)
-        ratio_v = (v / v0) ** 4
-        ratio_s = (s_star / gap_safe) ** 2
-
-        a_idm = p.max_accel_mps2 * (1.0 - ratio_v - ratio_s)
-
-        # Clamp: no harder than 4b deceleration, no more than a_max acceleration
-        return float(
-            max(-4.0 * p.comfortable_decel_mps2, min(p.max_accel_mps2, a_idm))
-        )
+        return idm_acceleration(self._p, ego_speed, free_flow_speed, gap, delta_v)
 
     def _dynamic_gap(self, ego_speed: float, delta_v: float) -> float:
         p = self._p
