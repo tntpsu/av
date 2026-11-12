@@ -398,6 +398,9 @@ class ControlCommand:
     curve_phase_use_preview_curvature: Optional[bool] = None
     curve_phase_preview_curvature_abs: Optional[float] = None
     curve_phase_preview_curvature_valid: Optional[bool] = None
+    # T-REGIME-PREVIEW-HANDOFF-TOO-EARLY (2026-11-11): the preview term the tight-curve regime guard actually read, and its distance
+    regime_preview_curvature_abs: Optional[float] = None
+    regime_preview_distance_m: Optional[float] = None
     curve_phase_preview_upcoming: Optional[bool] = None
     curve_phase_preview_enter_threshold: Optional[float] = None
     curve_phase_preview_exit_threshold: Optional[float] = None

@@ -12006,6 +12006,8 @@ class AVStack:
             curve_phase_preview_curvature_abs=control_command.get(
                 'curve_phase_preview_curvature_abs'
             ),
+            regime_preview_curvature_abs=control_command.get('regime_preview_curvature_abs'),
+            regime_preview_distance_m=control_command.get('regime_preview_distance_m'),
             curve_phase_preview_curvature_valid=control_command.get(
                 'curve_phase_preview_curvature_valid'
             ),

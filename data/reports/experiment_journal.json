@@ -1799,5 +1799,23 @@
     "files_changed": "['control/pid_controller.py (_stanley_command extracted, _regime_blend_partner)', 'control/regime_selector.py', 'config/av_stack_config.yaml', 'config/exp_ab_blend_partner_pp.yaml', 'data/formats/data_format.py', 'data/recorder.py', 'av_stack/orchestrator.py', 'tools/regime_transitions.py', 'tools/debug_visualizer/backend/{invariant_lint,issue_detector,triage_engine,layer_health}.py', 'tools/analyze/analyze_drive_overall.py', 'tests/test_lateral_sign_contract.py', 'tests/test_regime_blend_partner.py', 'tests/test_philviz_regime_transition_consumers.py']",
     "superseded_by": null,
     "resolved_by": null
+  },
+  {
+    "date": "2026-11-11",
+    "target_metric": "T-REGIME-PREVIEW-HANDOFF-TOO-EARLY — mixed Trajectory ≥ 97.8 by handing LMPC→Stanley within the hand-off horizon instead of 79 m early (regime_preview_mode handoff_horizon)",
+    "target_track": "mixed_radius (primary), s_loop / hairpin_15 (Stanley-heavy regression), highway_65 / hill_highway (unchanged)",
+    "approach": "The guard's preview = max map κ within v·1.6 s (hold + blend + FF preview) from the 50 m map horizon, replacing the reference entry preview's 'next curve however far away'. Kill-switched; fields, lint regime_handoff_lead, PhilViz consumers, harness run_straight_into_arc (legacy lead 4.3 s, horizon 0.8 s). Unity 8 runs both regimes on mixed.",
+    "fix_level": "CODE PATCH + CONFIG (a derived time constant; kill-switched)",
+    "hypothesis": "Stanley takes over ≤ 1.6 s before each tight arc, the LMPC keeps the straights (mixed straight rms 0.10 → < 0.03, Trajectory ≥ 97.8); s_loop / hairpin arcs unchanged since Stanley still owns every arc from its first metre.",
+    "outcome": "PARTIAL / NOT PROMOTED. mixed: hand-off 0.7 s before the R60 (was 6.5), straight rms 0.03, Control 100, entry 0.21 (= legacy), Trajectory 97.7 / 97.5 / 97.7 (legacy 97.4), overall 99.47 / 99.43 / 99.45 (99.40). highway 99.92 / hill 99.70 unchanged. hairpin 97.11, Trajectory 90.4 (floor 92.7); s_loop 97.86 / 96.2 with exits 0.094 / 0.129 m (was 0.064 / 0.056). STOP rule → base stays curve_entry_preview; the horizon is the A/B overlay.",
+    "outcome_status": "FAILURE",
+    "metric_before": "mixed Traj 97.5, hairpin 92.7, s_loop 96.2–96.5",
+    "metric_after": "mixed 97.7, hairpin 90.4, s_loop 96.2",
+    "root_cause_of_failure": "design/missing-physics — the LMPC's slow-sideslip heading filter (τ 3 s) has no model of a κ step: after a tight-arc exit it carries the arc's +5° slip as a 1.5–2.5° heading-state error for ~4 s, and the LMPC (now owning the exit straight) under-corrects: hairpin 0.25 m at 30 s where Stanley held 0.10",
+    "root_cause_detail": "hairpin 194906 27–32 s: body_slip +5.9° on the arc → +0.9° one second after the exit; heading_delta +2.3° at the 28.1 s hand-off while mpc_e_heading read −1.2° (implied filter state +1.5…+1.9°, then −2.5°); LMPC command −0.02…−0.09 vs the live Stanley partner −0.3; ct 0 → +0.25 m by 30.1 s. Filed T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT (re-seed or κ-predicted steady slip). The entry side of the hand-off worked everywhere (every arc entered on Stanley, entries unchanged).",
+    "iterations_spent": 1,
+    "files_changed": "['control/pid_controller.py (_regime_preview_curvature)', 'control/regime_selector.py', 'config/av_stack_config.yaml', 'config/exp_ab_regime_preview_handoff_horizon.yaml', 'data/formats/data_format.py', 'data/recorder.py', 'av_stack/orchestrator.py', 'tools/regime_transitions.py', 'tools/debug_visualizer/backend/{invariant_lint,issue_detector,triage_engine,layer_health}.py', 'tests/test_regime_preview_horizon.py', 'tests/test_lateral_sign_contract.py']",
+    "superseded_by": null,
+    "resolved_by": null
   }
 ]

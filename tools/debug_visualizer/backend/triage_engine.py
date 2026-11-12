@@ -301,6 +301,17 @@ PATTERNS = [
         "check": lambda m: str(m.get("regime_transition_status", "")) == "injection",
     },
     {
+        "id": "regime_handoff_too_early",
+        "name": "Stanley hand-off armed beyond the hand-off horizon (Stanley holds a straight at speed)",
+        "severity": "instability",
+        "code_pointer": "control/pid_controller.py VehicleController._regime_preview_curvature (the tight-curve guard's preview term)",
+        "config_lever": "control.regime.regime_preview_mode handoff_horizon + stanley_handoff_preview_s (derived: hold + blend + FF preview) — never a Stanley gain",
+        "fix_hint": "Stanley took over more than 3 s before the arc (regime_handoff_max_lead_s) and oscillated on the straight (regime_stanley_straight_rms_m). "
+                    "Legacy: the guard read the reference entry preview's curvature — the NEXT curve however far away (mixed: 79 m, 7 s at 12 m/s). "
+                    "Stanley's straight-line error grows with speed (hairpin 6.4 m/s 0.01, s_loop 9.3 0.04, mixed 11.6 0.10 m rms) — T-STANLEY-ERROR-VS-SPEED.",
+        "check": lambda m: str(m.get("regime_handoff_status", "")) == "early",
+    },
+    {
         "id": "ctrl_throttle_surge",
         "name": "Throttle surge (rate > limit >5% frames)",
         "severity": "comfort",
@@ -1355,6 +1366,9 @@ class TriageEngine:
                 m["regime_transition_status"] = str(_rt.get("status", "absent"))
                 m["regime_transition_count"] = int(_rt.get("n_windows", 0))
                 m["regime_transition_max_injection"] = float(_rt.get("max_injection", float("nan")))
+                m["regime_handoff_status"] = str(_rt.get("handoff_status", "no_stanley_handoff"))
+                m["regime_handoff_max_lead_s"] = float(_rt.get("max_lead_s", float("nan")))
+                m["regime_stanley_straight_rms_m"] = float(_rt.get("max_straight_hold_rms_m", 0.0))
             except Exception as _rtexc:
                 logger.debug("regime transitions unavailable: %r", _rtexc)
 

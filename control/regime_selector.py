@@ -81,6 +81,11 @@ class RegimeConfig:
     # `pp_pipeline` = legacy: the Pure Pursuit pipeline's LIVE command on the trajectory's (perception) reference point — on the first
     # three-lane drive it sat at the +0.70 clip while the lane-model controllers read 0, and both launch transitions crossfaded from it.
     transition_blend_partner: str = "pp_pipeline"
+    # 2026-11-11 (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY): what the tight-curve guard previews. `handoff_horizon` = the max map curvature
+    # within v·stanley_handoff_preview_s ahead (the distance the hand-off needs: hold + blend + Stanley's FF preview); `curve_entry_preview`
+    # = legacy: the reference entry preview's curvature — the NEXT curve's κ however far away (mixed: Stanley took the 80 m straight at 12 m/s).
+    regime_preview_mode: str = "curve_entry_preview"
+    stanley_handoff_preview_s: float = 1.6         # 15 hold + 10 blend frames at the 50 ms camera period (1.25 s) + 0.35 s FF preview
     # Tight-curve routing (2026-10-15 research): Stanley takes the slot PP holds today — the LMPC curvature ceiling
     # (map κ ≥ mpc_max_map_curvature, with preview) — while below this speed. Kill-switch; False = legacy PP.
     stanley_tight_curve_routing: bool = False
@@ -118,6 +123,7 @@ class RegimeConfig:
             "stanley_inhibit_curvature_abs",
             "stanley_tight_curve_routing", "stanley_tight_curve_max_speed_mps",
             "transition_blend_partner",
+            "regime_preview_mode", "stanley_handoff_preview_s",
             # Deprecated — still loaded if present for backward compat
             "pp_max_speed_mps", "upshift_hysteresis_mps", "downshift_hysteresis_mps",
             "mpc_min_speed_mps", "mpc_max_curvature", "mpc_curvature_hysteresis",

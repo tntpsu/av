@@ -4351,6 +4351,17 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                                 "fields": {"from": _wd["from"], "to": _wd["to"], "partner_max_dev": float(_wd["partner_max_dev"]), "n_frames": int(_wd["n"])},
                                 "root_cause": "regime_blend_partner_mismatch",
                             })
+                if _rt.get("handoff_status") == "early":
+                    for _wd in _rt["windows"]:
+                        if "lead_s" in _wd and ((_wd["lead_s"] == _wd["lead_s"] and _wd["lead_s"] > 3.0) or _wd.get("straight_hold_rms_m", 0.0) > 0.05):
+                            issues.append({
+                                "frame": int(_wd["start"]), "type": "regime_handoff_too_early", "severity": "medium",
+                                "description": (f"Stanley took over {_wd['lead_s']:.1f} s before the tight arc and held the straight for {_wd['straight_hold_s']:.1f} s "
+                                                f"at at-car rms {_wd['straight_hold_rms_m']:.3f} m — the regime guard previewed beyond the hand-off horizon "
+                                                f"(T-REGIME-PREVIEW-HANDOFF-TOO-EARLY) or Stanley oscillates on straights at this speed."),
+                                "fields": {"lead_s": float(_wd["lead_s"]), "straight_hold_s": float(_wd["straight_hold_s"]), "straight_hold_rms_m": float(_wd["straight_hold_rms_m"])},
+                                "root_cause": "regime_handoff_too_early",
+                            })
             except Exception as _rtexc:
                 logger.warning("regime_transition detector failed: %r", _rtexc)
 

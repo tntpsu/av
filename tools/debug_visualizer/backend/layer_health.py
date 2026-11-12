@@ -328,6 +328,28 @@ class LayerHealthAnalyzer:
                 flags.append("regime_transition_injection")
         except Exception:
             pass
+        # Hand-off horizon (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY, 2026-11-11): Stanley holding a straight after an early hand-off.
+        try:
+            _hem = getattr(self, "_regime_early_handoff_mask", None)
+            if _hem is None:
+                from tools.regime_transitions import transition_windows as _rtw2, TIGHT_KAPPA as _tk, STRAIGHT_KAPPA as _sk
+                _rt2 = _rtw2(f)
+                _nf = len(f["control/steering"])
+                _hem = np.zeros(_nf, dtype=bool)
+                if _rt2.get("handoff_status") == "early" and "control/curvature_map_abs" in f and "control/regime" in f:
+                    _kap = np.asarray(f["control/curvature_map_abs"][:_nf], dtype=float); _rg = np.asarray(f["control/regime"][:_nf], dtype=float)
+                    for _wd in _rt2["windows"]:
+                        if "lead_s" in _wd and ((_wd["lead_s"] == _wd["lead_s"] and _wd["lead_s"] > 3.0) or _wd.get("straight_hold_rms_m", 0.0) > 0.05):
+                            _j = _wd["end"] + 1
+                            while _j < _nf and _rg[_j] == -1 and _kap[_j] < _tk:
+                                if _kap[_j] < _sk:
+                                    _hem[_j] = True
+                                _j += 1
+                self._regime_early_handoff_mask = _hem
+            if i < len(_hem) and bool(_hem[i]):
+                flags.append("regime_handoff_too_early")
+        except Exception:
+            pass
         # Tyre limit cycle (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08): |forward slip| > 0.3 at steady pedals. Flag only — the plant's.
         try:
             if "vehicle/wheel_forward_slip" in f:

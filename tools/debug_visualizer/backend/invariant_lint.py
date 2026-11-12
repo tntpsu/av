@@ -115,7 +115,8 @@ ARM_KEYS = (
     "trajectory.mpc.mpc_heading_slip_filter_tau_s",      # 2026-11-10 evening: τ of the slip-bias filter (3.0 s)
     "trajectory.lane_reference_source",                  # 2026-11-11: lane_model = the orchestrator's LaneModel owns the at-car reference (T-CAP-MULTILANE-HIGHWAY Phase 2); unity_selected = legacy
     "control.regime.stanley_tight_curve_routing",
-    "control.regime.transition_blend_partner",         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)
+    "control.regime.transition_blend_partner",
+    "control.regime.regime_preview_mode",              # 2026-11-11 PM: handoff_horizon = max map κ within v·t_handoff; curve_entry_preview = legacy (the next curve's κ however far away)         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)
     "control.longitudinal.accel_tracking_measured_accel_source",
     "control.longitudinal.measured_jerk_cap_enabled",
     "control.longitudinal.speed_loop_mode",
@@ -976,6 +977,31 @@ def check_regime_transition_partner(f: h5py.File) -> Dict[str, Any]:
                     value=r, threshold=thr, fields=fields, motivated_by=ref)
 
 
+def check_regime_handoff_lead(f: h5py.File) -> Dict[str, Any]:
+    """A tight-curve hand-off arms within the hand-off horizon (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY, 2026-11-11). WARN-class: a Stanley
+    window more than 3 s before the next tight arc at the car (legacy guard: the NEXT curve's κ however far away — mixed 7 s), or Stanley
+    holding a straight with at-car rms > 0.05 m (its straight-line oscillation at speed). PASS when every hand-off leads by ≤ 3 s; SKIP
+    without a Stanley window."""
+    fid, title, ref = "regime_handoff_lead", "Stanley hand-off arms within the hand-off horizon of the arc", "T-REGIME-PREVIEW-HANDOFF-TOO-EARLY (2026-11-11)"
+    try:
+        from tools.regime_transitions import transition_windows, F_W, F_REGIME, F_KAPPA, HANDOFF_LEAD_WARN_S, STRAIGHT_HOLD_RMS_WARN_M
+    except Exception as exc:  # pragma: no cover
+        return _finding(fid, title, "SKIP", f"helper unavailable: {exc!r}", motivated_by=ref)
+    fields = [F_W, F_REGIME, F_KAPPA]
+    r = transition_windows(f)
+    thr = f"lead to the next tight arc ≤ {HANDOFF_LEAD_WARN_S} s and at-car rms on a Stanley-held straight ≤ {STRAIGHT_HOLD_RMS_WARN_M} m"
+    if r["status"] in ("absent", "no_transitions") or r.get("handoff_status") in (None, "no_stanley_handoff"):
+        return _finding(fid, title, "SKIP", "no Stanley hand-off into a tight arc in this recording", value=r, fields=fields, motivated_by=ref)
+    if r["handoff_status"] == "ok":
+        return _finding(fid, title, "PASS", f"max lead {r['max_lead_s']:.1f} s, max straight-hold rms {r['max_straight_hold_rms_m']:.3f} m",
+                        value=r, threshold=thr, fields=fields, motivated_by=ref)
+    worst = max((w for w in r["windows"] if "lead_s" in w), key=lambda w: (w.get("lead_s") if np.isfinite(w.get("lead_s", float("nan"))) else -1.0))
+    return _finding(fid, title, "WARN", f"Stanley took over {worst['lead_s']:.1f} s before the arc (t {worst['t0_s']:.1f} s) and held the straight for "
+                    f"{worst['straight_hold_s']:.1f} s at at-car rms {worst['straight_hold_rms_m']:.3f} m — the regime guard previewed beyond the hand-off horizon "
+                    f"(control.regime.regime_preview_mode handoff_horizon) or Stanley oscillates on straights at this speed (T-STANLEY-ERROR-VS-SPEED)",
+                    value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def check_lane_reference_identity(f: h5py.File) -> Dict[str, Any]:
     """The LaneModel's reference equals Unity's selected-lane cross-track while the target lane is the selected lane
     (T-CAP-MULTILANE-HIGHWAY Phase 2, 2026-11-11). FAIL-class: a difference is a frame / sign / indexing defect in the new reference path
@@ -1003,7 +1029,7 @@ def check_lane_reference_identity(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_regime_transition_partner, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_snapshot_arm_keys, check_field_health,
 ]
 
 

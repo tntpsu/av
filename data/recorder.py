@@ -3568,6 +3568,8 @@ class DataRecorder:
             maxshape=max_shape,
             dtype=np.float32
         )
+        self.h5_file.create_dataset("control/regime_preview_curvature_abs", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/regime_preview_distance_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset(
             "control/curve_phase_preview_curvature_valid",
             shape=(0,),
@@ -7562,6 +7564,8 @@ class DataRecorder:
         curve_phase_source_list = []
         curve_phase_use_preview_curvature_list = []
         curve_phase_preview_curvature_abs_list = []
+        regime_preview_curvature_abs_list = []
+        regime_preview_distance_m_list = []
         curve_phase_preview_curvature_valid_list = []
         curve_phase_preview_upcoming_list = []
         curve_phase_preview_enter_threshold_list = []
@@ -8275,6 +8279,8 @@ class DataRecorder:
             curve_phase_preview_curvature_abs_list.append(
                 float(getattr(cc, 'curve_phase_preview_curvature_abs', 0.0) or 0.0)
             )
+            regime_preview_curvature_abs_list.append(float(getattr(cc, 'regime_preview_curvature_abs', None) if getattr(cc, 'regime_preview_curvature_abs', None) is not None else float('nan')))
+            regime_preview_distance_m_list.append(float(getattr(cc, 'regime_preview_distance_m', None) if getattr(cc, 'regime_preview_distance_m', None) is not None else float('nan')))
             curve_phase_preview_curvature_valid_list.append(
                 1 if getattr(cc, 'curve_phase_preview_curvature_valid', False) else 0
             )
@@ -9580,6 +9586,7 @@ class DataRecorder:
                        "curve_at_car", "curve_at_car_distance_remaining_m", "is_road_straight",
                        "curve_phase_source", "curve_phase_use_preview_curvature",
                        "curve_phase_preview_curvature_abs",
+                       "regime_preview_curvature_abs", "regime_preview_distance_m",
                        "curve_phase_preview_curvature_valid",
                        "curve_phase_preview_upcoming",
                        "curve_phase_preview_enter_threshold",
@@ -10127,6 +10134,8 @@ class DataRecorder:
             self.h5_file["control/curve_phase_preview_curvature_abs"][current_size:] = (
                 curve_phase_preview_curvature_abs_list
             )
+            self.h5_file["control/regime_preview_curvature_abs"][current_size:] = regime_preview_curvature_abs_list
+            self.h5_file["control/regime_preview_distance_m"][current_size:] = regime_preview_distance_m_list
             self.h5_file["control/curve_phase_preview_curvature_valid"][current_size:] = np.array(
                 curve_phase_preview_curvature_valid_list, dtype=np.int8
             )

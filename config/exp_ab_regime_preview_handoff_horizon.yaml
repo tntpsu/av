@@ -1,0 +1,7 @@
+# A/B overlay — the tight-curve regime guard previews the max map curvature within the HAND-OFF horizon v·stanley_handoff_preview_s instead of
+# the reference entry preview's "next curve however far away" (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY, 2026-11-11). Unity 8 runs: mixed hand-off
+# 0.7 s before the R60 (was 6.5), straight rms 0.10 → 0.03, Trajectory 97.5 → 97.7; hairpin 92.7 → 90.4 and s_loop exits 0.06 → 0.13 m because the
+# LMPC inherits the arc's sideslip through its 3 s heading filter (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT). Re-run once that is fixed.
+control:
+  regime:
+    regime_preview_mode: handoff_horizon

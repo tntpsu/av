@@ -129,6 +129,7 @@ class UnityFramePlant:
     tau_s: float = ACTUATOR_TAU_S
     delay_frames: int = PIPELINE_DELAY_FRAMES
     ref_x_offset_m: float = 0.0                # 2026-11-11: a PERCEPTION error on the trajectory's reference point only (GT fields stay truthful)
+    entry_preview: bool = False               # 2026-11-11: publish the reference entry preview's stand-in (max κ over the horizon: the NEXT curve however far away)
     pos: np.ndarray = field(default_factory=lambda: np.zeros(2))
     theta: float = 0.0                         # CCW heading, world frame
     wheel_rad: float = 0.0                     # signed in Unity's command sense (+ right)
@@ -164,6 +165,9 @@ class UnityFramePlant:
             'curvature_map_abs': abs(kappa_here),
             'curvature_horizon_signed': kappas,
             'curvature_horizon_distances': dists,
+            # 2026-11-11: the reference entry preview's stand-in — the max κ over the horizon (the NEXT curve however far away), which
+            # the legacy regime guard reads (`curve_entry_preview`); the hand-off-horizon guard reads the arrays above instead.
+            'curvature_preview': float(np.max(np.abs(kappas))) if self.entry_preview else None,
             'gt_cross_track_m': d_car_right,
             'gt_cross_track_road_frame_at_car_m': d_car_right,
             'gt_cross_track_at_car_m': centre_at_car_right,
@@ -878,3 +882,54 @@ class TestLaunchHandOff:
         a = run_launch(_blend_partner_cfg('pp_pipeline'), ref_x_offset_m=0.0)
         b = run_launch(_blend_partner_cfg('stanley_law'), ref_x_offset_m=0.0)
         assert np.max(np.abs(a['u'] - b['u'])) < 2e-3 and np.max(np.abs(a['d'] - b['d'])) < 2e-3
+
+
+def run_straight_into_arc(cfg: Optional[dict] = None, straight_m: float = 150.0, kappa: float = 1.0 / 60.0, speed: float = 12.0,
+                          n_frames: int = 400) -> Dict[str, np.ndarray]:
+    """A long straight into a tight arc at speed on the production controller: when does Stanley take over relative to the arc start?
+    (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY, 2026-11-11.) Returns d, u, regime, s (station), t_arc (arc start time), t_switch."""
+    cfg = cfg or _production_cfg()
+    vc = VehicleController(full_config=cfg)
+    vc.longitudinal_controller.max_speed = TRACK_SPEED_LIMIT_MPS
+    plant = UnityFramePlant(Path(kappa, straight_m=straight_m), speed, gain=_plant_gain_for(cfg, None), entry_preview=True)
+    d, u, regime, s_arr = [], [], [], []
+    for _ in range(n_frames):
+        state, ref = plant.observe()
+        out = vc.compute_control(state, ref, return_metadata=True)
+        cmd = float(out['steering'])
+        d.append(ref['gt_cross_track_road_frame_at_car_m']); u.append(cmd); regime.append(int(out.get('regime', -9)))
+        s_arr.append(float(plant.path.nearest(plant.pos)[0]))
+        plant.step(cmd)
+    d, regime, s_arr = np.array(d), np.array(regime), np.array(s_arr)
+    t = np.arange(n_frames) * FRAME_DT
+    sw = np.where((regime[1:] == -1) & (regime[:-1] != -1))[0]
+    return {'d': d, 'u': np.array(u), 'regime': regime, 's': s_arr, 't': t,
+            't_arc': float(t[np.argmax(s_arr >= straight_m)]), 't_switch': float(t[sw[0] + 1]) if len(sw) else float('nan')}
+
+
+def _preview_cfg(mode: str) -> dict:
+    cfg = _production_cfg()
+    cfg['control']['regime']['regime_preview_mode'] = mode
+    return cfg
+
+
+class TestHandoffLead:
+    """T-REGIME-PREVIEW-HANDOFF-TOO-EARLY (2026-11-11): the tight-curve hand-off arms within the hand-off horizon v·1.6 s, not as soon as the
+    next curve is anywhere on the map. 150 m straight into R60 at 12 m/s; the harness's entry-preview stand-in sees the arc from 62 m."""
+
+    def test_legacy_preview_hands_off_as_soon_as_the_arc_is_on_the_horizon(self):
+        r = run_straight_into_arc(_preview_cfg('curve_entry_preview'))
+        assert r['t_arc'] - r['t_switch'] > 3.0, (r['t_arc'], r['t_switch'])            # measured 4.3 s (62 m horizon − hold)
+
+    def test_handoff_horizon_hands_off_just_before_the_arc(self):
+        r = run_straight_into_arc(_preview_cfg('handoff_horizon'))
+        lead = r['t_arc'] - r['t_switch']
+        assert 0.3 <= lead <= 1.6, lead                                                   # measured 0.8 s: 1.6 s horizon − the 15-frame hold
+        assert np.sum((r['regime'] == -1) & (r['s'] < 150.0)) <= 25                       # Stanley on the straight only for the blend tail
+
+    def test_both_arms_enter_and_track_the_arc_on_stanley_alike(self):
+        a = run_straight_into_arc(_preview_cfg('curve_entry_preview')); b = run_straight_into_arc(_preview_cfg('handoff_horizon'))
+        for r in (a, b):
+            assert (r['regime'][r['s'] >= 150.0] == -1).all()                            # every arc frame on Stanley
+        on_arc = lambda r: r['d'][r['s'] >= 160.0]
+        assert abs(np.sqrt(np.mean(on_arc(a) ** 2)) - np.sqrt(np.mean(on_arc(b) ** 2))) < 0.01   # measured 0.160 both

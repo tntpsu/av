@@ -169,9 +169,17 @@ work on a missing `TESTS.md`.
   FROZEN for the window 0.79 m, the previous command replayed 0.64 m, legacy PP 0.50, stanley_law 0.50 — a replayed command cannot see the state
   turning; the partner must be live and read the trusted reference. Unity: highway_3lane launch 0.000 m in both regimes (93.5 → 97.4), every
   two-lane track within scatter, lint 0 FAIL 0 WARN. **Known on mixed:** the regime guard hands LMPC to Stanley 7 s before the R60 arc on the
-  PREVIEW curvature and Stanley oscillates ±0.15–0.2 m at 12 m/s on that straight on every arm (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY). Fields
+  PREVIEW curvature and Stanley oscillates ±0.15–0.2 m at 12 m/s on that straight on every arm (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY — hand-off horizon built, blocked by the LMPC's sideslip-filter memory at arc exits, next bullet). Fields
   `control/regime_blend_partner_cmd` / `_source` / `regime_blend_incoming_cmd`; lint `regime_transition_partner` (WARN), analyze §25 "Regime
   transitions", `tools/regime_transitions.py`. A crossfade partner must be a party to the switch and LIVE (`feedback_time_multiplexed_writers_one_reference`, instance 3).
+- **Regime hand-off horizon (LANDED 2026-11-11 20:10, kill-switched OFF, T-REGIME-PREVIEW-HANDOFF-TOO-EARLY):** `control.regime.regime_preview_mode:
+  curve_entry_preview` (legacy, the base) — the tight-curve guard previews the reference entry preview's curvature, the NEXT curve's κ however
+  far away (mixed: the R60 from 79 m → Stanley drives the 12 m/s straight for 7 s at ±0.15–0.2 m; lint `regime_handoff_lead` WARNs on every mixed
+  file by design). `handoff_horizon` (overlay `config/exp_ab_regime_preview_handoff_horizon.yaml`) previews the max map κ within
+  v·`stanley_handoff_preview_s` (1.6 s = hold + blend + FF preview) — Unity: mixed hand-off 0.7 s before the arc, straight rms 0.03, Trajectory
+  97.7, **but hairpin 92.7 → 90.4 and s_loop's exits 0.06 → 0.13 m**: the LMPC then takes the straights after tight arcs and its 3 s sideslip
+  filter carries the arc's +5° slip ~2° into the straight for ~4 s, so it under-corrects the exit (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT —
+  fix that first, then re-run the overlay). Never route the LMPC onto a tight-arc exit until the heading filter handles the κ step.
 - **Tight-curve lateral (PROMOTED 2026-10-16, option B):** classical Stanley takes PP's slot on map κ ≥ 0.015 at all speeds ≤ 20 m/s
   (`control.regime.stanley_tight_curve_routing`); its law fixes live under `control.lateral.stanley_*` (source-aware
   sign, `radians` units, `gt_path_tangent` heading, `map_horizon` FF with 0.35 s lag-preview, `radians_speed_map` steer-command interface fed by

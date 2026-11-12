@@ -704,6 +704,27 @@ point only) — legacy 1.14 m at 4.5 s, stanley_law 0.000, agreeing perception i
 regime guard uses max(at-car, preview) curvature and the preview reads the R60 arc ~100 m early, so Stanley takes over at 46.4 s on a 12 m/s
 straight and oscillates ±0.15–0.2 m until the arc at 54 s on every arm (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY).
 
+## Regime hand-off horizon — built, not promoted (2026-11-11, T-REGIME-PREVIEW-HANDOFF-TOO-EARLY)
+
+The tight-curve guard (`compute_control` ~6488) feeds the regime selector `max(curvature_map_abs, preview)`. The legacy preview
+(`regime_preview_mode: curve_entry_preview`) is the reference entry preview's curvature — `get_curve_context`'s `max(kappa_abs)` over the track
+profile it is handed, i.e. the NEXT curve's κ however far away (mixed: the R60's 0.0167 from 79 m). Stanley therefore owns every straight that
+precedes a tight arc (s_loop and hairpin: 99 % of the lap) and oscillates on them at speed (at-car rms hairpin 6.4 m/s 0.012, s_loop 9.3 m/s
+0.04, mixed 11.6 m/s 0.10). `handoff_horizon` (`_regime_preview_curvature`) previews the max map κ within d = v·`stanley_handoff_preview_s`
+read from the orchestrator's 50 m / 1 m map horizon (`curvature_horizon_signed` / `_distances`); 1.6 s = stanley_min_hold_frames 15 +
+stanley_blend_frames 10 at the 50 ms camera period + Stanley's 0.35 s FF preview, so the switch completes as the arc begins (harness: legacy
+hands off 4.3 s before the arc, horizon 0.8 s; Unity mixed 6.5 → 0.7 s). Recorded: `control/regime_preview_curvature_abs` /
+`regime_preview_distance_m`; `tools/regime_transitions.py` reports each Stanley window's `lead_s` to the next tight arc and the straight it
+held (`straight_hold_s`, rms); lint `regime_handoff_lead` (WARN > 3 s or rms > 0.05), PhilViz issue / triage / flag `regime_handoff_too_early`.
+**Unity verdict (8 runs):** mixed straight rms 0.10 → 0.03, Trajectory 97.5 → 97.7, arc entry unchanged; highway / hill unchanged; **hairpin
+Trajectory 92.7 → 90.4, s_loop exits 0.06 → 0.09 / 0.13 m** — the LMPC now takes the straight after each tight arc and
+`mpc_heading_error_source: body_minus_slow_slip`'s 3 s filter carries the arc's sideslip (hairpin R15 at 4 m/s: +5–6°, gone within 1 s of
+the exit) into the straight as a 1.5–2.5° heading-state error for ~4 s; the LMPC under-corrects (−0.02…−0.09 vs the live Stanley partner's
+−0.3) and drifts to 0.25 m where Stanley had held 0.10. The base stays `curve_entry_preview`; the overlay
+`config/exp_ab_regime_preview_handoff_horizon.yaml` re-runs once T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT makes the heading state follow a κ step.
+Rule: a hand-off horizon is a TIME at the current speed (not a distance, not "the next curve"), and a hand-off exposes the INCOMING
+controller's state at that point — certify the exit side as carefully as the entry.
+
 ## Longitudinal actuator contract — Unity brake is a deceleration request (2026-11-04, T-ACC-BRAKE-ACTUATOR-SATURATION)
 
 **Contract.** `brakeInput ∈ [0, 1]` from the longitudinal controller is a deceleration request: Unity applies

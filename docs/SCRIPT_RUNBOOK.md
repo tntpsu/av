@@ -488,6 +488,10 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   partner sits more than 0.05 from the outgoing command (a third controller's reference entered the hand-off — legacy `pp_pipeline` arm).
 - **Consumers:** lint `regime_transition_partner` (WARN-class), analyze §25 "Regime transitions", PhilViz issue `regime_transition_injection` /
   triage `regime_blend_partner_mismatch` / layer-health flag — one helper, `transition_windows(f)`.
+- **Hand-off lead (2026-11-11 PM, T-REGIME-PREVIEW-HANDOFF-TOO-EARLY):** every Stanley window also reports `lead_s` (window end → the first tight
+  arc, κ ≥ 0.015 at the car, within that Stanley stretch), `straight_hold_s` and `straight_hold_rms_m` (Stanley on κ < 0.005 before the arc).
+  Lint `regime_handoff_lead` WARNs above 3 s or 0.05 m rms (the legacy guard: mixed 6.5 s, rms 0.10); PhilViz issue / triage / flag
+  `regime_handoff_too_early`.
 
 ### `tools/debug_visualizer/server.py` — Skills + Tracks + Configs + Sites APIs (added 2026-05-02)
 

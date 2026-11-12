@@ -6483,12 +6483,17 @@ class VehicleController:
         _regime_curvature = abs(float(
             lateral_metadata.get('path_curvature_primary_abs', 0.0) or 0.0
         ))
-        # Use max of map-at-car and preview curvature for regime guard —
-        # preview looks ahead ~25m so the guard fires BEFORE entering tight curves
+        # The tight-curve guard reads the map curvature at the car AND a preview — the max map κ within the HAND-OFF horizon
+        # v·stanley_handoff_preview_s (2026-11-11, T-REGIME-PREVIEW-HANDOFF-TOO-EARLY); the legacy preview was the reference entry
+        # preview's curvature, i.e. the NEXT curve's κ however far away.
+        _regime_preview_abs, _regime_preview_d = self._regime_preview_curvature(
+            reference_point, lateral_metadata, float(current_state.get('speed', 0.0)))
         _regime_map_curvature = max(
             abs(float(lateral_metadata.get('curvature_map_abs', 0.0) or 0.0)),
-            abs(float(lateral_metadata.get('curve_phase_preview_curvature_abs', 0.0) or 0.0)),
+            _regime_preview_abs,
         )
+        lateral_metadata['regime_preview_curvature_abs'] = float(_regime_preview_abs)
+        lateral_metadata['regime_preview_distance_m'] = float(_regime_preview_d)
         regime, blend_weight = self._regime_selector.update(
             speed=float(current_state.get('speed', 0.0)),
             curvature_abs=_regime_curvature,
@@ -7317,6 +7322,32 @@ class VehicleController:
                 ld = reference_point.get('reference_lookahead_active', 0.0)
             return float(ld or 0.0)
         return float(reference_point.get('reference_lookahead_active', 0.0) or 0.0)
+
+    def _regime_preview_curvature(self, reference_point: dict, lateral_metadata: dict, speed: float):
+        """The preview term of the tight-curve regime guard (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY, 2026-11-11). Returns (κ_abs, distance_m).
+
+        `control.regime.regime_preview_mode`:
+          handoff_horizon     — max |map κ| within d = max(v, 1)·stanley_handoff_preview_s ahead, read from the orchestrator's map horizon
+                                (`curvature_horizon_signed` / `curvature_horizon_distances`, 50 m at 1 m — the arrays Stanley's FF already
+                                interpolates). d is the distance the hand-off needs (hold + blend + FF preview at this speed), so Stanley
+                                takes over as the arc begins and the LMPC keeps the straight. Without a horizon: the legacy preview.
+          curve_entry_preview — legacy: the reference entry preview's curvature (the NEXT curve's κ however far away: on mixed the R60
+                                from 79 m, Stanley on the 12 m/s straight for 7 s, ±0.15–0.2 m). Bit-exact with the pre-11-11 guard.
+        """
+        legacy = abs(float(lateral_metadata.get('curve_phase_preview_curvature_abs', 0.0) or 0.0))
+        cfg = getattr(getattr(self, '_regime_selector', None), 'config', None)
+        mode = str(getattr(cfg, 'regime_preview_mode', 'curve_entry_preview') or 'curve_entry_preview')
+        if mode != 'handoff_horizon':
+            return legacy, float('nan')
+        t_handoff = float(getattr(cfg, 'stanley_handoff_preview_s', 1.6) or 1.6)
+        d = max(float(speed), 1.0) * t_handoff
+        ks = reference_point.get('curvature_horizon_signed') if reference_point is not None else None
+        ds = reference_point.get('curvature_horizon_distances') if reference_point is not None else None
+        if ks is None or ds is None or len(ks) == 0 or len(ks) != len(ds):
+            return legacy, d
+        ks = np.abs(np.asarray(ks, dtype=float)); ds = np.asarray(ds, dtype=float)
+        m = np.isfinite(ks) & (ds <= d)
+        return (float(np.max(ks[m])) if m.any() else 0.0), d
 
     def _stanley_command(self, current_state: dict, reference_point: dict, lateral_metadata: dict):
         """The Stanley law's command from the GT fields (cross-track at the car, path-tangent heading, map-horizon FF, Unity's

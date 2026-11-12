@@ -96,3 +96,17 @@ def test_regime_blend_partner_fields_round_trip(tmp_path: Path) -> None:
         assert np.isnan(pc[0]) and [round(float(x), 2) for x in pc[1:]] == [-0.06, 0.70]
         assert np.isnan(ic[0]) and [round(float(x), 2) for x in ic[1:]] == [0.12, -0.01]
         assert [x.decode() if isinstance(x, bytes) else str(x) for x in f["control/regime_blend_partner_source"][:]] == ['', 'stanley_law', 'pp_pipeline']
+
+
+def test_regime_preview_fields_round_trip(tmp_path: Path) -> None:
+    """T-REGIME-PREVIEW-HANDOFF-TOO-EARLY (2026-11-11): control/regime_preview_curvature_abs, regime_preview_distance_m."""
+    import numpy as np
+    rec = DataRecorder(str(tmp_path), recording_name="preview_fields")
+    for i, (k, d) in enumerate(((None, None), (0.0, 19.2), (0.0167, 15.4))):
+        cc = ControlCommand(timestamp=float(i), steering=0.0, throttle=0.0, brake=0.0, regime_preview_curvature_abs=k, regime_preview_distance_m=d)
+        rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, control_command=cc))
+    rec.close()
+    with h5py.File(rec.output_file, "r") as f:
+        k = f["control/regime_preview_curvature_abs"][:]; d = f["control/regime_preview_distance_m"][:]
+        assert np.isnan(k[0]) and np.isnan(d[0])
+        assert [round(float(x), 4) for x in k[1:]] == [0.0, 0.0167] and [round(float(x), 1) for x in d[1:]] == [19.2, 15.4]
