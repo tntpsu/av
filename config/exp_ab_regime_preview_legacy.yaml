@@ -1,0 +1,6 @@
+# Kill-switch overlay — the tight-curve regime guard reads the reference ENTRY preview's curvature (the NEXT curve's κ however far away), the
+# pre-2026-11-12 behaviour: on mixed_radius Stanley takes over 79 m before the R60 arc and oscillates ±0.15–0.2 m on the 12 m/s straight.
+# T-REGIME-PREVIEW-HANDOFF-TOO-EARLY (PROMOTED 2026-11-12 with the κ-scheduled heading state).
+control:
+  regime:
+    regime_preview_mode: curve_entry_preview

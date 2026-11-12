@@ -704,7 +704,7 @@ point only) — legacy 1.14 m at 4.5 s, stanley_law 0.000, agreeing perception i
 regime guard uses max(at-car, preview) curvature and the preview reads the R60 arc ~100 m early, so Stanley takes over at 46.4 s on a 12 m/s
 straight and oscillates ±0.15–0.2 m until the arc at 54 s on every arm (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY).
 
-## Regime hand-off horizon — built, not promoted (2026-11-11, T-REGIME-PREVIEW-HANDOFF-TOO-EARLY)
+## Regime hand-off horizon (2026-11-11, PROMOTED 2026-11-12 with the κ-scheduled heading state, T-REGIME-PREVIEW-HANDOFF-TOO-EARLY)
 
 The tight-curve guard (`compute_control` ~6488) feeds the regime selector `max(curvature_map_abs, preview)`. The legacy preview
 (`regime_preview_mode: curve_entry_preview`) is the reference entry preview's curvature — `get_curve_context`'s `max(kappa_abs)` over the track
@@ -720,17 +720,20 @@ held (`straight_hold_s`, rms); lint `regime_handoff_lead` (WARN > 3 s or rms > 0
 Trajectory 92.7 → 90.4, s_loop exits 0.06 → 0.09 / 0.13 m** — the LMPC now takes the straight after each tight arc and
 `mpc_heading_error_source: body_minus_slow_slip`'s 3 s filter carries the arc's sideslip (hairpin R15 at 4 m/s: +5–6°, gone within 1 s of
 the exit) into the straight as a 1.5–2.5° heading-state error for ~4 s; the LMPC under-corrects (−0.02…−0.09 vs the live Stanley partner's
-−0.3) and drifts to 0.25 m where Stanley had held 0.10. The base stays `curve_entry_preview`; the overlay
-`config/exp_ab_regime_preview_handoff_horizon.yaml` re-runs once T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT makes the heading state follow a κ step.
+−0.3) and drifts to 0.25 m where Stanley had held 0.10. **PROMOTED 2026-11-12 14:10** once the κ-scheduled heading state (next paragraph) removed the exit memory: hairpin 93.4 ×2 (its 120 m straight 0.098 → 0.02 m
+rms), s_loop 96.5 ×2, mixed 97.9 with Stanley taking over 0.6 s before the R60 and the straight 0.10 → 0.05 m rms. `curve_entry_preview` = kill-switch
+(`config/exp_ab_regime_preview_legacy.yaml`).
 Rule: a hand-off horizon is a TIME at the current speed (not a distance, not "the next curve"), and a hand-off exposes the INCOMING
 controller's state at that point — certify the exit side as carefully as the entry.
-**The fix for the exit (2026-11-11 21:40, T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT, kill-switched until the 11-12 Unity gate):** the heading
+**The fix for the exit (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT, PROMOTED 2026-11-12 14:10 — `mpc_heading_slip_steady_model: kappa_scheduled`, `none` = kill-switch `config/exp_ab_heading_slip_legacy.yaml`):** the heading
 state becomes body − w·(β_ss + LP(β − β_ss)) with β_ss = κ_GT·(a − b·v²), the bicycle steady sideslip identified on ten settled arcs of the
 11-11 recordings (a 1.647 m, b 0.02034 s², rms 0.22°, sign change at 9.0 m/s; `tools/lmpc_heading_slip_model.py`). The steady part follows a κ
 step at once, only the deviation keeps the 3 s filter (the fast part — the yaw lead — unchanged: corr(fast, ė) mixed +0.61 → +0.62, hill
 +0.88 → +0.86). Replay: hairpin exit 2.84° → 0.44°, s_loop 0.45/0.80 → 0.03/0.11°, promoted arcs within 0.06°. Re-seeding the filter on the
 step reads 2.43° (the slip has not moved yet on that frame). Recorded `control/mpc_heading_state_rad` / `_slip_steady_rad` / `_slip_lp_rad`;
 `lmpc_plant_gain.arc_exit_state_errors` + lint `lmpc_heading_source` (WARN > 1° in the 3 s after an LMPC-driven exit).
+Unity 11-12 (13 runs, both regimes): the promoted arcs held (hill −0.013…−0.016, mixed +0.003, sweeping −0.003, highway 0.000; Control 100, no
+GROWING), the recorded exit state on hairpin 0.40° (legacy control 2.90°), s_loop exits 0.02 / 0.12°.
 
 ## Longitudinal actuator contract — Unity brake is a deceleration request (2026-11-04, T-ACC-BRAKE-ACTUATOR-SATURATION)
 

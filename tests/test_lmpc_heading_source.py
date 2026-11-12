@@ -191,3 +191,12 @@ class TestSteadySlipModel:
         ns = _ns("kappa_scheduled")
         out = float(_OWNER._lmpc_heading_error_rad(ns, {"headingDeltaDeg": 1.0, "courseDeltaDeg": 0.5, "groundTruthPathCurvature": 0.01, "unityTime": 3.0}, 10.0))
         assert ns._lmpc_heading_state_rad == pytest.approx(out) and np.isfinite(ns._lmpc_slip_lp_rad)
+
+    def test_production_yaml_selects_the_kappa_scheduled_model_and_the_overlay_flips_it(self):
+        """PROMOTED 2026-11-12 (Unity 13 runs both regimes: promoted arcs held, hairpin exit 0.40°)."""
+        import yaml
+        from tests.test_lateral_sign_contract import _production_cfg
+        mpc = _production_cfg()['trajectory']['mpc']
+        assert mpc['mpc_heading_slip_steady_model'] == 'kappa_scheduled'
+        assert mpc['mpc_heading_slip_steady_a_m'] == pytest.approx(A_M) and mpc['mpc_heading_slip_steady_b_s2'] == pytest.approx(B_S2)
+        assert yaml.safe_load(open('config/exp_ab_heading_slip_legacy.yaml'))['trajectory']['mpc']['mpc_heading_slip_steady_model'] == 'none'

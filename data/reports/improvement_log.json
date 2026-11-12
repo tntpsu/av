@@ -1089,5 +1089,39 @@
     "prevention": "A crossfade partner must be a party to the switch AND live (recorded per frame, linted: regime_transition_partner); a held / replayed command doubled a mid-correction hand-off overshoot on the harness. On any new road / sensor condition, run tools/regime_transitions.py on the first recording. feedback_time_multiplexed_writers_one_reference instance 3.",
     "detection_method": "first three-lane drive (recording 125107) + frame-level fit of the blend formula; harness run_launch reproduced 1.14 m",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-12",
+    "commit_summary": "Tight-curve regime guard previews the map curvature within the hand-off horizon v·1.6 s (regime_preview_mode handoff_horizon) instead of the next curve however far away",
+    "issue": "Stanley took over 79 m (6.5 s) before mixed's R60 arc and oscillated ±0.15–0.2 m on the 12 m/s straight; s_loop / hairpin were Stanley 99 % of the lap (straight rms 0.04 at 9.3 m/s).",
+    "deduction_eliminated": "mixed Trajectory RMSE 2.6 → 2.1 (97.4 → 97.9), Control Straight Sign Mismatch 1–2 → 0; hairpin 92.7 → 93.4, s_loop 96.2 → 96.5",
+    "tracks_affected": [
+      "mixed_radius",
+      "s_loop",
+      "hairpin_15"
+    ],
+    "root_cause": "The guard's preview term was the reference ENTRY preview's curvature (get_curve_context max over the track profile) — unlimited distance; the comment said '~25 m'.",
+    "process_stage": "design",
+    "process_sub": "design/proxy-approximation",
+    "prevention": "A hand-off horizon is a TIME at the current speed derived from the hand-off's own constants (hold + blend + lag); lint regime_handoff_lead WARNs on a hand-off > 3 s before the arc. Certify the exit side of a hand-off like the entry (the first A/B failed on the incoming controller's state).",
+    "detection_method": "tools/regime_transitions.py per-window trace after the crossfade-partner fix exposed the straight-line Stanley oscillation",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-12",
+    "commit_summary": "LMPC heading state subtracts a κ-scheduled steady sideslip β_ss = κ·(a − b·v²) at once and low-passes only the deviation (mpc_heading_slip_steady_model kappa_scheduled)",
+    "issue": "The 3 s low-pass of the whole sideslip remembered a tight arc's +5° slip for ~4 s after the exit (hairpin: state 1.5–2.5° off), so the LMPC under-corrected the exit and drifted 0.25 m when it owned the straight.",
+    "deduction_eliminated": "hairpin Trajectory 90.4 → 93.4 on the hand-off-horizon arm (exit straight 0.098 → 0.02 m rms); s_loop exits 0.13 → 0.07 m",
+    "tracks_affected": [
+      "hairpin_15",
+      "s_loop",
+      "mixed_radius"
+    ],
+    "root_cause": "The heading filter had no model of the slip's steady part changing with κ; the bicycle form fits ten arcs to 0.22° (a 1.647 m, b 0.02034 s², sign change 9.0 m/s). Re-seeding on the κ step does not work (the slip has not moved yet on that frame).",
+    "process_stage": "design",
+    "process_sub": "design/missing-physics",
+    "prevention": "A low-pass of a measurement that steps with the road is a model gap: model the steady part from the road and filter only the deviation. Lint lmpc_heading_source now checks the heading state against the body heading in the 3 s after an LMPC-driven arc exit. feedback_verify_metric_frame_before_tuning instance 20.",
+    "detection_method": "frame trace of mpc_e_heading vs heading_delta after the hand-off horizon exposed the exit; offline replay of three filter candidates",
+    "detection_delay_iterations": 0
   }
 ]

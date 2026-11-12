@@ -47,11 +47,11 @@ class TestHandoffHorizon:
         k, d = vc._regime_preview_curvature({}, {'curve_phase_preview_curvature_abs': 0.0167}, speed=12.0)
         assert k == 0.0167 and d == pytest.approx(19.2)
 
-    def test_production_yaml_keeps_the_legacy_preview_and_the_overlay_selects_the_horizon(self):
-        """NOT PROMOTED 2026-11-11: the horizon fixes mixed's straight but hands hairpin / s_loop exits to the LMPC while its sideslip filter
-        still carries the arc's slip (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT). Base = legacy until that is fixed."""
+    def test_production_yaml_selects_the_handoff_horizon_and_the_overlay_flips_it(self):
+        """PROMOTED 2026-11-12 with the κ-scheduled heading state (hairpin 93.4 / s_loop 96.5 / mixed 97.9 Trajectory); the overlay is the legacy
+        entry-preview kill-switch."""
         import yaml
         reg = _production_cfg()['control']['regime']
-        assert reg['regime_preview_mode'] == 'curve_entry_preview' and reg['stanley_handoff_preview_s'] == pytest.approx(1.6)
-        ov = yaml.safe_load(open('config/exp_ab_regime_preview_handoff_horizon.yaml'))
-        assert ov['control']['regime']['regime_preview_mode'] == 'handoff_horizon'
+        assert reg['regime_preview_mode'] == 'handoff_horizon' and reg['stanley_handoff_preview_s'] == pytest.approx(1.6)
+        ov = yaml.safe_load(open('config/exp_ab_regime_preview_legacy.yaml'))
+        assert ov['control']['regime']['regime_preview_mode'] == 'curve_entry_preview'

@@ -1,0 +1,6 @@
+# Kill-switch overlay — the LMPC's heading state low-passes the WHOLE sideslip (the 2026-11-10 promoted form) instead of subtracting the
+# κ-scheduled steady sideslip β_ss = κ·(a − b·v²) first (PROMOTED 2026-11-12, T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT). On this arm the state
+# remembers a tight arc's slip for ~4 s after the exit (hairpin: 2.9° off, 0.25 m drift when the LMPC drives the straight).
+trajectory:
+  mpc:
+    mpc_heading_slip_steady_model: none

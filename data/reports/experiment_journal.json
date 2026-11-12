@@ -1816,7 +1816,7 @@
     "iterations_spent": 1,
     "files_changed": "['control/pid_controller.py (_regime_preview_curvature)', 'control/regime_selector.py', 'config/av_stack_config.yaml', 'config/exp_ab_regime_preview_handoff_horizon.yaml', 'data/formats/data_format.py', 'data/recorder.py', 'av_stack/orchestrator.py', 'tools/regime_transitions.py', 'tools/debug_visualizer/backend/{invariant_lint,issue_detector,triage_engine,layer_health}.py', 'tests/test_regime_preview_horizon.py', 'tests/test_lateral_sign_contract.py']",
     "superseded_by": null,
-    "resolved_by": null
+    "resolved_by": "#81 (2026-11-12): promoted together with the κ-scheduled heading state — hairpin 93.4, s_loop 96.5, mixed 97.9"
   },
   {
     "date": "2026-11-11",
@@ -1825,10 +1825,10 @@
     "approach": "β_ss = κ_GT·(a − b·v²) identified on ten settled arcs (a 1.647 m, b 0.02034 s², rms 0.22°); the heading state subtracts it at once and low-passes only the deviation (τ unchanged). mpc_heading_slip_steady_model kappa_scheduled | none (legacy). Replay tool, recorded state, arc-exit lint clause, PhilViz consumers, +15 tests.",
     "fix_level": "ARCHITECTURE (missing physics in the heading state; kill-switched)",
     "hypothesis": "Exit heading-state error < 1° (replay 0.44°) → hairpin 120 m straight rms ≤ 0.03 and Trajectory ≥ 92.7, s_loop exits ≤ 0.07 m on the horizon arm; promoted arcs ±0.01 m on the base.",
-    "outcome": "CODE LANDED kill-switched (none) 2026-11-11 21:40; Unity gate 2026-11-12 (13 runs, both cadence regimes on hill / mixed).",
-    "outcome_status": "OPEN",
+    "outcome": "PROMOTED 2026-11-12 14:10 together with the hand-off horizon. Unity 2026-11-12 (13 runs, same player, hill / mixed in both cadence regimes). Heading model on the base: hill 99.69 ×3 (arcs −0.016 / −0.013 asleep, −0.013 / −0.013 awake; promoted −0.006…−0.012; rms 0.005–0.013), mixed 99.47 / 99.46 (R200 +0.003 / +0.002, Trajectory 97.7), sweeping 99.88 (−0.003), highway 99.95 (0.000), Control 100 everywhere, no GROWING, lint 0 FAIL 0 WARN. Heading model + hand-off horizon: hairpin 97.80 ×2, Trajectory 93.4 ×2 (floor 92.7; horizon alone 90.4; legacy 92.6–93.1), the 120 m straight 0.022 / 0.019 m rms (0.098 before), recorded exit state 0.40 / 0.38° (control 2.90°), hand-offs 0.4–0.5 s before each arc; s_loop 97.93 ×2, Trajectory 96.5 ×2, exits ≤ 0.068 m, exit state 0.02 / 0.12°; mixed 99.52, Trajectory 97.9, the post-R200 straight 0.053 m rms (legacy 0.099, horizon-only 0.076–0.080, heading-only 0.088), hand-off 0.6 s before the R60. Legacy-heading control on the horizon: hairpin 97.62 / 92.6, straight 0.099, exit 2.90° (lint lmpc_heading_source WARN). Both arms PROMOTED 14:10.",
+    "outcome_status": "SUCCESS",
     "metric_before": "hairpin exit state error 2.84° (replay), 1.57° (recorded QP input); hairpin Traj 90.4 on the horizon arm",
-    "metric_after": null,
+    "metric_after": "hairpin exit state 0.40° recorded (control 2.90°); hairpin Traj 93.4 on the horizon arm (was 90.4), s_loop 96.5, mixed 97.9; promoted arcs ±0.005",
     "root_cause_of_failure": null,
     "root_cause_detail": "The slow-sideslip low-pass had no model of the slip's steady part changing with κ; re-seeding on the κ step does not help (2.43°) because the slip is still the arc's on that frame.",
     "iterations_spent": 1,

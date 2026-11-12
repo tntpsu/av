@@ -1,6 +1,0 @@
-# A/B overlay — the LMPC's heading state subtracts a κ-scheduled steady sideslip β_ss = κ·(a − b·v²) (bicycle form, identified on this player)
-# and low-passes only the deviation (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT, 2026-11-11). Offline: hairpin exit heading-state error 2.84° → 0.44°.
-# Stack with config/exp_ab_regime_preview_handoff_horizon.yaml for the hand-off-horizon gate (hairpin / s_loop exits).
-trajectory:
-  mpc:
-    mpc_heading_slip_steady_model: kappa_scheduled

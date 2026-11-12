@@ -487,15 +487,14 @@ control:
     # behaviour whenever perception agreed with GT, harness hand-off 0.50 m both; a frozen hold 0.79 / the previous command 0.64 were
     # rejected: a replayed command cannot see the state turning); the inter-frame writer applies the same blend; `pp_pipeline` = legacy.
     transition_blend_partner: stanley_law   # stanley_law | pp_pipeline (kill-switch, overlay config/exp_ab_blend_partner_pp.yaml)
-    # Hand-off horizon (2026-11-11, T-REGIME-PREVIEW-HANDOFF-TOO-EARLY — LANDED, NOT PROMOTED): the tight-curve guard reads the reference
-    # ENTRY preview's curvature — the NEXT curve's κ however far away (mixed: the R60 from 79 m, so Stanley drives the 80 m straight at 12 m/s
-    # for 7 s and oscillates ±0.15–0.2 m there on every run). `handoff_horizon` previews the max map curvature within v·stanley_handoff_preview_s
-    # ahead (hold 15 + blend 10 frames at 50 ms + Stanley's 0.35 s FF preview = 1.6 s; 19 m at 12 m/s): Unity 8 runs — mixed hand-off 0.7 s
-    # before the arc, straight rms 0.10 → 0.03, Trajectory 97.5 → 97.7, BUT hairpin 92.7 → 90.4 and s_loop's exits 0.06 → 0.13 m: the LMPC
-    # now takes the straights after each tight arc and its slow-sideslip heading filter (τ 3 s) carries the arc's +5° slip ~2° into the
-    # straight for ~4 s, so it under-corrects the exit (0.25 m at 4 m/s) where Stanley held 0.10 (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT).
-    # Base stays `curve_entry_preview` until that is fixed; overlay config/exp_ab_regime_preview_handoff_horizon.yaml = the A/B arm.
-    regime_preview_mode: curve_entry_preview   # curve_entry_preview (legacy) | handoff_horizon
+    # Hand-off horizon (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY, PROMOTED 2026-11-12 14:10): the tight-curve guard used to read the reference ENTRY
+    # preview's curvature — the NEXT curve's κ however far away (mixed: the R60 from 79 m, so Stanley drove the 80 m straight at 12 m/s for 7 s
+    # and oscillated ±0.15–0.2 m there on every run). `handoff_horizon` previews the max map curvature within v·stanley_handoff_preview_s ahead
+    # (hold 15 + blend 10 frames at 50 ms + Stanley's 0.35 s FF preview = 1.6 s; 19 m at 12 m/s): Stanley takes over 0.4–0.7 s before every tight
+    # arc and the LMPC keeps the straights. Needed the κ-scheduled heading state above first (11-11: the LMPC inherited a tight arc's sideslip
+    # through its filter — hairpin 92.7 → 90.4); with it, Unity 11-12: hairpin 93.4 / s_loop 96.5 / mixed 97.9 Trajectory (legacy 92.7 / 96.2–96.5 /
+    # 97.4), mixed's straight 0.10 → 0.03–0.05 m rms. `curve_entry_preview` = kill-switch (overlay config/exp_ab_regime_preview_legacy.yaml).
+    regime_preview_mode: handoff_horizon   # handoff_horizon | curve_entry_preview (legacy)
     stanley_handoff_preview_s: 1.6
     # LMPC → NMPC upshift thresholds (Step 5)
     lmpc_max_speed_mps: 20.0           # above this + upshift_hysteresis → NONLINEAR_MPC
@@ -1107,8 +1106,10 @@ trajectory:
     # of the 2026-11-11 recordings: a 1.647 m, b 0.02034 s², sign change at 9.0 m/s, rms 0.22°; tools/lmpc_heading_slip_model.py re-identifies
     # after any tyre / mass change) moves the state at once on a κ step and only the DEVIATION is low-passed (τ unchanged: the fast part is the
     # loop's yaw lead). Offline replay: hairpin exit error 2.84° → 0.44°, s_loop 0.45/0.80 → 0.03/0.11°, mixed / hill arcs within 0.06°.
-    # `none` = legacy (the promoted 11-10 state), the base until the daytime Unity gate (overlay config/exp_ab_heading_slip_kappa_scheduled.yaml).
-    mpc_heading_slip_steady_model: none   # none | kappa_scheduled
+    # PROMOTED 2026-11-12 14:10 (Unity 13 runs, both regimes): hill arcs −0.013…−0.016 (promoted −0.006…−0.012), mixed +0.003, sweeping −0.003,
+    # highway 0.000, Control 100, no GROWING; stacked with the hand-off horizon: hairpin exit state 0.40°, its 120 m straight 0.098 → 0.02 m rms,
+    # Trajectory 90.4 → 93.4; s_loop exits ≤ 0.07, Trajectory 96.5. `none` = kill-switch (overlay config/exp_ab_heading_slip_legacy.yaml).
+    mpc_heading_slip_steady_model: kappa_scheduled   # kappa_scheduled | none (legacy)
     mpc_heading_slip_steady_a_m: 1.647
     mpc_heading_slip_steady_b_s2: 0.02034
     mpc_actuator_q_lat: 0.0                # 0 = use q_lat; 4.0 restored the kinematic static response in replay but left the lane on the R200 reproducer (2026-10-11)

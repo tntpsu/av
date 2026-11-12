@@ -147,11 +147,12 @@ work on a missing `TESTS.md`.
   (overlay `config/exp_ab_lmpc_heading_body.yaml`); Stanley and the scorer keep the body heading. Read analyze §26 "LMPC heading state" / lint
   `lmpc_heading_source` (`travel_minus_road_deg` = the GT tangent's own bias, `body_slip_deg`, `qp_heading_minus_course_deg`) before attributing an arc
   offset to a weight. The filed "lane-station" hypothesis (T-GT-ROAD-HEADING-LANE-STATION) was refuted by that measurement (travel − road −0.002°).
-  **Steady-sideslip model (LANDED 2026-11-11 21:40, kill-switched `mpc_heading_slip_steady_model: none`; Unity gate 11-12):** the low-pass alone
+  **Steady-sideslip model (PROMOTED 2026-11-12 14:10, `mpc_heading_slip_steady_model: kappa_scheduled`; `none` = kill-switch, overlay `config/exp_ab_heading_slip_legacy.yaml`):** the low-pass alone
   has a 3 s memory of a tight arc's steady slip (hairpin R15 at 4 m/s +5–6°, gone within 1 s of the exit → the state 1.5–2.5° off for ~4 s, the
   LMPC under-corrects the exit, 0.25 m). `kappa_scheduled` subtracts β_ss = κ_GT·(1.647 − 0.02034·v²) at once (the bicycle form identified on ten
   arcs, rms 0.22°, sign change 9.0 m/s; `tools/lmpc_heading_slip_model.py` re-identifies) and low-passes only the deviation — offline the hairpin
-  exit 2.84° → 0.44°, promoted arcs and the yaw lead untouched. Lint `lmpc_heading_source` WARNs on an exit error > 1°. Never lower τ for this.
+  exit 2.84° → 0.44°; Unity 11-12: hill arcs −0.013…−0.016 / mixed +0.003 / sweeping −0.003 (promoted numbers held, both regimes), hairpin exit state
+  0.40° recorded, its straight 0.098 → 0.02 m. Lint `lmpc_heading_source` WARNs on an exit error > 1°. Never lower τ for this.
 - **Lane model (PROMOTED 2026-11-11 13:30, T-CAP-MULTILANE-HIGHWAY Phases 1–2 + Phase G):** `trajectory.lane_reference_source: lane_model` —
   `av_stack/lane_model.py` (road-frame offset − centre offset of the TARGET lane, ONE orchestrator helper for both LMPC writers); `unity_selected` =
   kill-switch (overlay `config/exp_ab_lane_reference_unity_selected.yaml`). Unity identity A/B 11 runs on the rebuilt player: lint
@@ -174,17 +175,18 @@ work on a missing `TESTS.md`.
   FROZEN for the window 0.79 m, the previous command replayed 0.64 m, legacy PP 0.50, stanley_law 0.50 — a replayed command cannot see the state
   turning; the partner must be live and read the trusted reference. Unity: highway_3lane launch 0.000 m in both regimes (93.5 → 97.4), every
   two-lane track within scatter, lint 0 FAIL 0 WARN. **Known on mixed:** the regime guard hands LMPC to Stanley 7 s before the R60 arc on the
-  PREVIEW curvature and Stanley oscillates ±0.15–0.2 m at 12 m/s on that straight on every arm (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY — hand-off horizon built, blocked by the LMPC's sideslip-filter memory at arc exits, next bullet). Fields
+  PREVIEW curvature and Stanley oscillates ±0.15–0.2 m at 12 m/s on that straight on every arm (T-REGIME-PREVIEW-HANDOFF-TOO-EARLY — resolved 11-12 by the hand-off horizon + the κ-scheduled heading state, next bullets). Fields
   `control/regime_blend_partner_cmd` / `_source` / `regime_blend_incoming_cmd`; lint `regime_transition_partner` (WARN), analyze §25 "Regime
   transitions", `tools/regime_transitions.py`. A crossfade partner must be a party to the switch and LIVE (`feedback_time_multiplexed_writers_one_reference`, instance 3).
-- **Regime hand-off horizon (LANDED 2026-11-11 20:10, kill-switched OFF, T-REGIME-PREVIEW-HANDOFF-TOO-EARLY):** `control.regime.regime_preview_mode:
-  curve_entry_preview` (legacy, the base) — the tight-curve guard previews the reference entry preview's curvature, the NEXT curve's κ however
-  far away (mixed: the R60 from 79 m → Stanley drives the 12 m/s straight for 7 s at ±0.15–0.2 m; lint `regime_handoff_lead` WARNs on every mixed
-  file by design). `handoff_horizon` (overlay `config/exp_ab_regime_preview_handoff_horizon.yaml`) previews the max map κ within
-  v·`stanley_handoff_preview_s` (1.6 s = hold + blend + FF preview) — Unity: mixed hand-off 0.7 s before the arc, straight rms 0.03, Trajectory
-  97.7, **but hairpin 92.7 → 90.4 and s_loop's exits 0.06 → 0.13 m**: the LMPC then takes the straights after tight arcs and its 3 s sideslip
-  filter carries the arc's +5° slip ~2° into the straight for ~4 s, so it under-corrects the exit (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT —
-  fix that first, then re-run the overlay). Never route the LMPC onto a tight-arc exit until the heading filter handles the κ step.
+- **Regime hand-off horizon (PROMOTED 2026-11-12 14:10, T-REGIME-PREVIEW-HANDOFF-TOO-EARLY):** `control.regime.regime_preview_mode: handoff_horizon` —
+  the tight-curve guard previews the max map κ within v·`stanley_handoff_preview_s` (1.6 s = hold 15 + blend 10 frames at 50 ms + Stanley's 0.35 s
+  FF preview) from the 50 m map horizon, so Stanley takes over 0.4–0.7 s before every tight arc and the LMPC keeps the straights. Legacy
+  `curve_entry_preview` (kill-switch, overlay `config/exp_ab_regime_preview_legacy.yaml`) previewed the reference entry preview's curvature — the
+  NEXT curve's κ however far away (mixed: the R60 from 79 m, Stanley on the 12 m/s straight for 7 s at ±0.15–0.2 m; s_loop / hairpin Stanley 99 %
+  of the lap). Its first Unity A/B (11-11) failed on hairpin (92.7 → 90.4) because the LMPC then inherited a tight arc's sideslip through its
+  heading filter; with the κ-scheduled heading state (previous bullet) the 11-12 gate read hairpin 93.4, s_loop 96.5, mixed 97.9 (legacy 92.7 /
+  96.2–96.5 / 97.4), mixed's straight 0.10 → 0.05 m rms. Lint `regime_handoff_lead` WARNs on a hand-off > 3 s before the arc. A hand-off horizon
+  is a TIME at the current speed, and a hand-off exposes the INCOMING controller's state — certify the exit side like the entry.
 - **Tight-curve lateral (PROMOTED 2026-10-16, option B):** classical Stanley takes PP's slot on map κ ≥ 0.015 at all speeds ≤ 20 m/s
   (`control.regime.stanley_tight_curve_routing`); its law fixes live under `control.lateral.stanley_*` (source-aware
   sign, `radians` units, `gt_path_tangent` heading, `map_horizon` FF with 0.35 s lag-preview, `radians_speed_map` steer-command interface fed by
