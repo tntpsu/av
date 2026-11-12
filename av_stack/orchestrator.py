@@ -9827,6 +9827,21 @@ class AVStack:
         )
         # The scorer's at-car truth (+right); the lane-line fields above are a LOOKAHEAD quantity.
         gt_at_car_cross_track = _first_present(['groundTruthSelectedLaneCrossTrackRoadFrameAtCar'])
+        # T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): during a commanded lane change Unity's selected lane IS the target lane, so its
+        # cross-track and lane lines put the car one lane width 'out of lane' at the commit — the first Unity gate run latched this e-stop
+        # 0.9 s after the commit. The lane the car should be in is the commanded PATH: test the car vs the lane reference the controller
+        # was steered to (car − y_path, +right) and the lines ∓ half-width around it, exactly as the scorer's lane-change substitution does.
+        if getattr(self, '_lane_reference_source_used', '') == 'lane_change_profile':
+            _e_path = float(getattr(self, '_lane_reference_cross_track_used', float('nan')))
+            if np.isfinite(_e_path):
+                gt_at_car_cross_track = _e_path
+                if gt_left_lane_line_x is not None and gt_right_lane_line_x is not None:
+                    try:
+                        _w_lines = float(gt_right_lane_line_x) - float(gt_left_lane_line_x)
+                        gt_left_lane_line_x = -_e_path - _w_lines / 2.0
+                        gt_right_lane_line_x = -_e_path + _w_lines / 2.0
+                    except (TypeError, ValueError):
+                        pass
         gt_estop_details = {}
         gt_boundary_offroad_left = False
         gt_boundary_offroad_right = False

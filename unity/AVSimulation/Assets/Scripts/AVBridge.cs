@@ -2927,7 +2927,12 @@ private float? lastCarT = null;
     )
     {
         state.radar_fwd_candidate_present = 1.0f;
-        // Phase 3 (2026-11-12): the candidate's lane index and road speed on EVERY path (the Phase 1 lane index was set only on the
+        state.radar_fwd_target_same_lane_confidence = -1.0f;
+        state.radar_fwd_target_lane_offset_m = 0.0f;
+        state.radar_fwd_target_arc_distance_m = 0.0f;
+        state.radar_fwd_target_lane_index = -1;
+        state.radar_fwd_target_speed_mps = 0.0f;
+        // Phase 3 (2026-11-12): the candidate's lane index and road speed on EVERY path, AFTER the reset above (the first build set them before it and the reset won; the Phase 1 lane index was set only on the
         // fallback branch below, so it read −1 whenever the GT road-frame metrics were valid — i.e. always).
         TrackWaypointFollower candidateFollower = leadVehicle != null ? leadVehicle.GetComponent<TrackWaypointFollower>() : null;
         if (candidateFollower != null)
@@ -2935,11 +2940,6 @@ private float? lastCarT = null;
             state.radar_fwd_target_lane_index = candidateFollower.laneIndex;
             state.radar_fwd_target_speed_mps = candidateFollower.CurrentSpeed;
         }
-        state.radar_fwd_target_same_lane_confidence = -1.0f;
-        state.radar_fwd_target_lane_offset_m = 0.0f;
-        state.radar_fwd_target_arc_distance_m = 0.0f;
-        state.radar_fwd_target_lane_index = -1;
-        state.radar_fwd_target_speed_mps = 0.0f;
 
         Vector3 toLead = leadWorldPos - carTx.position;
         if (toLead.sqrMagnitude > 1e-6f)

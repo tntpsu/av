@@ -26,3 +26,4 @@ acc:
 behavior:
   lane_change:
     enabled: true
+    min_speed_ratio: 0.5

@@ -1,5 +1,5 @@
 # L2 — Pass a slow lead by changing lane (highway_3lane, T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12)
-# One traffic actor in the ego's lane (lane 2, the right lane of three), same direction, 10 m/s against the ego's 15 m/s
+# One traffic actor in the ego's lane (lane 2, the right lane of three), same direction, 10 m/s against the ego's 15 m/s, starting 120 m ahead
 # free-flow target (config/acc_highway.yaml). The ego engages ACC behind it; MOBIL's incentive (a_IDM free at v0 − a_IDM following
 # = +1.5 m/s² on the H7 geometry, Phase 0) exceeds Δa_th, the middle lane (1) is free, the road permits changes
 # (`lane_change_permitted: true`), so the behaviour layer commits ONE change 2 → 1 along a minimum-jerk reference path whose
@@ -78,7 +78,8 @@ segments:
 
 lead_vehicle:
   enabled: true
-  start_distance_m: 30.0
+  start_distance_m: 120.0   # far enough that the ego reaches cruise (15 m/s) before the IDM interaction with the 10 m/s lead grows — the first gate run (30 m)
+                            # committed at 9.3 s, inside the LaneCompliance scorer's 10 s start-up exclusion; at 120 m MOBIL decides at ~16–18 s while closing at 5 m/s
   lane: 2            # the ego's lane (right lane of three); lanes 0 / 1 are free
   speed_profile:
     type: constant

@@ -1469,6 +1469,7 @@ behavior:
     min_dwell_s: 5.0                # no new change this long after one completes
     max_duration_s: 6.0             # a change whose budget-derived duration exceeds this is infeasible here (= scorer LANE_CHANGE_T_MAX_S)
     abort_progress_max: 0.5         # an unsafe change is reversed while the reference is still on the origin side of the divider
+    min_speed_ratio: 0.5            # commit only at v ≥ 0.5·v0: below it the IDM's free term is saturated (a_free ≈ a_max) and the incentive is a launch transient (Unity 11-12: a 0.34 commit at 4.5 m/s)
 
 # ── Experiments (never on in production; overlays config/exp_*.yaml switch them on) ─────────────────
 experiment:

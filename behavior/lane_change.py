@@ -31,9 +31,10 @@ from av_stack.lane_model import lane_center_offset
 from control.acc_controller import ACCParams, idm_acceleration
 
 FREE_GAP_M = 1.0e6
+IN_LANE_FRACTION = 0.58   # minimum-jerk progress at which the remaining offset is 0.9 m of 3.6 (10τ³ − 15τ⁴ + 6τ⁵ = 0.75): the scorer's in-lane point
 STATES = ("keep", "prepare", "changing", "abort", "cooldown")
 REASONS = ("disabled", "not_permitted", "no_candidate_lane", "no_incentive", "unsafe_follower", "unsafe_leader", "infeasible_budget",
-           "regime_not_lmpc", "confirming", "committed", "changing", "committed_past_abort_point", "aborted_follower", "aborted_leader",
+           "regime_not_lmpc", "below_min_speed", "confirming", "committed", "changing", "committed_past_abort_point", "aborted_follower", "aborted_leader",
            "aborting", "cooldown")
 
 
@@ -110,6 +111,7 @@ class LaneChangeConfig:
     min_dwell_s: float = 5.0
     max_duration_s: float = 6.0
     abort_progress_max: float = 0.5
+    min_speed_ratio: float = 0.5          # commit only at v ≥ ratio·v0: below it the IDM's free term is saturated (a_free ≈ a_max) and the incentive is a launch transient
     lateral_accel_budget_g: float = 0.10
     idm: ACCParams = field(default_factory=ACCParams)
 
@@ -126,6 +128,7 @@ class LaneChangeConfig:
             min_dwell_s=float(lc.get("min_dwell_s", 5.0)),
             max_duration_s=float(lc.get("max_duration_s", 6.0)),
             abort_progress_max=float(lc.get("abort_progress_max", 0.5)),
+            min_speed_ratio=float(lc.get("min_speed_ratio", 0.5)),
             lateral_accel_budget_g=float(traj.get("lateral_accel_budget_g", 0.10) or 0.10),
             idm=ACCParams.from_config(dict(acc)),
         )
@@ -326,8 +329,11 @@ class LaneChangePlanner:
                 if not terms.safe:
                     if self.path.progress(obs.station_m) < cfg.abort_progress_max:
                         back = lane_center_offset(self.origin_lane, obs.lane_count, obs.lane_width_m)
-                        dur, _ = change_duration_s(cfg, abs(self.path.offset(obs.station_m) - back), obs.speed_mps, obs.kappa_horizon)
-                        dur = min(max(dur, 1.0), cfg.max_duration_s)
+                        # the return path is sized like a full change (the whole lane width's budget duration at the design speed): a reversal
+                        # starts with the outgoing slope and a short path makes it SHARPER than the change (harness: a 17 m return peaked at
+                        # κ 0.015, the steering saturated and the car overshot the origin lane by 1.5 m)
+                        dur, _ = change_duration_s(cfg, obs.lane_width_m, obs.speed_mps, obs.kappa_horizon)
+                        dur = min(dur if math.isfinite(dur) else cfg.max_duration_s, cfg.max_duration_s)
                         v_d = max(obs.speed_mps, self.path.design_speed_mps, SPEED_FLOOR_MPS)
                         self.path = self.path.reversed_from(obs.station_m, back, dur * v_d, self.origin_lane, t=t)
                         self.target = self.origin_lane
@@ -350,6 +356,11 @@ class LaneChangePlanner:
         if not obs.permitted:
             self.state = "keep"; self.prepare_lane = -1
             return self._decide(obs, reason="not_permitted", target_lane=self.target, incentive_mps2=0.0)
+        if obs.speed_mps < cfg.min_speed_ratio * max(obs.free_flow_speed_mps, SPEED_FLOOR_MPS):
+            # MOBIL's terms are meaningful only where the IDM's free term is speed-sensitive; the first Unity gate run committed at 4.5 m/s during
+            # the launch on a 0.34 m/s² transient (both accelerations at a_max). A validity condition of the model, checked before its terms.
+            self.state = "keep"; self.prepare_lane = -1
+            return self._decide(obs, reason="below_min_speed", target_lane=self.target, incentive_mps2=float("nan"))
         cands = self._candidates(obs)
         if not cands:
             self.state = "keep"; self.prepare_lane = -1
@@ -365,7 +376,11 @@ class LaneChangePlanner:
             self.state = "keep"; self.prepare_lane = -1
             return self._decide(obs, reason="no_incentive", target_lane=self.target, **common)
         dur, a_rem = change_duration_s(cfg, obs.lane_width_m, obs.speed_mps, obs.kappa_horizon)
-        if not math.isfinite(dur) or dur > cfg.max_duration_s:
+        # feasibility in TIME at the current speed: the car must reach the target lane (the in-lane point of the path, sized for the free-flow
+        # speed) within max_duration_s — a slow car on a long path waits
+        v_d_feas = max(obs.speed_mps, obs.free_flow_speed_mps, SPEED_FLOOR_MPS)
+        t_in_lane = IN_LANE_FRACTION * dur * v_d_feas / max(obs.speed_mps, SPEED_FLOOR_MPS) if math.isfinite(dur) else float("inf")
+        if not math.isfinite(dur) or t_in_lane > cfg.max_duration_s:
             self.state = "keep"; self.prepare_lane = -1
             return self._decide(obs, reason="infeasible_budget", target_lane=self.target, duration_s=dur, **common)
         if not obs.regime_is_lmpc:
@@ -381,9 +396,10 @@ class LaneChangePlanner:
         y0 = lane_center_offset(obs.current_target, obs.lane_count, obs.lane_width_m)
         y1 = lane_center_offset(best.lane, obs.lane_count, obs.lane_width_m)
         self.origin_lane = int(obs.current_target)
-        # The path is GEOMETRY: length = design speed × the budget duration (the commit speed; a slower car takes longer, a faster one
-        # sees (v/v_d)² of the budget — bounded by the outer loop's authority while the ACC still holds the old lead).
-        v_d = max(obs.speed_mps, SPEED_FLOOR_MPS)
+        # The path is GEOMETRY: length = design speed × the budget duration. The design speed is the FREE-FLOW speed (or the current speed
+        # if higher): lateral acceleration on a geometric path scales with v², and a car that commits below v0 accelerates toward v0 once the
+        # ACC releases the old lead (Unity 2026-11-12 run 2: committed at 8.5 m/s, path sized for 8.5, lateral accel p95 1.68 at 15 m/s).
+        v_d = max(obs.speed_mps, obs.free_flow_speed_mps, SPEED_FLOOR_MPS)
         self.path = LaneChangePath.minimum_jerk(obs.station_m, y0, y1, dur * v_d, self.origin_lane, best.lane, design_speed_mps=v_d, t0=t)
         self.target = int(best.lane)
         self.state = "changing"

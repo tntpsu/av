@@ -725,7 +725,13 @@ L1 scripted change left/right exact mirror (0.19 m lag), L2 pass a slow lead (co
 no collision, replay exact), L3 abort on an accelerating follower (back on the origin lane, retry after the cooldown), L4 stay when unsafe.
 **Found on the way:** OSQP's status string is `solved inaccurate` (a space) — the LMPC's accept list spelled it with an underscore, so every
 inaccurate solve has counted toward `mpc_max_consecutive_failures` and the PP fallback (T-LMPC-OSQP-INACCURATE-STATUS; landed `mpc_solver_accept_inaccurate:
-false` = legacy, arm `config/exp_ab_lmpc_accept_inaccurate.yaml`, status recorded). Unity gate: `tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml`.
+false` = legacy, arm `config/exp_ab_lmpc_accept_inaccurate.yaml`, status recorded). **Unity gate 2026-11-12 (10 runs):** every change succeeded (4 scored, 2.6–2.8 s, both regimes), 0 collisions, lint clean, the
+ACC held the lead to the divider, controls identical (highway_3lane ON 97.45 / OFF 97.44, H9 `not_permitted`, highway_65 identity) — stays OFF: the car's
+lateral accel p95 read 1.46–1.68 vs the 1.5 gate (path design peak 0.98) with a rate-limiter saturation deduction, because the LMPC tracks e = 0 + κ_ff
+and meets the moving reference late (0.19–0.35 m) — a path PREVIEW over the QP horizon is the fix (T-LANE-CHANGE-PATH-PREVIEW). Found and fixed at the
+gate: the GT lane-boundary e-stop read Unity's selected-lane cross-track (= the target lane after the commit) and latched a stop 0.9 s into the first
+change — it now reads the car vs the commanded path; a 0.34 m/s² launch-transient commit at 4.5 m/s → `min_speed_ratio` 0.5; the path is sized for the
+free-flow speed (v² scaling); the L2 lead starts 120 m out so the decision falls inside the scorer's window.
 
 ## Regime transition — the crossfade partner is the live Stanley law (2026-11-11, T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE)
 

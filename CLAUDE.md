@@ -199,7 +199,12 @@ work on a missing `TESTS.md`.
   the candidate's lane index / speed are reported. Scorer: inside a manoeuvre window the Trajectory at-car error and the OOL mask read the car vs the
   commanded path (`LATERAL_ERROR_LANE_CHANGE_MODE`, identity otherwise). Harness `tests/lane_change_harness.py` (L1–L4, graded by the real
   LaneCompliance scorer). Unity gate: `tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml` with `config/exp_ab_lane_change_on.yaml` + `acc_highway.yaml`,
-  both cadence regimes; promote = flip the base to true. Read analyze §29 "Lane change" / lint `lane_change_reference_replay` and
+  both cadence regimes; promote = flip the base to true. **Gate RUN 2026-11-12 18:27–18:49:** 4/4 scored changes succeeded (2.6–2.8 s), 0 collisions,
+  lint clean, ACC held the old lead to the divider, controls identical (highway_3lane ON 97.45 / OFF 97.44, H9 `not_permitted`, highway_65 identity) —
+  but lateral accel p95 1.46–1.68 vs the 1.5 gate and a rate-limiter saturation deduction: the LMPC lags the moving reference (0.19–0.35 m) and
+  corrects hard; it needs a PREVIEW of the path over its horizon (T-LANE-CHANGE-PATH-PREVIEW) before promotion. The GT lane-boundary e-stop now
+  reads the car vs the commanded path during a change (it latched a stop at the first commit); `min_speed_ratio` 0.5 blocks launch-transient commits;
+  the path is sized for the free-flow speed. Read analyze §29 "Lane change" / lint `lane_change_reference_replay` and
   `lane_change_decision_contract` before any lane-change verdict. **Found on the way (T-LMPC-OSQP-INACCURATE-STATUS):** OSQP's `solved inaccurate`
   (a space) never matched the LMPC's `solved_inaccurate`, so every inaccurate solve counted toward the PP fallback; landed as the legacy
   classification (`mpc_solver_accept_inaccurate: false`, arm `config/exp_ab_lmpc_accept_inaccurate.yaml`) with `control/mpc_solver_status` recorded.

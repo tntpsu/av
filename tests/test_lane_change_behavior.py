@@ -128,7 +128,9 @@ class TestPlannerStateMachine:
         d0 = p.step(_obs(0.0, tr, v=10.0, v0=14.5)); d5 = p.step(_obs(0.5, tr, v=10.0, v0=14.5)); d1 = p.step(_obs(1.0, tr, v=10.0, v0=14.5))
         assert d0.state == "prepare" and d0.reason == "confirming" and d5.reason == "confirming" and d0.target_lane == 2
         assert d1.state == "changing" and d1.reason == "committed" and d1.target_lane == 1 and d1.path is not None
-        assert d1.path.from_lane == 2 and d1.path.to_lane == 1 and d1.path.length_m == pytest.approx(10.0 * duration_from_budget(3.6, 0.10 * G_MPS2))
+        # the path is sized for the FREE-FLOW speed (14.5), not the commit speed (10): lateral accel scales with v² and the car speeds up after the pass
+        assert d1.path.from_lane == 2 and d1.path.to_lane == 1 and d1.path.length_m == pytest.approx(14.5 * duration_from_budget(3.6, 0.10 * G_MPS2))
+        assert d1.path.design_speed_mps == pytest.approx(14.5)
         assert d1.path.offset(d1.path.u0) == pytest.approx(3.6) and d1.path.offset(d1.path.u0 + d1.path.length_m) == pytest.approx(0.0)
 
     def test_an_interrupted_incentive_restarts_the_confirmation(self):
@@ -146,6 +148,13 @@ class TestPlannerStateMachine:
         assert d.reason == "regime_not_lmpc" and d.incentive_mps2 > 0.3
         p = LaneChangePlanner(_cfg()); d = p.step(_obs(0.0, tr, v=10.0, v0=14.5, kappa=[(dd, 0.02) for dd in range(0, 60, 2)]))
         assert d.reason == "infeasible_budget"
+
+    def test_launch_speed_blocks_the_commit(self):
+        """Unity 2026-11-12 run 1: a 0.34 m/s² transient at 4.5 m/s during the launch committed a change; both IDM accelerations sit at a_max there."""
+        p = LaneChangePlanner(_cfg())
+        d = p.step(_obs(0.0, self._slow_lead(), v=4.5, v0=15.0))
+        assert d.reason == "below_min_speed" and d.target_lane == 2
+        assert LaneChangePlanner(_cfg()).step(_obs(0.0, self._slow_lead(), v=10.0, v0=14.5)).reason == "confirming"   # above the floor the terms decide
 
     def test_unsafe_follower_blocks_and_is_reported(self):
         tr = self._slow_lead(); tr.add(1, -8.0, 12.0)

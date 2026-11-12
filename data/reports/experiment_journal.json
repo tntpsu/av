@@ -1843,11 +1843,11 @@
     "approach": "behavior/lane_change.py (MOBIL incentive + safety on control.acc_controller.idm_acceleration, confirm/dwell hysteresis, abort on the origin side, road permission, LMPC regime, budget feasibility) + av_stack/lane_change_reference.py (quintic in distance travelled: offset / heading / curvature to every lateral writer; length = v_commit\u00b7\u221a(5.77\u00b7w/a_rem)). Unity: target lane drives the selected lane, radar accepts {physical, target} leads, candidate lane index + speed. Scorer: car vs the commanded path inside manoeuvre windows. Harness tests/lane_change_harness.py L1\u2013L4 graded by the real scorer; +40 tests.",
     "fix_level": "ARCHITECTURE (new behaviour layer + reference path; kill-switched OFF)",
     "hypothesis": "The decision quantity is unambiguous (Phase 0: incentive +1.1\u2026+1.8 on H7/H2/H6 following, \u221212 on the alongside H9 actor, 0 actor-free); a geometric path the controllers already track makes the change certifiable; the ACC keeps the old lead until the divider.",
-    "outcome": "Harness: L1 exact mirror, 0.19 m lag; L2 commit +1.61 / margin +4.08, success 2.95 s, accel p95 1.16, no collision, ACC 47/47 frames to the divider, replay exact; L3 abort + return + retry; L4 no change. NEGATIVE RESULT inside the phase: the first (time-parameterised) path made the heading reference atan(\u1e8f/v) grow as the car braked \u2192 the LMPC's QP stopped converging on every braking change (153/280 inaccurate \u2192 PP fallback, 4 m off; a 4000-iteration cap 'solved' and still diverged 60 m; heading frozen at the commit speed \u2192 0.32 m). Geometric y(u): 800/800 solves. Found T-LMPC-OSQP-INACCURATE-STATUS ('solved inaccurate' never matched 'solved_inaccurate'). Unity gate pending.",
-    "outcome_status": "PENDING_UNITY_GATE",
+    "outcome": "Harness: L1 exact mirror, 0.19 m lag; L2 commit +1.61 / margin +4.08, success 2.95 s, accel p95 1.16, no collision, ACC 47/47 frames to the divider, replay exact; L3 abort + return + retry; L4 no change. NEGATIVE RESULT inside the phase: the first (time-parameterised) path made the heading reference atan(\u1e8f/v) grow as the car braked \u2192 the LMPC's QP stopped converging on every braking change (153/280 inaccurate \u2192 PP fallback, 4 m off; a 4000-iteration cap 'solved' and still diverged 60 m; heading frozen at the commit speed \u2192 0.32 m). Geometric y(u): 800/800 solves. Found T-LMPC-OSQP-INACCURATE-STATUS ('solved inaccurate' never matched 'solved_inaccurate'). Unity gate pending. UNITY GATE 18:27\u201318:49 (10 runs, both regimes): 4/4 scored changes succeeded (2.6\u20132.8 s), 0 collisions, lint 0/0, replay exact, ACC held the lead to the divider, controls identical (highway_3lane ON 97.45 / OFF 97.44, H9 not_permitted, highway_65 identity 0 bad frames) \u2014 STAYS OFF: lateral accel p95 1.46\u20131.68 vs the 1.5 gate and a rate-limiter saturation deduction (the LMPC lags the moving reference 0.19\u20130.35 m and corrects hard; no path preview over its horizon). First attempt: the GT lane-boundary e-stop latched 0.9 s into the change (it read Unity's selected lane = the target lane) and a launch-transient commit at 4.5 m/s \u2014 both fixed.",
+    "outcome_status": "PARTIAL",
     "metric_before": "highway_3lane 97.4 (no lane change exists; LaneCompliance 100 with target = ego lane)",
-    "metric_after": "harness L2 LaneCompliance success, accel p95 1.16; Unity pending",
-    "root_cause_of_failure": null,
+    "metric_after": "Unity L2: LaneCompliance 98.2\u2013100, success 4/4, accel p95 1.46 (awake) / 1.64\u20131.68 (asleep); Control 100, Safety 100",
+    "root_cause_of_failure": "The LMPC tracks e = 0 with the path's \u03ba as feedforward and no preview of the path's future offsets/headings: it meets the moving reference late and steers hard (accel 1.5\u20131.7\u00d7 the path's design peak; rate limiter saturates).",
     "root_cause_detail": "Time-parameterised lane-change path: heading reference coupled to the car's speed (rejected the same evening; recorded as the negative result).",
     "iterations_spent": 2,
     "files_changed": [
@@ -1878,7 +1878,7 @@
       "tests/test_recorder_lane_change_fields.py",
       "tests/test_philviz_lane_change_consumers.py"
     ],
-    "superseded_by": null,
+    "superseded_by": "T-LANE-CHANGE-PATH-PREVIEW",
     "resolved_by": null
   }
 ]
