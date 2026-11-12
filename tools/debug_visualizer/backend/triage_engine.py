@@ -312,6 +312,18 @@ PATTERNS = [
         "check": lambda m: str(m.get("regime_handoff_status", "")) == "early",
     },
     {
+        "id": "lmpc_heading_slip_memory",
+        "name": "LMPC heading state remembers a tight arc's sideslip after the exit",
+        "severity": "instability",
+        "code_pointer": "av_stack/orchestrator.py _lmpc_heading_error_rad (β_ss(κ, v) + LP of the deviation)",
+        "config_lever": "trajectory.mpc.mpc_heading_slip_steady_model kappa_scheduled (none = legacy LP of the whole slip) — never q_heading or τ",
+        "fix_hint": "For ~3 s after a tight-arc exit the heading state the LMPC is driven on sits > 1° off the body heading "
+                    "(lmpc_heading_arc_exit_error_deg) although the real slip vanished within 1 s: the slow-sideslip low-pass (τ 3 s) has no model "
+                    "of the steady slip changing with κ. The κ-scheduled bicycle form (identified 2026-11-11: a 1.647 m, b 0.02034 s²) moves the "
+                    "state at once; only the deviation is filtered. T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT.",
+        "check": lambda m: str(m.get("lmpc_heading_arc_exit_verdict", "")) == "memory",
+    },
+    {
         "id": "ctrl_throttle_surge",
         "name": "Throttle surge (rate > limit >5% frames)",
         "severity": "comfort",
@@ -1475,6 +1487,9 @@ class TriageEngine:
                     m["lmpc_heading_source"] = str(_pgr.get("heading_source", "body"))
                     m["lmpc_body_slip_deg"] = float(_pgr.get("body_slip_deg", float("nan")))
                     m["lmpc_qp_heading_minus_course_deg"] = float(_pgr.get("qp_heading_minus_course_deg", float("nan")))
+                    m["lmpc_heading_arc_exit_verdict"] = str(_pgr.get("arc_exit_verdict", "absent"))
+                    m["lmpc_heading_arc_exit_error_deg"] = float(_pgr.get("arc_exit_max_deg", float("nan")))
+                    m["lmpc_heading_slip_model"] = str(((_pgr.get("arms") or {}).get("heading_slip_steady_model", "none")))
                 except Exception as _pgexc:
                     logger.debug("lmpc plant gain metrics unavailable: %r", _pgexc)
                 m["osc_zero_crossing_rate_hz"] = float(_osc["oscillation_zero_crossing_rate_hz"])

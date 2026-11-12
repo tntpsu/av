@@ -74,6 +74,7 @@ def model_arms(f_or_cfg) -> Dict[str, Any]:
     model_dc_leff = model_leff / (g if (act and g > 0) else 1.0)
     return {"output_units": units, "max_steering": float(lat.get("max_steering", 0.7) or 0.7), "plant_gain_model": mode,
             "heading_error_source": str(m.get("mpc_heading_error_source", "body")),
+"heading_slip_steady_model": str(m.get("mpc_heading_slip_steady_model", "none") or "none"),
             "plant_leff_m": leff_cfg, "wheelbase_m": L, "actuator_gain_ratio": g, "actuator_model_enabled": act,
             "model_leff_m": model_leff, "model_dc_leff_m": model_dc_leff,
             "expected_interface": 1.0 if units == "speed_map" else float(lat.get("max_steering", 0.7) or 0.7)}
@@ -110,6 +111,51 @@ def heading_vs_course(f: h5py.File, n: int, half_window: int = 4) -> Tuple[np.nd
     def _wrap(a: np.ndarray) -> np.ndarray:
         return (a + 180.0) % 360.0 - 180.0
     return _wrap(travel - road), _wrap(car - travel)
+
+
+HEADING_STATE = "control/mpc_heading_state_rad"       # recorded since 2026-11-11 PM: the helper's output BOTH writers were driven on (NaN = older file)
+BODY_HEADING_DEG = "vehicle/heading_delta_deg"
+ARC_EXIT_STATE_ERROR_WARN_DEG = 1.0                   # |heading state − body| over the 3 s after a κ step-down onto a straight (legacy filter: hairpin 2.8°)
+ARC_EXIT_STEP_KAPPA = 0.01
+ARC_EXIT_WINDOW_S = 3.0
+
+
+def arc_exit_state_errors(f: h5py.File) -> Dict[str, Any]:
+    """Heading-state error after each tight-arc exit (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT, 2026-11-11): mean |state − body| over the
+    3 s after a map-κ step-down > 0.01 that lands on a straight (κ < 0.005) — the ideal state there is the body heading (no slip). The state
+    is `control/mpc_heading_state_rad` when recorded, else the implied −`control/mpc_e_heading` (the QP's sign). Legacy filter: hairpin 2.84°
+    (a 3 s memory of the arc's +5° slip); the κ-scheduled steady model 0.44°."""
+    out = {"present": False, "exits": [], "max_error_deg": float("nan"), "verdict": "absent", "state_source": "none"}
+    if "vehicle/unity_time" not in f or KAPPA_MAP_ABS not in f or BODY_HEADING_DEG not in f:
+        return out
+    ut = np.asarray(f["vehicle/unity_time"][:], dtype=float); t = ut - ut[0]; n = len(t)
+    k = np.nan_to_num(np.asarray(f[KAPPA_MAP_ABS][:n], dtype=float)); body = np.radians(np.asarray(f[BODY_HEADING_DEG][:n], dtype=float))
+    state = None
+    if HEADING_STATE in f:
+        st = np.asarray(f[HEADING_STATE][:n], dtype=float)
+        if np.isfinite(st).mean() > 0.5:
+            state, out["state_source"] = st, "recorded"
+    if state is None and HEADING in f:
+        state, out["state_source"] = -np.asarray(f[HEADING][:n], dtype=float), "implied_from_mpc_e_heading"
+    if state is None:
+        return out
+    regime = np.asarray(f["control/regime"][:n], dtype=float) if "control/regime" in f else None
+    out["present"] = True
+    for i in np.where(np.r_[False, (k[:-1] - k[1:]) > ARC_EXIT_STEP_KAPPA])[0]:
+        if k[i] >= 0.005:
+            continue
+        m = (t >= t[i]) & (t <= t[i] + ARC_EXIT_WINDOW_S)
+        if regime is not None and not np.any(regime[m] == 1):
+            continue                      # the LMPC never drove this exit — its heading state is not in the loop there
+        err = np.degrees(np.abs(state[m] - body[m]))
+        out["exits"].append({"t0_s": float(t[i]), "frame_start": int(i), "frame_end": int(np.where(m)[0][-1]),
+                             "error_deg": float(np.mean(err)), "max_error_deg": float(np.max(err))})
+    if out["exits"]:
+        out["max_error_deg"] = float(max(e["error_deg"] for e in out["exits"]))
+        out["verdict"] = "memory" if out["max_error_deg"] > ARC_EXIT_STATE_ERROR_WARN_DEG else "ok"
+    else:
+        out["verdict"] = "no_lmpc_arc_exits"
+    return out
 
 
 def stretch_slip_label(report_or_f, start: int, end: int) -> str:
@@ -189,8 +235,10 @@ def arc_plant_gain(f: h5py.File) -> Dict[str, Any]:
         if np.isfinite(wr) and not (WRITER_BAND[0] <= wr <= WRITER_BAND[1]) and np.isfinite(wd) and wd >= WRITER_ABS_MIN:
             bad.append("writer_split")
         verdict = "model_matches_plant" if not bad else "mismatch:" + "+".join(bad)
+    exits = arc_exit_state_errors(f)
     return {"present": True, "arms": arms, "stretches": out, "verdict": verdict, "qp_source": qp_source,
             "heading_verdict": heading_verdict, "heading_source": arms["heading_error_source"],
+            "arc_exit_verdict": exits["verdict"], "arc_exit_max_deg": exits["max_error_deg"], "arc_exits": exits["exits"], "arc_exit_state_source": exits["state_source"],
             "body_slip_deg": float(np.nanmedian([s_["body_slip_deg"] for s_ in out])) if out else float("nan"),
             "qp_heading_minus_course_deg": float(np.nanmedian([s_["qp_heading_minus_course_deg"] for s_ in out])) if out else float("nan"),
             "interface_ratio": float(np.nanmedian([s["interface_ratio"] for s in out])) if out else float("nan"),

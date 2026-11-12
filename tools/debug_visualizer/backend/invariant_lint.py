@@ -113,6 +113,7 @@ ARM_KEYS = (
     "trajectory.mpc.mpc_actuator_state_source",          # 2026-11-10: command = actuator model on the controller's own command for both writers; measured = legacy stale wheel
     "trajectory.mpc.mpc_heading_error_source",           # 2026-11-10 evening: body_minus_slow_slip = body heading − LP(sideslip) for both writers; course = velocity direction (UNSTABLE, negative result); body = legacy
     "trajectory.mpc.mpc_heading_slip_filter_tau_s",      # 2026-11-10 evening: τ of the slip-bias filter (3.0 s)
+    "trajectory.mpc.mpc_heading_slip_steady_model",      # 2026-11-11 PM: kappa_scheduled = β_ss(κ, v) subtracted at once, LP on the deviation; none = legacy LP of the whole slip
     "trajectory.lane_reference_source",                  # 2026-11-11: lane_model = the orchestrator's LaneModel owns the at-car reference (T-CAP-MULTILANE-HIGHWAY Phase 2); unity_selected = legacy
     "control.regime.stanley_tight_curve_routing",
     "control.regime.transition_blend_partner",
@@ -926,9 +927,19 @@ def check_lmpc_heading_source(f: h5py.File) -> Dict[str, Any]:
     if missing:
         return _skip(fid, title, missing, ref)
     r = arc_plant_gain(f)
+    if r.get("arc_exit_verdict") == "memory":
+        # T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT (2026-11-11): the slow-slip filter's 3 s memory of a tight arc's steady slip, checked on the
+        # exits the LMPC drove — before the arc-stretch verdict, which needs LMPC arcs (Stanley owns hairpin's / s_loop's).
+        worst = max(r["arc_exits"], key=lambda e: e["error_deg"])
+        return _finding(fid, title, "WARN", f"the LMPC's heading state is {worst['error_deg']:.2f}° off the body heading for 3 s after the arc exit at "
+                        f"t {worst['t0_s']:.1f} s (the slip itself vanishes within 1 s): the slow-sideslip filter remembers the arc's steady slip — "
+                        f"mpc_heading_slip_steady_model kappa_scheduled subtracts β_ss(κ, v) at once (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT)",
+                        value={"arc_exit_verdict": "memory", "arc_exit_max_deg": r.get("arc_exit_max_deg"), "arc_exits": r.get("arc_exits"),
+                               "heading_verdict": r.get("heading_verdict")}, threshold="|state − body| ≤ 1.0° in the 3 s after a tight-arc exit the LMPC drives",
+                        fields=fields + ["control/mpc_heading_state_rad"], motivated_by=ref)
     if not r.get("present") or r.get("heading_verdict") in (None, "no_arc_frames", "unmeasured"):
         return _finding(fid, title, "SKIP", "no LMPC arc frames with a measurable course (the body slip is an arc quantity)",
-                        value={"heading_verdict": r.get("heading_verdict")}, fields=fields, motivated_by=ref)
+                        value={"heading_verdict": r.get("heading_verdict"), "arc_exit_verdict": r.get("arc_exit_verdict")}, fields=fields, motivated_by=ref)
     value = {"heading_verdict": r["heading_verdict"], "heading_source": r["heading_source"],
              "qp_heading_minus_course_deg": round(r["qp_heading_minus_course_deg"], 3) if np.isfinite(r["qp_heading_minus_course_deg"]) else None,
              "body_slip_deg": round(r["body_slip_deg"], 3) if np.isfinite(r["body_slip_deg"]) else None,
@@ -936,10 +947,12 @@ def check_lmpc_heading_source(f: h5py.File) -> Dict[str, Any]:
                             for k, v in s.items() if k in ("t0_s", "t1_s", "kappa_map", "speed_mps", "heading_bias_deg", "travel_minus_road_deg",
                                                             "body_slip_deg", "course_delta_recorded_deg", "qp_heading_minus_course_deg", "at_car_mean")}
                            for s in r["stretches"]]}
-    thr = f"|ψ_qp − (course − road)| ≤ {HEADING_SLIP_BAND_DEG}° on steady LMPC arcs"
+    thr = f"|ψ_qp − (course − road)| ≤ {HEADING_SLIP_BAND_DEG}° on steady LMPC arcs; |state − body| ≤ 1.0° in the 3 s after a tight-arc exit the LMPC drives"
+    value["arc_exit_verdict"] = r.get("arc_exit_verdict"); value["arc_exit_max_deg"] = r.get("arc_exit_max_deg")
+    value["arc_exits"] = [{k_: (round(v_, 3) if isinstance(v_, float) else v_) for k_, v_ in e.items()} for e in r.get("arc_exits", [])]
     if r["heading_verdict"] == "qp_heading_is_course":
         return _finding(fid, title, "PASS", f"ψ fed to the QP is within {r['qp_heading_minus_course_deg']:+.3f}° of the course on the arcs "
-                        f"(body slip {r['body_slip_deg']:+.2f}°; source {r['heading_source']})", value=value, threshold=thr, fields=fields, motivated_by=ref)
+                        f"(body slip {r['body_slip_deg']:+.2f}°; source {r['heading_source']}; arc exits {r.get('arc_exit_verdict')})", value=value, threshold=thr, fields=fields, motivated_by=ref)
     return _finding(fid, title, "WARN", f"the LMPC's heading state carries the body slip: ψ_qp − course {r['qp_heading_minus_course_deg']:+.2f}° "
                     f"(body − travel {r['body_slip_deg']:+.2f}°; mpc_heading_error_source {r['heading_source']}) — the kinematic model's ψ is the "
                     f"velocity direction; through K_ψ this parks the car −(K_ψ/K_e)·β outside the arc. Fix the heading SOURCE, never q_heading",

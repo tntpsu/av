@@ -3565,6 +3565,24 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
             except Exception as _pgexc2:
                 logger.warning("lmpc_heading_body_slip detector failed: %r", _pgexc2)
 
+            # 9g. LMPC HEADING STATE REMEMBERS A TIGHT ARC'S SLIP AFTER THE EXIT (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT, 2026-11-11).
+            try:
+                from tools.lmpc_plant_gain import arc_exit_state_errors as _aese, ARC_EXIT_STATE_ERROR_WARN_DEG as _aew
+                _ae = _aese(f)
+                for _e in _ae.get("exits", []):
+                    if _e["error_deg"] <= _aew:
+                        continue
+                    issues.append({
+                        "frame": int(_e["frame_start"]), "type": "lmpc_heading_arc_exit_memory", "severity": "medium",
+                        "description": (f"LMPC heading state {_e['error_deg']:.2f}° off the body heading for 3 s after the arc exit at {_e['t0_s']:.1f} s "
+                                        f"(max {_e['max_error_deg']:.2f}°) — the slow-sideslip filter remembers the arc's steady slip; "
+                                        f"mpc_heading_slip_steady_model kappa_scheduled, never q_heading (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT)."),
+                        "fields": {"error_deg": float(_e["error_deg"]), "state_source": _ae.get("state_source")},
+                        "root_cause": "lmpc_heading_slip_memory",
+                    })
+            except Exception as _aeexc:
+                logger.warning("lmpc_heading_arc_exit_memory detector failed: %r", _aeexc)
+
             # 10. GT BOUNDARY SANITY (Step 3D)
             # Unity GroundTruthReporter can produce corrupt boundary values (5000+ m).
             # Flag frames where GT boundaries are implausible.

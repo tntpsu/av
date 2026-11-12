@@ -4873,6 +4873,24 @@ class AVStack:
         # a gap > 2 s = a new run → re-seed).
         beta_rad = body_rad - course_rad
         tau = float(mpc_cfg.get('mpc_heading_slip_filter_tau_s', 3.0) or 3.0)
+        # Steady-sideslip model (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT, 2026-11-11): the slip's steady part follows the road curvature at
+        # once — the bicycle form β_ss = κ·(a − b·v²), constants identified on this player (ten settled arcs, rms 0.22°; sign change at 9 m/s).
+        # Only the DEVIATION β − β_ss is low-passed, so a κ step (an arc exit) moves the heading state immediately while the fast part — the
+        # loop's yaw lead — keeps today's τ. `none` = legacy: the low-pass of the whole slip (a 3 s memory of a hairpin's +5°).
+        steady_rad = 0.0
+        if str(mpc_cfg.get('mpc_heading_slip_steady_model', 'none') or 'none') == 'kappa_scheduled':
+            kappa_gt = vehicle_state_dict.get('groundTruthPathCurvature', vehicle_state_dict.get('ground_truth_path_curvature'))
+            try:
+                kappa_gt = float(kappa_gt)
+            except (TypeError, ValueError):
+                kappa_gt = float('nan')
+            if not np.isfinite(kappa_gt):
+                kappa_gt = 0.0
+            a_m = float(mpc_cfg.get('mpc_heading_slip_steady_a_m', 1.647) or 0.0)
+            b_s2 = float(mpc_cfg.get('mpc_heading_slip_steady_b_s2', 0.02034) or 0.0)
+            steady_rad = kappa_gt * (a_m - b_s2 * float(speed) ** 2)
+        self._lmpc_slip_steady_rad = float(steady_rad)
+        beta_rad = beta_rad - steady_rad
         ts = vehicle_state_dict.get('unityTime', vehicle_state_dict.get('unity_time'))
         try:
             ts = float(ts)
@@ -4890,7 +4908,9 @@ class AVStack:
         self._lmpc_slip_lp_rad = float(lp)
         if np.isfinite(ts) and (lp_t is None or ts >= lp_t):
             self._lmpc_slip_lp_time = ts
-        return body_rad - w * float(lp)
+        state = body_rad - w * (float(lp) + float(steady_rad))
+        self._lmpc_heading_state_rad = float(state)
+        return state
 
     def _lane_reference_source(self) -> str:
         cfg = (self.config or {}).get('trajectory', {}) if isinstance(self.config, dict) else {}
@@ -12751,6 +12771,9 @@ class AVStack:
             mpc_solve_time_ms=float(control_command.get('mpc_solve_time_ms', 0.0)),
             mpc_e_lat=float(control_command.get('mpc_e_lat', 0.0)),
             mpc_e_heading=float(control_command.get('mpc_e_heading', 0.0)),
+            mpc_heading_slip_steady_rad=float(getattr(self, '_lmpc_slip_steady_rad', float('nan'))),
+            mpc_heading_slip_lp_rad=float(getattr(self, '_lmpc_slip_lp_rad', None) if getattr(self, '_lmpc_slip_lp_rad', None) is not None else float('nan')),
+            mpc_heading_state_rad=float(getattr(self, '_lmpc_heading_state_rad', float('nan'))),
             mpc_kappa_ref=float(control_command.get('mpc_kappa_ref', 0.0)),
             mpc_kappa_bias_correction=float(
                 control_command.get('mpc_kappa_bias_correction', 0.0)

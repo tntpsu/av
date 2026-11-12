@@ -781,6 +781,10 @@ class ControlCommand:
     mpc_solve_time_ms: float = 0.0
     mpc_e_lat: float = 0.0
     mpc_e_heading: float = 0.0
+    # T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT (2026-11-11): the heading state BOTH LMPC writers were driven on and its two slip parts (rad)
+    mpc_heading_slip_steady_rad: float = float('nan')   # β_ss(κ, v) subtracted at once (0 under `none`)
+    mpc_heading_slip_lp_rad: float = float('nan')       # the low-pass of the slip deviation
+    mpc_heading_state_rad: float = float('nan')         # body − w·(β_ss + LP): the helper's output
     mpc_kappa_ref: float = 0.0
     mpc_kappa_bias_correction: float = 0.0
     mpc_kappa_bias_ema: float = 0.0

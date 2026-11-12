@@ -406,6 +406,20 @@ class LayerHealthAnalyzer:
         _hsm = getattr(self, "_lmpc_heading_slip_mask", None)
         if _hsm is not None and i < len(_hsm) and bool(_hsm[i]):
             flags.append("lmpc_heading_body_slip")
+        # LMPC frame in the 3 s after a tight-arc exit while the heading state remembers the arc's slip (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT).
+        try:
+            _aem = getattr(self, "_lmpc_arc_exit_mask", None)
+            if _aem is None:
+                from tools.lmpc_plant_gain import arc_exit_state_errors as _aese2, ARC_EXIT_STATE_ERROR_WARN_DEG as _aew2
+                _ae2 = _aese2(f); _aem = np.zeros(len(f["control/steering"]), dtype=bool)
+                for _e in _ae2.get("exits", []):
+                    if _e["error_deg"] > _aew2:
+                        _aem[_e["frame_start"]:_e["frame_end"] + 1] = True
+                self._lmpc_arc_exit_mask = _aem
+            if i < len(_aem) and bool(_aem[i]):
+                flags.append("lmpc_heading_arc_exit_memory")
+        except Exception:
+            pass
 
         # Steering jerk limiter active (weight 0.10)
         steer_jerk_active = bool(self._scalar(f, "control/steering_jerk_limited_active",

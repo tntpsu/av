@@ -122,3 +122,72 @@ class TestBodyMinusSlowSlip:
         ns = self._ns()
         assert _OWNER._lmpc_heading_error_rad(ns, {"headingDeltaDeg": BODY, "unityTime": 1.0}, 12.0) == pytest.approx(math.radians(BODY))
         assert _OWNER._lmpc_heading_error_rad(ns, {"headingDeltaDeg": BODY, "courseDeltaDeg": COURSE, "unityTime": 2.0}, 0.0) == pytest.approx(math.radians(BODY))
+
+
+# ── Steady-sideslip model (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT, 2026-11-11) ────────────────────────────────────────────────────────────
+A_M, B_S2 = 1.647, 0.02034
+
+
+def _ns(model: str, tau: float = 3.0) -> SimpleNamespace:
+    return SimpleNamespace(config={"trajectory": {"mpc": {"mpc_heading_error_source": "body_minus_slow_slip", "mpc_heading_slip_filter_tau_s": tau,
+                                                          "mpc_heading_slip_steady_model": model, "mpc_heading_slip_steady_a_m": A_M,
+                                                          "mpc_heading_slip_steady_b_s2": B_S2}}})
+
+
+def _drive(ns: SimpleNamespace, frames):
+    """frames: (t, body_deg, course_deg, kappa_gt, speed) → the helper's heading state per frame (rad)."""
+    return [float(_OWNER._lmpc_heading_error_rad(ns, {"headingDeltaDeg": b, "courseDeltaDeg": c, "groundTruthPathCurvature": k, "unityTime": t}, v))
+            for t, b, c, k, v in frames]
+
+
+def _arc_then_straight(kappa=1.0 / 15.0, v=4.0, slip_deg=5.3, dt=0.05):
+    """10 s on an arc with a steady slip of slip_deg (body − course), then a κ step to a straight where the slip decays to 0 in 1 s
+    while the body heading sits at +2.5° (the hairpin exit on 194906)."""
+    frames = []
+    t = 0.0
+    for i in range(200):                              # arc: body = course + slip, say course = 0
+        frames.append((t, slip_deg, 0.0, kappa, v)); t += dt
+    for i in range(80):                               # straight: slip decays over 1 s, body stays +2.5°
+        sl = slip_deg * max(0.0, 1.0 - i * dt / 1.0)
+        frames.append((t, 2.5, 2.5 - sl, 0.0, v)); t += dt
+    return frames
+
+
+class TestSteadySlipModel:
+    def test_legacy_filter_remembers_the_arc_slip_after_the_exit(self):
+        st = np.degrees(_drive(_ns("none"), _arc_then_straight()))
+        after = st[200 + 20: 200 + 60]                       # 1–3 s after the step: the slip is gone, the ideal state is the body +2.5°
+        assert np.mean(np.abs(after - 2.5)) > 2.0            # the LP still subtracts most of the arc's 5.3° (τ 3 s)
+
+    def test_kappa_scheduled_model_follows_the_step_at_once(self):
+        st = np.degrees(_drive(_ns("kappa_scheduled"), _arc_then_straight()))
+        after = st[200 + 20: 200 + 60]
+        assert np.mean(np.abs(after - 2.5)) < 1.0            # β_ss stepped to 0 with κ; only the 1 s decay residual is filtered (0.67° here, 0.44° on 194906)
+        legacy = np.degrees(_drive(_ns('none'), _arc_then_straight()))[200 + 20: 200 + 60]
+        assert np.mean(np.abs(after - 2.5)) < np.mean(np.abs(legacy - 2.5)) / 3.0
+        assert np.mean(np.abs(st[150:200] - 0.0)) < 0.3      # on the arc the state is the course (body − β_ss − LP(residual))
+
+    def test_steady_term_sign_and_tangent_speed(self):
+        ns = _ns("kappa_scheduled")
+        _OWNER._lmpc_heading_error_rad(ns, {"headingDeltaDeg": 0.0, "courseDeltaDeg": 0.0, "groundTruthPathCurvature": 0.05, "unityTime": 1.0}, 4.0)
+        assert ns._lmpc_slip_steady_rad == pytest.approx(0.05 * (A_M - B_S2 * 16.0))                    # positive below 9 m/s
+        _OWNER._lmpc_heading_error_rad(ns, {"headingDeltaDeg": 0.0, "courseDeltaDeg": 0.0, "groundTruthPathCurvature": 0.05, "unityTime": 1.1}, 12.0)
+        assert ns._lmpc_slip_steady_rad < 0.0                                                            # negative above the 9.0 m/s zero
+        _OWNER._lmpc_heading_error_rad(ns, {"headingDeltaDeg": 0.0, "courseDeltaDeg": 0.0, "groundTruthPathCurvature": 0.05, "unityTime": 1.2}, math.sqrt(A_M / B_S2))
+        assert ns._lmpc_slip_steady_rad == pytest.approx(0.0, abs=1e-9)
+
+    def test_none_is_bit_exact_with_the_promoted_filter(self):
+        frames = _arc_then_straight()
+        legacy = _drive(SimpleNamespace(config={"trajectory": {"mpc": {"mpc_heading_error_source": "body_minus_slow_slip", "mpc_heading_slip_filter_tau_s": 3.0}}}), frames)
+        none = _drive(_ns("none"), frames)
+        assert legacy == none
+
+    def test_missing_gt_curvature_means_no_steady_term(self):
+        ns = _ns("kappa_scheduled")
+        out = float(_OWNER._lmpc_heading_error_rad(ns, {"headingDeltaDeg": 1.0, "courseDeltaDeg": 0.5, "unityTime": 2.0}, 8.0))
+        assert ns._lmpc_slip_steady_rad == 0.0 and np.isfinite(out)
+
+    def test_state_is_recorded_on_the_owner(self):
+        ns = _ns("kappa_scheduled")
+        out = float(_OWNER._lmpc_heading_error_rad(ns, {"headingDeltaDeg": 1.0, "courseDeltaDeg": 0.5, "groundTruthPathCurvature": 0.01, "unityTime": 3.0}, 10.0))
+        assert ns._lmpc_heading_state_rad == pytest.approx(out) and np.isfinite(ns._lmpc_slip_lp_rad)

@@ -479,6 +479,16 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
 - **Storage:** in-process job dict, `MAX_BUFFER_LINES=5000` per job. No persistence across server restarts (acceptable for V1).
 - **Model (2026-09-25):** `claude -p --model claude-sonnet-5` (was `claude-sonnet-4-6`). Budget and wall-clock caps unchanged. Rationale: September's costly errors were judgement errors (H8 mis-gated twice on a rule already in memory; an 11-night 'classifier cluster' built without checking reject reasons; the `Proceed?` loop), which a stronger model addresses; cost is bounded by `--max-budget-usd`. Plan: watch two nights for budget-cap hits, then consider `claude-opus-5` for acc-sweep only (raise its cap to $15 if needed).
 
+### `tools/lmpc_heading_slip_model.py` — steady-sideslip identification and heading-state replay (added 2026-11-11)
+
+- **Use when:** the LMPC's heading state looks wrong after a tight-arc exit, or after any Unity tyre / mass / stiffness change (the constants are
+  this player's). `python3 tools/lmpc_heading_slip_model.py fit <recs…>` fits β_ss = κ·(a − b·v²) on the settled constant-κ arcs (2026-11-11:
+  a 1.647 m, b 0.02034 s², rms 0.22°, tangent speed 9.0 m/s) and prints per-arc residuals; `replay <rec>` runs the legacy filter (LP of the whole
+  slip) and the κ-scheduled model on the recording and reports the heading-state error after each arc exit and on each settled arc, plus the
+  fast part's correlation with ė (the yaw lead must survive). Config: `trajectory.mpc.mpc_heading_slip_steady_model` + `_a_m` / `_b_s2`.
+- **Consumers:** `tools/lmpc_plant_gain.py::arc_exit_state_errors`, lint `lmpc_heading_source` (arc-exit clause), analyze §26, PhilViz issue
+  `lmpc_heading_arc_exit_memory` / triage `lmpc_heading_slip_memory` / flag.
+
 ### `tools/regime_transitions.py` — regime crossfade windows and their partner (added 2026-11-11)
 
 - **Use when:** a launch or a regime hand-off shows a steering step that neither party commanded (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE).

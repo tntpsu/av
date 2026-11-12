@@ -724,6 +724,13 @@ the exit) into the straight as a 1.5–2.5° heading-state error for ~4 s; the L
 `config/exp_ab_regime_preview_handoff_horizon.yaml` re-runs once T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT makes the heading state follow a κ step.
 Rule: a hand-off horizon is a TIME at the current speed (not a distance, not "the next curve"), and a hand-off exposes the INCOMING
 controller's state at that point — certify the exit side as carefully as the entry.
+**The fix for the exit (2026-11-11 21:40, T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT, kill-switched until the 11-12 Unity gate):** the heading
+state becomes body − w·(β_ss + LP(β − β_ss)) with β_ss = κ_GT·(a − b·v²), the bicycle steady sideslip identified on ten settled arcs of the
+11-11 recordings (a 1.647 m, b 0.02034 s², rms 0.22°, sign change at 9.0 m/s; `tools/lmpc_heading_slip_model.py`). The steady part follows a κ
+step at once, only the deviation keeps the 3 s filter (the fast part — the yaw lead — unchanged: corr(fast, ė) mixed +0.61 → +0.62, hill
++0.88 → +0.86). Replay: hairpin exit 2.84° → 0.44°, s_loop 0.45/0.80 → 0.03/0.11°, promoted arcs within 0.06°. Re-seeding the filter on the
+step reads 2.43° (the slip has not moved yet on that frame). Recorded `control/mpc_heading_state_rad` / `_slip_steady_rad` / `_slip_lp_rad`;
+`lmpc_plant_gain.arc_exit_state_errors` + lint `lmpc_heading_source` (WARN > 1° in the 3 s after an LMPC-driven exit).
 
 ## Longitudinal actuator contract — Unity brake is a deceleration request (2026-11-04, T-ACC-BRAKE-ACTUATOR-SATURATION)
 

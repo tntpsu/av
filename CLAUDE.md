@@ -147,6 +147,11 @@ work on a missing `TESTS.md`.
   (overlay `config/exp_ab_lmpc_heading_body.yaml`); Stanley and the scorer keep the body heading. Read analyze §26 "LMPC heading state" / lint
   `lmpc_heading_source` (`travel_minus_road_deg` = the GT tangent's own bias, `body_slip_deg`, `qp_heading_minus_course_deg`) before attributing an arc
   offset to a weight. The filed "lane-station" hypothesis (T-GT-ROAD-HEADING-LANE-STATION) was refuted by that measurement (travel − road −0.002°).
+  **Steady-sideslip model (LANDED 2026-11-11 21:40, kill-switched `mpc_heading_slip_steady_model: none`; Unity gate 11-12):** the low-pass alone
+  has a 3 s memory of a tight arc's steady slip (hairpin R15 at 4 m/s +5–6°, gone within 1 s of the exit → the state 1.5–2.5° off for ~4 s, the
+  LMPC under-corrects the exit, 0.25 m). `kappa_scheduled` subtracts β_ss = κ_GT·(1.647 − 0.02034·v²) at once (the bicycle form identified on ten
+  arcs, rms 0.22°, sign change 9.0 m/s; `tools/lmpc_heading_slip_model.py` re-identifies) and low-passes only the deviation — offline the hairpin
+  exit 2.84° → 0.44°, promoted arcs and the yaw lead untouched. Lint `lmpc_heading_source` WARNs on an exit error > 1°. Never lower τ for this.
 - **Lane model (PROMOTED 2026-11-11 13:30, T-CAP-MULTILANE-HIGHWAY Phases 1–2 + Phase G):** `trajectory.lane_reference_source: lane_model` —
   `av_stack/lane_model.py` (road-frame offset − centre offset of the TARGET lane, ONE orchestrator helper for both LMPC writers); `unity_selected` =
   kill-switch (overlay `config/exp_ab_lane_reference_unity_selected.yaml`). Unity identity A/B 11 runs on the rebuilt player: lint

@@ -110,3 +110,17 @@ def test_regime_preview_fields_round_trip(tmp_path: Path) -> None:
         k = f["control/regime_preview_curvature_abs"][:]; d = f["control/regime_preview_distance_m"][:]
         assert np.isnan(k[0]) and np.isnan(d[0])
         assert [round(float(x), 4) for x in k[1:]] == [0.0, 0.0167] and [round(float(x), 1) for x in d[1:]] == [19.2, 15.4]
+
+
+def test_heading_state_fields_round_trip(tmp_path: Path) -> None:
+    """T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT (2026-11-11): control/mpc_heading_slip_steady_rad, mpc_heading_slip_lp_rad, mpc_heading_state_rad."""
+    import numpy as np
+    rec = DataRecorder(str(tmp_path), recording_name="heading_fields")
+    for i, (st, lp, hs) in enumerate(((float('nan'), float('nan'), float('nan')), (0.0712, -0.004, 0.0392))):
+        cc = ControlCommand(timestamp=float(i), steering=0.0, throttle=0.0, brake=0.0, mpc_heading_slip_steady_rad=st, mpc_heading_slip_lp_rad=lp, mpc_heading_state_rad=hs)
+        rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, control_command=cc))
+    rec.close()
+    with h5py.File(rec.output_file, "r") as f:
+        for k, want in (("mpc_heading_slip_steady_rad", 0.0712), ("mpc_heading_slip_lp_rad", -0.004), ("mpc_heading_state_rad", 0.0392)):
+            arr = f[f"control/{k}"][:]
+            assert np.isnan(arr[0]) and round(float(arr[1]), 4) == want
