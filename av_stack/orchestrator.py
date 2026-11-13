@@ -1373,7 +1373,8 @@ class AVStack:
         self._lane_change_kappa_ref: float = 0.0
         self._lmpc_slip_kappa_ref: float = float('nan')
         self._lmpc_lead_term_rad: float = float('nan')     # 2026-11-13: course_yaw_lead's explicit lead term T(v)·LP(ψ̇)
-        self._lmpc_lead_T_s: float = float('nan')   # the κ the steady-sideslip model used this frame (road + planner path under `reference`)
+        self._lmpc_lead_T_s: float = float('nan')          # the sideslip lead T(v) used this frame (s)
+        self._lmpc_lead_kappa_bar: float = float('nan')    # stage 1c: the mean path κ over the next v·T the lead's reference rate v·κ̄ used (at-car κ under `at_car`)
         self._lane_reference_offset_used: float = float('nan')
         self._last_regime: int = 0
         self._interframe_count_since_camera: int = 0
@@ -4893,15 +4894,48 @@ class AVStack:
             # advanced by the plant's identified sideslip lead T(v): ψ_in = ψ_course + T(v)·LP(ψ̇), ψ̇ = r_IMU − v·κ_ref the measured heading-error rate
             # (exactly 0 on a settled arc → the DC gains and every arc are untouched), LP τ_f = the gyro filter (2 frames). T(v) comes from the
             # fitted neutral bicycle (control/sideslip_plant.py) — one source with the harness plant and the identification tool; no free constant.
-            kappa_ref = vehicle_state_dict.get('groundTruthPathCurvature', vehicle_state_dict.get('ground_truth_path_curvature'))
+            lead = getattr(self, '_lmpc_sideslip_lead', None)
+            if lead is None:
+                from control.sideslip_plant import SideslipLead
+                lead = SideslipLead(); self._lmpc_sideslip_lead = lead
+            T = float(lead.T(float(speed)))
+            kappa_at_car = vehicle_state_dict.get('groundTruthPathCurvature', vehicle_state_dict.get('ground_truth_path_curvature'))
             try:
-                kappa_ref = float(kappa_ref)
+                kappa_at_car = float(kappa_at_car)
             except (TypeError, ValueError):
-                kappa_ref = float('nan')
-            if not np.isfinite(kappa_ref):
-                kappa_ref = 0.0
-            kappa_ref = kappa_ref + _lane_change_path_curvature(getattr(self, '_lane_change_path', None), vehicle_state_dict,
-                                                               _lane_change_station(self, vehicle_state_dict))
+                kappa_at_car = float('nan')
+            if not np.isfinite(kappa_at_car):
+                kappa_at_car = 0.0
+            _lc_path = getattr(self, '_lane_change_path', None); _lc_u = _lane_change_station(self, vehicle_state_dict)
+            lead_ref = str(mpc_cfg.get('mpc_heading_lead_reference', 'path_extrapolated') or 'path_extrapolated')
+            if lead_ref == 'path_extrapolated':
+                # Stage 1c (2026-11-13 evening): the lead EXTRAPOLATES the heading error T ahead — so its reference must be the path T ahead too:
+                # ψ_err(t+T) ≈ ψ(t) + T·r − [path_hdg(s) + ∫κ ds over the next v·T] → ψ̇ = r − v·κ̄, κ̄ the mean path curvature over the next v·T metres
+                # (the map horizon built per camera frame + the lane-change path's κ(u)). The 1b form compared r with the AT-CAR κ: during the QP's
+                # preview-driven pre-steer (r rising 0.7 s before a κ step while κ_at_car is still 0) it read a heading-error rate and fought the
+                # pre-steer (hill entries 4×, lane-change path error 2× on the 11-13 gate). Dynamic plant: step ζ identical (0.44 / 0.36 / 0.29), settled
+                # arcs 0, every LMPC arc entry below both the 1b lead AND body_minus_slow_slip (R100 at 12 m/s 0.245 / 0.203 → 0.128), lane-change
+                # controller overhead 0.31 → −0.02 with the path error held. The filed "yaw-rate innovation" lead (r − v·tan δ/L_eff) was REFUTED on the same
+                # plant (ζ < 0 at 12 / 14.5 m/s with either sign: no derivative content). `at_car` = the 1b form (kill-switch).
+                ds = max(float(speed) * T, 0.05)
+                kbar_road = kappa_at_car
+                _hk = getattr(self, '_map_curvature_preview_horizon_signed', None); _hd = getattr(self, '_map_curvature_preview_horizon_distances', None)
+                if _hk is not None and _hd is not None and len(_hk) > 0 and len(_hk) == len(_hd):
+                    try:
+                        _hk = np.asarray(_hk, dtype=float); _hd = np.asarray(_hd, dtype=float)
+                        _grid = np.linspace(0.0, ds, 9)[:-1] + ds / 16.0            # 8 mid-point samples over [0, ds]
+                        _kg = np.interp(_grid, _hd, _hk, left=float(_hk[0]), right=float(_hk[-1]))   # step-and-hold below the first sample
+                        if np.all(np.isfinite(_kg)):
+                            kbar_road = float(np.mean(_kg))
+                    except (TypeError, ValueError):
+                        kbar_road = kappa_at_car
+                kbar_path = 0.0
+                if _lc_path is not None and _lc_u is not None:
+                    kbar_path = float(np.mean([_lane_change_path_curvature(_lc_path, vehicle_state_dict, _lc_u + ds * (i + 0.5) / 8.0) for i in range(8)]))
+                kappa_ref = kbar_road + kbar_path
+            else:
+                kappa_ref = kappa_at_car + _lane_change_path_curvature(_lc_path, vehicle_state_dict, _lc_u)
+            self._lmpc_lead_kappa_bar = float(kappa_ref)
             av = vehicle_state_dict.get('angularVelocity')
             try:
                 r_ccw = -float(av.get('y') if isinstance(av, dict) else av[1])          # Unity: negative y = left turn → r + left
@@ -4924,11 +4958,6 @@ class AVStack:
             self._lmpc_lead_lp_rad_s = float(lp)
             if np.isfinite(ts) and (lp_t is None or ts >= lp_t):
                 self._lmpc_lead_lp_time = ts
-            lead = getattr(self, '_lmpc_sideslip_lead', None)
-            if lead is None:
-                from control.sideslip_plant import SideslipLead
-                lead = SideslipLead(); self._lmpc_sideslip_lead = lead
-            T = float(lead.T(float(speed)))
             term = T * float(lp)
             self._lmpc_lead_T_s = T; self._lmpc_lead_term_rad = float(term)
             self._lmpc_slip_steady_rad = 0.0; self._lmpc_slip_kappa_ref = float(kappa_ref); self._lmpc_slip_lp_rad = 0.0
@@ -12964,6 +12993,7 @@ class AVStack:
             mpc_heading_slip_kappa_ref=float(getattr(self, '_lmpc_slip_kappa_ref', float('nan'))),
             mpc_heading_lead_term_rad=float(getattr(self, '_lmpc_lead_term_rad', float('nan'))),
             mpc_heading_lead_T_s=float(getattr(self, '_lmpc_lead_T_s', float('nan'))),
+            mpc_heading_lead_kappa_bar=float(getattr(self, '_lmpc_lead_kappa_bar', float('nan'))),
             mpc_heading_slip_lp_rad=float(getattr(self, '_lmpc_slip_lp_rad', None) if getattr(self, '_lmpc_slip_lp_rad', None) is not None else float('nan')),
             mpc_heading_state_rad=float(getattr(self, '_lmpc_heading_state_rad', float('nan'))),
             mpc_kappa_ref=float(control_command.get('mpc_kappa_ref', 0.0)),

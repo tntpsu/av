@@ -300,6 +300,17 @@ PATTERNS = [
         "check": lambda m: int(m.get("lane_change_n_violations", 0) or 0) > 0,
     },
     {
+        "id": "lmpc_heading_lead_fights_preview",
+        "name": "course_yaw_lead opposes the QP's pre-steer before an arc — the lead's reference curvature is read at the car, not T ahead",
+        "severity": "control",
+        "code_pointer": "av_stack/orchestrator.py _lmpc_heading_error_rad (course_yaw_lead branch, mpc_heading_lead_reference) · lint lmpc_heading_lead",
+        "config_lever": "trajectory.mpc.mpc_heading_lead_reference: path_extrapolated (κ̄ over the next v·T; at_car = the 11-13 14:00 gate's form)",
+        "fix_hint": "The lead T(v)·LP(ψ̇) extrapolates the heading error T ahead, so its reference must be the path T ahead: ψ̇ = r − v·κ̄. With κ_at_car the QP's "
+                    "preview-driven pre-steer (r rising 0.7 s before the κ step) reads as a heading-error rate of −1.5…−2.9° and the QP fights it: hill C1 0.065 → "
+                    "0.25–0.30 m, lane-change path error 2×. T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING stage 1c (2026-11-13).",
+        "check": lambda m: int(m.get("lmpc_heading_lead_worst_entry_conflict_frames", 0) or 0) > 5,
+    },
+    {
         "id": "gt_curvature_grade_artefact",
         "name": "GT path curvature reads a grade ramp as curvature (3-D formula) — every κ-scheduled term inherits it",
         "severity": "measurement",
@@ -1434,6 +1445,14 @@ class TriageEngine:
                     from tools.debug_visualizer.backend.invariant_lint import gt_curvature_windows as _gtcw  # type: ignore
                 _gw = _gtcw(f)
                 m["gt_curvature_artefact_windows"] = int(len(_gw.get("grade", []))); m["gt_curvature_generation"] = "horizontal" if _gw.get("horizontal") else "legacy_3d"
+                try:   # 2026-11-13 evening (stage 1c): the course lead vs the QP's pre-steer
+                    from backend.invariant_lint import heading_lead_analysis as _hla
+                except ImportError:  # pragma: no cover
+                    from tools.debug_visualizer.backend.invariant_lint import heading_lead_analysis as _hla  # type: ignore
+                _ha = _hla(f)
+                m["lmpc_heading_lead_reference"] = str(_ha.get("reference", "n/a")); m["lmpc_heading_lead_presteer_conflict_frames"] = int(_ha.get("conflict_frames", 0) or 0)
+                m["lmpc_heading_lead_worst_entry_conflict_frames"] = int(max((e.get("conflict_frames", 0) for e in (_ha.get("entries") or [])), default=0))
+                m["lmpc_heading_lead_kbar_contract"] = str((_ha.get("kbar") or {}).get("status", "n/a"))
                 m["lane_change_n_violations"] = int(len(_dc.get("violations", [])))
                 m["lane_change_n_commits"] = int(_dc.get("n_commits", 0)); m["lane_change_n_aborts"] = int(_dc.get("n_aborts", 0))
                 m["lane_change_enabled"] = bool(_dc.get("enabled", False))

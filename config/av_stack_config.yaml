@@ -1110,6 +1110,11 @@ trajectory:
     # config/exp_ab_heading_course_yaw_lead.yaml; the base stays body_minus_slow_slip until the Unity gate (six tracks + H2 awake + L2 ×5).
     mpc_heading_lead_filter_tau_s: 0.10     # the gyro filter on ψ̇ (2 frames at 20 Hz; Unity's r − v·κ_ref frame-to-frame noise 0.02°/s highway, 0.84°/s hill)
     mpc_heading_lead_source: plant_model    # where T(v) comes from (the only value; documents the derivation)
+    # Stage 1c (2026-11-13 evening): the lead extrapolates the heading error T ahead, so its REFERENCE rate is v·κ̄ with κ̄ the mean path curvature over the
+    # next v·T metres (map horizon + lane-change path) — `path_extrapolated`. `at_car` = the 11-13 gate's 1b form (r − v·κ_at_car), which read the QP's
+    # preview-driven pre-steer as a heading-error rate (hill entries 4×, lane-change path error 2×; kill-switch overlay config/exp_ab_heading_lead_at_car.yaml).
+    # The filed yaw-rate-INNOVATION lead (r − v·tan δ/L_eff) was refuted on the dynamic plant: ζ < 0 at 12 / 14.5 m/s with either sign (no derivative content).
+    mpc_heading_lead_reference: path_extrapolated   # path_extrapolated | at_car (the 1b form)
     # Steady-sideslip model (2026-11-11, T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT): the low-pass alone has a 3 s memory of a tight arc's steady
     # slip (hairpin R15 at 4 m/s: +5–6°, gone within 1 s of the exit) — the heading state was 1.5–2.5° off for ~4 s after every tight-arc exit
     # and the LMPC under-corrected the exit (0.25 m). `kappa_scheduled`: β_ss = κ_GT·(a − b·v²) (the bicycle form, identified on ten settled arcs

@@ -359,6 +359,9 @@ def run_closed_loop(kappa: float, speed: float, n_frames: int = 400, d0_right: f
         if owner is not None:
             vsd = {'headingDeltaDeg': ref['headingDeltaDeg'], 'courseDeltaDeg': ref['courseDeltaDeg'], 'groundTruthPathCurvature': float(ref['curvature']),
                    'unityTime': i * FRAME_DT, 'speed': speed, 'angularVelocity': {'y': float(state['angular_velocity_y'])}}   # the IMU yaw rate (course_yaw_lead reads it)
+            # stage 1c (2026-11-13): the course lead's reference is the mean path κ over the next v·T — the orchestrator's map horizon, here the plant's
+            owner._map_curvature_preview_horizon_signed = [float(x) for x in ref['curvature_horizon_signed']]
+            owner._map_curvature_preview_horizon_distances = [float(x) for x in ref['curvature_horizon_distances']]
             ref['lmpc_heading_error_rad'] = float(owner_cls._lmpc_heading_error_rad(owner, vsd, speed))
             beta.append(float(state['body_slip_deg'])); psi.append(ref['lmpc_heading_error_rad']); course_err.append(float(state['course_heading_error_rad']))
         out = vc.compute_control(state, ref, return_metadata=True, dt=FRAME_DT)

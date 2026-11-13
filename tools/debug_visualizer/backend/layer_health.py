@@ -356,6 +356,18 @@ class LayerHealthAnalyzer:
                 self._lane_change_curvature_bias_mask = _cbm
             if _cbm is not None and i < len(_cbm) and bool(_cbm[i]):
                 flags.append("lane_change_curvature_bias")
+            # 2026-11-13 evening (stage 1c): frames where the course lead opposes the upcoming turn during the QP's pre-steer.
+            _hlm = getattr(self, "_heading_lead_conflict_mask", None)
+            if _hlm is None:
+                try:
+                    from backend.invariant_lint import heading_lead_analysis as _hla
+                except ImportError:  # pragma: no cover
+                    from tools.debug_visualizer.backend.invariant_lint import heading_lead_analysis as _hla  # type: ignore
+                _cm = _hla(f).get("conflict_mask")
+                _hlm = np.asarray(_cm, dtype=bool) if _cm is not None else np.zeros(0, dtype=bool)
+                self._heading_lead_conflict_mask = _hlm
+            if i < len(_hlm) and bool(_hlm[i]):
+                flags.append("lmpc_lead_presteer_conflict")
             # 2026-11-13 (T-GT-PATH-CURVATURE-GRADE-ARTEFACT): frames of a grade window where the GT κ disagrees with the map.
             _gcm = getattr(self, "_gt_curvature_artefact_mask", None)
             if _gcm is None and "ground_truth/path_curvature" in f:

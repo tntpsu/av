@@ -1,0 +1,7 @@
+# Kill-switch arm (stage 1c, 2026-11-13): the course_yaw_lead heading state with the 1b lead — ψ̇ = r − v·κ_AT_CAR — which read the QP's preview-driven
+# pre-steer as a heading-error rate (hill entries 0.065 → 0.25–0.30 m, lane-change path error 0.10 → 0.20–0.23 m on the 11-13 14:00 gate).
+# The production form is `path_extrapolated` (κ̄ over the next v·T metres). Combine with acc_highway.yaml for the lane-change scenario.
+trajectory:
+  mpc:
+    mpc_heading_error_source: course_yaw_lead
+    mpc_heading_lead_reference: at_car

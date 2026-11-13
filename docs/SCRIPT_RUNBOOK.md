@@ -507,6 +507,15 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
 - `python3 tools/gt_path_curvature_replay.py tracks/hill_highway.yml` (per-boundary extremes) · `--identity tracks/*.yml` (max |Δκ| per track).
 - Pinned by `tests/test_gt_path_curvature_formula.py`; the lint `gt_curvature_vs_map` reads the recorded arm `vehicle/path_curvature_horizontal_projection`.
 
+- **Lint `lmpc_heading_lead` extended 2026-11-13 evening (stage 1c of T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING; still 27 checks):** one shared
+  `heading_lead_analysis(f)` feeds the lint, the PhilViz issue `lmpc_heading_lead_opposes_presteer`, the triage metrics `lmpc_heading_lead_*` / pattern
+  `lmpc_heading_lead_fights_preview`, the layer-health flag `lmpc_lead_presteer_conflict`, `tools/lmpc_plant_gain.py` (`heading_lead_reference`,
+  `heading_lead_presteer_conflict_frames`) and analyze §26. Three agreements on a `course_yaw_lead` recording: (i) the lead's MEAN on settled LMPC arcs
+  (±0.10°, WARN); (ii) in the 1.5 s before a map-κ step the lead must not oppose the upcoming turn above 0.30° on more than 5 frames (WARN — the at-car
+  reference read the QP's pre-steer as a heading-error rate: 24 + 27 frames at −1.5…−2.9° on the 11-13 14:08 hill run); (iii) on the `path_extrapolated`
+  arm the recorded `control/mpc_heading_lead_kappa_bar` must equal the recording's own signed κ_ref at the car (`control/mpc_kappa_ref` negated: the QP's map +
+  path κ on the stack's odometer; GT + path when absent) averaged over the next v·T (FAIL when > 0.5 % of LMPC frames have |Δ| > 0.5·max|κ| + 2e-4 = the writer
+  stopped reading the horizon; the GT's chord ramps ±1.5 m and its arc exits sit 3–4 m after the map's, so the GT is not the writer's series). New arm key `trajectory.mpc.mpc_heading_lead_reference`.
 - **Lint checks added 2026-11-13 PM (`tools/debug_visualizer/backend/invariant_lint.py`, 27 checks):** `lmpc_heading_lead` (course_yaw_lead only: the MEAN lead term on
   settled LMPC arcs within ±0.1°) and `gt_curvature_vs_map` (GRADE windows where `ground_truth/path_curvature` reads |κ| > 0.004 while the map reads 0: WARN on the legacy 3-D player,
   FAIL on the plan-view player; arc-boundary windows are information). `python3 tools/analyze/lint_recording_invariants.py <rec>` prints both.

@@ -77,7 +77,7 @@ def model_arms(f_or_cfg) -> Dict[str, Any]:
 "heading_slip_steady_model": str(m.get("mpc_heading_slip_steady_model", "none") or "none"),
             "heading_slip_curvature_source": str(m.get("mpc_heading_slip_curvature_source", "road_gt") or "road_gt"),   # 2026-11-13: road_gt | reference (road + lane-change path)
             "heading_slip_steady_a_m": m.get("mpc_heading_slip_steady_a_m"), "heading_slip_steady_b_s2": m.get("mpc_heading_slip_steady_b_s2"),   # 2026-11-13: the identified pair (1.714 / 0.02239; 1.647 / 0.02034 = 11-11)
-            "heading_lead_filter_tau_s": m.get("mpc_heading_lead_filter_tau_s"), "heading_lead_source": m.get("mpc_heading_lead_source"),   # 2026-11-13 PM: course_yaw_lead
+            "heading_lead_filter_tau_s": m.get("mpc_heading_lead_filter_tau_s"), "heading_lead_source": m.get("mpc_heading_lead_source"), "heading_lead_reference": m.get("mpc_heading_lead_reference"),   # stage 1c: path_extrapolated | at_car   # 2026-11-13 PM: course_yaw_lead
             "plant_leff_m": leff_cfg, "wheelbase_m": L, "actuator_gain_ratio": g, "actuator_model_enabled": act,
             "model_leff_m": model_leff, "model_dc_leff_m": model_dc_leff,
             "expected_interface": 1.0 if units == "speed_map" else float(lat.get("max_steering", 0.7) or 0.7)}
@@ -170,6 +170,20 @@ def stretch_slip_label(report_or_f, start: int, end: int) -> str:
     return ""
 
 
+def _heading_lead_conflicts(f) -> int:
+    """Total pre-steer conflict frames of the course lead (lint `lmpc_heading_lead`, stage 1c); 0 when not on the course_yaw_lead arm."""
+    try:
+        try:
+            from tools.debug_visualizer.backend.invariant_lint import heading_lead_analysis as _hla
+        except ImportError:  # pragma: no cover
+            import sys as _sys, pathlib as _pl
+            _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1] / "tools" / "debug_visualizer"))
+            from backend.invariant_lint import heading_lead_analysis as _hla  # type: ignore
+        return int(_hla(f).get("conflict_frames", 0) or 0)
+    except Exception:  # pragma: no cover
+        return 0
+
+
 def arc_plant_gain(f: h5py.File) -> Dict[str, Any]:
     """Per LMPC arc stretch: κ, v, wheel°, δmax°, Unity input, camera / inter-frame sent, QP output, implied L_eff, ratios."""
     refs = writer_references(f)
@@ -243,6 +257,7 @@ def arc_plant_gain(f: h5py.File) -> Dict[str, Any]:
             "heading_verdict": heading_verdict, "heading_source": arms["heading_error_source"],
             "gt_curvature_horizontal": (int(np.nanmax(f["vehicle/path_curvature_horizontal_projection"][:].astype(float))) if "vehicle/path_curvature_horizontal_projection" in f and len(f["vehicle/path_curvature_horizontal_projection"]) else 0),   # 2026-11-13: 1 = plan-view GT κ (rebuilt player); 0 = legacy 3-D formula
             "heading_lead_p95_deg": (float(np.degrees(np.nanpercentile(np.abs(f["control/mpc_heading_lead_term_rad"][:].astype(float)), 95))) if "control/mpc_heading_lead_term_rad" in f and np.isfinite(f["control/mpc_heading_lead_term_rad"][:].astype(float)).any() else float("nan")),   # 2026-11-13 PM
+            "heading_lead_presteer_conflict_frames": _heading_lead_conflicts(f),   # 2026-11-13 evening (stage 1c): frames where the lead opposed the upcoming turn before a κ step
             "arc_exit_verdict": exits["verdict"], "arc_exit_max_deg": exits["max_error_deg"], "arc_exits": exits["exits"], "arc_exit_state_source": exits["state_source"],
             "body_slip_deg": float(np.nanmedian([s_["body_slip_deg"] for s_ in out])) if out else float("nan"),
             "qp_heading_minus_course_deg": float(np.nanmedian([s_["qp_heading_minus_course_deg"] for s_ in out])) if out else float("nan"),

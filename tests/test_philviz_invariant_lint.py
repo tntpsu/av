@@ -43,7 +43,7 @@ ACTUATOR_GATE_ARM_KEY = "trajectory.mpc.mpc_actuator_speed_gate_mps"   # 2026-11
 LANE_CHANGE_ARM_KEY = "behavior.lane_change.enabled"                     # 2026-11-12: the behaviour layer's arm; older recordings lack it
 SOLVER_STATUS_ARM_KEY = "trajectory.mpc.mpc_solver_accept_inaccurate"    # 2026-11-12: OSQP inaccurate-solve classification; older recordings lack it
 SLIP_CURVATURE_ARM_KEY = "trajectory.mpc.mpc_heading_slip_curvature_source"   # 2026-11-13: the κ the steady-sideslip model reads (road_gt | reference); older recordings lack it
-SLIP_CONSTANT_ARM_KEYS = {"trajectory.mpc.mpc_heading_slip_steady_a_m", "trajectory.mpc.mpc_heading_slip_steady_b_s2", "trajectory.mpc.mpc_heading_lead_filter_tau_s", "trajectory.mpc.mpc_heading_lead_source"}   # 2026-11-13: the identified pair, absent from snapshots before 2026-11-11 PM
+SLIP_CONSTANT_ARM_KEYS = {"trajectory.mpc.mpc_heading_slip_steady_a_m", "trajectory.mpc.mpc_heading_slip_steady_b_s2", "trajectory.mpc.mpc_heading_lead_filter_tau_s", "trajectory.mpc.mpc_heading_lead_source", "trajectory.mpc.mpc_heading_lead_reference"}   # 2026-11-13: the identified pair (absent before 2026-11-11 PM), the lead keys (PM) and the lead reference (evening, stage 1c)
 WRITER_REFERENCE_ARM_KEYS = {"trajectory.mpc.mpc_e_lat_reference_mode", "trajectory.mpc.mpc_lookahead_cost_enabled",
                              "trajectory.mpc.mpc_lookahead_cost_distance_source", "control.interframe_extrapolation.enabled",
                              "trajectory.mpc.mpc_output_units", "trajectory.mpc.mpc_plant_leff_m", "trajectory.mpc.mpc_actuator_gain_ratio",
@@ -207,7 +207,7 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
                                   "mpc_e_lat_reference_mode": "at_car_gt_legacy", "mpc_lookahead_cost_enabled": True,
                                   "mpc_lookahead_cost_distance_source": "gt_lookahead", "mpc_output_units": "speed_map",
                                   "mpc_plant_leff_m": 3.6, "mpc_actuator_gain_ratio": 1.0, "mpc_ff_decomposition_actuator_consistent": True,
-                                  "mpc_actuator_state_source": "command", "mpc_heading_error_source": "body_minus_slow_slip", "mpc_heading_slip_filter_tau_s": 3.0, "mpc_heading_slip_steady_model": "kappa_scheduled", "mpc_heading_slip_steady_a_m": 1.714, "mpc_heading_slip_steady_b_s2": 0.02239, "mpc_heading_lead_filter_tau_s": 0.10, "mpc_heading_lead_source": "plant_model", "mpc_solver_accept_inaccurate": False, "mpc_heading_slip_curvature_source": "road_gt"},
+                                  "mpc_actuator_state_source": "command", "mpc_heading_error_source": "body_minus_slow_slip", "mpc_heading_slip_filter_tau_s": 3.0, "mpc_heading_slip_steady_model": "kappa_scheduled", "mpc_heading_slip_steady_a_m": 1.714, "mpc_heading_slip_steady_b_s2": 0.02239, "mpc_heading_lead_filter_tau_s": 0.10, "mpc_heading_lead_source": "plant_model", "mpc_heading_lead_reference": "path_extrapolated", "mpc_solver_accept_inaccurate": False, "mpc_heading_slip_curvature_source": "road_gt"},
                           "lane_reference_source": "unity_selected"},
            "control": {"regime": {"stanley_tight_curve_routing": True, "transition_blend_partner": "stanley_law", "regime_preview_mode": "handoff_horizon"}, "interframe_extrapolation": {"enabled": True},
                        "longitudinal": {"accel_tracking_measured_accel_source": "same_filter", "measured_jerk_cap_enabled": False,
@@ -904,3 +904,51 @@ def test_every_triage_pattern_severity_is_orderable():
     assert pats, "pattern table not found"
     bad = [p_["id"] for p_ in pats if p_.get("severity") not in te.SEVERITY_ORDER]
     assert bad == [], bad
+
+
+class TestLmpcHeadingLead:
+    """Stage 1c (2026-11-13 evening): lint `lmpc_heading_lead` judges (i) the lead's mean on settled arcs, (ii) the pre-steer CONFLICT before a κ step
+    (the at-car reference's signature: 24 + 27 frames at −1.5…−2.9° before hill's R100 entries on the 11-13 14:08 run) and (iii) on the extrapolated arm
+    the κ̄ writer contract (recorded κ̄ = the recording's own κ averaged over the next v·T)."""
+    HILL_1B = REPO_ROOT / "data" / "recordings" / "recording_20261113_140815.h5"
+
+    def test_at_car_hill_run_warns_on_the_presteer_conflict(self):
+        if not self.HILL_1B.exists():
+            pytest.skip("the 2026-11-13 stage-1b hill recording is not on this machine")
+        with h5py.File(self.HILL_1B, "r") as f:
+            r = il.check_lmpc_heading_lead(f)
+        assert r["severity"] == "WARN" and "opposes the upcoming turn" in r["detail"] and r["value"]["reference"] == "at_car"
+        assert r["value"]["conflict_frames"] >= 40 and max(e["conflict_frames"] for e in r["value"]["entries"]) >= 20
+
+    @staticmethod
+    def _synthetic(p, kbar_mode: str, reference: str = "path_extrapolated"):
+        import json
+        n = 600; v = 12.0; T = 0.40; dt = 0.05
+        with h5py.File(p, "w") as f:
+            t = np.arange(n) * dt
+            kgt = np.where((np.arange(n) >= 300) & (np.arange(n) < 450), 0.01, 0.0); kmap = np.abs(kgt)      # one arc: an entry and an exit step
+            s = np.cumsum(np.full(n, v * dt)) - v * dt; ds = v * T
+            kbar_true = np.array([np.mean(kgt[i:np.searchsorted(s, s[i] + ds, side="right")]) for i in range(n)])
+            kbar = {"true": kbar_true, "at_car": kgt, "none": np.full(n, np.nan)}[kbar_mode]
+            f["ground_truth/path_curvature"] = kgt; f["control/curvature_map_abs"] = kmap; f["vehicle/unity_time"] = t; f["control/mpc_kappa_ref"] = -kgt   # the QP's κ_ref is recorded +right
+            f["vehicle/speed"] = np.full(n, v); f["control/regime"] = np.ones(n, dtype=np.int8)
+            f["control/mpc_heading_lead_term_rad"] = np.zeros(n); f["control/mpc_heading_lead_T_s"] = np.full(n, T)
+            if kbar_mode != "none":
+                f["control/mpc_heading_lead_kappa_bar"] = kbar
+            cfg = {"trajectory": {"mpc": {"mpc_heading_error_source": "course_yaw_lead", "mpc_heading_lead_reference": reference}}}
+            f.create_dataset("meta/runtime_config_json", data=np.array([json.dumps(cfg).encode()], dtype="S"))
+
+    def test_kbar_contract_passes_when_the_writer_averages_the_horizon_and_fails_when_it_reads_the_car(self, tmp_path):
+        p = tmp_path / "lead.h5"
+        self._synthetic(p, "true")
+        with h5py.File(p, "r") as f:
+            r = il.check_lmpc_heading_lead(f); a = il.heading_lead_analysis(f)
+        assert a["kbar"]["status"] == "pass" and r["severity"] == "PASS" and a["reference"] == "path_extrapolated", (r["detail"], a["kbar"])
+        self._synthetic(p, "at_car")
+        with h5py.File(p, "r") as f:
+            r = il.check_lmpc_heading_lead(f)
+        assert r["severity"] == "FAIL" and "stopped reading the horizon" in r["detail"]
+        self._synthetic(p, "none", reference="at_car")                      # a pre-1c recording: no κ̄ field, no contract, the entry test still runs (0 conflicts)
+        with h5py.File(p, "r") as f:
+            r = il.check_lmpc_heading_lead(f); a = il.heading_lead_analysis(f)
+        assert a["kbar"]["status"] == "n/a" and a["reference"] == "at_car" and r["severity"] == "PASS"

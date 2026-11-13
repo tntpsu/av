@@ -790,6 +790,7 @@ class ControlCommand:
     mpc_heading_slip_kappa_ref: float = float('nan')    # the κ the slip model used: road κ_GT (+ the lane-change path's κ under `reference`)
     mpc_heading_lead_term_rad: float = float('nan')      # 2026-11-13 course_yaw_lead: the explicit lead T(v)·LP(ψ̇) added to the course heading error (NaN in other modes)
     mpc_heading_lead_T_s: float = float('nan')           # the sideslip lead T(v) used (s)
+    mpc_heading_lead_kappa_bar: float = float('nan')     # stage 1c (2026-11-13): the mean path κ over the next v·T the lead compared the yaw rate with (`mpc_heading_lead_reference`)
     mpc_heading_slip_lp_rad: float = float('nan')       # the low-pass of the slip deviation
     mpc_heading_state_rad: float = float('nan')         # body − w·(β_ss + LP): the helper's output
     mpc_kappa_ref: float = 0.0

@@ -125,3 +125,15 @@ def test_heading_state_fields_round_trip(tmp_path: Path) -> None:
         for k, want in (("mpc_heading_slip_steady_rad", 0.0712), ("mpc_heading_slip_lp_rad", -0.004), ("mpc_heading_state_rad", 0.0392)):
             arr = f[f"control/{k}"][:]
             assert np.isnan(arr[0]) and round(float(arr[1]), 4) == want
+
+
+def test_heading_lead_kappa_bar_round_trip(tmp_path: Path) -> None:
+    """Stage 1c (2026-11-13 evening): control/mpc_heading_lead_kappa_bar — the mean path κ over the next v·T the course lead's reference rate used."""
+    rec = DataRecorder(str(tmp_path), recording_name="heading_lead_kappa_bar")
+    for i, kb in enumerate((0.0, 0.00463, float("nan"))):
+        cc = ControlCommand(timestamp=float(i), steering=0.0, throttle=0.0, brake=0.0, mpc_heading_lead_kappa_bar=kb, mpc_heading_lead_T_s=0.40)
+        rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, control_command=cc))
+    rec.close()
+    with h5py.File(rec.output_file, "r") as f:
+        kb = f["control/mpc_heading_lead_kappa_bar"][:]; T = f["control/mpc_heading_lead_T_s"][:]
+    assert kb[0] == 0.0 and abs(kb[1] - 0.00463) < 1e-6 and math.isnan(float(kb[2])) and all(abs(x - 0.40) < 1e-6 for x in T.tolist())

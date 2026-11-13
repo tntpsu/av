@@ -332,3 +332,67 @@ class TestCourseYawLead:
         assert base["mpc_heading_error_source"] == "body_minus_slow_slip" and base["mpc_heading_lead_filter_tau_s"] == pytest.approx(0.10) and base["mpc_heading_lead_source"] == "plant_model"
         assert yaml.safe_load(open("config/exp_ab_heading_course_yaw_lead.yaml"))["trajectory"]["mpc"]["mpc_heading_error_source"] == "course_yaw_lead"
         assert yaml.safe_load(open("config/exp_ab_heading_body_minus_slow_slip.yaml"))["trajectory"]["mpc"]["mpc_heading_error_source"] == "body_minus_slow_slip"
+
+
+class TestCourseYawLeadReference:
+    """Stage 1c (2026-11-13 evening): `mpc_heading_lead_reference` — the course lead's reference rate is v·κ̄, κ̄ the mean path curvature over the next v·T
+    metres read from the orchestrator's map horizon (+ the lane-change path), so the heading error extrapolated T ahead is compared with the path T ahead.
+    `at_car` is the 1b form (ψ̇ = r − v·κ_at_car) that read the QP's preview-driven pre-steer as a heading-error rate. Helper-level contracts."""
+
+    @staticmethod
+    def _owner(reference=None, horizon=None, distances=None, **mpc):
+        cfg = {"trajectory": {"mpc": {"mpc_heading_error_source": "course_yaw_lead", **mpc}}}
+        if reference:
+            cfg["trajectory"]["mpc"]["mpc_heading_lead_reference"] = reference
+        o = SimpleNamespace(config=cfg, _lane_change_path=None, _lane_change_u=None, _lane_change_u_time=float("nan"))
+        if horizon is not None:
+            o._map_curvature_preview_horizon_signed = list(horizon); o._map_curvature_preview_horizon_distances = list(distances)
+        return o
+
+    @staticmethod
+    def _vsd(r_ccw: float, kappa_at_car: float = 0.0, t: float = 10.0, v: float = 12.0):
+        return {"headingDeltaDeg": 0.0, "courseDeltaDeg": 0.0, "groundTruthPathCurvature": kappa_at_car, "unityTime": t, "speed": v, "angularVelocity": {"y": -r_ccw}}
+
+    def test_extrapolated_reads_the_mean_kappa_over_the_next_v_T(self):
+        from control.sideslip_plant import SideslipLead
+        T = SideslipLead().T(12.0); ds = 12.0 * T                                    # ≈ 0.40 s → 4.8 m
+        dist = [float(i) for i in range(1, 51)]; hor = [0.0 if d < 3.0 else 0.01 for d in dist]   # the arc starts 3 m ahead; κ_at_car still 0
+        o = self._owner(horizon=hor, distances=dist)
+        st = float(_OWNER._lmpc_heading_error_rad(o, self._vsd(r_ccw=0.0), 12.0))
+        kbar = float(o._lmpc_lead_kappa_bar)
+        assert 0.0 < kbar < 0.01 and abs(kbar - 0.01 * (ds - 3.0) / ds) < 0.0015         # the step's share of the next 4.8 m (interpolated on the 1 m grid)
+        assert st == pytest.approx(T * (12.0 * kbar), abs=1e-9)                         # first call seeds the LP: term = T·ψ̇_right, ψ̇_right = −(r − v·κ̄) = v·κ̄
+        assert o._lmpc_lead_T_s == pytest.approx(T) and o._lmpc_slip_kappa_ref == pytest.approx(kbar)
+
+    def test_at_car_is_the_1b_form_bit_exact(self):
+        from control.sideslip_plant import SideslipLead
+        T = SideslipLead().T(12.0)
+        dist = [float(i) for i in range(1, 51)]; hor = [0.01] * 50
+        o = self._owner(reference="at_car", horizon=hor, distances=dist)
+        st = float(_OWNER._lmpc_heading_error_rad(o, self._vsd(r_ccw=0.05, kappa_at_car=0.0), 12.0))
+        assert st == T * (-(0.05 - 12.0 * 0.0)) and o._lmpc_lead_kappa_bar == 0.0        # the horizon is ignored; κ_ref = κ_at_car
+
+    def test_absent_horizon_falls_back_to_the_at_car_kappa(self):
+        o = self._owner()
+        _OWNER._lmpc_heading_error_rad(o, self._vsd(r_ccw=0.0, kappa_at_car=0.004), 12.0)
+        assert o._lmpc_lead_kappa_bar == pytest.approx(0.004)
+
+    def test_settled_arc_gives_a_zero_lead(self):
+        dist = [float(i) for i in range(1, 51)]; hor = [0.01] * 50
+        o = self._owner(horizon=hor, distances=dist)
+        st = float(_OWNER._lmpc_heading_error_rad(o, self._vsd(r_ccw=12.0 * 0.01, kappa_at_car=0.01), 12.0))
+        assert abs(st) < 1e-12 and o._lmpc_lead_kappa_bar == pytest.approx(0.01)
+
+    def test_lane_change_path_adds_its_mean_curvature_over_the_window(self):
+        from av_stack.lane_change_reference import LaneChangePath
+        from control.sideslip_plant import SideslipLead
+        path = LaneChangePath.minimum_jerk(100.0, 0.0, 3.6, 84.0, 2, 1, design_speed_mps=14.5, t0=0.0)
+        o = self._owner(horizon=[0.0] * 50, distances=[float(i) for i in range(1, 51)])
+        o._lane_change_path = path; o._lane_change_u = 110.0; o._lane_change_u_time = 10.0
+        _OWNER._lmpc_heading_error_rad(o, self._vsd(r_ccw=0.0, t=10.0, v=14.5), 14.5)
+        ds = 14.5 * SideslipLead().T(14.5)
+        expect = np.mean([path.curvature(110.0 + ds * (i + 0.5) / 8.0) for i in range(8)])
+        assert o._lmpc_lead_kappa_bar == pytest.approx(expect, abs=1e-9) and abs(expect) > 1e-4
+        o2 = self._owner(reference="at_car"); o2._lane_change_path = path; o2._lane_change_u = 110.0; o2._lane_change_u_time = 10.0
+        _OWNER._lmpc_heading_error_rad(o2, self._vsd(r_ccw=0.0, t=10.0, v=14.5), 14.5)
+        assert o2._lmpc_lead_kappa_bar == pytest.approx(path.curvature(110.0), abs=1e-9)   # the 1b form: the path's κ at the station

@@ -4375,6 +4375,25 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                                 "fields": {"max_abs_diff_m": float(_rr["max_abs_diff_m"]), "path_max_abs_diff_m": float(_rr["path_max_abs_diff_m"])},
                                 "root_cause": "lane_change_reference_replay_broken",
                             })
+                    # 2026-11-13 evening (stage 1c): the course lead opposing the upcoming turn during the QP's pre-steer — the at-car reference's signature.
+                    try:
+                        from backend.invariant_lint import heading_lead_analysis as _hla
+                    except ImportError:  # pragma: no cover
+                        from tools.debug_visualizer.backend.invariant_lint import heading_lead_analysis as _hla  # type: ignore
+                    _ha = _hla(f)
+                    for _e in (_ha.get("entries") or []):
+                        if int(_e.get("conflict_frames", 0)) > 0:
+                            issues.append({
+                                "frame": int(_e["frames"][0]), "end_frame": int(_e["frames"][1]), "type": "lmpc_heading_lead_opposes_presteer",
+                                "severity": "high" if int(_e["conflict_frames"]) > 5 else "low",
+                                "description": (f"In the 1.5 s before the {_e['turn']} arc at t {_e['t_step']} s the course_yaw_lead term reads {_e['worst_term_deg']:+.2f}° AGAINST the turn on "
+                                                f"{_e['conflict_frames']} frames: the lead compares the yaw rate with the reference curvature {'AT THE CAR' if _ha.get('reference') == 'at_car' else 'T ahead'} "
+                                                f"while the QP pre-steers on its κ(s) horizon, so the pre-steer reads as a heading-error rate and the QP fights it (hill entries 4×, lane-change "
+                                                f"path error 2× on the 11-13 gate). mpc_heading_lead_reference {_ha.get('reference')} (path_extrapolated = κ̄ over the next v·T). "
+                                                f"T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING stage 1c."),
+                                "fields": {"conflict_frames": int(_e["conflict_frames"]), "worst_term_deg": float(_e["worst_term_deg"]), "turn": _e["turn"], "reference": _ha.get("reference")},
+                                "root_cause": "lmpc_heading_lead_reference_at_car" if _ha.get("reference") == "at_car" else "lmpc_heading_lead_fights_preview",
+                            })
                     # 2026-11-13 (T-GT-PATH-CURVATURE-GRADE-ARTEFACT): Unity's GT path curvature read a grade ramp's pitch change as curvature (legacy 3-D player).
                     try:
                         from backend.invariant_lint import gt_curvature_windows as _gtcw

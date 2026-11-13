@@ -120,6 +120,8 @@ ARM_KEYS = (
     "trajectory.mpc.mpc_heading_slip_curvature_source",  # 2026-11-13: reference = β_ss scheduled on road κ + the lane-change path's κ; road_gt = legacy (the road alone)
     "trajectory.mpc.mpc_heading_slip_steady_a_m",         # 2026-11-13: the identified sideslip constants (β_ss = κ·(a − b·v²); 1.714 / 0.02239 in β/κ space, 1.647 / 0.02034 = the 11-11 pair)
     "trajectory.mpc.mpc_heading_slip_steady_b_s2",
+    "trajectory.mpc.mpc_heading_lead_filter_tau_s",       # 2026-11-13 PM: course_yaw_lead — the gyro low-pass on ψ̇ (0.10 s)
+    "trajectory.mpc.mpc_heading_lead_reference",          # 2026-11-13 evening (stage 1c): path_extrapolated = the lead's reference rate is v·κ̄ over the next v·T; at_car = the 1b form (fought the pre-steer)
     "control.regime.stanley_tight_curve_routing",
     "control.regime.transition_blend_partner",
     "control.regime.regime_preview_mode",              # 2026-11-11 PM: handoff_horizon = max map κ within v·t_handoff; curve_entry_preview = legacy (the next curve's κ however far away)         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)
@@ -990,21 +992,39 @@ def check_gt_curvature_vs_map(f: h5py.File) -> Dict[str, Any]:
 HEADING_LEAD_ARC_BAND_DEG = 0.10   # 2026-11-13 PM: course_yaw_lead's lead term on a SETTLED arc (ψ̇ = 0 by construction)
 
 
-def check_lmpc_heading_lead(f: h5py.File) -> Dict[str, Any]:
-    """`mpc_heading_error_source: course_yaw_lead` (T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING, 2026-11-13): the LMPC heading state is the course error
-    plus T(v)·LP(ψ̇), ψ̇ = r_IMU − v·κ_ref. On a SETTLED LMPC arc ψ̇ is 0 by construction, so the recorded lead term must be ≈ 0 there: a p95 above
-    HEADING_LEAD_ARC_BAND_DEG means the reference curvature the helper read disagrees with the car's yaw rate (a κ source / sign defect) — the mechanism
-    that would park the car −(K_ψ/K_e)·term off every arc. SKIP unless the arm is course_yaw_lead and the field is recorded."""
-    fid, title, ref = "lmpc_heading_lead", "course_yaw_lead: the explicit lead term is ≈ 0 on settled arcs", "T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING (2026-11-13)"
+HEADING_LEAD_CONFLICT_DEG = 0.30     # 2026-11-13 evening (stage 1c): a lead term this large, OPPOSING the upcoming arc's turn in the 1.5 s before its κ step, fights the QP's pre-steer
+HEADING_LEAD_CONFLICT_FRAMES = 5     # the at-car lead read ~15 such frames at −1.5…−2.9° before hill's C1; the extrapolated reference reads ≤ 2
+HEADING_LEAD_PRESTEER_WINDOW_S = 1.5
+HEADING_LEAD_KBAR_TOL_FRAC = 0.5     # κ̄ recorded vs κ̄ recomputed from the recording's own κ_ref (the QP's signed map + path κ at the car) over the next v·T: |Δ| ≤ this × max|κ| + 2e-4 — the writer samples the horizon from 1 m ahead and the window is 2.5–6 m, so a frame at a step may differ by a third of it; an at-car writer differs by the WHOLE step on 6 of 9 window frames before every step
+HEADING_LEAD_KBAR_BAD_FRAC = 0.005   # FAIL when more than 0.5 % of LMPC frames break it (an at-car writer breaks ~6 of 9 frames before EVERY κ step)
+
+
+def heading_lead_analysis(f: h5py.File) -> Dict[str, Any]:
+    """Everything the course_yaw_lead consumers judge, computed once (lint `lmpc_heading_lead`, PhilViz issue / triage metric / layer-health flag,
+    analyze §26). Returns: mode, reference (path_extrapolated | at_car | n/a), available, arc_bias_deg / arc_p95_deg / arc_frames (the lead on settled
+    LMPC arcs — 0 by construction), entries (one per map-κ step: t_step, turn sign, conflict frames, worst term, frames (a, b) of the conflict window),
+    conflict_frames (total), conflict_mask (per frame), kbar (the κ̄ contract on the extrapolated arm: p99_abs_diff, tol, status pass|fail|n/a)."""
+    out: Dict[str, Any] = {"available": False, "mode": "", "reference": "n/a", "entries": [], "conflict_frames": 0, "conflict_mask": None,
+                           "arc_bias_deg": float("nan"), "arc_p95_deg": float("nan"), "run_p95_deg": float("nan"), "arc_frames": 0,
+                           "kbar": {"status": "n/a", "p99_abs_diff": float("nan"), "tol": float("nan")}}
     cfg = read_snapshot(f) or {}
-    mode = str((((cfg.get("trajectory") or {}).get("mpc") or {}).get("mpc_heading_error_source", "")) or "")
-    if mode != "course_yaw_lead":
-        return _finding(fid, title, "SKIP", f"heading state {mode or 'unknown'} (the lead exists only in course_yaw_lead)", motivated_by=ref)
-    if "control/mpc_heading_lead_term_rad" not in f or "control/curvature_map_abs" not in f or "control/regime" not in f:
-        return _finding(fid, title, "SKIP", "lead term / curvature / regime fields absent", motivated_by=ref)
+    mpc = ((cfg.get("trajectory") or {}).get("mpc") or {})
+    out["mode"] = str(mpc.get("mpc_heading_error_source", "") or "")
+    if out["mode"] != "course_yaw_lead":
+        return out
+    need = ["control/mpc_heading_lead_term_rad", "control/curvature_map_abs", "control/regime", "vehicle/unity_time", "vehicle/speed", GT_CURVATURE]
+    if any(k not in f for k in need):
+        return out
+    has_kbar = "control/mpc_heading_lead_kappa_bar" in f
+    out["reference"] = str(mpc.get("mpc_heading_lead_reference", "path_extrapolated" if has_kbar else "at_car") or "at_car")
+    out["available"] = True
     term = np.degrees(np.asarray(f["control/mpc_heading_lead_term_rad"][:], dtype=float)); k = np.asarray(f["control/curvature_map_abs"][:], dtype=float)
     regime = np.asarray(f["control/regime"][:], dtype=float); ut = np.asarray(f["vehicle/unity_time"][:], dtype=float); t = ut - ut[0]
-    n = len(k); i = 0; mask = np.zeros(n, dtype=bool)
+    v = np.asarray(f["vehicle/speed"][:], dtype=float); kgt = np.asarray(f[GT_CURVATURE][:], dtype=float)
+    kpath = np.asarray(f["control/lane_change_curvature_ref"][:], dtype=float) if "control/lane_change_curvature_ref" in f else np.zeros_like(kgt)
+    n = len(k)
+    # (i) settled LMPC arcs: the lead averages 0 there (ψ̇ = 0 on a settled arc)
+    i = 0; mask = np.zeros(n, dtype=bool)
     while i < n:
         j = i
         while j + 1 < n and abs(k[j + 1] - k[i]) < 1e-4:
@@ -1012,16 +1032,91 @@ def check_lmpc_heading_lead(f: h5py.File) -> Dict[str, Any]:
         if t[j] - t[i] >= 4.0 and k[i] >= 0.002:
             mask |= (t >= t[i] + 1.5) & (t <= t[j] - 1.5) & (regime == 1)
         i = j + 1
-    if mask.sum() < 20:
-        return _finding(fid, title, "SKIP", "no settled LMPC arc ≥ 4 s", motivated_by=ref)
-    bias = float(np.nanmean(term[mask])); p95 = float(np.nanpercentile(np.abs(term[mask]), 95)); run_p95 = float(np.nanpercentile(np.abs(term), 95))
-    # 2026-11-13 gate: the MEAN is the contract (ψ̇ averages 0 on a settled arc); the p95 is the car's own yaw-rate fluctuation about the arc
-    # (Unity 0.6°/s rms on hill's R100 → 0.1–0.4° through T(v)) and is reported, not judged.
-    sev = "WARN" if abs(bias) > HEADING_LEAD_ARC_BAND_DEG else "PASS"
-    return _finding(fid, title, sev, f"lead term T(v)·LP(ψ̇) mean {bias:+.3f}° (band ±{HEADING_LEAD_ARC_BAND_DEG}°), |·| p95 {p95:.3f}° on {int(mask.sum())} settled LMPC arc frames; whole run p95 {run_p95:.3f}°"
-                    + ("  ← ψ̇ ≠ 0 on average on a settled arc: the κ_ref the helper read ≠ the car's yaw rate / v" if sev == "WARN" else ""),
-                    value={"arc_bias_deg": bias, "arc_p95_deg": p95, "run_p95_deg": run_p95, "arc_frames": int(mask.sum())},
-                    fields=["control/mpc_heading_lead_term_rad", "control/mpc_heading_lead_T_s"], motivated_by=ref)
+    out["arc_frames"] = int(mask.sum())
+    if mask.sum() >= 20:
+        out["arc_bias_deg"] = float(np.nanmean(term[mask])); out["arc_p95_deg"] = float(np.nanpercentile(np.abs(term[mask]), 95))
+    out["run_p95_deg"] = float(np.nanpercentile(np.abs(term[np.isfinite(term)]), 95)) if np.isfinite(term).any() else float("nan")
+    # (ii) arc ENTRIES: in the pre-steer window before a map-κ step the lead must not oppose the turn (the at-car reference's signature)
+    conflict = np.zeros(n, dtype=bool); entries = []
+    steps = np.where((k[1:] >= 0.002) & (k[:-1] < 0.001))[0] + 1
+    for s_ in steps:
+        after = (t >= t[s_]) & (t <= t[s_] + 1.0)
+        turn = float(np.sign(np.nanmean(kgt[after]))) if after.any() and np.isfinite(kgt[after]).any() else 0.0
+        if turn == 0.0:
+            continue
+        w = (t >= t[s_] - HEADING_LEAD_PRESTEER_WINDOW_S) & (t < t[s_]) & (regime == 1)
+        c = w & np.isfinite(term) & (term * turn < 0) & (np.abs(term) > HEADING_LEAD_CONFLICT_DEG)
+        conflict |= c
+        idx = np.where(w)[0]
+        entries.append({"t_step": round(float(t[s_]), 2), "turn": "left" if turn > 0 else "right", "kappa": round(float(k[s_]), 4),
+                        "conflict_frames": int(c.sum()), "worst_term_deg": round(float(term[c][np.argmax(np.abs(term[c]))]), 3) if c.any() else 0.0,
+                        "frames": (int(idx[0]), int(idx[-1])) if len(idx) else (int(s_), int(s_)),
+                        "lmpc": bool(regime[s_] == 1)})
+    out["entries"] = entries; out["conflict_frames"] = int(conflict.sum()); out["conflict_mask"] = conflict
+    # (iii) the κ̄ writer contract (extrapolated arm): the recorded κ̄ equals the mean of the recording's own κ (GT at car + lane-change path) over the next v·T
+    if has_kbar and out["reference"] == "path_extrapolated" and "control/mpc_heading_lead_T_s" in f:
+        kb = np.asarray(f["control/mpc_heading_lead_kappa_bar"][:], dtype=float); T = np.asarray(f["control/mpc_heading_lead_T_s"][:], dtype=float)
+        dt = np.diff(ut, prepend=ut[0]); dt = np.where((dt > 0) & (dt < 1.0), dt, 0.0); s_odo = np.cumsum(v * dt)
+        # the series the writer averages: the QP's signed κ_ref at the car (= the map on the stack's own odometer + the lane-change path, recorded +right →
+        # negated); the GT κ at the car (+ path) only when that field is absent — the GT's chord ramps over ±1.5 m and its arc exits sit 3–4 m after the map's
+        if "control/mpc_kappa_ref" in f:
+            ksum = -np.asarray(f["control/mpc_kappa_ref"][:], dtype=float)
+        else:
+            ksum = kgt + kpath
+        lm = (regime == 1) & (v > 5.0) & np.isfinite(kb) & np.isfinite(T) & np.isfinite(ksum)
+        diffs = []
+        for i_ in np.where(lm)[0]:
+            ds = max(float(v[i_] * T[i_]), 0.05); j_ = i_
+            while j_ + 1 < n and s_odo[j_ + 1] - s_odo[i_] <= ds:
+                j_ += 1
+            diffs.append(abs(float(np.mean(ksum[i_:j_ + 1])) - float(kb[i_])))
+        if len(diffs) >= 20:
+            tol = HEADING_LEAD_KBAR_TOL_FRAC * float(np.nanmax(np.abs(ksum[lm]))) + 2e-4
+            p99 = float(np.percentile(diffs, 99)); bad = float(np.mean(np.asarray(diffs) > tol))
+            out["kbar"] = {"status": "pass" if bad <= HEADING_LEAD_KBAR_BAD_FRAC else "fail", "p99_abs_diff": p99, "bad_frac": bad, "tol": tol, "n": len(diffs)}
+    return out
+
+
+def check_lmpc_heading_lead(f: h5py.File) -> Dict[str, Any]:
+    """`mpc_heading_error_source: course_yaw_lead` (T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING, 2026-11-13): the LMPC heading state is the course error
+    plus T(v)·LP(ψ̇). Three agreements (`heading_lead_analysis`): (i) on a SETTLED LMPC arc ψ̇ = 0 by construction → the recorded lead's MEAN must be
+    ≈ 0 (WARN beyond HEADING_LEAD_ARC_BAND_DEG: the κ the helper read ≠ the car's yaw rate / v); (ii) stage 1c — in the 1.5 s before a map-κ step
+    the lead must not OPPOSE the upcoming turn above HEADING_LEAD_CONFLICT_DEG on more than HEADING_LEAD_CONFLICT_FRAMES frames (the at-car
+    reference read the QP's preview-driven pre-steer as a heading-error rate and fought it: hill entries 4×, lane-change path error 2× on the 11-13
+    gate) → WARN; (iii) on the `path_extrapolated` arm the recorded κ̄ must equal the recording's own κ averaged over the next v·T → FAIL (the writer
+    stopped reading the horizon). SKIP unless the arm is course_yaw_lead and the fields are recorded."""
+    fid, title, ref = "lmpc_heading_lead", "course_yaw_lead: the lead is ≈ 0 on settled arcs, does not fight the pre-steer, and reads κ̄ over the next v·T", "T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING (2026-11-13; stage 1c evening)"
+    a = heading_lead_analysis(f)
+    if a["mode"] != "course_yaw_lead":
+        return _finding(fid, title, "SKIP", f"heading state {a['mode'] or 'unknown'} (the lead exists only in course_yaw_lead)", motivated_by=ref)
+    if not a["available"]:
+        return _finding(fid, title, "SKIP", "lead term / curvature / regime / speed fields absent", motivated_by=ref)
+    fields = ["control/mpc_heading_lead_term_rad", "control/mpc_heading_lead_T_s", "control/mpc_heading_lead_kappa_bar", "control/curvature_map_abs", GT_CURVATURE]
+    value = {"reference": a["reference"], "arc_bias_deg": a["arc_bias_deg"], "arc_p95_deg": a["arc_p95_deg"], "run_p95_deg": a["run_p95_deg"], "arc_frames": a["arc_frames"],
+             "entries": a["entries"], "conflict_frames": a["conflict_frames"], "kbar": a["kbar"]}
+    worst_entry = max(a["entries"], key=lambda e: e["conflict_frames"]) if a["entries"] else None
+    parts = [f"reference {a['reference']}"]
+    if a["arc_frames"] >= 20:
+        parts.append(f"settled-arc lead mean {a['arc_bias_deg']:+.3f}° (band ±{HEADING_LEAD_ARC_BAND_DEG}°), |·| p95 {a['arc_p95_deg']:.3f}° on {a['arc_frames']} frames")
+    else:
+        parts.append("no settled LMPC arc ≥ 4 s")
+    parts.append(f"entries {len(a['entries'])}: pre-steer conflict frames {a['conflict_frames']}" + (f" (worst @ {worst_entry['t_step']} s: {worst_entry['conflict_frames']} frames, term {worst_entry['worst_term_deg']:+.2f}° against a {worst_entry['turn']} turn)" if worst_entry and worst_entry["conflict_frames"] else ""))
+    kb = a["kbar"]
+    if kb["status"] != "n/a":
+        parts.append(f"κ̄ contract: {100 * kb.get('bad_frac', 0.0):.1f} % of {kb.get('n', 0)} LMPC frames beyond tol {kb['tol']:.5f} (p99 |Δ| {kb['p99_abs_diff']:.5f})")
+    parts.append(f"whole run lead p95 {a['run_p95_deg']:.3f}°")
+    if kb["status"] == "fail":
+        return _finding(fid, title, "FAIL", "; ".join(parts) + "  ← the recorded κ̄ is not the mean path κ over the next v·T: the lead's writer stopped reading the horizon / path",
+                        value=value, threshold=f"≤ {100 * HEADING_LEAD_KBAR_BAD_FRAC:.1f} % of LMPC frames with |κ̄_rec − κ̄_exp| > {HEADING_LEAD_KBAR_TOL_FRAC}·max|κ| + 2e-4", fields=fields, motivated_by=ref)
+    if worst_entry is not None and worst_entry["conflict_frames"] > HEADING_LEAD_CONFLICT_FRAMES:
+        return _finding(fid, title, "WARN", "; ".join(parts) + f"  ← the lead opposes the upcoming turn during the QP's pre-steer (the at-car reference's signature; set mpc_heading_lead_reference path_extrapolated)",
+                        value=value, threshold=f"≤ {HEADING_LEAD_CONFLICT_FRAMES} frames with |term| > {HEADING_LEAD_CONFLICT_DEG}° against the turn in the {HEADING_LEAD_PRESTEER_WINDOW_S} s before a κ step", fields=fields, motivated_by=ref)
+    if a["arc_frames"] >= 20 and abs(a["arc_bias_deg"]) > HEADING_LEAD_ARC_BAND_DEG:
+        return _finding(fid, title, "WARN", "; ".join(parts) + "  ← ψ̇ ≠ 0 on average on a settled arc: the κ̄ the helper read ≠ the car's yaw rate / v",
+                        value=value, threshold=f"|mean lead| ≤ {HEADING_LEAD_ARC_BAND_DEG}° on settled LMPC arcs", fields=fields, motivated_by=ref)
+    if a["arc_frames"] < 20 and not a["entries"]:
+        return _finding(fid, title, "SKIP", "; ".join(parts) + " — nothing to judge (no settled arc, no entry)", value=value, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", "; ".join(parts), value=value, fields=fields, motivated_by=ref)
 
 
 def check_lmpc_heading_source(f: h5py.File) -> Dict[str, Any]:

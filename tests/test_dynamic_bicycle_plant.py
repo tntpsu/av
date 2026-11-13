@@ -134,3 +134,58 @@ class TestCourseYawLead:
         a = SC.run_closed_loop(0.0, 12.0, n_frames=300, d0_right=0.3, cfg=_cfg(), plant="kinematic")["d"]
         b = SC.run_closed_loop(0.0, 12.0, n_frames=300, d0_right=0.3, cfg=_cfg("course_yaw_lead"), plant="kinematic")["d"]
         assert np.allclose(a, b, atol=2e-3)
+
+
+class TestCourseYawLeadReference:
+    """Stage 1c (2026-11-13 evening): `mpc_heading_lead_reference: path_extrapolated` — the course lead compares the yaw rate with the mean path
+    curvature over the next v·T (the heading error extrapolated T ahead against the path T ahead), not with κ AT THE CAR (`at_car`, the 1b form
+    that read the QP's preview-driven pre-steer as a heading-error rate). On the dynamic plant: step ζ identical to 1b (κ̄ = 0 on a straight), settled
+    arcs 0 (κ̄ = κ), every LMPC κ-step ENTRY with preview below BOTH the 1b lead and body_minus_slow_slip (R100 at 12 m/s 0.245 / 0.203 → 0.13), the
+    lane-change controller overhead 0.31 → ≈ 0 with the path error held. The filed yaw-rate-INNOVATION lead (r − v·tan δ/L_eff) was REFUTED on this
+    plant the same evening: ζ −0.17 / −0.40 at 12 / 14.5 m/s with either sign — no derivative content, only a derivative of the error damps."""
+
+    @staticmethod
+    def _cfg(mode="body_minus_slow_slip", reference=None):
+        cfg = SC._production_cfg(); cfg["trajectory"]["mpc"]["mpc_heading_error_source"] = mode
+        if reference:
+            cfg["trajectory"]["mpc"]["mpc_heading_lead_reference"] = reference
+        return cfg
+
+    @pytest.mark.parametrize("v,zeta_min", [(9.9, 0.30), (12.0, 0.25), (14.5, 0.20)])
+    def test_step_damping_equals_the_1b_lead(self, v, zeta_min):
+        dA = SC.run_closed_loop(0.0, v, n_frames=400, d0_right=0.3, cfg=self._cfg("course_yaw_lead", "at_car"), plant="dynamic")["d"]
+        dB = SC.run_closed_loop(0.0, v, n_frames=400, d0_right=0.3, cfg=self._cfg("course_yaw_lead"), plant="dynamic")["d"]
+        zA, zB = TestCourseYawLead._zeta(dA), TestCourseYawLead._zeta(dB)
+        assert zB > zeta_min and abs(zB - zA) < 0.03, (zA, zB)          # κ̄ = 0 on a straight: the two references are the same lead
+
+    @pytest.mark.parametrize("kappa,v", [(0.010, 9.9), (0.010, 12.0), (-0.005, 12.0), (0.0033, 12.0), (0.0048, 14.5)])
+    def test_kappa_step_entry_with_preview_beats_both_the_1b_lead_and_the_base(self, kappa, v):
+        peaks = {}
+        for name, cfg in (("body", self._cfg()), ("at_car", self._cfg("course_yaw_lead", "at_car")), ("extrapolated", self._cfg("course_yaw_lead"))):
+            d = SC.run_closed_loop(kappa, v, n_frames=320, cfg=cfg, plant="dynamic")["d"]; t = np.arange(len(d)) * SC.FRAME_DT
+            w = (t > 40.0 / v - 1.0) & (t < 40.0 / v + 3.0)                 # Path: 40 m straight then the arc; the QP sees the step in its horizon
+            peaks[name] = float(np.abs(d[w]).max())
+        assert peaks["at_car"] > peaks["body"]                              # the 1b defect: the at-car lead fights the pre-steer
+        assert peaks["extrapolated"] < 0.95 * peaks["body"] and peaks["extrapolated"] < 0.75 * peaks["at_car"], peaks   # 9.9 m/s R100: 0.057 vs 0.064 / 0.079; 12 m/s: 0.13 vs 0.20 / 0.245
+
+    @pytest.mark.parametrize("kappa,v", [(0.010, 9.8), (-0.005, 12.0), (0.0048, 14.5)])
+    def test_settled_arcs_are_untouched(self, kappa, v):
+        d = SC.run_closed_loop(kappa, v, n_frames=500, cfg=self._cfg("course_yaw_lead"), plant="dynamic")["d"][-120:]
+        assert abs(d.mean()) <= 0.002 and d.std() <= 0.003
+
+    def test_lane_change_overhead_vanishes_with_the_path_error_held(self, tmp_path):
+        import tests.lane_change_harness as H
+        from tools.lane_compliance import lateral_rates
+        rows = {}
+        for name, ref in (("at_car", "at_car"), ("extrapolated", None)):
+            cfg = H._harness_cfg(behavior_overrides={"enabled": True}); cfg["trajectory"]["mpc"]["mpc_heading_error_source"] = "course_yaw_lead"
+            if ref:
+                cfg["trajectory"]["mpc"]["mpc_heading_lead_reference"] = ref
+            tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, plant="dynamic")
+            st = tr.col("state").astype(str); ch = np.where(st == "changing")[0]; w = slice(ch[0], ch[-1] + 1)
+            e = tr.col("e_ref").astype(float)[w]; t = tr.col("t").astype(float)[w]; rfo = tr.col("rfo").astype(float)[w]
+            ap = lateral_rates(t, rfo - e)["accel_p95"]; ac = lateral_rates(t, rfo)["accel_p95"]; s_, _ = H.score(tr, tmp_path / f"l2_{name}.h5")
+            rows[name] = {"rho": (ac - ap) / ap, "success": s_["n_success"], "peak": float(np.abs(e).max())}
+        assert rows["extrapolated"]["success"] == 1
+        assert rows["extrapolated"]["rho"] <= 0.05 and rows["extrapolated"]["rho"] < rows["at_car"]["rho"]       # −0.015 vs 0.14 (today's base 0.31)
+        assert rows["extrapolated"]["peak"] < 0.08 and rows["extrapolated"]["peak"] < rows["at_car"]["peak"]     # 0.064 vs 0.105 (base 0.056)
