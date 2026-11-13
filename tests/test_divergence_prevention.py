@@ -16,6 +16,15 @@ sys.path.insert(0, str(project_root))
 from control.pid_controller import LateralController, VehicleController
 
 
+def _lateral_error_at_car(f: h5py.File) -> np.ndarray:
+    """The scorer's lateral-error frame (CLAUDE.md "Lateral-error frame", 2026-09-28): the car's road-frame cross-track vs the selected lane centre,
+    returned in ref_x sign — a drop-in for `control/lateral_error`, which is the PERCEPTION reference point's lookahead offset. On a multi-lane
+    track the CV detector pairs dashed dividers and that field reads 3 m while the car is centred (2026-11-13: these mtime-latest tests failed
+    on a highway_3lane recording for exactly that); the perception layer is report-only there. Falls back to the legacy field on older files."""
+    k = 'ground_truth/selected_lane_cross_track_road_frame_at_car'
+    return f[k][:] if k in f else f['control/lateral_error'][:]
+
+
 class TestDivergencePrevention:
     """Test that the system prevents gradual divergence over time."""
     
@@ -38,7 +47,7 @@ class TestDivergencePrevention:
         latest = recordings[0]
         
         with h5py.File(latest, 'r') as f:
-            lat_err = f['control/lateral_error'][:]
+            lat_err = _lateral_error_at_car(f)
             
             if len(lat_err) < 10:
                 pytest.skip("Not enough frames")
@@ -79,7 +88,7 @@ class TestDivergencePrevention:
         latest = recordings[0]
 
         with h5py.File(latest, 'r') as f:
-            lat_err = f['control/lateral_error'][:]
+            lat_err = _lateral_error_at_car(f)
             steering = f['control/steering'][:]
 
             if len(lat_err) < 100:
@@ -124,7 +133,7 @@ class TestDivergencePrevention:
         
         with h5py.File(latest, 'r') as f:
             positions = f['vehicle/position'][:]
-            lat_err = f['control/lateral_error'][:]
+            lat_err = _lateral_error_at_car(f)
             
             # Extract headings
             headings = []
@@ -270,7 +279,7 @@ class TestEscapePrevention:
         latest = recordings[0]
 
         with h5py.File(latest, 'r') as f:
-            lat_err = f['control/lateral_error'][:]
+            lat_err = _lateral_error_at_car(f)
 
             if len(lat_err) < 200:
                 pytest.skip("Not enough frames to evaluate recovery")

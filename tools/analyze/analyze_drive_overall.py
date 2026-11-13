@@ -3366,7 +3366,7 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
                             _hv = _pgr.get('heading_verdict', 'unmeasured')
                             if _hv not in ('unmeasured', 'no_arc_frames'):
                                 print(f"   LMPC heading state: {_hv} — ψ_qp − course {_pgr['qp_heading_minus_course_deg']:+.3f}°, body slip (body − travel) "
-                                      f"{_pgr['body_slip_deg']:+.2f}° [mpc_heading_error_source {_pgr['heading_source']}; slip κ source {_pa.get('heading_slip_curvature_source', 'road_gt')}]"
+                                      f"{_pgr['body_slip_deg']:+.2f}° [mpc_heading_error_source {_pgr['heading_source']}; slip κ source {_pa.get('heading_slip_curvature_source', 'road_gt')}; β_ss = κ·({_pa.get('heading_slip_steady_a_m', '?')} − {_pa.get('heading_slip_steady_b_s2', '?')}·v²)]"
                                       + ('  ← BODY SLIP IN THE HEADING STATE (lint lmpc_heading_source)' if _hv == 'qp_heading_carries_body_slip' else ''))
                             if _pgr.get('arc_exits'):
                                 print(f"   LMPC heading state after tight-arc exits: " + "  ".join(f"t {_e['t0_s']:.1f}s {_e['error_deg']:.2f}°" for _e in _pgr['arc_exits'])

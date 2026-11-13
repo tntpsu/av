@@ -17,6 +17,25 @@ from control.pid_controller import LateralController
 from trajectory.inference import TrajectoryPlanningInference
 
 
+def _latest_two_lane_recording(recordings):
+    """These tests validate the PERCEPTION reference point (ref_x). On a multi-lane track the CV detector pairs dashed dividers and that layer is
+    report-only by design (CLAUDE.md "Lane model": highway_3lane ref_x sits ~3 m off while the car is centred) — the mtime-latest picker must skip
+    those recordings (2026-11-13: two tests failed on the morning's highway_3lane gate run; feedback_recording_dependent_tests_cycle). Reads the
+    runtime snapshot's `track.lanes`; a recording without a snapshot or lane count is a two-lane one."""
+    import json
+    for p in recordings:
+        try:
+            with h5py.File(p, 'r') as f:
+                if 'meta/runtime_config_json' in f:
+                    lanes = (json.loads(f['meta/runtime_config_json'][0]).get('track') or {}).get('lanes')
+                    if lanes is not None and int(lanes) > 2:
+                        continue
+        except Exception:
+            continue
+        return p
+    pytest.skip("No two-lane recording available")
+
+
 class TestReferencePointValidation:
     """Validate reference points from real data."""
     
@@ -32,7 +51,7 @@ class TestReferencePointValidation:
         if not recordings:
             pytest.skip("No recordings available")
         
-        latest = recordings[0]
+        latest = _latest_two_lane_recording(recordings)
         
         with h5py.File(latest, 'r') as f:
             ref_x = f['trajectory/reference_point_x'][:]
@@ -66,7 +85,7 @@ class TestReferencePointValidation:
         if not recordings:
             pytest.skip("No recordings available")
         
-        latest = recordings[0]
+        latest = _latest_two_lane_recording(recordings)
         
         with h5py.File(latest, 'r') as f:
             ref_heading = f['trajectory/reference_point_heading'][:]
@@ -101,7 +120,7 @@ class TestSteeringDirectionWithRealData:
         if not recordings:
             pytest.skip("No recordings available")
 
-        latest = recordings[0]
+        latest = _latest_two_lane_recording(recordings)
 
         with h5py.File(latest, 'r') as f:
             positions = f['vehicle/position'][:]
@@ -190,7 +209,7 @@ class TestCoordinateSystemValidation:
         if not recordings:
             pytest.skip("No recordings available")
 
-        latest = recordings[0]
+        latest = _latest_two_lane_recording(recordings)
 
         with h5py.File(latest, 'r') as f:
             if 'trajectory/reference_point_x' not in f:
@@ -220,7 +239,7 @@ class TestControlResponse:
         if not recordings:
             pytest.skip("No recordings available")
         
-        latest = recordings[0]
+        latest = _latest_two_lane_recording(recordings)
         
         with h5py.File(latest, 'r') as f:
             steerings = f['control/steering'][:]

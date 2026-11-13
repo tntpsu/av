@@ -151,7 +151,7 @@ work on a missing `TESTS.md`.
   offset to a weight. The filed "lane-station" hypothesis (T-GT-ROAD-HEADING-LANE-STATION) was refuted by that measurement (travel − road −0.002°).
   **Steady-sideslip model (PROMOTED 2026-11-12 14:10, `mpc_heading_slip_steady_model: kappa_scheduled`; `none` = kill-switch, overlay `config/exp_ab_heading_slip_legacy.yaml`):** the low-pass alone
   has a 3 s memory of a tight arc's steady slip (hairpin R15 at 4 m/s +5–6°, gone within 1 s of the exit → the state 1.5–2.5° off for ~4 s, the
-  LMPC under-corrects the exit, 0.25 m). `kappa_scheduled` subtracts β_ss = κ_GT·(1.647 − 0.02034·v²) at once (the bicycle form identified on ten
+  LMPC under-corrects the exit, 0.25 m). `kappa_scheduled` subtracts β_ss = κ_GT·(a − b·v²) at once (a 1.714 m, b 0.02239 s² since 2026-11-13 — identified in β/κ space on 17 settled road arcs 3.6–15.0 m/s; the 11-11 pair 1.647 / 0.02034 regressed β itself and under-read every LMPC arc 12–28 %, kill-switch `config/exp_ab_heading_slip_2026_11_12.yaml`; the bicycle form identified on ten
   arcs, rms 0.22°, sign change 9.0 m/s; `tools/lmpc_heading_slip_model.py` re-identifies) and low-passes only the deviation — offline the hairpin
   exit 2.84° → 0.44°; Unity 11-12: hill arcs −0.013…−0.016 / mixed +0.003 / sweeping −0.003 (promoted numbers held, both regimes), hairpin exit state
   0.40° recorded, its straight 0.098 → 0.02 m. Lint `lmpc_heading_source` WARNs on an exit error > 1°. Never lower τ for this. **Scheduled on the REFERENCE curvature (PROMOTED 2026-11-13, `mpc_heading_slip_curvature_source: reference`; `road_gt` = kill-switch `config/exp_ab_slip_curvature_road_gt.yaml`):** β_ss reads road κ_GT + the lane-change path's κ — the curvature the car DRIVES; bit-exact wherever no planner path is active (highway_65 re-gate: slip κ ≡ GT κ, max |Δ| 0.0). On the straight highway the road's κ is 0 and the 11-12 gate's changes got no slip compensation (0.19–0.35 m ∝ κ_path). Lint `lmpc_heading_source` WARNs "path-arc sideslip unsubtracted"; analyze §29 "tracking vs path" prints e/κ, corr, lag (∝ κ with no lag = heading-state bias, ∝ κ̇ = lag).
@@ -632,6 +632,11 @@ harness ranking, diff the plant before touching config.
   the lead it was passing, and the LMPC's QP stopped converging on every braking change (harness 2026-11-12: 153/280 inaccurate solves, 4 m off the
   path). A geometric y(u) has no speed coupling (800/800 solves). Also: during a change the ACC must accept the lead in the physical OR the target
   lane (the virtual lead), and MOBIL's free-flow speed is the planner's target, never the ACC output (incentive 0 by construction).
+- **Identify a per-unit gain in the per-unit quantity.** The steady-sideslip constants (β_ss = κ·(a − b·v²)) were fitted by least squares in β, which weights
+  each arc by κ²: two hairpin rows (|β| 4–5°) set both constants and every LMPC-driven arc (κ ≤ 0.01) sat 12–28 % short while "rms 0.22°" looked fine — the
+  0.05° residuals were a quarter of those arcs' slip. Read a fit's residuals as RATIOS per operating point, and regress the quantity the consumer multiplies
+  by (β/κ here; `lmpc_heading_slip_model.py fit --space ratio`). Transient manoeuvres (a lane change: κ_car/κ_path 1.26, β lagging κ 0.2 s) validate an
+  identification, they never feed it; the settled 49-s ACC arcs at 15 m/s were the right data and were already in the pool (2026-11-13).
 - **Every κ-scheduled term reads the curvature the car is DRIVING — the one reference, road + planner path.** The steady-sideslip model (`kappa_scheduled`, promoted
   11-12) read `groundTruthPathCurvature` — the ROAD's κ — so on the 11-12 lane-change gate it subtracted 0.000° while the body slipped 1.0° ∝ the path's κ, and the QP
   parked the car −(K_ψ/K_e)·β = 0.19–0.35 m off the path on every half-arc. The filed hypothesis ("no preview") was wrong: the camera writer already previewed the

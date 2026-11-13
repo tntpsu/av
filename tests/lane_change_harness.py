@@ -44,7 +44,9 @@ import av_stack.orchestrator as _orch
 
 # The orchestrator class that owns `_lmpc_heading_error_rad` (called unbound on a SimpleNamespace owner, the pattern of tests/test_lmpc_heading_source.py).
 _HEADING_OWNER_CLS = next(c for c in vars(_orch).values() if isinstance(c, type) and "_lmpc_heading_error_rad" in vars(c))
-UNITY_SLIP_SCALE_2026_11_12 = 1.35   # measured body slip ÷ the bicycle fit β_ss = κ·(1.647 − 0.02034·v²) on the 11-12 lane-change gate at 14.5 m/s (1.32–1.42)
+UNITY_SLIP_SCALE_2026_11_13 = 1.10   # measured body slip per unit PATH κ ÷ the 2026-11-13 constants on the 06:xx lane-change gate at 14.5 m/s (1.07–1.14; the
+#   manoeuvre's own residual: κ_car/κ_path 1.26 and β lagging κ_path 0.2 s on a 4.7 s transient — the settled 15.0 m/s road arcs read 0.99). Was 1.35
+#   against the 11-11 pair, which itself under-read every LMPC arc 12–28 % (T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED). Re-measure after any plant change.
 
 REPO = FsPath(__file__).resolve().parents[1]
 LMPC = 1
@@ -182,7 +184,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
                  ego_speed0: float = 15.0, duration_s: float = 40.0, dt: float = FRAME_DT, cfg: Optional[dict] = None,
                  behavior_overrides: Optional[Dict] = None, scripted_change: Optional[Tuple[float, int]] = None,
                  planner_enabled: bool = True, planner_start_s: float = 12.0, body_slip: bool = False,
-                 slip_scale: float = UNITY_SLIP_SCALE_2026_11_12) -> LaneChangeTrace:
+                 slip_scale: float = UNITY_SLIP_SCALE_2026_11_13) -> LaneChangeTrace:
     """`planner_start_s`: the behaviour layer is stepped only after this time (the LaneCompliance scorer excludes the first 10 s; Unity's
     launch takes about as long), so a harness change is scored.
 

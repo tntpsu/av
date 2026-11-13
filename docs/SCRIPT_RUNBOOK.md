@@ -496,12 +496,15 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
 ### `tools/lmpc_heading_slip_model.py` — steady-sideslip identification and heading-state replay (added 2026-11-11)
 
 - **Use when:** the LMPC's heading state looks wrong after a tight-arc exit, or after any Unity tyre / mass / stiffness change (the constants are
-  this player's). `python3 tools/lmpc_heading_slip_model.py fit <recs…>` fits β_ss = κ·(a − b·v²) on the settled constant-κ arcs (2026-11-11:
-  a 1.647 m, b 0.02034 s², rms 0.22°, tangent speed 9.0 m/s) and prints per-arc residuals; `replay <rec>` runs the legacy filter (LP of the whole
+  this player's). `python3 tools/lmpc_heading_slip_model.py fit <recs…>` fits β_ss = κ·(a − b·v²) on the settled constant-κ arcs — since
+  2026-11-13 in y = β/κ space (`--space ratio`, one equal-weight point per arc, the quantity the helper multiplies κ by; 17 arcs incl. the ACC
+  scenarios' 49-s 15.0 m/s arcs: a 1.714 m, b 0.02239 s², y rms 0.070 m, tangent speed 8.7 m/s) and prints per-arc residuals in degrees AND as
+  the ratio β/pred (`--space beta` = the 2026-11-11 regression of β itself: a 1.647 / b 0.02034, rms 0.22° — but every LMPC-driven arc 12–28 %
+  short in the ratio; T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED). Lane-change windows are validation data (κ_car/κ_path 1.26, β lags κ_path 0.2 s); `replay <rec>` runs the legacy filter (LP of the whole
   slip) and the κ-scheduled model on the recording and reports the heading-state error after each arc exit and on each settled arc, plus the
   fast part's correlation with ė (the yaw lead must survive). Config: `trajectory.mpc.mpc_heading_slip_steady_model` + `_a_m` / `_b_s2`.
   **2026-11-13:** `replay <rec> [--source road_gt|reference]` schedules β_ss on the road's κ alone or on road + the lane-change path's κ
-  (`control/lane_change_curvature_ref`; `mpc_heading_slip_curvature_source`) and prints the lane-change arcs (`path_arc_slip`): the per-window fit of
+  (`control/lane_change_curvature_ref`; `mpc_heading_slip_curvature_source`) and prints the lane-change arcs (`path_arc_slip`; the CLI crashed on them until 2026-11-13 — `main()` iterated the list as a model): the per-window fit of
   (a − b·v²) from β vs κ_path against the model's (the 11-12 gate: 1.35× at 14.5 m/s → "HIGH-SPEED RESIDUAL", T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED) and the
   heading-state residual p95 under both sources. A recording without a lane change prints no arcs and replays identically under both sources.
 - **Consumers:** `tools/lmpc_plant_gain.py::arc_exit_state_errors`, lint `lmpc_heading_source` (arc-exit clause), analyze §26, PhilViz issue

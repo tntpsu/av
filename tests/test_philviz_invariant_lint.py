@@ -43,6 +43,7 @@ ACTUATOR_GATE_ARM_KEY = "trajectory.mpc.mpc_actuator_speed_gate_mps"   # 2026-11
 LANE_CHANGE_ARM_KEY = "behavior.lane_change.enabled"                     # 2026-11-12: the behaviour layer's arm; older recordings lack it
 SOLVER_STATUS_ARM_KEY = "trajectory.mpc.mpc_solver_accept_inaccurate"    # 2026-11-12: OSQP inaccurate-solve classification; older recordings lack it
 SLIP_CURVATURE_ARM_KEY = "trajectory.mpc.mpc_heading_slip_curvature_source"   # 2026-11-13: the κ the steady-sideslip model reads (road_gt | reference); older recordings lack it
+SLIP_CONSTANT_ARM_KEYS = {"trajectory.mpc.mpc_heading_slip_steady_a_m", "trajectory.mpc.mpc_heading_slip_steady_b_s2"}   # 2026-11-13: the identified pair, absent from snapshots before 2026-11-11 PM
 WRITER_REFERENCE_ARM_KEYS = {"trajectory.mpc.mpc_e_lat_reference_mode", "trajectory.mpc.mpc_lookahead_cost_enabled",
                              "trajectory.mpc.mpc_lookahead_cost_distance_source", "control.interframe_extrapolation.enabled",
                              "trajectory.mpc.mpc_output_units", "trajectory.mpc.mpc_plant_leff_m", "trajectory.mpc.mpc_actuator_gain_ratio",
@@ -168,7 +169,7 @@ def test_fresh_recordings_have_no_contract_failures() -> None:
         # The outer speed-loop arm key (T-LONG-ARC-SPEED-SHORTFALL) exists since 2026-11-07 evening; older recordings lack it.
         # The posted-limit arm key (T-LONG-POSTED-LIMIT-NOT-IN-TARGET) exists since 2026-11-08; older recordings lack it.
         # The experiment arm key (T-LINT-INJECTION-ARM) exists since 2026-11-09; older recordings lack it.
-        assert missing <= {STANLEY_ARM_KEY, SPEED_LOOP_ARM_KEY, POSTED_LIMIT_ARM_KEY, EXPERIMENT_ARM_KEY, ACTUATOR_GATE_ARM_KEY, LANE_CHANGE_ARM_KEY, SOLVER_STATUS_ARM_KEY, SLIP_CURVATURE_ARM_KEY} | INNER_LOOP_ARM_KEYS | WRITER_REFERENCE_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
+        assert missing <= SLIP_CONSTANT_ARM_KEYS | {STANLEY_ARM_KEY, SPEED_LOOP_ARM_KEY, POSTED_LIMIT_ARM_KEY, EXPERIMENT_ARM_KEY, ACTUATOR_GATE_ARM_KEY, LANE_CHANGE_ARM_KEY, SOLVER_STATUS_ARM_KEY, SLIP_CURVATURE_ARM_KEY} | INNER_LOOP_ARM_KEYS | WRITER_REFERENCE_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
 
 
 # ── synthetic tier ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -206,7 +207,7 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
                                   "mpc_e_lat_reference_mode": "at_car_gt_legacy", "mpc_lookahead_cost_enabled": True,
                                   "mpc_lookahead_cost_distance_source": "gt_lookahead", "mpc_output_units": "speed_map",
                                   "mpc_plant_leff_m": 3.6, "mpc_actuator_gain_ratio": 1.0, "mpc_ff_decomposition_actuator_consistent": True,
-                                  "mpc_actuator_state_source": "command", "mpc_heading_error_source": "body_minus_slow_slip", "mpc_heading_slip_filter_tau_s": 3.0, "mpc_heading_slip_steady_model": "kappa_scheduled", "mpc_solver_accept_inaccurate": False, "mpc_heading_slip_curvature_source": "road_gt"},
+                                  "mpc_actuator_state_source": "command", "mpc_heading_error_source": "body_minus_slow_slip", "mpc_heading_slip_filter_tau_s": 3.0, "mpc_heading_slip_steady_model": "kappa_scheduled", "mpc_heading_slip_steady_a_m": 1.714, "mpc_heading_slip_steady_b_s2": 0.02239, "mpc_solver_accept_inaccurate": False, "mpc_heading_slip_curvature_source": "road_gt"},
                           "lane_reference_source": "unity_selected"},
            "control": {"regime": {"stanley_tight_curve_routing": True, "transition_blend_partner": "stanley_law", "regime_preview_mode": "handoff_horizon"}, "interframe_extrapolation": {"enabled": True},
                        "longitudinal": {"accel_tracking_measured_accel_source": "same_filter", "measured_jerk_cap_enabled": False,

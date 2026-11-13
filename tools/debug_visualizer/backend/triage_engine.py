@@ -353,7 +353,7 @@ PATTERNS = [
         "config_lever": "trajectory.mpc.mpc_heading_slip_steady_model kappa_scheduled (none = legacy LP of the whole slip) — never q_heading or τ",
         "fix_hint": "For ~3 s after a tight-arc exit the heading state the LMPC is driven on sits > 1° off the body heading "
                     "(lmpc_heading_arc_exit_error_deg) although the real slip vanished within 1 s: the slow-sideslip low-pass (τ 3 s) has no model "
-                    "of the steady slip changing with κ. The κ-scheduled bicycle form (identified 2026-11-11: a 1.647 m, b 0.02034 s²) moves the "
+                    "of the steady slip changing with κ. The κ-scheduled bicycle form (identified 2026-11-11, re-identified in β/κ space 2026-11-13: a 1.714 m, b 0.02239 s²) moves the "
                     "state at once; only the deviation is filtered. T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT.",
         "check": lambda m: str(m.get("lmpc_heading_arc_exit_verdict", "")) == "memory",
     },

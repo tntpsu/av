@@ -1,11 +1,55 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** **Last updated:** 2026-11-13 06:30 (T-LANE-CHANGE-PATH-PREVIEW REFUTED by measurement and replaced: the 11-12 lane-change offset is the un-subtracted PATH-ARC SIDESLIP — the steady-slip model read the road's κ (0 on the straight highway) while the body slipped 1.0° ∝ κ_path; through K_ψ/K_e (10.8 m/rad at 14.5 m/s) that is the 0.19–0.35 m κ-proportional offset (e/κ 41–54 m per 1/m, corr 0.9, lag 0.05 s; the camera writer already previews the path's κ) — `mpc_heading_slip_curvature_source: reference` LANDED kill-switched, harness reproduces Unity (0.33 m under road_gt, 0.20 / 0.15 with reference), Unity gate this morning; and the SignalIntegrity −20 was a scorer FRAME defect (the trajectory layer's PERCEPTION-reference rate limiter, saturated by the CV detector on the middle lane, read on frames the LMPC owned) — `SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE: active_writer`, goldens identity; previous: 2026-11-12 19:10 (T-CAP-MULTILANE-HIGHWAY Phase 3 CODE LANDED + Unity gate RUN: 4/4 lane changes succeed on highway_3lane_l2_pass_slow_lead in both regimes, 0 collisions, lint clean, controls identical — stays OFF on the accel-p95 / rate-limiter STOP rule (the LMPC lags the moving path; T-LANE-CHANGE-PATH-PREVIEW next); the first attempt found the GT boundary e-stop reading the target lane and a launch-transient commit, both fixed; found T-LMPC-OSQP-INACCURATE-STATUS and the time-parameterised path's QP collapse; T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT + T-REGIME-PREVIEW-HANDOFF-TOO-EARLY PROMO …)
+**Last updated:** 2026-11-13 10:15 (T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED CODE LANDED: the sideslip constants re-identified in β/κ space — a 1.714, b 0.02239 — after the 11-11 β-space fit was found to under-read every LMPC arc 12–28 %; the premise that the refit promotes the lane change REFUTED by measurement (0.005–0.010 m at the worst frames: the remaining 0.16–0.23 m is the loop's κ response, e = 20κ + 9κ̇ → T-LMPC-LOOP-GAIN-VS-SPEED); lean Unity gate pending). Previous: 2026-11-13 06:30 (T-LANE-CHANGE-PATH-PREVIEW REFUTED by measurement and replaced: the 11-12 lane-change offset is the un-subtracted PATH-ARC SIDESLIP — the steady-slip model read the road's κ (0 on the straight highway) while the body slipped 1.0° ∝ κ_path; through K_ψ/K_e (10.8 m/rad at 14.5 m/s) that is the 0.19–0.35 m κ-proportional offset (e/κ 41–54 m per 1/m, corr 0.9, lag 0.05 s; the camera writer already previews the path's κ) — `mpc_heading_slip_curvature_source: reference` LANDED kill-switched, harness reproduces Unity (0.33 m under road_gt, 0.20 / 0.15 with reference), Unity gate this morning; and the SignalIntegrity −20 was a scorer FRAME defect (the trajectory layer's PERCEPTION-reference rate limiter, saturated by the CV detector on the middle lane, read on frames the LMPC owned) — `SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE: active_writer`, goldens identity; previous: 2026-11-12 19:10 (T-CAP-MULTILANE-HIGHWAY Phase 3 CODE LANDED + Unity gate RUN: 4/4 lane changes succeed on highway_3lane_l2_pass_slow_lead in both regimes, 0 collisions, lint clean, controls identical — stays OFF on the accel-p95 / rate-limiter STOP rule (the LMPC lags the moving path; T-LANE-CHANGE-PATH-PREVIEW next); the first attempt found the GT boundary e-stop reading the target lane and a launch-transient commit, both fixed; found T-LMPC-OSQP-INACCURATE-STATUS and the time-parameterised path's QP collapse; T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT + T-REGIME-PREVIEW-HANDOFF-TOO-EARLY PROMO …)
 **Current milestone:** S2-M1 — **1 of 6 tracks meets the all-layers-≥95 bar (highway_65) as of 2026-10-11**, after the scorer started measuring at-car lateral error (09-28), the real clock (10-05) and speed compliance (10-11). The "5 of 5" of early October was the lookahead frame and a scorer with no task-completion term. ACC emergency brake authority restored on G2 (885 → 2 e-stops, 99.8% reduction) via plan `acc-idm-accel-plumbing.md`. Frenet-frame MPC reference remains in shadow-mode.
 
 
 
 
+
+## T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED — CODE LANDED 2026-11-13 morning (constants a 1.647 / b 0.02034 → 1.714 / 0.02239): the identification regressed β instead of β/κ; the filed premise "the refit promotes the lane change" REFUTED by measurement (0.005–0.010 m at the worst frames); lean Unity gate pending
+
+**Phase 0 (plan `~/.claude/plans/eventual-brewing-platypus.md`, scratch `refit_phase0.py` / `refit_mechver.py`).** Q1 — the bicycle form β_ss = κ·(a − b·v²) is right at
+both ends; the DEFECT IS THE FIT'S WEIGHTING: `fit()` regressed β itself (lstsq weights each arc by κ²), so the hairpin's two ±4–5° rows set both constants and
+every LMPC-driven arc read short in the RATIO β/pred — hill R100 9.8 m/s 1.25–1.28, mixed R200 1.15, sweeping R300 1.17, highway 1.20 (their 0.03–0.06° absolute
+residuals hid inside "rms 0.22°"). The pool already held settled 15.0 m/s road arcs nobody had used: highway_h11 / h9 / h10 (κ 0.002, 49 s constant κ, three
+nights) at y = β/κ −3.29 m vs the model's −2.93 (1.12). Regressing y = β/κ on [1, −v²] (one equal-weight point per arc, the quantity the helper multiplies κ by)
+over 17 settled road arcs (ten 11-11 six-track + seven ACC, 3.6–15.0 m/s): **a 1.714 m, b 0.02239 s²**, y rms 0.070 m (was 0.234), the 15 m/s arcs within 1 %,
+hill 0.87, mixed R200 0.93; hairpin R15 (κ 0.0667, |β| 4.9°) is the one arc outside the linear-tyre range (0.84; its y 1.29 < R20's 1.45, the wrong way for the
+form). Road-only y-fit 1.730 / 0.02238 (same); path-only cannot separate a from b (all windows at 14.5 m/s). Q2 — against the refit the five 06:xx lane-change
+windows read 1.07–1.14: the remaining residual is the MANOEUVRE (κ_car/κ_path 1.25–1.27 on every window — the car curves harder than the path while it corrects;
+β lags κ_path 0.17–0.25 s; 4.7 s transient), so lane-change windows are validation data, never identification data (regressing β on κ_car is attenuated by yaw-rate
+noise: 0.79). Q3 — replay under the refit: hairpin exit 0.44 → 0.51° (the R15 arc now over-subtracted 0.6°, carried by the deviation LP), s_loop exits 0.03/0.11 →
+0.03/0.12, mixed R200 +0.01 → 0.00, hill 0.00 → +0.01, sweeping / highway 0.00; L2 heading-state residual p95 0.56–0.66 → 0.53–0.62°.
+**MECHANISM VERIFICATION (the premise):** at the frame of peak |e_path| in each 06:xx change, κ_path is only −0.0013…−0.0025 (ramping) while β is 2.5 × its steady
+value (the TRANSIENT slip, the yaw lead the LP deliberately keeps: corr(β − β_ss, κ̇) +0.4–0.56); the refit moves β_ss there by 0.03–0.06° → Δe 0.005–0.010 m
+(3–5 % of the 0.16–0.23 m) → **STOP on "the refit promotes the lane change".** What the remaining error IS: e = 20·κ_path + 9·κ̇_path (R² 0.6; κ alone 0.44; lag-
+equivalent 0.45 s), e/κ ≈ 20 m per 1/m — the SAME 20.2 the kinematic harness reads with NO sideslip at 13.6 m/s: the loop's own κ response at 14.5 m/s (K_e
+0.284/m vs 0.453 at 9.9) → **T-LMPC-LOOP-GAIN-VS-SPEED is the lane-change lever** (predicted accel p95 effect of the refit ≤ 0.03–0.05).
+**Tool defect found:** `lmpc_heading_slip_model.py replay` crashed on every lane-change recording (`main()` iterated the `path_arcs` list as a model dict) — the
+06:xx numbers were read off the first printed line before the traceback. Fixed.
+
+**Built.** Base `mpc_heading_slip_steady_a_m: 1.714`, `_b_s2: 0.02239` (kill-switch overlay `config/exp_ab_heading_slip_2026_11_12.yaml` = the 11-11 pair);
+`tools/lmpc_heading_slip_model.py fit --space ratio|beta` (ratio default; rows carry `y_m`, `ratio`, `settled_s`; `rms_y_m`; `A_M_2026_11_13` / `B_S2_2026_11_13`
+defaults, the 11-11 pair kept as the record), `main()` crash fix; harness `UNITY_SLIP_SCALE_2026_11_13 = 1.10` (the 06:xx manoeuvre slip per unit PATH κ against
+the refit; was 1.35 against the 11-11 pair — one encoding of the residual removed); lint `ARM_KEYS` += the two constants; `lmpc_plant_gain` arms + analyze §26
+print them; `lane_change_analysis` / triage prose defaults. Tests: `test_lmpc_heading_slip_model.py` — the 17-arc ratio-space pin (15 m/s arcs within 3 %), the
+β-space record (LMPC arcs ratio > 1.1), the CLI on a lane-change H5, the 06:23 gate window (1.0–1.15, flag clear; 1.29 + flag on the old pair);
+`test_lmpc_heading_source.py` config + overlay pins; reproducer thresholds hold at 1.10 (peak ≥ 0.25 / slope ≥ 30 under road_gt). Targeted suites 666 passed. Also fixed on the way: `tests/test_divergence_prevention.py` read `control/lateral_error` (the PERCEPTION reference's
+lookahead offset) on the mtime-latest recording and failed on this morning's highway_3lane run (CV detector 3 m off on dashed dividers while the car was centred) —
+it now reads the scorer's at-car field (`_lateral_error_at_car`, legacy fallback), the 8th consumer moved to the 09-28 frame. `tests/test_real_data_validation.py` validates the PERCEPTION reference itself, so its mtime-latest picker now skips
+recordings whose snapshot track has > 2 lanes (`_latest_two_lane_recording`; the layer is report-only there by design). Full suite: 3807 passed + these
+four (the sign-contract mirror test is the documented solver-order flake, 3/3 alone).
+
+**Unity lean gate (today, no rebuild; the predicted change is ≤ 0.01 m everywhere — below run-to-run scatter, so six tracks × 2 regimes would measure noise;
+the 02:00 nightly is the independent second sample):** hairpin ×2 (asleep + awake: exit state ≤ 0.7°, straight rms ≤ 0.03, Trajectory ≥ 92.9), hill ×1 (arcs
+−0.03…+0.01, Control 100), L2 ON ×2 (1 + 1: every change succeeds, SI 100, LaneCompliance ≥ 95, residual p95 ≤ 0.62°, ratio 1.0–1.15, accel p95 not worse than
+the 06:xx run of the same regime by > 0.1 — the lane change is NOT expected to pass on this change), highway_65 ×1 (≥ 99.85; steady-slip p95 0.147 → 0.172°, a
+deterministic ×1.18). STOP = revert the base pair, keep the tool fix.
+
+**Follow-ups:** T-LMPC-LOOP-GAIN-VS-SPEED promoted to the next item with the evidence above (e = 20κ + 9κ̇ at 14.5 m/s; harness no-slip 20.2; K_e halves 9.9 →
+14.5 m/s); T-LMPC-SLIP-R15-NONLINEAR (the R15 arc's slip gain 0.84–0.90 of the linear form — a tyre nonlinearity at |β| ≈ 5°, Stanley-driven; only its exit
+state is LMPC-visible, +0.07° in replay; no action unless the hairpin gate reads it); the sweeping-at-higher-speed identification run is moot (h11/h9/h10 are it).
 
 ## T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE (PROMOTED 2026-11-13 06:40) + T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (DONE) — T-LANE-CHANGE-PATH-PREVIEW REFUTED; lane change stays OFF (one run 1.53 vs 1.5)
 

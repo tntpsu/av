@@ -782,7 +782,11 @@ Rule: a hand-off horizon is a TIME at the current speed (not a distance, not "th
 controller's state at that point — certify the exit side as carefully as the entry.
 **The fix for the exit (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT, PROMOTED 2026-11-12 14:10 — `mpc_heading_slip_steady_model: kappa_scheduled`, `none` = kill-switch `config/exp_ab_heading_slip_legacy.yaml`):** the heading
 state becomes body − w·(β_ss + LP(β − β_ss)) with β_ss = κ_GT·(a − b·v²), the bicycle steady sideslip identified on ten settled arcs of the
-11-11 recordings (a 1.647 m, b 0.02034 s², rms 0.22°, sign change at 9.0 m/s; `tools/lmpc_heading_slip_model.py`). The steady part follows a κ
+11-11 recordings (a 1.647 m, b 0.02034 s², rms 0.22°, sign change at 9.0 m/s; `tools/lmpc_heading_slip_model.py`) — **re-identified 2026-11-13 in
+y = β/κ space (T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED): a 1.714 m, b 0.02239 s² on 17 settled road arcs 3.6–15.0 m/s incl. the ACC scenarios' 49-s 15.0 m/s arcs (y rms
+0.070 m, the 15 m/s arcs within 1 %). The 11-11 regression in β let the hairpin's ±5° rows set both constants and under-read every LMPC-driven arc 12–28 % in the
+ratio; the old pair is the kill-switch `config/exp_ab_heading_slip_2026_11_12.yaml`. Lane-change windows are validation data (κ_car/κ_path 1.26, β lags κ_path
+0.2 s), never identification data.** The steady part follows a κ
 step at once, only the deviation keeps the 3 s filter (the fast part — the yaw lead — unchanged: corr(fast, ė) mixed +0.61 → +0.62, hill
 +0.88 → +0.86). Replay: hairpin exit 2.84° → 0.44°, s_loop 0.45/0.80 → 0.03/0.11°, promoted arcs within 0.06°. Re-seeding the filter on the
 step reads 2.43° (the slip has not moved yet on that frame). Recorded `control/mpc_heading_state_rad` / `_slip_steady_rad` / `_slip_lp_rad`;

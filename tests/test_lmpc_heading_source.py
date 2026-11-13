@@ -125,7 +125,7 @@ class TestBodyMinusSlowSlip:
 
 
 # ── Steady-sideslip model (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT, 2026-11-11) ────────────────────────────────────────────────────────────
-A_M, B_S2 = 1.647, 0.02034
+A_M, B_S2 = 1.714, 0.02239   # 2026-11-13 ratio-space identification (was 1.647 / 0.02034)
 
 
 def _ns(model: str, tau: float = 3.0) -> SimpleNamespace:
@@ -200,6 +200,8 @@ class TestSteadySlipModel:
         assert mpc['mpc_heading_slip_steady_model'] == 'kappa_scheduled'
         assert mpc['mpc_heading_slip_steady_a_m'] == pytest.approx(A_M) and mpc['mpc_heading_slip_steady_b_s2'] == pytest.approx(B_S2)
         assert yaml.safe_load(open('config/exp_ab_heading_slip_legacy.yaml'))['trajectory']['mpc']['mpc_heading_slip_steady_model'] == 'none'
+        old = yaml.safe_load(open('config/exp_ab_heading_slip_2026_11_12.yaml'))['trajectory']['mpc']          # 2026-11-13: the 11-11 pair as the kill-switch
+        assert old['mpc_heading_slip_steady_a_m'] == pytest.approx(1.647) and old['mpc_heading_slip_steady_b_s2'] == pytest.approx(0.02034)
 
 
 class TestSlipModelCurvatureSource:

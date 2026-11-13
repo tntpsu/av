@@ -118,6 +118,8 @@ ARM_KEYS = (
     "behavior.lane_change.enabled",                      # 2026-11-12: the lane-change behaviour (MOBIL on the production IDM, Phase 3); false = kill-switch
     "trajectory.mpc.mpc_solver_accept_inaccurate",      # 2026-11-12: true = OSQP 'solved inaccurate' is a solution; false = legacy (counted as a failure → PP fallback)
     "trajectory.mpc.mpc_heading_slip_curvature_source",  # 2026-11-13: reference = β_ss scheduled on road κ + the lane-change path's κ; road_gt = legacy (the road alone)
+    "trajectory.mpc.mpc_heading_slip_steady_a_m",         # 2026-11-13: the identified sideslip constants (β_ss = κ·(a − b·v²); 1.714 / 0.02239 in β/κ space, 1.647 / 0.02034 = the 11-11 pair)
+    "trajectory.mpc.mpc_heading_slip_steady_b_s2",
     "control.regime.stanley_tight_curve_routing",
     "control.regime.transition_blend_partner",
     "control.regime.regime_preview_mode",              # 2026-11-11 PM: handoff_horizon = max map κ within v·t_handoff; curve_entry_preview = legacy (the next curve's κ however far away)         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)

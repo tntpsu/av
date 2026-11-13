@@ -1,0 +1,8 @@
+# Kill-switch overlay — the steady-sideslip constants as identified on 2026-11-11 (a 1.647 m, b 0.02034 s²: a least squares in β itself, which
+# let the hairpin's two ±4–5° arcs set both constants and under-compensated every LMPC-driven arc 12–28 %). The base carries the 2026-11-13
+# re-identification in y = β/κ space (a 1.714, b 0.02239; T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED). Expected differences on this arm: highway_65
+# steady-slip p95 0.172° → 0.147°, hairpin exit state ≈ 0.47° → 0.40°, lane-change heading-state residual p95 +0.04°.
+trajectory:
+  mpc:
+    mpc_heading_slip_steady_a_m: 1.647
+    mpc_heading_slip_steady_b_s2: 0.02034

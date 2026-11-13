@@ -1905,5 +1905,19 @@
     "promoted": "mpc_heading_slip_curvature_source: reference (bit-exact wherever no path is active); behavior.lane_change.enabled stays false (STOP rule: one asleep run 1.53 vs 1.5; 4 of 5 under)",
     "superseded_by": "T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED (the 22\u201329 % the fit misses at 14.5 m/s), then T-LMPC-LOOP-GAIN-VS-SPEED",
     "lesson": "A \u03ba-scheduled compensation must read the curvature the car drives (road + planner path); the harness reproduced Unity only once it carried the plant's sideslip AND the orchestrator's own heading helper. A comfort gate straddled by run-to-run scatter (1.26\u20131.53) is not passed by the mean \u2014 the residual is named and measured before the next attempt."
+  },
+  {
+    "date": "2026-11-13",
+    "target_track": "highway_3lane_l2_pass_slow_lead (+ every LMPC-driven arc: hill R100, mixed R200, sweeping R300, highway, ACC h11/h9/h10 15 m/s)",
+    "target_metric": "LMPC heading-state residual on arcs (deg) / lane-change accel p95 (LaneCompliance)",
+    "hypothesis": "T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED as filed: the steady-sideslip constants (a 1.647, b 0.02034, identified on 4-12 m/s arcs) under-predict the body slip 1.22-1.29x at 14.5 m/s; refitting them with the lane-change arcs removes the remaining lane-change offset and lets the lane change pass its 1.5 m/s2 gate.",
+    "approach": "Phase 0 measured before designing: per-arc RATIO residuals of the 11-11 fit (hairpin-dominated lstsq in beta: every LMPC-driven arc 12-28 % short); the pool's settled 15.0 m/s ACC arcs (h11/h9/h10, kappa 0.002, 49 s) at 1.12x the model; a fit in y = beta/kappa space over 17 settled road arcs (a 1.714, b 0.02239, y rms 0.070 m, 15 m/s arcs within 1 %); kappa_car/kappa_path 1.26 and a 0.2 s lag on the lane-change windows (validation data, not identification data); replay on every track; mechanism verification at the five worst frames.",
+    "outcome": "The form is right, the WEIGHTING was wrong: constants re-identified in beta/kappa space (base 1.714 / 0.02239; kill-switch overlay exp_ab_heading_slip_2026_11_12.yaml). The filed premise is REFUTED: at the frame of peak path error kappa_path is only 0.0013-0.0025 and beta is 2.5x its steady value (the transient yaw lead the LP keeps), so the refit moves the error 0.005-0.010 m (3-5 %). The remaining 0.16-0.23 m is e = 20*kappa + 9*kappa_dot (R2 0.6), e/kappa 20 m per 1/m = the kinematic harness's NO-slip value -> the loop's own kappa response at 14.5 m/s (K_e 0.284/m vs 0.453 at 9.9). Replay: hairpin exit 0.44 -> 0.51 deg, all other arcs within 0.02 deg; L2 residual p95 0.63 -> 0.58 deg. Tool crash fixed (replay CLI on lane-change recordings). Lean Unity gate pending at write time.",
+    "outcome_status": "partial",
+    "promoted": true,
+    "fix_level": "config (identified plant constants) + tool (regression space)",
+    "lesson": "Read a fit's residuals as RATIOS per operating point and regress the quantity the consumer multiplies by: an absolute rms of 0.22 deg hid a 12-28 % gain error on every LMPC arc. Transient manoeuvres validate an identification (kappa_car != kappa_path, lag); settled arcs identify it, and the 15 m/s arcs were already in the pool (ACC scenarios). A filed 'residual' must be checked at the worst frames before it becomes a plan: here it was 5 % of the error.",
+    "superseded_by": null,
+    "next": "T-LMPC-LOOP-GAIN-VS-SPEED: the loop's kappa response at 14.5 m/s (e = 20*kappa + 9*kappa_dot; harness no-slip 20.2; K_e halves 9.9 -> 14.5 m/s) is the lane-change lever."
   }
 ]

@@ -300,7 +300,7 @@ class TestPathArcSideslipReproducer:
         return tr, float(np.abs(e).max()), float(np.polyfit(k[m], e[m], 1)[0]), float(np.corrcoef(e, k)[0, 1])
 
     def test_unity_slip_reproducer_under_road_gt(self):
-        tr, peak, slope, corr = self._run("road_gt", True, H.UNITY_SLIP_SCALE_2026_11_12)
+        tr, peak, slope, corr = self._run("road_gt", True, H.UNITY_SLIP_SCALE_2026_11_13)
         assert peak >= 0.25 and slope >= 30.0 and corr > 0.6, (peak, slope, corr)          # Unity: 0.26–0.35 m, 41–54 m per 1/m
         assert np.nanmax(np.abs(tr.col("slip_steady_rad").astype(float))) == 0.0            # the road's κ is 0 → nothing subtracted
         ch = np.where(tr.col("state").astype(str) == "changing")[0]
@@ -316,8 +316,8 @@ class TestPathArcSideslipReproducer:
 
     def test_measured_unity_slip_leaves_the_unmodelled_residual(self):
         """At 1.35× the fit the model removes ~75 % of the slip share; the rest is T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED (filed, not tuned here)."""
-        _, peak_rg, _, _ = self._run("road_gt", True, H.UNITY_SLIP_SCALE_2026_11_12)
-        _, peak_ref, slope_ref, _ = self._run("reference", True, H.UNITY_SLIP_SCALE_2026_11_12)
+        _, peak_rg, _, _ = self._run("road_gt", True, H.UNITY_SLIP_SCALE_2026_11_13)
+        _, peak_ref, slope_ref, _ = self._run("reference", True, H.UNITY_SLIP_SCALE_2026_11_13)
         assert peak_ref < 0.7 * peak_rg and peak_ref < 0.22 and slope_ref < 27.0, (peak_rg, peak_ref, slope_ref)
 
     def test_no_slip_trace_is_unchanged_by_the_switch(self):

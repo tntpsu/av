@@ -1110,8 +1110,17 @@ trajectory:
     # highway 0.000, Control 100, no GROWING; stacked with the hand-off horizon: hairpin exit state 0.40°, its 120 m straight 0.098 → 0.02 m rms,
     # Trajectory 90.4 → 93.4; s_loop exits ≤ 0.07, Trajectory 96.5. `none` = kill-switch (overlay config/exp_ab_heading_slip_legacy.yaml).
     mpc_heading_slip_steady_model: kappa_scheduled   # kappa_scheduled | none (legacy)
-    mpc_heading_slip_steady_a_m: 1.647
-    mpc_heading_slip_steady_b_s2: 0.02034
+    # RE-IDENTIFIED 2026-11-13 (T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED): the 11-11 fit regressed β itself (lstsq weights each arc by κ²), so the
+    # hairpin's two ±4–5° rows set both constants and every LMPC-driven arc (κ ≤ 0.01, 9.8–15 m/s) was under-compensated 12–28 % — hill R100
+    # ratio 1.25–1.28, sweeping / highway / mixed R200 1.15–1.20, the settled 15.0 m/s κ 0.002 arcs of highway_h11 / h9 / h10 (49 s, three
+    # nights) 1.12, the 14.5 m/s lane-change windows 1.22–1.29. The regression now runs in the quantity the helper multiplies κ by, y = β/κ
+    # = a − b·v² (one equal-weight point per settled arc; `tools/lmpc_heading_slip_model.py fit`, 17 arcs: ten 11-11 six-track + seven ACC
+    # road arcs, 3.6–15.0 m/s): y rms 0.070 m (was 0.234), the 15 m/s arc within 1 %, hill 0.87, mixed R200 0.93; hairpin R15 (κ 0.0667,
+    # |β| 4.9°) is the one arc outside the linear-tyre range (0.84; its exit state 0.44 → 0.51° in replay). On the lane change the refit moves
+    # the worst frames 0.005–0.010 m only — the remaining 0.16–0.23 m is e = 20·κ + 9·κ̇, the loop's own κ response (T-LMPC-LOOP-GAIN-VS-SPEED).
+    # Old pair 1.647 / 0.02034 = kill-switch overlay config/exp_ab_heading_slip_2026_11_12.yaml. Re-identify after any tyre / mass change.
+    mpc_heading_slip_steady_a_m: 1.714
+    mpc_heading_slip_steady_b_s2: 0.02239
     # T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE (2026-11-13): the κ the steady-sideslip model is scheduled on. `reference` = the curvature the
     # car is DRIVING — the road's GT κ plus the planner's lane-change path (the one reference every other κ-scheduled term already reads);
     # `road_gt` = the 11-12 behaviour (the road alone), bit-exact whenever no path is active. On the 11-12 lane-change gate the road's κ was 0

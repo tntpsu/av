@@ -336,7 +336,7 @@ def curvature_bias(f: h5py.File) -> Dict[str, Any]:
     if state is None or e is None or k is None or t is None:
         return {"status": "absent", "windows": [], "n_bias": 0}
     cfg_mpc = (snapshot(f).get("trajectory", {}) or {}).get("mpc", {}) or {}
-    a_m = float(cfg_mpc.get("mpc_heading_slip_steady_a_m", 1.647) or 1.647); b_s2 = float(cfg_mpc.get("mpc_heading_slip_steady_b_s2", 0.02034) or 0.02034)
+    a_m = float(cfg_mpc.get("mpc_heading_slip_steady_a_m", 1.714) or 1.714); b_s2 = float(cfg_mpc.get("mpc_heading_slip_steady_b_s2", 0.02239) or 0.02239)
     slip_src = str(cfg_mpc.get("mpc_heading_slip_curvature_source", "road_gt") or "road_gt")
     body = _arr(f, F_SLIP_BODY, n); steady = _arr(f, F_SLIP_STEADY, n); kslip = _arr(f, F_SLIP_KAPPA, n)
     out = []

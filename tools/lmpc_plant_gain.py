@@ -76,6 +76,7 @@ def model_arms(f_or_cfg) -> Dict[str, Any]:
             "heading_error_source": str(m.get("mpc_heading_error_source", "body")),
 "heading_slip_steady_model": str(m.get("mpc_heading_slip_steady_model", "none") or "none"),
             "heading_slip_curvature_source": str(m.get("mpc_heading_slip_curvature_source", "road_gt") or "road_gt"),   # 2026-11-13: road_gt | reference (road + lane-change path)
+            "heading_slip_steady_a_m": m.get("mpc_heading_slip_steady_a_m"), "heading_slip_steady_b_s2": m.get("mpc_heading_slip_steady_b_s2"),   # 2026-11-13: the identified pair (1.714 / 0.02239; 1.647 / 0.02034 = 11-11)
             "plant_leff_m": leff_cfg, "wheelbase_m": L, "actuator_gain_ratio": g, "actuator_model_enabled": act,
             "model_leff_m": model_leff, "model_dc_leff_m": model_dc_leff,
             "expected_interface": 1.0 if units == "speed_map" else float(lat.get("max_steering", 0.7) or 0.7)}
