@@ -39,6 +39,7 @@ from sync_contract import (
 )
 
 from scoring_registry import (
+    SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE,
     ACCEL_P95_GATE_MPS2,
     JERK_P95_GATE_MPS3,
     LATERAL_P95_GATE_M,
@@ -105,6 +106,45 @@ def scored_heading_rmse(source, controller_heading_error, heading_delta_deg):
     if controller_heading_error is not None and len(controller_heading_error) > 0:
         return float(np.sqrt(np.mean(np.asarray(controller_heading_error, dtype=float) ** 2))), 'controller_heading_error'
     return 0.0, 'none'
+
+
+def resolve_rate_limit_saturation_flag(ref_x_flag, bypass_active, regime, mpc_rate_limiter_active, n=None, mode=None):
+    """The per-frame steering-rate-limiter saturation flag SignalIntegrity scores (T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE, 2026-11-13).
+
+    ``active_writer``: on frames the Pure Pursuit pipeline owns (``control/pp_pipeline_bypass_active`` 0, or the field absent — every
+    pre-bypass recording) the trajectory layer's ``diag_ref_x_rate_limit_active``; on bypassed LMPC frames (``control/regime`` 1) the
+    LMPC's ``control/mpc_rate_limiter_active``; 0 on bypassed Stanley frames (its slew limiter has no saturation flag). ``trajectory_ref_x``
+    (kill-switch) is the legacy flag everywhere — the perception reference's limiter, which the CV detector saturates on a multi-lane
+    road while no LMPC command passes through it. Returns ``(flag array or None, source label)``; PhilViz resolves the same function
+    through scoring_frames.rate_limit_saturation_flag."""
+    mode = SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE if mode is None else str(mode)
+    if ref_x_flag is None and mpc_rate_limiter_active is None:
+        return None, "absent"
+    def _arr(x, n_):
+        if x is None:
+            return None
+        a = np.asarray(x, dtype=float).reshape(-1)
+        if n_ is not None:
+            a = a[:n_]
+        return a
+    ref = _arr(ref_x_flag, n)
+    if mode != "active_writer":
+        return ref, ("trajectory_ref_x" if ref is not None else "absent")
+    byp = _arr(bypass_active, n)
+    if byp is None:
+        return ref, ("trajectory_ref_x (no bypass field: the PP pipeline owned every frame)" if ref is not None else "absent")
+    n_eff = len(byp) if ref is None else min(len(byp), len(ref))
+    reg_a = _arr(regime, n_eff); mpc = _arr(mpc_rate_limiter_active, n_eff)
+    if reg_a is not None and len(reg_a) < n_eff:
+        reg_a = np.pad(reg_a, (0, n_eff - len(reg_a)))
+    if mpc is not None and len(mpc) < n_eff:
+        mpc = np.pad(mpc, (0, n_eff - len(mpc)))
+    pp_owned = ~(byp[:n_eff] > 0.5)
+    lmpc = (reg_a > 0.5) if reg_a is not None else np.zeros(n_eff, dtype=bool)
+    mpc_flag = (mpc > 0.5) if mpc is not None else np.zeros(n_eff, dtype=bool)
+    ref_flag = (ref[:n_eff] > 0.5) if ref is not None else np.zeros(n_eff, dtype=bool)
+    out = np.where(pp_owned, ref_flag, np.where(lmpc, mpc_flag, False))
+    return out.astype(float), "active_writer"
 
 
 def gt_out_of_lane_mask(frame, gt_left, gt_right, d_at_car, max_abs_m, fallback_half_m):
@@ -6899,6 +6939,11 @@ def analyze_recording_summary(
                 np.array(f['control/pp_pipeline_bypass_active'][:])
                 if 'control/pp_pipeline_bypass_active' in f else None
             )
+            # 2026-11-13 (T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE): the LMPC's own rate limiter — SignalIntegrity reads the ACTIVE writer's flag.
+            data['mpc_rate_limiter_active'] = (
+                np.array(f['control/mpc_rate_limiter_active'][:])
+                if 'control/mpc_rate_limiter_active' in f else None
+            )
             data['reference_lookahead_local_gate_weight'] = (
                 np.array(f['control/reference_lookahead_local_gate_weight'][:])
                 if 'control/reference_lookahead_local_gate_weight' in f else None
@@ -8989,6 +9034,8 @@ def analyze_recording_summary(
     signal_integrity_speed_feasibility_penalty = 0.0
     heading_suppression_rate = 0.0
     rate_limit_saturation_rate = 0.0
+    rate_limit_saturation_legacy_ref_x_rate = 0.0      # the trajectory layer's perception-reference limiter (report-only on bypassed frames)
+    signal_integrity_rate_limit_source = "absent"
     speed_feasibility_violation_frames = 0
 
     curvature_source = None
@@ -9028,7 +9075,15 @@ def analyze_recording_summary(
         MIN_APPROACH_FRAMES_FOR_RATE = 30
         if n_approach > 0:
             heading_gate = data.get('diag_heading_zero_gate_active')
-            rate_limit = data.get('diag_ref_x_rate_limit_active')
+            # T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (2026-11-13): the saturation flag of the writer that OWNED the command on each frame.
+            rate_limit, signal_integrity_rate_limit_source = resolve_rate_limit_saturation_flag(
+                data.get('diag_ref_x_rate_limit_active'), data.get('pp_pipeline_bypass_active'), data.get('regime'),
+                data.get('mpc_rate_limiter_active'), n_sig)
+            _legacy_rl = data.get('diag_ref_x_rate_limit_active')
+            if _legacy_rl is not None and len(_legacy_rl) >= n_sig:
+                rate_limit_saturation_legacy_ref_x_rate = safe_float(
+                    np.sum((np.asarray(_legacy_rl[:n_sig]) > 0.5) & approach_mask) / n_approach * 100.0
+                )
             if heading_gate is not None and len(heading_gate) >= n_sig:
                 heading_active = np.asarray(heading_gate[:n_sig]) > 0.5
                 heading_suppression_rate = safe_float(
@@ -10864,6 +10919,10 @@ def analyze_recording_summary(
                     "name": "Rate Limit Saturation Rate (curves)",
                     "value": signal_integrity_rate_limit_penalty,
                     "limit": "<=30%",
+                    # 2026-11-13: which writer's limiter the rate was read from, the rate, and the trajectory layer's legacy flag for reference.
+                    "source": signal_integrity_rate_limit_source,
+                    "rate_pct": rate_limit_saturation_rate,
+                    "legacy_ref_x_rate_pct": rate_limit_saturation_legacy_ref_x_rate,
                 },
                 {
                     "name": "Speed Feasibility Violations",

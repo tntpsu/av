@@ -300,6 +300,18 @@ PATTERNS = [
         "check": lambda m: int(m.get("lane_change_n_violations", 0) or 0) > 0,
     },
     {
+        "id": "lmpc_slip_unsubtracted_on_planner_path",
+        "name": "Lane-change offset proportional to the path's curvature: the steady-sideslip model read the road's κ, not the path's",
+        "severity": "comfort",
+        "code_pointer": "av_stack/orchestrator.py _lmpc_heading_error_rad (mpc_heading_slip_curvature_source) · behaviour path κ via _lane_change_path_curvature",
+        "config_lever": "trajectory.mpc.mpc_heading_slip_curvature_source reference (road_gt = the road alone, legacy) — never q_heading, never τ, never a controller gain",
+        "fix_hint": "Inside a manoeuvre the car's error vs the commanded path tracks κ_path (e/κ > 20 m per 1/m, corr > 0.8, lag ≈ 0): a heading-state bias the QP "
+                    "corrects through K_ψ (−(K_ψ/K_e)·β, 10.8 m/rad at 14.5 m/s). On a straight road the road's κ is 0, so β_ss(κ_path, v) is never subtracted "
+                    "(the 11-12 gate: 0.19–0.35 m, lateral accel p95 1.46–1.68 vs the path's 1.03). Read analyze §29 'tracking vs path' / lint lmpc_heading_source. "
+                    "T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE.",
+        "check": lambda m: str(m.get("lane_change_curvature_bias", "")) == "bias" and int(m.get("lane_change_slip_unsubtracted_windows", 0) or 0) > 0,
+    },
+    {
         "id": "lane_change_profile_replay_broken",
         "name": "Controller reference left the commanded lane-change path",
         "severity": "measurement",
@@ -1395,10 +1407,13 @@ class TriageEngine:
             # Phase 3 (2026-11-12): the behaviour layer's decision contract and the reference-path replay.
             try:
                 try:
-                    from tools.lane_change_analysis import decision_contract as _lcdc, reference_replay as _lcrr
+                    from tools.lane_change_analysis import decision_contract as _lcdc, reference_replay as _lcrr, curvature_bias as _lccb
                 except ImportError:  # pragma: no cover
-                    from lane_change_analysis import decision_contract as _lcdc, reference_replay as _lcrr  # type: ignore
+                    from lane_change_analysis import decision_contract as _lcdc, reference_replay as _lcrr, curvature_bias as _lccb  # type: ignore
                 _dc = _lcdc(f); _rr = _lcrr(f)
+                _cb = _lccb(f)   # 2026-11-13: κ-proportional offset inside a manoeuvre + whether the slip model read the path
+                m["lane_change_curvature_bias"] = str(_cb.get("status", "absent")); m["lane_change_curvature_bias_slope_m"] = float(_cb.get("max_slope_m_per_inv_m", 0.0) or 0.0)
+                m["lane_change_slip_unsubtracted_windows"] = int(_cb.get("n_slip_unsubtracted", 0) or 0)
                 m["lane_change_contract"] = str(_dc.get("status", "absent"))
                 m["lane_change_n_violations"] = int(len(_dc.get("violations", [])))
                 m["lane_change_n_commits"] = int(_dc.get("n_commits", 0)); m["lane_change_n_aborts"] = int(_dc.get("n_aborts", 0))
@@ -1456,7 +1471,12 @@ class TriageEngine:
             clamped = arr("trajectory/diag_ref_x_rate_limit_active")  # actual field name
             lookahead = arr("control/pp_lookahead_distance")           # lives in control group
             if clamped is not None:
-                m["ref_rate_clamp_rate"] = float(np.mean(clamped.astype(bool)))
+                m["ref_rate_clamp_rate"] = float(np.mean(clamped.astype(bool)))   # the TRAJECTORY layer's perception-reference limiter (its own health)
+            # 2026-11-13: the steering-rate-limiter saturation the scorer's SignalIntegrity reads — the ACTIVE writer's flag.
+            _rlf = frames.get("rate_limit_flag") if isinstance(frames, dict) else None
+            if _rlf is not None:
+                m["rate_limit_saturation_active_writer_rate"] = float(np.mean(np.asarray(_rlf) > 0.5))
+                m["rate_limit_saturation_source"] = str(frames.get("rate_limit_flag_source"))
             if lookahead is not None:
                 m["short_lookahead_rate"] = float(np.mean(lookahead < LOOKAHEAD_CONCERN_M))
 

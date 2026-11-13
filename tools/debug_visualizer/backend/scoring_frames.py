@@ -49,12 +49,14 @@ from scoring_registry import (  # noqa: E402
     OSCILLATION_GROWTH_WINDOWS,
     OUT_OF_LANE_FALLBACK_HALF_WIDTH_M,
     OUT_OF_LANE_GT_FRAME,
+    SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE,
     TIME_BASE_SCORING,
     TRAJECTORY_HEADING_SOURCE,
 )
 from tools.drive_summary_core import (  # noqa: E402
     gt_out_of_lane_mask,
     oscillation_envelope_growth,
+    resolve_rate_limit_saturation_flag,
     scored_heading_rmse,
     select_lateral_error_frame,
     select_time_base,
@@ -88,7 +90,15 @@ def registry_switches() -> Dict[str, str]:
         "trajectory_heading_source": TRAJECTORY_HEADING_SOURCE,
         "oscillation_growth_windows": OSCILLATION_GROWTH_WINDOWS,
         "lateral_error_lane_change_mode": LATERAL_ERROR_LANE_CHANGE_MODE,   # Phase 3 (2026-11-12)
+        "signal_integrity_rate_limit_source": SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE,   # T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (2026-11-13)
     }
+
+
+def rate_limit_saturation_flag(f: h5py.File, n: Optional[int] = None):
+    """The per-frame rate-limiter saturation flag SignalIntegrity scores — the ACTIVE writer's (2026-11-13) — as ``(flag, source)``;
+    the scorer's own resolver (tools.drive_summary_core.resolve_rate_limit_saturation_flag) on the recording's fields."""
+    return resolve_rate_limit_saturation_flag(_read(f, "trajectory/diag_ref_x_rate_limit_active", n), _read(f, "control/pp_pipeline_bypass_active", n),
+                                              _read(f, "control/regime", n), _read(f, "control/mpc_rate_limiter_active", n), n)
 
 
 def _read(f: h5py.File, key: str, n: Optional[int] = None) -> Optional[np.ndarray]:
@@ -130,6 +140,8 @@ def resolve(f: h5py.File, n: Optional[int] = None) -> Dict:
         n = frame_count(f)
     n = int(n)
     out: Dict = {"schema_version": SCHEMA_VERSION, "n": n, "switches": registry_switches()}
+    # ── SignalIntegrity rate-limiter flag: the active writer's (T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE, 2026-11-13) ───────
+    out["rate_limit_flag"], out["rate_limit_flag_source"] = rate_limit_saturation_flag(f, n)
 
     # ── lateral-error frame ───────────────────────────────────────────────────────────────────────────────────
     lookahead = _read(f, LOOKAHEAD_LATERAL_FIELD, n)
@@ -291,6 +303,10 @@ def labels(res: Dict) -> Dict:
             "source": res.get("heading_source"),
             "field": res.get("heading_field"),
             "rmse_deg": float(np.degrees(res["heading_rmse_rad"])) if res.get("heading_rmse_rad") is not None else None,
+        },
+        "rate_limit_saturation": {
+            "source": res.get("rate_limit_flag_source"),
+            "frames_saturated": int(np.sum(np.asarray(res["rate_limit_flag"]) > 0.5)) if res.get("rate_limit_flag") is not None else None,
         },
     }
 

@@ -202,7 +202,7 @@ work on a missing `TESTS.md`.
   both cadence regimes; promote = flip the base to true. **Gate RUN 2026-11-12 18:27–18:49:** 4/4 scored changes succeeded (2.6–2.8 s), 0 collisions,
   lint clean, ACC held the old lead to the divider, controls identical (highway_3lane ON 97.45 / OFF 97.44, H9 `not_permitted`, highway_65 identity) —
   but lateral accel p95 1.46–1.68 vs the 1.5 gate and a rate-limiter saturation deduction: the LMPC lags the moving reference (0.19–0.35 m) and
-  corrects hard; it needs a PREVIEW of the path over its horizon (T-LANE-CHANGE-PATH-PREVIEW) before promotion. The GT lane-boundary e-stop now
+  corrects hard; a path PREVIEW was filed (T-LANE-CHANGE-PATH-PREVIEW) — **REFUTED 2026-11-13 by measurement:** the camera writer already previews the path's κ; the error is a κ-PROPORTIONAL OFFSET (corr(e, κ_path) 0.9, 41–54 m per 1/m, lag 0.05 s) from the steady-sideslip model scheduled on the ROAD's κ (0 on the straight) while the body slipped 1.0° ∝ κ_path — through K_ψ/K_e (10.8 m/rad at 14.5 m/s) that is the 0.19–0.35 m; `trajectory.mpc.mpc_heading_slip_curvature_source: reference` (road + path κ; `road_gt` = kill-switch, bit-exact when idle) landed with a harness reproducer (0.33 m → 0.15–0.20); and the SignalIntegrity −20 read the trajectory layer's PERCEPTION-reference limiter on LMPC-owned frames (`SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE: active_writer`, goldens identity). Unity re-gate 2026-11-13. The GT lane-boundary e-stop now
   reads the car vs the commanded path during a change (it latched a stop at the first commit); `min_speed_ratio` 0.5 blocks launch-transient commits;
   the path is sized for the free-flow speed. Read analyze §29 "Lane change" / lint `lane_change_reference_replay` and
   `lane_change_decision_contract` before any lane-change verdict. **Found on the way (T-LMPC-OSQP-INACCURATE-STATUS):** OSQP's `solved inaccurate`
@@ -632,6 +632,12 @@ harness ranking, diff the plant before touching config.
   the lead it was passing, and the LMPC's QP stopped converging on every braking change (harness 2026-11-12: 153/280 inaccurate solves, 4 m off the
   path). A geometric y(u) has no speed coupling (800/800 solves). Also: during a change the ACC must accept the lead in the physical OR the target
   lane (the virtual lead), and MOBIL's free-flow speed is the planner's target, never the ACC output (incentive 0 by construction).
+- **Every κ-scheduled term reads the curvature the car is DRIVING — the one reference, road + planner path.** The steady-sideslip model (`kappa_scheduled`, promoted
+  11-12) read `groundTruthPathCurvature` — the ROAD's κ — so on the 11-12 lane-change gate it subtracted 0.000° while the body slipped 1.0° ∝ the path's κ, and the QP
+  parked the car −(K_ψ/K_e)·β = 0.19–0.35 m off the path on every half-arc. The filed hypothesis ("no preview") was wrong: the camera writer already previewed the
+  path's κ. Before blaming a controller for a lane-change offset, read analyze §29 "tracking vs path" (e/κ slope, corr, lag) and lint `lmpc_heading_source`: an error
+  ∝ κ with no lag is a heading-state bias, an error ∝ κ̇ is a lag. And read the writer of any scorer flag: SignalIntegrity's rate-limiter deduction read a BYPASSED
+  pipeline's limiter (the perception reference's) on LMPC frames — the 7th scorer-frame defect (T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE).
 - **A regime crossfade blends between the two parties of the switch — never from a third controller.** Until 2026-11-11 every LMPC↔Stanley
   hand-off blended from the Pure Pursuit pipeline's live command (its reference is the perception point); it was invisible for a year because
   perception agreed with the ground truth on every two-lane track, and the first three-lane road exposed it as a 1.06 m launch swing. When a

@@ -23,6 +23,8 @@ Overall score = weighted sum of six layers, then limited by a **continuous** cri
 | SpeedCompliance | 8.0% | Did we use the road we were given? | median v/allowed < 0.85, time under 0.70 (2026-10-11; absent on ACC runs → six-layer weights) |
 | LaneCompliance | 8.0% | Were we in the lane we were supposed to be in, and did we change lanes well? | time in target lane < 0.95, failed / aborted changes, lateral accel p95 > 1.5 m/s² during a change, unintended crossings (2026-11-08, T-CAP-MULTILANE-HIGHWAY Phase 0; ABSENT until `control/target_lane_index` is recorded → seven-layer weights; report-only line in analyze §29) |
 
+**SignalIntegrity rate-limiter source (2026-11-13, T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE):** the "Rate Limit Saturation Rate (curves)" deduction reads the limiter of the writer that OWNED the command on each frame (`scoring_registry.SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE = "active_writer"`): the trajectory layer's `diag_ref_x_rate_limit_active` on Pure Pursuit frames, the LMPC's `control/mpc_rate_limiter_active` on bypassed LMPC frames, 0 on Stanley frames. The legacy source (`trajectory_ref_x`, kill-switch) read the PERCEPTION reference point's limiter everywhere — saturated by the CV detector on highway_3lane's middle lane (47 % of a run), it deducted −20 on every 11-12 lane-change run while no LMPC command passed through it. Goldens identity (0.0 % either way). The legacy rate is kept in the deduction entry (`legacy_ref_x_rate_pct`) and lint `signal_integrity_rate_limit_source` WARNs when it saturates on bypassed frames (the perception symptom stays visible).
+
 **Pass bar: every layer ≥ 95.** The 60/80 thresholds in
 `test_scoring_regression.py` are drift-detection floors, not the pass bar — see
 `CLAUDE.md`.

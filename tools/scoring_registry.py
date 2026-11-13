@@ -301,6 +301,16 @@ LANE_CHANGE_MIN_GAP_M: float           = 8.0     # reserved: IDM s0 + one car; s
 # kill-switch (the raw Unity field everywhere). tools/lane_change_analysis.py::scored_at_car_series; routed through scoring_frames.
 LATERAL_ERROR_LANE_CHANGE_MODE: str    = "planner_reference"   # "planner_reference" | "lane_centre"
 LANE_CHANGE_SCORING_WINDOW_PAD_S: float = 1.0
+# T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (2026-11-13): SignalIntegrity's "Rate Limit Saturation Rate (curves)" used to read
+# trajectory/diag_ref_x_rate_limit_active on every frame — the TRAJECTORY layer's rate limiter on the PERCEPTION reference point's x, a
+# quantity no LMPC / Stanley command passes through (control/pp_pipeline_bypass_active 1 on ~98 % of frames). On the 2026-11-12 lane-change
+# gate the CV detector pairs the middle lane's dashed dividers wrongly, that limiter saturated on 47 % of the run, and the deduction read
+# −20 on every lane-change run (the only runs with |κ_ref| > 0.0005 "approach" frames on a straight highway) while the LMPC's own limiter
+# (control/mpc_rate_limiter_active) was 0 %. "active_writer": the flag is the PP pipeline's on frames it owns (bypass 0 or no bypass field),
+# the LMPC's on bypassed LMPC frames, 0 on Stanley frames (its slew limiter has no saturation flag — report-only). Identity on every golden
+# (ref_x saturation 0.0 % on their approach frames). "trajectory_ref_x" = kill-switch. tools/drive_summary_core.resolve_rate_limit_saturation_flag;
+# routed through scoring_frames. The seventh scorer-frame defect (feedback_verify_metric_frame_before_tuning, instance 21).
+SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE: str = "active_writer"   # "active_writer" | "trajectory_ref_x"
 # ACC engage/disengage toggling (the H8 Night-58 mechanism: 27 edges in 120 s via out_of_cone
 # dropouts). Measured over the whole run, not ACC-active frames — a dropout removes itself from the
 # active mask, which is exactly why no other term saw it. Healthy pool 0–1 edges/min; hunting runs

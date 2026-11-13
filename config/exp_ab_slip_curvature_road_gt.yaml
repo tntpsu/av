@@ -1,0 +1,5 @@
+# Kill-switch for T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE (2026-11-13): the steady-sideslip model scheduled on the ROAD's κ alone (the
+# 2026-11-12 behaviour). Bit-exact with `reference` whenever no lane-change path is active.
+trajectory:
+  mpc:
+    mpc_heading_slip_curvature_source: road_gt

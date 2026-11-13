@@ -200,3 +200,74 @@ class TestSteadySlipModel:
         assert mpc['mpc_heading_slip_steady_model'] == 'kappa_scheduled'
         assert mpc['mpc_heading_slip_steady_a_m'] == pytest.approx(A_M) and mpc['mpc_heading_slip_steady_b_s2'] == pytest.approx(B_S2)
         assert yaml.safe_load(open('config/exp_ab_heading_slip_legacy.yaml'))['trajectory']['mpc']['mpc_heading_slip_steady_model'] == 'none'
+
+
+class TestSlipModelCurvatureSource:
+    """T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE (2026-11-13): the steady-sideslip model is scheduled on the curvature the car DRIVES — the road's
+    GT κ plus the lane-change path's κ (`mpc_heading_slip_curvature_source: reference`). On the 11-12 gate the road's κ was 0 on the straight
+    highway, so β_ss was never subtracted during the change and the body slip (1.0° ∝ κ_path) parked the car −(K_ψ/K_e)·β = 0.19–0.35 m off
+    the path on each half-arc. `road_gt` = the 11-12 arithmetic, bit-exact whenever no path is active."""
+
+    A, B, V, K_PATH = 1.647, 0.02034, 14.5, 0.0048
+
+    def _owner(self, source: str, path, u: float = 50.0):
+        cfg = {"trajectory": {"mpc": {"mpc_heading_error_source": "body_minus_slow_slip", "mpc_heading_slip_filter_tau_s": 3.0,
+                                      "mpc_heading_slip_steady_model": "kappa_scheduled", "mpc_heading_slip_steady_a_m": self.A,
+                                      "mpc_heading_slip_steady_b_s2": self.B, "mpc_heading_slip_curvature_source": source}}}
+        return SimpleNamespace(config=cfg, _lane_change_path=path, _lane_change_u=u, _lane_change_u_time=10.0)
+
+    def _path(self):
+        from av_stack.lane_change_reference import LaneChangePath
+        # a 3.6 m change over 69 m starting at station 20: at u = 50 the path curves (κ ≠ 0)
+        return LaneChangePath.minimum_jerk(20.0, 3.6, 0.0, 69.0, 2, 1, design_speed_mps=15.0)
+
+    def _vsd(self, kappa_road: float = 0.0):
+        return {"headingDeltaDeg": 0.9, "courseDeltaDeg": 0.1, "groundTruthPathCurvature": kappa_road, "unityTime": 10.0}
+
+    def test_reference_subtracts_the_path_arc_slip_at_once(self):
+        path = self._path(); u = 50.0
+        k_path = path.curvature(u); assert abs(k_path) > 1e-3
+        ns = self._owner("reference", path, u)
+        state = _OWNER._lmpc_heading_error_rad(ns, self._vsd(), self.V)
+        expected_steady = k_path * (self.A - self.B * self.V ** 2)
+        assert ns._lmpc_slip_steady_rad == pytest.approx(expected_steady, abs=1e-12)
+        assert ns._lmpc_slip_kappa_ref == pytest.approx(k_path, abs=1e-12)
+        # the first sample seeds the LP with the deviation, so the state is body − (β − β_ss) − β_ss − path heading = course − path heading
+        assert state == pytest.approx(math.radians(0.1) - path.heading_rad(u), abs=1e-12)
+
+    def test_road_gt_reads_the_road_alone_and_records_it(self):
+        path = self._path(); ns = self._owner("road_gt", path, 50.0)
+        _OWNER._lmpc_heading_error_rad(ns, self._vsd(kappa_road=0.002), self.V)
+        assert ns._lmpc_slip_kappa_ref == pytest.approx(0.002, abs=1e-12)
+        assert ns._lmpc_slip_steady_rad == pytest.approx(0.002 * (self.A - self.B * self.V ** 2), abs=1e-12)
+
+    def test_road_gt_on_a_straight_road_subtracts_nothing_during_the_change(self):
+        """The 11-12 gate's arithmetic: 0.000° subtracted while the car drives a ±0.005 S on a straight road."""
+        path = self._path(); ns = self._owner("road_gt", path, 50.0)
+        _OWNER._lmpc_heading_error_rad(ns, self._vsd(), self.V)
+        assert ns._lmpc_slip_steady_rad == 0.0 and ns._lmpc_slip_kappa_ref == 0.0
+
+    def test_reference_adds_road_and_path_curvature(self):
+        path = self._path(); ns = self._owner("reference", path, 50.0)
+        _OWNER._lmpc_heading_error_rad(ns, self._vsd(kappa_road=0.002), self.V)
+        assert ns._lmpc_slip_kappa_ref == pytest.approx(0.002 + path.curvature(50.0), abs=1e-12)
+
+    @pytest.mark.parametrize("path_state", ["none", "idle_before", "idle_after"])
+    def test_identical_to_road_gt_whenever_no_path_is_active(self, path_state):
+        path = None if path_state == "none" else self._path()
+        u = 5.0 if path_state == "idle_before" else 200.0
+        vsd = self._vsd(kappa_road=0.0031)
+        a = self._owner("reference", path, u); b = self._owner("road_gt", path, u)
+        sa = [_OWNER._lmpc_heading_error_rad(a, dict(vsd, unityTime=10.0 + 0.05 * i, headingDeltaDeg=0.9 + 0.01 * i), self.V) for i in range(20)]
+        sb = [_OWNER._lmpc_heading_error_rad(b, dict(vsd, unityTime=10.0 + 0.05 * i, headingDeltaDeg=0.9 + 0.01 * i), self.V) for i in range(20)]
+        assert sa == sb                                   # bit-exact, not approx
+        assert a._lmpc_slip_kappa_ref == b._lmpc_slip_kappa_ref == 0.0031
+
+    def test_production_default_is_road_gt_until_the_gate(self):
+        import yaml
+        from pathlib import Path
+        cfg = yaml.safe_load(open(Path(__file__).resolve().parents[1] / "config" / "av_stack_config.yaml"))
+        assert cfg["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] in ("road_gt", "reference")
+        arm = yaml.safe_load(open(Path(__file__).resolve().parents[1] / "config" / "exp_ab_slip_curvature_reference.yaml"))
+        assert arm["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] == "reference" and arm["behavior"]["lane_change"]["enabled"] is True
+        assert arm["acc"]["enabled"] is True              # a MERGE of the acc_highway lane-change arm, not a replacement

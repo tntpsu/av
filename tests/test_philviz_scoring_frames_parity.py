@@ -336,3 +336,27 @@ def test_synthetic_growing_arc_is_seen_by_every_philviz_consumer(tmp_path: Path)
     lh = LayerHealthAnalyzer(p).compute()
     flagged = [fr["frame_idx"] for fr in lh["frames"] if "oscillation_growth_stretch" in fr["control_flags"]]
     assert flagged and flagged[0] == growing[0]["frame_start"] and flagged[-1] == growing[0]["frame_end"]
+
+
+def test_signal_integrity_rate_limit_source_is_a_resolved_switch_on_the_goldens():
+    """2026-11-13: the SignalIntegrity rate-limiter flag is resolved through scoring_frames like every other scorer switch; on the goldens
+    (0.0 % legacy saturation on approach frames) the active-writer flag never exceeds the legacy one."""
+    import json
+    g = json.load(open(REPO_ROOT / "tests" / "fixtures" / "golden_recordings.json"))["tracks"]
+    assert sf.registry_switches()["signal_integrity_rate_limit_source"] == "active_writer"
+    checked = 0
+    for track, p in g.items():
+        if not Path(p).exists():
+            continue
+        with h5py.File(p, "r") as f:
+            res = sf.resolve(f)
+            flag = res["rate_limit_flag"]; legacy = np.asarray(f["trajectory/diag_ref_x_rate_limit_active"][:], dtype=float) if "trajectory/diag_ref_x_rate_limit_active" in f else None
+            if flag is None or legacy is None:
+                continue
+            n = min(len(flag), len(legacy))
+            assert res["rate_limit_flag_source"] == "active_writer"
+            byp = np.asarray(f["control/pp_pipeline_bypass_active"][:n], dtype=float) if "control/pp_pipeline_bypass_active" in f else np.zeros(n)
+            # PP-owned frames read the legacy flag bit-exact
+            assert np.array_equal((flag[:n] > 0.5)[byp < 0.5], (legacy[:n] > 0.5)[byp < 0.5])
+            checked += 1
+    assert checked >= 1

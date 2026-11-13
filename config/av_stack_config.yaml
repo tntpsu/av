@@ -1112,6 +1112,13 @@ trajectory:
     mpc_heading_slip_steady_model: kappa_scheduled   # kappa_scheduled | none (legacy)
     mpc_heading_slip_steady_a_m: 1.647
     mpc_heading_slip_steady_b_s2: 0.02034
+    # T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE (2026-11-13): the κ the steady-sideslip model is scheduled on. `reference` = the curvature the
+    # car is DRIVING — the road's GT κ plus the planner's lane-change path (the one reference every other κ-scheduled term already reads);
+    # `road_gt` = the 11-12 behaviour (the road alone), bit-exact whenever no path is active. On the 11-12 lane-change gate the road's κ was 0
+    # on the straight highway, so 0.000° was subtracted while the body slipped 1.0° ∝ κ_path (1.3× the fit at 14.5 m/s); through K_ψ/K_e
+    # (10.8 m/rad at 14.5 m/s) that parked the car 0.19–0.35 m off the path on each half-arc (e/κ 41–54 m per 1/m) and lifted the lateral
+    # accel p95 to 1.46–1.68 vs the path's 1.03 — the gate's STOP. Promote with behavior.lane_change.enabled after the Unity re-gate.
+    mpc_heading_slip_curvature_source: road_gt   # reference | road_gt (legacy)
     mpc_actuator_q_lat: 0.0                # 0 = use q_lat; 4.0 restored the kinematic static response in replay but left the lane on the R200 reproducer (2026-10-11)
     mpc_actuator_rate_limit_deg_per_s: 90.0
     mpc_q_actuator: 0.0

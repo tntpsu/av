@@ -19,6 +19,7 @@ from av_stack.lane_change_reference import G_MPS2, duration_from_budget
 from behavior.lane_change import (LaneChangeConfig, LaneChangeObservation, LaneChangePlanner, LaneTraffic, Neighbour, change_duration_s,
                                   mobil_terms)
 from control.acc_controller import ACCParams, idm_acceleration
+import tests.lane_change_harness as H
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -279,3 +280,49 @@ class TestClosedLoop:
         assert np.nanmax(tr.col("incentive")[t >= 12.0]) < 0.3                               # … and the politeness term already says no
         s, sc = harness.score(tr, tmp_path / "l4.h5")
         assert s["n_changes"] == 0 and s["time_in_target_lane_frac"] > 0.99
+
+
+class TestPathArcSideslipReproducer:
+    """T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE (2026-11-13). The 11-12 Unity gate's lane changes ran 0.19–0.35 m off the commanded path with
+    the error PROPORTIONAL to the path's curvature (e/κ 41–54 m per 1/m, corr 0.9, lag 0.05 s) — not a lag. The kinematic harness without
+    sideslip shows 0.14 m / 20 m per 1/m at the same speed (the loop's own κ response: T-LMPC-LOOP-GAIN-VS-SPEED); adding Unity's measured
+    body sideslip (1.35 × the bicycle fit at 14.5 m/s) and forming the heading state with the ORCHESTRATOR's helper reproduces the gate
+    under `road_gt` (0.33 m, 37 m per 1/m) and the `reference` source removes the modelled part. These are mechanism tests, kept like the
+    ACC harness's TestG2Mechanism: the reproducer must keep reproducing."""
+
+    def _run(self, source: str, body_slip: bool, slip_scale: float):
+        import tests.lane_change_harness as H
+        cfg = H._harness_cfg(behavior_overrides={"enabled": True}); cfg["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] = source
+        tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, body_slip=body_slip, slip_scale=slip_scale)
+        st = tr.col("state").astype(str); ch = np.where(st == "changing")[0]; assert len(ch) > 50
+        w = slice(ch[0], ch[-1] + 1); e = tr.col("e_ref").astype(float)[w]; k = tr.col("kappa_ref").astype(float)[w]
+        m = np.abs(k) > 0.002
+        return tr, float(np.abs(e).max()), float(np.polyfit(k[m], e[m], 1)[0]), float(np.corrcoef(e, k)[0, 1])
+
+    def test_unity_slip_reproducer_under_road_gt(self):
+        tr, peak, slope, corr = self._run("road_gt", True, H.UNITY_SLIP_SCALE_2026_11_12)
+        assert peak >= 0.25 and slope >= 30.0 and corr > 0.6, (peak, slope, corr)          # Unity: 0.26–0.35 m, 41–54 m per 1/m
+        assert np.nanmax(np.abs(tr.col("slip_steady_rad").astype(float))) == 0.0            # the road's κ is 0 → nothing subtracted
+        ch = np.where(tr.col("state").astype(str) == "changing")[0]
+        assert np.nanpercentile(np.abs(tr.col("body_slip_deg").astype(float)[ch[0]:ch[-1] + 1]), 95) > 0.8   # the slip the body carried on the change (Unity 1.16°)
+
+    def test_reference_source_removes_the_modelled_slip_bias(self):
+        _, peak_rg, slope_rg, _ = self._run("road_gt", True, 1.0)
+        tr, peak_ref, slope_ref, _ = self._run("reference", True, 1.0)
+        _, peak_floor, slope_floor, _ = self._run("road_gt", False, 1.0)                    # the loop's own κ response, no slip
+        assert peak_ref < 0.7 * peak_rg and slope_ref < 0.7 * slope_rg, (peak_rg, peak_ref, slope_rg, slope_ref)
+        assert peak_ref <= peak_floor + 0.02 and slope_ref <= slope_floor + 2.0              # an exactly modelled slip leaves only the floor
+        ss = tr.col("slip_steady_rad").astype(float); assert np.degrees(np.nanpercentile(np.abs(ss), 95)) > 0.3   # β_ss(κ_path, v) subtracted (p95 ≈ 0.39° at 13.6 m/s)
+
+    def test_measured_unity_slip_leaves_the_unmodelled_residual(self):
+        """At 1.35× the fit the model removes ~75 % of the slip share; the rest is T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED (filed, not tuned here)."""
+        _, peak_rg, _, _ = self._run("road_gt", True, H.UNITY_SLIP_SCALE_2026_11_12)
+        _, peak_ref, slope_ref, _ = self._run("reference", True, H.UNITY_SLIP_SCALE_2026_11_12)
+        assert peak_ref < 0.7 * peak_rg and peak_ref < 0.22 and slope_ref < 27.0, (peak_rg, peak_ref, slope_ref)
+
+    def test_no_slip_trace_is_unchanged_by_the_switch(self):
+        """Without a slip model the harness never calls the orchestrator helper, so the switch cannot act; the helper-level identity is bit-exact in
+        tests/test_lmpc_heading_source.py — here a tolerance absorbs OSQP's run-to-run solver noise under a loaded full suite (the known BLAS flake)."""
+        a, *_ = self._run("road_gt", False, 1.0); b, *_ = self._run("reference", False, 1.0)
+        assert np.allclose(a.col("e_ref").astype(float), b.col("e_ref").astype(float), atol=2e-3)
+        assert np.allclose(a.col("steering").astype(float), b.col("steering").astype(float), atol=2e-3)

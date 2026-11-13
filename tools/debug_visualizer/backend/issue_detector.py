@@ -4375,6 +4375,28 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                                 "fields": {"max_abs_diff_m": float(_rr["max_abs_diff_m"]), "path_max_abs_diff_m": float(_rr["path_max_abs_diff_m"])},
                                 "root_cause": "lane_change_reference_replay_broken",
                             })
+                    # 2026-11-13 (T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE): a tracking error PROPORTIONAL to the path's curvature inside a manoeuvre.
+                    try:
+                        from tools.lane_change_analysis import curvature_bias as _lccb
+                    except ImportError:  # pragma: no cover
+                        from lane_change_analysis import curvature_bias as _lccb  # type: ignore
+                    _cb = _lccb(f)
+                    for _w in _cb.get("windows", []):
+                        if not _w.get("bias"):
+                            continue
+                        _rc = "lmpc_slip_unsubtracted_on_planner_path" if _w.get("slip_unsubtracted") else "lane_change_curvature_bias_controller"
+                        issues.append({
+                            "frame": int(_w["frames"][0]), "end_frame": int(_w["frames"][1]), "type": "lane_change_offset_tracks_curvature", "severity": "medium",
+                            "description": (f"Lane change at t {_w['t0_s']} s: the car's error vs the commanded path is proportional to the path's curvature "
+                                            f"(e/κ {_w['slope_m_per_inv_m']:+.1f} m per 1/m, corr {_w['corr']}, lag {_w['lag_s']} s; peak {_w['peak_abs_error_m']:.3f} m) — a steady "
+                                            f"offset on each half-arc, not a lag. "
+                                            + (f"The steady-sideslip model subtracted {_w['slip_steady_subtracted_p95_deg']}° while β_ss(κ_path, v) is {_w['expected_beta_ss_p95_deg']}°: "
+                                               f"it read the ROAD's κ (mpc_heading_slip_curvature_source {_w['slip_curvature_source']}); through K_ψ/K_e that is the offset. "
+                                               if _w.get("slip_unsubtracted") else "The slip model followed the path; the remaining bias is the loop's own κ response at this speed (T-LMPC-LOOP-GAIN-VS-SPEED). ")
+                                            + "T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE."),
+                            "fields": {k: _w[k] for k in ("slope_m_per_inv_m", "corr", "lag_s", "peak_abs_error_m", "expected_beta_ss_p95_deg", "slip_steady_subtracted_p95_deg", "speed_mps")},
+                            "root_cause": _rc,
+                        })
                 except Exception as _lcexc2:
                     logger.warning("lane_change detectors failed: %r", _lcexc2)
 

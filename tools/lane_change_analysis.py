@@ -313,6 +313,74 @@ def decision_contract(f: h5py.File) -> Dict[str, Any]:
             "enabled": bool(cfg.get("enabled", False)), "threshold_mps2": thr, "max_duration_s": tmax, "events": events}
 
 
+F_KPATH = "control/lane_change_curvature_ref"
+F_SLIP_BODY = "vehicle/body_slip_deg"
+F_SLIP_STEADY = "control/mpc_heading_slip_steady_rad"
+F_SLIP_KAPPA = "control/mpc_heading_slip_kappa_ref"
+F_SPEED = "vehicle/speed"
+CURVATURE_BIAS_SLOPE_M = 25.0        # e/κ above this (m per 1/m) with |corr| > 0.7 inside a manoeuvre = a κ-proportional offset, not a lag
+CURVATURE_BIAS_CORR = 0.7            # (Unity 11-12: 41–54 / 0.89–0.96; the kinematic harness's own κ response at 13.6 m/s: 20 / 0.82 — below the bar)
+SLIP_UNSUBTRACTED_MIN_DEG = 0.2      # |β_ss(κ_path, v)| above this while the model subtracted ~0 = the slip model read the road's κ only
+
+
+def curvature_bias(f: h5py.File) -> Dict[str, Any]:
+    """Per manoeuvre window: is the car's error vs the commanded path PROPORTIONAL TO THE PATH'S CURVATURE (a steady offset on each half-arc —
+    the signature of a heading-state bias the QP corrects through K_ψ, −(K_ψ/K_e)·β) rather than a lag of the moving reference?
+    (T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE, 2026-11-13: the 11-12 gate read e/κ 41–54 m per 1/m, corr 0.89–0.96, lag 0.05 s, with the
+    steady-sideslip model subtracting 0.000° because it read the ROAD's κ — 0 on the straight highway.) Reports the slope, correlation and
+    lag of e vs κ_path, the peak error, the measured body slip and what the slip model subtracted, and whether the subtracted κ followed
+    the path (`slip_kappa_follows_path`). Status: "bias" when slope > 20 m per 1/m and corr > 0.8 in any window; "ok" otherwise; "absent"
+    without the fields or without a manoeuvre."""
+    n = _n(f)
+    state = _str(f, F_STATE, n); e = _arr(f, F_REF_CT, n); k = _arr(f, F_KPATH, n); t = _time(f, n); v = _arr(f, F_SPEED, n)
+    if state is None or e is None or k is None or t is None:
+        return {"status": "absent", "windows": [], "n_bias": 0}
+    cfg_mpc = (snapshot(f).get("trajectory", {}) or {}).get("mpc", {}) or {}
+    a_m = float(cfg_mpc.get("mpc_heading_slip_steady_a_m", 1.647) or 1.647); b_s2 = float(cfg_mpc.get("mpc_heading_slip_steady_b_s2", 0.02034) or 0.02034)
+    slip_src = str(cfg_mpc.get("mpc_heading_slip_curvature_source", "road_gt") or "road_gt")
+    body = _arr(f, F_SLIP_BODY, n); steady = _arr(f, F_SLIP_STEADY, n); kslip = _arr(f, F_SLIP_KAPPA, n)
+    out = []
+    changing = np.asarray(state) == "changing"
+    for (i0, i1) in manoeuvre_windows(f, n, pad_s=0.0):
+        idx = np.where(changing[i0:i1 + 1])[0] + i0
+        if len(idx) < 10:
+            continue
+        ew, kw, tw = e[idx], k[idx], t[idx]
+        m = np.abs(kw) > 0.002
+        if m.sum() < 8 or np.std(kw[m]) < 1e-9 or np.std(ew[m]) < 1e-9:
+            continue
+        slope = float(np.polyfit(kw[m], ew[m], 1)[0]); corr = float(np.corrcoef(ew, kw)[0, 1]) if np.std(ew) > 1e-9 else float("nan")
+        # lag of e behind κ by cross-correlation (± 1.5 s)
+        dtm = float(np.median(np.diff(tw))) if len(tw) > 1 else float("nan"); best = (0, -2.0)
+        if np.isfinite(dtm) and dtm > 0:
+            a_ = ew - ew.mean(); b_ = kw - kw.mean(); L_max = min(int(1.5 / dtm), len(ew) // 3)
+            for L in range(-L_max, L_max + 1):
+                x, y = (a_[L:], b_[:len(b_) - L]) if L >= 0 else (a_[:L], b_[-L:])
+                if len(x) > 5 and np.std(x) > 1e-9 and np.std(y) > 1e-9:
+                    c = float(np.corrcoef(x, y)[0, 1])
+                    if c > best[1]:
+                        best = (L, c)
+        vm = float(np.nanmean(v[idx])) if v is not None else float("nan")
+        beta_ss = kw * (a_m - b_s2 * vm * vm) if np.isfinite(vm) else np.zeros_like(kw)
+        w = {"t0_s": round(float(tw[0] - t[0]), 2), "t1_s": round(float(tw[-1] - t[0]), 2), "speed_mps": round(vm, 2), "peak_abs_error_m": round(float(np.max(np.abs(ew))), 3),
+             "slope_m_per_inv_m": round(slope, 1), "corr": round(corr, 3) if np.isfinite(corr) else None, "lag_s": round(best[0] * dtm, 2) if np.isfinite(dtm) else None,
+             "kappa_path_peak": round(float(np.max(np.abs(kw))), 5),
+             "expected_beta_ss_p95_deg": round(float(np.degrees(np.percentile(np.abs(beta_ss), 95))), 3),
+             "body_slip_p95_deg": round(float(np.nanpercentile(np.abs(body[idx]), 95)), 3) if body is not None else None,
+             "slip_steady_subtracted_p95_deg": round(float(np.degrees(np.nanpercentile(np.abs(steady[idx]), 95))), 3) if steady is not None and np.isfinite(steady[idx]).any() else None,
+             "slip_kappa_follows_path": (bool(np.corrcoef(kslip[idx], kw)[0, 1] > 0.9) if kslip is not None and np.isfinite(kslip[idx]).all() and np.std(kslip[idx]) > 1e-9 else False),
+             "slip_curvature_source": slip_src, "frames": [int(idx[0]), int(idx[-1])]}
+        w["bias"] = bool(abs(slope) > CURVATURE_BIAS_SLOPE_M and np.isfinite(corr) and abs(corr) > CURVATURE_BIAS_CORR)
+        w["slip_unsubtracted"] = bool(w["expected_beta_ss_p95_deg"] > SLIP_UNSUBTRACTED_MIN_DEG and (w["slip_steady_subtracted_p95_deg"] is None or w["slip_steady_subtracted_p95_deg"] < 0.05))
+        out.append(w)
+    if not out:
+        return {"status": "absent", "windows": [], "n_bias": 0, "slip_curvature_source": slip_src}
+    n_bias = sum(1 for w in out if w["bias"])
+    return {"status": "bias" if n_bias else "ok", "windows": out, "n_bias": n_bias, "n_slip_unsubtracted": sum(1 for w in out if w["slip_unsubtracted"]),
+            "max_slope_m_per_inv_m": max(abs(w["slope_m_per_inv_m"]) for w in out), "max_peak_abs_error_m": max(w["peak_abs_error_m"] for w in out),
+            "slip_curvature_source": slip_src}
+
+
 def summary_lines(path: str | Path) -> List[str]:
     with h5py.File(path, "r") as f:
         n = _n(f)
@@ -335,6 +403,13 @@ def summary_lines(path: str | Path) -> List[str]:
             lines.append("      decision contract: " + "; ".join(v["what"] for v in dc["violations"][:5]) + "  ← WARN (lint lane_change_decision_contract)")
         lines.append(f"      reference replay: {rr['status']} (algebra n {rr['n_checked']} max |Δ| {rr['max_abs_diff_m']:.4f} m; paths {rr['n_paths']}, "
                      f"aborted {rr['n_aborted']}, path max |Δ| {rr['path_max_abs_diff_m']:.4f} m)" + ("  ← FAIL (lint lane_change_reference_replay)" if rr["status"] == "mismatch" else ""))
+        # 2026-11-13: is the tracking error a κ-proportional OFFSET (a heading-state bias through K_ψ) or a lag? And did the slip model read the path?
+        cb = curvature_bias(f)
+        for w in cb.get("windows", []):
+            lines.append(f"      tracking vs path @ {w['t0_s']}–{w['t1_s']}s (v {w['speed_mps']}): peak |e| {w['peak_abs_error_m']:.3f} m, e/κ {w['slope_m_per_inv_m']:+.1f} m per 1/m "
+                         f"(corr {w['corr']}, lag {w['lag_s']} s) · body slip p95 {w['body_slip_p95_deg']}° vs β_ss(κ_path, v) {w['expected_beta_ss_p95_deg']}°, "
+                         f"subtracted {w['slip_steady_subtracted_p95_deg']}° [slip κ source {w['slip_curvature_source']}]"
+                         + ("  ← κ-PROPORTIONAL OFFSET" if w["bias"] else "") + ("  ← PATH-ARC SLIP UNSUBTRACTED (mpc_heading_slip_curvature_source reference)" if w["slip_unsubtracted"] else ""))
         return lines
 
 

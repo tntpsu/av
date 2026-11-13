@@ -341,6 +341,21 @@ class LayerHealthAnalyzer:
                 self._lane_change_replay_bad_mask = _lcm
             if _lcm is not None and i < len(_lcm) and bool(_lcm[i]):
                 flags.append("lane_change_reference_mismatch")
+            # 2026-11-13: frames of a manoeuvre whose tracking error is proportional to the path's curvature (T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE).
+            _cbm = getattr(self, "_lane_change_curvature_bias_mask", None)
+            if _cbm is None and "control/lane_change_curvature_ref" in f:
+                try:
+                    from tools.lane_change_analysis import curvature_bias as _lccb
+                except ImportError:  # pragma: no cover
+                    from lane_change_analysis import curvature_bias as _lccb  # type: ignore
+                _cb = _lccb(f)
+                _cbm = np.zeros(len(f["control/lane_change_curvature_ref"]), dtype=bool)
+                for _w in _cb.get("windows", []):
+                    if _w.get("bias"):
+                        _cbm[_w["frames"][0]:_w["frames"][1] + 1] = True
+                self._lane_change_curvature_bias_mask = _cbm
+            if _cbm is not None and i < len(_cbm) and bool(_cbm[i]):
+                flags.append("lane_change_curvature_bias")
         except Exception:
             pass
         # Regime crossfade partner (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE, 2026-11-11): frames inside a window whose partner ≠ outgoing.

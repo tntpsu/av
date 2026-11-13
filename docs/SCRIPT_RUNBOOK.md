@@ -354,7 +354,13 @@ These scripts replay recordings offline and do not require Unity runtime interac
   `lane_change_reference_replay` / `lane_change_decision_contract`, analyze §29 and the PhilViz consumers. **`tests/lane_change_harness.py`**:
   the closed-loop lane-change harness (ACC point-mass plant + sign-contract lateral plant + production controllers + N scripted actors;
   `run_l1_scripted` / `run_l2_pass_slow_lead` / `run_l3_abort` / `run_l4_stay_when_unsafe`, `score()` writes the trace as a recording and grades it
-  with the real LaneCompliance scorer); `python3 tests/lane_change_harness.py` prints the L2 summary.
+  with the real LaneCompliance scorer); `python3 tests/lane_change_harness.py` prints the L2 summary. **2026-11-13:** `run_scenario(..., body_slip=True,
+  slip_scale=1.35)` adds Unity's measured steady sideslip (β = κ_car·(a − b·v²) × scale) to the body heading and forms the LMPC heading state with the
+  ORCHESTRATOR's `_lmpc_heading_error_rad` (unbound on a SimpleNamespace owner), so `mpc_heading_slip_curvature_source` is exercised as in the stack —
+  the reproducer of the 11-12 gate (0.33 m under `road_gt`, 0.15–0.20 under `reference`); `body_slip=False` is the 11-12 harness bit-for-bit.
+  `curvature_bias(f)` (per manoeuvre: e/κ slope, corr, lag, body slip vs β_ss(κ_path, v), what the slip model subtracted) is the analyze §29 "tracking vs path"
+  line, the PhilViz issue `lane_change_offset_tracks_curvature` / triage `lmpc_slip_unsubtracted_on_planner_path` / flag `lane_change_curvature_bias` and the
+  lint `lmpc_heading_source` path-arc clause — an error ∝ κ with no lag is a heading-state bias, not a lag.
 - **Course vs body heading per arc (2026-11-10 evening, T-GT-HEADING-IS-BODY-NOT-COURSE):** the same helper's stretches carry
   `travel_minus_road_deg` (the travel direction from `vehicle/position`'s ±4-frame central difference minus Unity's road tangent — on a steady
   arc the travel direction IS the course and the kinematic heading error is 0, so this reads the GT tangent's own bias: −0.002° after the
@@ -494,6 +500,10 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   a 1.647 m, b 0.02034 s², rms 0.22°, tangent speed 9.0 m/s) and prints per-arc residuals; `replay <rec>` runs the legacy filter (LP of the whole
   slip) and the κ-scheduled model on the recording and reports the heading-state error after each arc exit and on each settled arc, plus the
   fast part's correlation with ė (the yaw lead must survive). Config: `trajectory.mpc.mpc_heading_slip_steady_model` + `_a_m` / `_b_s2`.
+  **2026-11-13:** `replay <rec> [--source road_gt|reference]` schedules β_ss on the road's κ alone or on road + the lane-change path's κ
+  (`control/lane_change_curvature_ref`; `mpc_heading_slip_curvature_source`) and prints the lane-change arcs (`path_arc_slip`): the per-window fit of
+  (a − b·v²) from β vs κ_path against the model's (the 11-12 gate: 1.35× at 14.5 m/s → "HIGH-SPEED RESIDUAL", T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED) and the
+  heading-state residual p95 under both sources. A recording without a lane change prints no arcs and replays identically under both sources.
 - **Consumers:** `tools/lmpc_plant_gain.py::arc_exit_state_errors`, lint `lmpc_heading_source` (arc-exit clause), analyze §26, PhilViz issue
   `lmpc_heading_arc_exit_memory` / triage `lmpc_heading_slip_memory` / flag.
 

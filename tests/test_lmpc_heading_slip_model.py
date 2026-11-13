@@ -37,3 +37,36 @@ def test_replay_leaves_the_promoted_arcs_and_their_yaw_lead_untouched(track):
     for a_leg, a_mod in zip(r["none"]["arcs"], r["kappa_scheduled"]["arcs"]):
         assert abs(a_mod["steady_err_deg"]) < 0.1 and abs(a_leg["steady_err_deg"]) < 0.1
         assert abs(a_mod["fast_corr"] - a_leg["fast_corr"]) < 0.25 and (a_mod["fast_corr"] > 0) == (a_leg["fast_corr"] > 0)
+
+
+def test_path_arc_slip_reports_the_lane_change_windows_and_the_kappa_source(tmp_path):
+    """2026-11-13 (T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE): on a lane change the slip follows the PATH's κ; `reference` schedules β_ss on it.
+    The harness trace with Unity's measured 1.35× slip: the per-window fit of (a − b·v²) reads 1.35× the model (the HIGH-SPEED RESIDUAL flag)
+    and the heading-state residual is smaller under `reference` than under `road_gt`."""
+    import tests.lane_change_harness as H
+    cfg = H._harness_cfg(behavior_overrides={"enabled": True}); cfg["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] = "road_gt"
+    tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, body_slip=True, slip_scale=1.35)
+    p = tr.write_h5(tmp_path / "l2_slip.h5")
+    r = hsm.replay(str(p))
+    arcs = r["path_arcs"]; assert len(arcs) == 1
+    a = arcs[0]
+    assert abs(a["corr_slip_kappa"]) > 0.9 and 1.2 < a["ratio_measured_over_model"] < 1.8 and a["high_speed_residual"]   # corr < 0 above 9 m/s (a − b·v² < 0); 1.35 × κ_car/κ_path (the car tracks a displaced path) ≈ 1.56
+    assert a["residual_p95_deg_reference"] < 0.6 * a["residual_p95_deg_road_gt"]
+    import h5py
+    with h5py.File(p, "r") as f:
+        d = hsm._load(f)
+    hs_ref = hsm.heading_state(d, hsm.A_M_2026_11_11, hsm.B_S2_2026_11_11, "kappa_scheduled", kappa_source="reference")
+    hs_road = hsm.heading_state(d, hsm.A_M_2026_11_11, hsm.B_S2_2026_11_11, "kappa_scheduled", kappa_source="road_gt")
+    import numpy as np
+    assert np.abs(hs_road["steady"]).max() == 0.0 and np.abs(hs_ref["steady"]).max() > 0.005   # road κ 0 → nothing; path κ → β_ss
+
+
+def test_recording_without_a_lane_change_has_no_path_arcs():
+    from pathlib import Path
+    import json
+    p = str(Path(__file__).resolve().parents[1] / "data" / "recordings" / "recording_20261112_184720.h5")   # highway_65 OFF, 2026-11-12 gate control
+    if not Path(p).exists():
+        pytest.skip("the 2026-11-12 highway_65 control recording is not on this machine")
+    r = hsm.replay(p)
+    assert r["path_arcs"] == []
+    assert hsm.replay(p, kappa_source="reference")["kappa_scheduled"] == r["kappa_scheduled"]   # no path → identical replay

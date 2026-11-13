@@ -32,6 +32,7 @@ F_BODY = "vehicle/heading_delta_deg"
 F_COURSE = "vehicle/course_delta_deg"
 F_KAPPA_ABS = "control/curvature_map_abs"
 F_KAPPA_GT = "ground_truth/path_curvature"
+F_KAPPA_PATH = "control/lane_change_curvature_ref"     # 2026-11-13: the lane-change path's κ (+left), 0 when idle / absent before 2026-11-12
 
 
 def _load(f: h5py.File) -> Dict[str, np.ndarray]:
@@ -39,6 +40,7 @@ def _load(f: h5py.File) -> Dict[str, np.ndarray]:
     g = lambda k: np.asarray(f[k][:], dtype=float)
     return {"ut": ut, "t": ut - ut[0], "slip_deg": g(F_SLIP), "body": np.radians(g(F_BODY)), "course": np.radians(g(F_COURSE)),
             "v": g("vehicle/speed"), "k_abs": g(F_KAPPA_ABS), "k_gt": g(F_KAPPA_GT),
+            "k_path": g(F_KAPPA_PATH) if F_KAPPA_PATH in f else np.zeros(len(ut)),
             "ct": g("ground_truth/selected_lane_cross_track_road_frame_at_car") if "ground_truth/selected_lane_cross_track_road_frame_at_car" in f else None}
 
 
@@ -76,12 +78,14 @@ def fit(paths: Sequence[str]) -> Dict[str, object]:
             "tangent_speed_mps": float(np.sqrt(coef[0] / coef[1])) if coef[0] > 0 and coef[1] > 0 else float("nan"), "rows": rows}
 
 
-def heading_state(d: Dict[str, np.ndarray], a_m: float, b_s2: float, model: str, tau: float = TAU_S) -> Dict[str, np.ndarray]:
-    """Replay the orchestrator helper's arithmetic frame by frame on Unity time."""
+def heading_state(d: Dict[str, np.ndarray], a_m: float, b_s2: float, model: str, tau: float = TAU_S, kappa_source: str = "road_gt") -> Dict[str, np.ndarray]:
+    """Replay the orchestrator helper's arithmetic frame by frame on Unity time. `kappa_source` (2026-11-13, T-LMPC-SLIP-MODEL-ON-REFERENCE-
+    CURVATURE): `road_gt` schedules β_ss on the road's κ alone (legacy); `reference` on road + lane-change path — the curvature the car drives."""
     ut, v = d["ut"], d["v"]; n = len(ut)
     beta = d["body"] - d["course"]
     x = np.clip((v - 1.0) / 2.0, 0.0, 1.0); w = x * x * (3.0 - 2.0 * x)
-    steady = d["k_gt"] * (a_m - b_s2 * v ** 2) if model == "kappa_scheduled" else np.zeros(n)
+    k_sched = d["k_gt"] + (d.get("k_path", np.zeros(n)) if kappa_source == "reference" else 0.0)
+    steady = k_sched * (a_m - b_s2 * v ** 2) if model == "kappa_scheduled" else np.zeros(n)
     dev = beta - steady
     lp = np.zeros(n); cur = dev[0]
     for i in range(1, n):
@@ -106,12 +110,53 @@ def exit_errors(d: Dict[str, np.ndarray], state: np.ndarray) -> List[Dict[str, f
     return out
 
 
-def replay(path: str, a_m: float = A_M_2026_11_11, b_s2: float = B_S2_2026_11_11) -> Dict[str, object]:
+def lane_change_windows(d: Dict[str, np.ndarray]) -> List[Tuple[int, int]]:
+    """Contiguous frame spans where the lane-change path's κ is non-zero (a manoeuvre's arcs)."""
+    k = np.asarray(d.get("k_path", np.zeros(len(d["t"]))), dtype=float); active = np.abs(k) > 1e-6
+    out = []; i = 0; n = len(k)
+    while i < n:
+        if active[i]:
+            j = i
+            while j + 1 < n and active[j + 1]:
+                j += 1
+            if j - i >= 10:
+                out.append((i, j))
+            i = j + 1
+        else:
+            i += 1
+    return out
+
+
+def path_arc_slip(d: Dict[str, np.ndarray], a_m: float = A_M_2026_11_11, b_s2: float = B_S2_2026_11_11) -> List[Dict[str, float]]:
+    """Per lane-change window: the measured body slip against the bicycle model on the PATH's κ — the per-run fitted (a − b·v²) by regression
+    of β on κ_path vs the model's, the ratio (the 11-12 gate: 1.32–1.42 at 14.5 m/s = T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED), and the heading-state
+    residual |β − subtracted| p95 under `road_gt` and `reference`."""
+    out = []
+    beta = d["body"] - d["course"]
+    for i, j in lane_change_windows(d):
+        sl = slice(i, j + 1); k = d["k_path"][sl]; b = beta[sl]; v = float(np.mean(d["v"][sl]))
+        if np.std(k) < 1e-9:
+            continue
+        fitted = float(np.polyfit(k, b, 1)[0])                      # β ≈ fitted · κ_path  → fitted = (a − b·v²)_measured
+        model = a_m - b_s2 * v * v
+        row = {"t0_s": float(d["t"][i]), "t1_s": float(d["t"][j]), "speed_mps": v, "kappa_path_peak": float(np.max(np.abs(k))),
+               "slip_p95_deg": float(np.degrees(np.percentile(np.abs(b), 95))), "fitted_a_minus_bv2_m": fitted, "model_a_minus_bv2_m": float(model),
+               "ratio_measured_over_model": float(fitted / model) if abs(model) > 1e-9 else float("nan"), "corr_slip_kappa": float(np.corrcoef(b, k)[0, 1])}
+        for src in ("road_gt", "reference"):
+            hs = heading_state(d, a_m, b_s2, "kappa_scheduled", kappa_source=src)
+            row[f"residual_p95_deg_{src}"] = float(np.degrees(np.percentile(np.abs(b[:] - hs["lp"][sl] - hs["steady"][sl]), 95)))
+        row["high_speed_residual"] = bool(np.isfinite(row["ratio_measured_over_model"]) and abs(row["ratio_measured_over_model"] - 1.0) > 0.25)
+        out.append(row)
+    return out
+
+
+def replay(path: str, a_m: float = A_M_2026_11_11, b_s2: float = B_S2_2026_11_11, kappa_source: str = "road_gt") -> Dict[str, object]:
     with h5py.File(path, "r") as f:
         d = _load(f)
     res = {}
+    res["path_arcs"] = path_arc_slip(d, a_m, b_s2)   # 2026-11-13: lane-change windows (empty on a recording without a change)
     for model in ("none", "kappa_scheduled"):
-        hs = heading_state(d, a_m, b_s2, model)
+        hs = heading_state(d, a_m, b_s2, model, kappa_source=kappa_source)
         arcs = []
         for i, j, m in settled_arcs(d):
             fast = hs["beta"][m] - hs["lp"][m] - hs["steady"][m]
@@ -125,6 +170,7 @@ def replay(path: str, a_m: float = A_M_2026_11_11, b_s2: float = B_S2_2026_11_11
 def main(argv: List[str]) -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["fit", "replay"]); ap.add_argument("paths", nargs="+")
     ap.add_argument("--a", type=float, default=A_M_2026_11_11); ap.add_argument("--b", type=float, default=B_S2_2026_11_11)
+    ap.add_argument("--source", choices=["road_gt", "reference"], default="road_gt", help="κ the steady-slip model is scheduled on (2026-11-13)")
     args = ap.parse_args(argv[1:])
     if args.cmd == "fit":
         r = fit(args.paths)
@@ -133,8 +179,12 @@ def main(argv: List[str]) -> int:
             print(f"   {row['file'][:28]:28s} κ {row['kappa_signed']:+.4f} v {row['speed']:5.2f}  slip {row['slip_deg']:+6.2f}°  pred {row.get('predicted_deg', float('nan')):+6.2f}°  res {row.get('residual_deg', float('nan')):+5.2f}°")
         return 0
     for p in args.paths:
-        r = replay(p, args.a, args.b)
+        r = replay(p, args.a, args.b, kappa_source=args.source)
         print(f"== {p.split('/')[-1]}")
+        for pa in r.get("path_arcs", []):
+            print(f"   lane-change arcs {pa['t0_s']:.1f}–{pa['t1_s']:.1f} s v {pa['speed_mps']:.1f}: slip p95 {pa['slip_p95_deg']:.2f}° (corr κ_path {pa['corr_slip_kappa']:+.2f}); "
+                  f"(a − b·v²) measured {pa['fitted_a_minus_bv2_m']:+.2f} m vs model {pa['model_a_minus_bv2_m']:+.2f} (ratio {pa['ratio_measured_over_model']:.2f}"
+                  + (" ← HIGH-SPEED RESIDUAL, T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED" if pa["high_speed_residual"] else "") + f"); heading-state residual p95 road_gt {pa['residual_p95_deg_road_gt']:.2f}° / reference {pa['residual_p95_deg_reference']:.2f}°")
         for model, rr in r.items():
             ex = " ".join(f"t{e['t0_s']:.1f}s {e['error_deg']:.2f}°" for e in rr["exits"]) or "(no arc exit onto a straight)"
             ar = " ".join(f"{a['steady_err_deg']:+.2f}°" for a in rr["arcs"]); fc = " ".join(f"{a['fast_corr']:+.2f}" for a in rr["arcs"])

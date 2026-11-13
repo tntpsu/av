@@ -39,6 +39,12 @@ from tests.acc_closedloop_harness import (_ACC_OWNER_INACTIVE_STATES, ACC_DT_PRO
                                           RADAR_RANGE_OFFSET_MEASURED_M, PointMassPlant, build_acc_controller,
                                           build_longitudinal_controller)
 from tests.test_lateral_sign_contract import FRAME_DT, Path, UnityFramePlant, _plant_gain_for
+from types import SimpleNamespace
+import av_stack.orchestrator as _orch
+
+# The orchestrator class that owns `_lmpc_heading_error_rad` (called unbound on a SimpleNamespace owner, the pattern of tests/test_lmpc_heading_source.py).
+_HEADING_OWNER_CLS = next(c for c in vars(_orch).values() if isinstance(c, type) and "_lmpc_heading_error_rad" in vars(c))
+UNITY_SLIP_SCALE_2026_11_12 = 1.35   # measured body slip ÷ the bicycle fit β_ss = κ·(1.647 − 0.02034·v²) on the 11-12 lane-change gate at 14.5 m/s (1.32–1.42)
 
 REPO = FsPath(__file__).resolve().parents[1]
 LMPC = 1
@@ -80,6 +86,7 @@ class LaneChangeTrace:
     origin_lane: int = 2
     permitted: bool = True
     behavior_cfg: Dict = field(default_factory=dict)
+    mpc_snapshot: Dict = field(default_factory=dict)   # the trajectory.mpc keys the lint / slip tooling read (2026-11-13)
     budget_g: float = 0.10
 
     def col(self, k: str) -> np.ndarray:
@@ -114,7 +121,14 @@ class LaneChangeTrace:
             f.create_dataset("vehicle/radar_fwd_distance_m", data=self.col("radar_gap").astype(np.float32))
             f.create_dataset("vehicle/acc_active", data=self.col("acc_active").astype(np.float32))
             f.create_dataset("vehicle/lead_collision_detected", data=self.col("collided").astype(np.int8))
-            f.create_dataset("vehicle/heading_delta_deg", data=np.zeros(n, dtype=np.float32))
+            _slip = self.col("body_slip_deg").astype(np.float32) if "body_slip_deg" in self.cols and len(self.cols["body_slip_deg"]) == n else np.zeros(n, dtype=np.float32)
+            f.create_dataset("vehicle/heading_delta_deg", data=_slip)          # body − road on a straight road = the body slip (course 0 in the trace's frame)
+            f.create_dataset("vehicle/body_slip_deg", data=_slip)
+            f.create_dataset("vehicle/course_delta_deg", data=np.zeros(n, dtype=np.float32))
+            for _k in ("slip_steady_rad", "slip_kappa_ref", "heading_state_rad"):
+                if _k in self.cols and len(self.cols[_k]) == n:
+                    f.create_dataset({"slip_steady_rad": "control/mpc_heading_slip_steady_rad", "slip_kappa_ref": "control/mpc_heading_slip_kappa_ref",
+                                      "heading_state_rad": "control/mpc_heading_state_rad"}[_k], data=self.col(_k).astype(np.float32))
             f.create_dataset("ground_truth/selected_lane_index", data=tgt)
             f.create_dataset("ground_truth/ego_lane_index", data=np.full(n, self.origin_lane, dtype=np.int32))
             f.create_dataset("ground_truth/selected_lane_center_offset_road_frame", data=c_tgt.astype(np.float32))
@@ -126,6 +140,7 @@ class LaneChangeTrace:
             f.create_dataset("ground_truth/lane_width_m", data=np.full(n, w, dtype=np.float32))
             f.create_dataset("ground_truth/lane_change_permitted", data=np.full(n, int(self.permitted), dtype=np.int8))
             f.create_dataset("ground_truth/path_curvature", data=np.zeros(n, dtype=np.float32))
+            f.create_dataset("control/curvature_map_abs", data=np.zeros(n, dtype=np.float32))          # a straight road (the slip tool's arc finder reads it)
             f.create_dataset("control/target_lane_index", data=tgt.astype(np.int8))
             f.create_dataset("control/lane_reference_source", data=np.array(src, dtype="S16"))
             f.create_dataset("control/lane_reference_cross_track_m", data=self.col("e_ref").astype(np.float32))
@@ -145,7 +160,8 @@ class LaneChangeTrace:
             f.create_dataset("control/steering", data=self.col("steering").astype(np.float32))
             f.create_dataset("control/throttle", data=self.col("throttle").astype(np.float32))
             f.create_dataset("control/brake", data=self.col("brake").astype(np.float32))
-            snap = {"behavior": {"lane_change": dict(self.behavior_cfg)}, "trajectory": {"lateral_accel_budget_g": self.budget_g, "lane_reference_source": "lane_model"},
+            snap = {"behavior": {"lane_change": dict(self.behavior_cfg)}, "trajectory": {"lateral_accel_budget_g": self.budget_g, "lane_reference_source": "lane_model",
+                                                                                       "mpc": dict(self.mpc_snapshot)},
                     "track": {"lanes": N, "lane_width_m": w, "ego_lane": self.origin_lane, "lane_change_permitted": self.permitted}}
             f.create_dataset("meta/runtime_config_json", (1,), dtype=h5py.string_dtype(), data=[json.dumps(snap)])
         return path
@@ -165,9 +181,18 @@ def _harness_cfg(overlay: str = "config/acc_highway.yaml", behavior_overrides: O
 def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: float = 3.6, origin_lane: int = 2, permitted: bool = True,
                  ego_speed0: float = 15.0, duration_s: float = 40.0, dt: float = FRAME_DT, cfg: Optional[dict] = None,
                  behavior_overrides: Optional[Dict] = None, scripted_change: Optional[Tuple[float, int]] = None,
-                 planner_enabled: bool = True, planner_start_s: float = 12.0) -> LaneChangeTrace:
+                 planner_enabled: bool = True, planner_start_s: float = 12.0, body_slip: bool = False,
+                 slip_scale: float = UNITY_SLIP_SCALE_2026_11_12) -> LaneChangeTrace:
     """`planner_start_s`: the behaviour layer is stepped only after this time (the LaneCompliance scorer excludes the first 10 s; Unity's
-    launch takes about as long), so a harness change is scored."""
+    launch takes about as long), so a harness change is scored.
+
+    `body_slip` (T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE, 2026-11-13): the Unity mechanism the kinematic plant lacks. The plant's heading
+    IS its course; Unity's body sits a steady sideslip β = κ_car·(a − b·v²) off it on an arc (the production constants, × `slip_scale`:
+    the 11-12 gate measured 1.35× the fit at 14.5 m/s). With body_slip the harness hands the controller Unity's fields (`headingDeltaDeg`
+    = course + β, `courseDeltaDeg` = course, `groundTruthPathCurvature` = the ROAD's κ, 0 here) and forms the LMPC heading state with
+    the ORCHESTRATOR's own helper, so `mpc_heading_slip_curvature_source` is exercised exactly as in the stack: `road_gt` subtracts
+    nothing on a straight road (the 11-12 gate's 0.19–0.35 m κ-proportional offset), `reference` subtracts β_ss(κ_road + κ_path, v).
+    body_slip=False is the 11-12 harness bit-for-bit."""
     cfg = cfg or _harness_cfg(behavior_overrides={"enabled": planner_enabled, **(behavior_overrides or {})})
     acc_cfg = cfg.get("acc", {}); lon_cfg = cfg.get("control", {}).get("longitudinal", {})
     v0_free = float(cfg["trajectory"].get("target_speed", 15.0))
@@ -185,11 +210,17 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
 
     actors = [Actor(a.lane, a.start_gap_m, a.profile, a.start_gap_m) for a in actors]
     trace = LaneChangeTrace(lanes=lanes, lane_width_m=lane_width_m, origin_lane=origin_lane, permitted=permitted,
-                            behavior_cfg={k: v for k, v in cfg["behavior"]["lane_change"].items()}, budget_g=planner.cfg.lateral_accel_budget_g)
+                            behavior_cfg={k: v for k, v in cfg["behavior"]["lane_change"].items()}, budget_g=planner.cfg.lateral_accel_budget_g,
+                            mpc_snapshot={k: cfg["trajectory"]["mpc"].get(k) for k in ("mpc_heading_error_source", "mpc_heading_slip_filter_tau_s", "mpc_heading_slip_steady_model",
+                                                                                    "mpc_heading_slip_steady_a_m", "mpc_heading_slip_steady_b_s2", "mpc_heading_slip_curvature_source")})
     c_origin = lane_center_offset(origin_lane, lanes, lane_width_m)
     target = origin_lane; path: Optional[LaneChangePath] = None; scripted_done = False
     v = float(ego_speed0); t = 0.0; u = 0.0; last_regime = LMPC; collided = False
     n_frames = int(round(duration_s / dt))
+    mpc_cfg = cfg["trajectory"]["mpc"]
+    slip_a = float(mpc_cfg.get("mpc_heading_slip_steady_a_m", 1.647)); slip_b = float(mpc_cfg.get("mpc_heading_slip_steady_b_s2", 0.02034))
+    heading_owner = SimpleNamespace(config=cfg, _lane_change_path=None, _lane_change_u=None, _lane_change_u_time=float("nan"))
+    c_init = trace.cols; c_init.setdefault("body_slip_deg", []); c_init.setdefault("slip_steady_rad", []); c_init.setdefault("slip_kappa_ref", []); c_init.setdefault("heading_state_rad", [])
     for i in range(n_frames):
         # ── actors and the traffic view (exact gaps) ─────────────────────────────────────────────────────────────
         traffic = LaneTraffic()
@@ -218,8 +249,22 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         hdg = path.heading_rad(u) if path is not None and path.active(u) else 0.0
         ref["gt_cross_track_road_frame_at_car_m"] = e_ref
         ref["gt_cross_track_m"] = e_ref
-        ref["gt_heading_error_rad"] = float(ref["gt_heading_error_rad"]) - hdg
-        ref["lmpc_heading_error_rad"] = ref["gt_heading_error_rad"]
+        beta_right = 0.0; slip_steady = float("nan"); slip_kappa = float("nan"); heading_state = float("nan")
+        if body_slip:
+            # Unity's body heading = course + β (β in the heading's +right convention, κ_car +left: the identified bicycle form's sign).
+            kappa_car = float(plant_lat.yaw_rate_ccw) / max(v, 0.5)
+            beta_right = float(slip_scale) * kappa_car * (slip_a - slip_b * v * v)
+            course_right = float(ref["gt_heading_error_rad"])
+            vsd = {"headingDeltaDeg": math.degrees(course_right + beta_right), "courseDeltaDeg": math.degrees(course_right),
+                   "groundTruthPathCurvature": 0.0, "unityTime": t, "speed": v}
+            heading_owner._lane_change_path = path; heading_owner._lane_change_u = u; heading_owner._lane_change_u_time = t
+            heading_state = float(_HEADING_OWNER_CLS._lmpc_heading_error_rad(heading_owner, vsd, v))
+            slip_steady = float(getattr(heading_owner, "_lmpc_slip_steady_rad", float("nan"))); slip_kappa = float(getattr(heading_owner, "_lmpc_slip_kappa_ref", float("nan")))
+            ref["gt_heading_error_rad"] = course_right + beta_right - hdg          # the body heading relative to the path (Stanley / scorer)
+            ref["lmpc_heading_error_rad"] = heading_state                          # the orchestrator helper's state (both LMPC writers)
+        else:
+            ref["gt_heading_error_rad"] = float(ref["gt_heading_error_rad"]) - hdg
+            ref["lmpc_heading_error_rad"] = ref["gt_heading_error_rad"]
         kappa_ref = apply_to_reference(ref, path, u)
         state["speed"] = v; ref["velocity"] = v
         out = vc.compute_control(state, ref, return_metadata=True)
@@ -265,6 +310,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         c["radar_gap"].append(float(raw["radar_fwd_distance_m"])); c["lead_lane"].append(lead.lane if lead is not None else -1)
         c["min_actor_gap"].append(min((abs(a.station) for a in actors), default=float("nan")))
         c["throttle"].append(throttle); c["brake"].append(brake); c["collided"].append(1 if collided else 0)
+        c["body_slip_deg"].append(math.degrees(beta_right)); c["slip_steady_rad"].append(slip_steady); c["slip_kappa_ref"].append(slip_kappa); c["heading_state_rad"].append(heading_state)
         # ── plants ───────────────────────────────────────────────────────────────────────────────────────────────
         plant_lat.speed = v
         plant_lat.step(cmd, dt)

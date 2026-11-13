@@ -1184,5 +1184,36 @@
     "prevention": "State each model's validity region as an explicit condition in the planner (as the regime gate and the road permission are), and exercise the harness from REST, not from cruise",
     "detection_method": "Unity gate run 1 readout (commit @ 4.06 s, incentive +0.34, v 4.5)",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-13",
+    "commit_summary": "trajectory.mpc.mpc_heading_slip_curvature_source: reference \u2014 the \u03ba-scheduled steady-sideslip model reads the curvature the car DRIVES (road \u03ba_GT + the lane-change path's \u03ba) instead of the road's alone; harness reproducer (Unity's 1.35\u00d7 slip \u2192 0.33 m under road_gt, 0.15\u20130.20 under reference)",
+    "issue": "During a lane change on a straight road the steady-slip model subtracted 0.000\u00b0 (road \u03ba = 0) while the body slipped 1.0\u00b0 \u221d \u03ba_path; the QP corrected it through K_\u03c8 as a \u03ba-proportional lateral offset of 0.19\u20130.35 m (e/\u03ba 41\u201354 m per 1/m), lifting LaneCompliance's lateral accel p95 to 1.46\u20131.68 vs the path's 1.03 \u2014 the 11-12 gate's STOP",
+    "deduction_eliminated": "LaneCompliance lateral accel p95 (expected 1.5\u20131.7 \u2192 \u2264 1.35 at the Unity re-gate); Trajectory at-car error inside the manoeuvre",
+    "tracks_affected": [
+      "highway_3lane_l2_pass_slow_lead"
+    ],
+    "root_cause": "A \u03ba-scheduled term (promoted 11-12 for the road's arcs) was wired to the road's GT curvature while every other \u03ba consumer (FF, horizon) already read the one reference (road + planner path) \u2014 the slip model was the fourth 'two references into one loop' instance",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "When a planner path moves the reference, grep every \u03ba consumer in the orchestrator (FF, horizon, slip, preview) and route all through the one reference helper; add the analyze \u00a729 'tracking vs path' line (e/\u03ba slope, corr, lag) so an offset \u221d \u03ba is named as a heading-state bias in one read, not a lag",
+    "detection_method": "Phase 0 of /plan-feature on the gate recordings: corr(e, \u03ba_path) 0.9 vs corr(e, d/dt ref) 0; mpc_heading_slip_steady_rad 0.000 on change frames; tools/lmpc_gain_hold K_\u03c8/K_e; the harness L2 with a body-slip model",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-13",
+    "commit_summary": "scoring_registry.SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE: active_writer \u2014 SignalIntegrity's rate-limiter saturation reads the limiter of the writer that owned the command (PP pipeline / LMPC / none on Stanley) instead of the trajectory layer's perception-reference limiter everywhere",
+    "issue": "\u221220 'Rate Limit Saturation Rate (curves)' on every 2026-11-12 lane-change run: trajectory/diag_ref_x_rate_limit_active saturated 47 % of the run (CV detector on the middle lane's dashed dividers) on frames the LMPC owned (pp_pipeline_bypass_active 1; the LMPC's own limiter 0 %); the approach mask is non-empty on a straight highway only while the lane-change path curves",
+    "deduction_eliminated": "SignalIntegrity 80 \u2192 100 on the lane-change runs (overall 93.4 \u2192 94.8 on 183139); goldens identity (0.0 % either way)",
+    "tracks_affected": [
+      "highway_3lane_l2_pass_slow_lead",
+      "highway_3lane"
+    ],
+    "root_cause": "The SI check predates the PP bypass: it reads a trajectory-layer diagnostic that is in the command path only when Pure Pursuit owns the actuator; on bypassed frames it is the perception reference's own smoothing, saturated by a known perception defect",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "Every scorer flag names its WRITER and is resolved per frame against the active controller (scoring_frames); the lint signal_integrity_rate_limit_source reports the legacy limiter beside the scored one so the perception symptom stays visible without a deduction",
+    "detection_method": "Recording fields: steering_rate_limited_active 100 % on every highway_3lane run incl. OFF, ref_x flag 47 % on ON runs / 0 % on controls, mpc_rate_limiter_active 0 %; drive_summary_core source trace",
+    "detection_delay_iterations": 1
   }
 ]

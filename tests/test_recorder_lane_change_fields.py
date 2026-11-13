@@ -33,7 +33,8 @@ def test_lane_change_fields_round_trip(tmp_path: Path) -> None:
         cc = ControlCommand(timestamp=float(i), steering=-0.1, throttle=0.0, brake=0.0, lane_change_state=st, lane_change_reason=rs,
                             lane_change_incentive_mps2=inc, lane_change_safety_margin_mps2=mg, lane_change_progress=pr, lane_change_duration_s=du,
                             lane_change_length_m=ln, lane_change_station_m=u, lane_reference_offset_m=off, lane_change_curvature_ref=k,
-                            mpc_solver_status=status, target_lane_index=2 if i == 0 else 1, mpc_q_lat_effective=1.9)
+                            mpc_solver_status=status, target_lane_index=2 if i == 0 else 1, mpc_q_lat_effective=1.9,
+                            mpc_heading_slip_kappa_ref=0.0 if i == 0 else -0.0012 * i)
         vs = _vs(i, radar_fwd_target_speed_mps=10.0 + i, ground_truth_lane_change_permitted=1, ground_truth_lane_count=3, ground_truth_lane_width_m=3.6)
         rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, vehicle_state=vs, control_command=cc))
     rec.close()
@@ -52,6 +53,7 @@ def test_lane_change_fields_round_trip(tmp_path: Path) -> None:
         assert g("control/target_lane_index").tolist() == [2, 1, 1]
         assert np.allclose(g("vehicle/radar_fwd_target_speed_mps"), [10.0, 11.0, 12.0]) and g("ground_truth/lane_change_permitted").tolist() == [1, 1, 1]
         assert all(abs(x - 1.9) < 1e-6 for x in g("control/mpc_q_lat_effective").tolist())      # a sibling in the same resize block is intact
+        assert np.allclose(g("control/mpc_heading_slip_kappa_ref"), [0.0, -0.0012, -0.0024], atol=1e-7)   # 2026-11-13: the κ the slip model used
 
 
 def test_snapshot_carries_the_behavior_block_and_the_track_rule(tmp_path: Path) -> None:

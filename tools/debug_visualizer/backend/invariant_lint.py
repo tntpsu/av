@@ -117,6 +117,7 @@ ARM_KEYS = (
     "trajectory.lane_reference_source",                  # 2026-11-11: lane_model = the orchestrator's LaneModel owns the at-car reference (T-CAP-MULTILANE-HIGHWAY Phase 2); unity_selected = legacy
     "behavior.lane_change.enabled",                      # 2026-11-12: the lane-change behaviour (MOBIL on the production IDM, Phase 3); false = kill-switch
     "trajectory.mpc.mpc_solver_accept_inaccurate",      # 2026-11-12: true = OSQP 'solved inaccurate' is a solution; false = legacy (counted as a failure → PP fallback)
+    "trajectory.mpc.mpc_heading_slip_curvature_source",  # 2026-11-13: reference = β_ss scheduled on road κ + the lane-change path's κ; road_gt = legacy (the road alone)
     "control.regime.stanley_tight_curve_routing",
     "control.regime.transition_blend_partner",
     "control.regime.regime_preview_mode",              # 2026-11-11 PM: handoff_horizon = max map κ within v·t_handoff; curve_entry_preview = legacy (the next curve's κ however far away)         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)
@@ -925,6 +926,26 @@ def check_lmpc_heading_source(f: h5py.File) -> Dict[str, Any]:
     except Exception as exc:  # pragma: no cover
         return _finding(fid, title, "SKIP", f"helper unavailable: {exc!r}", motivated_by=ref)
     fields = [HEADING, POSITION, CAR_HEADING, ROAD_HEADING, COURSE_DELTA, "control/curvature_map_abs", "control/regime"]
+    # T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE (2026-11-13): on a lane change the car drives the PATH's arcs; the steady-slip model must read
+    # road κ + path κ. A window with |β_ss(κ_path, v)| > 0.2° while the model subtracted ~0° is the 11-12 gate's 0.19–0.35 m κ-proportional offset.
+    try:
+        try:
+            from tools.lane_change_analysis import curvature_bias as _lccb
+        except ImportError:  # pragma: no cover
+            from lane_change_analysis import curvature_bias as _lccb  # type: ignore
+        _cb = _lccb(f)
+    except Exception:  # pragma: no cover
+        _cb = {"status": "absent", "windows": []}
+    if _cb.get("status") != "absent" and _cb.get("n_slip_unsubtracted", 0) > 0:
+        w = max((w_ for w_ in _cb["windows"] if w_["slip_unsubtracted"]), key=lambda w_: w_["expected_beta_ss_p95_deg"])
+        return _finding(fid, title, "WARN", f"path-arc sideslip unsubtracted on the lane change at t {w['t0_s']} s: β_ss(κ_path, v) {w['expected_beta_ss_p95_deg']:.2f}° "
+                        f"(body slip {w['body_slip_p95_deg']}°) while the steady-slip model subtracted {w['slip_steady_subtracted_p95_deg']}° — it read the ROAD's κ "
+                        f"(mpc_heading_slip_curvature_source {w['slip_curvature_source']}); through K_ψ/K_e this is a κ-proportional offset "
+                        f"(e/κ {w['slope_m_per_inv_m']:+.1f} m per 1/m, peak {w['peak_abs_error_m']:.3f} m). Set mpc_heading_slip_curvature_source reference "
+                        f"(T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE)",
+                        value={"path_arc_windows": _cb["windows"], "slip_curvature_source": _cb.get("slip_curvature_source")},
+                        threshold="β_ss(κ_road + κ_path, v) subtracted on every lane-change frame (|subtracted − expected| ≤ 0.2°)",
+                        fields=fields + ["control/lane_change_curvature_ref", "control/mpc_heading_slip_steady_rad", "control/mpc_heading_slip_kappa_ref"], motivated_by=ref)
     missing = [k for k in (HEADING, POSITION, CAR_HEADING, ROAD_HEADING) if k not in f]
     if missing:
         return _skip(fid, title, missing, ref)
@@ -958,6 +979,52 @@ def check_lmpc_heading_source(f: h5py.File) -> Dict[str, Any]:
     return _finding(fid, title, "WARN", f"the LMPC's heading state carries the body slip: ψ_qp − course {r['qp_heading_minus_course_deg']:+.2f}° "
                     f"(body − travel {r['body_slip_deg']:+.2f}°; mpc_heading_error_source {r['heading_source']}) — the kinematic model's ψ is the "
                     f"velocity direction; through K_ψ this parks the car −(K_ψ/K_e)·β outside the arc. Fix the heading SOURCE, never q_heading",
+                    value=value, threshold=thr, fields=fields, motivated_by=ref)
+
+
+def check_signal_integrity_rate_limit_source(f: h5py.File) -> Dict[str, Any]:
+    """SignalIntegrity's rate-limiter saturation reads the ACTIVE writer's flag (T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE, 2026-11-13).
+    The legacy source — trajectory/diag_ref_x_rate_limit_active, the trajectory layer's limiter on the PERCEPTION reference — saturates on
+    a multi-lane road where the CV detector pairs dashed dividers (highway_3lane: 47 % of the run) while no LMPC command passes through it;
+    the deduction read −20 on every 11-12 lane-change run. WARN-class and report-only for the writer: WARN when the legacy flag saturates
+    > 30 % of the approach frames the PP pipeline did NOT own (the perception symptom, T-PERC-MULTILANE-CV-FALLBACK) — the scored flag is
+    the active writer's and is reported beside it. PASS otherwise; SKIP without approach frames or without the flags."""
+    fid, title, ref = "signal_integrity_rate_limit_source", "SignalIntegrity rate-limiter saturation reads the active writer's limiter", "T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (2026-11-13)"
+    fields = ["trajectory/diag_ref_x_rate_limit_active", "control/mpc_rate_limiter_active", "control/pp_pipeline_bypass_active", "control/regime", "trajectory/reference_point_curvature"]
+    if "trajectory/diag_ref_x_rate_limit_active" not in f and "control/mpc_rate_limiter_active" not in f:
+        return _skip(fid, title, fields[:2], ref)
+    n = _sf.frame_count(f)
+    kc = None
+    for key in ("trajectory/reference_point_curvature", "control/path_curvature_input", "ground_truth/path_curvature"):
+        if key in f:
+            kc = np.asarray(f[key][:n], dtype=float).reshape(-1); break
+    if kc is None or len(kc) == 0:
+        return _skip(fid, title, ["trajectory/reference_point_curvature"], ref)
+    flag, source = _sf.rate_limit_saturation_flag(f, n)
+    legacy = np.asarray(f["trajectory/diag_ref_x_rate_limit_active"][:n], dtype=float).reshape(-1) if "trajectory/diag_ref_x_rate_limit_active" in f else None
+    byp = np.asarray(f["control/pp_pipeline_bypass_active"][:n], dtype=float).reshape(-1) if "control/pp_pipeline_bypass_active" in f else None
+    m = min(len(kc), len(flag) if flag is not None else len(kc), len(legacy) if legacy is not None else len(kc), len(byp) if byp is not None else len(kc))
+    approach = np.abs(kc[:m]) > 0.0005
+    n_app = int(approach.sum())
+    if n_app < 30:
+        return _finding(fid, title, "SKIP", f"{n_app} approach frames (|κ_ref| > 0.0005) — the deduction needs 30", value={"n_approach": n_app, "source": source}, fields=fields, motivated_by=ref)
+    scored_rate = float(np.mean(np.asarray(flag[:m]) > 0.5) * 0.0 + np.sum((np.asarray(flag[:m]) > 0.5) & approach) / n_app * 100.0) if flag is not None else float("nan")
+    legacy_rate = float(np.sum((legacy[:m] > 0.5) & approach) / n_app * 100.0) if legacy is not None else float("nan")
+    bypassed_legacy_rate = float("nan")
+    if legacy is not None and byp is not None:
+        bm = approach & (byp[:m] > 0.5)
+        bypassed_legacy_rate = float(np.sum((legacy[:m] > 0.5) & bm) / max(int(bm.sum()), 1) * 100.0) if bm.any() else 0.0
+    value = {"source": source, "scored_saturation_pct": round(scored_rate, 1) if np.isfinite(scored_rate) else None,
+             "legacy_ref_x_saturation_pct": round(legacy_rate, 1) if np.isfinite(legacy_rate) else None,
+             "legacy_ref_x_on_bypassed_frames_pct": round(bypassed_legacy_rate, 1) if np.isfinite(bypassed_legacy_rate) else None, "n_approach": n_app,
+             "switch": _sf.registry_switches().get("signal_integrity_rate_limit_source")}
+    thr = "scored flag = the active writer's; legacy perception-reference limiter ≤ 30 % on bypassed approach frames (else the CV reference is saturating — report-only)"
+    if np.isfinite(bypassed_legacy_rate) and bypassed_legacy_rate > 30.0:
+        return _finding(fid, title, "WARN", f"the trajectory layer's perception-reference rate limiter saturated on {bypassed_legacy_rate:.0f} % of the approach frames the "
+                        f"LMPC/Stanley owned (scored flag [{source}]: {scored_rate:.0f} %) — a perception-reference symptom (T-PERC-MULTILANE-CV-FALLBACK), not a "
+                        f"controller limiter; the legacy SignalIntegrity source would have deducted {min(20.0, max(0.0, (legacy_rate - 30.0) * 0.4)):.0f} for it",
+                        value=value, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", f"scored flag [{source}] saturates {scored_rate:.1f} % of {n_app} approach frames (legacy ref_x {legacy_rate:.1f} %)",
                     value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
@@ -1092,7 +1159,7 @@ def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_field_health,
 ]
 
 

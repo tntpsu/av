@@ -470,6 +470,14 @@ def test_lane_compliance_constants_t_cap_multilane_phase0():
     assert reg.LANE_CHANGE_MIN_GAP_M == 8.0
 
 
+def test_signal_integrity_rate_limit_source_reads_the_active_writer():
+    """T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (2026-11-13): the rate-limiter saturation deduction reads the writer that owned the command,
+    not the trajectory layer's perception-reference limiter (−20 on every 11-12 lane-change run while the LMPC's limiter read 0 %)."""
+    import scoring_registry as reg
+    assert reg.SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE == "active_writer"
+
+
+
 def test_oscillation_growth_constants_t_metric_osc_growth_end_window():
     """Oscillation growth on a stationary operating point (T-METRIC-OSC-GROWTH-END-WINDOW, 2026-11-09) — measured on
     23 recordings; hard-asserted like every other constant."""

@@ -90,3 +90,40 @@ def test_analyze_summary_lines_and_the_scorer_substitution(recs):
     mid = np.argmax(np.abs(raw - ref))
     assert abs(raw[mid] - ref[mid]) > 1.0 and abs(at_car[mid] - ref[mid]) < 1e-5
     assert not res["out_of_lane_mask"][mid]
+
+
+def test_curvature_bias_consumers_fire_on_the_slip_reproducer_and_clear_with_the_reference_source(tmp_path_factory):
+    """T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE (2026-11-13): the harness L2 with Unity's measured sideslip under `road_gt` is the 11-12 gate —
+    the error is proportional to the path's curvature and the slip model subtracted nothing; every consumer must say so (issue, triage,
+    layer-health flag, lint lmpc_heading_source, analyze §29) and the slip-unsubtracted verdict must clear under `reference`."""
+    import tests.lane_change_harness as H
+    from tools.lane_change_analysis import curvature_bias, summary_lines
+    from tools.debug_visualizer.backend import invariant_lint as il
+    d = tmp_path_factory.mktemp("lc_bias")
+    out = {}
+    for src in ("road_gt", "reference"):
+        cfg = H._harness_cfg(behavior_overrides={"enabled": True}); cfg["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] = src
+        tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, body_slip=True, slip_scale=H.UNITY_SLIP_SCALE_2026_11_12)
+        out[src] = tr.write_h5(d / f"l2_slip_{src}.h5")
+    with h5py.File(out["road_gt"], "r") as f:
+        cb = curvature_bias(f)
+        assert cb["status"] == "bias" and cb["n_slip_unsubtracted"] == 1 and cb["max_slope_m_per_inv_m"] > 30.0
+        lint = il.check_lmpc_heading_source(f)
+        assert lint["severity"] == "WARN" and "path-arc sideslip unsubtracted" in lint["detail"]
+    issues = detect_issues(out["road_gt"])["issues"]
+    bias = [i for i in issues if i["type"] == "lane_change_offset_tracks_curvature"]
+    assert bias and bias[0]["root_cause"] == "lmpc_slip_unsubtracted_on_planner_path"
+    eng = TriageEngine(out["road_gt"]); m = eng._extract_aggregate_metrics()
+    assert m["lane_change_curvature_bias"] == "bias" and m["lane_change_slip_unsubtracted_windows"] == 1
+    assert "lmpc_slip_unsubtracted_on_planner_path" in {p["pattern_id"] for p in eng.generate_triage()["matched_patterns"]}
+    lh = LayerHealthAnalyzer(out["road_gt"]).compute()
+    assert sum(1 for fr in lh["frames"] if "lane_change_curvature_bias" in fr.get("control_flags", [])) > 40
+    assert any("PATH-ARC SLIP UNSUBTRACTED" in ln for ln in summary_lines(out["road_gt"]))
+    with h5py.File(out["reference"], "r") as f:
+        cb2 = curvature_bias(f)
+        assert cb2["n_slip_unsubtracted"] == 0 and cb2["windows"][0]["slip_kappa_follows_path"]
+        assert cb2["max_peak_abs_error_m"] < 0.7 * cb["max_peak_abs_error_m"]
+        lint2 = il.check_lmpc_heading_source(f)
+        assert "path-arc sideslip unsubtracted" not in lint2["detail"]
+    eng2 = TriageEngine(out["reference"])
+    assert "lmpc_slip_unsubtracted_on_planner_path" not in {p["pattern_id"] for p in eng2.generate_triage()["matched_patterns"]}

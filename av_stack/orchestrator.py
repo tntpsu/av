@@ -1371,6 +1371,7 @@ class AVStack:
         self._lane_change_u: Optional[float] = None       # distance travelled (m) — the path's parameter, advanced per camera frame
         self._lane_change_u_time: float = float('nan')
         self._lane_change_kappa_ref: float = 0.0
+        self._lmpc_slip_kappa_ref: float = float('nan')   # the κ the steady-sideslip model used this frame (road + planner path under `reference`)
         self._lane_reference_offset_used: float = float('nan')
         self._last_regime: int = 0
         self._interframe_count_since_camera: int = 0
@@ -4903,6 +4904,15 @@ class AVStack:
                 kappa_gt = float('nan')
             if not np.isfinite(kappa_gt):
                 kappa_gt = 0.0
+            # T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE (2026-11-13): the steady sideslip follows the curvature the car is DRIVING — the road's
+            # κ PLUS the planner's path (a lane change is an S of ±0.005 on a straight road). Reading the road alone subtracted 0.000° on every
+            # change frame of the 11-12 gate while the body slipped 1.0° ∝ κ_path; through K_ψ/K_e (10.8 m/rad at 14.5 m/s) that was a
+            # 0.19 m κ-proportional offset (e/κ 41–54 m per 1/m) and lateral accel p95 1.46–1.68 vs the path's 1.03. `road_gt` = legacy,
+            # bit-exact when no path is active (the added term is exactly 0.0).
+            if str(mpc_cfg.get('mpc_heading_slip_curvature_source', 'road_gt') or 'road_gt') == 'reference':
+                kappa_gt = kappa_gt + _lane_change_path_curvature(getattr(self, '_lane_change_path', None), vehicle_state_dict,
+                                                                  _lane_change_station(self, vehicle_state_dict))
+            self._lmpc_slip_kappa_ref = float(kappa_gt)
             a_m = float(mpc_cfg.get('mpc_heading_slip_steady_a_m', 1.647) or 0.0)
             b_s2 = float(mpc_cfg.get('mpc_heading_slip_steady_b_s2', 0.02034) or 0.0)
             steady_rad = kappa_gt * (a_m - b_s2 * float(speed) ** 2)
@@ -12899,6 +12909,7 @@ class AVStack:
             mpc_e_lat=float(control_command.get('mpc_e_lat', 0.0)),
             mpc_e_heading=float(control_command.get('mpc_e_heading', 0.0)),
             mpc_heading_slip_steady_rad=float(getattr(self, '_lmpc_slip_steady_rad', float('nan'))),
+            mpc_heading_slip_kappa_ref=float(getattr(self, '_lmpc_slip_kappa_ref', float('nan'))),
             mpc_heading_slip_lp_rad=float(getattr(self, '_lmpc_slip_lp_rad', None) if getattr(self, '_lmpc_slip_lp_rad', None) is not None else float('nan')),
             mpc_heading_state_rad=float(getattr(self, '_lmpc_heading_state_rad', float('nan'))),
             mpc_kappa_ref=float(control_command.get('mpc_kappa_ref', 0.0)),

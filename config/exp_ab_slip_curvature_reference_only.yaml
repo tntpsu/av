@@ -1,0 +1,3 @@
+trajectory:
+  mpc:
+    mpc_heading_slip_curvature_source: reference

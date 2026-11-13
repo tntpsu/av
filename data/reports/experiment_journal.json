@@ -1878,7 +1878,19 @@
       "tests/test_recorder_lane_change_fields.py",
       "tests/test_philviz_lane_change_consumers.py"
     ],
-    "superseded_by": "T-LANE-CHANGE-PATH-PREVIEW",
+    "superseded_by": "T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE (T-LANE-CHANGE-PATH-PREVIEW refuted 2026-11-13)",
     "resolved_by": null
+  },
+  {
+    "date": "2026-11-13",
+    "target_metric": "T-LANE-CHANGE-PATH-PREVIEW \u2014 lateral accel p95 during the lane change \u2264 1.5 (read 1.46\u20131.68) and SignalIntegrity 100 (read 80) on highway_3lane_l2_pass_slow_lead",
+    "target_track": "highway_3lane_l2_pass_slow_lead (five 2026-11-12 ON recordings 182653\u2026183625) + the harness L2",
+    "approach": "Phase 0 measurement before any build: does the LMPC lack a preview of the path over its horizon, and is the error a lag?",
+    "fix_level": "none \u2014 hypothesis test (negative result)",
+    "hypothesis": "The LMPC tracks e = 0 + \u03ba_ff with no preview of the path's future offsets/headings, meets the moving reference late and corrects hard; a reference preview over the QP horizon removes the 0.19\u20130.35 m lag and the accel excess.",
+    "outcome": "REFUTED. The camera writer already previews the path's \u03ba over the 2 s horizon (mpc_kappa_preview_used 1.00, mpc_kappa_ref \u2261 \u2212\u03ba_path, preview range 0.005\u20130.009). The error is not a lag (corr(e, d/dt reference) \u22120.07\u2026+0.10; e lags \u03ba_path by 0.05 s) but a \u03ba-proportional offset: corr(e, \u03ba_path) 0.89\u20130.96, e/\u03ba 41\u201354 m per 1/m \u2014 the \u2212(K_\u03c8/K_e)\u00b7\u03b2 arc-bias signature. Plant gain exonerated (tan(wheel)/\u03ba_car 3.43 vs model 3.6). Body slip 1.16\u00b0 p95 \u221d \u03ba_path (1.32\u20131.42\u00d7 the bicycle fit at 14.5 m/s) while mpc_heading_slip_steady_rad = 0.000\u00b0 on every change frame: the \u03ba-scheduled slip model read the ROAD's \u03ba (0 on the straight). QP DC gains at 14.5 m/s K_e 0.284/m, K_\u03c8 3.06/rad (10.8 m/rad) \u2192 0.14\u20130.19 m of the 0.26\u20130.35 m; the no-slip kinematic harness has 0.138 m / 20 m per 1/m of its own at 13.6 m/s. Preview OFF in the harness only moves the slope 20 \u2192 26 (the inter-frame writer's situation; \u2248 +0.02 m). The SignalIntegrity \u221220 read trajectory/diag_ref_x_rate_limit_active \u2014 the trajectory layer's PERCEPTION-reference limiter, saturated 47 % by the CV detector on the middle lane \u2014 on frames the LMPC owned (its own limiter 0 %).",
+    "outcome_status": "negative_result",
+    "superseded_by": "T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE + T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (journal #84 after the Unity gate)",
+    "lesson": "An error proportional to \u03ba with no lag is a heading-state bias through K_\u03c8, an error proportional to \u03ba\u0307 is a lag \u2014 read analyze \u00a729 'tracking vs path' before designing a preview. A \u03ba-scheduled compensation must read the curvature the car DRIVES (road + planner path). Read the WRITER of any scorer flag: the SI deduction came from a bypassed pipeline."
   }
 ]
