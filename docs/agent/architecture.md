@@ -808,7 +808,10 @@ T(v)·LP(ψ̇), ψ̇ = r_IMU − v·κ_ref (κ_ref = road κ + lane-change path 
 0.23 / 0.40 / 0.70 s at 9.9 / 12 / 14.5). It writes explicitly the lead the body heading's sideslip transient used to provide by accident (journal #74), so the
 QP no longer corrects that transient through K_ψ: on the dynamic plant ζ 0.04–0.08 → 0.29–0.44, arcs identical (ψ̇ = 0 there: the DC gains are untouched),
 lane-change overhead 0.31 → 0.14 at the cost of a larger path error on the κ ramp (0.056 → 0.105 m). Fields `control/mpc_heading_lead_term_rad` / `_T_s`;
-lint `lmpc_heading_lead`. **Harness plant generations (tests/test_lateral_sign_contract.py):**
+lint `lmpc_heading_lead` (mean lead on settled arcs ±0.1°). **Unity 2026-11-13: NOT promoted** — identical on H2 / sweeping / highway, hill entries 4× worse and the
+lane-change path error 2× because the lead reads the heading-error rate against the at-car reference the QP's preview is not steering toward, and because
+Unity's `ground_truth/path_curvature` carries a −0.018 artefact on hill's grade transitions (lint `gt_curvature_vs_map`; T-GT-PATH-CURVATURE-GRADE-ARTEFACT —
+the production slip model reads that field today). Stage 1c: the lead on the yaw-rate innovation r − v·tan δ/L_eff. **Harness plant generations (tests/test_lateral_sign_contract.py):**
 kinematic 10-11 (legacy interface: gain 0.8, v² wheelbase law — the calibration pins), kinematic 11-08 (gain 1.0, L_eff 3.6 constant — the production default),
 and DYNAMIC 11-13 (`DynamicBicyclePlant`: a neutral 2-DOF bicycle with sideslip, l_r 1.714 / C_r 35.1 k / C_f 31.9 kN/rad / Iz_eff 4000 — `tools/sideslip_plant_fit.py`;
 `plant="dynamic"`), the only one that can show journal #74's course instability and the lane-change transient-slip overhead (at ≈ half Unity's magnitude). The steady part follows a κ

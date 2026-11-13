@@ -815,3 +815,29 @@ def test_the_2026_11_08_injection_recordings_lint_clean_with_the_steer_gain_chec
         assert f["severity"] == "SKIP" and "exp_sysid" in f["detail"], (p.name, f["detail"])
         assert str(p) not in fresh, p.name
 
+
+
+class TestGtCurvatureVsMap:
+    """T-GT-PATH-CURVATURE-GRADE-ARTEFACT (2026-11-13): on hill_highway Unity's GT path curvature reads −0.004…−0.018 on the two 5 m grade-transition
+    straights (odo 50–55, 140–145 m) while the map reads 0; sweeping / highway_65 are clean. Found on the course_yaw_lead gate (the lead turned it into
+    2.3° of false heading error); the production slip model carries 0.5° of it today."""
+    HILL = REPO_ROOT / "data" / "recordings" / "recording_20261113_093706.h5"
+    SWEEP = REPO_ROOT / "data" / "recordings" / "recording_20261113_141309.h5"
+
+    def test_hill_grade_transitions_fire_and_sweeping_is_clean(self):
+        if not (self.HILL.exists() and self.SWEEP.exists()):
+            pytest.skip("the 2026-11-13 hill / sweeping recordings are not on this machine")
+        with h5py.File(self.HILL, "r") as f:
+            r = il.check_gt_curvature_vs_map(f)
+        assert r["severity"] == "WARN" and r["value"]["n_windows"] >= 4 and r["value"]["max_abs_kappa_gt"] > 0.015 and "@ " in r["detail"]
+        with h5py.File(self.SWEEP, "r") as f:
+            assert il.check_gt_curvature_vs_map(f)["severity"] == "PASS"
+
+    def test_synthetic_clean_recording_passes(self, tmp_path):
+        p = tmp_path / "clean.h5"
+        n = 400
+        with h5py.File(p, "w") as f:
+            f["ground_truth/path_curvature"] = np.where(np.arange(n) > 200, 0.01, 0.0); f["control/curvature_map_abs"] = np.where(np.arange(n) > 200, 0.01, 0.0)
+            f["vehicle/unity_time"] = np.arange(n) * 0.05
+        with h5py.File(p, "r") as f:
+            assert il.check_gt_curvature_vs_map(f)["severity"] == "PASS"

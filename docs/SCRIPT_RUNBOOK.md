@@ -500,6 +500,9 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
 
 ### `tools/sideslip_plant_fit.py` — the harness plant WITH sideslip dynamics (added 2026-11-13, T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING 1a)
 
+- **Lint checks added 2026-11-13 PM (`tools/debug_visualizer/backend/invariant_lint.py`, 27 checks):** `lmpc_heading_lead` (course_yaw_lead only: the MEAN lead term on
+  settled LMPC arcs within ±0.1°) and `gt_curvature_vs_map` (WARN when `ground_truth/path_curvature` reads |κ| > 0.004 on frames the map calls straight — hill's
+  grade transitions read −0.018; read its windows before any κ-scheduled verdict). `python3 tools/analyze/lint_recording_invariants.py <rec>` prints both.
 - **Model location (2026-11-13 PM):** the bicycle itself (`BicycleConstants`, `bicycle_step`, `model_lead`, `SideslipLead` — T(v), the lead the LMPC's
   `course_yaw_lead` heading state applies) lives in `control/sideslip_plant.py`; this tool keeps the identification (`unity_lead`, `fit_iz`, the CLI) and imports it.
 - **Use when:** a lateral design question involves the body heading vs the course, the sideslip transient, or the loop's damping (journal #74 —

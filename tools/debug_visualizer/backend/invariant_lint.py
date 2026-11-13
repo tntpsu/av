@@ -913,6 +913,35 @@ def check_lmpc_command_interface(f: h5py.File) -> Dict[str, Any]:
                     value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
+GT_CURVATURE_MAP_STRAIGHT_BAND = 0.004   # 2026-11-13: |κ_GT| on a frame the map calls straight (κ_map < 0.0005); hill's grade transitions read −0.018
+
+
+def check_gt_curvature_vs_map(f: h5py.File) -> Dict[str, Any]:
+    """`ground_truth/path_curvature` (Unity's GetPathCurvature at the car) against `control/curvature_map_abs` on frames the MAP calls straight
+    (T-GT-PATH-CURVATURE-GRADE-ARTEFACT, 2026-11-13): on hill_highway the GT field reads −0.004 … −0.018 (an R56 right-hander) for ~1 s on each 5 m
+    grade-transition straight (odo 50–55 and 140–145 m) while the map reads 0.0000 — Unity's three-point curvature reads the VERTICAL bend as horizontal
+    curvature. Every κ-scheduled consumer of the GT field inherits it: the steady-sideslip model (β_ss 0.5° at 9.9 m/s → a +0.03 right steer and a
+    0.12 m pre-arc drift on hill's C1 TODAY), and any lead or feedforward formed on it (the 11-13 course_yaw_lead gate: 2.3°, 0.29 m). WARN names the
+    windows; a FAIL would need the map to be wrong instead, which this check cannot tell — read the track YAML's segment at the odometer."""
+    fid, title, ref = "gt_curvature_vs_map", "GT path curvature agrees with the map on straights", "T-GT-PATH-CURVATURE-GRADE-ARTEFACT (2026-11-13)"
+    need = ["ground_truth/path_curvature", "control/curvature_map_abs", "vehicle/unity_time"]
+    if any(k not in f for k in need):
+        return _skip(fid, title, [k for k in need if k not in f], ref)
+    kgt = np.asarray(f["ground_truth/path_curvature"][:], dtype=float); kmap = np.asarray(f["control/curvature_map_abs"][:], dtype=float)
+    ut = np.asarray(f["vehicle/unity_time"][:], dtype=float); t = ut - ut[0]
+    odo = np.asarray(f["vehicle/ground_truth_lookahead_distance"][:], dtype=float) if "vehicle/ground_truth_lookahead_distance" in f else None
+    bad = (kmap < 0.0005) & (np.abs(kgt) > GT_CURVATURE_MAP_STRAIGHT_BAND) & (t > 5.0)
+    idx = np.where(bad)[0]
+    n_straight = int(((kmap < 0.0005) & (t > 5.0)).sum())
+    if len(idx) < 5:
+        return _finding(fid, title, "PASS", f"{len(idx)} of {n_straight} map-straight frames with |κ_GT| > {GT_CURVATURE_MAP_STRAIGHT_BAND}", value={"n_frames": int(len(idx))}, fields=need, motivated_by=ref)
+    runs = np.split(idx, np.where(np.diff(idx) > 3)[0] + 1)
+    desc = "; ".join(f"t {t[r[0]]:.1f}–{t[r[-1]]:.1f} s κ_GT {kgt[r].min():+.4f}…{kgt[r].max():+.4f}" + (f" @ {odo[r[0]]:.0f} m" if odo is not None else "") for r in runs[:5])
+    return _finding(fid, title, "WARN", f"{len(idx)} map-straight frames in {len(runs)} windows read |κ_GT| > {GT_CURVATURE_MAP_STRAIGHT_BAND}: {desc}"
+                    "  ← a GT curvature artefact (grade transition?) feeds every κ-scheduled term (slip model, lead, FF); check the track YAML segment at that odometer",
+                    value={"n_frames": int(len(idx)), "n_windows": int(len(runs)), "max_abs_kappa_gt": float(np.abs(kgt[idx]).max())}, fields=need, motivated_by=ref)
+
+
 HEADING_LEAD_ARC_BAND_DEG = 0.10   # 2026-11-13 PM: course_yaw_lead's lead term on a SETTLED arc (ψ̇ = 0 by construction)
 
 
@@ -940,11 +969,13 @@ def check_lmpc_heading_lead(f: h5py.File) -> Dict[str, Any]:
         i = j + 1
     if mask.sum() < 20:
         return _finding(fid, title, "SKIP", "no settled LMPC arc ≥ 4 s", motivated_by=ref)
-    p95 = float(np.nanpercentile(np.abs(term[mask]), 95)); run_p95 = float(np.nanpercentile(np.abs(term), 95))
-    sev = "WARN" if p95 > HEADING_LEAD_ARC_BAND_DEG else "PASS"
-    return _finding(fid, title, sev, f"lead term |T(v)·LP(ψ̇)| p95 {p95:.3f}° on {int(mask.sum())} settled LMPC arc frames (band {HEADING_LEAD_ARC_BAND_DEG}°; whole run p95 {run_p95:.3f}°)"
-                    + ("  ← ψ̇ ≠ 0 on a settled arc: the κ_ref the helper read ≠ the car's yaw rate / v" if sev == "WARN" else ""),
-                    value={"arc_p95_deg": p95, "run_p95_deg": run_p95, "arc_frames": int(mask.sum())},
+    bias = float(np.nanmean(term[mask])); p95 = float(np.nanpercentile(np.abs(term[mask]), 95)); run_p95 = float(np.nanpercentile(np.abs(term), 95))
+    # 2026-11-13 gate: the MEAN is the contract (ψ̇ averages 0 on a settled arc); the p95 is the car's own yaw-rate fluctuation about the arc
+    # (Unity 0.6°/s rms on hill's R100 → 0.1–0.4° through T(v)) and is reported, not judged.
+    sev = "WARN" if abs(bias) > HEADING_LEAD_ARC_BAND_DEG else "PASS"
+    return _finding(fid, title, sev, f"lead term T(v)·LP(ψ̇) mean {bias:+.3f}° (band ±{HEADING_LEAD_ARC_BAND_DEG}°), |·| p95 {p95:.3f}° on {int(mask.sum())} settled LMPC arc frames; whole run p95 {run_p95:.3f}°"
+                    + ("  ← ψ̇ ≠ 0 on average on a settled arc: the κ_ref the helper read ≠ the car's yaw rate / v" if sev == "WARN" else ""),
+                    value={"arc_bias_deg": bias, "arc_p95_deg": p95, "run_p95_deg": run_p95, "arc_frames": int(mask.sum())},
                     fields=["control/mpc_heading_lead_term_rad", "control/mpc_heading_lead_T_s"], motivated_by=ref)
 
 
@@ -1196,7 +1227,7 @@ def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_field_health,
 ]
 
 
