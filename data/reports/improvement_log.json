@@ -1270,5 +1270,21 @@
     "prevention": "Plant-generation selector for gain AND wheelbase (done); after any Unity plant change, run the harness constant-kappa steady offset at the production speeds against Unity's settled arcs (a one-line check, now TestPlantGeneration); a reproducer whose number matches Unity must also match Unity's steady offset at the same speed (memory feedback_harness_sensor_frame_and_ab_loop).",
     "detection_method": "plan-feature Phase 0: constant-kappa harness sweep per speed vs Unity settled arcs (lg_plant.py) after the arm sweep showed every arm inert",
     "detection_delay_iterations": 2
+  },
+  {
+    "date": "2026-11-13",
+    "commit_summary": "fbfc7d5 + promotion - lane-change path sized for the car's lateral budget with the identified tracking-overhead ratio (behavior.lane_change.tracking_overhead_ratio 0.47); behavior.lane_change.enabled true",
+    "issue": "The lane-change planner set the minimum-jerk path's peak lateral acceleration equal to the whole remaining budget (0.98 m/s^2 at 0.10 g on a straight), assuming perfect tracking; the controller added 0.37-0.55 m/s^2 of its own (the heading state's sideslip transient through K_psi), so the car ran at 1.4x its budget on every change and straddled the 1.5 LaneCompliance gate (asleep 1.26 / 1.49 / 1.53 / 1.31).",
+    "deduction_eliminated": "LaneCompliance accel gate: car accel p95 1.26-1.53 -> 0.82-0.95; the lane change promoted (Phase 3 of T-CAP-MULTILANE-HIGHWAY)",
+    "tracks_affected": [
+      "highway_3lane_l2_pass_slow_lead",
+      "highway_3lane"
+    ],
+    "root_cause": "Missing physics in the planner: the budget is the vehicle's envelope, and the tracking controller's overhead is part of the manoeuvre's cost; sized at zero margin, the manoeuvre was comfort-limited by the controller, not the path.",
+    "process_stage": "design",
+    "process_sub": "design/missing-physics",
+    "prevention": "Size any comfort-limited manoeuvre against the vehicle's measured tracking overhead (an identified ratio, re-identified after loop changes), never against the reference alone; the harness scaling test (budget sweep -> car = (1+rho)*path) is the one-line check.",
+    "detection_method": "plan-feature Phase 0 after three diagnoses located the overhead in the heading state (accel decomposition on the 11-13 gate runs; harness budget sweep)",
+    "detection_delay_iterations": 3
   }
 ]

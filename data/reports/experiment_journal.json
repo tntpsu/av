@@ -1947,5 +1947,19 @@
     "lesson": "Before adding a 'preview' to an MPC, write down what frame its states live in: Frenet error states with a curvature horizon already carry the reference over the horizon. Decompose a residual by removing one plant element at a time on a harness whose plant matches Unity, and translate each share into the GATE's unit (accel p95) before ranking levers: the 0.05 m term was +0.04 m/s^2, the 0.10 m term +0.4-0.5.",
     "superseded_by": null,
     "next": "T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING (Phase 0.5: design the explicit damping substitute for the yaw-rate lead the slip transient provides; pole check on the sign-contract plant at 12 m/s awake cadence; Unity guard H2 following weave awake + hill R100)."
+  },
+  {
+    "date": "2026-11-13",
+    "target_track": "highway_3lane_l2_pass_slow_lead",
+    "target_metric": "LaneCompliance lateral accel p95 during a change (gate 1.5) / lane change promotion",
+    "hypothesis": "The lane-change path is sized to consume the whole remaining lateral budget (perfect tracking assumed); sizing it for a_path = a_rem/(1+rho) with rho the identified tracking-overhead ratio (0.47 on the 11-13 gate) puts the CAR on the budget and under the 1.5 gate in both cadence regimes.",
+    "approach": "behavior.lane_change.tracking_overhead_ratio 0.47 (0.0 = legacy); LaneChangeConfig.path_accel_budget_mps2; change_duration_s applies it after the road's kappa*v^2; harness L2 (duration 5.58 s, path 0.60, car 0.62); Unity 7 runs no rebuild: L2 x3 asleep + x2 awake, highway_3lane no actor, highway_65.",
+    "outcome": "PASS and PROMOTED: 5/5 changes succeed in 5.58 s (83.7 m) at accel p95 asleep 0.90 / 0.95 / 0.82, awake 0.89 / 0.94 (prediction 0.98 +- 0.1; was 1.26-1.53 / 1.33-1.39), peak path error 0.103-0.131 m (was 0.16-0.23), slip residual p95 0.30-0.33 deg (scales with kappa), SI 100, LaneCompliance 100, 0 collisions, lint 0 FAIL; highway_3lane no actor 97.36 (97.37/97.45), highway_65 99.95 identity. behavior.lane_change.enabled true + rho 0.47 in the base.",
+    "outcome_status": "success",
+    "promoted": true,
+    "fix_level": "design (missing physics in the planner: zero tracking margin) + one identified constant",
+    "lesson": "A comfort-limited manoeuvre must be sized for the vehicle, not the reference: the planner's budget is the car's, and the controller's overhead is a measurable ratio of the path's acceleration that belongs in the sizing. The derivation a_path = a_rem/(1+rho) predicted the gate to within 0.1 m/s^2 on all five runs.",
+    "superseded_by": null,
+    "next": "T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING removes the overhead itself (rho -> ~0.1, a faster change on the same budget); T-NIGHTLY-LANE-CHANGE-SCENARIO adds the L2 scenario to the nightly ACC sweep as the lane-change regression."
   }
 ]

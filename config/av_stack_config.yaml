@@ -1485,7 +1485,11 @@ behavior:
     # lateral writer, av_stack/lane_change_reference.py); its duration is DERIVED from trajectory.lateral_accel_budget_g (minimum-jerk
     # peak accel 5.77·w/T² = the budget left after the road's κ·v², split between the path and the controller's identified tracking
     # overhead below: 5.57 s for 3.6 m at 0.10 g on a straight with ρ 0.47; 4.60 s with ρ 0) — no second comfort knob: ρ is the split of the ONE budget.
-    enabled: false
+    # PROMOTED 2026-11-13 12:30 (T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE gate, 7 Unity runs, no rebuild): 5/5 changes on highway_3lane_l2_pass_slow_lead
+    # succeed in 5.58 s at lateral accel p95 asleep 0.90 / 0.95 / 0.82, awake 0.89 / 0.94 (gate 1.5; 1.26–1.53 with ρ 0), peak path error 0.10–0.13 m
+    # (was 0.16–0.23), SI 100, LaneCompliance 100, 0 collisions; highway_3lane without a candidate 97.36 (no_incentive), highway_65 99.95 identity.
+    # `false` = kill-switch (overlay config/exp_ab_lane_change_off.yaml). Only a road with lane_change_permitted: true can ever change lanes.
+    enabled: true
     politeness: 0.3                 # p: weight of the followers' acceleration change in the incentive (Treiber 0.2–0.5)
     incentive_threshold_mps2: 0.3   # Δa_th: the incentive must exceed this (Treiber 0.1–0.3; a lead 1 m/s under v0 at 12 m/s reads +0.59)
     confirm_s: 1.0                  # the incentive must hold above Δa_th this long before the commit (continuous utility, time hysteresis)

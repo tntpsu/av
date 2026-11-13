@@ -680,6 +680,14 @@ until the segmentation retraining (T-PERC-MULTILANE-CV-FALLBACK).
 
 ## Behaviour layer — the lane-change decision and its reference PATH (2026-11-12, T-CAP-MULTILANE-HIGHWAY Phase 3; landed kill-switched)
 
+**Sizing (2026-11-13, T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE — PROMOTED with `behavior.lane_change.enabled: true`):** the lateral budget is the CAR's allowance.
+The road's κ·v² comes off it first; what remains is split between the path and the tracking controller's IDENTIFIED overhead: a_path = a_rem / (1 + ρ),
+`tracking_overhead_ratio` ρ 0.47 (seven 11-13 gate runs at 14.5 m/s: car − path = +0.37…+0.55 over a 0.93–0.94 path; the overhead is the heading state's
+sideslip transient through K_ψ and scales with the path's curvature). Straight-road change 3.6 m at 0.10 g: 5.57 s / 81 m at 14.5 (4.60 s with ρ 0 = the
+legacy sizing, overlay exp_ab_lane_change_overhead_ratio_0.yaml). Unity gate: 5/5 changes at accel p95 0.82–0.95 (was 1.26–1.53), peak path error
+0.10–0.13 m. Re-identify ρ after any lateral-loop change (T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING should bring it toward 0.1). On an arc the
+remaining budget shrinks and a change may be infeasible within max_duration_s — the physics, not a defect.
+
 `behavior/lane_change.py::LaneChangePlanner` decides the TARGET lane once per camera frame (`_pf_plan_lane_change`, after the trajectory, before
 the steering stage) with MOBIL on the production IDM: `control.acc_controller.idm_acceleration` is ONE car-following model for the ACC and for
 MOBIL's Δa terms (incentive = Δa_ego + p·(Δa_new_follower + Δa_old_follower) > Δa_th; safety: the new follower and the ego behind its new leader

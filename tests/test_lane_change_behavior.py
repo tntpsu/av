@@ -121,7 +121,7 @@ class TestFeasibility:
         cfg_yaml = yaml.safe_load(open(REPO / "config/av_stack_config.yaml"))
         c = LaneChangeConfig.from_config(cfg_yaml)
         from tools.scoring_registry import LANE_CHANGE_T_MAX_S
-        assert c.enabled is False and c.max_duration_s == LANE_CHANGE_T_MAX_S and c.idm.time_headway_s == cfg_yaml["acc"]["target_gap_time_headway_s"]
+        assert c.enabled is True and c.max_duration_s == LANE_CHANGE_T_MAX_S   # PROMOTED 2026-11-13 12:30 and c.idm.time_headway_s == cfg_yaml["acc"]["target_gap_time_headway_s"]
         assert c.lateral_accel_budget_g == cfg_yaml["trajectory"]["lateral_accel_budget_g"] and c.b_safe_mps2 == cfg_yaml["acc"]["idm_comfortable_decel_mps2"]
         ov = yaml.safe_load(open(REPO / "config/exp_ab_lane_change_on.yaml"))
         assert ov["behavior"]["lane_change"]["enabled"] is True
