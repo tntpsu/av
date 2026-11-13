@@ -64,3 +64,13 @@ def test_gains_vs_speed_steady_command_is_the_feedforward_at_every_speed(base):
     assert ke[0] > ke[1] > ke[2] and ke[0] == pytest.approx(0.453, abs=0.03) and ke[2] == pytest.approx(0.284, abs=0.03)
     assert ql[0] == pytest.approx(1.72, abs=0.03) and ql[2] == pytest.approx(1.20, abs=0.03)        # 1 + 0.72·fade, fade = 1 − (κv² − 0.5)/0.7
     assert rows[2]["K_psi_over_K_e_m_per_rad"] == pytest.approx(10.8, abs=0.5)
+
+
+def test_heading_state_mode_does_not_touch_the_qp_gains(base):
+    """course_yaw_lead changes the heading INPUT the orchestrator forms, not the QP: the gains tool probes the solver and must read the same table."""
+    import copy
+    a = gh.gains_vs_speed(gh._cfg(base, gh.CANDIDATE), kappa=0.0048, speeds=(9.9, 14.5))
+    cfg = gh._cfg(base, gh.CANDIDATE); cfg["trajectory"]["mpc"]["mpc_heading_error_source"] = "course_yaw_lead"
+    b = gh.gains_vs_speed(cfg, kappa=0.0048, speeds=(9.9, 14.5))
+    for ra, rb in zip(a, b):
+        assert ra["cmd0"] == pytest.approx(rb["cmd0"], abs=1e-9) and ra["K_e_per_m"] == pytest.approx(rb["K_e_per_m"], abs=1e-6) and ra["K_psi_per_rad"] == pytest.approx(rb["K_psi_per_rad"], abs=1e-6)

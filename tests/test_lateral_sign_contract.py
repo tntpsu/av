@@ -49,7 +49,7 @@ import pytest
 from av_stack.config import load_config
 from control.mpc_controller import MPCController
 from control.pid_controller import VehicleController
-from tools.sideslip_plant_fit import NEUTRAL_BICYCLE_2026_11_13, BicycleConstants, bicycle_step   # 2026-11-13: the sideslip plant generation
+from control.sideslip_plant import NEUTRAL_BICYCLE_2026_11_13, BicycleConstants, bicycle_step   # 2026-11-13: the sideslip plant generation (one source: control/)
 from control.regime_selector import ControlRegime
 
 FRAME_DT = 0.05           # 20 Hz control loop (the machine runs ~21.6 Hz)
@@ -358,7 +358,7 @@ def run_closed_loop(kappa: float, speed: float, n_frames: int = 400, d0_right: f
         state, ref = pl.observe()
         if owner is not None:
             vsd = {'headingDeltaDeg': ref['headingDeltaDeg'], 'courseDeltaDeg': ref['courseDeltaDeg'], 'groundTruthPathCurvature': float(ref['curvature']),
-                   'unityTime': i * FRAME_DT, 'speed': speed}
+                   'unityTime': i * FRAME_DT, 'speed': speed, 'angularVelocity': {'y': float(state['angular_velocity_y'])}}   # the IMU yaw rate (course_yaw_lead reads it)
             ref['lmpc_heading_error_rad'] = float(owner_cls._lmpc_heading_error_rad(owner, vsd, speed))
             beta.append(float(state['body_slip_deg'])); psi.append(ref['lmpc_heading_error_rad']); course_err.append(float(state['course_heading_error_rad']))
         out = vc.compute_control(state, ref, return_metadata=True, dt=FRAME_DT)

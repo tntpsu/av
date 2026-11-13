@@ -1,0 +1,6 @@
+# Kill-switch overlay — the 2026-11-10/13 heading state: body heading minus the κ-scheduled steady sideslip and a 3 s low-pass of the deviation
+# (`body_minus_slow_slip`). Its sideslip TRANSIENT is the loop's damping by accident and is corrected through K_ψ (lane-change overhead ρ 0.47, hill/H2
+# weave margin ζ 0.04–0.08). `course_yaw_lead` (the base once promoted) replaces it with the course error + an explicit measured-yaw-rate lead.
+trajectory:
+  mpc:
+    mpc_heading_error_source: body_minus_slow_slip

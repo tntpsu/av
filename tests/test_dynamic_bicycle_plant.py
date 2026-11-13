@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 
 import tests.test_lateral_sign_contract as SC
-from tools.sideslip_plant_fit import NEUTRAL_BICYCLE_2026_11_13, A_M, B_S2, model_lead
+from control.sideslip_plant import NEUTRAL_BICYCLE_2026_11_13, A_M, B_S2, model_lead
 
 
 def _cfg(mode: str = "body_minus_slow_slip") -> dict:
@@ -87,3 +87,50 @@ class TestLaneChangeMechanism:
         assert k["peak"] < 0.04 and k["rho"] < 0.08                                                     # no slip → the loop's own lag only (0.025 / 0.04)
         assert d["peak"] > 2 * k["peak"] and 0.10 <= d["rho"] <= 0.40                                   # 0.080 / 0.19 (Unity 0.16–0.23 / 0.40–0.59)
         assert d["coef"] is not None and -9.0 <= d["coef"] <= -3.0 and d["share"] >= 0.15               # −5.0 m/rad, R² 0.42 → 0.67 (Unity −10.4…−12.2, 0.6 → 0.87)
+
+
+class TestCourseYawLead:
+    """Stage 1b (2026-11-13): `mpc_heading_error_source: course_yaw_lead` on the dynamic plant through the production helper — the explicit lead
+    T(v)·LP(ψ̇) replaces the damping the sideslip transient supplied by accident: step ζ 0.04 / 0.08 / 0.08 → 0.44 / 0.36 / 0.29 at 9.9 / 12 / 14.5 m/s,
+    every settled arc still 0.000 (ψ̇ = 0 there), the lane-change controller overhead 0.31 → 0.14 at today's sizing; the kinematic plant is identical
+    (its heading IS its course and the plant's yaw rate equals v·κ on its arcs)."""
+
+    @staticmethod
+    def _zeta(d, dt=SC.FRAME_DT):
+        s = np.sign(d); zc = np.where(np.diff(s) != 0)[0]; peaks = [float(np.max(np.abs(d[a:b]))) for a, b in zip(zc[:-1], zc[1:]) if b - a > 2]
+        if len(peaks) < 2 or peaks[0] < 1e-4 or peaks[1] < 1e-4:
+            return float("nan")
+        ln = np.log(peaks[1] / peaks[0]); return float(-ln / np.sqrt(np.pi ** 2 + ln ** 2))
+
+    @pytest.mark.parametrize("v,zeta_today_max,zeta_lead_min", [(9.9, 0.12, 0.30), (12.0, 0.15, 0.25), (14.5, 0.15, 0.20)])
+    def test_step_damping_ratio_rises_at_every_lmpc_speed(self, v, zeta_today_max, zeta_lead_min):
+        dA = SC.run_closed_loop(0.0, v, n_frames=400, d0_right=0.3, cfg=_cfg(), plant="dynamic")["d"]
+        dC = SC.run_closed_loop(0.0, v, n_frames=400, d0_right=0.3, cfg=_cfg("course_yaw_lead"), plant="dynamic")["d"]
+        zA, zC = self._zeta(dA), self._zeta(dC); t = np.arange(len(dA)) * SC.FRAME_DT
+        assert zA < zeta_today_max and zC > zeta_lead_min, (zA, zC)
+        assert np.sqrt(np.mean(dC[t > 10] ** 2)) < np.sqrt(np.mean(dA[t > 10] ** 2))          # settles faster
+
+    @pytest.mark.parametrize("kappa,v", [(0.010, 9.8), (-0.005, 12.0), (0.0033, 12.0), (0.002, 15.0), (0.0048, 14.5)])
+    def test_settled_arcs_are_untouched(self, kappa, v):
+        d = SC.run_closed_loop(kappa, v, n_frames=500, cfg=_cfg("course_yaw_lead"), plant="dynamic")["d"][-120:]
+        assert abs(d.mean()) <= 0.002 and d.std() <= 0.003
+
+    def test_lane_change_overhead_drops_at_todays_sizing(self, tmp_path):
+        import tests.lane_change_harness as H
+        from tools.lane_compliance import lateral_rates
+        rows = {}
+        for mode in ("body_minus_slow_slip", "course_yaw_lead"):
+            cfg = H._harness_cfg(behavior_overrides={"enabled": True}); cfg["trajectory"]["mpc"]["mpc_heading_error_source"] = mode
+            tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, plant="dynamic")
+            st = tr.col("state").astype(str); ch = np.where(st == "changing")[0]; w = slice(ch[0], ch[-1] + 1)
+            e = tr.col("e_ref").astype(float)[w]; t = tr.col("t").astype(float)[w]; rfo = tr.col("rfo").astype(float)[w]
+            ap = lateral_rates(t, rfo - e)["accel_p95"]; ac = lateral_rates(t, rfo)["accel_p95"]; s_, _ = H.score(tr, tmp_path / f"l2_{mode}.h5")
+            rows[mode] = {"rho": (ac - ap) / ap, "success": s_["n_success"], "peak": float(np.abs(e).max())}
+        assert rows["course_yaw_lead"]["success"] == 1 and rows["body_minus_slow_slip"]["success"] == 1
+        assert rows["course_yaw_lead"]["rho"] < 0.6 * rows["body_minus_slow_slip"]["rho"] and rows["course_yaw_lead"]["rho"] <= 0.20   # 0.14 vs 0.31
+        assert rows["course_yaw_lead"]["peak"] < 0.15                                                                                  # the trade: 0.105 vs 0.056
+
+    def test_kinematic_plant_is_identical(self):
+        a = SC.run_closed_loop(0.0, 12.0, n_frames=300, d0_right=0.3, cfg=_cfg(), plant="kinematic")["d"]
+        b = SC.run_closed_loop(0.0, 12.0, n_frames=300, d0_right=0.3, cfg=_cfg("course_yaw_lead"), plant="kinematic")["d"]
+        assert np.allclose(a, b, atol=2e-3)

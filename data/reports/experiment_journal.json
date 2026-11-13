@@ -1978,5 +1978,19 @@
     "superseded_by": null,
     "next": "Stage 1b: rank course + q_lat_rate / course + measured-yaw-rate damping / dynamic model vs body_minus_slow_slip on the dynamic plant at 12 (H2-like, awake cadence) and 14.5 m/s; then kill-switched mode, one helper, lint, Unity ~20 runs.",
     "correction_2026_11_13_14_00": "The harness numbers quoted here (the 8 / 8.3 m per 1/m 'actuator-lag floor' and the 2-4x 'harmful QP delay compensation') were measured on a harness driver that never committed the sent command (update_last_steering_norm), so the QP anchored its first-step rate penalty on 2x its output every frame. Corrected driver: no-slip floor 3 m per 1/m / 0.025 m / +0.04 accel; delay comp ON 1.6 m per 1/m (not harmful; filing withdrawn). The Unity-side findings and the two refutations stand (cmd0 = FF from the bare QP; the Frenet kappa(s) horizon is the preview; the slip transient owns the accel gate). See journal #89."
+  },
+  {
+    "date": "2026-11-13",
+    "target_track": "every LMPC-driven arc / straight; H2 steady following; highway_3lane_l2_pass_slow_lead",
+    "target_metric": "lateral loop damping ratio (step response), lane-change controller overhead rho, arc offsets",
+    "hypothesis": "Driving the LMPC on the COURSE error plus an explicit lead T(v)*LP(psi_dot) from the IMU yaw rate (T(v) = the identified plant's sideslip lead) replaces the damping the body heading's sideslip transient provided by accident, removes the transient's correction through K_psi (the lane-change overhead), and leaves every settled arc and the DC gains untouched.",
+    "approach": "Stage 1b Phase 0 on the dynamic harness plant: today's step damping per speed; candidates course + q_lat_rate, course + IMU lead (T from the plant, with/without a 0.10 s gyro filter), course + differenced-course lead, the dynamic bicycle model with the fitted constants; arcs, L2, Smell-7 closure. Built kill-switched as mpc_heading_error_source course_yaw_lead in the orchestrator's one helper; 2 recorded fields; lint; replay mode; 13 tests.",
+    "outcome": "Harness: step zeta 0.04 / 0.08 / 0.08 -> 0.44 / 0.36 / 0.29 at 9.9 / 12 / 14.5 m/s; every settled arc 0.0000 (psi_dot = 0 there; QP gains identical); L2 at today's sizing: controller overhead 0.31 -> 0.14 (car accel 0.79 -> 0.69), peak path error 0.056 -> 0.105 (the transient was also an early steer). q_lat_rate inert (a model quantity); the dynamic model with the fitted constants diverges with today's weights (its own plan). Landed kill-switched; Unity 17-run gate pending (H2 awake Control >= 95, arcs +-0.02, L2 x5).",
+    "outcome_status": "partial",
+    "promoted": false,
+    "fix_level": "architecture (the heading state's source and the loop's damping term, one helper, kill-switched)",
+    "lesson": "Before removing a measurement contaminant that happens to damp a loop, measure the damping ratio on a plant that has the contaminant's physics, then add the explicit substitute FIRST and show zeta does not fall. A derivation (the plant's own lead) beats a swept gain: T(v) came from the same constants the harness plant runs, and the arcs stayed bit-identical because the term is zero where kappa_dot is zero.",
+    "superseded_by": null,
+    "next": "Unity gate 17 runs both regimes; on PASS promote course_yaw_lead, re-identify rho from the five L2 runs, re-size tracking_overhead_ratio, L2 x5 re-gate (a faster change on the same budget). T-LMPC-DYNAMIC-MODEL-REDERIVED-WEIGHTS filed."
   }
 ]

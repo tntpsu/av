@@ -2820,6 +2820,8 @@ class DataRecorder:
         self.h5_file.create_dataset("control/mpc_e_heading", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_heading_slip_steady_rad", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_heading_slip_kappa_ref", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/mpc_heading_lead_term_rad", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/mpc_heading_lead_T_s", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_heading_slip_lp_rad", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_heading_state_rad", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_kappa_ref", shape=(0,), maxshape=max_shape, dtype=np.float32)
@@ -7940,6 +7942,8 @@ class DataRecorder:
         mpc_e_heading_list = []
         mpc_heading_slip_steady_rad_list = []
         mpc_heading_slip_kappa_ref_list = []
+        mpc_heading_lead_term_rad_list = []
+        mpc_heading_lead_T_s_list = []
         mpc_heading_slip_lp_rad_list = []
         mpc_heading_state_rad_list = []
         mpc_kappa_ref_list = []
@@ -9428,6 +9432,8 @@ class DataRecorder:
             mpc_e_heading_list.append(float(getattr(cc, 'mpc_e_heading', 0.0)))
             mpc_heading_slip_steady_rad_list.append(float(getattr(cc, 'mpc_heading_slip_steady_rad', float('nan'))))
             mpc_heading_slip_kappa_ref_list.append(float(getattr(cc, 'mpc_heading_slip_kappa_ref', float('nan'))))
+            mpc_heading_lead_term_rad_list.append(float(getattr(cc, 'mpc_heading_lead_term_rad', float('nan'))))
+            mpc_heading_lead_T_s_list.append(float(getattr(cc, 'mpc_heading_lead_T_s', float('nan'))))
             mpc_heading_slip_lp_rad_list.append(float(getattr(cc, 'mpc_heading_slip_lp_rad', float('nan'))))
             mpc_heading_state_rad_list.append(float(getattr(cc, 'mpc_heading_state_rad', float('nan'))))
             mpc_kappa_ref_list.append(float(getattr(cc, 'mpc_kappa_ref', 0.0)))
@@ -9925,7 +9931,7 @@ class DataRecorder:
                        "lateral_error_recovery_shadow_mode",
                        "mpc_feasible", "mpc_solver_status", "mpc_solve_time_ms",
                        "mpc_e_lat", "mpc_e_heading", "mpc_kappa_ref",
-                       "mpc_heading_slip_steady_rad", "mpc_heading_slip_lp_rad", "mpc_heading_state_rad", "mpc_heading_slip_kappa_ref",
+                       "mpc_heading_slip_steady_rad", "mpc_heading_slip_lp_rad", "mpc_heading_state_rad", "mpc_heading_slip_kappa_ref", "mpc_heading_lead_term_rad", "mpc_heading_lead_T_s",
                        "mpc_kappa_bias_correction", "mpc_kappa_bias_ema",
                        "mpc_leff_value", "mpc_leff_theta", "mpc_leff_P",
                        "mpc_leff_innovation", "mpc_leff_update_count",
@@ -11135,6 +11141,8 @@ class DataRecorder:
             self.h5_file["control/mpc_e_heading"][current_size:] = mpc_e_heading_list
             self.h5_file["control/mpc_heading_slip_steady_rad"][current_size:] = mpc_heading_slip_steady_rad_list
             self.h5_file["control/mpc_heading_slip_kappa_ref"][current_size:] = mpc_heading_slip_kappa_ref_list
+            self.h5_file["control/mpc_heading_lead_term_rad"][current_size:] = mpc_heading_lead_term_rad_list
+            self.h5_file["control/mpc_heading_lead_T_s"][current_size:] = mpc_heading_lead_T_s_list
             self.h5_file["control/mpc_heading_slip_lp_rad"][current_size:] = mpc_heading_slip_lp_rad_list
             self.h5_file["control/mpc_heading_state_rad"][current_size:] = mpc_heading_state_rad_list
             self.h5_file["control/mpc_kappa_ref"][current_size:] = mpc_kappa_ref_list

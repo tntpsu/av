@@ -273,3 +273,62 @@ class TestSlipModelCurvatureSource:
         arm = yaml.safe_load(open(Path(__file__).resolve().parents[1] / "config" / "exp_ab_slip_curvature_reference.yaml"))
         assert arm["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] == "reference" and arm["behavior"]["lane_change"]["enabled"] is True
         assert arm["acc"]["enabled"] is True              # a MERGE of the acc_highway lane-change arm, not a replacement
+
+
+_HELPER = _OWNER._lmpc_heading_error_rad
+
+
+class TestCourseYawLead:
+    """T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING stage 1b (2026-11-13): `mpc_heading_error_source: course_yaw_lead` = the COURSE heading error plus an
+    explicit lead T(v)·LP(ψ̇), ψ̇ = r_IMU − v·κ_ref (+right), T(v) the identified plant's sideslip lead (control/sideslip_plant.SideslipLead: 0.23 / 0.40 /
+    0.70 s at 9.9 / 12 / 14.5 m/s). On a settled arc ψ̇ = 0 → identical to the `course` state; the body − slow-slip state (the kill-switch) is untouched."""
+
+    def _ns(self, mode="course_yaw_lead", tau_f=0.10):
+        return SimpleNamespace(config={"trajectory": {"mpc": {"mpc_heading_error_source": mode, "mpc_heading_slip_filter_tau_s": 3.0,
+                                                               "mpc_heading_slip_steady_model": "kappa_scheduled", "mpc_heading_slip_steady_a_m": A_M,
+                                                               "mpc_heading_slip_steady_b_s2": B_S2, "mpc_heading_slip_curvature_source": "reference",
+                                                               "mpc_heading_lead_filter_tau_s": tau_f}}}, _lane_change_path=None, _lane_change_u=None, _lane_change_u_time=float("nan"))
+
+    @staticmethod
+    def _vsd(t, body_deg, course_deg, kappa, v, yaw_ccw):
+        return {"headingDeltaDeg": body_deg, "courseDeltaDeg": course_deg, "groundTruthPathCurvature": kappa, "unityTime": t, "speed": v, "angularVelocity": {"y": -yaw_ccw}}
+
+    def test_settled_arc_is_the_course_state_exactly(self):
+        """κ 0.005 left at 12 m/s, yaw rate = v·κ (settled): ψ̇ = 0 → the lead term is 0 and the state equals the course error; T(12) = 0.40 s recorded."""
+        ns = self._ns(); v, k = 12.0, 0.005
+        for i in range(60):
+            out = _HELPER(ns, self._vsd(i * 0.05, body_deg=-0.43 + 0.3, course_deg=0.3, kappa=k, v=v, yaw_ccw=v * k), v)
+        assert out == pytest.approx(np.radians(0.3), abs=1e-12) and ns._lmpc_lead_term_rad == pytest.approx(0.0, abs=1e-12)
+        assert ns._lmpc_lead_T_s == pytest.approx(0.40, abs=0.02) and ns._lmpc_slip_steady_rad == 0.0 and ns._lmpc_slip_kappa_ref == pytest.approx(k)
+
+    def test_lead_sign_and_filter(self):
+        """A yaw rate above the reference's rotation rate (turning left faster than the road bends) DECREASES the +right heading error → ψ̇ < 0 → the state
+        is led toward the turn: term = T·LP(ψ̇) < 0, LP reaching 1 − e⁻¹ of the step after τ_f."""
+        ns = self._ns(tau_f=0.10); v = 12.0
+        _HELPER(ns, self._vsd(0.0, 0.0, 0.0, 0.0, v, 0.0), v)                              # seed at rest
+        out = _HELPER(ns, self._vsd(0.05, 0.0, 0.0, 0.0, v, yaw_ccw=0.02), v)              # 0.02 rad/s left on a straight → ψ̇_right = −0.02
+        assert out < 0.0 and ns._lmpc_lead_term_rad == pytest.approx(0.40 * (-0.02) * (0.05 / 0.15), rel=0.1)   # one LP step: dt/(τ_f + dt) = 1/3
+        for i in range(2, 60):
+            out = _HELPER(ns, self._vsd(i * 0.05, 0.0, 0.0, 0.0, v, yaw_ccw=0.02), v)
+        assert ns._lmpc_lead_term_rad == pytest.approx(0.40 * -0.02, rel=0.05)              # converged: T(12)·ψ̇
+
+    def test_lead_grows_with_speed_and_vanishes_at_low_speed(self):
+        from control.sideslip_plant import SideslipLead
+        L = SideslipLead(); T = [L.T(v) for v in (3.0, 5.0, 9.9, 12.0, 14.5)]
+        assert T[0] == 0.0 and T[1] < 0.03 and T[2] == pytest.approx(0.23, abs=0.03) and T[3] == pytest.approx(0.40, abs=0.03) and T[4] == pytest.approx(0.70, abs=0.05)
+        assert all(b >= a for a, b in zip(T, T[1:]))
+
+    def test_kill_switch_is_bit_exact_and_unknown_modes_fall_back_to_body(self):
+        frames = [self._vsd(i * 0.05, body_deg=0.5 + 0.1 * np.sin(i / 7.0), course_deg=0.2, kappa=0.004, v=12.0, yaw_ccw=0.05) for i in range(80)]
+        ns_a, ns_b = self._ns("body_minus_slow_slip"), _ns("kappa_scheduled", 3.0)          # the kill-switch vs the existing helper fixture (no lead keys)
+        a = [float(_HELPER(ns_a, f_, 12.0)) for f_ in frames]; b = [float(_HELPER(ns_b, {k_: v_ for k_, v_ in f_.items() if k_ != "angularVelocity"}, 12.0)) for f_ in frames]
+        assert a == pytest.approx(b, abs=1e-15)
+        ns = self._ns("no_such_mode"); out = _HELPER(ns, frames[-1], 12.0)
+        assert out == pytest.approx(np.radians(frames[-1]["headingDeltaDeg"]), abs=1e-12)
+
+    def test_overlays_and_base(self):
+        import yaml
+        base = yaml.safe_load(open("config/av_stack_config.yaml"))["trajectory"]["mpc"]
+        assert base["mpc_heading_error_source"] == "body_minus_slow_slip" and base["mpc_heading_lead_filter_tau_s"] == pytest.approx(0.10) and base["mpc_heading_lead_source"] == "plant_model"
+        assert yaml.safe_load(open("config/exp_ab_heading_course_yaw_lead.yaml"))["trajectory"]["mpc"]["mpc_heading_error_source"] == "course_yaw_lead"
+        assert yaml.safe_load(open("config/exp_ab_heading_body_minus_slow_slip.yaml"))["trajectory"]["mpc"]["mpc_heading_error_source"] == "body_minus_slow_slip"

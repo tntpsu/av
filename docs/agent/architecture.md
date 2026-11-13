@@ -803,7 +803,12 @@ feedforward at every speed (`tools/lmpc_gain_hold.py gains`); K_e's fall with sp
 reference over the horizon would double-count it — T-LANE-CHANGE-REFERENCE-PREVIEW refuted 11-13. The harness residual is the
 unmodelled 0.1 s pipeline delay plus the rate-penalty comfort trade — 3 m per 1/m / 0.025 m on the corrected harness driver (the 8 m per 1/m and the
 "harmful delay compensator" measured 11-13 noon were the driver's uncommitted warm start: `run_closed_loop` never called `update_last_steering_norm`
-and the camera writer's fallback stored `steering / max_steering` in speed_map — fixed 14:00).** **Harness plant generations (tests/test_lateral_sign_contract.py):**
+and the camera writer's fallback stored `steering / max_steering` in speed_map — fixed 14:00).** **`course_yaw_lead` (LANDED 2026-11-13 PM, kill-switched — stage 1b):** the heading state = the COURSE error (+ the < 3 m/s body blend) + an EXPLICIT lead
+T(v)·LP(ψ̇), ψ̇ = r_IMU − v·κ_ref (κ_ref = road κ + lane-change path κ), τ_f 0.10 s; T(v) = the identified plant's sideslip lead (`control/sideslip_plant.py::SideslipLead`,
+0.23 / 0.40 / 0.70 s at 9.9 / 12 / 14.5). It writes explicitly the lead the body heading's sideslip transient used to provide by accident (journal #74), so the
+QP no longer corrects that transient through K_ψ: on the dynamic plant ζ 0.04–0.08 → 0.29–0.44, arcs identical (ψ̇ = 0 there: the DC gains are untouched),
+lane-change overhead 0.31 → 0.14 at the cost of a larger path error on the κ ramp (0.056 → 0.105 m). Fields `control/mpc_heading_lead_term_rad` / `_T_s`;
+lint `lmpc_heading_lead`. **Harness plant generations (tests/test_lateral_sign_contract.py):**
 kinematic 10-11 (legacy interface: gain 0.8, v² wheelbase law — the calibration pins), kinematic 11-08 (gain 1.0, L_eff 3.6 constant — the production default),
 and DYNAMIC 11-13 (`DynamicBicyclePlant`: a neutral 2-DOF bicycle with sideslip, l_r 1.714 / C_r 35.1 k / C_f 31.9 kN/rad / Iz_eff 4000 — `tools/sideslip_plant_fit.py`;
 `plant="dynamic"`), the only one that can show journal #74's course instability and the lane-change transient-slip overhead (at ≈ half Unity's magnitude). The steady part follows a κ

@@ -500,6 +500,8 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
 
 ### `tools/sideslip_plant_fit.py` — the harness plant WITH sideslip dynamics (added 2026-11-13, T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING 1a)
 
+- **Model location (2026-11-13 PM):** the bicycle itself (`BicycleConstants`, `bicycle_step`, `model_lead`, `SideslipLead` — T(v), the lead the LMPC's
+  `course_yaw_lead` heading state applies) lives in `control/sideslip_plant.py`; this tool keeps the identification (`unity_lead`, `fit_iz`, the CLI) and imports it.
 - **Use when:** a lateral design question involves the body heading vs the course, the sideslip transient, or the loop's damping (journal #74 —
   things the kinematic harness plant cannot show: its heading IS its course). The module holds ONE 2-DOF linear bicycle with EFFECTIVE constants
   pinned by Unity's two facts (steer-to-yaw wheelbase 3.60 speed-independent → neutral steer; β_ss/κ = 1.714 − 0.02239·v² → l_r 1.714, C_r 35.1 k,

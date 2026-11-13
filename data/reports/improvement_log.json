@@ -1301,5 +1301,25 @@
     "prevention": "A harness driver mirrors the orchestrator's per-frame protocol around the controller (compute -> clip -> commit); a constant-arc steady-offset check against Unity (now TestPlantGeneration: 0.000 +- 0.01) runs before any arm sweep; interface conversions live in ONE function (_command_to_mpc_norm) - grep for the legacy formula after an interface change.",
     "detection_method": "bisect of the QP's inputs at a frozen arc state (the controller's command at e = 0 was FF + 0.0137; intercepting the QP call showed last_delta_norm = 2x the output)",
     "detection_delay_iterations": 3
+  },
+  {
+    "date": "2026-11-13",
+    "commit_summary": "course_yaw_lead heading state (kill-switched): the LMPC's heading error = course + an explicit lead T(v)*LP(psi_dot) from the IMU yaw rate, T(v) the identified plant's sideslip lead",
+    "issue": "The LMPC's kinematic QP has no yaw-rate information; its only phase lead came from the body heading's sideslip transient (an unmodelled measurement contaminant). Removing the contaminant (the pure course, journal #74) destabilised the loop; keeping it (body - slow slip) had the QP correct the transient through K_psi - the lane change's whole controller overhead (rho 0.47) and a loop damping ratio of only 0.04-0.08 at every LMPC speed (hill's 0.5 Hz, H2's 0.43 Hz).",
+    "deduction_eliminated": "on the dynamic plant: step damping ratio 0.04-0.08 -> 0.29-0.44, lane-change controller overhead 0.31 -> 0.14, arcs identical; Unity gate pending",
+    "tracks_affected": [
+      "hill_highway",
+      "mixed_radius",
+      "sweeping_highway",
+      "highway_65",
+      "highway_h2_steady",
+      "highway_3lane_l2_pass_slow_lead"
+    ],
+    "root_cause": "Missing physics in the controller's state: the heading error's RATE (yaw rate minus the reference's rotation rate) was never an input, so a measurement contaminant with the right phase was load-bearing.",
+    "process_stage": "design",
+    "process_sub": "design/missing-physics",
+    "prevention": "When a loop is stable only with a 'contaminated' measurement, measure the contaminant's role as damping on a plant that has its physics, then add the explicit, derived substitute first (here: the plant's own sideslip lead) and show the damping ratio does not fall before removing the contaminant (memory feedback_verify_metric_frame_before_tuning; project_frenet_mpc_reference precedent).",
+    "detection_method": "plan-feature Phase 0 on the stage-1a dynamic plant: step damping per heading state, candidate ranking, arcs, L2",
+    "detection_delay_iterations": 0
   }
 ]

@@ -1100,6 +1100,16 @@ trajectory:
     # τ of the slip-bias filter: ≥ 6× the measured slip lead (7–10 frames ≈ 0.35–0.5 s), so at the loop's 0.5 Hz the filter passes 11 % of β's
     # dynamic content (course = 100 %, unstable); LP β reaches 90 % of the arc's steady slip 3.2 s after entry (arcs are 12–30 s).
     mpc_heading_slip_filter_tau_s: 3.0
+    # T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING (2026-11-13, landed kill-switched): `mpc_heading_error_source: course_yaw_lead` drives the LMPC on the
+    # COURSE heading error (the kinematic model's ψ) plus an EXPLICIT lead T(v)·LP(ψ̇), ψ̇ = r_IMU − v·κ_ref (the measured heading-error rate; exactly 0 on a
+    # settled arc, so every arc and the DC gains are untouched) — the damping the body heading's sideslip TRANSIENT used to supply by accident (journal
+    # #74: the pure course was unstable; today's body − slow-slip state corrects that transient through K_ψ: the lane change's whole controller overhead,
+    # ρ 0.47, and the 0.4–0.5 Hz weave margin on hill / H2). T(v) is the identified plant's sideslip lead (control/sideslip_plant.py: the neutral bicycle
+    # l_r 1.714 / C_r 35.1 k / C_f 31.9 k / Iz_eff 4000 — 0.23 / 0.40 / 0.70 s at 9.9 / 12 / 14.5 m/s), no free constant. On the dynamic harness plant:
+    # step damping ratio 0.08 → 0.29–0.36 at 12 m/s, 0.04 → 0.35 at 9.9; lane-change overhead 0.31 → 0.13; arcs identical. Arm overlay
+    # config/exp_ab_heading_course_yaw_lead.yaml; the base stays body_minus_slow_slip until the Unity gate (six tracks + H2 awake + L2 ×5).
+    mpc_heading_lead_filter_tau_s: 0.10     # the gyro filter on ψ̇ (2 frames at 20 Hz; Unity's r − v·κ_ref frame-to-frame noise 0.02°/s highway, 0.84°/s hill)
+    mpc_heading_lead_source: plant_model    # where T(v) comes from (the only value; documents the derivation)
     # Steady-sideslip model (2026-11-11, T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT): the low-pass alone has a 3 s memory of a tight arc's steady
     # slip (hairpin R15 at 4 m/s: +5–6°, gone within 1 s of the exit) — the heading state was 1.5–2.5° off for ~4 s after every tight-arc exit
     # and the LMPC under-corrected the exit (0.25 m). `kappa_scheduled`: β_ss = κ_GT·(a − b·v²) (the bicycle form, identified on ten settled arcs

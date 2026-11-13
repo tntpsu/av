@@ -1371,7 +1371,9 @@ class AVStack:
         self._lane_change_u: Optional[float] = None       # distance travelled (m) — the path's parameter, advanced per camera frame
         self._lane_change_u_time: float = float('nan')
         self._lane_change_kappa_ref: float = 0.0
-        self._lmpc_slip_kappa_ref: float = float('nan')   # the κ the steady-sideslip model used this frame (road + planner path under `reference`)
+        self._lmpc_slip_kappa_ref: float = float('nan')
+        self._lmpc_lead_term_rad: float = float('nan')     # 2026-11-13: course_yaw_lead's explicit lead term T(v)·LP(ψ̇)
+        self._lmpc_lead_T_s: float = float('nan')   # the κ the steady-sideslip model used this frame (road + planner path under `reference`)
         self._lane_reference_offset_used: float = float('nan')
         self._last_regime: int = 0
         self._interframe_count_since_camera: int = 0
@@ -4872,7 +4874,7 @@ class AVStack:
         _path_hdg = _lane_change_path_heading_rad(getattr(self, '_lane_change_path', None), vehicle_state_dict, _lane_change_station(self, vehicle_state_dict))
         mpc_cfg = ((self.config or {}).get('trajectory', {}) or {}).get('mpc', {}) if isinstance(self.config, dict) else {}
         mode = str(mpc_cfg.get('mpc_heading_error_source', 'body'))
-        if mode not in ('course', 'body_minus_slow_slip'):
+        if mode not in ('course', 'body_minus_slow_slip', 'course_yaw_lead'):
             return body_rad - _path_hdg
         course = vehicle_state_dict.get('courseDeltaDeg')
         try:
@@ -4885,6 +4887,54 @@ class AVStack:
         w = 0.0 if x <= 0.0 else 1.0 if x >= 1.0 else x * x * (3.0 - 2.0 * x)
         if mode == 'course':
             return w * course_rad + (1.0 - w) * body_rad - _path_hdg
+        if mode == 'course_yaw_lead':
+            # T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING (2026-11-13): the kinematic model's ψ is the COURSE, and the damping the body heading's
+            # sideslip TRANSIENT used to provide by accident (journal #74: the pure course was unstable) is written explicitly — the heading error
+            # advanced by the plant's identified sideslip lead T(v): ψ_in = ψ_course + T(v)·LP(ψ̇), ψ̇ = r_IMU − v·κ_ref the measured heading-error rate
+            # (exactly 0 on a settled arc → the DC gains and every arc are untouched), LP τ_f = the gyro filter (2 frames). T(v) comes from the
+            # fitted neutral bicycle (control/sideslip_plant.py) — one source with the harness plant and the identification tool; no free constant.
+            kappa_ref = vehicle_state_dict.get('groundTruthPathCurvature', vehicle_state_dict.get('ground_truth_path_curvature'))
+            try:
+                kappa_ref = float(kappa_ref)
+            except (TypeError, ValueError):
+                kappa_ref = float('nan')
+            if not np.isfinite(kappa_ref):
+                kappa_ref = 0.0
+            kappa_ref = kappa_ref + _lane_change_path_curvature(getattr(self, '_lane_change_path', None), vehicle_state_dict,
+                                                               _lane_change_station(self, vehicle_state_dict))
+            av = vehicle_state_dict.get('angularVelocity')
+            try:
+                r_ccw = -float(av.get('y') if isinstance(av, dict) else av[1])          # Unity: negative y = left turn → r + left
+            except (TypeError, ValueError, IndexError, AttributeError):
+                r_ccw = float('nan')
+            psi_dot_right = -(r_ccw - float(speed) * kappa_ref) if np.isfinite(r_ccw) else 0.0   # d/dt of the +right heading error
+            tau_f = float(mpc_cfg.get('mpc_heading_lead_filter_tau_s', 0.10) or 0.0)
+            ts = vehicle_state_dict.get('unityTime', vehicle_state_dict.get('unity_time'))
+            try:
+                ts = float(ts)
+            except (TypeError, ValueError):
+                ts = float('nan')
+            lp = getattr(self, '_lmpc_lead_lp_rad_s', None); lp_t = getattr(self, '_lmpc_lead_lp_time', None)
+            if lp is None or lp_t is None or not np.isfinite(ts) or ts - lp_t > 2.0 or tau_f <= 0.0:
+                lp = psi_dot_right
+            else:
+                dt_lp = ts - lp_t
+                if dt_lp > 0.0:
+                    lp = lp + (dt_lp / (tau_f + dt_lp)) * (psi_dot_right - lp)
+            self._lmpc_lead_lp_rad_s = float(lp)
+            if np.isfinite(ts) and (lp_t is None or ts >= lp_t):
+                self._lmpc_lead_lp_time = ts
+            lead = getattr(self, '_lmpc_sideslip_lead', None)
+            if lead is None:
+                from control.sideslip_plant import SideslipLead
+                lead = SideslipLead(); self._lmpc_sideslip_lead = lead
+            T = float(lead.T(float(speed)))
+            term = T * float(lp)
+            self._lmpc_lead_T_s = T; self._lmpc_lead_term_rad = float(term)
+            self._lmpc_slip_steady_rad = 0.0; self._lmpc_slip_kappa_ref = float(kappa_ref); self._lmpc_slip_lp_rad = 0.0
+            state = w * course_rad + (1.0 - w) * body_rad - _path_hdg + term
+            self._lmpc_heading_state_rad = float(state)
+            return state
         # body_minus_slow_slip (2026-11-10 22:55): the course alone is UNSTABLE — the slip's fast part is the yaw lead that damps the loop
         # (β = body − course leads steering by 7–10 frames). Remove only the steady sideslip bias: ψ = body − LP(β, τ), τ ≫ the lead.
         # One filter state for both writers, advanced on Unity time (the two paths may present the same or an older state: dt ≤ 0 → no update;
@@ -12910,6 +12960,8 @@ class AVStack:
             mpc_e_heading=float(control_command.get('mpc_e_heading', 0.0)),
             mpc_heading_slip_steady_rad=float(getattr(self, '_lmpc_slip_steady_rad', float('nan'))),
             mpc_heading_slip_kappa_ref=float(getattr(self, '_lmpc_slip_kappa_ref', float('nan'))),
+            mpc_heading_lead_term_rad=float(getattr(self, '_lmpc_lead_term_rad', float('nan'))),
+            mpc_heading_lead_T_s=float(getattr(self, '_lmpc_lead_T_s', float('nan'))),
             mpc_heading_slip_lp_rad=float(getattr(self, '_lmpc_slip_lp_rad', None) if getattr(self, '_lmpc_slip_lp_rad', None) is not None else float('nan')),
             mpc_heading_state_rad=float(getattr(self, '_lmpc_heading_state_rad', float('nan'))),
             mpc_kappa_ref=float(control_command.get('mpc_kappa_ref', 0.0)),

@@ -264,7 +264,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
                 beta_right = float(slip_scale) * kappa_car * (slip_a - slip_b * v * v)
                 course_right = float(ref["gt_heading_error_rad"])
             vsd = {"headingDeltaDeg": math.degrees(course_right + beta_right), "courseDeltaDeg": math.degrees(course_right),
-                   "groundTruthPathCurvature": 0.0, "unityTime": t, "speed": v}
+                   "groundTruthPathCurvature": 0.0, "unityTime": t, "speed": v, "angularVelocity": {"y": float(state.get("angular_velocity_y", 0.0))}}
             heading_owner._lane_change_path = path; heading_owner._lane_change_u = u; heading_owner._lane_change_u_time = t
             heading_state = float(_HEADING_OWNER_CLS._lmpc_heading_error_rad(heading_owner, vsd, v))
             slip_steady = float(getattr(heading_owner, "_lmpc_slip_steady_rad", float("nan"))); slip_kappa = float(getattr(heading_owner, "_lmpc_slip_kappa_ref", float("nan"))); slip_lp = float(getattr(heading_owner, "_lmpc_slip_lp_rad", float("nan")))

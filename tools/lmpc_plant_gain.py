@@ -77,6 +77,7 @@ def model_arms(f_or_cfg) -> Dict[str, Any]:
 "heading_slip_steady_model": str(m.get("mpc_heading_slip_steady_model", "none") or "none"),
             "heading_slip_curvature_source": str(m.get("mpc_heading_slip_curvature_source", "road_gt") or "road_gt"),   # 2026-11-13: road_gt | reference (road + lane-change path)
             "heading_slip_steady_a_m": m.get("mpc_heading_slip_steady_a_m"), "heading_slip_steady_b_s2": m.get("mpc_heading_slip_steady_b_s2"),   # 2026-11-13: the identified pair (1.714 / 0.02239; 1.647 / 0.02034 = 11-11)
+            "heading_lead_filter_tau_s": m.get("mpc_heading_lead_filter_tau_s"), "heading_lead_source": m.get("mpc_heading_lead_source"),   # 2026-11-13 PM: course_yaw_lead
             "plant_leff_m": leff_cfg, "wheelbase_m": L, "actuator_gain_ratio": g, "actuator_model_enabled": act,
             "model_leff_m": model_leff, "model_dc_leff_m": model_dc_leff,
             "expected_interface": 1.0 if units == "speed_map" else float(lat.get("max_steering", 0.7) or 0.7)}
@@ -240,6 +241,7 @@ def arc_plant_gain(f: h5py.File) -> Dict[str, Any]:
     exits = arc_exit_state_errors(f)
     return {"present": True, "arms": arms, "stretches": out, "verdict": verdict, "qp_source": qp_source,
             "heading_verdict": heading_verdict, "heading_source": arms["heading_error_source"],
+            "heading_lead_p95_deg": (float(np.degrees(np.nanpercentile(np.abs(f["control/mpc_heading_lead_term_rad"][:].astype(float)), 95))) if "control/mpc_heading_lead_term_rad" in f and np.isfinite(f["control/mpc_heading_lead_term_rad"][:].astype(float)).any() else float("nan")),   # 2026-11-13 PM
             "arc_exit_verdict": exits["verdict"], "arc_exit_max_deg": exits["max_error_deg"], "arc_exits": exits["exits"], "arc_exit_state_source": exits["state_source"],
             "body_slip_deg": float(np.nanmedian([s_["body_slip_deg"] for s_ in out])) if out else float("nan"),
             "qp_heading_minus_course_deg": float(np.nanmedian([s_["qp_heading_minus_course_deg"] for s_ in out])) if out else float("nan"),

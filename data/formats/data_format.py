@@ -787,6 +787,8 @@ class ControlCommand:
     # T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT (2026-11-11): the heading state BOTH LMPC writers were driven on and its two slip parts (rad)
     mpc_heading_slip_steady_rad: float = float('nan')   # β_ss(κ, v) subtracted at once (0 under `none`)
     mpc_heading_slip_kappa_ref: float = float('nan')    # the κ the slip model used: road κ_GT (+ the lane-change path's κ under `reference`)
+    mpc_heading_lead_term_rad: float = float('nan')      # 2026-11-13 course_yaw_lead: the explicit lead T(v)·LP(ψ̇) added to the course heading error (NaN in other modes)
+    mpc_heading_lead_T_s: float = float('nan')           # the sideslip lead T(v) used (s)
     mpc_heading_slip_lp_rad: float = float('nan')       # the low-pass of the slip deviation
     mpc_heading_state_rad: float = float('nan')         # body − w·(β_ss + LP): the helper's output
     mpc_kappa_ref: float = 0.0

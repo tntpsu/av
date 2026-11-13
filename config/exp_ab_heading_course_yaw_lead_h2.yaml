@@ -1,0 +1,25 @@
+# Gate arm (T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING stage 1b, 2026-11-13): the ACC highway scenario overlay (a yaml MERGE of config/acc_highway.yaml —
+# duplicate top-level keys would drop blocks) PLUS the course_yaw_lead heading state. H2 steady following AWAKE is the 12 m/s weave guard (Control ≥ 95).
+trajectory:
+  target_speed: 15.0
+  mpc:
+    mpc_v_max: 17.0
+    mpc_heading_error_source: course_yaw_lead
+control:
+  longitudinal:
+    max_speed: 17.0
+safety:
+  max_speed: 17.0
+acc:
+  enabled: true
+  gap_alpha: 0.3
+  rate_alpha: 0.2
+  target_gap_time_headway_s: 2.5
+  min_gap_s0_m: 2.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 2.5
+  cutout_speed_mps: 0.05
+  fallback_frames: 5
+  reengage_frames: 3
+  disengage_ramp_mps2: 2.0
+  detection_range_m: 150.0

@@ -1549,6 +1549,7 @@ class TriageEngine:
                     m["lmpc_heading_arc_exit_verdict"] = str(_pgr.get("arc_exit_verdict", "absent"))
                     m["lmpc_heading_arc_exit_error_deg"] = float(_pgr.get("arc_exit_max_deg", float("nan")))
                     m["lmpc_heading_slip_model"] = str(((_pgr.get("arms") or {}).get("heading_slip_steady_model", "none")))
+                    m["lmpc_heading_lead_p95_deg"] = float(_pgr.get("heading_lead_p95_deg", float("nan")))   # 2026-11-13 PM: course_yaw_lead's explicit lead (report-only)
                 except Exception as _pgexc:
                     logger.debug("lmpc plant gain metrics unavailable: %r", _pgexc)
                 m["osc_zero_crossing_rate_hz"] = float(_osc["oscillation_zero_crossing_rate_hz"])

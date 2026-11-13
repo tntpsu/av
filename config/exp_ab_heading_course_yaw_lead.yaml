@@ -1,0 +1,6 @@
+# Arm overlay — the LMPC heading state = COURSE error + the explicit sideslip lead T(v)·LP(ψ̇) (T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING stage 1b,
+# 2026-11-13). The base stays `body_minus_slow_slip` until the Unity gate passes (six lateral tracks both regimes, H2 steady following AWAKE Control ≥ 95,
+# L2 ×5 with the controller overhead re-identified); promotion flips the base and this file becomes the record of the arm.
+trajectory:
+  mpc:
+    mpc_heading_error_source: course_yaw_lead

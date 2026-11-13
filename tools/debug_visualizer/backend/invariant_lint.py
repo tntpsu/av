@@ -913,6 +913,41 @@ def check_lmpc_command_interface(f: h5py.File) -> Dict[str, Any]:
                     value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
+HEADING_LEAD_ARC_BAND_DEG = 0.10   # 2026-11-13 PM: course_yaw_lead's lead term on a SETTLED arc (ψ̇ = 0 by construction)
+
+
+def check_lmpc_heading_lead(f: h5py.File) -> Dict[str, Any]:
+    """`mpc_heading_error_source: course_yaw_lead` (T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING, 2026-11-13): the LMPC heading state is the course error
+    plus T(v)·LP(ψ̇), ψ̇ = r_IMU − v·κ_ref. On a SETTLED LMPC arc ψ̇ is 0 by construction, so the recorded lead term must be ≈ 0 there: a p95 above
+    HEADING_LEAD_ARC_BAND_DEG means the reference curvature the helper read disagrees with the car's yaw rate (a κ source / sign defect) — the mechanism
+    that would park the car −(K_ψ/K_e)·term off every arc. SKIP unless the arm is course_yaw_lead and the field is recorded."""
+    fid, title, ref = "lmpc_heading_lead", "course_yaw_lead: the explicit lead term is ≈ 0 on settled arcs", "T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING (2026-11-13)"
+    cfg = read_snapshot(f) or {}
+    mode = str((((cfg.get("trajectory") or {}).get("mpc") or {}).get("mpc_heading_error_source", "")) or "")
+    if mode != "course_yaw_lead":
+        return _finding(fid, title, "SKIP", f"heading state {mode or 'unknown'} (the lead exists only in course_yaw_lead)", motivated_by=ref)
+    if "control/mpc_heading_lead_term_rad" not in f or "control/curvature_map_abs" not in f or "control/regime" not in f:
+        return _finding(fid, title, "SKIP", "lead term / curvature / regime fields absent", motivated_by=ref)
+    term = np.degrees(np.asarray(f["control/mpc_heading_lead_term_rad"][:], dtype=float)); k = np.asarray(f["control/curvature_map_abs"][:], dtype=float)
+    regime = np.asarray(f["control/regime"][:], dtype=float); ut = np.asarray(f["vehicle/unity_time"][:], dtype=float); t = ut - ut[0]
+    n = len(k); i = 0; mask = np.zeros(n, dtype=bool)
+    while i < n:
+        j = i
+        while j + 1 < n and abs(k[j + 1] - k[i]) < 1e-4:
+            j += 1
+        if t[j] - t[i] >= 4.0 and k[i] >= 0.002:
+            mask |= (t >= t[i] + 1.5) & (t <= t[j] - 1.5) & (regime == 1)
+        i = j + 1
+    if mask.sum() < 20:
+        return _finding(fid, title, "SKIP", "no settled LMPC arc ≥ 4 s", motivated_by=ref)
+    p95 = float(np.nanpercentile(np.abs(term[mask]), 95)); run_p95 = float(np.nanpercentile(np.abs(term), 95))
+    sev = "WARN" if p95 > HEADING_LEAD_ARC_BAND_DEG else "PASS"
+    return _finding(fid, title, sev, f"lead term |T(v)·LP(ψ̇)| p95 {p95:.3f}° on {int(mask.sum())} settled LMPC arc frames (band {HEADING_LEAD_ARC_BAND_DEG}°; whole run p95 {run_p95:.3f}°)"
+                    + ("  ← ψ̇ ≠ 0 on a settled arc: the κ_ref the helper read ≠ the car's yaw rate / v" if sev == "WARN" else ""),
+                    value={"arc_p95_deg": p95, "run_p95_deg": run_p95, "arc_frames": int(mask.sum())},
+                    fields=["control/mpc_heading_lead_term_rad", "control/mpc_heading_lead_T_s"], motivated_by=ref)
+
+
 def check_lmpc_heading_source(f: h5py.File) -> Dict[str, Any]:
     """The heading state the LMPC is driven on is the COURSE (velocity direction), not the body heading
     (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10).
@@ -1161,7 +1196,7 @@ def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_field_health,
 ]
 
 

@@ -46,6 +46,7 @@ def _load(f: h5py.File) -> Dict[str, np.ndarray]:
     ut = np.asarray(f["vehicle/unity_time"][:], dtype=float)
     g = lambda k: np.asarray(f[k][:], dtype=float)
     return {"ut": ut, "t": ut - ut[0], "slip_deg": g(F_SLIP), "body": np.radians(g(F_BODY)), "course": np.radians(g(F_COURSE)),
+            "yaw": -g("vehicle/angular_velocity")[:, 1] if "vehicle/angular_velocity" in f else None,     # r + left (Unity: negative y = left turn)
             "v": g("vehicle/speed"), "k_abs": g(F_KAPPA_ABS), "k_gt": g(F_KAPPA_GT),
             "k_path": g(F_KAPPA_PATH) if F_KAPPA_PATH in f else np.zeros(len(ut)),
             "ct": g("ground_truth/selected_lane_cross_track_road_frame_at_car") if "ground_truth/selected_lane_cross_track_road_frame_at_car" in f else None}
@@ -94,13 +95,33 @@ def fit(paths: Sequence[str], space: str = "ratio") -> Dict[str, object]:
             "tangent_speed_mps": float(np.sqrt(coef[0] / coef[1])) if coef[0] > 0 and coef[1] > 0 else float("nan"), "rows": rows}
 
 
-def heading_state(d: Dict[str, np.ndarray], a_m: float, b_s2: float, model: str, tau: float = TAU_S, kappa_source: str = "road_gt") -> Dict[str, np.ndarray]:
+def heading_state(d: Dict[str, np.ndarray], a_m: float, b_s2: float, model: str, tau: float = TAU_S, kappa_source: str = "road_gt",
+                  lead_tau_f: float = 0.10) -> Dict[str, np.ndarray]:
     """Replay the orchestrator helper's arithmetic frame by frame on Unity time. `kappa_source` (2026-11-13, T-LMPC-SLIP-MODEL-ON-REFERENCE-
-    CURVATURE): `road_gt` schedules β_ss on the road's κ alone (legacy); `reference` on road + lane-change path — the curvature the car drives."""
+    CURVATURE): `road_gt` schedules β_ss on the road's κ alone (legacy); `reference` on road + lane-change path — the curvature the car drives.
+    `model="course_yaw_lead"` (stage 1b): the course error plus T(v)·LP(ψ̇), ψ̇ = r_IMU − v·κ_ref from `vehicle/angular_velocity` — what the new state
+    would have fed the QP on this recording (needs `yaw` in d)."""
     ut, v = d["ut"], d["v"]; n = len(ut)
     beta = d["body"] - d["course"]
     x = np.clip((v - 1.0) / 2.0, 0.0, 1.0); w = x * x * (3.0 - 2.0 * x)
     k_sched = d["k_gt"] + (d.get("k_path", np.zeros(n)) if kappa_source == "reference" else 0.0)
+    if model == "course_yaw_lead":
+        from control.sideslip_plant import SideslipLead
+        L = SideslipLead(); yaw = d.get("yaw")
+        if yaw is None:
+            yaw = np.zeros(n)
+        psi_dot = -(yaw - v * (d["k_gt"] + d.get("k_path", np.zeros(n))))          # +right heading-error rate (yaw + left)
+        lp = np.zeros(n); cur = psi_dot[0]; term = np.zeros(n)
+        for i in range(n):
+            if i > 0:
+                dt = ut[i] - ut[i - 1]
+                if dt > 2.0:
+                    cur = psi_dot[i]
+                elif dt > 0.0 and lead_tau_f > 0.0:
+                    cur += (dt / (lead_tau_f + dt)) * (psi_dot[i] - cur)
+            lp[i] = cur; term[i] = L.T(float(v[i])) * cur
+        course_err = d["course"]
+        return {"state": w * course_err + (1.0 - w) * d["body"] + term, "steady": np.zeros(n), "lp": np.zeros(n), "beta": beta, "lead_term": term}
     steady = k_sched * (a_m - b_s2 * v ** 2) if model == "kappa_scheduled" else np.zeros(n)
     dev = beta - steady
     lp = np.zeros(n); cur = dev[0]
