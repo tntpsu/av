@@ -1321,5 +1321,22 @@
     "prevention": "When a loop is stable only with a 'contaminated' measurement, measure the contaminant's role as damping on a plant that has its physics, then add the explicit, derived substitute first (here: the plant's own sideslip lead) and show the damping ratio does not fall before removing the contaminant (memory feedback_verify_metric_frame_before_tuning; project_frenet_mpc_reference precedent).",
     "detection_method": "plan-feature Phase 0 on the stage-1a dynamic plant: step damping per heading state, candidate ranking, arcs, L2",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-13",
+    "commit_summary": "GT path curvature as a plan-view quantity (Unity player rebuild) \u2014 GetPathCurvature read hill's grade ramps as an R56 right-hander and the steady-sideslip model scheduled +1.5\u20131.7 deg of false heading state on it",
+    "issue": "GroundTruthReporter.GetPathCurvature took Vector3.Angle of two 3-D path directions (pitch included) with a sign from Dot(Cross, up) that is ~0 for a vertical-plane bend (Mathf.Sign(0) = +1 -> always negative). On hill_highway's 12 grade boundaries it read -0.0177 while the map read 0; the production slip model (kappa_ref = this field) made +1.45..+1.74 deg of heading state at 12 m/s -> a +0.03 right steer and a 0.12 m pre-arc drift before every R100 arc; the course_yaw_lead arm multiplied it to 2.3 deg / 0.29 m.",
+    "deduction_eliminated": "hill Trajectory 98.4 -> 98.6-98.8 (RMSE deduction), pre-arc drift 0.118 -> 0.015-0.036 m; stage 1c's hill gate de-confounded",
+    "tracks_affected": [
+      "hill_highway",
+      "hill_g1_grade_following",
+      "hill_g2_stop_on_grade"
+    ],
+    "root_cause": "A 3-D formula for a plan-view quantity in the GT writer; the degenerate sign (Mathf.Sign(0) = +1) made the pitch artefact a consistent right-hander. The 10-17 axis fix edited the same function and verified it on flat tracks only.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Lint every GT field a kappa-scheduled term consumes against the map (gt_curvature_vs_map, landed) and reproduce a GT artefact offline from the track geometry (tools/gt_path_curvature_replay.py) before the first Unity run; verify a GT writer change on a track that exercises every geometry it touches (grade).",
+    "detection_method": "stage-1b gate frame table (the lead term's -2.3 deg kick at hill C1) -> GT-vs-map disagreement scan -> track YAML segment at the odometer",
+    "detection_delay_iterations": 0
   }
 ]

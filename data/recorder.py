@@ -621,6 +621,7 @@ class DataRecorder:
         self.h5_file.create_dataset("vehicle/throttle_effective", shape=(0,), maxshape=(None,), dtype=np.float32)
         self.h5_file.create_dataset("vehicle/speed_clamp_active", shape=(0,), maxshape=(None,), dtype=np.int8)
         self.h5_file.create_dataset("vehicle/road_heading_centered_tangent", shape=(0,), maxshape=(None,), dtype=np.int8)
+        self.h5_file.create_dataset("vehicle/path_curvature_horizontal_projection", shape=(0,), maxshape=(None,), dtype=np.int8)   # 2026-11-13 GT curvature arm
         self.h5_file.create_dataset("vehicle/course_delta_deg", shape=(0,), maxshape=(None,), dtype=np.float32)
         self.h5_file.create_dataset("vehicle/body_slip_deg", shape=(0,), maxshape=(None,), dtype=np.float32)
         self.h5_file.create_dataset("vehicle/speed_clamp_cut_mps", shape=(0,), maxshape=(None,), dtype=np.float32)
@@ -5492,6 +5493,7 @@ class DataRecorder:
         throttle_effectives = []
         speed_clamp_actives = []
         road_heading_centered_tangents = []
+        path_curvature_horizontal_projections = []
         course_delta_degs = []
         body_slip_degs = []
         speed_clamp_cuts = []
@@ -5893,6 +5895,7 @@ class DataRecorder:
             throttle_effectives.append(float(_te) if _te is not None else float('nan'))
             speed_clamp_actives.append(int(getattr(vs, 'speed_clamp_active', 0) or 0))
             road_heading_centered_tangents.append(int(getattr(vs, 'road_heading_centered_tangent', 0) or 0))
+            path_curvature_horizontal_projections.append(int(getattr(vs, 'path_curvature_horizontal_projection', 0) or 0))
             _cd = getattr(vs, 'course_delta_deg', None); course_delta_degs.append(float(_cd) if _cd is not None else float('nan'))
             _bs = getattr(vs, 'body_slip_deg', None); body_slip_degs.append(float(_bs) if _bs is not None else float('nan'))
             speed_clamp_cuts.append(float(getattr(vs, 'speed_clamp_cut_mps', 0.0) or 0.0))
@@ -6665,7 +6668,7 @@ class DataRecorder:
                       "steering_angle", "steering_angle_actual", "max_steer_angle_deg_at_speed",
                       "steering_input", "desired_steer_angle",
                        "motor_torque", "brake_torque", "brake_accel_applied_mps2", "throttle_effective",
-                       "speed_clamp_active", "road_heading_centered_tangent", "course_delta_deg", "body_slip_deg", "speed_clamp_cut_mps", "tyre_substeps", "camera_8m_screen_y",
+                       "speed_clamp_active", "road_heading_centered_tangent", "path_curvature_horizontal_projection", "course_delta_deg", "body_slip_deg", "speed_clamp_cut_mps", "tyre_substeps", "camera_8m_screen_y",
                        "camera_lookahead_screen_y", "ground_truth_lookahead_distance",
                        "right_lane_fiducials_point_count", "right_lane_fiducials_horizon_meters",
                        "right_lane_fiducials_spacing_meters", "right_lane_fiducials_enabled",
@@ -6856,6 +6859,7 @@ class DataRecorder:
             self.h5_file["vehicle/throttle_effective"][current_size:] = throttle_effectives
             self.h5_file["vehicle/speed_clamp_active"][current_size:] = speed_clamp_actives
             self.h5_file["vehicle/road_heading_centered_tangent"][current_size:] = road_heading_centered_tangents
+            self.h5_file["vehicle/path_curvature_horizontal_projection"][current_size:] = path_curvature_horizontal_projections
             self.h5_file["vehicle/course_delta_deg"][current_size:] = course_delta_degs
             self.h5_file["vehicle/body_slip_deg"][current_size:] = body_slip_degs
             self.h5_file["vehicle/speed_clamp_cut_mps"][current_size:] = speed_clamp_cuts

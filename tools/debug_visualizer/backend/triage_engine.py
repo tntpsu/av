@@ -300,6 +300,17 @@ PATTERNS = [
         "check": lambda m: int(m.get("lane_change_n_violations", 0) or 0) > 0,
     },
     {
+        "id": "gt_curvature_grade_artefact",
+        "name": "GT path curvature reads a grade ramp as curvature (3-D formula) — every κ-scheduled term inherits it",
+        "severity": "measurement",
+        "code_pointer": "unity/AVSimulation/Assets/Scripts/GroundTruthReporter.cs GetPathCurvature (pathCurvatureHorizontalProjection) · lint gt_curvature_vs_map",
+        "config_lever": "none in YAML — rebuild the Unity player (the plan-view formula, 2026-11-13); the arm is vehicle/path_curvature_horizontal_projection",
+        "fix_hint": "On hill_highway's 5 m grade transitions the legacy formula read −0.0177 (an R56 right-hander, negative on the climb and the descent) while the map "
+                    "reads 0; the steady-sideslip model scheduled +1.5–1.7° of false heading state on it (a +0.03 right steer, 0.12 m pre-arc drift before every R100). "
+                    "A plan-view player that still shows a grade window has regressed. T-GT-PATH-CURVATURE-GRADE-ARTEFACT.",
+        "check": lambda m: int(m.get("gt_curvature_artefact_windows", 0) or 0) > 0,
+    },
+    {
         "id": "lmpc_slip_unsubtracted_on_planner_path",
         "name": "Lane-change offset proportional to the path's curvature: the steady-sideslip model read the road's κ, not the path's",
         "severity": "comfort",
@@ -1271,7 +1282,7 @@ PATTERNS = [
     },
 ]
 
-SEVERITY_ORDER = {"measurement": -1, "safety": 0, "instability": 1, "comfort": 2}
+SEVERITY_ORDER = {"measurement": -1, "safety": 0, "instability": 1, "control": 2, "comfort": 3}   # 2026-11-13: "control" was used by two patterns but missing here — generate_triage() raised KeyError whenever one matched
 
 
 @dataclass
@@ -1417,6 +1428,12 @@ class TriageEngine:
                 if _cb.get("slip_transient_coef_m_per_rad") is not None:   # 2026-11-13: the slip TRANSIENT's share of a change's path error (report-only)
                     m["lane_change_slip_transient_coef_m_per_rad"] = float(_cb["slip_transient_coef_m_per_rad"]); m["lane_change_slip_transient_share"] = float(_cb.get("slip_transient_share_max") or 0.0)
                 m["lane_change_contract"] = str(_dc.get("status", "absent"))
+                try:   # 2026-11-13 (T-GT-PATH-CURVATURE-GRADE-ARTEFACT): grade windows where the GT κ disagrees with the map
+                    from backend.invariant_lint import gt_curvature_windows as _gtcw
+                except ImportError:  # pragma: no cover
+                    from tools.debug_visualizer.backend.invariant_lint import gt_curvature_windows as _gtcw  # type: ignore
+                _gw = _gtcw(f)
+                m["gt_curvature_artefact_windows"] = int(len(_gw.get("grade", []))); m["gt_curvature_generation"] = "horizontal" if _gw.get("horizontal") else "legacy_3d"
                 m["lane_change_n_violations"] = int(len(_dc.get("violations", [])))
                 m["lane_change_n_commits"] = int(_dc.get("n_commits", 0)); m["lane_change_n_aborts"] = int(_dc.get("n_aborts", 0))
                 m["lane_change_enabled"] = bool(_dc.get("enabled", False))

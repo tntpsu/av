@@ -1992,5 +1992,19 @@
     "lesson": "Before removing a measurement contaminant that happens to damp a loop, measure the damping ratio on a plant that has the contaminant's physics, then add the explicit substitute FIRST and show zeta does not fall. A derivation (the plant's own lead) beats a swept gain: T(v) came from the same constants the harness plant runs, and the arcs stayed bit-identical because the term is zero where kappa_dot is zero. The plant reproduced the path-error doubling but not the Unity entry kick (it has no GT artefact and a milder preview/lead interplay) \u2014 a harness without the input field's artefacts certifies the controller, not the recording it will read: lint the GT inputs the new term consumes against the map BEFORE the first Unity run. And re-read the guard metric on the latest same-regime run before writing a plan (H2 awake was 100 for three days).",
     "superseded_by": null,
     "next": "T-GT-PATH-CURVATURE-GRADE-ARTEFACT (Unity: curvature from the horizontal projection; rebuild; hill re-gate \u2014 the production slip model reads it today), then stage 1c: the lead on the yaw-rate innovation r - v*tan(delta_wheel)/L_eff on the dynamic plant (step zeta, kappa-step entries WITH the preview, L2 overhead) and in Unity. tracking_overhead_ratio stays 0.47."
+  },
+  {
+    "date": "2026-11-13",
+    "target_track": "hill_highway, hill_g1_grade_following, hill_g2_stop_on_grade (the only tracks with grade)",
+    "target_metric": "ground_truth/path_curvature on grade transitions; hill pre-arc at-car drift; the steady-sideslip model's heading-state excursion",
+    "hypothesis": "Unity's GetPathCurvature measures a 3-D angle between path directions, so a grade ramp's pitch change reads as (negative, degenerate-sign) curvature; computing it on the horizontal projection removes the artefact, is the identity on flat tracks, and removes the slip model's +1.5-1.7 deg false heading state and hill's 0.12 m pre-arc drift.",
+    "approach": "Offline reproduction first (TrackBuilder + GetPathCurvature mirrored in Python on the track YAML: -0.0177 at all 12 hill grade boundaries = the recording, 0 in plan view, flat tracks identical to 1e-14), consumer map from the recorded fields (only the slip model's kappa_ref saw it), then the C# fix behind a serialized bool with a per-frame arm, generation- and grade-aware lint + 3 PhilViz consumers, rebuild, 11-run gate.",
+    "outcome": "PASS. Hill x4 (both regimes): pre-C1 straight max |e| 0.015-0.036 m (was +0.118), pre-C2 0.015-0.035 (was +0.068), slip-model excursion on straights 0.36 deg (was 1.74), Trajectory 98.6-98.8 (was 98.4), arcs -0.013...-0.016 (was -0.015...-0.018), Control 100. g1 99.6, lint PASS. Flat tracks: every arc's kappa_GT mean identical to the same-track control within 5e-7, scores within scatter, L2 5/5. Lint classifier first counted hill's second-arc EXITS (grade transition at the arc end) as GRADE windows -> FAIL on the fixed player; fixed by bounding arc-boundary windows by the adjacent arc's kappa.",
+    "outcome_status": "success",
+    "promoted": true,
+    "fix_level": "code patch (implementation/wrong-formula in the GT writer; the plan-view intent already existed in the same function)",
+    "lesson": "A GT field consumed by a kappa-scheduled term inherits the field's frame, and the term multiplies the field's artefacts by its gain (slip model x1, course lead x5). Reproduce a GT artefact offline from the track geometry before touching C# - the exact -0.0177 took one script; and classify a lint's windows by a physical bound (the adjacent arc's kappa), not by a coincident signal (the grade changing at an arc exit).",
+    "superseded_by": null,
+    "next": "Stage 1c (T-LMPC-COURSE-LEAD-ON-YAW-RATE-INNOVATION) can gate on hill now. Latent: select_reference_curvature_sign('gt_map') takes the camera writer's FF sign from this field - a grade change INSIDE an arc would have flipped it under the 3-D formula; harmless now."
   }
 ]

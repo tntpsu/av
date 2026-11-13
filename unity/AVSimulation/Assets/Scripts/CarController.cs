@@ -2088,6 +2088,7 @@ public class VehicleState
     public float carHeadingDeg = 0.0f;  // Car heading (deg)
     public float headingDeltaDeg = 0.0f;  // Car - road heading delta (deg, -180..180)
     public int roadHeadingCenteredTangent = 0;  // 1 = roadHeadingDeg is the centred tangent at the car's station (2026-11-10); 0 = legacy chord half a sample behind
+    public int pathCurvatureHorizontalProjection = 0;  // 1 = groundTruthPathCurvature is the plan-view heading change (2026-11-13; 0/absent = legacy 3-D formula)
     public float courseDeltaDeg = 0.0f;  // course (velocity direction) − road heading, deg, + right (2026-11-10, T-GT-HEADING-IS-BODY-NOT-COURSE)
     public float bodySlipDeg = 0.0f;  // body heading − course, deg, + right
     public float roadFrameLaneCenterOffset = 0.0f;  // Road center lookahead offset in road frame (m, +right)

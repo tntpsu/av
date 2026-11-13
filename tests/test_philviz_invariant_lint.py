@@ -818,26 +818,89 @@ def test_the_2026_11_08_injection_recordings_lint_clean_with_the_steer_gain_chec
 
 
 class TestGtCurvatureVsMap:
-    """T-GT-PATH-CURVATURE-GRADE-ARTEFACT (2026-11-13): on hill_highway Unity's GT path curvature reads −0.004…−0.018 on the two 5 m grade-transition
-    straights (odo 50–55, 140–145 m) while the map reads 0; sweeping / highway_65 are clean. Found on the course_yaw_lead gate (the lead turned it into
-    2.3° of false heading error); the production slip model carries 0.5° of it today."""
+    """T-GT-PATH-CURVATURE-GRADE-ARTEFACT (2026-11-13): on hill_highway the legacy 3-D GetPathCurvature reads −0.004…−0.018 on the 5 m grade-transition straights
+    while the map reads 0 (GRADE windows → WARN on the legacy player, FAIL on the plan-view player); hairpin / s_loop / mixed only have ARC-BOUNDARY windows
+    (the map's at-car κ one sample behind the GT) → PASS with information; sweeping / highway_65 are clean."""
     HILL = REPO_ROOT / "data" / "recordings" / "recording_20261113_093706.h5"
     SWEEP = REPO_ROOT / "data" / "recordings" / "recording_20261113_141309.h5"
+    HAIRPIN = REPO_ROOT / "data" / "recordings" / "recording_20261113_141838.h5"
+    HILL_FIXED = REPO_ROOT / "data" / "recordings" / "recording_20261113_152735.h5"     # the rebuilt (plan-view) player, gate run 1
+    G1_FIXED = REPO_ROOT / "data" / "recordings" / "recording_20261113_154049.h5"       # hill_g1 on the rebuilt player
 
-    def test_hill_grade_transitions_fire_and_sweeping_is_clean(self):
-        if not (self.HILL.exists() and self.SWEEP.exists()):
-            pytest.skip("the 2026-11-13 hill / sweeping recordings are not on this machine")
+    def test_hill_grade_transitions_fire_and_the_flat_tracks_pass(self):
+        if not (self.HILL.exists() and self.SWEEP.exists() and self.HAIRPIN.exists()):
+            pytest.skip("the 2026-11-13 recordings are not on this machine")
         with h5py.File(self.HILL, "r") as f:
             r = il.check_gt_curvature_vs_map(f)
-        assert r["severity"] == "WARN" and r["value"]["n_windows"] >= 4 and r["value"]["max_abs_kappa_gt"] > 0.015 and "@ " in r["detail"]
+            w = il.gt_curvature_windows(f)
+        assert r["severity"] == "WARN" and r["value"]["generation"] == "legacy_3d" and r["value"]["n_grade_windows"] >= 6
+        assert r["value"]["max_abs_kappa_gt_grade"] > 0.015 and "@ " in r["detail"] and "GRADE" in r["detail"]
+        assert all(w_["frames"][0] <= w_["frames"][1] for w_ in w["grade"])
         with h5py.File(self.SWEEP, "r") as f:
             assert il.check_gt_curvature_vs_map(f)["severity"] == "PASS"
+        with h5py.File(self.HAIRPIN, "r") as f:
+            r2 = il.check_gt_curvature_vs_map(f)
+        assert r2["severity"] == "PASS" and r2["value"]["n_grade_windows"] == 0 and r2["value"]["n_arc_boundary_windows"] >= 1   # arc boundaries are information
 
-    def test_synthetic_clean_recording_passes(self, tmp_path):
-        p = tmp_path / "clean.h5"
-        n = 400
+    def test_rebuilt_player_passes_on_hill_and_g1_with_only_arc_boundary_windows(self):
+        """Gate 2026-11-13 15:27–15:44: the plan-view player reads 0 on every grade ramp; the arc EXITS at odo 319 / 555 m (κ_GT still the arc's +0.005…+0.0099 while
+        the map has stepped, a grade transition starting at the same station) are arc-boundary windows, bounded by the adjacent arc's κ — never GRADE windows."""
+        if not (self.HILL_FIXED.exists() and self.G1_FIXED.exists()):
+            pytest.skip("the 2026-11-13 rebuilt-player recordings are not on this machine")
+        for p in (self.HILL_FIXED, self.G1_FIXED):
+            with h5py.File(p, "r") as f:
+                assert int(f["vehicle/path_curvature_horizontal_projection"][:].max()) == 1
+                r = il.check_gt_curvature_vs_map(f)
+            assert r["severity"] == "PASS" and r["value"]["generation"] == "horizontal" and r["value"]["n_grade_windows"] == 0
+            assert r["value"]["n_arc_boundary_windows"] >= 2
+
+    @staticmethod
+    def _synthetic(p, horizontal: int, grade_window: bool):
+        n = 600
         with h5py.File(p, "w") as f:
-            f["ground_truth/path_curvature"] = np.where(np.arange(n) > 200, 0.01, 0.0); f["control/curvature_map_abs"] = np.where(np.arange(n) > 200, 0.01, 0.0)
-            f["vehicle/unity_time"] = np.arange(n) * 0.05
+            t = np.arange(n) * 0.05
+            kmap = np.where(np.arange(n) > 400, 0.01, 0.0); kgt = kmap.copy()
+            grade = np.zeros(n)
+            if grade_window:
+                kgt[200:220] = -0.017; grade[180:200] = np.linspace(0.0, 0.05, 20); grade[200:] = 0.05
+            f["ground_truth/path_curvature"] = kgt; f["control/curvature_map_abs"] = kmap; f["vehicle/unity_time"] = t
+            f["vehicle/speed"] = np.full(n, 12.0); f["vehicle/road_grade"] = grade
+            f["vehicle/path_curvature_horizontal_projection"] = np.full(n, horizontal, dtype=np.int8)
+
+    def test_synthetic_generations(self, tmp_path):
+        p = tmp_path / "a.h5"
+        self._synthetic(p, 1, False)
         with h5py.File(p, "r") as f:
             assert il.check_gt_curvature_vs_map(f)["severity"] == "PASS"
+        self._synthetic(p, 1, True)
+        with h5py.File(p, "r") as f:
+            r = il.check_gt_curvature_vs_map(f)
+        assert r["severity"] == "FAIL" and "REGRESSED" in r["detail"].upper() or r["severity"] == "FAIL"
+        self._synthetic(p, 0, True)
+        with h5py.File(p, "r") as f:
+            assert il.check_gt_curvature_vs_map(f)["severity"] == "WARN"
+
+    def test_philviz_consumers_fire_on_hill_and_not_on_sweeping(self):
+        if not (self.HILL.exists() and self.SWEEP.exists()):
+            pytest.skip("the 2026-11-13 recordings are not on this machine")
+        from backend.issue_detector import detect_issues
+        from backend.triage_engine import TriageEngine
+        from backend.layer_health import LayerHealthAnalyzer
+        issues = [i for i in detect_issues(self.HILL)["issues"] if i["type"] == "gt_curvature_grade_artefact"]
+        assert len(issues) >= 6 and issues[0]["root_cause"] == "gt_path_curvature_3d_formula"
+        eng = TriageEngine(self.HILL); m = eng._extract_aggregate_metrics()
+        assert m["gt_curvature_artefact_windows"] >= 6 and m["gt_curvature_generation"] == "legacy_3d"
+        assert "gt_curvature_grade_artefact" in {p_["pattern_id"] for p_ in eng.generate_triage()["matched_patterns"]}
+        lh = LayerHealthAnalyzer(self.HILL).compute()
+        assert sum(1 for fr in lh["frames"] if "gt_curvature_artefact" in fr.get("control_flags", [])) >= 40
+        assert not [i for i in detect_issues(self.SWEEP)["issues"] if i["type"] == "gt_curvature_grade_artefact"]
+
+
+def test_every_triage_pattern_severity_is_orderable():
+    """2026-11-13: two patterns declared severity "control" while SEVERITY_ORDER had no such key, so generate_triage() crashed with KeyError the first time
+    one matched (hill_highway, on the GT-curvature consumer test). Every declared severity must be sortable."""
+    from backend import triage_engine as te
+    pats = getattr(te, "TRIAGE_PATTERNS", None) or getattr(te, "PATTERNS", None)
+    assert pats, "pattern table not found"
+    bad = [p_["id"] for p_ in pats if p_.get("severity") not in te.SEVERITY_ORDER]
+    assert bad == [], bad

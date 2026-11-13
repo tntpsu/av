@@ -5871,7 +5871,7 @@ class AVStack:
         dynamic_horizon_diag = compute_dynamic_effective_horizon(
             base_horizon_m=float(reference_lookahead),
             current_speed_mps=float(current_speed),
-            path_curvature=float(current_path_curvature),  # map-backed, not raw Unity field
+            path_curvature=float(current_path_curvature),  # Unity's GT κ when it sends a non-zero one, else the map (see ~5560) — NOT map-only (comment corrected 2026-11-13)
             confidence=float(confidence) if isinstance(confidence, (int, float)) else None,
             config=self.trajectory_config,
         )
@@ -9047,6 +9047,7 @@ class AVStack:
                     'throttle_effective': (float(vehicle_state_dict['throttleEffective']) if vehicle_state_dict.get('throttleEffective') is not None else float('nan')),
                     'speed_clamp_active': int(vehicle_state_dict.get('speedClampActive') or 0),
                     'road_heading_centered_tangent': int(vehicle_state_dict.get('roadHeadingCenteredTangent') or 0),
+                    'path_curvature_horizontal_projection': int(vehicle_state_dict.get('pathCurvatureHorizontalProjection') or 0),   # 2026-11-13 GT curvature arm
                     'course_delta_deg': (float(vehicle_state_dict['courseDeltaDeg']) if vehicle_state_dict.get('courseDeltaDeg') is not None else float('nan')),
                     'body_slip_deg': (float(vehicle_state_dict['bodySlipDeg']) if vehicle_state_dict.get('bodySlipDeg') is not None else float('nan')),
                     'speed_clamp_cut_mps': float(vehicle_state_dict.get('speedClampCutMps') or 0.0),
@@ -11383,6 +11384,7 @@ class AVStack:
             throttle_effective=(float(vehicle_state_dict['throttleEffective']) if vehicle_state_dict.get('throttleEffective') is not None else float('nan')),
             speed_clamp_active=int(vehicle_state_dict.get('speedClampActive') or 0),
             road_heading_centered_tangent=int(vehicle_state_dict.get('roadHeadingCenteredTangent') or 0),
+            path_curvature_horizontal_projection=int(vehicle_state_dict.get('pathCurvatureHorizontalProjection') or 0),
             course_delta_deg=(float(vehicle_state_dict['courseDeltaDeg']) if vehicle_state_dict.get('courseDeltaDeg') is not None else float('nan')),
             body_slip_deg=(float(vehicle_state_dict['bodySlipDeg']) if vehicle_state_dict.get('bodySlipDeg') is not None else float('nan')),
             speed_clamp_cut_mps=float(vehicle_state_dict.get('speedClampCutMps') or 0.0),

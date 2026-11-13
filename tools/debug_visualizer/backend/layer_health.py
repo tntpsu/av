@@ -356,6 +356,19 @@ class LayerHealthAnalyzer:
                 self._lane_change_curvature_bias_mask = _cbm
             if _cbm is not None and i < len(_cbm) and bool(_cbm[i]):
                 flags.append("lane_change_curvature_bias")
+            # 2026-11-13 (T-GT-PATH-CURVATURE-GRADE-ARTEFACT): frames of a grade window where the GT κ disagrees with the map.
+            _gcm = getattr(self, "_gt_curvature_artefact_mask", None)
+            if _gcm is None and "ground_truth/path_curvature" in f:
+                try:
+                    from backend.invariant_lint import gt_curvature_windows as _gtcw
+                except ImportError:  # pragma: no cover
+                    from tools.debug_visualizer.backend.invariant_lint import gt_curvature_windows as _gtcw  # type: ignore
+                _gcm = np.zeros(len(f["ground_truth/path_curvature"]), dtype=bool)
+                for _w in _gtcw(f).get("grade", []):
+                    _gcm[_w["frames"][0]:_w["frames"][1] + 1] = True
+                self._gt_curvature_artefact_mask = _gcm
+            if _gcm is not None and i < len(_gcm) and bool(_gcm[i]):
+                flags.append("gt_curvature_artefact")
         except Exception:
             pass
         # Regime crossfade partner (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE, 2026-11-11): frames inside a window whose partner ≠ outgoing.

@@ -208,6 +208,14 @@ work on a missing `TESTS.md`.
   `lane_change_decision_contract` before any lane-change verdict. **Found on the way (T-LMPC-OSQP-INACCURATE-STATUS):** OSQP's `solved inaccurate`
   (a space) never matched the LMPC's `solved_inaccurate`, so every inaccurate solve counted toward the PP fallback; landed as the legacy
   classification (`mpc_solver_accept_inaccurate: false`, arm `config/exp_ab_lmpc_accept_inaccurate.yaml`) with `control/mpc_solver_status` recorded.
+- **GT path curvature is a PLAN-VIEW quantity (player REBUILT 2026-11-13 15:27, T-GT-PATH-CURVATURE-GRADE-ARTEFACT):** `GroundTruthReporter.pathCurvatureHorizontalProjection`
+  true — `GetPathCurvature` measures the heading change of the XZ-projected path (`−Vector3.SignedAngle(prev, next, up)`); the legacy `Vector3.Angle` of 3-D directions read a grade
+  ramp's PITCH change as curvature: −0.0177 (an R56 right-hander, negative on the climb AND the descent — Dot(Cross, up) ≈ 0 and Mathf.Sign(0) = +1) at every one of hill_highway's
+  12 grade boundaries, exactly reproduced offline (`tools/gt_path_curvature_replay.py`). The production steady-sideslip model scheduled +1.5–1.7° of false heading state on it at
+  12 m/s → a +0.03 right steer and a 0.12 m pre-arc drift before every R100; the map-backed chain never saw it. Arm in every recording: `vehicle/path_curvature_horizontal_projection`
+  (absent/0 = legacy player); `false` = kill-switch. Gate 11 runs: hill pre-arc |e| 0.118 → 0.015–0.036, Trajectory 98.4 → 98.6–98.8, every flat track's arc κ_GT identical to 5e-7.
+  Never compare hill / g1 / g2 pre-arc numbers or any κ-scheduled heading-state number across this rebuild; read lint `gt_curvature_vs_map` (GRADE windows = the artefact;
+  arc-boundary windows = the map's at-car κ one sample behind the GT, information) before any κ-scheduled verdict. Only hill_highway / hill_g1 / hill_g2 have grade.
 - **Tight-curve lateral (PROMOTED 2026-10-16, option B):** classical Stanley takes PP's slot on map κ ≥ 0.015 at all speeds ≤ 20 m/s
   (`control.regime.stanley_tight_curve_routing`); its law fixes live under `control.lateral.stanley_*` (source-aware
   sign, `radians` units, `gt_path_tangent` heading, `map_horizon` FF with 0.35 s lag-preview, `radians_speed_map` steer-command interface fed by
@@ -650,6 +658,10 @@ with Unity's 20 m per 1/m by a plant/model mismatch Unity does not have. Re-iden
   path's κ. Before blaming a controller for a lane-change offset, read analyze §29 "tracking vs path" (e/κ slope, corr, lag) and lint `lmpc_heading_source`: an error
   ∝ κ with no lag is a heading-state bias, an error ∝ κ̇ is a lag. And read the writer of any scorer flag: SignalIntegrity's rate-limiter deduction read a BYPASSED
   pipeline's limiter (the perception reference's) on LMPC frames — the 7th scorer-frame defect (T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE).
+- **A GT field a κ-scheduled term consumes inherits that field's FRAME, and the term multiplies the field's artefacts by its gain.** Unity's path curvature was a 3-D angle
+  (pitch included) for a plan-view quantity; the slip model turned −0.018 into +1.7° of heading state, the course lead into 2.3°. Lint every GT input a new κ-scheduled term reads
+  against the map (`gt_curvature_vs_map`) and reproduce a GT artefact offline from the track geometry (`tools/gt_path_curvature_replay.py`) before touching C#; the 10-17 sign
+  fix touched the same function and was "verified on sweeping / mixed" — tracks with no grade.
 - **A lead on a controller state must be the part the model MISSES, never the whole error rate.** The 11-13 course_yaw_lead formed T·(r − v·κ_at_car): the QP already
   plans the predictable part of that rate from its κ(s) horizon, so the lead double-counted it and fought every pre-steer (hill entries 4×, lane-change path error 2×);
   and a term scheduled on a GT field inherits that field's artefacts fivefold (Unity's path curvature reads −0.018 on grade transitions). Form it on the

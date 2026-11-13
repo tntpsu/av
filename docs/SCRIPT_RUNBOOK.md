@@ -500,9 +500,16 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
 
 ### `tools/sideslip_plant_fit.py` — the harness plant WITH sideslip dynamics (added 2026-11-13, T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING 1a)
 
+### tools/gt_path_curvature_replay.py — Unity's GT path curvature, offline (2026-11-13, T-GT-PATH-CURVATURE-GRADE-ARTEFACT)
+- Rebuilds a track's 3-D centre-line as `TrackBuilder.cs` does (straights, arcs, cosine-eased grade transitions, 1 m) and evaluates
+  `GroundTruthReporter.GetPathCurvature` two ways: `legacy_3d` (Vector3.Angle of 3-D directions — a grade ramp's pitch change reads as curvature: hill
+  −0.0177 at every grade boundary) and `horizontal` (the plan-view formula of the 2026-11-13 player). Flat tracks are identical to 1e-14.
+- `python3 tools/gt_path_curvature_replay.py tracks/hill_highway.yml` (per-boundary extremes) · `--identity tracks/*.yml` (max |Δκ| per track).
+- Pinned by `tests/test_gt_path_curvature_formula.py`; the lint `gt_curvature_vs_map` reads the recorded arm `vehicle/path_curvature_horizontal_projection`.
+
 - **Lint checks added 2026-11-13 PM (`tools/debug_visualizer/backend/invariant_lint.py`, 27 checks):** `lmpc_heading_lead` (course_yaw_lead only: the MEAN lead term on
-  settled LMPC arcs within ±0.1°) and `gt_curvature_vs_map` (WARN when `ground_truth/path_curvature` reads |κ| > 0.004 on frames the map calls straight — hill's
-  grade transitions read −0.018; read its windows before any κ-scheduled verdict). `python3 tools/analyze/lint_recording_invariants.py <rec>` prints both.
+  settled LMPC arcs within ±0.1°) and `gt_curvature_vs_map` (GRADE windows where `ground_truth/path_curvature` reads |κ| > 0.004 while the map reads 0: WARN on the legacy 3-D player,
+  FAIL on the plan-view player; arc-boundary windows are information). `python3 tools/analyze/lint_recording_invariants.py <rec>` prints both.
 - **Model location (2026-11-13 PM):** the bicycle itself (`BicycleConstants`, `bicycle_step`, `model_lead`, `SideslipLead` — T(v), the lead the LMPC's
   `course_yaw_lead` heading state applies) lives in `control/sideslip_plant.py`; this tool keeps the identification (`unity_lead`, `fit_iz`, the CLI) and imports it.
 - **Use when:** a lateral design question involves the body heading vs the course, the sideslip transient, or the loop's damping (journal #74 —

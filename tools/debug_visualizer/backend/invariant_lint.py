@@ -914,33 +914,77 @@ def check_lmpc_command_interface(f: h5py.File) -> Dict[str, Any]:
 
 
 GT_CURVATURE_MAP_STRAIGHT_BAND = 0.004   # 2026-11-13: |κ_GT| on a frame the map calls straight (κ_map < 0.0005); hill's grade transitions read −0.018
+GT_CURVATURE_ARC_BOUNDARY_S = 1.5        # a window this close to a map-κ step is the map's at-car sample lagging the GT by one sample, not an artefact
 
 
-def check_gt_curvature_vs_map(f: h5py.File) -> Dict[str, Any]:
-    """`ground_truth/path_curvature` (Unity's GetPathCurvature at the car) against `control/curvature_map_abs` on frames the MAP calls straight
-    (T-GT-PATH-CURVATURE-GRADE-ARTEFACT, 2026-11-13): on hill_highway the GT field reads −0.004 … −0.018 (an R56 right-hander) for ~1 s on each 5 m
-    grade-transition straight (odo 50–55 and 140–145 m) while the map reads 0.0000 — Unity's three-point curvature reads the VERTICAL bend as horizontal
-    curvature. Every κ-scheduled consumer of the GT field inherits it: the steady-sideslip model (β_ss 0.5° at 9.9 m/s → a +0.03 right steer and a
-    0.12 m pre-arc drift on hill's C1 TODAY), and any lead or feedforward formed on it (the 11-13 course_yaw_lead gate: 2.3°, 0.29 m). WARN names the
-    windows; a FAIL would need the map to be wrong instead, which this check cannot tell — read the track YAML's segment at the odometer."""
-    fid, title, ref = "gt_curvature_vs_map", "GT path curvature agrees with the map on straights", "T-GT-PATH-CURVATURE-GRADE-ARTEFACT (2026-11-13)"
+def gt_curvature_windows(f: h5py.File) -> Dict[str, Any]:
+    """The windows `check_gt_curvature_vs_map` classifies, with frame indices, for the PhilViz consumers (issue / triage / layer-health flag).
+    Returns {"horizontal": bool, "grade": [...], "arc_boundary": [...], "n_straight": int}; each window: t0, t1, kmin, kmax, odo, n, frames (a, b)."""
     need = ["ground_truth/path_curvature", "control/curvature_map_abs", "vehicle/unity_time"]
     if any(k not in f for k in need):
-        return _skip(fid, title, [k for k in need if k not in f], ref)
+        return {"horizontal": False, "grade": [], "arc_boundary": [], "n_straight": 0, "n_frames": 0, "available": False}
     kgt = np.asarray(f["ground_truth/path_curvature"][:], dtype=float); kmap = np.asarray(f["control/curvature_map_abs"][:], dtype=float)
     ut = np.asarray(f["vehicle/unity_time"][:], dtype=float); t = ut - ut[0]
     v = np.asarray(f["vehicle/speed"][:], dtype=float) if "vehicle/speed" in f else None
     odo = np.concatenate([[0.0], np.cumsum(v[:-1] * np.diff(ut))]) if v is not None and len(v) == len(ut) else None   # no odometer field: integrate speed on unity_time
-    bad = (kmap < 0.0005) & (np.abs(kgt) > GT_CURVATURE_MAP_STRAIGHT_BAND) & (t > 5.0)
+    grade = np.asarray(f["vehicle/road_grade"][:], dtype=float) if "vehicle/road_grade" in f else None
+    arm = f["vehicle/path_curvature_horizontal_projection"][:] if "vehicle/path_curvature_horizontal_projection" in f else None
+    horizontal = bool(arm is not None and len(arm) and int(np.nanmax(np.asarray(arm, dtype=float))) == 1)
+    gen = "horizontal (plan-view, player ≥ 2026-11-13)" if horizontal else "legacy 3-D formula (pre-2026-11-13 player)"
+    straight = (kmap < 0.0005) & (t > 5.0)
+    bad = straight & (np.abs(kgt) > GT_CURVATURE_MAP_STRAIGHT_BAND)
     idx = np.where(bad)[0]
-    n_straight = int(((kmap < 0.0005) & (t > 5.0)).sum())
-    if len(idx) < 5:
-        return _finding(fid, title, "PASS", f"{len(idx)} of {n_straight} map-straight frames with |κ_GT| > {GT_CURVATURE_MAP_STRAIGHT_BAND}", value={"n_frames": int(len(idx))}, fields=need, motivated_by=ref)
-    runs = np.split(idx, np.where(np.diff(idx) > 3)[0] + 1)
-    desc = "; ".join(f"t {t[r[0]]:.1f}–{t[r[-1]]:.1f} s κ_GT {kgt[r].min():+.4f}…{kgt[r].max():+.4f}" + (f" @ {odo[r[0]]:.0f} m" if odo is not None else "") for r in runs[:5])
-    return _finding(fid, title, "WARN", f"{len(idx)} map-straight frames in {len(runs)} windows read |κ_GT| > {GT_CURVATURE_MAP_STRAIGHT_BAND}: {desc}"
-                    "  ← a GT curvature artefact (grade transition?) feeds every κ-scheduled term (slip model, lead, FF); check the track YAML segment at that odometer",
-                    value={"n_frames": int(len(idx)), "n_windows": int(len(runs)), "max_abs_kappa_gt": float(np.abs(kgt[idx]).max())}, fields=need, motivated_by=ref)
+    n_straight = int(straight.sum())
+    # map-κ step times (an arc boundary): any frame where κ_map changes by > 1e-4
+    step_t = t[1:][np.abs(np.diff(kmap)) > 1e-4] if len(kmap) > 1 else np.array([])
+    grade_w, boundary_w = [], []
+    if len(idx):
+        for r in np.split(idx, np.where(np.diff(idx) > 3)[0] + 1):
+            a, b = int(r[0]), int(r[-1])
+            near_step = bool(len(step_t)) and bool(np.any(np.abs(step_t - t[a]) <= GT_CURVATURE_ARC_BOUNDARY_S) or np.any(np.abs(step_t - t[b]) <= GT_CURVATURE_ARC_BOUNDARY_S))
+            # An arc-boundary window is the GT's 3 m window straddling an arc start/end while the map's at-car κ has already stepped: |κ_GT| is bounded by
+            # the adjacent arc's κ. The artefact exceeds it (hill: 0.0177 on a straight 19 m before an R100 arc; the 7.9 s window is 110 m from any arc),
+            # so the bound — not the grade — separates the two: hill's second arc EXITS coincide with a grade transition (odo 319 / 555 m) and are boundaries.
+            near_m = (t >= t[a] - GT_CURVATURE_ARC_BOUNDARY_S) & (t <= t[b] + GT_CURVATURE_ARC_BOUNDARY_S)
+            arc_kappa_near = float(kmap[near_m].max()) if near_m.any() else 0.0
+            bounded_by_arc = float(np.abs(kgt[r]).max()) <= 1.1 * arc_kappa_near + 1e-6
+            grade_changes = bool(grade is not None and (np.abs(grade[max(0, a - 2):b + 3].max() - grade[max(0, a - 2):b + 3].min()) > 1e-4))
+            w = {"t0": float(t[a]), "t1": float(t[b]), "kmin": float(kgt[r].min()), "kmax": float(kgt[r].max()), "odo": float(odo[a]) if odo is not None else None, "n": int(len(r)),
+                 "frames": (a, b), "grade_changes": grade_changes, "near_map_step": near_step}
+            (boundary_w if (near_step and bounded_by_arc) else grade_w).append(w)
+    return {"horizontal": horizontal, "grade": grade_w, "arc_boundary": boundary_w, "n_straight": n_straight, "n_frames": int(len(idx)), "available": True}
+
+
+def check_gt_curvature_vs_map(f: h5py.File) -> Dict[str, Any]:
+    """`ground_truth/path_curvature` (Unity GetPathCurvature at the car) against `control/curvature_map_abs` on frames the MAP calls straight
+    (T-GT-PATH-CURVATURE-GRADE-ARTEFACT, 2026-11-13). The legacy 3-D formula read a grade ramp's PITCH change as curvature: on hill_highway −0.004 … −0.018
+    (an R56 right-hander, negative on the climb AND the descent) for ~1 s on every 5 m grade-transition straight, and the production steady-sideslip model
+    scheduled +1.5–1.7° of false heading state on it (a +0.03 right steer, 0.12 m pre-arc drift). The rebuilt player (2026-11-13) measures the plan-view
+    curvature and records `vehicle/path_curvature_horizontal_projection` = 1.
+    Windows are classified: GRADE (the road grade changes inside the window — the artefact) vs ARC-BOUNDARY (within GT_CURVATURE_ARC_BOUNDARY_S of a map-κ
+    step: the map's at-car κ is one sample behind the GT at an arc start — hairpin / s_loop / mixed show these; information, not a defect).
+    Legacy player + grade windows → WARN (known, pre-rebuild); horizontal player + grade windows → FAIL (the writer regressed); none → PASS."""
+    fid, title, ref = "gt_curvature_vs_map", "GT path curvature agrees with the map on straights", "T-GT-PATH-CURVATURE-GRADE-ARTEFACT (2026-11-13)"
+    need = ["ground_truth/path_curvature", "control/curvature_map_abs", "vehicle/unity_time"]
+    if any(k not in f for k in need):
+        return _skip(fid, title, [k for k in need if k not in f], ref)
+    W = gt_curvature_windows(f)
+    horizontal, grade_w, boundary_w, n_straight, idx = W["horizontal"], W["grade"], W["arc_boundary"], W["n_straight"], range(W["n_frames"])
+    gen = "horizontal (plan-view, player ≥ 2026-11-13)" if horizontal else "legacy 3-D formula (pre-2026-11-13 player)"
+    def _desc(ws):
+        return "; ".join(f"t {w['t0']:.1f}–{w['t1']:.1f} s κ_GT {w['kmin']:+.4f}…{w['kmax']:+.4f}" + (f" @ {w['odo']:.0f} m" if w["odo"] is not None else "") for w in ws[:5])
+    value = {"generation": "horizontal" if horizontal else "legacy_3d", "n_frames": int(len(idx)), "n_grade_windows": len(grade_w), "n_arc_boundary_windows": len(boundary_w),
+             "max_abs_kappa_gt_grade": float(max((abs(w["kmin"]) for w in grade_w), default=0.0) if grade_w else 0.0)}
+    if not grade_w:
+        return _finding(fid, title, "PASS", f"{gen}: {len(idx)} of {n_straight} map-straight frames with |κ_GT| > {GT_CURVATURE_MAP_STRAIGHT_BAND}"
+                        + (f"; {len(boundary_w)} arc-boundary window(s) (map at-car κ one sample behind the GT — information): {_desc(boundary_w)}" if boundary_w else ""),
+                        value=value, fields=need, motivated_by=ref)
+    sev = "FAIL" if horizontal else "WARN"
+    tail = ("  ← the plan-view player must read 0 on a grade ramp: the GT writer regressed" if horizontal
+            else "  ← pre-rebuild 3-D curvature: every κ-scheduled term (slip model, lead, FF) inherits it; rebuild the player (T-GT-PATH-CURVATURE-GRADE-ARTEFACT)")
+    return _finding(fid, title, sev, f"{gen}: {len(grade_w)} GRADE window(s) with |κ_GT| > {GT_CURVATURE_MAP_STRAIGHT_BAND} while the map reads 0: {_desc(grade_w)}"
+                    + (f"; plus {len(boundary_w)} arc-boundary window(s) not counted" if boundary_w else "") + tail,
+                    value=value, fields=need + ["vehicle/road_grade", "vehicle/path_curvature_horizontal_projection"], motivated_by=ref)
 
 
 HEADING_LEAD_ARC_BAND_DEG = 0.10   # 2026-11-13 PM: course_yaw_lead's lead term on a SETTLED arc (ψ̇ = 0 by construction)

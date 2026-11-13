@@ -39,13 +39,14 @@ def test_command_chain_and_road_heading_fields_round_trip(tmp_path: Path) -> Non
         cc = ControlCommand(timestamp=float(i), steering=-0.1, throttle=0.0, brake=0.0, mpc_steering_normalized=qp, mpc_command_scale=scale)
         vs = VehicleState(timestamp=float(i), position=np.zeros(3), rotation=np.array([0.0, 0.0, 0.0, 1.0]), velocity=np.zeros(3),
                           angular_velocity=np.zeros(3), speed=8.8, steering_angle=0.0, motor_torque=0.0, brake_torque=0.0,
-                          road_heading_centered_tangent=cen, course_delta_deg=course, body_slip_deg=slip)
+                          road_heading_centered_tangent=cen, course_delta_deg=course, body_slip_deg=slip, path_curvature_horizontal_projection=cen)
         rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, control_command=cc, vehicle_state=vs))
     rec.close()
     with h5py.File(rec.output_file, "r") as f:
         assert [round(float(x), 3) for x in f["control/mpc_steering_normalized"][:]] == [-0.162, -0.104]
         assert [round(float(x), 1) for x in f["control/mpc_command_scale"][:]] == [0.7, 1.0]
         assert f["vehicle/road_heading_centered_tangent"][:].tolist() == [0, 1]
+        assert f["vehicle/path_curvature_horizontal_projection"][:].tolist() == [0, 1]   # 2026-11-13 GT curvature arm
         # course / body slip (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10): NaN = pre-rebuild player
         cd = f["vehicle/course_delta_deg"][:]; bs = f["vehicle/body_slip_deg"][:]
         assert np.isnan(cd[0]) and np.isnan(bs[0])

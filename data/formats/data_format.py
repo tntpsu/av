@@ -38,6 +38,7 @@ class VehicleState:
     throttle_effective: float = float('nan')
     speed_clamp_active: int = 0
     road_heading_centered_tangent: int = 0   # 2026-11-10: Unity's road heading is the centred tangent at the car's station (1) — 0 = legacy player (chord of the sample segment, half a sample behind)
+    path_curvature_horizontal_projection: int = 0   # 2026-11-13: Unity GetPathCurvature on the horizontal projection (0 = legacy 3-D formula / pre-rebuild player)
     # Course vs body heading (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10): the LMPC's kinematic heading state is the COURSE; NaN = pre-rebuild player (arm key)
     course_delta_deg: float = float('nan')   # course (velocity direction) − road tangent, deg, + right
     body_slip_deg: float = float('nan')      # body heading − course, deg, + right

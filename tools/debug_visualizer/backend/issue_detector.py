@@ -4375,6 +4375,23 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                                 "fields": {"max_abs_diff_m": float(_rr["max_abs_diff_m"]), "path_max_abs_diff_m": float(_rr["path_max_abs_diff_m"])},
                                 "root_cause": "lane_change_reference_replay_broken",
                             })
+                    # 2026-11-13 (T-GT-PATH-CURVATURE-GRADE-ARTEFACT): Unity's GT path curvature read a grade ramp's pitch change as curvature (legacy 3-D player).
+                    try:
+                        from backend.invariant_lint import gt_curvature_windows as _gtcw
+                    except ImportError:  # pragma: no cover
+                        from tools.debug_visualizer.backend.invariant_lint import gt_curvature_windows as _gtcw  # type: ignore
+                    _gw = _gtcw(f)
+                    for _w in _gw.get("grade", []):
+                        issues.append({
+                            "frame": int(_w["frames"][0]), "end_frame": int(_w["frames"][1]), "type": "gt_curvature_grade_artefact",
+                            "severity": "high" if _gw.get("horizontal") else "medium",
+                            "description": (f"ground_truth/path_curvature reads {_w['kmin']:+.4f}…{_w['kmax']:+.4f} at t {_w['t0']:.1f}–{_w['t1']:.1f} s while the map reads 0 and the road grade "
+                                            f"changes — the {'plan-view player REGRESSED' if _gw.get('horizontal') else 'legacy 3-D formula reading the grade ramp as an R56 right-hander'}; every "
+                                            f"κ-scheduled term (steady-sideslip model: +1.5–1.7° of heading state at 12 m/s, a +0.03 right steer, 0.12 m pre-arc drift) inherits it. "
+                                            f"T-GT-PATH-CURVATURE-GRADE-ARTEFACT."),
+                            "fields": {"kappa_gt_min": float(_w["kmin"]), "kappa_gt_max": float(_w["kmax"]), "odo_m": _w.get("odo"), "player": "horizontal" if _gw.get("horizontal") else "legacy_3d"},
+                            "root_cause": "gt_path_curvature_3d_formula" if not _gw.get("horizontal") else "gt_path_curvature_writer_regressed",
+                        })
                     # 2026-11-13 (T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE): a tracking error PROPORTIONAL to the path's curvature inside a manoeuvre.
                     try:
                         from tools.lane_change_analysis import curvature_bias as _lccb

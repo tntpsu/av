@@ -803,7 +803,15 @@ feedforward at every speed (`tools/lmpc_gain_hold.py gains`); K_e's fall with sp
 reference over the horizon would double-count it — T-LANE-CHANGE-REFERENCE-PREVIEW refuted 11-13. The harness residual is the
 unmodelled 0.1 s pipeline delay plus the rate-penalty comfort trade — 3 m per 1/m / 0.025 m on the corrected harness driver (the 8 m per 1/m and the
 "harmful delay compensator" measured 11-13 noon were the driver's uncommitted warm start: `run_closed_loop` never called `update_last_steering_norm`
-and the camera writer's fallback stored `steering / max_steering` in speed_map — fixed 14:00).** **`course_yaw_lead` (LANDED 2026-11-13 PM, kill-switched — stage 1b):** the heading state = the COURSE error (+ the < 3 m/s body blend) + an EXPLICIT lead
+and the camera writer's fallback stored `steering / max_steering` in speed_map — fixed 14:00).** **Ground-truth curvature contract (2026-11-13, T-GT-PATH-CURVATURE-GRADE-ARTEFACT):** `ground_truth/path_curvature` and the road heading are PLAN-VIEW quantities — Unity's
+`GetPathCurvature` projects the two path directions at s ∓ 1.5 m onto XZ before `−SignedAngle(prev, next, up)` (`pathCurvatureHorizontalProjection`, arm
+`vehicle/path_curvature_horizontal_projection`; false / absent = the legacy 3-D `Vector3.Angle`, which read hill's grade ramps as −0.0177). Player generations and their arms: 11-04
+brake-as-decel (`vehicle/brake_accel_applied_mps2`), 11-08 throttle band off (`vehicle/throttle_effective`) + tyre sub-steps (`vehicle/tyre_substeps`), 11-10 centred road
+tangent (`vehicle/road_heading_centered_tangent`), 11-13 plan-view curvature. Offline identity: `tools/gt_path_curvature_replay.py` (TrackBuilder + GetPathCurvature in Python).
+Every κ-scheduled consumer (slip model κ_ref, any lead or FF) reads this field; lint `gt_curvature_vs_map` classifies disagreements with the map as GRADE (artefact) or
+arc-boundary (the map's at-car κ one sample behind the GT; information).
+
+**`course_yaw_lead` (LANDED 2026-11-13 PM, kill-switched — stage 1b):** the heading state = the COURSE error (+ the < 3 m/s body blend) + an EXPLICIT lead
 T(v)·LP(ψ̇), ψ̇ = r_IMU − v·κ_ref (κ_ref = road κ + lane-change path κ), τ_f 0.10 s; T(v) = the identified plant's sideslip lead (`control/sideslip_plant.py::SideslipLead`,
 0.23 / 0.40 / 0.70 s at 9.9 / 12 / 14.5). It writes explicitly the lead the body heading's sideslip transient used to provide by accident (journal #74), so the
 QP no longer corrects that transient through K_ψ: on the dynamic plant ζ 0.04–0.08 → 0.29–0.44, arcs identical (ψ̇ = 0 there: the DC gains are untouched),

@@ -51,6 +51,12 @@ public class GroundTruthReporter : MonoBehaviour
     // which the LMPC's heading gain turned into 0.03–0.08 m of outside offset. true = centred tangent (centre(s+0.5 m) − centre(s−0.5 m)),
     // the same construction GetReferencePoint uses for the lookahead; false = legacy chord. Recorded per frame as roadHeadingCenteredTangent.
     public bool roadHeadingCenteredTangent = true;
+    // 2026-11-13 (T-GT-PATH-CURVATURE-GRADE-ARTEFACT): GetPathCurvature measures the heading change of the HORIZONTAL (plan-view) path.
+    // The legacy 3-D Vector3.Angle read a grade ramp's PITCH change as curvature (hill's 5 m grade transitions: −0.0177, an R56 right-hander,
+    // negative on the climb and the descent because Cross(prev, next) of two vectors in one vertical plane has Dot(·, up) ≈ 0 and Mathf.Sign(0) = +1),
+    // and the LMPC's steady-sideslip model scheduled +1.5–1.7° of false heading state on it. false = legacy 3-D formula (kill-switch).
+    // Recorded per frame as pathCurvatureHorizontalProjection (absent = pre-rebuild player). Identity on every flat track (y constant).
+    public bool pathCurvatureHorizontalProjection = true;
     // Course (velocity-direction) heading error and body slip, refreshed by every GetRoadFrameMetrics() call (2026-11-10,
     // T-GT-HEADING-IS-BODY-NOT-COURSE): the LMPC's kinematic heading state is the COURSE; the body sits 0.06–0.39° off its own
     // travel on steady arcs (WheelCollider sideslip). Below 0.5 m/s the course is undefined and equals the body heading.
@@ -1996,6 +2002,21 @@ public class GroundTruthReporter : MonoBehaviour
         {
             return 0f;
         }
+        if (pathCurvatureHorizontalProjection)
+        {
+            // Plan-view curvature: project both directions onto the ground plane (XZ) before measuring the heading change, so a grade
+            // ramp contributes nothing. SignedAngle about +Y, negated, is the same +left convention as the legacy sign below.
+            dirPrev.y = 0f;
+            dirNext.y = 0f;
+            if (dirPrev.sqrMagnitude < 1e-6f || dirNext.sqrMagnitude < 1e-6f)
+            {
+                return 0f;
+            }
+            dirPrev.Normalize();
+            dirNext.Normalize();
+            float planarDeltaRad = -Vector3.SignedAngle(dirPrev, dirNext, Vector3.up) * Mathf.Deg2Rad;
+            return planarDeltaRad / Mathf.Max(1e-4f, sampleDistance * 2f);
+        }
 
         // Signed heading change in the ground plane. The ground plane is XZ with world +Y up (every other
         // frame computation here uses Vector3.Cross(Vector3.up, dir) and Atan2(x, z)); the previous
@@ -2004,9 +2025,11 @@ public class GroundTruthReporter : MonoBehaviour
         // fix: +left (matches the map profile's direction_sign), verified on sweeping (left) / mixed (right).
         Vector3 cross = Vector3.Cross(dirPrev, dirNext);
         float sign = 0f;
-        if (cross.sqrMagnitude > 1e-12f)
+        float crossUp = Vector3.Dot(cross, Vector3.up);
+        if (cross.sqrMagnitude > 1e-12f && Mathf.Abs(crossUp) > 1e-9f)
         {
-            sign = -Mathf.Sign(Vector3.Dot(cross, Vector3.up));
+            // 2026-11-13: a bend in a vertical plane (grade change) has crossUp ≈ 0 — legacy Mathf.Sign(0) = +1 made it a right-hander; now 0.
+            sign = -Mathf.Sign(crossUp);
         }
         float headingDeltaRad = Vector3.Angle(dirPrev, dirNext) * Mathf.Deg2Rad * sign;
         float arcLength = Mathf.Max(1e-4f, sampleDistance * 2f);

@@ -241,6 +241,7 @@ def arc_plant_gain(f: h5py.File) -> Dict[str, Any]:
     exits = arc_exit_state_errors(f)
     return {"present": True, "arms": arms, "stretches": out, "verdict": verdict, "qp_source": qp_source,
             "heading_verdict": heading_verdict, "heading_source": arms["heading_error_source"],
+            "gt_curvature_horizontal": (int(np.nanmax(f["vehicle/path_curvature_horizontal_projection"][:].astype(float))) if "vehicle/path_curvature_horizontal_projection" in f and len(f["vehicle/path_curvature_horizontal_projection"]) else 0),   # 2026-11-13: 1 = plan-view GT κ (rebuilt player); 0 = legacy 3-D formula
             "heading_lead_p95_deg": (float(np.degrees(np.nanpercentile(np.abs(f["control/mpc_heading_lead_term_rad"][:].astype(float)), 95))) if "control/mpc_heading_lead_term_rad" in f and np.isfinite(f["control/mpc_heading_lead_term_rad"][:].astype(float)).any() else float("nan")),   # 2026-11-13 PM
             "arc_exit_verdict": exits["verdict"], "arc_exit_max_deg": exits["max_error_deg"], "arc_exits": exits["exits"], "arc_exit_state_source": exits["state_source"],
             "body_slip_deg": float(np.nanmedian([s_["body_slip_deg"] for s_ in out])) if out else float("nan"),

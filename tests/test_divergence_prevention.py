@@ -16,6 +16,24 @@ sys.path.insert(0, str(project_root))
 from control.pid_controller import LateralController, VehicleController
 
 
+def _latest_two_lane(recordings):
+    """Divergence tests measure the car vs the SELECTED lane on a two-lane track. A lane-change recording (highway_3lane, lanes > 2) crosses 3.6 m by
+    design and its perception reference sits off the dashed dividers — the mtime-latest picker must skip those (2026-11-13 PM: the L2 gate run became the
+    newest file and two tests read its lane change as an escape). Same rule as tests/test_real_data_validation._latest_two_lane_recording."""
+    import json
+    for p in recordings:
+        try:
+            with h5py.File(p, 'r') as f:
+                if 'meta/runtime_config_json' in f:
+                    lanes = (json.loads(f['meta/runtime_config_json'][0]).get('track') or {}).get('lanes')
+                    if lanes is not None and int(lanes) > 2:
+                        continue
+            return p
+        except Exception:
+            continue
+    pytest.skip("No two-lane recording available")
+
+
 def _lateral_error_at_car(f: h5py.File) -> np.ndarray:
     """The scorer's lateral-error frame (CLAUDE.md "Lateral-error frame", 2026-09-28): the car's road-frame cross-track vs the selected lane centre,
     returned in ref_x sign — a drop-in for `control/lateral_error`, which is the PERCEPTION reference point's lookahead offset. On a multi-lane
@@ -44,7 +62,7 @@ class TestDivergencePrevention:
         if not recordings:
             pytest.skip("No recordings available")
         
-        latest = recordings[0]
+        latest = _latest_two_lane(recordings)
         
         with h5py.File(latest, 'r') as f:
             lat_err = _lateral_error_at_car(f)
@@ -85,7 +103,7 @@ class TestDivergencePrevention:
         if not recordings:
             pytest.skip("No recordings available")
 
-        latest = recordings[0]
+        latest = _latest_two_lane(recordings)
 
         with h5py.File(latest, 'r') as f:
             lat_err = _lateral_error_at_car(f)
@@ -129,7 +147,7 @@ class TestDivergencePrevention:
         if not recordings:
             pytest.skip("No recordings available")
         
-        latest = recordings[0]
+        latest = _latest_two_lane(recordings)
         
         with h5py.File(latest, 'r') as f:
             positions = f['vehicle/position'][:]
@@ -208,7 +226,7 @@ class TestDivergencePrevention:
         if not recordings:
             pytest.skip("No recordings available")
         
-        latest = recordings[0]
+        latest = _latest_two_lane(recordings)
         
         with h5py.File(latest, 'r') as f:
             steering = f['control/steering'][:]
@@ -245,7 +263,7 @@ class TestEscapePrevention:
         if not recordings:
             pytest.skip("No recordings available")
         
-        latest = recordings[0]
+        latest = _latest_two_lane(recordings)
         
         with h5py.File(latest, 'r') as f:
             # 2026-11-11: the CAR's offset (at-car road-frame cross-track, the scorer's frame since 2026-09-28), not control/lateral_error —
@@ -281,7 +299,7 @@ class TestEscapePrevention:
         if not recordings:
             pytest.skip("No recordings available")
 
-        latest = recordings[0]
+        latest = _latest_two_lane(recordings)
 
         with h5py.File(latest, 'r') as f:
             lat_err = _lateral_error_at_car(f)
