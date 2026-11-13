@@ -317,6 +317,7 @@ F_KPATH = "control/lane_change_curvature_ref"
 F_SLIP_BODY = "vehicle/body_slip_deg"
 F_SLIP_STEADY = "control/mpc_heading_slip_steady_rad"
 F_SLIP_KAPPA = "control/mpc_heading_slip_kappa_ref"
+F_SLIP_LP = "control/mpc_heading_slip_lp_rad"          # 2026-11-13: the low-passed slip deviation; β − β_ss − LP = the slip TRANSIENT the heading state still carries
 F_SPEED = "vehicle/speed"
 CURVATURE_BIAS_SLOPE_M = 25.0        # e/κ above this (m per 1/m) with |corr| > 0.7 inside a manoeuvre = a κ-proportional offset, not a lag
 CURVATURE_BIAS_CORR = 0.7            # (Unity 11-12: 41–54 / 0.89–0.96; the kinematic harness's own κ response at 13.6 m/s: 20 / 0.82 — below the bar)
@@ -338,7 +339,8 @@ def curvature_bias(f: h5py.File) -> Dict[str, Any]:
     cfg_mpc = (snapshot(f).get("trajectory", {}) or {}).get("mpc", {}) or {}
     a_m = float(cfg_mpc.get("mpc_heading_slip_steady_a_m", 1.714) or 1.714); b_s2 = float(cfg_mpc.get("mpc_heading_slip_steady_b_s2", 0.02239) or 0.02239)
     slip_src = str(cfg_mpc.get("mpc_heading_slip_curvature_source", "road_gt") or "road_gt")
-    body = _arr(f, F_SLIP_BODY, n); steady = _arr(f, F_SLIP_STEADY, n); kslip = _arr(f, F_SLIP_KAPPA, n)
+    body = _arr(f, F_SLIP_BODY, n); steady = _arr(f, F_SLIP_STEADY, n); kslip = _arr(f, F_SLIP_KAPPA, n); lp = _arr(f, F_SLIP_LP, n)
+    resid = (np.radians(body) - steady - lp) if (body is not None and steady is not None and lp is not None) else None
     out = []
     changing = np.asarray(state) == "changing"
     for (i0, i1) in manoeuvre_windows(f, n, pad_s=0.0):
@@ -370,6 +372,19 @@ def curvature_bias(f: h5py.File) -> Dict[str, Any]:
              "slip_steady_subtracted_p95_deg": round(float(np.degrees(np.nanpercentile(np.abs(steady[idx]), 95))), 3) if steady is not None and np.isfinite(steady[idx]).any() else None,
              "slip_kappa_follows_path": (bool(np.corrcoef(kslip[idx], kw)[0, 1] > 0.9) if kslip is not None and np.isfinite(kslip[idx]).all() and np.std(kslip[idx]) > 1e-9 else False),
              "slip_curvature_source": slip_src, "frames": [int(idx[0]), int(idx[-1])]}
+        # 2026-11-13 (T-LMPC-LOOP-GAIN-VS-SPEED Phase 0): decompose e into the slip TRANSIENT the heading state carries (r = β − β_ss − LP; the QP
+        # corrects it through K_ψ: coefficient ≈ −K_ψ/K_e, −10.4…−12.2 m/rad on the 11-13 gate) and the loop's lag response (κ, κ̇ terms).
+        kd = np.gradient(kw, tw) if np.isfinite(dtm) and dtm > 0 else np.zeros_like(kw)
+        try:
+            A2 = np.column_stack([kw, kd]); c2, *_ = np.linalg.lstsq(A2, ew, rcond=None); r2_two = float(1.0 - np.var(ew - A2 @ c2) / np.var(ew))
+            w["lag_r2_two_term"] = round(r2_two, 3)
+            if resid is not None and np.isfinite(resid[idx]).all() and np.std(resid[idx]) > 1e-9:
+                A3 = np.column_stack([resid[idx], kw, kd]); c3, *_ = np.linalg.lstsq(A3, ew, rcond=None); r2_three = float(1.0 - np.var(ew - A3 @ c3) / np.var(ew))
+                w.update({"slip_transient_coef_m_per_rad": round(float(c3[0]), 2), "slip_transient_share": round(max(0.0, r2_three - r2_two), 3),
+                          "lag_kappa_coef_m_per_inv_m": round(float(c3[1]), 1), "lag_kappa_dot_coef_m_s": round(float(c3[2]), 1), "r2_three_term": round(r2_three, 3),
+                          "slip_transient_p95_deg": round(float(np.degrees(np.percentile(np.abs(resid[idx]), 95))), 3)})
+        except (ValueError, np.linalg.LinAlgError):
+            pass
         w["bias"] = bool(abs(slope) > CURVATURE_BIAS_SLOPE_M and np.isfinite(corr) and abs(corr) > CURVATURE_BIAS_CORR)
         w["slip_unsubtracted"] = bool(w["expected_beta_ss_p95_deg"] > SLIP_UNSUBTRACTED_MIN_DEG and (w["slip_steady_subtracted_p95_deg"] is None or w["slip_steady_subtracted_p95_deg"] < 0.05))
         out.append(w)
@@ -378,6 +393,8 @@ def curvature_bias(f: h5py.File) -> Dict[str, Any]:
     n_bias = sum(1 for w in out if w["bias"])
     return {"status": "bias" if n_bias else "ok", "windows": out, "n_bias": n_bias, "n_slip_unsubtracted": sum(1 for w in out if w["slip_unsubtracted"]),
             "max_slope_m_per_inv_m": max(abs(w["slope_m_per_inv_m"]) for w in out), "max_peak_abs_error_m": max(w["peak_abs_error_m"] for w in out),
+            "slip_transient_coef_m_per_rad": (min((w["slip_transient_coef_m_per_rad"] for w in out if "slip_transient_coef_m_per_rad" in w), default=None)),
+            "slip_transient_share_max": (max((w["slip_transient_share"] for w in out if "slip_transient_share" in w), default=None)),
             "slip_curvature_source": slip_src}
 
 
@@ -410,6 +427,10 @@ def summary_lines(path: str | Path) -> List[str]:
                          f"(corr {w['corr']}, lag {w['lag_s']} s) · body slip p95 {w['body_slip_p95_deg']}° vs β_ss(κ_path, v) {w['expected_beta_ss_p95_deg']}°, "
                          f"subtracted {w['slip_steady_subtracted_p95_deg']}° [slip κ source {w['slip_curvature_source']}]"
                          + ("  ← κ-PROPORTIONAL OFFSET" if w["bias"] else "") + ("  ← PATH-ARC SLIP UNSUBTRACTED (mpc_heading_slip_curvature_source reference)" if w["slip_unsubtracted"] else ""))
+            if "slip_transient_coef_m_per_rad" in w:
+                lines.append(f"         decomposition: slip transient (β − β_ss − LP, p95 {w['slip_transient_p95_deg']:.2f}°) {w['slip_transient_coef_m_per_rad']:+.1f} m/rad "
+                             f"(≈ −K_ψ/K_e; R² {w['lag_r2_two_term']:.2f} → {w['r2_three_term']:.2f}), loop lag {w['lag_kappa_coef_m_per_inv_m']:+.1f}·κ {w['lag_kappa_dot_coef_m_s']:+.1f}·κ̇ "
+                             f"[T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING / T-LANE-CHANGE-REFERENCE-PREVIEW]")
         return lines
 
 

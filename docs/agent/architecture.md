@@ -786,7 +786,12 @@ state becomes body − w·(β_ss + LP(β − β_ss)) with β_ss = κ_GT·(a − 
 y = β/κ space (T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED): a 1.714 m, b 0.02239 s² on 17 settled road arcs 3.6–15.0 m/s incl. the ACC scenarios' 49-s 15.0 m/s arcs (y rms
 0.070 m, the 15 m/s arcs within 1 %). The 11-11 regression in β let the hairpin's ±5° rows set both constants and under-read every LMPC-driven arc 12–28 % in the
 ratio; the old pair is the kill-switch `config/exp_ab_heading_slip_2026_11_12.yaml`. Lane-change windows are validation data (κ_car/κ_path 1.26, β lags κ_path
-0.2 s), never identification data.** The steady part follows a κ
+0.2 s), never identification data.** **The slip TRANSIENT the state still carries (β − β_ss − LP, p95 0.5–0.66° on a lane change) is corrected through
+K_ψ like the steady slip was: on the 11-13 gate runs its coefficient on the path error is −10.4…−12.2 m/rad = −K_ψ/K_e (R² 0.6 → 0.87), ≈ half of the
+0.16–0.23 m. It is also the loop's damping (corr with ė +0.47–0.65 on changes and on normal driving; journal #74) — T-LMPC-COURSE-STATE-WITH-EXPLICIT-
+DAMPING must replace it with an explicit term, never subtract it. The rest of the lane-change error is the loop's actuator-lag response with the
+reference fixed at the car (harness on the right plant 8 m per 1/m; T-LANE-CHANGE-REFERENCE-PREVIEW). The QP's zero-error command equals the
+feedforward at every speed (`tools/lmpc_gain_hold.py gains`); K_e's fall with speed is the κv² fade by design (T-LMPC-LOOP-GAIN-VS-SPEED refuted 11-13).** The steady part follows a κ
 step at once, only the deviation keeps the 3 s filter (the fast part — the yaw lead — unchanged: corr(fast, ė) mixed +0.61 → +0.62, hill
 +0.88 → +0.86). Replay: hairpin exit 2.84° → 0.44°, s_loop 0.45/0.80 → 0.03/0.11°, promoted arcs within 0.06°. Re-seeding the filter on the
 step reads 2.43° (the slip has not moved yet on that frame). Recorded `control/mpc_heading_state_rad` / `_slip_steady_rad` / `_slip_lp_rad`;

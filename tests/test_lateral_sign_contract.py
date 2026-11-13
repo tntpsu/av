@@ -41,7 +41,7 @@ from __future__ import annotations
 import copy
 import math
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 import pytest
@@ -64,8 +64,23 @@ def max_steer_map(v: float) -> float:
     return float(np.interp(v, [0.0, 12.0], [0.5236, 0.2793]))
 
 
-def l_eff(v: float) -> float:
+def l_eff_legacy_2026_10_11(v: float) -> float:
+    """The 2026-10-11 sysid's steer-to-yaw wheelbase law on the OLD tyre (understeer growing with v²): 3.6 m at 9.8 m/s, 4.16 at 12, 5.09 at 15.
+    The plant of every reproducer pinned before 2026-11-08 (TestHarnessCalibration, LEGACY_REFERENCE arms)."""
     return 2.5 * (1.0 + 0.0046 * v * v)
+
+
+L_EFF_2026_11_08 = 3.6   # the sub-stepped tyre (player rebuilt 2026-11-08): tan(wheel)/κ_car on SETTLED Unity arcs 3.61 (h11 15.0 m/s, κ 0.002), 3.60 (h9 15.0),
+#   3.59 (highway_65 12.0), 3.61 / 3.60 (hill 9.8 / 9.9), 3.61 (mixed R200 12.0) — speed-INDEPENDENT, 3.60 ± 0.07 (2026-11-13, T-LMPC-LOOP-GAIN-VS-SPEED Phase 0);
+#   = the production model's mpc_plant_leff_m. The legacy law read 41 % high at 15 m/s and made the lane-change harness agree with Unity's 20 m per 1/m by
+#   a plant/model mismatch Unity does not have (feedback_harness_sensor_frame_and_ab_loop: re-identify after ANY plant change — the 11-08 tyre was one).
+
+
+def l_eff_2026_11_08(v: float) -> float:
+    return L_EFF_2026_11_08
+
+
+l_eff = l_eff_legacy_2026_10_11   # the module-level name every pre-11-13 call used
 
 
 # ---------------------------------------------------------------------------
@@ -130,6 +145,7 @@ class UnityFramePlant:
     delay_frames: int = PIPELINE_DELAY_FRAMES
     ref_x_offset_m: float = 0.0                # 2026-11-11: a PERCEPTION error on the trajectory's reference point only (GT fields stay truthful)
     entry_preview: bool = False               # 2026-11-11: publish the reference entry preview's stand-in (max κ over the horizon: the NEXT curve however far away)
+    wheelbase_law: Optional[Callable[[float], float]] = None   # 2026-11-13: the plant generation's steer-to-yaw wheelbase; None = the legacy 10-11 law (pinned reproducers)
     pos: np.ndarray = field(default_factory=lambda: np.zeros(2))
     theta: float = 0.0                         # CCW heading, world frame
     wheel_rad: float = 0.0                     # signed in Unity's command sense (+ right)
@@ -202,7 +218,8 @@ class UnityFramePlant:
         target = self.gain * max_steer_map(self.speed) * cmd
         a = dt / max(self.tau_s, 1e-6)
         self.wheel_rad += (target - self.wheel_rad) * min(1.0, a)
-        self.yaw_rate_ccw = -self.speed * math.tan(self.wheel_rad) / l_eff(self.speed)   # + command = right = CW
+        _law = self.wheelbase_law or l_eff_legacy_2026_10_11
+        self.yaw_rate_ccw = -self.speed * math.tan(self.wheel_rad) / _law(self.speed)   # + command = right = CW
         self.theta += self.yaw_rate_ccw * dt
         self.pos = self.pos + self.speed * dt * np.array([math.cos(self.theta), math.sin(self.theta)])
 
@@ -241,14 +258,22 @@ def _production_cfg(**mpc_overrides) -> dict:
     return cfg
 
 
-def _plant_gain_for(cfg: dict, plant_gain: Optional[float]) -> float:
-    """A reproducer runs on the plant it was measured against: the legacy command interface (normalized_legacy, every A/B before
-    2026-11-10) on the 10-11 plant (ACTUATOR_GAIN 0.8); the fixed set (speed_map, model identified on the sub-stepped tyre) on the
-    11-08 plant (DC gain 1.0). An explicit plant_gain wins."""
+def _plant_for(cfg: dict, plant_gain: Optional[float]) -> Tuple[float, Callable[[float], float]]:
+    """(DC gain, wheelbase law) of the plant a reproducer was measured against — ONE selector for both (2026-11-13). The legacy command
+    interface (normalized_legacy, every A/B before 2026-11-10) → the 10-11 plant: ACTUATOR_GAIN 0.8 and the v² wheelbase law; the fixed set
+    (speed_map, the model identified on the sub-stepped tyre) → the 11-08 plant: DC gain 1.0 and L_eff 3.6 constant (Unity 3.60 ± 0.07 at
+    9.8–15 m/s). An explicit plant_gain names a pinned legacy reproducer and keeps the legacy law with it."""
     if plant_gain is not None:
-        return float(plant_gain)
+        return float(plant_gain), l_eff_legacy_2026_10_11
     units = str((cfg or {}).get('trajectory', {}).get('mpc', {}).get('mpc_output_units', 'normalized_legacy'))
-    return ACTUATOR_GAIN if units == 'normalized_legacy' else PLANT_DC_GAIN_2026_11_08
+    if units == 'normalized_legacy':
+        return ACTUATOR_GAIN, l_eff_legacy_2026_10_11
+    return PLANT_DC_GAIN_2026_11_08, l_eff_2026_11_08
+
+
+def _plant_gain_for(cfg: dict, plant_gain: Optional[float]) -> float:
+    """The DC gain alone (callers that build their own plant); see `_plant_for`."""
+    return _plant_for(cfg, plant_gain)[0]
 
 
 def run_closed_loop(kappa: float, speed: float, n_frames: int = 400, d0_right: float = 0.0,
@@ -261,7 +286,8 @@ def run_closed_loop(kappa: float, speed: float, n_frames: int = 400, d0_right: f
     # built from config alone it is 10.0, and the QP's speed bound then makes every solve above 10 m/s
     # "infeasible" → fallback (harness artifact found 2026-10-11; Unity solves 100 % of arc frames at 11.6).
     vc.longitudinal_controller.max_speed = TRACK_SPEED_LIMIT_MPS
-    plant = UnityFramePlant(Path(kappa), speed, d0_right=d0_right, gain=_plant_gain_for(cfg, plant_gain))
+    _g, _law = _plant_for(cfg, plant_gain)
+    plant = UnityFramePlant(Path(kappa), speed, d0_right=d0_right, gain=_g, wheelbase_law=_law)
     d, u, regime, e_lat = [], [], [], []
     for _ in range(n_frames):
         state, ref = plant.observe()
@@ -281,7 +307,8 @@ def run_launch(cfg: Optional[dict] = None, ref_x_offset_m: float = 0.0, v0: floa
     cfg = cfg or _production_cfg()
     vc = VehicleController(full_config=cfg)
     vc.longitudinal_controller.max_speed = TRACK_SPEED_LIMIT_MPS
-    plant = UnityFramePlant(Path(0.0), v0, gain=_plant_gain_for(cfg, None), ref_x_offset_m=ref_x_offset_m)
+    _g, _law = _plant_for(cfg, None)
+    plant = UnityFramePlant(Path(0.0), v0, gain=_g, wheelbase_law=_law, ref_x_offset_m=ref_x_offset_m)
     d, u, regime, w = [], [], [], []
     for i in range(n_frames):
         plant.speed = v0 + (v1 - v0) * min(1.0, i * FRAME_DT / ramp_s)
@@ -350,8 +377,9 @@ def run_closed_loop_interframe(kappa: float, speed: float, n_camera: int = 220, 
     cfg = cfg or _production_cfg()
     vc = VehicleController(full_config=cfg)
     vc.longitudinal_controller.max_speed = TRACK_SPEED_LIMIT_MPS
+    _g, _law = _plant_for(cfg, plant_gain)
     plant = UnityFramePlant(Path(kappa), speed, d0_right=d0_right,
-                            delay_frames=max(1, round(0.10 / FINE_DT)), gain=_plant_gain_for(cfg, plant_gain))
+                            delay_frames=max(1, round(0.10 / FINE_DT)), gain=_g, wheelbase_law=_law)
     rng = np.random.default_rng(seed)
     d, u, regime, u_inter = [], [], [], []
     kappa_cam = 0.0
@@ -891,7 +919,7 @@ def run_straight_into_arc(cfg: Optional[dict] = None, straight_m: float = 150.0,
     cfg = cfg or _production_cfg()
     vc = VehicleController(full_config=cfg)
     vc.longitudinal_controller.max_speed = TRACK_SPEED_LIMIT_MPS
-    plant = UnityFramePlant(Path(kappa, straight_m=straight_m), speed, gain=_plant_gain_for(cfg, None), entry_preview=True)
+    plant = UnityFramePlant(Path(kappa, straight_m=straight_m), speed, gain=_plant_for(cfg, None)[0], wheelbase_law=_plant_for(cfg, None)[1], entry_preview=True)
     d, u, regime, s_arr = [], [], [], []
     for _ in range(n_frames):
         state, ref = plant.observe()
@@ -933,3 +961,32 @@ class TestHandoffLead:
             assert (r['regime'][r['s'] >= 150.0] == -1).all()                            # every arc frame on Stanley
         on_arc = lambda r: r['d'][r['s'] >= 160.0]
         assert abs(np.sqrt(np.mean(on_arc(a) ** 2)) - np.sqrt(np.mean(on_arc(b) ** 2))) < 0.01   # measured 0.160 both
+
+
+class TestPlantGeneration:
+    """2026-11-13 (T-LMPC-LOOP-GAIN-VS-SPEED Phase 0): the harness plant's steer-to-yaw wheelbase is a PLANT-GENERATION fact, like its DC gain.
+    Unity's sub-stepped tyre (player 2026-11-08) reads tan(wheel)/κ_car 3.60 ± 0.07 on settled arcs at 9.8, 12.0 and 15.0 m/s — speed-independent
+    and equal to the model's mpc_plant_leff_m; the 10-11 law 2.5·(1 + 0.0046 v²) (the old tyre) read 5.09 m at 15 m/s and gave the lane-change
+    harness a 30 m per 1/m steady κ offset at 14.5 m/s that Unity does not have (−0.004 m on the h11 15 m/s arc). The fixed command interface
+    selects the 11-08 plant; the legacy interface and every explicit plant_gain keep the 10-11 plant (TestHarnessCalibration's pins)."""
+
+    def test_fixed_set_drives_the_constant_wheelbase_plant(self):
+        g, law = _plant_for(_production_cfg(), None)
+        assert g == PLANT_DC_GAIN_2026_11_08 and law(15.0) == pytest.approx(3.6) and law(5.0) == pytest.approx(3.6)
+
+    def test_legacy_interface_and_explicit_gain_keep_the_2026_10_11_law(self):
+        g, law = _plant_for(_production_cfg(**LEGACY_REFERENCE), None)
+        assert g == ACTUATOR_GAIN and law(15.0) == pytest.approx(2.5 * (1 + 0.0046 * 225), rel=1e-6) and law(9.8) == pytest.approx(3.6, abs=0.01)
+        g2, law2 = _plant_for(_production_cfg(), 0.8)
+        assert g2 == 0.8 and law2 is l_eff_legacy_2026_10_11
+
+    def test_steady_kappa_offset_at_speed_is_small_on_the_right_plant(self):
+        """Production controller, constant κ 0.0048 at 14.5 m/s: the shipped law parked the car 0.146 m outside (30 m per 1/m — a 36 % L_eff mismatch);
+        on the 11-08 plant the steady offset is the loop's actuator-lag residual only (0.043 m, 9 m per 1/m)."""
+        cfg = _production_cfg(); cfg['trajectory']['mpc']['mpc_actuator_model_enabled'] = True; cfg['trajectory']['mpc']['mpc_actuator_speed_gate_mps'] = 0.0
+        r = run_closed_loop(0.0048, 14.5, n_frames=400, cfg=cfg)
+        off = np.asarray(r[list(r.keys())[0]], float); ss = float(off[-100:].mean())
+        assert abs(ss) <= 0.06, ss
+        legacy = run_closed_loop(0.0048, 14.5, n_frames=400, cfg=cfg, plant_gain=1.0)   # explicit gain → the legacy law: the false reproducer
+        ss_leg = float(np.asarray(legacy[list(legacy.keys())[0]], float)[-100:].mean())
+        assert abs(ss_leg) > 0.10, ss_leg

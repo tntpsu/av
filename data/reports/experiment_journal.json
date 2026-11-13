@@ -1919,5 +1919,19 @@
     "lesson": "Read a fit's residuals as RATIOS per operating point and regress the quantity the consumer multiplies by: an absolute rms of 0.22 deg hid a 12-28 % gain error on every LMPC arc. Transient manoeuvres validate an identification (kappa_car != kappa_path, lag); settled arcs identify it, and the 15 m/s arcs were already in the pool (ACC scenarios). A filed 'residual' must be checked at the worst frames before it becomes a plan: here it was 5 % of the error.",
     "superseded_by": null,
     "next": "T-LMPC-LOOP-GAIN-VS-SPEED: the loop's kappa response at 14.5 m/s (e = 20*kappa + 9*kappa_dot; harness no-slip 20.2; K_e halves 9.9 -> 14.5 m/s) is the lane-change lever."
+  },
+  {
+    "date": "2026-11-13",
+    "target_track": "highway_3lane_l2_pass_slow_lead (lane change at 14.5 m/s); harness lateral plant",
+    "target_metric": "lane-change path error (0.16-0.23 m peak) / LaneCompliance lateral accel p95 (1.26-1.53 vs 1.5)",
+    "hypothesis": "T-LMPC-LOOP-GAIN-VS-SPEED as filed: the LMPC's position gain falls 0.453 -> 0.284/m from 9.9 to 14.5 m/s (r_steer_rate schedule / q_lat fade / horizon / FF scaling) and that loop-gain loss is the kappa-proportional lane-change error the kinematic harness reproduces (20 m per 1/m).",
+    "approach": "Phase 0 only (no controller change): lmpc_gain_hold DC gains + zero-error command vs FF need per speed; harness L2 arm sweep (8 arms); harness constant-kappa steady offsets per speed on the shipped plant and on a constant-L_eff plant; Unity settled-arc tan(wheel)/kappa_car at 9.8/12/15 m/s; regression of the recorded path error on [slip transient r = beta - beta_ss - LP, kappa, kappa_dot] on seven gate runs; Smell-7 correlations of r with e-dot.",
+    "outcome": "REFUTED. cmd0/FF = 1.000 at every speed (no FF under-delivery; K_e falls by the designed kappa*v^2 fade + steer-map saturation); no weight/schedule/horizon arm moves the harness error (20.1-21.5). The harness's 20 m per 1/m was a stale plant: l_eff(v) = 2.5(1+0.0046v^2) = 4.9-5.1 m at 14.5-15 m/s vs Unity's measured 3.60 +- 0.07 (speed-independent) -> re-identified to 3.6 constant per plant generation; on the right plant the harness L2 reads 8.3 m per 1/m / 0.046 m (the loop's actuator-lag response). Unity's error decomposes: slip transient coefficient -10.4..-12.2 m/rad = -K_psi/K_e (R^2 0.54-0.66 -> 0.86-0.89 on all seven runs) ~ half; the rest 13*kappa + 14*kappa_dot (lag). The transient is also the loop's damping (corr(r, e_dot) +0.47-0.65) - cannot be subtracted. Controller unchanged; lane change stays OFF.",
+    "outcome_status": "failure",
+    "promoted": false,
+    "fix_level": "diagnosis + harness plant re-identification + tooling (gains_vs_speed, error decomposition)",
+    "lesson": "A harness that reproduces Unity's number by a different mechanism validates nothing: check the reproducer's steady constant-kappa offset against Unity's settled arc at the same speed before sweeping arms on it. Re-identify the HARNESS plant after any tyre change, not only the controller model. Decompose a tracking error on the recorded state the controller actually consumed (here the heading state's slip residual) before blaming gains.",
+    "superseded_by": null,
+    "next": "T-LANE-CHANGE-REFERENCE-PREVIEW (harness-verifiable on the right plant: 0.046 -> <= 0.02 predicted, ~0.05 m of Unity's 0.18) then T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING (the larger lever, ~0.10 m; needs an explicit damping substitute for the yaw lead)."
   }
 ]

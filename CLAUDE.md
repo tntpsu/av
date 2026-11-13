@@ -616,7 +616,10 @@ increase, left arcs only), `R200_right_13.5` (speed-margin reproducer). `TestInt
 is the regression test for the 2026-10-11 half-flip A/B: the orchestrator writes steering from TWO paths per camera
 cycle; a switch on a controller input belongs in `MPCParams`, never at one call site. `TestHarnessCalibration` pins
 the plant to Unity's legacy numbers (highway 0.094 m, hill 0.05–0.08 m) — if a future Unity A/B disagrees with the
-harness ranking, diff the plant before touching config.
+harness ranking, diff the plant before touching config. **The plant is a GENERATION (2026-11-13):** `_plant_for(cfg)` selects the DC gain AND the
+steer-to-yaw wheelbase law together — legacy interface / explicit gain → the 10-11 plant (0.8, `2.5·(1 + 0.0046v²)`), the fixed set → the 11-08 plant
+(1.0, L_eff 3.6 constant: Unity 3.60 ± 0.07 on settled arcs at 9.8–15 m/s). The old v² law read 5.1 m at 15 m/s and made the lane-change harness agree
+with Unity's 20 m per 1/m by a plant/model mismatch Unity does not have. Re-identify the HARNESS plant after any tyre / mass / interface change.
 
 ## Fragile Areas
 
@@ -632,6 +635,10 @@ harness ranking, diff the plant before touching config.
   the lead it was passing, and the LMPC's QP stopped converging on every braking change (harness 2026-11-12: 153/280 inaccurate solves, 4 m off the
   path). A geometric y(u) has no speed coupling (800/800 solves). Also: during a change the ACC must accept the lead in the physical OR the target
   lane (the virtual lead), and MOBIL's free-flow speed is the planner's target, never the ACC output (incentive 0 by construction).
+- **A harness that agrees with Unity's NUMBER may do so by a different MECHANISM — diff the plant before trusting it.** The lane-change harness read the
+  same 20 m per 1/m as Unity at 14.5 m/s; Unity's was half the slip transient in the heading state (−K_ψ/K_e × (β − β_ss − LP)), the harness's was a
+  stale v² wheelbase law (4.9 vs 3.6 m). Every schedule arm swept on that harness "did nothing" — truthfully, for the wrong reason. Check a
+  reproducer's steady constant-κ offset against Unity's settled arc at the SAME speed before reading any arm sweep on it (2026-11-13).
 - **Identify a per-unit gain in the per-unit quantity.** The steady-sideslip constants (β_ss = κ·(a − b·v²)) were fitted by least squares in β, which weights
   each arc by κ²: two hairpin rows (|β| 4–5°) set both constants and every LMPC-driven arc (κ ≤ 0.01) sat 12–28 % short while "rms 0.22°" looked fine — the
   0.05° residuals were a quarter of those arcs' slip. Read a fit's residuals as RATIOS per operating point, and regress the quantity the consumer multiplies

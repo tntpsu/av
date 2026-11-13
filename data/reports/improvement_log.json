@@ -1252,5 +1252,23 @@
     "prevention": "A CLI test on a recording that exercises every printed branch (added: the harness lane-change H5 through main()); mtime-latest pickers filter on the recorded arm (here track.lanes <= 2) or read the scorer's at-car frame (feedback_recording_dependent_tests_cycle).",
     "detection_method": "CLI traceback during Phase 0; full suite after the morning's highway_3lane run became the latest recording",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-13",
+    "commit_summary": "lateral harness plant re-identified: the steer-to-yaw wheelbase is a plant-generation fact (10-11 v^2 law vs 11-08 L_eff 3.6 constant), selected with the DC gain by _plant_for",
+    "issue": "tests/test_lateral_sign_contract.l_eff(v) = 2.5(1+0.0046v^2) (the 2026-10-11 sysid on the old tyre) stayed in the harness after the 2026-11-08 sub-stepped tyre rebuild; at 14.5-15 m/s it reads 4.9-5.1 m vs Unity's measured 3.60 +- 0.07, so every production-config harness run above ~10 m/s carried a plant/model mismatch Unity does not have. The lane-change harness 'reproduced' Unity's 20 m per 1/m by that mismatch while Unity's was the slip transient; eight arm sweeps on it were read as 'no arm moves the error'.",
+    "deduction_eliminated": "none (test infrastructure); prevents false reproducers at speed and a mis-targeted controller change",
+    "tracks_affected": [
+      "highway_3lane_l2_pass_slow_lead",
+      "highway_65",
+      "sweeping_highway",
+      "mixed_radius"
+    ],
+    "root_cause": "The 11-08 plant change re-identified the ACC point-mass plant and the controller's L_eff (3.6) but not the lateral harness plant's wheelbase law; the harness calibration pins (legacy interface, 10-11 numbers) kept passing because they run on the legacy plant.",
+    "process_stage": "testing",
+    "process_sub": "testing/stale-fixture",
+    "prevention": "Plant-generation selector for gain AND wheelbase (done); after any Unity plant change, run the harness constant-kappa steady offset at the production speeds against Unity's settled arcs (a one-line check, now TestPlantGeneration); a reproducer whose number matches Unity must also match Unity's steady offset at the same speed (memory feedback_harness_sensor_frame_and_ab_loop).",
+    "detection_method": "plan-feature Phase 0: constant-kappa harness sweep per speed vs Unity settled arcs (lg_plant.py) after the arm sweep showed every arm inert",
+    "detection_delay_iterations": 2
   }
 ]

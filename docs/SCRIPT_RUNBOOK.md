@@ -380,6 +380,11 @@ These scripts replay recordings offline and do not require Unity runtime interac
   Unity-domain gains. RESULT 2026-11-10: today K_e −0.29 / −0.22 per m (8.8 / 12 m/s), K_ψ −2.0 per rad; no single w holds both within 10 %
   (w 0.20: K_e matches, K_ψ +33 %) → production runs the corrected model at its DESIGN gain; `config/exp_ab_lmpc_gain_hold_w05.yaml` is the
   lower-gain informational arm. Run: `python3 tools/lmpc_gain_hold.py` (exit 2 = STOP). Test `tests/test_lmpc_gain_hold.py` pins the result.
+  **2026-11-13:** `python3 tools/lmpc_gain_hold.py gains [--kappa 0.0048] [--speeds 9.9,12,14.5]` prints the production loop vs SPEED: the QP's
+  zero-error command against the path's feedforward need (ratio 1.000 = the steady command is the model's inverse — no FF under-delivery), K_e, K_ψ,
+  K_ψ/K_e and the effective r_steer_rate / q_lat the schedules produce (T-LMPC-LOOP-GAIN-VS-SPEED Phase 0: K_e 0.453 → 0.284/m from 9.9 → 14.5 m/s
+  is the κv² fade + the saturating steer map, by design; no schedule arm moves the lane-change error). Read it before attributing a κ-proportional
+  offset to a weight or a feedforward.
   Arm overlays: `config/exp_ab_lmpc_legacy_interface.yaml` (the 2026-11-10-morning LMPC on the one-reference base).
 - **ACC jerk gate label (2026-11-04):** section 22 prints the gate from `scoring_registry.ACC_JERK_P95_GATE_MPS3` (it had carried the literal "≤ 4.0" through two gate changes; the PASS/FAIL flag was always the scorer's). Registry constants are imported, never retyped.
 - **SpeedCompliance layer (2026-10-11, T-SCORE-SPEED-COMPLIANCE):** `drive_summary_core.analyze_recording_summary` adds a seventh layer from `tools/speed_utilization.compute_speed_utilization(path)` + `score_speed_compliance()` (weight `scoring_registry.SPEED_COMPLIANCE_WEIGHT` 0.08, others × 0.92; absent with six-layer weights when < 30 eligible frames; kill-switch `SPEED_COMPLIANCE_LAYER_ENABLED`); summary carries `speed_utilisation` beside `cap_reason`; `analyze_drive_overall.py` prints the layer in the score breakdown. `speed_utilization.py` now takes its time base from `vehicle/unity_time` when present. Goldens re-based (s_loop 89.0, hill_highway 94.8, mixed_radius 98.3, sweeping_highway 98.5).

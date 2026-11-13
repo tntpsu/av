@@ -107,7 +107,7 @@ def test_curvature_bias_consumers_fire_on_the_slip_reproducer_and_clear_with_the
         out[src] = tr.write_h5(d / f"l2_slip_{src}.h5")
     with h5py.File(out["road_gt"], "r") as f:
         cb = curvature_bias(f)
-        assert cb["status"] == "bias" and cb["n_slip_unsubtracted"] == 1 and cb["max_slope_m_per_inv_m"] > 30.0
+        assert cb["status"] == "bias" and cb["n_slip_unsubtracted"] == 1 and cb["max_slope_m_per_inv_m"] > 22.0   # 11-08 plant (L_eff 3.6): 26 m per 1/m (was 37 on the 10-11 v² law)
         lint = il.check_lmpc_heading_source(f)
         assert lint["severity"] == "WARN" and "path-arc sideslip unsubtracted" in lint["detail"]
     issues = detect_issues(out["road_gt"])["issues"]

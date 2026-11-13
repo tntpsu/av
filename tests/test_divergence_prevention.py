@@ -135,13 +135,18 @@ class TestDivergencePrevention:
             positions = f['vehicle/position'][:]
             lat_err = _lateral_error_at_car(f)
             
-            # Extract headings
-            headings = []
-            for rot in f['vehicle/rotation'][:]:
-                x, y, z, w = rot[0], rot[1], rot[2], rot[3]
-                yaw = np.arctan2(2.0 * (w * y + x * z), 1.0 - 2.0 * (y * y + z * z))
-                headings.append(yaw)
-            headings = np.array(headings)
+            # The heading that can corrupt a lateral-error calculation is the car's heading RELATIVE TO THE ROAD (vehicle/heading_delta_deg),
+            # not its world yaw: on a curved track the world yaw is large on every arc, so the legacy quaternion yaw compared arcs with straights
+            # (hairpin: Stanley's 0.2 m arcs vs 0.015 m straights = a 15× "amplification" that is the track, not a frame bug — 2026-11-13).
+            if 'vehicle/heading_delta_deg' in f:
+                headings = np.radians(f['vehicle/heading_delta_deg'][:].astype(float))
+            else:
+                headings = []
+                for rot in f['vehicle/rotation'][:]:
+                    x, y, z, w = rot[0], rot[1], rot[2], rot[3]
+                    yaw = np.arctan2(2.0 * (w * y + x * z), 1.0 - 2.0 * (y * y + z * z))
+                    headings.append(yaw)
+                headings = np.array(headings)
             
             if len(headings) < 100:
                 pytest.skip("Not enough frames")

@@ -1414,6 +1414,8 @@ class TriageEngine:
                 _cb = _lccb(f)   # 2026-11-13: κ-proportional offset inside a manoeuvre + whether the slip model read the path
                 m["lane_change_curvature_bias"] = str(_cb.get("status", "absent")); m["lane_change_curvature_bias_slope_m"] = float(_cb.get("max_slope_m_per_inv_m", 0.0) or 0.0)
                 m["lane_change_slip_unsubtracted_windows"] = int(_cb.get("n_slip_unsubtracted", 0) or 0)
+                if _cb.get("slip_transient_coef_m_per_rad") is not None:   # 2026-11-13: the slip TRANSIENT's share of a change's path error (report-only)
+                    m["lane_change_slip_transient_coef_m_per_rad"] = float(_cb["slip_transient_coef_m_per_rad"]); m["lane_change_slip_transient_share"] = float(_cb.get("slip_transient_share_max") or 0.0)
                 m["lane_change_contract"] = str(_dc.get("status", "absent"))
                 m["lane_change_n_violations"] = int(len(_dc.get("violations", [])))
                 m["lane_change_n_commits"] = int(_dc.get("n_commits", 0)); m["lane_change_n_aborts"] = int(_dc.get("n_aborts", 0))

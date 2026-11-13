@@ -288,7 +288,14 @@ class TestPathArcSideslipReproducer:
     sideslip shows 0.14 m / 20 m per 1/m at the same speed (the loop's own κ response: T-LMPC-LOOP-GAIN-VS-SPEED); adding Unity's measured
     body sideslip (1.35 × the bicycle fit at 14.5 m/s) and forming the heading state with the ORCHESTRATOR's helper reproduces the gate
     under `road_gt` (0.33 m, 37 m per 1/m) and the `reference` source removes the modelled part. These are mechanism tests, kept like the
-    ACC harness's TestG2Mechanism: the reproducer must keep reproducing."""
+    ACC harness's TestG2Mechanism: the reproducer must keep reproducing.
+
+    2026-11-13 (T-LMPC-LOOP-GAIN-VS-SPEED Phase 0): the harness plant now carries the 11-08 tyre's wheelbase (L_eff 3.6 constant; the shipped
+    v² law read 4.9 m at 14.5 m/s and produced the 20 m per 1/m "floor" by a plant/model mismatch Unity does not have). On the right plant the
+    no-slip floor is 0.046 m / 8 m per 1/m (the loop's actuator-lag response with the reference fixed at the car — T-LANE-CHANGE-REFERENCE-
+    PREVIEW) and the road_gt reproducer 0.20 / 26. The harness's slip is the STEADY bicycle slip (κ_car·(a − b·v²)); Unity's remaining
+    0.16–0.23 m is half the slip TRANSIENT the heading state carries (−K_ψ/K_e × (β − β_ss − LP), R² 0.6 → 0.87 on every gate run —
+    T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING), which this plant cannot produce. The harness ranks mechanisms; it does not measure Unity's number."""
 
     def _run(self, source: str, body_slip: bool, slip_scale: float):
         import tests.lane_change_harness as H
@@ -301,7 +308,7 @@ class TestPathArcSideslipReproducer:
 
     def test_unity_slip_reproducer_under_road_gt(self):
         tr, peak, slope, corr = self._run("road_gt", True, H.UNITY_SLIP_SCALE_2026_11_13)
-        assert peak >= 0.25 and slope >= 30.0 and corr > 0.6, (peak, slope, corr)          # Unity: 0.26–0.35 m, 41–54 m per 1/m
+        assert peak >= 0.18 and slope >= 23.0 and corr > 0.6, (peak, slope, corr)          # 11-08 plant (L_eff 3.6): 0.202 / 26.0 / 0.77 → 0.9×; Unity 11-12: 0.26–0.35 m, 41–54 m per 1/m
         assert np.nanmax(np.abs(tr.col("slip_steady_rad").astype(float))) == 0.0            # the road's κ is 0 → nothing subtracted
         ch = np.where(tr.col("state").astype(str) == "changing")[0]
         assert np.nanpercentile(np.abs(tr.col("body_slip_deg").astype(float)[ch[0]:ch[-1] + 1]), 95) > 0.8   # the slip the body carried on the change (Unity 1.16°)

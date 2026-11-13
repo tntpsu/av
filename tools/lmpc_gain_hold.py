@@ -11,6 +11,11 @@ a derivation, not a tuning. Direction and magnitude only: the oracle is not a ma
 cadence regimes certifies.
 
     python3 tools/lmpc_gain_hold.py            # production vs the plan's candidate; prints the K table and the scan
+    python3 tools/lmpc_gain_hold.py gains [--kappa 0.0048] [--speeds 9.9,12,14.5]   # 2026-11-13: the production loop's gains vs SPEED —
+        cmd0 (the QP's converged command at e = ψ = 0) against the feedforward the path needs, atan(L_eff·κ)/δmax(v) (ratio 1.000 = the steady
+        command IS the model's inverse: no FF under-delivery), K_e, K_ψ, K_ψ/K_e, and the effective r_steer_rate / q_lat the schedules produce.
+        T-LMPC-LOOP-GAIN-VS-SPEED Phase 0: K_e 0.453 → 0.284/m from 9.9 → 14.5 m/s is the κv² fade (q_lat 1.72 → 1.20) + the saturating steer map,
+        not a defect — no schedule arm moves the lane-change error.
 """
 from __future__ import annotations
 
@@ -129,9 +134,37 @@ def scan(base: dict, today: dict = TODAY, candidate: dict = CANDIDATE, ws: Seque
     return {"reference": ref, "rows": rows, "best_w": best[0], "best_worst_rel": best[1], "accepted": best[1] <= ACCEPT_REL}
 
 
+def gains_vs_speed(cfg: dict, kappa: float = 0.0048, speeds: Sequence[float] = (9.9, 12.0, 14.5)) -> List[Dict[str, float]]:
+    """Per speed on a constant arc κ: the QP's converged zero-error command vs the path's feedforward need, the DC gains and the effective weights.
+    `ff_ratio` 1.000 means the loop's steady command is the model's inverse (a 2DOF MPC's steady state is the model's); a ratio ≠ 1 is a FF
+    under-delivery — a κ-proportional steady error of (1 − ratio)·FF/K_e. Production cfg must carry the actuator model (one solver)."""
+    c = MPCController(cfg); solver = getattr(c, "solver", c)
+    rows = []
+    for v in speeds:
+        cmd0 = steady_command(cfg, kappa, v)
+        ke = (steady_command(cfg, kappa, v, e=E_PROBE_M) - steady_command(cfg, kappa, v, e=-E_PROBE_M)) / (2 * E_PROBE_M)
+        kp = (steady_command(cfg, kappa, v, psi=PSI_PROBE_RAD) - steady_command(cfg, kappa, v, psi=-PSI_PROBE_RAD)) / (2 * PSI_PROBE_RAD)
+        dmax = float(solver._max_steer_at_speed(v)); leff = float(solver._ff_wheelbase_for(v))
+        ff = float(np.arctan(leff * kappa) / dmax) * (-1.0 if float(cfg["trajectory"]["mpc"].get("mpc_curvature_sign", 1.0)) < 0 else 1.0)
+        rows.append({"speed_mps": float(v), "kappa": float(kappa), "cmd0": float(cmd0), "ff_need": ff, "ff_ratio": float(cmd0 / ff) if abs(ff) > 1e-9 else float("nan"),
+                     "K_e_per_m": float(ke), "K_psi_per_rad": float(kp), "K_psi_over_K_e_m_per_rad": float(kp / ke) if abs(ke) > 1e-9 else float("nan"),
+                     "delta_max_deg": float(np.degrees(dmax)), "L_eff_m": leff,
+                     "r_steer_rate_eff": float(solver._get_effective_r_steer_rate(v, kappa)), "q_lat_eff": float(solver._get_effective_q_lat(kappa, v))})
+    return rows
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     from tests.test_lateral_sign_contract import _production_cfg
+    argv = list(sys.argv[1:] if argv is None else argv)
     base = _production_cfg()
+    if argv and argv[0] == "gains":
+        import argparse
+        ap = argparse.ArgumentParser(); ap.add_argument("cmd"); ap.add_argument("--kappa", type=float, default=0.0048); ap.add_argument("--speeds", default="9.9,12,14.5")
+        a = ap.parse_args(argv)
+        for r in gains_vs_speed(base, a.kappa, [float(x) for x in a.speeds.split(",")]):
+            print(f"  v {r['speed_mps']:4.1f} κ {r['kappa']:+.4f}: cmd0 {r['cmd0']:+.4f} vs FF need {r['ff_need']:+.4f} (ratio {r['ff_ratio']:.3f})  K_e {r['K_e_per_m']:+.3f}/m  K_ψ {r['K_psi_per_rad']:+.3f}/rad  "
+                  f"K_ψ/K_e {r['K_psi_over_K_e_m_per_rad']:.1f} m/rad  δmax {r['delta_max_deg']:.1f}°  L_eff {r['L_eff_m']:.2f}  r_steer_rate_eff {r['r_steer_rate_eff']:.2f}  q_lat_eff {r['q_lat_eff']:.2f}")
+        return 0
     res = scan(base)
     print("ACCEPTED" if res["accepted"] else "STOP: no single weight scale holds every gain within 10 %")
     return 0 if res["accepted"] else 2

@@ -38,7 +38,7 @@ from control.radar_sensor import ForwardRadarSensor
 from tests.acc_closedloop_harness import (_ACC_OWNER_INACTIVE_STATES, ACC_DT_PRODUCTION_S, COLLISION_OVERRIDE_RANGE_M,
                                           RADAR_RANGE_OFFSET_MEASURED_M, PointMassPlant, build_acc_controller,
                                           build_longitudinal_controller)
-from tests.test_lateral_sign_contract import FRAME_DT, Path, UnityFramePlant, _plant_gain_for
+from tests.test_lateral_sign_contract import FRAME_DT, Path, UnityFramePlant, _plant_for
 from types import SimpleNamespace
 import av_stack.orchestrator as _orch
 
@@ -127,9 +127,9 @@ class LaneChangeTrace:
             f.create_dataset("vehicle/heading_delta_deg", data=_slip)          # body − road on a straight road = the body slip (course 0 in the trace's frame)
             f.create_dataset("vehicle/body_slip_deg", data=_slip)
             f.create_dataset("vehicle/course_delta_deg", data=np.zeros(n, dtype=np.float32))
-            for _k in ("slip_steady_rad", "slip_kappa_ref", "heading_state_rad"):
+            for _k in ("slip_steady_rad", "slip_kappa_ref", "heading_state_rad", "slip_lp_rad"):
                 if _k in self.cols and len(self.cols[_k]) == n:
-                    f.create_dataset({"slip_steady_rad": "control/mpc_heading_slip_steady_rad", "slip_kappa_ref": "control/mpc_heading_slip_kappa_ref",
+                    f.create_dataset({"slip_steady_rad": "control/mpc_heading_slip_steady_rad", "slip_kappa_ref": "control/mpc_heading_slip_kappa_ref", "slip_lp_rad": "control/mpc_heading_slip_lp_rad",
                                       "heading_state_rad": "control/mpc_heading_state_rad"}[_k], data=self.col(_k).astype(np.float32))
             f.create_dataset("ground_truth/selected_lane_index", data=tgt)
             f.create_dataset("ground_truth/ego_lane_index", data=np.full(n, self.origin_lane, dtype=np.int32))
@@ -206,7 +206,8 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
                                 range_offset_m=float(acc_cfg.get("radar_range_offset_m", 0.0)))
     vc = VehicleController(full_config=cfg)
     vc.longitudinal_controller.max_speed = float(cfg.get("control", {}).get("longitudinal", {}).get("max_speed", 17.0))
-    plant_lat = UnityFramePlant(Path(0.0), ego_speed0, gain=_plant_gain_for(cfg, None))
+    _g, _law = _plant_for(cfg, None)                                     # 2026-11-13: the 11-08 plant (DC gain 1.0, L_eff 3.6 constant) for the fixed set
+    plant_lat = UnityFramePlant(Path(0.0), ego_speed0, gain=_g, wheelbase_law=_law)
     planner = LaneChangePlanner(LaneChangeConfig.from_config(cfg))
     budget = planner.cfg.lateral_accel_budget_mps2
 
@@ -222,7 +223,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
     mpc_cfg = cfg["trajectory"]["mpc"]
     slip_a = float(mpc_cfg.get("mpc_heading_slip_steady_a_m", 1.647)); slip_b = float(mpc_cfg.get("mpc_heading_slip_steady_b_s2", 0.02034))
     heading_owner = SimpleNamespace(config=cfg, _lane_change_path=None, _lane_change_u=None, _lane_change_u_time=float("nan"))
-    c_init = trace.cols; c_init.setdefault("body_slip_deg", []); c_init.setdefault("slip_steady_rad", []); c_init.setdefault("slip_kappa_ref", []); c_init.setdefault("heading_state_rad", [])
+    c_init = trace.cols; c_init.setdefault("body_slip_deg", []); c_init.setdefault("slip_steady_rad", []); c_init.setdefault("slip_kappa_ref", []); c_init.setdefault("heading_state_rad", []); c_init.setdefault("slip_lp_rad", [])
     for i in range(n_frames):
         # ── actors and the traffic view (exact gaps) ─────────────────────────────────────────────────────────────
         traffic = LaneTraffic()
@@ -251,7 +252,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         hdg = path.heading_rad(u) if path is not None and path.active(u) else 0.0
         ref["gt_cross_track_road_frame_at_car_m"] = e_ref
         ref["gt_cross_track_m"] = e_ref
-        beta_right = 0.0; slip_steady = float("nan"); slip_kappa = float("nan"); heading_state = float("nan")
+        beta_right = 0.0; slip_steady = float("nan"); slip_kappa = float("nan"); heading_state = float("nan"); slip_lp = float("nan")
         if body_slip:
             # Unity's body heading = course + β (β in the heading's +right convention, κ_car +left: the identified bicycle form's sign).
             kappa_car = float(plant_lat.yaw_rate_ccw) / max(v, 0.5)
@@ -261,7 +262,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
                    "groundTruthPathCurvature": 0.0, "unityTime": t, "speed": v}
             heading_owner._lane_change_path = path; heading_owner._lane_change_u = u; heading_owner._lane_change_u_time = t
             heading_state = float(_HEADING_OWNER_CLS._lmpc_heading_error_rad(heading_owner, vsd, v))
-            slip_steady = float(getattr(heading_owner, "_lmpc_slip_steady_rad", float("nan"))); slip_kappa = float(getattr(heading_owner, "_lmpc_slip_kappa_ref", float("nan")))
+            slip_steady = float(getattr(heading_owner, "_lmpc_slip_steady_rad", float("nan"))); slip_kappa = float(getattr(heading_owner, "_lmpc_slip_kappa_ref", float("nan"))); slip_lp = float(getattr(heading_owner, "_lmpc_slip_lp_rad", float("nan")))
             ref["gt_heading_error_rad"] = course_right + beta_right - hdg          # the body heading relative to the path (Stanley / scorer)
             ref["lmpc_heading_error_rad"] = heading_state                          # the orchestrator helper's state (both LMPC writers)
         else:
@@ -312,7 +313,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         c["radar_gap"].append(float(raw["radar_fwd_distance_m"])); c["lead_lane"].append(lead.lane if lead is not None else -1)
         c["min_actor_gap"].append(min((abs(a.station) for a in actors), default=float("nan")))
         c["throttle"].append(throttle); c["brake"].append(brake); c["collided"].append(1 if collided else 0)
-        c["body_slip_deg"].append(math.degrees(beta_right)); c["slip_steady_rad"].append(slip_steady); c["slip_kappa_ref"].append(slip_kappa); c["heading_state_rad"].append(heading_state)
+        c["body_slip_deg"].append(math.degrees(beta_right)); c["slip_steady_rad"].append(slip_steady); c["slip_kappa_ref"].append(slip_kappa); c["heading_state_rad"].append(heading_state); c["slip_lp_rad"].append(slip_lp)
         # ── plants ───────────────────────────────────────────────────────────────────────────────────────────────
         plant_lat.speed = v
         plant_lat.step(cmd, dt)

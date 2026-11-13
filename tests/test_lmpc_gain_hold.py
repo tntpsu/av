@@ -48,3 +48,19 @@ def test_no_single_weight_scale_holds_both_gains(base):
     assert ref["hill R100 @ 8.8"]["K_e_unity_per_m"] == pytest.approx(-0.287, abs=0.03)
     assert ref["hill R100 @ 8.8"]["K_psi_unity_per_rad"] == pytest.approx(-2.05, abs=0.2)
     assert res["best_w"] == pytest.approx(0.2)
+
+
+def test_gains_vs_speed_steady_command_is_the_feedforward_at_every_speed(base):
+    """2026-11-13 (T-LMPC-LOOP-GAIN-VS-SPEED Phase 0): on the production arm the QP's converged zero-error command equals atan(L_eff κ)/δmax(v)
+    at 9.9, 12 and 14.5 m/s (ratio 1.000) — there is no feedforward under-delivery at speed; K_e falls 0.45 → 0.28/m because the κv² fade takes
+    q_lat 1.72 → 1.20 and the steer map saturates at 16°, by design. A ratio ≠ 1 would be a κ-proportional steady error of (1 − ratio)·FF/K_e."""
+    cfg = gh._cfg(base, gh.CANDIDATE)
+    rows = gh.gains_vs_speed(cfg, kappa=0.0048, speeds=(9.9, 12.0, 14.5))
+    assert [r["speed_mps"] for r in rows] == [9.9, 12.0, 14.5]
+    for r in rows:
+        assert r["ff_ratio"] == pytest.approx(1.0, abs=0.01), r
+        assert r["L_eff_m"] == pytest.approx(3.6)
+    ke = [abs(r["K_e_per_m"]) for r in rows]; ql = [r["q_lat_eff"] for r in rows]
+    assert ke[0] > ke[1] > ke[2] and ke[0] == pytest.approx(0.453, abs=0.03) and ke[2] == pytest.approx(0.284, abs=0.03)
+    assert ql[0] == pytest.approx(1.72, abs=0.03) and ql[2] == pytest.approx(1.20, abs=0.03)        # 1 + 0.72·fade, fade = 1 − (κv² − 0.5)/0.7
+    assert rows[2]["K_psi_over_K_e_m_per_rad"] == pytest.approx(10.8, abs=0.5)

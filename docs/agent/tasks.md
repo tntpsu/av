@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-13 10:00 (T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED DONE, lean Unity gate 9 runs PASS: the sideslip constants re-identified in β/κ space — a 1.714, b 0.02239 — after the 11-11 β-space fit was found to under-read every LMPC arc 12–28 %; the premise that the refit promotes the lane change REFUTED by measurement (0.005–0.010 m at the worst frames: the remaining 0.16–0.23 m is the loop's κ response, e = 20κ + 9κ̇ → T-LMPC-LOOP-GAIN-VS-SPEED is next); L2 accel p95 1.31 / 1.35, hill arcs −0.020 / −0.015, highway_65 steady p95 0.173° as predicted; hairpin awake reads ≈ 0.4 Trajectory lower than asleep on BOTH arms). Previous: 2026-11-13 06:30 (T-LANE-CHANGE-PATH-PREVIEW REFUTED by measurement and replaced: the 11-12 lane-change offset is the un-subtracted PATH-ARC SIDESLIP — the steady-slip model read the road's κ (0 on the straight highway) while the body slipped 1.0° ∝ κ_path; through K_ψ/K_e (10.8 m/rad at 14.5 m/s) that is the 0.19–0.35 m κ-proportional offset (e/κ 41–54 m per 1/m, corr 0.9, lag 0.05 s; the camera writer already previews the path's κ) — `mpc_heading_slip_curvature_source: reference` LANDED kill-switched, harness reproduces Unity (0.33 m under road_gt, 0.20 / 0.15 with reference), Unity gate this morning; and the SignalIntegrity −20 was a scorer FRAME defect (the trajectory layer's PERCEPTION-reference rate limiter, saturated by the CV detector on the middle lane, read on frames the LMPC owned) — `SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE: active_writer`, goldens identity; previous: 2026-11-12 19:10 (T-CAP-MULTILANE-HIGHWAY Phase 3 CODE LANDED + Unity gate RUN: 4/4 lane changes succeed on highway_3lane_l2_pass_slow_lead in both regimes, 0 collisions, lint clean, controls identical — stays OFF on the accel-p95 / rate-limiter STOP rule (the LMPC lags the moving path; T-LANE-CHANGE-PATH-PREVIEW next); the first attempt found the GT boundary e-stop reading the target lane and a launch-transient commit, both fixed; found T-LMPC-OSQP-INACCURATE-STATUS and the time-parameterised path's QP collapse; T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT + T-REGIME-PREVIEW-HANDOFF-TOO-EARLY PROMO …)
+**Last updated:** 2026-11-13 11:30 (T-LMPC-LOOP-GAIN-VS-SPEED REFUTED: the QP's steady command is the model's inverse at every speed and no schedule arm moves the lane-change error; the 0.16–0.23 m decomposes into the slip TRANSIENT the heading state carries (−K_ψ/K_e, ≈ half; load-bearing damping → T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING) + the loop's actuator-lag response (≈ 8 m per 1/m → T-LANE-CHANGE-REFERENCE-PREVIEW); the harness plant's v² wheelbase law was the old tyre's — re-identified to 3.6 constant, a false reproducer retired). Previous: 2026-11-13 10:00 (T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED DONE, lean Unity gate 9 runs PASS: the sideslip constants re-identified in β/κ space — a 1.714, b 0.02239 — after the 11-11 β-space fit was found to under-read every LMPC arc 12–28 %; the premise that the refit promotes the lane change REFUTED by measurement (0.005–0.010 m at the worst frames: the remaining 0.16–0.23 m is the loop's κ response, e = 20κ + 9κ̇ → T-LMPC-LOOP-GAIN-VS-SPEED is next); L2 accel p95 1.31 / 1.35, hill arcs −0.020 / −0.015, highway_65 steady p95 0.173° as predicted; hairpin awake reads ≈ 0.4 Trajectory lower than asleep on BOTH arms). Previous: 2026-11-13 06:30 (T-LANE-CHANGE-PATH-PREVIEW REFUTED by measurement and replaced: the 11-12 lane-change offset is the un-subtracted PATH-ARC SIDESLIP — the steady-slip model read the road's κ (0 on the straight highway) while the body slipped 1.0° ∝ κ_path; through K_ψ/K_e (10.8 m/rad at 14.5 m/s) that is the 0.19–0.35 m κ-proportional offset (e/κ 41–54 m per 1/m, corr 0.9, lag 0.05 s; the camera writer already previews the path's κ) — `mpc_heading_slip_curvature_source: reference` LANDED kill-switched, harness reproduces Unity (0.33 m under road_gt, 0.20 / 0.15 with reference), Unity gate this morning; and the SignalIntegrity −20 was a scorer FRAME defect (the trajectory layer's PERCEPTION-reference rate limiter, saturated by the CV detector on the middle lane, read on frames the LMPC owned) — `SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE: active_writer`, goldens identity; previous: 2026-11-12 19:10 (T-CAP-MULTILANE-HIGHWAY Phase 3 CODE LANDED + Unity gate RUN: 4/4 lane changes succeed on highway_3lane_l2_pass_slow_lead in both regimes, 0 collisions, lint clean, controls identical — stays OFF on the accel-p95 / rate-limiter STOP rule (the LMPC lags the moving path; T-LANE-CHANGE-PATH-PREVIEW next); the first attempt found the GT boundary e-stop reading the target lane and a launch-transient commit, both fixed; found T-LMPC-OSQP-INACCURATE-STATUS and the time-parameterised path's QP collapse; T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT + T-REGIME-PREVIEW-HANDOFF-TOO-EARLY PROMO …)
 
 ---
 
@@ -577,6 +577,67 @@ q_lat / r_steer around it. Skills: `/plan-feature` (fold into T-LMPC-LOOP-DESIGN
 data/recordings/recording_20261108_164254.h5` (analyze §3 stretch lines + PhilViz issue `lateral_oscillation_growth` at frames 444 / 966).
 
 ### T-LMPC-LOOP-DESIGN-CORRECT-MODEL — design the LMPC loop for the correct plant model before switching it on (2026-10-21)
+
+## T-LMPC-LOOP-GAIN-VS-SPEED — REFUTED by measurement 2026-11-13 11:30 (no loop-gain defect: the QP's steady command is the model's inverse at every speed, no schedule arm moves the lane-change error); the error DECOMPOSES into the slip TRANSIENT the heading state carries (≈ half, −K_ψ/K_e) + the loop's actuator-lag response (≈ 8 m per 1/m); the harness plant's wheelbase law was STALE (a false reproducer) — fixed; two architecture items filed
+
+**Phase 0 (plan `~/.claude/plans/eventual-brewing-platypus.md`; scratch `lg_harness.py`, `lg_plant.py`).**
+1. `tools/lmpc_gain_hold.py gains` (new): at κ 0.0048 the QP's converged zero-error command equals atan(3.6κ)/δmax(v) to 3 digits at 9.9 / 12.0 / 14.5 m/s
+   (ratio 1.000) — no feedforward under-delivery. K_e 0.453 → 0.392 → 0.284/m is the designed κv² fade (q_lat_eff 1.72 → 1.52 → 1.20 as κv² crosses the
+   0.5–1.2 band) plus the steer map saturating at 16° above 12 m/s; the r_steer_rate schedule barely acts (2.16, gated by κ_off 0.005). On the gate
+   recordings the sent steering = 0.89·FF_need − 0.36·e − 3.8·ψ (R² 0.98): the feedback gains ARE these DC gains; the wheel turns 1.22 × the path's need
+   and κ_car/κ_path 1.25 — the car CHASES the path.
+2. Harness L2 arm sweep (shipped plant, 13.6 m/s): default e/κ 20.2 peak 0.138; r_steer_rate scheduling OFF 21.5; q_lat fade OFF 20.2; q_lat κ-gain 0
+   20.1; r_steer_rate 1.0 21.3; q_lat 2.0 20.5; horizon 40 20.2; both schedules OFF 21.5. **No weight, schedule or horizon arm moves the error → STOP on
+   the premise.** The fade and the schedule are not the mechanism (and the fade guards H2's 12 m/s weave).
+3. **The harness plant's wheelbase law was the OLD tyre's** — `l_eff(v) = 2.5·(1 + 0.0046v²)` (the 10-11 sysid): 3.6 m at 9.8 m/s but 4.16 at 12 and
+   5.09 at 15 against the model's 3.6. Unity on SETTLED arcs: tan(wheel)/κ_car 3.61 (h11 15.0 m/s κ 0.002), 3.60 (h9 15.0), 3.59 (highway_65 12.0),
+   3.61 / 3.60 (hill 9.8 / 9.9), 3.61 (mixed R200 12.0) — speed-independent, 3.60 ± 0.07, κ_car/κ_map 0.95–1.01. Harness constant-κ steady offsets at
+   κ 0.0048: shipped law +3.8 / +12.6 / +30.3 m per 1/m at 9.9 / 12 / 14.5 (a plant/model mismatch growing with v²; Unity's settled 15 m/s arc reads
+   −0.004 m); with L_eff 3.6: +3.6 / +6.1 / +9.0. Harness L2 on the Unity-like plant: e/κ 8.3, peak 0.046 (no slip); 9.4 / 0.063 with the steady slip;
+   preview OFF 13.9; controller actuator τ → 0 (the model lying about the lag) −1.4 / 0.021 → the residual 8 m per 1/m is the loop's handling of the
+   actuator lag (τ 0.25 s + 2 frames) with the reference fixed at the car. The 20.2 that matched Unity was a COINCIDENCE of two mechanisms. The 11-08
+   tyre rebuild changed the lateral plant and only the ACC point-mass had been re-identified (feedback_harness_sensor_frame_and_ab_loop).
+4. **Unity's error decomposes.** Regress e on r = β − β_ss − LP (the slip TRANSIENT the heading state still carries), κ_path, κ̇_path, per window:
+   | run | [κ,κ̇] R² | [r,κ,κ̇] R² | coef r (m/rad) | coef κ | coef κ̇ | r p95 |
+   |---|---|---|---|---|---|---|
+   | 062048 | 0.60 | 0.87 | −10.4 | +13.1 | +13.7 | 0.63° |
+   | 062300 | 0.62 | 0.88 | −12.2 | +13.4 | +16.6 | 0.62° |
+   | 062512 | 0.66 | 0.89 | −10.5 | +12.0 | +13.6 | 0.56° |
+   | 062724 | 0.58 | 0.87 | −10.8 | +13.3 | +14.2 | 0.66° |
+   | 062937 | 0.59 | 0.87 | −10.7 | +12.7 | +14.2 | 0.63° |
+   | 093820 | 0.63 | 0.86 | −10.4 | +12.8 | +15.4 | 0.51° |
+   | 094031 | 0.54 | 0.86 | −11.0 | +13.1 | +16.6 | 0.56° |
+   The coefficient on r is −K_ψ/K_e (10.8 m/rad at 14.5 m/s) on every run: the QP corrects the transient sideslip through K_ψ exactly as it corrected
+   the STEADY slip before 11-10 / 11-13 — ≈ 0.10–0.12 m p95 of the 0.16–0.23 m peak. What remains (13·κ + 14·κ̇) is the loop's lag response. **Smell 7:**
+   corr(r, ė) +0.47 / +0.47 / +0.48 on the changes and +0.61 (highway_65) / +0.65 (mixed) on normal driving; corr(r, dcourse/dt) +0.65–0.71 — r IS the
+   yaw-rate lead that damps the loop (journal #74). It cannot be subtracted; it must be REPLACED by an explicit damping term.
+5. A pure position-lag model e = τ·v·θ_path − ½τ²v²κ reads R² 0.0–0.22 — the error is not a kinematic lag; the 11-12 preview hypothesis was right only
+   about the actuator-lag share (8 m per 1/m, ≈ 0.05 m at 14.5).
+
+**Built (offline only; controller unchanged; no Unity).** `tests/test_lateral_sign_contract.py`: the plant's wheelbase is a PLANT-GENERATION fact
+like its DC gain — `_plant_for(cfg, plant_gain)` → (gain, law): legacy interface or an explicit gain → the 10-11 plant (0.8, `l_eff_legacy_2026_10_11`),
+the fixed set → the 11-08 plant (1.0, `L_EFF_2026_11_08 = 3.6`); `UnityFramePlant.wheelbase_law`; every production constructor and the lane-change
+harness go through it; TestHarnessCalibration's pins untouched (legacy plant by construction); `TestPlantGeneration` (+3). `tools/lmpc_gain_hold.py
+gains` (`gains_vs_speed`): cmd0 vs FF need, ratio, K_e, K_ψ, K_ψ/K_e, r_steer_rate_eff, q_lat_eff per speed (+1 test). `tools/lane_change_analysis.py::
+curvature_bias`: the three-term decomposition per window (`slip_transient_coef_m_per_rad`, `slip_transient_share`, `lag_kappa_coef_m_per_inv_m`,
+`lag_kappa_dot_coef_m_s`, `r2_three_term`, `slip_transient_p95_deg`), analyze §29 "decomposition:" line, triage metrics `lane_change_slip_transient_coef_m_per_rad`
+/ `_share`; harness trace records `control/mpc_heading_slip_lp_rad`. Tests: `tests/test_lane_change_error_decomposition.py` (+2: the 06:23 gate run
+R² ≥ 0.8 with coefficient −8…−14 m/rad; the harness has no transient share); reproducer thresholds re-pinned on the right plant (road_gt ×1.10:
+peak 0.202 / slope 26.0 → ≥ 0.18 / ≥ 23; consumers slope > 22). The harness now RANKS mechanisms; it cannot produce Unity's transient (its slip is
+steady) — documented in the reproducer docstring. Also: `tests/test_divergence_prevention.py::test_heading_effect_does_not_cause_divergence` compared errors on frames
+with large WORLD yaw vs small (on a hairpin recording = arcs vs straights, 15×) — it now reads the heading relative to the road (`vehicle/heading_delta_deg`).
+Full suite 3815 passed; the mirror / no-slip-identity / NMPC-direction tests are the documented solver-order flakes (5/5 alone).
+
+**Filed, with measured sizes:**
+- **T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING** (architecture, the larger lever): the slip transient in the heading state costs 0.10–0.12 m on the
+  change (coef −K_ψ/K_e) and is also the loop's damping (corr(r, ė) +0.47–0.65; journal #74). Design: state = course (body − β) with an explicit yaw-rate
+  / lateral-velocity damping term in the QP; Phase 0.5 = pole check on the sign-contract plant at 12 m/s awake cadence; Unity guard = H2 following weave
+  awake + hill R100 oscillation. Not a tuning item.
+- **T-LANE-CHANGE-REFERENCE-PREVIEW** (resurrected, sized ≈ 0.05 m): reference offset + heading over the QP horizon (r_k = path(u + v·k·dt)) so the QP
+  pre-steers through the modelled actuator lag; harness Unity-plant floor 0.046 → predicted ≤ 0.02 (the τ→0 arm bounds it); kill-switched
+  `mpc_reference_preview_mode: point | path`; both writers through one helper; absorbs T-LMPC-INTERFRAME-KAPPA-HORIZON. Harness-verifiable now.
+- Lane change promotion path: both → predicted peak 0.18 → 0.04–0.08 m, accel p95 mean 1.40 → ≈ 1.1–1.2. Named alternative (not recommended): a longer
+  path (lower design budget share) scales the error with κ — a symptom trade.
 
 ## T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED — DONE 2026-11-13 (constants a 1.647 / b 0.02034 → 1.714 / 0.02239 in the base; lean Unity gate 9 runs PASS): the identification regressed β instead of β/κ; the filed premise "the refit promotes the lane change" REFUTED by measurement (0.005–0.010 m at the worst frames) — the lane change stays OFF, the lever is T-LMPC-LOOP-GAIN-VS-SPEED
 
