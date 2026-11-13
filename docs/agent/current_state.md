@@ -7,7 +7,7 @@
 
 
 
-## T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE + T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE — CODE LANDED 2026-11-13 06:30 kill-switched (T-LANE-CHANGE-PATH-PREVIEW REFUTED); Unity gate this morning
+## T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE (PROMOTED 2026-11-13 06:40) + T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (DONE) — T-LANE-CHANGE-PATH-PREVIEW REFUTED; lane change stays OFF (one run 1.53 vs 1.5)
 
 **Why the 11-12 gate failed — measured, not the filed hypothesis.** The plan `~/.claude/plans/eventual-brewing-platypus.md` (Phase 0) read the five ON
 recordings (182653…183625) before building anything: the camera writer ALREADY previews the path's curvature over the QP horizon
@@ -57,6 +57,21 @@ registry, parity, consumers, lint ARM key, recorder field); invariants count 25.
 1.15–1.35), peak |e_path| ≤ 0.15–0.2 (harness-predicted 0.16–0.21 with the 35 % unmodelled slip — the STOP line is the accel gate and SI 100),
 `mpc_heading_slip_steady_rad` ≈ −0.6…−0.75° at the κ peaks, LaneCompliance ≥ 95, lint clean; controls highway_65 + highway_3lane no-actor with the
 arm (identical heading state — idle path). Promote = flip BOTH `behavior.lane_change.enabled: true` and `mpc_heading_slip_curvature_source: reference`.
+
+**Unity gate RUN 2026-11-13 06:20–06:35 (7 runs, no rebuild, arm `exp_ab_slip_curvature_reference.yaml`; `gS_chain.sh`).** L2 ON ×3 asleep + ×2 awake:
+**5/5 changes succeed** (2.96–2.99 s), 0 collisions, 0 aborts, 0 crossings, **SignalIntegrity 100 on every run** (legacy ref_x limiter 65–76 % on the
+LMPC's frames, scored 0 %), LaneCompliance 99.7 / 100 / 100 / 100 / 100, Control 100, Safety 100, Trajectory 98.4–98.7, lint 0 FAIL on all 7 (1 report-only
+WARN `signal_integrity_rate_limit_source` = the CV symptom), ACC-owned 50 frames to the divider. **The mechanism moved as predicted:** the slip model
+subtracted 0.70° following the path on every run (was 0.000°), peak |e_path| 0.164 / 0.181 / 0.183 (asleep) and 0.185 / 0.231 (awake) m (was 0.26–0.35),
+e/κ 19.0–23.5 m per 1/m (was 41–54), corr 0.63–0.70 with the error now LEADING κ by 0.35–0.6 s (the loop's own response, not a bias). **Lateral accel
+p95 asleep 1.53 / 1.26 / 1.49, awake 1.39 / 1.33** (yesterday 1.64 / 1.68 / 1.68 and 1.46). Controls: highway_65 with `reference` 99.94 (99.93 yesterday;
+`mpc_heading_slip_kappa_ref` ≡ GT κ, max |Δ| 0.0; steady-slip p95 0.147° and heading-state rms 0.076° identical), highway_3lane no actor 97.37 (97.45 /
+97.44), `no_incentive`, SI 100. **Verdict:** `mpc_heading_slip_curvature_source: reference` PROMOTED (bit-exact wherever no path is active; the kill-switch
+`exp_ab_slip_curvature_road_gt.yaml`); **the lane change STAYS OFF on the STOP rule** — one asleep run read 1.53 vs the 1.5 gate (4 of 5 under it; mean
+1.40). The residual, measured per run by `lmpc_heading_slip_model.py replay --source reference`: the body slip is 1.22–1.29 × the bicycle fit at 14.5 m/s
+(fitted a − b·v² −3.22…−3.38 m vs the model's −2.64; heading-state residual p95 0.56–0.66° under `reference`, 0.87–0.97° under `road_gt`) →
+T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED is the next item, then the loop's κ response at speed (T-LMPC-LOOP-GAIN-VS-SPEED); the inter-frame κ horizon is
+second order (harness +0.02 m).
 
 **Follow-ups filed:** T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED (β measured 1.32–1.42 × the fit at 14.5 m/s — the fit's arcs were ≤ 12 m/s; a constant
 change moves every arc on every track → six-track A/B), T-LMPC-INTERFRAME-KAPPA-HORIZON (the inter-frame writer holds κ constant over its horizon:

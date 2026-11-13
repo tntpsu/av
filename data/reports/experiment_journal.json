@@ -1892,5 +1892,18 @@
     "outcome_status": "negative_result",
     "superseded_by": "T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE + T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (journal #84 after the Unity gate)",
     "lesson": "An error proportional to \u03ba with no lag is a heading-state bias through K_\u03c8, an error proportional to \u03ba\u0307 is a lag \u2014 read analyze \u00a729 'tracking vs path' before designing a preview. A \u03ba-scheduled compensation must read the curvature the car DRIVES (road + planner path). Read the WRITER of any scorer flag: the SI deduction came from a bypassed pipeline."
+  },
+  {
+    "date": "2026-11-13",
+    "target_metric": "T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE \u2014 lateral accel p95 during the lane change \u2264 1.5 in both cadence regimes, SignalIntegrity 100, peak |e_path| \u2264 0.15\u20130.2 on highway_3lane_l2_pass_slow_lead; highway_65 / highway_3lane identity",
+    "target_track": "highway_3lane_l2_pass_slow_lead (ON \u00d73 asleep + \u00d72 awake) + highway_65, highway_3lane controls",
+    "approach": "trajectory.mpc.mpc_heading_slip_curvature_source: reference \u2014 \u03b2_ss scheduled on road \u03ba_GT + the lane-change path's \u03ba (one helper, both LMPC writers); scorer SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE active_writer. Arm config/exp_ab_slip_curvature_reference.yaml, 7 Unity runs, no rebuild.",
+    "fix_level": "CODE PATCH (signal routing) + scorer frame correction; harness reproducer first (0.33 m under road_gt \u2192 0.15\u20130.20 under reference)",
+    "hypothesis": "The 11-12 gate's 0.19\u20130.35 m \u03ba-proportional offset is the un-subtracted path-arc sideslip (\u2212(K_\u03c8/K_e)\u00b7\u03b2, 10.8 m/rad at 14.5 m/s); subtracting \u03b2_ss(\u03ba_road + \u03ba_path, v) removes the modelled ~75 % of it, accel p95 \u2192 1.15\u20131.35; the SI \u221220 was a bypassed-pipeline flag.",
+    "outcome": "5/5 changes succeed (2.96\u20132.99 s), 0 collisions, SignalIntegrity 100 on every run (legacy ref_x 65\u201376 % on LMPC frames, scored 0 %), LaneCompliance 99.7/100/100/100/100, lint 0 FAIL. The slip model subtracted 0.70\u00b0 following the path (was 0.000\u00b0); peak |e| 0.164/0.181/0.183 asleep, 0.185/0.231 awake (was 0.26\u20130.35); e/\u03ba 19\u201324 m per 1/m (was 41\u201354), corr 0.63\u20130.70, the error now leading \u03ba by 0.35\u20130.6 s. Lateral accel p95 asleep 1.53/1.26/1.49, awake 1.39/1.33 (was 1.64/1.68/1.68 and 1.46). Controls: highway_65 99.94 with slip \u03ba \u2261 GT \u03ba (max |\u0394| 0.0, identical steady-slip and heading-state distributions), highway_3lane no actor 97.37. Residual: body slip 1.22\u20131.29 \u00d7 the bicycle fit at 14.5 m/s (fitted a \u2212 b\u00b7v\u00b2 \u22123.22\u2026\u22123.38 vs \u22122.64), heading-state residual p95 0.56\u20130.66\u00b0 under reference.",
+    "outcome_status": "PARTIAL",
+    "promoted": "mpc_heading_slip_curvature_source: reference (bit-exact wherever no path is active); behavior.lane_change.enabled stays false (STOP rule: one asleep run 1.53 vs 1.5; 4 of 5 under)",
+    "superseded_by": "T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED (the 22\u201329 % the fit misses at 14.5 m/s), then T-LMPC-LOOP-GAIN-VS-SPEED",
+    "lesson": "A \u03ba-scheduled compensation must read the curvature the car drives (road + planner path); the harness reproduced Unity only once it carried the plant's sideslip AND the orchestrator's own heading helper. A comfort gate straddled by run-to-run scatter (1.26\u20131.53) is not passed by the mean \u2014 the residual is named and measured before the next attempt."
   }
 ]

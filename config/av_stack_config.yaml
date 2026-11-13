@@ -1118,7 +1118,13 @@ trajectory:
     # on the straight highway, so 0.000° was subtracted while the body slipped 1.0° ∝ κ_path (1.3× the fit at 14.5 m/s); through K_ψ/K_e
     # (10.8 m/rad at 14.5 m/s) that parked the car 0.19–0.35 m off the path on each half-arc (e/κ 41–54 m per 1/m) and lifted the lateral
     # accel p95 to 1.46–1.68 vs the path's 1.03 — the gate's STOP. Promote with behavior.lane_change.enabled after the Unity re-gate.
-    mpc_heading_slip_curvature_source: road_gt   # reference | road_gt (legacy)
+    # PROMOTED 2026-11-13 06:40 after the Unity re-gate (7 runs): highway_65 with `reference` is bit-exact with `road_gt` (the slip κ equals the GT κ on
+    # every frame; steady-slip and heading-state distributions identical, 99.94 vs 99.93); on the lane change the model subtracted 0.70° following the
+    # path (was 0.000°), peak error 0.26–0.35 → 0.16–0.23 m, e/κ 41–54 → 19–24 m per 1/m, lateral accel p95 asleep 1.64–1.68 → 1.26/1.49/1.53,
+    # awake 1.46 → 1.33/1.39. `road_gt` = kill-switch (config/exp_ab_slip_curvature_road_gt.yaml). The lane change itself stays OFF: one asleep run
+    # read 1.53 vs the 1.5 gate — the bicycle fit misses 22–29 % of the slip at 14.5 m/s (T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED) and the loop's own κ
+    # response at that speed is 0.14 m (T-LMPC-LOOP-GAIN-VS-SPEED).
+    mpc_heading_slip_curvature_source: reference   # reference | road_gt (legacy, the road's κ alone)
     mpc_actuator_q_lat: 0.0                # 0 = use q_lat; 4.0 restored the kinematic static response in replay but left the lane on the R200 reproducer (2026-10-11)
     mpc_actuator_rate_limit_deg_per_s: 90.0
     mpc_q_actuator: 0.0
