@@ -791,7 +791,9 @@ K_ψ like the steady slip was: on the 11-13 gate runs its coefficient on the pat
 0.16–0.23 m. It is also the loop's damping (corr with ė +0.47–0.65 on changes and on normal driving; journal #74) — T-LMPC-COURSE-STATE-WITH-EXPLICIT-
 DAMPING must replace it with an explicit term, never subtract it. The rest of the lane-change error is the loop's actuator-lag response with the
 reference fixed at the car (harness on the right plant 8 m per 1/m; T-LANE-CHANGE-REFERENCE-PREVIEW). The QP's zero-error command equals the
-feedforward at every speed (`tools/lmpc_gain_hold.py gains`); K_e's fall with speed is the κv² fade by design (T-LMPC-LOOP-GAIN-VS-SPEED refuted 11-13).** The steady part follows a κ
+feedforward at every speed (`tools/lmpc_gain_hold.py gains`); K_e's fall with speed is the κv² fade by design (T-LMPC-LOOP-GAIN-VS-SPEED refuted 11-13).** **The QP's states are Frenet errors and its κ(s) horizon IS the path preview (a planar path is its κ(s)); an offset/heading
+reference over the horizon would double-count it — T-LANE-CHANGE-REFERENCE-PREVIEW refuted 11-13. The harness residual (8 m per 1/m, +0.04 accel p95) is the
+unmodelled 0.1 s pipeline delay plus the rate-penalty comfort trade; the QP delay compensator (OFF) makes it 2–4× worse (T-LMPC-QP-DELAY-COMP-HARMFUL).** The steady part follows a κ
 step at once, only the deviation keeps the 3 s filter (the fast part — the yaw lead — unchanged: corr(fast, ė) mixed +0.61 → +0.62, hill
 +0.88 → +0.86). Replay: hairpin exit 2.84° → 0.44°, s_loop 0.45/0.80 → 0.03/0.11°, promoted arcs within 0.06°. Re-seeding the filter on the
 step reads 2.43° (the slip has not moved yet on that frame). Recorded `control/mpc_heading_state_rad` / `_slip_steady_rad` / `_slip_lp_rad`;

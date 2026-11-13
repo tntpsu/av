@@ -1933,5 +1933,19 @@
     "lesson": "A harness that reproduces Unity's number by a different mechanism validates nothing: check the reproducer's steady constant-kappa offset against Unity's settled arc at the same speed before sweeping arms on it. Re-identify the HARNESS plant after any tyre change, not only the controller model. Decompose a tracking error on the recorded state the controller actually consumed (here the heading state's slip residual) before blaming gains.",
     "superseded_by": null,
     "next": "T-LANE-CHANGE-REFERENCE-PREVIEW (harness-verifiable on the right plant: 0.046 -> <= 0.02 predicted, ~0.05 m of Unity's 0.18) then T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING (the larger lever, ~0.10 m; needs an explicit damping substitute for the yaw lead)."
+  },
+  {
+    "date": "2026-11-13",
+    "target_track": "highway_3lane_l2_pass_slow_lead (lane change at 14.5 m/s)",
+    "target_metric": "lane-change path error (0.16-0.23 m) / LaneCompliance lateral accel p95 (gate 1.5)",
+    "hypothesis": "T-LANE-CHANGE-REFERENCE-PREVIEW: the LMPC's QP tracks the current station's offset/heading and only previews kappa, so it meets the moving lane-change reference late; giving it the path's offset and heading over the horizon would let it pre-steer through the actuator lag (~0.05 m of the error).",
+    "approach": "Phase 0 only: read the QP's error-state dynamics (Frenet: e_lat, e_heading relative to the path, -kappa*v*dt per step with kappa_path(u_k) from the horizon); harness L2 on the re-identified plant with plant delay 0 / actuator instant / QP delay comp ON (3 variants) / r_steer_rate 0.5 / r_steer 0 / q_actuator 0 / Smith OFF / kappa horizon advanced 1.5-4.5 m / controller tau 0.01; Unity: the lateral acceleration the heading-state slip transient commands through K_psi on each gate run vs the car's accel excess over the path.",
+    "outcome": "REFUTED, nothing built. In Frenet error coordinates the kappa(s) horizon IS the path preview (a planar path is its curvature); an offset/heading reference would double-count it. The 8.3 m per 1/m harness residual = ~3.5 the unmodelled 0.1 s pipeline delay (the existing QP delay compensator makes it 2-4x WORSE in every configuration - filed T-LMPC-QP-DELAY-COMP-HARMFUL) + ~5 the actuator lag the QP does not fully pre-compensate because pre-steer costs r_steer_rate (halving it recovers 2 at +0.08 accel). A FF lead overshoots. The lag mechanism is worth +0.04 accel p95 (harness car 0.89 vs path 0.85); on the seven Unity gate runs the slip transient commands 0.47-0.62 m/s^2 through K_psi, matching the car's +0.37-0.55 excess over the path run by run. The lane-change accel gate is owned by T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING.",
+    "outcome_status": "failure",
+    "promoted": false,
+    "fix_level": "diagnosis only",
+    "lesson": "Before adding a 'preview' to an MPC, write down what frame its states live in: Frenet error states with a curvature horizon already carry the reference over the horizon. Decompose a residual by removing one plant element at a time on a harness whose plant matches Unity, and translate each share into the GATE's unit (accel p95) before ranking levers: the 0.05 m term was +0.04 m/s^2, the 0.10 m term +0.4-0.5.",
+    "superseded_by": null,
+    "next": "T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING (Phase 0.5: design the explicit damping substitute for the yaw-rate lead the slip transient provides; pole check on the sign-contract plant at 12 m/s awake cadence; Unity guard H2 following weave awake + hill R100)."
   }
 ]
