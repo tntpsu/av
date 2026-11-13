@@ -237,7 +237,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         decision = None
         if scripted_change is not None and not scripted_done and t >= scripted_change[0]:
             to = int(scripted_change[1])
-            L = length_from_budget(lane_width_m, budget, v)
+            L = length_from_budget(lane_width_m, planner.cfg.path_accel_budget_mps2(budget), v)   # 2026-11-13: the same split the planner applies
             path = LaneChangePath.minimum_jerk(u, lane_center_offset(target, lanes, lane_width_m), lane_center_offset(to, lanes, lane_width_m), L, target, to, design_speed_mps=v, t0=t)
             target = to; scripted_done = True
         if planner.cfg.enabled and t >= planner_start_s:

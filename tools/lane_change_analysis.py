@@ -409,6 +409,13 @@ def summary_lines(path: str | Path) -> List[str]:
         lines = [f"   Lane change: behaviour {'ON' if cfg.get('enabled') else 'OFF'}; states "
                  f"{dict(zip(*[x.tolist() for x in np.unique(state, return_counts=True)])) if state is not None else {}}; "
                  f"reasons {dict(zip(*[x.tolist() for x in np.unique(reason, return_counts=True)])) if reason is not None else {}}"]
+        # 2026-11-13 (T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE): the path is sized for a_rem / (1 + ρ) so the CAR (path + the loop's identified overhead)
+        # meets the lateral budget; ρ 0 = the legacy sizing (the car ran 1.4× its budget on the 11-13 gate).
+        _rho = float(cfg.get("tracking_overhead_ratio", 0.0) or 0.0)
+        _bud = float(((snapshot(f).get("trajectory", {}) or {}).get("lateral_accel_budget_g", 0.10) or 0.10)) * 9.81
+        lines.append(f"      sizing: budget {_bud:.2f} m/s² (the car's), tracking overhead ratio ρ {_rho:.2f} → path designed for {_bud / (1.0 + _rho):.2f} m/s² "
+                     f"(straight-road duration {float(np.sqrt(5.7735 * 3.6 / (_bud / (1.0 + _rho)))):.2f} s for 3.6 m)"
+                     + ("  ← legacy sizing: perfect tracking assumed" if _rho <= 0.0 else ""))
         for ev in dc.get("events", []):
             if ev["kind"] == "commit":
                 lines.append(f"      commit @ {ev['t_s']}s lane {ev['from']} → {ev['to']}: incentive {ev['incentive_mps2']:+.2f} m/s², margin "

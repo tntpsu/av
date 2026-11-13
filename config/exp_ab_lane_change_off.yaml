@@ -1,0 +1,6 @@
+# Kill-switch overlay — the lane-change behaviour OFF (MOBIL never commits; the lane model holds the ego lane). The base enables it once the
+# 2026-11-13 Unity gate on highway_3lane_l2_pass_slow_lead passes with the path sized for the car's budget (T-LANE-CHANGE-TRACKING-OVERHEAD-
+# RESERVE). Two-lane tracks and ACC scenarios are unaffected either way (no road permits a change there).
+behavior:
+  lane_change:
+    enabled: false

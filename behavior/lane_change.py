@@ -113,6 +113,11 @@ class LaneChangeConfig:
     abort_progress_max: float = 0.5
     min_speed_ratio: float = 0.5          # commit only at v ≥ ratio·v0: below it the IDM's free term is saturated (a_free ≈ a_max) and the incentive is a launch transient
     lateral_accel_budget_g: float = 0.10
+    # T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE (2026-11-13): the IDENTIFIED ratio of the tracking controller's lateral-acceleration overhead to the
+    # path's own during a change (seven 11-13 gate runs at 14.5 m/s: car − path = +0.37…+0.55 over a path of 0.93–0.94 → 0.40–0.59, mean 0.47; the
+    # overhead scales with the path's curvature). The budget is the CAR's allowance, so the path is sized for a_path = a_remaining / (1 + ρ) and the
+    # car lands on the budget instead of 1.4× it. 0.0 = the legacy sizing (the path takes the whole budget, perfect tracking assumed).
+    tracking_overhead_ratio: float = 0.0
     idm: ACCParams = field(default_factory=ACCParams)
 
     @classmethod
@@ -130,8 +135,13 @@ class LaneChangeConfig:
             abort_progress_max=float(lc.get("abort_progress_max", 0.5)),
             min_speed_ratio=float(lc.get("min_speed_ratio", 0.5)),
             lateral_accel_budget_g=float(traj.get("lateral_accel_budget_g", 0.10) or 0.10),
+            tracking_overhead_ratio=max(0.0, float(lc.get("tracking_overhead_ratio", 0.0) or 0.0)),
             idm=ACCParams.from_config(dict(acc)),
         )
+
+    def path_accel_budget_mps2(self, a_remaining_mps2: float) -> float:
+        """The lateral acceleration the PATH may be designed for so that the CAR (path + the identified tracking overhead) meets `a_remaining`."""
+        return float(a_remaining_mps2) / (1.0 + float(self.tracking_overhead_ratio))
 
     @property
     def b_safe_mps2(self) -> float:
@@ -241,12 +251,14 @@ def remaining_budget_mps2(cfg: LaneChangeConfig, speed_mps: float, kappa_horizon
 def change_duration_s(cfg: LaneChangeConfig, lane_width_m: float, speed_mps: float,
                       kappa_horizon: Optional[Sequence[Tuple[float, float]]]) -> Tuple[float, float]:
     """The path duration from the remaining budget (one refinement of the reach) and the remaining budget itself."""
-    t_straight = duration_from_budget(lane_width_m, cfg.lateral_accel_budget_mps2)
+    # 2026-11-13 (T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE): the road's κ·v² comes off the car's budget first; what is left is split between the path and
+    # the controller's identified overhead — the path is designed for a_rem / (1 + ρ) so the CAR meets a_rem.
+    t_straight = duration_from_budget(lane_width_m, cfg.path_accel_budget_mps2(cfg.lateral_accel_budget_mps2))
     a_rem, _ = remaining_budget_mps2(cfg, speed_mps, kappa_horizon, t_straight)
-    t = duration_from_budget(lane_width_m, a_rem)
+    t = duration_from_budget(lane_width_m, cfg.path_accel_budget_mps2(a_rem))
     if math.isfinite(t):
         a_rem, _ = remaining_budget_mps2(cfg, speed_mps, kappa_horizon, t)
-        t = duration_from_budget(lane_width_m, a_rem)
+        t = duration_from_budget(lane_width_m, cfg.path_accel_budget_mps2(a_rem))
     return t, a_rem
 
 

@@ -102,6 +102,21 @@ class TestFeasibility:
         T_tight, _ = change_duration_s(cfg, 3.6, 12.0, [(d, 0.008) for d in range(0, 80, 2)])        # R125 at 12 m/s eats the budget
         assert not math.isfinite(T_tight) or T_tight > cfg.max_duration_s
 
+    def test_tracking_overhead_ratio_sizes_the_path_for_the_car(self):
+        """T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE (2026-11-13): the budget is the CAR's; the path gets a_rem / (1 + ρ). ρ 0.47 (the 11-13 gate's
+        measured overhead) → a 0.67 m/s² path, 5.57 s and 81 m at 14.5 m/s (was 4.60 s / 66.7 m); ρ 0 = the legacy sizing. On an R500 arc at 14.5 the
+        remaining budget 0.56 → path 0.38 → 7.4 s > max_duration: infeasible, correctly — the car cannot change lanes there within 6 s on budget."""
+        legacy, rho = _cfg(), _cfg(tracking_overhead_ratio=0.47)
+        T0, a0 = change_duration_s(legacy, 3.6, 14.5, None); T1, a1 = change_duration_s(rho, 3.6, 14.5, None)
+        assert a0 == pytest.approx(a1) == pytest.approx(0.10 * G_MPS2)                                 # the remaining budget is the car's either way
+        assert T0 == pytest.approx(4.60, abs=0.02) and T1 == pytest.approx(5.57, abs=0.03) and T1 == pytest.approx(T0 * math.sqrt(1.47), rel=1e-6)
+        assert rho.path_accel_budget_mps2(a1) == pytest.approx(0.981 / 1.47, abs=0.005) and T1 < rho.max_duration_s
+        T_arc, _ = change_duration_s(rho, 3.6, 14.5, [(d, 0.002) for d in range(0, 120, 2)])
+        T_arc_legacy, _ = change_duration_s(legacy, 3.6, 14.5, [(d, 0.002) for d in range(0, 120, 2)])
+        assert 6.0 < T_arc_legacy < 6.2 and T_arc > rho.max_duration_s                                  # R500 at 14.5: infeasible either way (6.1 / 7.4 s)
+        assert T_arc == pytest.approx(T_arc_legacy * math.sqrt(1.47), rel=1e-6)
+        assert LaneChangeConfig.from_config({"behavior": {"lane_change": {"tracking_overhead_ratio": -1.0}}}).tracking_overhead_ratio == 0.0
+
     def test_config_round_trip_and_the_scorer_pin(self):
         cfg_yaml = yaml.safe_load(open(REPO / "config/av_stack_config.yaml"))
         c = LaneChangeConfig.from_config(cfg_yaml)
@@ -110,6 +125,9 @@ class TestFeasibility:
         assert c.lateral_accel_budget_g == cfg_yaml["trajectory"]["lateral_accel_budget_g"] and c.b_safe_mps2 == cfg_yaml["acc"]["idm_comfortable_decel_mps2"]
         ov = yaml.safe_load(open(REPO / "config/exp_ab_lane_change_on.yaml"))
         assert ov["behavior"]["lane_change"]["enabled"] is True
+        assert c.tracking_overhead_ratio == pytest.approx(0.47)                                       # 2026-11-13: the identified tracking overhead
+        assert yaml.safe_load(open(REPO / "config/exp_ab_lane_change_overhead_ratio_0.yaml"))["behavior"]["lane_change"]["tracking_overhead_ratio"] == 0.0
+        assert yaml.safe_load(open(REPO / "config/exp_ab_lane_change_off.yaml"))["behavior"]["lane_change"]["enabled"] is False
         assert yaml.safe_load(open(REPO / "tracks/highway_3lane.yml"))["lane_change_permitted"] is True
         assert "lane_change_permitted" not in yaml.safe_load(open(REPO / "tracks/highway_65.yml"))
 
@@ -282,6 +300,29 @@ class TestClosedLoop:
         assert s["n_changes"] == 0 and s["time_in_target_lane_frac"] > 0.99
 
 
+class TestTrackingOverheadReserve:
+    """T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE (2026-11-13): on the harness (11-08 plant, steady slip) the production ρ 0.47 sizes the L2 change at
+    5.5–5.7 s with a 0.55–0.70 m/s² path and the car within 0.1 of it; the scorer passes it. The Unity prediction is car ≈ the 0.98 budget (the
+    harness lacks the slip transient that makes Unity's overhead 0.47 — here the overhead is ≈ 0.03)."""
+
+    def test_l2_change_is_longer_gentler_and_still_succeeds(self, tmp_path):
+        import tests.lane_change_harness as H
+        from tools.lane_compliance import lateral_rates
+        cfg = H._harness_cfg(behavior_overrides={"enabled": True})
+        assert cfg["behavior"]["lane_change"]["tracking_overhead_ratio"] == pytest.approx(0.47)
+        tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, body_slip=True)
+        st = tr.col("state").astype(str); ch = np.where(st == "changing")[0]; w = slice(ch[0], ch[-1] + 1)
+        e = tr.col("e_ref").astype(float)[w]; t = tr.col("t").astype(float)[w]; rfo = tr.col("rfo").astype(float)[w]
+        assert 5.4 <= float(np.nanmax(tr.col("duration").astype(float)[w])) <= 5.8
+        a_path = lateral_rates(t, rfo - e)["accel_p95"]; a_car = lateral_rates(t, rfo)["accel_p95"]
+        assert 0.55 <= a_path <= 0.70 and a_car <= a_path + 0.1 and float(np.abs(e).max()) < 0.06
+        s, _ = H.score(tr, tmp_path / "l2_rho.h5")
+        assert s["n_changes"] == 1 and s["n_success"] == 1 and s["n_failed"] == 0 and s["lateral_accel_p95_mps2"] < 0.8
+        cfg0 = H._harness_cfg(behavior_overrides={"enabled": True, "tracking_overhead_ratio": 0.0})
+        tr0 = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg0, body_slip=True)
+        d0 = tr0.col("duration").astype(float); assert 4.4 <= float(np.nanmax(d0[np.isfinite(d0)])) <= 4.8      # the legacy sizing on the kill-switch arm
+
+
 class TestPathArcSideslipReproducer:
     """T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE (2026-11-13). The 11-12 Unity gate's lane changes ran 0.19–0.35 m off the commanded path with
     the error PROPORTIONAL to the path's curvature (e/κ 41–54 m per 1/m, corr 0.9, lag 0.05 s) — not a lag. The kinematic harness without
@@ -299,7 +340,8 @@ class TestPathArcSideslipReproducer:
 
     def _run(self, source: str, body_slip: bool, slip_scale: float):
         import tests.lane_change_harness as H
-        cfg = H._harness_cfg(behavior_overrides={"enabled": True}); cfg["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] = source
+        # the 11-12 gate's path (ρ 0: the whole budget to the path, κ_peak 0.0043) — the mechanism was measured on it; the base's ρ 0.47 (2026-11-13) halves the slip bias
+        cfg = H._harness_cfg(behavior_overrides={"enabled": True, "tracking_overhead_ratio": 0.0}); cfg["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] = source
         tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, body_slip=body_slip, slip_scale=slip_scale)
         st = tr.col("state").astype(str); ch = np.where(st == "changing")[0]; assert len(ch) > 50
         w = slice(ch[0], ch[-1] + 1); e = tr.col("e_ref").astype(float)[w]; k = tr.col("kappa_ref").astype(float)[w]

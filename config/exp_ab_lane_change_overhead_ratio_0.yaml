@@ -1,0 +1,7 @@
+# Kill-switch overlay — the lane-change path sized for the WHOLE remaining lateral budget (the 2026-11-12 design: perfect tracking assumed,
+# 4.60 s for 3.6 m at 0.10 g on a straight). The base carries the identified tracking-overhead ratio 0.47 (T-LANE-CHANGE-TRACKING-OVERHEAD-
+# RESERVE, 2026-11-13): a_path = a_remaining / (1 + ρ), 5.57 s, so the CAR meets the budget. Expected on this arm: the 11-13 gate numbers
+# (car accel p95 1.26–1.53 vs the path's 0.93–0.94).
+behavior:
+  lane_change:
+    tracking_overhead_ratio: 0.0
