@@ -929,7 +929,8 @@ def check_gt_curvature_vs_map(f: h5py.File) -> Dict[str, Any]:
         return _skip(fid, title, [k for k in need if k not in f], ref)
     kgt = np.asarray(f["ground_truth/path_curvature"][:], dtype=float); kmap = np.asarray(f["control/curvature_map_abs"][:], dtype=float)
     ut = np.asarray(f["vehicle/unity_time"][:], dtype=float); t = ut - ut[0]
-    odo = np.asarray(f["vehicle/ground_truth_lookahead_distance"][:], dtype=float) if "vehicle/ground_truth_lookahead_distance" in f else None
+    v = np.asarray(f["vehicle/speed"][:], dtype=float) if "vehicle/speed" in f else None
+    odo = np.concatenate([[0.0], np.cumsum(v[:-1] * np.diff(ut))]) if v is not None and len(v) == len(ut) else None   # no odometer field: integrate speed on unity_time
     bad = (kmap < 0.0005) & (np.abs(kgt) > GT_CURVATURE_MAP_STRAIGHT_BAND) & (t > 5.0)
     idx = np.where(bad)[0]
     n_straight = int(((kmap < 0.0005) & (t > 5.0)).sum())
