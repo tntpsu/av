@@ -800,8 +800,13 @@ K_ψ like the steady slip was: on the 11-13 gate runs its coefficient on the pat
 DAMPING must replace it with an explicit term, never subtract it. The rest of the lane-change error is the loop's actuator-lag response with the
 reference fixed at the car (harness on the right plant 8 m per 1/m; T-LANE-CHANGE-REFERENCE-PREVIEW). The QP's zero-error command equals the
 feedforward at every speed (`tools/lmpc_gain_hold.py gains`); K_e's fall with speed is the κv² fade by design (T-LMPC-LOOP-GAIN-VS-SPEED refuted 11-13).** **The QP's states are Frenet errors and its κ(s) horizon IS the path preview (a planar path is its κ(s)); an offset/heading
-reference over the horizon would double-count it — T-LANE-CHANGE-REFERENCE-PREVIEW refuted 11-13. The harness residual (8 m per 1/m, +0.04 accel p95) is the
-unmodelled 0.1 s pipeline delay plus the rate-penalty comfort trade; the QP delay compensator (OFF) makes it 2–4× worse (T-LMPC-QP-DELAY-COMP-HARMFUL).** The steady part follows a κ
+reference over the horizon would double-count it — T-LANE-CHANGE-REFERENCE-PREVIEW refuted 11-13. The harness residual is the
+unmodelled 0.1 s pipeline delay plus the rate-penalty comfort trade — 3 m per 1/m / 0.025 m on the corrected harness driver (the 8 m per 1/m and the
+"harmful delay compensator" measured 11-13 noon were the driver's uncommitted warm start: `run_closed_loop` never called `update_last_steering_norm`
+and the camera writer's fallback stored `steering / max_steering` in speed_map — fixed 14:00).** **Harness plant generations (tests/test_lateral_sign_contract.py):**
+kinematic 10-11 (legacy interface: gain 0.8, v² wheelbase law — the calibration pins), kinematic 11-08 (gain 1.0, L_eff 3.6 constant — the production default),
+and DYNAMIC 11-13 (`DynamicBicyclePlant`: a neutral 2-DOF bicycle with sideslip, l_r 1.714 / C_r 35.1 k / C_f 31.9 kN/rad / Iz_eff 4000 — `tools/sideslip_plant_fit.py`;
+`plant="dynamic"`), the only one that can show journal #74's course instability and the lane-change transient-slip overhead (at ≈ half Unity's magnitude). The steady part follows a κ
 step at once, only the deviation keeps the 3 s filter (the fast part — the yaw lead — unchanged: corr(fast, ė) mixed +0.61 → +0.62, hill
 +0.88 → +0.86). Replay: hairpin exit 2.84° → 0.44°, s_loop 0.45/0.80 → 0.03/0.11°, promoted arcs within 0.06°. Re-seeding the filter on the
 step reads 2.43° (the slip has not moved yet on that frame). Recorded `control/mpc_heading_state_rad` / `_slip_steady_rad` / `_slip_lp_rad`;

@@ -619,7 +619,7 @@ the plant to Unity's legacy numbers (highway 0.094 m, hill 0.05–0.08 m) — if
 harness ranking, diff the plant before touching config. **The plant is a GENERATION (2026-11-13):** `_plant_for(cfg)` selects the DC gain AND the
 steer-to-yaw wheelbase law together — legacy interface / explicit gain → the 10-11 plant (0.8, `2.5·(1 + 0.0046v²)`), the fixed set → the 11-08 plant
 (1.0, L_eff 3.6 constant: Unity 3.60 ± 0.07 on settled arcs at 9.8–15 m/s). The old v² law read 5.1 m at 15 m/s and made the lane-change harness agree
-with Unity's 20 m per 1/m by a plant/model mismatch Unity does not have. Re-identify the HARNESS plant after any tyre / mass / interface change.
+with Unity's 20 m per 1/m by a plant/model mismatch Unity does not have. Re-identify the HARNESS plant after any tyre / mass / interface change. **A harness DRIVER must do what the orchestrator does around the controller:** `run_closed_loop` and the lane-change harness never committed the sent command (`update_last_steering_norm`), so the QP anchored its first-step rate penalty on 2× its output every frame (the camera writer's fallback stored the legacy `steering / max_steering`) — a steady +0.03–0.045 m on every harness arc and a fake "8 m per 1/m lag floor" (2026-11-13 PM; fixed, pins re-measured). The DYNAMIC plant (`plant="dynamic"`, a fitted neutral bicycle with sideslip, Iz_eff 4000) is the only harness that can show the course state's instability (journal #74) and the lane-change slip transient; it reads about half Unity's magnitude — it ranks, it does not measure.
 
 ## Fragile Areas
 

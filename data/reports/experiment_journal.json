@@ -1932,7 +1932,8 @@
     "fix_level": "diagnosis + harness plant re-identification + tooling (gains_vs_speed, error decomposition)",
     "lesson": "A harness that reproduces Unity's number by a different mechanism validates nothing: check the reproducer's steady constant-kappa offset against Unity's settled arc at the same speed before sweeping arms on it. Re-identify the HARNESS plant after any tyre change, not only the controller model. Decompose a tracking error on the recorded state the controller actually consumed (here the heading state's slip residual) before blaming gains.",
     "superseded_by": null,
-    "next": "T-LANE-CHANGE-REFERENCE-PREVIEW (harness-verifiable on the right plant: 0.046 -> <= 0.02 predicted, ~0.05 m of Unity's 0.18) then T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING (the larger lever, ~0.10 m; needs an explicit damping substitute for the yaw lead)."
+    "next": "T-LANE-CHANGE-REFERENCE-PREVIEW (harness-verifiable on the right plant: 0.046 -> <= 0.02 predicted, ~0.05 m of Unity's 0.18) then T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING (the larger lever, ~0.10 m; needs an explicit damping substitute for the yaw lead).",
+    "correction_2026_11_13_14_00": "The harness numbers quoted here (the 8 / 8.3 m per 1/m 'actuator-lag floor' and the 2-4x 'harmful QP delay compensation') were measured on a harness driver that never committed the sent command (update_last_steering_norm), so the QP anchored its first-step rate penalty on 2x its output every frame. Corrected driver: no-slip floor 3 m per 1/m / 0.025 m / +0.04 accel; delay comp ON 1.6 m per 1/m (not harmful; filing withdrawn). The Unity-side findings and the two refutations stand (cmd0 = FF from the bare QP; the Frenet kappa(s) horizon is the preview; the slip transient owns the accel gate). See journal #89."
   },
   {
     "date": "2026-11-13",
@@ -1946,7 +1947,8 @@
     "fix_level": "diagnosis only",
     "lesson": "Before adding a 'preview' to an MPC, write down what frame its states live in: Frenet error states with a curvature horizon already carry the reference over the horizon. Decompose a residual by removing one plant element at a time on a harness whose plant matches Unity, and translate each share into the GATE's unit (accel p95) before ranking levers: the 0.05 m term was +0.04 m/s^2, the 0.10 m term +0.4-0.5.",
     "superseded_by": null,
-    "next": "T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING (Phase 0.5: design the explicit damping substitute for the yaw-rate lead the slip transient provides; pole check on the sign-contract plant at 12 m/s awake cadence; Unity guard H2 following weave awake + hill R100)."
+    "next": "T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING (Phase 0.5: design the explicit damping substitute for the yaw-rate lead the slip transient provides; pole check on the sign-contract plant at 12 m/s awake cadence; Unity guard H2 following weave awake + hill R100).",
+    "correction_2026_11_13_14_00": "The harness numbers quoted here (the 8 / 8.3 m per 1/m 'actuator-lag floor' and the 2-4x 'harmful QP delay compensation') were measured on a harness driver that never committed the sent command (update_last_steering_norm), so the QP anchored its first-step rate penalty on 2x its output every frame. Corrected driver: no-slip floor 3 m per 1/m / 0.025 m / +0.04 accel; delay comp ON 1.6 m per 1/m (not harmful; filing withdrawn). The Unity-side findings and the two refutations stand (cmd0 = FF from the bare QP; the Frenet kappa(s) horizon is the preview; the slip transient owns the accel gate). See journal #89."
   },
   {
     "date": "2026-11-13",
@@ -1961,5 +1963,20 @@
     "lesson": "A comfort-limited manoeuvre must be sized for the vehicle, not the reference: the planner's budget is the car's, and the controller's overhead is a measurable ratio of the path's acceleration that belongs in the sizing. The derivation a_path = a_rem/(1+rho) predicted the gate to within 0.1 m/s^2 on all five runs.",
     "superseded_by": null,
     "next": "T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING removes the overhead itself (rho -> ~0.1, a faster change on the same budget); T-NIGHTLY-LANE-CHANGE-SCENARIO adds the L2 scenario to the nightly ACC sweep as the lane-change regression."
+  },
+  {
+    "date": "2026-11-13",
+    "target_track": "harness (sign-contract + lane-change drivers); every LMPC arc; highway_3lane_l2_pass_slow_lead",
+    "target_metric": "offline reproduction of journal #74 (course state unstable) and of the lane-change transient-slip overhead; harness arc offsets vs Unity",
+    "hypothesis": "A 2-DOF bicycle with EFFECTIVE constants pinned by Unity's two facts (steer-to-yaw wheelbase 3.60 speed-independent; beta_ss/kappa = 1.714 - 0.02239 v^2) plus a fitted yaw inertia reproduces Unity's sideslip steady law and lead, journal #74's ranking of the three heading states, and the lane-change mechanism measured 11-13 - the oracle stage 1b needs.",
+    "approach": "tools/sideslip_plant_fit.py (neutral bicycle: l_r 1.714, l_f 1.886, C_r 35.1k, C_f 31.9k, m 1500; Iz_eff fitted on the regression beta ~ c1*beta_ss(kappa_car) + c2*kappa_dot on five recordings); DynamicBicyclePlant in the sign-contract harness; run_closed_loop / lane-change harness plant='dynamic' with the LMPC heading state formed by the orchestrator helper; 13 trust-gate tests.",
+    "outcome": "PLANT TRUSTED (13/13): steady law exact; lead 0.40 s at 12 m/s (Unity 0.37-0.43), 0.02 at 5 (Unity -0.05), 0.70 at 14.5 (Unity 0.83 at 15); journal #74 reproduced - course grows 0.24 -> 0.84 m rms at 12 m/s on a 0.3 m step while body_minus_slow_slip settles to 0.003 and the kinematic plant shows nothing; body parks at -(K_psi/K_e)*beta_ss on R200; L2 at the 06:xx sizing: peak 0.080, rho 0.19, slip coefficient -5.0 m/rad R^2 0.42 -> 0.67 (Unity 0.16-0.23 / 0.40-0.59 / -10.4..-12.2): the mechanism at about half the magnitude. FOUND ON THE WAY: the harness drivers never committed the sent command (update_last_steering_norm) and the camera writer's fallback stored steering/max_steering (legacy) - the QP anchored its first-step rate penalty on 2x its output every frame: +0.03-0.045 m on every harness arc, a fake 8 m per 1/m 'lag floor' and a fake 'harmful delay compensation' (both withdrawn; corrected: floor 3 m per 1/m / 0.025 m, delay comp 1.6). Unity unaffected (the orchestrator commits each frame). Plants now integrate on the midpoint heading. Every arc 0.000 +- 0.001 on both plants; legacy calibration hill 6.6 +0.0506 vs Unity +0.050.",
+    "outcome_status": "success",
+    "promoted": false,
+    "fix_level": "test infrastructure (plant generation + identification tool) + a latent controller conversion defect (identity for Unity)",
+    "lesson": "A harness driver must do everything the orchestrator does AROUND the controller, not only call it: an uncommitted warm start is a steady bias that masquerades as plant physics. Check a reproducer's constant-arc steady offset against Unity's BEFORE reading any arm sweep on it (today's second instance). And a plant that reproduces a mechanism at half the magnitude still ranks designs - say so.",
+    "superseded_by": null,
+    "next": "Stage 1b: rank course + q_lat_rate / course + measured-yaw-rate damping / dynamic model vs body_minus_slow_slip on the dynamic plant at 12 (H2-like, awake cadence) and 14.5 m/s; then kill-switched mode, one helper, lint, Unity ~20 runs.",
+    "correction_2026_11_13_14_00": "The harness numbers quoted here (the 8 / 8.3 m per 1/m 'actuator-lag floor' and the 2-4x 'harmful QP delay compensation') were measured on a harness driver that never committed the sent command (update_last_steering_norm), so the QP anchored its first-step rate penalty on 2x its output every frame. Corrected driver: no-slip floor 3 m per 1/m / 0.025 m / +0.04 accel; delay comp ON 1.6 m per 1/m (not harmful; filing withdrawn). The Unity-side findings and the two refutations stand (cmd0 = FF from the bare QP; the Frenet kappa(s) horizon is the preview; the slip transient owns the accel gate). See journal #89."
   }
 ]

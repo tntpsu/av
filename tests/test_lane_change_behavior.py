@@ -350,7 +350,7 @@ class TestPathArcSideslipReproducer:
 
     def test_unity_slip_reproducer_under_road_gt(self):
         tr, peak, slope, corr = self._run("road_gt", True, H.UNITY_SLIP_SCALE_2026_11_13)
-        assert peak >= 0.18 and slope >= 23.0 and corr > 0.6, (peak, slope, corr)          # 11-08 plant (L_eff 3.6): 0.202 / 26.0 / 0.77 → 0.9×; Unity 11-12: 0.26–0.35 m, 41–54 m per 1/m
+        assert peak >= 0.13 and slope >= 19.0 and corr > 0.6, (peak, slope, corr)          # corrected driver (warm start committed, 2026-11-13 PM): 0.152 / 21.4 / 0.83 → 0.9×; Unity 11-12: 0.26–0.35, 41–54 (its transient slip on top)
         assert np.nanmax(np.abs(tr.col("slip_steady_rad").astype(float))) == 0.0            # the road's κ is 0 → nothing subtracted
         ch = np.where(tr.col("state").astype(str) == "changing")[0]
         assert np.nanpercentile(np.abs(tr.col("body_slip_deg").astype(float)[ch[0]:ch[-1] + 1]), 95) > 0.8   # the slip the body carried on the change (Unity 1.16°)

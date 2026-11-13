@@ -498,6 +498,17 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
 - **Storage:** in-process job dict, `MAX_BUFFER_LINES=5000` per job. No persistence across server restarts (acceptable for V1).
 - **Model (2026-09-25):** `claude -p --model claude-sonnet-5` (was `claude-sonnet-4-6`). Budget and wall-clock caps unchanged. Rationale: September's costly errors were judgement errors (H8 mis-gated twice on a rule already in memory; an 11-night 'classifier cluster' built without checking reject reasons; the `Proceed?` loop), which a stronger model addresses; cost is bounded by `--max-budget-usd`. Plan: watch two nights for budget-cap hits, then consider `claude-opus-5` for acc-sweep only (raise its cap to $15 if needed).
 
+### `tools/sideslip_plant_fit.py` — the harness plant WITH sideslip dynamics (added 2026-11-13, T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING 1a)
+
+- **Use when:** a lateral design question involves the body heading vs the course, the sideslip transient, or the loop's damping (journal #74 —
+  things the kinematic harness plant cannot show: its heading IS its course). The module holds ONE 2-DOF linear bicycle with EFFECTIVE constants
+  pinned by Unity's two facts (steer-to-yaw wheelbase 3.60 speed-independent → neutral steer; β_ss/κ = 1.714 − 0.02239·v² → l_r 1.714, C_r 35.1 k,
+  C_f 31.9 kN/rad) and Iz_eff 4000 fitted on the slip's LEAD over the car's curvature (`python3 tools/sideslip_plant_fit.py <recs…>` prints Unity's
+  lead per recording — 0.37–0.43 s at 12 m/s, ≈ 0 at 5 — and the model's per Iz). `tests/test_lateral_sign_contract.DynamicBicyclePlant` and
+  `run_closed_loop(..., plant="dynamic")` / `lane_change_harness.run_scenario(..., plant="dynamic")` drive the production controller on it with the
+  LMPC heading state formed by the orchestrator's own helper (course | body | body_minus_slow_slip). The config's `mpc_vehicle_*` / `mpc_tire_*`
+  constants are the OLD tyre's sysid (β_ss/κ 1.125 − 0.0104·v², L_eff 2.5 → 4.5) and do not describe this car. Re-fit after any tyre / mass change.
+
 ### `tools/lmpc_heading_slip_model.py` — steady-sideslip identification and heading-state replay (added 2026-11-11)
 
 - **Use when:** the LMPC's heading state looks wrong after a tight-arc exit, or after any Unity tyre / mass / stiffness change (the constants are

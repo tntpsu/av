@@ -38,7 +38,7 @@ from control.radar_sensor import ForwardRadarSensor
 from tests.acc_closedloop_harness import (_ACC_OWNER_INACTIVE_STATES, ACC_DT_PRODUCTION_S, COLLISION_OVERRIDE_RANGE_M,
                                           RADAR_RANGE_OFFSET_MEASURED_M, PointMassPlant, build_acc_controller,
                                           build_longitudinal_controller)
-from tests.test_lateral_sign_contract import FRAME_DT, Path, UnityFramePlant, _plant_for
+from tests.test_lateral_sign_contract import FRAME_DT, Path, UnityFramePlant, _plant_for, make_plant
 from types import SimpleNamespace
 import av_stack.orchestrator as _orch
 
@@ -184,7 +184,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
                  ego_speed0: float = 15.0, duration_s: float = 40.0, dt: float = FRAME_DT, cfg: Optional[dict] = None,
                  behavior_overrides: Optional[Dict] = None, scripted_change: Optional[Tuple[float, int]] = None,
                  planner_enabled: bool = True, planner_start_s: float = 12.0, body_slip: bool = False,
-                 slip_scale: float = UNITY_SLIP_SCALE_2026_11_13) -> LaneChangeTrace:
+                 slip_scale: float = UNITY_SLIP_SCALE_2026_11_13, plant: str = "kinematic") -> LaneChangeTrace:
     """`planner_start_s`: the behaviour layer is stepped only after this time (the LaneCompliance scorer excludes the first 10 s; Unity's
     launch takes about as long), so a harness change is scored.
 
@@ -206,8 +206,9 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
                                 range_offset_m=float(acc_cfg.get("radar_range_offset_m", 0.0)))
     vc = VehicleController(full_config=cfg)
     vc.longitudinal_controller.max_speed = float(cfg.get("control", {}).get("longitudinal", {}).get("max_speed", 17.0))
-    _g, _law = _plant_for(cfg, None)                                     # 2026-11-13: the 11-08 plant (DC gain 1.0, L_eff 3.6 constant) for the fixed set
-    plant_lat = UnityFramePlant(Path(0.0), ego_speed0, gain=_g, wheelbase_law=_law)
+    plant_lat = make_plant(cfg, Path(0.0), ego_speed0, plant=plant)       # 2026-11-13: kinematic (11-08 plant) or dynamic (the sideslip bicycle)
+    if plant == "dynamic":
+        body_slip = True                                                 # the plant's own β replaces the steady model below
     planner = LaneChangePlanner(LaneChangeConfig.from_config(cfg))
     budget = planner.cfg.lateral_accel_budget_mps2
 
@@ -255,9 +256,13 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         beta_right = 0.0; slip_steady = float("nan"); slip_kappa = float("nan"); heading_state = float("nan"); slip_lp = float("nan")
         if body_slip:
             # Unity's body heading = course + β (β in the heading's +right convention, κ_car +left: the identified bicycle form's sign).
-            kappa_car = float(plant_lat.yaw_rate_ccw) / max(v, 0.5)
-            beta_right = float(slip_scale) * kappa_car * (slip_a - slip_b * v * v)
-            course_right = float(ref["gt_heading_error_rad"])
+            if plant == "dynamic":
+                beta_right = math.radians(float(state["body_slip_deg"]))          # the bicycle's own sideslip (steady + transient)
+                course_right = float(ref["gt_heading_error_rad"]) - beta_right    # the base observe() reports the BODY heading error
+            else:
+                kappa_car = float(plant_lat.yaw_rate_ccw) / max(v, 0.5)
+                beta_right = float(slip_scale) * kappa_car * (slip_a - slip_b * v * v)
+                course_right = float(ref["gt_heading_error_rad"])
             vsd = {"headingDeltaDeg": math.degrees(course_right + beta_right), "courseDeltaDeg": math.degrees(course_right),
                    "groundTruthPathCurvature": 0.0, "unityTime": t, "speed": v}
             heading_owner._lane_change_path = path; heading_owner._lane_change_u = u; heading_owner._lane_change_u_time = t
@@ -270,8 +275,9 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
             ref["lmpc_heading_error_rad"] = ref["gt_heading_error_rad"]
         kappa_ref = apply_to_reference(ref, path, u)
         state["speed"] = v; ref["velocity"] = v
-        out = vc.compute_control(state, ref, return_metadata=True)
-        cmd = float(out["steering"]); last_regime = int(out.get("regime", LMPC))
+        out = vc.compute_control(state, ref, return_metadata=True, dt=dt)
+        cmd = float(out["steering"])
+        vc.update_last_steering_norm(cmd)                      # 2026-11-13: commit the sent command like the orchestrator; last_regime = int(out.get("regime", LMPC))
         # ── radar: Unity's association — nearest actor ahead in {physical, target} ───────────────────────────────
         lead = None
         for a in actors:

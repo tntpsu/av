@@ -49,6 +49,7 @@ import pytest
 from av_stack.config import load_config
 from control.mpc_controller import MPCController
 from control.pid_controller import VehicleController
+from tools.sideslip_plant_fit import NEUTRAL_BICYCLE_2026_11_13, BicycleConstants, bicycle_step   # 2026-11-13: the sideslip plant generation
 from control.regime_selector import ControlRegime
 
 FRAME_DT = 0.05           # 20 Hz control loop (the machine runs ~21.6 Hz)
@@ -220,8 +221,65 @@ class UnityFramePlant:
         self.wheel_rad += (target - self.wheel_rad) * min(1.0, a)
         _law = self.wheelbase_law or l_eff_legacy_2026_10_11
         self.yaw_rate_ccw = -self.speed * math.tan(self.wheel_rad) / _law(self.speed)   # + command = right = CW
+        # Midpoint heading for the translation (2026-11-13): stepping the position along θ_new made the reported heading LEAD the chord of travel by
+        # κ·v·dt/2 (0.086° on R200 at 12 m/s) — a fake heading error the controller offset through K_ψ/K_e (+0.03 m on every harness arc; Unity ±0.003).
+        th_mid = self.theta + 0.5 * self.yaw_rate_ccw * dt
         self.theta += self.yaw_rate_ccw * dt
-        self.pos = self.pos + self.speed * dt * np.array([math.cos(self.theta), math.sin(self.theta)])
+        self.pos = self.pos + self.speed * dt * np.array([math.cos(th_mid), math.sin(th_mid)])
+
+
+@dataclass
+class DynamicBicyclePlant(UnityFramePlant):
+    """The 2026-11-13 plant generation WITH sideslip dynamics (T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING stage 1a): a 2-DOF linear bicycle (v_y, r)
+    on the 11-08 actuator (τ 0.25 s, 2-frame delay, DC gain 1.0) with EFFECTIVE constants pinned by Unity's two measured facts — the speed-independent
+    steer-to-yaw wheelbase 3.60 and the sideslip law β_ss/κ = 1.714 − 0.02239·v² — and Iz_eff 4000 fitted on the slip's lead over the car's
+    curvature (0.40 s at 12 m/s; `tools/sideslip_plant_fit.py`). It publishes what Unity publishes and the kinematic plant cannot: `headingDeltaDeg`
+    (BODY heading vs the road, + right), `courseDeltaDeg` (velocity direction vs the road) and `body_slip_deg` (body − course), so the orchestrator's
+    heading-state helper can be driven on `course`, `body` or `body_minus_slow_slip` exactly as in the stack. The base class's heading IS its course."""
+    constants: BicycleConstants = NEUTRAL_BICYCLE_2026_11_13
+    vy: float = 0.0                                # lateral velocity at the CoM, + left (body frame)
+
+    def beta_right_rad(self) -> float:
+        """Body heading minus course, + right: a left-turning car's CoM velocity points LEFT of its body (v_y > 0) → body is right of course."""
+        return math.atan2(self.vy, max(self.speed, 0.5))
+
+    def observe(self) -> Tuple[Dict, Dict]:
+        state, ref = super().observe()
+        beta_right = self.beta_right_rad()
+        body_err_right = float(ref['gt_heading_error_rad'])            # the base computes it from θ, the BODY heading
+        ref['headingDeltaDeg'] = math.degrees(body_err_right)
+        ref['courseDeltaDeg'] = math.degrees(body_err_right - beta_right)
+        state['body_slip_deg'] = math.degrees(beta_right)
+        state['course_heading_error_rad'] = body_err_right - beta_right
+        return state, ref
+
+    def step(self, command: float, dt: float = FRAME_DT) -> None:
+        self._queue.append(float(command))
+        cmd = self._queue.pop(0)
+        target = self.gain * max_steer_map(self.speed) * cmd
+        a = dt / max(self.tau_s, 1e-6)
+        self.wheel_rad += (target - self.wheel_rad) * min(1.0, a)
+        delta_left = -self.wheel_rad                                     # + command = right = CW; the bicycle is written left-positive
+        vy_new, r = bicycle_step(self.constants, self.speed, self.vy, self.yaw_rate_ccw, delta_left, dt)
+        th_mid = self.theta + 0.5 * r * dt; vy_mid = 0.5 * (self.vy + vy_new)      # midpoint heading and lateral velocity for the translation
+        self.vy = vy_new; self.yaw_rate_ccw = r
+        self.theta += r * dt
+        fwd = np.array([math.cos(th_mid), math.sin(th_mid)]); left = np.array([-math.sin(th_mid), math.cos(th_mid)])
+        self.pos = self.pos + dt * (self.speed * fwd + vy_mid * left)
+
+
+def _heading_owner_cls():
+    """The orchestrator class owning `_lmpc_heading_error_rad` (called unbound on a SimpleNamespace owner — the lane-change harness's pattern)."""
+    import av_stack.orchestrator as _orch
+    return next(c for c in vars(_orch).values() if isinstance(c, type) and "_lmpc_heading_error_rad" in vars(c))
+
+
+def make_plant(cfg: dict, path: 'Path', speed: float, plant: str = "kinematic", plant_gain: Optional[float] = None, **kw) -> UnityFramePlant:
+    """kinematic (default: the 10-11 or 11-08 generation by `_plant_for`) or dynamic (the 11-13 bicycle with sideslip, DC gain 1.0)."""
+    _g, _law = _plant_for(cfg, plant_gain)
+    if plant == "dynamic":
+        return DynamicBicyclePlant(path, speed, gain=_g, wheelbase_law=_law, **kw)
+    return UnityFramePlant(path, speed, gain=_g, wheelbase_law=_law, **kw)
 
 
 # ---------------------------------------------------------------------------
@@ -277,26 +335,40 @@ def _plant_gain_for(cfg: dict, plant_gain: Optional[float]) -> float:
 
 
 def run_closed_loop(kappa: float, speed: float, n_frames: int = 400, d0_right: float = 0.0,
-                    cfg: Optional[dict] = None, plant_gain: Optional[float] = None) -> Dict[str, np.ndarray]:
+                    cfg: Optional[dict] = None, plant_gain: Optional[float] = None, plant: str = "kinematic") -> Dict[str, np.ndarray]:
     """Drive the production VehicleController around `Path(kappa)` at constant speed. Returns the
-    at-car offset (+right), the raw command, the regime and the controller's e_lat per frame."""
+    at-car offset (+right), the raw command, the regime and the controller's e_lat per frame.
+
+    `plant="dynamic"` (2026-11-13): the sideslip bicycle; the LMPC heading state is then formed each frame by the ORCHESTRATOR's own helper
+    `_lmpc_heading_error_rad` from the plant's body / course fields under the cfg's `mpc_heading_error_source` (course | body |
+    body_minus_slow_slip), exactly as in the stack — the lane-change harness's pattern. The kinematic plant's heading is its course."""
     cfg = cfg or _production_cfg()
     vc = VehicleController(full_config=cfg)
     # The orchestrator sets the longitudinal max_speed to the track limit at runtime (hill 15.1, mixed 15.7 m/s);
     # built from config alone it is 10.0, and the QP's speed bound then makes every solve above 10 m/s
     # "infeasible" → fallback (harness artifact found 2026-10-11; Unity solves 100 % of arc frames at 11.6).
     vc.longitudinal_controller.max_speed = TRACK_SPEED_LIMIT_MPS
-    _g, _law = _plant_for(cfg, plant_gain)
-    plant = UnityFramePlant(Path(kappa), speed, d0_right=d0_right, gain=_g, wheelbase_law=_law)
-    d, u, regime, e_lat = [], [], [], []
-    for _ in range(n_frames):
-        state, ref = plant.observe()
-        out = vc.compute_control(state, ref, return_metadata=True)
+    pl = make_plant(cfg, Path(kappa), speed, plant=plant, plant_gain=plant_gain, d0_right=d0_right)
+    owner = None
+    if plant == "dynamic":
+        from types import SimpleNamespace
+        owner = SimpleNamespace(config=cfg, _lane_change_path=None, _lane_change_u=None, _lane_change_u_time=float('nan')); owner_cls = _heading_owner_cls()
+    d, u, regime, e_lat, beta, psi, course_err = [], [], [], [], [], [], []
+    for i in range(n_frames):
+        state, ref = pl.observe()
+        if owner is not None:
+            vsd = {'headingDeltaDeg': ref['headingDeltaDeg'], 'courseDeltaDeg': ref['courseDeltaDeg'], 'groundTruthPathCurvature': float(ref['curvature']),
+                   'unityTime': i * FRAME_DT, 'speed': speed}
+            ref['lmpc_heading_error_rad'] = float(owner_cls._lmpc_heading_error_rad(owner, vsd, speed))
+            beta.append(float(state['body_slip_deg'])); psi.append(ref['lmpc_heading_error_rad']); course_err.append(float(state['course_heading_error_rad']))
+        out = vc.compute_control(state, ref, return_metadata=True, dt=FRAME_DT)
         cmd = float(out['steering'])
+        vc.update_last_steering_norm(cmd)                    # 2026-11-13: commit the sent command like the orchestrator (the QP's warm start / rate anchor)
         d.append(ref['gt_cross_track_road_frame_at_car_m']); u.append(cmd)
         regime.append(int(out.get('regime', -9))); e_lat.append(float(out.get('mpc_e_lat', np.nan)))
-        plant.step(cmd)
-    return {'d': np.array(d), 'u': np.array(u), 'regime': np.array(regime), 'e_lat': np.array(e_lat)}
+        pl.step(cmd)
+    return {'d': np.array(d), 'u': np.array(u), 'regime': np.array(regime), 'e_lat': np.array(e_lat),
+            'beta_deg': np.array(beta), 'psi_state_rad': np.array(psi), 'course_err_rad': np.array(course_err)}
 
 
 def run_launch(cfg: Optional[dict] = None, ref_x_offset_m: float = 0.0, v0: float = 0.3, v1: float = 4.5, ramp_s: float = 3.0,
@@ -751,9 +823,11 @@ class TestHarnessCalibration:
         r = run_closed_loop(kappa, speed, cfg=_production_cfg(mpc_curvature_sign=sign, **LEGACY_REFERENCE))
         return float(np.mean(r['d'][_arc_frames(speed)]))
 
+    # 2026-11-13 PM: pins re-measured on the corrected driver (the sent command committed through update_last_steering_norm each frame, dt 0.05) —
+    # the legacy arm now reads hill 6.6 +0.0506 vs Unity +0.050 (was +0.033 with the uncommitted warm start).
     @pytest.mark.parametrize("kappa,speed,legacy_m,flipped_m", [
-        pytest.param(+0.010, 6.6, +0.033, -0.082, id="hill_R100_left_6.6"),
-        pytest.param(+0.010, 9.8, +0.253, +0.052, id="R100_left_9.8"),
+        pytest.param(+0.010, 6.6, +0.0506, -0.0645, id="hill_R100_left_6.6"),
+        pytest.param(+0.010, 9.8, +0.2825, +0.0818, id="R100_left_9.8"),
         pytest.param(-0.005, 11.6, -0.192, -0.073, id="mixed_R200_right_11.6"),
         pytest.param(+0.002, 12.0, +0.107, +0.048, id="highway_R500_left_12"),
     ])
@@ -896,7 +970,7 @@ class TestLaunchHandOff:
 
     def test_legacy_partner_injects_the_perception_reference(self):
         r = run_launch(_blend_partner_cfg('pp_pipeline'), ref_x_offset_m=3.0)
-        assert np.max(np.abs(r['d'][: int(4.0 / FRAME_DT)])) >= 0.15, np.max(np.abs(r['d']))
+        assert np.max(np.abs(r['d'][: int(4.0 / FRAME_DT)])) >= 0.08, np.max(np.abs(r['d']))   # 0.104 on the corrected driver (0.15+ with the uncommitted warm start); stanley_law ≤ 0.05 below
         win = r['w'] < 1.0
         assert np.max(np.abs(r['u'][win])) >= 0.2
 
@@ -986,7 +1060,7 @@ class TestPlantGeneration:
         cfg = _production_cfg(); cfg['trajectory']['mpc']['mpc_actuator_model_enabled'] = True; cfg['trajectory']['mpc']['mpc_actuator_speed_gate_mps'] = 0.0
         r = run_closed_loop(0.0048, 14.5, n_frames=400, cfg=cfg)
         off = np.asarray(r[list(r.keys())[0]], float); ss = float(off[-100:].mean())
-        assert abs(ss) <= 0.06, ss
+        assert abs(ss) <= 0.01, ss                                                     # 0.000: the loop holds a constant arc exactly once the warm start is committed
         legacy = run_closed_loop(0.0048, 14.5, n_frames=400, cfg=cfg, plant_gain=1.0)   # explicit gain → the legacy law: the false reproducer
         ss_leg = float(np.asarray(legacy[list(legacy.keys())[0]], float)[-100:].mean())
-        assert abs(ss_leg) > 0.10, ss_leg
+        assert abs(ss_leg) > 0.05 and abs(ss_leg) > 4 * abs(ss), (ss_leg, ss)             # 0.079 vs 0.000 on the corrected driver

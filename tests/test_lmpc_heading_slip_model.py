@@ -66,13 +66,13 @@ def test_path_arc_slip_reports_the_lane_change_windows_and_the_kappa_source(tmp_
     (2026-11-13: `main()` iterated the `path_arcs` list as a model dict — a traceback after the first line on every lane-change recording)."""
     import tests.lane_change_harness as H
     cfg = H._harness_cfg(behavior_overrides={"enabled": True, "tracking_overhead_ratio": 0.0}); cfg["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] = "road_gt"   # the 11-12 gate's path (ρ 0)
-    tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, body_slip=True, slip_scale=H.UNITY_SLIP_SCALE_2026_11_13)
+    tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, plant="dynamic")   # 2026-11-13 PM: the sideslip plant (steady + transient), the mechanism Unity has
     p = tr.write_h5(tmp_path / "l2_slip.h5")
     r = hsm.replay(str(p))
     arcs = r["path_arcs"]; assert len(arcs) == 1
     a = arcs[0]
-    assert abs(a["corr_slip_kappa"]) > 0.9 and 1.05 < a["ratio_measured_over_model"] < 1.6   # corr < 0 above 9 m/s (a − b·v² < 0); 1.10 × κ_car/κ_path (the car tracks a displaced path)
-    assert a["residual_p95_deg_reference"] < 0.6 * a["residual_p95_deg_road_gt"]
+    assert abs(a["corr_slip_kappa"]) > 0.75 and 0.9 < a["ratio_measured_over_model"] < 1.6   # dynamic plant: corr 0.82 (Unity 0.88 — the transient), ratio = the steady law × κ_car/κ_path
+    assert a["residual_p95_deg_reference"] < 0.85 * a["residual_p95_deg_road_gt"]   # dynamic plant 0.53 vs 0.70 (0.76; Unity 0.51–0.66 vs 0.87–0.97 = 0.6–0.7): the TRANSIENT stays under `reference`
     import h5py
     with h5py.File(p, "r") as f:
         d = hsm._load(f)

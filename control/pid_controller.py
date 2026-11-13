@@ -6814,7 +6814,10 @@ class VehicleController:
             lateral_metadata['mpc_yaw_rate_estimate'] = mpc_result.get('yaw_rate_estimate', 0.0)
             lateral_metadata['mpc_yaw_rate_measurement'] = mpc_result.get('yaw_rate_measurement', 0.0)
             lateral_metadata['mpc_imu_yaw_rate_raw'] = _imu_yaw_rate if _imu_yaw_rate is not None else 0.0
-            self._last_steering_norm = steering / max(1e-6, self.lateral_controller.max_steering)
+            # 2026-11-13: the QP's warm start / first-step rate anchor in the QP's own units — identity in speed_map, ÷ max_steering in the legacy
+            # interface (the hard-coded legacy division anchored the harness's QP on 2× its command every frame: a steady 6–9 m per 1/m arc offset;
+            # Unity was unaffected because the orchestrator's update_last_steering_norm overwrites this each frame).
+            self._last_steering_norm = VehicleController._command_to_mpc_norm(self, steering)
             lateral_metadata['stanley_active'] = 0.0
 
         elif regime == ControlRegime.NONLINEAR_MPC and self._mpc_controller is not None:
@@ -7058,7 +7061,10 @@ class VehicleController:
             lateral_metadata['nmpc_fallback_active'] = bool(nmpc_result.get('nmpc_fallback_active', False)) if nmpc_result else False
             lateral_metadata['nmpc_consecutive_failures'] = int(nmpc_result.get('nmpc_consecutive_failures', 0)) if nmpc_result else 0
 
-            self._last_steering_norm = steering / max(1e-6, self.lateral_controller.max_steering)
+            # 2026-11-13: the QP's warm start / first-step rate anchor in the QP's own units — identity in speed_map, ÷ max_steering in the legacy
+            # interface (the hard-coded legacy division anchored the harness's QP on 2× its command every frame: a steady 6–9 m per 1/m arc offset;
+            # Unity was unaffected because the orchestrator's update_last_steering_norm overwrites this each frame).
+            self._last_steering_norm = VehicleController._command_to_mpc_norm(self, steering)
             lateral_metadata['stanley_active'] = 0.0
 
         elif regime == ControlRegime.STANLEY:

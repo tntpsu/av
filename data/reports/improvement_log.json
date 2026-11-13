@@ -1286,5 +1286,20 @@
     "prevention": "Size any comfort-limited manoeuvre against the vehicle's measured tracking overhead (an identified ratio, re-identified after loop changes), never against the reference alone; the harness scaling test (budget sweep -> car = (1+rho)*path) is the one-line check.",
     "detection_method": "plan-feature Phase 0 after three diagnoses located the overhead in the heading state (accel decomposition on the 11-13 gate runs; harness budget sweep)",
     "detection_delay_iterations": 3
+  },
+  {
+    "date": "2026-11-13",
+    "commit_summary": "harness drivers commit the sent command through update_last_steering_norm and pass the frame dt; the camera writer's fallback _last_steering_norm uses _command_to_mpc_norm (identity in speed_map) instead of the hard-coded legacy steering/max_steering; plants integrate on the midpoint heading",
+    "issue": "run_closed_loop and the lane-change harness called compute_control without committing the sent command (the orchestrator does every frame), so the controller's own fallback value stood - and that fallback divided by max_steering (the legacy interface) in speed_map mode: the QP's first-step rate penalty anchored on 2x its output every frame, a steady command bias the car offset by +0.03-0.045 m on every harness arc (Unity +-0.003). It produced a fake 8 m per 1/m 'actuator-lag floor' on the lane change and a fake 2-4x 'harmful delay compensation' finding (both withdrawn).",
+    "deduction_eliminated": "none in Unity (the orchestrator overwrote the value each frame); harness arcs 0.03-0.045 -> 0.000, legacy calibration hill 0.033 -> 0.0506 (Unity 0.050)",
+    "tracks_affected": [
+      "harness only"
+    ],
+    "root_cause": "Two hard-coded legacy conversions survived the 11-10 interface change (the orchestrator path was fixed, the controller's internal fallback was not), and the harness drivers reproduced only the controller call, not the orchestrator's commit of the sent command.",
+    "process_stage": "testing",
+    "process_sub": "testing/harness-driver-incomplete",
+    "prevention": "A harness driver mirrors the orchestrator's per-frame protocol around the controller (compute -> clip -> commit); a constant-arc steady-offset check against Unity (now TestPlantGeneration: 0.000 +- 0.01) runs before any arm sweep; interface conversions live in ONE function (_command_to_mpc_norm) - grep for the legacy formula after an interface change.",
+    "detection_method": "bisect of the QP's inputs at a frozen arc state (the controller's command at e = 0 was FF + 0.0137; intercepting the QP call showed last_delta_norm = 2x the output)",
+    "detection_delay_iterations": 3
   }
 ]
