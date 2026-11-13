@@ -1215,5 +1215,42 @@
     "prevention": "Every scorer flag names its WRITER and is resolved per frame against the active controller (scoring_frames); the lint signal_integrity_rate_limit_source reports the legacy limiter beside the scored one so the perception symptom stays visible without a deduction",
     "detection_method": "Recording fields: steering_rate_limited_active 100 % on every highway_3lane run incl. OFF, ref_x flag 47 % on ON runs / 0 % on controls, mpc_rate_limiter_active 0 %; drive_summary_core source trace",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-13",
+    "commit_summary": "fa5eda4 - steady-sideslip constants re-identified in beta/kappa space (a 1.647 -> 1.714, b 0.02034 -> 0.02239); fit tool regresses y = beta/kappa per settled arc",
+    "issue": "The 11-11 identification of beta_ss = kappa*(a - b*v^2) ran a least squares in beta, which weights each arc by kappa^2: the hairpin's two +-5 deg arcs set both constants and every LMPC-driven arc (kappa <= 0.01, 10-15 m/s) was under-compensated 12-28 % while the absolute rms (0.22 deg) looked fine. The settled 15 m/s ACC arcs (h11/h9/h10, 49 s) read 1.12x the model; the 14.5 m/s lane-change windows 1.22-1.29x (filed as a high-speed residual).",
+    "deduction_eliminated": "LMPC heading-state residual on arcs: hill R100 0.05 deg, mixed R200 0.06 deg, 15 m/s arcs 0.05 deg, lane change 0.03-0.06 deg (-> ~0.5-1 cm); no score deduction moved - a correctness item",
+    "tracks_affected": [
+      "hill_highway",
+      "mixed_radius",
+      "sweeping_highway",
+      "highway_65",
+      "hairpin_15",
+      "highway_3lane_l2_pass_slow_lead",
+      "highway_h11_freeflow_mild_curve"
+    ],
+    "root_cause": "Regression in the output quantity instead of the per-unit gain the consumer applies; residuals read as absolute degrees, not as ratios per operating point; the ACC pool's settled 15 m/s arcs never entered the identification set.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Identify a kappa-/v^2-scheduled gain in the per-unit quantity (beta/kappa), one equal-weight point per settled arc; print the ratio residual per arc; scan the whole pool (ACC scenarios too) for settled arcs at the operating point before filing a 'residual at speed v'. Transient manoeuvres validate, never identify (memory feedback_identify_per_unit_gain_in_ratio_space).",
+    "detection_method": "plan-feature Phase 0: per-arc ratio table from lmpc_heading_slip_model.fit rows + fit over the ACC recordings (refit_phase0.py)",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-13",
+    "commit_summary": "fa5eda4 - lmpc_heading_slip_model.py replay CLI crashed on every lane-change recording; divergence / real-data tests read the perception reference on the mtime-latest (three-lane) recording",
+    "issue": "main() iterated replay()'s dict including the 'path_arcs' list added 11-13 ('list indices must be integers') - the 06:xx gate numbers were read off the first printed line before the traceback. tests/test_divergence_prevention.py read control/lateral_error (the perception reference's lookahead offset) and tests/test_real_data_validation.py validated ref_x on the mtime-latest recording - both failed on a highway_3lane run where the CV detector pairs dashed dividers (3 m) while the car is centred.",
+    "deduction_eliminated": "none (tooling / test hygiene); prevents a false REAL_BREAK on the nightly whenever the latest recording is a multi-lane track",
+    "tracks_affected": [
+      "highway_3lane",
+      "highway_3lane_l2_pass_slow_lead"
+    ],
+    "root_cause": "A CLI loop assumed every top-level key of a result dict was a model's dict after a list was added; recording-dependent tests used an mtime-latest picker on a frame (perception ref_x) that is report-only on multi-lane tracks.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-detection",
+    "prevention": "A CLI test on a recording that exercises every printed branch (added: the harness lane-change H5 through main()); mtime-latest pickers filter on the recorded arm (here track.lanes <= 2) or read the scorer's at-car frame (feedback_recording_dependent_tests_cycle).",
+    "detection_method": "CLI traceback during Phase 0; full suite after the morning's highway_3lane run became the latest recording",
+    "detection_delay_iterations": 0
   }
 ]
