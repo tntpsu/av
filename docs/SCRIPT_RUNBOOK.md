@@ -347,6 +347,21 @@ These scripts replay recordings offline and do not require Unity runtime interac
   shared helper of lint `lane_reference_identity` (FAIL-class), analyze §29 "Lane reference" line, PhilViz issue `lane_reference_mismatch` / triage
   `lane_reference_identity_broken` / flag `lane_reference_mismatch`. Tests `tests/test_lane_model.py`, `test_lane_model_replay.py`,
   `test_lane_reference_hand_off.py`, `test_track_coverage.py::TestLaneLayout`.
+- **`tools/analyze/lane_change_scenario_gate.py <rec.h5> [--json] | --latest-per-scenario`** (T-NIGHTLY-LANE-CHANGE-SCENARIO, 2026-11-14): the nightly ACC
+  sweep's VERDICT for the lane-change scenarios L2 / L3 / L4 / L5 on highway_3lane (exit 0 PASS / 1 WARN / 2 FAIL / 3 not a lane-change scenario). One
+  expectation table per scenario (`EXPECTATIONS`, keyed by the recording's `recording_provenance.track_id` = the YAML stem) applied to facts read through
+  the SAME helpers the scorer and the lint use (`tools/lane_compliance`, `tools/lane_change_analysis`, `invariant_lint.lint_path`,
+  `drive_summary_core.analyze_recording_summary`): changes (direction / outcome / completion), the planner's recorded reasons, justified aborts
+  (`aborted_follower` with a negative margin — unpenalised), the abort's excursion over the WHOLE abort window (commit → the return path's end; bound
+  0.9 m = the body on the origin side of the divider), progress at the abort, the car's accel p95 vs the planner's a_rem, the GT lane table's follower gap
+  at each commit, collisions, TTC on ACC-active frames, lint FAIL / WARN, every layer ≥ 95 except Perception. FAIL = a universal safety gate or a header
+  expectation; WARN = a header number without a registry constant (peak path error 0.13, the 0.95 m/s² promotion bar) or a lint WARN. Prints a
+  `note:` line in the sweep's note-column shape and `VERDICT:`; `--latest-per-scenario` = one row per scenario on the newest ≥ 200-frame non-experiment
+  recording (the sweep's picker, restricted). `acc_pipeline_analysis` Card 1 / 2 bars are NOT gates on these scenarios (the lead is passed by design).
+  Tests `tests/test_lane_change_scenario_gate.py` (pure `evaluate()` on synthetic facts + the picker + one real recording when present). Found on its
+  first run: the L3 abort swung the car 1.03 m toward the aborted lane (T-LANE-CHANGE-ABORT-PATH-SIZING) and lint `lmpc_heading_source`'s slip rule was
+  stale under `course_yaw_lead`. Email renderer `tools/nightly/report_render.py` accepts `L\d` ids; playbooks `.claude/commands/acc-sweep.md`,
+  `tools/nightly/acc-sweep/PROMPT.md`, `.claude/commands/e2e.md` / `run.md` carry the contract and the l2–l5 aliases.
 - **`tools/lane_change_analysis.py <rec.h5>`** (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12): the behaviour layer's decisions (MOBIL terms at each
   commit, aborts, the ACC owner through the manoeuvre), the decision contract (incentive / safety / permission / budget / regime) and the
   reference-path replay (ref_ct ≡ rfo − offset; the recorded offset follows the minimum-jerk path in distance travelled rebuilt from the commit

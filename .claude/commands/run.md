@@ -25,6 +25,10 @@ Look up the scenario in `.claude/docs/scenario_registry.md`. Accept fuzzy/natura
 | "hill", "hill highway" | `hill` |
 | "autobahn", "high speed", "25mps" | `autobahn` |
 | "hairpin" | `hairpin` |
+| "l2", "pass slow lead", "lane change" | `highway_3lane_l2_pass_slow_lead` |
+| "l3", "abort", "accelerating follower" | `highway_3lane_l3_abort_accelerating_follower` |
+| "l4", "stay when unsafe" | `highway_3lane_l4_stay_when_unsafe` |
+| "l5", "pass and return", "keep right" | `highway_3lane_l5_pass_and_return` |
 | "all acc highway", "acc highway suite" | suite: `acc_highway` |
 | "all acc", "full acc suite" | suite: `acc_all` |
 | "standard tracks", "regression" | suite: `standard` |

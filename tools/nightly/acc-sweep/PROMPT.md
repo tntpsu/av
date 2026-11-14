@@ -335,6 +335,29 @@ at all. ACC must never engage on any of them, so the ACC composite is legitimate
 4. `vehicle/acc_state_code` reads `DETECTION_LOSS` on ~all frames of these runs — that is the
    state machine's idle label when no lead was ever accepted, not a loss event. Do not report it.
 
+## Lane-change scenarios (L2 / L3 / L4 / L5 on highway_3lane) — the verdict is the gate tool's (2026-11-14)
+
+Four scenarios joined `tracks/scenarios/` on 2026-11-14 (T-CAP-MULTILANE-HIGHWAY Phase 4): L2 pass a slow lead, L3 abort when the target-lane
+follower accelerates, L4 stay when a follower makes the change unsafe, L5 pass and return right (keep-right bias). They run on
+`config/acc_highway.yaml` like H2–H11 and their track_id is the YAML stem (`highway_3lane_l4_stay_when_unsafe` …) — one per scenario, so
+`latest_per_track()` attributes them exactly. The contract:
+
+1. **Verdict = `python3 tools/analyze/lane_change_scenario_gate.py <recording>`** (exit 0 PASS / 1 WARN / 2 FAIL). Copy its `VERDICT:` and
+   put its `note:` line in the note column; the Score column stays `n/a` (single token — the email renderer's row regex; its id regex accepts `L`).
+   The tool applies each scenario's `Expected:` table through the LaneCompliance scorer, `lane_change_analysis` and the recording-contract lint —
+   which changes happened (direction, outcome, recorded reason), whether an abort was the planner's `aborted_follower` with a negative margin
+   (justified, unpenalised), the car's lateral accel vs the planner's budget, collisions, TTC on ACC-active frames, lint FAIL, every layer ≥ 95
+   except Perception (report-only on multi-lane roads). Nothing is counted by hand.
+2. **`acc_pipeline_analysis.py` Card 1 / Card 2 bars are NOT gates on them.** The lead starts 120 m out and is PASSED: whole-run detection
+   reads ~60 %, the gap RMSE vs s* is meaningless by construction (the H8 lesson, twice). Card 3 (TTC, collisions) is already inside the tool.
+3. **A lint WARN is already folded into the tool's verdict** (WARN) — do not WARN the scenario twice. A lint FAIL names the WRITER to fix.
+4. **Fresh runs (Step 2.5):** `/e2e tracks/scenarios/<name>.yml` works for them (registry rows exist; the e2e skill runs the gate tool); 90 s each,
+   same cap. They are exposure class "lateral / behaviour" — after the ACC braking / approach classes in the partition order.
+5. **Root cause / Action on a FAIL:** the tool's failing check NAMES the expectation (`one_justified_abort`, `zero_changes`, `abort_excursion` …);
+   write the mechanism from analyze §29 (`lane_change_analysis.py <rec>`: decision terms, measured overhead, tracking vs path) — never from
+   the ACC cards. An abort swinging the car toward the aborted lane is the planner's return-path sizing (`behavior.lane_change.abort_path_sizing`),
+   a κ-proportional path error is the heading state (`lmpc_heading_source`), a budget breach is the overhead reserve (`tracking_overhead_ratio`).
+
 ## Scoring changes on 2026-09-22 — read before comparing against earlier nights
 
 Three things changed that move scores WITHOUT any controller regression:

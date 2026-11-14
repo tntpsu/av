@@ -25,6 +25,10 @@ Parse $ARGUMENTS using the alias table in `.claude/docs/scenario_registry.md`. A
 | "hill", "hill highway" | `hill` |
 | "autobahn", "high speed" | `autobahn` |
 | "hairpin" | `hairpin` |
+| "l2", "pass slow lead", "lane change" | `highway_3lane_l2_pass_slow_lead` |
+| "l3", "abort", "accelerating follower" | `highway_3lane_l3_abort_accelerating_follower` |
+| "l4", "stay when unsafe" | `highway_3lane_l4_stay_when_unsafe` |
+| "l5", "pass and return", "keep right" | `highway_3lane_l5_pass_and_return` |
 
 **Config override:** If user says "with <config>" or "using <config>", use that config overlay instead of the registry default.
 
@@ -77,6 +81,15 @@ If the scenario is an ACC scenario (h2-h8, a1-a2, g1-g2), also run:
 python3 tools/analyze/acc_pipeline_analysis.py --latest
 ```
 
+If the scenario is a lane-change scenario (l2–l5 on `highway_3lane`, launched with `config/acc_highway.yaml`), its verdict comes from the
+lane-change gate tool — the ACC analysis's Card 1 / Card 2 reference bars (detection ≥ 95 %, gap RMSE vs s*) are NOT gates on it: the lead
+starts 120 m out and is passed, so whole-run detection reads ~60 % by construction. Run, and copy its `VERDICT:` and `note:` lines:
+```bash
+python3 tools/analyze/lint_recording_invariants.py --latest
+python3 tools/analyze/lane_change_scenario_gate.py <recording>       # exit 0 PASS / 1 WARN / 2 FAIL; --json for the facts
+```
+The universal ACC gates (0 collisions, TTC ≥ 2 s on ACC-active frames) are inside the tool. Each check names the header line it enforces.
+
 If MPC is expected to be active (any track with MPC config, or hill_highway with dynamic model), also run:
 ```bash
 python3 tools/analyze/mpc_pipeline_analysis.py --latest
@@ -124,6 +137,11 @@ ACC GATES (if applicable):
   [PASS/FAIL] TTC min:       <value>s       (gate: 2.0)
   [PASS/FAIL] Gap RMSE:      <value>m       (gate: 35)
   [PASS/FAIL] Radar det.:    <value>%       (gate: 95%)
+
+LANE-CHANGE GATES (if l2–l5; from lane_change_scenario_gate.py):
+  changes: <list (t, from, to, outcome)>   reasons: <committed / aborted_follower / unsafe_follower counts>
+  [PASS/FAIL] <each check the tool printed, verbatim>
+  note: <the tool's note line — goes into the sweep's note column>
 
 LAYER SCORES:
   Perception:  <score>  [OK/WARN/RED]

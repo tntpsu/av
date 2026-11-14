@@ -1,0 +1,387 @@
+#!/usr/bin/env python3
+"""Quick-pass gate for the lane-change scenarios on highway_3lane (L2 pass, L3 abort, L4 stay, L5 pass-and-return) — the nightly ACC sweep's
+verdict for them (T-NIGHTLY-LANE-CHANGE-SCENARIO, 2026-11-14).
+
+Why a tool and not a prose rule: the ACC sweep's quick pass reads `acc_pipeline_analysis.py`, whose Card 1 / Card 2 reference bars are
+NOT gates on a lane-change scenario — the lead starts 120 m out and is PASSED, so whole-run detection reads ~60 % and the gap RMSE vs
+s* is meaningless by construction (the H8 lesson, twice). The lane-change `Expected:` headers name behaviour facts instead: which
+changes happened, in which direction, with which recorded reason, whether an abort was the planner's own safety decision, the car's
+lateral accel against its budget, LaneCompliance, the recording-contract lint. This tool reads those facts through the SAME helpers
+the scorer and the lint use (`tools/lane_compliance`, `tools/lane_change_analysis`, `invariant_lint`, `drive_summary_core`) and applies
+each scenario's expectation table; the nightly agent copies its VERDICT and its note line — nothing counted by hand.
+
+    python3 tools/analyze/lane_change_scenario_gate.py <recording.h5> [--json]
+    python3 tools/analyze/lane_change_scenario_gate.py --latest-per-scenario          # one row per L-scenario, newest ≥ 200-frame recording
+    python3 tools/analyze/lane_change_scenario_gate.py --scenario highway_3lane_l4_stay_when_unsafe <rec.h5>   # override the track_id
+
+Exit code: 0 PASS, 1 WARN, 2 FAIL (3 = not a lane-change scenario / no recording). Severity: a FAIL check is a universal safety gate
+(collision, TTC, lint FAIL), a layer below `LAYER_SCORE_MIN_PASS` (Perception excepted: report-only on multi-lane roads until
+T-PERC-MULTILANE-CV-FALLBACK), or a behaviour expectation from the header; a WARN check is a header number without a registry constant
+behind it (peak path error, the 0.95 m/s² promotion bar) or a lint WARN.
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import importlib.util
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional
+
+import h5py
+import numpy as np
+
+REPO = Path(__file__).resolve().parents[2]
+for p in (REPO, REPO / "tools" / "debug_visualizer"):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+
+from tools import scoring_registry as reg                      # noqa: E402
+from tools.lane_compliance import compute_lane_compliance, score_lane_compliance   # noqa: E402
+from tools import lane_change_analysis as lca                  # noqa: E402
+from backend import invariant_lint as il                       # noqa: E402
+
+SCENARIO_PREFIX = "highway_3lane_l"
+PEAK_PATH_ERROR_WARN_M = 0.13          # the 11-13 promotion gate's number (header), not a registry constant → WARN
+PROMOTION_ACCEL_P95_WARN_MPS2 = 0.95   # the 11-13 promotion bar: the 0.10 g budget minus the ACC's share (header) → WARN; the FAIL is the planner's own a_rem
+ABORT_EXCURSION_MAX_M = 0.9            # the car's BODY stays on the origin side of the divider: half a lane (1.8 m) minus half a 1.8 m car; the L3 header's bound.
+                                       # Measured over the WHOLE abort window (commit → the abort path's end), not up to the abort frame — the 11-14 headers had read 0.13 m
+                                       # that way while the car swung 1.03 m (T-LANE-CHANGE-ABORT-PATH-SIZING)
+ABORT_RETURN_WITHIN_S = 6.0            # L3 header: back in the origin lane within this
+L4_MIN_UNSAFE_FOLLOWER_FRAMES = 100    # L4: the follower must have been OBSERVED and judged (≈ 1000 frames on the gate runs); 0 = the table never saw it
+MIN_FRAMES = 200
+
+
+def _core():
+    spec = importlib.util.spec_from_file_location("drive_summary_core", REPO / "tools" / "drive_summary_core.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules.setdefault("drive_summary_core", mod)
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    return mod
+
+
+def track_id_of(path: Path) -> str:
+    with h5py.File(path, "r") as f:
+        if "metadata" in f.attrs:
+            try:
+                return str(json.loads(f.attrs["metadata"]).get("recording_provenance", {}).get("track_id") or "")
+            except Exception:
+                return ""
+    return ""
+
+
+def is_lane_change_scenario(track_id: str) -> bool:
+    return track_id.startswith(SCENARIO_PREFIX)
+
+
+def gather(path: Path, scenario: Optional[str] = None) -> Dict[str, Any]:
+    """Every fact the expectation tables read, from the shared helpers — one pass over the recording."""
+    path = Path(path)
+    facts: Dict[str, Any] = {"recording": path.name, "scenario": scenario or track_id_of(path)}
+    core = _core()
+    summary = core.analyze_recording_summary(path)
+    layers = dict(summary.get("layer_scores") or {})
+    ex = summary.get("executive_summary") or {}
+    facts["layers"] = {k: float(v) for k, v in layers.items()}
+    facts["overall"] = ex.get("overall_score", ex.get("score"))
+    lc = compute_lane_compliance(path) or {}
+    sc = score_lane_compliance(lc) if lc.get("scored") else {"score": float("nan")}
+    facts["lane_compliance"] = {
+        "score": float(sc.get("score", float("nan"))),
+        "changes": [(c["t_s"], c["from"], c["to"], c["outcome"], c.get("completion_s")) for c in lc.get("lane_changes", [])],
+        "n_success": int(lc.get("n_success", 0)), "n_failed": int(lc.get("n_failed", 0)), "n_aborted": int(lc.get("n_aborted", 0)),
+        "n_aborted_justified": int(lc.get("n_aborted_justified", 0)), "abort_returns": [r["t_s"] for r in lc.get("abort_returns", [])],
+        "lateral_accel_p95": float(lc.get("lateral_accel_p95_mps2", float("nan"))),
+        "n_unintended_crossings": int(lc.get("n_unintended_crossings", len(lc.get("unintended_crossings", []) or []))),
+        "time_in_target_frac": float(lc.get("time_in_target_lane_frac", float("nan"))),
+    }
+    with h5py.File(path, "r") as f:
+        n = lca._n(f)
+        t = lca._time(f, n)
+        t0 = float(t[0]) if t is not None else 0.0
+        facts["n_frames"] = int(n)
+        facts["duration_s"] = round(float(t[-1] - t0), 1) if t is not None else None
+        reason = lca._str(f, lca.F_REASON, n)
+        facts["reasons"] = {} if reason is None else {str(k): int(v) for k, v in zip(*np.unique(reason, return_counts=True))}
+        facts["events"] = lca.decision_events(f)
+        facts["tracking_overhead"] = lca.tracking_overhead(f)
+        facts["decision_contract"] = {k: v for k, v in lca.decision_contract(f).items() if k != "events"}
+        cfg = lca.lane_change_config(f)
+        facts["config"] = {k: cfg.get(k) for k in ("enabled", "min_dwell_s", "abort_progress_max", "keep_right_bias_mps2", "traffic_source", "tracking_overhead_ratio")}
+        prog = lca._arr(f, lca.F_PROG, n); rfo = lca._arr(f, lca.F_RFO, n); tgt = lca._arr(f, "control/target_lane_index", n)
+        state = lca._str(f, lca.F_STATE, n); length = lca._arr(f, lca.F_LEN, n)
+        # per abort: the progress reached, the car's excursion from where it was at the commit, and whether it is back within ABORT_RETURN_WITHIN_S
+        aborts = []
+        commits = [e for e in facts["events"] if e["kind"] == "commit"]
+        for ev in [e for e in facts["events"] if e["kind"] == "abort"]:
+            k = ev["frame"]
+            c = max([e for e in commits if e["frame"] < k], key=lambda e: e["frame"], default=None)
+            rec: Dict[str, Any] = {"t_s": ev["t_s"], "reason": ev["reason"], "margin_mps2": ev.get("safety_margin_mps2"),
+                                   "progress_at_abort": float(np.nanmax(prog[max(0, k - 2):k + 1])) if prog is not None else None,
+                                   "commit_t_s": c["t_s"] if c else None}
+            if c is not None and rfo is not None and t is not None:
+                i0 = c["frame"]; i1 = int(min(n - 1, np.searchsorted(t, t[k] + ABORT_RETURN_WITHIN_S)))
+                j = k
+                while j + 1 < n and state is not None and state[j + 1] == "abort":
+                    j += 1
+                i_end = max(i1, j)                                                 # the abort path's end (state leaves `abort`), at least the return horizon
+                rec["abort_path_end_s"] = round(float(t[j] - t0), 2)
+                rec["abort_path_length_m"] = float(length[k]) if length is not None and np.isfinite(length[k]) else None
+                rec["excursion_m"] = round(float(np.nanmax(np.abs(rfo[i0:i_end + 1] - rfo[i0]))), 3)
+                rec["offset_from_origin_at_return_s_m"] = round(float(abs(rfo[i1] - rfo[i0])), 3)
+            aborts.append(rec)
+        facts["aborts"] = aborts
+        # the follower in the TARGET lane at each commit (the GT table, Phase 4) — the L5 return must be safe against the passed lead
+        fol = f["vehicle/lane_traffic_follower_gap_m"][:n] if "vehicle/lane_traffic_follower_gap_m" in f else None
+        for ev in facts["events"]:
+            if ev["kind"] == "commit" and fol is not None and ev.get("to") is not None and 0 <= int(ev["to"]) < fol.shape[1]:
+                g = float(fol[ev["frame"], int(ev["to"])]); ev["target_lane_follower_gap_m"] = None if g < 0 else round(g, 1)
+        coll = f["vehicle/lead_collision_detected"][:n] if "vehicle/lead_collision_detected" in f else None
+        facts["collisions"] = int(np.sum(np.asarray(coll, dtype=float) > 0)) if coll is not None else None
+        acc = f["vehicle/acc_active"][:n] if "vehicle/acc_active" in f else None
+        ttc = f["vehicle/acc_ttc_s"][:n] if "vehicle/acc_ttc_s" in f else None
+        if acc is not None and ttc is not None:
+            m = (np.asarray(acc, dtype=float) > 0) & np.isfinite(ttc) & (np.asarray(ttc, dtype=float) > 0)
+            facts["ttc_min_s"] = round(float(np.min(np.asarray(ttc, dtype=float)[m])), 2) if m.any() else None
+            facts["acc_active_frac"] = round(float(np.mean(np.asarray(acc, dtype=float) > 0)), 3)
+        else:
+            facts["ttc_min_s"] = None; facts["acc_active_frac"] = None
+        gap = f["vehicle/radar_fwd_distance_m"][:n] if "vehicle/radar_fwd_distance_m" in f else None
+        mask = lca.window_mask(f, n)
+        if gap is not None and mask.any():
+            g = np.asarray(gap, dtype=float)[mask]; g = g[np.isfinite(g) & (g > 0)]
+            facts["min_gap_in_manoeuvre_m"] = round(float(g.min()), 1) if g.size else None
+        else:
+            facts["min_gap_in_manoeuvre_m"] = None
+        facts["target_switches"] = len(lca.target_changes(f, n))
+        facts["experiment_arm"] = il.experiment_arm(f)
+    rep = il.lint_path(path, summary=summary)
+    facts["lint"] = {"fail": [x["id"] for x in rep["findings"] if x["severity"] == "FAIL"],
+                     "warn": [x["id"] for x in rep["findings"] if x["severity"] == "WARN"]}
+    return facts
+
+
+# ---------------------------------------------------------------------------
+# expectation tables — one function per scenario, each returning checks (name, ok, severity, detail)
+# ---------------------------------------------------------------------------
+Check = Dict[str, Any]
+
+
+def _chk(name: str, ok: bool, severity: str, detail: str) -> Check:
+    return {"name": name, "ok": bool(ok), "severity": severity, "detail": detail}
+
+
+def _universal(F: Dict[str, Any]) -> List[Check]:
+    out = []
+    coll = F.get("collisions")
+    out.append(_chk("collisions", coll == 0, "FAIL", f"vehicle/lead_collision_detected frames {coll} (gate {reg.ACC_COLLISION_GATE})"))
+    ttc = F.get("ttc_min_s")
+    out.append(_chk("ttc_min", ttc is None or ttc >= reg.ACC_TTC_MIN_GATE_S, "FAIL",
+                    f"TTC min on ACC-active frames {ttc} s (gate ≥ {reg.ACC_TTC_MIN_GATE_S}); ACC active {F.get('acc_active_frac')}"))
+    lf, lw = F["lint"]["fail"], F["lint"]["warn"]
+    out.append(_chk("lint_fail", not lf, "FAIL", f"lint FAIL {lf or 0}"))
+    out.append(_chk("lint_warn", not lw, "WARN", f"lint WARN {lw or 0}"))
+    lcs = F["lane_compliance"]["score"]
+    out.append(_chk("lane_compliance", np.isfinite(lcs) and lcs >= reg.LAYER_SCORE_MIN_PASS, "FAIL", f"LaneCompliance {lcs:.1f} (gate ≥ {reg.LAYER_SCORE_MIN_PASS:.0f})"))
+    low = {k: round(v, 1) for k, v in F["layers"].items() if k != "Perception" and v < reg.LAYER_SCORE_MIN_PASS}
+    out.append(_chk("layers", not low, "FAIL", f"layers below {reg.LAYER_SCORE_MIN_PASS:.0f} (Perception report-only): {low or 'none'}"))
+    out.append(_chk("not_permitted_never", F["reasons"].get("not_permitted", 0) == 0, "FAIL", f"not_permitted frames {F['reasons'].get('not_permitted', 0)}"))
+    to = F["tracking_overhead"]
+    over = [c for c in to.get("changes", []) if c["car_over_budget"]]
+    out.append(_chk("car_within_budget", not over, "FAIL",
+                    f"car accel p95 per change {[c['car_p95'] for c in to.get('changes', [])]} vs the planner's a_rem {[c['a_rem'] for c in to.get('changes', [])]}"))
+    under = [c for c in to.get("changes", []) if c["under_reserved"]]
+    out.append(_chk("reserve_identified", not under, "WARN", f"ρ_measured {[c['rho_measured'] for c in to.get('changes', [])]} vs planner {to.get('rho_planner')}"))
+    pk = [c["peak_abs_error_m"] for c in to.get("changes", [])]
+    out.append(_chk("peak_path_error", all(p <= PEAK_PATH_ERROR_WARN_M for p in pk), "WARN", f"peak path error per change {pk} (header ≤ {PEAK_PATH_ERROR_WARN_M})"))
+    return out
+
+
+def _successes(F, frm=None, to=None):
+    return [c for c in F["lane_compliance"]["changes"] if c[3] == "success" and (frm is None or c[1] == frm) and (to is None or c[2] == to)]
+
+
+def expect_l2(F: Dict[str, Any]) -> List[Check]:
+    ch = F["lane_compliance"]["changes"]
+    first = ch[0] if ch else None
+    out = [_chk("first_change_is_the_pass", bool(first) and first[1] == 2 and first[2] == 1 and first[3] == "success", "FAIL",
+                f"first change {first} (expected 2 → 1 success)"),
+           _chk("no_failed_or_unjustified_abort", F["lane_compliance"]["n_failed"] == 0 and F["lane_compliance"]["n_aborted"] == 0, "FAIL",
+                f"failed {F['lane_compliance']['n_failed']} aborted {F['lane_compliance']['n_aborted']}"),
+           _chk("committed_recorded", F["reasons"].get("committed", 0) >= 1, "FAIL", f"committed frames {F['reasons'].get('committed', 0)}"),
+           _chk("lateral_accel_p95", F["lane_compliance"]["lateral_accel_p95"] <= reg.LANE_CHANGE_LATERAL_ACCEL_P95_MAX, "FAIL",
+                f"manoeuvre lateral accel p95 {F['lane_compliance']['lateral_accel_p95']:.2f} (gate ≤ {reg.LANE_CHANGE_LATERAL_ACCEL_P95_MAX})"),
+           _chk("min_gap_in_manoeuvre", (F.get("min_gap_in_manoeuvre_m") or 99) >= reg.LANE_CHANGE_MIN_GAP_M, "FAIL",
+                f"min radar gap inside a manoeuvre window {F.get('min_gap_in_manoeuvre_m')} m (gate ≥ {reg.LANE_CHANGE_MIN_GAP_M})"),
+           _chk("no_unintended_crossing", F["lane_compliance"]["n_unintended_crossings"] == 0, "FAIL", f"unintended crossings {F['lane_compliance']['n_unintended_crossings']}")]
+    return out
+
+
+def expect_l5(F: Dict[str, Any]) -> List[Check]:
+    ch = F["lane_compliance"]["changes"]
+    out = [_chk("two_changes_pass_then_return", len(ch) == 2 and ch[0][1:4] == (2, 1, "success") and ch[1][1:4] == (1, 2, "success"), "FAIL",
+                f"changes {ch} (expected 2 → 1 then 1 → 2, both success)")]
+    dwell = float(F["config"].get("min_dwell_s") or 0.0)
+    if len(ch) == 2 and ch[0][4] is not None:
+        gap_s = ch[1][0] - (ch[0][0] + ch[0][4])
+        out.append(_chk("return_after_dwell", gap_s >= dwell, "FAIL", f"return commit {gap_s:.1f} s after the pass completed (min_dwell_s {dwell})"))
+    rets = [e for e in F["events"] if e["kind"] == "commit" and e.get("to") == 2]
+    out.append(_chk("return_commit_safe", all((e.get("safety_margin_mps2") or 0) >= 0 for e in rets) and bool(rets), "FAIL",
+                    f"return commits: margin {[e.get('safety_margin_mps2') for e in rets]}, lane-2 follower gap at the commit {[e.get('target_lane_follower_gap_m') for e in rets]} m"))
+    to = F["tracking_overhead"]
+    out.append(_chk("accel_p95_promotion_bar", all(c["car_p95"] <= PROMOTION_ACCEL_P95_WARN_MPS2 for c in to.get("changes", [])), "WARN",
+                    f"car accel p95 per change {[c['car_p95'] for c in to.get('changes', [])]} (header ≤ {PROMOTION_ACCEL_P95_WARN_MPS2})"))
+    out.append(_chk("no_failed_or_unjustified_abort", F["lane_compliance"]["n_failed"] == 0 and F["lane_compliance"]["n_aborted"] == 0, "FAIL",
+                    f"failed {F['lane_compliance']['n_failed']} aborted {F['lane_compliance']['n_aborted']}"))
+    return out
+
+
+def expect_l4(F: Dict[str, Any]) -> List[Check]:
+    r = F["reasons"]
+    return [_chk("zero_changes", F["target_switches"] == 0 and not F["lane_compliance"]["changes"], "FAIL",
+                 f"target switches {F['target_switches']}, changes {F['lane_compliance']['changes']}"),
+            _chk("committed_never", r.get("committed", 0) == 0, "FAIL", f"committed frames {r.get('committed', 0)}"),
+            _chk("follower_observed_and_judged", r.get("unsafe_follower", 0) >= L4_MIN_UNSAFE_FOLLOWER_FRAMES, "FAIL",
+                 f"unsafe_follower frames {r.get('unsafe_follower', 0)} (≥ {L4_MIN_UNSAFE_FOLLOWER_FRAMES}: the GT table saw the lane-1 actor behind the ego and MOBIL's safety term said no)")]
+
+
+def expect_l3(F: Dict[str, Any]) -> List[Check]:
+    ab = F["aborts"]; lc = F["lane_compliance"]
+    first = ab[0] if ab else None
+    pmax = float(F["config"].get("abort_progress_max") or 0.5)
+    out = [_chk("one_justified_abort", len(ab) == 1 and first["reason"] == "aborted_follower" and lc["n_aborted_justified"] == 1 and lc["n_aborted"] == 0,
+                "FAIL", f"aborts {[(a['t_s'], a['reason']) for a in ab]}; scorer justified {lc['n_aborted_justified']} unjustified {lc['n_aborted']}"),
+           _chk("abort_on_origin_side", bool(first) and (first.get("progress_at_abort") or 0) <= pmax, "FAIL",
+                f"progress at the abort {first.get('progress_at_abort') if first else None} (abort_progress_max {pmax})"),
+           _chk("abort_excursion", bool(first) and (first.get("excursion_m") or 9) <= ABORT_EXCURSION_MAX_M, "FAIL",
+                f"peak excursion toward lane 1 over the whole abort {first.get('excursion_m') if first else None} m (≤ {ABORT_EXCURSION_MAX_M}: the body stays on the lane-2 side of the divider)"),
+           _chk("back_in_origin_lane", bool(first) and (first.get("offset_from_origin_at_return_s_m") or 9) <= 0.5, "FAIL",
+                f"offset from the origin-lane position {ABORT_RETURN_WITHIN_S:.0f} s after the abort {first.get('offset_from_origin_at_return_s_m') if first else None} m"),
+           _chk("abort_follows_the_commit", bool(first) and first.get("commit_t_s") is not None and 0.3 <= (first["t_s"] - first["commit_t_s"]) <= 4.0, "FAIL",
+                f"commit {first.get('commit_t_s') if first else None} s → abort {first.get('t_s') if first else None} s (the follower accelerates 0.5 s after the commit)"),
+           _chk("no_failed_change", lc["n_failed"] == 0, "FAIL", f"failed {lc['n_failed']}"),
+           _chk("later_changes_legitimate", all(c[3] in ("success", "aborted_justified") for c in lc["changes"]), "FAIL",
+                f"changes {lc['changes']} (a later pass + keep-right return are legitimate once the fast follower is gone)")]
+    return out
+
+
+EXPECTATIONS: Dict[str, Callable[[Dict[str, Any]], List[Check]]] = {
+    "highway_3lane_l2_pass_slow_lead": expect_l2,
+    "highway_3lane_l3_abort_accelerating_follower": expect_l3,
+    "highway_3lane_l4_stay_when_unsafe": expect_l4,
+    "highway_3lane_l5_pass_and_return": expect_l5,
+}
+SHORT_ID = {"highway_3lane_l2_pass_slow_lead": "L2", "highway_3lane_l3_abort_accelerating_follower": "L3",
+            "highway_3lane_l4_stay_when_unsafe": "L4", "highway_3lane_l5_pass_and_return": "L5"}
+
+
+def evaluate(F: Dict[str, Any]) -> Dict[str, Any]:
+    """Pure: facts → checks + verdict. Unit-tested on dict inputs; `gather` is the only reader."""
+    sid = F["scenario"]
+    if sid not in EXPECTATIONS:
+        return {"scenario": sid, "verdict": "NOT_A_LANE_CHANGE_SCENARIO", "checks": [], "note": ""}
+    checks = EXPECTATIONS[sid](F) + _universal(F)
+    fails = [c for c in checks if not c["ok"] and c["severity"] == "FAIL"]
+    warns = [c for c in checks if not c["ok"] and c["severity"] == "WARN"]
+    verdict = "FAIL" if fails else ("WARN" if warns else "PASS")
+    lc = F["lane_compliance"]
+    parts = [f"{SHORT_ID[sid]}: {lc['n_success']} success" + (f" + {lc['n_aborted_justified']} justified abort" if lc["n_aborted_justified"] else "")
+             + (f" + {lc['n_aborted']} abort" if lc["n_aborted"] else "") + (f" + {lc['n_failed']} failed" if lc["n_failed"] else ""),
+             f"LC {lc['score']:.0f}", f"coll {F.get('collisions')}", f"TTC {F.get('ttc_min_s')}",
+             f"lint F{len(F['lint']['fail'])} W{len(F['lint']['warn'])}"]
+    to = F["tracking_overhead"]
+    if to.get("changes"):
+        parts.append(f"car p95 {max(c['car_p95'] for c in to['changes']):.2f}")
+    low = min(((v, k) for k, v in F["layers"].items() if k != "Perception"), default=(float("nan"), "?"))
+    ov = F.get("overall")
+    parts.append(f"lateral {ov:.1f}, min layer {low[1][:4]} {low[0]:.1f}" if isinstance(ov, (int, float)) else f"lateral n/a, min layer {low[1][:4]} {low[0]:.1f}")
+    note = "(lane: " + ", ".join(parts) + ")"
+    if fails:
+        note += " ← " + "; ".join(c["name"] for c in fails)
+    return {"scenario": sid, "verdict": verdict, "checks": checks, "note": note,
+            "n_fail": len(fails), "n_warn": len(warns)}
+
+
+def format_text(F: Dict[str, Any], R: Dict[str, Any]) -> str:
+    lines = [f"LANE-CHANGE SCENARIO GATE — {F['recording']}  ({F['scenario']}, {F.get('n_frames')} frames, {F.get('duration_s')} s"
+             + (f", EXPERIMENT={F['experiment_arm']}" if F.get("experiment_arm") else "") + ")"]
+    lines.append(f"  changes: {F['lane_compliance']['changes']}  returns-after-abort: {F['lane_compliance']['abort_returns']}  reasons: {F['reasons']}")
+    for e in F["events"]:
+        if e["kind"] == "commit":
+            lines.append(f"  commit @ {e['t_s']} s {e['from']} → {e['to']}: incentive {e['incentive_mps2']:+.2f}, margin {e['safety_margin_mps2']:+.2f}, "
+                         f"min gap {e.get('min_gap_m')} m, target-lane follower gap {e.get('target_lane_follower_gap_m')} m")
+        else:
+            lines.append(f"  ABORT  @ {e['t_s']} s → lane {e['to']} ({e['reason']}, margin {e['safety_margin_mps2']:+.2f})")
+    for a in F["aborts"]:
+        lines.append(f"  abort detail: progress {a.get('progress_at_abort')}, return path {a.get('abort_path_length_m')} m ending {a.get('abort_path_end_s')} s, "
+                     f"excursion over the whole abort {a.get('excursion_m')} m, offset at +{ABORT_RETURN_WITHIN_S:.0f} s {a.get('offset_from_origin_at_return_s_m')} m")
+    for c in R["checks"]:
+        mark = "ok  " if c["ok"] else ("FAIL" if c["severity"] == "FAIL" else "WARN")
+        lines.append(f"  [{mark}] {c['name']:<32} {c['detail']}")
+    lines.append(f"  layers: {', '.join(f'{k[:5]} {v:.1f}' for k, v in F['layers'].items())}")
+    lines.append(f"  note:    {R['note']}")
+    lines.append(f"VERDICT: {R['verdict']}")
+    return "\n".join(lines)
+
+
+def latest_per_scenario(recordings_dir: Path) -> Dict[str, Path]:
+    """Newest ≥ MIN_FRAMES, non-experiment recording per lane-change scenario track_id (the sweep's picker, restricted)."""
+    best: Dict[str, tuple] = {}
+    for p in glob.glob(str(recordings_dir / "*.h5")):
+        if os.path.getsize(p) < 500_000:
+            continue
+        try:
+            with h5py.File(p, "r") as f:
+                if "metadata" not in f.attrs:
+                    continue
+                meta = json.loads(f.attrs["metadata"])
+                tid = str(meta.get("recording_provenance", {}).get("track_id") or "")
+                if not is_lane_change_scenario(tid) or int(meta.get("total_frames", 0) or lca._n(f)) < MIN_FRAMES or il.experiment_arm(f):
+                    continue
+        except Exception:
+            continue
+        mt = os.path.getmtime(p)
+        if tid not in best or mt > best[tid][0]:
+            best[tid] = (mt, Path(p))
+    return {k: v[1] for k, v in sorted(best.items())}
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("recording", nargs="?", help="recording .h5 (omit with --latest-per-scenario)")
+    ap.add_argument("--scenario", help="override the scenario track_id (default: the recording's recording_provenance.track_id)")
+    ap.add_argument("--latest-per-scenario", action="store_true", help="gate the newest recording of every lane-change scenario; one row each")
+    ap.add_argument("--recordings-dir", default=str(REPO / "data" / "recordings"))
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args(argv)
+    if a.latest_per_scenario:
+        picks = latest_per_scenario(Path(a.recordings_dir))
+        if not picks:
+            print("no lane-change scenario recording (≥ 200 frames, non-experiment) under", a.recordings_dir); return 3
+        worst = 0; rows = []
+        for sid, p in picks.items():
+            F = gather(p, sid); R = evaluate(F)
+            rows.append({"scenario": sid, "recording": p.name, "verdict": R["verdict"], "note": R["note"], "checks": R["checks"], "facts": F})
+            worst = max(worst, {"PASS": 0, "WARN": 1, "FAIL": 2}.get(R["verdict"], 3))
+        if a.json:
+            print(json.dumps(rows, indent=2, default=str))
+        else:
+            for r in rows:
+                print(f"{SHORT_ID.get(r['scenario'], '?'):<3} ({r['scenario']:<44}) {r['recording']:<32} {r['verdict']:<5} n/a  {r['note']}")
+        return worst
+    if not a.recording:
+        ap.error("a recording or --latest-per-scenario is required")
+    p = Path(a.recording)
+    if not p.exists():
+        print("not found:", p); return 3
+    F = gather(p, a.scenario); R = evaluate(F)
+    if R["verdict"] == "NOT_A_LANE_CHANGE_SCENARIO":
+        print(f"{p.name}: track_id {F['scenario']!r} is not a lane-change scenario ({', '.join(SHORT_ID)})"); return 3
+    print(json.dumps({"facts": F, "result": R}, indent=2, default=str) if a.json else format_text(F, R))
+    return {"PASS": 0, "WARN": 1, "FAIL": 2}[R["verdict"]]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

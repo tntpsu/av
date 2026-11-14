@@ -28,9 +28,10 @@ Scenario                              Base          Rec age  Verdict  Score    S
 A1  (autobahn_a1_steady)              autobahn_30   0.99d     FAIL     n/a      ACC <5% (DETECTION_LOSS 95.9%)
 H6  (highway_h6_close_gap)            highway_65    fresh     PASS     99.9     S100 T100 B100
 G2  (hill_g2_stop_on_grade)           hill_highway  1.15d     PASS     94.7     S100 T93 B84
+L4  (highway_3lane_l4_stay_when_unsafe) highway_3lane 0.5d     PASS     n/a      (lane: L4: 0 success, LC 100, coll 0, TTC 20.3, lint F0 W0, lateral 97.2, min layer Traj 99.8)
 ─────────────────────────────────────────────────────────────────────────────────────────
 GATE: FAIL
-pass=2  fail=1  warn=0  skip=0  amb=0  total=3
+pass=3  fail=1  warn=0  skip=0  amb=0  total=4
 
 Changes from Night-42 (2026-09-23):
   H8: PASS→FAIL  Fresh run: detection 86%→61.8%
@@ -95,7 +96,7 @@ class TestAccSweep:
         r = rr.parse_acc_sweep(ACC, "2026-09-24")
         assert r.gate == "FAIL"
         assert dict(r.kpis)["FAIL"] == "1" and dict(r.kpis)["Night"] == "43"
-        assert [row[0] for row in r.rows] == ["A1 autobahn_a1_steady", "H6 highway_h6_close_gap", "G2 hill_g2_stop_on_grade"]
+        assert [row[0] for row in r.rows] == ["A1 autobahn_a1_steady", "H6 highway_h6_close_gap", "G2 hill_g2_stop_on_grade", "L4 highway_3lane_l4_stay_when_unsafe"]
         assert r.rows[2][r.verdict_col] == "PASS"
         assert r.changes[0].startswith("H8: PASS→FAIL")
         assert len(r.cards) == 1
@@ -171,3 +172,11 @@ class TestRobustness:
             pytest.skip("no data/reports")
         text, html = rr.render(job, f"smoke {job}", "")
         assert "<html" in html and len(text) > 20
+
+
+class TestLaneChangeRows:
+    def test_lane_change_scenario_row_parses_with_its_note(self):
+        """2026-11-14 (T-NIGHTLY-LANE-CHANGE-SCENARIO): L2–L5 rows carry `n/a` in the Score column and the gate tool's note — the id regex accepts L."""
+        r = rr.parse_acc_sweep(ACC, "2026-09-24")
+        row = [x for x in r.rows if x[0].startswith("L4 ")]
+        assert len(row) == 1 and row[0][1] == "highway_3lane" and row[0][3] == "PASS" and row[0][4] == "n/a" and row[0][5].startswith("(lane: L4:")

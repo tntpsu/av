@@ -27,6 +27,12 @@ For each scenario, the YAML file's header (commented `# ...` lines at top) decla
 
 Parse the `Expected:` line and the `# base: tracks/<X>.yml` line from each scenario.
 
+**Lane-change scenarios (since 2026-11-14): L2 `highway_3lane_l2_pass_slow_lead`, L3 `_l3_abort_accelerating_follower`, L4 `_l4_stay_when_unsafe`,
+L5 `_l5_pass_and_return`.** They are ACC scenarios (acc_highway overlay, a slow lead) whose `Expected:` lines name BEHAVIOUR facts — which lane
+changes happened, with which recorded reason, whether an abort was the planner's own safety decision, the car's lateral accel against its budget,
+LaneCompliance, the recording-contract lint. Their track_id is the YAML stem (distinct per scenario — no disambiguation needed). Their verdict is
+`python3 tools/analyze/lane_change_scenario_gate.py <recording>` (Step 4); nothing about them is counted by hand.
+
 ## Step 3 — Find the recording per scenario (--quick mode)
 
 Disambiguation challenge: ACC scenarios share `track_id` with their base track in `recording_provenance` metadata, so `track_id=highway_65` could be H5 ACC or pure lateral highway_65. Use this hierarchy to disambiguate:
@@ -86,6 +92,13 @@ produces the same line.
 
 Use `tools/analyze/acc_pipeline_analysis.py --file <recording>` to extract the relevant metrics rather than rolling your own HDF5 reads.
 
+**Lane-change scenarios (L2–L5):** run `python3 tools/analyze/lane_change_scenario_gate.py <recording>` and copy its `VERDICT:` (exit 0 PASS /
+1 WARN / 2 FAIL) and its `note:` line. It applies each scenario's expectation table through the scorer's and the lint's own helpers and includes
+the universal gates (collisions, TTC on ACC-active frames, lint FAIL, every layer ≥ 95 except Perception — report-only on multi-lane roads).
+`acc_pipeline_analysis.py` Card 1 (detection ≥ 95 %) and Card 2 (gap RMSE vs s*) are NOT gates on them: the lead starts 120 m out and is
+PASSED, so whole-run detection reads ~60 % and the gap RMSE is meaningless by construction (the H8 lesson). Do not FAIL a lane-change scenario
+on either; do not WARN it on a lint WARN the tool already folded into its verdict.
+
 Append every scored recording to the suite ledger — `python3 tools/analyze/suite_history.py record <recording>` — and end the
 sweep with `python3 tools/analyze/suite_history.py report --family acc` (Δ vs the previous 5 runs per scenario, same scorer).
 
@@ -122,6 +135,8 @@ H5 (highway_h5)       highway_65          <age>    FAIL     62.5   S25 T100 B100
 H6 (highway_h6)       highway_65          <age>    FAIL     n/a    (<30 ACC frames)
 H9 (highway_h9)       highway_65          <age>    PASS     n/a    (reject OK: cand 100%, wrong_lane 100%, engage 0; lateral 99.1, min layer Traj 97.1)
 H11 (highway_h11)     highway_65          <age>    PASS     n/a    (free-flow: no candidate, engage 0; lateral 99.0, min layer Traj 96.9)
+L3 (highway_3lane_l3_abort_accelerating_follower) highway_3lane <age> PASS n/a (lane: L3: 2 success + 1 justified abort, LC 100, coll 0, TTC 20.1, lint F0 W0, car p95 0.45, lateral 96.6, min layer Traj 99.2)
+L4 (highway_3lane_l4_stay_when_unsafe) highway_3lane <age> PASS n/a (lane: L4: 0 success, LC 100, coll 0, TTC 20.3, lint F0 W0, lateral 97.2, min layer Traj 99.8)
 G2 (hill_g2)          hill_highway        <age>    FAIL     73.7   S60 T90 B83
 ... (all scenarios)
 ══════════════════════════════════════════════════════════════════════════

@@ -348,6 +348,10 @@ def curvature_bias(f: h5py.File) -> Dict[str, Any]:
     cfg_mpc = (snapshot(f).get("trajectory", {}) or {}).get("mpc", {}) or {}
     a_m = float(cfg_mpc.get("mpc_heading_slip_steady_a_m", 1.714) or 1.714); b_s2 = float(cfg_mpc.get("mpc_heading_slip_steady_b_s2", 0.02239) or 0.02239)
     slip_src = str(cfg_mpc.get("mpc_heading_slip_curvature_source", "road_gt") or "road_gt")
+    # 2026-11-14: the steady-sideslip model lives in the BODY-based heading states; course_yaw_lead (PROMOTED 11-13) drives the QP on the course, which
+    # carries no sideslip — "subtracted 0.0°" is then correct, not a defect (the rule WARNed on every lane change since the promotion)
+    heading_src = str(cfg_mpc.get("mpc_heading_error_source", "") or "")
+    slip_model_in_loop = heading_src not in ("course", "course_yaw_lead")
     body = _arr(f, F_SLIP_BODY, n); steady = _arr(f, F_SLIP_STEADY, n); kslip = _arr(f, F_SLIP_KAPPA, n); lp = _arr(f, F_SLIP_LP, n)
     resid = (np.radians(body) - steady - lp) if (body is not None and steady is not None and lp is not None) else None
     out = []
@@ -395,7 +399,9 @@ def curvature_bias(f: h5py.File) -> Dict[str, Any]:
         except (ValueError, np.linalg.LinAlgError):
             pass
         w["bias"] = bool(abs(slope) > CURVATURE_BIAS_SLOPE_M and np.isfinite(corr) and abs(corr) > CURVATURE_BIAS_CORR)
-        w["slip_unsubtracted"] = bool(w["expected_beta_ss_p95_deg"] > SLIP_UNSUBTRACTED_MIN_DEG and (w["slip_steady_subtracted_p95_deg"] is None or w["slip_steady_subtracted_p95_deg"] < 0.05))
+        w["heading_source"] = heading_src
+        w["slip_unsubtracted"] = bool(slip_model_in_loop and w["expected_beta_ss_p95_deg"] > SLIP_UNSUBTRACTED_MIN_DEG
+                                      and (w["slip_steady_subtracted_p95_deg"] is None or w["slip_steady_subtracted_p95_deg"] < 0.05))
         out.append(w)
     if not out:
         return {"status": "absent", "windows": [], "n_bias": 0, "slip_curvature_source": slip_src}

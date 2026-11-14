@@ -1,0 +1,174 @@
+"""tools/analyze/lane_change_scenario_gate.py — the nightly ACC sweep's verdict for the lane-change scenarios (T-NIGHTLY-LANE-CHANGE-SCENARIO, 2026-11-14).
+
+The expectation tables are pure functions of a facts dict (`evaluate`), tested here on synthetic facts shaped like `gather`'s output; the
+recording reader is exercised once on a real lane-change recording when one is on disk (skipped otherwise — recordings cycle nightly)."""
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import h5py
+import numpy as np
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+_spec = importlib.util.spec_from_file_location("lane_change_scenario_gate", REPO / "tools" / "analyze" / "lane_change_scenario_gate.py")
+G = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(G)  # type: ignore[union-attr]
+
+
+def _facts(scenario: str, **over) -> dict:
+    """A PASSing L5 run's facts (two successes, keep-right return after the dwell), overridable per test."""
+    F = {
+        "recording": "r.h5", "scenario": scenario, "n_frames": 1900, "duration_s": 90.0, "overall": 96.9, "experiment_arm": "",
+        "layers": {"Perception": 71.0, "Trajectory": 99.3, "Control": 99.9, "LongitudinalComfort": 100.0, "Safety": 100.0, "SignalIntegrity": 100.0,
+                   "SpeedCompliance": 100.0, "LaneCompliance": 100.0},
+        "lane_compliance": {"score": 100.0, "changes": [(32.3, 2, 1, "success", 3.9), (56.0, 1, 2, "success", 4.7)], "n_success": 2, "n_failed": 0,
+                            "n_aborted": 0, "n_aborted_justified": 0, "abort_returns": [], "lateral_accel_p95": 0.67, "n_unintended_crossings": 0,
+                            "time_in_target_frac": 1.0},
+        "reasons": {"committed": 2, "changing": 400, "cooldown": 300, "no_incentive": 900, "confirming": 60},
+        "events": [{"frame": 700, "kind": "commit", "reason": "committed", "t_s": 32.3, "from": 2, "to": 1, "incentive_mps2": 1.1, "safety_margin_mps2": 3.9,
+                    "duration_s": 5.3, "min_gap_m": 40.0, "target_lane_follower_gap_m": None},
+                   {"frame": 1200, "kind": "commit", "reason": "committed", "t_s": 56.0, "from": 1, "to": 2, "incentive_mps2": 0.4, "safety_margin_mps2": 2.5,
+                    "duration_s": 5.3, "min_gap_m": None, "target_lane_follower_gap_m": 37.0}],
+        "tracking_overhead": {"status": "ok", "rho_planner": 0.35, "changes": [
+            {"car_p95": 0.62, "path_p95": 0.55, "rho_measured": 0.13, "a_rem": 0.98, "peak_abs_error_m": 0.07, "car_over_budget": False, "under_reserved": False},
+            {"car_p95": 0.67, "path_p95": 0.58, "rho_measured": 0.16, "a_rem": 0.98, "peak_abs_error_m": 0.06, "car_over_budget": False, "under_reserved": False}]},
+        "decision_contract": {"status": "ok", "violations": []}, "config": {"enabled": True, "min_dwell_s": 5.0, "abort_progress_max": 0.5},
+        "aborts": [], "collisions": 0, "ttc_min_s": 20.2, "acc_active_frac": 0.6, "min_gap_in_manoeuvre_m": 32.6, "target_switches": 2,
+        "lint": {"fail": [], "warn": []},
+    }
+    for k, v in over.items():
+        if isinstance(v, dict) and isinstance(F.get(k), dict):
+            F[k] = {**F[k], **v}
+        else:
+            F[k] = v
+    return F
+
+
+def _failed(R):
+    return {c["name"] for c in R["checks"] if not c["ok"] and c["severity"] == "FAIL"}
+
+
+class TestTables:
+    def test_every_registry_scenario_has_a_table(self):
+        reg_rows = [ln for ln in (REPO / ".claude" / "docs" / "scenario_registry.md").read_text().splitlines() if "highway_3lane_l" in ln and ln.startswith("|")]
+        ids = {ln.split("|")[1].strip().strip("`") for ln in reg_rows}
+        assert ids == set(G.EXPECTATIONS) == set(G.SHORT_ID)
+
+    def test_not_a_lane_change_scenario(self):
+        assert G.evaluate(_facts("highway_h2_steady"))["verdict"] == "NOT_A_LANE_CHANGE_SCENARIO"
+
+
+class TestL5:
+    def test_pass_and_return_passes(self):
+        R = G.evaluate(_facts("highway_3lane_l5_pass_and_return"))
+        assert R["verdict"] == "PASS" and R["note"].startswith("(lane: L5: 2 success, LC 100, coll 0, TTC 20.2, lint F0 W0, car p95 0.67, lateral 96.9")
+
+    def test_return_before_the_dwell_or_unsafe_fails(self):
+        F = _facts("highway_3lane_l5_pass_and_return", lane_compliance={"changes": [(32.3, 2, 1, "success", 3.9), (37.0, 1, 2, "success", 4.7)]})
+        assert "return_after_dwell" in _failed(G.evaluate(F))
+        F = _facts("highway_3lane_l5_pass_and_return")
+        F["events"][1]["safety_margin_mps2"] = -0.4
+        assert "return_commit_safe" in _failed(G.evaluate(F))
+
+    def test_one_change_only_fails_and_the_promotion_bar_only_warns(self):
+        F = _facts("highway_3lane_l5_pass_and_return", lane_compliance={"changes": [(32.3, 2, 1, "success", 3.9)], "n_success": 1})
+        assert "two_changes_pass_then_return" in _failed(G.evaluate(F))
+        F = _facts("highway_3lane_l5_pass_and_return")
+        F["tracking_overhead"]["changes"][0]["car_p95"] = 0.97          # over the 0.95 header bar, under the planner's a_rem 0.98
+        R = G.evaluate(F)
+        assert R["verdict"] == "WARN" and not _failed(R)
+        F["tracking_overhead"]["changes"][0]["car_over_budget"] = True   # over the planner's own budget: the reserve failed
+        assert "car_within_budget" in _failed(G.evaluate(F))
+
+
+class TestL2:
+    def test_first_change_is_the_pass(self):
+        assert G.evaluate(_facts("highway_3lane_l2_pass_slow_lead"))["verdict"] == "PASS"
+        F = _facts("highway_3lane_l2_pass_slow_lead", lane_compliance={"changes": [(32.3, 2, 1, "failed", None)], "n_success": 0, "n_failed": 1})
+        assert {"first_change_is_the_pass", "no_failed_or_unjustified_abort"} <= _failed(G.evaluate(F))
+
+    def test_gap_and_accel_gates(self):
+        F = _facts("highway_3lane_l2_pass_slow_lead", min_gap_in_manoeuvre_m=6.0, lane_compliance={"lateral_accel_p95": 1.6})
+        assert {"min_gap_in_manoeuvre", "lateral_accel_p95"} <= _failed(G.evaluate(F))
+
+
+class TestL4:
+    def test_stay_passes_only_when_the_follower_was_judged(self):
+        F = _facts("highway_3lane_l4_stay_when_unsafe", lane_compliance={"changes": [], "n_success": 0}, events=[], target_switches=0,
+                   tracking_overhead={"status": "absent", "changes": [], "rho_planner": 0.35})
+        F["reasons"] = {"unsafe_follower": 1011, "unsafe_leader": 200, "no_incentive": 600}
+        R = G.evaluate(F)
+        assert R["verdict"] == "PASS" and "L4: 0 success" in R["note"]
+        F["reasons"] = {"no_incentive": 1800}                              # the table never saw the actor: a vacuous "stay"
+        assert "follower_observed_and_judged" in _failed(G.evaluate(F))
+        F = _facts("highway_3lane_l4_stay_when_unsafe"); F["reasons"] = {"unsafe_follower": 500, "committed": 1}
+        assert {"zero_changes", "committed_never"} <= _failed(G.evaluate(F))
+
+
+class TestL3:
+    def _l3(self, **over):
+        base = _facts("highway_3lane_l3_abort_accelerating_follower",
+                      lane_compliance={"changes": [(35.7, 2, 1, "aborted_justified", None), (49.6, 2, 1, "success", 5.5), (71.2, 1, 2, "success", 4.7)],
+                                       "n_success": 2, "n_aborted_justified": 1, "abort_returns": [36.9]},
+                      aborts=[{"t_s": 36.9, "reason": "aborted_follower", "margin_mps2": -0.03, "progress_at_abort": 0.18, "commit_t_s": 35.7,
+                               "excursion_m": 0.55, "offset_from_origin_at_return_s_m": 0.01, "abort_path_length_m": 57.0, "abort_path_end_s": 41.0}],
+                      reasons={"committed": 3, "aborted_follower": 1, "aborting": 140, "changing": 350, "unsafe_follower": 96, "no_incentive": 700})
+        for k, v in over.items():
+            base[k] = v
+        return base
+
+    def test_justified_abort_then_legitimate_pass_and_return_passes(self):
+        assert G.evaluate(self._l3())["verdict"] == "PASS"
+
+    def test_the_whole_abort_excursion_is_judged(self):
+        F = self._l3(); F["aborts"][0]["excursion_m"] = 1.03              # the 11-14 legacy return: the body over the divider
+        R = G.evaluate(F)
+        assert "abort_excursion" in _failed(R) and "whole abort" in [c for c in R["checks"] if c["name"] == "abort_excursion"][0]["detail"]
+
+    def test_abort_past_the_divider_or_unjustified_fails(self):
+        F = self._l3(); F["aborts"][0]["progress_at_abort"] = 0.6
+        assert "abort_on_origin_side" in _failed(G.evaluate(F))
+        F = self._l3(); F["aborts"][0]["reason"] = "aborted_manual"; F["lane_compliance"]["n_aborted"] = 1; F["lane_compliance"]["n_aborted_justified"] = 0
+        assert "one_justified_abort" in _failed(G.evaluate(F))
+
+    def test_universal_gates(self):
+        F = self._l3(collisions=1, ttc_min_s=1.4, lint={"fail": ["lane_reference_identity"], "warn": []})
+        F["layers"]["Control"] = 90.0
+        assert {"collisions", "ttc_min", "lint_fail", "layers"} <= _failed(G.evaluate(F))
+        F = self._l3(lint={"fail": [], "warn": ["lmpc_heading_source"]})
+        R = G.evaluate(F)
+        assert R["verdict"] == "WARN" and not _failed(R)
+
+
+class TestPicker:
+    def test_latest_per_scenario_reads_the_provenance_track_id(self, tmp_path):
+        def w(name, tid, frames, mtime, exp=False):
+            p = tmp_path / name
+            with h5py.File(p, "w") as f:
+                f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": tid}, "total_frames": frames})
+                f.create_dataset("vehicle/unity_time", data=np.linspace(0, 90, frames))
+                f.create_dataset("pad", data=np.zeros(200_000, dtype=np.float32))   # over the 500 KB floor
+                snap = {"experiment": {"steering_injection": {"enabled": True}}} if exp else {}
+                f.create_dataset("meta/runtime_config_json", data=np.array([json.dumps(snap).encode()]))
+            import os; os.utime(p, (mtime, mtime))
+        w("a.h5", "highway_3lane_l4_stay_when_unsafe", 1900, 1_000_000)
+        w("b.h5", "highway_3lane_l4_stay_when_unsafe", 1900, 2_000_000)
+        w("c.h5", "highway_3lane_l4_stay_when_unsafe", 50, 3_000_000)          # under the frame floor
+        w("d.h5", "highway_3lane_l3_abort_accelerating_follower", 1900, 1_500_000, exp=True)   # an experiment arm
+        w("e.h5", "highway_h2_steady", 1900, 4_000_000)
+        picks = G.latest_per_scenario(tmp_path)
+        assert {k: v.name for k, v in picks.items()} == {"highway_3lane_l4_stay_when_unsafe": "b.h5"}
+
+
+@pytest.mark.skipif(not list((REPO / "data" / "recordings").glob("recording_2026111*.h5")), reason="no recordings on disk")
+def test_gather_on_a_real_lane_change_recording_if_present():
+    picks = G.latest_per_scenario(REPO / "data" / "recordings")
+    if not picks:
+        pytest.skip("no lane-change scenario recording on disk")
+    sid, p = next(iter(picks.items()))
+    F = G.gather(p, sid); R = G.evaluate(F)
+    assert R["verdict"] in ("PASS", "WARN", "FAIL") and F["lane_compliance"]["score"] >= 0 and "lint" in F and R["note"].startswith("(lane: ")
