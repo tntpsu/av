@@ -287,6 +287,11 @@ class VehicleState:
     wheel_sideways_slip: Optional[np.ndarray] = None  # shape (4,)
     wheel_forward_slip: Optional[np.ndarray] = None   # shape (4,)
     wheel_contact_force: Optional[np.ndarray] = None   # shape (4,)
+    # Phase 4 (2026-11-14): the GT per-lane traffic table, padded to 4 lanes (-1 = none / no lane). vehicle/lane_traffic_*
+    gt_lane_leader_gap_m: Optional[np.ndarray] = None       # shape (4,)
+    gt_lane_leader_speed_mps: Optional[np.ndarray] = None   # shape (4,)
+    gt_lane_follower_gap_m: Optional[np.ndarray] = None     # shape (4,)
+    gt_lane_follower_speed_mps: Optional[np.ndarray] = None # shape (4,)
     wheel_rpm: Optional[np.ndarray] = None             # shape (4,)
     wheel_sprung_mass: Optional[np.ndarray] = None     # shape (4,)
     wheel_contact_normal_y: Optional[np.ndarray] = None # shape (4,)

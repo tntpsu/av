@@ -50,7 +50,7 @@ WRITER_REFERENCE_ARM_KEYS = {"trajectory.mpc.mpc_e_lat_reference_mode", "traject
                              "trajectory.mpc.mpc_ff_decomposition_actuator_consistent", "trajectory.mpc.mpc_actuator_state_source",
                              "trajectory.mpc.mpc_heading_error_source", "trajectory.mpc.mpc_heading_slip_filter_tau_s", "trajectory.mpc.mpc_heading_slip_steady_model",
                              "trajectory.lane_reference_source", "control.regime.transition_blend_partner", "control.regime.regime_preview_mode",
-                             "trajectory.map_odometer_lane_offset_correction"}   # 2026-11-10/11 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–3); new keys that day — recordings before lack them
+                             "trajectory.map_odometer_lane_offset_correction", "behavior.lane_change.traffic_source", "behavior.lane_change.keep_right_bias_mps2"}   # 2026-11-10/11 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–3); new keys that day — recordings before lack them
 SPEED_LOOP_ARM_KEY = "control.longitudinal.speed_loop_mode"     # T-LONG-ARC-SPEED-SHORTFALL, exists since 2026-11-07 evening
 POSTED_LIMIT_ARM_KEY = "trajectory.velocity_profiler.posted_limit_ceiling"   # T-LONG-POSTED-LIMIT-NOT-IN-TARGET, exists since 2026-11-08
 EXPERIMENT_ARM_KEY = il.EXPERIMENT_ARM_KEY                                   # T-LINT-INJECTION-ARM, exists since 2026-11-09
@@ -214,7 +214,7 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
                        "longitudinal": {"accel_tracking_measured_accel_source": "same_filter", "measured_jerk_cap_enabled": False,
                                         "speed_loop_mode": "closed_pi"}}}
     cfg["experiment"] = {"steering_injection": {"enabled": False, "amplitude": 0.10}}   # the 2026-11-09+ recorder records the arm OFF
-    cfg["behavior"] = {"lane_change": {"enabled": False, "politeness": 0.3}}           # the 2026-11-12+ recorder records the behaviour arm
+    cfg["behavior"] = {"lane_change": {"enabled": False, "politeness": 0.3, "traffic_source": "gt_lane_table", "keep_right_bias_mps2": 0.5}}   # the 2026-11-12+ recorder records the behaviour arm (+ the Phase-4 keys)
     if drop_arm_key:
         del cfg["control"]["regime"]["stanley_tight_curve_routing"]
     if injection == "arm":                                           # a 2026-11-09+ injection recording: the arm is in the snapshot
@@ -1015,3 +1015,40 @@ class TestMapOdometerVsGt:
         lh = LayerHealthAnalyzer(self.HILL).compute()
         assert sum(1 for fr in lh["frames"] if "map_odometer_misaligned" in fr.get("control_flags", [])) >= 3
         assert not [i for i in detect_issues(self.SWEEP)["issues"] if i["type"] == "map_odometer_misaligned"]
+
+
+class TestLaneTrafficVsRadar:
+    """Phase 4 (2026-11-14): lint `lane_traffic_vs_radar` — the GT lane table's own-lane leader vs the radar's accepted lead (same object)."""
+    @staticmethod
+    def _synthetic(p, gap_err_m: float, speed_err: float = 0.0, table: bool = True):
+        import json
+        n = 300
+        with h5py.File(p, "w") as f:
+            t = np.arange(n) * 0.05
+            f["vehicle/unity_time"] = t; f["vehicle/speed"] = np.full(n, 15.0)
+            lead_gap = 30.0 + np.zeros(n)                                        # radar bumper gap
+            lg = np.full((n, 4), -1.0); ls = np.full((n, 4), -1.0); fg = np.full((n, 4), -1.0); fs = np.full((n, 4), -1.0)
+            if table:
+                lg[:, 2] = lead_gap + 4.43 + gap_err_m; ls[:, 2] = 10.0 + speed_err; fg[:, 1] = 20.0; fs[:, 1] = 12.0
+            f["vehicle/lane_traffic_leader_gap_m"] = lg; f["vehicle/lane_traffic_leader_speed_mps"] = ls
+            f["vehicle/lane_traffic_follower_gap_m"] = fg; f["vehicle/lane_traffic_follower_speed_mps"] = fs
+            f["vehicle/radar_fwd_detected"] = np.ones(n); f["vehicle/radar_fwd_distance_m"] = lead_gap
+            f["vehicle/radar_fwd_target_lane_index"] = np.full(n, 2); f["vehicle/radar_fwd_target_speed_mps"] = np.full(n, 10.0)
+            f.create_dataset("meta/runtime_config_json", data=np.array([json.dumps({"acc": {"radar_range_offset_m": 4.43}}).encode()], dtype="S"))
+
+    def test_agree_pass_disagree_warn_absent_skip(self, tmp_path):
+        p = tmp_path / "lt.h5"
+        self._synthetic(p, 0.3)
+        with h5py.File(p, "r") as f:
+            r = il.check_lane_traffic_vs_radar(f); a = il.lane_traffic_vs_radar(f)
+        assert r["severity"] == "PASS" and a["bad_frac"] == 0.0 and a["n_frames"] == 300
+        self._synthetic(p, 3.5)
+        with h5py.File(p, "r") as f:
+            r = il.check_lane_traffic_vs_radar(f)
+        assert r["severity"] == "WARN" and "disagree" in r["detail"]
+        self._synthetic(p, 0.0, speed_err=2.0)
+        with h5py.File(p, "r") as f:
+            assert il.check_lane_traffic_vs_radar(f)["severity"] == "WARN"
+        self._synthetic(p, 0.0, table=False)
+        with h5py.File(p, "r") as f:
+            assert il.check_lane_traffic_vs_radar(f)["severity"] == "SKIP"

@@ -277,11 +277,18 @@ LANE_COMPLIANCE_WEIGHT: float          = 0.08    # the other seven layers scale 
 LANE_TARGET_FIELD: str                 = "control/target_lane_index"
 EGO_HALF_WIDTH_M: float                = 0.9     # the car's half-width: in-lane = |cross-track to the target centre| ≤ lane half-width − this
 LANE_TIME_IN_TARGET_FREE_FRAC: float   = 0.95    # fraction of eligible time in the target lane that is free
+LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE: str = "successful_changes"   # 2026-11-14 (Phase 4): the frames of a SUCCESSFUL change — commit → in-lane-and-held — are the
+                                                 # manoeuvre, not non-compliance, and leave the time-in-target fraction; "legacy" counts them (the 5 % free fraction
+                                                 # was sized for ONE 5.6 s change per 90 s run: a second change — the keep-right return — failed the layer by construction)
 LANE_TIME_IN_TARGET_PENALTY_PER_PCT: float = 2.0
 LANE_TIME_IN_TARGET_PENALTY_CAP: float = 60.0
 LANE_CHANGE_T_MAX_S: float             = 6.0     # a change not completed within this is failed
 LANE_CHANGE_HOLD_S: float              = 2.0     # success = in the target lane and held this long
 LANE_CHANGE_FAIL_PENALTY: float        = 15.0    # per failed / aborted change (soft-capped)
+LANE_CHANGE_ABORT_SCORING: str          = "justified_unpenalised"   # 2026-11-14 (Phase 4): an abort the planner recorded as `aborted_follower` / `aborted_leader`
+                                                 # (its safety term failed mid-change) is correct behaviour — not penalised, and the reference's return to the origin
+                                                 # lane is not a change; "legacy" penalises every abort and counted the return as a success (L3 read 57.2 with the car
+                                                 # doing exactly the right thing)
 LANE_CHANGE_FAIL_PENALTY_CAP: float    = 45.0
 LANE_CHANGE_LATERAL_ACCEL_P95_MAX: float = 1.5   # scored comfort term: lateral accel p95 during a change (10 Hz grid, 0.5 s smoothing);
                                                  # a 3.6 m cosine change over 4 s peaks at 1.1 m/s² (A/2·(π/T)²); ISO 2631 comfort ≈ 1.5

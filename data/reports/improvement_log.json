@@ -1379,5 +1379,39 @@
     "prevention": "Rank every candidate damping term by zeta on the dynamic plant before Unity; a lead on an error extrapolates the reference too; lint the map station the lead reads (map_odometer_vs_gt) and the lead itself (lmpc_heading_lead: mean on arcs, pre-steer conflict, kappa_bar contract).",
     "detection_method": "journal #74 (pure course unstable) -> dynamic-plant harness (stage 1a/1b) -> 1b gate frame table -> harness refutation of the innovation form -> odometer replay -> re-gate",
     "detection_delay_iterations": 2
+  },
+  {
+    "date": "2026-11-14",
+    "commit_summary": "fix(scorer): LaneCompliance scores sanctioned manoeuvres and justified aborts as compliance - successful / justified-abort frames leave the time-in-target fraction (LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE), an abort recorded as aborted_follower/leader is unpenalised and its return is not a change (LANE_CHANGE_ABORT_SCORING), the comfort term differentiates the car's own offset",
+    "issue": "The LaneCompliance layer was written when the behaviour did not exist (one change per run, no aborts): the time-in-target fraction counted a change's own frames against a 5 % allowance (a second change per run - the keep-right return - scored 89.4), a planner abort for a failing safety term was penalised like a failed change and the reference's return counted as a second 'successful' change (L3 scored 57.2 while the car did exactly the right thing), and the comfort term differentiated the cross-track to the TARGET lane, which jumps a lane width when the target reverts inside an abort window (72 m/s^2 -> the 30-point cap).",
+    "deduction_eliminated": "L5 LaneCompliance 89.4 -> 100, L3 57.2 -> 100 with behaviour unchanged; goldens and every single-change recording identical",
+    "tracks_affected": [
+      "highway_3lane_l3_abort_accelerating_follower",
+      "highway_3lane_l5_pass_and_return",
+      "highway_3lane_l2_pass_slow_lead"
+    ],
+    "root_cause": "Scorer definitions encoded the first scenario's shape (one change, no abort) as the compliance contract; the layer's quantities were never re-derived when the behaviour layer gained aborts and returns.",
+    "process_stage": "requirements",
+    "process_sub": "requirements/wrong-metric",
+    "prevention": "When a behaviour gains a new outcome (abort, return, multi-change), re-derive every scorer term that reads its recorded state before judging the first recording; a scorer term must differentiate a physical series (the car's offset), never a reference-relative one.",
+    "detection_method": "gate B / C recordings: LaneCompliance deductions read against the frame table (time-in-target, abort penalty, accel 72) with the planner's recorded reasons",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-14",
+    "commit_summary": "fix(lint): lane_change_decision_contract judges the planner's in-lane time (0.58 * T <= max_duration), tracking_overhead reports recording-relative time and skips aborted (< 2 s) windows, lane_traffic_vs_radar derives the radar's lane from its offset and tolerates 3 % of range",
+    "issue": "The decision-contract lint flagged a legitimate 7.27 s change on the R500 corner (the planner's feasibility rule is the in-lane time, the lint checked the whole duration); tracking_overhead quoted raw Unity time (t 64 s for a change at 36 s) and measured a 1.1 s abort window (car p95 70.9 -> a false 'reserve failed'); the new table-vs-radar lint skipped every frame because the radar's lane index is -1 on every player, then warned on 4-8 m Euclidean-vs-arc differences at 200 m.",
+    "deduction_eliminated": "false WARNs on three gate recordings; the lints now PASS on all seven Phase-4 runs and WARN on the 06:20 rho-0 run as before",
+    "tracks_affected": [
+      "highway_3lane_l2_pass_slow_lead",
+      "highway_3lane_l3_abort_accelerating_follower",
+      "highway_3lane_l5_pass_and_return"
+    ],
+    "root_cause": "Lint rules written from the planner's description rather than its code (duration vs in-lane time), a clock inconsistency inside one module, and a tolerance set at near range only.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "A lint that mirrors a planner rule imports the planner's constant and formula; every time a module reports uses one clock origin; a geometric tolerance scales with range.",
+    "detection_method": "lint output on the Phase-4 gate recordings compared with the frame tables",
+    "detection_delay_iterations": 0
   }
 ]

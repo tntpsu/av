@@ -820,6 +820,16 @@ at its κ steps; s_loop / hairpin / mixed ±3 m with the arc's sign), so every p
 +1.3° of false heading state at hill's second entry. `map_odometer_lane_offset_correction: false` = legacy; `control/track_odometer_raw_m` keeps the legacy station,
 `control/map_odometer_correction_m` the cumulative difference; lint `map_odometer_vs_gt` locates the car at each GT κ half-crossing and reports odometer − truth per step.
 
+**Traffic view of the behaviour layer (Phase 4, 2026-11-14):** Unity owns N traffic actors (`traffic_actors:` in the track YAML; `lead_vehicle:` stays actor 0;
+profiles constant / hard_brake / accel_away / stop_go / `accel_at_time` / `accel_on_ego_commit` — the last reacts to the planner's target lane switching to the
+actor's lane). The forward radar — the ACC's sensor — picks its CANDIDATE per frame among them (`AVBridge.SelectForwardRadarCandidate`: a collided actor, else
+the nearest ahead in the ego's physical or target lane, else the nearest ahead) and the association / hold / collision-override code is unchanged. The
+behaviour layer reads the ground-truth per-lane TABLE (`AVBridge.PopulateLaneTrafficTable`: nearest same-direction actor ahead and behind per lane, arc gap
+centre-to-centre wrapped on the loop, speed; −1 = none) through `LaneTraffic.from_gt_lane_table` (bumper gaps with the radar's 4.43 m offset) —
+`behavior.lane_change.traffic_source: gt_lane_table`; `radar_candidate` = Phase 3's single forward candidate (no follower ever visible). MOBIL is asymmetric
+since Phase 4 (`keep_right_bias_mps2` 0.5: + toward the right-most lane, − toward the left; bounded by Δa_th and the pass incentive). Lint
+`lane_traffic_vs_radar` holds the table and the radar to the same object; fields `vehicle/lane_traffic_{leader,follower}_{gap_m,speed_mps}` (n, 4).
+
 **`course_yaw_lead` (LANDED 2026-11-13 PM, kill-switched — stage 1b):** the heading state = the COURSE error (+ the < 3 m/s body blend) + an EXPLICIT lead
 T(v)·LP(ψ̇), ψ̇ = r_IMU − v·κ_ref (κ_ref = road κ + lane-change path κ), τ_f 0.10 s; T(v) = the identified plant's sideslip lead (`control/sideslip_plant.py::SideslipLead`,
 0.23 / 0.40 / 0.70 s at 9.9 / 12 / 14.5). It writes explicitly the lead the body heading's sideslip transient used to provide by accident (journal #74), so the

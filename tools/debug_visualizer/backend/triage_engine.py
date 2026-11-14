@@ -333,6 +333,15 @@ PATTERNS = [
         "check": lambda m: int(m.get("gt_curvature_artefact_windows", 0) or 0) > 0,
     },
     {
+        "id": "lane_traffic_table_vs_radar",
+        "name": "The planner's ground-truth lane-traffic table and the ACC's forward radar disagree about the accepted lead",
+        "severity": "measurement",
+        "code_pointer": "unity/AVSimulation/Assets/Scripts/AVBridge.cs PopulateLaneTrafficTable / SelectForwardRadarCandidate · behavior/lane_change.py LaneTraffic.from_gt_lane_table · lint lane_traffic_vs_radar",
+        "config_lever": "behavior.lane_change.traffic_source (gt_lane_table | radar_candidate) — a writer defect, not a planner knob",
+        "fix_hint": "Both read the same actors; a gap diff > 2 m or speed diff > 1 m/s on > 5 % of accepted-lead frames is a lane-index, range-offset or arc-wrap defect in one writer. T-CAP-MULTILANE-HIGHWAY Phase 4 (2026-11-14).",
+        "check": lambda m: (m.get("lane_traffic_radar_bad_frac") or 0.0) > 0.05 if m.get("lane_traffic_radar_bad_frac") == m.get("lane_traffic_radar_bad_frac") else False,
+    },
+    {
         "id": "lane_change_reserve_under_identified",
         "name": "Lane change: the car's lateral accel exceeded the budget the path was sized for, or the tracking overhead exceeds the planner's reserve",
         "severity": "comfort",
@@ -1460,6 +1469,12 @@ class TriageEngine:
                 if _cb.get("slip_transient_coef_m_per_rad") is not None:   # 2026-11-13: the slip TRANSIENT's share of a change's path error (report-only)
                     m["lane_change_slip_transient_coef_m_per_rad"] = float(_cb["slip_transient_coef_m_per_rad"]); m["lane_change_slip_transient_share"] = float(_cb.get("slip_transient_share_max") or 0.0)
                 m["lane_change_contract"] = str(_dc.get("status", "absent"))
+                try:   # 2026-11-14 (Phase 4): the GT lane-traffic table vs the radar
+                    from backend.invariant_lint import lane_traffic_vs_radar as _ltvr
+                except ImportError:  # pragma: no cover
+                    from tools.debug_visualizer.backend.invariant_lint import lane_traffic_vs_radar as _ltvr  # type: ignore
+                _lt = _ltvr(f)
+                m["lane_traffic_table_present"] = bool(_lt.get("table_present")); m["lane_traffic_radar_bad_frac"] = float(_lt.get("bad_frac", float("nan")))
                 try:   # 2026-11-13 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY): the measured tracking overhead vs the planner's reserve
                     from tools.lane_change_analysis import tracking_overhead as _lcto
                 except ImportError:  # pragma: no cover

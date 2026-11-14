@@ -356,6 +356,20 @@ class LayerHealthAnalyzer:
                 self._lane_change_curvature_bias_mask = _cbm
             if _cbm is not None and i < len(_cbm) and bool(_cbm[i]):
                 flags.append("lane_change_curvature_bias")
+            # 2026-11-14 (Phase 4): frames where the GT lane-traffic table and the radar disagree about the accepted lead.
+            _ltm = getattr(self, "_lane_traffic_disagree_mask", None)
+            if _ltm is None:
+                _ltm = np.zeros(len(f["vehicle/unity_time"]) if "vehicle/unity_time" in f else 0, dtype=bool)
+                try:
+                    from backend.invariant_lint import lane_traffic_vs_radar as _ltvr
+                except ImportError:  # pragma: no cover
+                    from tools.debug_visualizer.backend.invariant_lint import lane_traffic_vs_radar as _ltvr  # type: ignore
+                for _i in _ltvr(f).get("frames") or []:
+                    if _i < len(_ltm):
+                        _ltm[_i] = True
+                self._lane_traffic_disagree_mask = _ltm
+            if i < len(_ltm) and bool(_ltm[i]):
+                flags.append("lane_traffic_disagree")
             # 2026-11-13 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY): frames of a lane change whose car accel exceeded the sized budget or whose overhead exceeds the reserve.
             _tom = getattr(self, "_lane_change_over_budget_mask", None)
             if _tom is None:

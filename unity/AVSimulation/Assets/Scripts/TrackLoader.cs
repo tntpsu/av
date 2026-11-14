@@ -35,6 +35,8 @@ public static class TrackLoader
         bool inSegments = false;
 
         bool inLeadVehicle = false;
+        bool inTrafficActors = false;                 // Phase 4 (2026-11-14): `traffic_actors:` — a list of `- ` items with the lead_vehicle keys
+        LeadVehicleConfig currentActor = null;
         string[] lines = yamlText.Split('\n');
         foreach (string rawLine in lines)
         {
@@ -48,6 +50,7 @@ public static class TrackLoader
             {
                 inSegments = true;
                 inLeadVehicle = false;
+                inTrafficActors = false;
                 continue;
             }
 
@@ -55,7 +58,18 @@ public static class TrackLoader
             {
                 inLeadVehicle = true;
                 inSegments = false;
+                inTrafficActors = false;
                 currentSegment = null;
+                continue;
+            }
+
+            if (line.StartsWith("traffic_actors:"))
+            {
+                inTrafficActors = true;
+                inLeadVehicle = false;
+                inSegments = false;
+                currentSegment = null;
+                currentActor = null;
                 continue;
             }
 
@@ -71,7 +85,7 @@ public static class TrackLoader
             //   parsed correctly via ParseConfigKeyValue when inSegments=false (before segments: block).
             if (!line.StartsWith("-"))
             {
-                if (inLeadVehicle || inSegments)
+                if (inLeadVehicle || inSegments || inTrafficActors)
                 {
                     // Only exit the block for unambiguous top-level track keys.
                     bool isUnambiguousTopLevel =
@@ -93,8 +107,27 @@ public static class TrackLoader
                     {
                         inLeadVehicle = false;
                         inSegments = false;
+                        inTrafficActors = false;
                     }
                 }
+            }
+
+            if (inTrafficActors)
+            {
+                if (line.StartsWith("-"))
+                {
+                    currentActor = new LeadVehicleConfig();
+                    currentActor.enabled = true;
+                    config.trafficActors.Add(currentActor);
+                    string remainder = line.Substring(1).Trim();
+                    if (!string.IsNullOrEmpty(remainder))
+                        ParseLeadVehicleKeyValue(currentActor, remainder);
+                }
+                else if (currentActor != null)
+                {
+                    ParseLeadVehicleKeyValue(currentActor, line);
+                }
+                continue;
             }
 
             if (inLeadVehicle)
@@ -202,6 +235,11 @@ public static class TrackLoader
         if (config.leadVehicle != null && config.leadVehicle.laneIndex >= 0)
         {
             config.leadVehicle.laneOffsetM = (config.leadVehicle.laneIndex - (config.lanes - 1) * 0.5f) * config.laneWidthM;
+        }
+        foreach (LeadVehicleConfig actor in config.trafficActors)   // Phase 4: every listed actor by lane index
+        {
+            if (actor != null && actor.laneIndex >= 0)
+                actor.laneOffsetM = (actor.laneIndex - (config.lanes - 1) * 0.5f) * config.laneWidthM;
         }
         return config;
     }
@@ -351,6 +389,18 @@ public static class TrackLoader
                 break;
             case "stop_go_top_speed_mps":
                 if (TryParseFloat(value, out float sgts)) lv.stopGoTopSpeedMps = sgts;
+                break;
+            case "accel_at_time_s":   // Phase 4 (2026-11-14): accel_at_time profile
+                if (TryParseFloat(value, out float aat)) lv.accelAtTimeS = aat;
+                break;
+            case "accel_mps2":
+                if (TryParseFloat(value, out float am)) lv.accelMps2 = am;
+                break;
+            case "accel_to_speed_mps":
+                if (TryParseFloat(value, out float ats)) lv.accelToSpeedMps = ats;
+                break;
+            case "accel_delay_s":   // Phase 4: accel_on_ego_commit profile
+                if (TryParseFloat(value, out float adl)) lv.accelDelayS = adl;
                 break;
             case "lane_offset_m":
                 if (TryParseFloat(value, out float lom)) lv.laneOffsetM = lom;

@@ -8776,8 +8776,15 @@ class AVStack:
         if ks is not None and kd is not None and len(ks) == len(kd) and len(ks) > 0:
             horizon = [(float(d), float(k)) for d, k in zip(kd, ks)]
         range_off = float(((self.config or {}).get('acc') or {}).get('radar_range_offset_m', 4.43) or 0.0) if isinstance(self.config, dict) else 4.43
-        traffic = LaneTraffic.from_radar_candidate(vehicle_state_dict, lane_count=model.lane_count, lane_width_m=model.lane_width_m,
-                                                   range_offset_m=range_off)
+        # Phase 4 (2026-11-14): the planner's traffic view — the GT per-lane table (every actor ahead AND behind per lane: MOBIL's safety term can see a
+        # follower) when the player reports it and the arm says so; the single forward-radar candidate (Phase 3, `radar_candidate`) otherwise.
+        _lc_cfg = ((self.config or {}).get('behavior') or {}).get('lane_change', {}) if isinstance(self.config, dict) else {}
+        _traffic_src = str((_lc_cfg or {}).get('traffic_source', 'gt_lane_table') or 'gt_lane_table')
+        if _traffic_src == 'gt_lane_table' and vehicle_state_dict.get('gtLaneLeaderGapM'):
+            traffic = LaneTraffic.from_gt_lane_table(vehicle_state_dict, range_offset_m=range_off)
+        else:
+            traffic = LaneTraffic.from_radar_candidate(vehicle_state_dict, lane_count=model.lane_count, lane_width_m=model.lane_width_m,
+                                                       range_offset_m=range_off)
         current_target = int(self._lane_target_index) if getattr(self, '_lane_target_index', None) is not None else int(model.ego_lane_index)
         obs = LaneChangeObservation(
             t=t_now, station_m=float(self._lane_change_u), speed_mps=speed, free_flow_speed_mps=v0, lane_count=int(model.lane_count), lane_width_m=float(model.lane_width_m),
@@ -12088,6 +12095,10 @@ class AVStack:
                 vehicle_state_dict.get('wheelContactForce', [0.0, 0.0, 0.0, 0.0]),
                 dtype=np.float32,
             ),
+            gt_lane_leader_gap_m=_pad_lane_table(vehicle_state_dict.get('gtLaneLeaderGapM')),            # Phase 4 (2026-11-14): the GT per-lane traffic table
+            gt_lane_leader_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneLeaderSpeedMps')),
+            gt_lane_follower_gap_m=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerGapM')),
+            gt_lane_follower_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerSpeedMps')),
             wheel_rpm=np.array(
                 vehicle_state_dict.get('wheelRpm', [0.0, 0.0, 0.0, 0.0]),
                 dtype=np.float32,
@@ -13653,6 +13664,17 @@ def _lane_change_vsd_time(vehicle_state_dict) -> Optional[float]:
     except (TypeError, ValueError):
         return None
     return t if np.isfinite(t) else None
+
+
+def _pad_lane_table(values, n: int = 4, fill: float = -1.0) -> np.ndarray:
+    """Phase 4 (2026-11-14): a per-lane list from Unity (length = lane count) padded / truncated to a fixed-width float32 row (-1 = none / no lane)."""
+    out = np.full(n, fill, dtype=np.float32)
+    try:
+        for i, v in enumerate(list(values or [])[:n]):
+            out[i] = float(v)
+    except (TypeError, ValueError):
+        pass
+    return out
 
 
 def _lane_change_station(owner, vehicle_state_dict) -> Optional[float]:

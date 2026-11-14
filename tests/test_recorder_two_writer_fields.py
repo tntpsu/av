@@ -150,3 +150,22 @@ def test_map_odometer_fields_round_trip(tmp_path: Path) -> None:
         raw = f["control/track_odometer_raw_m"][:]; corr = f["control/map_odometer_correction_m"][:]; st = f["control/velocity_profile_station_m"][:]
     assert [round(float(x), 1) for x in raw] == [3.0, 165.4, 560.2] and [round(float(x), 1) for x in corr] == [0.0, 0.7, 5.6]
     assert all(abs(float(a) - float(b) + float(c)) < 1e-3 for a, b, c in zip(st, raw, corr))     # station = raw − correction
+
+
+def test_lane_traffic_table_fields_round_trip(tmp_path: Path) -> None:
+    """Phase 4 (2026-11-14): vehicle/lane_traffic_{leader,follower}_{gap_m,speed_mps} — the GT per-lane traffic table, (n, 4) rows, -1 = none."""
+    import numpy as np
+    from data.formats.data_format import VehicleState
+    rec = DataRecorder(str(tmp_path), recording_name="lane_traffic_table")
+    rows = [([-1, 54.4, 24.4, -1], [-1, 10, 10, -1], [-1, 16.4, -1, -1], [-1, 15, -1, -1]), (None, None, None, None)]
+    for i, (lg, ls, fg, fs) in enumerate(rows):
+        vs = VehicleState(timestamp=float(i), position=np.zeros(3), rotation=np.array([0.0, 0.0, 0.0, 1.0]), velocity=np.zeros(3), angular_velocity=np.zeros(3),
+                          speed=15.0, steering_angle=0.0, motor_torque=0.0, brake_torque=0.0, gt_lane_leader_gap_m=np.array(lg, dtype=np.float32) if lg else None,
+                          gt_lane_leader_speed_mps=np.array(ls, dtype=np.float32) if ls else None, gt_lane_follower_gap_m=np.array(fg, dtype=np.float32) if fg else None,
+                          gt_lane_follower_speed_mps=np.array(fs, dtype=np.float32) if fs else None)
+        rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, vehicle_state=vs))
+    rec.close()
+    with h5py.File(rec.output_file, "r") as f:
+        lg = f["vehicle/lane_traffic_leader_gap_m"][:]; fg = f["vehicle/lane_traffic_follower_gap_m"][:]; fs = f["vehicle/lane_traffic_follower_speed_mps"][:]
+    assert lg.shape == (2, 4) and abs(lg[0, 1] - 54.4) < 1e-3 and lg[0, 0] == -1 and (lg[1] == -1).all()
+    assert abs(fg[0, 1] - 16.4) < 1e-3 and fs[0, 1] == 15 and (fg[1] == -1).all()

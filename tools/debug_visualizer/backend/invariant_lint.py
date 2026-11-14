@@ -123,6 +123,8 @@ ARM_KEYS = (
     "trajectory.mpc.mpc_heading_lead_filter_tau_s",       # 2026-11-13 PM: course_yaw_lead — the gyro low-pass on ψ̇ (0.10 s)
     "trajectory.mpc.mpc_heading_lead_reference",          # 2026-11-13 evening (stage 1c): path_extrapolated = the lead's reference rate is v·κ̄ over the next v·T; at_car = the 1b form (fought the pre-steer)
     "trajectory.map_odometer_lane_offset_correction",     # 2026-11-13 evening: true = the map station is the CENTRELINE's (ds/(1 + κ·e)); false = the car's path length (legacy, 2–6 m off on arc tracks)
+    "behavior.lane_change.traffic_source",                 # 2026-11-14 (Phase 4): gt_lane_table = Unity's per-lane traffic table (followers visible); radar_candidate = the Phase-3 single candidate
+    "behavior.lane_change.keep_right_bias_mps2",           # 2026-11-14 (Phase 4): Treiber's asymmetric MOBIL bias (0.5; 0 = symmetric)
     "control.regime.stanley_tight_curve_routing",
     "control.regime.transition_blend_partner",
     "control.regime.regime_preview_mode",              # 2026-11-11 PM: handoff_horizon = max map κ within v·t_handoff; curve_entry_preview = legacy (the next curve's κ however far away)         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)
@@ -1428,6 +1430,71 @@ def check_lane_change_reference_replay(f: h5py.File) -> Dict[str, Any]:
                     value=r, threshold=thr, fields=fields, motivated_by=ref)
 
 
+LANE_TRAFFIC_GAP_TOL_M = 2.0      # Phase 4 (2026-11-14): the GT table's own-lane leader (bumper gap) vs the radar's accepted lead — the same object seen by the truth and the sensor
+LANE_TRAFFIC_SPEED_TOL_MPS = 1.0
+LANE_TRAFFIC_GAP_TOL_FRAC = 0.03      # relative tolerance at range (the L3 run read 4–8 m at 180–220 m on the R500 corner: chord vs arc, lateral offset during the change)
+LANE_TRAFFIC_BAD_FRAC = 0.05      # WARN above this fraction of accepted-lead frames
+
+
+def lane_traffic_vs_radar(f: h5py.File) -> Dict[str, Any]:
+    """Phase 4 (2026-11-14, T-CAP-MULTILANE-HIGHWAY): on frames where the forward radar holds an ACCEPTED lead, the GT lane table's leader in the radar's
+    target lane must be the same object: |table gap − range offset − radar gap| ≤ 2 m and |speeds| ≤ 1 m/s. Returns {available, n_frames, bad_frac,
+    worst_gap_diff_m, worst_speed_diff_mps, frames (bad frame indices), table_present}."""
+    out: Dict[str, Any] = {"available": False, "table_present": False, "n_frames": 0, "bad_frac": float("nan"), "worst_gap_diff_m": float("nan"),
+                           "worst_speed_diff_mps": float("nan"), "frames": []}
+    need = ["vehicle/lane_traffic_leader_gap_m", "vehicle/lane_traffic_leader_speed_mps", "vehicle/radar_fwd_detected", "vehicle/radar_fwd_distance_m",
+            "vehicle/radar_fwd_target_lane_index", "vehicle/radar_fwd_target_speed_mps"]
+    if any(k not in f for k in need):
+        return out
+    lg = np.asarray(f["vehicle/lane_traffic_leader_gap_m"][:], dtype=float); ls = np.asarray(f["vehicle/lane_traffic_leader_speed_mps"][:], dtype=float)
+    out["table_present"] = bool(np.any(lg >= 0.0))
+    if not out["table_present"]:
+        return out
+    det = np.asarray(f["vehicle/radar_fwd_detected"][:], dtype=float) > 0.5; rg = np.asarray(f["vehicle/radar_fwd_distance_m"][:], dtype=float)
+    lane = np.asarray(f["vehicle/radar_fwd_target_lane_index"][:], dtype=float); rs = np.asarray(f["vehicle/radar_fwd_target_speed_mps"][:], dtype=float)
+    # the radar's lane INDEX is −1 on every player to date (the candidate is authored by metre offset); derive it from the recorded lane offset like
+    # LaneTraffic.from_radar_candidate does: round(offset / w + (N − 1)/2)
+    if "vehicle/radar_fwd_target_lane_offset_m" in f:
+        _lo = np.asarray(f["vehicle/radar_fwd_target_lane_offset_m"][:], dtype=float)
+        _n = float(np.nanmedian(np.asarray(f["ground_truth/lane_count"][:], dtype=float))) if "ground_truth/lane_count" in f else float(lg.shape[1])
+        _w = float(np.nanmedian(np.asarray(f["ground_truth/lane_width_m"][:], dtype=float))) if "ground_truth/lane_width_m" in f else 3.6
+        _derived = np.clip(np.round(_lo / max(_w, 0.1) + (max(_n, 1.0) - 1.0) * 0.5), 0, max(_n, 1.0) - 1)
+        lane = np.where(lane < 0, _derived, lane)
+    cfg = read_snapshot(f) or {}
+    off = float(((cfg.get("acc") or {}).get("radar_range_offset_m", 4.43)) or 4.43)
+    n = min(len(lg), len(det)); idx = [i for i in range(n) if det[i] and 0 <= int(lane[i]) < lg.shape[1] and lg[i, int(lane[i])] >= 0.0 and rg[i] > 0.5]
+    out["available"] = True; out["n_frames"] = len(idx)
+    if not idx:
+        return out
+    gd = np.array([abs(max(0.0, lg[i, int(lane[i])] - off) - rg[i]) for i in idx]); sd = np.array([abs(ls[i, int(lane[i])] - rs[i]) if np.isfinite(rs[i]) else 0.0 for i in idx])
+    rng = np.array([rg[i] for i in idx])
+    bad = (gd > np.maximum(LANE_TRAFFIC_GAP_TOL_M, LANE_TRAFFIC_GAP_TOL_FRAC * rng)) | (sd > LANE_TRAFFIC_SPEED_TOL_MPS)   # the radar's Euclidean range vs the table's arc gap: 3 % at 200 m
+    out["bad_frac"] = float(np.mean(bad)); out["worst_gap_diff_m"] = float(gd.max()); out["worst_speed_diff_mps"] = float(sd.max())
+    out["frames"] = [int(idx[k]) for k in np.where(bad)[0]]
+    return out
+
+
+def check_lane_traffic_vs_radar(f: h5py.File) -> Dict[str, Any]:
+    """The ground-truth per-lane traffic table (Unity, Phase 4, 2026-11-14 — the behaviour layer's MOBIL view) agrees with the forward radar's accepted
+    lead about the SAME object: own-lane leader bumper gap within 2 m and speed within 1 m/s on every accepted-lead frame. WARN above 5 % of those
+    frames (a lane-index, offset or arc-wrap defect in one writer — the ACC and the planner would then see different traffic). SKIP without the table
+    (pre-rebuild player, single-lane road) or without an accepted lead."""
+    fid, title, ref = "lane_traffic_vs_radar", "GT lane-traffic table agrees with the forward radar's accepted lead (same object, gap ± 2 m, speed ± 1 m/s)", "T-CAP-MULTILANE-HIGHWAY Phase 4 (2026-11-14)"
+    r = lane_traffic_vs_radar(f)
+    fields = ["vehicle/lane_traffic_leader_gap_m", "vehicle/lane_traffic_leader_speed_mps", "vehicle/radar_fwd_distance_m", "vehicle/radar_fwd_target_lane_index"]
+    if not r["table_present"]:
+        return _finding(fid, title, "SKIP", "no GT lane-traffic table (player before the 2026-11-14 rebuild, or no same-direction actor)", fields=fields, motivated_by=ref)
+    if not r["n_frames"]:
+        return _finding(fid, title, "SKIP", "table present but the radar accepted no lead", value=r, fields=fields, motivated_by=ref)
+    detail = (f"{r['n_frames']} accepted-lead frames: {100 * r['bad_frac']:.1f} % beyond tolerance; worst gap diff {r['worst_gap_diff_m']:.2f} m, worst speed diff "
+              f"{r['worst_speed_diff_mps']:.2f} m/s")
+    thr = f"≤ {100 * LANE_TRAFFIC_BAD_FRAC:.0f} % of accepted-lead frames with |Δgap| > max({LANE_TRAFFIC_GAP_TOL_M} m, {100 * LANE_TRAFFIC_GAP_TOL_FRAC:.0f} % of range) or |Δv| > {LANE_TRAFFIC_SPEED_TOL_MPS} m/s"
+    val = {k: v for k, v in r.items() if k != "frames"}; val["n_bad"] = len(r["frames"])
+    if r["bad_frac"] > LANE_TRAFFIC_BAD_FRAC:
+        return _finding(fid, title, "WARN", detail + "  ← the truth and the sensor disagree about the lead: a lane-index / offset / arc-wrap defect in one writer", value=val, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", detail, value=val, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
     """Every committed lane change satisfied MOBIL's own rules as recorded (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12): incentive above
     Δa_th, safety margin ≥ 0, a road that permits changes, a duration within max_duration_s, the LMPC regime on the frame before. WARN-class:
@@ -1471,7 +1538,7 @@ def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_field_health,
 ]
 
 

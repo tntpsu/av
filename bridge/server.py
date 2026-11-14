@@ -2575,6 +2575,12 @@ class VehicleState(BaseModel):
     radar_fwd_target_lane_offset_m: float = 0.0
     radar_fwd_target_lane_index: int = -1   # lead actor's lane index (0 = left); -1 = none / authored by metre offset (Phase 1)
     radar_fwd_target_speed_mps: float = float('nan')   # the candidate actor's road speed, accepted or not (Phase 3); NaN = pre-rebuild player
+    # T-CAP-MULTILANE-HIGHWAY Phase 4 (2026-11-14): the ground-truth per-lane traffic table (nearest same-direction actor ahead / behind the ego per lane;
+    # centre-to-centre arc gap m, road speed m/s; -1 = none; length = lane count; [] = pre-rebuild player). The behaviour layer's MOBIL view.
+    gtLaneLeaderGapM: list[float] = []
+    gtLaneLeaderSpeedMps: list[float] = []
+    gtLaneFollowerGapM: list[float] = []
+    gtLaneFollowerSpeedMps: list[float] = []
     radar_fwd_target_arc_distance_m: float = 0.0
     radar_fwd_association_eligible: float = 0.0
     radar_fwd_track_active: float = 0.0

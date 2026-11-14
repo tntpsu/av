@@ -1,0 +1,85 @@
+# L4 — Stay when unsafe (highway_3lane, T-CAP-MULTILANE-HIGHWAY Phase 4, 2026-11-14)
+# The L2 layout (a 10 m/s lead 120 m ahead in the ego's lane 2, ego free-flow 15 m/s) PLUS a 10 m/s actor in the middle lane (1) that starts 70 m ahead (50 m
+# behind the lead): the ego passes it alongside while closing on the lead and the ACC settles ≈ 35 m behind the lead, so the actor ends ≈ 15 m BEHIND the ego in lane 1 at the same 10 m/s. MOBIL's
+# incentive to change is present (the slow lead) but its safety term fails on every frame — the lane-1 follower would have to brake harder than b
+# (IDM s* ≈ 27 m at 10 m/s vs a 10–15 m gap) — so the planner must hold lane 2 for the whole run. The harness twin is tests/lane_change_harness.run_l4_stay_when_unsafe.
+# Expected:
+# - ZERO lane changes for 90 s; control/lane_change_reason reads `unsafe_follower` on the frames where the lane-1 actor is behind the ego (≈ 1000 of 1900) and never
+#   `committed` — the recorded incentive is NEGATIVE there too (the politeness term carries the follower's −7.5 m/s² braking), so the safety term and the utility both say no
+# - the GT lane table (vehicle/lane_traffic_follower_gap_m[1]) shows the lane-1 actor behind the ego once passed; lint lane_traffic_vs_radar PASS (the radar's
+#   accepted lead = the table's lane-2 leader)
+# - ACC holds the 10 m/s lead: TTC ≥ 2 s, vehicle/lead_collision_detected == 0 on every frame
+# - LaneCompliance 100 (in the target lane the whole run), SI 100, lint 0 FAIL; every layer ≥ 95 except Perception (report-only on multi-lane roads)
+# Launch: ./start_av_stack.sh --skip-unity-build-if-clean --config config/acc_highway.yaml --track-yaml tracks/scenarios/highway_3lane_l4_stay_when_unsafe.yml --duration 90
+name: highway_3lane
+road_width: 10.8
+lanes: 3
+lane_width_m: 3.6
+ego_lane: 2
+lane_change_permitted: true
+lane_line_width: 0.2
+sample_spacing: 1.0
+loop: true
+start_distance: 10.0
+speed_limit_mph: 65.0
+segments:
+  - type: straight
+    length: 550
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: right
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 550
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+
+lead_vehicle:
+  enabled: true
+  start_distance_m: 120.0   # far enough that the ego reaches cruise (15 m/s) before the IDM interaction with the 10 m/s lead grows — the first gate run (30 m)
+                            # committed at 9.3 s, inside the LaneCompliance scorer's 10 s start-up exclusion; at 120 m MOBIL decides at ~16–18 s while closing at 5 m/s
+  lane: 2            # the ego's lane (right lane of three); lanes 0 / 1 are free
+  speed_profile:
+    type: constant
+    speed_mps: 10.0
+traffic_actors:
+  - start_distance_m: 70.0   # lane 1, 10 m/s, 50 m behind the lead: the ACC settles the ego ≈ 35 m (centre) behind the lead, so this actor ends ≈ 15 m BEHIND the ego (at 85 m it sat 0.4 m ahead, alongside → `unsafe_leader`, first run 11:28)
+    lane: 1
+    speed_profile:
+      type: constant
+      speed_mps: 10.0

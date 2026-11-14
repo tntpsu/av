@@ -2142,6 +2142,12 @@ public class VehicleState
     public float radar_fwd_target_lane_offset_m = 0.0f;
     public int radar_fwd_target_lane_index = -1;  // lead actor's lane index (0 = left); −1 = none / unknown (Phase 1; populated on every candidate since Phase 3)
     public float radar_fwd_target_speed_mps = 0f;  // the candidate actor's road speed, accepted or not (Phase 3, 2026-11-12) — MOBIL's Δv
+    // T-CAP-MULTILANE-HIGHWAY Phase 4 (2026-11-14): the ground-truth per-lane traffic table — nearest same-direction actor ahead / behind the ego per lane
+    // (centre-to-centre arc gap m, road speed m/s; −1 = none); length = lane count. The behaviour layer's MOBIL view; the forward radar stays the ACC's sensor.
+    public float[] gtLaneLeaderGapM = new float[0];
+    public float[] gtLaneLeaderSpeedMps = new float[0];
+    public float[] gtLaneFollowerGapM = new float[0];
+    public float[] gtLaneFollowerSpeedMps = new float[0];
     public float radar_fwd_target_arc_distance_m = 0.0f;
     public float radar_fwd_association_eligible = 0.0f;
     public float radar_fwd_track_active = 0.0f;

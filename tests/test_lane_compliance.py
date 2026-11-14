@@ -26,7 +26,7 @@ LANE_W = 3.6
 DT = 0.035
 
 
-def _write(path: Path, *, n: int = 1400, ct=None, target=None, speed: float = 10.0, sel_lane: int = 1, gap=None) -> Path:
+def _write(path: Path, *, n: int = 1400, ct=None, target=None, speed: float = 10.0, sel_lane: int = 1, gap=None, reason=None, margin=None) -> Path:
     """Two lanes at ±1.8 m; the car's cross-track to the SELECTED lane centre is `ct`; `target` (optional) = control/target_lane_index."""
     rng = np.random.default_rng(0)
     t = np.cumsum(np.full(n, DT) + rng.normal(0.0, 0.004, n)); t -= t[0]
@@ -47,6 +47,10 @@ def _write(path: Path, *, n: int = 1400, ct=None, target=None, speed: float = 10
             f.create_dataset("control/target_lane_index", data=np.asarray(target, dtype=np.int32))
         if gap is not None:
             f.create_dataset("vehicle/radar_fwd_distance_m", data=np.asarray(gap, dtype=np.float32))
+        if reason is not None:
+            f.create_dataset("control/lane_change_reason", data=np.asarray(reason, dtype="S32"))
+        if margin is not None:
+            f.create_dataset("control/lane_change_safety_margin_mps2", data=np.asarray(margin, dtype=np.float32))
     return path
 
 
@@ -187,3 +191,60 @@ class TestGoldens:
         assert isinstance(lane, dict) and lane.get("status") == "ok" and lane.get("scored") is False
         layers = find(summary, "layer_scores") or {}
         assert "LaneCompliance" not in layers and "SpeedCompliance" in layers
+
+
+class TestManoeuvreFramesLeaveTheTimeInTarget:
+    """Phase 4 (2026-11-14, `LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE`): the frames of a SUCCESSFUL change are the sanctioned manoeuvre, not non-compliance.
+    Under the legacy count two 7 s changes in a 70 s run eat 10 % of the eligible time against a 5 % allowance sized for ONE change (the first L2 run
+    with the keep-right return scored LaneCompliance 89.4 with both changes successful)."""
+
+    def _two_changes(self, tmp_path, n=1400, dur=7.0):
+        target = np.ones(n, dtype=int); i1, i2 = 400, 900
+        target[i1:i2] = 0; target[i2:] = 1                                        # 1 → 0 then back 0 → 1
+        ct = _cosine_ramp(n, i1, dur, LANE_W) + _cosine_ramp(n, i2, dur, -LANE_W)
+        return _write(tmp_path / "two.h5", n=n, ct=ct, target=target)
+
+    def test_two_successful_changes_score_100_under_the_switch_and_lose_under_legacy(self, tmp_path, monkeypatch):
+        p = self._two_changes(tmp_path)
+        s = compute_lane_compliance(p); sc = score_lane_compliance(s)
+        assert s["n_changes"] == 2 and s["n_success"] == 2 and s["time_in_target_lane_frac"] > 0.99 and sc["score"] == pytest.approx(100.0), (s["time_in_target_lane_frac"], sc)
+        monkeypatch.setattr(reg, "LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE", "legacy")
+        s0 = compute_lane_compliance(p); sc0 = score_lane_compliance(s0)
+        assert s0["time_in_target_lane_frac"] < 0.95 and sc0["score"] < 95.0                   # the legacy count penalised the second change by construction
+
+    def test_a_failed_change_still_counts_against_the_time_in_target(self, tmp_path):
+        n = 1400; i0 = 600
+        target = np.ones(n, dtype=int); target[i0:] = 0
+        ct = _cosine_ramp(n, i0, 9.0, LANE_W)                                       # 9 s: not in lane within T_MAX → failed
+        s = compute_lane_compliance(_write(tmp_path / "slow.h5", n=n, ct=ct, target=target))
+        assert s["n_failed"] == 1 and s["time_in_target_lane_frac"] < 0.95                    # only SUCCESSFUL manoeuvres leave the fraction
+
+
+class TestJustifiedAbort:
+    """Phase 4 (2026-11-14, `LANE_CHANGE_ABORT_SCORING`): an abort the planner recorded as `aborted_follower` with a negative safety margin is correct
+    behaviour — unpenalised — and the reference's return to the origin lane while the car is still in it is the abort's second half, not a change.
+    Under "legacy" L3 (one justified abort, then a pass and the keep-right return, all correct) scored LaneCompliance 57.2."""
+
+    def _abort_trace(self, tmp_path):
+        n = 1400; i0 = 600; i1 = i0 + 24                                    # commit 1 → 0 at i0, abort 1.2 s later, reference back to 1
+        target = np.ones(n, dtype=int); target[i0:i1] = 0
+        ct = np.zeros(n); ct[i0:i1] = -0.13 * (np.arange(i1 - i0) / (i1 - i0)); ct[i1:i1 + 30] = np.linspace(-0.13, 0.0, 30)   # 0.13 m excursion, back
+        reason = np.array(["no_incentive"] * n, dtype=object); reason[i0] = "committed"; reason[i0 + 1:i1] = "changing"; reason[i1] = "aborted_follower"; reason[i1 + 1:i1 + 60] = "aborting"
+        margin = np.full(n, 2.0); margin[i1] = -0.3
+        return _write(tmp_path / "abort.h5", n=n, ct=ct, target=target, reason=reason, margin=margin)
+
+    def test_justified_abort_is_unpenalised_and_its_return_is_not_a_change(self, tmp_path, monkeypatch):
+        p = self._abort_trace(tmp_path)
+        s = compute_lane_compliance(p); sc = score_lane_compliance(s)
+        assert s["n_changes"] == 1 and s["lane_changes"][0]["outcome"] == "aborted_justified" and s["n_aborted"] == 0 and s["n_aborted_justified"] == 1
+        assert len(s["abort_returns"]) == 1 and s["n_success"] == 0 and sc["score"] == pytest.approx(100.0), sc
+        monkeypatch.setattr(reg, "LANE_CHANGE_ABORT_SCORING", "legacy")
+        s0 = compute_lane_compliance(p); sc0 = score_lane_compliance(s0)
+        assert s0["n_aborted"] == 1 and s0["n_changes"] == 2 and sc0["score"] < 90.0                 # legacy: the abort penalised, the return a second change
+
+    def test_an_abort_without_the_planner_s_safety_reason_is_still_penalised(self, tmp_path):
+        n = 1400; i0 = 600; i1 = i0 + 24
+        target = np.ones(n, dtype=int); target[i0:i1] = 0
+        reason = np.array(["no_incentive"] * n, dtype=object); reason[i0] = "committed"; reason[i0 + 1:i1] = "changing"
+        s = compute_lane_compliance(_write(tmp_path / "abort2.h5", n=n, target=target, reason=reason))
+        assert s["n_aborted"] == 1 and s["n_aborted_justified"] == 0 and score_lane_compliance(s)["score"] < 95.0

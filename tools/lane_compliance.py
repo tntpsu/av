@@ -71,6 +71,13 @@ def _reg():
     return reg
 
 
+def _str_arr(f: h5py.File, key: str, n: int):
+    if key not in f:
+        return None
+    raw = f[key][:n]
+    return np.asarray([x.decode() if isinstance(x, (bytes, np.bytes_)) else str(x) for x in raw])
+
+
 def _arr(f: h5py.File, key: str, n: int) -> Optional[np.ndarray]:
     if key not in f:
         return None
@@ -139,6 +146,8 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
         gap = _arr(f, F_GAP, n)
         scored = target_field in f
         tgt = _arr(f, target_field, n) if scored else None
+        reason = _str_arr(f, "control/lane_change_reason", n)                      # Phase 4 (2026-11-14): the planner's own account of an abort
+        margin = _arr(f, "control/lane_change_safety_margin_mps2", n) if "control/lane_change_safety_margin_mps2" in f else None
         lane_count = int(np.nanmax(_arr(f, F_LANE_COUNT, n))) if F_LANE_COUNT in f else LANE_COUNT_DEFAULT
         lane_width = float(np.nanmedian(_arr(f, F_LANE_WIDTH, n))) if F_LANE_WIDTH in f else lane_width_from_lines(left, right)
     if any(a is None for a in (t, v, sel_idx, ego_idx, sel_off, ct_sel)) or (scored and tgt is None):
@@ -160,6 +169,7 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
     # lane-change events
     changes: List[Dict] = []
     windows: List[tuple] = []
+    abort_returns: List[Dict] = []; return_windows: List[tuple] = []; last_justified_abort = None          # Phase 4 (2026-11-14)
     T_MAX = float(reg.LANE_CHANGE_T_MAX_S); HOLD = float(reg.LANE_CHANGE_HOLD_S)
     idx_changes = np.where(np.diff(target) != 0)[0] + 1
     for i in idx_changes:
@@ -189,11 +199,30 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
             j += 1
         if j_end is None:
             j_end = min(n - 1, int(np.searchsorted(t, t_start + T_MAX)))
+        justified = False
+        if outcome == "aborted" and str(getattr(reg, "LANE_CHANGE_ABORT_SCORING", "legacy")) == "justified_unpenalised" and reason is not None:
+            # Phase 4 (2026-11-14): the planner aborted because its safety term failed mid-change (an accelerating follower / a braking leader) —
+            # correct behaviour, recorded as `aborted_follower` / `aborted_leader` with a negative margin; not a failure of the manoeuvre
+            seg = reason[i:j_end + 1]
+            just_idx = np.where(np.isin(seg, ("aborted_follower", "aborted_leader")))[0]
+            if len(just_idx):
+                k_ = i + int(just_idx[0])
+                justified = (margin is None) or (not np.isfinite(margin[k_])) or (margin[k_] < 0.05)
+        if justified:
+            outcome = "aborted_justified"
+            last_justified_abort = (int(j_end), prev_lane, new_lane)
+        # the reference RETURNING to the origin lane right after a justified abort is the abort's second half, not a change: the car is already in that lane
+        if (last_justified_abort is not None and prev_lane == last_justified_abort[2] and new_lane == last_justified_abort[1]
+                and (t[i] - t[last_justified_abort[0]]) <= T_MAX and in_target[i]):
+            abort_returns.append({"frame": int(i), "t_s": round(t_start - t0, 2)})
+            return_windows.append((int(i), int(min(n - 1, np.searchsorted(t, t[j_end] + 1.0)))))
+            last_justified_abort = None
+            continue
         changes.append({"frame": int(i), "t_s": round(t_start - t0, 2), "from": prev_lane, "to": new_lane, "outcome": outcome,
                         "completion_s": None if not np.isfinite(t_done) else round(t_done, 2)})
         windows.append((int(i), int(min(n - 1, np.searchsorted(t, t[j_end] + 1.0)))))
     in_window = np.zeros(n, dtype=bool)
-    for a, b in windows:
+    for a, b in windows + return_windows:
         in_window[a:b + 1] = True
     # unintended crossings: runs ≥ CROSSING_MIN_FRAMES outside the target lane, target unchanged, outside manoeuvre windows,
     # after the car has been in lane once
@@ -224,20 +253,33 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
         else:
             i += 1
     # rates over manoeuvre windows
-    rates = [lateral_rates(t[a:b + 1], ct_target[a:b + 1]) for a, b in windows if b - a >= 8]
+    # the comfort term is the CAR's lateral acceleration: differentiate its road-frame offset (continuous), not the cross-track to the target lane, which
+    # jumps a lane width when the target reverts inside an abort's window (2026-11-14: a justified abort read 72 m/s² and lost the 30-point comfort cap)
+    car_off = ct_sel + sel_off
+    rates = [lateral_rates(t[a:b + 1], car_off[a:b + 1]) for a, b in windows if b - a >= 8]
     accs = [r["accel_p95"] for r in rates if np.isfinite(r["accel_p95"])]
     jerks = [r["jerk_p95"] for r in rates if np.isfinite(r["jerk_p95"])]
     accel_p95 = float(max(accs)) if accs else float("nan")
     jerk_p95 = float(max(jerks)) if jerks else float("nan")
     gaps = [np.nanmin(gap[a:b + 1]) for a, b in windows if gap is not None and np.isfinite(gap[a:b + 1]).any()]
     min_gap = float(min(gaps)) if gaps else float("nan")
-    tit = float(np.mean(in_target[eligible]))
+    # 2026-11-14 (Phase 4): the manoeuvre frames of a SUCCESSFUL change (commit → in lane and held) are excluded from the time-in-target fraction when the
+    # registry says so — they are the sanctioned change, not non-compliance (a second change per run, the keep-right return, failed the layer under "legacy").
+    _tit_mask = eligible.copy()
+    if str(getattr(reg, "LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE", "legacy")) == "successful_changes":
+        for c, (a, b) in zip(changes, windows):
+            if c["outcome"] in ("success", "aborted_justified"):
+                _tit_mask[a:b + 1] = False
+        for (a, b) in return_windows:                                       # the returns of justified aborts
+            _tit_mask[a:b + 1] = False
+    tit = float(np.mean(in_target[_tit_mask])) if _tit_mask.any() else float(np.mean(in_target[eligible]))
     return {
         "status": "ok", "scored": scored, "target_source": target_source, "lane_count": lane_count, "lane_width_m": lane_width,
         "in_band_m": in_band, "n_eligible": n_el, "eligible_pct": 100.0 * n_el / n,
         "time_in_target_lane_frac": tit, "ct_target_abs_p95_m": float(np.percentile(np.abs(ct_target[eligible]), 95)),
         "lane_changes": changes, "n_changes": len(changes),
         "n_success": sum(c["outcome"] == "success" for c in changes),
+        "n_aborted_justified": sum(c["outcome"] == "aborted_justified" for c in changes), "abort_returns": abort_returns,
         "n_failed": sum(c["outcome"] in ("failed", "superseded") for c in changes),
         "n_aborted": sum(c["outcome"] == "aborted" for c in changes),
         "unintended_crossings": crossings, "n_unintended_crossings": len(crossings),
@@ -270,7 +312,7 @@ def score_lane_compliance(s: Optional[Dict]) -> Optional[Dict]:
         {"name": "Time in target lane", "value": pen_tit, "limit": f">={reg.LANE_TIME_IN_TARGET_FREE_FRAC:.2f} of eligible time",
          "observed": f"{tit_pct:.1f}% ({s['n_eligible']} eligible frames; |ct| p95 {s['ct_target_abs_p95_m']:.2f} m)"},
         {"name": "Lane changes failed / aborted", "value": pen_chg, "limit": "0",
-         "observed": f"{s['n_success']} success / {s['n_failed']} failed / {s['n_aborted']} aborted of {s['n_changes']}"},
+         "observed": f"{s['n_success']} success / {s['n_failed']} failed / {s['n_aborted']} aborted of {s['n_changes']}" + (f" (+ {s['n_aborted_justified']} justified abort(s), unpenalised)" if s.get("n_aborted_justified") else "")},
         {"name": "Lateral accel P95 during lane changes", "value": pen_acc, "limit": f"<={reg.LANE_CHANGE_LATERAL_ACCEL_P95_MAX:.1f} m/s² (10 Hz grid)",
          "observed": (f"{acc:.2f} m/s² (jerk {jerk:.1f} m/s³ report-only — needs an IMU-grade lateral signal, Phase 1)" if np.isfinite(acc) else "n/a (no manoeuvre)")},
         {"name": "Unintended lane crossings", "value": pen_cross, "limit": "0", "observed": f"{s['n_unintended_crossings']}"},

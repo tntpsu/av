@@ -1,0 +1,5 @@
+# Kill-switch arm (Phase 4, 2026-11-14): the planner reads the Phase-3 single forward-radar candidate instead of Unity's GT per-lane traffic table —
+# no follower is ever observed, so MOBIL's safety term is vacuously satisfied (the state of every gate before 2026-11-14).
+behavior:
+  lane_change:
+    traffic_source: radar_candidate

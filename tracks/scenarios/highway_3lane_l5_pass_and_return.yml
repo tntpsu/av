@@ -1,0 +1,78 @@
+# L5 — Pass and return right (highway_3lane, T-CAP-MULTILANE-HIGHWAY Phase 4, 2026-11-14)
+# L2's layout exactly (a 10 m/s lead 120 m ahead in the ego's lane 2, ego free-flow 15 m/s). With the keep-right bias (behavior.lane_change.keep_right_bias_mps2
+# 0.5, Treiber's asymmetric MOBIL) the car changes 2 → 1 to pass (L2's change), and once the passed lead is far enough behind in lane 2 for the safety term
+# (it becomes the new follower: IDM at 10 m/s behind a 15 m/s ego) the incentive toward the right-most lane (0 + 0.5 > Δa_th 0.3) commits the return 1 → 2
+# after min_dwell_s. The bias is bounded, not tuned: a slow right-lane lead is never re-joined (−1.5 + 0.5 < 0.3).
+# Expected:
+# - exactly two lane changes in opposite directions: 2 → 1 (pass) then 1 → 2 (return), both `success`; the return ≥ min_dwell_s after the first completes
+# - car lateral accel p95 ≤ 0.95 m/s² on both manoeuvres (10 Hz grid), peak path error ≤ 0.13 m, SI 100, LaneCompliance ≥ 95, 0 collisions
+# - the return commits only once the lane-2 follower (the passed lead) is safe: control/lane_change_reason never reads `unsafe_follower` AFTER a `committed`
+#   for the return, and the recorded follower gap (vehicle/lane_traffic_follower_gap_m[2]) at the return's commit ≥ the IDM safe gap
+# - lint 0 FAIL; every layer ≥ 95 except Perception (report-only on multi-lane roads)
+# Launch: ./start_av_stack.sh --skip-unity-build-if-clean --config config/acc_highway.yaml --track-yaml tracks/scenarios/highway_3lane_l5_pass_and_return.yml --duration 90
+name: highway_3lane
+road_width: 10.8
+lanes: 3
+lane_width_m: 3.6
+ego_lane: 2
+lane_change_permitted: true
+lane_line_width: 0.2
+sample_spacing: 1.0
+loop: true
+start_distance: 10.0
+speed_limit_mph: 65.0
+segments:
+  - type: straight
+    length: 550
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: right
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 550
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+
+lead_vehicle:
+  enabled: true
+  start_distance_m: 120.0   # far enough that the ego reaches cruise (15 m/s) before the IDM interaction with the 10 m/s lead grows — the first gate run (30 m)
+                            # committed at 9.3 s, inside the LaneCompliance scorer's 10 s start-up exclusion; at 120 m MOBIL decides at ~16–18 s while closing at 5 m/s
+  lane: 2            # the ego's lane (right lane of three); lanes 0 / 1 are free
+  speed_profile:
+    type: constant
+    speed_mps: 10.0

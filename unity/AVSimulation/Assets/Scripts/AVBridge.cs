@@ -116,6 +116,12 @@ public class AVBridge : MonoBehaviour
     [Header("Forward Radar (Step 5 ACC)")]
     [Tooltip("Lead vehicle spawned from track YAML lead_vehicle: block. Null = no lead vehicle.")]
     public LeadVehicle leadVehicle;
+    // T-CAP-MULTILANE-HIGHWAY Phase 4 (2026-11-14): every traffic actor (`lead_vehicle:` = actor 0 + the `traffic_actors:` list). `leadVehicle` is the
+    // forward radar's CANDIDATE, chosen per frame among them (nearest ahead in the ego's physical or target lane; the one actor on a single-actor track).
+    public List<LeadVehicle> trafficActors = new List<LeadVehicle>();
+    private float trackTotalLengthM = 0f;
+    private int lastAppliedTargetLaneIndex = -1;   // Phase 4: the planner's target lane as last applied (its change = the ego's commit)
+    private bool trackIsLoop = true;
     [Tooltip("SphereCast sphere radius (m). Controls detection cone width at distance.")]
     public float radarSphereRadius = 0.8f;
     [Tooltip("Maximum radar detection range (m). Long-range FRW radar typical " +
@@ -891,11 +897,11 @@ private float? lastCarT = null;
         // With the parking brake (CarController.parkingBrakeHeld), ego stays at its spawn
         // position (Z≈10m) until this same moment — giving a known 20m initial gap.
         // radarMaxRangeM=150m ensures detection is maintained while IDM closes the gap.
-        if (!leadMovementStarted && leadVehicle != null && driveStartTime >= 0f)
+        if (!leadMovementStarted && trafficActors.Count > 0 && driveStartTime >= 0f)
         {
             leadMovementStarted = true;
-            leadVehicle.StartMovement();
-            Debug.Log($"AVBridge: Lead vehicle movement started at driveStartTime={driveStartTime:F2} s.");
+            foreach (LeadVehicle a in trafficActors) if (a != null) a.StartMovement();   // Phase 4: every actor
+            Debug.Log($"AVBridge: {trafficActors.Count} traffic actor(s) started at driveStartTime={driveStartTime:F2} s.");
         }
 
         // Detect main-thread hitches (Update gaps) even if FixedUpdate doesn't log them.
@@ -1567,8 +1573,10 @@ private float? lastCarT = null;
             }
             currentState.roadGrade = groundTruthReporter.GetGradeAtT(carT);
 
-            // Forward radar — Step 5 ACC SphereCast + Doppler model
+            // Forward radar — Step 5 ACC SphereCast + Doppler model (Phase 4: the candidate is chosen among N actors each frame)
+            leadVehicle = SelectForwardRadarCandidate();
             ComputeForwardRadar(currentState);
+            PopulateLaneTrafficTable(currentState);
 
             // Debug: Log ground truth values
             if (showDebugInfo && Time.frameCount % 30 == 0)
@@ -2302,6 +2310,24 @@ private float? lastCarT = null;
                     // T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the planner's target lane drives the selected lane (GT fields + radar association).
                     if (command.target_lane_index >= 0 && groundTruthReporter != null)
                     {
+                        // Phase 4 (2026-11-14): a traffic actor with the accel_on_ego_commit profile in the NEW target lane reacts to the ego's commit (scenario L3)
+                        if (command.target_lane_index != lastAppliedTargetLaneIndex)
+                        {
+                            if (lastAppliedTargetLaneIndex >= 0)
+                            {
+                                foreach (LeadVehicle a in trafficActors)
+                                {
+                                    TrackWaypointFollower af = a != null ? a.GetComponent<TrackWaypointFollower>() : null;
+                                    SpeedProfiler ap = a != null ? a.GetComponent<SpeedProfiler>() : null;
+                                    if (af != null && ap != null && af.laneIndex == command.target_lane_index && ap.profileType == "accel_on_ego_commit")
+                                    {
+                                        ap.TriggerEgoCommit();
+                                        Debug.Log($"AVBridge: ego committed to lane {command.target_lane_index} — traffic actor in that lane triggered (accel_on_ego_commit).");
+                                    }
+                                }
+                            }
+                            lastAppliedTargetLaneIndex = command.target_lane_index;
+                        }
                         groundTruthReporter.SetSelectedLane(command.target_lane_index);
                     }
                     
@@ -2665,9 +2691,16 @@ private float? lastCarT = null;
         }
 
         TrackConfig trackCfg = rg.ActiveTrackConfig;
-        if (trackCfg == null || !trackCfg.leadVehicle.enabled)
+        if (trackCfg == null)
+            return;
+        List<LeadVehicleConfig> actorCfgs = new List<LeadVehicleConfig>();
+        if (trackCfg.leadVehicle != null && trackCfg.leadVehicle.enabled)
+            actorCfgs.Add(trackCfg.leadVehicle);
+        foreach (LeadVehicleConfig ac in trackCfg.trafficActors)
+            if (ac != null && ac.enabled) actorCfgs.Add(ac);
+        if (actorCfgs.Count == 0)
         {
-            if (showDebugInfo) Debug.Log("AVBridge: lead_vehicle.enabled = false — skipping spawn.");
+            if (showDebugInfo) Debug.Log("AVBridge: no traffic actor enabled — skipping spawn.");
             return;
         }
 
@@ -2682,23 +2715,105 @@ private float? lastCarT = null;
             return;
         }
 
-        // Create the lead vehicle GameObject with required components.
-        GameObject lvGO = new GameObject("LeadVehicle");
-        // RequireComponent ensures TrackWaypointFollower and SpeedProfiler are added
-        // when LeadVehicle is added.  We add them explicitly here for clarity.
-        lvGO.AddComponent<SpeedProfiler>();
-        lvGO.AddComponent<TrackWaypointFollower>();
-        LeadVehicle lv = lvGO.AddComponent<LeadVehicle>();
+        trackTotalLengthM = distances != null && distances.Count > 0 ? distances[distances.Count - 1] : 0f;
+        trackIsLoop = loop;
+        trafficActors.Clear();
+        for (int i = 0; i < actorCfgs.Count; i++)
+        {
+            LeadVehicleConfig cfg = actorCfgs[i];
+            // Create the actor GameObject with required components (RequireComponent would add TrackWaypointFollower and SpeedProfiler; explicit for clarity).
+            GameObject lvGO = new GameObject(i == 0 ? "LeadVehicle" : $"TrafficActor{i}");
+            lvGO.AddComponent<SpeedProfiler>();
+            lvGO.AddComponent<TrackWaypointFollower>();
+            LeadVehicle lv = lvGO.AddComponent<LeadVehicle>();
+            lv.Initialise(cfg, waypoints, distances, loop);
+            trafficActors.Add(lv);
+            if (showDebugInfo)
+                Debug.Log($"AVBridge: traffic actor {i} spawned — profile={cfg.speedProfileType}, speed={cfg.speedMps:F1} m/s, " +
+                          $"start={cfg.startDistanceM:F0} m, lane={cfg.laneIndex}, direction={cfg.travelDirection}.");
+        }
+        leadVehicle = trafficActors[0];
+    }
 
-        lv.Initialise(trackCfg.leadVehicle, waypoints, distances, loop);
+    /// <summary>Arc distance of an actor relative to the ego along the track (+ ahead), wrapped to (−L/2, L/2] on a loop (Phase 4).</summary>
+    private bool TryActorArcDelta(LeadVehicle actor, Transform carTx, Vector3 egoForward, out float arcDelta, out float actorLateralOffset)
+    {
+        arcDelta = 0f; actorLateralOffset = 0f;
+        if (actor == null || groundTruthReporter == null) return false;
+        float h1, h2, h3, egoOff, egoArc, a1, a2, a3, actArc;
+        if (!groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(carTx.position, egoForward, out h1, out h2, out h3, out egoOff, out egoArc)) return false;
+        if (!groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(actor.transform.position, actor.transform.forward.normalized, out a1, out a2, out a3, out actorLateralOffset, out actArc)) return false;
+        arcDelta = actArc - egoArc;
+        if (trackIsLoop && trackTotalLengthM > 1f)
+        {
+            while (arcDelta > trackTotalLengthM * 0.5f) arcDelta -= trackTotalLengthM;
+            while (arcDelta <= -trackTotalLengthM * 0.5f) arcDelta += trackTotalLengthM;
+        }
+        return true;
+    }
 
-        leadVehicle = lv;
+    private int ActorLaneIndex(LeadVehicle actor, float lateralOffset)
+    {
+        TrackWaypointFollower f = actor != null ? actor.GetComponent<TrackWaypointFollower>() : null;
+        if (f != null && f.laneIndex >= 0) return f.laneIndex;
+        if (groundTruthReporter == null) return -1;
+        int n = Mathf.Max(1, groundTruthReporter.GetLaneCount()); float w = Mathf.Max(0.1f, groundTruthReporter.GetLaneWidthMeters());
+        return Mathf.Clamp(Mathf.RoundToInt(lateralOffset / w + (n - 1) * 0.5f), 0, n - 1);
+    }
 
-        if (showDebugInfo)
-            Debug.Log($"AVBridge: Lead vehicle spawned — profile={trackCfg.leadVehicle.speedProfileType}, " +
-                      $"speed={trackCfg.leadVehicle.speedMps:F1} m/s, " +
-                      $"start={trackCfg.leadVehicle.startDistanceM:F0} m ahead, " +
-                      $"direction={trackCfg.leadVehicle.travelDirection}.");
+    /// <summary>Phase 4 (2026-11-14): the forward radar's candidate among N actors — a collided actor first, else the nearest ahead in the ego's physical
+    /// or target lane, else the nearest ahead anywhere (a single-actor track reproduces the pre-Phase-4 behaviour: that actor, whatever its lane).</summary>
+    private LeadVehicle SelectForwardRadarCandidate()
+    {
+        if (trafficActors.Count <= 1 || carController == null || groundTruthReporter == null)
+            return trafficActors.Count > 0 ? trafficActors[0] : leadVehicle;
+        foreach (LeadVehicle a in trafficActors)
+            if (a != null && a.CollisionDetected) return a;
+        Transform carTx = carController.transform; Vector3 fwd = carTx.forward;
+        int egoLane = groundTruthReporter.GetSelectedLaneIndex();
+        int physLane = -1;
+        float h1, h2, h3, egoOff, egoArc;
+        if (groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(carTx.position, fwd, out h1, out h2, out h3, out egoOff, out egoArc))
+        {
+            int n = Mathf.Max(1, groundTruthReporter.GetLaneCount()); float w = Mathf.Max(0.1f, groundTruthReporter.GetLaneWidthMeters());
+            physLane = Mathf.Clamp(Mathf.RoundToInt(egoOff / w + (n - 1) * 0.5f), 0, n - 1);
+        }
+        LeadVehicle bestLane = null, bestAny = null; float dLane = float.MaxValue, dAny = float.MaxValue;
+        foreach (LeadVehicle a in trafficActors)
+        {
+            float d, off;
+            if (a == null || !TryActorArcDelta(a, carTx, fwd, out d, out off) || d <= 0f) continue;
+            int lane = ActorLaneIndex(a, off);
+            if (d < dAny) { dAny = d; bestAny = a; }
+            if ((lane == egoLane || lane == physLane) && d < dLane) { dLane = d; bestLane = a; }
+        }
+        return bestLane != null ? bestLane : (bestAny != null ? bestAny : trafficActors[0]);
+    }
+
+    /// <summary>Phase 4 (2026-11-14): the ground-truth per-lane traffic table — for each lane the nearest same-direction actor ahead and behind the ego
+    /// (centre-to-centre arc gap, road speed; −1 = none). The behaviour layer's MOBIL view (`behavior.lane_change.traffic_source: gt_lane_table`).</summary>
+    private void PopulateLaneTrafficTable(VehicleState state)
+    {
+        int n = groundTruthReporter != null ? Mathf.Max(1, groundTruthReporter.GetLaneCount()) : 1;
+        float[] lg = new float[n], ls = new float[n], fg = new float[n], fs = new float[n];
+        for (int i = 0; i < n; i++) { lg[i] = -1f; ls[i] = -1f; fg[i] = -1f; fs[i] = -1f; }
+        if (carController != null && groundTruthReporter != null)
+        {
+            Transform carTx = carController.transform; Vector3 fwd = carTx.forward;
+            foreach (LeadVehicle a in trafficActors)
+            {
+                if (a == null) continue;
+                TrackWaypointFollower f = a.GetComponent<TrackWaypointFollower>();
+                if (f == null || f.travelDirectionSign < 0) continue;          // opposite-direction actors are not lane-change traffic on a one-way road
+                float d, off;
+                if (!TryActorArcDelta(a, carTx, fwd, out d, out off)) continue;
+                int lane = ActorLaneIndex(a, off);
+                if (lane < 0 || lane >= n) continue;
+                if (d >= 0f) { if (lg[lane] < 0f || d < lg[lane]) { lg[lane] = d; ls[lane] = f.CurrentSpeed; } }
+                else { float g = -d; if (fg[lane] < 0f || g < fg[lane]) { fg[lane] = g; fs[lane] = f.CurrentSpeed; } }
+            }
+        }
+        state.gtLaneLeaderGapM = lg; state.gtLaneLeaderSpeedMps = ls; state.gtLaneFollowerGapM = fg; state.gtLaneFollowerSpeedMps = fs;
     }
 
     private static float HeadingDegFromDirection(Vector3 dir)

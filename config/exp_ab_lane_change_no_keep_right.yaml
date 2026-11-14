@@ -1,0 +1,4 @@
+# Kill-switch arm (Phase 4, 2026-11-14): symmetric MOBIL — no keep-right bias; the car never returns to the right lane into free road after a pass.
+behavior:
+  lane_change:
+    keep_right_bias_mps2: 0.0

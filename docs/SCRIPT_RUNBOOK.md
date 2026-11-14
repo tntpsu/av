@@ -507,6 +507,16 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
 - `python3 tools/gt_path_curvature_replay.py tracks/hill_highway.yml` (per-boundary extremes) · `--identity tracks/*.yml` (max |Δκ| per track).
 - Pinned by `tests/test_gt_path_curvature_formula.py`; the lint `gt_curvature_vs_map` reads the recorded arm `vehicle/path_curvature_horizontal_projection`.
 
+- **Lint check added 2026-11-14 (T-CAP-MULTILANE-HIGHWAY Phase 4; 29 checks): `lane_traffic_vs_radar`** — on frames where the forward radar holds an accepted lead,
+  the ground-truth lane-traffic table's leader in the radar's lane (`vehicle/lane_traffic_leader_gap_m` − 4.43) must match the radar's gap within 2 m and its speed
+  within 1 m/s (WARN above 5 % of frames; SKIP without the table — a pre-rebuild player — or without an accepted lead). The radar's lane index is −1 on every
+  player; the lint derives it from `vehicle/radar_fwd_target_lane_offset_m`. PhilViz issue `lane_traffic_radar_disagree`, pattern `lane_traffic_table_vs_radar`,
+  flag `lane_traffic_disagree`. Same day: `lane_change_decision_contract`'s duration rule = the planner's in-lane time (0.58·T ≤ max_duration_s), the budget
+  rule tolerates 0.05 m/s²; scorer switch `LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE` (successful changes leave the time-in-target fraction; PhilViz parity carries it).
+  Scenarios `highway_3lane_l3_abort_accelerating_follower` / `_l4_stay_when_unsafe` / `_l5_pass_and_return` (`.claude/docs/scenario_registry.md`).
+  Scorer (same day): `LANE_CHANGE_ABORT_SCORING: justified_unpenalised` (an abort recorded as `aborted_follower` / `aborted_leader` is unpenalised and its return to the
+  origin lane is not a change), the comfort term differentiates the car's road-frame offset (not the cross-track to the target lane, which jumps at an abort's revert);
+  `tracking_overhead` reports recording-relative time and skips windows < 2 s.
 - **Lane-change tracking overhead measured per change (2026-11-13 evening, T-LANE-CHANGE-OVERHEAD-REIDENTIFY):** `tools/lane_change_analysis.tracking_overhead(f)` —
   over the `changing` frames, car lateral-accel p95 (`vehicle/road_frame_lateral_offset`) vs the commanded path's (offset − `control/lane_reference_cross_track_m`),
   both on `lane_compliance.lateral_rates`' 10 Hz grid → ρ_measured = car/path − 1 against the planner's `tracking_overhead_ratio` and a_rem = 5.7735·w/T²·(1 + ρ).

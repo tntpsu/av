@@ -4428,6 +4428,21 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                             "fields": {"kappa_gt_min": float(_w["kmin"]), "kappa_gt_max": float(_w["kmax"]), "odo_m": _w.get("odo"), "player": "horizontal" if _gw.get("horizontal") else "legacy_3d"},
                             "root_cause": "gt_path_curvature_3d_formula" if not _gw.get("horizontal") else "gt_path_curvature_writer_regressed",
                         })
+                    # 2026-11-14 (Phase 4): the GT lane-traffic table vs the radar's accepted lead.
+                    try:
+                        from backend.invariant_lint import lane_traffic_vs_radar as _ltvr, LANE_TRAFFIC_BAD_FRAC as _lt_bad
+                    except ImportError:  # pragma: no cover
+                        from tools.debug_visualizer.backend.invariant_lint import lane_traffic_vs_radar as _ltvr, LANE_TRAFFIC_BAD_FRAC as _lt_bad  # type: ignore
+                    _lt = _ltvr(f)
+                    if _lt.get("available") and _lt.get("frames") and _lt.get("bad_frac", 0.0) > _lt_bad:
+                        issues.append({
+                            "frame": int(_lt["frames"][0]), "end_frame": int(_lt["frames"][-1]), "type": "lane_traffic_radar_disagree", "severity": "medium",
+                            "description": (f"The ground-truth lane-traffic table and the forward radar disagree about the accepted lead on {100 * _lt['bad_frac']:.0f} % of lead frames "
+                                            f"(worst gap diff {_lt['worst_gap_diff_m']:.1f} m, speed diff {_lt['worst_speed_diff_mps']:.1f} m/s): the planner (table) and the ACC (radar) see "
+                                            f"different traffic — a lane-index / offset / arc-wrap defect in one writer. T-CAP-MULTILANE-HIGHWAY Phase 4."),
+                            "fields": {"bad_frac": float(_lt["bad_frac"]), "worst_gap_diff_m": float(_lt["worst_gap_diff_m"]), "worst_speed_diff_mps": float(_lt["worst_speed_diff_mps"])},
+                            "root_cause": "lane_traffic_table_vs_radar_writer",
+                        })
                     # 2026-11-13 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY): the car's lateral accel vs the budget the path was sized for.
                     try:
                         from tools.lane_change_analysis import tracking_overhead as _lcto

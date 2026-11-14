@@ -101,11 +101,32 @@ class LaneTraffic:
         tr.add(lane_idx, gap, float(speed), ahead=(arc >= 0.0))
         return tr
 
+    @staticmethod
+    def from_gt_lane_table(vsd: Mapping[str, Any], *, range_offset_m: float) -> "LaneTraffic":
+        """Phase 4 (2026-11-14): Unity's ground-truth per-lane traffic table — `gtLaneLeaderGapM[lane]` / `gtLaneFollowerGapM[lane]` (centre-to-centre
+        arc gaps, −1 = none) and the matching speeds — the view MOBIL is defined on (a leader AND a follower per lane). Gaps are converted to bumper
+        gaps with `range_offset_m` (the radar convention), clipped at 0."""
+        tr = LaneTraffic()
+        def _row(key):
+            try:
+                return [float(x) for x in (vsd.get(key) or [])]
+            except (TypeError, ValueError):
+                return []
+        lg, ls, fg, fs = _row("gtLaneLeaderGapM"), _row("gtLaneLeaderSpeedMps"), _row("gtLaneFollowerGapM"), _row("gtLaneFollowerSpeedMps")
+        for lane in range(len(lg)):
+            if lg[lane] >= 0.0 and lane < len(ls):
+                tr.add(lane, max(0.0, lg[lane] - float(range_offset_m)), ls[lane], ahead=True)
+            if lane < len(fg) and fg[lane] >= 0.0 and lane < len(fs):
+                tr.add(lane, max(0.0, fg[lane] - float(range_offset_m)), fs[lane], ahead=False)
+        return tr
+
 
 @dataclass
 class LaneChangeConfig:
     enabled: bool = False
     politeness: float = 0.3
+    keep_right_bias_mps2: float = 0.0        # Phase 4 (2026-11-14): Treiber's asymmetric MOBIL — added to the incentive toward the right-most lane, subtracted toward the left; 0 = symmetric
+    traffic_source: str = "gt_lane_table"    # gt_lane_table (Unity's per-lane table, Phase 4) | radar_candidate (the Phase 3 single forward candidate)
     incentive_threshold_mps2: float = 0.3
     confirm_s: float = 1.0
     min_dwell_s: float = 5.0
@@ -128,6 +149,8 @@ class LaneChangeConfig:
         return cls(
             enabled=bool(lc.get("enabled", False)),
             politeness=float(lc.get("politeness", 0.3)),
+            keep_right_bias_mps2=float(lc.get("keep_right_bias_mps2", 0.0) or 0.0),
+            traffic_source=str(lc.get("traffic_source", "gt_lane_table") or "gt_lane_table"),
             incentive_threshold_mps2=float(lc.get("incentive_threshold_mps2", 0.3)),
             confirm_s=float(lc.get("confirm_s", 1.0)),
             min_dwell_s=float(lc.get("min_dwell_s", 5.0)),
@@ -224,6 +247,11 @@ def mobil_terms(cfg: LaneChangeConfig, v: float, v0: float, from_lane: int, to_l
     d_n = a_n_after - a_n
     d_o = a_o_after - a_o
     incentive = d_ego + cfg.politeness * (d_n + d_o)
+    # Phase 4 (2026-11-14): the asymmetric (keep-right) form — Treiber & Kesting's Δa_bias favours the right-most lane (index N−1): + toward the right,
+    # − toward the left. Bounded by physics, not tuned: it must exceed Δa_th for a free-lane return and stay below the pass incentive (+1.5 at 15 vs 10 m/s)
+    # so a slow right-lane lead is never re-joined (−1.5 + bias < Δa_th). 0 = the symmetric Phase-3 form.
+    if cfg.keep_right_bias_mps2 != 0.0:
+        incentive += cfg.keep_right_bias_mps2 if int(to_lane) > int(from_lane) else -cfg.keep_right_bias_mps2
     safe, why = True, ""
     if fol_n is not None and a_n_after < -cfg.b_safe_mps2:
         safe, why = False, "unsafe_follower"

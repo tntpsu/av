@@ -176,6 +176,9 @@ def _harness_cfg(overlay: str = "config/acc_highway.yaml", behavior_overrides: O
     cfg["trajectory"]["mpc"]["mpc_actuator_model_enabled"] = True
     cfg["trajectory"]["mpc"]["mpc_actuator_speed_gate_mps"] = 0.0
     cfg.setdefault("behavior", {}).setdefault("lane_change", {})
+    # Phase 4 (2026-11-14): the harness L2 is the PASS. The production keep-right bias (0.5) would add the return (scenario L5) inside every 40–45 s L2
+    # run and move every "exactly one change" pin; the harness therefore runs SYMMETRIC MOBIL unless a test passes `keep_right_bias_mps2` explicitly.
+    cfg["behavior"]["lane_change"]["keep_right_bias_mps2"] = 0.0
     cfg["behavior"]["lane_change"].update(behavior_overrides or {})
     return cfg
 

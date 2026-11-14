@@ -9,6 +9,8 @@ using UnityEngine;
 ///   hard_brake  — holds speedMps until brakeAtTimeS, then decelerates at 3 m/s²
 ///                 until brakeToSpeedMps, then holds
 ///   accel_away  — starts at speedMps, ramps up at 1.5 m/s² until stopGoTopSpeedMps
+///   accel_at_time — holds speedMps until accelAtTimeS, then accelerates at accelMps2 toward accelToSpeedMps (Phase 4)
+///   accel_on_ego_commit — holds speedMps until the ego's target lane switches to this actor's lane, then (+ accelDelayS) accelerates (Phase 4, L3)
 ///   stop_go     — sinusoidal oscillation between 0 and stopGoTopSpeedMps over
 ///                 stopGoPeriodS seconds (smooth stop-and-go)
 /// </summary>
@@ -21,6 +23,11 @@ public class SpeedProfiler : MonoBehaviour
     public float  brakeToSpeedMps  = 5.0f;
     public float  stopGoPeriodS    = 10.0f;
     public float  stopGoTopSpeedMps = 20.0f;
+    public float  accelAtTimeS      = 0.0f;    // accel_at_time (Phase 4, 2026-11-14)
+    public float  accelMps2         = 1.5f;
+    public float  accelToSpeedMps   = 25.0f;
+    public float  accelDelayS       = 0.5f;    // accel_on_ego_commit (Phase 4): delay after the trigger
+    private float _triggerElapsed   = -1.0f;   // accel_on_ego_commit: _elapsed at the ego's commit; < 0 = not yet
 
     // ── Runtime ──────────────────────────────────────────────────────────────
     private float _elapsed     = 0.0f;
@@ -37,9 +44,22 @@ public class SpeedProfiler : MonoBehaviour
         brakeToSpeedMps    = cfg.brakeToSpeedMps;
         stopGoPeriodS      = Mathf.Max(0.5f, cfg.stopGoPeriodS);
         stopGoTopSpeedMps  = cfg.stopGoTopSpeedMps;
+        accelAtTimeS       = cfg.accelAtTimeS;
+        accelMps2          = Mathf.Max(0.0f, cfg.accelMps2);
+        accelToSpeedMps    = cfg.accelToSpeedMps;
+        accelDelayS        = Mathf.Max(0.0f, cfg.accelDelayS);
+        _triggerElapsed    = -1.0f;
         _elapsed           = 0.0f;
         _currentSpeed      = speedMps;
     }
+
+    /// <summary>Phase 4: the ego committed a change INTO this actor's lane — start the accel_on_ego_commit clock (first trigger only).</summary>
+    public void TriggerEgoCommit()
+    {
+        if (_triggerElapsed < 0.0f) _triggerElapsed = _elapsed;
+    }
+
+    public bool EgoCommitTriggered => _triggerElapsed >= 0.0f;
 
     public float GetSpeed(float dt)
     {
@@ -71,6 +91,18 @@ public class SpeedProfiler : MonoBehaviour
                     stopGoTopSpeedMps,
                     AccelAwayAccelMps2 * dt
                 );
+                break;
+            case "accel_at_time":   // Phase 4 (2026-11-14): hold speedMps, then from accelAtTimeS accelerate at accelMps2 toward accelToSpeedMps (the L3 follower)
+                if (_elapsed < accelAtTimeS)
+                    _currentSpeed = speedMps;
+                else
+                    _currentSpeed = Mathf.MoveTowards(_currentSpeed, accelToSpeedMps, accelMps2 * dt);
+                break;
+            case "accel_on_ego_commit":   // Phase 4 (2026-11-14): hold speedMps until the ego's target lane switches to this actor's lane (AVBridge.TriggerEgoCommit) + accelDelayS, then accelerate
+                if (_triggerElapsed < 0.0f || _elapsed < _triggerElapsed + accelDelayS)
+                    _currentSpeed = speedMps;
+                else
+                    _currentSpeed = Mathf.MoveTowards(_currentSpeed, accelToSpeedMps, accelMps2 * dt);
                 break;
 
             case "stop_go":

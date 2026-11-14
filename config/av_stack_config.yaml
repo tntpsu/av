@@ -1541,6 +1541,15 @@ behavior:
     # At 0.35: path 0.73 m/s², T 5.34 s / 80 m at 15 m/s (was 5.57 s / 84 m); predicted car accel p95 on the worst recorded run 0.91 ≤ the 0.95 gate.
     # Kill-switches: config/exp_ab_lane_change_overhead_ratio_0_47.yaml (the 12:30 value), exp_ab_lane_change_overhead_ratio_0.yaml (perfect tracking assumed).
     tracking_overhead_ratio: 0.35
+    # T-CAP-MULTILANE-HIGHWAY Phase 4 (2026-11-14, lane change IN TRAFFIC): the planner's traffic view is Unity's ground-truth per-lane table
+    # (nearest same-direction actor ahead AND behind the ego per lane — MOBIL's safety term can see a follower for the first time; the forward radar stays
+    # the ACC's sensor, lint `lane_traffic_vs_radar` holds the two to the same object). `radar_candidate` = the Phase-3 single forward candidate (kill-switch
+    # overlay config/exp_ab_lane_change_traffic_radar.yaml). A player before the 2026-11-14 rebuild sends no table → the radar view regardless.
+    traffic_source: gt_lane_table
+    # Keep-right bias (Treiber & Kesting's asymmetric MOBIL, Δa_bias): + toward the right-most lane, − toward the left. Bounded, not tuned: > Δa_th 0.3 for a
+    # return into a FREE right lane after a pass (L5), < the pass incentive +1.5 (15 vs a 10 m/s lead) so the car never re-joins a slow right-lane lead
+    # (−1.5 + 0.5 < 0.3). 0.0 = symmetric (overlay config/exp_ab_lane_change_no_keep_right.yaml).
+    keep_right_bias_mps2: 0.5
 
 # ── Experiments (never on in production; overlays config/exp_*.yaml switch them on) ─────────────────
 experiment:

@@ -7,7 +7,9 @@
 # (Unity accepts a lead in the current OR the target lane during a change) and releases to free flow after.
 # Expected:
 # - exactly one lane change, 2 → 1, outcome `success` (in the target lane within 6 s and held 2 s)
-# - no further change (lane 1 is the target for the rest of the run; cooldown then no incentive)
+# - no further change within the first ~30 s (cooldown, then no incentive while the passed lead is still beside / just behind); since 2026-11-14 the keep-right
+#   bias (Phase 4) returns the car to lane 2 once the passed lead is a safe follower — that return is scenario L5 (highway_3lane_l5_pass_and_return); L2's
+#   expectations below are the FIRST change's
 # - LaneCompliance >= 95; lateral accel p95 during the manoeuvre <= 1.5 m/s² (10 Hz grid); 0 unintended crossings
 # - vehicle/lead_collision_detected == 0 on every frame; min radar gap during the manoeuvre >= 8 m
 # - control/speed_owner / final owner stays `acc` until the car has crossed the divider, then the planner (free flow toward 15 m/s)

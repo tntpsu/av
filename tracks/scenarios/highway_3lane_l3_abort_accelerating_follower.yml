@@ -1,0 +1,91 @@
+# L3 — Abort on an accelerating follower (highway_3lane, T-CAP-MULTILANE-HIGHWAY Phase 4, 2026-11-14)
+# The L2 layout (a 10 m/s lead 120 m ahead in lane 2) PLUS a lane-1 actor that is SAFE at the commit — 10 m/s, ≈ 35 m behind the ego when MOBIL commits the
+# pass (with the keep-right bias the commit lands at a 70 m gap to the lead, t ≈ 32 s; the actor starts 11 m ahead of the ego's spawn and is passed during
+# the approach) — and reacts to the ego's move: profile `accel_on_ego_commit` accelerates it at 8 m/s² toward 25 m/s from 0.5 s after the planner's target
+# lane switches to ITS lane (Unity reads control/target_lane_index). Within ~1 s the follower's IDM reaction to the ego cutting in exceeds −b → the planner
+# must ABORT while the reference is still on the origin side (abort_progress_max 0.5) and bring the reference back to lane 2. The harness twin is
+# tests/lane_change_harness.run_l3_abort (follower −35 m, +5 m/s² half a second after the commit). The first version (11:33) tied the acceleration to a
+# clock set from the pre-bias commit time and the follower was 112 m AHEAD when the commit came — the trigger is the ego's commit, never a clock.
+# Expected:
+# - ONE `aborted_follower` (the first commit, ≈ 35.7 s, aborted ≈ 1.2 s later at the follower's first unsafe frame: 15 m/s, 48 m behind, margin just below −b) BEFORE
+#   progress 0.5 — the reference never crosses the divider; the car's peak excursion toward lane 1 ≤ 1.0 m (0.13 m on the 11:48 / 11:53 runs) and back in lane 2 within 6 s
+# - afterwards the fast follower is gone and the slow lead is still ahead: a pass (≈ 49.6 s) and the keep-right return (≈ 71 s) are LEGITIMATE (both success)
+# - LaneCompliance ≥ 95: the justified abort is not penalised and the reference's return to lane 2 is not a change (`LANE_CHANGE_ABORT_SCORING: justified_unpenalised`)
+# - vehicle/lead_collision_detected == 0 on every frame; ACC holds the lane-2 lead throughout (TTC ≥ 2 s)
+# - lint 0 FAIL (lane_change_decision_contract: the abort's follower gap / speed quoted; lane_traffic_vs_radar PASS)
+# Launch: ./start_av_stack.sh --skip-unity-build-if-clean --config config/acc_highway.yaml --track-yaml tracks/scenarios/highway_3lane_l3_abort_accelerating_follower.yml --duration 90
+name: highway_3lane
+road_width: 10.8
+lanes: 3
+lane_width_m: 3.6
+ego_lane: 2
+lane_change_permitted: true
+lane_line_width: 0.2
+sample_spacing: 1.0
+loop: true
+start_distance: 10.0
+speed_limit_mph: 65.0
+segments:
+  - type: straight
+    length: 550
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: right
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 550
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+
+lead_vehicle:
+  enabled: true
+  start_distance_m: 120.0   # far enough that the ego reaches cruise (15 m/s) before the IDM interaction with the 10 m/s lead grows — the first gate run (30 m)
+                            # committed at 9.3 s, inside the LaneCompliance scorer's 10 s start-up exclusion; at 120 m MOBIL decides at ~16–18 s while closing at 5 m/s
+  lane: 2            # the ego's lane (right lane of three); lanes 0 / 1 are free
+  speed_profile:
+    type: constant
+    speed_mps: 10.0
+traffic_actors:
+  - start_distance_m: 11.0   # lane 1, 11 m ahead of the ego's spawn; at 10 m/s it is ≈ 35 m behind the ego when MOBIL commits the pass (t ≈ 32 s, ego ≈ 370 m)
+    lane: 1
+    speed_profile:
+      type: accel_on_ego_commit   # triggered by the planner's target lane switching to lane 1 (control/target_lane_index), + accel_delay_s
+      speed_mps: 10.0
+      accel_delay_s: 0.5
+      accel_mps2: 8.0
+      accel_to_speed_mps: 25.0

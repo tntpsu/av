@@ -17,6 +17,10 @@ public class LeadVehicleConfig
     public float brakeToSpeedMps = 5.0f;     // hard_brake: target speed after braking
     public float stopGoPeriodS = 10.0f;      // stop_go: period of full stop→go cycle (s)
     public float stopGoTopSpeedMps = 20.0f;  // stop_go: top speed in cycle
+    public float accelAtTimeS = 0.0f;        // accel_at_time: time after start when the actor begins to accelerate (T-CAP-MULTILANE-HIGHWAY Phase 4, 2026-11-14)
+    public float accelMps2 = 1.5f;            // accel_at_time: acceleration
+    public float accelToSpeedMps = 25.0f;     // accel_at_time: speed it accelerates toward
+    public float accelDelayS = 0.5f;          // accel_on_ego_commit: delay after the ego's target lane switches to this actor's lane
     public int laneIndex = -1;               // lane index (0 = left); -1 = unset → laneOffsetM is authored (T-CAP-MULTILANE-HIGHWAY Phase 1, 2026-11-11)
     public float laneOffsetM = 0.0f;         // lateral offset from centerline (m); positive = right lane
                                              // Use roadWidth/4 for right lane of a 2-lane road.
@@ -52,6 +56,7 @@ public class TrackConfig
     public float turnRadius = 0f;
     public List<TrackSegment> segments = new List<TrackSegment>();
     public LeadVehicleConfig leadVehicle = new LeadVehicleConfig();
+    public List<LeadVehicleConfig> trafficActors = new List<LeadVehicleConfig>();   // Phase 4 (2026-11-14): `traffic_actors:` list — N actors; `lead_vehicle:` stays actor 0
 }
 
 [Serializable]

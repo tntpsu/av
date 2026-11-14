@@ -50,6 +50,8 @@ from scoring_registry import (  # noqa: E402
     OUT_OF_LANE_FALLBACK_HALF_WIDTH_M,
     OUT_OF_LANE_GT_FRAME,
     SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE,
+    LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE,
+    LANE_CHANGE_ABORT_SCORING,
     TIME_BASE_SCORING,
     TRAJECTORY_HEADING_SOURCE,
 )
@@ -91,6 +93,8 @@ def registry_switches() -> Dict[str, str]:
         "oscillation_growth_windows": OSCILLATION_GROWTH_WINDOWS,
         "lateral_error_lane_change_mode": LATERAL_ERROR_LANE_CHANGE_MODE,   # Phase 3 (2026-11-12)
         "signal_integrity_rate_limit_source": SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE,   # T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (2026-11-13)
+        "lane_time_in_target_excludes_manoeuvre": LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE,   # Phase 4 (2026-11-14): successful changes leave the time-in-target fraction
+        "lane_change_abort_scoring": LANE_CHANGE_ABORT_SCORING,   # Phase 4 (2026-11-14): justified aborts unpenalised, their return not a change
     }
 
 

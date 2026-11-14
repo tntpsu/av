@@ -285,7 +285,7 @@ class TestClosedLoop:
         back = next(k for k in range(a, len(t)) if tr.col("state")[k] == "cooldown")
         assert abs(tr.col("rfo")[back] - 3.6) < 0.5                                           # back on the origin lane when the abort path ends
         s, sc = harness.score(tr, tmp_path / "l3.h5")
-        assert s["n_aborted"] == 1
+        assert s["n_aborted"] + s.get("n_aborted_justified", 0) == 1 and s.get("n_aborted_justified", 0) == 1   # 2026-11-14: a planner abort for a failing safety term is JUSTIFIED — scored as correct behaviour
         from tools.lane_change_analysis import reference_replay
         with h5py.File(tmp_path / "l3.h5", "r") as f:
             rr = reference_replay(f)
@@ -377,3 +377,59 @@ class TestPathArcSideslipReproducer:
         a, *_ = self._run("road_gt", False, 1.0); b, *_ = self._run("reference", False, 1.0)
         assert np.allclose(a.col("e_ref").astype(float), b.col("e_ref").astype(float), atol=2e-3)
         assert np.allclose(a.col("steering").astype(float), b.col("steering").astype(float), atol=2e-3)
+
+
+class TestPhase4TrafficViewAndKeepRight:
+    """T-CAP-MULTILANE-HIGHWAY Phase 4 (2026-11-14): Unity's ground-truth per-lane traffic table becomes MOBIL's view (a leader AND a follower per lane —
+    the Phase-3 single radar candidate could never show a follower, so the safety term was vacuous in Unity), and the asymmetric keep-right bias
+    (Treiber's Δa_bias) makes the car return to the right lane into free road after a pass."""
+
+    def test_gt_lane_table_builds_leaders_and_followers_with_bumper_gaps(self):
+        vsd = {"gtLaneLeaderGapM": [-1.0, 54.43, 24.43], "gtLaneLeaderSpeedMps": [-1.0, 10.0, 10.0],
+               "gtLaneFollowerGapM": [-1.0, 16.43, -1.0], "gtLaneFollowerSpeedMps": [-1.0, 15.0, -1.0]}
+        tr = LaneTraffic.from_gt_lane_table(vsd, range_offset_m=4.43)
+        assert tr.leader(0) is None and tr.follower(0) is None and tr.follower(2) is None
+        assert tr.leader(1).gap_m == pytest.approx(50.0) and tr.leader(1).speed_mps == 10.0
+        assert tr.leader(2).gap_m == pytest.approx(20.0) and tr.follower(1).gap_m == pytest.approx(12.0) and tr.follower(1).speed_mps == 15.0
+        assert LaneTraffic.from_gt_lane_table({}, range_offset_m=4.43).leaders == {}                     # pre-rebuild player: empty view
+        assert LaneTraffic.from_gt_lane_table({"gtLaneLeaderGapM": [1.0], "gtLaneLeaderSpeedMps": [9.0]}, range_offset_m=4.43).leader(0).gap_m == 0.0   # alongside clips at 0
+
+    def test_follower_in_the_target_lane_makes_the_change_unsafe(self):
+        import tests.lane_change_harness as H
+        cfg = LaneChangeConfig.from_config(H._harness_cfg(behavior_overrides={"enabled": True}))         # the scenarios' IDM: acc_highway.yaml (T 2.5 s, s0 2 m)
+        tr = LaneTraffic(); tr.add(2, 30.0, 10.0, ahead=True); tr.add(1, 12.0, 10.0, ahead=False)          # L4: slow lead ahead, lane-1 follower 12 m back at the ego's speed
+        t = mobil_terms(cfg, 10.0, 15.0, 2, 1, tr)
+        assert not t.safe and t.unsafe_reason == "unsafe_follower" and t.a_new_follower_after < -cfg.b_safe_mps2   # IDM s* = 2 + 25 m vs a 12 m gap
+        tr2 = LaneTraffic(); tr2.add(2, 30.0, 10.0, ahead=True)                                             # the Phase-3 view of the same scene: no follower
+        assert mobil_terms(cfg, 10.0, 15.0, 2, 1, tr2).safe
+
+    def test_keep_right_bias_is_asymmetric_and_bounded(self):
+        base = {"behavior": {"lane_change": {"enabled": True, "keep_right_bias_mps2": 0.5}}, "acc": {}, "trajectory": {}}
+        cfg = LaneChangeConfig.from_config(base); sym = LaneChangeConfig.from_config({"behavior": {"lane_change": {"enabled": True, "keep_right_bias_mps2": 0.0}}, "acc": {}, "trajectory": {}})
+        free = LaneTraffic()
+        right = mobil_terms(cfg, 15.0, 15.0, 1, 2, free); left = mobil_terms(cfg, 15.0, 15.0, 1, 0, free)
+        assert right.incentive_mps2 == pytest.approx(0.5) and left.incentive_mps2 == pytest.approx(-0.5)   # free road: the bias alone
+        assert right.incentive_mps2 > cfg.incentive_threshold_mps2 > left.incentive_mps2                   # a free right lane is taken, a free left lane is not
+        assert mobil_terms(sym, 15.0, 15.0, 1, 2, free).incentive_mps2 == pytest.approx(0.0)              # symmetric at 0
+        slow_right = LaneTraffic(); slow_right.add(2, 30.0, 10.0, ahead=True)                               # a slow lead in the right lane
+        assert mobil_terms(cfg, 15.0, 15.0, 1, 2, slow_right).incentive_mps2 < cfg.incentive_threshold_mps2   # never re-joins it (−1.5 + 0.5 < 0.3)
+        assert LaneChangeConfig().keep_right_bias_mps2 == 0.0 and cfg.traffic_source == "gt_lane_table"
+        import yaml
+        y = yaml.safe_load(open(REPO / "config/av_stack_config.yaml"))["behavior"]["lane_change"]
+        assert y["keep_right_bias_mps2"] == 0.5 and y["traffic_source"] == "gt_lane_table"
+        assert yaml.safe_load(open(REPO / "config/exp_ab_lane_change_no_keep_right.yaml"))["behavior"]["lane_change"]["keep_right_bias_mps2"] == 0.0
+        assert yaml.safe_load(open(REPO / "config/exp_ab_lane_change_traffic_radar.yaml"))["behavior"]["lane_change"]["traffic_source"] == "radar_candidate"
+
+    def test_harness_l5_passes_then_returns_right(self, tmp_path):
+        """L5 on the harness: with the bias the car changes 2 → 1 behind the slow lead, passes, and returns 1 → 2 once the lead is a safe follower."""
+        import tests.lane_change_harness as H
+        cfg = H._harness_cfg(behavior_overrides={"enabled": True, "keep_right_bias_mps2": 0.5})   # the production bias (the harness default is symmetric)
+        tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=70.0, cfg=cfg, plant="dynamic")
+        s, _ = H.score(tr, tmp_path / "l5.h5")
+        assert s["n_changes"] == 2 and s["n_success"] == 2 and s["n_failed"] == 0, s
+        reasons = tr.col("reason").astype(str).tolist()
+        first = reasons.index("committed"); second = len(reasons) - 1 - reasons[::-1].index("committed")
+        assert second > first and "unsafe_follower" not in reasons[second:]                                # the return commits only when the passed lead is safe
+        cfg0 = H._harness_cfg(behavior_overrides={"enabled": True, "keep_right_bias_mps2": 0.0})
+        s0, _ = H.score(H.run_l2_pass_slow_lead(gap0=120.0, duration_s=70.0, cfg=cfg0, plant="dynamic"), tmp_path / "l2_sym.h5")
+        assert s0["n_changes"] == 1                                                                        # symmetric MOBIL: the pass only (L2)
