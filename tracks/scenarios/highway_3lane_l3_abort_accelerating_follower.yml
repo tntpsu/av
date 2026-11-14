@@ -7,12 +7,19 @@
 # tests/lane_change_harness.run_l3_abort (follower −35 m, +5 m/s² half a second after the commit). The first version (11:33) tied the acceleration to a
 # clock set from the pre-bias commit time and the follower was 112 m AHEAD when the commit came — the trigger is the ego's commit, never a clock.
 # Expected:
-# - ONE `aborted_follower` (the first commit, ≈ 35.7 s, aborted ≈ 1.2 s later at the follower's first unsafe frame: 15 m/s, 48 m behind, margin just below −b) BEFORE
-#   progress 0.5 — the reference never crosses the divider; the car's peak excursion toward lane 1 ≤ 1.0 m (0.13 m on the 11:48 / 11:53 runs) and back in lane 2 within 6 s
+# - ONE `aborted_follower` (the first commit, ≈ 35.7 s, aborted ≈ 1.2 s later at the follower's first unsafe frame: 15 m/s, 46–48 m behind, margin −0.03…−0.5) BEFORE
+#   progress 0.5 (0.18–0.21 on every run) — the reference never crosses the divider; the car's peak excursion toward lane 1 over the WHOLE abort (commit → the
+#   return path's end) ≤ 0.9 m = the body stays on the lane-2 side of the divider (half a lane minus half a car), and back in lane 2 within 6 s. Measured by
+#   tools/analyze/lane_change_scenario_gate.py (`abort_excursion`): legacy full-change return 1.01 / 1.03 m (11:48 / 11:53 — the first header's "0.13 m" was read
+#   up to the abort frame), one budget-bounded quintic 0.83 / 0.99 m (12:55 / 12:57), `two_phase` arrest-then-return 0.84 / 0.60 m on 50–63 m returns
+#   (13:07 asleep / 13:10 awake; T-LANE-CHANGE-ABORT-PATH-SIZING). The excursion follows the abort PROGRESS (0.206 → 0.84, 0.178 → 0.60): reversing the lateral
+#   acceleration at the min-jerk peak under the comfort budget costs ≈ 0.7 m before the velocity is braked — the margin to 0.9 is thin by physics, not by tuning
+#   (T-LANE-CHANGE-ABORT-REACHABLE-SET)
 # - afterwards the fast follower is gone and the slow lead is still ahead: a pass (≈ 49.6 s) and the keep-right return (≈ 71 s) are LEGITIMATE (both success)
 # - LaneCompliance ≥ 95: the justified abort is not penalised and the reference's return to lane 2 is not a change (`LANE_CHANGE_ABORT_SCORING: justified_unpenalised`)
 # - vehicle/lead_collision_detected == 0 on every frame; ACC holds the lane-2 lead throughout (TTC ≥ 2 s)
 # - lint 0 FAIL (lane_change_decision_contract: the abort's follower gap / speed quoted; lane_traffic_vs_radar PASS)
+# Verdict: python3 tools/analyze/lane_change_scenario_gate.py <recording>  (the nightly's rule; exit 0 PASS / 1 WARN / 2 FAIL)
 # Launch: ./start_av_stack.sh --skip-unity-build-if-clean --config config/acc_highway.yaml --track-yaml tracks/scenarios/highway_3lane_l3_abort_accelerating_follower.yml --duration 90
 name: highway_3lane
 road_width: 10.8

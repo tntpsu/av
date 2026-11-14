@@ -16,6 +16,7 @@
 # - lint 0 FAIL (lane_change_reference_replay, lane_change_decision_contract, lane_reference_identity); control/lane_change_reason
 #   reads `committed` once, `not_permitted` never
 # - every layer >= 95 except Perception (report-only on multi-lane roads until T-PERC-MULTILANE-CV-FALLBACK)
+# Verdict: python3 tools/analyze/lane_change_scenario_gate.py <recording>  (the nightly's rule; exit 0 PASS / 1 WARN / 2 FAIL)
 # Launch: ./start_av_stack.sh --skip-unity-build-if-clean --config config/acc_highway.yaml \
 #           --track-yaml tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml --duration 90
 #         (+ the behaviour arm while it is kill-switched: merge config/exp_ab_lane_change_on.yaml into the overlay)

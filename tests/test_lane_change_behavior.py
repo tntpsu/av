@@ -433,3 +433,93 @@ class TestPhase4TrafficViewAndKeepRight:
         cfg0 = H._harness_cfg(behavior_overrides={"enabled": True, "keep_right_bias_mps2": 0.0})
         s0, _ = H.score(H.run_l2_pass_slow_lead(gap0=120.0, duration_s=70.0, cfg=cfg0, plant="dynamic"), tmp_path / "l2_sym.h5")
         assert s0["n_changes"] == 1                                                                        # symmetric MOBIL: the pass only (L2)
+
+
+class TestAbortPathSizing:
+    """T-LANE-CHANGE-ABORT-PATH-SIZING (2026-11-14): the abort's return path used to be sized like a FULL change (80 m): a matched-state reversal
+    that long carried the car ~1 m INTO the lane it had aborted from for 2.5 s (Unity L3 1.03 m at 15 m/s — the body over the divider; harness 0.78).
+    `budget` sizes it to the SHORTEST matched-state quintic within the path budget a_rem/(1+ρ) — the bound the change itself is designed to."""
+
+    def test_budget_return_is_shorter_and_within_the_path_budget(self):
+        from behavior.lane_change import abort_path_length_m, change_duration_s
+        from av_stack.lane_change_reference import LaneChangePath
+        cfg = _cfg(tracking_overhead_ratio=0.35, abort_path_sizing="budget")       # the production reserve (ρ 0.35 → a_path 0.73 m/s², T 5.34 s); the one-quintic arm
+        v = 15.0; dur, a_rem = change_duration_s(cfg, 3.6, v, None)
+        full = dur * v
+        path = LaneChangePath.minimum_jerk(0.0, 3.6, 0.0, full, 2, 1, design_speed_mps=v)
+        u = 0.18 * full                                                           # the Unity abort point (progress 0.18 on both 11-14 runs)
+        a_path = cfg.path_accel_budget_mps2(a_rem)
+        L_budget = abort_path_length_m(cfg, path, u, 3.6, v, full, a_rem)
+        cfg_legacy = _cfg(tracking_overhead_ratio=0.35, abort_path_sizing="full_change")
+        L_legacy = abort_path_length_m(cfg_legacy, path, u, 3.6, v, full, a_rem)
+        assert L_legacy == pytest.approx(full) and L_budget < 0.8 * full
+        ret = path.reversed_from(u, 3.6, L_budget, 2)
+        assert ret.peak_lateral_accel(v) <= a_path * 1.001 and ret.peak_lateral_accel(v) > 0.9 * a_path   # the shortest WITHIN the bound, not far under it
+        # the excursion of the reference itself: the physics of arresting the outgoing slope within the budget, well under half a lane
+        ys = [ret.offset(u + k * L_budget / 200) for k in range(201)]
+        assert 0.1 < (ret.y0 - min(ys)) < 0.6
+        # with NO reserve (ρ 0, a 4.6 s change) the outgoing slope at the abort is steeper and the shortest return within the budget is close to the
+        # full length — the single quintic spends its budget arresting the slope; a two-phase profile would be the next step if Unity needs it
+        cfg0 = _cfg(abort_path_sizing="budget"); dur0, a0 = change_duration_s(cfg0, 3.6, v, None); full0 = dur0 * v
+        p0 = LaneChangePath.minimum_jerk(0.0, 3.6, 0.0, full0, 2, 1, design_speed_mps=v)
+        assert 0.9 * full0 < abort_path_length_m(cfg0, p0, 0.22 * full0, 3.6, v, full0, a0) <= full0
+        # monotone: every shorter length exceeds the budget
+        assert path.reversed_from(u, 3.6, 0.7 * L_budget, 2).peak_lateral_accel(v) > a_path
+
+    def test_harness_l3_excursion_halves_with_the_budget_return(self, harness):
+        import numpy as np
+        out = {}
+        for sizing in ("budget", "full_change"):
+            tr = harness.run_l3_abort(behavior_overrides={"abort_path_sizing": sizing})
+            a = tr.aborts()[0]; st = tr.col("state"); rfo = tr.col("rfo"); L = tr.col("length")
+            end = a + 1
+            while end < len(st) and st[end] == "abort":
+                end += 1
+            out[sizing] = (float(rfo[a - 1] - rfo[a:end].min()), float(L[a]), int(tr.col("collided").max()), float(abs(rfo[end - 1] - 3.6)))
+        assert out["full_change"][0] > 0.7 and out["budget"][0] < 0.6 and out["budget"][1] < 0.8 * out["full_change"][1]
+        assert out["budget"][2] == 0 and out["budget"][3] < 0.05                 # back on the origin lane when the abort path ends
+
+    def test_two_phase_return_is_continuous_and_arrests_first(self):
+        """The default: ARREST (current offset / slope / slope rate → rest within the budget) then a from-rest RETURN; continuous at the join."""
+        from behavior.lane_change import change_duration_s
+        from av_stack.lane_change_reference import LaneChangePath, arrest_then_return, TwoPhaseReturnPath
+        cfg = _cfg(tracking_overhead_ratio=0.35)
+        v = 15.0; dur, a_rem = change_duration_s(cfg, 3.6, v, None); full = dur * v
+        path = LaneChangePath.minimum_jerk(0.0, 3.6, 0.0, full, 2, 1, design_speed_mps=v)
+        u = 0.19 * full; a_path = cfg.path_accel_budget_mps2(a_rem)
+        ret = arrest_then_return(path, u, 3.6, 2, a_path, v)
+        assert isinstance(ret, TwoPhaseReturnPath) and ret.from_lane == 1 and ret.to_lane == 2 and ret.u0 == pytest.approx(u)
+        # continuity at the abort point and at the turnaround (offset, slope, slope rate)
+        for f_ in ("offset", "slope", "slope_rate"):
+            assert getattr(ret, f_)(u + 1e-9) == pytest.approx(getattr(path, f_)(u), abs=1e-6)
+        uj = ret.back.u0
+        assert ret.arrest.offset(uj) == pytest.approx(ret.back.offset(uj), abs=1e-9) and abs(ret.arrest.slope(uj - 1e-6)) < 1e-4 and abs(ret.slope_rate(uj - 1e-6)) < 1e-5
+        # the arrest is at the budget (or the car's current accel if it aborted at the peak), the return at the budget, and the excursion is the arrest's
+        bound = max(a_path, abs(path.slope_rate(u)) * v * v * 1.02)
+        assert ret.arrest.peak_lateral_accel(v) <= bound * 1.001 and ret.back.peak_lateral_accel(v) <= a_path * 1.001
+        ys = [ret.offset(u + k * ret.length_m / 400) for k in range(401)]
+        exc = path.offset(u) - min(ys)
+        assert 0.1 < exc < 0.5 and min(ys) == pytest.approx(ret.turnaround_offset, abs=1e-4)      # the arrest ends at rest at the turnaround
+        # progress monotone 0 → 1, finished after the whole length, idle outside
+        pr = [ret.progress(u + k * ret.length_m / 50) for k in range(51)]
+        assert pr[0] == 0.0 and pr[-1] == pytest.approx(1.0) and all(b >= a for a, b in zip(pr, pr[1:])) and ret.finished(u + ret.length_m) and not ret.active(u - 0.1)
+        assert ret.curvature(u + 2.0) == pytest.approx(-ret.slope_rate(u + 2.0) / (1 + ret.slope(u + 2.0) ** 2) ** 1.5)
+        # shorter and far less excursion than the single quintic within the same budget
+        from behavior.lane_change import abort_path_length_m
+        cfg_b = _cfg(tracking_overhead_ratio=0.35, abort_path_sizing="budget")
+        Lb = abort_path_length_m(cfg_b, path, u, 3.6, v, full, a_rem); one = path.reversed_from(u, 3.6, Lb, 2)
+        exc_one = one.y0 - min(one.offset(u + k * Lb / 400) for k in range(401))
+        assert exc < 0.7 * exc_one
+
+    def test_harness_l3_two_phase_excursion(self, harness):
+        import numpy as np
+        out = {}
+        for sizing in ("two_phase", "budget", "full_change"):
+            tr = harness.run_l3_abort(behavior_overrides={"abort_path_sizing": sizing})
+            a = tr.aborts()[0]; st = tr.col("state"); rfo = tr.col("rfo")
+            end = a + 1
+            while end < len(st) and st[end] == "abort":
+                end += 1
+            out[sizing] = (float(rfo[a - 1] - rfo[a:end].min()), int(tr.col("collided").max()), float(abs(rfo[end - 1] - 3.6)))
+        assert out["two_phase"][0] < 0.35 < out["budget"][0] < out["full_change"][0]
+        assert out["two_phase"][1] == 0 and out["two_phase"][2] < 0.05

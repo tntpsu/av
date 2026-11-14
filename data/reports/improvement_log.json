@@ -1413,5 +1413,37 @@
     "prevention": "A lint that mirrors a planner rule imports the planner's constant and formula; every time a module reports uses one clock origin; a geometric tolerance scales with range.",
     "detection_method": "lint output on the Phase-4 gate recordings compared with the frame tables",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-14",
+    "commit_summary": "fix(lane-change): the abort's return path is TWO quintics - arrest the lateral velocity within the path budget, then a from-rest return (behavior.lane_change.abort_path_sizing: two_phase; full_change = the legacy 80 m return, budget = one bounded quintic)",
+    "issue": "The abort's return was sized like a FULL lane change (80 m): a matched-state quintic from a moving state (slope 0.04 toward the target lane, y'' at the min-jerk peak) carried the car 1.03 m INTO the lane it had aborted from for 2.5 s at 15 m/s - the body over the divider - before coming back. The Phase-4 L3 header had read the excursion as 0.13 m because it measured only up to the abort frame.",
+    "deduction_eliminated": "L3 abort excursion 1.03 m -> 0.60 / 0.84 m (Unity, both regimes), return 80 -> 51 / 63 m, 6.5 -> 4-5 s; harness 0.78 -> 0.32 m; no scorer deduction (the LaneCompliance scorer does not judge the excursion) - the gate tool's abort_excursion check FAIL -> PASS",
+    "tracks_affected": [
+      "highway_3lane_l3_abort_accelerating_follower"
+    ],
+    "root_cause": "The return path reused the full change's sizing rule (the comment feared a FIXED short path that had saturated the steering); the physics of an abort - arrest the lateral velocity, then return - was never written, and the excursion was measured over the wrong window.",
+    "process_stage": "design",
+    "process_sub": "design/missing-physics",
+    "prevention": "Size every manoeuvre from its own physics (arrest = y'^2/2a; return = from rest), never by reusing another manoeuvre's length; measure a transient over its whole window in a TOOL before writing a header number.",
+    "detection_method": "tools/analyze/lane_change_scenario_gate.py (its first run: the abort_excursion check read 1.03 m over the whole abort); reference-offset trace confirmed the REFERENCE itself dipped 0.97 m",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-14",
+    "commit_summary": "fix(lint): lmpc_heading_source's 'path-arc sideslip unsubtracted' rule applies only to the body-based heading states - under course_yaw_lead the course carries no sideslip and 'subtracted 0.0' is correct (lane_change_analysis.curvature_bias reads mpc_heading_error_source)",
+    "issue": "Since course_yaw_lead was promoted (2026-11-13 20:30) every lane-change recording carried a lint WARN 'path-arc sideslip unsubtracted ... the steady-slip model subtracted 0.0' - the rule assumed the steady-sideslip model was in the loop; the nightly would have WARNed L2 / L3 / L5 every night on it.",
+    "deduction_eliminated": "false lint WARN on every lane-change recording since 11-13 20:30 (3 of the 4 scenario classes); none on the goldens",
+    "tracks_affected": [
+      "highway_3lane_l2_pass_slow_lead",
+      "highway_3lane_l3_abort_accelerating_follower",
+      "highway_3lane_l5_pass_and_return"
+    ],
+    "root_cause": "A lint rule written for one heading-state arm was not re-derived when the arm changed; the rule read a field that is legitimately zero under the new arm.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "Every arm-dependent lint rule names the arm it applies to and SKIPs otherwise (the lmpc_heading_lead check already does); when a kill-switch flips in the base, grep the lint for rules that read the old arm's fields.",
+    "detection_method": "lane_change_scenario_gate.py folded the lint WARN into its verdict on every lane-change run; the detail text contradicted itself (source 'reference' yet 'read the ROAD's kappa')",
+    "detection_delay_iterations": 0
   }
 ]

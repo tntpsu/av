@@ -26,7 +26,7 @@ import math
 from dataclasses import dataclass, field, replace
 from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 
-from av_stack.lane_change_reference import G_MPS2, SPEED_FLOOR_MPS, LaneChangePath, duration_from_budget
+from av_stack.lane_change_reference import G_MPS2, SPEED_FLOOR_MPS, LaneChangePath, duration_from_budget, arrest_then_return
 from av_stack.lane_model import lane_center_offset
 from control.acc_controller import ACCParams, idm_acceleration
 
@@ -139,6 +139,7 @@ class LaneChangeConfig:
     # overhead scales with the path's curvature). The budget is the CAR's allowance, so the path is sized for a_path = a_remaining / (1 + ρ) and the
     # car lands on the budget instead of 1.4× it. 0.0 = the legacy sizing (the path takes the whole budget, perfect tracking assumed).
     tracking_overhead_ratio: float = 0.0
+    abort_path_sizing: str = "two_phase"        # 2026-11-14 (T-LANE-CHANGE-ABORT-PATH-SIZING): two_phase = arrest then return (default); budget = one quintic within the budget; full_change = legacy
     idm: ACCParams = field(default_factory=ACCParams)
 
     @classmethod
@@ -159,6 +160,7 @@ class LaneChangeConfig:
             min_speed_ratio=float(lc.get("min_speed_ratio", 0.5)),
             lateral_accel_budget_g=float(traj.get("lateral_accel_budget_g", 0.10) or 0.10),
             tracking_overhead_ratio=max(0.0, float(lc.get("tracking_overhead_ratio", 0.0) or 0.0)),
+            abort_path_sizing=str(lc.get("abort_path_sizing", "two_phase") or "two_phase"),
             idm=ACCParams.from_config(dict(acc)),
         )
 
@@ -290,6 +292,47 @@ def change_duration_s(cfg: LaneChangeConfig, lane_width_m: float, speed_mps: flo
     return t, a_rem
 
 
+ABORT_T_MIN_S = 1.0          # the shortest abort path considered (one second at the design speed)
+
+
+def abort_path_length_m(cfg: LaneChangeConfig, path: LaneChangePath, u: float, y_target: float, v_d: float, full_length_m: float,
+                        a_remaining_mps2: float) -> float:
+    """The abort path's length (T-LANE-CHANGE-ABORT-PATH-SIZING, 2026-11-14).
+
+    `full_change` (legacy, kill-switch): the full change's budget length. A reversal that starts with the OUTGOING slope and runs the full
+    80 m first carries the car ~1 m further into the lane it aborted from before bringing it back (Unity 2026-11-14 L3: the reference dipped
+    0.97 m and the car 1.03 m for 2.5 s at 15 m/s — the body over the divider; harness 0.77 / 0.78): the header had read the excursion only up
+    to the abort frame (0.13 m). The comment that chose it feared a SHORT fixed path (17 m → κ 0.015, steering saturated) — the right length is
+    neither fixed: `budget` = the SHORTEST matched-state quintic whose peak lateral acceleration at the design speed is within the PATH budget
+    a_rem / (1 + ρ), the bound the change itself is designed to. Peak accel is monotone in L for a matched-state profile (velocity reversal and
+    displacement both ease with length), so a bisection between v_d·ABORT_T_MIN_S and the full length finds it; the excursion is then the
+    physics of arresting the lateral velocity within the budget (ẏ²/2a ≈ 0.2 m) plus the return, and κ_peak = a_path / v_d² stays under the
+    LMPC's κ range at every commit speed (0.5·v0 ≥ 7 m/s → ≤ 0.015). Falls back to the full length when even that exceeds the budget (the road's
+    κ·v² ate it) — the legacy behaviour, never a sharper path."""
+    if str(cfg.abort_path_sizing) != "budget" or not math.isfinite(full_length_m):
+        return float(full_length_m)
+    a_path = cfg.path_accel_budget_mps2(a_remaining_mps2)
+    if not (a_path > 0.0):
+        return float(full_length_m)
+    lo = max(float(v_d) * ABORT_T_MIN_S, 1.0)
+    hi = max(float(full_length_m), lo)
+
+    def peak(L: float) -> float:
+        return path.reversed_from(u, y_target, L, path.from_lane).peak_lateral_accel(v_d)
+
+    if peak(hi) > a_path:
+        return hi
+    if peak(lo) <= a_path:
+        return lo
+    for _ in range(40):
+        mid = 0.5 * (lo + hi)
+        if peak(mid) <= a_path:
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
 @dataclass
 class LaneChangeDecision:
     target_lane: int
@@ -369,13 +412,20 @@ class LaneChangePlanner:
                 if not terms.safe:
                     if self.path.progress(obs.station_m) < cfg.abort_progress_max:
                         back = lane_center_offset(self.origin_lane, obs.lane_count, obs.lane_width_m)
-                        # the return path is sized like a full change (the whole lane width's budget duration at the design speed): a reversal
-                        # starts with the outgoing slope and a short path makes it SHARPER than the change (harness: a 17 m return peaked at
-                        # κ 0.015, the steering saturated and the car overshot the origin lane by 1.5 m)
-                        dur, _ = change_duration_s(cfg, obs.lane_width_m, obs.speed_mps, obs.kappa_horizon)
+                        # until 2026-11-14 the return path was sized like a full change (the whole lane width's budget duration at the design speed) because
+                        # a reversal starts with the outgoing slope and a FIXED short path made it sharper than the change (harness: a 17 m return peaked at
+                        # κ 0.015, the steering saturated and the car overshot the origin lane by 1.5 m) — `full_change` keeps that (kill-switch)
+                        dur, a_rem = change_duration_s(cfg, obs.lane_width_m, obs.speed_mps, obs.kappa_horizon)
                         dur = min(dur if math.isfinite(dur) else cfg.max_duration_s, cfg.max_duration_s)
                         v_d = max(obs.speed_mps, self.path.design_speed_mps, SPEED_FLOOR_MPS)
-                        self.path = self.path.reversed_from(obs.station_m, back, dur * v_d, self.origin_lane, t=t)
+                        # 2026-11-14 (T-LANE-CHANGE-ABORT-PATH-SIZING): the comment above described the FULL-change sizing; that return swung the car
+                        # ~1 m into the aborted lane for 2.5 s (Unity L3 1.03 m) — `budget` sizes the return to the path budget instead (abort_path_length_m)
+                        if str(cfg.abort_path_sizing) == "two_phase":
+                            # arrest the lateral velocity within the path budget, then a from-rest return (av_stack/lane_change_reference.arrest_then_return)
+                            self.path = arrest_then_return(self.path, obs.station_m, back, self.origin_lane, cfg.path_accel_budget_mps2(a_rem), v_d, t=t)
+                        else:
+                            length = abort_path_length_m(cfg, self.path, obs.station_m, back, v_d, dur * v_d, a_rem)
+                            self.path = self.path.reversed_from(obs.station_m, back, length, self.origin_lane, t=t)
                         self.target = self.origin_lane
                         self.state = "abort"
                         return self._decide(obs, reason="aborted_" + terms.unsafe_reason.split("_", 1)[1], target_lane=self.target,

@@ -158,6 +158,108 @@ class LaneChangePath:
                 "design_speed_mps": self.design_speed_mps, "t0": self.t0, "slope0": self.slope0, "curv0": self.curv0}
 
 
+@dataclass(frozen=True)
+class TwoPhaseReturnPath:
+    """An abort's return as TWO quintics (T-LANE-CHANGE-ABORT-PATH-SIZING, 2026-11-14): `arrest` — from the current state (offset, slope, slope
+    rate) to REST at the turnaround offset, the shortest within the path budget; then `back` — a from-rest minimum-jerk return to the origin
+    lane centre at the same budget. A single quintic from the moving state straight to the far target spends its budget on the end
+    constraints and carries the car ~1 m further into the aborted lane first (Unity 11-14: 1.03 m legacy, 0.83–0.99 m budget-bounded); the
+    physics of an abort is to arrest the lateral velocity (ẏ²/2a) and come back. Same interface as LaneChangePath for every consumer."""
+    arrest: LaneChangePath
+    back: LaneChangePath
+
+    @property
+    def u0(self) -> float: return self.arrest.u0
+    @property
+    def length_m(self) -> float: return self.arrest.length_m + self.back.length_m
+    @property
+    def y0(self) -> float: return self.arrest.y0
+    @property
+    def y1(self) -> float: return self.back.y1
+    @property
+    def from_lane(self) -> int: return self.arrest.from_lane
+    @property
+    def to_lane(self) -> int: return self.back.to_lane
+    @property
+    def design_speed_mps(self) -> float: return self.arrest.design_speed_mps
+    @property
+    def t0(self) -> float: return self.arrest.t0
+    @property
+    def slope0(self) -> float: return self.arrest.slope0
+    @property
+    def curv0(self) -> float: return self.arrest.curv0
+    @property
+    def turnaround_offset(self) -> float: return self.arrest.y1
+    @property
+    def duration_s(self) -> float: return self.length_m / max(self.design_speed_mps, SPEED_FLOOR_MPS)
+
+    def _seg(self, u: float) -> LaneChangePath:
+        return self.arrest if float(u) < self.back.u0 else self.back
+
+    def tau_u(self, u: float) -> float: return min(max(float(u) - self.u0, 0.0), self.length_m)
+    def progress(self, u: float) -> float: return self.tau_u(u) / max(self.length_m, 1e-9)
+    def active(self, u: float) -> bool: return self.u0 <= float(u) < self.u0 + self.length_m
+    def finished(self, u: float) -> bool: return float(u) >= self.u0 + self.length_m
+    def offset(self, u: float) -> float: return self._seg(u).offset(u)
+    def slope(self, u: float) -> float: return self._seg(u).slope(u) if self.active(u) else 0.0
+    def slope_rate(self, u: float) -> float: return self._seg(u).slope_rate(u) if self.active(u) else 0.0
+    def heading_rad(self, u: float, speed_mps: Optional[float] = None) -> float: return math.atan(self.slope(u))
+
+    def curvature(self, u: float, speed_mps: Optional[float] = None) -> float:
+        yp = self.slope(u)
+        return -self.slope_rate(u) / (1.0 + yp * yp) ** 1.5
+
+    def lateral_accel(self, u: float, speed_mps: float) -> float: return self.slope_rate(u) * float(speed_mps) ** 2
+
+    def peak_lateral_accel(self, speed_mps: Optional[float] = None) -> float:
+        v = float(self.design_speed_mps if speed_mps is None else speed_mps)
+        return max(self.arrest.peak_lateral_accel(v), self.back.peak_lateral_accel(v))
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {"two_phase": True, "arrest": self.arrest.to_dict(), "back": self.back.to_dict(), "u0": self.u0, "length_m": self.length_m,
+                "y0": self.y0, "y1": self.y1, "from_lane": self.from_lane, "to_lane": self.to_lane, "design_speed_mps": self.design_speed_mps, "t0": self.t0}
+
+
+ARREST_T_MIN_S = 0.5     # the shortest arrest considered (half a second at the design speed)
+ARREST_T_MAX_S = 8.0
+
+
+def arrest_then_return(path: LaneChangePath, u: float, y_target: float, to_lane: int, a_path_mps2: float, design_speed_mps: float, *,
+                       t: float = float("nan")) -> TwoPhaseReturnPath:
+    """Build the two-phase return from `path`'s state at station u. Phase 1 (arrest): a quintic from (y, y′, y″) at u to rest at
+    y + y′·L₁/2 (the displacement of a slope decaying linearly to zero), L₁ the shortest in [v·0.5 s, v·8 s] whose peak lateral acceleration
+    at the design speed is within max(a_path, the car's CURRENT |y″|·v² — an abort at the min-jerk accel peak cannot start below it).
+    Peak accel is monotone decreasing in L₁ for this family, so a bisection finds it. Phase 2 (back): the standard from-rest minimum-jerk
+    return over `length_from_budget` at the same budget. Continuous in offset, slope and slope rate at u and at the turnaround."""
+    v = max(float(design_speed_mps), SPEED_FLOOR_MPS)
+    y_u, s0, c0 = path.offset(u), path.slope(u), path.slope_rate(u)
+    bound = max(float(a_path_mps2), abs(c0) * v * v * 1.02, 1e-6)
+
+    def arrest_for(L1: float) -> LaneChangePath:
+        return LaneChangePath(u0=float(u), length_m=float(L1), y0=y_u, y1=y_u + 0.5 * s0 * L1, from_lane=path.to_lane, to_lane=int(to_lane),
+                              design_speed_mps=v, t0=float(t), slope0=s0, curv0=c0)
+
+    lo, hi = v * ARREST_T_MIN_S, v * ARREST_T_MAX_S
+    if arrest_for(hi).peak_lateral_accel(v) > bound:
+        L1 = hi
+    elif arrest_for(lo).peak_lateral_accel(v) <= bound:
+        L1 = lo
+    else:
+        for _ in range(40):
+            mid = 0.5 * (lo + hi)
+            if arrest_for(mid).peak_lateral_accel(v) <= bound:
+                hi = mid
+            else:
+                lo = mid
+        L1 = hi
+    arrest = arrest_for(L1)
+    L2 = length_from_budget(abs(float(y_target) - arrest.y1), float(a_path_mps2), v)
+    if not math.isfinite(L2):
+        L2 = v * ARREST_T_MAX_S
+    back = LaneChangePath.minimum_jerk(arrest.u0 + arrest.length_m, arrest.y1, float(y_target), L2, path.to_lane, int(to_lane), design_speed_mps=v, t0=float(t))
+    return TwoPhaseReturnPath(arrest=arrest, back=back)
+
+
 def path_curvature_over_horizon(path: Optional[LaneChangePath], u: float, distances_m: Sequence[float]) -> Optional[list]:
     """The path's curvature at each horizon distance d ahead of the car (station u + d). None when idle."""
     if path is None or not path.active(u):

@@ -9,6 +9,7 @@
 # - the return commits only once the lane-2 follower (the passed lead) is safe: control/lane_change_reason never reads `unsafe_follower` AFTER a `committed`
 #   for the return, and the recorded follower gap (vehicle/lane_traffic_follower_gap_m[2]) at the return's commit ≥ the IDM safe gap
 # - lint 0 FAIL; every layer ≥ 95 except Perception (report-only on multi-lane roads)
+# Verdict: python3 tools/analyze/lane_change_scenario_gate.py <recording>  (the nightly's rule; exit 0 PASS / 1 WARN / 2 FAIL)
 # Launch: ./start_av_stack.sh --skip-unity-build-if-clean --config config/acc_highway.yaml --track-yaml tracks/scenarios/highway_3lane_l5_pass_and_return.yml --duration 90
 name: highway_3lane
 road_width: 10.8

@@ -1523,6 +1523,15 @@ behavior:
     min_dwell_s: 5.0                # no new change this long after one completes
     max_duration_s: 6.0             # a change whose budget-derived duration exceeds this is infeasible here (= scorer LANE_CHANGE_T_MAX_S)
     abort_progress_max: 0.5         # an unsafe change is reversed while the reference is still on the origin side of the divider
+    abort_path_sizing: two_phase    # T-LANE-CHANGE-ABORT-PATH-SIZING (2026-11-14): the abort's return is TWO quintics — ARREST the lateral velocity (from the current
+                                    # offset / slope / slope rate to rest, the shortest within the path budget a_rem/(1+ρ), the bound the change itself is designed to)
+                                    # then a from-rest minimum-jerk RETURN at the same budget (av_stack/lane_change_reference.arrest_then_return). Physics: an abort
+                                    # arrests ẏ (ẏ²/2a ≈ 0.25 m) and comes back. `full_change` = kill-switch (overlay config/exp_ab_lane_change_abort_full_change.yaml):
+                                    # the return sized like a full change (80 m) carried the car ~1 m INTO the lane it had aborted from for 2.5 s (Unity L3 11:48 / 11:53:
+                                    # reference −0.97 m, car −1.03 m at 15 m/s = the body over the divider; harness 0.78) — the L3 header had read the excursion only up to
+                                    # the abort frame (0.13 m); found by tools/analyze/lane_change_scenario_gate.py on its first run. `budget` (overlay
+                                    # config/exp_ab_lane_change_abort_budget_quintic.yaml) = ONE quintic within the budget: Unity 12:55 / 12:57 read 64–70 m and 0.83–0.99 m —
+                                    # a single quintic from a moving state to the far target spends its budget on the end constraints, so the form, not the bound, was the limit.
     min_speed_ratio: 0.5            # commit only at v ≥ 0.5·v0: below it the IDM's free term is saturated (a_free ≈ a_max) and the incentive is a launch transient (Unity 11-12: a 0.34 commit at 4.5 m/s)
     # T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE (2026-11-13): the budget is the CAR's lateral-acceleration allowance, but the planner sized the
     # path to use ALL of it and the tracking controller added its own share on top — on the seven 11-13 gate runs the path read 0.93–0.94 m/s²

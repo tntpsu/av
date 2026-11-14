@@ -1,0 +1,5 @@
+# Kill-switch for T-LANE-CHANGE-ABORT-PATH-SIZING (2026-11-14): the abort's return path sized like a FULL lane change (the legacy 80 m return
+# that swung the car ~1 m into the aborted lane). A/B arm only — the base is `budget`.
+behavior:
+  lane_change:
+    abort_path_sizing: full_change

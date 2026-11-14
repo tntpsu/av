@@ -1,0 +1,5 @@
+# A/B arm for T-LANE-CHANGE-ABORT-PATH-SIZING (2026-11-14): the abort's return as ONE matched-state quintic sized to the path budget (the first
+# attempt; Unity read 64–70 m returns and 0.83–0.99 m excursions). The base is `two_phase`; `full_change` is the legacy kill-switch.
+behavior:
+  lane_change:
+    abort_path_sizing: budget
