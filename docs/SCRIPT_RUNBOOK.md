@@ -507,6 +507,12 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
 - `python3 tools/gt_path_curvature_replay.py tracks/hill_highway.yml` (per-boundary extremes) · `--identity tracks/*.yml` (max |Δκ| per track).
 - Pinned by `tests/test_gt_path_curvature_formula.py`; the lint `gt_curvature_vs_map` reads the recorded arm `vehicle/path_curvature_horizontal_projection`.
 
+- **Lane-change tracking overhead measured per change (2026-11-13 evening, T-LANE-CHANGE-OVERHEAD-REIDENTIFY):** `tools/lane_change_analysis.tracking_overhead(f)` —
+  over the `changing` frames, car lateral-accel p95 (`vehicle/road_frame_lateral_offset`) vs the commanded path's (offset − `control/lane_reference_cross_track_m`),
+  both on `lane_compliance.lateral_rates`' 10 Hz grid → ρ_measured = car/path − 1 against the planner's `tracking_overhead_ratio` and a_rem = 5.7735·w/T²·(1 + ρ).
+  analyze §29 prints a "measured overhead" line per change; lint `lane_change_decision_contract` WARNs when the car's p95 exceeds a_rem (the reserve failed) or
+  ρ_measured > ρ_planner + 0.10 (under-reserved); PhilViz issue `lane_change_budget_exceeded` / `lane_change_reserve_under_identified`, triage pattern
+  `lane_change_reserve_under_identified`, layer-health flag `lane_change_over_budget`. The window definition moves ρ by ±0.1 — quote it with the number.
 - **Lint check added 2026-11-13 evening (T-MAP-ODOMETER-LEADS-GT; 28 checks): `map_odometer_vs_gt`** — at every κ step of the camera writer's map κ
   (`control/curvature_map_abs`, on the odometer's station) the odometer's station where the recorded GT κ crosses the step's half level minus the map step's
   station (+ = the odometer runs AHEAD of the truth). The legacy integrator summed the CAR's path length while the map's stations are the centreline's:

@@ -333,6 +333,16 @@ PATTERNS = [
         "check": lambda m: int(m.get("gt_curvature_artefact_windows", 0) or 0) > 0,
     },
     {
+        "id": "lane_change_reserve_under_identified",
+        "name": "Lane change: the car's lateral accel exceeded the budget the path was sized for, or the tracking overhead exceeds the planner's reserve",
+        "severity": "comfort",
+        "code_pointer": "behavior/lane_change.py design_accel (tracking_overhead_ratio) · tools/lane_change_analysis.py tracking_overhead · lint lane_change_decision_contract",
+        "config_lever": "behavior.lane_change.tracking_overhead_ratio — an IDENTIFIED constant: re-identify on ≥ 5 L2 runs per cadence regime after any lateral-loop change (max of the worse regime, rounded up to 0.05)",
+        "fix_hint": "The path is designed for a_rem / (1 + ρ) so the CAR meets a_rem; ρ was 0.47 on the body-heading loop (its slip transient through K_ψ) and ≈ 0.3 on the course lead "
+                    "(2026-11-13). car p95 > a_rem = the reserve failed; ρ_measured > ρ_planner + 0.10 = under-reserved. Never tune ρ to a score. T-LANE-CHANGE-OVERHEAD-REIDENTIFY.",
+        "check": lambda m: str(m.get("lane_change_overhead_status", "")) in ("over_budget", "under_reserved"),
+    },
+    {
         "id": "lmpc_slip_unsubtracted_on_planner_path",
         "name": "Lane-change offset proportional to the path's curvature: the steady-sideslip model read the road's κ, not the path's",
         "severity": "comfort",
@@ -1450,6 +1460,13 @@ class TriageEngine:
                 if _cb.get("slip_transient_coef_m_per_rad") is not None:   # 2026-11-13: the slip TRANSIENT's share of a change's path error (report-only)
                     m["lane_change_slip_transient_coef_m_per_rad"] = float(_cb["slip_transient_coef_m_per_rad"]); m["lane_change_slip_transient_share"] = float(_cb.get("slip_transient_share_max") or 0.0)
                 m["lane_change_contract"] = str(_dc.get("status", "absent"))
+                try:   # 2026-11-13 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY): the measured tracking overhead vs the planner's reserve
+                    from tools.lane_change_analysis import tracking_overhead as _lcto
+                except ImportError:  # pragma: no cover
+                    from lane_change_analysis import tracking_overhead as _lcto  # type: ignore
+                _to = _lcto(f)
+                m["lane_change_overhead_status"] = str(_to.get("status", "absent")); m["lane_change_rho_measured"] = float(_to.get("max_rho_measured", float("nan")))
+                m["lane_change_rho_planner"] = _to.get("rho_planner"); m["lane_change_car_accel_p95"] = float(_to.get("max_car_p95", float("nan")))
                 try:   # 2026-11-13 (T-GT-PATH-CURVATURE-GRADE-ARTEFACT): grade windows where the GT κ disagrees with the map
                     from backend.invariant_lint import gt_curvature_windows as _gtcw
                 except ImportError:  # pragma: no cover

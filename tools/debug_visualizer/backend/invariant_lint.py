@@ -1442,9 +1442,27 @@ def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
     if r["status"] == "absent":
         return _finding(fid, title, "SKIP", "no Phase 3 decision fields (recording before 2026-11-12)", fields=fields, motivated_by=ref)
     val = {k: v for k, v in r.items() if k != "events"}
-    thr = f"incentive > {r.get('threshold_mps2', 0.3):.2f} m/s², margin ≥ 0, permitted, duration ≤ {r.get('max_duration_s', 6.0):.1f} s, regime 1 before the commit"
+    thr = f"incentive > {r.get('threshold_mps2', 0.3):.2f} m/s², margin ≥ 0, permitted, duration ≤ {r.get('max_duration_s', 6.0):.1f} s, regime 1 before the commit; car accel p95 ≤ a_rem and ρ_measured ≤ ρ_planner + 0.10"
+    # 2026-11-13 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY): the budget rule — the planner reserves ρ for the tracking loop; the car must stay inside a_rem
+    try:
+        try:
+            from tools.lane_change_analysis import tracking_overhead as _lcto
+        except ImportError:  # pragma: no cover
+            from lane_change_analysis import tracking_overhead as _lcto  # type: ignore
+        _to = _lcto(f)
+    except Exception:  # pragma: no cover
+        _to = {"status": "absent", "changes": []}
+    val["tracking_overhead"] = {k: v for k, v in _to.items() if k != "changes"}; val["tracking_overhead_changes"] = _to.get("changes", [])
+    if _to.get("status") in ("over_budget", "under_reserved"):
+        worst = max(_to["changes"], key=lambda c: (c["car_over_budget"], c["rho_measured"] or 0.0))
+        return _finding(fid, title, "WARN", f"lane change at t {worst['t0_s']} s: car accel p95 {worst['car_p95']:.2f} vs the path's {worst['path_p95']:.2f} → ρ_measured "
+                        f"{(worst['rho_measured'] if worst['rho_measured'] is not None else float('nan')):+.2f} against the planner's ρ {worst['rho_planner']:.2f} (a_rem {worst['a_rem']:.2f}) — "
+                        + ("the CAR EXCEEDED the budget the path was sized for: the reserve failed" if worst["car_over_budget"] else "under-reserved by more than the identification scatter")
+                        + "; re-identify behavior.lane_change.tracking_overhead_ratio on ≥ 5 runs per cadence regime (T-LANE-CHANGE-OVERHEAD-REIDENTIFY)",
+                        value=val, threshold=thr, fields=fields + ["vehicle/road_frame_lateral_offset", "control/lane_reference_cross_track_m", "control/lane_change_duration_s"], motivated_by=ref)
     if r["status"] == "ok":
-        return _finding(fid, title, "PASS", f"behaviour {'ON' if r['enabled'] else 'OFF'}: {r['n_commits']} commit(s), {r['n_aborts']} abort(s), no violation",
+        _rho_txt = (f"; measured overhead ρ {_to['max_rho_measured']:+.2f} vs planner {_to['rho_planner']:.2f}, car p95 {_to['max_car_p95']:.2f} ≤ budget" if _to.get("changes") else "")
+        return _finding(fid, title, "PASS", f"behaviour {'ON' if r['enabled'] else 'OFF'}: {r['n_commits']} commit(s), {r['n_aborts']} abort(s), no violation" + _rho_txt,
                         value=val, threshold=thr, fields=fields, motivated_by=ref)
     return _finding(fid, title, "WARN", f"{len(r['violations'])} violation(s): " + "; ".join(v["what"] for v in r["violations"][:4]) +
                     " — a behaviour-layer defect (behavior/lane_change.py), not a controller or scorer item", value=val, threshold=thr, fields=fields, motivated_by=ref)

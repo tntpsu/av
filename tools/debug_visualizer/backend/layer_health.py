@@ -356,6 +356,21 @@ class LayerHealthAnalyzer:
                 self._lane_change_curvature_bias_mask = _cbm
             if _cbm is not None and i < len(_cbm) and bool(_cbm[i]):
                 flags.append("lane_change_curvature_bias")
+            # 2026-11-13 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY): frames of a lane change whose car accel exceeded the sized budget or whose overhead exceeds the reserve.
+            _tom = getattr(self, "_lane_change_over_budget_mask", None)
+            if _tom is None:
+                _tom = np.zeros(len(f["vehicle/unity_time"]) if "vehicle/unity_time" in f else 0, dtype=bool)
+                if "control/lane_change_state" in f:
+                    try:
+                        from tools.lane_change_analysis import tracking_overhead as _lcto
+                    except ImportError:  # pragma: no cover
+                        from lane_change_analysis import tracking_overhead as _lcto  # type: ignore
+                    for _c in _lcto(f).get("changes", []):
+                        if _c["car_over_budget"] or _c["under_reserved"]:
+                            _tom[_c["frames"][0]:_c["frames"][1] + 1] = True
+                self._lane_change_over_budget_mask = _tom
+            if i < len(_tom) and bool(_tom[i]):
+                flags.append("lane_change_over_budget")
             # 2026-11-13 (T-MAP-ODOMETER-LEADS-GT): the κ-step windows where the map odometer is > 1 m off the ground truth.
             _mom = getattr(self, "_map_odometer_mask", None)
             if _mom is None:

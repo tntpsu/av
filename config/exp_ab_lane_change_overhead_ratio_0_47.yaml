@@ -1,0 +1,5 @@
+# Kill-switch arm (T-LANE-CHANGE-OVERHEAD-REIDENTIFY, 2026-11-13 evening): the tracking-overhead reserve identified on the body_minus_slow_slip loop
+# (11-13 12:30 promotion). The base is 0.35 since the course lead + corrected odometer (ten L2 runs: asleep max 0.30, awake max 0.27).
+behavior:
+  lane_change:
+    tracking_overhead_ratio: 0.47

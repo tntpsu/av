@@ -4428,6 +4428,23 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                             "fields": {"kappa_gt_min": float(_w["kmin"]), "kappa_gt_max": float(_w["kmax"]), "odo_m": _w.get("odo"), "player": "horizontal" if _gw.get("horizontal") else "legacy_3d"},
                             "root_cause": "gt_path_curvature_3d_formula" if not _gw.get("horizontal") else "gt_path_curvature_writer_regressed",
                         })
+                    # 2026-11-13 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY): the car's lateral accel vs the budget the path was sized for.
+                    try:
+                        from tools.lane_change_analysis import tracking_overhead as _lcto
+                    except ImportError:  # pragma: no cover
+                        from lane_change_analysis import tracking_overhead as _lcto  # type: ignore
+                    for _c in _lcto(f).get("changes", []):
+                        if _c["car_over_budget"] or _c["under_reserved"]:
+                            issues.append({
+                                "frame": int(_c["frames"][0]), "end_frame": int(_c["frames"][1]), "type": "lane_change_budget_exceeded" if _c["car_over_budget"] else "lane_change_reserve_under_identified",
+                                "severity": "medium" if _c["car_over_budget"] else "low",
+                                "description": (f"Lane change at t {_c['t0_s']} s: car lateral accel p95 {_c['car_p95']:.2f} m/s² vs the path's {_c['path_p95']:.2f} → tracking overhead ρ "
+                                                f"{(_c['rho_measured'] if _c['rho_measured'] is not None else float('nan')):+.2f} against the planner's reserve ρ {_c['rho_planner']:.2f} (a_rem {_c['a_rem']:.2f}). "
+                                                + ("The car exceeded the budget the path was sized for. " if _c["car_over_budget"] else "The reserve is under-identified by more than 0.10. ")
+                                                + "Re-identify behavior.lane_change.tracking_overhead_ratio (T-LANE-CHANGE-OVERHEAD-REIDENTIFY)."),
+                                "fields": {k: _c[k] for k in ("car_p95", "path_p95", "rho_measured", "rho_planner", "a_rem", "duration_s")},
+                                "root_cause": "lane_change_tracking_overhead_reserve",
+                            })
                     # 2026-11-13 (T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE): a tracking error PROPORTIONAL to the path's curvature inside a manoeuvre.
                     try:
                         from tools.lane_change_analysis import curvature_bias as _lccb

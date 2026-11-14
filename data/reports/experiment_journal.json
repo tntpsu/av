@@ -2062,5 +2062,19 @@
     "lesson": "The 1b lead (kappa at the car) and the innovation lead (refuted, #92) both failed for reference reasons, not for the lead itself: a lead extrapolates the error T ahead, so it must be compared with the path T ahead, on a map station that is actually the car's. Three fixes in one evening \u2014 the GT curvature frame (15:27), the lead's reference (ed2685f), the odometer's station \u2014 each exposed the next.",
     "superseded_by": null,
     "next": "Stage 2: re-identify tracking_overhead_ratio (0.47 -> ~0.1-0.15) on >= 5 L2 runs per regime and re-gate; T-LMPC-ENTRY-LAG-UNDER-TRUE-STATION; /sweep --quick on tonight's nightly (the first on the course lead + corrected odometer: every arc track's baseline moves by design)."
+  },
+  {
+    "date": "2026-11-13",
+    "target_track": "highway_3lane_l2_pass_slow_lead (x10 identification, x5 gate, both cadence regimes); highway_65 identity",
+    "target_metric": "lane-change tracking overhead rho = car lateral-accel p95 / path accel p95 - 1 over the changing frames (10 Hz grid); car accel p95 vs the 0.95 bar; manoeuvre duration",
+    "hypothesis": "tracking_overhead_ratio 0.47 was identified on the body_minus_slow_slip loop (its sideslip transient through K_psi); on the promoted course lead the loop adds ~0.1-0.3, so the planner over-reserves and every change is ~0.25 s / 4 m longer than the budget allows. Re-identify on >= 5 runs per regime, set the constant to the max of the worse regime rounded up to 0.05, and the car stays <= 0.95 while the path shortens.",
+    "approach": "ONE definition in tools/lane_change_analysis.tracking_overhead (the LaneCompliance scorer's grid and window; the gate scripts' path-arc window read 0.07-0.38 on the same runs - the definition travels with the number); six new base-config L2 runs + the four course-lead runs of the evening = ten (five per regime); the harness at the new value; lint WARN (car > a_rem or rho_measured > rho_planner + 0.10) + PhilViz consumers; Unity gate L2 x3 asleep + x2 awake + highway_65.",
+    "outcome": "PASS, PROMOTED (tracking_overhead_ratio 0.35; 0.47 = kill-switch overlay). Identification: asleep 0.27 / 0.30 / 0.24 / 0.09 / 0.15 (max 0.30), awake 0.13 / 0.13 / 0.19 / 0.12 / 0.27 (max 0.27) -> 0.35 (0.30 would have put the worst run at 0.944 against the 0.95 bar). The first four runs had suggested the asleep regime was 2x worse; with five per regime they overlap - scatter, and the max-of-all rule covers it. Gate: 5/5 changes in 5.35 s (predicted 5.34; was 5.58), car accel p95 0.897 / 0.822 / 0.829 / 0.889 / 0.793 (path 0.69-0.70; rho_measured +0.14..+0.29), peak path error 0.065-0.081, SI 100, LaneCompliance 100, Trajectory 99.1-99.4, 0 collisions, lint 0 FAIL; highway_65 99.97 identity. Harness (dynamic plant) at 0.35: T 5.35, rho -0.01, peak 0.074, success. The lint WARN fires on the 06:20 rho-0 run (car 1.56 vs a_rem 0.98) and on none of the fifteen course-lead runs.",
+    "outcome_status": "success",
+    "promoted": true,
+    "fix_level": "config (an identified constant refreshed after the loop it describes changed; no code path changed)",
+    "lesson": "An identified constant carries the controller it was measured on; re-identify after every loop change with the SAME definition and >= 5 runs per operating regime, and bound the worst regime rather than the median (the median under-reserved one run in the morning). Four runs were not enough to tell a regime effect from scatter.",
+    "superseded_by": null,
+    "next": "The lane change now runs at the car's budget with the shortest path the measured loop allows (5.35 s / 80 m at 15 m/s). Next capability steps: an in-traffic scenario with a faster follower in the target lane (MOBIL's politeness / safety terms have only been exercised with a free target lane), T-NIGHTLY-LANE-CHANGE-SCENARIO so the nightly covers it, T-LMPC-ENTRY-LAG-UNDER-TRUE-STATION for the hill entries at 0.12 g."
   }
 ]

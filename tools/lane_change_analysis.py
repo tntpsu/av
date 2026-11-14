@@ -398,6 +398,57 @@ def curvature_bias(f: h5py.File) -> Dict[str, Any]:
             "slip_curvature_source": slip_src}
 
 
+RHO_UNDER_RESERVE_TOL = 0.10   # 2026-11-13 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY): ρ_measured may exceed ρ_planner by the identification scatter before the reserve counts as under-identified
+
+
+def tracking_overhead(f: h5py.File) -> Dict[str, Any]:
+    """Per lane change: the tracking controller's lateral-acceleration OVERHEAD the planner's reserve must cover (T-LANE-CHANGE-OVERHEAD-REIDENTIFY,
+    2026-11-13). ONE definition: over the `changing` frames, car p95 = `lateral_rates` of the car's road-frame offset, path p95 = the same of the commanded
+    path (offset − cross-track error), both on the 10 Hz uniform grid with the 0.5 s window (the LaneCompliance scorer's quantity);
+    ρ_measured = car_p95 / path_p95 − 1. The planner designed the path for a_rem / (1 + ρ_planner), so a_rem = 5.7735·w/T²·(1 + ρ_planner) from the recorded
+    duration; `car_over_budget` = car_p95 > a_rem (the reserve failed), `under_reserved` = ρ_measured > ρ_planner + RHO_UNDER_RESERVE_TOL. The window choice
+    moves ρ by ±0.1 (the gate scripts' path-arc window read 0.07–0.38 where this reads 0.13–0.30 on the same runs) — quote the definition with the number.
+    Status: "ok" | "under_reserved" | "over_budget" | "absent"."""
+    try:
+        from tools.lane_compliance import lateral_rates
+    except ImportError:  # pragma: no cover
+        from lane_compliance import lateral_rates  # type: ignore
+    n = _n(f)
+    state = _str(f, F_STATE, n); e = _arr(f, F_REF_CT, n); rfo = _arr(f, F_RFO, n); t = _time(f, n); dur = _arr(f, F_DUR, n)
+    if state is None or e is None or rfo is None or t is None:
+        return {"status": "absent", "changes": [], "rho_planner": None, "max_rho_measured": float("nan"), "max_car_p95": float("nan")}
+    cfg = lane_change_config(f)
+    rho_pl = float(cfg.get("tracking_overhead_ratio", 0.0) or 0.0)
+    budget = float(((snapshot(f).get("trajectory", {}) or {}).get("lateral_accel_budget_g", 0.10) or 0.10)) * 9.81
+    width = float(np.nanmedian(_arr(f, F_LANE_WIDTH, n))) if _arr(f, F_LANE_WIDTH, n) is not None else 3.6
+    changing = np.asarray(state) == "changing"
+    out = []
+    i = 0
+    while i < n:
+        if not changing[i]:
+            i += 1; continue
+        j = i
+        while j + 1 < n and changing[j + 1]:
+            j += 1
+        if j - i >= 10:
+            tt = t[i:j + 1]; car = lateral_rates(tt, rfo[i:j + 1]); path = lateral_rates(tt, rfo[i:j + 1] - e[i:j + 1])
+            cp, pp = float(car.get("accel_p95", float("nan"))), float(path.get("accel_p95", float("nan")))
+            rho = (cp / pp - 1.0) if (np.isfinite(cp) and np.isfinite(pp) and pp > 1e-3) else float("nan")
+            T = float(np.nanmedian(dur[i:j + 1])) if dur is not None and np.isfinite(dur[i:j + 1]).any() else float(tt[-1] - tt[0])
+            a_path_design = 5.7735 * width / (T * T) if T > 0 else float("nan")
+            a_rem = a_path_design * (1.0 + rho_pl)
+            out.append({"t0_s": round(float(tt[0]), 2), "t1_s": round(float(tt[-1]), 2), "frames": (int(i), int(j)), "duration_s": round(T, 2),
+                        "car_p95": round(cp, 3), "path_p95": round(pp, 3), "rho_measured": round(rho, 3) if np.isfinite(rho) else None,
+                        "rho_planner": rho_pl, "a_rem": round(a_rem, 3), "budget": round(budget, 3), "peak_abs_error_m": round(float(np.nanmax(np.abs(e[i:j + 1]))), 3),
+                        "car_over_budget": bool(np.isfinite(cp) and cp > a_rem + 1e-6),
+                        "under_reserved": bool(np.isfinite(rho) and rho > rho_pl + RHO_UNDER_RESERVE_TOL)})
+        i = j + 1
+    status = "absent" if not out else ("over_budget" if any(c["car_over_budget"] for c in out) else ("under_reserved" if any(c["under_reserved"] for c in out) else "ok"))
+    rhos = [c["rho_measured"] for c in out if c["rho_measured"] is not None]
+    return {"status": status, "changes": out, "rho_planner": rho_pl, "budget": budget,
+            "max_rho_measured": float(max(rhos)) if rhos else float("nan"), "max_car_p95": float(max(c["car_p95"] for c in out)) if out else float("nan")}
+
+
 def summary_lines(path: str | Path) -> List[str]:
     with h5py.File(path, "r") as f:
         n = _n(f)
@@ -416,6 +467,11 @@ def summary_lines(path: str | Path) -> List[str]:
         lines.append(f"      sizing: budget {_bud:.2f} m/s² (the car's), tracking overhead ratio ρ {_rho:.2f} → path designed for {_bud / (1.0 + _rho):.2f} m/s² "
                      f"(straight-road duration {float(np.sqrt(5.7735 * 3.6 / (_bud / (1.0 + _rho)))):.2f} s for 3.6 m)"
                      + ("  ← legacy sizing: perfect tracking assumed" if _rho <= 0.0 else ""))
+        _to = tracking_overhead(f)   # 2026-11-13 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY): the measured overhead per change, the planner's reserve vs the car
+        for _c in _to.get("changes", []):
+            lines.append(f"      measured overhead @ {_c['t0_s']} s: car accel p95 {_c['car_p95']:.2f} vs path {_c['path_p95']:.2f} → ρ_measured {_c['rho_measured'] if _c['rho_measured'] is not None else float('nan'):+.2f} "
+                         f"(planner ρ {_c['rho_planner']:.2f}, a_rem {_c['a_rem']:.2f}; changing-window p95 on the 10 Hz grid)"
+                         + ("  ← CAR OVER BUDGET: the reserve failed" if _c["car_over_budget"] else ("  ← under-reserved by > 0.10: re-identify tracking_overhead_ratio" if _c["under_reserved"] else "")))
         for ev in dc.get("events", []):
             if ev["kind"] == "commit":
                 lines.append(f"      commit @ {ev['t_s']}s lane {ev['from']} → {ev['to']}: incentive {ev['incentive_mps2']:+.2f} m/s², margin "

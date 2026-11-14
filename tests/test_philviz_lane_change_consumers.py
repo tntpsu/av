@@ -127,3 +127,37 @@ def test_curvature_bias_consumers_fire_on_the_slip_reproducer_and_clear_with_the
         assert "path-arc sideslip unsubtracted" not in lint2["detail"]
     eng2 = TriageEngine(out["reference"])
     assert "lmpc_slip_unsubtracted_on_planner_path" not in {p["pattern_id"] for p in eng2.generate_triage()["matched_patterns"]}
+
+
+def test_tracking_overhead_consumers_fire_when_the_car_exceeds_the_sized_budget_and_are_clear_on_the_harness(recs):
+    """T-LANE-CHANGE-OVERHEAD-REIDENTIFY (2026-11-13): `tracking_overhead()` — car accel p95 vs the path's over the `changing` window (10 Hz grid) → ρ_measured
+    against the planner's reserve. The 06:20 gate run (ρ_planner 0, car 1.56 vs a_rem 0.98) is the reserve failing; the clean harness trace is inside."""
+    from tools.lane_change_analysis import tracking_overhead
+    from tools.debug_visualizer.backend import invariant_lint as il
+    clean, _ = recs
+    with h5py.File(clean, "r") as f:
+        r = tracking_overhead(f)
+        assert r["status"] in ("ok", "absent") and all(not c["car_over_budget"] for c in r["changes"])
+    assert not [i for i in detect_issues(clean)["issues"] if i["type"] in ("lane_change_budget_exceeded", "lane_change_reserve_under_identified")]
+    eng = TriageEngine(clean)
+    assert "lane_change_reserve_under_identified" not in {p["pattern_id"] for p in eng.generate_triage()["matched_patterns"]}
+    bad = REPO_ROOT / "data" / "recordings" / "recording_20261113_062048.h5"
+    if not bad.exists():
+        pytest.skip("the 2026-11-13 06:20 lane-change gate recording (ρ_planner 0) is not on this machine")
+    with h5py.File(bad, "r") as f:
+        r = tracking_overhead(f)
+        assert r["status"] == "over_budget" and r["changes"][0]["car_over_budget"] and r["changes"][0]["rho_measured"] > 0.5 and r["changes"][0]["rho_planner"] == 0.0
+        lint = il.check_lane_change_decision_contract(f)
+        assert lint["severity"] == "WARN" and "reserve failed" in lint["detail"]
+    issues = [i for i in detect_issues(bad)["issues"] if i["type"] == "lane_change_budget_exceeded"]
+    assert len(issues) == 1 and issues[0]["root_cause"] == "lane_change_tracking_overhead_reserve"
+    eng = TriageEngine(bad); m = eng._extract_aggregate_metrics()
+    assert m["lane_change_overhead_status"] == "over_budget" and m["lane_change_car_accel_p95"] > 1.3
+    assert "lane_change_reserve_under_identified" in {p["pattern_id"] for p in eng.generate_triage()["matched_patterns"]}
+    lh = LayerHealthAnalyzer(bad).compute()
+    assert sum(1 for fr in lh["frames"] if "lane_change_over_budget" in fr.get("control_flags", [])) >= 40
+    good = REPO_ROOT / "data" / "recordings" / "recording_20261113_200032.h5"     # course lead, ρ_planner 0.47: car 0.72 vs a_rem 0.98, ρ 0.13
+    if good.exists():
+        with h5py.File(good, "r") as f:
+            lint = il.check_lane_change_decision_contract(f)
+            assert lint["severity"] == "PASS" and "measured overhead" in lint["detail"]

@@ -1533,7 +1533,14 @@ behavior:
     # after any lateral-loop change (the course-state item should bring it toward 0.1 and the path back toward 4.6 s). 0.0 = legacy sizing
     # (overlay config/exp_ab_lane_change_overhead_ratio_0.yaml). On an arc the remaining budget is smaller and a change may become infeasible
     # within max_duration_s — that is the physics, not a defect.
-    tracking_overhead_ratio: 0.47
+    # RE-IDENTIFIED 2026-11-13 ~21:20 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY) on the promoted course-lead loop (course_yaw_lead + path_extrapolated, corrected map
+    # odometer): ρ_measured = car accel p95 ÷ path accel p95 − 1 over the `changing` frames on the 10 Hz uniform grid (tools/lane_change_analysis.tracking_overhead),
+    # ten L2 runs, five per cadence regime — asleep 0.27 / 0.30 / 0.24 / 0.09 / 0.15 (max 0.30), awake 0.13 / 0.13 / 0.19 / 0.12 / 0.27 (max 0.27); the
+    # constant is the max of the worse regime rounded UP to 0.05 (the reserve must bound the car in the nightly's regime; the 11-13 morning median 0.47
+    # under-reserved one run). 0.47 was the body_minus_slow_slip loop's overhead (its slip transient through K_ψ, 11-13 06:20–09:40: 0.39–0.69, median 0.47).
+    # At 0.35: path 0.73 m/s², T 5.34 s / 80 m at 15 m/s (was 5.57 s / 84 m); predicted car accel p95 on the worst recorded run 0.91 ≤ the 0.95 gate.
+    # Kill-switches: config/exp_ab_lane_change_overhead_ratio_0_47.yaml (the 12:30 value), exp_ab_lane_change_overhead_ratio_0.yaml (perfect tracking assumed).
+    tracking_overhead_ratio: 0.35
 
 # ── Experiments (never on in production; overlays config/exp_*.yaml switch them on) ─────────────────
 experiment:
