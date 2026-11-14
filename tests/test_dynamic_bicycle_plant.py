@@ -74,7 +74,7 @@ class TestLaneChangeMechanism:
         from tools.lane_change_analysis import curvature_bias
         rows = {}
         for plant in ("kinematic", "dynamic"):
-            cfg = H._harness_cfg(behavior_overrides={"enabled": True, "tracking_overhead_ratio": 0.0})      # the 11-13 06:xx gate's path
+            cfg = H._harness_cfg(behavior_overrides={"enabled": True, "tracking_overhead_ratio": 0.0}); cfg["trajectory"]["mpc"]["mpc_heading_error_source"] = "body_minus_slow_slip"   # the reproducer runs on the heading state it was measured against (the base is course_yaw_lead since 2026-11-13 evening)      # the 11-13 06:xx gate's path
             tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, plant=plant)
             st = tr.col("state").astype(str); ch = np.where(st == "changing")[0]; w = slice(ch[0], ch[-1] + 1)
             e = tr.col("e_ref").astype(float)[w]; t = tr.col("t").astype(float)[w]; rfo = tr.col("rfo").astype(float)[w]

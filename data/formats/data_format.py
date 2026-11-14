@@ -637,6 +637,8 @@ class ControlCommand:
     velocity_profile_speed_mps: Optional[float] = None
     velocity_profile_active: bool = False
     velocity_profile_station_m: float = 0.0
+    track_odometer_raw_m: float = 0.0            # T-MAP-ODOMETER-LEADS-GT (2026-11-13): the legacy car-path-length odometer (|Δposition| summed)
+    map_odometer_correction_m: float = 0.0       # cumulative raw − corrected station (the lane-offset correction ds/(1 + κ·e) applied so far)
     # Launch throttle ramp diagnostics
     launch_throttle_cap: Optional[float] = None
     launch_throttle_cap_active: bool = False

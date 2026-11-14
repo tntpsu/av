@@ -341,7 +341,7 @@ class TestPathArcSideslipReproducer:
     def _run(self, source: str, body_slip: bool, slip_scale: float):
         import tests.lane_change_harness as H
         # the 11-12 gate's path (ρ 0: the whole budget to the path, κ_peak 0.0043) — the mechanism was measured on it; the base's ρ 0.47 (2026-11-13) halves the slip bias
-        cfg = H._harness_cfg(behavior_overrides={"enabled": True, "tracking_overhead_ratio": 0.0}); cfg["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] = source
+        cfg = H._harness_cfg(behavior_overrides={"enabled": True, "tracking_overhead_ratio": 0.0}); cfg["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] = source; cfg["trajectory"]["mpc"]["mpc_heading_error_source"] = "body_minus_slow_slip"   # the reproducer runs on the heading state it was measured against (the base is course_yaw_lead since 2026-11-13 evening)
         tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, body_slip=body_slip, slip_scale=slip_scale)
         st = tr.col("state").astype(str); ch = np.where(st == "changing")[0]; assert len(ch) > 50
         w = slice(ch[0], ch[-1] + 1); e = tr.col("e_ref").astype(float)[w]; k = tr.col("kappa_ref").astype(float)[w]

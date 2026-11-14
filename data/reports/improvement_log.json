@@ -1338,5 +1338,46 @@
     "prevention": "Lint every GT field a kappa-scheduled term consumes against the map (gt_curvature_vs_map, landed) and reproduce a GT artefact offline from the track geometry (tools/gt_path_curvature_replay.py) before the first Unity run; verify a GT writer change on a track that exercises every geometry it touches (grade).",
     "detection_method": "stage-1b gate frame table (the lead term's -2.3 deg kick at hill C1) -> GT-vs-map disagreement scan -> track YAML segment at the odometer",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-13",
+    "commit_summary": "fix(map): the track odometer divides each position increment by (1 + kappa_map*e_right) \u2014 the map station is the CENTRELINE's arc length, not the car's path length (trajectory.map_odometer_lane_offset_correction; lint map_odometer_vs_gt; fields track_odometer_raw_m / map_odometer_correction_m)",
+    "issue": "Every map lookup (LMPC kappa(s) horizon + FF, inter-frame kappa, Stanley FF, regime hand-off horizon, velocity-profile / posted-limit / ACC-lead stations, the course lead's kappa_bar) was indexed by the car's own travelled distance, (1 + kappa*e) per centreline metre: hill +2.6 / +2.8 / +5.2 m ahead of the ground truth at its kappa steps, s_loop / hairpin / mixed +-3 m \u2014 every preview-based term pre-steered / braked / handed off 3-6 m early for a year, and the stage-1c course lead turned the 3.6 m at hill's C2 into +1.3 deg of heading state.",
+    "deduction_eliminated": "s_loop Trajectory 96.5 -> 98.5, hairpin 91.9-93.6 -> 97.0, mixed 97.4-97.8 -> 98.7 (brake / hand-off / FF stations on the true station); exposed the LMPC's true hill entry lag (0.12-0.14 on body_minus_slow_slip) that the course lead then fixes",
+    "tracks_affected": [
+      "hill_highway",
+      "s_loop",
+      "hairpin_15",
+      "mixed_radius",
+      "highway_3lane_l2_pass_slow_lead",
+      "sweeping_highway",
+      "highway_65"
+    ],
+    "root_cause": "Dead-reckoning the station from |delta position| of the car while the map's stations are the centreline's arc length; the Frenet denominator ds_centre = ds_car / (1 + kappa*e_right) was missing. Invisible because the lane offset is constant (+1.8 m) and the loop corrects an early feedforward into a few cm of entry offset.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Replay every dead-reckoned quantity from its recorded inputs and compare with the truth at known stations before a preview-based term is promoted (lint map_odometer_vs_gt does it per kappa step); a station that indexes a reference must be projected onto that reference.",
+    "detection_method": "stage-1c Unity gate frame table at hill's C2 (the lead over-anticipating) -> per-step map-vs-GT offsets on the recordings -> offline replay of the integrator (0.000 m) and of the correction",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-13",
+    "commit_summary": "feat(lmpc): course_yaw_lead + path_extrapolated PROMOTED as the LMPC heading state (stage 1c of T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING) \u2014 the course error plus an explicit sideslip lead T(v)*LP(r - v*kappa_bar), kappa_bar the mean path curvature over the next v*T",
+    "issue": "The LMPC's damping came by accident from the body heading's sideslip transient, corrected through K_psi: lane-change controller overhead rho 0.35-0.47, barely damped 0.4-0.5 Hz weave margin on hill / H2 (plant zeta 0.04-0.08), and on the body_minus_slow_slip arm hill entries 0.12-0.16 on the true station.",
+    "deduction_eliminated": "hill entries 0.139-0.143 / 0.118-0.123 -> 0.054-0.093 (Trajectory 98.2-98.3 -> 98.7-98.8); L2 peak path error 0.10-0.13 -> 0.062-0.068 at car accel p95 0.70-0.82 (was 0.82-0.95), rho 0.35-0.45 -> 0.09-0.15; plant zeta 0.04-0.08 -> 0.29-0.44",
+    "tracks_affected": [
+      "hill_highway",
+      "highway_3lane_l2_pass_slow_lead",
+      "highway_h2_steady",
+      "mixed_radius",
+      "sweeping_highway",
+      "highway_65"
+    ],
+    "root_cause": "Missing physics in the heading state: the kinematic model's psi is the course, and the plant's sideslip lead T(v) has to be written explicitly; the first two forms failed on their REFERENCE (1b: kappa at the car read the QP's pre-steer as an error; the filed innovation lead has no derivative content, refuted on the plant), the third compares r with the path T ahead on a correct map station.",
+    "process_stage": "design",
+    "process_sub": "design/missing-physics",
+    "prevention": "Rank every candidate damping term by zeta on the dynamic plant before Unity; a lead on an error extrapolates the reference too; lint the map station the lead reads (map_odometer_vs_gt) and the lead itself (lmpc_heading_lead: mean on arcs, pre-steer conflict, kappa_bar contract).",
+    "detection_method": "journal #74 (pure course unstable) -> dynamic-plant harness (stage 1a/1b) -> 1b gate frame table -> harness refutation of the innovation form -> odometer replay -> re-gate",
+    "detection_delay_iterations": 2
   }
 ]

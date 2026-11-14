@@ -49,7 +49,8 @@ WRITER_REFERENCE_ARM_KEYS = {"trajectory.mpc.mpc_e_lat_reference_mode", "traject
                              "trajectory.mpc.mpc_output_units", "trajectory.mpc.mpc_plant_leff_m", "trajectory.mpc.mpc_actuator_gain_ratio",
                              "trajectory.mpc.mpc_ff_decomposition_actuator_consistent", "trajectory.mpc.mpc_actuator_state_source",
                              "trajectory.mpc.mpc_heading_error_source", "trajectory.mpc.mpc_heading_slip_filter_tau_s", "trajectory.mpc.mpc_heading_slip_steady_model",
-                             "trajectory.lane_reference_source", "control.regime.transition_blend_partner", "control.regime.regime_preview_mode"}   # 2026-11-10/11 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–3); new keys that day — recordings before lack them
+                             "trajectory.lane_reference_source", "control.regime.transition_blend_partner", "control.regime.regime_preview_mode",
+                             "trajectory.map_odometer_lane_offset_correction"}   # 2026-11-10/11 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–3); new keys that day — recordings before lack them
 SPEED_LOOP_ARM_KEY = "control.longitudinal.speed_loop_mode"     # T-LONG-ARC-SPEED-SHORTFALL, exists since 2026-11-07 evening
 POSTED_LIMIT_ARM_KEY = "trajectory.velocity_profiler.posted_limit_ceiling"   # T-LONG-POSTED-LIMIT-NOT-IN-TARGET, exists since 2026-11-08
 EXPERIMENT_ARM_KEY = il.EXPERIMENT_ARM_KEY                                   # T-LINT-INJECTION-ARM, exists since 2026-11-09
@@ -208,7 +209,7 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
                                   "mpc_lookahead_cost_distance_source": "gt_lookahead", "mpc_output_units": "speed_map",
                                   "mpc_plant_leff_m": 3.6, "mpc_actuator_gain_ratio": 1.0, "mpc_ff_decomposition_actuator_consistent": True,
                                   "mpc_actuator_state_source": "command", "mpc_heading_error_source": "body_minus_slow_slip", "mpc_heading_slip_filter_tau_s": 3.0, "mpc_heading_slip_steady_model": "kappa_scheduled", "mpc_heading_slip_steady_a_m": 1.714, "mpc_heading_slip_steady_b_s2": 0.02239, "mpc_heading_lead_filter_tau_s": 0.10, "mpc_heading_lead_source": "plant_model", "mpc_heading_lead_reference": "path_extrapolated", "mpc_solver_accept_inaccurate": False, "mpc_heading_slip_curvature_source": "road_gt"},
-                          "lane_reference_source": "unity_selected"},
+                          "lane_reference_source": "unity_selected", "map_odometer_lane_offset_correction": True},
            "control": {"regime": {"stanley_tight_curve_routing": True, "transition_blend_partner": "stanley_law", "regime_preview_mode": "handoff_horizon"}, "interframe_extrapolation": {"enabled": True},
                        "longitudinal": {"accel_tracking_measured_accel_source": "same_filter", "measured_jerk_cap_enabled": False,
                                         "speed_loop_mode": "closed_pi"}}}
@@ -952,3 +953,65 @@ class TestLmpcHeadingLead:
         with h5py.File(p, "r") as f:
             r = il.check_lmpc_heading_lead(f); a = il.heading_lead_analysis(f)
         assert a["kbar"]["status"] == "n/a" and a["reference"] == "at_car" and r["severity"] == "PASS"
+
+
+class TestMapOdometerVsGt:
+    """T-MAP-ODOMETER-LEADS-GT (2026-11-13): lint `map_odometer_vs_gt` + its PhilViz consumers. The 15:27 hill control carries the legacy ladder
+    (+0.2 / +2.5 / +2.9 / +5.6 m: the odometer ahead of the truth on two left R100 arcs at e = +1.8 m), sweeping has no locatable step."""
+    HILL = REPO_ROOT / "data" / "recordings" / "recording_20261113_152735.h5"
+    SWEEP = REPO_ROOT / "data" / "recordings" / "recording_20261113_153314.h5"
+
+    def test_legacy_hill_warns_with_the_ladder(self):
+        if not self.HILL.exists():
+            pytest.skip("the 2026-11-13 hill control is not on this machine")
+        with h5py.File(self.HILL, "r") as f:
+            r = il.check_map_odometer_vs_gt(f); a = il.map_odometer_offsets(f)
+        assert r["severity"] == "WARN" and "legacy" in r["detail"] and a["corrected"] is None
+        offs = [s["offset_m"] for s in a["steps"]]
+        assert len(offs) == 4 and offs[0] < 1.0 and 2.0 < offs[1] < 3.5 and 2.0 < offs[2] < 3.5 and 4.5 < offs[3] < 6.5, offs
+        if self.SWEEP.exists():
+            with h5py.File(self.SWEEP, "r") as f:
+                assert il.check_map_odometer_vs_gt(f)["severity"] in ("PASS", "SKIP")
+
+    @staticmethod
+    def _synthetic(p, corrected, offset_m):
+        import json
+        n = 800; v = 12.0; dt = 0.05
+        with h5py.File(p, "w") as f:
+            t = np.arange(n) * dt; st = 3.0 + np.cumsum(np.full(n, v * dt))
+            kgt = np.where((st >= 200.0) & (st < 350.0), 0.01, 0.0)                     # the truth: an R100 arc from 200 to 350 m
+            kmap = np.where((st + offset_m >= 200.0) & (st + offset_m < 350.0), 0.01, 0.0)   # the map read on an odometer `offset_m` AHEAD
+            f["ground_truth/path_curvature"] = kgt; f["control/curvature_map_abs"] = kmap; f["vehicle/unity_time"] = t
+            f["control/velocity_profile_station_m"] = st; f["vehicle/speed"] = np.full(n, v)
+            cfg = {"trajectory": {"map_odometer_lane_offset_correction": corrected}}
+            f.create_dataset("meta/runtime_config_json", data=np.array([json.dumps(cfg).encode()], dtype="S"))
+
+    def test_synthetic_arms(self, tmp_path):
+        p = tmp_path / "odo.h5"
+        self._synthetic(p, True, 0.0)
+        with h5py.File(p, "r") as f:
+            r = il.check_map_odometer_vs_gt(f)
+        assert r["severity"] == "PASS" and r["value"]["max_abs_offset_m"] < 0.7
+        self._synthetic(p, True, 4.0)
+        with h5py.File(p, "r") as f:
+            r = il.check_map_odometer_vs_gt(f); a = il.map_odometer_offsets(f)
+        assert r["severity"] == "FAIL" and "regressed" in r["detail"] and 3.3 < a["max_abs_offset_m"] < 4.7
+        assert all(s["offset_m"] > 0 for s in a["steps"])                                  # + = the odometer ahead
+        self._synthetic(p, False, 4.0)
+        with h5py.File(p, "r") as f:
+            assert il.check_map_odometer_vs_gt(f)["severity"] == "WARN"
+
+    def test_philviz_consumers_fire_on_hill_and_not_on_sweeping(self):
+        if not (self.HILL.exists() and self.SWEEP.exists()):
+            pytest.skip("the 2026-11-13 recordings are not on this machine")
+        from backend.issue_detector import detect_issues
+        from backend.triage_engine import TriageEngine
+        from backend.layer_health import LayerHealthAnalyzer
+        issues = [i for i in detect_issues(self.HILL)["issues"] if i["type"] == "map_odometer_misaligned"]
+        assert len(issues) == 3 and all(i["root_cause"] == "map_odometer_car_path_length" for i in issues)
+        eng = TriageEngine(self.HILL); m = eng._extract_aggregate_metrics()
+        assert m["map_odometer_max_abs_offset_m"] > 4.5 and m["map_odometer_n_steps"] == 4
+        assert "map_odometer_leads_gt" in {p_["pattern_id"] for p_ in eng.generate_triage()["matched_patterns"]}
+        lh = LayerHealthAnalyzer(self.HILL).compute()
+        assert sum(1 for fr in lh["frames"] if "map_odometer_misaligned" in fr.get("control_flags", [])) >= 3
+        assert not [i for i in detect_issues(self.SWEEP)["issues"] if i["type"] == "map_odometer_misaligned"]

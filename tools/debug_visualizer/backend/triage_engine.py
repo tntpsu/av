@@ -300,6 +300,17 @@ PATTERNS = [
         "check": lambda m: int(m.get("lane_change_n_violations", 0) or 0) > 0,
     },
     {
+        "id": "map_odometer_leads_gt",
+        "name": "Map odometer station off the ground truth at a κ step — the integrator summed the car's path length, not the centreline's",
+        "severity": "measurement",
+        "code_pointer": "av_stack/orchestrator.py _update_track_odometer (map_odometer_lane_offset_correction) · lint map_odometer_vs_gt",
+        "config_lever": "trajectory.map_odometer_lane_offset_correction: true (ds/(1 + κ·e)); false = the legacy car-path-length odometer",
+        "fix_hint": "A car e metres right of the centreline travels (1 + κ·e) per centreline metre: at e = +1.8 m hill's left R100 arcs put the station +2.6 / +2.8 / +5.2 m "
+                    "ahead of the GT, right arcs behind. Every map lookup (LMPC FF and κ(s) horizon, brake / posted-limit / hand-off stations, the course lead's κ̄) "
+                    "then reads the map that far off. T-MAP-ODOMETER-LEADS-GT (2026-11-13).",
+        "check": lambda m: (m.get("map_odometer_max_abs_offset_m") or 0.0) > 1.0 if m.get("map_odometer_max_abs_offset_m") == m.get("map_odometer_max_abs_offset_m") else False,
+    },
+    {
         "id": "lmpc_heading_lead_fights_preview",
         "name": "course_yaw_lead opposes the QP's pre-steer before an arc — the lead's reference curvature is read at the car, not T ahead",
         "severity": "control",
@@ -1445,6 +1456,13 @@ class TriageEngine:
                     from tools.debug_visualizer.backend.invariant_lint import gt_curvature_windows as _gtcw  # type: ignore
                 _gw = _gtcw(f)
                 m["gt_curvature_artefact_windows"] = int(len(_gw.get("grade", []))); m["gt_curvature_generation"] = "horizontal" if _gw.get("horizontal") else "legacy_3d"
+                try:   # 2026-11-13 (T-MAP-ODOMETER-LEADS-GT): the map odometer vs the GT at κ steps
+                    from backend.invariant_lint import map_odometer_offsets as _moo
+                except ImportError:  # pragma: no cover
+                    from tools.debug_visualizer.backend.invariant_lint import map_odometer_offsets as _moo  # type: ignore
+                _mo = _moo(f)
+                m["map_odometer_max_abs_offset_m"] = float(_mo.get("max_abs_offset_m", float("nan"))); m["map_odometer_n_steps"] = int(len(_mo.get("steps") or []))
+                m["map_odometer_corrected"] = _mo.get("corrected")
                 try:   # 2026-11-13 evening (stage 1c): the course lead vs the QP's pre-steer
                     from backend.invariant_lint import heading_lead_analysis as _hla
                 except ImportError:  # pragma: no cover

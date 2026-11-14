@@ -65,7 +65,7 @@ def test_path_arc_slip_reports_the_lane_change_windows_and_the_kappa_source(tmp_
     harness too) and the heading-state residual is smaller under `reference` than under `road_gt`; the CLI prints the window without crashing
     (2026-11-13: `main()` iterated the `path_arcs` list as a model dict — a traceback after the first line on every lane-change recording)."""
     import tests.lane_change_harness as H
-    cfg = H._harness_cfg(behavior_overrides={"enabled": True, "tracking_overhead_ratio": 0.0}); cfg["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] = "road_gt"   # the 11-12 gate's path (ρ 0)
+    cfg = H._harness_cfg(behavior_overrides={"enabled": True, "tracking_overhead_ratio": 0.0}); cfg["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] = "road_gt"; cfg["trajectory"]["mpc"]["mpc_heading_error_source"] = "body_minus_slow_slip"   # the reproducer runs on the heading state it was measured against (the base is course_yaw_lead since 2026-11-13 evening)   # the 11-12 gate's path (ρ 0)
     tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, plant="dynamic")   # 2026-11-13 PM: the sideslip plant (steady + transient), the mechanism Unity has
     p = tr.write_h5(tmp_path / "l2_slip.h5")
     r = hsm.replay(str(p))

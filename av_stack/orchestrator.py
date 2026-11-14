@@ -1596,6 +1596,7 @@ class AVStack:
         # so the YAML segment lookup works without Unity sending roadCenterReferenceT.
         self._track_odometer_m: float = 0.0
         self._track_odometer_unwrapped_m: float = 0.0  # never wraps — for end-of-track detection
+        self._track_odometer_raw_m: float = 0.0        # T-MAP-ODOMETER-LEADS-GT (2026-11-13): the legacy car-path-length odometer, recorded for the lint
         self._track_odometer_last_pos: Optional[np.ndarray] = None
         self._track_map_curvature: float = 0.0  # curvature at current odometer position
         self._map_curvature_preview_horizon_signed: Optional[list] = None
@@ -1775,6 +1776,7 @@ class AVStack:
                 start_dist = float(cfg.get('start_distance', 0.0) or 0.0)
                 self._track_odometer_m = start_dist
                 self._track_odometer_unwrapped_m = start_dist
+                self._track_odometer_raw_m = start_dist
                 self._track_odometer_last_pos = None
                 logger.info(
                     "[LOOKAHEAD_ENTRY] Loaded track profile '%s' curves=%d total=%.2fm start_dist=%.1fm loop=%s",
@@ -2257,10 +2259,28 @@ class AVStack:
         pos = self._extract_position(vehicle_state_dict)
         if self._track_odometer_last_pos is not None:
             self._map_odometer_update_count += 1
-            delta = float(np.linalg.norm(pos - self._track_odometer_last_pos))
-            if 0.0 < delta < 5.0:  # guard against teleports
+            delta_car = float(np.linalg.norm(pos - self._track_odometer_last_pos))
+            delta = delta_car
+            if 0.0 < delta_car < 5.0:  # guard against teleports
+                # T-MAP-ODOMETER-LEADS-GT (2026-11-13): |Δposition| is the CAR's path length, but every map station (horizon, FF, profile, hand-off, lead κ̄) is
+                # the CENTRELINE's arc length. A car e metres right of the centreline on an arc of curvature κ (+left) travels (R + e)/R = (1 + κ·e) per
+                # centreline metre — the Frenet denominator the LMPC's own model carries. At e = +1.8 m (the right lane) hill's two left R100 arcs put the
+                # station 2.6–5.2 m AHEAD of the ground truth (right arcs: behind): every preview-based term pre-steered / braked / handed off 3–6 m early,
+                # and the stage-1c course lead turned the 3.6 m at C2 into +1.3° of heading state. Replayed from the recorded position and corrected, the
+                # residual at every κ fiducial is ≤ 0.5 m on hill / s_loop / hairpin / mixed. `map_odometer_lane_offset_correction: false` = the legacy integrator.
+                _traj_cfg = ((self.config or {}).get('trajectory', {}) or {}) if isinstance(self.config, dict) else {}
+                if bool(_traj_cfg.get('map_odometer_lane_offset_correction', True)):
+                    try:
+                        e_right = float(vehicle_state_dict.get('roadFrameLateralOffset', vehicle_state_dict.get('road_frame_lateral_offset', 0.0)) or 0.0)
+                    except (TypeError, ValueError):
+                        e_right = 0.0
+                    if not np.isfinite(e_right):
+                        e_right = 0.0
+                    kappa_here = float(self._map_curvature_at_distance(self._track_odometer_m))
+                    delta = delta_car / max(0.2, 1.0 + kappa_here * e_right)
                 self._track_odometer_m += delta
                 self._track_odometer_unwrapped_m += delta
+                self._track_odometer_raw_m += delta_car
                 total = float(self._reference_entry_track_total_length_m)
                 if total > 0.0 and self._track_loop:
                     self._track_odometer_m = self._track_odometer_m % total
@@ -12776,6 +12796,8 @@ class AVStack:
             velocity_profile_speed_mps=control_command.get('velocity_profile_speed_mps'),
             velocity_profile_active=bool(control_command.get('velocity_profile_active', False)),
             velocity_profile_station_m=float(control_command.get('velocity_profile_station_m', 0.0) or 0.0),
+            track_odometer_raw_m=float(getattr(self, '_track_odometer_raw_m', 0.0) or 0.0),                                                        # 2026-11-13 T-MAP-ODOMETER-LEADS-GT
+            map_odometer_correction_m=float((getattr(self, '_track_odometer_raw_m', 0.0) or 0.0) - (getattr(self, '_track_odometer_unwrapped_m', 0.0) or 0.0)),
             launch_throttle_cap=control_command.get('launch_throttle_cap'),
             launch_throttle_cap_active=bool(control_command.get('launch_throttle_cap_active', False)),
             steering_pre_rate_limit=control_command.get('steering_pre_rate_limit'),

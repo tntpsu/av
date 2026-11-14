@@ -531,6 +531,12 @@ trajectory:
   # tracks + H2 + H9 (1262–1901 frames each), H9 wrong_lane 100 %, same-player controls within run-to-run scatter (highway Δ 0.00, hill Traj 0.27).
   # `unity_selected` = kill-switch (overlay config/exp_ab_lane_reference_unity_selected.yaml); the LaneModel is built and recorded in both modes.
   lane_reference_source: lane_model   # lane_model | unity_selected
+  # T-MAP-ODOMETER-LEADS-GT (2026-11-13): the map odometer (every map station: the LMPC κ(s) horizon and FF, the inter-frame κ, Stanley's FF, the regime
+  # hand-off horizon, the velocity profile's braking / posted-limit stations, the ACC lead station, the course lead's κ̄) integrates |Δposition| of the CAR;
+  # the map's stations are the CENTRELINE's. true: each increment is divided by (1 + κ_map·e_right) — the Frenet denominator — so a car 1.8 m right of the
+  # centreline no longer runs +1.8 % per metre of a left arc (hill: +2.6…+5.2 m ahead of the ground truth by its second arc; right arcs: behind).
+  # false = the legacy car-path-length odometer (overlay config/exp_ab_map_odometer_legacy.yaml). Fields control/track_odometer_raw_m / map_odometer_correction_m.
+  map_odometer_lane_offset_correction: true
   dynamic_reference_lookahead: true
   curve_scheduler_mode: phase_active   # validated on s_loop + mixed_radius; highway unaffected (no curves)
   reference_lookahead_phase_active_entry_scale_min: 0.90
@@ -1096,7 +1102,13 @@ trajectory:
     # FAST part is the yaw lead that damps the loop (β leads steering by 7 frames, corr(β, ė) +0.64 on the stable arm); the course removes it.
     # `body_minus_slow_slip` = body − LP(body − course, τ): removes only the steady sideslip bias and keeps the lead. Stanley and the scorer keep
     # the body heading. `body` = kill-switch.
-    mpc_heading_error_source: body_minus_slow_slip
+    # PROMOTED 2026-11-13 ~20:30 (T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING stage 1c): `course_yaw_lead` — the COURSE error + the explicit sideslip lead
+    # T(v)·LP(ψ̇) with ψ̇ = r − v·κ̄, κ̄ the mean path curvature over the next v·T (`mpc_heading_lead_reference: path_extrapolated`), on the lane-offset-
+    # corrected map odometer (T-MAP-ODOMETER-LEADS-GT). Unity 12 runs on the corrected station, both regimes: hill entries C1 0.054–0.093 / C2 0.058–0.093 vs
+    # body_minus_slow_slip's 0.139–0.143 / 0.118–0.123 on the same station (Trajectory 98.7–98.8 vs 98.2–98.3), L2 peak path error 0.062–0.068 (was
+    # 0.10–0.13) at car accel p95 0.70–0.82, controller overhead ρ 0.09–0.15 (was 0.35–0.45), H2 Control 100, lint PASS. `body_minus_slow_slip` = kill-switch
+    # (overlay config/exp_ab_heading_body_minus_slow_slip.yaml); `body` = the 2026-11-10 legacy.
+    mpc_heading_error_source: course_yaw_lead
     # τ of the slip-bias filter: ≥ 6× the measured slip lead (7–10 frames ≈ 0.35–0.5 s), so at the loop's 0.5 Hz the filter passes 11 % of β's
     # dynamic content (course = 100 %, unstable); LP β reaches 90 % of the arc's steady slip 3.2 s after entry (arcs are 12–30 s).
     mpc_heading_slip_filter_tau_s: 3.0

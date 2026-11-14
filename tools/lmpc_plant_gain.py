@@ -77,7 +77,8 @@ def model_arms(f_or_cfg) -> Dict[str, Any]:
 "heading_slip_steady_model": str(m.get("mpc_heading_slip_steady_model", "none") or "none"),
             "heading_slip_curvature_source": str(m.get("mpc_heading_slip_curvature_source", "road_gt") or "road_gt"),   # 2026-11-13: road_gt | reference (road + lane-change path)
             "heading_slip_steady_a_m": m.get("mpc_heading_slip_steady_a_m"), "heading_slip_steady_b_s2": m.get("mpc_heading_slip_steady_b_s2"),   # 2026-11-13: the identified pair (1.714 / 0.02239; 1.647 / 0.02034 = 11-11)
-            "heading_lead_filter_tau_s": m.get("mpc_heading_lead_filter_tau_s"), "heading_lead_source": m.get("mpc_heading_lead_source"), "heading_lead_reference": m.get("mpc_heading_lead_reference"),   # stage 1c: path_extrapolated | at_car   # 2026-11-13 PM: course_yaw_lead
+            "heading_lead_filter_tau_s": m.get("mpc_heading_lead_filter_tau_s"), "heading_lead_source": m.get("mpc_heading_lead_source"), "heading_lead_reference": m.get("mpc_heading_lead_reference"),   # stage 1c: path_extrapolated | at_car
+            "map_odometer_correction": (cfg.get("trajectory") or {}).get("map_odometer_lane_offset_correction"),   # 2026-11-13 T-MAP-ODOMETER-LEADS-GT: True = centreline station ds/(1 + κ·e); None/False = legacy   # 2026-11-13 PM: course_yaw_lead
             "plant_leff_m": leff_cfg, "wheelbase_m": L, "actuator_gain_ratio": g, "actuator_model_enabled": act,
             "model_leff_m": model_leff, "model_dc_leff_m": model_dc_leff,
             "expected_interface": 1.0 if units == "speed_map" else float(lat.get("max_steering", 0.7) or 0.7)}

@@ -137,3 +137,16 @@ def test_heading_lead_kappa_bar_round_trip(tmp_path: Path) -> None:
     with h5py.File(rec.output_file, "r") as f:
         kb = f["control/mpc_heading_lead_kappa_bar"][:]; T = f["control/mpc_heading_lead_T_s"][:]
     assert kb[0] == 0.0 and abs(kb[1] - 0.00463) < 1e-6 and math.isnan(float(kb[2])) and all(abs(x - 0.40) < 1e-6 for x in T.tolist())
+
+
+def test_map_odometer_fields_round_trip(tmp_path: Path) -> None:
+    """T-MAP-ODOMETER-LEADS-GT (2026-11-13): control/track_odometer_raw_m (the legacy car-path-length station) and map_odometer_correction_m (raw − corrected)."""
+    rec = DataRecorder(str(tmp_path), recording_name="map_odometer_fields")
+    for i, (raw, corr) in enumerate(((3.0, 0.0), (165.4, 0.7), (560.2, 5.6))):
+        cc = ControlCommand(timestamp=float(i), steering=0.0, throttle=0.0, brake=0.0, velocity_profile_station_m=raw - corr, track_odometer_raw_m=raw, map_odometer_correction_m=corr)
+        rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, control_command=cc))
+    rec.close()
+    with h5py.File(rec.output_file, "r") as f:
+        raw = f["control/track_odometer_raw_m"][:]; corr = f["control/map_odometer_correction_m"][:]; st = f["control/velocity_profile_station_m"][:]
+    assert [round(float(x), 1) for x in raw] == [3.0, 165.4, 560.2] and [round(float(x), 1) for x in corr] == [0.0, 0.7, 5.6]
+    assert all(abs(float(a) - float(b) + float(c)) < 1e-3 for a, b, c in zip(st, raw, corr))     # station = raw − correction

@@ -3157,6 +3157,16 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
                 print("24. CURVATURE DISTRIBUTION")
                 print("-" * 80)
                 print(f"   Source: {_curv_key.split('/')[-1]}  ({_n_k} frames)")
+                try:   # 2026-11-13 (T-MAP-ODOMETER-LEADS-GT): the map odometer vs the ground truth at κ steps
+                    import sys as _sys_mo, pathlib as _pl_mo
+                    _sys_mo.path.insert(0, str(_pl_mo.Path(__file__).resolve().parents[1] / "debug_visualizer"))
+                    from backend.invariant_lint import map_odometer_offsets as _moo
+                    _mo = _moo(f)
+                    if _mo.get("steps"):
+                        _arm = {None: "legacy (key absent)", False: "legacy", True: "corrected"}[_mo.get("corrected")]
+                        print(f"   Map odometer vs GT ({_arm}): " + ", ".join(f"{_s['station_gt']:.0f} m {_s['offset_m']:+.1f}" for _s in _mo["steps"]) + f"  → max |Δ| {_mo['max_abs_offset_m']:.2f} m (+ = odometer ahead; lint map_odometer_vs_gt)")
+                except Exception:
+                    pass
                 print(f"   Range: κ = {np.min(_kappa):.6f} – {np.max(_kappa):.6f}  (R = {1/max(np.max(_kappa), 1e-6):.0f} – {1/max(np.min(_kappa[_kappa > 1e-6]), 1e-6):.0f} m)" if np.any(_kappa > 1e-6) else f"   Range: κ = 0 (straight track)")
                 print()
 

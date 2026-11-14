@@ -122,6 +122,7 @@ ARM_KEYS = (
     "trajectory.mpc.mpc_heading_slip_steady_b_s2",
     "trajectory.mpc.mpc_heading_lead_filter_tau_s",       # 2026-11-13 PM: course_yaw_lead — the gyro low-pass on ψ̇ (0.10 s)
     "trajectory.mpc.mpc_heading_lead_reference",          # 2026-11-13 evening (stage 1c): path_extrapolated = the lead's reference rate is v·κ̄ over the next v·T; at_car = the 1b form (fought the pre-steer)
+    "trajectory.map_odometer_lane_offset_correction",     # 2026-11-13 evening: true = the map station is the CENTRELINE's (ds/(1 + κ·e)); false = the car's path length (legacy, 2–6 m off on arc tracks)
     "control.regime.stanley_tight_curve_routing",
     "control.regime.transition_blend_partner",
     "control.regime.regime_preview_mode",              # 2026-11-11 PM: handoff_horizon = max map κ within v·t_handoff; curve_entry_preview = legacy (the next curve's κ however far away)         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)
@@ -1119,6 +1120,91 @@ def check_lmpc_heading_lead(f: h5py.File) -> Dict[str, Any]:
     return _finding(fid, title, "PASS", "; ".join(parts), value=value, fields=fields, motivated_by=ref)
 
 
+MAP_ODOMETER_WARN_M = 1.0    # 2026-11-13 (T-MAP-ODOMETER-LEADS-GT): the stack's map station vs the ground truth's at a κ step; the legacy integrator read +2.6 / +2.8 / +5.2 m on hill
+MAP_ODOMETER_FAIL_M = 3.0    # on the corrected arm a step this far off means the integrator regressed (the correction leaves ≤ 0.5 m)
+
+
+def map_odometer_offsets(f: h5py.File) -> Dict[str, Any]:
+    """Per κ step of the stack's map (`control/curvature_map_abs`, the map κ at the car on the odometer's station, written on every frame): the odometer's
+    station where the recorded GT κ crosses the step's half level (the plan-view chord ramps symmetric about the true station) minus the map step's station —
+    positive = the odometer runs AHEAD of the truth (the legacy integrator on a left arc at e = +1.8 m). Returns {"available", "corrected" (arm), "steps": [{t_map, station_map, station_gt, offset_m, frames}], "max_abs_offset_m"} for the lint,
+    the PhilViz issue / triage metric / layer-health flag and analyze §24."""
+    out: Dict[str, Any] = {"available": False, "corrected": None, "steps": [], "max_abs_offset_m": float("nan")}
+    need = ["control/curvature_map_abs", GT_CURVATURE, "control/velocity_profile_station_m", "vehicle/unity_time"]
+    if any(k not in f for k in need):
+        return out
+    cfg = read_snapshot(f) or {}
+    traj = (cfg.get("trajectory") or {})
+    if "map_odometer_lane_offset_correction" in traj:
+        out["corrected"] = bool(traj.get("map_odometer_lane_offset_correction"))
+    elif "control/map_odometer_correction_m" in f:
+        # the arm from the recorded correction itself (the 2026-11-13 19:47–20:15 gate runs predate the snapshot allow-list entry)
+        _corr = np.asarray(f["control/map_odometer_correction_m"][:], dtype=float)
+        out["corrected"] = bool(np.isfinite(_corr).any() and np.nanmax(np.abs(_corr)) > 0.01)
+    else:
+        out["corrected"] = None
+    # the camera writer's map κ at the car (unsigned, written on every frame — Stanley's too) on the odometer's station, vs |GT κ|
+    kref = np.abs(np.asarray(f["control/curvature_map_abs"][:], dtype=float)); kgt = np.abs(np.asarray(f[GT_CURVATURE][:], dtype=float))
+    st = np.asarray(f["control/velocity_profile_station_m"][:], dtype=float); ut = np.asarray(f["vehicle/unity_time"][:], dtype=float); t = ut - ut[0]
+    if not (np.isfinite(kref).any() and np.isfinite(st).any()):
+        return out
+    out["available"] = True
+    n = len(t); edges = np.where(np.abs(np.diff(kref)) > 0.002)[0] + 1
+    steps = []
+    last_t = -10.0
+    for e in edges:
+        if t[e] - last_t < 0.5:            # one edge per step (a soft map ramp spans a few frames)
+            continue
+        last_t = t[e]
+        k0, k1 = kref[e - 1], kref[e]; half = 0.5 * (k0 + k1); up = k1 > k0
+        w = np.where((t > t[e] - 2.0) & (t < t[e] + 2.0))[0]
+        if len(w) < 3:
+            continue
+        w = w[:-1]
+        cross = [i for i in w if ((kgt[i] < half <= kgt[i + 1]) if up else (kgt[i] >= half > kgt[i + 1]))]
+        if not cross:
+            continue
+        i = min(cross, key=lambda i_: abs(t[i_] - t[e]))
+        # linear interpolation of the station at the exact half-level crossing
+        frac = (half - kgt[i]) / (kgt[i + 1] - kgt[i]) if kgt[i + 1] != kgt[i] else 0.0
+        s_gt = float(st[i] + frac * (st[i + 1] - st[i]))
+        s_map = 0.5 * float(st[e - 1] + st[e])                       # the map edge lies between the two frames
+        # offset = where the odometer says the car is when the car is truly at the map station − that station: + = the odometer runs AHEAD of the truth
+        steps.append({"t_map": round(float(t[e]), 2), "station_map": round(s_map, 1), "station_gt": round(s_gt, 1), "offset_m": round(float(s_gt - s_map), 2),
+                      "kappa_from": round(float(k0), 4), "kappa_to": round(float(k1), 4), "frames": (int(min(e, i)), int(max(e, i + 1)))})
+    out["steps"] = steps
+    if steps:
+        out["max_abs_offset_m"] = float(max(abs(s_["offset_m"]) for s_ in steps))
+    return out
+
+
+def check_map_odometer_vs_gt(f: h5py.File) -> Dict[str, Any]:
+    """The stack's map station (the dead-reckoned odometer every map lookup uses) agrees with the ground truth's at every κ step
+    (T-MAP-ODOMETER-LEADS-GT, 2026-11-13). The legacy integrator summed the CAR's path length while the map's stations are the centreline's, so a car
+    1.8 m right of the centreline ran (1 + κ·e) = +1.8 % per metre of a left arc: hill +2.6 / +2.8 / +5.2 m at its κ steps, s_loop / hairpin ±3 m.
+    Legacy arm (key absent / false): WARN above MAP_ODOMETER_WARN_M (known); corrected arm: WARN > 1 m, FAIL > MAP_ODOMETER_FAIL_M (the integrator regressed).
+    SKIP without a locatable step (sweeping / highway: κ ≤ 0.0033)."""
+    fid, title, ref = "map_odometer_vs_gt", "map odometer station = the ground truth's at every κ step (ds/(1 + κ·e))", "T-MAP-ODOMETER-LEADS-GT (2026-11-13)"
+    r = map_odometer_offsets(f)
+    if not r["available"]:
+        return _finding(fid, title, "SKIP", "map κ / GT κ / station fields absent", motivated_by=ref)
+    if not r["steps"]:
+        return _finding(fid, title, "SKIP", "no κ step ≥ 0.002 with a locatable GT crossing (a straight or soft-arc track)", value=r, motivated_by=ref)
+    worst = max(r["steps"], key=lambda s_: abs(s_["offset_m"])); mx = r["max_abs_offset_m"]
+    arm = {None: "legacy (key absent)", False: "legacy (false)", True: "corrected"}[r["corrected"]]
+    ladder = ", ".join(f"{s_['station_gt']:.0f} m {s_['offset_m']:+.1f}" for s_ in r["steps"])
+    detail = f"odometer {arm}; map − GT at {len(r['steps'])} κ steps: {ladder}; max |Δ| {mx:.2f} m @ {worst['station_gt']:.0f} m"
+    fields = ["control/velocity_profile_station_m", "control/curvature_map_abs", GT_CURVATURE, "control/track_odometer_raw_m", "control/map_odometer_correction_m"]
+    thr = f"|map − GT| ≤ {MAP_ODOMETER_WARN_M} m at every κ step (FAIL > {MAP_ODOMETER_FAIL_M} m on the corrected arm)"
+    if mx > MAP_ODOMETER_FAIL_M and r["corrected"] is True:
+        return _finding(fid, title, "FAIL", detail + "  ← the corrected odometer is off by more than the legacy law explains: the integrator regressed", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    if mx > MAP_ODOMETER_WARN_M:
+        why = ("  ← the legacy integrator sums the car's path length; (1 + κ·e) per centreline metre (set trajectory.map_odometer_lane_offset_correction true)" if r["corrected"] is not True
+               else "  ← residual beyond the correction's 0.5 m")
+        return _finding(fid, title, "WARN", detail + why, value=r, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def check_lmpc_heading_source(f: h5py.File) -> Dict[str, Any]:
     """The heading state the LMPC is driven on is the COURSE (velocity direction), not the body heading
     (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10).
@@ -1367,7 +1453,7 @@ def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_field_health,
 ]
 
 

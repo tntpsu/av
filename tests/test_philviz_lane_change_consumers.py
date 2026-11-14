@@ -102,7 +102,7 @@ def test_curvature_bias_consumers_fire_on_the_slip_reproducer_and_clear_with_the
     d = tmp_path_factory.mktemp("lc_bias")
     out = {}
     for src in ("road_gt", "reference"):
-        cfg = H._harness_cfg(behavior_overrides={"enabled": True, "tracking_overhead_ratio": 0.0}); cfg["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] = src   # the 11-12 gate's path (ρ 0)
+        cfg = H._harness_cfg(behavior_overrides={"enabled": True, "tracking_overhead_ratio": 0.0}); cfg["trajectory"]["mpc"]["mpc_heading_slip_curvature_source"] = src; cfg["trajectory"]["mpc"]["mpc_heading_error_source"] = "body_minus_slow_slip"   # the reproducer runs on the heading state it was measured against (the base is course_yaw_lead since 2026-11-13 evening)   # the 11-12 gate's path (ρ 0)
         tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, plant="dynamic")   # 2026-11-13 PM: the sideslip plant (steady + transient), the mechanism Unity has
         out[src] = tr.write_h5(d / f"l2_slip_{src}.h5")
     with h5py.File(out["road_gt"], "r") as f:

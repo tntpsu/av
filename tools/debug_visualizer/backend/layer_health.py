@@ -356,6 +356,20 @@ class LayerHealthAnalyzer:
                 self._lane_change_curvature_bias_mask = _cbm
             if _cbm is not None and i < len(_cbm) and bool(_cbm[i]):
                 flags.append("lane_change_curvature_bias")
+            # 2026-11-13 (T-MAP-ODOMETER-LEADS-GT): the κ-step windows where the map odometer is > 1 m off the ground truth.
+            _mom = getattr(self, "_map_odometer_mask", None)
+            if _mom is None:
+                try:
+                    from backend.invariant_lint import map_odometer_offsets as _moo, MAP_ODOMETER_WARN_M as _mo_warn
+                except ImportError:  # pragma: no cover
+                    from tools.debug_visualizer.backend.invariant_lint import map_odometer_offsets as _moo, MAP_ODOMETER_WARN_M as _mo_warn  # type: ignore
+                _mom = np.zeros(len(f["vehicle/unity_time"]) if "vehicle/unity_time" in f else 0, dtype=bool)
+                for _s in _moo(f).get("steps") or []:
+                    if abs(float(_s["offset_m"])) > _mo_warn:
+                        _mom[_s["frames"][0]:_s["frames"][1] + 1] = True
+                self._map_odometer_mask = _mom
+            if i < len(_mom) and bool(_mom[i]):
+                flags.append("map_odometer_misaligned")
             # 2026-11-13 evening (stage 1c): frames where the course lead opposes the upcoming turn during the QP's pre-steer.
             _hlm = getattr(self, "_heading_lead_conflict_mask", None)
             if _hlm is None:

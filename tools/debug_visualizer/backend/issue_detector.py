@@ -4375,6 +4375,23 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                                 "fields": {"max_abs_diff_m": float(_rr["max_abs_diff_m"]), "path_max_abs_diff_m": float(_rr["path_max_abs_diff_m"])},
                                 "root_cause": "lane_change_reference_replay_broken",
                             })
+                    # 2026-11-13 (T-MAP-ODOMETER-LEADS-GT): the map odometer's station vs the ground truth's at each κ step.
+                    try:
+                        from backend.invariant_lint import map_odometer_offsets as _moo, MAP_ODOMETER_WARN_M as _mo_warn
+                    except ImportError:  # pragma: no cover
+                        from tools.debug_visualizer.backend.invariant_lint import map_odometer_offsets as _moo, MAP_ODOMETER_WARN_M as _mo_warn  # type: ignore
+                    _mo = _moo(f)
+                    for _s in (_mo.get("steps") or []):
+                        if abs(float(_s["offset_m"])) > _mo_warn:
+                            issues.append({
+                                "frame": int(_s["frames"][0]), "end_frame": int(_s["frames"][1]), "type": "map_odometer_misaligned",
+                                "severity": "high" if _mo.get("corrected") is True else "medium",
+                                "description": (f"At the κ step near station {_s['station_gt']:.0f} m the stack's map odometer is {_s['offset_m']:+.1f} m {'ahead of' if _s['offset_m'] > 0 else 'behind'} the ground truth: "
+                                                f"{'the CORRECTED integrator regressed' if _mo.get('corrected') is True else 'the legacy integrator sums the car\'s path length while the map stations are the centreline\'s — (1 + κ·e) per metre at e = +1.8 m'}; "
+                                                f"every preview-based term (LMPC FF / horizon, brake and hand-off stations, the course lead's κ̄) reads the map that far off. T-MAP-ODOMETER-LEADS-GT."),
+                                "fields": {"offset_m": float(_s["offset_m"]), "station_gt_m": float(_s["station_gt"]), "kappa_to": float(_s["kappa_to"]), "corrected": _mo.get("corrected")},
+                                "root_cause": "map_odometer_integrator_regressed" if _mo.get("corrected") is True else "map_odometer_car_path_length",
+                            })
                     # 2026-11-13 evening (stage 1c): the course lead opposing the upcoming turn during the QP's pre-steer — the at-car reference's signature.
                     try:
                         from backend.invariant_lint import heading_lead_analysis as _hla

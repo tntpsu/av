@@ -1,0 +1,4 @@
+# Kill-switch arm (T-MAP-ODOMETER-LEADS-GT, 2026-11-13): the legacy map odometer — |Δposition| of the CAR, uncorrected for the lane offset on arcs, so the
+# station every map lookup uses runs (1 + κ·e) × the centreline's: +1.8 % per metre of a left arc at e = +1.8 m (hill +2.6–5.2 m ahead by the second arc).
+trajectory:
+  map_odometer_lane_offset_correction: false

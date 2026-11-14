@@ -193,6 +193,7 @@ class DataRecorder:
                 "speed_owner_mode": trajectory_cfg.get("speed_owner_mode", "legacy_chain"),
                 # 2026-11-11: the lane-reference arm (lint ARM key; the 11-11 nightly WARNed snapshot_arm_keys on every file without it)
                 "lane_reference_source": trajectory_cfg.get("lane_reference_source", "unity_selected"),
+                "map_odometer_lane_offset_correction": trajectory_cfg.get("map_odometer_lane_offset_correction", True),   # 2026-11-13 T-MAP-ODOMETER-LEADS-GT (the arm)
                 "velocity_profiler": {
                     k: v for k, v in (trajectory_cfg.get("velocity_profiler", {}) or {}).items()
                     if isinstance(v, (bool, int, float, str, type(None)))
@@ -2117,6 +2118,8 @@ class DataRecorder:
             maxshape=max_shape,
             dtype=np.float32
         )
+        self.h5_file.create_dataset("control/track_odometer_raw_m", shape=(0,), maxshape=max_shape, dtype=np.float32)        # 2026-11-13 T-MAP-ODOMETER-LEADS-GT
+        self.h5_file.create_dataset("control/map_odometer_correction_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset(
             "control/launch_throttle_cap",
             shape=(0,),
@@ -7823,6 +7826,8 @@ class DataRecorder:
         velocity_profile_speed_mps_list = []
         velocity_profile_active_list = []
         velocity_profile_station_m_list = []
+        track_odometer_raw_m_list = []
+        map_odometer_correction_m_list = []
         launch_throttle_cap_list = []
         launch_throttle_cap_active_list = []
         steering_pre_rate_limit_list = []
@@ -9201,6 +9206,8 @@ class DataRecorder:
             velocity_profile_station_m_list.append(
                 float(getattr(cc, 'velocity_profile_station_m', 0.0) or 0.0)
             )
+            track_odometer_raw_m_list.append(float(getattr(cc, 'track_odometer_raw_m', 0.0) or 0.0))
+            map_odometer_correction_m_list.append(float(getattr(cc, 'map_odometer_correction_m', 0.0) or 0.0))
             launch_throttle_cap_list.append(getattr(cc, 'launch_throttle_cap', 0.0) or 0.0)
             launch_throttle_cap_active_list.append(1 if getattr(cc, 'launch_throttle_cap_active', False) else 0)
             steering_pre_rate_limit_list.append(getattr(cc, 'steering_pre_rate_limit', 0.0) or 0.0)
@@ -9863,6 +9870,7 @@ class DataRecorder:
                        "velocity_profile_speed_mps",
                        "velocity_profile_active",
                        "velocity_profile_station_m",
+                       "track_odometer_raw_m", "map_odometer_correction_m",
                        "launch_throttle_cap", "launch_throttle_cap_active",
                        "steering_pre_rate_limit", "steering_post_rate_limit",
                        "steering_post_jerk_limit", "steering_post_sign_flip",
@@ -10895,6 +10903,8 @@ class DataRecorder:
             self.h5_file["control/velocity_profile_station_m"][current_size:] = np.array(
                 velocity_profile_station_m_list, dtype=np.float32
             )
+            self.h5_file["control/track_odometer_raw_m"][current_size:] = np.array(track_odometer_raw_m_list, dtype=np.float32)
+            self.h5_file["control/map_odometer_correction_m"][current_size:] = np.array(map_odometer_correction_m_list, dtype=np.float32)
             self.h5_file["control/launch_throttle_cap"][current_size:] = launch_throttle_cap_list
             self.h5_file["control/launch_throttle_cap_active"][current_size:] = np.array(launch_throttle_cap_active_list, dtype=np.int8)
             self.h5_file["control/steering_pre_rate_limit"][current_size:] = steering_pre_rate_limit_list

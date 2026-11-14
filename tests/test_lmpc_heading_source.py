@@ -76,8 +76,9 @@ class TestBothWritersOneHelper:
         from tests.test_lateral_sign_contract import _production_cfg
         from control.mpc_controller import MPCParams
         cfg = _production_cfg()
-        assert cfg["trajectory"]["mpc"]["mpc_heading_error_source"] == "body_minus_slow_slip"
-        assert MPCParams.from_config(cfg).heading_error_source == "body_minus_slow_slip"
+        assert cfg["trajectory"]["mpc"]["mpc_heading_error_source"] == "course_yaw_lead"            # PROMOTED 2026-11-13 evening (stage 1c on the corrected map odometer)
+        assert MPCParams.from_config(cfg).heading_error_source == "course_yaw_lead"
+        assert cfg["trajectory"]["mpc"]["mpc_heading_lead_reference"] == "path_extrapolated" and cfg["trajectory"]["map_odometer_lane_offset_correction"] is True
         assert MPCParams.from_config(cfg).heading_slip_filter_tau_s == 3.0
         assert MPCParams().heading_error_source == "body"
 
@@ -329,7 +330,10 @@ class TestCourseYawLead:
     def test_overlays_and_base(self):
         import yaml
         base = yaml.safe_load(open("config/av_stack_config.yaml"))["trajectory"]["mpc"]
-        assert base["mpc_heading_error_source"] == "body_minus_slow_slip" and base["mpc_heading_lead_filter_tau_s"] == pytest.approx(0.10) and base["mpc_heading_lead_source"] == "plant_model"
+        assert base["mpc_heading_error_source"] == "course_yaw_lead" and base["mpc_heading_lead_filter_tau_s"] == pytest.approx(0.10) and base["mpc_heading_lead_source"] == "plant_model"
+        assert base["mpc_heading_lead_reference"] == "path_extrapolated"
+        assert yaml.safe_load(open("config/exp_ab_heading_lead_at_car.yaml"))["trajectory"]["mpc"]["mpc_heading_lead_reference"] == "at_car"
+        assert yaml.safe_load(open("config/exp_ab_map_odometer_legacy.yaml"))["trajectory"]["map_odometer_lane_offset_correction"] is False
         assert yaml.safe_load(open("config/exp_ab_heading_course_yaw_lead.yaml"))["trajectory"]["mpc"]["mpc_heading_error_source"] == "course_yaw_lead"
         assert yaml.safe_load(open("config/exp_ab_heading_body_minus_slow_slip.yaml"))["trajectory"]["mpc"]["mpc_heading_error_source"] == "body_minus_slow_slip"
 
