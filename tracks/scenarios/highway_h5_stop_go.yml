@@ -6,6 +6,7 @@
 # Ego target 15 m/s; ACC follows stop-and-go; CUTOUT fires when ego < 5 m/s (expected).
 # Expected: TTC min ≥ 2.0s; 0 collisions; detection ≥ 95% over ACC-active frames.
 # base: tracks/highway_65.yml
+# config: config/acc_highway.yaml
 
 name: highway_65
 road_width: 7.2

@@ -632,7 +632,7 @@ def check_wheel_slip_band(f: h5py.File) -> Dict[str, Any]:
 def check_lane_index_contract(f: h5py.File) -> Dict[str, Any]:
     """Lane indices and lane-centre offsets agree (T-CAP-MULTILANE-HIGHWAY Phase 0, 2026-11-08). selected / ego lane indices lie in
     [0, lane_count) (2 until Phase 1 records lane_count); when the indices agree the two road-frame centre offsets agree (|Δ| < 0.01 m);
-    when they differ the offsets differ by exactly one lane width (± 0.1 m); control/target_lane_index, when present, is integer-valued in
+    when they differ the offsets differ by |Δindex| lane widths (± 0.1 m per lane); control/target_lane_index, when present, is integer-valued in
     the same range. A lane-index / offset sign or indexing error would move every LaneCompliance number — this names the writer on day one."""
     fid, title, ref = "lane_index_contract", "GT lane indices and lane-centre offsets agree (target lane in range)", "T-CAP-MULTILANE-HIGHWAY Phase 0 (2026-11-08)"
     si, ei, so, eo = _arr(f, GT_SEL_LANE_IDX), _arr(f, GT_EGO_LANE_IDX), _arr(f, GT_SEL_LANE_OFF), _arr(f, GT_EGO_LANE_OFF)
@@ -656,15 +656,19 @@ def check_lane_index_contract(f: h5py.File) -> Dict[str, Any]:
     if same.any() and np.nanmedian(d[same]) > 0.01:
         problems.append(f"indices agree but centre offsets differ by {float(np.nanmedian(d[same])):.3f} m (median)")
     diff = np.isfinite(si) & np.isfinite(ei) & (np.round(si) != np.round(ei))
-    if diff.any() and abs(float(np.nanmedian(d[diff])) - width) > 0.1:
-        problems.append(f"indices differ but centre offsets differ by {float(np.nanmedian(d[diff])):.2f} m, not one lane width {width:.2f}")
+    # |Δindex| lane widths apart (2026-11-15: L3b's second change took the car to lane 0, two lanes from the ego lane — 7.20 m is correct;
+    # the rule assumed adjacent lanes because no scenario had entered lane 0 before)
+    if diff.any():
+        per_lane = d[diff] / np.abs(np.round(si[diff]) - np.round(ei[diff]))
+        if abs(float(np.nanmedian(per_lane)) - width) > 0.1:
+            problems.append(f"indices differ but centre offsets differ by {float(np.nanmedian(per_lane)):.2f} m per lane of index difference, not one lane width {width:.2f}")
     tgt = _arr(f, TARGET_LANE_IDX)
     if tgt is not None:
         fields.append(TARGET_LANE_IDX)
         bad = np.isfinite(tgt) & ((tgt < 0) | (tgt >= lane_count) | (np.abs(tgt - np.round(tgt)) > 1e-6))
         if bad.any():
             problems.append(f"{TARGET_LANE_IDX} outside [0, {lane_count}) or non-integer on {int(bad.sum())} frames")
-    thr = f"indices in [0, {lane_count}); equal indices → equal offsets (< 0.01 m); different indices → offsets one lane width ({width:.2f} m) apart"
+    thr = f"indices in [0, {lane_count}); equal indices → equal offsets (< 0.01 m); different indices → offsets |Δindex| lane widths ({width:.2f} m) apart"
     value = {"lane_count": lane_count, "lane_width_m": width, "frames_same_lane": int(same.sum()), "frames_diff_lane": int(diff.sum()),
              "target_present": tgt is not None}
     if problems:
@@ -673,6 +677,76 @@ def check_lane_index_contract(f: h5py.File) -> Dict[str, Any]:
     return _finding(fid, title, "PASS", f"{int(same.sum())} frames same lane, {int(diff.sum())} different; offsets consistent; "
                     + ("target lane present and in range" if tgt is not None else "target lane not recorded yet (report-only LaneCompliance)"),
                     value=value, threshold=thr, fields=fields, motivated_by=ref)
+
+
+SCENARIO_DIR = Path(__file__).resolve().parents[3] / "tracks" / "scenarios"
+
+
+def _flatten(d: Any, prefix: str = "") -> Dict[str, Any]:
+    out: Dict[str, Any] = {}
+    if isinstance(d, dict):
+        for k, v in d.items():
+            if str(k).startswith("_"):
+                continue
+            out.update(_flatten(v, f"{prefix}.{k}" if prefix else str(k)))
+    else:
+        out[prefix] = d
+    return out
+
+
+def scenario_config_header(track_id: Optional[str], scenario_dir: Path = SCENARIO_DIR) -> Optional[str]:
+    """The overlay a scenario YAML names in its `# config:` header (the one `start_av_stack.sh` applies when no --config is given)."""
+    if not track_id:
+        return None
+    p = scenario_dir / f"{track_id}.yml"
+    if not p.is_file():
+        return None
+    for line in p.read_text().splitlines():
+        if line.startswith("# config:"):
+            return line.split(":", 1)[1].strip().split()[0] if line.split(":", 1)[1].strip() else None
+    return None
+
+
+def check_scenario_config_overlay(f: h5py.File) -> Dict[str, Any]:
+    """A scenario recording must have run on the overlay its YAML names — otherwise every ACC / lane-change number is the base config's."""
+    fid, title, ref = "scenario_config_overlay", "Scenario ran on the overlay its YAML names", "T-ACC-SCENARIO-OVERLAY-DROP (2026-11-15); T-ACC-H8-OVERLAY-DROP (2026-10-12)"
+    tid = _track_id(f)
+    if not tid or not (SCENARIO_DIR / f"{tid}.yml").is_file():
+        return _finding(fid, title, "PASS", f"not a scenario track ({tid})", motivated_by=ref)
+    expected = scenario_config_header(tid)
+    if expected is None:
+        return _finding(fid, title, "WARN", f"tracks/scenarios/{tid}.yml has no '# config:' header", motivated_by=ref)
+    cfg = read_snapshot(f)
+    if cfg is None:
+        return _skip(fid, title, [SNAPSHOT], ref)
+    overlay_path = SCENARIO_DIR.parents[1] / expected
+    try:
+        import yaml
+        want_cfg = yaml.safe_load(overlay_path.read_text()) or {}
+    except Exception as exc:
+        return _finding(fid, title, "WARN", f"{expected} unreadable: {exc!r}", motivated_by=ref)
+    got = str(cfg.get("config_overlay_path") or "").replace("\\", "/").rsplit("/", 1)[-1] or None
+    # The scenario is defined by the overlay's CONTENT, not its file name: an A/B overlay that carries the same ACC block is a sample.
+    mismatched = {}
+    for key, want in _flatten(want_cfg).items():
+        node: Any = cfg
+        for part in key.split("."):
+            node = node.get(part) if isinstance(node, dict) else None
+        same = (node == want) or (isinstance(node, (int, float)) and isinstance(want, (int, float))
+                                  and not isinstance(node, bool) and abs(float(node) - float(want)) <= 1e-9 * max(1.0, abs(float(want))))
+        if not same:
+            mismatched[key] = {"scenario": want, "recording": node}
+    value = {"expected_overlay": expected, "overlay": got, "mismatched": mismatched}
+    if not mismatched:
+        return _finding(fid, title, "PASS", f"all {len(_flatten(want_cfg))} keys of {expected} in effect (overlay {got})",
+                        value=value, fields=[SNAPSHOT], motivated_by=ref)
+    shown = ", ".join(f"{k} {v['recording']}≠{v['scenario']}" for k, v in list(mismatched.items())[:4])
+    if got and got.startswith(EXPERIMENT_OVERLAY_PREFIX):
+        return _finding(fid, title, "WARN", f"experiment overlay {got} changes {len(mismatched)} scenario key(s): {shown} — an A/B arm, not a sample",
+                        value=value, fields=[SNAPSHOT], motivated_by=ref)
+    head = "launched WITHOUT its overlay" if not got else f"overlay {got} does not carry"
+    return _finding(fid, title, "FAIL", f"{head} {expected} — {len(mismatched)} scenario key(s) differ: {shown}; not a sample of this scenario",
+                    value=value, threshold=expected, fields=[SNAPSHOT], motivated_by=ref)
 
 
 def check_snapshot_arm_keys(f: h5py.File) -> Dict[str, Any]:
@@ -1542,7 +1616,7 @@ def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_field_health,
 ]
 
 

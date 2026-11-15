@@ -4,6 +4,7 @@
 # G2 gate: comfortable_decel_mps2 (2.5) ≥ 2 × grade_ff_bias (~0.85 @ 5%) = 1.70 ✓
 # Expected: ego stops cleanly on grade; no collision; no e-stop (TTC-limited, not free-fall).
 # base: tracks/hill_highway.yml
+# config: config/acc_hill_highway.yaml
 
 name: hill_highway
 road_width: 7.2

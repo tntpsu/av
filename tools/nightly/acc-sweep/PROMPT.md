@@ -72,6 +72,17 @@ The wrapper's `compose_subject()` parses these `scenario_*_done verdict=`
 lines to compute the email subject. Format the verdict token EXACTLY —
 the wrapper does literal grep matching.
 
+**A scenario recording must have run on its overlay (T-ACC-SCENARIO-OVERLAY-DROP, 2026-11-15).** Before
+scoring ANY recording in Step 2, run `python3 tools/analyze/lint_recording_invariants.py <rec>` and read
+`scenario_config_overlay`. A FAIL ("launched WITHOUT its overlay …", or "overlay X does not carry …") means the
+run used the base ACC block / target speed — it is NOT a sample of the scenario: do not score it, do not report
+its TTC / gap / detection as the scenario's, mark the scenario SKIPPED with `reason="overlay_missing <rec>"` and
+re-seed it in Step 2.5 (it outranks rolling coverage). Night-84 launched G1 / G2 / H6 with no `--config`; Night-85
+then reported G2 as a TTC 1.84 s FAIL (the base block: headway 1.5, IDM max accel 2.0, max speed 12) and G1 / H6 as
+PASS — all three on invalid samples. Since 2026-11-15 `start_av_stack.sh` applies the scenario YAML's
+`# config:` header when no `--config` is given, so a bare launch is correct; passing a DIFFERENT `--config` still
+overrides it, and the lint catches that.
+
 ## Step 2.5 — Auto-seed fresh /e2e for stale or failing scenarios
 
 **Pre-flight gate.** Before doing ANY fresh `/e2e` work, check the env var:
@@ -340,7 +351,8 @@ at all. ACC must never engage on any of them, so the ACC composite is legitimate
 Four scenarios joined `tracks/scenarios/` on 2026-11-14 (T-CAP-MULTILANE-HIGHWAY Phase 4): L2 pass a slow lead, L3 abort when the target-lane
 follower accelerates, L4 stay when a follower makes the change unsafe, L5 pass and return right (keep-right bias). They run on
 `config/acc_highway.yaml` like H2–H11 and their track_id is the YAML stem (`highway_3lane_l4_stay_when_unsafe` …) — one per scenario, so
-`latest_per_track()` attributes them exactly. The contract:
+`latest_per_track()` attributes them exactly. **L3b (2026-11-15, `highway_3lane_l3b_late_follower_commit_past`)** is L3 with the follower
+reacting 2.0 s late (capped at 16 m/s): the planner must COMMIT PAST the point of no return, not abort; its row id is `L3b`. The contract:
 
 1. **Verdict = `python3 tools/analyze/lane_change_scenario_gate.py <recording>`** (exit 0 PASS / 1 WARN / 2 FAIL). Copy its `VERDICT:` and
    put its `note:` line in the note column; the Score column stays `n/a` (single token — the email renderer's row regex; its id regex accepts `L`).

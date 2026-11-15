@@ -199,6 +199,27 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# A scenario YAML names its config overlay in a `# config:` header (T-ACC-SCENARIO-OVERLAY-DROP, 2026-11-15:
+# the 11-14 nightly launched G1/G2/H6 without it and G2 "failed" TTC on the base ACC block). Applied only when
+# the caller passes no --config; AV_SCENARIO_CONFIG_AUTO=0 disables it.
+if [ -n "$TRACK_YAML_PATH" ] && [ "${AV_SCENARIO_CONFIG_AUTO:-1}" != "0" ] \
+   && ! has_passthrough_arg "--config" "${PASSTHROUGH_ARGS[@]}"; then
+    _scenario_yaml="$TRACK_YAML_PATH"
+    [[ "$_scenario_yaml" != /* ]] && _scenario_yaml="$SCRIPT_DIR/$_scenario_yaml"
+    if [ -f "$_scenario_yaml" ]; then
+        _scenario_cfg="$(sed -n 's/^# config:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$_scenario_yaml" | head -1)"
+        if [ -n "$_scenario_cfg" ]; then
+            [[ "$_scenario_cfg" != /* ]] && _scenario_cfg="$SCRIPT_DIR/$_scenario_cfg"
+            if [ ! -f "$_scenario_cfg" ]; then
+                echo -e "${RED}Scenario $(basename "$_scenario_yaml") names config $_scenario_cfg, which does not exist${NC}"
+                exit 1
+            fi
+            PASSTHROUGH_ARGS+=("--config" "$_scenario_cfg")
+            echo -e "${BLUE}Scenario config:${NC} $_scenario_cfg (from the track YAML's '# config:' header)"
+        fi
+    fi
+fi
+
 # Default: always build + run the standalone player.
 # Unity Editor launch paths are deprecated (exit with error above).
 if [ "$NO_RUN_UNITY_PLAYER" = true ]; then

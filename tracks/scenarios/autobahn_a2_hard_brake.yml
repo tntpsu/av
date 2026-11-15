@@ -7,6 +7,7 @@
 #    ~14.5 m/s, the LMPC→NMPC boundary is 20 m/s; the 14 m/s³ spike at t≈21 s is the reaction to the
 #    lead's scripted 20→10 brake. Clause returns with Stage-2 speed expansion.)
 # base: tracks/autobahn_30.yml
+# config: config/acc_autobahn.yaml
 
 name: autobahn_30
 road_width: 8.0

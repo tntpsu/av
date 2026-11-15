@@ -9,6 +9,7 @@
 #   (s0 + v·T with T=2.5 on this overlay ≈ 14.5m at 5 m/s, ×1/sqrt(1-(v/v0)^4); ~9.5m was a T=1.5 estimate
 #   that predates the overlay and the bumper-frame radar offset — corrected 2026-09-26).
 # base: tracks/highway_65.yml
+# config: config/acc_highway.yaml
 
 name: highway_65
 road_width: 7.2

@@ -4,6 +4,7 @@
 # Tests ACC engage + curve speed governor coexistence while both vehicles approach the R500 S-curve.
 # Expected: smooth ACC engage at ~60m gap; no hunting; jerk P95 ≤ 15.0 (real clock, provisional 2026-10-07 — was 4.0 on the synthetic 1/13 s clock; fresh real-clock reading 8.4).
 # base: tracks/highway_65.yml
+# config: config/acc_highway.yaml
 
 name: highway_65
 road_width: 7.2

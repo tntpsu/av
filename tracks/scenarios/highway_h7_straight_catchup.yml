@@ -6,6 +6,7 @@
 #   IDM settles at s*/sqrt(1-(v/v0)^4) ≈ 1.8×s* here, so it was unreachable by construction. Card 2
 #   "Post-conv RMSE vs EQ" is the gated number. T-ACC-RMSE-GATE.)
 # base: tracks/highway_65.yml
+# config: config/acc_highway.yaml
 
 name: highway_65
 road_width: 7.2

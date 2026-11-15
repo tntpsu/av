@@ -5,6 +5,7 @@
 # Startup: ego from rest → lead pulls to ~79m before ACC closes gap over ~90s.
 # Expected: ACC active; gap RMSE ≤ 35m (startup-inclusive); TTC ≥ 2.0s; 0 collisions.
 # base: tracks/highway_65.yml
+# config: config/acc_highway.yaml
 
 name: highway_65
 road_width: 7.2

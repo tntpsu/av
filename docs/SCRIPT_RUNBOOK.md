@@ -22,6 +22,11 @@ If you are unsure which command to run, start here first.
 - **Unity launch behavior:** Does not launch Unity unless you pass `--launch-unity` or `--run-unity-player`.
 - **Perception default:** Segmentation by default; override with `--use-cv`.
 - **Use when:** You want closed-loop AV behavior through your current stack.
+- **Scenario overlay (2026-11-15, T-ACC-SCENARIO-OVERLAY-DROP):** a scenario YAML names its config overlay in a `# config: config/<overlay>.yaml`
+  header line (all 18 `tracks/scenarios/*.yml`); when `--track-yaml` points at such a file and no `--config` is passed, the script appends
+  `--config <overlay>` and prints `Scenario config: …`. An explicit `--config` wins (A/B arms); `AV_SCENARIO_CONFIG_AUTO=0` disables it; a header
+  naming a missing file exits 1. Before this the mapping lived only in the gitignored `.claude/docs/scenario_registry.md` and the 11-14 nightly
+  launched G1 / G2 / H6 on the base ACC block. Lint `scenario_config_overlay` FAILs a recording that ran without it. Test: `tests/test_scenario_config_overlay.py`.
 
 ### `start_ground_truth.sh`
 
@@ -445,6 +450,10 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   the camera writer at the same state (0.77 legacy) — each named; SKIP without LMPC arc frames. Five keys joined `ARM_KEYS`: `mpc_output_units`,
   `mpc_plant_leff_m`, `mpc_actuator_gain_ratio`, `mpc_ff_decomposition_actuator_consistent`, `mpc_actuator_state_source`. Reads
   `tools/lmpc_plant_gain.py`.
+- **Scenario overlay (2026-11-15, T-ACC-SCENARIO-OVERLAY-DROP):** `invariant_lint.check_scenario_config_overlay` — on a `tracks/scenarios/<track_id>.yml`
+  recording, every key of the overlay its `# config:` header names must hold its value in the merged snapshot (CONTENT, not file name: H9's
+  `lane_model_acc_highway.yaml` carries the same block and PASSes). FAIL = launched without it or on an overlay that changes a scenario key (the run is
+  not a sample of the scenario — the ACC sweep re-seeds it); WARN = an `exp_*` arm that changes one; PASS on non-scenario tracks.
 - **Run:** `python3 tools/analyze/lint_recording_invariants.py --latest` · `python3 tools/analyze/lint_recording_invariants.py <rec> --json`
 
 ### `tools/analyze/brake_actuator_map.py`

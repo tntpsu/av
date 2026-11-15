@@ -5,6 +5,7 @@
 # At 12 m/s: eq_gap=26m, closing rate=3 m/s — converges within 90s.
 # Expected: gap closes; no collision; RMSE ≤ 35m; TTC ≥ 2.0s.
 # base: tracks/highway_65.yml
+# config: config/acc_highway.yaml
 
 name: highway_65
 road_width: 7.2

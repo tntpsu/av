@@ -16,6 +16,7 @@
 # - vehicle/acc_active frames == 0 and engage edges == 0
 # - lateral analyze_drive_overall: overall >= 95 and EVERY layer >= 95 (all-layers rule)
 
+# config: config/acc_highway.yaml
 name: highway_65
 road_width: 7.2
 lane_line_width: 0.2

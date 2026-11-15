@@ -4,6 +4,7 @@
 # Original 10m start caused vehicles to spawn touching (gap=0.1m), physics-locking both at 0 m/s.
 # Expected: 0 collisions; TTC min ≥ 2.0s; detection ≥ 95%.
 # base: tracks/highway_65.yml
+# config: config/acc_highway.yaml
 
 name: highway_65
 road_width: 7.2

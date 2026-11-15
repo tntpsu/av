@@ -12,6 +12,7 @@
 # - lateral analyze_drive_overall: overall >= 95 and EVERY layer >= 95 — Trajectory is the headline
 #   but SpeedCompliance is where a full-speed free-flow run can fail silently; report the min layer
 
+# config: config/acc_highway.yaml
 name: highway_65
 road_width: 7.2
 lane_line_width: 0.2

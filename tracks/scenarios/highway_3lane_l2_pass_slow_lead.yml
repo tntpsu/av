@@ -21,6 +21,7 @@
 #           --track-yaml tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml --duration 90
 #         (+ the behaviour arm while it is kill-switched: merge config/exp_ab_lane_change_on.yaml into the overlay)
 
+# config: config/acc_highway.yaml
 name: highway_3lane
 road_width: 10.8
 lanes: 3

@@ -1475,5 +1475,52 @@
     "prevention": "Every scorer term names the manoeuvre class it judges (planned / evasive / steady); a stationary-window metric excludes frames where the reference moves.",
     "detection_method": "re-score of the six L3 recordings under both switch positions",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-15",
+    "commit_summary": "T-ACC-SCENARIO-OVERLAY-DROP: scenario YAMLs name their overlay (`# config:`), start_av_stack.sh applies it, lint scenario_config_overlay",
+    "issue": "Nightly fresh runs of G1/G2/H6 launched without the scenario overlay; G2 reported as a TTC 1.84 s FAIL for two nights, G1/H6 as PASS on invalid samples",
+    "deduction_eliminated": "false G2 ACC FAIL (TTC 1.84 \u2192 2.29\u20132.31 on the overlay)",
+    "tracks_affected": [
+      "hill_g2_stop_on_grade",
+      "hill_g1_grade_following",
+      "highway_h6_close_gap"
+    ],
+    "root_cause": "the scenario\u2192overlay mapping lived only in a gitignored registry an agent had to read; the launcher had no way to know a scenario's config and nothing checked a recording ran on it (3rd occurrence)",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-detection",
+    "prevention": "the scenario file carries its config and the launcher applies it; lint FAILs a snapshot missing the overlay's keys; diff runtime_config_json vs the last good night before diagnosing a flip",
+    "detection_method": "/diagnose: per-recording TTC table \u2192 step change between nights \u2192 runtime_config_json diff",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-15",
+    "commit_summary": "lane-change harness counts a rear contact; L3b scenario (late follower \u2192 commit past)",
+    "issue": "harness collision rule only read actors AHEAD, so the late-follower commit-past test's collided == 0 was vacuous; a blind 25 m/s follower rear-ends the completed change",
+    "deduction_eliminated": "none (latent: a false-safe harness verdict)",
+    "tracks_affected": [
+      "highway_3lane"
+    ],
+    "root_cause": "the harness collision model was written for following (lead ahead) and reused unchanged for a rear threat",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "when a scenario's threat direction changes, check the harness's collision/contact rule covers it before trusting a 0",
+    "detection_method": "designing L3b: the follower top-speed sweep on the harness",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-15",
+    "commit_summary": "lint lane_index_contract: offsets |\u0394index| lane widths apart",
+    "issue": "the lint FAILed every L3b run because it assumed the selected and ego lanes are adjacent; the car's first entry into lane 0 put them two lanes apart (7.20 m, exact)",
+    "deduction_eliminated": "false lint FAIL (gate FAIL) on L3b",
+    "tracks_affected": [
+      "highway_3lane"
+    ],
+    "root_cause": "contract written while only lanes 1/2 had ever been used",
+    "process_stage": "testing",
+    "process_sub": "testing/wrong-threshold",
+    "prevention": "a contract on indices states the general relation (offset = |\u0394i|\u00b7w), not the case seen so far",
+    "detection_method": "lane_change_scenario_gate on L3b \u2192 lint detail \u2192 per-|\u0394idx| ratio",
+    "detection_delay_iterations": 0
   }
 ]
