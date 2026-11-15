@@ -226,7 +226,17 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
         in_window[a:b + 1] = True
     # unintended crossings: runs ≥ CROSSING_MIN_FRAMES outside the target lane, target unchanged, outside manoeuvre windows,
     # after the car has been in lane once
-    out = eligible & ~in_target & ~in_window
+    # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET, LANE_CHANGE_ABORT_WINDOW_SCORING "safety"): once a justified abort has reverted the target to the
+    # ORIGIN lane, the body must stay in it — the crossing test runs inside that part of the window (and the return window) against the origin lane
+    abort_safety = np.zeros(n, dtype=bool)
+    abort_window_safety = str(getattr(reg, "LANE_CHANGE_ABORT_WINDOW_SCORING", "comfort")) == "safety"
+    if abort_window_safety:
+        for c, (a, b) in zip(changes, windows):
+            if c["outcome"] == "aborted_justified":
+                abort_safety[a:b + 1] |= (target[a:b + 1] == int(c["from"]))
+        for (a, b) in return_windows:
+            abort_safety[a:b + 1] = True
+    out = eligible & ~in_target & (~in_window | abort_safety)
     stable = np.ones(n, dtype=bool); stable[1:] = target[1:] == target[:-1]
     out &= stable
     # a crossing is a departure FROM the target lane: the car must have been in the target lane since the last target change
@@ -248,7 +258,8 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
                 j += 1
             if j - i + 1 >= CROSSING_MIN_FRAMES:
                 crossings.append({"frame": int(i), "end_frame": int(j), "t_s": round(float(t[i] - t0), 2),
-                                  "max_excess_m": round(float(np.max(np.abs(ct_target[i:j + 1])) - in_band), 3)})
+                                  "max_excess_m": round(float(np.max(np.abs(ct_target[i:j + 1])) - in_band), 3),
+                                  "during_abort": bool(abort_safety[i])})
             i = j + 1
         else:
             i += 1
@@ -256,7 +267,9 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
     # the comfort term is the CAR's lateral acceleration: differentiate its road-frame offset (continuous), not the cross-track to the target lane, which
     # jumps a lane width when the target reverts inside an abort's window (2026-11-14: a justified abort read 72 m/s² and lost the 30-point comfort cap)
     car_off = ct_sel + sel_off
-    rates = [lateral_rates(t[a:b + 1], car_off[a:b + 1]) for a, b in windows if b - a >= 8]
+    # 2026-11-14: a justified abort is an EVASIVE manoeuvre (its arrest is designed to the evasive budget) — the comfort term reads PLANNED manoeuvres only
+    rated = [w for c, w in zip(changes, windows) if not (abort_window_safety and c["outcome"] == "aborted_justified")]
+    rates = [lateral_rates(t[a:b + 1], car_off[a:b + 1]) for a, b in rated if b - a >= 8]
     accs = [r["accel_p95"] for r in rates if np.isfinite(r["accel_p95"])]
     jerks = [r["jerk_p95"] for r in rates if np.isfinite(r["jerk_p95"])]
     accel_p95 = float(max(accs)) if accs else float("nan")
@@ -283,6 +296,7 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
         "n_failed": sum(c["outcome"] in ("failed", "superseded") for c in changes),
         "n_aborted": sum(c["outcome"] == "aborted" for c in changes),
         "unintended_crossings": crossings, "n_unintended_crossings": len(crossings),
+        "n_abort_crossings": sum(1 for c in crossings if c.get("during_abort")),
         "lateral_accel_p95_mps2": accel_p95, "lateral_jerk_p95_mps3": jerk_p95, "min_lead_gap_m": min_gap,
     }
 

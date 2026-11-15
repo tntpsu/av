@@ -257,3 +257,25 @@ def test_the_2026_11_08_recordings_score_the_measured_deduction(name: str, expec
     if expected > 0:
         assert any(st["growing"] for st in cs["oscillation_stretches"])
         assert cs["oscillation_rms_growth_slope_mps"] > OSCILLATION_AMPLITUDE_GROWTH_THRESHOLD_MPS
+
+
+def test_lane_change_manoeuvre_frames_are_not_a_stationary_operating_point(monkeypatch):
+    """T-METRIC-OSC-GROWTH-LANE-CHANGE-WINDOW (2026-11-14): an abort / lane-change swing inside a κ-0 straight read as a GROWING envelope (L3 Control
+    −0.7 / −3.0 on every run). Windows whose settle-padded span touches a manoeuvre frame are excluded; the legacy switch keeps them."""
+    t = np.arange(400) * 0.1
+    e = 0.004 * np.sin(2 * np.pi * 0.5 * t)
+    sw = (t >= 20.0) & (t < 24.0)
+    e[sw] += 0.6 * np.sin(np.pi * (t[sw] - 20.0) / 4.0) ** 2           # the abort swing, then back
+    ramp = (t >= 10.0) & (t < 20.0)
+    e[ramp] *= 1.0 + 3.0 * (t[ramp] - 10.0) / 10.0                    # pre-swing envelope rising into it (as the commit + abort build up)
+    mask = (t >= 19.0) & (t < 26.0)
+    r_new = oscillation_envelope_growth(e, t, None, np.zeros_like(t), exclude_mask=mask)
+    for st in r_new["oscillation_stretches"]:                         # no stationary window may sit within the settle margin of a manoeuvre frame
+        a, b = float(t[int(st["frame_start"])]), float(t[int(st["frame_end"])])
+        assert b < 19.0 - OSCILLATION_STATIONARY_SETTLE_S + 2.5 or a > 26.0 + OSCILLATION_STATIONARY_SETTLE_S - 2.5
+    centres_new = r_new["oscillation_stationary_windows_count"]
+    monkeypatch.setattr(dsc, "OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES", False)
+    r_old = oscillation_envelope_growth(e, t, None, np.zeros_like(t), exclude_mask=mask)
+    assert r_old["oscillation_stationary_windows_count"] > centres_new
+    r_none = oscillation_envelope_growth(e, t, None, np.zeros_like(t))
+    assert r_none["oscillation_stationary_windows_count"] == r_old["oscillation_stationary_windows_count"]      # identity without a mask / with the switch off

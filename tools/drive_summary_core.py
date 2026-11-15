@@ -82,6 +82,7 @@ from scoring_registry import (
     OSCILLATION_AMPLITUDE_GROWTH_SCALE,
     OSCILLATION_AMPLITUDE_GROWTH_MAX_PENALTY,
     OSCILLATION_GROWTH_WINDOWS,
+    OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES,
     OSCILLATION_STATIONARY_SETTLE_S,
     OSCILLATION_STATIONARY_ACCEL_MPS2,
     OSCILLATION_STATIONARY_DKAPPA,
@@ -5662,7 +5663,7 @@ def _oscillation_curve_fraction(gt_path_curvature, n_frames: Optional[int]) -> f
 
 def oscillation_envelope_growth(
     e, t, kappa, speed, *, n_frames: Optional[int] = None, mode: Optional[str] = None,
-    mpc_e_lat=None, mpc_using_ground_truth=None, gt_path_curvature=None,
+    mpc_e_lat=None, mpc_using_ground_truth=None, gt_path_curvature=None, exclude_mask=None,
     window_s: float = 2.0, step_s: float = 1.0,
     settle_s: float = OSCILLATION_STATIONARY_SETTLE_S, accel_thr: float = OSCILLATION_STATIONARY_ACCEL_MPS2,
     dkappa: float = OSCILLATION_STATIONARY_DKAPPA, min_windows: int = OSCILLATION_GROWTH_MIN_WINDOWS,
@@ -5782,6 +5783,13 @@ def oscillation_envelope_growth(
         finite_mask &= np.isfinite(spd)
     if not np.any(finite_mask):
         return out
+    # 2026-11-14 (T-METRIC-OSC-GROWTH-LANE-CHANGE-WINDOW): a window whose settle-padded span touches a lane-change manoeuvre is not a stationary
+    # operating point (the reference moves): an abort swing inside a κ-0 straight read as a GROWING envelope (L3 Control −0.7 / −3.0 on every run).
+    ex_t = np.zeros(0)
+    if exclude_mask is not None and OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES:
+        _ex = np.asarray(exclude_mask[:n], dtype=bool)
+        if len(_ex) == n and _ex.any():
+            ex_t = t_arr[_ex & np.isfinite(t_arr)]
     e_s, t_s, kap = e_raw[finite_mask], t_arr[finite_mask], kap[finite_mask]
     spd = spd[finite_mask] if spd is not None else None
     if e_s.size <= 2:
@@ -5796,6 +5804,8 @@ def oscillation_envelope_growth(
             lo = max(start_t - settle_s, t0); hi = min(start_t + window_s + settle_s, t1 + 1e-9)
             pre = (t_s >= lo) & (t_s <= hi)
             ok = int(np.sum(pre)) >= 2 and float(np.ptp(kap[pre])) < dkappa
+            if ok and ex_t.size:
+                ok = not bool(np.any((ex_t >= lo) & (ex_t <= hi)))
             if ok and spd is not None:
                 ok = abs(float(np.polyfit(t_s[pre], spd[pre], 1)[0])) < accel_thr
         if ok:
@@ -7763,6 +7773,17 @@ def analyze_recording_summary(
                     from lane_change_analysis import scored_at_car_series as _lc_scored  # type: ignore
                 data['gt_selected_lane_cross_track_road_frame_at_car'], _ = _lc_scored(
                     f, data['gt_selected_lane_cross_track_road_frame_at_car'], len(data['gt_selected_lane_cross_track_road_frame_at_car']))
+            # 2026-11-14 (T-METRIC-OSC-GROWTH-LANE-CHANGE-WINDOW): the lane-change manoeuvre frames — the oscillation-growth stationary windows exclude them
+            data['lane_change_manoeuvre_mask'] = None
+            if 'control/target_lane_index' in f:
+                try:
+                    from tools.lane_change_analysis import window_mask as _lc_wm
+                except ImportError:  # pragma: no cover
+                    from lane_change_analysis import window_mask as _lc_wm  # type: ignore
+                try:
+                    data['lane_change_manoeuvre_mask'] = np.asarray(_lc_wm(f), dtype=bool)
+                except Exception:
+                    data['lane_change_manoeuvre_mask'] = None
             data['gt_ego_lane_center_offset_road_frame'] = (
                 np.array(f['ground_truth/ego_lane_center_offset_road_frame'][:])
                 if 'ground_truth/ego_lane_center_offset_road_frame' in f else None
@@ -8141,7 +8162,7 @@ def analyze_recording_summary(
     _osc = oscillation_envelope_growth(
         data.get('lateral_error'), data.get('time'), data.get('curvature_map_abs'), data.get('speed'),
         n_frames=n_frames, mpc_e_lat=data.get('mpc_e_lat'), mpc_using_ground_truth=data.get('mpc_using_ground_truth'),
-        gt_path_curvature=data.get('gt_path_curvature'),
+        gt_path_curvature=data.get('gt_path_curvature'), exclude_mask=data.get('lane_change_manoeuvre_mask'),
     )
     oscillation_zero_crossing_rate_hz = _osc["oscillation_zero_crossing_rate_hz"]
     oscillation_rms_growth_slope_mps = _osc["oscillation_rms_growth_slope_mps"]

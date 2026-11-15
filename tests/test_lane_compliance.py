@@ -248,3 +248,33 @@ class TestJustifiedAbort:
         reason = np.array(["no_incentive"] * n, dtype=object); reason[i0] = "committed"; reason[i0 + 1:i1] = "changing"
         s = compute_lane_compliance(_write(tmp_path / "abort2.h5", n=n, target=target, reason=reason))
         assert s["n_aborted"] == 1 and s["n_aborted_justified"] == 0 and score_lane_compliance(s)["score"] < 95.0
+
+
+
+class TestAbortWindowSafetyScoring:
+    """T-LANE-CHANGE-ABORT-REACHABLE-SET (2026-11-14, `LANE_CHANGE_ABORT_WINDOW_SCORING`): a justified abort is an EVASIVE manoeuvre — its window leaves the
+    comfort term and is judged on safety (the body must stay in the ORIGIN lane after the revert)."""
+
+    def _trace(self, tmp_path, amp, name):
+        n = 1400; i0 = 600; i1 = i0 + 6                                                    # the abort comes early in the swing (Unity: 0.1–0.2 m into it)
+        target = np.ones(n, dtype=int); target[i0:i1] = 0
+        k = np.arange(60)
+        ct = np.zeros(n); ct[i0:i0 + 60] = -amp * np.sin(np.pi * k / 60) ** 2              # a fast swing toward lane 0 and back (≈ 2.5 s)
+        reason = np.array(["no_incentive"] * n, dtype=object); reason[i0] = "committed"; reason[i0 + 1:i1] = "changing"; reason[i1] = "aborted_follower"; reason[i1 + 1:i1 + 60] = "aborting"
+        margin = np.full(n, 2.0); margin[i1] = -0.3
+        return _write(tmp_path / f"{name}.h5", n=n, ct=ct, target=target, reason=reason, margin=margin)
+
+    def test_an_evasive_justified_abort_is_not_a_comfort_deduction(self, tmp_path, monkeypatch):
+        p = self._trace(tmp_path, 0.8, "evasive")                                           # 0.8 m: inside the 0.9 in-band, ≈ 2 m/s²
+        s = compute_lane_compliance(p); sc = score_lane_compliance(s)
+        assert s["n_aborted_justified"] == 1 and s.get("n_abort_crossings") == 0 and sc["score"] == pytest.approx(100.0), sc
+        monkeypatch.setattr(reg, "LANE_CHANGE_ABORT_WINDOW_SCORING", "comfort")
+        s0 = compute_lane_compliance(p); sc0 = score_lane_compliance(s0)
+        assert s0["lateral_accel_p95_mps2"] > reg.LANE_CHANGE_LATERAL_ACCEL_P95_MAX and sc0["score"] < 100.0       # legacy: the evasive swing reads as discomfort
+
+    def test_an_abort_whose_body_leaves_the_origin_lane_is_penalised(self, tmp_path, monkeypatch):
+        p = self._trace(tmp_path, 1.2, "crossing")                                          # beyond the in-band 0.9 after the revert
+        s = compute_lane_compliance(p); sc = score_lane_compliance(s)
+        assert s["n_abort_crossings"] == 1 and s["n_unintended_crossings"] == 1 and sc["score"] < 100.0
+        monkeypatch.setattr(reg, "LANE_CHANGE_ABORT_WINDOW_SCORING", "comfort")
+        assert compute_lane_compliance(p)["n_unintended_crossings"] == 0                    # legacy: no crossing test inside a manoeuvre window

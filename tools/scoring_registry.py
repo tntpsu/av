@@ -290,6 +290,10 @@ LANE_CHANGE_ABORT_SCORING: str          = "justified_unpenalised"   # 2026-11-14
                                                  # lane is not a change; "legacy" penalises every abort and counted the return as a success (L3 read 57.2 with the car
                                                  # doing exactly the right thing)
 LANE_CHANGE_FAIL_PENALTY_CAP: float    = 45.0
+LANE_CHANGE_ABORT_WINDOW_SCORING: str = "safety"   # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): a JUSTIFIED abort's window (and its return) is an EVASIVE manoeuvre —
+                                                 # it leaves the comfort term (lateral accel p95 is a PLANNED-manoeuvre quantity; the arrest is designed to 1.5 m/s²) and
+                                                 # is judged on safety: the car's body beyond the ORIGIN lane's in-band for ≥ 3 frames after the abort = an abort crossing
+                                                 # (the unintended-crossing penalty). "comfort" = legacy (every manoeuvre window in the comfort term, no crossing test inside it)
 LANE_CHANGE_LATERAL_ACCEL_P95_MAX: float = 1.5   # scored comfort term: lateral accel p95 during a change (10 Hz grid, 0.5 s smoothing);
                                                  # a 3.6 m cosine change over 4 s peaks at 1.1 m/s² (A/2·(π/T)²); ISO 2631 comfort ≈ 1.5
 LANE_LATERAL_ACCEL_PENALTY_PER_MPS2: float = 10.0
@@ -383,6 +387,9 @@ OSCILLATION_AMPLITUDE_GROWTH_MAX_PENALTY: float = 15.0     # max points deducted
 #                       run). It scored the end-of-run arc phase and the launch ramp, and was blind to the growing 0.5 Hz
 #                       LMPC oscillation on sweeping_highway's and hill_highway's constant-radius arcs.
 OSCILLATION_GROWTH_WINDOWS: str = "stationary"
+OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES: bool = True   # 2026-11-14 (T-METRIC-OSC-GROWTH-LANE-CHANGE-WINDOW): the stationary windows exclude lane-change manoeuvre frames
+                                                     # (lane_change_analysis.window_mask ± the settle margin) — an abort swing inside a κ-0 straight read as a GROWING envelope
+                                                     # (L3 −0.7 / −3.0 Control on every run). False = legacy. Identity on every recording without a lane change.
 OSCILLATION_STATIONARY_SETTLE_S: float = 3.0        # s   — margin either side of a window with no change of operating point
                                                     #       (hill 132650's arc-exit decay still sat inside 2 s)
 OSCILLATION_STATIONARY_ACCEL_MPS2: float = 0.25     # m/s² — |dv/dt| over window ± margin; the launch ramp ends ≈ 11.7 m/s

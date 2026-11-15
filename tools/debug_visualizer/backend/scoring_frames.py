@@ -52,6 +52,8 @@ from scoring_registry import (  # noqa: E402
     SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE,
     LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE,
     LANE_CHANGE_ABORT_SCORING,
+    LANE_CHANGE_ABORT_WINDOW_SCORING,
+    OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES,
     TIME_BASE_SCORING,
     TRAJECTORY_HEADING_SOURCE,
 )
@@ -94,6 +96,8 @@ def registry_switches() -> Dict[str, str]:
         "lateral_error_lane_change_mode": LATERAL_ERROR_LANE_CHANGE_MODE,   # Phase 3 (2026-11-12)
         "signal_integrity_rate_limit_source": SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE,   # T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (2026-11-13)
         "lane_time_in_target_excludes_manoeuvre": LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE,   # Phase 4 (2026-11-14): successful changes leave the time-in-target fraction
+        "lane_change_abort_window_scoring": LANE_CHANGE_ABORT_WINDOW_SCORING,   # 2026-11-14: a justified abort judged on safety, not the comfort term
+        "oscillation_growth_exclude_manoeuvres": OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES,   # 2026-11-14: stationary windows exclude lane-change frames
         "lane_change_abort_scoring": LANE_CHANGE_ABORT_SCORING,   # Phase 4 (2026-11-14): justified aborts unpenalised, their return not a change
     }
 
@@ -361,6 +365,20 @@ def resolve_open(f: h5py.File, path, n: Optional[int] = None) -> Dict:
     return res
 
 
+def _manoeuvre_mask(f: h5py.File, n: int):
+    """The lane-change manoeuvre frames (the scorer's oscillation-growth exclusion, 2026-11-14); None without a target-lane field."""
+    if "control/target_lane_index" not in f:
+        return None
+    try:
+        from tools.lane_change_analysis import window_mask
+    except ImportError:  # pragma: no cover
+        from lane_change_analysis import window_mask  # type: ignore
+    try:
+        return np.asarray(window_mask(f, n), dtype=bool)
+    except Exception:
+        return None
+
+
 def oscillation_growth(f: h5py.File, frames: Dict) -> Dict:
     """The scorer's oscillation-growth quantities on the resolved frames (T-METRIC-OSC-GROWTH-END-WINDOW, 2026-11-09).
 
@@ -378,7 +396,7 @@ def oscillation_growth(f: h5py.File, frames: Dict) -> Dict:
     return oscillation_envelope_growth(
         np.asarray(e, dtype=float)[:n], np.asarray(t, dtype=float)[:n], kappa, speed, n_frames=n,
         mpc_e_lat=_read(f, "control/mpc_e_lat", n), mpc_using_ground_truth=_read(f, "control/mpc_using_ground_truth", n),
-        gt_path_curvature=_read(f, "ground_truth/path_curvature", n),
+        gt_path_curvature=_read(f, "ground_truth/path_curvature", n), exclude_mask=_manoeuvre_mask(f, n),
     )
 
 
