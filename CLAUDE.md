@@ -690,6 +690,11 @@ with Unity's 20 m per 1/m by a plant/model mismatch Unity does not have. Re-iden
   keep the body in lane (the measured point of no return at 12.6 m/s and 1.5 m/s² is ≈ 0.27); the scorer then charged the arrest's lateral accel to the comfort
   term. Before tuning a manoeuvre's shape, tabulate its reachable outcome against the budget and the trigger point (2026-11-14: the path FORM moved the
   excursion by nothing, the budget and the decision by half).
+- **A scenario's configuration lives in the scenario file, and a recording is a sample of its scenario only if it ran on it.** Every
+  `tracks/scenarios/*.yml` names its overlay in a `# config:` header that `start_av_stack.sh` applies when no `--config` is given; lint
+  `scenario_config_overlay` compares the overlay's KEYS with the snapshot. Never score a scenario recording that FAILs it — the 11-14 nightly
+  launched G1 / G2 / H6 without it and G2 read as a TTC 1.84 s regression for two nights (base ACC block; re-seeded 2.29–2.31). When a verdict
+  flips between nights with no relevant commit, diff `meta/runtime_config_json` against the last good night first (2026-11-15).
 - **A regime crossfade blends between the two parties of the switch — never from a third controller.** Until 2026-11-11 every LMPC↔Stanley
   hand-off blended from the Pure Pursuit pipeline's live command (its reference is the perception point); it was invisible for a year because
   perception agreed with the ground truth on every two-lane track, and the first three-lane road exposed it as a 1.06 m launch swing. When a
