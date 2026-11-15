@@ -126,6 +126,9 @@ ARM_KEYS = (
     "behavior.lane_change.traffic_source",                 # 2026-11-14 (Phase 4): gt_lane_table = Unity's per-lane traffic table (followers visible); radar_candidate = the Phase-3 single candidate
     "behavior.lane_change.keep_right_bias_mps2",           # 2026-11-14 (Phase 4): Treiber's asymmetric MOBIL bias (0.5; 0 = symmetric)
     "behavior.lane_change.abort_path_sizing",              # 2026-11-14 (T-LANE-CHANGE-ABORT-PATH-SIZING): two_phase = arrest then return; budget = one quintic within the budget; full_change = legacy 80 m return
+    "behavior.lane_change.abort_lateral_accel_budget_mps2",   # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): the evasive ARREST budget (1.5 = the scored comfort limit; 0 = comfort-budget arrest)
+    "behavior.lane_change.abort_decision",                 # 2026-11-14: reachable_set (body clearance ≥ 0 AND progress ceiling) | progress (legacy)
+    "behavior.lane_change.abort_tracking_margin_m",        # 2026-11-14: identified car overshoot beyond the planned arrest turnaround (0.15)
     "control.regime.stanley_tight_curve_routing",
     "control.regime.transition_blend_partner",
     "control.regime.regime_preview_mode",              # 2026-11-11 PM: handoff_horizon = max map κ within v·t_handoff; curve_entry_preview = legacy (the next curve's κ however far away)         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)

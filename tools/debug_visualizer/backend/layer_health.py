@@ -385,6 +385,23 @@ class LayerHealthAnalyzer:
                 self._lane_change_over_budget_mask = _tom
             if i < len(_tom) and bool(_tom[i]):
                 flags.append("lane_change_over_budget")
+            # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): an abort decision that contradicts the recorded reachable set (from the decision frame to the window end).
+            _arm = getattr(self, "_lane_change_abort_unreachable_mask", None)
+            if _arm is None:
+                _arm = np.zeros(len(f["vehicle/unity_time"]) if "vehicle/unity_time" in f else 0, dtype=bool)
+                if "control/lane_change_abort_clearance_m" in f:
+                    try:
+                        from tools.lane_change_analysis import decision_contract as _lcdc, manoeuvre_windows as _lcmw
+                    except ImportError:  # pragma: no cover
+                        from lane_change_analysis import decision_contract as _lcdc, manoeuvre_windows as _lcmw  # type: ignore
+                    _ends = dict(_lcmw(f))
+                    for _v in _lcdc(f).get("violations", []):
+                        if "reachable" in _v["what"] or "abort point" in _v["what"]:
+                            _a = int(_v["frame"]); _b = max([e for s_, e in _ends.items() if s_ <= _a] or [_a])
+                            _arm[_a:_b + 1] = True
+                self._lane_change_abort_unreachable_mask = _arm
+            if i < len(_arm) and bool(_arm[i]):
+                flags.append("lane_change_abort_unreachable")
             # 2026-11-13 (T-MAP-ODOMETER-LEADS-GT): the κ-step windows where the map odometer is > 1 m off the ground truth.
             _mom = getattr(self, "_map_odometer_mask", None)
             if _mom is None:

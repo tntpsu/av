@@ -161,3 +161,30 @@ def test_tracking_overhead_consumers_fire_when_the_car_exceeds_the_sized_budget_
         with h5py.File(good, "r") as f:
             lint = il.check_lane_change_decision_contract(f)
             assert lint["severity"] == "PASS" and "measured overhead" in lint["detail"]
+
+
+def test_abort_reachable_set_consumers_fire_on_a_contradicting_decision_and_are_clear_on_the_production_rule(tmp_path_factory):
+    """T-LANE-CHANGE-ABORT-REACHABLE-SET (2026-11-14): the late-reacting follower (abort reachable only up to progress ≈ 0.27). Under the production rule the
+    planner commits past the abort point — every consumer clear; a recording whose decision AGAINST its recorded reachable set (the legacy progress rule's
+    abort at progress 0.36, clearance < 0, labelled reachable_set in the snapshot = a behaviour-layer defect) fires the issue, the triage pattern, the
+    layer-health flag and the lint."""
+    import json
+    import tests.lane_change_harness as H
+    from tools.debug_visualizer.backend import invariant_lint as il
+    d = tmp_path_factory.mktemp("lc_abort_rs")
+    good = H.run_l3_abort(follower_accel_at_s=15.0).write_h5(d / "late_reachable_set.h5")
+    bad = H.run_l3_abort(follower_accel_at_s=15.0, behavior_overrides={"abort_decision": "progress"}).write_h5(d / "late_progress_rule.h5")
+    with h5py.File(bad, "r+") as f:
+        snap = json.loads(f["meta/runtime_config_json"][0]); snap["behavior"]["lane_change"]["abort_decision"] = "reachable_set"
+        del f["meta/runtime_config_json"]; f.create_dataset("meta/runtime_config_json", (1,), dtype=h5py.string_dtype(), data=[json.dumps(snap)])
+    for p, expect in ((good, False), (bad, True)):
+        types = {i["type"] for i in detect_issues(p)["issues"]}
+        assert ("lane_change_abort_unreachable" in types) is expect
+        eng = TriageEngine(p)
+        assert (eng._extract_aggregate_metrics()["lane_change_abort_reachable_violations"] > 0) is expect
+        assert ("lane_change_abort_decision_contract" in {x["pattern_id"] for x in eng.generate_triage()["matched_patterns"]}) is expect
+        lh = LayerHealthAnalyzer(p).compute()
+        assert (any("lane_change_abort_unreachable" in fr.get("control_flags", []) for fr in lh["frames"])) is expect
+        with h5py.File(p, "r") as f:
+            dc = il.check_lane_change_decision_contract(f)
+            assert (("reachable" in dc["detail"]) or ("abort" in dc["detail"] and dc["severity"] == "WARN")) if expect else dc["severity"] == "PASS"

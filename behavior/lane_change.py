@@ -140,6 +140,14 @@ class LaneChangeConfig:
     # car lands on the budget instead of 1.4× it. 0.0 = the legacy sizing (the path takes the whole budget, perfect tracking assumed).
     tracking_overhead_ratio: float = 0.0
     abort_path_sizing: str = "two_phase"        # 2026-11-14 (T-LANE-CHANGE-ABORT-PATH-SIZING): two_phase = arrest then return (default); budget = one quintic within the budget; full_change = legacy
+    abort_lateral_accel_budget_mps2: float = 1.5   # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): the ARREST of an aborted change is designed to this evasive
+                                                   # allowance (= the scored comfort limit LANE_CHANGE_LATERAL_ACCEL_P95_MAX); 0 = the planned change's budget (legacy)
+    abort_decision: str = "reachable_set"          # reachable_set: abort iff the body can stay on the origin side (predicted clearance ≥ 0) AND progress < the ceiling;
+                                                   # progress: the legacy rule (progress < abort_progress_max alone)
+    car_width_m: float = 1.9                       # the ego body (safety.car_width): the reachable set keeps lane_width/2 − car_width/2 of clearance to the divider
+    abort_tracking_margin_m: float = 0.15          # IDENTIFIED 2026-11-14 (gate N, 5 L3 runs): the car runs 0.10–0.14 m beyond the planned arrest turnaround (the
+                                                   # controller's lag on the arrest — the position analogue of tracking_overhead_ratio); max rounded up to 0.05.
+                                                   # The reachable set is the CAR's: abort iff clearance − this ≥ 0. 0 = the reference's reachable set.
     idm: ACCParams = field(default_factory=ACCParams)
 
     @classmethod
@@ -161,6 +169,10 @@ class LaneChangeConfig:
             lateral_accel_budget_g=float(traj.get("lateral_accel_budget_g", 0.10) or 0.10),
             tracking_overhead_ratio=max(0.0, float(lc.get("tracking_overhead_ratio", 0.0) or 0.0)),
             abort_path_sizing=str(lc.get("abort_path_sizing", "two_phase") or "two_phase"),
+            abort_lateral_accel_budget_mps2=max(0.0, float(lc.get("abort_lateral_accel_budget_mps2", 1.5) or 0.0)),
+            abort_decision=str(lc.get("abort_decision", "reachable_set") or "reachable_set"),
+            car_width_m=float(((cfg.get("safety") or {}) if isinstance(cfg, Mapping) else {}).get("car_width", 1.9) or 1.9),
+            abort_tracking_margin_m=max(0.0, float(lc.get("abort_tracking_margin_m", 0.15) or 0.0)),
             idm=ACCParams.from_config(dict(acc)),
         )
 
@@ -333,6 +345,21 @@ def abort_path_length_m(cfg: LaneChangeConfig, path: LaneChangePath, u: float, y
     return hi
 
 
+def abort_reachable(cfg: LaneChangeConfig, path: LaneChangePath, u: float, y_origin: float, origin_lane: int, lane_width_m: float,
+                    v_d: float, a_rem: float, *, t: float = float("nan")) -> Tuple[bool, float, float, Any]:
+    """T-LANE-CHANGE-ABORT-REACHABLE-SET (2026-11-14): can an abort from the path's state at station u keep the car's BODY on the origin side of the
+    divider? Builds the two-phase return — ARREST at the evasive budget (abort_lateral_accel_budget_mps2; 0 = the planned budget), RETURN at the
+    planned budget a_rem/(1+ρ) — and reads its turnaround offset: clearance = (lane_width/2 − car_width/2) − |turnaround − origin centre|.
+    Returns (reachable, clearance_m, turnaround_m, return_path). Measured 2026-11-14 on the 12.6 m/s L3 path: at progress 0.18 / 0.21 the clearance is
+    +0.63 / +0.48 at 1.5 m/s² (+0.45 / +0.20 at the comfort budget), at 0.25 +0.23, at 0.30 −0.14: the point of no return is ≈ 0.27, not 0.5."""
+    a_path = cfg.path_accel_budget_mps2(a_rem)
+    ret = arrest_then_return(path, u, y_origin, origin_lane, a_path, v_d, a_arrest_mps2=cfg.abort_lateral_accel_budget_mps2, t=t)
+    turnaround = float(ret.turnaround_offset)
+    clearance = (float(lane_width_m) / 2.0 - float(cfg.car_width_m) / 2.0) - abs(turnaround - float(y_origin))
+    # the CAR overshoots the planned turnaround by the controller's identified share (gate N: +0.10…+0.14 m) — the reachable set is the car's
+    return bool(clearance - float(cfg.abort_tracking_margin_m) >= 0.0), float(clearance), turnaround, ret
+
+
 @dataclass
 class LaneChangeDecision:
     target_lane: int
@@ -345,11 +372,14 @@ class LaneChangeDecision:
     progress: float = float("nan")
     candidate_lane: int = -1
     path: Optional[LaneChangePath] = None
+    abort_clearance_m: float = float("nan")       # 2026-11-14: the reachable set's predicted body clearance to the divider at an unsafe frame (≥ 0 = an abort can keep the body in lane)
+    abort_turnaround_m: float = float("nan")      # the planned turnaround offset (road frame) of the abort path evaluated at that frame
 
     def as_record(self) -> Dict[str, Any]:
         return {"lane_change_state": self.state, "lane_change_reason": self.reason, "lane_change_incentive_mps2": self.incentive_mps2,
                 "lane_change_safety_margin_mps2": self.safety_margin_mps2, "lane_change_progress": self.progress,
-                "lane_change_duration_s": self.duration_s, "lane_change_length_m": self.length_m, "target_lane_index": self.target_lane}
+                "lane_change_duration_s": self.duration_s, "lane_change_length_m": self.length_m, "target_lane_index": self.target_lane,
+                "lane_change_abort_clearance_m": self.abort_clearance_m, "lane_change_abort_turnaround_m": self.abort_turnaround_m}
 
 
 class LaneChangePlanner:
@@ -410,8 +440,16 @@ class LaneChangePlanner:
                 terms = mobil_terms(cfg, obs.speed_mps, obs.free_flow_speed_mps, self.origin_lane, self.target, obs.traffic)
                 margin = terms.safety_margin_mps2 + cfg.b_safe_mps2
                 if not terms.safe:
-                    if self.path.progress(obs.station_m) < cfg.abort_progress_max:
-                        back = lane_center_offset(self.origin_lane, obs.lane_count, obs.lane_width_m)
+                    back = lane_center_offset(self.origin_lane, obs.lane_count, obs.lane_width_m)
+                    dur_r, a_rem_r = change_duration_s(cfg, obs.lane_width_m, obs.speed_mps, obs.kappa_horizon)
+                    v_d_r = max(obs.speed_mps, self.path.design_speed_mps, SPEED_FLOOR_MPS)
+                    # T-LANE-CHANGE-ABORT-REACHABLE-SET (2026-11-14): the abort decision reads what the car can still do — the predicted body clearance of the
+                    # two-phase return with the evasive arrest budget — not a progress fraction alone (abort_progress_max 0.5 permitted aborts that would have
+                    # crossed the divider by 0.8–1.0 m; the body stays in lane only up to progress ≈ 0.27 at 1.5 m/s²). The progress ceiling is kept.
+                    reachable, clearance, turnaround, ret_path = abort_reachable(cfg, self.path, obs.station_m, back, self.origin_lane, obs.lane_width_m, v_d_r, a_rem_r, t=t)
+                    within_ceiling = self.path.progress(obs.station_m) < cfg.abort_progress_max
+                    do_abort = (within_ceiling and reachable) if str(cfg.abort_decision) == "reachable_set" else within_ceiling
+                    if do_abort:
                         # until 2026-11-14 the return path was sized like a full change (the whole lane width's budget duration at the design speed) because
                         # a reversal starts with the outgoing slope and a FIXED short path made it sharper than the change (harness: a 17 m return peaked at
                         # κ 0.015, the steering saturated and the car overshot the origin lane by 1.5 m) — `full_change` keeps that (kill-switch)
@@ -421,17 +459,19 @@ class LaneChangePlanner:
                         # 2026-11-14 (T-LANE-CHANGE-ABORT-PATH-SIZING): the comment above described the FULL-change sizing; that return swung the car
                         # ~1 m into the aborted lane for 2.5 s (Unity L3 1.03 m) — `budget` sizes the return to the path budget instead (abort_path_length_m)
                         if str(cfg.abort_path_sizing) == "two_phase":
-                            # arrest the lateral velocity within the path budget, then a from-rest return (av_stack/lane_change_reference.arrest_then_return)
-                            self.path = arrest_then_return(self.path, obs.station_m, back, self.origin_lane, cfg.path_accel_budget_mps2(a_rem), v_d, t=t)
+                            # arrest the lateral velocity (evasive budget), then a from-rest return at the planned budget — the path the reachable set was read from
+                            self.path = ret_path
                         else:
                             length = abort_path_length_m(cfg, self.path, obs.station_m, back, v_d, dur * v_d, a_rem)
                             self.path = self.path.reversed_from(obs.station_m, back, length, self.origin_lane, t=t)
                         self.target = self.origin_lane
                         self.state = "abort"
                         return self._decide(obs, reason="aborted_" + terms.unsafe_reason.split("_", 1)[1], target_lane=self.target,
-                                            incentive_mps2=terms.incentive_mps2, safety_margin_mps2=margin, candidate_lane=terms.lane)
+                                            incentive_mps2=terms.incentive_mps2, safety_margin_mps2=margin, candidate_lane=terms.lane,
+                                            abort_clearance_m=clearance, abort_turnaround_m=turnaround)
                     return self._decide(obs, reason="committed_past_abort_point", target_lane=self.target,
-                                        incentive_mps2=terms.incentive_mps2, safety_margin_mps2=margin, candidate_lane=terms.lane)
+                                        incentive_mps2=terms.incentive_mps2, safety_margin_mps2=margin, candidate_lane=terms.lane,
+                                        abort_clearance_m=clearance, abort_turnaround_m=turnaround)
                 return self._decide(obs, reason="changing", target_lane=self.target, incentive_mps2=terms.incentive_mps2,
                                     safety_margin_mps2=margin, candidate_lane=terms.lane)
             return self._decide(obs, reason="aborting", target_lane=self.target)

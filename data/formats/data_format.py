@@ -895,6 +895,8 @@ class ControlCommand:
     lane_change_progress: float = float('nan')            # path progress 0..1 while a path exists
     lane_change_duration_s: float = float('nan')          # the path's nominal duration (length / design speed)
     lane_change_length_m: float = float('nan')            # the path's length in distance travelled (geometry; replayable)
+    lane_change_abort_clearance_m: float = float('nan')   # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): predicted body clearance to the divider at an unsafe changing frame (≥ 0 = an abort keeps the body in lane)
+    lane_change_abort_turnaround_m: float = float('nan')  # the planned abort path's turnaround offset (road frame) at that frame
     lane_change_station_m: float = float('nan')           # distance travelled (m), the path's parameter this frame
     lane_reference_offset_m: float = float('nan')         # the reference's road-frame offset (+right) the controller was steered to: the lane centre, or the path's y(t)
     lane_change_curvature_ref: float = 0.0                # the path's curvature added to the controller's feedforward this frame (+left); 0 when idle

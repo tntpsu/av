@@ -352,6 +352,17 @@ PATTERNS = [
         "check": lambda m: str(m.get("lane_change_overhead_status", "")) in ("over_budget", "under_reserved"),
     },
     {
+        "id": "lane_change_abort_decision_contract",
+        "name": "Lane change: an abort decision contradicts the reachable set (aborted when the body could not stay in lane, or committed past when it could)",
+        "severity": "comfort",
+        "code_pointer": "behavior/lane_change.py abort_reachable · LaneChangePlanner.step (unsafe changing frame) · av_stack/lane_change_reference.arrest_then_return",
+        "config_lever": "behavior.lane_change.abort_decision (reachable_set | progress) · abort_lateral_accel_budget_mps2 (the evasive arrest allowance = the scored comfort limit) — never abort_progress_max as a tuning knob",
+        "fix_hint": "The abort is a reachability decision: the two-phase return (arrest at the evasive budget, return at the planned budget) must keep the body on the origin "
+                    "side of the divider (control/lane_change_abort_clearance_m ≥ 0). At 1.5 m/s² that holds up to progress ≈ 0.27 on the 12.6 m/s L3 path. A violation is a "
+                    "behaviour-layer defect (the recorded clearance and the decision disagree), not a scorer or controller item. T-LANE-CHANGE-ABORT-REACHABLE-SET.",
+        "check": lambda m: int(m.get("lane_change_abort_reachable_violations", 0) or 0) > 0,
+    },
+    {
         "id": "lmpc_slip_unsubtracted_on_planner_path",
         "name": "Lane-change offset proportional to the path's curvature: the steady-sideslip model read the road's κ, not the path's",
         "severity": "comfort",
@@ -1482,6 +1493,12 @@ class TriageEngine:
                 _to = _lcto(f)
                 m["lane_change_overhead_status"] = str(_to.get("status", "absent")); m["lane_change_rho_measured"] = float(_to.get("max_rho_measured", float("nan")))
                 m["lane_change_rho_planner"] = _to.get("rho_planner"); m["lane_change_car_accel_p95"] = float(_to.get("max_car_p95", float("nan")))
+                try:   # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): abort / commit-past decisions that contradict the recorded reachable set
+                    from tools.lane_change_analysis import decision_contract as _lcdc
+                except ImportError:  # pragma: no cover
+                    from lane_change_analysis import decision_contract as _lcdc  # type: ignore
+                _dc = _lcdc(f)
+                m["lane_change_abort_reachable_violations"] = sum(1 for v in _dc.get("violations", []) if "reachable" in v["what"] or "abort point" in v["what"])
                 try:   # 2026-11-13 (T-GT-PATH-CURVATURE-GRADE-ARTEFACT): grade windows where the GT κ disagrees with the map
                     from backend.invariant_lint import gt_curvature_windows as _gtcw
                 except ImportError:  # pragma: no cover

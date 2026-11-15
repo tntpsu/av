@@ -1532,6 +1532,20 @@ behavior:
                                     # the abort frame (0.13 m); found by tools/analyze/lane_change_scenario_gate.py on its first run. `budget` (overlay
                                     # config/exp_ab_lane_change_abort_budget_quintic.yaml) = ONE quintic within the budget: Unity 12:55 / 12:57 read 64–70 m and 0.83–0.99 m —
                                     # a single quintic from a moving state to the far target spends its budget on the end constraints, so the form, not the bound, was the limit.
+    abort_lateral_accel_budget_mps2: 1.5   # T-LANE-CHANGE-ABORT-REACHABLE-SET (2026-11-14): the ARREST of an aborted change is an EVASIVE manoeuvre and is designed to this
+                                    # allowance — equal to the scored comfort limit (scoring_registry.LANE_CHANGE_LATERAL_ACCEL_P95_MAX 1.5; pinned by a test), under the LMPC's κ
+                                    # authority (0.015·v² = 2.4 m/s² at 12.6 m/s). The RETURN stays at the planned change's budget a_rem/(1+ρ). Measured on the 12.6 m/s L3 path
+                                    # (two-phase quintic, excursion incl. the distance already travelled at the abort): progress 0.18 / 0.21 → 0.27 / 0.42 m at 1.5 vs 0.45 / 0.70 at
+                                    # the comfort budget 0.73 (Unity 13:07 / 13:10 read 0.84 / 0.60: the controller adds ≈ 0.15). 0.0 = the comfort-budget arrest (kill-switch
+                                    # config/exp_ab_lane_change_abort_comfort_arrest.yaml).
+    abort_decision: reachable_set   # the abort is a REACHABILITY decision: abort iff the two-phase return's turnaround keeps the body on the origin side of the divider
+                                    # (clearance = lane_width/2 − safety.car_width/2 − |turnaround − origin centre| ≥ 0) AND progress < abort_progress_max (kept as a ceiling);
+                                    # otherwise committed_past_abort_point (the lane is being entered; MOBIL's safety term already told the follower's deceleration). At 1.5 m/s²
+                                    # the body stays in lane only up to progress ≈ 0.27 — the legacy `progress` rule (0.5 alone, kill-switch config/exp_ab_lane_change_abort_progress_rule.yaml)
+                                    # permitted aborts that would have crossed the divider by 0.8–1.0 m. Recorded: control/lane_change_abort_clearance_m / _turnaround_m.
+    abort_tracking_margin_m: 0.15   # IDENTIFIED (2026-11-14 gate N, 5 L3 runs both regimes): the car overshoots the planned arrest turnaround by +0.135 / +0.118 / +0.132 /
+                                    # +0.118 / +0.096 m (the controller's lag on the arrest, the position analogue of tracking_overhead_ratio) — max rounded up to 0.05.
+                                    # The abort is taken iff the planned clearance minus this ≥ 0 (the CAR's reachable set). Re-identify after any lateral-loop change.
     min_speed_ratio: 0.5            # commit only at v ≥ 0.5·v0: below it the IDM's free term is saturated (a_free ≈ a_max) and the incentive is a launch transient (Unity 11-12: a 0.34 commit at 4.5 m/s)
     # T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE (2026-11-13): the budget is the CAR's lateral-acceleration allowance, but the planner sized the
     # path to use ALL of it and the tracking controller added its own share on top — on the seven 11-13 gate runs the path read 0.93–0.94 m/s²

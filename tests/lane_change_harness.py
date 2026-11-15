@@ -82,7 +82,7 @@ class LaneChangeTrace:
     cols: Dict[str, List] = field(default_factory=lambda: {k: [] for k in (
         "t", "speed", "rfo", "y_ref", "e_ref", "d_origin", "target", "physical", "state", "reason", "incentive", "margin", "progress", "duration",
         "kappa_ref", "heading_ref", "steering", "regime", "acc_active", "acc_state", "owner", "radar_gap", "lead_lane", "min_actor_gap",
-        "throttle", "brake", "collided", "station", "length")})
+        "throttle", "brake", "collided", "station", "length", "abort_clearance", "abort_turnaround")})
     lanes: int = 3
     lane_width_m: float = 3.6
     origin_lane: int = 2
@@ -154,6 +154,8 @@ class LaneChangeTrace:
             f.create_dataset("control/lane_change_progress", data=self.col("progress").astype(np.float32))
             f.create_dataset("control/lane_change_duration_s", data=self.col("duration").astype(np.float32))
             f.create_dataset("control/lane_change_length_m", data=self.col("length").astype(np.float32))
+            f.create_dataset("control/lane_change_abort_clearance_m", data=self.col("abort_clearance").astype(np.float32))
+            f.create_dataset("control/lane_change_abort_turnaround_m", data=self.col("abort_turnaround").astype(np.float32))
             f.create_dataset("control/lane_change_station_m", data=self.col("station").astype(np.float32))
             f.create_dataset("control/lane_change_curvature_ref", data=self.col("kappa_ref").astype(np.float32))
             f.create_dataset("control/regime", data=self.col("regime").astype(np.int8))
@@ -317,6 +319,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         c["progress"].append(decision.progress if decision else (path.progress(u) if path is not None else float("nan")))
         c["duration"].append(decision.duration_s if decision else (path.duration_s if path is not None else float("nan")))
         c["length"].append(path.length_m if path is not None else float("nan")); c["station"].append(u)
+        c["abort_clearance"].append(getattr(decision, "abort_clearance_m", float("nan")) if decision else float("nan")); c["abort_turnaround"].append(getattr(decision, "abort_turnaround_m", float("nan")) if decision else float("nan"))
         c["kappa_ref"].append(kappa_ref); c["heading_ref"].append(hdg); c["steering"].append(cmd); c["regime"].append(last_regime)
         c["acc_active"].append(float(acc_out.acc_active)); c["acc_state"].append(acc_state); c["owner"].append(owner)
         c["radar_gap"].append(float(raw["radar_fwd_distance_m"])); c["lead_lane"].append(lead.lane if lead is not None else -1)

@@ -41,6 +41,8 @@ F_INC = "control/lane_change_incentive_mps2"
 F_MARGIN = "control/lane_change_safety_margin_mps2"
 F_DUR = "control/lane_change_duration_s"
 F_LEN = "control/lane_change_length_m"
+F_ABORT_CLEAR = "control/lane_change_abort_clearance_m"   # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): predicted body clearance at an unsafe frame
+F_ABORT_TURN = "control/lane_change_abort_turnaround_m"
 F_STATION = "control/lane_change_station_m"
 F_PROG = "control/lane_change_progress"
 F_REF_OFF = "control/lane_reference_offset_m"
@@ -264,8 +266,9 @@ def decision_events(f: h5py.File) -> List[Dict[str, Any]]:
     wins = dict(manoeuvre_windows(f, n))
     for i in range(n):
         r = reason[i]
-        if r == "committed" or r.startswith("aborted"):
-            ev: Dict[str, Any] = {"frame": int(i), "kind": "commit" if r == "committed" else "abort", "reason": r,
+        first_past = (r == "committed_past_abort_point" and (i == 0 or reason[i - 1] != "committed_past_abort_point"))
+        if r == "committed" or r.startswith("aborted") or first_past:
+            ev: Dict[str, Any] = {"frame": int(i), "kind": "commit" if r == "committed" else ("abort" if r.startswith("aborted") else "commit_past"), "reason": r,
                                   "t_s": round(float(t[i]) - t0, 2) if t is not None else None,
                                   "from": int(round(tgt[i - 1])) if tgt is not None and i > 0 else None,
                                   "to": int(round(tgt[i])) if tgt is not None else None,
@@ -274,7 +277,10 @@ def decision_events(f: h5py.File) -> List[Dict[str, Any]]:
                                   "duration_s": float(dur[i]) if dur is not None else None,
                                   "length_m": float(_arr(f, F_LEN, n)[i]) if F_LEN in f else None,
                                   "regime_before": float(reg[i - 1]) if reg is not None and i > 0 else None,
-                                  "permitted": int(perm[i]) if perm is not None else None}
+                                  "permitted": int(perm[i]) if perm is not None else None,
+                                  "abort_clearance_m": (float(_arr(f, F_ABORT_CLEAR, n)[i]) if F_ABORT_CLEAR in f else None),
+                                  "abort_turnaround_m": (float(_arr(f, F_ABORT_TURN, n)[i]) if F_ABORT_TURN in f else None),
+                                  "progress": (float(_arr(f, F_PROG, n)[i - 1]) if F_PROG in f and i > 0 else None)}
             if r == "committed" and i in wins and gap is not None:
                 seg = gap[i:wins[i] + 1]
                 seg = seg[np.isfinite(seg) & (seg > 0)]
@@ -317,8 +323,23 @@ def decision_contract(f: h5py.File) -> Dict[str, Any]:
             viol.append({"frame": ev["frame"], "what": f"in-lane time {_IN_LANE_FRACTION * ev['duration_s']:.2f} s (path {ev['duration_s']:.2f} s × {_IN_LANE_FRACTION}) > max_duration_s {tmax:.1f}"})
         if ev["regime_before"] is not None and np.isfinite(ev["regime_before"]) and abs(ev["regime_before"] - LMPC_REGIME_CODE) > 0.5:
             viol.append({"frame": ev["frame"], "what": f"commit while the regime was {ev['regime_before']:.0f} (not the LMPC)"})
+    # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): the abort decision must agree with the recorded reachable set (body clearance to the divider of the
+    # abort path evaluated at that frame) under `abort_decision: reachable_set` — an abort whose return could not keep the body in lane, or a commit-past
+    # where it could (inside the progress ceiling), is a behaviour-layer defect. Recordings before the field (clearance absent / NaN) are not judged.
+    decision_rule = str(cfg.get("abort_decision", "progress") or "progress")
+    pmax = float(cfg.get("abort_progress_max", 0.5) or 0.5)
+    for ev in events:
+        c = ev.get("abort_clearance_m")
+        if decision_rule != "reachable_set" or c is None or not np.isfinite(c):
+            continue
+        margin = float(cfg.get("abort_tracking_margin_m", 0.0) or 0.0)
+        if ev["kind"] == "abort" and c - margin < 0.0:
+            viol.append({"frame": ev["frame"], "what": f"abort whose reachable turnaround leaves the origin lane (clearance {c:+.2f} m)"})
+        if ev["kind"] == "commit_past" and c - margin >= 0.0 and (ev.get("progress") is None or ev["progress"] < pmax):
+            viol.append({"frame": ev["frame"], "what": f"committed past the abort point while an abort was reachable (clearance {c:+.2f} m, progress {ev.get('progress')})"})
     n_commits = sum(1 for e in events if e["kind"] == "commit"); n_aborts = sum(1 for e in events if e["kind"] == "abort")
     return {"status": "ok" if not viol else "violation", "violations": viol, "n_commits": n_commits, "n_aborts": n_aborts,
+            "n_commit_past": sum(1 for e in events if e["kind"] == "commit_past"),
             "enabled": bool(cfg.get("enabled", False)), "threshold_mps2": thr, "max_duration_s": tmax, "events": events}
 
 
@@ -494,7 +515,13 @@ def summary_lines(path: str | Path) -> List[str]:
                              f"{ev['safety_margin_mps2']:+.2f}, duration {ev['duration_s']:.2f} s, regime before {ev['regime_before']}, "
                              f"min gap {ev.get('min_gap_m')} m, ACC-owned frames in window {ev.get('acc_owner_frames_in_window')}")
             else:
-                lines.append(f"      ABORT @ {ev['t_s']}s back to lane {ev['to']} ({ev['reason']})")
+                _c = ev.get("abort_clearance_m"); _y = ev.get("abort_turnaround_m")
+                _rs = (f"; reachable set: body clearance {_c:+.2f} m (turnaround {_y:.2f} m, arrest budget {cfg.get('abort_lateral_accel_budget_mps2', 'n/a')} m/s²)"
+                       if _c is not None and np.isfinite(_c) else "")
+                if ev["kind"] == "abort":
+                    lines.append(f"      ABORT @ {ev['t_s']}s back to lane {ev['to']} ({ev['reason']}, progress {ev.get('progress')}){_rs}")
+                else:
+                    lines.append(f"      COMMITTED PAST THE ABORT POINT @ {ev['t_s']}s (progress {ev.get('progress')}){_rs}")
         if dc["violations"]:
             lines.append("      decision contract: " + "; ".join(v["what"] for v in dc["violations"][:5]) + "  ← WARN (lint lane_change_decision_contract)")
         lines.append(f"      reference replay: {rr['status']} (algebra n {rr['n_checked']} max |Δ| {rr['max_abs_diff_m']:.4f} m; paths {rr['n_paths']}, "

@@ -225,7 +225,7 @@ ARREST_T_MAX_S = 8.0
 
 
 def arrest_then_return(path: LaneChangePath, u: float, y_target: float, to_lane: int, a_path_mps2: float, design_speed_mps: float, *,
-                       t: float = float("nan")) -> TwoPhaseReturnPath:
+                       a_arrest_mps2: Optional[float] = None, t: float = float("nan")) -> TwoPhaseReturnPath:
     """Build the two-phase return from `path`'s state at station u. Phase 1 (arrest): a quintic from (y, y′, y″) at u to rest at
     y + y′·L₁/2 (the displacement of a slope decaying linearly to zero), L₁ the shortest in [v·0.5 s, v·8 s] whose peak lateral acceleration
     at the design speed is within max(a_path, the car's CURRENT |y″|·v² — an abort at the min-jerk accel peak cannot start below it).
@@ -233,7 +233,10 @@ def arrest_then_return(path: LaneChangePath, u: float, y_target: float, to_lane:
     return over `length_from_budget` at the same budget. Continuous in offset, slope and slope rate at u and at the turnaround."""
     v = max(float(design_speed_mps), SPEED_FLOOR_MPS)
     y_u, s0, c0 = path.offset(u), path.slope(u), path.slope_rate(u)
-    bound = max(float(a_path_mps2), abs(c0) * v * v * 1.02, 1e-6)
+    # T-LANE-CHANGE-ABORT-REACHABLE-SET (2026-11-14): the ARREST is an evasive manoeuvre and may be designed to its own budget (`a_arrest_mps2`, the
+    # planner's abort_lateral_accel_budget_mps2 = the scored comfort limit); the RETURN stays at the planned change's budget. None = the legacy arrest at a_path.
+    a_arrest = float(a_arrest_mps2) if (a_arrest_mps2 is not None and float(a_arrest_mps2) > 0.0) else float(a_path_mps2)
+    bound = max(a_arrest, abs(c0) * v * v * 1.02, 1e-6)
 
     def arrest_for(L1: float) -> LaneChangePath:
         return LaneChangePath(u0=float(u), length_m=float(L1), y0=y_u, y1=y_u + 0.5 * s0 * L1, from_lane=path.to_lane, to_lane=int(to_lane),

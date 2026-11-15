@@ -362,6 +362,10 @@ These scripts replay recordings offline and do not require Unity runtime interac
   first run: the L3 abort swung the car 1.03 m toward the aborted lane (T-LANE-CHANGE-ABORT-PATH-SIZING) and lint `lmpc_heading_source`'s slip rule was
   stale under `course_yaw_lead`. Email renderer `tools/nightly/report_render.py` accepts `L\d` ids; playbooks `.claude/commands/acc-sweep.md`,
   `tools/nightly/acc-sweep/PROMPT.md`, `.claude/commands/e2e.md` / `run.md` carry the contract and the l2–l5 aliases.
+  Since 2026-11-14 evening (T-LANE-CHANGE-ABORT-REACHABLE-SET): `body_in_origin_lane_after_abort` (FAIL, the scorer's abort crossings),
+  `abort_decision_reachable_set` (FAIL, the lint's reachable-set rules), `abort_excursion_design` (WARN 0.55 m), and the planned body clearance next to the
+  measured excursion. `tools/lane_change_analysis.py` §29 prints "ABORT … reachable set: body clearance …" / "COMMITTED PAST THE ABORT POINT …" per decision;
+  `decision_contract` judges an abort with clearance < 0 and a commit-past with clearance ≥ 0 inside the ceiling under `abort_decision: reachable_set`.
 - **`tools/lane_change_analysis.py <rec.h5>`** (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12): the behaviour layer's decisions (MOBIL terms at each
   commit, aborts, the ACC owner through the manoeuvre), the decision contract (incentive / safety / permission / budget / regime) and the
   reference-path replay (ref_ct ≡ rfo − offset; the recorded offset follows the minimum-jerk path in distance travelled rebuilt from the commit

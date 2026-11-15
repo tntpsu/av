@@ -169,3 +169,16 @@ def test_lane_traffic_table_fields_round_trip(tmp_path: Path) -> None:
         lg = f["vehicle/lane_traffic_leader_gap_m"][:]; fg = f["vehicle/lane_traffic_follower_gap_m"][:]; fs = f["vehicle/lane_traffic_follower_speed_mps"][:]
     assert lg.shape == (2, 4) and abs(lg[0, 1] - 54.4) < 1e-3 and lg[0, 0] == -1 and (lg[1] == -1).all()
     assert abs(fg[0, 1] - 16.4) < 1e-3 and fs[0, 1] == 15 and (fg[1] == -1).all()
+
+
+def test_lane_change_abort_reachable_set_fields_round_trip(tmp_path: Path) -> None:
+    """T-LANE-CHANGE-ABORT-REACHABLE-SET (2026-11-14): control/lane_change_abort_clearance_m and _turnaround_m (the reachable set at an unsafe changing frame)."""
+    rec = DataRecorder(str(tmp_path), recording_name="abort_reachable_fields")
+    for i in range(5):
+        cc = ControlCommand(timestamp=float(i), steering=0.0, throttle=0.0, brake=0.0,
+                            lane_change_abort_clearance_m=(0.48 if i == 2 else float("nan")), lane_change_abort_turnaround_m=(3.16 if i == 2 else float("nan")))
+        rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, control_command=cc))
+    rec.close()
+    with h5py.File(rec.output_file, "r") as f:
+        c = f["control/lane_change_abort_clearance_m"][:]; y = f["control/lane_change_abort_turnaround_m"][:]
+    assert len(c) == 5 and c[0] != c[0] and abs(float(c[2]) - 0.48) < 1e-6 and abs(float(y[2]) - 3.16) < 1e-5

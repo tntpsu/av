@@ -1445,5 +1445,35 @@
     "prevention": "Every arm-dependent lint rule names the arm it applies to and SKIPs otherwise (the lmpc_heading_lead check already does); when a kill-switch flips in the base, grep the lint for rules that read the old arm's fields.",
     "detection_method": "lane_change_scenario_gate.py folded the lint WARN into its verdict on every lane-change run; the detail text contradicted itself (source 'reference' yet 'read the ROAD's kappa')",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-14",
+    "commit_summary": "feat(lane-change): the abort is a reachability decision - the arrest is designed to an evasive allowance (abort_lateral_accel_budget_mps2 1.5 = the scored comfort limit) and the planner aborts iff the car's predicted body clearance (plan - the identified 0.15 m tracking margin) >= 0, else commits past (abort_decision: reachable_set)",
+    "issue": "The abort decision was a progress fraction (abort_progress_max 0.5) with no relation to what the car could still do: at 12.6 m/s an arrest at the comfort budget keeps the body in lane only up to progress ~0.22, at 1.5 m/s^2 up to ~0.27; the planner would have aborted into a divider crossing anywhere between 0.27 and 0.5. And the arrest ran at the PLANNED change's comfort budget although it is an evasive manoeuvre.",
+    "deduction_eliminated": "L3 abort excursion 0.60-0.84 -> 0.40-0.77 m on 6 Unity runs; Control 97.0 -> >= 99.9; no divider-crossing abort possible by construction (lint + gate check)",
+    "tracks_affected": [
+      "highway_3lane_l3_abort_accelerating_follower"
+    ],
+    "root_cause": "A proxy (progress fraction) stood in for the physical quantity it approximated (can the body stay on the origin side), and an evasive manoeuvre reused the comfort envelope of the manoeuvre it aborted.",
+    "process_stage": "design",
+    "process_sub": "design/proxy-approximation",
+    "prevention": "Derive every point of no return from the reachable set under the manoeuvre's own envelope; size an evasive manoeuvre to an evasive allowance named as a physical quantity; make the reachable set the CAR's (identify the controller's share).",
+    "detection_method": "Phase 0 reachable-excursion table on the recorded abort states (lane_change_scenario_gate.py had flagged the thin margin; the table showed the decision rule allowed crossings)",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-14",
+    "commit_summary": "fix(scorer): a justified abort is judged on safety, not comfort (LANE_CHANGE_ABORT_WINDOW_SCORING: safety - its window leaves the lateral-accel term and the body must stay in the origin lane after the revert); the oscillation-growth stationary windows exclude lane-change frames (OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES)",
+    "issue": "The LaneCompliance comfort term charged an evasive arrest's lateral acceleration as discomfort while the scorer had no test that the body stayed in lane during an abort: the two morning L3 runs whose body crossed the origin lane's in-band (1.03 / 0.99 m) scored LaneCompliance 100. And the Control oscillation-growth detector read the abort swing inside a kappa-0 straight as a growing envelope (-0.7 / -3.0 on every L3 run).",
+    "deduction_eliminated": "L3 Control 97.0 -> 100 (131005); the crossing runs 100 -> 91.2 (truthfully); goldens, L2, L5 identical",
+    "tracks_affected": [
+      "highway_3lane_l3_abort_accelerating_follower"
+    ],
+    "root_cause": "Scorer terms written for planned manoeuvres were applied to an evasive one, and the stationary-window detector assumed a fixed reference.",
+    "process_stage": "requirements",
+    "process_sub": "requirements/wrong-metric",
+    "prevention": "Every scorer term names the manoeuvre class it judges (planned / evasive / steady); a stationary-window metric excludes frames where the reference moves.",
+    "detection_method": "re-score of the six L3 recordings under both switch positions",
+    "detection_delay_iterations": 0
   }
 ]

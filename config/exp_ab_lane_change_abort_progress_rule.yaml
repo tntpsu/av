@@ -1,0 +1,4 @@
+# Kill-switch for T-LANE-CHANGE-ABORT-REACHABLE-SET (2026-11-14): the legacy abort decision — progress < abort_progress_max alone, no reachable-set test.
+behavior:
+  lane_change:
+    abort_decision: progress

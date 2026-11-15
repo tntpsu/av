@@ -14,7 +14,9 @@
 #   up to the abort frame), one budget-bounded quintic 0.83 / 0.99 m (12:55 / 12:57), `two_phase` arrest-then-return 0.84 / 0.60 m on 50–63 m returns
 #   (13:07 asleep / 13:10 awake; T-LANE-CHANGE-ABORT-PATH-SIZING). The excursion follows the abort PROGRESS (0.206 → 0.84, 0.178 → 0.60): reversing the lateral
 #   acceleration at the min-jerk peak under the comfort budget costs ≈ 0.7 m before the velocity is braked — the margin to 0.9 is thin by physics, not by tuning
-#   (T-LANE-CHANGE-ABORT-REACHABLE-SET)
+#   (T-LANE-CHANGE-ABORT-REACHABLE-SET). Since 2026-11-14 evening the abort is a reachability decision: the arrest is designed to the evasive 1.5 m/s²
+#   and the planner aborts only if the car's predicted body clearance (plan − the identified 0.15 m tracking margin) ≥ 0, else commits past; gate N
+#   (6 runs): excursion 0.40–0.77 m at progress 0.18–0.24 (planned clearance +0.20…+0.54), the car 0.10–0.14 m beyond the plan
 # - afterwards the fast follower is gone and the slow lead is still ahead: a pass (≈ 49.6 s) and the keep-right return (≈ 71 s) are LEGITIMATE (both success)
 # - LaneCompliance ≥ 95: the justified abort is not penalised and the reference's return to lane 2 is not a change (`LANE_CHANGE_ABORT_SCORING: justified_unpenalised`)
 # - vehicle/lead_collision_detected == 0 on every frame; ACC holds the lane-2 lead throughout (TTC ≥ 2 s)

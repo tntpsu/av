@@ -523,3 +523,136 @@ class TestAbortPathSizing:
             out[sizing] = (float(rfo[a - 1] - rfo[a:end].min()), int(tr.col("collided").max()), float(abs(rfo[end - 1] - 3.6)))
         assert out["two_phase"][0] < 0.35 < out["budget"][0] < out["full_change"][0]
         assert out["two_phase"][1] == 0 and out["two_phase"][2] < 0.05
+
+
+
+class TestAbortReachableSet:
+    """T-LANE-CHANGE-ABORT-REACHABLE-SET (2026-11-14): the abort is a reachability decision — abort iff the two-phase return (arrest at the evasive
+    budget abort_lateral_accel_budget_mps2, return at the planned budget) keeps the car's BODY on the origin side of the divider. Phase 0 on the
+    12.6 m/s L3 path (excursion incl. the distance already travelled): progress 0.18 / 0.21 → 0.27 / 0.42 m at 1.5 m/s² vs 0.45 / 0.70 at the comfort
+    budget; the body stays in lane up to progress ≈ 0.27 (0.25 → 0.67, 0.30 → 1.04 = crosses). The legacy rule (progress < 0.5 alone) aborted there."""
+
+    V = 12.6
+
+    def _path(self, cfg):
+        from behavior.lane_change import change_duration_s
+        from av_stack.lane_change_reference import LaneChangePath
+        dur, a_rem = change_duration_s(cfg, 3.6, self.V, None)
+        L = dur * self.V
+        return LaneChangePath.minimum_jerk(0.0, 3.6, 0.0, L, 2, 1, design_speed_mps=self.V), L, a_rem
+
+    @pytest.mark.parametrize("prog, comfort_total, evasive_total", [(0.18, 0.45, 0.27), (0.21, 0.70, 0.42)])
+    def test_the_evasive_arrest_shortens_the_turnaround_by_the_phase0_table(self, prog, comfort_total, evasive_total):
+        from behavior.lane_change import abort_reachable
+        cfg_e = _cfg(tracking_overhead_ratio=0.35, abort_lateral_accel_budget_mps2=1.5)
+        cfg_c = _cfg(tracking_overhead_ratio=0.35, abort_lateral_accel_budget_mps2=0.0)
+        path, L, a_rem = self._path(cfg_e)
+        u = prog * L
+        _, ce, ye, _ = abort_reachable(cfg_e, path, u, 3.6, 2, 3.6, self.V, a_rem)
+        _, cc, yc, _ = abort_reachable(cfg_c, path, u, 3.6, 2, 3.6, self.V, a_rem)
+        assert 3.6 - ye == pytest.approx(evasive_total, abs=0.03) and 3.6 - yc == pytest.approx(comfort_total, abs=0.03)
+        half_clear = 3.6 / 2 - 1.9 / 2
+        assert ce == pytest.approx(half_clear - (3.6 - ye), abs=1e-9) and ce > cc
+
+    @pytest.mark.parametrize("prog, reachable", [(0.10, True), (0.18, True), (0.21, True), (0.25, True), (0.30, False), (0.40, False)])
+    def test_the_point_of_no_return_is_derived_not_a_fraction(self, prog, reachable):
+        from behavior.lane_change import abort_reachable
+        cfg = _cfg(tracking_overhead_ratio=0.35, abort_lateral_accel_budget_mps2=1.5)
+        path, L, a_rem = self._path(cfg)
+        ok, c, _, _ = abort_reachable(cfg, path, prog * L, 3.6, 2, 3.6, self.V, a_rem)
+        assert ok is reachable and (c >= 0) is reachable
+
+    def test_mirror_symmetric(self):
+        from behavior.lane_change import abort_reachable, change_duration_s
+        from av_stack.lane_change_reference import LaneChangePath
+        cfg = _cfg(tracking_overhead_ratio=0.35, abort_lateral_accel_budget_mps2=1.5)
+        dur, a_rem = change_duration_s(cfg, 3.6, self.V, None); L = dur * self.V
+        left = LaneChangePath.minimum_jerk(0.0, 3.6, 0.0, L, 2, 1, design_speed_mps=self.V)        # lane 2 (+3.6) → lane 1 (0)
+        right = LaneChangePath.minimum_jerk(0.0, 0.0, 3.6, L, 1, 2, design_speed_mps=self.V)       # lane 1 (0) → lane 2 (+3.6)
+        for prog in (0.15, 0.21, 0.3):
+            a = abort_reachable(cfg, left, prog * L, 3.6, 2, 3.6, self.V, a_rem)
+            b = abort_reachable(cfg, right, prog * L, 0.0, 1, 3.6, self.V, a_rem)
+            assert a[0] == b[0] and a[1] == pytest.approx(b[1], abs=1e-9) and (3.6 - a[2]) == pytest.approx(b[2] - 0.0, abs=1e-9)
+
+    def test_planner_commits_past_an_unreachable_abort_and_aborts_a_reachable_one(self):
+        """Unsafe at progress 0.15 → abort (clearance ≥ 0 recorded); unsafe at progress 0.35 → committed_past_abort_point (clearance < 0); the legacy
+        progress rule aborts at 0.35."""
+        def run(prog, rule):
+            p = LaneChangePlanner(_cfg(tracking_overhead_ratio=0.35, abort_decision=rule))
+            tr = LaneTraffic(); tr.add(2, 31.0, 10.0)
+            for t in (0.0, 0.5, 1.0):
+                d = p.step(_obs(t, tr, v=self.V, v0=15.0))
+            assert d.state == "changing"
+            u0, L = d.path.u0, d.path.length_m
+            tr2 = LaneTraffic(); tr2.add(2, 31.0, 10.0); tr2.add(1, -6.0, 15.0)    # a fast follower appears close behind in the target lane
+            return p.step(_obs(2.0, tr2, v=self.V, v0=15.0, station=u0 + prog * L, physical=2, target=1))
+        d = run(0.15, "reachable_set")
+        assert d.reason == "aborted_follower" and d.abort_clearance_m >= 0 and d.target_lane == 2
+        d = run(0.35, "reachable_set")
+        assert d.reason == "committed_past_abort_point" and d.abort_clearance_m < 0 and d.target_lane == 1
+        d = run(0.35, "progress")
+        assert d.reason == "aborted_follower" and d.abort_clearance_m < 0                  # the legacy rule aborts into a divider crossing
+        rec = d.as_record()
+        assert rec["lane_change_abort_clearance_m"] == d.abort_clearance_m and "lane_change_abort_turnaround_m" in rec
+
+    def test_the_progress_ceiling_still_binds(self):
+        from behavior.lane_change import abort_reachable
+        cfg = _cfg(tracking_overhead_ratio=0.35, abort_progress_max=0.1)
+        p = LaneChangePlanner(cfg)
+        tr = LaneTraffic(); tr.add(2, 31.0, 10.0)
+        for t in (0.0, 0.5, 1.0):
+            d = p.step(_obs(t, tr, v=self.V, v0=15.0))
+        tr2 = LaneTraffic(); tr2.add(2, 31.0, 10.0); tr2.add(1, -6.0, 15.0)
+        d = p.step(_obs(2.0, tr2, v=self.V, v0=15.0, station=d.path.u0 + 0.15 * d.path.length_m, physical=2, target=1))
+        assert d.reason == "committed_past_abort_point" and d.abort_clearance_m >= 0     # reachable, but past the ceiling
+
+    def test_the_evasive_budget_is_the_scored_comfort_limit_and_the_widths_agree(self):
+        import yaml
+        from tools import scoring_registry as reg
+        cfg = yaml.safe_load(open(REPO / "config" / "av_stack_config.yaml"))
+        lc = cfg["behavior"]["lane_change"]
+        assert float(lc["abort_lateral_accel_budget_mps2"]) == reg.LANE_CHANGE_LATERAL_ACCEL_P95_MAX
+        assert lc["abort_decision"] == "reachable_set"
+        assert abs(float(cfg["safety"]["car_width"]) / 2 - reg.EGO_HALF_WIDTH_M) <= 0.05
+        assert LaneChangeConfig.from_config(cfg).car_width_m == float(cfg["safety"]["car_width"])
+
+    def test_harness_l3_evasive_arrest_both_plants(self, harness):
+        import numpy as np
+        for plant in ("kinematic", "dynamic"):
+            tr = harness.run_l3_abort(plant=plant)
+            a = tr.aborts()[0]; c = tr.commits()[0]; st = tr.col("state"); rfo = tr.col("rfo")
+            end = a + 1
+            while end < len(st) and st[end] == "abort":
+                end += 1
+            exc = float(rfo[c] - rfo[a:end].min())
+            assert exc < 0.40 and int(tr.col("collided").max()) == 0 and abs(float(rfo[end - 1]) - 3.6) < 0.06
+            assert np.nanmax(tr.col("abort_clearance")[a:a + 1]) >= 0.0
+            assert float(np.max(np.abs(tr.col("kappa_ref")[a:end]))) <= 1.5 / tr.col("speed")[a] ** 2 * 1.05
+
+    def test_harness_late_follower_commits_past_and_completes_the_change(self, harness, tmp_path):
+        import numpy as np
+        tr = harness.run_l3_abort(follower_accel_at_s=15.0)                               # the follower reacts 1.5 s later: abort no longer reachable
+        r = tr.col("reason")
+        assert not tr.aborts() and (r == "committed_past_abort_point").any() and tr.final_target() == 1 and int(tr.col("collided").max()) == 0
+        cp = int(np.where(r == "committed_past_abort_point")[0][0])
+        assert tr.col("abort_clearance")[cp] < 0
+        s, sc = harness.score(tr, tmp_path / "l3_late.h5")
+        assert s["lane_changes"][0]["outcome"] == "success" and sc["score"] >= 95.0
+
+
+    def test_the_reachable_set_is_the_cars_the_identified_tracking_margin_moves_the_point_of_no_return(self):
+        """Gate N (2026-11-14, 5 L3 runs): the car overshoots the planned turnaround by 0.10–0.14 m → abort_tracking_margin_m 0.15; at progress 0.25 the
+        reference's clearance is ≈ +0.23 m (reachable) and the car's ≈ +0.08 (still reachable); at 0.27 the car's is negative."""
+        from behavior.lane_change import abort_reachable
+        cfg0 = _cfg(tracking_overhead_ratio=0.35, abort_tracking_margin_m=0.0)
+        cfg = _cfg(tracking_overhead_ratio=0.35, abort_tracking_margin_m=0.15)
+        path, L, a_rem = self._path(cfg)
+        flips = []
+        for prog in [0.20 + 0.005 * k for k in range(20)]:
+            a = abort_reachable(cfg0, path, prog * L, 3.6, 2, 3.6, self.V, a_rem)[0]
+            b = abort_reachable(cfg, path, prog * L, 3.6, 2, 3.6, self.V, a_rem)[0]
+            flips.append((prog, a, b))
+        last_ref = max(p for p, a, _ in flips if a); last_car = max(p for p, _, b in flips if b)
+        assert last_car < last_ref and 0.22 <= last_car <= 0.27
+        # every gate-N abort (planned clearance ≥ 0.198 m) stays an abort under the margin
+        assert all(c - 0.15 >= 0 for c in (0.513, 0.198, 0.513, 0.430, 0.544))

@@ -93,6 +93,7 @@ def gather(path: Path, scenario: Optional[str] = None) -> Dict[str, Any]:
         "changes": [(c["t_s"], c["from"], c["to"], c["outcome"], c.get("completion_s")) for c in lc.get("lane_changes", [])],
         "n_success": int(lc.get("n_success", 0)), "n_failed": int(lc.get("n_failed", 0)), "n_aborted": int(lc.get("n_aborted", 0)),
         "n_aborted_justified": int(lc.get("n_aborted_justified", 0)), "abort_returns": [r["t_s"] for r in lc.get("abort_returns", [])],
+        "n_abort_crossings": int(lc.get("n_abort_crossings", 0) or 0),
         "lateral_accel_p95": float(lc.get("lateral_accel_p95_mps2", float("nan"))),
         "n_unintended_crossings": int(lc.get("n_unintended_crossings", len(lc.get("unintended_crossings", []) or []))),
         "time_in_target_frac": float(lc.get("time_in_target_lane_frac", float("nan"))),
@@ -109,7 +110,8 @@ def gather(path: Path, scenario: Optional[str] = None) -> Dict[str, Any]:
         facts["tracking_overhead"] = lca.tracking_overhead(f)
         facts["decision_contract"] = {k: v for k, v in lca.decision_contract(f).items() if k != "events"}
         cfg = lca.lane_change_config(f)
-        facts["config"] = {k: cfg.get(k) for k in ("enabled", "min_dwell_s", "abort_progress_max", "keep_right_bias_mps2", "traffic_source", "tracking_overhead_ratio")}
+        facts["config"] = {k: cfg.get(k) for k in ("enabled", "min_dwell_s", "abort_progress_max", "keep_right_bias_mps2", "traffic_source", "tracking_overhead_ratio",
+                                                   "abort_tracking_margin_m", "abort_decision", "abort_lateral_accel_budget_mps2")}
         prog = lca._arr(f, lca.F_PROG, n); rfo = lca._arr(f, lca.F_RFO, n); tgt = lca._arr(f, "control/target_lane_index", n)
         state = lca._str(f, lca.F_STATE, n); length = lca._arr(f, lca.F_LEN, n)
         # per abort: the progress reached, the car's excursion from where it was at the commit, and whether it is back within ABORT_RETURN_WITHIN_S
@@ -131,6 +133,7 @@ def gather(path: Path, scenario: Optional[str] = None) -> Dict[str, Any]:
                 rec["abort_path_length_m"] = float(length[k]) if length is not None and np.isfinite(length[k]) else None
                 rec["excursion_m"] = round(float(np.nanmax(np.abs(rfo[i0:i_end + 1] - rfo[i0]))), 3)
                 rec["offset_from_origin_at_return_s_m"] = round(float(abs(rfo[i1] - rfo[i0])), 3)
+            rec["planned_clearance_m"] = ev.get("abort_clearance_m"); rec["planned_turnaround_m"] = ev.get("abort_turnaround_m")
             aborts.append(rec)
         facts["aborts"] = aborts
         # the follower in the TARGET lane at each commit (the GT table, Phase 4) — the L5 return must be safe against the passed lead
@@ -187,6 +190,8 @@ def _universal(F: Dict[str, Any]) -> List[Check]:
     out.append(_chk("lane_compliance", np.isfinite(lcs) and lcs >= reg.LAYER_SCORE_MIN_PASS, "FAIL", f"LaneCompliance {lcs:.1f} (gate ≥ {reg.LAYER_SCORE_MIN_PASS:.0f})"))
     low = {k: round(v, 1) for k, v in F["layers"].items() if k != "Perception" and v < reg.LAYER_SCORE_MIN_PASS}
     out.append(_chk("layers", not low, "FAIL", f"layers below {reg.LAYER_SCORE_MIN_PASS:.0f} (Perception report-only): {low or 'none'}"))
+    rs_viol = [v["what"] for v in F["decision_contract"].get("violations", []) if "reachable" in v["what"] or "abort point" in v["what"]]
+    out.append(_chk("abort_decision_reachable_set", not rs_viol, "FAIL", f"abort decisions vs the recorded reachable set: {rs_viol or 'consistent'}"))
     out.append(_chk("not_permitted_never", F["reasons"].get("not_permitted", 0) == 0, "FAIL", f"not_permitted frames {F['reasons'].get('not_permitted', 0)}"))
     to = F["tracking_overhead"]
     over = [c for c in to.get("changes", []) if c["car_over_budget"]]
@@ -247,12 +252,31 @@ def expect_l4(F: Dict[str, Any]) -> List[Check]:
                  f"unsafe_follower frames {r.get('unsafe_follower', 0)} (≥ {L4_MIN_UNSAFE_FOLLOWER_FRAMES}: the GT table saw the lane-1 actor behind the ego and MOBIL's safety term said no)")]
 
 
+def _abort_tracking_excess(a):
+    """The car's excursion beyond the PLANNED arrest turnaround (measured − planned, toward the aborted lane); None without the recorded plan."""
+    if not a or a.get("planned_clearance_m") is None or a.get("excursion_m") is None:
+        return None
+    planned = (3.6 / 2.0 - 1.9 / 2.0) - float(a["planned_clearance_m"])           # |turnaround − origin| the plan predicted (clearance's definition)
+    return round(float(a["excursion_m"]) - planned, 3)
+
+
+def _abort_tracking_ok(a, F) -> bool:
+    ex = _abort_tracking_excess(a)
+    m = F["config"].get("abort_tracking_margin_m")
+    return ex is None or m is None or ex <= float(m) + 1e-6
+
+
 def expect_l3(F: Dict[str, Any]) -> List[Check]:
     ab = F["aborts"]; lc = F["lane_compliance"]
     first = ab[0] if ab else None
     pmax = float(F["config"].get("abort_progress_max") or 0.5)
     out = [_chk("one_justified_abort", len(ab) == 1 and first["reason"] == "aborted_follower" and lc["n_aborted_justified"] == 1 and lc["n_aborted"] == 0,
                 "FAIL", f"aborts {[(a['t_s'], a['reason']) for a in ab]}; scorer justified {lc['n_aborted_justified']} unjustified {lc['n_aborted']}"),
+           _chk("abort_tracking_within_margin", _abort_tracking_ok(first, F), "WARN",
+                f"car beyond the planned turnaround {_abort_tracking_excess(first)} m vs the identified margin {F['config'].get('abort_tracking_margin_m')} m "
+                f"(planned body clearance {first.get('planned_clearance_m') if first else None} m at the abort)"),
+           _chk("body_in_origin_lane_after_abort", lc.get("n_abort_crossings", 0) == 0, "FAIL",
+                f"abort crossings (body beyond the origin lane's in-band ≥ 3 frames after the revert) {lc.get('n_abort_crossings', 0)}"),
            _chk("abort_on_origin_side", bool(first) and (first.get("progress_at_abort") or 0) <= pmax, "FAIL",
                 f"progress at the abort {first.get('progress_at_abort') if first else None} (abort_progress_max {pmax})"),
            _chk("abort_excursion", bool(first) and (first.get("excursion_m") or 9) <= ABORT_EXCURSION_MAX_M, "FAIL",
@@ -315,7 +339,7 @@ def format_text(F: Dict[str, Any], R: Dict[str, Any]) -> str:
         else:
             lines.append(f"  ABORT  @ {e['t_s']} s → lane {e['to']} ({e['reason']}, margin {e['safety_margin_mps2']:+.2f})")
     for a in F["aborts"]:
-        lines.append(f"  abort detail: progress {a.get('progress_at_abort')}, return path {a.get('abort_path_length_m')} m ending {a.get('abort_path_end_s')} s, "
+        lines.append(f"  abort detail: progress {a.get('progress_at_abort')}, planned body clearance {a.get('planned_clearance_m')} m (turnaround {a.get('planned_turnaround_m')}), return path {a.get('abort_path_length_m')} m ending {a.get('abort_path_end_s')} s, "
                      f"excursion over the whole abort {a.get('excursion_m')} m, offset at +{ABORT_RETURN_WITHIN_S:.0f} s {a.get('offset_from_origin_at_return_s_m')} m")
     for c in R["checks"]:
         mark = "ok  " if c["ok"] else ("FAIL" if c["severity"] == "FAIL" else "WARN")

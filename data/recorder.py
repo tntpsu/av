@@ -2950,6 +2950,8 @@ class DataRecorder:
         self.h5_file.create_dataset("control/lane_change_progress", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/lane_change_duration_s", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/lane_change_length_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/lane_change_abort_clearance_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/lane_change_abort_turnaround_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/lane_change_station_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/lane_reference_offset_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/lane_change_curvature_ref", shape=(0,), maxshape=max_shape, dtype=np.float32)
@@ -8061,6 +8063,8 @@ class DataRecorder:
         lane_change_progress_list = []
         lane_change_duration_s_list = []
         lane_change_length_m_list = []
+        lane_change_abort_clearance_m_list = []
+        lane_change_abort_turnaround_m_list = []
         lane_change_station_m_list = []
         lane_reference_offset_m_list = []
         lane_change_curvature_ref_list = []
@@ -9606,6 +9610,8 @@ class DataRecorder:
             _v = getattr(cc, 'lane_change_progress', float('nan')); lane_change_progress_list.append(float(_v) if _v is not None else float('nan'))
             _v = getattr(cc, 'lane_change_duration_s', float('nan')); lane_change_duration_s_list.append(float(_v) if _v is not None else float('nan'))
             _v = getattr(cc, 'lane_change_length_m', float('nan')); lane_change_length_m_list.append(float(_v) if _v is not None else float('nan'))
+            _v = getattr(cc, 'lane_change_abort_clearance_m', float('nan')); lane_change_abort_clearance_m_list.append(float(_v) if _v is not None else float('nan'))
+            _v = getattr(cc, 'lane_change_abort_turnaround_m', float('nan')); lane_change_abort_turnaround_m_list.append(float(_v) if _v is not None else float('nan'))
             _v = getattr(cc, 'lane_change_station_m', float('nan')); lane_change_station_m_list.append(float(_v) if _v is not None else float('nan'))
             _v = getattr(cc, 'lane_reference_offset_m', float('nan')); lane_reference_offset_m_list.append(float(_v) if _v is not None else float('nan'))
             _v = getattr(cc, 'lane_change_curvature_ref', 0.0); lane_change_curvature_ref_list.append(float(_v) if _v is not None else 0.0)
@@ -10014,7 +10020,7 @@ class DataRecorder:
                        "mpc_q_lat_effective",
                        "mpc_preview_ld_m",
                        "target_lane_index", "lane_reference_source", "lane_reference_cross_track_m",
-                       "lane_change_state", "lane_change_reason", "lane_change_incentive_mps2", "lane_change_safety_margin_mps2", "lane_change_progress", "lane_change_duration_s", "lane_change_length_m", "lane_change_station_m", "lane_reference_offset_m", "lane_change_curvature_ref",
+                       "lane_change_state", "lane_change_reason", "lane_change_incentive_mps2", "lane_change_safety_margin_mps2", "lane_change_progress", "lane_change_duration_s", "lane_change_length_m", "lane_change_abort_clearance_m", "lane_change_abort_turnaround_m", "lane_change_station_m", "lane_reference_offset_m", "lane_change_curvature_ref",
                        "regime_blend_partner_cmd", "regime_blend_partner_source", "regime_blend_incoming_cmd",
                        "interframe_steering_sent",
                        "mpc_steering_normalized",
@@ -11330,6 +11336,8 @@ class DataRecorder:
             self.h5_file["control/lane_change_progress"][current_size:] = np.array(lane_change_progress_list, dtype=np.float32)
             self.h5_file["control/lane_change_duration_s"][current_size:] = np.array(lane_change_duration_s_list, dtype=np.float32)
             self.h5_file["control/lane_change_length_m"][current_size:] = np.array(lane_change_length_m_list, dtype=np.float32)
+            self.h5_file["control/lane_change_abort_clearance_m"][current_size:] = np.array(lane_change_abort_clearance_m_list, dtype=np.float32)
+            self.h5_file["control/lane_change_abort_turnaround_m"][current_size:] = np.array(lane_change_abort_turnaround_m_list, dtype=np.float32)
             self.h5_file["control/lane_change_station_m"][current_size:] = np.array(lane_change_station_m_list, dtype=np.float32)
             self.h5_file["control/lane_reference_offset_m"][current_size:] = np.array(lane_reference_offset_m_list, dtype=np.float32)
             self.h5_file["control/lane_change_curvature_ref"][current_size:] = np.array(lane_change_curvature_ref_list, dtype=np.float32)

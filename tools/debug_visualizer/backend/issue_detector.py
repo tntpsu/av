@@ -4460,6 +4460,21 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                                 "fields": {k: _c[k] for k in ("car_p95", "path_p95", "rho_measured", "rho_planner", "a_rem", "duration_s")},
                                 "root_cause": "lane_change_tracking_overhead_reserve",
                             })
+                    # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): abort decisions vs the recorded reachable set.
+                    try:
+                        from tools.lane_change_analysis import decision_contract as _lcdc
+                    except ImportError:  # pragma: no cover
+                        from lane_change_analysis import decision_contract as _lcdc  # type: ignore
+                    for _v in _lcdc(f).get("violations", []):
+                        if "reachable" in _v["what"] or "abort point" in _v["what"]:
+                            issues.append({
+                                "frame": int(_v["frame"]), "end_frame": int(_v["frame"]), "type": "lane_change_abort_unreachable",
+                                "severity": "high" if "leaves the origin lane" in _v["what"] else "medium",
+                                "description": (f"Lane-change abort decision contradicts the reachable set: {_v['what']}. The abort must be taken iff the two-phase return keeps the "
+                                                "body on the origin side of the divider (behavior.lane_change.abort_decision reachable_set). T-LANE-CHANGE-ABORT-REACHABLE-SET."),
+                                "fields": {"what": _v["what"]},
+                                "root_cause": "lane_change_abort_decision_contract",
+                            })
                     # 2026-11-13 (T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE): a tracking error PROPORTIONAL to the path's curvature inside a manoeuvre.
                     try:
                         from tools.lane_change_analysis import curvature_bias as _lccb
