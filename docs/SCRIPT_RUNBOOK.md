@@ -457,6 +457,11 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   recording, every key of the overlay its `# config:` header names must hold its value in the merged snapshot (CONTENT, not file name: H9's
   `lane_model_acc_highway.yaml` carries the same block and PASSes). FAIL = launched without it or on an overlay that changes a scenario key (the run is
   not a sample of the scenario — the ACC sweep re-seeds it); WARN = an `exp_*` arm that changes one; PASS on non-scenario tracks.
+- **Reference velocity vs target (2026-11-15, T-LONG-REFERENCE-VELOCITY-CONFIDENCE-DERATE):** `invariant_lint.check_reference_velocity_vs_target` WARNs when
+  `trajectory/reference_point_velocity` (the speed loop's reference) sits > 0.3 m/s under `control/target_speed_final` on > 5 % of planner-owned frames
+  (t > 10 s, ACC inactive), naming the share the perception-confidence derate (confidence < 0.4 → × 0.5…1.0) explains — an owner outside the chain
+  (`speed_owner_binding` cannot see it). Read it before `speed_hold_authority`: a shortfall there may be the reference's, not the loop's. Arm key
+  `trajectory.perception_confidence_speed_scaling` joined `ARM_KEYS`.
 - **Run:** `python3 tools/analyze/lint_recording_invariants.py --latest` · `python3 tools/analyze/lint_recording_invariants.py <rec> --json`
 
 ### `tools/analyze/brake_actuator_map.py`

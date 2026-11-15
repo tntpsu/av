@@ -129,6 +129,7 @@ ARM_KEYS = (
     "behavior.lane_change.abort_lateral_accel_budget_mps2",   # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): the evasive ARREST budget (1.5 = the scored comfort limit; 0 = comfort-budget arrest)
     "behavior.lane_change.abort_decision",                 # 2026-11-14: reachable_set (body clearance ≥ 0 AND progress ceiling) | progress (legacy)
     "behavior.lane_change.abort_tracking_margin_m",        # 2026-11-14: identified car overshoot beyond the planned arrest turnaround (0.15)
+    "trajectory.perception_confidence_speed_scaling",      # 2026-11-15: the perception-confidence speed derate (reference_aware | always)
     "control.regime.stanley_tight_curve_routing",
     "control.regime.transition_blend_partner",
     "control.regime.regime_preview_mode",              # 2026-11-11 PM: handoff_horizon = max map κ within v·t_handoff; curve_entry_preview = legacy (the next curve's κ however far away)         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)
@@ -471,6 +472,46 @@ def check_accel_tracking_measurement(f: h5py.File) -> Dict[str, Any]:
                         "estimate (control.longitudinal.accel_tracking_measured_accel_source), never the gains; approach/TTC numbers from this recording are the loop's",
                         value=res, threshold=thr, fields=fields, motivated_by=ref)
     return _finding(fid, title, "PASS", res["summary"], value=res, threshold=thr, fields=fields, motivated_by=ref)
+
+
+REF_VELOCITY = "trajectory/reference_point_velocity"
+PERCEPTION_CONF = "perception/confidence"
+
+
+def check_reference_velocity_vs_target(f: h5py.File) -> Dict[str, Any]:
+    """The speed loop's reference velocity equals target_speed_final on planner-owned frames (T-LONG-REFERENCE-VELOCITY-CONFIDENCE-DERATE,
+    2026-11-15). The trajectory layer derated the reference by perception confidence (× 0.5…1.0 below 0.4) outside the owner chain —
+    speed_owner_binding read target_limit while L3b's lane 0 ran 1.3 m/s short. WARN when the reference sits > 0.3 m/s under the target on
+    > 5 % of those frames, naming the share the confidence derate explains."""
+    fid, title, ref = "reference_velocity_vs_target", "Speed-loop reference velocity = target_speed_final (no owner outside the chain)", "T-LONG-REFERENCE-VELOCITY-CONFIDENCE-DERATE (2026-11-15)"
+    v_ref, tgt, t = _arr(f, REF_VELOCITY), _arr(f, TARGET_FINAL), _arr(f, UNITY_TIME)
+    if v_ref is None or tgt is None or t is None:
+        return _skip(fid, title, [k for k, a in ((REF_VELOCITY, v_ref), (TARGET_FINAL, tgt), (UNITY_TIME, t)) if a is None], ref)
+    n = min(len(v_ref), len(tgt), len(t)); v_ref, tgt, t = v_ref[:n], tgt[:n], t[:n] - t[0]
+    acc = _arr(f, ACC_ACTIVE)
+    acc = (acc[:n] > 0.5) if acc is not None and len(acc) >= n else np.zeros(n, bool)
+    m = (t > 10.0) & ~acc & (tgt > 3.0) & np.isfinite(v_ref) & np.isfinite(tgt)
+    fields = [REF_VELOCITY, TARGET_FINAL, PERCEPTION_CONF]
+    thr = "reference velocity > 0.3 m/s under target_speed_final on ≤ 5 % of planner-owned frames (t > 10 s, ACC inactive)"
+    if m.sum() < 40:
+        return _finding(fid, title, "SKIP", f"{int(m.sum())} planner-owned frames", threshold=thr, fields=fields, motivated_by=ref)
+    short = (tgt - v_ref)[m] > 0.3
+    frac = float(np.mean(short))
+    value = {"frames": int(m.sum()), "short_frac": round(frac, 3), "median_short_mps": round(float(np.median((tgt - v_ref)[m][short])) if short.any() else 0.0, 2)}
+    conf = _arr(f, PERCEPTION_CONF)
+    if conf is not None and len(conf) >= n:
+        c = np.clip(conf[:n].astype(float), 0.0, 1.0)
+        derate = np.where(c < 0.4, 0.5 + 0.5 * c / 0.4, 1.0)
+        explained = (derate < 0.98)[m] & short
+        value["confidence_derate_share"] = round(float(explained.sum() / max(1, short.sum())), 3)
+    if frac <= 0.05:
+        return _finding(fid, title, "PASS", f"reference = target on {100 * (1 - frac):.1f} % of {int(m.sum())} planner-owned frames", value=value, threshold=thr,
+                        fields=fields, motivated_by=ref)
+    why = (f"; {100 * value['confidence_derate_share']:.0f} % of them under the perception-confidence derate (confidence < 0.4) — "
+           "trajectory.perception_confidence_speed_scaling") if value.get("confidence_derate_share") else ""
+    return _finding(fid, title, "WARN", f"reference {value['median_short_mps']:.2f} m/s (median) under target_speed_final on {100 * frac:.1f} % of planner-owned frames"
+                    + why + " — an owner outside the chain; speed_hold_authority's shortfall on these frames is the reference's, not the loop's",
+                    value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
 def check_speed_hold_authority(f: h5py.File) -> Dict[str, Any]:
@@ -1615,7 +1656,7 @@ def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
 
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
-    check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority,
+    check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target,
     check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_field_health,
 ]
 

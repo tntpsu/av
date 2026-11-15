@@ -1522,5 +1522,20 @@
     "prevention": "a contract on indices states the general relation (offset = |\u0394i|\u00b7w), not the case seen so far",
     "detection_method": "lane_change_scenario_gate on L3b \u2192 lint detail \u2192 per-|\u0394idx| ratio",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-15",
+    "commit_summary": "perception-confidence speed derate applies only when the lateral reference is perception (trajectory.perception_confidence_speed_scaling: reference_aware); lint reference_velocity_vs_target",
+    "issue": "in lane 0 the car ran 1.3 m/s under target_speed_final: the trajectory layer scaled the reference velocity by perception confidence (0.32 on the road edge) \u2014 an owner outside the speed chain, invisible to speed_owner_binding",
+    "deduction_eliminated": "lint speed_hold_authority WARN on L3b; lane-0 speed 13.2\u201313.8 \u2192 15.0",
+    "tracks_affected": [
+      "highway_3lane_l3b_late_follower_commit_past"
+    ],
+    "root_cause": "a 2025-era confidence derate tied to the perception reference survived the lane_model promotion (11-11) and the speed-owner consolidation (10-18) because it lives in the trajectory layer, not the governor",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "when a reference or owner is replaced, grep every consumer of the OLD reference's confidence/quality signals; lint reference vs target",
+    "detection_method": "lint speed_hold_authority WARN \u2192 per-lane reference-vs-target split \u2192 per-writer grep of the reference velocity",
+    "detection_delay_iterations": 2
   }
 ]

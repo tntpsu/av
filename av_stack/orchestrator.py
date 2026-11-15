@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from bridge.client import UnityBridgeClient
 from perception.inference import LaneDetectionInference
-from trajectory.inference import TrajectoryPlanningInference
+from trajectory.inference import TrajectoryPlanningInference, confidence_speed_scaling_enabled
 from trajectory.speed_planner import SpeedPlanner, SpeedPlannerConfig
 from trajectory.utils import (
     compute_curve_phase_scheduler, compute_reference_lookahead,
@@ -362,6 +362,7 @@ class AVStack:
         
         self.trajectory_planner = TrajectoryPlanningInference(
             planner_type="rule_based",
+            confidence_speed_scaling_enabled=confidence_speed_scaling_enabled(trajectory_cfg),
             lookahead_distance=trajectory_cfg.get('lookahead_distance', 20.0),
             target_speed=trajectory_cfg.get('target_speed', 8.0),
             image_width=trajectory_cfg.get('image_width', 640.0),

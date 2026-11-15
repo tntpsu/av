@@ -118,6 +118,8 @@ class TrajectoryPlanningInference:
             1.0,
         )
 
+        # T-LONG-REFERENCE-VELOCITY-CONFIDENCE-DERATE (2026-11-15): False when the lateral reference is not perception (see confidence_speed_scaling_enabled)
+        self.confidence_speed_scaling_enabled = bool(kwargs.pop('confidence_speed_scaling_enabled', True))
         # A3: Curvature-aware smoothing parameters
         smoothing_alpha_curve_reduction = kwargs.pop('smoothing_alpha_curve_reduction', 0.15)
         ref_x_rate_limit_curvature_min = kwargs.pop('ref_x_rate_limit_curvature_min', 0.003)
@@ -981,7 +983,7 @@ class TrajectoryPlanningInference:
                 }
                 
                 # Confidence-aware speed scaling (lower confidence => slower)
-                if confidence is not None:
+                if confidence is not None and getattr(self, 'confidence_speed_scaling_enabled', True):
                     conf = float(np.clip(confidence, 0.0, 1.0))
                     if conf < 0.4:
                         scale = 0.5 + 0.5 * (conf / 0.4)  # 0.5 to 1.0
@@ -1630,3 +1632,15 @@ class TrajectoryPlanningInference:
         }
         
         return result
+
+
+def confidence_speed_scaling_enabled(trajectory_cfg: Optional[dict]) -> bool:
+    """Whether the perception-confidence speed derate applies (T-LONG-REFERENCE-VELOCITY-CONFIDENCE-DERATE, 2026-11-15).
+
+    `always` = legacy. `reference_aware` derates only when the lateral reference IS perception: with `lane_reference_source: lane_model`
+    the controllers steer on the lane model (map + GT), so perception confidence does not describe the reference being driven."""
+    cfg = trajectory_cfg or {}
+    mode = str(cfg.get('perception_confidence_speed_scaling', 'always') or 'always')
+    if mode == 'always':
+        return True
+    return str(cfg.get('lane_reference_source', 'unity_selected') or 'unity_selected') != 'lane_model'
