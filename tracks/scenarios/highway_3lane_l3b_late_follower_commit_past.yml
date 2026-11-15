@@ -1,0 +1,91 @@
+# L3b — Late follower: continue past the point of no return (highway_3lane, T-LANE-CHANGE-ABORT-REACHABLE-SET, 2026-11-15)
+# The L3 layout with the lane-1 follower reacting 2.0 s after the ego's commit (L3: 0.5 s) and accelerating only to 16 m/s (L3: 25). When MOBIL's safety term
+# fails the ego is already past the point of no return (harness: progress ≈ 0.37; the reachable set's limit at 12.6 m/s is ≈ 0.25 with the 0.15 m tracking
+# margin), so `abort_decision: reachable_set` must CONTINUE the change (`committed_past_abort_point`, recorded body clearance − margin < 0) instead of aborting
+# into a return that would cross the divider (the legacy `progress` rule would abort here — anything < 0.5). This is the planner's commit-past branch in
+# Unity; until 2026-11-15 only the harness covered it, and the harness could not see a rear contact (its collision rule only read actors ahead).
+# The follower cap: Unity's traffic actors are scripted and never brake for the ego, while MOBIL's premise is a follower that brakes at ≤ b. A 25 m/s blind
+# follower rear-ends any completed change (harness: collided); at 16 m/s it closes on the ego's 15 m/s at ≤ 1 m/s and stays ≥ 10 m behind.
+# Expected:
+# - the first change: a `committed_past_abort_point` (no abort), body clearance at that frame − abort_tracking_margin_m < 0, the change succeeds
+# - the follower stays ≥ 5 m behind in the ego's lane after the commit-past (vehicle/lane_traffic_follower_gap_m in the physical lane)
+# - later changes (if any) legitimate; LaneCompliance ≥ 95; 0 collisions; TTC ≥ 2 s; lint 0 FAIL
+# Verdict: python3 tools/analyze/lane_change_scenario_gate.py <recording>  (exit 0 PASS / 1 WARN / 2 FAIL)
+# Launch: ./start_av_stack.sh --skip-unity-build-if-clean --track-yaml tracks/scenarios/highway_3lane_l3b_late_follower_commit_past.yml --duration 90
+# config: config/acc_highway.yaml
+name: highway_3lane
+road_width: 10.8
+lanes: 3
+lane_width_m: 3.6
+ego_lane: 2
+lane_change_permitted: true
+lane_line_width: 0.2
+sample_spacing: 1.0
+loop: true
+start_distance: 10.0
+speed_limit_mph: 65.0
+segments:
+  - type: straight
+    length: 550
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: right
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 550
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+
+lead_vehicle:
+  enabled: true
+  start_distance_m: 120.0   # far enough that the ego reaches cruise (15 m/s) before the IDM interaction with the 10 m/s lead grows — the first gate run (30 m)
+                            # committed at 9.3 s, inside the LaneCompliance scorer's 10 s start-up exclusion; at 120 m MOBIL decides at ~16–18 s while closing at 5 m/s
+  lane: 2            # the ego's lane (right lane of three); lanes 0 / 1 are free
+  speed_profile:
+    type: constant
+    speed_mps: 10.0
+traffic_actors:
+  - start_distance_m: 11.0   # lane 1, 11 m ahead of the ego's spawn; at 10 m/s it is ≈ 35 m behind the ego when MOBIL commits the pass (t ≈ 32 s, ego ≈ 370 m)
+    lane: 1
+    speed_profile:
+      type: accel_on_ego_commit   # triggered by the planner's target lane switching to lane 1 (control/target_lane_index), + accel_delay_s
+      speed_mps: 10.0
+      accel_delay_s: 2.0        # L3b: reacts 2.0 s after the commit (L3: 0.5) — the ego is past the point of no return (progress ≈ 0.37 > ≈ 0.25)
+      accel_mps2: 8.0
+      accel_to_speed_mps: 16.0  # L3b: capped just above the ego's 15 m/s free flow — Unity's actors do not react to the ego, so a blind 25 m/s follower
+                                # would rear-end ANY completed change (harness 2026-11-15: collided at v_end 18 / 25, min rear gap 10.6–13.6 m at 16)

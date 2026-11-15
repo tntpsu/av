@@ -75,6 +75,7 @@ class Actor:
     start_gap_m: float                 # bumper gap vs the ego at t = 0: + ahead, − behind
     profile: ActorProfile
     station: float = 0.0               # bumper gap vs the ego (+ ahead), integrated
+    prev_station: float = 0.0          # last frame's — a sign change from − in the ego's lane = a rear contact
 
 
 @dataclass
@@ -82,7 +83,7 @@ class LaneChangeTrace:
     cols: Dict[str, List] = field(default_factory=lambda: {k: [] for k in (
         "t", "speed", "rfo", "y_ref", "e_ref", "d_origin", "target", "physical", "state", "reason", "incentive", "margin", "progress", "duration",
         "kappa_ref", "heading_ref", "steering", "regime", "acc_active", "acc_state", "owner", "radar_gap", "lead_lane", "min_actor_gap",
-        "throttle", "brake", "collided", "station", "length", "abort_clearance", "abort_turnaround")})
+        "throttle", "brake", "collided", "station", "length", "abort_clearance", "abort_turnaround", "rear_gap")})
     lanes: int = 3
     lane_width_m: float = 3.6
     origin_lane: int = 2
@@ -217,7 +218,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
     planner = LaneChangePlanner(LaneChangeConfig.from_config(cfg))
     budget = planner.cfg.lateral_accel_budget_mps2
 
-    actors = [Actor(a.lane, a.start_gap_m, a.profile, a.start_gap_m) for a in actors]
+    actors = [Actor(a.lane, a.start_gap_m, a.profile, a.start_gap_m, a.start_gap_m) for a in actors]
     trace = LaneChangeTrace(lanes=lanes, lane_width_m=lane_width_m, origin_lane=origin_lane, permitted=permitted,
                             behavior_cfg={k: v for k, v in cfg["behavior"]["lane_change"].items()}, budget_g=planner.cfg.lateral_accel_budget_g,
                             mpc_snapshot={k: cfg["trajectory"]["mpc"].get(k) for k in ("mpc_heading_error_source", "mpc_heading_slip_filter_tau_s", "mpc_heading_slip_steady_model",
@@ -290,6 +291,11 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
                 lead = a
         if lead is not None and lead.station <= 0.0:
             collided = True
+        # 2026-11-15: a follower in the ego's lane closing from BEHIND (bumper gap − → 0) is a collision too — the rule above only saw actors ahead,
+        # so the late-follower test's collided == 0 was vacuous for the threat it is about
+        rear_gap = max((a.station for a in actors if a.lane == physical and a.station < 0.0), default=float("-inf"))
+        if any(a.lane == physical and a.prev_station < 0.0 <= a.station for a in actors):
+            collided = True
         if collided:
             raw = {"radar_fwd_detected": True, "radar_fwd_distance_m": COLLISION_OVERRIDE_RANGE_M, "radar_fwd_range_rate_mps": 0.0, "radar_fwd_snr": 9.0}
         elif lead is not None and lead.station + RADAR_RANGE_OFFSET_MEASURED_M <= detection_range:
@@ -324,13 +330,14 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         c["acc_active"].append(float(acc_out.acc_active)); c["acc_state"].append(acc_state); c["owner"].append(owner)
         c["radar_gap"].append(float(raw["radar_fwd_distance_m"])); c["lead_lane"].append(lead.lane if lead is not None else -1)
         c["min_actor_gap"].append(min((abs(a.station) for a in actors), default=float("nan")))
-        c["throttle"].append(throttle); c["brake"].append(brake); c["collided"].append(1 if collided else 0)
+        c["throttle"].append(throttle); c["brake"].append(brake); c["collided"].append(1 if collided else 0); c["rear_gap"].append(-rear_gap)
         c["body_slip_deg"].append(math.degrees(beta_right)); c["slip_steady_rad"].append(slip_steady); c["slip_kappa_ref"].append(slip_kappa); c["heading_state_rad"].append(heading_state); c["slip_lp_rad"].append(slip_lp)
         # ── plants ───────────────────────────────────────────────────────────────────────────────────────────────
         plant_lat.speed = v
         plant_lat.step(cmd, dt)
         v_next = plant_lon.step(v, throttle, brake, 0.0, dt)
         for a in actors:
+            a.prev_station = a.station
             a.station += (a.profile.speed_at(t) - 0.5 * (v + v_next)) * dt
         u += 0.5 * (v + v_next) * dt
         v = v_next; t += dt
@@ -350,12 +357,12 @@ def run_l2_pass_slow_lead(lead_speed: float = 10.0, gap0: float = 40.0, origin_l
 
 
 def run_l3_abort(lead_speed: float = 10.0, gap0: float = 40.0, follower_gap: float = -35.0, follower_accel_at_s: float = 13.5,
-                 follower_speed: float = 10.0, follower_accel: float = 5.0, **kw) -> LaneChangeTrace:
+                 follower_speed: float = 10.0, follower_accel: float = 5.0, follower_v_end: float = 25.0, **kw) -> LaneChangeTrace:
     """A slow lead ahead and an adjacent-lane follower that is SAFE at the commit (35 m behind at the ego's speed) and accelerates hard half
     a second later: the change must abort while the reference is still on the origin side, and the reference must return to the origin
     lane (the planner starts at 12 s; MOBIL commits at ~13 s)."""
     return run_scenario(actors=[Actor(2, gap0, ActorProfile(lead_speed)),
-                                Actor(1, follower_gap, ActorProfile(follower_speed, accel_at_s=follower_accel_at_s, accel=follower_accel, v_end=25.0))],
+                                Actor(1, follower_gap, ActorProfile(follower_speed, accel_at_s=follower_accel_at_s, accel=follower_accel, v_end=follower_v_end))],
                         origin_lane=2, duration_s=kw.pop("duration_s", 36.0), **kw)
 
 

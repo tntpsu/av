@@ -136,6 +136,21 @@ def gather(path: Path, scenario: Optional[str] = None) -> Dict[str, Any]:
             rec["planned_clearance_m"] = ev.get("abort_clearance_m"); rec["planned_turnaround_m"] = ev.get("abort_turnaround_m")
             aborts.append(rec)
         facts["aborts"] = aborts
+        # L3b (2026-11-15): the follower gap in the ego's PHYSICAL lane after the first commit past the abort point (Unity's per-lane table; −1 = none).
+        # Unity's actors do not react to the ego and lead_collision_detected only sees the radar lead, so a rear approach is read from the table.
+        cps = [e for e in facts["events"] if e["kind"] == "commit_past"]
+        facts["commit_past"] = [{"t_s": e["t_s"], "progress": e.get("progress"), "clearance_m": e.get("abort_clearance_m")} for e in cps]
+        fg = f["vehicle/lane_traffic_follower_gap_m"][:n] if "vehicle/lane_traffic_follower_gap_m" in f else None
+        facts["min_follower_gap_after_commit_past_m"] = None
+        lc_arr = lca._arr(f, lca.F_LANE_COUNT, n)
+        if cps and fg is not None and rfo is not None and fg.ndim == 2 and lc_arr is not None:
+            # the table is PADDED to a fixed column count — the lane count is Unity's ground_truth/lane_count, never fg.shape[1]
+            lanes, w = int(np.nanmax(lc_arr)), 3.6
+            k0 = cps[0]["frame"]
+            phys = np.clip(np.round(rfo[k0:] / w + (lanes - 1) * 0.5), 0, lanes - 1).astype(int)
+            g = fg[k0:][np.arange(len(phys)), phys].astype(float)
+            g = g[g >= 0.0]
+            facts["min_follower_gap_after_commit_past_m"] = round(float(g.min()), 2) if g.size else None
         # the follower in the TARGET lane at each commit (the GT table, Phase 4) — the L5 return must be safe against the passed lead
         fol = f["vehicle/lane_traffic_follower_gap_m"][:n] if "vehicle/lane_traffic_follower_gap_m" in f else None
         for ev in facts["events"]:
@@ -291,13 +306,36 @@ def expect_l3(F: Dict[str, Any]) -> List[Check]:
     return out
 
 
+L3B_MIN_FOLLOWER_GAP_M = 5.0   # the follower (capped at 16 m/s, ego free flow 15) never closes inside a car length + margin after the completed change
+
+
+def expect_l3b(F: Dict[str, Any]) -> List[Check]:
+    """L3b — the follower reacts 2.0 s after the commit: past the point of no return, so the planner must CONTINUE (committed_past_abort_point),
+    never abort into a return it cannot keep in lane (T-LANE-CHANGE-ABORT-REACHABLE-SET's commit-past branch, harness-only until 2026-11-15)."""
+    lc = F["lane_compliance"]; cp = F.get("commit_past") or []
+    first_change = lc["changes"][0] if lc["changes"] else None
+    gap = F.get("min_follower_gap_after_commit_past_m")
+    margin = float(F["config"].get("abort_tracking_margin_m") or 0.0)
+    return [_chk("commit_past_not_abort", bool(cp) and not F["aborts"], "FAIL",
+                 f"commit-past decisions {[(c['t_s'], c['progress']) for c in cp]}; aborts {[(a['t_s'], a['reason']) for a in F['aborts']]}"),
+            _chk("commit_past_was_unreachable", bool(cp) and cp[0]["clearance_m"] is not None and cp[0]["clearance_m"] - margin < 0.0, "FAIL",
+                 f"planned body clearance at the commit-past {cp[0]['clearance_m'] if cp else None} m − margin {margin} (must be < 0: no abort could keep the body in lane)"),
+            _chk("first_change_succeeds", bool(first_change) and first_change[3] == "success", "FAIL", f"first change {first_change}"),
+            _chk("follower_gap_after_change", gap is not None and gap >= L3B_MIN_FOLLOWER_GAP_M, "FAIL",
+                 f"min follower gap in the ego's lane after the commit-past {gap} m (≥ {L3B_MIN_FOLLOWER_GAP_M})"),
+            _chk("no_failed_change", lc["n_failed"] == 0, "FAIL", f"failed {lc['n_failed']}"),
+            _chk("later_changes_legitimate", all(c[3] in ("success", "aborted_justified") for c in lc["changes"]), "FAIL", f"changes {lc['changes']}")]
+
+
 EXPECTATIONS: Dict[str, Callable[[Dict[str, Any]], List[Check]]] = {
     "highway_3lane_l2_pass_slow_lead": expect_l2,
     "highway_3lane_l3_abort_accelerating_follower": expect_l3,
+    "highway_3lane_l3b_late_follower_commit_past": expect_l3b,
     "highway_3lane_l4_stay_when_unsafe": expect_l4,
     "highway_3lane_l5_pass_and_return": expect_l5,
 }
 SHORT_ID = {"highway_3lane_l2_pass_slow_lead": "L2", "highway_3lane_l3_abort_accelerating_follower": "L3",
+            "highway_3lane_l3b_late_follower_commit_past": "L3b",
             "highway_3lane_l4_stay_when_unsafe": "L4", "highway_3lane_l5_pass_and_return": "L5"}
 
 

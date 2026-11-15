@@ -172,3 +172,27 @@ def test_gather_on_a_real_lane_change_recording_if_present():
     sid, p = next(iter(picks.items()))
     F = G.gather(p, sid); R = G.evaluate(F)
     assert R["verdict"] in ("PASS", "WARN", "FAIL") and F["lane_compliance"]["score"] >= 0 and "lint" in F and R["note"].startswith("(lane: ")
+
+
+class TestL3bCommitPast:
+    """2026-11-15: L3b — the follower reacts past the point of no return; the planner must continue, and the follower must stay behind."""
+    SID = "highway_3lane_l3b_late_follower_commit_past"
+
+    def _f(self, **over):
+        base = dict(commit_past=[{"t_s": 35.9, "progress": 0.37, "clearance_m": -0.4}], min_follower_gap_after_commit_past_m=12.0,
+                    config={"enabled": True, "min_dwell_s": 5.0, "abort_progress_max": 0.5, "abort_tracking_margin_m": 0.15})
+        base.update(over)
+        return _facts(self.SID, **base)
+
+    def test_commit_past_then_success_passes(self):
+        assert G.evaluate(self._f())["verdict"] == "PASS"
+
+    def test_an_abort_instead_fails(self):
+        R = G.evaluate(self._f(commit_past=[], aborts=[{"t_s": 37.0, "reason": "aborted_follower"}]))
+        assert "commit_past_not_abort" in _failed(R)
+
+    def test_a_reachable_commit_past_fails(self):
+        assert "commit_past_was_unreachable" in _failed(G.evaluate(self._f(commit_past=[{"t_s": 35.9, "progress": 0.2, "clearance_m": 0.3}])))
+
+    def test_the_follower_closing_in_fails(self):
+        assert "follower_gap_after_change" in _failed(G.evaluate(self._f(min_follower_gap_after_commit_past_m=1.5)))

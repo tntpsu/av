@@ -631,14 +631,24 @@ class TestAbortReachableSet:
 
     def test_harness_late_follower_commits_past_and_completes_the_change(self, harness, tmp_path):
         import numpy as np
-        tr = harness.run_l3_abort(follower_accel_at_s=15.0)                               # the follower reacts 1.5 s later: abort no longer reachable
+        # The follower reacts 1.5 s later (abort no longer reachable) and accelerates only to 16 m/s — the scenario L3b follower. Unity's actors do
+        # not react to the ego, so a blind 25 m/s follower would rear-end any completed change (next test); the scenario is bounded by what
+        # MOBIL's premise (a follower that brakes at ≤ b) and the ego can survive.
+        tr = harness.run_l3_abort(follower_accel_at_s=15.0, follower_v_end=16.0)
         r = tr.col("reason")
-        assert not tr.aborts() and (r == "committed_past_abort_point").any() and tr.final_target() == 1 and int(tr.col("collided").max()) == 0
+        rear = tr.col("rear_gap"); rear = rear[np.isfinite(rear)]
+        assert not tr.aborts() and (r == "committed_past_abort_point").any() and int(tr.col("collided").max()) == 0
+        assert rear.size and rear.min() > 5.0
         cp = int(np.where(r == "committed_past_abort_point")[0][0])
         assert tr.col("abort_clearance")[cp] < 0
         s, sc = harness.score(tr, tmp_path / "l3_late.h5")
         assert s["lane_changes"][0]["outcome"] == "success" and sc["score"] >= 95.0
 
+
+    def test_harness_counts_a_rear_contact(self, harness):
+        """2026-11-15: the harness's collision rule only saw actors AHEAD; a blind 25 m/s follower closing on a completed change now registers."""
+        tr = harness.run_l3_abort(follower_accel_at_s=15.0)
+        assert (tr.col("reason") == "committed_past_abort_point").any() and int(tr.col("collided").max()) == 1
 
     def test_the_reachable_set_is_the_cars_the_identified_tracking_margin_moves_the_point_of_no_return(self):
         """Gate N (2026-11-14, 5 L3 runs): the car overshoots the planned turnaround by 0.10–0.14 m → abort_tracking_margin_m 0.15; at progress 0.25 the
