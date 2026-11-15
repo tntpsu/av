@@ -363,6 +363,9 @@ These scripts replay recordings offline and do not require Unity runtime interac
   expectation; WARN = a header number without a registry constant (peak path error 0.13, the 0.95 m/s² promotion bar) or a lint WARN. Prints a
   `note:` line in the sweep's note-column shape and `VERDICT:`; `--latest-per-scenario` = one row per scenario on the newest ≥ 200-frame non-experiment
   recording (the sweep's picker, restricted). `acc_pipeline_analysis` Card 1 / 2 bars are NOT gates on these scenarios (the lead is passed by design).
+  **L3b (2026-11-15):** `highway_3lane_l3b_late_follower_commit_past` — commit_past_not_abort, commit_past_was_unreachable (clearance − margin < 0),
+  first_change_succeeds, follower_gap_after_change (≥ 5 m, `vehicle/lane_traffic_follower_gap_m` in the PHYSICAL lane; lane count from `ground_truth/lane_count`,
+  the table is padded to 4 columns). `tools/nightly/report_render.py` row ids accept a `b` suffix (`L3b`).
   Tests `tests/test_lane_change_scenario_gate.py` (pure `evaluate()` on synthetic facts + the picker + one real recording when present). Found on its
   first run: the L3 abort swung the car 1.03 m toward the aborted lane (T-LANE-CHANGE-ABORT-PATH-SIZING) and lint `lmpc_heading_source`'s slip rule was
   stale under `course_yaw_lead`. Email renderer `tools/nightly/report_render.py` accepts `L\d` ids; playbooks `.claude/commands/acc-sweep.md`,
