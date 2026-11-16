@@ -12100,6 +12100,12 @@ class AVStack:
             gt_lane_leader_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneLeaderSpeedMps')),
             gt_lane_follower_gap_m=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerGapM')),
             gt_lane_follower_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerSpeedMps')),
+            traffic_actor_reaction=_pad_lane_table(vehicle_state_dict.get('trafficActorReaction')),   # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor
+            traffic_actor_speed_mps=_pad_lane_table(vehicle_state_dict.get('trafficActorSpeedMps')),
+            traffic_actor_desired_speed_mps=_pad_lane_table(vehicle_state_dict.get('trafficActorDesiredSpeedMps')),
+            traffic_actor_idm_accel_mps2=_pad_lane_table(vehicle_state_dict.get('trafficActorIdmAccelMps2')),
+            traffic_actor_leader_gap_m=_pad_lane_table(vehicle_state_dict.get('trafficActorLeaderGapM')),
+            traffic_actor_leader_kind=_pad_lane_table(vehicle_state_dict.get('trafficActorLeaderKind')),
             wheel_rpm=np.array(
                 vehicle_state_dict.get('wheelRpm', [0.0, 0.0, 0.0, 0.0]),
                 dtype=np.float32,

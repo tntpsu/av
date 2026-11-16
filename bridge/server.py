@@ -2581,6 +2581,13 @@ class VehicleState(BaseModel):
     gtLaneLeaderSpeedMps: list[float] = []
     gtLaneFollowerGapM: list[float] = []
     gtLaneFollowerSpeedMps: list[float] = []
+    # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor — reaction (0 scripted / 1 idm), speed, desired speed, IDM accel, leader bumper gap (-1 none), leader kind (0/1 actor/2 ego)
+    trafficActorReaction: list[float] = []
+    trafficActorSpeedMps: list[float] = []
+    trafficActorDesiredSpeedMps: list[float] = []
+    trafficActorIdmAccelMps2: list[float] = []
+    trafficActorLeaderGapM: list[float] = []
+    trafficActorLeaderKind: list[float] = []
     radar_fwd_target_arc_distance_m: float = 0.0
     radar_fwd_association_eligible: float = 0.0
     radar_fwd_track_active: float = 0.0

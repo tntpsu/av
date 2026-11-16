@@ -62,6 +62,12 @@ public class LeadVehicle : MonoBehaviour
         _follower.loop             = trackLoop;
         _follower.laneOffsetM      = cfg.laneOffsetM;
         _follower.laneIndex        = cfg.laneIndex;
+        _follower.reactionIdm      = string.Equals(cfg.reaction, "idm", System.StringComparison.OrdinalIgnoreCase);
+        _follower.idmTimeHeadwayS  = cfg.idmTimeHeadwayS;
+        _follower.idmMinGapM       = cfg.idmMinGapM;
+        _follower.idmComfortableDecelMps2 = Mathf.Max(0.1f, cfg.idmComfortableDecelMps2);
+        bool profileAccelerates = cfg.speedProfileType == "accel_at_time" || cfg.speedProfileType == "accel_on_ego_commit" || cfg.speedProfileType == "accel_away";
+        _follower.idmMaxAccelMps2  = cfg.idmMaxAccelMps2 > 0.0f ? cfg.idmMaxAccelMps2 : (profileAccelerates && cfg.accelMps2 > 0.0f ? cfg.accelMps2 : 2.0f);
         _follower.SetTravelDirection(cfg.travelDirection);
         _follower.isMovementEnabled = false;
 

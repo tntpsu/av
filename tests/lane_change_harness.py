@@ -76,6 +76,10 @@ class Actor:
     profile: ActorProfile
     station: float = 0.0               # bumper gap vs the ego (+ ahead), integrated
     prev_station: float = 0.0          # last frame's — a sign change from − in the ego's lane = a rear contact
+    reaction: str = "scripted"         # 2026-11-15 T-TRAFFIC-REACTIVE-ACTORS: "idm" = car-following with the profile as the DESIRED speed (Unity's twin)
+    idm_max_accel_mps2: float = -1.0   # < 0 = the profile's accel when it accelerates, else the ACC block's
+    v: float = float("nan")            # an IDM actor's speed state
+    min_idm_accel: float = 0.0
 
 
 @dataclass
@@ -186,6 +190,38 @@ def _harness_cfg(overlay: str = "config/acc_highway.yaml", behavior_overrides: O
     return cfg
 
 
+EGO_HALF_WIDTH_HARNESS_M = 0.95   # safety.car_width / 2 — the ego leads an actor once its BODY overlaps the actor's lane (Unity AVBridge.UpdateReactiveTrafficLeaders)
+ACTOR_LENGTH_M = 4.5
+# A reactive actor's IDM = the BASE config's acc IDM block (T, s0, b; a = the profile's accel or 2.0) — the same defaults as Unity's LeadVehicleConfig
+# (TrackConfig.cs); tests/test_traffic_reactive_actors.py pins harness == base YAML == C#.
+from types import SimpleNamespace as _NS
+ACTOR_IDM = _NS(time_headway_s=1.5, min_gap_m=2.0, comfortable_decel_mps2=3.0, max_accel_mps2=2.0)
+
+
+def _actor_idm_step(a: "Actor", actors, t: float, dt: float, v_ego: float, rfo_ego: float, lanes: int, lane_width_m: float, acc_idm) -> float:
+    """One IDM step of a reactive actor (2026-11-15): the production `idm_acceleration` with the scripted profile as v0(t); leader = the nearest vehicle
+    ahead in its lane — another actor, or the ego once its body overlaps the lane."""
+    from types import SimpleNamespace
+    from control.acc_controller import idm_acceleration
+    v0 = max(a.profile.speed_at(t), 0.1)
+    if not math.isfinite(a.v):
+        a.v = a.profile.speed_at(0.0)
+    gap, dv = 1e9, 0.0
+    if a.station < 0.0 and abs(rfo_ego - lane_center_offset(a.lane, lanes, lane_width_m)) < 0.5 * lane_width_m + EGO_HALF_WIDTH_HARNESS_M:
+        gap, dv = -a.station, a.v - v_ego
+    for o in actors:
+        if o is a or o.lane != a.lane or o.station <= a.station:
+            continue
+        g = o.station - a.station - ACTOR_LENGTH_M
+        if g < gap:
+            gap, dv = g, a.v - (o.v if o.reaction == "idm" else o.profile.speed_at(t))
+    a_max = a.idm_max_accel_mps2 if a.idm_max_accel_mps2 > 0 else (a.profile.accel if a.profile.accel > 0 else acc_idm.max_accel_mps2)
+    p = SimpleNamespace(max_accel_mps2=a_max, comfortable_decel_mps2=acc_idm.comfortable_decel_mps2, min_gap_m=acc_idm.min_gap_m, time_headway_s=acc_idm.time_headway_s)
+    acc_a = idm_acceleration(p, a.v, v0, gap, dv)
+    a.min_idm_accel = min(a.min_idm_accel, acc_a)
+    return max(0.0, a.v + acc_a * dt)
+
+
 def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: float = 3.6, origin_lane: int = 2, permitted: bool = True,
                  ego_speed0: float = 15.0, duration_s: float = 40.0, dt: float = FRAME_DT, cfg: Optional[dict] = None,
                  behavior_overrides: Optional[Dict] = None, scripted_change: Optional[Tuple[float, int]] = None,
@@ -218,11 +254,13 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
     planner = LaneChangePlanner(LaneChangeConfig.from_config(cfg))
     budget = planner.cfg.lateral_accel_budget_mps2
 
-    actors = [Actor(a.lane, a.start_gap_m, a.profile, a.start_gap_m, a.start_gap_m) for a in actors]
+    actors = [Actor(a.lane, a.start_gap_m, a.profile, a.start_gap_m, a.start_gap_m, a.reaction, a.idm_max_accel_mps2) for a in actors]
     trace = LaneChangeTrace(lanes=lanes, lane_width_m=lane_width_m, origin_lane=origin_lane, permitted=permitted,
                             behavior_cfg={k: v for k, v in cfg["behavior"]["lane_change"].items()}, budget_g=planner.cfg.lateral_accel_budget_g,
                             mpc_snapshot={k: cfg["trajectory"]["mpc"].get(k) for k in ("mpc_heading_error_source", "mpc_heading_slip_filter_tau_s", "mpc_heading_slip_steady_model",
                                                                                     "mpc_heading_slip_steady_a_m", "mpc_heading_slip_steady_b_s2", "mpc_heading_slip_curvature_source")})
+    trace.actors = actors
+    acc_idm = ACTOR_IDM                                                  # reactive actors: the BASE acc IDM block (a background driver, not the ego's overlay)
     c_origin = lane_center_offset(origin_lane, lanes, lane_width_m)
     target = origin_lane; path: Optional[LaneChangePath] = None; scripted_done = False
     v = float(ego_speed0); t = 0.0; u = 0.0; last_regime = LMPC; collided = False
@@ -338,7 +376,11 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         v_next = plant_lon.step(v, throttle, brake, 0.0, dt)
         for a in actors:
             a.prev_station = a.station
-            a.station += (a.profile.speed_at(t) - 0.5 * (v + v_next)) * dt
+            if a.reaction == "idm":
+                a.v = _actor_idm_step(a, actors, t, dt, v, rfo, lanes, lane_width_m, acc_idm)
+                a.station += (a.v - 0.5 * (v + v_next)) * dt
+            else:
+                a.station += (a.profile.speed_at(t) - 0.5 * (v + v_next)) * dt
         u += 0.5 * (v + v_next) * dt
         v = v_next; t += dt
     return trace
@@ -357,12 +399,12 @@ def run_l2_pass_slow_lead(lead_speed: float = 10.0, gap0: float = 40.0, origin_l
 
 
 def run_l3_abort(lead_speed: float = 10.0, gap0: float = 40.0, follower_gap: float = -35.0, follower_accel_at_s: float = 13.5,
-                 follower_speed: float = 10.0, follower_accel: float = 5.0, follower_v_end: float = 25.0, **kw) -> LaneChangeTrace:
+                 follower_speed: float = 10.0, follower_accel: float = 5.0, follower_v_end: float = 25.0, follower_reaction: str = "scripted", **kw) -> LaneChangeTrace:
     """A slow lead ahead and an adjacent-lane follower that is SAFE at the commit (35 m behind at the ego's speed) and accelerates hard half
     a second later: the change must abort while the reference is still on the origin side, and the reference must return to the origin
     lane (the planner starts at 12 s; MOBIL commits at ~13 s)."""
     return run_scenario(actors=[Actor(2, gap0, ActorProfile(lead_speed)),
-                                Actor(1, follower_gap, ActorProfile(follower_speed, accel_at_s=follower_accel_at_s, accel=follower_accel, v_end=follower_v_end))],
+                                Actor(1, follower_gap, ActorProfile(follower_speed, accel_at_s=follower_accel_at_s, accel=follower_accel, v_end=follower_v_end), reaction=follower_reaction)],
                         origin_lane=2, duration_s=kw.pop("duration_s", 36.0), **kw)
 
 

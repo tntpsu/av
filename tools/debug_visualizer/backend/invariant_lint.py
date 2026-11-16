@@ -514,6 +514,57 @@ def check_reference_velocity_vs_target(f: h5py.File) -> Dict[str, Any]:
                     value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
+TA_REACTION, TA_SPEED, TA_DESIRED, TA_ACCEL, TA_GAP, TA_KIND = ("vehicle/traffic_actor_reaction", "vehicle/traffic_actor_speed_mps",
+    "vehicle/traffic_actor_desired_speed_mps", "vehicle/traffic_actor_idm_accel_mps2", "vehicle/traffic_actor_leader_gap_m", "vehicle/traffic_actor_leader_kind")
+ACTOR_IDM_COMFORTABLE_DECEL_MPS2 = 3.0   # = TrackConfig.cs idmComfortableDecelMps2 = acc.idm_comfortable_decel_mps2 (pinned by tests/test_traffic_reactive_actors.py)
+
+
+def check_traffic_actor_reaction(f: h5py.File) -> Dict[str, Any]:
+    """Traffic actors move as their reaction says (T-TRAFFIC-REACTIVE-ACTORS, 2026-11-15). Scripted: speed == desired speed on every frame (the
+    profile IS the speed — every ACC lead). IDM: never above the desired speed on free road (+0.1 m/s), accel within the IDM clamp [−4b, a];
+    WARN when a reactive actor braked harder than b — the ego forced a hard brake on a road user (MOBIL's safety premise is ≤ b)."""
+    fid, title, ref = "traffic_actor_reaction", "Traffic actors move as their reaction says (scripted = profile; IDM within its envelope)", "T-TRAFFIC-REACTIVE-ACTORS (2026-11-15)"
+    if TA_REACTION not in f or TA_SPEED not in f or TA_DESIRED not in f:
+        return _skip(fid, title, [k for k in (TA_REACTION, TA_SPEED, TA_DESIRED) if k not in f], ref)
+    r, v, v0 = f[TA_REACTION][:], f[TA_SPEED][:], f[TA_DESIRED][:]
+    acc = f[TA_ACCEL][:] if TA_ACCEL in f else np.zeros_like(v); kind = f[TA_KIND][:] if TA_KIND in f else np.zeros_like(v)
+    fields = [TA_REACTION, TA_SPEED, TA_DESIRED, TA_ACCEL, TA_KIND]
+    present = (v >= 0.0) & (r >= 0.0)
+    if not present.any():
+        return _finding(fid, title, "SKIP", "no traffic actors recorded", fields=fields, motivated_by=ref)
+    b = ACTOR_IDM_COMFORTABLE_DECEL_MPS2
+    problems, value = [], {}
+    scripted = present & (r < 0.5)
+    if scripted.any():
+        dev = float(np.max(np.abs(v[scripted] - v0[scripted])))
+        value["scripted_max_speed_dev_mps"] = round(dev, 4)
+        if dev > 1e-3:
+            problems.append(f"a scripted actor's speed left its profile by {dev:.3f} m/s")
+    idm = present & (r >= 0.5)
+    sev = "PASS"
+    if idm.any():
+        free = idm & (kind < 0.5)
+        over = float(np.max(v[free] - v0[free])) if free.any() else 0.0
+        amin = float(np.min(acc[idm])); value.update({"idm_frames": int(idm.sum()), "idm_min_accel_mps2": round(amin, 3), "idm_free_over_v0_mps": round(over, 3),
+                                                      "idm_ego_led_frames": int((idm & (kind > 1.5)).sum())})
+        if over > 0.1:
+            problems.append(f"a reactive actor ran {over:.2f} m/s above its desired speed on free road")
+        if amin < -4.0 * b - 1e-3:
+            problems.append(f"a reactive actor's accel {amin:.2f} is outside the IDM clamp −4b")
+        elif amin < -b:
+            sev = "WARN"
+    thr = "scripted |v − v0| ≤ 0.001; IDM free-road v ≤ v0 + 0.1, accel ≥ −4b; WARN on accel < −b (3.0)"
+    if problems:
+        return _finding(fid, title, "FAIL", "; ".join(problems) + " — fix the WRITER (TrackWaypointFollower / AVBridge.UpdateReactiveTrafficLeaders)",
+                        value=value, threshold=thr, fields=fields, motivated_by=ref)
+    if sev == "WARN":
+        return _finding(fid, title, "WARN", f"a reactive actor braked at {value['idm_min_accel_mps2']:.2f} m/s² (< −b {b}) — the ego forced a hard brake on a road user",
+                        value=value, threshold=thr, fields=fields, motivated_by=ref)
+    detail = (f"{int(scripted.any())} scripted / {int(idm.any())} reactive actor class(es); "
+              + (f"reactive min accel {value['idm_min_accel_mps2']:.2f}, ego-led frames {value['idm_ego_led_frames']}" if idm.any() else "scripted actors follow their profile exactly"))
+    return _finding(fid, title, "PASS", detail, value=value, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def check_speed_hold_authority(f: h5py.File) -> Dict[str, Any]:
     """On planner-owned STEADY frames the car holds target_speed_final. Until 2026-11-07 the speed planner never re-closed on the
     car and the controller's speed-error bias (0.12 × 0.35 = 0.042 m/s² per m/s) sat under the 0.05 m/s² command deadband, so the
@@ -1656,7 +1707,7 @@ def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
 
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
-    check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target,
+    check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_traffic_actor_reaction,
     check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_field_health,
 ]
 

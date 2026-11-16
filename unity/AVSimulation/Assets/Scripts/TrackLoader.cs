@@ -402,6 +402,21 @@ public static class TrackLoader
             case "accel_delay_s":   // Phase 4: accel_on_ego_commit profile
                 if (TryParseFloat(value, out float adl)) lv.accelDelayS = adl;
                 break;
+            case "reaction":        // T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): scripted | idm
+                lv.reaction = value.Trim().Trim('"').ToLowerInvariant();
+                break;
+            case "idm_time_headway_s":
+                if (TryParseFloat(value, out float ith)) lv.idmTimeHeadwayS = ith;
+                break;
+            case "idm_min_gap_m":
+                if (TryParseFloat(value, out float img)) lv.idmMinGapM = img;
+                break;
+            case "idm_comfortable_decel_mps2":
+                if (TryParseFloat(value, out float icd)) lv.idmComfortableDecelMps2 = icd;
+                break;
+            case "idm_max_accel_mps2":
+                if (TryParseFloat(value, out float ima)) lv.idmMaxAccelMps2 = ima;
+                break;
             case "lane_offset_m":
                 if (TryParseFloat(value, out float lom)) lv.laneOffsetM = lom;
                 break;

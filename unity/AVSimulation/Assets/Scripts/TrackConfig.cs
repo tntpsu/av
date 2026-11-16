@@ -21,6 +21,14 @@ public class LeadVehicleConfig
     public float accelMps2 = 1.5f;            // accel_at_time: acceleration
     public float accelToSpeedMps = 25.0f;     // accel_at_time: speed it accelerates toward
     public float accelDelayS = 0.5f;          // accel_on_ego_commit: delay after the ego's target lane switches to this actor's lane
+    // T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): reaction "idm" = the actor follows the vehicle ahead in its lane (other actors and the ego once its body overlaps the
+    // lane) with the production IDM, the scripted profile being its DESIRED speed v0(t); "scripted" (default) = the profile is the speed (ACC leads stay scripted).
+    // Defaults = the base acc IDM block (pinned by tests/test_traffic_reactive_actors.py); idmMaxAccelMps2 < 0 = the profile's accelMps2 when it accelerates, else 2.0.
+    public string reaction = "scripted";
+    public float idmTimeHeadwayS = 1.5f;
+    public float idmMinGapM = 2.0f;
+    public float idmComfortableDecelMps2 = 3.0f;
+    public float idmMaxAccelMps2 = -1.0f;
     public int laneIndex = -1;               // lane index (0 = left); -1 = unset → laneOffsetM is authored (T-CAP-MULTILANE-HIGHWAY Phase 1, 2026-11-11)
     public float laneOffsetM = 0.0f;         // lateral offset from centerline (m); positive = right lane
                                              // Use roadWidth/4 for right lane of a 2-lane road.

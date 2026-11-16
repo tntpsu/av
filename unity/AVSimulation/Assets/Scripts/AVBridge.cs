@@ -1001,6 +1001,7 @@ private float? lastCarT = null;
 
     void FixedUpdate()
     {
+        UpdateReactiveTrafficLeaders();
         if (!useFixedUpdateBridgeLoop)
         {
             return;
@@ -1577,6 +1578,7 @@ private float? lastCarT = null;
             leadVehicle = SelectForwardRadarCandidate();
             ComputeForwardRadar(currentState);
             PopulateLaneTrafficTable(currentState);
+            PopulateTrafficActorState(currentState);
 
             // Debug: Log ground truth values
             if (showDebugInfo && Time.frameCount % 30 == 0)
@@ -2814,6 +2816,82 @@ private float? lastCarT = null;
             }
         }
         state.gtLaneLeaderGapM = lg; state.gtLaneLeaderSpeedMps = ls; state.gtLaneFollowerGapM = fg; state.gtLaneFollowerSpeedMps = fs;
+    }
+
+    private const float TrafficBumperOffsetM = 4.43f;   // centre-to-centre → bumper gap (= acc.radar_range_offset_m)
+    private const float EgoHalfWidthM = 0.95f;          // safety.car_width / 2
+
+    /// <summary>T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): for every reactive (IDM) actor, the nearest same-direction vehicle ahead in its lane — another actor,
+    /// or the ego once its BODY overlaps the lane — as a bumper gap on the ground-truth road frame (the lane table's projection). Scripted actors are untouched.</summary>
+    private void UpdateReactiveTrafficLeaders()
+    {
+        if (trafficActors.Count == 0 || groundTruthReporter == null || carController == null) return;
+        bool any = false;
+        foreach (LeadVehicle a in trafficActors) { TrackWaypointFollower f = a != null ? a.GetComponent<TrackWaypointFollower>() : null; if (f != null && f.reactionIdm) { any = true; break; } }
+        if (!any) return;
+        int n = Mathf.Max(1, groundTruthReporter.GetLaneCount()); float w = Mathf.Max(0.1f, groundTruthReporter.GetLaneWidthMeters());
+        int m = trafficActors.Count;
+        float[] arc = new float[m]; int[] lane = new int[m]; bool[] ok = new bool[m];
+        for (int i = 0; i < m; i++)
+        {
+            LeadVehicle a = trafficActors[i]; float h1, h2, h3, off = 0f, s = 0f;
+            ok[i] = a != null && groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(a.transform.position, a.transform.forward.normalized, out h1, out h2, out h3, out off, out s);
+            if (ok[i]) { arc[i] = s; lane[i] = ActorLaneIndex(a, off); }
+        }
+        Transform carTx = carController.transform; float e1, e2, e3, egoOff, egoArc;
+        bool egoOk = groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(carTx.position, carTx.forward, out e1, out e2, out e3, out egoOff, out egoArc);
+        Rigidbody rb = carController.GetComponent<Rigidbody>(); float egoSpeed = rb != null ? rb.velocity.magnitude : 0.0f;
+        for (int i = 0; i < m; i++)
+        {
+            TrackWaypointFollower fi = ok[i] ? trafficActors[i].GetComponent<TrackWaypointFollower>() : null;
+            if (fi == null || !fi.reactionIdm) continue;
+            float best = float.MaxValue, bestSpeed = 0.0f; int kind = 0;
+            for (int j = 0; j < m; j++)
+            {
+                if (j == i || !ok[j] || lane[j] != lane[i]) continue;
+                TrackWaypointFollower fj = trafficActors[j].GetComponent<TrackWaypointFollower>();
+                if (fj == null || fj.travelDirectionSign != fi.travelDirectionSign) continue;
+                float d = WrapArc((arc[j] - arc[i]) * fi.travelDirectionSign);
+                if (d > 0.0f && d < best) { best = d; bestSpeed = fj.CurrentSpeed; kind = 1; }
+            }
+            if (egoOk && fi.travelDirectionSign > 0)
+            {
+                float laneCentre = (lane[i] - (n - 1) * 0.5f) * w;
+                if (Mathf.Abs(egoOff - laneCentre) < 0.5f * w + EgoHalfWidthM)
+                {
+                    float d = WrapArc(egoArc - arc[i]);
+                    if (d > 0.0f && d < best) { best = d; bestSpeed = egoSpeed; kind = 2; }
+                }
+            }
+            if (kind == 0) fi.SetLeader(-1.0f, 0.0f, 0);
+            else fi.SetLeader(Mathf.Max(0.0f, best - TrafficBumperOffsetM), bestSpeed, kind);
+        }
+    }
+
+    private float WrapArc(float d)
+    {
+        if (trackIsLoop && trackTotalLengthM > 1f)
+        {
+            while (d > trackTotalLengthM * 0.5f) d -= trackTotalLengthM;
+            while (d <= -trackTotalLengthM * 0.5f) d += trackTotalLengthM;
+        }
+        return d;
+    }
+
+    /// <summary>T-TRAFFIC-REACTIVE-ACTORS: per-actor reaction state for the recorder (index = traffic_actors order).</summary>
+    private void PopulateTrafficActorState(VehicleState state)
+    {
+        int m = trafficActors.Count;
+        float[] r = new float[m], v = new float[m], v0 = new float[m], acc = new float[m], gap = new float[m], kind = new float[m];
+        for (int i = 0; i < m; i++)
+        {
+            TrackWaypointFollower f = trafficActors[i] != null ? trafficActors[i].GetComponent<TrackWaypointFollower>() : null;
+            if (f == null) { gap[i] = -1f; continue; }
+            r[i] = f.reactionIdm ? 1f : 0f; v[i] = f.CurrentSpeed; v0[i] = f.DesiredSpeed; acc[i] = f.reactionIdm ? f.IdmAccel : 0f;
+            gap[i] = f.reactionIdm ? f.LeaderGapM : -1f; kind[i] = f.reactionIdm ? f.LeaderKind : 0f;
+        }
+        state.trafficActorReaction = r; state.trafficActorSpeedMps = v; state.trafficActorDesiredSpeedMps = v0;
+        state.trafficActorIdmAccelMps2 = acc; state.trafficActorLeaderGapM = gap; state.trafficActorLeaderKind = kind;
     }
 
     private static float HeadingDegFromDirection(Vector3 dir)

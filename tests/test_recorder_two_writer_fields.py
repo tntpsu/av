@@ -182,3 +182,22 @@ def test_lane_change_abort_reachable_set_fields_round_trip(tmp_path: Path) -> No
     with h5py.File(rec.output_file, "r") as f:
         c = f["control/lane_change_abort_clearance_m"][:]; y = f["control/lane_change_abort_turnaround_m"][:]
     assert len(c) == 5 and c[0] != c[0] and abs(float(c[2]) - 0.48) < 1e-6 and abs(float(y[2]) - 3.16) < 1e-5
+
+
+def test_traffic_actor_reaction_fields_round_trip(tmp_path: Path) -> None:
+    """T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): vehicle/traffic_actor_* — per-actor reaction state, (n, 4) rows padded with -1."""
+    import numpy as np
+    from data.formats.data_format import VehicleState
+    rec = DataRecorder(str(tmp_path), recording_name="traffic_actor_fields")
+    rows = [dict(traffic_actor_reaction=[0, 1, -1, -1], traffic_actor_speed_mps=[10, 17.5, -1, -1], traffic_actor_desired_speed_mps=[10, 25, -1, -1],
+                 traffic_actor_idm_accel_mps2=[0, -0.4, -1, -1], traffic_actor_leader_gap_m=[-1, 31.2, -1, -1], traffic_actor_leader_kind=[0, 2, -1, -1]), {}]
+    for i, r in enumerate(rows):
+        vs = VehicleState(timestamp=float(i), position=np.zeros(3), rotation=np.array([0.0, 0.0, 0.0, 1.0]), velocity=np.zeros(3), angular_velocity=np.zeros(3),
+                          speed=15.0, steering_angle=0.0, motor_torque=0.0, brake_torque=0.0, **{k: np.array(v, dtype=np.float32) for k, v in r.items()})
+        rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, vehicle_state=vs))
+    rec.close()
+    with h5py.File(rec.output_file, "r") as f:
+        r_ = f["vehicle/traffic_actor_reaction"][:]; g = f["vehicle/traffic_actor_leader_gap_m"][:]; v0 = f["vehicle/traffic_actor_desired_speed_mps"][:]
+        k = f["vehicle/traffic_actor_leader_kind"][:]; a = f["vehicle/traffic_actor_idm_accel_mps2"][:]
+    assert r_.shape == (2, 4) and r_[0, 1] == 1 and abs(g[0, 1] - 31.2) < 1e-3 and v0[0, 1] == 25 and k[0, 1] == 2 and abs(a[0, 1] + 0.4) < 1e-6
+    assert (g[1] == -1).all()

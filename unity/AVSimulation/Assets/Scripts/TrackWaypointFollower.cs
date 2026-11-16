@@ -62,6 +62,33 @@ public class TrackWaypointFollower : MonoBehaviour
     /// <summary>Current velocity vector (world space, m/s).</summary>
     public Vector3 Velocity { get; private set; } = Vector3.zero;
 
+    // ── T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): IDM car-following (the profile's speed is the DESIRED speed v0) ──
+    public bool  reactionIdm = false;
+    public float idmTimeHeadwayS = 1.5f, idmMinGapM = 2.0f, idmComfortableDecelMps2 = 3.0f, idmMaxAccelMps2 = 2.0f;
+    public float DesiredSpeed { get; private set; } = 0.0f;
+    public float IdmAccel { get; private set; } = 0.0f;
+    public float LeaderGapM { get; private set; } = -1.0f;      // bumper gap to the vehicle ahead in this lane (−1 = none)
+    public float LeaderSpeedMps { get; private set; } = 0.0f;
+    public int   LeaderKind { get; private set; } = 0;          // 0 none, 1 actor, 2 ego
+    private bool  _idmInitialised = false;
+    private float _idmSpeed = 0.0f;
+
+    /// <summary>Set by AVBridge each physics step for a reactive actor (same projection as the lane table).</summary>
+    public void SetLeader(float bumperGapM, float leaderSpeedMps, int kind)
+    {
+        LeaderGapM = bumperGapM; LeaderSpeedMps = leaderSpeedMps; LeaderKind = kind;
+    }
+
+    /// <summary>The production IDM (control/acc_controller.py idm_acceleration): a·[1 − (v/v0)⁴ − (s*/s)²], s* = s0 + max(0, vT + vΔv/(2√(ab))), clamped to [−4b, a].</summary>
+    public static float IdmAcceleration(float v, float v0, float gap, float dv, float T, float s0, float a, float b)
+    {
+        v0 = Mathf.Max(v0, 1e-6f);
+        float sStar = s0 + Mathf.Max(0.0f, v * T + v * dv / (2.0f * Mathf.Sqrt(a * b)));
+        float g = Mathf.Max(gap, 1e-3f);
+        float acc = a * (1.0f - Mathf.Pow(v / v0, 4) - (sStar / g) * (sStar / g));
+        return Mathf.Clamp(acc, -4.0f * b, a);
+    }
+
     void Awake()
     {
         _profiler = GetComponent<SpeedProfiler>();
@@ -131,6 +158,16 @@ public class TrackWaypointFollower : MonoBehaviour
 
         float dt = Time.fixedDeltaTime;
         float speed = _profiler != null ? _profiler.GetSpeed(dt) : 0.0f;
+        DesiredSpeed = speed;
+        if (reactionIdm)
+        {
+            if (!_idmInitialised) { _idmSpeed = speed; _idmInitialised = true; }
+            bool hasLeader = LeaderGapM >= 0.0f;
+            IdmAccel = IdmAcceleration(_idmSpeed, speed, hasLeader ? LeaderGapM : 1e6f, hasLeader ? _idmSpeed - LeaderSpeedMps : 0.0f,
+                                       idmTimeHeadwayS, idmMinGapM, idmMaxAccelMps2, idmComfortableDecelMps2);
+            _idmSpeed = Mathf.Max(0.0f, _idmSpeed + IdmAccel * dt);
+            speed = _idmSpeed;
+        }
         CurrentSpeed = speed;
         float signedDistance = speed * dt * travelDirectionSign;
 
