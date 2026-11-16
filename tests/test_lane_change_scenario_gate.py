@@ -196,3 +196,25 @@ class TestL3bCommitPast:
 
     def test_the_follower_closing_in_fails(self):
         assert "follower_gap_after_change" in _failed(G.evaluate(self._f(min_follower_gap_after_commit_past_m=1.5)))
+
+
+class TestL3cReactive:
+    SID = "highway_3lane_l3c_reactive_aggressive_follower"
+
+    def _f(self, **over):
+        base = dict(commit_past=[{"t_s": 38.3, "progress": 0.42, "clearance_m": -1.2}], min_follower_gap_after_commit_past_m=25.0, reactive_min_accel_mps2=-0.4,
+                    config={"enabled": True, "min_dwell_s": 5.0, "abort_progress_max": 0.5, "abort_tracking_margin_m": 0.15})
+        base.update(over)
+        return _facts(self.SID, **base)
+
+    def test_reactive_commit_past_passes(self):
+        assert G.evaluate(self._f())["verdict"] == "PASS"
+
+    def test_the_ego_forcing_a_hard_brake_fails(self):
+        assert "follower_brakes_within_b" in _failed(G.evaluate(self._f(reactive_min_accel_mps2=-4.5)))
+
+    def test_no_reactive_actor_recorded_fails(self):
+        assert "follower_brakes_within_b" in _failed(G.evaluate(self._f(reactive_min_accel_mps2=None)))
+
+    def test_the_l3c_gap_bar_is_ten_metres(self):
+        assert "follower_gap_after_change" in _failed(G.evaluate(self._f(min_follower_gap_after_commit_past_m=7.0)))

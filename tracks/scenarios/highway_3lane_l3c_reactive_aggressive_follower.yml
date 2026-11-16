@@ -1,0 +1,88 @@
+# L3c — Reactive aggressive follower: continue past the point of no return (highway_3lane, T-TRAFFIC-REACTIVE-ACTORS, 2026-11-15)
+# L3b's layout and timing (the lane-1 follower reacts 2.0 s after the ego's commit, past the point of no return), but the follower is UNCAPPED (desired speed
+# 25 m/s at 8 m/s²) and REACTIVE: `reaction: idm` makes it follow the vehicle ahead in its lane with the production IDM — the ego once its body overlaps lane 1.
+# MOBIL's safety term assumes exactly this (a follower that brakes at ≤ b); L3b's scripted actor with the same desired speed rear-ends any completed change
+# (harness: collided, rear gap 0.1–0.4 m); with the IDM it holds back (harness: 0 collisions, rear gap 39–40 m, follower min accel −0.02…−0.18 m/s²).
+# Expected:
+# - the first change: `committed_past_abort_point` (no abort), body clearance − abort_tracking_margin_m < 0, the change succeeds
+# - the follower stays ≥ 10 m behind in the ego's lane; its IDM accel never below −3.0 m/s² (b: no emergency stop forced on a road user)
+# - lint traffic_actor_reaction PASS (scripted lead = its profile; reactive follower within its envelope); LaneCompliance ≥ 95; 0 collisions; TTC ≥ 2 s
+# Verdict: python3 tools/analyze/lane_change_scenario_gate.py <recording>  (exit 0 PASS / 1 WARN / 2 FAIL)
+# Launch: ./start_av_stack.sh --skip-unity-build-if-clean --track-yaml tracks/scenarios/highway_3lane_l3c_reactive_aggressive_follower.yml --duration 90
+# config: config/acc_highway.yaml
+name: highway_3lane
+road_width: 10.8
+lanes: 3
+lane_width_m: 3.6
+ego_lane: 2
+lane_change_permitted: true
+lane_line_width: 0.2
+sample_spacing: 1.0
+loop: true
+start_distance: 10.0
+speed_limit_mph: 65.0
+segments:
+  - type: straight
+    length: 550
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: right
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 550
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+
+lead_vehicle:
+  enabled: true
+  start_distance_m: 120.0   # far enough that the ego reaches cruise (15 m/s) before the IDM interaction with the 10 m/s lead grows — the first gate run (30 m)
+                            # committed at 9.3 s, inside the LaneCompliance scorer's 10 s start-up exclusion; at 120 m MOBIL decides at ~16–18 s while closing at 5 m/s
+  lane: 2            # the ego's lane (right lane of three); lanes 0 / 1 are free
+  speed_profile:
+    type: constant
+    speed_mps: 10.0
+traffic_actors:
+  - start_distance_m: 11.0   # lane 1, 11 m ahead of the ego's spawn; at 10 m/s it is ≈ 35 m behind the ego when MOBIL commits the pass (t ≈ 32 s, ego ≈ 370 m)
+    lane: 1
+    reaction: idm            # L3c: car-follows with the production IDM (T 1.5, s0 2, b 3, a = its 8 m/s²); the profile below is its DESIRED speed
+    speed_profile:
+      type: accel_on_ego_commit   # triggered by the planner's target lane switching to lane 1 (control/target_lane_index), + accel_delay_s
+      speed_mps: 10.0
+      accel_delay_s: 2.0        # reacts 2.0 s after the commit, past the point of no return (as L3b)
+      accel_mps2: 8.0
+      accel_to_speed_mps: 25.0  # L3c: UNCAPPED — an aggressive driver whose desired speed jumps to 25 m/s (L3b capped a blind actor at 16)

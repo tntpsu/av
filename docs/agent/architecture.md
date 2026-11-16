@@ -744,6 +744,21 @@ gate: the GT lane-boundary e-stop read Unity's selected-lane cross-track (= the 
 change — it now reads the car vs the commanded path; a 0.34 m/s² launch-transient commit at 4.5 m/s → `min_speed_ratio` 0.5; the path is sized for the
 free-flow speed (v² scaling); the L2 lead starts 120 m out so the decision falls inside the scorer's window.
 
+## Traffic actors — scripted or reactive (2026-11-16, T-TRAFFIC-REACTIVE-ACTORS)
+
+```
+track YAML actor ──► LeadVehicle.Initialise ──► SpeedProfiler (profile → v0(t))
+                                              └► TrackWaypointFollower.FixedUpdate
+                                                   scripted: v = v0(t)                          (every ACC lead)
+                                                   idm:      v += IDM(v, v0, gap, Δv)·dt         (reaction: idm)
+AVBridge.FixedUpdate ─► UpdateReactiveTrafficLeaders: per reactive actor, nearest same-direction vehicle ahead in its lane on the GT road frame
+                        (actors; the ego once |e_ego − c_lane| < w/2 + 0.95) → SetLeader(bumper gap = arc Δ − 4.43, speed, kind)
+AVBridge.PopulateTrafficActorState ─► vehicle/traffic_actor_{reaction,speed_mps,desired_speed_mps,idm_accel_mps2,leader_gap_m,leader_kind}
+```
+IDM = `control/acc_controller.idm_acceleration` (C# port pinned by test), parameters = the base `acc` IDM block (T 1.5, s0 2.0, b 3.0; a = the profile's
+accel when it accelerates, else 2.0). Twin: `tests/lane_change_harness.py` `Actor(reaction="idm")`. MOBIL's safety term models the new follower as exactly
+this driver; testing it against blind actors made every commit-past a rear-end.
+
 ## Regime transition — the crossfade partner is the live Stanley law (2026-11-11, T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE)
 
 `VehicleController.compute_control` runs the Pure Pursuit pipeline first (its reference is the trajectory's reference point — the perception

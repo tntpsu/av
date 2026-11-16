@@ -1537,5 +1537,20 @@
     "prevention": "when a reference or owner is replaced, grep every consumer of the OLD reference's confidence/quality signals; lint reference vs target",
     "detection_method": "lint speed_hold_authority WARN \u2192 per-lane reference-vs-target split \u2192 per-writer grep of the reference velocity",
     "detection_delay_iterations": 2
+  },
+  {
+    "date": "2026-11-16",
+    "commit_summary": "traffic actors follow with the production IDM (reaction: idm; profile = desired speed); L3c reactive aggressive follower",
+    "issue": "Unity's traffic actors were scripted and never braked for the ego, so MOBIL's safety premise (a follower that brakes at \u2264 b) had no counterpart in the test world: every commit-past was a rear-end and L3b had to cap its follower at 16 m/s",
+    "deduction_eliminated": "none (a test-world realism gap; the L3b cap workaround)",
+    "tracks_affected": [
+      "highway_3lane"
+    ],
+    "root_cause": "the actor model was built for ACC leads (a fixed profile is what an ACC test needs) and reused for lane-change traffic whose safety logic assumes reacting agents",
+    "process_stage": "design",
+    "process_sub": "design/missing-physics",
+    "prevention": "when a planner's decision models other agents (MOBIL's IDM follower), the test agents must implement that model \u2014 reactive vs log-replay is a scenario property",
+    "detection_method": "L3b design: harness follower top-speed sweep with rear-contact detection",
+    "detection_delay_iterations": 0
   }
 ]

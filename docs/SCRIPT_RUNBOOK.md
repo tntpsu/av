@@ -366,6 +366,8 @@ These scripts replay recordings offline and do not require Unity runtime interac
   **L3b (2026-11-15):** `highway_3lane_l3b_late_follower_commit_past` — commit_past_not_abort, commit_past_was_unreachable (clearance − margin < 0),
   first_change_succeeds, follower_gap_after_change (≥ 5 m, `vehicle/lane_traffic_follower_gap_m` in the PHYSICAL lane; lane count from `ground_truth/lane_count`,
   the table is padded to 4 columns). `tools/nightly/report_render.py` row ids accept a `b` suffix (`L3b`).
+  **L3c (2026-11-16, T-TRAFFIC-REACTIVE-ACTORS):** `highway_3lane_l3c_reactive_aggressive_follower` — L3b's checks with the follower gap bar at 10 m plus
+  `follower_brakes_within_b` (the reactive follower's hardest `vehicle/traffic_actor_idm_accel_mps2` ≥ −3.0, `REACTIVE_DECEL_MAX_MPS2`); renderer ids accept `b`/`c`.
   Tests `tests/test_lane_change_scenario_gate.py` (pure `evaluate()` on synthetic facts + the picker + one real recording when present). Found on its
   first run: the L3 abort swung the car 1.03 m toward the aborted lane (T-LANE-CHANGE-ABORT-PATH-SIZING) and lint `lmpc_heading_source`'s slip rule was
   stale under `course_yaw_lead`. Email renderer `tools/nightly/report_render.py` accepts `L\d` ids; playbooks `.claude/commands/acc-sweep.md`,
@@ -462,6 +464,11 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   (t > 10 s, ACC inactive), naming the share the perception-confidence derate (confidence < 0.4 → × 0.5…1.0) explains — an owner outside the chain
   (`speed_owner_binding` cannot see it). Read it before `speed_hold_authority`: a shortfall there may be the reference's, not the loop's. Arm key
   `trajectory.perception_confidence_speed_scaling` joined `ARM_KEYS`.
+- **Traffic actor reaction (2026-11-16, T-TRAFFIC-REACTIVE-ACTORS):** `invariant_lint.check_traffic_actor_reaction` — on `vehicle/traffic_actor_*` (per actor,
+  padded to 4): FAIL when a scripted actor's speed leaves its profile (|v − v0| > 0.001) or a reactive (IDM) actor runs > 0.1 m/s above its desired speed on
+  free road / outside the IDM clamp; WARN when a reactive actor braked harder than b (3.0 — the ego forced a hard brake on a road user); SKIP before the
+  2026-11-16 player. The recording carries no per-actor `a` or actor-leader speed, so the IDM is not replayed exactly — `tests/test_traffic_reactive_actors.py`
+  pins the C# formula and parameters to `idm_acceleration` and the base acc block instead.
 - **Run:** `python3 tools/analyze/lint_recording_invariants.py --latest` · `python3 tools/analyze/lint_recording_invariants.py <rec> --json`
 
 ### `tools/analyze/brake_actuator_map.py`

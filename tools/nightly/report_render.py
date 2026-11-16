@@ -176,7 +176,7 @@ def _clean_card_title(sid: str, rest: str) -> str:
 # Row shapes seen so far: "A1  (autobahn_a1_steady)  autobahn_30  0.99d  FAIL  n/a  note" (night 43)
 # and "A1  autobahn_a1_steady  autobahn_30  2d  FAIL  n/a  note" (night 44). Parens optional. L2–L5 = the lane-change scenarios (2026-11-14).
 _ACC_ROW = re.compile(
-    r"^(?P<id>[AGHL]\d{1,2}b?)\s+\(?(?P<name>[a-z][a-z0-9_]+)\)?\s+(?P<base>[a-z][a-z0-9_]+)\s+(?P<age>\S+)\s+"
+    r"^(?P<id>[AGHL]\d{1,2}[bc]?)\s+\(?(?P<name>[a-z][a-z0-9_]+)\)?\s+(?P<base>[a-z][a-z0-9_]+)\s+(?P<age>\S+)\s+"
     r"(?P<verdict>PASS|FAIL|WARN|SKIP(?:PED)?|AMB(?:IGUOUS)?)\s+(?P<score>\S+)\s*(?P<sub>.*)$"
 )
 
@@ -210,7 +210,7 @@ def parse_acc_sweep(text: str, date: str) -> Report:
 
     # Failure / warning cards: blocks headed "A1 — name [recording, age]" or "A1 (name) — FAIL [..]"
     lines = text.splitlines()
-    head_re = re.compile(r"^(?P<id>[AGHL]\d{1,2}b?)\s+(?:—|\(|-)\s*(?P<rest>.*)$")
+    head_re = re.compile(r"^(?P<id>[AGHL]\d{1,2}[bc]?)\s+(?:—|\(|-)\s*(?P<rest>.*)$")
     i = 0
     while i < len(lines):
         m = head_re.match(lines[i].strip())

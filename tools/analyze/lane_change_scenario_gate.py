@@ -151,6 +151,12 @@ def gather(path: Path, scenario: Optional[str] = None) -> Dict[str, Any]:
             g = fg[k0:][np.arange(len(phys)), phys].astype(float)
             g = g[g >= 0.0]
             facts["min_follower_gap_after_commit_past_m"] = round(float(g.min()), 2) if g.size else None
+        # L3c (T-TRAFFIC-REACTIVE-ACTORS): the reactive actors' hardest IDM accel (vehicle/traffic_actor_*; absent = pre-rebuild player)
+        facts["reactive_min_accel_mps2"] = None
+        if "vehicle/traffic_actor_reaction" in f and "vehicle/traffic_actor_idm_accel_mps2" in f:
+            ra = f["vehicle/traffic_actor_reaction"][:n]; aa = f["vehicle/traffic_actor_idm_accel_mps2"][:n]
+            sel = ra >= 0.5
+            facts["reactive_min_accel_mps2"] = round(float(aa[sel].min()), 3) if sel.any() else None
         # the follower in the TARGET lane at each commit (the GT table, Phase 4) — the L5 return must be safe against the passed lead
         fol = f["vehicle/lane_traffic_follower_gap_m"][:n] if "vehicle/lane_traffic_follower_gap_m" in f else None
         for ev in facts["events"]:
@@ -327,15 +333,31 @@ def expect_l3b(F: Dict[str, Any]) -> List[Check]:
             _chk("later_changes_legitimate", all(c[3] in ("success", "aborted_justified") for c in lc["changes"]), "FAIL", f"changes {lc['changes']}")]
 
 
+L3C_MIN_FOLLOWER_GAP_M = 10.0
+REACTIVE_DECEL_MAX_MPS2 = 3.0   # b of the actors' IDM (= acc.idm_comfortable_decel_mps2): the ego must not force an emergency stop on a road user
+
+
+def expect_l3c(F: Dict[str, Any]) -> List[Check]:
+    """L3c — L3b with the follower UNCAPPED and reactive (IDM): the planner commits past, the follower holds back within b (T-TRAFFIC-REACTIVE-ACTORS)."""
+    out = [c for c in expect_l3b(F) if c["name"] != "follower_gap_after_change"]
+    gap = F.get("min_follower_gap_after_commit_past_m"); amin = F.get("reactive_min_accel_mps2")
+    out.append(_chk("follower_gap_after_change", gap is not None and gap >= L3C_MIN_FOLLOWER_GAP_M, "FAIL",
+                    f"min follower gap in the ego's lane after the commit-past {gap} m (≥ {L3C_MIN_FOLLOWER_GAP_M})"))
+    out.append(_chk("follower_brakes_within_b", amin is not None and amin >= -REACTIVE_DECEL_MAX_MPS2, "FAIL",
+                    f"reactive follower's hardest IDM accel {amin} m/s² (≥ −{REACTIVE_DECEL_MAX_MPS2}; None = no reactive actor recorded)"))
+    return out
+
+
 EXPECTATIONS: Dict[str, Callable[[Dict[str, Any]], List[Check]]] = {
     "highway_3lane_l2_pass_slow_lead": expect_l2,
     "highway_3lane_l3_abort_accelerating_follower": expect_l3,
     "highway_3lane_l3b_late_follower_commit_past": expect_l3b,
+    "highway_3lane_l3c_reactive_aggressive_follower": expect_l3c,
     "highway_3lane_l4_stay_when_unsafe": expect_l4,
     "highway_3lane_l5_pass_and_return": expect_l5,
 }
 SHORT_ID = {"highway_3lane_l2_pass_slow_lead": "L2", "highway_3lane_l3_abort_accelerating_follower": "L3",
-            "highway_3lane_l3b_late_follower_commit_past": "L3b",
+            "highway_3lane_l3b_late_follower_commit_past": "L3b", "highway_3lane_l3c_reactive_aggressive_follower": "L3c",
             "highway_3lane_l4_stay_when_unsafe": "L4", "highway_3lane_l5_pass_and_return": "L5"}
 
 
