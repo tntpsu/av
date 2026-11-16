@@ -161,10 +161,15 @@ public class TrackWaypointFollower : MonoBehaviour
         DesiredSpeed = speed;
         if (reactionIdm)
         {
-            if (!_idmInitialised) { _idmSpeed = speed; _idmInitialised = true; }
-            bool hasLeader = LeaderGapM >= 0.0f;
-            IdmAccel = IdmAcceleration(_idmSpeed, speed, hasLeader ? LeaderGapM : 1e6f, hasLeader ? _idmSpeed - LeaderSpeedMps : 0.0f,
-                                       idmTimeHeadwayS, idmMinGapM, idmMaxAccelMps2, idmComfortableDecelMps2);
+            // The first step only takes the profile speed: an actor leader's CurrentSpeed is still 0 until it has stepped once,
+            // and reading it braked a follower at the IDM's emergency rate for one step (L3d, 2026-11-16).
+            if (!_idmInitialised) { _idmSpeed = speed; _idmInitialised = true; IdmAccel = 0.0f; }
+            else
+            {
+                bool hasLeader = LeaderGapM >= 0.0f;
+                IdmAccel = IdmAcceleration(_idmSpeed, speed, hasLeader ? LeaderGapM : 1e6f, hasLeader ? _idmSpeed - LeaderSpeedMps : 0.0f,
+                                           idmTimeHeadwayS, idmMinGapM, idmMaxAccelMps2, idmComfortableDecelMps2);
+            }
             _idmSpeed = Mathf.Max(0.0f, _idmSpeed + IdmAccel * dt);
             speed = _idmSpeed;
         }
