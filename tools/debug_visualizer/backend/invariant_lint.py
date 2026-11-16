@@ -522,13 +522,16 @@ ACTOR_IDM_COMFORTABLE_DECEL_MPS2 = 3.0   # = TrackConfig.cs idmComfortableDecelM
 def check_traffic_actor_reaction(f: h5py.File) -> Dict[str, Any]:
     """Traffic actors move as their reaction says (T-TRAFFIC-REACTIVE-ACTORS, 2026-11-15). Scripted: speed == desired speed on every frame (the
     profile IS the speed — every ACC lead). IDM: never above the desired speed on free road (+0.1 m/s), accel within the IDM clamp [−4b, a];
-    WARN when a reactive actor braked harder than b — the ego forced a hard brake on a road user (MOBIL's safety premise is ≤ b)."""
+    WARN when a reactive actor braked harder than b — ATTRIBUTED by its leader (2026-11-16, L3d): behind the EGO, the ego forced a hard brake on a road
+    user (MOBIL's safety premise is ≤ b); behind another ACTOR, the scenario spawned it below its IDM equilibrium or a chain reaction reached it (the
+    gate's before/after-commit split says which). WARN too when an actor-behind-actor gap reaches 0: Unity raises no actor-to-actor contact event."""
     fid, title, ref = "traffic_actor_reaction", "Traffic actors move as their reaction says (scripted = profile; IDM within its envelope)", "T-TRAFFIC-REACTIVE-ACTORS (2026-11-15)"
     if TA_REACTION not in f or TA_SPEED not in f or TA_DESIRED not in f:
         return _skip(fid, title, [k for k in (TA_REACTION, TA_SPEED, TA_DESIRED) if k not in f], ref)
     r, v, v0 = f[TA_REACTION][:], f[TA_SPEED][:], f[TA_DESIRED][:]
     acc = f[TA_ACCEL][:] if TA_ACCEL in f else np.zeros_like(v); kind = f[TA_KIND][:] if TA_KIND in f else np.zeros_like(v)
-    fields = [TA_REACTION, TA_SPEED, TA_DESIRED, TA_ACCEL, TA_KIND]
+    gap = f[TA_GAP][:] if TA_GAP in f else np.full_like(v, -1.0)
+    fields = [TA_REACTION, TA_SPEED, TA_DESIRED, TA_ACCEL, TA_KIND, TA_GAP]
     present = (v >= 0.0) & (r >= 0.0)
     if not present.any():
         return _finding(fid, title, "SKIP", "no traffic actors recorded", fields=fields, motivated_by=ref)
@@ -541,7 +544,7 @@ def check_traffic_actor_reaction(f: h5py.File) -> Dict[str, Any]:
         if dev > 1e-3:
             problems.append(f"a scripted actor's speed left its profile by {dev:.3f} m/s")
     idm = present & (r >= 0.5)
-    sev = "PASS"
+    sev = "PASS"; warns = []
     if idm.any():
         free = idm & (kind < 0.5)
         over = float(np.max(v[free] - v0[free])) if free.any() else 0.0
@@ -553,13 +556,29 @@ def check_traffic_actor_reaction(f: h5py.File) -> Dict[str, Any]:
             problems.append(f"a reactive actor's accel {amin:.2f} is outside the IDM clamp −4b")
         elif amin < -b:
             sev = "WARN"
-    thr = "scripted |v − v0| ≤ 0.001; IDM free-road v ≤ v0 + 0.1, accel ≥ −4b; WARN on accel < −b (3.0)"
+            hard = idm & (acc < -b)
+            ego_led, actor_led = hard & (kind > 1.5), hard & (kind > 0.5) & (kind < 1.5)
+            if ego_led.any():
+                value["idm_min_accel_ego_led_mps2"] = round(float(np.min(acc[ego_led])), 3)
+                warns.append(f"a reactive actor braked at {value['idm_min_accel_ego_led_mps2']:.2f} m/s² (< −b {b}) behind the EGO — the ego forced a hard brake on a road user")
+            if actor_led.any():
+                value["idm_min_accel_actor_led_mps2"] = round(float(np.min(acc[actor_led])), 3)
+                warns.append(f"a reactive actor braked at {value['idm_min_accel_actor_led_mps2']:.2f} m/s² (< −b {b}) behind another ACTOR — spawned below its IDM "
+                             "equilibrium, or a chain reaction (lane_change_scenario_gate's before/after-commit split says which)")
+            if not warns:
+                warns.append(f"a reactive actor braked at {amin:.2f} m/s² (< −b {b}) with no leader — its desired speed dropped under it")
+        led = idm & (kind > 0.5) & (kind < 1.5) & (gap >= 0.0)
+        if led.any():
+            value["idm_actor_led_frames"] = int(led.sum()); value["idm_min_actor_led_gap_m"] = round(float(np.min(gap[led])), 2)
+            if value["idm_min_actor_led_gap_m"] <= 1e-3:
+                sev = "WARN"
+                warns.append("two traffic actors TOUCHED (actor-behind-actor bumper gap 0; Unity raises no actor-to-actor contact event)")
+    thr = "scripted |v − v0| ≤ 0.001; IDM free-road v ≤ v0 + 0.1, accel ≥ −4b; WARN on accel < −b (3.0, attributed by leader) or an actor-behind-actor gap of 0"
     if problems:
         return _finding(fid, title, "FAIL", "; ".join(problems) + " — fix the WRITER (TrackWaypointFollower / AVBridge.UpdateReactiveTrafficLeaders)",
                         value=value, threshold=thr, fields=fields, motivated_by=ref)
     if sev == "WARN":
-        return _finding(fid, title, "WARN", f"a reactive actor braked at {value['idm_min_accel_mps2']:.2f} m/s² (< −b {b}) — the ego forced a hard brake on a road user",
-                        value=value, threshold=thr, fields=fields, motivated_by=ref)
+        return _finding(fid, title, "WARN", "; ".join(warns), value=value, threshold=thr, fields=fields, motivated_by=ref)
     detail = (f"{int(scripted.any())} scripted / {int(idm.any())} reactive actor class(es); "
               + (f"reactive min accel {value['idm_min_accel_mps2']:.2f}, ego-led frames {value['idm_ego_led_frames']}" if idm.any() else "scripted actors follow their profile exactly"))
     return _finding(fid, title, "PASS", detail, value=value, threshold=thr, fields=fields, motivated_by=ref)

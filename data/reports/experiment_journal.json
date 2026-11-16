@@ -2118,5 +2118,32 @@
     "lesson": "Tabulate a manoeuvre's reachable outcome against its budget and its trigger point before tuning its shape: the path form moved the excursion by nothing, the budget and the decision by half. And a planner's reachable set must be the CAR's: the reference's turnaround under-read the car by the controller's lag (0.10-0.14 m), the same lesson as the tracking-overhead reserve one level down (position, not acceleration).",
     "superseded_by": null,
     "next": "Not tested on: an abort on the R500 corner, below 10 m/s, two consecutive aborts, a late-reacting follower in Unity (harness only; L3b with accel_delay_s 2.0 is one YAML). Re-identify abort_tracking_margin_m after any lateral-loop change."
+  },
+  {
+    "date": "2026-11-16",
+    "target_metric": "reactive_follower_decel_after_commit_mps2",
+    "target_track": "highway_3lane_l3d_two_reactive_followers",
+    "approach": "T-TRAFFIC-DENSE-FOLLOWERS: L3d = L3c + a second reaction:idm follower (desired 12 m/s, IDM equilibrium 23.6 m behind F1); gate + lint attribute a road user braking to the ego only AFTER its first commit (before = spawn_settled WARN), split by leader_kind, actor contact from the actor-led gap; Unity: an IDM actor first step takes only the profile speed",
+    "fix_level": "CODE_PATCH",
+    "hypothesis": "Harness Phase 0: the lane table holds the nearest follower per lane, so a second follower does not change the ego decision; braking does not amplify down an IDM chain; the un-windowed min-over-all-actors check would mis-attribute a spawn transient to the ego",
+    "outcome": "IMPROVEMENT",
+    "outcome_status": "OPEN",
+    "metric_before": -4.638,
+    "metric_after": -0.65,
+    "root_cause_of_failure": null,
+    "root_cause_detail": "metric = hardest IDM accel the gate would have charged to the ego on L3d (old player + old check: the one-step leader-speed-0 transient, -4.638) vs the after-commit read on the rebuilt player (F2 -0.59..-0.65, F1 -0.75..-0.81; L3d x6 = 4 asleep + 2 awake, L3c x2 controls). First decision identical to L3c (0.560-0.580 vs 0.561/0.587), min F1-F2 gap 23.57 m, 24/24 changes, 0 collisions. REFUTED plan claim: the RETURN 0->1 waits ~8 s for F2 (unsafe_follower 376-413 frames vs 91-92). Open measurement defect filed: GT station quantised to the 1 m path sample (T-TRAFFIC-STATION-QUANTISED-1M). Uncommitted.",
+    "iterations_spent": 2,
+    "files_changed": [
+      "tracks/scenarios/highway_3lane_l3d_two_reactive_followers.yml",
+      "tools/analyze/lane_change_scenario_gate.py",
+      "tools/debug_visualizer/backend/invariant_lint.py",
+      "tests/lane_change_harness.py",
+      "tests/test_traffic_reactive_actors.py",
+      "tests/test_lane_change_scenario_gate.py",
+      "unity/AVSimulation/Assets/Scripts/TrackWaypointFollower.cs",
+      "tools/nightly/report_render.py"
+    ],
+    "superseded_by": null,
+    "resolved_by": null
   }
 ]

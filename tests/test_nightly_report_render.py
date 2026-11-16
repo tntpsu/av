@@ -30,6 +30,7 @@ H6  (highway_h6_close_gap)            highway_65    fresh     PASS     99.9     
 G2  (hill_g2_stop_on_grade)           hill_highway  1.15d     PASS     94.7     S100 T93 B84
 L4  (highway_3lane_l4_stay_when_unsafe) highway_3lane 0.5d     PASS     n/a      (lane: L4: 0 success, LC 100, coll 0, TTC 20.3, lint F0 W0, lateral 97.2, min layer Traj 99.8)
 L3b (highway_3lane_l3b_late_follower_commit_past) highway_3lane 0.1d     PASS     n/a      (lane: L3b: 2 success, LC 100, coll 0)
+L3d (highway_3lane_l3d_two_reactive_followers) highway_3lane fresh     WARN     n/a      (lane: L3d: 4 success, LC 100, coll 0)
 ─────────────────────────────────────────────────────────────────────────────────────────
 GATE: FAIL
 pass=3  fail=1  warn=0  skip=0  amb=0  total=4
@@ -97,7 +98,7 @@ class TestAccSweep:
         r = rr.parse_acc_sweep(ACC, "2026-09-24")
         assert r.gate == "FAIL"
         assert dict(r.kpis)["FAIL"] == "1" and dict(r.kpis)["Night"] == "43"
-        assert [row[0] for row in r.rows] == ["A1 autobahn_a1_steady", "H6 highway_h6_close_gap", "G2 hill_g2_stop_on_grade", "L4 highway_3lane_l4_stay_when_unsafe", "L3b highway_3lane_l3b_late_follower_commit_past"]
+        assert [row[0] for row in r.rows] == ["A1 autobahn_a1_steady", "H6 highway_h6_close_gap", "G2 hill_g2_stop_on_grade", "L4 highway_3lane_l4_stay_when_unsafe", "L3b highway_3lane_l3b_late_follower_commit_past", "L3d highway_3lane_l3d_two_reactive_followers"]
         assert r.rows[2][r.verdict_col] == "PASS"
         assert r.changes[0].startswith("H8: PASS→FAIL")
         assert len(r.cards) == 1

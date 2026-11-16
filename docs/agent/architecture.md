@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-08 (LaneCompliance — the eighth layer before the behaviour, T-CAP-MULTILANE-HIGHWAY Phase 0; Longitudinal actuator contract, tyre — WheelCollider sub-steps, T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS; throttle side — Unity speed-prevention band off, T-UNITY-SPEED-PREVENTION-BAND; Posted speed limit — a per-station ceiling in the profile, T-LONG-POSTED-LIMIT-NOT-IN-TARGET; 11-07: Longitudinal outer speed loop — the cascade's missing layer, T-LONG-ARC-SPEED-SHORTFALL; 11-05: Longitudinal inner loop — one acceleration estimate, measured-jerk cap retired; 11-04: Longitudinal actuator contract — Unity brake as a deceleration request; 11-03: LMPC plant gain model section; PhilViz frame/clock parity — backend/scoring_frames.py; recording invariant lint — backend/invariant_lint.py)
+**Last updated:** 2026-11-16 (Traffic actors — actor-behind-actor following, the first-step rule, braking attribution before / after the ego's commit, the nearest-per-lane table, station quantisation as a known limitation; T-TRAFFIC-DENSE-FOLLOWERS). Previous: 2026-11-08 (LaneCompliance — the eighth layer before the behaviour, T-CAP-MULTILANE-HIGHWAY Phase 0)
 
 ---
 
@@ -758,6 +758,20 @@ AVBridge.PopulateTrafficActorState ─► vehicle/traffic_actor_{reaction,speed_
 IDM = `control/acc_controller.idm_acceleration` (C# port pinned by test), parameters = the base `acc` IDM block (T 1.5, s0 2.0, b 3.0; a = the profile's
 accel when it accelerates, else 2.0). Twin: `tests/lane_change_harness.py` `Actor(reaction="idm")`. MOBIL's safety term models the new follower as exactly
 this driver; testing it against blind actors made every commit-past a rear-end.
+
+**Dense traffic (2026-11-16, T-TRAFFIC-DENSE-FOLLOWERS — L3d, two reactive followers):**
+- **First step:** an IDM actor's first `FixedUpdate` only takes the profile speed (`IdmAccel = 0`). Its leader's `CurrentSpeed` is 0 until the leader has stepped once; reading it
+  braked a follower-behind-an-actor one physics step at the IDM's interaction rate (−4.64 m/s² on L3d run 1). Player rebuilt 2026-11-16 10:33.
+- **Actor contact has no Unity event** (actors carry a trigger collider and no Rigidbody). The evidence of two actors touching is an actor-led
+  (`leader_kind == 1`) `leader_gap_m` at 0; the gate FAILs `chain_no_contact` below the IDM min gap (2.0 m), the lint WARNs at 0.
+- **Whose braking is it:** a reactive actor's hardest IDM accel is read BEFORE and AFTER the ego's first commit. After-commit past b = the ego forced it (gate FAIL
+  `follower_brakes_within_b`); before-commit past b = the scenario's placement (gate WARN `spawn_settled`). The lint splits the same WARN by `leader_kind`.
+- **What MOBIL sees:** the lane table holds the NEAREST actor ahead / behind per lane. A second follower is hidden behind the first for as long as the first is behind the ego,
+  and becomes the lane's follower the frame the first has passed — on L3d the return to lane 1 waits ≈ 8 s for it (`unsafe_follower` → `unsafe_leader` alongside → `no_incentive`).
+  The table is ground truth: unlimited range, no occlusion, no latency (T-SENSOR-REAR-CORNER-RADAR-MODEL).
+- **Known limitation — station quantised to the path sample spacing (1 m):** `GroundTruthReporter.FindClosestPointOnOval` returns the nearest pre-sampled point, so every
+  gap in the lane table, the reactive IDM and the lead metrics moves in 1 m steps (`leader_gap_m` 45.57 ⇄ 44.57; an actor alongside flips follower ⇄ leader frame to frame).
+  Per-frame actor accel carries ≈ 0.3–0.5 m/s² of it. Not fixed (T-TRAFFIC-STATION-QUANTISED-1M); quote follower decel numbers with that caveat.
 
 ## Regime transition — the crossfade partner is the live Stanley law (2026-11-11, T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE)
 

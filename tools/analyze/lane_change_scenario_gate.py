@@ -157,6 +157,9 @@ def gather(path: Path, scenario: Optional[str] = None) -> Dict[str, Any]:
             ra = f["vehicle/traffic_actor_reaction"][:n]; aa = f["vehicle/traffic_actor_idm_accel_mps2"][:n]
             sel = ra >= 0.5
             facts["reactive_min_accel_mps2"] = round(float(aa[sel].min()), 3) if sel.any() else None
+        # L3d (2026-11-16): the same quantity ATTRIBUTED — per reactive actor, before / after the ego's first commit, and the actor-behind-actor gap
+        first_commit = next((int(e["frame"]) for e in facts["events"] if e["kind"] == "commit"), None)
+        facts.update(reactive_actor_facts(f, n, first_commit))
         # the follower in the TARGET lane at each commit (the GT table, Phase 4) — the L5 return must be safe against the passed lead
         fol = f["vehicle/lane_traffic_follower_gap_m"][:n] if "vehicle/lane_traffic_follower_gap_m" in f else None
         for ev in facts["events"]:
@@ -185,6 +188,38 @@ def gather(path: Path, scenario: Optional[str] = None) -> Dict[str, Any]:
     facts["lint"] = {"fail": [x["id"] for x in rep["findings"] if x["severity"] == "FAIL"],
                      "warn": [x["id"] for x in rep["findings"] if x["severity"] == "WARN"]}
     return facts
+
+
+def reactive_actor_facts(f, n: int, first_commit_frame: Optional[int]) -> Dict[str, Any]:
+    """Per reactive (IDM) traffic actor: its hardest IDM accel BEFORE and AFTER the ego's first commit, and its smallest bumper gap to another ACTOR
+    (leader_kind 1). Before the commit the ego has done nothing an actor could react to — braking there is the scenario's spawn (an actor placed
+    below its IDM equilibrium); after it, the ego's doing or a chain reaction behind it. Unity raises no actor-to-actor contact event: an actor-led
+    gap of 0 is the only evidence. No commit = every frame is 'before'. Keys absent from the recording → empty list / None."""
+    out: Dict[str, Any] = {"reactive_actors": [], "reactive_min_accel_after_commit_mps2": None, "reactive_min_accel_before_commit_mps2": None,
+                           "reactive_min_actor_led_gap_m": None}
+    kr, ka, kk, kg = (f"vehicle/traffic_actor_{x}" for x in ("reaction", "idm_accel_mps2", "leader_kind", "leader_gap_m"))
+    if kr not in f or ka not in f:
+        return out
+    ra = np.asarray(f[kr][:n], dtype=float); aa = np.asarray(f[ka][:n], dtype=float)
+    kind = np.asarray(f[kk][:n], dtype=float) if kk in f else np.zeros_like(ra); gap = np.asarray(f[kg][:n], dtype=float) if kg in f else np.full_like(ra, -1.0)
+    k0 = len(ra) if first_commit_frame is None else int(first_commit_frame)
+    idx = np.arange(len(ra))
+    for j in range(ra.shape[1] if ra.ndim == 2 else 0):
+        sel = ra[:, j] >= 0.5
+        if not sel.any():
+            continue
+        b4, af = sel & (idx < k0), sel & (idx >= k0)
+        led = sel & (kind[:, j] > 0.5) & (kind[:, j] < 1.5) & (gap[:, j] >= 0.0)
+        out["reactive_actors"].append({"actor": j,
+                                       "min_accel_before_commit_mps2": round(float(aa[b4, j].min()), 3) + 0.0 if b4.any() else None,
+                                       "min_accel_after_commit_mps2": round(float(aa[af, j].min()), 3) + 0.0 if af.any() else None,
+                                       "actor_led_frames": int(led.sum()),
+                                       "min_actor_led_gap_m": round(float(gap[led, j].min()), 2) if led.any() else None})
+    for key, src in (("reactive_min_accel_after_commit_mps2", "min_accel_after_commit_mps2"), ("reactive_min_accel_before_commit_mps2", "min_accel_before_commit_mps2"),
+                     ("reactive_min_actor_led_gap_m", "min_actor_led_gap_m")):
+        vals = [a[src] for a in out["reactive_actors"] if a[src] is not None]
+        out[key] = min(vals) if vals else None
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -340,11 +375,35 @@ REACTIVE_DECEL_MAX_MPS2 = 3.0   # b of the actors' IDM (= acc.idm_comfortable_de
 def expect_l3c(F: Dict[str, Any]) -> List[Check]:
     """L3c — L3b with the follower UNCAPPED and reactive (IDM): the planner commits past, the follower holds back within b (T-TRAFFIC-REACTIVE-ACTORS)."""
     out = [c for c in expect_l3b(F) if c["name"] != "follower_gap_after_change"]
-    gap = F.get("min_follower_gap_after_commit_past_m"); amin = F.get("reactive_min_accel_mps2")
+    gap = F.get("min_follower_gap_after_commit_past_m")
+    # 2026-11-16 (L3d): the claim is "the EGO forced no emergency stop", so the quantity is the hardest IDM accel of ANY reactive actor AFTER the ego's
+    # first commit. The whole-run minimum (the 11-15 form; still the fallback for facts gathered without the split) also read an actor spawned below
+    # its IDM equilibrium — identical on L3c, whose one follower is on free road until the commit.
+    amin = F["reactive_min_accel_after_commit_mps2"] if "reactive_min_accel_after_commit_mps2" in F else F.get("reactive_min_accel_mps2")
+    spawn = F.get("reactive_min_accel_before_commit_mps2")
     out.append(_chk("follower_gap_after_change", gap is not None and gap >= L3C_MIN_FOLLOWER_GAP_M, "FAIL",
                     f"min follower gap in the ego's lane after the commit-past {gap} m (≥ {L3C_MIN_FOLLOWER_GAP_M})"))
     out.append(_chk("follower_brakes_within_b", amin is not None and amin >= -REACTIVE_DECEL_MAX_MPS2, "FAIL",
-                    f"reactive follower's hardest IDM accel {amin} m/s² (≥ −{REACTIVE_DECEL_MAX_MPS2}; None = no reactive actor recorded)"))
+                    f"reactive actors' hardest IDM accel after the ego's first commit {amin} m/s² (≥ −{REACTIVE_DECEL_MAX_MPS2}; None = no reactive actor recorded)"))
+    out.append(_chk("spawn_settled", spawn is None or spawn >= -REACTIVE_DECEL_MAX_MPS2, "WARN",
+                    f"reactive actors' hardest IDM accel BEFORE the first commit {spawn} m/s² (≥ −{REACTIVE_DECEL_MAX_MPS2}; below = an actor spawned under its IDM "
+                    "equilibrium — the SCENARIO's placement, not the ego's decision)"))
+    return out
+
+
+ACTOR_CONTACT_MIN_GAP_M = 2.0   # s0 of the actors' IDM (= acc.idm_min_gap_m): an actor inside its own standstill gap behind another actor has all but touched it
+
+
+def expect_l3d(F: Dict[str, Any]) -> List[Check]:
+    """L3d — L3c with a SECOND reactive follower behind the first (T-TRAFFIC-DENSE-FOLLOWERS). MOBIL's table holds the nearest follower per lane, so the
+    ego's FIRST decision is L3c's (the second follower enters the table once the first has passed: the return to lane 1 waits for it — `unsafe_follower`,
+    then `unsafe_leader` alongside, ≈ 8 s later than L3c on the 11-16 gate); what L3d adds is the CHAIN: the second follower followed the first (actor-behind-actor IDM, leader_kind 1) and never
+    closed inside s0 — Unity has no actor-to-actor contact event, the recorded leader gap is the evidence."""
+    out = expect_l3c(F)
+    acts = F.get("reactive_actors") or []; g = F.get("reactive_min_actor_led_gap_m")
+    out.append(_chk("chain_no_contact", len(acts) >= 2 and g is not None and g >= ACTOR_CONTACT_MIN_GAP_M, "FAIL",
+                    f"{len(acts)} reactive actors; smallest actor-behind-actor bumper gap {g} m (≥ {ACTOR_CONTACT_MIN_GAP_M}; None = no actor ever followed another — "
+                    "the chain this scenario exists for was not exercised)"))
     return out
 
 
@@ -353,11 +412,13 @@ EXPECTATIONS: Dict[str, Callable[[Dict[str, Any]], List[Check]]] = {
     "highway_3lane_l3_abort_accelerating_follower": expect_l3,
     "highway_3lane_l3b_late_follower_commit_past": expect_l3b,
     "highway_3lane_l3c_reactive_aggressive_follower": expect_l3c,
+    "highway_3lane_l3d_two_reactive_followers": expect_l3d,
     "highway_3lane_l4_stay_when_unsafe": expect_l4,
     "highway_3lane_l5_pass_and_return": expect_l5,
 }
 SHORT_ID = {"highway_3lane_l2_pass_slow_lead": "L2", "highway_3lane_l3_abort_accelerating_follower": "L3",
             "highway_3lane_l3b_late_follower_commit_past": "L3b", "highway_3lane_l3c_reactive_aggressive_follower": "L3c",
+            "highway_3lane_l3d_two_reactive_followers": "L3d",
             "highway_3lane_l4_stay_when_unsafe": "L4", "highway_3lane_l5_pass_and_return": "L5"}
 
 
@@ -388,6 +449,10 @@ def evaluate(F: Dict[str, Any]) -> Dict[str, Any]:
             "n_fail": len(fails), "n_warn": len(warns)}
 
 
+def _r(x, nd):
+    return None if x is None else round(float(x), nd)
+
+
 def format_text(F: Dict[str, Any], R: Dict[str, Any]) -> str:
     lines = [f"LANE-CHANGE SCENARIO GATE — {F['recording']}  ({F['scenario']}, {F.get('n_frames')} frames, {F.get('duration_s')} s"
              + (f", EXPERIMENT={F['experiment_arm']}" if F.get("experiment_arm") else "") + ")"]
@@ -396,8 +461,16 @@ def format_text(F: Dict[str, Any], R: Dict[str, Any]) -> str:
         if e["kind"] == "commit":
             lines.append(f"  commit @ {e['t_s']} s {e['from']} → {e['to']}: incentive {e['incentive_mps2']:+.2f}, margin {e['safety_margin_mps2']:+.2f}, "
                          f"min gap {e.get('min_gap_m')} m, target-lane follower gap {e.get('target_lane_follower_gap_m')} m")
+        elif e["kind"] == "commit_past":
+            lines.append(f"  commit-past @ {e['t_s']} s → lane {e['to']} continues (progress {_r(e.get('progress'), 3)}, planned abort clearance {_r(e.get('abort_clearance_m'), 2)} m)")
         else:
             lines.append(f"  ABORT  @ {e['t_s']} s → lane {e['to']} ({e['reason']}, margin {e['safety_margin_mps2']:+.2f})")
+    for a in F.get("reactive_actors") or []:
+        lines.append(f"  reactive actor {a['actor']}: hardest IDM accel before the first commit {a['min_accel_before_commit_mps2']}, after {a['min_accel_after_commit_mps2']} m/s²; "
+                     f"behind another actor on {a['actor_led_frames']} frames, min gap {a['min_actor_led_gap_m']} m")
+    ra = [a["min_accel_after_commit_mps2"] for a in (F.get("reactive_actors") or []) if a["min_accel_after_commit_mps2"] is not None]
+    if len(ra) >= 2 and ra[0] < -1e-6:
+        lines.append(f"  chain (report-only): last ÷ first reactive actor's hardest decel after the commit {ra[-1] / ra[0]:.2f} (< 1 = the braking decays down the chain)")
     for a in F["aborts"]:
         lines.append(f"  abort detail: progress {a.get('progress_at_abort')}, planned body clearance {a.get('planned_clearance_m')} m (turnaround {a.get('planned_turnaround_m')}), return path {a.get('abort_path_length_m')} m ending {a.get('abort_path_end_s')} s, "
                      f"excursion over the whole abort {a.get('excursion_m')} m, offset at +{ABORT_RETURN_WITHIN_S:.0f} s {a.get('offset_from_origin_at_return_s_m')} m")

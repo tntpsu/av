@@ -28,7 +28,8 @@ For each scenario, the YAML file's header (commented `# ...` lines at top) decla
 Parse the `Expected:` line and the `# base: tracks/<X>.yml` line from each scenario.
 
 **Lane-change scenarios (since 2026-11-14): L2 `highway_3lane_l2_pass_slow_lead`, L3 `_l3_abort_accelerating_follower`, L4 `_l4_stay_when_unsafe`,
-L5 `_l5_pass_and_return`.** They are ACC scenarios (acc_highway overlay, a slow lead) whose `Expected:` lines name BEHAVIOUR facts — which lane
+L5 `_l5_pass_and_return`; since 2026-11-15/16 also L3b `_l3b_late_follower_commit_past`, L3c `_l3c_reactive_aggressive_follower` and L3d
+`_l3d_two_reactive_followers`.** They are ACC scenarios (acc_highway overlay, a slow lead) whose `Expected:` lines name BEHAVIOUR facts — which lane
 changes happened, with which recorded reason, whether an abort was the planner's own safety decision, the car's lateral accel against its budget,
 LaneCompliance, the recording-contract lint. Their track_id is the YAML stem (distinct per scenario — no disambiguation needed). Their verdict is
 `python3 tools/analyze/lane_change_scenario_gate.py <recording>` (Step 4); nothing about them is counted by hand.

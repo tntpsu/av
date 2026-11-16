@@ -29,6 +29,9 @@ Look up the scenario in `.claude/docs/scenario_registry.md`. Accept fuzzy/natura
 | "l3", "abort", "accelerating follower" | `highway_3lane_l3_abort_accelerating_follower` |
 | "l4", "stay when unsafe" | `highway_3lane_l4_stay_when_unsafe` |
 | "l5", "pass and return", "keep right" | `highway_3lane_l5_pass_and_return` |
+| "l3b", "late follower", "commit past" | `highway_3lane_l3b_late_follower_commit_past` |
+| "l3c", "reactive follower" | `highway_3lane_l3c_reactive_aggressive_follower` |
+| "l3d", "two followers" | `highway_3lane_l3d_two_reactive_followers` |
 | "all acc highway", "acc highway suite" | suite: `acc_highway` |
 | "all acc", "full acc suite" | suite: `acc_all` |
 | "standard tracks", "regression" | suite: `standard` |

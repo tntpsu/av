@@ -218,3 +218,39 @@ class TestL3cReactive:
 
     def test_the_l3c_gap_bar_is_ten_metres(self):
         assert "follower_gap_after_change" in _failed(G.evaluate(self._f(min_follower_gap_after_commit_past_m=7.0)))
+
+
+class TestL3dTwoFollowers:
+    """L3c's table + the chain: no actor-to-actor contact, and a road user's braking is charged to the ego only AFTER its first commit."""
+    SID = "highway_3lane_l3d_two_reactive_followers"
+
+    def _f(self, **over):
+        base = dict(commit_past=[{"t_s": 38.3, "progress": 0.56, "clearance_m": -1.2}], min_follower_gap_after_commit_past_m=25.0, reactive_min_accel_mps2=-1.96,
+                    reactive_actors=[{"actor": 1, "min_accel_before_commit_mps2": 0.0, "min_accel_after_commit_mps2": -0.8, "actor_led_frames": 0, "min_actor_led_gap_m": None},
+                                     {"actor": 2, "min_accel_before_commit_mps2": -1.96, "min_accel_after_commit_mps2": -0.4, "actor_led_frames": 1800, "min_actor_led_gap_m": 24.4}],
+                    reactive_min_accel_after_commit_mps2=-0.8, reactive_min_accel_before_commit_mps2=-1.96, reactive_min_actor_led_gap_m=24.4,
+                    config={"enabled": True, "min_dwell_s": 5.0, "abort_progress_max": 0.5, "abort_tracking_margin_m": 0.15})
+        base.update(over)
+        return _facts(self.SID, **base)
+
+    def test_two_followers_pass(self):
+        R = G.evaluate(self._f())
+        assert R["verdict"] == "PASS" and "L3d" in R["note"]
+
+    def test_actors_closer_than_s0_fail(self):
+        assert "chain_no_contact" in _failed(G.evaluate(self._f(reactive_min_actor_led_gap_m=1.2)))
+
+    def test_no_actor_led_actor_fails(self):
+        """One reactive actor, or two that never followed each other: the scenario did not run — never a silent PASS."""
+        assert "chain_no_contact" in _failed(G.evaluate(self._f(reactive_min_actor_led_gap_m=None)))
+        assert "chain_no_contact" in _failed(G.evaluate(self._f(reactive_actors=[{"actor": 1, "min_accel_before_commit_mps2": 0.0, "min_accel_after_commit_mps2": -0.8,
+                                                                                    "actor_led_frames": 0, "min_actor_led_gap_m": None}])))
+
+    def test_a_spawn_transient_past_b_is_a_warn_not_the_egos_fail(self):
+        R = G.evaluate(self._f(reactive_min_accel_before_commit_mps2=-5.2, reactive_min_accel_mps2=-5.2))
+        assert R["verdict"] == "WARN" and not _failed(R)
+        assert [c["name"] for c in R["checks"] if not c["ok"]] == ["spawn_settled"]
+
+    def test_a_hard_brake_after_the_commit_fails(self):
+        assert "follower_brakes_within_b" in _failed(G.evaluate(self._f(reactive_min_accel_after_commit_mps2=-3.4)))
+

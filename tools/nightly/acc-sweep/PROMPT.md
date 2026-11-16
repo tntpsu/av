@@ -352,7 +352,12 @@ Four scenarios joined `tracks/scenarios/` on 2026-11-14 (T-CAP-MULTILANE-HIGHWAY
 follower accelerates, L4 stay when a follower makes the change unsafe, L5 pass and return right (keep-right bias). They run on
 `config/acc_highway.yaml` like H2–H11 and their track_id is the YAML stem (`highway_3lane_l4_stay_when_unsafe` …) — one per scenario, so
 `latest_per_track()` attributes them exactly. **L3b (2026-11-15, `highway_3lane_l3b_late_follower_commit_past`)** is L3 with the follower
-reacting 2.0 s late (capped at 16 m/s): the planner must COMMIT PAST the point of no return, not abort; its row id is `L3b`. The contract:
+reacting 2.0 s late (capped at 16 m/s): the planner must COMMIT PAST the point of no return, not abort; its row id is `L3b`. **L3c (2026-11-16,
+`highway_3lane_l3c_reactive_aggressive_follower`)** is L3b uncapped with a REACTIVE follower (`reaction: idm`); **L3d (2026-11-16,
+`highway_3lane_l3d_two_reactive_followers`)** adds a second reactive follower behind the first — row ids `L3c` / `L3d`. On these two the tool also
+bounds every reactive actor's hardest IDM deceleration AFTER the ego's first commit (`follower_brakes_within_b` — the ego's doing) and, separately,
+BEFORE it (`spawn_settled`, WARN — the scenario's placement, never an ego regression); L3d adds `chain_no_contact` (two actors closer than the IDM
+min gap: Unity raises no actor-to-actor contact event, the recorded actor-led gap is the only evidence). The contract:
 
 1. **Verdict = `python3 tools/analyze/lane_change_scenario_gate.py <recording>`** (exit 0 PASS / 1 WARN / 2 FAIL). Copy its `VERDICT:` and
    put its `note:` line in the note column; the Score column stays `n/a` (single token — the email renderer's row regex; its id regex accepts `L`).

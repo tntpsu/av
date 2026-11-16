@@ -29,6 +29,9 @@ Parse $ARGUMENTS using the alias table in `.claude/docs/scenario_registry.md`. A
 | "l3", "abort", "accelerating follower" | `highway_3lane_l3_abort_accelerating_follower` |
 | "l4", "stay when unsafe" | `highway_3lane_l4_stay_when_unsafe` |
 | "l5", "pass and return", "keep right" | `highway_3lane_l5_pass_and_return` |
+| "l3b", "late follower", "commit past" | `highway_3lane_l3b_late_follower_commit_past` |
+| "l3c", "reactive follower" | `highway_3lane_l3c_reactive_aggressive_follower` |
+| "l3d", "two followers" | `highway_3lane_l3d_two_reactive_followers` |
 
 **Config override:** If user says "with <config>" or "using <config>", use that config overlay instead of the registry default.
 

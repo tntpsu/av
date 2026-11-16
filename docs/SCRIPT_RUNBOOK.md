@@ -367,7 +367,14 @@ These scripts replay recordings offline and do not require Unity runtime interac
   first_change_succeeds, follower_gap_after_change (≥ 5 m, `vehicle/lane_traffic_follower_gap_m` in the PHYSICAL lane; lane count from `ground_truth/lane_count`,
   the table is padded to 4 columns). `tools/nightly/report_render.py` row ids accept a `b` suffix (`L3b`).
   **L3c (2026-11-16, T-TRAFFIC-REACTIVE-ACTORS):** `highway_3lane_l3c_reactive_aggressive_follower` — L3b's checks with the follower gap bar at 10 m plus
-  `follower_brakes_within_b` (the reactive follower's hardest `vehicle/traffic_actor_idm_accel_mps2` ≥ −3.0, `REACTIVE_DECEL_MAX_MPS2`); renderer ids accept `b`/`c`.
+  `follower_brakes_within_b` (the reactive follower's hardest `vehicle/traffic_actor_idm_accel_mps2` ≥ −3.0, `REACTIVE_DECEL_MAX_MPS2`); renderer ids accept `b`/`c`/`d`.
+  **L3d (2026-11-16, T-TRAFFIC-DENSE-FOLLOWERS):** `highway_3lane_l3d_two_reactive_followers` — L3c's table plus `chain_no_contact` (FAIL when two actors
+  come closer than `ACTOR_CONTACT_MIN_GAP_M` 2.0 = the IDM min gap, or no actor ever followed an actor; Unity raises no actor-to-actor contact event, so
+  `vehicle/traffic_actor_leader_gap_m` on `leader_kind == 1` frames is the evidence). **Attribution (both L3c and L3d):** `reactive_actor_facts` splits each
+  reactive actor's hardest IDM accel at the ego's first `commit` — `follower_brakes_within_b` reads the AFTER-commit value of every actor (the ego's doing),
+  `spawn_settled` (WARN) the BEFORE-commit value (an actor spawned under its IDM equilibrium is the scenario's placement). The un-windowed minimum the L3c
+  check read until then would have charged a second follower's spawn transient to the ego. The text report prints one line per reactive actor, a
+  `chain` line (deeper ÷ nearer follower, report-only) and commit-past decisions as `commit-past @ …` (they used to print as ABORT lines).
   Tests `tests/test_lane_change_scenario_gate.py` (pure `evaluate()` on synthetic facts + the picker + one real recording when present). Found on its
   first run: the L3 abort swung the car 1.03 m toward the aborted lane (T-LANE-CHANGE-ABORT-PATH-SIZING) and lint `lmpc_heading_source`'s slip rule was
   stale under `course_yaw_lead`. Email renderer `tools/nightly/report_render.py` accepts `L\d` ids; playbooks `.claude/commands/acc-sweep.md`,
@@ -466,7 +473,10 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   `trajectory.perception_confidence_speed_scaling` joined `ARM_KEYS`.
 - **Traffic actor reaction (2026-11-16, T-TRAFFIC-REACTIVE-ACTORS):** `invariant_lint.check_traffic_actor_reaction` — on `vehicle/traffic_actor_*` (per actor,
   padded to 4): FAIL when a scripted actor's speed leaves its profile (|v − v0| > 0.001) or a reactive (IDM) actor runs > 0.1 m/s above its desired speed on
-  free road / outside the IDM clamp; WARN when a reactive actor braked harder than b (3.0 — the ego forced a hard brake on a road user); SKIP before the
+  free road / outside the IDM clamp; WARN when a reactive actor braked harder than b (3.0) — attributed by `leader_kind` since L3d (2026-11-16): behind the EGO = the ego forced a hard
+  brake on a road user, behind another ACTOR = a spawn below equilibrium or a chain reaction (the gate's before/after-commit split says which), no leader =
+  its desired speed dropped under it; WARN when an actor-behind-actor bumper gap reaches 0 (two actors touched); values `idm_min_accel_{ego,actor}_led_mps2`,
+  `idm_actor_led_frames`, `idm_min_actor_led_gap_m`; SKIP before the
   2026-11-16 player. The recording carries no per-actor `a` or actor-leader speed, so the IDM is not replayed exactly — `tests/test_traffic_reactive_actors.py`
   pins the C# formula and parameters to `idm_acceleration` and the base acc block instead.
 - **Run:** `python3 tools/analyze/lint_recording_invariants.py --latest` · `python3 tools/analyze/lint_recording_invariants.py <rec> --json`

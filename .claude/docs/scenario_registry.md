@@ -4,6 +4,8 @@ Single source of truth mapping a scenario name to its **track YAML**, **config o
 **duration**. `/run`, `/e2e`, and `/diagnose` resolve `$ARGUMENTS` through this file. The nightly
 `/acc-sweep` Step 2.5 re-seed (`/e2e tracks/scenarios/<name>.yml`) also depends on it.
 
+**Since 2026-11-15 (T-ACC-SCENARIO-OVERLAY-DROP) every scenario YAML ALSO names its overlay in a `# config:` header that `start_av_stack.sh` applies when no `--config` is given, and lint `scenario_config_overlay` FAILs a run without it — keep this table and the header in agreement (`tests/test_scenario_config_overlay.py`).**
+
 **Why this file exists (2026-10-12, T-ACC-H8-OVERLAY-DROP).** It was missing for months; `/e2e` fell
 back to "convention" and on Night-61 launched the fresh H8 and G1 re-seeds with **no `--config` overlay**.
 H8 then ran at the base 12 m/s target instead of its scenario 15 m/s, could not close on a lead that
@@ -17,6 +19,9 @@ its ACC overlay.** Verify after any re-seed: the recording's merged config must 
 ---
 
 ## Launch command
+
+**Lane-change scenarios (L2–L5, highway_3lane):** the verdict is `python3 tools/analyze/lane_change_scenario_gate.py <recording>` (2026-11-14) — not
+the ACC cards; see `.claude/commands/acc-sweep.md`. Their `track_id` is the YAML stem, one per scenario.
 
 ```bash
 ./start_av_stack.sh --skip-unity-build-if-clean \
@@ -51,7 +56,13 @@ its ACC overlay.** Verify after any re-seed: the recording's merged config must 
 | `highway_h11_freeflow_mild_curve` | h11, freeflow | `tracks/scenarios/highway_h11_freeflow_mild_curve.yml` | `config/acc_highway.yaml` | 90 | lateral-only, no lead in range |
 | `hill_g1_grade_following` | g1, grade following | `tracks/scenarios/hill_g1_grade_following.yml` | `config/acc_hill_highway.yaml` | 90 | lead 5.5 up/down grade |
 | `hill_g2_stop_on_grade` | g2, stop on grade | `tracks/scenarios/hill_g2_stop_on_grade.yml` | `config/acc_hill_highway.yaml` | 90 | lead 10→stop on grade |
-| `highway_3lane_l2_pass_slow_lead` | l2, pass slow lead, lane change | `tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml` | `config/acc_highway.yaml` (+ `config/exp_ab_lane_change_on.yaml` while the behaviour is kill-switched — merge, never two `--config`) | 90 | ego 15 / lead 10 in the ego lane of three; MOBIL changes 2 → 1 and passes (T-CAP-MULTILANE-HIGHWAY Phase 3) |
+| `highway_3lane_l2_pass_slow_lead` | l2, pass slow lead, lane change | `tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml` | `config/acc_highway.yaml` (+ `config/exp_ab_lane_change_on.yaml` while the behaviour is kill-switched — merge, never two `--config`; 2026-11-13 gate arm `config/exp_ab_slip_curvature_reference.yaml` = lane change ON + `mpc_heading_slip_curvature_source: reference`) | 90 | ego 15 / lead 10 in the ego lane of three; MOBIL changes 2 → 1 and passes (T-CAP-MULTILANE-HIGHWAY Phase 3) **PROMOTED 2026-11-13 12:30** (lane change ON in the base; path sized for the car's budget, ρ 0.47: 5.58 s, accel p95 0.82–0.95). |
+| `highway_3lane_l4_stay_when_unsafe` | l4, stay when unsafe, lane change in traffic | `tracks/scenarios/highway_3lane_l4_stay_when_unsafe.yml` | `config/acc_highway.yaml` | 90 | L2 + a 10 m/s lane-1 actor that ends ≈ 15 m behind the ego: MOBIL's safety term must hold lane 2 (0 changes, `unsafe_follower`) — Phase 4, 2026-11-14 |
+| `highway_3lane_l3_abort_accelerating_follower` | l3, abort, lane change in traffic | `tracks/scenarios/highway_3lane_l3_abort_accelerating_follower.yml` | `config/acc_highway.yaml` | 90 | L2 + a lane-1 follower safe at the commit that accelerates 8 m/s² from 18.6 s: one commit, one `aborted_follower` before progress 0.5 — Phase 4 |
+| `highway_3lane_l5_pass_and_return` | l5, pass and return, keep-right | `tracks/scenarios/highway_3lane_l5_pass_and_return.yml` | `config/acc_highway.yaml` | 90 | L2's layout with the keep-right bias: 2 → 1 then 1 → 2, both success — Phase 4 |
+| `highway_3lane_l3b_late_follower_commit_past` | l3b, late follower, commit past | `tracks/scenarios/highway_3lane_l3b_late_follower_commit_past.yml` | `config/acc_highway.yaml` | 90 | L3 with the follower reacting 2.0 s late (cap 16 m/s): the planner must commit past the point of no return, not abort — 2026-11-15 |
+| `highway_3lane_l3c_reactive_aggressive_follower` | l3c, reactive follower | `tracks/scenarios/highway_3lane_l3c_reactive_aggressive_follower.yml` | `config/acc_highway.yaml` | 90 | L3b with the follower uncapped (v0 25) and REACTIVE (`reaction: idm`): commit past, the follower holds back within b — 2026-11-15 |
+| `highway_3lane_l3d_two_reactive_followers` | l3d, two followers | `tracks/scenarios/highway_3lane_l3d_two_reactive_followers.yml` | `config/acc_highway.yaml` | 90 | L3c + a SECOND reactive follower behind the first (layout +40 m): same ego decision, actor-behind-actor following without contact, braking attributed to the ego only after its commit — 2026-11-16 |
 
 `config/acc_highway.yaml` sets `control.longitudinal.target_speed: 15.0`; `config/acc_autobahn.yaml`
 and `config/acc_hill_highway.yaml` set their own. The overlays are the minimal 2026-10-09 form (ACC block

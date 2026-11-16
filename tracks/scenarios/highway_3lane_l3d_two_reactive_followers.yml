@@ -1,0 +1,109 @@
+# L3d — Two reactive followers in the target lane (highway_3lane, T-TRAFFIC-DENSE-FOLLOWERS, 2026-11-16)
+# L3c (the uncapped reactive follower F1 that reacts 2.0 s after the ego's commit; the ego commits past) plus a SECOND `reaction: idm` actor F2 behind F1 in
+# lane 1. Unity's lane table holds the nearest follower per lane, so F2 is invisible to the ego's FIRST decision, which is L3c's (harness: same commit and
+# commit-past frame with and without F2; Unity 11-16: progress 0.560–0.580 vs the same-night L3c 0.561 / 0.587). F2 enters MOBIL's view once F1 has passed:
+# the return to lane 1 is refused while F2 is behind (`unsafe_follower`), alongside (`unsafe_leader`, gap 0) and just ahead (`no_incentive`) and commits
+# ≈ 8 s later than L3c's (69.1–69.5 s vs 61.1–61.6). It verifies (1) actor-behind-actor IDM following in Unity (leader kind 1), (2) that the gate and the
+# lint ATTRIBUTE a road user's braking: to the ego only after its first commit, to the scenario's spawn before it, and (3) the safety term on a REACTIVE
+# second follower at the return.
+# Layout = L3c translated +40 m (ego 50, F1 51, lead 160): the first change runs ≈ 453 → 533 m and must END before the R500 arc at 550 m — compare with an
+# L3c control in progress and time, never in station.
+# Expected:
+# - the first change: `committed_past_abort_point` (no abort), the change succeeds; commit-past progress within 0.03 of the same-night L3c control
+# - every reactive actor's hardest IDM accel AFTER the ego's first commit ≥ −3.0 m/s² (b: no emergency stop forced on a road user, down the chain)
+# - no actor-to-actor contact: F2's bumper gap to F1 (vehicle/traffic_actor_leader_gap_m, leader kind 1) ≥ 2.0 m (s0) on every frame
+# - F2's spawn transient BEFORE the commit within b (analytic −1.94 m/s²); past b = gate WARN `spawn_settled` (the scenario's fault, not the ego's)
+# - four changes succeed (2→1, 1→0, 0→1, 1→2); the third waits for F2 (`unsafe_follower` ≈ 380–410 frames in the run; L3c ≈ 90)
+# - measured 2026-11-16 (×6 on the rebuilt player, 4 asleep + 2 awake): F1 after-commit −0.75…−0.81, F2 −0.59…−0.65 (F2 ÷ F1 0.76–0.85), F1–F2 min gap 23.57 m
+# - the follower F1 stays ≥ 10 m behind in the ego's lane; lint traffic_actor_reaction PASS; LaneCompliance ≥ 95; 0 collisions; TTC ≥ 2 s
+# Verdict: python3 tools/analyze/lane_change_scenario_gate.py <recording>  (exit 0 PASS / 1 WARN / 2 FAIL)
+# Launch: ./start_av_stack.sh --skip-unity-build-if-clean --track-yaml tracks/scenarios/highway_3lane_l3d_two_reactive_followers.yml --duration 90
+# config: config/acc_highway.yaml
+name: highway_3lane
+road_width: 10.8
+lanes: 3
+lane_width_m: 3.6
+ego_lane: 2
+lane_change_permitted: true
+lane_line_width: 0.2
+sample_spacing: 1.0
+loop: true
+start_distance: 50.0   # L3c's layout translated +40 m: F2 needs 50 m of road behind F1 and the track does not close (no wrapped stations)
+speed_limit_mph: 65.0
+segments:
+  - type: straight
+    length: 550
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: right
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 550
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+  - type: straight
+    length: 400
+    speed_limit_mph: 65.0
+  - type: arc
+    radius: 500
+    angle_deg: 90
+    direction: left
+    speed_limit_mph: 65.0
+
+lead_vehicle:
+  enabled: true
+  start_distance_m: 160.0   # 110 m ahead of the ego's spawn (as L3c) — far enough that the ego reaches cruise (15 m/s) before the IDM interaction with the 10 m/s lead grows — the first gate run (30 m)
+                            # committed at 9.3 s, inside the LaneCompliance scorer's 10 s start-up exclusion; at 120 m MOBIL decides at ~16–18 s while closing at 5 m/s
+  lane: 2            # the ego's lane (right lane of three); lanes 0 / 1 are free
+  speed_profile:
+    type: constant
+    speed_mps: 10.0
+traffic_actors:
+  - start_distance_m: 51.0   # F1 — lane 1, 1 m ahead of the ego's spawn (as L3c); at 10 m/s it is ≈ 46 m behind the ego when MOBIL commits the pass (t ≈ 35.5 s)
+    lane: 1
+    reaction: idm            # car-follows with the production IDM (T 1.5, s0 2, b 3, a = its 8 m/s²); the profile below is its DESIRED speed
+    speed_profile:
+      type: accel_on_ego_commit   # triggered by the planner's target lane switching to lane 1 (control/target_lane_index), + accel_delay_s
+      speed_mps: 10.0
+      accel_delay_s: 2.0        # reacts 2.0 s after the commit, past the point of no return (as L3b)
+      accel_mps2: 8.0
+      accel_to_speed_mps: 25.0  # UNCAPPED — an aggressive driver whose desired speed jumps to 25 m/s (as L3c)
+  - start_distance_m: 1.0    # F2 — lane 1, 50 m of station (45.6 m bumper) behind F1. It follows F1 (leader kind 1), never the ego: the lane table
+                             # holds the NEAREST follower per lane, so MOBIL does not see it
+    lane: 1
+    reaction: idm
+    speed_profile:
+      type: accel_on_ego_commit
+      speed_mps: 12.0           # pre-commit DESIRED speed: gives F2 an IDM equilibrium behind the 10 m/s F1 — 17 / sqrt(1 − (10/12)^4) = 23.6 m bumper.
+                                # An IDM actor spawns AT its profile speed, so F2 closes at 2 m/s from 45.6 m: first-frame accel
+                                # 8·(−(22.45/45.6)²) = −1.94 m/s² (within b; at 25 m it is −6.5)
+      accel_delay_s: 2.0
+      accel_mps2: 8.0
+      accel_to_speed_mps: 25.0

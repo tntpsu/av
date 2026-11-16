@@ -80,6 +80,14 @@ class Actor:
     idm_max_accel_mps2: float = -1.0   # < 0 = the profile's accel when it accelerates, else the ACC block's
     v: float = float("nan")            # an IDM actor's speed state
     min_idm_accel: float = 0.0
+    # 2026-11-16 (L3d): what Unity records per actor (vehicle/traffic_actor_*) + the attribution split the gate reads — a reactive actor's hardest IDM
+    # accel BEFORE the ego's first commit is the scenario's spawn, AFTER it the ego's doing or a chain reaction behind it
+    last_idm_accel: float = 0.0
+    leader_gap: float = -1.0                  # bumper gap to the leader, −1 = free road
+    leader_kind: int = 0                      # 0 free road / 1 another actor / 2 the ego
+    min_idm_accel_before_commit: float = 0.0
+    min_idm_accel_after_commit: float = 0.0
+    min_actor_led_gap: float = float("inf")
 
 
 @dataclass
@@ -173,6 +181,12 @@ class LaneChangeTrace:
                                                                                        "mpc": dict(self.mpc_snapshot)},
                     "track": {"lanes": N, "lane_width_m": w, "ego_lane": self.origin_lane, "lane_change_permitted": self.permitted}}
             f.create_dataset("meta/runtime_config_json", (1,), dtype=h5py.string_dtype(), data=[json.dumps(snap)])
+            rows = getattr(self, "actor_rows", None)
+            if rows and rows[0]:                                         # Unity's per-actor block: (n, 4) columns, −1 = no actor in the slot
+                arr = np.full((n, TRAFFIC_ACTOR_SLOTS, 6), -1.0, dtype=np.float32)
+                arr[:, :min(len(rows[0]), TRAFFIC_ACTOR_SLOTS), :] = np.asarray(rows, dtype=np.float32)[:n, :TRAFFIC_ACTOR_SLOTS, :]
+                for k, name in enumerate(("reaction", "speed_mps", "desired_speed_mps", "idm_accel_mps2", "leader_gap_m", "leader_kind")):
+                    f.create_dataset(f"vehicle/traffic_actor_{name}", data=arr[:, :, k])
         return path
 
 
@@ -192,6 +206,7 @@ def _harness_cfg(overlay: str = "config/acc_highway.yaml", behavior_overrides: O
 
 EGO_HALF_WIDTH_HARNESS_M = 0.95   # safety.car_width / 2 — the ego leads an actor once its BODY overlaps the actor's lane (Unity AVBridge.UpdateReactiveTrafficLeaders)
 ACTOR_LENGTH_M = 4.5
+TRAFFIC_ACTOR_SLOTS = 4           # the recorder's per-actor column count (vehicle/traffic_actor_*)
 # A reactive actor's IDM = the BASE config's acc IDM block (T, s0, b; a = the profile's accel or 2.0) — the same defaults as Unity's LeadVehicleConfig
 # (TrackConfig.cs); tests/test_traffic_reactive_actors.py pins harness == base YAML == C#.
 from types import SimpleNamespace as _NS
@@ -206,19 +221,22 @@ def _actor_idm_step(a: "Actor", actors, t: float, dt: float, v_ego: float, rfo_e
     v0 = max(a.profile.speed_at(t), 0.1)
     if not math.isfinite(a.v):
         a.v = a.profile.speed_at(0.0)
-    gap, dv = 1e9, 0.0
+    gap, dv, kind = 1e9, 0.0, 0
     if a.station < 0.0 and abs(rfo_ego - lane_center_offset(a.lane, lanes, lane_width_m)) < 0.5 * lane_width_m + EGO_HALF_WIDTH_HARNESS_M:
-        gap, dv = -a.station, a.v - v_ego
+        gap, dv, kind = -a.station, a.v - v_ego, 2
     for o in actors:
         if o is a or o.lane != a.lane or o.station <= a.station:
             continue
         g = o.station - a.station - ACTOR_LENGTH_M
         if g < gap:
-            gap, dv = g, a.v - (o.v if o.reaction == "idm" else o.profile.speed_at(t))
+            gap, dv, kind = g, a.v - (o.v if o.reaction == "idm" else o.profile.speed_at(t)), 1
     a_max = a.idm_max_accel_mps2 if a.idm_max_accel_mps2 > 0 else (a.profile.accel if a.profile.accel > 0 else acc_idm.max_accel_mps2)
     p = SimpleNamespace(max_accel_mps2=a_max, comfortable_decel_mps2=acc_idm.comfortable_decel_mps2, min_gap_m=acc_idm.min_gap_m, time_headway_s=acc_idm.time_headway_s)
     acc_a = idm_acceleration(p, a.v, v0, gap, dv)
     a.min_idm_accel = min(a.min_idm_accel, acc_a)
+    a.last_idm_accel = acc_a; a.leader_kind = kind; a.leader_gap = max(0.0, gap) if kind else -1.0
+    if kind == 1:
+        a.min_actor_led_gap = min(a.min_actor_led_gap, a.leader_gap)
     return max(0.0, a.v + acc_a * dt)
 
 
@@ -259,7 +277,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
                             behavior_cfg={k: v for k, v in cfg["behavior"]["lane_change"].items()}, budget_g=planner.cfg.lateral_accel_budget_g,
                             mpc_snapshot={k: cfg["trajectory"]["mpc"].get(k) for k in ("mpc_heading_error_source", "mpc_heading_slip_filter_tau_s", "mpc_heading_slip_steady_model",
                                                                                     "mpc_heading_slip_steady_a_m", "mpc_heading_slip_steady_b_s2", "mpc_heading_slip_curvature_source")})
-    trace.actors = actors
+    trace.actors = actors; trace.actor_rows = []; first_commit_seen = False
     acc_idm = ACTOR_IDM                                                  # reactive actors: the BASE acc IDM block (a background driver, not the ego's overlay)
     c_origin = lane_center_offset(origin_lane, lanes, lane_width_m)
     target = origin_lane; path: Optional[LaneChangePath] = None; scripted_done = False
@@ -273,7 +291,10 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         # ── actors and the traffic view (exact gaps) ─────────────────────────────────────────────────────────────
         traffic = LaneTraffic()
         for a in actors:
-            traffic.add(a.lane, a.station, a.profile.speed_at(t))
+            # 2026-11-16: an IDM actor's ACTUAL speed — Unity's lane table reports `TrackWaypointFollower.CurrentSpeed`. The profile (its DESIRED speed)
+            # made a reactive follower look exactly like a scripted one to MOBIL (commit-past at the same frame, progress 0.323 at accel 8); with the
+            # actual speed it is 0.8 s / +0.10 later (0.423) — Unity's L3b → L3c moved +1.3 s / +0.13 (0.42 → 0.555–0.572).
+            traffic.add(a.lane, a.station, a.v if (a.reaction == "idm" and math.isfinite(a.v)) else a.profile.speed_at(t))
         state, ref = plant_lat.observe()
         d_origin = float(ref["gt_cross_track_road_frame_at_car_m"])          # car offset vs the ORIGIN lane centre, +right
         rfo = c_origin + d_origin
@@ -374,13 +395,22 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         plant_lat.speed = v
         plant_lat.step(cmd, dt)
         v_next = plant_lon.step(v, throttle, brake, 0.0, dt)
+        first_commit_seen = first_commit_seen or (decision is not None and decision.reason == "committed")
+        row = []
         for a in actors:
             a.prev_station = a.station
             if a.reaction == "idm":
                 a.v = _actor_idm_step(a, actors, t, dt, v, rfo, lanes, lane_width_m, acc_idm)
+                if first_commit_seen:
+                    a.min_idm_accel_after_commit = min(a.min_idm_accel_after_commit, a.last_idm_accel)
+                else:
+                    a.min_idm_accel_before_commit = min(a.min_idm_accel_before_commit, a.last_idm_accel)
                 a.station += (a.v - 0.5 * (v + v_next)) * dt
+                row.append((1.0, a.v, a.profile.speed_at(t), a.last_idm_accel, a.leader_gap, float(a.leader_kind)))
             else:
                 a.station += (a.profile.speed_at(t) - 0.5 * (v + v_next)) * dt
+                row.append((0.0, a.profile.speed_at(t), a.profile.speed_at(t), 0.0, -1.0, 0.0))
+        trace.actor_rows.append(row)
         u += 0.5 * (v + v_next) * dt
         v = v_next; t += dt
     return trace
@@ -406,6 +436,20 @@ def run_l3_abort(lead_speed: float = 10.0, gap0: float = 40.0, follower_gap: flo
     return run_scenario(actors=[Actor(2, gap0, ActorProfile(lead_speed)),
                                 Actor(1, follower_gap, ActorProfile(follower_speed, accel_at_s=follower_accel_at_s, accel=follower_accel, v_end=follower_v_end), reaction=follower_reaction)],
                         origin_lane=2, duration_s=kw.pop("duration_s", 36.0), **kw)
+
+
+def run_l3d_two_followers(lead_speed: float = 10.0, gap0: float = 40.0, f1_gap: float = -35.0, f2_bumper_gap_m: float = 45.6, f2_speed: float = 12.0,
+                          react_at_s: float = 33.0, follower_accel: float = 8.0, follower_v_end: float = 25.0, second_follower: bool = True, **kw) -> LaneChangeTrace:
+    """L3d (2026-11-16): L3c with a SECOND reactive follower behind the first in the target lane. F2's desired speed (12) gives it an IDM equilibrium
+    behind the 10 m/s F1 (17 / sqrt(1 − (10/12)^4) = 23.6 m bumper); it spawns `f2_bumper_gap_m` behind F1 and settles before the commit (the planner
+    starts at 30 s; commit ≈ 31 s, both followers react 2 s later — Unity's `accel_on_ego_commit`). MOBIL's table holds the NEAREST follower per lane, so
+    F2 never enters the ego's FIRST decision (in Unity it delays the RETURN to lane 1 by ≈ 8 s once F1 has passed — outside this run's window); what L3d
+    measures here is the chain behind F1. `second_follower=False` = the one-follower twin on the same clock."""
+    prof = lambda v0: ActorProfile(v0, accel_at_s=react_at_s, accel=follower_accel, v_end=follower_v_end)
+    actors = [Actor(2, gap0, ActorProfile(lead_speed)), Actor(1, f1_gap, prof(lead_speed), reaction="idm")]
+    if second_follower:
+        actors.append(Actor(1, f1_gap - ACTOR_LENGTH_M - f2_bumper_gap_m, prof(f2_speed), reaction="idm"))
+    return run_scenario(actors=actors, origin_lane=2, planner_start_s=kw.pop("planner_start_s", 30.0), duration_s=kw.pop("duration_s", 62.0), **kw)
 
 
 def run_l4_stay_when_unsafe(lead_speed: float = 10.0, gap0: float = 40.0, follower_gap: float = -5.0, follower_speed: float = 10.0, **kw) -> LaneChangeTrace:
