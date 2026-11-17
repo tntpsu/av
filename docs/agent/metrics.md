@@ -1,6 +1,6 @@
 # Metrics — What We Measure, Why, and What's Missing
 
-**Last updated:** 2026-08-15
+**Last updated:** 2026-11-17 09:00 (§3c Perception stability on the perception − GT residual; §3 history row; §1 Perception row.) Previous: 2026-08-15
 **Companion docs:** `docs/agent/performance.md` (cadence/latency), `docs/ODD.md` (operating envelope)
 
 This is the reasoning layer behind `tools/scoring_registry.py`. The registry
@@ -17,7 +17,7 @@ Overall score = weighted sum of six layers, then limited by a **continuous** cri
 | Safety | 27.1% | Did we avoid harm? | Out-of-lane events, emergency stops, collisions |
 | Trajectory | 25.4% | Did we follow the path? | Lateral Error RMSE (curv-adj), Lateral P95 |
 | Control | 13.5% | Was actuation clean? | Steering jerk, oscillation growth (demeaned at-car envelope on a stationary operating point, 2026-11-09 — see §3b) |
-| Perception | 11.9% | Did we see correctly? | Lane detection, stale data, instability, jitter |
+| Perception | 11.9% | Did we see correctly? | Lane detection, stale data, instability (variance of the perception − GT lane-line residual, 2026-11-17 — see §3c), jitter |
 | LongitudinalComfort | 6.8% | Was speed control smooth? | Accel P95, jerk P95 |
 | SignalIntegrity | 7.4% | Were signals trustworthy? | Heading suppression, reference jitter |
 | SpeedCompliance | 8.0% | Did we use the road we were given? | median v/allowed < 0.85, time under 0.70 (2026-10-11; absent on ACC runs → six-layer weights) |
@@ -66,6 +66,7 @@ error is recognisable, not just the instances.
 | `oscillation_rms_growth_slope_mps` | Read `control/mpc_e_lat` (the LOOKAHEAD quantity) on MPC frames — 97 % of hill's — two months after every other lateral metric moved to the car | hill 192742's last window 0.47 m (at the car 0.03–0.12); −8.3 Control on a run that grew nowhere | Fixed 2026-11-09 (T-METRIC-OSC-GROWTH-END-WINDOW) |
 | `oscillation_rms_growth_slope_mps` | One regression across every straight window of the run: the launch ramp, arc-exit transients and a later straight at a different speed all read as "growth" | mixed_radius −2.9 … −7.0 from 18 launch windows vs ONE window 35 s later; hill's deduction set by the end-of-run arc phase | Fixed 2026-11-09 |
 | `oscillation_rms_growth_slope_mps` | Straight-only windows (κ < 0.003) — blind to arcs, where the growing oscillations are | sweeping golden: 0.5 Hz, 0.08 → 0.47 m p2p over its κ 0.0033 arc, Control 100; hill 164254 R100 arc 0.08 → 0.19 m, Control 100 | Fixed 2026-11-09 |
+| Perception `lane_position_variance` / `lane_width_variance` | Whole-run `np.var` of the perceived lane centre in the VEHICLE frame at the 6 m lookahead — moves by ≈ ½·Ld²·κ with the road and the car's path | A perfect detector took −6.0 on hairpin_15 (GT lines: 0.545 m²); appeared only once the car followed the arcs | Fixed 2026-11-17 (`PERCEPTION_STABILITY_REFERENCE = "gt_residual"`, §3c) |
 
 **The recurring pattern: a metric names a physical quantity but computes
 something else.** Before trusting any diagnostic, read the function that emits
@@ -92,6 +93,19 @@ stationary. `drive_summary_core.oscillation_envelope_growth()`:
   regular 50 ms cadence (143609). See tasks T-LMPC-ARC-OSCILLATION-GROWTH-R100.
 - Kill-switch `scoring_registry.OSCILLATION_GROWTH_WINDOWS = "legacy_straight"`; PhilViz reads the same function
   (`scoring_frames.oscillation_growth`).
+
+### 3c. Perception stability — definition (2026-11-17, T-METRIC-PERCEPTION-STABILITY-FRAME)
+
+- Residual centre = perceived lane centre − GT lane centre; residual width = perceived width − GT width; both at the same 6.00 m lookahead
+  (`vehicle/ground_truth_lookahead_distance`), on frames valid for both (finite, width 2–10 m, |centre| < 5 m).
+- Stretches = maximal runs of frames outside a lane-change manoeuvre window. Variance = frame-weighted, about each stretch's OWN mean; stretches of ≤ 10 valid frames are
+  dropped. No manoeuvre → one stretch → plain `np.var(residual)`.
+- Scored: the two variances against the unchanged 0.1 / 0.2 m² thresholds. Reported, not scored: `perception_centre_bias_m`, `perception_centre_rms_error_m`.
+- What it no longer charges: road curvature at the lookahead and the car's own lateral motion (Trajectory and Control score those). What it still charges: detector noise,
+  a lane-identity change outside a manoeuvre window.
+- Known limits: on the 3-lane track the perceived pair is not the GT lane (lint `perception_lines_vs_gt_lane` labels it); the 0.1 m² threshold is nearly inert on the
+  residual (largest single-lane value 0.039) — T-METRIC-PERCEPTION-ACCURACY-DEDUCTION; the jitter terms keep their frame.
+- Kill-switch `"vehicle_frame"` reproduces the legacy numbers bit for bit; fallback frames are named in `perception_quality.perception_stability_reference`.
 
 ---
 

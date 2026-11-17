@@ -322,6 +322,16 @@ LANE_CHANGE_SCORING_WINDOW_PAD_S: float = 1.0
 # (ref_x saturation 0.0 % on their approach frames). "trajectory_ref_x" = kill-switch. tools/drive_summary_core.resolve_rate_limit_saturation_flag;
 # routed through scoring_frames. The seventh scorer-frame defect (feedback_verify_metric_frame_before_tuning, instance 21).
 SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE: str = "active_writer"   # "active_writer" | "trajectory_ref_x"
+# Reference for the Perception "instability" variance (2026-11-17, T-METRIC-PERCEPTION-STABILITY-FRAME). The legacy term took the
+# whole-run variance of the perceived lane centre in the VEHICLE frame at the lookahead, which moves ~½·Ld²·κ on a curve
+# whether or not the detector is right: the GT lines themselves scored the same −6.0 on hairpin_15 (0.545 m² vs perception
+# 0.872), and the 10-05 hairpin golden (Trajectory 51) scored 0.031. "gt_residual" takes the variance of (perception − GT
+# lane lines, same lookahead) about the mean of each stretch between lane-change manoeuvres (windows excluded — on the
+# 3-lane track the perceived pair is not the GT lane and the two change identity at different instants). Thresholds
+# unchanged. "vehicle_frame" = kill-switch. tools/drive_summary_core.perception_stability_variances; routed through
+# scoring_frames. feedback_verify_metric_frame_before_tuning, instance 26.
+PERCEPTION_STABILITY_REFERENCE: str = "gt_residual"        # "gt_residual" | "vehicle_frame"
+PERCEPTION_STABILITY_MIN_FRAMES: int = 10                  # valid frames a run (and a stretch) needs — the legacy floor
 # ACC engage/disengage toggling (the H8 Night-58 mechanism: 27 edges in 120 s via out_of_cone
 # dropouts). Measured over the whole run, not ACC-active frames — a dropout removes itself from the
 # active mask, which is exactly why no other term saw it. Healthy pool 0–1 edges/min; hunting runs

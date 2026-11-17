@@ -360,3 +360,10 @@ def test_signal_integrity_rate_limit_source_is_a_resolved_switch_on_the_goldens(
             assert np.array_equal((flag[:n] > 0.5)[byp < 0.5], (legacy[:n] > 0.5)[byp < 0.5])
             checked += 1
     assert checked >= 1
+
+
+def test_perception_stability_reference_is_a_resolved_switch():
+    """2026-11-17: the Perception stability reference is routed through scoring_frames like every other scorer frame switch — PhilViz shows
+    the scorer's `perception_stability_score`, so the label on /scoring-frames is what says which frame that number is in."""
+    import scoring_registry as reg
+    assert sf.registry_switches()["perception_stability_reference"] == reg.PERCEPTION_STABILITY_REFERENCE == "gt_residual"

@@ -50,6 +50,8 @@ from scoring_registry import (
     GT_LANE_BOUNDARY_MAX_ABS_M,
     OUT_OF_LANE_GT_FRAME,
     OUT_OF_LANE_FALLBACK_HALF_WIDTH_M,
+    PERCEPTION_STABILITY_REFERENCE,
+    PERCEPTION_STABILITY_MIN_FRAMES,
     CURVATURE_FLOOR_COEFF as _CURVATURE_FLOOR_COEFF,
     LATERAL_ERROR_SCORING_FRAME,
     LATERAL_ERROR_AT_CAR_FIELDS,
@@ -166,6 +168,58 @@ def gt_out_of_lane_mask(frame, gt_left, gt_right, d_at_car, max_abs_m, fallback_
     mask = ~((gt_left <= 0) & (0 <= gt_right)) & plausible
     err = np.where(gt_left > 0, np.abs(gt_left), np.where(gt_right < 0, np.abs(gt_right), 0.0))
     return mask, err, float(fallback_half_m)
+
+def perception_stability_variances(mode, left, right, gt_left=None, gt_right=None, manoeuvre_mask=None):
+    """Lane centre / width variance for the Perception stability score → (var_centre, var_width, info).
+    'vehicle_frame' = legacy: whole-run variance of the perceived pair in the vehicle frame at the lookahead (road geometry
+    and the car's own motion included). 'gt_residual': variance of (perception − GT lane lines, same lookahead) about the
+    mean of each stretch between lane-change manoeuvres, windows excluded. Falls back to legacy when the GT lines are
+    absent or too few frames are valid for both; info['frame'] names the frame that scored."""
+    left = np.asarray(left); right = np.asarray(right)   # the lines' own dtype (float32 on disk): the legacy numbers are reproduced bit for bit
+    n = min(left.size, right.size)
+    centre = (left[:n] + right[:n]) / 2.0
+    width = right[:n] - left[:n]
+    valid = np.isfinite(centre) & np.isfinite(width) & (width > 2.0) & (width < 10.0) & (np.abs(centre) < 5.0)
+    info = {"frame": "vehicle_frame", "valid_frames": int(valid.sum()), "stretches": 0, "centre_bias_m": None, "centre_rms_error_m": None}
+    if valid.sum() <= PERCEPTION_STABILITY_MIN_FRAMES:
+        info["frame"] = "none_too_few_frames"
+        return 0.0, 0.0, info
+    legacy = (float(np.var(centre[valid])), float(np.var(width[valid])))
+    if mode != "gt_residual":
+        return legacy[0], legacy[1], info
+    if gt_left is None or gt_right is None:
+        info["frame"] = "vehicle_frame_fallback_no_gt"
+        return legacy[0], legacy[1], info
+    gl = np.asarray(gt_left, dtype=float); gr = np.asarray(gt_right, dtype=float)
+    m = min(n, gl.size, gr.size)
+    gt_centre = (gl[:m] + gr[:m]) / 2.0
+    gt_width = gr[:m] - gl[:m]
+    ok = valid[:m] & np.isfinite(gt_centre) & np.isfinite(gt_width) & (gt_width > 2.0) & (gt_width < 10.0) & (np.abs(gt_centre) < 5.0)
+    window = np.zeros(m, dtype=bool)
+    if manoeuvre_mask is not None:
+        w = np.asarray(manoeuvre_mask, dtype=bool)[:m]
+        window[:w.size] = w
+    res_c = centre[:m].astype(float) - gt_centre
+    res_w = width[:m].astype(float) - gt_width
+    stretch_id = np.cumsum(np.r_[0, np.diff(window.astype(int)) != 0]) if m else np.zeros(0, dtype=int)
+    ss_c = ss_w = 0.0
+    count = 0
+    for s in np.unique(stretch_id):
+        k = (stretch_id == s) & ok & ~window
+        if k.sum() <= PERCEPTION_STABILITY_MIN_FRAMES:
+            continue
+        ss_c += float(np.sum((res_c[k] - res_c[k].mean()) ** 2))
+        ss_w += float(np.sum((res_w[k] - res_w[k].mean()) ** 2))
+        count += int(k.sum())
+        info["stretches"] += 1
+    if count <= PERCEPTION_STABILITY_MIN_FRAMES:
+        info["frame"] = "vehicle_frame_fallback_gt_invalid"
+        return legacy[0], legacy[1], info
+    scored = ok & ~window
+    info.update(frame="gt_residual", valid_frames=count,
+                centre_bias_m=float(np.mean(res_c[scored])), centre_rms_error_m=float(np.sqrt(np.mean(res_c[scored] ** 2))))
+    return ss_c / count, ss_w / count, info
+
 
 G_MPS2 = 9.80665
 LOW_VISIBILITY_STALE_REASONS = {"left_lane_low_visibility", "right_lane_low_visibility"}
@@ -8496,6 +8550,7 @@ def analyze_recording_summary(
     perception_stability_score = 100.0  # Start at 100, penalize for instability
     lane_position_variance = 0.0
     lane_width_variance = 0.0
+    perception_stability_info = {"frame": "none_no_lane_lines", "centre_bias_m": None, "centre_rms_error_m": None}
     lane_line_jitter_p95 = 0.0
     lane_line_jitter_p99 = 0.0
     reference_jitter_p95 = 0.0
@@ -8522,8 +8577,11 @@ def analyze_recording_summary(
             valid_widths = lane_widths[valid_mask]
             
             # Calculate variance (higher = less stable)
-            lane_position_variance = safe_float(np.var(valid_centers))
-            lane_width_variance = safe_float(np.var(valid_widths))
+            _stab_var_c, _stab_var_w, perception_stability_info = perception_stability_variances(
+                PERCEPTION_STABILITY_REFERENCE, left_lanes, right_lanes,
+                data.get('gt_left'), data.get('gt_right'), data.get('lane_change_manoeuvre_mask'))
+            lane_position_variance = safe_float(_stab_var_c)
+            lane_width_variance = safe_float(_stab_var_w)
 
             # Lane-line jitter: frame-to-frame movement (max of left/right)
             if valid_centers.size > 1:
@@ -11980,6 +12038,9 @@ def analyze_recording_summary(
             "blind_perception_penalty": safe_float(blind_perception_penalty),
             "perception_stability_score": safe_float(perception_stability_score),
             "lane_position_variance": safe_float(lane_position_variance),
+            "perception_stability_reference": str(perception_stability_info.get("frame")),
+            "perception_centre_bias_m": (None if perception_stability_info.get("centre_bias_m") is None else safe_float(perception_stability_info["centre_bias_m"])),
+            "perception_centre_rms_error_m": (None if perception_stability_info.get("centre_rms_error_m") is None else safe_float(perception_stability_info["centre_rms_error_m"])),
             "lane_width_variance": safe_float(lane_width_variance),
             "lane_line_jitter_p95": safe_float(lane_line_jitter_p95),
             "lane_line_jitter_p99": safe_float(lane_line_jitter_p99),

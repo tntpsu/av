@@ -560,6 +560,10 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
 - `python3 tools/gt_path_curvature_replay.py tracks/hill_highway.yml` (per-boundary extremes) · `--identity tracks/*.yml` (max |Δκ| per track).
 - Pinned by `tests/test_gt_path_curvature_formula.py`; the lint `gt_curvature_vs_map` reads the recorded arm `vehicle/path_curvature_horizontal_projection`.
 
+- **Lint check added 2026-11-17 (32 checks): `perception_lines_vs_gt_lane`** (T-METRIC-PERCEPTION-STABILITY-FRAME) — on straight (|κ| < 0.002), non-manoeuvre frames, the
+  median (perceived − GT) lane centre and width: PASS within 0.15 m / 0.30 m; PASS "labelled not-the-GT-lane" on a > 2-lane road; PASS "labelled width-scale" when the centre
+  agrees and the width does not (T-PERC-LANE-WIDTH-ON-GRADE); WARN on a centre offset on a ≤ 2-lane road; SKIP without both line pairs or 50 straight frames. Read it before
+  the Perception stability number. `analyze_drive_overall.py` §6 gained "Stability reference:" (the frame that scored, centre / width σ, bias and RMS vs GT — report-only).
 - **Lint check added 2026-11-14 (T-CAP-MULTILANE-HIGHWAY Phase 4; 29 checks): `lane_traffic_vs_radar`** — on frames where the forward radar holds an accepted lead,
   the ground-truth lane-traffic table's leader in the radar's lane (`vehicle/lane_traffic_leader_gap_m` − 4.43) must match the radar's gap within 2 m and its speed
   within 1 m/s (WARN above 5 % of frames; SKIP without the table — a pre-rebuild player — or without an accepted lead). The radar's lane index is −1 on every

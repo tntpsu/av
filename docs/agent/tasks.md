@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-16 13:50 (T-TRAFFIC-DENSE-FOLLOWERS — L3d, two reactive followers in the target lane: Unity ×6 on the rebuilt player (4 asleep + 2 awake) + L3c ×2 controls: first decision = L3c's (commit-past 0.560–0.580 vs 0.561 / 0.587), braking decays down the chain (F1 −0.75…−0.81, F2 −0.59…−0.65 m/s², min F1–F2 gap 23.57 m), the RETURN to lane 1 waits ≈ 8 s for F2 (`unsafe_follower`), 24/24 changes, 0 collisions; gate + lint attribute a road user's braking to the ego only after its first commit; Unity fix: an IDM actor's first step read its leader's speed as 0 (player rebuilt 10:33); FILED T-TRAFFIC-STATION-QUANTISED-1M, T-SENSOR-REAR-CORNER-RADAR-MODEL, T-LANE-CHANGE-L6-GAP-MERGE). Previous: 2026-11-16 06:40 (T-TRAFFIC-REACTIVE-ACTORS — traffic actors can follow with the production IDM (`reaction: idm`, profile = desired speed; ACC leads stay scripted); player rebuilt; L3c (uncapped aggressive reactive follower) ×5 both regimes: commit-past 0.555–0.572, follower ≥ 31 m behind, hardest decel −0.77…−0.83 ≤ b, 0 collisions; identity L2 / L3 / L3b / H2 / G2 / highway_65; Night-86 ACC sweep GATE PASS 18/0/1/19 (G2 FIXED, L3b PASS)).
+**Last updated:** 2026-11-17 09:00 (T-METRIC-PERCEPTION-STABILITY-FRAME — DONE, committed: Perception stability scored on the perception − GT residual (`PERCEPTION_STABILITY_REFERENCE = "gt_residual"`); goldens zero delta, hairpin_15 Perception 94.0 → 100.0 (min layer 96.9), s_loop 98.0 → 100.0, no layer lower on 35 recordings; four perception follow-ups filed, incl. T-PERC-LANE-WIDTH-ON-GRADE.) Previous: 2026-11-16 13:50 (T-TRAFFIC-DENSE-FOLLOWERS — L3d, two reactive followers in the target lane: Unity ×6 on the rebuilt player (4 asleep + 2 awake) + L3c ×2 controls: first decision = L3c's (commit-past 0.560–0.580 vs 0.561 / 0.587), braking decays down the chain (F1 −0.75…−0.81, F2 −0.59…−0.65 m/s², min F1–F2 gap 23.57 m), the RETURN to lane 1 waits ≈ 8 s for F2 (`unsafe_follower`), 24/24 changes, 0 collisions; gate + lint attribute a road user's braking to the ego only after its first commit; Unity fix: an IDM actor's first step read its leader's speed as 0 (player rebuilt 10:33); FILED T-TRAFFIC-STATION-QUANTISED-1M, T-SENSOR-REAR-CORNER-RADAR-MODEL, T-LANE-CHANGE-L6-GAP-MERGE).
 
 ---
 
@@ -63,6 +63,65 @@ these 1 m gap steps), the lane traffic table = MOBIL's gaps (`AVBridge` ~2746–
 **Candidate remedy (one line + rebuild):** add the along-track residual `Vector3.Dot(worldPos − roadCenterAtObject, roadDirection)` to `arcDistanceM`. **Gate:** identity re-run
 of L2–L5 / L3b / L3c / L3d and the ACC lead metrics (H2, G2 TTC), both regimes; expect smoother actor accel and a few-cm shift in every gap-based number — never compare a follower
 decel or a TTC across that rebuild. Capability: trustworthy gaps for dense traffic and for any sensor model built on the GT table.
+
+### T-METRIC-PERCEPTION-STABILITY-FRAME — DONE 2026-11-17 (scorer only, committed): Perception stability is scored against the GT lane lines, not in the vehicle frame
+**Switch:** `scoring_registry.PERCEPTION_STABILITY_REFERENCE = "gt_residual"` (kill `"vehicle_frame"` — bit-identical to the legacy `np.var`); helper
+`drive_summary_core.perception_stability_variances`. The deduction is the variance of (perceived − GT) lane centre and width, frame-weighted about each between-manoeuvre
+stretch's own mean; lane-change windows excluded, stretches ≤ 10 frames dropped; falls back to the vehicle frame — and names it in
+`perception_quality.perception_stability_reference` — when the GT lines are absent or too few frames are valid. Thresholds (0.1 / 0.2 m²), weights and the jitter terms are unchanged.
+
+*Measurement* (production scorer in both switch positions on the 6 goldens + the 29 freshest-per-track recordings; no Unity run). 35 / 35: no layer lower, no layer other than
+Perception changed.
+
+| Recording | Overall | Perception | Centre variance m² | Note |
+|---|---|---|---|---|
+| six goldens (2026-10-05) | unchanged (89.31 / 99.62 / 50.21 / 96.44 / 98.26 / 94.80) | 100.0 → 100.0 | ≤ 0.032 → ≤ 0.012 | `/revalidate --golden`: HOLD ×6, nothing re-frozen |
+| hairpin_15 `20261115_030228` | 98.62 → 99.27 | 94.0 → 100.0 | 0.872 → 0.039 | min layer 94.0 → 96.9; bias −0.039 m, RMS 0.202 m (report-only) |
+| s_loop `20261116_030341` | 98.46 → 98.68 | 98.0 → 100.0 | — | still fails the bar on SpeedCompliance 86.8 |
+| hill_g1 v2 `20261007_195140` | 89.37 → 89.91 | 95.5 → 100.0 | — | |
+| L2 `175024` / L3b `172634` / L3c `172902` / L3d `174803` / L5 `173630` | 96.98 → 97.17 / 96.76 → 97.33 / 96.53 → 96.91 / 96.28 → 97.28 / 97.30 → 97.32 | 73.9 → 75.6 / 71.8 → 77.0 / 69.8 → 73.3 / 67.9 → 77.0 / 76.8 → 77.0 | 0.256 → 0.171 / 0.360 → 0.014 / 1.225 → 0.225 / 1.137 → 0.020 / 0.110 → 0.089 | 3-lane Perception stays report-only |
+| L3 `172405`, L4 `173401`, every other recording | unchanged | unchanged | | L3 keeps its −6.0 (0.800 → 0.639) |
+
+*Mechanism.* None in the stack. **Perception did not get better — the ruler was wrong.** A perfect detector (the GT lines fed through the legacy formula) took the same −6.0 on
+hairpin; the 10-05 hairpin golden scored Perception 100 only because the car then cut the arcs (Trajectory 51). Instance 26 of verify-the-metric-frame.
+
+*Diagnostics.* PhilViz follows through `scoring_frames.registry_switches()`. New lint `perception_lines_vs_gt_lane` (33 checks): medians on straight, non-manoeuvre frames —
+within 0.15 m centre / 0.30 m width → PASS; > 2 lanes → PASS "labelled not-the-GT-lane"; centre right but width off → PASS "labelled width-scale"; a centre offset on a ≤ 2-lane
+road → WARN. Over the 35 recordings: 26 PASS, 8 labelled not-the-GT-lane (3-lane: centre ≈ +3.11–3.13 m, width +3.40 m), 1 labelled width-scale (G2 `20261116_171746`), 0 WARN.
+Analyze §6 prints "Stability reference:" (frame, σ, bias, RMS).
+
+*Tests.* `tests/test_perception_stability_reference.py` (9, new) + guards in `test_scoring_registry.py`, `test_philviz_scoring_frames_parity.py`, `test_philviz_invariant_lint.py`
+(6). `test_comfort_gate_replay.py` + `test_scoring_regression.py` 57 passed / 8 xfailed (the known-floor xfails); `tests/test_philviz_*.py` 175 passed.
+
+*Not tested / not claimed.* No Unity run. The nightly has not yet scored with the new scorer (the 11-17 03:04 / 04:11 reports predate it) — the ledger's Perception / overall on
+hairpin_15, s_loop, hill_g1 and the L scenarios steps at 2026-11-17 and is a scorer change, not a system change. The jitter terms keep their frame. The full pytest suite was not
+run, only the suites above.
+
+*Deviations from the plan.* The lint has no INFO severity → the "true but not a defect" cases are PASS with a label (the file's precedent). A centre offset on a ≤ 2-lane road is
+a WARN (fires on no current recording). Measured overall deltas are +0.65 (hairpin) and +0.22 (s_loop), not the plan's ≈ +0.77 / +0.25.
+
+**Commit (2026-11-17):** code, tests, `metrics.md` §3c, the runbook bullet and this block went in ONE commit, hunk-split from the traffic-station work that shares
+`invariant_lint.py`, `analyze_drive_overall.py` and `test_philviz_invariant_lint.py`. The two `CLAUDE.md` rows (scoring switch, comparison boundary) and the
+`architecture.md` Appendix A.2 paragraph are on disk only: they sit inside the uncommitted `CLAUDE.md` trim and ride with it.
+
+### T-PERC-LANE-WIDTH-ON-GRADE — the perceived lane WIDTH scales with road grade (2026-11-17, FILED — found by the new lint, not investigated)
+*Measurement.* hill_highway `20261114_112622`: corr(perceived width, `vehicle/road_grade`) 0.976, corr(width, pitch) 0.98. hill_g2_stop_on_grade `20261116_171746`: 4.25 m
+perceived vs 3.60 GT while stopped on the 5 % grade (r = +0.99); centre offset −0.007 m, i.e. symmetric. *Mechanism (hypothesis, not verified):* the image → road projection
+assumes a flat ground plane, so a pitched road changes the scale at the lookahead. Not in a control loop today (the lateral reference is the lane model / GT). Capability: a
+perception-referenced lateral loop on grade. First step: read the projection in `perception/` and reproduce 4.25 m from the grade and the camera geometry offline.
+
+### T-PERC-ARC-CENTRE-BIAS — on hairpin arcs the perceived centre sits 0.26–0.35 m outside GT, width 4.0 vs 3.60 m (2026-11-16, FILED — unscored, unexplained)
+Visible since 11-17 as `perception_centre_bias_m` / `perception_centre_rms_error_m` (hairpin whole-run bias −0.039 m, RMS 0.202 m; every other single-lane recording RMS ≤ 0.12).
+Not in the lateral loop today. Goal: perception accuracy on tight curves before perception re-enters the reference (T-PERC-MULTILANE-CV-FALLBACK, segmentation retraining).
+
+### T-METRIC-PERCEPTION-ACCURACY-DEDUCTION — the Perception layer has no accuracy term, and the centre-variance threshold is now nearly inert (2026-11-17, FILED — decision item)
+The 0.1 m² threshold was calibrated on the raw vehicle-frame quantity; the largest single-lane residual variance is 0.039 m² (hairpin). Stability of the error is scored,
+the error itself (bias, RMS vs GT) is report-only. Needs a named defect and a physical basis for the bar (e.g. a fraction of the lane-keeping margin) before any threshold moves —
+no tuning without one. Do after T-PERC-ARC-CENTRE-BIAS and T-PERC-LANE-WIDTH-ON-GRADE say what the error is made of.
+
+### T-PERC-DETECTION-METHOD-LABEL — `perception/detection_method` reads `segmentation` on every frame of all 29 freshest recordings (2026-11-16, FILED — not investigated)
+CLAUDE.md says the CV fallback is the de facto active path. Either the label is written before the fallback decision (single-writer provenance defect) or the statement is stale.
+Read the writer of the field before believing either. Cost: an hour, no Unity.
 
 ### T-SENSOR-REAR-CORNER-RADAR-MODEL — the lane change's rear / side view is a ground-truth table; give it a sensor model (2026-11-16, FILED — design item, not started)
 The car carries one perception camera and one forward radar; nothing looks back or sideways. `behavior.lane_change.traffic_source: gt_lane_table` is omniscient: unlimited range,

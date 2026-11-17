@@ -49,6 +49,7 @@ from scoring_registry import (  # noqa: E402
     OSCILLATION_GROWTH_WINDOWS,
     OUT_OF_LANE_FALLBACK_HALF_WIDTH_M,
     OUT_OF_LANE_GT_FRAME,
+    PERCEPTION_STABILITY_REFERENCE,
     SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE,
     LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE,
     LANE_CHANGE_ABORT_SCORING,
@@ -99,6 +100,7 @@ def registry_switches() -> Dict[str, str]:
         "lane_change_abort_window_scoring": LANE_CHANGE_ABORT_WINDOW_SCORING,   # 2026-11-14: a justified abort judged on safety, not the comfort term
         "oscillation_growth_exclude_manoeuvres": OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES,   # 2026-11-14: stationary windows exclude lane-change frames
         "lane_change_abort_scoring": LANE_CHANGE_ABORT_SCORING,   # Phase 4 (2026-11-14): justified aborts unpenalised, their return not a change
+        "perception_stability_reference": PERCEPTION_STABILITY_REFERENCE,   # 2026-11-17: Perception stability variance vs the GT lane lines
     }
 
 

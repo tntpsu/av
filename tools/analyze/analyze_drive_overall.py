@@ -1742,6 +1742,10 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
     print(f"   Lane Detection Rate: {perception.get('lane_detection_rate', 0.0):.1f}%")
     print(f"   Stale Hard Rate:     {perception.get('stale_hard_rate', 0.0):.1f}%")
     print(f"   Lane Jitter P95:     {perception.get('lane_line_jitter_p95', 0.0):.3f}")
+    _stab_bias, _stab_rms = perception.get('perception_centre_bias_m'), perception.get('perception_centre_rms_error_m')
+    print(f"   Stability reference: {perception.get('perception_stability_reference', 'n/a')}"
+          f" — centre σ {float(perception.get('lane_position_variance', 0.0)) ** 0.5:.3f} m, width σ {float(perception.get('lane_width_variance', 0.0)) ** 0.5:.3f} m"
+          + (f"; vs GT lane: bias {_stab_bias:+.3f} m, RMS {_stab_rms:.3f} m (report-only)" if _stab_bias is not None and _stab_rms is not None else ""))
     print()
 
     print("7. TRAJECTORY QUALITY")

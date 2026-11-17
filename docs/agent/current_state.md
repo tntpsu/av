@@ -1,11 +1,27 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-16 13:50 (T-TRAFFIC-DENSE-FOLLOWERS — L3d, two reactive followers in the target lane: Unity ×6 on the rebuilt player (4 asleep + 2 awake) + L3c ×2 controls: first decision = L3c's (commit-past 0.560–0.580 vs 0.561 / 0.587), braking decays down the chain (F1 −0.75…−0.81, F2 −0.59…−0.65 m/s², min F1–F2 gap 23.57 m), the RETURN to lane 1 waits ≈ 8 s for F2 (`unsafe_follower`), 24/24 changes, 0 collisions; gate + lint attribute a road user's braking to the ego only after its first commit; Unity fix: an IDM actor's first step read its leader's speed as 0 (player rebuilt 10:33); FILED T-TRAFFIC-STATION-QUANTISED-1M, T-SENSOR-REAR-CORNER-RADAR-MODEL, T-LANE-CHANGE-L6-GAP-MERGE). Previous: 2026-11-16 06:40 (T-TRAFFIC-REACTIVE-ACTORS — traffic actors can follow with the production IDM (`reaction: idm`, profile = desired speed; ACC leads stay scripted); player rebuilt; L3c (uncapped aggressive reactive follower) ×5 both regimes: commit-past 0.555–0.572, follower ≥ 31 m behind, hardest decel −0.77…−0.83 ≤ b, 0 collisions; identity L2 / L3 / L3b / H2 / G2 / highway_65; Night-86 ACC sweep GATE PASS 18/0/1/19 (G2 FIXED, L3b PASS)).
+**Last updated:** 2026-11-17 09:00 (T-METRIC-PERCEPTION-STABILITY-FRAME — DONE, committed, scorer only: Perception stability scored against the GT lane lines; goldens zero delta, hairpin_15 `20261115_030228` clears every layer ≥ 95 (min 96.9); a ruler change, not a perception improvement; T-PERC-LANE-WIDTH-ON-GRADE found by the new lint.) Previous: 2026-11-16 13:50 (T-TRAFFIC-DENSE-FOLLOWERS — L3d, two reactive followers in the target lane: Unity ×6 on the rebuilt player (4 asleep + 2 awake) + L3c ×2 controls: first decision = L3c's (commit-past 0.560–0.580 vs 0.561 / 0.587), braking decays down the chain (F1 −0.75…−0.81, F2 −0.59…−0.65 m/s², min F1–F2 gap 23.57 m), the RETURN to lane 1 waits ≈ 8 s for F2 (`unsafe_follower`), 24/24 changes, 0 collisions; gate + lint attribute a road user's braking to the ego only after its first commit; Unity fix: an IDM actor's first step read its leader's speed as 0 (player rebuilt 10:33); FILED T-TRAFFIC-STATION-QUANTISED-1M, T-SENSOR-REAR-CORNER-RADAR-MODEL, T-LANE-CHANGE-L6-GAP-MERGE).
 **Current milestone:** S2-M1 — **1 of 6 tracks meets the all-layers-≥95 bar (highway_65) as of 2026-10-11**, after the scorer started measuring at-car lateral error (09-28), the real clock (10-05) and speed compliance (10-11). The "5 of 5" of early October was the lookahead frame and a scorer with no task-completion term. ACC emergency brake authority restored on G2 (885 → 2 e-stops, 99.8% reduction) via plan `acc-idm-accel-plumbing.md`. Frenet-frame MPC reference remains in shadow-mode.
 
 
 
 
+
+## T-METRIC-PERCEPTION-STABILITY-FRAME — DONE 2026-11-17 09:00, scorer only, committed (no Unity run, no stack / config / player change)
+
+- **What changed:** `scoring_registry.PERCEPTION_STABILITY_REFERENCE = "gt_residual"` (kill `"vehicle_frame"`, bit-identical). The Perception "instability" deduction reads the
+  variance of (perceived − GT) lane centre / width about each between-manoeuvre stretch's own mean, instead of the whole-run variance of the vehicle-frame lane centre at the 6 m
+  lookahead — which measured the road's curvature and the car's path (a perfect detector took the same −6.0 on hairpin).
+- **Measured** (both switch positions, 6 goldens + 29 freshest-per-track): no layer lower anywhere, no layer other than Perception changed; goldens zero delta (`/revalidate
+  --golden` HOLD ×6, nothing re-frozen); hairpin_15 `20261115_030228` Perception 94.0 → 100.0, overall 98.62 → 99.27, min layer 96.9 → **clears the all-layers-≥95 bar on that
+  recording**; s_loop Perception 98.0 → 100.0 (still fails on SpeedCompliance 86.8); hill_g1 v2 95.5 → 100.0; L2 / L3b / L3c / L3d / L5 Perception up 0.2–9.1 (report-only).
+- **This is a ruler change, not a perception improvement.** The ledger's Perception / overall on those tracks steps at 2026-11-17 (comparison boundary in CLAUDE.md); the first
+  nightly on the new scorer is 11-18.
+- **New visibility:** summary `perception_centre_bias_m` / `perception_centre_rms_error_m` (report-only), analyze §6 "Stability reference:", lint `perception_lines_vs_gt_lane`
+  (32 checks; 0 WARN on the 35 recordings). The lint found **T-PERC-LANE-WIDTH-ON-GRADE** (perceived width 4.25 m vs 3.60 stopped on G2's 5 % grade, r 0.98–0.99 with grade).
+- **Committed 2026-11-17, hunk-split** from the uncommitted traffic-station work that shares `invariant_lint.py`, `analyze_drive_overall.py` and
+  `test_philviz_invariant_lint.py`. The two `CLAUDE.md` rows and the `architecture.md` Appendix A.2 paragraph are on disk only — they ride with the uncommitted `CLAUDE.md` trim.
+- Details, table, not-tested list and the four follow-ups: `tasks.md` T-METRIC-PERCEPTION-STABILITY-FRAME.
 
 ## T-GT-PATH-CURVATURE-GRADE-ARTEFACT — FIXED 2026-11-13 15:45 (Unity player REBUILT: `GroundTruthReporter.pathCurvatureHorizontalProjection = true`, arm `vehicle/path_curvature_horizontal_projection`; gate 11 runs PASS)
 

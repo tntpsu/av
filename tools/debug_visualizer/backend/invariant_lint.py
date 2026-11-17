@@ -71,6 +71,8 @@ TARGET_LANE_IDX = "control/target_lane_index"                     # written by t
 GT_LANE_COUNT = "ground_truth/lane_count"                         # Phase 1; two lanes assumed until recorded
 GT_LEFT_LINE = "ground_truth/left_lane_line_x"                    # lookahead-frame GT lane lines (spacing = lane width)
 GT_RIGHT_LINE = "ground_truth/right_lane_line_x"
+PERC_LEFT_LINE = "perception/left_lane_line_x"                    # vehicle frame at the same lookahead as the GT lines (6.0 m)
+PERC_RIGHT_LINE = "perception/right_lane_line_x"
 STANLEY_ACTIVE = "control/stanley_active"                          # 1 on frames the Stanley tight-curve law wrote (since 2026-10-16)
 PID_MEASURED = "control/longitudinal_accel_tracking_measured_mps2"  # what the accel-tracking PID compared against; since 2026-11-04
 TARGET_FINAL = "control/target_speed_final"                        # the speed the controller was asked to hold
@@ -1724,10 +1726,84 @@ def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
                     " — a behaviour-layer defect (behavior/lane_change.py), not a controller or scorer item", value=val, threshold=thr, fields=fields, motivated_by=ref)
 
 
+PERCEPTION_VS_GT_CENTRE_TOL_M = 0.15      # median (perceived − GT) lane centre on straight frames; single-lane recordings read ≤ 0.02
+PERCEPTION_VS_GT_WIDTH_TOL_M = 0.30       # median (perceived − GT) lane width; the 3-lane track reads +3.4 (a 7.0 m pair against a 3.6 m lane)
+PERCEPTION_VS_GT_STRAIGHT_KAPPA = 0.002   # |κ_GT| below this is "straight" — the arcs carry a 0.26–0.35 m bias that is filed, not judged here
+PERCEPTION_VS_GT_MIN_FRAMES = 50
+
+
+def perception_lines_vs_gt(f: h5py.File) -> Optional[Dict[str, Any]]:
+    """Median (perceived − GT) lane centre and width on straight frames outside lane-change windows; None when a pair is absent."""
+    pl, pr, gl, gr = _arr(f, PERC_LEFT_LINE), _arr(f, PERC_RIGHT_LINE), _arr(f, GT_LEFT_LINE), _arr(f, GT_RIGHT_LINE)
+    if pl is None or pr is None or gl is None or gr is None:
+        return None
+    n = min(len(pl), len(pr), len(gl), len(gr))
+    c, w, gc, gw = (pl[:n] + pr[:n]) / 2.0, pr[:n] - pl[:n], (gl[:n] + gr[:n]) / 2.0, gr[:n] - gl[:n]
+    with np.errstate(invalid="ignore"):
+        ok = (np.isfinite(c) & np.isfinite(w) & (w > 2.0) & (w < 10.0) & (np.abs(c) < 5.0)
+              & np.isfinite(gc) & np.isfinite(gw) & (gw > 2.0) & (gw < 10.0) & (np.abs(gc) < 5.0))
+        kappa = _arr(f, GT_CURVATURE)
+        if kappa is not None and len(kappa) >= n:
+            ok &= np.abs(kappa[:n]) < PERCEPTION_VS_GT_STRAIGHT_KAPPA
+    try:
+        try:
+            from tools.lane_change_analysis import window_mask as _lcwm
+        except ImportError:  # pragma: no cover
+            from lane_change_analysis import window_mask as _lcwm  # type: ignore
+        ok &= ~np.asarray(_lcwm(f, n), dtype=bool)[:n]
+    except Exception:  # pragma: no cover
+        pass
+    lanes = _arr(f, GT_LANE_COUNT)
+    out = {"frames": int(ok.sum()), "lane_count": int(np.nanmax(lanes)) if lanes is not None and np.isfinite(lanes).any() else 2}
+    if out["frames"] >= PERCEPTION_VS_GT_MIN_FRAMES:
+        out.update(centre_offset_m=float(np.median(c[ok] - gc[ok])), width_offset_m=float(np.median(w[ok] - gw[ok])),
+                   perceived_width_m=float(np.median(w[ok])), gt_width_m=float(np.median(gw[ok])))
+        grade = _arr(f, "vehicle/road_grade")
+        if grade is not None and len(grade) >= n and np.nanstd(grade[:n][ok]) > 1e-4 and np.std(w[ok]) > 1e-6:
+            out["width_vs_grade_r"] = float(np.corrcoef(grade[:n][ok], w[ok])[0, 1])
+    return out
+
+
+def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
+    """The perceived lane pair is the GT lane, in the same frame at the same lookahead (T-METRIC-PERCEPTION-STABILITY-FRAME, 2026-11-17).
+
+    The Perception stability score reads (perception − GT lane lines) since 2026-11-17 (`scoring_registry.PERCEPTION_STABILITY_REFERENCE`); it takes the
+    variance about each stretch's own mean, so a constant offset between the two pairs is NOT charged — this check is where that offset is read. On
+    straight frames outside lane-change windows the median centre offset is within 0.15 m and the width offset within 0.30 m (single-lane recordings:
+    ≤ 0.02 m). A CENTRE offset on a road of ≤ 2 lanes = WARN: the detector, or the frame / lookahead of one of the two pairs. A WIDTH offset with the
+    centre aligned = PASS, labelled width-scale: the pair is the GT lane read at the wrong scale — on a grade the perceived width follows the road
+    grade (hill_highway r = 0.98; g2 stopped on the 5 % grade reads 4.25 m against 3.60), symmetric about the centre (T-PERC-LANE-WIDTH-ON-GRADE).
+    On a multi-lane road the Perception layer is report-only (T-PERC-MULTILANE-CV-FALLBACK: a 7.0 m pair against a 3.6 m lane) — PASS, labelled
+    not-the-GT-lane: no perception accuracy number of that recording describes the ego lane. SKIP without both pairs or 50 straight frames."""
+    fid, title, ref = "perception_lines_vs_gt_lane", "Perceived lane pair is the GT lane (same frame, same lookahead)", "T-METRIC-PERCEPTION-STABILITY-FRAME (2026-11-17)"
+    fields = [PERC_LEFT_LINE, PERC_RIGHT_LINE, GT_LEFT_LINE, GT_RIGHT_LINE, GT_CURVATURE, GT_LANE_COUNT]
+    r = perception_lines_vs_gt(f)
+    if r is None:
+        return _skip(fid, title, [k for k in fields[:4] if k not in f], ref)
+    if "centre_offset_m" not in r:
+        return _finding(fid, title, "SKIP", f"{r['frames']} straight frames with both pairs valid outside lane-change windows (need {PERCEPTION_VS_GT_MIN_FRAMES})",
+                        value=r, fields=fields, motivated_by=ref)
+    thr = {"centre_m": PERCEPTION_VS_GT_CENTRE_TOL_M, "width_m": PERCEPTION_VS_GT_WIDTH_TOL_M}
+    detail = (f"median perceived − GT on {r['frames']} straight frames: centre {r['centre_offset_m']:+.3f} m, width {r['width_offset_m']:+.3f} m "
+              f"(perceived {r['perceived_width_m']:.2f} m vs GT {r['gt_width_m']:.2f} m)")
+    if abs(r["centre_offset_m"]) <= PERCEPTION_VS_GT_CENTRE_TOL_M and abs(r["width_offset_m"]) <= PERCEPTION_VS_GT_WIDTH_TOL_M:
+        return _finding(fid, title, "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
+    if r["lane_count"] > 2:
+        return _finding(fid, title, "PASS", detail + f" — labelled not-the-GT-lane: on this {r['lane_count']}-lane road the Perception layer is report-only "
+                        "(T-PERC-MULTILANE-CV-FALLBACK); the stability score does not charge the offset, and no perception accuracy number of this "
+                        "recording describes the ego lane", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    if abs(r["centre_offset_m"]) <= PERCEPTION_VS_GT_CENTRE_TOL_M:
+        grade = f" (width vs road grade r = {r['width_vs_grade_r']:+.2f})" if "width_vs_grade_r" in r else ""
+        return _finding(fid, title, "PASS", detail + f" — labelled width-scale: the centre agrees and the width does not{grade}; the lane-width numbers of "
+                        "this recording are the projection's scale, not the road's (T-PERC-LANE-WIDTH-ON-GRADE)", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "WARN", detail + " — the perceived pair is not the GT lane: check the detector, then the frame and lookahead of both pairs "
+                    "(vehicle/ground_truth_lookahead_distance) before reading any Perception number", value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_traffic_actor_reaction,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_field_health,
 ]
 
 

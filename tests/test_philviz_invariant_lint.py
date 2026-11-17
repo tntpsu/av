@@ -1052,3 +1052,57 @@ class TestLaneTrafficVsRadar:
         self._synthetic(p, 0.0, table=False)
         with h5py.File(p, "r") as f:
             assert il.check_lane_traffic_vs_radar(f)["severity"] == "SKIP"
+
+
+def _write_perception_recording(path: Path, *, centre_offset: float = 0.0, half_width: float = 1.8, lanes: int = 2, grade_scale: float = 0.0,
+                                n: int = 600, straight: bool = True) -> None:
+    grade = np.where(np.arange(n) > n // 3, 0.05, 0.0)
+    half = half_width * (1.0 + grade_scale * grade)
+    with h5py.File(path, "w") as f:
+        f["perception/left_lane_line_x"] = centre_offset - half
+        f["perception/right_lane_line_x"] = centre_offset + half
+        f["ground_truth/left_lane_line_x"] = np.full(n, -1.8)
+        f["ground_truth/right_lane_line_x"] = np.full(n, 1.8)
+        f["ground_truth/path_curvature"] = np.full(n, 0.0 if straight else 0.05)
+        f["ground_truth/lane_count"] = np.full(n, float(lanes))
+        f["vehicle/road_grade"] = grade
+
+
+class TestPerceptionLinesVsGtLane:
+    """T-METRIC-PERCEPTION-STABILITY-FRAME (2026-11-17): the stability score no longer charges a constant perception − GT offset, so the
+    offset is read here."""
+
+    def _check(self, tmp_path: Path, **kw) -> dict:
+        p = tmp_path / "perc.h5"
+        _write_perception_recording(p, **kw)
+        with h5py.File(p, "r") as f:
+            return il.check_perception_lines_vs_gt_lane(f)
+
+    def test_the_gt_lane_passes(self, tmp_path: Path):
+        f = self._check(tmp_path, centre_offset=0.02, half_width=1.84)
+        assert f["severity"] == "PASS" and "labelled" not in f["detail"], f["detail"]
+        assert f["value"]["centre_offset_m"] == pytest.approx(0.02) and f["value"]["width_offset_m"] == pytest.approx(0.08)
+
+    def test_a_centre_offset_on_a_two_lane_road_warns(self, tmp_path: Path):
+        f = self._check(tmp_path, centre_offset=0.5)
+        assert f["severity"] == "WARN" and "not the GT lane" in f["detail"], f["detail"]
+
+    def test_the_multi_lane_pair_is_labelled_not_warned(self, tmp_path: Path):
+        f = self._check(tmp_path, centre_offset=3.13, half_width=3.5, lanes=3)      # highway_3lane: a 7.0 m pair, 3.1 m right of the GT lane
+        assert f["severity"] == "PASS" and "labelled not-the-GT-lane" in f["detail"], f["detail"]
+
+    def test_a_width_error_that_follows_the_grade_is_labelled_width_scale(self, tmp_path: Path):
+        f = self._check(tmp_path, grade_scale=3.6)                                   # g2: 4.25 m against 3.60 on the 5 % grade
+        assert f["severity"] == "PASS" and "labelled width-scale" in f["detail"], f["detail"]
+        assert f["value"]["width_vs_grade_r"] > 0.9 and f["value"]["perceived_width_m"] == pytest.approx(4.248, abs=0.01)
+
+    def test_skips_without_straight_frames_or_a_pair(self, tmp_path: Path):
+        assert self._check(tmp_path, straight=False)["severity"] == "SKIP"
+        p = tmp_path / "perc.h5"
+        with h5py.File(p, "a") as f:
+            del f["perception/left_lane_line_x"]
+        with h5py.File(p, "r") as f:
+            assert il.check_perception_lines_vs_gt_lane(f)["severity"] == "SKIP"
+
+    def test_registered(self):
+        assert il.check_perception_lines_vs_gt_lane in il.CHECKS

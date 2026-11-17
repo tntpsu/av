@@ -491,3 +491,11 @@ def test_oscillation_growth_constants_t_metric_osc_growth_end_window():
     assert reg.OSCILLATION_STATIONARY_DKAPPA == 0.001
     assert reg.OSCILLATION_GROWTH_MIN_WINDOWS == 5
     assert reg.OSCILLATION_GROWTH_MONOTONE_RHO_MIN == 0.7
+
+
+def test_perception_stability_reference_t_metric_perception_stability_frame():
+    """Perception stability is the variance of (perception − GT lane lines), not of the vehicle-frame lookahead coordinate
+    (T-METRIC-PERCEPTION-STABILITY-FRAME, 2026-11-17) — the GT lines themselves scored −6.0 on hairpin_15 under the legacy term."""
+    import scoring_registry as reg
+    assert reg.PERCEPTION_STABILITY_REFERENCE == "gt_residual"     # kill-switch: "vehicle_frame"
+    assert reg.PERCEPTION_STABILITY_MIN_FRAMES == 10
