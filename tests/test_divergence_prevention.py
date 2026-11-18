@@ -15,15 +15,24 @@ sys.path.insert(0, str(project_root))
 
 from control.pid_controller import LateralController, VehicleController
 
+sys.path.insert(0, str(project_root / "tools" / "debug_visualizer"))
+from backend.invariant_lint import experiment_arm  # noqa: E402
+
+STRAIGHT_MAP_CURVATURE_MAX = 0.002   # 1/m — below this the steering command is feedback, not the arc's feedforward
+
 
 def _latest_two_lane(recordings):
     """Divergence tests measure the car vs the SELECTED lane on a two-lane track. A lane-change recording (highway_3lane, lanes > 2) crosses 3.6 m by
     design and its perception reference sits off the dashed dividers — the mtime-latest picker must skip those (2026-11-13 PM: the L2 gate run became the
-    newest file and two tests read its lane change as an escape). Same rule as tests/test_real_data_validation._latest_two_lane_recording."""
+    newest file and two tests read its lane change as an escape). An EXPERIMENT recording (steer injection, a `config/exp_*.yaml` overlay) is not a
+    track's sample either (2026-11-18: an s_loop 0.12 g A/B arm was the newest file). Same rule as
+    tests/test_real_data_validation._latest_two_lane_recording."""
     import json
     for p in recordings:
         try:
             with h5py.File(p, 'r') as f:
+                if experiment_arm(f):
+                    continue
                 if 'meta/runtime_config_json' in f:
                     lanes = (json.loads(f['meta/runtime_config_json'][0]).get('track') or {}).get('lanes')
                     if lanes is not None and int(lanes) > 2:
@@ -118,6 +127,10 @@ class TestDivergencePrevention:
             # So same sign = CORRECT (steering corrects toward center).
             # Opposite sign = wrong direction.
             significant = (np.abs(lat_err) > 0.1) & (np.abs(steering) > 0.05)
+            # On an arc the command is the curvature feedforward (0.28–0.41 on s_loop's R40) and its sign says nothing about the correction:
+            # a car 0.10–0.18 m inside the arc read as 100 % "wrong direction" on every s_loop drive (2026-11-18).
+            if 'control/curvature_map_abs' in f:
+                significant &= np.abs(f['control/curvature_map_abs'][:]) < STRAIGHT_MAP_CURVATURE_MAX
 
             if np.sum(significant) > 0:
                 # Opposite sign = wrong direction (steering reinforces error instead of correcting)

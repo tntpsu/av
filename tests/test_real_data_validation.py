@@ -16,16 +16,22 @@ sys.path.insert(0, str(project_root))
 from control.pid_controller import LateralController
 from trajectory.inference import TrajectoryPlanningInference
 
+sys.path.insert(0, str(project_root / "tools" / "debug_visualizer"))
+from backend.invariant_lint import experiment_arm  # noqa: E402
+
 
 def _latest_two_lane_recording(recordings):
     """These tests validate the PERCEPTION reference point (ref_x). On a multi-lane track the CV detector pairs dashed dividers and that layer is
     report-only by design (CLAUDE.md "Lane model": highway_3lane ref_x sits ~3 m off while the car is centred) — the mtime-latest picker must skip
     those recordings (2026-11-13: two tests failed on the morning's highway_3lane gate run; feedback_recording_dependent_tests_cycle). Reads the
-    runtime snapshot's `track.lanes`; a recording without a snapshot or lane count is a two-lane one."""
+    runtime snapshot's `track.lanes`; a recording without a snapshot or lane count is a two-lane one. An EXPERIMENT recording (steer injection, a
+    `config/exp_*.yaml` overlay) is not a track's sample and is skipped too (2026-11-18)."""
     import json
     for p in recordings:
         try:
             with h5py.File(p, 'r') as f:
+                if experiment_arm(f):
+                    continue
                 if 'meta/runtime_config_json' in f:
                     lanes = (json.loads(f['meta/runtime_config_json'][0]).get('track') or {}).get('lanes')
                     if lanes is not None and int(lanes) > 2:
