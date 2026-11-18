@@ -212,7 +212,9 @@ class DataRecorder:
                     "lane_width_max_m"
                 ),
             },
-            "safety": {"max_speed": cfg_public.get("safety", {}).get("max_speed")},
+            "safety": {"max_speed": cfg_public.get("safety", {}).get("max_speed"),
+                       # T-SLOOP-OPEN-TRACK-END (2026-11-18): which rule ends a run at the end of an open track
+                       "track_end_stop_mode": cfg_public.get("safety", {}).get("track_end_stop_mode")},
             "control": {
                 # T-SNAPSHOT-STANLEY-ARM-KEY (2026-11-03): the regime block defines the lateral arm (Stanley tight-curve
                 # routing, κ boundary, speed caps). Without it an A/B on the PROMOTED routing could not assert its arm from

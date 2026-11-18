@@ -1593,6 +1593,13 @@ class AVStack:
         self._track_loop: bool = True  # assume looping unless YAML says otherwise
         self._track_loop_verified: bool = False  # True once car passes total_length with clean GT
         self._gt_boundary_corrupt_streak: int = 0  # consecutive frames with corrupt GT boundaries
+        # T-SLOOP-OPEN-TRACK-END (2026-11-18): whether the PATH closes (Unity's TrackPath.IsClosed on the same points) — the YAML `loop` flag does not
+        # close it. None = not decidable → the legacy end-of-track rule.
+        self._track_path_closed: Optional[bool] = None
+        self._track_sample_spacing_m: float = 1.0
+        self._track_odometer_last_deltas_m: Tuple[float, float] = (0.0, 0.0)
+        self._gt_lookahead_distance_m: float = 8.0
+        self._run_end_reason: str = ""
         # Odometry-based track position: accumulate driven distance each frame
         # so the YAML segment lookup works without Unity sending roadCenterReferenceT.
         self._track_odometer_m: float = 0.0
@@ -1770,6 +1777,16 @@ class AVStack:
                 self._reference_entry_track_total_length_m = float(distance_cursor)
                 self._reference_entry_track_curves = curves
                 self._track_loop = bool(cfg.get('loop', True))
+                from av_stack.track_geometry import track_path_closure
+                _closure = track_path_closure(cfg)
+                self._track_path_closed = None if _closure is None else _closure.closed
+                self._track_sample_spacing_m = 1.0 if _closure is None else _closure.sample_spacing_m
+                if self._track_loop and self._track_path_closed is False:
+                    logger.warning(
+                        "[TRACK GEOMETRY] '%s' declares loop: true but its path does not close (end %.1f m from the start): Unity clamps the "
+                        "station at %.1f m, so the run ends before the ground truth runs off the end (safety.track_end_stop_mode).",
+                        track_name, _closure.end_gap_m, float(distance_cursor),
+                    )
                 self._track_profile_loaded = True
                 # Seed odometer at the track's spawn offset so segment lookups
                 # are correct from frame 0 without needing Unity to send
@@ -2282,6 +2299,13 @@ class AVStack:
                 self._track_odometer_m += delta
                 self._track_odometer_unwrapped_m += delta
                 self._track_odometer_raw_m += delta_car
+                self._track_odometer_last_deltas_m = (getattr(self, '_track_odometer_last_deltas_m', (0.0, 0.0))[1], delta)
+                try:
+                    _gt_ld = float(vehicle_state_dict.get('groundTruthLookaheadDistance', vehicle_state_dict.get('ground_truth_lookahead_distance')))
+                    if math.isfinite(_gt_ld) and _gt_ld > 0.0:
+                        self._gt_lookahead_distance_m = _gt_ld
+                except (TypeError, ValueError):
+                    pass
                 total = float(self._reference_entry_track_total_length_m)
                 if total > 0.0 and self._track_loop:
                     self._track_odometer_m = self._track_odometer_m % total
@@ -3818,6 +3842,51 @@ class AVStack:
             "source": source,
         }
     
+    def _track_end_reached(self) -> Optional[str]:
+        """Why the run must end here because the track does, or None. Uses the unwrapped odometer.
+
+        `safety.track_end_stop_mode: geometry` (T-SLOOP-OPEN-TRACK-END, 2026-11-18): on a path that does not close the stack stops on its own odometer
+        while every ground-truth field still measures the road (`open_track_stop_station_m`). `legacy_gt_corrupt` = the rule that trusted the YAML
+        `loop` flag: 5 m before the end, wait for three lookahead lane lines beyond 20 m — a race the car lost once in ten at 0.12 g on s_loop (the at-car
+        ground truth wrapped at 452.2 m before any lookahead line passed 20 m, and the wrapped cross-track latched an emergency stop).
+        """
+        total = self._reference_entry_track_total_length_m
+        if self._track_loop_verified or total is None:
+            return None
+        odo = self._track_odometer_unwrapped_m
+        mode = str(self.safety_config.get('track_end_stop_mode', 'geometry'))
+        if mode == 'geometry' and getattr(self, '_track_path_closed', None) is False:
+            from av_stack.track_geometry import open_track_stop_station_m
+            # the next check comes one odometer step later; the display-asleep loop alternates 36 / 70 ms, so that step is up to twice the last
+            stop_at = open_track_stop_station_m(
+                total, getattr(self, '_gt_lookahead_distance_m', 8.0), getattr(self, '_track_sample_spacing_m', 1.0),
+                2.0 * max(getattr(self, '_track_odometer_last_deltas_m', (0.0, 0.0))),
+            )
+            if odo >= stop_at:
+                logger.info(
+                    "End of open track: odometer=%.1fm, stop station=%.1fm, path end=%.1fm. Stopping gracefully.", odo, stop_at, total,
+                )
+                return "track_end_open_path"
+            return None
+        if odo < total - 5.0:
+            return None
+        if not self._track_loop:
+            # Explicitly non-looping: stop immediately.
+            logger.info("End of non-looping track reached (odometer=%.1fm, total=%.1fm). Stopping gracefully.", odo, total)
+            return "track_end_non_looping"
+        if self._gt_boundary_corrupt_streak >= 3:
+            # YAML says loop but GT boundaries are gone — Unity didn't loop.
+            logger.info(
+                "Track claims loop=true but GT boundaries corrupt for %d frames at odometer=%.1fm/%.1fm — stopping gracefully.",
+                self._gt_boundary_corrupt_streak, odo, total,
+            )
+            return "track_end_gt_corrupt"
+        if odo >= total + 10.0:
+            # Drove 10m past total_length with clean GT — track truly loops.
+            self._track_loop_verified = True
+            logger.info("Track loop verified at odometer=%.1fm (total=%.1fm).", odo, total)
+        return None
+
     def run(self, max_frames: Optional[int] = None, duration: Optional[float] = None):
         """
         Run AV stack main loop.
@@ -3858,6 +3927,7 @@ class AVStack:
                 # Check frame limit
                 if max_frames and self.frame_count >= max_frames:
                     logger.info(f"Reached frame limit: {max_frames}")
+                    self._run_end_reason = "frame_limit"
                     break
 
                 # Optional early-stop: end run a short time after emergency stop latches.
@@ -3875,6 +3945,7 @@ class AVStack:
                             f"Ending run {end_after_emergency_s:.1f}s after emergency stop latch "
                             f"(elapsed={elapsed_since_latch:.2f}s)"
                         )
+                        self._run_end_reason = "emergency_stop"
                         break
                 
                 # Check duration limit
@@ -3882,46 +3953,13 @@ class AVStack:
                     elapsed = time.time() - start_time
                     if elapsed >= duration:
                         logger.info(f"Reached duration limit: {duration}s")
+                        self._run_end_reason = "duration"
                         break
 
-                # End-of-track check.  Uses the unwrapped odometer so it works
-                # even when YAML says loop:true but Unity doesn't loop the mesh.
-                if (
-                    not self._track_loop_verified
-                    and self._reference_entry_track_total_length_m is not None
-                    and self._track_odometer_unwrapped_m
-                    >= self._reference_entry_track_total_length_m - 5.0
-                ):
-                    if not self._track_loop:
-                        # Explicitly non-looping: stop immediately.
-                        logger.info(
-                            "End of non-looping track reached (odometer=%.1fm, total=%.1fm). "
-                            "Stopping gracefully.",
-                            self._track_odometer_unwrapped_m,
-                            self._reference_entry_track_total_length_m,
-                        )
-                        break
-                    elif self._gt_boundary_corrupt_streak >= 3:
-                        # YAML says loop but GT boundaries are gone — Unity didn't loop.
-                        logger.info(
-                            "Track claims loop=true but GT boundaries corrupt for %d frames "
-                            "at odometer=%.1fm/%.1fm — stopping gracefully.",
-                            self._gt_boundary_corrupt_streak,
-                            self._track_odometer_unwrapped_m,
-                            self._reference_entry_track_total_length_m,
-                        )
-                        break
-                    elif (
-                        self._track_odometer_unwrapped_m
-                        >= self._reference_entry_track_total_length_m + 10.0
-                    ):
-                        # Drove 10m past total_length with clean GT — track truly loops.
-                        self._track_loop_verified = True
-                        logger.info(
-                            "Track loop verified at odometer=%.1fm (total=%.1fm).",
-                            self._track_odometer_unwrapped_m,
-                            self._reference_entry_track_total_length_m,
-                        )
+                _track_end = self._track_end_reached()
+                if _track_end:
+                    self._run_end_reason = _track_end
+                    break
 
                 # Rate limiting: maintain target FPS.
                 # When inter-frame extrapolation is enabled, poll at a faster rate
@@ -9990,6 +10028,7 @@ class AVStack:
                                 f"{self._gt_boundary_corrupt_streak} consecutive frames — "
                                 f"likely end of track. Stopping gracefully."
                             )
+                            self._run_end_reason = "gt_boundaries_corrupt"
                             self.running = False
                         gt_left_lane_line_x = None
                         gt_right_lane_line_x = None
@@ -13560,6 +13599,9 @@ class AVStack:
         
         if self.recorder:
             logger.info(f"Closing data recorder: {self.recorder.output_file}")
+            _provenance = getattr(self.recorder, 'metadata', {}).get("recording_provenance") if isinstance(getattr(self.recorder, 'metadata', None), dict) else None
+            if isinstance(_provenance, dict):
+                _provenance["run_end_reason"] = getattr(self, '_run_end_reason', '') or "unspecified"
             self.recorder.close()
             logger.info(f"Recorded {self.frame_count} frames")
             if getattr(self, '_steering_injection_log', None):

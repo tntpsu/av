@@ -20,7 +20,7 @@ Usage (tests):
 from __future__ import annotations
 
 import math
-from typing import NamedTuple
+from typing import NamedTuple, Optional
 
 
 class GeometryViolation(NamedTuple):
@@ -266,3 +266,43 @@ def actor_lane_offset_m(actor_cfg: dict, layout: LaneLayout) -> float:
         return (i - (layout.lanes - 1) * 0.5) * layout.lane_width_m
     return float(actor_cfg.get("lane_offset_m", 0.0) or 0.0)
 
+
+# ── the end of an open track (T-SLOOP-OPEN-TRACK-END, 2026-11-18) ─────────────────────────────────────────────────────
+
+# The map odometer's own tolerance: lint `map_odometer_vs_gt` WARNs above it (invariant_lint.MAP_ODOMETER_WARN_M — a test keeps the two equal).
+TRACK_END_ODOMETER_TOLERANCE_M = 1.0
+
+
+class TrackClosure(NamedTuple):
+    closed: bool
+    end_gap_m: float
+    path_length_m: float
+    sample_spacing_m: float
+
+
+def track_path_closure(track_cfg: dict) -> Optional[TrackClosure]:
+    """Whether the path Unity builds from this YAML closes, by the test Unity applies (`TrackPath.IsClosed`: more than two samples and
+    |P[0] − P[-1]| < ½ · sample spacing, 3-D). A closed path wraps its station at the seam; an open one clamps at its last sample and every ground-truth
+    field past it is extrapolated. The YAML `loop` flag does not close a path. None = not decidable here (no segments, or a `loop_connector` Unity adds
+    that the Python twin of the path does not build)."""
+    if not isinstance(track_cfg, dict) or not track_cfg.get("segments") or bool(track_cfg.get("loop_connector", False)):
+        return None
+    try:
+        import numpy as np
+        from tools.gt_path_curvature_replay import build_path
+        from tools.gt_station_replay import StationReplay
+        spacing = float(track_cfg.get("sample_spacing", 1.0) or 1.0)
+        replay = StationReplay(build_path(track_cfg), spacing=spacing, loop=True)
+        gap = float(np.linalg.norm(np.asarray(replay.P[0], dtype=float) - np.asarray(replay.P[-1], dtype=float)))
+        return TrackClosure(bool(len(replay.P) > 2 and gap < 0.5 * spacing), gap, float(replay.total), spacing)
+    except Exception:
+        return None
+
+
+def open_track_stop_station_m(total_length_m: float, gt_lookahead_m: float, sample_spacing_m: float, frame_travel_m: float) -> float:
+    """The last station at which every ground-truth field of an OPEN track is still a measurement of the road. Unity evaluates the lane lines
+    `gt_lookahead_m` ahead of the car on a path sampled every `sample_spacing_m`; past the last sample they are extrapolated (s_loop: 15.9–18.3 m "lane
+    lines" from 5.6–6.2 m before the end, under the 20 m sanity limit), and past the end itself the at-car fields wrap to the far side of the path. The
+    stop leaves that reach, the odometer's tolerance and the distance the car covers before the next check."""
+    reach = max(0.0, float(gt_lookahead_m)) + max(0.0, float(sample_spacing_m))
+    return float(total_length_m) - reach - TRACK_END_ODOMETER_TOLERANCE_M - max(0.0, float(frame_travel_m))

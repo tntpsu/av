@@ -1478,6 +1478,83 @@ def gt_station_quantisation(f: h5py.File) -> Dict[str, Any]:
     return out
 
 
+TRACK_ODOMETER_RAW, MAP_ODOMETER_CORRECTION, MAP_STATION, GT_LOOKAHEAD_DISTANCE = (
+    "control/track_odometer_raw_m", "control/map_odometer_correction_m", "control/velocity_profile_station_m", "vehicle/ground_truth_lookahead_distance")
+
+
+def track_end_reach(f: h5py.File) -> Dict[str, Any]:
+    """How far the run drove along a path that does not close. {"available", "reason"} or {"available": True, "closed", "end_gap_m", "path_length_m",
+    "sample_spacing_m", "gt_lookahead_m", "station_max_m", "frames_lookahead_past_end", "frames_past_end", "stop_mode", "run_end_reason"}. `stop_mode` is the
+    arm, `safety.track_end_stop_mode` in the snapshot — absent = a recording from before the switch, when only the legacy rule existed. The station is the stack's
+    UNWRAPPED map odometer (raw − correction, recordings since 2026-11-13; before that the wrapped station, unwrapped at each drop of more than half the path)."""
+    try:
+        from tools.gt_station_replay import replay_for_track, track_yaml_for
+    except ImportError:  # pragma: no cover - import layout
+        try:
+            from gt_station_replay import replay_for_track, track_yaml_for  # type: ignore
+        except ImportError:
+            return {"available": False, "reason": "gt_station_replay not importable"}
+    yml = track_yaml_for(_track_id(f))
+    if yml is None:
+        return {"available": False, "reason": "no track YAML for this recording's track_id"}
+    try:
+        rep = replay_for_track(yml)
+        gap = float(np.linalg.norm(np.asarray(rep.P[0], dtype=float) - np.asarray(rep.P[-1], dtype=float)))
+    except Exception as exc:
+        return {"available": False, "reason": f"track path not reproducible: {exc!r}"}
+    out: Dict[str, Any] = {"available": True, "closed": bool(len(rep.P) > 2 and gap < 0.5 * rep.spacing), "end_gap_m": gap,
+                           "path_length_m": float(rep.total), "sample_spacing_m": float(rep.spacing)}
+    if out["closed"]:
+        return out
+    raw, corr, st = _arr(f, TRACK_ODOMETER_RAW), _arr(f, MAP_ODOMETER_CORRECTION), _arr(f, MAP_STATION)
+    if raw is not None and corr is not None and len(raw) and len(raw) == len(corr) and float(np.nanmax(np.abs(raw))) > 0.0:
+        s = raw - corr
+    elif st is not None and len(st):
+        s = st + rep.total * np.concatenate([[0.0], np.cumsum(np.diff(st) < -0.5 * rep.total)])
+    else:
+        return {"available": False, "reason": f"fields absent: {TRACK_ODOMETER_RAW}, {MAP_STATION}"}
+    ld = _arr(f, GT_LOOKAHEAD_DISTANCE)
+    ld = ld[np.isfinite(ld) & (ld > 0.0)] if ld is not None else np.array([])
+    look = float(np.median(ld)) if len(ld) else 0.0
+    try:
+        reason = (json.loads(f.attrs["metadata"]).get("recording_provenance") or {}).get("run_end_reason") if "metadata" in f.attrs else None
+    except Exception:
+        reason = None
+    mode = ((read_snapshot(f) or {}).get("safety") or {}).get("track_end_stop_mode")
+    out.update(gt_lookahead_m=look, gt_lookahead_recorded=bool(len(ld)), station_max_m=float(np.nanmax(s)), stop_mode=mode or "legacy_gt_corrupt (key absent)",
+               frames_lookahead_past_end=int(np.sum(s + look > rep.total)), frames_past_end=int(np.sum(s >= rep.total)), run_end_reason=reason)
+    return out
+
+
+def check_track_end_reach(f: h5py.File) -> Dict[str, Any]:
+    """Every ground-truth field of the run measures the road (T-SLOOP-OPEN-TRACK-END, 2026-11-18). On a path that does not close — Unity's
+    `TrackPath.IsClosed`; the YAML `loop` flag does not close it, and hairpin_15, highway_65, highway_3lane, hill_highway and s_loop are open — the lane lines
+    Unity evaluates a lookahead ahead of the car are extrapolated once car + lookahead passes the last sample (s_loop: 15.9–18.3 m "lines", under the stack's
+    20 m sanity limit), and the at-car fields wrap once the car passes the end itself (s_loop at 0.12 g, 1 run in 10: cross-track 0.000 → −3.574 m at 452.2 m
+    of 452.0, then an emergency stop). WARN = frames whose lookahead ground truth lies past the end; FAIL = frames at or past the end, where no at-car GT
+    number is a measurement. SKIP on a closed path or without the track YAML."""
+    fid, title, ref = "track_end_reach", "the run ends before the ground truth runs off an open track's end", "T-SLOOP-OPEN-TRACK-END (2026-11-18)"
+    r = track_end_reach(f)
+    if not r["available"]:
+        return _finding(fid, title, "SKIP", r["reason"], motivated_by=ref)
+    if r["closed"]:
+        return _finding(fid, title, "SKIP", f"the path closes (end {r['end_gap_m']:.2f} m from its start): it has no end", value=r, motivated_by=ref)
+    fields = [TRACK_ODOMETER_RAW, MAP_ODOMETER_CORRECTION, MAP_STATION, GT_LOOKAHEAD_DISTANCE]
+    thr = "odometer + GT lookahead ≤ path length on every frame (FAIL: odometer ≥ path length)"
+    head = (f"open path, {r['path_length_m']:.1f} m (end {r['end_gap_m']:.1f} m from its start); the run reached {r['station_max_m']:.1f} m on the stack's odometer, "
+            f"GT lookahead {r['gt_lookahead_m']:.2f} m" + ("" if r["gt_lookahead_recorded"] else " (not recorded — only the at-car fields are judged)")
+            + f", stop rule: {r['stop_mode']}" + (f", run end: {r['run_end_reason']}" if r.get("run_end_reason") else ""))
+    if r["frames_past_end"]:
+        return _finding(fid, title, "FAIL", f"{head} — {r['frames_past_end']} frame(s) at or past the end: the at-car ground truth there (cross-track, heading, "
+                        "curvature, station) is the path's far side, not the road. Do not score this run; the stack must stop first (safety.track_end_stop_mode: geometry)",
+                        value=r, threshold=thr, fields=fields, motivated_by=ref)
+    if r["frames_lookahead_past_end"]:
+        return _finding(fid, title, "WARN", f"{head} — {r['frames_lookahead_past_end']} frame(s) whose lookahead ground truth (lane lines, lane centre) lies past "
+                        "the last path sample and is extrapolated; the at-car fields are still the road's", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", f"{head} — {r['path_length_m'] - r['station_max_m'] - r['gt_lookahead_m']:.1f} m short of the first extrapolated lookahead sample",
+                    value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def check_gt_station_quantisation(f: h5py.File) -> Dict[str, Any]:
     """The ground-truth station arm a recording carries agrees with its data (T-TRAFFIC-STATION-QUANTISED-1M, 2026-11-16).
 
@@ -1929,7 +2006,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_traffic_actor_reaction,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_field_health,
 ]
 
 

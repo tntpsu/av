@@ -1,0 +1,4 @@
+# Kill-switch arm (T-SLOOP-OPEN-TRACK-END, 2026-11-18): the legacy end-of-track rule — trust the YAML `loop` flag and stop only once three lookahead
+# ground-truth lane lines read beyond 20 m. On s_loop at 0.12 g the car reached the path's end first in 1 run of 10 (at-car GT wrapped → emergency stop).
+safety:
+  track_end_stop_mode: legacy_gt_corrupt

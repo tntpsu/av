@@ -1343,6 +1343,10 @@ safety:
   emergency_stop_error: 4.0
   emergency_stop_release_speed: 0.2
   emergency_stop_end_run_after_seconds: 3.0
+  # T-SLOOP-OPEN-TRACK-END (2026-11-18): 'geometry' = a path that does not close (Unity's TrackPath.IsClosed; the YAML `loop` flag does not close it)
+  # ends the run on the odometer, at path length − (GT lookahead + sample spacing + odometer tolerance + one step), while every ground-truth field
+  # still measures the road. 'legacy_gt_corrupt' = wait for three lookahead lane lines beyond 20 m (kill-switch; config/exp_ab_track_end_stop_legacy.yaml).
+  track_end_stop_mode: geometry
   emergency_stop_use_gt_lane_boundaries: true
   emergency_stop_gt_lane_boundary_margin: 0.05
   # T-SAFETY-ESTOP-FRAME (2026-10-15): the GT lane-line fields are a LOOKAHEAD quantity (6-8 m ahead); testing them
