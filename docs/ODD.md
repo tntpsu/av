@@ -43,8 +43,8 @@ second actor). Mixed traffic, intersections and pedestrians stay out of the ODD.
 ## Sensor Assumptions
 
 - **Single forward camera** — Unity renders at 60 FPS; the Python pipeline runs at ~21.6 Hz (the '13 FPS' figure was a synthetic capture counter, fixed 2026-10-05)
-- **Lane detection:** segmentation model wired in but its checkpoint mislabels the car hood as lane, so the **CV pipeline is the de facto active path** (retraining pipeline ready: `tools/segmentation/train_pipeline.sh`)
-- **CV fallback** available via `--use-cv` flag
+- **Lane detection:** the **segmentation CNN is the active path on every frame** (`perception/detection_method`; checkpoint `segnet_best.pt`, 2026-04-04; hood rows masked in code). It needs retraining for multi-lane roads and tight arcs (retraining pipeline ready: `tools/segmentation/train_pipeline.sh`)
+- **CV pipeline** only via the `--use-cv` flag, or when the segmentation checkpoint is missing
 - **Simulated forward radar/lead telemetry** for Step 5 ACC scenarios
 - **Lead association is producer-side and single-target only**
 - **No LIDAR or GPS**

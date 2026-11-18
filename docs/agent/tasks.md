@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-17 09:00 (T-METRIC-PERCEPTION-STABILITY-FRAME — DONE, committed: Perception stability scored on the perception − GT residual (`PERCEPTION_STABILITY_REFERENCE = "gt_residual"`); goldens zero delta, hairpin_15 Perception 94.0 → 100.0 (min layer 96.9), s_loop 98.0 → 100.0, no layer lower on 35 recordings; four perception follow-ups filed, incl. T-PERC-LANE-WIDTH-ON-GRADE.) Previous: 2026-11-16 13:50 (T-TRAFFIC-DENSE-FOLLOWERS — L3d, two reactive followers in the target lane: Unity ×6 on the rebuilt player (4 asleep + 2 awake) + L3c ×2 controls: first decision = L3c's (commit-past 0.560–0.580 vs 0.561 / 0.587), braking decays down the chain (F1 −0.75…−0.81, F2 −0.59…−0.65 m/s², min F1–F2 gap 23.57 m), the RETURN to lane 1 waits ≈ 8 s for F2 (`unsafe_follower`), 24/24 changes, 0 collisions; gate + lint attribute a road user's braking to the ego only after its first commit; Unity fix: an IDM actor's first step read its leader's speed as 0 (player rebuilt 10:33); FILED T-TRAFFIC-STATION-QUANTISED-1M, T-SENSOR-REAR-CORNER-RADAR-MODEL, T-LANE-CHANGE-L6-GAP-MERGE).
+**Last updated:** 2026-11-18 14:00 (everything to here COMMITTED in ten single-topic commits: build stamp, traffic-station arms + typed cars, signed-κ oscillation windows, run-end censoring, open-track end stop, geometry check on a grid — highway launch 28 s → 0.06 s, newest-recording test pickers, docs, overlays, reports. T-TRACK-LOOP-FLAG filed OPEN: five base tracks and 19 scenarios say `loop: true` on an open path; the flag drives the profiles, the odometer and Unity's actors, so it is not flipped without pairs. 0.12 g NOT promoted; traffic-station arms NOT promoted.) Previous: 2026-11-18 13:05 (typed traffic cars are the LAUNCHER default; T-SPEED-BUDGET-0-12-CERTIFY lane-change half scored in both regimes — P/W/F asleep 23/11/1 → 25/10/0, awake 24/11/0 → 20/12/3: the awake 0.12 g L3 abort scenario collides in 3 of 5, T-LANE-CHANGE-ABORT-WINDOW-0-12 filed; ρ identified 0.50 at 0.10 g / 0.45 at 0.12 g, YAML still 0.35; T-SLOOP-OPEN-TRACK-END fix installed and validated, 10 of 10 new-rule runs stop at 442–443 m, the legacy control ran off the end again. NOT promoted, nothing committed.)
 
 ---
 
@@ -52,7 +52,7 @@ pattern (`104809`, median dt 0.035) — the regime is read from the recording, n
 `reserve_identified` WARN on the old-player run) — ρ was identified on L2's straight; car accel p95 stayed inside a_rem on every change. Belongs to "a change on the corner by
 design" (untested since Phase 4). `highway_3lane` says `loop: true` but does not close geometrically (7012.4 m), hence the +40 m translation instead of a wrapped station.
 
-### T-TRAFFIC-STATION-QUANTISED-1M — every traffic actor's (and the ego's) GT station is the NEAREST 1 m path sample (2026-11-16, FILED — measurement/plant defect, not fixed)
+### T-TRAFFIC-STATION-QUANTISED-1M — every traffic actor's (and the ego's) GT station is the NEAREST 1 m path sample (2026-11-16, CODED behind two arms default OFF; stage 1 gate run, NOT promoted; committed 2026-11-18)
 `GroundTruthReporter.FindClosestPointOnOval` returns `tp.Distances[bestIdx] / tp.TotalLength` — the nearest pre-sampled `TrackPath.Points` index (`sample_spacing: 1.0`), with no
 projection onto the segment; `TryGetRoadFrameMetricsAtWorldPosition` sets `arcDistanceM` from it. The lateral offset error is second-order (≈ 1 mm on R100); the STATION is
 first-order quantised to 1 m. Evidence on every L3c / L3d recording: `vehicle/traffic_actor_leader_gap_m` always ends in ≈ .57 (45.57 / 44.57 toggling), the lane table's gaps read
@@ -63,6 +63,356 @@ these 1 m gap steps), the lane traffic table = MOBIL's gaps (`AVBridge` ~2746–
 **Candidate remedy (one line + rebuild):** add the along-track residual `Vector3.Dot(worldPos − roadCenterAtObject, roadDirection)` to `arcDistanceM`. **Gate:** identity re-run
 of L2–L5 / L3b / L3c / L3d and the ACC lead metrics (H2, G2 TTC), both regimes; expect smoother actor accel and a few-cm shift in every gap-based number — never compare a follower
 decel or a TTC across that rebuild. Capability: trustworthy gaps for dense traffic and for any sensor model built on the GT table.
+
+**Plan (2026-11-16, approved):** `~/.claude/plans/crystalline-conjuring-emerson.md` — one continuous Frenet projection (`FindContinuousTOnPath`: nearest index, project in XZ onto the
+two adjacent segments, station = `Distances[i0] + u·Δ`) behind TWO recorded, CLI-overridable arms in ONE player rebuild: `trafficStationContinuous` (stage 1) and
+`egoStationContinuous` (stage 2, gated separately). The "one-line dot-product residual" above is superseded: it fixes `arcDistanceM` only and leaves the ego heading staircase.
+
+**Phase 0 — offline oracle (`python3 tools/gt_station_replay.py <rec>`, `--traffic`, `--sweep tracks/*.yml`; read-only).**
+*Measurement.* The Python twin IS Unity's algorithm: legacy-arm road heading vs recorded max |Δ| 0.0009–0.0026° (hill 112622, mixed 030343, s_loop 030341, hairpin 030228), lateral
+offset 0.0 mm, path κ p99 1e-5. Heading sawtooth (legacy − continuous) std vs κ·spacing/√12: hill R100 0.160 / 0.159° (0.165), mixed R200 0.082 (0.082), R60 0.287 (0.273), s_loop R40
+0.401–0.424 (0.412), R50 0.332 (0.329), hairpin R20 0.414 / 0.432 (0.414), R15 0.513 / 0.540 (0.551). Lateral-offset change ≤ 6.3 mm. Traffic (L3d 105029): gap step 0 on 51–66 % of
+frames, exactly the spacing on 34–49 %; residual std 0.384–0.420 m (two independently snapped ends: spacing/√6 = 0.408).
+*Mechanism.* The steering command follows the sawtooth in the SAME frame on LMPC and Stanley arcs: corr(sawtooth, high-pass steering) lag 0 = +0.50…+0.88, 25–78 % of the
+high-frequency steering variance, lags 1–2 ≈ 0. In the three asleep recordings its LOW-frequency (aliased, < 1 Hz) part is 1.7–2.8 % of its variance (0.012–0.027°) with no consistent
+coupling to the at-car error — do not expect a lateral score to move.
+*Decisions for Phase B.* (1) Centred-tangent half-window = spacing/2 under the ego arm (today's clamp(L·0.001, 0.1, 0.5) leaves 0.10–0.13° p2p on s_loop and 0.22–0.29° on hairpin
+with a continuous station; spacing/2 leaves ≤ 0.034°). (2) `GetPathCurvature` must take centred-tangent directions at s ± 1.5 m under the ego arm: a continuous station with today's
+piecewise-constant segment directions spikes κ to 1.32–1.33× on hill / s_loop / mixed arcs (centred tangent: 1.000 [1.000, 1.003]). (3) **Hairpin's GT κ reads 14.5–16.4 % high
+TODAY** (R20 1.164, R15 1.145; 0.5 m spacing puts 7 segments in the 3 m window; 0.992–0.997 on 1 m tracks) and the ego arm makes it 1.000 — the κ-scheduled steady-sideslip model and
+its identification (two hairpin rows) read that field, so stage 2 re-checks the hairpin exit state and adds a hairpin comparison boundary.
+
+**Phase 0.5 — Smell 7, the sawtooth's closed-loop role (harness option `station_quantisation_m`, default 0 = identity, 301 tests green).** The sign-contract plant has always
+computed its station analytically, i.e. it has always been the CONTINUOUS arm; q = 1.0 is today's Unity and reproduces the sawtooth (0.089 / 0.295 / 0.395° on R200 / R60 / R40).
+A 0.2 m kick on the settled arc, kinematic and dynamic plant, regular 50 ms and 34 / 70 ms frames, R500 … R40: the continuous station is not less damped — first undershoot at most 0.04 of the kick above
+the quantised arm (R500 at 15 m/s awake, 0.36 vs 0.32, with lower ringing after) and up to 0.13 below it, settle time equal or shorter (hill R100: 2.6–2.8 s vs 10.5–12 s; s_loop R40 asleep 4.8 vs 11.5 s), residual ringing equal or lower.
+**Verdict: PASS — the ego arm may go to its Unity gate.** Steering-rate p95 on a settled arc drops 0.1–1.1 → 0.003–0.06 per second. Harness-only, NOT measured in Unity: at a
+perfectly constant speed the sawtooth's harmonics alias to n·v·dt/q (R100 at 9.9 m/s, 50 ms: 0.20 Hz, 9.8 mm; at exactly 10.0 m/s 0 Hz and 1.1 mm) — Unity's speed scatter
+(±0.04–0.11 m/s) dilutes it (see Phase 0). The kinematic harness diverges at R15 on both arms (known, `test_stanley_tight_curve_contract` header) — hairpin is judged in Unity only.
+Traffic (`tests/lane_change_harness.py`, L3d, both cadences): q = 1.0 reproduces Unity — ego-led |Δaccel| p95 0.555 (Unity 0.53), actor-led 0.44–0.51 (0.35), F1 hardest decel
+−0.79 / −0.84 (Unity −0.75…−0.81), F2 −0.56 / −0.60 (−0.59…−0.65); q = 0 predicts |Δaccel| p95 0.04–0.09, F1 −0.42 / −0.43, F2 −0.17 / −0.18, min F1–F2 gap 24.4 m, and the SAME
+commit frames and commit-past progress (L2 and L3d). So ≈ 0.4 m/s² of every recorded follower decel is the gap steps. `T-LAT-FOLLOWING-WEAVE-12MPS`: untested here (at 12.0 m/s ×
+50 ms the 5th harmonic aliases to 0 Hz, but the harness amplitude on R200 is ≤ 3 mm — not a candidate on that evidence alone).
+**Phase B–F (2026-11-16 afternoon, committed 2026-11-18, all three arms default OFF = legacy).** `TrackPath.ProjectToDistance` / `FootOnSegment` (XZ segment projection),
+`GroundTruthReporter.FindTOnPath(p, continuous)` behind `trafficStationContinuous` (`--gt-traffic-station-continuous`) and `egoStationContinuous` (`--gt-ego-station-continuous`);
+recorded `vehicle/gt_station_projection_traffic` / `_ego`, `vehicle/gt_station_m`, `vehicle/traffic_actor_station_m`; lint `gt_station_quantisation` (32 checks) + the
+`map_odometer_vs_gt` direct reading; gate / analyze §29 print the arm; `tools/gt_station_replay.py` in SCRIPT_RUNBOOK; `tests/test_gt_station_projection.py` (28).
+**Stage 1 gate — traffic arm ON, ego arm OFF, 23 recordings 16:57–17:55, regime verified from median dt (awake 0.050, asleep 0.035).**
+*Measurement.* Gap residual 0.013–0.054 × spacing on every run with traffic (legacy 0.38–0.42), step = spacing on 0–1.5 % of frames (legacy 34–49 %); lint PASS everywhere, 0 lint
+FAIL, 0 collisions. Reactive-actor per-frame IDM |Δaccel| p95: ego-led 0.09–0.14, actor-led 0.036–0.039 (legacy 0.53 / 0.35; harness 0.04–0.09). Follower hardest IDM accel after the
+first commit −0.47…−0.75 (legacy −0.75…−0.85). Awake L2 / L3 / L3b / L4 / L5 PASS, L3c WARN (only the pre-existing lint WARN `signal_integrity_rate_limit_source`); asleep
+L2 / L3 / L3b / L4 / L5 PASS, L3c WARN, L3d ×4: 3 WARN + **1 FAIL (173132)**. H2 identity (TTC min 44.52 vs 44.53 s, post-conv RMSE 1.42 vs 1.32 m). G2 TTC min
+**2.32 s** — 0.02 ABOVE the plan's 2.28–2.30 band (four legacy runs 2.29–2.31), collisions 0: outside the letter of the band, on the safe side, one run.
+*Mechanism of the L3d FAIL — run-end truncation, not the manoeuvre.* The fourth change (1 → 2) committed at 83.33 s and needs ≈ 4.68 s + `LANE_CHANGE_HOLD_S` 2.0 = 90.01 s; the run
+ends at 89.97 s and `tools/lane_compliance.py` ~180 defaults an unfinished change to `failed`. The legacy asleep L3d runs commit the fourth change at 82.74–83.04 s (worst margin 0.28 s, 104809); the three asleep arm-ON repeats at 83.00–83.12 s (need 89.71–89.80 s, all success). Commit-1 → commit-4 interval 47.07–47.29 s arm ON vs 47.11–47.19 s legacy, and the fourth-commit means differ with no consistent sign between regimes — a systematic commit-time shift from the arm is NOT established.
+**Verdict: NOT PROMOTED — the plan's bar is "every L gate PASS" and 1 of 4 asleep L3d runs FAILs — 0.04 s short on a ≤ 0.3 s run-end margin that pre-exists the arm.** The arm stays default false. Re-gate L3d
+only (≥ 5 asleep) after T-LANE-CHANGE-RUN-END-CENSORED. Not tested: stage 2 (ego arm), dense traffic beyond L3d, the nightly pool. The gate recordings carry a CLI arm and are NOT
+marked EXPERIMENT — freshest-per-track pickers will take them as track samples (173132 carries the FAIL).
+**Re-gate 2026-11-17 10:13–10:29 — L3d only, traffic arm ON, ego arm OFF, 5 asleep + 2 awake on the 11-16 16:56 player: 7 of 7 WARN, 0 FAIL. The bar is met as it was applied on
+11-16 (no FAIL; the only WARN is the standing lint WARN). DEFAULT NOT FLIPPED — the promotion is the user's decision.**
+*Measurement.* Regime from the recording: median dt 0.035 ×5 (asleep), 0.050 ×2 (awake); arm fields 1 / 0 on all seven (`recording_20261117_101325`, `101541`, `101758`, `102016`,
+`102234`, awake `102446`, `102655`). Every run: 4 changes, 4 success, 0 failed / incomplete / aborted, LaneCompliance 100, time-in-target 1.000, collisions 0, TTC min
+20.19–20.52 s, lint 0 FAIL and exactly one WARN (`signal_integrity_rate_limit_source`), overall 97.16–97.34 (min scored layer Trajectory 99.1–99.3), gap residual 0.043–0.044 ×
+spacing, step = spacing on 0 % of frames. Follower's hardest IDM accel after the first commit −0.47…−0.49 m/s², the second actor −0.22; smallest actor-behind-actor gap
+24.06–24.09 m; per-frame |Δaccel| p95 0.085–0.115 (ego-led) / 0.036–0.037 (actor-led). Car lateral accel p95 inside the planner's a_rem on all 28 changes. ρ per change: 0.388
+(101758) and 0.377 (102234) on the 0 → 1 change, 0.354 (102016) on the 1 → 0 return, every other change ≤ 0.33; planner 0.35.
+*What these runs do and do not show.* (1) Run-end censoring was NOT exercised: the fourth change committed at 82.50–82.93 s and finished its hold 0.4–0.8 s before the run end on
+all seven. The 173132 mode is covered by the scorer fix (re-scored today: 3 success + 1 `incomplete`, WARN) and its unit tests, not by a new run. (2) The 0.47–0.50 return ρ of
+T-LANE-CHANGE-OVERHEAD-L3D-RETURN did not appear (it was 3 of 13 runs); ρ above 0.35 did, on 3 of 7 runs and now on the 0 → 1 change too — by the one definition (max over runs of
+the worse regime, rounded up to 0.05) these seven runs alone read 0.40. Not re-identified here. (3) "PASS" by the letter is not reachable on L3c / L3d on EITHER arm while the
+standing lint WARN is there: it is the three-lane perception reference saturating its rate limiter (38 % of approach frames), i.e. T-PERC-MULTILANE-CV-FALLBACK, not the arm.
+*Not tested today:* L2 / L3 / L3b / L3c / L4 / L5 / H2 / G2 on the arm (11-16: one run per regime each); stage 2 (ego arm); dense traffic beyond L3d; a nightly on the arm; G2's
+TTC 2.32 s is still one run. The seven recordings carry a CLI arm and are not marked EXPERIMENT — tonight's ACC sweep will take the newest (102655, awake) as L3d's sample.
+
+### T-LANE-CHANGE-RUN-END-CENSORED — a change still in its hold window when the run ends is scored `failed` (2026-11-16 filed; **CODE DONE 2026-11-17, committed 2026-11-18 — scorer measurement defect**)
+`tools/lane_compliance.py` ~180–194: outcome defaults to `failed`; success needs in-lane + `LANE_CHANGE_HOLD_S` inside the recording. L3d's last change finishes its hold within ≈ 0.6 s of the 90 s run end on every run read today. Remedy: a right-censored change (run ends before commit + T_MAX + HOLD with no failure observed) is `incomplete` — unscored, excluded from
+time-in-target — behind a `scoring_registry` switch; `lane_change_scenario_gate.later_changes_legitimate` accepts it. Alternative: a duration margin in the L3d scenario. Goal: L3d
+verdicts that do not depend on launch timing; unblocks the traffic-arm promotion.
+**2026-11-17 — implemented.** `scoring_registry.LANE_CHANGE_RUN_END_CENSORING = "incomplete"` (kill `"failed"`, which reproduces the old numbers). A change with no outcome observed is
+`incomplete` when the run ends before `t_start + LANE_CHANGE_T_MAX_S` (6.0 s), OR the car entered the lane within T_MAX and its hold is unbroken on the last frame. `incomplete` is
+unscored and its frames leave time-in-target; lateral accel and crossings are still read. A car that arrives AFTER T_MAX stays `failed`. The gate accepts `incomplete` only as the
+LAST change of a run. Routed through `scoring_frames.py`; `metrics.md` §7b; CLAUDE.md scoring-switch row.
+*Measurement.* 274 recordings carry `control/target_lane_index`; exactly ONE changes — `recording_20261116_173132` (L3d, asleep, traffic arm ON): failed 1 → 0, incomplete 1 (commit
+83.33 s, 6.64 s before the run end), LaneCompliance 80.9 → 100.0, gate FAIL → WARN (the pre-existing lint WARN only). Tests: `TestRunEndCensoring` (5),
+`test_a_final_change_cut_by_the_run_end_is_not_a_failure`, registry + PhilViz parity guards; lane suites 260 passed; comfort gate + scoring regression + PhilViz lint 147 passed, 8 xfailed.
+*Mechanism.* None in the stack — right-censoring: the scorer read "not observed" as "did not happen".
+*Not tested:* a fresh Unity run that ends mid-hold (the 11-17 L3d re-gate is the first chance to see one).
+
+### T-LANE-CHANGE-OVERHEAD-L3D-RETURN — L3d's keep-right return (1 → 0) reads ρ 0.47–0.50 against the planner's 0.35 on 3 of 13 runs (2026-11-16, FILED)
+**2026-11-17 data, not a re-identification:** 7 more L3d runs (arm ON) — the 0.47–0.50 mode 0 of 7; ρ > 0.35 on 3 of 7 (0.388 / 0.377 on the 0 → 1 change, 0.354 on the return). 3 of 20 for the large mode; the 0 → 1 change is now in scope too.
+Lint `lane_change_decision_contract` WARN on 103050 (legacy player, asleep), 174045 (arm ON, asleep), 174803 (arm ON + typed visuals, awake; gate FAIL `car_within_budget` 0.584 vs
+0.533 + 0.05). Present on the legacy player, so not the station arm. By the ONE definition (max over runs of the worse regime, rounded up to 0.05) L3d says 0.50 — re-identify on
+≥ 5 runs per regime before changing `tracking_overhead_ratio`, and find why this change is bimodal.
+**2026-11-18 data (T-SPEED-BUDGET-0-12-CERTIFY A arm, production 0.10 g, ASLEEP, 35 runs / 50 reduced-budget changes):** not L3d-specific and not only the return — ρ ≥ 0.43 on L2 pairs 1 and 5 (0.472, 0.493),
+L3d pairs 1 and 2 (0.470, 0.437) and L3b pair 5 (0.434); 12 of 50 over 0.35, 3 of 50 over 0.45; one gate FAIL (`car_within_budget`, L2 `070406`, 0.583 vs 0.531 + 0.05). 0 of 25 full-budget first changes over 0.21.
+The 11-18 nightly read its fresh L3d sample as "does not reproduce — no further action"; one clean sample does not clear a ≈ 1-in-35-runs event. The asleep half of "≥ 5 runs per regime" now exists and says 0.50; the awake half does not.
+The reserve is a RATIO identified on the full-budget change (path p95 0.64); on the reduced-budget change the excess looks closer to a constant ≈ 0.1–0.2 m/s² — check the form before re-sizing the constant.
+
+### T-LINT-AT-CAR-PAIR-NOISE-FLOOR — `at_car_pair_convention` WARNs on a straight track; it has no signal floor (2026-11-16, FILED)
+WARN on G2 171746 (arm ON); legacy G2 163536 / 163901 already read −0.885 / −0.891, so it pre-exists the arm. The check needs a signal floor before it reads a correlation.
+
+### T-TRAFFIC-VEHICLE-TYPED-VISUALS — traffic actors drawn as cars (sedan / wagon / suv / van / pickup), visual only (2026-11-16, IMPLEMENTED; launcher default ON since 2026-11-18 on the user's say, player default still OFF; committed 2026-11-18)
+`LeadVehicle.TypedVisuals` (`--traffic-vehicle-typed-visuals true`), per-actor YAML `vehicle_type`, default by actor index; collider and radar box unchanged; arm
+`vehicle/traffic_vehicle_typed_visuals`. Three awake runs: H2 detection 100 %, TTC 43.85 vs 44.52 s, Perception 100; L2 PASS (Perception 73.9 vs 75.2, report-only); L3d Perception
+67.9 vs 69.9–71.0 (report-only) and the T-LANE-CHANGE-OVERHEAD-L3D-RETURN FAIL above. Not tested: asleep, G1 / G2 / H5–H11, the segmentation model's response to coloured cars.
+
+### T-METRIC-OSC-GROWTH-KAPPA-SIGN — DONE 2026-11-17 (scorer only, committed 2026-11-18): the oscillation-growth stationarity test reads the SIGNED curvature
+**Switch:** `scoring_registry.OSCILLATION_STATIONARY_KAPPA_SIGN = "signed"` (kill `"abs"`); `oscillation_envelope_growth` multiplies `control/curvature_map_abs` by the sign of
+`ground_truth/path_curvature` (already an argument) before the `ptp < 0.001` test; the stretch table keeps |κ|; the summary says which ran
+(`control_smoothness.oscillation_stationary_kappa_sign`), analyze §3 prints it, PhilViz follows through `scoring_frames.registry_switches()`.
+
+**Measurement.** On |κ| s_loop's +R40 → −R40 reversal is one "operating point"; the stretch straddles it and the reversal's entry transient reads as a monotone rise:
+
+| s_loop run | stretch | windows rms (first → last) | Spearman ρ (bar 0.70) | Control |
+|---|---|---|---|---|
+| 0.12 g awake `20261117_103735` (EXPERIMENT) | 34–46 s | 0.004 → 0.032 | **+0.70** | **85.0** (−15, runaway) |
+| 0.12 g asleep `20261117_103353` (EXPERIMENT) | 34–46 s | 0.012 → 0.038 | +0.66 | 100 |
+| 0.10 g asleep `20261113_194944` | 36–49 s | 0.006 → 0.024 | +0.68 | 100 |
+| 0.10 g nightly `20261116_030341` | 36–50 s | 0.010 → 0.025 | +0.69 | 100 |
+
+On `103735` the stretch is the quiet +R40 arc (window RMS 0.004–0.007 over 34–37 s), the reversal at 41.4 s (entry rms 0.097 m) and the −R40 arc after it (0.032 at 44–46 s): a step
+between two operating points, read as a slope of 6.7 mm/s. All four runs sat within 0.04 of the ρ bar — s_loop's Control was one rank-correlation hair from −15 on each. Signed, the stretch
+splits (34–37 s + 44–46 s; 36–40 s + 47–50 s on the 0.10 g runs), no part reaches five windows, Control 100 on all four.
+
+**Mechanism.** None in the stack — the ruler's frame (instance 27 of verify-metric-frame). The defect cuts both ways: on |κ| a growing oscillation on the first arc of an S
+followed by a quiet second arc pools to ρ −0.48 and is MISSED; signed, the first arc trips (synthetic test).
+
+**Validation.** Freshest non-experiment recording on each of 28 tracks + the 18 files named in `golden_recordings.json`, both switch positions: **overall and Control identical on all
+46**; stretch tables differ on two (s_loop 3 → 4 stretches; H4 2 → 3 — a real ±0.0021 S). The twelve 2026-11-08 hill / mixed recordings keep their measured deductions. Tests:
+3 synthetic + 4 real-tier in `tests/test_oscillation_growth_stationary.py` (32 pass), registry guard, PhilViz parity; Tier 1 + scoring regression + lint + lane suites 171 pass, 8 xfail.
+`/revalidate --golden`: HOLD, no re-freeze.
+
+**Not claimed / not tested.** (a) **s_loop is now NOT MEASURABLE** — no s_loop arc holds one operating point for five 2-s windows inside the ± 3 s settle margin, so its Control 100
+is "nothing scorable", not "measured stable" (filed: **T-METRIC-OSC-GROWTH-SHORT-ARC-BLIND**). (b) The sign inherits the GT field's frame: a legacy-player grade artefact (−0.0177
+on hill before 2026-11-13) on an arc would read as a reversal — it can only remove windows; the hill goldens keep their stretch count and the 11-08 hill runs their deductions (± 0.3). (c) Not exercised on a recording
+where a lane-change path's curvature opposes the road's.
+
+### 0.12 g budget PROBE — 2026-11-17 (one EXPERIMENT run per track per cadence regime, `config/exp_ab_budget_0_12.yaml`): NOT a promotion
+Regime verified from the median dt (asleep 0.035, awake 0.050); lint 0 FAIL on all six; every layer not shown is 100. Lateral numbers are AT THE CAR.
+
+| Run | Overall | Traj | Control | SpeedCompl | RMSE / p95 / max (m) | Note |
+|---|---|---|---|---|---|---|
+| hill 0.12 asleep `103235` | 99.68 | 98.6 | 100 | 100 | 0.028 / 0.056 / 0.118 | R100 arcs 10.72 / 10.87 m/s, settled −0.022 m, 0 GROWING |
+| hill 0.12 awake `103624` | 99.65 | 98.5 | 100 | 100 | 0.030 / 0.074 / 0.121 | 10.72 / 10.85 m/s, settled −0.019 / −0.022, 0 GROWING |
+| hill 0.10 asleep `20261114_112622` | 99.72 | 98.8 | 100 | 100 | 0.024 / 0.055 / 0.093 | 9.76 / 9.88 m/s, settled −0.019 / −0.021 |
+| s_loop 0.12 asleep `103353` | 99.47 | 97.9 | 100 | **99.7** | 0.043 / 0.093 / 0.172 | every layer ≥ 95 |
+| s_loop 0.12 awake `103735` | 99.50 (97.63 on |κ|) | 97.9 | 100 (85.0 on |κ|) | **99.8** | 0.041 / 0.093 / 0.145 | every layer ≥ 95 with the signed detector |
+| s_loop 0.10 asleep `20261113_194944` | 98.65 | 98.5 | 100 | 86.5 | 0.030 / 0.069 / 0.103 | fails SpeedCompliance |
+| s_loop 0.10 nightly `20261116_030341` | 98.68 | 98.5 | 100 | 86.8 | 0.030 / 0.067 / 0.114 | fails SpeedCompliance |
+| hairpin 0.12 asleep `103511` / awake `103845` | 99.30 / 99.30 | 97.0 / 97.0 | 100 | 100 | 0.060 / 0.126 / 0.162 · 0.060 / 0.125 / 0.147 | |
+| hairpin 0.10 asleep `20261113_195059` / nightly `20261115_030228` | 99.30 / 99.27 | 97.0 / 96.9 | 100 | 100 | 0.060 / 0.126 / 0.151 · 0.062 / 0.128 / 0.150 | |
+
+- **Hill margin probe at 10.85 m/s (T-LMPC-SPEED-MARGIN-DESIGN's gate): no GROWING stretch in either regime**, settled arc offset −0.022 m (−0.017…−0.021 at 9.9), Trajectory −0.2.
+  One run per regime: a probe, not a certified margin.
+- **s_loop:** the Phase-0 prediction (Trajectory 94.5 at 0.12 g) is refuted by measurement — 97.9 in both regimes. Arc speeds R40 6.76–6.83, R50 7.60 m/s (0.116–0.119 g). The cost
+  is the reversal ENTRY TRANSIENT, not the settled offset: at the +R40 → −R40 reversal the entry rms goes 0.067–0.075 → 0.097 (awake) / 0.123 (asleep) and |e|max 0.10 → 0.145 / 0.172.
+  Lateral accel p95: s_loop 0.95 → 1.14 m/s², hill 0.97 → 1.17, hairpin 0.86 → 1.02–1.03.
+- **hairpin: the R15 arcs are POSTED-LIMIT bound (8 mph = 3.58 m/s) at both budgets** — 0.12 g does not move them (the staircase block's "R13 3.57 → 3.91" was wrong). Only the
+  R20 arcs move (4.39–4.48 → 4.84–4.91 m/s) and the score does not.
+- Lint: `map_odometer_vs_gt` WARN (s_loop, hairpin) is on the 0.10 g baselines too. **`speed_hold_authority` WARNs on hill at 0.12 g in both regimes and on neither 0.10 g hill
+  baseline:** planner-owned steady frames sit a median 0.07–0.08 m/s under target (0.03 at 0.10 g; the share > 0.10 m/s off is 41–48 % on all four). SpeedCompliance stays 100. Not investigated.
+
+**What a promotion still needs (T-SPEED-BUDGET-0-12-CERTIFY — as listed on 11-17; the status is in the block below):** A/B ≥ 5 runs per track in BOTH regimes on the six lateral tracks + the ACC / L pools' curve scenarios;
+an awake s_loop 0.10 g baseline (none exists since 2026-11-11); ρ re-identified (`tracking_overhead_ratio` sizes the lane change from this budget); the scoring regression; the user's say.
+
+**T-SPEED-BUDGET-0-12-CERTIFY — lateral half DONE, lane-change half ASLEEP-ONLY (2026-11-17 21:54 → 11-18 07:36). NOT promoted; `config/av_stack_config.yaml` untouched.**
+Arms: A = the working tree's base (0.10 g); B = `config/exp_ab_budget_0_12.yaml` (lateral) / `config/exp_ab_budget_0_12_acc_highway.yaml` (L scenarios: `acc_highway.yaml`'s 16 keys + the
+budget — lint `scenario_config_overlay` sees the scenario's keys in effect). B recordings are EXPERIMENT (rejected by every freshest-per-track picker); A recordings are production samples.
+Not run through `run_ab_batch.py`: it rewrites the base in place, so its B arm is not marked EXPERIMENT. Interleaved pairs, regime verified from each recording's median dt (0.050 awake,
+0.035 asleep), arm from the config snapshot. Manifests, score caches and scripts: scratchpad `cert012/` of session 11f3303c (not in the repo).
+
+*Measurement — lateral, 120 runs (6 tracks × 2 regimes × 5 pairs), 0 failed launches, 0 lint FAIL except the one run below.* Median [min–max] over 5; lateral numbers are AT THE CAR.
+
+| Track | Regime | Overall A → B | Trajectory A → B | RMSE A → B (m) | v median A → B | All layers ≥ 95, A / B |
+|---|---|---|---|---|---|---|
+| s_loop | awake | 98.66 → 99.50 | 98.5 → 97.9 | 0.029 → 0.042 | 6.35 → 7.50 | 0/5 / 4/5 |
+| s_loop | asleep | 98.68 → 99.51 | 98.6 → 97.9 | 0.028 → 0.041 | 6.50 → 7.52 | 0/5 / 5/5 |
+| hill_highway | awake | 99.69 → 99.65 | 98.7 → 98.5 | 0.026 → 0.030 | 9.89 → 10.86 | 5/5 / 5/5 |
+| hill_highway | asleep | 99.72 → 99.66 | 98.8 → 98.6 | 0.024 → 0.029 | 9.89 → 10.86 | 5/5 / 5/5 |
+| mixed_radius | awake | 99.75 → 99.67 | 98.9 → 98.6 | 0.021 → 0.028 | 11.96 → 11.96 | 5/5 / 5/5 |
+| mixed_radius | asleep | 99.76 → 99.69 | 99.0 → 98.7 | 0.020 → 0.027 | 11.97 → 11.96 | 5/5 / 5/5 |
+| hairpin_15 | awake | 99.30 → 99.31 | 97.0 → 97.0 | 0.060 → 0.059 | 4.43 → 4.84 | 5/5 / 5/5 |
+| hairpin_15 | asleep | 99.28 → 99.30 | 96.9 → 97.0 | 0.062 → 0.060 | 4.43 → 4.85 | 5/5 / 5/5 |
+| sweeping_highway, highway_65 | both | unchanged (|Δoverall| ≤ 0.02 median) | unchanged | 0.003–0.006 both arms | 11.99 | 5/5 / 5/5 |
+
+- s_loop SpeedCompliance 86.6 [86.3–86.8] → 99.8–99.9 [99.7–99.9] in both regimes — the layer that fails s_loop at 0.10 g. The awake A arm is the awake s_loop 0.10 g baseline that was missing.
+- s_loop max at-car error 0.123 → 0.155 awake, 0.110 → 0.147 asleep (medians; worst clean B run 0.173). hill cmd-jerk p95 1.44 → 1.86 awake / 1.74 asleep. No e-stop on any of the 119 other runs.
+- **One s_loop B awake run (pair 5, `recording_20261117_225657`) scored 88.54: Safety 80, Trajectory 75.5, 8 e-stop frames, lint FAIL `at_car_pair_convention`.** The at-car cross-track reads
+  0.000 m at frame 1270 (odometer 451.1 m) and −3.574 m at frame 1272 (452.2 m); the track's summed segment length is 452.0 m. A 3.6 m step in 0.1 s is not vehicle motion.
+  The other nine s_loop B runs ended at 58.7–59.0 s with the odometer at 447.2–450.2 m; this one ran 59.5 s to 455.4 m. Every A run ended at 59.9–60.0 s, 413–418 m. The field reads 0.000 (to three decimals) on the six frames before the step.
+- Lint WARNs that differ by arm: hill `speed_hold_authority` 0 of 10 at A, 9 of 10 at B; hairpin `lmpc_heading_source` 0 of 10 at A, 5 of 10 at B. Neither investigated.
+  (`speed_hold_authority` on s_loop is in BOTH arms: 8 of 10 A, 9 of 10 B.)
+
+*Measurement — lane change, ASLEEP regime complete: 70 runs (5 pairs × 7 L scenarios × 2 arms; pairs 1–2 00:35–01:40, pairs 3–5 06:02–07:36, same tree, HEAD d7b79b7), judged by `lane_change_scenario_gate.py`.*
+
+| | A (0.10 g, 35 runs) | B (0.12 g, 35 runs) |
+|---|---|---|
+| PASS / WARN / FAIL | 23 / 11 / 1 | 25 / 10 / 0 |
+| Full-budget change / corner-sized change, duration | 5.35 s / 7.24–7.30 s | 4.88 s / 6.19–6.23 s |
+| Worst car lateral-accel p95 in a change (gate 1.5) | 0.789 | 0.969 |
+| Worst peak path error (WARN bar 0.13, pinned to 0.10 g) | 0.075 m | 0.105 m |
+| ρ max / median over 80 changes (planner 0.35) | 0.493 / 0.228 | 0.428 / 0.187 |
+| `reserve_identified` WARN runs / `car_within_budget` FAIL runs | 3 / 1 | 0 / 0 |
+
+- L3c and L3d are WARN in every run of BOTH arms (lint WARN, as before the budget step); L4 never changes lane in either arm; each scenario makes the same number of changes in both arms.
+- **The one FAIL is in the PRODUCTION arm:** L2 pair 5 A, `recording_20261118_070406` — the 7.27 s change (a_rem 0.531, the R500-corner sizing) read car p95 0.583 against a_rem + the 0.05 tolerance = 0.581;
+  ρ 0.493. The same change read 0.573 (ρ 0.472) on pair 1. At 0.12 g that change is sized to a_rem 0.727 and the worst car p95 on it is 0.76 (inside the tolerance), ρ ≤ 0.428.
+- **By path sizing (the split that matters):** the full-budget first change (25 per arm; T 5.35 → 4.88 s) reads ρ ≤ 0.207 / 0.209 and sits ≥ 0.24 m/s² inside its budget in both arms. The reduced-budget
+  later changes (50 per arm; a_rem 0.53 at 0.10 g, 0.73 at 0.12 g) read ρ median 0.283 / 0.218, max 0.493 / 0.428, ρ > 0.35 on 12 / 1 of 50, and their worst margin to a_rem + 0.05 is −0.002 (the FAIL) / +0.017 m/s².
+  The car − path excess is ≈ 0.11 m/s² (median) on the reduced-budget changes in BOTH arms against 0.06–0.07 on the full-budget ones — it does not scale with the path's acceleration. Mechanism not identified.
+- ρ by the ONE definition (`tracking_overhead`, `changing` frames, 10 Hz grid, 0.5 s window), ASLEEP ONLY: A 0.493 → would round to 0.50; B 0.428 → 0.45. Both maxima are on the corner-sized later change of L2
+  (path p95 0.39 m/s² at 0.10 g, 0.53 at 0.12 g; car p95 0.583 / 0.76), where the ratio is large and the absolute acceleration is small. Not an identification until the awake block has run.
+
+*Mechanism — the s_loop e-stop (verified from the ten B recordings + `orchestrator.py` 3887–3925 / 9976–9997).* s_loop does not close in Unity (`loop: true` in the YAML; at 452 m the nearest path point
+is 3.57 m to the side with the tangent 178° reversed, and the car's height drops from 0.797 m — it leaves the road mesh). From ≈ 446 m the LOOKAHEAD ground-truth lane lines are garbage (centre −15 to −20 m).
+The stack's stop for a `loop: true` track that does not loop needs |lane line| > 20 m on 3 frames once the odometer is within 5 m of the length. Nine B runs end on the third consecutive frame over 20 m, at 447.2–450.2 m (the per-run stack log is overwritten, so the branch is inferred from the recorded lines);
+on `225657` the garbage read 15.9–18.3 m for 17 frames, until after the road ended, so nothing stopped the run, the at-car lookup wrapped (−3.574 m) and the at-car e-stop fired. It is a race between a
+garbage-magnitude threshold and the end of the road, not a controller departure. At 0.10 g a 60 s run ends at 413–418 m and never reaches it. Filed: **T-SLOOP-OPEN-TRACK-END** (below).
+
+**T-SLOOP-OPEN-TRACK-END — FIX INSTALLED + VALIDATED in both regimes 2026-11-18 13:00 (committed the same day; option (b) below, generalised).** `safety.track_end_stop_mode: geometry` (kill `legacy_gt_corrupt`,
+`config/exp_ab_track_end_stop_legacy.yaml`): on a path whose end does not meet its start — decided from the track geometry, whatever the YAML's `loop:` says — the run ends on the stack's own odometer at
+`open_track_stop_station_m` = length − (GT lookahead + path sample spacing) − odometer tolerance − one step (`av_stack/track_geometry.py`; s_loop 452.0 → 442.95 m), i.e. while every ground-truth field still
+measures the road. Run end reason `track_end_open_path`; lint `track_end_reach` (PASS short of the first extrapolated lookahead sample, WARN on extrapolated lookahead GT, FAIL at or past the end).
+Tests `tests/test_track_end_stop.py`; with the map-odometer, recovery, track-coverage, lint, recorder-config, comfort-gate and scoring-regression suites: 280 passed, 8 xfailed.
+
+| s_loop 60 s at 0.12 g (EXPERIMENT overlay), 2026-11-18 12:39–12:59 | Runs | Reached (odometer) | lint `track_end_reach` | E-stop frames | Overall |
+|---|---|---|---|---|---|
+| new rule, awake (dt 0.050) | 5 | 442.3–443.3 m | 5 PASS | 0 | 99.47–99.51 |
+| new rule, asleep (dt 0.035) | 5 | 442.3–443.5 m | 5 PASS | 0 | 99.43–99.51 |
+| legacy rule (kill-switch), awake | 2 | 447.8, 447.9 m | 2 WARN (5, 4 extrapolated frames) | 0 | 99.47, 99.46 |
+| legacy rule (kill-switch), asleep | 2 | **455.2**, 450.4 m | **1 FAIL** (7 frames at / past the end; + lint FAIL `at_car_pair_convention`), 1 WARN (8 frames) | **8**, 0 | **88.35** (Trajectory 74.8), 99.46 |
+
+The control arm reproduced the original failure on its first asleep run (`recording_20261118_125200`), the same signature as `recording_20261117_225657`. On the 20 certification s_loop recordings the new lint
+reads: ten 0.10 g runs PASS (413.2–418.0 m, 28–33 m short), nine 0.12 g runs WARN (447.1–450.0 m, 2–8 extrapolated frames), one FAIL (`225657`, 455.2 m).
+*Not tested:* production (0.10 g) 60 s runs never reach the stop station, so the rule is inert there — validated only on the 0.12 g overlay; no other open track has been driven to its end (five base tracks
+declare `loop: true` and do not close — not surveyed); runs longer than 60 s at 0.10 g; the `loop: false` branch is untouched. The YAMLs still say `loop: true` (a separate decision: what `TrackBuilder` does
+with the flag was not checked). History of the diagnosis follows.
+
+**T-SLOOP-OPEN-TRACK-END — as filed 2026-11-18 07:50 (P1 for the 0.12 g promotion; measurement).** A 60 s s_loop run at 0.12 g reaches the end of an open 452 m track: 1 of 10 runs e-stops, and the other nine
+record 1–4 m of garbage lookahead GT before the stop. Options, none applied: (a) declare the track honestly (`loop: false` → the existing "explicitly non-looping" branch stops at length − 5 m; check what
+`TrackBuilder` does with the flag first); (b) stop a not-yet-verified loop on the odometer at the track length instead of on the garbage magnitude; (c) shorten the s_loop run. (c) alone is a per-track
+workaround. Same exposure on any track whose 60 s distance approaches its length — not surveyed.
+
+*Not tested / still open before a promotion (updated 11-18 13:00 — the awake lane-change block has run and ρ is re-identified, see the block below):* T-LANE-CHANGE-ABORT-WINDOW-0-12 (awake 0.12 g L3: 3 of 5
+collide); the ρ constant decision (0.50 at 0.10 g / 0.45 at 0.12 g identified, YAML 0.35); T-SLOOP-OPEN-TRACK-END (fix installed 11-18, see its block); the two arm-specific lint WARNs (hill `speed_hold_authority`, hairpin
+`lmpc_heading_source`); per-arc settled offsets; a hill margin probe (the A/B shows hill stable at 10.86 m/s, it does not measure margin); the scoring regression (runs on the promotion edit); the user's say.
+
+**T-SPEED-BUDGET-0-12-CERTIFY — lane-change half, AWAKE block DONE (2026-11-18, ended 12:28; 70 runs, boxes, HEAD d7b79b7). Both regimes scored, ρ re-identified. NOT promoted; `tracking_overhead_ratio` NOT changed.**
+Five pair-3 awake runs were repeated: my own timing script loaded the machine while they recorded (the disturbed rows are kept in the scratchpad's `manifest_lanechange_superseded.txt`, not scored).
+Regime verified from each recording (median dt 0.050 on all 70). Split used below: full-budget = a_rem equals the budget; reduced = a_rem < budget (so the asleep rows read 25 / 55 — the "50 per arm" in the
+07:50 entry above was a miscount of the same 80 changes; its ρ counts, 12 and 1, are right).
+
+*Measurement — all four cells, 35 runs each, judged by `lane_change_scenario_gate.py`.*
+
+| | asleep A (0.10 g) | asleep B (0.12 g) | awake A (0.10 g) | awake B (0.12 g) |
+|---|---|---|---|---|
+| PASS / WARN / FAIL | 23 / 11 / 1 | 25 / 10 / 0 | 24 / 11 / 0 | **20 / 12 / 3** |
+| Changes scored | 80 | 80 | 80 | 77 |
+| Duration, full-budget / reduced (s) | 5.35 / 6.21–7.30 | 4.88 / 5.49–6.23 | 5.35 / 6.18–7.29 | 4.88 / 5.49–6.23 |
+| Worst car lateral-accel p95 in a change (gate 1.5) | 0.789 | 0.969 | 0.781 | 0.946 |
+| Worst peak path error (WARN bar 0.13) | 0.075 m | 0.105 m | 0.083 m | 0.119 m |
+| ρ max / median, all changes (planner 0.35) | 0.493 / 0.228 | 0.428 / 0.187 | 0.494 / 0.115 | 0.403 / 0.100 |
+| ρ full-budget: n, max, median | 25, 0.207, 0.089 | 25, 0.209, 0.092 | 25, 0.190, 0.049 | 28, 0.205, 0.073 |
+| ρ reduced: n, max, median, n > 0.35 | 55, 0.493, 0.278, 12 | 55, 0.428, 0.222, 1 | 55, 0.494, 0.159, 5 | 49, 0.403, 0.152, 2 |
+| Worst margin to a_rem + 0.05, reduced changes (m/s²) | −0.002 | +0.017 | +0.003 | +0.047 |
+| `reserve_identified` WARN runs / `car_within_budget` FAIL runs | 3 / 1 | 0 / 0 | 1 / 0 | 0 / 0 |
+
+| Scenario (P / W / F of 5) | asleep A | asleep B | awake A | awake B |
+|---|---|---|---|---|
+| L2 pass slow lead | 3 / 1 / 1 | 5 / 0 / 0 | 4 / 1 / 0 | 5 / 0 / 0 |
+| **L3 abort, scripted accelerating follower** | 5 / 0 / 0 | 5 / 0 / 0 | 5 / 0 / 0 | **0 / 2 / 3** |
+| L3b | 5 / 0 / 0 | 5 / 0 / 0 | 5 / 0 / 0 | 5 / 0 / 0 |
+| L3c, L3d (lint WARN in every run of every cell) | 0 / 5 / 0 each | 0 / 5 / 0 each | 0 / 5 / 0 each | 0 / 5 / 0 each |
+| L4, L5 | 5 / 0 / 0 each | 5 / 0 / 0 each | 5 / 0 / 0 each | 5 / 0 / 0 each |
+
+- **ρ by the ONE definition** (`tools/lane_change_analysis.tracking_overhead`: `changing` frames, 10 Hz grid, 0.5 s window; constant = max over runs of the worse regime, rounded up to 0.05):
+  0.10 g — awake 0.494 (L2 `recording_20261118_114733`), asleep 0.493 (L2 `recording_20261118_070406`) → **0.50**. 0.12 g — awake 0.403 (L3d `recording_20261118_102637`), asleep 0.428
+  (L2 `recording_20261118_010721`) → **0.45**. The constant in the YAML is still 0.35 (the user's decision). The awake MEDIAN is about half the asleep one (0.115 vs 0.228 at 0.10 g) and the max is the same:
+  the constant is set by the corner-sized later change of L2 in both regimes, where the path's own acceleration is small.
+- The asleep A `car_within_budget` FAIL did not repeat awake (worst reduced-change margin +0.003 m/s² — inside by 3 mm/s², i.e. the same marginal change).
+
+*Measurement — the awake 0.12 g L3 cluster (gate facts of all 20 L3 runs; one commit each at 35.4–36.1 s, follower gap at commit 45–47 m in every run).*
+
+| Cell | First unsafe frame after the commit | Progress then | Planned body clearance (abort iff ≥ 0.15) | Outcome |
+|---|---|---|---|---|
+| asleep A ×5 | +1.17–1.25 s | 0.175–0.193 | +0.492–0.556 m | 5 aborts, 0 collisions |
+| asleep B ×5 | +1.16–1.29 s | 0.188–0.213 | +0.301–0.444 m | 5 aborts, 0 collisions |
+| awake A ×5 | +1.26–1.50 s | 0.193–0.229 | +0.274–0.492 m | 5 aborts, 0 collisions |
+| awake B p2 `103057`, p5 `120240` | +1.30, +1.35 s | 0.186, 0.226 | +0.287, +0.227 m | abort; car 0.154 / 0.176 m beyond the planned turnaround vs the 0.15 m margin → WARN `abort_tracking_within_margin` |
+| awake B p3 `110336`, p4 `113058` | +1.46, +1.44 s | 0.239, 0.240 | +0.105, +0.121 m | `committed_past_abort_point`; `vehicle/lead_collision_detected` 62 / 66 frames; Safety 80.0 |
+| awake B p1 `100333` | +1.93 s | 0.324 | −0.588 m | `committed_past_abort_point`; 60 collision frames; Safety 80.0 |
+
+*Mechanism (read in `behavior/lane_change.py` 348–360, 433–474 and the scenario header; the planner did what it is specified to do).* While `changing`, an unsafe target lane triggers `abort_reachable`:
+abort iff the arrest path keeps the body clear by `abort_tracking_margin_m` (0.15), otherwise the change continues as `committed_past_abort_point`. L3's follower is `reaction: scripted` — it accelerates at
+8 m/s² from 0.5 s after the commit and does not yield, so a change continued in front of it ends in contact. Clearance falls with the delay between the commit and the first unsafe frame, and for the same delay
+it is lower at 0.12 g (the 4.88 s path has more lateral progress and velocity at a given time than the 5.35 s one: +0.371 m at +1.40 s on awake A p2 against +0.105–0.121 m at +1.44–1.46 s on awake B).
+Two of the three collisions are therefore the shorter path's earlier point of no return; the third (+1.93 s) is a late trigger that the 0.10 g rows do not reach (latest +1.50 s, +0.274 m), so nothing says it
+would have aborted at 0.10 g either.
+
+*Not verified / not tested.* (1) WHY the first unsafe frame comes later with the display awake (awake A +1.26–1.50 s vs asleep A +1.17–1.25 s) — candidates not separated: the 50 ms loop against the 36 / 70 ms
+one, when Unity reads the target-lane switch that starts the follower's 0.5 s timer, the 1 m gap quantisation (T-TRAFFIC-STATION-QUANTISED-1M). (2) The 0.15 m abort margin was identified at 0.10 g (gate N, five
+L3 runs); the two awake B aborts ran 0.154 and 0.176 m beyond the turnaround — it is not re-identified at 0.12 g. (3) Typed visuals: all 140 runs are boxes. (4) No reactive (`reaction: idm`) follower was
+involved — L3c / L3d, which have one, did not collide in any cell. (5) ρ at 0.45 lengthens the 0.12 g full-budget change (the sizing formula gives ≈ 5.06 s against 4.88 s) — not run.
+**Consequence: 0.12 g is NOT certifiable as-is in the awake regime** — an abort scenario that passes 15 of 15 in the other three cells fails 3 of 5 with a collision. Filed **T-LANE-CHANGE-ABORT-WINDOW-0-12**
+(P1 for the 0.12 g promotion): find the awake trigger delay, then choose between re-identifying ρ / the abort margin at 0.12 g and a predictive follower check (the follower's acceleration, not only its
+state at this frame). No fix chosen, nothing tuned.
+
+**T-TRACK-GEOMETRY-CHECK-LAUNCH-COST — DONE 2026-11-18 (infrastructure).** `av_stack/track_geometry.py::find_geometry_violations` runs at every launch
+(`AVStack.__init__` → `_load_reference_entry_track_profile`) and compared every 0.5 m centreline segment with every other one: O(n²). Added 2026-03-11 (`72557ae`) after a mis-specified `mixed_radius.yml`
+caused false out-of-lane events; its comment assumed "n ≈ a few hundred". On the 7 km highway (n ≈ 14,027) that was the 27–30 s dwell before the first frame on 17 of 21 scenarios, for one `logger.warning`.
+**Installed:** a uniform-grid broad phase (cells of 4 × spacing for crossings, of the road width for clearance) that returns the SAME first violation as the all-pairs loop — identical on every distinct
+track geometry and 2400 fuzz cases (1008 crossings, 85 clearance, 1307 clean). Check time, HEAD → installed: highway_65 28.32 s → 0.060 s, highway_3lane 27.93 → 0.063, autobahn_30 13.85 → 0.042,
+sweeping_highway 4.16 → 0.022, mixed_radius 1.45 → 0.014, hill_highway 0.55 → 0.008, s_loop 0.11 → 0.004.
+**One intended difference from HEAD — the seam.** `tracks/circle.yml` ends 7.9e-13 m past its first point, so its last segment touches its first and the old loop reported a crossing ("s≈0.0m intersects
+s≈313.5m") on every circle launch. The check now decides closure from the points (Unity's `TrackPath.IsClosed` rule: end-to-start gap < half the spacing) and treats that one pair as adjacent. An OPEN
+path whose last segment crosses its first is still reported, and so is a closed path that crosses elsewhere.
+**Tests** (`tests/test_track_coverage.py::TestGeometryCheckGrid`, file 103 passed in 3.8 s; the old six-track crossing tests alone took 72 s): every base track validates clean (all ten, was six);
+grid = all-pairs on 60 seeded random walks × three widths × loop on / off and on five real tracks; the number of exact segment tests on highway_3lane stays below 20 per point; the three seam cases.
+Not done here: the check still does not test that a `loop: true` track closes — see T-TRACK-LOOP-FLAG below.
+
+**T-TRACK-LOOP-FLAG — OPEN 2026-11-18 (measurement; the flag is behaviour-affecting, so it is NOT a data tidy-up).** All ten base track YAMLs and all 21 scenario YAMLs say
+`loop: true`; five base tracks do not close (end-to-start gap: s_loop 355.14 m, hairpin_15 350.0 m, hill_highway 96.57 m, highway_65 / highway_3lane 1930.03 m), so 19 of the 21
+scenarios run on an open path (17 highway, hill_g1, hill_g2). Closed: autobahn_30, circle, mixed_radius, oval, sweeping_highway. The end-of-track stop no longer reads the flag
+(T-SLOOP-OPEN-TRACK-END decides closure from the path). What the flag still drives:
+
+| Consumer | With `loop: true` on an open path |
+|---|---|
+| Velocity profile (`velocity_profiler`, `is_loop`) | the backward pass and lookups wrap end → start |
+| Lookahead profile (`lookahead_profiler`, `is_loop`; enabled, looked up every frame into `compute_reference_lookahead`) | the 40 m preview scan wraps end → start |
+| Map odometer | modulo the track length |
+| Unity traffic actors (`AVBridge` → `LeadVehicle` → `TrackWaypointFollower`) | an actor wraps at an end instead of stopping; ego-to-actor arc deltas wrap to (−L/2, L/2] |
+| `legacy_gt_corrupt` kill-switch | with `loop: false` it takes the `track_end_non_looping` branch — it would no longer reproduce the legacy race |
+
+Offline profiles, `is_loop` true vs false, base config (stations in m):
+
+| Track | Velocity profile | Lookahead profile |
+|---|---|---|
+| s_loop (stop 442.99) | identical in the driven range | 30 stations differ, 423.10–452.04, max 5.088 m (the final straight previews the start's R40 arc) |
+| hill_highway (stop 974.27) | 10 stations differ, 0.0–8.99, max 1.700 m/s; at the 3.0 m start 10.867 (loop) vs 12.0 (open) — the end arc's 25 mph ceiling leaks into the start | 32 stations differ, 0.0–30.98, max 3.143 m |
+| hairpin_15, highway_65, highway_3lane | identical | identical |
+
+Only one scenario actor reaches a path end: H10's oncoming lead (station 90.0 m, 12.0 m/s, opposite) reaches station 0 after 7.5 s and wraps today; with `loop: false` it would stop
+there. Not measured yet: hill_g1 / hill_g2 and the scenario overlays' profiles; whether the lookahead difference changes the ACTIVE controllers' command on s_loop 423–443 m and
+hill 0–31 m; whether hill's 10.87 m/s start ceiling ever binds on a launch from rest; H10 with a stopped lead; Unity pairs. `validate_track_geometry` reads `loop` with default
+False while the orchestrator's default is True; a "says loop, path is open" message is held until the flag is decided (`test_validate_track_geometry_clean_for_sloop`).
+Goal: a track file that states its own topology, so no consumer wraps an open road. Cost: offline profiles + ≥ 5 Unity pairs on s_loop, hill_highway and H10.
+
+**T-STANLEY-ERROR-VS-SPEED — measured decomposition + a steady-offset HYPOTHESIS (not an identification; ~10 arcs, one run each).** Stanley's FF is `−atan(stanley_wheelbase_m·κ)` with
+`stanley_wheelbase_m` absent from the YAML → the code default 2.7, against the identified plant L_eff 3.6 and β_ss = κ·(1.714 − 0.02239·v²). Steady state then needs
+2.7κ + β_ss + atan(k·e/v) = 3.6κ → **e_ss(+right) ≈ (v/k)·κ·(0.02239·v² − 0.814)**, zero at 6.03 m/s (inside the turn below, outside above):
+
+| Arc | v (m/s) | predicted | measured settled |
+|---|---|---|---|
+| hairpin R15 κ +0.0764 | 3.57 | −0.096 | −0.114…−0.123 |
+| hairpin R20 κ −0.0582 | 4.39 / 4.86 | +0.065 / +0.054 | +0.019…+0.031 / +0.008…+0.021 |
+| s_loop R40 κ ∓0.0249 | 6.17 | ∓0.004 | −0.008…−0.016 / −0.008, −0.013 |
+| s_loop R40 κ ∓0.0249 | 6.78 | ∓0.024 | −0.025…−0.037 / +0.006, +0.008 |
+| s_loop R50 κ +0.0199 | 6.93 / 7.60 | +0.024 / +0.048 | +0.007, +0.011 / +0.029, +0.032 |
+
+Sign and speed trend match on every row; the residual (measured − predicted) is to the LEFT on every arc, 0.00–0.05 m, whatever the turn direction (hill's LMPC arcs settle at −0.02 too) —
+UNEXPLAINED, possibly a reference / measurement bias (filed: **T-LATERAL-CONSTANT-LEFT-BIAS**). Consequences if the hypothesis holds: `stanley_wheelbase_m: 3.6` would make hairpin
+WORSE (−0.26 predicted); the physics-first candidate is FF = L_eff·κ − β_ss(κ, v) (an effective FF wheelbase 1.886 + 0.02239·v², = 2.7 only at 6.03 m/s) behind a kill-switch —
+dynamic-plant harness first, then A/B ≥ 5 in both regimes (filed: **T-STANLEY-FF-PLANT-CONSISTENT**, not started). It would not touch s_loop's entry transient.
 
 ### T-METRIC-PERCEPTION-STABILITY-FRAME — DONE 2026-11-17 (scorer only, committed): Perception stability is scored against the GT lane lines, not in the vehicle frame
 **Switch:** `scoring_registry.PERCEPTION_STABILITY_REFERENCE = "gt_residual"` (kill `"vehicle_frame"` — bit-identical to the legacy `np.var`); helper
@@ -102,13 +452,40 @@ a WARN (fires on no current recording). Measured overall deltas are +0.65 (hairp
 
 **Commit (2026-11-17):** code, tests, `metrics.md` §3c, the runbook bullet and this block went in ONE commit, hunk-split from the traffic-station work that shares
 `invariant_lint.py`, `analyze_drive_overall.py` and `test_philviz_invariant_lint.py`. The two `CLAUDE.md` rows (scoring switch, comparison boundary) and the
-`architecture.md` Appendix A.2 paragraph are on disk only: they sit inside the uncommitted `CLAUDE.md` trim and ride with it.
+`architecture.md` Appendix A.2 paragraph were committed with the `CLAUDE.md` trim on 2026-11-18.
 
-### T-PERC-LANE-WIDTH-ON-GRADE — the perceived lane WIDTH scales with road grade (2026-11-17, FILED — found by the new lint, not investigated)
+### T-PERC-LANE-WIDTH-ON-GRADE — the perceived lane WIDTH scales with road grade (2026-11-17 filed; **DIAGNOSED the same day — reproduced offline to 1.3 %; two defects in Unity's lookahead-row function that cancel on flat ground; fix not started**)
 *Measurement.* hill_highway `20261114_112622`: corr(perceived width, `vehicle/road_grade`) 0.976, corr(width, pitch) 0.98. hill_g2_stop_on_grade `20261116_171746`: 4.25 m
 perceived vs 3.60 GT while stopped on the 5 % grade (r = +0.99); centre offset −0.007 m, i.e. symmetric. *Mechanism (hypothesis, not verified):* the image → road projection
 assumes a flat ground plane, so a pitched road changes the scale at the lookahead. Not in a control loop today (the lateral reference is the lane model / GT). Capability: a
 perception-referenced lateral loop on grade. First step: read the projection in `perception/` and reproduce 4.25 m from the grade and the camera geometry offline.
+**2026-11-17 — reproduced; the hypothesis above was half right.** The Python projection is sound (x = (px − cx) / fx × D). What is wrong is the image ROW it is evaluated at:
+`vehicle/camera_lookahead_screen_y`, from `AVBridge.CalculateCameraScreenYAtDistance`. That function carries two defects:
+1. *The ground plane is `carY − 0.5`, world-horizontal.* The car's centre rides 0.797 m above the road (flat `position.y` 0.7967), so the plane is 0.30 m ABOVE a flat road, and on a
+   grade it is not the road at all (at +5 % it happens to meet the road 6 m ahead: 0.30 = 6 × 0.05).
+2. *The row is `captureHeight − screenY` with `screenY` in WINDOW pixels.* The AV camera's `targetTexture` is null outside the capture call, so `WorldToScreenPoint` answers in the
+   player window (`defaultScreenHeight: 439`), not the 480-row image. All four recorded rows (6 m and 8 m, flat and +5 %) solve to a 439.0-pixel-high viewport.
+On flat ground the two cancel to 1.2 px (row 328.45 reported, 327.27 true; the road seen there is 5.92 m away, width +1.4 %). On a grade defect 1 changes and defect 2 does not.
+*Measurement* (model = the function as written, `position.y` 0.7967, camera +1.2 m, vFOV 84.93°; width = GT × 6 / depth of the road at the reported row):
+
+| Grade | Row recorded | Row model | Road depth at that row | Width recorded | Width model |
+|---|---|---|---|---|---|
+| −5 % (hill_highway `20261114_112622`) | 315.73 | 315.70 | 6.92 m | 3.14 | 3.12 |
+| −4…−1 % (same) | 318.62 | 318.22 | — | 3.25 | 3.23 |
+| 0 (same; G2 `20261116_171746` reads 328.83 / 3.69) | 328.45 | 328.45 | 5.92 m | 3.68 | 3.65 |
+| +5 % (same) | 341.66 | 341.62 | 5.15 m | 4.24 | 4.19 |
+| +5 % stopped (G2) | 341.85 | 341.62 | 5.15 m | 4.25 | 4.19 |
+
+Row within 0.4 px, width within 0.06 m (1.3 %) on every bin; the 0.03–0.06 m left over is the same on flat and on grade. Reproduction script (session scratchpad, not in the repo):
+`width_on_grade.py`. With both defects removed the model reads 3.54–3.66 m over ±5 %.
+*Consequence.* Every perceived quantity "at the lookahead" is taken 5.15–6.92 m ahead instead of 6.0 and scaled as if at 6.0: the lane lines, the lane centre, the perception − GT
+residual the Perception layer now scores, and the perception reference point. Report-only today (the lateral reference is the lane model / GT).
+*Fix options — not started, needs a plan (`/plan-feature`):* (a) C#: project the road point Unity already computes at the lookahead (`roadCenterAtLookahead`) and scale by
+`camera.pixelHeight` — a player rebuild (blocked while the Editor licence is lapsed). (b) Python, no rebuild: the row of a road point D ahead for a camera rigid to a car that sits
+parallel to the road is cy + fy·h / D, with h the camera's height above the road (1.997 m) — independent of grade, behind a kill-switch (`unity_reported`). (b) is the physics-first
+form; on flat it moves the row 1.2 px. Either way: lint the reported row against this model in `invariant_lint.py`, and A/B ≥ 5 on hill_highway + a flat track.
+*Not tested:* a grade CHANGE (crest / sag — the bins above require pitch = atan(grade)); the single-line fallback's hard-coded row 350 (orchestrator ~7160); whether the arc
+accuracy bias on hairpin (width 4.0 vs 3.60) shares a cause — nothing here says it does.
 
 ### T-PERC-ARC-CENTRE-BIAS — on hairpin arcs the perceived centre sits 0.26–0.35 m outside GT, width 4.0 vs 3.60 m (2026-11-16, FILED — unscored, unexplained)
 Visible since 11-17 as `perception_centre_bias_m` / `perception_centre_rms_error_m` (hairpin whole-run bias −0.039 m, RMS 0.202 m; every other single-lane recording RMS ≤ 0.12).
@@ -119,9 +496,16 @@ The 0.1 m² threshold was calibrated on the raw vehicle-frame quantity; the larg
 the error itself (bias, RMS vs GT) is report-only. Needs a named defect and a physical basis for the bar (e.g. a fraction of the lane-keeping margin) before any threshold moves —
 no tuning without one. Do after T-PERC-ARC-CENTRE-BIAS and T-PERC-LANE-WIDTH-ON-GRADE say what the error is made of.
 
-### T-PERC-DETECTION-METHOD-LABEL — `perception/detection_method` reads `segmentation` on every frame of all 29 freshest recordings (2026-11-16, FILED — not investigated)
-CLAUDE.md says the CV fallback is the de facto active path. Either the label is written before the fallback decision (single-writer provenance defect) or the statement is stale.
-Read the writer of the field before believing either. Cost: an hour, no Unity.
+### T-PERC-DETECTION-METHOD-LABEL — `perception/detection_method` reads `segmentation` on every frame of all 29 freshest recordings (2026-11-16 filed; **DONE 2026-11-17 — the label is right, the docs were stale**)
+**Measurement.** The writer (`perception/inference.py::detect`): in segmentation mode with the checkpoint loaded it returns `_detect_with_segmentation` unconditionally — there is
+no CV branch after it, and the label is set on the line before the return. The launcher's default is segmentation (`use_segmentation = not args.use_cv`; profile `seg_default`);
+the checkpoint `data/segmentation_dataset/checkpoints/segnet_best.pt` (2026-04-04) exists. Recordings: metadata `segmentation_enabled: True`; `perception/confidence` takes 179–217
+distinct values per run (the segmentation path's lane-pixel coverage, min(1, coverage / 1 %)), where the CV fallback inside the ML path returns a constant 0.5. The first
+three-lane drives (`recording_20261111_125107` and the 15 after it on 11-11 / 11-12) read `segmentation` on every frame, confidence median 0.49–0.51.
+**Mechanism.** None in the stack. CLAUDE.md and `docs/ODD.md` carried a pre-April statement ("the CV fallback is the de facto active path"); `architecture.md` §3 had recorded it as
+outdated since the 2026-04-03 retraining. Corrected in CLAUDE.md (two lines), ODD.md, architecture.md, current_state.md.
+**Consequence.** T-PERC-MULTILANE-CV-FALLBACK's attribution was wrong — see its block. The "confidence 0.5" it cites is 0.5 % lane-pixel coverage, a coincidence with the CV
+constant. **Not tested:** whether the hood is still mislabelled by the 04-03 checkpoint (the code masks the bottom 20 % either way); the `--use-cv` path on any current track.
 
 ### T-SENSOR-REAR-CORNER-RADAR-MODEL — the lane change's rear / side view is a ground-truth table; give it a sensor model (2026-11-16, FILED — design item, not started)
 The car carries one perception camera and one forward radar; nothing looks back or sideways. `behavior.lane_change.traffic_source: gt_lane_table` is omniscient: unlimited range,
@@ -245,12 +629,18 @@ the low-speed Stanley / PP path reads the same lane-model cross-track the LMPC r
 the perception reference stays a diagnostic until perception is trusted. Gate: highway_3lane launch within ±0.05 m, every two-lane track unchanged
 (the launch is GT-exact there already). Skill: `/plan-feature`.
 
-### T-PERC-MULTILANE-CV-FALLBACK — CV lane fallback pairs the wrong lines on white dashed dividers (2026-11-11, FILED — owned by the segmentation retraining)
+### T-PERC-MULTILANE-CV-FALLBACK — perception pairs the wrong lines on white dashed dividers (2026-11-11, FILED — owned by the segmentation retraining; **2026-11-17: this is the SEGMENTATION path, not the CV fallback — the ID is kept for its references**)
 
-On `highway_3lane` the CV fallback reports ONE lane 7 m wide (left −0.40 / right +6.60 m, `num_lanes_detected` 1, confidence 0.5) against GT lines at
+On `highway_3lane` perception reports ONE lane 7 m wide (left −0.40 / right +6.60 m, `num_lanes_detected` 1, confidence 0.5 = the segmentation path's coverage ratio) against GT lines at
 ±1.8; Perception 71 (Lane Detection −20, Instability −9) on an otherwise clean drive. The fix is the retrained segmentation model
 (`tools/segmentation/train_pipeline.sh`, ~3 h Unity GT collection — now including multi-lane roads) plus lane ASSIGNMENT (T-PERC-LANE-ASSIGNMENT);
-do not tune the CV pairing heuristics. Until then perception is report-only on multi-lane tracks (the controller's reference is the lane model).
+do not tune the pairing heuristics. Until then perception is report-only on multi-lane tracks (the controller's reference is the lane model).
+**2026-11-17 correction (T-PERC-DETECTION-METHOD-LABEL):** every three-lane recording is `segmentation` on every frame, so the 7 m pair is produced by the segmentation mask →
+`_mask_to_lane_data`, not by the CV detector. That splits the fix, and the split is not yet measured: if the dividers ARE in the mask, the defect is lane ASSIGNMENT (code, no
+retraining); if they are NOT, it is training data (the 04-03 set has no multi-lane road). First step: one run with `perception.record_segmentation_mask: true` and read the mask.
+The "7 m lane" is exactly 7.000 m on every three-lane recording (−0.31 / +6.69, −0.37 / +6.63, −0.40 / +6.60): that is `estimate_single_lane_pair(default_width=7.0)` — ONE line was
+found and the other was synthesised 7.0 m away (`num_lanes_detected` 1), not two dividers paired (two lanes apart would read 7.2–7.3). The one line sits 0.3–0.4 m left of the car,
+where no line is (GT ±1.8, next divider −5.4).
 
 ### T-CAP-MULTILANE-HIGHWAY — multi-lane highway with lane change, requirements first (2026-11-03, PLANNED — next capability tier; **Phase 0 DONE 2026-11-08; Phases 1–2 CODE LANDED 2026-11-11, Phase G DONE 13:30, lane_model PROMOTED, first three-lane drive; Phase 3 CODE LANDED 2026-11-12 kill-switched, Unity gate pending — see the Phase 3 block below**)
 
@@ -1522,12 +1912,15 @@ pairs the left divider with a line beyond the right edge (one 7 m "lane", confid
 `pp_geometric_steering` 0.64 + recovery 0.35 rad → sent +0.51) follows THAT reference while the LMPC follows the lane model's — two writers, two
 references again (`feedback_time_multiplexed_writers_one_reference`), hidden on every two-lane track because the CV perception agrees with the GT
 there. Filed T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE (the low-speed writer must read the same `_lane_reference_cross_track`; architecture
-level) and T-PERC-MULTILANE-CV-FALLBACK (the CV pairing on dashed white dividers; the segmentation retraining item owns the real fix). PhilViz: Summary
+level) and T-PERC-MULTILANE-CV-FALLBACK (the lane pairing on dashed white dividers — the segmentation path, not the CV fallback; the segmentation retraining item owns the real fix). PhilViz: Summary
 tab JSON NaN fix + the "Expected:" track label follow the recording (same day). Follow-ups: PhilViz consumer tests against a lane_model recording
 (125300 is one); `layer_health` `outside_target_lane` still assumes two lanes — generalise with `lane_center_offset` (highway_3lane exists now);
 Phase 3 (MOBIL behaviour, harness-first) next.
 
 ## T-SPEED-BUDGET-STAIRCASE-RESUME — step 0.10 g PROMOTED 2026-11-11 00:20; 0.12 g deferred to T-STANLEY-ERROR-VS-SPEED
+
+> **2026-11-17:** 0.12 g was PROBED (one run per regime per track) — see "0.12 g budget PROBE" under Queued. Two figures below are superseded by it: s_loop Trajectory at
+> 0.12 g measured 97.9 (predicted 94.5), and the hairpin R15 arcs are posted-limit bound, so the budget does not move them ("R13 3.57" is the 8 mph limit, not the profile).
 
 `trajectory.lateral_accel_budget_g` 0.08 → **0.10** (`config/exp_ab_budget_0_08.yaml` = kill-switch). The budget moves only the curve speeds the
 12.0 m/s target does not bind: R100 8.86 → 9.90, R40 5.60 → 6.26, R13 3.19 → 3.57.

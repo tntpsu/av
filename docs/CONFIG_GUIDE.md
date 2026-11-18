@@ -617,6 +617,7 @@ emergency stop behavior — validate carefully.
 | `safety.emergency_stop_gt_lane_boundary_margin` | 0.05 | m | Safety margin applied to GT boundaries |
 | `safety.emergency_stop_release_speed` | 0.2 | m/s | Speed below which emergency stop self-releases |
 | `safety.emergency_stop_end_run_after_seconds` | 3.0 | s | Run ends this many seconds after emergency stop |
+| `safety.track_end_stop_mode` | geometry | — | How a run ends at the end of a track whose path does not close (decided from the path's end points, like Unity's `TrackPath.IsClosed` — not from the YAML `loop` flag). `geometry`: stop on the map odometer before the ground-truth lookahead passes the last path sample. `legacy_gt_corrupt`: the pre-2026-11-18 rule (5 m before the end, wait for three lookahead lane lines beyond 20 m); `config/exp_ab_track_end_stop_legacy.yaml`. Lint `track_end_reach` |
 
 **`out_of_lane_events` gate note:** Events are counted as ≥ 10 consecutive frames with the
 vehicle outside lane boundaries. `emergency_stop_error` governs when an e-stop triggers
@@ -1310,6 +1311,7 @@ Tier key: `1` = primary lever, `2` = subsystem tuning, `3` = advanced/inactive
 | `safety.emergency_stop_error` | 4.0 | m | 1 |
 | `safety.emergency_stop_release_speed` | 0.2 | m/s | 2 |
 | `safety.emergency_stop_end_run_after_seconds` | 3.0 | s | 2 |
+| `safety.track_end_stop_mode` | geometry | — | 2 |
 | `safety.emergency_stop_use_gt_lane_boundaries` | true | — | 2 |
 | `safety.emergency_stop_gt_lane_boundary_margin` | 0.05 | m | 2 |
 | `safety.lane_width` | 7.0 | m | 1 |

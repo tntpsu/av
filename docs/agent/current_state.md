@@ -1,11 +1,76 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-17 09:00 (T-METRIC-PERCEPTION-STABILITY-FRAME — DONE, committed, scorer only: Perception stability scored against the GT lane lines; goldens zero delta, hairpin_15 `20261115_030228` clears every layer ≥ 95 (min 96.9); a ruler change, not a perception improvement; T-PERC-LANE-WIDTH-ON-GRADE found by the new lint.) Previous: 2026-11-16 13:50 (T-TRAFFIC-DENSE-FOLLOWERS — L3d, two reactive followers in the target lane: Unity ×6 on the rebuilt player (4 asleep + 2 awake) + L3c ×2 controls: first decision = L3c's (commit-past 0.560–0.580 vs 0.561 / 0.587), braking decays down the chain (F1 −0.75…−0.81, F2 −0.59…−0.65 m/s², min F1–F2 gap 23.57 m), the RETURN to lane 1 waits ≈ 8 s for F2 (`unsafe_follower`), 24/24 changes, 0 collisions; gate + lint attribute a road user's braking to the ego only after its first commit; Unity fix: an IDM actor's first step read its leader's speed as 0 (player rebuilt 10:33); FILED T-TRAFFIC-STATION-QUANTISED-1M, T-SENSOR-REAR-CORNER-RADAR-MODEL, T-LANE-CHANGE-L6-GAP-MERGE).
+**Last updated:** 2026-11-18 14:00 (everything to here COMMITTED in ten single-topic commits: build stamp, traffic-station arms + typed cars, signed-κ oscillation windows, run-end censoring, open-track end stop, geometry check on a grid — highway launch 28 s → 0.06 s, newest-recording test pickers, docs, overlays, reports. T-TRACK-LOOP-FLAG filed OPEN: five base tracks and 19 scenarios say `loop: true` on an open path; the flag drives the profiles, the odometer and Unity's actors, so it is not flipped without pairs. 0.12 g NOT promoted; traffic-station arms NOT promoted.) Previous: 2026-11-18 13:05 (typed traffic cars are the LAUNCHER default; T-SPEED-BUDGET-0-12-CERTIFY lane-change half scored in both regimes — P/W/F asleep 23/11/1 → 25/10/0, awake 24/11/0 → 20/12/3: the awake 0.12 g L3 abort scenario collides in 3 of 5, T-LANE-CHANGE-ABORT-WINDOW-0-12 filed; ρ identified 0.50 at 0.10 g / 0.45 at 0.12 g, YAML still 0.35; T-SLOOP-OPEN-TRACK-END fix installed and validated, 10 of 10 new-rule runs stop at 442–443 m, the legacy control ran off the end again. NOT promoted, nothing committed.)
 **Current milestone:** S2-M1 — **1 of 6 tracks meets the all-layers-≥95 bar (highway_65) as of 2026-10-11**, after the scorer started measuring at-car lateral error (09-28), the real clock (10-05) and speed compliance (10-11). The "5 of 5" of early October was the lookahead frame and a scorer with no task-completion term. ACC emergency brake authority restored on G2 (885 → 2 e-stops, 99.8% reduction) via plan `acc-idm-accel-plumbing.md`. Frenet-frame MPC reference remains in shadow-mode.
 
 
 
 
+
+## 2026-11-18 13:05 — typed cars on by default; lane-change certification scored in BOTH regimes (awake 0.12 g fails the abort scenario); end-of-track fix installed + validated. NOT promoted (all of it committed 2026-11-18 14:00)
+
+- **Typed traffic visuals are the launcher default** (`start_av_stack.sh` `TRAFFIC_VEHICLE_TYPED_VISUALS="true"`, kill `--traffic-vehicle-typed-visuals false`; the player's own default is still boxes — no
+  rebuild). Every launch path goes through the launcher, so the nightly sweeps record with typed cars from tonight (arm `vehicle/traffic_vehicle_typed_visuals`). Evidence before the flip: three awake runs
+  (H2, L2, L3d), camera-dependent numbers within 1.3 points. All 140 lane-change certification runs are boxes.
+- **Lane-change certification, 280 runs (7 L scenarios × 5 pairs × 2 arms × 2 regimes), gate tool only.** P / W / F: asleep 0.10 g 23 / 11 / 1, asleep 0.12 g 25 / 10 / 0, awake 0.10 g 24 / 11 / 0,
+  **awake 0.12 g 20 / 12 / 3**. The three FAILs are all L3 (the scripted accelerating follower): the follower's first unsafe frame came 1.44–1.93 s after the commit, the planned arrest clearance was
+  +0.121 / +0.105 / −0.588 m against the 0.15 m margin, the planner continued as `committed_past_abort_point` (its rule) and the non-yielding follower hit the car (60–66 collision frames, Safety 80). L3 passes
+  15 of 15 in the other three cells. The 0.12 g change is 4.88 s against 5.35 s, so its point of no return comes earlier; awake, the threat registers later (cause not found). The two awake 0.12 g aborts ran
+  0.154 / 0.176 m beyond the planned turnaround (margin 0.15, identified at 0.10 g). Filed T-LANE-CHANGE-ABORT-WINDOW-0-12. **0.12 g is not certifiable as-is in the awake regime.**
+- **ρ re-identified (ONE definition, window `changing` frames / 10 Hz / 0.5 s):** 0.10 g max 0.494 awake, 0.493 asleep → 0.50; 0.12 g max 0.403 awake, 0.428 asleep → 0.45. YAML still 0.35 — the user's call.
+- **T-SLOOP-OPEN-TRACK-END fixed behind a kill-switch:** `safety.track_end_stop_mode: geometry` stops an open path on the odometer at length − (GT lookahead + sample spacing) − tolerance − one step
+  (s_loop 442.95 m). s_loop 60 s at 0.12 g: 10 of 10 new-rule runs (5 awake, 5 asleep) stop at 442.3–443.5 m, lint `track_end_reach` PASS, 0 e-stops, overall 99.43–99.51; of 4 legacy controls, 3 WARN
+  (447.8–450.4 m on extrapolated GT) and 1 ran off the end (455.2 m, 8 e-stop frames, overall 88.35). Suites 280 passed / 8 xfailed. Inert at 0.10 g (60 s ends at 413–418 m).
+- **Launch-time geometry check (`find_geometry_violations`) no longer costs ≈ 30 s on every 7 km highway launch** (17 of 21 scenarios): the O(n²) all-pairs loop (warn-only, added 2026-03-11 `72557ae`
+  when tracks were a few hundred metres) is a uniform-grid search with the same first violation on every track + 2400 fuzz cases — highway_65 28.32 s → 0.060 s. One intended difference: a closed
+  path's last segment is adjacent to its first, which removes a false crossing reported on every `circle.yml` launch. All ten base tracks are now in the test list (T-TRACK-GEOMETRY-CHECK-LAUNCH-COST).
+- Tables, recordings and what was not tested: `tasks.md`, blocks T-SPEED-BUDGET-0-12-CERTIFY (awake) and T-SLOOP-OPEN-TRACK-END.
+
+## 2026-11-18 07:50 — T-SPEED-BUDGET-0-12-CERTIFY: lateral A/B done, lane change asleep block done, awake block NOT run. NOT promoted (committed 2026-11-18 14:00)
+
+- **Lateral, 120 runs, both regimes, 5 interleaved pairs per track:** s_loop reaches every layer ≥ 95 in 9 of 10 runs at 0.12 g (SpeedCompliance 86.6 → 99.8–99.9; Trajectory 98.5–98.6 → 97.9);
+  hill_highway, mixed_radius, hairpin_15, sweeping_highway, highway_65 pass 5 of 5 in both arms and both regimes (hill / mixed Trajectory −0.1 to −0.4, overall −0.03 to −0.09).
+- **The tenth s_loop run drove off the end of the track (`recording_20261117_225657`, overall 88.54).** s_loop does not close in Unity; the stop for that case waits for the lookahead GT lane lines to
+  exceed 20 m and on this run they did not before the road ended at 452 m. At 0.10 g a 60 s run ends at 413–418 m. **T-SLOOP-OPEN-TRACK-END** (tasks.md) — open, gates the promotion.
+- **Lane change, asleep, 70 runs:** 0.12 g 25 PASS / 10 WARN / 0 FAIL; 0.10 g 23 / 11 / 1. The FAIL is the production arm: L2, the corner-sized 7.27 s change, car p95 0.583 vs a_rem 0.531 (+0.05 tolerance).
+  ρ max 0.493 at 0.10 g, 0.428 at 0.12 g, planner 0.35 — asleep only, not an identification. Worst car lateral-accel p95 in a change at 0.12 g: 0.969 m/s² (gate 1.5).
+- **Not run:** the awake lane-change block (≈ 2.7 h with the display on). Table, method and the not-tested list: `docs/agent/tasks.md`, block T-SPEED-BUDGET-0-12-CERTIFY.
+- `config/av_stack_config.yaml` is untouched (0.10 g).
+
+## 2026-11-17 11:00 — 0.12 g budget probed (not promoted); the oscillation-growth detector read an S reversal as one operating point (fixed in the scorer, committed 2026-11-18)
+
+- **T-METRIC-OSC-GROWTH-KAPPA-SIGN — done, committed 2026-11-18, scorer only.** `OSCILLATION_STATIONARY_KAPPA_SIGN = "signed"` (kill `"abs"`). The stationarity test used
+  `control/curvature_map_abs`, so s_loop's +R40 → −R40 reversal was one stretch and its entry transient a "rising envelope": Spearman ρ 0.66 / 0.68 / 0.69 on three runs (bar 0.70)
+  and exactly 0.70 → Control 85.0 on the awake 0.12 g probe. Signed, the stretch splits; freshest recording on 28 tracks + 18 golden files score identically in both positions.
+  **s_loop now reads NOT MEASURABLE** (no arc long enough for five windows) — its Control 100 is not a stability measurement (T-METRIC-OSC-GROWTH-SHORT-ARC-BLIND, filed).
+- **0.12 g probe (`config/exp_ab_budget_0_12.yaml`, EXPERIMENT recordings, one per track per regime):** hill at 10.72–10.87 m/s — Control 100, no GROWING stretch, settled offset
+  −0.022 m in both regimes; s_loop — **every layer ≥ 95 in both regimes** (SpeedCompliance 86.5–86.8 → 99.7–99.8, Trajectory 98.5 → 97.9, max error 0.10–0.11 → 0.145 / 0.172 m at the
+  reversal entry); hairpin — unchanged (99.30), because its R15 arcs are bound by the 8 mph posted limit, not the profile. **Not promoted:** one run per cell is a probe; a step
+  needs A/B ≥ 5 per track in both regimes, an awake s_loop 0.10 g baseline (none since 11-11), ρ re-identified, and the user's decision. Table: `tasks.md` "0.12 g budget PROBE".
+- **T-STANLEY-ERROR-VS-SPEED — a steady-offset hypothesis, not yet an identification:** Stanley's FF wheelbase is the code default 2.7 (no YAML key) against the plant's L_eff 3.6
+  and sideslip; e_ss ≈ (v/k)·κ·(0.02239·v² − 0.814) predicts the sign and speed trend of ten settled arc offsets (zero at 6.03 m/s) and leaves a LEFT residual of
+  0.00–0.05 m on every arc that nothing explains yet. No controller change made.
+
+## 2026-11-17 10:45 — L3d re-gate on the continuous traffic station (7 of 7, no FAIL); three perception findings; the Unity Editor licence is lapsed. (committed 2026-11-18)
+
+- **Traffic arm (`--gt-traffic-station-continuous`), L3d re-gate, 5 asleep + 2 awake (regime from median dt):** 7 of 7 WARN with only the standing lint WARN
+  (`signal_integrity_rate_limit_source` — the three-lane perception reference, not the arm), 4 successful changes on every run, LaneCompliance 100, 0 collisions, TTC min ≥ 20.19 s,
+  gap residual 0.043–0.044 × spacing. **The arm's default is still OFF: the flip is the user's decision.** ρ read above the planner's 0.35 on 3 of 7 runs (≤ 0.388). Table and
+  not-tested list: `tasks.md` T-TRAFFIC-STATION-QUANTISED-1M "Re-gate 2026-11-17".
+- **T-LANE-CHANGE-RUN-END-CENSORED — code done, committed 2026-11-18.** `LANE_CHANGE_RUN_END_CENSORING = "incomplete"` (kill `"failed"`): a change the run ended on, before it could be
+  observed to finish or fail, is unscored. Of 274 recordings with `control/target_lane_index` exactly one changes (173132: FAIL → WARN). Not exercised by today's seven runs.
+- **Perception is the SEGMENTATION CNN on every frame** (T-PERC-DETECTION-METHOD-LABEL, done): the label was right and CLAUDE.md / ODD / architecture were stale. The three-lane
+  "7 m lane" is therefore the segmentation path — and it is exactly 7.000 m, the single-line fallback's default width (one line found, 0.3–0.4 m left of the car, where no line is).
+- **T-PERC-LANE-WIDTH-ON-GRADE — diagnosed, not fixed.** `AVBridge.CalculateCameraScreenYAtDistance` (a) projects onto a world-horizontal plane at `carY − 0.5`, not the road, and
+  (b) subtracts a WINDOW-pixel `screenY` (viewport 439 high) from the 480-row image height. The two cancel to 1.2 px on flat ground; on ±5 % the lookahead row lands on road
+  5.15 / 6.92 m ahead instead of 6.0 and the width reads 4.19 / 3.12 by the model, 4.24 / 3.14 recorded. Fix options (C# rebuild, or a Python physics-first row behind a
+  kill-switch) in the task block.
+- **Unity Editor licence lapsed between 11-16 17:52 and 11-17 ~02:00 (build exit 198).** A built player still runs. This, with the dirty Unity tree forcing a rebuild, is what failed
+  the 11-17 nightly pre-flight (`dt_p95: 9999ms`, both sweeps `AV_NIGHTLY_NO_FRESH_E2E=1`) — not cadence. `build_unity_player.sh --skip-if-clean` now compares the stamp with the
+  ON-DISK tree hash (uncommitted) and the stamp is seeded for the 11-16 16:56 player, so tonight's nightly should skip the build and record fresh E2E on that player (all three new
+  arms default OFF). **Any further `.cs` edit needs a human to sign in to Unity Hub first.**
+- **Next:** the user's call on the arm default → stage 2 (ego arm) / L6 gap merge; T-STANLEY-ERROR-VS-SPEED and the hill margin probe at 10.85 m/s before any 0.12 g step; a plan for
+  the lookahead-row fix; read the 11-18 nightly (hairpin_15 PASS expected as a SCORER change, lateral gate 4/6 → 5/6).
 
 ## T-METRIC-PERCEPTION-STABILITY-FRAME — DONE 2026-11-17 09:00, scorer only, committed (no Unity run, no stack / config / player change)
 
@@ -18,10 +83,28 @@
 - **This is a ruler change, not a perception improvement.** The ledger's Perception / overall on those tracks steps at 2026-11-17 (comparison boundary in CLAUDE.md); the first
   nightly on the new scorer is 11-18.
 - **New visibility:** summary `perception_centre_bias_m` / `perception_centre_rms_error_m` (report-only), analyze §6 "Stability reference:", lint `perception_lines_vs_gt_lane`
-  (32 checks; 0 WARN on the 35 recordings). The lint found **T-PERC-LANE-WIDTH-ON-GRADE** (perceived width 4.25 m vs 3.60 stopped on G2's 5 % grade, r 0.98–0.99 with grade).
+  (33 checks; 0 WARN on the 35 recordings). The lint found **T-PERC-LANE-WIDTH-ON-GRADE** (perceived width 4.25 m vs 3.60 stopped on G2's 5 % grade, r 0.98–0.99 with grade).
 - **Committed 2026-11-17, hunk-split** from the uncommitted traffic-station work that shares `invariant_lint.py`, `analyze_drive_overall.py` and
-  `test_philviz_invariant_lint.py`. The two `CLAUDE.md` rows and the `architecture.md` Appendix A.2 paragraph are on disk only — they ride with the uncommitted `CLAUDE.md` trim.
+  `test_philviz_invariant_lint.py`. The two `CLAUDE.md` rows and the `architecture.md` Appendix A.2 paragraph were committed with the `CLAUDE.md` trim on 2026-11-18.
 - Details, table, not-tested list and the four follow-ups: `tasks.md` T-METRIC-PERCEPTION-STABILITY-FRAME.
+
+## T-TRAFFIC-STATION-QUANTISED-1M — stage 1 gate RUN 2026-11-16 16:57–17:55: **NOT PROMOTED**, all arms default OFF (committed 2026-11-18)
+
+**State of the tree.** The player built 16:56 carries three new arms, all default legacy: `trafficStationContinuous`, `egoStationContinuous`, `LeadVehicle.TypedVisuals`. (11-18: the LAUNCHER passes typed visuals ON by default — the player default is unchanged.) A default
+launch (every nightly) is unchanged in behaviour and records the arms as 0. `start_av_stack.sh` builds from the working tree — do not flip a default before its gate.
+
+**Stage 1 (traffic arm ON, ego OFF), 23 recordings, regime from median dt.** Gap station continuous on every run with traffic; lint `gt_station_quantisation` PASS; 0 lint FAIL; 0
+collisions; L2 / L3 / L3b / L4 / L5 PASS and L3c WARN (pre-existing lint WARN only) in both regimes; H2 identity; G2 TTC min 2.32 s (plan band 2.28–2.30, legacy 2.29–2.31).
+L3d arm-ON: asleep 173132 FAIL `no_failed_change` (the fourth change was 0.04 s short of finishing its 2.0 s hold when the 90 s run ended — scored `failed` by default), asleep
+repeats 174045 / 174314 / 174543 WARN with 4 successes, awake + typed visuals 174803 FAIL `car_within_budget` (0.584 vs 0.533 + 0.05 on the 1 → 0 return, ρ 0.496 — the same mode
+reads 0.575 on the LEGACY player, 103050). Both FAIL mechanisms pre-exist the arm; the plan's bar is "every L gate PASS", so the arm is not promoted.
+
+**The gate recordings are in the pool.** They were launched with CLI arm flags and are NOT marked EXPERIMENT; the freshest-per-track pickers will read them tonight. Newest L3d =
+174803 (typed, FAIL), newest L2 = 175024 (typed), newest H2 = 175244 (typed). An L3d FAIL in tonight's ACC sweep that names 174803 is this run, not a new regression.
+
+**Regression (no Unity):** 661 passed, 9 xfailed, 1 xpassed (`test_warm_start_faster`, a non-strict timing xfail) — the plan's Phase F list incl. full MPC + leff.
+
+**Next (updated 2026-11-17 10:45):** T-LANE-CHANGE-RUN-END-CENSORED code done; L3d re-gated 7 of 7 without a FAIL (top of this file) → the arm default is the user's decision → stage 2 (ego arm, ≈ 24 runs). Details and follow-ups in `tasks.md`.
 
 ## T-GT-PATH-CURVATURE-GRADE-ARTEFACT — FIXED 2026-11-13 15:45 (Unity player REBUILT: `GroundTruthReporter.pathCurvatureHorizontalProjection = true`, arm `vehicle/path_curvature_horizontal_projection`; gate 11 runs PASS)
 
@@ -816,7 +899,7 @@ pairs the left divider with a line beyond the right edge (one 7 m "lane", confid
 `pp_geometric_steering` 0.64 + recovery 0.35 rad → sent +0.51) follows THAT reference while the LMPC follows the lane model's — two writers, two
 references again (`feedback_time_multiplexed_writers_one_reference`), hidden on every two-lane track because the CV perception agrees with the GT
 there. Filed T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE (the low-speed writer must read the same `_lane_reference_cross_track`; architecture
-level) and T-PERC-MULTILANE-CV-FALLBACK (the CV pairing on dashed white dividers; the segmentation retraining item owns the real fix). PhilViz: Summary
+level) and T-PERC-MULTILANE-CV-FALLBACK (the lane pairing on dashed white dividers — the segmentation path, not the CV fallback; the segmentation retraining item owns the real fix). PhilViz: Summary
 tab JSON NaN fix + the "Expected:" track label follow the recording (same day). Follow-ups: PhilViz consumer tests against a lane_model recording
 (125300 is one); `layer_health` `outside_target_lane` still assumes two lanes — generalise with `lane_center_offset` (highway_3lane exists now);
 Phase 3 (MOBIL behaviour, harness-first) next.
@@ -2869,7 +2952,7 @@ with stale-propagation banners and replay-mode locked-layer context.
 ### Known Incomplete Items
 
 1. **MPC controller (`control/mpc_controller.py`):** Active via `mpc_sloop.yaml` / `mpc_highway.yaml` / `mpc_mixed.yaml` / `mpc_hill_highway.yaml`. PP is default when no MPC overlay loaded.
-2. **Segmentation model:** IS active (`detection_method = "segmentation"` 100% of frames). CLAUDE.md "CV fallback active" note is outdated. **Retrained 2026-04-03:** 3 tracks (oval, s_loop, circle), 8,655 images, val_loss 0.0021/20 epochs. 6 tracks failed GT collection due to Unity segfault after ~36 consecutive launches (accumulated instability, not track-specific). Remaining tracks needing collection: hairpin, highway_65, mixed_radius, sweeping_highway, hill_highway, autobahn_30 — run with Unity rebuild between tracks.
+2. **Segmentation model:** IS active (`detection_method = "segmentation"` 100% of frames; CLAUDE.md corrected 2026-11-17). **Retrained 2026-04-03:** 3 tracks (oval, s_loop, circle), 8,655 images, val_loss 0.0021/20 epochs. 6 tracks failed GT collection due to Unity segfault after ~36 consecutive launches (accumulated instability, not track-specific). Remaining tracks needing collection: hairpin, highway_65, mixed_radius, sweeping_highway, hill_highway, autobahn_30 — run with Unity rebuild between tracks.
 3. **Speed error RMSE on highway:** 1.19 m/s — structural (vehicle accelerates ~15s to reach 12 m/s target); not a control bug
 
 ---

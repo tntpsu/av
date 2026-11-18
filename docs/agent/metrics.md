@@ -93,6 +93,10 @@ stationary. `drive_summary_core.oscillation_envelope_growth()`:
   regular 50 ms cadence (143609). See tasks T-LMPC-ARC-OSCILLATION-GROWTH-R100.
 - Kill-switch `scoring_registry.OSCILLATION_GROWTH_WINDOWS = "legacy_straight"`; PhilViz reads the same function
   (`scoring_frames.oscillation_growth`).
+- **The curvature in the stationarity test is SIGNED** (2026-11-17, `OSCILLATION_STATIONARY_KAPPA_SIGN = "signed"`, kill `"abs"`):
+  `curvature_map_abs` × the sign of `ground_truth/path_curvature`, so a +R → −R reversal at equal radius ends a stretch. The table
+  still prints |κ|; `oscillation_stationary_kappa_sign` says which test ran (`abs` when the GT field has no negative sample).
+  A track whose arcs are shorter than five windows + the settle margins (s_loop) reads NOT MEASURABLE.
 
 ### 3c. Perception stability — definition (2026-11-17, T-METRIC-PERCEPTION-STABILITY-FRAME)
 
@@ -208,6 +212,10 @@ against a fixed yardstick (the SpeedCompliance lesson).
 - **Eligible frames:** after the 10 s start-up, speed > 1 m/s.
 - **Lane change** = a change of the target: *success* if in the target lane within `LANE_CHANGE_T_MAX_S` 6 s and held
   `LANE_CHANGE_HOLD_S` 2 s; *aborted* if the target reverts first; *failed* otherwise. Manoeuvre window = change → hold end + 1 s.
+  *incomplete* (`LANE_CHANGE_RUN_END_CENSORING = "incomplete"`, 2026-11-17; kill `"failed"`) if the recording stops while success is still
+  reachable — the run ends before T_MAX, or the car entered the lane within T_MAX and its hold is unbroken on the last frame. An incomplete
+  change is unscored (no fail penalty, not a success) and its frames leave time-in-target; its lateral accel and crossings are still read.
+  A car that arrives after T_MAX is *failed* wherever the run ends. The scenario gate accepts `incomplete` only as the LAST change.
 - **Unintended crossing** = ≥ 3 consecutive eligible frames outside the target lane while the target is unchanged, outside manoeuvre
   windows, after the car has been in the target lane since the last target change (a car still in the old lane after a failed
   change is the failed change, not a crossing).

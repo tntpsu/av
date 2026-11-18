@@ -79,18 +79,27 @@ If you are unsure which command to run, start here first.
   activated Unity Editor licence** — builds fail with exit 198 and
   `"No valid Unity Editor license found"` if the licence has lapsed. Running an
   already-built player does not need a licence.
-- **`--skip-if-clean`:** Skips the build when the Unity project is git-clean **and**
-  `mybuild.app.stamp` records the same `HEAD:unity/AVSimulation` tree hash as the current
-  HEAD. The stamp is written automatically after each successful build.
+- **`--skip-if-clean`:** Skips the build when `mybuild.app.stamp` records the tree hash of
+  the Unity project **as it is on disk** (`Assets`, `Packages`, `ProjectSettings`;
+  uncommitted and untracked non-ignored files included — on a clean tree this equals
+  `HEAD:unity/AVSimulation`). The stamp is written automatically after each successful build.
+  - Until 2026-11-17 the stamp was the HEAD hash and a dirty tree never skipped. Two
+    consequences: a player built from uncommitted C# was stamped as HEAD's (revert the C#
+    and the stale player would have been accepted), and uncommitted C# forced a build on
+    every launch — on 2026-11-17 the licence had lapsed, so the nightly pre-flight recorded
+    nothing (`dt_p95: 9999ms`) and both sweeps ran with `AV_NIGHTLY_NO_FRESH_E2E=1`.
   - Do **not** reintroduce an mtime comparison here: the Unity build rewrites
     `ProjectSettings/*.asset`, so source mtimes are always ≥ the build output and a
     timestamp check can never pass. A prior version also stat'd the `.app` *directory*,
     whose mtime tracks only its immediate entries and read 2026-04-16 while the actual
     build was 2026-05-06. Between the two, `--skip-if-clean` never fired and every run
     was forced into a build — which, with the licence lapsed, meant no runs at all.
-  - **Seeding an existing player:** if you have a known-good player but no stamp, run
+  - **Seeding an existing player:** if you have a known-good player but no stamp, and the
+    Unity tree is clean, run
     `git rev-parse "HEAD:unity/AVSimulation" > unity/AVSimulation/mybuild.app.stamp`.
-    The stamp is gitignored.
+    On a dirty tree, seed only after showing no source file changed since the last
+    successful build (the stamp's own mtime); the hash to write is the one the
+    "does not match" line prints in full via `unity_tree_hash`. The stamp is gitignored.
 - **Use when:** Unity C# / Assets / ProjectSettings changed and you need a fresh player.
 
 ### `stop_av_stack.sh`
@@ -560,10 +569,31 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
 - `python3 tools/gt_path_curvature_replay.py tracks/hill_highway.yml` (per-boundary extremes) · `--identity tracks/*.yml` (max |Δκ| per track).
 - Pinned by `tests/test_gt_path_curvature_formula.py`; the lint `gt_curvature_vs_map` reads the recorded arm `vehicle/path_curvature_horizontal_projection`.
 
-- **Lint check added 2026-11-17 (32 checks): `perception_lines_vs_gt_lane`** (T-METRIC-PERCEPTION-STABILITY-FRAME) — on straight (|κ| < 0.002), non-manoeuvre frames, the
+### tools/gt_station_replay.py — Unity's GT STATION, offline (2026-11-16, T-TRAFFIC-STATION-QUANTISED-1M)
+- Rebuilds the centre-line and evaluates the station of a world position two ways: `nearest_vertex` (the legacy `FindClosestPointOnOval`: the station of
+  the nearest pre-sampled path point — 1 m, 0.5 m on hairpin_15) and `segment_projection` (`TrackPath.ProjectToDistance`: the plan-view foot on the
+  polyline segment). The Python twin of the C#; pinned by `tests/test_gt_station_projection.py` (geometry + source-text pins on both arms).
+- `python3 tools/gt_station_replay.py <rec>` (ego: legacy replay vs recorded road heading, the heading sawtooth per constant-κ stretch) ·
+  `--traffic <rec>` (per gap series: residual vs the integral of its closing speed, share of frames stepping one spacing, reactive-actor |Δaccel| p95) ·
+  `--sweep tracks/*.yml` (per-arc heading residual by station mode and half-window).
+- Reading it: a gap residual ≈ 0.41 × spacing (= spacing/√6, two quantised ends) is the nearest-vertex station; < 0.08 is continuous. On an arc the vertex
+  stations are cumulative CHORDS — never test "the station is a whole multiple of the spacing"; test whether it HELD (`station_hold_frac`).
+- **Launcher flags (one player serves both arms of every A/B; the two station flags default to the legacy `false`, typed visuals default to `true` in the launcher since 2026-11-18 — the player's own default is still `false`, so pass `--traffic-vehicle-typed-visuals false` for the box arm):** `./start_av_stack.sh
+  --gt-traffic-station-continuous true|false` (both ends of every traffic gap), `--gt-ego-station-continuous true|false` (the ego road frame: heading,
+  at-car κ, lane positions), `--traffic-vehicle-typed-visuals true|false` (traffic actors drawn as sedan / wagon / suv / van / pickup instead of the white
+  box; per-actor `vehicle_type` in the track YAML; visual only — collider and radar box unchanged). Recorded arms `vehicle/gt_station_projection_traffic`,
+  `vehicle/gt_station_projection_ego`, `vehicle/traffic_vehicle_typed_visuals` (absent = a pre-2026-11-16 player).
+- **Lint check added 2026-11-17 (33 checks): `perception_lines_vs_gt_lane`** (T-METRIC-PERCEPTION-STABILITY-FRAME) — on straight (|κ| < 0.002), non-manoeuvre frames, the
   median (perceived − GT) lane centre and width: PASS within 0.15 m / 0.30 m; PASS "labelled not-the-GT-lane" on a > 2-lane road; PASS "labelled width-scale" when the centre
   agrees and the width does not (T-PERC-LANE-WIDTH-ON-GRADE); WARN on a centre offset on a ≤ 2-lane road; SKIP without both line pairs or 50 straight frames. Read it before
   the Perception stability number. `analyze_drive_overall.py` §6 gained "Stability reference:" (the frame that scored, centre / width σ, bias and RMS vs GT — report-only).
+- **Lint check added 2026-11-16 (32 checks): `gt_station_quantisation`** — the arm label agrees with the data: arm 1 with a sample-spacing staircase =
+  FAIL (the writer named: `TryGetRoadFrameMetricsAtWorldPosition` for traffic, `GetRoadFrameMetrics` for the ego), arm 0 / absent with a staircase = PASS
+  labelled "legacy", arm 0 / absent with continuous data = WARN (the arm is not reaching the recording). The shared reading
+  `invariant_lint.gt_station_quantisation(f)` also feeds `lane_change_scenario_gate.py` ("gap station:" line) and analyze §29 ("GT station:" line).
+  `map_odometer_vs_gt` gained a direct reading (`control/velocity_profile_station_m − vehicle/gt_station_m`, first lap) that judges tracks with no κ step
+  instead of SKIP; its bars widen by half a spacing against a nearest-vertex station.
+
 - **Lint check added 2026-11-14 (T-CAP-MULTILANE-HIGHWAY Phase 4; 29 checks): `lane_traffic_vs_radar`** — on frames where the forward radar holds an accepted lead,
   the ground-truth lane-traffic table's leader in the radar's lane (`vehicle/lane_traffic_leader_gap_m` − 4.43) must match the radar's gap within 2 m and its speed
   within 1 m/s (WARN above 5 % of frames; SKIP without the table — a pre-rebuild player — or without an accepted lead). The radar's lane index is −1 on every
