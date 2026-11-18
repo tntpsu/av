@@ -1,0 +1,5 @@
+# A/B overlay — PROBE of the next lateral-acceleration budget step, 0.12 g (production is 0.10 since 2026-11-11, T-SPEED-BUDGET-STAIRCASE-RESUME).
+# Moves only the curve speeds the 12.0 m/s target does not bind: hill R100 9.90 → 10.85 m/s, s_loop R40 6.26 → 6.86, hairpin R13 3.57 → 3.91. Nothing else.
+# NOT a promotion candidate until T-STANLEY-ERROR-VS-SPEED and the hill margin at 10.85 m/s are measured.
+trajectory:
+  lateral_accel_budget_g: 0.12

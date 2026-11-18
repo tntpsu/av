@@ -1,0 +1,28 @@
+# T-SPEED-BUDGET-0-12-CERTIFY, lane-change half — arm B for the highway_3lane L scenarios: config/acc_highway.yaml's keys,
+# verbatim, plus the 0.12 g lateral budget. The planned change shortens with the budget (a_path 0.727 -> 0.872 m/s2 at
+# tracking_overhead_ratio 0.35), so the L scenarios run a different manoeuvre without any lane-change key moving.
+# An `exp_` overlay: the recording is an EXPERIMENT arm, never a scenario's sample. Keep the block below identical to
+# config/acc_highway.yaml (lint `scenario_config_overlay` compares the keys in effect, not the file name).
+trajectory:
+  target_speed: 15.0
+  lateral_accel_budget_g: 0.12
+  mpc:
+    mpc_v_max: 17.0
+control:
+  longitudinal:
+    max_speed: 17.0
+safety:
+  max_speed: 17.0
+acc:
+  enabled: true
+  gap_alpha: 0.30
+  rate_alpha: 0.20
+  target_gap_time_headway_s: 2.5
+  min_gap_s0_m: 2.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 2.5
+  cutout_speed_mps: 0.05
+  fallback_frames: 5
+  reengage_frames: 3
+  disengage_ramp_mps2: 2.0
+  detection_range_m: 150.0
