@@ -1552,5 +1552,136 @@
     "prevention": "when a planner's decision models other agents (MOBIL's IDM follower), the test agents must implement that model \u2014 reactive vs log-replay is a scenario property",
     "detection_method": "L3b design: harness follower top-speed sweep with rear-contact detection",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-16",
+    "commit_summary": "24b1c29 an IDM traffic actor's first step takes only the profile speed (TrackWaypointFollower.cs; player rebuilt 2026-11-16 10:33)",
+    "issue": "a reactive actor spawned behind another actor braked at -4.638 m/s2 for one physics step at spawn (L3d run 1, recording_20261116_103050); the lane-change gate would have charged it to the ego as a forced hard brake on a road user",
+    "deduction_eliminated": "none (a test-world defect; the gate's follower_brakes_within_b would have FAILed every actor-behind-actor scenario)",
+    "tracks_affected": [
+      "highway_3lane"
+    ],
+    "root_cause": "AVBridge.UpdateReactiveTrafficLeaders reads the leader's CurrentSpeed before the leader's own first FixedUpdate, so the follower saw a stationary leader for one step: -4.638 = 8*(34.7/45.57)^2, the IDM interaction term at the profile closing speed. Invisible on L3c, whose only reactive actor starts on free road",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "per-actor state read ACROSS objects on frame 0 needs an explicit initialised flag on the reader's side; and a gate that takes a min over all frames must window on the event it attributes to (landed in f25e209: before / after the ego's first commit). Pinned by tests/test_traffic_reactive_actors.py::test_an_actors_first_idm_step_takes_only_the_profile_speed",
+    "detection_method": "first Unity run of a new scenario class (actor behind actor); the recorded value matched the IDM formula with a zero leader speed exactly",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-17",
+    "commit_summary": "d7b79b7 fix(scoring): Perception stability is the variance of the perception \u2212 GT lane-line residual, not of the vehicle-frame lookahead coordinate (T-METRIC-PERCEPTION-STABILITY-FRAME)",
+    "issue": "The Perception 'instability' deduction took the whole-run variance of the perceived lane centre in the VEHICLE frame at the 6 m lookahead. On a curve that coordinate moves ~\u00bd\u00b7Ld\u00b2\u00b7\u03ba whether or not the detector is right: the GT lane lines themselves scored the same \u22126.0 on hairpin_15, and the deduction appeared when the lateral controller was fixed (10-05 golden, Trajectory 51: variance 0.031, Perception 100; every run since 10-18: Perception 94.0).",
+    "deduction_eliminated": "hairpin_15 Perception 94.0 \u2192 100.0 (overall 98.62 \u2192 99.27, min layer 96.9 \u2014 clears all-layers \u2265 95 on 20261115_030228); s_loop Perception 98.0 \u2192 100.0; hill_g1 v2 95.5 \u2192 100.0; L2/L3b/L3c/L3d/L5 Perception +0.2\u2026+9.1 (report-only). Same recordings re-scored, both switch positions; no layer lower on 35 recordings; goldens zero delta.",
+    "tracks_affected": [
+      "hairpin_15",
+      "s_loop",
+      "hill_g1",
+      "highway_3lane L2/L3b/L3c/L3d/L5"
+    ],
+    "root_cause": "Scorer frame defect: a vehicle-frame quantity at a lookahead was scored as a detector error. The metric measured road geometry and the car's own path. Instance 26 of verify-metric-frame-before-tuning (same class as the 09-28 at-car lateral frame and OUT_OF_LANE_GT_FRAME). No stack mechanism.",
+    "process_stage": "requirements",
+    "process_sub": "requirements/wrong-metric",
+    "prevention": "A detector metric is fed the ground truth first: if GT through the formula takes the deduction, the formula measures the scene. A layer score that moves when ANOTHER layer's controller is fixed is measuring that layer. Lint perception_lines_vs_gt_lane now checks the perceived pair against the GT lane on straight frames; summary reports bias / RMS vs GT.",
+    "detection_method": "analyze_drive_overall.py Perception breakdown on the one failing layer of hairpin_15, then the GT lane lines fed through the legacy formula (read-only, no Unity)",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-18",
+    "commit_summary": "5c3871e fix(build): stamp the Unity player with the tree it was built from, not HEAD's",
+    "issue": "The player's build stamp was HEAD:unity/AVSimulation, so a player built from a dirty tree was labelled as HEAD's and --skip-if-clean could never skip while the tree was dirty; with the Unity licence lapsed on 2026-11-17 that meant no run at all.",
+    "deduction_eliminated": "none (infrastructure: runs were blocked, no score moved)",
+    "tracks_affected": [
+      "all"
+    ],
+    "root_cause": "The stamp identified a commit, not the content that was compiled.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "A build stamp is a content hash of the sources on disk (git write-tree on a scratch index), never a ref.",
+    "detection_method": "launch failure after the licence lapsed; read build_unity_player.sh",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-18",
+    "commit_summary": "2911ed1 fix(scoring): oscillation growth tests stationarity on the SIGNED curvature (T-METRIC-OSC-GROWTH-KAPPA-SIGN)",
+    "issue": "Control 'Oscillation Growth' grouped stationary stretches on |map \u03ba|, so an S-bend's +R \u2192 \u2212R reversal was one operating point and its entry transient read as a growing envelope.",
+    "deduction_eliminated": "Control oscillation-growth deduction on stretches that straddle a curvature reversal; scorer only, nothing in the stack moved",
+    "tracks_affected": [
+      "s_loop",
+      "any track with an S-bend"
+    ],
+    "root_cause": "The stationarity test was unsigned while the operating point of the lateral loop is signed.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "Before trusting a detector on a new geometry, read its rule: window, frame AND the sign of the operating point (feedback_verify_metric_frame_before_tuning).",
+    "detection_method": "analyze_drive_overall.py \u00a73 per-stretch GROWING lines vs the at-car error trace",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-18",
+    "commit_summary": "968fffb fix(scoring): a lane change cut off by the end of the run is incomplete, not failed (T-LANE-CHANGE-RUN-END-CENSORED)",
+    "issue": "A change's outcome defaulted to failed and success needed the hold to finish inside the recording, so L3d's last change \u2014 whose hold ends within about 0.6 s of the 90 s run end \u2014 passed or failed on launch timing.",
+    "deduction_eliminated": "LaneCompliance change-failure deduction and the L3d gate FAIL on runs cut off mid-hold",
+    "tracks_affected": [
+      "highway_3lane L3d",
+      "any L scenario whose last change ends near the run end"
+    ],
+    "root_cause": "Right-censored observation scored as a failure.",
+    "process_stage": "testing",
+    "process_sub": "testing/untested-edge-case",
+    "prevention": "An event detector states what it concludes when the recording ends mid-event; default is 'unscored', accepted by a gate only as the last event.",
+    "detection_method": "L3d verdict flipping between nights with no relevant commit; lane_change_scenario_gate.py",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-18",
+    "commit_summary": "417f7a4 fix(safety): stop at the end of an open track from its geometry, not from corrupt ground truth (T-SLOOP-OPEN-TRACK-END)",
+    "issue": "On a path that does not close, the lookahead ground truth is extrapolated past the last sample; runs that reached the end of s_loop ended on corrupt GT (an e-stop / Safety drop in the last seconds) instead of on the track's length.",
+    "deduction_eliminated": "End-of-run e-stop / Safety deductions on s_loop: 10/10 runs under the geometry rule stop at 442.3\u2013443.5 m; of 4 legacy controls 3 WARN and 1 FAIL (455.2 m)",
+    "tracks_affected": [
+      "s_loop",
+      "hairpin_15",
+      "hill_highway",
+      "highway_65",
+      "highway_3lane"
+    ],
+    "root_cause": "The track YAML's loop: true was taken as evidence that the path closes; s_loop's end-to-start gap is 355 m. The run end was detected from a symptom (GT corruption), not from the map.",
+    "process_stage": "design",
+    "process_sub": "design/missing-physics",
+    "prevention": "Closure is computed from the geometry, never read from a flag; lint track_end_reach after any speed increase (a faster run reaches the end inside the same duration).",
+    "detection_method": "0.12 g certification runs reaching the s_loop end; odometer vs track length",
+    "detection_delay_iterations": 2
+  },
+  {
+    "date": "2026-11-18",
+    "commit_summary": "cb6dc79 perf(track-geometry): find crossings on a grid, and treat a closed path's seam as adjacent (T-TRACK-GEOMETRY-CHECK-LAUNCH-COST)",
+    "issue": "The launch-time self-intersection check compared every pair of path segments: about 28 s before every 7 km highway launch. On a closed path it also reported the last and first segments (neighbours) as a crossing on every circle.yml launch.",
+    "deduction_eliminated": "none (launch time 27.9\u201328.3 s \u2192 0.06 s on highway tracks; a false crossing report removed)",
+    "tracks_affected": [
+      "highway_65",
+      "highway_3lane and their scenarios",
+      "circle"
+    ],
+    "root_cause": "An O(n\u00b2) check written when the longest track was a few hundred metres; the seam case was never exercised because no closed track was in the sweep.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/performance",
+    "prevention": "A launch-time validator carries a cost budget and a fuzz identity test against its reference implementation.",
+    "detection_method": "user report of the car 'sitting there' before starting; timing the launcher stages",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-18",
+    "commit_summary": "a97c35e fix(tests): the newest-recording tests skip experiment runs, and the steering-sign test reads straights only",
+    "issue": "test_steering_direction_consistency compared the sign of the at-car error with the sign of the steering command on every frame; on an arc the command is mostly curvature feedforward, so production s_loop drives read 100 % 'wrong direction'. It fired only when an s_loop experiment recording became the newest file. test_export_mcap's message count had also been stale since d7b79b7.",
+    "deduction_eliminated": "none (two red tests in the full suite; no score)",
+    "tracks_affected": [
+      "s_loop"
+    ],
+    "root_cause": "A mtime-latest picker with no arm filter, feeding a heuristic that is valid only where the command is feedback.",
+    "process_stage": "testing",
+    "process_sub": "testing/wrong-threshold",
+    "prevention": "Every newest-recording picker rejects EXPERIMENT recordings (experiment_arm); a sign heuristic states the frames it is valid on.",
+    "detection_method": "full pytest suite before the commit split",
+    "detection_delay_iterations": 1
   }
 ]

@@ -1,7 +1,14 @@
-step0_started 2026-11-02 2026-11-02T03:00:16-05:00
-step_track_s_loop_done score=94.9 baseline=89.0 delta=5.9 2026-11-02T03:05:00-05:00
-step_track_highway_65_done score=99.4 baseline=99.6 delta=-0.2 2026-11-02T03:05:00-05:00
-step_track_hairpin_15_done score=97.7 baseline=50.2 delta=47.5 2026-11-02T03:05:00-05:00
-step_track_sweeping_highway_done score=99.2 baseline=98.5 delta=0.7 2026-11-02T03:05:00-05:00
-step_track_mixed_radius_done score=98.7 baseline=98.3 delta=0.4 2026-11-02T03:05:00-05:00
-step_track_hill_highway_done score=98.7 baseline=94.8 delta=3.9 2026-11-02T03:05:00-05:00
+step0_started 2026-11-18 2026-11-18T03:00:53-05:00
+step1_quickpass_recordings_identified 2026-11-18T03:01:35-05:00
+step_quickpass_scored_and_recorded 2026-11-18T03:03:29-05:00
+step3_report_drafting 2026-11-18T03:06:57-05:00
+step2.5_skipped nothing_stale_all_fresh 2026-11-18T03:07:39-05:00
+step_track_s_loop_done score=98.7 baseline=89.0 delta=9.7 2026-11-18T03:07:39-05:00
+step_track_highway_65_done score=100.0 baseline=99.6 delta=0.4 2026-11-18T03:07:39-05:00
+step_track_hairpin_15_done score=99.3 baseline=50.2 delta=49.1 2026-11-18T03:07:39-05:00
+step_track_sweeping_highway_done score=99.9 baseline=96.4 delta=3.5 2026-11-18T03:07:39-05:00
+step_track_mixed_radius_done score=99.8 baseline=98.3 delta=1.5 2026-11-18T03:07:39-05:00
+step_track_hill_highway_done score=99.7 baseline=94.8 delta=4.9 2026-11-18T03:07:39-05:00
+step3_report_written 2026-11-18T03:07:39-05:00
+step3.5_memory_rollup_done 2026-11-18T03:10:58-05:00
+step4_final_summary 2026-11-18T03:10:58-05:00

@@ -1,33 +1,39 @@
-step0_started 2026-11-03 2026-11-03T04:00:58-05:00
-scenario_A1_running 2026-11-03T04:10:00-05:00
-scenario_A1_done verdict=PASS reason="post-conv RMSE 2.44m, TTC 7.99s, 0 collisions" 2026-11-03T04:11:00-05:00
-scenario_A2_running 2026-11-03T04:11:05-05:00
-scenario_A2_done verdict=PASS reason="TTC 6.76s, 0 collisions/estop, max dsteer 0.025<=0.10 (whole-run RMSE FAIL is not A2's gate)" 2026-11-03T04:12:30-05:00
-scenario_H3_running 2026-11-03T04:12:35-05:00
-scenario_H3_done verdict=PASS reason="post-conv RMSE 3.87m, TTC 5.88s, score 100" 2026-11-03T04:13:00-05:00
-scenario_H5_running 2026-11-03T04:13:05-05:00
-scenario_H5_done verdict=PASS reason="TTC 2.81s, detection 100%, 0 collisions" 2026-11-03T04:13:40-05:00
-scenario_H8_running 2026-11-03T04:13:45-05:00
-scenario_H8_done verdict=PASS reason="jerk 7.26<=15.0, 1 engage edge (no hunting), score 97.3; engage gap 145m vs header ~60m is the known open item, unchanged" 2026-11-03T04:15:30-05:00
-scenario_G1_running 2026-11-03T04:15:35-05:00
-scenario_G1_done verdict=PASS reason="post-conv RMSE 5.01m, TTC 8.63s, score 100" 2026-11-03T04:16:10-05:00
-scenario_G2_running 2026-11-03T04:16:15-05:00
-scenario_G2_done verdict=WARN reason="TTC min 2.10s in 2.0-2.5s margin band (recurring, not drift); 0 collisions/estop; clean stop" 2026-11-03T04:17:00-05:00
-scenario_H9_running 2026-11-03T04:17:05-05:00
-scenario_H9_done verdict=PASS reason="reject OK: cand 100%, wrong_lane 100%, engage 0; lateral 99.0, min layer Traj 96.9" 2026-11-03T04:18:00-05:00
-scenario_H10_running 2026-11-03T04:18:05-05:00
-scenario_H10_done verdict=PASS reason="reject OK: cand 100%, opposite_direction 44.7%/out_of_range 55.3%; engage 0; lateral 99.0, min layer Traj 96.8" 2026-11-03T04:18:40-05:00
-scenario_H11_running 2026-11-03T04:18:45-05:00
-scenario_H11_done verdict=PASS reason="free-flow: no candidate, engage 0; lateral 99.0, min layer Traj 96.9" 2026-11-03T04:19:10-05:00
-scenario_H2_e2e_running 2026-11-03T04:20:00-05:00
-scenario_H2_e2e_done 2026-11-03T04:08:30-05:00
-scenario_H2_done verdict=PASS reason="gap RMSE 26.17m<=35m, TTC 42.02s, 0 collisions, score 100 (e2e fresh)" 2026-11-03T04:21:00-05:00
-scenario_H4_e2e_running 2026-11-03T04:21:05-05:00
-scenario_H4_e2e_done 2026-11-03T04:10:00-05:00
-scenario_H4_done verdict=PASS reason="gap RMSE 21.31m<=35m, TTC 42.64s, 0 collisions, score 100 (e2e fresh)" 2026-11-03T04:22:00-05:00
-scenario_H6_e2e_running 2026-11-03T04:22:05-05:00
-scenario_H6_e2e_done 2026-11-03T04:12:30-05:00
-scenario_H6_done verdict=PASS reason="TTC 13.40s, detection 100%, 0 collisions, score 98.6 (minor gap-hunting 25.2/min, not gated) (e2e fresh)" 2026-11-03T04:23:00-05:00
-scenario_H7_e2e_running 2026-11-03T04:23:05-05:00
-scenario_H7_e2e_done 2026-11-03T04:14:50-05:00
-scenario_H7_done verdict=PASS reason="post-conv RMSE 2.13m<=10m, TTC 20.90s, 0 collisions, score 100 (e2e fresh)" 2026-11-03T04:24:00-05:00
+step0_started 2026-11-18 2026-11-18T04:00:54-05:00
+scenario_L3d_running 2026-11-18T04:02:13-05:00
+scenario_L3d_done verdict=WARN reason="car_within_budget now OK (0.685/0.451/0.522/0.501 vs a_rem 0.981/0.532/0.531/0.534); lint WARN signal_integrity_rate_limit_source; fresh indep sample" 2026-11-18T04:02:31-05:00
+scenario_L3c_running 2026-11-18T04:02:31-05:00
+scenario_L3c_done verdict=WARN reason="lint WARN signal_integrity_rate_limit_source (same signature as last night); 4/4 changes success, car_within_budget OK" 2026-11-18T04:02:39-05:00
+scenario_L2_running 2026-11-18T04:02:39-05:00
+scenario_L3_running 2026-11-18T04:02:41-05:00
+scenario_L3b_running 2026-11-18T04:02:42-05:00
+scenario_L4_running 2026-11-18T04:02:44-05:00
+scenario_L5_running 2026-11-18T04:02:45-05:00
+scenario_L2_done verdict=PASS reason="4 changes clean, lint F0 W0; fresh indep sample" 2026-11-18T04:20:00-05:00
+scenario_L3_done verdict=PASS reason="2 success + 1 justified abort, lint F0 W0; fresh indep sample" 2026-11-18T04:20:01-05:00
+scenario_L3b_done verdict=PASS reason="commit-past confirmed, lint F0 W0; fresh indep sample" 2026-11-18T04:20:02-05:00
+scenario_L4_done verdict=PASS reason="0 changes (correctly stayed), lint F0 W0; fresh indep sample" 2026-11-18T04:20:03-05:00
+scenario_L5_done verdict=PASS reason="2 success (pass+return), lint F0 W0; fresh indep sample" 2026-11-18T04:20:04-05:00
+scenario_G1_running 2026-11-18T04:02:54-05:00
+scenario_G1_done verdict=PASS reason="TTC 8.98s, post-conv RMSE 1.23m, score 100; Perception 100.0 unaffected by d7b79b7 scoring fix (zero delta, as its own commit message predicts)" 2026-11-18T04:03:23-05:00
+scenario_G2_running 2026-11-18T04:03:23-05:00
+scenario_G2_done verdict=PASS reason="TTC 2.32s (known close-following margin band 2.0-2.5s, non-escalating per standing history), 0 collisions, score 100, Perception unaffected" 2026-11-18T04:03:45-05:00
+scenario_A1_done verdict=PASS reason="TTC 8.79s, 0 collisions, score clean" 2026-11-18T04:30:00-05:00
+scenario_H2_done verdict=PASS reason="TTC 43.85s, 0 collisions" 2026-11-18T04:30:01-05:00
+scenario_H3_done verdict=PASS reason="TTC 6.58s, 0 collisions" 2026-11-18T04:30:02-05:00
+scenario_H4_done verdict=PASS reason="TTC 44.18s, 0 collisions" 2026-11-18T04:30:03-05:00
+scenario_H5_done verdict=PASS reason="TTC 3.28s, 0 collisions" 2026-11-18T04:30:04-05:00
+scenario_H6_done verdict=PASS reason="TTC 25.34s, 0 collisions" 2026-11-18T04:30:05-05:00
+scenario_H7_done verdict=PASS reason="TTC 22.82s, 0 collisions" 2026-11-18T04:30:06-05:00
+scenario_H9_done verdict=PASS reason="(reject OK: cand 100%, wrong_lane 100%, engage 0; lateral 99.9, min layer Traj 99.5)" 2026-11-18T04:30:07-05:00
+scenario_H10_done verdict=PASS reason="(reject OK: cand 100%, opposite_direction 44.7%/out_of_range 55.3%, engage 0; lateral 99.8, min layer Traj 99.3)" 2026-11-18T04:30:08-05:00
+scenario_H11_done verdict=PASS reason="(free-flow: cand 0%, engage 0; lateral 99.8, min layer Traj 99.3)" 2026-11-18T04:30:09-05:00
+scenario_H8_running 2026-11-18T04:04:17-05:00
+scenario_H8_e2e_running 2026-11-18T04:04:56-05:00
+scenario_H8_e2e_done 2026-11-18T04:07:06-05:00
+scenario_A2_e2e_running 2026-11-18T04:07:06-05:00
+scenario_H8_done verdict=WARN reason="no hunting: Tracking 87.5<90 (converged 39.7s vs free<=20s, hunting 0.0/min, 0 edges); all numeric gates clear (TTC 20.01s, 0 collisions, det 100%); independent fresh sample (first since Night-82, confirms standing signature stable)" 2026-11-18T04:40:00-05:00
+scenario_A2_e2e_done 2026-11-18T04:09:30-05:00
+scenario_A2_done verdict=PASS reason="TTC 7.18s, 0 collisions, Δsteer max 0.021 (gate 0.10), score 99.7; fresh sample clears 8.99d staleness flagged N-87" 2026-11-18T04:50:00-05:00
+2026-11-18 ACC_SWEEP gate=PASS pass=18 fail=0 warn=3 skip=0 amb=0 total=21
+step4_final_summary 2026-11-18T04:14:39-05:00
+step3.5_memory_rollup_done 2026-11-18T04:14:39-05:00

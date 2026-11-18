@@ -1,0 +1,2832 @@
+{
+ "date": "2026-11-15",
+ "applied": true,
+ "keep_days": 14.0,
+ "keep_per_track": 3,
+ "delete": [
+  {
+   "file": "recording_20261101_040349.h5",
+   "bytes": 28478078,
+   "age_days": 14.0
+  },
+  {
+   "file": "recording_20261101_040530.h5",
+   "bytes": 26640447,
+   "age_days": 14.0
+  },
+  {
+   "file": "recording_20261101_040714.h5",
+   "bytes": 27363929,
+   "age_days": 14.0
+  },
+  {
+   "file": "recording_20261101_041146.h5",
+   "bytes": 37820068,
+   "age_days": 14.0
+  }
+ ],
+ "keep": [
+  {
+   "file": "recording_20260417_173145.h5",
+   "bytes": 133665154,
+   "age_days": 211.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260417_173342.h5",
+   "bytes": 140644319,
+   "age_days": 211.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260417_173502.h5",
+   "bytes": 156869486,
+   "age_days": 211.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260417_181652.h5",
+   "bytes": 145925317,
+   "age_days": 211.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260418_105316.h5",
+   "bytes": 154279229,
+   "age_days": 210.8,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260418_185440.h5",
+   "bytes": 155400783,
+   "age_days": 210.4,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260418_195233.h5",
+   "bytes": 253230419,
+   "age_days": 210.4,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260419_135423.h5",
+   "bytes": 250624156,
+   "age_days": 209.6,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260419_140403.h5",
+   "bytes": 260088359,
+   "age_days": 209.6,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260419_165036.h5",
+   "bytes": 196215426,
+   "age_days": 209.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260419_165335.h5",
+   "bytes": 141786155,
+   "age_days": 209.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260419_182847.h5",
+   "bytes": 195869053,
+   "age_days": 209.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260419_183229.h5",
+   "bytes": 154106750,
+   "age_days": 209.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260419_234404.h5",
+   "bytes": 126010740,
+   "age_days": 209.2,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260420_000022.h5",
+   "bytes": 138205557,
+   "age_days": 209.2,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260421_214920.h5",
+   "bytes": 63234204,
+   "age_days": 207.3,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260421_224130.h5",
+   "bytes": 46938840,
+   "age_days": 207.3,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260421_230013.h5",
+   "bytes": 306042885,
+   "age_days": 207.3,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260502_163502.h5",
+   "bytes": 145099402,
+   "age_days": 196.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260506_042045.h5",
+   "bytes": 84150266,
+   "age_days": 193.0,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260506_042710.h5",
+   "bytes": 16558026,
+   "age_days": 193.0,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260812_100323.h5",
+   "bytes": 157457632,
+   "age_days": 94.8,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260812_100455.h5",
+   "bytes": 167174279,
+   "age_days": 94.8,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260812_102123.h5",
+   "bytes": 141083076,
+   "age_days": 94.8,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260812_102440.h5",
+   "bytes": 142025847,
+   "age_days": 94.8,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260813_184354.h5",
+   "bytes": 140739962,
+   "age_days": 93.4,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260815_112837.h5",
+   "bytes": 141310494,
+   "age_days": 91.7,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260908_041941.h5",
+   "bytes": 172472827,
+   "age_days": 68.0,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260923_040935.h5",
+   "bytes": 392798190,
+   "age_days": 53.0,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260926_170112.h5",
+   "bytes": 132119778,
+   "age_days": 49.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260926_170250.h5",
+   "bytes": 153867488,
+   "age_days": 49.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260926_170411.h5",
+   "bytes": 139893055,
+   "age_days": 49.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260926_171857.h5",
+   "bytes": 144984105,
+   "age_days": 49.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260926_173102.h5",
+   "bytes": 159091195,
+   "age_days": 49.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20260928_110401.h5",
+   "bytes": 141592432,
+   "age_days": 47.8,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261005_002539.h5",
+   "bytes": 131542893,
+   "age_days": 41.2,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261005_002657.h5",
+   "bytes": 109683348,
+   "age_days": 41.2,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261005_002831.h5",
+   "bytes": 132336512,
+   "age_days": 41.2,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261005_002938.h5",
+   "bytes": 115880063,
+   "age_days": 41.2,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261005_003047.h5",
+   "bytes": 115395278,
+   "age_days": 41.2,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261005_003154.h5",
+   "bytes": 119159524,
+   "age_days": 41.2,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261005_040914.h5",
+   "bytes": 20861508,
+   "age_days": 41.1,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261007_195034.h5",
+   "bytes": 123220782,
+   "age_days": 38.4,
+   "reason": "newest_per_track"
+  },
+  {
+   "file": "recording_20261007_195140.h5",
+   "bytes": 122832521,
+   "age_days": 38.4,
+   "reason": "newest_per_track"
+  },
+  {
+   "file": "recording_20261011_125946.h5",
+   "bytes": 23997635,
+   "age_days": 34.7,
+   "reason": "newest_per_track"
+  },
+  {
+   "file": "recording_20261011_133034.h5",
+   "bytes": 371096,
+   "age_days": 34.7,
+   "reason": "newest_per_track"
+  },
+  {
+   "file": "recording_20261011_140140.h5",
+   "bytes": 120289960,
+   "age_days": 34.6,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261011_140830.h5",
+   "bytes": 124088871,
+   "age_days": 34.6,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261101_040922.h5",
+   "bytes": 37998972,
+   "age_days": 14.0,
+   "reason": "newest_per_track"
+  },
+  {
+   "file": "recording_20261102_040536.h5",
+   "bytes": 26733394,
+   "age_days": 13.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261102_040743.h5",
+   "bytes": 26553353,
+   "age_days": 13.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261102_040952.h5",
+   "bytes": 26682939,
+   "age_days": 13.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261102_041201.h5",
+   "bytes": 27831177,
+   "age_days": 13.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261102_041410.h5",
+   "bytes": 28614437,
+   "age_days": 13.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261103_040438.h5",
+   "bytes": 27543334,
+   "age_days": 12.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261103_040652.h5",
+   "bytes": 36785251,
+   "age_days": 12.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261103_040934.h5",
+   "bytes": 38688511,
+   "age_days": 12.0,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261103_041219.h5",
+   "bytes": 37152028,
+   "age_days": 12.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261103_155058.h5",
+   "bytes": 23386266,
+   "age_days": 11.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261103_155210.h5",
+   "bytes": 22184995,
+   "age_days": 11.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261103_155350.h5",
+   "bytes": 23111338,
+   "age_days": 11.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261103_155513.h5",
+   "bytes": 22368487,
+   "age_days": 11.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261103_155628.h5",
+   "bytes": 22739732,
+   "age_days": 11.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261103_155740.h5",
+   "bytes": 22663629,
+   "age_days": 11.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261103_232521.h5",
+   "bytes": 133908833,
+   "age_days": 11.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_201026.h5",
+   "bytes": 208522841,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_201425.h5",
+   "bytes": 209106719,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_201713.h5",
+   "bytes": 205870190,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_202001.h5",
+   "bytes": 176448539,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_202150.h5",
+   "bytes": 172585406,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_202340.h5",
+   "bytes": 131767855,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_202500.h5",
+   "bytes": 134139691,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_202620.h5",
+   "bytes": 158932819,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_202837.h5",
+   "bytes": 157778215,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_203056.h5",
+   "bytes": 236121752,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_203329.h5",
+   "bytes": 162324012,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_203518.h5",
+   "bytes": 163653433,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_203707.h5",
+   "bytes": 157003838,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_203924.h5",
+   "bytes": 121152077,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_204044.h5",
+   "bytes": 118717291,
+   "age_days": 10.3,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261104_204203.h5",
+   "bytes": 128826864,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_204323.h5",
+   "bytes": 107948509,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_204510.h5",
+   "bytes": 111480983,
+   "age_days": 10.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_233957.h5",
+   "bytes": 163700765,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_234136.h5",
+   "bytes": 162176940,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_234316.h5",
+   "bytes": 163243048,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_234454.h5",
+   "bytes": 156324288,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_235259.h5",
+   "bytes": 161213643,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_235438.h5",
+   "bytes": 162392999,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_235618.h5",
+   "bytes": 162764291,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261104_235757.h5",
+   "bytes": 157022872,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261105_000005.h5",
+   "bytes": 207796199,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261105_000253.h5",
+   "bytes": 173775308,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261105_000433.h5",
+   "bytes": 158880039,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261105_000641.h5",
+   "bytes": 235391422,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261105_000903.h5",
+   "bytes": 134780486,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261105_001012.h5",
+   "bytes": 119716372,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261105_001121.h5",
+   "bytes": 119964316,
+   "age_days": 10.2,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261105_001241.h5",
+   "bytes": 130499443,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261105_001351.h5",
+   "bytes": 108244142,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261105_001529.h5",
+   "bytes": 112911675,
+   "age_days": 10.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_143351.h5",
+   "bytes": 131200774,
+   "age_days": 7.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_143500.h5",
+   "bytes": 120452181,
+   "age_days": 7.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_143609.h5",
+   "bytes": 120671081,
+   "age_days": 7.6,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261107_143717.h5",
+   "bytes": 128575059,
+   "age_days": 7.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_143826.h5",
+   "bytes": 106735182,
+   "age_days": 7.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_144015.h5",
+   "bytes": 113345815,
+   "age_days": 7.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_144126.h5",
+   "bytes": 235647423,
+   "age_days": 7.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_144348.h5",
+   "bytes": 156508490,
+   "age_days": 7.6,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261107_144556.h5",
+   "bytes": 213819696,
+   "age_days": 7.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_144833.h5",
+   "bytes": 210985335,
+   "age_days": 7.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_145111.h5",
+   "bytes": 158601953,
+   "age_days": 7.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_145747.h5",
+   "bytes": 159398351,
+   "age_days": 7.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_180112.h5",
+   "bytes": 156717702,
+   "age_days": 7.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_180445.h5",
+   "bytes": 156769270,
+   "age_days": 7.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_190352.h5",
+   "bytes": 127841261,
+   "age_days": 7.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_190500.h5",
+   "bytes": 125167355,
+   "age_days": 7.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_190609.h5",
+   "bytes": 116486196,
+   "age_days": 7.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_190717.h5",
+   "bytes": 127944430,
+   "age_days": 7.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_190826.h5",
+   "bytes": 106431231,
+   "age_days": 7.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_191003.h5",
+   "bytes": 116695583,
+   "age_days": 7.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_191112.h5",
+   "bytes": 109657462,
+   "age_days": 7.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_191224.h5",
+   "bytes": 217229165,
+   "age_days": 7.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261107_191501.h5",
+   "bytes": 158845887,
+   "age_days": 7.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_040526.h5",
+   "bytes": 35826227,
+   "age_days": 7.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_040804.h5",
+   "bytes": 26364910,
+   "age_days": 7.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_041012.h5",
+   "bytes": 26380788,
+   "age_days": 7.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_041221.h5",
+   "bytes": 26308500,
+   "age_days": 7.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_041430.h5",
+   "bytes": 26476164,
+   "age_days": 7.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_115217.h5",
+   "bytes": 126047836,
+   "age_days": 6.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_115331.h5",
+   "bytes": 117292366,
+   "age_days": 6.7,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261108_115445.h5",
+   "bytes": 168936858,
+   "age_days": 6.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_115630.h5",
+   "bytes": 156521000,
+   "age_days": 6.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_132423.h5",
+   "bytes": 124245338,
+   "age_days": 6.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_132536.h5",
+   "bytes": 129677075,
+   "age_days": 6.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_132650.h5",
+   "bytes": 118180088,
+   "age_days": 6.6,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261108_132804.h5",
+   "bytes": 124968037,
+   "age_days": 6.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_132917.h5",
+   "bytes": 160658849,
+   "age_days": 6.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_133707.h5",
+   "bytes": 128888767,
+   "age_days": 6.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_133821.h5",
+   "bytes": 117352661,
+   "age_days": 6.6,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261108_163714.h5",
+   "bytes": 126791397,
+   "age_days": 6.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_163838.h5",
+   "bytes": 117492597,
+   "age_days": 6.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261108_164003.h5",
+   "bytes": 128303006,
+   "age_days": 6.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_164129.h5",
+   "bytes": 124744980,
+   "age_days": 6.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_164254.h5",
+   "bytes": 117025938,
+   "age_days": 6.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261108_164418.h5",
+   "bytes": 160395537,
+   "age_days": 6.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_192037.h5",
+   "bytes": 129147352,
+   "age_days": 6.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_192201.h5",
+   "bytes": 126159253,
+   "age_days": 6.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_192326.h5",
+   "bytes": 117571268,
+   "age_days": 6.4,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261108_192451.h5",
+   "bytes": 129365247,
+   "age_days": 6.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_192617.h5",
+   "bytes": 125094870,
+   "age_days": 6.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_192742.h5",
+   "bytes": 116303270,
+   "age_days": 6.4,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261108_192906.h5",
+   "bytes": 117641587,
+   "age_days": 6.4,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261108_193033.h5",
+   "bytes": 160372309,
+   "age_days": 6.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_193255.h5",
+   "bytes": 158789066,
+   "age_days": 6.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_214351.h5",
+   "bytes": 214016501,
+   "age_days": 6.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_214632.h5",
+   "bytes": 217901588,
+   "age_days": 6.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_214915.h5",
+   "bytes": 158305410,
+   "age_days": 6.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_215059.h5",
+   "bytes": 156727379,
+   "age_days": 6.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261108_215325.h5",
+   "bytes": 124507228,
+   "age_days": 6.3,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261108_215518.h5",
+   "bytes": 124619168,
+   "age_days": 6.3,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261108_233841.h5",
+   "bytes": 126772613,
+   "age_days": 6.2,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261108_234030.h5",
+   "bytes": 135422620,
+   "age_days": 6.2,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261109_030152.h5",
+   "bytes": 20585653,
+   "age_days": 6.1,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_030410.h5",
+   "bytes": 20468890,
+   "age_days": 6.1,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_040544.h5",
+   "bytes": 26991185,
+   "age_days": 6.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_040726.h5",
+   "bytes": 26496038,
+   "age_days": 6.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_040934.h5",
+   "bytes": 36763844,
+   "age_days": 6.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_223333.h5",
+   "bytes": 116773758,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_223447.h5",
+   "bytes": 117366863,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_223601.h5",
+   "bytes": 117062775,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_223714.h5",
+   "bytes": 122026153,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_223827.h5",
+   "bytes": 121009811,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_223941.h5",
+   "bytes": 120230082,
+   "age_days": 5.2,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261109_224054.h5",
+   "bytes": 120754979,
+   "age_days": 5.2,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261109_224208.h5",
+   "bytes": 106326871,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_224350.h5",
+   "bytes": 110078001,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_224506.h5",
+   "bytes": 117725434,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_224620.h5",
+   "bytes": 107100625,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_224803.h5",
+   "bytes": 110338530,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_224919.h5",
+   "bytes": 117597828,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_225033.h5",
+   "bytes": 127591758,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_225147.h5",
+   "bytes": 128814344,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_225301.h5",
+   "bytes": 117860891,
+   "age_days": 5.2,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261109_225415.h5",
+   "bytes": 117052576,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_225529.h5",
+   "bytes": 116429239,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_225642.h5",
+   "bytes": 116200350,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261109_225756.h5",
+   "bytes": 115504030,
+   "age_days": 5.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_040643.h5",
+   "bytes": 26282471,
+   "age_days": 5.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_040824.h5",
+   "bytes": 26837734,
+   "age_days": 5.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_095810.h5",
+   "bytes": 70844482,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_095924.h5",
+   "bytes": 70944694,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_100037.h5",
+   "bytes": 72179499,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_100151.h5",
+   "bytes": 124677549,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_100303.h5",
+   "bytes": 123642728,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_100417.h5",
+   "bytes": 160525094,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_100628.h5",
+   "bytes": 160683585,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_100841.h5",
+   "bytes": 159341044,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_101053.h5",
+   "bytes": 120751567,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_101207.h5",
+   "bytes": 159636476,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_101420.h5",
+   "bytes": 106695996,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_101607.h5",
+   "bytes": 119181644,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_101721.h5",
+   "bytes": 117953081,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_101833.h5",
+   "bytes": 121260034,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_101946.h5",
+   "bytes": 121664225,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_102059.h5",
+   "bytes": 120950072,
+   "age_days": 4.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_102213.h5",
+   "bytes": 158213314,
+   "age_days": 4.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_102426.h5",
+   "bytes": 110901192,
+   "age_days": 4.7,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261110_102543.h5",
+   "bytes": 117625318,
+   "age_days": 4.7,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261110_102657.h5",
+   "bytes": 118184204,
+   "age_days": 4.7,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261110_102811.h5",
+   "bytes": 117202916,
+   "age_days": 4.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_102924.h5",
+   "bytes": 115394449,
+   "age_days": 4.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_204233.h5",
+   "bytes": 120837374,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_204356.h5",
+   "bytes": 123003719,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_204520.h5",
+   "bytes": 121223911,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_204642.h5",
+   "bytes": 157213936,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_204905.h5",
+   "bytes": 120886737,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_205031.h5",
+   "bytes": 157742779,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_205254.h5",
+   "bytes": 105633916,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_205446.h5",
+   "bytes": 109362996,
+   "age_days": 4.3,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261110_205613.h5",
+   "bytes": 117681358,
+   "age_days": 4.3,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261110_205737.h5",
+   "bytes": 110824735,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_205903.h5",
+   "bytes": 117809794,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_210029.h5",
+   "bytes": 125064517,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_210153.h5",
+   "bytes": 127434387,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_210318.h5",
+   "bytes": 117896662,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_210443.h5",
+   "bytes": 117663644,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_210608.h5",
+   "bytes": 116880072,
+   "age_days": 4.3,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261110_210733.h5",
+   "bytes": 116812308,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_210856.h5",
+   "bytes": 118291112,
+   "age_days": 4.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_224652.h5",
+   "bytes": 171736924,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_224913.h5",
+   "bytes": 129949536,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_225037.h5",
+   "bytes": 120203639,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_225202.h5",
+   "bytes": 167415425,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_225648.h5",
+   "bytes": 157710579,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_225908.h5",
+   "bytes": 120771394,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_230033.h5",
+   "bytes": 121398423,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_230157.h5",
+   "bytes": 156322250,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_230419.h5",
+   "bytes": 106953699,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_230613.h5",
+   "bytes": 108962015,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_230739.h5",
+   "bytes": 117350759,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_230903.h5",
+   "bytes": 109468932,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_231030.h5",
+   "bytes": 117131994,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261110_231154.h5",
+   "bytes": 116872930,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_000245.h5",
+   "bytes": 118579921,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_000358.h5",
+   "bytes": 120199153,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_000539.h5",
+   "bytes": 119875181,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_000653.h5",
+   "bytes": 126338494,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_000807.h5",
+   "bytes": 125119455,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_000921.h5",
+   "bytes": 117330401,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_001035.h5",
+   "bytes": 125774843,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_001149.h5",
+   "bytes": 117108815,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_001303.h5",
+   "bytes": 117435389,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_001535.h5",
+   "bytes": 118464608,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_001649.h5",
+   "bytes": 126228390,
+   "age_days": 4.2,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_030402.h5",
+   "bytes": 21530428,
+   "age_days": 4.1,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_030520.h5",
+   "bytes": 20567195,
+   "age_days": 4.1,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_040725.h5",
+   "bytes": 26598779,
+   "age_days": 4.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_040953.h5",
+   "bytes": 26436501,
+   "age_days": 4.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_041235.h5",
+   "bytes": 27081586,
+   "age_days": 4.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_041423.h5",
+   "bytes": 26451272,
+   "age_days": 4.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_041612.h5",
+   "bytes": 35995442,
+   "age_days": 4.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_125107.h5",
+   "bytes": 106953534,
+   "age_days": 3.6,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261111_125300.h5",
+   "bytes": 106990803,
+   "age_days": 3.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_125453.h5",
+   "bytes": 117580569,
+   "age_days": 3.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_125618.h5",
+   "bytes": 117920268,
+   "age_days": 3.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_125742.h5",
+   "bytes": 126718687,
+   "age_days": 3.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_125906.h5",
+   "bytes": 127586462,
+   "age_days": 3.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_130031.h5",
+   "bytes": 110223323,
+   "age_days": 3.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_130157.h5",
+   "bytes": 106007198,
+   "age_days": 3.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_130349.h5",
+   "bytes": 117912267,
+   "age_days": 3.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_130513.h5",
+   "bytes": 156674855,
+   "age_days": 3.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_130735.h5",
+   "bytes": 156683749,
+   "age_days": 3.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_174621.h5",
+   "bytes": 104571464,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_174802.h5",
+   "bytes": 104434770,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_174942.h5",
+   "bytes": 104627566,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_175125.h5",
+   "bytes": 106606151,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_175307.h5",
+   "bytes": 118080557,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_175421.h5",
+   "bytes": 117473258,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_175535.h5",
+   "bytes": 122858097,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_175649.h5",
+   "bytes": 107023535,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_175831.h5",
+   "bytes": 117696625,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_175944.h5",
+   "bytes": 126600175,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_180058.h5",
+   "bytes": 127803424,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_180212.h5",
+   "bytes": 108876334,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_180328.h5",
+   "bytes": 156860303,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_182521.h5",
+   "bytes": 104328559,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_182703.h5",
+   "bytes": 104890964,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_182846.h5",
+   "bytes": 117364413,
+   "age_days": 3.4,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261111_183000.h5",
+   "bytes": 118199462,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_183114.h5",
+   "bytes": 117219084,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_183228.h5",
+   "bytes": 107016547,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_183412.h5",
+   "bytes": 126243629,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_183525.h5",
+   "bytes": 127520227,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_194256.h5",
+   "bytes": 117834968,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_194410.h5",
+   "bytes": 117082748,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_194524.h5",
+   "bytes": 121273509,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_194638.h5",
+   "bytes": 117942407,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_194752.h5",
+   "bytes": 126659369,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_194906.h5",
+   "bytes": 128544269,
+   "age_days": 3.4,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261111_195020.h5",
+   "bytes": 107075371,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261111_195203.h5",
+   "bytes": 117493881,
+   "age_days": 3.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_030255.h5",
+   "bytes": 21170452,
+   "age_days": 3.1,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_030414.h5",
+   "bytes": 21491368,
+   "age_days": 3.1,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_040508.h5",
+   "bytes": 26725787,
+   "age_days": 3.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_040718.h5",
+   "bytes": 37163239,
+   "age_days": 3.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_040941.h5",
+   "bytes": 36306268,
+   "age_days": 3.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_041220.h5",
+   "bytes": 26442277,
+   "age_days": 3.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_134426.h5",
+   "bytes": 117696219,
+   "age_days": 2.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_134540.h5",
+   "bytes": 117702015,
+   "age_days": 2.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_134653.h5",
+   "bytes": 120539121,
+   "age_days": 2.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_134807.h5",
+   "bytes": 117635712,
+   "age_days": 2.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_134921.h5",
+   "bytes": 120593550,
+   "age_days": 2.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_135035.h5",
+   "bytes": 110356901,
+   "age_days": 2.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_135151.h5",
+   "bytes": 107060782,
+   "age_days": 2.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_135333.h5",
+   "bytes": 127506160,
+   "age_days": 2.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_135447.h5",
+   "bytes": 127480421,
+   "age_days": 2.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_135601.h5",
+   "bytes": 127652696,
+   "age_days": 2.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_135715.h5",
+   "bytes": 126417326,
+   "age_days": 2.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_135829.h5",
+   "bytes": 116863580,
+   "age_days": 2.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_135943.h5",
+   "bytes": 126456816,
+   "age_days": 2.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_182002.h5",
+   "bytes": 153054774,
+   "age_days": 2.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_182226.h5",
+   "bytes": 132976007,
+   "age_days": 2.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_182653.h5",
+   "bytes": 168104279,
+   "age_days": 2.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_182916.h5",
+   "bytes": 165929427,
+   "age_days": 2.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_183139.h5",
+   "bytes": 166743764,
+   "age_days": 2.4,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261112_183402.h5",
+   "bytes": 166489678,
+   "age_days": 2.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_183625.h5",
+   "bytes": 166108077,
+   "age_days": 2.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_183848.h5",
+   "bytes": 150636139,
+   "age_days": 2.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_184112.h5",
+   "bytes": 104871515,
+   "age_days": 2.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_184305.h5",
+   "bytes": 104803620,
+   "age_days": 2.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_184458.h5",
+   "bytes": 156661647,
+   "age_days": 2.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261112_184720.h5",
+   "bytes": 107260895,
+   "age_days": 2.4,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261113_030253.h5",
+   "bytes": 21492738,
+   "age_days": 2.1,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_030411.h5",
+   "bytes": 21098253,
+   "age_days": 2.1,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_040609.h5",
+   "bytes": 27286459,
+   "age_days": 2.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_040750.h5",
+   "bytes": 26946737,
+   "age_days": 2.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_041002.h5",
+   "bytes": 27956481,
+   "age_days": 2.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_062048.h5",
+   "bytes": 164540982,
+   "age_days": 1.9,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261113_062300.h5",
+   "bytes": 167408370,
+   "age_days": 1.9,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261113_062512.h5",
+   "bytes": 164534327,
+   "age_days": 1.9,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_062724.h5",
+   "bytes": 166956983,
+   "age_days": 1.9,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_062937.h5",
+   "bytes": 165471681,
+   "age_days": 1.9,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_063150.h5",
+   "bytes": 107233783,
+   "age_days": 1.9,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_063333.h5",
+   "bytes": 104046283,
+   "age_days": 1.9,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_093439.h5",
+   "bytes": 123108768,
+   "age_days": 1.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_093552.h5",
+   "bytes": 127794467,
+   "age_days": 1.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_093706.h5",
+   "bytes": 118051114,
+   "age_days": 1.8,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261113_093820.h5",
+   "bytes": 165374144,
+   "age_days": 1.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_094031.h5",
+   "bytes": 167453806,
+   "age_days": 1.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_094244.h5",
+   "bytes": 106770862,
+   "age_days": 1.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_094622.h5",
+   "bytes": 127822703,
+   "age_days": 1.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_094735.h5",
+   "bytes": 131398035,
+   "age_days": 1.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_094848.h5",
+   "bytes": 130895559,
+   "age_days": 1.8,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_120135.h5",
+   "bytes": 164538027,
+   "age_days": 1.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_120347.h5",
+   "bytes": 165795891,
+   "age_days": 1.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_120602.h5",
+   "bytes": 165893063,
+   "age_days": 1.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_120814.h5",
+   "bytes": 164137676,
+   "age_days": 1.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_121027.h5",
+   "bytes": 165897996,
+   "age_days": 1.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_121240.h5",
+   "bytes": 104346442,
+   "age_days": 1.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_121422.h5",
+   "bytes": 105869901,
+   "age_days": 1.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_140138.h5",
+   "bytes": 156387624,
+   "age_days": 1.6,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261113_140349.h5",
+   "bytes": 156352473,
+   "age_days": 1.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_140602.h5",
+   "bytes": 157613681,
+   "age_days": 1.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_140815.h5",
+   "bytes": 118478965,
+   "age_days": 1.6,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261113_140928.h5",
+   "bytes": 122734482,
+   "age_days": 1.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_141042.h5",
+   "bytes": 119432835,
+   "age_days": 1.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_141155.h5",
+   "bytes": 121145174,
+   "age_days": 1.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_141309.h5",
+   "bytes": 109671060,
+   "age_days": 1.6,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261113_141424.h5",
+   "bytes": 111495756,
+   "age_days": 1.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_141541.h5",
+   "bytes": 107303580,
+   "age_days": 1.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_141723.h5",
+   "bytes": 126212446,
+   "age_days": 1.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_141838.h5",
+   "bytes": 128021127,
+   "age_days": 1.6,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261113_141951.h5",
+   "bytes": 165644896,
+   "age_days": 1.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_142203.h5",
+   "bytes": 166077916,
+   "age_days": 1.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_142416.h5",
+   "bytes": 165693958,
+   "age_days": 1.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_142627.h5",
+   "bytes": 165752686,
+   "age_days": 1.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_142840.h5",
+   "bytes": 164717791,
+   "age_days": 1.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_152735.h5",
+   "bytes": 118282723,
+   "age_days": 1.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261113_152859.h5",
+   "bytes": 120720474,
+   "age_days": 1.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_153025.h5",
+   "bytes": 116104107,
+   "age_days": 1.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_153148.h5",
+   "bytes": 117747440,
+   "age_days": 1.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_153314.h5",
+   "bytes": 109458306,
+   "age_days": 1.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261113_153440.h5",
+   "bytes": 106587480,
+   "age_days": 1.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_153634.h5",
+   "bytes": 119758068,
+   "age_days": 1.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_153758.h5",
+   "bytes": 127836881,
+   "age_days": 1.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_153923.h5",
+   "bytes": 126308260,
+   "age_days": 1.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_154049.h5",
+   "bytes": 172727600,
+   "age_days": 1.5,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261113_154244.h5",
+   "bytes": 165442067,
+   "age_days": 1.5,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_181354.h5",
+   "bytes": 118317961,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_181508.h5",
+   "bytes": 119671389,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_181623.h5",
+   "bytes": 117574131,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_181735.h5",
+   "bytes": 119999418,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_181848.h5",
+   "bytes": 157130634,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_182100.h5",
+   "bytes": 157341827,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_182313.h5",
+   "bytes": 109781793,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_182430.h5",
+   "bytes": 116539075,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_182543.h5",
+   "bytes": 107257885,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_182726.h5",
+   "bytes": 165408374,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_182938.h5",
+   "bytes": 167442344,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_194718.h5",
+   "bytes": 118611640,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_194831.h5",
+   "bytes": 121409515,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_194944.h5",
+   "bytes": 127270226,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_195059.h5",
+   "bytes": 125735187,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_195212.h5",
+   "bytes": 116557270,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_195327.h5",
+   "bytes": 117648817,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_195440.h5",
+   "bytes": 120440721,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_195554.h5",
+   "bytes": 118128425,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_195706.h5",
+   "bytes": 119982880,
+   "age_days": 1.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_195820.h5",
+   "bytes": 165565726,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_200032.h5",
+   "bytes": 166857111,
+   "age_days": 1.3,
+   "reason": "referenced"
+  },
+  {
+   "file": "recording_20261113_200243.h5",
+   "bytes": 158056776,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_200803.h5",
+   "bytes": 118158734,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_210701.h5",
+   "bytes": 165482691,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_210911.h5",
+   "bytes": 167182910,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_211123.h5",
+   "bytes": 164542574,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_211335.h5",
+   "bytes": 165683286,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_211548.h5",
+   "bytes": 165192767,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_211759.h5",
+   "bytes": 164394274,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_212347.h5",
+   "bytes": 164510137,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_212600.h5",
+   "bytes": 163047992,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_212813.h5",
+   "bytes": 164385274,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_213025.h5",
+   "bytes": 165437043,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_213238.h5",
+   "bytes": 165424985,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261113_213451.h5",
+   "bytes": 107253157,
+   "age_days": 1.3,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_030423.h5",
+   "bytes": 21430440,
+   "age_days": 1.1,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_030543.h5",
+   "bytes": 21753285,
+   "age_days": 1.1,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_040421.h5",
+   "bytes": 27604580,
+   "age_days": 1.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_040613.h5",
+   "bytes": 26847760,
+   "age_days": 1.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_040808.h5",
+   "bytes": 27939147,
+   "age_days": 1.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_041222.h5",
+   "bytes": 26949362,
+   "age_days": 1.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_111944.h5",
+   "bytes": 158894078,
+   "age_days": 0.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_112206.h5",
+   "bytes": 107418903,
+   "age_days": 0.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_112359.h5",
+   "bytes": 156883185,
+   "age_days": 0.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_112622.h5",
+   "bytes": 118316814,
+   "age_days": 0.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_112821.h5",
+   "bytes": 159653589,
+   "age_days": 0.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_113044.h5",
+   "bytes": 163922397,
+   "age_days": 0.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_113306.h5",
+   "bytes": 160442025,
+   "age_days": 0.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_113529.h5",
+   "bytes": 161496316,
+   "age_days": 0.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_113752.h5",
+   "bytes": 158535983,
+   "age_days": 0.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_114015.h5",
+   "bytes": 160078144,
+   "age_days": 0.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_114601.h5",
+   "bytes": 151932554,
+   "age_days": 0.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_114824.h5",
+   "bytes": 160128703,
+   "age_days": 0.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_115047.h5",
+   "bytes": 152724725,
+   "age_days": 0.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_115309.h5",
+   "bytes": 162972446,
+   "age_days": 0.7,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_125535.h5",
+   "bytes": 160118226,
+   "age_days": 0.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_125744.h5",
+   "bytes": 161977626,
+   "age_days": 0.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_125956.h5",
+   "bytes": 158265557,
+   "age_days": 0.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_130755.h5",
+   "bytes": 160122328,
+   "age_days": 0.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_131005.h5",
+   "bytes": 162004274,
+   "age_days": 0.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_132931.h5",
+   "bytes": 158517671,
+   "age_days": 0.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_133144.h5",
+   "bytes": 152045537,
+   "age_days": 0.6,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_183239.h5",
+   "bytes": 159477395,
+   "age_days": 0.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_183448.h5",
+   "bytes": 162178921,
+   "age_days": 0.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_183700.h5",
+   "bytes": 160564062,
+   "age_days": 0.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_183911.h5",
+   "bytes": 162065355,
+   "age_days": 0.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_184123.h5",
+   "bytes": 160065435,
+   "age_days": 0.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_184336.h5",
+   "bytes": 158341773,
+   "age_days": 0.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_184547.h5",
+   "bytes": 158650826,
+   "age_days": 0.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_184759.h5",
+   "bytes": 107169882,
+   "age_days": 0.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261114_185238.h5",
+   "bytes": 159359313,
+   "age_days": 0.4,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261115_030228.h5",
+   "bytes": 22032401,
+   "age_days": 0.1,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261115_030343.h5",
+   "bytes": 21485126,
+   "age_days": 0.1,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261115_041012.h5",
+   "bytes": 26969609,
+   "age_days": 0.0,
+   "reason": "recent"
+  },
+  {
+   "file": "recording_20261115_041237.h5",
+   "bytes": 27169764,
+   "age_days": 0.0,
+   "reason": "being_written"
+  },
+  {
+   "file": "recording_20261115_041505.h5",
+   "bytes": 26677028,
+   "age_days": 0.0,
+   "reason": "being_written"
+  },
+  {
+   "file": "recording_20261115_041732.h5",
+   "bytes": 27034057,
+   "age_days": 0.0,
+   "reason": "being_written"
+  }
+ ]
+}
