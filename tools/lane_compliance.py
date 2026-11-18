@@ -171,6 +171,7 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
     windows: List[tuple] = []
     abort_returns: List[Dict] = []; return_windows: List[tuple] = []; last_justified_abort = None          # Phase 4 (2026-11-14)
     T_MAX = float(reg.LANE_CHANGE_T_MAX_S); HOLD = float(reg.LANE_CHANGE_HOLD_S)
+    censor_run_end = str(getattr(reg, "LANE_CHANGE_RUN_END_CENSORING", "failed")) == "incomplete"
     idx_changes = np.where(np.diff(target) != 0)[0] + 1
     for i in idx_changes:
         if not eligible[i]:
@@ -179,6 +180,7 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
         t_start = float(t[i])
         outcome, t_done, j_end = "failed", float("nan"), None
         j = i
+        holding_at_run_end = False
         while j < n and (t[j] - t_start) <= T_MAX + HOLD:
             if target[j] != new_lane:                      # target reverted / moved again before completion
                 outcome = "aborted" if target[j] == prev_lane else "superseded"
@@ -194,9 +196,15 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
                     outcome = "success" if t_done <= T_MAX else "failed"
                     j_end = k
                     break
+                if k == n - 1 and (t[j] - t_start) <= T_MAX:
+                    holding_at_run_end = True              # in lane in time, hold unbroken on the last frame: neither held nor failed
                 j = k + 1
                 continue
             j += 1
+        # 2026-11-17 (T-LANE-CHANGE-RUN-END-CENSORED): no outcome was observed and success was still reachable when the recording stopped
+        if censor_run_end and j_end is None and (holding_at_run_end or (t[n - 1] - t_start) < T_MAX):
+            outcome = "incomplete"
+            j_end = n - 1
         if j_end is None:
             j_end = min(n - 1, int(np.searchsorted(t, t_start + T_MAX)))
         justified = False
@@ -281,7 +289,7 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
     _tit_mask = eligible.copy()
     if str(getattr(reg, "LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE", "legacy")) == "successful_changes":
         for c, (a, b) in zip(changes, windows):
-            if c["outcome"] in ("success", "aborted_justified"):
+            if c["outcome"] in ("success", "aborted_justified", "incomplete"):
                 _tit_mask[a:b + 1] = False
         for (a, b) in return_windows:                                       # the returns of justified aborts
             _tit_mask[a:b + 1] = False
@@ -294,6 +302,7 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
         "n_success": sum(c["outcome"] == "success" for c in changes),
         "n_aborted_justified": sum(c["outcome"] == "aborted_justified" for c in changes), "abort_returns": abort_returns,
         "n_failed": sum(c["outcome"] in ("failed", "superseded") for c in changes),
+        "n_incomplete": sum(c["outcome"] == "incomplete" for c in changes),
         "n_aborted": sum(c["outcome"] == "aborted" for c in changes),
         "unintended_crossings": crossings, "n_unintended_crossings": len(crossings),
         "n_abort_crossings": sum(1 for c in crossings if c.get("during_abort")),
@@ -326,7 +335,8 @@ def score_lane_compliance(s: Optional[Dict]) -> Optional[Dict]:
         {"name": "Time in target lane", "value": pen_tit, "limit": f">={reg.LANE_TIME_IN_TARGET_FREE_FRAC:.2f} of eligible time",
          "observed": f"{tit_pct:.1f}% ({s['n_eligible']} eligible frames; |ct| p95 {s['ct_target_abs_p95_m']:.2f} m)"},
         {"name": "Lane changes failed / aborted", "value": pen_chg, "limit": "0",
-         "observed": f"{s['n_success']} success / {s['n_failed']} failed / {s['n_aborted']} aborted of {s['n_changes']}" + (f" (+ {s['n_aborted_justified']} justified abort(s), unpenalised)" if s.get("n_aborted_justified") else "")},
+         "observed": f"{s['n_success']} success / {s['n_failed']} failed / {s['n_aborted']} aborted of {s['n_changes']}" + (f" (+ {s['n_aborted_justified']} justified abort(s), unpenalised)" if s.get("n_aborted_justified") else "")
+                     + (f" (+ {s['n_incomplete']} incomplete at the run end, unscored)" if s.get("n_incomplete") else "")},
         {"name": "Lateral accel P95 during lane changes", "value": pen_acc, "limit": f"<={reg.LANE_CHANGE_LATERAL_ACCEL_P95_MAX:.1f} m/s² (10 Hz grid)",
          "observed": (f"{acc:.2f} m/s² (jerk {jerk:.1f} m/s³ report-only — needs an IMU-grade lateral signal, Phase 1)" if np.isfinite(acc) else "n/a (no manoeuvre)")},
         {"name": "Unintended lane crossings", "value": pen_cross, "limit": "0", "observed": f"{s['n_unintended_crossings']}"},
@@ -350,7 +360,8 @@ def format_summary(s: Optional[Dict]) -> str:
     tag = f"SCORED {sc['score']:.1f}" if sc else "report-only (control/target_lane_index absent — the behaviour layer has not written it yet)"
     return (f"   Lane Compliance [{tag}]: target = {s['target_source']}; in target lane {100 * s['time_in_target_lane_frac']:.1f}% of "
             f"{s['n_eligible']} eligible frames (|ct| p95 {s['ct_target_abs_p95_m']:.2f} m, lane width {s['lane_width_m']:.2f}, "
-            f"{s['lane_count']} lanes) · changes {s['n_changes']} ({s['n_success']} ok / {s['n_failed']} failed / {s['n_aborted']} aborted) · "
+            f"{s['lane_count']} lanes) · changes {s['n_changes']} ({s['n_success']} ok / {s['n_failed']} failed / {s['n_aborted']} aborted"
+            f"{' / %d incomplete at the run end' % s['n_incomplete'] if s.get('n_incomplete') else ''}) · "
             f"unintended crossings {s['n_unintended_crossings']} · lateral accel P95 during changes "
             f"{'%.2f m/s²' % acc if np.isfinite(acc) else 'n/a'} (jerk {'%.1f m/s³' % jerk if np.isfinite(jerk) else 'n/a'}, report-only) · "
             f"min lead gap {'%.1f m' % gap if np.isfinite(gap) else 'n/a'} (lead only)")

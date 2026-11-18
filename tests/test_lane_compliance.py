@@ -220,6 +220,46 @@ class TestManoeuvreFramesLeaveTheTimeInTarget:
         assert s["n_failed"] == 1 and s["time_in_target_lane_frac"] < 0.95                    # only SUCCESSFUL manoeuvres leave the fraction
 
 
+class TestRunEndCensoring:
+    """T-LANE-CHANGE-RUN-END-CENSORED (2026-11-17, `LANE_CHANGE_RUN_END_CENSORING`): the outcome defaults to `failed`, so a change whose hold window was
+    cut by the end of the recording was scored as a failure of the manoeuvre (L3d 173132: the fourth change 0.04 s short of its 2.0 s hold at the 90 s
+    run end). A change is `incomplete` only while success is still REACHABLE on the last frame; a late change is failed wherever the run ends."""
+
+    I0 = 1200
+
+    def _trace(self, tmp_path, *, ramp_s: float, run_after_commit_s: float):
+        n = self.I0 + int(round(run_after_commit_s / DT))
+        target = np.ones(n, dtype=int); target[self.I0:] = 0
+        ct = _cosine_ramp(max(n, self.I0 + int(round(ramp_s / DT)) + 1), self.I0, ramp_s, LANE_W)[:n]      # the recording stops wherever the run does
+        return _write(tmp_path / "cut.h5", n=n, ct=ct, target=target)
+
+    def test_a_hold_cut_by_the_run_end_is_incomplete_and_unscored(self, tmp_path, monkeypatch):
+        p = self._trace(tmp_path, ramp_s=4.0, run_after_commit_s=4.0)             # in lane at ≈ 2.7 s, 1.3 s of the 2.0 s hold recorded
+        s = compute_lane_compliance(p); sc = score_lane_compliance(s)
+        assert s["n_changes"] == 1 and s["lane_changes"][0]["outcome"] == "incomplete" and s["n_incomplete"] == 1 and s["n_failed"] == 0, s["lane_changes"]
+        assert s["time_in_target_lane_frac"] > 0.99 and sc["score"] == pytest.approx(100.0), sc
+        assert "incomplete at the run end" in format_summary(s)
+        monkeypatch.setattr(reg, "LANE_CHANGE_RUN_END_CENSORING", "failed")       # kill-switch: the legacy default outcome
+        s0 = compute_lane_compliance(p); sc0 = score_lane_compliance(s0)
+        assert s0["lane_changes"][0]["outcome"] == "failed" and s0["n_failed"] == 1 and s0["n_incomplete"] == 0 and sc0["score"] < 90.0, sc0
+
+    def test_a_run_that_ends_before_t_max_with_the_car_still_crossing_is_incomplete(self, tmp_path):
+        s = compute_lane_compliance(self._trace(tmp_path, ramp_s=4.0, run_after_commit_s=2.0))
+        assert s["lane_changes"][0]["outcome"] == "incomplete" and s["n_failed"] == 0
+
+    def test_a_car_not_in_lane_by_t_max_is_failed_even_when_the_run_ends_inside_the_hold_allowance(self, tmp_path):
+        s = compute_lane_compliance(self._trace(tmp_path, ramp_s=12.0, run_after_commit_s=7.0))     # in lane at ≈ 8 s; the run ends at 7 s > T_MAX
+        assert s["lane_changes"][0]["outcome"] == "failed" and s["n_failed"] == 1 and s["n_incomplete"] == 0
+
+    def test_a_late_arrival_still_holding_at_the_run_end_is_failed(self, tmp_path):
+        s = compute_lane_compliance(self._trace(tmp_path, ramp_s=10.0, run_after_commit_s=7.5))     # in lane at ≈ 6.7 s > T_MAX, holding when the run ends
+        assert s["lane_changes"][0]["outcome"] == "failed" and s["n_incomplete"] == 0
+
+    def test_a_completed_change_is_unaffected(self, tmp_path):
+        s = compute_lane_compliance(self._trace(tmp_path, ramp_s=4.0, run_after_commit_s=6.0))      # in lane at ≈ 2.7 s, the full hold is on the recording
+        assert s["lane_changes"][0]["outcome"] == "success" and s["n_incomplete"] == 0
+
+
 class TestJustifiedAbort:
     """Phase 4 (2026-11-14, `LANE_CHANGE_ABORT_SCORING`): an abort the planner recorded as `aborted_follower` with a negative safety margin is correct
     behaviour — unpenalised — and the reference's return to the origin lane while the car is still in it is the abort's second half, not a change.

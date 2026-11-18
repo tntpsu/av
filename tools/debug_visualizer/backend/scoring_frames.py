@@ -53,6 +53,7 @@ from scoring_registry import (  # noqa: E402
     SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE,
     LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE,
     LANE_CHANGE_ABORT_SCORING,
+    LANE_CHANGE_RUN_END_CENSORING,
     LANE_CHANGE_ABORT_WINDOW_SCORING,
     OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES,
     OSCILLATION_STATIONARY_KAPPA_SIGN,
@@ -101,6 +102,7 @@ def registry_switches() -> Dict[str, str]:
         "lane_change_abort_window_scoring": LANE_CHANGE_ABORT_WINDOW_SCORING,   # 2026-11-14: a justified abort judged on safety, not the comfort term
         "oscillation_growth_exclude_manoeuvres": OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES,   # 2026-11-14: stationary windows exclude lane-change frames
         "oscillation_stationary_kappa_sign": OSCILLATION_STATIONARY_KAPPA_SIGN,   # 2026-11-17: the stationarity test reads the signed curvature (a +R → −R reversal is not one operating point)
+        "lane_change_run_end_censoring": LANE_CHANGE_RUN_END_CENSORING,   # 2026-11-17: a change still reachable at the run end is `incomplete`, unscored
         "lane_change_abort_scoring": LANE_CHANGE_ABORT_SCORING,   # Phase 4 (2026-11-14): justified aborts unpenalised, their return not a change
         "perception_stability_reference": PERCEPTION_STABILITY_REFERENCE,   # 2026-11-17: Perception stability variance vs the GT lane lines
     }

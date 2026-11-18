@@ -91,7 +91,7 @@ def gather(path: Path, scenario: Optional[str] = None) -> Dict[str, Any]:
     facts["lane_compliance"] = {
         "score": float(sc.get("score", float("nan"))),
         "changes": [(c["t_s"], c["from"], c["to"], c["outcome"], c.get("completion_s")) for c in lc.get("lane_changes", [])],
-        "n_success": int(lc.get("n_success", 0)), "n_failed": int(lc.get("n_failed", 0)), "n_aborted": int(lc.get("n_aborted", 0)),
+        "n_success": int(lc.get("n_success", 0)), "n_failed": int(lc.get("n_failed", 0)), "n_aborted": int(lc.get("n_aborted", 0)), "n_incomplete": int(lc.get("n_incomplete", 0)),
         "n_aborted_justified": int(lc.get("n_aborted_justified", 0)), "abort_returns": [r["t_s"] for r in lc.get("abort_returns", [])],
         "n_abort_crossings": int(lc.get("n_abort_crossings", 0) or 0),
         "lateral_accel_p95": float(lc.get("lateral_accel_p95_mps2", float("nan"))),
@@ -266,6 +266,12 @@ def _universal(F: Dict[str, Any]) -> List[Check]:
     return out
 
 
+def _later_changes_legitimate(changes) -> bool:
+    """Every change succeeded or was a justified abort; the LAST one may be `incomplete` — right-censored by the run end, success still reachable on
+    the final frame (T-LANE-CHANGE-RUN-END-CENSORED, 2026-11-17). A check that needs a PARTICULAR change to succeed keeps asking for `success`."""
+    return all(c[3] in ("success", "aborted_justified") or (c[3] == "incomplete" and k == len(changes) - 1) for k, c in enumerate(changes))
+
+
 def _successes(F, frm=None, to=None):
     return [c for c in F["lane_compliance"]["changes"] if c[3] == "success" and (frm is None or c[1] == frm) and (to is None or c[2] == to)]
 
@@ -348,7 +354,7 @@ def expect_l3(F: Dict[str, Any]) -> List[Check]:
            _chk("abort_follows_the_commit", bool(first) and first.get("commit_t_s") is not None and 0.3 <= (first["t_s"] - first["commit_t_s"]) <= 4.0, "FAIL",
                 f"commit {first.get('commit_t_s') if first else None} s → abort {first.get('t_s') if first else None} s (the follower accelerates 0.5 s after the commit)"),
            _chk("no_failed_change", lc["n_failed"] == 0, "FAIL", f"failed {lc['n_failed']}"),
-           _chk("later_changes_legitimate", all(c[3] in ("success", "aborted_justified") for c in lc["changes"]), "FAIL",
+           _chk("later_changes_legitimate", _later_changes_legitimate(lc["changes"]), "FAIL",
                 f"changes {lc['changes']} (a later pass + keep-right return are legitimate once the fast follower is gone)")]
     return out
 
@@ -371,7 +377,7 @@ def expect_l3b(F: Dict[str, Any]) -> List[Check]:
             _chk("follower_gap_after_change", gap is not None and gap >= L3B_MIN_FOLLOWER_GAP_M, "FAIL",
                  f"min follower gap in the ego's lane after the commit-past {gap} m (≥ {L3B_MIN_FOLLOWER_GAP_M})"),
             _chk("no_failed_change", lc["n_failed"] == 0, "FAIL", f"failed {lc['n_failed']}"),
-            _chk("later_changes_legitimate", all(c[3] in ("success", "aborted_justified") for c in lc["changes"]), "FAIL", f"changes {lc['changes']}")]
+            _chk("later_changes_legitimate", _later_changes_legitimate(lc["changes"]), "FAIL", f"changes {lc['changes']}")]
 
 
 L3C_MIN_FOLLOWER_GAP_M = 10.0
@@ -439,7 +445,8 @@ def evaluate(F: Dict[str, Any]) -> Dict[str, Any]:
     verdict = "FAIL" if fails else ("WARN" if warns else "PASS")
     lc = F["lane_compliance"]
     parts = [f"{SHORT_ID[sid]}: {lc['n_success']} success" + (f" + {lc['n_aborted_justified']} justified abort" if lc["n_aborted_justified"] else "")
-             + (f" + {lc['n_aborted']} abort" if lc["n_aborted"] else "") + (f" + {lc['n_failed']} failed" if lc["n_failed"] else ""),
+             + (f" + {lc['n_aborted']} abort" if lc["n_aborted"] else "") + (f" + {lc['n_failed']} failed" if lc["n_failed"] else "")
+             + (f" + {lc['n_incomplete']} incomplete at the run end" if lc.get("n_incomplete") else ""),
              f"LC {lc['score']:.0f}", f"coll {F.get('collisions')}", f"TTC {F.get('ttc_min_s')}",
              f"lint F{len(F['lint']['fail'])} W{len(F['lint']['warn'])}"]
     to = F["tracking_overhead"]

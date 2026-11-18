@@ -285,6 +285,10 @@ LANE_TIME_IN_TARGET_PENALTY_CAP: float = 60.0
 LANE_CHANGE_T_MAX_S: float             = 6.0     # a change not completed within this is failed
 LANE_CHANGE_HOLD_S: float              = 2.0     # success = in the target lane and held this long
 LANE_CHANGE_FAIL_PENALTY: float        = 15.0    # per failed / aborted change (soft-capped)
+LANE_CHANGE_RUN_END_CENSORING: str     = "incomplete"   # 2026-11-17 (T-LANE-CHANGE-RUN-END-CENSORED): a change whose success is still REACHABLE on the
+                                                 # recording's last frame (the run ends before T_MAX, or the car entered the lane in time and its hold is unbroken)
+                                                 # is right-censored — `incomplete`: unscored, its frames out of time-in-target. "failed" = legacy (the default
+                                                 # outcome; L3d 173132 FAILed 0.04 s short of its 2.0 s hold at the 90 s run end)
 LANE_CHANGE_ABORT_SCORING: str          = "justified_unpenalised"   # 2026-11-14 (Phase 4): an abort the planner recorded as `aborted_follower` / `aborted_leader`
                                                  # (its safety term failed mid-change) is correct behaviour — not penalised, and the reference's return to the origin
                                                  # lane is not a change; "legacy" penalises every abort and counted the return as a success (L3 read 57.2 with the car

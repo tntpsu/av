@@ -237,6 +237,18 @@ class TestL3dTwoFollowers:
         R = G.evaluate(self._f())
         assert R["verdict"] == "PASS" and "L3d" in R["note"]
 
+    def test_a_final_change_cut_by_the_run_end_is_not_a_failure(self):
+        """T-LANE-CHANGE-RUN-END-CENSORED (2026-11-17): L3d's fourth change commits ≈ 6.7 s before the 90 s run end; whether its hold finished was launch timing."""
+        cut = [(32.3, 2, 1, "success", 3.9), (56.0, 1, 2, "success", 4.7), (83.3, 2, 1, "incomplete", None)]
+        R = G.evaluate(self._f(lane_compliance={"changes": cut, "n_incomplete": 1}))
+        assert R["verdict"] == "PASS" and "1 incomplete at the run end" in R["note"]
+        mid = [(32.3, 2, 1, "success", 3.9), (56.0, 1, 2, "incomplete", None), (83.3, 2, 1, "success", 4.1)]
+        assert "later_changes_legitimate" in _failed(G.evaluate(self._f(lane_compliance={"changes": mid, "n_incomplete": 1})))
+        first = [(32.3, 2, 1, "incomplete", None)]                                  # the change the scenario exists for must be OBSERVED to succeed
+        assert "first_change_succeeds" in _failed(G.evaluate(self._f(lane_compliance={"changes": first, "n_success": 0, "n_incomplete": 1})))
+        legacy = [(32.3, 2, 1, "success", 3.9), (83.3, 1, 2, "failed", None)]
+        assert {"no_failed_change", "later_changes_legitimate"} <= _failed(G.evaluate(self._f(lane_compliance={"changes": legacy, "n_failed": 1})))
+
     def test_actors_closer_than_s0_fail(self):
         assert "chain_no_contact" in _failed(G.evaluate(self._f(reactive_min_actor_led_gap_m=1.2)))
 

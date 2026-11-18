@@ -464,6 +464,7 @@ def test_lane_compliance_constants_t_cap_multilane_phase0():
     assert reg.LANE_TIME_IN_TARGET_FREE_FRAC == 0.95 and reg.LANE_TIME_IN_TARGET_PENALTY_PER_PCT == 2.0 and reg.LANE_TIME_IN_TARGET_PENALTY_CAP == 60.0
     assert reg.LANE_CHANGE_T_MAX_S == 6.0 and reg.LANE_CHANGE_HOLD_S == 2.0
     assert reg.LANE_CHANGE_FAIL_PENALTY == 15.0 and reg.LANE_CHANGE_FAIL_PENALTY_CAP == 45.0
+    assert reg.LANE_CHANGE_RUN_END_CENSORING == "incomplete"     # 2026-11-17 (T-LANE-CHANGE-RUN-END-CENSORED); kill-switch: "failed"
     assert reg.LANE_CHANGE_LATERAL_ACCEL_P95_MAX == 1.5 and reg.LANE_LATERAL_ACCEL_PENALTY_PER_MPS2 == 10.0 and reg.LANE_LATERAL_ACCEL_PENALTY_CAP == 30.0
     assert reg.LANE_CHANGE_LATERAL_JERK_P95_MAX == 6.0   # report-only until Phase 1
     assert reg.LANE_UNINTENDED_CROSSING_PENALTY == 10.0 and reg.LANE_UNINTENDED_CROSSING_PENALTY_CAP == 40.0
