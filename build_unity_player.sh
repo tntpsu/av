@@ -93,31 +93,45 @@ bundle_mtime() {
 
 STAMP_FILE="${BUILD_OUTPUT}.stamp"
 
-# Git tree hash of the Unity project. Identity of *content*, not of mtime.
+UNITY_SOURCE_DIRS=(unity/AVSimulation/Assets unity/AVSimulation/Packages unity/AVSimulation/ProjectSettings)
+
+# Git tree hash of the Unity project AS IT IS ON DISK — uncommitted and untracked
+# (non-ignored) files included; equal to HEAD:unity/AVSimulation on a clean tree.
+# Identity of *content*, not of mtime and not of HEAD: until 2026-11-17 this was
+# the HEAD hash, so a player built from a dirty tree was stamped as HEAD's, and a
+# dirty tree could never skip — with the licence lapsed that night, no run at all.
+# Hashed through a scratch copy of the index; the real index is not touched.
 unity_tree_hash() {
-    git -C "$SCRIPT_DIR" rev-parse "HEAD:unity/AVSimulation" 2>/dev/null || true
+    local real_idx tmp_idx
+    real_idx="$(git -C "$SCRIPT_DIR" rev-parse --absolute-git-dir 2>/dev/null)/index"
+    tmp_idx="$(mktemp -t unity_tree_idx 2>/dev/null)" || return 0
+    if [ -f "$real_idx" ] && cp "$real_idx" "$tmp_idx" 2>/dev/null; then
+        GIT_INDEX_FILE="$tmp_idx" git -C "$SCRIPT_DIR" add -A -- "${UNITY_SOURCE_DIRS[@]}" 2>/dev/null \
+            && GIT_INDEX_FILE="$tmp_idx" git -C "$SCRIPT_DIR" write-tree --prefix=unity/AVSimulation/ 2>/dev/null
+    fi
+    rm -f "$tmp_idx"
 }
 
 if [ "$SKIP_IF_CLEAN" = true ]; then
     if command -v git >/dev/null 2>&1 && git -C "$SCRIPT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-        if git -C "$SCRIPT_DIR" status --porcelain --untracked-files=no -- \
-            unity/AVSimulation/Assets unity/AVSimulation/Packages unity/AVSimulation/ProjectSettings | \
-            grep -q .; then
-            echo -e "${YELLOW}⚠ Unity project has changes; build will run.${NC}"
+        # Do NOT compare mtimes here: the Unity build itself rewrites
+        # ProjectSettings/*.asset, so source is always >= build output and a
+        # timestamp check can never pass. Compare the built tree hash instead.
+        current_hash="$(unity_tree_hash)"
+        tree_label="HEAD tree"
+        if git -C "$SCRIPT_DIR" status --porcelain -- "${UNITY_SOURCE_DIRS[@]}" | grep -q .; then
+            tree_label="working tree (uncommitted changes)"
+        fi
+        if [ -d "$BUILD_OUTPUT" ] && [ -f "$STAMP_FILE" ] && [ -n "$current_hash" ] \
+            && [ "$(cat "$STAMP_FILE")" = "$current_hash" ]; then
+            echo -e "${GREEN}✓ Unity player matches ${tree_label} ${current_hash:0:12}. Skipping build (--skip-if-clean).${NC}"
+            exit 0
+        fi
+        if [ -d "$BUILD_OUTPUT" ] && [ ! -f "$STAMP_FILE" ]; then
+            echo -e "${YELLOW}⚠ No build stamp beside the player; cannot prove it matches the ${tree_label}. Building.${NC}"
+            echo -e "${YELLOW}  (If the existing player is known-good, seed it: see docs/SCRIPT_RUNBOOK.md)${NC}"
         else
-            # Do NOT compare mtimes here: the Unity build itself rewrites
-            # ProjectSettings/*.asset, so source is always >= build output and a
-            # timestamp check can never pass. Compare the built tree hash instead.
-            current_hash="$(unity_tree_hash)"
-            if [ -d "$BUILD_OUTPUT" ] && [ -f "$STAMP_FILE" ] && [ -n "$current_hash" ] \
-                && [ "$(cat "$STAMP_FILE")" = "$current_hash" ]; then
-                echo -e "${GREEN}✓ Unity player matches HEAD tree ${current_hash:0:12}. Skipping build (--skip-if-clean).${NC}"
-                exit 0
-            fi
-            if [ -d "$BUILD_OUTPUT" ] && [ ! -f "$STAMP_FILE" ]; then
-                echo -e "${YELLOW}⚠ No build stamp beside the player; cannot prove it matches HEAD. Building.${NC}"
-                echo -e "${YELLOW}  (If the existing player is known-good, seed it: unity_tree_hash > $STAMP_FILE)${NC}"
-            fi
+            echo -e "${YELLOW}⚠ Unity player does not match the ${tree_label} ${current_hash:0:12}; build will run.${NC}"
         fi
     else
         echo -e "${YELLOW}⚠ Git not available; falling back to timestamp check only.${NC}"
