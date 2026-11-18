@@ -1314,7 +1314,24 @@ def check_lmpc_heading_lead(f: h5py.File) -> Dict[str, Any]:
 
 
 MAP_ODOMETER_WARN_M = 1.0    # 2026-11-13 (T-MAP-ODOMETER-LEADS-GT): the stack's map station vs the ground truth's at a κ step; the legacy integrator read +2.6 / +2.8 / +5.2 m on hill
+GT_STATION, GT_STATION_ARM_TRAFFIC, GT_STATION_ARM_EGO, TA_STATION = ("vehicle/gt_station_m", "vehicle/gt_station_projection_traffic", "vehicle/gt_station_projection_ego",
+                                                                      "vehicle/traffic_actor_station_m")
+GT_STATION_GAP_RESIDUAL_QUANTISED = 0.15   # × sample spacing. 2026-11-16: a gap's high-passed residual vs its integrated closing speed reads 0.38–0.42 × spacing on the
+GT_STATION_GAP_RESIDUAL_CONTINUOUS = 0.08  # nearest-vertex station (two uniform ends: 1/√6 = 0.408) and 0.008–0.043 on the segment projection (L3d, both players)
+GT_STATION_HEADING_HOLD_QUANTISED = 0.15   # share of constant-κ frames whose road heading did not turn (nearest vertex: 1 − v·dt/spacing; projection: ≈ 0)
+GT_STATION_HEADING_HOLD_CONTINUOUS = 0.05
 MAP_ODOMETER_FAIL_M = 3.0    # on the corrected arm a step this far off means the integrator regressed (the correction leaves ≤ 0.5 m)
+
+
+def _sample_spacing(f: h5py.File) -> float:
+    try:
+        from tools.gt_station_replay import spacing_for_track
+    except ImportError:  # pragma: no cover - import layout
+        try:
+            from gt_station_replay import spacing_for_track  # type: ignore
+        except ImportError:
+            return 1.0
+    return spacing_for_track(_track_id(f))
 
 
 def map_odometer_offsets(f: h5py.File) -> Dict[str, Any]:
@@ -1368,6 +1385,18 @@ def map_odometer_offsets(f: h5py.File) -> Dict[str, Any]:
     out["steps"] = steps
     if steps:
         out["max_abs_offset_m"] = float(max(abs(s_["offset_m"]) for s_ in steps))
+    if GT_STATION in f and SPEED in f:
+        # the GT station itself (players since 2026-11-16): odometer − station on every moving frame of the FIRST lap (both wrap, at different frames)
+        gs = np.asarray(f[GT_STATION][:], dtype=float); v = np.asarray(f[SPEED][:], dtype=float); m_ = min(len(gs), len(st), len(v))
+        wraps = np.flatnonzero((np.diff(gs[:m_]) < -10.0) | (np.diff(st[:m_]) < -10.0))
+        lap = np.arange(m_) < (wraps[0] if len(wraps) else m_)
+        ok = lap & (v[:m_] > 2.0) & (gs[:m_] >= 0.0) & np.isfinite(st[:m_])
+        if ok.sum() >= 100:
+            d = st[:m_][ok] - gs[:m_][ok]
+            # a nearest-vertex station is itself ± half a sample spacing from the truth: the bars widen by that much unless the ego arm is on
+            ego_arm = GT_STATION_ARM_EGO in f and len(f[GT_STATION_ARM_EGO]) and float(np.median(f[GT_STATION_ARM_EGO][:])) >= 0.5
+            out["direct"] = {"frames": int(ok.sum()), "median_m": round(float(np.median(d)), 2), "p99_abs_m": round(float(np.percentile(np.abs(d), 99)), 2),
+                             "reference_quantisation_m": 0.0 if ego_arm else 0.5 * _sample_spacing(f)}
     return out
 
 
@@ -1381,13 +1410,23 @@ def check_map_odometer_vs_gt(f: h5py.File) -> Dict[str, Any]:
     r = map_odometer_offsets(f)
     if not r["available"]:
         return _finding(fid, title, "SKIP", "map κ / GT κ / station fields absent", motivated_by=ref)
-    if not r["steps"]:
-        return _finding(fid, title, "SKIP", "no κ step ≥ 0.002 with a locatable GT crossing (a straight or soft-arc track)", value=r, motivated_by=ref)
-    worst = max(r["steps"], key=lambda s_: abs(s_["offset_m"])); mx = r["max_abs_offset_m"]
     arm = {None: "legacy (key absent)", False: "legacy (false)", True: "corrected"}[r["corrected"]]
-    ladder = ", ".join(f"{s_['station_gt']:.0f} m {s_['offset_m']:+.1f}" for s_ in r["steps"])
-    detail = f"odometer {arm}; map − GT at {len(r['steps'])} κ steps: {ladder}; max |Δ| {mx:.2f} m @ {worst['station_gt']:.0f} m"
+    direct = r.get("direct")
+    direct_txt = (f"; odometer − recorded GT station on {direct['frames']} first-lap frames: median {direct['median_m']:+.2f} m, |Δ| p99 {direct['p99_abs_m']:.2f} m"
+                  if direct else "")
     fields = ["control/velocity_profile_station_m", "control/curvature_map_abs", GT_CURVATURE, "control/track_odometer_raw_m", "control/map_odometer_correction_m"]
+    if not r["steps"]:
+        if not direct:
+            return _finding(fid, title, "SKIP", "no κ step ≥ 0.002 with a locatable GT crossing (a straight or soft-arc track)", value=r, motivated_by=ref)
+        # no κ step to read, but the player records the station: the same bars on the direct difference
+        mx, q = direct["p99_abs_m"], direct["reference_quantisation_m"]
+        sev = "FAIL" if (mx > MAP_ODOMETER_FAIL_M + q and r["corrected"] is True) else "WARN" if mx > MAP_ODOMETER_WARN_M + q else "PASS"
+        return _finding(fid, title, sev, f"odometer {arm}; no κ step to locate" + direct_txt, value=r,
+                        threshold=f"|odometer − GT station| p99 ≤ {MAP_ODOMETER_WARN_M} m (FAIL > {MAP_ODOMETER_FAIL_M} m on the corrected arm), + {q:g} m for a nearest-vertex GT station",
+                        fields=fields + [GT_STATION], motivated_by=ref)
+    worst = max(r["steps"], key=lambda s_: abs(s_["offset_m"])); mx = r["max_abs_offset_m"]
+    ladder = ", ".join(f"{s_['station_gt']:.0f} m {s_['offset_m']:+.1f}" for s_ in r["steps"])
+    detail = f"odometer {arm}; map − GT at {len(r['steps'])} κ steps: {ladder}; max |Δ| {mx:.2f} m @ {worst['station_gt']:.0f} m" + direct_txt
     thr = f"|map − GT| ≤ {MAP_ODOMETER_WARN_M} m at every κ step (FAIL > {MAP_ODOMETER_FAIL_M} m on the corrected arm)"
     if mx > MAP_ODOMETER_FAIL_M and r["corrected"] is True:
         return _finding(fid, title, "FAIL", detail + "  ← the corrected odometer is off by more than the legacy law explains: the integrator regressed", value=r, threshold=thr, fields=fields, motivated_by=ref)
@@ -1395,6 +1434,93 @@ def check_map_odometer_vs_gt(f: h5py.File) -> Dict[str, Any]:
         why = ("  ← the legacy integrator sums the car's path length; (1 + κ·e) per centreline metre (set trajectory.map_odometer_lane_offset_correction true)" if r["corrected"] is not True
                else "  ← residual beyond the correction's 0.5 m")
         return _finding(fid, title, "WARN", detail + why, value=r, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
+def gt_station_quantisation(f: h5py.File) -> Dict[str, Any]:
+    """The two station arms a recording carries and what its data says about each: `traffic` from every gap's residual against its integrated closing
+    speed, `ego` from the road-heading holds on constant-κ stretches (and the recorded station's own holds). state ∈ quantised / continuous /
+    None (nothing to read). Shared by the lint, analyze §29 and the lane-change gate."""
+    try:
+        from tools.gt_station_replay import heading_staircase, spacing_for_track, station_hold_frac, traffic_gaps
+    except ImportError:  # pragma: no cover - import layout
+        from gt_station_replay import heading_staircase, spacing_for_track, station_hold_frac, traffic_gaps  # type: ignore
+
+    def arm(key):
+        return int(np.median(np.asarray(f[key][:], dtype=float))) if key in f and len(f[key]) else None
+
+    spacing = spacing_for_track(_track_id(f))
+    out: Dict[str, Any] = {"spacing_m": spacing, "traffic": {"arm": arm(GT_STATION_ARM_TRAFFIC), "state": None}, "ego": {"arm": arm(GT_STATION_ARM_EGO), "state": None}}
+    gaps = {k: g for k, g in (traffic_gaps(f["vehicle"], spacing) if "vehicle" in f and "vehicle/unity_time" in f else {}).items()
+            if g["frames"] >= 100 and g["closing_dt_p95_m"] >= 0.05 * spacing}
+    if gaps:
+        worst = max(gaps, key=lambda k: gaps[k]["residual_std_m"]); ratio = gaps[worst]["residual_std_m"] / spacing
+        tr = out["traffic"]
+        tr.update({"series": len(gaps), "worst_series": worst, "residual_over_spacing": round(ratio, 3),
+                   "step_spacing_frac": round(float(np.mean([g["step_spacing_frac"] for g in gaps.values()])), 3),
+                   "idm_accel_step_p95_mps2": {k: round(g["idm_accel_step_p95_mps2"], 3) for k, g in gaps.items() if np.isfinite(g.get("idm_accel_step_p95_mps2", np.nan))}})
+        tr["state"] = "quantised" if ratio > GT_STATION_GAP_RESIDUAL_QUANTISED else "continuous" if ratio < GT_STATION_GAP_RESIDUAL_CONTINUOUS else None
+    need = ("vehicle/road_heading_deg", GT_CURVATURE, SPEED, "vehicle/unity_time")
+    if all(k in f for k in need):
+        h, k_, v, t_ = (np.asarray(f[k][:], dtype=float) for k in need); n = min(len(h), len(k_), len(v), len(t_))
+        st = heading_staircase(h[:n], k_[:n], v[:n], t_[:n], spacing)
+        eg = out["ego"]
+        if st:
+            eg.update({"arc_frames": st["frames"], "heading_hold_frac": round(st["step_zero_frac"], 3)})
+            eg["state"] = ("quantised" if st["step_zero_frac"] > GT_STATION_HEADING_HOLD_QUANTISED
+                           else "continuous" if st["step_zero_frac"] < GT_STATION_HEADING_HOLD_CONTINUOUS else None)
+        if GT_STATION in f:
+            hold = station_hold_frac(np.asarray(f[GT_STATION][:], dtype=float)[:n], v[:n], t_[:n], spacing)
+            if hold is not None:
+                eg["station_hold_frac"] = round(hold, 3)
+                if eg["state"] is None:
+                    eg["state"] = "quantised" if hold > GT_STATION_HEADING_HOLD_QUANTISED else "continuous" if hold < GT_STATION_HEADING_HOLD_CONTINUOUS else None
+    return out
+
+
+def check_gt_station_quantisation(f: h5py.File) -> Dict[str, Any]:
+    """The ground-truth station arm a recording carries agrees with its data (T-TRAFFIC-STATION-QUANTISED-1M, 2026-11-16).
+
+    `GroundTruthReporter.FindClosestPointOnOval` returned the station of the NEAREST pre-sampled path vertex (1.0 m; 0.5 m on hairpin_15): every traffic gap
+    moved in whole-spacing steps (L3d: step = spacing on 34–49 % of frames, the rest 0; a reactive follower's per-frame IDM |Δaccel| p95 0.35–0.53 m/s²) and
+    the ego's road heading was a κ·spacing staircase on every arc (±κ·spacing/2 on the heading state of both lateral controllers). Two arms since the
+    2026-11-16 player: `vehicle/gt_station_projection_traffic` (both ends of every gap) and `_ego` (everything else). Arm 1 + a staircase = FAIL (the
+    projection is not reaching that consumer — fix GroundTruthReporter.FindTOnPath's caller); arm 0 / absent + a staircase = PASS, labelled legacy: the
+    per-frame gap, actor-accel and heading-step numbers of that recording are the grid's, not the vehicles'. Arm 0 + continuous data = WARN (the label is
+    not reaching the recording). SKIP without a moving gap or a constant-κ arc."""
+    fid, title, ref = "gt_station_quantisation", "GT station arm agrees with the data (continuous ⇔ no sample-spacing staircase)", "T-TRAFFIC-STATION-QUANTISED-1M (2026-11-16)"
+    r = gt_station_quantisation(f)
+    tr, eg = r["traffic"], r["ego"]
+    fields = [GT_STATION_ARM_TRAFFIC, GT_STATION_ARM_EGO, GT_STATION, TA_STATION, "vehicle/lane_traffic_leader_gap_m", "vehicle/lane_traffic_follower_gap_m",
+              TA_GAP, "vehicle/road_heading_deg", GT_CURVATURE]
+    if "residual_over_spacing" not in tr and "heading_hold_frac" not in eg and "station_hold_frac" not in eg:
+        return _finding(fid, title, "SKIP", "no traffic gap with ≥ 100 closing frames and no constant-κ arc to read a staircase on", value=r, fields=fields, motivated_by=ref)
+    label = {None: "absent (legacy player)", 0: "0 (nearest vertex)", 1: "1 (segment projection)"}
+    parts, fails, warns = [], [], []
+    if "residual_over_spacing" in tr:
+        parts.append(f"traffic arm {label[tr['arm']]}: gap residual {tr['residual_over_spacing']:.2f} × the {r['spacing_m']:g} m spacing on {tr['worst_series']} "
+                     f"(worst of {tr['series']}), step = spacing on {100 * tr['step_spacing_frac']:.0f} % of frames → {tr['state'] or 'indeterminate'}")
+        if tr["arm"] == 1 and tr["state"] == "quantised":
+            fails.append("the traffic arm is ON and the gaps are a staircase — TryGetRoadFrameMetricsAtWorldPosition is not on the projection")
+        elif tr["arm"] != 1 and tr["state"] == "continuous":
+            warns.append("the gaps are continuous but the traffic arm reads legacy — the arm is not reaching the recording")
+        elif tr["arm"] != 1 and tr["state"] == "quantised":
+            parts.append("legacy: per-frame gap steps and actor accel steps are the grid's — never tune IDM / MOBIL thresholds on them")
+    if "heading_hold_frac" in eg or "station_hold_frac" in eg:
+        hold = f"road heading held on {100 * eg['heading_hold_frac']:.0f} % of {eg['arc_frames']} constant-κ frames" if "heading_hold_frac" in eg else "no constant-κ arc"
+        vert = f", station held on {100 * eg['station_hold_frac']:.0f} % of moving frames" if "station_hold_frac" in eg else ""
+        parts.append(f"ego arm {label[eg['arm']]}: {hold}{vert} → {eg['state'] or 'indeterminate'}")
+        if eg["arm"] == 1 and eg["state"] == "quantised":
+            fails.append("the ego arm is ON and the road heading is a staircase — GetRoadFrameMetrics is not on the projection")
+        elif eg["arm"] != 1 and eg["state"] == "continuous":
+            warns.append("the ego station is continuous but the ego arm reads legacy — the arm is not reaching the recording")
+    thr = (f"gap residual ÷ spacing > {GT_STATION_GAP_RESIDUAL_QUANTISED} = quantised, < {GT_STATION_GAP_RESIDUAL_CONTINUOUS} = continuous; heading held on > "
+           f"{GT_STATION_HEADING_HOLD_QUANTISED:.0%} of constant-κ frames = quantised, < {GT_STATION_HEADING_HOLD_CONTINUOUS:.0%} = continuous; FAIL = arm 1 with a staircase")
+    detail = "; ".join(parts)
+    if fails:
+        return _finding(fid, title, "FAIL", detail + "  ← " + "; ".join(fails), value=r, threshold=thr, fields=fields, motivated_by=ref)
+    if warns:
+        return _finding(fid, title, "WARN", detail + "  ← " + "; ".join(warns), value=r, threshold=thr, fields=fields, motivated_by=ref)
     return _finding(fid, title, "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
 
 
@@ -1803,7 +1929,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_traffic_actor_reaction,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_field_health,
 ]
 
 

@@ -201,3 +201,24 @@ def test_traffic_actor_reaction_fields_round_trip(tmp_path: Path) -> None:
         k = f["vehicle/traffic_actor_leader_kind"][:]; a = f["vehicle/traffic_actor_idm_accel_mps2"][:]
     assert r_.shape == (2, 4) and r_[0, 1] == 1 and abs(g[0, 1] - 31.2) < 1e-3 and v0[0, 1] == 25 and k[0, 1] == 2 and abs(a[0, 1] + 0.4) < 1e-6
     assert (g[1] == -1).all()
+
+
+def test_gt_station_fields_round_trip(tmp_path: Path) -> None:
+    """T-TRAFFIC-STATION-QUANTISED-1M (2026-11-16): the two station arms, the ego station, the per-actor stations and the typed-visuals arm. A frame
+    from a pre-rebuild player (no keys) reads arm 0, station NaN, actors −1 — never a stale copy of the previous frame."""
+    import numpy as np
+    from data.formats.data_format import VehicleState
+    rec = DataRecorder(str(tmp_path), recording_name="gt_station_fields")
+    rows = [dict(gt_station_projection_traffic=1, gt_station_projection_ego=0, gt_station_m=412.37, traffic_vehicle_typed_visuals=1,
+                 traffic_actor_station_m=np.array([455.12, 380.6, -1, -1], dtype=np.float32)), {}]
+    for i, r in enumerate(rows):
+        vs = VehicleState(timestamp=float(i), position=np.zeros(3), rotation=np.array([0.0, 0.0, 0.0, 1.0]), velocity=np.zeros(3), angular_velocity=np.zeros(3),
+                          speed=15.0, steering_angle=0.0, motor_torque=0.0, brake_torque=0.0, **r)
+        rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, vehicle_state=vs))
+    rec.close()
+    with h5py.File(rec.output_file, "r") as f:
+        tr = f["vehicle/gt_station_projection_traffic"][:]; eg = f["vehicle/gt_station_projection_ego"][:]; s = f["vehicle/gt_station_m"][:]
+        a = f["vehicle/traffic_actor_station_m"][:]; tv = f["vehicle/traffic_vehicle_typed_visuals"][:]
+    assert list(tr) == [1, 0] and list(eg) == [0, 0] and list(tv) == [1, 0]
+    assert abs(float(s[0]) - 412.37) < 1e-3 and s[1] != s[1]
+    assert a.shape == (2, 4) and abs(a[0, 0] - 455.12) < 1e-3 and (a[1] == -1).all()

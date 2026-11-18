@@ -2394,6 +2394,10 @@ class VehicleState(BaseModel):
     speedClampActive: Optional[int] = None
     roadHeadingCenteredTangent: Optional[int] = None   # 2026-11-10: 1 = road heading is the centred tangent at the car (absent/0 = legacy chord)
     pathCurvatureHorizontalProjection: Optional[int] = None   # 2026-11-13: 1 = GT path curvature is the plan-view (horizontal) heading change (absent/0 = legacy 3-D formula, pre-rebuild player)
+    gtStationProjectionTraffic: Optional[int] = None   # 2026-11-16 (T-TRAFFIC-STATION-QUANTISED-1M): 1 = traffic-gap stations are the segment projection (absent/0 = nearest path sample)
+    gtStationProjectionEgo: Optional[int] = None       # 2026-11-16: the same, for the ego's road frame (heading, curvature, lane positions)
+    gtStationM: Optional[float] = None                 # the ego's ground-truth station under the ego arm (absent = pre-rebuild player)
+    trafficVehicleTypedVisuals: Optional[int] = None   # 2026-11-16: 1 = traffic actors drawn as typed cars (absent/0 = the legacy white box)
     courseDeltaDeg: Optional[float] = None   # 2026-11-10: course (velocity direction) − road heading, deg, + right (absent = pre-rebuild player)
     bodySlipDeg: Optional[float] = None      # 2026-11-10: body heading − course, deg, + right
     speedClampCutMps: Optional[float] = None
@@ -2588,6 +2592,7 @@ class VehicleState(BaseModel):
     trafficActorIdmAccelMps2: list[float] = []
     trafficActorLeaderGapM: list[float] = []
     trafficActorLeaderKind: list[float] = []
+    trafficActorStationM: list[float] = []
     radar_fwd_target_arc_distance_m: float = 0.0
     radar_fwd_association_eligible: float = 0.0
     radar_fwd_track_active: float = 0.0

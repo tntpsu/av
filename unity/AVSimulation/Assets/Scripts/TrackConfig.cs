@@ -25,6 +25,7 @@ public class LeadVehicleConfig
     // lane) with the production IDM, the scripted profile being its DESIRED speed v0(t); "scripted" (default) = the profile is the speed (ACC leads stay scripted).
     // Defaults = the base acc IDM block (pinned by tests/test_traffic_reactive_actors.py); idmMaxAccelMps2 < 0 = the profile's accelMps2 when it accelerates, else 2.0.
     public string reaction = "scripted";
+    public string vehicleType = "";          // sedan | wagon | suv | van | pickup | box; "" = by actor index (LeadVehicle.TypedVisuals)
     public float idmTimeHeadwayS = 1.5f;
     public float idmMinGapM = 2.0f;
     public float idmComfortableDecelMps2 = 3.0f;

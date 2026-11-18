@@ -57,6 +57,16 @@ public class GroundTruthReporter : MonoBehaviour
     // and the LMPC's steady-sideslip model scheduled +1.5–1.7° of false heading state on it. false = legacy 3-D formula (kill-switch).
     // Recorded per frame as pathCurvatureHorizontalProjection (absent = pre-rebuild player). Identity on every flat track (y constant).
     public bool pathCurvatureHorizontalProjection = true;
+    // 2026-11-16 (T-TRAFFIC-STATION-QUANTISED-1M): the station was that of the NEAREST path sample (sample_spacing 1 m; 0.5 m on hairpin_15), so
+    // every traffic gap moved in 1 m steps and the ego's road heading was a staircase of κ·spacing on every arc. true = the Frenet projection
+    // onto the path segment (TrackPath.ProjectToDistance). Two arms so the gaps and the ego's own frame are gated separately:
+    //   trafficStationContinuous — TryGetRoadFrameMetricsAtWorldPosition, i.e. BOTH ends of every gap (lane table, IDM leaders, radar lead metrics);
+    //   egoStationContinuous     — every other caller; it also makes the centred-tangent half-window spacing/2 and GetPathCurvature read centred
+    //                              tangents (segment directions on a continuous station read κ 1.32× high between samples).
+    // CLI: --gt-traffic-station-continuous / --gt-ego-station-continuous. Recorded per frame as gtStationProjectionTraffic / gtStationProjectionEgo.
+    public bool trafficStationContinuous = false;
+    public bool egoStationContinuous = false;
+    public float lastEgoStationM = -1.0f;     // the ego's station under the ego arm, refreshed by GetRoadFrameMetrics()
     // Course (velocity-direction) heading error and body slip, refreshed by every GetRoadFrameMetrics() call (2026-11-10,
     // T-GT-HEADING-IS-BODY-NOT-COURSE): the LMPC's kinematic heading state is the COURSE; the body sits 0.06–0.39° off its own
     // travel on steady arcs (WheelCollider sideslip). Below 0.5 m/s the course is undefined and equals the body heading.
@@ -90,6 +100,11 @@ public class GroundTruthReporter : MonoBehaviour
             useCenterLineAsLeftLane = commandLineCenterLineAsLeftLane.Value;
             Debug.Log($"GroundTruthReporter: CLI override centerLineAsLeftLane={useCenterLineAsLeftLane}");
         }
+        bool? cliTrafficStation = GetCommandLineBool("--gt-traffic-station-continuous");
+        if (cliTrafficStation.HasValue) trafficStationContinuous = cliTrafficStation.Value;
+        bool? cliEgoStation = GetCommandLineBool("--gt-ego-station-continuous");
+        if (cliEgoStation.HasValue) egoStationContinuous = cliEgoStation.Value;
+        Debug.Log($"GroundTruthReporter: station projection traffic={(trafficStationContinuous ? "segment" : "nearest_sample")} ego={(egoStationContinuous ? "segment" : "nearest_sample")}");
 
         // If attached to car, use this transform directly
         // Otherwise, find the car GameObject
@@ -429,6 +444,27 @@ public class GroundTruthReporter : MonoBehaviour
     private static bool? GetCommandLineBool(string name)
     {
         return ParseCommandLineBool(System.Environment.GetCommandLineArgs(), name);
+    }
+
+    float CentredTangentHalfWindowM(float pathLen)
+    {
+        TrackPath tp = roadGenerator != null ? roadGenerator.TrackPath : null;
+        if (egoStationContinuous && tp != null) return 0.5f * Mathf.Max(0.02f, tp.SampleSpacing);
+        return Mathf.Clamp(pathLen * 0.001f, 0.1f, 0.5f);
+    }
+
+    Vector3 CentredTangentAtDistance(float s, float h)
+    {
+        float a = s - h, b = s + h;
+        TrackPath tp = roadGenerator.TrackPath;
+        if (tp != null && !tp.IsClosed)
+        {
+            a = Mathf.Clamp(a, 0f, tp.TotalLength - 0.001f);
+            b = Mathf.Clamp(b, 0f, tp.TotalLength - 0.001f);
+        }
+        Vector3 centred = roadGenerator.GetCenterPointAtDistance(b) - roadGenerator.GetCenterPointAtDistance(a);
+        centred.y = 0.0f;
+        return centred.sqrMagnitude > 1e-6f ? centred.normalized : Vector3.zero;
     }
     
     /// <summary>
@@ -828,6 +864,11 @@ public class GroundTruthReporter : MonoBehaviour
     /// </summary>
     float FindClosestPointOnOval(Vector3 carPosition)
     {
+        return FindTOnPath(carPosition, egoStationContinuous);
+    }
+
+    float FindTOnPath(Vector3 carPosition, bool continuous)
+    {
         if (roadGenerator == null) return 0f;
 
         // Fast path: for YAML tracks, iterate directly over pre-sampled TrackPath.Points
@@ -836,6 +877,7 @@ public class GroundTruthReporter : MonoBehaviour
         TrackPath tp = roadGenerator.TrackPath;
         if (tp != null && tp.Points != null && tp.Points.Count > 0 && tp.TotalLength > 0f)
         {
+            if (continuous) return tp.ProjectToDistance(carPosition) / tp.TotalLength;
             float bestSqDist = float.MaxValue;
             int bestIdx = 0;
             for (int i = 0; i < tp.Points.Count; i++)
@@ -1506,12 +1548,21 @@ public class GroundTruthReporter : MonoBehaviour
             if (pathLen > 1.0f)
             {
                 float sCar = tCar * pathLen;
-                float h = Mathf.Clamp(pathLen * 0.001f, 0.1f, 0.5f);
-                Vector3 centred = roadGenerator.GetCenterPointAtDistance(sCar + h) - roadGenerator.GetCenterPointAtDistance(sCar - h);
-                centred.y = 0.0f;
-                if (centred.sqrMagnitude > 1e-6f) roadDirection = centred.normalized;
+                float h = CentredTangentHalfWindowM(pathLen);
+                if (egoStationContinuous)
+                {
+                    Vector3 tangent = CentredTangentAtDistance(sCar, h);
+                    if (tangent.sqrMagnitude > 0.5f) roadDirection = tangent;
+                }
+                else
+                {
+                    Vector3 centred = roadGenerator.GetCenterPointAtDistance(sCar + h) - roadGenerator.GetCenterPointAtDistance(sCar - h);
+                    centred.y = 0.0f;
+                    if (centred.sqrMagnitude > 1e-6f) roadDirection = centred.normalized;
+                }
             }
         }
+        lastEgoStationM = tCar * roadGenerator.GetPathLength();
         Vector3 roadRight = Vector3.Cross(Vector3.up, roadDirection).normalized;
 
         // Positive = car is to the right of road center in road frame.
@@ -1565,7 +1616,7 @@ public class GroundTruthReporter : MonoBehaviour
             return false;
         }
 
-        float tObject = FindClosestPointOnOval(worldPos);
+        float tObject = FindTOnPath(worldPos, trafficStationContinuous);
         Vector3 roadCenterAtObject = roadGenerator.GetOvalCenterPoint(tObject);
         Vector3 roadDirection = roadGenerator.GetOvalDirection(tObject).normalized;
         if (roadDirection.sqrMagnitude < 1e-6f)
@@ -1998,6 +2049,13 @@ public class GroundTruthReporter : MonoBehaviour
 
         Vector3 dirPrev = roadGenerator.GetOvalDirection(tPrev).normalized;
         Vector3 dirNext = roadGenerator.GetOvalDirection(tNext).normalized;
+        if (egoStationContinuous && pathCurvatureHorizontalProjection && roadGenerator.TrackPath != null)
+        {
+            float h = CentredTangentHalfWindowM(pathLength);
+            float sCar = t * pathLength;
+            dirPrev = CentredTangentAtDistance(sCar - sampleDistance, h);
+            dirNext = CentredTangentAtDistance(sCar + sampleDistance, h);
+        }
         if (dirPrev.sqrMagnitude < 1e-6f || dirNext.sqrMagnitude < 1e-6f)
         {
             return 0f;

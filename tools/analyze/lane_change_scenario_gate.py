@@ -157,6 +157,12 @@ def gather(path: Path, scenario: Optional[str] = None) -> Dict[str, Any]:
             ra = f["vehicle/traffic_actor_reaction"][:n]; aa = f["vehicle/traffic_actor_idm_accel_mps2"][:n]
             sel = ra >= 0.5
             facts["reactive_min_accel_mps2"] = round(float(aa[sel].min()), 3) if sel.any() else None
+        # T-TRAFFIC-STATION-QUANTISED-1M (2026-11-16): which station the gaps above were measured on. On the nearest-vertex station every gap moves in
+        # whole sample spacings and a reactive actor's per-frame IDM accel carries the grid; the bars are unchanged, the reader is told.
+        try:
+            facts["gt_station"] = il.gt_station_quantisation(f)
+        except Exception as e:  # noqa: BLE001 - report-only
+            facts["gt_station"] = {"error": repr(e)}
         # L3d (2026-11-16): the same quantity ATTRIBUTED — per reactive actor, before / after the ego's first commit, and the actor-behind-actor gap
         first_commit = next((int(e["frame"]) for e in facts["events"] if e["kind"] == "commit"), None)
         facts.update(reactive_actor_facts(f, n, first_commit))
@@ -468,6 +474,14 @@ def format_text(F: Dict[str, Any], R: Dict[str, Any]) -> str:
     for a in F.get("reactive_actors") or []:
         lines.append(f"  reactive actor {a['actor']}: hardest IDM accel before the first commit {a['min_accel_before_commit_mps2']}, after {a['min_accel_after_commit_mps2']} m/s²; "
                      f"behind another actor on {a['actor_led_frames']} frames, min gap {a['min_actor_led_gap_m']} m")
+    gs = (F.get("gt_station") or {}).get("traffic") or {}
+    if "residual_over_spacing" in gs:
+        arm = {None: "absent (legacy player)", 0: "0 (nearest vertex)", 1: "1 (segment projection)"}[gs.get("arm")]
+        steps = gs.get("idm_accel_step_p95_mps2") or {}
+        lines.append(f"  gap station: traffic arm {arm} — residual {gs['residual_over_spacing']:.2f} × spacing, step = spacing on {100 * gs['step_spacing_frac']:.0f} % of frames → "
+                     f"{gs.get('state') or 'indeterminate'}"
+                     + (f"; per-frame IDM |Δaccel| p95 {', '.join(f'{k} {v:.2f}' for k, v in steps.items())} m/s²" if steps else "")
+                     + ("  ← the per-frame gap / accel steps are the grid's, not the vehicles'" if gs.get("state") == "quantised" else ""))
     ra = [a["min_accel_after_commit_mps2"] for a in (F.get("reactive_actors") or []) if a["min_accel_after_commit_mps2"] is not None]
     if len(ra) >= 2 and ra[0] < -1e-6:
         lines.append(f"  chain (report-only): last ÷ first reactive actor's hardest decel after the commit {ra[-1] / ra[0]:.2f} (< 1 = the braking decays down the chain)")

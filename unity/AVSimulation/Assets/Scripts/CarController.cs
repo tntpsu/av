@@ -2156,6 +2156,13 @@ public class VehicleState
     public float[] trafficActorIdmAccelMps2 = new float[0];
     public float[] trafficActorLeaderGapM = new float[0];
     public float[] trafficActorLeaderKind = new float[0];
+    // T-TRAFFIC-STATION-QUANTISED-1M (2026-11-16): the ground-truth station projection per arm (1 = Frenet projection onto the path segment,
+    // 0 / absent = nearest path sample), the ego's station under the ego arm, each actor's station under the traffic arm (−1 = none).
+    public int gtStationProjectionTraffic = 0;
+    public int gtStationProjectionEgo = 0;
+    public float gtStationM = -1.0f;
+    public float[] trafficActorStationM = new float[0];
+    public int trafficVehicleTypedVisuals = 0;  // 1 = traffic actors are drawn as typed cars (2026-11-16); 0 / absent = the legacy box
     public float radar_fwd_target_arc_distance_m = 0.0f;
     public float radar_fwd_association_eligible = 0.0f;
     public float radar_fwd_track_active = 0.0f;

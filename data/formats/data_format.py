@@ -40,6 +40,10 @@ class VehicleState:
     road_heading_centered_tangent: int = 0   # 2026-11-10: Unity's road heading is the centred tangent at the car's station (1) — 0 = legacy player (chord of the sample segment, half a sample behind)
     path_curvature_horizontal_projection: int = 0   # 2026-11-13: Unity GetPathCurvature on the horizontal projection (0 = legacy 3-D formula / pre-rebuild player)
     # Course vs body heading (T-GT-HEADING-IS-BODY-NOT-COURSE, 2026-11-10): the LMPC's kinematic heading state is the COURSE; NaN = pre-rebuild player (arm key)
+    gt_station_projection_traffic: int = 0   # 2026-11-16 (T-TRAFFIC-STATION-QUANTISED-1M): 1 = traffic-gap stations projected onto the path segment (0 = nearest path sample / pre-rebuild player)
+    gt_station_projection_ego: int = 0       # 2026-11-16: the same for the ego's road frame
+    gt_station_m: float = float('nan')       # the ego's ground-truth station, m (NaN = pre-rebuild player)
+    traffic_vehicle_typed_visuals: int = 0   # 2026-11-16: 1 = traffic actors drawn as typed cars (0 = the legacy white box)
     course_delta_deg: float = float('nan')   # course (velocity direction) − road tangent, deg, + right
     body_slip_deg: float = float('nan')      # body heading − course, deg, + right
     speed_clamp_cut_mps: float = 0.0
@@ -297,6 +301,7 @@ class VehicleState:
     traffic_actor_desired_speed_mps: Optional[np.ndarray] = None   # shape (4,), per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
     traffic_actor_idm_accel_mps2: Optional[np.ndarray] = None   # shape (4,), per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
     traffic_actor_leader_gap_m: Optional[np.ndarray] = None   # shape (4,), per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
+    traffic_actor_station_m: Optional[np.ndarray] = None   # shape (4,), per traffic actor, ground-truth station under the traffic arm (−1 = none)
     traffic_actor_leader_kind: Optional[np.ndarray] = None   # shape (4,), per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
     wheel_rpm: Optional[np.ndarray] = None             # shape (4,)
     wheel_sprung_mass: Optional[np.ndarray] = None     # shape (4,)

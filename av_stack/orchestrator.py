@@ -9105,6 +9105,10 @@ class AVStack:
                     'speed_clamp_active': int(vehicle_state_dict.get('speedClampActive') or 0),
                     'road_heading_centered_tangent': int(vehicle_state_dict.get('roadHeadingCenteredTangent') or 0),
                     'path_curvature_horizontal_projection': int(vehicle_state_dict.get('pathCurvatureHorizontalProjection') or 0),   # 2026-11-13 GT curvature arm
+                    'gt_station_projection_traffic': int(vehicle_state_dict.get('gtStationProjectionTraffic') or 0),   # 2026-11-16 GT station arms
+                    'gt_station_projection_ego': int(vehicle_state_dict.get('gtStationProjectionEgo') or 0),
+                    'gt_station_m': (float(vehicle_state_dict['gtStationM']) if vehicle_state_dict.get('gtStationM') is not None else float('nan')),
+                    'traffic_vehicle_typed_visuals': int(vehicle_state_dict.get('trafficVehicleTypedVisuals') or 0),
                     'course_delta_deg': (float(vehicle_state_dict['courseDeltaDeg']) if vehicle_state_dict.get('courseDeltaDeg') is not None else float('nan')),
                     'body_slip_deg': (float(vehicle_state_dict['bodySlipDeg']) if vehicle_state_dict.get('bodySlipDeg') is not None else float('nan')),
                     'speed_clamp_cut_mps': float(vehicle_state_dict.get('speedClampCutMps') or 0.0),
@@ -11442,6 +11446,10 @@ class AVStack:
             speed_clamp_active=int(vehicle_state_dict.get('speedClampActive') or 0),
             road_heading_centered_tangent=int(vehicle_state_dict.get('roadHeadingCenteredTangent') or 0),
             path_curvature_horizontal_projection=int(vehicle_state_dict.get('pathCurvatureHorizontalProjection') or 0),
+            gt_station_projection_traffic=int(vehicle_state_dict.get('gtStationProjectionTraffic') or 0),
+            gt_station_projection_ego=int(vehicle_state_dict.get('gtStationProjectionEgo') or 0),
+            gt_station_m=(float(vehicle_state_dict['gtStationM']) if vehicle_state_dict.get('gtStationM') is not None else float('nan')),
+            traffic_vehicle_typed_visuals=int(vehicle_state_dict.get('trafficVehicleTypedVisuals') or 0),
             course_delta_deg=(float(vehicle_state_dict['courseDeltaDeg']) if vehicle_state_dict.get('courseDeltaDeg') is not None else float('nan')),
             body_slip_deg=(float(vehicle_state_dict['bodySlipDeg']) if vehicle_state_dict.get('bodySlipDeg') is not None else float('nan')),
             speed_clamp_cut_mps=float(vehicle_state_dict.get('speedClampCutMps') or 0.0),
@@ -12106,6 +12114,7 @@ class AVStack:
             traffic_actor_idm_accel_mps2=_pad_lane_table(vehicle_state_dict.get('trafficActorIdmAccelMps2')),
             traffic_actor_leader_gap_m=_pad_lane_table(vehicle_state_dict.get('trafficActorLeaderGapM')),
             traffic_actor_leader_kind=_pad_lane_table(vehicle_state_dict.get('trafficActorLeaderKind')),
+            traffic_actor_station_m=_pad_lane_table(vehicle_state_dict.get('trafficActorStationM')),
             wheel_rpm=np.array(
                 vehicle_state_dict.get('wheelRpm', [0.0, 0.0, 0.0, 0.0]),
                 dtype=np.float32,

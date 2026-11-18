@@ -53,6 +53,9 @@ START_RANDOM=""
 ARC_RADIUS=""
 TMP_TRACK_PATH=""
 GT_CENTERLINE_AS_LEFT_LANE=""
+GT_TRAFFIC_STATION_CONTINUOUS=""
+GT_EGO_STATION_CONTINUOUS=""
+TRAFFIC_VEHICLE_TYPED_VISUALS="true"
 
 usage() {
     echo "Usage: ./start_av_stack.sh [options] [AV stack args]"
@@ -75,6 +78,9 @@ usage() {
     echo "  --start-distance       Start position in meters along track"
     echo "  --start-random         Randomize start position (true/false)"
     echo "  --gt-centerline-as-left-lane BOOL  Use center line as left lane"
+    echo "  --gt-traffic-station-continuous BOOL  Traffic-gap station: segment projection (true) / nearest path sample (false)"
+    echo "  --gt-ego-station-continuous BOOL      Ego road-frame station: segment projection (true) / nearest path sample (false)"
+    echo "  --traffic-vehicle-typed-visuals BOOL  Draw traffic actors as typed cars (true, default) / the legacy white box (false)"
     echo "  --help, -h             Show this help message"
     echo ""
     echo "Profiling (passed through to av_stack/orchestrator.py):"
@@ -189,6 +195,18 @@ while [[ $# -gt 0 ]]; do
             ;;
         --gt-centerline-as-left-lane)
             GT_CENTERLINE_AS_LEFT_LANE="$2"
+            shift 2
+            ;;
+        --gt-traffic-station-continuous)
+            GT_TRAFFIC_STATION_CONTINUOUS="$2"
+            shift 2
+            ;;
+        --gt-ego-station-continuous)
+            GT_EGO_STATION_CONTINUOUS="$2"
+            shift 2
+            ;;
+        --traffic-vehicle-typed-visuals)
+            TRAFFIC_VEHICLE_TYPED_VISUALS="$2"
             shift 2
             ;;
         *)
@@ -415,6 +433,15 @@ if [ -n "$START_RANDOM" ]; then
 fi
 if [ -n "$GT_CENTERLINE_AS_LEFT_LANE" ]; then
     UNITY_PLAYER_ARGS+=("--gt-centerline-as-left-lane" "$GT_CENTERLINE_AS_LEFT_LANE")
+fi
+if [ -n "$GT_TRAFFIC_STATION_CONTINUOUS" ]; then
+    UNITY_PLAYER_ARGS+=("--gt-traffic-station-continuous" "$GT_TRAFFIC_STATION_CONTINUOUS")
+fi
+if [ -n "$GT_EGO_STATION_CONTINUOUS" ]; then
+    UNITY_PLAYER_ARGS+=("--gt-ego-station-continuous" "$GT_EGO_STATION_CONTINUOUS")
+fi
+if [ -n "$TRAFFIC_VEHICLE_TYPED_VISUALS" ]; then
+    UNITY_PLAYER_ARGS+=("--traffic-vehicle-typed-visuals" "$TRAFFIC_VEHICLE_TYPED_VISUALS")
 fi
 
 # Launch Unity if requested

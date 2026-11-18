@@ -147,6 +147,7 @@ class UnityFramePlant:
     ref_x_offset_m: float = 0.0                # 2026-11-11: a PERCEPTION error on the trajectory's reference point only (GT fields stay truthful)
     entry_preview: bool = False               # 2026-11-11: publish the reference entry preview's stand-in (max κ over the horizon: the NEXT curve however far away)
     wheelbase_law: Optional[Callable[[float], float]] = None   # 2026-11-13: the plant generation's steer-to-yaw wheelbase; None = the legacy 10-11 law (pinned reproducers)
+    station_quantisation_m: float = 0.0        # 2026-11-16 (T-TRAFFIC-STATION-QUANTISED-1M): > 0 = Unity's legacy GT station, the NEAREST path sample (1.0 m; hairpin 0.5); 0 = the continuous projection
     pos: np.ndarray = field(default_factory=lambda: np.zeros(2))
     theta: float = 0.0                         # CCW heading, world frame
     wheel_rad: float = 0.0                     # signed in Unity's command sense (+ right)
@@ -162,6 +163,12 @@ class UnityFramePlant:
         fwd = np.array([math.cos(self.theta), math.sin(self.theta)])
         right = np.array([math.sin(self.theta), -math.cos(self.theta)])
         s_car, c_car, th_path = self.path.nearest(self.pos)
+        s_gt = s_car
+        if self.station_quantisation_m > 0.0:
+            # Unity's `FindClosestPointOnOval` returns the nearest pre-sampled vertex: the road heading (centred tangent AT that vertex), the path
+            # point of the lateral offset and the GT curvature are all read there. The MAP horizon below stays on the true station (the odometer's).
+            s_gt = round(s_car / self.station_quantisation_m) * self.station_quantisation_m
+            c_car = self.path.point(s_gt); th_path = self.path.heading(s_gt)
         right_path = np.array([math.sin(th_path), -math.cos(th_path)])
         d_car_right = float(np.dot(self.pos - c_car, right_path))          # car offset, + right
         centre_at_car_right = float(np.dot(c_car - self.pos, right))       # centre offset, + right
@@ -170,7 +177,7 @@ class UnityFramePlant:
         p_look = self.pos + GT_LOOKAHEAD_M * fwd
         _, c_look, th_look = self.path.nearest(p_look)
         centre_at_look_right = float(np.dot(c_look - p_look, right))
-        kappa_here = self.path.curvature_at(s_car)
+        kappa_here = self.path.curvature_at(s_gt)
         dists = np.arange(0.0, 62.0, 2.0)
         kappas = np.array([self.path.curvature_at(s_car + d) for d in dists])
         reference_point = {
@@ -335,42 +342,53 @@ def _plant_gain_for(cfg: dict, plant_gain: Optional[float]) -> float:
 
 
 def run_closed_loop(kappa: float, speed: float, n_frames: int = 400, d0_right: float = 0.0,
-                    cfg: Optional[dict] = None, plant_gain: Optional[float] = None, plant: str = "kinematic") -> Dict[str, np.ndarray]:
+                    cfg: Optional[dict] = None, plant_gain: Optional[float] = None, plant: str = "kinematic",
+                    station_quantisation_m: float = 0.0, dt_pattern: Optional[Tuple[float, ...]] = None,
+                    kick: Optional[Tuple[int, float]] = None) -> Dict[str, np.ndarray]:
     """Drive the production VehicleController around `Path(kappa)` at constant speed. Returns the
     at-car offset (+right), the raw command, the regime and the controller's e_lat per frame.
 
     `plant="dynamic"` (2026-11-13): the sideslip bicycle; the LMPC heading state is then formed each frame by the ORCHESTRATOR's own helper
     `_lmpc_heading_error_rad` from the plant's body / course fields under the cfg's `mpc_heading_error_source` (course | body |
-    body_minus_slow_slip), exactly as in the stack — the lane-change harness's pattern. The kinematic plant's heading is its course."""
+    body_minus_slow_slip), exactly as in the stack — the lane-change harness's pattern. The kinematic plant's heading is its course.
+
+    2026-11-16 (T-TRAFFIC-STATION-QUANTISED-1M Phase 0.5): `station_quantisation_m` > 0 = the legacy GT station (see the plant); `dt_pattern` = the
+    per-frame dt sequence of a cadence regime (None = regular FRAME_DT, the display-awake regime; (0.034, 0.070) = asleep); `kick` = (frame, metres
+    right) displaces the car once — a step ON the arc, where the station sawtooth lives (a straight's road heading has none)."""
     cfg = cfg or _production_cfg()
     vc = VehicleController(full_config=cfg)
     # The orchestrator sets the longitudinal max_speed to the track limit at runtime (hill 15.1, mixed 15.7 m/s);
     # built from config alone it is 10.0, and the QP's speed bound then makes every solve above 10 m/s
     # "infeasible" → fallback (harness artifact found 2026-10-11; Unity solves 100 % of arc frames at 11.6).
     vc.longitudinal_controller.max_speed = TRACK_SPEED_LIMIT_MPS
-    pl = make_plant(cfg, Path(kappa), speed, plant=plant, plant_gain=plant_gain, d0_right=d0_right)
+    pl = make_plant(cfg, Path(kappa), speed, plant=plant, plant_gain=plant_gain, d0_right=d0_right, station_quantisation_m=station_quantisation_m)
     owner = None
     if plant == "dynamic":
         from types import SimpleNamespace
         owner = SimpleNamespace(config=cfg, _lane_change_path=None, _lane_change_u=None, _lane_change_u_time=float('nan')); owner_cls = _heading_owner_cls()
-    d, u, regime, e_lat, beta, psi, course_err = [], [], [], [], [], [], []
+    d, u, regime, e_lat, beta, psi, course_err, ts, hdg = [], [], [], [], [], [], [], [], []
+    t = 0.0
     for i in range(n_frames):
+        dt_i = float(dt_pattern[i % len(dt_pattern)]) if dt_pattern else FRAME_DT
+        if kick is not None and i == int(kick[0]):
+            _th = pl.path.nearest(pl.pos)[2]
+            pl.pos = pl.pos + float(kick[1]) * np.array([math.sin(_th), -math.cos(_th)])
         state, ref = pl.observe()
         if owner is not None:
             vsd = {'headingDeltaDeg': ref['headingDeltaDeg'], 'courseDeltaDeg': ref['courseDeltaDeg'], 'groundTruthPathCurvature': float(ref['curvature']),
-                   'unityTime': i * FRAME_DT, 'speed': speed, 'angularVelocity': {'y': float(state['angular_velocity_y'])}}   # the IMU yaw rate (course_yaw_lead reads it)
+                   'unityTime': t, 'speed': speed, 'angularVelocity': {'y': float(state['angular_velocity_y'])}}   # the IMU yaw rate (course_yaw_lead reads it)
             # stage 1c (2026-11-13): the course lead's reference is the mean path κ over the next v·T — the orchestrator's map horizon, here the plant's
             owner._map_curvature_preview_horizon_signed = [float(x) for x in ref['curvature_horizon_signed']]
             owner._map_curvature_preview_horizon_distances = [float(x) for x in ref['curvature_horizon_distances']]
             ref['lmpc_heading_error_rad'] = float(owner_cls._lmpc_heading_error_rad(owner, vsd, speed))
             beta.append(float(state['body_slip_deg'])); psi.append(ref['lmpc_heading_error_rad']); course_err.append(float(state['course_heading_error_rad']))
-        out = vc.compute_control(state, ref, return_metadata=True, dt=FRAME_DT)
+        out = vc.compute_control(state, ref, return_metadata=True, dt=dt_i)
         cmd = float(out['steering'])
         vc.update_last_steering_norm(cmd)                    # 2026-11-13: commit the sent command like the orchestrator (the QP's warm start / rate anchor)
-        d.append(ref['gt_cross_track_road_frame_at_car_m']); u.append(cmd)
+        d.append(ref['gt_cross_track_road_frame_at_car_m']); u.append(cmd); ts.append(t); hdg.append(float(ref['gt_heading_error_rad']))
         regime.append(int(out.get('regime', -9))); e_lat.append(float(out.get('mpc_e_lat', np.nan)))
-        pl.step(cmd)
-    return {'d': np.array(d), 'u': np.array(u), 'regime': np.array(regime), 'e_lat': np.array(e_lat),
+        pl.step(cmd, dt_i); t += dt_i
+    return {'d': np.array(d), 'u': np.array(u), 'regime': np.array(regime), 'e_lat': np.array(e_lat), 't': np.array(ts), 'heading_err_rad': np.array(hdg),
             'beta_deg': np.array(beta), 'psi_state_rad': np.array(psi), 'course_err_rad': np.array(course_err)}
 
 
@@ -445,7 +463,7 @@ PERCEPTION_NOISE_HEADING = 0.022  # rad, 1σ
 def run_closed_loop_interframe(kappa: float, speed: float, n_camera: int = 220, d0_right: float = 0.0,
                                cfg: Optional[dict] = None, noise: bool = True,
                                seed: int = 0, interframe_curvature: str = 'signed', writers: int = 2,
-                               plant_gain: Optional[float] = None) -> Dict[str, np.ndarray]:
+                               plant_gain: Optional[float] = None, station_quantisation_m: float = 0.0) -> Dict[str, np.ndarray]:
     """Drive the production VehicleController with BOTH writers around Path(kappa). One camera-frame
     compute_control per 0.05 s and one compute_interframe_steering on the 0.025 s half-tick, plant stepping
     at FINE_DT. Records the at-car offset / command / regime at the camera ticks (what the recorder logs)."""
@@ -454,7 +472,7 @@ def run_closed_loop_interframe(kappa: float, speed: float, n_camera: int = 220, 
     vc.longitudinal_controller.max_speed = TRACK_SPEED_LIMIT_MPS
     _g, _law = _plant_for(cfg, plant_gain)
     plant = UnityFramePlant(Path(kappa), speed, d0_right=d0_right,
-                            delay_frames=max(1, round(0.10 / FINE_DT)), gain=_g, wheelbase_law=_law)
+                            delay_frames=max(1, round(0.10 / FINE_DT)), gain=_g, wheelbase_law=_law, station_quantisation_m=station_quantisation_m)
     rng = np.random.default_rng(seed)
     d, u, regime, u_inter = [], [], [], []
     kappa_cam = 0.0

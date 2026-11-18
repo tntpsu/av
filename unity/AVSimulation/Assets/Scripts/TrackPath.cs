@@ -8,6 +8,8 @@ public class TrackPath
     public List<float> SpeedLimits { get; private set; }
     public List<float> Grades { get; private set; }
     public float TotalLength { get; private set; }
+    public float SampleSpacing { get; set; } = 1f;
+    public bool IsClosed => Points != null && Points.Count > 2 && Vector3.Distance(Points[0], Points[Points.Count - 1]) < 0.5f * SampleSpacing;
 
     public TrackPath(List<Vector3> points, List<float> distances, List<float> speedLimits, List<float> grades = null)
     {
@@ -16,6 +18,50 @@ public class TrackPath
         SpeedLimits = speedLimits ?? new List<float>();
         Grades = grades ?? new List<float>();
         TotalLength = distances.Count > 0 ? distances[distances.Count - 1] : 0f;
+    }
+
+    // Frenet station of a world point: the plan-view foot on the two segments adjacent to the nearest sample, station interpolated
+    // along the nearer one. A closed path wraps at the seam; an open one clamps at its ends. Twin: tools/gt_station_replay.py.
+    public float ProjectToDistance(Vector3 p)
+    {
+        int n = Points != null ? Points.Count : 0;
+        if (n == 0) return 0f;
+        int best = 0;
+        float bestSq = float.MaxValue;
+        for (int i = 0; i < n; i++)
+        {
+            float sq = (p - Points[i]).sqrMagnitude;
+            if (sq < bestSq) { bestSq = sq; best = i; }
+        }
+        if (n < 2 || TotalLength <= 0f) return Distances[best];
+
+        int pa, pb, na, nb;
+        if (IsClosed)
+        {
+            pa = best == 0 ? n - 2 : best - 1; pb = best == 0 ? n - 1 : best;
+            na = best == n - 1 ? 0 : best;     nb = best == n - 1 ? 1 : best + 1;
+        }
+        else
+        {
+            pa = Mathf.Clamp(best - 1, 0, n - 2); pb = Mathf.Clamp(best, 1, n - 1);
+            na = Mathf.Clamp(best, 0, n - 2);     nb = Mathf.Clamp(best + 1, 1, n - 1);
+        }
+        float sPrev, sNext;
+        float dPrev = FootOnSegment(p, pa, pb, out sPrev);
+        float dNext = FootOnSegment(p, na, nb, out sNext);
+        float s = dPrev <= dNext ? sPrev : sNext;
+        return IsClosed ? Mathf.Repeat(s, TotalLength) : Mathf.Clamp(s, 0f, TotalLength - 0.001f);
+    }
+
+    private float FootOnSegment(Vector3 p, int a, int b, out float station)
+    {
+        float ax = Points[a].x, az = Points[a].z;
+        float abx = Points[b].x - ax, abz = Points[b].z - az;
+        float den = abx * abx + abz * abz;
+        float u = den > 1e-12f ? Mathf.Clamp01(((p.x - ax) * abx + (p.z - az) * abz) / den) : 0f;
+        float fx = ax + u * abx - p.x, fz = az + u * abz - p.z;
+        station = Distances[a] + u * (Distances[b] - Distances[a]);
+        return fx * fx + fz * fz;
     }
 
     public Vector3 GetPointAtT(float t)

@@ -2825,6 +2825,29 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
             print(_ln)
     except Exception as _lce:
         print(f"   Lane change: unavailable ({_lce!r})")
+    # T-TRAFFIC-STATION-QUANTISED-1M (2026-11-16): the two GT station arms and what the data says about each (lint gt_station_quantisation).
+    try:
+        from tools.debug_visualizer.backend.invariant_lint import gt_station_quantisation as _gsq
+        with h5py.File(recording_path, 'r') as _gf:
+            _gs = _gsq(_gf)
+        _lbl = {None: "absent (legacy player)", 0: "0 (nearest vertex)", 1: "1 (segment projection)"}
+        _tr, _eg = _gs["traffic"], _gs["ego"]
+        _parts = []
+        if "residual_over_spacing" in _tr:
+            _st = _tr.get("idm_accel_step_p95_mps2") or {}
+            _parts.append(f"traffic arm {_lbl[_tr['arm']]}: gap residual {_tr['residual_over_spacing']:.2f} × {_gs['spacing_m']:g} m, step = spacing on "
+                          f"{100 * _tr['step_spacing_frac']:.0f} % of frames → {_tr['state'] or 'indeterminate'}"
+                          + (f", actor IDM |Δaccel| p95 {max(_st.values()):.2f} m/s²" if _st else ""))
+        if "heading_hold_frac" in _eg or "station_hold_frac" in _eg:
+            _parts.append(f"ego arm {_lbl[_eg['arm']]}: "
+                          + (f"road heading held on {100 * _eg['heading_hold_frac']:.0f} % of {_eg['arc_frames']} constant-κ frames" if "heading_hold_frac" in _eg
+                             else f"station held on {100 * _eg['station_hold_frac']:.0f} % of moving frames") + f" → {_eg['state'] or 'indeterminate'}")
+        if _parts:
+            print("   GT station: " + "; ".join(_parts))
+            if _tr.get("state") == "quantised":
+                print("      ← per-frame gap and actor-accel steps on this recording are the path grid's — never tune IDM / MOBIL thresholds on them")
+    except Exception as _gse:
+        print(f"   GT station: unavailable ({_gse!r})")
         for _x in _lane.get("unintended_crossings", [])[:8]:
             print(f"      unintended crossing @ {_x['t_s']:.1f}s frames {_x['frame']}–{_x['end_frame']} (max excess {_x['max_excess_m']:.2f} m)")
     print()

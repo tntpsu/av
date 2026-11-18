@@ -213,21 +213,31 @@ from types import SimpleNamespace as _NS
 ACTOR_IDM = _NS(time_headway_s=1.5, min_gap_m=2.0, comfortable_decel_mps2=3.0, max_accel_mps2=2.0)
 
 
-def _actor_idm_step(a: "Actor", actors, t: float, dt: float, v_ego: float, rfo_ego: float, lanes: int, lane_width_m: float, acc_idm) -> float:
+def _gt_relative_station(station: float, u_ego: float, q: float) -> float:
+    """An actor's station relative to the ego as Unity's ground truth reports it. q > 0 = the legacy nearest-path-sample station: BOTH ends snap to the
+    sample grid separately (T-TRAFFIC-STATION-QUANTISED-1M — every gap steps by 0 or q per frame); 0 = the continuous projection."""
+    if q <= 0.0:
+        return station
+    return round((u_ego + station) / q) * q - round(u_ego / q) * q
+
+
+def _actor_idm_step(a: "Actor", actors, t: float, dt: float, v_ego: float, rfo_ego: float, lanes: int, lane_width_m: float, acc_idm,
+                    u_ego: float = 0.0, station_quantisation_m: float = 0.0) -> float:
     """One IDM step of a reactive actor (2026-11-15): the production `idm_acceleration` with the scripted profile as v0(t); leader = the nearest vehicle
     ahead in its lane — another actor, or the ego once its body overlaps the lane."""
+    _s = lambda x: _gt_relative_station(x, u_ego, station_quantisation_m)
     from types import SimpleNamespace
     from control.acc_controller import idm_acceleration
     v0 = max(a.profile.speed_at(t), 0.1)
     if not math.isfinite(a.v):
         a.v = a.profile.speed_at(0.0)
     gap, dv, kind = 1e9, 0.0, 0
-    if a.station < 0.0 and abs(rfo_ego - lane_center_offset(a.lane, lanes, lane_width_m)) < 0.5 * lane_width_m + EGO_HALF_WIDTH_HARNESS_M:
-        gap, dv, kind = -a.station, a.v - v_ego, 2
+    if _s(a.station) < 0.0 and abs(rfo_ego - lane_center_offset(a.lane, lanes, lane_width_m)) < 0.5 * lane_width_m + EGO_HALF_WIDTH_HARNESS_M:
+        gap, dv, kind = -_s(a.station), a.v - v_ego, 2
     for o in actors:
-        if o is a or o.lane != a.lane or o.station <= a.station:
+        if o is a or o.lane != a.lane or _s(o.station) <= _s(a.station):
             continue
-        g = o.station - a.station - ACTOR_LENGTH_M
+        g = _s(o.station) - _s(a.station) - ACTOR_LENGTH_M
         if g < gap:
             gap, dv, kind = g, a.v - (o.v if o.reaction == "idm" else o.profile.speed_at(t)), 1
     a_max = a.idm_max_accel_mps2 if a.idm_max_accel_mps2 > 0 else (a.profile.accel if a.profile.accel > 0 else acc_idm.max_accel_mps2)
@@ -244,8 +254,11 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
                  ego_speed0: float = 15.0, duration_s: float = 40.0, dt: float = FRAME_DT, cfg: Optional[dict] = None,
                  behavior_overrides: Optional[Dict] = None, scripted_change: Optional[Tuple[float, int]] = None,
                  planner_enabled: bool = True, planner_start_s: float = 12.0, body_slip: bool = False,
-                 slip_scale: float = UNITY_SLIP_SCALE_2026_11_13, plant: str = "kinematic") -> LaneChangeTrace:
-    """`planner_start_s`: the behaviour layer is stepped only after this time (the LaneCompliance scorer excludes the first 10 s; Unity's
+                 slip_scale: float = UNITY_SLIP_SCALE_2026_11_13, plant: str = "kinematic", station_quantisation_m: float = 0.0) -> LaneChangeTrace:
+    """`station_quantisation_m` (T-TRAFFIC-STATION-QUANTISED-1M, 2026-11-16): > 0 = Unity's legacy ground-truth station (the nearest path sample, 1.0 m)
+    in MOBIL's lane table and the reactive actors' leader gaps; the radar range (a SphereCast in Unity) stays continuous. 0 = exact gaps.
+
+    `planner_start_s`: the behaviour layer is stepped only after this time (the LaneCompliance scorer excludes the first 10 s; Unity's
     launch takes about as long), so a harness change is scored.
 
     `body_slip` (T-LMPC-SLIP-MODEL-ON-REFERENCE-CURVATURE, 2026-11-13): the Unity mechanism the kinematic plant lacks. The plant's heading
@@ -294,7 +307,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
             # 2026-11-16: an IDM actor's ACTUAL speed — Unity's lane table reports `TrackWaypointFollower.CurrentSpeed`. The profile (its DESIRED speed)
             # made a reactive follower look exactly like a scripted one to MOBIL (commit-past at the same frame, progress 0.323 at accel 8); with the
             # actual speed it is 0.8 s / +0.10 later (0.423) — Unity's L3b → L3c moved +1.3 s / +0.13 (0.42 → 0.555–0.572).
-            traffic.add(a.lane, a.station, a.v if (a.reaction == "idm" and math.isfinite(a.v)) else a.profile.speed_at(t))
+            traffic.add(a.lane, _gt_relative_station(a.station, u, station_quantisation_m), a.v if (a.reaction == "idm" and math.isfinite(a.v)) else a.profile.speed_at(t))
         state, ref = plant_lat.observe()
         d_origin = float(ref["gt_cross_track_road_frame_at_car_m"])          # car offset vs the ORIGIN lane centre, +right
         rfo = c_origin + d_origin
@@ -400,7 +413,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         for a in actors:
             a.prev_station = a.station
             if a.reaction == "idm":
-                a.v = _actor_idm_step(a, actors, t, dt, v, rfo, lanes, lane_width_m, acc_idm)
+                a.v = _actor_idm_step(a, actors, t, dt, v, rfo, lanes, lane_width_m, acc_idm, u, station_quantisation_m)
                 if first_commit_seen:
                     a.min_idm_accel_after_commit = min(a.min_idm_accel_after_commit, a.last_idm_accel)
                 else:

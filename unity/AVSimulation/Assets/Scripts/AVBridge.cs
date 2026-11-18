@@ -1429,6 +1429,10 @@ private float? lastCarT = null;
             currentState.headingDeltaDeg = headingDeltaDeg;
             currentState.roadHeadingCenteredTangent = groundTruthReporter.roadHeadingCenteredTangent ? 1 : 0;
             currentState.pathCurvatureHorizontalProjection = groundTruthReporter.pathCurvatureHorizontalProjection ? 1 : 0;
+            currentState.gtStationProjectionTraffic = groundTruthReporter.trafficStationContinuous ? 1 : 0;
+            currentState.gtStationProjectionEgo = groundTruthReporter.egoStationContinuous ? 1 : 0;
+            currentState.gtStationM = groundTruthReporter.lastEgoStationM;
+            currentState.trafficVehicleTypedVisuals = LeadVehicle.TypedVisuals ? 1 : 0;
             currentState.courseDeltaDeg = groundTruthReporter.lastCourseDeltaDeg;
             currentState.bodySlipDeg = groundTruthReporter.lastBodySlipDeg;
             currentState.roadFrameLateralOffset = roadLateralOffset;
@@ -2728,7 +2732,7 @@ private float? lastCarT = null;
             lvGO.AddComponent<SpeedProfiler>();
             lvGO.AddComponent<TrackWaypointFollower>();
             LeadVehicle lv = lvGO.AddComponent<LeadVehicle>();
-            lv.Initialise(cfg, waypoints, distances, loop);
+            lv.Initialise(cfg, waypoints, distances, loop, i);
             trafficActors.Add(lv);
             if (showDebugInfo)
                 Debug.Log($"AVBridge: traffic actor {i} spawned — profile={cfg.speedProfileType}, speed={cfg.speedMps:F1} m/s, " +
@@ -2882,16 +2886,21 @@ private float? lastCarT = null;
     private void PopulateTrafficActorState(VehicleState state)
     {
         int m = trafficActors.Count;
-        float[] r = new float[m], v = new float[m], v0 = new float[m], acc = new float[m], gap = new float[m], kind = new float[m];
+        float[] r = new float[m], v = new float[m], v0 = new float[m], acc = new float[m], gap = new float[m], kind = new float[m], station = new float[m];
         for (int i = 0; i < m; i++)
         {
             TrackWaypointFollower f = trafficActors[i] != null ? trafficActors[i].GetComponent<TrackWaypointFollower>() : null;
+            station[i] = -1f;
             if (f == null) { gap[i] = -1f; continue; }
+            float h1, h2, h3, off, s;
+            if (groundTruthReporter != null && groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(trafficActors[i].transform.position, trafficActors[i].transform.forward.normalized, out h1, out h2, out h3, out off, out s))
+                station[i] = s;
             r[i] = f.reactionIdm ? 1f : 0f; v[i] = f.CurrentSpeed; v0[i] = f.DesiredSpeed; acc[i] = f.reactionIdm ? f.IdmAccel : 0f;
             gap[i] = f.reactionIdm ? f.LeaderGapM : -1f; kind[i] = f.reactionIdm ? f.LeaderKind : 0f;
         }
         state.trafficActorReaction = r; state.trafficActorSpeedMps = v; state.trafficActorDesiredSpeedMps = v0;
         state.trafficActorIdmAccelMps2 = acc; state.trafficActorLeaderGapM = gap; state.trafficActorLeaderKind = kind;
+        state.trafficActorStationM = station;
     }
 
     private static float HeadingDegFromDirection(Vector3 dir)

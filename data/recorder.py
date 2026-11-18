@@ -541,7 +541,7 @@ class DataRecorder:
             dtype=np.float32
         )
         for _k in ("vehicle/lane_traffic_leader_gap_m", "vehicle/lane_traffic_leader_speed_mps", "vehicle/lane_traffic_follower_gap_m", "vehicle/lane_traffic_follower_speed_mps",
-                   "vehicle/traffic_actor_reaction", "vehicle/traffic_actor_speed_mps", "vehicle/traffic_actor_desired_speed_mps", "vehicle/traffic_actor_idm_accel_mps2", "vehicle/traffic_actor_leader_gap_m", "vehicle/traffic_actor_leader_kind"):
+                   "vehicle/traffic_actor_reaction", "vehicle/traffic_actor_speed_mps", "vehicle/traffic_actor_desired_speed_mps", "vehicle/traffic_actor_idm_accel_mps2", "vehicle/traffic_actor_leader_gap_m", "vehicle/traffic_actor_leader_kind", "vehicle/traffic_actor_station_m"):
             self.h5_file.create_dataset(_k, shape=(0, 4), maxshape=(None, 4), dtype=np.float32)   # Phase 4 (2026-11-14): the GT per-lane traffic table (4 lanes max, -1 = none)
         self.h5_file.create_dataset(
             "vehicle/wheel_rpm",
@@ -628,6 +628,9 @@ class DataRecorder:
         self.h5_file.create_dataset("vehicle/road_heading_centered_tangent", shape=(0,), maxshape=(None,), dtype=np.int8)
         self.h5_file.create_dataset("vehicle/path_curvature_horizontal_projection", shape=(0,), maxshape=(None,), dtype=np.int8)   # 2026-11-13 GT curvature arm
         self.h5_file.create_dataset("vehicle/course_delta_deg", shape=(0,), maxshape=(None,), dtype=np.float32)
+        for _k in ("vehicle/gt_station_projection_traffic", "vehicle/gt_station_projection_ego", "vehicle/traffic_vehicle_typed_visuals"):
+            self.h5_file.create_dataset(_k, shape=(0,), maxshape=(None,), dtype=np.int8)   # 2026-11-16 GT station arms + traffic visual arm (absent / 0 = legacy player)
+        self.h5_file.create_dataset("vehicle/gt_station_m", shape=(0,), maxshape=(None,), dtype=np.float32)
         self.h5_file.create_dataset("vehicle/body_slip_deg", shape=(0,), maxshape=(None,), dtype=np.float32)
         self.h5_file.create_dataset("vehicle/speed_clamp_cut_mps", shape=(0,), maxshape=(None,), dtype=np.float32)
         self.h5_file.create_dataset("vehicle/tyre_substeps", shape=(0,), maxshape=(None,), dtype=np.int8)
@@ -5490,6 +5493,7 @@ class DataRecorder:
         traffic_actor_idm_accel_mps2_list = []
         traffic_actor_leader_gap_m_list = []
         traffic_actor_leader_kind_list = []
+        traffic_actor_station_m_list = []
         wheel_rpm_list = []
         wheel_sprung_mass_list = []
         wheel_contact_normal_y_list = []
@@ -5515,6 +5519,10 @@ class DataRecorder:
         road_heading_centered_tangents = []
         path_curvature_horizontal_projections = []
         course_delta_degs = []
+        gt_station_projection_traffics = []
+        gt_station_projection_egos = []
+        traffic_vehicle_typed_visuals_list = []
+        gt_station_ms = []
         body_slip_degs = []
         speed_clamp_cuts = []
         tyre_substeps_list = []
@@ -5864,7 +5872,7 @@ class DataRecorder:
             )
             for _attr, _lst in (('gt_lane_leader_gap_m', lane_traffic_leader_gap_m_list), ('gt_lane_leader_speed_mps', lane_traffic_leader_speed_mps_list),
                                 ('gt_lane_follower_gap_m', lane_traffic_follower_gap_m_list), ('gt_lane_follower_speed_mps', lane_traffic_follower_speed_mps_list),
-                                ('traffic_actor_reaction', traffic_actor_reaction_list), ('traffic_actor_speed_mps', traffic_actor_speed_mps_list), ('traffic_actor_desired_speed_mps', traffic_actor_desired_speed_mps_list), ('traffic_actor_idm_accel_mps2', traffic_actor_idm_accel_mps2_list), ('traffic_actor_leader_gap_m', traffic_actor_leader_gap_m_list), ('traffic_actor_leader_kind', traffic_actor_leader_kind_list)):
+                                ('traffic_actor_reaction', traffic_actor_reaction_list), ('traffic_actor_speed_mps', traffic_actor_speed_mps_list), ('traffic_actor_desired_speed_mps', traffic_actor_desired_speed_mps_list), ('traffic_actor_idm_accel_mps2', traffic_actor_idm_accel_mps2_list), ('traffic_actor_leader_gap_m', traffic_actor_leader_gap_m_list), ('traffic_actor_leader_kind', traffic_actor_leader_kind_list), ('traffic_actor_station_m', traffic_actor_station_m_list)):
                 _v = getattr(vs, _attr, None)
                 _lst.append(np.array(_v, dtype=np.float32) if _v is not None else np.full(4, -1.0, dtype=np.float32))
             _w_rpm = getattr(vs, 'wheel_rpm', None)
@@ -5922,6 +5930,10 @@ class DataRecorder:
             road_heading_centered_tangents.append(int(getattr(vs, 'road_heading_centered_tangent', 0) or 0))
             path_curvature_horizontal_projections.append(int(getattr(vs, 'path_curvature_horizontal_projection', 0) or 0))
             _cd = getattr(vs, 'course_delta_deg', None); course_delta_degs.append(float(_cd) if _cd is not None else float('nan'))
+            gt_station_projection_traffics.append(int(getattr(vs, 'gt_station_projection_traffic', 0) or 0))
+            gt_station_projection_egos.append(int(getattr(vs, 'gt_station_projection_ego', 0) or 0))
+            traffic_vehicle_typed_visuals_list.append(int(getattr(vs, 'traffic_vehicle_typed_visuals', 0) or 0))
+            _gs = getattr(vs, 'gt_station_m', None); gt_station_ms.append(float(_gs) if _gs is not None else float('nan'))
             _bs = getattr(vs, 'body_slip_deg', None); body_slip_degs.append(float(_bs) if _bs is not None else float('nan'))
             speed_clamp_cuts.append(float(getattr(vs, 'speed_clamp_cut_mps', 0.0) or 0.0))
             tyre_substeps_list.append(int(getattr(vs, 'tyre_substeps', 0) or 0))
@@ -6644,7 +6656,7 @@ class DataRecorder:
             _WHEEL_4_KEYS = {
                 "wheel_sideways_slip", "wheel_forward_slip", "wheel_contact_force",
                 "wheel_rpm", "wheel_sprung_mass", "wheel_contact_normal_y",
-                "lane_traffic_leader_gap_m", "lane_traffic_leader_speed_mps", "lane_traffic_follower_gap_m", "lane_traffic_follower_speed_mps", "traffic_actor_reaction", "traffic_actor_speed_mps", "traffic_actor_desired_speed_mps", "traffic_actor_idm_accel_mps2", "traffic_actor_leader_gap_m", "traffic_actor_leader_kind",
+                "lane_traffic_leader_gap_m", "lane_traffic_leader_speed_mps", "lane_traffic_follower_gap_m", "lane_traffic_follower_speed_mps", "traffic_actor_reaction", "traffic_actor_speed_mps", "traffic_actor_desired_speed_mps", "traffic_actor_idm_accel_mps2", "traffic_actor_leader_gap_m", "traffic_actor_leader_kind", "traffic_actor_station_m",
             }
             for key in ["timestamps", "position", "rotation", "velocity",
                        "angular_velocity", "speed", "speed_limit", "speed_limit_preview",
@@ -6682,7 +6694,7 @@ class DataRecorder:
                        "pitch_rad", "roll_rad", "road_grade",
                        "wheel_sideways_slip", "wheel_forward_slip", "wheel_contact_force",
                        "wheel_rpm", "wheel_sprung_mass", "wheel_contact_normal_y",
-                       "lane_traffic_leader_gap_m", "lane_traffic_leader_speed_mps", "lane_traffic_follower_gap_m", "lane_traffic_follower_speed_mps", "traffic_actor_reaction", "traffic_actor_speed_mps", "traffic_actor_desired_speed_mps", "traffic_actor_idm_accel_mps2", "traffic_actor_leader_gap_m", "traffic_actor_leader_kind",
+                       "lane_traffic_leader_gap_m", "lane_traffic_leader_speed_mps", "lane_traffic_follower_gap_m", "lane_traffic_follower_speed_mps", "traffic_actor_reaction", "traffic_actor_speed_mps", "traffic_actor_desired_speed_mps", "traffic_actor_idm_accel_mps2", "traffic_actor_leader_gap_m", "traffic_actor_leader_kind", "traffic_actor_station_m",
                        "wheel_steer_angle_actual",
                        "chassis_ground_min_clearance_m",
                        "chassis_ground_effective_min_clearance_m",
@@ -6695,7 +6707,7 @@ class DataRecorder:
                       "steering_angle", "steering_angle_actual", "max_steer_angle_deg_at_speed",
                       "steering_input", "desired_steer_angle",
                        "motor_torque", "brake_torque", "brake_accel_applied_mps2", "throttle_effective",
-                       "speed_clamp_active", "road_heading_centered_tangent", "path_curvature_horizontal_projection", "course_delta_deg", "body_slip_deg", "speed_clamp_cut_mps", "tyre_substeps", "camera_8m_screen_y",
+                       "speed_clamp_active", "road_heading_centered_tangent", "path_curvature_horizontal_projection", "gt_station_projection_traffic", "gt_station_projection_ego", "traffic_vehicle_typed_visuals", "gt_station_m", "course_delta_deg", "body_slip_deg", "speed_clamp_cut_mps", "tyre_substeps", "camera_8m_screen_y",
                        "camera_lookahead_screen_y", "ground_truth_lookahead_distance",
                        "right_lane_fiducials_point_count", "right_lane_fiducials_horizon_meters",
                        "right_lane_fiducials_spacing_meters", "right_lane_fiducials_enabled",
@@ -6849,6 +6861,7 @@ class DataRecorder:
             self.h5_file["vehicle/traffic_actor_idm_accel_mps2"][current_size:] = np.array(traffic_actor_idm_accel_mps2_list, dtype=np.float32)
             self.h5_file["vehicle/traffic_actor_leader_gap_m"][current_size:] = np.array(traffic_actor_leader_gap_m_list, dtype=np.float32)
             self.h5_file["vehicle/traffic_actor_leader_kind"][current_size:] = np.array(traffic_actor_leader_kind_list, dtype=np.float32)
+            self.h5_file["vehicle/traffic_actor_station_m"][current_size:] = np.array(traffic_actor_station_m_list, dtype=np.float32)
             self.h5_file["vehicle/wheel_rpm"][current_size:] = np.array(
                 wheel_rpm_list, dtype=np.float32
             )
@@ -6898,6 +6911,10 @@ class DataRecorder:
             self.h5_file["vehicle/road_heading_centered_tangent"][current_size:] = road_heading_centered_tangents
             self.h5_file["vehicle/path_curvature_horizontal_projection"][current_size:] = path_curvature_horizontal_projections
             self.h5_file["vehicle/course_delta_deg"][current_size:] = course_delta_degs
+            self.h5_file["vehicle/gt_station_projection_traffic"][current_size:] = gt_station_projection_traffics
+            self.h5_file["vehicle/gt_station_projection_ego"][current_size:] = gt_station_projection_egos
+            self.h5_file["vehicle/traffic_vehicle_typed_visuals"][current_size:] = traffic_vehicle_typed_visuals_list
+            self.h5_file["vehicle/gt_station_m"][current_size:] = gt_station_ms
             self.h5_file["vehicle/body_slip_deg"][current_size:] = body_slip_degs
             self.h5_file["vehicle/speed_clamp_cut_mps"][current_size:] = speed_clamp_cuts
             self.h5_file["vehicle/tyre_substeps"][current_size:] = tyre_substeps_list

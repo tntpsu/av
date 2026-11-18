@@ -85,7 +85,7 @@ public static class TrackBuilder
             Debug.Log($"TrackBuilder: Speed limits min={minSpeed:F2} max={maxSpeed:F2} (m/s)");
         }
 
-        return new TrackPath(points, distances, speedLimits, grades);
+        return new TrackPath(points, distances, speedLimits, grades) { SampleSpacing = spacing };
     }
 
     private static TrackPath BuildOval(TrackConfig config, Vector3 offset, float spacing)
@@ -133,7 +133,7 @@ public static class TrackBuilder
             Debug.Log($"TrackBuilder: Speed limits min={minSpeed:F2} max={maxSpeed:F2} (m/s)");
         }
 
-        return new TrackPath(points, distances, speedLimits, grades);
+        return new TrackPath(points, distances, speedLimits, grades) { SampleSpacing = spacing };
     }
 
     private static Vector3 GetOvalPoint(TrackConfig config, float t)

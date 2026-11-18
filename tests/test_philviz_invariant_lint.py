@@ -1054,6 +1054,139 @@ class TestLaneTrafficVsRadar:
             assert il.check_lane_traffic_vs_radar(f)["severity"] == "SKIP"
 
 
+# ── T-TRAFFIC-STATION-QUANTISED-1M (2026-11-16): the GT station arm agrees with the data ─────────────────────────────────────────────────────────────
+def _write_station_recording(path: Path, *, traffic_quantised: bool, ego_quantised: bool, traffic_arm=None, ego_arm=None, traffic: bool = True,
+                             arc: bool = True, odometer_bias_m=None, corrected: bool = False, n: int = 900) -> None:
+    """Ego at 12 m/s on an R100 left arc (asleep cadence, 36 / 70 ms) closing on a 10 m/s leader in lane 0. `*_quantised` snaps that end's station to the
+    1 m vertices the way the legacy nearest-vertex lookup does; `*_arm` writes the arm field (None = a pre-rebuild player: field absent)."""
+    t = 10.0 + np.concatenate([[0.0], np.cumsum(np.resize([0.036, 0.070], n - 1))])
+    ego_true, lead_true = 20.3 + 12.0 * (t - t[0]), 141.71 + 10.0 * (t - t[0])
+    snap = lambda s: np.round(s)  # noqa: E731
+    gap = (snap(lead_true) - snap(ego_true)) if traffic_quantised else (lead_true - ego_true)
+    ego_station = snap(ego_true) if ego_quantised else ego_true
+    kappa = np.full(n, 0.01 if arc else 0.0)
+    none = np.full(n, -1.0)
+    with h5py.File(path, "w") as f:
+        f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": "synthetic_station"}})
+        f.create_dataset("vehicle/unity_time", data=t)
+        f.create_dataset("vehicle/speed", data=np.full(n, 12.0, dtype=np.float32))
+        f.create_dataset("ground_truth/path_curvature", data=kappa)
+        f.create_dataset("vehicle/road_heading_deg", data=np.mod(-np.degrees(ego_station * kappa), 360.0))
+        f.create_dataset("vehicle/gt_station_m", data=ego_station.astype(np.float32))
+        if traffic:
+            f.create_dataset("vehicle/lane_traffic_leader_gap_m", data=np.stack([gap, none], axis=1).astype(np.float32))
+            f.create_dataset("vehicle/lane_traffic_leader_speed_mps", data=np.stack([np.full(n, 10.0), none], axis=1).astype(np.float32))
+            f.create_dataset("vehicle/lane_traffic_follower_gap_m", data=np.stack([none, none], axis=1).astype(np.float32))
+            f.create_dataset("vehicle/lane_traffic_follower_speed_mps", data=np.stack([none, none], axis=1).astype(np.float32))
+        for key, arm in (("vehicle/gt_station_projection_traffic", traffic_arm), ("vehicle/gt_station_projection_ego", ego_arm)):
+            if arm is not None:
+                f.create_dataset(key, data=np.full(n, arm, dtype=np.int8))
+        if odometer_bias_m is not None:
+            f.create_dataset("control/velocity_profile_station_m", data=ego_true + odometer_bias_m)
+            f.create_dataset("control/curvature_map_abs", data=np.abs(kappa))
+            if corrected:
+                f.create_dataset("control/map_odometer_correction_m", data=np.full(n, -0.3))
+
+
+class TestGtStationQuantisation:
+    FID = "gt_station_quantisation"
+
+    def _check(self, tmp_path: Path, **kw) -> dict:
+        p = tmp_path / "station.h5"
+        _write_station_recording(p, **kw)
+        with h5py.File(p, "r") as f:
+            return il.check_gt_station_quantisation(f)
+
+    def test_registered(self):
+        assert il.check_gt_station_quantisation in il.CHECKS
+
+    def test_legacy_player_passes_and_is_labelled(self, tmp_path: Path):
+        f = self._check(tmp_path, traffic_quantised=True, ego_quantised=True)
+        assert f["severity"] == "PASS", f["detail"]
+        assert "absent (legacy player)" in f["detail"] and "never tune IDM / MOBIL" in f["detail"]
+        assert f["value"]["traffic"]["state"] == "quantised" and f["value"]["ego"]["state"] == "quantised"
+        assert f["value"]["traffic"]["residual_over_spacing"] == pytest.approx(1.0 / np.sqrt(6.0), rel=0.15)
+
+    def test_stage_1_recording_passes(self, tmp_path: Path):
+        f = self._check(tmp_path, traffic_quantised=False, ego_quantised=True, traffic_arm=1, ego_arm=0)
+        assert f["severity"] == "PASS", f["detail"]
+        assert f["value"]["traffic"]["state"] == "continuous" and f["value"]["ego"]["state"] == "quantised"
+
+    def test_both_arms_on_and_continuous_passes(self, tmp_path: Path):
+        f = self._check(tmp_path, traffic_quantised=False, ego_quantised=False, traffic_arm=1, ego_arm=1)
+        assert f["severity"] == "PASS", f["detail"]
+        assert f["value"]["ego"]["heading_hold_frac"] < 0.01 and f["value"]["ego"]["station_hold_frac"] < 0.01
+
+    def test_traffic_arm_on_with_a_staircase_fails_and_names_the_writer(self, tmp_path: Path):
+        f = self._check(tmp_path, traffic_quantised=True, ego_quantised=True, traffic_arm=1, ego_arm=0)
+        assert f["severity"] == "FAIL", f["detail"]
+        assert "TryGetRoadFrameMetricsAtWorldPosition" in f["detail"]
+
+    def test_ego_arm_on_with_a_staircase_fails_and_names_the_writer(self, tmp_path: Path):
+        f = self._check(tmp_path, traffic_quantised=False, ego_quantised=True, traffic_arm=1, ego_arm=1)
+        assert f["severity"] == "FAIL", f["detail"]
+        assert "GetRoadFrameMetrics" in f["detail"]
+
+    def test_continuous_data_under_a_legacy_label_warns(self, tmp_path: Path):
+        f = self._check(tmp_path, traffic_quantised=False, ego_quantised=True, traffic_arm=0, ego_arm=0)
+        assert f["severity"] == "WARN", f["detail"]
+        assert "not reaching the recording" in f["detail"]
+
+    def test_ego_station_alone_decides_on_a_straight(self, tmp_path: Path):
+        f = self._check(tmp_path, traffic_quantised=True, ego_quantised=True, traffic=False, arc=False, ego_arm=1)
+        assert f["severity"] == "FAIL", f["detail"]
+        assert "heading_hold_frac" not in f["value"]["ego"] and f["value"]["ego"]["station_hold_frac"] > 0.15
+
+    def test_skips_without_traffic_arc_or_station(self, tmp_path: Path):
+        p = tmp_path / "bare.h5"
+        _write_station_recording(p, traffic_quantised=True, ego_quantised=True, traffic=False, arc=False)
+        with h5py.File(p, "a") as f:
+            del f["vehicle/gt_station_m"]
+        with h5py.File(p, "r") as f:
+            assert il.check_gt_station_quantisation(f)["severity"] == "SKIP"
+
+    def test_real_stage_1_smoke_recording(self):
+        p = REPO_ROOT / "data" / "recordings" / "recording_20261116_165736.h5"
+        if not p.exists():
+            pytest.skip("stage 1 smoke recording pruned")
+        with h5py.File(p, "r") as f:
+            r = il.check_gt_station_quantisation(f)
+        assert r["severity"] == "PASS" and r["value"]["traffic"]["arm"] == 1 and r["value"]["traffic"]["state"] == "continuous", r["detail"]
+
+
+class TestMapOdometerDirectReading:
+    """Where the map has no κ step to locate (sweeping / highway), the recorded GT station gives the odometer contract a reading instead of a SKIP."""
+
+    def _check(self, tmp_path: Path, **kw) -> dict:
+        p = tmp_path / "odo.h5"
+        _write_station_recording(p, traffic_quantised=True, traffic=False, **kw)
+        with h5py.File(p, "r") as f:
+            return il.check_map_odometer_vs_gt(f)
+
+    def test_aligned_odometer_passes_on_a_nearest_vertex_station(self, tmp_path: Path):
+        f = self._check(tmp_path, ego_quantised=True, odometer_bias_m=0.2)
+        assert f["severity"] == "PASS", f["detail"]
+        assert f["value"]["direct"]["reference_quantisation_m"] == 0.5 and "no κ step to locate" in f["detail"]
+
+    def test_the_vertex_allowance_goes_with_the_ego_arm(self, tmp_path: Path):
+        # 1.2 m is inside 1.0 + 0.5 against a nearest-vertex station and outside 1.0 against a projected one
+        assert self._check(tmp_path, ego_quantised=True, odometer_bias_m=0.9)["severity"] == "PASS"
+        f = self._check(tmp_path, ego_quantised=False, ego_arm=1, odometer_bias_m=1.2)
+        assert f["severity"] == "WARN" and f["value"]["direct"]["reference_quantisation_m"] == 0.0, f["detail"]
+
+    def test_a_leading_odometer_fails_only_on_the_corrected_arm(self, tmp_path: Path):
+        assert self._check(tmp_path, ego_quantised=True, odometer_bias_m=4.0)["severity"] == "WARN"
+        assert self._check(tmp_path, ego_quantised=True, odometer_bias_m=4.0, corrected=True)["severity"] == "FAIL"
+
+    def test_skips_without_the_station_field(self, tmp_path: Path):
+        p = tmp_path / "old.h5"
+        _write_station_recording(p, traffic_quantised=True, ego_quantised=True, traffic=False, odometer_bias_m=0.2)
+        with h5py.File(p, "a") as f:
+            del f["vehicle/gt_station_m"]
+        with h5py.File(p, "r") as f:
+            assert il.check_map_odometer_vs_gt(f)["severity"] == "SKIP"
+
+
 def _write_perception_recording(path: Path, *, centre_offset: float = 0.0, half_width: float = 1.8, lanes: int = 2, grade_scale: float = 0.0,
                                 n: int = 600, straight: bool = True) -> None:
     grade = np.where(np.arange(n) > n // 3, 0.05, 0.0)

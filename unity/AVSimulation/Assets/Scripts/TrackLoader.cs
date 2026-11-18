@@ -402,6 +402,9 @@ public static class TrackLoader
             case "accel_delay_s":   // Phase 4: accel_on_ego_commit profile
                 if (TryParseFloat(value, out float adl)) lv.accelDelayS = adl;
                 break;
+            case "vehicle_type":
+                lv.vehicleType = value.Trim().Trim('"').ToLowerInvariant();
+                break;
             case "reaction":        // T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): scripted | idm
                 lv.reaction = value.Trim().Trim('"').ToLowerInvariant();
                 break;
