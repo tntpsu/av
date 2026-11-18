@@ -20,6 +20,7 @@ Usage (tests):
 from __future__ import annotations
 
 import math
+from collections import defaultdict
 from typing import NamedTuple, Optional
 
 
@@ -153,15 +154,39 @@ def find_geometry_violations(
         List of GeometryViolation; empty means geometry is valid.
     """
     n = len(pts)
-    violations: list[GeometryViolation] = []
 
     # ── 1. Centerline self-intersection ──────────────────────────────────────
-    # Skip segment i+1 (shares an endpoint with segment i).
-    # O(n²) but n ~ track_length / 0.5 ≈ a few hundred — fast for any real track.
+    # Skip segment i+1 (shares an endpoint with segment i). On a path that closes
+    # (Unity's TrackPath.IsClosed test) the last segment ends where the first
+    # begins — the same shared endpoint, across the seam.
+    closed = n > 3 and math.hypot(pts[0][0] - pts[-1][0], pts[0][1] - pts[-1][1]) < 0.5 * spacing_m
+    # Candidate pairs come from a uniform grid: two segments that cross share the
+    # cell holding the crossing point, and that cell lies inside both bounding
+    # boxes. All-pairs was O(n²) — 31 s on a 7 km track (n ≈ 14,000).
+    cell = max(4.0 * spacing_m, 1e-6)
+    seg_cells: dict[tuple[int, int], list[int]] = defaultdict(list)
+    boxes: list[tuple[int, int, int, int]] = []
     for i in range(n - 1):
-        for j in range(i + 2, n - 1):
+        (x1, y1), (x2, y2) = pts[i], pts[i + 1]
+        box = (math.floor(min(x1, x2) / cell), math.floor(max(x1, x2) / cell),
+               math.floor(min(y1, y2) / cell), math.floor(max(y1, y2) / cell))
+        boxes.append(box)
+        for cx in range(box[0], box[1] + 1):
+            for cy in range(box[2], box[3] + 1):
+                seg_cells[(cx, cy)].append(i)
+
+    for i in range(n - 1):
+        box = boxes[i]
+        candidates: set[int] = set()
+        for cx in range(box[0], box[1] + 1):
+            for cy in range(box[2], box[3] + 1):
+                candidates.update(j for j in seg_cells[(cx, cy)] if j >= i + 2)
+        if closed and i == 0:
+            candidates.discard(n - 2)
+        for j in sorted(candidates):
             if _segments_cross(pts[i], pts[i + 1], pts[j], pts[j + 1]):
-                violations.append(GeometryViolation(
+                # Report first crossing only — subsequent ones are usually downstream artefacts.
+                return [GeometryViolation(
                     kind="self_intersection",
                     s1_m=i * spacing_m,
                     s2_m=j * spacing_m,
@@ -169,9 +194,7 @@ def find_geometry_violations(
                         f"centerline crosses itself: segment at s≈{i * spacing_m:.1f}m "
                         f"intersects segment at s≈{j * spacing_m:.1f}m"
                     ),
-                ))
-                # Report first crossing only — subsequent ones are usually downstream artefacts.
-                return violations
+                )]
 
     # ── 2. Road-clearance violation ───────────────────────────────────────────
     # Two non-adjacent centerline sections within road_width of each other means
@@ -183,10 +206,25 @@ def find_geometry_violations(
     #
     # For loop tracks the last sample rejoins the first — skip wrap-around pairs
     # within skip points of the closure seam to avoid false positives there.
+    #
+    # Points closer than road_width sit in the same or a neighbouring grid cell
+    # of that size.
     skip = max(10, round(road_width_m * 4.0 / spacing_m))
+    width_cell = max(road_width_m, 1e-6)
+    pt_cells: dict[tuple[int, int], list[int]] = defaultdict(list)
+    keys: list[tuple[int, int]] = []
+    for i, (x, y) in enumerate(pts):
+        key = (math.floor(x / width_cell), math.floor(y / width_cell))
+        keys.append(key)
+        pt_cells[key].append(i)
 
     for i in range(n):
-        for j in range(i + skip, n):
+        kx, ky = keys[i]
+        near: list[int] = []
+        for cx in (kx - 1, kx, kx + 1):
+            for cy in (ky - 1, ky, ky + 1):
+                near.extend(j for j in pt_cells.get((cx, cy), ()) if j >= i + skip)
+        for j in sorted(near):
             # For loop tracks: also treat j close to the end as "adjacent" to i
             # close to the start (circular distance ≤ skip).
             if is_loop and (n - j) + i < skip:
@@ -194,7 +232,7 @@ def find_geometry_violations(
             dx = pts[i][0] - pts[j][0]
             dy = pts[i][1] - pts[j][1]
             if math.hypot(dx, dy) < road_width_m:
-                violations.append(GeometryViolation(
+                return [GeometryViolation(  # First violation is enough; stop early.
                     kind="road_clearance",
                     s1_m=i * spacing_m,
                     s2_m=j * spacing_m,
@@ -203,10 +241,9 @@ def find_geometry_violations(
                         f"s≈{j * spacing_m:.1f}m are within road_width={road_width_m:.1f}m "
                         "— road edges will overlap in Unity"
                     ),
-                ))
-                return violations  # First violation is enough; stop early.
+                )]
 
-    return violations
+    return []
 
 
 # ── Top-level validator (used by orchestrator + tests) ────────────────────────
