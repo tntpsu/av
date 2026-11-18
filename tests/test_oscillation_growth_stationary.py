@@ -27,6 +27,7 @@ from tools.scoring_registry import (
     OSCILLATION_GROWTH_WINDOWS,
     OSCILLATION_STATIONARY_ACCEL_MPS2,
     OSCILLATION_STATIONARY_DKAPPA,
+    OSCILLATION_STATIONARY_KAPPA_SIGN,
     OSCILLATION_STATIONARY_SETTLE_S,
 )
 
@@ -55,6 +56,7 @@ def test_registry_defaults_are_the_measured_constants():
     assert OSCILLATION_STATIONARY_DKAPPA == 0.001
     assert OSCILLATION_GROWTH_MIN_WINDOWS == 5
     assert OSCILLATION_GROWTH_MONOTONE_RHO_MIN == 0.7
+    assert OSCILLATION_STATIONARY_KAPPA_SIGN == "signed"     # kill-switch: "abs"
 
 
 def test_growing_sine_at_constant_speed_trips():
@@ -279,3 +281,84 @@ def test_lane_change_manoeuvre_frames_are_not_a_stationary_operating_point(monke
     assert r_old["oscillation_stationary_windows_count"] > centres_new
     r_none = oscillation_envelope_growth(e, t, None, np.zeros_like(t))
     assert r_none["oscillation_stationary_windows_count"] == r_old["oscillation_stationary_windows_count"]      # identity without a mask / with the switch off
+
+
+# ── T-METRIC-OSC-GROWTH-KAPPA-SIGN (2026-11-17): a +R → −R reversal is a change of operating point ───────────────
+
+
+def _s_reversal(a0: float, t_rev: float, a1: float):
+    """|κ| 0.025 from a0 to a1 with the sign flipping at t_rev (s_loop's +R40 → −R40), straights either side."""
+    t = _t(60.0)
+    kabs = np.where((t >= a0) & (t < a1), 0.025, 0.0)
+    return t, kabs, np.where(t < t_rev, 1.0, -1.0) * kabs
+
+
+def test_same_radius_reversal_transient_is_not_growth(monkeypatch):
+    """A quiet first arc, then the reversal's entry transient decaying on the second: on |κ| the two arcs are one stretch and the step
+    between them reads as a rising envelope (20261117_103735: ρ 0.70, −15 Control). Signed, no stretch crosses the reversal."""
+    t, kabs, gt = _s_reversal(20.0, 30.0, 37.0)
+    e = np.where((t >= 20.0) & (t < 30.0), 0.004 * np.sin(2 * np.pi * 0.5 * t), 0.0)
+    post = (t >= 30.0) & (t < 37.0)
+    e[post] = 0.09 * np.exp(-(t[post] - 30.0) / 25.0) * np.sin(2 * np.pi * 0.35 * (t[post] - 30.0))
+    v = np.full(t.size, 6.8)
+    r = oscillation_envelope_growth(e, t, kabs, v, gt_path_curvature=gt)
+    assert r["oscillation_stationary_kappa_sign"] == "signed"
+    assert not any(st["t0_s"] < 30.0 < st["t1_s"] for st in r["oscillation_stretches"])
+    assert r["oscillation_rms_growth_slope_mps"] == 0.0 and r["oscillation_amplitude_runaway"] is False
+    assert all(st["kappa"] >= 0.0 for st in r["oscillation_stretches"])          # the table keeps |κ|
+    monkeypatch.setattr(dsc, "OSCILLATION_STATIONARY_KAPPA_SIGN", "abs")
+    r_old = oscillation_envelope_growth(e, t, kabs, v, gt_path_curvature=gt)
+    assert r_old["oscillation_stationary_kappa_sign"] == "abs"
+    spanning = [st for st in r_old["oscillation_stretches"] if st["t0_s"] < 30.0 < st["t1_s"]]
+    assert len(spanning) == 1 and spanning[0]["growing"] is True
+    assert r_old["oscillation_rms_growth_slope_mps"] > OSCILLATION_AMPLITUDE_GROWTH_THRESHOLD_MPS
+
+
+def test_limit_cycle_on_one_arc_of_an_s_still_trips(monkeypatch):
+    """The other direction: a growing oscillation on the first arc and a quiet second arc. On |κ| the pooled stretch is non-monotone
+    and the limit cycle is missed; signed, the first arc is its own operating point and trips."""
+    t, kabs, gt = _s_reversal(5.0, 35.0, 55.0)
+    e = np.where((t >= 5.0) & (t < 35.0), (0.01 + 0.003 * (t - 5.0)) * np.sin(2 * np.pi * 0.5 * t), 0.0)
+    v = np.full(t.size, 6.8)
+    r = oscillation_envelope_growth(e, t, kabs, v, gt_path_curvature=gt)
+    first = [st for st in r["oscillation_stretches"] if st["kappa"] > 0 and st["t1_s"] < 35.0]
+    assert len(first) == 1 and first[0]["growing"] is True
+    assert r["oscillation_amplitude_runaway"] is True
+    assert r["oscillation_rms_growth_slope_mps"] == pytest.approx(0.003 / np.sqrt(2), rel=0.15)
+    monkeypatch.setattr(dsc, "OSCILLATION_STATIONARY_KAPPA_SIGN", "abs")
+    r_old = oscillation_envelope_growth(e, t, kabs, v, gt_path_curvature=gt)
+    assert not any(st["growing"] for st in r_old["oscillation_stretches"])
+
+
+def test_unsigned_or_missing_gt_curvature_is_the_legacy_test():
+    """A GT curvature with no negative sample (an unsigned field, a one-way loop) or no GT field: the legacy windows, bit for bit."""
+    t, kabs, gt = _s_reversal(5.0, 35.0, 55.0)
+    e = 0.02 * np.sin(2 * np.pi * 0.5 * t)
+    v = np.full(t.size, 6.8)
+    r_unsigned = oscillation_envelope_growth(e, t, kabs, v, gt_path_curvature=np.abs(gt))
+    r_none = oscillation_envelope_growth(e, t, kabs, v)
+    assert r_unsigned["oscillation_stationary_kappa_sign"] == r_none["oscillation_stationary_kappa_sign"] == "abs"
+    assert r_unsigned["oscillation_stretches"] == r_none["oscillation_stretches"]
+
+
+S_LOOP_REVERSAL_RUNS = ("recording_20261117_103735.h5", "recording_20261117_103353.h5", "recording_20261116_030341.h5", "recording_20261113_194944.h5")
+
+
+@pytest.mark.parametrize("name", S_LOOP_REVERSAL_RUNS)
+def test_s_loop_reversal_is_not_one_stretch(name: str, monkeypatch):
+    """Real tier: the four s_loop runs whose +R40 → −R40 stretch read ρ 0.66–0.70 on |κ|. Signed, no stretch holds both signs of GT κ."""
+    path = RECORDINGS / name
+    if not path.is_file():
+        pytest.skip(f"{name} not on disk")
+    s = analyze_recording_summary(path, analyze_to_failure=False)
+    cs = s["control_smoothness"]
+    assert cs["oscillation_stationary_kappa_sign"] == "signed"
+    assert _growth_penalty(s) == 0.0
+    with h5py.File(path, "r") as f:
+        gk = np.asarray(f["ground_truth/path_curvature"][:], dtype=float)
+    for st in cs["oscillation_stretches"]:
+        seg = gk[int(st["frame_start"]):int(st["frame_end"]) + 1]
+        assert not (np.any(seg > 1e-3) and np.any(seg < -1e-3)), st
+    if name == "recording_20261117_103735.h5":
+        monkeypatch.setattr(dsc, "OSCILLATION_STATIONARY_KAPPA_SIGN", "abs")
+        assert _growth_penalty(analyze_recording_summary(path, analyze_to_failure=False)) == pytest.approx(15.0, abs=0.1)

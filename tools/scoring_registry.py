@@ -400,6 +400,11 @@ OSCILLATION_GROWTH_WINDOWS: str = "stationary"
 OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES: bool = True   # 2026-11-14 (T-METRIC-OSC-GROWTH-LANE-CHANGE-WINDOW): the stationary windows exclude lane-change manoeuvre frames
                                                      # (lane_change_analysis.window_mask ± the settle margin) — an abort swing inside a κ-0 straight read as a GROWING envelope
                                                      # (L3 −0.7 / −3.0 Control on every run). False = legacy. Identity on every recording without a lane change.
+OSCILLATION_STATIONARY_KAPPA_SIGN: str = "signed"   # "signed" | "abs" — 2026-11-17 (T-METRIC-OSC-GROWTH-KAPPA-SIGN): the stationarity test reads the SIGNED curvature
+                                                     # (curvature_map_abs × sign of ground_truth/path_curvature). On |κ| an S reversal at equal radius (s_loop +R40 → −R40) is
+                                                     # "one operating point", and its reversal transient read as a rising envelope: ρ 0.66–0.69 on every 0.10 g run, 0.70 → −15
+                                                     # Control on 20261117_103735. "abs" = legacy; identity when the GT field has no negative sample. The sign inherits that field's
+                                                     # frame: a legacy-player grade artefact on an arc reads as a reversal and can only REMOVE windows (none on the hill goldens).
 OSCILLATION_STATIONARY_SETTLE_S: float = 3.0        # s   — margin either side of a window with no change of operating point
                                                     #       (hill 132650's arc-exit decay still sat inside 2 s)
 OSCILLATION_STATIONARY_ACCEL_MPS2: float = 0.25     # m/s² — |dv/dt| over window ± margin; the launch ramp ends ≈ 11.7 m/s

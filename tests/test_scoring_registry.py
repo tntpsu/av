@@ -493,6 +493,13 @@ def test_oscillation_growth_constants_t_metric_osc_growth_end_window():
     assert reg.OSCILLATION_GROWTH_MONOTONE_RHO_MIN == 0.7
 
 
+def test_oscillation_stationary_kappa_sign_t_metric_osc_growth_kappa_sign():
+    """The oscillation-growth stationarity test reads the SIGNED curvature (T-METRIC-OSC-GROWTH-KAPPA-SIGN, 2026-11-17) — on |κ| s_loop's
+    +R40 → −R40 reversal was one operating point and its transient a rising envelope (ρ 0.66–0.70 on four runs, −15 on one)."""
+    import scoring_registry as reg
+    assert reg.OSCILLATION_STATIONARY_KAPPA_SIGN == "signed"     # kill-switch: "abs"
+
+
 def test_perception_stability_reference_t_metric_perception_stability_frame():
     """Perception stability is the variance of (perception − GT lane lines), not of the vehicle-frame lookahead coordinate
     (T-METRIC-PERCEPTION-STABILITY-FRAME, 2026-11-17) — the GT lines themselves scored −6.0 on hairpin_15 under the legacy term."""

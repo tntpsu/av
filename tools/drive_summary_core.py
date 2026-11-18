@@ -85,6 +85,7 @@ from scoring_registry import (
     OSCILLATION_AMPLITUDE_GROWTH_MAX_PENALTY,
     OSCILLATION_GROWTH_WINDOWS,
     OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES,
+    OSCILLATION_STATIONARY_KAPPA_SIGN,
     OSCILLATION_STATIONARY_SETTLE_S,
     OSCILLATION_STATIONARY_ACCEL_MPS2,
     OSCILLATION_STATIONARY_DKAPPA,
@@ -5731,7 +5732,9 @@ def oscillation_envelope_growth(
 
     mode "stationary": a 2-s window counts only when it sits on ONE operating point — curvature_map_abs varies by
     less than ``dkappa`` and the speed trend by less than ``accel_thr`` over [start − settle, start + window + settle]
-    (clipped to the run; run edges are not arcs). The window envelope is the RMS of the DEMEANED window (the
+    (clipped to the run; run edges are not arcs). The curvature is SIGNED by ``gt_path_curvature`` when the recording
+    carries a signed one (OSCILLATION_STATIONARY_KAPPA_SIGN, 2026-11-17): a +R → −R reversal is a change of operating
+    point that |κ| cannot see. The window envelope is the RMS of the DEMEANED window (the
     oscillatory component — an arc's tracking bias is not an amplitude). Windows group into stretches of consecutive
     centres; a stretch of >= ``min_windows`` whose envelope rises monotonically (Spearman rho >= ``rho_min``) with a
     positive slope is GROWING; the scored slope is the pooled fixed-effects fit over the growing stretches (each
@@ -5746,6 +5749,7 @@ def oscillation_envelope_growth(
         mode = OSCILLATION_GROWTH_WINDOWS  # read at call time so a test (or the kill-switch) can flip the module global
     out: Dict = {
         "oscillation_growth_windows": mode,
+        "oscillation_stationary_kappa_sign": "abs",
         "oscillation_zero_crossing_rate_hz": 0.0,
         "oscillation_rms_growth_slope_mps": 0.0,
         "oscillation_rms_window_start_m": 0.0,
@@ -5830,6 +5834,11 @@ def oscillation_envelope_growth(
     spd = np.asarray(speed[:n], dtype=float) if speed is not None else None
     if len(kap) != n:
         kap = np.zeros(n)
+    if OSCILLATION_STATIONARY_KAPPA_SIGN == "signed" and gt_path_curvature is not None:
+        _gk = np.asarray(gt_path_curvature[:n], dtype=float)
+        if len(_gk) == n and bool(np.any(_gk[np.isfinite(_gk)] < -1e-4)):
+            kap = kap * np.where(np.isfinite(_gk) & (_gk < -1e-4), -1.0, 1.0)
+            out["oscillation_stationary_kappa_sign"] = "signed"
     if spd is not None and len(spd) != n:
         spd = None
     finite_mask &= np.isfinite(kap)
@@ -5869,7 +5878,7 @@ def oscillation_envelope_growth(
             centres.append(start_t + window_s * 0.5)
             env.append(float(np.sqrt(np.mean(xm ** 2))))
             zc_rates.append(int(np.sum((sg[1:] * sg[:-1]) < 0)) / dur)
-            kap_med.append(float(np.median(kap[m])))
+            kap_med.append(float(np.median(np.abs(kap[m]))))
             spd_mean.append(float(np.mean(spd[m])) if spd is not None else float("nan"))
             idx = np.where(m)[0]; first_idx.append(int(idx[0])); last_idx.append(int(idx[-1]))
         start_t += step_s
@@ -11926,6 +11935,7 @@ def analyze_recording_summary(
             "oscillation_curve_suppressed": bool(oscillation_curve_suppressed),
             "oscillation_curve_fraction": safe_float(curve_fraction),
             "oscillation_growth_windows": _osc["oscillation_growth_windows"],
+            "oscillation_stationary_kappa_sign": _osc["oscillation_stationary_kappa_sign"],
             "oscillation_stationary_windows_count": int(_osc["oscillation_stationary_windows_count"]),
             "oscillation_growth_measurable": bool(_osc["oscillation_growth_measurable"]),
             "oscillation_stretches": _osc["oscillation_stretches"],

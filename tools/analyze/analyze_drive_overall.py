@@ -1405,6 +1405,7 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
         _stretches = control_smoothness.get('oscillation_stretches') or []
         print(
             "   Oscillation Growth windows: stationary operating point (demeaned at-car envelope; "
+            f"{control_smoothness.get('oscillation_stationary_kappa_sign', 'abs')} κ; "
             f"{control_smoothness.get('oscillation_stationary_windows_count', 0)} windows, {len(_stretches)} stretches"
             f"{'' if control_smoothness.get('oscillation_growth_measurable') else ' — NOT MEASURABLE: no stretch of >= 5 windows'})"
         )

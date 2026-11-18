@@ -362,6 +362,13 @@ def test_signal_integrity_rate_limit_source_is_a_resolved_switch_on_the_goldens(
     assert checked >= 1
 
 
+def test_oscillation_stationary_kappa_sign_is_a_resolved_switch():
+    """2026-11-17: PhilViz's oscillation_growth() calls the scorer's function with the same GT curvature, so its stretches split at a
+    same-radius reversal exactly where the scorer's do; the switch is on /scoring-frames."""
+    import scoring_registry as reg
+    assert sf.registry_switches()["oscillation_stationary_kappa_sign"] == reg.OSCILLATION_STATIONARY_KAPPA_SIGN == "signed"
+
+
 def test_perception_stability_reference_is_a_resolved_switch():
     """2026-11-17: the Perception stability reference is routed through scoring_frames like every other scorer frame switch — PhilViz shows
     the scorer's `perception_stability_score`, so the label on /scoring-frames is what says which frame that number is in."""
