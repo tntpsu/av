@@ -1,0 +1,23 @@
+# T-SPEED-BUDGET-0-12-CERTIFY (2026-11-19) — arm C for hill_g1: config/acc_hill_highway.yaml's keys, verbatim, plus the 0.12 g lateral budget.
+# G1's 5.5 m/s lead binds the ego on the R100 arcs at either budget; the budget moves the planner's target (the IDM's free-road speed) 9.0 -> 9.9 m/s.
+# An `exp_` overlay: the recording is an EXPERIMENT arm. Keep the block below identical to config/acc_hill_highway.yaml.
+trajectory:
+  lateral_accel_budget_g: 0.12
+control:
+  longitudinal:
+    max_speed: 14.0
+safety:
+  max_speed: 14.0
+acc:
+  enabled: true
+  gap_alpha: 0.30
+  rate_alpha: 0.20
+  target_gap_time_headway_s: 2.0
+  min_gap_s0_m: 2.0
+  idm_max_accel_mps2: 1.5
+  idm_comfortable_decel_mps2: 2.5
+  cutout_speed_mps: 3.0
+  fallback_frames: 5
+  reengage_frames: 3
+  disengage_ramp_mps2: 1.5
+  detection_range_m: 60.0

@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-19 01:30 (T-TRACK-LOOP-FLAG part 1: `loop: false` on s_loop and hill_highway after 80 Unity runs — 5 pairs per track per cadence regime, no layer moved, the two wrap artefacts are gone; H10 NOT flipped (a stopped scripted actor FAILs lint `traffic_actor_reaction`); hairpin_15, highway_65, highway_3lane and all 21 scenario files still say `loop: true`). Previous: 2026-11-18 23:55 (ρ 0.35 → 0.50 PROMOTED after the 180-run three-arm block, `ceb602d`; 0.12 g NOT promoted).
+**Last updated:** 2026-11-19 15:00 (T-SPEED-BUDGET-0-12-CERTIFY PROMOTED: `lateral_accel_budget_g` 0.10 → 0.12 and `abort_tracking_margin_m` 0.15 → 0.20 after 44 lateral + 100 lane-change + 20 G1 runs at 66135a2, both cadence regimes; s_loop SpeedCompliance 86.6 → 99.6–99.7; kill `config/exp_ab_budget_0_10.yaml`). Previous: 2026-11-19 01:30 (T-TRACK-LOOP-FLAG part 1: `loop: false` on s_loop and hill_highway after 80 Unity runs — 5 pairs per track per cadence regime, no layer moved, the two wrap artefacts are gone; H10 NOT flipped (a stopped scripted actor FAILs lint `traffic_actor_reaction`); hairpin_15, highway_65, highway_3lane and all 21 scenario files still say `loop: true`).
 
 ---
 
@@ -186,6 +186,52 @@ followed by a quiet second arc pools to ρ −0.48 and is MISSED; signed, the fi
 is "nothing scorable", not "measured stable" (filed: **T-METRIC-OSC-GROWTH-SHORT-ARC-BLIND**). (b) The sign inherits the GT field's frame: a legacy-player grade artefact (−0.0177
 on hill before 2026-11-13) on an arc would read as a reversal — it can only remove windows; the hill goldens keep their stretch count and the 11-08 hill runs their deductions (± 0.3). (c) Not exercised on a recording
 where a lane-change path's curvature opposes the road's.
+
+### T-SPEED-BUDGET-0-12-CERTIFY — PROMOTED 2026-11-19 15:00: `lateral_accel_budget_g` 0.10 → 0.12 and `abort_tracking_margin_m` 0.15 → 0.20
+
+Kill-switch `config/exp_ab_budget_0_10.yaml` (both keys; L scenarios `config/exp_ab_budget_0_10_acc_highway.yaml`); the margin alone
+`config/exp_ab_lane_change_abort_margin_0_15_acc_highway.yaml`. Every run at 66135a2 (s_loop / hill `loop: false`); regime from the recorded median dt
+(0.050 awake / 0.035 asleep), never the launch flag; lint 0 FAIL on every run quoted. Speed-margin overlays `config/exp_ab_budget_0_13/_0_15/_0_17.yaml`.
+
+**Correction to the 11-19 plan.** I proposed 0.13 g because "0.12 g puts s_loop's ratio at 0.85, only just at the line". That ratio was per curve;
+SpeedCompliance is the run MEDIAN of v / allowed with the straights included, and measures 99.6–99.7 at 0.12 g. 0.13 g has no named defect left and
+no certification; it is not promoted.
+
+*Measurement — lateral, 44 runs (awake / asleep):*
+
+| track | budget | runs | overall | lowest layer | growing stretches | arcs |
+|---|---|---|---|---|---|---|
+| s_loop | 0.12 | 5 + 5 | 99.48 / 99.49 | Trajectory 97.8 / 97.8 (SpeedCompliance 99.7 / 99.6; 86.6 at 0.10 g) | 0 of 21 | R40 6.78–6.86 m/s, settled e 0.01–0.03 m |
+| hill_highway | 0.12 | 5 + 5 | 99.62 / 99.70 | Trajectory 98.2 / 98.6 | 0 of 15 | R100 10.70–10.87 m/s |
+| hill_highway | 0.13 (probe) | 3 + 3 | 99.60 / 99.63 | Trajectory 98.0 / 98.3 | 0 of 9 | R100 at the posted 25 mph |
+| hill_highway | 0.15 (probe) | 4 + 2 ¹ | 99.42–99.47 / 99.50–99.53 | Trajectory 97.5–97.7 / 97.8–98.0 | 0 of 18 | R100 11.86–12.07 m/s (arcs posted 27 mph for the run) |
+| s_loop | 0.17 (probe) | 3 + 3 | 99.10 / 99.10 | Trajectory 96.1 / 96.1 | 0 of 9 | R40 at the posted 8.04 m/s; at-car max 0.26 m |
+| hairpin_15 | 0.15 (probe) | 4 + 2 ¹ | 99.28–99.32 / 99.28 | Trajectory 96.9–97.1 / 96.9 | 0 of 12 | R20 5.21–5.35 m/s; R15 at the posted 8 mph |
+
+¹ Launched 3 + 3; one run per track launched asleep recorded the awake cadence (median dt 0.050: `094605`, `094725`) and is counted awake.
+Every run of all 44, every layer ≥ 96.1, 0 e-stops, 0 out-of-lane frames.
+
+*Measurement — lane change, 100 runs.* 80 at 0.12 g / margin 0.15 (L2, L3, L3b, L3c, L3d, L5 × 5 × 2 regimes; L4 × both budgets): 0 FAIL,
+0 collisions, ρ max 0.403 < 0.50 (the constant holds), commit → Unity ≤ 0.156 s. L3 aborted 10 of 10 (`aborted_follower`), but the car ran
+0.100–0.142 m (awake) / 0.101–0.164 m (asleep) past the planned turnaround — 1 run over the 0.15 m margin identified at 0.10 g (0.152–0.171 on 6 of 20
+on 11-18). Re-identified: max over runs of the worse regime, rounded up to 0.05 → **0.20**. 20 at 0.20: L3 10 of 10 aborted, excess 0.097–0.149,
+clearance at the abort +0.470…+0.514 m, `abort_tracking_within_margin` clear; L3b 10 of 10 PASS; 0 collisions. The remaining L WARNs are the
+pre-existing lint `signal_integrity_rate_limit_source` (0.10 g, ρ 0.50: L3c 11 of 11, L3d 8 of 11, L3 1 of 11 — no more frequent at 0.12 g).
+
+*Measurement — G1, 20 runs (0.10 vs 0.12 g, 5 per arm per regime):* identical — composite 100, TTC min 8.46–9.02 s, post-convergence gap RMSE vs EQ
+1.19–1.60 m, 0 collisions, overall 99.94–99.97. The budget never binds there: with ACC active the profile is rebuilt with the 5.5 m/s lead at its station
+(`rebuild_with_constraint`), so at the car it reads √(v_lead² + 2·1.8·gap) ≈ 9.1 m/s on R100 in both arms.
+
+*Mechanism:* none claimed. The blocker named at the 0.10 g step — Stanley's R40 error growing with speed (predicted s_loop Trajectory 94.5 at
+6.86 m/s) — is measured (T-STANLEY-ERROR-VS-SPEED below) and does not bind up to the posted speeds; why the settled offset scales with v is open.
+
+*Not tested at 0.12 g in this block:* highway_65, sweeping_highway, mixed_radius (target-bound; only the 11-17 runs at d7b79b7); hairpin_15 at 0.12 g
+itself (11-17; the 0.15 g probe bounds it); G2 (no arc frames), H8 / H11 / A1 / A2 (R500 / R600, the 12 / 15 m/s target binds); anything above 0.12 g on
+the L scenarios or ACC scenarios.
+
+*Filed (task-local, scores unaffected):* (1) hill `speed_hold_authority` WARN at 0.12 / 0.13 g in both regimes (v − target −0.08 m/s vs the 0.05
+tolerance; 0 of 10 at 0.10 g) — read analyze §28b "Speed hold" first. (2) `lmpc_heading_source` WARN at 0.15 g: arc-exit memory on hairpin (≤ 1.08°)
+and body-slip carry on hill at 0.13 / 0.15 g — a margin item for the next step, not for 0.12.
 
 ### 0.12 g budget PROBE — 2026-11-17 (one EXPERIMENT run per track per cadence regime, `config/exp_ab_budget_0_12.yaml`): NOT a promotion
 Regime verified from the median dt (asleep 0.035, awake 0.050); lint 0 FAIL on all six; every layer not shown is 100. Lateral numbers are AT THE CAR.
@@ -533,6 +579,10 @@ NOT changed, NOT tested:
 - The `validate_track_geometry` "says loop, path is open" message stays held: three base tracks and 19 scenarios would trip it today.
 - Tonight's A/B runs are ordinary recordings (no `exp_` overlay): a freshest-per-track picker can take one. The last run per track is arm A; the s_loop ones are ≈ 62.5 s long,
   not 60 s, and the H10 ones are 60 s.
+
+**T-STANLEY-ERROR-VS-SPEED — 2026-11-19 status: no longer blocks a budget step; mechanism still open.** On s_loop the settled R40 offset grows
+0.01–0.04 m at 0.12 g (6.8 m/s) → 0.05–0.08 m at the posted 8.0 m/s (0.17 g probe), the reversal entry max 0.14 → 0.26 m, and Trajectory holds 97.8 → 96.1
+(both regimes). Which term carries the v-scaling (wheelbase constant vs heading-state bias) is not identified.
 
 **T-STANLEY-ERROR-VS-SPEED — measured decomposition + a steady-offset HYPOTHESIS (not an identification; ~10 arcs, one run each).** Stanley's FF is `−atan(stanley_wheelbase_m·κ)` with
 `stanley_wheelbase_m` absent from the YAML → the code default 2.7, against the identified plant L_eff 3.6 and β_ss = κ·(1.714 − 0.02239·v²). Steady state then needs

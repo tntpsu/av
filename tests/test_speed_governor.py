@@ -847,15 +847,21 @@ class TestUnifiedProfileOwnerMode:
     def test_default_mode_is_legacy(self):
         assert SpeedGovernorConfig().speed_owner_mode == "legacy_chain"
 
-    def test_production_yaml_promotes_unified_profile_at_0p10g(self):
-        """PROMOTED 2026-10-18 (journal #67/#68) at 0.08 g; staircase step to 0.10 g PROMOTED 2026-11-11 00:20 (journal #76,
-        T-SPEED-BUDGET-STAIRCASE-RESUME: hill all layers ≥ 95, s_loop 95.3 → 97.7). The YAML runs unified_profile at the ONE budget; the dataclass
-        default above stays legacy_chain so the kill-switch position is one key away. If this fails, someone flipped production — 0.12 g is
-        gated by T-STANLEY-ERROR-VS-SPEED and a hill margin probe at 10.85 m/s."""
+    def test_production_yaml_promotes_unified_profile_at_0p12g(self):
+        """PROMOTED 2026-10-18 (journal #67/#68) at 0.08 g; 0.10 g PROMOTED 2026-11-11 00:20 (journal #76, T-SPEED-BUDGET-STAIRCASE-RESUME);
+        0.12 g PROMOTED 2026-11-19 (T-SPEED-BUDGET-0-12-CERTIFY: s_loop SpeedCompliance 86.6 → 99.6, hill / s_loop / hairpin margin probes at
+        0.15–0.17 g all layers ≥ 95, 80 L runs 0 FAIL, the abort margin re-identified at 0.20 m). The YAML runs unified_profile at the ONE
+        budget; the dataclass default above stays legacy_chain so the kill-switch position is one key away. If this fails, someone flipped
+        production — the kill-switch is config/exp_ab_budget_0_10.yaml, which restores the budget AND the margin identified with it."""
         import yaml
         from pathlib import Path
-        cfg = yaml.safe_load(Path(__file__).resolve().parents[1].joinpath("config", "av_stack_config.yaml").read_text())
+        root = Path(__file__).resolve().parents[1]
+        cfg = yaml.safe_load(root.joinpath("config", "av_stack_config.yaml").read_text())
         tr = cfg["trajectory"]
         assert tr["speed_owner_mode"] == "unified_profile"
-        assert abs(float(tr["lateral_accel_budget_g"]) - 0.10) < 1e-9
+        assert abs(float(tr["lateral_accel_budget_g"]) - 0.12) < 1e-9
+        assert float(cfg["behavior"]["lane_change"]["abort_tracking_margin_m"]) == 0.20
+        for kill in ("exp_ab_budget_0_10.yaml", "exp_ab_budget_0_10_acc_highway.yaml"):
+            ov = yaml.safe_load(root.joinpath("config", kill).read_text())
+            assert ov["trajectory"]["lateral_accel_budget_g"] == 0.10 and ov["behavior"]["lane_change"]["abort_tracking_margin_m"] == 0.15
         assert tr["lateral_accel_budget_enabled"] is True

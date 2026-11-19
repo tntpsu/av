@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-18 13:05 ("End of an open track" section — the geometry stop rule, T-SLOOP-OPEN-TRACK-END.) Previous: 2026-11-17 09:00 (Appendix A.2 — Perception stability scored against the GT lane lines: how the vehicle-frame defect was found and why the residual is taken per between-manoeuvre stretch.)
+**Last updated:** 2026-11-19 15:00 ("Speed owner" — Step 0.12 g PROMOTED with the abort margin re-identified at 0.20, T-SPEED-BUDGET-0-12-CERTIFY.) Previous: 2026-11-18 13:05 ("End of an open track" section — the geometry stop rule, T-SLOOP-OPEN-TRACK-END.)
 
 ---
 
@@ -1185,6 +1185,26 @@ margin cliff at 9.3 m/s on κ 0.010 (and the legacy loop's above 12, though Unit
 measure margin — a budget step is certified in Unity, both regimes. **0.12 g is gated by T-STANLEY-ERROR-VS-SPEED** (Stanley R40/R13 error ∝ v²:
 s_loop Trajectory predicted 94.5 at 6.86 m/s) **and T-LMPC-SPEED-MARGIN-DESIGN** (a hill probe at 10.85 before any step; speed-scheduled weights if it
 grows). 4 of 6 tracks pass the all-layers rule (highway, sweeping, mixed, hill).
+
+**Step 0.12 g PROMOTED 2026-11-19 (T-SPEED-BUDGET-0-12-CERTIFY), with `abort_tracking_margin_m` 0.15 → 0.20.** Kill-switch
+`config/exp_ab_budget_0_10.yaml` (the budget AND the margin identified with it; L scenarios `_0_10_acc_highway.yaml`).
+*Measurement* (Unity at 66135a2, lint clean of FAILs, regime from the recorded median dt): s_loop 5 + 5 runs overall 99.48 / 99.49 awake / asleep,
+SpeedCompliance 99.7 / 99.6 (86.6 at 0.10 g), Trajectory 97.8, growing 0 of 21 stretches, R40 arcs 6.78–6.86 m/s; hill 5 + 5 runs 99.62 / 99.70,
+Trajectory 98.2 / 98.6, 0 of 15, R100 10.70–10.87 m/s. Speed-margin probes, 6 runs each (hill and hairpin 0.15 g: 4 awake + 2 asleep by recorded dt; s_loop 3 + 3), every layer ≥ 95 and no
+growing stretch: hill 0.15 g (12.0 m/s on R100, its arcs posted 27 mph for the run only) Trajectory 97.5–97.7 / 97.8–98.0; s_loop 0.17 g (the posted
+8.04 m/s) 96.1 / 96.1; hairpin 0.15 g 96.9–97.1 / 96.9. T-STANLEY-ERROR-VS-SPEED measured, not identified: the settled R40 offset grows 0.01–0.04 m at 6.8 m/s → 0.05–0.08 m at 8.0, reversal entry
+max 0.14 → 0.26 m — the 11-11 prediction (Trajectory 94.5 at 6.86 m/s) did not happen (97.8). Lane change: 80 L runs at 0.12 g (L2 / L3 / L3b / L3c /
+L3d / L5 × 5 × 2 regimes + L4 both arms), 0 FAIL, 0 collisions, ρ max 0.403 < 0.50; L3 aborted 10 of 10 but overshot the planned turnaround by up to
+0.164 m (0.171 on 11-18) against the 0.15 m margin identified at 0.10 g → re-identified at 0.20 (max rounded up to 0.05); at 0.20, 10 of 10 L3 aborts,
+excess 0.097–0.149, L3b 10 of 10 PASS. G1: 5 + 5 runs per arm identical (composite 100, TTC min ≥ 8.46 s, 0 collisions) — its lead binds the arcs:
+with ACC active the profile is rebuilt with the 5.5 m/s lead at its station (`rebuild_with_constraint`), so at the car it reads √(v_lead² + 2·1.8·gap)
+≈ 9.1 m/s on R100 in both arms — below either curve speed. G1 is regression evidence, not a test of the budget.
+*Mechanism:* none claimed. The 0.10 g block named Stanley's error growth with speed as the blocker; it is measured above and does not bind below the
+posted speeds. Why the settled offset scales with v (wheelbase-constant vs a heading-state bias) is not identified.
+*Not tested at 0.12 g in this block:* highway_65, sweeping_highway, mixed_radius (target-bound; 11-17 runs at d7b79b7 only), hairpin_15 at 0.12 g itself
+(11-17; the 0.15 g probe bounds it), G2 / H8 / H11 / A1 / A2 (target-bound or no arcs), anything above 0.12 g on the L scenarios. WARNs left open:
+hill `speed_hold_authority` (−0.08 m/s vs the 0.05 tolerance at 0.12 / 0.13 g); `lmpc_heading_source` arc-exit memory on hairpin at 0.15 g (≤ 1.08°)
+and body-slip carry on hill at 0.13 / 0.15 g. Scores unaffected.
 
 **Rules.** The arm of a budget A/B is asserted from the recording: snapshot keys AND recorded profile speed on the arcs
 (= ref_0.08 · √(b/0.08); the profiler's R is the track's nominal radius — hairpin_15 → 3.43 m/s, while GT lane-centre

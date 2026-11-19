@@ -1,0 +1,5 @@
+# T-SPEED-BUDGET-0-12-CERTIFY margin probe (2026-11-19): the budget set high enough that a track's curves sit at their POSTED limit
+# (0.13 g: hill_highway R100 at 25 mph; 0.15 g: hairpin_15 R20 at 12 mph, and hill R100 at 12.0 m/s with its arcs posted 27 mph
+# for the run only; 0.17 g: s_loop R40 at 18 mph). An EXPERIMENT overlay — it measures the speed margin above 0.12 g, it is not a candidate.
+trajectory:
+  lateral_accel_budget_g: 0.15

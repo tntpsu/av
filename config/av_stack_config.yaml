@@ -957,13 +957,14 @@ trajectory:
   # 0.20 g / 2.5 = 0.08 g effective. Ladder 0.08 -> 0.12 -> 0.16 -> 0.20, each step a 6-track A/B with
   # out-of-lane / e-stop as the guard. The curve cap keeps its own 0.20 / 0.26 g until P2.
   lateral_accel_budget_enabled: true
-  # 0.08 → 0.10 PROMOTED 2026-11-11 00:20 (T-SPEED-BUDGET-STAIRCASE-RESUME): hill R100 8.86 → 9.90 m/s, s_loop R40 5.60 → 6.26, hairpin R13 3.19 → 3.57;
-  # mixed/sweeping/highway unchanged (the 12.0 target binds). Unity 9 runs both regimes: hill overall 98.97 → 99.61–99.69 with SpeedCompliance 89.9 → 100
-  # (all layers ≥ 95), arcs −0.004…−0.010 m, Control 100, no growing stretch; s_loop 95.3 → 97.6/97.7 (SpeedCompliance 55.9 → 86.6, Trajectory 96.8 → 96.1–96.3,
-  # R40 at-car rms 0.063 → 0.078); hairpin 97.6 (Trajectory 93.4 → 93.2); mixed control 99.4. The sign-contract harness put the LMPC's margin cliff at 9.3 m/s
-  # on κ 0.010 — Unity at 9.9 shows decaying envelopes (the harness is pessimistic for today's loop; direction only). 0.12 g is NOT viable yet: Stanley's R40
-  # error grows ∝ v² (predicted s_loop Trajectory 94.5 at 6.86 m/s) — T-STANLEY-ERROR-VS-SPEED first. Kill-switch 0.08 (`config/exp_ab_budget_0_08.yaml`).
-  lateral_accel_budget_g: 0.10
+  # 0.10 → 0.12 PROMOTED 2026-11-19 (T-SPEED-BUDGET-0-12-CERTIFY): hill R100 9.90 → 10.85 m/s, s_loop R40 6.26 → 6.86 (R50 7.67), hairpin R20 4.43 → 4.85;
+  # mixed/sweeping/highway unchanged (the 12.0 target binds), G1 unchanged (its 5.5 m/s lead binds the arcs). Unity at 66135a2, 5 runs per cadence regime:
+  # s_loop overall 99.48 / 99.49 (SpeedCompliance 99.7 / 99.6, Trajectory 97.8, growing 0/21); hill 99.62 / 99.70 (Trajectory 98.2 / 98.6, 0/15). Speed-margin
+  # probes, 6 runs each, both regimes by recorded dt, every layer ≥ 95, no growing stretch: hill 0.15 g (12.0 m/s on R100) Trajectory 97.5–98.0; s_loop
+  # 0.17 g (the posted 8.04 m/s) 96.1; hairpin 0.15 g 96.9–97.1. Lane change: 80 L runs at 0.12 g, 0 FAIL, 0 collisions, ρ max 0.40 < 0.50; the abort margin was re-identified at this
+  # budget (abort_tracking_margin_m 0.20). The 0.10 step's record: docs/agent/architecture.md. Kill-switch 0.10 with its 0.15 m margin
+  # (`config/exp_ab_budget_0_10.yaml`, L scenarios `_0_10_acc_highway.yaml`); 0.08 = `config/exp_ab_budget_0_08.yaml`.
+  lateral_accel_budget_g: 0.12
   # T-SPEED-OWNER-CONSOLIDATION P2 (2026-10-18). legacy_chain = comfort governor + preview + horizon + curve cap + curve-intent
   # guardrail + planner bias all run (today the planner binds 86-100 % of frames, preview 5-11 % at entries, the rest never).
   # unified_profile = the velocity profile (this ONE budget) is the only curve-speed owner; those proxies are bypassed; the
@@ -1558,9 +1559,10 @@ behavior:
                                     # otherwise committed_past_abort_point (the lane is being entered; MOBIL's safety term already told the follower's deceleration). At 1.5 m/s²
                                     # the body stays in lane only up to progress ≈ 0.27 — the legacy `progress` rule (0.5 alone, kill-switch config/exp_ab_lane_change_abort_progress_rule.yaml)
                                     # permitted aborts that would have crossed the divider by 0.8–1.0 m. Recorded: control/lane_change_abort_clearance_m / _turnaround_m.
-    abort_tracking_margin_m: 0.15   # IDENTIFIED (2026-11-14 gate N, 5 L3 runs both regimes): the car overshoots the planned arrest turnaround by +0.135 / +0.118 / +0.132 /
-                                    # +0.118 / +0.096 m (the controller's lag on the arrest, the position analogue of tracking_overhead_ratio) — max rounded up to 0.05.
-                                    # The abort is taken iff the planned clearance minus this ≥ 0 (the CAR's reachable set). Re-identify after any lateral-loop change.
+    abort_tracking_margin_m: 0.20   # RE-IDENTIFIED at 0.12 g (2026-11-19): the car overshoots the planned arrest turnaround by 0.152–0.171 m on 6 of 20 L3 runs
+                                    # (11-18) and 0.100–0.164 on 10 (11-19, at 66135a2) — the max rounded up to 0.05 (0.15 was identified at 0.10 g, 2026-11-14 gate N, max 0.135). At 0.20:
+                                    # 10 L3 aborts of 10, excess 0.097–0.149, L3b 10/10 PASS, 0 collisions, both regimes. The abort is taken iff the planned clearance minus this ≥ 0 (the
+                                    # CAR's reachable set). Re-identify after any lateral-loop change or budget step. Kill 0.15: config/exp_ab_lane_change_abort_margin_0_15_acc_highway.yaml.
     min_speed_ratio: 0.5            # commit only at v ≥ 0.5·v0: below it the IDM's free term is saturated (a_free ≈ a_max) and the incentive is a launch transient (Unity 11-12: a 0.34 commit at 4.5 m/s)
     # T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE (2026-11-13): the budget is the CAR's lateral-acceleration allowance, but the planner sized the
     # path to use ALL of it and the tracking controller added its own share on top — on the seven 11-13 gate runs the path read 0.93–0.94 m/s²

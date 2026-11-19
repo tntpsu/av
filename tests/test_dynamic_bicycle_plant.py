@@ -188,4 +188,5 @@ class TestCourseYawLeadReference:
             rows[name] = {"rho": (ac - ap) / ap, "success": s_["n_success"], "peak": float(np.abs(e).max())}
         assert rows["extrapolated"]["success"] == 1
         assert rows["extrapolated"]["rho"] <= 0.05 and rows["extrapolated"]["rho"] < rows["at_car"]["rho"]       # −0.015 vs 0.14 (today's base 0.31)
-        assert rows["extrapolated"]["peak"] < 0.08 and rows["extrapolated"]["peak"] < rows["at_car"]["peak"]     # 0.064 vs 0.105 (base 0.056)
+        kdot = (float(cfg["trajectory"]["lateral_accel_budget_g"]) / 0.10) ** 1.5                     # the path's peak κ̇ ∝ T⁻³ ∝ a^1.5 (budget 0.10 → 0.12 g: × 1.31)
+        assert rows["extrapolated"]["peak"] < 0.08 * kdot and rows["extrapolated"]["peak"] < rows["at_car"]["peak"]   # 0.062 vs 0.100 at 0.10 g; 0.085 vs 0.139 at 0.12

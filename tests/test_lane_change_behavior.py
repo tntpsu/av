@@ -316,14 +316,19 @@ class TestTrackingOverheadReserve:
         tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, body_slip=True)
         st = tr.col("state").astype(str); ch = np.where(st == "changing")[0]; w = slice(ch[0], ch[-1] + 1)
         e = tr.col("e_ref").astype(float)[w]; t = tr.col("t").astype(float)[w]; rfo = tr.col("rfo").astype(float)[w]
-        assert 5.5 <= float(np.nanmax(tr.col("duration").astype(float)[w])) <= 5.8                        # 4.60·√1.50 = 5.64 s (was 5.34 at 0.35, 5.57 at 0.47)
+        from av_stack.lane_change_reference import duration_from_budget
+        a_budget = float(cfg["trajectory"]["lateral_accel_budget_g"]) * 9.81 / 1.50                  # the PATH's share of the car's budget
+        kdot = (float(cfg["trajectory"]["lateral_accel_budget_g"]) / 0.10) ** 1.5                    # peak κ̇ of the quintic ∝ T⁻³ ∝ a^1.5
+        assert float(np.nanmax(tr.col("duration").astype(float)[w])) == pytest.approx(duration_from_budget(3.6, a_budget), abs=0.05)   # 5.64 s at 0.10 g, 5.15 at 0.12
         a_path = lateral_rates(t, rfo - e)["accel_p95"]; a_car = lateral_rates(t, rfo)["accel_p95"]
-        assert 0.58 <= a_path <= 0.72 and a_car <= a_path + 0.1 and float(np.abs(e).max()) < 0.06
+        assert 0.85 * a_budget <= a_path <= a_budget and a_car <= a_path + 0.1                         # p95 / budget 0.90 at 0.10 g, 0.88 at 0.12
+        assert float(np.abs(e).max()) < 0.06 * kdot                                                   # 0.047 m at 0.10 g, 0.062 at 0.12 — the error tracks κ̇
         s, _ = H.score(tr, tmp_path / "l2_rho.h5")
         assert s["n_changes"] == 1 and s["n_success"] == 1 and s["n_failed"] == 0 and s["lateral_accel_p95_mps2"] < 0.8
         cfg0 = H._harness_cfg(behavior_overrides={"enabled": True, "tracking_overhead_ratio": 0.0})
         tr0 = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg0, body_slip=True)
-        d0 = tr0.col("duration").astype(float); assert 4.4 <= float(np.nanmax(d0[np.isfinite(d0)])) <= 4.8      # the legacy sizing on the kill-switch arm
+        d0 = tr0.col("duration").astype(float)                                                          # the legacy sizing on the kill-switch arm
+        assert float(np.nanmax(d0[np.isfinite(d0)])) == pytest.approx(duration_from_budget(3.6, a_budget * 1.50), abs=0.05)   # 4.60 s at 0.10 g
 
 
 class TestPathArcSideslipReproducer:

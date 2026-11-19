@@ -1,6 +1,19 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-19 01:30 (T-TRACK-LOOP-FLAG part 1: `loop: false` on s_loop and hill_highway after 80 Unity runs — 5 pairs per track per cadence regime, no layer moved, the two wrap artefacts are gone; H10 NOT flipped (a stopped scripted actor FAILs lint `traffic_actor_reaction`); hairpin_15, highway_65, highway_3lane and all 21 scenario files still say `loop: true`). Previous: 2026-11-18 23:55 (ρ 0.35 → 0.50 PROMOTED after the 180-run three-arm block, `ceb602d`; 0.12 g NOT promoted).
+**Last updated:** 2026-11-19 15:00 (lateral budget 0.10 → 0.12 g and abort margin 0.15 → 0.20 m PROMOTED, T-SPEED-BUDGET-0-12-CERTIFY; s_loop SpeedCompliance 99.6–99.7 in both regimes). Previous: 2026-11-19 01:30 (T-TRACK-LOOP-FLAG part 1: `loop: false` on s_loop and hill_highway after 80 Unity runs — 5 pairs per track per cadence regime, no layer moved, the two wrap artefacts are gone; H10 NOT flipped (a stopped scripted actor FAILs lint `traffic_actor_reaction`); hairpin_15, highway_65, highway_3lane and all 21 scenario files still say `loop: true`).
+
+## 2026-11-19 15:00 — The lateral budget is 0.12 g; the abort margin is 0.20 m
+
+- **Done:** `trajectory.lateral_accel_budget_g` 0.10 → 0.12 and `behavior.lane_change.abort_tracking_margin_m` 0.15 → 0.20 (kill-switch
+  `config/exp_ab_budget_0_10.yaml`, both keys). Profile speeds: hill R100 9.90 → 10.85 m/s, s_loop R40 6.26 → 6.86, hairpin R20 4.43 → 4.85; the lane
+  change takes 5.15 s instead of 5.64.
+- **Measured (both cadence regimes, at 66135a2):** s_loop overall 99.48 / 99.49 with SpeedCompliance 99.7 / 99.6 (86.6 at 0.10 g) — s_loop now meets
+  every-layer ≥ 95; hill 99.62 / 99.70. Speed-margin probes above the step (hill 0.15 g, s_loop 0.17 g, hairpin 0.15 g): every layer ≥ 95, no growing
+  stretch. 100 lane-change runs: 0 FAIL, 0 collisions, ρ max 0.40; L3's abort overshoot (max 0.164 m, 0.171 on 11-18) needed the 0.20 m margin,
+  and at 0.20 all 10 L3 aborts and 10 L3b runs are clean. G1 is unchanged because its lead, not the budget, sets the arc speed.
+- **Correction:** my "0.13 g is needed" this morning was wrong — the layer scores the run median, not one curve. Nothing names a defect at 0.13 g.
+- **Not tested at 0.12 g here:** highway_65 / sweeping / mixed_radius (target-bound; 11-17 only), hairpin at 0.12 g itself (11-17), G2 / H8 / H11 /
+  A1 / A2. Full tables and the filed WARNs: `tasks.md` T-SPEED-BUDGET-0-12-CERTIFY.
 
 ## 2026-11-19 01:30 — T-TRACK-LOOP-FLAG part 1: two open tracks now say so
 

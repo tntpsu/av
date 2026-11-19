@@ -1,0 +1,8 @@
+# A/B overlay — the LEGACY lateral-acceleration budget 0.10 g with the abort margin identified at it, 0.15 m (production 2026-11-11 → 2026-11-19;
+# 0.12 g / 0.20 m since T-SPEED-BUDGET-0-12-CERTIFY). Kill-switch for the 0.12 step: hill R100 10.85 → 9.90 m/s, s_loop R40 6.86 → 6.26,
+# hairpin R20 4.85 → 4.43; the lane-change path back to T 5.64 s. Nothing else. L scenarios: exp_ab_budget_0_10_acc_highway.yaml.
+trajectory:
+  lateral_accel_budget_g: 0.10
+behavior:
+  lane_change:
+    abort_tracking_margin_m: 0.15

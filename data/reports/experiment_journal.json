@@ -2145,5 +2145,32 @@
     ],
     "superseded_by": null,
     "resolved_by": null
+  },
+  {
+    "date": "2026-11-19",
+    "target_metric": "T-SPEED-BUDGET-0-12-CERTIFY \u2014 lateral_accel_budget_g 0.10 \u2192 0.12 (s_loop SpeedCompliance), gated by T-STANLEY-ERROR-VS-SPEED, a hill speed-margin probe and the lane-change abort margin re-identified at the new budget",
+    "target_track": "s_loop, hill_highway (+ hairpin_15 margin probe; highway_3lane L2\u2013L5; hill_g1 regression)",
+    "approach": "Unity at 66135a2, both cadence regimes by recorded dt: 44 lateral runs (0.12 g \u00d7 5 + 5 on s_loop / hill; margin probes 0.13 / 0.15 / 0.17 g above the step), 80 L runs at 0.12 g, 20 L3 / L3b runs at abort margin 0.20, 20 G1 runs 0.10 vs 0.12 g",
+    "fix_level": "CONFIG (one physical budget value) + one re-identified constant (abort_tracking_margin_m, max over runs of the worse regime rounded up to 0.05)",
+    "hypothesis": "At 0.12 g s_loop's SpeedCompliance clears 95 and Trajectory stays \u2265 95 (the 11-11 prediction was 94.5); hill holds every layer with margin above 10.85 m/s; lane changes keep \u03c1 \u2264 0.50 and the abort keeps the body in lane with a margin identified at the new budget.",
+    "outcome": "IMPROVEMENT \u2014 PROMOTED",
+    "outcome_status": "CLOSED",
+    "metric_before": "86.6",
+    "metric_after": "99.6",
+    "root_cause_of_failure": null,
+    "root_cause_detail": "s_loop 5 + 5: overall 99.48 / 99.49, SpeedCompliance 99.7 / 99.6, Trajectory 97.8, growing 0/21; hill 5 + 5: 99.62 / 99.70, Trajectory 98.2 / 98.6; probes (hill 0.15 g at 12.0 m/s, s_loop 0.17 g at the posted 8.04, hairpin 0.15 g) every layer \u2265 96.1 on every run, no growing stretch, 0 e-stops. L: 0 FAIL, 0 collisions, \u03c1 max 0.403; L3 overshoot 0.100\u20130.164 (0.171 on 11-18) > 0.15 \u2192 margin 0.20; at 0.20 L3 10/10 aborted (excess 0.097\u20130.149), L3b 10/10 PASS. G1 identical (lead-rebuilt profile \u2248 9.1 m/s in both arms). The per-curve 0.13 g proposal was retracted: SpeedCompliance is a run median.",
+    "iterations_spent": 1,
+    "files_changed": [
+      "config/av_stack_config.yaml",
+      "config/exp_ab_budget_0_10.yaml",
+      "config/exp_ab_budget_0_10_acc_highway.yaml",
+      "config/exp_ab_lane_change_abort_margin_0_15_acc_highway.yaml",
+      "config/exp_ab_budget_0_1{2,3,5,7}*.yaml",
+      "tests/test_speed_governor.py",
+      "CLAUDE.md",
+      "docs/*"
+    ],
+    "superseded_by": null,
+    "resolved_by": null
   }
 ]

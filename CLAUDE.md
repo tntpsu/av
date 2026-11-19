@@ -202,7 +202,8 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
 - **Lane change in traffic:** `traffic_source: gt_lane_table` (kill `radar_candidate`, which cannot see a
   follower); `keep_right_bias_mps2: 0.5`. The abort is a reachability decision: `abort_decision: reachable_set`,
   `abort_path_sizing: two_phase`, `abort_lateral_accel_budget_mps2: 1.5` (pinned to
-  `LANE_CHANGE_LATERAL_ACCEL_P95_MAX`), `abort_tracking_margin_m: 0.15`; kills
+  `LANE_CHANGE_LATERAL_ACCEL_P95_MAX`), `abort_tracking_margin_m: 0.20` (identified at
+  0.12 g — re-identify it with every budget step; kill `config/exp_ab_lane_change_abort_margin_0_15_acc_highway.yaml`); kills
   `config/exp_ab_lane_change_abort_{progress_rule,full_change,budget_quintic,comfort_arrest}.yaml`. Traffic
   actors are `reaction: idm` (the scripted profile is the DESIRED speed) or `scripted` (default — every ACC
   lead stays scripted by design).
@@ -218,11 +219,10 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
 ### Longitudinal
 
 - **Target speed:** 12.0 m/s.
-- **Speed owner:** `trajectory.speed_owner_mode: unified_profile` at `lateral_accel_budget_g: 0.10` — the
-  velocity profile is the ONLY curve-speed owner (kills `legacy_chain`; `config/exp_ab_budget_0_08.yaml`).
-  **Do not step to 0.12 g** until T-STANLEY-ERROR-VS-SPEED and a hill margin probe at 10.85 m/s
-  (T-LMPC-SPEED-MARGIN-DESIGN — the sign-contract harness ranks loops, it does not measure margin). Read
-  `control/speed_owner_binding` (the owner per frame) before touching any speed chain.
+- **Speed owner:** `trajectory.speed_owner_mode: unified_profile` at `lateral_accel_budget_g: 0.12` (since 2026-11-19) — the
+  velocity profile is the ONLY curve-speed owner (kills `legacy_chain`; `config/exp_ab_budget_0_10.yaml` = 0.10 g with its 0.15 m abort
+  margin, `_0_08.yaml`). A budget step is certified in BOTH cadence regimes with a speed-margin probe above it, and the lane-change abort
+  margin is re-identified at it. Read `control/speed_owner_binding` (the owner per frame) before touching any speed chain.
 - **Posted limit:** `trajectory.velocity_profiler.posted_limit_ceiling: true` (kill `false`). Unity's at-car
   limit is a labelled BACKSTOP: a run where it binds, or where `target_speed_final` sits above
   `vehicle/speed_limit`, is a chain defect (lint `posted_limit_in_target`) — never a throttle-cap or outer-loop

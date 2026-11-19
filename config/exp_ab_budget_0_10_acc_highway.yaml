@@ -1,0 +1,28 @@
+# Kill-switch for the 0.12 g step on the highway_3lane L scenarios (2026-11-19): acc_highway.yaml verbatim plus the legacy pair — lateral budget
+# 0.10 g and abort_tracking_margin_m 0.15 (production 2026-11-11 → 2026-11-19). An `exp_` overlay: the recording is an EXPERIMENT arm.
+trajectory:
+  target_speed: 15.0
+  lateral_accel_budget_g: 0.10
+  mpc:
+    mpc_v_max: 17.0
+control:
+  longitudinal:
+    max_speed: 17.0
+safety:
+  max_speed: 17.0
+acc:
+  enabled: true
+  gap_alpha: 0.30
+  rate_alpha: 0.20
+  target_gap_time_headway_s: 2.5
+  min_gap_s0_m: 2.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 2.5
+  cutout_speed_mps: 0.05
+  fallback_frames: 5
+  reengage_frames: 3
+  disengage_ramp_mps2: 2.0
+  detection_range_m: 150.0
+behavior:
+  lane_change:
+    abort_tracking_margin_m: 0.15
