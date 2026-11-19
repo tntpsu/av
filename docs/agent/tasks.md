@@ -406,6 +406,17 @@ The harness is optimistic against Unity (Unity +0.287 / +0.227 at commit→unsaf
 
 *Not tested:* the fix on L2 / L3b / L3c / L3d / L5 (in the running block); the radar-association lag it removes (not measured before or after); ACC scenarios (no lane change, so the command is unchanged by construction — not run).
 
+**T-CAP-ROLLING-START — OPEN 2026-11-18 (capability; DESIGN ONLY, no code).** Traffic actors spawn at their profile speed
+(`SpeedProfiler.Initialise`: `_currentSpeed = speedMps`) while the ego launches from rest, so every traffic scenario opens with a closing-speed
+transient no road produces, and the station of the first decision depends on the ego's launch. Read today: no ego initial-speed facility exists
+in the player (`CarController` sets the rigidbody velocity only in the ground-truth follower path) or in `start_av_stack.sh`. Two candidates,
+neither built: (a) an ego rolling start — a scenario key for the ego's spawn speed, applied to the rigidbody and wheels at spawn, with the
+Python side's launch logic (the low-speed Stanley hand-off, the κ-EMA seed, the outer speed loop's initial state) started consistently;
+(b) actors held until the ego's first motion and then released on a launch ramp. (a) is the highway-realistic one and the one the speed ladder
+needs; (b) changes no ego code. Order when built: harness first (`tests/lane_change_harness.py`, an at-speed initial state), then C# behind an arm
+recorded per run, a player rebuild, a 5-pair A/B in both cadence regimes, scenario registry + runbook in the same commit. Not quantified yet:
+how far the launch shifts the first commit station on L2–L5, and whether actors already move during the pre-control dwell.
+
 **T-TRACK-GEOMETRY-CHECK-LAUNCH-COST — DONE 2026-11-18 (infrastructure).** `av_stack/track_geometry.py::find_geometry_violations` runs at every launch
 (`AVStack.__init__` → `_load_reference_entry_track_profile`) and compared every 0.5 m centreline segment with every other one: O(n²). Added 2026-03-11 (`72557ae`) after a mis-specified `mixed_radius.yml`
 caused false out-of-lane events; its comment assumed "n ≈ a few hundred". On the 7 km highway (n ≈ 14,027) that was the 27–30 s dwell before the first frame on 17 of 21 scenarios, for one `logger.warning`.
