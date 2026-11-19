@@ -1,11 +1,20 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-18 19:30 (T-LANE-CHANGE-COMMIT-TRANSPORT FIXED and committed `ffd82d9`: the inter-frame writer's command now carries the target lane — commit → Unity ≤ 0.167 s over 120 changes in both regimes; L3 40 of 40 aborted across four arms; the same-session legacy control did not reproduce the morning's 0.82 s tail; gate zero-offset defect fixed `34b7bd5`; 0.12 g abort margin identified 0.20, not changed; a 150-run ρ block on the other five L scenarios is RECORDING — its results are not in this file yet). Previous: 2026-11-18 14:00 (everything to here COMMITTED in ten single-topic commits: build stamp, traffic-station arms + typed cars, signed-κ oscillation windows, run-end censoring, open-track end stop, geometry check on a grid — highway launch 28 s → 0.06 s, newest-recording test pickers, docs, overlays, reports. T-TRACK-LOOP-FLAG filed OPEN: five base tracks and 19 scenarios say `loop: true` on an open path; the flag drives …)
+**Last updated:** 2026-11-18 23:55 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY second pass: `tracking_overhead_ratio` 0.35 → 0.50 PROMOTED after a 180-run three-arm block on six L scenarios in both cadence regimes — ρ re-identifies 0.497 asleep / 0.472 awake on the FIXED commit transport, so the transport lag did not inflate the morning's 0.494; at 0.35 the reserve failed 1 of 60, at 0.50 0 of 60; commit → Unity ≤ 0.167 s on all 150 new runs; 0.12 g NOT promoted, its ρ reads 0.40). Previous: 2026-11-18 19:30 (commit transport fixed `ffd82d9`, L3 40 of 40 aborted on four arms, gate zero-offset fix `34b7bd5`, rolling-start design note filed).
 **Current milestone:** S2-M1 — **1 of 6 tracks meets the all-layers-≥95 bar (highway_65) as of 2026-10-11**, after the scorer started measuring at-car lateral error (09-28), the real clock (10-05) and speed compliance (10-11). The "5 of 5" of early October was the lookahead frame and a scorer with no task-completion term. ACC emergency brake authority restored on G2 (885 → 2 e-stops, 99.8% reduction) via plan `acc-idm-accel-plumbing.md`. Frenet-frame MPC reference remains in shadow-mode.
 
 
 
 
+
+## 2026-11-18 23:55 — ρ re-identified on six scenarios and the fixed transport: `tracking_overhead_ratio` 0.35 → 0.50 PROMOTED
+
+- **Block:** 150 runs 19:01–23:22 (L2, L5, L3b, L3c, L3d × production / ρ 0.50 / 0.12 g × both regimes × 5) + the 30 L3 runs of the 17:46 block = 60 per arm. 0 collisions.
+- **ρ at 0.10 g (ONE definition): 0.497 asleep / 0.472 awake → 0.50** — the morning's legacy-transport number (0.494 / 0.493) reproduced, so the transport lag did not inflate it. At 0.12 g: 0.390 / 0.374 → 0.40.
+- **A/B:** at ρ 0.35 the reserve failed 1 of 60 runs (asleep L3b `211758`, car p95 0.584 vs a_rem 0.532) and was under-reserved on 2 more; at ρ 0.50 0 of 60. Kill-switch `config/exp_ab_lane_change_overhead_ratio_0_35_acc_highway.yaml`.
+- **Commit transport** validated beyond L3: commit → Unity ≤ 0.167 s on all 150 runs.
+- **The ρ-defining changes are on the R500 arc** (a_rem ≈ 0.53 m/s²), and the overhead there looks ADDITIVE (≈ 0.19 m/s² max in all three arms) — filed as T-LANE-CHANGE-OVERHEAD-ADDITIVE, open, no design.
+- **Not done:** 0.12 g is NOT promoted (ρ 0.50 × 0.12 g untested; abort margin 0.20 not applied; CLAUDE.md's two prerequisites stand). T-TRACK-LOOP-FLAG, T-CAP-ROLLING-START and the speed ladder are untouched since 19:30. Table and verdicts: `tasks.md`, block "T-LANE-CHANGE-OVERHEAD-REIDENTIFY, second pass".
 
 ## 2026-11-18 19:30 — lane-change commit transport fixed; L3 40 of 40 on four arms; ρ block recording
 

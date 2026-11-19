@@ -1,5 +1,6 @@
 # EXPERIMENT overlay — config/acc_highway.yaml PLUS behavior.lane_change.tracking_overhead_ratio 0.50, the value identified on 2026-11-18 at 0.10 g
 # (0.494 awake / 0.493 asleep by tools/lane_change_analysis.tracking_overhead, rounded up to 0.05). The B arm of the ρ promotion A/B on the L scenarios.
+# PROMOTED to the base config 2026-11-18 late evening — this file now equals config/acc_highway.yaml in effect and is kept as the record of arm B.
 trajectory:
   target_speed: 15.0
   mpc:

@@ -125,7 +125,8 @@ class TestFeasibility:
         assert c.lateral_accel_budget_g == cfg_yaml["trajectory"]["lateral_accel_budget_g"] and c.b_safe_mps2 == cfg_yaml["acc"]["idm_comfortable_decel_mps2"]
         ov = yaml.safe_load(open(REPO / "config/exp_ab_lane_change_on.yaml"))
         assert ov["behavior"]["lane_change"]["enabled"] is True
-        assert c.tracking_overhead_ratio == pytest.approx(0.35)                                       # 2026-11-13 evening: re-identified on the course-lead loop (asleep max 0.30, awake max 0.27 → ceil 0.05)
+        assert c.tracking_overhead_ratio == pytest.approx(0.50)                                       # 2026-11-18: re-identified on six L scenarios, fixed commit transport (asleep max 0.497, awake max 0.472 → ceil 0.05)
+        assert yaml.safe_load(open(REPO / "config/exp_ab_lane_change_overhead_ratio_0_35_acc_highway.yaml"))["behavior"]["lane_change"]["tracking_overhead_ratio"] == 0.35   # the 11-13 value (kill-switch, full L overlay)
         assert yaml.safe_load(open(REPO / "config/exp_ab_lane_change_overhead_ratio_0_47.yaml"))["behavior"]["lane_change"]["tracking_overhead_ratio"] == 0.47   # the body-heading loop's value (kill-switch)
         assert yaml.safe_load(open(REPO / "config/exp_ab_lane_change_overhead_ratio_0.yaml"))["behavior"]["lane_change"]["tracking_overhead_ratio"] == 0.0
         assert yaml.safe_load(open(REPO / "config/exp_ab_lane_change_off.yaml"))["behavior"]["lane_change"]["enabled"] is False
@@ -311,11 +312,11 @@ class TestTrackingOverheadReserve:
         import tests.lane_change_harness as H
         from tools.lane_compliance import lateral_rates
         cfg = H._harness_cfg(behavior_overrides={"enabled": True})
-        assert cfg["behavior"]["lane_change"]["tracking_overhead_ratio"] == pytest.approx(0.35)
+        assert cfg["behavior"]["lane_change"]["tracking_overhead_ratio"] == pytest.approx(0.50)
         tr = H.run_l2_pass_slow_lead(gap0=120.0, duration_s=45.0, cfg=cfg, body_slip=True)
         st = tr.col("state").astype(str); ch = np.where(st == "changing")[0]; w = slice(ch[0], ch[-1] + 1)
         e = tr.col("e_ref").astype(float)[w]; t = tr.col("t").astype(float)[w]; rfo = tr.col("rfo").astype(float)[w]
-        assert 5.2 <= float(np.nanmax(tr.col("duration").astype(float)[w])) <= 5.5                        # 4.60·√1.35 = 5.34 s (was 5.57 at 0.47)
+        assert 5.5 <= float(np.nanmax(tr.col("duration").astype(float)[w])) <= 5.8                        # 4.60·√1.50 = 5.64 s (was 5.34 at 0.35, 5.57 at 0.47)
         a_path = lateral_rates(t, rfo - e)["accel_p95"]; a_car = lateral_rates(t, rfo)["accel_p95"]
         assert 0.58 <= a_path <= 0.72 and a_car <= a_path + 0.1 and float(np.abs(e).max()) < 0.06
         s, _ = H.score(tr, tmp_path / "l2_rho.h5")

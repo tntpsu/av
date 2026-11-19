@@ -1714,5 +1714,25 @@
     "prevention": "Test a gate's bar at the exact-zero value of every measurement; use `is not None`, never `or <sentinel>`.",
     "detection_method": "gate --json check list on the one FAIL of a 40-run block",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-18",
+    "commit_summary": "fix(lane-change): size the path for the overhead identified on six scenarios (rho 0.35 -> 0.50)",
+    "issue": "The lane-change path reserve (tracking_overhead_ratio 0.35) was identified on ten L2 runs only; on changes made on the R500 arc the car exceeded the planner's remaining budget (asleep L3b: car p95 0.584 vs a_rem 0.532) and rho measured 0.47-0.50 in both cadence regimes",
+    "deduction_eliminated": "lane-change gate car_within_budget FAIL 1 of 60 -> 0 of 60; reserve_identified WARN 2 -> 0 (180-run three-arm block)",
+    "tracks_affected": [
+      "highway_3lane L2",
+      "L3",
+      "L3b",
+      "L3c",
+      "L3d",
+      "L5"
+    ],
+    "root_cause": "An identified constant was fitted on one scenario's first (straight-road) change; the operating point that defines it (a change on an arc, remaining budget 0.53 m/s2) was never sampled",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "Identify a reserve constant on every scenario class that exercises it, per cadence regime; the overhead looks additive, so a ratio must be checked at the gentlest path (T-LANE-CHANGE-OVERHEAD-ADDITIVE)",
+    "detection_method": "lane_change_scenario_gate.py car_within_budget / reserve_identified + tools/lane_change_analysis.tracking_overhead on a 180-run A/B",
+    "detection_delay_iterations": 1
   }
 ]

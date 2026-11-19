@@ -193,10 +193,10 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
   the production IDM decides the TARGET lane, only where the track YAML says `lane_change_permitted: true`. The
   change is a reference PATH in DISTANCE TRAVELLED (`av_stack/lane_change_reference.py`): offset, heading and
   curvature to both LMPC writers and Stanley, sized from `trajectory.lateral_accel_budget_g` (no second comfort
-  knob) ÷ (1 + `tracking_overhead_ratio` 0.35). **Re-identify ρ after any lateral-loop change** with the ONE
+  knob) ÷ (1 + `tracking_overhead_ratio` 0.50). **Re-identify ρ after any lateral-loop change** with the ONE
   definition (`tools/lane_change_analysis.tracking_overhead`; the constant = the max over runs of the worse
   cadence regime, rounded up to 0.05) and quote the window with the number. Kills
-  `config/exp_ab_lane_change_overhead_ratio_0.yaml` / `_0_47.yaml`.
+  `config/exp_ab_lane_change_overhead_ratio_0.yaml` / `_0_47.yaml` / `_0_35_acc_highway.yaml`.
   The target lane reaches Unity in EVERY writer's command: `target_lane_command_writers: all` (kill `camera_only`,
   `config/exp_ab_target_lane_command_camera_only.yaml`); lint `target_lane_command_latency`.
 - **Lane change in traffic:** `traffic_source: gt_lane_table` (kill `radar_candidate`, which cannot see a

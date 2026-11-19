@@ -1578,7 +1578,13 @@ behavior:
     # under-reserved one run). 0.47 was the body_minus_slow_slip loop's overhead (its slip transient through K_ψ, 11-13 06:20–09:40: 0.39–0.69, median 0.47).
     # At 0.35: path 0.73 m/s², T 5.34 s / 80 m at 15 m/s (was 5.57 s / 84 m); predicted car accel p95 on the worst recorded run 0.91 ≤ the 0.95 gate.
     # Kill-switches: config/exp_ab_lane_change_overhead_ratio_0_47.yaml (the 12:30 value), exp_ab_lane_change_overhead_ratio_0.yaml (perfect tracking assumed).
-    tracking_overhead_ratio: 0.35
+    # RE-IDENTIFIED 2026-11-18 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY, second pass — the first on SIX scenarios instead of L2 alone, and on the fixed commit
+    # transport): 60 production runs (L2, L3, L3b, L3c, L3d, L5 × both cadence regimes × 5), same ONE definition — max 0.497 asleep / 0.472 awake → 0.50.
+    # At 0.35 the reserve FAILED on 1 of the 60 (asleep L3b return change: car p95 0.584 vs a_rem 0.532) and was under-reserved on 2 more; at 0.50 (60 runs,
+    # same sessions, alternating) 0 over budget, 0 under-reserved. The worst overhead is the GENTLE change (a_rem ≈ 0.53 m/s², T ≈ 7.3 s), not L2's first
+    # change — the 11-13 identification saw only the latter. At 0.50: path 0.65 m/s², T 5.63 s / 85 m at 15 m/s (was 5.34 s / 80 m).
+    # Kill-switch for this step: config/exp_ab_lane_change_overhead_ratio_0_35_acc_highway.yaml (the 11-13 value; a full L-scenario overlay).
+    tracking_overhead_ratio: 0.50
     # T-CAP-MULTILANE-HIGHWAY Phase 4 (2026-11-14, lane change IN TRAFFIC): the planner's traffic view is Unity's ground-truth per-lane table
     # (nearest same-direction actor ahead AND behind the ego per lane — MOBIL's safety term can see a follower for the first time; the forward radar stays
     # the ACC's sensor, lint `lane_traffic_vs_radar` holds the two to the same object). `radar_candidate` = the Phase-3 single forward candidate (kill-switch

@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-18 19:30 (T-LANE-CHANGE-COMMIT-TRANSPORT FIXED and committed `ffd82d9`: the inter-frame writer's command now carries the target lane — commit → Unity ≤ 0.167 s over 120 changes in both regimes; L3 40 of 40 aborted across four arms; the same-session legacy control did not reproduce the morning's 0.82 s tail; gate zero-offset defect fixed `34b7bd5`; 0.12 g abort margin identified 0.20, not changed; a 150-run ρ block on the other five L scenarios is RECORDING — its results are not in this file yet). Previous: 2026-11-18 14:00 (everything to here COMMITTED in ten single-topic commits: build stamp, traffic-station arms + typed cars, signed-κ oscillation windows, run-end censoring, open-track end stop, geometry check on a grid — highway launch 28 s → 0.06 s, newest-recording test pickers, docs, overlays, reports. T-TRACK-LOOP-FLAG filed OPEN: five base tracks and 19 scenarios say `loop: true` on an open path; the flag drives …)
+**Last updated:** 2026-11-18 23:55 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY second pass: `tracking_overhead_ratio` 0.35 → 0.50 PROMOTED after a 180-run three-arm block on six L scenarios in both cadence regimes — ρ re-identifies 0.497 asleep / 0.472 awake on the FIXED commit transport, so the transport lag did not inflate the morning's 0.494; at 0.35 the reserve failed 1 of 60, at 0.50 0 of 60; commit → Unity ≤ 0.167 s on all 150 new runs; 0.12 g NOT promoted, its ρ reads 0.40). Previous: 2026-11-18 19:30 (commit transport fixed `ffd82d9`, L3 40 of 40 aborted on four arms, gate zero-offset fix `34b7bd5`, rolling-start design note filed).
 
 ---
 
@@ -405,6 +405,47 @@ The harness is optimistic against Unity (Unity +0.287 / +0.227 at commit→unsaf
 *Also fixed (`34b7bd5`):* the L3 gate read an abort return offset of exactly 0.0 m as missing (`(x or 9) <= 0.5`) and FAILED `174750`; that run is a PASS.
 
 *Not tested:* the fix on L2 / L3b / L3c / L3d / L5 (in the running block); the radar-association lag it removes (not measured before or after); ACC scenarios (no lane change, so the command is unchanged by construction — not run).
+
+**T-LANE-CHANGE-OVERHEAD-REIDENTIFY, second pass — ρ 0.35 → 0.50 PROMOTED 2026-11-18 23:55 (kill-switch `config/exp_ab_lane_change_overhead_ratio_0_35_acc_highway.yaml`).**
+Block: 150 runs 19:01–23:22 (L2, L5, L3b, L3c, L3d × arms A production / B ρ 0.50 / C 0.12 g × awake then asleep × 5, arm order alternating per pair), plus the 30 L3 runs of the 17:46 block on the same three arms = 180 runs, 60 per arm. Regime verified per recording (awake dt 0.050, asleep 0.0352–0.0358), arm verified from each snapshot (A `all`/0.10/0.35, B `all`/0.10/0.50, C `all`/0.12/0.35). 0 collisions, 0 unapplied commits.
+
+*Measurement — ρ by the ONE definition (`tools/lane_change_analysis.tracking_overhead`: car ÷ path accel p95 − 1 over the `changing` frames, 10 Hz uniform grid, 0.5 s window), 160 changes per arm, 80 per regime:*
+
+| arm | regime | ρ max / p90 / median | car p95 ÷ a_rem, max | over budget / under-reserved (changes) | worst change |
+|---|---|---|---|---|---|
+| A (0.10 g, ρ 0.35) | asleep | 0.497 / 0.343 / 0.238 | 1.098 | 1 / 1 | L3b `211758` |
+| A | awake | 0.472 / 0.302 / 0.126 | 1.081 | 0 / 1 | L2 `202000` |
+| B (0.10 g, ρ 0.50) | asleep | 0.546 / 0.359 / 0.235 | 1.017 | 0 / 0 | L3d `222500` |
+| B | awake | 0.422 / 0.277 / 0.140 | 0.936 | 0 / 0 | L3d `203827` |
+| C (0.12 g, ρ 0.35) | asleep | 0.390 / 0.308 / 0.186 | 1.011 | 0 / 0 | L3b `212136` |
+| C | awake | 0.374 / 0.233 / 0.126 | 1.007 | 0 / 0 | L3c `191944` |
+
+Constant at 0.10 g = max of the worse regime rounded up to 0.05 = **0.50** — the same value the morning's legacy-transport certification gave (0.494 awake / 0.493 asleep). The transport lag did NOT inflate it; the L3-only reading (≤ 0.342) was low because L3 is not the ρ-defining scenario. At 0.12 g the same rule gives 0.40 (morning, legacy transport: 0.45).
+
+*Gate verdicts, P/W/F per scenario (awake · asleep):*
+
+| scenario | A | B | C |
+|---|---|---|---|
+| L2 | 4/1/0 · 5/0/0 | 5/0/0 · 5/0/0 | 5/0/0 · 5/0/0 |
+| L3 (17:46 block) | 5/0/0 · 3/2/0 | 5/0/0 · 4/1/0 | 3/2/0 · 4/1/0 |
+| L3b | 4/1/0 · 3/1/1 | 5/0/0 · 5/0/0 | 5/0/0 · 5/0/0 |
+| L3c | 0/5/0 · 0/5/0 | 0/5/0 · 0/5/0 | 1/4/0 · 0/5/0 |
+| L3d | 3/2/0 · 2/3/0 | 0/5/0 · 2/3/0 | 4/1/0 · 4/1/0 |
+| L5 | 5/0/0 · 4/1/0 | 5/0/0 · 5/0/0 | 5/0/0 · 5/0/0 |
+
+The one FAIL is arm A asleep L3b `211758`, `car_within_budget`: the second change's car p95 0.584 m/s² vs a_rem 0.532 (ρ 0.497). Arm A also carries the only two `reserve_identified` WARNs. Arm C's three L3 WARNs are `abort_tracking_within_margin` (the 0.12 g abort margin, block above). Every other WARN in the table is a lint WARN — `signal_integrity_rate_limit_source` on L3c (29 of 30 runs, every arm) and L3d, plus `map_odometer_vs_gt` ×4, `lane_change_decision_contract` ×2 (arm A) and `lmpc_heading_lead` ×2 (arm B awake L3d). None was investigated here.
+
+*Commit transport beyond L3:* commit → Unity max 0.167 s over the 150 new runs (per cell 0.107–0.167 s), all on `target_lane_command_writers: all`. This closes the "fix not tested on L2 / L3b / L3c / L3d / L5" item above.
+
+*Mechanism (inference, not a station check):* the ρ-defining changes are the GENTLE ones — a_rem 0.527–0.535 m/s², T ≈ 7.3 s. That a_rem equals 0.981 − v²/500 at 15 m/s (0.531), and 0.723–0.727 on the 0.12 g arm equals 1.177 − 0.45: these are changes made on the R500 arc, where the road has already spent 0.45 m/s² of the budget. The 11-13 identification (ten L2 runs) saw only the first, straight-road change (a_rem 0.981), where ρ reads 0.08–0.32.
+
+*Open observation — T-LANE-CHANGE-OVERHEAD-ADDITIVE (not designed, not tuned):* on those gentle changes the car − path accel p95 difference is about the same in all three arms — median 0.09 / 0.08 / 0.10, max 0.194 / 0.192 / 0.207 m/s² for A / B / C, whose path p95 medians are 0.39 / 0.35 / 0.53 (split: changes longer than 6.5 s, 5.5 s on arm C). The overhead behaves like an absolute acceleration, not a ratio of the path's: a multiplicative reserve under-covers the gentlest path and over-covers the hardest, and ρ measured on the ρ 0.50 arm itself reads 0.546 because the path got gentler. Chasing that to 0.55 would be the ratio following an additive term; 0 of 160 changes at 0.50 is over budget or under-reserved, so the rule's constant stands.
+
+*Cost of the promotion:* a straight-road change at 15 m/s is 5.63 s / 85 m (was 5.34 s / 80 m); an on-arc change 7.65 s (was 7.27 s). On L3 the abort clearance rose (+0.56…+0.61 m vs +0.49…+0.57 m).
+
+*Tests:* `tests/test_lane_change_behavior.py` pins moved (0.50, kill overlay, harness duration 5.5–5.8 s); 53 passed there; lane-change, gate, lint, sign-contract, scoring-regression and comfort-gate suites 320 passed, 8 xfailed. `check_config_regression --critical-only`: 0 scoring-critical changes.
+
+*Not tested:* ρ 0.50 together with 0.12 g (arm C ran ρ 0.35); L4; the lateral base tracks (no lane change, the key is not read); a change on the arc BY DESIGN (the on-arc changes here are the scenarios' return changes, not a scenario written for it); dense traffic; the lint WARNs listed above.
 
 **T-CAP-ROLLING-START — OPEN 2026-11-18 (capability; DESIGN ONLY, no code).** Traffic actors spawn at their profile speed
 (`SpeedProfiler.Initialise`: `_currentSpeed = speedMps`) while the ego launches from rest, so every traffic scenario opens with a closing-speed
