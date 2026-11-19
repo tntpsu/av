@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-18 23:55 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY second pass: `tracking_overhead_ratio` 0.35 → 0.50 PROMOTED after a 180-run three-arm block on six L scenarios in both cadence regimes — ρ re-identifies 0.497 asleep / 0.472 awake on the FIXED commit transport, so the transport lag did not inflate the morning's 0.494; at 0.35 the reserve failed 1 of 60, at 0.50 0 of 60; commit → Unity ≤ 0.167 s on all 150 new runs; 0.12 g NOT promoted, its ρ reads 0.40). Previous: 2026-11-18 19:30 (commit transport fixed `ffd82d9`, L3 40 of 40 aborted on four arms, gate zero-offset fix `34b7bd5`, rolling-start design note filed).
+**Last updated:** 2026-11-19 01:30 (T-TRACK-LOOP-FLAG part 1: `loop: false` on s_loop and hill_highway after 80 Unity runs — 5 pairs per track per cadence regime, no layer moved, the two wrap artefacts are gone; H10 NOT flipped (a stopped scripted actor FAILs lint `traffic_actor_reaction`); hairpin_15, highway_65, highway_3lane and all 21 scenario files still say `loop: true`). Previous: 2026-11-18 23:55 (ρ 0.35 → 0.50 PROMOTED after the 180-run three-arm block, `ceb602d`; 0.12 g NOT promoted).
 
 ---
 
@@ -471,7 +471,7 @@ path whose last segment crosses its first is still reported, and so is a closed 
 grid = all-pairs on 60 seeded random walks × three widths × loop on / off and on five real tracks; the number of exact segment tests on highway_3lane stays below 20 per point; the three seam cases.
 Not done here: the check still does not test that a `loop: true` track closes — see T-TRACK-LOOP-FLAG below.
 
-**T-TRACK-LOOP-FLAG — OPEN 2026-11-18 (measurement; the flag is behaviour-affecting, so it is NOT a data tidy-up).** All ten base track YAMLs and all 21 scenario YAMLs say
+**T-TRACK-LOOP-FLAG — PART 1 DONE 2026-11-19 (s_loop, hill_highway say `loop: false`); OPEN for H10, the three other open base tracks and the scenario files. Opened 2026-11-18 (measurement; the flag is behaviour-affecting, so it is NOT a data tidy-up).** The first paragraph and tables below are the 11-18 state. All ten base track YAMLs and all 21 scenario YAMLs say
 `loop: true`; five base tracks do not close (end-to-start gap: s_loop 355.14 m, hairpin_15 350.0 m, hill_highway 96.57 m, highway_65 / highway_3lane 1930.03 m), so 19 of the 21
 scenarios run on an open path (17 highway, hill_g1, hill_g2). Closed: autobahn_30, circle, mixed_radius, oval, sweeping_highway. The end-of-track stop no longer reads the flag
 (T-SLOOP-OPEN-TRACK-END decides closure from the path). What the flag still drives:
@@ -497,6 +497,42 @@ there. Not measured yet: hill_g1 / hill_g2 and the scenario overlays' profiles; 
 hill 0–31 m; whether hill's 10.87 m/s start ceiling ever binds on a launch from rest; H10 with a stopped lead; Unity pairs. `validate_track_geometry` reads `loop` with default
 False while the orchestrator's default is True; a "says loop, path is open" message is held until the flag is decided (`test_validate_track_geometry_clean_for_sloop`).
 Goal: a track file that states its own topology, so no consumer wraps an open road. Cost: offline profiles + ≥ 5 Unity pairs on s_loop, hill_highway and H10.
+
+**2026-11-19 — Unity pairs (80 runs at `ceb602d`; arm A = the file as committed, arm B = `loop: false` for that one run; 5 pairs per cell; regime verified from the recording:
+median dt 0.050 awake / 0.035 asleep).**
+
+Measurement — medians over the 5 runs of each cell:
+
+| Track (run length) | Where the flag acts | `loop: true` | `loop: false` | Overall true → false | Lint |
+|---|---|---|---|---|---|
+| hill_highway (60 s, ends ≈ 600 m of 974) | lookahead, first 9 m / first 31 m | 5.27 / 5.75 m | 6.58–6.61 / 6.95 m | 99.69 → 99.70 awake, 99.71 → 99.73 asleep | no FAIL |
+| s_loop (80 s requested, ends at the 443 m stop after ≈ 62.5 s) | lookahead, 423–443 m | 4.02–4.03 m | 5.85 m | 98.70 → 98.69 awake, 98.69 → 98.70 asleep | no FAIL; WARN `map_odometer_vs_gt` on 20 of 20, both arms |
+| H10 (60 s) | the oncoming actor at station 0 (t ≈ 7.5 s) | jumps to station ≈ 7012 and drives on at 12 m/s | stops, 0 m/s | 99.95 → 99.95 both | **FAIL `traffic_actor_reaction` on 10 of 10 with `false`**, none with `true` |
+
+- No layer's median differs by more than 0.3 between arms in any cell; e-stops 0, out-of-lane 0, collisions 0 in all 80 runs. s_loop still fails the ≥ 95 bar on SpeedCompliance (86.3–86.9) in
+  both arms — unrelated to the flag.
+- hill's start target speed is the same in both arms (mean 3.6 m/s over the first 9 m at a mean speed of 2.2–2.3 m/s): the 10.87 m/s wrapped ceiling never binds on a launch from rest.
+- The first 60-run block's s_loop cells were a NULL test: a 60 s run ends at ≈ 415 m, before the 423 m where the profiles first differ. The s_loop row above is the 20-run 80 s block
+  that replaced it; all 20 runs ended at 442.5–444.0 m after ≈ 62.5 s, with no e-stop.
+- The at-car error in s_loop's last 20 m is 0.00 m in both arms: on a straight a shorter lookahead costs nothing measurable. The flip removes a wrong input; it does not improve a score.
+
+Mechanism: none in the controllers. `is_loop` made the lookahead and velocity profiles read the far end of an open path as the road ahead (s_loop's final straight previewing the
+start's R40 arc; hill's end arc reaching the start), and made a traffic actor jump between the two ends of a road that do not meet.
+
+Changed: `tracks/s_loop.yml`, `tracks/hill_highway.yml` → `loop: false`. `tests/test_track_end_stop.py` pins the flag to the topology, with `OPEN_TRACKS_STILL_SAYING_LOOP`
+(hairpin_15, highway_3lane, highway_65) as the list that only shrinks.
+
+NOT changed, NOT tested:
+- **H10 stays `loop: true`.** With `false` the scripted actor stops dead from 12 m/s at the path end and breaks its own contract (speed = profile on every frame). Neither a jump nor
+  an instant stop is physical; the missing behaviour is "an actor leaves the scene at the end of an open road" — a `TrackWaypointFollower` change behind a recorded arm, a player
+  rebuild, then H10 pairs (sub-item T-TRAFFIC-ACTOR-PATH-END, ≈ ½ day).
+- hairpin_15, highway_65, highway_3lane: offline profiles are identical either way, so the flip is expected to be a no-op, but no Unity pair was run — they stay `true`.
+- hill_g1 / hill_g2 have their own `segments` and their own flag; hill_highway's result does not transfer. G2 is TTC-sensitive: it needs its own pairs with the ACC verdict.
+- The other 18 scenario files; any run that reaches hill_highway's END with `loop: false` (the 60 s runs stop at ≈ 600 m of 974); the map odometer past an open path's length;
+  the `legacy_gt_corrupt` kill-switch on the two flipped tracks (with `false` it takes the `track_end_non_looping` branch and no longer reproduces the legacy race).
+- The `validate_track_geometry` "says loop, path is open" message stays held: three base tracks and 19 scenarios would trip it today.
+- Tonight's A/B runs are ordinary recordings (no `exp_` overlay): a freshest-per-track picker can take one. The last run per track is arm A; the s_loop ones are ≈ 62.5 s long,
+  not 60 s, and the H10 ones are 60 s.
 
 **T-STANLEY-ERROR-VS-SPEED — measured decomposition + a steady-offset HYPOTHESIS (not an identification; ~10 arcs, one run each).** Stanley's FF is `−atan(stanley_wheelbase_m·κ)` with
 `stanley_wheelbase_m` absent from the YAML → the code default 2.7, against the identified plant L_eff 3.6 and β_ss = κ·(1.714 − 0.02239·v²). Steady state then needs

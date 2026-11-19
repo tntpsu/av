@@ -28,6 +28,8 @@ from backend import invariant_lint as il  # noqa: E402
 OWNER_CLS = next(c for c in vars(orch).values() if isinstance(c, type) and "_track_end_reached" in vars(c))
 CLOSED_TRACKS = {"autobahn_30", "circle", "mixed_radius", "oval", "sweeping_highway"}
 OPEN_TRACKS = {"hairpin_15", "highway_3lane", "highway_65", "hill_highway", "s_loop"}
+# T-TRACK-LOOP-FLAG (2026-11-19): open tracks whose YAML still says `loop: true` (no Unity pairs yet). This set only shrinks: a track leaves it with its A/B.
+OPEN_TRACKS_STILL_SAYING_LOOP = {"hairpin_15", "highway_3lane", "highway_65"}
 ASLEEP_DT, AWAKE_DT = (0.036, 0.070), (0.050,)      # the two cadence regimes' loop periods
 
 
@@ -61,9 +63,10 @@ def _drive(fake, speed_mps: float, dts, accel_mps2: float = 0.0, limit_m: float 
 def test_the_loop_flag_does_not_close_a_path() -> None:
     names = {p.stem for p in (REPO / "tracks").glob("*.yml")}
     assert names == CLOSED_TRACKS | OPEN_TRACKS, "a track was added or removed: decide which set it belongs to from its geometry"
+    assert OPEN_TRACKS_STILL_SAYING_LOOP < OPEN_TRACKS
     for name in sorted(names):
         cfg = yaml.safe_load(open(REPO / "tracks" / f"{name}.yml"))
-        assert cfg.get("loop") is True
+        assert cfg.get("loop") is (name in CLOSED_TRACKS or name in OPEN_TRACKS_STILL_SAYING_LOOP), (name, "the flag must state the topology")
         c = track_path_closure(cfg)
         assert c is not None and c.closed == (name in CLOSED_TRACKS), (name, c)
         assert (c.end_gap_m < 0.5 * c.sample_spacing_m) == c.closed

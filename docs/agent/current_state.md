@@ -1,6 +1,14 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-18 23:55 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY second pass: `tracking_overhead_ratio` 0.35 → 0.50 PROMOTED after a 180-run three-arm block on six L scenarios in both cadence regimes — ρ re-identifies 0.497 asleep / 0.472 awake on the FIXED commit transport, so the transport lag did not inflate the morning's 0.494; at 0.35 the reserve failed 1 of 60, at 0.50 0 of 60; commit → Unity ≤ 0.167 s on all 150 new runs; 0.12 g NOT promoted, its ρ reads 0.40). Previous: 2026-11-18 19:30 (commit transport fixed `ffd82d9`, L3 40 of 40 aborted on four arms, gate zero-offset fix `34b7bd5`, rolling-start design note filed).
+**Last updated:** 2026-11-19 01:30 (T-TRACK-LOOP-FLAG part 1: `loop: false` on s_loop and hill_highway after 80 Unity runs — 5 pairs per track per cadence regime, no layer moved, the two wrap artefacts are gone; H10 NOT flipped (a stopped scripted actor FAILs lint `traffic_actor_reaction`); hairpin_15, highway_65, highway_3lane and all 21 scenario files still say `loop: true`). Previous: 2026-11-18 23:55 (ρ 0.35 → 0.50 PROMOTED after the 180-run three-arm block, `ceb602d`; 0.12 g NOT promoted).
+
+## 2026-11-19 01:30 — T-TRACK-LOOP-FLAG part 1: two open tracks now say so
+
+- **Done:** `tracks/s_loop.yml` and `tracks/hill_highway.yml` say `loop: false`. 80 Unity runs (5 pairs per track per cadence regime): no layer moved by more than 0.3, 0 e-stops;
+  the lookahead on s_loop's last 20 m reads 5.85 m instead of 4.02 m, and on hill's first 9 m 6.58 m instead of 5.27 m (the wrap from the far end of the path is gone).
+- **Not done:** H10 (with `false` the stopped scripted actor FAILs lint `traffic_actor_reaction` — needs an actor-leaves-the-road behaviour in Unity first); hairpin_15,
+  highway_65, highway_3lane; hill_g1 / hill_g2 (own segments); the other scenario files. Numbers and the full not-tested list: `tasks.md` T-TRACK-LOOP-FLAG.
+- **Reading caution:** a 60 s s_loop run ends at ≈ 415 m — it never drives the 423–443 m stations. Anything about s_loop's end needs a run of ≥ 63 s.
 **Current milestone:** S2-M1 — **1 of 6 tracks meets the all-layers-≥95 bar (highway_65) as of 2026-10-11**, after the scorer started measuring at-car lateral error (09-28), the real clock (10-05) and speed compliance (10-11). The "5 of 5" of early October was the lookahead frame and a scorer with no task-completion term. ACC emergency brake authority restored on G2 (885 → 2 e-stops, 99.8% reduction) via plan `acc-idm-accel-plumbing.md`. Frenet-frame MPC reference remains in shadow-mode.
 
 

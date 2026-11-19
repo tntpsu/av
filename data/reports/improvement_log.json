@@ -1734,5 +1734,21 @@
     "prevention": "Identify a reserve constant on every scenario class that exercises it, per cadence regime; the overhead looks additive, so a ratio must be checked at the gentlest path (T-LANE-CHANGE-OVERHEAD-ADDITIVE)",
     "detection_method": "lane_change_scenario_gate.py car_within_budget / reserve_identified + tools/lane_change_analysis.tracking_overhead on a 180-run A/B",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-19",
+    "commit_summary": "fix(tracks): s_loop and hill_highway state that their path is open",
+    "issue": "Every track YAML said loop: true; on the five open base tracks the velocity and lookahead profiles wrapped end to start and traffic actors jumped between the path's ends",
+    "deduction_eliminated": "none \u2014 no layer moved in 80 Unity runs; the lookahead input on s_loop 423-443 m (4.02 -> 5.85 m) and hill 0-9 m (5.27 -> 6.58 m) no longer reads the far end of the path",
+    "tracks_affected": [
+      "s_loop",
+      "hill_highway"
+    ],
+    "root_cause": "A track file's topology flag was a template default never checked against the geometry; consumers trusted it",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-config",
+    "prevention": "tests/test_track_end_stop.py pins the flag to the path's closure; OPEN_TRACKS_STILL_SAYING_LOOP can only shrink. An A/B must confirm the run reaches the stations where the arms differ (the first s_loop block ended 8 m short of them)",
+    "detection_method": "track_path_closure vs the YAML flag while fixing the s_loop end-of-track stop (T-SLOOP-OPEN-TRACK-END)",
+    "detection_delay_iterations": 1
   }
 ]
