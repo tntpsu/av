@@ -42,6 +42,7 @@ INNER_LOOP_ARM_KEYS = {"control.longitudinal.accel_tracking_measured_accel_sourc
 ACTUATOR_GATE_ARM_KEY = "trajectory.mpc.mpc_actuator_speed_gate_mps"   # 2026-11-09: in every snapshot since 2026-10-12; goldens before that lack it
 LANE_CHANGE_ARM_KEY = "behavior.lane_change.enabled"                     # 2026-11-12: the behaviour layer's arm; older recordings lack it
 SOLVER_STATUS_ARM_KEY = "trajectory.mpc.mpc_solver_accept_inaccurate"    # 2026-11-12: OSQP inaccurate-solve classification; older recordings lack it
+TARGET_LANE_WRITERS_ARM_KEY = "behavior.lane_change.target_lane_command_writers"   # 2026-11-18: which steering writers' commands carry the target lane; older recordings lack it
 SLIP_CURVATURE_ARM_KEY = "trajectory.mpc.mpc_heading_slip_curvature_source"   # 2026-11-13: the κ the steady-sideslip model reads (road_gt | reference); older recordings lack it
 SLIP_CONSTANT_ARM_KEYS = {"trajectory.mpc.mpc_heading_slip_steady_a_m", "trajectory.mpc.mpc_heading_slip_steady_b_s2", "trajectory.mpc.mpc_heading_lead_filter_tau_s", "trajectory.mpc.mpc_heading_lead_source", "trajectory.mpc.mpc_heading_lead_reference"}   # 2026-11-13: the identified pair (absent before 2026-11-11 PM), the lead keys (PM) and the lead reference (evening, stage 1c)
 WRITER_REFERENCE_ARM_KEYS = {"trajectory.mpc.mpc_e_lat_reference_mode", "trajectory.mpc.mpc_lookahead_cost_enabled",
@@ -50,7 +51,7 @@ WRITER_REFERENCE_ARM_KEYS = {"trajectory.mpc.mpc_e_lat_reference_mode", "traject
                              "trajectory.mpc.mpc_ff_decomposition_actuator_consistent", "trajectory.mpc.mpc_actuator_state_source",
                              "trajectory.mpc.mpc_heading_error_source", "trajectory.mpc.mpc_heading_slip_filter_tau_s", "trajectory.mpc.mpc_heading_slip_steady_model",
                              "trajectory.lane_reference_source", "control.regime.transition_blend_partner", "control.regime.regime_preview_mode",
-                             "trajectory.map_odometer_lane_offset_correction", "behavior.lane_change.traffic_source", "behavior.lane_change.keep_right_bias_mps2", "behavior.lane_change.abort_path_sizing", "behavior.lane_change.abort_lateral_accel_budget_mps2", "behavior.lane_change.abort_decision", "behavior.lane_change.abort_tracking_margin_m", "trajectory.perception_confidence_speed_scaling"}   # 2026-11-10/11 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–3); new keys that day — recordings before lack them
+                             "trajectory.map_odometer_lane_offset_correction", "behavior.lane_change.traffic_source", "behavior.lane_change.keep_right_bias_mps2", "behavior.lane_change.target_lane_command_writers", "behavior.lane_change.abort_path_sizing", "behavior.lane_change.abort_lateral_accel_budget_mps2", "behavior.lane_change.abort_decision", "behavior.lane_change.abort_tracking_margin_m", "trajectory.perception_confidence_speed_scaling"}   # 2026-11-10/11 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–3); new keys that day — recordings before lack them
 SPEED_LOOP_ARM_KEY = "control.longitudinal.speed_loop_mode"     # T-LONG-ARC-SPEED-SHORTFALL, exists since 2026-11-07 evening
 POSTED_LIMIT_ARM_KEY = "trajectory.velocity_profiler.posted_limit_ceiling"   # T-LONG-POSTED-LIMIT-NOT-IN-TARGET, exists since 2026-11-08
 EXPERIMENT_ARM_KEY = il.EXPERIMENT_ARM_KEY                                   # T-LINT-INJECTION-ARM, exists since 2026-11-09
@@ -170,7 +171,7 @@ def test_fresh_recordings_have_no_contract_failures() -> None:
         # The outer speed-loop arm key (T-LONG-ARC-SPEED-SHORTFALL) exists since 2026-11-07 evening; older recordings lack it.
         # The posted-limit arm key (T-LONG-POSTED-LIMIT-NOT-IN-TARGET) exists since 2026-11-08; older recordings lack it.
         # The experiment arm key (T-LINT-INJECTION-ARM) exists since 2026-11-09; older recordings lack it.
-        assert missing <= SLIP_CONSTANT_ARM_KEYS | {STANLEY_ARM_KEY, SPEED_LOOP_ARM_KEY, POSTED_LIMIT_ARM_KEY, EXPERIMENT_ARM_KEY, ACTUATOR_GATE_ARM_KEY, LANE_CHANGE_ARM_KEY, SOLVER_STATUS_ARM_KEY, SLIP_CURVATURE_ARM_KEY} | INNER_LOOP_ARM_KEYS | WRITER_REFERENCE_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
+        assert missing <= SLIP_CONSTANT_ARM_KEYS | {STANLEY_ARM_KEY, SPEED_LOOP_ARM_KEY, POSTED_LIMIT_ARM_KEY, EXPERIMENT_ARM_KEY, ACTUATOR_GATE_ARM_KEY, LANE_CHANGE_ARM_KEY, SOLVER_STATUS_ARM_KEY, SLIP_CURVATURE_ARM_KEY, TARGET_LANE_WRITERS_ARM_KEY} | INNER_LOOP_ARM_KEYS | WRITER_REFERENCE_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
 
 
 # ── synthetic tier ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -214,7 +215,7 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
                        "longitudinal": {"accel_tracking_measured_accel_source": "same_filter", "measured_jerk_cap_enabled": False,
                                         "speed_loop_mode": "closed_pi"}}}
     cfg["experiment"] = {"steering_injection": {"enabled": False, "amplitude": 0.10}}   # the 2026-11-09+ recorder records the arm OFF
-    cfg["behavior"] = {"lane_change": {"enabled": False, "politeness": 0.3, "traffic_source": "gt_lane_table", "keep_right_bias_mps2": 0.5, "abort_path_sizing": "two_phase", "abort_lateral_accel_budget_mps2": 1.5, "abort_decision": "reachable_set", "abort_tracking_margin_m": 0.15}}   # the 2026-11-12+ recorder records the behaviour arm (+ the Phase-4 keys)
+    cfg["behavior"] = {"lane_change": {"enabled": False, "politeness": 0.3, "traffic_source": "gt_lane_table", "keep_right_bias_mps2": 0.5, "target_lane_command_writers": "all", "abort_path_sizing": "two_phase", "abort_lateral_accel_budget_mps2": 1.5, "abort_decision": "reachable_set", "abort_tracking_margin_m": 0.15}}   # the 2026-11-12+ recorder records the behaviour arm (+ the Phase-4 keys)
     if drop_arm_key:
         del cfg["control"]["regime"]["stanley_tight_curve_routing"]
     if injection == "arm":                                           # a 2026-11-09+ injection recording: the arm is in the snapshot

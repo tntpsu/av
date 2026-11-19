@@ -100,6 +100,35 @@ def lane_center_offset(lane_index, lane_count: int, lane_width_m: float) -> np.n
     return (np.asarray(lane_index, dtype=float) - (lane_count - 1) / 2.0) * float(lane_width_m)
 
 
+TARGET_LANE_COMMAND_LATENCY_WARN_S = 0.25           # commit → Unity's selected lane (T-LANE-CHANGE-COMMIT-TRANSPORT, 2026-11-18)
+
+
+def target_lane_command_latency(f: h5py.File) -> Dict:
+    """Time from each change of the commanded target lane to Unity's selected lane following it (the commit's transport delay).
+
+    `unapplied` counts changes Unity never showed before the target changed again (or the run ended). Both fields are sampled on the
+    stack's frames, so one frame of the figure is the state's own way back.
+    """
+    if F_TARGET not in f or F_SEL_IDX not in f or F_TIME not in f:
+        return {"status": "absent"}
+    n = min(f[F_TARGET].shape[0], f[F_SEL_IDX].shape[0], f[F_TIME].shape[0])
+    tgt, sel, t = (np.asarray(f[k][:n]).astype(float) for k in (F_TARGET, F_SEL_IDX, F_TIME))
+    idx = [i for i in range(1, n) if tgt[i] != tgt[i - 1] and tgt[i] >= 0 and tgt[i - 1] >= 0]
+    if not idx:
+        return {"status": "no_change", "n_changes": 0}
+    lat, frames, unapplied = [], [], 0
+    for j, i in enumerate(idx):
+        end = idx[j + 1] if j + 1 < len(idx) else n
+        hit = np.flatnonzero(sel[i:end] == tgt[i])
+        if hit.size == 0:
+            unapplied += 1
+            continue
+        lat.append(round(float(t[i + hit[0]] - t[i]), 3))
+        frames.append(int(hit[0]))
+    return {"status": "ok", "n_changes": len(idx), "latency_s": lat, "latency_frames": frames, "unapplied": unapplied,
+            "max_latency_s": max(lat) if lat else None}
+
+
 def _uniform(t: np.ndarray, x: np.ndarray, h: float = RATE_GRID_S):
     t = np.asarray(t, float); x = np.asarray(x, float)
     ok = np.isfinite(t) & np.isfinite(x)

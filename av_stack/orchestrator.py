@@ -5081,6 +5081,21 @@ class AVStack:
         cfg = (self.config or {}).get('trajectory', {}) if isinstance(self.config, dict) else {}
         return str((cfg or {}).get('lane_reference_source', 'unity_selected') or 'unity_selected')
 
+    def _command_target_lane_index(self, writer: str = 'camera') -> int:
+        """The target lane a command to Unity carries (−1 = not set: Unity keeps the lane it last applied).
+
+        T-LANE-CHANGE-COMMIT-TRANSPORT (2026-11-18): the bridge holds ONE latest command and BOTH steering writers overwrite it. The
+        inter-frame writer sent no target lane, so a commit reached Unity only when its poll sampled the camera writer's command first:
+        0.07–0.22 s late with the display asleep, 0.15–0.82 s awake (20 L3 runs). `behavior.lane_change.target_lane_command_writers:
+        camera_only` = that legacy transport (kill-switch, config/exp_ab_target_lane_command_camera_only.yaml).
+        """
+        if writer != 'camera':
+            cfg_b = (self.config or {}).get('behavior', {}) if isinstance(self.config, dict) else {}
+            if str(((cfg_b or {}).get('lane_change', {}) or {}).get('target_lane_command_writers', 'all') or 'all') == 'camera_only':
+                return -1
+        model = getattr(self, '_lane_model', None)
+        return int(getattr(model, 'target_lane_index', -1)) if model is not None else -1
+
     def _lane_reference_cross_track(self, vehicle_state_dict: dict):
         """The at-car lateral reference BOTH LMPC writers steer to, +right (T-CAP-MULTILANE-HIGHWAY Phase 2, 2026-11-11).
 
@@ -5220,6 +5235,7 @@ class AVStack:
                 steering=steering,
                 throttle=self._last_sent_throttle,
                 brake=self._last_sent_brake,
+                target_lane_index=self._command_target_lane_index(writer='interframe'),
             )
             # Commit steering state so next MPC call uses this as warm-start
             self.controller.update_last_steering_norm(steering)
@@ -10321,7 +10337,7 @@ class AVStack:
                 steering=steering_to_send,
                 throttle=control_command['throttle'],
                 brake=control_command['brake'],
-                target_lane_index=int(getattr(getattr(self, '_lane_model', None), 'target_lane_index', -1) if getattr(self, '_lane_model', None) is not None else -1),
+                target_lane_index=self._command_target_lane_index(),
             )
             t_send_end = time.monotonic()
             latency_ctx["control_sent_mono_s"] = float(t_send_end)
@@ -13210,7 +13226,7 @@ class AVStack:
             mpc_preview_ld_m=float(control_command.get('mpc_preview_ld_m', 0.0)),
             mpc_steering_normalized=float(control_command.get('mpc_steering_normalized', 0.0)),
             mpc_command_scale=float(control_command.get('mpc_command_scale', 0.0)),
-            target_lane_index=int(getattr(getattr(self, '_lane_model', None), 'target_lane_index', -1) if getattr(self, '_lane_model', None) is not None else -1),
+            target_lane_index=self._command_target_lane_index(),
             lane_reference_source=str(getattr(self, '_lane_reference_source_used', '') or ''),
             lane_reference_cross_track_m=float(getattr(self, '_lane_reference_cross_track_used', float('nan'))),
             # T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the behaviour layer's decision and the path the reference followed this frame.

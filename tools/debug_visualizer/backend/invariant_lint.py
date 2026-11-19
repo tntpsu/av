@@ -127,6 +127,7 @@ ARM_KEYS = (
     "trajectory.map_odometer_lane_offset_correction",     # 2026-11-13 evening: true = the map station is the CENTRELINE's (ds/(1 + κ·e)); false = the car's path length (legacy, 2–6 m off on arc tracks)
     "behavior.lane_change.traffic_source",                 # 2026-11-14 (Phase 4): gt_lane_table = Unity's per-lane traffic table (followers visible); radar_candidate = the Phase-3 single candidate
     "behavior.lane_change.keep_right_bias_mps2",           # 2026-11-14 (Phase 4): Treiber's asymmetric MOBIL bias (0.5; 0 = symmetric)
+    "behavior.lane_change.target_lane_command_writers",    # 2026-11-18 (T-LANE-CHANGE-COMMIT-TRANSPORT): all = both steering writers' commands carry the target lane; camera_only = the legacy transport (the inter-frame command erased it)
     "behavior.lane_change.abort_path_sizing",              # 2026-11-14 (T-LANE-CHANGE-ABORT-PATH-SIZING): two_phase = arrest then return; budget = one quintic within the budget; full_change = legacy 80 m return
     "behavior.lane_change.abort_lateral_accel_budget_mps2",   # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): the evasive ARREST budget (1.5 = the scored comfort limit; 0 = comfort-budget arrest)
     "behavior.lane_change.abort_decision",                 # 2026-11-14: reachable_set (body clearance ≥ 0 AND progress ceiling) | progress (legacy)
@@ -1798,6 +1799,41 @@ def check_lane_reference_identity(f: h5py.File) -> Dict[str, Any]:
                     value=r, threshold=thr, fields=fields, motivated_by=ref)
 
 
+def check_target_lane_command_latency(f: h5py.File) -> Dict[str, Any]:
+    """The ego's commit reaches Unity promptly (T-LANE-CHANGE-COMMIT-TRANSPORT, 2026-11-18): Unity's selected lane — and with it the GT
+    selected-lane fields, the radar association and a scenario's `accel_on_ego_commit` trigger — follows the commanded target lane within
+    a few frames. The bridge holds one latest command; while only the camera writer's carried the target lane, the inter-frame writer's
+    overwrote it and the commit landed 0.07–0.82 s late, cadence-dependent. WARN names the transport arm; SKIP without a target change."""
+    fid, title, ref = "target_lane_command_latency", "Commanded target lane reaches Unity's selected lane promptly", "T-LANE-CHANGE-COMMIT-TRANSPORT (2026-11-18)"
+    try:
+        from tools.lane_compliance import target_lane_command_latency, F_TARGET, F_SEL_IDX, TARGET_LANE_COMMAND_LATENCY_WARN_S as lim
+    except Exception as exc:  # pragma: no cover
+        return _finding(fid, title, "SKIP", f"helper unavailable: {exc!r}", motivated_by=ref)
+    fields = [F_TARGET, F_SEL_IDX]
+    r = target_lane_command_latency(f)
+    if r["status"] == "absent":
+        return _finding(fid, title, "SKIP", "no target-lane / selected-lane fields (recording before 2026-11-11)", fields=fields, motivated_by=ref)
+    if r["status"] == "no_change":
+        return _finding(fid, title, "SKIP", "the target lane never changed", fields=fields, motivated_by=ref)
+    arm = None
+    try:
+        raw = f[SNAPSHOT][0]
+        cfg = json.loads(raw.decode() if isinstance(raw, bytes) else str(raw))
+        arm = (((cfg.get("behavior") or {}).get("lane_change") or {}).get("target_lane_command_writers"))
+    except Exception:
+        pass
+    r["writers_arm"] = arm
+    thr = f"every target-lane change shows in Unity's selected lane within {lim} s"
+    late = [x for x in r["latency_s"] if x > lim]
+    head = f"{r['n_changes']} target-lane change(s): latency {r['latency_s']} s ({r['latency_frames']} frames), {r['unapplied']} never applied; writers arm {arm or 'absent (camera_only)'}"
+    if not late and not r["unapplied"]:
+        return _finding(fid, title, "PASS", head, value=r, threshold=thr, fields=fields, motivated_by=ref)
+    why = ("  ← the inter-frame writer's command carries no target lane and overwrites the camera writer's (set behavior.lane_change."
+           "target_lane_command_writers: all)" if arm != "all" else "  ← with BOTH writers carrying it: read the bridge / Unity command poll, not the planner")
+    return _finding(fid, title, "WARN", head + why + "; a scenario's ego-commit trigger and the GT selected-lane fields are late by the same time",
+                    value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def check_lane_change_reference_replay(f: h5py.File) -> Dict[str, Any]:
     """The reference the controller was steered to during a lane change is the commanded path (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12).
     FAIL-class: `lane_reference_cross_track_m` must equal road-frame offset − `lane_reference_offset_m` on every frame (1 mm), and on a
@@ -2006,7 +2042,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_traffic_actor_reaction,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_field_health,
 ]
 
 

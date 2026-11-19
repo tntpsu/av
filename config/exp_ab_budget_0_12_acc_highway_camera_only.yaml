@@ -1,0 +1,28 @@
+# EXPERIMENT overlay — config/exp_ab_budget_0_12_acc_highway.yaml PLUS the legacy target-lane transport (T-LANE-CHANGE-COMMIT-TRANSPORT, 2026-11-18):
+# the same-session control for the awake 0.12 g L3 cell, where the late commit cost the abort its window (3 of 5 past the abort point).
+trajectory:
+  target_speed: 15.0
+  lateral_accel_budget_g: 0.12
+  mpc:
+    mpc_v_max: 17.0
+control:
+  longitudinal:
+    max_speed: 17.0
+safety:
+  max_speed: 17.0
+acc:
+  enabled: true
+  gap_alpha: 0.30
+  rate_alpha: 0.20
+  target_gap_time_headway_s: 2.5
+  min_gap_s0_m: 2.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 2.5
+  cutout_speed_mps: 0.05
+  fallback_frames: 5
+  reengage_frames: 3
+  disengage_ramp_mps2: 2.0
+  detection_range_m: 150.0
+behavior:
+  lane_change:
+    target_lane_command_writers: camera_only

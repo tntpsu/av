@@ -1,0 +1,6 @@
+# Kill-switch overlay — the legacy target-lane transport (T-LANE-CHANGE-COMMIT-TRANSPORT, 2026-11-18): only the camera writer's command carries
+# the target lane, the inter-frame writer's overwrites it with −1, and the ego's commit reaches Unity when its poll happens to sample the
+# camera command first (0.07–0.22 s late with the display asleep, 0.15–0.82 s awake on the 2026-11-18 L3 certification runs).
+behavior:
+  lane_change:
+    target_lane_command_writers: camera_only

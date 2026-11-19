@@ -1528,6 +1528,10 @@ behavior:
     # (was 0.16–0.23), SI 100, LaneCompliance 100, 0 collisions; highway_3lane without a candidate 97.36 (no_incentive), highway_65 99.95 identity.
     # `false` = kill-switch (overlay config/exp_ab_lane_change_off.yaml). Only a road with lane_change_permitted: true can ever change lanes.
     enabled: true
+    # 2026-11-18 (T-LANE-CHANGE-COMMIT-TRANSPORT): `all` = BOTH steering writers' commands carry the target lane; `camera_only` = the legacy
+    # transport, where the inter-frame command overwrote it with −1 and the commit reached Unity 0.07–0.82 s late (kill-switch,
+    # config/exp_ab_target_lane_command_camera_only.yaml). Unity's selected lane, the radar association and a scenario's ego-commit trigger follow it.
+    target_lane_command_writers: all
     politeness: 0.3                 # p: weight of the followers' acceleration change in the incentive (Treiber 0.2–0.5)
     incentive_threshold_mps2: 0.3   # Δa_th: the incentive must exceed this (Treiber 0.1–0.3; a lead 1 m/s under v0 at 12 m/s reads +0.59)
     confirm_s: 1.0                  # the incentive must hold above Δa_th this long before the commit (continuous utility, time hysteresis)
