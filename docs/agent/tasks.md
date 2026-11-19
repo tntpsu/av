@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-18 14:00 (everything to here COMMITTED in ten single-topic commits: build stamp, traffic-station arms + typed cars, signed-κ oscillation windows, run-end censoring, open-track end stop, geometry check on a grid — highway launch 28 s → 0.06 s, newest-recording test pickers, docs, overlays, reports. T-TRACK-LOOP-FLAG filed OPEN: five base tracks and 19 scenarios say `loop: true` on an open path; the flag drives the profiles, the odometer and Unity's actors, so it is not flipped without pairs. 0.12 g NOT promoted; traffic-station arms NOT promoted.) Previous: 2026-11-18 13:05 (typed traffic cars are the LAUNCHER default; T-SPEED-BUDGET-0-12-CERTIFY lane-change half scored in both regimes — P/W/F asleep 23/11/1 → 25/10/0, awake 24/11/0 → 20/12/3: the awake 0.12 g L3 abort scenario collides in 3 of 5, T-LANE-CHANGE-ABORT-WINDOW-0-12 filed; ρ identified 0.50 at 0.10 g / 0.45 at 0.12 g, YAML still 0.35; T-SLOOP-OPEN-TRACK-END fix installed and validated, 10 of 10 new-rule runs stop at 442–443 m, the legacy control ran off the end again. NOT promoted, nothing committed.)
+**Last updated:** 2026-11-18 19:30 (T-LANE-CHANGE-COMMIT-TRANSPORT FIXED and committed `ffd82d9`: the inter-frame writer's command now carries the target lane — commit → Unity ≤ 0.167 s over 120 changes in both regimes; L3 40 of 40 aborted across four arms; the same-session legacy control did not reproduce the morning's 0.82 s tail; gate zero-offset defect fixed `34b7bd5`; 0.12 g abort margin identified 0.20, not changed; a 150-run ρ block on the other five L scenarios is RECORDING — its results are not in this file yet). Previous: 2026-11-18 14:00 (everything to here COMMITTED in ten single-topic commits: build stamp, traffic-station arms + typed cars, signed-κ oscillation windows, run-end censoring, open-track end stop, geometry check on a grid — highway launch 28 s → 0.06 s, newest-recording test pickers, docs, overlays, reports. T-TRACK-LOOP-FLAG filed OPEN: five base tracks and 19 scenarios say `loop: true` on an open path; the flag drives …)
 
 ---
 
@@ -356,6 +356,55 @@ involved — L3c / L3d, which have one, did not collide in any cell. (5) ρ at 0
 **Consequence: 0.12 g is NOT certifiable as-is in the awake regime** — an abort scenario that passes 15 of 15 in the other three cells fails 3 of 5 with a collision. Filed **T-LANE-CHANGE-ABORT-WINDOW-0-12**
 (P1 for the 0.12 g promotion): find the awake trigger delay, then choose between re-identifying ρ / the abort margin at 0.12 g and a predictive follower check (the follower's acceleration, not only its
 state at this frame). No fix chosen, nothing tuned.
+
+**T-LANE-CHANGE-COMMIT-TRANSPORT — FIXED 2026-11-18 19:00 (`ffd82d9`; kill-switch `behavior.lane_change.target_lane_command_writers: camera_only`, `config/exp_ab_target_lane_command_camera_only.yaml`). This is the "awake trigger delay" T-LANE-CHANGE-ABORT-WINDOW-0-12 asked for.**
+
+*Measurement — the 20 certification L3 recordings (legacy transport, boxes):*
+
+| cell | commit→follower accel (s) | commit→unsafe (s) | abort clearance at unsafe (m) | outcome |
+|---|---|---|---|---|
+| asleep 0.10 g | 0.53–0.66 | 1.17–1.25 | +0.492 … +0.556 | 5/5 aborted |
+| asleep 0.12 g | 0.55–0.69 | 1.15–1.29 | +0.301 … +0.444 | 5/5 aborted |
+| awake 0.10 g | 0.62–0.88 | 1.26–1.50 | +0.274 … +0.492 | 5/5 aborted |
+| awake 0.12 g | 0.67, 0.72 (aborts); 0.80, 0.82, 1.30 (FAILs) | 1.30, 1.35; 1.45, 1.43, 1.93 | +0.287, +0.227; +0.105, +0.121, −0.588 | 2 aborted, 3 committed_past_abort_point |
+
+Follower accel→unsafe is 0.58–0.66 s in all 20 runs and Unity's lane switch→follower accel is 0.42–0.50 s (the scenario's 0.5 s `accel_delay_s`): the whole spread is in commit→Unity. Commit → `ground_truth/selected_lane_index` per change (`tools/lane_compliance.target_lane_command_latency`): asleep n 40, median 0.110 s, p90 0.206, max 0.249; awake n 31, median 0.141, p90 0.35, max 0.817 s (17 frames, `100333`, a FAIL), 5 changes > 0.25 s.
+
+*Mechanism:* the bridge keeps ONE latest command and the orchestrator writes it from TWO steering writers per camera cycle. Only the camera writer sent `target_lane_index`; the inter-frame writer sent the client default −1, which `AVBridge.cs` ignores, so the commit reached Unity only when its poll sampled the camera writer's command. Inter-frame duty is 0.37–0.39 asleep and 0.56–0.71 awake — the cadence dependence. Unity's GT selected-lane fields, the radar association and every actor keyed on the ego's commit lagged by the same delay. Lint `lane_reference_identity` tests only frames where target == selected, so it could not see a lag. The same class as the two-LMPC-writer reference gap: a per-command quantity set at one call site.
+
+*Fix:* one helper, `AVStack._command_target_lane_index(writer)`, feeds the camera send, the inter-frame send and the recorded command; an AST test fails if any `set_control_command` call omits the target lane. Lint `target_lane_command_latency` (WARN > 0.25 s or an unapplied change) + ARM key.
+
+*Measurement — validation block 2026-11-18 17:46–18:55, 40 runs, L3 only, typed cars, 5 per cell, arm order alternated; every run's regime verified from median dt (0.050 awake, 0.0352–0.0356 asleep) and its arm from the snapshot:*
+
+| arm | regime | P/W/F | latency median / max (s) | commit→accel (s) | commit→unsafe (s) | abort clearance (m) |
+|---|---|---|---|---|---|---|
+| A production 0.10 g | awake | 5/0/0 | 0.100 / 0.166 | 0.56–0.64 | 1.15–1.25 | +0.493 … +0.574 |
+| A | asleep | 3/2/0 | 0.102 / 0.142 | 0.55–0.60 | 1.18–1.24 | +0.506 … +0.547 |
+| B ρ 0.50 | awake | 5/0/0 (one FAIL was the gate's own defect, below) | 0.102 / 0.150 | 0.55–0.60 | 1.17–1.23 | +0.573 … +0.605 |
+| B | asleep | 4/1/0 | 0.103 / 0.109 | 0.53–0.60 | 1.15–1.25 | +0.560 … +0.613 |
+| C 0.12 g | awake | 3/2/0 | 0.117 / 0.167 | 0.55–0.63 | 1.18–1.22 | +0.378 … +0.418 |
+| C | asleep | 4/1/0 | 0.102 / 0.140 | 0.55–0.60 | 1.18–1.22 | +0.372 … +0.413 |
+| D 0.12 g + `camera_only` | awake | 2/3/0 | 0.133 / 0.267 | 0.53–0.60 | 1.16–1.20 | +0.399 … +0.431 |
+| D | asleep | 5/0/0 | 0.104 / 0.241 | 0.53–0.64 | 1.16–1.27 | +0.330 … +0.440 |
+
+40 of 40 aborted (`aborted_follower`), 0 collisions. The asleep WARNs on A / B are lint `signal_integrity_rate_limit_source`, not the manoeuvre. **The same-session legacy control (D) did NOT reproduce the morning's tail** — max 0.267 s against 0.817 s, 0 of 10 failed against 3 of 5. The fix removes the mechanism (max 0.167 s over 120 changes on A / B / C); that it removes the awake 0.12 g FAILs rests on the morning recordings' own timing (commit→accel = latency + 0.42–0.50 s) and 10 of 10 arm-C runs, not on a same-session reproduction. Why the tail was long in the morning and short in the evening is NOT explained (not tested: the phase between Unity's poll and the two writers under vsync lock).
+
+*Abort margin at 0.12 g:* the car went 0.152–0.171 m beyond the planned turnaround on 6 of 20 0.12 g runs (C awake 0.171, 0.159; C asleep 0.155; D awake 0.158, 0.163, 0.152) against `abort_tracking_margin_m` 0.15, identified at 0.10 g; no 0.10 g run crossed it. By the ρ rounding rule the 0.12 g margin is 0.20. NOT changed — 0.12 g is not promoted.
+
+*Harness (`tests/lane_change_harness.run_l3_abort`, follower 8.0 m/s², production planner; kinematic and dynamic plants agree) — abort clearance vs the follower's delay after the commit:*
+
+| delay (s) | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 | 1.15 | 1.3 | 1.5 |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.10 g clearance (m) | 0.714 | 0.683 | 0.649 | 0.611 | 0.564 | 0.504 | 0.402 | 0.288 | collision |
+| 0.12 g clearance (m) | 0.676 | 0.637 | 0.582 | 0.515 | 0.439 | 0.355 | 0.215 | collision | collision |
+
+The harness is optimistic against Unity (Unity +0.287 / +0.227 at commit→unsafe 1.30 / 1.35 s, harness 0.515 at 1.35 s): it ranks, it does not measure. At an on-time stimulus the 0.12 g path gives up 0.12–0.15 m of clearance in Unity (0.04–0.05 m on the harness at the same delay); both agree its window closes earlier.
+
+*T-LANE-CHANGE-ABORT-WINDOW-0-12 after this:* the delay is found and fixed; with the stimulus on time 0.12 g aborts 10 of 10 in both regimes. Still open for a 0.12 g promotion: the margin 0.15 → 0.20, ρ at 0.12 g on the fixed transport (block of 150 runs launched 19:01, five other L scenarios × A / B / C × both regimes), and the shorter window itself — a follower that starts later than the scenario's 0.5 s is a real case the L3 file does not test.
+
+*Also fixed (`34b7bd5`):* the L3 gate read an abort return offset of exactly 0.0 m as missing (`(x or 9) <= 0.5`) and FAILED `174750`; that run is a PASS.
+
+*Not tested:* the fix on L2 / L3b / L3c / L3d / L5 (in the running block); the radar-association lag it removes (not measured before or after); ACC scenarios (no lane change, so the command is unchanged by construction — not run).
 
 **T-TRACK-GEOMETRY-CHECK-LAUNCH-COST — DONE 2026-11-18 (infrastructure).** `av_stack/track_geometry.py::find_geometry_violations` runs at every launch
 (`AVStack.__init__` → `_load_reference_entry_track_profile`) and compared every 0.5 m centreline segment with every other one: O(n²). Added 2026-03-11 (`72557ae`) after a mis-specified `mixed_radius.yml`

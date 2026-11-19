@@ -1683,5 +1683,36 @@
     "prevention": "Every newest-recording picker rejects EXPERIMENT recordings (experiment_arm); a sign heuristic states the frames it is valid on.",
     "detection_method": "full pytest suite before the commit split",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-18",
+    "commit_summary": "ffd82d9 fix(lane-change): every steering writer's command carries the target lane (T-LANE-CHANGE-COMMIT-TRANSPORT)",
+    "issue": "A lane-change commit or abort reached Unity 2-17 frames late (up to 0.817 s awake): the inter-frame steering writer's command carried no target lane, so Unity saw it only when its poll sampled the camera writer's command. The L3 follower's trigger, GT selected-lane fields and radar association lagged with it.",
+    "deduction_eliminated": "Awake 0.12 g L3: 3 of 5 committed_past_abort_point (collision) in the morning certification; after the fix 10 of 10 aborted in both regimes. Same-session legacy control did not reproduce the tail (max 0.267 s).",
+    "tracks_affected": [
+      "highway_3lane_l3_abort_accelerating_follower",
+      "all L scenarios (commit-keyed timing)"
+    ],
+    "root_cause": "Two time-multiplexed writers into one latest-command slot; a per-command field was set at one call site only (the two-writers-one-reference class).",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "One helper for every per-command field, an AST test that every set_control_command call passes it, and a lint that measures command -> plant-applied latency per change.",
+    "detection_method": "timing decomposition of 20 certification recordings (commit -> Unity lane -> actor accel -> unsafe), then AVBridge.cs read",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-18",
+    "commit_summary": "34b7bd5 fix(gate): an abort offset or excursion of exactly zero is a value, not missing",
+    "issue": "lane_change_scenario_gate read an abort return offset of 0.0 m as missing via `(x or 9) <= bar` and FAILED a clean L3 run.",
+    "deduction_eliminated": "1 false FAIL in 40 L3 runs (recording_20261118_174750)",
+    "tracks_affected": [
+      "highway_3lane_l3_abort_accelerating_follower"
+    ],
+    "root_cause": "Falsy-zero default on a measurement that can legitimately be 0.0.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-detection",
+    "prevention": "Test a gate's bar at the exact-zero value of every measurement; use `is not None`, never `or <sentinel>`.",
+    "detection_method": "gate --json check list on the one FAIL of a 40-run block",
+    "detection_delay_iterations": 0
   }
 ]

@@ -197,6 +197,8 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
   definition (`tools/lane_change_analysis.tracking_overhead`; the constant = the max over runs of the worse
   cadence regime, rounded up to 0.05) and quote the window with the number. Kills
   `config/exp_ab_lane_change_overhead_ratio_0.yaml` / `_0_47.yaml`.
+  The target lane reaches Unity in EVERY writer's command: `target_lane_command_writers: all` (kill `camera_only`,
+  `config/exp_ab_target_lane_command_camera_only.yaml`); lint `target_lane_command_latency`.
 - **Lane change in traffic:** `traffic_source: gt_lane_table` (kill `radar_candidate`, which cannot see a
   follower); `keep_right_bias_mps2: 0.5`. The abort is a reachability decision: `abort_decision: reachable_set`,
   `abort_path_sizing: two_phase`, `abort_lateral_accel_budget_mps2: 1.5` (pinned to
@@ -387,6 +389,7 @@ report-only. Definitions: `docs/agent/metrics.md` §7b.
 | 2026-11-13 15:27 | plan-view GT curvature (player) | hill / g1 / g2 pre-arc numbers, κ-scheduled heading-state numbers |
 | 2026-11-17 | Perception stability scored vs the GT lane lines | Perception layer and overall on hairpin_15, s_loop, hill_g1 and the L scenarios |
 | 2026-11-18 | traffic actors drawn as typed cars (launcher default; arm `vehicle/traffic_vehicle_typed_visuals`) | camera-dependent numbers on traffic scenarios (Perception on ACC / L) |
+| 2026-11-18 19:00 | lane-change commit carried by both steering writers | commit-keyed timing on L scenarios (L3 follower trigger, GT selected-lane lag), awake L3 verdicts |
 
 ### Reading a recording
 

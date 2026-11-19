@@ -680,6 +680,13 @@ until the segmentation retraining (T-PERC-MULTILANE-CV-FALLBACK).
 
 ## Behaviour layer — the lane-change decision and its reference PATH (2026-11-12, T-CAP-MULTILANE-HIGHWAY Phase 3; landed kill-switched)
 
+**Command transport (2026-11-18, T-LANE-CHANGE-COMMIT-TRANSPORT):** the target lane travels to Unity inside the control command, and the bridge
+keeps ONE latest command that TWO steering writers overwrite per camera cycle. Both now carry `LaneModel.target_lane_index` through
+`AVStack._command_target_lane_index(writer)` (`behavior.lane_change.target_lane_command_writers: all`; `camera_only` = the legacy transport, where
+the inter-frame writer sent −1 and Unity saw a commit 2–17 frames late, cadence-dependent). Anything Unity keys on the ego's commit — the GT
+selected-lane fields, radar association, a scenario actor's `accel_on_ego_commit` — inherits this latency; lint `target_lane_command_latency`
+reads it per change. A new per-command field belongs in that helper's pattern: one source, every writer.
+
 **Sizing (2026-11-13, T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE — PROMOTED with `behavior.lane_change.enabled: true`):** the lateral budget is the CAR's allowance.
 The road's κ·v² comes off it first; what remains is split between the path and the tracking controller's IDENTIFIED overhead: a_path = a_rem / (1 + ρ),
 `tracking_overhead_ratio` ρ 0.47 (seven 11-13 gate runs at 14.5 m/s: car − path = +0.37…+0.55 over a 0.93–0.94 path; the overhead is the heading state's

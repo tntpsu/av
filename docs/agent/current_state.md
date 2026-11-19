@@ -1,11 +1,25 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-18 14:00 (everything to here COMMITTED in ten single-topic commits: build stamp, traffic-station arms + typed cars, signed-κ oscillation windows, run-end censoring, open-track end stop, geometry check on a grid — highway launch 28 s → 0.06 s, newest-recording test pickers, docs, overlays, reports. T-TRACK-LOOP-FLAG filed OPEN: five base tracks and 19 scenarios say `loop: true` on an open path; the flag drives the profiles, the odometer and Unity's actors, so it is not flipped without pairs. 0.12 g NOT promoted; traffic-station arms NOT promoted.) Previous: 2026-11-18 13:05 (typed traffic cars are the LAUNCHER default; T-SPEED-BUDGET-0-12-CERTIFY lane-change half scored in both regimes — P/W/F asleep 23/11/1 → 25/10/0, awake 24/11/0 → 20/12/3: the awake 0.12 g L3 abort scenario collides in 3 of 5, T-LANE-CHANGE-ABORT-WINDOW-0-12 filed; ρ identified 0.50 at 0.10 g / 0.45 at 0.12 g, YAML still 0.35; T-SLOOP-OPEN-TRACK-END fix installed and validated, 10 of 10 new-rule runs stop at 442–443 m, the legacy control ran off the end again. NOT promoted, nothing committed.)
+**Last updated:** 2026-11-18 19:30 (T-LANE-CHANGE-COMMIT-TRANSPORT FIXED and committed `ffd82d9`: the inter-frame writer's command now carries the target lane — commit → Unity ≤ 0.167 s over 120 changes in both regimes; L3 40 of 40 aborted across four arms; the same-session legacy control did not reproduce the morning's 0.82 s tail; gate zero-offset defect fixed `34b7bd5`; 0.12 g abort margin identified 0.20, not changed; a 150-run ρ block on the other five L scenarios is RECORDING — its results are not in this file yet). Previous: 2026-11-18 14:00 (everything to here COMMITTED in ten single-topic commits: build stamp, traffic-station arms + typed cars, signed-κ oscillation windows, run-end censoring, open-track end stop, geometry check on a grid — highway launch 28 s → 0.06 s, newest-recording test pickers, docs, overlays, reports. T-TRACK-LOOP-FLAG filed OPEN: five base tracks and 19 scenarios say `loop: true` on an open path; the flag drives …)
 **Current milestone:** S2-M1 — **1 of 6 tracks meets the all-layers-≥95 bar (highway_65) as of 2026-10-11**, after the scorer started measuring at-car lateral error (09-28), the real clock (10-05) and speed compliance (10-11). The "5 of 5" of early October was the lookahead frame and a scorer with no task-completion term. ACC emergency brake authority restored on G2 (885 → 2 e-stops, 99.8% reduction) via plan `acc-idm-accel-plumbing.md`. Frenet-frame MPC reference remains in shadow-mode.
 
 
 
 
+
+## 2026-11-18 19:30 — lane-change commit transport fixed; L3 40 of 40 on four arms; ρ block recording
+
+- **T-LANE-CHANGE-COMMIT-TRANSPORT (`ffd82d9`):** the inter-frame steering writer sent no target lane, so a commit or abort reached Unity only
+  when its poll sampled the camera writer's command — 2–4 frames asleep, up to 17 frames (0.817 s) awake. The L3 follower's trigger, the GT
+  selected-lane fields and the radar association lagged with it. Fixed behind `behavior.lane_change.target_lane_command_writers` (`all`; kill
+  `camera_only`); lint `target_lane_command_latency`. Full tables: tasks.md, the block of the same name.
+- **Validation (40 runs, L3, typed cars, both regimes verified from dt):** commit → Unity max 0.167 s on the three fixed arms; 40 of 40
+  aborted, 0 collisions; 0.12 g abort clearance +0.372 … +0.418 m against 0.10 g +0.493 … +0.574 m. **The legacy control arm did not
+  reproduce the morning's long tail** (max 0.267 s), so the link to the three morning FAILs rests on those recordings' own timing.
+- **0.12 g is still NOT promoted.** Its abort margin identifies at 0.20 (0.152–0.171 m beyond the planned turnaround on 6 of 20 runs; 0.15
+  today). ρ on the fixed transport is being measured: 150 runs (L2, L5, L3b, L3c, L3d × production / ρ 0.50 / 0.12 g × both regimes) launched
+  19:01. On L3 alone ρ read ≤ 0.342 at 0.10 g — below the 0.35 constant — so the 0.50 promotion is NOT assumed.
+- **Gate defect (`34b7bd5`):** an abort return offset of exactly 0.0 m read as missing and failed one run.
 
 ## 2026-11-18 13:05 — typed cars on by default; lane-change certification scored in BOTH regimes (awake 0.12 g fails the abort scenario); end-of-track fix installed + validated. NOT promoted (all of it committed 2026-11-18 14:00)
 
