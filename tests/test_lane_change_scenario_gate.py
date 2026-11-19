@@ -129,6 +129,12 @@ class TestL3:
         R = G.evaluate(F)
         assert "abort_excursion" in _failed(R) and "whole abort" in [c for c in R["checks"] if c["name"] == "abort_excursion"][0]["detail"]
 
+    def test_a_car_exactly_back_on_the_origin_position_passes(self):
+        F = self._l3(); F["aborts"][0]["offset_from_origin_at_return_s_m"] = 0.0   # 2026-11-18 `174750`: 0.0 read as missing and FAILED the run
+        assert G.evaluate(F)["verdict"] == "PASS"
+        F = self._l3(); F["aborts"][0]["offset_from_origin_at_return_s_m"] = None
+        assert "back_in_origin_lane" in _failed(G.evaluate(F))
+
     def test_abort_past_the_divider_or_unjustified_fails(self):
         F = self._l3(); F["aborts"][0]["progress_at_abort"] = 0.6
         assert "abort_on_origin_side" in _failed(G.evaluate(F))
