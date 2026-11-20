@@ -2202,5 +2202,32 @@
       "T-SPEED-DERIVE-DEAD",
       "T-METRIC-OSC-GROWTH-AMPLITUDE"
     ]
+  },
+  {
+    "date": "2026-11-20",
+    "target_metric": "T-LONG-GRADE-HUNT \u2014 free-road speed hold on grades (lint grade_speed_hold: brake on climb / throttle on descent duty)",
+    "target_track": "i79_nb_km53_climb, hill_highway (+ hill_g1 / hill_g2 regression)",
+    "approach": "control.longitudinal.grade_reference_offset_enabled false: drop the speed planner's gravity term from the kinematic acceleration reference (gravity counted once, as the controller's throttle feed-forward). Awake A/B 5 + 5 per track at 18b3aab + working tree (40 runs, median dt 0.050); asleep block not run",
+    "fix_level": "CODE_PATCH",
+    "hypothesis": "Gravity is counted twice (planner reference + controller feed-forward); with one term the climb holds on throttle alone and the descent on the brake alone (harness: brake 0 % on +2\u2026+5 %, throttle 0 % on \u22123.5\u2026\u22125 %).",
+    "outcome": "NO_IMPROVEMENT",
+    "outcome_status": "OPEN",
+    "metric_before": 28.0,
+    "metric_after": 0.0,
+    "root_cause_of_failure": "model_plant_mismatch",
+    "root_cause_detail": "I-79 climb brake duty 27\u201329 % \u2192 0 % (5/5 PASS, v 12.30 \u2192 12.00) \u2014 the mechanism is right. Not promoted: hill_highway's 5 % descent still hunts (throttle on 26\u201332 % of descent frames, was 15\u201319 %) with the remaining 1.8 \u00d7 g\u00b7sin \u03b8 feed-forward over-braking the descent; the harness does not show it (one term at \u22125 %: brake 100 %), so the plant differs there. Also unattributed: one hill Perception 94.0, one corridor odometer FAIL; G1 TTC min 0.04 s past the preregistered tolerance.",
+    "iterations_spent": 1,
+    "files_changed": [
+      "av_stack/orchestrator.py",
+      "config/av_stack_config.yaml",
+      "config/exp_ab_grade_reference_offset_single.yaml",
+      "config/exp_ab_grade_reference_offset_legacy.yaml",
+      "config/exp_ab_grade_reference_offset_legacy_acc_hill_highway.yaml",
+      "tools/debug_visualizer/backend/invariant_lint.py",
+      "tests/test_grade_speed_hold.py"
+    ],
+    "superseded_by": null,
+    "resolved_by": null,
+    "commit": "5b3564a"
   }
 ]
