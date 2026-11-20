@@ -1750,5 +1750,21 @@
     "prevention": "tests/test_track_end_stop.py pins the flag to the path's closure; OPEN_TRACKS_STILL_SAYING_LOOP can only shrink. An A/B must confirm the run reaches the stations where the arms differ (the first s_loop block ended 8 m short of them)",
     "detection_method": "track_path_closure vs the YAML flag while fixing the s_loop end-of-track stop (T-SLOOP-OPEN-TRACK-END)",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-20",
+    "commit_summary": "ec7863b \u2014 the launched --track-yaml is the map (resolve_track_map_path), not a name lookup in tracks/ and tracks/scenarios/",
+    "issue": "AVStack._load_reference_entry_track_profile found the track map by NAME in tracks/ and tracks/scenarios/ only; a track launched from any other path (tracks/corridors/) ran with NO map \u2014 the first I-79 corridor run drove 4.5 km with the map odometer at 0.0 (no curvature preview, no velocity-profile stations, no \u03ba feed-forward)",
+    "deduction_eliminated": "none in the score \u2014 the map-less run still scored as a drive; the only signal was lint map_odometer_vs_gt FAIL (odometer \u2212 GT station median \u22122311 m). Valid run after the fix: overall 100.0, lint 0 FAIL",
+    "tracks_affected": [
+      "i79_nb_km53_climb",
+      "any track outside tracks/ and tracks/scenarios/"
+    ],
+    "root_cause": "An input addressed by NAME while the run was launched with a PATH: the map loader re-derived the file from Path(track_yaml_path).stem and searched two fixed folders, silently returning no map (a logger warning) when the file lived elsewhere",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Load inputs from the path the run was launched with; a missing map should fail loudly, not run map-less. Test pinned: every existing track/scenario resolves the same file by path and by name; the corridor resolves only by path; the full constructor builds the corridor map (tests/test_osm_corridor_to_track.py::TestTheMapIsTheLaunchedFile)",
+    "detection_method": "lint_recording_invariants.py (map_odometer_vs_gt FAIL) on the first corridor recording, then the odometer vs GT-station trace",
+    "detection_delay_iterations": 0
   }
 ]
