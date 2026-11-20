@@ -130,7 +130,7 @@ the next step:* with gravity counted once the feed-forward is still 1.8 × g·si
 0.49 physical pull, which the outer loop answers with throttle (T-LONG-GRADE-FF-RECAL); the harness does NOT show it (one term at −5 %: brake 100 %,
 throttle 0 %), so diff the plant on hill_highway's descent before any new arm.
 
-*Round-1 diagnosis (16:40–17:10, offline, no Unity) — every miss attributed:* (i) **the check was mis-specified**: it counted planned acceleration —
+*Round-1 diagnosis (16:20–16:39, offline, no Unity) — every miss attributed:* (i) **the check was mis-specified**: it counted planned acceleration —
 hill's descent follows an R100 arc and the profile ramps 10.85 → 12 m/s at up to 1.16 m/s² there (gravity gives 0.49), so B's throttle was correct and
 B then held the descent on the brake alone, while A hunted (0.55 brake pulse to 10.88 m/s, then throttle). `grade_speed_hold` now judges only HOLD
 frames (|d target/dt| < 0.15 m/s², |v − target| < 0.5): I-79 A brake on climb 18–19 % / B 0 %; hill descent throttle A 2–5 % / B 1–2 %; hill 5 %
@@ -142,7 +142,7 @@ event on FLAT road (width residual to 3.77 m; arm-independent — the arms are i
 corridor odometer FAIL was a 0.52 s Unity hitch at 12 m/s: Δposition 6.2 m > the 5 m teleport guard → that distance dropped (−7.4 m vs −1.2 m) →
 T-ODOMETER-TELEPORT-GUARD-HITCH. (v) G1 TTC median 8.77 vs 8.91 s: real, small, ≈ 4× above the 2.0 s gate.
 
-*Round 2 (preregistered 17:15, before the first run):* A = base (legacy: double count, gain 1.8); C = `config/exp_ab_grade_physical.yaml` (one term,
+*Round 2 (preregistered 16:39, before the first run):* A = base (legacy: double count, gain 1.8); C = `config/exp_ab_grade_physical.yaml` (one term,
 gain 1.0; hill_g*: `…_physical_acc_hill_highway.yaml`); I-79 km 53, hill_highway, G1, G2; 5 pairs per regime, both regimes. PROMOTE C only if in BOTH:
 (1) every C run on I-79 and hill_highway: `grade_speed_hold` (hold frames) PASS; every A run on I-79 WARN; (2) I-79 C climb / descent median speed within
 12.00 ± 0.15 / ± 0.25; (3) every C run: every layer ≥ 95, 0 e-stops, 0 lint FAIL — an arm-independent event identified by its objective signature
