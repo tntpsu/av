@@ -216,6 +216,11 @@ class PointMassPlant:
     gravity_gain: float = 1.0      # 1.0 = physical g·sin(grade)
     drag_per_mps: float = 0.0
     actuator_lag_s: float = 0.09   # command → delivered acceleration (a TIME; frames derived from the run's dt)
+    # Unity's REAL standstill (T-G2-ROLLBACK-UNSIGNED-SPEED, 2026-11-20): `CarController` holds the car with wheel brake torque only while brakeInput > 0
+    # at |v| ≤ brakeHoldSpeed (0.3 m/s); with throttle and brake both 0 a car on a grade ROLLS BACK, and above 0.3 m/s the brake is a deceleration
+    # request against the velocity. Off by default (the legacy clamp at 0 below), so every existing reproducer is unchanged.
+    unity_brake_hold: bool = False
+    brake_hold_speed_mps: float = 0.3
     actuator_lag_frames: Optional[int] = None   # explicit override (legacy tests); None → round(actuator_lag_s / dt), min 1
     # Unity's posted-limit plant (T-UNITY-SPEED-PREVENTION-BAND, 2026-11-08). `speed_clamp_mps`: the hard velocity clamp
     # (CarController L1618, v = min(v, limit) after the step). `prevention_band`: the LEGACY soft governor — throttle × 0.15
@@ -262,6 +267,23 @@ class PointMassPlant:
             if v > self.speed_clamp_mps * self.band_cutoff:
                 thr = 0.0
         self.last_throttle_effective = float(thr)
+        if self.unity_brake_hold:
+            if brk > 0.0 and abs(v) <= self.brake_hold_speed_mps:
+                if self.k_throttle * thr <= G_MPS2 * abs(math.sin(grade_rad)) * self.gravity_gain + self.k_brake * brk:
+                    self.last_clamp_active = False
+                    return 0.0                                                  # wheel brake torque holds the car
+            sgn = 1.0 if v > 0.0 else (-1.0 if v < 0.0 else 0.0)
+            a = (self.k_throttle * thr
+                 - self.k_brake * brk * sgn                                     # the decel request opposes the motion (Unity: −velocity.normalized)
+                 - G_MPS2 * math.sin(grade_rad) * self.gravity_gain
+                 - self.drag_per_mps * v)
+            v_new = v + a * dt
+            if sgn != 0.0 and brk > 0.0 and (v_new > 0.0) != (sgn > 0.0) and abs(v_new) < self.k_brake * brk * dt:
+                v_new = 0.0                                                     # one step can never reverse the car on the brake alone
+            self.last_clamp_active = bool(self.speed_clamp_mps is not None and v_new > self.speed_clamp_mps)
+            if self.last_clamp_active:
+                v_new = float(self.speed_clamp_mps)
+            return float(v_new)
         a = (self.k_throttle * thr
              - self.k_brake * brk
              - G_MPS2 * math.sin(grade_rad) * self.gravity_gain
@@ -270,7 +292,7 @@ class PointMassPlant:
         self.last_clamp_active = bool(self.speed_clamp_mps is not None and v_new > self.speed_clamp_mps)
         if self.last_clamp_active:
             v_new = float(self.speed_clamp_mps)
-        # A stopped car on an incline does not roll backwards in Unity (brake hold).
+        # Legacy assumption (kept for the existing reproducers): the car never rolls back. FALSE in Unity — see unity_brake_hold.
         return max(0.0, v_new)
 
 
@@ -545,7 +567,7 @@ def run_closedloop(
         reading = sensor.read_frame(raw)
 
         # ── measured speed (the controllers never see the true state) ───────
-        v_meas = v + (float(_rng.normal(0.0, speed_noise_sigma_mps)) if speed_noise_sigma_mps > 0.0 else 0.0)
+        v_meas = abs(v) + (float(_rng.normal(0.0, speed_noise_sigma_mps)) if speed_noise_sigma_mps > 0.0 else 0.0)   # Unity reports |v|
         v_meas = max(0.0, v_meas)
 
         # ── ACC (note: production steps this with a fixed 1/30 s) ───────────
@@ -573,6 +595,7 @@ def run_closedloop(
         reference_accel = out.idm_accel_mps2 if route_idm else planned_accel
 
         # ── longitudinal controller  (VehicleController.compute_control) ────
+        lon.rolling_back = bool(v < -0.05)                 # the orchestrator's signed-speed flag (always False on the legacy plant: v ≥ 0)
         throttle, brake = lon.compute_control(
             current_speed=v_meas,
             reference_velocity=final_target,

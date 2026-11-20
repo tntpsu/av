@@ -4781,6 +4781,9 @@ class LongitudinalController:
                  max_jerk_min: float = 1.5, max_jerk_max: float = 6.0,
                  jerk_cooldown_frames: int = 0, jerk_cooldown_scale: float = 0.6,
                  grade_ff_gain: float = 1.0,
+                 standstill_hold_enabled: bool = False,
+                 standstill_hold_speed_mps: float = 0.3,
+                 standstill_hold_brake: float = 0.2,
                  grade_jerk_relaxation_gain: float = 2.0,
                  speed_error_to_accel_gain: float = 0.5,
                  speed_error_deadband: float = 0.0,
@@ -4866,6 +4869,14 @@ class LongitudinalController:
         self.jerk_cooldown_frames = jerk_cooldown_frames
         self.jerk_cooldown_scale = jerk_cooldown_scale
         self.grade_ff_gain = grade_ff_gain
+        # T-G2-ROLLBACK-UNSIGNED-SPEED (2026-11-20): a standstill hold. Unity holds a stopped car with wheel brake torque only while brakeInput > 0 at
+        # |v| ≤ brakeHoldSpeed (0.3 m/s — `standstill_hold_speed_mps` is that number); the loop's standstill output hunts throttle ↔ brake around zero, and a
+        # frame with both at 0 on a grade lets the car roll back, which |v| cannot see (G2: 9.7–10.0 m, 3 of 50 runs; harness 10.6–10.9 m).
+        self.standstill_hold_enabled = bool(standstill_hold_enabled)
+        self.standstill_hold_speed_mps = float(standstill_hold_speed_mps)
+        self.standstill_hold_brake = float(standstill_hold_brake)
+        self.rolling_back = False              # set each frame by the orchestrator from the SIGNED longitudinal speed (velocity · forward < 0)
+        self.standstill_hold_active = False
         self.grade_jerk_relaxation_gain = grade_jerk_relaxation_gain
         self._effective_max_accel = max_accel
         self._effective_max_decel = max_decel
@@ -5679,6 +5690,15 @@ class LongitudinalController:
             else:
                 throttle = 0.0
 
+        self.standstill_hold_active = False
+        if getattr(self, 'standstill_hold_enabled', False):
+            _hold_v = float(getattr(self, 'standstill_hold_speed_mps', 0.3))
+            _stopped = (reference_velocity is not None and float(reference_velocity) <= _hold_v and current_speed <= _hold_v)
+            if _stopped or bool(getattr(self, 'rolling_back', False)):
+                throttle = 0.0                                   # the plan wants to stay stopped, or the car is rolling backwards: brake, never coast
+                brake = max(brake, float(getattr(self, 'standstill_hold_brake', 0.2)))
+                self.standstill_hold_active = True
+
         self.last_throttle = throttle
         self.last_brake = brake
 
@@ -5737,6 +5757,9 @@ class VehicleController:
                  longitudinal_jerk_cooldown_frames: int = 0,
                  longitudinal_jerk_cooldown_scale: float = 0.6,
                  longitudinal_grade_ff_gain: float = 1.0,
+                 longitudinal_standstill_hold_enabled: bool = False,
+                 longitudinal_standstill_hold_speed_mps: float = 0.3,
+                 longitudinal_standstill_hold_brake: float = 0.2,
                  longitudinal_grade_jerk_relaxation_gain: float = 2.0,
                  longitudinal_min_throttle_hold: float = 0.12,
                  longitudinal_min_throttle_hold_speed: float = 4.0,
@@ -6322,6 +6345,9 @@ class VehicleController:
             jerk_cooldown_frames=longitudinal_jerk_cooldown_frames,
             jerk_cooldown_scale=longitudinal_jerk_cooldown_scale,
             grade_ff_gain=longitudinal_grade_ff_gain,
+            standstill_hold_enabled=longitudinal_standstill_hold_enabled,
+            standstill_hold_speed_mps=longitudinal_standstill_hold_speed_mps,
+            standstill_hold_brake=longitudinal_standstill_hold_brake,
             grade_jerk_relaxation_gain=longitudinal_grade_jerk_relaxation_gain,
             min_throttle_hold=longitudinal_min_throttle_hold,
             min_throttle_hold_speed=longitudinal_min_throttle_hold_speed,

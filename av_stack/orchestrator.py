@@ -537,6 +537,9 @@ class AVStack:
             longitudinal_jerk_cooldown_frames=int(longitudinal_cfg.get('jerk_cooldown_frames', 0)),
             longitudinal_jerk_cooldown_scale=float(longitudinal_cfg.get('jerk_cooldown_scale', 0.6)),
             longitudinal_grade_ff_gain=float(longitudinal_cfg.get('grade_ff_gain', 1.0)),
+            longitudinal_standstill_hold_enabled=bool(longitudinal_cfg.get('standstill_hold_enabled', False)),
+            longitudinal_standstill_hold_speed_mps=float(longitudinal_cfg.get('standstill_hold_speed_mps', 0.3)),
+            longitudinal_standstill_hold_brake=float(longitudinal_cfg.get('standstill_hold_brake', 0.2)),
             longitudinal_min_throttle_hold=float(longitudinal_cfg.get('min_throttle_hold', 0.12)),
             longitudinal_min_throttle_hold_speed=float(
                 longitudinal_cfg.get('min_throttle_hold_speed', 4.0)
@@ -9219,6 +9222,9 @@ class AVStack:
                     _idm_accel_shadow if _route_idm_to_ctrl else planned_accel
                 )
 
+                # T-G2-ROLLBACK-UNSIGNED-SPEED: the longitudinal controller's standstill hold also brakes against a backward roll |v| cannot show.
+                _v_signed = signed_longitudinal_speed(vehicle_state_dict)
+                self.controller.longitudinal_controller.rolling_back = bool(_v_signed is not None and _v_signed < -ROLLBACK_SPEED_MPS)
                 # Get control command with metadata for recording
                 control_command = self.controller.compute_control(
                     current_state,
@@ -13759,6 +13765,24 @@ def _pad_lane_table(values, n: int = 4, fill: float = -1.0) -> np.ndarray:
     except (TypeError, ValueError):
         pass
     return out
+
+
+def signed_longitudinal_speed(vehicle_state_dict: dict) -> Optional[float]:
+    """Unity's rigidbody velocity projected on the car's forward axis (m/s, + forward) — the speed with a DIRECTION. `speed` is |velocity|, so a car
+    rolling backwards reads as moving forward (T-G2-ROLLBACK-UNSIGNED-SPEED). Unity forward = rotation · (0, 0, 1). None when the state lacks either."""
+    vel = vehicle_state_dict.get('velocity'); rot = vehicle_state_dict.get('rotation')
+    if not isinstance(vel, dict) or not isinstance(rot, dict):
+        return None
+    try:
+        x, y, z, w = (float(rot.get(k, d)) for k, d in (('x', 0.0), ('y', 0.0), ('z', 0.0), ('w', 1.0)))
+        fwd = (2.0 * (x * z + w * y), 2.0 * (y * z - w * x), 1.0 - 2.0 * (x * x + y * y))
+        v = float(vel.get('x', 0.0)) * fwd[0] + float(vel.get('y', 0.0)) * fwd[1] + float(vel.get('z', 0.0)) * fwd[2]
+    except (TypeError, ValueError):
+        return None
+    return v if np.isfinite(v) else None
+
+
+ROLLBACK_SPEED_MPS = 0.05     # signed speed below −this = rolling backwards (rigidbody velocity, noise-free)
 
 
 def planner_grade_offset_mps2(grade_rad: float, gain: float, enabled: bool) -> float:

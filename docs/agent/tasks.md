@@ -271,6 +271,24 @@ on a grade is held by the throttle hunting, not by the brake (`brakeTorque` hold
 recorded field + a lint (rollback distance), then the hold.
 *2026-11-20:* recurred on the T-LONG-GRADE-HUNT round-2 candidate (G2 C pair 3, 9.73 m) — at the physical grade gain the throttle-hunting hold loses the
 0.39 m/s² forward bias the 1.8 gain gave it. Now the PREREQUISITE for promoting the physical gravity term; G2 rollbacks to date: 3 of 50 runs.
+*Reproduced and fixed offline (2026-11-20 18:40–19:10):* the harness plant clamped speed at 0 ("a stopped car on an incline does not roll backwards
+in Unity") — false: Unity holds only while brakeInput > 0 at |v| ≤ 0.3 m/s. `PointMassPlant(unity_brake_hold=True)` models the real hold (signed
+speed, the decel request opposing the motion; the controllers still read |v|); G2 from rest, 95 s, speed noise 0.025, 6 seeds: gain 1.0 asleep rolls
+back 10.6–11.1 m on 3 of 6 seeds (Unity 9.73 / 10.04 m), gain 1.8 ≤ 0.64 m. *Fix (off by default):* `control.longitudinal.standstill_hold_enabled` —
+when the plan wants to stay stopped and |v| ≤ `standstill_hold_speed_mps` (0.3 = Unity brakeHoldSpeed), and whenever the SIGNED speed
+(`av_stack.orchestrator.signed_longitudinal_speed`: velocity · forward from the rotation Unity already sends) is < −0.05 m/s, throttle 0 and brake ≥
+`standstill_hold_brake` (0.2). Harness with the hold: rollback ≤ 0.29 m in every case (both gains, both regimes), no collisions, G2 TTC min 2.13 → 2.35
+(gain 1.0 asleep); H5 stop-and-go TTC unchanged, launch to 1 m/s 0.74 → 0.63 s awake (0.90 asleep both). Lint `standstill_rollback` (backward travel
+along the car's own axis from position + rotation; FAIL > 2 m): both Unity rollbacks FAIL (9.74 / 10.04 m), normal runs ≤ 0.3 m PASS. Tests
+`tests/test_standstill_hold.py`.
+
+*T-LONG-GRADE-HUNT round 3 (preregistered 19:12, before the first run):* A = base; D = `config/exp_ab_grade_physical_hold.yaml` (gravity once at
+gain 1.0 + the standstill hold; hill_g*: `…_acc_hill_highway.yaml`; H5: `…_acc_highway.yaml`); I-79 km 53, hill_highway, G1, G2, H5 stop-and-go; 5
+pairs per regime, both regimes. PROMOTE D (all three keys into the base) only if in BOTH: (1) every D run on I-79 and hill_highway `grade_speed_hold`
+PASS, every A run on I-79 WARN; (2) I-79 D climb / descent median within 12.00 ± 0.15 / ± 0.25; (3) every D run on all five: every layer ≥ 95,
+0 e-stops, 0 lint FAIL (incl. `standstill_rollback`), the two arm-independent event types (lane pairing on flat road; odometer drop at a > 5 m
+step) judged by rate parity as in round 2; (4) G1 / G2 / H5 D: 0 collisions, composite ≥ min(A) − 1, TTC min ≥ 2.0 s, D median TTC ≥ A median −
+0.25 s; (5) G2 / H5 D: `standstill_rollback` PASS (≤ 0.5 m) on every run.
 
 ### T-SPEED-DERIVE-DEAD — OPEN 2026-11-19 (infrastructure): `_derive_speed_params` writes Tables 2 and 3 after the controllers that read them are built
 

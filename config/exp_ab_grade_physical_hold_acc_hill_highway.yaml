@@ -1,0 +1,23 @@
+# T-LONG-GRADE-HUNT round 3 candidate for the scenarios on config/acc_hill_highway.yaml: its keys VERBATIM plus the candidate's three (an explicit --config
+# replaces the scenario's `# config:` overlay). Keep the block identical to config/acc_hill_highway.yaml. An `exp_` overlay: the recording is an EXPERIMENT arm.
+control:
+  longitudinal:
+    grade_reference_offset_enabled: false
+    grade_ff_gain: 1.0
+    standstill_hold_enabled: true
+    max_speed: 14.0
+safety:
+  max_speed: 14.0
+acc:
+  enabled: true
+  gap_alpha: 0.30
+  rate_alpha: 0.20
+  target_gap_time_headway_s: 2.0
+  min_gap_s0_m: 2.0
+  idm_max_accel_mps2: 1.5
+  idm_comfortable_decel_mps2: 2.5
+  cutout_speed_mps: 3.0
+  fallback_frames: 5
+  reengage_frames: 3
+  disengage_ramp_mps2: 1.5
+  detection_range_m: 60.0

@@ -1504,6 +1504,51 @@ def check_map_odometer_vs_gt(f: h5py.File) -> Dict[str, Any]:
     return _finding(fid, title, "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
 
 
+ROLLBACK_WARN_M = 0.5                 # backward travel along the car's own axis: a stopped car settles ≤ 0.3 m in Unity
+ROLLBACK_FAIL_M = 2.0
+
+
+def standstill_rollback(f: h5py.File) -> Optional[Dict[str, Any]]:
+    """The largest distance the car travelled BACKWARDS along its own axis (Δposition · forward from `vehicle/rotation`, accumulated, minus its running
+    maximum). Exact — no speed field is needed, which matters because `vehicle/speed` is |v|. None without position / rotation."""
+    if "vehicle/position" not in f or "vehicle/rotation" not in f:
+        return None
+    pos = np.asarray(f["vehicle/position"][:], dtype=float); rot = np.asarray(f["vehicle/rotation"][:], dtype=float)
+    n = min(len(pos), len(rot))
+    if n < 10 or pos.ndim != 2 or rot.ndim != 2 or rot.shape[1] != 4:
+        return None
+    x, y, z, w = rot[:n, 0], rot[:n, 1], rot[:n, 2], rot[:n, 3]
+    fwd = np.column_stack([2.0 * (x * z + w * y), 2.0 * (y * z - w * x), 1.0 - 2.0 * (x * x + y * y)])
+    d = np.diff(pos[:n], axis=0)
+    step = np.sum(d * fwd[:-1], axis=1)
+    step = np.where(np.linalg.norm(d, axis=1) < 5.0, step, 0.0)                 # a teleport is not travel
+    s_ = np.concatenate([[0.0], np.cumsum(step)])
+    back = np.maximum.accumulate(s_) - s_
+    j = int(np.argmax(back))
+    t = _arr(f, UNITY_TIME)
+    return {"max_rollback_m": float(back[j]), "at_s": float(t[j] - t[0]) if t is not None and len(t) > j else float("nan"),
+            "frames": int(n)}
+
+
+def check_standstill_rollback(f: h5py.File) -> Dict[str, Any]:
+    """A stopped car does not roll backwards. `vehicle/speed` is |velocity|, so the stack reads a backward roll as forward motion, and Unity holds a
+    stopped car only while a brake is commanded (T-G2-ROLLBACK-UNSIGNED-SPEED, 2026-11-19 / 11-20: G2 rolled 9.7–10.0 m down its 5 % grade on 3 of 50
+    runs, scored composite 100). FAIL above ROLLBACK_FAIL_M, WARN above ROLLBACK_WARN_M."""
+    fid, title, ref = "standstill_rollback", "The car never travels backwards along its own axis", "T-G2-ROLLBACK-UNSIGNED-SPEED (2026-11-20)"
+    fields = ["vehicle/position", "vehicle/rotation", UNITY_TIME]
+    r = standstill_rollback(f)
+    if r is None:
+        return _skip(fid, title, [k for k in fields if k not in f], ref)
+    thr = f"backward travel ≤ {ROLLBACK_WARN_M} m (FAIL > {ROLLBACK_FAIL_M} m)"
+    detail = f"max backward travel {r['max_rollback_m']:.2f} m at t {r['at_s']:.1f} s"
+    if r["max_rollback_m"] > ROLLBACK_FAIL_M:
+        return _finding(fid, title, "FAIL", detail + "  ← the car rolled back: control.longitudinal.standstill_hold_enabled (a brake while stopped, and against "
+                        "the signed speed) — the stack's |v| cannot see it", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    if r["max_rollback_m"] > ROLLBACK_WARN_M:
+        return _finding(fid, title, "WARN", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def gt_station_quantisation(f: h5py.File) -> Dict[str, Any]:
     """The two station arms a recording carries and what its data says about each: `traffic` from every gap's residual against its integrated closing
     speed, `ego` from the road-heading holds on constant-κ stretches (and the recorded station's own holds). state ∈ quantised / continuous /
@@ -2108,7 +2153,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_traffic_actor_reaction,
-    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_field_health,
 ]
 
 

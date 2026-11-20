@@ -1,0 +1,9 @@
+# T-LONG-GRADE-HUNT round 3 candidate (2026-11-20): gravity compensated once at its identified gain (round 2) PLUS the standstill hold of
+# T-G2-ROLLBACK-UNSIGNED-SPEED — round 2's only miss was a 9.73 m rollback on G2 once the 1.8 gain's forward bias was gone. The hold keeps a brake
+# on while the plan wants to stay stopped and the car is at ≤ 0.3 m/s (Unity's brakeHoldSpeed), and brakes against any backward roll the signed
+# speed (velocity · forward) shows. An `exp_` overlay: the recording is an EXPERIMENT arm.
+control:
+  longitudinal:
+    grade_reference_offset_enabled: false
+    grade_ff_gain: 1.0
+    standstill_hold_enabled: true
