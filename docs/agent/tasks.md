@@ -73,6 +73,13 @@ Assets: CC0 packs (Poly Haven, Kenney, Quaternius) or the Asset Store; Blender (
 had 7 frame gaps > 0.2 s (max 0.52 s). `_update_track_odometer` integrates Δposition and SKIPS any step > 5 m as a teleport — at 12 m/s a 0.42 s hitch
 crosses it (at 30 m/s, 0.17 s). Every map lookup indexes this station (κ preview, profile, FF, hand-off). *Fix direction:* the teleport bound from the
 step's own kinematics (|Δpos| > v·dt + margin), not a constant; replay from recorded positions first (`tools/gt_station_replay.py` pattern).
+*Replay (offline, 2026-11-20 17:25, recorded positions):* the legacy guard reproduces the failure (odometer − GT −7.28 m, recorded −7.42; one 6.2 m step
+dropped); a bound of max(5 m, 1.5·v·dt + 1 m) recovers it to −1.06 m — identical to the two clean runs (−1.06 / −1.08), which it leaves bit-identical
+(0 dropped steps either way). **Second, separate finding — the lint's frame:** Unity's GT station is the 3-D path length (`TrackBuilder` sums
+Vector3 steps), the stack's map and odometer are PLAN-VIEW (a YAML `length` is horizontal; the converter writes plan lengths). Replayed in 3-D the
+odometer matches the GT station within ±0.6 m over 4.4 km; in plan view it trails by 1.3–1.4 m — the `map_odometer_vs_gt` WARN (> 1 m) on every corridor
+run is that convention difference (Σ (√(1+g²) − 1)·ds), not an odometer error. Fix the lint to compare like with like (plan GT station, or slope-corrected
+odometer) before the guard, so its verdict on the guard fix is meaningful.
 
 ### T-PERC-PAIRING-FLAT-HILL — OPEN 2026-11-20 (perception): a 7.7 s lane-pairing error on hill_highway's flat section
 
