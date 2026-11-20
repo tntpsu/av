@@ -1,0 +1,12 @@
+# T-SPEED-TARGET-15 speed-margin probe (2026-11-19): target 18 m/s with the caps at +2 m/s. highway_65 (R500) and sweeping_highway
+# (R300, 18.8 m/s at 0.12 g) are target-bound at 18; mixed_radius's 40 mph straights (17.9 m/s) reach their posted limit. Above the
+# 3.6-15.0 m/s range the steady-sideslip model was identified on. An EXPERIMENT overlay — it measures the margin above 15, not a candidate.
+trajectory:
+  target_speed: 18.0
+  mpc:
+    mpc_v_max: 20.0
+control:
+  longitudinal:
+    max_speed: 20.0
+safety:
+  max_speed: 20.0

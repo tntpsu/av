@@ -1,0 +1,25 @@
+# T-SPEED-TARGET-15 (2026-11-19) — arm B for hill_g1 / hill_g2: config/acc_hill_highway.yaml's keys, verbatim, plus target_speed 15
+# and the base mpc_v_max the candidate carries (17). The overlay's own 14 m/s caps stay, as they would after a promotion.
+# An `exp_` overlay: the recording is an EXPERIMENT arm. Keep the block below identical to config/acc_hill_highway.yaml.
+trajectory:
+  target_speed: 15.0
+  mpc:
+    mpc_v_max: 17.0
+control:
+  longitudinal:
+    max_speed: 14.0
+safety:
+  max_speed: 14.0
+acc:
+  enabled: true
+  gap_alpha: 0.30
+  rate_alpha: 0.20
+  target_gap_time_headway_s: 2.0
+  min_gap_s0_m: 2.0
+  idm_max_accel_mps2: 1.5
+  idm_comfortable_decel_mps2: 2.5
+  cutout_speed_mps: 3.0
+  fallback_frames: 5
+  reengage_frames: 3
+  disengage_ramp_mps2: 1.5
+  detection_range_m: 60.0

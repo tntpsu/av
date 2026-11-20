@@ -1,6 +1,22 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-19 15:00 (lateral budget 0.10 → 0.12 g and abort margin 0.15 → 0.20 m PROMOTED, T-SPEED-BUDGET-0-12-CERTIFY; s_loop SpeedCompliance 99.6–99.7 in both regimes). Previous: 2026-11-19 01:30 (T-TRACK-LOOP-FLAG part 1: `loop: false` on s_loop and hill_highway after 80 Unity runs — 5 pairs per track per cadence regime, no layer moved, the two wrap artefacts are gone; H10 NOT flipped (a stopped scripted actor FAILs lint `traffic_actor_reaction`); hairpin_15, highway_65, highway_3lane and all 21 scenario files still say `loop: true`).
+**Last updated:** 2026-11-19 21:05 (T-SPEED-TARGET-15 NOT PROMOTED: B at 15 m/s passes every layer ≥ 95 on all six tracks in both regimes, but the preregistered 18 m/s probe leaves the road on R300 — named defect T-LMPC-1HZ-MODE-AT-18, reproduced on the dynamic plant; filed T-G2-ROLLBACK-UNSIGNED-SPEED, T-SPEED-DERIVE-DEAD, T-METRIC-OSC-GROWTH-AMPLITUDE; base config unchanged). Previous: 2026-11-19 15:00 (lateral budget 0.10 → 0.12 g and abort margin 0.15 → 0.20 m PROMOTED, T-SPEED-BUDGET-0-12-CERTIFY; s_loop SpeedCompliance 99.6–99.7 in both regimes).
+
+## 2026-11-19 21:05 — Target speed stays 12 m/s: 15 passes, but the 18 m/s margin probe leaves the road
+
+- **Done (no config change):** T-SPEED-TARGET-15, 148 Unity runs at 009086d (74 awake 17:29–19:03, 74 asleep 19:06–20:50, regime from the recorded
+  median dt). Arms `config/exp_ab_target_speed_15.yaml` (+ `_acc_hill_highway`) and `config/exp_ab_target_speed_18.yaml`; criteria preregistered.
+- **Measured:** the production A arm meets every layer ≥ 95 on all six lateral tracks + G1 / G2 in BOTH regimes (item 1 of the 11-19 plan). B (15 m/s)
+  every run every layer ≥ 95, 0 e-stops, highway / sweeping median 14.98 m/s. The P probe (18 m/s) FAILS: sweeping_highway e-stops 3/3 awake, 2/3 asleep;
+  highway_65 1/3 e-stop + 1/3 Trajectory 92.5 awake, 3/3 pass asleep; mixed (limit-bound at 15.2) passes. Strict misses of millimetre size on the growth
+  count and ≤ 0.13 s on G1 / G2 TTC min, 0 collisions.
+- **Named defect: T-LMPC-1HZ-MODE-AT-18** — a ≈ 1 Hz LMPC mode on R300 / R500 at 18 m/s; the course lead's horizon T(v) (0.40 / 0.78 / 1.34 s at 12 / 15
+  / 18 m/s) is ≈ the whole heading state on the diverging frames. The dynamic plant reproduces the cliff between 17 and 18 m/s; holding T at T(15)
+  removes it to 19 m/s. At 15 m/s on R300 asleep the mode no longer decays (3 / 5 ratios > 1): the L / ACC highway scenarios already drive at that margin.
+- **Found on the way:** T-G2-ROLLBACK-UNSIGNED-SPEED (one G2 run rolled 10.03 m back down the 5 % grade; every speed the stack reads is |v|; the scorer
+  did not see it), T-SPEED-DERIVE-DEAD (Tables 2 / 3 and the q_lat derivation are written after the controllers are built and have never been live; the
+  recorded snapshot predates the derivation), T-METRIC-OSC-GROWTH-AMPLITUDE (GROWING on 2 mm envelopes; the 18 m/s runaway read "stable").
+- **Not tested:** 16–17 m/s in Unity; autobahn; G2 with a follower behind the ego.
 
 ## 2026-11-19 15:00 — The lateral budget is 0.12 g; the abort margin is 0.20 m
 

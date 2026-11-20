@@ -1,0 +1,14 @@
+# T-SPEED-TARGET-15 (2026-11-19) — arm B of the first rung of the speed ladder: trajectory.target_speed 12 -> 15 m/s with the
+# caps at +2 m/s, the same four keys config/acc_highway.yaml has run the L and H scenarios on since 11-09 (L2 holds 15.0 m/s).
+# target_speed is also the input of _derive_speed_params, but its control tables are written after the controllers are built and
+# never reach them (offline probe, 2026-11-19); the live change is the planner target, the caps and curve_local_commit_distance_ready_m.
+# An `exp_` overlay: the recording is an EXPERIMENT arm.
+trajectory:
+  target_speed: 15.0
+  mpc:
+    mpc_v_max: 17.0
+control:
+  longitudinal:
+    max_speed: 17.0
+safety:
+  max_speed: 17.0

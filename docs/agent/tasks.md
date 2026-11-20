@@ -1,10 +1,131 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-19 15:00 (T-SPEED-BUDGET-0-12-CERTIFY PROMOTED: `lateral_accel_budget_g` 0.10 → 0.12 and `abort_tracking_margin_m` 0.15 → 0.20 after 44 lateral + 100 lane-change + 20 G1 runs at 66135a2, both cadence regimes; s_loop SpeedCompliance 86.6 → 99.6–99.7; kill `config/exp_ab_budget_0_10.yaml`). Previous: 2026-11-19 01:30 (T-TRACK-LOOP-FLAG part 1: `loop: false` on s_loop and hill_highway after 80 Unity runs — 5 pairs per track per cadence regime, no layer moved, the two wrap artefacts are gone; H10 NOT flipped (a stopped scripted actor FAILs lint `traffic_actor_reaction`); hairpin_15, highway_65, highway_3lane and all 21 scenario files still say `loop: true`).
+**Last updated:** 2026-11-19 21:05 (T-SPEED-TARGET-15 NOT PROMOTED: B at 15 m/s passes every layer ≥ 95 on all six tracks in both regimes, but the preregistered 18 m/s probe leaves the road on R300 — named defect T-LMPC-1HZ-MODE-AT-18, reproduced on the dynamic plant; filed T-G2-ROLLBACK-UNSIGNED-SPEED, T-SPEED-DERIVE-DEAD, T-METRIC-OSC-GROWTH-AMPLITUDE; base config unchanged). Previous: 2026-11-19 15:00 (T-SPEED-BUDGET-0-12-CERTIFY PROMOTED: `lateral_accel_budget_g` 0.10 → 0.12 and `abort_tracking_margin_m` 0.15 → 0.20 after 44 lateral + 100 lane-change + 20 G1 runs at 66135a2, both cadence regimes; s_loop SpeedCompliance 86.6 → 99.6–99.7; kill `config/exp_ab_budget_0_10.yaml`).
 
 ---
 
 ## Queued — pick up next
+
+### T-SPEED-TARGET-15 — NOT PROMOTED 2026-11-19 (preregistered criterion 5 failed awake: the 18 m/s margin probe leaves the road on R300 / R500)
+
+Arms (HEAD 009086d, 0.12 g): **A** = production (target 12; caps `control.longitudinal.max_speed` 12 / `safety.max_speed` 14 / `mpc_v_max` 15); **B** =
+`config/exp_ab_target_speed_15.yaml` (target 15, the three caps 17 — the speed the L / ACC highway scenarios already drive through `acc_highway.yaml`); hill_g*
+`config/exp_ab_target_speed_15_acc_hill_highway.yaml` (target 15, `mpc_v_max` 17, the overlay's 14 / 14 kept); **P** = `config/exp_ab_target_speed_18.yaml`
+(target 18, caps 20) on highway_65, sweeping_highway, mixed_radius. s_loop / hill_highway / hill_g1 A* = the 66135a2 0.12 g runs of T-SPEED-BUDGET-0-12-CERTIFY.
+**Preregistered (before the first run), both regimes:** (1) every B run every layer ≥ 95, 0 e-stops / out-of-lane / lint FAIL; (2) B's GROWING stretches ≤ A's;
+(3) highway_65 and sweeping B median ≥ 14.5 m/s after 10 s; (4) G1 / G2 B 0 collisions, composite and TTC min not below A's range; (5) P every layer ≥ 95 and
+0 e-stops on its three tracks. Any miss = not promoted, the miss is the named defect.
+
+*Measurement — awake block (17:29–19:03, 74 runs, every one recorded median dt 0.050):*
+
+| Track | A overall | B overall | B min layer | B v median | P (18 m/s) |
+|---|---|---|---|---|---|
+| highway_65 (R500) | 99.96 [99.95, 99.97] | 99.94 [99.93, 99.96] | 99.7 | 14.98 | 1/3 e-stop + 10.2 m off the lane; 1/3 Trajectory 92.5; 1/3 pass |
+| sweeping_highway (R300) | 99.93 | 99.89 [99.87, 99.89] | 99.5 | 14.98 | 3/3 e-stop, out of lane, overall 49.2–53.6 |
+| mixed_radius | 99.68 | 99.58 [99.55, 99.60] | 98.1 | 14.89 | 3/3 pass (posted limits hold it at 15.2) |
+| hairpin_15 | 99.30 | 99.30 | 97.0 | 4.84 (limit-bound, = A) | — |
+| s_loop | 99.48 (A*) | 99.48 | 97.8 | 7.39 (= A*) | — |
+| hill_highway | 99.62 (A*) | 99.70 | 98.4 | 10.92 (profile-bound, = A*) | — |
+| hill_g1 | 99.95 (A*) | 99.95, composite 100, TTC min 8.59–8.95 (A* 8.75–8.94) | 99.8 | — | — |
+| hill_g2 | 99.76, TTC 2.29–2.32 | 99.74, composite 100, TTC min 2.09–2.32 | 98.6 | — | — |
+
+*Verdict per criterion (awake):* (1) **miss** — hill_g2 B pair 2 lint FAIL `map_odometer_vs_gt` (|Δ| p99 21.67 m): a real event, the car rolled 10.03 m back down
+the grade (T-G2-ROLLBACK-UNSIGNED-SPEED); every other B run 0 FAIL, every layer ≥ 95, 0 e-stops. (2) **strict miss** — one GROWING stretch on hill_highway B (R100,
+rms 0.002 → 0.007 m) and one on hill_g2 B (the car stationary at 0.1 m/s, 0.000 → 0.002 m), A 0 on both: millimetre envelopes (T-METRIC-OSC-GROWTH-AMPLITUDE).
+(3) met, 14.98 / 14.98. (4) **strict miss** — 0 collisions, composite 100 on every run, but TTC min below A's range on G2 (2.09 on the rollback run, 2.26; A 2.29–2.32)
+and G1 (8.59 / 8.60; A* 8.75–8.94). (5) **FAIL** — the table's P column. Named defect: **T-LMPC-1HZ-MODE-AT-18**. Nothing in the base config changed.
+
+*Measurement — asleep block (19:06–20:50, 74 runs, every one recorded median dt 0.035–0.036):* **A** — every run on every track every layer ≥ 95, 0 e-stops,
+0 lint FAIL (hairpin 99.29, highway 99.96, sweeping 99.93, mixed 99.69, hill_g2 99.75; s_loop / hill / G1 A* as above) — **the 0.12 g production config meets
+the pass bar on all six tracks in both regimes** (awake A likewise). **B** — every run every layer ≥ 95, 0 e-stops, 0 lint FAIL, no rollback (G2 max 0.2 m);
+v median highway 14.98 / sweeping 14.98 / mixed 14.90; GROWING stretches 3 (mixed R200 0.003 → 0.006 m, hill R100 0.002 → 0.004, sweeping straight
+0.000 → 0.000) vs A 0; TTC min G2 2.27–2.30 (A 2.29–2.32), G1 8.43–8.87 (A* 8.56–8.79). **P** — highway_65 3/3 pass (99.72–99.74, emax 0.12–0.13 m: the
+awake failure does not appear asleep); sweeping_highway 2/3 e-stop, 8.6 / 9.0 m off the lane, 1/3 pass; mixed 3/3 pass. *Verdict asleep:* (1) met, (2) strict
+miss (millimetre envelopes), (3) met, (4) strict miss on TTC (≤ 0.13 s on G1, 0.02 s on G2; 0 collisions), (5) FAIL (sweeping). Not promoted in either regime.
+
+*Not tested:* 16–17 m/s (the margin between 15 and 18 is unmeasured); autobahn; target 15 with a lane change on a base track (the L scenarios already run at 15);
+G2 at 15 with a follower behind the ego.
+
+### T-LMPC-1HZ-MODE-AT-18 — OPEN 2026-11-19 (the named defect of T-SPEED-TARGET-15): an LMPC steering mode near 1 Hz grows on gentle arcs at 18 m/s
+
+*Measurement (P arm, 6 + 6 runs on R500 / R300 vs the A / B runs on the same arcs, both regimes):* 0.7–1.5 Hz band RMS of the steering command on the longest LMPC arc stretch
+(|map κ| > 0.001, 10 s → the first e-stop), and its second-half / first-half ratio:
+
+| Speed | highway_65 R500 | sweeping_highway R300 |
+|---|---|---|
+| 12 m/s (A, 5 + 5) | 0.0025–0.0036, ratio 0.09–0.26 | 0.0027–0.0044, ratio 0.25–0.45 |
+| 15 m/s (B, 5 + 5) | 0.0024–0.0029, ratio 0.22–0.34 | 0.0073–0.0092, ratio 0.64–1.35 |
+| 18 m/s (P, 3 + 3) | 0.140–0.199, ratio 4.1–4.7 | 0.059–0.183, ratio 2.8–6.1 |
+| *asleep* 12 m/s (A) | 0.0025–0.0032, ratio 0.12–0.23 | 0.0025–0.0038, ratio 0.28–0.60 |
+| *asleep* 15 m/s (B) | 0.0019–0.0024, ratio 0.21–0.57 | 0.0057–0.0065, ratio 0.89–1.42 (3 of 5 > 1) |
+| *asleep* 18 m/s (P) | 0.0109–0.0113, ratio 0.37–1.35 (no e-stop) | 0.021–0.131, ratio 1.35–4.68 (2 of 3 e-stop) |
+
+The mode depends on the cadence regime (highway_65 at 18 m/s diverges awake, holds asleep) and on curvature (R300 is worse than R500 in both). At 15 m/s on
+R300 asleep it no longer decays (3 of 5 ratios > 1, amplitude still ≤ 0.006): the margin at today's highway-scenario speed is thin, not large.
+
+The worst run (`20261119_180657`, highway_65): from 38 s on the R500 arc the heading state and the command alternate sign at ≈ 1 Hz; the heading state grows
+0.02 → 0.05 → 0.13 → 0.49 rad and the command ±0.1 → ±0.45 → −1.31 by 51.2 s while the at-car error stays < 0.08 m until 50.9 s; OSQP `maximum_iterations` from
+51.5 s, the Pure Pursuit fallback, e-stop at 52.5 s, 10.2 m off the lane. On those frames the explicit lead T(v)·LP(ψ̇) is nearly the whole heading state
+(−0.0162 of −0.0119 rad at 38.2 s; +0.460 of +0.494 at 50.9 s). T(v) (`control/sideslip_plant.SideslipLead`): 0.398 s at 12, 0.778 at 15, 1.338 at 18 m/s
+(recorded `control/mpc_heading_lead_T_s` medians 0.392 / 0.766 / 1.314). Lint `lmpc_heading_lead` FAILs on the failing runs (settled-arc lead mean +0.23° / +0.49°,
+band ±0.1°). The Control "Oscillation Growth" stretch on that arc read ρ +0.33, "stable" (T-METRIC-OSC-GROWTH-AMPLITUDE).
+
+*Mechanism — supported on the dynamic plant (it RANKS, it does not measure Unity), 2026-11-19 21:00:* the lead's horizon grows about as v³ (×3.4 for ×1.5 in
+speed); it had been ranked only at 9.9 / 12 / 14.5 m/s. Sweep (`SC.run_closed_loop(..., plant="dynamic")`, production controller, `mpc_v_max` 25; step ζ from
+0.3 m on a straight; R300 at-car RMS over the last 100 frames after a 0.05 m kick; awake = regular 0.05 s, asleep = 0.034 / 0.070):
+
+| Heading state | 12 | 15 | 16 | 17 | 18 | 19 m/s |
+|---|---|---|---|---|---|---|
+| production lead T(v): ζ awake / asleep | 0.36 / 0.37 | 0.27 / 0.28 | 0.24 / 0.24 | 0.22 / 0.22 | 0.15 / 0.09 | −0.38 / 0.31 |
+| — R300 tail RMS awake / asleep (m) | 0.0001 / 0.0000 | 0.0010 / 0.0009 | 0.0017 / 0.0016 | 0.0034 / 0.0054 | **4.13 / 8.74** | **2.92 / 4.81** |
+| lead with T held at T(15) = 0.78 s: ζ | 0.36 / 0.37 | 0.27 / 0.28 | 0.24 / 0.25 | 0.21 / 0.22 | 0.19 / 0.19 | 0.16 / 0.16 |
+| — R300 tail RMS (m) | 0.0001 / 0.0000 | 0.0010 / 0.0009 | 0.0015 / 0.0012 | 0.0021 / 0.0016 | 0.0028 / 0.0017 | 0.0034 / 0.0018 |
+| kill-switch `body_minus_slow_slip`: ζ | 0.08 / 0.09 | 0.07 / 0.09 | 0.06 / 0.07 | 0.04 / 0.05 | 0.03 / 0.04 | 0.02 / 0.03 |
+| — R300 tail RMS (m) | 0.004 / 0.003 | 0.017 / 0.013 | 0.030 / 0.023 | 0.038 / 0.030 | 0.066 / 0.063 | 0.106 / 0.108 |
+
+The harness's cliff sits where Unity's does (holds at 17, leaves the path at 18 on R300 in both regimes); with T held at its 15 m/s value nothing diverges
+up to 19 m/s and ζ falls smoothly; the legacy state is under-damped at every speed (not a fallback). Script:
+`scratchpad/speed15/zeta_sweep.py` (session-local; the sweep is reproducible from the description above). **Not yet known:** whether the PLANT's sideslip
+lead really is 1.34 s at 18 m/s (the neutral bicycle was checked against Unity at 5 / 10.5 / 12 / 15 m/s only — h11 +0.83 at 15), and so whether the defect
+is the lead's form or its extrapolated constant. A held T is a clamp (design smell 5) — the fix should derive the lead from the loop's damping requirement,
+not cap a table. Never q_heading or τ (CLAUDE.md). Related: T-LMPC-SPEED-MARGIN-DESIGN.
+*Gate for a fix:* P at 18 m/s on highway_65 + sweeping_highway, both regimes, every layer ≥ 95, 0 e-stops; A identity at 12 m/s on all six tracks; then re-run
+T-SPEED-TARGET-15.
+
+### T-G2-ROLLBACK-UNSIGNED-SPEED — OPEN 2026-11-19 (safety): the ego rolled 10 m back down a 5 % grade, and no speed signal in the stack can see it
+
+*Measurement (`20261119_180116`, hill_g2 B pair 2, awake):* the ego held behind the stopped lead for 30 s like every G2 run (z 124.9–125.1, gap 1.7–2.0 m, throttle
+hunting 0–0.13, brake 0–0.04). From 56.6 s it moved BACKWARDS: z 125.0 → 115.05 at 66.4 s (10.03 m) while `vehicle/speed` read +0.15 → +2.39 m/s. The
+planner-owned target rose 0 → 2.3 m/s as the radar gap opened 1.9 → 10 m; throttle 0 and brake ≤ 0.09 (a decel request ≤ 0.46 m/s² against g·sin θ ≈ 0.49)
+until 64.9 s; throttle 0.11 → 0.35 → held 0.16 reversed it at 66.4 s; back behind the lead at 72 s. 1 of the 15 G2 recordings on the current player (10 today,
+5 earlier); the other 14 roll back ≤ 0.27 m. 0 collisions (G2 has no follower); composite 100, Safety 98.6 — the scorer did not see it, only lint
+`map_odometer_vs_gt` did (the odometer integrates |v|).
+*Mechanism (read from the code):* Unity's `VehicleState.speed` is `rb.linearVelocity.magnitude` (`CarController.cs:1840`) and the orchestrator records
+`vehicle/velocity` as `[0, 0, speed]` (`av_stack/orchestrator.py:11479`), so the outer speed loop, the planner and the ACC read a backward roll as forward
+motion approaching the target. Unity sends the signed `rb.linearVelocity` in the same state (`velocity`) — not read by Python (no consumer found). A standstill
+on a grade is held by the throttle hunting, not by the brake (`brakeTorque` holds only while `brakeInput > 0` at ≤ `brakeHoldSpeed`).
+*Not known:* why pair 2 escaped (1 of 5 B, 0 of 10 A / earlier — not attributable to the target). *Next:* a signed longitudinal speed (velocity · forward) as a
+recorded field + a lint (rollback distance), then the hold.
+
+### T-SPEED-DERIVE-DEAD — OPEN 2026-11-19 (infrastructure): `_derive_speed_params` writes Tables 2 and 3 after the controllers that read them are built
+
+*Measurement (offline `AVStack` built at target 12 and 15 on highway_65 / hill_highway / s_loop, dead bridge URL):* the config dict carries the derived values,
+the live controllers carry the base ones — target 15: `steering_smoothing_alpha` config 0.3 / live 0.92, `pp_feedback_gain` 0.0 / 0.075,
+`curve_feedforward_gain` 0.0 / 1.0, `pp_speed_norm_enabled` true / false, `pp_speed_norm_min_scale` 0.601 / 0.7, `accel_target_smoothing_alpha` 0.599 / 0.86;
+target 12: config = live on all six. `mpc_q_lat` derived 1.0 / 3.2 / 4.0 (highway / hill / s_loop at 12; 4.0 hill at 15) while the live MPC holds 1.0 on every
+one. Table 1's `curve_local_commit_distance_ready_m` (9.0 → 10.0 on highway, 4.8 → 6.0 on s_loop) is LIVE: the trajectory config object is the dict the
+derivation writes into. The recorded `meta/runtime_config_json` snapshot is taken BEFORE the derivation (orchestrator ~1226), so recordings show the 12 m/s
+values at any target. *Consequence:* every speed-dependent setting in Tables 2 and 3 and the q_lat derivation has been inert since it was written; the
+controllers ran the base values at every target. *Recommended fix:* delete the dead tables (bit-exact by the probe above) rather than make them live — no
+named defect asks for them; take the snapshot after the derivation.
+
+### T-METRIC-OSC-GROWTH-AMPLITUDE — OPEN 2026-11-19 (scorer): the growth test ranks an envelope's trend, never its size
+
+*Measurement:* the Control "Oscillation Growth" stretch test flags GROWING on Spearman ρ ≥ 0.7 of the window RMS with no amplitude floor — hill_g2 B
+(`20261119_180116`, the car stationary at 0.1 m/s, not LMPC) rms 0.000 → 0.002 m GROWING; hill_highway B (`20261119_180406`, R100) 0.002 → 0.007 m GROWING — and
+the one real divergence of the block (`20261119_180657`, R500 at 18 m/s, rms 0.014 → 0.361 m over 40–52 s, ending in an e-stop) reads ρ +0.33, "stable", with
+"Oscillation Amplitude Runaway: NO". *Fix direction:* an amplitude floor in metres, a ratio test (last / first window), and a stretch that ends in an e-stop
+read as runaway. Re-score the goldens after.
 
 ### T-TRAFFIC-DENSE-FOLLOWERS — DONE 2026-11-16 (L3d: two reactive followers in the target lane; attribution of a road user's braking; one Unity fix)
 **Scenario:** `tracks/scenarios/highway_3lane_l3d_two_reactive_followers.yml` = L3c translated +40 m (ego 50, F1 51, lead 160) + F2 (`reaction: idm`, desired 12 m/s → IDM
