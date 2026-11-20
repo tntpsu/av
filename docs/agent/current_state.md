@@ -1,6 +1,17 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-19 21:05 (T-SPEED-TARGET-15 NOT PROMOTED: B at 15 m/s passes every layer ≥ 95 on all six tracks in both regimes, but the preregistered 18 m/s probe leaves the road on R300 — named defect T-LMPC-1HZ-MODE-AT-18, reproduced on the dynamic plant; filed T-G2-ROLLBACK-UNSIGNED-SPEED, T-SPEED-DERIVE-DEAD, T-METRIC-OSC-GROWTH-AMPLITUDE; base config unchanged). Previous: 2026-11-19 15:00 (lateral budget 0.10 → 0.12 g and abort margin 0.15 → 0.20 m PROMOTED, T-SPEED-BUDGET-0-12-CERTIFY; s_loop SpeedCompliance 99.6–99.7 in both regimes).
+**Last updated:** 2026-11-20 14:15 (T-CAP-REAL-CORRIDOR-I79 stage 1 DONE: OSM + USGS → track converter, first I-79 section driven at 12 m/s — overall 100.0, lateral RMSE 3.3 mm; found the name-only map lookup (fixed), T-UNITY-SPAWN-ON-ARC and T-LONG-GRADE-HUNT). Previous: 2026-11-19 21:05 (T-SPEED-TARGET-15 NOT PROMOTED: B at 15 m/s passes every layer ≥ 95 on all six tracks in both regimes, but the preregistered 18 m/s probe leaves the road on R300 — named defect T-LMPC-1HZ-MODE-AT-18, reproduced on the dynamic plant; filed T-G2-ROLLBACK-UNSIGNED-SPEED, T-SPEED-DERIVE-DEAD, T-METRIC-OSC-GROWTH-AMPLITUDE; base config unchanged).
+
+## 2026-11-20 14:15 — The first real road: I-79 north of Pittsburgh, driven at 12 m/s
+
+- **Direction (user):** a real interstate corridor (I-79 Pittsburgh → Erie) at low speed before speed and before a city — T-CAP-REAL-CORRIDOR-I79.
+- **Done:** `tools/tracks/osm_corridor_to_track.py` (OSM + USGS 3DEP → track YAML, least-squares fit, robust profile) and
+  `tracks/corridors/i79_nb_km53_climb.yml` (2.5 km at ~3.5 %, crest, descent, R501–R550). The map is now the launched `--track-yaml`
+  (`resolve_track_map_path`): before, a track outside tracks/ and tracks/scenarios/ ran with NO map (odometer 0.0 for 4.5 km).
+- **Measured (one run, awake):** overall 100.0, every layer ≥ 99.8, at-car lateral RMSE 0.0033 m, lint 0 FAIL. The longitudinal loop hunts on the climb
+  (throttle ↔ brake at ≈ 0.9 Hz, braking on 28 % of climb frames) — T-LONG-GRADE-HUNT; no score sees it.
+- **Filed:** T-UNITY-SPAWN-ON-ARC (a track starting on an arc spawns the car into the road; generated sections get a 60 m level lead-in), T-LONG-GRADE-HUNT.
+- **Not tested:** asleep regime, traffic, other sections.
 
 ## 2026-11-19 21:05 — Target speed stays 12 m/s: 15 passes, but the 18 m/s margin probe leaves the road
 

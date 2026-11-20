@@ -1676,7 +1676,7 @@ class AVStack:
         self._runtime_track_id = str(
             os.getenv("AV_TRACK_ID", self._reference_entry_track_name or "")
         ).strip()
-        self._load_reference_entry_track_profile(self._reference_entry_track_name)
+        self._load_reference_entry_track_profile(self._reference_entry_track_name, track_yaml_path)
         self._derive_curvature_thresholds()
         self._derive_mpc_weights()
         self._derive_speed_params()
@@ -1716,20 +1716,20 @@ class AVStack:
         self._reference_distractor_input_guard_last_exit_center_error_m = float("nan")
         self._curve_anticipation_prev_far_metric = None
 
-    def _load_reference_entry_track_profile(self, track_name: str) -> None:
-        """Load curve windows (with curvature) for lookahead entry preview."""
+    def _load_reference_entry_track_profile(self, track_name: str, track_yaml_path: Optional[str] = None) -> None:
+        """Load curve windows (with curvature) for lookahead entry preview — the map every station lookup indexes.
+
+        The file the run was launched with (`--track-yaml`) is the map (2026-11-20, T-CAP-REAL-CORRIDOR-I79): the name lookup below found only
+        tracks/<name>.yml and tracks/scenarios/<name>.yml, so a track anywhere else (tracks/corridors/) ran with no map — odometer 0.0 for the whole
+        drive, lint map_odometer_vs_gt FAIL. No stem is shared between tracks/ and tracks/scenarios/, so every existing launch resolves the same file."""
         self._reference_entry_track_total_length_m = None
         self._reference_entry_track_curves = []
         self._track_profile_loaded = False
         if not track_name:
             return
 
-        tracks_root = Path(__file__).resolve().parent.parent / "tracks"
-        track_path = tracks_root / f"{track_name}.yml"
-        # Also search the scenarios/ sub-directory (Step 5 ACC scenario YAMLs).
-        if not track_path.exists():
-            track_path = tracks_root / "scenarios" / f"{track_name}.yml"
-        if not track_path.exists():
+        track_path = resolve_track_map_path(track_name, track_yaml_path)
+        if track_path is None:
             logger.warning(
                 "[LOOKAHEAD_ENTRY] Track YAML not found for '%s'",
                 track_name,
@@ -13758,6 +13758,18 @@ def _pad_lane_table(values, n: int = 4, fill: float = -1.0) -> np.ndarray:
     except (TypeError, ValueError):
         pass
     return out
+
+
+def resolve_track_map_path(track_name: str, track_yaml_path: Optional[str] = None) -> Optional[Path]:
+    """The track YAML that is the run's map: the launched `--track-yaml` when it exists, else tracks/<name>.yml, else tracks/scenarios/<name>.yml
+    (the legacy name lookup, kept for runs launched by config name). None when nothing is found."""
+    if track_yaml_path and Path(track_yaml_path).exists():
+        return Path(track_yaml_path)
+    tracks_root = Path(__file__).resolve().parent.parent / "tracks"
+    for cand in (tracks_root / f"{track_name}.yml", tracks_root / "scenarios" / f"{track_name}.yml"):
+        if cand.exists():
+            return cand
+    return None
 
 
 def track_ego_initial_speed_mps(track_yaml_path: Optional[str]) -> float:

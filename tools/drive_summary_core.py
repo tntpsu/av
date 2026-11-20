@@ -2801,6 +2801,8 @@ def _load_track_curve_windows(track_name: str) -> dict:
         return {}
     track_path = REPO_ROOT / "tracks" / f"{safe_name}.yml"
     if not track_path.exists():
+        track_path = REPO_ROOT / "tracks" / "corridors" / f"{safe_name}.yml"     # generated real-road sections (T-CAP-REAL-CORRIDOR-I79)
+    if not track_path.exists():
         return {}
 
     with open(track_path, "r") as track_file:

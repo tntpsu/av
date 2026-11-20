@@ -1,10 +1,82 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-19 21:05 (T-SPEED-TARGET-15 NOT PROMOTED: B at 15 m/s passes every layer ≥ 95 on all six tracks in both regimes, but the preregistered 18 m/s probe leaves the road on R300 — named defect T-LMPC-1HZ-MODE-AT-18, reproduced on the dynamic plant; filed T-G2-ROLLBACK-UNSIGNED-SPEED, T-SPEED-DERIVE-DEAD, T-METRIC-OSC-GROWTH-AMPLITUDE; base config unchanged). Previous: 2026-11-19 15:00 (T-SPEED-BUDGET-0-12-CERTIFY PROMOTED: `lateral_accel_budget_g` 0.10 → 0.12 and `abort_tracking_margin_m` 0.15 → 0.20 after 44 lateral + 100 lane-change + 20 G1 runs at 66135a2, both cadence regimes; s_loop SpeedCompliance 86.6 → 99.6–99.7; kill `config/exp_ab_budget_0_10.yaml`).
+**Last updated:** 2026-11-20 14:15 (T-CAP-REAL-CORRIDOR-I79 stage 1 DONE: OSM + USGS → track converter, first I-79 section driven at 12 m/s — overall 100.0, lateral RMSE 3.3 mm; found the name-only map lookup (fixed), T-UNITY-SPAWN-ON-ARC and T-LONG-GRADE-HUNT). Previous: 2026-11-19 21:05 (T-SPEED-TARGET-15 NOT PROMOTED: B at 15 m/s passes every layer ≥ 95 on all six tracks in both regimes, but the preregistered 18 m/s probe leaves the road on R300 — named defect T-LMPC-1HZ-MODE-AT-18, reproduced on the dynamic plant; filed T-G2-ROLLBACK-UNSIGNED-SPEED, T-SPEED-DERIVE-DEAD, T-METRIC-OSC-GROWTH-AMPLITUDE; base config unchanged).
 
 ---
 
 ## Queued — pick up next
+
+### T-CAP-REAL-CORRIDOR-I79 — OPEN 2026-11-20 (capability; the roadmap the user chose): real highway geometry at low speed before speed, and before a city
+
+**Decision (user, 2026-11-20):** the next environment is a real interstate corridor — I-79 Pittsburgh → Erie, with its grades, crests and traffic — driven at
+today's 12 m/s target with traffic, lane changes and corridor "routing" (taking an exit). Not yet: route-to-track through a city road network (deferred until
+the corridor works), and speed steps above 15 m/s (blocked by T-LMPC-1HZ-MODE-AT-18; 15 m/s on R300 asleep already has thin margin). The basic tracks stay as
+the proving ground (the controlled-geometry unit tests); the corridor is the integration test.
+
+**Why a corridor fits:** the stack is one path with one station — an interstate is exactly that, so nothing is re-architected. Real interstate curves are
+gentler than today's R300–R500 test arcs; what real roads add is long grades, crests and sags, grade combined with curvature, merges / exits and slow traffic on
+climbs. Only hill_highway / hill_g1 / hill_g2 carry grade today, as steps over 5 m segments on straights; downhill speed hold is untested above 5.6 m/s (G1).
+
+**Build rule (maintainability):** generated from public data, never hand-traced. OpenStreetMap (ODbL — attribution in the YAML header) for the carriageway
+centreline, `lanes`, `maxspeed`; USGS 3DEP elevation (public domain) for grades; a converter fits the road to the existing YAML vocabulary (straight / arc /
+grade / speed_limit_mph, track-wide lanes) and reports its own fit error. The YAML stays the single source of truth for Unity's mesh and Python's map. Sections
+of 3–8 km, not the 130-mile route (≈ 5 h per run at 12 m/s), chosen by ranking stretches on max grade and min radius.
+
+**Stages (each its own A/B / gate):**
+1. Converter (`tools/tracks/osm_corridor_to_track.py`) + ONE I-79 section from today's vocabulary only → no stack change; first `/e2e` at 12 m/s shows how
+   real geometry differs from the synthetic tracks. Decides whether 2 or 4 comes next.
+2. Smooth vertical curves (grade transitions, C# `TrackBuilder` + Python map) + a downhill speed-hold scenario at 12 m/s.
+3. T-G2-ROLLBACK-UNSIGNED-SPEED (uphill stop-and-go in traffic depends on it).
+4. Lane count varying along the road (C# mesh, `av_stack/lane_model.py`, GT lanes) + an on-ramp merge scenario.
+5. A mandatory lane change for a chosen exit — corridor "routing" — in the MOBIL layer.
+Also feeding it: T-CAP-ROLLING-START's C# half (spawn mid-section at traffic speed), Unity lockstep (frame-time independence once scenery costs frames).
+
+**Stage 1 — DONE 2026-11-20 14:10 (awake, one run; base config, 12 m/s, no traffic).** Converter `tools/tracks/osm_corridor_to_track.py` (`rank` /
+`build`; 46 tests in `tests/test_osm_corridor_to_track.py`); the corridor: northbound I-79 is 199.8 km in 171 OSM ways, elevation 212–462 m; after the robust
+profile (bridge spans widened, 250 m median) the steepest 300 m grade per 6 km window is 4.6 %, min radius 439–550 m south of km 70, 1–2 km north of it;
+lanes 2 almost everywhere (3–4 near Pittsburgh, km 0–30). First section `tracks/corridors/i79_nb_km53_climb.yml` (km 53.2–57.7 north of Pittsburgh:
+2.5 km at ~3.5 %, crest, −3.5 % descent, R501–R550 arcs; fit vs OSM shape max 4.28 m, p95 2.52 m — spirals written as stepped arcs; 60 m level lead-in).
+*Three defects found before a valid run:* (1) T-UNITY-SPAWN-ON-ARC (filed; lead-in workaround). (2) **The map was looked up by NAME in tracks/ and
+tracks/scenarios/ only** — run `20261120_135339` drove 4.5 km with the odometer at 0.0 (no map: no κ preview, no profile stations), lint
+`map_odometer_vs_gt` FAIL, the only signal; fixed: `av_stack.orchestrator.resolve_track_map_path` loads the launched `--track-yaml` (identical file for
+all 31 existing tracks / scenarios, tested), the scorer's curve windows also search `tracks/corridors/`. (3) OSM bridge tags start inside the deck
+(km 95.7: a 20 m DEM valley dip, 9.8 % fake grade). *The valid run* (`20261120_140250`, 379 s, median dt 0.050 awake, lint 0 FAIL / 2 WARN):
+overall 100.0, every layer ≥ 99.8, at-car lateral RMSE 0.0033 m, P95 0.0058 m, no GROWING stretch (6), accel P95 0.37 m/s², commanded jerk P95 1.97;
+odometer − GT station median −1.19 m (WARN > 1 m). **Finding (the stage's purpose — not seen on any synthetic track):** on the sustained 3.5 % climb the
+longitudinal loop HUNTS — throttle pulses (mean 0.040, on 38 % of frames) alternate with BRAKE (28 % of frames, decel up to −0.41 m/s²) at ≈ 0.9 Hz,
+v 12.15–12.62 m/s, median 12.30 against the 12.0 target; on the descent brake on 50 % of frames, v median 11.79. Scored LongitudinalComfort 100 and
+SpeedCompliance 100 — the scorer does not see it (filed as **T-LONG-GRADE-HUNT**: braking on a climb; read analyze §28b and lint `speed_hold_authority`
+first). Recording size 656 MB for 379 s (1.7 MB/s) — a 6 km section ≈ 0.9 GB; prune policy before many corridor runs. Not tested: asleep regime,
+traffic, a second section, the southbound carriageway.
+
+**Scenery (a later phase, design rule fixed now):** a DECORATION layer — never geometry the stack reads, never in the GT path. Generated from the same data
+(terrain from the DEM around the road; OSM land use → forest / fields / buildings scatter), placed by a Unity script at load (no hand placement), behind an arm
+recorded per run (it changes camera frames → a Perception comparison boundary, and frame time → cadence). Priority: (a) terrain + cut slopes, (b) roadside
+furniture — guardrails, median barrier, signs, gantries, (c) instanced vegetation with LOD, (d) overpasses / bridge shadows (a classic lane-detection failure).
+Assets: CC0 packs (Poly Haven, Kenney, Quaternius) or the Asset Store; Blender (BlenderMCP) for custom pieces. Measure frame time against
+`docs/agent/performance.md` before and after.
+
+### T-UNITY-SPAWN-ON-ARC — OPEN 2026-11-20 (Unity; blocks spawning mid-corridor): a track that STARTS on an arc spawns the car into the road
+
+*Measurement (player of 2026-11-18, awake, `tracks/corridors/i79_nb_km53_climb.yml` before its lead-in, start_distance 10 m):* the first
+`[COLLISION_ENTER] … TrackRoad` impulse in `Player.log` is 21.8 / 50.8 N·s on straight starts (L3d 11-20 04:14; the same section behind a 60 m level
+straight), **20,946** with the section's first arc (R1519, 1.89°) made level, and **171,890** with its real grade (+0.89 %) — there the car stood on
+end (pitch −83° at frame 0, y 2.2 m, all wheels off) and the fall detector ended the run at frame 54. The flat-arc spawn also starts 1.92° off the
+road heading (`vehicle/heading_delta_deg`; 0.03° on a straight start). Path geometry is not the cause: the `gt_path_curvature_replay.build_path` mirror of
+`TrackBuilder` has no chord steeper than 2.26°, Unity logged the same 32 segments, radii and 4,501.9 m length. *Not yet read:* the spawn chain on an arc
+— `GroundTruthReporter` start override (`GetOvalCenterPoint` / `GetOvalDirection` at t = 10 / L, then `LookRotation`), `CarController.Start`, and the
+order of the rigidbody pose write vs the first physics step. *Workaround installed:* `osm_corridor_to_track.py --lead-in-m 60` (default) writes a level
+straight before the real road. *Why it matters next:* T-CAP-ROLLING-START's C# half spawns the car mid-section, i.e. usually on an arc.
+
+### T-LONG-GRADE-HUNT — OPEN 2026-11-20 (longitudinal; found by the first real-road run): the speed loop brakes on a sustained climb
+
+*Measurement (`20261120_140250`, I-79 nb km 53.2–57.7, awake, 12 m/s target, one run):* on the 2.5 km +3.5 % climb (t 100–180 s) throttle pulses
+(mean 0.040, > 0 on 38 % of frames) alternate with brake (> 0 on 28 %, applied decel to −0.41 m/s²) at ≈ 0.9 Hz; v 12.15–12.62 m/s, median 12.30 vs
+target 12.0. Descent −3.5 %: brake on 50 % of frames, v median 11.79. Lint `speed_hold_authority` WARN (planner-owned steady frames: v − target median
+−0.10, 91 % > 0.10 off). LongitudinalComfort 100, SpeedCompliance 100 — no score sees it. hill_highway's 85 m climbs are too short to show a sustained
+cycle. *Not yet read:* which term drives the cycle (the grade feed-forward, the outer closed-PI loop, the inner accel PID, or the throttle↔brake mode
+switch) — read analyze §28b "Speed hold" and `acc_pipeline_analysis.py` card 7 first; reproduce in `tests/acc_closedloop_harness.py` on a constant
+3.5 % grade before any Unity A/B. Asleep regime and a second section not run.
 
 ### T-SPEED-TARGET-15 — NOT PROMOTED 2026-11-19 (preregistered criterion 5 failed awake: the 18 m/s margin probe leaves the road on R300 / R500)
 

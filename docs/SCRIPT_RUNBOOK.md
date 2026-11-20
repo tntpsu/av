@@ -439,6 +439,19 @@ These scripts replay recordings offline and do not require Unity runtime interac
 - **Clock audit (2026-09-29, T-CLOCK-SYNTHETIC-CAPTURE-TIMESTAMP, report-only):** `drive_summary_core.compute_clock_audit(f)` puts `clock_audit` in the summary and section 2 prints two `CLOCK AUDIT` lines. `vehicle/timestamps` (= camera/control timestamps) is Unity CameraCapture's synthetic `captureClock` (advances 1/targetFPS = 1/13 s per capture) and runs ~1.7–2.0× faster than `vehicle/unity_time`; every dt-derived metric on the recorded clock (accel, jerk, steering rate, cadence, the "13 FPS") is under-reported by that ratio (jerk by ratio²). The audit shows recorded-vs-Unity spans, the ratio, the real frame rate (~21.6 Hz) and raw accel/jerk P95 on both clocks. Scoring is unchanged until the time base is switched (user decision — see tasks.md).
 - **Lateral-error frame (2026-09-28, T-METRIC-LATERAL-ERROR-FRAME):** section 2 now prints `Lateral Error [at_car frame]` plus the lookahead-frame ref_x RMSE in brackets. Both this tool's own loader and `tools/drive_summary_core.py` call `select_lateral_error_frame()` (in the core) which swaps `control/lateral_error` (ref_x: the reference point's offset 3.7–7.2 m ahead, `= d + Ld·sin ψ + ½Ld²κ`) for Unity's at-car road-frame cross-track `ground_truth/selected_lane_cross_track_road_frame_at_car` (fallback `control/mpc_gt_cross_track_road_frame_at_car_m`; zero-majority treated as missing), negated into ref_x sign so every downstream metric — RMSE/P95, out-of-lane, centered %, apex/late-turn-in classification, the 0.40 m comfort gate — moves together. Kill-switch: `scoring_registry.LATERAL_ERROR_SCORING_FRAME = "lookahead"`. Summary carries `lateral_error_frame`, `lateral_error_at_car_field`, `lateral_error_lookahead_rmse/p95`, `lateral_error_at_car_rmse/p95`; the arc-chord `CURVATURE_FLOOR_COEFF` floor applies to the lookahead frame only. Baselines (`tests/fixtures/scoring_baselines.json`, `tests/conftest.py`) were re-frozen on the same goldens; s_loop/hairpin_15 breach the drift floors for real (0.35 / 0.60 m RMS at the car) and are strict xfails via `GOLDEN_BELOW_FLOOR`.
 
+### `tools/tracks/osm_corridor_to_track.py`
+
+- **Purpose:** a real road section as a track YAML (T-CAP-REAL-CORRIDOR-I79): an OpenStreetMap carriageway (Overpass JSON, `out geom tags;`) plus USGS
+  3DEP elevation (NED 10 m via OpenTopoData, cached next to the OSM file) → `tracks/corridors/<name>.yml` in the existing vocabulary (straight / arc /
+  grade / speed_limit_mph, track-wide lanes). Curvatures and piece boundaries are a least-squares fit to the source positions; the header reports the
+  fit (start-aligned and shape error), the OSM ways and the ODbL attribution. Generated files are never hand-edited — regenerate.
+- **Unity launch behavior:** None (offline; network for the elevation API on first use of a section).
+- **Use when:** ranking a corridor for sections (`rank`), or writing one (`build --start-km … --length-km …`). Raw downloads live in the gitignored
+  `data/osm_cache/`.
+- **Example:** `python3 tools/tracks/osm_corridor_to_track.py rank --osm data/osm_cache/i79_pa_motorway.json --window-km 6 --step-km 3`;
+  `python3 tools/tracks/osm_corridor_to_track.py build --osm data/osm_cache/i79_pa_motorway.json --start-km 53.2 --length-km 4.5 --name i79_nb_km53_climb --out tracks/corridors/i79_nb_km53_climb.yml`.
+- **Test:** `tests/test_osm_corridor_to_track.py` (synthetic road recovery, grade / bridge / overpass profile, chaining, every committed corridor file).
+
 ### `tools/ci/check_config_regression.py`
 - **Purpose:** diff `config/av_stack_config.yaml` (and the `mpc_*.yaml` overlays) against a base commit and flag keys in `SCORING_CRITICAL_PARAMS` — the informational CI check named in CLAUDE.md "Config change detector".
 - **Usage:** `python3 tools/ci/check_config_regression.py --base HEAD~1 [--critical-only]`.

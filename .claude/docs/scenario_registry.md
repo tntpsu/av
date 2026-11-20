@@ -85,3 +85,10 @@ Durations are the values that have been producing converging, gate-valid recordi
 more convergence time (the catch-up / close-gap / accel-away / autobahn cases) is set to 120 s; the steady
 and reject cases are 90 s. Change a duration only with a reason, and never compare a detection rate or a
 composite across two different durations without stating both.
+
+## Corridor sections (generated real roads — T-CAP-REAL-CORRIDOR-I79)
+
+| Section | Aliases | Track YAML | Config overlay | Duration | Premise |
+|---|---|---|---|---|---|
+| `i79_nb_km53_climb` | i79, i79 climb, corridor | `tracks/corridors/i79_nb_km53_climb.yml` | none (base config) | 430 | I-79 nb km 53.2–57.7 north of Pittsburgh: 2.5 km climb at ~3.5 %, crest, −3 % descent, R501–R550 arcs, 2 lanes, posted 70 mph; 60 m level lead-in; ego at the 12 m/s target, no traffic |
+
