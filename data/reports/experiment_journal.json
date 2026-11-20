@@ -2172,5 +2172,35 @@
     ],
     "superseded_by": null,
     "resolved_by": null
+  },
+  {
+    "date": "2026-11-19",
+    "target_metric": "T-SPEED-TARGET-15 \u2014 trajectory.target_speed 12 \u2192 15 m/s (first rung of the speed ladder), gated by a preregistered 18 m/s speed-margin probe",
+    "target_track": "all six lateral base tracks + hill_g1 / hill_g2 (probe: highway_65, sweeping_highway, mixed_radius)",
+    "approach": "Unity at 009086d (0.12 g), both cadence regimes by recorded dt (74 awake + 74 asleep): A production; B config/exp_ab_target_speed_15.yaml (target 15, caps 17; hill_g* _acc_hill_highway variant); P config/exp_ab_target_speed_18.yaml (target 18, caps 20)",
+    "fix_level": "CONFIG",
+    "hypothesis": "At 15 m/s every layer stays \u2265 95 on every track (the L / ACC highway scenarios already run at 15), and the stack keeps margin to 18 m/s on R300 / R500.",
+    "outcome": "NO_IMPROVEMENT",
+    "outcome_status": "OPEN",
+    "metric_before": 12.0,
+    "metric_after": 12.0,
+    "root_cause_of_failure": "oscillation",
+    "root_cause_detail": "B passes every layer \u2265 95 on all tracks in both regimes, but the 18 m/s probe leaves the road on sweeping R300 (e-stop 3/3 awake, 2/3 asleep) and once on highway R500 awake: a \u22481 Hz LMPC mode (T-LMPC-1HZ-MODE-AT-18). The course_yaw_lead horizon T(v) 0.40 / 0.78 / 1.34 s at 12 / 15 / 18 m/s is \u2248 the whole heading state on the diverging frames; the dynamic plant reproduces the cliff between 17 and 18 m/s and holding T at T(15) removes it to 19 m/s (mechanism supported on the harness, not yet verified in Unity). Not promoted per the preregistered criteria; base config unchanged.",
+    "iterations_spent": 1,
+    "files_changed": [
+      "config/exp_ab_target_speed_15.yaml",
+      "config/exp_ab_target_speed_15_acc_hill_highway.yaml",
+      "config/exp_ab_target_speed_18.yaml",
+      "docs/agent/tasks.md",
+      "docs/agent/current_state.md"
+    ],
+    "superseded_by": null,
+    "resolved_by": null,
+    "commit": "b6150c9",
+    "side_findings": [
+      "T-G2-ROLLBACK-UNSIGNED-SPEED",
+      "T-SPEED-DERIVE-DEAD",
+      "T-METRIC-OSC-GROWTH-AMPLITUDE"
+    ]
   }
 ]
