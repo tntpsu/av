@@ -393,6 +393,7 @@ control:
     limiter_transition_smoothing_alpha: 0.25
     limiter_transition_hysteresis: 0.05
     grade_ff_gain: 1.8                  # Unity WheelCollider physics calibration (promoted from overlay)
+    grade_reference_offset_enabled: true    # T-LONG-GRADE-HUNT (2026-11-20): LEGACY — the planner adds gravity to its acceleration reference and the controller adds it again as throttle feed-forward (counted twice: throttle <-> brake hunting on grades). Candidate arm `false` = config/exp_ab_grade_reference_offset_single.yaml — NOT promoted 11-20 (hill_highway's 5 % descent still hunts with one 1.8x term)
     grade_jerk_relaxation_gain: 2.0     # Jerk limit bonus per unit gravity_accel
     target_speed: 12.0
     max_speed: 12.0

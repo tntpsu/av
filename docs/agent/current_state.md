@@ -1,6 +1,16 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-20 14:15 (T-CAP-REAL-CORRIDOR-I79 stage 1 DONE: OSM + USGS → track converter, first I-79 section driven at 12 m/s — overall 100.0, lateral RMSE 3.3 mm; found the name-only map lookup (fixed), T-UNITY-SPAWN-ON-ARC and T-LONG-GRADE-HUNT). Previous: 2026-11-19 21:05 (T-SPEED-TARGET-15 NOT PROMOTED: B at 15 m/s passes every layer ≥ 95 on all six tracks in both regimes, but the preregistered 18 m/s probe leaves the road on R300 — named defect T-LMPC-1HZ-MODE-AT-18, reproduced on the dynamic plant; filed T-G2-ROLLBACK-UNSIGNED-SPEED, T-SPEED-DERIVE-DEAD, T-METRIC-OSC-GROWTH-AMPLITUDE; base config unchanged).
+**Last updated:** 2026-11-20 16:40 (T-LONG-GRADE-HUNT: gravity was counted twice on free-road grades — the single-term candidate is clean on I-79 but NOT promoted (hill_highway's 5 % descent still hunts at grade_ff_gain 1.8); base unchanged; lint grade_speed_hold added; second I-79 section built). Previous: 2026-11-20 14:15 (T-CAP-REAL-CORRIDOR-I79 stage 1 DONE: OSM + USGS → track converter, first I-79 section driven at 12 m/s — overall 100.0, lateral RMSE 3.3 mm; found the name-only map lookup (fixed), T-UNITY-SPAWN-ON-ARC and T-LONG-GRADE-HUNT).
+
+## 2026-11-20 16:40 — Gravity counted twice on grades: found, fixed as an arm, not promoted
+
+- **Mechanism (harness + Unity):** the speed planner added 9.81·sin θ·1.8 to its kinematic acceleration REFERENCE and the controller added it
+  again as throttle feed-forward → throttle ↔ brake hunting at ≈ 0.9 Hz on climbs (I-79: brake on 28 % of climb frames). Harness reproduces
+  Unity's split exactly (39 % / 30 %).
+- **A/B (awake, 40 runs):** one term is clean on I-79 (0 % brake on the climb, v 12.00) but hill_highway's 5 % descent still hunts (throttle
+  on 26–32 % of descent frames) → NOT promoted; base `grade_reference_offset_enabled: true` (legacy); arm `config/exp_ab_grade_reference_offset_single.yaml`.
+  Next: the 1.8 gain itself (T-LONG-GRADE-FF-RECAL) — the harness does not show hill's descent, so diff the plant first.
+- **Added:** lint `grade_speed_hold` (it also WARNs on hill_highway's existing runs); converter fixes + `tracks/corridors/i79_nb_km37_rolling.yml`.
 
 ## 2026-11-20 14:15 — The first real road: I-79 north of Pittsburgh, driven at 12 m/s
 

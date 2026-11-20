@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-20 14:15 (T-CAP-REAL-CORRIDOR-I79 stage 1 DONE: OSM + USGS → track converter, first I-79 section driven at 12 m/s — overall 100.0, lateral RMSE 3.3 mm; found the name-only map lookup (fixed), T-UNITY-SPAWN-ON-ARC and T-LONG-GRADE-HUNT). Previous: 2026-11-19 21:05 (T-SPEED-TARGET-15 NOT PROMOTED: B at 15 m/s passes every layer ≥ 95 on all six tracks in both regimes, but the preregistered 18 m/s probe leaves the road on R300 — named defect T-LMPC-1HZ-MODE-AT-18, reproduced on the dynamic plant; filed T-G2-ROLLBACK-UNSIGNED-SPEED, T-SPEED-DERIVE-DEAD, T-METRIC-OSC-GROWTH-AMPLITUDE; base config unchanged).
+**Last updated:** 2026-11-20 16:40 (T-LONG-GRADE-HUNT: gravity was counted twice on free-road grades — the single-term candidate is clean on I-79 but NOT promoted (hill_highway's 5 % descent still hunts at grade_ff_gain 1.8); base unchanged; lint grade_speed_hold added; second I-79 section built). Previous: 2026-11-20 14:15 (T-CAP-REAL-CORRIDOR-I79 stage 1 DONE: OSM + USGS → track converter, first I-79 section driven at 12 m/s — overall 100.0, lateral RMSE 3.3 mm; found the name-only map lookup (fixed), T-UNITY-SPAWN-ON-ARC and T-LONG-GRADE-HUNT).
 
 ---
 
@@ -79,15 +79,43 @@ road heading (`vehicle/heading_delta_deg`; 0.03° on a straight start). Path geo
 order of the rigidbody pose write vs the first physics step. *Workaround installed:* `osm_corridor_to_track.py --lead-in-m 60` (default) writes a level
 straight before the real road. *Why it matters next:* T-CAP-ROLLING-START's C# half spawns the car mid-section, i.e. usually on an arc.
 
-### T-LONG-GRADE-HUNT — OPEN 2026-11-20 (longitudinal; found by the first real-road run): the speed loop brakes on a sustained climb
+### T-LONG-GRADE-HUNT — OPEN 2026-11-20 (longitudinal; found by the first real-road run): the speed loop brakes on a sustained climb — single-term candidate NOT promoted (awake gate)
 
 *Measurement (`20261120_140250`, I-79 nb km 53.2–57.7, awake, 12 m/s target, one run):* on the 2.5 km +3.5 % climb (t 100–180 s) throttle pulses
 (mean 0.040, > 0 on 38 % of frames) alternate with brake (> 0 on 28 %, applied decel to −0.41 m/s²) at ≈ 0.9 Hz; v 12.15–12.62 m/s, median 12.30 vs
 target 12.0. Descent −3.5 %: brake on 50 % of frames, v median 11.79. Lint `speed_hold_authority` WARN (planner-owned steady frames: v − target median
 −0.10, 91 % > 0.10 off). LongitudinalComfort 100, SpeedCompliance 100 — no score sees it. hill_highway's 85 m climbs are too short to show a sustained
-cycle. *Not yet read:* which term drives the cycle (the grade feed-forward, the outer closed-PI loop, the inner accel PID, or the throttle↔brake mode
-switch) — read analyze §28b "Speed hold" and `acc_pipeline_analysis.py` card 7 first; reproduce in `tests/acc_closedloop_harness.py` on a constant
-3.5 % grade before any Unity A/B. Asleep regime and a second section not run.
+cycle. *Mechanism (verified offline and in Unity pair 1):* gravity was counted TWICE. The speed planner added 9.81·sin θ·grade_ff_gain (1.8) to its
+acceleration REFERENCE (`_pf_run_speed_governor`, `planned_accel` → `reference_accel` = +0.617 m/s² on the climb) and `LongitudinalController` added
+the same term again as its throttle feed-forward (`gravity_accel`). The reference is KINEMATIC — the inner loop compares it with the measured
+acceleration — so the planner asked the car to accelerate at +0.617 on a climb; the outer loop sat on its −0.60 clip cancelling it, the command fell
+into the coast band, the car decelerated on the grade, the loop throttled, overshot past the overspeed guard and braked: a ≈ 0.9 Hz throttle ↔ brake
+cycle. ACC-owned frames were already single-counted (IDM's accel is the reference). Harness (production controller, base config, 2026-11-08 plant,
+`tests/test_grade_speed_hold.py`): double count awake v 12.29 [12.09, 12.76], throttle on 39 %, brake on 30 %, 0.78 Hz — Unity 12.30 [12.12, 12.74],
+38 % / 28 %, ~0.9 Hz; one term: throttle 99 %, brake 0 %, v 12.04 (+5 %: 94–99 % throttle, brake 0; −3.5 / −5 %: brake only, v 11.87–11.98); flat
+ground identical. hill_highway's 5 % descent shows it too (lint: throttle on 44 % of descent frames, 11-19 B run).
+*Candidate (code committed, NOT the base):* `control.longitudinal.grade_reference_offset_enabled: false` — the planner's reference stays
+kinematic (`av_stack.orchestrator.planner_grade_offset_mps2`); arm `config/exp_ab_grade_reference_offset_single.yaml`; the base keeps `true`
+(`config/exp_ab_grade_reference_offset_legacy.yaml` restates it; hill_g*: `…_legacy_acc_hill_highway.yaml`). `grade_ff_gain` 1.8 unchanged (T-LONG-GRADE-FF-RECAL stays a separate item). Detection: lint `grade_speed_hold`
+(WARN when brake is on > 5 % of free-road climb frames or throttle on > 5 % of descent frames). Unity pair 1 awake: A brake on 28 % of climb frames,
+1.36 switches/s (WARN); B 0 % / 0 %, 0.01 /s (PASS). *Gate (preregistered before the first run):* corridor A WARN / B PASS on every run; B climb /
+descent median speed within 12.00 ± 0.15 / ± 0.25; every B run on corridor, hill_highway, G1, G2 every layer ≥ 95, 0 e-stops, 0 lint FAIL; G1 / G2 B
+0 collisions, composite ≥ min(A) − 1, TTC min ≥ min(A) − 0.10 s and ≥ 2.0; hill_highway B not WARN — in BOTH regimes. A miss reverts the base to `true`.
+*Result — awake block (14:33–16:19, 40 runs, every one median dt 0.050; scorer `scratchpad/gradehunt/score_gh.py`):*
+
+| Track (5 + 5) | A legacy | B one term |
+|---|---|---|
+| I-79 km 53 | lint WARN ×5: brake on 27–29 % of climb, throttle on 13–14 % of descent frames; v climb 12.30, descent 11.79 | PASS ×5: 0 % / 0 %; v climb 12.00, descent 11.98; overall 99.67–99.97 |
+| hill_highway | WARN ×5: climb brake 31–42 %, descent throttle 15–19 % | **WARN ×5: climb brake 6–12 %, descent throttle 26–32 %** (worse); one run Perception 94.0 (Instability −6.0) |
+| hill_g1 | 99.94–99.96, TTC min 8.82–9.14 | 99.94–99.96, TTC min 8.68–9.07 (median 8.77 vs 8.91) |
+| hill_g2 | 99.76–99.79, TTC 2.28–2.32 | 99.76–99.78, TTC 2.27–2.31 |
+
+**Verdict: NOT promoted** — criteria 5 (hill_highway still WARNs; its descent throttle duty rose), 3 (one hill Perception 94.0 — unattributed; one
+corridor B run lint `map_odometer_vs_gt` FAIL, odometer −7.42 m vs −1.2 on the other nine — unattributed) and 4 (G1 B TTC min 8.68 < 8.72 by
+0.04 s; B ≈ 0.14 s lower at the median, far above the 2.0 s gate). The asleep block was NOT run (the gate had already failed). *Named defect for
+the next step:* with gravity counted once the feed-forward is still 1.8 × g·sin θ — on a 5 % descent 0.88 m/s² of braking feed-forward against a
+0.49 physical pull, which the outer loop answers with throttle (T-LONG-GRADE-FF-RECAL); the harness does NOT show it (one term at −5 %: brake 100 %,
+throttle 0 %), so diff the plant on hill_highway's descent before any new arm.
 
 ### T-SPEED-TARGET-15 — NOT PROMOTED 2026-11-19 (preregistered criterion 5 failed awake: the 18 m/s margin probe leaves the road on R300 / R500)
 

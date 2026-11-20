@@ -1,0 +1,7 @@
+# T-LONG-GRADE-HUNT (2026-11-20) candidate arm: gravity counted ONCE — the longitudinal controller's throttle feed-forward — and the speed planner's
+# acceleration reference kept kinematic. Clean on I-79 nb km 53 (brake on 0 % of climb frames vs 28 %, 5/5 awake) but NOT promoted: hill_highway's
+# 5 % descent still alternates (throttle on 26–32 % of descent frames) with grade_ff_gain 1.8 — see docs/agent/tasks.md T-LONG-GRADE-HUNT.
+# An `exp_` overlay: the recording is an EXPERIMENT arm.
+control:
+  longitudinal:
+    grade_reference_offset_enabled: false

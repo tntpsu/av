@@ -1402,6 +1402,7 @@ class AVStack:
         self._grade_ema_alpha = grade_ema_alpha
         self._smoothed_grade = 0.0
         self._grade_ff_gain = float(longitudinal_cfg.get('grade_ff_gain', 1.0))
+        self._grade_reference_offset_enabled = bool(longitudinal_cfg.get('grade_reference_offset_enabled', True))    # T-LONG-GRADE-HUNT: legacy default
 
         # Initialize previous lane history for stale-data fallback paths
         self.previous_left_lane_x = None
@@ -7749,9 +7750,9 @@ class AVStack:
         # On downhill (grade<0), gravity assists → effective decel is weaker,
         # so we subtract gravity offset to command more braking.
         _grade = self._smoothed_grade
-        if abs(_grade) > 0.001 and planned_accel is not None:
-            grade_decel_offset = 9.81 * math.sin(_grade) * self._grade_ff_gain
-            planned_accel = planned_accel + grade_decel_offset
+        if planned_accel is not None:
+            planned_accel = planned_accel + planner_grade_offset_mps2(
+                _grade, self._grade_ff_gain, bool(getattr(self, '_grade_reference_offset_enabled', True)))
         target_speed_ramp_active = False
         target_speed_slew_active = False
         curve_intent_speed_guardrail_active = False
@@ -13758,6 +13759,17 @@ def _pad_lane_table(values, n: int = 4, fill: float = -1.0) -> np.ndarray:
     except (TypeError, ValueError):
         pass
     return out
+
+
+def planner_grade_offset_mps2(grade_rad: float, gain: float, enabled: bool) -> float:
+    """The grade term the speed planner adds to its acceleration REFERENCE (T-LONG-GRADE-HUNT, 2026-11-20). The reference is kinematic
+    (the inner loop compares it with the measured acceleration) and `LongitudinalController` already adds 9.81·sin θ·grade_ff_gain as its throttle
+    feed-forward, so the legacy term counted gravity twice: on I-79's 3.5 % climb the car alternated throttle and brake at ≈ 0.9 Hz and braked on
+    28 % of climb frames (harness: the same 39 % / 30 % split; one term: throttle 99 %, brake 0 %). `enabled` = the legacy double count — still the
+    base: the single term was NOT promoted on 2026-11-20 (clean on I-79, but hill_highway's 5 % descent kept hunting at grade_ff_gain 1.8)."""
+    if not enabled or abs(grade_rad) <= 0.001:
+        return 0.0
+    return 9.81 * math.sin(grade_rad) * gain
 
 
 def resolve_track_map_path(track_name: str, track_yaml_path: Optional[str] = None) -> Optional[Path]:

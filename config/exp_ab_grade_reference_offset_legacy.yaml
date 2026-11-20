@@ -1,0 +1,7 @@
+# T-LONG-GRADE-HUNT (2026-11-20) A/B arm A (= the base since the candidate was not promoted): the legacy double count of gravity — the speed planner adds 9.81·sin(grade)·grade_ff_gain
+# to its acceleration REFERENCE and the longitudinal controller adds the same term again as its throttle feed-forward. On I-79's 3.5 % climb this
+# alternated throttle and brake at ~0.9 Hz (brake on 28 % of climb frames). Flat ground is identical in both arms (the term is 0 below 0.1 % grade).
+# An `exp_` overlay: the recording is an EXPERIMENT arm.
+control:
+  longitudinal:
+    grade_reference_offset_enabled: true

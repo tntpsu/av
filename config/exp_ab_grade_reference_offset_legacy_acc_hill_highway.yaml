@@ -1,0 +1,22 @@
+# T-LONG-GRADE-HUNT (2026-11-20) arm A for hill_g1 / hill_g2: config/acc_hill_highway.yaml's keys VERBATIM plus the legacy double count of
+# gravity (grade_reference_offset_enabled true). An explicit --config replaces the scenario's `# config:` overlay, so the ACC block must be here too.
+# Keep the block below identical to config/acc_hill_highway.yaml. An `exp_` overlay: the recording is an EXPERIMENT arm.
+control:
+  longitudinal:
+    max_speed: 14.0
+    grade_reference_offset_enabled: true
+safety:
+  max_speed: 14.0
+acc:
+  enabled: true
+  gap_alpha: 0.30
+  rate_alpha: 0.20
+  target_gap_time_headway_s: 2.0
+  min_gap_s0_m: 2.0
+  idm_max_accel_mps2: 1.5
+  idm_comfortable_decel_mps2: 2.5
+  cutout_speed_mps: 3.0
+  fallback_frames: 5
+  reengage_frames: 3
+  disengage_ramp_mps2: 1.5
+  detection_range_m: 60.0

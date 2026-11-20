@@ -710,6 +710,56 @@ def check_throttle_band(f: h5py.File) -> Dict[str, Any]:
     return _finding(fid, title, "PASS", band["summary"] + "; " + clamp["summary"], value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
+GRADE_HOLD_MIN_GRADE = 0.02           # a sustained grade: |rise/run| above this
+GRADE_HOLD_WARN_DUTY = 0.05           # brake on a climb / throttle on a descent on more than this share of free-road graded frames
+ROAD_GRADE = "vehicle/road_grade"
+
+
+def grade_speed_hold(f: h5py.File) -> Optional[Dict[str, Any]]:
+    """Free-road speed hold on sustained grades: the share of climb frames with the brake applied and of descent frames with the throttle applied
+    (moving > 3 m/s, ACC inactive, after the first 10 s). None when the recording has fewer than 100 graded free-road frames."""
+    v = _arr(f, SPEED); g = _arr(f, ROAD_GRADE); th = _arr(f, THROTTLE_CMD); br = _arr(f, BRAKE_CMD); t = _arr(f, UNITY_TIME)
+    if v is None or g is None or th is None or br is None or t is None:
+        return None
+    n = min(len(v), len(g), len(th), len(br), len(t))
+    v, g, th, br, t = v[:n], g[:n], th[:n], br[:n], t[:n] - t[0]
+    acc = _arr(f, ACC_ACTIVE)
+    free = (v > 3.0) & (t > 10.0) & (np.ones(n, bool) if acc is None else ~(np.asarray(acc[:n], dtype=float) > 0.5))
+    climb = free & (g > GRADE_HOLD_MIN_GRADE); desc = free & (g < -GRADE_HOLD_MIN_GRADE)
+    if climb.sum() + desc.sum() < 100:
+        return None
+    out = {"climb_frames": int(climb.sum()), "descent_frames": int(desc.sum()),
+           "climb_brake_duty": float(np.mean(br[climb] > 0.01)) if climb.any() else float("nan"),
+           "descent_throttle_duty": float(np.mean(th[desc] > 0.01)) if desc.any() else float("nan")}
+    graded = climb | desc
+    mode = np.where(th > 0.01, 1, np.where(br > 0.01, -1, 0))[graded]
+    nz = mode[mode != 0]
+    dur = float(np.sum(np.diff(t)[graded[:-1]])) if graded[:-1].any() else 0.0
+    out["throttle_brake_switches_per_s"] = float(np.sum(np.diff(nz) != 0) / dur) if dur > 0 and len(nz) > 1 else 0.0
+    return out
+
+
+def check_grade_speed_hold(f: h5py.File) -> Dict[str, Any]:
+    """On a sustained grade the free-road speed hold uses ONE actuator: throttle up a climb, brake down a descent. The legacy speed planner added
+    gravity to its acceleration REFERENCE while the controller added it again as feed-forward; on I-79's 3.5 % climb the car alternated throttle and
+    brake at ~0.9 Hz and braked on 28 % of climb frames, scored LongitudinalComfort 100 / SpeedCompliance 100 (T-LONG-GRADE-HUNT, 2026-11-20).
+    WARN above GRADE_HOLD_WARN_DUTY; SKIP with fewer than 100 graded free-road frames (every flat track)."""
+    fid, title, ref = "grade_speed_hold", "Free-road speed hold on a grade uses one actuator (no throttle <-> brake hunting)", "T-LONG-GRADE-HUNT (2026-11-20)"
+    fields = [SPEED, ROAD_GRADE, THROTTLE_CMD, BRAKE_CMD, ACC_ACTIVE, UNITY_TIME]
+    r = grade_speed_hold(f)
+    if r is None:
+        return _finding(fid, title, "SKIP", f"fewer than 100 free-road frames on a grade steeper than {100 * GRADE_HOLD_MIN_GRADE:.0f} %", fields=fields, motivated_by=ref)
+    thr = f"brake on ≤ {100 * GRADE_HOLD_WARN_DUTY:.0f} % of climb frames and throttle on ≤ {100 * GRADE_HOLD_WARN_DUTY:.0f} % of descent frames (|grade| > {100 * GRADE_HOLD_MIN_GRADE:.0f} %, ACC inactive)"
+    cb, dt_ = r["climb_brake_duty"], r["descent_throttle_duty"]
+    detail = (f"climb {r['climb_frames']} fr: brake on {100 * cb:.0f} %; descent {r['descent_frames']} fr: throttle on {100 * dt_:.0f} %; "
+              f"throttle <-> brake switches {r['throttle_brake_switches_per_s']:.2f} /s").replace("nan %", "n/a")
+    bad = (np.isfinite(cb) and cb > GRADE_HOLD_WARN_DUTY) or (np.isfinite(dt_) and dt_ > GRADE_HOLD_WARN_DUTY)
+    if bad:
+        return _finding(fid, title, "WARN", detail + "  ← gravity counted twice (control.longitudinal.grade_reference_offset_enabled true?) or a loop "
+                        "hunting on the grade load; never a deadband or jerk-limit tune", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def check_wheel_slip_band(f: h5py.File) -> Dict[str, Any]:
     """The tyre integrates cleanly at every speed: |forward slip| median per 1 m/s bin on steady frames stays under 0.10. Unity's
     WheelCollider, stepped once per 33 ms physics step (GT-synced capture) against a stiff falling friction curve, limit-cycled in the
@@ -2042,7 +2092,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_traffic_actor_reaction,
-    check_posted_limit_in_target, check_throttle_band, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_field_health,
 ]
 
 
