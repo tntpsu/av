@@ -43,7 +43,9 @@ ELEV_API = "https://api.opentopodata.org/v1/ned10m"
 USER_AGENT = "av-stack-track-converter/0.1 (research)"
 LANE_WIDTH_M = 3.6
 STRAIGHT_MAX_DTHETA_DEG = 0.05      # a piece turning less than this is written as a straight; its heading change is carried into the next piece
-STRAIGHT_CLASS_KAPPA = 1.0 / 5000.0  # |κ| below this starts a straight run (R > 5 km) when the road is cut into pieces
+STRAIGHT_CLASS_KAPPA = 1.0 / 10000.0 # |κ| below this starts a straight run (R > 10 km) in the INITIAL layout; `fit_section` refines it
+FIT_TARGET_MAX_M = 1.5               # refinement stops when the fit is within this of the source everywhere (OSM's own accuracy, 1–2 m)
+MIN_SPLIT_M = 50.0                   # a refinement split never makes a piece shorter than this
 MAX_ARC_RADIUS_M = 20000.0          # Unity builds the path in float32 about the arc centre: 20 km → ~2 mm; larger arcs are written as straights
 MERGE_RADIUS_RATIO = 0.15            # adjacent arc pieces whose radii differ by less than this are one arc
 MIN_PIECE_M = 40.0
@@ -245,6 +247,15 @@ def _integrate(s: np.ndarray, kap_int: np.ndarray, th0: float, x0: float, y0: fl
     return th, np.column_stack([x, y])
 
 
+def kappa_per_interval(s: np.ndarray, edges: np.ndarray, kaps: np.ndarray) -> np.ndarray:
+    """Curvature on each station interval [s_j, s_j+1] for pieces bounded by `edges` (an interval a boundary crosses takes the length-weighted mix).
+    THE mapping — the solver, the refinement and the residual all use it: assigning a boundary interval wholly to one piece moves the heading by
+    ~0.1° per boundary, which a dead-reckoned line turns into metres over kilometres (I-79 km 53: 21 m read where the fit was 4.3 m)."""
+    lo, hi = s[:-1], s[1:]
+    ov = np.clip(np.minimum(hi[None, :], edges[1:, None]) - np.maximum(lo[None, :], edges[:-1, None]), 0.0, None)
+    return (np.asarray(kaps)[:, None] * ov).sum(0) / (hi - lo)
+
+
 def fit_pieces(s: np.ndarray, xy: np.ndarray, th: np.ndarray, pieces: List[Tuple[int, int]]) -> Tuple[np.ndarray, np.ndarray, Tuple[float, float, float]]:
     """Least squares of the piece curvatures, their interior boundaries and the start pose to the SOURCE POSITIONS. Position noise averages over each
     piece; a fit through the smoothed heading lets each piece's heading error integrate into a random walk, and fixed boundaries taken from the smoothed
@@ -254,31 +265,73 @@ def fit_pieces(s: np.ndarray, xy: np.ndarray, th: np.ndarray, pieces: List[Tuple
     L = float(s[-1]); n = len(pieces)
     e0 = np.array([float(s[a]) for a, _ in pieces[1:]])
     k0 = np.array([(th[min(b, len(s) - 1)] - th[a]) / max(s[min(b, len(s) - 1)] - s[a], 1e-6) for a, b in pieces])
-    # a tangent is straight by design: a piece whose initial curvature is below the straight class keeps κ = 0 (else the fit bends it to absorb
-    # vertex noise, and the bend — beyond MAX_ARC_RADIUS_M — would be written as a straight with its heading carried, i.e. lost at the section end)
-    free = np.abs(k0) >= STRAIGHT_CLASS_KAPPA
-    nf = int(free.sum())
-
-    def kap_all(kf):
-        k = np.zeros(n); k[free] = kf; return k
+    # Only a piece gentler than the largest writable arc (MAX_ARC_RADIUS_M) is a straight: it keeps κ = 0, else the fit bends it to absorb vertex
+    # noise and the bend — unwritable — becomes a straight whose heading is carried, i.e. lost at the section end. Pinning at the straight CLASS
+    # (R > 5 km) was wrong for real roads: I-79 nb km 38–42 has R 3.5–10 km sweepers, and pinning them straight left 13 m of drift.
+    k_pin = 1.0 / MAX_ARC_RADIUS_M
+    free = np.abs(k0) >= k_pin
     lens = np.diff(np.concatenate([[0.0], e0, [L]]))
     slack = 0.4 * np.minimum(lens[:-1], lens[1:])
     s_lo, s_hi = s[:-1], s[1:]
 
     def kap_int(edges, kap):
-        ed = np.concatenate([[0.0], edges, [L]])
-        ov = np.clip(np.minimum(s_hi[None, :], ed[1:, None]) - np.maximum(s_lo[None, :], ed[:-1, None]), 0.0, None)   # piece × interval overlap
-        return (kap[:, None] * ov).sum(0) / (s_hi - s_lo)
+        return kappa_per_interval(s, np.concatenate([[0.0], edges, [L]]), kap)
 
-    def resid(p):
-        _, q = _integrate(s, kap_int(p[3 + nf:], kap_all(p[3:3 + nf])), p[0], p[1], p[2])
-        return (q - xy).ravel()
+    def solve(free, start=None):
+        nf = int(free.sum())
 
-    p0 = np.concatenate([[th[0], xy[0, 0], xy[0, 1]], k0[free], e0])
-    lo = np.concatenate([[-np.inf] * (3 + nf), e0 - slack]); hi = np.concatenate([[np.inf] * (3 + nf), e0 + slack])
-    sol = least_squares(resid, p0, bounds=(lo, hi), x_scale=np.concatenate([[1e-2, 1.0, 1.0], np.full(nf, 1e-4), np.full(n - 1, 10.0)]), method="trf")
-    edges = np.concatenate([[0.0], sol.x[3 + nf:], [L]])
-    return edges, kap_all(sol.x[3:3 + nf]), (float(sol.x[0]), float(sol.x[1]), float(sol.x[2]))
+        def kap_all(kf):
+            k = np.zeros(n); k[free] = kf; return k
+
+        def resid(p):
+            _, q = _integrate(s, kap_int(p[3 + nf:], kap_all(p[3:3 + nf])), p[0], p[1], p[2])
+            return (q - xy).ravel()
+
+        kf0 = (start if start is not None else k0)[free]
+        p0 = np.concatenate([[th[0], xy[0, 0], xy[0, 1]], kf0, e0])
+        lo = np.concatenate([[-np.inf] * (3 + nf), e0 - slack]); hi = np.concatenate([[np.inf] * (3 + nf), e0 + slack])
+        sol = least_squares(resid, p0, bounds=(lo, hi), x_scale=np.concatenate([[1e-2, 1.0, 1.0], np.full(nf, 1e-4), np.full(n - 1, 10.0)]), method="trf")
+        return np.concatenate([[0.0], sol.x[3 + nf:], [L]]), kap_all(sol.x[3:3 + nf]), (float(sol.x[0]), float(sol.x[1]), float(sol.x[2]))
+
+    edges, kaps, pose = solve(free)
+    weak = free & (np.abs(kaps) < k_pin)                              # the fit took a free piece past the writable arc: pin it and refit
+    if weak.any():
+        edges, kaps, pose = solve(free & ~weak, start=kaps)
+    return edges, kaps, pose
+
+
+def _fit_residual(s: np.ndarray, xy: np.ndarray, edges: np.ndarray, kaps: np.ndarray, pose: Tuple[float, float, float]) -> np.ndarray:
+    _, q = _integrate(s, kappa_per_interval(s, edges, kaps), *pose)
+    return np.hypot(*(q - xy).T)
+
+
+def fit_section(s: np.ndarray, xy: np.ndarray, th: np.ndarray, kappa: np.ndarray, min_len_m: float,
+                target_max_m: float = FIT_TARGET_MAX_M, max_splits: int = 40) -> Tuple[np.ndarray, np.ndarray, Tuple[float, float, float]]:
+    """The initial layout (`curvature_pieces`) fitted by `fit_pieces`, then refined greedily: try splitting EVERY piece at its middle, keep the split
+    that lowers the largest residual most, repeat; stop at `target_max_m` or when no split gains 5 cm. A dead-reckoned fit's largest residual sits
+    DOWNSTREAM of the piece that causes it, so splitting where the residual peaks does not converge (I-79 km 53: 4.27 m, unchanged). A threshold-free
+    answer to the layout's sensitivity (no single straight-class radius suited both I-79 sections and the synthetic sweepers)."""
+    ds = float(s[1] - s[0])
+    pieces = list(curvature_pieces(s, th, kappa, min_len_m=min_len_m))
+    best = fit_pieces(s, xy, th, pieces)
+    err_max = float(_fit_residual(s, xy, *best).max())
+    for _ in range(max_splits):
+        if err_max <= target_max_m:
+            break
+        cand = None
+        for j, (a, b) in enumerate(pieces):
+            if (b - a) * ds < 2.0 * MIN_SPLIT_M:
+                continue
+            mid = (a + b) // 2
+            tp = pieces[:j] + [(a, mid), (mid, b)] + pieces[j + 1:]
+            tf = fit_pieces(s, xy, th, tp)
+            te = float(_fit_residual(s, xy, *tf).max())
+            if cand is None or te < cand[0]:
+                cand = (te, tp, tf)
+        if cand is None or cand[0] >= err_max - 0.05:
+            break
+        err_max, pieces, best = cand
+    return best
 
 
 def grade_pieces(s: np.ndarray, z: np.ndarray, bin_m: float = 50.0, merge_tol: float = 0.004) -> List[Tuple[float, float, float]]:
@@ -405,7 +458,7 @@ def cmd_build(a) -> None:
     zr = robust_profile(s_[::stride], zi, br[::stride])
     z = smooth(np.interp(s_, s_[::stride], zr), max(1, int(round(a.grade_smooth_m / a.spacing))))
     mph = np.array([parse_mph(t.get("maxspeed")) for t in vt_])
-    edges, kaps, (th0, x0, y0) = fit_pieces(s_, xy_, th, curvature_pieces(s_, th, k, min_len_m=a.smooth_m))
+    edges, kaps, (th0, x0, y0) = fit_section(s_, xy_, th, k, min_len_m=a.smooth_m)
     segs = build_segments(s_, edges, kaps, z, mph)
     # the track frame: the fitted start pose at the origin, heading east (build_centerline_points' convention)
     c, sn = math.cos(-th0), math.sin(-th0)

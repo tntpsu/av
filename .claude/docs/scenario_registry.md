@@ -91,4 +91,4 @@ composite across two different durations without stating both.
 | Section | Aliases | Track YAML | Config overlay | Duration | Premise |
 |---|---|---|---|---|---|
 | `i79_nb_km53_climb` | i79, i79 climb, corridor | `tracks/corridors/i79_nb_km53_climb.yml` | none (base config) | 430 | I-79 nb km 53.2–57.7 north of Pittsburgh: 2.5 km climb at ~3.5 %, crest, −3 % descent, R501–R550 arcs, 2 lanes, posted 70 mph; 60 m level lead-in; ego at the 12 m/s target, no traffic |
-
+| `i79_nb_km37_rolling` | i79 rolling, corridor 2 | `tracks/corridors/i79_nb_km37_rolling.yml` | none (base config) | 430 | I-79 nb km 37.3–41.8: rolling −3.8 / +3 / −3 / +3.5 % with crest and sags, R ≥ 553 m, 2 lanes, posted 70 mph; 60 m level lead-in; ego at the 12 m/s target, no traffic |

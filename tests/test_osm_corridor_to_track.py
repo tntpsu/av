@@ -30,7 +30,7 @@ def _convert(xy: np.ndarray, z: np.ndarray | None = None, spacing: float = 5.0, 
     m = (s >= margin_m) & (s <= s[-1] - margin_m)
     s, xyr, th, k = s[m] - s[m][0], xyr[m], th[m], k[m]
     z = np.zeros_like(s) if z is None else z(s)
-    edges, kaps, (th0, x0, y0) = C.fit_pieces(s, xyr, th, C.curvature_pieces(s, th, k, min_len_m=150.0))
+    edges, kaps, (th0, x0, y0) = C.fit_section(s, xyr, th, k, min_len_m=150.0)
     segs = C.build_segments(s, edges, kaps, z, np.full(len(s), 65.0))
     c, sn = math.cos(-th0), math.sin(-th0)
     local = (xyr - np.array([x0, y0])) @ np.array([[c, sn], [-sn, c]])
@@ -54,6 +54,22 @@ class TestGeometryRecovery:
         # the heading smoothing spreads each κ step over its window: the body of each arc reads its radius within 10 %
         assert left and min(abs(r - 500.0) / 500.0 for r in left) < 0.10
         assert right and min(abs(r - 800.0) / 800.0 for r in right) < 0.10
+
+    def test_a_gentle_sweeper_is_not_pinned_straight(self):
+        """I-79 nb km 38–42 has R 3.5–10 km sweepers; pinning pieces below the straight CLASS (R > 5 km) to κ = 0 left 13 m of drift. Only an arc
+        gentler than the writable maximum (MAX_ARC_RADIUS_M) is a straight."""
+        global KNOWN
+        saved = KNOWN
+        try:
+            KNOWN = [{"type": "straight", "length": 600.0}, {"type": "arc", "radius": 6000.0, "angle_deg": 12.0, "direction": "left"},
+                     {"type": "straight", "length": 400.0}, {"type": "arc", "radius": 9000.0, "angle_deg": 6.0, "direction": "right"},
+                     {"type": "straight", "length": 600.0}]
+            _, segs, err = _convert(_noisy_source(seed=7))
+        finally:
+            KNOWN = saved
+        arcs = [g for g in segs if g["type"] == "arc" and g["angle_deg"] > 2.0]
+        assert err["shape_p95_m"] < 2.0 and err["shape_max_m"] < 3.5, err
+        assert any(abs(g["radius"] - 6000.0) / 6000.0 < 0.2 for g in arcs if g["direction"] == "left")
 
     def test_no_arc_is_too_large_for_float32_and_none_is_degenerate(self):
         _, segs, _ = _convert(_noisy_source(seed=3))

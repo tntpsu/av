@@ -49,6 +49,17 @@ SpeedCompliance 100 — the scorer does not see it (filed as **T-LONG-GRADE-HUNT
 first). Recording size 656 MB for 379 s (1.7 MB/s) — a 6 km section ≈ 0.9 GB; prune policy before many corridor runs. Not tested: asleep regime,
 traffic, a second section, the southbound carriageway.
 
+**Stage 2 prep (2026-11-20 afternoon) — second section + three converter fixes.** `tracks/corridors/i79_nb_km37_rolling.yml` (km 37.3–41.8:
+−3.8 % / +3 % / crest / −3 % / sag / +3.5 % rolling terrain, R ≥ 553 m; fit shape max 1.43 m, p95 0.86 m; not yet driven). Building it exposed:
+(a) pieces gentler than the straight CLASS were pinned to κ = 0, but real interstates have R 3.5–10 km sweepers — only arcs gentler than the
+writable maximum (`MAX_ARC_RADIUS_M`, 20 km — Unity's float32 arc centre) are pinned now; (b) the refinement measured its residual with a
+different boundary-interval κ mapping than the solver (0.1° per boundary → 21 m read where the fit was 4.3 m) — one `kappa_per_interval` for
+both; (c) the initial piece layout was sensitive to the straight-class radius (no single value suited both sections and the synthetic sweepers)
+— `fit_section` refines greedily (best split of all pieces per step, to 1.5 m or no 5 cm gain). Section 1's remaining 4.0 m is REAL shape: its
+1.9 km tangent bows ±2.5 m (R ≈ 40 km, sagitta of 900 m at R 40 km), gentler than the writable arc — 0.004 m/s² at 12 m/s, written as straight.
+The committed section 1 is the morning build (shape max 4.28 m); it is regenerated with the final converter AFTER the T-LONG-GRADE-HUNT A/B,
+which drives it, finishes.
+
 **Scenery (a later phase, design rule fixed now):** a DECORATION layer — never geometry the stack reads, never in the GT path. Generated from the same data
 (terrain from the DEM around the road; OSM land use → forest / fields / buildings scatter), placed by a Unity script at load (no hand placement), behind an arm
 recorded per run (it changes camera frames → a Perception comparison boundary, and frame time → cadence). Priority: (a) terrain + cut slopes, (b) roadside

@@ -443,7 +443,8 @@ These scripts replay recordings offline and do not require Unity runtime interac
 
 - **Purpose:** a real road section as a track YAML (T-CAP-REAL-CORRIDOR-I79): an OpenStreetMap carriageway (Overpass JSON, `out geom tags;`) plus USGS
   3DEP elevation (NED 10 m via OpenTopoData, cached next to the OSM file) → `tracks/corridors/<name>.yml` in the existing vocabulary (straight / arc /
-  grade / speed_limit_mph, track-wide lanes). Curvatures and piece boundaries are a least-squares fit to the source positions; the header reports the
+  grade / speed_limit_mph, track-wide lanes). Curvatures and piece boundaries are a least-squares fit to the source positions, refined greedily (best split
+  per step, to 1.5 m or no 5 cm gain; only arcs gentler than 20 km are written straight); the header reports the
   fit (start-aligned and shape error), the OSM ways and the ODbL attribution. Generated files are never hand-edited — regenerate.
 - **Unity launch behavior:** None (offline; network for the elevation API on first use of a section).
 - **Use when:** ranking a corridor for sections (`rank`), or writing one (`build --start-km … --length-km …`). Raw downloads live in the gitignored
