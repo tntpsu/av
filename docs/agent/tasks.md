@@ -159,6 +159,16 @@ whose Δposition exceeds the 5 m teleport guard) is reported per arm and counts 
 frames (round 1 counted planned acceleration); TTC on the median with 0.25 s (round 1's 0.10 s on the minimum was below A's own 0.32 s spread);
 event-rate parity for the two arm-independent defects round 1 found.
 
+*Round 2 result — awake (16:40–18:31, 40 runs, median dt 0.050):* I-79 C `grade_speed_hold` PASS ×5 (brake on climb 0 %, throttle on descent 0 %; v
+climb 12.00, descent 12.00) vs A WARN ×5 (18–19 % / 4–5 %; 12.30 / 11.79); hill_highway C PASS ×5 (0 % / 0–1 %, 0 lint WARN) vs A WARN ×5; G1 C TTC
+median 9.43 s (A 8.92); G2 C TTC median 2.48 s (A 2.30), min 2.18; composite 100, 0 collisions, 0 e-stops everywhere. Arm-independent events: one I-79 C
+Perception 94.0 = two lane-pairing events on flat road (C 1 run vs A 0 — within the parity rule). **One miss → NOT promoted (asleep block not run):**
+G2 C pair 3 (`20261120_174457`) **rolled back 9.73 m** down the 5 % grade at t ≈ 86 s (lint `map_odometer_vs_gt` FAIL with no > 5 m step, i.e. not the
+hitch signature) — T-G2-ROLLBACK-UNSIGNED-SPEED. G2 rollbacks today: C 1/5, A 0/10, round-1 B 0/5; before today 1/15. *Why C exposes it:* at gain 1.8
+the feed-forward pushed the stopped car forward with ≈ 0.39 m/s² more than gravity; at the physical 1.0 the standstill "hold" — throttle hunting, not
+the brake — has no margin left. **Sequencing:** the physical gravity term is right for driving on grades but removes an accidental hold force, so
+T-G2-ROLLBACK-UNSIGNED-SPEED (a real standstill hold + signed speed) comes first; round 3 = C + that fix.
+
 ### T-SPEED-TARGET-15 — NOT PROMOTED 2026-11-19 (preregistered criterion 5 failed awake: the 18 m/s margin probe leaves the road on R300 / R500)
 
 Arms (HEAD 009086d, 0.12 g): **A** = production (target 12; caps `control.longitudinal.max_speed` 12 / `safety.max_speed` 14 / `mpc_v_max` 15); **B** =
@@ -259,6 +269,8 @@ motion approaching the target. Unity sends the signed `rb.linearVelocity` in the
 on a grade is held by the throttle hunting, not by the brake (`brakeTorque` holds only while `brakeInput > 0` at ≤ `brakeHoldSpeed`).
 *Not known:* why pair 2 escaped (1 of 5 B, 0 of 10 A / earlier — not attributable to the target). *Next:* a signed longitudinal speed (velocity · forward) as a
 recorded field + a lint (rollback distance), then the hold.
+*2026-11-20:* recurred on the T-LONG-GRADE-HUNT round-2 candidate (G2 C pair 3, 9.73 m) — at the physical grade gain the throttle-hunting hold loses the
+0.39 m/s² forward bias the 1.8 gain gave it. Now the PREREQUISITE for promoting the physical gravity term; G2 rollbacks to date: 3 of 50 runs.
 
 ### T-SPEED-DERIVE-DEAD — OPEN 2026-11-19 (infrastructure): `_derive_speed_params` writes Tables 2 and 3 after the controllers that read them are built
 

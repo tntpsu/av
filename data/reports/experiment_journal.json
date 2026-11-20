@@ -2229,5 +2229,27 @@
     "superseded_by": null,
     "resolved_by": null,
     "commit": "5b3564a"
+  },
+  {
+    "date": "2026-11-20",
+    "target_metric": "T-LONG-GRADE-HUNT round 2 \u2014 free-road grade speed hold (lint grade_speed_hold, hold frames)",
+    "target_track": "i79_nb_km53_climb, hill_highway (+ hill_g1 / hill_g2)",
+    "approach": "config/exp_ab_grade_physical.yaml: gravity once (grade_reference_offset_enabled false) at the gain identified from Unity hold frames (grade_ff_gain 1.8 -> 1.0). Awake A/B 5 + 5 per track (40 runs); asleep not run",
+    "fix_level": "CONFIG",
+    "hypothesis": "With gravity counted once at its physical magnitude every grade is held on one actuator (harness: climbs on throttle, descents on brake at +/-3.5 and +/-5 %; G2 TTC 2.46 -> 2.60).",
+    "outcome": "NO_IMPROVEMENT",
+    "outcome_status": "OPEN",
+    "metric_before": 18.0,
+    "metric_after": 0.0,
+    "root_cause_of_failure": "load_bearing_term_removed",
+    "root_cause_detail": "Grade holding is clean: I-79 and hill_highway PASS 10/10 (A WARN 10/10), G1/G2 TTC improved. Not promoted: G2 pair 3 rolled back 9.73 m \u2014 at gain 1.0 the throttle-hunting standstill hold loses the 0.39 m/s2 forward bias the 1.8 gain supplied (T-G2-ROLLBACK-UNSIGNED-SPEED becomes the prerequisite).",
+    "iterations_spent": 1,
+    "files_changed": [
+      "config/exp_ab_grade_physical.yaml",
+      "config/exp_ab_grade_physical_acc_hill_highway.yaml"
+    ],
+    "superseded_by": null,
+    "resolved_by": null,
+    "commit": "59b9187"
   }
 ]
