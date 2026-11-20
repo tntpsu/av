@@ -715,9 +715,17 @@ GRADE_HOLD_WARN_DUTY = 0.05           # brake on a climb / throttle on a descent
 ROAD_GRADE = "vehicle/road_grade"
 
 
+GRADE_HOLD_TARGET_RATE_MPS2 = 0.15    # a HOLD frame: the planner's target speed changes slower than this (m/s per s) …
+GRADE_HOLD_SPEED_BAND_MPS = 0.5       # … and the car is within this of it — the plan asks for neither acceleration nor braking
+TARGET_SPEED_FINAL = "control/target_speed_final"
+
+
 def grade_speed_hold(f: h5py.File) -> Optional[Dict[str, Any]]:
-    """Free-road speed hold on sustained grades: the share of climb frames with the brake applied and of descent frames with the throttle applied
-    (moving > 3 m/s, ACC inactive, after the first 10 s). None when the recording has fewer than 100 graded free-road frames."""
+    """Free-road speed HOLD on sustained grades: the share of climb frames with the brake applied and of descent frames with the throttle applied
+    (moving > 3 m/s, ACC inactive, after the first 10 s, and the planner HOLDING its target: |d target/dt| < GRADE_HOLD_TARGET_RATE_MPS2, |v − target| <
+    GRADE_HOLD_SPEED_BAND_MPS). Frames where the plan accelerates or brakes are not judged — hill_highway's 45 m descent follows an R100 arc and the
+    profile ramps 10.85 → 12 m/s at up to 1.16 m/s² there, more than the 0.49 gravity supplies, so throttle on it is correct (the first version of this
+    check counted it, 2026-11-20). None when fewer than 100 graded free-road hold frames."""
     v = _arr(f, SPEED); g = _arr(f, ROAD_GRADE); th = _arr(f, THROTTLE_CMD); br = _arr(f, BRAKE_CMD); t = _arr(f, UNITY_TIME)
     if v is None or g is None or th is None or br is None or t is None:
         return None
@@ -725,6 +733,13 @@ def grade_speed_hold(f: h5py.File) -> Optional[Dict[str, Any]]:
     v, g, th, br, t = v[:n], g[:n], th[:n], br[:n], t[:n] - t[0]
     acc = _arr(f, ACC_ACTIVE)
     free = (v > 3.0) & (t > 10.0) & (np.ones(n, bool) if acc is None else ~(np.asarray(acc[:n], dtype=float) > 0.5))
+    tgt = _arr(f, TARGET_SPEED_FINAL)
+    if tgt is not None and len(tgt) >= n:
+        tgt = np.asarray(tgt[:n], dtype=float)
+        k = 10
+        tgt_s = np.convolve(np.nan_to_num(tgt, nan=0.0), np.ones(k) / k, mode="same")
+        rate = np.abs(np.gradient(tgt_s, t)) if n > 2 else np.zeros(n)
+        free &= (rate < GRADE_HOLD_TARGET_RATE_MPS2) & (np.abs(v - tgt) < GRADE_HOLD_SPEED_BAND_MPS)
     climb = free & (g > GRADE_HOLD_MIN_GRADE); desc = free & (g < -GRADE_HOLD_MIN_GRADE)
     if climb.sum() + desc.sum() < 100:
         return None
@@ -745,11 +760,12 @@ def check_grade_speed_hold(f: h5py.File) -> Dict[str, Any]:
     brake at ~0.9 Hz and braked on 28 % of climb frames, scored LongitudinalComfort 100 / SpeedCompliance 100 (T-LONG-GRADE-HUNT, 2026-11-20).
     WARN above GRADE_HOLD_WARN_DUTY; SKIP with fewer than 100 graded free-road frames (every flat track)."""
     fid, title, ref = "grade_speed_hold", "Free-road speed hold on a grade uses one actuator (no throttle <-> brake hunting)", "T-LONG-GRADE-HUNT (2026-11-20)"
-    fields = [SPEED, ROAD_GRADE, THROTTLE_CMD, BRAKE_CMD, ACC_ACTIVE, UNITY_TIME]
+    fields = [SPEED, ROAD_GRADE, THROTTLE_CMD, BRAKE_CMD, ACC_ACTIVE, UNITY_TIME, TARGET_SPEED_FINAL]
     r = grade_speed_hold(f)
     if r is None:
-        return _finding(fid, title, "SKIP", f"fewer than 100 free-road frames on a grade steeper than {100 * GRADE_HOLD_MIN_GRADE:.0f} %", fields=fields, motivated_by=ref)
-    thr = f"brake on ≤ {100 * GRADE_HOLD_WARN_DUTY:.0f} % of climb frames and throttle on ≤ {100 * GRADE_HOLD_WARN_DUTY:.0f} % of descent frames (|grade| > {100 * GRADE_HOLD_MIN_GRADE:.0f} %, ACC inactive)"
+        return _finding(fid, title, "SKIP", f"fewer than 100 free-road HOLD frames on a grade steeper than {100 * GRADE_HOLD_MIN_GRADE:.0f} %", fields=fields, motivated_by=ref)
+    thr = (f"brake on ≤ {100 * GRADE_HOLD_WARN_DUTY:.0f} % of climb frames and throttle on ≤ {100 * GRADE_HOLD_WARN_DUTY:.0f} % of descent frames (|grade| > {100 * GRADE_HOLD_MIN_GRADE:.0f} %, "
+           f"ACC inactive, target held: |d target/dt| < {GRADE_HOLD_TARGET_RATE_MPS2} m/s², |v − target| < {GRADE_HOLD_SPEED_BAND_MPS} m/s)")
     cb, dt_ = r["climb_brake_duty"], r["descent_throttle_duty"]
     detail = (f"climb {r['climb_frames']} fr: brake on {100 * cb:.0f} %; descent {r['descent_frames']} fr: throttle on {100 * dt_:.0f} %; "
               f"throttle <-> brake switches {r['throttle_brake_switches_per_s']:.2f} /s").replace("nan %", "n/a")

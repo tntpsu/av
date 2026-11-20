@@ -1,0 +1,8 @@
+# T-LONG-GRADE-HUNT round 2 candidate (2026-11-20): gravity compensated ONCE, at its physical magnitude — the planner's acceleration reference stays
+# kinematic (grade_reference_offset_enabled false) and the controller's throttle feed-forward uses grade_ff_gain 1.0 instead of the 1.8 calibrated
+# on an older plant. Identified from Unity: on 38,533 I-79 hold frames the outer loop cancelled 0.78 × g·sin θ of the 1.8 term (implied gain 1.02).
+# An `exp_` overlay: the recording is an EXPERIMENT arm.
+control:
+  longitudinal:
+    grade_reference_offset_enabled: false
+    grade_ff_gain: 1.0

@@ -81,9 +81,11 @@ class TestGradeHoldMechanism:
         assert np.array_equal(_hold(0.0, True, PATTERNS[regime], T=30.0), _hold(0.0, False, PATTERNS[regime], T=30.0))
 
 
-def _lint_file(tmp_path, grade, throttle, brake, n=600, acc=0.0):
+def _lint_file(tmp_path, grade, throttle, brake, n=600, acc=0.0, target=None):
     p = tmp_path / "rec.h5"
     with h5py.File(p, "w") as f:
+        if target is not None:
+            f["control/target_speed_final"] = np.asarray(target, dtype=float) * np.ones(n)
         f["vehicle/unity_time"] = np.arange(n) * 0.05
         f["vehicle/speed"] = np.full(n, 12.0)
         f["vehicle/road_grade"] = np.asarray(grade, dtype=float) * np.ones(n)
@@ -106,6 +108,14 @@ class TestGradeSpeedHoldLint:
     def test_a_clean_climb_and_descent_pass(self, tmp_path):
         assert self._check(_lint_file(tmp_path, 0.035, 0.12, 0.0))["severity"] == "PASS"
         assert self._check(_lint_file(tmp_path, -0.035, 0.0, 0.06))["severity"] == "PASS"
+
+    def test_throttle_while_the_target_ramps_up_a_descent_is_not_judged(self, tmp_path):
+        """hill_highway: the profile ramps 10.85 → 12 m/s at up to 1.16 m/s² down a 5 % descent after an R100 arc — throttle there is correct."""
+        n = 600; ramp = 10.0 + np.minimum(np.arange(n) * 0.05, 30.0) * 0.5          # +0.5 m/s² for 30 s, then held
+        p = _lint_file(tmp_path, -0.05, np.where(np.arange(n) * 0.05 < 30.0, 0.08, 0.0), np.where(np.arange(n) * 0.05 >= 30.0, 0.1, 0.0), target=ramp)
+        with h5py.File(p, "r+") as f:
+            del f["vehicle/speed"]; f["vehicle/speed"] = ramp
+        assert self._check(p)["severity"] in ("PASS", "SKIP")
 
     def test_flat_ground_and_acc_frames_skip(self, tmp_path):
         assert self._check(_lint_file(tmp_path, 0.0, 0.1, 0.05))["severity"] == "SKIP"
