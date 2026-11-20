@@ -4844,6 +4844,7 @@ class LongitudinalController:
         self.target_speed = target_speed
         self.max_speed = max_speed
         self.last_speed = 0.0  # For speed smoothing
+        self.seed_speed_filter_on_first_frame = False   # T-CAP-ROLLING-START: set by the orchestrator when the scenario spawns the ego at speed
         self.throttle_rate_limit = throttle_rate_limit
         self.brake_rate_limit = brake_rate_limit
         self.throttle_smoothing_alpha = throttle_smoothing_alpha
@@ -5081,6 +5082,9 @@ class LongitudinalController:
             reference_velocity = self.max_speed * 0.9  # Cap at 90% of max
         
         # Speed smoothing - filter rapid changes
+        if getattr(self, 'seed_speed_filter_on_first_frame', False):
+            self.last_speed = float(current_speed)          # a rolling start: the filter starts from the measurement, not from rest
+            self.seed_speed_filter_on_first_frame = False
         alpha = self.speed_smoothing_alpha
         prev_smoothed_speed = self.last_speed
         smoothed_speed = alpha * self.last_speed + (1 - alpha) * current_speed

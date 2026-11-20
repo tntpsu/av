@@ -1132,6 +1132,10 @@ class AVStack:
             straight_oscillation_low=lateral_cfg.get('straight_oscillation_low', 0.05),
             full_config=config,
         )
+        # T-CAP-ROLLING-START (2026-11-19): a scenario that spawns the ego at speed starts the speed filter from its first measurement. From 0.0
+        # the filter reads (1 − speed_smoothing)·v on frame 0 (10.5 at 15 m/s) and the loop adds throttle for ~1 s. Standing starts (key absent) untouched.
+        self._track_ego_initial_speed_mps = track_ego_initial_speed_mps(track_yaml_path)
+        self.controller.longitudinal_controller.seed_speed_filter_on_first_frame = self._track_ego_initial_speed_mps > 0.0
 
         # Store config for use in _process_frame
         self.config = config
@@ -8786,6 +8790,9 @@ class AVStack:
             out.update({"name": _cfg.get("name"), "lanes": int(_lay.lanes), "lane_width_m": float(_lay.lane_width_m),
                         "ego_lane": int(_lay.ego_lane), "lane_change_permitted": bool(_lay.lane_change_permitted)})
             self._track_lane_change_permitted = bool(_lay.lane_change_permitted)
+            _v0 = track_ego_initial_speed_mps(track_yaml_path)
+            if _v0 > 0.0:
+                out["ego_initial_speed_mps"] = _v0                     # the rolling-start arm; absent = a standing start
         except Exception as _exc:  # pragma: no cover
             logger.warning("track snapshot unavailable for %s: %r", track_yaml_path, _exc)
         return out
@@ -13751,6 +13758,19 @@ def _pad_lane_table(values, n: int = 4, fill: float = -1.0) -> np.ndarray:
     except (TypeError, ValueError):
         pass
     return out
+
+
+def track_ego_initial_speed_mps(track_yaml_path: Optional[str]) -> float:
+    """The ego's spawn speed a scenario declares (track YAML `ego_initial_speed_mps`, T-CAP-ROLLING-START); 0.0 = a standing start."""
+    if not track_yaml_path:
+        return 0.0
+    try:
+        import yaml as _yaml
+        with open(track_yaml_path, 'r') as _fh:
+            v = float((_yaml.safe_load(_fh) or {}).get('ego_initial_speed_mps', 0.0) or 0.0)
+    except Exception:
+        return 0.0
+    return v if np.isfinite(v) and v > 0.0 else 0.0
 
 
 def _lane_change_station(owner, vehicle_state_dict) -> Optional[float]:

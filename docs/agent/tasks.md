@@ -625,6 +625,21 @@ needs; (b) changes no ego code. Order when built: harness first (`tests/lane_cha
 recorded per run, a player rebuild, a 5-pair A/B in both cadence regimes, scenario registry + runbook in the same commit. Not quantified yet:
 how far the launch shifts the first commit station on L2–L5, and whether actors already move during the pre-control dwell.
 
+**T-CAP-ROLLING-START — Python side DONE 2026-11-19 22:00 (no behaviour change: no track declares the key yet).** *Survey answers (read-only):* actors do
+NOT move during the dwell — they spawn with `isMovementEnabled = false` and all `StartMovement` at `AVBridge.cs:900-904` when the parking brake releases
+(first throttle > 0.05, `AVBridge.cs:2345`), stepping 0 → profile speed in one frame; the ego is zeroed at spawn (`GroundTruthReporter.cs:232-233 / 263-264`)
+and held by the parking brake (`CarController.cs:1369-1386`). The speed planner already seeds from its first measured speed (`speed_planner.py:123`); the
+longitudinal speed filter did NOT: from `last_speed = 0.0` it reads (1 − speed_smoothing)·v on frame 0 — 10.5 m/s at 15 — a throttle pulse of 0.02–0.04 for
+5 frames on the production controller. *Installed:* track YAML key `ego_initial_speed_mps` (`av_stack.orchestrator.track_ego_initial_speed_mps`, 0.0 when
+absent / invalid); when > 0 the orchestrator sets `LongitudinalController.seed_speed_filter_on_first_frame` and the first frame starts the filter from the
+measurement; the runtime snapshot's `track` block carries `ego_initial_speed_mps` only for a rolling start. Standing starts: flag off, snapshot unchanged
+(a seed on every run would move frame 0 by 0.7 × the spawn-settle speed, 0.0005–0.55 m/s on today's 380 recordings — not done). Tests
+`tests/test_rolling_start.py` (7). *Remaining, in order:* C# — `TrackLoader` key in `isUnambiguousTopLevel` + `TrackConfig` field; the spawn sets
+`rb.velocity = forward · v0` (and the wheels' state — expect a slip transient), no parking brake and `driveStartTime` at spawn so the actors start with the
+ego; the arm recorded per frame (`vehicle/ego_initial_speed_mps`, the typed-visuals chain); player rebuild (NOT before a nightly); the first Unity run
+checks frame 0's measured speed = v0 (else the Python seed reads a car at rest); then L2 / L3 A/B (standing vs rolling) × 5 pairs in both regimes; registry +
+runbook in the same commit. `tools/lane_compliance.py` `STARTUP_S = 10` stays until the A/B shows what a rolling start needs.
+
 **T-TRACK-GEOMETRY-CHECK-LAUNCH-COST — DONE 2026-11-18 (infrastructure).** `av_stack/track_geometry.py::find_geometry_violations` runs at every launch
 (`AVStack.__init__` → `_load_reference_entry_track_profile`) and compared every 0.5 m centreline segment with every other one: O(n²). Added 2026-03-11 (`72557ae`) after a mis-specified `mixed_radius.yml`
 caused false out-of-lane events; its comment assumed "n ≈ a few hundred". On the 7 km highway (n ≈ 14,027) that was the 27–30 s dwell before the first frame on 17 of 21 scenarios, for one `logger.warning`.
