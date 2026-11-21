@@ -95,3 +95,19 @@ class TestTheLint:
 
     def test_a_grade_shifted_unity_row_warns(self, tmp_path):
         assert self._check(self._file(tmp_path, 341.66))["severity"] == "WARN"               # +5 %: 14 px below the model row
+
+
+class TestTheArmIsInTheRecording:
+    """2026-11-21: the first A/B pair recorded `perception` with the two width limits only, so no recording could say which row it used."""
+
+    def test_the_snapshot_carries_the_source_and_the_lint_requires_it(self, tmp_path):
+        from data.recorder import DataRecorder
+        from tools.debug_visualizer.backend import invariant_lint as il
+        rec = DataRecorder(str(tmp_path), recording_name="row_snapshot")
+        rec.write_runtime_config_snapshot({"perception": {"lookahead_row_source": "camera_model", "vehicle_ride_height_m": 0.797},
+                                           "trajectory": {"mpc": {}}, "control": {}, "acc": {}}, None)
+        rec.close()
+        with h5py.File(rec.output_file, "r") as f:
+            snap = json.loads(f["meta/runtime_config_json"][0])
+        assert snap["perception"]["lookahead_row_source"] == "camera_model" and snap["perception"]["vehicle_ride_height_m"] == 0.797
+        assert "perception.lookahead_row_source" in il.ARM_KEYS

@@ -98,6 +98,7 @@ MIN_FRAMES = 30
 
 # Experiment-arm keys the scorer / A/B scorers assert from the snapshot (feedback_uncommitted_config_in_recording_snapshot).
 ARM_KEYS = (
+    "perception.lookahead_row_source",
     "trajectory.speed_owner_mode",
     "trajectory.lateral_accel_budget_g",
     "trajectory.mpc.mpc_curvature_sign",

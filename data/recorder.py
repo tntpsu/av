@@ -211,6 +211,9 @@ class DataRecorder:
                 "lane_width_max_m": cfg_public.get("perception", {}).get(
                     "lane_width_max_m"
                 ),
+                # T-PERC-LANE-WIDTH-ON-GRADE (2026-11-21): which row the lane lines were measured at
+                "lookahead_row_source": cfg_public.get("perception", {}).get("lookahead_row_source"),
+                "vehicle_ride_height_m": cfg_public.get("perception", {}).get("vehicle_ride_height_m"),
             },
             "safety": {"max_speed": cfg_public.get("safety", {}).get("max_speed"),
                        # T-SLOOP-OPEN-TRACK-END (2026-11-18): which rule ends a run at the end of an open track
