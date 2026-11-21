@@ -71,6 +71,13 @@ stability (variance 0.67 m² vs 0.084 on section 1; stability score 76.3): the p
 (79 % of sag frames > 1 m off), +0.10 m on crests; clustered at specific stations incl. the km 41.5 bridge → T-PERC-ROLLING-TERRAIN-WIDTH. Every
 corridor run also WARNs `map_odometer_vs_gt` — the 3-D vs plan-view station mismatch filed under T-ODOMETER-TELEPORT-GUARD-HITCH.
 
+**O1 gate — criteria written 2026-11-21 16:04, before the runs.** The four hardest 2-lane stretches by the extended `rank` (2b9fd13): `i79_nb_km3_steep_curve`
+(−4.9 % on R350), `i79_nb_km37_rolling` (rolling ±3.6 %, R343), `i79_nb_km53_climb` (3.5 % climb, crest, descent, R525), `i79_nb_km180_descent` (2.25 km
+≥ 2 % descent). Production at 2b9fd13+ (lookahead row and odometer guard promoted), 3 runs per stretch per regime, 430 s each. O1 is DONE only if, in
+BOTH regimes, EVERY run has: every layer ≥ 95; 0 e-stops; 0 lint FAIL; `grade_speed_hold`, `standstill_rollback`, `lookahead_row_vs_camera_model` and
+`map_odometer_vs_gt` PASS (the last is the odometer guard's Unity confirmation); median speed on sustained climb and descent 12.00 ± 0.15 m/s; and any
+new defect the runs expose is filed and fixed before O1 is called done.
+
 **Scenery (a later phase, design rule fixed now):** a DECORATION layer — never geometry the stack reads, never in the GT path. Generated from the same data
 (terrain from the DEM around the road; OSM land use → forest / fields / buildings scatter), placed by a Unity script at load (no hand placement), behind an arm
 recorded per run (it changes camera frames → a Perception comparison boundary, and frame time → cadence). Priority: (a) terrain + cut slopes, (b) roadside
