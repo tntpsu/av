@@ -64,6 +64,12 @@ which drives it, finishes.
 converter, 8b4d003) and `i79_nb_km37_rolling`, 3 runs each per regime on production at 9720edc+. PASS if, in BOTH regimes, every run: every layer ≥ 95,
 0 e-stops, 0 lint FAIL, `grade_speed_hold` PASS, `standstill_rollback` PASS, climb / descent median speed within 12.00 ± 0.15 m/s (lane-pairing
 events reported, judged as before).
+*Result (00:46, 12 runs 23:24–00:43, awake median dt 0.050 / asleep 0.0353–0.0354): PASS on every criterion.* Section 1 overall 99.96–99.97, lowest
+layer 99.8; section 2 overall 99.42–99.45; every layer ≥ 95; 0 e-stops, 0 lint FAIL; `grade_speed_hold` and `standstill_rollback` PASS on all 12; climb /
+descent 12.00 / 12.00 m/s on both sections. **Margin, not clean:** section 2's Perception sits at 95.0–95.2 on every run (both regimes) — lane-WIDTH
+stability (variance 0.67 m² vs 0.084 on section 1; stability score 76.3): the perceived width is +0.42 m wide on constant grade, **+1.46 m in sags**
+(79 % of sag frames > 1 m off), +0.10 m on crests; clustered at specific stations incl. the km 41.5 bridge → T-PERC-ROLLING-TERRAIN-WIDTH. Every
+corridor run also WARNs `map_odometer_vs_gt` — the 3-D vs plan-view station mismatch filed under T-ODOMETER-TELEPORT-GUARD-HITCH.
 
 **Scenery (a later phase, design rule fixed now):** a DECORATION layer — never geometry the stack reads, never in the GT path. Generated from the same data
 (terrain from the DEM around the road; OSM land use → forest / fields / buildings scatter), placed by a Unity script at load (no hand placement), behind an arm
@@ -71,6 +77,14 @@ recorded per run (it changes camera frames → a Perception comparison boundary,
 furniture — guardrails, median barrier, signs, gantries, (c) instanced vegetation with LOD, (d) overpasses / bridge shadows (a classic lane-detection failure).
 Assets: CC0 packs (Poly Haven, Kenney, Quaternius) or the Asset Store; Blender (BlenderMCP) for custom pieces. Measure frame time against
 `docs/agent/performance.md` before and after.
+
+### T-PERC-ROLLING-TERRAIN-WIDTH — OPEN 2026-11-21 (perception): the perceived lane is too wide on rolling terrain, worst in sags
+
+*Measurement (`20261121_003723`, I-79 km 37.3–41.8, asleep; the same on all 6 section-2 runs):* perceived − GT lane width median +0.42 m on constant
+grade, +1.46 m in sags (d grade/ds > 0, 79 % of frames > 1 m), +0.10 m on crests; width variance about stretches 0.67 m² → Perception 95.0–95.2 (section
+1, one steady climb: 0.084 m², Perception 100). Lint `perception_lines_vs_gt_lane` reads it as width-SCALE (centre agrees, −0.05 m). *Not yet read:* the
+image → ground projection's flat-road assumption (a sag tilts the road plane up ahead, which widens the far lines), the bridge at km 41.5, the CNN's
+training set (flat synthetic tracks only). Read before touching control: this is a camera-geometry / training item; no controller reads the width.
 
 ### T-ODOMETER-TELEPORT-GUARD-HITCH — OPEN 2026-11-20 (map odometer; grows with speed): a Unity hitch at speed drops distance from the odometer
 
