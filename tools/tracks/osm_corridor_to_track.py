@@ -460,6 +460,9 @@ def cmd_rank(a) -> None:
               f"{-np.clip(np.diff(z[m2]), None, 0).sum():9.0f} {longest_run_m(s2[m2], g[m2] < -0.02):12.0f} {g_curve:13.1f} {str(ln):>8s} {nb:7d}")
 
 
+ELEV_MARGIN_M = 300.0   # > the robust profile's 250 m median window and the grade smoothing
+
+
 def cmd_build(a) -> None:
     s, xy, ll, vt = corridor(Path(a.osm), a.direction, a.spacing)
     s0, s1 = a.start_km * 1000.0, (a.start_km + a.length_km) * 1000.0
@@ -471,10 +474,14 @@ def cmd_build(a) -> None:
     th, k = th_all[m], k_all[m]
     cache = Path(a.osm).with_name(Path(a.osm).stem + "_elev.json")
     stride = max(1, int(round(a.elev_spacing / a.spacing)))
-    zi = fetch_elevation(ll_[::stride], cache)
-    br = np.array([str(t.get("bridge", "no")) not in ("no", "") for t in vt_])
-    zr = robust_profile(s_[::stride], zi, br[::stride])
-    z = smooth(np.interp(s_, s_[::stride], zr), max(1, int(round(a.grade_smooth_m / a.spacing))))
+    # the profile is built on the section plus ELEV_MARGIN_M each side and then cut: the 250 m median and the grade smoothing must not meet a data
+    # edge at the section's ends (2026-11-21: km 180's last 100 m read −7.9 / −8.9 % from the one-sided window; the heading already does this)
+    me = (s >= s0 - ELEV_MARGIN_M) & (s <= s1 + ELEV_MARGIN_M)
+    se, lle = s[me] - s[m][0], ll[me]
+    zi = fetch_elevation(lle[::stride], cache)
+    bre = np.array([str(t.get("bridge", "no")) not in ("no", "") for t, k in zip(vt, me) if k])
+    zr = robust_profile(se[::stride], zi, bre[::stride])
+    z = np.interp(s_, se, smooth(np.interp(se, se[::stride], zr), max(1, int(round(a.grade_smooth_m / a.spacing)))))
     mph = np.array([parse_mph(t.get("maxspeed")) for t in vt_])
     edges, kaps, (th0, x0, y0) = fit_section(s_, xy_, th, k, min_len_m=a.smooth_m)
     segs = build_segments(s_, edges, kaps, z, mph)
