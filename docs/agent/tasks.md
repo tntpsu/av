@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-20 23:17 (T-LONG-GRADE-HUNT PROMOTED: gravity counted once at the physical gain 1.0 + a standstill hold with signed speed — clean grade holding on I-79 / hill in 20 / 20 runs, G1 / G2 TTC up, 0 rollbacks, both regimes; kill config/exp_ab_grade_legacy.yaml). Previous: 2026-11-20 16:40 (T-LONG-GRADE-HUNT: gravity was counted twice on free-road grades — the single-term candidate is clean on I-79 but NOT promoted (hill_highway's 5 % descent still hunts at grade_ff_gain 1.8); base unchanged; lint grade_speed_hold added; second I-79 section built).
+**Last updated:** 2026-11-21 10:13 (nightly test verdicts were measuring the CPU: the controllers' wall-clock solve deadline discarded slow harness solves on contended / efficiency cores — the five-night REAL_BREAK and most of the 'xdist / BLAS' flakies; the suite now replaces it via control/solve_deadline.py, and the nightly WRAPPER runs pytest so the agent can no longer end the session before the report). Previous: 2026-11-20 23:17 (T-LONG-GRADE-HUNT PROMOTED: gravity counted once at the physical gain 1.0 + a standstill hold with signed speed — clean grade holding on I-79 / hill in 20 / 20 runs, G1 / G2 TTC up, 0 rollbacks, both regimes; kill config/exp_ab_grade_legacy.yaml).
 
 ---
 
@@ -85,6 +85,31 @@ grade, +1.46 m in sags (d grade/ds > 0, 79 % of frames > 1 m), +0.10 m on crests
 1, one steady climb: 0.084 m², Perception 100). Lint `perception_lines_vs_gt_lane` reads it as width-SCALE (centre agrees, −0.05 m). *Not yet read:* the
 image → ground projection's flat-road assumption (a sag tilts the road plane up ahead, which widens the far lines), the bridge at km 41.5, the CNN's
 training set (flat synthetic tracks only). Read before touching control: this is a camera-geometry / training item; no controller reads the width.
+
+### T-TEST-WALL-CLOCK-DEADLINE — FIXED 2026-11-21 10:13 (tests / nightly): harness results depended on how fast the CPU was
+
+*Measurement:* the 11-17..11-20 nightlies reported `test_dynamic_bicycle_plant.py::…test_kappa_step_entry…[0.01-9.9]` as a REAL_BREAK
+reproducing serially, bit-identically. It reproduces ONLY at launchd's Background priority (`taskpolicy -b`, efficiency cores): peak
+ratio 0.786 vs the 0.75 bar, against 0.729 at normal priority at the same commit (2aa30fb and HEAD alike). Tonight's 8 failing files at
+`taskpolicy -b -n 12`, two reps each: 7 / 6 failures with the deadline, 2 / 2 without — the two left both time a solve directly.
+*Mechanism:* the LMPC discards a solve slower than `mpc_max_solve_time_ms` (8 ms) and holds its last command; the NMPC counts one over its
+budget as a failure. Live solves take 0.3–0.5 ms (0 frames > 8 ms, nightly and daytime — the live stack is unaffected); harness solves on a
+contended or efficiency core cross 8 ms, so the simulated car drives a different path. The months-old flaky signature "steering = 0.0
+instead of negative" is the held INITIAL command after a discarded first solve.
+*Fix:* `control/solve_deadline.missed` is the one wall-clock decision (both controllers); `tests/conftest.py` replaces it for every test
+except `@pytest.mark.wall_clock_deadline` (`test_fallback_after_failures`). `tests/test_solve_deadline.py` pins both directions with a
+fake 50 ms-per-solve clock. Under nightly conditions afterwards: 2 failures per rep, both timing tests; the κ-step test passes serially at
+Background priority. *Not done:* the solve-TIMING tests (`test_solve_time_budget`, `test_dynamic_solve_under_budget`,
+`test_solve_time_under_budget`) still fail under 12 workers — they need their own serial pass (queued, not approved). Six older test files
+widen `mpc_max_solve_time_ms` to 50–500 ms by hand; now redundant, left in place.
+
+### T-NIGHTLY-SUITE-IN-WRAPPER — DONE 2026-11-21 10:13 (nightly): the wrapper runs pytest; the agent reads finished logs
+
+11-18 and 11-21 ended `NO WORK DONE`: the agent backgrounded the 7–21 min suite (past the Bash tool's 600 s ceiling), sent a "waiting"
+message, and `claude -p` exited before the report. `tools/nightly/run.sh` now runs `tools/nightly/run_suite.sh /tmp` before the agent:
+the parallel suite, then the failing ids re-run serially (`nightly_pytest_serial.log`); PROMPT.md Step 1 reads them and forbids running
+`pytest tests/`; Step 4 re-verifies only edited files. The exit-2 subject now carries the suite's counts. Smoke-tested on a scratch file
+(pass / real fail / parallel-only fail / bracketed id); the first real night is 2026-11-22 02:00.
 
 ### T-ODOMETER-TELEPORT-GUARD-HITCH — OPEN 2026-11-20 (map odometer; grows with speed): a Unity hitch at speed drops distance from the odometer — lint frame FIXED 2026-11-21 00:48, guard still OPEN
 

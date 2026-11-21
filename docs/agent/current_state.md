@@ -1,6 +1,17 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-20 23:17 (T-LONG-GRADE-HUNT PROMOTED: gravity counted once at the physical gain 1.0 + a standstill hold with signed speed — clean grade holding on I-79 / hill in 20 / 20 runs, G1 / G2 TTC up, 0 rollbacks, both regimes; kill config/exp_ab_grade_legacy.yaml). Previous: 2026-11-20 16:40 (T-LONG-GRADE-HUNT: gravity was counted twice on free-road grades — the single-term candidate is clean on I-79 but NOT promoted (hill_highway's 5 % descent still hunts at grade_ff_gain 1.8); base unchanged; lint grade_speed_hold added; second I-79 section built).
+**Last updated:** 2026-11-21 10:13 (nightly test verdicts were measuring the CPU: the controllers' wall-clock solve deadline discarded slow harness solves on contended / efficiency cores — the five-night REAL_BREAK and most of the 'xdist / BLAS' flakies; the suite now replaces it via control/solve_deadline.py, and the nightly WRAPPER runs pytest so the agent can no longer end the session before the report). Previous: 2026-11-20 23:17 (T-LONG-GRADE-HUNT PROMOTED: gravity counted once at the physical gain 1.0 + a standstill hold with signed speed — clean grade holding on I-79 / hill in 20 / 20 runs, G1 / G2 TTC up, 0 rollbacks, both regimes; kill config/exp_ab_grade_legacy.yaml).
+
+## 2026-11-21 10:13 — The nightly's test verdicts were measuring the CPU; the wrapper now runs the suite
+
+- **What failed:** the 11-21 02:00 test job emailed `NO WORK DONE` (second time since 11-18): the agent ended its session while pytest
+  ran in the background. The suite itself finished: 5241 passed, 17 failed — all 17 pass serially at HEAD. Sweeps were clean (lateral
+  6 / 6 PASS 99.3–100; ACC GATE PASS, 18 PASS + 3 standing WARN, G1 / G2 fresh PASS with 0 rollback).
+- **Mechanism (T-TEST-WALL-CLOCK-DEADLINE, fixed):** the controllers' 8 ms wall-clock solve deadline discarded slow HARNESS solves on
+  contended / efficiency cores, changing the simulated path — the five-night "REAL_BREAK" and most of the "xdist / BLAS" flaky family.
+  Live solves are 0.3–0.5 ms; the live stack is unaffected. The suite now replaces the deadline (`control/solve_deadline.py`).
+- **Process (T-NIGHTLY-SUITE-IN-WRAPPER, done):** `tools/nightly/run_suite.sh` runs the suite and the serial re-run of its failures
+  before `claude -p`; the agent only classifies. First real night: 2026-11-22.
 
 ## 2026-11-20 23:17 — Grades and stops are clean: gravity once at its physical gain, and a stopped car is held
 
