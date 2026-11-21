@@ -550,7 +550,7 @@ trajectory:
   map_odometer_lane_offset_correction: true
   # T-ODOMETER-TELEPORT-GUARD-HITCH (arm 2026-11-21): the longest position step the map odometer accepts as driving. fixed_5m (legacy) drops a
   # Unity hitch at speed (0.52 s at 12 m/s = 6.2 m); kinematic = max(5 m, 1.5·|v|·dt + 1 m) ≤ 50 m — the same bound below 0.22 s frames at 12 m/s.
-  map_odometer_teleport_bound: fixed_5m
+  map_odometer_teleport_bound: kinematic   # PROMOTED 2026-11-21 (kill config/exp_ab_odometer_teleport_fixed.yaml)
   dynamic_reference_lookahead: true
   curve_scheduler_mode: phase_active   # validated on s_loop + mixed_radius; highway unaffected (no curves)
   reference_lookahead_phase_active_entry_scale_min: 0.90

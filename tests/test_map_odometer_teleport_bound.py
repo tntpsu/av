@@ -30,7 +30,8 @@ class TestTheBound:
             assert map_odometer_teleport_bound_m(*bad, "kinematic") == 5.0
 
     def test_the_switch(self):
-        assert load_config(None)["trajectory"]["map_odometer_teleport_bound"] == "fixed_5m"          # the base until promoted
+        assert load_config(None)["trajectory"]["map_odometer_teleport_bound"] == "kinematic"         # PROMOTED 2026-11-21
+        assert yaml.safe_load(open("config/exp_ab_odometer_teleport_fixed.yaml")) == {"trajectory": {"map_odometer_teleport_bound": "fixed_5m"}}
         assert yaml.safe_load(open("config/exp_ab_odometer_teleport_kinematic.yaml")) == {"trajectory": {"map_odometer_teleport_bound": "kinematic"}}
 
 

@@ -114,7 +114,7 @@ and they run alone afterwards. Serially they pass 3 / 3 even at `taskpolicy -b` 
 night's 8 failing files at `taskpolicy -b`, twice through `run_suite.sh`: parallel 319 / 319 passed, timing 4 passed + 1 xpass (the non-strict
 `test_warm_start_faster`) — 0 failures, against 6–7 per rep before today's two fixes.
 
-### T-ODOMETER-TELEPORT-GUARD-HITCH — OPEN 2026-11-20 (map odometer; grows with speed): a Unity hitch at speed drops distance from the odometer — lint frame FIXED 2026-11-21 00:48, guard still OPEN
+### T-ODOMETER-TELEPORT-GUARD-HITCH — PROMOTED 2026-11-21 15:45 (`trajectory.map_odometer_teleport_bound: kinematic`; kill `config/exp_ab_odometer_teleport_fixed.yaml`) — a Unity hitch at speed dropped distance from the odometer; lint frame FIXED 2026-11-21 00:48
 
 *Measurement (`20261120_150214`, I-79 km 53, 12 m/s, awake):* odometer − GT station −7.42 m (median) vs −1.2 m on the other nine corridor runs; the run
 had 7 frame gaps > 0.2 s (max 0.52 s). `_update_track_odometer` integrates Δposition and SKIPS any step > 5 m as a teleport — at 12 m/s a 0.42 s hitch
@@ -132,6 +132,13 @@ odometer) before the guard, so its verdict on the guard fix is meaningful.
 PASS (median −0.00 / +0.01 m); the hitch run `20261120_150214` still FAILs at −6.11 m — the dropped 6.2 m step, now read at its true size. Test
 `tests/test_philviz_invariant_lint.py::TestMapOdometerPlanViewStation`. *Remaining:* the guard itself (a stack change — replay-validated above; land it
 outside a nightly, with a Unity check).
+*Certified 2026-11-21 15:45 by code-path identity, not a score A/B:* the bound equals the legacy 5 m on every frame shorter than (5 − 1)/(1.5·v) (0.22 s at
+12 m/s), so an A/B without a hitch compares two identical controllers. Replayed with the production `map_odometer_teleport_bound_m` on 61 recordings
+(both regimes): 1 step treated differently — the 6.24 m hitch step of `20261120_150214`, which legacy drops and kinematic keeps; the 60 A/B recordings
+of 2026-11-21 are bit-identical. Integrator test `tests/test_map_odometer_teleport_bound.py` (the production `_update_track_odometer`, a 0.52 s hitch at
+12 m/s). *Unity confirmation, written before it runs:* the O1 gate runs on the promoted base — lint `map_odometer_vs_gt` PASS on every run; a FAIL
+attributable to the odometer → kill-switch and reopen. *Not tested:* a hitch longer than 2.8 s at 12 m/s (the 50 m cap), a real teleport shorter than
+the bound.
 
 ### T-PERC-PAIRING-FLAT-HILL — OPEN 2026-11-20 (perception): a 7.7 s lane-pairing error on hill_highway's flat section
 

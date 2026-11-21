@@ -173,7 +173,8 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
 - **Map odometer = the CENTRELINE station:** `trajectory.map_odometer_lane_offset_correction: true` (kill
   `config/exp_ab_map_odometer_legacy.yaml`). Every map lookup indexes it: the LMPC κ horizon and FF, Stanley's
   FF, the hand-off horizon, the velocity profile's stations, the ACC lead station, the course lead's κ̄. Fields
-  `control/track_odometer_raw_m`, `map_odometer_correction_m`; lint `map_odometer_vs_gt` (WARN > 1 m, FAIL > 3 m).
+  `control/track_odometer_raw_m`, `map_odometer_correction_m`; lint `map_odometer_vs_gt` (WARN > 1 m, FAIL > 3 m). Teleport bound
+  `map_odometer_teleport_bound: kinematic` (kill `config/exp_ab_odometer_teleport_fixed.yaml`).
 - **GT path curvature is PLAN-VIEW:** `GroundTruthReporter.pathCurvatureHorizontalProjection` true (kill
   `false`); arm `vehicle/path_curvature_horizontal_projection` (absent / 0 = legacy player). Read lint
   `gt_curvature_vs_map` before any κ-scheduled verdict; only hill_highway / hill_g1 / hill_g2 have grade.
