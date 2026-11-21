@@ -1,6 +1,17 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-20 16:40 (T-LONG-GRADE-HUNT: gravity was counted twice on free-road grades — the single-term candidate is clean on I-79 but NOT promoted (hill_highway's 5 % descent still hunts at grade_ff_gain 1.8); base unchanged; lint grade_speed_hold added; second I-79 section built). Previous: 2026-11-20 14:15 (T-CAP-REAL-CORRIDOR-I79 stage 1 DONE: OSM + USGS → track converter, first I-79 section driven at 12 m/s — overall 100.0, lateral RMSE 3.3 mm; found the name-only map lookup (fixed), T-UNITY-SPAWN-ON-ARC and T-LONG-GRADE-HUNT).
+**Last updated:** 2026-11-20 23:17 (T-LONG-GRADE-HUNT PROMOTED: gravity counted once at the physical gain 1.0 + a standstill hold with signed speed — clean grade holding on I-79 / hill in 20 / 20 runs, G1 / G2 TTC up, 0 rollbacks, both regimes; kill config/exp_ab_grade_legacy.yaml). Previous: 2026-11-20 16:40 (T-LONG-GRADE-HUNT: gravity was counted twice on free-road grades — the single-term candidate is clean on I-79 but NOT promoted (hill_highway's 5 % descent still hunts at grade_ff_gain 1.8); base unchanged; lint grade_speed_hold added; second I-79 section built).
+
+## 2026-11-20 23:17 — Grades and stops are clean: gravity once at its physical gain, and a stopped car is held
+
+- **Promoted (round 3, 100 Unity runs, both regimes):** `control.longitudinal.grade_reference_offset_enabled: false`, `grade_ff_gain: 1.0`,
+  `standstill_hold_enabled: true`; kill `config/exp_ab_grade_legacy.yaml`. Gravity was counted twice at a stale 1.8 calibration (planner reference +
+  controller feed-forward) → throttle ↔ brake hunting on grades; at the physical gain the throttle-hunting standstill "hold" lost its accidental
+  forward bias and G2 rolled back, so a real hold (brake while stopped; signed speed against a backward roll) went in with it.
+- **Measured:** I-79 and hill_highway hold on one actuator in 20 / 20 runs (base: WARN 20 / 20); I-79 climb and descent at exactly 12.00 m/s; G1 TTC
+  +0.9 s, G2 +0.15 s; 0 rollbacks (base creeps 0.2 m); every layer ≥ 95, 0 e-stops, 0 lint FAIL.
+- **New lints:** `grade_speed_hold`, `standstill_rollback`. **Harness:** `PointMassPlant(unity_brake_hold=True)` — Unity's real standstill.
+- **Not tested:** a hill start, grades > 5 %, a follower behind a stopped ego, the lateral MPCs' own grade FF gain.
 
 ## 2026-11-20 16:40 — Gravity counted twice on grades: found, fixed as an arm, not promoted
 

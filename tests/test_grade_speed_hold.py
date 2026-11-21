@@ -18,13 +18,15 @@ from av_stack.orchestrator import planner_grade_offset_mps2
 GAIN = float(load_config(None)["control"]["longitudinal"]["grade_ff_gain"])
 
 
-def _hold(grade: float, legacy_double: bool, pattern=None, v_ref: float = 12.0, T: float = 60.0, seed: int = 0):
+def _hold(grade: float, legacy_double: bool, pattern=None, v_ref: float = 12.0, T: float = 60.0, seed: int = 0, gain: float | None = None):
     """What the orchestrator sends the controller on a free road at the planner's cruise (planned accel 0): the reference carries the planner's
-    grade offset only in the legacy arm; grade_rad always reaches the controller."""
+    grade offset only in the legacy arm; grade_rad always reaches the controller. `gain` pins grade_ff_gain (the legacy arm ran at 1.8)."""
     cfg = copy.deepcopy(load_config(None))
+    if gain is not None:
+        cfg["control"]["longitudinal"]["grade_ff_gain"] = gain
     lon = H.build_longitudinal_controller(cfg); lon.max_speed = 17.0
     plant = H.PointMassPlant(drag_per_mps=0.10 / v_ref)
-    ref_a = 0.0 + planner_grade_offset_mps2(grade, GAIN, legacy_double)
+    ref_a = 0.0 + planner_grade_offset_mps2(grade, float(cfg["control"]["longitudinal"]["grade_ff_gain"]), legacy_double)
     rng = np.random.default_rng(seed); v = v_ref; t = 0.0; k = 0; rows = []
     while t < T:
         dt = pattern[k % len(pattern)] if pattern else H.FRAME_DT_AWAKE_S
@@ -39,9 +41,10 @@ PATTERNS = {"awake": None, "asleep": H.FRAME_DT_PATTERN_ASLEEP}
 
 
 class TestThePlannerOffset:
-    def test_the_base_keeps_the_legacy_term_and_it_is_zero_on_flat_ground(self):
-        """Not promoted 2026-11-20 (hill_highway's descent still hunts with one term at grade_ff_gain 1.8): the base is the legacy double count."""
-        assert load_config(None)["control"]["longitudinal"]["grade_reference_offset_enabled"] is True
+    def test_the_base_counts_gravity_once_at_the_physical_gain(self):
+        """PROMOTED 2026-11-20 (round 3, with the standstill hold): the planner's reference is kinematic and the feed-forward gain is g·sin θ × 1.0."""
+        lon = load_config(None)["control"]["longitudinal"]
+        assert lon["grade_reference_offset_enabled"] is False and lon["grade_ff_gain"] == 1.0
         assert planner_grade_offset_mps2(0.035, GAIN, False) == 0.0
         assert planner_grade_offset_mps2(0.0, GAIN, True) == 0.0 and planner_grade_offset_mps2(0.0009, GAIN, True) == 0.0
 
@@ -52,6 +55,8 @@ class TestThePlannerOffset:
     def test_the_two_arms(self):
         import yaml
         assert yaml.safe_load(open("config/exp_ab_grade_reference_offset_legacy.yaml")) == {"control": {"longitudinal": {"grade_reference_offset_enabled": True}}}
+        assert yaml.safe_load(open("config/exp_ab_grade_legacy.yaml"))["control"]["longitudinal"] == {
+            "grade_reference_offset_enabled": True, "grade_ff_gain": 1.8, "standstill_hold_enabled": False}
         assert yaml.safe_load(open("config/exp_ab_grade_reference_offset_single.yaml")) == {"control": {"longitudinal": {"grade_reference_offset_enabled": False}}}
 
 
@@ -59,7 +64,7 @@ class TestGradeHoldMechanism:
     @pytest.mark.parametrize("regime", ["awake", "asleep"])
     def test_the_legacy_double_count_hunts_on_a_climb(self, regime):
         """The diagnosis, kept on record: both terms → throttle ↔ brake alternation, the car riding over target."""
-        a = _hold(0.035, True, PATTERNS[regime])
+        a = _hold(0.035, True, PATTERNS[regime], gain=1.8)               # the legacy configuration: both terms at 1.8
         assert np.mean(a[:, 3] > 0.01) > 0.05 and np.median(a[:, 1]) > 12.15 and a[:, 1].max() - a[:, 1].min() > 0.3
 
     @pytest.mark.parametrize("regime", ["awake", "asleep"])
@@ -78,7 +83,7 @@ class TestGradeHoldMechanism:
 
     @pytest.mark.parametrize("regime", ["awake", "asleep"])
     def test_flat_ground_is_identical_in_both_arms(self, regime):
-        assert np.array_equal(_hold(0.0, True, PATTERNS[regime], T=30.0), _hold(0.0, False, PATTERNS[regime], T=30.0))
+        assert np.array_equal(_hold(0.0, True, PATTERNS[regime], T=30.0, gain=1.8), _hold(0.0, False, PATTERNS[regime], T=30.0, gain=1.8))
 
 
 def _lint_file(tmp_path, grade, throttle, brake, n=600, acc=0.0, target=None):

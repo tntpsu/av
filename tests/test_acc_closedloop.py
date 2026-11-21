@@ -96,6 +96,10 @@ PLANT_GRID = [
 
 LEGACY_ACC = dict(cutout_requires_no_lead=False)
 LEGACY_LON = dict(acc_jerk_cooldown_bypass_states=(), measured_jerk_cap_enabled=True)   # the cooldown pin needs the measured-jerk cap that arms it (retired 2026-11-04)
+# The grade handling every reproducer here was measured with (T-LONG-GRADE-HUNT promoted gain 1.0 + the standstill hold on 2026-11-20): a reproducer
+# runs on the configuration it was anchored on, never today's.
+LEGACY_GRADE = dict(grade_ff_gain=1.8, standstill_hold_enabled=False)
+LEGACY_LON = {**LEGACY_LON, **LEGACY_GRADE}
 
 
 @pytest.fixture(scope="module")
@@ -865,7 +869,7 @@ class TestMeasuredJerkCap:
     @pytest.mark.parametrize("sigma", [0.03, 0.05])
     def test_fixed_inner_loop_alone_misses_the_gate_at_the_real_frame_period(self, hill_cfg, sigma):
         """Reproducer of the 2026-11-04 23:40 Unity runs (1.57 / 2.03 / 2.29 with the cap on)."""
-        r = self._g2(hill_cfg, sigma, measured_jerk_cap_enabled=True)
+        r = self._g2(hill_cfg, sigma, measured_jerk_cap_enabled=True, **LEGACY_GRADE)
         assert r.ttc_min_acc_active() < 2.0, r.summary()
 
     @pytest.mark.parametrize("sigma", [0.03, 0.05, 0.07, 0.10])
@@ -876,7 +880,7 @@ class TestMeasuredJerkCap:
 
     def test_cap_retirement_alone_is_not_enough(self, hill_cfg):
         """Both limiters stacked: the legacy inner loop with the cap retired still arrives late (harness 1.80)."""
-        r = self._g2(hill_cfg, 0.05, accel_tracking_measured_accel_source="cross_filter_legacy")
+        r = self._g2(hill_cfg, 0.05, accel_tracking_measured_accel_source="cross_filter_legacy", **LEGACY_GRADE)
         assert r.ttc_min_acc_active() < 2.0, r.summary()
 
     def test_h5_at_the_real_frame_period(self, highway_cfg):

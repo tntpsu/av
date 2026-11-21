@@ -392,11 +392,11 @@ control:
     limiter_transition_hold_frames: 3
     limiter_transition_smoothing_alpha: 0.25
     limiter_transition_hysteresis: 0.05
-    grade_ff_gain: 1.8                  # Unity WheelCollider physics calibration (promoted from overlay)
-    standstill_hold_enabled: false          # T-G2-ROLLBACK-UNSIGNED-SPEED (2026-11-20): brake while the plan wants to stay stopped and |v| <= standstill_hold_speed_mps, and against any backward roll (signed speed). Off until its A/B (arm config/exp_ab_grade_physical_hold.yaml)
+    grade_ff_gain: 1.0                  # T-LONG-GRADE-HUNT (2026-11-20): the physical g·sin θ — identified from Unity hold frames (the outer loop cancelled 0.78 × g·sin θ of the old 1.8: gain 1.02). Kill: config/exp_ab_grade_legacy.yaml
+    standstill_hold_enabled: true           # T-G2-ROLLBACK-UNSIGNED-SPEED (2026-11-20): brake while the plan wants to stay stopped and |v| <= standstill_hold_speed_mps, and against any backward roll (signed speed). PROMOTED with the grade term (round 3). Kill: config/exp_ab_grade_legacy.yaml
     standstill_hold_speed_mps: 0.3          # = Unity CarController.brakeHoldSpeed: any brake input at or below it holds the car with wheel torque
     standstill_hold_brake: 0.2              # brake input while holding; above brakeHoldSpeed it is a 1.0 m/s^2 decel request against the motion
-    grade_reference_offset_enabled: true    # T-LONG-GRADE-HUNT (2026-11-20): LEGACY — the planner adds gravity to its acceleration reference and the controller adds it again as throttle feed-forward (counted twice: throttle <-> brake hunting on grades). Candidate arm `false` = config/exp_ab_grade_reference_offset_single.yaml — NOT promoted 11-20 (hill_highway's 5 % descent still hunts with one 1.8x term)
+    grade_reference_offset_enabled: false   # T-LONG-GRADE-HUNT (2026-11-20): gravity counted ONCE — the controller's feed-forward — the planner's acceleration reference stays kinematic (true = the legacy double count: throttle <-> brake hunting on grades). PROMOTED round 3. Kill: config/exp_ab_grade_legacy.yaml
     grade_jerk_relaxation_gain: 2.0     # Jerk limit bonus per unit gravity_accel
     target_speed: 12.0
     max_speed: 12.0

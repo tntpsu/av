@@ -234,6 +234,10 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
 - **Inner accel loop:** `control.longitudinal.accel_tracking_measured_accel_source: same_filter` (kill
   `cross_filter_legacy`); `measured_jerk_cap_enabled: false`. Read `acc_pipeline_analysis.py` card 7 (IDM demand
   delivery) before any TTC verdict.
+- **Grade + standstill:** gravity is counted ONCE, as the controller's throttle feed-forward at the physical gain —
+  `grade_reference_offset_enabled: false`, `grade_ff_gain: 1.0` — and a stopped car is held with the brake (`standstill_hold_enabled`, signed speed
+  = velocity · forward against a backward roll). Kill `config/exp_ab_grade_legacy.yaml` (`_acc_hill_highway` / `_acc_highway`). Read lints
+  `grade_speed_hold` and `standstill_rollback` before any grade or standstill verdict; `vehicle/speed` is |v|.
 
 ### Unity plant arms
 
@@ -390,6 +394,7 @@ report-only. Definitions: `docs/agent/metrics.md` §7b.
 | 2026-11-17 | Perception stability scored vs the GT lane lines | Perception layer and overall on hairpin_15, s_loop, hill_g1 and the L scenarios |
 | 2026-11-18 | traffic actors drawn as typed cars (launcher default; arm `vehicle/traffic_vehicle_typed_visuals`) | camera-dependent numbers on traffic scenarios (Perception on ACC / L) |
 | 2026-11-18 19:00 | lane-change commit carried by both steering writers | commit-keyed timing on L scenarios (L3 follower trigger, GT selected-lane lag), awake L3 verdicts |
+| 2026-11-20 evening | gravity counted once at gain 1.0 + standstill hold | longitudinal numbers on grades (hill, G1, G2, corridors), G1 / G2 TTC, standstill throttle / brake duty |
 
 ### Reading a recording
 

@@ -77,10 +77,10 @@ class TestStopAndGo:
 
 
 class TestConfiguration:
-    def test_off_in_the_base_on_in_the_round3_arms(self):
+    def test_on_in_the_base_and_in_the_round3_arms(self):
         import yaml
         lon = load_config(None)["control"]["longitudinal"]
-        assert lon["standstill_hold_enabled"] is False and lon["standstill_hold_speed_mps"] == 0.3 and lon["standstill_hold_brake"] == 0.2
+        assert lon["standstill_hold_enabled"] is True and lon["standstill_hold_speed_mps"] == 0.3 and lon["standstill_hold_brake"] == 0.2   # promoted 11-20
         for p in ("config/exp_ab_grade_physical_hold.yaml", "config/exp_ab_grade_physical_hold_acc_hill_highway.yaml",
                   "config/exp_ab_grade_physical_hold_acc_highway.yaml"):
             ov = yaml.safe_load(open(p))["control"]["longitudinal"]

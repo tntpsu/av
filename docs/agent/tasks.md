@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-20 16:40 (T-LONG-GRADE-HUNT: gravity was counted twice on free-road grades — the single-term candidate is clean on I-79 but NOT promoted (hill_highway's 5 % descent still hunts at grade_ff_gain 1.8); base unchanged; lint grade_speed_hold added; second I-79 section built). Previous: 2026-11-20 14:15 (T-CAP-REAL-CORRIDOR-I79 stage 1 DONE: OSM + USGS → track converter, first I-79 section driven at 12 m/s — overall 100.0, lateral RMSE 3.3 mm; found the name-only map lookup (fixed), T-UNITY-SPAWN-ON-ARC and T-LONG-GRADE-HUNT).
+**Last updated:** 2026-11-20 23:17 (T-LONG-GRADE-HUNT PROMOTED: gravity counted once at the physical gain 1.0 + a standstill hold with signed speed — clean grade holding on I-79 / hill in 20 / 20 runs, G1 / G2 TTC up, 0 rollbacks, both regimes; kill config/exp_ab_grade_legacy.yaml). Previous: 2026-11-20 16:40 (T-LONG-GRADE-HUNT: gravity was counted twice on free-road grades — the single-term candidate is clean on I-79 but NOT promoted (hill_highway's 5 % descent still hunts at grade_ff_gain 1.8); base unchanged; lint grade_speed_hold added; second I-79 section built).
 
 ---
 
@@ -99,7 +99,7 @@ road heading (`vehicle/heading_delta_deg`; 0.03° on a straight start). Path geo
 order of the rigidbody pose write vs the first physics step. *Workaround installed:* `osm_corridor_to_track.py --lead-in-m 60` (default) writes a level
 straight before the real road. *Why it matters next:* T-CAP-ROLLING-START's C# half spawns the car mid-section, i.e. usually on an arc.
 
-### T-LONG-GRADE-HUNT — OPEN 2026-11-20 (longitudinal; found by the first real-road run): the speed loop brakes on a sustained climb — single-term candidate NOT promoted (awake gate)
+### T-LONG-GRADE-HUNT — PROMOTED 2026-11-20 23:17 (round 3: gravity once at gain 1.0 + the standstill hold; kill config/exp_ab_grade_legacy.yaml)
 
 *Measurement (`20261120_140250`, I-79 nb km 53.2–57.7, awake, 12 m/s target, one run):* on the 2.5 km +3.5 % climb (t 100–180 s) throttle pulses
 (mean 0.040, > 0 on 38 % of frames) alternate with brake (> 0 on 28 %, applied decel to −0.41 m/s²) at ≈ 0.9 Hz; v 12.15–12.62 m/s, median 12.30 vs
@@ -255,7 +255,7 @@ not cap a table. Never q_heading or τ (CLAUDE.md). Related: T-LMPC-SPEED-MARGIN
 *Gate for a fix:* P at 18 m/s on highway_65 + sweeping_highway, both regimes, every layer ≥ 95, 0 e-stops; A identity at 12 m/s on all six tracks; then re-run
 T-SPEED-TARGET-15.
 
-### T-G2-ROLLBACK-UNSIGNED-SPEED — OPEN 2026-11-19 (safety): the ego rolled 10 m back down a 5 % grade, and no speed signal in the stack can see it
+### T-G2-ROLLBACK-UNSIGNED-SPEED — DONE 2026-11-20 23:17 (standstill hold + signed speed, promoted with T-LONG-GRADE-HUNT round 3): the ego rolled 10 m back down a 5 % grade, and no speed signal in the stack could see it
 
 *Measurement (`20261119_180116`, hill_g2 B pair 2, awake):* the ego held behind the stopped lead for 30 s like every G2 run (z 124.9–125.1, gap 1.7–2.0 m, throttle
 hunting 0–0.13, brake 0–0.04). From 56.6 s it moved BACKWARDS: z 125.0 → 115.05 at 66.4 s (10.03 m) while `vehicle/speed` read +0.15 → +2.39 m/s. The
@@ -295,6 +295,14 @@ PASS ×5; I-79 A WARN ×5, hill A WARN ×5. (2) I-79 D climb 12.00 / descent 12.
 (lowest 98.2), 0 e-stops, 0 lint FAIL; no arm-independent event. (4) G1 D TTC median 9.83 s (A 8.92), G2 D 2.46 s (A 2.29), H5 D 3.25 s (A 3.27; min
 3.23), composite 100, 0 collisions. (5) `standstill_rollback` PASS on every G2 / H5 D run, backward travel **0.00 m** (A G2 0.20–0.26 m). Asleep block
 started 20:54.
+*Round 3 result — asleep (20:54–23:08, 50 runs, every one median dt 0.035–0.036):* **all five criteria met.** I-79 D PASS ×5 / A WARN ×5, hill D
+PASS ×5 / A WARN ×5; I-79 D climb 12.00 / descent 12.00 (A 12.30 / 11.80); every D layer ≥ 95 (lowest 98.4), 0 e-stops, 0 lint FAIL; G1 D TTC median
+9.61 s (A 8.73), G2 2.45 (A 2.31, min 2.41), H5 3.25 (A 3.25); 0 collisions; `standstill_rollback` 0.00 m on every G2 / H5 D run (A G2 0.17–0.26 m).
+**PROMOTED 23:17:** `grade_reference_offset_enabled: false`, `grade_ff_gain: 1.0`, `standstill_hold_enabled: true` in the base; kill
+`config/exp_ab_grade_legacy.yaml` (`_acc_hill_highway` / `_acc_highway` for the scenarios). The reproducers in `tests/test_acc_closedloop.py`
+(`TestG2Mechanism`, the two `TestMeasuredJerkCap` misses) and the legacy-hunt test now pin `LEGACY_GRADE` (gain 1.8, hold off) — the configuration they
+were anchored on. *Not tested:* a stop on a grade with a follower behind the ego; a hill START (launch up a grade after a hold) — G2 never relaunches;
+grades > 5 %; `mpc_grade_ff_gain` / `nmpc_grade_ff_gain` (the lateral MPCs' own 1.8) unchanged and unexamined.
 
 ### T-SPEED-DERIVE-DEAD — OPEN 2026-11-19 (infrastructure): `_derive_speed_params` writes Tables 2 and 3 after the controllers that read them are built
 

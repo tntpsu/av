@@ -1,0 +1,7 @@
+# T-LONG-GRADE-HUNT kill-switch (2026-11-20): the pre-promotion longitudinal grade handling — gravity counted twice (planner reference +
+# controller feed-forward) at the 1.8 gain, and no standstill hold (the throttle-hunting hold that let G2 roll back). An `exp_` overlay.
+control:
+  longitudinal:
+    grade_reference_offset_enabled: true
+    grade_ff_gain: 1.8
+    standstill_hold_enabled: false
