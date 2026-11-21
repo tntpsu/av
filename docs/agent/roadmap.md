@@ -1,0 +1,44 @@
+# AV Stack — Outcome Roadmap
+
+**Last updated:** 2026-11-21 12:58 (outcome roadmap O0–O5 confirmed by the user; working O0 → O1).
+
+The user owns the OUTCOMES, their ORDER and each one's DONE WHEN. Claude decomposes an outcome into tasks (`docs/agent/tasks.md`), works them
+autonomously, and reports at outcome boundaries. Every "done when" is written in gates the project already runs, so progress is checked
+without asking. Read this file at the start of every session, before `tasks.md`.
+
+## Operating model (confirmed 2026-11-21)
+
+- **The user decides:** outcomes, order, done-criteria; anything that moves every baseline or the ODD (target speed, scoring weights, a new
+  layer); anything outward-facing.
+- **Claude decides and does:** the tasks under the active outcome — diagnose, fix behind a kill-switch, preregister criteria, A/B in BOTH
+  cadence regimes, promote what passes, commit with honest confidence, keep `docs/agent/*.md` and this file current.
+- **Guardrails (unchanged):** no tuning without a named defect; no track-specific fixes; every layer ≥ 95; both regimes; the nightly window
+  (02:00–05:30) stays free of heavy work.
+- **Report when:** an outcome's done-criteria pass; a decision is genuinely the user's; or ~1 working day on an outcome has not moved its
+  done-criteria — escalate with what was learned instead of grinding. Every recommended step names the outcome it serves.
+
+## Outcomes, in order
+
+| # | Outcome | Done when | Status |
+|---|---|---|---|
+| **O0** | **Nightly results you can trust** | 7 consecutive nights: the test report is written; every REAL_BREAK also fails at normal CPU priority; the solve-timing tests run in their own pass | ACTIVE. Wall-clock solve deadline + suite-in-wrapper fixed 2026-11-21; first real night 2026-11-22 |
+| **O1** | **I-79 at 12 m/s, clean** (no traffic) | The 4 hardest stretches by the converter's `rank` (steepest grade, tightest curve, curve on a grade, longest descent) each pass 3 runs per cadence regime: every layer ≥ 95, 0 e-stops, 0 lint FAIL, `grade_speed_hold` / `standstill_rollback` PASS, climb / descent speed 12.00 ± 0.15 m/s, and no open defect filed against a corridor run | ACTIVE. 2 sections pass (stage 1b). Open: T-ODOMETER-TELEPORT-GUARD-HITCH, T-PERC-ROLLING-TERRAIN-WIDTH |
+| **O3** | **Start anywhere** — on a curve, on a grade, or rolling (user's #4) | A section that starts on an arc or a grade spawns cleanly with no lead-in (no impulse, lint clean); a run starting at 12 m/s passes the same gates as one from rest; the corridor sections pass O1 without the 60 m lead-in | Python half done (T-CAP-ROLLING-START); C# half open (T-UNITY-SPAWN-ON-ARC). Player builds work (last 2026-11-20 04:10) |
+| **O2** | **Traffic on the real road** | On corridor sections, both regimes: following, hard brake and uphill stop-and-go pass the ACC gates; pass / abort / return pass `lane_change_scenario_gate.py` | Proven on synthetic `highway_3lane` only |
+| **O5** | **Perception that holds on real roads** | Perception ≥ 95 on every track and scenario with no report-only exemption — the 3-lane L set, rolling terrain, arcs | Segmentation last trained 2026-04-04 on flat synthetic tracks. Open: T-PERC-MULTILANE-CV-FALLBACK (L set 77), T-PERC-ROLLING-TERRAIN-WIDTH, T-PERC-ARC-CENTRE-BIAS, T-PERC-PAIRING-FLAT-HILL |
+| **O4** | **Routing: take an exit, merge** | The car reaches the exit lane before the gore in N / N runs in traffic, both regimes; an on-ramp merge passes the lane-change gate | Not started (corridor stages 4–5: lane count varying along the road, mandatory change for an exit) |
+
+**Why this order:** O1 before O3 — "clean before we roll to four" (user, 2026-11-20). O3 before O2 — traffic scenarios are cut from anywhere on
+the corridor. O5 before O4 — exits and the 3–4-lane stretches near Pittsburgh depend on reading lanes.
+
+## Later (user decision 2026-11-20: after the corridor works)
+
+- **Speed above 12 m/s** — blocked by T-LMPC-1HZ-MODE-AT-18 (the 18 m/s margin probe leaves the road on R300 / R500).
+- **Scenery** — a generated decoration layer (design rule in tasks.md T-CAP-REAL-CORRIDOR-I79). *Open decision for later:* scenery before the
+  O5 retrain puts it in the training set; after means retraining twice.
+- **City / suburbs with route-to-track.**
+
+## Outcome log
+
+- 2026-11-21 — roadmap restated as outcomes O0–O5 and confirmed. Done before it: corridor stage 1 + 1b (two I-79 sections, both regimes),
+  T-LONG-GRADE-HUNT promoted, T-TEST-WALL-CLOCK-DEADLINE, T-NIGHTLY-SUITE-IN-WRAPPER.

@@ -16,6 +16,7 @@ nightly automation only. Confirm this line is still accurate before relying on i
 ## Agent Protocol
 
 Before starting any work session, read the agent docs:
+0. `docs/agent/roadmap.md` — the user's OUTCOMES, their order and done-criteria; work the active one
 1. `docs/agent/README.md` — project overview
 2. `docs/agent/current_state.md` — active work and known issues
 3. `docs/agent/tasks.md` — task list and priorities
