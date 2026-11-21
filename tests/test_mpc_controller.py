@@ -281,6 +281,7 @@ def test_integration_end_to_end():
 # 13. Fallback after consecutive failures
 # ---------------------------------------------------------------------------
 
+@pytest.mark.wall_clock_deadline
 def test_fallback_after_failures():
     """After max_consecutive_failures infeasible solves, fallback activates."""
     ctrl = _make_controller(

@@ -446,6 +446,20 @@ def golden_sweeping_highway():
     return path
 
 
+# ── Solve deadline: simulated time is not wall-clock time ────────────────────
+# The LMPC discards a solve slower than mpc_max_solve_time_ms (8 ms) and the NMPC counts one slower than its budget as a failure
+# (control/solve_deadline.py). A harness steps simulated time, so its result must not depend on how fast the CPU is: on an efficiency core
+# (launchd Background) or under 12 xdist workers, harness solves crossed 8 ms and changed the simulated path (2026-11-21). Tests that
+# exercise the deadline itself carry @pytest.mark.wall_clock_deadline. Timing tests read solve_time_ms directly and are unaffected.
+
+@pytest.fixture(autouse=True)
+def _solve_deadline_is_not_wall_clock(request, monkeypatch):
+    if request.node.get_closest_marker("wall_clock_deadline"):
+        return
+    from control import solve_deadline
+    monkeypatch.setattr(solve_deadline, "missed", lambda solve_ms, budget_ms: False)
+
+
 # ── Auto gate-bundle writer ───────────────────────────────────────────────────
 # When the full comfort-gate suite passes (including at least one golden
 # recording test), a gate bundle is written automatically to

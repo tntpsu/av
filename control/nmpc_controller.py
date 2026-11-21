@@ -37,6 +37,8 @@ from typing import Optional
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, minimize
 
+from control import solve_deadline
+
 logger = logging.getLogger(__name__)
 
 
@@ -955,7 +957,7 @@ class NMPCController:
         self._frames_since_reset += 1
 
         # Failure: budget exceeded or infeasible
-        is_timeout = result.get('solve_time_ms', 0.0) > p.max_solve_ms
+        is_timeout = solve_deadline.missed(result.get('solve_time_ms', 0.0), p.max_solve_ms)
         failed = (not result['feasible']) or is_timeout
         if failed:
             self._consecutive_failures += 1

@@ -592,6 +592,9 @@ Each rule below cost at least one multi-day wrong turn; the incident behind it i
 - **A regime crossfade blends between the two parties of the switch, LIVE** — never from a third controller,
   never a held or replayed command. On a new road, sensor or lane condition, read `tools/regime_transitions.py`
   on the first recording.
+- **A harness steps simulated time — no controller decision in it may read the wall clock.** The one such decision is
+  `control/solve_deadline.missed`; `tests/conftest.py` replaces it (opt out: `@pytest.mark.wall_clock_deadline`). A verdict that flips
+  with CPU priority or load is the clock, not BLAS — reproduce it with `taskpolicy -b` before calling it a break.
 - **`MPCController` attributes set in `__init__` must be guarded in `reset()` / `compute_steering()`** with
   `getattr(self, '_x', default)` — several unit tests build the controller via `MPCController.__new__(...)`.
   After editing `__init__` / `reset` / `compute_steering`, run the FULL MPC + leff suite

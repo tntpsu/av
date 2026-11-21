@@ -1636,6 +1636,14 @@ with Unity's 20 m per 1/m by a plant/model mismatch Unity does not have. Re-iden
 
 ### A.5 Fragile Areas
 
+- **A harness steps simulated time — no controller decision in it may read the wall clock (2026-11-21).** The LMPC discarded any solve slower
+  than `mpc_max_solve_time_ms` (8 ms) and held its last command; the NMPC counted a solve over budget as a failure. Live solves take 0.3–0.5 ms,
+  but a harness solve on a contended core (12 xdist workers) or an efficiency core (launchd `ProcessType=Background`) crosses 8 ms, so the
+  simulated car drove a different path. `test_kappa_step_entry…[0.01-9.9]` was reported as a deterministic REAL_BREAK for five nights (peak
+  ratio 0.786 vs bar 0.75 at Background priority, 0.729 at normal priority, bit-identical either way), and the nightly's "xdist / BLAS saddle"
+  flaky family — whose signature, "steering 0.0 instead of negative", is the held initial command — was the same deadline: on tonight's 8 failing
+  files at `taskpolicy -b -n 12`, 7 / 6 failures with it, 2 / 2 (solve-timing tests) without. Fix: one seam, `control/solve_deadline.missed`,
+  replaced suite-wide in `tests/conftest.py`; `tests/test_solve_deadline.py` reproduces it with a fake 50 ms-per-solve clock.
 - **A derivative must be formed from ONE filter's consecutive values.** `measured_accel_for_pid` was `(this frame's 0.3-EMA speed −
   LAST frame's 0.8-EMA speed) / dt` for nine months — the difference of two differently lagged copies of one signal is
   a·(lag_slow + 1 − lag_fast) ≈ 4.6·a, not an acceleration, and every A/B that touched longitudinal gains, jerk caps or `max_decel`

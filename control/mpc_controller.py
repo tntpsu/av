@@ -25,6 +25,8 @@ import osqp
 from scipy import sparse
 from scipy.linalg import expm
 
+from control import solve_deadline
+
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -2041,7 +2043,7 @@ class MPCController:
 
         self._frames_since_reset += 1
 
-        if not result['feasible'] or result['solve_time_ms'] > self.params.max_solve_time_ms:
+        if not result['feasible'] or solve_deadline.missed(result['solve_time_ms'], self.params.max_solve_time_ms):
             self._consecutive_failures += 1
             if self._consecutive_failures >= self.params.max_consecutive_failures:
                 self._fallback_active = True
