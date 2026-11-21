@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from bridge.client import UnityBridgeClient
 from perception.inference import LaneDetectionInference
+from perception.lookahead_row import camera_pitch_up_rad, lookahead_row_px
 from trajectory.inference import TrajectoryPlanningInference, confidence_speed_scaling_enabled
 from trajectory.speed_planner import SpeedPlanner, SpeedPlannerConfig
 from trajectory.utils import (
@@ -6002,7 +6003,19 @@ class AVStack:
             image_height_geo = 480.0
             image_width_geo = 640.0
 
+        # The camera's own geometry for the lookahead row (perception.lookahead_row_source: camera_model, T-PERC-LANE-WIDTH-ON-GRADE).
+        _cam_pitch_up = camera_pitch_up_rad(vehicle_state_dict.get('rotation'))
+        try:
+            _cam_grade = float(vehicle_state_dict.get('roadGrade', vehicle_state_dict.get('road_grade', 0.0)) or 0.0)
+            _cam_fov = float(vehicle_state_dict.get('cameraFieldOfView', vehicle_state_dict.get('camera_field_of_view', 0.0)) or 0.0)
+            _cam_mount = float(vehicle_state_dict.get('cameraPosY', vehicle_state_dict.get('camera_pos_y', 0.0)) or 0.0)
+        except (TypeError, ValueError):
+            _cam_grade, _cam_fov, _cam_mount = 0.0, 0.0, 0.0
+
         return {
+            'camera_vertical_fov_deg': _cam_fov,
+            'camera_mount_height_m': _cam_mount,
+            'camera_pitch_rel_road_rad': (_cam_pitch_up - math.atan(_cam_grade)) if _cam_pitch_up is not None else 0.0,
             'current_speed': current_speed,
             'current_path_curvature': current_path_curvature,
             'current_path_curvature_map_signed': float(map_curvature_signed),
@@ -6075,6 +6088,16 @@ class AVStack:
             'image_height': image_height_geo,
             'image_width': image_width_geo,
         }
+
+    def _camera_model_lookahead_row(self, geo: dict, distance_m, image_height) -> Optional[float]:
+        """perception.lookahead_row_source: camera_model -> the row of the road point `distance_m` ahead from the camera's own geometry
+        (perception/lookahead_row.py); unity_reported (legacy) -> None, and the caller keeps Unity's row or its fallback."""
+        cfg = self.config.get("perception", {}) if isinstance(getattr(self, "config", None), dict) else {}
+        if str(cfg.get("lookahead_row_source", "unity_reported")) != "camera_model":
+            return None
+        h = float(geo.get('camera_mount_height_m', 0.0) or 0.0) + float(cfg.get("vehicle_ride_height_m", 0.797))
+        return lookahead_row_px(distance_m, image_height, geo.get('camera_vertical_fov_deg', 0.0), h,
+                                geo.get('camera_pitch_rel_road_rad', 0.0) or 0.0)
 
     def _pf_apply_lane_gating(self, pr: dict, geo: dict, vehicle_state_dict: dict, fv: dict, timestamp: float) -> dict:
         """Apply lane position gating/validation. Returns gated dict."""
@@ -6187,7 +6210,10 @@ class AVStack:
                 self._lane_midpoint_clamp_dist_m = coord_conversion_distance if coord_distance_was_clamped else None
                 self._lane_midpoint_clamp_kappa_preview = _kappa_preview if coord_distance_was_clamped else None
 
-                if camera_lookahead_screen_y is not None and camera_lookahead_screen_y > 0 and not coord_distance_was_clamped:
+                _row_model = self._camera_model_lookahead_row(geo, coord_conversion_distance, image_height)
+                if _row_model is not None:
+                    y_image_at_lookahead = _row_model
+                elif camera_lookahead_screen_y is not None and camera_lookahead_screen_y > 0 and not coord_distance_was_clamped:
                     y_image_at_lookahead = camera_lookahead_screen_y
                     logger.info(
                         f"[COORD DEBUG] ✅ Using Unity's camera_lookahead_screen_y={camera_lookahead_screen_y:.1f}px "
@@ -6226,7 +6252,7 @@ class AVStack:
                 # Unity's camera_8m_screen_y tells us where 8m appears in the image
                 # If we're evaluating at that y position, the distance IS 8m
                 # Don't use a fixed 7m - use the actual distance Unity reports
-                if camera_lookahead_screen_y > 0:
+                if _row_model is not None or camera_lookahead_screen_y > 0:
                     conversion_distance = coord_conversion_distance
                     logger.info(f"[COORD DEBUG] Using Unity lookahead distance: {coord_conversion_distance:.2f}m")
                 elif camera_8m_screen_y > 0 and abs(coord_conversion_distance - 8.0) < 0.5 and abs(y_image_at_lookahead - camera_8m_screen_y) < 5.0:
@@ -7218,7 +7244,8 @@ class AVStack:
                     reference_lookahead = planner.lookahead_distance if hasattr(planner, 'lookahead_distance') else 8.0
                     
                     # Evaluate single lane line at lookahead
-                    y_image_at_lookahead = 350  # Within detected range
+                    _row_model = self._camera_model_lookahead_row(geo, reference_lookahead, image_height)
+                    y_image_at_lookahead = int(_row_model) if _row_model is not None else 350  # 350: legacy; the road there is ~4.8 m away
                     single_lane_coeffs = valid_coeffs[0]  # Use first valid coefficient
                     single_x_image = np.polyval(single_lane_coeffs, y_image_at_lookahead)
                     

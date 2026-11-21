@@ -1,0 +1,3 @@
+# T-PERC-LANE-WIDTH-ON-GRADE arm (2026-11-21): measure the lane lines at the camera-model row of the road point D ahead.
+perception:
+  lookahead_row_source: camera_model

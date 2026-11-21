@@ -1026,7 +1026,30 @@ a WARN (fires on no current recording). Measured overall deltas are +0.65 (hairp
 `invariant_lint.py`, `analyze_drive_overall.py` and `test_philviz_invariant_lint.py`. The two `CLAUDE.md` rows (scoring switch, comparison boundary) and the
 `architecture.md` Appendix A.2 paragraph were committed with the `CLAUDE.md` trim on 2026-11-18.
 
-### T-PERC-LANE-WIDTH-ON-GRADE — the perceived lane WIDTH scales with road grade (2026-11-17 filed; **DIAGNOSED the same day — reproduced offline to 1.3 %; two defects in Unity's lookahead-row function that cancel on flat ground; fix not started**)
+### T-PERC-LANE-WIDTH-ON-GRADE — the perceived lane WIDTH scales with road grade (2026-11-17 filed, DIAGNOSED; **2026-11-21 13:18 ARMED: `perception.lookahead_row_source: camera_model` — A/B criteria below, written before the runs**; owns O1's T-PERC-ROLLING-TERRAIN-WIDTH)
+
+**2026-11-21 13:18 — the corridor's rolling-terrain width is this defect (O1).** On I-79 km 37 (`20261121_003723`) Unity's `cameraLookaheadScreenY` is −1 on 39 % of
+frames (44 % of moving frames) and above the horizon on more; there the orchestrator's fallback row 480·(1 − 1.5 / D) = 360 sees the road 4.36 m away and
+scales it as 6 m → width × 1.37 — the "+1.46 m in sags". Where Unity's row is valid, the row error alone predicts the measured width error at corr +1.00
+(2 cm left). *Fix (physics-first, option b of 11-17 plus the car's pitch):* `perception/lookahead_row.py` — the row of the road point D ahead,
+cy + fy·tan(atan(h / D) + θ), fy from Unity's `cameraFieldOfView`, h = Unity's camera mount (`cameraPosY` 1.2) + `perception.vehicle_ride_height_m`
+(0.797), θ = the car's pitch minus atan(roadGrade). Used by the two-line evaluation and the single-line fallback (its hard-coded row 350); kill
+`unity_reported` (the base until promoted). Lint `lookahead_row_vs_camera_model` (WARN when a defective Unity row was CONSUMED). *Offline oracle*
+(`tools/analyze/lookahead_row_replay.py`, the recorded lane polynomials re-evaluated at the model row): I-79 km 37 width − GT variance 0.673 → 0.002 m²
+(median +0.425 → +0.05 m, > 1 m on 44 % → 0.1 % of frames); km 53 0.084 → 0.000; hill_highway median +0.64 → +0.07; s_loop / highway_65 / sweeping /
+mixed / hairpin spread unchanged (bias +0.09 → +0.05). Tests `tests/test_lookahead_row.py`.
+**A/B criteria (written 2026-11-21 13:18, before the runs).** A = production (Unity's row; the I-79 A runs are last night's stage-1b runs — same live code: every
+commit since touches tests, lints and the nightly, and the solve-deadline seam cannot fire live), B = `config/exp_ab_lookahead_row_camera_model.yaml`
+(scenario variants restate their overlay). Fresh A + B × 2 per regime on hill_highway, L2, G2, s_loop, highway_65; B × 3 on km 37 and × 1 on km 53 per
+regime. PROMOTE only if, in BOTH regimes:
+1. km 37: every B run Perception ≥ 99.0 and `lane_width_variance` ≤ 0.05 m² (A 95.0–95.2 / 0.673); km 53: every B run Perception ≥ 99.0;
+   hill_highway and G2: B perceived − GT width median within ± 0.15 m (A ≈ +0.64).
+2. Lint `lookahead_row_vs_camera_model` PASS on every B run.
+3. No regression: every B run every layer ≥ 95 (on L2 the Perception layer is report-only, T-PERC-MULTILANE-CV-FALLBACK — excluded from the floor);
+   per track × regime the B median of every layer ≥ A median − 1.0 and B median at-car RMSE ≤ A + 0.01 m; 0 e-stops, 0 lint FAIL.
+4. L2: `lane_change_scenario_gate.py` verdict on B no worse than on A. G2: B ACC composite ≥ A − 1, TTC ≥ A − 0.1 s.
+Any miss → not promoted; diagnose before a new round.
+
 *Measurement.* hill_highway `20261114_112622`: corr(perceived width, `vehicle/road_grade`) 0.976, corr(width, pitch) 0.98. hill_g2_stop_on_grade `20261116_171746`: 4.25 m
 perceived vs 3.60 GT while stopped on the 5 % grade (r = +0.99); centre offset −0.007 m, i.e. symmetric. *Mechanism (hypothesis, not verified):* the image → road projection
 assumes a flat ground plane, so a pitched road changes the scale at the lookahead. Not in a control loop today (the lateral reference is the lane model / GT). Capability: a

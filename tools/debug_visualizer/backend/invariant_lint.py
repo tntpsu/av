@@ -2123,6 +2123,72 @@ def perception_lines_vs_gt(f: h5py.File) -> Optional[Dict[str, Any]]:
     return out
 
 
+LOOKAHEAD_ROW_UNITY = "vehicle/camera_lookahead_screen_y"
+LOOKAHEAD_ROW_WARN_INVALID_FRAC = 0.01      # Unity's row -1 or above the horizon on more than 1 % of moving frames
+LOOKAHEAD_ROW_WARN_P95_PX = 3.0             # |Unity − camera model| p95 on the valid frames (flat ground: ~1.2 px, the two defects cancel)
+
+
+def lookahead_row_vs_camera_model(f: h5py.File) -> Optional[Dict[str, Any]]:
+    """Unity's reported lookahead row against the camera model's row of the road point D ahead (perception/lookahead_row.py), and which one
+    the stack consumed (snapshot perception.lookahead_row_source). None when the recording lacks the camera fields."""
+    need = [LOOKAHEAD_ROW_UNITY, "vehicle/camera_field_of_view", "vehicle/camera_pos_y", "vehicle/rotation", SPEED]
+    if any(k not in f for k in need):
+        return None
+    try:
+        from perception.lookahead_row import lookahead_row_px
+    except ImportError:  # pragma: no cover - import layout
+        import sys as _sys
+        _sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+        from perception.lookahead_row import lookahead_row_px
+    snap = read_snapshot(f) or {}
+    pcfg = snap.get("perception") or {}
+    source = str(pcfg.get("lookahead_row_source", "unity_reported"))
+    ride = float(pcfg.get("vehicle_ride_height_m", 0.797))
+    H = float((snap.get("trajectory") or {}).get("image_height", 480) or 480)
+    row = np.asarray(f[LOOKAHEAD_ROW_UNITY][:], dtype=float); fov = np.asarray(f["vehicle/camera_field_of_view"][:], dtype=float)
+    mount = np.asarray(f["vehicle/camera_pos_y"][:], dtype=float); q = np.asarray(f["vehicle/rotation"][:], dtype=float)
+    v = np.asarray(f[SPEED][:], dtype=float)
+    grade = np.asarray(f["vehicle/road_grade"][:], dtype=float) if "vehicle/road_grade" in f else np.zeros(len(v))
+    dist = (np.asarray(f["vehicle/ground_truth_lookahead_distance"][:], dtype=float) if "vehicle/ground_truth_lookahead_distance" in f
+            else np.full(len(v), 6.0))
+    n = min(len(row), len(fov), len(mount), len(q), len(v), len(grade), len(dist))
+    if n < 50:
+        return None
+    pitch_up = np.arcsin(np.clip(2.0 * (q[:n, 1] * q[:n, 2] - q[:n, 3] * q[:n, 0]), -1.0, 1.0))
+    model = np.array([lookahead_row_px(dist[i], H, fov[i], mount[i] + ride, pitch_up[i] - np.arctan(grade[i])) or np.nan for i in range(n)])
+    moving = v[:n] > 1.0
+    invalid = moving & ((row[:n] <= 0.0) | (row[:n] < 0.5 * H))
+    ok = moving & ~invalid & np.isfinite(model)
+    if moving.sum() < 50:
+        return None
+    d = row[:n][ok] - model[ok]
+    return {"source": source, "moving_frames": int(moving.sum()), "unity_invalid_frac": round(float(invalid.sum() / moving.sum()), 4),
+            "unity_minus_model_median_px": round(float(np.median(d)), 2) if d.size else None,
+            "unity_minus_model_p95_abs_px": round(float(np.percentile(np.abs(d), 95)), 2) if d.size else None,
+            "model_row_median_px": round(float(np.nanmedian(model[moving])), 2)}
+
+
+def check_lookahead_row_vs_camera_model(f: h5py.File) -> Dict[str, Any]:
+    """The lane lines are measured at the row of the road point D ahead. Unity's cameraLookaheadScreenY assumes a world-horizontal ground at
+    carY − 0.5: on a grade it picks a road 5.15–6.92 m away (hill_highway width +0.64 m) and on rolling terrain it is −1 on 39 % of frames, where
+    the old fallback row sees the road 4.4 m away (I-79 km 37: width +1.46 m) — T-PERC-LANE-WIDTH-ON-GRADE (2026-11-17 / 11-21). WARN when the
+    stack CONSUMED a defective Unity row; PASS when it used the camera model or Unity's row agrees with it."""
+    fid, title, ref = "lookahead_row_vs_camera_model", "Lane lines measured at the row of the road point D ahead", "T-PERC-LANE-WIDTH-ON-GRADE (2026-11-21)"
+    fields = [LOOKAHEAD_ROW_UNITY, "vehicle/camera_field_of_view", "vehicle/camera_pos_y", "vehicle/rotation", SPEED]
+    r = lookahead_row_vs_camera_model(f)
+    if r is None:
+        return _skip(fid, title, [k for k in fields if k not in f], ref)
+    thr = f"Unity row invalid ≤ {100 * LOOKAHEAD_ROW_WARN_INVALID_FRAC:.0f} % of moving frames and |Unity − model| p95 ≤ {LOOKAHEAD_ROW_WARN_P95_PX} px, or source camera_model"
+    detail = (f"source {r['source']}; Unity's row invalid on {100 * r['unity_invalid_frac']:.1f} % of {r['moving_frames']} moving frames, "
+              f"Unity − model p95 {r['unity_minus_model_p95_abs_px']} px (median {r['unity_minus_model_median_px']}), model row {r['model_row_median_px']} px")
+    defective = r["unity_invalid_frac"] > LOOKAHEAD_ROW_WARN_INVALID_FRAC or (r["unity_minus_model_p95_abs_px"] or 0.0) > LOOKAHEAD_ROW_WARN_P95_PX
+    if defective and r["source"] != "camera_model":
+        return _finding(fid, title, "WARN", detail + "  ← the perceived lane lines were measured at a row whose road is not D ahead (perceived width scales with "
+                        "it); arm perception.lookahead_row_source: camera_model", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "PASS", detail + ("  (Unity's row is recorded, not consumed)" if r["source"] == "camera_model" else ""),
+                    value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
     """The perceived lane pair is the GT lane, in the same frame at the same lookahead (T-METRIC-PERCEPTION-STABILITY-FRAME, 2026-11-17).
 
@@ -2162,7 +2228,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_traffic_actor_reaction,
-    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
 ]
 
 

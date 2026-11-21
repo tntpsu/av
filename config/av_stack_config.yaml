@@ -1432,6 +1432,11 @@ stack:
   # Extra bridge GET+decode each tick; increase if chasing higher control Hz.
   topdown_recording_interval_frames: 3
 perception:
+  # The image row where the lane lines are measured at the lookahead (T-PERC-LANE-WIDTH-ON-GRADE, arm 2026-11-21). unity_reported = Unity's
+  # cameraLookaheadScreenY (a world-horizontal ground at carY - 0.5: wrong on grades, -1 on 39 % of rolling-terrain frames); camera_model = the
+  # row of the road point D ahead from the camera's own FOV, height above the road and pitch relative to it (perception/lookahead_row.py).
+  lookahead_row_source: unity_reported
+  vehicle_ride_height_m: 0.797   # car centre above the road at rest (flat position.y 0.7967); + Unity's camera mount height = camera height
   use_gpu: true
   # Apple Silicon: use MPS when CUDA is unavailable (requires PyTorch with MPS build).
   prefer_mps: true

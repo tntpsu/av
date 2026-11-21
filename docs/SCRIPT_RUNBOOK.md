@@ -120,6 +120,11 @@ If you are unsure which command to run, start here first.
 - **Use when:** `python3 tools/nightly/report_render.py acc-sweep --preview /tmp/acc.html --log <log>` to preview the email for the current report. **If you change a report's layout in a PROMPT, change the parser here in the same commit** — the email's "Next steps" section is only as good as the `Action:` lines the agent writes.
 - **Tests:** `tests/test_nightly_report_render.py`.
 
+### `tools/analyze/lookahead_row_replay.py`
+
+- **Purpose:** Offline oracle for `perception.lookahead_row_source` (T-PERC-LANE-WIDTH-ON-GRADE, 2026-11-21): re-evaluates a recording's lane polynomials at the camera-model row (`perception/lookahead_row.py`) instead of the row the stack used, and prints perceived − GT width (median, std, variance, % > 1 m) both ways. Exact without the converter: width scales with the pixel gap between the two fitted lines at the row.
+- **Use when:** `python3 tools/analyze/lookahead_row_replay.py <rec.h5> [...] [--json]` — before any perception-width verdict on a graded or rolling track, and to check a recording made under `unity_reported` (the row it replays as "recorded" is that source's). Lint `lookahead_row_vs_camera_model` says which source a recording consumed.
+
 ### `tools/nightly/run.sh`
 
 - **Purpose:** Wrapper invoked by launchd at 2am local time to run the nightly test-fix agent. Pulls `main`, runs the suite itself (`tools/nightly/run_suite.sh`, since 2026-11-21), then invokes `claude -p` with `tools/nightly/PROMPT.md` to classify the finished logs under a hard 60-min watchdog timeout, logs to `~/av_runtime/logs/nightly/<date>.log`, and emails a completion summary on every exit.
