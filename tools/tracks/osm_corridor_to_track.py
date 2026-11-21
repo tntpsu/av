@@ -421,6 +421,19 @@ def corridor(osm: Path, direction: str, ds: float):
     return s, xyr, np.column_stack([lat, lon]), vt
 
 
+def longest_run_m(s: np.ndarray, mask: np.ndarray) -> float:
+    """Length of the longest stretch of consecutive samples where `mask` holds (station `s` in metres)."""
+    best, start = 0.0, None
+    for i, m in enumerate(mask):
+        if m and start is None:
+            start = i
+        if start is not None and (not m or i == len(mask) - 1):
+            end = i if m else i - 1
+            best = max(best, float(s[end] - s[start]))
+            start = None
+    return best
+
+
 def cmd_rank(a) -> None:
     s, xy, ll, vt = corridor(Path(a.osm), a.direction, 25.0)
     cache = Path(a.osm).with_name(Path(a.osm).stem + "_elev.json")
@@ -432,14 +445,19 @@ def cmd_rank(a) -> None:
     _, k = heading_and_curvature(s, xy, 100.0)
     lanes = np.array([int(str(t.get("lanes", "0")).split(";")[0] or 0) for t in vt])
     print(f"{a.direction}bound carriageway: {s[-1] / 1000:.1f} km, {len(set(t['_way_id'] for t in vt))} ways; elevation {z.min():.0f}–{z.max():.0f} m")
-    print(f"{'km':>6s} {'min R m':>8s} {'max grade %':>11s} {'climb m':>8s} {'lanes':>8s} {'bridges':>7s}")
+    print(f"{'km':>6s} {'min R m':>8s} {'max grade %':>11s} {'climb m':>8s} {'descent m':>9s} {'2%-descent m':>12s} {'grade@R<800 %':>13s} "
+          f"{'lanes':>8s} {'bridges':>7s}")
+    k2 = np.interp(s2, s, np.abs(k))
     w = a.window_km * 1000.0
     for s0 in np.arange(0.0, s[-1] - w, 1000.0 * a.step_km):
         m = (s >= s0) & (s < s0 + w); m2 = (s2 >= s0) & (s2 < s0 + w)
         rmin = 1.0 / max(np.abs(k[m]).max(), 1e-6)
         ln = sorted(int(x) for x in set(lanes[m]) - {0})
         nb = int(np.sum(np.diff(br[m2].astype(int)) == 1))
-        print(f"{s0 / 1000:6.1f} {rmin:8.0f} {100 * np.abs(g[m2]).max():11.1f} {np.clip(np.diff(z[m2]), 0, None).sum():8.0f} {str(ln):>8s} {nb:7d}")
+        curve = m2 & (k2 > 1.0 / 800.0)
+        g_curve = 100 * np.abs(g[curve]).max() if curve.any() else 0.0
+        print(f"{s0 / 1000:6.1f} {rmin:8.0f} {100 * np.abs(g[m2]).max():11.1f} {np.clip(np.diff(z[m2]), 0, None).sum():8.0f} "
+              f"{-np.clip(np.diff(z[m2]), None, 0).sum():9.0f} {longest_run_m(s2[m2], g[m2] < -0.02):12.0f} {g_curve:13.1f} {str(ln):>8s} {nb:7d}")
 
 
 def cmd_build(a) -> None:

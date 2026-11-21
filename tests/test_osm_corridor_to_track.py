@@ -185,3 +185,11 @@ class TestTheMapIsTheLaunchedFile:
         p = TestCommittedCorridors.FILES[0]
         st = AVStack(bridge_url="http://127.0.0.1:9", record_data=False, track_yaml_path=p)
         assert st._track_profile_loaded and st._reference_entry_track_total_length_m > 4000
+
+
+class TestRankMetrics:
+    def test_longest_run(self):
+        s = np.arange(0.0, 100.0, 10.0)
+        assert C.longest_run_m(s, np.array([0, 1, 1, 1, 0, 1, 1, 0, 0, 0], bool)) == 20.0
+        assert C.longest_run_m(s, np.zeros(10, bool)) == 0.0 and C.longest_run_m(s, np.ones(10, bool)) == 90.0
+        assert C.longest_run_m(s, np.array([0, 0, 0, 0, 0, 0, 0, 1, 1, 1], bool)) == 20.0     # a run that reaches the end
