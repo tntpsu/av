@@ -290,6 +290,12 @@ PASS, every A run on I-79 WARN; (2) I-79 D climb / descent median within 12.00 �
 step) judged by rate parity as in round 2; (4) G1 / G2 / H5 D: 0 collisions, composite ≥ min(A) − 1, TTC min ≥ 2.0 s, D median TTC ≥ A median −
 0.25 s; (5) G2 / H5 D: `standstill_rollback` PASS (≤ 0.5 m) on every run.
 
+*Round 3 result — awake (18:45–20:53, 50 runs, every one median dt 0.050):* **all five criteria met.** (1) I-79 D `grade_speed_hold` PASS ×5, hill D
+PASS ×5; I-79 A WARN ×5, hill A WARN ×5. (2) I-79 D climb 12.00 / descent 12.00 (A 12.30 / 11.79). (3) every D run on all five tracks every layer ≥ 95
+(lowest 98.2), 0 e-stops, 0 lint FAIL; no arm-independent event. (4) G1 D TTC median 9.83 s (A 8.92), G2 D 2.46 s (A 2.29), H5 D 3.25 s (A 3.27; min
+3.23), composite 100, 0 collisions. (5) `standstill_rollback` PASS on every G2 / H5 D run, backward travel **0.00 m** (A G2 0.20–0.26 m). Asleep block
+started 20:54.
+
 ### T-SPEED-DERIVE-DEAD — OPEN 2026-11-19 (infrastructure): `_derive_speed_params` writes Tables 2 and 3 after the controllers that read them are built
 
 *Measurement (offline `AVStack` built at target 12 and 15 on highway_65 / hill_highway / s_loop, dead bridge URL):* the config dict carries the derived values,
