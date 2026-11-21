@@ -1800,5 +1800,24 @@
     "prevention": "A harness plant must model the simulator's real standstill (PointMassPlant(unity_brake_hold=True)); lint standstill_rollback from position + rotation; never trust an unsigned speed for direction",
     "detection_method": "lint map_odometer_vs_gt FAIL on a G2 run (11-19), then the position trace; recurred and was attributed in the grade A/B round 2",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-21",
+    "commit_summary": "211a0f6 \u2014 map_odometer_vs_gt compares the odometer with the GT station in plan view; test_steering_corrects_error skips when there is no at-car error",
+    "issue": "The lint compared the stack's plan-view odometer with Unity's 3-D GT station (TrackBuilder sums Vector3 steps) \u2014 on graded tracks the difference grows as \u03a3(\u221a(1+g\u00b2)\u22121)\u00b7ds (\u22121.4 m over I-79's 4.4 km) and WARNed every corridor run; a steering-sign test read a 3 mm-error corridor run's \u22120.007 correlation as an inverted sign.",
+    "deduction_eliminated": "none in the score; 12/12 corridor runs WARN -> PASS (median \u22120.00 m); the real hitch run still FAILs at its true size (\u22126.11 m)",
+    "tracks_affected": [
+      "i79_nb_km53_climb",
+      "i79_nb_km37_rolling",
+      "hill_highway",
+      "hill_g1_grade_following",
+      "hill_g2_stop_on_grade"
+    ],
+    "root_cause": "A metric comparing two stations in different frames (3-D vs plan); a sign test whose signal (ref_x at the lookahead) follows curvature, not error",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-detection",
+    "prevention": "State the frame of both sides of every comparison (verify-metric-frame instance); judge a correlation test only where the signal it tests has variance",
+    "detection_method": "lint WARN on every corridor run, then a 3-D replay of the odometer from recorded positions matched the GT station within \u00b10.6 m",
+    "detection_delay_iterations": 0
   }
 ]
