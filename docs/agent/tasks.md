@@ -99,8 +99,7 @@ instead of negative" is the held INITIAL command after a discarded first solve.
 *Fix:* `control/solve_deadline.missed` is the one wall-clock decision (both controllers); `tests/conftest.py` replaces it for every test
 except `@pytest.mark.wall_clock_deadline` (`test_fallback_after_failures`). `tests/test_solve_deadline.py` pins both directions with a
 fake 50 ms-per-solve clock. Under nightly conditions afterwards: 2 failures per rep, both timing tests; the κ-step test passes serially at
-Background priority. *Not done:* the solve-TIMING tests (`test_solve_time_budget`, `test_dynamic_solve_under_budget`,
-`test_solve_time_under_budget`) still fail under 12 workers — they need their own serial pass (queued, not approved). Six older test files
+Background priority. The solve-TIMING tests now run in their own serial pass (T-NIGHTLY-SUITE-IN-WRAPPER). Six older test files
 widen `mpc_max_solve_time_ms` to 50–500 ms by hand; now redundant, left in place.
 
 ### T-NIGHTLY-SUITE-IN-WRAPPER — DONE 2026-11-21 10:13 (nightly): the wrapper runs pytest; the agent reads finished logs
@@ -110,6 +109,10 @@ message, and `claude -p` exited before the report. `tools/nightly/run.sh` now ru
 the parallel suite, then the failing ids re-run serially (`nightly_pytest_serial.log`); PROMPT.md Step 1 reads them and forbids running
 `pytest tests/`; Step 4 re-verifies only edited files. The exit-2 subject now carries the suite's counts. Smoke-tested on a scratch file
 (pass / real fail / parallel-only fail / bracketed id); the first real night is 2026-11-22 02:00.
+*Timing pass (2026-11-21 13:05):* the five tests that time a solve on the wall clock carry `@pytest.mark.solve_timing`; the parallel run excludes them
+and they run alone afterwards. Serially they pass 3 / 3 even at `taskpolicy -b` (they failed only beside 11 workers). Validated on last
+night's 8 failing files at `taskpolicy -b`, twice through `run_suite.sh`: parallel 319 / 319 passed, timing 4 passed + 1 xpass (the non-strict
+`test_warm_start_faster`) — 0 failures, against 6–7 per rep before today's two fixes.
 
 ### T-ODOMETER-TELEPORT-GUARD-HITCH — OPEN 2026-11-20 (map odometer; grows with speed): a Unity hitch at speed drops distance from the odometer — lint frame FIXED 2026-11-21 00:48, guard still OPEN
 

@@ -1,6 +1,6 @@
 # AV Stack — Outcome Roadmap
 
-**Last updated:** 2026-11-21 12:58 (outcome roadmap O0–O5 confirmed by the user; working O0 → O1).
+**Last updated:** 2026-11-21 13:05 (O0: the solve-timing tests run alone — every O0 mechanism is in place, the 7-night count starts 2026-11-22). Previous: 2026-11-21 12:58 (outcome roadmap O0–O5 confirmed by the user; working O0 → O1).
 
 The user owns the OUTCOMES, their ORDER and each one's DONE WHEN. Claude decomposes an outcome into tasks (`docs/agent/tasks.md`), works them
 autonomously, and reports at outcome boundaries. Every "done when" is written in gates the project already runs, so progress is checked
@@ -21,7 +21,7 @@ without asking. Read this file at the start of every session, before `tasks.md`.
 
 | # | Outcome | Done when | Status |
 |---|---|---|---|
-| **O0** | **Nightly results you can trust** | 7 consecutive nights: the test report is written; every REAL_BREAK also fails at normal CPU priority; the solve-timing tests run in their own pass | ACTIVE. Wall-clock solve deadline + suite-in-wrapper fixed 2026-11-21; first real night 2026-11-22 |
+| **O0** | **Nightly results you can trust** | 7 consecutive nights: the test report is written; every REAL_BREAK also fails at normal CPU priority; the solve-timing tests run in their own pass | ACTIVE — all three mechanisms in place (2026-11-21 13:05): deadline out of simulated time, suite in the wrapper, timing tests alone (0 failures on last night's 8 files under nightly conditions, 2 / 2 reps). Now counting nights: 0 / 7, first 2026-11-22 |
 | **O1** | **I-79 at 12 m/s, clean** (no traffic) | The 4 hardest stretches by the converter's `rank` (steepest grade, tightest curve, curve on a grade, longest descent) each pass 3 runs per cadence regime: every layer ≥ 95, 0 e-stops, 0 lint FAIL, `grade_speed_hold` / `standstill_rollback` PASS, climb / descent speed 12.00 ± 0.15 m/s, and no open defect filed against a corridor run | ACTIVE. 2 sections pass (stage 1b). Open: T-ODOMETER-TELEPORT-GUARD-HITCH, T-PERC-ROLLING-TERRAIN-WIDTH |
 | **O3** | **Start anywhere** — on a curve, on a grade, or rolling (user's #4) | A section that starts on an arc or a grade spawns cleanly with no lead-in (no impulse, lint clean); a run starting at 12 m/s passes the same gates as one from rest; the corridor sections pass O1 without the 60 m lead-in | Python half done (T-CAP-ROLLING-START); C# half open (T-UNITY-SPAWN-ON-ARC). Player builds work (last 2026-11-20 04:10) |
 | **O2** | **Traffic on the real road** | On corridor sections, both regimes: following, hard brake and uphill stop-and-go pass the ACC gates; pass / abort / return pass `lane_change_scenario_gate.py` | Proven on synthetic `highway_3lane` only |

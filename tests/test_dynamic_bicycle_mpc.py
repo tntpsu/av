@@ -615,6 +615,7 @@ class TestSolveTime:
         _IN_CI,
         reason="Hardware-sensitive perf budget; GitHub Actions runners are too slow to honor an 8ms target. Run locally to verify.",
     )
+    @pytest.mark.solve_timing
     def test_dynamic_solve_under_budget(self):
         """5-state QP should solve in < 8 ms (OSQP warm-started)."""
         p = _dyn_params()

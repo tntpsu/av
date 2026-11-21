@@ -51,6 +51,7 @@ Read these, all already complete:
 | `/tmp/nightly_failed_ids.txt` | one failing test id per line, from the parallel run |
 | `/tmp/nightly_pytest.log` | the parallel run (`-n auto --dist loadfile --tb=short`), tracebacks included |
 | `/tmp/nightly_pytest_serial.log` | the failing ids re-run one at a time (`-p no:xdist`) |
+| `/tmp/nightly_pytest_timing.log` | the `solve_timing` tests, run ALONE after the parallel suite (`timing_summary=`, `timing_failed_ids=` in the summary) |
 
 A test that failed in parallel and PASSES in the serial log did not reproduce — a FLAKY candidate
 (still classify it per RUBRIC.md). One that fails in the serial log reproduces: read it before deciding.
@@ -65,8 +66,9 @@ cat /tmp/nightly_pytest_summary.txt
 
 The controllers' wall-clock solve deadline is replaced in the whole suite (`tests/conftest.py`,
 `control/solve_deadline.py`), so a harness test no longer changes result on a slow or contended core.
-Tests that time a solve directly (`*solve_time*`, `*under_budget*`) still read the clock and can fail
-under the nightly's load.
+The tests that time a solve on the wall clock (marker `solve_timing`) are NOT in the parallel run: they run
+alone afterwards, where they pass even at the nightly's priority (2026-11-21). A failure in the timing log is a
+real slowdown of the solver — classify it like any other failure that reproduces.
 
 ## Step 2 — All-green short circuit
 

@@ -196,6 +196,7 @@ class TestNMPCSolverSolve:
         result = solver.solve(0.0, 0.0, 15.0, 0.0, kappa, 15.0, 30.0, 0.033)
         assert result['predicted_trajectory'].shape == (N + 1, 3)
 
+    @pytest.mark.solve_timing
     def test_solve_time_within_budget(self, solver):
         """Warm-started solve should be well under 20ms budget."""
         N = solver.p.horizon

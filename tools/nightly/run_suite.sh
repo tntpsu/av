@@ -4,8 +4,9 @@
 # sent a "waiting" message, `claude -p` exited, and the report was never written (exit 2, NO WORK DONE).
 #
 # Usage: tools/nightly/run_suite.sh [out_dir] [pytest targets...]     (defaults: /tmp, tests/)
-# Writes nightly_pytest.log, nightly_failed_ids.txt, nightly_pytest_serial.log, nightly_pytest_summary.txt in out_dir and appends step1
-# lines to $HEARTBEAT when set.
+# Writes nightly_pytest.log, nightly_pytest_timing.log, nightly_failed_ids.txt, nightly_pytest_serial.log, nightly_pytest_summary.txt in
+# out_dir and appends step1 lines to $HEARTBEAT when set. Tests marked solve_timing time a solve on the wall clock: they pass serially even at
+# launchd Background priority but not beside 11 other workers (2026-11-21), so they run alone, after the parallel suite.
 set -uo pipefail
 
 OUT=${1:-/tmp}
@@ -31,14 +32,18 @@ run_with_timeout() {   # macOS has no timeout(1)
 failed_ids() { sed -nE 's/^(FAILED|ERROR) ([^ ]+)( - .*)?$/\2/p' "$1" | sort -u; }
 
 mkdir -p "$OUT"
-LOG="$OUT/nightly_pytest.log"; IDS="$OUT/nightly_failed_ids.txt"; SER="$OUT/nightly_pytest_serial.log"; SUM="$OUT/nightly_pytest_summary.txt"
-rm -f "$LOG" "$IDS" "$SER" "$SUM"
+LOG="$OUT/nightly_pytest.log"; TIM="$OUT/nightly_pytest_timing.log"; IDS="$OUT/nightly_failed_ids.txt"
+SER="$OUT/nightly_pytest_serial.log"; SUM="$OUT/nightly_pytest_summary.txt"
+rm -f "$LOG" "$TIM" "$IDS" "$SER" "$SUM"
 
 echo "step1_running $(date -Iseconds)" >> "$HB"
 t0=$(date +%s)
-run_with_timeout "$SUITE_TIMEOUT" python3 -m pytest "$@" -n auto --dist loadfile --tb=short --color=no > "$LOG" 2>&1
+run_with_timeout "$SUITE_TIMEOUT" python3 -m pytest "$@" -m "not solve_timing" -n auto --dist loadfile --tb=short --color=no > "$LOG" 2>&1
 RC=$?
 echo "step1_done exit=$RC seconds=$(( $(date +%s) - t0 )) $(date -Iseconds)" >> "$HB"
+run_with_timeout "$SERIAL_TIMEOUT" python3 -m pytest "$@" -m solve_timing -p no:xdist --tb=short --color=no > "$TIM" 2>&1
+TRC=$?
+echo "step1_timing_done exit=$TRC $(date -Iseconds)" >> "$HB"
 
 failed_ids "$LOG" > "$IDS"
 N=$(wc -l < "$IDS" | tr -d ' ')
@@ -58,6 +63,9 @@ fi
 {
   echo "suite_exit=$RC"
   echo "suite_summary=$(grep -E '^=+ .* in [0-9.]+s' "$LOG" | tail -1 | sed -E 's/^=+ //; s/ =+$//')"
+  echo "timing_exit=$TRC"
+  echo "timing_summary=$(grep -E '^=+ .* in [0-9.]+s' "$TIM" | tail -1 | sed -E 's/^=+ //; s/ =+$//')"
+  echo "timing_failed_ids=$(failed_ids "$TIM" | tr '\n' ' ')"
   echo "failed_ids=$N"
   echo "serial_reproduced=$REPRO"
 } > "$SUM"

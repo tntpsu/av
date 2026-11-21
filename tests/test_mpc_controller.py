@@ -189,6 +189,7 @@ def test_speed_adaptive_horizon():
     _IN_CI,
     reason="Hardware-sensitive perf budget; GitHub Actions runners are too slow to honor a 5ms target. Run locally to verify.",
 )
+@pytest.mark.solve_timing
 def test_solve_time_budget():
     """P95 solve time should be < 5 ms for N=10."""
     ctrl = _make_controller(mpc_horizon=10)
@@ -207,6 +208,7 @@ def test_solve_time_budget():
 # 10. Warm start is faster than cold start
 # ---------------------------------------------------------------------------
 
+@pytest.mark.solve_timing
 @pytest.mark.xfail(
     strict=False,
     reason=(

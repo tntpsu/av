@@ -93,6 +93,7 @@ class TestActuatorFeasibility:
         r = _solve(s, e_lat=1.0, e_heading=0.1)
         assert r['feasible']
 
+    @pytest.mark.solve_timing
     def test_solve_time_under_budget(self):
         s = MPCSolver(_make_params())
         # Cold first solve includes OSQP setup; warm solves are faster

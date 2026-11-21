@@ -66,6 +66,10 @@ suite_counts() {
   line=$(sed -n 's/^suite_summary=//p' "$SUITE_SUMMARY" 2>/dev/null)
   [ -z "$line" ] && { echo "did not complete"; return; }
   printf '%s' "$line" | sed -E 's/ in [0-9.]+s.*//; s/, [0-9]+ warnings?//'
+  local timing
+  timing=$(sed -n 's/^timing_failed_ids=//p' "$SUITE_SUMMARY" 2>/dev/null | wc -w | tr -d ' ')
+  [ "${timing:-0}" -gt 0 ] && printf '; %s solve-timing failed' "$timing"
+  return 0
 }
 
 # Compose email subject. Tries three sources in order:
