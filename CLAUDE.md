@@ -258,6 +258,9 @@ not compare across its rebuild (dates in "Comparison boundaries" below).
 
 ### Perception
 
+- **Lookahead row:** `perception.lookahead_row_source: camera_model` (kill `config/exp_ab_lookahead_row_unity_reported.yaml`) — lane lines
+  measured at the camera-model row of the road point D ahead (`perception/lookahead_row.py`). Read lint `lookahead_row_vs_camera_model` and
+  `tools/analyze/lookahead_row_replay.py` before a width verdict. 3-lane frames use the single-line fallback (T-PERC-SINGLE-LINE-FALLBACK).
 - The segmentation CNN is the active path on EVERY frame (`perception/detection_method`, metadata
   `segmentation_enabled`; checkpoint `segnet_best.pt`, 2026-04-04; hood rows masked in code). The CV pipeline runs
   only with `--use-cv` or when the checkpoint is missing — read the field before attributing anything to "the CV
@@ -396,6 +399,7 @@ report-only. Definitions: `docs/agent/metrics.md` §7b.
 | 2026-11-18 | traffic actors drawn as typed cars (launcher default; arm `vehicle/traffic_vehicle_typed_visuals`) | camera-dependent numbers on traffic scenarios (Perception on ACC / L) |
 | 2026-11-18 19:00 | lane-change commit carried by both steering writers | commit-keyed timing on L scenarios (L3 follower trigger, GT selected-lane lag), awake L3 verdicts |
 | 2026-11-20 evening | gravity counted once at gain 1.0 + standstill hold | longitudinal numbers on grades (hill, G1, G2, corridors), G1 / G2 TTC, standstill throttle / brake duty |
+| 2026-11-21 evening | lane lines measured at the camera-model row | Perception layer and perceived width on graded / rolling tracks (corridors, hill, G1 / G2) |
 
 ### Reading a recording
 

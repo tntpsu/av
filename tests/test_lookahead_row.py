@@ -46,9 +46,10 @@ class TestTheCameraModel:
 
 
 class TestTheSwitch:
-    def test_the_base_keeps_unity_until_promoted(self):
-        pc = load_config(None)["perception"]
-        assert pc["lookahead_row_source"] == "unity_reported" and pc["vehicle_ride_height_m"] == pytest.approx(0.797)
+    def test_the_base_uses_the_camera_model_since_its_promotion(self):
+        pc = load_config(None)["perception"]                                              # PROMOTED 2026-11-21 (round 2)
+        assert pc["lookahead_row_source"] == "camera_model" and pc["vehicle_ride_height_m"] == pytest.approx(0.797)
+        assert yaml.safe_load(open("config/exp_ab_lookahead_row_unity_reported.yaml")) == {"perception": {"lookahead_row_source": "unity_reported"}}
 
     def test_the_arm_and_its_scenario_variants(self):
         assert yaml.safe_load(open("config/exp_ab_lookahead_row_camera_model.yaml")) == {"perception": {"lookahead_row_source": "camera_model"}}

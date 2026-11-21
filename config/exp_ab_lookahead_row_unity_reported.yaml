@@ -1,0 +1,3 @@
+# Kill-switch for T-PERC-LANE-WIDTH-ON-GRADE (promoted 2026-11-21): Unity's cameraLookaheadScreenY, the legacy row.
+perception:
+  lookahead_row_source: unity_reported

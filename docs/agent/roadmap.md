@@ -1,6 +1,6 @@
 # AV Stack — Outcome Roadmap
 
-**Last updated:** 2026-11-21 13:05 (O0: the solve-timing tests run alone — every O0 mechanism is in place, the 7-night count starts 2026-11-22). Previous: 2026-11-21 12:58 (outcome roadmap O0–O5 confirmed by the user; working O0 → O1).
+**Last updated:** 2026-11-21 15:44 (O1: lane-width-on-grade promoted; 2 of 4 stretches clean). Previous: 2026-11-21 13:05 (O0: the solve-timing tests run alone — every O0 mechanism is in place, the 7-night count starts 2026-11-22).
 
 The user owns the OUTCOMES, their ORDER and each one's DONE WHEN. Claude decomposes an outcome into tasks (`docs/agent/tasks.md`), works them
 autonomously, and reports at outcome boundaries. Every "done when" is written in gates the project already runs, so progress is checked
@@ -22,10 +22,10 @@ without asking. Read this file at the start of every session, before `tasks.md`.
 | # | Outcome | Done when | Status |
 |---|---|---|---|
 | **O0** | **Nightly results you can trust** | 7 consecutive nights: the test report is written; every REAL_BREAK also fails at normal CPU priority; the solve-timing tests run in their own pass | ACTIVE — all three mechanisms in place (2026-11-21 13:05): deadline out of simulated time, suite in the wrapper, timing tests alone (0 failures on last night's 8 files under nightly conditions, 2 / 2 reps). Now counting nights: 0 / 7, first 2026-11-22 |
-| **O1** | **I-79 at 12 m/s, clean** (no traffic) | The 4 hardest stretches by the converter's `rank` (steepest grade, tightest curve, curve on a grade, longest descent) each pass 3 runs per cadence regime: every layer ≥ 95, 0 e-stops, 0 lint FAIL, `grade_speed_hold` / `standstill_rollback` PASS, climb / descent speed 12.00 ± 0.15 m/s, and no open defect filed against a corridor run | ACTIVE. 2 sections pass (stage 1b). Open: T-ODOMETER-TELEPORT-GUARD-HITCH, T-PERC-ROLLING-TERRAIN-WIDTH |
+| **O1** | **I-79 at 12 m/s, clean** (no traffic) | The 4 hardest stretches by the converter's `rank` (steepest grade, tightest curve, curve on a grade, longest descent) each pass 3 runs per cadence regime: every layer ≥ 95, 0 e-stops, 0 lint FAIL, `grade_speed_hold` / `standstill_rollback` PASS, climb / descent speed 12.00 ± 0.15 m/s, and no open defect filed against a corridor run | ACTIVE. 2 of 4 stretches built and clean (km 37 Perception now 100.0 — T-PERC-LANE-WIDTH-ON-GRADE promoted 2026-11-21 15:44). Open: the odometer guard (armed, replay-certified), 2 more stretches, the full gate |
 | **O3** | **Start anywhere** — on a curve, on a grade, or rolling (user's #4) | A section that starts on an arc or a grade spawns cleanly with no lead-in (no impulse, lint clean); a run starting at 12 m/s passes the same gates as one from rest; the corridor sections pass O1 without the 60 m lead-in | Python half done (T-CAP-ROLLING-START); C# half open (T-UNITY-SPAWN-ON-ARC). Player builds work (last 2026-11-20 04:10) |
 | **O2** | **Traffic on the real road** | On corridor sections, both regimes: following, hard brake and uphill stop-and-go pass the ACC gates; pass / abort / return pass `lane_change_scenario_gate.py` | Proven on synthetic `highway_3lane` only |
-| **O5** | **Perception that holds on real roads** | Perception ≥ 95 on every track and scenario with no report-only exemption — the 3-lane L set, rolling terrain, arcs | Segmentation last trained 2026-04-04 on flat synthetic tracks. Open: T-PERC-MULTILANE-CV-FALLBACK (L set 77), T-PERC-ROLLING-TERRAIN-WIDTH, T-PERC-ARC-CENTRE-BIAS, T-PERC-PAIRING-FLAT-HILL |
+| **O5** | **Perception that holds on real roads** | Perception ≥ 95 on every track and scenario with no report-only exemption — the 3-lane L set, rolling terrain, arcs | Segmentation last trained 2026-04-04 on flat synthetic tracks. Open: T-PERC-SINGLE-LINE-FALLBACK (the 3-lane track sees one line on 100 % of frames — the L set's 77), T-PERC-MULTILANE-CV-FALLBACK, T-PERC-ROLLING-TERRAIN-WIDTH, T-PERC-ARC-CENTRE-BIAS, T-PERC-PAIRING-FLAT-HILL |
 | **O4** | **Routing: take an exit, merge** | The car reaches the exit lane before the gore in N / N runs in traffic, both regimes; an on-ramp merge passes the lane-change gate | Not started (corridor stages 4–5: lane count varying along the road, mandatory change for an exit) |
 
 **Why this order:** O1 before O3 — "clean before we roll to four" (user, 2026-11-20). O3 before O2 — traffic scenarios are cut from anywhere on
@@ -42,3 +42,4 @@ the corridor. O5 before O4 — exits and the 3–4-lane stretches near Pittsburg
 
 - 2026-11-21 — roadmap restated as outcomes O0–O5 and confirmed. Done before it: corridor stage 1 + 1b (two I-79 sections, both regimes),
   T-LONG-GRADE-HUNT promoted, T-TEST-WALL-CLOCK-DEADLINE, T-NIGHTLY-SUITE-IN-WRAPPER.
+- 2026-11-21 15:44 — O1: T-PERC-LANE-WIDTH-ON-GRADE promoted (km 37 Perception 95.1 → 100.0); T-PERC-SINGLE-LINE-FALLBACK filed under O5.

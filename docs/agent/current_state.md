@@ -1,6 +1,17 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-21 10:13 (nightly test verdicts were measuring the CPU: the controllers' wall-clock solve deadline discarded slow harness solves on contended / efficiency cores — the five-night REAL_BREAK and most of the 'xdist / BLAS' flakies; the suite now replaces it via control/solve_deadline.py, and the nightly WRAPPER runs pytest so the agent can no longer end the session before the report). Previous: 2026-11-20 23:17 (T-LONG-GRADE-HUNT PROMOTED: gravity counted once at the physical gain 1.0 + a standstill hold with signed speed — clean grade holding on I-79 / hill in 20 / 20 runs, G1 / G2 TTC up, 0 rollbacks, both regimes; kill config/exp_ab_grade_legacy.yaml).
+**Last updated:** 2026-11-21 15:44 (O1: lane-width-on-grade PROMOTED, odometer guard armed). Previous: 2026-11-21 10:13 (nightly test verdicts were measuring the CPU: the controllers' wall-clock solve deadline discarded slow harness solves on contended / efficiency cores — the five-night REAL_BREAK and most of the 'xdist / BLAS' flakies; the suite now replaces it via control/solve_deadline.py, and the nightly WRAPPER runs pytest so the agent can no longer end the session before the report).
+
+## 2026-11-21 15:44 — O1: the corridor's lane-width defect fixed and promoted; the odometer guard armed
+
+- **T-PERC-LANE-WIDTH-ON-GRADE PROMOTED** (`perception.lookahead_row_source: camera_model`, two-line evaluation): Unity's lookahead row was −1 on 44 %
+  of I-79 km 37's moving frames and grade-shifted on every climb; the camera-model row (Unity's FOV, camera height, the car's pitch to the road) takes
+  km 37 Perception 95.1 → 100.0 and width variance 0.673 → 0.000 m², G2's width error +0.63 → +0.04 m, in both regimes (54 + 4 runs, criteria written
+  before each round). Round 1 missed on L2 (77 → 57) because it also moved the single-line fallback, which the 3-lane track runs on 100 % of frames —
+  filed T-PERC-SINGLE-LINE-FALLBACK for O5. Kill `config/exp_ab_lookahead_row_unity_reported.yaml`.
+- **T-ODOMETER-TELEPORT-GUARD-HITCH armed** (`trajectory.map_odometer_teleport_bound: kinematic`): bit-identical to the legacy bound on all 60 A/B
+  recordings; recovers the 6.24 m hitch step.
+- **Nightly:** the first night of the wrapper-run suite is 2026-11-22 (O0 count 0 / 7).
 
 ## 2026-11-21 10:13 — The nightly's test verdicts were measuring the CPU; the wrapper now runs the suite
 

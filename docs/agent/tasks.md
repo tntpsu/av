@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-21 10:13 (nightly test verdicts were measuring the CPU: the controllers' wall-clock solve deadline discarded slow harness solves on contended / efficiency cores — the five-night REAL_BREAK and most of the 'xdist / BLAS' flakies; the suite now replaces it via control/solve_deadline.py, and the nightly WRAPPER runs pytest so the agent can no longer end the session before the report). Previous: 2026-11-20 23:17 (T-LONG-GRADE-HUNT PROMOTED: gravity counted once at the physical gain 1.0 + a standstill hold with signed speed — clean grade holding on I-79 / hill in 20 / 20 runs, G1 / G2 TTC up, 0 rollbacks, both regimes; kill config/exp_ab_grade_legacy.yaml).
+**Last updated:** 2026-11-21 15:44 (O1: the lane-width-on-grade fix PROMOTED — the corridor's rolling-terrain Perception 95.1 → 100.0; the single-line fallback filed for O5; the odometer guard armed). Previous: 2026-11-21 10:13 (nightly test verdicts were measuring the CPU: the controllers' wall-clock solve deadline discarded slow harness solves on contended / efficiency cores — the five-night REAL_BREAK and most of the 'xdist / BLAS' flakies; the suite now replaces it via control/solve_deadline.py, and the nightly WRAPPER runs pytest so the agent can no longer end the session before the report).
 
 ---
 
@@ -78,7 +78,7 @@ furniture — guardrails, median barrier, signs, gantries, (c) instanced vegetat
 Assets: CC0 packs (Poly Haven, Kenney, Quaternius) or the Asset Store; Blender (BlenderMCP) for custom pieces. Measure frame time against
 `docs/agent/performance.md` before and after.
 
-### T-PERC-ROLLING-TERRAIN-WIDTH — OPEN 2026-11-21 (perception): the perceived lane is too wide on rolling terrain, worst in sags
+### T-PERC-ROLLING-TERRAIN-WIDTH — FIXED 2026-11-21 15:44 by T-PERC-LANE-WIDTH-ON-GRADE (Unity's lookahead row −1 on 44 % of moving frames; km 37 Perception 95.1 → 100.0)
 
 *Measurement (`20261121_003723`, I-79 km 37.3–41.8, asleep; the same on all 6 section-2 runs):* perceived − GT lane width median +0.42 m on constant
 grade, +1.46 m in sags (d grade/ds > 0, 79 % of frames > 1 m), +0.10 m on crests; width variance about stretches 0.67 m² → Perception 95.0–95.2 (section
@@ -1026,7 +1026,7 @@ a WARN (fires on no current recording). Measured overall deltas are +0.65 (hairp
 `invariant_lint.py`, `analyze_drive_overall.py` and `test_philviz_invariant_lint.py`. The two `CLAUDE.md` rows (scoring switch, comparison boundary) and the
 `architecture.md` Appendix A.2 paragraph were committed with the `CLAUDE.md` trim on 2026-11-18.
 
-### T-PERC-LANE-WIDTH-ON-GRADE — the perceived lane WIDTH scales with road grade (2026-11-17 filed, DIAGNOSED; **2026-11-21 13:18 ARMED: `perception.lookahead_row_source: camera_model` — A/B criteria below, written before the runs**; owns O1's T-PERC-ROLLING-TERRAIN-WIDTH)
+### T-PERC-LANE-WIDTH-ON-GRADE — PROMOTED 2026-11-21 15:44 (round 2: `perception.lookahead_row_source: camera_model` on the two-line evaluation; kill `config/exp_ab_lookahead_row_unity_reported.yaml`) — the perceived lane width scaled with road grade; owns O1's T-PERC-ROLLING-TERRAIN-WIDTH
 
 **2026-11-21 13:18 — the corridor's rolling-terrain width is this defect (O1).** On I-79 km 37 (`20261121_003723`) Unity's `cameraLookaheadScreenY` is −1 on 39 % of
 frames (44 % of moving frames) and above the horizon on more; there the orchestrator's fallback row 480·(1 − 1.5 / D) = 360 sees the road 4.36 m away and
@@ -1060,6 +1060,10 @@ flipped (centre bias +3.13 → −1.85 m, line jitter p95 0.10 → 2.50 m). File
 row 350). Code-path identity: B2 ≡ B on every track with 0 % single-line frames (all but L2), so round 1's B runs stand there; on L2 B2 ≡ A. PROMOTE if
 fresh L2 B2 runs (2 per regime) meet criteria 3 and 4 against round 1's L2 A runs (Perception median ≥ A − 1.0, every other layer ≥ 95 and ≥ A − 1.0,
 lane-change gate no worse) and read `num_lanes_detected` = 1 on every frame.
+*Round 2 result (2026-11-21 15:44, 4 L2 runs 15:36–15:43, awake 0.050 / asleep 0.035): PASS — PROMOTED.* L2 B2 Perception 76.5–77.0 against A 77.0, every
+other layer ≥ 99.0, lane-change gate PASS (A: WARN), `num_lanes_detected` 1 on 100 % of frames. With round 1's two-line tracks (B2 ≡ B there) every
+criterion is met in both regimes. *Not tested:* a 3-lane road whose detector finds two lines (none exists today), grades > 5 %, a crest or sag
+sharper than I-79 km 37, night / weather, the far-field lines (only the lookahead row moved).
 
 *Measurement.* hill_highway `20261114_112622`: corr(perceived width, `vehicle/road_grade`) 0.976, corr(width, pitch) 0.98. hill_g2_stop_on_grade `20261116_171746`: 4.25 m
 perceived vs 3.60 GT while stopped on the 5 % grade (r = +0.99); centre offset −0.007 m, i.e. symmetric. *Mechanism (hypothesis, not verified):* the image → road projection
