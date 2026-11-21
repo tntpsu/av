@@ -163,6 +163,16 @@ class TestSteeringDirectionWithRealData:
                 # meaningless when both arrays are near-constant (e.g.
                 # straight track with well-centred vehicle).
                 MIN_STD = 0.01
+                # 2026-11-21: ref_x is a LOOKAHEAD offset — on curves it follows the road's curvature, not the car's error, so its variance alone never
+                # skipped a near-perfect tracker (I-79 corridor: at-car RMSE 3 mm, steering = curvature feed-forward, correlation −0.007 — no information
+                # about the sign; the sign lints pass). The quantity the controller corrects is the AT-CAR error (LATERAL_ERROR_SCORING_FRAME): with
+                # nothing to correct, there is nothing to test.
+                AT_CAR = 'ground_truth/selected_lane_cross_track_road_frame_at_car'
+                MIN_AT_CAR_STD_M = 0.02
+                if AT_CAR in f:
+                    e_car = np.asarray(f[AT_CAR][:], dtype=float); e_car = e_car[np.isfinite(e_car)]
+                    if len(e_car) and np.std(e_car) < MIN_AT_CAR_STD_M:
+                        pytest.skip(f"At-car lateral error std {np.std(e_car):.4f} m < {MIN_AT_CAR_STD_M} m — nothing to correct, the correlation carries no sign information")
                 if np.std(steerings) < MIN_STD or np.std(lateral_errors) < MIN_STD:
                     pytest.skip(
                         f"Insufficient signal variance for correlation test "

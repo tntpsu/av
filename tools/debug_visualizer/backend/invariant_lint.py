@@ -1459,7 +1459,16 @@ def map_odometer_offsets(f: h5py.File) -> Dict[str, Any]:
         lap = np.arange(m_) < (wraps[0] if len(wraps) else m_)
         ok = lap & (v[:m_] > 2.0) & (gs[:m_] >= 0.0) & np.isfinite(st[:m_])
         if ok.sum() >= 100:
-            d = st[:m_][ok] - gs[:m_][ok]
+            # Unity's station is the 3-D path length (TrackBuilder sums Vector3 steps); the map and the odometer are PLAN-VIEW (a YAML `length` is
+            # horizontal). Compare like with like: each GT increment × 1/√(1 + grade²) (2026-11-21 — on I-79's 3.5 % climb the raw difference reached
+            # −1.4 m over 4.4 km and WARNed every corridor run; flat tracks are unchanged, grade 0).
+            gs_cmp = gs[:m_].copy()
+            if "vehicle/road_grade" in f:
+                gr = np.asarray(f["vehicle/road_grade"][:m_], dtype=float)
+                if len(gr) == m_ and np.isfinite(gr).all() and np.abs(gr).max() > 0.0:
+                    dgs = np.diff(gs[:m_]); dgs = np.where(lap[1:] & (dgs > -10.0), dgs, 0.0)
+                    gs_cmp = gs[0] + np.concatenate([[0.0], np.cumsum(dgs / np.sqrt(1.0 + gr[1:] ** 2))])
+            d = st[:m_][ok] - gs_cmp[ok]
             # a nearest-vertex station is itself ± half a sample spacing from the truth: the bars widen by that much unless the ego arm is on
             ego_arm = GT_STATION_ARM_EGO in f and len(f[GT_STATION_ARM_EGO]) and float(np.median(f[GT_STATION_ARM_EGO][:])) >= 0.5
             out["direct"] = {"frames": int(ok.sum()), "median_m": round(float(np.median(d)), 2), "p99_abs_m": round(float(np.percentile(np.abs(d), 99)), 2),

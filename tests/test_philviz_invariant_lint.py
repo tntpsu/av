@@ -1240,3 +1240,31 @@ class TestPerceptionLinesVsGtLane:
 
     def test_registered(self):
         assert il.check_perception_lines_vs_gt_lane in il.CHECKS
+
+
+class TestMapOdometerPlanViewStation:
+    """2026-11-21: Unity's GT station is the 3-D path length, the stack's odometer and map are plan-view; the direct comparison converts the GT
+    increments by 1/√(1 + grade²) first. On I-79's 3.5 % climb the raw difference reached −1.4 m and WARNed every corridor run."""
+
+    @staticmethod
+    def _file(tmp_path, with_grade: bool):
+        n = 4001; g = 0.04
+        plan = np.arange(n) * 1.0                                         # odometer: 1 m of plan distance per frame
+        gt3d = plan * np.sqrt(1.0 + g * g)                                # Unity: the same road measured along the slope
+        p = tmp_path / ("g.h5" if with_grade else "nog.h5")
+        with h5py.File(p, "w") as f:
+            f["vehicle/unity_time"] = np.arange(n) * 0.083
+            f["vehicle/speed"] = np.full(n, 12.0)
+            f["control/velocity_profile_station_m"] = plan
+            f["control/curvature_map_abs"] = np.zeros(n)
+            f[il.GT_CURVATURE] = np.zeros(n)
+            f[il.GT_STATION] = gt3d
+            if with_grade:
+                f["vehicle/road_grade"] = np.full(n, g)
+        return p
+
+    def test_a_sloped_station_is_compared_in_plan_view(self, tmp_path):
+        with h5py.File(self._file(tmp_path, True), "r") as f:
+            assert abs(il.map_odometer_offsets(f)["direct"]["median_m"]) < 0.05
+        with h5py.File(self._file(tmp_path, False), "r") as f:          # no grade recorded: the raw 3-D difference (≈ −g²/2 · s)
+            assert il.map_odometer_offsets(f)["direct"]["median_m"] < -1.0

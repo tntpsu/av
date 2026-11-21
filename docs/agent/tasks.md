@@ -86,7 +86,7 @@ grade, +1.46 m in sags (d grade/ds > 0, 79 % of frames > 1 m), +0.10 m on crests
 image → ground projection's flat-road assumption (a sag tilts the road plane up ahead, which widens the far lines), the bridge at km 41.5, the CNN's
 training set (flat synthetic tracks only). Read before touching control: this is a camera-geometry / training item; no controller reads the width.
 
-### T-ODOMETER-TELEPORT-GUARD-HITCH — OPEN 2026-11-20 (map odometer; grows with speed): a Unity hitch at speed drops distance from the odometer
+### T-ODOMETER-TELEPORT-GUARD-HITCH — OPEN 2026-11-20 (map odometer; grows with speed): a Unity hitch at speed drops distance from the odometer — lint frame FIXED 2026-11-21 00:48, guard still OPEN
 
 *Measurement (`20261120_150214`, I-79 km 53, 12 m/s, awake):* odometer − GT station −7.42 m (median) vs −1.2 m on the other nine corridor runs; the run
 had 7 frame gaps > 0.2 s (max 0.52 s). `_update_track_odometer` integrates Δposition and SKIPS any step > 5 m as a teleport — at 12 m/s a 0.42 s hitch
@@ -99,6 +99,11 @@ Vector3 steps), the stack's map and odometer are PLAN-VIEW (a YAML `length` is h
 odometer matches the GT station within ±0.6 m over 4.4 km; in plan view it trails by 1.3–1.4 m — the `map_odometer_vs_gt` WARN (> 1 m) on every corridor
 run is that convention difference (Σ (√(1+g²) − 1)·ds), not an odometer error. Fix the lint to compare like with like (plan GT station, or slope-corrected
 odometer) before the guard, so its verdict on the guard fix is meaningful.
+*Lint frame FIXED 2026-11-21 00:48 (measurement only):* `map_odometer_offsets` compares the odometer with the GT station converted to plan view
+(each increment × 1/√(1 + grade²), recorded `vehicle/road_grade`); flat tracks unchanged. The 12 corridor runs of stage 1b go from WARN (−1.2 m) to
+PASS (median −0.00 / +0.01 m); the hitch run `20261120_150214` still FAILs at −6.11 m — the dropped 6.2 m step, now read at its true size. Test
+`tests/test_philviz_invariant_lint.py::TestMapOdometerPlanViewStation`. *Remaining:* the guard itself (a stack change — replay-validated above; land it
+outside a nightly, with a Unity check).
 
 ### T-PERC-PAIRING-FLAT-HILL — OPEN 2026-11-20 (perception): a 7.7 s lane-pairing error on hill_highway's flat section
 
