@@ -1849,5 +1849,40 @@
     "prevention": "Long deterministic steps live in the wrapper script, never in the prompt; the exit-2 subject carries the suite's own counts",
     "detection_method": "nightly log tail + email subject (exit 2), cross-checked against /tmp/nightly_pytest.log mtime",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-21",
+    "commit_summary": "7a44212 \u2014 lane lines measured at the camera-model lookahead row (T-PERC-LANE-WIDTH-ON-GRADE, promoted)",
+    "issue": "Unity's cameraLookaheadScreenY intersects the camera ray with a world-horizontal plane at carY-0.5: grade-shifted on every climb and -1 on 44 % of I-79 km 37's moving frames, where the orchestrator's fallback row saw the road 4.36 m away and scaled it as 6 m (width x1.37)",
+    "deduction_eliminated": "I-79 km 37 Perception 95.1 -> 100.0 (overall 99.44 -> 99.97); width variance 0.673 -> 0.000 m2; G2 width error +0.63 -> +0.04 m",
+    "tracks_affected": [
+      "i79_nb_km37_rolling",
+      "i79_nb_km53_climb",
+      "hill_highway",
+      "hill_g1_grade_following",
+      "hill_g2_stop_on_grade"
+    ],
+    "root_cause": "A sensor-geometry quantity (the image row of a road point D ahead) taken from a simulator helper with a flat-world assumption instead of the camera's own model",
+    "process_stage": "design",
+    "process_sub": "design/proxy-approximation",
+    "prevention": "Compute camera geometry from the camera model (FOV, height, pitch relative to the road); lint the simulator's helper against it (lookahead_row_vs_camera_model); replay recorded polynomials offline before Unity",
+    "detection_method": "corridor stage-1b Perception margin -> frame-level split by Unity row validity -> offline replay of the recorded lane polynomials",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-21",
+    "commit_summary": "61c99e9 \u2014 the map odometer's teleport bound from the step's kinematics (T-ODOMETER-TELEPORT-GUARD-HITCH, promoted)",
+    "issue": "The map odometer skipped every position step > 5 m as a teleport, so a 0.52 s Unity hitch at 12 m/s (6.2 m) dropped distance from the station every map lookup indexes (odometer - GT -7.4 m)",
+    "deduction_eliminated": "none in the score (no hitch in today's runs); lint map_odometer_vs_gt FAIL on hitch runs; grows with speed",
+    "tracks_affected": [
+      "i79_nb_km53_climb",
+      "all map-indexed tracks"
+    ],
+    "root_cause": "A constant threshold standing in for a kinematic bound (what the car can have driven since the last update)",
+    "process_stage": "design",
+    "process_sub": "design/proxy-approximation",
+    "prevention": "Physics-first bounds: derive a plausibility limit from v*dt, not a constant; replay the integrator from recorded inputs",
+    "detection_method": "lint map_odometer_vs_gt FAIL on one corridor run, then an offline replay from recorded positions",
+    "detection_delay_iterations": 0
   }
 ]

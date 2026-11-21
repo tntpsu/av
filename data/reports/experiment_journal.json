@@ -2274,5 +2274,49 @@
     "superseded_by": null,
     "resolved_by": "9720edc",
     "commit": "9720edc"
+  },
+  {
+    "date": "2026-11-21",
+    "target_metric": "Perception layer / perceived lane-width variance",
+    "target_track": "i79_nb_km37_rolling (+ hill, G2, flat tracks, L2)",
+    "fix_level": "CODE_PATCH",
+    "iterations_spent": 1,
+    "superseded_by": "e5e3c0a",
+    "resolved_by": null,
+    "approach": "Round 1: measure the lane lines at the camera-model row (Unity FOV, camera height, pitch relative to the road) on BOTH the two-line evaluation and the single-line fallback",
+    "hypothesis": "Unity's cameraLookaheadScreenY (world-horizontal ground at carY-0.5) is -1 on 44 % of rolling-terrain frames and grade-shifted elsewhere; the offline replay of the recorded lane polynomials predicts width variance 0.673 -> 0.002",
+    "outcome": "REGRESSION",
+    "outcome_status": "SUPERSEDED",
+    "metric_before": 77.0,
+    "metric_after": 57.1,
+    "root_cause_of_failure": "proxy_approximation",
+    "root_cause_detail": "Two-line tracks met every criterion (km37 Perception 95.1 -> 100.0). L2 Perception 77 -> 57: the 3-lane track runs the single-line fallback on 100 % of frames, which synthesizes the second line at 7.0 m; moving its row (added by analogy, no measured defect) put the detected line in its true place and flipped the heuristic's side guess.",
+    "files_changed": [
+      "perception/lookahead_row.py",
+      "av_stack/orchestrator.py",
+      "config/av_stack_config.yaml",
+      "tools/debug_visualizer/backend/invariant_lint.py"
+    ]
+  },
+  {
+    "date": "2026-11-21",
+    "target_metric": "Perception layer / perceived lane-width variance",
+    "target_track": "i79_nb_km37_rolling (+ hill, G2, flat tracks, L2)",
+    "fix_level": "CODE_PATCH",
+    "iterations_spent": 1,
+    "superseded_by": null,
+    "resolved_by": "7a44212",
+    "approach": "Round 2: the camera-model row on the two-line evaluation only; the single-line fallback keeps row 350 (filed T-PERC-SINGLE-LINE-FALLBACK)",
+    "hypothesis": "Two-line tracks never run the single-line path (0 %) and L2 never runs the two-line path (100 % single-line): B2 equals round-1 B on every two-line track and arm A on L2",
+    "outcome": "IMPROVEMENT",
+    "outcome_status": "RESOLVED",
+    "metric_before": 95.1,
+    "metric_after": 100.0,
+    "root_cause_of_failure": null,
+    "root_cause_detail": "PROMOTED 7a44212: km37 Perception 95.1 -> 100.0, width variance 0.673 -> 0.000 m2 (both regimes); G2 width error +0.63 -> +0.04 m; L2 Perception 76.5-77.0 vs 77.0.",
+    "files_changed": [
+      "av_stack/orchestrator.py",
+      "config/av_stack_config.yaml"
+    ]
   }
 ]
