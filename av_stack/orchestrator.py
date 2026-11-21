@@ -2284,11 +2284,20 @@ class AVStack:
         if self._reference_entry_track_total_length_m is None:
             return self._track_odometer_m
         pos = self._extract_position(vehicle_state_dict)
+        try:
+            _odo_t = float(vehicle_state_dict.get('unityTime', vehicle_state_dict.get('unity_time')))
+        except (TypeError, ValueError):
+            _odo_t = None
         if self._track_odometer_last_pos is not None:
             self._map_odometer_update_count += 1
             delta_car = float(np.linalg.norm(pos - self._track_odometer_last_pos))
             delta = delta_car
-            if 0.0 < delta_car < 5.0:  # guard against teleports
+            _last_t = getattr(self, '_track_odometer_last_time', None)
+            _cfg_t = ((self.config or {}).get('trajectory', {}) or {}) if isinstance(getattr(self, 'config', None), dict) else {}
+            _bound = map_odometer_teleport_bound_m(vehicle_state_dict.get('speed', 0.0),
+                                                   (_odo_t - _last_t) if (_odo_t is not None and _last_t is not None) else None,
+                                                   _cfg_t.get('map_odometer_teleport_bound', 'fixed_5m'))
+            if 0.0 < delta_car < _bound:  # guard against teleports
                 # T-MAP-ODOMETER-LEADS-GT (2026-11-13): |Δposition| is the CAR's path length, but every map station (horizon, FF, profile, hand-off, lead κ̄) is
                 # the CENTRELINE's arc length. A car e metres right of the centreline on an arc of curvature κ (+left) travels (R + e)/R = (1 + κ·e) per
                 # centreline metre — the Frenet denominator the LMPC's own model carries. At e = +1.8 m (the right lane) hill's two left R100 arcs put the
@@ -2318,9 +2327,10 @@ class AVStack:
                 total = float(self._reference_entry_track_total_length_m)
                 if total > 0.0 and self._track_loop:
                     self._track_odometer_m = self._track_odometer_m % total
-            elif delta >= 5.0:
+            elif delta >= _bound:
                 self._map_odometer_teleport_skip_count += 1
         self._track_odometer_last_pos = pos
+        self._track_odometer_last_time = _odo_t
         return self._track_odometer_m
 
     def _map_curvature_at_distance(self, distance_m: float) -> float:
@@ -13791,6 +13801,26 @@ def _pad_lane_table(values, n: int = 4, fill: float = -1.0) -> np.ndarray:
     except (TypeError, ValueError):
         pass
     return out
+
+
+MAP_ODOMETER_TELEPORT_FIXED_M = 5.0
+MAP_ODOMETER_TELEPORT_CAP_M = 50.0
+
+
+def map_odometer_teleport_bound_m(speed_mps, dt_s, mode: str = "fixed_5m") -> float:
+    """The longest position step the map odometer accepts as driving; a longer one is a teleport (reset, editor jump) and is skipped.
+    `fixed_5m` (legacy) drops a Unity hitch at speed: 0.52 s at 12 m/s is a 6.2 m step (T-ODOMETER-TELEPORT-GUARD-HITCH, odometer − GT −7.4 m).
+    `kinematic`: what the car can have driven since the last update, max(5 m, 1.5·|v|·dt + 1 m), capped at 50 m — identical to the legacy bound
+    on every frame shorter than (5 − 1) / (1.5·v) (0.22 s at 12 m/s)."""
+    if str(mode) != "kinematic":
+        return MAP_ODOMETER_TELEPORT_FIXED_M
+    try:
+        v, dt = abs(float(speed_mps)), float(dt_s)
+    except (TypeError, ValueError):
+        return MAP_ODOMETER_TELEPORT_FIXED_M
+    if not (math.isfinite(v) and math.isfinite(dt)) or dt <= 0.0:
+        return MAP_ODOMETER_TELEPORT_FIXED_M
+    return min(MAP_ODOMETER_TELEPORT_CAP_M, max(MAP_ODOMETER_TELEPORT_FIXED_M, 1.5 * v * dt + 1.0))
 
 
 def signed_longitudinal_speed(vehicle_state_dict: dict) -> Optional[float]:
