@@ -1,7 +1,8 @@
 #!/bin/bash
-# Nightly test-fix wrapper. Invoked by launchd at 3am local time.
-# Sets up env, pulls main, runs `claude -p` against tools/nightly/PROMPT.md
-# under a hard 30-min timeout, logs to ~/av_runtime/logs/nightly/<date>.log,
+# Nightly test-fix wrapper. Invoked by launchd at 2am local time.
+# Sets up env, pulls main, runs the test suite itself (tools/nightly/run_suite.sh),
+# then runs `claude -p` against tools/nightly/PROMPT.md to classify the finished
+# logs under a hard 60-min timeout, logs to ~/av_runtime/logs/nightly/<date>.log,
 # and emails a completion summary on every exit (success or failure).
 
 set -uo pipefail
@@ -19,7 +20,8 @@ RUNTIME=/Users/philtullai/av_runtime
 LOG_DIR="$RUNTIME/logs/nightly"
 DATE=$(date +%Y-%m-%d)
 LOG="$LOG_DIR/$DATE.log"
-CLAUDE_TIMEOUT=3600  # 60 min hard ceiling — accommodates 2x pytest (~11 min each) + analysis
+CLAUDE_TIMEOUT=3600  # 60 min hard ceiling for the agent; the suite runs before it, in run_suite.sh
+SUITE_SUMMARY=/tmp/nightly_pytest_summary.txt
 
 mkdir -p "$LOG_DIR"
 
@@ -58,6 +60,14 @@ check_run_did_work() {
   fi
 }
 
+# "17 failed, 5241 passed, 20 skipped" from run_suite.sh's summary — the suite's own result, even when the agent wrote no report.
+suite_counts() {
+  local line
+  line=$(sed -n 's/^suite_summary=//p' "$SUITE_SUMMARY" 2>/dev/null)
+  [ -z "$line" ] && { echo "did not complete"; return; }
+  printf '%s' "$line" | sed -E 's/ in [0-9.]+s.*//; s/, [0-9]+ warnings?//'
+}
+
 # Compose email subject. Tries three sources in order:
 #   1. Parse data/reports/nightly_test_report.txt (the agent's structured
 #      report — most reliable, doesn't depend on the agent printing the
@@ -68,7 +78,7 @@ compose_subject() {
   local exit_code=$1
   case "$exit_code" in
     3) echo "av nightly $DATE: NOT LOGGED IN — run 'claude auth login' on the Mac mini"; return ;;
-    2) echo "av nightly $DATE: NO WORK DONE — exit 0 but the report was not written"; return ;;
+    2) echo "av nightly $DATE: NO WORK DONE — the report was not written; suite: $(suite_counts)"; return ;;
   esac
   local report="$REPO/data/reports/nightly_test_report.txt"
   # Only trust a report written tonight — a stale one would mask a no-work night.
@@ -171,6 +181,12 @@ run_job() {
   echo "--- auth check (claude auth status) — before any Unity or claude -p ---"
   if auth_ok; then
     REPORT_MTIME_BEFORE=$(report_mtime)
+    echo
+    echo "--- pytest (tools/nightly/run_suite.sh) — the wrapper runs the suite; the agent reads the finished logs ---"
+    HEARTBEAT="$REPO/data/reports/nightly_status.txt"
+    echo "step0_started $DATE $(date -Iseconds)" > "$HEARTBEAT"
+    HEARTBEAT="$HEARTBEAT" tools/nightly/run_suite.sh /tmp
+    cat "$SUITE_SUMMARY" 2>/dev/null || echo "run_suite.sh wrote no summary"
     echo
     run_job
     check_run_did_work

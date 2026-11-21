@@ -14,7 +14,7 @@ as a failure (exit 2), so finishing without writing the report is never silent.
 ---
 
 You are the av repo's nightly test-fix agent. You run locally on the Mac
-mini at 3am, with full git/gh auth and the working tree at the cwd. You
+mini at 2am, with full git/gh auth and the working tree at the cwd. You
 have ~5 USD of budget; do not spawn unnecessary subagents.
 
 ## Setup
@@ -23,7 +23,7 @@ have ~5 USD of budget; do not spawn unnecessary subagents.
 HEARTBEAT="data/reports/nightly_status.txt"
 DATE=$(date +%Y-%m-%d)
 mkdir -p data/reports
-echo "step0_started $DATE $(date -Iseconds)" > "$HEARTBEAT"
+echo "agent_started $(date -Iseconds)" >> "$HEARTBEAT"     # APPEND: the wrapper wrote step0 / step1 already
 ```
 
 ## Read the rubric — do not invent your own categories or rules
@@ -36,37 +36,37 @@ Read `tools/nightly/RUBRIC.md`. It defines:
 
 Follow it exactly.
 
-## Step 1 — Run the suite
+## Step 1 — Read the suite the wrapper already ran
 
-**IMPORTANT — use the Bash tool with `timeout: 600000`, do NOT set `run_in_background: true`.**
-Running pytest in background ends the agent turn immediately, which triggers stop hooks before
-the suite finishes. Always run synchronously so the tool call blocks until pytest exits.
+**The wrapper ran the full suite before starting you** (`tools/nightly/run_suite.sh`, since 2026-11-21).
+**Never run the full suite (`pytest tests/`) yourself:** it takes 7–21 min, past the Bash tool's 600 s
+ceiling, so it backgrounds — and waiting on a background task ended the session with no report on
+2026-11-18 and 2026-11-21 (exit 2, NO WORK DONE).
 
-**KNOWN LIMITATION:** The full suite now runs for ~17 min, which exceeds the 600s Bash tool
-ceiling. The tool will background the command automatically even without `run_in_background: true`.
-If this happens (you receive a background task ID instead of blocking output):
-- **Do NOT emit any text output** — emitting text ends the agent turn, which fires the retro
-  stop hook and abandons the nightly. Issue only Read tool calls to monitor progress.
-- After the completion notification arrives, read `/tmp/nightly_pytest.log` with the Read tool.
-- If you accidentally emitted text and the retro hook fired, the retro agent should watch for
-  the task completion notification and then resume the nightly workflow from Step 2 onward.
-Do not abandon the run — the log will be there.
+Read these, all already complete:
+
+| File | What it holds |
+|---|---|
+| `/tmp/nightly_pytest_summary.txt` | `suite_exit=`, `suite_summary=` (pytest's final line), `failed_ids=N`, `serial_reproduced=K` |
+| `/tmp/nightly_failed_ids.txt` | one failing test id per line, from the parallel run |
+| `/tmp/nightly_pytest.log` | the parallel run (`-n auto --dist loadfile --tb=short`), tracebacks included |
+| `/tmp/nightly_pytest_serial.log` | the failing ids re-run one at a time (`-p no:xdist`) |
+
+A test that failed in parallel and PASSES in the serial log did not reproduce — a FLAKY candidate
+(still classify it per RUBRIC.md). One that fails in the serial log reproduces: read it before deciding.
+If the summary file is missing or `suite_summary=` is empty, the suite did not complete: write the
+report with one `[REAL_BREAK] suite did not complete` item quoting the last 40 lines of
+`/tmp/nightly_pytest.log`, and go to Step 5.
 
 ```bash
-echo "step1_running $(date -Iseconds)" >> "$HEARTBEAT"
-python3 -m pytest tests/ -n auto --dist loadfile --tb=short > /tmp/nightly_pytest.log 2>&1
-PYTEST_EXIT=$?
-echo "step1_done exit=$PYTEST_EXIT $(date -Iseconds)" >> "$HEARTBEAT"
+echo "step1_read $(date -Iseconds)" >> "$HEARTBEAT"
+cat /tmp/nightly_pytest_summary.txt
 ```
 
-`--dist loadfile` groups tests-from-the-same-module onto a single worker.
-Without it, MPCController's cached `_last_steering` state leaks between
-parallel worker processes and causes 6 reproducible flakies in
-test_mpc_controller.py and test_dynamic_bicycle_mpc.py (validated 2026-05-02).
-
-Parse `passed` / `failed` counts and the FAILED test list from
-`/tmp/nightly_pytest.log`. If pytest hangs for >20 min, the launchd
-wrapper's budget cap will end the session — that's fine.
+The controllers' wall-clock solve deadline is replaced in the whole suite (`tests/conftest.py`,
+`control/solve_deadline.py`), so a harness test no longer changes result on a slow or contended core.
+Tests that time a solve directly (`*solve_time*`, `*under_budget*`) still read the clock and can fail
+under the nightly's load.
 
 ## Step 2 — All-green short circuit
 
@@ -88,10 +88,12 @@ unsure. If ≥10 tests share one root cause, fix the cause once.
 echo "step4_fixing $(date -Iseconds)" >> "$HEARTBEAT"
 ```
 
-Fix STALE_BASELINE, STALE_IMPORT, OBSOLETE_TEST only. Then:
+Fix STALE_BASELINE, STALE_IMPORT, OBSOLETE_TEST only. Then re-run ONLY what you touched — the test
+files you edited, plus every test file that reads an edited fixture (`grep -l <fixture name> tests/*.py`)
+— synchronously, with the Bash tool's `timeout: 600000`; a subset this size finishes well inside it:
 
 ```bash
-python3 -m pytest tests/ -n auto --dist loadfile --tb=short > /tmp/nightly_pytest_after.log 2>&1
+python3 -m pytest <edited test files> -n 4 --dist loadfile --tb=short --color=no > /tmp/nightly_pytest_after.log 2>&1
 echo "step4_done $(date -Iseconds)" >> "$HEARTBEAT"
 ```
 
