@@ -60,6 +60,11 @@ both; (c) the initial piece layout was sensitive to the straight-class radius (n
 The committed section 1 is the morning build (shape max 4.28 m); it is regenerated with the final converter AFTER the T-LONG-GRADE-HUNT A/B,
 which drives it, finishes.
 
+**Stage 1b — both sections on the promoted stack (criteria written 23:24, before the runs):** `i79_nb_km53_climb` (regenerated with the final
+converter, 8b4d003) and `i79_nb_km37_rolling`, 3 runs each per regime on production at 9720edc+. PASS if, in BOTH regimes, every run: every layer ≥ 95,
+0 e-stops, 0 lint FAIL, `grade_speed_hold` PASS, `standstill_rollback` PASS, climb / descent median speed within 12.00 ± 0.15 m/s (lane-pairing
+events reported, judged as before).
+
 **Scenery (a later phase, design rule fixed now):** a DECORATION layer — never geometry the stack reads, never in the GT path. Generated from the same data
 (terrain from the DEM around the road; OSM land use → forest / fields / buildings scatter), placed by a Unity script at load (no hand placement), behind an arm
 recorded per run (it changes camera frames → a Perception comparison boundary, and frame time → cadence). Priority: (a) terrain + cut slopes, (b) roadside
