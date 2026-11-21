@@ -1819,5 +1819,35 @@
     "prevention": "State the frame of both sides of every comparison (verify-metric-frame instance); judge a correlation test only where the signal it tests has variance",
     "detection_method": "lint WARN on every corridor run, then a 3-D replay of the odometer from recorded positions matched the GT station within \u00b10.6 m",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-21",
+    "commit_summary": "bbcce1c \u2014 the controllers' wall-clock solve deadline is replaced in the test suite (control/solve_deadline.py, tests/conftest.py)",
+    "issue": "The LMPC discarded solves slower than 8 ms and held its last command (NMPC: counted a failure). Harness solves on contended (xdist) or efficiency (launchd Background) cores crossed 8 ms, so test results depended on CPU speed: a five-night false REAL_BREAK (test_kappa_step_entry[0.01-9.9], 0.786 vs bar 0.75 only at Background priority) and most of the months-old 'xdist / BLAS' flaky family ('steering 0.0 instead of negative' = held initial command).",
+    "deduction_eliminated": "none in the score; nightly-condition failures on the 8 affected files 7/6 -> 2/2 (solve-timing tests only); live stack unchanged (solves 0.3-0.5 ms, 0 frames > 8 ms)",
+    "tracks_affected": [
+      "test suite (nightly)"
+    ],
+    "root_cause": "A simulation harness ran a controller whose decision reads the wall clock; the mechanism was misattributed to BLAS contention for months and a deterministic-on-E-core failure was read as a code regression",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "A harness never lets a controller decision read the wall clock (one seam, replaced suite-wide); reproduce priority-dependent failures with taskpolicy -b before classifying; CLAUDE.md Fragile Areas rule",
+    "detection_method": "rerun at normal vs background QoS (taskpolicy -b), then lift the budget -> both priorities agree bit-exactly; 2-rep A/B of the 8 files with/without the deadline",
+    "detection_delay_iterations": 5
+  },
+  {
+    "date": "2026-11-21",
+    "commit_summary": "5a09421 \u2014 the nightly wrapper runs the test suite (tools/nightly/run_suite.sh); the agent reads finished logs",
+    "issue": "The nightly agent backgrounded the 7-21 min suite (past the Bash tool's 600 s ceiling), emitted a 'waiting' message, and claude -p exited before writing the report: NO WORK DONE on 11-18 and 11-21 although the suite finished.",
+    "deduction_eliminated": "none in the score; removes the NO-WORK-DONE failure mode (2 of the last 4 nights)",
+    "tracks_affected": [
+      "nightly test job"
+    ],
+    "root_cause": "A step longer than the agent's tool ceiling was placed inside the agent, guarded only by a prompt instruction not to end the turn",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Long deterministic steps live in the wrapper script, never in the prompt; the exit-2 subject carries the suite's own counts",
+    "detection_method": "nightly log tail + email subject (exit 2), cross-checked against /tmp/nightly_pytest.log mtime",
+    "detection_delay_iterations": 1
   }
 ]
