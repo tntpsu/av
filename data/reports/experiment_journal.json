@@ -2211,7 +2211,7 @@
     "fix_level": "CODE_PATCH",
     "hypothesis": "Gravity is counted twice (planner reference + controller feed-forward); with one term the climb holds on throttle alone and the descent on the brake alone (harness: brake 0 % on +2\u2026+5 %, throttle 0 % on \u22123.5\u2026\u22125 %).",
     "outcome": "NO_IMPROVEMENT",
-    "outcome_status": "OPEN",
+    "outcome_status": "SUPERSEDED",
     "metric_before": 28.0,
     "metric_after": 0.0,
     "root_cause_of_failure": "model_plant_mismatch",
@@ -2226,7 +2226,7 @@
       "tools/debug_visualizer/backend/invariant_lint.py",
       "tests/test_grade_speed_hold.py"
     ],
-    "superseded_by": null,
+    "superseded_by": "9720edc",
     "resolved_by": null,
     "commit": "5b3564a"
   },
@@ -2238,7 +2238,7 @@
     "fix_level": "CONFIG",
     "hypothesis": "With gravity counted once at its physical magnitude every grade is held on one actuator (harness: climbs on throttle, descents on brake at +/-3.5 and +/-5 %; G2 TTC 2.46 -> 2.60).",
     "outcome": "NO_IMPROVEMENT",
-    "outcome_status": "OPEN",
+    "outcome_status": "SUPERSEDED",
     "metric_before": 18.0,
     "metric_after": 0.0,
     "root_cause_of_failure": "load_bearing_term_removed",
@@ -2248,8 +2248,31 @@
       "config/exp_ab_grade_physical.yaml",
       "config/exp_ab_grade_physical_acc_hill_highway.yaml"
     ],
-    "superseded_by": null,
+    "superseded_by": "9720edc",
     "resolved_by": null,
     "commit": "59b9187"
+  },
+  {
+    "date": "2026-11-20",
+    "target_metric": "T-LONG-GRADE-HUNT round 3 \u2014 grade speed hold + standstill (grade_speed_hold, standstill_rollback, TTC)",
+    "target_track": "i79_nb_km53_climb, hill_highway, hill_g1, hill_g2, highway_h5_stop_go",
+    "approach": "config/exp_ab_grade_physical_hold.yaml: gravity once at gain 1.0 + standstill hold with signed speed; 5 + 5 per track per regime, both regimes (100 runs), preregistered",
+    "fix_level": "CODE_PATCH",
+    "hypothesis": "With gravity once at its physical magnitude every grade holds on one actuator, and a real standstill hold removes the rollback the old gain's bias had masked.",
+    "outcome": "IMPROVEMENT",
+    "outcome_status": "RESOLVED",
+    "metric_before": 18.0,
+    "metric_after": 0.0,
+    "root_cause_of_failure": null,
+    "root_cause_detail": "All five criteria in both regimes: grade_speed_hold PASS 20/20 (base WARN 20/20), I-79 12.00 / 12.00 m/s, G1 TTC +0.9 s, G2 +0.15 s, H5 equal, 0 rollbacks, every layer >= 95. PROMOTED (9720edc); kill config/exp_ab_grade_legacy.yaml.",
+    "iterations_spent": 3,
+    "files_changed": [
+      "config/av_stack_config.yaml",
+      "control/pid_controller.py",
+      "av_stack/orchestrator.py"
+    ],
+    "superseded_by": null,
+    "resolved_by": "9720edc",
+    "commit": "9720edc"
   }
 ]

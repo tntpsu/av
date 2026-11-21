@@ -1766,5 +1766,39 @@
     "prevention": "Load inputs from the path the run was launched with; a missing map should fail loudly, not run map-less. Test pinned: every existing track/scenario resolves the same file by path and by name; the corridor resolves only by path; the full constructor builds the corridor map (tests/test_osm_corridor_to_track.py::TestTheMapIsTheLaunchedFile)",
     "detection_method": "lint_recording_invariants.py (map_odometer_vs_gt FAIL) on the first corridor recording, then the odometer vs GT-station trace",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-20",
+    "commit_summary": "9720edc \u2014 gravity counted once (grade_reference_offset_enabled false) at the physical gain (grade_ff_gain 1.8 -> 1.0)",
+    "issue": "On grades the free-road speed loop counted gravity twice \u2014 the speed planner added 9.81\u00b7sin \u03b8\u00b71.8 to its kinematic acceleration reference and the controller added it again as throttle feed-forward \u2014 and 1.8 itself was a stale calibration (Unity hold frames: physical 1.02). Result: throttle <-> brake hunting at ~0.9 Hz, braking on 28 % of I-79 climb frames, every score 100.",
+    "deduction_eliminated": "none in the score (the defect was invisible to it); lint grade_speed_hold WARN 20/20 -> PASS 20/20; I-79 climb / descent speed 12.30 / 11.79 -> 12.00 / 12.00; G1 TTC +0.9 s, G2 +0.15 s",
+    "tracks_affected": [
+      "i79_nb_km53_climb",
+      "hill_highway",
+      "hill_g1_grade_following",
+      "hill_g2_stop_on_grade"
+    ],
+    "root_cause": "A load term (gravity) injected into a kinematic reference that the inner accel loop tracks, plus a gain calibrated on a pre-11-04 plant and never re-identified after the plant changed",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Re-identify every plant-calibrated gain after a Unity plant change (CLAUDE.md rule) \u2014 identify it from the loop's own correction on hold frames; never put a load into a kinematic reference; lint grade_speed_hold",
+    "detection_method": "first real-road run (I-79 corridor) + manual trace of the longitudinal chain; the harness reproduced Unity's split exactly",
+    "detection_delay_iterations": 2
+  },
+  {
+    "date": "2026-11-20",
+    "commit_summary": "1f21385 / 9720edc \u2014 standstill hold + signed longitudinal speed (standstill_hold_enabled)",
+    "issue": "G2 rolled 9.7\u201310.0 m back down its 5 % grade on 3 of 50 runs: Unity holds a stopped car only while a brake is commanded at <= 0.3 m/s, the standstill loop hunted throttle <-> brake around zero, and vehicle/speed is |v| so the stack read the roll as forward motion; composite 100.",
+    "deduction_eliminated": "none in the score; lint standstill_rollback FAIL on the rollback runs; round 3: 0.00 m backward travel on every G2 / H5 run",
+    "tracks_affected": [
+      "hill_g2_stop_on_grade",
+      "highway_h5_stop_go"
+    ],
+    "root_cause": "No standstill hold (the brake was optional at standstill) and no signed speed; the harness plant assumed Unity never rolls back, so no test could see it",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "A harness plant must model the simulator's real standstill (PointMassPlant(unity_brake_hold=True)); lint standstill_rollback from position + rotation; never trust an unsigned speed for direction",
+    "detection_method": "lint map_odometer_vs_gt FAIL on a G2 run (11-19), then the position trace; recurred and was attributed in the grade A/B round 2",
+    "detection_delay_iterations": 1
   }
 ]
