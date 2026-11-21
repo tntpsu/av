@@ -7244,8 +7244,7 @@ class AVStack:
                     reference_lookahead = planner.lookahead_distance if hasattr(planner, 'lookahead_distance') else 8.0
                     
                     # Evaluate single lane line at lookahead
-                    _row_model = self._camera_model_lookahead_row(geo, reference_lookahead, image_height)
-                    y_image_at_lookahead = int(_row_model) if _row_model is not None else 350  # 350: legacy; the road there is ~4.8 m away
+                    y_image_at_lookahead = 350  # Within detected range
                     single_lane_coeffs = valid_coeffs[0]  # Use first valid coefficient
                     single_x_image = np.polyval(single_lane_coeffs, y_image_at_lookahead)
                     

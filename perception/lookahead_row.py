@@ -4,7 +4,8 @@ Unity's `cameraLookaheadScreenY` intersects the camera ray with a WORLD-HORIZONT
 it picks a row whose road is 5.15–6.92 m away and the orchestrator scales it as 6 m (hill_highway width +0.64 m), and on rolling terrain it
 returns −1 on 39 % of frames, where the orchestrator's fallback row 480·(1 − 1.5/D) sees the road 4.4 m away (I-79 km 37: width +1.46 m).
 A camera rigid to a car that sits on the road sees a road point D ahead atan(h / D) below the road plane, plus the car's own pitch relative to
-that plane. Offline, on the recorded lane polynomials, this row takes the I-79 width variance 0.673 → 0.002 m² and hill_highway's bias
+that plane. Used by the TWO-line evaluation only: the single-line fallback (row 350, the other line synthesized at 7.0 m) runs on
+every 3-lane frame and is its own defect (T-PERC-SINGLE-LINE-FALLBACK). Offline, on the recorded lane polynomials, this row takes the I-79 width variance 0.673 → 0.002 m² and hill_highway's bias
 +0.64 → +0.07 m, and leaves the flat tracks' spread unchanged."""
 from __future__ import annotations
 

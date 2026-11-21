@@ -1049,6 +1049,17 @@ regime. PROMOTE only if, in BOTH regimes:
    per track × regime the B median of every layer ≥ A median − 1.0 and B median at-car RMSE ≤ A + 0.01 m; 0 e-stops, 0 lint FAIL.
 4. L2: `lane_change_scenario_gate.py` verdict on B no worse than on A. G2: B ACC composite ≥ A − 1, TTC ≥ A − 0.1 s.
 Any miss → not promoted; diagnose before a new round.
+*Round 1 result (2026-11-21 15:32, 54 runs 13:33–15:24, awake 0.050 / asleep 0.035): NOT PROMOTED — criterion 3 missed on L2 only.* Criteria 1, 2, 4 met in both
+regimes: km 37 Perception 95.1 → 100.0, width variance 0.673 → 0.000 m²; km 53 100.0; G2 width error +0.63 → +0.044 m, hill +0.075 → +0.034; lint PASS on
+every B run; RMSE, e-stops, lint FAIL unchanged; L2 gate WARN = WARN; G2 TTC 2.44 / 2.46 → 2.48 / 2.47 s. **Miss:** L2 Perception 77 → 57 (report-only
+layer, but criterion 3 compares it). *Mechanism:* `perception/num_lanes_detected` is 1 on 100 % of L2 frames in both arms and 0 % on every other
+track — the 3-lane track runs ONLY the single-line fallback (the other line synthesized at a hard-coded 7.0 m), which round 1 had also moved to the
+model row by analogy, without a measured defect. The detected line moved to its true place (+1.49 m vs GT +1.8) and the heuristic's side guess
+flipped (centre bias +3.13 → −1.85 m, line jitter p95 0.10 → 2.50 m). Filed **T-PERC-SINGLE-LINE-FALLBACK** (O5).
+**Round 2 criteria (written 2026-11-21 15:32, before its runs):** B2 = the camera-model row on the TWO-line evaluation only (the single-line fallback back to
+row 350). Code-path identity: B2 ≡ B on every track with 0 % single-line frames (all but L2), so round 1's B runs stand there; on L2 B2 ≡ A. PROMOTE if
+fresh L2 B2 runs (2 per regime) meet criteria 3 and 4 against round 1's L2 A runs (Perception median ≥ A − 1.0, every other layer ≥ 95 and ≥ A − 1.0,
+lane-change gate no worse) and read `num_lanes_detected` = 1 on every frame.
 
 *Measurement.* hill_highway `20261114_112622`: corr(perceived width, `vehicle/road_grade`) 0.976, corr(width, pitch) 0.98. hill_g2_stop_on_grade `20261116_171746`: 4.25 m
 perceived vs 3.60 GT while stopped on the 5 % grade (r = +0.99); centre offset −0.007 m, i.e. symmetric. *Mechanism (hypothesis, not verified):* the image → road projection
@@ -1081,6 +1092,14 @@ parallel to the road is cy + fy·h / D, with h the camera's height above the roa
 form; on flat it moves the row 1.2 px. Either way: lint the reported row against this model in `invariant_lint.py`, and A/B ≥ 5 on hill_highway + a flat track.
 *Not tested:* a grade CHANGE (crest / sag — the bins above require pitch = atan(grade)); the single-line fallback's hard-coded row 350 (orchestrator ~7160); whether the arc
 accuracy bias on hairpin (width 4.0 vs 3.60) shares a cause — nothing here says it does.
+
+### T-PERC-SINGLE-LINE-FALLBACK — OPEN 2026-11-21 15:32 (perception, O5): on the 3-lane track perception runs ONLY the single-line fallback, which synthesizes the other line at 7.0 m
+
+`perception/num_lanes_detected` is 1 on 100 % of `highway_3lane` L2 frames (and 0 % on every single- and two-lane track): the segmentation finds one line,
+and the orchestrator's single-line fallback (~7230) evaluates it at a hard-coded row 350 (the road there is ~4.8 m away) scaled as the planner's
+lookahead, guesses its side from the image centre, and places the other line `standard_lane_width = 7.0` m away. This is the mechanism under the
+L-set Perception 77 (T-PERC-MULTILANE-CV-FALLBACK). Correcting the row alone (round 1 of T-PERC-LANE-WIDTH-ON-GRADE) put the detected line at its true
+place and made the side guess flip during changes (Perception 77 → 57) — the fix is two real lines from the detector (retrain), not the row.
 
 ### T-PERC-ARC-CENTRE-BIAS — on hairpin arcs the perceived centre sits 0.26–0.35 m outside GT, width 4.0 vs 3.60 m (2026-11-16, FILED — unscored, unexplained)
 Visible since 11-17 as `perception_centre_bias_m` / `perception_centre_rms_error_m` (hairpin whole-run bias −0.039 m, RMS 0.202 m; every other single-lane recording RMS ≤ 0.12).
