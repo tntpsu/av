@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Autonomous vehicle pipeline running inside a **Unity 2021.3 LTS** simulation.
+Autonomous vehicle pipeline running inside a **Unity 6.4** (6000.4.1f1, URP 17.4) simulation.
 Handles perception, trajectory planning, and vehicle control for lane-keeping.
 Research/development system — not production safety-critical.
 
@@ -617,7 +617,7 @@ Each rule below cost at least one multi-day wrong turn; the incident behind it i
 
 | Layer | Tools |
 |---|---|
-| Simulation | Unity 2021.3 LTS (C#) |
+| Simulation | Unity 6.4 (C#) |
 | Core stack | Python 3 |
 | ML / Vision | PyTorch ≥ 2.0, OpenCV ≥ 4.8, scikit-learn |
 | API bridge | FastAPI + uvicorn (async) |
