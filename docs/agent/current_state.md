@@ -1,6 +1,18 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-21 15:44 (O1: lane-width-on-grade PROMOTED, odometer guard armed). Previous: 2026-11-21 10:13 (nightly test verdicts were measuring the CPU: the controllers' wall-clock solve deadline discarded slow harness solves on contended / efficiency cores — the five-night REAL_BREAK and most of the 'xdist / BLAS' flakies; the suite now replaces it via control/solve_deadline.py, and the nightly WRAPPER runs pytest so the agent can no longer end the session before the report).
+**Last updated:** 2026-11-21 20:30 (O1 gate: 24 / 24 runs pass every measured criterion; lint track lookup fixed; one scorer item open). Previous: 2026-11-21 15:44 (O1: lane-width-on-grade PROMOTED, odometer guard armed).
+
+## 2026-11-21 20:30 — O1 gate: 24 / 24 runs pass every measured criterion; one scorer item open
+
+- **The gate** (criteria written 16:04, before the runs; four hardest 2-lane I-79 stretches × awake / asleep × 3): overall 99.95–99.98, lowest
+  layer 99.8 (Trajectory), 0 e-stops, lint 0 FAIL / 0 WARN, the four named checks PASS per run, climb / descent median 11.97–12.01 m/s, at-car
+  RMSE 1.6–4.6 mm. Numbers and the not-tested list: tasks.md, T-CAP-REAL-CORRIDOR-I79.
+- **A lint that could not see the corridor — fixed** (T-LINT-TRACK-LOOKUP-BY-NAME): `track_end_reach` SKIPped on every corridor recording because
+  its track-file lookup never searched `tracks/corridors/`; now PASS 24 / 24. Second instance of "an input addressed by name" after ec7863b.
+- **Open against O1's last clause:** analyze §3 prints `GROWING` on 3 of 24 runs at 0 points — a position-locked millimetre envelope and a
+  ρ ≥ 0.70 test with no amplitude floor (T-METRIC-OSC-GROWTH-AMPLITUDE, filed 2026-11-19; corridor instance added). Until it lands, a `GROWING`
+  line on a corridor run is not evidence of anything.
+- **Odometer guard:** `map_odometer_vs_gt` PASS 24 / 24, but no run had a step > 5 m — Unity has confirmed "no harm", not the kinematic branch.
 
 ## 2026-11-21 15:44 — O1: the corridor's lane-width defect fixed and promoted; the odometer guard armed
 

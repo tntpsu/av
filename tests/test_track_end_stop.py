@@ -74,8 +74,8 @@ def test_the_loop_flag_does_not_close_a_path() -> None:
 
 def test_closure_matches_the_station_replay_twin_on_every_track_and_scenario() -> None:
     from tools.gt_station_replay import replay_for_track
-    paths = sorted((REPO / "tracks").glob("*.yml")) + sorted((REPO / "tracks" / "scenarios").glob("*.yml"))
-    assert len(paths) > 20
+    paths = sorted((REPO / "tracks").rglob("*.yml"))                      # base tracks, scenarios, corridors and any directory added later
+    assert len(paths) > 30 and any(p.parent.name == "corridors" for p in paths)
     for p in paths:
         c = track_path_closure(yaml.safe_load(open(p))); rep = replay_for_track(p)
         assert c is not None and c.closed == rep.closed and c.path_length_m == pytest.approx(rep.total), p.name
@@ -246,6 +246,25 @@ def test_lint_unwraps_the_station_of_a_recording_without_the_raw_odometer(tmp_pa
 def test_lint_without_the_lookahead_distance_judges_only_the_at_car_fields(tmp_path: Path) -> None:
     r = _check(_recording(tmp_path / "e.h5", "s_loop", 449.0, lookahead=None))
     assert r["severity"] == "PASS" and "not recorded" in r["detail"]
+
+
+def test_every_track_file_is_found_by_its_name() -> None:
+    """The lint finds a recording's track by `track_id`. The lookup read `tracks/` and `tracks/scenarios/` only, so the check SKIPPED on every I-79 corridor
+    recording (`tracks/corridors/`) — the 24 runs of the 2026-11-21 O1 gate reported 0 lint FAIL without it. A SKIP for a missing input reads as not applicable."""
+    from tools.gt_station_replay import track_yaml_for
+    paths = sorted((REPO / "tracks").rglob("*.yml"))
+    assert len({p.stem for p in paths}) == len(paths), "two track files share a name: a recording's track_id no longer says which one it drove"
+    for p in paths:
+        assert track_yaml_for(p.stem) == p, p
+    assert track_yaml_for(None) is None and track_yaml_for("") is None and track_yaml_for("synthetic_two_direction") is None
+
+
+def test_lint_judges_a_corridor_recording(tmp_path: Path) -> None:
+    corridor = sorted((REPO / "tracks" / "corridors").glob("*.yml"))[0]
+    total = track_path_closure(yaml.safe_load(open(corridor))).path_length_m
+    r = _check(_recording(tmp_path / "h.h5", corridor.stem, total - 10.0, mode="geometry", reason="track_end_open_path"))
+    assert r["severity"] == "PASS" and r["value"]["path_length_m"] == pytest.approx(total), r
+    assert _check(_recording(tmp_path / "i.h5", corridor.stem, total + 0.5))["severity"] == "FAIL"
 
 
 def test_lint_skips_a_closed_path_and_an_unknown_track(tmp_path: Path) -> None:

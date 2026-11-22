@@ -98,9 +98,10 @@ def _load_track_curve_windows(track_name: str) -> dict:
     safe_name = re.sub(r"[^a-zA-Z0-9_\\-]", "", str(track_name or "").strip())
     if not safe_name:
         raise ValueError("Track name is required")
-    track_path = REPO_ROOT / "tracks" / f"{safe_name}.yml"
-    if not track_path.exists():
-        raise FileNotFoundError(f"Track YAML not found: {track_path}")
+    from gt_station_replay import track_yaml_for
+    track_path = track_yaml_for(safe_name)                 # tracks/ and every directory under it (scenarios, corridors)
+    if track_path is None:
+        raise FileNotFoundError(f"Track YAML not found: {safe_name}.yml under {REPO_ROOT / 'tracks'}")
 
     with open(track_path, "r") as f:
         cfg = yaml.safe_load(f) or {}

@@ -122,7 +122,9 @@ def _high_pass(x: np.ndarray, n: int = 9) -> np.ndarray:
 
 
 def track_yaml_for(track_id: Optional[str]) -> Optional[Path]:
-    for p in (REPO / "tracks" / f"{track_id}.yml", REPO / "tracks" / "scenarios" / f"{track_id}.yml"):
+    root = REPO / "tracks"
+    for d in [root] + sorted(x for x in root.iterdir() if x.is_dir()):      # scenarios/, corridors/ and whatever directory comes next
+        p = d / f"{track_id}.yml"
         if track_id and p.is_file():
             return p
     return None

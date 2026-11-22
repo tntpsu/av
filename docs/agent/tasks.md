@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-21 15:44 (O1: the lane-width-on-grade fix PROMOTED — the corridor's rolling-terrain Perception 95.1 → 100.0; the single-line fallback filed for O5; the odometer guard armed). Previous: 2026-11-21 10:13 (nightly test verdicts were measuring the CPU: the controllers' wall-clock solve deadline discarded slow harness solves on contended / efficiency cores — the five-night REAL_BREAK and most of the 'xdist / BLAS' flakies; the suite now replaces it via control/solve_deadline.py, and the nightly WRAPPER runs pytest so the agent can no longer end the session before the report).
+**Last updated:** 2026-11-21 20:30 (O1 gate: all 24 runs pass every measured criterion in both regimes; the second look fixed a lint that could not see the corridor — T-LINT-TRACK-LOOKUP-BY-NAME — and classified 3 `GROWING` flags as the open scorer item T-METRIC-OSC-GROWTH-AMPLITUDE). Previous: 2026-11-21 15:44 (O1: the lane-width-on-grade fix PROMOTED — the corridor's rolling-terrain Perception 95.1 → 100.0; the single-line fallback filed for O5; the odometer guard armed).
 
 ---
 
@@ -78,6 +78,34 @@ BOTH regimes, EVERY run has: every layer ≥ 95; 0 e-stops; 0 lint FAIL; `grade_
 `map_odometer_vs_gt` PASS (the last is the odometer guard's Unity confirmation); median speed on sustained climb and descent 12.00 ± 0.15 m/s; and any
 new defect the runs expose is filed and fixed before O1 is called done.
 
+*Result (2026-11-21 20:30; 24 runs 16:04–18:44 at a7274f2, n = 3 per stretch per regime as preregistered; regime read from each recording — awake
+median dt 0.0500 × 12, asleep 0.0353–0.0354 × 12): every measured criterion PASSES on every run.*
+
+| Stretch | Overall (awake / asleep) | Lowest layer | At-car RMSE | Climb / descent median |
+|---|---|---|---|---|
+| km 3 steep curve | 99.95–99.96 / 99.96 | 99.8 / 99.8 | 3.5–4.6 / 3.3–3.6 mm | — / 11.97, 11.97 |
+| km 37 rolling | 99.95–99.96 / 99.96 | 99.8 / 99.8 | 3.5–4.2 / 3.1–3.2 mm | 12.00, 12.00 / 11.99, 12.00 |
+| km 53 climb | 99.96 / 99.97 | 99.8 / 99.9 | 3.1–3.3 / 2.4–2.7 mm | 12.00, 12.00 / 12.00, 12.00–12.01 |
+| km 180 descent | 99.97–99.98 / 99.98 | 99.9 / 99.9 | 1.6–2.4 / 1.6–1.8 mm | — / 12.00, 12.00 |
+
+The lowest layer is Trajectory (99.8–99.9); the other seven read 100.0 on all 24. 0 e-stops; lint 0 FAIL and 0 WARN; `grade_speed_hold`,
+`standstill_rollback`, `lookahead_row_vs_camera_model` and `map_odometer_vs_gt` PASS on 24 / 24 (read per run — a SKIP was not accepted).
+**Second look, done because a first clean gate is when a blind spot is cheapest to find:**
+1. *Run completeness — fine.* Every run ended on the geometry stop (`track_end_open_path`, 382.0–382.5 s), none on the wall clock.
+2. *A lint that could not see the corridor — FIXED (T-LINT-TRACK-LOOKUP-BY-NAME below).* `track_end_reach` SKIPped on all 24: its track-file lookup
+   never searched `tracks/corridors/`. After the fix it PASSES 24 / 24 (reached 4550.1–4551.9 of 4561.0–4561.9 m, lookahead margin 3.57–5.74 m,
+   0 frames past the end).
+3. *Hitches — the known host phenomenon, absorbed.* 4 of 12 asleep runs (0 awake) carry `[RECORDER_TIME_GAP]` gaps of 0.207–0.403 s; note under
+   T-ODOMETER-TELEPORT-GUARD-HITCH.
+4. *Three `GROWING` oscillation flags — the detector, not the car (T-METRIC-OSC-GROWTH-AMPLITUDE, corridor instance filed there).* 0 points on
+   every run; Control 100.0 on all 24.
+
+*Not tested by this gate:* lateral feedback is GT cross-track (`at_car_gt_legacy`), as on every track; no traffic (O2); 12 m/s only; every stretch
+spawns on a 60 m level lead-in (O3); four stretches of one corridor, 2-lane only; the lateral arc lints (`lmpc_command_interface`,
+`lmpc_heading_source`, `lmpc_writer_reference_gap`, `curvature_sign_vs_steering`, `steer_gain_by_speed`) SKIP — these gentle arcs have no
+constant-κ frames to judge; no run had a step > 5 m, so the odometer guard's kinematic branch was not exercised in Unity; the awake runs had no
+hitch at all; the corridor stretches are not in the nightly sweep, so nothing keeps O1 true after today.
+
 **Scenery (a later phase, design rule fixed now):** a DECORATION layer — never geometry the stack reads, never in the GT path. Generated from the same data
 (terrain from the DEM around the road; OSM land use → forest / fields / buildings scatter), placed by a Unity script at load (no hand placement), behind an arm
 recorded per run (it changes camera frames → a Perception comparison boundary, and frame time → cadence). Priority: (a) terrain + cut slopes, (b) roadside
@@ -146,6 +174,32 @@ of 2026-11-21 are bit-identical. Integrator test `tests/test_map_odometer_telepo
 12 m/s). *Unity confirmation, written before it runs:* the O1 gate runs on the promoted base — lint `map_odometer_vs_gt` PASS on every run; a FAIL
 attributable to the odometer → kill-switch and reopen. *Not tested:* a hitch longer than 2.8 s at 12 m/s (the 50 m cap), a real teleport shorter than
 the bound.
+*O1 gate, 2026-11-21 (24 runs on the promoted base):* `map_odometer_vs_gt` PASS on 24 / 24. 4 of 12 asleep runs (0 of 12 awake) had
+`[RECORDER_TIME_GAP]` gaps of 0.207–0.403 s; the largest position step was 4.77 m — under the legacy 5 m, so both bounds treated every step alike
+and at-car |error| stayed ≤ 0.013 m after each gap. **The Unity confirmation is therefore of "no harm", not of the fix:** the branch where the
+kinematic bound differs from the legacy one (a step > 5 m, i.e. a hitch > 0.42 s at 12 m/s) has still only been exercised by replay and by
+`tests/test_map_odometer_teleport_bound.py`.
+
+### T-LINT-TRACK-LOOKUP-BY-NAME — DONE 2026-11-21 20:30 (tooling; found by the O1 gate's second look): the lint's track-file lookup never searched `tracks/corridors/`
+
+*Measurement:* lint `track_end_reach` read SKIP ("no track file") on all 24 O1 runs and on every corridor recording before them. On an open path
+that check is the one that says whether the run ended before the lookahead GT was extrapolated — the corridor is the longest open path in the repo.
+*Mechanism:* `tools/gt_station_replay.track_yaml_for` resolved a recording's `track_id` by name in `tracks/` and `tracks/scenarios/` only. The same
+class as ec7863b (the orchestrator's map, 2026-11-20): an input addressed by NAME in a fixed list of directories instead of wherever the track
+lives. A SKIP for a missing input reads exactly like "not applicable", so nothing flagged it.
+*Fix:* `track_yaml_for` searches `tracks/` and every directory under it (35 files, 35 unique stems — a name still identifies one file); PhilViz's
+`/api/track/<name>/curve-windows` uses the same resolver (it 404'd on every scenario and corridor track). Tests
+`tests/test_track_end_stop.py::test_every_track_file_is_found_by_its_name`, `::test_lint_judges_a_corridor_recording`, and the closure-twin test
+now walks `tracks/**` and asserts it saw a corridor file. *Verified:* `track_end_reach` PASS on 24 / 24 O1 recordings; 160 tests green
+(`test_track_end_stop`, `test_philviz_invariant_lint`, `test_gt_station_projection`).
+*Siblings found and NOT changed (each is report-only today; listed so the next directory does not rediscover them):*
+- `tools/drive_summary_core._load_track_curve_windows` (line 2798) — `tracks/` then `tracks/corridors/`, never `tracks/scenarios/`: the per-curve
+  PP-era diagnostics are silently absent on all 21 scenarios. In the scorer hash; change it with the next scorer edit and `/revalidate --golden`.
+- `control/pid_controller.py` ~4678 — `tracks/<name>.yml` only; dead in production (`curve_phase_use_distance_track: false`).
+- `tools/analyze/suite_history._family` — a corridor track falls in family "other"; matters the day the corridor joins the nightly.
+- PhilViz `/api/tracks/list` (`server.py` ~4615) — lists base tracks and scenarios, not corridors.
+*Rule:* a check that cannot find its input must say so as a WARN on a recording whose `track_id` is set — SKIP is for "the question does not apply".
+Not done here (it changes every lint that takes a track file; one item, with its own tests).
 
 ### T-PERC-PAIRING-FLAT-HILL — OPEN 2026-11-20 (perception): a 7.7 s lane-pairing error on hill_highway's flat section
 
@@ -389,6 +443,22 @@ named defect asks for them; take the snapshot after the derivation.
 the one real divergence of the block (`20261119_180657`, R500 at 18 m/s, rms 0.014 → 0.361 m over 40–52 s, ending in an e-stop) reads ρ +0.33, "stable", with
 "Oscillation Amplitude Runaway: NO". *Fix direction:* an amplitude floor in metres, a ratio test (last / first window), and a stretch that ends in an e-stop
 read as runaway. Re-score the goldens after.
+*Corridor instance (O1 gate, 2026-11-21 — 3 of 24 runs print `GROWING`, 0 points each):* the flag is a threshold coin-flip on a position-locked,
+millimetre envelope, in both display regimes.
+- *km 180 descent, one "stationary" stretch 9–325 s (315 windows):* ρ on the six runs — awake 0.690 / 0.669 / 0.698, asleep 0.706 (flag) / 0.680 /
+  0.705 (flag). Envelope mean 0.34–0.39 mm, largest single window 2.5–5.6 mm, slope < 0.005 mm/s. The envelope by 40 s block is the same in every
+  run (0.00, 0.08, 0.15, 0.33, ~0.22, ~0.25, ~0.28, ~0.8 mm); pairwise correlation of envelope(t) across the six runs 0.70–0.94.
+- *km 37 rolling, last stretch 349–382 s (32 windows, +3.57 % grade):* all six runs go 0.6–1.1 mm → 1.8–2.1 mm, slope +0.037 to +0.053 mm/s in
+  BOTH regimes; ρ awake 0.535 / 0.466 / 0.523, asleep 0.679 / 0.580 / 0.703 (flag); pairwise correlation 0.74–0.97. Slope is 20× under the 1 mm/s
+  benign threshold.
+- *Why it is not a loop mode:* a self-excited oscillation differs between runs and between cadence regimes in onset, phase and slope; this one
+  repeats with ROAD POSITION in all six. *Refuted on the way:* float32 resolution of world positions 4 km from the origin (0.24 mm spacing) — the
+  cross-track field's smallest non-zero step is 0.1–1.7 µm.
+- *Second cause, corridor-specific:* the stationarity tolerance (`OSCILLATION_STATIONARY_DKAPPA` 0.001 1/m) is wider than the whole corridor's
+  curvature range (|κ| 0 → 1.6e-4 → 6e-4 → 0 → 9e-4 inside the km 180 stretch), so one 316 s "constant-κ" stretch spans several arcs and the
+  trend test ranks road geometry; the car also spawns at exactly zero error on the lead-in, which biases ρ positive. Largest windows sit at
+  stations 3840 m (κ 9.1e-4), 3684 m, 3132–3144 m and 1859–1883 m; corr(mean envelope, |dκ/dt|) +0.53.
+- *Not identified:* what in the road makes km 37's envelope double in its last 33 s (1 → 2 mm; not chased at this size).
 
 ### T-TRAFFIC-DENSE-FOLLOWERS — DONE 2026-11-16 (L3d: two reactive followers in the target lane; attribution of a road user's braking; one Unity fix)
 **Scenario:** `tracks/scenarios/highway_3lane_l3d_two_reactive_followers.yml` = L3c translated +40 m (ego 50, F1 51, lead 160) + F2 (`reaction: idm`, desired 12 m/s → IDM
