@@ -91,6 +91,8 @@ from scoring_registry import (
     OSCILLATION_STATIONARY_DKAPPA,
     OSCILLATION_GROWTH_MIN_WINDOWS,
     OSCILLATION_GROWTH_MONOTONE_RHO_MIN,
+    OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M,
+    OSCILLATION_GROWTH_END_RATIO_MIN,
     PERCEPTION_BLIND_RATE_GATE,
     PERCEPTION_BLIND_PENALTY_MAX,
     is_emergency_acc_state,
@@ -5725,6 +5727,7 @@ def oscillation_envelope_growth(
     settle_s: float = OSCILLATION_STATIONARY_SETTLE_S, accel_thr: float = OSCILLATION_STATIONARY_ACCEL_MPS2,
     dkappa: float = OSCILLATION_STATIONARY_DKAPPA, min_windows: int = OSCILLATION_GROWTH_MIN_WINDOWS,
     rho_min: float = OSCILLATION_GROWTH_MONOTONE_RHO_MIN,
+    amplitude_floor_m: Optional[float] = None, end_ratio_min: Optional[float] = None,
 ) -> Dict:
     """The Control layer's oscillation-growth quantities (T-METRIC-OSC-GROWTH-END-WINDOW, 2026-11-09).
 
@@ -5742,6 +5745,11 @@ def oscillation_envelope_growth(
     positive slope is GROWING; the scored slope is the pooled fixed-effects fit over the growing stretches (each
     stretch's time and envelope centred). Launch ramps, arc-entry/exit transients and bursts that recover never
     contribute; a limit cycle growing on a constant-radius arc does.
+    Since 2026-11-21 the verdict also reads the envelope's SIZE: a monotone stretch counts only when its last window is
+    >= OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M, and (OFF in the registry — it reads the window grid's last window, which can
+    end up to 1 s before the stretch does) a scorable stretch whose last window is its maximum, >= the floor and
+    >= OSCILLATION_GROWTH_END_RATIO_MIN × the median of its earlier windows is DIVERGING — scored on the slope of its last
+    ``min_windows`` windows (the larger of that and the pooled slope). Both at 0.0 = the 2026-11-09 rule.
 
     mode "legacy_straight": the 2026-04 metric, bit-for-bit — control/mpc_e_lat on MPC frames (the lookahead
     quantity), straight-only windows by curvature_map_abs < 0.003, one regression across every straight of the run,
@@ -5761,6 +5769,9 @@ def oscillation_envelope_growth(
         "oscillation_stationary_windows_count": 0,
         "oscillation_stretches": [],
         "oscillation_growth_measurable": False,
+        "oscillation_growth_amplitude_floor_m": 0.0,    # the size rule belongs to the stationary mode; set there
+        "oscillation_growth_end_ratio_min": 0.0,
+        "oscillation_diverging": False,
         "oscillation_amplitude_runaway": False,
         "oscillation_curve_suppressed": False,
         "oscillation_curve_fraction": _oscillation_curve_fraction(gt_path_curvature, n_frames),
@@ -5831,6 +5842,11 @@ def oscillation_envelope_growth(
         return out
 
     # ── stationary operating point ──────────────────────────────────────────────────────────────────────────────
+    # 2026-11-21 (T-METRIC-OSC-GROWTH-AMPLITUDE): the rank test reads a trend, never its size or its last window. Both constants at 0.0 = the
+    # 2026-11-09 rule exactly. Read at call time (the kill-switches, and a test, flip the module globals).
+    floor = float(OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M if amplitude_floor_m is None else amplitude_floor_m)
+    ratio_min = float(OSCILLATION_GROWTH_END_RATIO_MIN if end_ratio_min is None else end_ratio_min)
+    out["oscillation_growth_amplitude_floor_m"] = floor; out["oscillation_growth_end_ratio_min"] = ratio_min
     finite_mask = np.isfinite(e_raw) & np.isfinite(t_arr)
     kap = np.asarray(kappa[:n], dtype=float) if kappa is not None else np.zeros(n)
     spd = np.asarray(speed[:n], dtype=float) if speed is not None else None
@@ -5903,7 +5919,7 @@ def oscillation_envelope_growth(
         else:
             groups.append(cur); cur = [i]
     groups.append(cur)
-    xs, ys, stretches = [], [], []
+    xs, ys, stretches, diverging_slopes = [], [], [], []
     for g in groups:
         gi = np.asarray(g); tt = c_arr[gi]; rr = env_arr[gi]
         scorable = len(g) >= min_windows
@@ -5912,7 +5928,12 @@ def oscillation_envelope_growth(
         if len(g) >= 3:
             r = spearmanr(tt, rr).correlation
             rho = float(r) if np.isfinite(r) else 0.0
-        growing = bool(scorable and sl > 0.0 and rho >= rho_min)
+        monotone = bool(scorable and sl > 0.0 and rho >= rho_min)                 # the rank verdict, whatever the size
+        tail = float(rr[-1]); body = float(np.median(rr[:-1])) if len(g) >= 2 else tail
+        sustained = bool(monotone and (floor <= 0.0 or tail >= floor))
+        diverging = bool(ratio_min > 0.0 and floor > 0.0 and scorable and tail >= floor and tail >= float(np.max(rr)) and tail >= ratio_min * body)
+        tail_slope = float(np.polyfit(tt[-min_windows:], rr[-min_windows:], 1)[0]) if scorable else 0.0
+        growing = bool(sustained or diverging)
         stretches.append({
             "t0_s": safe_float(tt[0] - window_s * 0.5), "t1_s": safe_float(tt[-1] + window_s * 0.5),
             "frame_start": first_idx[g[0]], "frame_end": last_idx[g[-1]],
@@ -5922,13 +5943,22 @@ def oscillation_envelope_growth(
             "slope_mps": safe_float(sl), "rho": safe_float(rho),
             "zero_crossing_rate_hz": safe_float(np.mean(np.asarray(zc_rates)[gi])),
             "scorable": scorable, "growing": growing,
+            "monotone": monotone, "diverging": diverging,
+            "rms_max_m": safe_float(np.max(rr)), "rms_body_median_m": safe_float(body),
+            "end_ratio": safe_float(tail / body) if body > 1e-9 else None, "tail_slope_mps": safe_float(tail_slope),
         })
-        if growing:
+        if sustained:
             xs.extend((tt - tt.mean()).tolist()); ys.extend((rr - rr.mean()).tolist())
+        if diverging:
+            diverging_slopes.append(tail_slope)
     slope = float(np.polyfit(np.asarray(xs), np.asarray(ys), 1)[0]) if len(xs) >= 2 else 0.0
+    if diverging_slopes:
+        # A divergence is scored on its own last windows: pooled into the fixed-effects fit, 315 quiet windows of a corridor stretch outweigh it.
+        slope = max(slope, max(diverging_slopes))
     out.update({
         "oscillation_stretches": stretches,
         "oscillation_growth_measurable": any(st["scorable"] for st in stretches),
+        "oscillation_diverging": bool(diverging_slopes),
         "oscillation_rms_growth_slope_mps": safe_float(slope),
         "oscillation_amplitude_runaway": bool(out["oscillation_zero_crossing_rate_hz"] >= 0.2 and slope > 0.002),
     })
@@ -11940,6 +11970,9 @@ def analyze_recording_summary(
             "oscillation_stationary_kappa_sign": _osc["oscillation_stationary_kappa_sign"],
             "oscillation_stationary_windows_count": int(_osc["oscillation_stationary_windows_count"]),
             "oscillation_growth_measurable": bool(_osc["oscillation_growth_measurable"]),
+            "oscillation_growth_amplitude_floor_m": safe_float(_osc.get("oscillation_growth_amplitude_floor_m", 0.0)),
+            "oscillation_growth_end_ratio_min": safe_float(_osc.get("oscillation_growth_end_ratio_min", 0.0)),
+            "oscillation_diverging": bool(_osc.get("oscillation_diverging", False)),
             "oscillation_stretches": _osc["oscillation_stretches"],
         },
         "curve_intent_diagnostics": curve_intent_diag,

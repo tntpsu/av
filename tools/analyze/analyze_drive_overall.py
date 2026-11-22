@@ -1409,6 +1409,14 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
             f"{control_smoothness.get('oscillation_stationary_windows_count', 0)} windows, {len(_stretches)} stretches"
             f"{'' if control_smoothness.get('oscillation_growth_measurable') else ' — NOT MEASURABLE: no stretch of >= 5 windows'})"
         )
+        # 2026-11-21 (T-METRIC-OSC-GROWTH-AMPLITUDE): the verdict reads the envelope's size and its last window, not only its rank trend.
+        _osc_floor = float(control_smoothness.get('oscillation_growth_amplitude_floor_m') or 0.0)
+        _osc_ratio = float(control_smoothness.get('oscillation_growth_end_ratio_min') or 0.0)
+        if _osc_floor > 0.0:
+            print(
+                f"   Oscillation Growth size rule: GROWING needs a last window >= {_osc_floor*1000:.0f} mm"
+                + (f"; DIVERGING = last window the stretch's maximum and >= {_osc_ratio:.0f}x its earlier median" if _osc_ratio > 0.0 else "")
+            )
         # Which LMPC QP structure drove each stretch (T-LMPC-ARC-OSCILLATION-GROWTH-R100): recorded since 2026-11-09, reconstructed
         # from speed and the snapshot's speed gate before — the 11-08 hill growers were all kinematic-solver arcs.
         _disp = None
@@ -1436,6 +1444,17 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
                     _wrefs = None
         except Exception:
             _disp = None
+        def _stretch_verdict(_s, _floor):
+            if _s.get('diverging'):
+                _r = _s.get('end_ratio')
+                return f"DIVERGING (last window {'' if _r is None else f'{_r:.0f}x '}the earlier median; tail slope {(_s.get('tail_slope_mps') or 0.0)*1000:+.1f} mm/s)"
+            if _s['growing']:
+                return 'GROWING'
+            if not _s['scorable']:
+                return 'short'
+            if _s.get('monotone'):
+                return f"stable (rising, but ends at {_s['rms_end_m']*1000:.1f} mm < the {_floor*1000:.0f} mm floor)"
+            return 'stable'
         for _st in _stretches:
             _k = _st.get('kappa') or 0.0
             _v = _st.get('speed_mps')
@@ -1457,7 +1476,7 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
                 f"     {_st['t0_s']:5.1f}–{_st['t1_s']:5.1f} s  κ {_k:.4f}{'' if _k < 1e-4 else f' (R{1.0/_k:.0f})'}"
                 f"{'' if _v is None else f'  v {_v:4.1f} m/s'}  {_st['n_windows']:2d} win  "
                 f"rms {_st['rms_start_m']:.3f}→{_st['rms_end_m']:.3f} m  slope {_st['slope_mps']*1000:+.2f} mm/s  "
-                f"ρ {_st['rho']:+.2f}  {'GROWING' if _st['growing'] else ('short' if not _st['scorable'] else 'stable')}{_solver}"
+                f"ρ {_st['rho']:+.2f}  {_stretch_verdict(_st, _osc_floor)}{_solver}"
             )
         if _disp is not None and _disp.get('enabled'):
             _gate = _disp['gate_mps']

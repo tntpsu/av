@@ -1,6 +1,6 @@
 # Metrics — What We Measure, Why, and What's Missing
 
-**Last updated:** 2026-11-17 09:00 (§3c Perception stability on the perception − GT residual; §3 history row; §1 Perception row.) Previous: 2026-08-15
+**Last updated:** 2026-11-21 21:33 (§3b oscillation growth: a GROWING stretch needs a last window ≥ 10 mm; §3 two history rows.) Previous: 2026-11-17 09:00 (§3c Perception stability on the perception − GT residual; §3 history row; §1 Perception row.)
 **Companion docs:** `docs/agent/performance.md` (cadence/latency), `docs/ODD.md` (operating envelope)
 
 This is the reasoning layer behind `tools/scoring_registry.py`. The registry
@@ -67,6 +67,8 @@ error is recognisable, not just the instances.
 | `oscillation_rms_growth_slope_mps` | One regression across every straight window of the run: the launch ramp, arc-exit transients and a later straight at a different speed all read as "growth" | mixed_radius −2.9 … −7.0 from 18 launch windows vs ONE window 35 s later; hill's deduction set by the end-of-run arc phase | Fixed 2026-11-09 |
 | `oscillation_rms_growth_slope_mps` | Straight-only windows (κ < 0.003) — blind to arcs, where the growing oscillations are | sweeping golden: 0.5 Hz, 0.08 → 0.47 m p2p over its κ 0.0033 arc, Control 100; hill 164254 R100 arc 0.08 → 0.19 m, Control 100 | Fixed 2026-11-09 |
 | Perception `lane_position_variance` / `lane_width_variance` | Whole-run `np.var` of the perceived lane centre in the VEHICLE frame at the 6 m lookahead — moves by ≈ ½·Ld²·κ with the road and the car's path | A perfect detector took −6.0 on hairpin_15 (GT lines: 0.545 m²); appeared only once the car followed the arcs | Fixed 2026-11-17 (`PERCEPTION_STABILITY_REFERENCE = "gt_residual"`, §3c) |
+| `oscillation_rms_growth_slope_mps` (stretch label) | The stretch test is a rank test (ρ ≥ 0.7) with no size condition | `GROWING` on envelopes ending at 2.1–7.4 mm: 3 of the 24 I-79 gate runs, hill_g2, hill_highway; −1.87 Control on a 5 mm stretch (Oct-07 hill_g1 v2) | Fixed 2026-11-21 (`OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M = 0.010`, §3b) |
+| `oscillation_rms_growth_slope_mps` | One diverging last window cannot move ρ over a long quiet stretch; the 1-s window grid, anchored at the run start, also leaves up to 1 s of a stretch's tail in no window | The six 18 m/s runs that left the road (2026-11-19) read "stable", deduction 0 | **Open** (T-METRIC-OSC-GROWTH-END-ANCHOR) |
 
 **The recurring pattern: a metric names a physical quantity but computes
 something else.** Before trusting any diagnostic, read the function that emits
@@ -83,8 +85,13 @@ stationary. `drive_summary_core.oscillation_envelope_growth()`:
   (the LMPC is scheduled on (κ, v) — different operating points are different loops and are never compared).
 - **Envelope:** RMS of the demeaned window — an arc's tracking bias and a slow offset drift are not an amplitude.
 - **Stretch:** consecutive stationary windows; scorable at ≥ 5 (≥ 6 s). A stretch is GROWING when its slope is
-  positive and Spearman ρ(time, envelope) ≥ 0.7 — a burst that recovers (s_loop R40: 0.08 → 0.75 → 0.18 m, ρ 0.57)
-  is a disturbance response, scored by Trajectory P95, not instability.
+  positive, Spearman ρ(time, envelope) ≥ 0.7 AND its last window's envelope is ≥ `OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M`
+  (0.010 m since 2026-11-21; kill `0.0`). A rank test reads a trend, never its size: without the floor it flagged
+  envelopes ending at 2–7 mm on the I-79 corridor, hill_g2 and hill_highway. A burst that recovers (s_loop R40:
+  0.08 → 0.75 → 0.18 m, ρ 0.57) is a disturbance response, scored by Trajectory P95, not instability.
+- **Not scored yet — a divergence in a stretch's last window.** One window cannot move ρ over a long quiet stretch (the
+  six 18 m/s runs of 2026-11-19 read "stable"). `OSCILLATION_GROWTH_END_RATIO_MIN` exists and is `0.0` (off): its rule
+  depends on where the 1-s window grid falls relative to the stretch end (T-METRIC-OSC-GROWTH-END-ANCHOR).
 - **Scored slope:** pooled fixed-effects fit over the growing stretches; penalty `(slope − 0.001) × 5000`, cap 15.
   Zero-crossing rate is the per-window mean on the same frames. `oscillation_growth_measurable` is False when no
   stretch reaches 5 windows — the report says so instead of printing a clean 100.

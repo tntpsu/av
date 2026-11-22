@@ -369,6 +369,15 @@ def test_oscillation_stationary_kappa_sign_is_a_resolved_switch():
     assert sf.registry_switches()["oscillation_stationary_kappa_sign"] == reg.OSCILLATION_STATIONARY_KAPPA_SIGN == "signed"
 
 
+def test_oscillation_growth_size_rule_is_a_resolved_switch():
+    """2026-11-21: PhilViz's oscillation_growth() calls the scorer's function without the size kwargs, so it follows the registry's floor (and
+    the end-peak ratio, off) exactly as the scorer does; both are on /scoring-frames."""
+    import scoring_registry as reg
+    sw = sf.registry_switches()
+    assert sw["oscillation_growth_amplitude_floor_m"] == reg.OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M == 0.010
+    assert sw["oscillation_growth_end_ratio_min"] == reg.OSCILLATION_GROWTH_END_RATIO_MIN == 0.0
+
+
 def test_perception_stability_reference_is_a_resolved_switch():
     """2026-11-17: the Perception stability reference is routed through scoring_frames like every other scorer frame switch — PhilViz shows
     the scorer's `perception_stability_score`, so the label on /scoring-frames is what says which frame that number is in."""

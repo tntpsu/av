@@ -55,6 +55,8 @@ from scoring_registry import (  # noqa: E402
     LANE_CHANGE_ABORT_SCORING,
     LANE_CHANGE_RUN_END_CENSORING,
     LANE_CHANGE_ABORT_WINDOW_SCORING,
+    OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M,
+    OSCILLATION_GROWTH_END_RATIO_MIN,
     OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES,
     OSCILLATION_STATIONARY_KAPPA_SIGN,
     TIME_BASE_SCORING,
@@ -88,7 +90,7 @@ _RECORDED_CLOCK_PRECEDENCE = (
 SCHEMA_VERSION = "scoring_frames_v1"
 
 
-def registry_switches() -> Dict[str, str]:
+def registry_switches() -> Dict[str, object]:
     """The registry switches PhilViz follows, as the API reports them (four frames/clocks + the oscillation-growth windows)."""
     return {
         "lateral_error_scoring_frame": LATERAL_ERROR_SCORING_FRAME,
@@ -105,6 +107,8 @@ def registry_switches() -> Dict[str, str]:
         "lane_change_run_end_censoring": LANE_CHANGE_RUN_END_CENSORING,   # 2026-11-17: a change still reachable at the run end is `incomplete`, unscored
         "lane_change_abort_scoring": LANE_CHANGE_ABORT_SCORING,   # Phase 4 (2026-11-14): justified aborts unpenalised, their return not a change
         "perception_stability_reference": PERCEPTION_STABILITY_REFERENCE,   # 2026-11-17: Perception stability variance vs the GT lane lines
+        "oscillation_growth_amplitude_floor_m": OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M,   # 2026-11-21: a stretch is GROWING only when its last window is at least this (0.0 = legacy)
+        "oscillation_growth_end_ratio_min": OSCILLATION_GROWTH_END_RATIO_MIN,   # 2026-11-21: last window >= this × the earlier median = DIVERGING — 0.0 = off, NOT promoted (T-METRIC-OSC-GROWTH-END-ANCHOR)
     }
 
 

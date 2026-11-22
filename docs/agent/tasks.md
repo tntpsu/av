@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-21 20:52 (T-METRIC-OSC-GROWTH-AMPLITUDE: the whole pool surveyed with today's detector — 1,655 recordings — and the criteria for an amplitude floor and an end-peak divergence rule preregistered before any scorer edit). Previous: 2026-11-21 20:30 (O1 gate: all 24 runs pass every measured criterion in both regimes; the second look fixed a lint that could not see the corridor — T-LINT-TRACK-LOOKUP-BY-NAME — and classified 3 `GROWING` flags as the open scorer item T-METRIC-OSC-GROWTH-AMPLITUDE).
+**Last updated:** 2026-11-21 21:33 (T-METRIC-OSC-GROWTH-AMPLITUDE: the amplitude floor PROMOTED — all six criteria hold, the 24 O1 runs carry 0 `GROWING` and re-score identically; the end-peak rule NOT promoted — its synthetic check failed on the window grid's phase → T-METRIC-OSC-GROWTH-END-ANCHOR). Previous: 2026-11-21 20:52 (T-METRIC-OSC-GROWTH-AMPLITUDE: the whole pool surveyed with today's detector — 1,655 recordings — and the criteria for an amplitude floor and an end-peak divergence rule preregistered before any scorer edit).
 
 ---
 
@@ -98,7 +98,8 @@ The lowest layer is Trajectory (99.8–99.9); the other seven read 100.0 on all 
 3. *Hitches — the known host phenomenon, absorbed.* 4 of 12 asleep runs (0 awake) carry `[RECORDER_TIME_GAP]` gaps of 0.207–0.403 s; note under
    T-ODOMETER-TELEPORT-GUARD-HITCH.
 4. *Three `GROWING` oscillation flags — the detector, not the car (T-METRIC-OSC-GROWTH-AMPLITUDE, corridor instance filed there).* 0 points on
-   every run; Control 100.0 on all 24.
+   every run; Control 100.0 on all 24. **Fixed 2026-11-21 21:33** (amplitude floor promoted): re-scored, the 24 runs carry 0 `GROWING`
+   stretches and every overall and layer score is unchanged.
 
 *Not tested by this gate:* lateral feedback is GT cross-track (`at_car_gt_legacy`), as on every track; no traffic (O2); 12 m/s only; every stretch
 spawns on a 60 m level lead-in (O3); four stretches of one corridor, 2-lane only; the lateral arc lints (`lmpc_command_interface`,
@@ -436,7 +437,7 @@ values at any target. *Consequence:* every speed-dependent setting in Tables 2 a
 controllers ran the base values at every target. *Recommended fix:* delete the dead tables (bit-exact by the probe above) rather than make them live — no
 named defect asks for them; take the snapshot after the derivation.
 
-### T-METRIC-OSC-GROWTH-AMPLITUDE — OPEN 2026-11-19 (scorer): the growth test ranks an envelope's trend, never its size
+### T-METRIC-OSC-GROWTH-AMPLITUDE — (a) DONE 2026-11-21 (amplitude floor 10 mm promoted; kill 0.0); (b) NOT PROMOTED → T-METRIC-OSC-GROWTH-END-ANCHOR (scorer): the growth test ranked an envelope's trend, never its size
 
 *Measurement:* the Control "Oscillation Growth" stretch test flags GROWING on Spearman ρ ≥ 0.7 of the window RMS with no amplitude floor — hill_g2 B
 (`20261119_180116`, the car stationary at 0.1 m/s, not LMPC) rms 0.000 → 0.002 m GROWING; hill_highway B (`20261119_180406`, R100) 0.002 → 0.007 m GROWING — and
@@ -532,6 +533,88 @@ per-window envelopes were captured from the detector's own Spearman call; a rule
 ends at 43.0 s (ρ −0.52); the car diverges after the arc, where no stationary window exists. The Safety layer scores its e-stop.
 *Not changed here:* the stationarity tolerance wider than the corridor's whole curvature range (the "second cause" above). The floor removes
 its symptom at millimetre size; a centimetre-size trend ranked across several arcs of one 316 s stretch would still read as growth.
+
+**Result (2026-11-21 21:33; working tree on `ea067f0`; 0 Unity runs). (a) PROMOTED — `OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M = 0.010`, kill `0.0`.
+(b) NOT PROMOTED — `OSCILLATION_GROWTH_END_RATIO_MIN` stays `0.0`: criterion (b).4 missed → T-METRIC-OSC-GROWTH-END-ANCHOR.**
+
+| Criterion | Verdict | Measured |
+|---|---|---|
+| (a).1 kill values = the old detector | ✓ | 1,655 recordings compared (the 1,656th, `20261011_133034`, is unreadable): 0 differences in labels, slope or runaway. Production scorer at kill vs the committed scorer on 33 recordings: largest change 0 on overall and every layer |
+| (a).2 goldens | ✓ | committed scorer → (a): largest change 0.0 on overall and every layer, all six (`/revalidate --golden`: HOLD × 6, no re-freeze). sweeping_highway keeps its 15.00, mixed_radius its 0.29. `test_scoring_regression.py` and `test_comfort_gate_replay.py` green; no fixture, baseline or conftest edit |
+| (a).3 pinned tests | ✓ | `test_oscillation_growth_stationary.py` green; `git diff -U0` removes 0 lines from the three touched test files |
+| (a).4 the five filed false positives | ✓ | GROWING 1 → 0 on each; last windows 2.63 / 3.42 / 3.61 mm (corridor), 2.14 (hill_g2), 7.43 (hill_highway) |
+| (a).5 pool, (b) off | ✓ | 41 labels cleared, 0 newly growing; ONE recording's deduction changes (`20261007_195034`, 1.87 → 0.00); 0 rises; 0 runaway changes |
+| (a).6 the 24 O1-gate runs | ✓ | GROWING 3 → 0; overall and every layer unchanged on all 24 (99.95–99.98, lowest layer 99.8) |
+| (b).1 `20261119_180657` | as predicted | DIVERGING, runaway YES, deduction 15.0 |
+| (b).2 pool against (a) alone | as predicted | exactly the six `exp_ab_target_speed_18` runs change, each 0 → 15.0 and runaway NO → YES |
+| (b).3 goldens / pinned with (b) on | detector level only | the six goldens and the pinned recordings are identical at (0.010, 10) and (0.010, 0); the production-scorer golden pass was not repeated with (b) on once (b).4 had missed |
+| (b).4 synthetic divergence | **MISSED** | caught at 3 of 20 window-grid phases — below |
+
+*(b).4 — the miss.* The synthetic divergence (1 Hz, 15 mm, 6× per second over its last 2 s) reads DIVERGING with the full deduction on 20 / 20
+seeds, at 20 s and at 300 s, **only when the window grid happens to end on the stretch's last sample**. The detector's 2-s windows step 1 s from
+the RUN start, so up to 1 s of a stretch's tail is in no window: on the grid the generator produces by itself, 0 / 20. Sweeping the grid phase
+0 … 0.95 s gives an end ratio of 12.2, 11.2, 10.2 (caught), then 9.4 … 2.3 — **3 of 20 phases**. The criterion did not say which alignment, and
+a rule that needs a lucky one is not the rule that was preregistered; the miss stands and (b) gets a new round. The six real runs read as
+predicted at whatever phase their recordings happen to have (end ratios 16.6–76.5) — six samples of the phase, not robustness to it.
+The other clauses held with the rule on: the same shape at millimetre size, 0 / 20 diverging; stationary noise at 15 mm RMS, 200 seeds each —
+white, max end ratio 1.34 (60 s) and 1.24 (300 s); band-limited 0.7–1.4 Hz, 2.81 and 2.56 — 0 diverging; burst-that-recovers, neither label.
+*Reported, not gated* (the slowest end-divergence still seen on a 300 s stretch): NOT measured — it moves to the new round.
+
+*The pool under (a):* 72 GROWING stretches → 31. The 41 cleared end at ≤ 7.43 mm; the 31 kept end at ≥ 10.83 mm, and 25 of them sit in a
+recording that carries a deduction. On the 24 O1 runs (108 scorable stretches) the largest last window is 4.43 mm.
+
+*Production scorer, 33 recordings (6 goldens + the 24 O1 runs + 3 named), committed scorer → working scorer:*
+
+| Recording | Overall | GROWING stretches | Oscillation deduction |
+|---|---|---|---|
+| six goldens (`20261005_002539` … `_003154`) | unchanged (89.306, 99.622, 50.211, 96.444, 98.261, 94.799) | unchanged (sweeping 1, mixed 1) | unchanged (15.00, 0.29) |
+| 24 O1 runs | unchanged (99.95–99.98) | 3 → 0 | 0 → 0 |
+| `20261007_195034` hill_g1 v2 | 89.452 → 89.705 (Control 98.13 → 100.0; no other layer moves) | 1 → 0 | 1.87 → 0.00 |
+| `20261119_180116` hill_g2 | 99.441 unchanged | 1 → 0 | 0 → 0 |
+| `20261119_180406` hill_highway | 99.716 unchanged | 1 → 0 | 0 → 0 |
+
+*Tests:* one run of the 53 test files that import the scorer, the registry, the analyze printer, the PhilViz frames or the LMPC oracle, on the final tree (`git diff -- tools tests` checksum identical before and after the run): 950 passed, 4 skipped, 12 xfailed, exit 0. The 12 xfails: 8 known golden floors, 3 ACC-scoring placeholders in `test_acc_replay.py` (both sets older than this work), and ONE new strict xfail — `test_end_peak_rule_sees_a_divergence_at_every_window_phase`, the reproducer for the (b).4 miss. The 4 skips are recordings pruned or an unset environment variable.
+
+*Correction (2026-11-21 21:33) to the design input above — its prose, not its table.* "Every real grower on record: ≥ 19.9 mm … Nothing sits between
+7.43 and 19.9 mm except the one October G1 stretch at 5.00" is wrong. Two GROWING stretches end between 10 and 19.9 mm and stay GROWING under
+the floor: `20260418_185440` hairpin_15 (last window 10.83 mm, 9 windows, ρ 0.78, 1.13 mm/s; the recording's deduction, 0.66, is unchanged) and
+`20261110_101607` hill_highway (12.83 mm, 10 windows, ρ 0.81, 0.91 mm/s; deduction 0.0). The sentence was written from the pinned examples
+instead of being recomputed from the table, whose 15 mm row (43 cleared) already contained both. No criterion is affected. What it changes:
+the keep side of the floor has an 8 % margin (10.83 mm against 10), not 2×; and whether those two stretches are real growers was NOT examined.
+
+*What the end ratio alone would have flagged, and the floor keeps silent:* five km 180 descent runs with end ratios 12.1–21.0 on last windows
+of 2.9–4.4 mm (`20261121_165049`, `_171701`, `_174401`, `_181048`, `_183736`), hill_g2 at 53.6 and 103.9 on 1.5–2.1 mm. The end-peak rule
+needs the floor more than the rank rule does.
+
+*Not tested / known limits:*
+- The car did not get better and no corridor score moved (0 points before and after) — a label was wrong and is now right.
+- A divergence in the last window of a long quiet stretch still scores 0 (the six 18 m/s runs) — open, T-METRIC-OSC-GROWTH-END-ANCHOR.
+- The production scorer re-scored 33 recordings; the pool-wide check is at the detector level (the deduction is the same formula on its slope).
+- The 10.83 and 12.83 mm keepers were not examined; a floor between 8 and 10.8 mm gives the same pool result, so 10 is not a fitted edge.
+- The stationarity tolerance (the "second cause" above) is unchanged: no corridor instance remains after the fix, but a centimetre-size trend
+  ranked across several arcs of one stretch would still read as growth.
+- `tools/lmpc_loop_oracle.py` calls the detector with both constants pinned to their kill values — the oracle's own verdicts are unchanged.
+
+### T-METRIC-OSC-GROWTH-END-ANCHOR — OPEN 2026-11-21 (scorer): a divergence in a stretch's last second falls between the windows
+
+*Named defect:* `oscillation_envelope_growth` steps its 2-s windows 1 s from the RUN start, so a stretch's last window ends up to 1 s before
+the stretch does, and any rule that reads "the last window" inherits that phase. Measured on the synthetic 6×/s divergence of
+T-METRIC-OSC-GROWTH-AMPLITUDE (b).4: caught at 3 of 20 window phases (end ratio 12.2 → 2.3 across 0 … 0.95 s).
+*What it leaves wrong today:* the six 18 m/s runs that left the road (`20261119_174808`, `_180657`, `_182712`, `_182823`, `_192616`,
+`_201101`) still score 0 on Oscillation Growth — one last window cannot move a rank test over a long quiet stretch. Safety scores their
+e-stops; Control does not see the divergence. In the pool the candidate rule changes no recording outside the `exp_ab_target_speed_18` arm.
+*Fix direction (not started):* read the tail on a window anchored at the stretch END, whatever the grid phase, behind
+`OSCILLATION_GROWTH_END_RATIO_MIN` (in the registry at `0.0`; the rule's code is in the detector and off). A new preregistration, which must hold:
+1. Window-phase robustness — the strict-xfail `tests/test_oscillation_growth_stationary.py::test_end_peak_rule_sees_a_divergence_at_every_window_phase`
+   is the reproducer; its marker comes off with the fix.
+2. The pool again: the six runs and nothing else; goldens zero delta with the production scorer.
+3. What the floor keeps silent stays silent (the km 180 and hill_g2 end ratios listed in the AMPLITUDE result).
+4. Reported: the slowest end-divergence the rule still sees on a 300 s stretch.
+*Inputs already measured:* `20260421_224130` (highway_h5_stop_go) has an end ratio of 35.7 with a 62.7 mm last window that is NOT the stretch's
+maximum (119.9 mm) — not diverging by the rule, already GROWING by rank. R sits inside a gap (8.6 ↔ 16.6) measured on ONE experiment — six
+runs, two tracks, 18 m/s. `20261119_180802` is caught by neither rule (it diverges after the arc, where no stationary window exists).
+*Outcome:* O0 (a nightly Control number that means what it says) and the later "speed above 12 m/s" outcome — this is the detector that
+should have flagged T-LMPC-1HZ-MODE-AT-18's runs. Not on O1's path. *Cost:* scorer only, 0 Unity runs.
 
 ### T-TRAFFIC-DENSE-FOLLOWERS — DONE 2026-11-16 (L3d: two reactive followers in the target lane; attribution of a road user's braking; one Unity fix)
 **Scenario:** `tracks/scenarios/highway_3lane_l3d_two_reactive_followers.yml` = L3c translated +40 m (ego 50, F1 51, lead 160) + F2 (`reaction: idm`, desired 12 m/s → IDM

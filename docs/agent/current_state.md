@@ -1,6 +1,23 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-21 20:30 (O1 gate: 24 / 24 runs pass every measured criterion; lint track lookup fixed; one scorer item open). Previous: 2026-11-21 15:44 (O1: lane-width-on-grade PROMOTED, odometer guard armed).
+**Last updated:** 2026-11-21 21:33 (oscillation-growth amplitude floor PROMOTED — the 24 O1 runs carry 0 `GROWING`; the end-peak rule NOT promoted). Previous: 2026-11-21 20:30 (O1 gate: 24 / 24 runs pass every measured criterion; lint track lookup fixed; one scorer item open).
+
+## 2026-11-21 21:33 — a GROWING label needs a size: amplitude floor PROMOTED, end-peak rule NOT
+
+- **What changed (scorer only, 0 Unity runs):** `OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M = 0.010` (kill `0.0`) — a stretch is GROWING only when its
+  last window's envelope is ≥ 10 mm. All six criteria written at 20:52 hold: kill values = the old detector on 1,655 / 1,655 recordings; goldens
+  zero delta, no re-freeze; pool 72 → 31 GROWING stretches (cleared ≤ 7.43 mm, kept ≥ 10.83 mm); ONE deduction change in the pool
+  (`20261007_195034`, hill_g1 v2, 1.87 → 0); no rise; no runaway change. Numbers: tasks.md, T-METRIC-OSC-GROWTH-AMPLITUDE.
+- **O1:** the 24 gate runs carry 0 `GROWING` stretches and every overall and layer score is unchanged (the flags cost 0 points). The car did not
+  get better — the label was wrong. No open defect is now filed against a corridor run.
+- **NOT promoted — the end-peak divergence rule** (`OSCILLATION_GROWTH_END_RATIO_MIN`, stays `0.0`). In the pool it selects exactly the six
+  18 m/s runs that left the road, but its synthetic check failed: the windows step 1 s from the run start, so a divergence in a stretch's last
+  second is seen at 3 of 20 grid phases. T-METRIC-OSC-GROWTH-END-ANCHOR, with a strict-xfail reproducer. Until it lands those six runs still read
+  "stable" on Control.
+- **Corrected:** the 20:52 design input said every real grower ends ≥ 19.9 mm. Two kept stretches end at 10.83 and 12.83 mm (not examined);
+  the keep-side margin of the floor is 8 %, not 2×.
+- **Latent, no instance:** the stationarity tolerance is wider than the corridor's whole curvature range, so a centimetre-size trend across
+  several arcs of one stretch would still read as growth. Largest last window on the 24 runs: 4.43 mm.
 
 ## 2026-11-21 20:30 — O1 gate: 24 / 24 runs pass every measured criterion; one scorer item open
 
@@ -9,7 +26,7 @@
   RMSE 1.6–4.6 mm. Numbers and the not-tested list: tasks.md, T-CAP-REAL-CORRIDOR-I79.
 - **A lint that could not see the corridor — fixed** (T-LINT-TRACK-LOOKUP-BY-NAME): `track_end_reach` SKIPped on every corridor recording because
   its track-file lookup never searched `tracks/corridors/`; now PASS 24 / 24. Second instance of "an input addressed by name" after ec7863b.
-- **Open against O1's last clause:** analyze §3 prints `GROWING` on 3 of 24 runs at 0 points — a position-locked millimetre envelope and a
+- **Open against O1's last clause (CLOSED 21:33 — section above):** analyze §3 prints `GROWING` on 3 of 24 runs at 0 points — a position-locked millimetre envelope and a
   ρ ≥ 0.70 test with no amplitude floor (T-METRIC-OSC-GROWTH-AMPLITUDE, filed 2026-11-19; corridor instance added). Until it lands, a `GROWING`
   line on a corridor run is not evidence of anything.
 - **Odometer guard:** `map_odometer_vs_gt` PASS 24 / 24, but no run had a step > 5 m — Unity has confirmed "no harm", not the kinematic branch.
@@ -81,7 +98,7 @@
   removes it to 19 m/s. At 15 m/s on R300 asleep the mode no longer decays (3 / 5 ratios > 1): the L / ACC highway scenarios already drive at that margin.
 - **Found on the way:** T-G2-ROLLBACK-UNSIGNED-SPEED (one G2 run rolled 10.03 m back down the 5 % grade; every speed the stack reads is |v|; the scorer
   did not see it), T-SPEED-DERIVE-DEAD (Tables 2 / 3 and the q_lat derivation are written after the controllers are built and have never been live; the
-  recorded snapshot predates the derivation), T-METRIC-OSC-GROWTH-AMPLITUDE (GROWING on 2 mm envelopes; the 18 m/s runaway read "stable").
+  recorded snapshot predates the derivation), T-METRIC-OSC-GROWTH-AMPLITUDE (GROWING on 2 mm envelopes — FIXED 2026-11-21, amplitude floor; the 18 m/s runaway read "stable" — open as T-METRIC-OSC-GROWTH-END-ANCHOR).
 - **Not tested:** 16–17 m/s in Unity; autobahn; G2 with a follower behind the ego.
 
 ## 2026-11-19 15:00 — The lateral budget is 0.12 g; the abort margin is 0.20 m

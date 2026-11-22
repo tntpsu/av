@@ -494,6 +494,15 @@ def test_oscillation_growth_constants_t_metric_osc_growth_end_window():
     assert reg.OSCILLATION_GROWTH_MONOTONE_RHO_MIN == 0.7
 
 
+def test_oscillation_growth_size_rule_t_metric_osc_growth_amplitude():
+    """The growth verdict reads the envelope's SIZE (T-METRIC-OSC-GROWTH-AMPLITUDE, 2026-11-21): three I-79 corridor runs were GROWING on
+    envelopes ending at 2.6–3.6 mm; pool-wide the floor clears 41 labels ending at <= 7.4 mm and keeps 31 ending at >= 10.8 mm. The end-peak rule is in the code and NOT promoted:
+    it reads the window grid's last window, which can end up to 1 s before the stretch does (T-METRIC-OSC-GROWTH-END-ANCHOR)."""
+    import scoring_registry as reg
+    assert reg.OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M == 0.010       # kill-switch: 0.0
+    assert reg.OSCILLATION_GROWTH_END_RATIO_MIN == 0.0             # off; the candidate is 10.0
+
+
 def test_oscillation_stationary_kappa_sign_t_metric_osc_growth_kappa_sign():
     """The oscillation-growth stationarity test reads the SIGNED curvature (T-METRIC-OSC-GROWTH-KAPPA-SIGN, 2026-11-17) — on |κ| s_loop's
     +R40 → −R40 reversal was one operating point and its transient a rising envelope (ρ 0.66–0.70 on four runs, −15 on one)."""

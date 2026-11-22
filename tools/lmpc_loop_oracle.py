@@ -243,7 +243,8 @@ def score_arc(res: Dict[str, np.ndarray], settle_s: float = 3.0, window_s: float
                q_lat_eff_arc=float("nan"), n_stretches=0)
     if n < 20:
         return out
-    osc = oscillation_envelope_growth(d, t, kap, np.full(n, res["speed"]), n_frames=n)
+    # The oracle keeps the 2026-11-09 rank rule: its own size test (GROWTH_MIN_ENV_M, GROWTH_RATIO_MIN) was calibrated against that verdict.
+    osc = oscillation_envelope_growth(d, t, kap, np.full(n, res["speed"]), n_frames=n, amplitude_floor_m=0.0, end_ratio_min=0.0)
     arcs = [s for s in osc["oscillation_stretches"] if s["kappa"] > 0.0025] if abs(res["kappa_arc"]) > 0.0025 else osc["oscillation_stretches"]
     out["n_stretches"] = len(arcs)
     if arcs:

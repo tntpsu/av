@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-19 15:00 ("Speed owner" — Step 0.12 g PROMOTED with the abort margin re-identified at 0.20, T-SPEED-BUDGET-0-12-CERTIFY.) Previous: 2026-11-18 13:05 ("End of an open track" section — the geometry stop rule, T-SLOOP-OPEN-TRACK-END.)
+**Last updated:** 2026-11-21 21:33 (Appendix A.2 — a GROWING label needs a size: the oscillation-growth amplitude floor, T-METRIC-OSC-GROWTH-AMPLITUDE.) Previous: 2026-11-19 15:00 ("Speed owner" — Step 0.12 g PROMOTED with the abort margin re-identified at 0.20, T-SPEED-BUDGET-0-12-CERTIFY.)
 
 ---
 
@@ -1543,6 +1543,19 @@ at-car RMSE 0.041 m. The detector tested `ptp(curvature_map_abs) < 0.001`, so th
 the stretch held a quiet arc, the reversal's entry transient and its decay — Spearman ρ 0.66–0.69 on three earlier runs, 0.70 on
 this one. On |κ| the same pooling also HIDES a limit cycle that grows on the first arc of an S (ρ −0.48). Signed by
 `ground_truth/path_curvature`: 46 recordings score identically, s_loop's stretch splits and the track reads NOT MEASURABLE.
+
+**A GROWING label needs a size (2026-11-21, T-METRIC-OSC-GROWTH-AMPLITUDE):**
+`OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M = 0.010` (kill `0.0`). Found on the O1 gate: three I-79 corridor runs printed `GROWING` at 0
+points with an at-car RMSE under 5 mm. The stretch test is a RANK test (Spearman ρ ≥ 0.7) — it reads whether the envelope rises,
+never how large it is — and those envelopes ended at 2.6–3.6 mm (hill_g2 2.1, hill_highway 7.4), locked to road position. A stretch
+is now GROWING only when its last window's envelope is ≥ 10 mm: ≈ 0.39 m/s² RMS at the loop's 1 Hz mode, and the constant the LMPC
+oracle already used. Whole pool, 1,655 recordings: 72 → 31 GROWING stretches (cleared ≤ 7.43 mm, kept ≥ 10.83 mm), ONE deduction
+change (Oct-07 hill_g1 v2, 1.87 → 0), goldens zero delta — hence no comparison-boundary row. The second half was NOT promoted:
+`OSCILLATION_GROWTH_END_RATIO_MIN` (`0.0` = off) flags a stretch whose last window is its maximum and ≥ 10 × the median of its
+earlier ones — the six 18 m/s runs that left the road read "stable" on rank, because one last window cannot move ρ over a long
+quiet stretch. In the pool it selected exactly those six, and it still failed its synthetic check: the windows step 1 s from the
+RUN start, so up to 1 s of a stretch's tail is in no window, and a 6×/s divergence was seen at 3 of 20 grid phases. A detector's
+window grid is part of its frame (T-METRIC-OSC-GROWTH-END-ANCHOR, open).
 
 | Metric | Target |
 |---|---|

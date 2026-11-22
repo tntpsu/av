@@ -22,6 +22,8 @@ import tools.drive_summary_core as dsc
 from tools.drive_summary_core import analyze_recording_summary, oscillation_envelope_growth
 from tools.scoring_registry import (
     OSCILLATION_AMPLITUDE_GROWTH_THRESHOLD_MPS,
+    OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M,
+    OSCILLATION_GROWTH_END_RATIO_MIN,
     OSCILLATION_GROWTH_MIN_WINDOWS,
     OSCILLATION_GROWTH_MONOTONE_RHO_MIN,
     OSCILLATION_GROWTH_WINDOWS,
@@ -222,6 +224,213 @@ def test_scorer_follows_the_registry_switch(tmp_path: Path, monkeypatch):
     assert s_leg["control_smoothness"]["oscillation_rms_growth_slope_mps"] == pytest.approx(
         0.002 / np.sqrt(2), rel=0.1)   # both modes agree on a single growing straight at constant speed
     assert _growth_penalty(s_leg) == pytest.approx(_growth_penalty(s_stat), abs=0.5)
+
+
+# ── size rule (T-METRIC-OSC-GROWTH-AMPLITUDE, 2026-11-21) ─────────────────────────────────────────────────────
+#
+# The rank test reads a trend and never its size: three I-79 corridor runs were GROWING on envelopes that end at
+# 2.6–3.6 mm. (a) the amplitude floor is promoted. (b) the end-peak ("DIVERGING") rule is in the code, OFF in the
+# registry: it reads the window grid's last window, and the grid — anchored at the run start, 1 s step — can end up to
+# 1 s before the stretch does. The tests below drive (b) with an explicit ``end_ratio_min``.
+
+FLOOR_M = 0.010
+END_RATIO = 10.0      # the candidate value of OSCILLATION_GROWTH_END_RATIO_MIN (not promoted)
+
+
+def _divergence(duration_s: float, body_amp_m: float = 0.015, seed: int = 0, noise_m: float = 0.002, grid_phase_s: float = 0.0):
+    """A 1 Hz oscillation at ``body_amp_m`` whose amplitude grows 6× per second over its last 2 s. The series ends
+    ``grid_phase_s`` after the last window that fits, so 0.0 = the last window ends where the stretch does."""
+    end = duration_s + grid_phase_s
+    t = np.arange(0.0, end + DT, DT)
+    amp = np.where(t < end - 2.0, body_amp_m, body_amp_m * 6.0 ** (t - (end - 2.0)))
+    return t, amp * np.sin(2 * np.pi * 1.0 * t) + np.random.default_rng(seed).normal(0.0, noise_m, t.size)
+
+
+def _deduction(r: dict) -> float:
+    return min(15.0, max(0.0, r["oscillation_rms_growth_slope_mps"] - OSCILLATION_AMPLITUDE_GROWTH_THRESHOLD_MPS) * 5000.0)
+
+
+def test_size_rule_registry_values():
+    assert OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M == FLOOR_M          # kill-switch: 0.0
+    assert OSCILLATION_GROWTH_END_RATIO_MIN == 0.0                  # NOT promoted — T-METRIC-OSC-GROWTH-END-ANCHOR
+
+
+def test_stretch_table_carries_the_size_columns():
+    t = _t(30.0)
+    r = oscillation_envelope_growth(0.01 * np.sin(2 * np.pi * 0.5 * t), t, np.zeros_like(t), np.full(t.size, 10.0))
+    st = r["oscillation_stretches"][0]
+    for key in ("monotone", "diverging", "rms_max_m", "rms_body_median_m", "end_ratio", "tail_slope_mps"):
+        assert key in st, key
+    assert r["oscillation_growth_amplitude_floor_m"] == FLOOR_M and r["oscillation_growth_end_ratio_min"] == 0.0
+    assert r["oscillation_diverging"] is False
+
+
+def test_a_millimetre_trend_is_not_growth():
+    """The corridor false positive: a perfectly monotone envelope (rho 1) that ends at 1.9 mm."""
+    t = _t(60.0)
+    e = (0.0003 + 0.00004 * t) * np.sin(2 * np.pi * 1.0 * t)
+    r = oscillation_envelope_growth(e, t, np.zeros_like(t), np.full(t.size, 12.0))
+    st = r["oscillation_stretches"][0]
+    assert st["monotone"] is True and st["rho"] > 0.95, "the rank verdict is unchanged — that is the trap"
+    assert st["rms_end_m"] < 0.003
+    assert st["growing"] is False
+    assert r["oscillation_rms_growth_slope_mps"] == 0.0 and r["oscillation_amplitude_runaway"] is False
+    legacy = oscillation_envelope_growth(e, t, np.zeros_like(t), np.full(t.size, 12.0), amplitude_floor_m=0.0)
+    assert legacy["oscillation_stretches"][0]["growing"] is True
+    assert legacy["oscillation_rms_growth_slope_mps"] > 0.0
+
+
+def test_the_floor_reads_the_last_window():
+    t = _t(60.0)
+    e = (0.004 + 0.0004 * t) * np.sin(2 * np.pi * 0.5 * t)
+    end = oscillation_envelope_growth(e, t, np.zeros_like(t), np.full(t.size, 12.0), amplitude_floor_m=0.0)["oscillation_stretches"][0]["rms_end_m"]
+    below = oscillation_envelope_growth(e, t, np.zeros_like(t), np.full(t.size, 12.0), amplitude_floor_m=end * 0.999)
+    above = oscillation_envelope_growth(e, t, np.zeros_like(t), np.full(t.size, 12.0), amplitude_floor_m=end * 1.001)
+    assert below["oscillation_stretches"][0]["growing"] is True and below["oscillation_rms_growth_slope_mps"] > 0.0
+    assert above["oscillation_stretches"][0]["growing"] is False and above["oscillation_rms_growth_slope_mps"] == 0.0
+
+
+def test_a_real_grower_scores_the_same_with_and_without_the_floor():
+    """Every stretch the floor keeps in the pool ends at >= 10.8 mm (the pinned growers at >= 19.9): the floor must not move its slope."""
+    t = _t(60.0)
+    e = 0.15 + (0.01 + 0.003 * t) * np.sin(2 * np.pi * 0.5 * t)
+    kappa = np.full(t.size, 0.01); v = np.full(t.size, 8.9)
+    on = oscillation_envelope_growth(e, t, kappa, v)
+    off = oscillation_envelope_growth(e, t, kappa, v, amplitude_floor_m=0.0, end_ratio_min=0.0)
+    assert on["oscillation_rms_growth_slope_mps"] == off["oscillation_rms_growth_slope_mps"] > 0.002
+    assert on["oscillation_amplitude_runaway"] is off["oscillation_amplitude_runaway"] is True
+
+
+def test_kill_values_are_the_rank_rule(monkeypatch):
+    """Both constants at 0.0 = the 2026-11-09 rule: growing == the rank verdict on every stretch, via kwargs and via the module globals."""
+    t = _t(60.0)
+    cases = [(0.0003 + 0.00004 * t) * np.sin(2 * np.pi * 1.0 * t), (0.02 + 0.004 * t) * np.sin(2 * np.pi * 0.5 * t)]
+    cases += [np.random.default_rng(s).normal(0.0, 0.005, t.size) for s in range(10)]
+    cases.append(_divergence(59.0)[1][:t.size])
+    monkeypatch.setattr(dsc, "OSCILLATION_GROWTH_END_RATIO_MIN", END_RATIO)       # the kwargs must win over the globals
+    by_kwargs = [oscillation_envelope_growth(e, t, np.zeros_like(t), np.full(t.size, 12.0), amplitude_floor_m=0.0, end_ratio_min=0.0) for e in cases]
+    monkeypatch.setattr(dsc, "OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M", 0.0)
+    monkeypatch.setattr(dsc, "OSCILLATION_GROWTH_END_RATIO_MIN", 0.0)
+    by_globals = [oscillation_envelope_growth(e, t, np.zeros_like(t), np.full(t.size, 12.0)) for e in cases]
+    assert by_kwargs == by_globals
+    for r in by_kwargs:
+        assert r["oscillation_diverging"] is False
+        for st in r["oscillation_stretches"]:
+            assert st["growing"] is st["monotone"] and st["diverging"] is False
+
+
+def test_scorer_applies_the_floor_and_reads_it_at_call_time(tmp_path: Path, monkeypatch):
+    """End to end, the hill_g1 case (20261007_195034, 1.87 → 0): a 9 s straight whose envelope rises 1.25 mm/s — over the
+    deduction threshold — and ends at 8.9 mm."""
+    n = 1200
+    t = np.arange(n) * 0.05
+    e = np.where(t < 12.0, 0.0018 * t, 0.002) * np.sin(2 * np.pi * 1.0 * t)
+    path = tmp_path / "small_growth.h5"
+    with h5py.File(path, "w") as f:
+        f.create_dataset("vehicle/timestamps", data=t)
+        f.create_dataset("vehicle/speed", data=np.full(n, 10.0, dtype=np.float32))
+        f.create_dataset("control/steering", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/lateral_error", data=e.astype(np.float32))
+        f.create_dataset("control/heading_error", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/total_error", data=e.astype(np.float32))
+        f.create_dataset("control/pid_integral", data=np.zeros(n, dtype=np.float32))
+        f.create_dataset("control/emergency_stop", data=np.zeros(n, dtype=np.int8))
+        f.create_dataset("control/curvature_map_abs", data=np.where(t < 12.0, 0.0, 0.01).astype(np.float32))
+    s = analyze_recording_summary(path, analyze_to_failure=False)
+    cs = s["control_smoothness"]; st = cs["oscillation_stretches"][0]
+    assert cs["oscillation_growth_amplitude_floor_m"] == FLOOR_M and cs["oscillation_growth_end_ratio_min"] == 0.0
+    assert cs["oscillation_diverging"] is False
+    assert st["monotone"] is True and st["slope_mps"] > OSCILLATION_AMPLITUDE_GROWTH_THRESHOLD_MPS and st["rms_end_m"] < FLOOR_M
+    assert st["growing"] is False and _growth_penalty(s) == 0.0
+    monkeypatch.setattr(dsc, "OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M", 0.0)
+    s0 = analyze_recording_summary(path, analyze_to_failure=False)
+    assert s0["control_smoothness"]["oscillation_growth_amplitude_floor_m"] == 0.0
+    assert s0["control_smoothness"]["oscillation_stretches"][0]["growing"] is True
+    assert _growth_penalty(s0) == pytest.approx(1.27, abs=0.15)
+    assert s0["executive_summary"]["overall_score"] < s["executive_summary"]["overall_score"]
+
+
+# (b) the end-peak rule — in the code, OFF in the registry
+
+
+@pytest.mark.parametrize("duration_s", [20.0, 300.0])
+def test_end_peak_rule_is_off_by_default(duration_s: float):
+    t, e = _divergence(duration_s)
+    r = oscillation_envelope_growth(e, t, None, np.full(t.size, 12.0))
+    st = r["oscillation_stretches"][-1]
+    assert st["end_ratio"] > END_RATIO, "the divergence is in the table either way"
+    assert st["diverging"] is False and r["oscillation_diverging"] is False
+
+
+@pytest.mark.parametrize("duration_s", [20.0, 300.0])
+def test_end_peak_rule_scores_a_divergence_its_last_window_sees(duration_s: float):
+    """Candidate rule on the grid alignment it needs (the last window ends at the stretch end), 20 noise seeds: DIVERGING,
+    full deduction. On the 300 s stretch — the corridor's length — the rank rule alone sees none of them."""
+    rank_only = 0
+    for seed in range(20):
+        t, e = _divergence(duration_s, seed=seed)
+        v = np.full(t.size, 12.0)
+        r = oscillation_envelope_growth(e, t, None, v, end_ratio_min=END_RATIO)
+        st = r["oscillation_stretches"][-1]
+        assert st["diverging"] is True and st["growing"] is True and r["oscillation_diverging"] is True, seed
+        assert _deduction(r) == 15.0 and r["oscillation_amplitude_runaway"] is True, seed
+        rank_only += bool(oscillation_envelope_growth(e, t, None, v, end_ratio_min=0.0)["oscillation_stretches"][-1]["growing"])
+    if duration_s == 300.0:
+        assert rank_only == 0
+
+
+def test_a_divergence_is_scored_on_its_last_windows():
+    """A whole-stretch fit dilutes on a 300 s stretch: the scored slope is the tail's, and only the tail's."""
+    t, e = _divergence(300.0)
+    r = oscillation_envelope_growth(e, t, None, np.full(t.size, 12.0), end_ratio_min=END_RATIO)
+    st = r["oscillation_stretches"][-1]
+    assert st["slope_mps"] < OSCILLATION_AMPLITUDE_GROWTH_THRESHOLD_MPS < st["tail_slope_mps"]
+    assert r["oscillation_rms_growth_slope_mps"] == st["tail_slope_mps"]
+
+
+def test_end_peak_rule_needs_the_floor():
+    t, e = _divergence(60.0)
+    r = oscillation_envelope_growth(e, t, None, np.full(t.size, 12.0), amplitude_floor_m=0.0, end_ratio_min=END_RATIO)
+    assert r["oscillation_diverging"] is False
+    t, e = _divergence(60.0, body_amp_m=0.0003 * np.sqrt(2.0), noise_m=0.0)      # the same shape at millimetre size: last window 3.7 mm
+    r = oscillation_envelope_growth(e, t, None, np.full(t.size, 12.0), end_ratio_min=END_RATIO)
+    st = r["oscillation_stretches"][-1]
+    assert st["end_ratio"] > END_RATIO and st["rms_end_m"] < FLOOR_M
+    assert st["diverging"] is False and st["growing"] is False
+
+
+@pytest.mark.parametrize("kind", ["white", "band_1hz"])
+def test_end_peak_rule_is_silent_on_stationary_noise(kind: str):
+    """15 mm RMS, 200 seeds: 0 diverging stretches (the largest end ratio measured is 2.8 against a bar of 10)."""
+    from scipy.signal import butter, sosfiltfilt
+    sos = butter(2, [0.7, 1.4], btype="band", fs=1.0 / DT, output="sos")
+    t = np.arange(0.0, 60.0 + DT, DT); v = np.full(t.size, 12.0)
+    worst = 0.0
+    for seed in range(200):
+        x = np.random.default_rng(seed).normal(0.0, 1.0, t.size)
+        if kind == "band_1hz":
+            x = sosfiltfilt(sos, x)
+        r = oscillation_envelope_growth(x * (0.015 / x.std()), t, None, v, end_ratio_min=END_RATIO)
+        assert r["oscillation_diverging"] is False, seed
+        worst = max([worst] + [st["end_ratio"] for st in r["oscillation_stretches"] if st["scorable"]])
+    assert worst < 5.0
+
+
+def test_end_peak_rule_leaves_a_burst_that_recovers_alone():
+    t = _t(40.0)
+    env = 0.01 + 0.25 * np.exp(-((t - 20.0) ** 2) / (2 * 2.0 ** 2))
+    r = oscillation_envelope_growth(env * np.sin(2 * np.pi * 0.5 * t), t, np.full(t.size, 0.025), np.full(t.size, 5.5), end_ratio_min=END_RATIO)
+    assert r["oscillation_stretches"][0]["growing"] is False and r["oscillation_diverging"] is False
+
+
+@pytest.mark.xfail(strict=True, reason="T-METRIC-OSC-GROWTH-END-ANCHOR (open): the window grid is anchored at the run start, so up to 1 s of a "
+                                       "stretch's tail is in no window — the end-peak rule sees this divergence at 3 of 20 window phases. "
+                                       "Why OSCILLATION_GROWTH_END_RATIO_MIN stays 0.0.")
+def test_end_peak_rule_sees_a_divergence_at_every_window_phase():
+    for k in range(20):
+        t, e = _divergence(300.0, grid_phase_s=k * 0.05)
+        r = oscillation_envelope_growth(e, t, None, np.full(t.size, 12.0), end_ratio_min=END_RATIO)
+        assert r["oscillation_diverging"] is True, f"window phase {k * 0.05:.2f} s"
 
 
 # ── real-recording tier: the 2026-11-08 set that fixed the constants ──────────────────────────────────────────

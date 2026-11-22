@@ -418,6 +418,16 @@ OSCILLATION_STATIONARY_DKAPPA: float = 0.001        # 1/m — ptp of curvature_m
 OSCILLATION_GROWTH_MIN_WINDOWS: int = 5             # —   a stretch of >= 5 consecutive windows (>= 6 s) is scorable
 OSCILLATION_GROWTH_MONOTONE_RHO_MIN: float = 0.7    # —   Spearman rho(time, envelope); a burst that recovers (s_loop R40
                                                     #       132536: 0.08→0.75→0.18 m, rho 0.57) is a disturbance, not growth
+OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M: float = 0.010  # m — 2026-11-21 (T-METRIC-OSC-GROWTH-AMPLITUDE): a stretch is GROWING only when its LAST window's envelope is at least this.
+                                                     # The rank test reads a trend and never its size: three I-79 corridor runs were flagged on envelopes ending at 2.6–3.6 mm
+                                                     # (hill_g2 2.1, hill_highway 7.4). Pool-wide it clears 41 labels ending at <= 7.4 mm and keeps 31 ending at >= 10.8 mm (every pinned grower >= 19.9). 10 mm RMS at ~1 Hz is ~0.39 m/s²
+                                                     # RMS lateral accel (ISO 2631's 0.315 comfort line) and is the LMPC oracle's own floor. 0.0 = legacy (no floor).
+OSCILLATION_GROWTH_END_RATIO_MIN: float = 0.0        # — 2026-11-21, NOT PROMOTED (candidate 10.0): a scorable stretch whose last window is its maximum, >= the floor and >= this ×
+                                                     # the median of its earlier windows is DIVERGING (and GROWING) whatever its rho, scored on max(pooled slope, its slope over
+                                                     # the last MIN_WINDOWS windows). At 10.0 it catches six 18 m/s runs the rank rule scores 0 (rho −0.23 … 0.55, end ratio
+                                                     # 16.6–76.5; every other scorable stretch in the pool <= 8.6) and nothing else — but it reads the window GRID's last window,
+                                                     # and the grid drops up to 1 s of a stretch's tail: a 6×/s divergence over the last 2 s is seen at 3 of 20 window phases.
+                                                     # Stays 0.0 (off; needs the floor > 0) until the tail is read on a window anchored at the stretch END (T-METRIC-OSC-GROWTH-END-ANCHOR).
 
 # ── Inter-frame control extrapolation ─────────────────────────────────────────
 INTERFRAME_STALE_GT_THRESHOLD_MS: float = 50.0     # ms — skip inter-frame if GT older than this
