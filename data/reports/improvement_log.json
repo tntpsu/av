@@ -1884,5 +1884,24 @@
     "prevention": "Physics-first bounds: derive a plausibility limit from v*dt, not a constant; replay the integrator from recorded inputs",
     "detection_method": "lint map_odometer_vs_gt FAIL on one corridor run, then an offline replay from recorded positions",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-21",
+    "commit_summary": "d177348 fix(lint): find a track file in any directory under tracks/",
+    "issue": "Lint track_end_reach SKIPped ('no track file') on every I-79 corridor recording, including all 24 runs of the O1 gate: tools/gt_station_replay.track_yaml_for resolved a recording's track_id by name in tracks/ and tracks/scenarios/ only. PhilViz's /api/track/<name>/curve-windows had its own copy of the lookup and 404'd on every scenario and corridor track.",
+    "deduction_eliminated": "None (lint coverage): track_end_reach now judges corridor recordings \u2014 PASS 24/24 on the O1 gate (reached 4550.1\u20134551.9 of 4561.0\u20134561.9 m, 0 frames past the end).",
+    "tracks_affected": [
+      "i79_nb_km3_steep_curve",
+      "i79_nb_km37_rolling",
+      "i79_nb_km53_climb",
+      "i79_nb_km180_descent",
+      "every track under tracks/corridors/"
+    ],
+    "root_cause": "An input addressed by NAME in a fixed list of directories instead of wherever the track lives \u2014 the second instance after ec7863b (the orchestrator's map, 2026-11-20). A check that cannot find its input reported SKIP, which reads exactly like 'not applicable', so a clean gate hid it.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-detection",
+    "prevention": "One resolver for track files that walks tracks/** (done) plus a test that every track file is found by its name and that the closure test saw a corridor file (done). Still open: a lint whose input is missing on a recording with a track_id should WARN, not SKIP; siblings listed in tasks.md T-LINT-TRACK-LOOKUP-BY-NAME (scorer curve windows miss tracks/scenarios/, suite_history family, PhilViz track list).",
+    "detection_method": "Second look at a passing gate: reading the lint's PASS / SKIP per run instead of its FAIL count",
+    "detection_delay_iterations": 0
   }
 ]
