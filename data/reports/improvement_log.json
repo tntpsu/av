@@ -1903,5 +1903,24 @@
     "prevention": "One resolver for track files that walks tracks/** (done) plus a test that every track file is found by its name and that the closure test saw a corridor file (done). Still open: a lint whose input is missing on a recording with a track_id should WARN, not SKIP; siblings listed in tasks.md T-LINT-TRACK-LOOKUP-BY-NAME (scorer curve windows miss tracks/scenarios/, suite_history family, PhilViz track list).",
     "detection_method": "Second look at a passing gate: reading the lint's PASS / SKIP per run instead of its FAIL count",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-21",
+    "commit_summary": "0153ebb fix(scoring): require a 10 mm last window before a stretch reads GROWING (OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M = 0.010, kill 0.0)",
+    "issue": "Control 'Oscillation Growth' labelled a stretch GROWING on a rank test alone (Spearman rho >= 0.7) with no size condition: 3 of the 24 I-79 O1-gate runs (envelopes ending at 2.6-3.6 mm, at-car RMSE under 5 mm), hill_g2 (2.1 mm) and hill_highway (7.4 mm) printed GROWING; one October hill_g1 run lost 1.87 Control points on a 5 mm stretch. The label was the one item filed against a corridor run (O1's last clause).",
+    "deduction_eliminated": "1.87 Control points on ONE recording (20261007_195034: Control 98.13 -> 100.0, overall 89.45 -> 89.71). 41 GROWING labels cleared pool-wide (72 -> 31), 40 of them at 0 points. Goldens and the 24 O1 runs: zero score delta. The car did not get better - a label was wrong.",
+    "tracks_affected": [
+      "i79_nb_km37_rolling",
+      "i79_nb_km180_descent",
+      "hill_g2_stop_on_grade",
+      "hill_highway",
+      "hill_g1_grade_following_v2"
+    ],
+    "root_cause": "The stretch verdict used a rank statistic, which reads a trend's direction and consistency but never its size, so a position-locked millimetre envelope that happens to rise along a stretch read as instability. Filed 2026-11-19 (T-METRIC-OSC-GROWTH-AMPLITUDE) from the 18 m/s probe; the corridor instance came from the O1 gate's second look on 2026-11-21.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "A detector's verdict needs a size condition as well as a shape condition - state the smallest amplitude that counts when the detector is written. And a detector's window grid is part of its frame: the companion end-peak rule passed on six real runs and failed its synthetic check because 'the last window' ends up to 1 s before the stretch does (seen at 3 of 20 grid phases) - a criterion on a window must state the window's alignment, and be tested across phases (T-METRIC-OSC-GROWTH-END-ANCHOR, strict-xfail reproducer in tests/test_oscillation_growth_stationary.py).",
+    "detection_method": "O1 gate second look (analyze section 3 per-stretch GROWING lines on runs with Control 100.0), then a pool survey of 1,655 recordings with the detector at kill / candidate values; criteria preregistered in ea067f0 before the scorer edit",
+    "detection_delay_iterations": 0
   }
 ]
