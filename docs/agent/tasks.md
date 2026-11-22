@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-21 20:30 (O1 gate: all 24 runs pass every measured criterion in both regimes; the second look fixed a lint that could not see the corridor — T-LINT-TRACK-LOOKUP-BY-NAME — and classified 3 `GROWING` flags as the open scorer item T-METRIC-OSC-GROWTH-AMPLITUDE). Previous: 2026-11-21 15:44 (O1: the lane-width-on-grade fix PROMOTED — the corridor's rolling-terrain Perception 95.1 → 100.0; the single-line fallback filed for O5; the odometer guard armed).
+**Last updated:** 2026-11-21 20:52 (T-METRIC-OSC-GROWTH-AMPLITUDE: the whole pool surveyed with today's detector — 1,655 recordings — and the criteria for an amplitude floor and an end-peak divergence rule preregistered before any scorer edit). Previous: 2026-11-21 20:30 (O1 gate: all 24 runs pass every measured criterion in both regimes; the second look fixed a lint that could not see the corridor — T-LINT-TRACK-LOOKUP-BY-NAME — and classified 3 `GROWING` flags as the open scorer item T-METRIC-OSC-GROWTH-AMPLITUDE).
 
 ---
 
@@ -459,6 +459,79 @@ millimetre envelope, in both display regimes.
   trend test ranks road geometry; the car also spawns at exactly zero error on the lead-in, which biases ρ positive. Largest windows sit at
   stations 3840 m (κ 9.1e-4), 3684 m, 3132–3144 m and 1859–1883 m; corr(mean envelope, |dκ/dt|) +0.53.
 - *Not identified:* what in the road makes km 37's envelope double in its last 33 s (1 → 2 mm; not chased at this size).
+
+**Design input (2026-11-21 20:15–20:50, read-only — today's detector on the WHOLE pool):** 1,656 recordings, 1 unreadable, 1,655 scored, all in
+`stationary` mode: 4,875 stretches, 3,114 scorable, 72 GROWING in 68 recordings; 24 recordings carry a deduction (3 of them EXPERIMENT). The
+per-window envelopes were captured from the detector's own Spearman call; a rule rebuilt offline from them equals the detector on 1,655 / 1,655
+(labels, slope, runaway), so the what-if numbers below are the detector's.
+
+| Floor on the LAST window's envelope | GROWING labels cleared (of 72) | Recordings whose deduction changes | Runaway changes |
+|---|---|---|---|
+| 5 mm | 26 | 0 | 0 |
+| 8 mm / 10 mm | 41 | 1 (`20261007_195034`, hill_g1 v2: 0.80 → 5.00 mm, 1.87 → 0) | 0 |
+| 15 mm | 43 | 2 | 0 |
+| 20 mm | 44 | 3 (breaks pinned `164254`, tail 19.9 mm) | 0 |
+
+- *The filed false positives' last windows:* corridor 2.63 / 3.42 / 3.61 mm, hill_g2 2.14 mm, hill_highway 7.43 mm. *Every real grower on record:*
+  ≥ 19.9 mm (pinned `164254` 19.90 and 56.94, `20261107_143609` 20.40, `192326` 32.60, `192742` 39.08, `132650` 51.63; goldens mixed_radius 38.45,
+  sweeping_highway 147.2). Nothing sits between 7.43 and 19.9 mm except the one October G1 stretch at 5.00.
+- *Why 10 mm:* it is the constant `tools/lmpc_loop_oracle.py` already uses for "the last window must be a real oscillation" (ONE definition), and
+  10 mm RMS at the loop's ≈ 1 Hz mode is 0.39 m/s² RMS lateral acceleration — the ISO 2631 0.315 m/s² line the ACC deadband already uses.
+  A floor derived from 0.315 exactly (5.6–8 mm) does not clear hill_highway's 7.43 mm.
+- *Rejected on measurement:* (1) the oracle's last / first ≥ 1.5 ratio in the scorer — 33 new flags, among them pinned-zero `20261103_155628`
+  (ρ 0.03) and the hill_highway golden (ρ −0.24); a 2-s window is too noisy for a two-point ratio. (2) "A stretch that ends in an e-stop reads as
+  runaway" — 23 recordings have e-stop frames; 7 scorable stretches end within 3 s before the first one: five 18 m/s runs the end-peak rule below
+  catches, and two the rank rule already flags. The clause adds nothing and would need a new detector input.
+- *The divergence signature (half b):* last window = the stretch's maximum, ≥ the floor, and a multiple of the MEDIAN of the stretch's earlier
+  windows. That multiple, over the 29 scorable stretches in the pool with a last window ≥ 10 mm that is the stretch's maximum, tops out at
+  2.9, 3.2, 3.4, 3.6, 4.0, 4.7 for stretches that did not diverge, 8.0 and 8.6 for two the rank rule already flags, then **16.6, 20.1, 31.1, 40.2,
+  40.9, 76.5** — the six 18 m/s runs that left the road (`20261119_180657`, `_174808`, `_182823`, `_201101`, `_182712`, `_192616`). R = 5, 10 and
+  15 select the same six; 10 has > 2× margin on both sides of the gap. Without the floor the ratio fires on 821 all-zero stretches.
+- *A whole-stretch slope dilutes on a long stretch* — the corridor's are 316 s: 315 windows at 0.3 mm and a 5-window divergence to 400 mm fit
+  0.04 mm/s, under the 1 mm/s benign line. So a diverging stretch is scored on its last `MIN_WINDOWS` windows, and the scored slope is the larger
+  of that and the unchanged pooled slope of the rank-growing stretches.
+
+**Preregistration (2026-11-21 20:52, written and committed BEFORE any scorer edit). Two registry constants, each with its kill value:**
+- **(a) `OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M = 0.010`** (0.0 = legacy): a stretch is GROWING only when its last window's envelope ≥ the floor.
+- **(b) `OSCILLATION_GROWTH_END_RATIO_MIN = 10.0`** (0.0 = off; needs the floor): a scorable stretch whose last window is its maximum, ≥ the
+  floor and ≥ 10 × the median of its earlier windows is DIVERGING (and GROWING); scored slope = max(pooled rank-growing slope — unchanged —,
+  the steepest diverging stretch's slope over its last `OSCILLATION_GROWTH_MIN_WINDOWS` windows). Thresholds, scale, cap and the runaway
+  formula (zero-crossing ≥ 0.2 Hz and slope > 2 mm/s) are not touched.
+
+*n and why:* a scorer change cannot change a recording, so every check is a deterministic re-score — n = 1 per recording, the whole pool
+(1,655), 0 Unity runs. *Calibration caveat, stated before the result:* R is placed inside a gap measured on ONE experiment (six runs, two tracks,
+18 m/s, 2026-11-19); the only independent checks available are synthetic.
+
+*Criteria for (a) — all must hold:*
+1. Both constants at their kill value reproduce today's detector on every recording of the pool (labels, slope, runaway): 0 differences.
+2. The six goldens: zero delta on overall and every layer (`/revalidate --golden`); `test_scoring_regression.py` and
+   `test_comfort_gate_replay.py` green with no fixture or baseline edit.
+3. `tests/test_oscillation_growth_stationary.py` green with no existing expectation edited (the five pinned deductions, the seven pinned
+   zeros, the s_loop reversal tier, burst-that-recovers).
+4. The five filed false positives read not-growing: corridor `20261121_182413`, `_183736`, `_174401`; hill_g2 `20261119_180116`;
+   hill_highway `20261119_180406`.
+5. Pool-wide with (b) off: 41 labels cleared, 0 newly growing; exactly ONE recording's deduction changes (`20261007_195034`, 1.87 → 0.00);
+   no deduction rises; no runaway flag changes.
+6. The 24 O1-gate runs: 0 GROWING stretches, overall unchanged.
+
+*Criteria for (b) — all must hold, or (b) stays at 0.0 and (a) is promoted alone:*
+1. `20261119_180657` reads DIVERGING, runaway YES, deduction 15.0.
+2. Pool-wide against (a) alone: exactly six recordings change — the six above, each 0 → 15.0 and runaway NO → YES — and every one carries the
+   `exp_ab_target_speed_18` arm. No recording without an EXPERIMENT arm changes in any label, slope or flag.
+3. Goldens zero delta and the pinned tests unchanged with (b) on; (b) at 0.0 = (a) alone exactly.
+4. New synthetic tests (the only check independent of the six runs): a 1 Hz, 15 mm oscillation whose amplitude grows 6× per second over its
+   last 2 s (the six measured runs grow 5–8× per 1-s window step) — on a 20 s stretch AND on a 300 s stretch (the corridor's length), 20 noise
+   seeds each — reads DIVERGING with the full deduction on every seed, while the rank rule alone (R = 0) misses every 300 s case; the same
+   shape at millimetre size (body 0.3 mm, last window < 10 mm) reads not-growing; stationary noise (15 mm RMS, white and 1 Hz band-limited,
+   200 seeds each) gives 0 diverging stretches; burst-that-recovers stays not-growing.
+   *Reported, not gated:* the slowest end-divergence the rule still sees on a 300 s stretch. By arithmetic a growth of e per second over 3 s
+   puts the last window at ≈ 10× the body — the edge; nothing in the pool diverges that slowly at the end of a long stretch, so it is a
+   stated limit, not a tuned case.
+
+*Known before the result — NOT caught by this detector:* `20261119_180802` (sweeping_highway, 18 m/s, e-stop at 56.6 s). Its only scorable stretch
+ends at 43.0 s (ρ −0.52); the car diverges after the arc, where no stationary window exists. The Safety layer scores its e-stop.
+*Not changed here:* the stationarity tolerance wider than the corridor's whole curvature range (the "second cause" above). The floor removes
+its symptom at millimetre size; a centimetre-size trend ranked across several arcs of one 316 s stretch would still read as growth.
 
 ### T-TRAFFIC-DENSE-FOLLOWERS — DONE 2026-11-16 (L3d: two reactive followers in the target lane; attribution of a road user's braking; one Unity fix)
 **Scenario:** `tracks/scenarios/highway_3lane_l3d_two_reactive_followers.yml` = L3c translated +40 m (ego 50, F1 51, lead 160) + F2 (`reaction: idm`, desired 12 m/s → IDM
