@@ -47,9 +47,12 @@ def _lateral_error_at_car(f: h5py.File) -> np.ndarray:
     """The scorer's lateral-error frame (CLAUDE.md "Lateral-error frame", 2026-09-28): the car's road-frame cross-track vs the selected lane centre,
     returned in ref_x sign — a drop-in for `control/lateral_error`, which is the PERCEPTION reference point's lookahead offset. On a multi-lane
     track the CV detector pairs dashed dividers and that field reads 3 m while the car is centred (2026-11-13: these mtime-latest tests failed
-    on a highway_3lane recording for exactly that); the perception layer is report-only there. Falls back to the legacy field on older files."""
+    on a highway_3lane recording for exactly that); the perception layer is report-only there. Falls back to the legacy field on older files.
+    Unity's d is +right OF CENTRE; ref_x is + when the lane centre is right OF THE CAR — the conversion is a negation
+    (`drive_summary_core.select_lateral_error_frame`). This helper returned d un-negated from 2026-11-13 to 2026-11-22: the one signed consumer,
+    test_steering_direction_consistency, had no qualifying frame on 10 of the 11 newest recordings and read the 11th backwards."""
     k = 'ground_truth/selected_lane_cross_track_road_frame_at_car'
-    return f[k][:] if k in f else f['control/lateral_error'][:]
+    return -f[k][:] if k in f else f['control/lateral_error'][:]
 
 
 class TestDivergencePrevention:
@@ -128,10 +131,13 @@ class TestDivergencePrevention:
             # Opposite sign = wrong direction.
             significant = (np.abs(lat_err) > 0.1) & (np.abs(steering) > 0.05)
             # On an arc the command is the curvature feedforward (0.28–0.41 on s_loop's R40) and its sign says nothing about the correction:
-            # a car 0.10–0.18 m inside the arc read as 100 % "wrong direction" on every s_loop drive (2026-11-18).
+            # the side the car settles on is the law's steady state (LMPC 0.10 m outside on s_loop, Stanley 0.13 m inside on hairpin_15), so one of
+            # the two reads 100 % "wrong direction" whichever sign the error carries (2026-11-18, s_loop).
             if 'control/curvature_map_abs' in f:
                 significant &= np.abs(f['control/curvature_map_abs'][:]) < STRAIGHT_MAP_CURVATURE_MAX
 
+            if np.sum(significant) == 0:
+                pytest.skip(f"No straight frame with |at-car error| > 0.1 m and |steering| > 0.05 — nothing to test. Recording: {latest.name}")
             if np.sum(significant) > 0:
                 # Opposite sign = wrong direction (steering reinforces error instead of correcting)
                 wrong_dir = ((lat_err[significant] > 0) & (steering[significant] < 0)) | \
