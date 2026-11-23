@@ -1,6 +1,38 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-22 22:40 (L set certified in BOTH cadence regimes on the promoted config: asleep 6 PASS + L3c WARN, awake 6 PASS + L3c WARN after a lint correction — L3d's `lmpc_heading_lead` WARN was a lane-change settle read as a pre-steer conflict (`bba3ec7`); L3c's WARN is the middle lane's perception reference, now split by target lane in the lint (`c715b24`); local main is not pushed). Previous: 2026-11-22 18:55 (a dead nightly run mails its cause — `tools/nightly/run_guards.sh`, exit 4 / 5 / 6; goldens re-frozen at 99.3–100.0, the 10-05 recordings kept as witnesses; full suite 5561 passed / 0 failed; committed 19:20–22:06 as 7d2ae6a, 157e58b, 6b27933, ec3ddd4, 394f744, a5c87ca, c59e0c2, 8b27353).
+**Last updated:** 2026-11-22 23:45 (O3's C# half: the spawn defect is EVERY start — the chassis box begins 0.50 m inside the road — fixed behind an arm, `003cc59`, default legacy, NOT promoted; 0.00 N·s on 18 starts with the arm true, asleep 8 s probes only. O0: the score floors now read a production drive and enforce all eight layers, raised to 94.5 / 94.6 (`4fe85cb`); the steering-sign test reads the recording's sign contracts (`b21d6a0`); the at-car pair lint no longer WARNs on a lane held to millimetres (`81e8536`); local main is not pushed). Previous: 2026-11-22 22:40 (L set certified in BOTH cadence regimes on the promoted config: asleep 6 PASS + L3c WARN, awake 6 PASS + L3c WARN after a lint correction — L3d's `lmpc_heading_lead` WARN was a lane-change settle read as a pre-steer conflict (`bba3ec7`); L3c's WARN is the middle lane's perception reference, now split by target lane in the lint (`c715b24`); local main is not pushed).
+
+## 2026-11-22 23:45 — The spawn defect is every start, fixed behind an arm; the score floors are live on all eight layers (not pushed)
+
+- **O3, C# half — mechanism found, fix built, NOT promoted (`003cc59`; T-UNITY-SPAWN-ON-ARC):** every start wrote the rigidbody ORIGIN onto the
+  road point, so the chassis box begins 0.50 m inside the road mesh and PhysX ejects it — a clean pop (0.69–51 N·s on all 35 registered starts) or
+  a kick (87–231 kN·s on three of the four I-79 sections without their lead-in). The arc was a correlate. `--spawn-at-ride-height true` places
+  the chassis at the suspension's rest clearance: **0.00 N·s, four wheels grounded on 18 starts** (arcs, grades, the four section starts, 7 base
+  tracks). Measured on 8 s probes, display ASLEEP (median dt ≈ 0.035 s), 50 / 50 rc = 0. The default stays LEGACY: arm false on the rebuilt player
+  reproduces the previous player to the digit, and today's goldens were registered on the legacy spawn. New fields
+  `vehicle/spawn_at_ride_height`, `vehicle/chassis_collision_impulse_max_ns`; new lint `spawn_chassis_impulse`. Detail and promotion plan: tasks.md.
+- **O3 status against its three clauses:** (1) clean spawn on an arc / grade without a lead-in — met on probes with the arm true, not the default,
+  no full-length run scored; (2) a run starting at 12 m/s — not started (the ego is still zeroed at spawn); (3) the corridor sections on O1's
+  gates without the 60 m lead-in — not started.
+- **O0 — the score floors were not doing their job (`4fe85cb`; T-SCORE-FLOOR-PICKER-EXPERIMENT):** three defects behind one another — the picker
+  took experiments and scenarios, the tool's layer update died on a swallowed ImportError, and the layer test read a key the scorer never
+  emitted, so it SKIPPED on every run. Fixed; floors raised from 77.0 / 92.0 to 94.5 / 94.6 with all eight layers; replayed over the production
+  pool since 11-19 in both regimes (minimum margin 4.7 on s_loop). A drift rail, not the pass bar.
+- **O0 — the steering-sign test reads the recording's sign contracts (`b21d6a0`; T-TEST-STEERING-DIRECTION-RULE, option (a)):** replayed over 581
+  production two-lane recordings since 10-18: 556 PASS, 23 skip, 2 real NOT-PASS (a mixed-sign development run of 11-10, a 51-frame kicked spawn).
+- **Lint — `at_car_pair_convention` (`81e8536`; T-LINT-AT-CAR-PAIR-NOISE-FLOOR):** 57 production recordings (34 / 40 hill_g1, 22 / 48 hill_g2) read
+  WARN "the fields no longer measure one quantity" while agreeing to 6.2 mm; now SKIP "NOT MEASURABLE". The G1 / G2 `contracts:` badges lose a
+  false WARN from tonight.
+- **What tonight's 02:00–05:00 jobs run on:** the rebuilt player (stamp `3f65e992f287`) on the LEGACY spawn arm; every new recording carries the
+  two spawn fields, so its lint reports the start's impulse; the suite reads the raised floors against the freshest production drive per track.
+- **Tests:** the full suite on `4fe85cb` through `tools/nightly/run_suite.sh` (23:36, the wrapper tonight's 02:00 job uses): **5594 passed, 16
+  skipped, 6 xfailed, 0 failed**; timing pass 4 passed + 1 xpass. Both layer-floor tests RAN and passed (they had skipped on every run before).
+  Tier-1 comfort gate 14 passed.
+- **Filed, not fixed:** T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE, T-LINT-CURVATURE-STEERING-UNSIGNED-LABEL, T-TEST-TWO-LANE-PICKER-FRAME-FLOOR.
+- **Not tested:** the spawn arm AWAKE, on any full-length run, at speed, or on circle / oval / autobahn_30; km37_rolling's 0.200 m start clearance
+  is unexplained; floors exist only for s_loop and hill_highway; the 10 mm pair-agreement floor is the scorer's resolution, not an identification.
+- **Commits (23:05–23:32, not pushed):** `003cc59` spawn arm + fields + lint · `81e8536` at-car pair · `b21d6a0` steering-sign test · `4fe85cb`
+  score floors.
 
 ## 2026-11-22 18:55 — a dead nightly run mails its cause, not last night's gate; goldens re-frozen; L set re-seeded (committed 19:20)
 
@@ -49,7 +81,7 @@
   two-lane recording — since 17:35 the hill_highway golden — and its helper had returned Unity's cross-track (+right of centre) where ref_x
   sign (+ = centre right of the car) was promised, since 2026-11-13. Hidden for nine days by a pass with zero qualifying frames (533 of 627
   eligible recordings have none). Corrected sign: 26 of 28 measured recordings since the 11-13 player read 0 % wrong; the old sign reads them
-  100 % wrong. An empty sample now skips with its reason. **Open (T-TEST-STEERING-DIRECTION-RULE):** the rule ignores the heading term — an
+  100 % wrong. An empty sample now skips with its reason. **Closed 23:20 (T-TEST-STEERING-DIRECTION-RULE, `b21d6a0` — the test now reads the sign lints):** the rule ignored the heading term — an
   asleep hairpin_15 run that is the newest two-lane file at 02:00 reads 1–3 Stanley exit frames as a break. That would be the test, not a
   regression; tomorrow night's nightly reads whatever tonight's sweeps record last on a two-lane track.
 - **Nightly delivery guarded (T-NIGHTLY-DELIVERY-DIRTY-TREE; `ec3ddd4`, live tonight):** `PROMPT.md` Step 6 ran `git add tests/`
@@ -64,7 +96,7 @@
   reports. `157e58b`'s body says "eight strict xfails": that is the count of xfailed TESTS in `0153ebb`'s run; the list held 7 entries.
 - **Open, the user's call:** (1) a separate credential for the nightly jobs — the one change that removes the coupling with interactive
   sessions; the guards only bound the damage. (2) O0's done-when reads the TEST report only; the false mail came from a job it does not name.
-  (3) `tests/scores.json` floors are not raised (T-SCORE-FLOOR-PICKER-EXPERIMENT).
+  (3) ~~`tests/scores.json` floors are not raised~~ — raised 23:30, `4fe85cb` (T-SCORE-FLOOR-PICKER-EXPERIMENT DONE).
 
 
 ## 2026-11-21 21:33 — a GROWING label needs a size: amplitude floor PROMOTED, end-peak rule NOT
@@ -147,7 +179,7 @@
   (`resolve_track_map_path`): before, a track outside tracks/ and tracks/scenarios/ ran with NO map (odometer 0.0 for 4.5 km).
 - **Measured (one run, awake):** overall 100.0, every layer ≥ 99.8, at-car lateral RMSE 0.0033 m, lint 0 FAIL. The longitudinal loop hunts on the climb
   (throttle ↔ brake at ≈ 0.9 Hz, braking on 28 % of climb frames) — T-LONG-GRADE-HUNT; no score sees it.
-- **Filed:** T-UNITY-SPAWN-ON-ARC (a track starting on an arc spawns the car into the road; generated sections get a 60 m level lead-in), T-LONG-GRADE-HUNT.
+- **Filed:** T-UNITY-SPAWN-ON-ARC (a track starting on an arc spawns the car into the road; generated sections get a 60 m level lead-in — mechanism found and fix built behind an arm 2026-11-22, `003cc59`, not promoted), T-LONG-GRADE-HUNT.
 - **Not tested:** asleep regime, traffic, other sections.
 
 ## 2026-11-19 21:05 — Target speed stays 12 m/s: 15 passes, but the 18 m/s margin probe leaves the road

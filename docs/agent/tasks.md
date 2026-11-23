@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-22 22:40 (L set certified display-asleep and awake — 6 PASS + L3c WARN in each; T-LINT-HEADING-LEAD-MANOEUVRE-WINDOW DONE `bba3ec7`: a lane-change settle is no longer read as a pre-steer conflict; T-PERC-SINGLE-LINE-FALLBACK gains the per-lane measurement, `c715b24`). Previous: 2026-11-22 18:55 (T-NIGHTLY-STALE-RESULT-ON-DEAD-RUN, T-GOLDEN-REFREEZE-2026-11-22, T-TEST-STEERING-DIRECTION-SIGN, T-NIGHTLY-DELIVERY-DIRTY-TREE — committed 19:20 as 7d2ae6a … a5c87ca).
+**Last updated:** 2026-11-22 23:45 (T-UNITY-SPAWN-ON-ARC: the defect is every start, fix BUILT behind an arm `003cc59`, default legacy, NOT promoted; T-LINT-AT-CAR-PAIR-NOISE-FLOOR DONE `81e8536`; T-TEST-STEERING-DIRECTION-RULE DONE `b21d6a0`; T-SCORE-FLOOR-PICKER-EXPERIMENT DONE `4fe85cb` — floors 94.5 / 94.6 with all eight layers enforced). Previous: 2026-11-22 22:40 (L set certified display-asleep and awake — 6 PASS + L3c WARN in each; T-LINT-HEADING-LEAD-MANOEUVRE-WINDOW DONE `bba3ec7`: a lane-change settle is no longer read as a pre-steer conflict; T-PERC-SINGLE-LINE-FALLBACK gains the per-lane measurement, `c715b24`).
 
 ---
 
@@ -198,14 +198,19 @@ states the conversion in words ("negated road-frame d"). The helper's one signed
 **Verified:** the file 6 / 6, `test_real_data_validation.py` 5 / 5; full suite re-run 18:42 — 5554 passed, 0 failed, 18 skipped, 6 xfailed
 (timing pass 4 passed + 1 xpassed); the test PASSES on the hill_highway golden (3 / 3 frames corrective), the file tonight's nightly reads.
 
-**NOT fixed — T-TEST-STEERING-DIRECTION-RULE, OPEN (tests, O0):** the rule compares the command with the CROSS-TRACK sign alone. The 2 of
-28 exceptions are both asleep hairpin_15 runs (`recording_20261119_030214` 1 / 1, `recording_20261113_153758` 3 / 3): 1–3 frames at the R15
-exit under Stanley, car 0.11 m inside, lookahead reference 0.42–0.47 m to the LEFT of the car's axis — the heading term owns the command and
-the error still decays (0.107 → 0.020 m in 0.6 s). The test will read such a run as a break whenever it is the newest two-lane file at 02:00
-(today's AWAKE hairpin golden has no qualifying frame). The thresholds (0.1 m, 0.05) are from the lookahead era: the at-car p95 on arcs is 0.05–0.13 m on today's goldens,
-so the sample is 0–10 frames. Not tuned tonight — two files are not an identification. Options, the user's call: (a) retire the heuristic in
-favour of the sign lints on the newest recording (`curvature_sign_vs_steering`, `at_car_pair_convention`) plus `tests/test_lateral_sign_contract.py`,
-which already test the sign on a plant; (b) score the command against the law's own input (cross-track AND heading). Recommendation: (a).
+**T-TEST-STEERING-DIRECTION-RULE — DONE 2026-11-22 (`b21d6a0`; option (a), the user's choice; tests, O0):** `test_steering_direction_consistency`
+no longer applies its own cross-track heuristic (it ignored the heading term: two asleep hairpin_15 runs read 1–3 Stanley exit frames as a break).
+It reads the recording's three sign contracts on the newest two-lane recording — `check_curvature_sign_pair`, `check_curvature_vs_steering`
+(`curvature_sign_vs_steering`), `check_at_car_pair` (`at_car_pair_convention`) — skips when none is measurable and fails on any measured contract
+that is not PASS. `tests/test_lateral_sign_contract.py` keeps testing the sign on a plant. *The new rule was replayed over the pool before it was
+trusted* (581 production two-lane recordings since 10-18): 556 PASS, 23 with no measurable contract (skip), 2 NOT-PASS —
+`recording_20261110_224913` (mixed_radius, a real mixed-sign development run, agreement 0.612) and `recording_20261120_134751` (the 51-frame km53
+kicked spawn). hairpin_15 45 / 45 PASS, the two asleep runs above included. The first replay read 58 WARN; that was the lint, not the cars
+(T-LINT-AT-CAR-PAIR-NOISE-FLOOR, `81e8536`, landed first). *Filed, not fixed:* **T-LINT-CURVATURE-STEERING-UNSIGNED-LABEL** — on
+`recording_20261110_224913` `curvature_sign_vs_steering` prints "UNSIGNED field" for a signed field with mixed agreement: the verdict is right, the
+label is not. **T-TEST-TWO-LANE-PICKER-FRAME-FLOOR** — `_latest_two_lane` (this file's tests; same rule as `test_real_data_validation`) has no
+frame-count floor, so a crashed 51-frame run that is the newest two-lane file at 02:00 is read as the sample; the score-floor picker got its floor
+(≥ 200 frames) in `4fe85cb`, this one did not.
 
 ### T-NIGHTLY-STALE-RESULT-ON-DEAD-RUN — DONE 2026-11-22 (nightly, O0; `6b27933`, live tonight): a run that died on the usage limit mailed `gate=PASS`
 
@@ -249,12 +254,22 @@ scorer never wrote that key. It does now (rising edges, `tools/drive_summary_cor
 *NOT tested:* the baselines are AWAKE runs and the sweep runs ASLEEP; the 03:08 sweep's own scores for the same six tracks are within 0.1 of
 them, but the cadence regime of those six recordings was not checked. One run per track.
 
-### T-SCORE-FLOOR-PICKER-EXPERIMENT — OPEN 2026-11-22 (tests, O0): `tests/scores.json` cannot be raised until its picker rejects EXPERIMENT recordings
+### T-SCORE-FLOOR-PICKER-EXPERIMENT — DONE 2026-11-22 (`4fe85cb`; tests, O0): the floors read a production drive, and all eight layers are enforced
 
-`tests/test_score_floors.py` reads the mtime-latest recording per track and does not reject experiment recordings (steer injection, a
-`config/exp_*.yaml` overlay). Its floors still sit at the pre-fix values; raising them to today's 99s would let a daytime A/B arm trip the
-nightly as a REAL_BREAK. Make the picker use the same rejection as every other freshest-per-track picker, then raise via
-`tools/update_score_floor.py`.
+One thread, three defects, each hidden behind the last (an excavation chain — one log entry). (1) The picker took the mtime-newest recording whose
+track id CONTAINED the key: experiment recordings, aborted runs and scenarios on the track included. It now takes the newest production drive
+(`experiment_arm` empty) of the track id itself with ≥ 200 frames. (2) `tools/update_score_floor.py` imported that picker without `tests/` on
+`sys.path`; the ImportError was swallowed as "Skipping layer update", so the tool only ever raised the overall floor. (3) Test and tool read
+`layer_breakdowns` from the scorer's summary. The scorer emits `layer_scores`, so `test_layer_scores_meet_floors` SKIPPED on every run. It now
+fails on a missing map and on a floor for a layer the scorer does not emit.
+
+*Floors (the tool, 0.95 headroom, from today's awake goldens):* s_loop overall 77.0 → 94.5, hill_highway 92.0 → 94.6; all eight layers carry a
+floor (92.9–95.0) where four did (65–85). *Replayed over the production pool, both cadence regimes:* s_loop's six drives since the 11-19 budget
+promotion score 99.46–99.50 (Trajectory 97.84–97.98, SpeedCompliance 99.37–99.81; minimum margin 4.7); 41 of 42 hill_highway drives since 11-19
+clear every floor, and the 42nd (`recording_20261120_150959`, Perception 94.0) is cadence-invalid, which the test skips. A drift rail, not the
+pass bar (every layer ≥ 95). *Not tested:* only these two tracks have floors; the replay covers 11-19 onward; an s_loop drive at the pre-11-19
+0.10 g budget reads SpeedCompliance 86.3–86.9 against the 94.6 floor — reverting the budget in the BASE config trips the rail by design (the
+kill-switch overlay is an EXPERIMENT recording and does not). `tests/scores.json` is now in the tool's own 2-space format.
 
 ### L set re-seeded on the promoted config — 2026-11-22 17:36–17:48 (O3 groundwork; 7 runs, one per scenario, AWAKE only)
 
@@ -325,8 +340,43 @@ Not done here (it changes every lint that takes a track file; one item, with its
 paired), centre residual to 0.31 m; Perception Instability −6.0 → Perception 94.0. 0 of the other 9 hill runs today and of last night's 20. The CNN's known
 pairing weakness (CLAUDE.md "needs retraining"); arm-independent. Read lint `perception_lines_vs_gt_lane` on it first.
 
-### T-UNITY-SPAWN-ON-ARC — OPEN 2026-11-20 (Unity; blocks spawning mid-corridor): a track that STARTS on an arc spawns the car into the road
+### T-UNITY-SPAWN-ON-ARC — FIX BUILT 2026-11-22 (`003cc59`; arm default LEGACY, NOT promoted): every start embeds the chassis in the road — the arc was a correlate
 
+*Mechanism (spawn chain read 2026-11-22):* both start-pose writes in `GroundTruthReporter` put the rigidbody ORIGIN on the path's road point. The
+chassis `BoxCollider` (1.85 × 1.0 × 4.0 m, centred on the origin) therefore starts 0.50 m inside the single-sided road mesh — 0.80 m under ride
+height (rest clearance = `wheelSuspensionDistance` 0.35 × (1 − spring target 0.15) = 0.2975 m) — and PhysX ejects it. Where the mesh's triangle
+edges cut the box decides how: a clean pop (0.69–51 N·s) or a 15–231 kN·s kick. An arc or a grade moves the edges; neither is the cause.
+
+*Fix, behind an arm:* `GroundTruthReporter.spawnAtRideHeight` (default `false`; `--spawn-at-ride-height true|false` on the player and on
+`start_av_stack.sh`) → `CarController.PlaceAtRideHeight(roadPoint, rotation)`: the chassis bottom at the suspension's rest clearance above the road
+point along the start pose's up axis, velocities zeroed, `Physics.SyncTransforms`. The clearance is derived from the wheel colliders' own numbers — no
+new constant. Recorded: `vehicle/spawn_at_ride_height` (1 only when the placement was APPLIED, not when it was requested) and
+`vehicle/chassis_collision_impulse_max_ns`. Lint `spawn_chassis_impulse` judges the first second: WARN > 150 N·s, FAIL > 1,500 N·s (Δv 0.1 / 1 m/s
+on 1,500 kg; clean and kicked starts sit two orders of magnitude either side). Player rebuilt and installed (stamp `3f65e992f287`).
+
+*Measured — rebuilt player, 8 s probes, display ASLEEP (median dt ≈ 0.035 s, read from the recordings; not controlled), 50 / 50 probes rc = 0:*
+
+| Arm | Starts | Chassis impulse in the first second |
+|---|---|---|
+| legacy | all 35 registered starts: 10 base tracks, 21 scenarios, the 4 I-79 sections WITH their 60 m lead-in | 0.69–50.76 N·s |
+| legacy | the 4 I-79 sections on their own first metre | km180_descent 231,459 · km3_steep_curve 6.37 · km37_rolling 120,590 · km53_climb 86,937 N·s (three of four end the run inside 170 frames) |
+| true | 18 starts: 7 scratch starts on arcs and grades, the 4 section starts above, 7 base tracks | 0.00 N·s, four wheels grounded, clearance 0.27–0.30 m |
+| false, rebuilt player | 3 scratch starts | 5.93 / 16,322.87 / 168,076.31 N·s — the previous player to the digit |
+
+*Against O3's first clause* ("a section that starts on an arc or a grade spawns cleanly with no lead-in — no impulse, lint clean"): met on 8 s
+probes, asleep, with the arm TRUE. The arm is not the default and no full-length run has been scored on it.
+
+*Promotion — T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE, NOT STARTED (criteria to be preregistered before the runs):* (1) one full-length run per base
+track per cadence regime, arm true against legacy; (2) the 4 I-79 sections regenerated with `--lead-in-m 0` on O1's gates (O3's third clause);
+(3) the L and ACC scenarios, one run each; (4) then the launcher default, a "Comparison boundaries" row and re-registered goldens — today's
+goldens were registered on the legacy spawn. Until then the nightly runs the LEGACY arm on the rebuilt player.
+
+*Not tested:* the display-AWAKE regime; any full-length run, score or golden with the arm true; the I-79 sections' gates without the lead-in; a
+spawn at speed (O3's "rolling" clause — the ego is still zeroed at spawn); grades or vertical curves beyond the I-79 sections'; `allowPitchOnGrade`
+false; circle, oval and autobahn_30 with the arm true. km37_rolling starts at 0.200 m clearance with the arm true where the other starts read
+0.27–0.30 m — not explained. *Withdrawal:* revert the three `.cs` files with a new commit and rebuild (`./build_unity_player.sh`).
+
+*As filed 2026-11-20 (the arc reading — superseded by the mechanism above; "not yet read" is now read):*
 *Measurement (player of 2026-11-18, awake, `tracks/corridors/i79_nb_km53_climb.yml` before its lead-in, start_distance 10 m):* the first
 `[COLLISION_ENTER] … TrackRoad` impulse in `Player.log` is 21.8 / 50.8 N·s on straight starts (L3d 11-20 04:14; the same section behind a 60 m level
 straight), **20,946** with the section's first arc (R1519, 1.89°) made level, and **171,890** with its real grade (+0.89 %) — there the car stood on
@@ -875,8 +925,14 @@ L3d pairs 1 and 2 (0.470, 0.437) and L3b pair 5 (0.434); 12 of 50 over 0.35, 3 o
 The 11-18 nightly read its fresh L3d sample as "does not reproduce — no further action"; one clean sample does not clear a ≈ 1-in-35-runs event. The asleep half of "≥ 5 runs per regime" now exists and says 0.50; the awake half does not.
 The reserve is a RATIO identified on the full-budget change (path p95 0.64); on the reduced-budget change the excess looks closer to a constant ≈ 0.1–0.2 m/s² — check the form before re-sizing the constant.
 
-### T-LINT-AT-CAR-PAIR-NOISE-FLOOR — `at_car_pair_convention` WARNs on a straight track; it has no signal floor (2026-11-16, FILED)
-WARN on G2 171746 (arm ON); legacy G2 163536 / 163901 already read −0.885 / −0.891, so it pre-exists the arm. The check needs a signal floor before it reads a correlation.
+### T-LINT-AT-CAR-PAIR-NOISE-FLOOR — DONE 2026-11-22 (`81e8536`): `at_car_pair_convention` skips where the lane is held too tightly to correlate (filed 2026-11-16)
+corr ≤ −0.9 needs the cross-track to be about twice the pair's own disagreement. 58 production two-lane recordings since 10-18 read WARN "the fields no
+longer measure one quantity" (34 / 40 hill_g1, 22 / 48 hill_g2); in 57 the two fields agree to 6.2 mm (p95 |a + b|) on a 0.1–4.2 mm-std cross-track. A
+weak NEGATIVE corr with p95 |a + b| ≤ 10 mm (`PAIR_VALUE_AGREE_M`, the scorer's own lateral resolution) is now SKIP "NOT MEASURABLE"; a weak positive
+corr is never excused and a pair that diverges in value still WARNs. Replay over all 1,610 recordings since 10-18: 1,493 PASS, 114 SKIP, 2 FAIL (two
+s_loop experiment recordings, as before), 1 WARN (the kicked spawn, 474 mm). *Not tested:* the source of the 0.1–6 mm disagreement was not
+investigated; the SKIP was not checked on 3-lane lane-change windows specifically. *As filed:* WARN on G2 171746 (arm ON); legacy G2 163536 /
+163901 already read −0.885 / −0.891, so it pre-existed the arm.
 
 ### T-TRAFFIC-VEHICLE-TYPED-VISUALS — traffic actors drawn as cars (sedan / wagon / suv / van / pickup), visual only (2026-11-16, IMPLEMENTED; launcher default ON since 2026-11-18 on the user's say, player default still OFF; committed 2026-11-18)
 `LeadVehicle.TypedVisuals` (`--traffic-vehicle-typed-visuals true`), per-actor YAML `vehicle_type`, default by actor index; collider and radar box unchanged; arm

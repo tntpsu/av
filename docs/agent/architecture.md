@@ -1021,6 +1021,28 @@ names the plant; `speed_hold_authority` appends a tyre note when it fires), anal
 straights, hill R100, mixed's 18 mph arcs) read the slip table; a hold / comfort / SpeedCompliance number on a legacy-tyre
 recording in that band is the plant's. The harness `PointMassPlant` has no tyre and cannot show this.
 
+## Start pose — the chassis at static ride height, behind an arm (2026-11-22, T-UNITY-SPAWN-ON-ARC)
+
+**Defect.** `GroundTruthReporter` wrote the start pose with the rigidbody ORIGIN on the path's road point (both writes: the track's start
+override and the default start at t = 0). The chassis `BoxCollider` is 1.85 × 1.0 × 4.0 m centred on that origin, so its bottom starts 0.50 m inside the
+single-sided road mesh — 0.80 m below where the suspension holds it (rest clearance = `wheelSuspensionDistance` 0.35 × (1 − spring target 0.15)
+= 0.2975 m). PhysX resolves the overlap on the first step, and the mesh's triangle edges under the box decide the result: on all 35 registered
+starts a clean vertical pop of 0.69–51 N·s; on the first metre of three of the four I-79 sections a 87–231 kN·s kick that leaves the car off
+its heading or on end (km53_climb as filed on 11-20: pitch −83° at frame 0). It was filed as "a track that starts on an arc"; an arc or a
+grade only moves the edges. The 60 m level lead-in the corridor converter writes is a workaround for this and nothing else.
+
+**Contract (player rebuilt 2026-11-22; arm default LEGACY — not promoted).** `GroundTruthReporter.spawnAtRideHeight` (`--spawn-at-ride-height
+true|false` on the player and on `start_av_stack.sh`) routes both start-pose writes through `CarController.PlaceAtRideHeight(roadPoint,
+rotation)`: origin = road point + up · (box half-height + `RestChassisClearanceM`), velocities zeroed, `Physics.SyncTransforms`. The clearance
+is computed from the wheel colliders' own suspension distance and target position, so the pose follows any later suspension change and there is
+no constant to tune. Arm per frame: `vehicle/spawn_at_ride_height` — 1 only when the placement was APPLIED (the request can fail: no rigidbody,
+no body collider, wheel colliders off), absent / 0 on a legacy start. `vehicle/chassis_collision_impulse_max_ns` is the run's largest
+chassis-vs-world contact impulse so far (absent on a pre-2026-11-22 player). Lint `spawn_chassis_impulse` reads the first second: WARN > 150
+N·s, FAIL > 1,500 N·s (Δv 0.1 / 1 m/s on 1,500 kg). Measured with the arm true: 0.00 N·s and four wheels grounded on 18 starts (8 s probes,
+display asleep). Rule: before reading the first seconds of any run — a launch transient, an early e-stop, a start off the road heading — read
+this lint; a FAIL there is the start pose, not the controller. Promotion is a comparison boundary (every golden so far starts on the legacy
+pose); the plan and the list of what is not tested are in tasks.md.
+
 ## Longitudinal inner loop — one acceleration estimate; measured-jerk cap retired (2026-11-04, T-ACC-G2-APPROACH-AUTHORITY-UNMASKED)
 
 The longitudinal path is two-layer: an upper law (the velocity profile on lateral tracks, IDM when a lead is followed — routed as

@@ -627,6 +627,11 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   `vehicle/spawn_at_ride_height` (1 only when the placement was APPLIED) and `vehicle/chassis_collision_impulse_max_ns` (the run's largest
   chassis-vs-world contact impulse so far; absent / NaN = a pre-2026-11-22 player). Lint `spawn_chassis_impulse` judges the first second: WARN > 150 N·s,
   FAIL > 1,500 N·s (Δv 0.1 / 1 m/s on 1500 kg).
+- **Lint check added 2026-11-22 (39 checks): `spawn_chassis_impulse`** (T-UNITY-SPAWN-ON-ARC) — the largest chassis-vs-world contact impulse in the
+  first second of the run: WARN > 150 N·s, FAIL > 1,500 N·s, SKIP on a pre-2026-11-22 player (field absent). A FAIL is the START POSE (the chassis
+  box ejected from the road mesh), never the controller; the detail names the arm (`vehicle/spawn_at_ride_height`). Same day,
+  `at_car_pair_convention` gained a SKIP: a weak NEGATIVE correlation whose two fields agree to ≤ 10 mm (p95 |a + b|) is "NOT MEASURABLE" — the
+  lane is held too tightly to correlate (T-LINT-AT-CAR-PAIR-NOISE-FLOOR).
 - **Lint check added 2026-11-17 (33 checks): `perception_lines_vs_gt_lane`** (T-METRIC-PERCEPTION-STABILITY-FRAME) — on straight (|κ| < 0.002), non-manoeuvre frames, the
   median (perceived − GT) lane centre and width: PASS within 0.15 m / 0.30 m; PASS "labelled not-the-GT-lane" on a > 2-lane road; PASS "labelled width-scale" when the centre
   agrees and the width does not (T-PERC-LANE-WIDTH-ON-GRADE); WARN on a centre offset on a ≤ 2-lane road; SKIP without both line pairs or 50 straight frames. Read it before
