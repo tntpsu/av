@@ -1922,5 +1922,65 @@
     "prevention": "A detector's verdict needs a size condition as well as a shape condition - state the smallest amplitude that counts when the detector is written. And a detector's window grid is part of its frame: the companion end-peak rule passed on six real runs and failed its synthetic check because 'the last window' ends up to 1 s before the stretch does (seen at 3 of 20 grid phases) - a criterion on a window must state the window's alignment, and be tested across phases (T-METRIC-OSC-GROWTH-END-ANCHOR, strict-xfail reproducer in tests/test_oscillation_growth_stationary.py).",
     "detection_method": "O1 gate second look (analyze section 3 per-stretch GROWING lines on runs with Control 100.0), then a pool survey of 1,655 recordings with the detector at kill / candidate values; criteria preregistered in ea067f0 before the scorer edit",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-22",
+    "commit_summary": "7d2ae6a fix(scoring): write the emergency-stop event count into the scorer summary",
+    "issue": "No scorer summary key carried the number of emergency stops. test_scoring_regression and test_comfort_gate_replay read executive_summary['emergency_stops'] with a default of 0, and the scoreboard read the same key from the comfort dict, where it never existed: the 'e-stops = 0' golden gate, the ledger metric and the scoreboard column printed 0 whatever the run did.",
+    "deduction_eliminated": "None (a gate that could not fail). The six 2026-10-05 goldens and the six 2026-11-22 goldens read 0 events with the key present; ledger rows written before 2026-11-22 carry the defaulted 0 and are not comparable on this metric.",
+    "tracks_affected": [
+      "all (scorer summary, scoring regression, scoreboard, suite ledger)"
+    ],
+    "root_cause": "A reader's default standing in for a value the writer never produced: dict.get(key, 0) on a key no code wrote turns 'not measured' into 'measured, zero'.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "A gate reads its input without a default, so a missing writer fails instead of passing (done for both golden gates); a synthetic recording WITH the event pins the key (test_the_summary_carries_the_emergency_stop_count).",
+    "detection_method": "Golden re-registration: tracing where the gate's e-stop count comes from before freezing a baseline on it",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-22",
+    "commit_summary": "6b27933 fix(nightly): mail a dead run's cause instead of the previous night's gate (tools/nightly/run_guards.sh, exit classes 4 / 5 / 6, one bounded retry, job lock)",
+    "issue": "The 2026-11-22 acc-sweep died at 04:18 on the account's usage limit, exited 1 and mailed gate=PASS: subject and badge were composed from the report on disk, which was the previous night's. Process-health died the same way at 05:00. Four more mail defects in the same subjects: the sweep counted re-seed heartbeat lines as tracks (passed=8/6), the process-health stage parser had matched nothing since 2026-10, a green nightly was mailed as 'no report parsed', and process-health's $3 budget stopped the run after the report on 10-18, 11-08 and 11-15.",
+    "deduction_eliminated": "None in a score. One false gate=PASS mail and two silent exit-1 runs on 2026-11-22; three budget-stopped process-health runs since 10-18.",
+    "tracks_affected": [
+      "nightly automation: nightly, sweep, acc-sweep, process-health wrappers"
+    ],
+    "root_cause": "The wrapper tested that a report EXISTS, not that THIS run wrote it, so a stale artifact was quoted as tonight's result; and the CLI's own failure lines (usage limit, USD budget) had no exit class, so a dead run looked like any other exit 1. The coupling itself - interactive sessions and nightly jobs share one usage window - is not removed.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "A result is quoted only from an artifact the current run wrote, and a subject without gate= is 'no result'; each wrapper's compose function is extracted and run on fixture logs of real failed nights (tests/test_nightly_run_guards.py). A separate credential for the nightly jobs would remove the cause.",
+    "detection_method": "Reading the four jobs' logs and heartbeats against their mails after two of them exited 1",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-22",
+    "commit_summary": "ec3ddd4 fix(nightly): deliver only when tests/ was clean before the agent started (wrapper snapshot + Step 6 gate + pathspec commit)",
+    "issue": "Step 6 of the nightly prompt ran `git add tests/` unconditionally, then branched, committed, pushed and opened a PR whenever anything was staged. With uncommitted human work under tests/ (14 files on 2026-11-22) a green night would have committed it as 'nightly: 0 fixes, 0 real breaks' and pushed the branch - with local main 157 commits ahead of origin. Latent: caught before the 02:00 run, reproduced on a throwaway repo from HEAD's block under bash and zsh.",
+    "deduction_eliminated": "None (latent). Prevented: an unattended push of uncommitted work and of unpushed history.",
+    "tracks_affected": [
+      "nightly automation: test-suite job delivery"
+    ],
+    "root_cause": "The delivery step asked 'is something staged?' when the question was 'is it mine?': the agent's fixes and the human's work reach the same commit through one unconditional `git add`. The rule against it had existed since 2026-10-16 only as a memory, which an unattended job does not execute.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "A rule an unattended job must obey lives in the script it executes; the wrapper records the state BEFORE the agent acts and the step fails safe without that record; the prompt's own bash block is extracted and executed by a test in a throwaway repo.",
+    "detection_method": "Pre-mortem: reading tonight's job against the tree this session was leaving, then running the old block in a throwaway repo",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-22",
+    "commit_summary": "394f744 fix(tests): negate Unity's cross-track in the steering-direction helper (T-TEST-STEERING-DIRECTION-SIGN; rule residual T-TEST-STEERING-DIRECTION-RULE open)",
+    "issue": "tests/test_divergence_prevention._lateral_error_at_car promised the at-car error in ref_x sign (+ = lane centre right of the car) and returned Unity's road-frame cross-track un-negated (+ = car right of centre) from 2026-11-13. test_steering_direction_consistency passed with zero qualifying frames on 533 of 627 eligible recordings, so the inversion was unseen for nine days, then failed on the 2026-11-22 hill_highway golden (3 frames, all read 'wrong direction').",
+    "deduction_eliminated": "None in a score: one false REAL_BREAK-class suite failure removed (5553 -> 5554 passed). Corrected sign: 26 of 28 measured recordings since the 2026-11-13 15:27 player read 0 % wrong; the old sign read the same 26 as 100 % wrong.",
+    "tracks_affected": [
+      "whichever two-lane recording is newest (hill_highway on 2026-11-22)"
+    ],
+    "root_cause": "A sign convention changed frame (lookahead ref_x -> at-car cross-track) without its conversion, and the test that would have shown it passes when it measures nothing. Residual, open: the rule ignores the heading term, so 2 of 28 recordings (asleep hairpin_15, Stanley curve exit) still read 1-3 frames as wrong.",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "A test with an empty sample SKIPS with its reason instead of passing (done); a rule added to a recording-dependent test is replayed over the whole pool before it is trusted, not read off the newest file; a helper that converts a signed field is checked against the scorer's own conversion (select_lateral_error_frame).",
+    "detection_method": "Full suite on the re-registered tree (unit test failure), then a replay of the test's rule over the 627 eligible recordings",
+    "detection_delay_iterations": 0
   }
 ]
