@@ -2135,5 +2135,20 @@
     "prevention": "A lint that judges a decision reads an input independent of the one the decision used (here Unity's station next to the odometer), and compares each station with the length of its own frame. Replay a changed rule over the whole pool and list every verdict that moves.",
     "detection_method": "stage-B judge (run_end_reason + Unity's station at the last frame) disagreed with the lint's PASS",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-23",
+    "commit_summary": "b2903ea fix(nightly): count the ACC mail's tiles from the table rows",
+    "issue": "The 2026-11-23 ACC sweep mail showed two different counts: subject 19 PASS / 2 WARN (wrapper, from the heartbeat), body tiles 18 PASS / 3 WARN (renderer, from the agent's hand-typed count line). The table under the tiles held 19 / 2. The Night tile had also been missing since the title format drifted.",
+    "deduction_eliminated": "none (reporting only) - one mail no longer disagrees with itself",
+    "tracks_affected": [
+      "acc-sweep nightly mail"
+    ],
+    "root_cause": "The renderer read a count from agent-written prose when it already parsed the rows that count. The agent counted its three \"Warnings:\" blocks; the third was a staleness note, not a scenario verdict. Same class as the title regex keyed on one of three title shapes the agent has written.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "A number the wrapper or renderer can compute from machine-written records (heartbeat lines, table rows) is never read from the agent's summary prose; a disagreement between the two is printed, not hidden. compose_subject() already followed this rule; the renderer now does.",
+    "detection_method": "manual read of the nightly artifacts for O0 (report table vs count line vs heartbeat)",
+    "detection_delay_iterations": 0
   }
 ]
