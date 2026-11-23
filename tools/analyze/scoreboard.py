@@ -77,7 +77,7 @@ def extract_scores(recordings_dir: Path, filter_track: str = None,
                 "centered_pct": round(summary.get("path_tracking", {}).get(
                     "time_in_lane_centered", 0), 1),
                 "osc_ded": round(osc_ded, 1),
-                "estops": int(c.get("emergency_stops", 0)),
+                "estops": int(es.get("emergency_stops", 0)),
                 "deductions": deductions,
                 "issues": es.get("key_issues", [])[:3],
             })

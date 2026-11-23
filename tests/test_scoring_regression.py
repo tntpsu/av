@@ -84,7 +84,7 @@ def _extract_metrics(summary: dict) -> dict:
         "lateral_error_adj_p95": float(pt.get("lateral_error_adj_p95", 0)),
         "accel_p95_filtered": float(comfort.get("acceleration_p95_filtered", 0)),
         "commanded_jerk_p95": float(comfort.get("commanded_jerk_p95", 0)),
-        "emergency_stops": int(es.get("emergency_stops", 0)),
+        "emergency_stops": int(es["emergency_stops"]),
     }
 
 

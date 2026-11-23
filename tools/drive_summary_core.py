@@ -7945,6 +7945,7 @@ def analyze_recording_summary(
     # Perception-based error shows what the system THINKS the error is (can be wrong if perception fails)
     failure_frame = None
     emergency_stop_frame = None
+    emergency_stop_events = 0
     
     # Use ground truth boundaries if available, otherwise fall back to center/perception error
     if data.get('gt_left') is not None and data.get('gt_right') is not None:
@@ -8036,6 +8037,11 @@ def analyze_recording_summary(
         stop_indices = np.where(data['emergency_stop'] > 0)[0]
         if stop_indices.size > 0:
             emergency_stop_frame = int(stop_indices[0])
+        # Events over the FULL run (rising edges, as run_gate_and_triage counts them) — taken before the
+        # truncation below. Until 2026-11-22 no summary key carried it and every reader defaulted to 0.
+        _estop_on = (np.asarray(data['emergency_stop'], dtype=float) > 0.5).astype(int)
+        if _estop_on.size:
+            emergency_stop_events = int(np.sum(np.diff(_estop_on) == 1)) + int(_estop_on[0] == 1)
 
     if emergency_stop_frame is not None:
         if failure_frame is None or emergency_stop_frame < failure_frame:
@@ -11899,6 +11905,7 @@ def analyze_recording_summary(
             "failure_frame": int(failure_frame) if failure_frame is not None else None,
             "analyzed_to_failure": analyze_to_failure,
             "failure_detection_source": error_source if error_data is not None else "none",
+            "emergency_stops": int(emergency_stop_events),
             "score_breakdown": {
                 "base_score": 100.0,
                 "lateral_error_penalty": trajectory_lateral_rmse_penalty,
