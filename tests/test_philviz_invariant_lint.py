@@ -1373,6 +1373,43 @@ class TestRateLimitSourceByTargetLane:
         assert r["detail"].endswith("(legacy ref_x 28.0 %)")
 
 
+class TestAtCarPairAmplitude:
+    """The at-car pair on a run that HOLDS the lane: a weak negative correlation is the amplitude, not a divergence (2026-11-22 — 57 of 58 WARNs in the
+    pool were hill ACC runs whose cross-track was 0.1-4 mm std against a 0.1-6 mm disagreement between the two fields)."""
+
+    def _finding(self, tmp_path: Path, a: np.ndarray, b: np.ndarray) -> dict:
+        p = tmp_path / "pair.h5"
+        with h5py.File(p, "w") as f:
+            f[il.AT_CAR_LANE_CENTER_X], f[il.AT_CAR_CROSS_TRACK] = a, b
+        with h5py.File(p, "r") as f:
+            return il.check_at_car_pair(f)
+
+    def _held_lane(self, n: int = 1800):
+        rng = np.random.default_rng(3)
+        return rng.normal(0, 0.0025, n), rng.normal(0, 0.0025, n)           # cross-track and the pair's own disagreement, both 2.5 mm std
+
+    def test_a_held_lane_is_not_measurable(self, tmp_path: Path) -> None:
+        b, r = self._held_lane()
+        x = self._finding(tmp_path, -b + r, b)
+        assert -il.PAIR_CORR_MAG < x["value"] < 0 and x["severity"] == "SKIP" and "NOT MEASURABLE" in x["detail"], x["detail"]
+
+    def test_a_weak_same_sign_pair_is_never_excused(self, tmp_path: Path) -> None:
+        b, r = self._held_lane()
+        x = self._finding(tmp_path, b + r, b)
+        assert 0 < x["value"] < il.PAIR_CORR_MAG and x["severity"] == "WARN", x["detail"]
+
+    def test_fields_that_diverge_in_value_still_warn(self, tmp_path: Path) -> None:
+        b, r = self._held_lane()
+        a = -b + r
+        a[: len(a) // 3] += 0.45                                             # another lane's centre for a third of the run
+        x = self._finding(tmp_path, a, b)
+        assert x["severity"] == "WARN" and "no longer measure one quantity" in x["detail"], x["detail"]
+
+    def test_a_tight_pair_passes_at_any_amplitude(self, tmp_path: Path) -> None:
+        b, r = self._held_lane()
+        assert self._finding(tmp_path, -b + 0.1 * r, b)["severity"] == "PASS"   # 2.5 mm of signal, 0.25 mm of disagreement
+
+
 class TestSpawnPose:
     """T-UNITY-SPAWN-ON-ARC (2026-11-22): the start pose's chassis collision, read from the player's own running maximum of the collision impulse."""
     FID = "spawn_chassis_impulse"

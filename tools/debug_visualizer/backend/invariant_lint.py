@@ -92,6 +92,7 @@ CLOCK_RATIO_TOL = 0.05               # same 5 % the scorer uses (TIME_BASE_FIELD
 SIGN_AGREE_PASS = 0.90
 SIGN_AGREE_FAIL = 0.10               # below this the convention is inverted, not noisy
 PAIR_CORR_MAG = 0.90
+PAIR_VALUE_AGREE_M = 0.010           # a declared-opposite pair whose a + b stays inside this is ONE quantity; the scorer resolves no lateral amplitude below it
 STEER_GAIN_RANGE = (0.5, 1.15)       # |actual / commanded| per speed bin (measured 0.72–0.78 LMPC speeds, ~0.99 Stanley)
 STEER_GAIN_BIN_SPREAD = 1.5          # max/min of per-bin |ratio| (the 2026-10-17 Lerp finding was ~1.9)
 MIN_FRAMES = 30
@@ -328,7 +329,11 @@ def check_curvature_vs_steering(f: h5py.File) -> Dict[str, Any]:
 
 def check_at_car_pair(f: h5py.File) -> Dict[str, Any]:
     """lane_center_x_at_car (+right of car) and the road-frame cross-track (+right of centre) are the same quantity with
-    opposite sign: corr must be <= -0.9. Stanley read one with the other's sign (7dc39b7)."""
+    opposite sign: corr must be <= -0.9. Stanley read one with the other's sign (7dc39b7).
+
+    A correlation of -0.9 needs the cross-track to be about twice the pair's own disagreement. Where the car holds the lane to a few mm (the hill ACC
+    scenarios: 0.1-4 mm std against a 0.1-6 mm disagreement) a weak NEGATIVE correlation with a + b inside PAIR_VALUE_AGREE_M is not measurable — SKIP,
+    not "the fields diverged" (57 of the 58 WARNs since 2026-10-18; the 58th, a kicked spawn, disagrees by 474 mm). A weak POSITIVE one is never excused."""
     fid, title, ref = "at_car_pair_convention", "At-car lane-centre x and road-frame cross-track are anti-correlated (declared opposite sign)", "7dc39b7 (2026-10-16)"
     a, b = _arr(f, AT_CAR_LANE_CENTER_X), _arr(f, AT_CAR_CROSS_TRACK)
     if a is None or b is None:
@@ -338,10 +343,14 @@ def check_at_car_pair(f: h5py.File) -> Dict[str, Any]:
     if m.sum() < MIN_FRAMES or np.std(a[m]) == 0 or np.std(b[m]) == 0:
         return _finding(fid, title, "SKIP", f"{int(m.sum())} finite frames or a constant field", fields=[AT_CAR_LANE_CENTER_X, AT_CAR_CROSS_TRACK], motivated_by=ref)
     corr = float(np.corrcoef(a[m], b[m])[0, 1])
+    disagree_m = float(np.percentile(np.abs(a[m] + b[m]), 95))
     if corr <= -PAIR_CORR_MAG:
         sev, why = "PASS", "opposite conventions as declared"
     elif corr >= PAIR_CORR_MAG:
         sev, why = "FAIL", "SAME sign — a writer changed convention; any consumer converting between them now flips the error"
+    elif corr < 0 and disagree_m <= PAIR_VALUE_AGREE_M:
+        sev, why = "SKIP", (f"NOT MEASURABLE — the pair agrees in value to {disagree_m * 1000:.1f} mm (p95 |a + b|) and the cross-track is only "
+                            f"{float(np.std(b[m])) * 1000:.1f} mm std, too small for the correlation to resolve")
     else:
         sev, why = "WARN", "weakly related — the fields no longer measure one quantity (lane selection or frame changed?)"
     return _finding(fid, title, sev, f"corr {corr:+.4f}: {why}", value=corr, threshold=f"<= -{PAIR_CORR_MAG}",
