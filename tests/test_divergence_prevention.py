@@ -16,9 +16,10 @@ sys.path.insert(0, str(project_root))
 from control.pid_controller import LateralController, VehicleController
 
 sys.path.insert(0, str(project_root / "tools" / "debug_visualizer"))
-from backend.invariant_lint import experiment_arm  # noqa: E402
+from backend.invariant_lint import (  # noqa: E402
+    check_at_car_pair, check_curvature_sign_pair, check_curvature_vs_steering, experiment_arm)
 
-STRAIGHT_MAP_CURVATURE_MAX = 0.002   # 1/m — below this the steering command is feedback, not the arc's feedforward
+STEERING_SIGN_CONTRACTS = (check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair)
 
 
 def _latest_two_lane(recordings):
@@ -50,7 +51,8 @@ def _lateral_error_at_car(f: h5py.File) -> np.ndarray:
     on a highway_3lane recording for exactly that); the perception layer is report-only there. Falls back to the legacy field on older files.
     Unity's d is +right OF CENTRE; ref_x is + when the lane centre is right OF THE CAR — the conversion is a negation
     (`drive_summary_core.select_lateral_error_frame`). This helper returned d un-negated from 2026-11-13 to 2026-11-22: the one signed consumer,
-    test_steering_direction_consistency, had no qualifying frame on 10 of the 11 newest recordings and read the 11th backwards."""
+    test_steering_direction_consistency, had no qualifying frame on 10 of the 11 newest recordings and read the 11th backwards. That test now
+    reads the sign-contract lints; the remaining consumers take |error|."""
     k = 'ground_truth/selected_lane_cross_track_road_frame_at_car'
     return -f[k][:] if k in f else f['control/lateral_error'][:]
 
@@ -105,6 +107,13 @@ class TestDivergencePrevention:
         Verify steering direction is consistent (not randomly wrong).
 
         Random steering direction errors can cause gradual drift.
+
+        The rule is the recording's own sign contracts (lints `curvature_sign_gt_vs_reference`, `curvature_sign_vs_steering`,
+        `at_car_pair_convention`): the command points into the arc the map and the planner agree on, and the two at-car error fields keep their
+        declared opposite signs. A WARN is "mixed" — the randomly-wrong case — so only PASS passes. Until 2026-11-22 this compared the command with
+        the CROSS-TRACK sign alone on straight frames above 0.1 m: a lookahead-era threshold most recordings never reach, and a rule the law does
+        not follow — Stanley's command is cross-track AND heading, so 1–3 exit frames of an asleep hairpin_15 run read "wrong direction" while the
+        error decayed (T-TEST-STEERING-DIRECTION-RULE). The sign of the correction on a plant is tests/test_lateral_sign_contract.py's job.
         """
         recordings = sorted(
             Path('data/recordings').glob('*.h5'),
@@ -118,38 +127,14 @@ class TestDivergencePrevention:
         latest = _latest_two_lane(recordings)
 
         with h5py.File(latest, 'r') as f:
-            lat_err = _lateral_error_at_car(f)
-            steering = f['control/steering'][:]
+            findings = [check(f) for check in STEERING_SIGN_CONTRACTS]
 
-            if len(lat_err) < 100:
-                pytest.skip("Not enough frames")
+        measured = [x for x in findings if x["severity"] != "SKIP"]
+        if not measured:
+            pytest.skip(f"No sign contract is measurable (too few arc frames) — nothing to test. Recording: {latest.name}")
+        broken = [f"{x['id']} {x['severity']}: {x['detail']}" for x in measured if x["severity"] != "PASS"]
+        assert not broken, f"Steering sign contract not held in {latest.name}: " + "; ".join(broken)
 
-            # Corrective steering convention (MPC-primary and PP both):
-            # lat_err > 0 (car left of center) → steering > 0 (steer right to correct)
-            # lat_err < 0 (car right of center) → steering < 0 (steer left to correct)
-            # So same sign = CORRECT (steering corrects toward center).
-            # Opposite sign = wrong direction.
-            significant = (np.abs(lat_err) > 0.1) & (np.abs(steering) > 0.05)
-            # On an arc the command is the curvature feedforward (0.28–0.41 on s_loop's R40) and its sign says nothing about the correction:
-            # the side the car settles on is the law's steady state (LMPC 0.10 m outside on s_loop, Stanley 0.13 m inside on hairpin_15), so one of
-            # the two reads 100 % "wrong direction" whichever sign the error carries (2026-11-18, s_loop).
-            if 'control/curvature_map_abs' in f:
-                significant &= np.abs(f['control/curvature_map_abs'][:]) < STRAIGHT_MAP_CURVATURE_MAX
-
-            if np.sum(significant) == 0:
-                pytest.skip(f"No straight frame with |at-car error| > 0.1 m and |steering| > 0.05 — nothing to test. Recording: {latest.name}")
-            if np.sum(significant) > 0:
-                # Opposite sign = wrong direction (steering reinforces error instead of correcting)
-                wrong_dir = ((lat_err[significant] > 0) & (steering[significant] < 0)) | \
-                           ((lat_err[significant] < 0) & (steering[significant] > 0))
-                wrong_pct = 100 * np.sum(wrong_dir) / np.sum(significant)
-
-                # Should have < 50% wrong direction
-                assert wrong_pct < 50, (
-                    f"Too many steering direction errors: {np.sum(wrong_dir)}/{np.sum(significant)} ({wrong_pct:.1f}%). "
-                    f"This can cause gradual drift."
-                )
-    
     def test_heading_effect_does_not_cause_divergence(self):
         """
         Verify large heading angles don't cause divergence.
