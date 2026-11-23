@@ -2150,5 +2150,20 @@
     "prevention": "A number the wrapper or renderer can compute from machine-written records (heartbeat lines, table rows) is never read from the agent's summary prose; a disagreement between the two is printed, not hidden. compose_subject() already followed this rule; the renderer now does.",
     "detection_method": "manual read of the nightly artifacts for O0 (report table vs count line vs heartbeat)",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-23",
+    "commit_summary": "e15ecd2 fix(nightly): log one line when the mail is sent",
+    "issue": "A nightly mail that was sent left no line in its job log. The wrappers append the mailer's output to the log and the mailer printed only on failure, so 'the mail went' was inferred from the absence of a failure line when reading night 2 for O0.",
+    "deduction_eliminated": "none (reporting only) - a sent mail is now a recorded fact in each job log",
+    "tracks_affected": [
+      "nightly, sweep, acc-sweep and process-health mails"
+    ],
+    "root_cause": "The mailer reported its failure path and its preview path but not its success path: an outcome with three exits where only two wrote a record.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-trace",
+    "prevention": "A step whose success a reader later depends on writes one line on success, not only on failure; the line carries no address because the log tail is mailed the next night.",
+    "detection_method": "manual read of the nightly job logs for O0 (looking for evidence the mail was sent)",
+    "detection_delay_iterations": 0
   }
 ]
