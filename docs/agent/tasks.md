@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-22 18:55 (T-NIGHTLY-STALE-RESULT-ON-DEAD-RUN: a dead nightly run mails its cause, never the last report's gate — exit 4 / 5 / 6, one retry after a usage-limit reset; T-GOLDEN-REFREEZE-2026-11-22: baselines 99.3–100.0, the 10-05 recordings kept as witnesses; the L set re-seeded, 5 PASS + 2 WARN awake; T-TEST-STEERING-DIRECTION-SIGN: a test helper's inverted sign, fixed — its rule stays OPEN; T-NIGHTLY-DELIVERY-DIRTY-TREE: Step 6 delivers only when tests/ was clean before the agent; committed 2026-11-22 19:20 as 7d2ae6a, 157e58b, 6b27933, ec3ddd4, 394f744, a5c87ca). Previous: 2026-11-21 21:33 (T-METRIC-OSC-GROWTH-AMPLITUDE: the amplitude floor PROMOTED — all six criteria hold, the 24 O1 runs carry 0 `GROWING` and re-score identically; the end-peak rule NOT promoted — its synthetic check failed on the window grid's phase → T-METRIC-OSC-GROWTH-END-ANCHOR).
+**Last updated:** 2026-11-22 22:40 (L set certified display-asleep and awake — 6 PASS + L3c WARN in each; T-LINT-HEADING-LEAD-MANOEUVRE-WINDOW DONE `bba3ec7`: a lane-change settle is no longer read as a pre-steer conflict; T-PERC-SINGLE-LINE-FALLBACK gains the per-lane measurement, `c715b24`). Previous: 2026-11-22 18:55 (T-NIGHTLY-STALE-RESULT-ON-DEAD-RUN, T-GOLDEN-REFREEZE-2026-11-22, T-TEST-STEERING-DIRECTION-SIGN, T-NIGHTLY-DELIVERY-DIRTY-TREE — committed 19:20 as 7d2ae6a … a5c87ca).
 
 ---
 
@@ -1461,6 +1461,19 @@ and the orchestrator's single-line fallback (~7230) evaluates it at a hard-coded
 lookahead, guesses its side from the image centre, and places the other line `standard_lane_width = 7.0` m away. This is the mechanism under the
 L-set Perception 77 (T-PERC-MULTILANE-CV-FALLBACK). Correcting the row alone (round 1 of T-PERC-LANE-WIDTH-ON-GRADE) put the detected line at its true
 place and made the side guess flip during changes (Perception 77 → 57) — the fix is two real lines from the detector (retrain), not the row.
+**2026-11-22 — it is the MIDDLE lane.** Outside the lane-change windows, on the R500 arc, the trajectory layer's perception-reference limiter
+(`trajectory/diag_ref_x_rate_limit_active`) saturates on 62.9 % of 1,014 frames with the ego in lane 1, 2.1 % of 1,039 in lane 0 and 0.0 % of 2,457 in lane 2
+(seven asleep L runs of 11-22; awake L3c / L3d agree: 78 % / 43 % in lane 1, 0 % in lane 2). With a solid edge line beside the car the side guess holds; in the
+middle lane it does not — **hypothesis, not measured: both neighbours are dashed dividers.** This is why L3c WARNs on `signal_integrity_rate_limit_source`
+(31–32 % vs 30) in both cadence regimes and L3d does not: the share is arc time in lane 1. The lint prints the split (`legacy_ref_x_by_target_lane`).
+A retrain's acceptance check: lane-1 saturation falls to the edge lanes' level.
+
+### T-LINT-HEADING-LEAD-MANOEUVRE-WINDOW — DONE 2026-11-22 (`bba3ec7`): `lmpc_heading_lead` rule (ii) read a lane-change settle as a pre-steer conflict
+**Measurement.** Awake L3d (`recording_20261122_174309`): 6 "conflict" frames, 41.88–42.10 s, lead term −0.31…−0.36°, inside the first change's manoeuvre
+window (34.77–43.82 s); path ended 40.63 s, heading delta decays to 0 at 42.28 s; R500 entry 2.2 s after the path's end. κ̄ contract clean, settled-arc mean
+−0.001°, reference already `path_extrapolated`. **Mechanism.** None in the car: the rule had no manoeuvre exclusion and its advice named the setting in force.
+**Fix.** Opposing frames inside a lane-change window are counted apart and reported; the WARN text follows the recorded arm. **Not tested:** an `at_car` run
+with a real conflict inside a change window (reported, not WARNed, from now on).
 
 ### T-PERC-ARC-CENTRE-BIAS — on hairpin arcs the perceived centre sits 0.26–0.35 m outside GT, width 4.0 vs 3.60 m (2026-11-16, FILED — unscored, unexplained)
 Visible since 11-17 as `perception_centre_bias_m` / `perception_centre_rms_error_m` (hairpin whole-run bias −0.039 m, RMS 0.202 m; every other single-lane recording RMS ≤ 0.12).

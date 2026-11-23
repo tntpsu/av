@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-22 18:55 (a dead nightly run mails its cause, never the last report's gate — `tools/nightly/run_guards.sh`, exit 4 / 5 / 6; process-health re-run clean on $6; goldens re-frozen at 99.3–100.0 with the 10-05 recordings kept as witnesses; L set re-seeded awake, 5 PASS + 2 WARN; full suite 5561 passed / 0 failed after one TEST defect — an inverted sign in the steering-direction test's helper; the nightly's delivery step no longer stages uncommitted work under tests/; committed 2026-11-22 19:20 as 7d2ae6a, 157e58b, 6b27933, ec3ddd4, 394f744, a5c87ca; local main is not pushed). Previous: 2026-11-21 21:33 (oscillation-growth amplitude floor PROMOTED — the 24 O1 runs carry 0 `GROWING`; the end-peak rule NOT promoted).
+**Last updated:** 2026-11-22 22:40 (L set certified in BOTH cadence regimes on the promoted config: asleep 6 PASS + L3c WARN, awake 6 PASS + L3c WARN after a lint correction — L3d's `lmpc_heading_lead` WARN was a lane-change settle read as a pre-steer conflict (`bba3ec7`); L3c's WARN is the middle lane's perception reference, now split by target lane in the lint (`c715b24`); local main is not pushed). Previous: 2026-11-22 18:55 (a dead nightly run mails its cause — `tools/nightly/run_guards.sh`, exit 4 / 5 / 6; goldens re-frozen at 99.3–100.0, the 10-05 recordings kept as witnesses; full suite 5561 passed / 0 failed; committed 19:20–22:06 as 7d2ae6a, 157e58b, 6b27933, ec3ddd4, 394f744, a5c87ca, c59e0c2, 8b27353).
 
 ## 2026-11-22 18:55 — a dead nightly run mails its cause, not last night's gate; goldens re-frozen; L set re-seeded (committed 19:20)
 
@@ -28,8 +28,20 @@
   (`tests/test_golden_witnesses.py`). **From tonight a negative sweep delta is a real finding (> 2 pts = regression)** — until today hairpin
   could lose 47 points against its 50.2 baseline and stay green. The scorer now writes `executive_summary["emergency_stops"]`: the goldens'
   "0 e-stops" assertion had been reading a key nobody wrote, with a default of 0.
-- **L set re-seeded on the promoted config** (`acd00d10d63f`; AWAKE, one run each, 17:36–17:48): L2 / L3 / L3b / L4 / L5 PASS, L3c / L3d WARN
-  on one lint WARN each (`signal_integrity_rate_limit_source`, `lmpc_heading_lead` — not diagnosed); 0 e-stops, 0 collisions, 0 lint FAIL.
+- **L set certified in both cadence regimes on the promoted config** (one run per scenario per regime — the L runs are deterministic; judged only by
+  `lane_change_scenario_gate.py`). AWAKE 17:36–17:48 (median dt 0.050 s) and ASLEEP 22:08–22:20 (median dt 0.0353–0.0355 s, p10 / p90 0.034 / 0.071 —
+  read from each recording): L2 / L3 / L3b / L3d / L4 / L5 **PASS**, L3c **WARN**, in both. 0 lint FAIL, 0 collisions, 0 e-stops, TTC min ≥ 20.1 s,
+  lateral accel p95 in a change 0.51–0.81 m/s² (gate 1.5), measured overhead ρ ≤ 0.38 (planner 0.50), every non-Perception layer ≥ 99.1. Perception
+  71–77 on all fourteen — report-only on the three-lane road (T-PERC-SINGLE-LINE-FALLBACK, O5), so "every layer ≥ 95" does NOT hold for the L set.
+  Asleep recordings `recording_20261122_2208…2218` are production samples (not EXPERIMENT) and are tonight's freshest L pool for the 04:00 ACC sweep.
+  - **L3d's awake WARN was the lint (fixed, `bba3ec7`):** `lmpc_heading_lead` rule (ii) counted 6 frames (41.88–42.10 s) of the first change's heading
+    settle — a committed-past-abort change that ended 2.2 s before the R500 entry — as a pre-steer conflict, on a run already at `path_extrapolated`.
+    Opposing frames inside a lane-change window are now reported (`manoeuvre_frames`), not judged. Awake L3d re-read: PASS 97.27. The asleep run has
+    no opposing frame there at all.
+  - **L3c's WARN stands, with its cause named (`c715b24`):** `signal_integrity_rate_limit_source` 31 % awake / 32 % asleep against a 30 % bar. Outside
+    the change windows the legacy perception-reference limiter saturates on 63 % of the MIDDLE-lane arc frames, 2 % in lane 0, 0 % in lane 2 (asleep
+    set, 4,510 frames, `segmentation` on every frame): the share measures arc time in lane 1, and L3c has the most. Not a controller limiter (scored
+    flag 0 %), not in the lateral loop, not regime-dependent. Bar unchanged. The lint detail now prints the split.
 - **Full suite on this tree, before it was committed** (`tools/nightly/run_suite.sh`, normal CPU priority, no Unity): 18:31 — 1 failed / 5553 passed
   (reproduced serially); 18:42 after the fix — 5554 passed; 18:48 on the final tree — **5561 passed, 0 failed**, 18 skipped, 6 xfailed.
   Timing pass 4 passed + 1 xpassed each time. Last night's nightly: 5437 passed.
