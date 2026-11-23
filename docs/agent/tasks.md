@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-23 10:33 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 3 RESULT: every preregistered criterion passes — stage B 8 of 8 (the four I-79 sections from their own first metre, both regimes: seeded from Unity's station, geometry stop, lint 0 WARN / 0 FAIL) and stage S 12 of 12 (six base tracks, both regimes, no escalation); stage D — the default, the goldens, the boundary row — follows in its own commit). Previous: 2026-11-23 09:18 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 3 PREREGISTERED before its runs: T-START-DISTANCE-ODOMETER-SEED fixed `5c4b583` and T-LINT-TRACK-END-ODOMETER-ONLY fixed `f1cd618`; a 40 s probe from a moved start seeds the map odometer from Unity's station (61.99 m, lint `map_odometer_vs_gt` PASS); stage B re-runs on B1–B4 as they were plus B5, a new stage S measures the seed rule on the six unmoved starts; no verdict run yet — the arm is still NOT promoted)
+**Last updated:** 2026-11-23 10:53 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE stage D DONE: the ride-height start pose is the `start_av_stack.sh` default (kill-switch `--spawn-at-ride-height false`; the player's own default stays legacy), the six goldens and the baselines are re-registered on it from round 3's awake stage-S runs, CLAUDE.md carries the `2026-11-22 / 23` comparison boundary). Previous: 2026-11-23 10:33 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 3 RESULT: every preregistered criterion passes — stage B 8 of 8 (the four I-79 sections from their own first metre, both regimes: seeded from Unity's station, geometry stop, lint 0 WARN / 0 FAIL) and stage S 12 of 12 (six base tracks, both regimes, no escalation); stage D — the default, the goldens, the boundary row — follows in its own commit)
 
 ---
 
@@ -341,7 +341,7 @@ Not done here (it changes every lint that takes a track file; one item, with its
 paired), centre residual to 0.31 m; Perception Instability −6.0 → Perception 94.0. 0 of the other 9 hill runs today and of last night's 20. The CNN's known
 pairing weakness (CLAUDE.md "needs retraining"); arm-independent. Read lint `perception_lines_vs_gt_lane` on it first.
 
-### T-UNITY-SPAWN-ON-ARC — FIX BUILT 2026-11-22 (`003cc59`; arm default LEGACY, NOT promoted): every start embeds the chassis in the road — the arc was a correlate
+### T-UNITY-SPAWN-ON-ARC — FIXED: built 2026-11-22 (`003cc59`), PROMOTED 2026-11-23 (the `start_av_stack.sh` default; round 3 + stage D below): every start embedded the chassis in the road — the arc was a correlate
 
 *Mechanism (spawn chain read 2026-11-22):* both start-pose writes in `GroundTruthReporter` put the rigidbody ORIGIN on the path's road point. The
 chassis `BoxCollider` (1.85 × 1.0 × 4.0 m, centred on the origin) therefore starts 0.50 m inside the single-sided road mesh — 0.80 m under ride
@@ -367,7 +367,7 @@ on 1,500 kg; clean and kicked starts sit two orders of magnitude either side). P
 *Against O3's first clause* ("a section that starts on an arc or a grade spawns cleanly with no lead-in — no impulse, lint clean"): met on 8 s
 probes, asleep, with the arm TRUE. The arm is not the default and no full-length run has been scored on it.
 
-*Promotion — T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE, STARTED 2026-11-22 23:49 (`4da9334`). Criteria PREREGISTERED here before any run; a missed criterion
+*Promotion — T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE, STARTED 2026-11-22 23:49 (`4da9334`), DONE 2026-11-23 10:53 (round 3 passed; stage D at the end of this task). Criteria PREREGISTERED here before any run; a missed criterion
 stands (fix the cause or the ruler, re-preregister, re-run).* Every certification run records to the scratchpad, not `data/recordings/`: a
 run with the arm true is not an EXPERIMENT recording, so in the pool it would become the track's freshest sample for tonight's nightly, which
 must stay on the legacy arm. The default flips only after stages A–C, and after the 2026-11-23 nightly has been read.
@@ -781,6 +781,29 @@ starts are not moved, so the seed keeps the YAML's — stage S measures that rul
 moved start; any moved start other than 62 m; `--start-t` and `--start-random` in Unity; a first frame with an invalid station; a legacy
 nearest-vertex player; circle, oval and autobahn_30; more than one run per cell (n = 1 everywhere — no escalation fired); a nightly on the
 arm (tonight's is the first once stage D lands).
+
+**Stage D — DONE 2026-11-23 10:53: ride height is the `start_av_stack.sh` default; goldens and baselines re-registered on it.**
+
+- *Default:* `SPAWN_AT_RIDE_HEIGHT="true"` in the launcher (kill-switch `--spawn-at-ride-height false`). The player's own default stays
+  `false`, so one player serves both arms — the 2026-11-18 typed-visuals pattern; no C# change, no rebuild. Pinned by
+  `tests/test_spawn_ride_height.py` (`test_the_launcher_defaults_to_ride_height`, `test_the_player_defaults_to_the_legacy_pose`).
+- *Goldens:* round 3's awake stage-S six, moved into `data/recordings/` (`recording_20261123_095337` … `_095925`; `a42e7ce`, config
+  `ce8b12db2fe7`, median dt 50.0 ms, arm 1 on every frame, lint 0 FAIL): s_loop 99.46, highway_65 99.95, hairpin_15 99.30,
+  sweeping_highway 99.93, mixed_radius 99.67, hill_highway 99.59; lowest layer 96.98 (hairpin_15 Trajectory). Against the 2026-11-22
+  goldens (legacy pose, same stack, also awake) the overall moves −0.02 … +0.02; the largest layer moves are on s_loop (SpeedCompliance
+  +0.44, Trajectory −0.14). `BASELINE_SCORES` mixed_radius 99.6 → 99.7 (99.646 → 99.668 crosses the rounding). Tolerances and the
+  `tests/scores.json` floors are unchanged; `GOLDEN_BELOW_FLOOR` stays empty.
+- *Boundary:* CLAUDE.md "Comparison boundaries" row `2026-11-22 / 23` (44,998 bytes of 45,000). The sweep prompt and `/sweep` say what
+  compares across it (a whole-run score: the arm moved the six base tracks by at most 0.051 overall in round 2's stage A) and what does
+  not (the first second; arm 0 or a non-zero spawn impulse on a recording made after 2026-11-23 is a finding), and that a row whose
+  recording IS the golden reads 0.0 by construction.
+- *Suite:* the full suite through `tools/nightly/run_suite.sh` on the stage-D tree (2026-11-23 10:48): 5669 passed, 15 skipped, 6 xfailed, 0 failed — no serial rerun needed; the timing tests alone afterwards 4 passed, 1 xpassed. The skips are a subset of last night's 18 (none new).
+- *Recordings:* the six goldens are in the pool; the other 14 verdict recordings (8 stage B, 6 asleep stage S) are in the session
+  scratchpad only and are disposable — a moved-start run would otherwise become the freshest sample of its section.
+- *Not tested by stage D:* `start_ground_truth.sh` starts the player itself and passes no flag — a ground-truth-follower run is still on
+  the legacy pose, was not in the gate, and is pinned as such by the new test (open decision: pass the arm there too); a nightly on the
+  arm (tonight's is the first, display ASLEEP — the goldens are AWAKE); one run per track; the 2026-11-22 goldens are no longer named by
+  the fixtures, so the pruner may remove them (a legacy-pose run is one flag away).
 
 *Not tested (as of round 1's stage A and C-L):* a golden registered with the arm true (stage D); stage B and stage C's ACC half; more than one run
 per L cell (n = 1 — no C2 escalation was triggered); a change on a corner, dense or oncoming traffic (not in the L set by design); the I-79 sections' gates without the lead-in; a

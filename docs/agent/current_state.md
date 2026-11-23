@@ -1,6 +1,24 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-23 10:33 (the spawn arm's round 3 PASSES every preregistered criterion — the four I-79 sections from their own first metre in both regimes (8 of 8: seeded from Unity's station, geometry stop, lint 0 WARN) and the six base tracks (12 of 12, overall within 0.05 of the reference); stage D is next and the default is still legacy until its commit; local main is not pushed). Previous: 2026-11-23 09:18 (the spawn arm's round 3 is PREREGISTERED before its runs: the map-odometer seed (`5c4b583`) and the track-end lint (`f1cd618`) are fixed, a 40 s probe from a moved start seeds from Unity's station; stage B re-runs, a new stage S measures the seed rule on the six base tracks; no verdict run yet, the default stays legacy; local main is not pushed)
+**Last updated:** 2026-11-23 10:53 (the spawn arm is PROMOTED — `start_av_stack.sh` starts every run at static ride height (kill-switch `--spawn-at-ride-height false`), the goldens and baselines are re-registered on that pose (99.3–100, display AWAKE), tonight's nightly is the first on it; local main is not pushed). Previous: 2026-11-23 10:33 (the spawn arm's round 3 PASSES every preregistered criterion — the four I-79 sections from their own first metre in both regimes (8 of 8: seeded from Unity's station, geometry stop, lint 0 WARN) and the six base tracks (12 of 12, overall within 0.05 of the reference); stage D is next and the default is still legacy until its commit; local main is not pushed)
+
+## 2026-11-23 10:53 — Spawn arm PROMOTED: ride height is the launcher default; goldens re-registered on it (not pushed)
+
+**State: `start_av_stack.sh` starts every run at static ride height since this commit (kill-switch `--spawn-at-ride-height false`). The
+player's own default is still the legacy pose — one player, both arms, no rebuild.** Record: `tasks.md` T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE,
+"Stage D"; mechanism and contract: `architecture.md` "Start pose".
+
+- **Goldens / baselines:** round 3's awake stage-S six (`recording_20261123_0953–0959`, `a42e7ce`, config `ce8b12db2fe7`, median dt
+  50.0 ms): s_loop 99.5, highway_65 100.0, hairpin_15 99.3, sweeping_highway 99.9, mixed_radius 99.7, hill_highway 99.6; every layer ≥ 95
+  (lowest 96.98, hairpin_15 Trajectory). Within 0.03 overall of the 2026-11-22 goldens (legacy pose, same stack).
+- **What does not compare across 2026-11-23:** the first second of a run (legacy 0.7–51 N·s of spawn impulse, now 0.00) and any start the
+  legacy pose kicked. A whole-run base-track score does compare (arm vs legacy ≤ 0.051 overall, round 2 stage A).
+- **Reading a recording:** `vehicle/spawn_at_ride_height` = 1 and lint `spawn_chassis_impulse` 0.00 N·s on anything launched by
+  `start_av_stack.sh` from now on; arm 0 there is a finding. `start_ground_truth.sh` passes no flag — its runs are still legacy (not in the gate).
+- **Suite:** the full suite through `tools/nightly/run_suite.sh` on the stage-D tree (2026-11-23 10:48): 5669 passed, 15 skipped, 6 xfailed, 0 failed — no serial rerun needed; the timing tests alone afterwards 4 passed, 1 xpassed. The skips are a subset of last night's 18 (none new).
+- **Tonight:** the first nightly on the arm, display ASLEEP. The sweep's rows whose recording is the golden itself read 0.0 by construction.
+- **Next (O3):** clause 3 at O1's n — 2 more runs per cell from the sections' own first metre, and a section regenerated with no lead-in;
+  clause 2's C# half (a start at 12 m/s).
 
 ## 2026-11-23 10:33 — Spawn arm, round 3: PASSES — stage B 8 of 8, stage S 12 of 12; stage D next (not pushed)
 
