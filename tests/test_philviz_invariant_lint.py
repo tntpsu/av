@@ -664,6 +664,46 @@ def test_throttle_band_skips_a_pre_rebuild_player_and_warns_on_a_busy_clamp(tmp_
     assert f["severity"] == "WARN" and "clamp" in f["detail"], f["detail"]
 
 
+def _write_limit_step_recording(path: Path, *, arrival_over_mps: float, cut_frame_offset: int | None, n: int = 600, dt: float = 0.05,
+                                limit_from: float = 5.364, limit_to: float = 3.576) -> None:
+    """A posted-limit step-down at frame n/2: the car arrives `arrival_over_mps` above the new limit, is at it one frame later (the
+    plant's hard clamp) and then rides it by 0.06 m/s. `cut_frame_offset` puts the one-FixedUpdate cut in the recorded field on that
+    frame relative to the step; None = no sample landed on it (11 of hairpin_15's 12 step-downs on 2026-11-22/23)."""
+    i0 = n // 2; idx = np.arange(n); t = 10.0 + idx * dt
+    clamp = (idx >= i0).astype(np.int8)
+    cut = np.where(clamp > 0, 0.06, 0.0)
+    if cut_frame_offset is not None:
+        cut[i0 + cut_frame_offset] = max(arrival_over_mps, 0.06)
+    with h5py.File(path, "w") as f:
+        f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": "synthetic_limit_step"}})
+        f.create_dataset("vehicle/unity_time", data=t)
+        f.create_dataset("vehicle/speed", data=np.where(idx < i0, limit_to + arrival_over_mps, limit_to - 0.02).astype(np.float32))
+        f.create_dataset("vehicle/speed_limit", data=np.where(idx < i0, limit_from, limit_to).astype(np.float32))
+        f.create_dataset("control/throttle", data=np.full(n, 0.04, dtype=np.float32))
+        f.create_dataset("vehicle/throttle_effective", data=np.full(n, 0.04, dtype=np.float32))
+        f.create_dataset("vehicle/speed_clamp_active", data=clamp)
+        f.create_dataset("vehicle/speed_clamp_cut_mps", data=cut.astype(np.float32))
+
+
+def test_throttle_band_reads_a_limit_step_down_from_the_states_not_from_the_cut_sample(tmp_path: Path) -> None:
+    """T-LINT-CLAMP-CUT-SAMPLED (2026-11-23), the spawn-arm promotion's A2 miss: the same one-frame 1.1 m/s clamp cut was on all four
+    hairpin runs and the per-FixedUpdate field recorded it on one, so one arm read WARN and its control PASS. The verdict is a function
+    of the car's state at the step — the same whether no sample, the step's sample or the next one caught the cut. Arriving within what
+    the brake removes between two frames (0.35 m/s) is not judged: a per-frame record cannot tell that cut from the brake's own work."""
+    for arrival, want in ((1.10, "WARN"), (0.20, "PASS")):
+        got = {}
+        for name, off in (("missed", None), ("on_step", 0), ("one_late", 1)):
+            p = tmp_path / f"step_{arrival}_{name}.h5"
+            _write_limit_step_recording(p, arrival_over_mps=arrival, cut_frame_offset=off)
+            f = _by_id(il.lint_path(p), "throttle_band"); got[name] = f["severity"]
+            c = f["value"]["clamp"]
+            assert c["step_downs"] == 1 and c["max_arrival_excess_mps"] == pytest.approx(arrival, abs=1e-3), c
+            assert c["max_cut_steady_mps"] == pytest.approx(0.06, abs=1e-3), c
+            if want == "WARN":
+                assert "T-LONG-PROFILE-DECEL-ONSET" in f["detail"] and "5.36 → 3.58" in f["detail"], f["detail"]
+        assert got == {"missed": want, "on_step": want, "one_late": want}, (arrival, got)
+
+
 # ── tyre limit cycle (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08) ────────────────────────────────────────────────────
 
 def test_wheel_slip_band_warns_on_the_legacy_tyre_and_passes_on_a_sub_stepped_one(tmp_path: Path) -> None:

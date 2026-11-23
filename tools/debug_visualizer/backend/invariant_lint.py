@@ -691,20 +691,24 @@ def check_throttle_band(f: h5py.File) -> Dict[str, Any]:
     car held 0.975 of the limit on throttle ≈ 0 whatever the stack commanded (hairpin_15 straights) and the outer loop's
     integral wound to its clip (T-UNITY-SPEED-PREVENTION-BAND, 2026-11-08). WARN, not FAIL: the PLANT is what is wrong — never
     the throttle cap or the outer loop. A second WARN names the hard clamp firing on > 1 % of moving frames (the stack is not
-    owning the limit, or the odometer offset at segment boundaries is growing). SKIP on a player before the rebuild (field absent)."""
+    owning the limit, or the odometer offset at segment boundaries is growing). SKIP on a player before the rebuild (field absent).
+
+    A third WARN (T-LINT-CLAMP-CUT-SAMPLED, 2026-11-23): the car ARRIVES at a posted-limit step-down more than 0.35 m/s over the new limit.
+    At a step the clamp's cut is one FixedUpdate long and the recorded field holds it only when a sample lands there, so the step is read
+    from the speed and the limit (states) and the recorded cut is judged only away from the steps."""
     fid, title, ref = "throttle_band", "Plant applies the commanded throttle near the posted limit (hard clamp only)", "T-UNITY-SPEED-PREVENTION-BAND (2026-11-08)"
     try:
-        from tools.actuator_map import throttle_band_response, clamp_events, CLAMP_WARN_FRAC, CLAMP_WARN_CUT_MPS
+        from tools.actuator_map import throttle_band_response, clamp_events, CLAMP_WARN_FRAC, CLAMP_WARN_CUT_MPS, CLAMP_ARRIVAL_WARN_MPS
     except ImportError:  # pragma: no cover - import layout
-        from actuator_map import throttle_band_response, clamp_events, CLAMP_WARN_FRAC, CLAMP_WARN_CUT_MPS  # type: ignore
+        from actuator_map import throttle_band_response, clamp_events, CLAMP_WARN_FRAC, CLAMP_WARN_CUT_MPS, CLAMP_ARRIVAL_WARN_MPS  # type: ignore
     v = _arr(f, SPEED); lim = _arr(f, SPEED_LIMIT_POSTED); cmd = _arr(f, THROTTLE_CMD); eff = _arr(f, THROTTLE_EFFECTIVE)
     if v is None or lim is None or cmd is None or eff is None:
         return _skip(fid, title, [k for k, a in ((SPEED, v), (SPEED_LIMIT_POSTED, lim), (THROTTLE_CMD, cmd), (THROTTLE_EFFECTIVE, eff)) if a is None], ref)
     t = _arr(f, UNITY_TIME) if UNITY_TIME in f else _arr(f, RECORDED_CLOCK)
     band = throttle_band_response(v, lim, cmd, eff)
-    clamp = clamp_events(_arr(f, SPEED_CLAMP_ACTIVE), t, speed=v, clamp_cut=_arr(f, SPEED_CLAMP_CUT))
+    clamp = clamp_events(_arr(f, SPEED_CLAMP_ACTIVE), t, speed=v, clamp_cut=_arr(f, SPEED_CLAMP_CUT), speed_limit=lim)
     fields = [SPEED, SPEED_LIMIT_POSTED, THROTTLE_CMD, THROTTLE_EFFECTIVE, SPEED_CLAMP_ACTIVE]
-    thr = f"median throttle_effective / throttle ≥ 0.35 above 0.90 of the posted limit; hard clamp on ≤ {100 * CLAMP_WARN_FRAC:.0f} % of moving frames or trimming ≤ {CLAMP_WARN_CUT_MPS:.2f} m/s (riding the limit is benign)"
+    thr = f"median throttle_effective / throttle ≥ 0.35 above 0.90 of the posted limit; hard clamp on ≤ {100 * CLAMP_WARN_FRAC:.0f} % of moving frames or trimming ≤ {CLAMP_WARN_CUT_MPS:.2f} m/s away from a limit step (riding the limit is benign); arriving ≤ {CLAMP_ARRIVAL_WARN_MPS:.2f} m/s over the new limit at a posted-limit step-down"
     value = {"band": band, "clamp": clamp}
     if band is None:
         return _finding(fid, title, "SKIP", "throttle_effective carries no finite value (pre-2026-11-08 player)", value=value, threshold=thr, fields=fields, motivated_by=ref)
@@ -713,7 +717,15 @@ def check_throttle_band(f: h5py.File) -> Dict[str, Any]:
                         "(CarController.speedPreventionBandEnabled = false, player rebuild), never straight_throttle_cap or the outer loop; "
                         "the hold predicate reports posted-limit frames as v/limit on this recording",
                         value=value, threshold=thr, fields=fields, motivated_by=ref)
-    if clamp["frac"] > CLAMP_WARN_FRAC and clamp["max_cut_mps"] > CLAMP_WARN_CUT_MPS:
+    if clamp["max_arrival_excess_mps"] > CLAMP_ARRIVAL_WARN_MPS:
+        worst = max(clamp["arrivals"], key=lambda a: a["excess_mps"]); over = sum(1 for a in clamp["arrivals"] if a["excess_mps"] > CLAMP_ARRIVAL_WARN_MPS)
+        return _finding(fid, title, "WARN", f"the car arrives {worst['excess_mps']:.2f} m/s over the posted limit at the {worst['limit_from_mps']:.2f} → "
+                        f"{worst['limit_to_mps']:.2f} m/s step-down (frame {worst['frame']}; {over} of {clamp['step_downs']} step-down(s) over {CLAMP_ARRIVAL_WARN_MPS:.2f}) — more than "
+                        "the brake removes between two frames, so the plant's hard clamp deleted it in one physics step: a velocity step no comfort metric "
+                        "sees. The velocity profile's ramp is late for the brake's build-up (T-LONG-PROFILE-DECEL-ONSET) — never a throttle-cap or "
+                        "outer-loop item; " + clamp["summary"],
+                        value=value, threshold=thr, fields=fields, motivated_by=ref)
+    if clamp["frac"] > CLAMP_WARN_FRAC and clamp["max_cut_steady_mps"] > CLAMP_WARN_CUT_MPS:
         return _finding(fid, title, "WARN", clamp["summary"] + " — the stack is not holding the posted limit: many short runs = the inner "
                         "accel loop chattering on the speed signal's noise peaks (T-LONG-INNER-LOOP-ARC-NOISE; hairpin straights 4.6–4.9 % on the "
                         "2026-11-08 player), a few long runs at segment boundaries = the odometer behind Unity's station; read §28b 'Posted limit' and 'Plant near limit'",

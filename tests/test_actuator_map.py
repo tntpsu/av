@@ -109,6 +109,40 @@ def test_clamp_events_counts_runs_and_the_largest_cut():
     assert am.clamp_events(None, t)["frames"] == 0
 
 
+def test_limit_step_arrival_is_read_from_the_states_not_from_the_cut_sample():
+    """T-LINT-CLAMP-CUT-SAMPLED (2026-11-23): `speed_clamp_cut_mps` is ONE FixedUpdate's cut, so a recording holds a step-down's cut only
+    when a sample lands on that physics step (hairpin_15: 1 of 12, for the same 4.68 → 3.55 m/s frame on every run). The arrival excess
+    reads the same whichever happened, and the steady cut does not see the step (± 1 frame: cut and limit are not sampled together)."""
+    n = 400; i0 = 200; idx = np.arange(n); t = idx * 0.05
+    lim = np.where(idx < i0, 5.364, 3.576); v = np.where(idx < i0, 4.68, 3.55)
+    act = np.zeros(n); act[i0:i0 + 60] = 1
+    riding = np.where(act > 0, 0.06, 0.0)
+    out = {}
+    for name, frame in (("missed", None), ("on_step", i0), ("one_late", i0 + 1)):
+        cut = riding.copy()
+        if frame is not None:
+            cut[frame] = 1.111
+        out[name] = am.clamp_events(act, t, speed=v, clamp_cut=cut, speed_limit=lim)
+    for r in out.values():
+        assert r["step_downs"] == 1 and r["arrivals"][0]["frame"] == i0 and r["arrivals"][0]["limit_to_mps"] == pytest.approx(3.576)
+        assert r["max_arrival_excess_mps"] == pytest.approx(4.68 - 3.576) and r["max_cut_steady_mps"] == pytest.approx(0.06)
+    assert out["missed"]["max_cut_mps"] == pytest.approx(0.06) and out["on_step"]["max_cut_mps"] == pytest.approx(1.111)   # the raw field: the lottery
+    assert out["missed"]["arrivals"][0]["recorded_cut_mps"] == pytest.approx(0.06)
+    assert out["one_late"]["arrivals"][0]["recorded_cut_mps"] == pytest.approx(1.111)
+    assert am.CLAMP_ARRIVAL_WARN_MPS == pytest.approx(5.0 * 0.070)            # brakeDecelMax × the long frame of the display-asleep cadence
+
+
+def test_limit_step_arrival_skips_step_ups_and_a_stopped_car_and_lists_an_arrival_under_the_limit():
+    n = 300; idx = np.arange(n); t = idx * 0.05
+    up = np.where(idx < 150, 3.576, 5.364); down = np.where(idx < 150, 5.364, 3.576)
+    assert am.limit_step_arrivals(np.full(n, 3.5), up) == []                                                    # a step UP is not an arrival
+    assert am.limit_step_arrivals(np.full(n, 0.2), down) == []                                                  # standing still
+    under = am.limit_step_arrivals(np.full(n, 3.40), down)
+    assert len(under) == 1 and under[0]["excess_mps"] == pytest.approx(3.40 - 3.576)
+    r = am.clamp_events(np.zeros(n), t, speed=np.full(n, 3.40), clamp_cut=np.zeros(n))                          # no limit passed: the legacy reading
+    assert r["step_downs"] == 0 and r["arrivals"] == [] and r["max_arrival_excess_mps"] == 0.0 and r["max_cut_steady_mps"] == r["max_cut_mps"]
+
+
 # ── tyre limit cycle (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08) ────────────────────────────────────────────────────
 
 def _slip_trace(limit_cycle: bool, n: int = 600, v0: float = 6.4):

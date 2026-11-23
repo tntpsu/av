@@ -20,7 +20,7 @@ follows it.
 """
 from __future__ import annotations
 
-from typing import Dict, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -208,6 +208,9 @@ BAND_DELIVERY_LEGACY_MAX = 0.35            # median throttle_effective / throttl
 BAND_MIN_FRAMES = 20
 CLAMP_WARN_FRAC = 0.01                     # hard clamp firing on more than this fraction of moving frames AND trimming more than CLAMP_WARN_CUT_MPS: the stack is not holding the limit
 CLAMP_WARN_CUT_MPS = 0.10                  # a car holding exactly the posted limit rides the clamp by a few hundredths (hairpin 0.06–0.07 m/s on the sub-stepped tyre) — benign
+CLAMP_ARRIVAL_WARN_MPS = 0.35              # arriving at a posted-limit step-down more than this over the NEW limit: brakeDecelMax 5.0 m/s² × the 0.070 s long frame is all the brake
+                                           # removes between two recorded frames, so the hard clamp took the rest in one physics step (T-LINT-CLAMP-CUT-SAMPLED, 2026-11-23)
+LIMIT_STEP_MIN_MPS = 0.2                   # rejects float noise in the recorded limit; a 1 mph posted change is 0.45 m/s
 
 
 def throttle_band_response(speed, speed_limit, throttle_cmd, throttle_effective, *, ratio_min: float = BAND_RATIO_MIN,
@@ -240,12 +243,39 @@ def throttle_band_response(speed, speed_limit, throttle_cmd, throttle_effective,
             "legacy_band": bool(legacy), "summary": summary}
 
 
-def clamp_events(speed_clamp_active, time, speed=None, clamp_cut=None) -> Dict:
+def limit_step_arrivals(speed, speed_limit, clamp_cut=None, *, min_step_mps: float = LIMIT_STEP_MIN_MPS) -> List[Dict]:
+    """Each posted-limit step-down: the speed on the last frame under the OLD limit minus the NEW limit — what the car carried into it.
+
+    Speed and limit are states, so this reads the same whatever the sample phase. `vehicle/speed_clamp_cut_mps` is the cut of ONE
+    FixedUpdate and reaches a recording only when a sample lands on that step: on 2026-11-22/23 it caught 1 of hairpin_15's 12
+    step-downs and 0 of mixed_radius's 8, for an arrival 0.66–1.85 m/s over the new limit on every one (T-LINT-CLAMP-CUT-SAMPLED).
+    `recorded_cut_mps` is that field within one frame of the step (the cut and the limit are not sampled on the same physics step)."""
+    v, lim = _f(speed), _f(speed_limit)
+    if v is None or lim is None:
+        return []
+    n = min(len(v), len(lim)); v, lim = v[:n], lim[:n]
+    cut = _f(clamp_cut)
+    out: List[Dict] = []
+    for i in np.where(np.r_[False, (lim[:-1] - lim[1:]) > min_step_mps])[0]:
+        if not (lim[i] > 0.1 and np.isfinite(v[i - 1]) and v[i - 1] > 1.0):
+            continue
+        out.append({"frame": int(i), "limit_from_mps": float(lim[i - 1]), "limit_to_mps": float(lim[i]), "arrival_speed_mps": float(v[i - 1]),
+                    "excess_mps": float(v[i - 1] - lim[i]),
+                    "recorded_cut_mps": float(np.nanmax(cut[i - 1:i + 2])) if cut is not None and len(cut) > i and np.isfinite(cut[i - 1:i + 2]).any() else 0.0})
+    return out
+
+
+def clamp_events(speed_clamp_active, time, speed=None, clamp_cut=None, speed_limit=None) -> Dict:
     """Hard velocity clamp firings: frames, fraction of moving frames, runs, max cut (m/s). The clamp is the one plant-side
-    limit; it should fire only where a posted-limit step is reached before the stack's odometer sees it (segment boundaries)."""
+    limit; it should fire only where a posted-limit step is reached before the stack's odometer sees it (segment boundaries).
+
+    With `speed_limit`: `arrivals` / `max_arrival_excess_mps` (limit_step_arrivals) and `max_cut_steady_mps` — the largest recorded cut
+    AWAY from a limit step, where every physics step cuts alike and a per-frame sample is representative. `max_cut_mps` stays the raw
+    maximum: at a step it is a lower bound that depends on the sample phase, never a verdict."""
     act, t = _f(speed_clamp_active), _f(time)
     if act is None or t is None:
-        return {"frames": 0, "frac": 0.0, "runs": 0, "max_cut_mps": 0.0, "summary": "speed_clamp_active missing"}
+        return {"frames": 0, "frac": 0.0, "runs": 0, "max_cut_mps": 0.0, "max_cut_steady_mps": 0.0, "step_downs": 0,
+                "max_arrival_excess_mps": 0.0, "arrivals": [], "summary": "speed_clamp_active missing"}
     n = min(len(act), len(t)); act = act[:n] > 0.5
     moving = np.ones(n, dtype=bool)
     v = _f(speed)
@@ -254,9 +284,21 @@ def clamp_events(speed_clamp_active, time, speed=None, clamp_cut=None) -> Dict:
     frames = int((act & moving).sum()); frac = float(frames / max(1, moving.sum()))
     runs = int(np.sum(np.diff(np.concatenate([[0], act.astype(int)])) == 1))
     cut = _f(clamp_cut)
-    max_cut = float(np.nanmax(cut[:n][act])) if cut is not None and len(cut) >= n and act.any() else 0.0
-    return {"frames": frames, "frac": frac, "runs": runs, "max_cut_mps": max_cut,
-            "summary": f"hard clamp fired on {frames} frames ({100 * frac:.1f} % of moving; {runs} run(s); max cut {max_cut:.2f} m/s)"}
+    have_cut = cut is not None and len(cut) >= n
+    max_cut = float(np.nanmax(cut[:n][act])) if have_cut and act.any() else 0.0
+    arrivals = limit_step_arrivals(v[:n], np.asarray(speed_limit, dtype=float).reshape(-1)[:n], cut) if v is not None and speed_limit is not None else []
+    steady = act.copy()
+    for a in arrivals:
+        steady[max(0, a["frame"] - 1): a["frame"] + 2] = False
+    max_cut_steady = float(np.nanmax(cut[:n][steady])) if have_cut and steady.any() else 0.0
+    max_arrival = max((a["excess_mps"] for a in arrivals), default=0.0)
+    summary = f"hard clamp fired on {frames} frames ({100 * frac:.1f} % of moving; {runs} run(s); max cut {max_cut_steady:.2f} m/s)"
+    if arrivals:
+        seen = sum(1 for a in arrivals if a["recorded_cut_mps"] > CLAMP_WARN_CUT_MPS)
+        summary += (f"; {len(arrivals)} posted-limit step-down(s), arrival {max_arrival:+.2f} m/s vs the new limit at worst "
+                    f"(the per-step cut field recorded {seen} of them)")
+    return {"frames": frames, "frac": frac, "runs": runs, "max_cut_mps": max_cut, "max_cut_steady_mps": max_cut_steady,
+            "step_downs": len(arrivals), "max_arrival_excess_mps": float(max_arrival), "arrivals": arrivals, "summary": summary}
 
 
 # ---------------------------------------------------------------------------

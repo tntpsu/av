@@ -1256,7 +1256,7 @@ def _print_speed_owner_section(recording_path):
                     if _band is None:
                         print("   Plant near limit [n/a]: vehicle/throttle_effective absent — player before the 2026-11-08 rebuild (legacy speed-prevention band: throttle × 0.15 above 0.90 of the limit, 0 above 0.98)")
                     else:
-                        _cl = _cev(_clA, _ut2, speed=_v, clamp_cut=_clC)
+                        _cl = _cev(_clA, _ut2, speed=_v, clamp_cut=_clC, speed_limit=_plim)
                         _btag = '⚠ LEGACY BAND' if _band['legacy_band'] else 'OK'
                         print(f"   Plant near limit [{_btag}]: {_band['summary']}; {_cl['summary']}")
                 # Tyre (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS, 2026-11-08): WheelCollider forward slip by speed bin
