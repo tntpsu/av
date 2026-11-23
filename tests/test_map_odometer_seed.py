@@ -13,6 +13,7 @@ import types
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 import yaml
 
@@ -24,6 +25,7 @@ logging.disable(logging.WARNING)
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
+sys.path.insert(0, str(REPO / "tools" / "debug_visualizer"))
 OWNER_CLS = next(c for c in vars(orch).values() if isinstance(c, type) and "_update_track_odometer" in vars(c))
 NEW, LEGACY = "gt_station_first_frame", "track_yaml"
 CORRIDORS = sorted(glob.glob(str(REPO / "tracks" / "corridors" / "*.yml")))
@@ -220,3 +222,37 @@ class TestTheSwitch:
             with h5py.File(rec.output_file, "r") as f:
                 assert json.loads(f["meta/runtime_config_json"][0])["trajectory"]["map_odometer_seed_source"] == want
         assert "trajectory.map_odometer_seed_source" in il.ARM_KEYS
+
+
+class TestTheLintNamesTheSeed:
+    """`map_odometer_vs_gt` FAILed all eight stage-B runs and blamed the integrator. An offset that is whole on the first moving frame is the seed's."""
+
+    @staticmethod
+    def _finding(tmp_path, offset_m):
+        import h5py
+        from backend import invariant_lint as il
+        t = np.arange(600) * 0.05
+        gt = 62.0 + 12.0 * t
+        with h5py.File(tmp_path / "seed.h5", "w") as f:
+            f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": "s_loop"}})
+            f.create_dataset("meta/runtime_config_json", (1,), dtype=h5py.string_dtype(),
+                             data=[json.dumps({"trajectory": {"map_odometer_lane_offset_correction": True}})])
+            for key, data in (("vehicle/unity_time", t), ("vehicle/speed", np.full(len(t), 12.0)), ("vehicle/gt_station_m", gt),
+                              ("control/velocity_profile_station_m", gt + offset_m), ("control/curvature_map_abs", np.zeros(len(t))),
+                              ("ground_truth/path_curvature", np.zeros(len(t)))):
+                f.create_dataset(key, data=np.asarray(data, dtype=np.float64))
+        with h5py.File(tmp_path / "seed.h5", "r") as f:
+            return il.check_map_odometer_vs_gt(f)
+
+    def test_an_offset_whole_on_the_first_frame_is_the_seed(self, tmp_path):
+        r = self._finding(tmp_path, np.full(600, -52.0))
+        assert r["severity"] == "FAIL" and "SEED is the writer" in r["detail"] and "-52.0 m on the first moving frame" in r["detail"]
+        assert r["value"]["direct"]["first_m"] == pytest.approx(-52.0) and r["value"]["direct"]["drift_m"] == pytest.approx(0.0, abs=0.01)
+
+    def test_an_offset_that_grows_is_not_the_seed(self, tmp_path):
+        r = self._finding(tmp_path, np.linspace(0.0, -6.0, 600))
+        assert r["severity"] == "FAIL" and "SEED" not in r["detail"] and r["value"]["direct"]["drift_m"] == pytest.approx(-6.0, abs=0.01)
+
+    def test_a_seeded_run_says_nothing(self, tmp_path):
+        r = self._finding(tmp_path, np.full(600, 0.03))
+        assert r["severity"] == "PASS" and "SEED" not in r["detail"]

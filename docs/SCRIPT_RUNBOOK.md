@@ -622,11 +622,20 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   at-car κ, lane positions), `--traffic-vehicle-typed-visuals true|false` (traffic actors drawn as sedan / wagon / suv / van / pickup instead of the white
   box; per-actor `vehicle_type` in the track YAML; visual only — collider and radar box unchanged). Recorded arms `vehicle/gt_station_projection_traffic`,
   `vehicle/gt_station_projection_ego`, `vehicle/traffic_vehicle_typed_visuals` (absent = a pre-2026-11-16 player).
+  `--start-distance <m>` / `--start-t <0..1>` / `--start-random true` move the START in the Unity player only; the stack learns it from Unity's first-frame
+  station (`trajectory.map_odometer_seed_source: gt_station_first_frame`, kill `config/exp_ab_map_odometer_seed_track_yaml.yaml` = the track YAML's
+  `start_distance` whatever the launcher said — a moved start then runs every map lookup offset by the move; lint `map_odometer_vs_gt` names the seed).
   `--spawn-at-ride-height true|false` (default `false` = the legacy start pose, which puts the rigidbody origin ON the road point and embeds the
   chassis box 0.50 m in the road mesh; `true` places the chassis at the suspension's rest clearance, `CarController.PlaceAtRideHeight`). Recorded:
   `vehicle/spawn_at_ride_height` (1 only when the placement was APPLIED) and `vehicle/chassis_collision_impulse_max_ns` (the run's largest
   chassis-vs-world contact impulse so far; absent / NaN = a pre-2026-11-22 player). Lint `spawn_chassis_impulse` judges the first second: WARN > 150 N·s,
   FAIL > 1,500 N·s (Δv 0.1 / 1 m/s on 1500 kg).
+- **Lint rules changed 2026-11-23 (40 checks, none added; T-LINT-TRACK-END-ODOMETER-ONLY):** `track_end_reach` judges the WORSE of two stations — the
+  stack's odometer against the path's PLAN-VIEW length and Unity's `vehicle/gt_station_m` against its 3-D length (it read the odometer alone, against
+  the 3-D length). FAIL: either station at / past the end, or a `geometry`-mode run that `gt_boundaries_corrupt` ended while lookahead ground truth lay
+  past the last sample ("the geometry stop did not end this run"); WARN: lookahead past the end; a station more than 3 m behind Unity's names the
+  odometer as the writer. Without a recorded GT station the odometer is judged alone. `map_odometer_vs_gt` reports `first_m` / `drift_m` on the direct
+  reading and names the SEED (not the integrator) when the offset is whole on the first moving frame.
 - **Lint check added 2026-11-22 (39 checks): `spawn_chassis_impulse`** (T-UNITY-SPAWN-ON-ARC) — the largest chassis-vs-world contact impulse in the
   first second of the run: WARN > 150 N·s, FAIL > 1,500 N·s, SKIP on a pre-2026-11-22 player (field absent). A FAIL is the START POSE (the chassis
   box ejected from the road mesh), never the controller; the detail names the arm (`vehicle/spawn_at_ride_height`). Same day,

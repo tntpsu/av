@@ -1512,7 +1512,9 @@ def map_odometer_offsets(f: h5py.File) -> Dict[str, Any]:
             d = st[:m_][ok] - gs_cmp[ok]
             # a nearest-vertex station is itself ± half a sample spacing from the truth: the bars widen by that much unless the ego arm is on
             ego_arm = GT_STATION_ARM_EGO in f and len(f[GT_STATION_ARM_EGO]) and float(np.median(f[GT_STATION_ARM_EGO][:])) >= 0.5
+            # first_m = the difference on the first moving frame: an offset that is already there is the SEED's, one that grows is the increments'
             out["direct"] = {"frames": int(ok.sum()), "median_m": round(float(np.median(d)), 2), "p99_abs_m": round(float(np.percentile(np.abs(d), 99)), 2),
+                             "first_m": round(float(d[0]), 2), "drift_m": round(float(d[-1] - d[0]), 2),
                              "reference_quantisation_m": 0.0 if ego_arm else 0.5 * _sample_spacing(f)}
     return out
 
@@ -1532,13 +1534,19 @@ def check_map_odometer_vs_gt(f: h5py.File) -> Dict[str, Any]:
     direct_txt = (f"; odometer − recorded GT station on {direct['frames']} first-lap frames: median {direct['median_m']:+.2f} m, |Δ| p99 {direct['p99_abs_m']:.2f} m"
                   if direct else "")
     fields = ["control/velocity_profile_station_m", "control/curvature_map_abs", GT_CURVATURE, "control/track_odometer_raw_m", "control/map_odometer_correction_m"]
+    # T-START-DISTANCE-ODOMETER-SEED (2026-11-23): a launch with `--start-distance 62` moved the car and not the stack's odometer — −52 m on the first frame, the
+    # same −52 m 4.5 km later, reported as "the integrator regressed". An offset that is whole on the first moving frame names the seed.
+    seed_txt = ""
+    if direct and abs(direct["first_m"]) > MAP_ODOMETER_FAIL_M + direct["reference_quantisation_m"]:
+        seed_txt = (f"  ← {direct['first_m']:+.1f} m on the first moving frame and {direct['drift_m']:+.1f} m more by the last: the odometer's SEED is the writer, "
+                    "not its increments — the car did not start at the track YAML's start_distance (trajectory.map_odometer_seed_source: gt_station_first_frame)")
     if not r["steps"]:
         if not direct:
             return _finding(fid, title, "SKIP", "no κ step ≥ 0.002 with a locatable GT crossing (a straight or soft-arc track)", value=r, motivated_by=ref)
         # no κ step to read, but the player records the station: the same bars on the direct difference
         mx, q = direct["p99_abs_m"], direct["reference_quantisation_m"]
         sev = "FAIL" if (mx > MAP_ODOMETER_FAIL_M + q and r["corrected"] is True) else "WARN" if mx > MAP_ODOMETER_WARN_M + q else "PASS"
-        return _finding(fid, title, sev, f"odometer {arm}; no κ step to locate" + direct_txt, value=r,
+        return _finding(fid, title, sev, f"odometer {arm}; no κ step to locate" + direct_txt + (seed_txt if sev != "PASS" else ""), value=r,
                         threshold=f"|odometer − GT station| p99 ≤ {MAP_ODOMETER_WARN_M} m (FAIL > {MAP_ODOMETER_FAIL_M} m on the corrected arm), + {q:g} m for a nearest-vertex GT station",
                         fields=fields + [GT_STATION], motivated_by=ref)
     worst = max(r["steps"], key=lambda s_: abs(s_["offset_m"])); mx = r["max_abs_offset_m"]
@@ -1546,11 +1554,12 @@ def check_map_odometer_vs_gt(f: h5py.File) -> Dict[str, Any]:
     detail = f"odometer {arm}; map − GT at {len(r['steps'])} κ steps: {ladder}; max |Δ| {mx:.2f} m @ {worst['station_gt']:.0f} m" + direct_txt
     thr = f"|map − GT| ≤ {MAP_ODOMETER_WARN_M} m at every κ step (FAIL > {MAP_ODOMETER_FAIL_M} m on the corrected arm)"
     if mx > MAP_ODOMETER_FAIL_M and r["corrected"] is True:
-        return _finding(fid, title, "FAIL", detail + "  ← the corrected odometer is off by more than the legacy law explains: the integrator regressed", value=r, threshold=thr, fields=fields, motivated_by=ref)
+        return _finding(fid, title, "FAIL", detail + (seed_txt or "  ← the corrected odometer is off by more than the legacy law explains: the integrator regressed"),
+                        value=r, threshold=thr, fields=fields, motivated_by=ref)
     if mx > MAP_ODOMETER_WARN_M:
         why = ("  ← the legacy integrator sums the car's path length; (1 + κ·e) per centreline metre (set trajectory.map_odometer_lane_offset_correction true)" if r["corrected"] is not True
                else "  ← residual beyond the correction's 0.5 m")
-        return _finding(fid, title, "WARN", detail + why, value=r, threshold=thr, fields=fields, motivated_by=ref)
+        return _finding(fid, title, "WARN", detail + (seed_txt or why), value=r, threshold=thr, fields=fields, motivated_by=ref)
     return _finding(fid, title, "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
 
 
@@ -1644,11 +1653,19 @@ TRACK_ODOMETER_RAW, MAP_ODOMETER_CORRECTION, MAP_STATION, GT_LOOKAHEAD_DISTANCE 
     "control/track_odometer_raw_m", "control/map_odometer_correction_m", "control/velocity_profile_station_m", "vehicle/ground_truth_lookahead_distance")
 
 
+TRACK_END_GT_STATION_TOL_M = 0.05   # Unity sums the path in float32 and clamps the station at its last sample: "the last sample" is within this of the twin's length
+TRACK_END_BACKSTOP_REASON = "gt_boundaries_corrupt"
+
+
 def track_end_reach(f: h5py.File) -> Dict[str, Any]:
     """How far the run drove along a path that does not close. {"available", "reason"} or {"available": True, "closed", "end_gap_m", "path_length_m",
     "sample_spacing_m", "gt_lookahead_m", "station_max_m", "frames_lookahead_past_end", "frames_past_end", "stop_mode", "run_end_reason"}. `stop_mode` is the
     arm, `safety.track_end_stop_mode` in the snapshot — absent = a recording from before the switch, when only the legacy rule existed. The station is the stack's
-    UNWRAPPED map odometer (raw − correction, recordings since 2026-11-13; before that the wrapped station, unwrapped at each drop of more than half the path)."""
+    UNWRAPPED map odometer (raw − correction, recordings since 2026-11-13; before that the wrapped station, unwrapped at each drop of more than half the path).
+    T-LINT-TRACK-END-ODOMETER-ONLY (2026-11-23): the odometer is the stack's BELIEF, and it is plan-view — it is judged against `path_length_plan_m` (it was
+    judged against Unity's 3-D length, 1.0–1.9 m longer on an I-79 section). Where Unity's own station is recorded the same two counts are taken on it,
+    against the 3-D `path_length_m`: "gt_station_recorded", "gt_station_max_m", "frames_lookahead_past_end_gt", "frames_past_end_gt" (the station is the
+    path's last sample, or beyond)."""
     try:
         from tools.gt_station_replay import replay_for_track, track_yaml_for
     except ImportError:  # pragma: no cover - import layout
@@ -1664,8 +1681,10 @@ def track_end_reach(f: h5py.File) -> Dict[str, Any]:
         gap = float(np.linalg.norm(np.asarray(rep.P[0], dtype=float) - np.asarray(rep.P[-1], dtype=float)))
     except Exception as exc:
         return {"available": False, "reason": f"track path not reproducible: {exc!r}"}
+    pts = np.asarray(rep.P, dtype=float)
+    plan_total = float(np.sum(np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 2])))) if pts.ndim == 2 and pts.shape[1] >= 3 and len(pts) > 1 else float(rep.total)
     out: Dict[str, Any] = {"available": True, "closed": bool(len(rep.P) > 2 and gap < 0.5 * rep.spacing), "end_gap_m": gap,
-                           "path_length_m": float(rep.total), "sample_spacing_m": float(rep.spacing)}
+                           "path_length_m": float(rep.total), "path_length_plan_m": plan_total, "sample_spacing_m": float(rep.spacing)}
     if out["closed"]:
         return out
     raw, corr, st = _arr(f, TRACK_ODOMETER_RAW), _arr(f, MAP_ODOMETER_CORRECTION), _arr(f, MAP_STATION)
@@ -1684,7 +1703,13 @@ def track_end_reach(f: h5py.File) -> Dict[str, Any]:
         reason = None
     mode = ((read_snapshot(f) or {}).get("safety") or {}).get("track_end_stop_mode")
     out.update(gt_lookahead_m=look, gt_lookahead_recorded=bool(len(ld)), station_max_m=float(np.nanmax(s)), stop_mode=mode or "legacy_gt_corrupt (key absent)",
-               frames_lookahead_past_end=int(np.sum(s + look > rep.total)), frames_past_end=int(np.sum(s >= rep.total)), run_end_reason=reason)
+               frames_lookahead_past_end=int(np.sum(s + look > plan_total)), frames_past_end=int(np.sum(s >= plan_total)), run_end_reason=reason,
+               gt_station_recorded=False, gt_station_max_m=None, frames_lookahead_past_end_gt=0, frames_past_end_gt=0)
+    gs = _arr(f, GT_STATION)
+    gs = gs[np.isfinite(gs) & (gs >= 0.0)] if gs is not None else np.array([])
+    if len(gs):
+        out.update(gt_station_recorded=True, gt_station_max_m=float(np.max(gs)), frames_lookahead_past_end_gt=int(np.sum(gs + look > rep.total)),
+                   frames_past_end_gt=int(np.sum(gs >= rep.total - TRACK_END_GT_STATION_TOL_M)))
     return out
 
 
@@ -1746,27 +1771,48 @@ def check_track_end_reach(f: h5py.File) -> Dict[str, Any]:
     Unity evaluates a lookahead ahead of the car are extrapolated once car + lookahead passes the last sample (s_loop: 15.9–18.3 m "lines", under the stack's
     20 m sanity limit), and the at-car fields wrap once the car passes the end itself (s_loop at 0.12 g, 1 run in 10: cross-track 0.000 → −3.574 m at 452.2 m
     of 452.0, then an emergency stop). WARN = frames whose lookahead ground truth lies past the end; FAIL = frames at or past the end, where no at-car GT
-    number is a measurement. SKIP on a closed path or without the track YAML."""
+    number is a measurement. SKIP on a closed path or without the track YAML.
+
+    Judged on the WORSE of two stations since 2026-11-23 (T-LINT-TRACK-END-ODOMETER-ONLY): the stack's odometer and, where recorded, Unity's own station.
+    The odometer alone passed eight I-79 runs that drove to the last two metres of their path — it had started 52 m behind the car
+    (T-START-DISTANCE-ODOMETER-SEED) and printed "47.6–49.7 m short" beside `stop rule: geometry, run end: gt_boundaries_corrupt`. Under the geometry rule
+    a run the corrupt-GT backstop ended AT the end of the path is a FAIL by itself: the stack did not know where the road ends, and the writer to fix is
+    its station (lint `map_odometer_vs_gt`), not the stop rule."""
     fid, title, ref = "track_end_reach", "the run ends before the ground truth runs off an open track's end", "T-SLOOP-OPEN-TRACK-END (2026-11-18)"
     r = track_end_reach(f)
     if not r["available"]:
         return _finding(fid, title, "SKIP", r["reason"], motivated_by=ref)
     if r["closed"]:
         return _finding(fid, title, "SKIP", f"the path closes (end {r['end_gap_m']:.2f} m from its start): it has no end", value=r, motivated_by=ref)
-    fields = [TRACK_ODOMETER_RAW, MAP_ODOMETER_CORRECTION, MAP_STATION, GT_LOOKAHEAD_DISTANCE]
-    thr = "odometer + GT lookahead ≤ path length on every frame (FAIL: odometer ≥ path length)"
-    head = (f"open path, {r['path_length_m']:.1f} m (end {r['end_gap_m']:.1f} m from its start); the run reached {r['station_max_m']:.1f} m on the stack's odometer, "
-            f"GT lookahead {r['gt_lookahead_m']:.2f} m" + ("" if r["gt_lookahead_recorded"] else " (not recorded — only the at-car fields are judged)")
+    fields = [TRACK_ODOMETER_RAW, MAP_ODOMETER_CORRECTION, MAP_STATION, GT_LOOKAHEAD_DISTANCE, GT_STATION]
+    thr = ("station + GT lookahead ≤ path length on every frame, on the stack's odometer and on Unity's station (FAIL: either at or past the end; FAIL: "
+           f"stop rule geometry and the run ended on {TRACK_END_BACKSTOP_REASON} at the end)")
+    odo_short = r["path_length_plan_m"] - r["station_max_m"]
+    gt_short = r["path_length_m"] - r["gt_station_max_m"] if r["gt_station_recorded"] else None
+    head = (f"open path, {r['path_length_plan_m']:.1f} m in plan view (end {r['end_gap_m']:.1f} m from its start); the run reached {r['station_max_m']:.1f} m "
+            f"on the stack's odometer"
+            + (f" and {r['gt_station_max_m']:.1f} of {r['path_length_m']:.1f} m on Unity's station" if r["gt_station_recorded"] else " (Unity's station not recorded)")
+            + f", GT lookahead {r['gt_lookahead_m']:.2f} m" + ("" if r["gt_lookahead_recorded"] else " (not recorded — only the at-car fields are judged)")
             + f", stop rule: {r['stop_mode']}" + (f", run end: {r['run_end_reason']}" if r.get("run_end_reason") else ""))
-    if r["frames_past_end"]:
-        return _finding(fid, title, "FAIL", f"{head} — {r['frames_past_end']} frame(s) at or past the end: the at-car ground truth there (cross-track, heading, "
-                        "curvature, station) is the path's far side, not the road. Do not score this run; the stack must stop first (safety.track_end_stop_mode: geometry)",
-                        value=r, threshold=thr, fields=fields, motivated_by=ref)
-    if r["frames_lookahead_past_end"]:
-        return _finding(fid, title, "WARN", f"{head} — {r['frames_lookahead_past_end']} frame(s) whose lookahead ground truth (lane lines, lane centre) lies past "
-                        "the last path sample and is extrapolated; the at-car fields are still the road's", value=r, threshold=thr, fields=fields, motivated_by=ref)
-    return _finding(fid, title, "PASS", f"{head} — {r['path_length_m'] - r['station_max_m'] - r['gt_lookahead_m']:.1f} m short of the first extrapolated lookahead sample",
-                    value=r, threshold=thr, fields=fields, motivated_by=ref)
+    past, ahead = max(r["frames_past_end"], r["frames_past_end_gt"]), max(r["frames_lookahead_past_end"], r["frames_lookahead_past_end_gt"])
+    behind = ""
+    if gt_short is not None and odo_short - gt_short > MAP_ODOMETER_FAIL_M:
+        behind = (f"; the stack's odometer ended {odo_short:.1f} m short of the end where Unity's station ended {gt_short:.1f} m short — the odometer is the "
+                  "writer to fix (lint map_odometer_vs_gt: its seed, then its increments)")
+    if past:
+        return _finding(fid, title, "FAIL", f"{head} — {past} frame(s) at or past the end: the at-car ground truth there (cross-track, heading, "
+                        "curvature, station) is the path's far side, not the road. Do not score this run; the stack must stop first "
+                        f"(safety.track_end_stop_mode: geometry){behind}", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    if ahead and str(r["stop_mode"]) == "geometry" and r.get("run_end_reason") == TRACK_END_BACKSTOP_REASON:
+        return _finding(fid, title, "FAIL", f"{head} — the geometry stop did not end this run: {ahead} frame(s) of lookahead ground truth lay past the last "
+                        f"path sample and the corrupt-GT backstop ended it{behind}", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    if ahead:
+        return _finding(fid, title, "WARN", f"{head} — {ahead} frame(s) whose lookahead ground truth (lane lines, lane centre) lies past "
+                        f"the last path sample and is extrapolated; the at-car fields are still the road's{behind}", value=r, threshold=thr, fields=fields,
+                        motivated_by=ref)
+    margin = min(odo_short, gt_short if gt_short is not None else odo_short) - r["gt_lookahead_m"]
+    return _finding(fid, title, "PASS", f"{head} — {margin:.1f} m short of the first extrapolated lookahead sample", value=r, threshold=thr, fields=fields,
+                    motivated_by=ref)
 
 
 def check_gt_station_quantisation(f: h5py.File) -> Dict[str, Any]:

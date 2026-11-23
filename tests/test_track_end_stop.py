@@ -198,8 +198,10 @@ def test_the_odometer_update_records_its_last_two_steps_and_the_gt_lookahead() -
 # ── the lint sees it in a recording ──────────────────────────────────────────────────────────────────────────────────
 
 def _recording(path: Path, track: str, station_max: float, *, lookahead: float | None = 6.0, legacy_station: bool = False,
-               mode: str | None = None, reason: str | None = None) -> Path:
+               mode: str | None = None, reason: str | None = None, gt_station_max: float | None = None, gt_station=None) -> Path:
     s = np.linspace(380.0, station_max, 400)
+    if gt_station_max is not None:
+        gt_station = np.linspace(380.0, gt_station_max, 400)
     total = _closure(track).path_length_m if legacy_station else 0.0      # the pre-11-13 station wrapped at the path length
     prov = {"track_id": track, **({"run_end_reason": reason} if reason else {})}
     with h5py.File(path, "w") as f:
@@ -211,6 +213,8 @@ def _recording(path: Path, track: str, station_max: float, *, lookahead: float |
             f.create_dataset("control/map_odometer_correction_m", data=np.full(len(s), 0.4, dtype=np.float32))
         if lookahead is not None:
             f.create_dataset("vehicle/ground_truth_lookahead_distance", data=np.full(len(s), lookahead, dtype=np.float32))
+        if gt_station is not None:
+            f.create_dataset("vehicle/gt_station_m", data=np.asarray(gt_station, dtype=np.float32))
         if mode is not None:
             f.create_dataset("meta/runtime_config_json", (1,), dtype=h5py.string_dtype(), data=[json.dumps({"safety": {"track_end_stop_mode": mode}})])
     return path
@@ -265,6 +269,86 @@ def test_lint_judges_a_corridor_recording(tmp_path: Path) -> None:
     r = _check(_recording(tmp_path / "h.h5", corridor.stem, total - 10.0, mode="geometry", reason="track_end_open_path"))
     assert r["severity"] == "PASS" and r["value"]["path_length_m"] == pytest.approx(total), r
     assert _check(_recording(tmp_path / "i.h5", corridor.stem, total + 0.5))["severity"] == "FAIL"
+
+
+# T-LINT-TRACK-END-ODOMETER-ONLY (2026-11-23): the odometer is the stack's belief. Eight I-79 runs started 52 m ahead of where the stack thought they were
+# (T-START-DISTANCE-ODOMETER-SEED), drove to the last two metres of the path, were ended by the corrupt-GT backstop — and the check printed PASS,
+# "47.6–49.7 m short". Where Unity's own station is recorded the check judges the worse of the two, each against the length of its own frame.
+
+def _corridor():
+    """An I-79 section with grade: (name, plan-view length — the stack's map and odometer, 3-D length — Unity's station and path)."""
+    path = REPO / "tracks" / "corridors" / "i79_nb_km3_steep_curve.yml"
+    plan = 0.0
+    for seg in yaml.safe_load(open(path))["segments"]:
+        plan += abs(float(seg["radius"])) * np.radians(abs(float(seg.get("angle_deg", seg.get("angle", 0.0))))) if seg["type"] == "arc" else float(seg["length"])
+    return path.stem, float(plan), float(track_path_closure(yaml.safe_load(open(path))).path_length_m)
+
+
+def test_lint_fails_a_run_the_backstop_ended_at_the_end_while_the_odometer_was_behind(tmp_path: Path) -> None:
+    track, plan, solid = _corridor()
+    r = _check(_recording(tmp_path / "j.h5", track, plan - 53.0, mode="geometry", reason="gt_boundaries_corrupt", gt_station_max=solid - 1.0))
+    v = r["value"]
+    assert r["severity"] == "FAIL", r["detail"]
+    assert v["frames_lookahead_past_end"] == 0 and v["frames_past_end"] == 0, "the odometer alone still sees nothing: that was the defect"
+    assert v["frames_lookahead_past_end_gt"] > 0 and v["frames_past_end_gt"] == 0 and v["gt_station_max_m"] == pytest.approx(solid - 1.0, abs=0.01)
+    assert "the geometry stop did not end this run" in r["detail"] and "map_odometer_vs_gt" in r["detail"]
+    assert "ended 53.0 m short of the end where Unity's station ended 1.0 m short" in r["detail"]
+
+
+def test_lint_fails_when_unitys_station_is_the_last_sample(tmp_path: Path) -> None:
+    track, plan, solid = _corridor()
+    r = _check(_recording(tmp_path / "k.h5", track, plan - 53.0, mode="geometry", reason="gt_boundaries_corrupt", gt_station_max=solid))
+    assert r["severity"] == "FAIL" and r["value"]["frames_past_end_gt"] >= 1 and r["value"]["frames_past_end"] == 0
+    assert "at or past the end" in r["detail"]
+
+
+def test_lint_warns_on_unitys_station_when_the_stop_fired_late(tmp_path: Path) -> None:
+    """`recording_20261120_150214.h5` (km53, the day before the odometer's grade correction): the geometry stop ended the run, 6.6 m late."""
+    track, plan, solid = _corridor()
+    r = _check(_recording(tmp_path / "l.h5", track, plan - 8.6, mode="geometry", reason="track_end_open_path", gt_station_max=solid - 2.0))
+    assert r["severity"] == "WARN" and r["value"]["frames_lookahead_past_end"] == 0 and r["value"]["frames_lookahead_past_end_gt"] > 0
+    assert "the odometer is the writer to fix" in r["detail"]
+
+
+def test_lint_passes_when_both_stations_stop_inside_the_road(tmp_path: Path) -> None:
+    track, plan, solid = _corridor()
+    r = _check(_recording(tmp_path / "m.h5", track, plan - 9.0, mode="geometry", reason="track_end_open_path", gt_station_max=solid - 9.2))
+    assert r["severity"] == "PASS" and r["value"]["gt_station_recorded"] is True
+    assert "3.0 m short of the first extrapolated lookahead sample" in r["detail"] and "writer to fix" not in r["detail"]
+
+
+def test_a_backstop_that_fired_mid_track_is_not_a_track_end_failure(tmp_path: Path) -> None:
+    """The corrupt-GT backstop also guards the middle of a track. Only a backstop stop AT the end says the geometry rule did not know where the end is."""
+    track, plan, solid = _corridor()
+    r = _check(_recording(tmp_path / "n.h5", track, 2000.0, mode="geometry", reason="gt_boundaries_corrupt", gt_station_max=2052.0))
+    assert r["severity"] == "PASS" and r["value"]["frames_lookahead_past_end_gt"] == 0
+
+
+def test_the_legacy_rule_ending_on_the_backstop_is_still_a_warning(tmp_path: Path) -> None:
+    track, plan, solid = _corridor()
+    r = _check(_recording(tmp_path / "o.h5", track, plan - 3.0, mode="legacy_gt_corrupt", reason="gt_boundaries_corrupt", gt_station_max=solid - 3.0))
+    assert r["severity"] == "WARN"                                       # that rule ends every open-path run this way: the kill-switch arm is not a FAIL
+
+
+def test_the_odometer_is_judged_against_the_plan_view_length(tmp_path: Path) -> None:
+    """The stack's odometer and map are plan-view; Unity's path is 3-D and 1.0–1.9 m longer on an I-79 section. Judged against the 3-D length, an
+    odometer 0.2 m PAST the end of its own map passed with a warning."""
+    track, plan, solid = _corridor()
+    assert solid - plan > 0.5, "a corridor without grade no longer tests the two lengths"
+    r = _check(_recording(tmp_path / "p.h5", track, plan + 0.2))
+    assert r["severity"] == "FAIL" and r["value"]["path_length_plan_m"] == pytest.approx(plan, abs=0.05) and r["value"]["path_length_m"] == pytest.approx(solid)
+    r = _check(_recording(tmp_path / "q.h5", track, plan - 5.5))          # + 6 m of lookahead: past the plan end, short of the 3-D one
+    assert r["severity"] == "WARN" and r["value"]["frames_lookahead_past_end"] > 0
+    flat = _check(_recording(tmp_path / "r.h5", "s_loop", 443.4))["value"]
+    assert flat["path_length_plan_m"] == pytest.approx(flat["path_length_m"], abs=0.01)
+
+
+@pytest.mark.parametrize("fill", [-1.0, float("nan")])
+def test_a_station_unity_did_not_report_is_not_judged(tmp_path: Path, fill: float) -> None:
+    track, plan, solid = _corridor()
+    r = _check(_recording(tmp_path / "s.h5", track, plan - 9.0, mode="geometry", reason="track_end_open_path", gt_station=np.full(400, fill)))
+    assert r["severity"] == "PASS" and r["value"]["gt_station_recorded"] is False and r["value"]["gt_station_max_m"] is None
+    assert "Unity's station not recorded" in r["detail"]
 
 
 def test_lint_skips_a_closed_path_and_an_unknown_track(tmp_path: Path) -> None:

@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-21 21:33 (Appendix A.2 — a GROWING label needs a size: the oscillation-growth amplitude floor, T-METRIC-OSC-GROWTH-AMPLITUDE.) Previous: 2026-11-19 15:00 ("Speed owner" — Step 0.12 g PROMOTED with the abort margin re-identified at 0.20, T-SPEED-BUDGET-0-12-CERTIFY.)
+**Last updated:** 2026-11-23 09:00 ("End of an open track" — the odometer's seed and the two station frames, T-START-DISTANCE-ODOMETER-SEED / T-LINT-TRACK-END-ODOMETER-ONLY.) Previous: 2026-11-21 21:33 (Appendix A.2 — a GROWING label needs a size: the oscillation-growth amplitude floor, T-METRIC-OSC-GROWTH-AMPLITUDE.)
 
 ---
 
@@ -813,6 +813,22 @@ lookahead lane lines beyond 20 m — a magnitude test on garbage; on s_loop the 
 `safety.track_end_stop_mode: geometry` decides openness from the track geometry (not the YAML's `loop:`) and ends the run at `open_track_stop_station_m` = length − (lookahead + sample spacing) − odometer
 tolerance − one step. The run-end reason is recorded (`track_end_open_path`); lint `track_end_reach` judges any recording, legacy ones included. Rule kept: a stop condition is derived from where the inputs
 stop being measurements, never from how wrong they look once they have. A speed-owner change moves the distance a fixed-duration run covers — re-check each open track's final odometer against its length.
+
+**The odometer's seed (2026-11-23, T-START-DISTANCE-ODOMETER-SEED).** The stop is only as good as the station it reads, and that station is dead-reckoned from a seed. The seed was the
+track YAML's `start_distance` — a declaration. `start_av_stack.sh --start-distance / --start-t / --start-random` move the car in the Unity player and nothing told the stack: eight I-79
+runs launched 62 m in (YAML: 10) carried a −52 m station through every map lookup for 4.5 km, the geometry stop never fired, and the corrupt-GT backstop ended each run in the last two
+metres of the path. `trajectory.map_odometer_seed_source: gt_station_first_frame` decides ONCE, on the first odometer update: the declared start is kept while Unity's first-frame
+station agrees with it within half a path sample (bit-identical to the legacy integrator on an unmoved start — the rule keeps the declaration on 104 promotion runs and 1,225 pool
+recordings, and re-seeds one — a 51-frame aborted run of 2026-11-20 whose first station read 10.78 m against a declared 10); otherwise the measurement is the seed. A missing, non-finite, negative or off-path station keeps the
+declaration and is not retried. Kill `track_yaml` (`config/exp_ab_map_odometer_seed_track_yaml.yaml`); provenance `recording_provenance.map_odometer_seed`. Replayed through the
+production integrator from the eight recordings' own inputs, the seeded odometer stays within 0.58 m of Unity's station to the end and the geometry stop fires 8.6–9.9 m before it.
+
+**Two station frames.** Unity's `gt_station_m` and path length are 3-D (TrackBuilder sums Vector3 steps); the stack's map, odometer and total length are PLAN-VIEW (a YAML `length` is
+horizontal). An I-79 section is 4560.0 m in plan view and 4561.0–4561.9 m in 3-D; hill_highway 983.32 vs 983.53; a flat track has one length. `plan_view_station_m` converts a Unity
+station through the track's per-segment grade table before it meets the odometer — never compare the raw numbers. Lint `track_end_reach` judges the WORSE of the two stations, each
+against the length of its own frame, and FAILs a geometry-mode run that the backstop ended at the path's end (on the odometer alone it had passed all eight, "47.6–49.7 m short", and it
+measured that odometer against the 3-D length); lint `map_odometer_vs_gt` names the seed when the offset is whole on the first moving frame. Rule kept: a declared initial condition is
+checked against the first measurement of the same quantity, and a launcher argument that moves the plant must reach every model of the plant.
 
 ## Regime transition — the crossfade partner is the live Stanley law (2026-11-11, T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE)
 
