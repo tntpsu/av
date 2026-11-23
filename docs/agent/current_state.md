@@ -1,6 +1,23 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-23 08:22 (the spawn arm's round 2: stage A 12 of 12 and the ACC half 14 of 14 pass, stage B 0 of 8 — NOT PROMOTED, the default stays legacy; the named defect is the map odometer's seed on a start the launcher moves (52 m behind, T-START-DISTANCE-ODOMETER-SEED), not the arm; round 3 not started; local main is not pushed). Previous: 2026-11-23 05:50 (the 11-23 night read — O0 night 2 of 7: three jobs exit 0, report written, 0 REAL_BREAKs, timing tests alone, no guard tripped; the two lint rulers landed, `d996673` / `9005d0a`; the spawn arm's round 2 is PREREGISTERED before any run; the arm is still not promoted and the default is legacy; local main is not pushed)
+**Last updated:** 2026-11-23 09:18 (the spawn arm's round 3 is PREREGISTERED before its runs: the map-odometer seed (`5c4b583`) and the track-end lint (`f1cd618`) are fixed, a 40 s probe from a moved start seeds from Unity's station; stage B re-runs, a new stage S measures the seed rule on the six base tracks; no verdict run yet, the default stays legacy; local main is not pushed). Previous: 2026-11-23 08:22 (the spawn arm's round 2: stage A 12 of 12 and the ACC half 14 of 14 pass, stage B 0 of 8 — NOT PROMOTED, the default stays legacy; the named defect is the map odometer's seed on a start the launcher moves (52 m behind, T-START-DISTANCE-ODOMETER-SEED), not the arm; round 3 not started; local main is not pushed)
+
+## 2026-11-23 09:18 — Spawn arm, round 3 preregistered: the seed and the lint are fixed, the probe passed, no verdict run yet (not pushed)
+
+**State: `--spawn-at-ride-height` is still NOT promoted. Round 3's criteria are committed before any of its runs** (`tasks.md`
+T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE, "Round 3 — PREREGISTERED").
+
+- **Fixed 09:01, both replayed offline:** the map odometer's seed (`5c4b583`, `trajectory.map_odometer_seed_source: gt_station_first_frame`,
+  kill `track_yaml`) and lint `track_end_reach` (`f1cd618`, both stations, each against its own length). The seed rule is in the BASE config:
+  tonight's nightly runs on it whatever round 3 says.
+- **Probe (09:02, 40 s, km3 from `--start-distance 62`, awake — median dt 50.0 ms):** the seed is Unity's first-frame station, 61.990 m
+  against a declared 10.0; `map_odometer_vs_gt` PASS (median +0.00 m, p99 0.50 m); no lint FAIL. Not a verdict run.
+- **Round 3:** stage B re-runs (8 full-length section runs, B1–B4 as they were, the lint as of `f1cd618`, plus the run-end reason and a seed
+  criterion B5); a NEW stage S (six base tracks × both regimes, 12 runs) measures the seed rule on a start nobody moved and supplies the
+  golden candidates; stages A and C-ACC are carried from round 2, the lane-change half from round 1. All or nothing, as before.
+- **A run from a moved start** can be scored again once `map_odometer_vs_gt` reads PASS and the provenance says `source: gt_station`.
+  Recordings made before 09:01 from a moved start stay unscoreable. The analyzer's own curve-window odometer is still built from the YAML
+  start (T-ANALYZE-ODOMETER-FROM-START-DISTANCE, open).
 
 ## 2026-11-23 08:22 — Spawn arm, round 2: NOT promoted — stage B missed on all 8 runs, and the cause is the start the stack's map uses (not pushed)
 
@@ -16,17 +33,17 @@ again.** Tables, the per-criterion readings and the two filed tasks: `tasks.md` 
   lint `map_odometer_vs_gt` FAIL (odometer − Unity's station −52.00 … −51.94 m), `gt_curvature_vs_map` FAIL on 5.
 - The committed rule was all criteria or none, so stages A and C-ACC do not promote the arm on their own.
 
-**Mechanism — T-START-DISTANCE-ODOMETER-SEED (open).** The launcher passes `--start-distance` to the Unity player only; the stack seeds its map
+**Mechanism — T-START-DISTANCE-ODOMETER-SEED (open at 08:22; fixed 09:01, section above).** The launcher passes `--start-distance` to the Unity player only; the stack seeds its map
 odometer from the track YAML (`start_distance: 10.0` on the corridors). 62 − 10 = 52 m: every map lookup read the road 52 m behind the car
 for the whole run, the geometry track-end stop never fired, and all 8 runs ended on the corrupt-ground-truth backstop within 2 m of the path's
 end. Frame 0: Unity's station 62 m, the stack's 10 m; on the other 80 runs of the promotion, 0.00 m apart. The arm changes only the start
 pose's height — independent by construction, with no control run to show it. No full-length run had started away from its YAML start before
 today: the earlier section starts were 8 s probes.
 
-**Measurement.** Lint `track_end_reach` read PASS on all 8 — it judges the stack's odometer alone (T-LINT-TRACK-END-ODOMETER-ONLY, open). The
+**Measurement.** Lint `track_end_reach` read PASS on all 8 — it judges the stack's odometer alone (T-LINT-TRACK-END-ODOMETER-ONLY, open at 08:22; fixed 09:01). The
 clause-3 readings stage B was to report are void: layer scores from a run whose map is 52 m off are not the car's.
 
-**What a run from a moved start means today:** do not score one. `map_odometer_vs_gt` FAIL is the tell; `track_end_reach` is not.
+**What a run from a moved start meant at 08:22 (superseded by the section above):** do not score one. `map_odometer_vs_gt` FAIL is the tell; `track_end_reach` is not.
 
 **Next:** fix the seed in the base behind a kill-switch, fix the lint, commit a round-3 preregistration before any run, re-run stage B.
 
