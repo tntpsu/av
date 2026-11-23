@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-23 06:25 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 2, stage A: 12 of 12 cells pass A1–A5′ on the criteria of `33c63f3`, no escalation; the ACC half and stage B are next — the arm is still NOT promoted). Previous: 2026-11-23 06:05 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 2 PREREGISTERED before any run: A2′ on the fixed rulers with a 3-run median rule, C-L carried from round 1, numbers for the ACC half and for stage B; the two lint fixes landed — `d996673`, `9005d0a` — and their tasks are closed; filed T-NIGHTLY-ACC-SUMMARY-HANDCOUNT and T-PICKER-CLI-ARM from the 11-23 night's read)
+**Last updated:** 2026-11-23 07:25 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 2, stage C-ACC: 14 of 14 scenarios pass CA1–CA5 on the criteria of `33c63f3`, no escalation; stage A passed 12 of 12 earlier; stage B is next — the arm is still NOT promoted). Previous: 2026-11-23 06:25 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 2, stage A: 12 of 12 cells pass A1–A5′ on the criteria of `33c63f3`, no escalation; the ACC half and stage B are next — the arm is still NOT promoted)
 
 ---
 
@@ -536,6 +536,41 @@ no deferred cell; recordings in the scratchpad. Judged on the criteria above as 
 - Awake arm-true recordings, the golden candidates if every later criterion passes: s_loop `_060626`, highway_65 `_060844`, hairpin_15
   `_061104`, sweeping_highway `_061323`, mixed_radius `_061544`, hill_highway `_061804` (all `recording_20261123_*`).
 - Still not a promotion: the ACC half and stage B are not run.
+
+**Round 2, stage C-ACC — RESULT 2026-11-23 07:25: 14 of 14 scenarios pass CA1–CA5; no scenario needed the variance rule.** 28 runs,
+06:21–07:14 on head `a395f48`, no retry, no deferred cell, display ASLEEP on all 28 (median dt 35.3–35.7 ms); each run on its scenario's own
+`# config:` overlay (lint `scenario_config_overlay` PASS on 28 of 28). Judged on the criteria above as committed (`33c63f3`).
+
+| Scenario | Spawn impulse, control → arm (N·s) | Overall, control / arm | ACC composite | ACC-active TTC min (s) | Convergence (s) | Lowest layer, arm |
+|---|---|---|---|---|---|---|
+| A1 | 0.69 → 0.00 | 99.97 / 99.97 | 100.0 / 100.0 | 8.96 / 8.80 | 18.3 / 18.5 | 99.86 |
+| A2 | 0.69 → 0.00 | 99.97 / 99.98 | 99.8 / 99.7 | 7.28 / 7.25 | 20.8 / 20.9 | 99.92 |
+| H2 | 5.93 → 0.00 | 99.94 / 99.95 | 100.0 / 100.0 | 43.78 / 43.91 | 16.0 / 16.0 | 99.81 |
+| H3 | 5.93 → 0.00 | 99.95 / 99.96 | 100.0 / 100.0 | 6.53 / 6.52 | 16.1 / 16.0 | 99.84 |
+| H4 | 5.93 → 0.00 | 99.93 / 99.94 | 100.0 / 100.0 | 46.53 / 45.82 | 15.4 / 15.8 | 99.75 |
+| H5 | 5.93 → 0.00 | 100.00 / 100.00 | 100.0 / 100.0 | 3.28 / 3.26 | 0.7 / 0.8 | 100.00 |
+| H6 | 5.93 → 0.00 | 100.00 / 100.00 | 100.0 / 100.0 | 28.06 / 28.38 | 5.1 / 5.1 | 99.99 |
+| H7 | 5.93 → 0.00 | 99.97 / 99.97 | 100.0 / 100.0 | 23.49 / 23.79 | 14.2 / 14.0 | 99.88 |
+| H8 | 5.93 → 0.00 | 99.95 / 99.95 | 96.4 / 96.4 | 20.01 / 20.03 | 38.1 / 38.0 | 99.82 |
+| H9 | 5.93 → 0.00 | 99.95 / 99.95 | none / none | ACC active on 0 / 0 frames | — | 99.78 |
+| H10 | 5.93 → 0.00 | 99.95 / 99.95 | none / none | ACC active on 0 / 0 frames | — | 99.79 |
+| H11 | 5.93 → 0.00 | 99.95 / 99.95 | none / none | ACC active on 0 / 0 frames | — | 99.78 |
+| G1 | 5.93 → 0.00 | 99.97 / 99.96 | 100.0 / 100.0 | 9.57 / 9.60 | 10.2 / 10.2 | 99.86 |
+| G2 | 5.93 → 0.00 | 99.94 / 100.00 | 100.0 / 100.0 | 2.47 / 2.50 | 12.0 / 12.3 | 100.00 |
+
+- **CA1:** 0.00 N·s with the arm on 14 of 14 (control 0.69 on the two autobahn scenarios, 5.93 on the other twelve).
+- **CA2:** 0 collisions and 0 e-stops in all 28 runs. The lowest TTC is G2's — 2.47 s control, 2.50 s arm (bar 2.0) — then H5's 3.28 / 3.26.
+- **CA3:** overall −0.01 … +0.06 (G2) against the control; no layer more than 0.02 below; the composite moves on one scenario, A2, by 0.1 (Tracking
+  99.2 / 99.1). Seven layers are scored on these runs (Perception, Trajectory, Control, LongitudinalComfort, Safety, SignalIntegrity, LaneCompliance).
+- **CA3 on H9, H10, H11, where there is no composite:** the criterion as written — the same number of engage edges — is met at 0 = 0, and
+  that is a weak test: the engaging scenarios also read 0 edges, because the ACC is active from frame 0 there. The stronger reading, stated
+  here because the criterion did not ask for it: the ACC is active on 0 frames in both arms of all three. Lowest layer with the arm 99.78.
+- **CA4:** 0 WARN and 0 FAIL on all 28. One verdict differs: G2 `brake_gain_by_speed`, PASS on the control and SKIP with the arm — the check
+  needs 20 frames of brake ≤ 0.05 at 1–9 m/s and the arm's run had 14 (the control 28): a sample count on a one-to-two-second approach, and
+  PASS = SKIP in the committed ranking. G2's Safety layer reads 99.8 on the control and 100.0 with the arm.
+- **Not criteria, as named:** H8's convergence stands at 38.1 s control / 38.0 s arm (Tracking 88.1 both) — unchanged by the arm.
+- Comfort with the arm, worst of 14: accel P95 1.64 m/s², jerk P95 1.64 m/s³, at-car RMSE 0.005 m, centred 100 %.
+- Still not a promotion: stage B is not run.
 
 *Not tested (as of round 1's stage A and C-L):* a golden registered with the arm true (stage D); stage B and stage C's ACC half; more than one run
 per L cell (n = 1 — no C2 escalation was triggered); a change on a corner, dense or oncoming traffic (not in the L set by design); the I-79 sections' gates without the lead-in; a
