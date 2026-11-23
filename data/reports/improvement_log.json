@@ -2098,5 +2098,42 @@
     "prevention": "A windowed statistic checks that its window is complete before comparing with a bar set on the complete window, and reports the incomplete ones separately. Same family as LANE_CHANGE_RUN_END_CENSORING: an event the run's end cuts is incomplete, not failed.",
     "detection_method": "difference between arm and control verdicts on awake / hairpin_15 in the spawn-arm promotion, then replay of arc_exit_state_errors on the four hairpin runs",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-23",
+    "commit_summary": "5c4b583 fix(trajectory): seed the map odometer from Unity's station when the start moved",
+    "issue": "A run started with the launcher's --start-distance / --start-t / --start-random indexed the map from the track YAML's start_distance: eight I-79 runs started 62 m in (YAML 10) carried a -52 m station through every map lookup for 4.5 km, never reached the geometry track-end stop, and were ended by the corrupt-GT backstop in the last two metres of the path (two e-stops on the last frame).",
+    "deduction_eliminated": "Stage B of the spawn arm's round 2 missed B2 (planned end) and B3 (no lint FAIL) on 8 of 8 runs; replayed offline with the new seed the odometer stays within 0.58 m of Unity's station and the geometry stop fires 8.6-9.9 m before the end. Not yet confirmed in Unity.",
+    "tracks_affected": [
+      "i79_nb_km3_steep_curve",
+      "i79_nb_km37_rolling",
+      "i79_nb_km53_climb",
+      "i79_nb_km180_descent",
+      "any track started with a moved start"
+    ],
+    "root_cause": "The launcher's start flags were passed to the Unity player only. The stack's model of the same initial condition was a declaration (the YAML's start_distance) that nothing compared with the first measurement of it, although Unity reports its station on every frame.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "A declared initial condition is checked against the first measurement of the same quantity; a launcher argument that moves the plant must reach every model of the plant. Probe a new launch path with one short run (lint map_odometer_vs_gt) before preregistering a full-length stage on it.",
+    "detection_method": "preregistered stage-B gate (B2 / B3) + lint map_odometer_vs_gt, then an offline replay of the production integrator from the recordings' own inputs",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-23",
+    "commit_summary": "f1cd618 fix(lint): judge the track end on both stations, each against its own length",
+    "issue": "Lint track_end_reach passed eight runs that drove to the last sample of their path ('47.6-49.7 m short of the first extrapolated lookahead sample'): it read the stack's odometer alone, which was 52 m behind, and it measured that plan-view odometer against the 3-D path length (1.0-1.9 m lenient on an I-79 section). Lint map_odometer_vs_gt blamed 'the integrator regressed' for an offset that was whole on the first frame.",
+    "deduction_eliminated": "None on a score. Replayed over 1,764 recordings, 10 verdicts move: the eight stage-B runs PASS -> FAIL, one 2026-11-20 km53 run PASS -> FAIL (dead odometer, backstop ended it at the end) and one PASS -> WARN (stop 6.6 m late). The O1 gate's 24 runs stay PASS, at 1.97-3.89 m margin instead of the recorded 3.57-5.74 m.",
+    "tracks_affected": [
+      "i79_nb_km3_steep_curve",
+      "i79_nb_km37_rolling",
+      "i79_nb_km53_climb",
+      "i79_nb_km180_descent"
+    ],
+    "root_cause": "The check judged the stop by the same dead-reckoned station the stop itself reads, so a wrong station passed both; and it compared a plan-view station with a 3-D length. It encoded the one case seen when it was written (s_loop: flat, unmoved start, odometer correct).",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-detection",
+    "prevention": "A lint that judges a decision reads an input independent of the one the decision used (here Unity's station next to the odometer), and compares each station with the length of its own frame. Replay a changed rule over the whole pool and list every verdict that moves.",
+    "detection_method": "stage-B judge (run_end_reason + Unity's station at the last frame) disagreed with the lint's PASS",
+    "detection_delay_iterations": 0
   }
 ]
