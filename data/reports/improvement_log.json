@@ -1997,5 +1997,72 @@
     "prevention": "a windowed lint rule on a lateral signal declares what it does inside a manoeuvre window (judged, reported or excluded) when it is written, as the oscillation-growth scorer does; opposing frames inside a change are now reported as manoeuvre_frames, and the WARN advice is conditional on the recorded arm so it can never recommend the setting in force",
     "detection_method": "lane_change_scenario_gate.py on the awake L re-seed (lint_warn check), then the frame list of heading_lead_analysis against lane_change_analysis.manoeuvre_windows",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-22",
+    "commit_summary": "003cc59 fix(unity): place the car at ride height on spawn, behind an arm (T-UNITY-SPAWN-ON-ARC; arm default legacy, not promoted)",
+    "issue": "Every start wrote the rigidbody ORIGIN onto the path's road point, so the chassis box (1.0 m tall, centred on the origin) began 0.50 m inside the road mesh and PhysX ejected it: a clean pop of 0.69-51 N.s on all 35 registered starts, a 87-231 kN.s kick on the first metre of three of the four I-79 sections (car off its heading or on end, run over inside 170 frames). Filed on 11-20 as 'a track that starts on an arc spawns the car into the road' and worked around with a 60 m level lead-in.",
+    "deduction_eliminated": "None in a score: the arm defaults to legacy and is not promoted. With the arm true the first-second chassis impulse is 0.00 N.s with four wheels grounded on 18 starts (8 s probes, display asleep), against up to 231,459 N.s legacy on a section's own first metre. Unblocks O3 clause 1 (clean spawn without a lead-in).",
+    "tracks_affected": [
+      "i79_nb_km180_descent",
+      "i79_nb_km37_rolling",
+      "i79_nb_km53_climb",
+      "every track (mild form: a 0.7-51 N.s pop at frame 0)"
+    ],
+    "root_cause": "The start pose positioned the transform, not the colliders: nothing added the chassis half-height and the suspension's rest clearance to the road point. Where the road mesh's triangle edges cut the embedded box decided between a vertical pop and a kick, so an arc or a grade correlated with the failure without causing it. The 21.8 / 50.8 N.s read on STRAIGHT starts in the original filing was the same collision and was read as a clean baseline.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "A pose write on a rigidbody is specified by where its COLLIDERS end up, with the clearance derived from the suspension's own numbers (done: PlaceAtRideHeight, no new constant). The control case of a filed defect is read as a measurement, not as zero: a non-zero impulse on a straight start already said every start collides. The first second of every run is now linted (spawn_chassis_impulse) and the arm is recorded only when APPLIED.",
+    "detection_method": "Player.log COLLISION_ENTER impulses on the first corridor run (11-20), then reading the spawn chain and a 50-probe start matrix on the rebuilt player (arm false / true across all registered starts)",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-22",
+    "commit_summary": "81e8536 fix(lint): skip the at-car pair where the lane is held too tightly to correlate (T-LINT-AT-CAR-PAIR-NOISE-FLOOR)",
+    "issue": "Lint at_car_pair_convention read WARN 'the fields no longer measure one quantity' on 58 production two-lane recordings since 2026-10-18 (34 of 40 hill_g1, 22 of 48 hill_g2). In 57 of them the two fields agree to 6.2 mm (p95 |a + b|) on a cross-track of 0.1-4.2 mm std. Filed 11-16, open six days.",
+    "deduction_eliminated": "None in a score: 57 false contract WARNs removed from the G1 / G2 badges (now SKIP 'NOT MEASURABLE'); the one true WARN (a kicked spawn, 474 mm) and the 2 FAILs (s_loop experiment recordings) are unchanged over 1,610 recordings.",
+    "tracks_affected": [
+      "hill_g1",
+      "hill_g2",
+      "any two-lane run that holds the lane to a few millimetres"
+    ],
+    "root_cause": "An agreement check built on a correlation threshold (corr <= -0.9) with no amplitude floor: the correlation of two anti-equal fields is bounded by signal over disagreement, so a car that tracks to millimetres cannot reach -0.9 however well the fields agree. The label asserted a broken contract where the check could not measure one.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "A correlation-based agreement check states the signal amplitude below which it cannot measure and tests agreement in VALUE there (done: p95 |a + b| <= 10 mm -> SKIP, weak positive correlation never excused). A lint WARN that fires on most runs of one track is treated as a finding about the lint within a night, not left as a filed note.",
+    "detection_method": "Replay of the new steering-sign test rule over 581 production two-lane recordings before trusting it: 58 WARN on runs whose fields agreed to millimetres (scratch replay + at-car pair amplitude table)",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-22",
+    "commit_summary": "b21d6a0 test(divergence): read the steering sign from the recording's sign contracts (T-TEST-STEERING-DIRECTION-RULE, option a)",
+    "issue": "test_steering_direction_consistency judged the steering command against the sign of the cross-track alone, with thresholds (0.1 m, 0.05) from the lookahead era. Under Stanley at a curve exit the heading term owns the command: two asleep hairpin_15 runs read 1-3 exit frames as 'steering the wrong way' while the error decayed, and the test would have failed whenever such a run was the newest two-lane file at 02:00.",
+    "deduction_eliminated": "None in a score: a latent false REAL_BREAK in the nightly removed. The test now reads the three sign contracts (curvature pair, curvature vs steering, at-car pair): 556 PASS, 23 not measurable (skip), 2 real NOT-PASS over 581 production two-lane recordings since 10-18; hairpin_15 45 / 45 PASS.",
+    "tracks_affected": [
+      "hairpin_15 (asleep, Stanley curve exit)",
+      "whichever two-lane recording is newest at 02:00"
+    ],
+    "root_cause": "The test re-implemented a control law the stack does not run (proportional on cross-track) instead of reading the sign contracts the lints already measure, and its sample (0-10 frames on today's goldens) was too small to identify anything.",
+    "process_stage": "testing",
+    "process_sub": "testing/wrong-threshold",
+    "prevention": "A recording-dependent test asserts a CONTRACT some tool already measures rather than a private heuristic of the controller's behaviour; any rule put into such a test is replayed over the whole production pool first (that replay found the at-car lint's false WARNs before this test could inherit them). Open: _latest_two_lane has no frame-count floor (T-TEST-TWO-LANE-PICKER-FRAME-FLOOR).",
+    "detection_method": "Replay of the corrected-sign rule over the 28 measured recordings (2 exceptions, both Stanley exits), then of the replacement rule over 581 recordings",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-22",
+    "commit_summary": "4fe85cb fix(tests): enforce the score floors on a production drive and on every layer (T-SCORE-FLOOR-PICKER-EXPERIMENT)",
+    "issue": "tests/scores.json could not be raised and its layer floors were never enforced. One thread, three defects, each behind the last: the picker took the mtime-newest recording whose track id CONTAINED the key (experiments, aborted runs, scenarios on the track); tools/update_score_floor.py imported that picker without tests/ on sys.path and swallowed the ImportError as 'Skipping layer update'; test and tool read layer_breakdowns, a key the scorer never emitted, so test_layer_scores_meet_floors skipped on every run.",
+    "deduction_eliminated": "None in a score: a drift rail that did not exist now does. Floors s_loop 77.0 -> 94.5, hill_highway 92.0 -> 94.6, eight layer floors each (92.9-95.0) where four stood at 65-85 unenforced. Replayed over the production pool since 11-19 in both cadence regimes: minimum margin 4.7 (s_loop); 41 of 42 hill_highway drives clear, the 42nd is cadence-invalid and skipped.",
+    "tracks_affected": [
+      "s_loop",
+      "hill_highway"
+    ],
+    "root_cause": "Three silent degradations in a row: a broad except that printed and carried on, a pytest.skip on a missing key whose producer lives in the same repo, and a substring match where an identity was meant. Each one turned a failure into 'nothing to do', so a regression of 20 points in any layer would have passed.",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "A test skips only for a missing EXTERNAL input (no recording); a missing key from in-repo code is an assert. A tool that says 'skipping' exits non-zero or names what it did not do in its summary line. Every freshest-per-track picker uses the same rejection (experiment arm, frame floor, exact track id). After raising a floor, run the test and confirm it RAN (passed count), not that it did not fail.",
+    "detection_method": "Running tools/update_score_floor.py to raise the floors after the golden re-freeze: 'Skipping layer update' in its output, then '2 skipped' in the floor test, then the scorer's summary keys",
+    "detection_delay_iterations": 2
   }
 ]
