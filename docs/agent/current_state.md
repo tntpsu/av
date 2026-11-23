@@ -1,6 +1,26 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-23 09:18 (the spawn arm's round 3 is PREREGISTERED before its runs: the map-odometer seed (`5c4b583`) and the track-end lint (`f1cd618`) are fixed, a 40 s probe from a moved start seeds from Unity's station; stage B re-runs, a new stage S measures the seed rule on the six base tracks; no verdict run yet, the default stays legacy; local main is not pushed). Previous: 2026-11-23 08:22 (the spawn arm's round 2: stage A 12 of 12 and the ACC half 14 of 14 pass, stage B 0 of 8 — NOT PROMOTED, the default stays legacy; the named defect is the map odometer's seed on a start the launcher moves (52 m behind, T-START-DISTANCE-ODOMETER-SEED), not the arm; round 3 not started; local main is not pushed)
+**Last updated:** 2026-11-23 10:33 (the spawn arm's round 3 PASSES every preregistered criterion — the four I-79 sections from their own first metre in both regimes (8 of 8: seeded from Unity's station, geometry stop, lint 0 WARN) and the six base tracks (12 of 12, overall within 0.05 of the reference); stage D is next and the default is still legacy until its commit; local main is not pushed). Previous: 2026-11-23 09:18 (the spawn arm's round 3 is PREREGISTERED before its runs: the map-odometer seed (`5c4b583`) and the track-end lint (`f1cd618`) are fixed, a 40 s probe from a moved start seeds from Unity's station; stage B re-runs, a new stage S measures the seed rule on the six base tracks; no verdict run yet, the default stays legacy; local main is not pushed)
+
+## 2026-11-23 10:33 — Spawn arm, round 3: PASSES — stage B 8 of 8, stage S 12 of 12; stage D next (not pushed)
+
+**State: round 3's verdict is PASS on every criterion preregistered in `a42e7ce`. The launcher default is still legacy until stage D's
+commit.** Tables, the predictions check and what was not tested: `tasks.md` T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE, "Round 3 — RESULT".
+
+- **Runs:** 20, 09:20–10:26 at `a42e7ce`, one batch, none deferred or repeated; asleep median dt 35.3–35.5 ms × 10, awake 50.0 ms × 10
+  (read from each recording).
+- **Stage B (the four I-79 sections from `--start-distance 62`, both regimes):** spawn 0.00 N·s; the map odometer seeds from Unity's
+  station (61.96–62.00 m against a declared 10.0) and stays within 0.58 m of it for 4.5 km (median −0.04 … +0.02 m); the geometry stop ends
+  every run (`track_end_open_path`) 8.2–9.9 m before the plan-view end; 0 e-stops; lint 0 WARN / 0 FAIL; overall 99.94–99.98, lowest layer
+  99.75. Round 2's same cells: 52 m behind, no stop, an e-stop on km37.
+- **Stage S (six base tracks, both regimes, the start nobody moved):** the seed keeps the YAML's start on 12 of 12; overall within ± 0.05
+  of the round-2 arm-true reference (band ± 1.0), largest layer drop 0.20 (Trajectory, awake s_loop and hill_highway); lowest layer 96.98
+  (hairpin_15 awake, Trajectory); no new lint WARN.
+- **O3 clause 3, first reading (reported, not a gate; n = 1 per cell where O1 asks 3):** the eight section runs meet every O1 criterion
+  without driving the lead-in — climb / descent medians 11.97–12.00 m/s.
+- **Predictions:** the stop position fell up to 0.36 m below the predicted band on 2 of 8 runs (less than one frame's travel; not traced);
+  the other predictions held.
+- **Next:** stage D — launcher default, goldens from round 3's awake stage-S runs, the comparison-boundary row — then the full suite.
 
 ## 2026-11-23 09:18 — Spawn arm, round 3 preregistered: the seed and the lint are fixed, the probe passed, no verdict run yet (not pushed)
 

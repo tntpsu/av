@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-23 09:18 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 3 PREREGISTERED before its runs: T-START-DISTANCE-ODOMETER-SEED fixed `5c4b583` and T-LINT-TRACK-END-ODOMETER-ONLY fixed `f1cd618`; a 40 s probe from a moved start seeds the map odometer from Unity's station (61.99 m, lint `map_odometer_vs_gt` PASS); stage B re-runs on B1–B4 as they were plus B5, a new stage S measures the seed rule on the six unmoved starts; no verdict run yet — the arm is still NOT promoted). Previous: 2026-11-23 08:22 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 2, stage B: 0 of 8 runs pass — B2 and B3 miss on all 8, B1 and B4 pass; by the committed rule the arm is NOT PROMOTED in round 2 and the default stays legacy. Named defect, not the arm's: the launcher's `--start-distance` reaches the player only and the stack's map odometer keeps the YAML's start, 52 m behind for the whole run — T-START-DISTANCE-ODOMETER-SEED and T-LINT-TRACK-END-ODOMETER-ONLY filed; round 3 not started)
+**Last updated:** 2026-11-23 10:33 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 3 RESULT: every preregistered criterion passes — stage B 8 of 8 (the four I-79 sections from their own first metre, both regimes: seeded from Unity's station, geometry stop, lint 0 WARN / 0 FAIL) and stage S 12 of 12 (six base tracks, both regimes, no escalation); stage D — the default, the goldens, the boundary row — follows in its own commit). Previous: 2026-11-23 09:18 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 3 PREREGISTERED before its runs: T-START-DISTANCE-ODOMETER-SEED fixed `5c4b583` and T-LINT-TRACK-END-ODOMETER-ONLY fixed `f1cd618`; a 40 s probe from a moved start seeds the map odometer from Unity's station (61.99 m, lint `map_odometer_vs_gt` PASS); stage B re-runs on B1–B4 as they were plus B5, a new stage S measures the seed rule on the six unmoved starts; no verdict run yet — the arm is still NOT promoted)
 
 ---
 
@@ -705,6 +705,83 @@ as it must. Each line names what changed against round 2 and why.
 - **Order:** one batch — asleep cells first (S, then B), then awake (S, then B); an asleep cell is deferred, not run, while the user is at
   the machine; no analysis while a run is active.
 
+**Round 3 — RESULT 2026-11-23 10:33: every preregistered criterion PASSES — stage B 8 of 8, stage S 12 of 12. Stage D follows (its own
+commit).** 20 runs 09:20:02–10:26:23 at `a42e7ce` in one batch (asleep cells first, then awake), all 20 `_done rc=0`, none deferred, retried or
+repeated — neither S4's variance rule nor S5's escalation was triggered. Read by the reader and judged by the two judges written before the
+runs (sha256 `0d543776b5ab`, `798443c25d21`, `86176f401ca1`, re-checked unchanged before judging). Regime read from each recording: asleep
+median dt 35.3–35.5 ms × 10, awake 50.0 ms × 10. Recordings: scratchpad `promote/recR3/` (not in `data/recordings/`).
+
+*Stage B — the four I-79 sections from `--start-distance 62` (the section's own first metre; the lead-in is in the YAML but not driven), arm
+true, 430 s asked. All 8: spawn lint PASS at 0.00 N·s with the arm 1 on every frame (B1); run end `track_end_open_path`, 0 e-stops,
+`track_end_reach` PASS (B2); lint 0 FAIL — and 0 WARN (B3); regime in band (B4); seed mode `gt_station_first_frame`, source `gt_station`,
+`map_odometer_vs_gt` PASS (B5).*
+
+| Cell | dt ms | Ended at s | Short of the end, m: 3-D length − odometer (B2 ≤ 15) / plan-view / Unity's station | Seed m (declared 10.0) | Odometer − Unity's station: median / max, m | Overall | Lowest layer (Trajectory) |
+|---|---|---|---|---|---|---|---|
+| asleep km3 | 35.5 | 378.0 | 10.66 / 9.64 / 10.00 | 61.99 | −0.01 / 0.53 | 99.96 | 99.82 |
+| asleep km37 | 35.4 | 377.7 | 10.65 / 9.14 / 8.97 | 62.00 | −0.02 / 0.56 | 99.96 | 99.82 |
+| asleep km53 | 35.3 | 377.9 | 11.82 / 9.93 / 9.98 | 61.96 | −0.04 / 0.57 | 99.97 | 99.87 |
+| asleep km180 | 35.3 | 377.9 | 9.29 / 8.24 / 7.99 | 62.00 | +0.02 / 0.54 | 99.98 | 99.92 |
+| awake km3 | 50.0 | 378.0 | 10.43 / 9.41 / 9.00 | 61.99 | +0.00 / 0.53 | 99.94 | 99.76 |
+| awake km37 | 50.0 | 377.7 | 10.04 / 8.53 / 8.97 | 62.00 | −0.02 / 0.56 | 99.94 | 99.75 |
+| awake km53 | 50.0 | 378.0 | 11.42 / 9.53 / 8.98 | 61.96 | −0.03 / 0.58 | 99.97 | 99.85 |
+| awake km180 | 50.0 | 377.8 | 10.09 / 9.04 / 8.99 | 62.00 | +0.02 / 0.54 | 99.97 | 99.89 |
+
+Round 2's same eight cells, for scale (diagnosis, not a verdict): odometer 52 m behind all run, no track-end stop, an e-stop on km37 in both
+regimes, overall 99.47–99.72 and 94.30 on km37. The scorer's "apex cutting" labels on those runs (bias −0.23 … +0.29 m on km3, km37, km180)
+are gone with the map aligned; what remains is "Large PP floor rescue on C1" on km3 (1.04 / 1.12 m, present in round 2 and on the base
+tracks), a second one on awake km3's C26 (1.01 m) and a "Late turn-in" on awake km37's C26 — labels on runs whose Trajectory layer
+reads ≥ 99.75; none was investigated.
+
+*Predictions written before the runs, checked (not criteria):* (1) stop 8.6–9.9 m short in plan view — measured 8.24–9.93 m: 6 of 8 inside,
+asleep km180 (8.24) and awake km37 (8.53) BELOW the band by up to 0.36 m; on B2's 3-D arithmetic 9.6–11.8 m predicted, 9.29–11.82 measured
+(asleep km180 below). Each miss is smaller than one frame's travel at 12 m/s (0.42 m asleep, 0.60 m awake); the cause was not traced. (2) end
+at ≈ 378 s — 377.7–378.0 s, 0.6–0.8 s before round 2's run of the same cell (378.4–378.8 s). The "14–16 frames earlier" form was written
+without a regime: from those durations it is 12–16 frames awake and 17–23 asleep, and it cannot be read from frame counts (two runs of a
+cell differ by −90 … +41 frames). (3) odometer − Unity's station median within ± 0.05 m — −0.04 … +0.02 m; max |Δ| < 0.6 m — 0.53–0.58 m
+(Unity's station is quantised to the 1 m path samples, so ± 0.5 m of that is the reference's).
+
+*Stage S — the six base tracks, 60 s, arm true, the start nobody moved. All 12: seed mode `gt_station_first_frame`, source `track_yaml`,
+seed = declared start (3.0 m; highway_65 10.0 m) with Unity's first-frame station recorded and equal to it to 3·10⁻⁷ m (S1); spawn lint PASS
+at 0.00 N·s, arm 1 on every frame (S2); every layer ≥ 95, 0 e-stops, accel P95 1.54–1.93 m/s², jerk P95 0.86–1.44 m/s³, at-car RMSE
+0.003–0.060 m, centred 100 % (S3); no lint FAIL and no check worse than the reference (S4); overall within ± 0.05 of the reference and no
+layer more than 0.20 below it (S5, band ± 1.0 / −1.0); regime in band (S6).*
+
+| Cell | dt ms | Overall: round-2 arm-true reference → round 3 (Δ) | Largest layer drop vs the reference | Lowest layer (Trajectory) | Lint WARN (all named in advance) |
+|---|---|---|---|---|---|
+| asleep s_loop | 35.3 | 99.49 → 99.50 (+0.01) | none | 97.91 | `map_odometer_vs_gt` |
+| asleep highway_65 | 35.4 | 99.97 → 99.97 (+0.00) | none | 99.87 | — |
+| asleep hairpin_15 | 35.3 | 99.29 → 99.31 (+0.03) | none | 97.06 | `throttle_band`, `map_odometer_vs_gt` |
+| asleep sweeping_highway | 35.4 | 99.90 → 99.92 (+0.02) | none | 99.65 | — |
+| asleep mixed_radius | 35.5 | 99.68 → 99.70 (+0.03) | none | 98.73 | `throttle_band` |
+| asleep hill_highway | 35.4 | 99.67 → 99.69 (+0.02) | none | 98.66 | `throttle_band` |
+| awake s_loop | 50.0 | 99.49 → 99.46 (−0.03) | Trajectory −0.20 | 97.70 | `map_odometer_vs_gt` |
+| awake highway_65 | 50.0 | 99.96 → 99.95 (−0.01) | Trajectory −0.02 | 99.79 | — |
+| awake hairpin_15 | 50.0 | 99.30 → 99.30 (−0.00) | Trajectory −0.01 | 96.98 | `throttle_band`, `map_odometer_vs_gt` |
+| awake sweeping_highway | 50.0 | 99.92 → 99.93 (+0.01) | none | 99.71 | — |
+| awake mixed_radius | 50.0 | 99.68 → 99.67 (−0.01) | Trajectory −0.04 | 98.58 | `throttle_band` |
+| awake hill_highway | 50.0 | 99.64 → 99.59 (−0.05) | Trajectory −0.20 | 98.26 | `throttle_band` |
+
+Lint against the reference: `snapshot_arm_keys` WARN → PASS on 12 of 12 (expected — the snapshot now carries the seed arm);
+`speed_hold_authority` on s_loop reads PASS in both regimes this round (WARN on 3 of the reference's 4 s_loop runs — the run-to-run check the
+worse-of-two reference rank was written for); every other WARN is one named in advance, on the track it was named for. The awake six
+(`recording_20261123_095337` s_loop, `_095445` highway_65, `_095555` hairpin_15, `_095705` sweeping_highway, `_095815` mixed_radius, `_095925`
+hill_highway) are the golden candidates.
+
+*O3 clause 3 — the sections on O1's criteria without driving the lead-in: REPORTED, not gated; n = 1 per cell where O1 asks 3.* All 8 runs:
+every layer ≥ 95 (lowest 99.75, Trajectory; the other seven read 100.0), 0 e-stops, lint 0 FAIL and 0 WARN, `grade_speed_hold`,
+`standstill_rollback`, `lookahead_row_vs_camera_model` and `map_odometer_vs_gt` PASS (read per run, no SKIP), at-car RMSE 2–5 mm. Climb /
+descent median speed (frames with |grade| > 2 %, v > 3 m/s, after the first 10 s): km3 — / 11.97 m/s in both regimes, km37 12.00 / 11.99,
+km53 12.00 / 12.00, km180 — / 12.00 — inside 12.00 ± 0.15 on every graded stretch, and inside the ranges of the O1 gate's own table (which started 52 m earlier). This is the FIRST
+clause-3 reading and it is clean; it is not the done-criterion (2 more runs per cell, 16 runs ≈ 1 h 50 min), and the YAMLs still carry the
+60 m lead-in ahead of the start — a section regenerated with `--lead-in-m 0` has not been run.
+
+*Not tested by round 3:* the 14 ACC scenarios and the L set under `5c4b583` (carried from rounds 2 and 1 on the inertness argument: their
+starts are not moved, so the seed keeps the YAML's — stage S measures that rule on six tracks, not on those 21); a legacy-arm run from a
+moved start; any moved start other than 62 m; `--start-t` and `--start-random` in Unity; a first frame with an invalid station; a legacy
+nearest-vertex player; circle, oval and autobahn_30; more than one run per cell (n = 1 everywhere — no escalation fired); a nightly on the
+arm (tonight's is the first once stage D lands).
+
 *Not tested (as of round 1's stage A and C-L):* a golden registered with the arm true (stage D); stage B and stage C's ACC half; more than one run
 per L cell (n = 1 — no C2 escalation was triggered); a change on a corner, dense or oncoming traffic (not in the L set by design); the I-79 sections' gates without the lead-in; a
 spawn at speed (O3's "rolling" clause — the ego is still zeroed at spawn); grades or vertical curves beyond the I-79 sections'; `allowPitchOnGrade`
@@ -787,7 +864,8 @@ written when the odometer was the only station in a recording.
     `recording_20261120_150214.h5` PASS → WARN (the stop fired 6.6 m late, the day before the odometer's grade correction). The O1 gate's
     24 runs stay PASS with 1.97–3.89 m to the first extrapolated sample — the gate record's 3.57–5.74 m was the plan-view odometer against
     the 3-D length. Round 2's base-track, ACC and lane-change runs do not move.
-  - *Not tested:* on a fresh full-length Unity run — round 3's stage B is the first.
+  - *Tested on fresh full-length Unity runs 2026-11-23 (round 3's stage B, 8 runs, both regimes):* PASS on 8 of 8 with 1.99–3.93 m
+    to the first extrapolated lookahead sample and 0 frames past the end on either station (the O1 gate's 24 re-read runs: 1.97–3.89 m). *Not tested:* a fresh run that ends on the backstop, or one with an invalid GT station.
 
 ### T-ANALYZE-ODOMETER-FROM-START-DISTANCE — OPEN 2026-11-23 (tooling; O3 clause 3; found while fixing the seed): the analyzer rebuilds its own odometer from the YAML start
 
