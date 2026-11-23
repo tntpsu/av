@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-22 23:58 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE STARTED: criteria preregistered, stages A–D, and stage C's L numbers before stage A was read; the default stays legacy through the 11-23 nightly). Previous: 2026-11-22 23:45 (T-UNITY-SPAWN-ON-ARC: the defect is every start, fix BUILT behind an arm `003cc59`, default legacy, NOT promoted; T-LINT-AT-CAR-PAIR-NOISE-FLOOR DONE `81e8536`; T-TEST-STEERING-DIRECTION-RULE DONE `b21d6a0`; T-SCORE-FLOOR-PICKER-EXPERIMENT DONE `4fe85cb` — floors 94.5 / 94.6 with all eight layers enforced).
+**Last updated:** 2026-11-23 00:27 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 1, stage A: 11 of 12 cells, A2 MISSED on asleep / hairpin_15 — NOT promoted on this round; the miss is a sampled lint field, and behind it an arm-independent overspeed at posted-limit step-downs; filed T-LINT-CLAMP-CUT-SAMPLED, T-LINT-ARC-EXIT-WINDOW-TRUNCATED, T-LONG-PROFILE-DECEL-ONSET). Previous: 2026-11-22 23:54 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE STARTED: criteria preregistered, stages A–D, and stage C's L numbers before stage A was read; the default stays legacy through the 11-23 nightly).
 
 ---
 
@@ -366,7 +366,7 @@ on 1,500 kg; clean and kicked starts sit two orders of magnitude either side). P
 *Against O3's first clause* ("a section that starts on an arc or a grade spawns cleanly with no lead-in — no impulse, lint clean"): met on 8 s
 probes, asleep, with the arm TRUE. The arm is not the default and no full-length run has been scored on it.
 
-*Promotion — T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE, STARTED 2026-11-22 23:55. Criteria PREREGISTERED here before any run; a missed criterion
+*Promotion — T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE, STARTED 2026-11-22 23:49 (`4da9334`). Criteria PREREGISTERED here before any run; a missed criterion
 stands (fix the cause or the ruler, re-preregister, re-run).* Every certification run records to the scratchpad, not `data/recordings/`: a
 run with the arm true is not an EXPERIMENT recording, so in the pool it would become the track's freshest sample for tonight's nightly, which
 must stay on the legacy arm. The default flips only after stages A–C, and after the 2026-11-23 nightly has been read.
@@ -390,7 +390,7 @@ must stay on the legacy arm. The default flips only after stages A–C, and afte
   third clause — read and reported there, not a gate on the spawn default. Numbers preregistered before these runs.
 - **Stage C — the ACC and L scenarios, arm true:** the L set by `lane_change_scenario_gate.py` in both regimes, the ACC set asleep (the
   regime the nightly judges it in). Gate: spawn lint PASS, and no scenario's verdict worse than its latest legacy verdict in the same regime.
-  - **C-L numbers (preregistered 2026-11-22 23:58, before the runs and before stage A was read):** L2, L3, L3b, L3c, L3d, L4, L5 at 90 s,
+  - **C-L numbers (preregistered 2026-11-22 23:54, `859bb1c`, before the runs and before stage A was read):** L2, L3, L3b, L3c, L3d, L4, L5 at 90 s,
     camera stride 22 (the 11-22 certification's protocol), AWAKE and ASLEEP, one run with the arm TRUE and one CONTROL with the arm false in
     the same batch (28 runs). The control IS "the latest legacy verdict": the 11-22 certification (six PASS, L3c WARN, both regimes) was made
     on the player before the rebuild, so it is the cross-check on the control, not the bar. **C1** spawn as A1. **C2** the gate tool's verdict
@@ -401,7 +401,36 @@ must stay on the legacy arm. The default flips only after stages A–C, and afte
 - **Stage D — promote:** the launcher default (`start_av_stack.sh`; kill-switch `--spawn-at-ride-height false`), a "Comparison boundaries"
   row, goldens re-registered from stage A's awake arm-true runs, and the first-seconds differences stated with the boundary.
 
-*Not tested:* the display-AWAKE regime; any full-length run, score or golden with the arm true; the I-79 sections' gates without the lead-in; a
+**Round 1, stage A — read 2026-11-23 00:19 (24 runs 23:50–00:18, every one on its first attempt; recordings in the session scratchpad):
+11 of 12 cells pass A1–A5. A2 MISSED on asleep / hairpin_15 → NOT PROMOTED on this round; the default stays legacy.**
+
+| | result | numbers |
+|---|---|---|
+| A1 spawn | 12 / 12 | first-second chassis impulse 0.00 N·s on every arm-true run, arm field 1 on every frame; controls 5.93 N·s (s_loop, highway_65, mixed_radius, hill_highway), 29.39 (hairpin_15), 50.76 (sweeping_highway) — the same value in both regimes |
+| A2 contracts | **11 / 12** | no lint FAIL on any of the 24. **asleep / hairpin_15: `throttle_band` WARN with the arm true (recorded max clamp cut 1.11 m/s against the 0.10 bar), PASS on its control (0.065)** |
+| A3 pass bar | 12 / 12 | arm true: overall 99.31–99.96, lowest layer 97.05 (hairpin Trajectory), 0 e-stops, accel P95 1.58–1.98 m/s², jerk P95 0.89–1.49 m/s³, at-car RMSE 0.003–0.059 m, centred 100 % |
+| A4 equivalence | 12 / 12 | overall arm − control −0.09 … +0.09; worst layer delta −0.40 (hill_highway Trajectory, asleep; −0.18 awake — both hill cells negative, n = 1 each, inside the bar) |
+| A5 regime | 24 / 24 | median dt 50.0 ms awake, 35.1–35.5 ms asleep |
+
+Launch to 1 m/s: 0.71–0.82 s with the arm true, 0.72–0.88 s control.
+
+*Diagnosis of the miss — diagnosis only; it does not change the verdict.*
+
+**Measurement.** `vehicle/speed_clamp_cut_mps` is the cut of the LAST FixedUpdate (`CarController` zeroes it every physics step), sampled once
+per recorded frame. The 1.11 m/s is the clamp at hairpin's 5.36 → 3.58 m/s limit step at 109 m — and the recorded SPEED drops 4.66 → 3.55 m/s
+in one frame there on all four hairpin runs, arm and control, awake and asleep (5.25–5.31 → 3.50–3.53 at the 255 m step). The field caught 1
+of hairpin's 12 step-downs, 0 of mixed_radius's 4, hill_highway's on the two asleep runs only. The lint's `max_cut_mps` is a sampling-phase
+lottery → **T-LINT-CLAMP-CUT-SAMPLED**. A second check of the same class, outside A2's letter: awake / hairpin_15 reads `lmpc_heading_source`
+WARN with the arm true where its control reads SKIP (not PASS) — an arc exit 0.8 s before the run's end → **T-LINT-ARC-EXIT-WINDOW-TRUNCATED**.
+
+**Mechanism (not the arm: control and arm alike, both regimes).** The car arrives over the new posted limit at every step-down and Unity's
+backstop clamp removes the excess in one physics step → **T-LONG-PROFILE-DECEL-ONSET**. Not fixed inside this promotion.
+
+**Round 2 (after the 2026-11-23 nightly):** the two lint fixes land first, each with its test; then a new preregistration naming every change
+since this one (A2 reads the fixed checks, and ranks a control SKIP with PASS so the letter cannot be passed on a SKIP); then all 24 stage-A
+runs again. Round 1's recordings re-read under the fixed lint are diagnosis, never the verdict.
+
+*Not tested (as of round 1's stage A):* a golden registered with the arm true (stage D); stage B and stage C's ACC half; the I-79 sections' gates without the lead-in; a
 spawn at speed (O3's "rolling" clause — the ego is still zeroed at spawn); grades or vertical curves beyond the I-79 sections'; `allowPitchOnGrade`
 false; circle, oval and autobahn_30 with the arm true. km37_rolling starts at 0.200 m clearance with the arm true where the other starts read
 0.27–0.30 m — not explained. *Withdrawal:* revert the three `.cs` files with a new commit and rebuild (`./build_unity_player.sh`).
@@ -416,6 +445,54 @@ road heading (`vehicle/heading_delta_deg`; 0.03° on a straight start). Path geo
 — `GroundTruthReporter` start override (`GetOvalCenterPoint` / `GetOvalDirection` at t = 10 / L, then `LookRotation`), `CarController.Start`, and the
 order of the rigidbody pose write vs the first physics step. *Workaround installed:* `osm_corridor_to_track.py --lead-in-m 60` (default) writes a level
 straight before the real road. *Why it matters next:* T-CAP-ROLLING-START's C# half spawns the car mid-section, i.e. usually on an arc.
+
+### T-LINT-CLAMP-CUT-SAMPLED — OPEN 2026-11-23 (tooling; found by the spawn-arm promotion's A2 miss): `throttle_band` reads a per-physics-step cut through a per-frame sample
+
+`vehicle/speed_clamp_cut_mps` = "speed removed by the clamp this FixedUpdate" (`CarController.cs`, zeroed every physics step); the recorder
+takes one sample per camera frame (20–28 Hz), so a one-step cut is recorded only when the sample lands on that step. `clamp_events` takes the
+max of those samples and `throttle_band` WARNs on it (> 0.10 m/s with the clamp on > 1 % of moving frames).
+
+- Evidence (24 stage-A runs, 2026-11-22 23:50 – 11-23 00:18): at hairpin's three limit step-downs the recorded speed loses 0.9–1.8 m/s in one
+  frame on every run; the field read 1.11 once and ≤ 0.07 on the other eleven. mixed_radius: +0.66…+0.95 m/s over at its step-down on all four
+  runs, field 0.000 on all four. hill_highway: field 0.54 / 0.57 asleep, 0.000 awake, for the same +0.53…+0.63 arrival.
+- What it hid: `throttle_band` PASS on three of four hairpin runs for an event present on all four; the "max cut 0.12" in the 2026-11-08
+  throttle-band entry is this sampled quantity.
+- Fix (consumer, works on every existing recording): add the ARRIVAL EXCESS at each posted-limit step-down — `speed[i−1] − limit[i]` at the
+  first frame of the lower limit — to `clamp_events`, WARN above what the brake could remove between two frames (`brakeDecelMax` 5.0 m/s² ×
+  the 0.070 s long frame = 0.35 m/s). Test in `tests/test_philviz_invariant_lint.py` in the same commit.
+- Fix (writer, with the next player rebuild — it is a comparison boundary, do not rebuild for this alone): latch the max cut between state
+  reports, as `chassis_collision_impulse_max_ns` already is.
+
+### T-LINT-ARC-EXIT-WINDOW-TRUNCATED — OPEN 2026-11-23 (tooling; same finding): `arc_exit_state_errors` judges an arc exit on whatever the run's end leaves of its 3 s window
+
+`tools/lmpc_plant_gain.arc_exit_state_errors` averages |heading state − body| over `t0 … t0 + 3 s` with no coverage rule, against a bar
+(1.0°) calibrated on full windows. hairpin_15's second arc exit is at 59.2 s of a 60 s run: 16 frames, 1.66–1.86°, where the first exit's full
+window reads 0.75–0.83° on the same runs. Whether the late exit is counted at all turns on a few frames (the LMPC must own one of them): the
+awake control read SKIP, the awake arm-true run WARN, both asleep runs WARN.
+
+- Fix: an exit whose window is cut by the run's end is `truncated` — listed, not judged. Test in the same commit.
+- To check with the fix: T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT's residual hairpin WARN ("194906 reads 1.57°") — if that is the run-end exit
+  too, the full-window residual is under its own bar and that task's status changes. Not checked yet.
+
+### T-LONG-PROFILE-DECEL-ONSET — OPEN 2026-11-23 (longitudinal; arm-independent, found behind the lint above): the car arrives 0.5–1.8 m/s over every posted-limit step-down and the plant's backstop clamp takes the rest
+
+| track | arrival excess at the step-downs, `speed[i−1] − limit[i]` (m/s; 4 runs: awake / asleep × arm / control) |
+|---|---|
+| hairpin_15 | +0.85…+0.90 (6.71 → 5.36), +1.12…+1.15 (5.36 → 3.58), +1.80…+1.85 (6.71 → 3.58) |
+| mixed_radius | +0.66…+0.95 |
+| hill_highway | +0.53…+0.63 at each of three |
+| s_loop | −0.33…+0.31 (awake +0.27 / +0.31 at the first, under on the rest) |
+
+- Trace (hairpin awake control, the 255 m step): the profile opens the ramp at t 44.40 s at its full rate (6.71 → 3.75 m/s in 1.27 s,
+  2.3 m/s²); the applied brake deceleration builds over the same 1.27 s (−0.28 m/s² at +0.27 s, −0.92 at +0.54 s, −2.08 at the step); the car
+  runs +1.58 m/s above `target_speed_final` on the frame before the step; `speed_owner_binding` reads `posted_limit_backstop` on the step frame
+  and the speed falls 5.25 → 3.53 m/s in one 33 ms frame. A ramp of rate a entered with a build-up j leaves a²/(2j): 2.3² / (2 × 1.8) ≈ 1.5 m/s.
+- Why it matters: CLAUDE.md classes a binding backstop as a chain defect. The cut is a velocity step no comfort metric sees (one frame; accel
+  and jerk P95 are untouched), and lint `posted_limit_in_target` PASSes because the TARGET is under the limit — it is the car that is not.
+- Not read yet (measure the binding limiter first): what sets the ≈ 1.8 m/s³ build-up — the accel command's jerk limit, the outer PI, or the
+  inner loop. The fix is the profile's to make (open the ramp a/(2j) ≈ 0.64 s earlier, or shape its onset with the limiter's own j), never a
+  throttle-cap or outer-loop tuning item.
+- Not tested: a real corridor (the I-79 sections' posted-limit changes have not been read for this); ACC-owned frames.
 
 ### T-LONG-GRADE-HUNT — PROMOTED 2026-11-20 23:17 (round 3: gravity once at gain 1.0 + the standstill hold; kill config/exp_ab_grade_legacy.yaml)
 
