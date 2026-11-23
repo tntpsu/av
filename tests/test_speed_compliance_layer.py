@@ -17,7 +17,7 @@ sys.path.insert(0, str(REPO_ROOT / "tests"))
 
 from speed_utilization import score_speed_compliance  # noqa: E402
 import scoring_registry as reg  # noqa: E402
-from conftest import golden_recording_path  # noqa: E402
+from conftest import golden_recording_path, legacy_golden_recording_path  # noqa: E402
 
 
 def _util(median: float, under_pct: float, status: str = "ok") -> dict:
@@ -64,17 +64,23 @@ class TestScoreFunction:
         assert score_speed_compliance(_util(0.5, 50.0, status="insufficient_eligible_frames")) is None
 
 
-@pytest.mark.parametrize("track_id,expect_layer_ge_95", [("highway_65", True), ("s_loop", False), ("hill_highway", False)])
-def test_golden_recordings_carry_the_layer(track_id, expect_layer_ge_95):
+@pytest.mark.parametrize("source,track_id,expect_layer_ge_95", [
+    (golden_recording_path, "highway_65", True), (golden_recording_path, "s_loop", True), (golden_recording_path, "hill_highway", True),
+    # the 2026-10-05 witnesses: s_loop and hill drive at half the allowed speed with the curve cap binding — the layer must keep saying so
+    (legacy_golden_recording_path, "highway_65", True), (legacy_golden_recording_path, "s_loop", False),
+    (legacy_golden_recording_path, "hill_highway", False),
+])
+def test_golden_recordings_carry_the_layer(source, track_id, expect_layer_ge_95):
     from drive_summary_core import analyze_recording_summary
-    path = golden_recording_path(track_id)
+    path = source(track_id)
     if path is None:
         pytest.skip("golden not on disk")
     s = analyze_recording_summary(path)
     layers = s["layer_scores"]
     assert "SpeedCompliance" in layers
     weights = _find(s, "layer_weights")
-    assert weights["SpeedCompliance"] == pytest.approx(reg.SPEED_COMPLIANCE_WEIGHT)
+    lane_weight = reg.LANE_COMPLIANCE_WEIGHT if "LaneCompliance" in weights else 0.0     # a scored lane layer scales the other seven
+    assert weights["SpeedCompliance"] == pytest.approx(reg.SPEED_COMPLIANCE_WEIGHT * (1.0 - lane_weight))
     assert sum(weights.values()) == pytest.approx(1.0, abs=1e-6)
     if expect_layer_ge_95:
         assert layers["SpeedCompliance"] >= 95.0

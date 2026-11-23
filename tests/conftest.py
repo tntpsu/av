@@ -47,16 +47,15 @@ COMFORT_GATES: dict[str, float] = _REGISTRY_COMFORT_GATES
 # 2026-04-17: re-baselined after q_lat=1.0 revert (commit 535724d) for 4 tracks.
 # 2026-04-18: hairpin_15 re-baselined after PP recovery term landed (replaces orchestrator post-limiter multiplier).
 BASELINE_SCORES: dict[str, float] = {
-    # 2026-10-05 FINAL: goldens = first sweep on the real-time Unity player (clock ratio 1.00), scored
-    # at the car; comfort metrics in real seconds. s_loop / hairpin_15 are truthful tight-curve values
-    # (GOLDEN_BELOW_FLOOR). Pre-10-05 numbers are not comparable (synthetic 1/13 s clock).
-    "s_loop":           89.0,   # 2026-10-11: SpeedCompliance 31 (0.49 of allowed); 10-10 continuous cap (was 79.0 step)
-    "highway_65":       99.6,
-    "hairpin_15":       50.2,   # 2026-10-10: continuous critical cap (was 59.0 = step cap at Traj 50.2)
-    "sweeping_highway": 96.4,   # 2026-11-09: Control 100→85 — the stationary oscillation-growth metric scores the golden's
-                                #   growing 0.5 Hz LMPC oscillation on its κ 0.0033 arc (T-METRIC-OSC-GROWTH-END-WINDOW); was 98.5
-    "mixed_radius":     98.3,   # 2026-10-11: SpeedCompliance 88 (0.78 of allowed)
-    "hill_highway":     94.8,   # 2026-10-11: SpeedCompliance 40 (0.56 of allowed, curve cap binding 74 % of time)
+    # 2026-11-22: goldens = one daytime batch on the promoted stack (0ebe074, config acd00d10d63f; display AWAKE,
+    # median dt 50.0 ms). Every layer >= 95 on all six. The 2026-10-05 set (s_loop 89.0, hairpin_15 50.2,
+    # hill_highway 94.8) is kept as witnesses — see legacy_golden_recording_path. Not comparable across this date.
+    "s_loop":           99.5,
+    "highway_65":       100.0,
+    "hairpin_15":       99.3,
+    "sweeping_highway": 99.9,
+    "mixed_radius":     99.6,
+    "hill_highway":     99.6,
 }
 
 # Per-track score tolerances (default 2.0). Wider for tracks with structural variance.
@@ -76,25 +75,10 @@ SCORE_TOLERANCE = 2.0  # Default — used when track not in SCORE_TOLERANCES.
 # strict xfail: when a fix lifts the track over a listed floor the test FAILS until
 # the floor is removed here — so the list can only shrink deliberately.
 GOLDEN_BELOW_FLOOR: dict[str, dict[str, str]] = {
-    "s_loop": {
-        "traj_yellow": "Trajectory 79.6 < 80 — at-car lateral RMSE 0.343 m on R40 (99.1 in the lookahead frame)",
-        "lateral_p95": "at-car lateral P95 0.50 m > 0.40 m gate",
-    },
-    "hairpin_15": {
-        "traj_red": "Trajectory 51.1 < 60 — at-car lateral RMSE 0.58 m / P95 1.2 m on R15 (98.7 in the lookahead frame)",
-        "traj_yellow": "Trajectory 51.1 < 80",
-        "lateral_p95": "at-car lateral P95 1.22 m > 0.40 m gate",
-    },
-    # 2026-10-11 (T-SCORE-SPEED-COMPLIANCE): the new layer says what the utilisation line said for a
-    # month — these two tracks drive at half their allowed speed with the curve cap binding. Known
-    # truth, not a regression; fixed by the speed-owner consolidation / lateral re-base, not by tuning.
-    "hill_highway": {
-        "speed_compliance_score_red": "SpeedCompliance 40.5 < 60 — median 0.56 of allowed (6.2 vs 11.2 m/s), 74 % of eligible time under 0.70, curve cap binding",
-    },
+    # Empty since the 2026-11-22 re-registration: no golden sits below a floor. The breaches it listed (s_loop
+    # Trajectory 79.6 / SpeedCompliance 31.2, hairpin_15 Trajectory 51.1, hill_highway SpeedCompliance 40.5) are now
+    # asserted as such on the witness recordings (tests/test_golden_witnesses.py).
 }
-GOLDEN_BELOW_FLOOR["s_loop"]["speed_compliance_score_red"] = (
-    "SpeedCompliance 31.2 < 60 — median 0.49 of allowed (4.1 vs 8.0 m/s), 98 % of eligible time under 0.70, curve cap binding"
-)
 
 
 def assert_or_known_floor(track_id: str, floor: str, ok: bool, message: str) -> None:
@@ -140,6 +124,18 @@ def golden_recording_path(track_id: str) -> Path | None:
     """
     manifest = load_golden_manifest()
     rel = manifest.get("tracks", {}).get(track_id)
+    if rel is None:
+        return None
+    p = REPO_ROOT / rel
+    return p if p.exists() else None
+
+
+def legacy_golden_recording_path(track_id: str) -> Path | None:
+    """
+    The 2026-10-05 golden for *track_id* (manifest `legacy_tracks`), or None if it is not on disk. A WITNESS, not a
+    baseline: the PP-era stack, which the scorer must keep marking down.
+    """
+    rel = load_golden_manifest().get("legacy_tracks", {}).get("tracks", {}).get(track_id)
     if rel is None:
         return None
     p = REPO_ROOT / rel

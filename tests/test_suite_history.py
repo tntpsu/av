@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -129,10 +129,13 @@ def test_record_scores_a_golden_into_the_ledger(tmp_path: Path) -> None:
     assert 0 < row["overall"] <= 100 and row["min_layer"] == min(row["layers"].values())
     assert row["metrics"]["lateral_error_frame"] == "at_car" and row["metrics"]["lat_rmse_at_car_m"] is not None
     assert row["invariants"] is not None and "FAIL" in row["invariants"]
-    assert row["scorer_hash"] == sh.scorer_hash() and row["recorded_at"].startswith("2026-10-05")
+    assert row["scorer_hash"] == sh.scorer_hash()
+    recorded = datetime.fromisoformat(row["recorded_at"])
+    registered = datetime.strptime(manifest["recorded_at"], "%Y-%m-%d")
+    assert 0 <= (recorded.date() - registered.date()).days <= 1          # the row is stamped in UTC, the manifest in local time
     ledger = tmp_path / "ledger.jsonl"
     assert sh.append_rows([row], ledger) == 1
-    rep = sh.build_report(sh.load_ledger(ledger), now=NOW)
+    rep = sh.build_report(sh.load_ledger(ledger), now=recorded + timedelta(days=sh.STALE_DAYS + 1))
     assert rep["tracks"][0]["flags"] == ["STALE", "NO_HISTORY"] or set(rep["tracks"][0]["flags"]) == {"STALE", "NO_HISTORY"}
 
 

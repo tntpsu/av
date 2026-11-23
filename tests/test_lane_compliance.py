@@ -149,47 +149,75 @@ class TestGeometryHelpers:
 
 
 class TestGoldens:
-    """Every golden scores identically (the layer is absent) and the report-only summary is honest."""
+    """The current goldens carry the layer at 100; the 2026-10-05 witnesses predate `control/target_lane_index`, so on them the
+    layer is absent and the report-only summary must stay honest."""
 
-    @pytest.fixture(scope="class")
-    def goldens(self):
-        d = json.loads((REPO_ROOT / "tests" / "fixtures" / "golden_recordings.json").read_text())
-        paths = {k: REPO_ROOT / v for k, v in d["tracks"].items() if (REPO_ROOT / v).exists()}
+    @staticmethod
+    def _on_disk(tracks: dict):
+        paths = {k: REPO_ROOT / v for k, v in tracks.items() if (REPO_ROOT / v).exists()}
         if not paths:
             pytest.skip("golden recordings not on disk")
         return paths
 
-    def test_layer_absent_on_every_golden(self, goldens):
+    @pytest.fixture(scope="class")
+    def manifest(self):
+        return json.loads((REPO_ROOT / "tests" / "fixtures" / "golden_recordings.json").read_text())
+
+    @pytest.fixture(scope="class")
+    def goldens(self, manifest):
+        return self._on_disk(manifest["tracks"])
+
+    @pytest.fixture(scope="class")
+    def witnesses(self, manifest):
+        return self._on_disk(manifest.get("legacy_tracks", {}).get("tracks", {}))
+
+    def test_layer_scores_100_on_every_golden(self, goldens):
         for track, p in goldens.items():
+            s = compute_lane_compliance(p)
+            assert s["status"] == "ok" and s["scored"] is True, (track, s.get("status"))
+            assert score_lane_compliance(s)["score"] == pytest.approx(100.0), track
+            assert s["time_in_target_lane_frac"] >= 0.98 and s["n_unintended_crossings"] == 0 and s["n_changes"] == 0, (track, s)
+
+    def test_layer_absent_on_every_witness(self, witnesses):
+        for track, p in witnesses.items():
             s = compute_lane_compliance(p)
             assert s["status"] == "ok" and s["scored"] is False, (track, s.get("status"))
             assert score_lane_compliance(s) is None, track
 
-    def test_report_only_summary_is_honest_on_the_goldens(self, goldens):
-        for track, p in goldens.items():
+    def test_report_only_summary_is_honest_on_the_witnesses(self, witnesses):
+        for track, p in witnesses.items():
             s = compute_lane_compliance(p)
-            if track == "hairpin_15":   # the 2026-10-05 PP-era golden leaves the at-car lane on R15 (limitation 19) — must show, not hide
+            if track == "hairpin_15":   # the 2026-10-05 PP-era recording leaves the at-car lane on R15 (limitation 19) — must show, not hide
                 assert s["time_in_target_lane_frac"] < 0.9 and s["n_unintended_crossings"] >= 1, s
             else:
                 assert s["time_in_target_lane_frac"] >= 0.98, (track, s["time_in_target_lane_frac"])
             assert s["n_changes"] == 0, track
 
-    def test_scorer_summary_carries_the_lane_summary_and_no_lane_layer(self, goldens):
+    @staticmethod
+    def _find(d, key):
+        if isinstance(d, dict):
+            if key in d:
+                return d[key]
+            for v in d.values():
+                r = TestGoldens._find(v, key)
+                if r is not None:
+                    return r
+        return None
+
+    def test_scorer_summary_carries_the_lane_layer_on_a_golden(self, goldens):
         from tools.drive_summary_core import analyze_recording_summary
-        p = goldens.get("highway_65") or next(iter(goldens.values()))
-        summary = analyze_recording_summary(p)
-        def find(d, key):
-            if isinstance(d, dict):
-                if key in d:
-                    return d[key]
-                for v in d.values():
-                    r = find(v, key)
-                    if r is not None:
-                        return r
-            return None
-        lane = find(summary, "lane_compliance")
+        summary = analyze_recording_summary(goldens.get("highway_65") or next(iter(goldens.values())))
+        lane = self._find(summary, "lane_compliance")
+        assert isinstance(lane, dict) and lane.get("status") == "ok" and lane.get("scored") is True
+        layers = self._find(summary, "layer_scores") or {}
+        assert layers.get("LaneCompliance") == pytest.approx(100.0) and "SpeedCompliance" in layers
+
+    def test_scorer_summary_carries_the_lane_summary_and_no_lane_layer_on_a_witness(self, witnesses):
+        from tools.drive_summary_core import analyze_recording_summary
+        summary = analyze_recording_summary(witnesses.get("highway_65") or next(iter(witnesses.values())))
+        lane = self._find(summary, "lane_compliance")
         assert isinstance(lane, dict) and lane.get("status") == "ok" and lane.get("scored") is False
-        layers = find(summary, "layer_scores") or {}
+        layers = self._find(summary, "layer_scores") or {}
         assert "LaneCompliance" not in layers and "SpeedCompliance" in layers
 
 

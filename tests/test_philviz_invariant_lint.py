@@ -6,10 +6,11 @@ clock ×1). None fired a PhilViz detector: those are thresholds on single signal
 frame by frame. Each was found by a cross-field agreement check done by hand. backend/invariant_lint.py declares those
 agreements and this test pins them three ways:
 
-  * golden tier   — the six 2026-10-05 goldens were recorded BEFORE the Unity curvature-sign fix (9d482b1, 2026-10-17):
-                    the lint must flag `ground_truth/path_curvature` as UNSIGNED on the two-direction tracks and pass the
-                    clock / at-car / steer-gain / layer-arithmetic contracts. If the goldens are re-registered after the
-                    fix (manifest `recorded_at` >= 2026-10-17) the expectation flips to PASS automatically.
+  * golden tier   — the six goldens (re-registered 2026-11-22) carry no FAIL at all and pass the clock / at-car /
+                    steer-gain / layer-arithmetic contracts. The 2026-10-05 set they replaced (manifest `legacy_tracks`)
+                    was recorded BEFORE the Unity curvature-sign fix (9d482b1, 2026-10-17) and stays as the WITNESS tier:
+                    on it the lint must keep flagging `ground_truth/path_curvature` as UNSIGNED on the two-direction
+                    tracks. The expectation follows each tier's `recorded_at`.
   * fresh tier    — the newest recording per track newer than 2026-10-18 must have no FAIL (skipped when none exist);
                     the only tolerated WARN is the known snapshot gap (`control.regime.stanley_tight_curve_routing`).
   * synthetic tier — a clean recording passes every contract; one planted violation per contract FAILs exactly that
@@ -70,8 +71,12 @@ def _manifest() -> dict:
         return {}
 
 
-def _golden(track: str):
-    rel = _manifest().get("tracks", {}).get(track)
+def _tier(tier: str) -> dict:
+    return _manifest() if tier == "golden" else _manifest().get("legacy_tracks", {})
+
+
+def _golden(track: str, tier: str = "golden"):
+    rel = _tier(tier).get("tracks", {}).get(track)
     p = REPO_ROOT / rel if rel else None
     return p if p and p.exists() else None
 
@@ -84,32 +89,36 @@ def _by_id(report: dict, fid: str) -> dict:
 
 
 # ── golden tier ────────────────────────────────────────────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("tier", ["golden", "witness"])
 @pytest.mark.parametrize("track", TRACKS)
-def test_goldens_pass_the_clock_and_at_car_contracts(track: str) -> None:
-    p = _golden(track)
+def test_goldens_pass_the_clock_and_at_car_contracts(track: str, tier: str) -> None:
+    p = _golden(track, tier)
     if p is None:
-        pytest.skip(f"golden recording for {track} not on disk")
+        pytest.skip(f"{tier} recording for {track} not on disk")
     rep = il.lint_path(p)
     assert rep["schema_version"] == il.SCHEMA_VERSION
     assert rep["track_id"] == track
-    assert _by_id(rep, "clock_recorded_vs_unity")["severity"] == "PASS"       # 10-05 goldens: real capture clock, ratio 1.00
+    assert _by_id(rep, "clock_recorded_vs_unity")["severity"] == "PASS"       # real capture clock since 2026-10-05, ratio 1.00
     assert _by_id(rep, "at_car_pair_convention")["severity"] == "PASS"
     assert _by_id(rep, "field_health")["severity"] != "FAIL"
     sg = _by_id(rep, "steer_gain_by_speed")
     assert sg["severity"] in ("PASS", "SKIP"), sg["detail"]
-    # 2026-10-05 goldens predate the arm-key snapshot (4e8b490, 10-18): WARN with the keys listed, never FAIL.
+    # The witnesses predate the arm-key snapshot (4e8b490, 10-18): WARN with the keys listed, never FAIL.
     arms = _by_id(rep, "snapshot_arm_keys")
     assert arms["severity"] in ("WARN", "PASS")
+    if tier == "golden":
+        assert [x["id"] for x in rep["findings"] if x["severity"] == "FAIL"] == []      # a number is quoted from a golden: no contract may FAIL
 
 
+@pytest.mark.parametrize("tier", ["golden", "witness"])
 @pytest.mark.parametrize("track", TWO_DIRECTION_TRACKS)
-def test_pre_fix_goldens_name_the_unsigned_gt_curvature(track: str) -> None:
+def test_pre_fix_goldens_name_the_unsigned_gt_curvature(track: str, tier: str) -> None:
     """The lint fires on the recordings where the 2026-10-17 defect lived: steering changes sign on left and right
     arcs while ground_truth/path_curvature never does. On post-fix goldens the same contract must PASS."""
-    p = _golden(track)
+    p = _golden(track, tier)
     if p is None:
-        pytest.skip(f"golden recording for {track} not on disk")
-    recorded_at = str(_manifest().get("recorded_at", "2026-10-05"))
+        pytest.skip(f"{tier} recording for {track} not on disk")
+    recorded_at = str(_tier(tier).get("recorded_at", "2026-10-05"))
     f = _by_id(il.lint_path(p), "curvature_sign_vs_steering")
     if recorded_at < CURVATURE_SIGN_FIX_DATE:
         assert f["severity"] == "FAIL", f["detail"]

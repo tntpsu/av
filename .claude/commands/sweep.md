@@ -79,13 +79,12 @@ For each track, extract:
   `SPEED UTILISATION (report-only)` section. Add a `Util` column to the report
   table and one line naming the binding cap when a track is under 0.85. This is
   Since 2026-10-11 this IS scored: the `SpeedCompliance` layer (8 %) applies the
-  all-layers-≥ 95 rule like any other layer (T-SCORE-SPEED-COMPLIANCE). Expected on the
-  production stack: highway_65 / sweeping_highway 100, mixed_radius ~88, hairpin_15 ~88,
-  hill_highway ~40, s_loop ~31 — so hill_highway and s_loop FAIL on this layer by design
-  (they drive at ~0.5 of their allowed speed with the curve cap binding). Report it, name
-  the binding cap, do NOT tune; the fix is the speed-owner consolidation (tasks.md).
-  Baselines re-frozen 2026-10-11: s_loop 89.0, hill_highway 94.8, mixed_radius 98.3,
-  sweeping_highway 98.5. Overall scores before 2026-10-11 are not comparable for them.
+  all-layers-≥ 95 rule like any other layer (T-SCORE-SPEED-COMPLIANCE). Since the unified
+  speed profile (0.12 g, 2026-11-19) every base track reads ≥ 99 on it; a track under 95 is a
+  finding — name the binding owner (`control/speed_owner_binding`), do NOT tune.
+  Baselines re-frozen 2026-11-22 to the promoted stack (display AWAKE): s_loop 99.5,
+  highway_65 100.0, hairpin_15 99.3, sweeping_highway 99.9, mixed_radius 99.6, hill_highway 99.6.
+  A delta against a report written before that date is a baseline change, not a system change.
 
 Compare against baselines from `tests/fixtures/scoring_baselines.json`.
 

@@ -401,6 +401,7 @@ report-only. Definitions: `docs/agent/metrics.md` §7b.
 | 2026-11-18 19:00 | lane-change commit carried by both steering writers | commit-keyed timing on L scenarios (L3 follower trigger, GT selected-lane lag), awake L3 verdicts |
 | 2026-11-20 evening | gravity counted once at gain 1.0 + standstill hold | longitudinal numbers on grades (hill, G1, G2, corridors), G1 / G2 TTC, standstill throttle / brake duty |
 | 2026-11-21 evening | lane lines measured at the camera-model row | Perception layer and perceived width on graded / rolling tracks (corridors, hill, G1 / G2) |
+| 2026-11-22 | goldens + baselines re-registered | sweep delta vs baseline; the `emergency_stops` ledger metric |
 
 ### Reading a recording
 
@@ -420,7 +421,7 @@ report-only. Definitions: `docs/agent/metrics.md` §7b.
 
 ## Testing Protocol — Comfort Gate Regression
 
-`tests/test_comfort_gate_replay.py` — 32 tests, two tiers, no Unity required.
+`tests/test_comfort_gate_replay.py` — 36 tests, two tiers, no Unity required.
 
 **Run Tier 1 (synthetic, ~0.3 s) when you touch:**
 - `tools/drive_summary_core.py` — metric computation
@@ -450,7 +451,7 @@ pytest tests/test_comfort_gate_replay.py -v
 
 ## Testing Protocol — Scoring Regression (T-033)
 
-`tests/test_scoring_regression.py` — 25 tests (5 per track), no Unity required.
+`tests/test_scoring_regression.py` — 30 tests (5 per track), no Unity required.
 Catches silent scoring drift from changes to the scoring pipeline or config.
 
 **Run when you touch:**
@@ -477,11 +478,9 @@ pytest tests/test_scoring_regression.py -v
 > FAIL. Don't quote 60/80 as evidence a run is healthy.
 
 **Baselines file:** `tests/fixtures/scoring_baselines.json` — frozen per-track metrics.
-**Known floor breaches:** `GOLDEN_BELOW_FLOOR` in `tests/conftest.py` lists goldens that
-sit below a drift floor in the at-car frame (s_loop Traj 79.2, hairpin_15 Traj 50.0 as
-of 2026-09-28). `assert_or_known_floor` makes them strict xfails: a fix that lifts a
-track over a listed floor FAILS the suite until the entry is removed — the list can
-only shrink deliberately. Never add to it to make a regression green.
+**Known floor breaches:** none — `GOLDEN_BELOW_FLOOR` (`tests/conftest.py`) is EMPTY since the
+2026-11-22 re-registration (goldens 99.3–100, display AWAKE). An entry is a strict xfail; never
+add one to make a regression green. The 10-05 set = WITNESSES (`tests/test_golden_witnesses.py`).
 **Report artifact:** `data/reports/gates/latest_scoring_regression.json` — written after test run.
 
 **To update baselines** after a scoring formula change:

@@ -1,30 +1,173 @@
 {
   "schema_version": "1",
-  "milestone": "2026-10-05 \u2014 goldens re-registered to the first sweep on the real-time Unity player (CameraCapture sends real timestamps; recorded/unity clock ratio 1.00); scored at the car on the unity_time base",
-  "recorded_at": "2026-10-05",
-  "notes": "Post-fix hairpin golden after PP recovery term (continuous smoothstep, upstream of rate/jerk limiter) replaced orchestrator post-limiter 1.2\u00d7/1.5\u00d7 steering multiplier. hairpin_15: 79.0 live \u2192 98.7 (Control 80\u2192100, jerk max 30.08\u219218.0). Regression sweep (4 tracks) all within tolerance of frozen 2026-04-17 baselines \u2014 no other goldens updated. sweeping_highway NOT updated \u2014 no fresh run this cycle. | 2026-09-25: sweeping_highway golden re-registered to recording_20260813_184354.h5 (1298 fr / 99.8 s, overall 98.3, Traj 94.0) \u2014 the March 2026 file (recording_20260312_100209.h5) was gone from disk, so all five sweeping_highway regression tests had been SKIPPING since, on the one track with a known real regression (T-SWEEP-HW-REGRESSION). | 2026-09-28: all six goldens re-registered to 2026-09-26 17:00\u201317:32 sweep/A-arm recordings (mixed_radius: 2026-09-28 11:04, production config: pp_map_ff_wheelbase_m 2.5, a_lat_tracking_budget_g 0.05, speed_drag_gain 0.0). Previous goldens (audit): s_loop=recording_20260417_173502.h5, highway_65=recording_20260417_173145.h5, hairpin_15=recording_20260418_185440.h5, sweeping_highway=recording_20260813_184354.h5, mixed_radius=recording_20260417_173342.h5, hill_highway=recording_20260417_181652.h5. Scoring frame is at-car; s_loop 79.0 and hairpin_15 59.0 are truthful (0.35 / 0.59 m RMS off lane centre), see GOLDEN_BELOW_FLOOR. | 2026-10-05: re-registered to recording_20261005_0025\u20130031 (sweep on the real-time player, 8d55428). Previous (Sep-26/28) goldens: s_loop=recording_20260926_173102.h5, highway_65=recording_20260926_170112.h5, hairpin_15=recording_20260926_170250.h5, sweeping_highway=recording_20260926_170411.h5, mixed_radius=recording_20260928_110401.h5, hill_highway=recording_20260926_171857.h5. Control 97\u2013100: the steering-jerk limiter sits exactly at its 18 cap in real seconds (the interim 76\u201380 was unity_time 20 Hz stamp jitter). | 2026-11-09 (T-METRIC-OSC-GROWTH-END-WINDOW): Control re-documented under the stationary oscillation-growth metric \u2014 s_loop 97.9\u2192100, hairpin_15 96.9\u2192100 (launch-ramp / arc-exit artefacts gone), sweeping_highway 100\u219285.0 (its 0.5 Hz LMPC oscillation grows 0.08\u21920.47 m p2p over the \u03ba 0.0033 arc; invisible to the straight-only metric), mixed_radius 100\u219299.7. Recordings unchanged.",
+  "milestone": "2026-11-22 \u2014 goldens re-registered to the promoted stack (0ebe074, config acd00d10d63f): LMPC re-based loop + Stanley tight-curve routing, unified speed profile at 0.12 g, lane model. Every layer >= 95 on all six; scored at the car on the unity_time base. Cadence regime: AWAKE (median dt 0.050 s)",
+  "recorded_at": "2026-11-22",
+  "cadence_regime": "awake",
+  "notes": "Post-fix hairpin golden after PP recovery term (continuous smoothstep, upstream of rate/jerk limiter) replaced orchestrator post-limiter 1.2\u00d7/1.5\u00d7 steering multiplier. hairpin_15: 79.0 live \u2192 98.7 (Control 80\u2192100, jerk max 30.08\u219218.0). Regression sweep (4 tracks) all within tolerance of frozen 2026-04-17 baselines \u2014 no other goldens updated. sweeping_highway NOT updated \u2014 no fresh run this cycle. | 2026-09-25: sweeping_highway golden re-registered to recording_20260813_184354.h5 (1298 fr / 99.8 s, overall 98.3, Traj 94.0) \u2014 the March 2026 file (recording_20260312_100209.h5) was gone from disk, so all five sweeping_highway regression tests had been SKIPPING since, on the one track with a known real regression (T-SWEEP-HW-REGRESSION). | 2026-09-28: all six goldens re-registered to 2026-09-26 17:00\u201317:32 sweep/A-arm recordings (mixed_radius: 2026-09-28 11:04, production config: pp_map_ff_wheelbase_m 2.5, a_lat_tracking_budget_g 0.05, speed_drag_gain 0.0). Previous goldens (audit): s_loop=recording_20260417_173502.h5, highway_65=recording_20260417_173145.h5, hairpin_15=recording_20260418_185440.h5, sweeping_highway=recording_20260813_184354.h5, mixed_radius=recording_20260417_173342.h5, hill_highway=recording_20260417_181652.h5. Scoring frame is at-car; s_loop 79.0 and hairpin_15 59.0 are truthful (0.35 / 0.59 m RMS off lane centre), see GOLDEN_BELOW_FLOOR. | 2026-10-05: re-registered to recording_20261005_0025\u20130031 (sweep on the real-time player, 8d55428). Previous (Sep-26/28) goldens: s_loop=recording_20260926_173102.h5, highway_65=recording_20260926_170112.h5, hairpin_15=recording_20260926_170250.h5, sweeping_highway=recording_20260926_170411.h5, mixed_radius=recording_20260928_110401.h5, hill_highway=recording_20260926_171857.h5. Control 97\u2013100: the steering-jerk limiter sits exactly at its 18 cap in real seconds (the interim 76\u201380 was unity_time 20 Hz stamp jitter). | 2026-11-09 (T-METRIC-OSC-GROWTH-END-WINDOW): Control re-documented under the stationary oscillation-growth metric \u2014 s_loop 97.9\u2192100, hairpin_15 96.9\u2192100 (launch-ramp / arc-exit artefacts gone), sweeping_highway 100\u219285.0 (its 0.5 Hz LMPC oscillation grows 0.08\u21920.47 m p2p over the \u03ba 0.0033 arc; invisible to the straight-only metric), mixed_radius 100\u219299.7. Recordings unchanged. | 2026-11-22: all six re-registered to recording_20261122_1729\u20131735 (one daytime batch, display awake \u2014 median dt 50.0 ms on every file; stack 0ebe074, config fingerprint acd00d10d63f). The 2026-10-05 goldens had become a baseline nothing could regress against (s_loop 89.0, hairpin_15 50.2: the 11-22 sweep read +10.5 / +49.1). They stay registered under legacy_tracks as WITNESSES \u2014 recordings the scorer must keep marking down (Trajectory 79.6 / 51.1, SpeedCompliance 31 / 40, no LaneCompliance layer, unsigned GT curvature) \u2014 and stay protected from the recording pruner by being named here. GOLDEN_BELOW_FLOOR is empty from this date. Regime caveat: the nightly sweep runs display-ASLEEP (36 / 70 ms); same-config asleep runs that night scored sweeping_highway 99.93 (recording_20261122_030430) and mixed_radius 99.71 (recording_20261122_030542) vs 99.94 / 99.65 here. One run per track.",
   "tracks": {
-    "s_loop": "data/recordings/recording_20261005_002539.h5",
-    "highway_65": "data/recordings/recording_20261005_002657.h5",
-    "hairpin_15": "data/recordings/recording_20261005_002831.h5",
-    "sweeping_highway": "data/recordings/recording_20261005_002938.h5",
-    "mixed_radius": "data/recordings/recording_20261005_003047.h5",
-    "hill_highway": "data/recordings/recording_20261005_003154.h5"
+    "s_loop": "data/recordings/recording_20261122_172928.h5",
+    "highway_65": "data/recordings/recording_20261122_173037.h5",
+    "hairpin_15": "data/recordings/recording_20261122_173147.h5",
+    "sweeping_highway": "data/recordings/recording_20261122_173257.h5",
+    "mixed_radius": "data/recordings/recording_20261122_173408.h5",
+    "hill_highway": "data/recordings/recording_20261122_173518.h5"
   },
   "documented_scores": {
-    "s_loop": "79.0",
-    "highway_65": "99.6",
-    "hairpin_15": "59.0",
-    "sweeping_highway": "98.3",
-    "mixed_radius": "99.2",
-    "hill_highway": "99.5"
+    "s_loop": "99.5",
+    "highway_65": "100.0",
+    "hairpin_15": "99.3",
+    "sweeping_highway": "99.9",
+    "mixed_radius": "99.6",
+    "hill_highway": "99.6"
   },
   "documented_metrics": {
-    "s_loop": "{'lateral_rmse_at_car_m': 0.343, 'lateral_p95_at_car_m': 0.494, 'trajectory': 79.6, 'control': 100.0, 'accel_p95_filtered': 1.319, 'commanded_jerk_p95': 3.579, 'steering_jerk_max': 18.0, 'estops': 0, 'clock_ratio': 1.0, 'time_base': 'recorded_verified'}",
-    "highway_65": "{'lateral_rmse_at_car_m': 0.03, 'lateral_p95_at_car_m': 0.091, 'trajectory': 98.5, 'control': 100.0, 'accel_p95_filtered': 1.036, 'commanded_jerk_p95': 1.415, 'steering_jerk_max': 15.0, 'estops': 0, 'clock_ratio': 1.0, 'time_base': 'recorded_verified'}",
-    "hairpin_15": "{'lateral_rmse_at_car_m': 0.579, 'lateral_p95_at_car_m': 1.184, 'trajectory': 51.1, 'control': 100.0, 'accel_p95_filtered': 1.358, 'commanded_jerk_p95': 2.563, 'steering_jerk_max': 18.0, 'estops': 0, 'clock_ratio': 1.0, 'time_base': 'recorded_verified'}",
-    "sweeping_highway": "{'lateral_rmse_at_car_m': 0.12, 'lateral_p95_at_car_m': 0.275, 'trajectory': 94.0, 'control': 85.0, 'accel_p95_filtered': 1.026, 'commanded_jerk_p95': 1.433, 'steering_jerk_max': 18.0, 'estops': 0, 'clock_ratio': 1.0, 'time_base': 'recorded_verified'}",
-    "mixed_radius": "{'lateral_rmse_at_car_m': 0.059, 'lateral_p95_at_car_m': 0.117, 'trajectory': 97.1, 'control': 99.7, 'accel_p95_filtered': 1.075, 'commanded_jerk_p95': 1.439, 'steering_jerk_max': 18.0, 'estops': 0, 'clock_ratio': 1.0, 'time_base': 'recorded_verified'}",
-    "hill_highway": "{'lateral_rmse_at_car_m': 0.035, 'lateral_p95_at_car_m': 0.071, 'trajectory': 98.3, 'control': 100.0, 'accel_p95_filtered': 1.792, 'commanded_jerk_p95': 1.44, 'steering_jerk_max': 18.0, 'estops': 0, 'clock_ratio': 1.0, 'time_base': 'recorded_verified'}"
+    "s_loop": {
+      "lateral_rmse_at_car_m": 0.043,
+      "lateral_p95_at_car_m": 0.092,
+      "trajectory": 97.8,
+      "control": 100.0,
+      "speed_compliance": 99.6,
+      "lane_compliance": 100.0,
+      "accel_p95_filtered": 1.769,
+      "commanded_jerk_p95": 1.462,
+      "steering_jerk_max": 18.0,
+      "estops": 0,
+      "clock_ratio": 1.0,
+      "dt_median_ms": 50.0,
+      "time_base": "recorded_verified"
+    },
+    "highway_65": {
+      "lateral_rmse_at_car_m": 0.004,
+      "lateral_p95_at_car_m": 0.007,
+      "trajectory": 99.8,
+      "control": 100.0,
+      "speed_compliance": 100.0,
+      "lane_compliance": 100.0,
+      "accel_p95_filtered": 1.626,
+      "commanded_jerk_p95": 0.959,
+      "steering_jerk_max": 18.0,
+      "estops": 0,
+      "clock_ratio": 1.0,
+      "dt_median_ms": 50.0,
+      "time_base": "recorded_verified"
+    },
+    "hairpin_15": {
+      "lateral_rmse_at_car_m": 0.059,
+      "lateral_p95_at_car_m": 0.126,
+      "trajectory": 97.1,
+      "control": 100.0,
+      "speed_compliance": 100.0,
+      "lane_compliance": 100.0,
+      "accel_p95_filtered": 1.785,
+      "commanded_jerk_p95": 1.44,
+      "steering_jerk_max": 18.0,
+      "estops": 0,
+      "clock_ratio": 0.999,
+      "dt_median_ms": 50.0,
+      "time_base": "recorded_verified"
+    },
+    "sweeping_highway": {
+      "lateral_rmse_at_car_m": 0.005,
+      "lateral_p95_at_car_m": 0.01,
+      "trajectory": 99.7,
+      "control": 100.0,
+      "speed_compliance": 100.0,
+      "lane_compliance": 100.0,
+      "accel_p95_filtered": 1.609,
+      "commanded_jerk_p95": 0.938,
+      "steering_jerk_max": 18.0,
+      "estops": 0,
+      "clock_ratio": 1.0,
+      "dt_median_ms": 50.0,
+      "time_base": "recorded_verified"
+    },
+    "mixed_radius": {
+      "lateral_rmse_at_car_m": 0.03,
+      "lateral_p95_at_car_m": 0.086,
+      "trajectory": 98.5,
+      "control": 100.0,
+      "speed_compliance": 100.0,
+      "lane_compliance": 100.0,
+      "accel_p95_filtered": 1.859,
+      "commanded_jerk_p95": 1.389,
+      "steering_jerk_max": 18.0,
+      "estops": 0,
+      "clock_ratio": 1.0,
+      "dt_median_ms": 50.0,
+      "time_base": "recorded_verified"
+    },
+    "hill_highway": {
+      "lateral_rmse_at_car_m": 0.033,
+      "lateral_p95_at_car_m": 0.067,
+      "trajectory": 98.3,
+      "control": 100.0,
+      "speed_compliance": 100.0,
+      "lane_compliance": 100.0,
+      "accel_p95_filtered": 1.658,
+      "commanded_jerk_p95": 1.271,
+      "steering_jerk_max": 18.0,
+      "estops": 0,
+      "clock_ratio": 1.001,
+      "dt_median_ms": 50.0,
+      "time_base": "recorded_verified"
+    }
+  },
+  "legacy_tracks": {
+    "recorded_at": "2026-10-05",
+    "purpose": "Witness recordings, not baselines: the PP-era stack on the real-time player. Tests read them through conftest.legacy_golden_recording_path() as negative controls for the scorer and the lint.",
+    "tracks": {
+      "s_loop": "data/recordings/recording_20261005_002539.h5",
+      "highway_65": "data/recordings/recording_20261005_002657.h5",
+      "hairpin_15": "data/recordings/recording_20261005_002831.h5",
+      "sweeping_highway": "data/recordings/recording_20261005_002938.h5",
+      "mixed_radius": "data/recordings/recording_20261005_003047.h5",
+      "hill_highway": "data/recordings/recording_20261005_003154.h5"
+    },
+    "documented_scores": {
+      "s_loop": "89.3",
+      "highway_65": "99.6",
+      "hairpin_15": "50.2",
+      "sweeping_highway": "96.4",
+      "mixed_radius": "98.3",
+      "hill_highway": "94.8"
+    },
+    "documented_layers": {
+      "s_loop": {
+        "trajectory": 79.6,
+        "control": 100.0,
+        "speed_compliance": 31.2,
+        "lane_compliance": null
+      },
+      "highway_65": {
+        "trajectory": 98.5,
+        "control": 100.0,
+        "speed_compliance": 100.0,
+        "lane_compliance": null
+      },
+      "hairpin_15": {
+        "trajectory": 51.1,
+        "control": 100.0,
+        "speed_compliance": 88.3,
+        "lane_compliance": null
+      },
+      "sweeping_highway": {
+        "trajectory": 94.0,
+        "control": 85.0,
+        "speed_compliance": 100.0,
+        "lane_compliance": null
+      },
+      "mixed_radius": {
+        "trajectory": 97.1,
+        "control": 99.7,
+        "speed_compliance": 88.1,
+        "lane_compliance": null
+      },
+      "hill_highway": {
+        "trajectory": 98.3,
+        "control": 100.0,
+        "speed_compliance": 40.5,
+        "lane_compliance": null
+      }
+    }
   }
 }

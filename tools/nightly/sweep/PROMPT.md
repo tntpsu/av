@@ -263,19 +263,28 @@ Verified cost: the acc-sweep job did exactly this on four consecutive nights
 
 1. **Lateral error is scored AT THE CAR since 2026-09-28** (`scoring_registry.LATERAL_ERROR_SCORING_FRAME`).
    Before that every lateral RMSE/P95 was `control/lateral_error` = ref_x, the reference point's offset
-   3.7–7.2 m ahead; it over-reported gentle curves 2–5× and UNDER-reported tight ones. Consequences you
-   must not report as regressions: s_loop Trajectory ≈ 79 (at-car RMSE ≈ 0.35 m) and hairpin_15 ≈ 50–59
-   (≈ 0.6 m) are the TRUE standing values (strict xfails in `tests/conftest.py::GOLDEN_BELOW_FLOOR`);
-   hill_highway/sweeping_highway/mixed_radius Trajectory went UP (98 / 95 / 97). Baselines in
-   `tests/fixtures/scoring_baselines.json` were re-frozen on 2026-09-28 (Sep-26/28 goldens). Never put a
+   3.7–7.2 m ahead; it over-reported gentle curves 2–5× and UNDER-reported tight ones. Never put a
    pre-09-28 lateral number next to a post-09-28 one without saying which frame it is in.
 2. **`CLOCK AUDIT` lines in analyze output are expected (report-only).** `vehicle/timestamps` was a synthetic
    1/13 s counter running 1.7–2.0× faster than `vehicle/unity_time`; `compute_clock_audit` prints both.
    From 2026-10-05 the scorer's time base is `vehicle/unity_time` (`TIME_BASE_SCORING`), so accel/jerk
-   P95 are ~2× / ~3.5× larger than earlier nights — a measurement correction, not a regression. Comfort
-   baselines were re-frozen the same day; comfort-gate breaches on goldens are listed in `GOLDEN_BELOW_FLOOR`.
+   P95 are ~2× / ~3.5× larger than earlier nights — a measurement correction, not a regression.
 3. **`RECORDINGS_PRUNE deleted=…` and 45 MB recordings are expected** (nightly retention + camera stride 22,
    2026-10-01). A recording with `camera/image_is_placeholder` set is normal for sweeps.
+
+## Baselines re-frozen 2026-11-22 — a negative delta is now a real finding
+
+`tests/fixtures/scoring_baselines.json` and the goldens were re-registered on 2026-11-22 to the promoted stack:
+s_loop 99.5, highway_65 100.0, hairpin_15 99.3, sweeping_highway 99.9, mixed_radius 99.6, hill_highway 99.6, every
+layer ≥ 95, `GOLDEN_BELOW_FLOOR` empty. Until that date the baselines described the PP-era stack (s_loop 89.0,
+hairpin_15 50.2, hill_highway 94.8) and every delta read +0.4 … +49 — the "> 2 pts" rule could not fire.
+
+- No track has an expected sub-95 layer any more. s_loop Trajectory ≈ 79, hairpin_15 ≈ 50, s_loop / hill
+  SpeedCompliance 31–57 are the OLD stack's values: on a recording of today's stack each is a regression. Report it.
+- A delta against a report written before 2026-11-22 is a baseline change, not a system change.
+- The baselines were recorded with the display AWAKE (regular 50 ms loop); your runs are display ASLEEP (36 / 70 ms).
+  Two tracks measured in both read within 0.1 pt overall (sweeping_highway 99.93 / 99.94, mixed_radius 99.71 / 99.65).
+  State the regime of each row's recording (median dt) next to any delta beyond ±0.5.
 
 ## What NOT to do
 
@@ -298,8 +307,6 @@ Verified cost: the acc-sweep job did exactly this on four consecutive nights
   7 times (nights 4, 29, 37, 47, 52, 53, 57) before this rule was added.
 
 - **Critical-layer cap is continuous since 2026-10-10 (T-METRIC-UNCAP):** the 79/59 step cap that
-  made s_loop flip 79.0 ↔ 94.4 on a 0.8-pt Trajectory move is gone. New golden baselines: s_loop
-  94.0, hairpin_15 50.2 (hairpin went DOWN — Trajectory 50.2 is red and the cap now ranks it).
-  Overall scores from before 2026-10-10 are not comparable for those two tracks; a delta vs an
-  older report is a baseline change, not a system change. sweeping_highway Trajectory 92.8 (two
-  independent readings < 95, 2026-10-09) remains a standing flag — do not tune.
+  made s_loop flip 79.0 ↔ 94.4 on a 0.8-pt Trajectory move is gone. Overall scores from before
+  2026-10-10 are not comparable for s_loop and hairpin_15; a delta vs an older report is a baseline
+  change, not a system change.

@@ -114,20 +114,23 @@ def test_falls_back_to_the_vehicle_frame_and_says_so():
     assert few[:2] == (0.0, 0.0) and few[2]["frame"] == "none_too_few_frames"
 
 
-def _golden(track: str):
+def _golden(track: str, tier: str = "golden"):
+    """`golden` = the current stack (tracks at the car); `witness` = the 2026-10-05 PP-era set (manifest `legacy_tracks`)."""
     try:
-        rel = json.loads((REPO_ROOT / "tests" / "fixtures" / "golden_recordings.json").read_text())["tracks"].get(track)
+        manifest = json.loads((REPO_ROOT / "tests" / "fixtures" / "golden_recordings.json").read_text())
+        rel = (manifest["tracks"] if tier == "golden" else manifest["legacy_tracks"]["tracks"]).get(track)
     except (OSError, ValueError, KeyError):
         return None
     p = REPO_ROOT / rel if rel else None
     return p if p and p.exists() else None
 
 
+@pytest.mark.parametrize("tier", ["golden", "witness"])
 @pytest.mark.parametrize("track", ["hairpin_15", "s_loop"])
-def test_kill_switch_reproduces_the_legacy_variance_on_a_golden(track):
-    p = _golden(track)
+def test_kill_switch_reproduces_the_legacy_variance_on_a_golden(track, tier):
+    p = _golden(track, tier)
     if p is None:
-        pytest.skip(f"golden recording for {track} not on disk")
+        pytest.skip(f"{tier} recording for {track} not on disk")
     with h5py.File(p, "r") as f:
         pl, pr = f["perception/left_lane_line_x"][:], f["perception/right_lane_line_x"][:]
         gl, gr = f["ground_truth/left_lane_line_x"][:], f["ground_truth/right_lane_line_x"][:]
@@ -138,14 +141,20 @@ def test_kill_switch_reproduces_the_legacy_variance_on_a_golden(track):
     assert legacy_c == float(np.var(c[ok])) and legacy_w == float(np.var(w[ok]))       # the pre-2026-11-17 expression, bit for bit
     var_c, var_w, info = psv("gt_residual", pl, pr, gl, gr, None)
     assert info["frame"] == "gt_residual"
-    assert var_c < CENTRE_THRESHOLD_M2 and legacy_c < CENTRE_THRESHOLD_M2              # no deduction on the goldens in either frame
+    assert var_c < CENTRE_THRESHOLD_M2                                                 # the detector itself is steady on both tiers
+    if tier == "golden":
+        # A stack that tracks at the car sweeps the 6 m lookahead across the lane on every arc: the legacy frame charges that geometry.
+        assert legacy_c > CENTRE_THRESHOLD_M2 and legacy_c > 4.0 * var_c
+    else:
+        assert legacy_c < CENTRE_THRESHOLD_M2                                          # PP steered at the lookahead point: neither frame deducts
     assert var_w == pytest.approx(legacy_w, abs=0.02)                                  # GT width is constant: the width term is unmoved
 
 
-def test_the_scorer_reads_the_switch_at_call_time(monkeypatch):
-    p = _golden("hairpin_15")
+@pytest.mark.parametrize("tier", ["golden", "witness"])
+def test_the_scorer_reads_the_switch_at_call_time(monkeypatch, tier):
+    p = _golden("hairpin_15", tier)
     if p is None:
-        pytest.skip("golden recording for hairpin_15 not on disk")
+        pytest.skip(f"{tier} recording for hairpin_15 not on disk")
     assert core.PERCEPTION_STABILITY_REFERENCE == "gt_residual"
     new = core.analyze_recording_summary(p)["perception_quality"]
     monkeypatch.setattr(core, "PERCEPTION_STABILITY_REFERENCE", "vehicle_frame")
@@ -153,4 +162,8 @@ def test_the_scorer_reads_the_switch_at_call_time(monkeypatch):
     assert new["perception_stability_reference"] == "gt_residual" and old["perception_stability_reference"] == "vehicle_frame"
     assert old["perception_centre_bias_m"] is None and new["perception_centre_bias_m"] is not None
     assert new["lane_position_variance"] < old["lane_position_variance"]
-    assert new["perception_stability_score"] == old["perception_stability_score"] == 100.0
+    assert new["perception_stability_score"] == 100.0
+    if tier == "golden":
+        assert old["perception_stability_score"] < 100.0       # the kill-switch brings the road-geometry deduction back
+    else:
+        assert old["perception_stability_score"] == 100.0

@@ -8,8 +8,8 @@ Two tiers:
         Verifies metric computation correctness and gate boundary conditions.
 
     Tier 2 — Golden recording tests (skipped if file not on disk)
-        Asserts that the documented S1-M39 validation recordings still pass
-        every gate and that scores remain within ±2 of their baselines.
+        Asserts that the registered golden recordings (tests/fixtures/golden_recordings.json)
+        still pass every gate and that scores remain within ±2 of their baselines.
 
 Run Tier 1 only:
     pytest tests/test_comfort_gate_replay.py -v -k "Synthetic or Boundary"
@@ -35,7 +35,6 @@ if str(_TESTS_DIR) not in sys.path:
 from conftest import (
     COMFORT_GATES,
     BASELINE_SCORES,
-    GOLDEN_BELOW_FLOOR,
     assert_or_known_floor,
     SCORE_TOLERANCE,
     SCORE_TOLERANCES,
@@ -266,6 +265,17 @@ class TestGateBoundaryConditions:
             f"Expected emergency_stop_count ≥ 1, got {metrics['emergency_stop_count']}"
         )
 
+    def test_the_summary_carries_the_emergency_stop_count(self, tmp_path: Path) -> None:
+        """
+        The golden gates read executive_summary["emergency_stops"]. Until 2026-11-22 the
+        scorer never wrote that key, so "e-stops = 0" read its own default and could not fail.
+        """
+        nominal, aggressive = tmp_path / "nominal.h5", tmp_path / "aggressive.h5"
+        make_nominal_recording(nominal)
+        make_aggressive_recording(aggressive)
+        assert analyze_recording_summary(nominal)["executive_summary"]["emergency_stops"] == 0
+        assert analyze_recording_summary(aggressive)["executive_summary"]["emergency_stops"] >= 1
+
     def test_nominal_recording_has_valid_fps(self, tmp_path: Path) -> None:
         """
         Verify the nominal synthetic recording satisfies the FPS validity gate
@@ -293,7 +303,7 @@ class TestGateBoundaryConditions:
 
 class TestGoldenRecordings:
     """
-    Regression tests against actual S1-M39 validation recordings.
+    Regression tests against the registered golden recordings (tests/fixtures/golden_recordings.json).
 
     These tests MUST remain green before any config change is promoted.
     If a test fails after a change:
@@ -304,7 +314,6 @@ class TestGoldenRecordings:
       5. Re-run these tests with the updated manifest to confirm green.
     """
 
-    @pytest.mark.xfail(strict=True, reason=GOLDEN_BELOW_FLOOR["s_loop"]["lateral_p95"])
     def test_s_loop_all_comfort_gates_pass(self, golden_s_loop: Path) -> None:
         summary = analyze_recording_summary(golden_s_loop)
         assert_all_gates_pass(summary, label="s_loop_golden")
@@ -314,7 +323,7 @@ class TestGoldenRecordings:
         assert_all_gates_pass(summary, label="highway_65_golden")
 
     def test_s_loop_score_within_baseline_tolerance(self, golden_s_loop: Path) -> None:
-        """Score must stay within ±2 of the documented S1-M39 baseline (95.6)."""
+        """Score must stay within ±2 of BASELINE_SCORES["s_loop"]."""
         summary = analyze_recording_summary(golden_s_loop)
         score   = float(summary["executive_summary"]["overall_score"])
         base    = BASELINE_SCORES["s_loop"]
@@ -327,7 +336,7 @@ class TestGoldenRecordings:
     def test_highway_65_score_within_baseline_tolerance(
         self, golden_highway_65: Path
     ) -> None:
-        """Score must stay within ±2 of the documented S1-M39 baseline (96.2)."""
+        """Score must stay within ±2 of BASELINE_SCORES["highway_65"]."""
         summary = analyze_recording_summary(golden_highway_65)
         score   = float(summary["executive_summary"]["overall_score"])
         base    = BASELINE_SCORES["highway_65"]
@@ -386,7 +395,7 @@ class TestGoldenRecordings:
         traj_score = float(layer_scores.get("Trajectory", 100.0))
         jerk = float(sp.get("commanded_jerk_p95", 0.0))
         accel = float(sp.get("acceleration_p95_filtered", 0.0))
-        e_stops = es.get("emergency_stops", 0)
+        e_stops = es["emergency_stops"]
         assert_or_known_floor(
             track_id, "traj_yellow", traj_score >= 80.0,
             f"[{track_id}_golden] Trajectory layer {traj_score:.1f}/100 < 80 (yellow). "
