@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-23 06:05 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 2 PREREGISTERED before any run: A2′ on the fixed rulers with a 3-run median rule, C-L carried from round 1, numbers for the ACC half and for stage B; the two lint fixes landed — `d996673`, `9005d0a` — and their tasks are closed; filed T-NIGHTLY-ACC-SUMMARY-HANDCOUNT and T-PICKER-CLI-ARM from the 11-23 night's read). Previous: 2026-11-23 01:20 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 1, stage C's lane-change half: 14 of 14 cells pass C1–C4 on the criteria committed in `859bb1c`; stage A's miss stands, so the arm is still NOT promoted and the default stays legacy; the two ruler fixes for round 2 are drafted with their tests outside the tree, not applied; the "194906" premise in T-LINT-ARC-EXIT-WINDOW-TRUNCATED is corrected)
+**Last updated:** 2026-11-23 06:25 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 2, stage A: 12 of 12 cells pass A1–A5′ on the criteria of `33c63f3`, no escalation; the ACC half and stage B are next — the arm is still NOT promoted). Previous: 2026-11-23 06:05 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 2 PREREGISTERED before any run: A2′ on the fixed rulers with a 3-run median rule, C-L carried from round 1, numbers for the ACC half and for stage B; the two lint fixes landed — `d996673`, `9005d0a` — and their tasks are closed; filed T-NIGHTLY-ACC-SUMMARY-HANDCOUNT and T-PICKER-CLI-ARM from the 11-23 night's read)
 
 ---
 
@@ -467,7 +467,7 @@ since this one; then all 24 stage-A runs again. Round 1's recordings re-read und
   two mixed_radius runs, so one pair of thresholded verdicts cannot tell an arm effect from a value on the bar; (d) whether C-L's round-1
   result is carried (a split verdict) or re-run.
 
-**Round 2 — PREREGISTERED 2026-11-23 06:05, before any round-2 run.** The rulers landed 05:36 / 05:38 (`d996673`, `9005d0a`; logged `8828db0`);
+**Round 2 — PREREGISTERED 2026-11-23 05:50 (`33c63f3`; first written here as "06:05", an estimate — the commit's own time is the evidence), before any round-2 run (the first launched 05:50:27).** The rulers landed 05:36 / 05:38 (`d996673`, `9005d0a`; logged `8828db0`);
 the player is the 2026-11-22 rebuild and the arm is still default-legacy. Every criterion is judged on runs made AFTER this commit — round 1's
 recordings stay diagnosis. Recordings go to the scratchpad as before. Each line names what changed against round 1 and why.
 
@@ -516,6 +516,26 @@ recordings stay diagnosis. Recordings go to the scratchpad as before. Each line 
   B1–B4 all pass, with C-L carried. Any miss stands: "not promoted", the criterion and the amount, and a round 3.
 - **Order:** stage A first, judged before the ACC half and stage B are spent; asleep cells before awake ones in a batch (the batch runner
   does not sleep the display if the keyboard or mouse was touched in the last 120 s — it defers the cell); no analysis while a run is active.
+
+**Round 2, stage A — RESULT 2026-11-23 06:25: 12 of 12 cells pass A1–A5′; no cell needed the variance rule.** 24 runs, 05:50–06:19, no retry,
+no deferred cell; recordings in the scratchpad. Judged on the criteria above as committed (`33c63f3`), on the lint as of `9005d0a`.
+
+| | ASLEEP (median dt 35.2–35.6 ms) | AWAKE (median dt 50.0 ms) |
+|---|---|---|
+| A1 spawn, arm true | 0.00 N·s on 6 of 6 (control 5.93 / 29.39 hairpin / 50.76 sweeping) | 0.00 N·s on 6 of 6 (same controls) |
+| A2′ contracts | 0 FAIL; no check ranks worse with the arm | 0 FAIL; no check ranks worse with the arm |
+| A3 pass bar, arm true | overall 99.29–99.97; lowest layer 96.95 (hairpin Trajectory); accel P95 ≤ 1.99, jerk P95 ≤ 1.43, at-car RMSE ≤ 0.061 m, centred 100 %, 0 e-stops | overall 99.30–99.96; lowest layer 96.99; accel ≤ 1.85, jerk ≤ 1.44, RMSE ≤ 0.060 m, centred 100 %, 0 e-stops |
+| A4 equivalence | overall −0.02 … +0.02 vs control; worst layer −0.12 (s_loop Trajectory) | overall −0.05 … +0.02; worst layer −0.22 (hill Trajectory) |
+
+- The named-in-advance WARN appeared as named and on BOTH arms: `throttle_band` on hairpin_15 (arrives +1.76 … +1.79 m/s at the 6.71 → 3.58
+  step-down), hill_highway (+0.60 … +0.64) and mixed_radius (+0.63 … +0.92), in both regimes — T-LONG-PROFILE-DECEL-ONSET, not the arm.
+- The one verdict that differs anywhere reads BETTER with the arm: `speed_hold_authority` on asleep/s_loop, WARN on the control (34 % of
+  steady frames > 0.10 m/s off target) and PASS with the arm; awake it is WARN on both (17 % / 15 %). A value near its bar, which is what
+  the variance rule is for — it was not needed because the rule only settles a verdict that is worse with the arm.
+- Launch to 1 m/s: 0.73–0.78 s with the arm, 0.72–0.83 s on the control.
+- Awake arm-true recordings, the golden candidates if every later criterion passes: s_loop `_060626`, highway_65 `_060844`, hairpin_15
+  `_061104`, sweeping_highway `_061323`, mixed_radius `_061544`, hill_highway `_061804` (all `recording_20261123_*`).
+- Still not a promotion: the ACC half and stage B are not run.
 
 *Not tested (as of round 1's stage A and C-L):* a golden registered with the arm true (stage D); stage B and stage C's ACC half; more than one run
 per L cell (n = 1 — no C2 escalation was triggered); a change on a corner, dense or oncoming traffic (not in the L set by design); the I-79 sections' gates without the lead-in; a
