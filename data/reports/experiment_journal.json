@@ -2383,5 +2383,28 @@
     ],
     "superseded_by": null,
     "resolved_by": "58a0739"
+  },
+  {
+    "date": "2026-11-23",
+    "target_metric": "o3_clause3_gate_runs_passed",
+    "target_track": "i79_nb_km3_parkway_curves, i79_nb_km37_rolling, i79_nb_km53_canonsburg_grades, i79_nb_km180_erie_descent, i79_nb_km37_rolling_noleadin",
+    "fix_level": "VALIDATION",
+    "approach": "T-O3-CORRIDOR-FIRST-METRE, preregistered in 3485f8d before the runs: the four I-79 sections from their own first metre (--start-distance 62) at O1's n = 3 per cell in both cadence regimes (16 new runs + the 8 of the spawn arm's round-3 stage B carried), and km37 regenerated with no lead-in in the file (6 runs). Ten gated criteria per run: identity, O1a-e, spawn, planned end, regime, seed",
+    "hypothesis": "With the ride-height pose and the map seeded from Unity's station, a section needs neither the 60 m lead-in nor a flat start: every O1 criterion holds from the first metre and from a file that starts on an arc on a grade",
+    "outcome": "IMPROVEMENT",
+    "outcome_status": "RESOLVED",
+    "metric_before": 8.0,
+    "metric_after": 30.0,
+    "root_cause_of_failure": null,
+    "root_cause_detail": "Stage A 24 of 24, stage N 6 of 6: every preregistered criterion met on all 22 new runs, no retry. Lowest layer 99.78 (Trajectory), 0 e-stops, lint 0 WARN / 0 FAIL, 0.00 N.s spawn impulse, sustained-side medians 11.97-12.00 m/s, every run ended at the path's end. No system change. metric = clean gate runs (8 before = the morning's n = 1 reading). Filed open from the report-only read, none a missed criterion: T-LINT-MAP-ODOMETER-KSTEP-GRID (k-step reading 0.06-0.88 m vs WARN 1.0), T-LONG-LAUNCH-OVERSHOOT (peak 12.18-12.82 m/s at ~8.5 s on every corridor launch, 11-21 flat starts too), T-SCORE-CORRIDOR-CURVE-LABELS, T-CADENCE-PATTERN-NOT-RECORDED (awake = mixed pattern, regular-50 ms fraction 0.41-0.55; >= 0.8 on 2 pool recordings). Not tested: the other three section files regenerated without their lead-in, a start at 12 m/s (clause 2), start_ground_truth.sh, an awake run at a high regular-50 ms fraction, n > 3. Whether O3 clauses 1 and 3 are met is the user's call",
+    "iterations_spent": 1,
+    "files_changed": [
+      "tracks/corridors/i79_nb_km37_rolling_noleadin.yml",
+      "docs/agent/tasks.md",
+      "docs/agent/roadmap.md",
+      "docs/agent/current_state.md"
+    ],
+    "superseded_by": null,
+    "resolved_by": "1f26f40"
   }
 ]
