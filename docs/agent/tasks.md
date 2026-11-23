@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-23 00:27 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 1, stage A: 11 of 12 cells, A2 MISSED on asleep / hairpin_15 — NOT promoted on this round; the miss is a sampled lint field, and behind it an arm-independent overspeed at posted-limit step-downs; filed T-LINT-CLAMP-CUT-SAMPLED, T-LINT-ARC-EXIT-WINDOW-TRUNCATED, T-LONG-PROFILE-DECEL-ONSET). Previous: 2026-11-22 23:54 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE STARTED: criteria preregistered, stages A–D, and stage C's L numbers before stage A was read; the default stays legacy through the 11-23 nightly).
+**Last updated:** 2026-11-23 01:20 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 1, stage C's lane-change half: 14 of 14 cells pass C1–C4 on the criteria committed in `859bb1c`; stage A's miss stands, so the arm is still NOT promoted and the default stays legacy; the two ruler fixes for round 2 are drafted with their tests outside the tree, not applied; the "194906" premise in T-LINT-ARC-EXIT-WINDOW-TRUNCATED is corrected). Previous: 2026-11-23 00:27 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 1, stage A: 11 of 12 cells, A2 MISSED on asleep / hairpin_15 — NOT promoted on this round; the miss is a sampled lint field, and behind it an arm-independent overspeed at posted-limit step-downs; filed T-LINT-CLAMP-CUT-SAMPLED, T-LINT-ARC-EXIT-WINDOW-TRUNCATED, T-LONG-PROFILE-DECEL-ONSET).
 
 ---
 
@@ -426,11 +426,49 @@ WARN with the arm true where its control reads SKIP (not PASS) — an arc exit 0
 **Mechanism (not the arm: control and arm alike, both regimes).** The car arrives over the new posted limit at every step-down and Unity's
 backstop clamp removes the excess in one physics step → **T-LONG-PROFILE-DECEL-ONSET**. Not fixed inside this promotion.
 
-**Round 2 (after the 2026-11-23 nightly):** the two lint fixes land first, each with its test; then a new preregistration naming every change
-since this one (A2 reads the fixed checks, and ranks a control SKIP with PASS so the letter cannot be passed on a SKIP); then all 24 stage-A
-runs again. Round 1's recordings re-read under the fixed lint are diagnosis, never the verdict.
+**Round 1, stage C-L — read 2026-11-23 01:10 (28 runs 00:21–01:09, every one on its first attempt; recordings in the session scratchpad):
+14 of 14 cells pass C1–C4 — stage C's lane-change half is met on the criteria committed in `859bb1c`. The arm is still NOT promoted: stage A's
+miss stands, and C-ACC and stage B are not run.**
 
-*Not tested (as of round 1's stage A):* a golden registered with the arm true (stage D); stage B and stage C's ACC half; the I-79 sections' gates without the lead-in; a
+| | result | numbers |
+|---|---|---|
+| C1 spawn | 14 / 14 | first-second chassis impulse 0.00 N·s on every arm-true run, arm field 1 on every frame; every control 21.81 N·s (the same value in both regimes) |
+| C2 gate verdict | 14 / 14 | the arm's verdict equals its control's on every cell: 13 × PASS / PASS, asleep L3c WARN / WARN. No C2 escalation was needed |
+| C3 contracts | 14 / 14 | no lint FAIL on any of the 28; the only WARN is `signal_integrity_rate_limit_source` on asleep L3c, on BOTH arms (31 % of the approach frames control, 33 % arm — T-PERC-MULTILANE-CV-FALLBACK, the WARN the 11-22 certification carried) |
+| C4 regime | 28 / 28 | median dt 50.0 ms awake, 35.3–35.6 ms asleep |
+
+Reported, not criteria: overall 96.66–97.31 with the arm, 96.65–97.32 control (arm − control −0.13 … +0.22 per cell; Perception 71–77 is
+report-only on this track); lowest other layer 98.86; TTC min 20.13 s over the 28; 0 collisions, 0 e-stops. Every scenario makes the same
+changes in both arms and both regimes (L3: two successes + one justified abort; L3c: four successes). Launch to 1 m/s: 0.97–1.05 s with the
+arm true, 0.87–1.02 s control.
+
+*Cross-check against the 11-22 certification (the preregistered rule: reported, not charged to the arm):* awake L3c reads PASS on BOTH arms
+where the certification read WARN. That WARN is the lint's saturation fraction crossing its bar; in this batch it fired asleep and not awake,
+arm and control alike. Cause not determined — the rebuilt player, or run-to-run spread on a thresholded fraction (n = 1 per cell).
+
+**Round 2 (after the 2026-11-23 nightly):** the two lint fixes land first, each with its test; then a new preregistration naming every change
+since this one; then all 24 stage-A runs again. Round 1's recordings re-read under the fixed lint are diagnosis, never the verdict.
+
+- *Drafted 2026-11-23 01:00, outside the tree — nothing is applied before the nightly:* (1) `throttle_band` reads a posted-limit step-down
+  from the recorded STATES — the speed on the last frame under the old limit minus the new limit — and WARNs above 0.35 m/s (`brakeDecelMax`
+  5.0 m/s² × the 0.070 s long frame: all the brake can remove between two recorded frames); the busy-clamp WARN reads the cut away from a
+  step. (2) `arc_exit_state_errors` lists an exit whose 3 s window is cut by the run's end as `truncated`, not judged. Seven new tests: six
+  fail on today's code, the seventh pins the unchanged full-window `memory` reading; the four touched suites pass with the fixes (158 tests).
+- *What the drafted rulers read on round 1's 52 recordings (DIAGNOSIS):* no cell where the arm reads worse than its control — 0 / 12 on
+  stage A, 0 / 14 on C-L (no L reading changes at all). `throttle_band` becomes WARN on BOTH arms, both regimes, of hairpin_15 (arrival
+  +0.85 … +1.85 m/s over the new limit, 12 of 12 step-downs), hill_highway (+0.53 … +0.63, 12 of 12) and mixed_radius (+0.66 … +0.95, 4 of
+  8): T-LONG-PROFILE-DECEL-ONSET made visible. The sampled cut field recorded 4 of those 28 arrivals. hairpin's `lmpc_heading_source` reads
+  SKIP on all four runs — Stanley owns its arcs, so there is no LMPC arc frame to judge — with the 59.2 s exit (0.73–0.75 s of window) listed.
+- *What round 2's preregistration adds, and why:* (a) A2 reads the fixed checks and ranks a control SKIP with PASS, so the letter cannot be
+  passed on a SKIP; (b) an arrival excess in (0, 0.35] m/s is below a per-frame record's resolution and is not judged — the writer-side fix
+  (latch the largest cut between two state reports, C#) goes with the next player rebuild; (c) a VARIANCE rule: a check verdict that differs
+  between the arm and its control in a cell is resolved by 3 runs per arm in that cell and regime, on the median verdict (PASS / SKIP < WARN
+  < FAIL) — s_loop awake arrives +0.27 / +0.31 m/s against the 0.35 bar (asleep −0.09 / −0.21) and the same quantity read 0.66 and 0.95 on
+  two mixed_radius runs, so one pair of thresholded verdicts cannot tell an arm effect from a value on the bar; (d) whether C-L's round-1
+  result is carried (a split verdict) or re-run.
+
+*Not tested (as of round 1's stage A and C-L):* a golden registered with the arm true (stage D); stage B and stage C's ACC half; more than one run
+per L cell (n = 1 — no C2 escalation was triggered); a change on a corner, dense or oncoming traffic (not in the L set by design); the I-79 sections' gates without the lead-in; a
 spawn at speed (O3's "rolling" clause — the ego is still zeroed at spawn); grades or vertical curves beyond the I-79 sections'; `allowPitchOnGrade`
 false; circle, oval and autobahn_30 with the arm true. km37_rolling starts at 0.200 m clearance with the arm true where the other starts read
 0.27–0.30 m — not explained. *Withdrawal:* revert the three `.cs` files with a new commit and rebuild (`./build_unity_player.sh`).
@@ -471,8 +509,11 @@ window reads 0.75–0.83° on the same runs. Whether the late exit is counted at
 awake control read SKIP, the awake arm-true run WARN, both asleep runs WARN.
 
 - Fix: an exit whose window is cut by the run's end is `truncated` — listed, not judged. Test in the same commit.
-- To check with the fix: T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT's residual hairpin WARN ("194906 reads 1.57°") — if that is the run-end exit
-  too, the full-window residual is under its own bar and that task's status changes. Not checked yet.
+- Checked 2026-11-23 — this replaces a bullet filed in `a0503ba` whose premise was wrong: `recording_20261111_194906.h5`'s exit is at
+  27.4 s, a full 3 s window, on the LEGACY slip filter. It is the check's calibration case
+  (`tests/test_philviz_heading_slip_memory_consumers.py`), not a run-end truncation and not a residual on today's config, so this fix does
+  not bear on T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT.
+- Drafted with four tests (see the promotion's Round 2 notes); lands after the 2026-11-23 nightly.
 
 ### T-LONG-PROFILE-DECEL-ONSET — OPEN 2026-11-23 (longitudinal; arm-independent, found behind the lint above): the car arrives 0.5–1.8 m/s over every posted-limit step-down and the plant's backstop clamp takes the rest
 

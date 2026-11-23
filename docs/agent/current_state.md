@@ -1,6 +1,37 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-22 23:45 (O3's C# half: the spawn defect is EVERY start — the chassis box begins 0.50 m inside the road — fixed behind an arm, `003cc59`, default legacy, NOT promoted; 0.00 N·s on 18 starts with the arm true, asleep 8 s probes only. O0: the score floors now read a production drive and enforce all eight layers, raised to 94.5 / 94.6 (`4fe85cb`); the steering-sign test reads the recording's sign contracts (`b21d6a0`); the at-car pair lint no longer WARNs on a lane held to millimetres (`81e8536`); local main is not pushed). Previous: 2026-11-22 22:40 (L set certified in BOTH cadence regimes on the promoted config: asleep 6 PASS + L3c WARN, awake 6 PASS + L3c WARN after a lint correction — L3d's `lmpc_heading_lead` WARN was a lane-change settle read as a pre-steer conflict (`bba3ec7`); L3c's WARN is the middle lane's perception reference, now split by target lane in the lint (`c715b24`); local main is not pushed).
+**Last updated:** 2026-11-23 01:20 (the spawn arm's promotion, round 1: stage A 11 of 12 cells — A2 missed on asleep / hairpin_15, so the arm is NOT promoted and the default stays legacy; stage C's lane-change half 14 of 14; the miss is a lint field sampled once per frame, and behind it an arm-independent overspeed at posted-limit step-downs (T-LONG-PROFILE-DECEL-ONSET); the two ruler fixes are drafted with tests outside the tree for round 2, after the 11-23 nightly; local main is not pushed). Previous: 2026-11-22 23:45 (O3's C# half: the spawn defect is EVERY start — the chassis box begins 0.50 m inside the road — fixed behind an arm, `003cc59`, default legacy, NOT promoted; 0.00 N·s on 18 starts with the arm true, asleep 8 s probes only. O0: the score floors now read a production drive and enforce all eight layers, raised to 94.5 / 94.6 (`4fe85cb`); the steering-sign test reads the recording's sign contracts (`b21d6a0`); the at-car pair lint no longer WARNs on a lane held to millimetres (`81e8536`); local main is not pushed).
+
+## 2026-11-23 01:20 — Spawn-arm promotion, round 1: stage A 11 / 12 (NOT promoted), lane-change half 14 / 14; the rulers drafted (not pushed)
+
+**Verdict: `--spawn-at-ride-height` is NOT promoted on round 1. The launcher default stays legacy, and the 11-23 nightly runs the legacy start
+on the rebuilt player.** Criteria, tables, diagnosis and the three filed tasks: `tasks.md` T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE.
+
+- **Stage A** (six base tracks × awake / asleep, the arm + a same-batch control, 24 runs): 11 of 12 cells. The miss is A2 on asleep /
+  hairpin_15 — `throttle_band` WARN with the arm (recorded clamp cut 1.11 m/s against the 0.10 bar) where its control reads PASS (0.065). The
+  miss stands. A1 12 / 12 (0.00 N·s with the arm; controls 5.93 / 29.39 / 50.76), A3 12 / 12 (overall 99.31–99.96, lowest layer 97.05, 0
+  e-stops), A4 12 / 12 (overall arm − control within ± 0.09; worst layer delta −0.40), A5 24 / 24 (50.0 ms awake, 35.1–35.5 ms asleep).
+- **Stage C, lane-change half** (L2, L3, L3b, L3c, L3d, L4, L5 × awake / asleep, the arm + a control, 28 runs): 14 of 14 cells on the
+  criteria committed before the runs (`859bb1c`). The gate tool's verdict with the arm equals its control's on every cell (13 PASS, asleep
+  L3c WARN on both arms — the perception-reference lint WARN the 11-22 certification carried); 0.00 N·s with the arm against 21.81 on every
+  control; no lint FAIL on any of the 28.
+- **Not run:** stage C's ACC half and stage B (the four I-79 sections). Their numbers are preregistered after the nightly.
+
+**Measurement (diagnosis — it does not change the verdict).** `vehicle/speed_clamp_cut_mps` is ONE physics step's cut sampled once per
+recorded frame, so whether a run records the clamp at a posted-limit step-down is a sampling-phase lottery: read from the recorded states
+instead, 28 arrivals on the 24 stage-A runs are more than 0.35 m/s over the new limit and the field recorded 4 of them
+(T-LINT-CLAMP-CUT-SAMPLED). A second check of the same class judges an arc exit 0.8 s before the run's end against a bar calibrated on 3 s
+windows (T-LINT-ARC-EXIT-WINDOW-TRUNCATED). Both fixes are drafted with seven tests in the session scratchpad and applied to nothing; under
+them no cell of round 1 reads the arm worse than its control (0 / 12 stage A, 0 / 14 C-L) — a diagnosis, never the verdict.
+
+**Mechanism (arm-independent: arm and control alike, both regimes).** The car arrives over the new posted limit at every step-down on
+hairpin_15 (+0.85 … +1.85 m/s), hill_highway (+0.53 … +0.63) and half of mixed_radius's (+0.66 … +0.95), and Unity's backstop clamp deletes
+the excess in one physics step — a velocity step no comfort metric sees (T-LONG-PROFILE-DECEL-ONSET, open; not fixed inside the promotion).
+
+**Next:** read the four 11-23 jobs (O0 night 2 — the first live run of the run guards); then round 2: the two lint fixes with their tests, a
+NEW preregistration (A2 on the fixed checks, a control SKIP ranked with PASS, a 3-run median rule for a verdict that differs inside a cell —
+s_loop awake arrives +0.27 / +0.31 m/s against the 0.35 bar), stage A again, then C-ACC and stage B. No code, lint or test has changed since
+`983a5db`.
 
 ## 2026-11-22 23:45 — The spawn defect is every start, fixed behind an arm; the score floors are live on all eight layers (not pushed)
 
