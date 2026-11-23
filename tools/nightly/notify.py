@@ -111,6 +111,7 @@ def main() -> int:
         s.login(user, pw)
         s.send_message(msg)
 
+    print(f'notify.py: sent "{args.subject}" ({"html report" if html else "plain text"})')
     return 0
 
 

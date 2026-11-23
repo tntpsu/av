@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-23 14:12 (T-O3-CORRIDOR-FIRST-METRE RESULT: every preregistered criterion met — stage A 24 of 24 (16 new + 8 carried, the four I-79 sections from their own first metre, both regimes), stage N 6 of 6 (km37 with no lead-in in the file); lint 0 WARN / 0 FAIL on all 22 new runs; four observations filed OPEN from the report-only read: T-LINT-MAP-ODOMETER-KSTEP-GRID, T-LONG-LAUNCH-OVERSHOOT, T-SCORE-CORRIDOR-CURVE-LABELS, T-CADENCE-PATTERN-NOT-RECORDED). Previous: 2026-11-23 11:30 (T-O3-CORRIDOR-FIRST-METRE PREREGISTERED: O3 clause 3 at O1's n — two more moved-start runs per cell on the four I-79 sections (16 runs, round 3's eight carried as run 1) plus six runs on km37 regenerated with NO lead-in in the file (`tracks/corridors/i79_nb_km37_rolling_noleadin.yml`); criteria = O1's set + round 3's B set, gated per run; no verdict run made yet)
+**Last updated:** 2026-11-23 14:18 (T-NIGHTLY-ACC-SUMMARY-HANDCOUNT DONE: the mailer logs one line when a mail is sent; the count half was `b2903ea`). Previous: 2026-11-23 14:12 (T-O3-CORRIDOR-FIRST-METRE RESULT: every preregistered criterion met — stage A 24 of 24 (16 new + 8 carried, the four I-79 sections from their own first metre, both regimes), stage N 6 of 6 (km37 with no lead-in in the file); lint 0 WARN / 0 FAIL on all 22 new runs; four observations filed OPEN from the report-only read: T-LINT-MAP-ODOMETER-KSTEP-GRID, T-LONG-LAUNCH-OVERSHOOT, T-SCORE-CORRIDOR-CURVE-LABELS, T-CADENCE-PATTERN-NOT-RECORDED)
 
 ---
 
@@ -1175,7 +1175,7 @@ every November day that has one; ≥ 0.8 on 2 recordings of the pool (11-07 14:4
   then the pool's lateral Control / oscillation numbers against it.
 - Not a finding against any gate that passed: each gated the median it preregistered.
 
-### T-NIGHTLY-ACC-SUMMARY-HANDCOUNT — OPEN 2026-11-23 (nightly; O0; found reading night 2): the acc-sweep agent's own summary line is counted by hand
+### T-NIGHTLY-ACC-SUMMARY-HANDCOUNT — DONE 2026-11-23 14:18, `b2903ea` + the mailer's sent line (nightly; O0; found reading night 2): the acc-sweep agent's own summary line is counted by hand
 
 The 11-23 heartbeat holds 19 `verdict=PASS` and 2 `verdict=WARN` (H8, L3c) for 21 scenarios; the agent's "informational" last line in
 `acc_sweep_status.txt` and in the report reads `pass=18 … warn=3`. The MAIL is right: the wrapper's `compose_subject`
@@ -1184,6 +1184,12 @@ two counts, and the wrong one is the one a reader sees first.
 
 - Fix: PROMPT Step 4 either prints the wrapper's count (the same awk over the heartbeat) or drops the line. One count, one writer.
 - Same read: a mail that WENT leaves no line in the job log (`notify.py` logs only a failure), so "the mail was sent" is inferred. Add one.
+
+**DONE 2026-11-23 14:18.** (1) `b2903ea`: the mail's tiles count the table rows the renderer already parses; the report's own line is the fallback and a
+line that disagrees with the table is printed as a note; the prompt's report contract says what the line counts. (2) `notify.py` prints one line
+after a send — `notify.py: sent "<subject>" (html report | plain text)` — which the wrappers append to the job log; it names the subject, never
+an address (`tests/test_nightly_report_render.py::TestStaleReport::test_a_sent_mail_leaves_one_line_in_the_job_log`, which fails with the line
+removed). Not tested: a live mail — the first is the 2026-11-24 02:00 nightly; read its four job logs for the line.
 
 ### T-PICKER-CLI-ARM — OPEN 2026-11-23 (tooling; O0): a per-launch CLI arm is invisible to every freshest-per-track picker
 

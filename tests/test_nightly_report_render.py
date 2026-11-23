@@ -271,3 +271,40 @@ class TestStaleReport:
             monkeypatch.setattr(sys, "stdin", open("/dev/null"))
             assert notify.main() == 0                                               # --preview returns before any credential is read
             assert seen[-1] == expected
+
+    def test_a_sent_mail_leaves_one_line_in_the_job_log(self, monkeypatch, capsys):
+        from tools.nightly import notify
+        sent = []
+
+        class FakeSMTP:
+            def __init__(self, host, port):
+                pass
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def starttls(self):
+                pass
+
+            def login(self, user, pw):
+                pass
+
+            def send_message(self, msg):
+                sent.append(msg)
+
+        monkeypatch.setattr(notify, "load_dotenv", lambda path: None)             # never the real credentials file
+        monkeypatch.setattr(notify.smtplib, "SMTP", FakeSMTP)
+        for key, value in (("SMTP_HOST", "smtp.example.invalid"), ("SMTP_PORT", "587"), ("SMTP_USER", "from@example.invalid"),
+                           ("SMTP_PASS", "x"), ("EMAIL_TO", "to@example.invalid")):
+            monkeypatch.setenv(key, value)
+        monkeypatch.delenv("INSIGHTS_EMAIL", raising=False)
+        monkeypatch.setattr(notify, "_render_report", lambda *a, **k: ("t", "<p>h</p>"))
+        monkeypatch.setattr(sys, "argv", ["notify.py", "[AV acc-sweep] gate=PASS", "--job", "acc-sweep"])
+        monkeypatch.setattr(sys, "stdin", open("/dev/null"))
+        assert notify.main() == 0
+        out = capsys.readouterr().out
+        assert len(sent) == 1 and out.count("notify.py: sent") == 1 and "gate=PASS" in out
+        assert "example.invalid" not in out                                       # the line names the subject, never an address
