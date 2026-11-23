@@ -112,39 +112,56 @@ REAL_BREAKS=<integer>
 FLAKY=<integer>
 ```
 
-## Step 6 — Deliver: branch + PR (only if there are real fixes)
+## Step 6 — Deliver: branch + PR (only if there are real fixes AND tests/ was clean)
 
-**Decision tree:** if Step 4 applied at least one safe fix to a tracked file,
-push a branch and open a PR. If Step 4 applied zero fixes (everything was
-REAL_BREAK / FLAKY / PASS), there is nothing to push — `git push` of an
-empty branch followed by `gh pr create` fails with `no commits between base
-and head`, which previously hung the agent. Skip the branch entirely in
-that case and exit cleanly.
+**Decision tree:** push a branch and open a PR only when BOTH hold: Step 4
+applied at least one safe fix to a tracked file (`FIXES` > 0), and `tests/`
+had no uncommitted change when this run started. Otherwise nothing of yours
+is pushed — exit cleanly with `delivery=local_only`:
+
+- `FIXES=0` (everything was REAL_BREAK / FLAKY / PASS): `git push` of an
+  empty branch followed by `gh pr create` fails with `no commits between base
+  and head`, which previously hung the agent.
+- `tests/` already dirty: that is the human's uncommitted work. The wrapper
+  lists it in `/tmp/nightly_dirty_before_$DATE.txt` before you start, and the
+  `git add tests/` below cannot tell it from your fix — it would commit and
+  PUSH that work as "nightly: N fixes". On 2026-11-22 `tests/` carried 14 such
+  files, among them the two a STALE_BASELINE fix edits. Your fix stays in the
+  working tree; name the files you edited in the report. No snapshot file (a
+  run outside the wrapper) counts as dirty.
+
+Run the script as written — do not stage anything by hand first.
 
 ```bash
 echo "step6_delivery $(date -Iseconds)" >> "$HEARTBEAT"
+DIRTY_BEFORE="/tmp/nightly_dirty_before_$DATE.txt"
 
-# Stage candidate fixes first, then check whether anything is actually staged.
-git add tests/
-
-if git diff --cached --quiet; then
-  # Nothing to commit — nothing to push.
+if [ "${FIXES:-0}" -eq 0 ] || [ ! -e "$DIRTY_BEFORE" ] || [ -s "$DIRTY_BEFORE" ]; then
+  # Nothing of yours to push, or tests/ was not clean when the run started.
   echo "step6_done delivery=local_only $(date -Iseconds)" >> "$HEARTBEAT"
   DELIVERY=local_only
 else
-  DATE_TAG=$(date +%Y%m%d)
-  BRANCH="nightly/$DATE_TAG"
-  git checkout -b "$BRANCH"
-  git commit -m "nightly: $FIXES fixes, $REAL_BREAKS real breaks"
-  if git push -u origin "$BRANCH" \
-     && gh pr create --title "Nightly $DATE: $FIXES fixes, $REAL_BREAKS real breaks" \
-                     --body "$(cat data/reports/nightly_test_report.txt)" \
-                     --label nightly; then
-    DELIVERY=git_pr
-    echo "step6_done delivery=git_pr $(date -Iseconds)" >> "$HEARTBEAT"
+  # tests/ was clean at the start, so everything uncommitted under it now is this run's.
+  git add tests/
+  if git diff --cached --quiet -- tests/; then
+    echo "step6_done delivery=local_only $(date -Iseconds)" >> "$HEARTBEAT"
+    DELIVERY=local_only
   else
-    DELIVERY=push_failed
-    echo "step6_done delivery=push_failed $(date -Iseconds)" >> "$HEARTBEAT"
+    DATE_TAG=$(date +%Y%m%d)
+    BRANCH="nightly/$DATE_TAG"
+    git checkout -b "$BRANCH"
+    # The pathspec keeps anything the human staged outside tests/ out of the commit.
+    git commit -m "nightly: $FIXES fixes, $REAL_BREAKS real breaks" -- tests/
+    if git push -u origin "$BRANCH" \
+       && gh pr create --title "Nightly $DATE: $FIXES fixes, $REAL_BREAKS real breaks" \
+                       --body "$(cat data/reports/nightly_test_report.txt)" \
+                       --label nightly; then
+      DELIVERY=git_pr
+      echo "step6_done delivery=git_pr $(date -Iseconds)" >> "$HEARTBEAT"
+    else
+      DELIVERY=push_failed
+      echo "step6_done delivery=push_failed $(date -Iseconds)" >> "$HEARTBEAT"
+    fi
   fi
 fi
 ```

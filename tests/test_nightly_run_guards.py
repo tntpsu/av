@@ -10,6 +10,8 @@ and the badge both read the PREVIOUS night's report. These tests pin the three t
                      never after a late wake, never twice; one nightly job inside run_job at a time (exit 6).
   * subject        — each wrapper's real compose function, extracted from the script and run on fixture heartbeats:
                      a gate is quoted only from a report THIS run wrote.
+  * delivery       — the nightly PROMPT's Step 6 block, extracted and run in a throwaway repo under bash and zsh: it branches
+                     and commits only when tests/ was clean before the agent started (the wrapper's snapshot), and only tests/.
 
 No claude, no network, no real sleep. Run: pytest tests/test_nightly_run_guards.py -v
 """
@@ -17,6 +19,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import uuid
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -526,3 +529,116 @@ def test_every_wrapper_runs_through_the_guards(job: str) -> None:
 def test_scripts_parse(script: Path) -> None:
     r = subprocess.run(["/bin/bash", "-n", str(script)], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+# ── the nightly's delivery step publishes only its own fixes ─────────────────────────────────────────────────────────
+
+PROMPT = NIGHTLY / "PROMPT.md"
+SNAPSHOT = "/tmp/nightly_dirty_before_$DATE.txt"       # the wrapper writes it (/tmp, like the suite logs); Step 6 reads it
+
+
+def _step6_block() -> str:
+    step6 = PROMPT.read_text().split("## Step 6", 1)[1]
+    return step6.split("```bash\n", 1)[1].split("```", 1)[0]
+
+
+def _wrapper_snapshot_command() -> str:
+    lines = [ln.strip() for ln in WRAPPERS["nightly"].read_text().splitlines() if ln.strip().startswith("git status")]
+    assert len(lines) == 1 and lines[0].endswith(f'> "{SNAPSHOT}"'), lines
+    return lines[0]
+
+
+class DeliveryRepo:
+    """The av tree at Step 6, in miniature: two committed files under tests/, one outside, no remote, a `gh` that only records."""
+
+    def __init__(self, tmp: Path) -> None:
+        self.root, self.bin, self.gh_calls = tmp / "repo", tmp / "bin", tmp / "gh_calls"
+        self.heartbeat = tmp / "nightly_status.txt"
+        self.date = f"test-{uuid.uuid4().hex}"                                       # a private snapshot path per test (xdist)
+        self.snapshot = Path(SNAPSHOT.replace("$DATE", self.date))
+        (self.root / "tests").mkdir(parents=True)
+        (self.root / "data" / "reports").mkdir(parents=True)
+        self.bin.mkdir()
+        (self.bin / "gh").write_text(f'#!/bin/sh\necho "$@" >> "{self.gh_calls}"\n')
+        (self.bin / "gh").chmod(0o755)
+        self.env = {**os.environ, "PATH": f"{self.bin}:{os.environ['PATH']}", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
+                    "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
+                    "GIT_COMMITTER_EMAIL": "t@example.invalid", "HEARTBEAT": str(self.heartbeat), "DATE": self.date, "REAL_BREAKS": "0"}
+        for name in ("tests/conftest.py", "tests/baselines.json", "planner.py"):
+            (self.root / name).write_text("committed\n")
+        (self.root / "data" / "reports" / "nightly_test_report.txt").write_text("report\n")
+        self.git("init", "-q", "-b", "main")
+        self.git("add", "tests", "planner.py")
+        self.git("commit", "-q", "-m", "base")
+
+    def git(self, *args: str) -> str:
+        r = subprocess.run(["git", *args], cwd=self.root, env=self.env, capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        return r.stdout.strip()
+
+    def edit(self, name: str) -> None:
+        (self.root / name).write_text("edited\n")
+
+    def wrapper_snapshot(self) -> None:
+        r = subprocess.run(["/bin/bash", "-c", _wrapper_snapshot_command()], cwd=self.root, env=self.env, capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+
+    def step6(self, shell: str, fixes: int) -> str:
+        script = _step6_block() + '\nprintf "@@DELIVERY=%s\\n" "$DELIVERY"\n'
+        r = subprocess.run([shell, "-c", script], cwd=self.root, env={**self.env, "FIXES": str(fixes)}, capture_output=True, text=True)
+        return r.stdout.rsplit("@@DELIVERY=", 1)[1].strip()
+
+    def nothing_was_published(self) -> bool:
+        return (self.git("branch", "--show-current") == "main" and self.git("branch", "--list", "nightly/*") == ""
+                and self.git("diff", "--cached", "--name-only") == "" and not self.gh_calls.exists())
+
+
+@pytest.fixture
+def repo(tmp_path: Path):
+    r = DeliveryRepo(tmp_path)
+    yield r
+    r.snapshot.unlink(missing_ok=True)
+
+
+SHELLS = pytest.mark.parametrize("shell", ["/bin/bash", "/bin/zsh"])      # the wrapper is bash; the agent's Bash tool is zsh
+
+
+@SHELLS
+def test_delivery_never_stages_work_that_was_uncommitted_before_the_agent(repo: DeliveryRepo, shell: str) -> None:
+    """2026-11-22: tests/ carried 14 uncommitted files, among them the two a STALE_BASELINE fix edits."""
+    repo.edit("tests/conftest.py")                    # the human's
+    (repo.root / "tests" / "test_new.py").write_text("untracked\n")
+    repo.wrapper_snapshot()
+    repo.edit("tests/baselines.json")                 # the agent's Step-4 fix
+    assert repo.step6(shell, fixes=1) == "local_only"
+    assert repo.nothing_was_published()
+    assert "step6_done delivery=local_only" in repo.heartbeat.read_text()
+
+
+@SHELLS
+def test_delivery_without_a_fix_or_without_the_snapshot_publishes_nothing(repo: DeliveryRepo, shell: str) -> None:
+    repo.wrapper_snapshot()                           # clean
+    repo.edit("tests/conftest.py")
+    assert repo.step6(shell, fixes=0) == "local_only" and repo.nothing_was_published()
+    repo.snapshot.unlink()                            # a run outside the wrapper: no snapshot counts as dirty
+    assert repo.step6(shell, fixes=1) == "local_only" and repo.nothing_was_published()
+
+
+@SHELLS
+def test_delivery_from_a_clean_tests_dir_commits_only_tests(repo: DeliveryRepo, shell: str) -> None:
+    repo.wrapper_snapshot()                           # clean
+    repo.edit("planner.py")
+    repo.git("add", "planner.py")                     # staged by the human, outside tests/
+    repo.edit("tests/baselines.json")                 # the agent's Step-4 fix
+    assert repo.step6(shell, fixes=1) == "push_failed"                     # no remote here: the push fails, gh is never reached
+    assert repo.git("branch", "--show-current").startswith("nightly/")
+    assert repo.git("show", "--name-only", "--pretty=format:", "HEAD") == "tests/baselines.json"
+    assert repo.git("diff", "--cached", "--name-only") == "planner.py"     # still staged, not committed
+    assert not repo.gh_calls.exists()
+
+
+def test_the_wrapper_snapshots_tests_after_the_suite_and_before_the_agent() -> None:
+    text = WRAPPERS["nightly"].read_text()
+    main = text[text.index("REPORT_MTIME_BEFORE=$(report_mtime)"):]
+    assert main.index("tools/nightly/run_suite.sh") < main.index(_wrapper_snapshot_command()) < main.index("run_job_guarded")
+    assert f'DIRTY_BEFORE="{SNAPSHOT}"' in _step6_block()

@@ -196,6 +196,10 @@ run_job() {
     echo "step0_started $DATE $(date -Iseconds)" > "$HEARTBEAT"
     HEARTBEAT="$HEARTBEAT" tools/nightly/run_suite.sh /tmp
     cat "$SUITE_SUMMARY" 2>/dev/null || echo "run_suite.sh wrote no summary"
+    # What is already uncommitted under tests/ BEFORE the agent edits anything. PROMPT.md Step 6 branches, pushes and opens a PR only
+    # when this file exists and is empty: its `git add tests/` cannot tell the human's work from a fix (2026-11-22: 14 such files).
+    git status --porcelain -- tests/ > "/tmp/nightly_dirty_before_$DATE.txt"
+    echo "tests/ uncommitted before the agent: $(wc -l < "/tmp/nightly_dirty_before_$DATE.txt" | tr -d ' ') file(s)"
     echo
     run_job_guarded
     check_run_did_work
