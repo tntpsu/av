@@ -3429,6 +3429,9 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
                                 print(f"   LMPC heading state after tight-arc exits: " + "  ".join(f"t {_e['t0_s']:.1f}s {_e['error_deg']:.2f}°" for _e in _pgr['arc_exits'])
                                       + f"  [{_pgr.get('arc_exit_state_source')}]"
                                       + ('  ← SLIP-FILTER MEMORY (lint lmpc_heading_source; mpc_heading_slip_steady_model)' if _pgr.get('arc_exit_verdict') == 'memory' else ''))
+                            if _pgr.get('arc_exits_truncated'):
+                                print("   LMPC heading state after tight-arc exits — window cut by the run's end, not judged: "
+                                      + "  ".join(f"t {_e['t0_s']:.1f}s {_e['error_deg']:.2f}° over {_e['window_s']:.1f} s" for _e in _pgr['arc_exits_truncated']))
                             for _s in _pgr['stretches']:
                                 print(f"      {_s['t0_s']:5.1f}–{_s['t1_s']:5.1f} s κ {_s['kappa_map']:.4f} v {_s['speed_mps']:4.1f}: wheel {_s['wheel_deg']:.2f}° / δmax {_s['max_steer_deg']:.1f}° → L_eff {_s['implied_leff_m']:.2f}  "
                                       f"QP {_s['qp_output_mean']:+.4f} → sent {_s['camera_sent_mean']:+.4f} / if {_s['interframe_sent_mean']:+.4f} → Unity {_s['unity_input_mean']:+.4f}  "

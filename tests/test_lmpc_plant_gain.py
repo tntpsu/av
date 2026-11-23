@@ -215,3 +215,52 @@ class TestHeadingIsBodyNotCourse:
         assert r["heading_source"] == "body"
         if abs(s0["body_slip_deg"]) > pg.HEADING_SLIP_BAND_DEG:
             assert r["heading_verdict"] == "qp_heading_carries_body_slip" and fnd["severity"] == "WARN"
+
+
+def _write_arc_exits(path, *, exits_s, run_s=60.0, dt=0.05, state_off_deg=1.8, decay_s=1.0):
+    """A tight arc (κ 0.04) ending on a straight at each of `exits_s`; from the exit the LMPC's heading state sits `state_off_deg` off the
+    body heading and decays with `decay_s` — the transient every exit shows. Its 3 s mean is state_off·decay·(1 − e^(−3/decay))/3."""
+    n = int(round(run_s / dt)); t = np.arange(n) * dt
+    k = np.zeros(n); state = np.zeros(n)
+    for t0 in exits_s:
+        k[(t >= t0 - 5.0) & (t < t0)] = 0.04
+        after = t >= t0
+        state[after] = np.radians(state_off_deg) * np.exp(-(t[after] - t0) / decay_s)
+    with h5py.File(path, "w") as f:
+        f.create_dataset(pg.UNITY_TIME, data=10.0 + t)
+        f.create_dataset(pg.KAPPA_MAP_ABS, data=k.astype(np.float32))
+        f.create_dataset(pg.BODY_HEADING_DEG, data=np.zeros(n, dtype=np.float32))
+        f.create_dataset(pg.HEADING_STATE, data=state)
+        f.create_dataset(pg.REGIME, data=np.full(n, pg.LINEAR_MPC_CODE, dtype=np.int32))
+
+
+class TestArcExitWindowCutByTheRunEnd:
+    """T-LINT-ARC-EXIT-WINDOW-TRUNCATED (2026-11-23): hairpin_15's second arc exit is 0.8 s before the end of a 60 s run. The mean over
+    what the run left of the 3 s window (1.66–1.86°) was held against a bar set on full windows (the same runs' first exit: 0.75–0.83°),
+    and whether the exit was counted at all turned on a few frames — WARN on one arm, SKIP on its control."""
+
+    def _exits(self, tmp_path, **kw):
+        p = tmp_path / "exits.h5"; _write_arc_exits(p, **kw)
+        with h5py.File(p, "r") as f:
+            return pg.arc_exit_state_errors(f)
+
+    def test_a_window_cut_by_the_run_end_is_listed_not_judged(self, tmp_path):
+        r = self._exits(tmp_path, exits_s=(27.0, 59.2))
+        assert r["verdict"] == "ok" and len(r["exits"]) == 1
+        assert r["exits"][0]["t0_s"] == pytest.approx(27.0, abs=0.06) and r["exits"][0]["error_deg"] == pytest.approx(0.57, abs=0.03)
+        cut = r["truncated_exits"]
+        assert len(cut) == 1 and cut[0]["window_s"] == pytest.approx(0.75, abs=0.06) and cut[0]["error_deg"] > pg.ARC_EXIT_STATE_ERROR_WARN_DEG
+        assert r["max_error_deg"] == pytest.approx(r["exits"][0]["error_deg"])
+
+    def test_the_same_exit_is_judged_once_the_run_covers_its_window(self, tmp_path):
+        r = self._exits(tmp_path, exits_s=(27.0, 59.2), run_s=63.0)
+        assert r["verdict"] == "ok" and len(r["exits"]) == 2 and r["truncated_exits"] == []
+        assert all(e["error_deg"] < pg.ARC_EXIT_STATE_ERROR_WARN_DEG for e in r["exits"])
+
+    def test_a_filter_memory_is_still_named_on_a_full_window(self, tmp_path):
+        r = self._exits(tmp_path, exits_s=(27.0,), state_off_deg=2.8, decay_s=3.0)          # the legacy filter: a 3 s memory of the arc's slip
+        assert r["verdict"] == "memory" and r["exits"][0]["error_deg"] == pytest.approx(1.77, abs=0.05)
+
+    def test_a_run_whose_only_exit_is_cut_has_no_exit_to_judge(self, tmp_path):
+        r = self._exits(tmp_path, exits_s=(59.2,))
+        assert r["verdict"] == "no_lmpc_arc_exits" and r["exits"] == [] and len(r["truncated_exits"]) == 1

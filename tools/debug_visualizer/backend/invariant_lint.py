@@ -1865,7 +1865,8 @@ def check_lmpc_heading_source(f: h5py.File) -> Dict[str, Any]:
                         fields=fields + ["control/mpc_heading_state_rad"], motivated_by=ref)
     if not r.get("present") or r.get("heading_verdict") in (None, "no_arc_frames", "unmeasured"):
         return _finding(fid, title, "SKIP", "no LMPC arc frames with a measurable course (the body slip is an arc quantity)",
-                        value={"heading_verdict": r.get("heading_verdict"), "arc_exit_verdict": r.get("arc_exit_verdict")}, fields=fields, motivated_by=ref)
+                        value={"heading_verdict": r.get("heading_verdict"), "arc_exit_verdict": r.get("arc_exit_verdict"),
+                               "arc_exits_truncated": r.get("arc_exits_truncated", [])}, fields=fields, motivated_by=ref)
     value = {"heading_verdict": r["heading_verdict"], "heading_source": r["heading_source"],
              "qp_heading_minus_course_deg": round(r["qp_heading_minus_course_deg"], 3) if np.isfinite(r["qp_heading_minus_course_deg"]) else None,
              "body_slip_deg": round(r["body_slip_deg"], 3) if np.isfinite(r["body_slip_deg"]) else None,
@@ -1876,6 +1877,7 @@ def check_lmpc_heading_source(f: h5py.File) -> Dict[str, Any]:
     thr = f"|ψ_qp − (course − road)| ≤ {HEADING_SLIP_BAND_DEG}° on steady LMPC arcs; |state − body| ≤ 1.0° in the 3 s after a tight-arc exit the LMPC drives"
     value["arc_exit_verdict"] = r.get("arc_exit_verdict"); value["arc_exit_max_deg"] = r.get("arc_exit_max_deg")
     value["arc_exits"] = [{k_: (round(v_, 3) if isinstance(v_, float) else v_) for k_, v_ in e.items()} for e in r.get("arc_exits", [])]
+    value["arc_exits_truncated"] = [{k_: (round(v_, 3) if isinstance(v_, float) else v_) for k_, v_ in e.items()} for e in r.get("arc_exits_truncated", [])]
     if r["heading_verdict"] == "qp_heading_is_course":
         return _finding(fid, title, "PASS", f"ψ fed to the QP is within {r['qp_heading_minus_course_deg']:+.3f}° of the course on the arcs "
                         f"(body slip {r['body_slip_deg']:+.2f}°; source {r['heading_source']}; arc exits {r.get('arc_exit_verdict')})", value=value, threshold=thr, fields=fields, motivated_by=ref)

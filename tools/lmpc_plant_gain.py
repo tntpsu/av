@@ -129,7 +129,7 @@ def arc_exit_state_errors(f: h5py.File) -> Dict[str, Any]:
     3 s after a map-κ step-down > 0.01 that lands on a straight (κ < 0.005) — the ideal state there is the body heading (no slip). The state
     is `control/mpc_heading_state_rad` when recorded, else the implied −`control/mpc_e_heading` (the QP's sign). Legacy filter: hairpin 2.84°
     (a 3 s memory of the arc's +5° slip); the κ-scheduled steady model 0.44°."""
-    out = {"present": False, "exits": [], "max_error_deg": float("nan"), "verdict": "absent", "state_source": "none"}
+    out = {"present": False, "exits": [], "truncated_exits": [], "max_error_deg": float("nan"), "verdict": "absent", "state_source": "none"}
     if "vehicle/unity_time" not in f or KAPPA_MAP_ABS not in f or BODY_HEADING_DEG not in f:
         return out
     ut = np.asarray(f["vehicle/unity_time"][:], dtype=float); t = ut - ut[0]; n = len(t)
@@ -152,8 +152,15 @@ def arc_exit_state_errors(f: h5py.File) -> Dict[str, Any]:
         if regime is not None and not np.any(regime[m] == 1):
             continue                      # the LMPC never drove this exit — its heading state is not in the loop there
         err = np.degrees(np.abs(state[m] - body[m]))
-        out["exits"].append({"t0_s": float(t[i]), "frame_start": int(i), "frame_end": int(np.where(m)[0][-1]),
-                             "error_deg": float(np.mean(err)), "max_error_deg": float(np.max(err))})
+        rec = {"t0_s": float(t[i]), "frame_start": int(i), "frame_end": int(np.where(m)[0][-1]),
+               "error_deg": float(np.mean(err)), "max_error_deg": float(np.max(err))}
+        if t[-1] < t[i] + ARC_EXIT_WINDOW_S:
+            # The run ended inside the window: the mean of the transient's first part is not the 3 s mean the bar was set on — listed, not
+            # judged (T-LINT-ARC-EXIT-WINDOW-TRUNCATED, 2026-11-23: hairpin's 59.2 s exit of a 60 s run read 1.66–1.86° over 0.8 s where the
+            # same runs' full-window exit reads 0.75–0.83°, and whether it was counted at all turned on a few frames).
+            rec["window_s"] = float(t[-1] - t[i]); out["truncated_exits"].append(rec)
+            continue
+        out["exits"].append(rec)
     if out["exits"]:
         out["max_error_deg"] = float(max(e["error_deg"] for e in out["exits"]))
         out["verdict"] = "memory" if out["max_error_deg"] > ARC_EXIT_STATE_ERROR_WARN_DEG else "ok"
@@ -259,7 +266,7 @@ def arc_plant_gain(f: h5py.File) -> Dict[str, Any]:
             "gt_curvature_horizontal": (int(np.nanmax(f["vehicle/path_curvature_horizontal_projection"][:].astype(float))) if "vehicle/path_curvature_horizontal_projection" in f and len(f["vehicle/path_curvature_horizontal_projection"]) else 0),   # 2026-11-13: 1 = plan-view GT κ (rebuilt player); 0 = legacy 3-D formula
             "heading_lead_p95_deg": (float(np.degrees(np.nanpercentile(np.abs(f["control/mpc_heading_lead_term_rad"][:].astype(float)), 95))) if "control/mpc_heading_lead_term_rad" in f and np.isfinite(f["control/mpc_heading_lead_term_rad"][:].astype(float)).any() else float("nan")),   # 2026-11-13 PM
             "heading_lead_presteer_conflict_frames": _heading_lead_conflicts(f),   # 2026-11-13 evening (stage 1c): frames where the lead opposed the upcoming turn before a κ step
-            "arc_exit_verdict": exits["verdict"], "arc_exit_max_deg": exits["max_error_deg"], "arc_exits": exits["exits"], "arc_exit_state_source": exits["state_source"],
+            "arc_exit_verdict": exits["verdict"], "arc_exit_max_deg": exits["max_error_deg"], "arc_exits": exits["exits"], "arc_exits_truncated": exits["truncated_exits"], "arc_exit_state_source": exits["state_source"],
             "body_slip_deg": float(np.nanmedian([s_["body_slip_deg"] for s_ in out])) if out else float("nan"),
             "qp_heading_minus_course_deg": float(np.nanmedian([s_["qp_heading_minus_course_deg"] for s_ in out])) if out else float("nan"),
             "interface_ratio": float(np.nanmedian([s["interface_ratio"] for s in out])) if out else float("nan"),
