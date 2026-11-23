@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-23 10:53 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE stage D DONE: the ride-height start pose is the `start_av_stack.sh` default (kill-switch `--spawn-at-ride-height false`; the player's own default stays legacy), the six goldens and the baselines are re-registered on it from round 3's awake stage-S runs, CLAUDE.md carries the `2026-11-22 / 23` comparison boundary; a no-flag launch at 10:56 reads arm 1 and 0.00 N·s). Previous: 2026-11-23 10:33 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 3 RESULT: every preregistered criterion passes — stage B 8 of 8 (the four I-79 sections from their own first metre, both regimes: seeded from Unity's station, geometry stop, lint 0 WARN / 0 FAIL) and stage S 12 of 12 (six base tracks, both regimes, no escalation); stage D — the default, the goldens, the boundary row — follows in its own commit)
+**Last updated:** 2026-11-23 11:30 (T-O3-CORRIDOR-FIRST-METRE PREREGISTERED: O3 clause 3 at O1's n — two more moved-start runs per cell on the four I-79 sections (16 runs, round 3's eight carried as run 1) plus six runs on km37 regenerated with NO lead-in in the file (`tracks/corridors/i79_nb_km37_rolling_noleadin.yml`); criteria = O1's set + round 3's B set, gated per run; no verdict run made yet). Previous: 2026-11-23 10:53 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE stage D DONE: the ride-height start pose is the `start_av_stack.sh` default (kill-switch `--spawn-at-ride-height false`; the player's own default stays legacy), the six goldens and the baselines are re-registered on it from round 3's awake stage-S runs, CLAUDE.md carries the `2026-11-22 / 23` comparison boundary; a no-flag launch at 10:56 reads arm 1 and 0.00 N·s).
 
 ---
 
@@ -825,6 +825,74 @@ road heading (`vehicle/heading_delta_deg`; 0.03° on a straight start). Path geo
 — `GroundTruthReporter` start override (`GetOvalCenterPoint` / `GetOvalDirection` at t = 10 / L, then `LookRotation`), `CarController.Start`, and the
 order of the rigidbody pose write vs the first physics step. *Workaround installed:* `osm_corridor_to_track.py --lead-in-m 60` (default) writes a level
 straight before the real road. *Why it matters next:* T-CAP-ROLLING-START's C# half spawns the car mid-section, i.e. usually on an arc.
+
+### T-O3-CORRIDOR-FIRST-METRE — PREREGISTERED 2026-11-23 11:30 (O3 clauses 3 and 1): the I-79 sections at O1's n from their own first metre, and one section whose FILE has no lead-in
+
+O3's third clause — "the corridor sections pass O1 without the 60 m lead-in" — has ONE reading: stage B of the spawn arm's round 3 (above), 8 of 8
+at one run per cell, where O1 asked three. This gate brings it to O1's n and adds the clause's literal form: a section file with no lead-in at all.
+
+**PREREGISTERED 2026-11-23 11:30 (this commit; its own time is the evidence), before any verdict run.** The system under test is this commit: the config,
+controllers and player of round 3. Since round 3's stage-B runs (`a42e7ce`) the diff outside docs / data / tests / CLAUDE.md touches only
+`start_av_stack.sh` (the arm's default — every run here passes the arm explicitly), the two nightly PROMPTs and `tools/nightly/report_render.py`.
+The reader, the judge, the runner and both plans were written before the runs (sha256 prefixes `60533cf13200`, `4ab49c9206d1`, `308f280a001e`,
+`eea71fc65832`, `f2360b605906`). Recordings go to the scratchpad.
+
+- **Stage A — the moved start at O1's n.** The four sections, AWAKE and ASLEEP, launched with `--start-distance 62` (2 m past the lead-in: the
+  section's own first metre), 430 s, camera stride 22, the arm passed TRUE: **16 new runs (r2, r3 of each cell).**
+  - **Run 1 of each cell is CARRIED: round 3's stage-B run** (`recording_20261123_092731 / 093403 / 094034 / 094706` asleep,
+    `_100035 / 100702 / 101330 / 101958` awake). *Why carried, not re-run:* exactly one moved-start run per cell exists on the fixed seed rule
+    — nothing is selected — and it executed the code today's runs execute (the diff above). *Disclosed:* the eight were re-read with THIS
+    criteria set before this commit and read 8 of 8, including the criteria they were not judged on in round 3 (O1a, the two extra O1d lints,
+    O1e, T). They are shown in the table as carried; the verdict is on the new runs.
+- **Stage N — the file itself has no lead-in.** `tracks/corridors/i79_nb_km37_rolling_noleadin.yml` (this commit; sha256 `edeaf7cbb288…`,
+  48 segments, 4,500 m in plan view): km 37.3–41.8 regenerated with `--lead-in-m 0`. Launched with NO `--start-distance` — the file's own
+  start (10.0 m) is on the R1591 left arc at −3.74 %. AWAKE and ASLEEP × 3 = **6 runs**, 430 s, stride 22, the arm TRUE.
+  - *The file:* regenerating with `--lead-in-m 60` reproduces the committed section except its generated-on date, and the elevation cache is
+    byte-identical before and after; the no-lead-in file differs from the committed one by the name / header lines, the segment count
+    (49 → 48) and the removed `straight 60.0 m, grade 0` — nothing else.
+  - *Why km37:* the one section whose first segment is an arc AND a grade (clause 1's words), and one of the two with a sustained climb and a
+    sustained descent.
+  - *Why the file is committed under `tracks/corridors/`:* the lints find a recording's geometry by track id under `tracks/`
+    (`gt_station_replay.track_yaml_for`); launched from a scratch path, `track_end_reach` reads "no track YAML" and `map_odometer_vs_gt`
+    cannot PASS — the gate would miss on the ruler. It is an ADDITIONAL test section (registry row added). The four O1 sections keep their
+    lead-in; whether they lose it is the user's decision.
+  - *Probe (non-verdict, 45 s awake, `recording_20261123_112457`, before this commit):* the launch path works — spawn impulse 0.00 N·s on
+    the grade, track resolved (4,501.5 m in 3-D), lint 27 PASS / 13 SKIP / 0 WARN / 0 FAIL with the four O1 lints PASS. It changed one
+    criterion's WORDING before the fact: on a file-default start the seed provenance reads `track_yaml` (the declared start kept because
+    Unity's first station agrees with it), not `gt_station` — B5 below says so per stage.
+- **Criteria — GATED on every new run, both stages** (O1's set as written 2026-11-21 16:04, plus round 3's B set):
+  - **T identity:** the recording's track id is the section's (stage N: `…_noleadin`, and the first frame's road grade ≤ −3 %).
+  - **O1a** every layer ≥ 95. **O1b** 0 e-stops. **O1c** 0 lint FAIL. **O1d** `grade_speed_hold`, `standstill_rollback`,
+    `lookahead_row_vs_camera_model`, `map_odometer_vs_gt` PASS — neither SKIP nor WARN.
+  - **O1e** median speed 12.00 ± 0.15 m/s on every SUSTAINED side, and at least one sustained side per run. Fixed here: frames with
+    |grade| > 2 %, v > 3 m/s, after the first 10 s of Unity time; a side is sustained with ≥ 100 such frames (the `grade_speed_hold` lint's
+    own floor). km3 and km180 have 0 climb frames — their descent is the sustained side.
+  - **B1 spawn:** lint `spawn_chassis_impulse` PASS, the arm 1 on every frame, impulse ≤ 150 N·s.
+  - **B2 planned end:** Unity's path length − the stack's last station ≤ 15 m, 0 e-stops, lint `track_end_reach` PASS, run end
+    `track_end_open_path`.
+  - **B4 regime:** median dt 47–53 ms awake, 30–43 ms asleep — read from the recording.
+  - **B5 seed:** mode `gt_station_first_frame` and lint `map_odometer_vs_gt` PASS; stage A source `gt_station`; stage N source `track_yaml`
+    with the seed within 0.5 m (half a path sample, the rule's own tolerance) of Unity's plan-view first station.
+- **O1's "any new defect filed and fixed", kept:** a defect a gate run exposes is filed, and the reading is not reported clean while one is
+  open. Every lint WARN is read and named (round 3's eight runs read 0 WARN).
+- **Report only (not gates):** lint WARNs; stage N against stage A on km37 (the same road, starts 8 m apart); run-to-run spread per cell;
+  the launch transient on the grade — named NOW because it is already known: after a launch on the −3.7 % descent the speed overshoots
+  (12.08–12.47 m/s at 9 s) and then sits up to 0.29 m/s under target for ≈ 12 s, the same in the probe and in round 3's km37 runs to
+  0.03 m/s. It is inside every gate (O1e's median is over the whole run) and is not a finding OF this gate.
+- **No escalation.** Three runs per cell, every run passes (O1 had no escalation either). A launch that leaves no recording or a stub
+  (< 512 kB) is retried once by the runner — a launch failure is not a verdict; a second one is a missing run and a miss. An asleep cell
+  deferred because the user is at the machine is run later the same day, not dropped.
+- **Verdict rule:** the reading is "clause 3 at O1's n, clean" only if all 16 + 6 new runs pass every gated criterion (the 8 carried shown
+  beside them). Any miss stands: "not met", the criterion and the amount, the defect filed, a new round with its own preregistration.
+  Whether clauses 1 and 3 are MET is the user's call; this reports the reading.
+- *Predictions, written before the runs (not criteria):* stage A inside round 3's ranges — overall 99.94–99.98, lowest layer Trajectory
+  ≥ 99.7, the stop 9–12 m short at ≈ 378 s, medians 11.97–12.00 m/s, impulse 0.00 N·s, 0 WARN. Stage N within 0.05 overall of stage A's
+  km37, stopping ≈ 10 m short of 4,501.5 m at ≈ 377 s.
+- **NOT tested by this gate:** the other three sections with no lead-in in the FILE (stage A covers their first metre, not their file); a
+  start at speed (clause 2); a start anywhere but a section's first metre; traffic; the GT launcher (`start_ground_truth.sh` does not pass
+  the arm); more than 3 runs per cell.
+- **Order:** asleep batch (11 runs ≈ 76 min: N r1, then N + the four A cells for r2, the same for r3), then awake (11 runs); no pytest and
+  no analysis while a run is active; finished long before the 02:00 nightly.
 
 ### T-START-DISTANCE-ODOMETER-SEED — DONE 2026-11-23 09:01, `5c4b583` (trajectory / launcher; O3 clause 3; found by the spawn arm's round-2 stage B): a start the launcher moves is not the start the stack's map uses
 
