@@ -15,6 +15,7 @@ player's own default is still the legacy pose — one player, both arms, no rebu
   legacy pose kicked. A whole-run base-track score does compare (arm vs legacy ≤ 0.051 overall, round 2 stage A).
 - **Reading a recording:** `vehicle/spawn_at_ride_height` = 1 and lint `spawn_chassis_impulse` 0.00 N·s on anything launched by
   `start_av_stack.sh` from now on; arm 0 there is a finding. `start_ground_truth.sh` passes no flag — its runs are still legacy (not in the gate).
+  Checked on the default path itself at 10:56: a 10 s s_loop launch with no flag reads arm 1 on 204 / 204 frames, 0.00 N·s, lint 0 FAIL (ASLEEP).
 - **Suite:** the full suite through `tools/nightly/run_suite.sh` on the stage-D tree (2026-11-23 10:48): 5669 passed, 15 skipped, 6 xfailed, 0 failed — no serial rerun needed; the timing tests alone afterwards 4 passed, 1 xpassed. The skips are a subset of last night's 18 (none new).
 - **Tonight:** the first nightly on the arm, display ASLEEP. The sweep's rows whose recording is the golden itself read 0.0 by construction.
 - **Next (O3):** clause 3 at O1's n — 2 more runs per cell from the sections' own first metre, and a section regenerated with no lead-in;

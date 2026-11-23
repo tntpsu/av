@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-23 10:53 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE stage D DONE: the ride-height start pose is the `start_av_stack.sh` default (kill-switch `--spawn-at-ride-height false`; the player's own default stays legacy), the six goldens and the baselines are re-registered on it from round 3's awake stage-S runs, CLAUDE.md carries the `2026-11-22 / 23` comparison boundary). Previous: 2026-11-23 10:33 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 3 RESULT: every preregistered criterion passes — stage B 8 of 8 (the four I-79 sections from their own first metre, both regimes: seeded from Unity's station, geometry stop, lint 0 WARN / 0 FAIL) and stage S 12 of 12 (six base tracks, both regimes, no escalation); stage D — the default, the goldens, the boundary row — follows in its own commit)
+**Last updated:** 2026-11-23 10:53 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE stage D DONE: the ride-height start pose is the `start_av_stack.sh` default (kill-switch `--spawn-at-ride-height false`; the player's own default stays legacy), the six goldens and the baselines are re-registered on it from round 3's awake stage-S runs, CLAUDE.md carries the `2026-11-22 / 23` comparison boundary; a no-flag launch at 10:56 reads arm 1 and 0.00 N·s). Previous: 2026-11-23 10:33 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 3 RESULT: every preregistered criterion passes — stage B 8 of 8 (the four I-79 sections from their own first metre, both regimes: seeded from Unity's station, geometry stop, lint 0 WARN / 0 FAIL) and stage S 12 of 12 (six base tracks, both regimes, no escalation); stage D — the default, the goldens, the boundary row — follows in its own commit)
 
 ---
 
@@ -798,6 +798,10 @@ arm (tonight's is the first once stage D lands).
   not (the first second; arm 0 or a non-zero spawn impulse on a recording made after 2026-11-23 is a finding), and that a row whose
   recording IS the golden reads 0.0 by construction.
 - *Suite:* the full suite through `tools/nightly/run_suite.sh` on the stage-D tree (2026-11-23 10:48): 5669 passed, 15 skipped, 6 xfailed, 0 failed — no serial rerun needed; the timing tests alone afterwards 4 passed, 1 xpassed. The skips are a subset of last night's 18 (none new).
+- *Default path, end to end (2026-11-23 10:56):* every verdict run passed the flag explicitly, so the default itself had only a test that
+  reads the script. A 10 s s_loop launch with NO flag: `vehicle/spawn_at_ride_height` = 1 on 204 of 204 frames, 0.00 N·s, clearance
+  0.297 m, four wheels grounded, lint 0 FAIL / 0 WARN (display ASLEEP, median dt 35.8 ms). A probe, not a sample — recorded to the
+  scratchpad, not the pool.
 - *Recordings:* the six goldens are in the pool; the other 14 verdict recordings (8 stage B, 6 asleep stage S) are in the session
   scratchpad only and are disposable — a moved-start run would otherwise become the freshest sample of its section.
 - *Not tested by stage D:* `start_ground_truth.sh` starts the player itself and passes no flag — a ground-truth-follower run is still on
