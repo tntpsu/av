@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-23 11:30 (T-O3-CORRIDOR-FIRST-METRE PREREGISTERED: O3 clause 3 at O1's n — two more moved-start runs per cell on the four I-79 sections (16 runs, round 3's eight carried as run 1) plus six runs on km37 regenerated with NO lead-in in the file (`tracks/corridors/i79_nb_km37_rolling_noleadin.yml`); criteria = O1's set + round 3's B set, gated per run; no verdict run made yet). Previous: 2026-11-23 10:53 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE stage D DONE: the ride-height start pose is the `start_av_stack.sh` default (kill-switch `--spawn-at-ride-height false`; the player's own default stays legacy), the six goldens and the baselines are re-registered on it from round 3's awake stage-S runs, CLAUDE.md carries the `2026-11-22 / 23` comparison boundary; a no-flag launch at 10:56 reads arm 1 and 0.00 N·s).
+**Last updated:** 2026-11-23 14:12 (T-O3-CORRIDOR-FIRST-METRE RESULT: every preregistered criterion met — stage A 24 of 24 (16 new + 8 carried, the four I-79 sections from their own first metre, both regimes), stage N 6 of 6 (km37 with no lead-in in the file); lint 0 WARN / 0 FAIL on all 22 new runs; four observations filed OPEN from the report-only read: T-LINT-MAP-ODOMETER-KSTEP-GRID, T-LONG-LAUNCH-OVERSHOOT, T-SCORE-CORRIDOR-CURVE-LABELS, T-CADENCE-PATTERN-NOT-RECORDED). Previous: 2026-11-23 11:30 (T-O3-CORRIDOR-FIRST-METRE PREREGISTERED: O3 clause 3 at O1's n — two more moved-start runs per cell on the four I-79 sections (16 runs, round 3's eight carried as run 1) plus six runs on km37 regenerated with NO lead-in in the file (`tracks/corridors/i79_nb_km37_rolling_noleadin.yml`); criteria = O1's set + round 3's B set, gated per run; no verdict run made yet)
 
 ---
 
@@ -826,7 +826,7 @@ road heading (`vehicle/heading_delta_deg`; 0.03° on a straight start). Path geo
 order of the rigidbody pose write vs the first physics step. *Workaround installed:* `osm_corridor_to_track.py --lead-in-m 60` (default) writes a level
 straight before the real road. *Why it matters next:* T-CAP-ROLLING-START's C# half spawns the car mid-section, i.e. usually on an arc.
 
-### T-O3-CORRIDOR-FIRST-METRE — PREREGISTERED 2026-11-23 11:30 (O3 clauses 3 and 1): the I-79 sections at O1's n from their own first metre, and one section whose FILE has no lead-in
+### T-O3-CORRIDOR-FIRST-METRE — RESULT 2026-11-23 14:12: every preregistered criterion met, 24 of 24 and 6 of 6 (preregistered 11:30 in `3485f8d`; O3 clauses 3 and 1): the I-79 sections at O1's n from their own first metre, and one section whose FILE has no lead-in
 
 O3's third clause — "the corridor sections pass O1 without the 60 m lead-in" — has ONE reading: stage B of the spawn arm's round 3 (above), 8 of 8
 at one run per cell, where O1 asked three. This gate brings it to O1's n and adds the clause's literal form: a section file with no lead-in at all.
@@ -893,6 +893,97 @@ The reader, the judge, the runner and both plans were written before the runs (s
   the arm); more than 3 runs per cell.
 - **Order:** asleep batch (11 runs ≈ 76 min: N r1, then N + the four A cells for r2, the same for r3), then awake (11 runs); no pytest and
   no analysis while a run is active; finished long before the 02:00 nightly.
+
+**RESULT 2026-11-23 14:12: EVERY PREREGISTERED CRITERION MET — stage A 24 of 24 (16 new + 8 carried), stage N 6 of 6.** 22 verdict runs on a
+clean tree at `3485f8d`: the asleep batch 11:31–12:43, the awake batch 12:43–13:55; no retry, no stub, no deferred cell. Judged 13:55 by the reader and
+the judge written before the runs (the five sha256 prefixes above re-verified unchanged). The regime is read from each recording: median dt
+35.2–35.4 ms asleep, 50.0 ms awake. The recordings are in the session scratchpad (`clause3/rec/`, session `5d3988db`), NOT in
+`data/recordings/` — the nightly pool does not hold them.
+
+*Each gated criterion, on all 22 new runs:* **T** the section's own track id (stage N: `i79_nb_km37_rolling_noleadin`, first-frame grade −3.74 %).
+**O1a** lowest layer 99.78 (Trajectory; the other seven layers read 100.00 on every run). **O1b** 0 e-stops. **O1c** 0 lint FAIL — and 0 WARN.
+**O1d** the four lints PASS, none SKIP. **O1e** every sustained side's median 11.97–12.00 m/s (11.969–12.005 unrounded). **B1** arm 1 on every frame, 0.00 N·s.
+**B2** the stop 9.3–11.2 m short of Unity's path length, 0 e-stops, `track_end_reach` PASS, run end `track_end_open_path`. **B4** above.
+**B5** mode `gt_station_first_frame`; stage A seeded from `gt_station` at 61.96–62.00 m; stage N `track_yaml` at 10.000 m against Unity's plan-view
+first station 10.000 m (3-D 10.007 m).
+
+| cell (n = 3) | recordings `recording_20261123_…` | regular-50 ms fraction | duration s | stop short m | overall | lowest layer | at-car RMSE mm | jerk P95 m/s³ | climb / descent median m/s |
+|---|---|---|---|---|---|---|---|---|---|
+| asleep A km3 | `_092731` (carried) · `_114413` · `_121650` | 0.03 | 378.0–378.1 | 9.3–10.9 | 99.96 | 99.82–99.83 | 3.5–3.6 | 0.32–0.34 | — / 11.97 |
+| asleep A km37 | `_093403` (carried) · `_115045` · `_122322` | 0.03 | 377.6–377.7 | 10.6–10.9 | 99.96 | 99.82–99.84 | 3.2–3.6 | 0.68–0.70 | 12.00 / 11.99 |
+| asleep A km53 | `_094034` (carried) · `_115716` · `_122954` | 0.03 | 377.9–378.0 | 11.0–11.8 | 99.97 | 99.87 | 2.5–2.6 | 0.38–0.48 | 12.00 / 12.00 |
+| asleep A km180 | `_094706` (carried) · `_120348` · `_123625` | 0.03 | 377.9 | 9.3–10.5 | 99.98 | 99.92–99.93 | 1.5–1.7 | 0.72–0.96 | — / 12.00 |
+| asleep N (no lead-in file) km37 | `_113111` · `_113742` · `_121019` | 0.03 | 377.0 | 10.3–10.6 | 99.96–99.97 | 99.84–99.85 | 3.0–3.2 | 0.67–0.70 | 12.00 / 11.99 |
+| awake A km3 | `_100035` (carried) · `_125632` · `_132849` | 0.41–0.47 | 378.0–378.1 | 10.2–10.4 | 99.94–99.95 | 99.76–99.80 | 4.0–4.7 | 0.29 | — / 11.97 |
+| awake A km37 | `_100702` (carried) · `_130300` · `_133517` | 0.44–0.55 | 377.7 | 9.9–10.9 | 99.94–99.96 | 99.75–99.81 | 3.7–5.0 | 0.55–0.72 | 12.00 / 11.99 |
+| awake A km53 | `_101330` (carried) · `_130927` · `_134144` | 0.41–0.46 | 378.0 | 10.7–11.4 | 99.96–99.97 | 99.84–99.85 | 3.0–3.2 | 0.29–0.39 | 12.00 / 12.00 |
+| awake A km180 | `_101958` (carried) · `_131555` · `_134812` | 0.50–0.52 | 377.8–377.9 | 9.9–10.3 | 99.97–99.98 | 99.89–99.92 | 1.6–2.2 | 0.90–0.95 | — / 12.00 |
+| awake N (no lead-in file) km37 | `_124338` · `_125005` · `_132222` | 0.42–0.44 | 377.0–377.1 | 10.3–10.7 | 99.95–99.96 | 99.78–99.82 | 3.7–4.5 | 0.67–0.71 | 12.00 / 11.99 |
+
+Run 1 of each stage-A cell is round 3's stage-B run (carried, shown, not part of the verdict). New runs only: stage A overall 99.95–99.98, lowest
+layer 99.80; stage N overall 99.95–99.97, lowest layer 99.78. At-car RMSE 1.5–4.5 mm, accel P95 0.02–0.04 m/s², jerk P95 0.29–0.96 m/s³
+over the 22.
+
+*Report only, as preregistered:*
+- **Stage N against stage A on km37** (the same road, starts 8 m apart): overall within 0.015 of every stage-A run of the same regime; durations
+  377.0–377.1 s against 377.6–377.7 s (the 8 m at launch speed); the same launch transient (below). A start the FILE declares and a start the launcher
+  moves read the same.
+- **Run-to-run spread within a cell:** overall ≤ 0.015, lowest layer ≤ 0.063 (awake km37). Three runs per cell were not needed to see the answer —
+  they were O1's n.
+- **Lint:** 0 WARN / 0 FAIL on 22 of 22. 29 PASS / 11 SKIP on km3, km37 and stage N; 27 PASS / 13 SKIP on km53 and km180, which also SKIP
+  `curvature_sign_gt_vs_reference` and `lmpc_heading_lead` — those two sections have no curvature above the checks' floors ("0 frames with both
+  signals above threshold", "no settled LMPC arc ≥ 4 s"), on every run, the carried ones included. The 11 common SKIPs have nothing to read on a
+  free road at one speed: `brake_gain_by_speed`, `curvature_sign_vs_steering`, `steer_gain_by_speed`, `lane_traffic_vs_radar`,
+  `traffic_actor_reaction`, `target_lane_command_latency`, `regime_handoff_lead`, and the four `lmpc_*` interface lints
+  (`command_interface`, `heading_source`, `solver_dispatch`, `writer_reference_gap`).
+
+**Measurement** (what the rulers did — none of it moved a verdict)
+
+- **"Awake" here is the mixed pattern — as it is in the whole pool.** The median dt is 50.0 ms on all 15 awake runs (11 new, 4 carried), but
+  the share of frame intervals at 47–53 ms (the regular-50 ms fraction, `architecture.md` "Cadence regime") is 0.41–0.55: 34–40 % of
+  intervals near 33 ms, 41–55 % at 50 ms, 9–17 % near 67 ms. Asleep reads 0.03 (57 % near 35 ms, 22 % near 67 ms). Recomputed over
+  `data/recordings/`: the per-day median of the awake runs is 0.36–0.53 on every November day that has one, today's goldens read 0.38–0.63,
+  the O1 gate's twelve awake runs 0.38–0.54; a fraction ≥ 0.8 exists on 2 recordings of the pool (11-07, 11-18). B4 gated the median, as
+  preregistered. No tool reports the fraction — it was computed by hand from `vehicle/unity_time`. Filed: T-CADENCE-PATTERN-NOT-RECORDED.
+- **`map_odometer_vs_gt` passed 30 of 30 on a reading with less margin than its bar suggests.** The direct difference (odometer − recorded GT
+  station) is constant: median −0.04 … +0.03 m, |Δ| p99 0.50–0.54 m on every run. Where a κ step is locatable the lint judges on the step instead,
+  and on km37's one step (the same road feature, at 2,958 m with the lead-in and 2,898 m without) that reads, r1 / r2 / r3: 0.56 / 0.79 / 0.06 m
+  (asleep A), 0.19 / 0.79 / 0.28 (awake A), 0.19 / 0.56 / 0.67 (asleep N), 0.28 / 0.79 / 0.88 (awake N) — 0.06–0.88 m over twelve runs of one
+  road, against WARN > 1.0 m. The spread is the grid the step is located on (1 m path samples, 0.42–0.85 m of travel per frame), not the odometer.
+  One run sat 0.12 m from a WARN that O1d would have counted as a miss. Filed: T-LINT-MAP-ODOMETER-KSTEP-GRID. The ruler is NOT changed here.
+- **The launch transient's pre-named range was too narrow at the top.** Named before the runs: 12.08–12.47 m/s at 9 s, then up to 0.29 m/s under.
+  Measured on the twelve km37 runs: 12.07–12.63 m/s at 9 s (the sample sits on a ≈ 1.1 m/s² ramp — it reads the sampling phase), peak
+  12.22–12.80 m/s at ≈ 8.5 s, then 11.69–11.75 by 12 s (0.25–0.31 under), 11.98–12.00 at 27 s. Stage N and stage A read the same. Every
+  section does it: the 22 new runs peak at 12.18–12.82 m/s at 8.2–8.8 s. And it is not a property of the moved start or the pose: the 24
+  flat-start O1 gate runs of 2026-11-21 peak at 12.26–12.71 m/s at 8.3–8.9 s. The dip after the peak is deepest on km37 on both days
+  (11.69–11.77 m/s); the other three sections bottom at 11.86–11.97. Inside every gate. Filed: T-LONG-LAUNCH-OVERSHOOT (an observation; not
+  diagnosed).
+- **Scorer labels, named again and still not investigated:** "Large PP floor rescue on C1" (1.04–1.14 m) on all six km3 runs; a second on awake
+  km3's C26 on 2 of 3 (1.01 / 1.02 m against the label's 1.0 m threshold — it flips with the run); "Late turn-in" on all six awake km37 runs (C26 on
+  the lead-in file, C27 on the no-lead-in file — whether that is one curve was not checked) and on no asleep run. Trajectory on those runs is
+  ≥ 99.75 and the at-car RMSE ≤ 5.0 mm. Filed: T-SCORE-CORRIDOR-CURVE-LABELS.
+
+**Mechanism** (what the car did)
+
+- From a section's own first metre — put there by the launcher (stage A) or because the file starts there, on an R1591 arc at −3.74 % (stage N) —
+  the car spawns with no impulse, the map starts where the car is, the run holds 12 m/s on the sustained climbs and descents and ends at the
+  path's end by the geometry stop. Both cadence regimes; no dependence on which of the two ways the start was moved.
+- Nothing was changed to get this reading: it is `3485f8d` — round 3's controllers, config and player.
+
+*Predictions written before the runs, checked (not criteria):* stage A overall 99.94–99.98 — measured 99.95–99.98; lowest layer ≥ 99.7 —
+99.80; the stop 9–12 m short at ≈ 378 s — 9.3–11.2 m at 377.6–378.1 s; medians 11.97–12.00 m/s — 11.97–12.00; impulse 0.00 N·s — 0.00;
+0 WARN — 0. Stage N within 0.05 overall of stage A's km37 — within 0.015; ≈ 10 m short of 4,501.5 m at ≈ 377 s — 10.3–10.7 m at 377.0–377.1 s. All held.
+The one pre-named number that did not hold is report-only: the launch transient's range (Measurement, above).
+
+*Not tested by this gate:* the other three sections with no lead-in in the FILE (their first metre was driven, not their file); a start at
+speed (clause 2); a start anywhere but a section's first metre; traffic; the GT launcher (`start_ground_truth.sh` does not pass the arm); more
+than 3 runs per cell; an awake pattern at a high regular-50 ms fraction; any base track or ACC / L scenario (untouched by this gate).
+
+**Reading for O3:** clause 3 — at O1's n and on O1's criteria, every run passes from the section's first metre, and so does the one section
+whose file has no lead-in. Clause 1 — a start on an arc AND a grade with no lead-in spawns at 0.00 N·s with a clean lint, 6 of 6. Whether
+either clause is MET is the user's call. Four observations are filed open from the report-only read; none is a missed criterion and none
+comes from today's commits (the transient, the labels and the cadence pattern pre-date the gate; the lint's margin is a property of its
+κ-step reading).
 
 ### T-START-DISTANCE-ODOMETER-SEED — DONE 2026-11-23 09:01, `5c4b583` (trajectory / launcher; O3 clause 3; found by the spawn arm's round-2 stage B): a start the launcher moves is not the start the stack's map uses
 
@@ -1024,6 +1115,65 @@ awake control read SKIP, the awake arm-true run WARN, both asleep runs WARN.
   inner loop. The fix is the profile's to make (open the ramp a/(2j) ≈ 0.64 s earlier, or shape its onset with the limiter's own j), never a
   throttle-cap or outer-loop tuning item.
 - Not tested: a real corridor (the I-79 sections' posted-limit changes have not been read for this); ACC-owned frames.
+
+### T-LINT-MAP-ODOMETER-KSTEP-GRID — OPEN 2026-11-23 (measurement; lint; O1 / O3; found reading the clause-3 gate's margins): one road, one odometer, a κ-step reading from 0.06 to 0.88 m
+
+`check_map_odometer_vs_gt` (`tools/debug_visualizer/backend/invariant_lint.py`) judges the stack's station against the ground truth's at each
+locatable κ step (WARN > 1.0 m, FAIL > 3.0 m) and uses the direct difference (odometer − recorded GT station) only when no step is locatable.
+On the twelve km37 runs of T-O3-CORRIDOR-FIRST-METRE — one road, one step — the step reading is 0.06–0.88 m while the direct difference is
+constant (median −0.04 … +0.03 m, |Δ| p99 0.50–0.54 m). The spread is the grid the step is located on: 1 m path samples and 0.42–0.85 m of
+travel per frame. The lint PASSED 30 of 30; one run was 0.12 m from a WARN, and O1d counts a WARN as a miss — a gate can miss on the ruler's
+sampling phase (the class of the spawn arm's round-1 miss).
+
+- Not changed inside the gate that used it: a ruler is fixed by replaying the new rule over the pool first.
+- First step: replay both readings over every recording that carries the GT station and tabulate step reading vs direct difference per track.
+  Then decide: the direct difference as the verdict wherever the GT station is recorded (the κ step kept for recordings without it), or the
+  step located by interpolation between samples.
+- Not a defect in the odometer: nothing here says the map is misaligned.
+
+### T-LONG-LAUNCH-OVERSHOOT — OPEN 2026-11-23 (longitudinal; observation, NOT diagnosed; O3 clause 2 / O2): every corridor launch from rest overshoots 12 m/s by 0.2–0.8 m/s at ≈ 8.5 s; on km37 it then sits up to 0.31 m/s under
+
+Measured on the 22 new runs of T-O3-CORRIDOR-FIRST-METRE (plus its two carried km37 runs) and on the 24 flat-start O1 gate runs of 2026-11-21,
+both cadence regimes. Today (ride-height pose, started on each section's first metre): peak 12.18–12.82 m/s at 8.2–8.8 s on all four
+sections; on km37 (a launch on a −3.7 % descent) 11.69–11.75 by 12 s and back to 11.98–12.00 at 27 s. 11-21 (legacy pose, started on the
+60 m lead-in): peak 12.26–12.71 m/s at 8.3–8.9 s. The dip after the peak is deepest on km37 on both days (11.69–11.77 m/s) and 11.86–11.97
+on the other three sections. So the overshoot belongs to the launch — not to the moved start, the no-lead-in file or the start pose — and the
+depth of the dip follows the section.
+
+- Inside every gate: on today's 22 runs SpeedCompliance 100.00, accel P95 ≤ 0.04 m/s², jerk P95 ≤ 0.96 m/s³, sustained-side medians 11.97–12.00.
+- NOT diagnosed, and nothing is tuned on it. Read first: `control/speed_owner_binding` over the first 45 s (which owner holds each phase),
+  the outer loop's state through the hand-over from the launch ramp to the hold (analyze §28b "Speed hold", lint `speed_hold_authority`), and
+  the reference the profile hands the loop at the top of the ramp.
+- Why it is filed: O3's clause 2 (a start at 12 m/s) and O2 (a launch behind a lead) both read the first 30 s. The base tracks were not read for it.
+
+### T-SCORE-CORRIDOR-CURVE-LABELS — OPEN 2026-11-23 (measurement; scorer; O1): curve key-issue labels on runs that track to 2–5 mm
+
+The scorer's key issues name "Large PP floor rescue on C1" (1.04–1.14 m) on all six km3 runs of T-O3-CORRIDOR-FIRST-METRE, a second on awake
+km3's C26 on 2 of 3 (1.01 / 1.02 m against the label's 1.0 m threshold), and "Late turn-in" on all six awake km37 runs and on no asleep one.
+Trajectory on those runs is ≥ 99.75 and the at-car RMSE ≤ 5.0 mm. Named in round 3 of the spawn gate and again here; never investigated.
+
+- The first step is the emitter, not the car: `pp_floor_rescue_delta_max_m > 1.0` and `late_turn_in` in `tools/drive_summary_core.py` — which
+  field, frame and window each reads, and whether a Pure-Pursuit lookahead quantity says anything on frames the LMPC owns.
+- A label on a run with no deduction is either report noise to retire or a real awake-only entry difference to measure. Nothing is tuned on it.
+
+### T-CADENCE-PATTERN-NOT-RECORDED — OPEN 2026-11-23 (measurement; tooling; every lateral gate): "awake" is certified on a median that cannot tell a regular 50 ms loop from a mixed one
+
+The cadence rule (2026-11-07) describes display-AWAKE as a regular 50 ms loop and says to record the regular-50 ms fraction with the snapshot
+keys. Nothing records it and no tool reports it; every gate since — T-O3-CORRIDOR-FIRST-METRE's B4 included — reads "awake" as a median dt of
+47–53 ms. Recomputed by hand from `vehicle/unity_time` (the share of frame intervals at 47–53 ms): that gate's 15 awake runs read 0.41–0.55
+(34–40 % of intervals near 33 ms, 9–17 % near 67 ms), today's goldens 0.38–0.63, the per-day median of the pool's awake runs 0.36–0.53 on
+every November day that has one; ≥ 0.8 on 2 recordings of the pool (11-07 14:43, 11-18 11:11). Asleep reads 0.03–0.05.
+
+- So "certified in BOTH regimes" has meant asleep and MIXED-awake. The 2026-11-07 diagnosis (T-LAT-FOLLOWING-WEAVE-12MPS, its table below)
+  already had three rows, not two — asleep 0.01–0.05, awake-mixed 0.40–0.49 (Control 99.0–99.6) and awake-regular 0.83 (Control 94.8, the
+  weave) — with the late steering std rising with the fraction. The rule that followed kept two names, and the median cannot separate the
+  last two.
+- The two high-fraction recordings: `recording_20261107_144348` (0.83, H2 — the diagnosis run itself) and `recording_20261118_111131` (0.81,
+  an EXPERIMENT on L3c at 14.2 m/s, after the 11-10 LMPC re-base: Control 100.0, oscillation RMS 0.000 → 0.001 m, growth slope 0.0000). One
+  run on another scenario — it does not say what H2 does at a high fraction today. What makes a run land at 0.8 instead of 0.45 is not known.
+- First step (measurement only): one number per recording — the fraction, next to the median dt in the analyze header and the lint header —
+  then the pool's lateral Control / oscillation numbers against it.
+- Not a finding against any gate that passed: each gated the median it preregistered.
 
 ### T-NIGHTLY-ACC-SUMMARY-HANDCOUNT — OPEN 2026-11-23 (nightly; O0; found reading night 2): the acc-sweep agent's own summary line is counted by hand
 

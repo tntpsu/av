@@ -1,6 +1,29 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-23 10:53 (the spawn arm is PROMOTED — `start_av_stack.sh` starts every run at static ride height (kill-switch `--spawn-at-ride-height false`), the goldens and baselines are re-registered on that pose (99.3–100, display AWAKE), tonight's nightly is the first on it; local main is not pushed). Previous: 2026-11-23 10:33 (the spawn arm's round 3 PASSES every preregistered criterion — the four I-79 sections from their own first metre in both regimes (8 of 8: seeded from Unity's station, geometry stop, lint 0 WARN) and the six base tracks (12 of 12, overall within 0.05 of the reference); stage D is next and the default is still legacy until its commit; local main is not pushed)
+**Last updated:** 2026-11-23 14:12 (O3 clause 3 read at O1's n — every preregistered criterion met: 24 of 24 from the sections' own first metre and 6 of 6 on km37 with no lead-in in the file, both regimes, lint 0 WARN / 0 FAIL; no system change; four observations filed open; local main is not pushed). Previous: 2026-11-23 10:53 (the spawn arm is PROMOTED — `start_av_stack.sh` starts every run at static ride height (kill-switch `--spawn-at-ride-height false`), the goldens and baselines are re-registered on that pose (99.3–100, display AWAKE), tonight's nightly is the first on it; local main is not pushed)
+
+## 2026-11-23 14:12 — O3 clause 3 at O1's n: every preregistered criterion met — 24 of 24 from the first metre, 6 of 6 on a file with no lead-in (not pushed)
+
+**State: no system change — this is a reading of `3485f8d`.** Gate T-O3-CORRIDOR-FIRST-METRE, criteria committed at 11:30 before any verdict run;
+the record is in `tasks.md` under that id. Whether O3's clauses 1 and 3 are MET is the user's call.
+
+- **Stage A (the moved start at O1's n):** the four I-79 sections from their own first metre (`--start-distance 62`), AWAKE and ASLEEP, 3 runs per
+  cell = 24 (16 new + round 3's 8 carried): overall 99.94–99.98, lowest layer 99.75 (Trajectory), 0 e-stops, lint 0 WARN / 0 FAIL,
+  0.00 N·s, sustained climb / descent medians 11.97–12.00 m/s, every run ended at the path's end by the geometry stop.
+- **Stage N (the file itself has no lead-in):** `tracks/corridors/i79_nb_km37_rolling_noleadin.yml`, started where the file starts — on the R1591
+  arc at −3.74 % — AWAKE and ASLEEP × 3 = 6: overall 99.95–99.97, lowest layer 99.78, 0.00 N·s, lint 0 WARN / 0 FAIL, within 0.015 overall of
+  stage A's km37.
+- **"Awake" was the mixed pattern:** regular-50 ms fraction 0.41–0.55 (asleep 0.03) — and so is the pool's: per-day median 0.36–0.53 in
+  November, ≥ 0.8 on 2 recordings ever. No tool reports the fraction (T-CADENCE-PATTERN-NOT-RECORDED).
+- **Four observations filed open from the report-only read — none a missed criterion, none from today's commits:** T-LINT-MAP-ODOMETER-KSTEP-GRID (the lint's κ-step
+  reading spreads 0.06–0.88 m on one road against WARN 1.0 m while the direct difference is constant — a ruler-phase risk for the next gate that
+  uses it), T-LONG-LAUNCH-OVERSHOOT (every corridor launch from rest peaks at 12.2–12.8 m/s at ≈ 8.5 s — the flat starts of 11-21 too; km37
+  then dips up to 0.31 under), T-SCORE-CORRIDOR-CURVE-LABELS (curve labels on runs tracking to 2–5 mm), T-CADENCE-PATTERN-NOT-RECORDED.
+- **Recordings:** the 22 verdict runs are in the session scratchpad, NOT in `data/recordings/` — the nightly pool is untouched by this gate.
+- **Not tested:** the other three sections with no lead-in in the FILE; a start at speed (clause 2); a start elsewhere than a first metre;
+  traffic; `start_ground_truth.sh` (still the legacy pose); more than 3 runs per cell; an awake pattern at a high regular-50 ms fraction.
+- **Next (O3):** clause 2's C# half (a start at 12 m/s) — the one clause with work not started; it is a player rebuild, so a comparison
+  boundary. Tonight's nightly (02:00) is the first on the ride-height default.
 
 ## 2026-11-23 10:53 — Spawn arm PROMOTED: ride height is the launcher default; goldens re-registered on it (not pushed)
 
