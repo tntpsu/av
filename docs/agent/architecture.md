@@ -1037,7 +1037,7 @@ names the plant; `speed_hold_authority` appends a tyre note when it fires), anal
 straights, hill R100, mixed's 18 mph arcs) read the slip table; a hold / comfort / SpeedCompliance number on a legacy-tyre
 recording in that band is the plant's. The harness `PointMassPlant` has no tyre and cannot show this.
 
-## Start pose — the chassis at static ride height, behind an arm (2026-11-22, T-UNITY-SPAWN-ON-ARC)
+## Start pose — the chassis at static ride height; the launcher default since 2026-11-23 (T-UNITY-SPAWN-ON-ARC)
 
 **Defect.** `GroundTruthReporter` wrote the start pose with the rigidbody ORIGIN on the path's road point (both writes: the track's start
 override and the default start at t = 0). The chassis `BoxCollider` is 1.85 × 1.0 × 4.0 m centred on that origin, so its bottom starts 0.50 m inside the
@@ -1047,8 +1047,9 @@ starts a clean vertical pop of 0.69–51 N·s; on the first metre of three of th
 its heading or on end (km53_climb as filed on 11-20: pitch −83° at frame 0). It was filed as "a track that starts on an arc"; an arc or a
 grade only moves the edges. The 60 m level lead-in the corridor converter writes is a workaround for this and nothing else.
 
-**Contract (player rebuilt 2026-11-22; arm default LEGACY — not promoted).** `GroundTruthReporter.spawnAtRideHeight` (`--spawn-at-ride-height
-true|false` on the player and on `start_av_stack.sh`) routes both start-pose writes through `CarController.PlaceAtRideHeight(roadPoint,
+**Contract (player rebuilt 2026-11-22; PROMOTED 2026-11-23 as the `start_av_stack.sh` default — the player's own default stays legacy, so pass
+`--spawn-at-ride-height false` for the legacy arm).** `GroundTruthReporter.spawnAtRideHeight` (`--spawn-at-ride-height true|false` on the player and on
+`start_av_stack.sh`) routes both start-pose writes through `CarController.PlaceAtRideHeight(roadPoint,
 rotation)`: origin = road point + up · (box half-height + `RestChassisClearanceM`), velocities zeroed, `Physics.SyncTransforms`. The clearance
 is computed from the wheel colliders' own suspension distance and target position, so the pose follows any later suspension change and there is
 no constant to tune. Arm per frame: `vehicle/spawn_at_ride_height` — 1 only when the placement was APPLIED (the request can fail: no rigidbody,
@@ -1056,8 +1057,17 @@ no body collider, wheel colliders off), absent / 0 on a legacy start. `vehicle/c
 chassis-vs-world contact impulse so far (absent on a pre-2026-11-22 player). Lint `spawn_chassis_impulse` reads the first second: WARN > 150
 N·s, FAIL > 1,500 N·s (Δv 0.1 / 1 m/s on 1,500 kg). Measured with the arm true: 0.00 N·s and four wheels grounded on 18 starts (8 s probes,
 display asleep). Rule: before reading the first seconds of any run — a launch transient, an early e-stop, a start off the road heading — read
-this lint; a FAIL there is the start pose, not the controller. Promotion is a comparison boundary (every golden so far starts on the legacy
-pose); the plan and the list of what is not tested are in tasks.md.
+this lint; a FAIL there is the start pose, not the controller.
+
+**Promotion (2026-11-23; round 3 of the gate — rounds 1 and 2 missed a preregistered criterion and stand, tasks.md).** With the arm true the
+spawn impulse read 0.00 N·s on all 20 verdict runs: the six base tracks at 60 s and the four I-79 sections from a 62 m moved start to the track
+end, each in both cadence regimes, every layer ≥ 95 and no lint FAIL. On the base tracks the arm moves the whole-run overall by at most 0.051
+against the legacy pose (round 2, same day, both regimes; largest layer moves Trajectory −0.22 on hill_highway awake and SpeedCompliance +0.28
+on s_loop asleep), and round 3 repeated the arm-true numbers within 0.048 — the arm moves a whole-run score by no more than a repeat run does. So a base track's whole-run score compares across the date; its first
+second does not (legacy 0.69–51 N·s, now 0), and neither does any start the legacy pose kicked. The goldens were re-registered the same day from
+the awake batch (`recording_20261123_0953–0959`) — no golden before 2026-11-23 starts on this pose. `start_ground_truth.sh` launches the player
+itself and passes no flag: a ground-truth-follower run is still on the legacy pose, and that path was not in the gate. What was not tested is
+listed in tasks.md.
 
 ## Longitudinal inner loop — one acceleration estimate; measured-jerk cap retired (2026-11-04, T-ACC-G2-APPROACH-AUTHORITY-UNMASKED)
 

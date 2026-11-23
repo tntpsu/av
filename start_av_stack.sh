@@ -55,7 +55,7 @@ TMP_TRACK_PATH=""
 GT_CENTERLINE_AS_LEFT_LANE=""
 GT_TRAFFIC_STATION_CONTINUOUS=""
 GT_EGO_STATION_CONTINUOUS=""
-SPAWN_AT_RIDE_HEIGHT=""
+SPAWN_AT_RIDE_HEIGHT="true"
 TRAFFIC_VEHICLE_TYPED_VISUALS="true"
 
 usage() {
@@ -81,7 +81,7 @@ usage() {
     echo "  --gt-centerline-as-left-lane BOOL  Use center line as left lane"
     echo "  --gt-traffic-station-continuous BOOL  Traffic-gap station: segment projection (true) / nearest path sample (false)"
     echo "  --gt-ego-station-continuous BOOL      Ego road-frame station: segment projection (true) / nearest path sample (false)"
-    echo "  --spawn-at-ride-height BOOL           Start pose: rigidbody at static ride height (true) / origin on the road surface (false, legacy)"
+    echo "  --spawn-at-ride-height BOOL           Start pose: rigidbody at static ride height (true, default) / origin on the road surface (false, legacy)"
     echo "  --traffic-vehicle-typed-visuals BOOL  Draw traffic actors as typed cars (true, default) / the legacy white box (false)"
     echo "  --help, -h             Show this help message"
     echo ""

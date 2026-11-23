@@ -1,4 +1,5 @@
-"""T-UNITY-SPAWN-ON-ARC (2026-11-22): the start pose is written at static ride height, behind an arm that defaults to the legacy pose.
+"""T-UNITY-SPAWN-ON-ARC (2026-11-22): the start pose is written at static ride height, behind an arm. Promoted 2026-11-23: `start_av_stack.sh`
+passes the arm by default; the player's own default is still the legacy pose, so one player serves both arms.
 
 `GroundTruthReporter.Start` wrote the rigidbody ORIGIN onto the path's road-surface point. The chassis box reaches 0.50 m below the origin, so every
 start embedded it 0.50 m in the single-sided road mesh — 0.80 m under ride height — and PhysX's ejection depended on where the mesh's triangle edges
@@ -22,9 +23,15 @@ class TestUnitySourcePins:
     gt = (CS / "GroundTruthReporter.cs").read_text()
     car = (CS / "CarController.cs").read_text()
 
-    def test_the_arm_defaults_to_the_legacy_pose(self):
+    def test_the_player_defaults_to_the_legacy_pose(self):
         assert re.search(r"public bool spawnAtRideHeight = false;", self.gt)
         assert re.search(r"public bool spawnRideHeightApplied = false;", self.gt)
+
+    def test_the_launcher_defaults_to_ride_height(self):
+        sh = (REPO / "start_av_stack.sh").read_text()
+        assert sh.count('SPAWN_AT_RIDE_HEIGHT="true"') == 1 and 'SPAWN_AT_RIDE_HEIGHT=""' not in sh
+        # the ground-truth launcher starts the player itself and was not in the promotion gate: its runs stay on the legacy pose
+        assert "--spawn-at-ride-height" not in (REPO / "start_ground_truth.sh").read_text(), "update SCRIPT_RUNBOOK + architecture 'Start pose'"
 
     def test_both_start_pose_writers_go_through_the_arm(self):
         # the start-override branch and the t = 0 branch each write the pose; a third writer must be added here with its own call

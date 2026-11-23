@@ -617,7 +617,7 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   `--sweep tracks/*.yml` (per-arc heading residual by station mode and half-window).
 - Reading it: a gap residual ≈ 0.41 × spacing (= spacing/√6, two quantised ends) is the nearest-vertex station; < 0.08 is continuous. On an arc the vertex
   stations are cumulative CHORDS — never test "the station is a whole multiple of the spacing"; test whether it HELD (`station_hold_frac`).
-- **Launcher flags (one player serves both arms of every A/B; the two station flags default to the legacy `false`, typed visuals default to `true` in the launcher since 2026-11-18 — the player's own default is still `false`, so pass `--traffic-vehicle-typed-visuals false` for the box arm):** `./start_av_stack.sh
+- **Launcher flags (one player serves both arms of every A/B; the two station flags default to the legacy `false`; typed visuals (since 2026-11-18) and the ride-height start pose (since 2026-11-23) default to `true` in the launcher — the player's own defaults are still `false`, so pass `--traffic-vehicle-typed-visuals false` for the box arm and `--spawn-at-ride-height false` for the legacy start pose):** `./start_av_stack.sh
   --gt-traffic-station-continuous true|false` (both ends of every traffic gap), `--gt-ego-station-continuous true|false` (the ego road frame: heading,
   at-car κ, lane positions), `--traffic-vehicle-typed-visuals true|false` (traffic actors drawn as sedan / wagon / suv / van / pickup instead of the white
   box; per-actor `vehicle_type` in the track YAML; visual only — collider and radar box unchanged). Recorded arms `vehicle/gt_station_projection_traffic`,
@@ -625,8 +625,10 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   `--start-distance <m>` / `--start-t <0..1>` / `--start-random true` move the START in the Unity player only; the stack learns it from Unity's first-frame
   station (`trajectory.map_odometer_seed_source: gt_station_first_frame`, kill `config/exp_ab_map_odometer_seed_track_yaml.yaml` = the track YAML's
   `start_distance` whatever the launcher said — a moved start then runs every map lookup offset by the move; lint `map_odometer_vs_gt` names the seed).
-  `--spawn-at-ride-height true|false` (default `false` = the legacy start pose, which puts the rigidbody origin ON the road point and embeds the
-  chassis box 0.50 m in the road mesh; `true` places the chassis at the suspension's rest clearance, `CarController.PlaceAtRideHeight`). Recorded:
+  `--spawn-at-ride-height true|false` (launcher default `true` since 2026-11-23: the chassis is placed at the suspension's rest clearance,
+  `CarController.PlaceAtRideHeight`; `false` = the legacy start pose, which puts the rigidbody origin ON the road point and embeds the chassis box
+  0.50 m in the road mesh. `start_ground_truth.sh` launches the player itself and passes no flag — a ground-truth-follower run is still on the
+  legacy pose; read the recorded arm). Recorded:
   `vehicle/spawn_at_ride_height` (1 only when the placement was APPLIED) and `vehicle/chassis_collision_impulse_max_ns` (the run's largest
   chassis-vs-world contact impulse so far; absent / NaN = a pre-2026-11-22 player). Lint `spawn_chassis_impulse` judges the first second: WARN > 150 N·s,
   FAIL > 1,500 N·s (Δv 0.1 / 1 m/s on 1500 kg).
