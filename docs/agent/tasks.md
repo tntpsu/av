@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-22 23:55 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE STARTED: criteria preregistered, stages A–D; the default stays legacy through the 11-23 nightly). Previous: 2026-11-22 23:45 (T-UNITY-SPAWN-ON-ARC: the defect is every start, fix BUILT behind an arm `003cc59`, default legacy, NOT promoted; T-LINT-AT-CAR-PAIR-NOISE-FLOOR DONE `81e8536`; T-TEST-STEERING-DIRECTION-RULE DONE `b21d6a0`; T-SCORE-FLOOR-PICKER-EXPERIMENT DONE `4fe85cb` — floors 94.5 / 94.6 with all eight layers enforced).
+**Last updated:** 2026-11-22 23:58 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE STARTED: criteria preregistered, stages A–D, and stage C's L numbers before stage A was read; the default stays legacy through the 11-23 nightly). Previous: 2026-11-22 23:45 (T-UNITY-SPAWN-ON-ARC: the defect is every start, fix BUILT behind an arm `003cc59`, default legacy, NOT promoted; T-LINT-AT-CAR-PAIR-NOISE-FLOOR DONE `81e8536`; T-TEST-STEERING-DIRECTION-RULE DONE `b21d6a0`; T-SCORE-FLOOR-PICKER-EXPERIMENT DONE `4fe85cb` — floors 94.5 / 94.6 with all eight layers enforced).
 
 ---
 
@@ -390,7 +390,14 @@ must stay on the legacy arm. The default flips only after stages A–C, and afte
   third clause — read and reported there, not a gate on the spawn default. Numbers preregistered before these runs.
 - **Stage C — the ACC and L scenarios, arm true:** the L set by `lane_change_scenario_gate.py` in both regimes, the ACC set asleep (the
   regime the nightly judges it in). Gate: spawn lint PASS, and no scenario's verdict worse than its latest legacy verdict in the same regime.
-  Numbers preregistered before these runs.
+  - **C-L numbers (preregistered 2026-11-22 23:58, before the runs and before stage A was read):** L2, L3, L3b, L3c, L3d, L4, L5 at 90 s,
+    camera stride 22 (the 11-22 certification's protocol), AWAKE and ASLEEP, one run with the arm TRUE and one CONTROL with the arm false in
+    the same batch (28 runs). The control IS "the latest legacy verdict": the 11-22 certification (six PASS, L3c WARN, both regimes) was made
+    on the player before the rebuild, so it is the cross-check on the control, not the bar. **C1** spawn as A1. **C2** the gate tool's verdict
+    with the arm true is not worse than its control's (PASS < WARN < FAIL). **C3** contracts as A2. **C4** regime as A5. A cell that misses C2
+    is re-run 3 × per arm and judged on the median verdict — the only escalation allowed. A control that differs from the 11-22 certification
+    is reported as a player-rebuild difference and is not charged to the arm.
+  - **C-ACC numbers:** preregistered before those runs (after the 2026-11-23 nightly).
 - **Stage D — promote:** the launcher default (`start_av_stack.sh`; kill-switch `--spawn-at-ride-height false`), a "Comparison boundaries"
   row, goldens re-registered from stage A's awake arm-true runs, and the first-seconds differences stated with the boundary.
 
