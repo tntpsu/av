@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-21 21:33 (T-METRIC-OSC-GROWTH-AMPLITUDE: the amplitude floor PROMOTED — all six criteria hold, the 24 O1 runs carry 0 `GROWING` and re-score identically; the end-peak rule NOT promoted — its synthetic check failed on the window grid's phase → T-METRIC-OSC-GROWTH-END-ANCHOR). Previous: 2026-11-21 20:52 (T-METRIC-OSC-GROWTH-AMPLITUDE: the whole pool surveyed with today's detector — 1,655 recordings — and the criteria for an amplitude floor and an end-peak divergence rule preregistered before any scorer edit).
+**Last updated:** 2026-11-22 18:55 (T-NIGHTLY-STALE-RESULT-ON-DEAD-RUN: a dead nightly run mails its cause, never the last report's gate — exit 4 / 5 / 6, one retry after a usage-limit reset; T-GOLDEN-REFREEZE-2026-11-22: baselines 99.3–100.0, the 10-05 recordings kept as witnesses; the L set re-seeded, 5 PASS + 2 WARN awake; T-TEST-STEERING-DIRECTION-SIGN: a test helper's inverted sign, fixed — its rule stays OPEN; T-NIGHTLY-DELIVERY-DIRTY-TREE: Step 6 delivers only when tests/ was clean before the agent; committed 2026-11-22 19:20 as 7d2ae6a, 157e58b, 6b27933, ec3ddd4, 394f744, a5c87ca). Previous: 2026-11-21 21:33 (T-METRIC-OSC-GROWTH-AMPLITUDE: the amplitude floor PROMOTED — all six criteria hold, the 24 O1 runs carry 0 `GROWING` and re-score identically; the end-peak rule NOT promoted — its synthetic check failed on the window grid's phase → T-METRIC-OSC-GROWTH-END-ANCHOR).
 
 ---
 
@@ -149,6 +149,123 @@ the parallel suite, then the failing ids re-run serially (`nightly_pytest_serial
 and they run alone afterwards. Serially they pass 3 / 3 even at `taskpolicy -b` (they failed only beside 11 workers). Validated on last
 night's 8 failing files at `taskpolicy -b`, twice through `run_suite.sh`: parallel 319 / 319 passed, timing 4 passed + 1 xpass (the non-strict
 `test_warm_start_faster`) — 0 failures, against 6–7 per rep before today's two fixes.
+
+### T-NIGHTLY-DELIVERY-DIRTY-TREE — DONE 2026-11-22 (nightly, O0; `ec3ddd4`, live tonight)
+
+**Found by** reading tonight's 02:00 job against the tree this session leaves: 14 uncommitted files under `tests/`.
+
+**Defect:** `tools/nightly/PROMPT.md` Step 6 ran `git add tests/` unconditionally, then branched, committed, pushed and opened a PR whenever
+anything was staged. Its guard (`git diff --cached --quiet`) says whether SOMETHING is staged, not whose. `HEAD`'s block, run on a throwaway
+repo with FIXES=0 and two uncommitted files under `tests/`: branch `nightly/<date>` created, both files committed as "nightly: 0 fixes, 0 real
+breaks" (bash and zsh). The only protection since 2026-10-16 was a memory the agent may or may not apply; the remote's last dated nightly
+branch is 2026-04-28, so the path had not fired on a dirty tree. "Stage only the files you edited" would not have been enough tonight: the
+two files a STALE_BASELINE fix edits (`conftest.py`, `scoring_baselines.json`) carry the re-freeze.
+
+**Fix (script, not memory):** `tools/nightly/run.sh` writes `git status --porcelain -- tests/` to `/tmp/nightly_dirty_before_<date>.txt`
+after the suite and before the agent. Step 6 delivers only when `FIXES` > 0 AND that file exists and is empty; the commit is
+`git commit … -- tests/`, so a change the human staged elsewhere stays out. Otherwise `delivery=local_only` and the agent's fix stays in the
+working tree, named in the report. No snapshot (a run outside the wrapper) counts as dirty.
+
+**Verified:** `tests/test_nightly_run_guards.py` extracts the PROMPT's own Step 6 block and the wrapper's own snapshot command and runs them
+in a throwaway repo under bash and zsh — dirty-before → nothing staged, no branch, `gh` never called; FIXES=0 or no snapshot → nothing; clean
+start + a fix + a file staged outside `tests/` → the commit holds the one `tests/` file. Runbook entry added (`tools/nightly/run.sh`).
+
+**NOT tested:** the agent obeying "run the script as written" (it could still stage by hand); a real push + PR (no dated nightly branch
+since April); the same question for the sweep / acc-sweep / process-health prompts — they contain no git-writing command today (grep), so
+nothing to guard. **Cost on a dirty night:** a real fix is not delivered as a PR; it is in the tree and in the report.
+
+### T-TEST-STEERING-DIRECTION-SIGN — DONE 2026-11-22 (tests, O0; `394f744`)
+
+**Found by** the full suite on the uncommitted tree (18:31, `tools/nightly/run_suite.sh`): 1 failed / 5553 passed, reproduced serially —
+`tests/test_divergence_prevention.py::TestDivergencePrevention::test_steering_direction_consistency`, "3/3 (100 %) steering direction errors".
+Not caused by the day's edits: the test reads the NEWEST two-lane recording, and the hill_highway golden recorded at 17:35 became it. It would
+have been tonight's REAL_BREAK.
+
+**Measurement defect (fixed):** `_lateral_error_at_car` promised "ref_x sign" and returned Unity's road-frame d un-negated since 2026-11-13
+(`fa5eda4`). d is +right OF CENTRE; ref_x is + when the lane centre is right OF THE CAR — `drive_summary_core.select_lateral_error_frame`
+states the conversion in words ("negated road-frame d"). The helper's one signed consumer is this test; every other consumer takes `abs`.
+- At the three frames (695, 696, 1150 — two arc exits): car 0.10–0.11 m LEFT of centre, steering +0.05…+0.06 (right) and unwinding, error
+  rate falling to zero as the command does. Independent witness: the perception lookahead `control/lateral_error` reads +0.21…+0.23 at the
+  same frames (lane centre right of the car's axis). Corrective; read as wrong.
+- Pool replay of the corrected rule (627 eligible two-lane non-experiment recordings): 533 have NO qualifying frame, 94 are measured. Since
+  the 2026-11-13 15:27 player 26 of 28 measured recordings read 0 % wrong under the corrected sign — and 100 % wrong under the old one. The
+  test had been vacuous or failing for nine days, never measuring.
+- The 11-18 mask comment said "a car 0.10–0.18 m inside the arc read as wrong": read through the inverted helper. Measured on today's
+  goldens: LMPC sits OUTSIDE (s_loop 236 of 251 arc frames, mixed_radius 117 / 117), Stanley INSIDE (hairpin_15 321 / 328). The arc mask
+  stays — one of the two reads 100 % wrong whichever sign the error carries. Comment corrected.
+- A recording with no qualifying frame now SKIPS with its reason instead of passing (the sibling test's 11-21 idiom).
+
+**Verified:** the file 6 / 6, `test_real_data_validation.py` 5 / 5; full suite re-run 18:42 — 5554 passed, 0 failed, 18 skipped, 6 xfailed
+(timing pass 4 passed + 1 xpassed); the test PASSES on the hill_highway golden (3 / 3 frames corrective), the file tonight's nightly reads.
+
+**NOT fixed — T-TEST-STEERING-DIRECTION-RULE, OPEN (tests, O0):** the rule compares the command with the CROSS-TRACK sign alone. The 2 of
+28 exceptions are both asleep hairpin_15 runs (`recording_20261119_030214` 1 / 1, `recording_20261113_153758` 3 / 3): 1–3 frames at the R15
+exit under Stanley, car 0.11 m inside, lookahead reference 0.42–0.47 m to the LEFT of the car's axis — the heading term owns the command and
+the error still decays (0.107 → 0.020 m in 0.6 s). The test will read such a run as a break whenever it is the newest two-lane file at 02:00
+(today's AWAKE hairpin golden has no qualifying frame). The thresholds (0.1 m, 0.05) are from the lookahead era: the at-car p95 on arcs is 0.05–0.13 m on today's goldens,
+so the sample is 0–10 frames. Not tuned tonight — two files are not an identification. Options, the user's call: (a) retire the heuristic in
+favour of the sign lints on the newest recording (`curvature_sign_vs_steering`, `at_car_pair_convention`) plus `tests/test_lateral_sign_contract.py`,
+which already test the sign on a plant; (b) score the command against the law's own input (cross-track AND heading). Recommendation: (a).
+
+### T-NIGHTLY-STALE-RESULT-ON-DEAD-RUN — DONE 2026-11-22 (nightly, O0; `6b27933`, live tonight): a run that died on the usage limit mailed `gate=PASS`
+
+*What happened (2026-11-22):* nightly 02:26 exit 0 and sweep 03:10 exit 0 were real. The acc-sweep died at 04:18:40 on `You've hit your session
+limit · resets 6:10am` — an interactive session at 01:10 had opened the 5-hour window the 02:00–05:00 jobs share — exited 1, and its mail still
+read `gate=PASS pass=8 fail=0 warn=8`. Two independent readers: the subject counted the partial heartbeat (16 of 21 scenarios scored) as a gate,
+and the HTML badge rendered the 11-21 report. Process-health died 10 s into its 05:00 run on the same limit.
+*Fix:* `tools/nightly/run_guards.sh`, sourced by all four wrappers. A result is quoted only from a report THIS run wrote; otherwise the subject is
+the cause + `report NOT written` (heartbeat counts labelled `NOT a gate`) and `notify.py --stale-report` replaces the badge and labels the file on
+disk as the previous report. Exit classes 4 (usage limit; ONE retry after the reset when it is ≤ 4 h away and would start before 08:00),
+5 (`--max-budget-usd`), 6 (another job held the run lock for 2 h; nothing run). The lock is held only inside `run_job`, so a retried job
+cannot overlap the next wrapper's Unity run.
+*Also wrong, found on the way:* the sweep subject counted re-seed lines as tracks (`passed=8/6`); process-health's subject parser keyed on a
+heading the report has not carried since 2026-10, so no subject ever showed the stage; every green nightly was mailed as `complete (exit=0, no
+report parsed)`; process-health's $3 budget ended the 10-18, 11-08 and 11-15 runs in the retro step AFTER the report was written (three good
+weeks mailed as failures) — now $6, and a budget stop after the report keeps the result with a `[BUDGET EXCEEDED … after the report was
+written]` note.
+*Verified:* `tests/test_nightly_run_guards.py` (65) + `tests/test_nightly_report_render.py::TestStaleReport` (7): the 11-22 acc-sweep and
+process-health logs replayed through each wrapper's real `compose_subject`; the real process-health wrapper run end to end against a stub
+CLI in five scenarios (limit far → exit 4 not retried; limit near → waited, retried once, exit 0; budget after the report → exit 5, result
+kept; lock held → exit 6, 0 `claude -p` calls; clean).
+*NOT tested:* the nightly, sweep and acc-sweep wrappers as whole scripts (acc-sweep's pre-flight launches Unity and its `run_job` prunes
+recordings — only their composers and wiring are tested); a real usage-limit hit and a real overnight retry; a weekly limit's exact wording
+(the day-named form is a guess from the session form — it is classified, never retried).
+*Decision (mine; the alternative is the user's):* bounded retry + explicit exit class + run lock. A separate credential for the jobs would
+remove the coupling with interactive sessions and costs money — not decided. The nightly's $5 budget was left alone (no budget stop on record).
+
+### T-GOLDEN-REFREEZE-2026-11-22 — DONE 2026-11-22 (tests / sweep, O0; `157e58b`, the e-stop count `7d2ae6a`): the baselines the sweep compares against were six weeks behind the car
+
+*Why:* the 11-22 03:00 sweep reported deltas of +10.5 (s_loop), +49.1 (hairpin_15), +4.9 (hill) against the 2026-10-05 baselines. Its rule is
+"no track dropped > 2 pts vs baseline": against 50.2, hairpin could lose 47 points and stay green.
+*Done:* `tests/fixtures/scoring_baselines.json`, `golden_recordings.json` and `BASELINE_SCORES` re-frozen on six runs of 2026-11-22 17:29–17:35
+(AWAKE — median dt 0.050 s read from each recording; lint 0 FAIL; 0 e-stops): s_loop 99.5, highway_65 100.0, hairpin_15 99.3, sweeping_highway
+99.9, mixed_radius 99.6, hill_highway 99.6; lowest layer Trajectory 97.1 (hairpin_15). `GOLDEN_BELOW_FLOOR` is EMPTY. The six 10-05 recordings
+stay as `legacy_tracks` WITNESSES (`tests/test_golden_witnesses.py`): they pin that the scorer still reads the old defects low (s_loop 89.3,
+hairpin 50.2, hill 94.8, sweeping 96.4) — a re-freeze must not erase the proof that the detectors fire. `tools/nightly/sweep/PROMPT.md` and
+`.claude/commands/sweep.md` say that a negative delta is now a real finding.
+*Found on the way — the "0 e-stops" golden assertion was vacuous:* four readers took `executive_summary.get("emergency_stops", 0)` and the
+scorer never wrote that key. It does now (rising edges, `tools/drive_summary_core.py`); both golden tests index the key.
+*Left alone, with reasons:* `SCORE_TOLERANCES` (unchanged — the tolerance is about scorer drift, not the car); `tests/scores.json` (next task).
+*NOT tested:* the baselines are AWAKE runs and the sweep runs ASLEEP; the 03:08 sweep's own scores for the same six tracks are within 0.1 of
+them, but the cadence regime of those six recordings was not checked. One run per track.
+
+### T-SCORE-FLOOR-PICKER-EXPERIMENT — OPEN 2026-11-22 (tests, O0): `tests/scores.json` cannot be raised until its picker rejects EXPERIMENT recordings
+
+`tests/test_score_floors.py` reads the mtime-latest recording per track and does not reject experiment recordings (steer injection, a
+`config/exp_*.yaml` overlay). Its floors still sit at the pre-fix values; raising them to today's 99s would let a daytime A/B arm trip the
+nightly as a REAL_BREAK. Make the picker use the same rejection as every other freshest-per-track picker, then raise via
+`tools/update_score_floor.py`.
+
+### L set re-seeded on the promoted config — 2026-11-22 17:36–17:48 (O3 groundwork; 7 runs, one per scenario, AWAKE only)
+
+Last night's quick-pass read all seven L scenarios as WARN on recordings older than the 11-19 / 11-20 promotions. Re-run on config
+`acd00d10d63f`, stack `0ebe074`; every run lint 0 FAIL, 0 e-stops, 0 collisions; verdicts from `lane_change_scenario_gate.py`:
+L2 PASS 97.26 · L3 PASS 96.59 (one justified abort: 0.124 m beyond the planned turnaround against the 0.20 m margin, excursion 0.491 m, then
+two successes) · L3b PASS 97.32 · L3c WARN 97.16 (lint WARN `signal_integrity_rate_limit_source` only) · L3d WARN 97.27 (lint WARN
+`lmpc_heading_lead` only) · L4 PASS 97.24 (0 changes, by design) · L5 PASS 97.24. Overall sits near 97 because Perception reads 71–77 on the
+3-lane track (report-only there: T-PERC-SINGLE-LINE-FALLBACK, O5).
+*NOT tested:* the asleep regime (tonight's acc-sweep quick-pass will re-read these AWAKE recordings unless it runs fresh); repeatability —
+one run each; the two lint WARNs were not diagnosed.
 
 ### T-ODOMETER-TELEPORT-GUARD-HITCH — PROMOTED 2026-11-21 15:45 (`trajectory.map_odometer_teleport_bound: kinematic`; kill `config/exp_ab_odometer_teleport_fixed.yaml`) — a Unity hitch at speed dropped distance from the odometer; lint frame FIXED 2026-11-21 00:48
 

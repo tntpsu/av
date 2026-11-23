@@ -1,6 +1,59 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-21 21:33 (oscillation-growth amplitude floor PROMOTED — the 24 O1 runs carry 0 `GROWING`; the end-peak rule NOT promoted). Previous: 2026-11-21 20:30 (O1 gate: 24 / 24 runs pass every measured criterion; lint track lookup fixed; one scorer item open).
+**Last updated:** 2026-11-22 18:55 (a dead nightly run mails its cause, never the last report's gate — `tools/nightly/run_guards.sh`, exit 4 / 5 / 6; process-health re-run clean on $6; goldens re-frozen at 99.3–100.0 with the 10-05 recordings kept as witnesses; L set re-seeded awake, 5 PASS + 2 WARN; full suite 5561 passed / 0 failed after one TEST defect — an inverted sign in the steering-direction test's helper; the nightly's delivery step no longer stages uncommitted work under tests/; committed 2026-11-22 19:20 as 7d2ae6a, 157e58b, 6b27933, ec3ddd4, 394f744, a5c87ca; local main is not pushed). Previous: 2026-11-21 21:33 (oscillation-growth amplitude floor PROMOTED — the 24 O1 runs carry 0 `GROWING`; the end-peak rule NOT promoted).
+
+## 2026-11-22 18:55 — a dead nightly run mails its cause, not last night's gate; goldens re-frozen; L set re-seeded (committed 19:20)
+
+- **Last night, read from the logs:** nightly 02:26 exit 0, `PASS (5437 tests)`, 0 fixes / 0 REAL_BREAKs, timing pass 4 passed + 1 xpass — real.
+  Sweep 03:10 exit 0, 6 / 6 — real. The acc-sweep DIED at 04:18:40 on `You've hit your session limit · resets 6:10am`, exit 1, and its mail read
+  `gate=PASS pass=8 fail=0 warn=8`: the subject counted a partial heartbeat (16 of 21 scenarios) as a gate and the badge was the 11-21 report's.
+  Process-health died 10 s into its 05:00 run on the same limit. The limit: an interactive session at 01:10 opened the 5-hour usage window
+  the four jobs share.
+- **Guards — `tools/nightly/run_guards.sh`, sourced by all four wrappers. Committed `6b27933`; live at tonight's 02:00 (launchd runs the repo
+  path):** a result is quoted only from a report THIS run wrote. Exit classes 2 (report not written), 3 (not logged in), 4 (usage limit — one
+  retry after the reset when it is ≤ 4 h away and would start before 08:00), 5 (`--max-budget-usd`), 6 (run lock held 2 h, nothing run).
+  `notify.py --stale-report REASON` replaces the badge and labels the file on disk as the previous report. **A subject without `gate=` /
+  `PASS (` is "no result", never a pass.** Detail, tests and the list of what is NOT tested: tasks.md, T-NIGHTLY-STALE-RESULT-ON-DEAD-RUN;
+  usage: `docs/SCRIPT_RUNBOOK.md`.
+- **Four more mail defects fixed on the way:** the sweep subject counted re-seed lines as tracks (`passed=8/6`); process-health's stage parser
+  had matched nothing since 2026-10; every green nightly mailed as `complete (exit=0, no report parsed)`; process-health's $3 budget ended
+  the 10-18, 11-08 and 11-15 runs in the retro step AFTER the report was written (three good weeks mailed as failures) → $6.
+- **Process-health re-run for 11-22 (18:23–18:28, the real wrapper, $6):** exit 0, report written 18:26, run lock released, subject
+  `av process-health 2026-11-22: PROCESS_HEALTH stage=Design(45%) entries=113` (the composer replayed on the real report — the wrapper does
+  not log the subject it mails; delivery was not checked in the inbox). 113 entries (+27 in a week); Design 45.1 %; signal-routing now ties
+  missing-physics at 15 / 51; `compute_clock_audit()` has been report-only for 48 days — its fifth weekly flag, a promote-or-delete decision.
+  The re-run overwrote the 05:00 log; its failure line is pinned in `test_process_health_2026_11_22_is_a_usage_limit_not_last_weeks_report`.
+- **Goldens re-frozen (T-GOLDEN-REFREEZE-2026-11-22):** six AWAKE runs of 11-22 17:29–17:35, overall 99.3–100.0, lowest layer Trajectory
+  97.1 (hairpin_15); `GOLDEN_BELOW_FLOOR` is empty; the six 10-05 recordings stay as `legacy_tracks` witnesses
+  (`tests/test_golden_witnesses.py`). **From tonight a negative sweep delta is a real finding (> 2 pts = regression)** — until today hairpin
+  could lose 47 points against its 50.2 baseline and stay green. The scorer now writes `executive_summary["emergency_stops"]`: the goldens'
+  "0 e-stops" assertion had been reading a key nobody wrote, with a default of 0.
+- **L set re-seeded on the promoted config** (`acd00d10d63f`; AWAKE, one run each, 17:36–17:48): L2 / L3 / L3b / L4 / L5 PASS, L3c / L3d WARN
+  on one lint WARN each (`signal_integrity_rate_limit_source`, `lmpc_heading_lead` — not diagnosed); 0 e-stops, 0 collisions, 0 lint FAIL.
+- **Full suite on this tree, before it was committed** (`tools/nightly/run_suite.sh`, normal CPU priority, no Unity): 18:31 — 1 failed / 5553 passed
+  (reproduced serially); 18:42 after the fix — 5554 passed; 18:48 on the final tree — **5561 passed, 0 failed**, 18 skipped, 6 xfailed.
+  Timing pass 4 passed + 1 xpassed each time. Last night's nightly: 5437 passed.
+- **The one failure was the test, not the car (T-TEST-STEERING-DIRECTION-SIGN):** `test_steering_direction_consistency` reads the newest
+  two-lane recording — since 17:35 the hill_highway golden — and its helper had returned Unity's cross-track (+right of centre) where ref_x
+  sign (+ = centre right of the car) was promised, since 2026-11-13. Hidden for nine days by a pass with zero qualifying frames (533 of 627
+  eligible recordings have none). Corrected sign: 26 of 28 measured recordings since the 11-13 player read 0 % wrong; the old sign reads them
+  100 % wrong. An empty sample now skips with its reason. **Open (T-TEST-STEERING-DIRECTION-RULE):** the rule ignores the heading term — an
+  asleep hairpin_15 run that is the newest two-lane file at 02:00 reads 1–3 Stanley exit frames as a break. That would be the test, not a
+  regression; tomorrow night's nightly reads whatever tonight's sweeps record last on a two-lane track.
+- **Nightly delivery guarded (T-NIGHTLY-DELIVERY-DIRTY-TREE; `ec3ddd4`, live tonight):** `PROMPT.md` Step 6 ran `git add tests/`
+  unconditionally — on a green night with uncommitted work under `tests/` (14 files tonight) it commits that work as "nightly: 0 fixes, 0 real
+  breaks" on `nightly/<date>`, pushes and opens a PR (reproduced on a throwaway repo from `HEAD`'s block; local `main` is 157 commits ahead of
+  `origin`). Now the wrapper snapshots `git status --porcelain -- tests/` before the agent and Step 6 delivers only when `FIXES` > 0 and the
+  snapshot is empty, committing `-- tests/` only. Tests execute the PROMPT's own block under bash and zsh.
+- **Regime note for tonight:** every run today was AWAKE and the nightly runs ASLEEP. A freshest-per-track picker may read today's awake
+  recordings tonight — state the regime with any lateral number taken from them.
+- **Commits (19:20, not pushed — local `main` stays ahead of `origin`):** `7d2ae6a` the e-stop count in the scorer summary · `157e58b` goldens
+  re-registered + witnesses · `6b27933` run guards · `ec3ddd4` delivery guard · `394f744` steering-direction test sign · `a5c87ca` automation
+  reports. `157e58b`'s body says "eight strict xfails": that is the count of xfailed TESTS in `0153ebb`'s run; the list held 7 entries.
+- **Open, the user's call:** (1) a separate credential for the nightly jobs — the one change that removes the coupling with interactive
+  sessions; the guards only bound the damage. (2) O0's done-when reads the TEST report only; the false mail came from a job it does not name.
+  (3) `tests/scores.json` floors are not raised (T-SCORE-FLOOR-PICKER-EXPERIMENT).
+
 
 ## 2026-11-21 21:33 — a GROWING label needs a size: amplitude floor PROMOTED, end-peak rule NOT
 
