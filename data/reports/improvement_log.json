@@ -1982,5 +1982,20 @@
     "prevention": "A test with an empty sample SKIPS with its reason instead of passing (done); a rule added to a recording-dependent test is replayed over the whole pool before it is trusted, not read off the newest file; a helper that converts a signed field is checked against the scorer's own conversion (select_lateral_error_frame).",
     "detection_method": "Full suite on the re-registered tree (unit test failure), then a replay of the test's rule over the 627 eligible recordings",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-22",
+    "commit_summary": "bba3ec7 fix(lint): judge lane-change settle frames apart from pre-steer conflicts",
+    "issue": "lint lmpc_heading_lead rule (ii) WARNed the awake L3d run (6 'pre-steer conflict' frames before the R500 entry) with the reference already path_extrapolated, and its advice named a setting already in force; the lane-change gate turned it into a scenario WARN",
+    "deduction_eliminated": "L3d awake gate verdict WARN -> PASS (97.27); no score change (lint WARN, not a layer deduction)",
+    "tracks_affected": [
+      "highway_3lane_l3d_two_reactive_followers"
+    ],
+    "root_cause": "rule (ii) counts every frame in the 1.5 s before a map-kappa step where the lead term opposes the turn; it had no lane-change manoeuvre exclusion. The six frames (41.88-42.10 s) are the heading settle of a committed-past-abort change (window 34.77-43.82 s) that ended 2.2 s before the arc entry - the check encoded only the case it was written for (an arc entry with no change next to it)",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "a windowed lint rule on a lateral signal declares what it does inside a manoeuvre window (judged, reported or excluded) when it is written, as the oscillation-growth scorer does; opposing frames inside a change are now reported as manoeuvre_frames, and the WARN advice is conditional on the recorded arm so it can never recommend the setting in force",
+    "detection_method": "lane_change_scenario_gate.py on the awake L re-seed (lint_warn check), then the frame list of heading_lead_analysis against lane_change_analysis.manoeuvre_windows",
+    "detection_delay_iterations": 0
   }
 ]
