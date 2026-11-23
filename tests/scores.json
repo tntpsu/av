@@ -1,22 +1,30 @@
 {
- "_comment": "Score floors \u2014 minimum acceptable scores per track. Update after each validated improvement run using: python tools/update_score_floor.py --track <track> --score <score>. Do not lower floors without team review.",
- "_last_updated": "2026-10-05",
- "floors": {
-  "sloop": {
-   "overall": 77.0,
-   "Safety": 85.0,
-   "Trajectory": 77.0,
-   "Control": 70.0,
-   "Perception": 75.0,
-   "notes": "2026-10-05: re-based to the at-car lateral frame + real clock (T-METRIC-LATERAL-ERROR-FRAME, T-CLOCK-SYNTHETIC-CAPTURE-TIMESTAMP). The 88.0/80.0 floors were set on 2026-03-21 in the lookahead (ref_x) frame, which under-reported s_loop's R40 error ~3x; truthful latest: overall 79.0, Trajectory 79.6, Control 97.9 (recording_20261005_002539). Floors sit 2 pts under; raise when the lateral loop is re-based on the at-car error (tests/conftest.py GOLDEN_BELOW_FLOOR tracks the same breach). Previous notes: baseline after target_lane=center fix (+38% lat RMSE improvement)."
-  },
-  "hill_highway": {
-   "overall": 92.0,
-   "Safety": 85.0,
-   "Trajectory": 80.0,
-   "Control": 65.0,
-   "Perception": 75.0,
-   "notes": "Floor raised to 92.0 after EMA regression detected (2026-03-21). Best validated score: 92.3 (2026-03-20). Floor at 92.0 gives 0.3pt headroom while catching regressions like the 91.7 EMA run. | 2026-10-05: unchanged; at-car frame + real clock latest = 99.5 overall."
+  "_comment": "Score floors \u2014 minimum acceptable scores per track. Update after each validated improvement run using: python tools/update_score_floor.py --track <track> --score <score>. Do not lower floors without team review.",
+  "_last_updated": "2026-11-22",
+  "floors": {
+    "sloop": {
+      "overall": 94.5,
+      "Safety": 95.0,
+      "Trajectory": 92.9,
+      "Control": 95.0,
+      "Perception": 95.0,
+      "notes": "2026-11-22: raised from 77.0 to 0.95 x today's golden (recording_20261122_172928, display awake, 0.12 g budget): overall 99.46, Trajectory 97.84, SpeedCompliance 99.56, the other six layers 100. All eight layers now carry a floor (until today the layer update read a key the scorer never emitted). Replayed over the six production drives since the 11-19 budget promotion, 3 awake + 3 asleep: overall 99.46-99.50, min margin 4.7. A drift rail, not the pass bar (every layer >= 95).",
+      "LongitudinalComfort": 95.0,
+      "SignalIntegrity": 95.0,
+      "SpeedCompliance": 94.6,
+      "LaneCompliance": 95.0
+    },
+    "hill_highway": {
+      "overall": 94.6,
+      "Safety": 95.0,
+      "Trajectory": 93.4,
+      "Control": 95.0,
+      "Perception": 95.0,
+      "notes": "2026-11-22: raised from 92.0 to 0.95 x today's golden (recording_20261122_173518, display awake): overall 99.61, Trajectory 98.33, the other seven layers 100. All eight layers now carry a floor. Replayed over the 42 production drives since 11-19 in both cadence regimes: overall 98.96-99.75, Trajectory 97.83-98.94; one below a floor, recording_20261120_150959 (Perception 94.0), which is cadence-invalid and skipped by the test. A drift rail, not the pass bar (every layer >= 95).",
+      "LongitudinalComfort": 95.0,
+      "SignalIntegrity": 95.0,
+      "SpeedCompliance": 95.0,
+      "LaneCompliance": 95.0
+    }
   }
- }
 }

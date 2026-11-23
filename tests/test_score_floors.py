@@ -44,6 +44,9 @@ _REC_DIR   = _ROOT / "data" / "recordings"
 
 sys.path.insert(0, str(_ROOT))
 sys.path.insert(0, str(_ROOT / "tools"))
+sys.path.insert(0, str(_ROOT / "tools" / "debug_visualizer"))
+
+MIN_SAMPLE_FRAMES = 200
 
 
 # ---------------------------------------------------------------------------
@@ -94,6 +97,20 @@ def _recording_track_id(p: Path) -> str | None:
     return None  # truly untagged — caller may use as wildcard fallback
 
 
+def _is_track_sample(p: Path) -> bool:
+    """A track's sample is a production drive of usable length — the rule every freshest-per-track picker applies
+    (`suite_history.latest_per_track`, the lint test's `_fresh_per_track`). An EXPERIMENT recording (steer injection, a
+    `config/exp_*.yaml` overlay) measures its arm, not the track: with floors near today's scores a daytime A/B run would
+    trip the nightly as a REAL_BREAK (T-SCORE-FLOOR-PICKER-EXPERIMENT, 2026-11-22)."""
+    import h5py
+    from backend.invariant_lint import experiment_arm
+    try:
+        with h5py.File(p, "r") as f:
+            return "vehicle/unity_time" in f and len(f["vehicle/unity_time"]) >= MIN_SAMPLE_FRAMES and not experiment_arm(f)
+    except Exception:
+        return False
+
+
 def _find_latest_recording(track: str) -> Path | None:
     """Return the most recently modified .h5 recording that is likely for *track*."""
     if not _REC_DIR.exists():
@@ -108,7 +125,7 @@ def _find_latest_recording(track: str) -> Path | None:
         if tid is None:
             # Untagged recording — keep as wildcard fallback
             untagged.append(p)
-        elif track_key in tid.replace("_", ""):
+        elif tid.replace("_", "") == track_key:      # the id itself: a scenario ON the track (`s_loop_…`) is another sample
             candidates.append(p)
         # If tid is set but doesn't match this track, skip — don't use as fallback.
 
@@ -118,7 +135,7 @@ def _find_latest_recording(track: str) -> Path | None:
                 candidates.append(p)
 
     if candidates:
-        return max(candidates, key=lambda p: p.stat().st_mtime)
+        return next((p for p in sorted(candidates, key=lambda p: p.stat().st_mtime, reverse=True) if _is_track_sample(p)), None)
 
     # Fallback: accept most recent untagged recording (user runs one track at a time,
     # older recordings lack metadata). Tagged recordings that didn't match are excluded.
@@ -199,17 +216,17 @@ def test_layer_scores_meet_floors(track, floor):
             f"Skipping layer floor check — re-run in Unity for a valid comparison."
         )
 
-    layers = result.get("layer_breakdowns", {})
-
-    if not layers:
-        pytest.skip(f"layer_breakdowns not found in result for {recording.name}")
+    # `layer_scores` is the scorer's flat {layer: score}. Until 2026-11-22 this read `layer_breakdowns`, a key the scorer never emitted, and SKIPPED on
+    # every run — so a missing map or a floor for a layer the scorer does not emit is a failure here, never a skip.
+    layers = result.get("layer_scores") or {}
+    assert layers, f"No layer_scores in the scorer's summary for {recording.name}"
 
     layer_names = [k for k in floor if not k.startswith(("overall", "notes", "_"))]
+    unknown = [k for k in layer_names if k not in layers]
+    assert not unknown, f"Track '{track}': scores.json holds a floor for {unknown}, which the scorer does not emit (it emits {sorted(layers)})"
     failures = []
     for layer_name in layer_names:
-        if layer_name not in layers:
-            continue
-        actual = float(layers[layer_name].get("final_score", 0.0))
+        actual = float(layers[layer_name])
         minimum = float(floor[layer_name])
         if actual < minimum:
             failures.append(f"  {layer_name}: {actual:.1f} < floor {minimum:.1f}")
@@ -218,3 +235,33 @@ def test_layer_scores_meet_floors(track, floor):
         f"Track '{track}' layer score regressions in {recording.name}:\n"
         + "\n".join(failures)
     )
+
+
+# ---------------------------------------------------------------------------
+# The picker
+# ---------------------------------------------------------------------------
+
+def _write_recording(p: Path, track_id: str, mtime: int, *, frames: int = 300, overlay: str | None = None) -> None:
+    import os
+    import h5py
+    import numpy as np
+    with h5py.File(p, "w") as f:
+        f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": track_id}})
+        f.create_dataset("vehicle/unity_time", data=np.arange(frames) * 0.05)
+        f.create_dataset("meta/runtime_config_json", (1,), dtype=h5py.string_dtype(), data=[json.dumps({"config_overlay_path": overlay})])
+    os.utime(p, (mtime, mtime))
+
+
+def test_the_picker_returns_the_newest_production_drive_of_the_track_itself(tmp_path, monkeypatch):
+    """Newest first: an A/B arm, an aborted run and a scenario ON the track are each not the track's sample."""
+    monkeypatch.setattr(sys.modules[__name__], "_REC_DIR", tmp_path)
+    prod = tmp_path / "recording_20261122_172928.h5"
+    _write_recording(prod, "s_loop", 1_700_000_000)
+    _write_recording(tmp_path / "recording_20261122_180000.h5", "s_loop", 1_700_000_100, overlay="config/exp_ab_budget_0_10.yaml")
+    _write_recording(tmp_path / "recording_20261122_190000.h5", "s_loop", 1_700_000_200, frames=40)
+    _write_recording(tmp_path / "recording_20261122_200000.h5", "s_loop_s1_lead", 1_700_000_300)
+    assert _find_latest_recording("sloop") == prod
+    _write_recording(tmp_path / "recording_20261122_210000.h5", "s_loop", 1_700_000_400, overlay="config/acc_highway.yaml")
+    assert _find_latest_recording("sloop").name == "recording_20261122_210000.h5"     # a production overlay is still a sample
+    assert _find_latest_recording("hill_highway") is None
+

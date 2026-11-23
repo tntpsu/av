@@ -23,6 +23,7 @@ _FLOORS = _ROOT / "tests" / "scores.json"
 
 sys.path.insert(0, str(_ROOT))
 sys.path.insert(0, str(_ROOT / "tools"))
+sys.path.insert(0, str(_ROOT / "tests"))    # the picker lives with its test; without this the layer update was skipped on every run
 
 
 def _load() -> dict:
@@ -74,14 +75,15 @@ def main():
         recording = _find_latest_recording(track)
         if recording:
             result = analyze_recording_summary(recording)
-            layers = result.get("layer_breakdowns", {})
-            for layer_name, layer_data in layers.items():
-                layer_score = float(layer_data.get("final_score", 0.0))
-                layer_floor = round(layer_score * args.headroom, 1)
+            layers = result.get("layer_scores") or {}
+            for layer_name, layer_score in layers.items():
+                layer_floor = round(float(layer_score) * args.headroom, 1)
                 old_floor   = float(floors[track].get(layer_name, 0.0))
                 if layer_floor >= old_floor or args.force:
                     floors[track][layer_name] = layer_floor
-            print(f"[update_score_floor] Layer floors updated from {recording.name}")
+            print(f"[update_score_floor] {len(layers)} layer floors read from {recording.name}")
+        else:
+            print(f"[update_score_floor] No production recording of '{track}' — layer floors unchanged")
     except Exception as e:
         print(f"[update_score_floor] Skipping layer update: {e}")
 
