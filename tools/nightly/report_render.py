@@ -183,28 +183,38 @@ _ACC_ROW = re.compile(
 )
 
 
+_ACC_COUNT_KEYS = ("pass", "fail", "warn", "skip", "amb")      # each is a prefix of its row verdict (SKIPPED, AMBIGUOUS)
+
+
 def parse_acc_sweep(text: str, date: str) -> Report:
     r = Report(job="acc-sweep", date=date, raw=text)
     r.gate = _first(r"^GATE:\s*(\w+)", text) or "UNKNOWN"
-    night = _first(r"\(Night\s*(\d+)\)", text)
+    night = _first(r"\bNight[\s-]*(\d+)", (text.strip().splitlines() or [""])[0])      # the TITLE's: "(Night 43)", "Night-88 (date)" and "Night 93 (date)" have all been written
     mode = _first(r"^Mode:\s*(.+)$", text)
     counts = _first(r"^(pass=\d+.*total=\d+)", text, re.M | re.I)
     frame = _first(r"^(?:Scoring frame|Post-09-22 scoring):\s*(.+)$", text)
-    if night:
-        r.kpis.append(("Night", night))
-    for kv in re.findall(r"(pass|fail|warn|skip|amb)=(\d+)", counts, re.I):
-        r.kpis.append((kv[0].upper(), kv[1]))
-    if mode:
-        r.kpis.append(("Mode", mode))
-    if frame:
-        r.notes.append("Scoring: " + frame)
-
     r.columns = ["Scenario", "Base track", "Recording", "Verdict", "Score", "Sub-scores / note"]
     r.verdict_col = 3
     for ln in text.splitlines():
         m = _ACC_ROW.match(ln.strip())
         if m:
             r.rows.append([f"{m['id']} {m['name']}", m["base"], m["age"], m["verdict"], m["score"], m["sub"].strip()])
+
+    # The tiles count the table's ROWS. The report's own count line is typed by the agent: on 2026-11-23 it read
+    # pass=18 warn=3 over a table of 19 PASS + 2 WARN (it had counted its three "Warnings:" blocks), while the subject,
+    # counted by the wrapper from the heartbeat, said 19 / 2. The line is the fallback when no row parses.
+    stated = [(k.lower(), int(v)) for k, v in re.findall(r"(pass|fail|warn|skip|amb)=(\d+)", counts, re.I)]
+    tally = {k: sum(row[r.verdict_col][:len(k)].lower() == k for row in r.rows) for k in _ACC_COUNT_KEYS}
+    if night:
+        r.kpis.append(("Night", night))
+    r.kpis.extend((k.upper(), str(v)) for k, v in (tally.items() if r.rows else stated))
+    if mode:
+        r.kpis.append(("Mode", mode))
+    if frame:
+        r.notes.append("Scoring: " + frame)
+    if r.rows and stated and any(tally[k] != v for k, v in stated):
+        r.notes.append("Counts above are the table's " + f"{len(r.rows)} rows (" + " ".join(f"{k}={tally[k]}" for k in _ACC_COUNT_KEYS if tally[k]) + "); the report's own count line reads \""
+                       + " ".join(counts.split()) + "\".")
 
     r.changes = [ln.strip() for ln in _block_after(r"^(Changes (from|vs)|DELTA vs|What changed|CHANGES)", text) if ln.strip()]
     contact = re.findall(r"^\s*Physical Contact:.*$", text, re.M)

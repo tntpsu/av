@@ -216,7 +216,9 @@ Keep these exact shapes or the email degrades to the raw text:
 
 - One results row per scenario: `ID  (track_id)  base_track  rec_age  VERDICT  score  sub-scores/note`
   (VERDICT ∈ PASS FAIL WARN SKIP AMB). The header line and `(Night N)` in the title.
-- The canonical `GATE: PASS|FAIL` line and the `pass=N fail=N warn=N skip=N amb=N total=N` line.
+- The canonical `GATE: PASS|FAIL` line and the `pass=N fail=N warn=N skip=N amb=N total=N` line. That line counts
+  the table's ROWS by verdict — a note under "Warnings:" that is not a scenario's verdict (a staleness carry-over)
+  is not a WARN. The renderer counts the rows itself and prints any disagreement with this line in the mail.
 - A `Changes from Night-N (date):` heading followed by one indented line per change,
   ending with a blank line.
 - One block per FAIL/WARN starting with `ID — track_id [recording, age]`, whose

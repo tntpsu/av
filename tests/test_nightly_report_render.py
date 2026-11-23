@@ -106,6 +106,34 @@ class TestAccSweep:
         assert r.next_steps and r.next_steps[0].startswith("A1: Human — lower A1 lead speed")
         assert any(n.startswith("Scoring:") for n in r.notes)
 
+    def test_the_count_tiles_count_the_table_rows_not_the_reports_own_line(self):
+        # 2026-11-23: the agent's line read pass=18 warn=3 over a table of 19 PASS + 2 WARN, and the mail's subject (counted by the
+        # wrapper from the heartbeat) said 19 / 2 over a body that said 18 / 3. This fixture's own line is not its table either.
+        r = rr.parse_acc_sweep(ACC, "2026-09-24")
+        k = dict(r.kpis)
+        assert (k["PASS"], k["FAIL"], k["WARN"], k["SKIP"], k["AMB"]) == ("4", "1", "1", "0", "0")
+        assert any(n.startswith("Counts above are the table's 6 rows") and "pass=3 fail=1 warn=0" in n for n in r.notes)
+        assert "Counts above are the table" in rr.render_html(r, "subject", "", {})
+
+    @pytest.mark.parametrize("title", ["ACC SCENARIO SWEEP — Night 93 (2026-11-23)", "ACC SCENARIO SWEEP — Night-93 (2026-11-23)", "ACC SCENARIO SWEEP — 2026-08-15  (Night 93 post-blackout)"])
+    def test_the_night_number_is_read_from_every_title_shape_written_so_far(self, title):
+        r = rr.parse_acc_sweep(title + "\nGATE: PASS\n\nChanges from Night-92 (2026-11-22):\n  none\n", "2026-11-23")
+        assert dict(r.kpis)["Night"] == "93"
+
+    def test_a_count_line_that_agrees_with_the_table_adds_no_note(self):
+        r = rr.parse_acc_sweep(ACC.replace("pass=3  fail=1  warn=0  skip=0  amb=0  total=4", "pass=4  fail=1  warn=1  skip=0  amb=0  total=6"), "2026-09-24")
+        assert dict(r.kpis)["PASS"] == "4" and not any(n.startswith("Counts above") for n in r.notes)
+
+    def test_skipped_and_ambiguous_rows_are_counted_under_their_short_keys(self):
+        rows = "H2  (highway_h2_cut_in)  highway_65  8d  SKIPPED  n/a  stale\nH9  (highway_h9_cut_out)  highway_65  1d  AMBIGUOUS  n/a  two candidates\n"
+        k = dict(rr.parse_acc_sweep("ACC SWEEP (Night 5)\n" + rows + "GATE: PASS\n", "2026-09-24").kpis)
+        assert (k["PASS"], k["SKIP"], k["AMB"]) == ("0", "1", "1")
+
+    def test_with_no_table_row_the_reports_own_count_line_is_shown(self):
+        r = rr.parse_acc_sweep("ACC SWEEP (Night 5)\nGATE: PASS\npass=4 fail=0 warn=1 skip=0 amb=0 total=5\n", "2026-09-24")
+        assert dict(r.kpis)["PASS"] == "4" and dict(r.kpis)["WARN"] == "1" and not r.notes
+        assert "PASS" not in dict(rr.parse_acc_sweep("ACC SWEEP (Night 5)\nGATE: PASS\n", "2026-09-24").kpis)
+
     def test_render_html_has_badge_next_steps_first_and_table(self):
         r = rr.parse_acc_sweep(ACC, "2026-09-24")
         html = rr.render_html(r, "av acc-sweep 2026-09-24: gate=FAIL", "preflight dt_p95: 153ms (threshold ≤250ms)", {"Preflight": "153ms"})
