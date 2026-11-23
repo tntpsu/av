@@ -1,43 +1,40 @@
-step0_started 2026-11-22 2026-11-22T04:00:28-05:00
-step1_playbook_read 2026-11-22T04:03:29-05:00
-scenario_A2_running 2026-11-22T04:04:23-05:00
-scenario_H3_running 2026-11-22T04:04:23-05:00
-scenario_H5_running 2026-11-22T04:04:23-05:00
-scenario_H6_running 2026-11-22T04:04:23-05:00
-scenario_H8_running 2026-11-22T04:04:23-05:00
-scenario_H9_running 2026-11-22T04:04:23-05:00
-scenario_H10_running 2026-11-22T04:04:23-05:00
-scenario_H11_running 2026-11-22T04:04:23-05:00
-scenario_G1_running 2026-11-22T04:04:23-05:00
-scenario_G2_running 2026-11-22T04:04:23-05:00
-scenario_A2_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_H2_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_H3_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_H5_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_H6_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_H8_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_H9_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_H10_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_H11_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_L2_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_L3_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_L3b_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_L3c_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_L3d_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_L4_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_L5_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
-scenario_A1_running 2026-11-22T04:07:20-05:00
-scenario_H4_running 2026-11-22T04:07:20-05:00
-scenario_H7_running 2026-11-22T04:07:20-05:00
-scenario_G1_running 2026-11-22T04:07:20-05:00
-scenario_G2_running 2026-11-22T04:07:20-05:00
-scenario_H4_e2e_running 2026-11-22T04:07:40-05:00
-scenario_H4_e2e_done 2026-11-22T04:09:52-05:00
-scenario_A1_e2e_running 2026-11-22T04:09:52-05:00
-scenario_A1_e2e_done 2026-11-22T04:12:03-05:00
-scenario_H7_e2e_running 2026-11-22T04:12:03-05:00
-scenario_H7_e2e_done 2026-11-22T04:14:14-05:00
-scenario_G1_e2e_running 2026-11-22T04:14:14-05:00
-scenario_G1_e2e_done 2026-11-22T04:15:55-05:00
-scenario_G2_e2e_running 2026-11-22T04:15:55-05:00
-scenario_G2_e2e_done 2026-11-22T04:17:36-05:00
+step0_started 2026-11-23 2026-11-23T04:00:28-05:00
+scenario_A1_running 2026-11-23T04:05:59-05:00
+scenario_H4_running 2026-11-23T04:05:59-05:00
+scenario_H7_running 2026-11-23T04:05:59-05:00
+scenario_G1_running 2026-11-23T04:05:59-05:00
+scenario_G2_running 2026-11-23T04:05:59-05:00
+scenario_L2_running 2026-11-23T04:06:33-05:00
+scenario_H6_e2e_running 2026-11-23T04:07:30-05:00
+scenario_H6_e2e_done 2026-11-23T04:09:48-05:00
+scenario_H8_e2e_running 2026-11-23T04:09:50-05:00
+scenario_H8_e2e_done 2026-11-23T04:11:30-05:00
+scenario_H3_e2e_running 2026-11-23T04:11:52-05:00
+scenario_H3_e2e_done 2026-11-23T04:13:29-05:00
+scenario_A2_e2e_running 2026-11-23T04:13:35-05:00
+scenario_A2_e2e_done 2026-11-23T04:15:42-05:00
+scenario_A2_e2e_done 2026-11-23T04:19:02-05:00
+scenario_H5_e2e_running 2026-11-23T04:19:04-05:00
+scenario_H5_e2e_done 2026-11-23T04:20:40-05:00
+scenario_A1_done verdict=PASS reason="quick-pass (Night-92 orphaned fresh recording)" 2026-11-23T04:23:45-05:00
+scenario_H4_done verdict=PASS reason="quick-pass (Night-92 orphaned fresh recording)" 2026-11-23T04:23:45-05:00
+scenario_H7_done verdict=PASS reason="quick-pass (Night-92 orphaned fresh recording)" 2026-11-23T04:23:45-05:00
+scenario_G1_done verdict=PASS reason="quick-pass (Night-92 orphaned fresh recording)" 2026-11-23T04:23:45-05:00
+scenario_G2_done verdict=PASS reason="quick-pass (Night-92 orphaned fresh recording)" 2026-11-23T04:23:45-05:00
+scenario_L2_done verdict=PASS reason="quick-pass (fresh from unrelated human session)" 2026-11-23T04:23:45-05:00
+scenario_L3_done verdict=PASS reason="quick-pass (fresh from unrelated human session)" 2026-11-23T04:23:45-05:00
+scenario_L3b_done verdict=PASS reason="quick-pass (fresh from unrelated human session)" 2026-11-23T04:23:45-05:00
+scenario_L3c_done verdict=WARN reason="standing lint, no numeric miss (fresh)" 2026-11-23T04:23:45-05:00
+scenario_L3d_done verdict=PASS reason="standing lint WARN did not recur (fresh)" 2026-11-23T04:23:45-05:00
+scenario_L4_done verdict=PASS reason="quick-pass (fresh from unrelated human session)" 2026-11-23T04:23:45-05:00
+scenario_L5_done verdict=PASS reason="quick-pass (fresh from unrelated human session)" 2026-11-23T04:23:45-05:00
+scenario_H6_done verdict=PASS reason="e2e fresh, cleared SKIPPED staleness" 2026-11-23T04:23:45-05:00
+scenario_H8_done verdict=WARN reason="hunting 0.0/min, conv 39.1s, edges 0 (e2e fresh)" 2026-11-23T04:23:45-05:00
+scenario_H3_done verdict=PASS reason="e2e fresh" 2026-11-23T04:23:45-05:00
+scenario_A2_done verdict=PASS reason="e2e fresh" 2026-11-23T04:23:45-05:00
+scenario_H5_done verdict=PASS reason="e2e fresh" 2026-11-23T04:23:45-05:00
+scenario_H2_done verdict=PASS reason="quick-pass, cap_reached, stale vs 11-21 promotions" 2026-11-23T04:23:45-05:00
+scenario_H9_done verdict=PASS reason="quick-pass, cap_reached, stale vs 11-21 promotions" 2026-11-23T04:23:45-05:00
+scenario_H10_done verdict=PASS reason="quick-pass, cap_reached, stale vs 11-21 promotions" 2026-11-23T04:23:45-05:00
+scenario_H11_done verdict=PASS reason="quick-pass, cap_reached, stale vs 11-21 promotions" 2026-11-23T04:23:45-05:00
+2026-11-23 ACC_SWEEP gate=PASS pass=18 fail=0 warn=3 skip=0 amb=0 total=21
