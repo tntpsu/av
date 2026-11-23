@@ -55,6 +55,7 @@ TMP_TRACK_PATH=""
 GT_CENTERLINE_AS_LEFT_LANE=""
 GT_TRAFFIC_STATION_CONTINUOUS=""
 GT_EGO_STATION_CONTINUOUS=""
+SPAWN_AT_RIDE_HEIGHT=""
 TRAFFIC_VEHICLE_TYPED_VISUALS="true"
 
 usage() {
@@ -80,6 +81,7 @@ usage() {
     echo "  --gt-centerline-as-left-lane BOOL  Use center line as left lane"
     echo "  --gt-traffic-station-continuous BOOL  Traffic-gap station: segment projection (true) / nearest path sample (false)"
     echo "  --gt-ego-station-continuous BOOL      Ego road-frame station: segment projection (true) / nearest path sample (false)"
+    echo "  --spawn-at-ride-height BOOL           Start pose: rigidbody at static ride height (true) / origin on the road surface (false, legacy)"
     echo "  --traffic-vehicle-typed-visuals BOOL  Draw traffic actors as typed cars (true, default) / the legacy white box (false)"
     echo "  --help, -h             Show this help message"
     echo ""
@@ -203,6 +205,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --gt-ego-station-continuous)
             GT_EGO_STATION_CONTINUOUS="$2"
+            shift 2
+            ;;
+        --spawn-at-ride-height)
+            SPAWN_AT_RIDE_HEIGHT="$2"
             shift 2
             ;;
         --traffic-vehicle-typed-visuals)
@@ -439,6 +445,9 @@ if [ -n "$GT_TRAFFIC_STATION_CONTINUOUS" ]; then
 fi
 if [ -n "$GT_EGO_STATION_CONTINUOUS" ]; then
     UNITY_PLAYER_ARGS+=("--gt-ego-station-continuous" "$GT_EGO_STATION_CONTINUOUS")
+fi
+if [ -n "$SPAWN_AT_RIDE_HEIGHT" ]; then
+    UNITY_PLAYER_ARGS+=("--spawn-at-ride-height" "$SPAWN_AT_RIDE_HEIGHT")
 fi
 if [ -n "$TRAFFIC_VEHICLE_TYPED_VISUALS" ]; then
     UNITY_PLAYER_ARGS+=("--traffic-vehicle-typed-visuals" "$TRAFFIC_VEHICLE_TYPED_VISUALS")

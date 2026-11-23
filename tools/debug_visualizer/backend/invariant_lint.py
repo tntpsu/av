@@ -1666,6 +1666,58 @@ def track_end_reach(f: h5py.File) -> Dict[str, Any]:
     return out
 
 
+# ── start pose (T-UNITY-SPAWN-ON-ARC, 2026-11-22) ──────────────────────────────────────────────────────────────
+SPAWN_IMPULSE, SPAWN_ARM = "vehicle/chassis_collision_impulse_max_ns", "vehicle/spawn_at_ride_height"
+SPAWN_WINDOW_S = 1.0                  # the start pose's own collision is over inside the first recorded second
+SPAWN_VEHICLE_MASS_KG = 1500.0        # CarPrefab's rigidbody; only turns the impulse into a Δv for the reader
+SPAWN_IMPULSE_WARN_NS = 150.0         # Δv = J / m: 0.1 m/s
+SPAWN_IMPULSE_FAIL_NS = 1500.0        # 1 m/s
+
+
+def spawn_pose(f: h5py.File) -> Optional[Dict[str, Any]]:
+    """What the start pose did to the car: the largest chassis collision impulse inside the first SPAWN_WINDOW_S of the recording (the field is a running
+    maximum since the start), the arm, and the first frame's pose against the road. None on a pre-rebuild player (field absent or all NaN)."""
+    imp, t = _arr(f, SPAWN_IMPULSE), _arr(f, UNITY_TIME)
+    if imp is None or t is None or not len(imp) or not np.isfinite(imp).any():
+        return None
+    n = min(len(imp), len(t)); imp, t = imp[:n], t[:n]
+    fin = np.isfinite(imp); win = fin & (t <= t[0] + SPAWN_WINDOW_S)
+    arm = _arr(f, SPAWN_ARM)
+    out: Dict[str, Any] = {"arm": int(np.median(arm)) if arm is not None and len(arm) else None,
+                           "spawn_impulse_ns": float(np.max(imp[win])) if win.any() else float(imp[fin][0]),
+                           "run_impulse_ns": float(np.max(imp[fin])), "run_impulse_at_s": float(t[fin][int(np.argmax(imp[fin]))] - t[0])}
+    for name, key in (("heading_delta_deg", "vehicle/heading_delta_deg"), ("cross_track_m", AT_CAR_CROSS_TRACK),
+                      ("clearance_m", "vehicle/chassis_ground_clearance_m"), ("wheels_grounded", "vehicle/wheel_grounded_count")):
+        a = _arr(f, key)
+        out[name] = float(a[0]) if a is not None and len(a) and np.isfinite(a[0]) else None
+    return out
+
+
+def check_spawn_pose(f: h5py.File) -> Dict[str, Any]:
+    """The start pose leaves the chassis clear of the road. Until 2026-11-22 it wrote the rigidbody ORIGIN onto the road surface: the chassis box started
+    0.50 m inside the road mesh and PhysX's ejection was a clean pop on some starts and a kick on others (16–168 kN·s on a first-segment arc: 1–89° off
+    the road heading at the first frame, the car on end on a graded one) — T-UNITY-SPAWN-ON-ARC. Read from the player's own collision impulse, so a
+    pre-rebuild recording is not judged. FAIL above SPAWN_IMPULSE_FAIL_NS, WARN above SPAWN_IMPULSE_WARN_NS."""
+    fid, title, ref = "spawn_chassis_impulse", "The start pose does not collide the chassis with the road", "T-UNITY-SPAWN-ON-ARC (2026-11-22)"
+    fields = [SPAWN_IMPULSE, SPAWN_ARM, UNITY_TIME]
+    r = spawn_pose(f)
+    if r is None:
+        return _finding(fid, title, "SKIP", "pre-rebuild player: no chassis collision impulse recorded", fields=fields, motivated_by=ref)
+    j = r["spawn_impulse_ns"]
+    thr = f"chassis impulse in the first {SPAWN_WINDOW_S:.0f} s ≤ {SPAWN_IMPULSE_WARN_NS:.0f} N·s (FAIL > {SPAWN_IMPULSE_FAIL_NS:.0f})"
+    fmt = lambda v, spec, unit: "n/a" if v is None else f"{v:{spec}}{unit}"  # noqa: E731
+    detail = (f"arm {r['arm']} ({'ride height' if r['arm'] else 'legacy: origin on the road surface'}): chassis impulse {j:,.1f} N·s in the first "
+              f"{SPAWN_WINDOW_S:.0f} s (Δv {j / SPAWN_VEHICLE_MASS_KG:.2f} m/s); first frame heading Δ {fmt(r['heading_delta_deg'], '+.2f', '°')}, "
+              f"clearance {fmt(r['clearance_m'], '.3f', ' m')}, wheels grounded {fmt(r['wheels_grounded'], '.0f', '')}")
+    if r["run_impulse_ns"] > max(j, SPAWN_IMPULSE_WARN_NS):
+        detail += f"; a later chassis collision reached {r['run_impulse_ns']:,.1f} N·s at t {r['run_impulse_at_s']:.1f} s (not judged here)"
+    if j > SPAWN_IMPULSE_FAIL_NS:
+        hint = ("the ride-height placement still collided — read CarController.PlaceAtRideHeight against this start's grade" if r["arm"] else
+                "the start pose embedded the chassis in the road mesh — launch with --spawn-at-ride-height true (GroundTruthReporter.spawnAtRideHeight)")
+        return _finding(fid, title, "FAIL", f"{detail}  ← {hint}", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "WARN" if j > SPAWN_IMPULSE_WARN_NS else "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def check_track_end_reach(f: h5py.File) -> Dict[str, Any]:
     """Every ground-truth field of the run measures the road (T-SLOOP-OPEN-TRACK-END, 2026-11-18). On a path that does not close — Unity's
     `TrackPath.IsClosed`; the YAML `loop` flag does not close it, and hairpin_15, highway_65, highway_3lane, hill_highway and s_loop are open — the lane lines
@@ -2269,7 +2321,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_traffic_actor_reaction,
-    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_spawn_pose, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
 ]
 
 

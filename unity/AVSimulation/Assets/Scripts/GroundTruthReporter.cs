@@ -66,6 +66,13 @@ public class GroundTruthReporter : MonoBehaviour
     // CLI: --gt-traffic-station-continuous / --gt-ego-station-continuous. Recorded per frame as gtStationProjectionTraffic / gtStationProjectionEgo.
     public bool trafficStationContinuous = false;
     public bool egoStationContinuous = false;
+    // 2026-11-22 (T-UNITY-SPAWN-ON-ARC): the start pose wrote the rigidbody ORIGIN onto the road surface, so the chassis box (its bottom
+    // 0.50 m below the origin) started 0.50 m inside the road mesh, 0.80 m under ride height, and PhysX's ejection was a clean pop or a
+    // 16–168 kN·s kick depending on where the mesh's triangle edges cut the box. true = the origin at static ride height above the road
+    // point (CarController.PlaceAtRideHeight); false = legacy. CLI: --spawn-at-ride-height. Recorded per frame as spawnAtRideHeight
+    // (1 only when the placement was APPLIED).
+    public bool spawnAtRideHeight = false;
+    public bool spawnRideHeightApplied = false;
     public float lastEgoStationM = -1.0f;     // the ego's station under the ego arm, refreshed by GetRoadFrameMetrics()
     // Course (velocity-direction) heading error and body slip, refreshed by every GetRoadFrameMetrics() call (2026-11-10,
     // T-GT-HEADING-IS-BODY-NOT-COURSE): the LMPC's kinematic heading state is the COURSE; the body sits 0.06–0.39° off its own
@@ -104,6 +111,8 @@ public class GroundTruthReporter : MonoBehaviour
         if (cliTrafficStation.HasValue) trafficStationContinuous = cliTrafficStation.Value;
         bool? cliEgoStation = GetCommandLineBool("--gt-ego-station-continuous");
         if (cliEgoStation.HasValue) egoStationContinuous = cliEgoStation.Value;
+        bool? cliSpawnRideHeight = GetCommandLineBool("--spawn-at-ride-height");
+        if (cliSpawnRideHeight.HasValue) spawnAtRideHeight = cliSpawnRideHeight.Value;
         Debug.Log($"GroundTruthReporter: station projection traffic={(trafficStationContinuous ? "segment" : "nearest_sample")} ego={(egoStationContinuous ? "segment" : "nearest_sample")}");
 
         // If attached to car, use this transform directly
@@ -231,6 +240,7 @@ public class GroundTruthReporter : MonoBehaviour
                                 cachedCarRigidbody.rotation = Quaternion.LookRotation(startDir, Vector3.up);
                                 cachedCarRigidbody.velocity = Vector3.zero;
                                 cachedCarRigidbody.angularVelocity = Vector3.zero;
+                                ApplySpawnRideHeight(startPos, startDir);
                             }
                             else
                             {
@@ -262,6 +272,7 @@ public class GroundTruthReporter : MonoBehaviour
                                 cachedCarRigidbody.rotation = Quaternion.LookRotation(startDir, Vector3.up);
                                 cachedCarRigidbody.velocity = Vector3.zero;
                                 cachedCarRigidbody.angularVelocity = Vector3.zero;
+                                ApplySpawnRideHeight(startPos, startDir);
                             }
                             else
                             {
@@ -439,6 +450,20 @@ public class GroundTruthReporter : MonoBehaviour
             }
         }
         return null;
+    }
+
+    private void ApplySpawnRideHeight(Vector3 roadPoint, Vector3 roadDir)
+    {
+        if (!spawnAtRideHeight || cachedCarRigidbody == null)
+        {
+            return;
+        }
+        CarController car = cachedCarRigidbody.GetComponent<CarController>();
+        spawnRideHeightApplied = car != null && car.PlaceAtRideHeight(roadPoint, Quaternion.LookRotation(roadDir, Vector3.up));
+        if (!spawnRideHeightApplied)
+        {
+            Debug.LogWarning("GroundTruthReporter: spawn at ride height unavailable; the start pose is the legacy road-surface point.");
+        }
     }
 
     private static bool? GetCommandLineBool(string name)

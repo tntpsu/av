@@ -1433,6 +1433,7 @@ private float? lastCarT = null;
             currentState.gtStationProjectionEgo = groundTruthReporter.egoStationContinuous ? 1 : 0;
             currentState.gtStationM = groundTruthReporter.lastEgoStationM;
             currentState.trafficVehicleTypedVisuals = LeadVehicle.TypedVisuals ? 1 : 0;
+            currentState.spawnAtRideHeight = groundTruthReporter.spawnRideHeightApplied ? 1 : 0;
             currentState.courseDeltaDeg = groundTruthReporter.lastCourseDeltaDeg;
             currentState.bodySlipDeg = groundTruthReporter.lastBodySlipDeg;
             currentState.roadFrameLateralOffset = roadLateralOffset;

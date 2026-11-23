@@ -1371,3 +1371,57 @@ class TestRateLimitSourceByTargetLane:
             r = il.check_signal_integrity_rate_limit_source(f)
         assert r["severity"] == "PASS" and r["value"]["legacy_ref_x_by_target_lane"] == {} and "by target lane" not in r["detail"]
         assert r["detail"].endswith("(legacy ref_x 28.0 %)")
+
+
+class TestSpawnPose:
+    """T-UNITY-SPAWN-ON-ARC (2026-11-22): the start pose's chassis collision, read from the player's own running maximum of the collision impulse."""
+    FID = "spawn_chassis_impulse"
+
+    def _file(self, tmp_path: Path, impulse, *, arm=0, n: int = 200, later=None) -> Path:
+        p = tmp_path / "spawn.h5"
+        with h5py.File(p, "w") as f:
+            f[il.UNITY_TIME] = 0.3 + np.arange(n) * 0.05
+            if impulse is not None:
+                j = np.full(n, float(impulse))
+                if later is not None:
+                    j[n // 2:] = later
+                f[il.SPAWN_IMPULSE] = j
+            if arm is not None:
+                f[il.SPAWN_ARM] = np.full(n, arm, dtype=np.int8)
+            f["vehicle/heading_delta_deg"] = np.full(n, 1.31)
+            f["vehicle/chassis_ground_clearance_m"] = np.full(n, 0.29)
+            f["vehicle/wheel_grounded_count"] = np.full(n, 4.0)
+        return p
+
+    def _check(self, path: Path):
+        with h5py.File(path, "r") as f:
+            return il.check_spawn_pose(f)
+
+    def test_registered(self):
+        assert il.check_spawn_pose in il.CHECKS
+
+    @pytest.mark.parametrize("impulse,severity", [(0.0, "PASS"), (5.93, "PASS"), (50.76, "PASS"), (400.0, "WARN"), (15507.37, "FAIL"), (168076.3, "FAIL")])
+    def test_the_measured_clean_and_kicked_starts_sit_either_side_of_the_bars(self, tmp_path: Path, impulse, severity):
+        # the legacy start pose on 2026-11-22: clean 0.0–50.8 N·s on four starts, 15,507–168,076 on the four that were kicked
+        r = self._check(self._file(tmp_path, impulse))
+        assert r["id"] == self.FID and r["severity"] == severity, r["detail"]
+        assert r["value"]["spawn_impulse_ns"] == pytest.approx(impulse) and r["value"]["heading_delta_deg"] == pytest.approx(1.31)
+
+    def test_the_fail_names_the_arm_that_produced_it(self, tmp_path: Path):
+        legacy = self._check(self._file(tmp_path, 16322.87, arm=0))
+        assert "legacy: origin on the road surface" in legacy["detail"] and "--spawn-at-ride-height true" in legacy["detail"]
+        placed = self._check(self._file(tmp_path, 16322.87, arm=1))
+        assert placed["severity"] == "FAIL" and "PlaceAtRideHeight" in placed["detail"] and "--spawn-at-ride-height" not in placed["detail"]
+
+    def test_a_collision_later_in_the_run_is_reported_and_not_judged(self, tmp_path: Path):
+        r = self._check(self._file(tmp_path, 5.93, later=20000.0))
+        assert r["severity"] == "PASS" and r["value"]["spawn_impulse_ns"] == pytest.approx(5.93), r["detail"]
+        assert r["value"]["run_impulse_ns"] == pytest.approx(20000.0) and "a later chassis collision reached 20,000.0 N·s at t 5.0 s" in r["detail"]
+
+    def test_a_recording_without_the_arm_field_is_read_as_legacy(self, tmp_path: Path):
+        r = self._check(self._file(tmp_path, 16322.87, arm=None))
+        assert r["severity"] == "FAIL" and r["value"]["arm"] is None and "--spawn-at-ride-height true" in r["detail"]
+
+    def test_a_pre_rebuild_recording_is_skipped(self, tmp_path: Path):
+        assert self._check(self._file(tmp_path, None))["severity"] == "SKIP"
+        assert self._check(self._file(tmp_path, float("nan")))["severity"] == "SKIP"

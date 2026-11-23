@@ -44,6 +44,8 @@ class VehicleState:
     gt_station_projection_ego: int = 0       # 2026-11-16: the same for the ego's road frame
     gt_station_m: float = float('nan')       # the ego's ground-truth station, m (NaN = pre-rebuild player)
     traffic_vehicle_typed_visuals: int = 0   # 2026-11-16: 1 = traffic actors drawn as typed cars (0 = the legacy white box)
+    spawn_at_ride_height: int = 0            # 2026-11-22 (T-UNITY-SPAWN-ON-ARC): 1 = the start pose was written at static ride height (0 = the origin on the road surface / pre-rebuild player)
+    chassis_collision_impulse_max_ns: float = float('nan')   # the largest chassis collision impulse since the start, N·s (NaN = pre-rebuild player)
     course_delta_deg: float = float('nan')   # course (velocity direction) − road tangent, deg, + right
     body_slip_deg: float = float('nan')      # body heading − course, deg, + right
     speed_clamp_cut_mps: float = 0.0

@@ -9210,6 +9210,8 @@ class AVStack:
                     'gt_station_projection_ego': int(vehicle_state_dict.get('gtStationProjectionEgo') or 0),
                     'gt_station_m': (float(vehicle_state_dict['gtStationM']) if vehicle_state_dict.get('gtStationM') is not None else float('nan')),
                     'traffic_vehicle_typed_visuals': int(vehicle_state_dict.get('trafficVehicleTypedVisuals') or 0),
+                    'spawn_at_ride_height': int(vehicle_state_dict.get('spawnAtRideHeight') or 0),   # 2026-11-22 spawn arm + the spawn's collision impulse
+                    'chassis_collision_impulse_max_ns': (float(vehicle_state_dict['chassisCollisionImpulseMaxNs']) if vehicle_state_dict.get('chassisCollisionImpulseMaxNs') is not None else float('nan')),
                     'course_delta_deg': (float(vehicle_state_dict['courseDeltaDeg']) if vehicle_state_dict.get('courseDeltaDeg') is not None else float('nan')),
                     'body_slip_deg': (float(vehicle_state_dict['bodySlipDeg']) if vehicle_state_dict.get('bodySlipDeg') is not None else float('nan')),
                     'speed_clamp_cut_mps': float(vehicle_state_dict.get('speedClampCutMps') or 0.0),
@@ -11555,6 +11557,8 @@ class AVStack:
             gt_station_projection_ego=int(vehicle_state_dict.get('gtStationProjectionEgo') or 0),
             gt_station_m=(float(vehicle_state_dict['gtStationM']) if vehicle_state_dict.get('gtStationM') is not None else float('nan')),
             traffic_vehicle_typed_visuals=int(vehicle_state_dict.get('trafficVehicleTypedVisuals') or 0),
+            spawn_at_ride_height=int(vehicle_state_dict.get('spawnAtRideHeight') or 0),
+            chassis_collision_impulse_max_ns=(float(vehicle_state_dict['chassisCollisionImpulseMaxNs']) if vehicle_state_dict.get('chassisCollisionImpulseMaxNs') is not None else float('nan')),
             course_delta_deg=(float(vehicle_state_dict['courseDeltaDeg']) if vehicle_state_dict.get('courseDeltaDeg') is not None else float('nan')),
             body_slip_deg=(float(vehicle_state_dict['bodySlipDeg']) if vehicle_state_dict.get('bodySlipDeg') is not None else float('nan')),
             speed_clamp_cut_mps=float(vehicle_state_dict.get('speedClampCutMps') or 0.0),

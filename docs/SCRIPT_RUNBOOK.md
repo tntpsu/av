@@ -622,6 +622,11 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   at-car κ, lane positions), `--traffic-vehicle-typed-visuals true|false` (traffic actors drawn as sedan / wagon / suv / van / pickup instead of the white
   box; per-actor `vehicle_type` in the track YAML; visual only — collider and radar box unchanged). Recorded arms `vehicle/gt_station_projection_traffic`,
   `vehicle/gt_station_projection_ego`, `vehicle/traffic_vehicle_typed_visuals` (absent = a pre-2026-11-16 player).
+  `--spawn-at-ride-height true|false` (default `false` = the legacy start pose, which puts the rigidbody origin ON the road point and embeds the
+  chassis box 0.50 m in the road mesh; `true` places the chassis at the suspension's rest clearance, `CarController.PlaceAtRideHeight`). Recorded:
+  `vehicle/spawn_at_ride_height` (1 only when the placement was APPLIED) and `vehicle/chassis_collision_impulse_max_ns` (the run's largest
+  chassis-vs-world contact impulse so far; absent / NaN = a pre-2026-11-22 player). Lint `spawn_chassis_impulse` judges the first second: WARN > 150 N·s,
+  FAIL > 1,500 N·s (Δv 0.1 / 1 m/s on 1500 kg).
 - **Lint check added 2026-11-17 (33 checks): `perception_lines_vs_gt_lane`** (T-METRIC-PERCEPTION-STABILITY-FRAME) — on straight (|κ| < 0.002), non-manoeuvre frames, the
   median (perceived − GT) lane centre and width: PASS within 0.15 m / 0.30 m; PASS "labelled not-the-GT-lane" on a > 2-lane road; PASS "labelled width-scale" when the centre
   agrees and the width does not (T-PERC-LANE-WIDTH-ON-GRADE); WARN on a centre offset on a ≤ 2-lane road; SKIP without both line pairs or 50 straight frames. Read it before

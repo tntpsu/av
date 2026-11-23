@@ -2398,6 +2398,8 @@ class VehicleState(BaseModel):
     gtStationProjectionEgo: Optional[int] = None       # 2026-11-16: the same, for the ego's road frame (heading, curvature, lane positions)
     gtStationM: Optional[float] = None                 # the ego's ground-truth station under the ego arm (absent = pre-rebuild player)
     trafficVehicleTypedVisuals: Optional[int] = None   # 2026-11-16: 1 = traffic actors drawn as typed cars (absent/0 = the legacy white box)
+    spawnAtRideHeight: Optional[int] = None            # 2026-11-22 (T-UNITY-SPAWN-ON-ARC): 1 = the start pose was written at static ride height (absent/0 = the origin on the road surface)
+    chassisCollisionImpulseMaxNs: Optional[float] = None   # the largest chassis collision impulse since the start, N·s (absent = pre-rebuild player)
     courseDeltaDeg: Optional[float] = None   # 2026-11-10: course (velocity direction) − road heading, deg, + right (absent = pre-rebuild player)
     bodySlipDeg: Optional[float] = None      # 2026-11-10: body heading − course, deg, + right
     speedClampCutMps: Optional[float] = None

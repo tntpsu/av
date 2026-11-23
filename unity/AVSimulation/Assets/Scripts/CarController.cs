@@ -95,6 +95,7 @@ public class CarController : MonoBehaviour
     private float lastPhysicsTime = -1f;
     private float lastCollisionTime = -1f;
     private string lastCollisionInfo = null;
+    private float chassisCollisionImpulseMaxNs = 0.0f;
     [SerializeField] private float throttleSlewRatePerSecond = 0.7f; // max throttle change per second
     private float lastThrottleApplied = 0f;
 
@@ -600,6 +601,34 @@ public class CarController : MonoBehaviour
         }
     }
 
+    // T-UNITY-SPAWN-ON-ARC (2026-11-22): the start pose at static ride height. The wheel-collider origins sit wheelRadius above the chassis
+    // bottom (SetupWheelColliders), so at the suspension's rest point the tyre contact is wheelSuspensionDistance·(1 − target) below it.
+    private const float wheelSuspensionTargetPosition = 0.15f;
+    public float RestChassisClearanceM => wheelSuspensionDistance * (1.0f - wheelSuspensionTargetPosition);
+
+    public bool PlaceAtRideHeight(Vector3 roadPoint, Quaternion rotation)
+    {
+        if (rb == null || bodyCollider == null || !useWheelColliders)
+        {
+            return false;
+        }
+        BoxCollider box = bodyCollider as BoxCollider;
+        float bottomBelowOriginM = box != null
+            ? (0.5f * box.size.y - box.center.y) * Mathf.Abs(transform.lossyScale.y)
+            : rb.position.y - bodyCollider.bounds.min.y;
+        rb.position = roadPoint + (rotation * Vector3.up) * (bottomBelowOriginM + RestChassisClearanceM);
+        rb.rotation = rotation;
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        Physics.SyncTransforms();
+        UpdateChassisGroundTelemetry();
+        Debug.Log(
+            $"CarController: start pose at ride height (clearance={chassisGroundClearanceM:F3}m, " +
+            $"rest={RestChassisClearanceM:F3}m, penetration={chassisGroundPenetrationM:F4}m)"
+        );
+        return true;
+    }
+
     private bool AlignChassisClearanceAtStartup(bool logIfGroundUnavailable)
     {
         if (rb == null || bodyCollider == null)
@@ -707,7 +736,7 @@ public class CarController : MonoBehaviour
         spring.damper = wheelDamper;
         // Rest at 15% compression (vs 50% default) so the body sits ~0.12 m higher,
         // giving enough clearance to avoid chassis-ground contact on 5% grades.
-        spring.targetPosition = 0.15f;
+        spring.targetPosition = wheelSuspensionTargetPosition;
         wheel.suspensionSpring = spring;
 
         WheelFrictionCurve forward = wheel.forwardFriction;
@@ -1687,6 +1716,7 @@ public class CarController : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
+        chassisCollisionImpulseMaxNs = Mathf.Max(chassisCollisionImpulseMaxNs, collision.impulse.magnitude);
         if (!logCollisionEvents)
         {
             return;
@@ -1700,6 +1730,7 @@ public class CarController : MonoBehaviour
 
     private void OnCollisionStay(Collision collision)
     {
+        chassisCollisionImpulseMaxNs = Mathf.Max(chassisCollisionImpulseMaxNs, collision.impulse.magnitude);
         if (!logCollisionEvents)
         {
             return;
@@ -1877,6 +1908,7 @@ public class CarController : MonoBehaviour
             chassisGroundClearanceM = chassisGroundClearanceM,
             chassisGroundPenetrationM = chassisGroundPenetrationM,
             chassisGroundContact = chassisGroundContact,
+            chassisCollisionImpulseMaxNs = chassisCollisionImpulseMaxNs,
             wheelGroundedCount = wheelGroundedCount,
             wheelCollidersReady = wheelCollidersReady,
             wheelSidewaysSlip = _wheelSidewaysSlip,
@@ -2163,6 +2195,10 @@ public class VehicleState
     public float gtStationM = -1.0f;
     public float[] trafficActorStationM = new float[0];
     public int trafficVehicleTypedVisuals = 0;  // 1 = traffic actors are drawn as typed cars (2026-11-16); 0 / absent = the legacy box
+    // T-UNITY-SPAWN-ON-ARC (2026-11-22): 1 = the start pose was written at static ride height (0 / absent = the origin on the road surface);
+    // the largest chassis collision impulse since the start, N·s (the spawn's own ejection is its frame-0 value).
+    public int spawnAtRideHeight = 0;
+    public float chassisCollisionImpulseMaxNs = 0.0f;
     public float radar_fwd_target_arc_distance_m = 0.0f;
     public float radar_fwd_association_eligible = 0.0f;
     public float radar_fwd_track_active = 0.0f;
