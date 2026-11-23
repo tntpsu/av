@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-22 23:45 (T-UNITY-SPAWN-ON-ARC: the defect is every start, fix BUILT behind an arm `003cc59`, default legacy, NOT promoted; T-LINT-AT-CAR-PAIR-NOISE-FLOOR DONE `81e8536`; T-TEST-STEERING-DIRECTION-RULE DONE `b21d6a0`; T-SCORE-FLOOR-PICKER-EXPERIMENT DONE `4fe85cb` — floors 94.5 / 94.6 with all eight layers enforced). Previous: 2026-11-22 22:40 (L set certified display-asleep and awake — 6 PASS + L3c WARN in each; T-LINT-HEADING-LEAD-MANOEUVRE-WINDOW DONE `bba3ec7`: a lane-change settle is no longer read as a pre-steer conflict; T-PERC-SINGLE-LINE-FALLBACK gains the per-lane measurement, `c715b24`).
+**Last updated:** 2026-11-22 23:55 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE STARTED: criteria preregistered, stages A–D; the default stays legacy through the 11-23 nightly). Previous: 2026-11-22 23:45 (T-UNITY-SPAWN-ON-ARC: the defect is every start, fix BUILT behind an arm `003cc59`, default legacy, NOT promoted; T-LINT-AT-CAR-PAIR-NOISE-FLOOR DONE `81e8536`; T-TEST-STEERING-DIRECTION-RULE DONE `b21d6a0`; T-SCORE-FLOOR-PICKER-EXPERIMENT DONE `4fe85cb` — floors 94.5 / 94.6 with all eight layers enforced).
 
 ---
 
@@ -366,10 +366,33 @@ on 1,500 kg; clean and kicked starts sit two orders of magnitude either side). P
 *Against O3's first clause* ("a section that starts on an arc or a grade spawns cleanly with no lead-in — no impulse, lint clean"): met on 8 s
 probes, asleep, with the arm TRUE. The arm is not the default and no full-length run has been scored on it.
 
-*Promotion — T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE, NOT STARTED (criteria to be preregistered before the runs):* (1) one full-length run per base
-track per cadence regime, arm true against legacy; (2) the 4 I-79 sections regenerated with `--lead-in-m 0` on O1's gates (O3's third clause);
-(3) the L and ACC scenarios, one run each; (4) then the launcher default, a "Comparison boundaries" row and re-registered goldens — today's
-goldens were registered on the legacy spawn. Until then the nightly runs the LEGACY arm on the rebuilt player.
+*Promotion — T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE, STARTED 2026-11-22 23:55. Criteria PREREGISTERED here before any run; a missed criterion
+stands (fix the cause or the ruler, re-preregister, re-run).* Every certification run records to the scratchpad, not `data/recordings/`: a
+run with the arm true is not an EXPERIMENT recording, so in the pool it would become the track's freshest sample for tonight's nightly, which
+must stay on the legacy arm. The default flips only after stages A–C, and after the 2026-11-23 nightly has been read.
+
+- **Stage A — base tracks** (s_loop, highway_65, hairpin_15, sweeping_highway, mixed_radius, hill_highway; 60 s, full camera rate = the golden
+  protocol; display AWAKE and ASLEEP; one run per cell with the arm TRUE and one CONTROL with the arm false in the same batch on the same
+  player — 24 runs):
+  - **A1 spawn:** every arm-true run reads lint `spawn_chassis_impulse` PASS with the arm applied (`vehicle/spawn_at_ride_height` = 1) and a
+    first-second chassis impulse ≤ 150 N·s.
+  - **A2 contracts:** no lint FAIL on an arm-true run, and no check that reads WARN / FAIL with the arm true while its control reads PASS. A
+    WARN present in both is not charged to the arm.
+  - **A3 pass bar:** every layer ≥ 95, 0 e-stops, accel P95 ≤ 3.0 m/s², jerk P95 ≤ 6.0 m/s³, at-car lateral RMSE ≤ 0.40 m, centred ≥ 70 % on
+    every arm-true run.
+  - **A4 equivalence:** overall within ± 1.0 of the same-regime control, and no layer more than 1.0 below its control. (1.0 is inside every
+    track's `SCORE_TOLERANCES`, 2.0–3.0, and 25× the s_loop pool's spread of 0.04 over six drives.) A cell that misses A4 is not re-read: it is
+    re-run 3 × per arm and judged on the medians — the only escalation allowed.
+  - **A5 regime:** read from each recording (median dt 0.050 s = awake; ≈ 0.035 s alternating = asleep), never from the launch. A run in the
+    wrong regime is discarded and re-run, not judged.
+- **Stage B — the four I-79 sections on their own first metre, arm true, both regimes** (no control exists: three of the four legacy starts
+  end the run). Gate on the DEFAULT: spawn lint PASS and the run reaches its planned end. The sections' O1 gates without the lead-in are O3's
+  third clause — read and reported there, not a gate on the spawn default. Numbers preregistered before these runs.
+- **Stage C — the ACC and L scenarios, arm true:** the L set by `lane_change_scenario_gate.py` in both regimes, the ACC set asleep (the
+  regime the nightly judges it in). Gate: spawn lint PASS, and no scenario's verdict worse than its latest legacy verdict in the same regime.
+  Numbers preregistered before these runs.
+- **Stage D — promote:** the launcher default (`start_av_stack.sh`; kill-switch `--spawn-at-ride-height false`), a "Comparison boundaries"
+  row, goldens re-registered from stage A's awake arm-true runs, and the first-seconds differences stated with the boundary.
 
 *Not tested:* the display-AWAKE regime; any full-length run, score or golden with the arm true; the I-79 sections' gates without the lead-in; a
 spawn at speed (O3's "rolling" clause — the ego is still zeroed at spawn); grades or vertical curves beyond the I-79 sections'; `allowPitchOnGrade`
