@@ -1818,9 +1818,11 @@ def check_signal_integrity_rate_limit_source(f: h5py.File) -> Dict[str, Any]:
     a multi-lane road where the CV detector pairs dashed dividers (highway_3lane: 47 % of the run) while no LMPC command passes through it;
     the deduction read −20 on every 11-12 lane-change run. WARN-class and report-only for the writer: WARN when the legacy flag saturates
     > 30 % of the approach frames the PP pipeline did NOT own (the perception symptom, T-PERC-MULTILANE-CV-FALLBACK) — the scored flag is
-    the active writer's and is reported beside it. PASS otherwise; SKIP without approach frames or without the flags."""
+    the active writer's and is reported beside it. PASS otherwise; SKIP without approach frames or without the flags. The legacy rate is also split by
+    control/target_lane_index outside the lane-change windows (value legacy_ref_x_by_target_lane) — read it before comparing two runs' shares."""
     fid, title, ref = "signal_integrity_rate_limit_source", "SignalIntegrity rate-limiter saturation reads the active writer's limiter", "T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (2026-11-13)"
-    fields = ["trajectory/diag_ref_x_rate_limit_active", "control/mpc_rate_limiter_active", "control/pp_pipeline_bypass_active", "control/regime", "trajectory/reference_point_curvature"]
+    fields = ["trajectory/diag_ref_x_rate_limit_active", "control/mpc_rate_limiter_active", "control/pp_pipeline_bypass_active", "control/regime", "trajectory/reference_point_curvature",
+              TARGET_LANE_IDX]
     if "trajectory/diag_ref_x_rate_limit_active" not in f and "control/mpc_rate_limiter_active" not in f:
         return _skip(fid, title, fields[:2], ref)
     n = _sf.frame_count(f)
@@ -1848,13 +1850,33 @@ def check_signal_integrity_rate_limit_source(f: h5py.File) -> Dict[str, Any]:
              "legacy_ref_x_saturation_pct": round(legacy_rate, 1) if np.isfinite(legacy_rate) else None,
              "legacy_ref_x_on_bypassed_frames_pct": round(bypassed_legacy_rate, 1) if np.isfinite(bypassed_legacy_rate) else None, "n_approach": n_app,
              "switch": _sf.registry_switches().get("signal_integrity_rate_limit_source")}
-    thr = "scored flag = the active writer's; legacy perception-reference limiter ≤ 30 % on bypassed approach frames (else the CV reference is saturating — report-only)"
+    # by target lane, outside a lane-change window. 2026-11-22: on the three-lane road the saturation is the MIDDLE lane's (asleep L set: 63 % of the lane-1
+    # arc frames, 2 % in lane 0, 0 % in lane 2 — both lines beside the car are dashed there), so the whole-run share reads the time spent in lane 1
+    by_lane: Dict[str, Any] = {}
+    if legacy is not None and byp is not None and TARGET_LANE_IDX in f:
+        tl = np.asarray(f[TARGET_LANE_IDX][:n], dtype=float).reshape(-1)
+        if len(tl) >= m:
+            tl = np.round(tl[:m]); outside = approach & (byp[:m] > 0.5) & np.isfinite(tl)
+            try:
+                try:
+                    from tools.lane_change_analysis import window_mask as _lcwm
+                except ImportError:  # pragma: no cover
+                    from lane_change_analysis import window_mask as _lcwm  # type: ignore
+                _w = np.zeros(m, dtype=bool); _wm = np.asarray(_lcwm(f, n), dtype=bool)[:m]; _w[:len(_wm)] = _wm; outside &= ~_w
+            except Exception:  # pragma: no cover
+                pass
+            for lane in sorted({int(x) for x in tl[outside]}):
+                mk = outside & (tl == lane)
+                by_lane[str(lane)] = {"frames": int(mk.sum()), "legacy_ref_x_saturation_pct": round(float(np.mean(legacy[:m][mk] > 0.5) * 100.0), 1)}
+    value["legacy_ref_x_by_target_lane"] = by_lane
+    lanes = ("; by target lane outside a change: " + ", ".join(f"lane {k} {v['legacy_ref_x_saturation_pct']:.0f} % of {v['frames']}" for k, v in by_lane.items())) if len(by_lane) > 1 else ""
+    thr = "scored flag = the active writer's; legacy perception-reference limiter ≤ 30 % on bypassed approach frames (else the perception reference is saturating — report-only)"
     if np.isfinite(bypassed_legacy_rate) and bypassed_legacy_rate > 30.0:
         return _finding(fid, title, "WARN", f"the trajectory layer's perception-reference rate limiter saturated on {bypassed_legacy_rate:.0f} % of the approach frames the "
                         f"LMPC/Stanley owned (scored flag [{source}]: {scored_rate:.0f} %) — a perception-reference symptom (T-PERC-MULTILANE-CV-FALLBACK), not a "
-                        f"controller limiter; the legacy SignalIntegrity source would have deducted {min(20.0, max(0.0, (legacy_rate - 30.0) * 0.4)):.0f} for it",
+                        f"controller limiter; the legacy SignalIntegrity source would have deducted {min(20.0, max(0.0, (legacy_rate - 30.0) * 0.4)):.0f} for it{lanes}",
                         value=value, threshold=thr, fields=fields, motivated_by=ref)
-    return _finding(fid, title, "PASS", f"scored flag [{source}] saturates {scored_rate:.1f} % of {n_app} approach frames (legacy ref_x {legacy_rate:.1f} %)",
+    return _finding(fid, title, "PASS", f"scored flag [{source}] saturates {scored_rate:.1f} % of {n_app} approach frames (legacy ref_x {legacy_rate:.1f} %){lanes}",
                     value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 

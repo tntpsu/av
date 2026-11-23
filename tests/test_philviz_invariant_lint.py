@@ -1322,3 +1322,52 @@ class TestMapOdometerPlanViewStation:
             assert abs(il.map_odometer_offsets(f)["direct"]["median_m"]) < 0.05
         with h5py.File(self._file(tmp_path, False), "r") as f:          # no grade recorded: the raw 3-D difference (≈ −g²/2 · s)
             assert il.map_odometer_offsets(f)["direct"]["median_m"] < -1.0
+
+
+class TestRateLimitSourceByTargetLane:
+    """2026-11-22 (L3c, WARN in both cadence regimes): the legacy perception-reference limiter saturates in the MIDDLE lane of the three-lane road
+    (asleep L set: 63 % of the lane-1 arc frames, 2 % in lane 0, 0 % in lane 2), so the whole-run share is the time spent in lane 1. The split is in
+    the finding; the 30 % bar is unchanged."""
+
+    @staticmethod
+    def _file(tmp_path: Path, lane1=(600, 1400), with_target=True) -> Path:
+        n = 2000; i = np.arange(n); a, b = lane1
+        lane = np.where(i < a, 2.0, np.where(i < b, 1.0, 0.0))
+        p = tmp_path / f"si_{a}_{b}_{int(with_target)}.h5"
+        with h5py.File(p, "w") as f:
+            f["vehicle/unity_time"] = i * 0.05
+            f["control/lateral_error"] = np.zeros(n)
+            f["trajectory/reference_point_curvature"] = np.full(n, 0.002)                       # the R500 arc: every frame is an approach frame
+            f["trajectory/diag_ref_x_rate_limit_active"] = ((lane == 1.0) & (i % 10 < 7)).astype(float)
+            f["control/pp_pipeline_bypass_active"] = np.ones(n)
+            f["control/regime"] = np.ones(n)
+            f["control/mpc_rate_limiter_active"] = np.zeros(n)
+            if with_target:
+                f[il.TARGET_LANE_IDX] = lane
+        return p
+
+    def test_the_share_is_split_by_target_lane_outside_the_change_windows(self, tmp_path: Path):
+        from tools import lane_change_analysis as lca
+        with h5py.File(self._file(tmp_path), "r") as f:
+            (a0, b0), (a1, b1) = lca.manoeuvre_windows(f)
+            r = il.check_signal_integrity_rate_limit_source(f)
+        assert (a0, a1) == (600, 1400) and b0 < 1400
+        by = r["value"]["legacy_ref_x_by_target_lane"]
+        assert r["severity"] == "PASS" and r["value"]["legacy_ref_x_on_bypassed_frames_pct"] == pytest.approx(28.0), r["detail"]
+        assert by["2"] == {"frames": 600, "legacy_ref_x_saturation_pct": 0.0}
+        assert by["1"]["frames"] == 1400 - (b0 + 1) and by["1"]["legacy_ref_x_saturation_pct"] == pytest.approx(70.0, abs=1.0)
+        assert by["0"] == {"frames": 2000 - (b1 + 1), "legacy_ref_x_saturation_pct": 0.0}
+        assert f"by target lane outside a change: lane 0 0 % of {2000 - (b1 + 1)}, lane 1 70 % of {by['1']['frames']}, lane 2 0 % of 600" in r["detail"]
+
+    def test_more_time_in_the_middle_lane_crosses_the_bar_and_the_warn_names_the_lane(self, tmp_path: Path):
+        with h5py.File(self._file(tmp_path, lane1=(400, 1600)), "r") as f:
+            r = il.check_signal_integrity_rate_limit_source(f)
+        assert r["severity"] == "WARN" and r["value"]["legacy_ref_x_on_bypassed_frames_pct"] == pytest.approx(42.0), r["detail"]
+        assert "lane 1 70 % of" in r["detail"] and "lane 2 0 % of 400" in r["detail"]
+        assert r["value"]["legacy_ref_x_by_target_lane"]["1"]["legacy_ref_x_saturation_pct"] == pytest.approx(70.0, abs=1.0)
+
+    def test_without_a_target_lane_the_finding_is_the_old_one(self, tmp_path: Path):
+        with h5py.File(self._file(tmp_path, with_target=False), "r") as f:
+            r = il.check_signal_integrity_rate_limit_source(f)
+        assert r["severity"] == "PASS" and r["value"]["legacy_ref_x_by_target_lane"] == {} and "by target lane" not in r["detail"]
+        assert r["detail"].endswith("(legacy ref_x 28.0 %)")
