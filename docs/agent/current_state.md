@@ -1,6 +1,33 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-23 01:20 (the spawn arm's promotion, round 1: stage A 11 of 12 cells — A2 missed on asleep / hairpin_15, so the arm is NOT promoted and the default stays legacy; stage C's lane-change half 14 of 14; the miss is a lint field sampled once per frame, and behind it an arm-independent overspeed at posted-limit step-downs (T-LONG-PROFILE-DECEL-ONSET); the two ruler fixes are drafted with tests outside the tree for round 2, after the 11-23 nightly; local main is not pushed). Previous: 2026-11-22 23:45 (O3's C# half: the spawn defect is EVERY start — the chassis box begins 0.50 m inside the road — fixed behind an arm, `003cc59`, default legacy, NOT promoted; 0.00 N·s on 18 starts with the arm true, asleep 8 s probes only. O0: the score floors now read a production drive and enforce all eight layers, raised to 94.5 / 94.6 (`4fe85cb`); the steering-sign test reads the recording's sign contracts (`b21d6a0`); the at-car pair lint no longer WARNs on a lane held to millimetres (`81e8536`); local main is not pushed).
+**Last updated:** 2026-11-23 06:05 (the 11-23 night read — O0 night 2 of 7: three jobs exit 0, report written, 0 REAL_BREAKs, timing tests alone, no guard tripped; the two lint rulers landed, `d996673` / `9005d0a`; the spawn arm's round 2 is PREREGISTERED before any run; the arm is still not promoted and the default is legacy; local main is not pushed). Previous: 2026-11-23 01:20 (the spawn arm's promotion, round 1: stage A 11 of 12 cells — A2 missed on asleep / hairpin_15, so the arm is NOT promoted and the default stays legacy; stage C's lane-change half 14 of 14; the miss is a lint field sampled once per frame, and behind it an arm-independent overspeed at posted-limit step-downs (T-LONG-PROFILE-DECEL-ONSET); the two ruler fixes are drafted with tests outside the tree for round 2, after the 11-23 nightly; local main is not pushed)
+
+## 2026-11-23 06:05 — Night 2 of O0 is clean; the two rulers landed; the spawn arm's round 2 is preregistered (not pushed)
+
+**The 2026-11-23 night (a Monday: three jobs — process-health is Sunday-only). All three exit 0; no run guard tripped.**
+
+- **nightly (02:00):** the wrapper's suite `5592 passed, 18 skipped, 6 xfailed` in 1,360 s; the solve-timing tests in their own pass
+  (`4 passed, 1 xpassed`); report written, `2026-11-23 — PASS (5592 tests)`; 0 REAL_BREAKs; delivery `local_only`. O0's three clauses hold
+  → **2 / 7**. The guards (`run_guards.sh`, exit 4 / 5 / 6) were loaded and did not fire: their failure path has still not run live.
+- **sweep (03:00):** GATE PASS, 6 of 6, every delta 0.0 against the 11-22 baselines. Its two fresh runs (s_loop, highway_65) are the first
+  nightly runs on the rebuilt player: arm 0, 5.93 N·s — the legacy start is the no-op the spawn commit claimed.
+- **acc-sweep (04:00, Night 93):** GATE PASS — **19 PASS, 2 WARN (H8, L3c) of 21**; five fresh e2e runs (H6, H8, H3, A2, H5). The mail
+  subject is the wrapper's own count and is right; the agent's hand-counted line in the report says `pass=18 warn=3`
+  (T-NIGHTLY-ACC-SUMMARY-HANDCOUNT). A sent mail leaves no log line — only a failed one does.
+
+**Rulers (round 2's precondition) — landed with their tests, `d996673` and `9005d0a`, logged `8828db0`.** `throttle_band` reads a
+posted-limit step-down from the recorded speed and limit (WARN > 0.35 m/s arrival excess); `lmpc_heading_source` lists an arc exit whose 3 s
+window the run's end cuts instead of judging it. The committed tree is byte-identical to the one the 282-test run (the four touched suites,
+comfort gate, scoring regression) passed on. Both tasks closed in `tasks.md`.
+
+**Spawn arm — round 2 PREREGISTERED (`tasks.md` T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE), committed before any run.** Stage A again with A2′ on the
+fixed rulers (a control SKIP ranks with PASS; a verdict that differs inside a cell is settled by the median of three runs per arm); the
+lane-change half CARRIED from round 1 (a split verdict — the user's to overrule); numbers for the ACC half (arm vs a same-batch control on
+the scorer's composite, asleep, 28 runs) and for stage B (the four I-79 sections from their own first metre, both regimes, 8 runs). The arm
+is NOT promoted and the default is legacy until every criterion passes.
+
+**Open decisions (the user's):** a separate credential for the nightly jobs; whether O0's night 1 counts given another job's false mail that
+night; `compute_clock_audit()` — promote or delete; the stale "Last hand-written commit" line in CLAUDE.md; carry vs re-run the L half.
 
 ## 2026-11-23 01:20 — Spawn-arm promotion, round 1: stage A 11 / 12 (NOT promoted), lane-change half 14 / 14; the rulers drafted (not pushed)
 
