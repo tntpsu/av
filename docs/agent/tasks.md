@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-23 07:25 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 2, stage C-ACC: 14 of 14 scenarios pass CA1–CA5 on the criteria of `33c63f3`, no escalation; stage A passed 12 of 12 earlier; stage B is next — the arm is still NOT promoted). Previous: 2026-11-23 06:25 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 2, stage A: 12 of 12 cells pass A1–A5′ on the criteria of `33c63f3`, no escalation; the ACC half and stage B are next — the arm is still NOT promoted)
+**Last updated:** 2026-11-23 08:22 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 2, stage B: 0 of 8 runs pass — B2 and B3 miss on all 8, B1 and B4 pass; by the committed rule the arm is NOT PROMOTED in round 2 and the default stays legacy. Named defect, not the arm's: the launcher's `--start-distance` reaches the player only and the stack's map odometer keeps the YAML's start, 52 m behind for the whole run — T-START-DISTANCE-ODOMETER-SEED and T-LINT-TRACK-END-ODOMETER-ONLY filed; round 3 not started). Previous: 2026-11-23 07:17 (T-UNITY-SPAWN-RIDE-HEIGHT-PROMOTE round 2, stage C-ACC: 14 of 14 scenarios pass CA1–CA5 on the criteria of `33c63f3`, no escalation; stage A passed 12 of 12 earlier; stage B is next — the arm is still NOT promoted)
 
 ---
 
@@ -517,7 +517,7 @@ recordings stay diagnosis. Recordings go to the scratchpad as before. Each line 
 - **Order:** stage A first, judged before the ACC half and stage B are spent; asleep cells before awake ones in a batch (the batch runner
   does not sleep the display if the keyboard or mouse was touched in the last 120 s — it defers the cell); no analysis while a run is active.
 
-**Round 2, stage A — RESULT 2026-11-23 06:25: 12 of 12 cells pass A1–A5′; no cell needed the variance rule.** 24 runs, 05:50–06:19, no retry,
+**Round 2, stage A — RESULT 2026-11-23 06:20: 12 of 12 cells pass A1–A5′; no cell needed the variance rule.** 24 runs, 05:50–06:19, no retry,
 no deferred cell; recordings in the scratchpad. Judged on the criteria above as committed (`33c63f3`), on the lint as of `9005d0a`.
 
 | | ASLEEP (median dt 35.2–35.6 ms) | AWAKE (median dt 50.0 ms) |
@@ -537,7 +537,7 @@ no deferred cell; recordings in the scratchpad. Judged on the criteria above as 
   `_061104`, sweeping_highway `_061323`, mixed_radius `_061544`, hill_highway `_061804` (all `recording_20261123_*`).
 - Still not a promotion: the ACC half and stage B are not run.
 
-**Round 2, stage C-ACC — RESULT 2026-11-23 07:25: 14 of 14 scenarios pass CA1–CA5; no scenario needed the variance rule.** 28 runs,
+**Round 2, stage C-ACC — RESULT 2026-11-23 07:17: 14 of 14 scenarios pass CA1–CA5; no scenario needed the variance rule.** 28 runs,
 06:21–07:14 on head `a395f48`, no retry, no deferred cell, display ASLEEP on all 28 (median dt 35.3–35.7 ms); each run on its scenario's own
 `# config:` overlay (lint `scenario_config_overlay` PASS on 28 of 28). Judged on the criteria above as committed (`33c63f3`).
 
@@ -572,6 +572,77 @@ no deferred cell; recordings in the scratchpad. Judged on the criteria above as 
 - Comfort with the arm, worst of 14: accel P95 1.64 m/s², jerk P95 1.64 m/s³, at-car RMSE 0.005 m, centred 100 %.
 - Still not a promotion: stage B is not run.
 
+**Round 2, stage B — RESULT 2026-11-23 08:22: 0 of 8 runs pass. B1 and B4 pass on 8 of 8; B2 and B3 MISS on 8 of 8.** 8 runs, 07:17–08:09 on
+head `fb503e9`, no retry, no deferred run, the arm true on all 8 (no control, as preregistered); display ASLEEP on four (median dt
+35.3–35.4 ms) and AWAKE on four (50.0 ms). Judged on the criteria above as committed (`33c63f3`).
+
+**VERDICT, by the rule committed above: `--spawn-at-ride-height` is NOT PROMOTED in round 2. The launcher default stays legacy; stage D is
+not done; no golden, baseline or boundary row moved.** The misses stand. They are not the arm's (Mechanism, below) — and that does not turn
+them into a pass: the rule was all criteria or none, and it was written before the runs.
+
+| Run (regime / section) | Median dt (ms) | Spawn impulse (N·s) | Station reached / path length (m) | Short of the end (m; bar ≤ 15) | E-stops | Lint FAIL | Overall | Lowest layer |
+|---|---|---|---|---|---|---|---|---|
+| asleep / km3 | 35.3 | 0.00 | 4507.1 / 4561.0 | 53.9 | 0 | `map_odometer_vs_gt` | 99.47 | Trajectory 97.8 |
+| asleep / km37 | 35.3 | 0.00 | 4507.9 / 4561.5 | 53.6 | 1 | `gt_curvature_vs_map`, `map_odometer_vs_gt` | 94.30 | Safety 80.0 |
+| asleep / km53 | 35.4 | 0.00 | 4506.9 / 4561.9 | 54.9 | 0 | `gt_curvature_vs_map`, `map_odometer_vs_gt` | 99.58 | Trajectory 98.2 |
+| asleep / km180 | 35.4 | 0.00 | 4507.3 / 4561.0 | 53.8 | 0 | `gt_curvature_vs_map`, `map_odometer_vs_gt` | 99.72 | Trajectory 98.8 |
+| awake / km3 | 50.0 | 0.00 | 4506.6 / 4561.0 | 54.4 | 0 | `map_odometer_vs_gt` | 99.47 | Trajectory 97.8 |
+| awake / km37 | 50.0 | 0.00 | 4507.8 / 4561.5 | 53.7 | 1 | `gt_curvature_vs_map`, `map_odometer_vs_gt` | 94.30 | Safety 80.0 |
+| awake / km53 | 50.0 | 0.00 | 4506.2 / 4561.9 | 55.7 | 0 | `map_odometer_vs_gt` | 99.58 | Trajectory 98.2 |
+| awake / km180 | 50.0 | 0.00 | 4506.8 / 4561.0 | 54.2 | 0 | `gt_curvature_vs_map`, `map_odometer_vs_gt` | 99.72 | Trajectory 98.8 |
+
+- **B1 PASS, 8 of 8:** 0.00 N·s, arm 1 on every frame, lint `spawn_chassis_impulse` PASS — full-length runs from each section's own first
+  metre, both regimes (until now the section starts had asleep 8 s probes only).
+- **B4 PASS, 8 of 8.**
+- **B2 MISS, 8 of 8:** the stack's station ends 53.6–55.7 m short of the path's length against a 15 m bar (over by
+  38.6–40.7 m); km37 ends on an emergency stop in both regimes (the run's last frame; Safety 80.0, overall 94.30). The clause's
+  third part, lint `track_end_reach`, reads PASS on all 8 — and should not (Measurement).
+- **B3 MISS, 8 of 8:** `map_odometer_vs_gt` FAIL on all 8 — the stack's odometer minus Unity's station, median −52.00 … −51.94 m, |Δ| p99
+  52.49–52.62 m (FAIL above 3 m). `gt_curvature_vs_map` FAIL on 5 of 8 — one GT κ sample in the run's last tenth of a second (km37
+  +0.0876 in both regimes, km53 asleep −0.1677, km180 +0.2272 in both).
+
+*Measurement (what these numbers are, and which ruler was wrong):*
+
+- **Every "station" above is the stack's odometer, and it was 52 m behind the car.** On Unity's station (`vehicle/gt_station_m`, 1 m samples)
+  the eight runs end at 4,559.0–4,561.5 m, within 2.0 m of the end of their path: the car drove to the path's last two metres at
+  12 m/s. "53.6–55.7 m short" is the odometer's error plus that.
+- **`track_end_reach` PASS × 8 is a false PASS.** The check reads the stack's odometer alone, so an odometer that runs behind hides an overrun
+  from it; its own detail line prints `stop rule: geometry, run end: gt_boundaries_corrupt` — a run the geometry stop did not end — beside the
+  PASS. Filed: T-LINT-TRACK-END-ODOMETER-ONLY. B2 still missed on its other two parts, so the verdict does not rest on this check.
+- **The O3 clause-3 report this stage was to give is VOID.** All eight runs drove with every map lookup 52 m behind the car. Their layer
+  scores (overall 99.47–99.72; km37 94.30), key issues (apex cutting, late turn-in, a PP floor rescue on km3's C1) and the `lmpc_heading_lead`
+  WARN on km3 and km37 are numbers of that mis-indexed run, not of the car on the road. None is quoted as a clause-3 reading.
+- **Duration:** the eight runs lasted 378.4–378.8 s of the 430 s asked for — each ended at the path's end, not on the clock.
+
+*Mechanism (the named defect — T-START-DISTANCE-ODOMETER-SEED):*
+
+- `start_av_stack.sh` hands `--start-distance` to the Unity player only (`UNITY_PLAYER_ARGS`, lines 434–435). The stack seeds its map odometer
+  from the track YAML's `start_distance` (`av_stack/orchestrator.py:1803`), and the four corridor YAMLs say `10.0`. Stage B launched at 62:
+  62 − 10 = 52 m.
+- Frame 0, all 8 stage-B runs: Unity's station 61.96–62.00 m, the stack's 10.00 m (difference −52.00 … −51.96 m). Frame 0 of the other 80
+  runs of this promotion (stage A 24, C-ACC 28, round 1's lane-change half 28), which start where their YAML says: 0.00 m apart, and never more
+  than 0.92 m apart over the first lap.
+- What followed: every map lookup — the LMPC's κ horizon and feed-forward, the hand-off horizon, the velocity profile's stations, the
+  course-lead's κ̄, and the track-end stop — read the road 52 m behind the car for the whole run. `_track_end_reached` compares that odometer
+  with the stop station, so the geometry stop would have fired 52 m past the path's end: it never did. The car reached the last path sample,
+  the lookahead ground truth was extrapolated, and the orchestrator's corrupt-ground-truth backstop (ten consecutive frames with a lane line
+  beyond 20 m) ended the run (`gt_boundaries_corrupt`). km37's last recorded frame is an emergency stop, at Unity station 4,561.5 of 4,561.5 m.
+- **Independent of the arm by construction, not by measurement:** the arm changes the start pose's height; the seed is read from the YAML when
+  the track loads. Stage B had no legacy-arm control, so no run shows it.
+- **Why nothing showed it before:** the section starts of 2026-11-22 were 8 s probes read for the spawn impulse; no full-length run had ever
+  started away from its YAML's `start_distance`, and the launcher flag has no other caller in the repo. `--start-t` and `--start-random` take the same
+  player-only path.
+- **The gap in this preregistration (mine):** stage B assumed that a start the launcher moves is a start the stack's map follows, and did not
+  check it on a short run first. The criteria were sound — B2 and B3 are what caught it.
+
+*What stands, what does not:* stage A (12 of 12) and stage C-ACC (14 of 14) pass their own criteria and are untouched by this defect (frame-0
+difference 0.00 m on every one of their runs) — and under the committed rule they are not a promotion. Whether a round 3 carries them is for
+round 3's preregistration to say, with its reason, before its runs. *Not tested in round 2:* everything stage D would have registered; a
+legacy-arm run from a moved start; any start other than 62 m on these four sections; `--start-t`, `--start-random`.
+
+*Round 3 — NOT started, nothing preregistered yet:* fix the seed in the base behind a kill-switch with its tests, fix the lint, then commit a
+new preregistration that names each changed item and why BEFORE any run. B1–B4 are not the items to change: the system was wrong, not the ruler.
+
 *Not tested (as of round 1's stage A and C-L):* a golden registered with the arm true (stage D); stage B and stage C's ACC half; more than one run
 per L cell (n = 1 — no C2 escalation was triggered); a change on a corner, dense or oncoming traffic (not in the L set by design); the I-79 sections' gates without the lead-in; a
 spawn at speed (O3's "rolling" clause — the ego is still zeroed at spawn); grades or vertical curves beyond the I-79 sections'; `allowPitchOnGrade`
@@ -588,6 +659,41 @@ road heading (`vehicle/heading_delta_deg`; 0.03° on a straight start). Path geo
 — `GroundTruthReporter` start override (`GetOvalCenterPoint` / `GetOvalDirection` at t = 10 / L, then `LookRotation`), `CarController.Start`, and the
 order of the rigidbody pose write vs the first physics step. *Workaround installed:* `osm_corridor_to_track.py --lead-in-m 60` (default) writes a level
 straight before the real road. *Why it matters next:* T-CAP-ROLLING-START's C# half spawns the car mid-section, i.e. usually on an arc.
+
+### T-START-DISTANCE-ODOMETER-SEED — OPEN 2026-11-23 (trajectory / launcher; O3 clause 3; found by the spawn arm's round-2 stage B): a start the launcher moves is not the start the stack's map uses
+
+`./start_av_stack.sh --start-distance D` places the CAR at D and leaves the stack's map odometer at the track YAML's `start_distance`: the
+launcher passes the flag to the Unity player only, and `av_stack/orchestrator.py` seeds `_track_odometer_m` / `_unwrapped_m` / `_raw_m` from
+the YAML when the track loads. The odometer then dead-reckons from the wrong initial condition for the whole run — it has no later correction.
+
+- **Measured (8 runs, both cadence regimes, 2026-11-23 07:17–08:09):** four I-79 sections launched at 62 m with YAML `start_distance: 10.0` —
+  odometer − Unity's station −52.00 … −51.96 m at frame 0 and −52.00 … −51.94 m (median) over the run; lint `map_odometer_vs_gt` FAIL × 8; the
+  geometry track-end stop never fired; all 8 ended on the `gt_boundaries_corrupt` backstop within 2 m of the path's end, km37 on an e-stop.
+  The 80 runs of the same promotion that start where their YAML says read 0.00 m at frame 0.
+- **Reach:** every consumer of the map station — LMPC κ horizon / FF, Stanley FF, the hand-off horizon, the velocity profile, the course-lead
+  κ̄, the ACC lead station, the track-end stop. `--start-t` and `--start-random` reach only the player too.
+- **Why it matters:** O3's third clause ("the corridor sections pass O1 without the 60 m lead-in") and every traffic scenario cut from the
+  middle of a corridor (O2) start away from the YAML's own start.
+- **Fix (not built):** the odometer's initial condition comes from where the car IS — Unity's station on the first frame
+  (`vehicle/gt_station_m`, the field `map_odometer_vs_gt` already judges against) — with the YAML value as the fallback for a player that does
+  not report it; behind a kill-switch that restores the YAML seed. One source for all three start flags, instead of a second channel that has
+  to agree with the first. To settle before building: the 1 m quantisation of the station under the default ego arm (a seed error ≤ 0.5 m on a
+  start that is not on a path sample; the lint WARNs above 1 m), and proof that a launch without a start flag is unchanged.
+- **Acceptance:** a unit test of the seed rule and its fallbacks; a replay over the 8 stage-B recordings (seeded from frame 0's station the
+  integrator stays within the lint's 1 m of Unity's station to the end); a launch without a start flag is identical; then the spawn arm's
+  round 3 re-runs stage B on B1–B4 as they were.
+
+### T-LINT-TRACK-END-ODOMETER-ONLY — OPEN 2026-11-23 (tooling; same finding): `track_end_reach` passes a run that drove to the end of the path
+
+The check compares the stack's odometer with the path length and nothing else. With the odometer 52 m behind (above) it read "47.6–49.7 m
+short of the first extrapolated lookahead sample — PASS" on eight runs whose own header says `stop rule: geometry, run end:
+gt_boundaries_corrupt` and whose `vehicle/gt_station_m` ends within 2 m of the path's length. "A check encodes only the cases seen": it was
+written when the odometer was the only station in a recording.
+
+- Fix: where `vehicle/gt_station_m` is recorded, judge the frames-past-end and lookahead-past-end counts on it as well as on the odometer (the
+  worse of the two); and under `stop_mode: geometry` a run that ended by `gt_boundaries_corrupt` is a FAIL by itself — the stop rule did not end
+  the run. Tests in `tests/test_philviz_invariant_lint.py` in the same commit; replay the rule over the O1 gate's 24 runs (must stay PASS) and
+  the 8 stage-B runs (must FAIL).
 
 ### T-LINT-CLAMP-CUT-SAMPLED — consumer fix DONE 2026-11-23 05:36 (`d996673`); the writer-side latch waits for the next player rebuild (tooling; found by the spawn-arm promotion's A2 miss): `throttle_band` reads a per-physics-step cut through a per-frame sample
 
