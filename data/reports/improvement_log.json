@@ -2064,5 +2064,39 @@
     "prevention": "A test skips only for a missing EXTERNAL input (no recording); a missing key from in-repo code is an assert. A tool that says 'skipping' exits non-zero or names what it did not do in its summary line. Every freshest-per-track picker uses the same rejection (experiment arm, frame floor, exact track id). After raising a floor, run the test and confirm it RAN (passed count), not that it did not fail.",
     "detection_method": "Running tools/update_score_floor.py to raise the floors after the golden re-freeze: 'Skipping layer update' in its output, then '2 skipped' in the floor test, then the scorer's summary keys",
     "detection_delay_iterations": 2
+  },
+  {
+    "date": "2026-11-23",
+    "commit_summary": "d996673 fix(lint): read a posted-limit step-down from speed and limit, not the sampled cut (T-LINT-CLAMP-CUT-SAMPLED)",
+    "issue": "Lint throttle_band judged the plant's hard clamp on vehicle/speed_clamp_cut_mps, the cut of ONE FixedUpdate. At a posted-limit step-down the clamp deletes the whole excess in one physics step and the field holds it only when a sample lands on that step, so the same car read PASS or WARN by sample phase. It failed preregistered criterion A2 of the spawn-arm promotion on asleep / hairpin_15 (arm WARN 1.11 m/s, control PASS 0.065) with no difference between the arms.",
+    "deduction_eliminated": "None in a score. A lint verdict that varied run to run is now a function of recorded states: on the promotion's 24 base-track runs the sampled field recorded 4 of the 28 arrivals more than 0.35 m/s over the new limit; the fixed check reads all 28, on both spawn arms and both cadence regimes (hairpin_15 +0.85 to +1.85, hill_highway +0.53 to +0.63, mixed_radius +0.66 to +0.95).",
+    "tracks_affected": [
+      "hairpin_15",
+      "hill_highway",
+      "mixed_radius",
+      "s_loop",
+      "sweeping_highway"
+    ],
+    "root_cause": "An event one physics step long was recorded as a per-frame sample of the latest step and then judged with a maximum over the run. The maximum of a sub-sampled impulse is a lower bound that depends on phase, not a measurement. Behind it is an arm-independent stack defect the lint had been hiding: the car arrives over the limit at step-downs (T-LONG-PROFILE-DECEL-ONSET, open).",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "A quantity that lives for one physics step is latched in its writer until read (max since the last sample), or the check is formed from states that every frame carries. When a preregistered A/B criterion reads a thresholded lint, the preregistration says how a verdict that differs between the arms is resolved (repeat runs, median verdict) before the runs.",
+    "detection_method": "preregistered promotion criterion A2 (arm vs same-batch control), then replay of the check over the 24 stage-A recordings",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-23",
+    "commit_summary": "9005d0a fix(lint): list an arc exit whose window the run's end cuts, do not judge it (T-LINT-ARC-EXIT-WINDOW-TRUNCATED)",
+    "issue": "Lint lmpc_heading_source compares the LMPC heading state with the body heading over the 3 s after a tight-arc exit against a 1.0 degree bar set on that 3 s mean. An exit starting less than 3 s before the recording stopped was averaged over what was left: hairpin_15's 59.2 s exit of a 60 s run read 1.66-1.75 degrees over 0.73-0.75 s where the same runs' full-window exits read 0.75-0.83, and whether it was counted turned on a few frames of run length.",
+    "deduction_eliminated": "None in a score. The check's verdict no longer depends on where the recording stops: a cut exit is listed with its window length in the lint value and analyze section 26, and only full-window exits are judged.",
+    "tracks_affected": [
+      "hairpin_15"
+    ],
+    "root_cause": "A bar calibrated on a fixed window was applied to a window of any length. The first part of a decaying transient has a larger mean than the whole, so a truncated window reads high by construction.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "A windowed statistic checks that its window is complete before comparing with a bar set on the complete window, and reports the incomplete ones separately. Same family as LANE_CHANGE_RUN_END_CENSORING: an event the run's end cuts is incomplete, not failed.",
+    "detection_method": "difference between arm and control verdicts on awake / hairpin_15 in the spawn-arm promotion, then replay of arc_exit_state_errors on the four hairpin runs",
+    "detection_delay_iterations": 1
   }
 ]
