@@ -1760,6 +1760,7 @@ class AVStack:
 
             distance_cursor = 0.0
             curves: list[dict] = []
+            grade_table: list[tuple[float, float]] = []
             for segment in cfg.get("segments", []) or []:
                 seg = segment or {}
                 seg_type = str(seg.get("type", "straight")).strip().lower()
@@ -1780,11 +1781,13 @@ class AVStack:
                     )
                 else:
                     seg_len = max(0.0, float(seg.get("length", 0.0) or 0.0))
+                grade_table.append((float(seg_len), float(seg.get("grade", 0.0) or 0.0)))
                 distance_cursor += seg_len
 
             if distance_cursor > 1e-3 and curves:
                 self._reference_entry_track_total_length_m = float(distance_cursor)
                 self._reference_entry_track_curves = curves
+                self._track_grade_table = grade_table
                 self._track_loop = bool(cfg.get('loop', True))
                 from av_stack.track_geometry import track_path_closure
                 _closure = track_path_closure(cfg)
@@ -2288,6 +2291,27 @@ class AVStack:
             _odo_t = float(vehicle_state_dict.get('unityTime', vehicle_state_dict.get('unity_time')))
         except (TypeError, ValueError):
             _odo_t = None
+        if self._track_odometer_last_pos is None:
+            # T-START-DISTANCE-ODOMETER-SEED (2026-11-23): the seed below was the track YAML's start_distance whatever the launcher told the PLAYER, so a
+            # run started elsewhere (--start-distance 62 on an I-79 section: YAML 10) indexed the map 52 m behind on every frame. The first frame's GT
+            # station is where the car is; it replaces the declared start only when the two differ by more than the station resolves.
+            _cfg_seed = ((self.config or {}).get('trajectory', {}) or {}) if isinstance(getattr(self, 'config', None), dict) else {}
+            _declared = float(self._track_odometer_m)
+            _gt_station = vehicle_state_dict.get('gtStationM', vehicle_state_dict.get('gt_station_m'))
+            _gt_plan = plan_view_station_m(_gt_station, getattr(self, '_track_grade_table', None))
+            _seed, _seed_source = map_odometer_seed_m(_declared, _gt_plan, self._reference_entry_track_total_length_m,
+                                                      getattr(self, '_track_sample_spacing_m', 1.0), bool(getattr(self, '_track_loop', True)),
+                                                      _cfg_seed.get('map_odometer_seed_source', 'track_yaml'))
+            self._map_odometer_seed_record = {"mode": str(_cfg_seed.get('map_odometer_seed_source', 'track_yaml')), "source": _seed_source,
+                                              "seed_m": float(_seed), "declared_start_m": _declared,
+                                              "gt_station_first_frame_m": float(_gt_station) if isinstance(_gt_station, (int, float)) and math.isfinite(_gt_station) else None,
+                                              "gt_station_plan_view_m": _gt_plan}
+            if _seed_source == "gt_station":
+                logger.info(f"Map odometer seeded from Unity's station {_seed:.2f} m (track YAML start_distance {_declared:.2f} m)")
+                _total_seed = float(self._reference_entry_track_total_length_m)
+                self._track_odometer_m = _seed % _total_seed if bool(getattr(self, '_track_loop', True)) and _total_seed > 0.0 else _seed
+                self._track_odometer_unwrapped_m = _seed
+                self._track_odometer_raw_m = _seed
         if self._track_odometer_last_pos is not None:
             self._map_odometer_update_count += 1
             delta_car = float(np.linalg.norm(pos - self._track_odometer_last_pos))
@@ -13672,6 +13696,7 @@ class AVStack:
             _provenance = getattr(self.recorder, 'metadata', {}).get("recording_provenance") if isinstance(getattr(self.recorder, 'metadata', None), dict) else None
             if isinstance(_provenance, dict):
                 _provenance["run_end_reason"] = getattr(self, '_run_end_reason', '') or "unspecified"
+                _provenance["map_odometer_seed"] = getattr(self, '_map_odometer_seed_record', None)
             self.recorder.close()
             logger.info(f"Recorded {self.frame_count} frames")
             if getattr(self, '_steering_injection_log', None):
@@ -13825,6 +13850,54 @@ def map_odometer_teleport_bound_m(speed_mps, dt_s, mode: str = "fixed_5m") -> fl
     if not (math.isfinite(v) and math.isfinite(dt)) or dt <= 0.0:
         return MAP_ODOMETER_TELEPORT_FIXED_M
     return min(MAP_ODOMETER_TELEPORT_CAP_M, max(MAP_ODOMETER_TELEPORT_FIXED_M, 1.5 * v * dt + 1.0))
+
+
+def plan_view_station_m(station_3d_m, grade_table) -> Optional[float]:
+    """Unity's station is the 3-D path length (TrackBuilder raises each sample by grade·d); the map and its odometer are PLAN-VIEW (a YAML `length` and
+    radius·angle are horizontal). `grade_table` is the track's (plan length, grade) per segment: each 3-D metre on a grade g is 1/√(1 + g²) plan metres —
+    2.4 m over 4 km of a 3.5 % climb. A flat track, or no table, returns the station unchanged; an unreadable station returns None."""
+    try:
+        s = float(station_3d_m)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(s):
+        return None
+    if s < 0.0 or not grade_table:
+        return s
+    plan = 0.0
+    for seg_len, grade in grade_table:
+        stretch = math.sqrt(1.0 + float(grade) ** 2)
+        if s <= float(seg_len) * stretch:
+            return plan + s / stretch
+        s -= float(seg_len) * stretch
+        plan += float(seg_len)
+    return plan + s
+
+
+def map_odometer_seed_m(declared_start_m, gt_station_m, total_length_m, sample_spacing_m=1.0, loop: bool = True,
+                        mode: str = "track_yaml") -> Tuple[float, str]:
+    """The station the map odometer starts from, and the source that gave it ("track_yaml" | "gt_station").
+    `track_yaml` (legacy): the track YAML's `start_distance`, wherever Unity put the car. The launcher's `--start-distance` / `--start-t` /
+    `--start-random` reach the player only, so a moved start left every map lookup offset by the move for the whole run
+    (T-START-DISTANCE-ODOMETER-SEED: I-79 sections started at 62 m indexed the map 52 m behind for 4.5 km and never reached the geometry stop).
+    `gt_station_first_frame`: the declared start is kept while Unity's station on the first frame agrees with it to the station's resolution — half
+    a path sample, which a nearest-vertex station cannot resolve, so an unmoved start is bit-identical; otherwise the measurement is the seed. A
+    missing, non-finite or off-path station (absent before the 2026-11-16 player, −1 before Unity's first ground-truth update) keeps the declared start."""
+    declared = float(declared_start_m)
+    if str(mode) != "gt_station_first_frame":
+        return declared, "track_yaml"
+    try:
+        gt, total, spacing = float(gt_station_m), float(total_length_m), abs(float(sample_spacing_m))
+    except (TypeError, ValueError):
+        return declared, "track_yaml"
+    if not (math.isfinite(gt) and math.isfinite(total) and math.isfinite(spacing)) or total <= 0.0 or gt < 0.0 or gt > total + spacing:
+        return declared, "track_yaml"
+    d = gt - declared
+    if loop:
+        d = (d + 0.5 * total) % total - 0.5 * total
+    if abs(d) <= 0.5 * spacing:
+        return declared, "track_yaml"
+    return gt, "gt_station"
 
 
 def signed_longitudinal_speed(vehicle_state_dict: dict) -> Optional[float]:

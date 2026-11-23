@@ -45,6 +45,7 @@ LANE_CHANGE_ARM_KEY = "behavior.lane_change.enabled"                     # 2026-
 SOLVER_STATUS_ARM_KEY = "trajectory.mpc.mpc_solver_accept_inaccurate"    # 2026-11-12: OSQP inaccurate-solve classification; older recordings lack it
 LOOKAHEAD_ROW_ARM_KEY = "perception.lookahead_row_source"               # 2026-11-21: which row the lane lines were measured at; older recordings lack it
 ODOMETER_BOUND_ARM_KEY = "trajectory.map_odometer_teleport_bound"       # 2026-11-21: the map odometer's teleport bound; older recordings lack it
+ODOMETER_SEED_ARM_KEY = "trajectory.map_odometer_seed_source"           # 2026-11-23: where the map odometer starts; older recordings lack it
 TARGET_LANE_WRITERS_ARM_KEY = "behavior.lane_change.target_lane_command_writers"   # 2026-11-18: which steering writers' commands carry the target lane; older recordings lack it
 SLIP_CURVATURE_ARM_KEY = "trajectory.mpc.mpc_heading_slip_curvature_source"   # 2026-11-13: the κ the steady-sideslip model reads (road_gt | reference); older recordings lack it
 SLIP_CONSTANT_ARM_KEYS = {"trajectory.mpc.mpc_heading_slip_steady_a_m", "trajectory.mpc.mpc_heading_slip_steady_b_s2", "trajectory.mpc.mpc_heading_lead_filter_tau_s", "trajectory.mpc.mpc_heading_lead_source", "trajectory.mpc.mpc_heading_lead_reference"}   # 2026-11-13: the identified pair (absent before 2026-11-11 PM), the lead keys (PM) and the lead reference (evening, stage 1c)
@@ -182,7 +183,7 @@ def test_fresh_recordings_have_no_contract_failures() -> None:
         # The outer speed-loop arm key (T-LONG-ARC-SPEED-SHORTFALL) exists since 2026-11-07 evening; older recordings lack it.
         # The posted-limit arm key (T-LONG-POSTED-LIMIT-NOT-IN-TARGET) exists since 2026-11-08; older recordings lack it.
         # The experiment arm key (T-LINT-INJECTION-ARM) exists since 2026-11-09; older recordings lack it.
-        assert missing <= SLIP_CONSTANT_ARM_KEYS | {STANLEY_ARM_KEY, SPEED_LOOP_ARM_KEY, POSTED_LIMIT_ARM_KEY, EXPERIMENT_ARM_KEY, ACTUATOR_GATE_ARM_KEY, LANE_CHANGE_ARM_KEY, SOLVER_STATUS_ARM_KEY, SLIP_CURVATURE_ARM_KEY, TARGET_LANE_WRITERS_ARM_KEY, LOOKAHEAD_ROW_ARM_KEY, ODOMETER_BOUND_ARM_KEY} | INNER_LOOP_ARM_KEYS | WRITER_REFERENCE_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
+        assert missing <= SLIP_CONSTANT_ARM_KEYS | {STANLEY_ARM_KEY, SPEED_LOOP_ARM_KEY, POSTED_LIMIT_ARM_KEY, EXPERIMENT_ARM_KEY, ACTUATOR_GATE_ARM_KEY, LANE_CHANGE_ARM_KEY, SOLVER_STATUS_ARM_KEY, SLIP_CURVATURE_ARM_KEY, TARGET_LANE_WRITERS_ARM_KEY, LOOKAHEAD_ROW_ARM_KEY, ODOMETER_BOUND_ARM_KEY, ODOMETER_SEED_ARM_KEY} | INNER_LOOP_ARM_KEYS | WRITER_REFERENCE_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
 
 
 # ── synthetic tier ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -221,7 +222,7 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
                                   "mpc_lookahead_cost_distance_source": "gt_lookahead", "mpc_output_units": "speed_map",
                                   "mpc_plant_leff_m": 3.6, "mpc_actuator_gain_ratio": 1.0, "mpc_ff_decomposition_actuator_consistent": True,
                                   "mpc_actuator_state_source": "command", "mpc_heading_error_source": "body_minus_slow_slip", "mpc_heading_slip_filter_tau_s": 3.0, "mpc_heading_slip_steady_model": "kappa_scheduled", "mpc_heading_slip_steady_a_m": 1.714, "mpc_heading_slip_steady_b_s2": 0.02239, "mpc_heading_lead_filter_tau_s": 0.10, "mpc_heading_lead_source": "plant_model", "mpc_heading_lead_reference": "path_extrapolated", "mpc_solver_accept_inaccurate": False, "mpc_heading_slip_curvature_source": "road_gt"},
-                          "lane_reference_source": "unity_selected", "map_odometer_lane_offset_correction": True, "map_odometer_teleport_bound": "fixed_5m", "perception_confidence_speed_scaling": "reference_aware"},
+                          "lane_reference_source": "unity_selected", "map_odometer_lane_offset_correction": True, "map_odometer_teleport_bound": "fixed_5m", "map_odometer_seed_source": "track_yaml", "perception_confidence_speed_scaling": "reference_aware"},
            "control": {"regime": {"stanley_tight_curve_routing": True, "transition_blend_partner": "stanley_law", "regime_preview_mode": "handoff_horizon"}, "interframe_extrapolation": {"enabled": True},
                        "longitudinal": {"accel_tracking_measured_accel_source": "same_filter", "measured_jerk_cap_enabled": False,
                                         "speed_loop_mode": "closed_pi"}}}

@@ -1,0 +1,3 @@
+# Kill-switch for T-START-DISTANCE-ODOMETER-SEED (2026-11-23): the legacy seed — the track YAML's start_distance, wherever the player started.
+trajectory:
+  map_odometer_seed_source: track_yaml

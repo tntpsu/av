@@ -101,6 +101,7 @@ MIN_FRAMES = 30
 ARM_KEYS = (
     "perception.lookahead_row_source",
     "trajectory.map_odometer_teleport_bound",
+    "trajectory.map_odometer_seed_source",              # 2026-11-23: where the map odometer starts (track_yaml | gt_station_first_frame)
     "trajectory.speed_owner_mode",
     "trajectory.lateral_accel_budget_g",
     "trajectory.mpc.mpc_curvature_sign",

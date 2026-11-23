@@ -88,7 +88,7 @@ work on a missing `TESTS.md`.
 | `config/av_stack_config.yaml` | ~17 KB | 100+ tuning params. All changes require A/B batch testing (≥5 runs). |
 | `control/pid_controller.py` | 3,901 | Active controller. Pure Pursuit is the active lateral mode. |
 | `trajectory/inference.py` | 1,143 | Rule-based planner. EMA smoothing and speed planning are curvature-sensitive. |
-| `perception/inference.py` | 489 | Lane detection. The segmentation CNN is the active path on every frame; the CV pipeline runs only with `--use-cv` or a missing checkpoint. |
+| `perception/inference.py` | 489 | Lane detection — the segmentation CNN on every frame (see Perception below). |
 | `bridge/server.py` | — | FastAPI Unity↔Python bridge. |
 | `data/recorder.py` | — | Async HDF5 recording. |
 | `tools/scoring_registry.py` | ~60 | Single source of truth for 25+ scoring thresholds. Update here, not in consumers. |
@@ -170,11 +170,11 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
 
 ### Map and ground-truth inputs
 
-- **Map odometer = the CENTRELINE station:** `trajectory.map_odometer_lane_offset_correction: true` (kill
-  `config/exp_ab_map_odometer_legacy.yaml`). Every map lookup indexes it: the LMPC κ horizon and FF, Stanley's
-  FF, the hand-off horizon, the velocity profile's stations, the ACC lead station, the course lead's κ̄. Fields
-  `control/track_odometer_raw_m`, `map_odometer_correction_m`; lint `map_odometer_vs_gt` (WARN > 1 m, FAIL > 3 m). Teleport bound
-  `map_odometer_teleport_bound: kinematic` (kill `config/exp_ab_odometer_teleport_fixed.yaml`).
+- **Map odometer = the plan-view CENTRELINE station (Unity's is 3-D):** `trajectory.map_odometer_lane_offset_correction: true`
+  (kill `config/exp_ab_map_odometer_legacy.yaml`). Every map lookup indexes it (κ horizon, FF, hand-off horizon, profile and ACC lead
+  stations, course lead κ̄). Fields `control/track_odometer_raw_m`, `map_odometer_correction_m`; lint `map_odometer_vs_gt` (WARN > 1 m,
+  FAIL > 3 m). Teleport bound `map_odometer_teleport_bound: kinematic` (kill `config/exp_ab_odometer_teleport_fixed.yaml`). Seed
+  `map_odometer_seed_source: gt_station_first_frame` (kill `track_yaml`): a moved start is seeded from Unity's first station.
 - **GT path curvature is PLAN-VIEW:** `GroundTruthReporter.pathCurvatureHorizontalProjection` true (kill
   `false`); arm `vehicle/path_curvature_horizontal_projection` (absent / 0 = legacy player). Read lint
   `gt_curvature_vs_map` before any κ-scheduled verdict; only hill_highway / hill_g1 / hill_g2 have grade.
@@ -340,7 +340,7 @@ Unity (C#)
                             data/recorder.py → data/recordings/*.h5
 ```
 
-Per-frame data flow: Unity → bridge → perception → EMA gating (av_stack.py) → trajectory → Pure Pursuit → rate/jerk limit → safety clip → control command back to Unity → async HDF5 write.
+Per frame: Unity → bridge → perception → EMA gating → trajectory → lateral dispatch → rate/jerk limit → safety clip → Unity → HDF5.
 
 ---
 
@@ -622,6 +622,6 @@ Each rule below cost at least one multi-day wrong turn; the incident behind it i
 | API bridge | FastAPI + uvicorn (async) |
 | Data storage | HDF5 via h5py |
 | Numerics | NumPy, SciPy, Pandas |
-| Testing | pytest (98 test files, 126+ passing) |
+| Testing | pytest |
 | Visualization | PhilViz (Flask, port 5001), Matplotlib |
 | Config | YAML (`config/av_stack_config.yaml`) |

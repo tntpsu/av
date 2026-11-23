@@ -551,6 +551,11 @@ trajectory:
   # T-ODOMETER-TELEPORT-GUARD-HITCH (arm 2026-11-21): the longest position step the map odometer accepts as driving. fixed_5m (legacy) drops a
   # Unity hitch at speed (0.52 s at 12 m/s = 6.2 m); kinematic = max(5 m, 1.5·|v|·dt + 1 m) ≤ 50 m — the same bound below 0.22 s frames at 12 m/s.
   map_odometer_teleport_bound: kinematic   # PROMOTED 2026-11-21 (kill config/exp_ab_odometer_teleport_fixed.yaml)
+  # T-START-DISTANCE-ODOMETER-SEED (2026-11-23): where the map odometer STARTS. track_yaml (legacy) = the track YAML's start_distance, whatever the
+  # launcher told the player: --start-distance 62 on an I-79 section (YAML 10) left every map lookup 52 m behind for the whole run and the geometry
+  # track-end stop never fired. gt_station_first_frame: Unity's station on the first frame replaces the declared start when they differ by more than
+  # half a path sample (an unmoved start is bit-identical). Kill config/exp_ab_map_odometer_seed_track_yaml.yaml; provenance map_odometer_seed.
+  map_odometer_seed_source: gt_station_first_frame   # gt_station_first_frame | track_yaml
   dynamic_reference_lookahead: true
   curve_scheduler_mode: phase_active   # validated on s_loop + mixed_radius; highway unaffected (no curves)
   reference_lookahead_phase_active_entry_scale_min: 0.90
