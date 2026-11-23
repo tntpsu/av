@@ -47,14 +47,15 @@ COMFORT_GATES: dict[str, float] = _REGISTRY_COMFORT_GATES
 # 2026-04-17: re-baselined after q_lat=1.0 revert (commit 535724d) for 4 tracks.
 # 2026-04-18: hairpin_15 re-baselined after PP recovery term landed (replaces orchestrator post-limiter multiplier).
 BASELINE_SCORES: dict[str, float] = {
-    # 2026-11-22: goldens = one daytime batch on the promoted stack (0ebe074, config acd00d10d63f; display AWAKE,
-    # median dt 50.0 ms). Every layer >= 95 on all six. The 2026-10-05 set (s_loop 89.0, hairpin_15 50.2,
-    # hill_highway 94.8) is kept as witnesses — see legacy_golden_recording_path. Not comparable across this date.
+    # 2026-11-23: goldens = the awake stage-S batch of the spawn-arm promotion (a42e7ce, config ce8b12db2fe7; display
+    # AWAKE, median dt 50.0 ms), the first set that starts at static ride height. Every layer >= 95 on all six. The
+    # 2026-11-22 set (same stack, legacy start pose) read within 0.03 of these. The 2026-10-05 set (s_loop 89.0,
+    # hairpin_15 50.2, hill_highway 94.8) is kept as witnesses — see legacy_golden_recording_path.
     "s_loop":           99.5,
     "highway_65":       100.0,
     "hairpin_15":       99.3,
     "sweeping_highway": 99.9,
-    "mixed_radius":     99.6,
+    "mixed_radius":     99.7,
     "hill_highway":     99.6,
 }
 

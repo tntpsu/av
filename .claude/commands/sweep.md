@@ -82,9 +82,11 @@ For each track, extract:
   all-layers-≥ 95 rule like any other layer (T-SCORE-SPEED-COMPLIANCE). Since the unified
   speed profile (0.12 g, 2026-11-19) every base track reads ≥ 99 on it; a track under 95 is a
   finding — name the binding owner (`control/speed_owner_binding`), do NOT tune.
-  Baselines re-frozen 2026-11-22 to the promoted stack (display AWAKE): s_loop 99.5,
-  highway_65 100.0, hairpin_15 99.3, sweeping_highway 99.9, mixed_radius 99.6, hill_highway 99.6.
-  A delta against a report written before that date is a baseline change, not a system change.
+  Baselines re-frozen 2026-11-23 on the ride-height start pose (display AWAKE): s_loop 99.5,
+  highway_65 100.0, hairpin_15 99.3, sweeping_highway 99.9, mixed_radius 99.7, hill_highway 99.6.
+  A delta against a report written before 2026-11-22 is a baseline change, not a system change;
+  a recording with `vehicle/spawn_at_ride_height` = 0 is the legacy start pose (whole-run scores
+  compare within 0.06, the first second does not).
 
 Compare against baselines from `tests/fixtures/scoring_baselines.json`.
 

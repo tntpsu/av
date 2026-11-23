@@ -401,7 +401,7 @@ report-only. Definitions: `docs/agent/metrics.md` §7b.
 | 2026-11-18 19:00 | lane-change commit carried by both steering writers | commit-keyed timing on L scenarios (L3 follower trigger, GT selected-lane lag), awake L3 verdicts |
 | 2026-11-20 evening | gravity counted once at gain 1.0 + standstill hold | longitudinal numbers on grades (hill, G1, G2, corridors), G1 / G2 TTC, standstill throttle / brake duty |
 | 2026-11-21 evening | lane lines measured at the camera-model row | Perception layer and perceived width on graded / rolling tracks (corridors, hill, G1 / G2) |
-| 2026-11-22 | goldens + baselines re-registered | sweep delta vs baseline; the `emergency_stops` ledger metric |
+| 2026-11-22 / 23 | goldens + baselines re-registered; 11-23 ride-height start (launcher default; arm `vehicle/spawn_at_ride_height`) | sweep delta vs baseline; the `emergency_stops` ledger metric; the first second |
 
 ### Reading a recording
 
@@ -478,9 +478,9 @@ pytest tests/test_scoring_regression.py -v
 > FAIL. Don't quote 60/80 as evidence a run is healthy.
 
 **Baselines file:** `tests/fixtures/scoring_baselines.json` — frozen per-track metrics.
-**Known floor breaches:** none — `GOLDEN_BELOW_FLOOR` (`tests/conftest.py`) is EMPTY since the
-2026-11-22 re-registration (goldens 99.3–100, display AWAKE). An entry is a strict xfail; never
-add one to make a regression green. The 10-05 set = WITNESSES (`tests/test_golden_witnesses.py`).
+**Known floor breaches:** none — `GOLDEN_BELOW_FLOOR` (`tests/conftest.py`) is EMPTY (goldens AWAKE,
+99.3–100). An entry is a strict xfail; never add one to make a regression green. The 10-05 set =
+WITNESSES (`tests/test_golden_witnesses.py`).
 **Report artifact:** `data/reports/gates/latest_scoring_regression.json` — written after test run.
 
 **To update baselines** after a scoring formula change:

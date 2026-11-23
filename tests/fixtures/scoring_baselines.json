@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "description": "Frozen per-track metric baselines for scoring regression detection. 2026-11-22: goldens = one daytime batch on the promoted stack (recording_20261122_1729-1735; 0ebe074, config acd00d10d63f; display AWAKE, median dt 50.0 ms). Every layer >= 95 on all six. Lateral metrics are at the car; comfort metrics are in real seconds (unity_time); steering_jerk_max sits at the 18 cap. The 2026-10-05 baselines (s_loop 89.0, hairpin_15 50.2, hill_highway 94.8) described the PP-era stack: against them the nightly sweep's delta could not go negative. Not comparable across this date. History: 2026-09-28 at-car frame; 2026-10-05 real time base; 2026-10-10/11 continuous cap + SpeedCompliance; 2026-11-09 stationary oscillation growth; 2026-11-11 LaneCompliance layer.",
-  "frozen_at": "2026-11-22",
+  "description": "Frozen per-track metric baselines for scoring regression detection. 2026-11-23: goldens = the awake stage-S batch of the spawn-arm promotion (recording_20261123_0953-0959; a42e7ce, config ce8b12db2fe7; display AWAKE, median dt 50.0 ms), the first set that starts at static ride height (vehicle/spawn_at_ride_height = 1; the start_av_stack.sh default from this date). Every layer >= 95 on all six. Lateral metrics are at the car; comfort metrics are in real seconds (unity_time); steering_jerk_max sits at the 18 cap. The 2026-11-22 baselines were the same stack on the legacy start pose and read within 0.03 overall of these; the 2026-10-05 baselines (s_loop 89.0, hairpin_15 50.2, hill_highway 94.8) described the PP-era stack. History: 2026-09-28 at-car frame; 2026-10-05 real time base; 2026-10-10/11 continuous cap + SpeedCompliance; 2026-11-09 stationary oscillation growth; 2026-11-11 LaneCompliance layer; 2026-11-22 promoted stack.",
+  "frozen_at": "2026-11-23",
   "tolerances": {
     "overall_score": 2.0,
     "lateral_error_adj_rmse": 0.03,
@@ -12,45 +12,45 @@
   "tracks": {
     "s_loop": {
       "overall_score": 99.5,
-      "lateral_error_adj_rmse": 0.043,
-      "lateral_error_adj_p95": 0.092,
-      "accel_p95_filtered": 1.769,
-      "commanded_jerk_p95": 1.462
+      "lateral_error_adj_rmse": 0.046,
+      "lateral_error_adj_p95": 0.106,
+      "accel_p95_filtered": 1.849,
+      "commanded_jerk_p95": 1.44
     },
     "highway_65": {
       "overall_score": 100.0,
       "lateral_error_adj_rmse": 0.004,
-      "lateral_error_adj_p95": 0.007,
-      "accel_p95_filtered": 1.626,
-      "commanded_jerk_p95": 0.959
+      "lateral_error_adj_p95": 0.008,
+      "accel_p95_filtered": 1.545,
+      "commanded_jerk_p95": 0.868
     },
     "hairpin_15": {
       "overall_score": 99.3,
-      "lateral_error_adj_rmse": 0.059,
-      "lateral_error_adj_p95": 0.126,
-      "accel_p95_filtered": 1.785,
-      "commanded_jerk_p95": 1.44
+      "lateral_error_adj_rmse": 0.06,
+      "lateral_error_adj_p95": 0.125,
+      "accel_p95_filtered": 1.783,
+      "commanded_jerk_p95": 1.428
     },
     "sweeping_highway": {
       "overall_score": 99.9,
-      "lateral_error_adj_rmse": 0.005,
-      "lateral_error_adj_p95": 0.01,
-      "accel_p95_filtered": 1.609,
-      "commanded_jerk_p95": 0.938
+      "lateral_error_adj_rmse": 0.006,
+      "lateral_error_adj_p95": 0.009,
+      "accel_p95_filtered": 1.642,
+      "commanded_jerk_p95": 0.959
     },
     "mixed_radius": {
-      "overall_score": 99.6,
-      "lateral_error_adj_rmse": 0.03,
-      "lateral_error_adj_p95": 0.086,
-      "accel_p95_filtered": 1.859,
-      "commanded_jerk_p95": 1.389
+      "overall_score": 99.7,
+      "lateral_error_adj_rmse": 0.028,
+      "lateral_error_adj_p95": 0.08,
+      "accel_p95_filtered": 1.89,
+      "commanded_jerk_p95": 1.439
     },
     "hill_highway": {
       "overall_score": 99.6,
-      "lateral_error_adj_rmse": 0.033,
-      "lateral_error_adj_p95": 0.067,
-      "accel_p95_filtered": 1.658,
-      "commanded_jerk_p95": 1.271
+      "lateral_error_adj_rmse": 0.035,
+      "lateral_error_adj_p95": 0.084,
+      "accel_p95_filtered": 1.686,
+      "commanded_jerk_p95": 1.335
     }
   }
 }

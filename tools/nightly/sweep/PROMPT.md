@@ -272,19 +272,28 @@ Verified cost: the acc-sweep job did exactly this on four consecutive nights
 3. **`RECORDINGS_PRUNE deleted=…` and 45 MB recordings are expected** (nightly retention + camera stride 22,
    2026-10-01). A recording with `camera/image_is_placeholder` set is normal for sweeps.
 
-## Baselines re-frozen 2026-11-22 — a negative delta is now a real finding
+## Baselines re-frozen 2026-11-23 — a negative delta is a real finding
 
-`tests/fixtures/scoring_baselines.json` and the goldens were re-registered on 2026-11-22 to the promoted stack:
-s_loop 99.5, highway_65 100.0, hairpin_15 99.3, sweeping_highway 99.9, mixed_radius 99.6, hill_highway 99.6, every
-layer ≥ 95, `GOLDEN_BELOW_FLOOR` empty. Until that date the baselines described the PP-era stack (s_loop 89.0,
+`tests/fixtures/scoring_baselines.json` and the goldens were re-registered on 2026-11-23 on the ride-height start
+pose (the 2026-11-22 set was the same stack on the legacy pose and read within 0.03 overall of this one):
+s_loop 99.5, highway_65 100.0, hairpin_15 99.3, sweeping_highway 99.9, mixed_radius 99.7, hill_highway 99.6, every
+layer ≥ 95, `GOLDEN_BELOW_FLOOR` empty. Until 2026-11-22 the baselines described the PP-era stack (s_loop 89.0,
 hairpin_15 50.2, hill_highway 94.8) and every delta read +0.4 … +49 — the "> 2 pts" rule could not fire.
 
 - No track has an expected sub-95 layer any more. s_loop Trajectory ≈ 79, hairpin_15 ≈ 50, s_loop / hill
   SpeedCompliance 31–57 are the OLD stack's values: on a recording of today's stack each is a regression. Report it.
 - A delta against a report written before 2026-11-22 is a baseline change, not a system change.
+- Since the 2026-11-23 promotion (midday) `start_av_stack.sh` starts the car at static ride height. A recording it made after that carries
+  `vehicle/spawn_at_ride_height` = 1 and lint `spawn_chassis_impulse` reads 0.00 N·s; arm 0 or a non-zero spawn
+  impulse on such a recording is a finding — report it. A recording from before it (arm 0, including the
+  2026-11-23 03:0x nightly runs) is the legacy pose, not a regression: its whole-run score compares (the arm moved these
+  six tracks by ≤ 0.06 overall, the size of a repeat run), its first second does not.
+- A row whose recording IS the golden (`recording_20261123_0953…0959`) reads delta 0.0 by construction. Say so in
+  the row; it is not evidence about tonight's stack.
 - The baselines were recorded with the display AWAKE (regular 50 ms loop); your runs are display ASLEEP (36 / 70 ms).
-  Two tracks measured in both read within 0.1 pt overall (sweeping_highway 99.93 / 99.94, mixed_radius 99.71 / 99.65).
-  State the regime of each row's recording (median dt) next to any delta beyond ±0.5.
+  All six tracks measured in both on 2026-11-23 read within 0.1 pt overall (awake / asleep: s_loop 99.46 / 99.50,
+  highway_65 99.95 / 99.97, hairpin_15 99.30 / 99.31, sweeping_highway 99.93 / 99.92, mixed_radius 99.67 / 99.70,
+  hill_highway 99.59 / 99.69). State the regime of each row's recording (median dt) next to any delta beyond ±0.5.
 
 ## What NOT to do
 
