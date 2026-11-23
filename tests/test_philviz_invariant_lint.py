@@ -935,7 +935,7 @@ class TestLmpcHeadingLead:
         assert r["value"]["conflict_frames"] >= 40 and max(e["conflict_frames"] for e in r["value"]["entries"]) >= 20
 
     @staticmethod
-    def _synthetic(p, kbar_mode: str, reference: str = "path_extrapolated"):
+    def _synthetic(p, kbar_mode: str, reference: str = "path_extrapolated", opposing=None, change_at=None):
         import json
         n = 600; v = 12.0; T = 0.40; dt = 0.05
         with h5py.File(p, "w") as f:
@@ -946,7 +946,12 @@ class TestLmpcHeadingLead:
             kbar = {"true": kbar_true, "at_car": kgt, "none": np.full(n, np.nan)}[kbar_mode]
             f["ground_truth/path_curvature"] = kgt; f["control/curvature_map_abs"] = kmap; f["vehicle/unity_time"] = t; f["control/mpc_kappa_ref"] = -kgt   # the QP's κ_ref is recorded +right
             f["vehicle/speed"] = np.full(n, v); f["control/regime"] = np.ones(n, dtype=np.int8)
-            f["control/mpc_heading_lead_term_rad"] = np.zeros(n); f["control/mpc_heading_lead_T_s"] = np.full(n, T)
+            term = np.zeros(n)
+            if opposing is not None:                                          # the entry is a LEFT step at frame 300: a negative lead opposes it
+                term[opposing[0]:opposing[1]] = np.radians(-0.5)
+            f["control/mpc_heading_lead_term_rad"] = term; f["control/mpc_heading_lead_T_s"] = np.full(n, T)
+            if change_at is not None:                                         # a lane change: the scorer's manoeuvre window opens at this frame
+                f["control/target_lane_index"] = np.where(np.arange(n) >= change_at, 1.0, 0.0)
             if kbar_mode != "none":
                 f["control/mpc_heading_lead_kappa_bar"] = kbar
             cfg = {"trajectory": {"mpc": {"mpc_heading_error_source": "course_yaw_lead", "mpc_heading_lead_reference": reference}}}
@@ -966,6 +971,43 @@ class TestLmpcHeadingLead:
         with h5py.File(p, "r") as f:
             r = il.check_lmpc_heading_lead(f); a = il.heading_lead_analysis(f)
         assert a["kbar"]["status"] == "n/a" and a["reference"] == "at_car" and r["severity"] == "PASS"
+
+    def test_opposing_frames_inside_a_lane_change_window_are_reported_not_judged(self, tmp_path):
+        """2026-11-22 (L3d awake, 17:43): the first change ended 2.2 s before the R500 entry; the heading decaying from the change's residual read as 6
+        pre-steer conflict frames on a path_extrapolated run with a clean κ̄ contract. Inside the scorer's manoeuvre window the yaw is the change's."""
+        from tools import lane_change_analysis as lca
+        p = tmp_path / "lead.h5"; opp = (285, 293)                              # 8 frames 0.4–0.75 s before the step at frame 300
+        self._synthetic(p, "true", opposing=opp)
+        with h5py.File(p, "r") as f:
+            r = il.check_lmpc_heading_lead(f)
+        assert r["severity"] == "WARN" and r["value"]["conflict_frames"] == 8 and r["value"]["manoeuvre_frames"] == 0
+        assert "already path_extrapolated" in r["detail"] and "set mpc_heading_lead_reference" not in r["detail"]
+        self._synthetic(p, "true", opposing=opp, change_at=200)
+        with h5py.File(p, "r") as f:
+            (a0, b0), = lca.manoeuvre_windows(f)
+            r = il.check_lmpc_heading_lead(f); a = il.heading_lead_analysis(f)
+        assert a0 == 200 and b0 >= opp[1], (a0, b0)
+        assert r["severity"] == "PASS" and a["conflict_frames"] == 0 and a["manoeuvre_frames"] == 8 and not a["conflict_mask"].any(), r["detail"]
+        assert "8 opposing frame(s) inside a lane-change window not judged" in r["detail"] and a["entries"][0]["manoeuvre_frames"] == 8
+        self._synthetic(p, "true", opposing=opp, change_at=20)                 # the window closed long before the entry: the frames are judged
+        with h5py.File(p, "r") as f:
+            (a0, b0), = lca.manoeuvre_windows(f)
+            r = il.check_lmpc_heading_lead(f)
+        assert b0 < opp[0] and r["severity"] == "WARN" and r["value"]["conflict_frames"] == 8 and r["value"]["manoeuvre_frames"] == 0
+        self._synthetic(p, "none", reference="at_car", opposing=opp)           # the at-car arm keeps its advice
+        with h5py.File(p, "r") as f:
+            r = il.check_lmpc_heading_lead(f)
+        assert r["severity"] == "WARN" and "set mpc_heading_lead_reference path_extrapolated" in r["detail"]
+
+    L3D_AWAKE = REPO_ROOT / "data" / "recordings" / "recording_20261122_174309.h5"
+
+    def test_l3d_settle_before_the_arc_entry_is_not_a_presteer_conflict(self):
+        if not self.L3D_AWAKE.exists():
+            pytest.skip("the 2026-11-22 awake L3d recording is not on this machine")
+        with h5py.File(self.L3D_AWAKE, "r") as f:
+            r = il.check_lmpc_heading_lead(f)
+        assert r["severity"] == "PASS" and r["value"]["conflict_frames"] == 0 and r["value"]["manoeuvre_frames"] == 6, r["detail"]
+        assert r["value"]["kbar"]["status"] == "pass" and r["value"]["reference"] == "path_extrapolated"
 
 
 class TestMapOdometerVsGt:
