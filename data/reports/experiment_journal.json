@@ -2318,5 +2318,70 @@
       "av_stack/orchestrator.py",
       "config/av_stack_config.yaml"
     ]
+  },
+  {
+    "date": "2026-11-23",
+    "target_metric": "spawn_chassis_impulse_ns",
+    "target_track": "all",
+    "fix_level": "CODE_PATCH",
+    "approach": "Promotion gate round 1 for --spawn-at-ride-height (003cc59): six base tracks x two cadence regimes with the arm true vs legacy, plus the ACC / lane-change half, against criteria preregistered before any run (4da9334)",
+    "hypothesis": "Placing the rigidbody at static ride height removes the spawn impulse on every start without moving any whole-run score",
+    "outcome": "NO_IMPROVEMENT",
+    "outcome_status": "RESOLVED",
+    "metric_before": 51.0,
+    "metric_after": 0.0,
+    "root_cause_of_failure": "gate_ruler_defect",
+    "root_cause_detail": "The arm read 0.00 N.s everywhere, but 1 of 12 base cells missed a preregistered lint criterion: the lint verdict read a sampling phase, not the car. The miss stands (NOT promoted); the two rulers were fixed (d996673, 9005d0a) and round 2 preregistered (33c63f3).",
+    "iterations_spent": 1,
+    "files_changed": [
+      "tools/debug_visualizer/backend/invariant_lint.py"
+    ],
+    "superseded_by": null,
+    "resolved_by": "58a0739"
+  },
+  {
+    "date": "2026-11-23",
+    "target_metric": "spawn_chassis_impulse_ns",
+    "target_track": "all",
+    "fix_level": "CODE_PATCH",
+    "approach": "Promotion gate round 2: base tracks and ACC re-run on the fixed rulers, plus a new stage B - the four I-79 sections started from their own first metre (--start-distance 62) in both cadence regimes",
+    "hypothesis": "With the rulers fixed the arm passes every stage, including a start that is not the track YAML origin",
+    "outcome": "NO_IMPROVEMENT",
+    "outcome_status": "RESOLVED",
+    "metric_before": 51.0,
+    "metric_after": 0.0,
+    "root_cause_of_failure": "unmasked_upstream_defect",
+    "root_cause_detail": "Base 12 of 12 and ACC 14 of 14 passed and the spawn was clean, but stage B missed on 8 of 8: the map odometer was seeded from the track YAML start, not from where the car was placed, so every map lookup was 62 m behind the car. A moved start had never been driven full-length. Fixed behind a kill-switch (5c4b583) with the track-end lint judged on both stations (f1cd618); round 3 preregistered (a42e7ce).",
+    "iterations_spent": 1,
+    "files_changed": [
+      "av_stack/orchestrator.py",
+      "tools/debug_visualizer/backend/invariant_lint.py"
+    ],
+    "superseded_by": null,
+    "resolved_by": "58a0739"
+  },
+  {
+    "date": "2026-11-23",
+    "target_metric": "spawn_chassis_impulse_ns",
+    "target_track": "all",
+    "fix_level": "CODE_PATCH",
+    "approach": "Promotion gate round 3: stage B re-run on the seeded map (4 sections x 2 regimes from 62 m to the track end) and stage S (six base tracks x 2 regimes, arm true, vs the round-2 reference). Then stage D: start_av_stack.sh default true, goldens and baselines re-registered, comparison boundary 2026-11-22 / 23",
+    "hypothesis": "With the map seeded from Unity station a moved start runs clean to the geometry stop, and the unmoved starts are untouched by the seed rule",
+    "outcome": "IMPROVEMENT",
+    "outcome_status": "RESOLVED",
+    "metric_before": 51.0,
+    "metric_after": 0.0,
+    "root_cause_of_failure": null,
+    "root_cause_detail": "Stage B 8 of 8, stage S 12 of 12; 0.00 N.s spawn impulse on all 20 verdict runs (legacy 0.69-51 N.s); every layer >= 95, lint 0 FAIL. Arm vs legacy max |d overall| 0.051 on the base tracks - the size of a repeat run (0.048). Not tested: start_ground_truth.sh (still legacy), a nightly on the arm, n > 1 per cell, ACC / L under 5c4b583.",
+    "iterations_spent": 3,
+    "files_changed": [
+      "start_av_stack.sh",
+      "tests/fixtures/golden_recordings.json",
+      "tests/fixtures/scoring_baselines.json",
+      "tests/conftest.py",
+      "CLAUDE.md"
+    ],
+    "superseded_by": null,
+    "resolved_by": "58a0739"
   }
 ]
