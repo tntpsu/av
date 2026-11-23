@@ -1,95 +1,67 @@
-CROSS-TRACK SWEEP — 2026-11-18 (night ~186)
+CROSS-TRACK SWEEP — 2026-11-22 (night ~190)
 ═══════════════════════════════════════════════════════════════
-AV_NIGHTLY_NO_FRESH_E2E was NOT set tonight (pre-flight passed), but Step 2.5 found nothing to
-run: all six tracks already had recordings from 00:18–00:33 tonight (predating this session's
-03:00 start by ~2.5 h, produced by some earlier process, not this invocation) whose config
-snapshot AND player arms (tyre_substeps, throttle_effective, brake_accel_applied_mps2) match
-HEAD exactly, and none postdate the latest relevant commit (d7b79b7, 2026-11-17). Unlike last
-night (5 of 6 were dedup repeats under AV_NIGHTLY_NO_FRESH_E2E), tonight's quick pass picked up
-SIX genuinely new, independent files — no fresh Unity launches were needed or spent.
+AV_NIGHTLY_NO_FRESH_E2E was NOT set. latest_per_track() found all six tracks post-commit stale
+against two promotions that landed 2026-11-21 15:44-15:45: 7a44212 (perception.lookahead_row_
+source: unity_reported → camera_model) and 61c99e9 (trajectory.map_odometer_teleport_bound: None
+→ kinematic). Confirmed by reading each recording's snapshot directly (all six still carried
+lookahead_row_source=unity_reported or None) rather than trusting mtime alone. All six qualified
+under Step 2.5 criterion 1; spent both fresh-run slots on the two oldest-stale (sweeping_highway,
+2026-11-19 20:35; mixed_radius, 2026-11-19 20:38) since the fresh-run budget is capped at 2.
 
-Scorer identity: `tools/drive_summary_core.py` and `tools/scoring_registry.py` carry UNCOMMITTED
-changes on top of d7b79b7 (T-METRIC-OSC-GROWTH-KAPPA-SIGN, 2026-11-17 daytime, matches CLAUDE.md's
-already-updated "signed" bullet) — the oscillation-growth stationarity test now reads SIGNED map
-curvature instead of |κ|, so a +R→−R reversal at equal radius (s_loop's R40→−R40) is correctly
-read as a change of operating point rather than a growing envelope. Tonight's s_loop recording
-confirms the fix working live: "signed κ" appears in its oscillation-growth header, 4 short
-stretches, NOT MEASURABLE (no false "growing" verdict) — Control 100.0. The diff's own comment
-cites a specific prior false positive this exact change fixes (ρ 0.66–0.69, Control −15 on
-20261117_103735 under the old abs-κ test). The ledger's scorer hash (bc89acbdd6, new — 0 prior
-rows) therefore covers this uncommitted tree; a future run on a clean checkout of d7b79b7 alone
-would not match it.
-
-Also live tonight (committed, d7b79b7): Perception stability now scores vs the GT lane-line
-residual, not the vehicle-frame lookahead coordinate (T-METRIC-PERCEPTION-STABILITY-FRAME). Per
-last night's report (predicted exactly this): hairpin_15 Perception 94.0→100.0, s_loop Perception
-98.0→100.0 confirmed on fresh files. hairpin_15's gate therefore flips FAIL→PASS — a SCORER
-change (comparison boundary 2026-11-17), not a controller improvement.
+Both fresh runs landed cleanly on the promoted arm (lookahead_row_source=camera_model,
+map_odometer_teleport_bound=kinematic): sweeping_highway 1179 frames, mixed_radius 1181 frames,
+lint 0 FAIL / 0 WARN on both — the lookahead_row_vs_camera_model and snapshot_arm_keys WARNs
+present on every stale quick-pass file this morning are gone on these two. Scores unchanged from
+the stale quick-pass reads within noise (sweeping_highway 99.9 both; mixed_radius 99.7 both,
+Trajectory 98.7→98.8) — first nightly, unattended confirmation that both promotions carry
+through to a regular sample with no regression. The other four tracks (s_loop, highway_65,
+hairpin_15, hill_highway) remain on their stale pre-promotion recordings pending a future fresh
+run; their snapshot_arm_keys / lookahead_row_vs_camera_model WARNs are the known, expected
+signature of that staleness, not a new finding.
 
 Track            Baseline    Now     Delta    Traj    Util   Gate     Layers < 95
-s_loop           89.0        98.7    +9.7     98.6    0.77   FAIL     SpeedCompliance 86.6 (by design @ 0.10g)
-highway_65       99.6        100.0   +0.4     99.8    1.00   PASS     —
-hairpin_15       50.2        99.3    +49.1    96.9    1.00   PASS     — (flipped from FAIL: Perception scorer fix, see above)
-sweeping_highway 96.4        99.9    +3.5     99.8    1.00   PASS     — (see note below: oscillation arc now stable, not growing)
-mixed_radius     98.3        99.8    +1.5     99.0    1.00   PASS     —
-hill_highway     94.8        99.7    +4.9     98.8    0.88   PASS     —
+s_loop           89.0        99.5    +10.5    97.8    0.85   PASS     —
+highway_65       99.6        100.0   +0.4     99.9    1.00   PASS     —
+hairpin_15       50.2        99.3    +49.1    97.0    1.00   PASS     —
+sweeping_highway 96.4        99.9    +3.5     99.7    1.00   PASS     — (fresh, post row/odometer promo)
+mixed_radius     98.3        99.7    +1.4     98.8    1.00   PASS     — (fresh, post row/odometer promo)
+hill_highway     94.8        99.7    +4.9     98.6    0.97   PASS     —
 ═══════════════════════════════════════════════════════════════
-GATE: FAIL  (all-layers-≥95 rule: 5 of 6 pass — highway_65, hairpin_15, sweeping_highway,
-mixed_radius, hill_highway; up from 4/6 last night via the Perception scorer fix above; 0
-regressions, every delta flat or positive)
+GATE: PASS — 6 of 6 (third consecutive clean night; see ⚠ STALE BASELINE below for why the
+deltas on s_loop/hairpin_15 look large — that is accumulated catch-up against a stale baseline,
+not tonight's event).
 
-TREND (suite_history.py report --family lateral): new scorer hash bc89acbdd6 (0 prior rows —
-covers the uncommitted kappa-sign tree, see above) — every track reads NO_HISTORY, too early
-for a 5-run rolling median on this hash. Day roll-up 2026-11-18: 6 tracks scored, mean 99.6, min
-layer 86.6 SpeedCompliance@s_loop, 0 e-stops, 0 contract-fails.
+TREND (suite_history.py report --family lateral): scorer 840e8dd3c9 — a new scorer epoch since
+last night's report (14c21dbdbd). Checked the cause: 0153ebb (21:34 on 11-21, "require a 10 mm
+last window before a stretch reads GROWING") is a deliberate, already-documented promotion
+(CLAUDE.md's OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M switch) — a real scoring-formula change, not a
+benign path fallback like last night's epoch bump. All six tracks read NO_HISTORY on the new
+hash (first night under it); none show a GROWING oscillation-growth verdict.
 
-Regressions (> 2 pts): none
-New e-stops: none (Safety 100 on all six; out-of-lane 0 on all six; 0 collisions)
-Flags (> 1 pt drop): none — every delta tonight is a large positive (baseline catch-up, see below)
+Regressions (> 2 pts): none. Every track's delta vs baseline is positive.
+New e-stops: none (Safety 100 on all six). Out-of-lane: 0 on all six. Collisions: 0 on all six.
+Flags (> 1 pt drop): none.
 
-Notable (not a gate item — needs 2+ more nights before treating as fixed):
-    sweeping_highway's R300 arc (κ 0.0033, 28–59 s, v 12.0), which the 2026-11-09 golden
-    rebase showed GROWING (rms 0.08→0.47 m p2p, Control 100→85, frozen baseline Control term),
-    reads STABLE/shrinking tonight on a genuinely new, independent recording (rms 0.004→0.002 m,
-    slope −0.04 mm/s, ρ −0.19). Candidate causes among the many LMPC commits since 11-09 (map
-    odometer fix, plan-view GT curvature, heading-slip model) are plausible but unverified —
-    this is one data point, not a diagnosis. Do not tune on this; flag for /diagnose if it
-    repeats.
+Standing failures (known, by-design — not tonight's signal): none.
 
-Comfort gates: accel/jerk/at-car lateral RMSE all well inside gate on every track. Lateral accel
-κ·v² P95 well under the 3.0 m/s² comfort gate on all six (0.29–1.16 m/s²).
+⚠ STALE BASELINE (unchanged, now flagged three nights running): tests/fixtures/
+scoring_baselines.json is still frozen at 2026-10-05/10-11/11-09 and predates the 2026-10-16
+Stanley tight-curve-routing promotion and the 2026-11-19 0.10→0.12g budget step. hairpin_15's
++49.1 and s_loop's +10.5 "deltas" are accumulated catch-up across those promotions, not new
+tonight. tests/conftest.py::GOLDEN_BELOW_FLOOR still lists hairpin_15 Trajectory 50.0 as a known
+floor (today's Trajectory is 97.0). Recommend the human re-freeze baselines/goldens/
+GOLDEN_BELOW_FLOOR against the current 6/6 numbers — out of sweep's read-only scope to do itself.
 
-Invariant lint (all six recordings, full lint): 0 FAIL on any.
-  s_loop: speed_hold_authority WARN (planner-owned frames, v−target median −0.06 m/s, no new
-    authority issue — informational) + map_odometer_vs_gt WARN (max |Δ| 1.71 m @ 86 m, known
-    residual class, similar magnitude to recent nights).
-  hairpin_15: map_odometer_vs_gt WARN (max |Δ| 1.34 m @ 113 m, known residual).
-  highway_65 / sweeping_highway / mixed_radius / hill_highway: clean, 0 WARN, 0 FAIL.
+Next action: (1) re-freeze scoring_baselines.json / golden fixtures / GOLDEN_BELOW_FLOOR against
+tonight's six numbers (owed since 10-16 and 11-19, now a three-night-running flag); (2) spend a
+future fresh-run budget on s_loop, highway_65, and hairpin_15 to confirm the 11-21 row/odometer
+promotions land clean there too (hill_highway got a fresh post-grade-fix sample last night and
+is lower priority). No defect, no revert needed on either lateral or longitudinal control code.
 
-Standing failures (known, by-design or previously filed — not tonight's signal):
-    s_loop SpeedCompliance 86.6 — drives at 0.77 of allowed speed, velocity-profile owned, by
-      design at the 0.10g lateral-accel budget; do not tune (feedback_no_track_specific_tuning).
-      Improved from the 11-11 budget step (0.08→0.10g, commit 1ef05f3) but still below the
-      95-point gate floor by design — fixed by the next budget step (0.12g), gated on
-      T-STANLEY-ERROR-VS-SPEED + a hill margin probe per CLAUDE.md, not by tuning s_loop alone.
-
-Next action:
-    tests/fixtures/scoring_baselines.json (frozen 2026-10-05/10/11, last touched 11-09 for
-    sweeping_highway only) is now 7+ weeks stale against HEAD for every track. Since that
-    freeze, at least two landed, deliberate promotions moved every track's true score: the
-    11-11 lateral-accel-budget step (0.08→0.10g, commit 1ef05f3) and the 10-16 Stanley
-    tight-curve-routing promotion that the baseline file was NEVER re-registered against at
-    all (hairpin_15's 50.2 baseline predates it entirely — the memory `project_sweep_trajectory_
-    flags` already recorded hairpin at 93.4 after that promotion, yet the baseline still reads
-    50.2 from before it). Tonight's deltas (+0.4 to +49.1, all positive) are accumulated
-    catch-up across at least two promotions, not a single night's signal. Flagged every night
-    since ~178; still not actioned. Recommend the human re-freeze against tonight's six numbers.
-    Separately: decide whether to commit the uncommitted T-METRIC-OSC-GROWTH-KAPPA-SIGN scorer
-    change — tonight's s_loop data is a clean, live confirmation it fixes the documented false
-    positive without introducing a new one (NOT MEASURABLE, not GROWING, on the reversal arc).
-
-Recordings: recording_20261118_001820 (s_loop, fresh, HEAD arm confirmed),
-recording_20261118_003133 (highway_65, fresh), recording_20261118_002334 (hairpin_15, fresh),
-recording_20261118_002850 (sweeping_highway, fresh), recording_20261118_002612 (mixed_radius,
-fresh), recording_20261118_002057 (hill_highway, fresh). All six predate this session and were
-not launched by it; none were previously scored in the ledger (6 new rows, scorer bc89acbdd6).
+Recordings used: s_loop=recording_20261121_145309 (stale, pre row/odometer promo),
+highway_65=recording_20261121_145543 (stale, pre row/odometer promo), hairpin_15=
+recording_20261119_203944 (stale, human evening batch), sweeping_highway=
+recording_20261122_030430 (fresh, this session, post row/odometer promo), mixed_radius=
+recording_20261122_030542 (fresh, this session, post row/odometer promo), hill_highway=
+recording_20261121_144317 (stale, pre row/odometer promo, but post grade-fix 9720edc). All six
+recorded to the ledger (scorer 840e8dd3c9).

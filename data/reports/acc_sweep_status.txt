@@ -1,39 +1,43 @@
-step0_started 2026-11-18 2026-11-18T04:00:54-05:00
-scenario_L3d_running 2026-11-18T04:02:13-05:00
-scenario_L3d_done verdict=WARN reason="car_within_budget now OK (0.685/0.451/0.522/0.501 vs a_rem 0.981/0.532/0.531/0.534); lint WARN signal_integrity_rate_limit_source; fresh indep sample" 2026-11-18T04:02:31-05:00
-scenario_L3c_running 2026-11-18T04:02:31-05:00
-scenario_L3c_done verdict=WARN reason="lint WARN signal_integrity_rate_limit_source (same signature as last night); 4/4 changes success, car_within_budget OK" 2026-11-18T04:02:39-05:00
-scenario_L2_running 2026-11-18T04:02:39-05:00
-scenario_L3_running 2026-11-18T04:02:41-05:00
-scenario_L3b_running 2026-11-18T04:02:42-05:00
-scenario_L4_running 2026-11-18T04:02:44-05:00
-scenario_L5_running 2026-11-18T04:02:45-05:00
-scenario_L2_done verdict=PASS reason="4 changes clean, lint F0 W0; fresh indep sample" 2026-11-18T04:20:00-05:00
-scenario_L3_done verdict=PASS reason="2 success + 1 justified abort, lint F0 W0; fresh indep sample" 2026-11-18T04:20:01-05:00
-scenario_L3b_done verdict=PASS reason="commit-past confirmed, lint F0 W0; fresh indep sample" 2026-11-18T04:20:02-05:00
-scenario_L4_done verdict=PASS reason="0 changes (correctly stayed), lint F0 W0; fresh indep sample" 2026-11-18T04:20:03-05:00
-scenario_L5_done verdict=PASS reason="2 success (pass+return), lint F0 W0; fresh indep sample" 2026-11-18T04:20:04-05:00
-scenario_G1_running 2026-11-18T04:02:54-05:00
-scenario_G1_done verdict=PASS reason="TTC 8.98s, post-conv RMSE 1.23m, score 100; Perception 100.0 unaffected by d7b79b7 scoring fix (zero delta, as its own commit message predicts)" 2026-11-18T04:03:23-05:00
-scenario_G2_running 2026-11-18T04:03:23-05:00
-scenario_G2_done verdict=PASS reason="TTC 2.32s (known close-following margin band 2.0-2.5s, non-escalating per standing history), 0 collisions, score 100, Perception unaffected" 2026-11-18T04:03:45-05:00
-scenario_A1_done verdict=PASS reason="TTC 8.79s, 0 collisions, score clean" 2026-11-18T04:30:00-05:00
-scenario_H2_done verdict=PASS reason="TTC 43.85s, 0 collisions" 2026-11-18T04:30:01-05:00
-scenario_H3_done verdict=PASS reason="TTC 6.58s, 0 collisions" 2026-11-18T04:30:02-05:00
-scenario_H4_done verdict=PASS reason="TTC 44.18s, 0 collisions" 2026-11-18T04:30:03-05:00
-scenario_H5_done verdict=PASS reason="TTC 3.28s, 0 collisions" 2026-11-18T04:30:04-05:00
-scenario_H6_done verdict=PASS reason="TTC 25.34s, 0 collisions" 2026-11-18T04:30:05-05:00
-scenario_H7_done verdict=PASS reason="TTC 22.82s, 0 collisions" 2026-11-18T04:30:06-05:00
-scenario_H9_done verdict=PASS reason="(reject OK: cand 100%, wrong_lane 100%, engage 0; lateral 99.9, min layer Traj 99.5)" 2026-11-18T04:30:07-05:00
-scenario_H10_done verdict=PASS reason="(reject OK: cand 100%, opposite_direction 44.7%/out_of_range 55.3%, engage 0; lateral 99.8, min layer Traj 99.3)" 2026-11-18T04:30:08-05:00
-scenario_H11_done verdict=PASS reason="(free-flow: cand 0%, engage 0; lateral 99.8, min layer Traj 99.3)" 2026-11-18T04:30:09-05:00
-scenario_H8_running 2026-11-18T04:04:17-05:00
-scenario_H8_e2e_running 2026-11-18T04:04:56-05:00
-scenario_H8_e2e_done 2026-11-18T04:07:06-05:00
-scenario_A2_e2e_running 2026-11-18T04:07:06-05:00
-scenario_H8_done verdict=WARN reason="no hunting: Tracking 87.5<90 (converged 39.7s vs free<=20s, hunting 0.0/min, 0 edges); all numeric gates clear (TTC 20.01s, 0 collisions, det 100%); independent fresh sample (first since Night-82, confirms standing signature stable)" 2026-11-18T04:40:00-05:00
-scenario_A2_e2e_done 2026-11-18T04:09:30-05:00
-scenario_A2_done verdict=PASS reason="TTC 7.18s, 0 collisions, Δsteer max 0.021 (gate 0.10), score 99.7; fresh sample clears 8.99d staleness flagged N-87" 2026-11-18T04:50:00-05:00
-2026-11-18 ACC_SWEEP gate=PASS pass=18 fail=0 warn=3 skip=0 amb=0 total=21
-step4_final_summary 2026-11-18T04:14:39-05:00
-step3.5_memory_rollup_done 2026-11-18T04:14:39-05:00
+step0_started 2026-11-22 2026-11-22T04:00:28-05:00
+step1_playbook_read 2026-11-22T04:03:29-05:00
+scenario_A2_running 2026-11-22T04:04:23-05:00
+scenario_H3_running 2026-11-22T04:04:23-05:00
+scenario_H5_running 2026-11-22T04:04:23-05:00
+scenario_H6_running 2026-11-22T04:04:23-05:00
+scenario_H8_running 2026-11-22T04:04:23-05:00
+scenario_H9_running 2026-11-22T04:04:23-05:00
+scenario_H10_running 2026-11-22T04:04:23-05:00
+scenario_H11_running 2026-11-22T04:04:23-05:00
+scenario_G1_running 2026-11-22T04:04:23-05:00
+scenario_G2_running 2026-11-22T04:04:23-05:00
+scenario_A2_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_H2_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_H3_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_H5_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_H6_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_H8_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_H9_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_H10_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_H11_done verdict=PASS reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_L2_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_L3_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_L3b_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_L3c_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_L3d_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_L4_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_L5_done verdict=WARN reason="quick-pass" 2026-11-22T04:07:20-05:00
+scenario_A1_running 2026-11-22T04:07:20-05:00
+scenario_H4_running 2026-11-22T04:07:20-05:00
+scenario_H7_running 2026-11-22T04:07:20-05:00
+scenario_G1_running 2026-11-22T04:07:20-05:00
+scenario_G2_running 2026-11-22T04:07:20-05:00
+scenario_H4_e2e_running 2026-11-22T04:07:40-05:00
+scenario_H4_e2e_done 2026-11-22T04:09:52-05:00
+scenario_A1_e2e_running 2026-11-22T04:09:52-05:00
+scenario_A1_e2e_done 2026-11-22T04:12:03-05:00
+scenario_H7_e2e_running 2026-11-22T04:12:03-05:00
+scenario_H7_e2e_done 2026-11-22T04:14:14-05:00
+scenario_G1_e2e_running 2026-11-22T04:14:14-05:00
+scenario_G1_e2e_done 2026-11-22T04:15:55-05:00
+scenario_G2_e2e_running 2026-11-22T04:15:55-05:00
+scenario_G2_e2e_done 2026-11-22T04:17:36-05:00
