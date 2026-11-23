@@ -46,18 +46,13 @@ auth_ok() {
   echo "Run 'claude auth login' (or /login inside an interactive claude) on the Mac mini. Skipping tonight's run."
   return 1
 }
-report_mtime() { stat -f %m "$REPORT" 2>/dev/null || echo 0; }
-check_run_did_work() {
-  # The agent's own output is in $LOG by now (the block's redirect).
-  if grep -q 'Not logged in' "$LOG" 2>/dev/null; then
-    echo "claude -p reported it is not logged in — exit 3"
-    EXIT=3
-    return
-  fi
-  if [ "${EXIT:-1}" -eq 0 ] && [ "$(report_mtime)" = "$REPORT_MTIME_BEFORE" ]; then
-    echo "NO WORK DONE — exit 0 but $REPORT was not written (agent asked a clarifying question?) — exit 2"
-    EXIT=2
-  fi
+# 2026-11-22 — report_mtime, check_run_did_work, the usage-limit class (4, retried once after the reset),
+# the USD-budget class (5) and the cross-job run lock (6) are shared by the four wrappers.
+JOB_NAME=nightly
+source "$REPO/tools/nightly/run_guards.sh" || {
+  echo "FATAL: cannot source tools/nightly/run_guards.sh" > "$LOG"
+  python3 "$REPO/tools/nightly/notify.py" "av nightly $DATE: WRAPPER FAILED — tools/nightly/run_guards.sh did not load" < "$LOG"
+  exit 1
 }
 
 # "17 failed, 5241 passed, 20 skipped" from run_suite.sh's summary — the suite's own result, even when the agent wrote no report.
@@ -79,11 +74,8 @@ suite_counts() {
 #   2. Grep the log for a `^DATE FIXES=...` line (legacy fallback).
 #   3. Synthesize from exit code (TIMED OUT / WRAPPER FAILED / complete).
 compose_subject() {
-  local exit_code=$1
-  case "$exit_code" in
-    3) echo "av nightly $DATE: NOT LOGGED IN — run 'claude auth login' on the Mac mini"; return ;;
-    2) echo "av nightly $DATE: NO WORK DONE — the report was not written; suite: $(suite_counts)"; return ;;
-  esac
+  local exit_code=$1 label="av nightly $DATE"
+  guard_subject "$exit_code" "$label" "; suite: $(suite_counts)" && return
   local report="$REPO/data/reports/nightly_test_report.txt"
   # Only trust a report written tonight — a stale one would mask a no-work night.
   if [ -r "$report" ] && head -3 "$report" | grep -q "$DATE"; then
@@ -94,8 +86,16 @@ compose_subject() {
     delivery=$(grep -E 'step6_done delivery=' "$REPO/data/reports/nightly_status.txt" 2>/dev/null \
                  | tail -1 | sed -nE 's/.*delivery=([a-z_]+).*/\1/p')
     [ -z "$delivery" ] && delivery=local_only
+    # RUBRIC.md's all-green report is the single line "<DATE> — PASS (<N> tests)" and the agent prints no
+    # FIXES= line on that path: every green night was mailed as "complete (exit=0, no report parsed)".
+    local green
+    green=$(head -1 "$report" | sed -nE "s/^$DATE — (PASS \([0-9]+ tests\)).*/\1/p")
+    if [ -n "$green" ]; then
+      echo "$label: $green FIXES=0 REAL_BREAKS=0 FLAKY=0 delivery=$delivery$(guard_subject_note "$exit_code")"
+      return
+    fi
     if [ -n "$fixed" ] && [ -n "$real_breaks" ] && [ -n "$flaky" ]; then
-      echo "av nightly $DATE: FIXES=$fixed REAL_BREAKS=$real_breaks FLAKY=$flaky delivery=$delivery"
+      echo "$label: FIXES=$fixed REAL_BREAKS=$real_breaks FLAKY=$flaky delivery=$delivery$(guard_subject_note "$exit_code")"
       return
     fi
   fi
@@ -108,6 +108,7 @@ compose_subject() {
   case "$exit_code" in
     124|143|137) echo "av nightly $DATE: TIMED OUT after ${CLAUDE_TIMEOUT}s" ;;
     0)           echo "av nightly $DATE: complete (exit=0, no report parsed)" ;;
+    4|5)         echo "av nightly $DATE: no report parsed$(guard_subject_note "$exit_code")" ;;
     *)           echo "av nightly $DATE: WRAPPER FAILED (exit=$exit_code)" ;;
   esac
 }
@@ -115,10 +116,14 @@ compose_subject() {
 # Email on every exit, even unexpected ones (git conflict, kill, etc).
 notify_on_exit() {
   local exit_code=$?
-  local subject
+  release_job_lock
+  local subject stale
   subject=$(compose_subject "$exit_code")
+  # Non-empty when THIS run did not write its report: the mail shows it in place of the last report's gate.
+  # Always passed — empty tells the renderer this run wrote the report it is about to show.
+  stale=$(guard_stale_reason "$exit_code")
   tail -n 100 "$LOG" 2>/dev/null \
-    | python3 "$REPO/tools/nightly/notify.py" "$subject" --job nightly --log "$LOG" \
+    | python3 "$REPO/tools/nightly/notify.py" "$subject" --job nightly --log "$LOG" --stale-report "$stale" \
     >>"$LOG" 2>&1 \
     || echo "notify.py failed (continuing)" >>"$LOG"
 }
@@ -192,7 +197,7 @@ run_job() {
     HEARTBEAT="$HEARTBEAT" tools/nightly/run_suite.sh /tmp
     cat "$SUITE_SUMMARY" 2>/dev/null || echo "run_suite.sh wrote no summary"
     echo
-    run_job
+    run_job_guarded
     check_run_did_work
   else
     EXIT=3

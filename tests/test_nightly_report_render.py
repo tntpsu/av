@@ -182,3 +182,64 @@ class TestLaneChangeRows:
         r = rr.parse_acc_sweep(ACC, "2026-09-24")
         row = [x for x in r.rows if x[0].startswith("L4 ")]
         assert len(row) == 1 and row[0][1] == "highway_3lane" and row[0][3] == "PASS" and row[0][4] == "n/a" and row[0][5].startswith("(lane: L4:")
+
+
+class TestStaleReport:
+    """2026-11-22: the acc-sweep died on the usage limit before its report and the mail showed GATE PASS from the 11-21 file.
+
+    `stale_reason` is tri-state: a reason = the wrapper's run wrote no report; "" = the wrapper vouches that it did;
+    None = nobody said, and a report whose header names only other dates is not shown as this date's result.
+    """
+    LAST_NIGHT = ACC.replace("GATE: FAIL", "GATE: PASS")       # the dangerous case: a previous PASS shown as tonight's
+
+    def _render(self, tmp_path, date, stale_reason):
+        (tmp_path / "acc_sweep_report.txt").write_text(self.LAST_NIGHT)
+        return rr.render("acc-sweep", f"av acc-sweep {date}: subj", "the log tail", reports_dir=tmp_path, date=date, stale_reason=stale_reason)
+
+    def test_a_reason_replaces_the_gate_and_labels_the_report_as_previous(self, tmp_path):
+        text, html = self._render(tmp_path, "2026-09-25", "USAGE LIMIT")
+        assert "GATE PASS" not in html and ">USAGE LIMIT</div>" in html
+        assert "Next steps" not in html and "Results" not in html and "Raw report" not in html
+        assert "NOT this run" in html and "hill_g2_stop_on_grade" in html          # the old report is still attached, labelled
+        assert html.index("Log tail") < html.index("Previous report (written ")
+        assert "This run did not write its report (USAGE LIMIT)" in html and "gate PASS" in html
+        lines = text.splitlines()
+        assert lines[2] == "RUN: USAGE LIMIT — the report was not written by this run"
+        assert "NEXT STEPS" not in text
+        assert text.index("PREVIOUS REPORT (written ") < text.index("GATE: PASS")   # the old gate line appears only inside the attachment
+
+    def test_an_empty_reason_means_the_wrapper_vouches_for_the_report(self, tmp_path):
+        text, html = self._render(tmp_path, "2026-09-25", "")                       # header says 09-24; the wrapper saw it written tonight
+        assert "GATE PASS" in html and "Raw report" in html and "NOT this run" not in html
+        assert text.splitlines()[2] == "GATE: PASS"
+
+    def test_with_no_word_from_the_caller_a_report_dated_otherwise_is_stale(self, tmp_path):
+        text, html = self._render(tmp_path, "2026-09-25", None)
+        assert "GATE PASS" not in html and ">REPORT DATED 2026-09-24</div>" in html
+        assert text.splitlines()[2].startswith("RUN: REPORT DATED 2026-09-24")
+
+    def test_with_no_word_from_the_caller_a_report_of_the_same_date_is_shown(self, tmp_path):
+        text, html = self._render(tmp_path, "2026-09-24", None)
+        assert "GATE PASS" in html and "NOT this run" not in html
+
+    def test_process_health_is_dated_by_its_file_name(self, tmp_path):
+        (tmp_path / "process_health_2026-11-15.md").write_text("# Process Health Report — 2026-11-15\n\nSource: log (86 entries, a → b)\n")
+        _, html = rr.render("process-health", "s", "", reports_dir=tmp_path, date="2026-11-22")
+        assert ">REPORT DATED 2026-11-15</div>" in html and "GATE INFO" not in html
+        _, html = rr.render("process-health", "s", "", reports_dir=tmp_path, date="2026-11-15")
+        assert "GATE INFO" in html
+
+    def test_a_reason_with_no_report_on_disk_still_renders(self, tmp_path):
+        text, html = rr.render("sweep", "s", "the log tail", reports_dir=tmp_path, date="2026-11-22", stale_reason="BUDGET EXCEEDED")
+        assert ">BUDGET EXCEEDED</div>" in html and "none on disk" in html and "the log tail" in html
+        assert "report file missing" in text
+
+    def test_the_mailer_passes_all_three_states_through(self, monkeypatch):
+        from tools.nightly import notify
+        seen = []
+        monkeypatch.setattr(notify, "_render_report", lambda *a, **k: seen.append(k["stale_reason"]) or ("t", "h"))
+        for argv_tail, expected in ((["--stale-report", "USAGE LIMIT"], "USAGE LIMIT"), (["--stale-report", ""], ""), ([], None)):
+            monkeypatch.setattr(sys, "argv", ["notify.py", "subj", "--job", "acc-sweep", "--preview", "/dev/null", *argv_tail])
+            monkeypatch.setattr(sys, "stdin", open("/dev/null"))
+            assert notify.main() == 0                                               # --preview returns before any credential is read
+            assert seen[-1] == expected

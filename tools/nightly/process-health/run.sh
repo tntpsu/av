@@ -1,5 +1,5 @@
 #!/bin/bash
-# Weekly process-health Pareto digest. Invoked by launchd Sundays at 4am.
+# Weekly process-health Pareto digest. Invoked by launchd Sundays at 5am.
 # Runs `claude -p` against tools/nightly/process-health/PROMPT.md, which
 # drives the `/process-health` slash command and emits a Pareto of where
 # issues originate based on the improvement_log.json.
@@ -40,18 +40,13 @@ auth_ok() {
   echo "Run 'claude auth login' (or /login inside an interactive claude) on the Mac mini. Skipping tonight's run."
   return 1
 }
-report_mtime() { stat -f %m "$REPORT" 2>/dev/null || echo 0; }
-check_run_did_work() {
-  # The agent's own output is in $LOG by now (the block's redirect).
-  if grep -q 'Not logged in' "$LOG" 2>/dev/null; then
-    echo "claude -p reported it is not logged in — exit 3"
-    EXIT=3
-    return
-  fi
-  if [ "${EXIT:-1}" -eq 0 ] && [ "$(report_mtime)" = "$REPORT_MTIME_BEFORE" ]; then
-    echo "NO WORK DONE — exit 0 but $REPORT was not written (agent asked a clarifying question?) — exit 2"
-    EXIT=2
-  fi
+# 2026-11-22 — report_mtime, check_run_did_work, the usage-limit class (4, retried once after the reset),
+# the USD-budget class (5) and the cross-job run lock (6) are shared by the four wrappers.
+JOB_NAME=process-health
+source "$REPO/tools/nightly/run_guards.sh" || {
+  echo "FATAL: cannot source tools/nightly/run_guards.sh" > "$LOG"
+  python3 "$REPO/tools/nightly/notify.py" "av process-health $DATE: WRAPPER FAILED — tools/nightly/run_guards.sh did not load" < "$LOG"
+  exit 1
 }
 
 # Compose subject in three tiers:
@@ -59,29 +54,29 @@ check_run_did_work() {
 #   2. Grep the log for a `^DATE PROCESS_HEALTH ...` line (legacy fallback).
 #   3. Synthesize from exit code (TIMED OUT / WRAPPER FAILED / complete).
 compose_ph_subject() {
-  local exit_code=$1
-  case "$exit_code" in
-    3) echo "av process-health $DATE: NOT LOGGED IN — run 'claude auth login' on the Mac mini"; return ;;
-    2) echo "av process-health $DATE: NO WORK DONE — exit 0 but the report was not written"; return ;;
-  esac
+  local exit_code=$1 label="av process-health $DATE"
+  guard_subject "$exit_code" "$label" && return
   local report="$REPO/data/reports/process_health_$DATE.md"
-  if [ -r "$report" ]; then
+  if [ -r "$report" ] && report_written_tonight; then
     local total top_stage top_pct
-    # "Total entries: **14**"
+    # "Total entries: **14**", or the header the reports have carried since 2026-10: "(86 entries, …".
     total=$(grep -oE 'Total entries:\s+\*\*[0-9]+\*\*' "$report" | head -1 | grep -oE '[0-9]+')
-    # First non-zero stage line in the Pareto (e.g. "Design  ████  64%  (9)").
-    # Skip the "Process Stage Pareto" header and any 0% rows.
+    [ -z "$total" ] && total=$(grep -oE '[0-9]+ entries' "$report" | head -1 | grep -oE '[0-9]+')
+    # The stage with the LARGEST share in the first chart (e.g. "Design  ████  48.8%  (42)") — the rows
+    # are not always sorted. 2026-11-22: the chart's heading has been "WHERE ISSUES ORIGINATE" since
+    # 2026-10, so nothing parsed and every subject fell through to the exit-code line.
     read -r top_stage top_pct < <(awk '
-      /Process Stage Pareto/ { in_p = 1; next }
-      in_p && /[A-Za-z].*[0-9]+%.*\([0-9]+\)/ {
-        # extract: first word as stage; first NN% as pct
-        match($0, /[0-9]+%/)
-        pct_str = substr($0, RSTART, RLENGTH-1) + 0
-        if (pct_str > 0) { print $1, pct_str; exit }
+      /WHERE ISSUES ORIGINATE|Process Stage Pareto/ { in_p = 1; next }
+      in_p && /^## / { exit }
+      in_p && /[A-Za-z].*[0-9.]+%.*\([0-9]+\)/ {
+        match($0, /[0-9.]+%/)
+        pct = substr($0, RSTART, RLENGTH-1) + 0
+        if (pct > best) { best = pct; stage = $1 }
       }
+      END { if (stage != "") print stage, best }
     ' "$report")
     if [ -n "$total" ] && [ -n "$top_stage" ]; then
-      echo "av process-health $DATE: PROCESS_HEALTH stage=${top_stage}(${top_pct}%) entries=${total}"
+      echo "$label: PROCESS_HEALTH stage=${top_stage}(${top_pct}%) entries=${total}$(guard_subject_note "$exit_code")"
       return
     fi
   fi
@@ -94,16 +89,21 @@ compose_ph_subject() {
   case "$exit_code" in
     124|143|137) echo "av process-health $DATE: TIMED OUT after ${CLAUDE_TIMEOUT}s" ;;
     0)           echo "av process-health $DATE: complete (exit=0, no report parsed)" ;;
+    4|5)         echo "av process-health $DATE: no report parsed$(guard_subject_note "$exit_code")" ;;
     *)           echo "av process-health $DATE: WRAPPER FAILED (exit=$exit_code)" ;;
   esac
 }
 
 notify_on_exit() {
   local exit_code=$?
-  local subject
+  release_job_lock
+  local subject stale
   subject=$(compose_ph_subject "$exit_code")
+  # Non-empty when THIS run did not write its report: the mail shows it in place of the last report's gate.
+  # Always passed — empty tells the renderer this run wrote the report it is about to show.
+  stale=$(guard_stale_reason "$exit_code")
   tail -n 200 "$LOG" 2>/dev/null \
-    | python3 "$REPO/tools/nightly/notify.py" "$subject" --job process-health --log "$LOG" \
+    | python3 "$REPO/tools/nightly/notify.py" "$subject" --job process-health --log "$LOG" --stale-report "$stale" \
     >>"$LOG" 2>&1 \
     || echo "notify.py failed (continuing)" >>"$LOG"
 }
@@ -112,12 +112,14 @@ trap notify_on_exit EXIT
 # Everything after the git pull — Unity preflight (acc-sweep), claude -p, watchdog, retention.
 run_job() {
 
-  echo "--- claude -p (model=sonnet-5, budget=\$3, max=${CLAUDE_TIMEOUT}s) ---"
+  # 2026-11-22 — budget $3 → $6: the 10-18, 11-08 and 11-15 runs each wrote the report and then ended on
+  # "Exceeded USD budget (3)" 1–3 min later, in the retro step. No run has completed on $3 since 11-01.
+  echo "--- claude -p (model=sonnet-5, budget=\$6, max=${CLAUDE_TIMEOUT}s) ---"
   claude -p \
     --model claude-sonnet-5 \
     --output-format text \
     --permission-mode bypassPermissions \
-    --max-budget-usd 3.00 \
+    --max-budget-usd 6.00 \
     --no-session-persistence \
     --strict-mcp-config \
     --mcp-config '{"mcpServers":{}}' \
@@ -162,7 +164,7 @@ run_job() {
   if auth_ok; then
     REPORT_MTIME_BEFORE=$(report_mtime)
     echo
-    run_job
+    run_job_guarded
     check_run_did_work
   else
     EXIT=3

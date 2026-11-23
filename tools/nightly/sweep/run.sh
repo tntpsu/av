@@ -43,18 +43,13 @@ auth_ok() {
   echo "Run 'claude auth login' (or /login inside an interactive claude) on the Mac mini. Skipping tonight's run."
   return 1
 }
-report_mtime() { stat -f %m "$REPORT" 2>/dev/null || echo 0; }
-check_run_did_work() {
-  # The agent's own output is in $LOG by now (the block's redirect).
-  if grep -q 'Not logged in' "$LOG" 2>/dev/null; then
-    echo "claude -p reported it is not logged in — exit 3"
-    EXIT=3
-    return
-  fi
-  if [ "${EXIT:-1}" -eq 0 ] && [ "$(report_mtime)" = "$REPORT_MTIME_BEFORE" ]; then
-    echo "NO WORK DONE — exit 0 but $REPORT was not written (agent asked a clarifying question?) — exit 2"
-    EXIT=2
-  fi
+# 2026-11-22 — report_mtime, check_run_did_work, the usage-limit class (4, retried once after the reset),
+# the USD-budget class (5) and the cross-job run lock (6) are shared by the four wrappers.
+JOB_NAME=sweep
+source "$REPO/tools/nightly/run_guards.sh" || {
+  echo "FATAL: cannot source tools/nightly/run_guards.sh" > "$LOG"
+  python3 "$REPO/tools/nightly/notify.py" "av sweep $DATE: WRAPPER FAILED — tools/nightly/run_guards.sh did not load" < "$LOG"
+  exit 1
 }
 
 # Compose email subject. Tries three sources in order:
@@ -64,17 +59,16 @@ check_run_did_work() {
 #   2. Grep the log for a `^DATE SWEEP ...` line (legacy fallback).
 #   3. Synthesize from exit code (TIMED OUT / WRAPPER FAILED / complete).
 compose_subject() {
-  local exit_code=$1
-  case "$exit_code" in
-    3) echo "av sweep $DATE: NOT LOGGED IN — run 'claude auth login' on the Mac mini"; return ;;
-    2) echo "av sweep $DATE: NO WORK DONE — exit 0 but the report was not written"; return ;;
-  esac
+  local exit_code=$1 label="av sweep $DATE"
   local hb="$REPO/data/reports/sweep_status.txt"
+  local have_hb=0 partial="" passed regressions flags worst_track worst_delta gate dedup
   # The heartbeat must be TONIGHT's (step0_started $DATE) and each track counts once —
   # the agent may re-run a track and write a second `_done` line (feedback_heartbeat_invariant_in_prompt).
-  if [ -r "$hb" ] && grep -q "^step0_started $DATE" "$hb" && grep -q 'step_track_.*_done' "$hb"; then
-    local passed regressions flags worst_track worst_delta gate dedup
-    dedup=$(awk '/^step_track_.*_done/ {last[$1]=$0} END {for (k in last) print last[k]}' "$hb")
+  # A track's verdict line is `_done score=`; `step_track_<name>_fresh_done rc=` marks a Step-2.5 re-seed
+  # (two of them made the 11-22 subject read passed=8/6).
+  if [ -r "$hb" ] && grep -q "^step0_started $DATE" "$hb" && grep -q '^step_track_.*_done score=' "$hb"; then
+    have_hb=1
+    dedup=$(awk '/^step_track_.*_done score=/ {last[$1]=$0} END {for (k in last) print last[k]}' "$hb")
     # Per /sweep skill: regression = delta < -2.0. Flags are surfaced by the
     # agent in the FLAG= field (it applies the per-layer threshold itself).
     passed=$(printf '%s\n' "$dedup" | grep -c '^step_track_.*_done' 2>/dev/null || true)
@@ -93,6 +87,16 @@ compose_subject() {
           if (NR==1 || d < min_d) { min_d = d; min_n = name }
         }
       } END { if (min_n) print min_n, min_d; else print "none 0.0" }')
+    partial="; heartbeat so far: $passed/6 tracks scored, regressions=$regressions — NOT a gate"
+  fi
+  guard_subject "$exit_code" "$label" "$partial" && return
+  if [ "$have_hb" -eq 1 ]; then
+    # 2026-11-22 — a gate is quoted only from a report THIS run wrote (that night the acc-sweep died on the
+    # usage limit before its report and mailed gate=PASS from the previous night's file).
+    if ! report_written_tonight; then
+      echo "$label: $(guard_cause "$exit_code") — report NOT written$partial"
+      return
+    fi
     # Gate verdict: prefer the canonical "GATE: ..." line from sweep_report.txt
     # (which applies the layer->=95 rule too). Fall back to regressions-only
     # check if the report file isn't present.
@@ -104,7 +108,7 @@ compose_subject() {
     if [ -z "$gate" ]; then
       if [ "$regressions" -eq 0 ]; then gate=PASS; else gate=FAIL; fi
     fi
-    echo "av sweep $DATE: SWEEP gate=$gate regressions=$regressions flags=$flags passed=$passed/6 worst=${worst_track}(${worst_delta})"
+    echo "$label: SWEEP gate=$gate regressions=$regressions flags=$flags passed=$passed/6 worst=${worst_track}(${worst_delta})$(guard_subject_note "$exit_code")"
     return
   fi
   local legacy
@@ -116,16 +120,21 @@ compose_subject() {
   case "$exit_code" in
     124|143|137) echo "av sweep $DATE: TIMED OUT after ${CLAUDE_TIMEOUT}s" ;;
     0)           echo "av sweep $DATE: complete (exit=0, no heartbeat parsed)" ;;
+    4|5)         echo "av sweep $DATE: no heartbeat parsed$(guard_subject_note "$exit_code")" ;;
     *)           echo "av sweep $DATE: WRAPPER FAILED (exit=$exit_code)" ;;
   esac
 }
 
 notify_on_exit() {
   local exit_code=$?
-  local subject
+  release_job_lock
+  local subject stale
   subject=$(compose_subject "$exit_code")
+  # Non-empty when THIS run did not write its report: the mail shows it in place of the last report's gate.
+  # Always passed — empty tells the renderer this run wrote the report it is about to show.
+  stale=$(guard_stale_reason "$exit_code")
   tail -n 100 "$LOG" 2>/dev/null \
-    | python3 "$REPO/tools/nightly/notify.py" "$subject" --job sweep --log "$LOG" \
+    | python3 "$REPO/tools/nightly/notify.py" "$subject" --job sweep --log "$LOG" --stale-report "$stale" \
     >>"$LOG" 2>&1 \
     || echo "notify.py failed (continuing)" >>"$LOG"
 }
@@ -240,7 +249,7 @@ PYEOF
   if auth_ok; then
     REPORT_MTIME_BEFORE=$(report_mtime)
     echo
-    run_job
+    run_job_guarded
     check_run_did_work
   else
     EXIT=3

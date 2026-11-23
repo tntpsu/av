@@ -78,6 +78,8 @@ class Report:
     notes: List[str] = field(default_factory=list)      # banners (frozen pool, contamination …)
     raw: str = ""
     parse_error: str = ""
+    stale_reason: str = ""      # set when the report on disk is not this run's — shown in place of its gate
+    written_at: str = ""        # that report's mtime
 
 
 # ---------------------------------------------------------------------------
@@ -339,18 +341,49 @@ def parse_process_health(text: str, date: str) -> Report:
     return r
 
 
+REPORT_FILES = {"acc-sweep": "acc_sweep_report.txt", "sweep": "sweep_report.txt", "nightly": "nightly_test_report.txt"}
+
+
+def _report_path(job: str, reports_dir: Path) -> Optional[Path]:
+    if job == "process-health":
+        files = sorted(reports_dir.glob("process_health_*.md"))
+        return files[-1] if files else None
+    return reports_dir / REPORT_FILES[job] if job in REPORT_FILES else None
+
+
+def _report_own_dates(job: str, path: Optional[Path], text: str) -> List[str]:
+    # The date a report names for itself: its file name (process-health) or its first three lines.
+    src = (path.name if path else "") if job == "process-health" else "\n".join(text.splitlines()[:3])
+    return re.findall(r"\d{4}-\d{2}-\d{2}", src)
+
+
+def _mark_stale(rep: Report, reason: str, path: Optional[Path]) -> None:
+    # The report on disk belongs to an earlier run: nothing parsed from it is this run's result.
+    # On 2026-11-22 the acc-sweep died before its report and the mail showed GATE PASS from the 11-21 file.
+    rep.stale_reason = reason
+    try:
+        rep.written_at = datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d %H:%M") if path else ""
+    except OSError:
+        rep.written_at = ""
+    last = f"written {rep.written_at}, gate {rep.gate}" if rep.written_at else "none on disk"
+    rep.notes = [f"This run did not write its report ({reason}). The last report ({last}) is attached below as the "
+                 f"PREVIOUS report — it is not this run's result."]
+    rep.gate = "UNKNOWN"
+    rep.kpis, rep.columns, rep.rows, rep.next_steps, rep.changes, rep.cards = [], [], [], [], [], []
+
+
 def load_report(job: str, reports_dir: Path = REPORTS, date: Optional[str] = None) -> Report:
     date = date or datetime.now().strftime("%Y-%m-%d")
     try:
         if job == "acc-sweep":
-            return parse_acc_sweep(_read(reports_dir / "acc_sweep_report.txt"), date)
+            return parse_acc_sweep(_read(_report_path(job, reports_dir)), date)
         if job == "sweep":
-            return parse_sweep(_read(reports_dir / "sweep_report.txt"), date)
+            return parse_sweep(_read(_report_path(job, reports_dir)), date)
         if job == "nightly":
-            return parse_nightly(_read(reports_dir / "nightly_test_report.txt"), _read(reports_dir / "nightly_status.txt"), date)
+            return parse_nightly(_read(_report_path(job, reports_dir)), _read(reports_dir / "nightly_status.txt"), date)
         if job == "process-health":
-            files = sorted(reports_dir.glob("process_health_*.md"))
-            return parse_process_health(_read(files[-1]) if files else "", date)
+            path = _report_path(job, reports_dir)
+            return parse_process_health(_read(path) if path else "", date)
     except Exception as e:  # never lose the email over a parse bug
         r = Report(job=job, date=date)
         r.parse_error = f"{type(e).__name__}: {e}"
@@ -445,7 +478,15 @@ def render_html(rep: Report, subject: str, log_tail: str, meta: Dict[str, str]) 
     if log_tail.strip():
         appendix += _section("Log tail", _pre(log_tail, 80))
 
+    badge = f"GATE {rep.gate}"
     fg, bg = VERDICT_COLOURS.get(rep.gate.upper(), VERDICT_COLOURS["UNKNOWN"])
+    if rep.stale_reason:
+        badge = rep.stale_reason
+        fg, bg = VERDICT_COLOURS["FAIL"]
+        next_html = results_html = changes_html = cards_html = ""
+        appendix = _section("Log tail", _pre(log_tail, 80)) if log_tail.strip() else ""
+        appendix += _section(f"Previous report (written {rep.written_at or 'unknown'}) — NOT this run's",
+                             _pre(rep.raw or "(report file missing)", 400))
     return f"""<!doctype html><html><body style="margin:0;padding:0;background:#eef1f4">
 <div style="max-width:880px;margin:0 auto;padding:20px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#202124">
   <div style="background:#ffffff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden">
@@ -453,7 +494,7 @@ def render_html(rep: Report, subject: str, log_tail: str, meta: Dict[str, str]) 
       <div style="font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#bdc1c6">AV stack · {html.escape(title)}</div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">
         <div style="font-size:20px;font-weight:600">{html.escape(rep.date)}</div>
-        <div style="padding:4px 14px;border-radius:14px;font-weight:700;font-size:13px;color:{fg};background:{bg}">GATE {html.escape(rep.gate)}</div>
+        <div style="padding:4px 14px;border-radius:14px;font-weight:700;font-size:13px;color:{fg};background:{bg}">{html.escape(badge)}</div>
       </div>
       <div style="font-size:12.5px;color:#bdc1c6;margin-top:6px">{html.escape(subject)}</div>
     </div>
@@ -472,6 +513,13 @@ def render_html(rep: Report, subject: str, log_tail: str, meta: Dict[str, str]) 
 
 
 def render_text(rep: Report, subject: str, log_tail: str) -> str:
+    if rep.stale_reason:
+        out = [subject, "=" * len(subject), f"RUN: {rep.stale_reason} — the report was not written by this run", ""]
+        out += rep.notes + [""]
+        if log_tail.strip():
+            out += ["LOG TAIL", log_tail, ""]
+        out += [f"PREVIOUS REPORT (written {rep.written_at or 'unknown'}) — NOT this run's", rep.raw or "(report file missing)"]
+        return "\n".join(out)
     out = [subject, "=" * len(subject), f"GATE: {rep.gate}", ""]
     if rep.kpis:
         out.append("  ".join(f"{k}={v}" for k, v in rep.kpis)); out.append("")
@@ -484,8 +532,19 @@ def render_text(rep: Report, subject: str, log_tail: str) -> str:
 
 
 def render(job: str, subject: str, log_tail: str = "", reports_dir: Path = REPORTS,
-           meta: Optional[Dict[str, str]] = None, date: Optional[str] = None) -> Tuple[str, str]:
+           meta: Optional[Dict[str, str]] = None, date: Optional[str] = None,
+           stale_reason: Optional[str] = None) -> Tuple[str, str]:
     rep = load_report(job, reports_dir, date)
+    # stale_reason: a reason = the wrapper's run wrote no report; "" = the wrapper vouches that it did;
+    # None = nobody said (a preview, another caller) — then a report whose header names only OTHER dates
+    # is still not shown as this date's result.
+    path = _report_path(job, reports_dir)
+    if stale_reason:
+        _mark_stale(rep, stale_reason, path)
+    elif stale_reason is None:
+        own = _report_own_dates(job, path, rep.raw)
+        if own and rep.date not in own:
+            _mark_stale(rep, f"REPORT DATED {own[0]}", path)
     meta = dict(meta or {})
     if log_tail:
         pf = _first(r"preflight dt_p95:\s*(\d+ms[^\n]*)", log_tail)
@@ -503,11 +562,12 @@ if __name__ == "__main__":
     ap.add_argument("job", choices=sorted(JOB_TITLES))
     ap.add_argument("--preview", help="write HTML here instead of printing text")
     ap.add_argument("--log", help="log file whose tail becomes the appendix")
+    ap.add_argument("--stale-report", metavar="REASON", help="render as a run that wrote no report (e.g. 'USAGE LIMIT')")
     a = ap.parse_args()
     tail = ""
     if a.log and Path(a.log).exists():
         tail = "\n".join(Path(a.log).read_text(errors="replace").splitlines()[-100:])
-    text, htm = render(a.job, f"preview: {a.job}", tail)
+    text, htm = render(a.job, f"preview: {a.job}", tail, stale_reason=a.stale_report)
     if a.preview:
         Path(a.preview).write_text(htm)
         print(f"wrote {a.preview}")

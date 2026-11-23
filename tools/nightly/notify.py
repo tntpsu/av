@@ -50,7 +50,7 @@ def load_dotenv(path: Path) -> None:
         os.environ.setdefault(key, val)
 
 
-def _build_message(subject: str, body: str, job: str | None, log_path: str | None):
+def _build_message(subject: str, body: str, job: str | None, log_path: str | None, stale_reason: str | None = None):
     """Return (text, html_or_None)."""
     if not job or _render_report is None:
         return body or "(no body)", None
@@ -58,7 +58,7 @@ def _build_message(subject: str, body: str, job: str | None, log_path: str | Non
     if not tail.strip() and log_path and Path(log_path).exists():
         tail = "\n".join(Path(log_path).read_text(errors="replace").splitlines()[-100:])
     try:
-        text, html = _render_report(job, subject, tail, meta={"Log": log_path or ""})
+        text, html = _render_report(job, subject, tail, meta={"Log": log_path or ""}, stale_reason=stale_reason)
         return text, html
     except Exception as e:  # degrade to the legacy body rather than fail to send
         return (body or "(no body)") + f"\n\n[report render failed: {type(e).__name__}: {e}]", None
@@ -70,14 +70,16 @@ def main() -> int:
     ap.add_argument("--job", choices=["nightly", "sweep", "acc-sweep", "process-health"])
     ap.add_argument("--log")
     ap.add_argument("--preview", help="write the HTML to this path and exit without sending")
+    ap.add_argument("--stale-report", metavar="REASON",
+                    help="this run did not write its report: show REASON in place of the last report's gate")
     ap.add_argument("--to", help="override recipient")
     args = ap.parse_args()
     if not args.subject:
-        print("usage: notify.py <subject> [--job JOB] [--log PATH] [--preview OUT.html] [body via stdin]", file=sys.stderr)
+        print("usage: notify.py <subject> [--job JOB] [--log PATH] [--stale-report REASON] [--preview OUT.html] [body via stdin]", file=sys.stderr)
         return 2
 
     body = "" if sys.stdin.isatty() else sys.stdin.read()
-    text, html = _build_message(args.subject, body, args.job, args.log)
+    text, html = _build_message(args.subject, body, args.job, args.log, args.stale_report)
 
     if args.preview:
         Path(args.preview).write_text(html or f"<pre>{text}</pre>")
