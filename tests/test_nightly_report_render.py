@@ -203,6 +203,13 @@ class TestAccCardsOwnTheirActions:
         assert lint_only.root_cause == "staleness artifact, not a defect."
         assert l3c.action.startswith("none sweep-actionable") and stale.action.startswith("re-seed via")
 
+    def test_a_wrapped_root_cause_or_action_is_not_repeated_in_the_body(self):
+        r = rr.parse_acc_sweep(ACC_2026_11_24, "2026-11-24")
+        for card in r.cards:
+            assert not [ln for ln in card.lines if ln in card.action or ln in card.root_cause], card.title
+        assert r.cards[0].action.endswith("unbroken). Not sweep-actionable.") and len(r.cards[0].lines) == 4
+        assert r.cards[3].lines == [] and r.cards[3].action.endswith("catchup scenarios (A1/H4/H7/G1).")
+
     def test_a_wrapped_head_is_one_title(self):
         _, _, l3c, stale = self._parse().cards
         assert l3c.title.endswith("[highway_3lane, 1.25d, same recording as Night-93]")

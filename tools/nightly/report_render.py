@@ -128,6 +128,11 @@ def _indent(line: str) -> int:
 
 def _continuation(lines: List[str], start: int) -> str:
     """Join a `Key: value` line with its indented continuation lines."""
+    return _continuation_span(lines, start)[0]
+
+
+def _continuation_span(lines: List[str], start: int) -> tuple:
+    """The joined value and the index of the first line after it — a caller walking the lines resumes there."""
     first = lines[start]
     val = first.split(":", 1)[1].strip() if ":" in first else first.strip()
     indent = len(first) - len(first.lstrip())
@@ -141,7 +146,7 @@ def _continuation(lines: List[str], start: int) -> str:
             break
         val += " " + nxt.strip()
         j += 1
-    return val
+    return val, j
 
 
 _ACTION_LEAD = re.compile(
@@ -295,11 +300,13 @@ def parse_acc_sweep(text: str, date: str) -> Report:
             else:
                 b = lines[j].strip()
                 if re.match(r"^(Root cause|Root):", b):
-                    card.root_cause = _continuation(lines, j)
+                    card.root_cause, after = _continuation_span(lines, j)
+                    j = after - 1
                 elif re.match(r"^Action:", b):
-                    card.action = _continuation(lines, j)
-                    steps.append((j, f"{owner}: {card.action}"))
                     owned.add(j)
+                    card.action, after = _continuation_span(lines, j)
+                    steps.append((j, f"{owner}: {card.action}"))
+                    j = after - 1
                 else:
                     card.lines.append(b)
             j += 1
