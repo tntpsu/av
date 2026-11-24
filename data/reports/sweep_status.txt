@@ -1,21 +1,18 @@
-step0_started 2026-11-23 2026-11-23T03:00:30-05:00
-step_track_s_loop_running 2026-11-23T03:01:35-05:00
-step_track_highway_65_running 2026-11-23T03:01:35-05:00
-step_track_hairpin_15_running 2026-11-23T03:01:35-05:00
-step_track_sweeping_highway_running 2026-11-23T03:01:35-05:00
-step_track_mixed_radius_running 2026-11-23T03:01:35-05:00
-step_track_hill_highway_running 2026-11-23T03:01:35-05:00
-step2.5_fresh_run_plan picks=s_loop,highway_65 reason=post_commit_stale_spawn_arm_003cc59 2026-11-23T03:04:00-05:00
-step_track_s_loop_fresh_running 2026-11-23T03:04:00-05:00
-step_track_s_loop_fresh_done rc=0 rec=recording_20261123_030405.h5 2026-11-23T03:05:40-05:00
-step_track_highway_65_fresh_running 2026-11-23T03:05:40-05:00
-step_track_highway_65_fresh_done rc=0 rec=recording_20261123_030543.h5 2026-11-23T03:07:03-05:00
-step_track_s_loop_done score=see_table baseline=see_table delta=0.0 2026-11-23T03:07:07-05:00
-step_track_highway_65_done score=see_table baseline=see_table delta=0.0 2026-11-23T03:07:07-05:00
-step_track_hairpin_15_done score=see_table baseline=see_table delta=0.0 2026-11-23T03:07:07-05:00
-step_track_sweeping_highway_done score=see_table baseline=see_table delta=0.0 2026-11-23T03:07:07-05:00
-step_track_mixed_radius_done score=see_table baseline=see_table delta=0.0 2026-11-23T03:07:07-05:00
-step_track_hill_highway_done score=see_table baseline=see_table delta=0.0 2026-11-23T03:07:07-05:00
-step3_report_written 2026-11-23T03:09:54-05:00
-step3.5_memory_rollup_updated 2026-11-23T03:09:54-05:00
-step4_summary_printed 2026-11-23T03:10:06-05:00
+step0_started 2026-11-24 2026-11-24T03:00:29-05:00
+step2.5_skipped no_track_qualifies_all_fresh_within_17h 2026-11-24T03:01:30-05:00
+step1.5_quickpass_running 2026-11-24T03:02:05-05:00
+step_track_s_loop_running 2026-11-24T03:02:52-05:00
+step_track_highway_65_running 2026-11-24T03:02:53-05:00
+step_track_hairpin_15_running 2026-11-24T03:02:55-05:00
+step_track_sweeping_highway_running 2026-11-24T03:02:56-05:00
+step_track_mixed_radius_running 2026-11-24T03:02:57-05:00
+step_track_hill_highway_running 2026-11-24T03:02:59-05:00
+step_track_s_loop_done score=99.5 baseline=99.5 delta=0.0 2026-11-24T03:03:05-05:00
+step_track_highway_65_done score=100.0 baseline=100.0 delta=0.0 2026-11-24T03:03:05-05:00
+step_track_hairpin_15_done score=99.3 baseline=99.3 delta=0.0 2026-11-24T03:03:05-05:00
+step_track_sweeping_highway_done score=99.9 baseline=99.9 delta=0.0 2026-11-24T03:03:05-05:00
+step_track_mixed_radius_done score=99.7 baseline=99.7 delta=0.0 2026-11-24T03:03:05-05:00
+step_track_hill_highway_done score=99.6 baseline=99.6 delta=0.0 2026-11-24T03:03:05-05:00
+step3_report_written 2026-11-24T03:05:24-05:00
+step3.5_memory_rollup_updated 2026-11-24T03:05:24-05:00
+step4_done 2026-11-24T03:05:24-05:00

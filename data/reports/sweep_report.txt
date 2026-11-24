@@ -1,63 +1,69 @@
-CROSS-TRACK SWEEP — 2026-11-23 (night ~191)
+CROSS-TRACK SWEEP — 2026-11-24 (night ~192)
 ═══════════════════════════════════════════════════════════════
-AV_NIGHTLY_NO_FRESH_E2E was NOT set. latest_per_track() found all six tracks' latest recordings
-were the 2026-11-22 17:29-17:36 golden batch used to re-freeze tests/fixtures/scoring_baselines.json
-that afternoon — i.e. all six are genuine samples of HEAD's controller, not stale against any
-controller/trajectory/config change. They ARE stale against one thing: 003cc59 (23:31 on 11-22,
-"place the car at ride height on spawn, behind an arm") touched Unity C# scripts and added two new
-recorder fields (vehicle/spawn_at_ride_height, vehicle/chassis_collision_impulse_max_ns), neither
-present in the golden batch. The commit's own validation claims this is a source-level no-op for the
-default (legacy) arm — "arm false on the rebuilt player reproduces the previous player to the digit."
+AV_NIGHTLY_NO_FRESH_E2E was NOT set, but Step 2.5 found nothing to spend its 2 fresh-run slots
+on. Two independent checks: (1) no commit since the 2026-11-23 09:53-10:00 golden batch touched
+control/ trajectory/ av_stack/ config/ unity Scripts/ or tracks/*.yml — the only commit in that
+window, 3485f8d, adds a corridor scenario file for the O3 outcome track (unrelated to these six);
+(2) every track's latest recording is from that same golden batch, ~17 h old, well under the
+3-day rolling-coverage trigger. No track qualified under either Step 2.5 criterion, so tonight
+is --quick only.
 
-Spent both fresh-run slots confirming that claim independently on the two oldest-stale tracks
-(s_loop, highway_65 — oldest first in the 17:29-17:36 batch). Both landed clean on the rebuilt
-player (spawn_at_ride_height already built into the on-disk player from the commit's own earlier
-testing — --skip-unity-build-if-clean correctly skipped a redundant rebuild): spawn_at_ride_height
-= 0 on every frame (arm not applied, confirming legacy default), chassis_collision_impulse_max_ns
-= 5.930786 N.s on both runs — an exact match to the 5.93 N.s legacy-reproduction value the commit
-message itself cites. Scores unchanged from the golden batch (s_loop 99.5 both, highway_65 100.0
-both; lint 0 FAIL / 0 WARN on highway_65, same two known WARNs on s_loop as the stale file). First
-independent, full-length confirmation of the spawn-arm no-op claim outside the commit's own probes.
-The other four tracks (hairpin_15, sweeping_highway, mixed_radius, hill_highway) remain on the
-golden-batch recordings pending a future fresh run against the rebuilt player; not a new finding.
+Consequence: every row below IS the 2026-11-23 09:53-10:00 golden/baseline recording itself
+(confirmed by exact score match; these filenames had never been recorded into the suite ledger
+before tonight). Per the 2026-11-23 day-session note, a row that reads a golden is delta 0.0 BY
+CONSTRUCTION — evidence the pipeline still runs end to end, not an independent sample of
+tonight's stack. The last independent fresh samples remain s_loop and highway_65 from night
+~191's 03:04-03:05 slots (confirmed the spawn-arm commit is a no-op on the legacy/default pose).
+hairpin_15, sweeping_highway, mixed_radius, hill_highway have had no fresh e2e sample since the
+09:53-10:00 promotion batch itself.
 
 Track            Baseline    Now     Delta    Traj    Util   Gate     Layers < 95
-s_loop           99.5        99.5    +0.0     97.8    0.85   PASS     — (fresh, spawn-arm no-op confirmed)
-highway_65       100.0       100.0   +0.0     99.9    1.00   PASS     — (fresh, spawn-arm no-op confirmed)
-hairpin_15       99.3        99.3    +0.0     97.1    1.00   PASS     —
-sweeping_highway 99.9        99.9    +0.0     99.7    1.00   PASS     —
-mixed_radius     99.6        99.6    +0.0     98.5    1.00   PASS     —
-hill_highway     99.6        99.6    +0.0     98.3    0.97   PASS     —
+s_loop           99.5        99.5    +0.0     97.7    0.85   PASS     — (golden row, delta 0.0 by construction)
+highway_65       100.0       100.0   +0.0     99.8    1.00   PASS     — (golden row, delta 0.0 by construction)
+hairpin_15       99.3        99.3    +0.0     97.0    1.00   PASS     — (golden row, delta 0.0 by construction)
+sweeping_highway 99.9        99.9    +0.0     99.7    1.00   PASS     — (golden row, delta 0.0 by construction)
+mixed_radius     99.7        99.7    +0.0     98.6    1.00   PASS     — (golden row, delta 0.0 by construction)
+hill_highway     99.6        99.6    +0.0     98.3    0.97   PASS     — (golden row, delta 0.0 by construction)
 ═══════════════════════════════════════════════════════════════
-GATE: PASS — 6 of 6. Every track reads exactly at its 2026-11-22 baseline (first sweep run against
-the re-frozen baselines — no catch-up deltas, unlike the last several nights against the stale
-10-05/10-11 file).
+GATE: PASS — 6 of 6. No independent evidence of regression or improvement tonight; the pool
+is simply unchanged since yesterday's promotion.
 
-TREND (suite_history.py report --family lateral): scorer 8435468fc7 — a new scorer epoch since last
-night's 840e8dd3c9. Checked the cause: 7d2ae6a (22:03 on 11-22, "write the emergency-stop event count
-into the scorer summary") landed between the golden batch being captured (17:29-17:36) and first
-scored into the ledger (22:52) — a benign summary-field addition, not a scoring-formula change. All
-six tracks read NO_HISTORY / THIN_HISTORY on the new hash (first or second night under it); no
-REGRESSION / LAYER_DROP / CONTRACT_FAIL flags.
+Regime: all six recordings' CLOCK AUDIT shows recorded dt median 0.0500 s (display AWAKE,
+regular cadence) — these are the promotion-day daytime goldens, not a nightly-cadence sample.
+Any future delta against these rows must state the regime of the new recording first.
 
-Regressions (> 2 pts): none. Every track's delta vs baseline is 0.0.
-New e-stops: none (Safety 100 on all six). Out-of-lane: 0 on all six. Collisions: 0 on all six.
-Flags (> 1 pt drop): none.
+Lint (lint_recording_invariants.py, all six): 0 FAIL on every track. WARNs are pre-existing and
+already present in the frozen goldens — not new findings:
+  - s_loop, hairpin_15, mixed_radius, hill_highway: map_odometer_vs_gt residual beyond the 0.5 m
+    correction band (max |Δ| 1.2-1.8 m at a single κ step) — known, open.
+  - hairpin_15, mixed_radius, hill_highway: throttle_band — car arrives 0.6-1.75 m/s over a new
+    posted limit at a step-down before the plant's hard clamp deletes it in one physics step
+    (T-LONG-PROFILE-DECEL-ONSET, velocity-profile ramp late vs the brake's build-up). Labeled,
+    not a controller/outer-loop defect.
 
-Standing failures (known, by-design — not tonight's signal): none. s_loop's Util 0.85 and
-hill_highway's 0.97 are the known by-design SpeedCompliance-budget ceiling (0.12g), not gated — both
-SpeedCompliance layer scores read 99.6-99.7.
+TREND (suite_history.py report --family lateral): scorer 8435468fc7 (unchanged from last night).
+track                              latest     overall Δ vs med              min layer   n   slope  flags
+hairpin_15                         2026-11-23    99.3     -0.0        97.0 Trajectory   2       -  THIN_HISTORY
+highway_65                         2026-11-23   100.0     -0.0        99.8 Trajectory   3   -0.00  ok
+hill_highway                       2026-11-23    99.6     -0.0        98.3 Trajectory   2       -  THIN_HISTORY
+mixed_radius                       2026-11-23    99.7     +0.0        98.6 Trajectory   2       -  THIN_HISTORY
+s_loop                             2026-11-23    99.5     -0.0        97.7 Trajectory   3   +0.00  ok
+sweeping_highway                   2026-11-23    99.9     -0.0        99.7 Trajectory   2       -  THIN_HISTORY
+No REGRESSION / LAYER_DROP / CONTRACT_FAIL flags on any track. THIN_HISTORY on four tracks
+reflects the 2026-11-23 scorer/baseline re-freeze resetting their epoch count, not a coverage gap.
 
-Next action: (1) spend a future fresh-run budget on hairpin_15 and sweeping_highway (next-oldest
-after tonight's two) to extend the spawn-arm no-op confirmation to the rest of the pool; (2) once
-all six carry the new recorder fields, the spawn-arm-rebuild staleness on this pool resets to
-current. No defect, no revert needed on lateral or longitudinal control code; the spawn-arm itself
-stays unpromoted per docs/agent/tasks.md (Stage A missed on asleep/hairpin_15).
+Regressions (> 2 pts): none
+New e-stops: none
+Flags (> 1 pt): none
+Standing failures: none
 
-Recordings used: s_loop=recording_20261123_030405 (fresh, this session, spawn-arm rebuilt player),
-highway_65=recording_20261123_030543 (fresh, this session, spawn-arm rebuilt player), hairpin_15=
-recording_20261122_173147 (golden batch, pre spawn-arm rebuild), sweeping_highway=
-recording_20261122_173257 (golden batch, pre spawn-arm rebuild), mixed_radius=
-recording_20261122_173408 (golden batch, pre spawn-arm rebuild), hill_highway=
-recording_20261122_173518 (golden batch, pre spawn-arm rebuild). All six recorded to the ledger
-(scorer 8435468fc7).
+Next action:
+  → Tonight's fresh-run budget was unspent — carry it forward. Tomorrow's Step 2.5 should
+    prioritize hairpin_15, sweeping_highway, mixed_radius, hill_highway (no independent
+    post-promotion sample yet) over s_loop/highway_65 (already confirmed night ~191).
+  → No regressions to diagnose; safe to leave config untouched.
+
+Recordings used (all golden-batch, 2026-11-23 09:53-10:00, first time recorded to the ledger):
+s_loop=recording_20261123_095337, highway_65=recording_20261123_095445,
+hairpin_15=recording_20261123_095555, sweeping_highway=recording_20261123_095705,
+mixed_radius=recording_20261123_095815, hill_highway=recording_20261123_095925.
