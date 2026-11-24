@@ -221,11 +221,13 @@ Keep these exact shapes or the email degrades to the raw text:
   is not a WARN. The renderer counts the rows itself and prints any disagreement with this line in the mail.
 - A `Changes from Night-N (date):` heading followed by one indented line per change,
   ending with a blank line.
-- One block per FAIL/WARN starting with `ID — track_id [recording, age]`, whose
-  indented body contains a `Root cause:` line and an `Action:` line (continuation
-  lines indented further). Every `Action:` becomes a numbered "Next step" at the top
-  of the email — write them as things a human can do tomorrow, not restatements of
-  the failure.
+- One block per FAIL/WARN starting with `ID — track_id [recording, age]` — or a comma
+  list of ids, `L2, L3, L3b — highway_3lane_* [..]`, when one block speaks for several
+  scenarios — whose body, indented DEEPER than that line, contains a `Root cause:` line
+  and an `Action:` line (continuation lines indented further), with a blank line before
+  the next block. Every `Action:` becomes a numbered "Next step" at the top of the email
+  under its block's ids — write them as things a human can do tomorrow, not restatements
+  of the failure.
 
 ## Gap-RMSE verdicts and grouping FAILs — read before writing "Root cause"
 

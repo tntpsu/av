@@ -122,6 +122,10 @@ def _block_after(heading_regex: str, text: str, stop_regex: str = r"^\s*$") -> L
     return []
 
 
+def _indent(line: str) -> int:
+    return len(line) - len(line.lstrip())
+
+
 def _continuation(lines: List[str], start: int) -> str:
     """Join a `Key: value` line with its indented continuation lines."""
     first = lines[start]
@@ -185,6 +189,16 @@ _ACC_ROW = re.compile(
 
 _ACC_COUNT_KEYS = ("pass", "fail", "warn", "skip", "amb")      # each is a prefix of its row verdict (SKIPPED, AMBIGUOUS)
 
+# Card heads seen so far: "A1 — name [recording, age]", "A1 (name):", "A1 (name) — FAIL [..]" and, for a block that speaks for
+# several scenarios, "L2, L3, L3b — highway_3lane_* [..]". The parenthesis must hold a scenario NAME: "H11 (3.01d) and A1/H3 …
+# carried forward stale" is a sentence.
+_ACC_ID = r"[AGHL]\d{1,2}[b-d]?"
+_ACC_CARD_HEAD = re.compile(
+    rf"^(?P<ids>{_ACC_ID}(?:\s*,\s*{_ACC_ID})*)\s+(?:(?:—|-)\s*|\((?=[a-z][a-z0-9_]+\)\s*(?:[:—\[-]|$)))(?P<rest>.*)$"
+)
+_ACC_VERDICT_RANK = ("FAIL", "WARN", "AMBIGUOUS", "AMB", "SKIPPED", "SKIP", "PASS")
+_KEY_LINE = re.compile(r"^[A-Z][A-Za-z /-]{1,24}:(\s|$)")
+
 
 def parse_acc_sweep(text: str, date: str) -> Report:
     r = Report(job="acc-sweep", date=date, raw=text)
@@ -220,38 +234,63 @@ def parse_acc_sweep(text: str, date: str) -> Report:
     contact = re.findall(r"^\s*Physical Contact:.*$", text, re.M)
     r.notes.extend(c.strip() for c in contact[:3])
 
-    # Failure / warning cards: blocks headed "A1 — name [recording, age]" or "A1 (name) — FAIL [..]"
+    # Failure / warning cards. A card's body is what is indented DEEPER than its head: the heads sat at column 0 until 2026-11-03
+    # and have been indented under "Warnings:" since 11-18, where "every indented line" is the rest of the section.
     lines = text.splitlines()
-    head_re = re.compile(r"^(?P<id>[AGHL]\d{1,2}[b-d]?)\s+(?:—|\(|-)\s*(?P<rest>.*)$")
+    row_verdict = {row[0].split()[0]: row[r.verdict_col] for row in r.rows}
+    steps, owned = [], set()
     i = 0
     while i < len(lines):
-        m = head_re.match(lines[i].strip())
-        if m and not _ACC_ROW.match(lines[i].strip()) and i + 1 < len(lines) and lines[i + 1].startswith("  "):
-            card = Card(title=_clean_card_title(m['id'], m['rest']))
-            j = i + 1
-            while j < len(lines) and (lines[j].startswith("  ") or not lines[j].strip()):
-                if not lines[j].strip() and j + 1 < len(lines) and not lines[j + 1].startswith("  "):
-                    break
-                s = lines[j].strip()
-                if re.match(r"^(Root cause|Root):", s):
-                    card.root_cause = _continuation(lines, j)
-                elif re.match(r"^Action:", s):
-                    card.action = _continuation(lines, j)
-                    r.next_steps.append(f"{m['id']}: {card.action}")
-                elif s:
-                    card.lines.append(s)
-                j += 1
-            vm = re.search(r"\b(PASS|FAIL|WARN)\b", m["rest"]) or re.search(r"\b(FAIL|WARN)\b", " ".join(card.lines[:3]))
-            card.verdict = vm.group(1) if vm else ""
-            if not card.action:
-                found = _extract_actions(" ".join([card.root_cause] + card.lines))
-                if found:
-                    card.action = "; ".join(found)
-                    r.next_steps.extend(f"{m['id']}: {a}" for a in found)
-            r.cards.append(card)
-            i = j
+        s = lines[i].strip()
+        m = None if _ACC_ROW.match(s) else _ACC_CARD_HEAD.match(s)
+        if not m:
+            i += 1
             continue
-        i += 1
+        head, title, j = _indent(lines[i]), m["rest"], i + 1
+        while j < len(lines) and lines[j].strip() and not _ACC_CARD_HEAD.match(lines[j].strip()) and not _KEY_LINE.match(lines[j].strip()):
+            # a head wrapped onto the next line: at its own indent inside a section, or deeper while its "[" is still open
+            ind = _indent(lines[j])
+            if not ((ind == head and head > 0) or (ind > head and title.count("[") > title.count("]"))):
+                break
+            title += " " + lines[j].strip()
+            j += 1
+        if j >= len(lines) or not lines[j].strip() or _indent(lines[j]) <= head:
+            i += 1
+            continue
+        ids = re.findall(_ACC_ID, m["ids"])
+        owner = ", ".join(ids)
+        card = Card(title=_clean_card_title(owner, title))
+        while j < len(lines):
+            if not lines[j].strip():
+                if j + 1 >= len(lines) or not lines[j + 1].strip() or _indent(lines[j + 1]) <= head:
+                    break
+            elif _indent(lines[j]) <= head:
+                break
+            else:
+                b = lines[j].strip()
+                if re.match(r"^(Root cause|Root):", b):
+                    card.root_cause = _continuation(lines, j)
+                elif re.match(r"^Action:", b):
+                    card.action = _continuation(lines, j)
+                    steps.append((j, f"{owner}: {card.action}"))
+                    owned.add(j)
+                else:
+                    card.lines.append(b)
+            j += 1
+        # the table's rows are the source, as for the tiles: a verdict word in a card's prose may be about another night
+        rows = [row_verdict[sid] for sid in ids if sid in row_verdict]
+        vm = re.search(r"\b(PASS|FAIL|WARN)\b", title) or re.search(r"\b(FAIL|WARN)\b", " ".join(card.lines[:3]))
+        card.verdict = min(rows, key=_ACC_VERDICT_RANK.index) if rows else (vm.group(1) if vm else "")
+        if not card.action:
+            found = _extract_actions(" ".join([card.root_cause] + card.lines))
+            if found:
+                card.action = "; ".join(found)
+                steps.extend((i, f"{owner}: {a}") for a in found)
+        r.cards.append(card)
+        i = j
+    # An "Action:" under a head that could not be read is listed without an owner — never under the card above it.
+    steps.extend((k, _continuation(lines, k)) for k, ln in enumerate(lines) if k not in owned and re.match(r"^\s*Action:", ln))
+    r.next_steps.extend(step for _, step in sorted(steps, key=lambda t: t[0]) if step.strip())
     nxt = re.findall(r"^\s*(?:Next action|Next steps?|Recommend(?:ation)?):\s*(.+)$", text, re.M | re.I)
     r.next_steps.extend(nxt)
     r.next_steps = _dedupe(r.next_steps)

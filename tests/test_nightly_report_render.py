@@ -148,6 +148,98 @@ class TestAccSweep:
         assert txt.startswith("subject") and "NEXT STEPS" in txt and "GATE: FAIL" in txt
 
 
+ACC_2026_11_24 = (Path(__file__).parent / "fixtures" / "acc_sweep_report_2026-11-24.txt").read_text(encoding="utf-8")
+
+ACC_CARD_SHAPES = """ACC SCENARIO SWEEP — Night 5 (2026-08-14)
+A1  (autobahn_a1_steady)        autobahn_30    1d    FAIL    n/a    ACC <5%
+L3d (highway_3lane_l3d_two_reactive_followers) highway_3lane 0.1d WARN n/a (lane: L3d: 4 success)
+GATE: FAIL
+
+FAILURES (1)
+
+A1 (autobahn_a1_steady):
+  ACC active only 3.9% of frames.
+  Action: /e2e autobahn_a1_steady — check the lead spawn position.
+
+Warnings:
+  L3d — highway_3lane_l3d_two_reactive_followers [highway_3lane, 0.12d]
+    Root cause: lint WARN only. The flagged car_within_budget FAIL of the night before does
+      NOT reproduce on this sample.
+    Action: none on car_within_budget.
+
+  Every stale L scenario — carried forward, cap_reached
+    Action: re-seed the oldest first.
+
+Notes:
+  H11 (3.01d) and A1/H3 (1.00-2.01d) carried forward stale, cap-constrained. The residual
+    risk is low — but unconfirmed.
+"""
+
+
+class TestAccCardsOwnTheirActions:
+    """The 2026-11-24 report as it was committed (`075845b`). Its "Warnings:" section is indented, as every report's
+    has been since 2026-11-18, and the first card took every indented line after it: the mail's Next steps read "H8:"
+    on four actions, three of them another card's."""
+
+    def _parse(self):
+        return rr.parse_acc_sweep(ACC_2026_11_24, "2026-11-24")
+
+    def test_each_action_is_listed_under_the_scenarios_of_its_own_card(self):
+        steps = self._parse().next_steps
+        assert [s.split(":", 1)[0] for s in steps] == ["H8", "L2, L3, L3b, L4, L5", "L3c", "H11, A1, H3, H4, H5, H6, H7, A2, G1"]
+        assert "`/diagnose highway_h8_curve_catchup`" in steps[0]
+        assert steps[1].endswith("clears automatically on next re-seed; no diagnosis needed.")
+        assert "none sweep-actionable" in steps[2]
+        assert "H11 ranks first" in steps[3] and steps[3].endswith("catchup scenarios (A1/H4/H7/G1).")
+
+    def test_there_is_one_card_per_warning_block_and_none_headed_by_prose(self):
+        cards = self._parse().cards
+        assert [c.title.split(" — ")[0] for c in cards] == ["H8", "L2, L3, L3b, L4, L5", "L3c", "H11, A1, H3, H4, H5, H6, H7, A2, G1"]
+        assert not any("3.01d)" in c.title for c in cards)      # "H11 (3.01d) and A1/H3 … carried forward stale" is a sentence
+
+    def test_a_card_holds_its_own_lines_only(self):
+        h8, lint_only, l3c, stale = self._parse().cards
+        assert "snapshot_arm_keys" not in " ".join(h8.lines) and "Tracking 87.7 < 90" in " ".join(h8.lines)
+        assert lint_only.root_cause == "staleness artifact, not a defect."
+        assert l3c.action.startswith("none sweep-actionable") and stale.action.startswith("re-seed via")
+
+    def test_a_wrapped_head_is_one_title(self):
+        _, _, l3c, stale = self._parse().cards
+        assert l3c.title.endswith("[highway_3lane, 1.25d, same recording as Night-93]")
+        assert "promotions, cap_reached" in stale.title and stale.title.endswith('"not tested" scope).')
+
+    def test_a_card_is_coloured_by_its_rows_in_the_table(self):
+        assert [c.verdict for c in self._parse().cards] == ["WARN", "WARN", "WARN", "PASS"]
+
+    def test_the_rendered_mail_lists_four_owners(self):
+        txt = rr.render_text(self._parse(), "subject", "")
+        steps = txt[txt.index("NEXT STEPS"):txt.index("REPORT")]
+        assert steps.count("H8:") == 1 and "  2. L2, L3, L3b, L4, L5: clears automatically" in steps
+
+
+class TestAccCardShapes:
+    def _parse(self):
+        return rr.parse_acc_sweep(ACC_CARD_SHAPES, "2026-08-14")
+
+    def test_a_head_at_column_zero_with_the_name_in_parentheses_is_a_card(self):
+        r = self._parse()
+        assert r.cards[0].title == "A1 — autobahn_a1_steady :" and r.cards[0].verdict == "FAIL"
+        assert r.next_steps[0] == "A1: /e2e autobahn_a1_steady — check the lead spawn position."
+
+    def test_a_verdict_word_in_a_cards_prose_does_not_outvote_its_row(self):
+        l3d = self._parse().cards[1]
+        assert "FAIL of the night before" in l3d.root_cause and l3d.verdict == "WARN"
+
+    def test_a_block_whose_head_names_no_scenario_keeps_its_action_out_of_the_card_above(self):
+        r = self._parse()
+        assert [c.title.split(" — ")[0] for c in r.cards] == ["A1", "L3d"]
+        assert r.cards[1].action == "none on car_within_budget." and "cap_reached" not in " ".join(r.cards[1].lines)
+        assert r.next_steps[1:] == ["L3d: none on car_within_budget.", "re-seed the oldest first."]
+
+    def test_a_sentence_that_opens_with_a_scenario_id_is_not_a_card(self):
+        assert not any(c.title.startswith("H11") for c in self._parse().cards)
+
+
 class TestSweep:
     def test_parses_util_column_and_next_action(self):
         r = rr.parse_sweep(SWEEP, "2026-09-24")
