@@ -293,7 +293,10 @@ hairpin_15 50.2, hill_highway 94.8) and every delta read +0.4 … +49 — the ">
 - The baselines were recorded with the display AWAKE (regular 50 ms loop); your runs are display ASLEEP (36 / 70 ms).
   All six tracks measured in both on 2026-11-23 read within 0.1 pt overall (awake / asleep: s_loop 99.46 / 99.50,
   highway_65 99.95 / 99.97, hairpin_15 99.30 / 99.31, sweeping_highway 99.93 / 99.92, mixed_radius 99.67 / 99.70,
-  hill_highway 99.59 / 99.69). State the regime of each row's recording (median dt) next to any delta beyond ±0.5.
+  hill_highway 99.59 / 99.69). Next to any delta beyond ±0.5, and in the report's regime line, quote analyze's
+  `Cadence:` line for the row's recording (pattern, regular-50 ms fraction, mean dt, render rate) — never a regime
+  named from the median dt: a 50.0 ms median is not a regular loop (the 11-23 goldens read fraction 0.38–0.63,
+  awake-MIXED).
 
 ## What NOT to do
 

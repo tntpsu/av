@@ -56,7 +56,7 @@ The longitudinal / ACC / profiler keys are in the snapshot since 2026-09-26 (rec
 that show `None` for them — that is a snapshot gap, not a wiring failure). Expected today:
 `speed_drag_gain: 0.0`, `radar_range_offset_m: 4.43`, `cutout_requires_no_lead: True`,
 `a_lat_tracking_budget_g: 0.05` (the controller tracking budget — a different key from the
-speed owner's), `speed_owner_mode: unified_profile`, `lateral_accel_budget_g: 0.08` (since 10-18),
+speed owner's), `speed_owner_mode: unified_profile`, `lateral_accel_budget_g: 0.12` (since 11-19),
 `accel_tracking_measured_accel_source: same_filter`, `measured_jerk_cap_enabled: False` (since 11-05).
 These keys, not the file's mtime versus a commit time, say which controller a recording sampled
 (`feedback_uncommitted_config_in_recording_snapshot`).

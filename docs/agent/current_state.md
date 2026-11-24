@@ -1,6 +1,56 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-23 14:12 (O3 clause 3 read at O1's n — every preregistered criterion met: 24 of 24 from the sections' own first metre and 6 of 6 on km37 with no lead-in in the file, both regimes, lint 0 WARN / 0 FAIL; no system change; four observations filed open; local main is not pushed). Previous: 2026-11-23 10:53 (the spawn arm is PROMOTED — `start_av_stack.sh` starts every run at static ride height (kill-switch `--spawn-at-ride-height false`), the goldens and baselines are re-registered on that pose (99.3–100, display AWAKE), tonight's nightly is the first on it; local main is not pushed)
+**Last updated:** 2026-11-24 06:04 (the cadence pattern is printed beside the median dt, `b23def7`; the pool read against it — three render clusters, awake = mixed, the nightlies a third cadence; night 3 read, O0 3 / 7; four tasks filed open). Previous: 2026-11-23 14:12 (O3 clause 3 read at O1's n — every preregistered criterion met: 24 of 24 from the sections' own first metre and 6 of 6 on km37 with no lead-in in the file, both regimes, lint 0 WARN / 0 FAIL; no system change; four observations filed open; local main is not pushed).
+
+## 2026-11-24 06:04 — the cadence pattern is reported beside the median dt and the pool is read against it; night 3 read (O0 3 / 7) — measurement only (not pushed)
+
+**State: no controller, config, scorer or player change.** `b23def7` adds `tools/cadence_pattern.py` and prints its line in the lint header, the
+analyze header, PhilViz's scoring-frames labels and every new ledger row (scorer hash `8435468fc7` before and after; 590 tests over the tool and
+its consumers pass). `075845b` is the night's output. The record is in `tasks.md` under T-CADENCE-PATTERN-NOT-RECORDED and the four ids below.
+
+### Measurement
+
+- **The fraction is the share of control frames that took exactly three render frames** (the two agree within 0.01). The loop takes 2, 3 or 4
+  render frames per control frame; a 50.0 ms median says only that 3 is the middle one.
+- **Three render clusters, with empty bands between them** (1,624 recordings): vsync-locked 58.69–60.00 Hz (n 785, display awake, mean dt
+  46.6 ms, fraction 0.25–0.83); free-running 56.58–58.51 Hz (n 767, display asleep at any hour, mean 47.5 ms, fraction ≤ 0.21); free-running
+  54.03–54.96 Hz (n 72, unattended nights 03:00–04:59 since 2026-11-08, mean **52.2 ms**, fraction ≤ 0.01).
+- **"Awake" is the mixed pattern** on 783 of 785 vsync-locked recordings — the six goldens read 0.38–0.63. A fraction ≥ 0.80 exists on 2
+  recordings, neither at 0.12 g without an experiment overlay.
+- **The nightlies are not the "36 / 70 ms at the same mean rate" the cadence rule describes:** their loop is ≈ 10 % slower than an asleep run by
+  day. At 0.12 g the six lateral base tracks have 5 samples in that cadence (s_loop 2, hill_highway 2, highway_65 1; the other three none).
+- **Pool lateral numbers at 0.12 g, experiments excluded (256 recordings):** where a track is sampled in more than one pattern the medians do
+  not separate — at-car RMSE within 0.007 m on every base track (hill_highway 0.025–0.032, the widest), Control 100.0 and 0 growing stretches in
+  every cell. The one visible difference is s_loop in the night cadence: steer σ 0.031 against 0.026, envelope 21.2 mm against 19.0 / 18.7, on
+  n = 2. The table is in `tasks.md`.
+- **The 11-07 weave reproduces on the loop it was found on** (H2 at 0.83: steer σ 0.0429 against 0.0126 / 0.0099 awake-mixed, 0.0035 asleep);
+  after the 11-10 LMPC re-base every H2 run reads 0.0017–0.0026 whatever its pattern.
+- **Night 3 (2026-11-24), the first on the ride-height default:** nightly `PASS (5705 tests)`, 0 REAL_BREAKs, timing tests alone (4 passed +
+  1 xpass); sweep `gate=PASS 6/6`; ACC `gate=PASS`, 13 PASS / 8 WARN of 21 = the heartbeat = the tiles; all three `run end exit=0`, each
+  followed by the mailer's sent line. Five fresh ACC recordings (H2, H9, H10, G2, L3d): arm 1, spawn impulse 0.0 N·s, lint 0 FAIL, G2's
+  standstill rollback 0.00 m. The lateral sweep's six rows are the 11-23 goldens — delta 0.0 by construction, no lateral night sample.
+
+### Mechanism
+
+- **None established** for the night cluster (the change falls between the 11-03 and 11-08 nightlies; a daytime asleep run on the same player
+  is not in it; 11-22, with a session at the machine, has 7 night recordings and none in it), for what puts an awake run at 0.45, 0.70 or
+  0.83, or for the s_loop difference.
+- **Established, by reproduction:** the ACC mail's Next-steps list puts "H8:" on all four actions because the renderer's first card swallows
+  the indented sibling blocks (`tools/nightly/report_render.py`); five of the night's eight WARNs are a lint key added on 11-23 that older
+  recordings cannot carry.
+
+- **Not tested:** no Unity run was made. A regular awake loop (≥ 0.80) at 0.12 g on any track — so whether the 11-07 effect survives the
+  11-10 re-base is neither confirmed nor refuted; the night cadence on hairpin_15, sweeping_highway and mixed_radius; a display state that
+  changes mid-run; the PhilViz front end showing the line; the REAL_BREAK-at-normal-priority path (no REAL_BREAK in three nights); the
+  guards' failure path live; the inbox itself (the mail was read from the job logs and a local re-render).
+- **Filed open, not fixed:** T-CADENCE-NIGHTLY-THIRD-CLUSTER, T-SWEEP-LATERAL-NO-NIGHTLY-SAMPLE, T-LINT-SNAPSHOT-ARM-KEY-EPOCH,
+  T-NIGHTLY-ACC-MAIL-NEXT-STEPS. Standing from the night: H8 WARN (Tracking 87.7, `/diagnose highway_h8_curve_catchup`), H11 first in line
+  for a re-seed (three nights at the cap of 5). Disk: the pool is 189 GB (`du -sh`), 17 GiB free, volume 97 % used.
+- **Doc fixes in this commit:** `/sweep`'s expected `lateral_accel_budget_g` read 0.08 (it has been 0.12 since 11-19); the sweep PROMPT now
+  has the agent quote analyze's `Cadence:` line instead of naming a regime from the median dt (the 11-24 report called the goldens "regular").
+- **For the user:** the wording of CLAUDE.md's cadence bullet (2 bytes of budget — a replacement); whether the nightly spends a run per night
+  on a lateral base track regardless of daytime runs.
+- **Next (O0):** fix the mail's Next-steps parser with the reproducer in hand; then one night-cadence run per lateral base track.
 
 ## 2026-11-23 14:12 — O3 clause 3 at O1's n: every preregistered criterion met — 24 of 24 from the first metre, 6 of 6 on a file with no lead-in (not pushed)
 

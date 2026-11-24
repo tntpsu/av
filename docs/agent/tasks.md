@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-23 14:18 (T-NIGHTLY-ACC-SUMMARY-HANDCOUNT DONE: the mailer logs one line when a mail is sent; the count half was `b2903ea`). Previous: 2026-11-23 14:12 (T-O3-CORRIDOR-FIRST-METRE RESULT: every preregistered criterion met — stage A 24 of 24 (16 new + 8 carried, the four I-79 sections from their own first metre, both regimes), stage N 6 of 6 (km37 with no lead-in in the file); lint 0 WARN / 0 FAIL on all 22 new runs; four observations filed OPEN from the report-only read: T-LINT-MAP-ODOMETER-KSTEP-GRID, T-LONG-LAUNCH-OVERSHOOT, T-SCORE-CORRIDOR-CURVE-LABELS, T-CADENCE-PATTERN-NOT-RECORDED)
+**Last updated:** 2026-11-24 06:03 (T-CADENCE-PATTERN-NOT-RECORDED: the tool is in, `b23def7` — the pattern is printed beside the median dt and the pool is read against it; night 3 read; filed open: T-CADENCE-NIGHTLY-THIRD-CLUSTER, T-SWEEP-LATERAL-NO-NIGHTLY-SAMPLE, T-LINT-SNAPSHOT-ARM-KEY-EPOCH, T-NIGHTLY-ACC-MAIL-NEXT-STEPS). Previous: 2026-11-23 14:18 (T-NIGHTLY-ACC-SUMMARY-HANDCOUNT DONE: the mailer logs one line when a mail is sent; the count half was `b2903ea`).
 
 ---
 
@@ -1156,7 +1156,7 @@ Trajectory on those runs is ≥ 99.75 and the at-car RMSE ≤ 5.0 mm. Named in r
   field, frame and window each reads, and whether a Pure-Pursuit lookahead quantity says anything on frames the LMPC owns.
 - A label on a run with no deduction is either report noise to retire or a real awake-only entry difference to measure. Nothing is tuned on it.
 
-### T-CADENCE-PATTERN-NOT-RECORDED — OPEN 2026-11-23 (measurement; tooling; every lateral gate): "awake" is certified on a median that cannot tell a regular 50 ms loop from a mixed one
+### T-CADENCE-PATTERN-NOT-RECORDED — TOOL DONE 2026-11-24, `b23def7`; the 11-07 effect is untested on today's loop (measurement; tooling; every lateral gate): "awake" is certified on a median that cannot tell a regular 50 ms loop from a mixed one
 
 The cadence rule (2026-11-07) describes display-AWAKE as a regular 50 ms loop and says to record the regular-50 ms fraction with the snapshot
 keys. Nothing records it and no tool reports it; every gate since — T-O3-CORRIDOR-FIRST-METRE's B4 included — reads "awake" as a median dt of
@@ -1175,6 +1175,54 @@ every November day that has one; ≥ 0.8 on 2 recordings of the pool (11-07 14:4
   then the pool's lateral Control / oscillation numbers against it.
 - Not a finding against any gate that passed: each gated the median it preregistered.
 
+**TOOL DONE 2026-11-24 (`b23def7`).** `tools/cadence_pattern.py` is the one definition, on the scorer's clock. `scoring_frames` carries it, so the
+lint header (`cadence:`), the analyze header (`Cadence:` and the CLOCK AUDIT line), PhilViz's scoring-frames labels and every new ledger row print
+the same line. `--pool` reads the pool's lateral numbers against it (1,631 files in ≈ 28 s; `--rows` replays a saved scan, `--hist` prints one
+recording's interval histogram). No scorer file is touched (scorer hash `8435468fc7` before and after).
+
+*Measurement* (the pool on 2026-11-24: 1,624 readable recordings, 2026-04-17 → 11-24, 753 of them EXPERIMENT):
+
+- The fraction IS the share of control frames that consumed exactly three render frames (the two agree within 0.01 on every recording with a
+  frame counter). 50 ms is 3 × 16.7 ms: the loop takes 2, 3 or 4 render frames per control frame, and the fraction says how often it takes 3.
+- The render rate separates the display states, with empty bands between the clusters (54.96–56.58 Hz and 58.51–58.69 Hz):
+
+  | Render rate | n | Where | Median dt | Mean dt | Regular-50 ms fraction |
+  |---|---|---|---|---|---|
+  | 58.69–60.00 Hz, vsync-locked | 785 | display awake | 50.0 ms | 46.6 ms | 0.25–0.83 where the label also reads awake; lumps at 0.35–0.50 and 0.65–0.75; ≥ 0.80 on 2 |
+  | 56.58–58.51 Hz, free-running | 767 | display asleep, any hour | 35.4 ms | 47.5 ms | 0.00–0.21 |
+  | 54.03–54.96 Hz, free-running | 72 | unattended nights, 03:00–04:59, since 2026-11-08 | 40.5 ms | 52.2 ms | 0.00–0.01 |
+
+- The label (read from the intervals) and the render state disagree on 6 of 1,624, and on 0 of the 256 at 0.12 g with experiments excluded;
+  the line says so when they do. The hand counts above differ from the tool in the second decimal (11-18 11:11 reads 0.80, not 0.81).
+- So "awake" is the mixed pattern on 783 of 785 vsync-locked recordings, and the nightlies are a THIRD cadence (→ T-CADENCE-NIGHTLY-THIRD-CLUSTER).
+- Pool lateral numbers at 0.12 g, experiments excluded (256 recordings; medians per cell — at-car RMSE m / oscillation envelope mm / steer σ in
+  the stationary stretches; `[min–max]` is the fraction; Control is 100.0 and `growing` 0 in every cell that has a ledger row):
+
+  | Track | nightly cluster (< 56 Hz) | asleep, daytime (≥ 56 Hz) | awake-mixed |
+  |---|---|---|---|
+  | hairpin_15 | no sample | n 5: 0.061 / 0.0 / 0.0000 | n 7 [0.37–0.69]: 0.060 / 0.0 / 0.0000 |
+  | highway_65 | n 1: 0.003 / 0.1 / 0.0005 | n 7: 0.003 / 0.2 / 0.0005 | n 9 [0.32–0.68]: 0.003 / 0.2 / 0.0004 |
+  | hill_highway | n 2: 0.027 / 2.2 / 0.0107 | n 7: 0.025 / 2.7 / 0.0105 | n 20 [0.32–0.71]: 0.032 / 3.0 / 0.0105 |
+  | mixed_radius | no sample | n 6: 0.026 / 2.7 / 0.0078 | n 7 [0.33–0.69]: 0.028 / 3.2 / 0.0075 |
+  | s_loop | n 2: 0.043 / 21.2 / 0.0311 | n 2: 0.042 / 19.0 / 0.0258 | n 4 [0.38–0.41]: 0.043 / 18.7 / 0.0262 |
+  | sweeping_highway | no sample | n 6: 0.006 / 1.4 / 0.0046 | n 7 [0.35–0.41]: 0.006 / 1.1 / 0.0041 |
+
+  Inside awake, the runs below and above a fraction of 0.60 read the same medians where a track has two of each (hairpin_15 0.060 / 0.060 m,
+  highway_65 0.004 / 0.003, mixed_radius 0.027 / 0.028, hill_highway 0.032 / 0.040 with steer σ 0.0105 / 0.0101). Of 27 rank correlations
+  with the fraction inside awake, two stand out: `i79_nb_km53_climb` envelope ρ +0.67 (n 23, on an envelope of ≈ 0.5 mm) and `hill_highway`
+  RMSE ρ +0.43 (p 0.06, n 20).
+- The tool reproduces the 11-07 effect on the loop it was found on: `recording_20261107_144348` (H2, 0.83) reads steer σ 0.0429 and a
+  38.7 mm envelope against 0.0126 / 0.0099 for the same epoch's awake-mixed runs (0.44–0.45) and 0.0035 asleep. After the 11-10 LMPC re-base every
+  H2 run reads steer σ 0.0017–0.0026 whatever its pattern. (Quote steer σ and the envelope for that run, not "Control 94.8": today's scorer
+  reads it Control 100.0.)
+
+*Mechanism:* none established — not for what puts an awake run at 0.45 or 0.70 or 0.83, nor for the two lumps.
+
+*Not sampled, so not answered:* a regular awake loop (≥ 0.80) at 0.12 g without an experiment overlay, on any track — the one ≥ 0.80 run on
+today's LMPC is the L3c experiment of 11-18, which reads like its 0.39–0.52 peers. Whether the 11-07 weave survives the 11-10 re-base at a high
+fraction is neither confirmed nor refuted. Not tested: a recording whose display state changes mid-run (one label for the whole run); the
+PhilViz front end does not display the line (its API carries it).
+
 ### T-NIGHTLY-ACC-SUMMARY-HANDCOUNT — DONE 2026-11-23 14:18, `b2903ea` + the mailer's sent line (nightly; O0; found reading night 2): the acc-sweep agent's own summary line is counted by hand
 
 The 11-23 heartbeat holds 19 `verdict=PASS` and 2 `verdict=WARN` (H8, L3c) for 21 scenarios; the agent's "informational" last line in
@@ -1191,6 +1239,10 @@ after a send — `notify.py: sent "<subject>" (html report | plain text)` — wh
 an address (`tests/test_nightly_report_render.py::TestStaleReport::test_a_sent_mail_leaves_one_line_in_the_job_log`, which fails with the line
 removed). Not tested: a live mail — the first is the 2026-11-24 02:00 nightly; read its four job logs for the line.
 
+**Live mail read 2026-11-24:** the sent line is in all three job logs that ran (nightly, sweep, acc-sweep; process-health is a Sunday job), each
+after `run end exit=0`. The ACC subject, the heartbeat and the renderer's tiles agree: 13 PASS / 0 FAIL / 8 WARN of 21 (tiles re-rendered
+locally with `notify.py --preview`; the inbox was not opened). The same mail's Next-steps list is wrong → T-NIGHTLY-ACC-MAIL-NEXT-STEPS.
+
 ### T-PICKER-CLI-ARM — OPEN 2026-11-23 (tooling; O0): a per-launch CLI arm is invisible to every freshest-per-track picker
 
 `--spawn-at-ride-height` is a launcher argument, not a `config/exp_*.yaml` overlay, so a run with the non-default arm is not an EXPERIMENT
@@ -1199,6 +1251,79 @@ recording: in `data/recordings/` it becomes its track's freshest sample. The pro
 
 - Fix: the launcher stamps a non-default player arm into the provenance the EXPERIMENT rule reads (`lint` header `EXPERIMENT=…`), with a test
   that replays the picker over a pool holding one such run.
+
+### T-CADENCE-NIGHTLY-THIRD-CLUSTER — OPEN 2026-11-24 (measurement; O0 + every lateral gate): the nightlies run a third, slower cadence that no rule names and the lateral base tracks have barely sampled
+
+Found with `tools/cadence_pattern.py --pool` (T-CADENCE-PATTERN-NOT-RECORDED has the cluster table). 72 of the pool's 1,624 recordings render at
+54.03–54.96 Hz. Every one was written between 03:00 and 04:59, the first on 2026-11-08 04:05, on 14 nights. The other 767 free-running (display
+asleep) recordings render at 56.58–58.51 Hz. The loop in the cluster is slower, not only differently phased: mean dt 52.2 ms against 47.5 (asleep,
+daytime) and 46.6 (awake); median 40.5 ms against 35.4. CLAUDE.md's cadence bullet reads "display ASLEEP (every nightly) = alternating 36 / 70 ms
+at the same mean rate" and the sweep PROMPT says the same; neither describes the nightlies since 11-08.
+
+- **Since 11-08 it is the unattended night, not the hour alone.** Of the 15 nights with a 02:00–05:59 recording, 13 are wholly in the cluster;
+  11-22 (a session was working at the machine) has 7 night recordings and none in it (6 at 56–58.6 Hz, 1 awake); 11-16 has 7 in and 3 out. Before
+  11-08 the pool holds four night recordings (09-08, 09-23, 10-05, 11-03), all at 56–58.6 Hz.
+- **What it has sampled at 0.12 g (experiments excluded):** ACC and L scenarios mostly — the five re-seeds of 2026-11-24 all sit in it (mean dt
+  51.1–52.5 ms, render 54.1–54.9 Hz). On the six lateral base tracks: s_loop 2, hill_highway 2, highway_65 1, hairpin_15 0,
+  sweeping_highway 0, mixed_radius 0. "Certified in BOTH cadence regimes" has meant asleep-by-day and awake-mixed; no lateral gate has run in
+  the cadence the nightly sweep's fresh runs use.
+- **What the few samples read:** highway_65 and hill_highway inside their daytime ranges. s_loop: steer σ 0.0311 against 0.0258 (asleep by
+  day) and 0.0262 (awake-mixed), envelope 21.2 mm against 19.0 / 18.7 — n = 2 against 2 and 4, Control 100.0 on all, 0 growing stretches.
+  Suggestive at most.
+- **Mechanism: not identified.** The change falls between the 11-03 and 11-08 nightlies (one pool recording each side); the 11-04 brake
+  player rebuild is inside that window and so is anything else that changed on the machine. A daytime asleep run on the same player is NOT in
+  the cluster, so the player alone does not produce it. Not checked: whether a daytime run can be put in the cluster on purpose.
+  `tools/analyze/cadence_breakdown.py` is the per-stage tool for it.
+- **File, do not fix.** First step (measurement; needs Unity in that condition): one run per lateral base track in the cluster, read with
+  `--pool`. The wording of CLAUDE.md's cadence bullet — three render clusters; awake = mixed on 783 of 785 — is the user's call (the file has
+  2 bytes of budget: a replacement, not an addition).
+
+### T-SWEEP-LATERAL-NO-NIGHTLY-SAMPLE — OPEN 2026-11-24 (process; O0 / O1): a lateral pool kept fresh by daytime runs is never sampled by the nightly
+
+The 2026-11-24 lateral sweep scored the six goldens against themselves: `step2.5_skipped no_track_qualifies_all_fresh_within_17h`, six rows of
+delta 0.0 by construction, `gate=PASS passed=6/6`. Step 2.5 is working as written — a snapshot and player that match HEAD are a sample of HEAD,
+and rolling coverage needs a recording older than 3 days. But the freshest sample of every base track is then a daytime, display-awake run by a
+person, so the mailed PASS says nothing about the night's stack, and the lateral tracks stay unsampled in the nightly cadence
+(T-CADENCE-NIGHTLY-THIRD-CLUSTER) and, from the nightly, on the ride-height default (promoted 11-23 on daytime runs).
+
+- The report said so in its own words (delta 0.0 by construction), but it also called the goldens "display AWAKE, regular cadence": they are
+  awake-MIXED, fraction 0.38–0.63. The sweep PROMPT now tells the agent to quote analyze's `Cadence:` line instead of naming a regime from
+  the median dt.
+- Candidate (not built — a change to what the nightly spends Unity time on is the user's call): rolling coverage counts only
+  nightly-produced recordings, so every base track gets a night sample at least every ~6 nights at 1 run per night, whatever was run by day.
+
+### T-LINT-SNAPSHOT-ARM-KEY-EPOCH — OPEN 2026-11-24 (tooling; O0): every new arm key turns each stale recording's lint to WARN until it is re-seeded
+
+`check_snapshot_arm_keys` (`tools/debug_visualizer/backend/invariant_lint.py`) WARNs when a recording's runtime snapshot lacks any key in
+`ARM_KEYS`. Adding `trajectory.map_odometer_seed_source` on 11-23 (`5c4b583`) therefore put a WARN on every recording made before it, and
+`lane_change_scenario_gate.py` folds lint WARNs into its verdict: on 2026-11-24 five L scenarios (L2, L3, L3b, L4, L5) read WARN on it alone,
+with every numeric gate PASS, and L3c carries it beside its standing WARN. L3d's fresh run that night reads clean on the key, which confirms it
+is staleness only. The ACC gate still PASSes (a WARN does not fail it), but 5 of the night's 8 WARNs carry no information, and the three that do
+— H8, and L3c / L3d's standing `signal_integrity_rate_limit_source` — sit among them.
+
+- The check cannot tell "the key did not exist when this was recorded" from "the key exists and the writer dropped it" — the case it was
+  written for (`feedback_recorder_six_location_resize_list`).
+- Candidate fix (not built): each registered key carries the date it was introduced; a recording older than that reads INFO ("predates the
+  key"), a newer one without it stays WARN. Test: replay the rule over a pool holding one recording each side of a key's date.
+- Until then the WARNs clear as the ACC sweep re-seeds (cap 5 per night; H11 is first in line, three nights at cap).
+
+### T-NIGHTLY-ACC-MAIL-NEXT-STEPS — OPEN 2026-11-24 (nightly; O0; found reading night 3): the ACC mail's Next-steps list puts "H8:" on every action
+
+Reproducer: `rr.parse_acc_sweep(Path("data/reports/acc_sweep_report.txt").read_text(), "2026-11-24")` (`tools/nightly/report_render.py`, the
+2026-11-24 report as committed in `075845b`) returns four `next_steps`, all prefixed `H8:` — the `/diagnose` action that IS H8's, then "clears
+automatically on next re-seed; no diagnosis needed." (written for L2–L5), "none sweep-actionable; human diagnosis optional, low priority
+(lint-only)." (L3c's) and "re-seed via `/e2e tracks/scenarios/<name>.yml` next — H11 ranks first …" (the stale set's). It also returns a card
+for "H11 — 3.01d) and A1/H3/…", which is a line of prose. The subject, the tiles and the table are right; a reader of the list is told to
+diagnose H8 four times and is not told that H11 is next.
+
+- Cause, in the card loop: (a) a card runs on while lines are indented or blank, and the report's whole `Warnings:` section is indented, so
+  the first card swallows its siblings and every `Action:` is appended under its id; (b) `head_re` opens a card on ONE id, so "L2, L3, L3b,
+  L4, L5 — …", "H11, A1, H3, … — …" and L3c's wrapped head do not open one; (c) a prose line that begins "H11 (3.01d) and …" matches `head_re`.
+- Fix (not built): end a card at the next head at the same indent; accept an id list in the head and attribute the action to the list;
+  require the head's separator directly after the id(s). Test in `tests/test_nightly_report_render.py` with this report as the fixture:
+  four actions, four different owners, no card whose id comes from prose.
+- Related, cosmetic: H11's `_done` line (04:23:05) is written after the gate line that already counts it — one `_done` per scenario holds,
+  the order does not.
 
 ### T-LONG-GRADE-HUNT — PROMOTED 2026-11-20 23:17 (round 3: gravity once at gain 1.0 + the standstill hold; kill config/exp_ab_grade_legacy.yaml)
 
