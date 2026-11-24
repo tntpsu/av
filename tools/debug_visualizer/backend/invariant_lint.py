@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 import threading
 from collections import OrderedDict
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
@@ -98,54 +99,60 @@ STEER_GAIN_BIN_SPREAD = 1.5          # max/min of per-bin |ratio| (the 2026-10-1
 MIN_FRAMES = 30
 
 # Experiment-arm keys the scorer / A/B scorers assert from the snapshot (feedback_uncommitted_config_in_recording_snapshot).
-ARM_KEYS = (
-    "perception.lookahead_row_source",
-    "trajectory.map_odometer_teleport_bound",
-    "trajectory.map_odometer_seed_source",              # 2026-11-23: where the map odometer starts (track_yaml | gt_station_first_frame)
-    "trajectory.speed_owner_mode",
-    "trajectory.lateral_accel_budget_g",
-    "trajectory.mpc.mpc_curvature_sign",
-    "trajectory.mpc.mpc_interframe_curvature_source",
-    "trajectory.mpc.mpc_plant_gain_model",
-    "trajectory.mpc.mpc_actuator_speed_gate_mps",       # 2026-11-09: 0 = one actuator-augmented solver; 9.0 = legacy two-solver dispatch
-    "trajectory.mpc.mpc_e_lat_reference_mode",          # 2026-11-10: at_car_gt_legacy = ONE reference for both LMPC writers; lookahead_gt_legacy = legacy camera writer
-    "trajectory.mpc.mpc_lookahead_cost_enabled",        # 2026-11-10: the heading preview as an explicit cost term (both writers)
-    "trajectory.mpc.mpc_lookahead_cost_distance_source",# 2026-11-10: gt_lookahead (6.0 m, one Ld) | planner (legacy)
-    "control.interframe_extrapolation.enabled",         # 2026-11-10: the inter-frame writer (diagnostic arm C3 = off)
-    "trajectory.mpc.mpc_output_units",                   # 2026-11-10: speed_map = QP command sent as-is; normalized_legacy = × max_steering 0.7
-    "trajectory.mpc.mpc_plant_leff_m",                   # 2026-11-10: the model's steer-to-yaw wheelbase (3.6 measured; with mpc_plant_gain_model measured_leff)
-    "trajectory.mpc.mpc_actuator_gain_ratio",            # 2026-11-10: 1.0 = plant DC gain; 0.78 = the legacy shadow of the 0.7 interface
-    "trajectory.mpc.mpc_ff_decomposition_actuator_consistent",   # 2026-11-10: actuator row carries α·g·δ_ff (false = legacy double count)
-    "trajectory.mpc.mpc_actuator_state_source",          # 2026-11-10: command = actuator model on the controller's own command for both writers; measured = legacy stale wheel
-    "trajectory.mpc.mpc_heading_error_source",           # 2026-11-10 evening: body_minus_slow_slip = body heading − LP(sideslip) for both writers; course = velocity direction (UNSTABLE, negative result); body = legacy
-    "trajectory.mpc.mpc_heading_slip_filter_tau_s",      # 2026-11-10 evening: τ of the slip-bias filter (3.0 s)
-    "trajectory.mpc.mpc_heading_slip_steady_model",      # 2026-11-11 PM: kappa_scheduled = β_ss(κ, v) subtracted at once, LP on the deviation; none = legacy LP of the whole slip
-    "trajectory.lane_reference_source",                  # 2026-11-11: lane_model = the orchestrator's LaneModel owns the at-car reference (T-CAP-MULTILANE-HIGHWAY Phase 2); unity_selected = legacy
-    "behavior.lane_change.enabled",                      # 2026-11-12: the lane-change behaviour (MOBIL on the production IDM, Phase 3); false = kill-switch
-    "trajectory.mpc.mpc_solver_accept_inaccurate",      # 2026-11-12: true = OSQP 'solved inaccurate' is a solution; false = legacy (counted as a failure → PP fallback)
-    "trajectory.mpc.mpc_heading_slip_curvature_source",  # 2026-11-13: reference = β_ss scheduled on road κ + the lane-change path's κ; road_gt = legacy (the road alone)
-    "trajectory.mpc.mpc_heading_slip_steady_a_m",         # 2026-11-13: the identified sideslip constants (β_ss = κ·(a − b·v²); 1.714 / 0.02239 in β/κ space, 1.647 / 0.02034 = the 11-11 pair)
-    "trajectory.mpc.mpc_heading_slip_steady_b_s2",
-    "trajectory.mpc.mpc_heading_lead_filter_tau_s",       # 2026-11-13 PM: course_yaw_lead — the gyro low-pass on ψ̇ (0.10 s)
-    "trajectory.mpc.mpc_heading_lead_reference",          # 2026-11-13 evening (stage 1c): path_extrapolated = the lead's reference rate is v·κ̄ over the next v·T; at_car = the 1b form (fought the pre-steer)
-    "trajectory.map_odometer_lane_offset_correction",     # 2026-11-13 evening: true = the map station is the CENTRELINE's (ds/(1 + κ·e)); false = the car's path length (legacy, 2–6 m off on arc tracks)
-    "behavior.lane_change.traffic_source",                 # 2026-11-14 (Phase 4): gt_lane_table = Unity's per-lane traffic table (followers visible); radar_candidate = the Phase-3 single candidate
-    "behavior.lane_change.keep_right_bias_mps2",           # 2026-11-14 (Phase 4): Treiber's asymmetric MOBIL bias (0.5; 0 = symmetric)
-    "behavior.lane_change.target_lane_command_writers",    # 2026-11-18 (T-LANE-CHANGE-COMMIT-TRANSPORT): all = both steering writers' commands carry the target lane; camera_only = the legacy transport (the inter-frame command erased it)
-    "behavior.lane_change.abort_path_sizing",              # 2026-11-14 (T-LANE-CHANGE-ABORT-PATH-SIZING): two_phase = arrest then return; budget = one quintic within the budget; full_change = legacy 80 m return
-    "behavior.lane_change.abort_lateral_accel_budget_mps2",   # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): the evasive ARREST budget (1.5 = the scored comfort limit; 0 = comfort-budget arrest)
-    "behavior.lane_change.abort_decision",                 # 2026-11-14: reachable_set (body clearance ≥ 0 AND progress ceiling) | progress (legacy)
-    "behavior.lane_change.abort_tracking_margin_m",        # 2026-11-14: identified car overshoot beyond the planned arrest turnaround (0.15)
-    "trajectory.perception_confidence_speed_scaling",      # 2026-11-15: the perception-confidence speed derate (reference_aware | always)
-    "control.regime.stanley_tight_curve_routing",
-    "control.regime.transition_blend_partner",
-    "control.regime.regime_preview_mode",              # 2026-11-11 PM: handoff_horizon = max map κ within v·t_handoff; curve_entry_preview = legacy (the next curve's κ however far away)         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)
-    "control.longitudinal.accel_tracking_measured_accel_source",
-    "control.longitudinal.measured_jerk_cap_enabled",
-    "control.longitudinal.speed_loop_mode",
-    "trajectory.velocity_profiler.posted_limit_ceiling",
-    EXPERIMENT_ARM_KEY,
-)
+# Value = the UTC instant the SWITCH came to exist (the first commit with it in consumer code or the base config, or the first
+# recording that carried the key, whichever is earlier) — NOT when the snapshot began to carry it. A recording made before it
+# predates the key; one made at or after it without the key keeps its WARN. Too early leaves a WARN standing, too late hides a
+# gap: when unsure, go early. New key: `date -u +%Y-%m-%dT%H:%M:%SZ` in the commit that adds the switch (SCRIPT_RUNBOOK, lint entry).
+UTC_FMT = "%Y-%m-%dT%H:%M:%SZ"                # recording_provenance.recorded_at_utc; fixed width, so instants compare as strings
+ARM_KEY_SINCE_UTC = {
+    "perception.lookahead_row_source": "2026-11-21T18:20:10Z",
+    "trajectory.map_odometer_teleport_bound": "2026-11-21T20:32:42Z",
+    "trajectory.map_odometer_seed_source": "2026-11-23T14:01:18Z",              # 2026-11-23: where the map odometer starts (track_yaml | gt_station_first_frame)
+    "trajectory.speed_owner_mode": "2026-10-18T21:16:59Z",
+    "trajectory.lateral_accel_budget_g": "2026-10-11T13:55:58Z",
+    "trajectory.mpc.mpc_curvature_sign": "2026-10-11T18:01:40Z",
+    "trajectory.mpc.mpc_interframe_curvature_source": "2026-10-17T05:23:14Z",
+    "trajectory.mpc.mpc_plant_gain_model": "2026-11-03T09:09:34Z",
+    "trajectory.mpc.mpc_actuator_speed_gate_mps": "2026-10-12T23:41:25Z",       # 2026-11-09: 0 = one actuator-augmented solver; 9.0 = legacy two-solver dispatch
+    "trajectory.mpc.mpc_e_lat_reference_mode": "2026-04-19T17:54:23Z",          # 2026-11-10: at_car_gt_legacy = ONE reference for both LMPC writers; lookahead_gt_legacy = legacy camera writer
+    "trajectory.mpc.mpc_lookahead_cost_enabled": "2026-04-17T04:05:58Z",        # 2026-11-10: the heading preview as an explicit cost term (both writers)
+    "trajectory.mpc.mpc_lookahead_cost_distance_source": "2026-11-10T14:58:10Z",# 2026-11-10: gt_lookahead (6.0 m, one Ld) | planner (legacy)
+    "control.interframe_extrapolation.enabled": "2026-04-01T20:03:11Z",         # 2026-11-10: the inter-frame writer (diagnostic arm C3 = off)
+    "trajectory.mpc.mpc_output_units": "2026-11-11T01:42:33Z",                   # 2026-11-10: speed_map = QP command sent as-is; normalized_legacy = × max_steering 0.7
+    "trajectory.mpc.mpc_plant_leff_m": "2026-11-11T01:42:33Z",                   # 2026-11-10: the model's steer-to-yaw wheelbase (3.6 measured; with mpc_plant_gain_model measured_leff)
+    "trajectory.mpc.mpc_actuator_gain_ratio": "2026-10-11T16:59:46Z",            # 2026-11-10: 1.0 = plant DC gain; 0.78 = the legacy shadow of the 0.7 interface
+    "trajectory.mpc.mpc_ff_decomposition_actuator_consistent": "2026-11-11T01:42:33Z",   # 2026-11-10: actuator row carries α·g·δ_ff (false = legacy double count)
+    "trajectory.mpc.mpc_actuator_state_source": "2026-11-11T01:42:33Z",          # 2026-11-10: command = actuator model on the controller's own command for both writers; measured = legacy stale wheel
+    "trajectory.mpc.mpc_heading_error_source": "2026-11-11T03:46:52Z",           # 2026-11-10 evening: body_minus_slow_slip = body heading − LP(sideslip) for both writers; course = velocity direction (UNSTABLE, negative result); body = legacy
+    "trajectory.mpc.mpc_heading_slip_filter_tau_s": "2026-11-11T03:56:48Z",      # 2026-11-10 evening: τ of the slip-bias filter (3.0 s)
+    "trajectory.mpc.mpc_heading_slip_steady_model": "2026-11-12T05:06:19Z",      # 2026-11-11 PM: kappa_scheduled = β_ss(κ, v) subtracted at once, LP on the deviation; none = legacy LP of the whole slip
+    "trajectory.lane_reference_source": "2026-11-11T06:01:25Z",                  # 2026-11-11: lane_model = the orchestrator's LaneModel owns the at-car reference (T-CAP-MULTILANE-HIGHWAY Phase 2); unity_selected = legacy
+    "behavior.lane_change.enabled": "2026-11-12T23:20:02Z",                      # 2026-11-12: the lane-change behaviour (MOBIL on the production IDM, Phase 3); false = kill-switch
+    "trajectory.mpc.mpc_solver_accept_inaccurate": "2026-11-12T23:20:02Z",      # 2026-11-12: true = OSQP 'solved inaccurate' is a solution; false = legacy (counted as a failure → PP fallback)
+    "trajectory.mpc.mpc_heading_slip_curvature_source": "2026-11-13T11:20:38Z",  # 2026-11-13: reference = β_ss scheduled on road κ + the lane-change path's κ; road_gt = legacy (the road alone)
+    "trajectory.mpc.mpc_heading_slip_steady_a_m": "2026-11-12T05:06:19Z",         # 2026-11-13: the identified sideslip constants (β_ss = κ·(a − b·v²); 1.714 / 0.02239 in β/κ space, 1.647 / 0.02034 = the 11-11 pair)
+    "trajectory.mpc.mpc_heading_slip_steady_b_s2": "2026-11-12T05:06:19Z",
+    "trajectory.mpc.mpc_heading_lead_filter_tau_s": "2026-11-13T19:01:29Z",       # 2026-11-13 PM: course_yaw_lead — the gyro low-pass on ψ̇ (0.10 s)
+    "trajectory.mpc.mpc_heading_lead_reference": "2026-11-13T23:13:55Z",          # 2026-11-13 evening (stage 1c): path_extrapolated = the lead's reference rate is v·κ̄ over the next v·T; at_car = the 1b form (fought the pre-steer)
+    "trajectory.map_odometer_lane_offset_correction": "2026-11-14T01:08:03Z",     # 2026-11-13 evening: true = the map station is the CENTRELINE's (ds/(1 + κ·e)); false = the car's path length (legacy, 2–6 m off on arc tracks)
+    "behavior.lane_change.traffic_source": "2026-11-14T16:19:44Z",                 # 2026-11-14 (Phase 4): gt_lane_table = Unity's per-lane traffic table (followers visible); radar_candidate = the Phase-3 single candidate
+    "behavior.lane_change.keep_right_bias_mps2": "2026-11-14T16:19:44Z",           # 2026-11-14 (Phase 4): Treiber's asymmetric MOBIL bias (0.5; 0 = symmetric)
+    "behavior.lane_change.target_lane_command_writers": "2026-11-18T22:38:51Z",    # 2026-11-18 (T-LANE-CHANGE-COMMIT-TRANSPORT): all = both steering writers' commands carry the target lane; camera_only = the legacy transport (the inter-frame command erased it)
+    "behavior.lane_change.abort_path_sizing": "2026-11-14T17:55:35Z",              # 2026-11-14 (T-LANE-CHANGE-ABORT-PATH-SIZING): two_phase = arrest then return; budget = one quintic within the budget; full_change = legacy 80 m return
+    "behavior.lane_change.abort_lateral_accel_budget_mps2": "2026-11-14T23:32:39Z",   # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): the evasive ARREST budget (1.5 = the scored comfort limit; 0 = comfort-budget arrest)
+    "behavior.lane_change.abort_decision": "2026-11-14T23:32:39Z",                 # 2026-11-14: reachable_set (body clearance ≥ 0 AND progress ceiling) | progress (legacy)
+    "behavior.lane_change.abort_tracking_margin_m": "2026-11-14T23:52:38Z",        # 2026-11-14: identified car overshoot beyond the planned arrest turnaround (0.15)
+    "trajectory.perception_confidence_speed_scaling": "2026-11-15T23:40:00Z",      # 2026-11-15: the perception-confidence speed derate (reference_aware | always)
+    "control.regime.stanley_tight_curve_routing": "2026-10-16T08:30:10Z",
+    "control.regime.transition_blend_partner": "2026-11-11T22:46:21Z",
+    "control.regime.regime_preview_mode": "2026-11-12T00:42:56Z",              # 2026-11-11 PM: handoff_horizon = max map κ within v·t_handoff; curve_entry_preview = legacy (the next curve's κ however far away)         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)
+    "control.longitudinal.accel_tracking_measured_accel_source": "2026-11-05T05:11:21Z",
+    "control.longitudinal.measured_jerk_cap_enabled": "2026-11-05T05:11:21Z",
+    "control.longitudinal.speed_loop_mode": "2026-11-08T06:52:09Z",
+    "trajectory.velocity_profiler.posted_limit_ceiling": "2026-11-08T18:26:50Z",
+    EXPERIMENT_ARM_KEY: "2026-10-11T16:52:16Z",
+}
+ARM_KEYS = tuple(ARM_KEY_SINCE_UTC)
 
 # Fields that must vary on any drive; a constant one is a recorder zero-fill (feedback_recorder_six_location_resize_list).
 # (not GT curvature: it is exactly 0 for a whole run on the straight ACC highway scenarios)
@@ -185,6 +192,15 @@ def _track_id(f: h5py.File) -> Optional[str]:
     try:
         meta = json.loads(f.attrs["metadata"]) if "metadata" in f.attrs else {}
         return (meta.get("recording_provenance") or {}).get("track_id")
+    except Exception:
+        return None
+
+
+def _recorded_at_utc(f: h5py.File) -> Optional[str]:
+    try:
+        meta = json.loads(f.attrs["metadata"]) if "metadata" in f.attrs else {}
+        at = (meta.get("recording_provenance") or {})["recorded_at_utc"]
+        return datetime.strptime(at, UTC_FMT).strftime(UTC_FMT)       # canonical width: strptime also accepts unpadded fields
     except Exception:
         return None
 
@@ -954,7 +970,8 @@ def check_scenario_config_overlay(f: h5py.File) -> Dict[str, Any]:
 
 
 def check_snapshot_arm_keys(f: h5py.File) -> Dict[str, Any]:
-    """Every config key that defines an A/B arm must be in the runtime snapshot, or the arm cannot be asserted."""
+    """Every config key that defines an A/B arm must be in the runtime snapshot, or the arm cannot be asserted.
+    A key whose switch did not exist when the recording was made is `predates`, not missing (T-LINT-SNAPSHOT-ARM-KEY-EPOCH)."""
     fid, title, ref = "snapshot_arm_keys", "Runtime snapshot carries every experiment-arm key", "4e8b490 (2026-10-18); feedback_uncommitted_config_in_recording_snapshot"
     if SNAPSHOT not in f:
         return _skip(fid, title, [SNAPSHOT], ref)
@@ -963,18 +980,29 @@ def check_snapshot_arm_keys(f: h5py.File) -> Dict[str, Any]:
         cfg = json.loads(raw.decode() if isinstance(raw, bytes) else str(raw))
     except Exception as exc:
         return _finding(fid, title, "FAIL", f"snapshot unreadable: {exc!r}", fields=[SNAPSHOT], motivated_by=ref)
-    present, missing = {}, []
-    for key in ARM_KEYS:
+    recorded = _recorded_at_utc(f)              # None = unknown age: nothing can be excused as older than its key
+    present, missing, predates = {}, [], []
+    for key, since in ARM_KEY_SINCE_UTC.items():
         node: Any = cfg
         for part in key.split("."):
             node = node.get(part) if isinstance(node, dict) else None
-        if node is None:
-            missing.append(key)
-        else:
+        if node is not None:
             present[key] = node
+        elif recorded is not None and recorded < since:
+            predates.append(key)
+        else:
+            missing.append(key)
     sev = "PASS" if not missing else "WARN"
-    detail = "all arm keys present" if not missing else f"missing: {', '.join(missing)} — an A/B on these cannot assert its arm from the recording"
-    return _finding(fid, title, sev, detail, value={"present": present, "missing": missing}, threshold="all ARM_KEYS present",
+    if missing:
+        detail = f"missing: {', '.join(missing)} — an A/B on these cannot assert its arm from the recording"
+        detail += f"; {len(predates)} more introduced after this recording" if predates else ""
+    elif predates:
+        names = ", ".join(predates[:5]) + (f", … (+{len(predates) - 5})" if len(predates) > 5 else "")
+        detail = f"all {len(present)} arm keys that existed at {recorded} present; {len(predates)} introduced later: {names}"
+    else:
+        detail = "all arm keys present"
+    return _finding(fid, title, sev, detail, value={"present": present, "missing": missing, "predates": predates, "recorded_at_utc": recorded},
+                    threshold="every ARM_KEYS switch that existed when the recording was made is in the snapshot",
                     fields=[SNAPSHOT], motivated_by=ref)
 
 

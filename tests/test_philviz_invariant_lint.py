@@ -25,6 +25,7 @@ import json
 import os
 import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import h5py
@@ -39,26 +40,15 @@ from backend.triage_engine import PATTERNS, TriageEngine  # noqa: E402
 
 GOLDEN_MANIFEST_PATH = REPO_ROOT / "tests" / "fixtures" / "golden_recordings.json"
 STANLEY_ARM_KEY = "control.regime.stanley_tight_curve_routing"
-INNER_LOOP_ARM_KEYS = {"control.longitudinal.accel_tracking_measured_accel_source", "control.longitudinal.measured_jerk_cap_enabled"}
-ACTUATOR_GATE_ARM_KEY = "trajectory.mpc.mpc_actuator_speed_gate_mps"   # 2026-11-09: in every snapshot since 2026-10-12; goldens before that lack it
-LANE_CHANGE_ARM_KEY = "behavior.lane_change.enabled"                     # 2026-11-12: the behaviour layer's arm; older recordings lack it
-SOLVER_STATUS_ARM_KEY = "trajectory.mpc.mpc_solver_accept_inaccurate"    # 2026-11-12: OSQP inaccurate-solve classification; older recordings lack it
 LOOKAHEAD_ROW_ARM_KEY = "perception.lookahead_row_source"               # 2026-11-21: which row the lane lines were measured at; older recordings lack it
-ODOMETER_BOUND_ARM_KEY = "trajectory.map_odometer_teleport_bound"       # 2026-11-21: the map odometer's teleport bound; older recordings lack it
-ODOMETER_SEED_ARM_KEY = "trajectory.map_odometer_seed_source"           # 2026-11-23: where the map odometer starts; older recordings lack it
-TARGET_LANE_WRITERS_ARM_KEY = "behavior.lane_change.target_lane_command_writers"   # 2026-11-18: which steering writers' commands carry the target lane; older recordings lack it
-SLIP_CURVATURE_ARM_KEY = "trajectory.mpc.mpc_heading_slip_curvature_source"   # 2026-11-13: the κ the steady-sideslip model reads (road_gt | reference); older recordings lack it
-SLIP_CONSTANT_ARM_KEYS = {"trajectory.mpc.mpc_heading_slip_steady_a_m", "trajectory.mpc.mpc_heading_slip_steady_b_s2", "trajectory.mpc.mpc_heading_lead_filter_tau_s", "trajectory.mpc.mpc_heading_lead_source", "trajectory.mpc.mpc_heading_lead_reference"}   # 2026-11-13: the identified pair (absent before 2026-11-11 PM), the lead keys (PM) and the lead reference (evening, stage 1c)
-WRITER_REFERENCE_ARM_KEYS = {"trajectory.mpc.mpc_e_lat_reference_mode", "trajectory.mpc.mpc_lookahead_cost_enabled",
-                             "trajectory.mpc.mpc_lookahead_cost_distance_source", "control.interframe_extrapolation.enabled",
-                             "trajectory.mpc.mpc_output_units", "trajectory.mpc.mpc_plant_leff_m", "trajectory.mpc.mpc_actuator_gain_ratio",
-                             "trajectory.mpc.mpc_ff_decomposition_actuator_consistent", "trajectory.mpc.mpc_actuator_state_source",
-                             "trajectory.mpc.mpc_heading_error_source", "trajectory.mpc.mpc_heading_slip_filter_tau_s", "trajectory.mpc.mpc_heading_slip_steady_model",
-                             "trajectory.lane_reference_source", "control.regime.transition_blend_partner", "control.regime.regime_preview_mode",
-                             "trajectory.map_odometer_lane_offset_correction", "behavior.lane_change.traffic_source", "behavior.lane_change.keep_right_bias_mps2", "behavior.lane_change.target_lane_command_writers", "behavior.lane_change.abort_path_sizing", "behavior.lane_change.abort_lateral_accel_budget_mps2", "behavior.lane_change.abort_decision", "behavior.lane_change.abort_tracking_margin_m", "trajectory.perception_confidence_speed_scaling"}   # 2026-11-10/11 (T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–3); new keys that day — recordings before lack them
 SPEED_LOOP_ARM_KEY = "control.longitudinal.speed_loop_mode"     # T-LONG-ARC-SPEED-SHORTFALL, exists since 2026-11-07 evening
 POSTED_LIMIT_ARM_KEY = "trajectory.velocity_profiler.posted_limit_ceiling"   # T-LONG-POSTED-LIMIT-NOT-IN-TARGET, exists since 2026-11-08
 EXPERIMENT_ARM_KEY = il.EXPERIMENT_ARM_KEY                                   # T-LINT-INJECTION-ARM, exists since 2026-11-09
+# The six keys whose SNAPSHOT entry arrived after their switch (value = the first recording that carried the key, UTC). A recording
+# made in between ran an arm nobody can assert, so it keeps its WARN; any other missing key on a dated recording is a real gap.
+SNAPSHOT_LAGGED_ARM_KEYS = {"control.interframe_extrapolation.enabled": "2026-11-11T01:42:33Z", EXPERIMENT_ARM_KEY: "2026-11-10T03:39:41Z",
+                            "trajectory.lane_reference_source": "2026-11-11T22:46:21Z", LOOKAHEAD_ROW_ARM_KEY: "2026-11-21T18:33:44Z",
+                            "trajectory.lateral_accel_budget_g": "2026-11-03T09:09:34Z", STANLEY_ARM_KEY: "2026-11-05T01:40:44Z"}
 INJECTION_RECORDINGS_2026_11_08 = ("recording_20261108_215325.h5", "recording_20261108_215518.h5",
                                    "recording_20261108_233841.h5", "recording_20261108_234030.h5")
 TWO_DIRECTION_TRACKS = ("hairpin_15", "mixed_radius", "s_loop")
@@ -104,9 +94,10 @@ def test_goldens_pass_the_clock_and_at_car_contracts(track: str, tier: str) -> N
     assert _by_id(rep, "field_health")["severity"] != "FAIL"
     sg = _by_id(rep, "steer_gain_by_speed")
     assert sg["severity"] in ("PASS", "SKIP"), sg["detail"]
-    # The witnesses predate the arm-key snapshot (4e8b490, 10-18): WARN with the keys listed, never FAIL.
+    # The witnesses (10-05) predate most arm keys: those read `predates`. What stays WARN is a switch that already existed then.
     arms = _by_id(rep, "snapshot_arm_keys")
     assert arms["severity"] in ("WARN", "PASS")
+    assert set(arms["value"]["missing"]) <= set(SNAPSHOT_LAGGED_ARM_KEYS), arms["detail"]
     if tier == "golden":
         assert [x["id"] for x in rep["findings"] if x["severity"] == "FAIL"] == []      # a number is quoted from a golden: no contract may FAIL
 
@@ -178,12 +169,9 @@ def test_fresh_recordings_have_no_contract_failures() -> None:
         rep = il.lint_path(p)
         assert rep["summary"]["FAIL"] == 0, f"{track} {os.path.basename(p)}: {rep['summary']['fail_ids']}"
         missing = set(_by_id(rep, "snapshot_arm_keys")["value"]["missing"])
-        # Known gap (2026-11-03): the Stanley routing arm is not in the snapshot. Passes before and after it is fixed.
-        # The two inner-loop arm keys (T-ACC-G2-APPROACH-AUTHORITY-UNMASKED) exist since 2026-11-04 23:30; older recordings lack them.
-        # The outer speed-loop arm key (T-LONG-ARC-SPEED-SHORTFALL) exists since 2026-11-07 evening; older recordings lack it.
-        # The posted-limit arm key (T-LONG-POSTED-LIMIT-NOT-IN-TARGET) exists since 2026-11-08; older recordings lack it.
-        # The experiment arm key (T-LINT-INJECTION-ARM) exists since 2026-11-09; older recordings lack it.
-        assert missing <= SLIP_CONSTANT_ARM_KEYS | {STANLEY_ARM_KEY, SPEED_LOOP_ARM_KEY, POSTED_LIMIT_ARM_KEY, EXPERIMENT_ARM_KEY, ACTUATOR_GATE_ARM_KEY, LANE_CHANGE_ARM_KEY, SOLVER_STATUS_ARM_KEY, SLIP_CURVATURE_ARM_KEY, TARGET_LANE_WRITERS_ARM_KEY, LOOKAHEAD_ROW_ARM_KEY, ODOMETER_BOUND_ARM_KEY, ODOMETER_SEED_ARM_KEY} | INNER_LOOP_ARM_KEYS | WRITER_REFERENCE_ARM_KEYS, f"{track}: unexpected missing arm keys {missing}"
+        # A key introduced after the recording reads `predates` (T-LINT-SNAPSHOT-ARM-KEY-EPOCH); the allow-list that grew by one name
+        # per new key is gone. Still missing = made after the switch existed: only the six snapshot-lag keys may be.
+        assert missing <= set(SNAPSHOT_LAGGED_ARM_KEYS), f"{track} {os.path.basename(p)}: arm keys missing after their switch existed {missing}"
 
 
 # ── synthetic tier ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -193,7 +181,8 @@ def _lerp_max_steer(v: np.ndarray) -> np.ndarray:
 
 def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool = False, invert_ref: bool = False,
                      same_sign_at_car: bool = False, fixed_max_steer: bool = False, drop_arm_key: bool = False,
-                     freeze_speed: bool = False, n: int = 900, injection: str | None = None) -> None:
+                     freeze_speed: bool = False, n: int = 900, injection: str | None = None,
+                     recorded_at_utc: str | None = None) -> None:
     rng = np.random.default_rng(0)
     unity = 10.0 + np.arange(n) / 20.0                               # 20 Hz, 45 s
     recorded = 3.0 + (unity - unity[0]) * clock_ratio
@@ -240,7 +229,8 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
         cfg["experiment"] = {"steering_injection": {"enabled": False, "amplitude": 0.10}}
         cfg["config_overlay_path"] = "/x/config/mpc_hill_highway.yaml"
     with h5py.File(path, "w") as f:
-        f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": "synthetic_two_direction"}})
+        prov = {"track_id": "synthetic_two_direction", **({"recorded_at_utc": recorded_at_utc} if recorded_at_utc else {})}
+        f.attrs["metadata"] = json.dumps({"recording_provenance": prov})
         f.create_dataset("vehicle/timestamps", data=recorded)
         f.create_dataset("control/timestamps", data=recorded)
         f.create_dataset("vehicle/unity_time", data=unity)
@@ -308,6 +298,65 @@ def test_missing_arm_key_is_a_warning_that_names_the_key(tmp_path: Path) -> None
     f = _by_id(il.lint_path(p), "snapshot_arm_keys")
     assert f["severity"] == "WARN" and STANLEY_ARM_KEY in f["detail"]
     assert f["value"]["missing"] == [STANLEY_ARM_KEY]
+
+
+def _shifted(utc: str, seconds: int) -> str:
+    return (datetime.strptime(utc, il.UTC_FMT) + timedelta(seconds=seconds)).strftime(il.UTC_FMT)
+
+
+def test_arm_key_introduced_after_the_recording_is_not_missing(tmp_path: Path) -> None:
+    p = tmp_path / "older.h5"
+    _write_synthetic(p, drop_arm_key=True, recorded_at_utc=_shifted(il.ARM_KEY_SINCE_UTC[STANLEY_ARM_KEY], -1))
+    f = _by_id(il.lint_path(p), "snapshot_arm_keys")
+    assert f["severity"] == "PASS", f["detail"]
+    assert f["value"]["missing"] == [] and f["value"]["predates"] == [STANLEY_ARM_KEY]
+    assert STANLEY_ARM_KEY in f["detail"]
+
+
+@pytest.mark.parametrize("seconds", [0, 86400])
+def test_arm_key_missing_after_its_switch_existed_stays_a_warning(tmp_path: Path, seconds: int) -> None:
+    p = tmp_path / "newer.h5"
+    _write_synthetic(p, drop_arm_key=True, recorded_at_utc=_shifted(il.ARM_KEY_SINCE_UTC[STANLEY_ARM_KEY], seconds))
+    f = _by_id(il.lint_path(p), "snapshot_arm_keys")
+    assert f["severity"] == "WARN" and STANLEY_ARM_KEY in f["detail"]
+    assert f["value"]["missing"] == [STANLEY_ARM_KEY] and f["value"]["predates"] == []
+
+
+@pytest.mark.parametrize("stamp", ["2026-10-01 04:30:09", "20261001_043009", "2026-10-01T04:30:09-04:00"])
+def test_missing_arm_key_without_a_readable_instant_stays_a_warning(tmp_path: Path, stamp: str) -> None:
+    """Each stamp is BEFORE the key's switch if read loosely: an instant the lint cannot read as UTC is not evidence of age."""
+    p = tmp_path / "undated.h5"
+    _write_synthetic(p, drop_arm_key=True, recorded_at_utc=stamp)
+    f = _by_id(il.lint_path(p), "snapshot_arm_keys")
+    assert f["severity"] == "WARN" and f["value"]["missing"] == [STANLEY_ARM_KEY] and f["value"]["predates"] == []
+
+
+def test_every_arm_key_carries_the_instant_its_switch_came_to_exist() -> None:
+    assert il.ARM_KEYS == tuple(il.ARM_KEY_SINCE_UTC)
+    now = datetime.now(timezone.utc).strftime(il.UTC_FMT)
+    for key, since in il.ARM_KEY_SINCE_UTC.items():
+        assert datetime.strptime(since, il.UTC_FMT).strftime(il.UTC_FMT) == since, key      # fixed width: the check compares strings
+        assert since <= now, key                                                            # a future instant excuses every recording
+
+
+def test_a_snapshot_lagged_key_is_dated_by_its_switch_not_by_its_snapshot_entry() -> None:
+    """The epoch is when the SWITCH existed. Dating a key by the first snapshot that carried it would call the 95 recordings
+    that ran the inter-frame writer before 2026-11-10 older than a switch they all had."""
+    for key, first_carried in SNAPSHOT_LAGGED_ARM_KEYS.items():
+        assert il.ARM_KEY_SINCE_UTC[key] < first_carried, key
+
+
+def test_the_base_config_snapshot_carries_every_arm_key(tmp_path: Path) -> None:
+    """A recording made today can predate nothing: a key the recorder's snapshot allow-list does not carry is missing from the
+    first run. The six lagged keys each went unnoticed for hours to months."""
+    import yaml
+    from data.recorder import DataRecorder
+    base = REPO_ROOT / "config" / "av_stack_config.yaml"
+    rec = DataRecorder(str(tmp_path), recording_name="arm_keys")
+    rec.write_runtime_config_snapshot(yaml.safe_load(open(base)), str(base))
+    with h5py.File(rec.output_file, "r") as f:
+        arms = il.check_snapshot_arm_keys(f)
+    assert arms["severity"] == "PASS" and arms["value"]["missing"] == [] and arms["value"]["predates"] == [], arms["detail"]
 
 
 def test_triage_reads_the_lint_first(tmp_path: Path) -> None:
