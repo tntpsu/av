@@ -731,6 +731,23 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   Lint `regime_handoff_lead` WARNs above 3 s or 0.05 m rms (the legacy guard: mixed 6.5 s, rms 0.10); PhilViz issue / triage / flag
   `regime_handoff_too_early`.
 
+### `tools/cadence_pattern.py` — the regular-50 ms fraction beside the median dt (added 2026-11-24)
+
+- **Purpose:** ONE definition of a recording's cadence PATTERN on the scorer's clock: the share of frame intervals in 47–53 ms (equal, to
+  0.01, to the share of control frames that consumed exactly three render frames), the median and mean interval, the render rate
+  (`vehicle/unity_frame_count` over `vehicle/unity_time`) with its state (`vsync-locked` ≥ 58.6 Hz, else `free-running`) and the 2 / 3 / 4
+  render-frame split. Labels: `asleep` (median under the window), `awake-mixed`, `awake-regular` (fraction ≥ 0.80), `slow`, `unknown`.
+- **Use when:** quoting a lateral Control / oscillation number, or certifying "both cadence regimes" — a 50.0 ms median does not say the loop
+  is regular (T-CADENCE-PATTERN-NOT-RECORDED). `python3 tools/cadence_pattern.py <rec.h5> [--hist]` prints the line (and the 1 ms interval
+  histogram). `--pool [--since YYYYMMDD] [--track <id>] [--budget-g 0.12] [--include-experiments] [--json rows.json]` scans the pool (about
+  half a minute for 1,600 recordings) and prints, per track × pattern, the medians of the scorer's lateral numbers — at-car RMSE, the
+  oscillation envelope of the stationary windows, the steering σ inside them, Control from the suite ledger — with `asleep` split into the
+  two free-running render clusters (56 Hz); then, inside awake, the two fraction lumps (< 0.60 / ≥ 0.60) side by side and Spearman ρ per
+  track; then the recordings whose label and render state disagree. `--rows rows.json` re-slices a saved scan with the same filters.
+- **Consumers:** `scoring_frames.resolve()["cadence"]` and `labels()["time_base"]["cadence"]` (PhilViz `/api/recording/<f>/scoring-frames`
+  and `/meta`), the lint text header (`cadence:`), the analyze header (`Cadence:` and the CLOCK AUDIT line), the suite ledger row (`cadence`).
+- **Test:** `pytest tests/test_cadence_pattern.py`.
+
 ### `tools/debug_visualizer/server.py` — Skills + Tracks + Configs + Sites APIs (added 2026-05-02)
 
 **JSON contract (2026-11-11):** every response goes through `_FiniteJSONProvider` — NaN / Inf become `null` before serialisation

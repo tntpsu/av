@@ -2459,6 +2459,9 @@ def format_text(report: Dict[str, Any]) -> str:
     if isinstance(sf_, dict) and "lateral_error" in sf_:
         lines.append(f"  scorer frames: lat={sf_['lateral_error'].get('frame')} clock={sf_.get('time_base', {}).get('mode')} "
                      f"ool={sf_.get('out_of_lane', {}).get('frame')} hdg={sf_.get('heading', {}).get('source')}")
+        cad = (sf_.get("time_base") or {}).get("cadence")
+        if cad:
+            lines.append(f"  cadence: {_sf.format_cadence(cad)}")
     order = {"FAIL": 0, "WARN": 1, "PASS": 2, "SKIP": 3}
     for fnd in sorted(report["findings"], key=lambda x: order[x["severity"]]):
         lines.append(f"  [{fnd['severity']:4s}] {fnd['id']}: {fnd['detail']}")

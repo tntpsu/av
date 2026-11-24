@@ -1311,6 +1311,13 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
     print("OVERALL DRIVE ANALYSIS REPORT")
     print("=" * 80)
     print(f"Recording: {recording_path.name}")
+    _cadence = None
+    try:
+        from tools.cadence_pattern import format_cadence as _format_cadence, recording_cadence as _recording_cadence
+        _cadence = _recording_cadence(recording_path)
+        print(f"Cadence:   {_format_cadence(_cadence)}")
+    except Exception as _exc:
+        print(f"Cadence:   unavailable ({_exc!r})")
     print()
 
     print("1. EXECUTIVE SUMMARY")
@@ -1371,7 +1378,8 @@ def _print_summary_report(recording_path: Path, summary: Dict, analyze_to_failur
     _ca = summary.get("clock_audit") if isinstance(summary, dict) else None
     if _ca:
         print(f"   CLOCK AUDIT (report-only, T-CLOCK-SYNTHETIC-CAPTURE-TIMESTAMP): recorded clock spans {_ca['recorded_span_s']:.1f} s vs Unity time {_ca['unity_time_span_s']:.1f} s "
-              f"(ratio {_ca['clock_ratio_recorded_over_unity']:.2f}, real frame rate {_ca['real_frame_rate_hz']:.1f} Hz, recorded dt median {_ca['recorded_dt_median_s'] or 0:.4f} s)")
+              f"(ratio {_ca['clock_ratio_recorded_over_unity']:.2f}, real frame rate {_ca['real_frame_rate_hz']:.1f} Hz, recorded dt median {_ca['recorded_dt_median_s'] or 0:.4f} s"
+              + (f", regular-50 ms fraction {_cadence['regular_fraction']:.2f} = {_cadence['pattern']}" if _cadence and _cadence.get("regular_fraction") is not None else "") + ")")
         print(f"   CLOCK AUDIT raw |accel| p95: recorded clock {_ca['raw_accel_p95_recorded_clock'] or 0:.2f} → Unity clock {_ca['raw_accel_p95_unity_clock'] or 0:.2f} m/s²; raw |jerk| p95: {_ca['raw_jerk_p95_recorded_clock'] or 0:.1f} → {_ca['raw_jerk_p95_unity_clock'] or 0:.1f} m/s³")
     print(f"   Lateral Error P95:  {path_tracking.get('lateral_error_p95', 0.0):.4f} m")
     print(f"   Heading Error RMSE: {path_tracking.get('heading_error_rmse', 0.0):.4f} rad")

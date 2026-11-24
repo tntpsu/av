@@ -129,6 +129,9 @@ def test_record_scores_a_golden_into_the_ledger(tmp_path: Path) -> None:
     assert 0 < row["overall"] <= 100 and row["min_layer"] == min(row["layers"].values())
     assert row["metrics"]["lateral_error_frame"] == "at_car" and row["metrics"]["lat_rmse_at_car_m"] is not None
     assert row["invariants"] is not None and "FAIL" in row["invariants"]
+    assert set(row["cadence"]) == {"pattern", "regular_fraction", "dt_median_ms", "dt_mean_ms", "render_hz"}
+    assert row["cadence"]["pattern"] in ("asleep", "awake-mixed", "awake-regular") and 0.0 <= row["cadence"]["regular_fraction"] <= 1.0
+    assert 30.0 < row["cadence"]["dt_median_ms"] < 60.0 and 50.0 < row["cadence"]["render_hz"] <= 60.5
     assert row["scorer_hash"] == sh.scorer_hash()
     recorded = datetime.fromisoformat(row["recorded_at"])
     registered = datetime.strptime(manifest["recorded_at"], "%Y-%m-%d")

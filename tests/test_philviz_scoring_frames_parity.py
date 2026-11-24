@@ -269,6 +269,11 @@ def test_synthetic_clock_is_replaced_by_unity_time_everywhere(tmp_path: Path, mo
     labels = r.get_json()
     assert labels["time_base"]["mode"] == "unity_time"
     assert labels["switches"] == sf.registry_switches()
+    # the cadence pattern is read on the scored clock: the recorded one would read a 100 ms loop ("slow")
+    cad = labels["time_base"]["cadence"]
+    assert cad["clock_field"] == "vehicle/unity_time" and cad["pattern"] == "awake-regular"
+    assert cad["dt_median_ms"] == pytest.approx(50.0, abs=1e-6) and cad["regular_fraction"] == 1.0
+    assert res["cadence"]["pattern"] == "awake-regular" and res["cadence"]["render_hz"] is None       # no frame counter in this file
     r = client.get(f"/api/recording/{p.name}/meta")
     assert r.get_json()["scoring_frames"]["time_base"]["mode"] == "unity_time"
 

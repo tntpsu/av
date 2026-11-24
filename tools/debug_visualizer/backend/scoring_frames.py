@@ -62,6 +62,7 @@ from scoring_registry import (  # noqa: E402
     TIME_BASE_SCORING,
     TRAJECTORY_HEADING_SOURCE,
 )
+from tools.cadence_pattern import cadence_pattern, format_cadence  # noqa: E402,F401  (format_cadence: the lint header's line)
 from tools.drive_summary_core import (  # noqa: E402
     gt_out_of_lane_mask,
     oscillation_envelope_growth,
@@ -149,6 +150,8 @@ def resolve(f: h5py.File, n: Optional[int] = None) -> Dict:
     timestamps / time_s / time_base / time_base_field / recorded_field / recorded_over_base_ratio
         ``timestamps`` is the clock the scorer differentiates against (absolute); ``time_s`` is the same clock
         zeroed at the first frame for axes. None when the recording has no clock at all.
+    cadence
+        The frame-interval pattern on that clock (tools/cadence_pattern.py): the regular-50 ms fraction beside the median dt.
     out_of_lane_mask / out_of_lane_excess_m / out_of_lane_half_width_m / out_of_lane_frame / out_of_lane_source
         The scorer's GT out-of-lane test; None/empty when the GT lane lines are absent.
     heading_error_rad / heading_source / heading_field / heading_rmse_rad
@@ -204,6 +207,8 @@ def resolve(f: h5py.File, n: Optional[int] = None) -> Dict:
         "recorded_field": recorded_field,
         "recorded_over_base_ratio": tb["recorded_over_base_ratio"],
     })
+    # The cadence PATTERN on that clock (T-CADENCE-PATTERN-NOT-RECORDED, 2026-11-24): a 50 ms median does not say the loop is regular.
+    out["cadence"] = cadence_pattern(timestamps, _read(f, "vehicle/unity_frame_count", n), _read(f, "vehicle/unity_time", n))
 
     # ── out-of-lane frame ─────────────────────────────────────────────────────────────────────────────────────
     gt_left = _read(f, GT_LEFT_LINE_FIELD, n)
@@ -310,6 +315,7 @@ def labels(res: Dict) -> Dict:
             "recorded_field": res.get("recorded_field"),
             "recorded_over_base_ratio": res.get("recorded_over_base_ratio"),
             "span_s": span,
+            "cadence": dict(res.get("cadence") or cadence_pattern(None), clock_field=res.get("time_base_field")),
         },
         "out_of_lane": {
             "frame": res.get("out_of_lane_frame"),

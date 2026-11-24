@@ -147,11 +147,16 @@ def score_recording(path: Path) -> Optional[Dict[str, Any]]:
     layers = {k: float(v) for k, v in (s.get("layer_scores") or {}).items()}
     comfort = s.get("comfort") or {}
     pt = s.get("path_tracking") or {}
-    inv = None
+    inv = cadence = None
     if il is not None:
         try:
             r = il.lint_path(path, summary=s)
             inv = {"FAIL": r["summary"]["FAIL"], "WARN": r["summary"]["WARN"], "fail_ids": r["summary"]["fail_ids"]}
+            cad = _dig(r, ("scoring_frames", "time_base", "cadence")) or {}
+            if cad.get("regular_fraction") is not None:
+                cadence = {"pattern": cad.get("pattern"), "regular_fraction": round(float(cad["regular_fraction"]), 3),
+                           "dt_median_ms": round(float(cad["dt_median_ms"]), 2), "dt_mean_ms": round(float(cad["dt_mean_ms"]), 2),
+                           "render_hz": round(float(cad["render_hz"]), 2) if cad.get("render_hz") is not None else None}
         except Exception as exc:
             inv = {"error": str(exc)[:120]}
     return {
@@ -185,6 +190,7 @@ def score_recording(path: Path) -> Optional[Dict[str, Any]]:
         },
         "arms": {k: _dig(cfg, p) for k, p in ARM_KEYS.items()},
         "invariants": inv,
+        "cadence": cadence,
     }
 
 

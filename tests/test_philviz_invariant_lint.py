@@ -836,6 +836,19 @@ def test_steer_gain_skips_on_an_injection_recording_and_the_report_names_the_arm
     assert _by_id(il.lint_path(tmp_path / "clean.h5"), "steer_gain_by_speed")["severity"] == "PASS"   # the SKIP is the arm's, not a weaker check
 
 
+def test_the_text_header_carries_the_cadence_pattern_on_the_scored_clock(tmp_path: Path) -> None:
+    """T-CADENCE-PATTERN-NOT-RECORDED: a 50.0 ms median was read as "awake, regular" on loops that are regular on 40 % of their frames.
+    The line is read on the scorer's clock: a 2× recorded clock must still print the 50 ms loop, not a 100 ms one."""
+    for name, ratio in (("clean.h5", 1.0), ("fast_clock.h5", 2.0)):
+        _write_synthetic(tmp_path / name, clock_ratio=ratio)
+        rep = il.lint_path(tmp_path / name)
+        cad = [ln for ln in il.format_text(rep).splitlines() if ln.startswith("  cadence: ")]
+        assert len(cad) == 1, cad
+        assert cad[0].startswith("  cadence: awake-regular — regular-50 ms fraction 1.00 (47–53 ms), median dt 50.0 ms (mean 50.0) on "), cad[0]
+        assert rep["scoring_frames"]["time_base"]["cadence"]["pattern"] == "awake-regular"
+    assert cad[0].endswith("on vehicle/unity_time")
+
+
 def test_fresh_per_track_rejects_an_experiment_recording_in_favour_of_the_older_production_drive(tmp_path: Path) -> None:
     """Two recordings of one track, the injection run NEWER: the picker must return the production drive (the sweep's
     latest_per_track, suite_history.latest_per_track and brake_actuator_map.latest_per_track apply the same rule)."""
