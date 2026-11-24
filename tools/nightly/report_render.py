@@ -200,6 +200,31 @@ _ACC_VERDICT_RANK = ("FAIL", "WARN", "AMBIGUOUS", "AMB", "SKIPPED", "SKIP", "PAS
 _KEY_LINE = re.compile(r"^[A-Z][A-Za-z /-]{1,24}:(\s|$)")
 
 
+def _acc_changes_span(lines: List[str]) -> tuple:
+    """(start, end) of the lines under the changes heading: to the first blank line, as contracted, and on through a blank line
+    that more indented text follows — the paragraphs every report has written since 2026-11-23, after a blank line under the
+    heading. The line at column 0 after a blank line is the next section."""
+    for i, ln in enumerate(lines):
+        if re.search(r"^(Changes (from|vs)|DELTA vs|What changed|CHANGES)", ln):
+            a = i + 1
+            while a < len(lines) and not lines[a].strip():
+                a += 1
+            b, contracted = a, a == i + 1
+            while b < len(lines):
+                if not lines[b].strip():
+                    k = b
+                    while k < len(lines) and not lines[k].strip():
+                        k += 1
+                    if k >= len(lines) or _indent(lines[k]) == 0:
+                        break
+                    contracted = False
+                elif not contracted and _indent(lines[b]) == 0:
+                    break
+                b += 1
+            return a, b
+    return 0, 0
+
+
 def parse_acc_sweep(text: str, date: str) -> Report:
     r = Report(job="acc-sweep", date=date, raw=text)
     r.gate = _first(r"^GATE:\s*(\w+)", text) or "UNKNOWN"
@@ -230,19 +255,20 @@ def parse_acc_sweep(text: str, date: str) -> Report:
         r.notes.append("Counts above are the table's " + f"{len(r.rows)} rows (" + " ".join(f"{k}={tally[k]}" for k in _ACC_COUNT_KEYS if tally[k]) + "); the report's own count line reads \""
                        + " ".join(counts.split()) + "\".")
 
-    r.changes = [ln.strip() for ln in _block_after(r"^(Changes (from|vs)|DELTA vs|What changed|CHANGES)", text) if ln.strip()]
+    lines = text.splitlines()
+    changes_from, changes_to = _acc_changes_span(lines)
+    r.changes = [ln.strip() for k, ln in enumerate(lines[changes_from:changes_to], changes_from) if ln.strip() or lines[k - 1].strip()]
     contact = re.findall(r"^\s*Physical Contact:.*$", text, re.M)
     r.notes.extend(c.strip() for c in contact[:3])
 
     # Failure / warning cards. A card's body is what is indented DEEPER than its head: the heads sat at column 0 until 2026-11-03
     # and have been indented under "Warnings:" since 11-18, where "every indented line" is the rest of the section.
-    lines = text.splitlines()
     row_verdict = {row[0].split()[0]: row[r.verdict_col] for row in r.rows}
     steps, owned = [], set()
     i = 0
     while i < len(lines):
         s = lines[i].strip()
-        m = None if _ACC_ROW.match(s) else _ACC_CARD_HEAD.match(s)
+        m = None if _ACC_ROW.match(s) or changes_from <= i < changes_to else _ACC_CARD_HEAD.match(s)      # the changes are prose
         if not m:
             i += 1
             continue
@@ -504,8 +530,9 @@ def render_html(rep: Report, subject: str, log_tail: str, meta: Dict[str, str]) 
 
     changes_html = ""
     if rep.changes:
-        changes_html = _section("Changes vs last night" if rep.job != "process-health" else "Sections",
-                                _pre("\n".join(rep.changes), 60))
+        # the section opens with what changed, so past the limit it keeps its head (`_pre` keeps a log's tail)
+        shown = rep.changes[:60] + (["… (continues in the raw report below)"] if len(rep.changes) > 60 else [])
+        changes_html = _section("Changes vs last night" if rep.job != "process-health" else "Sections", _pre("\n".join(shown), 61))
 
     cards_html = ""
     if rep.cards:

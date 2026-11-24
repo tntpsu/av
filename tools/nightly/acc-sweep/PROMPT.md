@@ -219,8 +219,11 @@ Keep these exact shapes or the email degrades to the raw text:
 - The canonical `GATE: PASS|FAIL` line and the `pass=N fail=N warn=N skip=N amb=N total=N` line. That line counts
   the table's ROWS by verdict — a note under "Warnings:" that is not a scenario's verdict (a staleness carry-over)
   is not a WARN. The renderer counts the rows itself and prints any disagreement with this line in the mail.
-- A `Changes from Night-N (date):` heading followed by one indented line per change,
-  ending with a blank line.
+- A `Changes from Night-N (date):` heading with the changes INDENTED under it: one line
+  per change directly under the heading, or — after one blank line — indented paragraphs
+  with a blank line between them. The section ends at the next line at column 0
+  (`Failures:`), so nothing inside it starts at column 0. The email shows its first 60
+  lines: open with what changed tonight, not with what stayed the same.
 - One block per FAIL/WARN starting with `ID — track_id [recording, age]` — or a comma
   list of ids, `L2, L3, L3b — highway_3lane_* [..]`, when one block speaks for several
   scenarios — whose body, indented DEEPER than that line, contains a `Root cause:` line

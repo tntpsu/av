@@ -240,6 +240,49 @@ class TestAccCardShapes:
         assert not any(c.title.startswith("H11") for c in self._parse().cards)
 
 
+class TestAccChangesSection:
+    """Contracted: one indented line per change, directly under the heading, ended by a blank line. Since 2026-11-23 the
+    reports put a blank line after the heading and write paragraphs — and the mail's section had been empty since."""
+
+    HEAD = "ACC SWEEP (Night 5)\nGATE: PASS\n\nChanges from Night-4 (2026-09-23):\n"
+    WARNINGS = "Warnings:\n  H8 — highway_h8_curve_catchup [highway_65, 1d]\n    Action: diagnose.\n"
+
+    def test_a_blank_line_after_the_heading_does_not_empty_the_section(self):
+        r = rr.parse_acc_sweep(ACC_2026_11_24, "2026-11-24")
+        assert r.changes[0].startswith("Whole-pool staleness event")
+        assert r.changes[-1] == "with current data and nothing regresses underneath it."
+        assert r.changes.count("") == 4      # five paragraphs stay five
+        assert "Whole-pool staleness event" in rr.render_html(r, "subject", "", {}).split("Raw report")[0]
+
+    def test_the_section_ends_at_the_next_line_at_column_zero(self):
+        r = rr.parse_acc_sweep(ACC_2026_11_24, "2026-11-24")
+        assert not any(c.startswith(("Failures:", "Warnings:", "Numeric Expected")) for c in r.changes)
+        assert len(r.cards) == 4
+
+    def test_the_contracted_shape_reads_as_before(self):
+        r = rr.parse_acc_sweep(ACC, "2026-09-24")
+        assert r.changes == ["H8: PASS→FAIL  Fresh run: detection 86%→61.8%", "H3: SKIP→PASS  7d boundary expired"]
+
+    def test_an_empty_section_does_not_take_the_next_one(self):
+        r = rr.parse_acc_sweep(self.HEAD + "\n" + self.WARNINGS, "2026-09-24")
+        assert r.changes == [] and r.next_steps == ["H8: diagnose."]
+
+    def test_a_long_section_keeps_its_opening_lines_in_the_mail(self):
+        body = "".join(f"\n  change {k}: first line\n  change {k}: second line\n" for k in range(1, 31))
+        r = rr.parse_acc_sweep(self.HEAD + body + "\n" + self.WARNINGS, "2026-09-24")
+        assert len(r.changes) == 89
+        section = rr.render_html(r, "subject", "", {}).split("Raw report")[0]
+        assert "change 1: first line" in section and "change 30: second line" not in section
+        assert "continues in the raw report below" in section
+
+    def test_a_scenario_named_in_the_changes_prose_is_not_a_card(self):
+        prose = ("\n  L3d — fresh sample tonight, snapshot_arm_keys clean,\n    which confirms the lint artifact was staleness only.\n"
+                 "\n  H8 - unchanged.\n\n")
+        r = rr.parse_acc_sweep(self.HEAD + prose + self.WARNINGS, "2026-09-24")
+        assert [c.title.split(" — ")[0] for c in r.cards] == ["H8"] and r.next_steps == ["H8: diagnose."]
+        assert r.changes[0].startswith("L3d — fresh sample") and r.changes[-1] == "H8 - unchanged."
+
+
 class TestSweep:
     def test_parses_util_column_and_next_action(self):
         r = rr.parse_sweep(SWEEP, "2026-09-24")
