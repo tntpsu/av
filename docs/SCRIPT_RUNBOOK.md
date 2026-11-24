@@ -796,8 +796,9 @@ The PhilViz Flask server gained these endpoints to power the Skills page UI:
 - **2026-11-24 — `snapshot_arm_keys` dates every key (T-LINT-SNAPSHOT-ARM-KEY-EPOCH):** `ARM_KEYS` is derived from `ARM_KEY_SINCE_UTC`, key → the UTC instant its
   SWITCH came to exist. A recording made before that instant (`recording_provenance.recorded_at_utc`) cannot have run the switch: the key goes to
   `value["predates"]`, is named in the detail, and is not a WARN. A recording made at or after it without the key keeps the WARN — the arm was live and
-  cannot be asserted. A recording with no readable `recorded_at_utc` is of unknown age and keeps the old rule (every absent key is missing). There is no new
-  severity: a finding with only predating keys is PASS. Pool on 2026-11-24 (1630 readable recordings): 1619 WARNed before, 119 after — 3 without an
+  cannot be asserted. A recording with no readable `recorded_at_utc` is of unknown age and keeps the old rule (every absent key is missing) — the recorder
+  writes its metadata on `close()`, and the pool's three undated files have no `metadata` attribute at all. The stamp's format is pinned by
+  `test_the_base_config_snapshot_carries_every_arm_key`. There is no new severity: a finding with only predating keys is PASS. Pool on 2026-11-24 (1630 readable recordings): 1619 WARNed before, 119 after — 3 without an
   instant, and 116 dated ones that miss only keys among the six whose snapshot entry arrived after their switch (recordings per key, one can miss
   several: `control.interframe_extrapolation.enabled` 95, `experiment.steering_injection.enabled` 27, `trajectory.lane_reference_source` 18,
   `perception.lookahead_row_source` 3, `control.regime.stanley_tight_curve_routing` 3, `trajectory.lateral_accel_budget_g` 2). WARN counts in

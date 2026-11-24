@@ -347,16 +347,19 @@ def test_a_snapshot_lagged_key_is_dated_by_its_switch_not_by_its_snapshot_entry(
 
 
 def test_the_base_config_snapshot_carries_every_arm_key(tmp_path: Path) -> None:
-    """A recording made today can predate nothing: a key the recorder's snapshot allow-list does not carry is missing from the
-    first run. The six lagged keys each went unnoticed for hours to months."""
+    """A recording made today can predate nothing: a key the recorder does not write into the snapshot is missing from the first
+    run. The six lagged keys each went unnoticed for hours to months."""
     import yaml
     from data.recorder import DataRecorder
     base = REPO_ROOT / "config" / "av_stack_config.yaml"
     rec = DataRecorder(str(tmp_path), recording_name="arm_keys")
     rec.write_runtime_config_snapshot(yaml.safe_load(open(base)), str(base))
+    rec.close()                                 # the metadata, and with it recorded_at_utc, is written on close
     with h5py.File(rec.output_file, "r") as f:
         arms = il.check_snapshot_arm_keys(f)
     assert arms["severity"] == "PASS" and arms["value"]["missing"] == [] and arms["value"]["predates"] == [], arms["detail"]
+    # The recorder's stamp must stay in the one format the lint reads: an unreadable one turns every later key into a WARN on this file.
+    assert arms["value"]["recorded_at_utc"] is not None
 
 
 def test_triage_reads_the_lint_first(tmp_path: Path) -> None:
