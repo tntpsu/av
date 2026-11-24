@@ -2165,5 +2165,51 @@
     "prevention": "A step whose success a reader later depends on writes one line on success, not only on failure; the line carries no address because the log tail is mailed the next night.",
     "detection_method": "manual read of the nightly job logs for O0 (looking for evidence the mail was sent)",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-24",
+    "commit_summary": "dff5f76 fix(nightly): list each ACC action under the scenarios of its own block; ccb321d fix(nightly): show the ACC mail's changes when a blank line follows the heading",
+    "issue": "The ACC sweep mail's Next-steps list put \"H8:\" in front of every action on four nights (11-18, 11-22, 11-23, 11-24): a reader was told to diagnose H8 four times and was not told H11 was next to re-seed. On 11-23 and 11-24 the \"Changes vs last night\" section of the same mail was empty although the report had one. Subject, tiles and table were right throughout.",
+    "deduction_eliminated": "none (reporting only) - each action is listed under the scenarios of its own warning block; the changes section shows",
+    "tracks_affected": [
+      "acc-sweep nightly mail"
+    ],
+    "root_cause": "The renderer read the agent-written report by layout it assumed and nothing stated: a warning card ran on while lines were indented (the whole Warnings section became indented on 11-18, so the first card swallowed its siblings), a card head held one scenario id (the agent writes lists), and the changes section had to start on the line under its heading (the agent leaves a blank line). The renderer's tests used hand-written fixtures, so the drift between what the agent writes and what the parser expects reached four mails unseen.",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "A parser of agent-written text is tested against the committed reports it has to read (the 11-24 report is now a fixture; the fix was replayed over the nine committed versions of the report), it measures structure relative to the block's own head and not by absolute indent, and the layout it depends on is written into the PROMPT that produces the report.",
+    "detection_method": "manual read of night 3's rendered mail preview against the report for O0, then a replay of the parser over the nine committed versions of the ACC report",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-24",
+    "commit_summary": "7f14c8a fix(nightly): keep a wrapped Root cause / Action out of the ACC card's body",
+    "issue": "In the ACC mail a warning card whose Root cause or Action wrapped onto a second line showed the wrapped text twice: once joined to its field and again as the card's body. Found while fixing the Next-steps list; same thread as dff5f76, not an independent recurrence.",
+    "deduction_eliminated": "none (reporting only)",
+    "tracks_affected": [
+      "acc-sweep nightly mail"
+    ],
+    "root_cause": "The helper that joins a field's continuation lines returned the joined text but not where it stopped, so the caller went on reading from the field's first line and took the continuation lines again as body.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "A helper that consumes lines returns the index it stopped at; the fixture is a real report whose fields wrap, with a test that a wrapped root cause or action is not repeated in the body.",
+    "detection_method": "reading the rendered preview of the 11-24 report while testing dff5f76",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-24",
+    "commit_summary": "f49ae22 fix(lint): date each arm key so an older recording does not WARN for it",
+    "issue": "The lint check snapshot_arm_keys WARNed on 1619 of 1630 readable recordings. Each new arm key turned the whole earlier pool WARN, and the lane-change gate folds lint WARNs into its verdict: on 11-24 five L scenarios read WARN in the ACC mail with every numeric gate PASS, for a key added the morning after they were recorded. The three WARNs that carried information (H8, L3c, L3d) sat among them.",
+    "deduction_eliminated": "none (lint only; scorer hash unchanged) - pool WARNs 1619 -> 119; L2, L3, L3b, L4, L5 read PASS on replay",
+    "tracks_affected": [
+      "all recordings (lint)",
+      "highway_3lane L scenarios (gate verdict)"
+    ],
+    "root_cause": "The check asked every recording for every registered key and had no record of when a key's switch came to exist, so it could not tell a recording older than the switch from a recording whose writer dropped the key. The test accommodated this with an allow-list that grew by one name per new key instead of the check learning the date.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "The registry maps each key to the instant its SWITCH came to exist, so a key cannot be added without one; the date is the switch's, not the snapshot's (six keys whose snapshot entry lagged keep their WARN on the recordings in between); a test builds the snapshot from the base config and requires every key in it; a check's rule is replayed over the whole pool before its count is trusted.",
+    "detection_method": "reading night 3's ACC status lines for O0 (five verdicts 'lint-only: snapshot_arm_keys'), then a replay of the check over the pool",
+    "detection_delay_iterations": 0
   }
 ]
