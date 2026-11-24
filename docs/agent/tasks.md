@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-24 06:03 (T-CADENCE-PATTERN-NOT-RECORDED: the tool is in, `b23def7` — the pattern is printed beside the median dt and the pool is read against it; night 3 read; filed open: T-CADENCE-NIGHTLY-THIRD-CLUSTER, T-SWEEP-LATERAL-NO-NIGHTLY-SAMPLE, T-LINT-SNAPSHOT-ARM-KEY-EPOCH, T-NIGHTLY-ACC-MAIL-NEXT-STEPS). Previous: 2026-11-23 14:18 (T-NIGHTLY-ACC-SUMMARY-HANDCOUNT DONE: the mailer logs one line when a mail is sent; the count half was `b2903ea`).
+**Last updated:** 2026-11-24 13:10 (T-NIGHTLY-ACC-MAIL-NEXT-STEPS DONE — `dff5f76`, `ccb321d`, `7f14c8a`: each ACC action under its own scenarios, the changes section shown, no repeated wrap; T-LINT-SNAPSHOT-ARM-KEY-EPOCH DONE — `f49ae22`, `9eb498d`: an arm key older recordings predate no longer WARNs, pool 1619 → 119; neither seen in a sent mail yet). Previous: 2026-11-24 06:03 (T-CADENCE-PATTERN-NOT-RECORDED: the tool is in, `b23def7` — the pattern is printed beside the median dt and the pool is read against it; night 3 read; filed open: T-CADENCE-NIGHTLY-THIRD-CLUSTER, T-SWEEP-LATERAL-NO-NIGHTLY-SAMPLE, T-LINT-SNAPSHOT-ARM-KEY-EPOCH, T-NIGHTLY-ACC-MAIL-NEXT-STEPS).
 
 ---
 
@@ -1292,7 +1292,7 @@ person, so the mailed PASS says nothing about the night's stack, and the lateral
 - Candidate (not built — a change to what the nightly spends Unity time on is the user's call): rolling coverage counts only
   nightly-produced recordings, so every base track gets a night sample at least every ~6 nights at 1 run per night, whatever was run by day.
 
-### T-LINT-SNAPSHOT-ARM-KEY-EPOCH — OPEN 2026-11-24 (tooling; O0): every new arm key turns each stale recording's lint to WARN until it is re-seeded
+### T-LINT-SNAPSHOT-ARM-KEY-EPOCH — DONE 2026-11-24 13:00, `f49ae22` (tooling; O0): every new arm key turns each stale recording's lint to WARN until it is re-seeded
 
 `check_snapshot_arm_keys` (`tools/debug_visualizer/backend/invariant_lint.py`) WARNs when a recording's runtime snapshot lacks any key in
 `ARM_KEYS`. Adding `trajectory.map_odometer_seed_source` on 11-23 (`5c4b583`) therefore put a WARN on every recording made before it, and
@@ -1307,7 +1307,35 @@ is staleness only. The ACC gate still PASSes (a WARN does not fail it), but 5 of
   key"), a newer one without it stays WARN. Test: replay the rule over a pool holding one recording each side of a key's date.
 - Until then the WARNs clear as the ACC sweep re-seeds (cap 5 per night; H11 is first in line, three nights at cap).
 
-### T-NIGHTLY-ACC-MAIL-NEXT-STEPS — OPEN 2026-11-24 (nightly; O0; found reading night 3): the ACC mail's Next-steps list puts "H8:" on every action
+**DONE 2026-11-24 13:00, `f49ae22`** (the recorder's stamp format pinned in `9eb498d`). Lint only: `scorer_hash()` is unchanged (`8435468fc7`).
+
+- *Rule.* Every key in `ARM_KEY_SINCE_UTC` carries the UTC instant its SWITCH came to exist — the earliest of the first commit with the switch
+  in consumer code, the first base-config revision that has the dotted path, and the oldest recording that carries the key. A recording made
+  before that instant without the key lists it under `value["predates"]` and the finding stays PASS; made at or after it, WARN as before; with
+  no readable `recorded_at_utc`, the old rule (every absent key is missing).
+- *Not what the candidate fix said:* there is no INFO severity. The lint's vocabulary is PASS / WARN / FAIL / SKIP and every consumer sorts by
+  it; "predates" is in the detail and in the value.
+- *The instant is the switch's, not the snapshot's.* Six keys entered the snapshot after their switch was live, and a recording made between
+  the two instants ran the switch unrecorded — the case the check exists for — so it keeps its WARN (UTC dates):
+  `control.interframe_extrapolation.enabled` (switch 04-01, first carried 11-11), `experiment.steering_injection.enabled` (10-11 → 11-10),
+  `trajectory.lateral_accel_budget_g` (10-11 → 11-03), `control.regime.stanley_tight_curve_routing` (10-16 → 11-05),
+  `trajectory.lane_reference_source` (11-11, 17 h), `perception.lookahead_row_source` (11-21, 14 min). An instant set too early leaves a WARN
+  standing; one set too late hides a gap.
+- *Measured, the pool replayed through the committed check (1630 readable recordings):* WARN 1619 → 119 = 3 files with no `metadata` attribute
+  + 116 dated, every one of them on the six lagged keys only (recordings per key, overlapping: 95 / 27 / 2 / 3 / 18 / 3 in the order above).
+  Goldens PASS with nothing predating; the six 10-05 witnesses WARN on the interframe key only; the freshest recording of each of 32 tracks:
+  0 missing. `lane_change_scenario_gate.py --latest-per-scenario`: L2, L3, L3b, L4, L5 PASS; L3c and L3d keep their one standing WARN
+  (`signal_integrity_rate_limit_source`).
+- *Tests:* `tests/test_philviz_invariant_lint.py` 131 passed (a key each side of its instant, an unreadable stamp, the base config's own
+  snapshot carrying every key with a stamp the lint reads back); the 23 lint-importing files 504 passed, 1 data-dependent skip.
+- *Not tested:* a sent mail — the first is the 2026-11-25 04:00 acc-sweep; if nothing else moves it reads 18 PASS / 3 WARN (H8, L3c, L3d)
+  where 11-24 read 13 / 8 — a prediction from the replay, not an observation. The PhilViz badge's rendering of `predates`. A development
+  recording made from an UNCOMMITTED tree before a key's first carrier reads as predating (provenance has no dirty-tree flag).
+- *Not comparable:* lint WARN counts in `suite_history` rows across 2026-11-24 13:00.
+- *Adding a key:* `docs/SCRIPT_RUNBOOK.md`, the lint's entry ("Adding an arm key", "Re-deriving an instant").
+- *Seen, not changed:* `data/recorder.py:123` stamps with `datetime.utcnow()`, deprecated since Python 3.12; its output is what the lint reads.
+
+### T-NIGHTLY-ACC-MAIL-NEXT-STEPS — DONE 2026-11-24 12:33, `dff5f76` + `ccb321d` + `7f14c8a` (nightly; O0; found reading night 3): the ACC mail's Next-steps list puts "H8:" on every action
 
 Reproducer: `rr.parse_acc_sweep(Path("data/reports/acc_sweep_report.txt").read_text(), "2026-11-24")` (`tools/nightly/report_render.py`, the
 2026-11-24 report as committed in `075845b`) returns four `next_steps`, all prefixed `H8:` — the `/diagnose` action that IS H8's, then "clears
@@ -1324,6 +1352,23 @@ diagnose H8 four times and is not told that H11 is next.
   four actions, four different owners, no card whose id comes from prose.
 - Related, cosmetic: H11's `_done` line (04:23:05) is written after the gate line that already counts it — one `_done` per scenario holds,
   the order does not.
+
+**DONE 2026-11-24 12:33** — three commits; the second and third were found while fixing the first and go beyond what was filed.
+
+- `dff5f76`, the filed defect: a card's body is what is indented deeper than its own head; a head may name an id list and may wrap; a
+  sentence that opens with a scenario id is not a card; an `Action:` under a head that cannot be read is listed without an owner. On the 11-24
+  report: four actions, four owners (H8 / L2, L3, L3b, L4, L5 / L3c / H11, A1, H3, …). Extent, from a replay over the nine committed versions
+  of `acc_sweep_report.txt`: 11-18, 11-22, 11-23 and 11-24 each mailed three or four actions as H8's, of which one was. The 11-24 report is
+  the fixture (`tests/fixtures/acc_sweep_report_2026-11-24.txt`); the layout the parser reads is stated in `tools/nightly/acc-sweep/PROMPT.md`.
+- `ccb321d`, beyond the task: "Changes vs last night" was EMPTY in the 11-23 and 11-24 mails — a blank line under the heading and indented
+  paragraphs. The section is read to the next line at column 0: 11-23 0 → 39 lines, 11-24 0 → 54. Past 60 lines it keeps its opening lines
+  and points at the raw report.
+- `7f14c8a`, beyond the task: a wrapped Root cause / Action was shown twice in its card. Same replay: 39 body lines leave the cards, every
+  one a repeat; nothing else changes.
+- *Correction to `ccb321d`'s body (history is not amended):* it says "11-24 is at 58"; the section is 54 lines, as the same body states four
+  lines earlier.
+- *Not tested:* a sent mail — the first is the 2026-11-25 04:00 acc-sweep. Read its Next steps (one owner per action) and its changes section.
+- *Still open, cosmetic:* the `_done`-after-gate-line order above.
 
 ### T-LONG-GRADE-HUNT — PROMOTED 2026-11-20 23:17 (round 3: gravity once at gain 1.0 + the standstill hold; kill config/exp_ab_grade_legacy.yaml)
 

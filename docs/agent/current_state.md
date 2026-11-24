@@ -1,6 +1,46 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-24 06:04 (the cadence pattern is printed beside the median dt, `b23def7`; the pool read against it — three render clusters, awake = mixed, the nightlies a third cadence; night 3 read, O0 3 / 7; four tasks filed open). Previous: 2026-11-23 14:12 (O3 clause 3 read at O1's n — every preregistered criterion met: 24 of 24 from the sections' own first metre and 6 of 6 on km37 with no lead-in in the file, both regimes, lint 0 WARN / 0 FAIL; no system change; four observations filed open; local main is not pushed).
+**Last updated:** 2026-11-24 13:10 (the ACC mail reads its report by the report's own structure — `dff5f76`, `ccb321d`, `7f14c8a`; the lint dates each arm key — `f49ae22`, `9eb498d`, pool WARN 1619 → 119; tooling only, neither seen in a sent mail yet; local main is not pushed). Previous: 2026-11-24 06:04 (the cadence pattern is printed beside the median dt, `b23def7`; the pool read against it — three render clusters, awake = mixed, the nightlies a third cadence; night 3 read, O0 3 / 7; four tasks filed open).
+
+## 2026-11-24 13:10 — the ACC mail reads its report by the report's own structure; the lint dates each arm key (O0) — tooling only (not pushed)
+
+**State: no controller, config, scorer or player change.** Five commits: `dff5f76`, `ccb321d`, `7f14c8a` (`tools/nightly/report_render.py`),
+`f49ae22` (`tools/debug_visualizer/backend/invariant_lint.py`), `9eb498d` (test only). Scorer hash `8435468fc7` before and after. The record is
+in `tasks.md` under T-NIGHTLY-ACC-MAIL-NEXT-STEPS and T-LINT-SNAPSHOT-ARM-KEY-EPOCH, both DONE.
+
+### Measurement
+
+- **The ACC mail, replayed over the nine committed versions of `acc_sweep_report.txt`:** 11-18, 11-22, 11-23 and 11-24 each listed three or four
+  actions as H8's, of which one was; the 11-23 and 11-24 mails had an empty "Changes vs last night" (now 39 and 54 lines); 39 card-body lines
+  were repeats of that card's own root cause or action. After the three commits the 11-24 report parses to four actions with four owners.
+- **The lint, replayed over the pool (1630 readable recordings):** `snapshot_arm_keys` WARN 1619 → 119 = 3 files with no `metadata` attribute +
+  116 dated recordings, each missing only keys whose snapshot entry lagged their switch. The L gate on the freshest recording per scenario: L2,
+  L3, L3b, L4, L5 PASS; L3c and L3d keep one standing WARN (`signal_integrity_rate_limit_source`).
+- **Tests:** `tests/test_nightly_report_render.py` and `tests/test_philviz_invariant_lint.py` (131) pass; the 23 lint-importing files 504 passed,
+  1 data-dependent skip.
+
+### Mechanism
+
+- **The renderer read an agent-written report by a layout nothing stated** — absolute indent, one id per head, a section that starts on the line
+  under its heading. The report's layout moved on 11-18 (blocks indented under `Warnings:`) and on 11-23 (a blank line under the changes
+  heading); the tests used hand-written fixtures, so neither showed. Structure is now read relative to each block's own head, the 11-24 report
+  is the fixture, and the layout is stated in `tools/nightly/acc-sweep/PROMPT.md`.
+- **The lint could not tell "the key did not exist yet" from "the writer dropped the key".** Each key now carries the instant its SWITCH came to
+  exist; a recording made before it is not missing the key. The instant is the switch's and not the snapshot's, so the 116 recordings that ran
+  a switch before the snapshot carried it keep their WARN.
+
+### Not tested / not comparable
+
+- A sent mail: the first is the 2026-11-25 04:00 acc-sweep. Predicted from the replay, if nothing else moves: 18 PASS / 3 WARN (H8, L3c, L3d).
+- The PhilViz badge's rendering of the lint's new `predates` value; a development recording made from an uncommitted tree before a key's first
+  carrier (it reads as predating).
+- Lint WARN counts in `suite_history` rows do not compare across 2026-11-24 13:00.
+- `ccb321d`'s body says "11-24 is at 58"; the section is 54 lines.
+
+### Open
+
+- Unchanged from the 06:04 entry below: T-CADENCE-NIGHTLY-THIRD-CLUSTER, T-SWEEP-LATERAL-NO-NIGHTLY-SAMPLE, H8's standing WARN, H11 first in line
+  for a re-seed, and the decisions listed there.
 
 ## 2026-11-24 06:04 — the cadence pattern is reported beside the median dt and the pool is read against it; night 3 read (O0 3 / 7) — measurement only (not pushed)
 
