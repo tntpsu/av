@@ -35,6 +35,9 @@ the ACC cards; see `.claude/commands/acc-sweep.md`. Their `track_id` is the YAML
   speed target. Both are required — omitting `--config` silently runs the base 12 m/s stack.
 - For the lateral base tracks, `--config` is omitted on `hill_highway` (auto-derived q_lat); the others
   take no overlay either unless a specific experiment config is named.
+- `--ego-initial-speed <m/s>` starts the drive at that speed (2026-11-25, T-CAP-ROLLING-START; `0` = from rest). It is a start
+  OVERRIDE: the recording carries `EXPERIMENT=start_override:ego_initial_speed`, every freshest-per-scenario picker and the suite
+  ledger reject it, and it is never a scenario's nightly sample. No scenario declares a rolling start in its own file.
 
 ---
 

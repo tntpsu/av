@@ -1,0 +1,1631 @@
+{
+ "gate": "T-CAP-ROLLING-START gate R1 (roadmap O3, clause 2)",
+ "preregistered_in": "61f0293 (2026-11-25 14:48:51 EST), docs/agent/tasks.md",
+ "capability_commit": "ff73d8b",
+ "ran": "2026-11-25 14:49:03 - 15:31:33 EST",
+ "player_built": "2026-11-25 14:26",
+ "launch": "start_av_stack.sh --track-yaml <scenario> --camera-stride 22 --duration 90 --skip-unity-build-if-clean [--ego-initial-speed 12]",
+ "verdict_tool": "tools/analyze/lane_change_scenario_gate.py <recording>",
+ "criteria": {
+  "C1_rolling_PASS": "12 of 12",
+  "C2_standing_PASS": "12 of 12",
+  "C3_lint_rolling_start_speed_PASS": "24 of 24",
+  "C4_regime_as_cell": "24 of 24",
+  "C5_latest_per_scenario_is_standing": {
+   "L2": "recording_20261125_152613.h5",
+   "L3": "recording_20261125_152951.h5",
+   "both_pickers": "lane_change_scenario_gate.py --latest-per-scenario, suite_history.latest_per_track"
+  },
+  "reruns": 0
+ },
+ "runs": [
+  {
+   "label": "r1_awake_l2_standing_1",
+   "scenario": "highway_3lane_l2_pass_slow_lead",
+   "arm": "standing",
+   "regime": "awake",
+   "repeat": 1,
+   "launched": "14:49:03",
+   "recording": "recording_20261125_144906.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "awake-mixed \u2014 regular-50 ms fraction 0.48 (47\u201353 ms), median dt 50.0 ms (mean 46.7) on veh",
+   "player_log_kick": "no kick line",
+   "frames": 1926,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: a standing start: none declared, none applied",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": null,
+   "changes": [
+    [
+     31.3,
+     2,
+     1,
+     "success",
+     3.73
+    ],
+    [
+     55.02,
+     1,
+     2,
+     "success",
+     4.2
+    ]
+   ],
+   "first_commit_s": 31.3,
+   "abort": null,
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 77.0,
+    "Trajectory": 98.96,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    98.96
+   ],
+   "overall": 97.25,
+   "ttc_min_s": 20.32,
+   "collisions": 0,
+   "rho_measured_max": 0.248,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.799
+  },
+  {
+   "label": "r1_awake_l2_rolling_1",
+   "scenario": "highway_3lane_l2_pass_slow_lead",
+   "arm": "rolling",
+   "regime": "awake",
+   "repeat": 1,
+   "launched": "14:50:48",
+   "recording": "recording_20261125_145050.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "awake-mixed \u2014 regular-50 ms fraction 0.43 (47\u201353 ms), median dt 50.0 ms (mean 46.3) on veh",
+   "player_log_kick": "rolling start at 12.00 m/s, t=0.37s",
+   "frames": 1943,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: declared 12.00 m/s (launch_option), applied 12.00 m/s from frame 0; first recorded speed 12.00 m/s (-0.00)",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": "start_override:ego_initial_speed",
+   "changes": [
+    [
+     12.07,
+     2,
+     1,
+     "success",
+     3.72
+    ],
+    [
+     35.7,
+     1,
+     2,
+     "success",
+     4.21
+    ]
+   ],
+   "first_commit_s": 12.07,
+   "abort": null,
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 77.0,
+    "Trajectory": 99.12,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.12
+   ],
+   "overall": 97.29,
+   "ttc_min_s": 20.11,
+   "collisions": 0,
+   "rho_measured_max": 0.197,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.729
+  },
+  {
+   "label": "r1_awake_l3_standing_1",
+   "scenario": "highway_3lane_l3_abort_accelerating_follower",
+   "arm": "standing",
+   "regime": "awake",
+   "repeat": 1,
+   "launched": "14:52:31",
+   "recording": "recording_20261125_145234.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "awake-mixed \u2014 regular-50 ms fraction 0.55 (47\u201353 ms), median dt 50.0 ms (mean 46.0) on veh",
+   "player_log_kick": "no kick line",
+   "frames": 1957,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: a standing start: none declared, none applied",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": null,
+   "changes": [
+    [
+     34.65,
+     2,
+     1,
+     "aborted_justified",
+     null
+    ],
+    [
+     44.63,
+     2,
+     1,
+     "success",
+     5.09
+    ],
+    [
+     66.53,
+     1,
+     2,
+     "success",
+     4.25
+    ]
+   ],
+   "first_commit_s": 34.65,
+   "abort": {
+    "commit_t_s": 34.65,
+    "abort_t_s": 35.83,
+    "progress_at_abort": 0.186,
+    "excursion": "peak excursion toward lane 1 over the whole abort 0.468 m (\u2264 0.9: the body stays on the lane-2 side of the divider)"
+   },
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 73.37,
+    "Trajectory": 99.04,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.04
+   ],
+   "overall": 96.87,
+   "ttc_min_s": 20.37,
+   "collisions": 0,
+   "rho_measured_max": 0.375,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.655
+  },
+  {
+   "label": "r1_awake_l3_rolling_1",
+   "scenario": "highway_3lane_l3_abort_accelerating_follower",
+   "arm": "rolling",
+   "regime": "awake",
+   "repeat": 1,
+   "launched": "14:54:15",
+   "recording": "recording_20261125_145418.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "awake-mixed \u2014 regular-50 ms fraction 0.40 (47\u201353 ms), median dt 50.0 ms (mean 46.4) on veh",
+   "player_log_kick": "rolling start at 12.00 m/s, t=0.45s",
+   "frames": 1940,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: declared 12.00 m/s (launch_option), applied 12.00 m/s from frame 0; first recorded speed 12.00 m/s (-0.00)",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": "start_override:ego_initial_speed",
+   "changes": [
+    [
+     15.24,
+     2,
+     1,
+     "aborted_justified",
+     null
+    ],
+    [
+     25.12,
+     2,
+     1,
+     "success",
+     4.47
+    ],
+    [
+     46.58,
+     1,
+     2,
+     "success",
+     4.23
+    ]
+   ],
+   "first_commit_s": 15.24,
+   "abort": {
+    "commit_t_s": 15.24,
+    "abort_t_s": 16.4,
+    "progress_at_abort": 0.186,
+    "excursion": "peak excursion toward lane 1 over the whole abort 0.469 m (\u2264 0.9: the body stays on the lane-2 side of the divider)"
+   },
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 77.0,
+    "Trajectory": 98.9,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    98.9
+   ],
+   "overall": 97.24,
+   "ttc_min_s": 20.24,
+   "collisions": 0,
+   "rho_measured_max": 0.215,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.583
+  },
+  {
+   "label": "r1_awake_l2_standing_2",
+   "scenario": "highway_3lane_l2_pass_slow_lead",
+   "arm": "standing",
+   "regime": "awake",
+   "repeat": 2,
+   "launched": "14:55:59",
+   "recording": "recording_20261125_145601.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "awake-mixed \u2014 regular-50 ms fraction 0.43 (47\u201353 ms), median dt 50.0 ms (mean 46.4) on veh",
+   "player_log_kick": "no kick line",
+   "frames": 1942,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: a standing start: none declared, none applied",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": null,
+   "changes": [
+    [
+     31.47,
+     2,
+     1,
+     "success",
+     3.73
+    ],
+    [
+     55.2,
+     1,
+     2,
+     "success",
+     4.22
+    ]
+   ],
+   "first_commit_s": 31.47,
+   "abort": null,
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 76.35,
+    "Trajectory": 99.04,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.04
+   ],
+   "overall": 97.2,
+   "ttc_min_s": 20.15,
+   "collisions": 0,
+   "rho_measured_max": 0.128,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.802
+  },
+  {
+   "label": "r1_awake_l2_rolling_2",
+   "scenario": "highway_3lane_l2_pass_slow_lead",
+   "arm": "rolling",
+   "regime": "awake",
+   "repeat": 2,
+   "launched": "14:57:42",
+   "recording": "recording_20261125_145745.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "awake-mixed \u2014 regular-50 ms fraction 0.38 (47\u201353 ms), median dt 50.0 ms (mean 46.6) on veh",
+   "player_log_kick": "rolling start at 12.00 m/s, t=0.45s",
+   "frames": 1930,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: declared 12.00 m/s (launch_option), applied 12.00 m/s from frame 0; first recorded speed 12.00 m/s (-0.00)",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": "start_override:ego_initial_speed",
+   "changes": [
+    [
+     12.18,
+     2,
+     1,
+     "success",
+     3.73
+    ],
+    [
+     35.72,
+     1,
+     2,
+     "success",
+     4.21
+    ]
+   ],
+   "first_commit_s": 12.18,
+   "abort": null,
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 77.0,
+    "Trajectory": 99.09,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.09
+   ],
+   "overall": 97.28,
+   "ttc_min_s": 20.03,
+   "collisions": 0,
+   "rho_measured_max": 0.375,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.757
+  },
+  {
+   "label": "r1_awake_l3_standing_2",
+   "scenario": "highway_3lane_l3_abort_accelerating_follower",
+   "arm": "standing",
+   "regime": "awake",
+   "repeat": 2,
+   "launched": "14:59:26",
+   "recording": "recording_20261125_145928.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "awake-mixed \u2014 regular-50 ms fraction 0.43 (47\u201353 ms), median dt 50.0 ms (mean 46.4) on veh",
+   "player_log_kick": "no kick line",
+   "frames": 1942,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: a standing start: none declared, none applied",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": null,
+   "changes": [
+    [
+     34.9,
+     2,
+     1,
+     "aborted_justified",
+     null
+    ],
+    [
+     44.72,
+     2,
+     1,
+     "success",
+     5.12
+    ],
+    [
+     66.6,
+     1,
+     2,
+     "success",
+     4.25
+    ]
+   ],
+   "first_commit_s": 34.9,
+   "abort": {
+    "commit_t_s": 34.9,
+    "abort_t_s": 36.07,
+    "progress_at_abort": 0.183,
+    "excursion": "peak excursion toward lane 1 over the whole abort 0.466 m (\u2264 0.9: the body stays on the lane-2 side of the divider)"
+   },
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 72.29,
+    "Trajectory": 99.0,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.0
+   ],
+   "overall": 96.75,
+   "ttc_min_s": 20.5,
+   "collisions": 0,
+   "rho_measured_max": 0.208,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.576
+  },
+  {
+   "label": "r1_awake_l3_rolling_2",
+   "scenario": "highway_3lane_l3_abort_accelerating_follower",
+   "arm": "rolling",
+   "regime": "awake",
+   "repeat": 2,
+   "launched": "15:01:09",
+   "recording": "recording_20261125_150112.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "awake-mixed \u2014 regular-50 ms fraction 0.45 (47\u201353 ms), median dt 50.0 ms (mean 46.6) on veh",
+   "player_log_kick": "rolling start at 12.00 m/s, t=0.40s",
+   "frames": 1931,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: declared 12.00 m/s (launch_option), applied 12.00 m/s from frame 0; first recorded speed 12.00 m/s (-0.00)",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": "start_override:ego_initial_speed",
+   "changes": [
+    [
+     15.16,
+     2,
+     1,
+     "aborted_justified",
+     null
+    ],
+    [
+     24.96,
+     2,
+     1,
+     "success",
+     4.45
+    ],
+    [
+     46.58,
+     1,
+     2,
+     "success",
+     4.23
+    ]
+   ],
+   "first_commit_s": 15.16,
+   "abort": {
+    "commit_t_s": 15.16,
+    "abort_t_s": 16.32,
+    "progress_at_abort": 0.186,
+    "excursion": "peak excursion toward lane 1 over the whole abort 0.459 m (\u2264 0.9: the body stays on the lane-2 side of the divider)"
+   },
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 77.0,
+    "Trajectory": 98.86,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    98.86
+   ],
+   "overall": 97.23,
+   "ttc_min_s": 20.36,
+   "collisions": 0,
+   "rho_measured_max": 0.334,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.637
+  },
+  {
+   "label": "r1_awake_l2_standing_3",
+   "scenario": "highway_3lane_l2_pass_slow_lead",
+   "arm": "standing",
+   "regime": "awake",
+   "repeat": 3,
+   "launched": "15:02:53",
+   "recording": "recording_20261125_150255.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "awake-mixed \u2014 regular-50 ms fraction 0.44 (47\u201353 ms), median dt 50.0 ms (mean 46.3) on veh",
+   "player_log_kick": "no kick line",
+   "frames": 1945,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: a standing start: none declared, none applied",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": null,
+   "changes": [
+    [
+     31.35,
+     2,
+     1,
+     "success",
+     3.7
+    ],
+    [
+     55.1,
+     1,
+     2,
+     "success",
+     4.2
+    ]
+   ],
+   "first_commit_s": 31.35,
+   "abort": null,
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 76.62,
+    "Trajectory": 98.97,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    98.97
+   ],
+   "overall": 97.21,
+   "ttc_min_s": 20.3,
+   "collisions": 0,
+   "rho_measured_max": 0.397,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.733
+  },
+  {
+   "label": "r1_awake_l2_rolling_3",
+   "scenario": "highway_3lane_l2_pass_slow_lead",
+   "arm": "rolling",
+   "regime": "awake",
+   "repeat": 3,
+   "launched": "15:04:36",
+   "recording": "recording_20261125_150439.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "awake-mixed \u2014 regular-50 ms fraction 0.72 (47\u201353 ms), median dt 50.0 ms (mean 46.7) on veh",
+   "player_log_kick": "rolling start at 12.00 m/s, t=0.49s",
+   "frames": 1929,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: declared 12.00 m/s (launch_option), applied 12.00 m/s from frame 0; first recorded speed 12.00 m/s (-0.00)",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": "start_override:ego_initial_speed",
+   "changes": [
+    [
+     12.0,
+     2,
+     1,
+     "success",
+     3.72
+    ],
+    [
+     35.52,
+     1,
+     2,
+     "success",
+     4.18
+    ]
+   ],
+   "first_commit_s": 12.0,
+   "abort": null,
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 77.0,
+    "Trajectory": 99.05,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.05
+   ],
+   "overall": 97.27,
+   "ttc_min_s": 20.18,
+   "collisions": 0,
+   "rho_measured_max": 0.248,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.908
+  },
+  {
+   "label": "r1_awake_l3_standing_3",
+   "scenario": "highway_3lane_l3_abort_accelerating_follower",
+   "arm": "standing",
+   "regime": "awake",
+   "repeat": 3,
+   "launched": "15:06:20",
+   "recording": "recording_20261125_150622.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "awake-mixed \u2014 regular-50 ms fraction 0.41 (47\u201353 ms), median dt 50.0 ms (mean 46.5) on veh",
+   "player_log_kick": "no kick line",
+   "frames": 1935,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: a standing start: none declared, none applied",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": null,
+   "changes": [
+    [
+     35.17,
+     2,
+     1,
+     "aborted_justified",
+     null
+    ],
+    [
+     45.13,
+     2,
+     1,
+     "success",
+     5.07
+    ],
+    [
+     67.0,
+     1,
+     2,
+     "success",
+     4.2
+    ]
+   ],
+   "first_commit_s": 35.17,
+   "abort": {
+    "commit_t_s": 35.17,
+    "abort_t_s": 36.36,
+    "progress_at_abort": 0.184,
+    "excursion": "peak excursion toward lane 1 over the whole abort 0.448 m (\u2264 0.9: the body stays on the lane-2 side of the divider)"
+   },
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 71.0,
+    "Trajectory": 99.06,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.06
+   ],
+   "overall": 96.62,
+   "ttc_min_s": 20.24,
+   "collisions": 0,
+   "rho_measured_max": 0.109,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.519
+  },
+  {
+   "label": "r1_awake_l3_rolling_3",
+   "scenario": "highway_3lane_l3_abort_accelerating_follower",
+   "arm": "rolling",
+   "regime": "awake",
+   "repeat": 3,
+   "launched": "15:08:03",
+   "recording": "recording_20261125_150806.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "awake-mixed \u2014 regular-50 ms fraction 0.42 (47\u201353 ms), median dt 50.0 ms (mean 46.2) on veh",
+   "player_log_kick": "rolling start at 12.00 m/s, t=0.47s",
+   "frames": 1947,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: declared 12.00 m/s (launch_option), applied 12.00 m/s from frame 0; first recorded speed 12.00 m/s (-0.00)",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": "start_override:ego_initial_speed",
+   "changes": [
+    [
+     15.32,
+     2,
+     1,
+     "aborted_justified",
+     null
+    ],
+    [
+     25.45,
+     2,
+     1,
+     "success",
+     4.52
+    ],
+    [
+     46.82,
+     1,
+     2,
+     "success",
+     4.24
+    ]
+   ],
+   "first_commit_s": 15.32,
+   "abort": {
+    "commit_t_s": 15.32,
+    "abort_t_s": 16.53,
+    "progress_at_abort": 0.19,
+    "excursion": "peak excursion toward lane 1 over the whole abort 0.529 m (\u2264 0.9: the body stays on the lane-2 side of the divider)"
+   },
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 77.0,
+    "Trajectory": 98.8,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    98.8
+   ],
+   "overall": 97.21,
+   "ttc_min_s": 20.11,
+   "collisions": 0,
+   "rho_measured_max": 0.332,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.633
+  },
+  {
+   "label": "r1_asleep_l2_rolling_1",
+   "scenario": "highway_3lane_l2_pass_slow_lead",
+   "arm": "rolling",
+   "regime": "asleep",
+   "repeat": 1,
+   "launched": "15:09:47",
+   "recording": "recording_20261125_150955.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "asleep \u2014 regular-50 ms fraction 0.03 (47\u201353 ms), median dt 35.3 ms (mean 47.2) on vehicle/",
+   "player_log_kick": "rolling start at 12.00 m/s, t=0.47s",
+   "frames": 1908,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: declared 12.00 m/s (launch_option), applied 12.00 m/s from frame 0; first recorded speed 12.00 m/s (-0.00)",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": "start_override:ego_initial_speed",
+   "changes": [
+    [
+     12.27,
+     2,
+     1,
+     "success",
+     3.76
+    ],
+    [
+     35.85,
+     1,
+     2,
+     "success",
+     4.22
+    ]
+   ],
+   "first_commit_s": 12.27,
+   "abort": null,
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 77.0,
+    "Trajectory": 99.15,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.15
+   ],
+   "overall": 97.29,
+   "ttc_min_s": 19.96,
+   "collisions": 0,
+   "rho_measured_max": 0.178,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.721
+  },
+  {
+   "label": "r1_asleep_l2_standing_1",
+   "scenario": "highway_3lane_l2_pass_slow_lead",
+   "arm": "standing",
+   "regime": "asleep",
+   "repeat": 1,
+   "launched": "15:11:36",
+   "recording": "recording_20261125_151144.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "asleep \u2014 regular-50 ms fraction 0.03 (47\u201353 ms), median dt 35.4 ms (mean 47.4) on vehicle/",
+   "player_log_kick": "no kick line",
+   "frames": 1900,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: a standing start: none declared, none applied",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": null,
+   "changes": [
+    [
+     31.71,
+     2,
+     1,
+     "success",
+     3.74
+    ],
+    [
+     55.44,
+     1,
+     2,
+     "success",
+     4.22
+    ]
+   ],
+   "first_commit_s": 31.71,
+   "abort": null,
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 76.0,
+    "Trajectory": 99.19,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.19
+   ],
+   "overall": 97.19,
+   "ttc_min_s": 20.21,
+   "collisions": 0,
+   "rho_measured_max": 0.17,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.771
+  },
+  {
+   "label": "r1_asleep_l3_rolling_1",
+   "scenario": "highway_3lane_l3_abort_accelerating_follower",
+   "arm": "rolling",
+   "regime": "asleep",
+   "repeat": 1,
+   "launched": "15:13:25",
+   "recording": "recording_20261125_151332.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "asleep \u2014 regular-50 ms fraction 0.03 (47\u201353 ms), median dt 35.3 ms (mean 47.2) on vehicle/",
+   "player_log_kick": "rolling start at 12.00 m/s, t=0.50s",
+   "frames": 1906,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: declared 12.00 m/s (launch_option), applied 12.00 m/s from frame 0; first recorded speed 12.00 m/s (-0.00)",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": "start_override:ego_initial_speed",
+   "changes": [
+    [
+     15.37,
+     2,
+     1,
+     "aborted_justified",
+     null
+    ],
+    [
+     25.21,
+     2,
+     1,
+     "success",
+     4.53
+    ],
+    [
+     46.82,
+     1,
+     2,
+     "success",
+     4.23
+    ]
+   ],
+   "first_commit_s": 15.37,
+   "abort": {
+    "commit_t_s": 15.37,
+    "abort_t_s": 16.51,
+    "progress_at_abort": 0.183,
+    "excursion": "peak excursion toward lane 1 over the whole abort 0.46 m (\u2264 0.9: the body stays on the lane-2 side of the divider)"
+   },
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 77.0,
+    "Trajectory": 98.9,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    98.9
+   ],
+   "overall": 97.24,
+   "ttc_min_s": 20.16,
+   "collisions": 0,
+   "rho_measured_max": 0.36,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.646
+  },
+  {
+   "label": "r1_asleep_l3_standing_1",
+   "scenario": "highway_3lane_l3_abort_accelerating_follower",
+   "arm": "standing",
+   "regime": "asleep",
+   "repeat": 1,
+   "launched": "15:15:13",
+   "recording": "recording_20261125_151521.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "asleep \u2014 regular-50 ms fraction 0.04 (47\u201353 ms), median dt 35.3 ms (mean 47.4) on vehicle/",
+   "player_log_kick": "no kick line",
+   "frames": 1900,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: a standing start: none declared, none applied",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": null,
+   "changes": [
+    [
+     35.24,
+     2,
+     1,
+     "aborted_justified",
+     null
+    ],
+    [
+     45.14,
+     2,
+     1,
+     "success",
+     5.09
+    ],
+    [
+     66.97,
+     1,
+     2,
+     "success",
+     4.22
+    ]
+   ],
+   "first_commit_s": 35.24,
+   "abort": {
+    "commit_t_s": 35.24,
+    "abort_t_s": 36.39,
+    "progress_at_abort": 0.183,
+    "excursion": "peak excursion toward lane 1 over the whole abort 0.463 m (\u2264 0.9: the body stays on the lane-2 side of the divider)"
+   },
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 71.0,
+    "Trajectory": 98.95,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    98.95
+   ],
+   "overall": 96.59,
+   "ttc_min_s": 20.48,
+   "collisions": 0,
+   "rho_measured_max": 0.172,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.559
+  },
+  {
+   "label": "r1_asleep_l2_rolling_2",
+   "scenario": "highway_3lane_l2_pass_slow_lead",
+   "arm": "rolling",
+   "regime": "asleep",
+   "repeat": 2,
+   "launched": "15:17:02",
+   "recording": "recording_20261125_151710.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "asleep \u2014 regular-50 ms fraction 0.04 (47\u201353 ms), median dt 35.3 ms (mean 47.0) on vehicle/",
+   "player_log_kick": "rolling start at 12.00 m/s, t=0.51s",
+   "frames": 1917,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: declared 12.00 m/s (launch_option), applied 12.00 m/s from frame 0; first recorded speed 12.00 m/s (-0.00)",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": "start_override:ego_initial_speed",
+   "changes": [
+    [
+     12.21,
+     2,
+     1,
+     "success",
+     3.74
+    ],
+    [
+     35.67,
+     1,
+     2,
+     "success",
+     4.21
+    ]
+   ],
+   "first_commit_s": 12.21,
+   "abort": null,
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 77.0,
+    "Trajectory": 99.19,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.19
+   ],
+   "overall": 97.3,
+   "ttc_min_s": 20.04,
+   "collisions": 0,
+   "rho_measured_max": 0.166,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.818
+  },
+  {
+   "label": "r1_asleep_l2_standing_2",
+   "scenario": "highway_3lane_l2_pass_slow_lead",
+   "arm": "standing",
+   "regime": "asleep",
+   "repeat": 2,
+   "launched": "15:18:51",
+   "recording": "recording_20261125_151858.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "asleep \u2014 regular-50 ms fraction 0.05 (47\u201353 ms), median dt 35.5 ms (mean 47.6) on vehicle/",
+   "player_log_kick": "no kick line",
+   "frames": 1891,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: a standing start: none declared, none applied",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": null,
+   "changes": [
+    [
+     31.78,
+     2,
+     1,
+     "success",
+     3.73
+    ],
+    [
+     55.57,
+     1,
+     2,
+     "success",
+     4.23
+    ]
+   ],
+   "first_commit_s": 31.78,
+   "abort": null,
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 76.97,
+    "Trajectory": 99.19,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.19
+   ],
+   "overall": 97.3,
+   "ttc_min_s": 20.22,
+   "collisions": 0,
+   "rho_measured_max": 0.216,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.745
+  },
+  {
+   "label": "r1_asleep_l3_rolling_2",
+   "scenario": "highway_3lane_l3_abort_accelerating_follower",
+   "arm": "rolling",
+   "regime": "asleep",
+   "repeat": 2,
+   "launched": "15:20:39",
+   "recording": "recording_20261125_152047.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "asleep \u2014 regular-50 ms fraction 0.03 (47\u201353 ms), median dt 35.4 ms (mean 47.5) on vehicle/",
+   "player_log_kick": "rolling start at 12.00 m/s, t=0.53s",
+   "frames": 1894,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: declared 12.00 m/s (launch_option), applied 12.00 m/s from frame 0; first recorded speed 12.00 m/s (-0.00)",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": "start_override:ego_initial_speed",
+   "changes": [
+    [
+     15.26,
+     2,
+     1,
+     "aborted_justified",
+     null
+    ],
+    [
+     25.36,
+     2,
+     1,
+     "success",
+     4.51
+    ],
+    [
+     46.86,
+     1,
+     2,
+     "success",
+     4.28
+    ]
+   ],
+   "first_commit_s": 15.26,
+   "abort": {
+    "commit_t_s": 15.26,
+    "abort_t_s": 16.48,
+    "progress_at_abort": 0.194,
+    "excursion": "peak excursion toward lane 1 over the whole abort 0.497 m (\u2264 0.9: the body stays on the lane-2 side of the divider)"
+   },
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 77.0,
+    "Trajectory": 99.02,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.02
+   ],
+   "overall": 97.26,
+   "ttc_min_s": 19.98,
+   "collisions": 0,
+   "rho_measured_max": 0.238,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.58
+  },
+  {
+   "label": "r1_asleep_l3_standing_2",
+   "scenario": "highway_3lane_l3_abort_accelerating_follower",
+   "arm": "standing",
+   "regime": "asleep",
+   "repeat": 2,
+   "launched": "15:22:28",
+   "recording": "recording_20261125_152236.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "asleep \u2014 regular-50 ms fraction 0.03 (47\u201353 ms), median dt 35.4 ms (mean 47.6) on vehicle/",
+   "player_log_kick": "no kick line",
+   "frames": 1892,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: a standing start: none declared, none applied",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": null,
+   "changes": [
+    [
+     34.77,
+     2,
+     1,
+     "aborted_justified",
+     null
+    ],
+    [
+     44.8,
+     2,
+     1,
+     "success",
+     5.06
+    ],
+    [
+     66.81,
+     1,
+     2,
+     "success",
+     4.27
+    ]
+   ],
+   "first_commit_s": 34.77,
+   "abort": {
+    "commit_t_s": 34.77,
+    "abort_t_s": 35.98,
+    "progress_at_abort": 0.194,
+    "excursion": "peak excursion toward lane 1 over the whole abort 0.501 m (\u2264 0.9: the body stays on the lane-2 side of the divider)"
+   },
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 71.0,
+    "Trajectory": 99.04,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.04
+   ],
+   "overall": 96.62,
+   "ttc_min_s": 20.24,
+   "collisions": 0,
+   "rho_measured_max": 0.218,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.577
+  },
+  {
+   "label": "r1_asleep_l2_rolling_3",
+   "scenario": "highway_3lane_l2_pass_slow_lead",
+   "arm": "rolling",
+   "regime": "asleep",
+   "repeat": 3,
+   "launched": "15:24:17",
+   "recording": "recording_20261125_152425.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "asleep \u2014 regular-50 ms fraction 0.03 (47\u201353 ms), median dt 35.4 ms (mean 47.2) on vehicle/",
+   "player_log_kick": "rolling start at 12.00 m/s, t=0.54s",
+   "frames": 1910,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: declared 12.00 m/s (launch_option), applied 12.00 m/s from frame 0; first recorded speed 12.00 m/s (-0.00)",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": "start_override:ego_initial_speed",
+   "changes": [
+    [
+     12.19,
+     2,
+     1,
+     "success",
+     3.74
+    ],
+    [
+     35.67,
+     1,
+     2,
+     "success",
+     4.23
+    ]
+   ],
+   "first_commit_s": 12.19,
+   "abort": null,
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 77.0,
+    "Trajectory": 99.12,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.12
+   ],
+   "overall": 97.29,
+   "ttc_min_s": 20.09,
+   "collisions": 0,
+   "rho_measured_max": 0.294,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.755
+  },
+  {
+   "label": "r1_asleep_l2_standing_3",
+   "scenario": "highway_3lane_l2_pass_slow_lead",
+   "arm": "standing",
+   "regime": "asleep",
+   "repeat": 3,
+   "launched": "15:26:05",
+   "recording": "recording_20261125_152613.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "asleep \u2014 regular-50 ms fraction 0.03 (47\u201353 ms), median dt 35.3 ms (mean 47.4) on vehicle/",
+   "player_log_kick": "no kick line",
+   "frames": 1902,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: a standing start: none declared, none applied",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": null,
+   "changes": [
+    [
+     31.76,
+     2,
+     1,
+     "success",
+     3.76
+    ],
+    [
+     55.42,
+     1,
+     2,
+     "success",
+     4.2
+    ]
+   ],
+   "first_commit_s": 31.76,
+   "abort": null,
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 77.0,
+    "Trajectory": 99.12,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.12
+   ],
+   "overall": 97.29,
+   "ttc_min_s": 20.26,
+   "collisions": 0,
+   "rho_measured_max": 0.342,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.843
+  },
+  {
+   "label": "r1_asleep_l3_rolling_3",
+   "scenario": "highway_3lane_l3_abort_accelerating_follower",
+   "arm": "rolling",
+   "regime": "asleep",
+   "repeat": 3,
+   "launched": "15:27:54",
+   "recording": "recording_20261125_152802.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "asleep \u2014 regular-50 ms fraction 0.04 (47\u201353 ms), median dt 35.3 ms (mean 47.5) on vehicle/",
+   "player_log_kick": "rolling start at 12.00 m/s, t=0.54s",
+   "frames": 1896,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: declared 12.00 m/s (launch_option), applied 12.00 m/s from frame 0; first recorded speed 12.00 m/s (-0.00)",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": "start_override:ego_initial_speed",
+   "changes": [
+    [
+     15.22,
+     2,
+     1,
+     "aborted_justified",
+     null
+    ],
+    [
+     25.03,
+     2,
+     1,
+     "success",
+     4.47
+    ],
+    [
+     46.57,
+     1,
+     2,
+     "success",
+     4.23
+    ]
+   ],
+   "first_commit_s": 15.22,
+   "abort": {
+    "commit_t_s": 15.22,
+    "abort_t_s": 16.36,
+    "progress_at_abort": 0.177,
+    "excursion": "peak excursion toward lane 1 over the whole abort 0.422 m (\u2264 0.9: the body stays on the lane-2 side of the divider)"
+   },
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 77.0,
+    "Trajectory": 99.18,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.18
+   ],
+   "overall": 97.3,
+   "ttc_min_s": 20.26,
+   "collisions": 0,
+   "rho_measured_max": 0.295,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.614
+  },
+  {
+   "label": "r1_asleep_l3_standing_3",
+   "scenario": "highway_3lane_l3_abort_accelerating_follower",
+   "arm": "standing",
+   "regime": "asleep",
+   "repeat": 3,
+   "launched": "15:29:43",
+   "recording": "recording_20261125_152951.h5",
+   "launcher_exit": "rc=0",
+   "gate": "gate=0 PASS",
+   "cadence": "asleep \u2014 regular-50 ms fraction 0.05 (47\u201353 ms), median dt 35.5 ms (mean 47.3) on vehicle/",
+   "player_log_kick": "no kick line",
+   "frames": 1902,
+   "verdict": "PASS",
+   "n_fail": 0,
+   "n_warn": 0,
+   "checks_not_ok": [],
+   "lint_rolling_start_speed": "[PASS] rolling_start_speed: a standing start: none declared, none applied",
+   "lint_fail": [],
+   "lint_warn": [],
+   "experiment_arm": null,
+   "changes": [
+    [
+     35.02,
+     2,
+     1,
+     "aborted_justified",
+     null
+    ],
+    [
+     45.04,
+     2,
+     1,
+     "success",
+     5.07
+    ],
+    [
+     66.97,
+     1,
+     2,
+     "success",
+     4.26
+    ]
+   ],
+   "first_commit_s": 35.02,
+   "abort": {
+    "commit_t_s": 35.02,
+    "abort_t_s": 36.22,
+    "progress_at_abort": 0.192,
+    "excursion": "peak excursion toward lane 1 over the whole abort 0.45 m (\u2264 0.9: the body stays on the lane-2 side of the divider)"
+   },
+   "lane_compliance": 100.0,
+   "layers": {
+    "Perception": 71.06,
+    "Trajectory": 99.27,
+    "Control": 100.0,
+    "LongitudinalComfort": 100.0,
+    "Safety": 100.0,
+    "SignalIntegrity": 100.0,
+    "SpeedCompliance": 100.0,
+    "LaneCompliance": 100.0
+   },
+   "min_scored_layer": [
+    "Trajectory",
+    99.27
+   ],
+   "overall": 96.67,
+   "ttc_min_s": 20.27,
+   "collisions": 0,
+   "rho_measured_max": 0.232,
+   "rho_planner": 0.5,
+   "car_lat_accel_p95_max": 0.577
+  }
+ ]
+}

@@ -1,6 +1,68 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-25 06:10 (retention reads a recording's stamp — `facc7cf`, `9c2c70b`; the pool is 484 files / 35.1 GiB after the manual prune, 183 GiB free; night 4 read clean on the reduced pool, O0 4 / 7; tooling only; local main is not pushed). Previous: 2026-11-24 13:10 (the ACC mail reads its report by the report's own structure — `dff5f76`, `ccb321d`, `7f14c8a`; the lint dates each arm key — `f49ae22`, `9eb498d`, pool WARN 1619 → 119; tooling only, neither seen in a sent mail yet; local main is not pushed).
+**Last updated:** 2026-11-25 15:41 (a drive can start at speed — `ff73d8b`; gate R1 passed every preregistered criterion, 24 of 24, O3 clause 2 the user's to confirm; the pool is bounded and a prune writes its own manifest — `6a4a0f2`, `4a3b71c`, `475fc32`; 511 recordings / 35.8 GiB, 181 GiB free; the player was rebuilt 14:26, a standing start unchanged by source; local main is not pushed). Previous: 2026-11-25 06:10 (retention reads a recording's stamp — `facc7cf`, `9c2c70b`; the pool was 484 files / 35.1 GiB after the manual prune; night 4 read clean on the reduced pool, O0 4 / 7; tooling only).
+
+## 2026-11-25 15:41 — a drive can start at speed: rolling-start gate R1 passed 24 of 24 (O3 clause 2, the user's to confirm); the recordings pool is bounded (O0) — not pushed
+
+**State: one capability behind a per-run request; no controller, config or scorer change.** The player was rebuilt 2026-11-25 14:26 from
+`ff73d8b`'s C#. A standing start is unchanged by source — the new C# runs only when a command carries `rolling_start_speed_mps > 0` — and no
+track declares a rolling start, so the nightly measures what it measured yesterday. Commits since the 06:10 entry: `6a4a0f2`, `4a3b71c`,
+`475fc32`, `e81e101`, `756a2c5` (retention, launcher, the night's reports), `ff73d8b` (the start handshake), `61f0293` (gate R1 preregistered),
+and this entry's. The record is in `tasks.md` under T-CAP-ROLLING-START, T-PRUNE-MANIFEST-OVERWRITTEN and T-RECORDINGS-POOL-NO-SIZE-BOUND (all
+DONE); the gate's per-run evidence is `data/reports/rolling_start_gate_r1_2026-11-25.json`; the contract is in `architecture.md` "Start speed".
+
+### Measurement
+
+- **Gate R1 — criteria committed 14:48:51 (`61f0293`), runs launched 14:49:03 → 15:29:43.** L2 and L3 × standing / rolling at 12 m/s × awake /
+  asleep × 3 repeats = 24 runs. C1 rolling PASS 12 of 12; C2 standing PASS 12 of 12; C3 lint `rolling_start_speed` PASS 24 of 24 (first recorded
+  speed 12.00 m/s on all 12 rolling runs; the whole lint 0 FAIL / 0 WARN on all 24); C4 every run in its cell's cadence regime (awake =
+  `awake-mixed`, regular-50 ms fraction 0.38–0.72; asleep 0.03–0.05); C5 both pickers name a standing run for L2 and L3. No re-run, no WARN
+  inside a PASS, no run dropped.
+- **A rolling start moves the scenario 19–20 s earlier and changes no outcome.** First commit: L2 31.30–31.78 s from rest, 12.00–12.27 s
+  rolling; L3 34.65–35.24 s / 15.16–15.37 s. The same change sequence in 24 of 24 (L2: two successes; L3: a justified abort, then two successes);
+  L3's abort 1.14–1.22 s after its commit in both arms, excursion 0.448–0.501 m from rest and 0.422–0.529 m rolling (gate ≤ 0.9); LaneCompliance
+  100 on all 24; lowest scored layer Trajectory 98.80–99.27; TTC min 19.96–20.50 s. Every change begins after the scorer's 10 s start-up exclusion.
+- **Not diagnosed:** L3's Perception reads 71.0–73.4 from rest and 77.0 rolling (L2: 76.0–77.0 / 77.0). Report-only on the 3-lane track
+  (T-PERC-SINGLE-LINE-FALLBACK); it gates nothing here.
+- **The standing arm on the rebuilt player reads what the nightly read on the 11-22 player:** overall 97.2–97.3 on L2, 96.6–96.9 on L3 (nightly
+  97.3 / 96.6). That is the only evidence run on the new player from rest; the six lateral base tracks and the ACC scenarios have no run on it.
+- **The recordings pool:** 511 recordings, 35.8 GiB, 181 GiB free (58 %). Replayed with `plan()` for both of tonight's prunes (≈ 03:05
+  and ≈ 04:15): the 60 GiB bound and the 30 GiB free floor are not binding, and exactly one file goes — a 239 MiB `highway_h2_steady` recording
+  from 2026-04-19, 220 days old, cited only by work-log entries closed more than 45 days ago (rule `log_citation_expired`). Today's 27 runs were
+  strided (28 MiB each).
+- **Tonight's ACC sweep** will find the 15:26:13 (L2) and 15:29:51 (L3) standing runs as those scenarios' freshest samples — asleep, on the
+  rebuilt player. The 12 rolling runs carry `EXPERIMENT=start_override:ego_initial_speed` and are rejected by every picker and by the ledger.
+
+### Mechanism
+
+- **Why a handshake and not a velocity at spawn.** Unity is parked ≈ 29 s while the stack loads its models; a car given 12 m/s at spawn would
+  roll ≈ 350 m with nobody steering. So the stack asks once it has its first frame (every command carries `rolling_start_speed_mps`), Unity
+  applies it once (`CarController.StartRolling`: body velocity, wheel speed v / r, brake released, parking brake off, actors started) and reports
+  the applied speed on every frame (`vehicle/ego_initial_speed_mps`).
+- **A start override is an experiment arm.** `--ego-initial-speed` changes what a scenario file says, so its recording is an EXPERIMENT and can
+  never become a track's nightly sample; a track that declared the key in its own file would be a sample.
+- **Retention.** A prune run now writes its own manifest (`data/reports/prune/prune_<date>_<HHMMSS>.json`), the pool is bounded in size and in
+  free space with a 2-day floor, and a recording cited only under a closed work-log entry is released 45 days after the entry closed.
+
+### Not tested
+
+- Rolling start: a start on a curve or a grade (no initial yaw rate v0·κ is applied); a speed other than 12 m/s; a track that declares
+  `ego_initial_speed_mps` in its own file (the non-experiment path through the pickers and the ledger never ran); the ground-truth follower; a
+  moved start combined with a rolling one; the lateral base tracks, the ACC scenarios, L3b–L5; the regular awake cadence and the unattended-night
+  cluster; a scenario whose first event falls inside the first 10 s; the time between the kick and the first steering command (≈ 0.2 s on one
+  probe — not recorded, not linted).
+- Retention and launcher: no nightly has run with the new rules — the first is 2026-11-26, and it should leave two manifests. The pool bound has
+  never been binding on the real pool.
+- The rebuilt player under the nightly: tonight is its first night.
+
+### Open — the user's decisions
+
+- **Confirm O3 clause 2** (and clauses 1 and 3, read as met on 11-23). If all three stand, O3 is done and O2 is next in the confirmed order.
+- Whether L2–L5 should declare a rolling start in their own files — it changes what the nightly measures (19–20 s less launch per scenario).
+- Whether to diagnose the acceleration-phase throttle ↔ brake alternation noted under T-LONG-LAUNCH-OVERSHOOT (reported, not tuned), and L3's
+  Perception from rest against rolling.
+- Night 5 (2026-11-26) is not read: it had not run when this was written.
+- The decisions listed under the 06:10 entry below are unchanged.
 
 ## 2026-11-25 06:10 — retention reads a recording's stamp; the pool is 35 GiB after the manual prune (O0) — tooling only (not pushed)
 

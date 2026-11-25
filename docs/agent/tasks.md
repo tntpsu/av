@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-25 14:47 (T-CAP-ROLLING-START Unity half built — `ff73d8b`: a start handshake, arm `vehicle/ego_initial_speed_mps`, lint `rolling_start_speed`; three probes PASS (L2 awake, L3 awake, L2 asleep); gate R1 preregistered, NOT yet run. T-PRUNE-MANIFEST-OVERWRITTEN and T-RECORDINGS-POOL-NO-SIZE-BOUND DONE — `6a4a0f2`, `4a3b71c`, `475fc32`). Previous: 2026-11-25 06:10 (T-PRUNE-REFERENCE-SCAN-BY-STAMP DONE — `facc7cf`, `9c2c70b`: retention reads a recording's stamp, with or without the prefix and `.h5`; cited and on disk 104 → 147 files; the 11-26 prune plans 0 deletions where the old rule planned 8 heading-slip inputs; one input was already lost, the fit runs on 16 arcs; filed open: T-PRUNE-MANIFEST-OVERWRITTEN, T-RECORDINGS-POOL-NO-SIZE-BOUND).
+**Last updated:** 2026-11-25 15:41 (T-CAP-ROLLING-START gate R1 passed — every preregistered criterion met, 24 of 24 (12 rolling at 12 m/s, 12 standing; L2 + L3, both cadence regimes, 3 repeats), no re-run; per-run evidence `data/reports/rolling_start_gate_r1_2026-11-25.json`; O3 clause 2 is the user's to confirm. Not tested: a start on a curve or grade, another speed, a YAML-declared rolling start, L3b–L5 / ACC / base tracks). Previous: 2026-11-25 14:47 (T-CAP-ROLLING-START Unity half built — `ff73d8b`: a start handshake, arm `vehicle/ego_initial_speed_mps`, lint `rolling_start_speed`; three probes PASS; gate R1 preregistered in `61f0293`. T-PRUNE-MANIFEST-OVERWRITTEN and T-RECORDINGS-POOL-NO-SIZE-BOUND DONE — `6a4a0f2`, `4a3b71c`, `475fc32`).
 
 ---
 
@@ -2383,7 +2383,7 @@ ego; the arm recorded per frame (`vehicle/ego_initial_speed_mps`, the typed-visu
 checks frame 0's measured speed = v0 (else the Python seed reads a car at rest); then L2 / L3 A/B (standing vs rolling) × 5 pairs in both regimes; registry +
 runbook in the same commit. `tools/lane_compliance.py` `STARTUP_S = 10` stays until the A/B shows what a rolling start needs.
 
-**T-CAP-ROLLING-START — Unity half BUILT 2026-11-25 (`ff73d8b`); gate R1 OPEN — preregistered 2026-11-25 14:47, before any gate run.**
+**T-CAP-ROLLING-START — Unity half DONE 2026-11-25 (`ff73d8b`); gate R1 passed 15:31 on the criteria preregistered at 14:47 (`61f0293`, before any gate run) — 24 of 24, no re-run. O3 clause 2 is the user's to confirm.**
 *Built, and where it departs from the plan above:*
 - **A handshake, not a velocity at spawn.** Unity is parked for the ≈ 29 s the stack takes to load its models; a car given 12 m/s at spawn rolls
   350 m unsteered. The stack asks once it has its first frame and is about to enter the loop (`AVStack._request_rolling_start`): every command
@@ -2437,6 +2437,51 @@ The throttle-pulse / brake alternation that follows is NOT specific to the start
 - **A missed criterion stands** — the ruler is corrected only in a new round. A pass is read as "clause 2, the Unity half" for the user to confirm.
 - *Not covered by R1:* a start on a curve or a grade (no initial yaw rate v0·κ is applied), a speed other than 12 m/s, a track that declares the
   key in its own file, the ground-truth follower, a moved start combined with a rolling one, the lateral base tracks, L3b–L5.
+
+*Gate R1 — result (2026-11-25; launches 14:49:03 → 15:29:43, finished 15:31:33).* **Every preregistered criterion met; no run repeated, none dropped.**
+The 24 runs are written here as clock times only, so this entry does not pin them in the recordings pool; names, checks and per-run numbers are in
+`data/reports/rolling_start_gate_r1_2026-11-25.json`.
+
+| Criterion | Reading |
+|---|---|
+| C1 — rolling PASS | **12 of 12** (exit 0; 0 FAIL-level and 0 WARN-level checks in every run) |
+| C2 — standing PASS | **12 of 12**; no cell voided |
+| C3 — lint `rolling_start_speed` | **24 of 24 PASS.** Rolling: declared 12.00 m/s (`launch_option`) = applied 12.00 from frame 0, first recorded speed 12.00 m/s on all 12. Standing: none declared, none applied. The whole lint reads 0 FAIL / 0 WARN on all 24 |
+| C4 — the regime is the cell's | **24 of 24.** Awake block `awake-mixed` (regular-50 ms fraction 0.38–0.72, median dt 50.0 ms); asleep block `asleep` (0.03–0.05, median dt 35.3–35.5 ms) |
+| C5 — an arm is not a sample | `lane_change_scenario_gate.py --latest-per-scenario` and `suite_history.latest_per_track` both name the 15:26:13 standing run for L2 and the 15:29:51 standing run for L3; all 12 rolling runs carry `EXPERIMENT=start_override:ego_initial_speed` |
+| Unity health | 1,891–1,957 frames per run; 0 re-runs. Kick at Unity t = 0.37–0.54 s on every rolling run, no kick line on any standing run (`Player.log`) |
+
+*Reported, not gated (range over the 6 runs of an arm — 3 per regime):*
+
+| Quantity | L2 standing | L2 rolling | L3 standing | L3 rolling |
+|---|---|---|---|---|
+| Change sequence | 2 success × 6 | 2 success × 6 | justified abort + 2 success × 6 | justified abort + 2 success × 6 |
+| First commit, awake / asleep (s) | 31.30–31.47 / 31.71–31.78 | 12.00–12.18 / 12.19–12.27 | 34.65–35.17 / 34.77–35.24 | 15.16–15.32 / 15.22–15.37 |
+| Last change (s) | 55.02–55.57 | 35.52–35.85 | 66.53–67.00 | 46.57–46.86 |
+| L3 commit → abort (s) | — | — | 1.15–1.21 | 1.14–1.22 |
+| L3 abort excursion (gate ≤ 0.9 m) | — | — | 0.448–0.501 | 0.422–0.529 |
+| LaneCompliance | 100 | 100 | 100 | 100 |
+| Minimum scored layer (Trajectory) | 98.96–99.19 | 99.05–99.19 | 98.95–99.27 | 98.80–99.18 |
+| TTC min (gate ≥ 2.0 s) | 20.15–20.32 | 19.96–20.18 | 20.24–20.50 | 19.98–20.36 |
+| ρ_measured, max per run (planner 0.50) | 0.128–0.397 | 0.166–0.375 | 0.109–0.375 | 0.215–0.360 |
+| Car lateral accel p95, max per run (m/s²) | 0.733–0.843 | 0.721–0.908 | 0.519–0.655 | 0.580–0.646 |
+| Perception (report-only on this track) | 76.0–77.0 | 77.0 | 71.0–73.4 | 77.0 |
+
+*Reading — Measurement:* a rolling start moves the scenario 19–20 s earlier (first commit and last change alike) and changes no outcome: the
+same change sequence in 24 of 24, the abort 1.14–1.22 s after its commit in both arms, and each gated quantity of one arm inside the other arm's
+spread or close to it (TTC min within 0.26 s, the lowest layer within 0.15, the abort excursion within 0.03 m, car lateral accel within 0.07 m/s²). Every change in both arms begins after the scorer's start-up exclusion (`STARTUP_S = 10`): the earliest rolling commit is 12.00 s. The
+standing arm on the rebuilt player reads what the nightly read on the 11-22 player (overall 97.2–97.3 on L2, 96.6–96.9 on L3; nightly 97.3 / 96.6).
+One difference between the arms is not explained: L3's Perception reads 71.0–73.4 from rest and 77.0 rolling (L2: 76.0–77.0 / 77.0). Perception is
+report-only on the 3-lane track (T-PERC-SINGLE-LINE-FALLBACK), so it gates nothing here; it was NOT diagnosed.
+*Mechanism:* none claimed. R1 compares outcomes; the 19–20 s was not decomposed. In both arms the actors start when the drive starts (`AVBridge`:
+the first command with throttle > 0.05, or the kick), and the rolling arm has no launch from rest.
+
+*Not tested (the promotion's gaps):* a start on a curve or a grade (no initial yaw rate v0·κ is applied); a speed other than 12 m/s; a track that
+declares `ego_initial_speed_mps` in its own file (only the launch option ran, so the non-experiment path through the pickers and the ledger never
+ran); the ground-truth follower; a moved start combined with a rolling one; the lateral base tracks, the ACC scenarios, L3b–L5; the regular
+(non-mixed) awake cadence and the unattended-night cluster; a scenario whose first event falls inside the first 10 s; how long the car rolls
+between the kick and the first steering command (≈ 0.2 s on one probe — not recorded, not linted).
+*Left for the user:* confirm O3 clause 2; whether L2–L5 should declare a rolling start (it changes what the nightly measures).
 
 **T-TRACK-GEOMETRY-CHECK-LAUNCH-COST — DONE 2026-11-18 (infrastructure).** `av_stack/track_geometry.py::find_geometry_violations` runs at every launch
 (`AVStack.__init__` → `_load_reference_entry_track_profile`) and compared every 0.5 m centreline segment with every other one: O(n²). Added 2026-03-11 (`72557ae`) after a mis-specified `mixed_radius.yml`

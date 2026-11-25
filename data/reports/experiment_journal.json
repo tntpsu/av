@@ -2406,5 +2406,30 @@
     ],
     "superseded_by": null,
     "resolved_by": "1f26f40"
+  },
+  {
+    "date": "2026-11-25",
+    "target_metric": "o3_clause2_gate_runs_passed",
+    "target_track": "highway_3lane_l2_pass_slow_lead, highway_3lane_l3_abort_accelerating_follower",
+    "approach": "Rolling start (T-CAP-ROLLING-START, Unity half, ff73d8b): the stack asks for the start speed once it has its first frame (command field rolling_start_speed_mps), Unity applies it once (CarController.StartRolling: body velocity, wheel speed v / r, brakes released, actors started) and reports the applied speed per frame (vehicle/ego_initial_speed_mps); lint rolling_start_speed; a launch-overridden start is an EXPERIMENT recording. Gate R1, criteria committed before the runs (61f0293): L2 and L3, standing and rolling at 12 m/s, both cadence regimes, 3 repeats = 24 runs.",
+    "fix_level": "VALIDATION",
+    "hypothesis": "A run that starts at 12 m/s passes the gates the same scenario passes from rest: the start changes when the scenario's events happen, not their outcome.",
+    "outcome": "IMPROVEMENT",
+    "outcome_status": "RESOLVED",
+    "metric_before": 0.0,
+    "metric_after": 24.0,
+    "root_cause_of_failure": null,
+    "root_cause_detail": "No criterion missed: C1 rolling PASS 12 of 12, C2 standing PASS 12 of 12, C3 lint PASS 24 of 24 (first recorded speed 12.00 m/s on all 12 rolling runs), C4 regime as the cell's 24 of 24, C5 both pickers name a standing run; 0 re-runs. The rolling arm runs the same change sequence 19-20 s earlier. Not tested: a start on a curve or a grade (angular velocity is set to zero), a speed other than 12 m/s, a track that declares the key in its own file, the base tracks, ACC, L3b-L5. Not diagnosed: L3 Perception 71.0-73.4 from rest vs 77.0 rolling (report-only layer on this track). Three probes ran before the criteria were written (a first-time launch path).",
+    "iterations_spent": 1,
+    "files_changed": [
+      "unity/AVSimulation/Assets/Scripts/CarController.cs",
+      "unity/AVSimulation/Assets/Scripts/AVBridge.cs",
+      "av_stack/orchestrator.py",
+      "tools/debug_visualizer/backend/invariant_lint.py",
+      "start_av_stack.sh",
+      "data/reports/rolling_start_gate_r1_2026-11-25.json"
+    ],
+    "superseded_by": null,
+    "resolved_by": "ff73d8b"
   }
 ]

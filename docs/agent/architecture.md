@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-23 09:00 ("End of an open track" — the odometer's seed and the two station frames, T-START-DISTANCE-ODOMETER-SEED / T-LINT-TRACK-END-ODOMETER-ONLY.) Previous: 2026-11-21 21:33 (Appendix A.2 — a GROWING label needs a size: the oscillation-growth amplitude floor, T-METRIC-OSC-GROWTH-AMPLITUDE.)
+**Last updated:** 2026-11-25 15:41 ("Start speed" — a rolling start through a start handshake, its arm, lint and experiment rule, T-CAP-ROLLING-START.) Previous: 2026-11-23 09:00 ("End of an open track" — the odometer's seed and the two station frames, T-START-DISTANCE-ODOMETER-SEED / T-LINT-TRACK-END-ODOMETER-ONLY.)
 
 ---
 
@@ -1067,6 +1067,36 @@ on s_loop asleep), and round 3 repeated the arm-true numbers within 0.048 — th
 second does not (legacy 0.69–51 N·s, now 0), and neither does any start the legacy pose kicked. The goldens were re-registered the same day from
 the awake batch (`recording_20261123_0953–0959`) — no golden before 2026-11-23 starts on this pose. `start_ground_truth.sh` launches the player
 itself and passes no flag: a ground-truth-follower run is still on the legacy pose, and that path was not in the gate. What was not tested is
+listed in tasks.md.
+
+## Start speed — a rolling start through a start handshake (2026-11-25, T-CAP-ROLLING-START)
+
+**Contract.** A drive starts at speed when its track file says `ego_initial_speed_mps: <m/s>` (absent or 0 = from rest). The speed is NOT given
+at spawn: Unity is parked for the ≈ 29 s the stack takes to load its models, and a car moving at 12 m/s for that long would roll ≈ 350 m with no
+steering command. The stack asks instead, once it holds its first frame — `AVStack._request_rolling_start` puts `rolling_start_speed_mps` on
+every command (level-triggered: the client holds it) — and Unity applies it ONCE: `CarController.StartRolling` sets the body velocity along the
+car's forward axis and the wheel speed to v / r, releases the brake and the parking brake, and `AVBridge` starts the drive clock, so the traffic
+actors start with the ego as they do on the first throttle command of a standing start. The angular velocity is set to zero: a rolling start
+on a curve begins with no yaw rate where the path wants v0·κ. If Unity has not applied the request within 5 s the stack withdraws it (a late kick would land
+on a car already launched from rest) and the run is a standing start that the lint FAILs.
+
+**Arm and record.** `vehicle/ego_initial_speed_mps` is Unity's applied speed on every frame (0 = a standing start; absent = a player built
+before 2026-11-25 14:26). The snapshot carries `track.ego_initial_speed_mps`, and `track.ego_initial_speed_source: launch_option` when
+`--ego-initial-speed <m/s>` CHANGED what the track file says. Lint `rolling_start_speed`: declared = applied, applied from frame 0, and
+|first recorded speed − declared| ≤ 0.25 m/s (FAIL > 1.0); a standing start with none declared and none applied passes.
+
+**A start override is an experiment arm.** A recording whose start speed came from the launch option carries
+`EXPERIMENT=start_override:ego_initial_speed`: every freshest-per-track picker and the suite ledger reject it, and
+`lane_change_scenario_gate.py <recording>` still judges it when it is named. No track declares the key, so every nightly sample starts from rest.
+
+**No comparison boundary for a run from rest.** The C# added on 2026-11-25 executes only when a command carries a positive
+`rolling_start_speed_mps`. On the rebuilt player the 12 standing runs of gate R1 read overall 97.2–97.3 (L2) and 96.6–96.9 (L3), against 97.3 /
+96.6 on the 11-22 player the night before; the base tracks and the ACC scenarios were not run on it before its first nightly (2026-11-26).
+
+**Gate R1 (criteria committed before the runs, `61f0293`).** L2 and L3 on `highway_3lane`, from rest and rolling at 12 m/s, both cadence
+regimes, 3 repeats: 24 of 24 PASS with no WARN, the lint check PASS on all 24, first recorded speed 12.00 m/s on all 12 rolling runs. The
+rolling arm is the same scenario 19–20 s earlier — the same change sequence, L3's abort 1.14–1.22 s after its commit in both arms. Evidence:
+`data/reports/rolling_start_gate_r1_2026-11-25.json`. What was not tested (a curve, a grade, another speed, a track that declares the key) is
 listed in tasks.md.
 
 ## Longitudinal inner loop — one acceleration estimate; measured-jerk cap retired (2026-11-04, T-ACC-G2-APPROACH-AUTHORITY-UNMASKED)
