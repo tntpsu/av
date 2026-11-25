@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -102,6 +103,24 @@ class TestPrunePlan:
         goldens = json.loads((REPO_ROOT / "tests/fixtures/golden_recordings.json").read_text())["tracks"]
         for p in goldens.values():
             assert Path(p).name in refs
+
+    @pytest.mark.parametrize("cited", ["recording_20260102_030405.h5", "recording_20260102_030405", "`20260102_030405`",
+                                       "recording_20260102_030405.mcap", '("20260101_000000", "20260102_030405")'])
+    def test_referenced_scan_reads_the_stamp_with_or_without_prefix_and_suffix(self, tmp_path, cited):
+        (tmp_path / "docs").mkdir()
+        (tmp_path / "docs" / "note.md").write_text(f"the arc is in {cited} (hairpin)")
+        assert "recording_20260102_030405.h5" in pr.referenced_recordings(tmp_path)
+
+    def test_referenced_scan_does_not_read_a_stamp_out_of_a_longer_number(self, tmp_path):
+        (tmp_path / "docs").mkdir()
+        (tmp_path / "docs" / "note.md").write_text("run 120260102_030405, id 20260102_0304056, frame 2026010_030405")
+        assert pr.referenced_recordings(tmp_path) == set()
+
+    def test_no_recording_name_is_assembled_around_a_partial_stamp(self):
+        built = re.compile(r"recording_(\d[\d_]*\{|\{[^}]*\}_?\d)")
+        hits = [f"{p.relative_to(REPO_ROOT)}:{i}" for pat in ("tests/*.py", "tools/**/*.py") for p in sorted(REPO_ROOT.glob(pat))
+                for i, line in enumerate(p.read_text(errors="ignore").splitlines(), 1) if built.search(line)]
+        assert not hits, f"the retention scan cannot see a stamp assembled in code — write the name in full: {hits}"
 
     def test_dry_run_deletes_nothing(self, tmp_path, monkeypatch):
         d = tmp_path / "rec"; d.mkdir()

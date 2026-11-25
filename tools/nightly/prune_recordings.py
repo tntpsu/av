@@ -5,6 +5,9 @@ Keeps:  every recording referenced anywhere in the repo (tests/fixtures, tests, 
         docs, .claude — goldens, ACC references, doc citations), every recording newer
         than --keep-days, the newest --keep-per-track per track_id, and anything written
         in the last 10 minutes. Everything else under data/recordings/*.h5 is deleted.
+        "Referenced" = the recording's stamp (YYYYMMDD_HHMMSS) appears literally, with or
+        without the recording_ prefix and the .h5 suffix. A name assembled in code from
+        fragments is invisible to the scan — write it in full.
 Writes: data/reports/prune/prune_<date>.json (manifest) and prints one summary line
         the nightly log/email can carry:
         RECORDINGS_PRUNE deleted=<n> freed_gb=<x> pool_gb=<y> pool_files=<n> free_gb=<z>
@@ -31,7 +34,7 @@ REC_DIR = REPO / "data" / "recordings"
 MANIFEST_DIR = REPO / "data" / "reports" / "prune"
 REF_GLOBS = ("tests/fixtures/*.json", "tests/*.py", "tools/**/*.py", "docs/**/*.md",
              ".claude/**/*.md", "CLAUDE.md", "config/**/*.yaml", "tracks/**/*.yml")
-_NAME_RE = re.compile(r"recording_\d{8}_\d{6}\.h5")
+_STAMP_RE = re.compile(r"(?<!\d)\d{8}_\d{6}(?!\d)")
 MIN_AGE_S = 600.0  # never touch a file the recorder may still be writing
 
 
@@ -40,7 +43,7 @@ def referenced_recordings(repo: Path = REPO) -> set[str]:
     for pat in REF_GLOBS:
         for f in glob.glob(str(repo / pat), recursive=True):
             try:
-                ref.update(_NAME_RE.findall(Path(f).read_text(errors="ignore")))
+                ref.update(f"recording_{s}.h5" for s in _STAMP_RE.findall(Path(f).read_text(errors="ignore")))
             except OSError:
                 continue
     return ref
