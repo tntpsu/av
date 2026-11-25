@@ -7,7 +7,7 @@ The user's request is: $ARGUMENTS
 - No args → run all scenarios in `tracks/scenarios/`
 - Scenario names → run only those (e.g., `H5 G2` or `highway_h5_stop_go hill_g2_stop_on_grade`)
 - `--quick` (DEFAULT for nightly use) → analyze the latest matching recording per scenario; do NOT launch fresh Unity
-- `--fresh` → launch fresh Unity for every scenario via `start_av_stack.sh --track-yaml tracks/scenarios/<scenario>.yml`. Use during the day, never at 3-5am under launchd (no GUI session, Unity stability unvalidated for 14 launches)
+- `--fresh` → launch fresh Unity for every scenario via `start_av_stack.sh --camera-stride 22 --track-yaml tracks/scenarios/<scenario>.yml`. Use during the day, never at 3-5am under launchd (no GUI session, Unity stability unvalidated for 14 launches)
 - `--scenario-list` → just print the scenario list and exit
 
 ## Step 2 — Inventory scenarios

@@ -57,6 +57,8 @@ GT_TRAFFIC_STATION_CONTINUOUS=""
 GT_EGO_STATION_CONTINUOUS=""
 SPAWN_AT_RIDE_HEIGHT="true"
 TRAFFIC_VEHICLE_TYPED_VISUALS="true"
+CAMERA_STRIDE=""
+MIN_FREE_GB="${AV_MIN_FREE_GB:-15}"
 
 usage() {
     echo "Usage: ./start_av_stack.sh [options] [AV stack args]"
@@ -83,6 +85,8 @@ usage() {
     echo "  --gt-ego-station-continuous BOOL      Ego road-frame station: segment projection (true) / nearest path sample (false)"
     echo "  --spawn-at-ride-height BOOL           Start pose: rigidbody at static ride height (true, default) / origin on the road surface (false, legacy)"
     echo "  --traffic-vehicle-typed-visuals BOOL  Draw traffic actors as typed cars (true, default) / the legacy white box (false)"
+    echo "  --camera-stride N      Record 1 camera image in N (storage only; default 1 = full rate, or AV_RECORD_CAMERA_STRIDE)"
+    echo "  --min-free-gb N        Refuse to launch with under N GB free on the recordings volume (default 15, or AV_MIN_FREE_GB; 0 = off)"
     echo "  --help, -h             Show this help message"
     echo ""
     echo "Profiling (passed through to av_stack/orchestrator.py):"
@@ -215,6 +219,14 @@ while [[ $# -gt 0 ]]; do
             TRAFFIC_VEHICLE_TYPED_VISUALS="$2"
             shift 2
             ;;
+        --camera-stride)
+            CAMERA_STRIDE="$2"
+            shift 2
+            ;;
+        --min-free-gb)
+            MIN_FREE_GB="$2"
+            shift 2
+            ;;
         *)
             # Pass through to av_stack.py (preserve order and values)
             PASSTHROUGH_ARGS+=("$1")
@@ -241,6 +253,44 @@ if [ -n "$TRACK_YAML_PATH" ] && [ "${AV_SCENARIO_CONFIG_AUTO:-1}" != "0" ] \
             PASSTHROUGH_ARGS+=("--config" "$_scenario_cfg")
             echo -e "${BLUE}Scenario config:${NC} $_scenario_cfg (from the track YAML's '# config:' header)"
         fi
+    fi
+fi
+
+# What a run may write is decided here, before anything starts (T-RECORDINGS-POOL-NO-SIZE-BOUND, 2026-11-25: two
+# days of full-rate batch runs wrote 105 GB and took the disk to 97 %). The stack sees every frame at any stride;
+# the replay tools need stride 1.
+if [ -n "$CAMERA_STRIDE" ]; then
+    if ! [[ "$CAMERA_STRIDE" =~ ^[1-9][0-9]*$ ]]; then
+        echo -e "${RED}--camera-stride expects a whole number >= 1, got '$CAMERA_STRIDE'${NC}"
+        exit 1
+    fi
+    export AV_RECORD_CAMERA_STRIDE="$CAMERA_STRIDE"
+fi
+if [ "${AV_RECORD_CAMERA_STRIDE:-1}" != "1" ]; then
+    echo -e "${BLUE}Camera stride:${NC} 1 camera image in ${AV_RECORD_CAMERA_STRIDE} recorded (the replay tools need a full-rate run)"
+fi
+if ! [[ "$MIN_FREE_GB" =~ ^[0-9]+$ ]]; then
+    echo -e "${RED}--min-free-gb expects a whole number of GB, got '$MIN_FREE_GB'${NC}"
+    exit 1
+fi
+if [ "$MIN_FREE_GB" -gt 0 ]; then
+    _rec_dir="$SCRIPT_DIR/data/recordings"
+    for ((_i = 0; _i < ${#PASSTHROUGH_ARGS[@]}; _i++)); do
+        if [ "${PASSTHROUGH_ARGS[$_i]}" = "--recording_dir" ]; then
+            _rec_dir="${PASSTHROUGH_ARGS[$((_i + 1))]}"
+        fi
+    done
+    while [ ! -d "$_rec_dir" ] && [ "$_rec_dir" != "/" ] && [ "$_rec_dir" != "." ]; do
+        _rec_dir="$(dirname "$_rec_dir")"
+    done
+    _free_kb="$(df -Pk "$_rec_dir" 2>/dev/null | awk 'NR==2 {print $4}')"
+    if ! [[ "$_free_kb" =~ ^[0-9]+$ ]]; then
+        echo -e "${YELLOW}Free-space guard: could not read df for $_rec_dir — launching unchecked${NC}"
+    elif [ $((_free_kb / 1048576)) -lt "$MIN_FREE_GB" ]; then
+        echo -e "${RED}Refusing to launch: $((_free_kb / 1048576)) GB free on the recordings volume ($_rec_dir), ${MIN_FREE_GB} GB needed.${NC}"
+        echo "  Preview what retention would delete: python3 tools/nightly/prune_recordings.py"
+        echo "  Launch anyway: --min-free-gb 0"
+        exit 3
     fi
 fi
 

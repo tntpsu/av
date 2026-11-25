@@ -11,6 +11,7 @@ Runs repeated A/B trials on the same track and reports median/p25/p75 for:
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import time
@@ -27,6 +28,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_PATH = REPO_ROOT / "config" / "av_stack_config.yaml"
 RECORDINGS_DIR = REPO_ROOT / "data" / "recordings"
 START_SCRIPT = REPO_ROOT / "start_av_stack.sh"
+# A batch keeps 1 camera image in 22 (≈ 1 Hz), as the nightly sweeps do: a full-rate 60 s trial is ~1 GB.
+BATCH_CAMERA_STRIDE = 22
 
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -251,13 +254,20 @@ def _summarize(label: str, trials: List[TrialMetrics]) -> None:
         print(f"top_stale_reasons: {top}")
 
 
-def _run_once(
+def _camera_stride(cli_value: Optional[int], env: Optional[Dict[str, str]] = None) -> int:
+    if cli_value is None:
+        raw = (os.environ if env is None else env).get("AV_RECORD_CAMERA_STRIDE", "").strip()
+        cli_value = int(raw) if raw.isdigit() else BATCH_CAMERA_STRIDE
+    return max(1, int(cli_value))
+
+
+def _launch_cmd(
     track_yaml: str,
     duration_s: int,
     start_t: Optional[float] = None,
     overlay_config: Optional[str] = None,
-) -> Path:
-    before = set(RECORDINGS_DIR.glob("*.h5"))
+    camera_stride: int = BATCH_CAMERA_STRIDE,
+) -> List[str]:
     cmd = [
         str(START_SCRIPT),
         "--run-unity-player",
@@ -271,13 +281,26 @@ def _run_once(
         "--track-yaml",
         str(Path(track_yaml).resolve()),
         "--force",
+        "--camera-stride",
+        str(camera_stride),
     ]
     if overlay_config is not None:
         cmd.extend(["--config", str(Path(overlay_config).resolve())])
     if start_t is not None:
         cmd.extend(["--start-t", f"{float(start_t):.6f}"])
+    return cmd
+
+
+def _run_once(
+    track_yaml: str,
+    duration_s: int,
+    start_t: Optional[float] = None,
+    overlay_config: Optional[str] = None,
+    camera_stride: int = BATCH_CAMERA_STRIDE,
+) -> Path:
+    before = set(RECORDINGS_DIR.glob("*.h5"))
     subprocess.run(
-        cmd,
+        _launch_cmd(track_yaml, duration_s, start_t, overlay_config, camera_stride),
         cwd=REPO_ROOT,
         check=True,
     )
@@ -341,10 +364,21 @@ def main() -> int:
             "(e.g. 0.5 for faster fail-fast loops)"
         ),
     )
+    parser.add_argument(
+        "--camera-stride",
+        type=int,
+        default=None,
+        help=(
+            f"Record 1 camera image in N (default: AV_RECORD_CAMERA_STRIDE if set, else {BATCH_CAMERA_STRIDE}). "
+            "Pass 1 when a trial will be replayed: replay_perception* / counterfactual_layer_swap need every image"
+        ),
+    )
     args = parser.parse_args()
 
     if args.repeats < 1:
         raise ValueError("--repeats must be >= 1")
+    camera_stride = _camera_stride(args.camera_stride)
+    print(f"[batch] camera stride {camera_stride} (1 = full rate)")
     value_a = yaml.safe_load(args.a)
     value_b = yaml.safe_load(args.b)
 
@@ -389,6 +423,7 @@ def main() -> int:
                     duration_s=args.duration,
                     start_t=pair_start_t,
                     overlay_config=args.config,
+                    camera_stride=camera_stride,
                 )
                 metrics = _analyze_recording(
                     rec,

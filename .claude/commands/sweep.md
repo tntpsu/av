@@ -25,15 +25,20 @@ Run tracks in this order with rebuilds between batches:
 
 ```bash
 # Batch 1 (full rebuild): tracks 1-3
-./start_av_stack.sh --duration 60 --track-yaml tracks/<track1>.yml
-./start_av_stack.sh --skip-unity-build-if-clean --duration 60 --track-yaml tracks/<track2>.yml
-./start_av_stack.sh --skip-unity-build-if-clean --duration 60 --track-yaml tracks/<track3>.yml
+./start_av_stack.sh --camera-stride 22 --duration 60 --track-yaml tracks/<track1>.yml
+./start_av_stack.sh --skip-unity-build-if-clean --camera-stride 22 --duration 60 --track-yaml tracks/<track2>.yml
+./start_av_stack.sh --skip-unity-build-if-clean --camera-stride 22 --duration 60 --track-yaml tracks/<track3>.yml
 
 # Batch 2 (rebuild): tracks 4-6
-./start_av_stack.sh --duration 60 --track-yaml tracks/<track4>.yml
-./start_av_stack.sh --skip-unity-build-if-clean --duration 60 --track-yaml tracks/<track5>.yml
-./start_av_stack.sh --skip-unity-build-if-clean --duration 60 --track-yaml tracks/<track6>.yml
+./start_av_stack.sh --camera-stride 22 --duration 60 --track-yaml tracks/<track4>.yml
+./start_av_stack.sh --skip-unity-build-if-clean --camera-stride 22 --duration 60 --track-yaml tracks/<track5>.yml
+./start_av_stack.sh --skip-unity-build-if-clean --camera-stride 22 --duration 60 --track-yaml tracks/<track6>.yml
 ```
+
+**Every run of a sweep passes `--camera-stride 22`** (1 camera image in 22 kept — 45 MB instead of ~1 GB per run; the
+stack sees every frame and the score is unchanged). Leave it off only for a run you will replay through
+`replay_perception*.py` / `counterfactual_layer_swap.py`. The launcher refuses to start (exit 3) with under 15 GB free:
+stop the sweep and report it — do not pass `--min-free-gb 0`.
 
 After each run, verify recording > 500KB and > 200 frames before continuing.
 
