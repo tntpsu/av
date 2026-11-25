@@ -1,58 +1,50 @@
-step0_started 2026-11-24 2026-11-24T04:00:28-05:00
-step1_playbook_read 2026-11-24T04:03:24-05:00
-scenario_A1_running 2026-11-24T04:03:24-05:00
-scenario_A2_running 2026-11-24T04:03:24-05:00
-scenario_H2_running 2026-11-24T04:03:24-05:00
-scenario_H3_running 2026-11-24T04:03:24-05:00
-scenario_H4_running 2026-11-24T04:03:24-05:00
-scenario_H5_running 2026-11-24T04:03:24-05:00
-scenario_H6_running 2026-11-24T04:03:24-05:00
-scenario_H7_running 2026-11-24T04:03:24-05:00
-scenario_H8_running 2026-11-24T04:03:24-05:00
-scenario_H9_running 2026-11-24T04:03:24-05:00
-scenario_H10_running 2026-11-24T04:03:24-05:00
-scenario_H11_running 2026-11-24T04:03:24-05:00
-scenario_G1_running 2026-11-24T04:03:24-05:00
-scenario_G2_running 2026-11-24T04:03:24-05:00
-scenario_L2_running 2026-11-24T04:03:24-05:00
-scenario_L3_running 2026-11-24T04:03:24-05:00
-scenario_L3b_running 2026-11-24T04:03:24-05:00
-scenario_L3c_running 2026-11-24T04:03:24-05:00
-scenario_L3d_running 2026-11-24T04:03:24-05:00
-scenario_L4_running 2026-11-24T04:03:24-05:00
-scenario_L5_running 2026-11-24T04:03:24-05:00
-scenario_A1_done verdict=PASS reason="quick-pass clean, post-commit-stale vs ride-height default (fae1104) + odometer-seed (5c4b583) — both confirmed inert for unmoved-start scenarios by their own validation, not re-seeded" 2026-11-24T04:08:45-05:00
-scenario_A2_done verdict=PASS reason="quick-pass clean, post-commit-stale vs ride-height default (fae1104) + odometer-seed (5c4b583) — both confirmed inert for unmoved-start scenarios by their own validation, not re-seeded" 2026-11-24T04:08:45-05:00
-scenario_H3_done verdict=PASS reason="quick-pass clean, post-commit-stale vs ride-height default (fae1104) + odometer-seed (5c4b583) — both confirmed inert for unmoved-start scenarios by their own validation, not re-seeded" 2026-11-24T04:08:45-05:00
-scenario_H4_done verdict=PASS reason="quick-pass clean, post-commit-stale vs ride-height default (fae1104) + odometer-seed (5c4b583) — both confirmed inert for unmoved-start scenarios by their own validation, not re-seeded" 2026-11-24T04:08:45-05:00
-scenario_H5_done verdict=PASS reason="quick-pass clean, post-commit-stale vs ride-height default (fae1104) + odometer-seed (5c4b583) — both confirmed inert for unmoved-start scenarios by their own validation, not re-seeded" 2026-11-24T04:08:45-05:00
-scenario_H6_done verdict=PASS reason="quick-pass clean, post-commit-stale vs ride-height default (fae1104) + odometer-seed (5c4b583) — both confirmed inert for unmoved-start scenarios by their own validation, not re-seeded" 2026-11-24T04:08:45-05:00
-scenario_H7_done verdict=PASS reason="quick-pass clean, post-commit-stale vs ride-height default (fae1104) + odometer-seed (5c4b583) — both confirmed inert for unmoved-start scenarios by their own validation, not re-seeded" 2026-11-24T04:08:45-05:00
-scenario_G1_done verdict=PASS reason="quick-pass clean, post-commit-stale vs ride-height default (fae1104) + odometer-seed (5c4b583) — both confirmed inert for unmoved-start scenarios by their own validation, not re-seeded" 2026-11-24T04:08:45-05:00
-scenario_H8_done verdict=WARN reason="standing: Tracking 87.7, hunting 0.0/min, conv 39.1s, 0 edges — unchanged signature, 3rd+ independent confirmation, human /diagnose highway_h8_curve_catchup still recommended" 2026-11-24T04:08:45-05:00
-scenario_L2_done verdict=WARN reason="lint-only: snapshot_arm_keys missing map_odometer_seed_source (new lint, commit's own 1225-recording validation proves inert for unmoved starts); numeric gates all PASS" 2026-11-24T04:08:45-05:00
-scenario_L3_done verdict=WARN reason="lint-only: snapshot_arm_keys, same as L2; numeric gates all PASS (2 success + 1 justified abort)" 2026-11-24T04:08:45-05:00
-scenario_L3b_done verdict=WARN reason="lint-only: snapshot_arm_keys, same as L2; numeric gates all PASS (commit-past confirmed)" 2026-11-24T04:08:45-05:00
-scenario_L3c_done verdict=WARN reason="lint F0 W2: standing signal_integrity_rate_limit_source (unchanged, perception-reference symptom) + new snapshot_arm_keys; numeric gates all PASS" 2026-11-24T04:08:45-05:00
-scenario_L4_done verdict=WARN reason="lint-only: snapshot_arm_keys, same as L2; 0 lane changes confirmed as expected" 2026-11-24T04:08:45-05:00
-scenario_L5_done verdict=WARN reason="lint-only: snapshot_arm_keys, same as L2; numeric gates all PASS (2 changes, pass+return)" 2026-11-24T04:08:45-05:00
-scenario_H2_e2e_running 2026-11-24T04:09:04-05:00
-scenario_H2_e2e_done 2026-11-24T04:10:49-05:00
-scenario_H2_done verdict=PASS reason="fresh (e2e), first ACC sample under ride-height default (fae1104): arm 1, spawn impulse 0.0 N·s, snapshot_arm_keys clean; score 100.0, TTC 44.9s, gap RMSE 22.9m — non-regressive vs stale 100.0/43.85s/23.5m" 2026-11-24T04:11:04-05:00
-scenario_H9_e2e_running 2026-11-24T04:11:04-05:00
-scenario_H9_e2e_done 2026-11-24T04:12:44-05:00
-scenario_H9_done verdict=PASS reason="fresh (e2e), first sample under ride-height default: arm 1, spawn impulse 0.0 N·s, clean lint; cand 100%, wrong_lane 100%, engage 0, lateral 99.9 min layer Traj 99.8 — non-regressive vs stale (100%/100%/0 engage, lateral 100.0)" 2026-11-24T04:12:59-05:00
-scenario_H10_e2e_running 2026-11-24T04:12:59-05:00
-scenario_H10_e2e_done 2026-11-24T04:14:42-05:00
-scenario_H10_done verdict=PASS reason="fresh (e2e), first sample under ride-height default: arm 1, clean lint; cand 100%, opposite_direction 44.8% (gate >=30%), engage 0, lateral 99.9 min layer Traj 99.7 — non-regressive vs stale (opposite_direction 66.9%, lateral 100.0)" 2026-11-24T04:14:53-05:00
-scenario_G2_e2e_running 2026-11-24T04:14:53-05:00
-scenario_G2_e2e_done 2026-11-24T04:16:35-05:00
-scenario_G2_done verdict=PASS reason="fresh (e2e), first sample under ride-height default on a grade track: arm 1, spawn impulse 0.0 N·s, standstill_rollback 0.00m, clean lint; TTC 2.48s matches stale 2.47s, score 100.0 — non-regressive, confirms gravity-FF/standstill-hold physics unaffected by the new spawn pose" 2026-11-24T04:16:43-05:00
-scenario_L3d_e2e_running 2026-11-24T04:16:43-05:00
-scenario_L3d_e2e_done 2026-11-24T04:18:27-05:00
-scenario_L3d_done verdict=WARN reason="fresh (e2e), first L-scenario sample under ride-height default: arm 1, spawn impulse 0.0 N·s, snapshot_arm_keys now clean (confirms lint artifact was staleness-only). Standing signal_integrity_rate_limit_source WARN unchanged (perception-reference symptom, unrelated to spawn pose): lint F0 W1, 4/4 success, coll 0, TTC 20.32 — non-regressive vs stale (4 success, TTC 20.36, lint F0 W1)" 2026-11-24T04:18:43-05:00
-2026-11-24 ACC_SWEEP gate=PASS pass=13 fail=0 warn=8 skip=0 amb=0 total=21
-scenario_H11_done verdict=PASS reason="quick-pass clean, post-commit-stale vs ride-height default (fae1104) + odometer-seed (5c4b583), AND still carries the 2026-11-21 lookahead-row/odometer-teleport-bound staleness (3 nights cap_reached) — cand 0%, engage 0, lateral 99.9 min layer Traj 99.8; top re-seed priority next night" 2026-11-24T04:23:05-05:00
-step6_retro: nothing durable beyond the Step 3.5 rollup update tonight — the ride-height/odometer-seed staleness handling followed existing patterns (feedback_scenario_config_staleness, feedback_uncommitted_config_in_recording_snapshot) rather than revealing a new one. 2026-11-24T04:23:16-05:00
-step7_complete 2026-11-24T04:23:16-05:00
-retro_complete: added ninth variant addendum to feedback_scenario_config_staleness.md (promotion's own 'not tested' list as top cap-priority signal); no new memory files, nothing else durable found 2026-11-24T04:24:51-05:00
+step0_started 2026-11-25 2026-11-25T04:00:29-05:00
+step1_playbook_read 2026-11-25T04:01:28-05:00
+step1_5_latest_per_track_done 2026-11-25T04:01:28-05:00
+config_staleness_check: only b23def7 landed since Night-94 sweep (05:57 11-24), analyze-only cadence reporting, scorer hash unchanged -- no re-seed trigger
+scenario_A1_running 2026-11-25T04:06:40-05:00
+scenario_A2_running 2026-11-25T04:06:40-05:00
+scenario_H2_running 2026-11-25T04:06:40-05:00
+scenario_H3_running 2026-11-25T04:06:40-05:00
+scenario_H4_running 2026-11-25T04:06:40-05:00
+scenario_H5_running 2026-11-25T04:06:40-05:00
+scenario_H6_running 2026-11-25T04:06:40-05:00
+scenario_H7_running 2026-11-25T04:06:40-05:00
+scenario_G1_running 2026-11-25T04:06:40-05:00
+scenario_G2_running 2026-11-25T04:06:40-05:00
+scenario_L2_running 2026-11-25T04:06:40-05:00
+scenario_L3_running 2026-11-25T04:06:40-05:00
+scenario_L3b_running 2026-11-25T04:06:40-05:00
+scenario_L3c_running 2026-11-25T04:06:40-05:00
+scenario_L3d_running 2026-11-25T04:06:40-05:00
+scenario_L4_running 2026-11-25T04:06:40-05:00
+scenario_L5_running 2026-11-25T04:06:40-05:00
+scenario_A1_done verdict=PASS reason="score 100.0, post-conv RMSE 1.68m, TTC 8.97s" 2026-11-25T04:06:40-05:00
+scenario_A2_done verdict=PASS reason="score 99.5, TTC 7.21s, dsteer max 0.024" 2026-11-25T04:06:40-05:00
+scenario_H2_done verdict=PASS reason="score 100.0, gap RMSE 22.9m, TTC 44.9s" 2026-11-25T04:06:40-05:00
+scenario_H3_done verdict=PASS reason="score 100.0, post-conv RMSE 2.39m, TTC 6.54s" 2026-11-25T04:06:40-05:00
+scenario_H4_done verdict=PASS reason="score 100.0, gap closes, RMSE 18.0m, TTC 46.4s" 2026-11-25T04:06:40-05:00
+scenario_H5_done verdict=PASS reason="score 100.0, TTC 3.21s, detection 100%" 2026-11-25T04:06:40-05:00
+scenario_H6_done verdict=PASS reason="score 100.0, TTC 24.9s, detection 100%" 2026-11-25T04:06:40-05:00
+scenario_H7_done verdict=PASS reason="score 100.0, post-conv RMSE 0.96m, converged 15s" 2026-11-25T04:06:40-05:00
+scenario_H8_done verdict=WARN reason="standing: hunting 0.0/min, conv 39.1s, edges 0, Tracking 87.7 (unchanged since Night-81)" 2026-11-25T04:06:40-05:00
+scenario_G1_done verdict=PASS reason="score 100.0, post-conv RMSE 0.92m, TTC 9.30s" 2026-11-25T04:06:40-05:00
+scenario_G2_done verdict=PASS reason="score 100.0, TTC 2.48s, standstill_rollback 0.00m" 2026-11-25T04:06:40-05:00
+scenario_L2_done verdict=PASS reason="lane: 2 success, LC 100, lateral 97.3" 2026-11-25T04:06:40-05:00
+scenario_L3_done verdict=PASS reason="lane: 2 success + 1 justified abort, lateral 96.6" 2026-11-25T04:06:40-05:00
+scenario_L3b_done verdict=PASS reason="lane: 2 success, commit-past confirmed, lateral 97.3" 2026-11-25T04:06:40-05:00
+scenario_L3c_done verdict=WARN reason="standing lint signal_integrity_rate_limit_source, 4 success, lateral 96.9" 2026-11-25T04:06:40-05:00
+scenario_L3d_done verdict=WARN reason="standing lint signal_integrity_rate_limit_source, 4 success, lateral 97.3" 2026-11-25T04:06:40-05:00
+scenario_L4_done verdict=PASS reason="lane: 0 success (expected), zero changes, lateral 97.2" 2026-11-25T04:06:40-05:00
+scenario_L5_done verdict=PASS reason="lane: 2 success pass+return, lateral 97.2" 2026-11-25T04:06:40-05:00
+scenario_H9_running 2026-11-25T04:06:40-05:00
+scenario_H9_done verdict=PASS reason="reject OK: cand 100%, wrong_lane 100%, engage 0; lateral 99.9" 2026-11-25T04:06:40-05:00
+scenario_H10_running 2026-11-25T04:06:40-05:00
+scenario_H10_done verdict=PASS reason="reject OK: cand 100%, opposite_direction 44.8%; lateral 99.9" 2026-11-25T04:06:40-05:00
+scenario_H11_running 2026-11-25T04:06:46-05:00
+scenario_H11_e2e_running 2026-11-25T04:06:46-05:00
+scenario_H11_e2e_done 2026-11-25T04:08:52-05:00
+scenario_H11_done verdict=PASS reason="rolling coverage refresh (was 3.99d); free-flow: no candidate, engage 0; lateral 99.9, min layer Traj 99.8 (e2e fresh)" 2026-11-25T04:08:52-05:00
+step2_5_complete e2e_cap_used=1/5 2026-11-25T04:08:52-05:00
+step3_report_written 2026-11-25T04:10:07-05:00
+2026-11-25 ACC_SWEEP gate=PASS pass=18 fail=0 warn=3 skip=0 amb=0 total=21

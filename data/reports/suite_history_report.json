@@ -1,6 +1,6 @@
 {
  "schema_version": "suite_history_v1",
- "generated_at": "2026-11-24T04:19:12",
+ "generated_at": "2026-11-25T04:09:04",
  "scorer_hash": "8435468fc7",
  "scorer_hash_current": "8435468fc7",
  "scorer_epochs_in_ledger": [
@@ -19,8 +19,8 @@
   "840e8dd3c9",
   "8435468fc7"
  ],
- "rows_total": 486,
- "rows_same_scorer": 28,
+ "rows_total": 487,
+ "rows_same_scorer": 29,
  "window": 5,
  "family": "acc",
  "max_baseline_age_days": 45,
@@ -64,7 +64,7 @@
    "flags": [
     "NO_HISTORY"
    ],
-   "age_days": 2,
+   "age_days": 3,
    "excluded_old_rows": 0
   },
   {
@@ -106,7 +106,7 @@
    "flags": [
     "THIN_HISTORY"
    ],
-   "age_days": 1,
+   "age_days": 2,
    "baseline_span_days": 5,
    "baseline_overall_median": 99.98,
    "delta_overall": 0.0,
@@ -175,7 +175,7 @@
    "flags": [
     "NO_HISTORY"
    ],
-   "age_days": 1,
+   "age_days": 2,
    "excluded_old_rows": 0
   },
   {
@@ -218,7 +218,7 @@
    "flags": [
     "NO_HISTORY"
    ],
-   "age_days": 1,
+   "age_days": 2,
    "excluded_old_rows": 0
   },
   {
@@ -261,7 +261,7 @@
    "flags": [
     "NO_HISTORY"
    ],
-   "age_days": 1,
+   "age_days": 2,
    "excluded_old_rows": 0
   },
   {
@@ -304,7 +304,7 @@
    "flags": [
     "NO_HISTORY"
    ],
-   "age_days": 1,
+   "age_days": 2,
    "excluded_old_rows": 0
   },
   {
@@ -347,7 +347,7 @@
    "flags": [
     "THIN_HISTORY"
    ],
-   "age_days": 0,
+   "age_days": 1,
    "baseline_span_days": 1,
    "baseline_overall_median": 97.31,
    "delta_overall": -0.02,
@@ -416,7 +416,7 @@
    "flags": [
     "NO_HISTORY"
    ],
-   "age_days": 1,
+   "age_days": 2,
    "excluded_old_rows": 0
   },
   {
@@ -459,7 +459,7 @@
    "flags": [
     "NO_HISTORY"
    ],
-   "age_days": 1,
+   "age_days": 2,
    "excluded_old_rows": 0
   },
   {
@@ -502,7 +502,7 @@
    "flags": [
     "THIN_HISTORY"
    ],
-   "age_days": 0,
+   "age_days": 1,
    "baseline_span_days": 5,
    "baseline_overall_median": 99.95,
    "delta_overall": -0.01,
@@ -535,14 +535,14 @@
   {
    "track_id": "highway_h11_freeflow_mild_curve",
    "family": "acc",
-   "n_rows": 1,
+   "n_rows": 2,
    "latest": {
-    "recording": "recording_20261121_040909.h5",
-    "recorded_at": "2026-11-21T09:09:09",
+    "recording": "recording_20261125_040700.h5",
+    "recorded_at": "2026-11-25T09:07:00",
     "overall": 99.95,
     "layers": {
      "Perception": 100.0,
-     "Trajectory": 99.77,
+     "Trajectory": 99.78,
      "Control": 100.0,
      "LongitudinalComfort": 100.0,
      "Safety": 100.0,
@@ -550,9 +550,9 @@
      "SpeedCompliance": 100.0,
      "LaneCompliance": 100.0
     },
-    "min_layer": 99.77,
+    "min_layer": 99.78,
     "all_layers_pass": true,
-    "stack_commit": "fed2902f",
+    "stack_commit": "3860644e",
     "arms": {
      "speed_owner_mode": "unified_profile",
      "lateral_accel_budget_g": 0.12,
@@ -564,16 +564,43 @@
     },
     "invariants": {
      "FAIL": 0,
-     "WARN": 1,
+     "WARN": 0,
      "fail_ids": []
     }
    },
-   "baseline_window": 0,
+   "baseline_window": 1,
    "flags": [
-    "NO_HISTORY"
+    "THIN_HISTORY"
    ],
-   "age_days": 3,
-   "excluded_old_rows": 0
+   "age_days": 0,
+   "baseline_span_days": 4,
+   "baseline_overall_median": 99.95,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.01,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": null,
+   "series": [
+    {
+     "recorded_at": "2026-11-21",
+     "overall": 99.95,
+     "min_layer": 99.77,
+     "commit": "fed2902f"
+    },
+    {
+     "recorded_at": "2026-11-25",
+     "overall": 99.95,
+     "min_layer": 99.78,
+     "commit": "3860644e"
+    }
+   ]
   },
   {
    "track_id": "highway_h2_steady",
@@ -614,7 +641,7 @@
    "flags": [
     "THIN_HISTORY"
    ],
-   "age_days": 0,
+   "age_days": 1,
    "baseline_span_days": 8,
    "baseline_overall_median": 99.94,
    "delta_overall": 0.02,
@@ -682,7 +709,7 @@
    "flags": [
     "NO_HISTORY"
    ],
-   "age_days": 1,
+   "age_days": 2,
    "excluded_old_rows": 0
   },
   {
@@ -724,7 +751,7 @@
    "flags": [
     "NO_HISTORY"
    ],
-   "age_days": 2,
+   "age_days": 3,
    "excluded_old_rows": 0
   },
   {
@@ -766,7 +793,7 @@
    "flags": [
     "NO_HISTORY"
    ],
-   "age_days": 1,
+   "age_days": 2,
    "excluded_old_rows": 0
   },
   {
@@ -808,7 +835,7 @@
    "flags": [
     "NO_HISTORY"
    ],
-   "age_days": 1,
+   "age_days": 2,
    "excluded_old_rows": 0
   },
   {
@@ -850,7 +877,7 @@
    "flags": [
     "NO_HISTORY"
    ],
-   "age_days": 2,
+   "age_days": 3,
    "excluded_old_rows": 0
   },
   {
@@ -892,7 +919,7 @@
    "flags": [
     "THIN_HISTORY"
    ],
-   "age_days": 1,
+   "age_days": 2,
    "baseline_span_days": 5,
    "baseline_overall_median": 99.94,
    "delta_overall": 0.02,
@@ -961,7 +988,7 @@
    "flags": [
     "THIN_HISTORY"
    ],
-   "age_days": 0,
+   "age_days": 1,
    "baseline_span_days": 5,
    "baseline_overall_median": 99.95,
    "delta_overall": 0.0,
@@ -1030,7 +1057,7 @@
    "flags": [
     "NO_HISTORY"
    ],
-   "age_days": 2,
+   "age_days": 3,
    "excluded_old_rows": 0
   },
   {
@@ -1072,7 +1099,7 @@
    "flags": [
     "THIN_HISTORY"
    ],
-   "age_days": 0,
+   "age_days": 1,
    "baseline_span_days": 2,
    "baseline_overall_median": 99.93,
    "delta_overall": -0.01,
@@ -1103,6 +1130,20 @@
   }
  ],
  "rollup": [
+  {
+   "date": "2026-11-25",
+   "tracks": 1,
+   "pass_all_layers": 1,
+   "mean_overall": 99.95,
+   "min_layer": 99.78,
+   "min_layer_track": "highway_h11_freeflow_mild_curve",
+   "min_layer_name": "Trajectory",
+   "emergency_stops": 0,
+   "contract_fails": 0,
+   "commits": [
+    "3860644e"
+   ]
+  },
   {
    "date": "2026-11-24",
    "tracks": 5,
@@ -1220,7 +1261,6 @@
    "highway_3lane_l3c_reactive_aggressive_follower",
    "highway_3lane_l4_stay_when_unsafe",
    "highway_3lane_l5_pass_and_return",
-   "highway_h11_freeflow_mild_curve",
    "highway_h3_hard_brake",
    "highway_h4_accel_away",
    "highway_h5_stop_go",
