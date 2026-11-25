@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-24 13:10 (T-NIGHTLY-ACC-MAIL-NEXT-STEPS DONE — `dff5f76`, `ccb321d`, `7f14c8a`: each ACC action under its own scenarios, the changes section shown, no repeated wrap; T-LINT-SNAPSHOT-ARM-KEY-EPOCH DONE — `f49ae22`, `9eb498d`: an arm key older recordings predate no longer WARNs, pool 1619 → 119; neither seen in a sent mail yet). Previous: 2026-11-24 06:03 (T-CADENCE-PATTERN-NOT-RECORDED: the tool is in, `b23def7` — the pattern is printed beside the median dt and the pool is read against it; night 3 read; filed open: T-CADENCE-NIGHTLY-THIRD-CLUSTER, T-SWEEP-LATERAL-NO-NIGHTLY-SAMPLE, T-LINT-SNAPSHOT-ARM-KEY-EPOCH, T-NIGHTLY-ACC-MAIL-NEXT-STEPS).
+**Last updated:** 2026-11-25 06:10 (T-PRUNE-REFERENCE-SCAN-BY-STAMP DONE — `facc7cf`, `9c2c70b`: retention reads a recording's stamp, with or without the prefix and `.h5`; cited and on disk 104 → 147 files; the 11-26 prune plans 0 deletions where the old rule planned 8 heading-slip inputs; one input was already lost, the fit runs on 16 arcs; filed open: T-PRUNE-MANIFEST-OVERWRITTEN, T-RECORDINGS-POOL-NO-SIZE-BOUND). Previous: 2026-11-24 13:10 (T-NIGHTLY-ACC-MAIL-NEXT-STEPS DONE — `dff5f76`, `ccb321d`, `7f14c8a`: each ACC action under its own scenarios, the changes section shown, no repeated wrap; T-LINT-SNAPSHOT-ARM-KEY-EPOCH DONE — `f49ae22`, `9eb498d`: an arm key older recordings predate no longer WARNs, pool 1619 → 119; neither seen in a sent mail yet).
 
 ---
 
@@ -1369,6 +1369,69 @@ diagnose H8 four times and is not told that H11 is next.
   lines earlier.
 - *Not tested:* a sent mail — the first is the 2026-11-25 04:00 acc-sweep. Read its Next steps (one owner per action) and its changes section.
 - *Still open, cosmetic:* the `_done`-after-gate-line order above.
+
+### T-PRUNE-REFERENCE-SCAN-BY-STAMP — DONE 2026-11-25 06:06, `facc7cf` + `9c2c70b` (tooling; O0; found applying the 11-25 manual prune): retention kept a recording only when its full file name was literal in the repo
+
+`tools/nightly/prune_recordings.py` keeps every recording "referenced anywhere in the repo". Its scan matched `recording_<stamp>.h5` and nothing
+else, so three ways the repo cites a recording protected nothing: the name without `.h5` (28 of the 43 affected files are cited that way in this
+file), a bare stamp, and a name assembled in code — `tests/test_lmpc_heading_slip_model.py` built all thirteen of its inputs from fragments.
+Those recordings were held by their age alone, and the 14-day rule reached them this week.
+
+**Measurement**
+
+- *Lost before the fix.* `recording_20261111_040725.h5`, one of the eight ACC-arc inputs of the heading-slip fit, went in the 04:14 prune on
+  11-25; `recording_20261110_101607.h5` and `recording_20261110_224913.h5` (doc citations) went at 03:05. No copy of any of the three exists.
+  The fit test skipped from 04:14 until `facc7cf`.
+- *Old rule vs new, replayed over the pool* (484 files, 35.1 GiB; `plan()` only, nothing deleted): stamps recognised 182 → 256, the old set a
+  subset of the new; cited and on disk 104 files / 13.1 GiB → 147 / 18.0 GiB. What the nightly rule (14 days, 3 per track) plans to delete:
+
+  | Prune | Old rule | New rule |
+  |---|---|---|
+  | 11-26 04:25 | 8, all heading-slip inputs | 0 |
+  | 11-28 04:25 | 10 | 0 |
+  | 12-04 04:25 | 32, of which 29 were kept by hand on 11-25 | 3 (three 11-20 nightly recordings; none an input, none kept by hand) |
+
+- *The fit on the 16 remaining arcs* (the tool's own `fit()`): a 1.7189 m, b 0.02238 s² (production 1.714 / 0.02239, untouched), y rms 0.068 m,
+  the three 15.0 m/s arcs at ratio 0.992 / 0.993 / 0.992. Every assertion passes unchanged; `rows ≥ 16` now has no slack.
+- *Tests.* `tests/test_recording_retention.py` + `tests/test_lmpc_heading_slip_model.py`: 22 passed, 0 skipped. The static guard fails on the
+  pre-fix heading-slip file (line 15) and passes on the tree.
+
+**Mechanism**
+
+- *The scan matched a spelling, not an identity.* A recording's identity is its 15-character stamp; the scan now reads that
+  (`(?<!\d)\d{8}_\d{6}(?!\d)`), a strict superset of the old rule. The one earlier test read the golden fixtures, which use the one spelling the
+  scan already knew.
+- *A name built in code cannot be seen by a text scan.* The heading-slip inputs are literal names now, and
+  `test_no_recording_name_is_assembled_around_a_partial_stamp` fails on a partial stamp beside a placeholder in `tests/*.py` / `tools/**/*.py`.
+
+**Not tested**
+
+- The full `pytest tests/` suite — the two files only; the 11-26 02:00 nightly is its first full run.
+- `--apply` under the new rule — its first real run is the 11-26 03:05 prune.
+- Still invisible to the scan: a date written once and then times only, a glob such as `recording_20261119_18*`, and a name built outside
+  `tests/*.py` / `tools/**/*.py` (a shell script).
+- Units: the pool figures here are GiB; the body of `9c2c70b` writes the same figures as "GB".
+
+### T-PRUNE-MANIFEST-OVERWRITTEN — OPEN 2026-11-25 (tooling; O0): the night's second prune overwrites the first one's manifest
+
+Two prunes run each night (`tools/nightly/sweep/run.sh:227` ≈ 03:05, `tools/nightly/acc-sweep/run.sh:256` ≈ 04:15) and both write
+`data/reports/prune/prune_<date>.json` with `write_text`. The first prune's deletions leave no manifest: the two files deleted at 03:05 on 11-25
+are known only from the sweep wrapper's log. A dry run by hand overwrites it as well. Candidate fix (not built): one manifest per run
+(time in the name), or append. Never call the tool's `main()` by hand until then — use `plan()`.
+
+### T-RECORDINGS-POOL-NO-SIZE-BOUND — OPEN 2026-11-25 (infrastructure; O0 / O3): nothing bounds the pool between prunes — the disk reached 97 % on 11-25
+
+The pool was 189 GB with 17 GiB free on 11-24. Reduced by hand on 11-25 01:16–01:31 (a five-day rule, 1144 files; manifest
+`data/reports/prune/prune_2026-11-25_manual_keep5.json`) to 484 files / 35.1 GiB, 183 GiB free. The cause is unchanged:
+
+- Retention is by age only (14 days, 3 per track); no size or free-space bound.
+- The camera stride (`AV_RECORD_CAMERA_STRIDE=22`) is exported only by the nightly wrappers, so a daytime batch or gate writes full-rate files
+  that then live 14 days.
+- Nothing checks free space before a batch launches.
+- The cited set has no expiry: 147 files / 18.0 GiB — half the pool today — and it grows with every citation in a doc or a test.
+
+Candidate remedies (none chosen — the user's decision): a strided default for the batch launchers, a size / free-space bound in the pruner, a
+launch guard below 15 GiB, an expiry on citations in closed tasks.
 
 ### T-LONG-GRADE-HUNT — PROMOTED 2026-11-20 23:17 (round 3: gravity once at gain 1.0 + the standstill hold; kill config/exp_ab_grade_legacy.yaml)
 

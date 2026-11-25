@@ -1,6 +1,42 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-24 13:10 (the ACC mail reads its report by the report's own structure — `dff5f76`, `ccb321d`, `7f14c8a`; the lint dates each arm key — `f49ae22`, `9eb498d`, pool WARN 1619 → 119; tooling only, neither seen in a sent mail yet; local main is not pushed). Previous: 2026-11-24 06:04 (the cadence pattern is printed beside the median dt, `b23def7`; the pool read against it — three render clusters, awake = mixed, the nightlies a third cadence; night 3 read, O0 3 / 7; four tasks filed open).
+**Last updated:** 2026-11-25 06:10 (retention reads a recording's stamp — `facc7cf`, `9c2c70b`; the pool is 484 files / 35.1 GiB after the manual prune, 183 GiB free; night 4 read clean on the reduced pool, O0 4 / 7; tooling only; local main is not pushed). Previous: 2026-11-24 13:10 (the ACC mail reads its report by the report's own structure — `dff5f76`, `ccb321d`, `7f14c8a`; the lint dates each arm key — `f49ae22`, `9eb498d`, pool WARN 1619 → 119; tooling only, neither seen in a sent mail yet; local main is not pushed).
+
+## 2026-11-25 06:10 — retention reads a recording's stamp; the pool is 35 GiB after the manual prune (O0) — tooling only (not pushed)
+
+**State: no controller, config, scorer or player change.** Three commits: `facc7cf` (test only), `9c2c70b` (`tools/nightly/prune_recordings.py`),
+`323ecbd` (log). The record is in `tasks.md` under T-PRUNE-REFERENCE-SCAN-BY-STAMP (DONE), night 4 in `roadmap.md`; T-PRUNE-MANIFEST-OVERWRITTEN and
+T-RECORDINGS-POOL-NO-SIZE-BOUND are filed open.
+
+### Measurement
+
+- **Disk:** 183 GiB free, 57 % used (17 GiB free, 97 % on 11-24). The pool is 484 files / 35.1 GiB after the manual five-day prune of
+  01:16–01:31 (1144 files; manifest `data/reports/prune/prune_2026-11-25_manual_keep5.json`, untracked).
+- **Night 4 ran on the reduced pool:** suite exit 0 and all green, the timing pass exit 0, the report written; lateral sweep 6 / 6 at delta
+  0.0; ACC gate PASS, 18 pass / 0 fail / 3 warn (H8, L3c, L3d — all standing); each job logged its mail as sent. O0 reads 4 / 7.
+- **Retention, old rule vs new, replayed over the pool:** cited and on disk 104 → 147 files (13.1 → 18.0 GiB). The 11-26 04:25 prune plans 8
+  deletions under the old rule — all inputs of `tests/test_lmpc_heading_slip_model.py` — and 0 under the new; 11-28 plans 10 vs 0; 12-04 plans
+  32 vs 3.
+- **Lost before the fix:** three recordings the manual prune had kept by hand went in the nightly's own prunes at 03:05 and 04:14, one of them
+  an input of the heading-slip fit. The fit runs on the 16 remaining arcs with every assertion unchanged (a 1.7189 m, b 0.02238 s²).
+- **Tests:** the two touched files, 22 passed, 0 skipped.
+
+### Mechanism
+
+- **The scan matched one spelling of a recording's name; the repo cites a recording in four.** It reads the 15-character stamp now.
+- **A name assembled in code is invisible to a text scan.** The heading-slip inputs are literal names, and a static test fails on a name built
+  around a partial stamp.
+
+### Not tested
+
+- The full suite (first full run: the 11-26 02:00 nightly); `--apply` under the new rule (first real run: 11-26 03:05).
+- Shorthand citations (times only after a date, globs) and names built in shell scripts stay invisible to the scan.
+
+### Open — the user's decisions
+
+- The pool has no size bound and the cited set no expiry (T-RECORDINGS-POOL-NO-SIZE-BOUND): 18.0 GiB of the 35.1 are pinned by citation.
+- The nightly's second prune overwrites the first one's manifest (T-PRUNE-MANIFEST-OVERWRITTEN).
+- Whether night 4 counts toward O0; the night's `data/reports/*` and the two prune manifests are uncommitted (the morning's `data(reports)` commit).
 
 ## 2026-11-24 13:10 — the ACC mail reads its report by the report's own structure; the lint dates each arm key (O0) — tooling only (not pushed)
 
@@ -85,7 +121,7 @@ its consumers pass). `075845b` is the night's output. The record is in `tasks.md
   guards' failure path live; the inbox itself (the mail was read from the job logs and a local re-render).
 - **Filed open, not fixed:** T-CADENCE-NIGHTLY-THIRD-CLUSTER, T-SWEEP-LATERAL-NO-NIGHTLY-SAMPLE, T-LINT-SNAPSHOT-ARM-KEY-EPOCH,
   T-NIGHTLY-ACC-MAIL-NEXT-STEPS. Standing from the night: H8 WARN (Tracking 87.7, `/diagnose highway_h8_curve_catchup`), H11 first in line
-  for a re-seed (three nights at the cap of 5). Disk: the pool is 189 GB (`du -sh`), 17 GiB free, volume 97 % used.
+  for a re-seed (three nights at the cap of 5). Disk: the pool is 189 GB (`du -sh`), 17 GiB free, volume 97 % used — reduced on 11-25, see the top entry.
 - **Doc fixes in this commit:** `/sweep`'s expected `lateral_accel_budget_g` read 0.08 (it has been 0.12 since 11-19); the sweep PROMPT now
   has the agent quote analyze's `Cadence:` line instead of naming a regime from the median dt (the 11-24 report called the goldens "regular").
 - **For the user:** the wording of CLAUDE.md's cadence bullet (2 bytes of budget — a replacement); whether the nightly spends a run per night
