@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-25 06:10 (T-PRUNE-REFERENCE-SCAN-BY-STAMP DONE — `facc7cf`, `9c2c70b`: retention reads a recording's stamp, with or without the prefix and `.h5`; cited and on disk 104 → 147 files; the 11-26 prune plans 0 deletions where the old rule planned 8 heading-slip inputs; one input was already lost, the fit runs on 16 arcs; filed open: T-PRUNE-MANIFEST-OVERWRITTEN, T-RECORDINGS-POOL-NO-SIZE-BOUND). Previous: 2026-11-24 13:10 (T-NIGHTLY-ACC-MAIL-NEXT-STEPS DONE — `dff5f76`, `ccb321d`, `7f14c8a`: each ACC action under its own scenarios, the changes section shown, no repeated wrap; T-LINT-SNAPSHOT-ARM-KEY-EPOCH DONE — `f49ae22`, `9eb498d`: an arm key older recordings predate no longer WARNs, pool 1619 → 119; neither seen in a sent mail yet).
+**Last updated:** 2026-11-25 14:47 (T-CAP-ROLLING-START Unity half built — `ff73d8b`: a start handshake, arm `vehicle/ego_initial_speed_mps`, lint `rolling_start_speed`; three probes PASS (L2 awake, L3 awake, L2 asleep); gate R1 preregistered, NOT yet run. T-PRUNE-MANIFEST-OVERWRITTEN and T-RECORDINGS-POOL-NO-SIZE-BOUND DONE — `6a4a0f2`, `4a3b71c`, `475fc32`). Previous: 2026-11-25 06:10 (T-PRUNE-REFERENCE-SCAN-BY-STAMP DONE — `facc7cf`, `9c2c70b`: retention reads a recording's stamp, with or without the prefix and `.h5`; cited and on disk 104 → 147 files; the 11-26 prune plans 0 deletions where the old rule planned 8 heading-slip inputs; one input was already lost, the fit runs on 16 arcs; filed open: T-PRUNE-MANIFEST-OVERWRITTEN, T-RECORDINGS-POOL-NO-SIZE-BOUND).
 
 ---
 
@@ -1145,6 +1145,13 @@ depth of the dip follows the section.
   the outer loop's state through the hand-over from the launch ramp to the hold (analyze §28b "Speed hold", lint `speed_hold_authority`), and
   the reference the profile hands the loop at the top of the ramp.
 - Why it is filed: O3's clause 2 (a start at 12 m/s) and O2 (a launch behind a lead) both read the first 30 s. The base tracks were not read for it.
+- **2026-11-25 — the acceleration phase pulses from rest AND from 12 m/s (two L2 runs, awake; measurement only).** First 20 s, standing
+  (`20261122_220832`): 17 throttle ↔ brake alternations, brake on 55 of 420 frames, speed up to 0.51 m/s above `target_speed_final`. Rolling at
+  12 m/s (`20261125_142649`): 7 alternations, brake on 85 of 444 frames, 0.70 m/s above. In the rolling run a throttle of 0.24 at 12 m/s
+  measured 2.7 m/s² (11.96 → 12.61 m/s in 0.35 s) against a smoothed accel command of 0.30 and a planner reference of 1.2, and
+  `target_speed_final` trailed `target_speed_planned` (12.48 against 15.00 at 3.1 s; 14.9 m/s reached at 16.6 s, 36.1 s from rest). Inside
+  every gate (accel P95 0.29 m/s², commanded jerk P95 0.56 m/s³, LongitudinalComfort 100). So the pattern belongs to the acceleration phase
+  toward 15 m/s behind a lead, not to the launch from rest. Still NOT diagnosed; the counts are two hand-read runs, not an analyzer metric.
 
 ### T-SCORE-CORRIDOR-CURVE-LABELS — OPEN 2026-11-23 (measurement; scorer; O1): curve key-issue labels on runs that track to 2–5 mm
 
@@ -1412,14 +1419,17 @@ Those recordings were held by their age alone, and the 14-day rule reached them 
   `tests/*.py` / `tools/**/*.py` (a shell script).
 - Units: the pool figures here are GiB; the body of `9c2c70b` writes the same figures as "GB".
 
-### T-PRUNE-MANIFEST-OVERWRITTEN — OPEN 2026-11-25 (tooling; O0): the night's second prune overwrites the first one's manifest
+### T-PRUNE-MANIFEST-OVERWRITTEN — DONE 2026-11-25 13:18 (`6a4a0f2`; tooling; O0): the night's second prune overwrote the first one's manifest
 
 Two prunes run each night (`tools/nightly/sweep/run.sh:227` ≈ 03:05, `tools/nightly/acc-sweep/run.sh:256` ≈ 04:15) and both write
 `data/reports/prune/prune_<date>.json` with `write_text`. The first prune's deletions leave no manifest: the two files deleted at 03:05 on 11-25
-are known only from the sweep wrapper's log. A dry run by hand overwrites it as well. Candidate fix (not built): one manifest per run
-(time in the name), or append. Never call the tool's `main()` by hand until then — use `plan()`.
+are known only from the sweep wrapper's log. A dry run by hand overwrote it as well.
 
-### T-RECORDINGS-POOL-NO-SIZE-BOUND — OPEN 2026-11-25 (infrastructure; O0 / O3): nothing bounds the pool between prunes — the disk reached 97 % on 11-25
+*Fixed (`6a4a0f2`):* one manifest per run — `data/reports/prune/prune_<date>_<HHMMSS>.json` for a run that deletes, `…_dryrun.json` for a preview —
+opened in exclusive mode, so no run can write over another. *Not tested:* a nightly with it; the first is 2026-11-26 and should leave two
+manifests (≈ 03:05 and ≈ 04:15). Reading the plan by hand stays `plan()` / `scan_references()` — `main()` with `--apply` deletes.
+
+### T-RECORDINGS-POOL-NO-SIZE-BOUND — DONE 2026-11-25 13:45 (`4a3b71c`, `475fc32`; infrastructure; O0 / O3): nothing bounded the pool between prunes — the disk reached 97 % on 11-25
 
 The pool was 189 GB with 17 GiB free on 11-24. Reduced by hand on 11-25 01:16–01:31 (a five-day rule, 1144 files; manifest
 `data/reports/prune/prune_2026-11-25_manual_keep5.json`) to 484 files / 35.1 GiB, 183 GiB free. The cause is unchanged:
@@ -1430,8 +1440,33 @@ The pool was 189 GB with 17 GiB free on 11-24. Reduced by hand on 11-25 01:16–
 - Nothing checks free space before a batch launches.
 - The cited set has no expiry: 147 files / 18.0 GiB — half the pool today — and it grows with every citation in a doc or a test.
 
-Candidate remedies (none chosen — the user's decision): a strided default for the batch launchers, a size / free-space bound in the pruner, a
-launch guard below 15 GiB, an expiry on citations in closed tasks.
+Candidate remedies as filed: a strided default for the batch launchers, a size / free-space bound in the pruner, a launch guard below 15 GiB, an
+expiry on citations in closed tasks. The user approved all four on 11-25.
+
+*Fixed:*
+- **Pool bound** (`4a3b71c`): when the kept pool exceeds 60 GiB, or the volume would have under 30 GiB free, the oldest recordings kept ONLY for
+  being recent go first, down to a 2-day floor. Referenced, newest-per-track and younger files are never taken; if they alone exceed the bound the
+  summary line says `UNMET`.
+- **Citation expiry** (`4a3b71c`): a citation in this file or in `current_state.md` lives as long as its entry — a task entry releases its
+  recordings 45 days after a heading that says it is finished (a closing word in capitals and no OPEN), a journal entry 45 days after its date.
+  Anything else keeps them (FILED, PLANNED, DIAGNOSED, no status). Every other citer — tests, fixtures, tools, the other docs, skills, configs,
+  track files — still pins for good. Kill: `--log-citation-days 0`.
+- **Launch guard** (`475fc32`): `start_av_stack.sh` exits 3, before the bridge and Unity start, with under 15 GB free on the recordings volume
+  (`--min-free-gb`, `AV_MIN_FREE_GB`, 0 = off).
+- **Stride where runs are launched** (`475fc32`): `--camera-stride N` on the launcher; `run_ab_batch.py` passes 22 by default; the sweep skills'
+  launch commands carry it.
+
+*Replayed before the nightly applies it:* over the 334 committed revisions of the two logs no citation goes from expired back to live. On the
+11-25 pool the rules delete ONE recording at the 11-26 prune — an April `highway_h2_steady` file (≈ 239 MiB) cited only by one closed journal
+entry — and the bound does not bind.
+
+*Not tested:* the bound has never been binding on the real pool; the free floor is computed from file sizes, not re-measured after deleting; a
+burst younger than the 2-day floor is not prevented by the pruner (the launch guard is the limit there); a lowercase "open" in a finished heading
+does not pin; a task cited only in the journal expires by the journal's date; the closing vocabulary is a list; the launcher's pass path rests on
+one 20 s run plus text asserts; a strided run is ASSUMED to score like a full-rate one (the nightlies have run strided since the wrappers set it);
+the guard reads `df` "available" and does not parse `--recording_dir=VALUE` (the equals form); a nightly e2e launch has not yet met the guard.
+Still full rate: `run_gate_and_triage.py` (its triage replays camera frames), `start_av_stack_compare.sh`, and three sweep tools with no caller
+(`curve_sweep.py`, `tune_sweep.py`, `sweep_curve_gated_policies.py` — removal is the user's decision).
 
 ### T-LONG-GRADE-HUNT — PROMOTED 2026-11-20 23:17 (round 3: gravity once at gain 1.0 + the standstill hold; kill config/exp_ab_grade_legacy.yaml)
 
@@ -2347,6 +2382,61 @@ measurement; the runtime snapshot's `track` block carries `ego_initial_speed_mps
 ego; the arm recorded per frame (`vehicle/ego_initial_speed_mps`, the typed-visuals chain); player rebuild (NOT before a nightly); the first Unity run
 checks frame 0's measured speed = v0 (else the Python seed reads a car at rest); then L2 / L3 A/B (standing vs rolling) × 5 pairs in both regimes; registry +
 runbook in the same commit. `tools/lane_compliance.py` `STARTUP_S = 10` stays until the A/B shows what a rolling start needs.
+
+**T-CAP-ROLLING-START — Unity half BUILT 2026-11-25 (`ff73d8b`); gate R1 OPEN — preregistered 2026-11-25 14:47, before any gate run.**
+*Built, and where it departs from the plan above:*
+- **A handshake, not a velocity at spawn.** Unity is parked for the ≈ 29 s the stack takes to load its models; a car given 12 m/s at spawn rolls
+  350 m unsteered. The stack asks once it has its first frame and is about to enter the loop (`AVStack._request_rolling_start`): every command
+  carries `rolling_start_speed_mps`, Unity applies it once (`CarController.StartRolling` — body velocity, wheel speed v / r, brake torque 0,
+  parking brake off; `driveStartTime` is set, so the actors start with the ego) and reports the applied speed on every frame
+  (`vehicle/ego_initial_speed_mps`, the arm). On a timeout (5 s) the stack withdraws the request and lint `rolling_start_speed` FAILs the recording.
+- **No `TrackConfig` field.** Unity never reads the key; `TrackLoader` lists it only so that it closes a list section.
+- **A launch option, not scenario variants:** `--ego-initial-speed <m/s>` replaces the scenario's value for one run (snapshot
+  `track.ego_initial_speed_source: launch_option`). Such a recording is an EXPERIMENT (`start_override:ego_initial_speed`) and every
+  freshest-per-track picker rejects it. **No track declares a rolling start** — declaring one in L2–L5 changes what the nightly measures: the
+  user's decision.
+- **Lint `rolling_start_speed`** (41 checks): declared = applied, applied from frame 0, |first recorded speed − declared| ≤ 0.25 m/s (FAIL > 1.0)
+  — the brake's 5 m/s² for one 50 ms frame / for the 0.2 s to the first steering command. Coasting loses 0.06 m/s², so this error shows a brake;
+  it does NOT measure how long the car rolled unsteered (kick → first frame 0.03 s, → first steering command ≈ 0.2 s on the first probe, read
+  from `Player.log`; not recorded, not linted).
+- A standing start takes no new branch (C# +43 lines: one block behind `rolling_start_speed_mps > 0`, one state field and one command field at 0).
+
+*Probes — the three first-time launch paths, read BEFORE the criteria below were written (12 m/s, 90 s, stride 22, player built 14:26):*
+
+| Path | Recording | Regime (from the recording) | First recorded speed | Lint | `lane_change_scenario_gate.py` |
+|---|---|---|---|---|---|
+| L2 awake | `20261125_142649` | awake-mixed (regular-50 ms 0.61) | 11.998 m/s (kick at Unity t 1.09 s) | 0 FAIL / 0 WARN | PASS — commits 12.0 / 35.5 s, both success |
+| L3 awake | `20261125_144203` | awake-mixed (0.41) | 12.00 m/s | 0 / 0 | PASS — commit 15.26 s, justified abort 16.46 s, excursion 0.50 m, then 2 success |
+| L2 asleep | `20261125_144357` | asleep (0.03, median dt 35.4 ms) | 12.00 m/s (kick at 0.48 s) | 0 / 0 | PASS — commits 12.2 / 35.7 s, both success |
+
+*The first 0.6 s of a rolling start behind a lead — Measurement:* the stack brakes from frame 0 (brake 0.022–0.052; 12.00 → 11.87 m/s by 0.8 s) on
+frames whose `reference_accel_source` is `acc_idm` at −0.25 → −0.03 m/s². *Mechanism (read in the code, the number reproduced):* the IDM's free-flow
+speed is the planner's governor target (`orchestrator.py`, `free_flow_target`), and that target ramps up FROM the car's speed. On frame 0 of a
+rolling start v = v0, the free-road term is zero and the lead 105.75 m ahead leaves 2.0 · (−(37.33 / 105.75)²) = −0.249 m/s²; decel-only routing
+(`_idm_accel_shadow < 0.0`) sends it to the controller until the ramp has pulled ahead of the car (0.70 s). From rest the ramp leads the car from
+the first frame (IDM +2.0), so a standing run never shows it. This is the production IDM as designed, not a defect of the start; nothing is changed.
+The throttle-pulse / brake alternation that follows is NOT specific to the start — see T-LONG-LAUNCH-OVERSHOOT's 11-25 note.
+
+*Gate R1 — the question:* does a run starting at 12 m/s pass the same gates as one from rest (roadmap O3, clause 2)?
+- **Runs: n = 2 scenarios (L2 `highway_3lane_l2_pass_slow_lead`, L3 `highway_3lane_l3_abort_accelerating_follower`) × 2 arms (standing, rolling at
+  12 m/s) × 2 cadence regimes × 3 repeats = 24.** Repeats = 3 because lane-change traffic scenarios vary run to run (the run-sizing rule); 12 runs
+  per arm. Both arms run on today's player — the 11-22 standing recordings are not reused. Awake block first (`caffeinate -d -u`), then asleep
+  (`pmset displaysleepnow` before each launch); arms alternate inside a block. Launch: `start_av_stack.sh --track-yaml <scenario> --camera-stride 22
+  --duration 90 --skip-unity-build-if-clean` (+ `--ego-initial-speed 12`); the scenario's own overlay through its `# config:` header.
+- **C1 (the clause):** every rolling run reads `VERDICT: PASS` (exit 0) from `lane_change_scenario_gate.py <recording>` — 12 of 12. A WARN is a miss.
+- **C2 (the comparison is valid):** every standing run reads PASS — 12 of 12. A standing miss is the day's or the player's, not the start's: it
+  voids its cell and is reported; it is never read as a rolling pass.
+- **C3 (the start is the declared one):** lint `rolling_start_speed` PASS on all 24 — rolling: applied 12.00 m/s from frame 0, first recorded speed
+  within 0.25 m/s; standing: none declared, none applied.
+- **C4 (the regime is the cell's):** each recording's cadence line reads `awake…` in the awake block and `asleep` in the asleep block. A run in the
+  wrong regime is re-run once and the swap is reported; it counts in neither cell.
+- **C5 (an A/B arm is not a sample):** after the gate, `lane_change_scenario_gate.py --latest-per-scenario` names a standing recording for L2 and L3.
+- *Unity health:* a launch that leaves no recording, or one under 200 frames, is re-run once and reported; it is not a verdict.
+- *Reported, not gated:* per arm and regime — the time of the first commit (against `STARTUP_S = 10`), the abort's timing and excursion on L3,
+  LaneCompliance, the minimum scored layer, TTC min, ρ_measured against the planner's 0.50.
+- **A missed criterion stands** — the ruler is corrected only in a new round. A pass is read as "clause 2, the Unity half" for the user to confirm.
+- *Not covered by R1:* a start on a curve or a grade (no initial yaw rate v0·κ is applied), a speed other than 12 m/s, a track that declares the
+  key in its own file, the ground-truth follower, a moved start combined with a rolling one, the lateral base tracks, L3b–L5.
 
 **T-TRACK-GEOMETRY-CHECK-LAUNCH-COST — DONE 2026-11-18 (infrastructure).** `av_stack/track_geometry.py::find_geometry_violations` runs at every launch
 (`AVStack.__init__` → `_load_reference_entry_track_profile`) and compared every 0.5 m centreline segment with every other one: O(n²). Added 2026-03-11 (`72557ae`) after a mis-specified `mixed_radius.yml`
