@@ -8,8 +8,9 @@ Keeps:  every recording referenced anywhere in the repo (tests/fixtures, tests, 
         "Referenced" = the recording's stamp (YYYYMMDD_HHMMSS) appears literally, with or
         without the recording_ prefix and the .h5 suffix. A name assembled in code from
         fragments is invisible to the scan — write it in full.
-Writes: data/reports/prune/prune_<date>.json (manifest) and prints one summary line
-        the nightly log/email can carry:
+Writes: one manifest PER RUN — data/reports/prune/prune_<date>_<HHMMSS>.json for --apply,
+        ..._dryrun.json for a preview — never over an existing file (two prunes run each
+        night), and prints one summary line the nightly log/email can carry:
         RECORDINGS_PRUNE deleted=<n> freed_gb=<x> pool_gb=<y> pool_files=<n> free_gb=<z>
 
 Usage:
@@ -97,6 +98,20 @@ def _rel(p: Path) -> str:
         return str(p)
 
 
+def write_manifest(payload: dict, *, applied: bool, now: float | None = None) -> Path:
+    stem = time.strftime("prune_%Y-%m-%d_%H%M%S", time.localtime(now)) + ("" if applied else "_dryrun")
+    MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
+    n = 1
+    while True:
+        path = MANIFEST_DIR / (f"{stem}.json" if n == 1 else f"{stem}_{n}.json")
+        try:
+            with open(path, "x") as fh:
+                fh.write(json.dumps(payload, indent=1) + "\n")
+            return path
+        except FileExistsError:
+            n += 1
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--apply", action="store_true", help="delete (default: dry run)")
@@ -118,11 +133,11 @@ def main(argv: list[str]) -> int:
             freed += e["bytes"]
     pool = [p.stat().st_size for p in rec_dir.glob("*.h5")]
     free_gb = shutil.disk_usage(rec_dir).free / 2**30
-    date = time.strftime("%Y-%m-%d")
-    MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
-    manifest = MANIFEST_DIR / f"prune_{date}.json"
-    manifest.write_text(json.dumps({"date": date, "applied": args.apply, "keep_days": args.keep_days,
-                                    "keep_per_track": args.keep_per_track, **result}, indent=1) + "\n")
+    now = time.time()
+    manifest = write_manifest({"date": time.strftime("%Y-%m-%d", time.localtime(now)),
+                               "time": time.strftime("%H:%M:%S", time.localtime(now)), "applied": args.apply,
+                               "keep_days": args.keep_days, "keep_per_track": args.keep_per_track, **result},
+                              applied=args.apply, now=now)
     mode = "deleted" if args.apply else "would_delete"
     print(f"RECORDINGS_PRUNE {mode}={len(result['delete'])} freed_gb={freed / 2**30:.1f} "
           f"pool_gb={sum(pool) / 2**30:.1f} pool_files={len(pool)} free_gb={free_gb:.1f} manifest={_rel(manifest)}")

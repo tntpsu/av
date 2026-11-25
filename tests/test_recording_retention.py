@@ -128,4 +128,23 @@ class TestPrunePlan:
         monkeypatch.setattr(pr, "MANIFEST_DIR", tmp_path / "man")
         assert pr.main(["prune", "--recordings-dir", str(d), "--keep-per-track", "0"]) == 0
         assert (d / "recording_20260101_000000.h5").exists()
-        assert list((tmp_path / "man").glob("prune_*.json"))
+        manifests = list((tmp_path / "man").glob("prune_*.json"))
+        assert len(manifests) == 1 and manifests[0].name.endswith("_dryrun.json")
+        assert json.loads(manifests[0].read_text())["applied"] is False
+
+    def test_each_run_writes_its_own_manifest(self, tmp_path, monkeypatch):
+        d = tmp_path / "rec"; d.mkdir()
+        monkeypatch.setattr(pr, "MANIFEST_DIR", tmp_path / "man")
+        monkeypatch.setattr(pr, "referenced_recordings", lambda *a, **k: set())  # this file cites the stamps below
+        argv = ["prune", "--recordings-dir", str(d), "--keep-per-track", "0"]
+        self._mk(d, "recording_20260101_000000.h5", 100)
+        assert pr.main(argv + ["--apply"]) == 0
+        self._mk(d, "recording_20260102_000000.h5", 100)
+        assert pr.main(argv) == 0                  # a preview between the two real runs
+        assert pr.main(argv + ["--apply"]) == 0
+        applied = [json.loads(p.read_text()) for p in sorted((tmp_path / "man").glob("prune_*.json"))
+                   if not p.name.endswith("_dryrun.json")]
+        assert sorted([e["file"] for e in m["delete"]] for m in applied) == [["recording_20260101_000000.h5"],
+                                                                             ["recording_20260102_000000.h5"]]
+        assert all(m["applied"] and m["time"] for m in applied)
+        assert not list(d.glob("*.h5"))
