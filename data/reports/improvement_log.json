@@ -2227,5 +2227,53 @@
     "prevention": "The scan reads the 15-character stamp (the recording's identity), a strict superset of the old rule; a static test fails on a name assembled around a partial stamp in tests/ or tools/; before a retention rule changes or a manual prune runs, replay the plan over the pool at the next prune instants and diff per-test outcomes with the candidates renamed into a hold directory.",
     "detection_method": "the manual 5-day prune of 11-25, applied as a rename into a hold directory with a per-test outcome diff before the unlink (the heading-slip tests flipped to SKIP), then a replay of the old and new rule over the pool",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-25",
+    "commit_summary": "6a4a0f2 fix(nightly): write one prune manifest per run",
+    "issue": "Two retention prunes run each night (the sweep wrapper near 03:05, the ACC sweep wrapper near 04:15) and both wrote data/reports/prunes/prune_<date>.json, so the second replaced the first one's record. The two files deleted at 03:05 on 2026-11-25 are known only from the wrapper's log; a preview by hand replaced the record as well.",
+    "deduction_eliminated": "none (tooling; scorer and production constants untouched) - every prune now leaves its own manifest, and a preview is named apart from a run that deleted",
+    "tracks_affected": [
+      "nightly retention (sweep + acc-sweep wrappers)"
+    ],
+    "root_cause": "The manifest name was keyed on the date while the job runs twice a day, and the file was opened for overwrite. The manifest is the only record of what a deletion removed, and its writer had no test with two runs on one day.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "One file per run, created in exclusive mode so no run can write over another; a test runs two prunes and a preview on one date and requires three files. An audit record is keyed on the event, never on the day.",
+    "detection_method": "reading data/reports/prunes/ against the wrapper log while accounting for the 11-25 manual prune",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-25",
+    "commit_summary": "4a3b71c feat(nightly): bound the recordings pool and expire closed work-log citations",
+    "issue": "Retention was age-only (14 d, newest 3 per track, everything cited kept for good): nothing bounded the pool's size or the disk's free space, and a recording cited once in the work log was pinned forever. Two days of full-rate batch runs wrote 105 GB and took the disk to 97 %; 18 GiB of the remaining pool was pinned by citations, most of them in closed entries.",
+    "deduction_eliminated": "none (retention only) - on replay over the 11-25 pool the 11-26 prune deletes exactly one file (recording_20260419_135423.h5, 239 MiB, highway_h2_steady, cited only by the closed 2026-04-19 Frenet-MPC journal entry) and the bound reads ok; the pool was 35 GiB against a 60 GB bound",
+    "tracks_affected": [
+      "nightly retention (sweep + acc-sweep wrappers)",
+      "docs/agent/tasks.md + current_state.md (citation contract)"
+    ],
+    "root_cause": "The retention policy stated what to keep and never what the pool may cost. A reference scan treated a citation as a permanent claim, so the kept set could only grow with the work log.",
+    "process_stage": "design",
+    "process_sub": "design/missing-physics",
+    "prevention": "A size bound and a free-space floor in the pruner (60 GB pool, 30 GB free, never touching referenced, newest-per-track or < 2 d old; UNMET is reported, not hidden). A work-log citation expires 45 d after CLOSURE EVIDENCE - a task heading carrying a closing word and no OPEN, or a journal entry's date - never by the recording's age; every other citer still pins. The rule was replayed over 334 revisions of the two logs (no citation ever flips from expired back to live) and over the real pool before it was allowed to delete.",
+    "detection_method": "the 11-25 disk-pressure accounting (du by class, then plan() over the pool by keep-rule)",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-25",
+    "commit_summary": "475fc32 feat(launcher): refuse to launch on a full disk and take the camera stride as an option",
+    "issue": "Only the two nightly wrappers exported AV_RECORD_CAMERA_STRIDE=22; every run launched by hand, by run_ab_batch.py or by a skill's loop recorded every camera image (~1 GB per 60 s). Nothing checked free space before a launch, so a batch kept writing until the disk was at 97 %.",
+    "deduction_eliminated": "none (launcher and batch tooling) - a strided 60 s run is ~45 MB instead of ~1 GB; a launch with under 15 GB free exits 3 before the bridge and Unity start",
+    "tracks_affected": [
+      "start_av_stack.sh",
+      "tools/analyze/run_ab_batch.py",
+      "/sweep and /acc-sweep --fresh skills"
+    ],
+    "root_cause": "The storage decision lived in an environment variable set by two of the many callers, so the default for everything else was the most expensive setting; the limit on writing sat in a nightly deleter instead of at the point of creation.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "The launcher owns both decisions: --min-free-gb (default 15, exit 3) and --camera-stride, which a loop of runs passes in the command itself. run_ab_batch.py strides by default with --camera-stride 1 as the opt-out; run_gate_and_triage.py stays full rate because its triage replays camera frames. tests/test_launcher_disk_guard.py runs the launcher against a floor no disk meets; one 20 s strided launch confirmed the pass path (camera_stride 22 in provenance, lint 0 FAIL).",
+    "detection_method": "the 11-25 disk-pressure accounting: recordings by day and by camera_stride in provenance",
+    "detection_delay_iterations": 0
   }
 ]
