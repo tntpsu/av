@@ -1,5 +1,5 @@
 """tools/lmpc_heading_slip_model — the steady-sideslip identification and the heading-state replay (T-LMPC-HEADING-SLIP-MEMORY-AT-ARC-EXIT,
-2026-11-11), pinned on the 2026-11-11 six-track recordings + seven ACC-scenario road arcs (11.3–15.0 m/s). 2026-11-13 (T-LMPC-SLIP-MODEL-REFIT-
+2026-11-11), pinned on the 2026-11-11 six-track recordings + six ACC-scenario road arcs (11.3–15.0 m/s). 2026-11-13 (T-LMPC-SLIP-MODEL-REFIT-
 HIGH-SPEED): the identification regresses y = β/κ (a ≈ 1.71 m, b ≈ 0.0224 s², y rms < 0.1 m, the settled 15.0 m/s arcs within 3 %); the 11-11
 β-space regression (a 1.647, b 0.02034) is kept as the record — it under-read every LMPC-driven arc 12–28 % in the ratio. The hairpin exit at 27.4 s
 reads 2.8° under the legacy filter and < 0.6° under the model; mixed / hill arcs within 0.1° under both."""
@@ -12,15 +12,18 @@ import pytest
 from tools import lmpc_heading_slip_model as hsm
 
 REPO = Path(__file__).resolve().parents[1]
-RECS = {n: REPO / f"data/recordings/recording_20261111_{s}.h5" for n, s in
-        (("hairpin", "194906"), ("s_loop", "194752"), ("mixed", "182846"), ("hill", "195203"), ("sweeping", "180212"), ("highway", "195020"))}
-ACC_ARCS = [REPO / f"data/recordings/recording_{s}.h5" for s in                       # settled κ 0.002 road arcs of the ACC scenarios, 11.3–15.0 m/s
-            ("20261111_040725", "20261111_040953", "20261112_040508", "20261112_040718", "20261112_041220", "20261111_130735", "20261111_130513", "20261111_180328")]
+REC_DIR = REPO / "data" / "recordings"                                                # names in full: retention keeps a recording only when its stamp is literal in the repo
+RECS = {"hairpin": REC_DIR / "recording_20261111_194906.h5", "s_loop": REC_DIR / "recording_20261111_194752.h5", "mixed": REC_DIR / "recording_20261111_182846.h5",
+        "hill": REC_DIR / "recording_20261111_195203.h5", "sweeping": REC_DIR / "recording_20261111_180212.h5", "highway": REC_DIR / "recording_20261111_195020.h5"}
+ACC_ARCS = [REC_DIR / n for n in                                                      # settled κ 0.002 road arcs of the ACC scenarios, 11.3–15.0 m/s
+            ("recording_20261111_040953.h5", "recording_20261112_040508.h5", "recording_20261112_040718.h5", "recording_20261112_041220.h5",
+             "recording_20261111_130735.h5", "recording_20261111_130513.h5", "recording_20261111_180328.h5")]
 pytestmark = pytest.mark.skipif(not all(p.exists() for p in RECS.values()), reason="2026-11-11 six-track recordings not on disk")
 
 
-def test_fit_in_ratio_space_identifies_the_bicycle_form_on_seventeen_arcs():
-    """2026-11-13: y = β/κ regressed on [1, −v²], one point per settled arc; the three 49-s 15.0 m/s arcs (h11 / h9 / h10) pin the high-speed end."""
+def test_fit_in_ratio_space_identifies_the_bicycle_form_on_sixteen_arcs():
+    """2026-11-13: y = β/κ regressed on [1, −v²], one point per settled arc; the three 49-s 15.0 m/s arcs (h11 / h9 / h10) pin the high-speed end.
+    Seventeen arcs until 2026-11-25: retention deleted recording_20261111_040725 while this file still built its names from fragments."""
     if not all(p.exists() for p in ACC_ARCS):
         pytest.skip("the 11-11 / 11-12 ACC-scenario recordings are not on this machine")
     r = hsm.fit([str(p) for p in list(RECS.values()) + ACC_ARCS])
