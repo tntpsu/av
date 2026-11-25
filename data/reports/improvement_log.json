@@ -2211,5 +2211,21 @@
     "prevention": "The registry maps each key to the instant its SWITCH came to exist, so a key cannot be added without one; the date is the switch's, not the snapshot's (six keys whose snapshot entry lagged keep their WARN on the recordings in between); a test builds the snapshot from the base config and requires every key in it; a check's rule is replayed over the whole pool before its count is trusted.",
     "detection_method": "reading night 3's ACC status lines for O0 (five verdicts 'lint-only: snapshot_arm_keys'), then a replay of the check over the pool",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-25",
+    "commit_summary": "9c2c70b fix(nightly): keep a recording cited by its stamp, not only by its file name",
+    "issue": "The nightly retention counted a recording as referenced only when its full file name (recording_<stamp>.h5) was literal in the repo. On the 11-25 pool 43 recordings (4.9 GB) were cited another way - without the .h5 suffix in docs/agent/tasks.md, as a bare stamp, or assembled by an f-string in tests/test_lmpc_heading_slip_model.py - and were held by age alone. recording_20261111_040725.h5, an input of the heading-slip identification test, was deleted by the 04:14 prune on 11-25 and the test has skipped since; eight more inputs were due in the 11-26 prune. facc7cf names the inputs in full and runs the fit on the 16 remaining arcs.",
+    "deduction_eliminated": "none (retention only; scorer and production constants untouched) - on replay the 11-26 prune deletes 0 files instead of 8; the heading-slip fit test runs again (22 passed, 0 skipped in the two files)",
+    "tracks_affected": [
+      "nightly retention (sweep + acc-sweep wrappers)",
+      "tests/test_lmpc_heading_slip_model.py"
+    ],
+    "root_cause": "The scan matched one spelling of a recording's identity while the repo cites a recording in at least four. Its only test (test_referenced_scan_finds_goldens) used the golden fixtures, which happen to use the one spelling the scan knew, and nothing replayed the rule over what the repo actually cites. A name built in code from fragments cannot be seen by any text scan and nothing said so.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-detection",
+    "prevention": "The scan reads the 15-character stamp (the recording's identity), a strict superset of the old rule; a static test fails on a name assembled around a partial stamp in tests/ or tools/; before a retention rule changes or a manual prune runs, replay the plan over the pool at the next prune instants and diff per-test outcomes with the candidates renamed into a hold directory.",
+    "detection_method": "the manual 5-day prune of 11-25, applied as a rename into a hold directory with a per-test outcome diff before the unlink (the heading-slip tests flipped to SKIP), then a replay of the old and new rule over the pool",
+    "detection_delay_iterations": 0
   }
 ]
