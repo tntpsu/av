@@ -68,7 +68,9 @@ recording for that track.
 **Experiment recordings are not a track's sample (2026-11-09, T-LINT-INJECTION-ARM).**
 The verbatim function skips a recording whose snapshot has
 `experiment.steering_injection.enabled` or whose `config_overlay_path` is a
-`config/exp_*.yaml` (steer-injection plant-ID runs). Night ~177 caught the 2026-11-08
+`config/exp_*.yaml` (steer-injection plant-ID runs), or whose start speed the launch
+changed (`track.ego_initial_speed_source: launch_option`, since 2026-11-25 — a
+rolling-start A/B arm, not the scenario's run). Night ~177 caught the 2026-11-08
 injection run by hand (it would have read highway_65 Control 85.0 / Oscillation Growth
 −15 — a sysid artifact, not a regression); the function now does it. If you copy an
 older version of the function from anywhere else, it will pick those files — use the

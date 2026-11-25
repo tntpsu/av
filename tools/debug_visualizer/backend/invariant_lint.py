@@ -54,6 +54,7 @@ UNITY_TIME = "vehicle/unity_time"
 RECORDED_CLOCK = "vehicle/timestamps"
 SNAPSHOT = "meta/runtime_config_json"
 EXPERIMENT_ARM_KEY = "experiment.steering_injection.enabled"       # plant-ID excitation (tools/sysid_injection.py); in the snapshot since 2026-11-09
+EXPERIMENT_START_OVERRIDE = "start_override:ego_initial_speed"    # the launch changed the scenario's start speed (T-CAP-ROLLING-START)
 EXPERIMENT_OVERLAY_PREFIX = "exp_"                                 # config/exp_sysid*.yaml — the only arm the 2026-10/11 injection recordings carry
 BRAKE_TORQUE = "vehicle/brake_torque"                             # brakeInput·5000 — what Unity received (reporting scale)
 BRAKE_CMD = "control/brake"
@@ -233,7 +234,8 @@ def experiment_arm(f_or_snapshot) -> Optional[str]:
     `suite_history.latest_per_track()`, the lint test's `_fresh_per_track()`) rejects it, and `steer_gain_by_speed` SKIPs on it —
     the excitation is added AFTER the recorded command, so the actual/commanded ratio is diluted by construction (the 2026-11-09
     test-nightly REAL_BREAK on recording_20261108_234030: lmpc_pp −0.48 at 8–10 m/s, and the same night's sweep would have scored
-    that file as highway_65's lateral row, Control 85)."""
+    that file as highway_65's lateral row, Control 85). `start_override:ego_initial_speed` (2026-11-25) when the launch option changed
+    the start speed the scenario file declares (snapshot `track.ego_initial_speed_source: launch_option`) — a rolling-start A/B arm."""
     if f_or_snapshot is None:
         return None
     cfg = f_or_snapshot if isinstance(f_or_snapshot, dict) else read_snapshot(f_or_snapshot)
@@ -245,6 +247,8 @@ def experiment_arm(f_or_snapshot) -> Optional[str]:
     overlay = str(cfg.get("config_overlay_path") or "").replace("\\", "/").rsplit("/", 1)[-1]
     if overlay.startswith(EXPERIMENT_OVERLAY_PREFIX):
         return f"overlay:{overlay}"
+    if str((cfg.get("track") or {}).get("ego_initial_speed_source") or "") == "launch_option":
+        return EXPERIMENT_START_OVERRIDE
     return None
 
 
@@ -389,7 +393,7 @@ def check_steer_gain_by_speed(f: h5py.File) -> Dict[str, Any]:
     30° while Unity's limit fell to 16° at 12 m/s (898606a) — that defect shows as a spread WITHIN one law."""
     fid, title, ref = "steer_gain_by_speed", "Actual/commanded steer ratio is one gain across speed bins (per steering law)", "898606a (2026-10-17); 7dc39b7 radians (2026-10-16); T-LINT-STEER-GAIN-BY-CONTROLLER (2026-11-05); T-LINT-INJECTION-ARM (2026-11-09)"
     arm = experiment_arm(f)
-    if arm:
+    if arm and arm != EXPERIMENT_START_OVERRIDE:
         return _finding(fid, title, "SKIP", f"experiment recording ({arm}): the steering excitation is added AFTER the recorded command, "
                         "so the actual/commanded ratio is diluted by construction — not a plant or normalisation number; not a track sample",
                         value={"experiment_arm": arm}, fields=[SNAPSHOT], motivated_by=ref)
@@ -1793,6 +1797,72 @@ def check_spawn_pose(f: h5py.File) -> Dict[str, Any]:
     return _finding(fid, title, "WARN" if j > SPAWN_IMPULSE_WARN_NS else "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
 
 
+ROLLING_ARM = "vehicle/ego_initial_speed_mps"
+# |first recorded speed − declared|, in the brake's authority (CarController.brakeDecelMax, 5 m/s²): one 50 ms frame of it is 0.25 m/s, the
+# 0.2 s from the kick to the first steering command is 1.0. Coasting loses 0.06 m/s² — a speed error says something BRAKED the car, not how
+# long it rolled unsteered.
+ROLLING_START_SPEED_WARN_MPS = 0.25
+ROLLING_START_SPEED_FAIL_MPS = 1.0
+
+
+def rolling_start(f: h5py.File) -> Dict[str, Any]:
+    """The start a recording declares (snapshot `track.ego_initial_speed_mps`; absent = a standing start), the speed the player reports having
+    applied (None = a player without the field), the first frame it reported it on, and the first recorded speed."""
+    track = (read_snapshot(f) or {}).get("track") or {}
+    try:
+        declared = float(track.get("ego_initial_speed_mps") or 0.0)
+    except (TypeError, ValueError):
+        declared = 0.0
+    arm, v = _arr(f, ROLLING_ARM), _arr(f, SPEED)
+    have = arm is not None and len(arm) > 0
+    on = np.flatnonzero(np.nan_to_num(arm) > 0.0) if have else np.array([], dtype=int)
+    return {"declared_mps": declared if np.isfinite(declared) and declared > 0.0 else 0.0,
+            "source": str(track.get("ego_initial_speed_source") or "track_yaml"),
+            "applied_mps": (float(np.nanmax(arm)) if np.isfinite(arm).any() else 0.0) if have else None,
+            "applied_from_frame": int(on[0]) if on.size else None,
+            "first_speed_mps": float(v[0]) if v is not None and len(v) and np.isfinite(v[0]) else None}
+
+
+def check_rolling_start_speed(f: h5py.File) -> Dict[str, Any]:
+    """A recording that declares a rolling start began at that speed (T-CAP-ROLLING-START, 2026-11-25). The stack asks for the start once its
+    models are loaded; Unity applies it once — velocity, wheel speed, brake release and the actors' start together — and reports the applied
+    speed on every frame. Three ways the declaration and the drive can part: a player that never applied it (built before the field, or the
+    handshake timed out: the stack seeded its speed filter for a car that started at rest), a start the snapshot does not declare, and a kick
+    that landed after the recording began. A standing start (none declared, none applied) passes; a pre-rebuild standing recording is skipped."""
+    fid, title, ref = "rolling_start_speed", "A declared rolling start was applied and the first frame is at that speed", "T-CAP-ROLLING-START (2026-11-25)"
+    fields = [ROLLING_ARM, SPEED, SNAPSHOT]
+    r = rolling_start(f)
+    d, a, v0 = r["declared_mps"], r["applied_mps"], r["first_speed_mps"]
+    thr = f"|first recorded speed − declared| ≤ {ROLLING_START_SPEED_WARN_MPS:.2f} m/s (FAIL > {ROLLING_START_SPEED_FAIL_MPS:.2f})"
+    if d <= 0.0:
+        if a is None:
+            return _finding(fid, title, "SKIP", "a standing start on a player without the rolling-start field", fields=fields, motivated_by=ref)
+        if a <= 0.0:
+            return _finding(fid, title, "PASS", "a standing start: none declared, none applied", value=r, threshold=thr, fields=fields, motivated_by=ref)
+        return _finding(fid, title, "FAIL", f"the player started the drive at {a:.2f} m/s and the snapshot declares a standing start  ← the stack sent "
+                        "`rolling_start_speed_mps` without recording it: read AVStack._track_snapshot_dict", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    declared = f"declared {d:.2f} m/s ({r['source']})"
+    if not a:
+        why = ("the player has no rolling-start field (built before 2026-11-25) — rebuild it" if a is None else
+               "the player never applied it — read the orchestrator log for the start handshake's timeout")
+        return _finding(fid, title, "FAIL", f"{declared}, and the run started from rest" + ("" if v0 is None else f" (first speed {v0:.2f} m/s)") + f"  ← {why}",
+                        value=r, threshold=thr, fields=fields, motivated_by=ref)
+    if abs(a - d) > 1e-3:
+        return _finding(fid, title, "FAIL", f"{declared}, the player applied {a:.2f} m/s  ← two values of one start speed: read "
+                        "AVStack._request_rolling_start against the snapshot", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    if r["applied_from_frame"] != 0:
+        return _finding(fid, title, "FAIL", f"{declared}, applied from frame {r['applied_from_frame']}: the recording began before the kick  ← the "
+                        "handshake belongs before the loop (AVStack.run)", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    if v0 is None:
+        return _skip(fid, title, [SPEED], ref)
+    err = v0 - d
+    detail = f"{declared}, applied {a:.2f} m/s from frame 0; first recorded speed {v0:.2f} m/s ({err:+.2f})"
+    if abs(err) > ROLLING_START_SPEED_FAIL_MPS:
+        return _finding(fid, title, "FAIL", f"{detail}  ← the car lost the start speed between the kick and the first frame: read "
+                        "CarController.StartRolling (wheel speed, parking brake) and the kick → first-frame latency", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "WARN" if abs(err) > ROLLING_START_SPEED_WARN_MPS else "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def check_track_end_reach(f: h5py.File) -> Dict[str, Any]:
     """Every ground-truth field of the run measures the road (T-SLOOP-OPEN-TRACK-END, 2026-11-18). On a path that does not close — Unity's
     `TrackPath.IsClosed`; the YAML `loop` flag does not close it, and hairpin_15, highway_65, highway_3lane, hill_highway and s_loop are open — the lane lines
@@ -2419,7 +2489,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_traffic_actor_reaction,
-    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_spawn_pose, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_spawn_pose, check_rolling_start_speed, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
 ]
 
 

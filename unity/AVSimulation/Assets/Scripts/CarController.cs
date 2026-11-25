@@ -629,6 +629,35 @@ public class CarController : MonoBehaviour
         return true;
     }
 
+    // T-CAP-ROLLING-START (2026-11-25): start the drive at speed. The wheels start turning at v / r — a wheel at rest under a moving body is a
+    // full-slip transient — and the parking brake's torque is cleared here, not one physics step later.
+    public bool StartRolling(float speedMps)
+    {
+        if (rb == null || speedMps <= 0f)
+        {
+            return false;
+        }
+        rb.linearVelocity = transform.forward * speedMps;
+        rb.angularVelocity = Vector3.zero;
+        if (useWheelColliders)
+        {
+            float wheelDegPerS = speedMps / Mathf.Max(wheelRadius, 0.01f) * Mathf.Rad2Deg;
+            WheelCollider[] wheels = { frontLeftWheel, frontRightWheel, rearLeftWheel, rearRightWheel };
+            foreach (WheelCollider wheel in wheels)
+            {
+                if (wheel == null)
+                {
+                    continue;
+                }
+                wheel.brakeTorque = 0f;
+                wheel.rotationSpeed = wheelDegPerS;
+            }
+        }
+        parkingBrakeHeld = false;
+        rb.WakeUp();
+        return true;
+    }
+
     private bool AlignChassisClearanceAtStartup(bool logIfGroundUnavailable)
     {
         if (rb == null || bodyCollider == null)
@@ -2199,6 +2228,7 @@ public class VehicleState
     // the largest chassis collision impulse since the start, N·s (the spawn's own ejection is its frame-0 value).
     public int spawnAtRideHeight = 0;
     public float chassisCollisionImpulseMaxNs = 0.0f;
+    public float egoInitialSpeedMps = 0.0f;  // T-CAP-ROLLING-START (2026-11-25): the speed the rolling start applied, m/s (0 / absent = a standing start)
     public float radar_fwd_target_arc_distance_m = 0.0f;
     public float radar_fwd_association_eligible = 0.0f;
     public float radar_fwd_track_active = 0.0f;

@@ -233,7 +233,8 @@ class AVStack:
                  config_path: Optional[str] = None,
                  use_segmentation: bool = False,
                  segmentation_model_path: Optional[str] = None,
-                 track_yaml_path: Optional[str] = None):
+                 track_yaml_path: Optional[str] = None,
+                 ego_initial_speed_mps: Optional[float] = None):
         """
         Initialize AV stack.
         
@@ -1138,7 +1139,9 @@ class AVStack:
         )
         # T-CAP-ROLLING-START (2026-11-19): a scenario that spawns the ego at speed starts the speed filter from its first measurement. From 0.0
         # the filter reads (1 − speed_smoothing)·v on frame 0 (10.5 at 15 m/s) and the loop adds throttle for ~1 s. Standing starts (key absent) untouched.
-        self._track_ego_initial_speed_mps = track_ego_initial_speed_mps(track_yaml_path)
+        # 2026-11-25: the launch option (`--ego-initial-speed`) replaces the scenario's value for one run — an A/B arm, marked in the snapshot.
+        self._ego_initial_speed_option = ego_initial_speed_mps
+        self._track_ego_initial_speed_mps, _ = resolve_ego_initial_speed(track_yaml_path, ego_initial_speed_mps)
         self.controller.longitudinal_controller.seed_speed_filter_on_first_frame = self._track_ego_initial_speed_mps > 0.0
 
         # Store config for use in _process_frame
@@ -3954,7 +3957,9 @@ class AVStack:
             logger.warning("No frames received from Unity. Starting anyway...")
         else:
             logger.info("First frame received! Starting main loop...")
-        
+
+        self._request_rolling_start()
+
         self.running = True
         self.frame_count = 0
         camera_wait_start: Optional[float] = None
@@ -4259,6 +4264,28 @@ class AVStack:
             time.sleep(delay)
             delay = min(delay * 1.2, 2.0)  # Exponential backoff, max 2s
         return False
+
+    def _request_rolling_start(self, timeout_s: float = 5.0, poll_s: float = 0.02) -> Optional[float]:
+        """T-CAP-ROLLING-START (2026-11-25): start the drive at speed, once the stack is ready to steer. Unity is parked through the model
+        load (~29 s); velocity at spawn would be a coast with nobody steering. Every command carries the request (the client holds it), Unity
+        applies it once and reports the applied speed per frame. Returns that speed, 0.0 on a standing start, None when it was never applied."""
+        v0 = float(getattr(self, '_track_ego_initial_speed_mps', 0.0) or 0.0)
+        if v0 <= 0.0:
+            return 0.0
+        self.bridge.rolling_start_speed_mps = v0
+        self.bridge.set_control_command(steering=0.0, throttle=0.0, brake=0.0, target_lane_index=self._command_target_lane_index())
+        for _ in range(max(1, int(round(timeout_s / max(poll_s, 1e-3))))):
+            applied = float((self.bridge.get_latest_vehicle_state() or {}).get('egoInitialSpeedMps') or 0.0)
+            if applied > 0.0:
+                logger.info("Rolling start: Unity started the drive at %.2f m/s", applied)
+                return applied
+            time.sleep(poll_s)
+        # a late kick would land on a car already launched from rest: withdraw the request, the run is a standing start and the lint says so
+        self.bridge.rolling_start_speed_mps = 0.0
+        self.bridge.set_control_command(steering=0.0, throttle=0.0, brake=0.0, target_lane_index=self._command_target_lane_index())
+        logger.error("Rolling start at %.2f m/s was NOT applied within %.1f s (a player built before T-CAP-ROLLING-START?) — the run starts "
+                     "from rest and lint rolling_start_speed will FAIL the recording", v0, timeout_s)
+        return None
 
     def _capture_sync_packet_shadow(self) -> Optional[dict]:
         if self.sync_packet_mode != PACKET_MODE_PACKET_SHADOW:
@@ -8843,6 +8870,11 @@ class AVStack:
         `lane_change_permitted`. Also remembers the rule for the behaviour layer on a player that does not report it."""
         out: dict = {"yaml": Path(track_yaml_path).name if track_yaml_path else None}
         self._track_lane_change_permitted = False
+        _v0, _v0_source = resolve_ego_initial_speed(track_yaml_path, getattr(self, '_ego_initial_speed_option', None))
+        if _v0 > 0.0:
+            out["ego_initial_speed_mps"] = _v0                         # the rolling-start arm; absent = a standing start
+        if _v0_source == "launch_option":
+            out["ego_initial_speed_source"] = _v0_source               # the launch changed the scenario's start: an experiment recording
         if not track_yaml_path:
             return out
         try:
@@ -8854,9 +8886,6 @@ class AVStack:
             out.update({"name": _cfg.get("name"), "lanes": int(_lay.lanes), "lane_width_m": float(_lay.lane_width_m),
                         "ego_lane": int(_lay.ego_lane), "lane_change_permitted": bool(_lay.lane_change_permitted)})
             self._track_lane_change_permitted = bool(_lay.lane_change_permitted)
-            _v0 = track_ego_initial_speed_mps(track_yaml_path)
-            if _v0 > 0.0:
-                out["ego_initial_speed_mps"] = _v0                     # the rolling-start arm; absent = a standing start
         except Exception as _exc:  # pragma: no cover
             logger.warning("track snapshot unavailable for %s: %r", track_yaml_path, _exc)
         return out
@@ -9236,6 +9265,7 @@ class AVStack:
                     'traffic_vehicle_typed_visuals': int(vehicle_state_dict.get('trafficVehicleTypedVisuals') or 0),
                     'spawn_at_ride_height': int(vehicle_state_dict.get('spawnAtRideHeight') or 0),   # 2026-11-22 spawn arm + the spawn's collision impulse
                     'chassis_collision_impulse_max_ns': (float(vehicle_state_dict['chassisCollisionImpulseMaxNs']) if vehicle_state_dict.get('chassisCollisionImpulseMaxNs') is not None else float('nan')),
+                    'ego_initial_speed_mps': float(vehicle_state_dict.get('egoInitialSpeedMps') or 0.0),   # 2026-11-25 rolling-start arm (0 = a standing start)
                     'course_delta_deg': (float(vehicle_state_dict['courseDeltaDeg']) if vehicle_state_dict.get('courseDeltaDeg') is not None else float('nan')),
                     'body_slip_deg': (float(vehicle_state_dict['bodySlipDeg']) if vehicle_state_dict.get('bodySlipDeg') is not None else float('nan')),
                     'speed_clamp_cut_mps': float(vehicle_state_dict.get('speedClampCutMps') or 0.0),
@@ -11583,6 +11613,7 @@ class AVStack:
             traffic_vehicle_typed_visuals=int(vehicle_state_dict.get('trafficVehicleTypedVisuals') or 0),
             spawn_at_ride_height=int(vehicle_state_dict.get('spawnAtRideHeight') or 0),
             chassis_collision_impulse_max_ns=(float(vehicle_state_dict['chassisCollisionImpulseMaxNs']) if vehicle_state_dict.get('chassisCollisionImpulseMaxNs') is not None else float('nan')),
+            ego_initial_speed_mps=float(vehicle_state_dict.get('egoInitialSpeedMps') or 0.0),
             course_delta_deg=(float(vehicle_state_dict['courseDeltaDeg']) if vehicle_state_dict.get('courseDeltaDeg') is not None else float('nan')),
             body_slip_deg=(float(vehicle_state_dict['bodySlipDeg']) if vehicle_state_dict.get('bodySlipDeg') is not None else float('nan')),
             speed_clamp_cut_mps=float(vehicle_state_dict.get('speedClampCutMps') or 0.0),
@@ -13744,6 +13775,9 @@ def main():
     parser.add_argument('--track-yaml', type=str, default=None,
                        help='Track YAML path — sets map-based lookahead profile at runtime '
                             '(forwarded automatically from start_av_stack.sh)')
+    parser.add_argument('--ego-initial-speed', type=float, default=None,
+                       help='Start the drive at this speed, m/s, instead of the track YAML ego_initial_speed_mps (0 = a standing start). '
+                            'A value that differs from the YAML marks the recording as an experiment (T-CAP-ROLLING-START)')
     parser.add_argument(
         '--profile-cprofile',
         nargs='?',
@@ -13777,6 +13811,7 @@ def main():
         use_segmentation=use_segmentation,
         segmentation_model_path=args.segmentation_checkpoint,
         track_yaml_path=args.track_yaml,
+        ego_initial_speed_mps=args.ego_initial_speed,
     )
 
     prof_out = getattr(args, 'profile_cprofile', None)
@@ -13952,6 +13987,20 @@ def track_ego_initial_speed_mps(track_yaml_path: Optional[str]) -> float:
     except Exception:
         return 0.0
     return v if np.isfinite(v) and v > 0.0 else 0.0
+
+
+def resolve_ego_initial_speed(track_yaml_path: Optional[str], launch_option: Optional[float]) -> Tuple[float, str]:
+    """The run's rolling-start speed and where it came from: the scenario's own key (`track_yaml`), or the launch option when it CHANGES that
+    value (`launch_option` — an experiment arm, T-CAP-ROLLING-START 2026-11-25). 0.0 = a standing start."""
+    declared = track_ego_initial_speed_mps(track_yaml_path)
+    if launch_option is None:
+        return declared, "track_yaml"
+    try:
+        v = float(launch_option)
+    except (TypeError, ValueError):
+        return declared, "track_yaml"
+    v = v if np.isfinite(v) and v > 0.0 else 0.0
+    return v, ("launch_option" if abs(v - declared) > 1e-9 else "track_yaml")
 
 
 def _lane_change_station(owner, vehicle_state_dict) -> Optional[float]:

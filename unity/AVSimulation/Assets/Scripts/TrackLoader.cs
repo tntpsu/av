@@ -100,6 +100,7 @@ public static class TrackLoader
                         line.StartsWith("sample_spacing:") ||
                         line.StartsWith("start_distance:") ||   // top-level (no _m suffix)
                         line.StartsWith("start_t:") ||
+                        line.StartsWith("ego_initial_speed_mps:") ||   // the stack's key (T-CAP-ROLLING-START); listed so it closes a list section
                         // speed_limit_mph removed: it is also a valid segment property
                         line.StartsWith("template:") ||
                         line.StartsWith("offset:");

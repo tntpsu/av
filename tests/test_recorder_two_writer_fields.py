@@ -240,3 +240,21 @@ def test_spawn_fields_round_trip(tmp_path: Path) -> None:
         arm = f["vehicle/spawn_at_ride_height"][:]; j = f["vehicle/chassis_collision_impulse_max_ns"][:]
     assert list(arm) == [1, 0, 0]
     assert j[0] == 0.0 and abs(float(j[1]) - 16322.87) < 1e-2 and j[2] != j[2]
+
+
+def test_rolling_start_arm_round_trip(tmp_path: Path) -> None:
+    """T-CAP-ROLLING-START (2026-11-25): the speed the player's rolling start applied. A frame from a pre-rebuild player (no key) reads 0 — a standing
+    start — and the two fields written after it in the resize list keep their length."""
+    import numpy as np
+    from data.formats.data_format import VehicleState
+    rec = DataRecorder(str(tmp_path), recording_name="rolling_start_arm")
+    rows = [dict(ego_initial_speed_mps=12.0, course_delta_deg=0.4, body_slip_deg=-0.1), dict(ego_initial_speed_mps=0.0), {}]
+    for i, r in enumerate(rows):
+        vs = VehicleState(timestamp=float(i), position=np.zeros(3), rotation=np.array([0.0, 0.0, 0.0, 1.0]), velocity=np.zeros(3), angular_velocity=np.zeros(3),
+                          speed=12.0, steering_angle=0.0, motor_torque=0.0, brake_torque=0.0, **r)
+        rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, vehicle_state=vs))
+    rec.close()
+    with h5py.File(rec.output_file, "r") as f:
+        arm = f["vehicle/ego_initial_speed_mps"][:]; course = f["vehicle/course_delta_deg"][:]; slip = f["vehicle/body_slip_deg"][:]
+    assert list(arm) == [12.0, 0.0, 0.0]
+    assert len(course) == len(slip) == 3 and abs(float(course[0]) - 0.4) < 1e-6 and abs(float(slip[0]) + 0.1) < 1e-6 and course[1] != course[1]

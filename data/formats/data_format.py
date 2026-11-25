@@ -46,6 +46,7 @@ class VehicleState:
     traffic_vehicle_typed_visuals: int = 0   # 2026-11-16: 1 = traffic actors drawn as typed cars (0 = the legacy white box)
     spawn_at_ride_height: int = 0            # 2026-11-22 (T-UNITY-SPAWN-ON-ARC): 1 = the start pose was written at static ride height (0 = the origin on the road surface / pre-rebuild player)
     chassis_collision_impulse_max_ns: float = float('nan')   # the largest chassis collision impulse since the start, N·s (NaN = pre-rebuild player)
+    ego_initial_speed_mps: float = 0.0       # 2026-11-25 (T-CAP-ROLLING-START): the speed the rolling start applied, m/s (0 = a standing start / pre-rebuild player)
     course_delta_deg: float = float('nan')   # course (velocity direction) − road tangent, deg, + right
     body_slip_deg: float = float('nan')      # body heading − course, deg, + right
     speed_clamp_cut_mps: float = 0.0

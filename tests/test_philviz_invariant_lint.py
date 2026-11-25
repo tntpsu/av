@@ -228,6 +228,10 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
     elif injection == "production":                                  # a production overlay with the arm recorded OFF
         cfg["experiment"] = {"steering_injection": {"enabled": False, "amplitude": 0.10}}
         cfg["config_overlay_path"] = "/x/config/mpc_hill_highway.yaml"
+    elif injection == "start_override":                              # 2026-11-25: the launch option changed the scenario's start speed
+        cfg["track"] = {"ego_initial_speed_mps": 12.0, "ego_initial_speed_source": "launch_option"}
+    elif injection == "declared_rolling":                            # the scenario file itself declares the rolling start: production
+        cfg["track"] = {"ego_initial_speed_mps": 12.0}
     with h5py.File(path, "w") as f:
         prov = {"track_id": "synthetic_two_direction", **({"recorded_at_utc": recorded_at_utc} if recorded_at_utc else {})}
         f.attrs["metadata"] = json.dumps({"recording_provenance": prov})
@@ -862,7 +866,8 @@ def test_throttle_band_is_skip_on_every_recording_before_the_rebuild() -> None:
 def test_experiment_arm_reads_the_snapshot_key_then_the_overlay_path(tmp_path: Path) -> None:
     """The arm in the snapshot wins; recordings from before the key was recorded are recognised by their exp_* overlay; a
     production overlay with the arm recorded OFF is a production drive."""
-    cases = {None: None, "arm": "steering_injection", "overlay": "overlay:exp_sysid2_v08.yaml", "production": None}
+    cases = {None: None, "arm": "steering_injection", "overlay": "overlay:exp_sysid2_v08.yaml", "production": None,
+             "start_override": "start_override:ego_initial_speed", "declared_rolling": None}
     for mode, expected in cases.items():
         p = tmp_path / f"{mode}.h5"
         _write_synthetic(p, injection=mode)
@@ -886,6 +891,23 @@ def test_steer_gain_skips_on_an_injection_recording_and_the_report_names_the_arm
     assert "EXPERIMENT=steering_injection" in il.format_text(rep).splitlines()[0]
     _write_synthetic(tmp_path / "clean.h5")
     assert _by_id(il.lint_path(tmp_path / "clean.h5"), "steer_gain_by_speed")["severity"] == "PASS"   # the SKIP is the arm's, not a weaker check
+
+
+def test_a_start_override_is_an_experiment_recording_whose_steering_is_still_judged(tmp_path: Path) -> None:
+    """T-CAP-ROLLING-START (2026-11-25): `--ego-initial-speed` changing the scenario's start is an A/B arm — the pickers must not take it as
+    the track's sample — but it adds no steering excitation, so the steer-gain contract is judged, not skipped with the injection's reason."""
+    bad, ok, prod = tmp_path / "bad.h5", tmp_path / "recording_20261199_000002.h5", tmp_path / "recording_20261199_000001.h5"
+    _write_synthetic(bad, fixed_max_steer=True, injection="start_override")
+    rep = il.lint_path(bad)
+    assert rep["experiment_arm"] == il.EXPERIMENT_START_OVERRIDE and _by_id(rep, "steer_gain_by_speed")["severity"] == "FAIL"
+    assert "EXPERIMENT=start_override:ego_initial_speed" in il.format_text(rep).splitlines()[0]
+    _write_synthetic(ok, injection="start_override")
+    assert _by_id(il.lint_path(ok), "steer_gain_by_speed")["severity"] == "PASS"
+    _write_synthetic(prod)
+    os.utime(prod, (1_700_000_000, 1_700_000_000)); os.utime(ok, (1_700_000_100, 1_700_000_100))
+    assert _fresh_per_track(tmp_path) == {"synthetic_two_direction": str(prod)}          # the newer override run is not the track's sample
+    twin = (REPO_ROOT / "tools" / "analyze" / "brake_actuator_map.py").read_text()        # the sweep picker's repo twin carries the rule itself
+    assert "if (snap.get('track') or {}).get('ego_initial_speed_source') == 'launch_option': continue" in twin
 
 
 def test_the_text_header_carries_the_cadence_pattern_on_the_scored_clock(tmp_path: Path) -> None:
@@ -1568,3 +1590,63 @@ class TestSpawnPose:
     def test_a_pre_rebuild_recording_is_skipped(self, tmp_path: Path):
         assert self._check(self._file(tmp_path, None))["severity"] == "SKIP"
         assert self._check(self._file(tmp_path, float("nan")))["severity"] == "SKIP"
+
+
+class TestRollingStart:
+    """T-CAP-ROLLING-START (2026-11-25): a declared rolling start was applied by the player, from frame 0, and the car is at that speed."""
+    FID = "rolling_start_speed"
+
+    def _file(self, tmp_path: Path, *, declared=None, applied=None, first_speed=12.0, source=None, n: int = 200, late: int = 0) -> Path:
+        p = tmp_path / "rolling.h5"
+        with h5py.File(p, "w") as f:
+            f[il.UNITY_TIME] = 0.3 + np.arange(n) * 0.05
+            f[il.SPEED] = np.linspace(first_speed, 12.0, n).astype(np.float32)
+            if applied is not None:
+                arm = np.full(n, float(applied), dtype=np.float32)
+                arm[:late] = 0.0
+                f[il.ROLLING_ARM] = arm
+            track = {"yaml": "t.yml", **({"ego_initial_speed_mps": declared} if declared else {}), **({"ego_initial_speed_source": source} if source else {})}
+            f.create_dataset(il.SNAPSHOT, (1,), dtype=h5py.string_dtype(), data=[json.dumps({"track": track})])
+        return p
+
+    def _check(self, path: Path):
+        with h5py.File(path, "r") as f:
+            return il.check_rolling_start_speed(f)
+
+    def test_registered(self):
+        assert il.check_rolling_start_speed in il.CHECKS
+
+    def test_a_standing_start_passes_and_a_pre_rebuild_one_is_skipped(self, tmp_path: Path):
+        r = self._check(self._file(tmp_path, applied=0.0, first_speed=0.0))
+        assert r["id"] == self.FID and r["severity"] == "PASS" and "standing start" in r["detail"]
+        assert self._check(self._file(tmp_path, first_speed=0.0))["severity"] == "SKIP"
+
+    @pytest.mark.parametrize("first_speed,severity", [(12.0, "PASS"), (11.8, "PASS"), (12.2, "PASS"), (11.6, "WARN"), (12.4, "WARN"), (11.2, "WARN"),
+                                                      (10.9, "FAIL"), (13.1, "FAIL"), (0.0, "FAIL")])
+    def test_the_first_frame_is_at_the_declared_speed(self, tmp_path: Path, first_speed, severity):
+        r = self._check(self._file(tmp_path, declared=12.0, applied=12.0, first_speed=first_speed))
+        assert r["severity"] == severity, r["detail"]
+        assert r["value"]["first_speed_mps"] == pytest.approx(first_speed) and r["value"]["applied_from_frame"] == 0
+
+    def test_a_declared_start_the_player_never_applied_fails_and_says_which(self, tmp_path: Path):
+        old = self._check(self._file(tmp_path, declared=12.0, first_speed=0.0))
+        assert old["severity"] == "FAIL" and "no rolling-start field" in old["detail"] and "rebuild" in old["detail"]
+        timed_out = self._check(self._file(tmp_path, declared=12.0, applied=0.0, first_speed=0.0))
+        assert timed_out["severity"] == "FAIL" and "handshake" in timed_out["detail"] and "started from rest" in timed_out["detail"]
+
+    def test_an_applied_start_the_snapshot_does_not_declare_fails_on_the_writer(self, tmp_path: Path):
+        r = self._check(self._file(tmp_path, applied=12.0))
+        assert r["severity"] == "FAIL" and "_track_snapshot_dict" in r["detail"]
+
+    def test_two_values_of_the_one_speed_fail(self, tmp_path: Path):
+        r = self._check(self._file(tmp_path, declared=12.0, applied=15.0, first_speed=15.0))
+        assert r["severity"] == "FAIL" and "applied 15.00 m/s" in r["detail"]
+
+    def test_a_kick_that_landed_after_the_recording_began_fails(self, tmp_path: Path):
+        r = self._check(self._file(tmp_path, declared=12.0, applied=12.0, first_speed=0.0, late=7))
+        assert r["severity"] == "FAIL" and r["value"]["applied_from_frame"] == 7 and "before the kick" in r["detail"]
+
+    def test_the_detail_names_where_the_declared_speed_came_from(self, tmp_path: Path):
+        r = self._check(self._file(tmp_path, declared=12.0, applied=12.0, source="launch_option"))
+        assert r["severity"] == "PASS" and "(launch_option)" in r["detail"]
+        assert "(track_yaml)" in self._check(self._file(tmp_path, declared=12.0, applied=12.0))["detail"]

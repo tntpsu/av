@@ -170,6 +170,7 @@ public float speedLimitPreviewMaxTDelta = 0.15f;
     private VehicleState lastVehicleState;
     private ControlCommand lastControlCommand;
     private float driveStartTime = -1f;
+    private float rollingStartAppliedMps = 0f;  // T-CAP-ROLLING-START: the speed the rolling start applied (0 = a standing start); reported per frame
     private int lastRandomizeRequestId = -1;
     private bool randomStartHandled = false;
     private bool leadMovementStarted = false;  // guards the one-shot StartMovement() call
@@ -1434,6 +1435,7 @@ private float? lastCarT = null;
             currentState.gtStationM = groundTruthReporter.lastEgoStationM;
             currentState.trafficVehicleTypedVisuals = LeadVehicle.TypedVisuals ? 1 : 0;
             currentState.spawnAtRideHeight = groundTruthReporter.spawnRideHeightApplied ? 1 : 0;
+            currentState.egoInitialSpeedMps = rollingStartAppliedMps;
             currentState.courseDeltaDeg = groundTruthReporter.lastCourseDeltaDeg;
             currentState.bodySlipDeg = groundTruthReporter.lastBodySlipDeg;
             currentState.roadFrameLateralOffset = roadLateralOffset;
@@ -2339,6 +2341,15 @@ private float? lastCarT = null;
                     }
                     
                     lastControlCommand = command;
+                    // T-CAP-ROLLING-START (2026-11-25): the stack asks for the rolling start once its models are loaded — at spawn the car would
+                    // coast through the load window with nobody steering. One shot: velocity, brake release and the actors' start together.
+                    if (driveStartTime < 0f && command.rolling_start_speed_mps > 0f && carController != null
+                        && carController.StartRolling(command.rolling_start_speed_mps))
+                    {
+                        driveStartTime = Time.time;
+                        rollingStartAppliedMps = command.rolling_start_speed_mps;
+                        Debug.Log($"AVBridge: rolling start at {rollingStartAppliedMps:F2} m/s, t={driveStartTime:F2}s — parking brake released, traffic starting.");
+                    }
                     // Require a non-trivial throttle command before releasing the parking brake
                     // and starting the lead vehicle. The bridge returns cached throttle=0 for the
                     // ~29s Python model-load window; acting on those zero commands gives the lead
@@ -3473,6 +3484,7 @@ public class ControlCommand
     public float sun_altitude_deg = -1.0f;
     public float sun_azimuth_deg = -1.0f;
     public int target_lane_index = -1;  // T-CAP-MULTILANE-HIGHWAY Phase 2: the planner's target lane (0 = left); -1 = not set. Read now, drives the radar's lane from Phase 3
+    public float rolling_start_speed_mps = 0.0f;  // T-CAP-ROLLING-START (2026-11-25): > 0 = start the drive at this speed on the first command carrying it; 0 = a standing start
 }
 
 [System.Serializable]

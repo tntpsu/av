@@ -643,6 +643,20 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   `vehicle/spawn_at_ride_height` (1 only when the placement was APPLIED) and `vehicle/chassis_collision_impulse_max_ns` (the run's largest
   chassis-vs-world contact impulse so far; absent / NaN = a pre-2026-11-22 player). Lint `spawn_chassis_impulse` judges the first second: WARN > 150 N·s,
   FAIL > 1,500 N·s (Δv 0.1 / 1 m/s on 1500 kg).
+- **Rolling start (2026-11-25, T-CAP-ROLLING-START; needs a player built from that day's C#):** a track YAML's `ego_initial_speed_mps: <m/s>` starts
+  the drive at speed; `--ego-initial-speed <m/s>` (passed through to `av_stack/orchestrator.py`; `0` = standing) replaces the YAML's value for one run.
+  The velocity is NOT set at spawn — Unity is parked through the ~29 s model load. The stack asks once it is ready to steer
+  (`AVStack._request_rolling_start`: every command carries `rolling_start_speed_mps`), Unity applies it once (`CarController.StartRolling`: velocity,
+  wheel speed, parking brake off, traffic actors started) and reports the applied speed per frame. Recorded: `vehicle/ego_initial_speed_mps`
+  (0 = a standing start; absent = a player without the field) and snapshot `track.ego_initial_speed_mps` (+ `track.ego_initial_speed_source:
+  launch_option` when the option CHANGED the scenario's value). **A launch-overridden start is an EXPERIMENT recording** (lint header
+  `EXPERIMENT=start_override:ego_initial_speed`): every freshest-per-track picker and the suite ledger reject it, so an A/B arm never becomes a
+  track's nightly sample; `lane_change_scenario_gate.py <recording>` still judges a named file. No track declares a rolling start.
+- **Lint check added 2026-11-25 (41 checks): `rolling_start_speed`** — a declared rolling start was applied and frame 0 is at that speed. PASS: a
+  standing start (none declared, none applied), or |first recorded speed − declared| ≤ 0.25 m/s; WARN > 0.25; FAIL > 1.0 (the brake's 5 m/s² for one 50 ms frame / for the 0.2 s to the first
+  steering command — coasting loses 0.06 m/s², so the error shows a brake, not an unsteered roll), or declared and never
+  applied (pre-rebuild player / handshake timeout — the stack seeded its speed filter for a car that started at rest), or applied and not declared,
+  or applied after frame 0, or two values of the one speed; SKIP on a standing start from a player without the field.
 - **Lint rules changed 2026-11-23 (40 checks, none added; T-LINT-TRACK-END-ODOMETER-ONLY):** `track_end_reach` judges the WORSE of two stations — the
   stack's odometer against the path's PLAN-VIEW length and Unity's `vehicle/gt_station_m` against its 3-D length (it read the odometer alone, against
   the 3-D length). FAIL: either station at / past the end, or a `geometry`-mode run that `gt_boundaries_corrupt` ended while lookahead ground truth lay

@@ -74,6 +74,7 @@ class UnityBridgeClient:
             v = os.environ.get("AV_STACK_RAW_CAMERA", "1").strip().lower()
             use_raw_camera = v not in ("0", "false", "no", "off")
         self.use_raw_camera = bool(use_raw_camera)
+        self.rolling_start_speed_mps = 0.0   # T-CAP-ROLLING-START: set by the stack's start handshake; every writer's command then carries it
         self.sync_packet_mode = PACKET_MODE_LATEST_PARALLEL
 
         # Fire-and-forget control sender.
@@ -1253,6 +1254,7 @@ class UnityBridgeClient:
             "sun_altitude_deg": float(sun_altitude_deg),
             "sun_azimuth_deg": float(sun_azimuth_deg),
             "target_lane_index": int(target_lane_index),
+            "rolling_start_speed_mps": float(getattr(self, "rolling_start_speed_mps", 0.0) or 0.0),
         }
         if randomize_seed is not None:
             command["randomize_seed"] = int(randomize_seed)

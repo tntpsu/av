@@ -2400,6 +2400,7 @@ class VehicleState(BaseModel):
     trafficVehicleTypedVisuals: Optional[int] = None   # 2026-11-16: 1 = traffic actors drawn as typed cars (absent/0 = the legacy white box)
     spawnAtRideHeight: Optional[int] = None            # 2026-11-22 (T-UNITY-SPAWN-ON-ARC): 1 = the start pose was written at static ride height (absent/0 = the origin on the road surface)
     chassisCollisionImpulseMaxNs: Optional[float] = None   # the largest chassis collision impulse since the start, N·s (absent = pre-rebuild player)
+    egoInitialSpeedMps: Optional[float] = None             # 2026-11-25 (T-CAP-ROLLING-START): the speed the rolling start applied, m/s (absent / 0 = a standing start)
     courseDeltaDeg: Optional[float] = None   # 2026-11-10: course (velocity direction) − road heading, deg, + right (absent = pre-rebuild player)
     bodySlipDeg: Optional[float] = None      # 2026-11-10: body heading − course, deg, + right
     speedClampCutMps: Optional[float] = None
@@ -2621,6 +2622,7 @@ class ControlCommand(BaseModel):
     sun_altitude_deg: float = -1.0  # Sun altitude (0=horizon, 90=overhead, -1=no change)
     sun_azimuth_deg: float = -1.0   # Sun azimuth (0=north, 90=east, -1=no change)
     target_lane_index: int = -1     # T-CAP-MULTILANE-HIGHWAY Phase 2: the planner's target lane (0 = left); -1 = not set. Unity reads it; the radar follows it from Phase 3
+    rolling_start_speed_mps: float = 0.0   # T-CAP-ROLLING-START (2026-11-25): > 0 = start the drive at this speed; Unity applies it once, on the first command carrying it
 
 
 class GroundTruthMode(BaseModel):
