@@ -252,7 +252,7 @@ PYEOF
   wait "$WATCHDOG_PID" 2>/dev/null
   echo
 
-  echo "--- recordings retention (keep: referenced, <14 d, newest 3/track) ---"
+  echo "--- recordings retention (keep: referenced, <14 d, newest 3/track; bound: pool 60 GB, 30 GB free) ---"
   python3 tools/nightly/prune_recordings.py --apply --keep-days 14 --keep-per-track 3 \
     || echo "prune_recordings.py failed (continuing)"
   echo
