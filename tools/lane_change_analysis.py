@@ -261,6 +261,7 @@ def decision_events(f: h5py.File) -> List[Dict[str, Any]]:
         return []
     t = _time(f, n); tgt = _arr(f, F_TARGET, n); inc = _arr(f, F_INC, n); mar = _arr(f, F_MARGIN, n); dur = _arr(f, F_DUR, n)
     reg = _arr(f, F_REGIME, n); perm = _arr(f, F_PERMITTED, n); gap = _arr(f, F_GAP, n); owner = _str(f, F_OWNER, n)
+    speed = _arr(f, F_SPEED, n); lw = _arr(f, F_LANE_WIDTH, n)
     t0 = float(t[0]) if t is not None else 0.0
     out = []
     wins = dict(manoeuvre_windows(f, n))
@@ -276,6 +277,8 @@ def decision_events(f: h5py.File) -> List[Dict[str, Any]]:
                                   "safety_margin_mps2": float(mar[i]) if mar is not None else None,
                                   "duration_s": float(dur[i]) if dur is not None else None,
                                   "length_m": float(_arr(f, F_LEN, n)[i]) if F_LEN in f else None,
+                                  "speed_mps": float(speed[i]) if speed is not None else None,
+                                  "lane_width_m": float(lw[i]) if lw is not None and np.isfinite(lw[i]) and lw[i] > 0 else 3.6,
                                   "regime_before": float(reg[i - 1]) if reg is not None and i > 0 else None,
                                   "permitted": int(perm[i]) if perm is not None else None,
                                   "abort_clearance_m": (float(_arr(f, F_ABORT_CLEAR, n)[i]) if F_ABORT_CLEAR in f else None),
@@ -291,10 +294,17 @@ def decision_events(f: h5py.File) -> List[Dict[str, Any]]:
     return out
 
 
-try:
-    from behavior.lane_change import IN_LANE_FRACTION as _IN_LANE_FRACTION
-except Exception:  # pragma: no cover
-    _IN_LANE_FRACTION = 0.58
+IN_LANE_TIME_TOL_S = 0.02      # the commit frame's recorded speed against the speed the planner read on it
+
+
+def in_lane_fraction_of(f: h5py.File, lane_width_m: float = 3.6) -> Tuple[float, str]:
+    """(fraction, source): the path fraction the RECORDING's planner counted as "in the target lane", replayed from its config snapshot through
+    the planner's own rule. A snapshot without `behavior.lane_change.in_lane_fraction_source` predates the switch (2026-11-26): the 0.58 constant."""
+    from dataclasses import replace
+    from behavior.lane_change import LaneChangeConfig, in_lane_path_fraction
+    snap = snapshot(f)
+    source = str(lane_change_config(f).get("in_lane_fraction_source") or "legacy_constant")
+    return float(in_lane_path_fraction(replace(LaneChangeConfig.from_config(snap), in_lane_fraction_source=source), lane_width_m)), source
 
 
 def decision_contract(f: h5py.File) -> Dict[str, Any]:
@@ -307,6 +317,7 @@ def decision_contract(f: h5py.File) -> Dict[str, Any]:
     if reason is None:
         return {"status": "absent", "violations": [], "n_commits": 0, "n_aborts": 0, "enabled": bool(cfg.get("enabled", False))}
     viol = []
+    frac_source = str(cfg.get("in_lane_fraction_source") or "legacy_constant")
     for ev in events:
         if ev["kind"] != "commit":
             continue
@@ -316,11 +327,23 @@ def decision_contract(f: h5py.File) -> Dict[str, Any]:
             viol.append({"frame": ev["frame"], "what": f"commit with safety margin {ev['safety_margin_mps2']:.2f} < 0"})
         if ev["permitted"] is not None and ev["permitted"] == 0:
             viol.append({"frame": ev["frame"], "what": "lane change on a road whose rule forbids it (lane_change_permitted 0)"})
-        # 2026-11-14: the planner's feasibility rule is the IN-LANE time (progress IN_LANE_FRACTION 0.58 of the path at the design speed), not the whole
-        # duration — a 7.3 s path whose in-lane point comes at 4.2 s is feasible under max_duration_s 6 (the first L2 commit with the keep-right bias
-        # happened at a gap where the path reached the R500 corner: a_rem 0.53 → T 7.27 s). The lint mirrors the planner (behavior/lane_change.py).
-        if ev["duration_s"] is not None and np.isfinite(ev["duration_s"]) and _IN_LANE_FRACTION * ev["duration_s"] > tmax + 1e-6:
-            viol.append({"frame": ev["frame"], "what": f"in-lane time {_IN_LANE_FRACTION * ev['duration_s']:.2f} s (path {ev['duration_s']:.2f} s × {_IN_LANE_FRACTION}) > max_duration_s {tmax:.1f}"})
+        # The planner's feasibility rule, replayed: the IN-LANE time — the in-lane fraction of the path's LENGTH at the COMMIT speed — within
+        # max_duration_s. 2026-11-14: not the whole duration (a 7.3 s path whose in-lane point comes at 4.2 s is feasible). 2026-11-26
+        # (T-LC-IN-LANE-FRACTION): at the commit speed, not the design speed (a 62 m path sized for 12 m/s and entered at 6.6 m/s takes 6.1 s to
+        # its in-lane point, not 3.4 s), and with the fraction the recording's own config names (`in_lane_fraction_of`).
+        frac, _ = in_lane_fraction_of(f, ev.get("lane_width_m") or 3.6)
+        L, v_c, dur_ev = ev.get("length_m"), ev.get("speed_mps"), ev["duration_s"]
+        if L is not None and np.isfinite(L) and L > 0 and v_c is not None and np.isfinite(v_c) and v_c > 0.5:
+            ev["in_lane_time_s"] = float(frac * L / v_c)
+            how = f"{frac:.3f} × {L:.1f} m ÷ {v_c:.2f} m/s at the commit"
+        elif dur_ev is not None and np.isfinite(dur_ev):
+            ev["in_lane_time_s"] = float(frac * dur_ev)
+            how = f"{frac:.3f} × the {dur_ev:.2f} s path (no length field)"
+        else:
+            ev["in_lane_time_s"] = None
+        ev["in_lane_fraction"] = float(frac)
+        if ev["in_lane_time_s"] is not None and ev["in_lane_time_s"] > tmax + IN_LANE_TIME_TOL_S:
+            viol.append({"frame": ev["frame"], "what": f"in-lane time {ev['in_lane_time_s']:.2f} s ({how}) > max_duration_s {tmax:.1f}"})
         if ev["regime_before"] is not None and np.isfinite(ev["regime_before"]) and abs(ev["regime_before"] - LMPC_REGIME_CODE) > 0.5:
             viol.append({"frame": ev["frame"], "what": f"commit while the regime was {ev['regime_before']:.0f} (not the LMPC)"})
     # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): the abort decision must agree with the recorded reachable set (body clearance to the divider of the
@@ -340,7 +363,8 @@ def decision_contract(f: h5py.File) -> Dict[str, Any]:
     n_commits = sum(1 for e in events if e["kind"] == "commit"); n_aborts = sum(1 for e in events if e["kind"] == "abort")
     return {"status": "ok" if not viol else "violation", "violations": viol, "n_commits": n_commits, "n_aborts": n_aborts,
             "n_commit_past": sum(1 for e in events if e["kind"] == "commit_past"),
-            "enabled": bool(cfg.get("enabled", False)), "threshold_mps2": thr, "max_duration_s": tmax, "events": events}
+            "enabled": bool(cfg.get("enabled", False)), "threshold_mps2": thr, "max_duration_s": tmax, "in_lane_fraction_source": frac_source,
+            "events": events}
 
 
 F_KPATH = "control/lane_change_curvature_ref"

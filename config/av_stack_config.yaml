@@ -1587,6 +1587,14 @@ behavior:
                                     # a lead reads a profile rebuilt around the lead and ramps from the launch floor: a corridor stop-and-go probe (11-25 21:36) committed at
                                     # 4.0 m/s on a 35 m path sized for 6.8 m/s and drove it out at 9.2 (car lateral accel p95 1.39 vs 1.18). Consequence of the rule as written:
                                     # a lead that keeps the car under 0.5 × the free-flow speed is not passed.
+    in_lane_fraction_source: lane_geometry   # T-LC-IN-LANE-FRACTION (2026-11-26): the in-time guard — fraction × path length ÷ current speed ≤ max_duration_s —
+                                    # reads the fraction of the path at which the BODY (safety.car_width) is wholly inside the target lane: progress ½ + b/(2W) of the
+                                    # offset, 0.650 of the length on a 3.6 m lane (`av_stack.lane_change_reference.in_lane_fraction`). The legacy 0.58 constant
+                                    # (`legacy_constant`, kill-switch config/exp_ab_lane_change_in_lane_fraction_legacy.yaml) is 64.75 % of the offset — 1.27 m still to
+                                    # go — so a 62 m path entered at 6.57 m/s read 5.52 s and was scored `failed` at 6.14 s (corridor probe, 11-26 14:44). Consequence:
+                                    # a path sized for 12 m/s is entered only at ≥ 6.7 m/s, so a lead slower than that is followed, not passed. The guard assumes the
+                                    # commit speed is held — a lead that brakes after the commit still carries the in-lane time past the limit
+                                    # (T-LC-IN-TIME-BRAKING-LEAD, open: harness stop-and-go lead, commit at 7.1 m/s, in lane after 6.45 s).
     # T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE (2026-11-13): the budget is the CAR's lateral-acceleration allowance, but the planner sized the
     # path to use ALL of it and the tracking controller added its own share on top — on the seven 11-13 gate runs the path read 0.93–0.94 m/s²
     # p95 and the car 1.30–1.48 (overhead +0.37…+0.55, ratio 0.40–0.59): the car ran at 1.4× its budget on every change and straddled the 1.5

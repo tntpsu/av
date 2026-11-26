@@ -28,12 +28,13 @@ import math
 from dataclasses import dataclass, field, replace
 from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 
-from av_stack.lane_change_reference import G_MPS2, SPEED_FLOOR_MPS, LaneChangePath, duration_from_budget, arrest_then_return
+from av_stack.lane_change_reference import G_MPS2, SPEED_FLOOR_MPS, LaneChangePath, duration_from_budget, arrest_then_return, in_lane_fraction
 from av_stack.lane_model import lane_center_offset
 from control.acc_controller import ACCParams, idm_acceleration
 
 FREE_GAP_M = 1.0e6
-IN_LANE_FRACTION = 0.58   # minimum-jerk progress at which the remaining offset is 0.9 m of 3.6 (10τ³ − 15τ⁴ + 6τ⁵ = 0.75): the scorer's in-lane point
+IN_LANE_FRACTION_LEGACY = 0.58   # the 2026-11-12 constant, written as "the point where 0.9 m of 3.6 remains (progress 0.75)" — it is progress 0.6475
+                                 # (1.27 m remains); the 0.75 point is 0.6406. Kept as `in_lane_fraction_source: legacy_constant` (T-LC-IN-LANE-FRACTION)
 STATES = ("keep", "prepare", "changing", "abort", "cooldown")
 REASONS = ("disabled", "not_permitted", "no_candidate_lane", "no_incentive", "unsafe_follower", "unsafe_leader", "infeasible_budget",
            "regime_not_lmpc", "below_min_speed", "confirming", "committed", "changing", "committed_past_abort_point", "aborted_follower", "aborted_leader",
@@ -137,6 +138,8 @@ class LaneChangeConfig:
     min_speed_ratio: float = 0.5          # commit only at v ≥ ratio·v0: below it the IDM's free term is saturated (a_free ≈ a_max) and the incentive is a launch transient
     free_flow_speed_source: str = "free_flow_profile"   # 2026-11-26 (T-LC-DESIGN-SPEED-RAMPING): free_flow_profile = v0 is the speed the unified profile settles at here with
                                                         # no lead (target ∧ BASE profile ∧ posted limit); governor_reference = the legacy reading (the governor's output)
+    in_lane_fraction_source: str = "lane_geometry"      # 2026-11-26 (T-LC-IN-LANE-FRACTION): lane_geometry = the path fraction at which the body
+                                                        # (car_width_m) is wholly inside the target lane, from the lane width; legacy_constant = 0.58
     lateral_accel_budget_g: float = 0.10
     # T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE (2026-11-13): the IDENTIFIED ratio of the tracking controller's lateral-acceleration overhead to the
     # path's own during a change (seven 11-13 gate runs at 14.5 m/s: car − path = +0.37…+0.55 over a path of 0.93–0.94 → 0.40–0.59, mean 0.47; the
@@ -171,6 +174,7 @@ class LaneChangeConfig:
             abort_progress_max=float(lc.get("abort_progress_max", 0.5)),
             min_speed_ratio=float(lc.get("min_speed_ratio", 0.5)),
             free_flow_speed_source=str(lc.get("free_flow_speed_source", "free_flow_profile") or "free_flow_profile"),
+            in_lane_fraction_source=str(lc.get("in_lane_fraction_source", "lane_geometry") or "lane_geometry"),
             lateral_accel_budget_g=float(traj.get("lateral_accel_budget_g", 0.10) or 0.10),
             tracking_overhead_ratio=max(0.0, float(lc.get("tracking_overhead_ratio", 0.0) or 0.0)),
             abort_path_sizing=str(lc.get("abort_path_sizing", "two_phase") or "two_phase"),
@@ -234,6 +238,14 @@ def free_flow_speed(cfg: LaneChangeConfig, governor_reference_mps: Optional[floa
     if str(cfg.free_flow_speed_source) == "free_flow_profile" and free_flow_target_mps is not None:
         return float(free_flow_target_mps)
     return governor_reference_mps
+
+
+def in_lane_path_fraction(cfg: "LaneChangeConfig", lane_width_m: float) -> float:
+    """The fraction of the change's length after which the car counts as IN the target lane — the in-time feasibility guard's ruler. One rule
+    for the planner and for `tools/lane_change_analysis.decision_contract`, which replays it from a recording's config snapshot."""
+    if str(cfg.in_lane_fraction_source) == "legacy_constant":
+        return IN_LANE_FRACTION_LEGACY
+    return in_lane_fraction(lane_width_m, cfg.car_width_m)
 
 
 def _idm(p: ACCParams, v: float, v0: float, leader: Optional[Neighbour]) -> float:
@@ -523,7 +535,8 @@ class LaneChangePlanner:
         # feasibility in TIME at the current speed: the car must reach the target lane (the in-lane point of the path, sized for the free-flow
         # speed) within max_duration_s — a slow car on a long path waits
         v_d_feas = max(obs.speed_mps, obs.free_flow_speed_mps, SPEED_FLOOR_MPS)
-        t_in_lane = IN_LANE_FRACTION * dur * v_d_feas / max(obs.speed_mps, SPEED_FLOOR_MPS) if math.isfinite(dur) else float("inf")
+        t_in_lane = (in_lane_path_fraction(cfg, obs.lane_width_m) * dur * v_d_feas / max(obs.speed_mps, SPEED_FLOOR_MPS)
+                     if math.isfinite(dur) else float("inf"))
         if not math.isfinite(dur) or t_in_lane > cfg.max_duration_s:
             self.state = "keep"; self.prepare_lane = -1
             return self._decide(obs, reason="infeasible_budget", target_lane=self.target, duration_s=dur, **common)

@@ -704,9 +704,10 @@ class TestFreeFlowSpeedBehindALead:
     committed at 4.0 m/s on a 35 m path sized for 6.8 m/s and drove it out at 9.2 m/s — car lateral accel p95 1.39 against a 1.18 budget. The
     harness reproduces the decision (3.8 m/s, 36 m, 7.0 m/s) and under-reads the consequence: its car gains speed at about half Unity's rate.
     Fixed behind `behavior.lane_change.free_flow_speed_source`: v0 is the lead-free target under the BASE profile (`free_flow_profile`); the
-    `legacy` fixture below runs the kill-switch position (`governor_reference`) so the diagnosis stays on record."""
+    `legacy` fixture below runs the controller the diagnosis was measured on — BOTH lane-change kill-switches of 2026-11-26 in their legacy
+    position (`governor_reference`, and the 0.58 in-lane constant that timed its commit) — so it stays on record as measured."""
 
-    LEGACY = {"free_flow_speed_source": "governor_reference"}
+    LEGACY = {"free_flow_speed_source": "governor_reference", "in_lane_fraction_source": "legacy_constant"}
 
     @pytest.fixture(scope="class")
     def cfg(self):
@@ -744,27 +745,50 @@ class TestFreeFlowSpeedBehindALead:
     def test_a_change_behind_a_lead_is_sized_for_the_free_flow_speed(self, launch, cfg):
         c = _first_change(launch, cfg)
         assert c is not None, "the lead is still passed"
-        assert c["v_commit"] >= float(cfg["behavior"]["lane_change"]["min_speed_ratio"]) * CRUISE_MPS   # 6.5 m/s at 11.2 s (legacy: 3.8 at 6.3 s)
+        assert c["v_commit"] >= float(cfg["behavior"]["lane_change"]["min_speed_ratio"]) * CRUISE_MPS   # 7.1 m/s at 12.5 s (legacy: 3.8 at 6.3 s)
         assert c["design_speed"] == pytest.approx(CRUISE_MPS, rel=0.01)            # 62 m
         assert c["v_max"] <= 1.02 * c["design_speed"]                              # a path in distance is only as gentle as the speed it is driven at
-        assert c["a_path"] <= c["a_path_budget"]                                   # 0.39 against 0.785
+        assert c["a_path"] <= c["a_path_budget"]                                   # 0.30 against 0.785
 
-    def test_the_free_flow_speed_is_the_base_profile_on_every_frame(self, launch):
+    def test_the_free_flow_speed_is_the_base_profile_on_every_frame(self, launch, legacy):
         np.testing.assert_allclose(launch.col("free_flow").astype(float), CRUISE_MPS)   # no ramp, no lead, from frame 0
-        i0 = launch.commits()[0]
-        assert launch.col("gov_target").astype(float)[:i0].max() < CRUISE_MPS - 1.0     # while the governor's own reference is still lead-limited
+        i0 = legacy.commits()[0]                                                        # the frames the legacy planner sized its change on
+        assert launch.col("gov_target").astype(float)[:i0].max() < CRUISE_MPS - 3.0     # … where the governor's own reference is lead-limited (7.4)
 
     def test_the_speed_chain_itself_is_untouched(self, launch, legacy):
-        """The switch moves the lane-change planner's INPUT only: until the legacy arm commits, both arms drive the same car on the same
+        """Both switches act inside the lane-change planner only: until the legacy arm commits, both arms drive the same car on the same
         governor reference and the same lead-rebuilt profile (the ACC's free-flow target and the speed loop read the governor, as before)."""
         i0 = legacy.commits()[0]
         for k in ("gov_target", "profile_speed", "speed"):
             np.testing.assert_array_equal(launch.col(k).astype(float)[:i0], legacy.col(k).astype(float)[:i0])
 
-    def test_the_fixed_change_is_a_scored_success(self, launch, tmp_path):
+    def test_the_fixed_change_stays_inside_the_lateral_budget(self, launch, tmp_path):
+        s, _ = H.score(launch, tmp_path / "launch_fixed.h5")
+        assert (s["n_changes"], s["n_aborted"]) == (1, 0) and s["lateral_accel_p95_mps2"] < 0.12 * G_MPS2   # 0.30 m/s²: the sizing defect is gone
+
+    # ── what neither fix covers: T-LC-IN-TIME-BRAKING-LEAD (open) ──────────────────────────────────────────────────────────────────────
+    def test_the_in_time_guard_assumes_the_commit_speed_and_the_acc_follows_the_braking_lead(self, launch, cfg):
+        """The in-time guard predicts the in-lane time at the COMMIT speed. The stop-and-go lead peaks at 10 s; with the corrected in-lane
+        fraction the planner waits for 6.7 m/s and commits at 12.5 s (7.1 m/s: 0.649 × 61.8 m ÷ 7.1 = 5.65 s ≤ 6) — as the lead starts to
+        brake. During a change the ACC keeps the lead of the PHYSICAL lane, so the car follows it down to 4.6 m/s until its centre crosses the
+        line 4.75 s after the commit, and only then accelerates. With the 0.58 constant the same run committed at 11.2 s (6.5 m/s, the lead at
+        its peak, the car still gaining) and was in lane after 5.7 s: the two errors cancelled in that one phase of the lead's cycle."""
+        from behavior.lane_change import in_lane_path_fraction
+        c = _first_change(launch, cfg); lc = LaneChangeConfig.from_config(cfg)
+        assert c["v_commit"] == pytest.approx(7.1, abs=0.1) and c["length"] == pytest.approx(61.8, abs=0.3)
+        assert in_lane_path_fraction(lc, 3.6) * c["length"] / c["v_commit"] == pytest.approx(5.65, abs=0.1)      # admitted: ≤ max_duration_s
+        t = launch.col("t").astype(float); v = launch.col("speed").astype(float); phys = launch.col("physical").astype(float)
+        i0 = c["i0"]; i1 = i0 + int(np.argmax(phys[i0:] != phys[i0]))                                             # the centre crosses the line
+        assert t[i1] - t[i0] == pytest.approx(4.75, abs=0.2)
+        assert (launch.col("owner").astype(str)[i0:i1] == "acc").all()                                            # the ACC holds the origin-lane lead until then
+        assert v[i0:i1].min() < 0.7 * c["v_commit"] and v[i0:i0 + 20].max() > c["v_commit"]                       # still gaining at the commit; 4.6 m/s later
+
+    @pytest.mark.xfail(strict=True, reason="T-LC-IN-TIME-BRAKING-LEAD: the in-time guard predicts the in-lane time at the commit speed; behind a "
+                                           "lead that brakes after the commit (stop-and-go, commit at 12.5 s / 7.1 m/s) the ACC holds the car "
+                                           "behind it until the centre crosses the line and the change is in lane after 6.45 s — scored `failed`")
+    def test_a_change_committed_behind_a_lead_that_then_brakes_is_in_lane_in_time(self, launch, tmp_path):
         s, sc = H.score(launch, tmp_path / "launch_fixed.h5")
-        assert (s["n_changes"], s["n_success"], s["n_failed"], s["n_aborted"]) == (1, 1, 0, 0)
-        assert s["lateral_accel_p95_mps2"] < 0.12 * G_MPS2 and sc["score"] == pytest.approx(100.0)
+        assert (s["n_changes"], s["n_success"], s["n_failed"], s["n_aborted"]) == (1, 1, 0, 0) and sc["score"] == pytest.approx(100.0)
 
     def test_the_lint_names_the_sizing_input_on_the_legacy_run_and_passes_the_fixed_one(self, launch, legacy, tmp_path):
         """`tracking_overhead` judges the car against a_rem, which assumes the path is driven at its design speed (length ÷ duration). The legacy
@@ -834,39 +858,137 @@ def _min_jerk_progress(tau: float) -> float:
     return 10.0 * tau ** 3 - 15.0 * tau ** 4 + 6.0 * tau ** 5
 
 
+class TestInLaneFractionSource:
+    def test_selection_rule(self):
+        from av_stack.lane_change_reference import in_lane_fraction
+        from behavior.lane_change import IN_LANE_FRACTION_LEGACY, in_lane_path_fraction
+        new, old = _cfg(), _cfg(in_lane_fraction_source="legacy_constant")
+        assert new.in_lane_fraction_source == "lane_geometry"                       # the dataclass default is the fixed position
+        assert in_lane_path_fraction(new, 3.6) == pytest.approx(in_lane_fraction(3.6, new.car_width_m)) == pytest.approx(0.6494, abs=2e-4)
+        assert in_lane_path_fraction(new, 3.0) > in_lane_path_fraction(new, 3.6)    # a narrower lane: the same body is inside later
+        assert in_lane_path_fraction(old, 3.6) == in_lane_path_fraction(old, 3.0) == IN_LANE_FRACTION_LEGACY == 0.58
+
+    def test_the_planner_is_never_more_optimistic_than_the_scorer(self):
+        """The scorer counts the car in the target lane within half lane − `EGO_HALF_WIDTH_M` of its centre (0.9 m → τ 0.6406 on a 3.6 m lane);
+        the planner's body is `safety.car_width` (1.9 m → τ 0.6494). The planner's point is the later one, about 0.1 s at 6.7 m/s."""
+        from av_stack.lane_change_reference import in_lane_fraction
+        from behavior.lane_change import in_lane_path_fraction
+        from tools.scoring_registry import EGO_HALF_WIDTH_M
+        cfg_yaml = yaml.safe_load(open(REPO / "config/av_stack_config.yaml"))
+        c = LaneChangeConfig.from_config(cfg_yaml)
+        assert c.car_width_m == cfg_yaml["safety"]["car_width"] >= 2.0 * EGO_HALF_WIDTH_M
+        scorer = in_lane_fraction(3.6, 2.0 * EGO_HALF_WIDTH_M)
+        assert scorer == pytest.approx(0.6406, abs=2e-4) and _min_jerk_progress(scorer) == pytest.approx(0.75, abs=1e-9)
+        assert scorer <= in_lane_path_fraction(c, 3.6) < scorer + 0.02
+
+    def test_from_config_reads_the_switch(self):
+        base = {"behavior": {"lane_change": {"enabled": True}}}
+        assert LaneChangeConfig.from_config(base).in_lane_fraction_source == "lane_geometry"
+        base["behavior"]["lane_change"]["in_lane_fraction_source"] = "legacy_constant"
+        assert LaneChangeConfig.from_config(base).in_lane_fraction_source == "legacy_constant"
+
+    def test_production_config_and_its_kill_switch(self):
+        cfg = yaml.safe_load((REPO / "config" / "av_stack_config.yaml").read_text())
+        assert cfg["behavior"]["lane_change"]["in_lane_fraction_source"] == "lane_geometry"
+        kill = yaml.safe_load((REPO / "config" / "exp_ab_lane_change_in_lane_fraction_legacy.yaml").read_text())
+        assert kill == {"behavior": {"lane_change": {"in_lane_fraction_source": "legacy_constant"}}}
+
+    def test_the_guard_binds_at_the_speed_the_geometry_gives(self):
+        """Planner level, production sizing (0.12 g, ρ 0.50, free-flow 12 m/s): the path is 61.8 m, so the guard admits a commit from
+        0.6494 × 61.8 ÷ 6 = 6.69 m/s. The 0.58 constant put that at 5.97 m/s — under `min_speed_ratio`'s 6.0, so it never decided anything."""
+        from behavior.lane_change import in_lane_path_fraction
+        def last(v, **over):
+            p = LaneChangePlanner(_cfg(lateral_accel_budget_g=0.12, tracking_overhead_ratio=0.50, **over))
+            tr = LaneTraffic(); tr.add(2, 20.0, v)
+            return [p.step(_obs(0.1 * k, tr, v=v, v0=CRUISE_MPS)) for k in range(12)][-1]
+        c = _cfg(lateral_accel_budget_g=0.12, tracking_overhead_ratio=0.50)
+        L = CRUISE_MPS * duration_from_budget(3.6, 0.12 * G_MPS2 / 1.5)
+        assert L == pytest.approx(61.77, abs=0.02) and in_lane_path_fraction(c, 3.6) * L / c.max_duration_s == pytest.approx(6.685, abs=0.005)
+        slow, quick = last(6.65), last(6.72)
+        assert slow.state == "keep" and slow.reason == "infeasible_budget" and slow.path is None
+        assert quick.state == "changing" and quick.path.length_m == pytest.approx(L)
+        assert last(6.3, in_lane_fraction_source="legacy_constant").state == "changing"                # the kill-switch: admitted, as on 2026-11-25
+
+
 class TestInLaneTimeGuard:
     """The planner refuses a change it cannot finish in time: `fraction × path length ÷ speed ≤ max_duration_s`, the fraction being the point
     of the path where the car counts as IN the target lane. The scorer's rule for that point: |cross-track to the target centre| ≤ half lane −
     half body (0.9 m of 3.6, 75 % of the offset done) inside `LANE_CHANGE_T_MAX_S`. The constant was written 0.58 with the comment "progress
     0.75"; 0.58 is 64.75 % of the offset — the 75 % point is τ = 0.6406. While the path was sized for the governor's reference, length ÷ speed
     was the budget duration (≈ 5.2 s) and the guard never bound; sized for cruise (same day) it decides every commit behind a slow lead and
-    admits changes the scorer fails. Unity 14:44: committed at 6.57 m/s on 62.5 m, in lane after 6.14 s (the guard's reading: 5.52 s)."""
+    admits changes the scorer fails. Unity 14:44: committed at 6.57 m/s on 62.5 m, in lane after 6.14 s (the guard's reading: 5.52 s).
+    Fixed behind `behavior.lane_change.in_lane_fraction_source`: the fraction is derived from the lane and the body width (`lane_geometry`,
+    `av_stack.lane_change_reference.in_lane_fraction`); the `legacy` fixture runs the kill-switch position (`legacy_constant`) so the diagnosis
+    stays on record. The guard still reads a CONSTANT speed — see T-LC-IN-TIME-BRAKING-LEAD in `TestFreeFlowSpeedBehindALead`."""
+
+    LEGACY = {"in_lane_fraction_source": "legacy_constant"}
 
     @pytest.fixture(scope="class")
     def slow(self):
         return H.run_corridor_pass_behind_constant_lead(lead_speed=6.3, cruise_mps=CRUISE_MPS)
 
+    @pytest.fixture(scope="class")
+    def legacy(self):
+        return H.run_corridor_pass_behind_constant_lead(lead_speed=6.3, cruise_mps=CRUISE_MPS, behavior_overrides=self.LEGACY)
+
+    # ── the mechanism, on the kill-switch position ─────────────────────────────────────────────────────────────────────────────────────
     def test_the_constant_is_not_the_point_its_comment_names(self):
-        from behavior.lane_change import IN_LANE_FRACTION
-        assert _min_jerk_progress(IN_LANE_FRACTION) == pytest.approx(0.6475, abs=5e-4)       # 1.27 m of the 3.6 still to go, not 0.9
+        from behavior.lane_change import IN_LANE_FRACTION_LEGACY
+        assert _min_jerk_progress(IN_LANE_FRACTION_LEGACY) == pytest.approx(0.6475, abs=5e-4)   # 1.27 m of the 3.6 still to go, not 0.9
         assert _min_jerk_progress(0.6406) == pytest.approx(0.75, abs=2e-4)
 
-    def test_the_guard_reads_a_commit_as_in_time_that_the_true_point_puts_past_the_deadline(self, slow):
-        from behavior.lane_change import IN_LANE_FRACTION
+    def test_the_constant_reads_a_commit_as_in_time_that_the_true_point_puts_past_the_deadline(self, legacy):
+        from behavior.lane_change import IN_LANE_FRACTION_LEGACY
         cfg = H._harness_cfg(behavior_overrides={"enabled": True})
-        c = _first_change(slow, cfg); tmax = float(cfg["behavior"]["lane_change"]["max_duration_s"])
+        c = _first_change(legacy, cfg); tmax = float(cfg["behavior"]["lane_change"]["max_duration_s"])
         assert c is not None and c["design_speed"] == pytest.approx(CRUISE_MPS, rel=0.01) and c["length"] == pytest.approx(61.8, abs=0.3)
         assert c["v_commit"] == pytest.approx(6.39, abs=0.05)
-        assert IN_LANE_FRACTION * c["length"] / c["v_commit"] < tmax < 0.6406 * c["length"] / c["v_commit"]      # 5.61 s admitted; 6.20 s true
+        assert IN_LANE_FRACTION_LEGACY * c["length"] / c["v_commit"] < tmax < 0.6406 * c["length"] / c["v_commit"]   # 5.61 s admitted; 6.20 s true
 
-    @pytest.mark.xfail(strict=True, reason="T-LC-IN-LANE-FRACTION: the guard's in-lane fraction (0.58) is short of the scorer's in-lane point "
-                                           "(0.6406), so a commit at 6.4 m/s on a 62 m path is admitted and scored `failed` at 6.15 s")
-    def test_a_change_the_planner_commits_to_is_in_lane_in_time_on_the_scorers_ruler(self, slow, tmp_path):
-        s, _ = H.score(slow, tmp_path / "slow_lead.h5")
-        assert s["n_failed"] == 0, s["lane_changes"]
+    def test_the_constant_admits_a_change_the_scorer_fails(self, legacy, tmp_path):
+        s, sc = H.score(legacy, tmp_path / "slow_lead_legacy.h5")
+        assert (s["n_changes"], s["n_success"], s["n_failed"]) == (1, 0, 1) and sc["score"] < 70.0                # 66.7
+        assert s["lane_changes"][0]["completion_s"] == pytest.approx(6.15, abs=0.1)
 
-    def test_a_lead_fast_enough_for_the_true_point_is_passed_in_time(self, tmp_path):
-        tr = H.run_corridor_pass_behind_constant_lead(lead_speed=7.2, cruise_mps=CRUISE_MPS)
-        s, sc = H.score(tr, tmp_path / "quicker_lead.h5")
+    # ── the fix, on the production position ────────────────────────────────────────────────────────────────────────────────────────────
+    def test_a_lead_too_slow_to_be_passed_in_time_is_followed(self, slow, tmp_path):
+        released = slow.col("t").astype(float) >= 13.0                                       # the harness holds the planner until 12 s
+        assert not slow.commits() and set(slow.col("reason").astype(str)[released]) == {"infeasible_budget"}
+        s, sc = H.score(slow, tmp_path / "slow_lead.h5")
+        assert s["n_changes"] == 0 and sc["score"] == pytest.approx(100.0)                   # following a slow lead costs nothing on LaneCompliance
+
+    @pytest.mark.parametrize("lead_speed, completion_s", [(6.7, 5.8), (7.2, 5.4)])           # 6.7: the slowest constant lead the guard admits
+    def test_a_change_the_planner_commits_to_is_in_lane_in_time_on_the_scorers_ruler(self, lead_speed, completion_s, tmp_path):
+        tr = H.run_corridor_pass_behind_constant_lead(lead_speed=lead_speed, cruise_mps=CRUISE_MPS)
+        s, sc = H.score(tr, tmp_path / "lead.h5")
         assert (s["n_changes"], s["n_success"], s["n_failed"]) == (1, 1, 0) and sc["score"] == pytest.approx(100.0)
-        assert s["lane_changes"][0]["completion_s"] == pytest.approx(5.4, abs=0.1)
+        assert s["lane_changes"][0]["completion_s"] == pytest.approx(completion_s, abs=0.1)
+
+    def test_the_tool_replays_the_rule_the_recording_was_made_with(self, legacy, tmp_path):
+        """`decision_contract` mirrors the planner's guard with the fraction the recording's own config snapshot names: a snapshot without the
+        key predates the switch (the constant). The legacy run is consistent under its own rule and a violation under the geometry rule —
+        the check has teeth — and the lint reports that as a behaviour-layer WARN."""
+        import json
+        from tools.lane_change_analysis import decision_contract, in_lane_fraction_of
+        from tools.debug_visualizer.backend import invariant_lint as il
+        p = tmp_path / "legacy.h5"; H.score(legacy, p)
+        def read(source):
+            with h5py.File(p, "r+") as f:
+                raw = f["meta/runtime_config_json"][0]; snap = json.loads(raw.decode() if isinstance(raw, bytes) else raw)
+                snap["behavior"]["lane_change"].pop("in_lane_fraction_source", None)
+                if source is not None:
+                    snap["behavior"]["lane_change"]["in_lane_fraction_source"] = source
+                f["meta/runtime_config_json"][0] = json.dumps(snap)
+            with h5py.File(p, "r") as f:
+                r = decision_contract(f)
+                return r, in_lane_fraction_of(f), il.check_lane_change_decision_contract(f)
+        for source in ("legacy_constant", None):
+            r, (frac, src), lint = read(source)
+            ev = next(e for e in r["events"] if e["kind"] == "commit")
+            assert src == r["in_lane_fraction_source"] == "legacy_constant" and frac == 0.58
+            assert r["violations"] == [] and ev["in_lane_time_s"] == pytest.approx(5.61, abs=0.05) and lint["severity"] == "PASS"
+        r, (frac, src), lint = read("lane_geometry")
+        ev = next(e for e in r["events"] if e["kind"] == "commit")
+        assert src == "lane_geometry" and frac == pytest.approx(0.6494, abs=2e-4) and ev["in_lane_time_s"] == pytest.approx(6.28, abs=0.05)
+        assert len(r["violations"]) == 1 and "in-lane time" in r["violations"][0]["what"] and "max_duration_s" in r["violations"][0]["what"]
+        assert lint["severity"] == "WARN" and "in-lane time" in lint["detail"]

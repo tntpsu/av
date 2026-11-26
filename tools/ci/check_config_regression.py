@@ -66,6 +66,7 @@ SCORING_CRITICAL_PARAMS: dict[str, str] = {
     "posted_limit_ceiling": "longitudinal_control",
     # Behaviour layer (the speed a lane change is judged and sized against)
     "free_flow_speed_source": "lane_change",
+    "in_lane_fraction_source": "lane_change",
     # Comfort thresholds
     "accel_limit": "comfort",
     "jerk_limit": "comfort",

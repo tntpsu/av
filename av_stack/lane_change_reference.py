@@ -48,6 +48,21 @@ def length_from_budget(width_m: float, a_budget_mps2: float, design_speed_mps: f
     return max(float(design_speed_mps), SPEED_FLOOR_MPS) * T if math.isfinite(T) else float("inf")
 
 
+def in_lane_fraction(lane_width_m: float, body_width_m: float) -> float:
+    """The fraction τ of a minimum-jerk change's LENGTH at which the body is wholly inside the target lane: the centre is then within
+    W/2 − b/2 of the target centre, so p = ½ + b/(2W) of the offset is done, and τ solves 10τ³ − 15τ⁴ + 6τ⁵ = p (monotone on [0, 1]).
+    A 3.6 m lane: b 1.8 → p 0.75, τ 0.6406 (the scorer's in-lane point, `EGO_HALF_WIDTH_M` 0.9); b 1.9 → τ 0.650."""
+    p = min(1.0, max(0.5, 0.5 + 0.5 * max(float(body_width_m), 0.0) / max(float(lane_width_m), 1e-6)))
+    lo, hi = 0.0, 1.0
+    for _ in range(50):
+        mid = 0.5 * (lo + hi)
+        if 10.0 * mid ** 3 - 15.0 * mid ** 4 + 6.0 * mid ** 5 < p:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
 def _quintic_coeffs(y0: float, v0: float, a0: float, y1: float, L: float) -> Tuple[float, float, float, float, float, float]:
     """y(u) = Σ c_k u^k with y(0)=y0, y'(0)=v0, y''(0)=a0, y(L)=y1, y'(L)=0, y''(L)=0 (derivatives w.r.t. u)."""
     L2, L3, L4, L5 = L * L, L ** 3, L ** 4, L ** 5

@@ -145,6 +145,7 @@ ARM_KEY_SINCE_UTC = {
     "behavior.lane_change.abort_decision": "2026-11-14T23:32:39Z",                 # 2026-11-14: reachable_set (body clearance ≥ 0 AND progress ceiling) | progress (legacy)
     "behavior.lane_change.abort_tracking_margin_m": "2026-11-14T23:52:38Z",        # 2026-11-14: identified car overshoot beyond the planned arrest turnaround (0.15)
     "behavior.lane_change.free_flow_speed_source": "2026-11-26T19:24:13Z",         # 2026-11-26 (T-LC-DESIGN-SPEED-RAMPING): free_flow_profile = v0 is the lead-free target under the BASE profile; governor_reference = the governor's output (legacy)
+    "behavior.lane_change.in_lane_fraction_source": "2026-11-26T23:31:20Z",        # 2026-11-26 (T-LC-IN-LANE-FRACTION): lane_geometry = the path fraction at which the body is inside the target lane; legacy_constant = 0.58
     "trajectory.perception_confidence_speed_scaling": "2026-11-15T23:40:00Z",      # 2026-11-15: the perception-confidence speed derate (reference_aware | always)
     "control.regime.stanley_tight_curve_routing": "2026-10-16T08:30:10Z",
     "control.regime.transition_blend_partner": "2026-11-11T22:46:21Z",
@@ -2342,7 +2343,7 @@ def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
     if r["status"] == "absent":
         return _finding(fid, title, "SKIP", "no Phase 3 decision fields (recording before 2026-11-12)", fields=fields, motivated_by=ref)
     val = {k: v for k, v in r.items() if k != "events"}
-    thr = f"incentive > {r.get('threshold_mps2', 0.3):.2f} m/s², margin ≥ 0, permitted, duration ≤ {r.get('max_duration_s', 6.0):.1f} s, regime 1 before the commit; car accel p95 ≤ a_rem and ρ_measured ≤ ρ_planner + 0.10; car max speed ≤ 1.05 × the path's design speed (length ÷ duration)"
+    thr = f"incentive > {r.get('threshold_mps2', 0.3):.2f} m/s², margin ≥ 0, permitted, in-lane time (in-lane fraction × path length ÷ commit speed) ≤ {r.get('max_duration_s', 6.0):.1f} s, regime 1 before the commit; car accel p95 ≤ a_rem and ρ_measured ≤ ρ_planner + 0.10; car max speed ≤ 1.05 × the path's design speed (length ÷ duration)"
     # 2026-11-13 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY): the budget rule — the planner reserves ρ for the tracking loop; the car must stay inside a_rem
     try:
         try:

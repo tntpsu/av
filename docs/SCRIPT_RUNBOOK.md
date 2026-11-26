@@ -711,6 +711,17 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   The planner's free-flow speed: `control/speed_governor.free_flow_target_speed` (target ∧ BASE profile at the car ∧ posted limit — no lead, no ramp, no stale hold),
   selected by `behavior.lane_change.free_flow_speed` in the orchestrator and in `tests/lane_change_harness.py` alike; kill `config/exp_ab_lane_change_free_flow_governor_reference.yaml`.
   `check_config_regression.py` lists `free_flow_speed_source` as scoring-critical (category `lane_change`).
+- **In-lane time of a commit (2026-11-26, T-LC-IN-LANE-FRACTION):** `decision_contract(f)` replays the planner's in-time guard per commit —
+  in-lane fraction × path length ÷ commit speed ≤ `max_duration_s` (+ `IN_LANE_TIME_TOL_S` 0.02) — and adds `in_lane_time_s`, `in_lane_fraction`, `speed_mps`,
+  `lane_width_m` to each commit event and `in_lane_fraction_source` to the result. The fraction is the one the RECORDING's planner used:
+  `in_lane_fraction_of(f, lane_width_m)` reads `behavior.lane_change.in_lane_fraction_source` from the config snapshot and calls the planner's own
+  `behavior.lane_change.in_lane_path_fraction` — `lane_geometry` = `av_stack.lane_change_reference.in_lane_fraction(lane width, safety.car_width)`
+  (0.649 on a 3.6 m lane with the 1.9 m body; the scorer's 0.9 m half-body gives 0.641), `legacy_constant` = 0.58; a snapshot WITHOUT the key predates the switch and
+  reads the constant. A violation ("in-lane time … > max_duration_s") is a lint `lane_change_decision_contract` WARN. Pool replay 11-26: 215 commits on 86
+  recordings, all `legacy_constant`, 0 violations, in-lane time median 3.80 s, max 5.52 s. Kill `config/exp_ab_lane_change_in_lane_fraction_legacy.yaml`;
+  `check_config_regression.py` lists `in_lane_fraction_source` as scoring-critical. What the rule does NOT read: the speed after the commit — a change committed
+  behind a lead that then brakes passes this check and can still be in lane late (T-LC-IN-TIME-BRAKING-LEAD, open; strict-xfail reproducer in
+  `tests/test_lane_change_behavior.py`).
 - **Lint check added 2026-11-13 evening (T-MAP-ODOMETER-LEADS-GT; 28 checks): `map_odometer_vs_gt`** — at every κ step of the camera writer's map κ
   (`control/curvature_map_abs`, on the odometer's station) the odometer's station where the recorded GT κ crosses the step's half level minus the map step's
   station (+ = the odometer runs AHEAD of the truth). The legacy integrator summed the CAR's path length while the map's stations are the centreline's:

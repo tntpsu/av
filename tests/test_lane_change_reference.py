@@ -17,7 +17,7 @@ import pytest
 
 import av_stack.orchestrator as orch
 from av_stack.lane_change_reference import (G_MPS2, MIN_JERK_PEAK_ACCEL_FACTOR, LaneChangePath, apply_to_reference,
-                                            duration_from_budget, length_from_budget, path_curvature_over_horizon)
+                                            duration_from_budget, in_lane_fraction, length_from_budget, path_curvature_over_horizon)
 
 W = 3.6
 A_BUDGET = 0.10 * G_MPS2
@@ -70,6 +70,32 @@ class TestQuintic:
         assert back.slope(u_ab + 1e-9) == pytest.approx(p.slope(u_ab), abs=1e-7)
         assert back.slope_rate(u_ab + 1e-9) == pytest.approx(p.slope_rate(u_ab), abs=1e-6)
         assert back.offset(u_ab + 0.6 * L) == pytest.approx(0.0, abs=1e-9) and back.slope(u_ab + 0.6 * L - 1e-9) == pytest.approx(0.0, abs=1e-6)
+
+
+class TestInLaneFraction:
+    """T-LC-IN-LANE-FRACTION (2026-11-26): the fraction of a minimum-jerk change's LENGTH at which the body is wholly inside the target lane —
+    the centre within W/2 − b/2 of the target centre. The planner's in-time guard carried it as a constant (0.58) whose comment named another
+    point of the curve; it is derived from the lane and body widths and checked here against the path it describes."""
+
+    def test_the_point_is_where_the_body_edge_meets_the_lane_line_on_the_path_itself(self):
+        p, L = _path()                                                              # 1.8 → −1.8: one 3.6 m lane to the left
+        for body in (1.8, 1.9, 0.0):
+            tau = in_lane_fraction(W, body)
+            assert abs(p.offset(100.0 + tau * L) - (-1.8)) == pytest.approx(W / 2.0 - body / 2.0, abs=1e-6)
+        assert in_lane_fraction(W, 1.8) == pytest.approx(0.6406, abs=1e-4)          # the scorer's body (EGO_HALF_WIDTH_M 0.9): 75 % of the offset done
+        assert in_lane_fraction(W, 1.9) == pytest.approx(0.6494, abs=1e-4)          # the planner's (safety.car_width)
+
+    def test_it_solves_the_progress_the_geometry_asks_for(self):
+        for lane, body in ((3.6, 1.8), (3.6, 1.9), (3.0, 1.9), (3.7, 1.9)):
+            tau = in_lane_fraction(lane, body)
+            assert 10.0 * tau ** 3 - 15.0 * tau ** 4 + 6.0 * tau ** 5 == pytest.approx(0.5 + 0.5 * body / lane, abs=1e-9)
+
+    def test_monotone_in_the_body_width_and_clamped(self):
+        taus = [in_lane_fraction(W, b) for b in (0.0, 0.9, 1.8, 1.9, 2.5, 3.5)]
+        assert all(a < b for a, b in zip(taus, taus[1:]))
+        assert in_lane_fraction(W, 0.0) == pytest.approx(0.5, abs=1e-9) == in_lane_fraction(W, -1.0)    # a point is in the lane as it crosses the line
+        assert in_lane_fraction(W, 4.0) == pytest.approx(1.0, abs=1e-4)                                # a body wider than the lane is never wholly inside
+        assert in_lane_fraction(0.0, 1.9) == pytest.approx(1.0, abs=1e-4)                              # … and a degenerate lane width does not divide by zero
 
 
 class TestSigns:

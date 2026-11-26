@@ -1,0 +1,6 @@
+# Kill-switch overlay — the legacy in-lane fraction of the lane-change planner's in-time guard (T-LC-IN-LANE-FRACTION, 2026-11-26): the 0.58
+# constant, which is 64.75 % of the lateral offset (1.27 m of a 3.6 m lane still to go), not the scorer's in-lane point (0.6406 of the path).
+# With it a change sized for cruise and entered at 6.4–6.6 m/s is admitted and scored `failed` past 6 s (corridor probe, 11-26 14:44).
+behavior:
+  lane_change:
+    in_lane_fraction_source: legacy_constant
