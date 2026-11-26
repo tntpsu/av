@@ -2293,5 +2293,20 @@
     "prevention": "The anchor's excess now comes from the rebuilt centre-line (gt_station_replay.plan_view_excess_m), independent of the stack's grade table, with a test on a real corridor 2970 m in. Probe a first-time launch path before committing a gate's criteria - the probes found this before the preregistration, so no gate round was spent on it.",
     "detection_method": "non-verdict probes before preregistering gate R2: the WARN appeared on standing moved starts only; the lint's first-frame difference matched minus the 3-D excess from the recordings' own seed record to 0.00 m on eight runs",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-25",
+    "commit_summary": "d82fde5 feat(lint): tag a launch that moves the start point as an experiment",
+    "issue": "A --start-distance / --start-t / --start-random launch moved the car and nothing in the recording said so; written to the pool it would be its track's freshest sample for every picker. Gate R2's 28 moved-start recordings were kept out of the pool by hand.",
+    "deduction_eliminated": "none (no pick changed: replay over 511 files / 33 tracks); removes a way for a gate or probe run to become a nightly sample",
+    "tracks_affected": [
+      "all"
+    ],
+    "root_cause": "The start options went to the Unity player only, so the stack never knew the start had moved and the snapshot could not record it. A second gap found by the new test: steer_gain_by_speed skipped every experiment arm except the speed override.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-detection",
+    "prevention": "An option that changes what a recording samples is handed to the stack and written to the snapshot as launch intent (not derived from a measurement: the seed reads about a metre downstream on a rolling start); experiment_arm() names it and a static test pins the runbook and the sweep prompt to the key.",
+    "detection_method": "gate R2 preparation (moved-start recordings had to be routed to the scratchpad by hand); real-launch check plain vs --start-distance 45",
+    "detection_delay_iterations": 0
   }
 ]
