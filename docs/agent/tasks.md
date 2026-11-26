@@ -1,10 +1,84 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-25 21:07 (T-CAP-ROLLING-START gate R3 read — a start at the profile speed inside s_loop's R40 arcs: rolling 4 of 4, standing 4 of 4, one wrong-regime re-run; it passes and runs 0.22–0.24 m wide in its first second; nothing built, the user decides whether that is a defect). Previous: 2026-11-25 20:55 (T-CAP-ROLLING-START gate R3 PREREGISTERED — a start at the profile speed inside s_loop's R40 arcs, standing against rolling, 8 runs; criteria and the decision rule committed before any gate run).
+**Last updated:** 2026-11-25 21:52 (T-O2-CORRIDOR-TRAFFIC opened — four corridor traffic probes, not a gate; seven findings filed, the first a lane-change path sized at a ramping speed target; nothing built). Previous: 2026-11-25 21:07 (T-CAP-ROLLING-START gate R3 read — a start at the profile speed inside s_loop's R40 arcs: rolling 4 of 4, standing 4 of 4, one wrong-regime re-run; it passes and runs 0.22–0.24 m wide in its first second; nothing built, the user decides whether that is a defect).
 
 ---
 
 ## Queued — pick up next
+
+### T-O2-CORRIDOR-TRAFFIC — OPEN 2026-11-25 (O2, traffic on the real road): the ACC and lane-change scenarios on I-79 sections, both regimes
+
+**Why:** O2's done-criteria — on corridor sections, both regimes: following, hard brake and uphill stop-and-go pass the ACC gates; pass / abort /
+return pass `lane_change_scenario_gate.py`. Started 2026-11-25 ≈ 21:25 on the user's "Do 2 now" (roadmap.md, O3 / O2 rows). Everything in traffic
+is proven on the synthetic `highway_3lane` only; nothing for the corridor is in the repo yet — no scenario, no overlay, no expectation table.
+
+**Probes 2026-11-25 21:34–21:42 — NOT a gate, no verdict.** One run each, display awake (cadence line `awake-mixed` on all four), standing start
+from each file's own start point, the 14:26 player (no rebuild), scenario files and recordings in the session scratchpad only — a file under
+`tracks/scenarios/` is enumerated by the 04:00 ACC sweep the same night. Each scenario = a corridor YAML verbatim + a lead / actors + a
+`# config:` header naming an overlay that is `acc_highway.yaml`'s `acc:` block with no speed key. Per-run evidence:
+`data/reports/o2_corridor_probes_2026-11-25.json`.
+
+| Probe (launched) | Section and traffic | Lint | Overall / lowest layer | What happened |
+|---|---|---|---|---|
+| P1 21:34:07 | km 37 rolling; lead 8 m/s, 120 m ahead; passing permitted; 120 s | 0 FAIL · 0 WARN | 99.5 / Perception 96.8 | pass 1 → 0 at 36.2 s, return 0 → 1 at 61.4 s, both successful; car lateral accel p95 0.72 / 0.95 vs a_rem 1.05 / 1.01 m/s²; peak path error 0.055 / 0.086 m; TTC min 20.1 s; LaneCompliance 100 |
+| P2 21:36:53 | km 53 climb from station 300; stop-and-go lead (top 8 m/s, period 20 s) 20 m ahead; passing permitted; 90 s | 0 FAIL · 1 WARN (`lane_change_decision_contract`) | 98.1 / Control 89.5 | the car PASSED the lead: commit at 7.0 s, return at 18.7 s; the first change ran over its budget (finding 1); TTC min 5.68 s |
+| P3 21:38:38 | as P2, plus an actor on the same profile in the left lane | 0 FAIL · 0 WARN | 100.0 / every listed layer 100 | no change (`no_incentive` / `below_min_speed`); followed for 90 s: detection 100 %, post-convergence gap RMSE 3.98 m, TTC min 3.20 s, rollback 0.00 m, IDM delivery 1.04 |
+| P4 21:40:23 | km 3 steep curve; lead 10 m/s, 30 m ahead, braking to 3 m/s at 45 s; `lane_change_permitted: false` in the file; 90 s | 0 FAIL · 0 WARN | 100.0 / every listed layer 100 | no change (`not_permitted` on every frame); post-convergence gap RMSE 1.83 m, TTC min 5.65 s; the lead's braking never drew an IDM demand past −1.0 m/s² (card 7 SKIP) |
+
+**What the probes establish — mechanics, not verdicts:** a traffic scenario on a corridor map launches from one file on the first attempt (map,
+`# config:` overlay, lead and actors) and every reader runs on it — lint, analyze, the ACC cards (`acc_pipeline_analysis.py --file`), the
+lane-change gate tool with a `highway_3lane` table as a reader, `tools.lane_change_analysis`. A lane change on a curved, graded real section
+ran clean on its first run (P1).
+
+**Findings — named, none fixed, each from ONE awake run:**
+
+1. **A lane change committed while the speed target is still ramping is sized too short (T-LC-DESIGN-SPEED-RAMPING, open).** P2's first change:
+   commit at 7.03 s with the car at 4.04 m/s and `governor_target_speed_mps` 6.81 m/s (8.46 mid-change, 9.14 at the end). The recorded path is
+   35.2 m for 5.17 s — 6.81 m/s, the design speed `v_d = max(speed, free-flow)` with free-flow = the governor's target ON THAT FRAME. The car
+   left the change at 9.16 m/s: (9.16 / 6.81)² = 1.81 × the designed 0.78 m/s². Measured: path p95 1.31, car p95 1.39, against the planner's
+   a_rem 1.17 m/s²; peak path error 0.18 m (WARN bar 0.13). Tracking was not the cause — ρ_measured +0.06 against the planner's 0.50 — so the
+   lint's remedy text ("re-identify `tracking_overhead_ratio`") names the wrong lever for this case. The design note bounds the effect at
+   ≈ 1.4× on the premise that the old lead holds the car to ≤ 0.6 m/s² until the divider; here the lead was itself pulling away and the car
+   gained 5.1 m/s in 5.5 s. The commit guard `min_speed_ratio` divides by the same ramping value (0.5 × 6.81 = 3.4 m/s; against the 12 m/s
+   cruise target it is 6.0 m/s). The same run's return (commit at 11.96 m/s, 64.2 m) and both of P1's changes (65.3 / 66.7 m at v_d 12.0) are
+   inside their budget. NOT read: why the governor target is below cruise and rising on that frame; whether a re-acceleration after a stop does
+   the same. Never seen on `highway_3lane` — every L scenario commits at cruise. Next: a reproducer on `tests/lane_change_harness.py`
+   (strict xfail), then a fix behind a kill-switch — candidates, neither built: size the path at the speed the profile reaches over the change;
+   judge the commit guard against the settled free-flow speed.
+2. **A change committed in the first 10 s is not scored (Measurement).** `tools/lane_compliance.py` skips a change whose commit frame is not
+   eligible (`STARTUP_S = 10.0`), so P2's over-budget change is absent from LaneCompliance (it lists one change, the return) and its frames are
+   not a manoeuvre window. Lint and the gate tool did see it. Whether those frames leak into other detectors was not read.
+3. **Control "Straight Sign Mismatch" −10.5 on P2 only (undiagnosed).** P3 — same road, same lead — reads Control 100. The detector's mask is
+   straight, non-MPC frames with no manoeuvre exclusion (`drive_summary_core.py`); which frames it read was not looked at. Check the frame and
+   window before attributing it to the controller.
+4. **The gate tool's 0.95 m/s² WARN bar is derived from the 0.10 g budget** (its own comment); the budget is 0.12 g since 11-19. P1's return
+   read 0.949. Re-derive the bar before it is a criterion.
+5. **The gate tool's expectation tables are `highway_3lane` lane indices** (L5: 2 → 1 then 1 → 2). The corridor has two lanes, ego lane 1:
+   pass 1 → 0, return 0 → 1. A corridor table with tests comes before any O2 lane-change criterion.
+6. **`tools.lane_change_analysis` prints a change's duration but not its length or design speed** — the read in finding 1 took a scratchpad
+   reader of `control/lane_change_length_m`. Add both to the printout (and analyze §29) with the fix.
+7. Read, not judged: measured (filtered) jerk p95 15.8 / 11.5 m/s³ on P3 / P4 beside the commanded 1.57 / 1.39 the gate reads. Compare with the
+   standing G2 / H5 values before the criteria are written.
+
+**Decision for the user — how a following scenario holds the car behind its lead where passing is permitted.** With a free left lane the car
+passes a stop-and-go lead within 7 s (P2), which on a two-lane road is the correct behaviour — so a corridor "following / stop-and-go" test
+needs a reason to stay. (a) the scenario file declares `lane_change_permitted: false` (P4: `not_permitted` on every frame); (b) the left lane
+is occupied by traffic on the same profile (P3: `no_incentive`). Recommendation: (b) — a queue in both lanes is what stop-and-go is, and the
+decision layer stays live; (a) as the second form of the hard-brake case.
+
+**To build before a gate is preregistered** (by day and announced — the first item changes what the 04:00 sweep enumerates):
+- scenarios under `tracks/scenarios/` with `# config:` headers, their registry rows (same commit) and `config/acc_corridor.yaml` — the ACC
+  block only (Key Constraint 8); the nightly ACC prompt taught to judge the corridor lane-change scenarios with the gate tool (it recognises
+  them by the `highway_3lane_l` prefix today);
+- the corridor expectation table (finding 5) and the re-derived WARN bar (finding 4);
+- an abort scenario (an L3-type follower in the target lane) — ρ 0.50 and the 0.20 m abort margin were identified on `highway_3lane`;
+- a hard-brake spec that draws a demand past −1.0 m/s², bounded by what the ego can do on the descent;
+- finding 1 fixed, or its exposure excluded by design and said so;
+- criteria committed before the runs: both cadence regimes, a per-run cadence criterion and a re-run rule.
+
+**Not tested:** display asleep (every nightly); an abort; a change on km 3 or km 53 at cruise, or on the tight arcs; a change after a stop
+inside stop-and-go; dense or oncoming traffic; more than one run per probe; a rolling-start launch; a corridor scenario inside the nightly
+sweep. Perception on a multi-lane road stays report-only (O5).
 
 ### T-CAP-REAL-CORRIDOR-I79 — OPEN 2026-11-20 (capability; the roadmap the user chose): real highway geometry at low speed before speed, and before a city
 

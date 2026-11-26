@@ -1,6 +1,58 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-25 21:07 (gate R3 passed after one regime re-run — a rolling start at the profile speed inside s_loop's R40 arcs passes what a standing one passes (criteria first, `a94360f`) but runs 0.22–0.24 m wide in its first second, cause not separated, nothing built; a launch that moves the start point is experiment-tagged (`d82fde5`); open — confirm O3, and whether that first second is a defect; night 5 not yet run; local main is not pushed). Previous: 2026-11-25 20:02 (gate R2 passed every preregistered criterion, 16 of 16 — a rolling start on a curve / grade at four corridor points, start peak ≤ 0.069 m with no initial yaw rate, so no C# was built; lint `map_odometer_vs_gt` anchored in plan view, `cc31bd9`; no player, config or scorer change; O3 clause 2 the user's to confirm; night 5 not yet run; local main is not pushed).
+**Last updated:** 2026-11-25 21:52 (O2 started on the user's "Do 2 now": four corridor traffic probes, not a gate — pass / return, blocked stop-and-go and a no-passing brake run clean; a lane change committed during the launch ramp is sized at a ramping speed target, named, nothing built). Previous: 2026-11-25 21:07 (gate R3 passed after one regime re-run — a rolling start at the profile speed inside s_loop's R40 arcs passes what a standing one passes (criteria first, `a94360f`) but runs 0.22–0.24 m wide in its first second, cause not separated, nothing built; a launch that moves the start point is experiment-tagged (`d82fde5`); open — confirm O3, and whether that first second is a defect; night 5 not yet run; local main is not pushed).
+
+## 2026-11-25 21:52 — O2 started: four corridor traffic probes run end to end (not a gate); a lane change committed during the launch ramp is sized too short — named, nothing built. Not pushed
+
+**State: no player, controller, config, scorer or tool change; nothing under `tracks/` or `config/`.** The user's "Do 2 now" (≈ 21:25, in reply
+to next step 2, "Start O2, traffic on the corridor — once you confirm O3") is taken as confirming O3 and starting O2. It does not answer the
+defect-or-bound question on the rolling start's first second, which stays open. Record: `tasks.md` T-O2-CORRIDOR-TRAFFIC (the table, seven
+findings, the build list); per-run evidence `data/reports/o2_corridor_probes_2026-11-25.json`. The four recordings and the scenario files are
+in the session scratchpad only, so tonight's sweeps discover and run exactly what they did last night.
+
+### Measurement
+
+- **Four probes, one run each, display awake** (`awake-mixed`; regular-50 ms fraction 0.73 / 0.48 / 0.52 / 0.44), standing start, lint 0 FAIL
+  on all four, no player rebuild. Launched 21:34:07 (P1), 21:36:53 (P2), 21:38:38 (P3), 21:40:23 (P4).
+- **P1, pass and return on km 37** (lead 8 m/s 120 m ahead): overall 99.5, every layer ≥ 96.8 (Perception, report-only on a multi-lane road);
+  commit 36.2 s lane 1 → 0 and 61.4 s lane 0 → 1, both successful; car lateral accel p95 0.72 / 0.95 against a_rem 1.05 / 1.01 m/s²; peak
+  path error 0.055 / 0.086 m; TTC min 20.1 s; 0 contact.
+- **P3, stop-and-go up the km 53 climb with the left lane occupied:** overall 100.0; no change; ACC active on every frame, detection 100 %,
+  post-convergence gap RMSE 3.98 m, TTC min 3.20 s, 0 near-miss, rollback 0.00 m, IDM delivery 1.04.
+- **P4, a braking lead on km 3 with passing not permitted:** overall 100.0; `not_permitted` on all 1926 frames; post-convergence gap RMSE
+  1.83 m, TTC min 5.65 s. The brake never drew an IDM demand past −1.0 m/s² — as specified this probe does not exercise demand delivery.
+- **P2, the same stop-and-go lead with the left lane free:** the car passed it — commit at 7.03 s, return at 18.73 s; overall 98.1, Control
+  89.5 ("Straight Sign Mismatch" −10.5), lint WARN `lane_change_decision_contract`. First change: car 4.04 m/s and governor target 6.81 m/s at
+  the commit, recorded path 35.2 m / 5.17 s, car 9.16 m/s at the end; path accel p95 1.31, car 1.39, a_rem 1.17 m/s²; ρ_measured +0.06; peak
+  path error 0.18 m. The return (commit at 11.96 m/s, 64.2 m) read 0.88 against 1.08.
+- **Scorer:** LaneCompliance lists one of P2's two changes — the 7.03 s commit is inside its 10 s start-up exclusion. The gate tool, borrowed
+  as a reader, FAILs P1 and P2 on lane-index expectations that belong to `highway_3lane` (by construction) and P2 on `car_within_budget`.
+
+### Mechanism
+
+- **Established (P2's first change):** the path's length is `v_d` × duration with `v_d = max(speed, free-flow)` and free-flow = the governor's
+  target on the commit frame; 35.2 / 5.17 = 6.81 m/s is that target, which was still climbing. A path laid out in distance and driven faster
+  than its design speed asks (v / v_d)² of the designed lateral acceleration — 1.81× by the end here, against the design note's ≈ 1.4× bound,
+  whose premise (the old lead holds the car to ≤ 0.6 m/s² until the divider) fails behind a lead that is itself pulling away. Tracking added
+  6 %. The commit guard meant to exclude a launch transient (`min_speed_ratio`) reads the same ramping denominator.
+- **Not established:** why the governor target is below cruise and rising on that frame; whether a re-acceleration after a stop exposes the
+  same; the asleep regime; a harness reproducer (none yet). One run.
+- **Not diagnosed:** the Control sign-mismatch deduction on P2 (P3, same road and lead, reads 100); whether the unscored change's frames reach
+  other detectors.
+
+### Not tested
+
+Display asleep; an abort; a change on km 3 or km 53 at cruise, or on the tight arcs; a change after a stop inside stop-and-go; dense or
+oncoming traffic; more than one run per probe; a rolling-start launch; a corridor scenario inside the nightly sweep. No criterion was
+preregistered — none of the above is a pass.
+
+### Open — the user's decisions (added to the lists below)
+
+- **Was "Do 2 now" the confirmation of O3?** It is recorded as such; say so if it was only "start O2 anyway".
+- **How a following scenario holds the car behind its lead where passing is permitted:** occupy the left lane (recommended) or declare the
+  section no-passing in the scenario file. Both work mechanically (P3, P4).
+- **The launch-ramp sizing (finding 1): fix before the O2 gate (recommended — a base-behaviour defect any launch behind a slow lead can hit)
+  or keep it out of the gate's exposure and say so.**
 
 ## 2026-11-25 21:07 — a rolling start inside an R40 arc passes what a standing one passes, and runs 0.22–0.24 m wide in its first second: gate R3 (O3's bound; the user's to judge). Moved-start launches are experiment-tagged — not pushed
 
@@ -51,7 +103,7 @@ entry's. The record is in `tasks.md` under T-EXP-MOVED-START-TAG and T-CAP-ROLLI
 
 ### Open — the user's decisions (added to the 20:02 list below)
 
-- **Confirm O3.** All three clauses read as met; clause 2 now carries its bound on a base-track arc. O2 is not started until then.
+- **Confirm O3.** All three clauses read as met; clause 2 now carries its bound on a base-track arc. O2 is not started until then. *(Superseded the same evening: the user's "Do 2 now" is taken as this confirmation and O2 is started — the entry above.)*
 - **Is the rolling start's first second on a tight arc a defect, or the accepted bound?** If a defect: a reproducer on the dynamic plant
   first (separate the four contributors), then a strict xfail and a fix behind a kill-switch with its own gate. Nothing is built without it.
 - Whether a start-only `lmpc_writer_reference_gap` WARN should gate, or the lint should exclude a start transient.

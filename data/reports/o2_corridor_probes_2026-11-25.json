@@ -1,0 +1,239 @@
+{
+ "what": "O2 (traffic on the real road) \u2014 four first-time PROBES on I-79 corridor sections. NOT a gate: no preregistered criteria, no verdict.",
+ "date": "2026-11-25",
+ "player_built": "2026-11-25 14:26",
+ "head": "bb9f500",
+ "display": "awake",
+ "runs_per_probe": 1,
+ "start": "standing, each YAML's own start",
+ "scenario_files": "session scratchpad only (a file under tracks/scenarios/ would be enumerated by the 04:00 ACC sweep)",
+ "overlay": "acc_highway.yaml's acc: block, no speed keys, applied through each file's '# config:' header",
+ "readers": [
+  "tools/analyze/lint_recording_invariants.py",
+  "tools/analyze/analyze_drive_overall.py",
+  "tools/analyze/acc_pipeline_analysis.py --file",
+  "tools/analyze/lane_change_scenario_gate.py --scenario <highway_3lane table, as a reader>",
+  "python3 -m tools.lane_change_analysis"
+ ],
+ "probes": [
+  {
+   "id": "P1",
+   "launched": "21:34:07",
+   "recording": "recording_20261125_213410.h5",
+   "base": "tracks/corridors/i79_nb_km37_rolling.yml",
+   "duration_s": 120,
+   "traffic": "lead lane 1, 8 m/s constant, 120 m ahead; lane_change_permitted true",
+   "frames": 2542,
+   "cadence": "awake-mixed",
+   "regular_50ms_fraction": 0.73,
+   "lint": "0 FAIL, 0 WARN, 30 PASS, 11 SKIP",
+   "overall": 99.5,
+   "layers": {
+    "Safety": 100,
+    "Trajectory": 99.2,
+    "Control": 100,
+    "Perception": 96.8,
+    "LongitudinalComfort": 100,
+    "SignalIntegrity": 100,
+    "SpeedCompliance": 100,
+    "LaneCompliance": 100
+   },
+   "changes": [
+    {
+     "commit_s": 36.15,
+     "from": 1,
+     "to": 0,
+     "outcome": "success",
+     "completion_s": 4.0,
+     "speed_at_commit_mps": 10.56,
+     "governor_target_mps": 12.0,
+     "length_m": 65.34,
+     "duration_s": 5.45,
+     "car_accel_p95": 0.719,
+     "a_rem": 1.052,
+     "rho_measured": 0.238,
+     "peak_path_error_m": 0.055
+    },
+    {
+     "commit_s": 61.38,
+     "from": 0,
+     "to": 1,
+     "outcome": "success",
+     "completion_s": 3.52,
+     "speed_at_commit_mps": 12.03,
+     "governor_target_mps": 12.0,
+     "length_m": 66.71,
+     "duration_s": 5.54,
+     "car_accel_p95": 0.949,
+     "a_rem": 1.014,
+     "rho_measured": 0.428,
+     "peak_path_error_m": 0.086
+    }
+   ],
+   "acc": {
+    "active_fraction": 0.341,
+    "post_conv_rmse_vs_eq_m": 2.35,
+    "ttc_min_s": 20.14,
+    "near_miss": 0,
+    "contact_frames": 0,
+    "score": 99.2
+   },
+   "gate_reader": "FAIL only on the two lane-index expectations borrowed from highway_3lane_l5 (by construction)"
+  },
+  {
+   "id": "P2",
+   "launched": "21:36:53",
+   "recording": "recording_20261125_213656.h5",
+   "base": "tracks/corridors/i79_nb_km53_climb.yml (start_distance 300)",
+   "duration_s": 90,
+   "traffic": "lead lane 1, stop_go top 8 m/s period 20 s, 20 m ahead; lane_change_permitted true",
+   "frames": 1933,
+   "cadence": "awake-mixed",
+   "regular_50ms_fraction": 0.48,
+   "lint": "0 FAIL, 1 WARN (lane_change_decision_contract)",
+   "overall": 98.1,
+   "layers": {
+    "Safety": 100,
+    "Trajectory": 98.6,
+    "Control": 89.5,
+    "Perception": 98.0,
+    "LongitudinalComfort": 100,
+    "SignalIntegrity": 100,
+    "SpeedCompliance": 100
+   },
+   "control_deduction": "Straight Sign Mismatch -10.5 (undiagnosed)",
+   "changes": [
+    {
+     "commit_s": 7.03,
+     "from": 1,
+     "to": 0,
+     "speed_at_commit_mps": 4.04,
+     "governor_target_mps": 6.81,
+     "governor_target_mid_end_mps": [
+      8.46,
+      9.14
+     ],
+     "speed_at_end_mps": 9.16,
+     "length_m": 35.2,
+     "duration_s": 5.17,
+     "design_speed_mps": 6.81,
+     "path_accel_p95": 1.31,
+     "car_accel_p95": 1.385,
+     "a_rem": 1.166,
+     "path_design_accel": 0.78,
+     "rho_measured": 0.058,
+     "rho_planner": 0.5,
+     "peak_path_error_m": 0.18,
+     "acc_owned_frames_in_window": 63,
+     "counted_by_lane_compliance": false
+    },
+    {
+     "commit_s": 18.73,
+     "from": 0,
+     "to": 1,
+     "outcome": "success",
+     "completion_s": 3.35,
+     "speed_at_commit_mps": 11.96,
+     "governor_target_mps": 11.84,
+     "length_m": 64.23,
+     "duration_s": 5.37,
+     "car_accel_p95": 0.882,
+     "a_rem": 1.082,
+     "rho_measured": 0.238,
+     "peak_path_error_m": 0.109
+    }
+   ],
+   "acc": {
+    "active_fraction": 0.112,
+    "post_conv_rmse_vs_eq_m": 3.06,
+    "ttc_min_s": 5.68,
+    "near_miss": 0,
+    "contact_frames": 0,
+    "score": 100.0
+   }
+  },
+  {
+   "id": "P3",
+   "launched": "21:38:38",
+   "recording": "recording_20261125_213841.h5",
+   "base": "tracks/corridors/i79_nb_km53_climb.yml (start_distance 300)",
+   "duration_s": 90,
+   "traffic": "as P2 plus a traffic actor in lane 0 on the same stop_go profile, same station",
+   "frames": 1938,
+   "cadence": "awake-mixed",
+   "regular_50ms_fraction": 0.52,
+   "lint": "0 FAIL, 0 WARN, 26 PASS, 15 SKIP",
+   "overall": 100.0,
+   "layers": "all listed 100 (SpeedCompliance not listed: no eligible frames)",
+   "changes": [],
+   "decision_reasons": {
+    "below_min_speed": 1020,
+    "no_incentive": 918
+   },
+   "acc": {
+    "active_fraction": 1.0,
+    "detection": 1.0,
+    "dropouts": 0,
+    "gap_min_m": 4.0,
+    "gap_p50_m": 13.7,
+    "post_conv_rmse_vs_eq_m": 3.98,
+    "idm_sign_changes_per_min": 29.3,
+    "ttc_min_s": 3.2,
+    "near_miss": 0,
+    "contact_frames": 0,
+    "idm_delivery_p50": 1.04,
+    "score": 100.0
+   },
+   "comfort": {
+    "accel_p95": 1.438,
+    "jerk_p95_commanded": 1.574,
+    "jerk_p95_filtered_measured": 15.784
+   },
+   "standstill_rollback_m": 0.0
+  },
+  {
+   "id": "P4",
+   "launched": "21:40:23",
+   "recording": "recording_20261125_214026.h5",
+   "base": "tracks/corridors/i79_nb_km3_steep_curve.yml",
+   "duration_s": 90,
+   "traffic": "lead lane 1, 10 m/s, 30 m ahead, hard_brake to 3 m/s at t 45 s; lane_change_permitted FALSE in the scenario file",
+   "frames": 1926,
+   "cadence": "awake-mixed",
+   "regular_50ms_fraction": 0.44,
+   "lint": "0 FAIL, 0 WARN, 25 PASS, 16 SKIP",
+   "overall": 100.0,
+   "layers": "all listed 100",
+   "changes": [],
+   "decision_reasons": {
+    "not_permitted": 1926
+   },
+   "acc": {
+    "active_fraction": 1.0,
+    "detection": 1.0,
+    "dropouts": 0,
+    "post_conv_rmse_vs_eq_m": 1.83,
+    "ttc_min_s": 5.65,
+    "near_miss": 0,
+    "contact_frames": 0,
+    "idm_delivery": "SKIP - 0 frames with IDM demand below -1.0 m/s2",
+    "score": 100.0
+   },
+   "comfort": {
+    "accel_p95": 1.182,
+    "jerk_p95_commanded": 1.388,
+    "jerk_p95_filtered_measured": 11.488
+   }
+  }
+ ],
+ "not_tested": [
+  "display asleep",
+  "an abort",
+  "a change on km 3 or km 53 at cruise, or on the tight arcs",
+  "a change after a stop inside stop-and-go",
+  "dense / oncoming traffic",
+  "more than one run per probe",
+  "a rolling-start launch",
+  "the nightly sweep's reading of a corridor scenario"
+ ]
+}
