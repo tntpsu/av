@@ -26,9 +26,25 @@ def _kappa_step_run() -> np.ndarray:
     return SC.run_closed_loop(0.010, 9.9, n_frames=160, cfg=cfg, plant="dynamic")["d"]
 
 
+@pytest.fixture(scope="module")
+def module_scoped_reading():
+    return solve_deadline.missed(1e9, 8.0)
+
+
+@pytest.fixture(scope="class")
+def class_scoped_reading():
+    return solve_deadline.missed(1e9, 8.0)
+
+
 class TestTheSuiteIgnoresTheWallClock:
     def test_the_deadline_is_replaced(self):
         assert solve_deadline.missed(1e9, 8.0) is False
+
+    def test_a_module_or_class_scoped_harness_fixture_runs_under_the_replacement_too(self, module_scoped_reading, class_scoped_reading):
+        """pytest builds a higher-scoped fixture BEFORE any function-scoped one, so a replacement made per test never covered the closed-loop
+        runs that module- and class-scoped fixtures hold (21 of them). 2026-11-26 nightly: the module-scoped L2 lane-change run read 0.315 m of
+        tracking error in one xdist worker against 0.016 m alone; eight consecutive over-budget solves during the change give 0.29–0.44 m."""
+        assert module_scoped_reading is False and class_scoped_reading is False
 
     def test_a_slow_cpu_drives_the_same_path(self, monkeypatch):
         fast = _kappa_step_run()

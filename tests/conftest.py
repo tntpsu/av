@@ -448,13 +448,27 @@ def golden_sweeping_highway():
 # (control/solve_deadline.py). A harness steps simulated time, so its result must not depend on how fast the CPU is: on an efficiency core
 # (launchd Background) or under 12 xdist workers, harness solves crossed 8 ms and changed the simulated path (2026-11-21). Tests that
 # exercise the deadline itself carry @pytest.mark.wall_clock_deadline. Timing tests read solve_time_ms directly and are unaffected.
+# The replacement is SESSION-scoped: pytest builds module- and class-scoped fixtures before any function-scoped one, so a per-test
+# replacement left every closed-loop run held by such a fixture on the real deadline (2026-11-26: the module-scoped L2 lane-change run).
+
+def _solve_deadline_never_missed(solve_ms, budget_ms):
+    return False
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _real_solve_deadline():
+    from control import solve_deadline
+    real = solve_deadline.missed
+    solve_deadline.missed = _solve_deadline_never_missed
+    yield real
+    solve_deadline.missed = real
+
 
 @pytest.fixture(autouse=True)
-def _solve_deadline_is_not_wall_clock(request, monkeypatch):
+def _solve_deadline_is_not_wall_clock(request, monkeypatch, _real_solve_deadline):
     if request.node.get_closest_marker("wall_clock_deadline"):
-        return
-    from control import solve_deadline
-    monkeypatch.setattr(solve_deadline, "missed", lambda solve_ms, budget_ms: False)
+        from control import solve_deadline
+        monkeypatch.setattr(solve_deadline, "missed", _real_solve_deadline)
 
 
 # ── Auto gate-bundle writer ───────────────────────────────────────────────────
