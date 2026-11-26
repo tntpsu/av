@@ -2275,5 +2275,23 @@
     "prevention": "The launcher owns both decisions: --min-free-gb (default 15, exit 3) and --camera-stride, which a loop of runs passes in the command itself. run_ab_batch.py strides by default with --camera-stride 1 as the opt-out; run_gate_and_triage.py stays full rate because its triage replays camera frames. tests/test_launcher_disk_guard.py runs the launcher against a floor no disk meets; one 20 s strided launch confirmed the pass path (camera_stride 22 in provenance, lint 0 FAIL).",
     "detection_method": "the 11-25 disk-pressure accounting: recordings by day and by camera_stride in provenance",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-25",
+    "commit_summary": "cc31bd9 fix(lint): anchor the map-odometer station comparison in plan view",
+    "issue": "Lint map_odometer_vs_gt compared the stack's plan-view map odometer with Unity's 3-D station after converting only the station's INCREMENTS to plan view; the first station stayed 3-D. A run starting deep into a graded track read the odometer behind by the slope's accumulated excess on every frame (0.95 m at 2971 m of I-79 km 37, 0.76 m at 3515 m of km 3, 0.45 m at 940 m of km 53, 0.01 m at a file start). Two standing moved starts WARNed; rolling starts at the same points passed only because their own spread stayed under the 1.5 m bar.",
+    "deduction_eliminated": "none (a lint verdict) - the two WARNs read PASS (p99 0.67 and 0.97 m against 1.5 m); the freshest recording of each of the pool's 33 tracks: no number and no verdict moved",
+    "tracks_affected": [
+      "i79_nb_km37_rolling",
+      "i79_nb_km3_steep_curve",
+      "i79_nb_km53_climb",
+      "any graded track with a moved start"
+    ],
+    "root_cause": "The 2026-11-21 plan-view fix was written against file starts, where the anchor's excess is 0.01 m, and the 2026-11-23 moved-start gate moved the start by 62 m (excess 0.04 m). The check encoded only the cases seen; the stack's own seed (plan_view_station_m) was right.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-detection",
+    "prevention": "The anchor's excess now comes from the rebuilt centre-line (gt_station_replay.plan_view_excess_m), independent of the stack's grade table, with a test on a real corridor 2970 m in. Probe a first-time launch path before committing a gate's criteria - the probes found this before the preregistration, so no gate round was spent on it.",
+    "detection_method": "non-verdict probes before preregistering gate R2: the WARN appeared on standing moved starts only; the lint's first-frame difference matched minus the 3-D excess from the recordings' own seed record to 0.00 m on eight runs",
+    "detection_delay_iterations": 0
   }
 ]
