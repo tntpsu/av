@@ -689,6 +689,7 @@ def _first_change(tr, cfg):
     t = tr.col("t").astype(float)[w]; v = tr.col("speed").astype(float)[w]
     e = tr.col("e_ref").astype(float)[w]; rfo = tr.col("rfo").astype(float)[w]
     return dict(i0=int(r[0]), v_commit=float(v[0]), v_max=float(v.max()), free_flow=float(tr.col("free_flow").astype(float)[r[0]]),
+                length=float(tr.col("length").astype(float)[w][0]),
                 design_speed=float(tr.col("length").astype(float)[w][0] / tr.col("duration").astype(float)[w][0]),
                 a_path=float(lateral_rates(t, rfo - e)["accel_p95"]), a_car=float(lateral_rates(t, rfo)["accel_p95"]),
                 a_path_budget=float(cfg["trajectory"]["lateral_accel_budget_g"]) * G_MPS2
@@ -826,3 +827,46 @@ class TestFreeFlowSpeedSource:
         assert "'free_flow_target_speed_mps': free_flow_target," in src
         assert ("v0 = free_flow_speed(planner.cfg, gov.get('governor_target_speed_mps', gov.get('adjusted_target_speed')),\n"
                 "                             gov.get('free_flow_target_speed_mps'))") in src
+
+
+# ── T-LC-IN-LANE-FRACTION (2026-11-26): the in-time feasibility guard against the scorer's in-lane point ────────────────────────────────
+def _min_jerk_progress(tau: float) -> float:
+    return 10.0 * tau ** 3 - 15.0 * tau ** 4 + 6.0 * tau ** 5
+
+
+class TestInLaneTimeGuard:
+    """The planner refuses a change it cannot finish in time: `fraction × path length ÷ speed ≤ max_duration_s`, the fraction being the point
+    of the path where the car counts as IN the target lane. The scorer's rule for that point: |cross-track to the target centre| ≤ half lane −
+    half body (0.9 m of 3.6, 75 % of the offset done) inside `LANE_CHANGE_T_MAX_S`. The constant was written 0.58 with the comment "progress
+    0.75"; 0.58 is 64.75 % of the offset — the 75 % point is τ = 0.6406. While the path was sized for the governor's reference, length ÷ speed
+    was the budget duration (≈ 5.2 s) and the guard never bound; sized for cruise (same day) it decides every commit behind a slow lead and
+    admits changes the scorer fails. Unity 14:44: committed at 6.57 m/s on 62.5 m, in lane after 6.14 s (the guard's reading: 5.52 s)."""
+
+    @pytest.fixture(scope="class")
+    def slow(self):
+        return H.run_corridor_pass_behind_constant_lead(lead_speed=6.3, cruise_mps=CRUISE_MPS)
+
+    def test_the_constant_is_not_the_point_its_comment_names(self):
+        from behavior.lane_change import IN_LANE_FRACTION
+        assert _min_jerk_progress(IN_LANE_FRACTION) == pytest.approx(0.6475, abs=5e-4)       # 1.27 m of the 3.6 still to go, not 0.9
+        assert _min_jerk_progress(0.6406) == pytest.approx(0.75, abs=2e-4)
+
+    def test_the_guard_reads_a_commit_as_in_time_that_the_true_point_puts_past_the_deadline(self, slow):
+        from behavior.lane_change import IN_LANE_FRACTION
+        cfg = H._harness_cfg(behavior_overrides={"enabled": True})
+        c = _first_change(slow, cfg); tmax = float(cfg["behavior"]["lane_change"]["max_duration_s"])
+        assert c is not None and c["design_speed"] == pytest.approx(CRUISE_MPS, rel=0.01) and c["length"] == pytest.approx(61.8, abs=0.3)
+        assert c["v_commit"] == pytest.approx(6.39, abs=0.05)
+        assert IN_LANE_FRACTION * c["length"] / c["v_commit"] < tmax < 0.6406 * c["length"] / c["v_commit"]      # 5.61 s admitted; 6.20 s true
+
+    @pytest.mark.xfail(strict=True, reason="T-LC-IN-LANE-FRACTION: the guard's in-lane fraction (0.58) is short of the scorer's in-lane point "
+                                           "(0.6406), so a commit at 6.4 m/s on a 62 m path is admitted and scored `failed` at 6.15 s")
+    def test_a_change_the_planner_commits_to_is_in_lane_in_time_on_the_scorers_ruler(self, slow, tmp_path):
+        s, _ = H.score(slow, tmp_path / "slow_lead.h5")
+        assert s["n_failed"] == 0, s["lane_changes"]
+
+    def test_a_lead_fast_enough_for_the_true_point_is_passed_in_time(self, tmp_path):
+        tr = H.run_corridor_pass_behind_constant_lead(lead_speed=7.2, cruise_mps=CRUISE_MPS)
+        s, sc = H.score(tr, tmp_path / "quicker_lead.h5")
+        assert (s["n_changes"], s["n_success"], s["n_failed"]) == (1, 1, 0) and sc["score"] == pytest.approx(100.0)
+        assert s["lane_changes"][0]["completion_s"] == pytest.approx(5.4, abs=0.1)

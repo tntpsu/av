@@ -532,6 +532,19 @@ def run_corridor_launch_behind_stop_go_lead(top_speed: float = 8.0, period_s: fl
                         free_flow_chain=kw.pop("free_flow_chain", "production"), **kw)
 
 
+def run_corridor_pass_behind_constant_lead(lead_speed: float = 6.3, gap0: float = 20.0, cruise_mps: float = 12.0,
+                                           behavior_overrides: Optional[Dict] = None, **kw) -> LaneChangeTrace:
+    """T-LC-IN-LANE-FRACTION (2026-11-26): a 2-lane road (ego right, passing permitted, left lane free), the car settled behind a lead at a
+    CONSTANT speed well under the 12 m/s cruise, the planner released at 12 s (past the scorer's start-up skip). The change is sized for cruise
+    (62 m), so whether it is finished inside `max_duration_s` is decided by the speed the car commits at — the in-time feasibility guard's
+    question, with no lead speed change in the way. Unity 2026-11-26 14:44: committed at 6.57 m/s, in lane after 6.14 s, scored `failed`."""
+    cfg = _harness_cfg(behavior_overrides={"enabled": True, **(behavior_overrides or {})})
+    cfg["trajectory"]["target_speed"] = float(cruise_mps)
+    return run_scenario(actors=[Actor(1, gap0, ActorProfile(lead_speed))], lanes=2, origin_lane=1, ego_speed0=float(lead_speed), cfg=cfg,
+                        planner_start_s=kw.pop("planner_start_s", 12.0), duration_s=kw.pop("duration_s", 45.0),
+                        free_flow_chain=kw.pop("free_flow_chain", "production"), **kw)
+
+
 def run_l4_stay_when_unsafe(lead_speed: float = 10.0, gap0: float = 40.0, follower_gap: float = -5.0, follower_speed: float = 10.0, **kw) -> LaneChangeTrace:
     """Incentive present (slow lead) but the adjacent lane's follower sits 12 m behind at the ego's speed for the whole run: MOBIL's safety
     criterion (the follower would have to brake harder than b) fails on every frame — no change. The ego gains ≈ 7 m on it while
