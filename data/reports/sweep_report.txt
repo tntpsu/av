@@ -1,21 +1,24 @@
-CROSS-TRACK SWEEP — 2026-11-25 (night ~193)
+CROSS-TRACK SWEEP — 2026-11-26 (night ~194)
 ═══════════════════════════════════════════════════════════════
 AV_NIGHTLY_NO_FRESH_E2E was NOT set, but Step 2.5 again found nothing to spend its 2 fresh-run
-slots on — same two checks as night ~192: (1) no commit since the 2026-11-23 09:53-10:00 golden
-batch touched control/ trajectory/ av_stack/ config/ unity Scripts/ or tracks/*.yml (the one
-commit in that window, 3485f8d, adds a corridor scenario file for the O3 outcome track, unrelated
-to these six; 5c4b583 touches trajectory/ but landed at 09:01, BEFORE the golden batch, so it is
-already inside these recordings' snapshot); (2) every track's latest recording is still that same
-golden batch, now ~1.7 days old — under the 3-day rolling-coverage trigger but closer to it than
-last night. No track qualified under either Step 2.5 criterion, so tonight is --quick only, for
-the second consecutive night.
+slots on — same two checks as nights ~192/~193: (1) only two commits landed since the
+2026-11-23 09:53-10:00 golden batch (ff73d8b "start a drive at speed through a start
+handshake", d82fde5 "tag a launch that moves the start point as an experiment"); both are
+gated behind launch options (--ego-initial-speed / --start-distance / --start-t /
+--start-random) that the standard sweep launch never passes, and none of the six track YAMLs
+declares a rolling-start or moved-start key of its own — both commits are no-ops for every
+row below under a normal launch; (2) the golden batch is 2.71 days old (2026-11-23 09:53 →
+2026-11-26 03:00 = 65.1 h) — still under the 3-day / 72 h rolling-coverage trigger (it turns
+3 days old later this morning, ~09:53-10:00 on 2026-11-26, after this run). No track
+qualified under either Step 2.5 criterion, so tonight is --quick only for the third
+consecutive night.
 
-Consequence: every row below is again the 2026-11-23 09:53-10:00 golden/baseline recording itself
-(confirmed by exact score match). This is delta 0.0 BY CONSTRUCTION for the second night running —
-evidence the pipeline still runs end to end, not an independent sample of tonight's stack. The
-last independent fresh samples remain s_loop and highway_65 from night ~191's 03:04-03:05 slots;
-hairpin_15, sweeping_highway, mixed_radius, hill_highway have had no fresh e2e sample since the
-09:53-10:00 promotion batch itself (now 2 nights running with no independent sample).
+Consequence: every row below is again the 2026-11-23 09:53-10:00 golden/baseline recording
+itself (confirmed by exact score match). Delta 0.0 BY CONSTRUCTION for the third night
+running — evidence the pipeline still runs end to end, not an independent sample of
+tonight's stack. hairpin_15, sweeping_highway, mixed_radius, hill_highway have now had no
+fresh e2e sample since the 09:53-10:00 promotion batch itself (3 nights running with no
+independent sample); s_loop and highway_65 remain confirmed only as of night ~191.
 
 Track            Baseline    Now     Delta    Traj    Util   Gate     Layers < 95
 s_loop           99.5        99.5    +0.0     97.7    0.85   PASS     — (golden row, delta 0.0 by construction)
@@ -25,23 +28,26 @@ sweeping_highway 99.9        99.9    +0.0     99.7    1.00   PASS     — (golde
 mixed_radius     99.7        99.7    +0.0     98.6    1.00   PASS     — (golden row, delta 0.0 by construction)
 hill_highway     99.6        99.6    +0.0     98.3    0.97   PASS     — (golden row, delta 0.0 by construction)
 ═══════════════════════════════════════════════════════════════
-GATE: PASS — 6 of 6. No independent evidence of regression or improvement tonight; the pool is
-unchanged since the 2026-11-23 promotion and has now gone two nights without a fresh sample.
+GATE: PASS — 6 of 6. No independent evidence of regression or improvement tonight; the pool
+is unchanged since the 2026-11-23 promotion and has now gone three nights without a fresh
+sample on four of the six tracks.
 
-Regime: all six recordings' CLOCK AUDIT shows recorded dt median 0.0500 s, regular-50 ms fraction
-0.38-0.63 (awake-mixed) — these are the promotion-day daytime goldens, not a nightly-cadence
-sample. Any future delta against these rows must state the regime of the new recording first.
+Regime: all six recordings' CLOCK AUDIT shows recorded dt median 0.0500 s, regular-50 ms
+fraction 0.38-0.63 (awake-mixed) — these are the promotion-day daytime goldens, not a
+nightly-cadence sample. Any future delta against these rows must state the regime of the new
+recording first.
 
-Lint (lint_recording_invariants.py, all six): 0 FAIL on every track. WARNs are pre-existing and
-already present in the frozen goldens — not new findings:
-  - s_loop, hairpin_15, mixed_radius, hill_highway: map_odometer_vs_gt residual beyond the 0.5 m
-    correction band (max |Δ| 1.2-1.8 m at a single κ step) — known, open.
-  - hairpin_15, mixed_radius, hill_highway: throttle_band — car arrives 0.6-1.75 m/s over a new
-    posted limit at a step-down before the plant's hard clamp deletes it in one physics step
-    (T-LONG-PROFILE-DECEL-ONSET, velocity-profile ramp late vs the brake's build-up). Labeled,
-    not a controller/outer-loop defect.
+Lint (lint_recording_invariants.py, all six): 0 FAIL on every track. WARNs are pre-existing
+and already present in the frozen goldens — not new findings:
+  - s_loop, hairpin_15, mixed_radius, hill_highway: map_odometer_vs_gt residual beyond the
+    0.5 m correction band (max |Δ| 0.36-1.80 m at a single κ step) — known, open.
+  - hairpin_15, mixed_radius, hill_highway: throttle_band — car arrives 0.59-1.75 m/s over a
+    new posted limit at a step-down before the plant's hard clamp deletes it in one physics
+    step (T-LONG-PROFILE-DECEL-ONSET, velocity-profile ramp late vs the brake's build-up).
+    Labeled, not a controller/outer-loop defect.
 
-TREND (suite_history.py report --family lateral): scorer 8435468fc7 (unchanged from last night).
+TREND (suite_history.py report --family lateral): scorer 8435468fc7 (unchanged from last
+night).
 track                              latest     overall Δ vs med              min layer   n   slope  flags
 hairpin_15                         2026-11-23    99.3     -0.0        97.0 Trajectory   2       -  THIN_HISTORY
 highway_65                         2026-11-23   100.0     -0.0        99.8 Trajectory   3   -0.00  ok
@@ -49,8 +55,8 @@ hill_highway                       2026-11-23    99.6     -0.0        98.3 Traje
 mixed_radius                       2026-11-23    99.7     +0.0        98.6 Trajectory   2       -  THIN_HISTORY
 s_loop                             2026-11-23    99.5     -0.0        97.7 Trajectory   3   +0.00  ok
 sweeping_highway                   2026-11-23    99.9     -0.0        99.7 Trajectory   2       -  THIN_HISTORY
-No REGRESSION / LAYER_DROP / CONTRACT_FAIL flags on any track (all 6 rows deduped against last
-night's ledger entry — 0 new rows added, same recording × scorer hash).
+No REGRESSION / LAYER_DROP / CONTRACT_FAIL flags on any track (all 6 rows deduped against the
+ledger — 0 new rows added, same recording × scorer hash as the prior two nights).
 
 Regressions (> 2 pts): none
 New e-stops: none
@@ -58,15 +64,17 @@ Flags (> 1 pt): none
 Standing failures: none
 
 Next action:
-  → Tonight's fresh-run budget was unspent for the second night running — carry it forward.
+  → Tonight's fresh-run budget was unspent for the third night running — carry it forward.
     Tomorrow's Step 2.5 should prioritize hairpin_15, sweeping_highway, mixed_radius,
-    hill_highway (no independent post-promotion sample in 2 nights) over s_loop/highway_65
-    (already confirmed night ~191). The golden batch turns 3 days old on 2026-11-26 03:00,
-    at which point the rolling-coverage trigger fires on its own for whichever of these four
-    is still untouched — expect that to force at least one fresh run tomorrow night.
+    hill_highway (no independent post-promotion sample in 3 nights) over s_loop/highway_65
+    (already confirmed night ~191). The golden batch crosses the 3-day / 72 h
+    rolling-coverage threshold at ~09:53-10:00 TODAY (2026-11-26), well before tomorrow's
+    03:00 run (~41 h past threshold by then) — the rolling-coverage trigger should fire on
+    its own for whichever of these four is still untouched.
   → No regressions to diagnose; safe to leave config untouched.
 
-Recordings used (all golden-batch, 2026-11-23 09:53-10:00, already in the ledger from night ~192):
+Recordings used (all golden-batch, 2026-11-23 09:53-10:00, already in the ledger from
+nights ~192/~193):
 s_loop=recording_20261123_095337, highway_65=recording_20261123_095445,
 hairpin_15=recording_20261123_095555, sweeping_highway=recording_20261123_095705,
 mixed_radius=recording_20261123_095815, hill_highway=recording_20261123_095925.
