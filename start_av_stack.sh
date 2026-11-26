@@ -80,6 +80,7 @@ usage() {
     echo "  --start-t              Start position (0-1) along track"
     echo "  --start-distance       Start position in meters along track"
     echo "  --start-random         Randomize start position (true/false)"
+    echo "                         (a start moved from the track YAML's marks the recording as an experiment)"
     echo "  --gt-centerline-as-left-lane BOOL  Use center line as left lane"
     echo "  --gt-traffic-station-continuous BOOL  Traffic-gap station: segment projection (true) / nearest path sample (false)"
     echo "  --gt-ego-station-continuous BOOL      Ego road-frame station: segment projection (true) / nearest path sample (false)"
@@ -484,12 +485,15 @@ if [ -n "$TRACK_YAML_PATH" ]; then
 fi
 if [ -n "$START_T" ]; then
     UNITY_PLAYER_ARGS+=("--start-t" "$START_T")
+    PASSTHROUGH_ARGS+=("--start-t" "$START_T")
 fi
 if [ -n "$START_DISTANCE" ]; then
     UNITY_PLAYER_ARGS+=("--start-distance" "$START_DISTANCE")
+    PASSTHROUGH_ARGS+=("--start-distance" "$START_DISTANCE")
 fi
 if [ -n "$START_RANDOM" ]; then
     UNITY_PLAYER_ARGS+=("--start-random" "$START_RANDOM")
+    PASSTHROUGH_ARGS+=("--start-random" "$START_RANDOM")
 fi
 if [ -n "$GT_CENTERLINE_AS_LEFT_LANE" ]; then
     UNITY_PLAYER_ARGS+=("--gt-centerline-as-left-lane" "$GT_CENTERLINE_AS_LEFT_LANE")

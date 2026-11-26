@@ -256,3 +256,63 @@ class TestTheLintNamesTheSeed:
     def test_a_seeded_run_says_nothing(self, tmp_path):
         r = self._finding(tmp_path, np.full(600, 0.03))
         assert r["severity"] == "PASS" and "SEED" not in r["detail"]
+
+
+class TestAMovedStartIsAnExperiment:
+    """2026-11-25: a `--start-distance` / `--start-t` / `--start-random` launch drives different road from the scenario's own start, and nothing in the
+    recording said so — a freshest-per-track picker would take it as the track's sample. The launcher hands the option to the stack as well as the
+    player; the snapshot names the source when the launch MOVES the start, and `experiment_arm` rejects the recording. Named by launch intent, not by
+    the measured seed: a rolling start reads a metre past an unmoved start on its first frame (all eleven rolling runs of 11-25: declared 10, seed 11)."""
+
+    @staticmethod
+    def _yaml(tmp_path, name, **keys):
+        p = tmp_path / f"{name}.yml"
+        p.write_text(yaml.safe_dump({"name": name, "segments": [{"type": "straight", "length": 100.0}], **keys}))
+        return str(p)
+
+    def test_only_a_launch_that_moves_the_start_is_named(self, tmp_path):
+        src = orch.resolve_start_position_source
+        at_10, undeclared, by_t = self._yaml(tmp_path, "at_10", start_distance=10.0), self._yaml(tmp_path, "undeclared"), self._yaml(tmp_path, "by_t", start_t=0.25)
+        for nothing in (None, {}, {"distance": None, "t": None, "random": None}, {"random": "false"}, "62"):
+            assert src(at_10, nothing) == "track_yaml", nothing
+        assert src(at_10, {"distance": 62.0}) == "launch_option"
+        assert src(at_10, {"distance": 10.0}) == "track_yaml"                      # says what the file says: nothing moved
+        assert src(at_10, {"t": 0.0}) == "launch_option"                           # the file declares a distance; t = 0 is 10 m behind it
+        assert src(at_10, {"random": "true"}) == "launch_option" and src(at_10, {"random": "True", "distance": 10.0}) == "launch_option"
+        assert src(undeclared, {"distance": 0.0}) == "track_yaml" and src(undeclared, {"distance": 5.0}) == "launch_option"
+        assert src(by_t, {"t": 0.25}) == "track_yaml" and src(by_t, {"t": 0.5}) == "launch_option" and src(by_t, {"distance": 30.0}) == "launch_option"
+        assert src(None, {"distance": 62.0}) == "launch_option" and src(None, {"distance": 0.0}) == "track_yaml"
+        for unusable in ("far", float("nan"), float("inf")):
+            assert src(at_10, {"distance": unusable, "t": unusable}) == "track_yaml", unusable
+
+    def test_the_snapshot_names_it_and_the_recording_is_an_experiment(self, tmp_path):
+        from backend import invariant_lint as il
+        stack = orch.AVStack.__new__(orch.AVStack)
+        path = self._yaml(tmp_path, "at_10", start_distance=10.0)
+        stack._start_position_option = {"distance": 62.0, "t": None, "random": None}
+        track = stack._track_snapshot_dict(path)
+        assert track["start_position_source"] == "launch_option" and il.experiment_arm({"track": track}) == il.EXPERIMENT_START_POSITION
+        stack._start_position_option = {"distance": 10.0, "t": None, "random": None}
+        track = stack._track_snapshot_dict(path)
+        assert "start_position_source" not in track and il.experiment_arm({"track": track}) is None
+        del stack._start_position_option                                           # a stack built without the option
+        assert "start_position_source" not in stack._track_snapshot_dict(path)
+
+    def test_no_track_file_declares_a_start_the_resolver_cannot_read(self):
+        """The rule compares the launch against `start_distance` / `start_t`. A track file that placed its start by another key would make every
+        `--start-distance` on it read as a move (or none) without anyone noticing."""
+        for path in sorted(glob.glob(str(REPO / "tracks" / "**" / "*.yml"), recursive=True)):
+            cfg = yaml.safe_load(open(path)) or {}
+            other = {k for k in cfg if k.startswith("start_")} - {"start_distance", "start_t", "start_x", "start_z", "start_heading_deg"}
+            assert not other, (path, other)
+            assert orch.resolve_start_position_source(path, {"distance": cfg.get("start_distance"), "t": cfg.get("start_t")}) == "track_yaml", path
+
+    def test_the_launcher_tells_the_stack_as_well_as_the_player(self):
+        sh, py = (REPO / "start_av_stack.sh").read_text(), (REPO / "av_stack" / "orchestrator.py").read_text()
+        for opt, var in (("--start-t", "START_T"), ("--start-distance", "START_DISTANCE"), ("--start-random", "START_RANDOM")):
+            assert f'UNITY_PLAYER_ARGS+=("{opt}" "${var}")' in sh and f'PASSTHROUGH_ARGS+=("{opt}" "${var}")' in sh, opt
+            assert sh.index(f'PASSTHROUGH_ARGS+=("{opt}"') < sh.index('"${PASSTHROUGH_ARGS[@]}" 2>&1 | tee'), "handed over before the stack is launched"
+            assert f"parser.add_argument('{opt}'," in py, opt
+        assert 'start_position_option={"distance": args.start_distance, "t": args.start_t, "random": args.start_random},' in py
+        assert "start_override:start_position" in (REPO / "docs" / "SCRIPT_RUNBOOK.md").read_text()
+        assert "track.start_position_source" in (REPO / "tools" / "nightly" / "sweep" / "PROMPT.md").read_text(), "the sweep's verbatim picker names the key"

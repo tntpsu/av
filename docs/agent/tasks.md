@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-25 20:02 (T-CAP-ROLLING-START gate R2 passed — a start at 12 m/s on a curve / grade, four corridor points × standing / rolling × both regimes: every preregistered criterion met, 16 of 16, no re-run; rolling start peak ≤ 0.069 m with no initial yaw rate, so the v0·κ kick is not built; evidence `data/reports/rolling_start_gate_r2_2026-11-25.json`; not tested: any arc tighter than R343. T-LONG-LAUNCH-OVERSHOOT: a grade-signed speed trim noted, not diagnosed). Previous: 2026-11-25 19:38 (gate R2 preregistered before any gate run, `a609331`; two rulers corrected first — lint `map_odometer_vs_gt` anchored in plan view, `cc31bd9`, and the judge's speed window).
+**Last updated:** 2026-11-25 20:40 (T-EXP-MOVED-START-TAG done — a launch that moves the start point writes `track.start_position_source: launch_option` and reads `EXPERIMENT=start_override:start_position`; every freshest-per-track picker rejects it; replay over the pool: no pick changes; `steer_gain_by_speed` judges both start overrides). Previous: 2026-11-25 20:02 (T-CAP-ROLLING-START gate R2 passed — a start at 12 m/s on a curve / grade, 16 of 16, no re-run; rolling start peak ≤ 0.069 m with no initial yaw rate, so the v0·κ kick is not built; not tested: any arc tighter than R343).
 
 ---
 
@@ -2589,6 +2589,24 @@ longer window (≈ 17.8 s) than the rolling arm (10 s).
 *Left for the user:* confirm O3 clause 2 with this added to R1; whether a `--start-distance` launch should be tagged as an experiment (today it
 is not, so a moved-start run written to the pool becomes its track's freshest sample — these 28 probe and gate recordings were kept out of it
 by hand); whether to diagnose the grade-signed speed trim noted under T-LONG-LAUNCH-OVERSHOOT (2026-11-25 evening).
+
+**T-EXP-MOVED-START-TAG — DONE 2026-11-25 20:40 (infrastructure, O0).** A `--start-distance` launch moved the car and nothing in the recording
+said so: written to the pool, such a run was its track's freshest sample for every picker (gate R2's 28 recordings were kept out by hand).
+- *Fix:* the launcher hands `--start-distance` / `--start-t` / `--start-random` to the stack as well as the player;
+  `resolve_start_position_source` compares them with the track file's `start_distance` / `start_t`; a launch that MOVES the start writes
+  `track.start_position_source: launch_option` → `EXPERIMENT=start_override:start_position`. `experiment_arm()`'s readers reject it (suite
+  ledger, lint test, score floors, divergence / real-data tests, lane-change gate, cadence tool), and so do the sweep picker's two inline
+  copies (the memory's verbatim function and its twin in `brake_actuator_map.py`).
+- *Why the launch intent and not the measured seed:* a rolling start from an unmoved start reads ≈ 1 m downstream on its first frame — a
+  seed-derived rule would have tagged all eleven rolling runs of 11-25 as moved.
+- *Found by the new test:* `steer_gain_by_speed` skipped every experiment arm except the speed override, so a moved-start run would have been
+  skipped with the steer-injection reason. It now judges both start overrides.
+- *Verified:* two launches on s_loop at 20:35 / 20:36 — plain: no tag; `--start-distance 45`: the tag, first station 44.9 m, and the stack
+  accepted the forwarded options. Replay over the pool (511 files, 33 tracks with a pick): no pick changes; no file carries the key. No
+  nightly job and no skill passes a start option.
+- *Not covered:* `start_ground_truth.sh`; a moved-start run made before this evening (the pool held none). `run_e2e_promotion_suite.py` passes
+  `--fixed-start-t 0.0`, so its recordings are now tagged on any track that declares `start_distance` (it has written no report since
+  2026-02-20). `AV_START_T` (`run_gate_and_triage.py`) writes provenance only and moves nothing — untagged, correctly.
 
 **T-TRACK-GEOMETRY-CHECK-LAUNCH-COST — DONE 2026-11-18 (infrastructure).** `av_stack/track_geometry.py::find_geometry_violations` runs at every launch
 (`AVStack.__init__` → `_load_reference_entry_track_profile`) and compared every 0.5 m centreline segment with every other one: O(n²). Added 2026-03-11 (`72557ae`) after a mis-specified `mixed_radius.yml`

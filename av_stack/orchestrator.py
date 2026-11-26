@@ -234,7 +234,8 @@ class AVStack:
                  use_segmentation: bool = False,
                  segmentation_model_path: Optional[str] = None,
                  track_yaml_path: Optional[str] = None,
-                 ego_initial_speed_mps: Optional[float] = None):
+                 ego_initial_speed_mps: Optional[float] = None,
+                 start_position_option: Optional[dict] = None):
         """
         Initialize AV stack.
         
@@ -1141,6 +1142,7 @@ class AVStack:
         # the filter reads (1 − speed_smoothing)·v on frame 0 (10.5 at 15 m/s) and the loop adds throttle for ~1 s. Standing starts (key absent) untouched.
         # 2026-11-25: the launch option (`--ego-initial-speed`) replaces the scenario's value for one run — an A/B arm, marked in the snapshot.
         self._ego_initial_speed_option = ego_initial_speed_mps
+        self._start_position_option = start_position_option
         self._track_ego_initial_speed_mps, _ = resolve_ego_initial_speed(track_yaml_path, ego_initial_speed_mps)
         self.controller.longitudinal_controller.seed_speed_filter_on_first_frame = self._track_ego_initial_speed_mps > 0.0
 
@@ -8875,6 +8877,8 @@ class AVStack:
             out["ego_initial_speed_mps"] = _v0                         # the rolling-start arm; absent = a standing start
         if _v0_source == "launch_option":
             out["ego_initial_speed_source"] = _v0_source               # the launch changed the scenario's start: an experiment recording
+        if resolve_start_position_source(track_yaml_path, getattr(self, '_start_position_option', None)) == "launch_option":
+            out["start_position_source"] = "launch_option"             # the launch moved the scenario's start point: an experiment recording
         if not track_yaml_path:
             return out
         try:
@@ -13778,6 +13782,11 @@ def main():
     parser.add_argument('--ego-initial-speed', type=float, default=None,
                        help='Start the drive at this speed, m/s, instead of the track YAML ego_initial_speed_mps (0 = a standing start). '
                             'A value that differs from the YAML marks the recording as an experiment (T-CAP-ROLLING-START)')
+    parser.add_argument('--start-distance', type=float, default=None,
+                       help='What the launcher told the PLAYER (forwarded by start_av_stack.sh): a start moved from the track YAML start_distance '
+                            'marks the recording as an experiment. The stack does not move the car')
+    parser.add_argument('--start-t', type=float, default=None, help='As --start-distance, for the launcher option --start-t')
+    parser.add_argument('--start-random', type=str, default=None, help='As --start-distance, for the launcher option --start-random')
     parser.add_argument(
         '--profile-cprofile',
         nargs='?',
@@ -13812,6 +13821,7 @@ def main():
         segmentation_model_path=args.segmentation_checkpoint,
         track_yaml_path=args.track_yaml,
         ego_initial_speed_mps=args.ego_initial_speed,
+        start_position_option={"distance": args.start_distance, "t": args.start_t, "random": args.start_random},
     )
 
     prof_out = getattr(args, 'profile_cprofile', None)
@@ -14001,6 +14011,41 @@ def resolve_ego_initial_speed(track_yaml_path: Optional[str], launch_option: Opt
         return declared, "track_yaml"
     v = v if np.isfinite(v) and v > 0.0 else 0.0
     return v, ("launch_option" if abs(v - declared) > 1e-9 else "track_yaml")
+
+
+def resolve_start_position_source(track_yaml_path: Optional[str], launch_option: Optional[dict]) -> str:
+    """Where the run's START POINT came from: the track file (`track_yaml`), or the launcher's `--start-distance` / `--start-t` / `--start-random`
+    when one MOVES it (`launch_option` — an experiment recording, like a changed start speed: a run that did not start where its track file says is
+    not that track's sample, 2026-11-25). An option that repeats the file's own value moves nothing. The measured seed
+    (`recording_provenance.map_odometer_seed`) cannot stand in for this: a rolling start reads a metre past an unmoved start on its first frame."""
+    opt = launch_option if isinstance(launch_option, dict) else {}
+    declared: dict = {}
+    if track_yaml_path:
+        try:
+            import yaml as _yaml
+            with open(track_yaml_path, 'r') as _fh:
+                declared = _yaml.safe_load(_fh) or {}
+        except Exception:
+            declared = {}
+    if not isinstance(declared, dict):
+        declared = {}
+
+    def _num(v):
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            return None
+        return v if np.isfinite(v) else None
+
+    if str(opt.get("random") or "").strip().lower() in ("true", "1", "yes"):
+        return "launch_option"
+    t, t_declared = _num(opt.get("t")), _num(declared.get("start_t"))
+    if t is not None and (t_declared is None or abs(t - t_declared) > 1e-9):
+        return "launch_option"
+    d, d_declared = _num(opt.get("distance")), _num(declared.get("start_distance"))
+    if d is not None and ((d_declared is None and t_declared) or abs(d - (d_declared or 0.0)) > 1e-6):
+        return "launch_option"
+    return "track_yaml"
 
 
 def _lane_change_station(owner, vehicle_state_dict) -> Optional[float]:

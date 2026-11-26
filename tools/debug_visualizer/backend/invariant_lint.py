@@ -55,6 +55,7 @@ RECORDED_CLOCK = "vehicle/timestamps"
 SNAPSHOT = "meta/runtime_config_json"
 EXPERIMENT_ARM_KEY = "experiment.steering_injection.enabled"       # plant-ID excitation (tools/sysid_injection.py); in the snapshot since 2026-11-09
 EXPERIMENT_START_OVERRIDE = "start_override:ego_initial_speed"    # the launch changed the scenario's start speed (T-CAP-ROLLING-START)
+EXPERIMENT_START_POSITION = "start_override:start_position"       # the launch moved the scenario's start point (--start-distance / --start-t / --start-random)
 EXPERIMENT_OVERLAY_PREFIX = "exp_"                                 # config/exp_sysid*.yaml — the only arm the 2026-10/11 injection recordings carry
 BRAKE_TORQUE = "vehicle/brake_torque"                             # brakeInput·5000 — what Unity received (reporting scale)
 BRAKE_CMD = "control/brake"
@@ -235,7 +236,9 @@ def experiment_arm(f_or_snapshot) -> Optional[str]:
     the excitation is added AFTER the recorded command, so the actual/commanded ratio is diluted by construction (the 2026-11-09
     test-nightly REAL_BREAK on recording_20261108_234030: lmpc_pp −0.48 at 8–10 m/s, and the same night's sweep would have scored
     that file as highway_65's lateral row, Control 85). `start_override:ego_initial_speed` (2026-11-25) when the launch option changed
-    the start speed the scenario file declares (snapshot `track.ego_initial_speed_source: launch_option`) — a rolling-start A/B arm."""
+    the start speed the scenario file declares (snapshot `track.ego_initial_speed_source: launch_option`) — a rolling-start A/B arm;
+    `start_override:start_position` (2026-11-25 evening) when it moved the start POINT (`track.start_position_source: launch_option`) — a
+    run that began elsewhere on the path covers different road in the same duration."""
     if f_or_snapshot is None:
         return None
     cfg = f_or_snapshot if isinstance(f_or_snapshot, dict) else read_snapshot(f_or_snapshot)
@@ -249,6 +252,8 @@ def experiment_arm(f_or_snapshot) -> Optional[str]:
         return f"overlay:{overlay}"
     if str((cfg.get("track") or {}).get("ego_initial_speed_source") or "") == "launch_option":
         return EXPERIMENT_START_OVERRIDE
+    if str((cfg.get("track") or {}).get("start_position_source") or "") == "launch_option":
+        return EXPERIMENT_START_POSITION
     return None
 
 
@@ -393,7 +398,7 @@ def check_steer_gain_by_speed(f: h5py.File) -> Dict[str, Any]:
     30° while Unity's limit fell to 16° at 12 m/s (898606a) — that defect shows as a spread WITHIN one law."""
     fid, title, ref = "steer_gain_by_speed", "Actual/commanded steer ratio is one gain across speed bins (per steering law)", "898606a (2026-10-17); 7dc39b7 radians (2026-10-16); T-LINT-STEER-GAIN-BY-CONTROLLER (2026-11-05); T-LINT-INJECTION-ARM (2026-11-09)"
     arm = experiment_arm(f)
-    if arm and arm != EXPERIMENT_START_OVERRIDE:
+    if arm and arm not in (EXPERIMENT_START_OVERRIDE, EXPERIMENT_START_POSITION):      # a start override adds no steering excitation
         return _finding(fid, title, "SKIP", f"experiment recording ({arm}): the steering excitation is added AFTER the recorded command, "
                         "so the actual/commanded ratio is diluted by construction — not a plant or normalisation number; not a track sample",
                         value={"experiment_arm": arm}, fields=[SNAPSHOT], motivated_by=ref)

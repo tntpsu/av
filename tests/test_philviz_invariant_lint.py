@@ -232,6 +232,8 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
         cfg["track"] = {"ego_initial_speed_mps": 12.0, "ego_initial_speed_source": "launch_option"}
     elif injection == "declared_rolling":                            # the scenario file itself declares the rolling start: production
         cfg["track"] = {"ego_initial_speed_mps": 12.0}
+    elif injection == "start_moved":                                 # 2026-11-25: the launch option moved the scenario's start point
+        cfg["track"] = {"start_position_source": "launch_option"}
     with h5py.File(path, "w") as f:
         prov = {"track_id": "synthetic_two_direction", **({"recorded_at_utc": recorded_at_utc} if recorded_at_utc else {})}
         f.attrs["metadata"] = json.dumps({"recording_provenance": prov})
@@ -867,13 +869,16 @@ def test_experiment_arm_reads_the_snapshot_key_then_the_overlay_path(tmp_path: P
     """The arm in the snapshot wins; recordings from before the key was recorded are recognised by their exp_* overlay; a
     production overlay with the arm recorded OFF is a production drive."""
     cases = {None: None, "arm": "steering_injection", "overlay": "overlay:exp_sysid2_v08.yaml", "production": None,
-             "start_override": "start_override:ego_initial_speed", "declared_rolling": None}
+             "start_override": "start_override:ego_initial_speed", "declared_rolling": None, "start_moved": "start_override:start_position"}
     for mode, expected in cases.items():
         p = tmp_path / f"{mode}.h5"
         _write_synthetic(p, injection=mode)
         with h5py.File(p, "r") as f:
             assert il.experiment_arm(f) == expected, mode
     assert il.experiment_arm({}) is None and il.experiment_arm(None) is None
+    assert il.experiment_arm({"track": {"start_position_source": "track_yaml"}}) is None
+    both = {"track": {"ego_initial_speed_source": "launch_option", "start_position_source": "launch_option"}}
+    assert il.experiment_arm(both) == "start_override:ego_initial_speed", "one name per recording: the speed override is reported first"
     assert il.EXPERIMENT_ARM_KEY in il.ARM_KEYS
 
 
@@ -908,6 +913,14 @@ def test_a_start_override_is_an_experiment_recording_whose_steering_is_still_jud
     assert _fresh_per_track(tmp_path) == {"synthetic_two_direction": str(prod)}          # the newer override run is not the track's sample
     twin = (REPO_ROOT / "tools" / "analyze" / "brake_actuator_map.py").read_text()        # the sweep picker's repo twin carries the rule itself
     assert "if (snap.get('track') or {}).get('ego_initial_speed_source') == 'launch_option': continue" in twin
+    moved = tmp_path / "recording_20261199_000003.h5"                                     # 2026-11-25 evening: so is a run the launch MOVED
+    _write_synthetic(moved, injection="start_moved")
+    os.utime(moved, (1_700_000_200, 1_700_000_200))
+    rep = il.lint_path(moved)
+    assert rep["experiment_arm"] == il.EXPERIMENT_START_POSITION and "EXPERIMENT=start_override:start_position" in il.format_text(rep).splitlines()[0]
+    assert _by_id(rep, "steer_gain_by_speed")["severity"] == "PASS"
+    assert _fresh_per_track(tmp_path) == {"synthetic_two_direction": str(prod)}
+    assert "if (snap.get('track') or {}).get('start_position_source') == 'launch_option': continue" in twin
 
 
 def test_the_text_header_carries_the_cadence_pattern_on_the_scored_clock(tmp_path: Path) -> None:

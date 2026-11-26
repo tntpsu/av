@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-25 20:02 ("Start speed" — why no initial yaw rate is applied: gate R2 on a curve and a grade, T-CAP-ROLLING-START.) Previous: 2026-11-25 15:41 ("Start speed" — a rolling start through a start handshake, its arm, lint and experiment rule, T-CAP-ROLLING-START.)
+**Last updated:** 2026-11-25 20:40 ("Start speed" — a launch that moves the start POINT is an experiment arm, `start_override:start_position`, T-EXP-MOVED-START-TAG.) Previous: 2026-11-25 20:02 ("Start speed" — why no initial yaw rate is applied: gate R2 on a curve and a grade, T-CAP-ROLLING-START.)
 
 ---
 
@@ -1088,6 +1088,15 @@ before 2026-11-25 14:26). The snapshot carries `track.ego_initial_speed_mps`, an
 **A start override is an experiment arm.** A recording whose start speed came from the launch option carries
 `EXPERIMENT=start_override:ego_initial_speed`: every freshest-per-track picker and the suite ledger reject it, and
 `lane_change_scenario_gate.py <recording>` still judges it when it is named. No track declares the key, so every nightly sample starts from rest.
+
+**A moved start is one too (2026-11-25 evening).** `start_av_stack.sh` hands `--start-distance` / `--start-t` / `--start-random` to the stack
+as well as to the player. When the option MOVES the start from the track file's `start_distance` / `start_t`
+(`resolve_start_position_source`; an option that repeats the file's own value moves nothing) the snapshot carries
+`track.start_position_source: launch_option` and the recording reads `EXPERIMENT=start_override:start_position`. The key is the launch
+INTENT, not the measured seed: a rolling start from an unmoved start reads ≈ 1 m downstream on its first frame (declared 10.00 m, seed
+11.00 m on all eleven rolling runs of 11-25), so a rule derived from `recording_provenance.map_odometer_seed` would tag those. The steering
+lints still judge either start override (`steer_gain_by_speed` skips only the arms that add steering excitation). Not covered:
+`start_ground_truth.sh`; a moved-start run made before that evening carries no key (the pool held none).
 
 **No comparison boundary for a run from rest.** The C# added on 2026-11-25 executes only when a command carries a positive
 `rolling_start_speed_mps`. On the rebuilt player the 12 standing runs of gate R1 read overall 97.2–97.3 (L2) and 96.6–96.9 (L3), against 97.3 /
