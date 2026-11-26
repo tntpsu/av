@@ -35,10 +35,12 @@ from av_stack.lane_model import lane_center_offset
 from behavior.lane_change import LaneChangeConfig, LaneChangeObservation, LaneChangePlanner, LaneTraffic
 from control.pid_controller import VehicleController
 from control.radar_sensor import ForwardRadarSensor
+from control.speed_governor import build_speed_governor
 from tests.acc_closedloop_harness import (_ACC_OWNER_INACTIVE_STATES, ACC_DT_PRODUCTION_S, COLLISION_OVERRIDE_RANGE_M,
                                           RADAR_RANGE_OFFSET_MEASURED_M, PointMassPlant, build_acc_controller,
                                           build_longitudinal_controller)
 from tests.test_lateral_sign_contract import FRAME_DT, Path, UnityFramePlant, _plant_for, make_plant
+from trajectory.velocity_profiler import VelocityProfiler, VelocityProfilerConfig
 from types import SimpleNamespace
 import av_stack.orchestrator as _orch
 
@@ -67,6 +69,18 @@ class ActorProfile:
         if self.v_end is not None:
             v = min(v, self.v_end) if self.accel > 0 else max(v, self.v_end)
         return max(0.0, v)
+
+
+@dataclass
+class StopGoProfile:
+    """Unity's `stop_go` speed profile (SpeedProfiler.cs): v(t) = top · ½ · (1 − cos 2πt / T) — 0 at t = 0, `top_speed` at T / 2, 0 again at T."""
+    top_speed: float
+    period_s: float
+    accel: float = 0.0                    # ActorProfile's field (a reactive actor's IDM a_max override); a stop-and-go lead is scripted
+
+    def speed_at(self, t: float) -> float:
+        phase = (t % self.period_s) / self.period_s
+        return max(0.0, self.top_speed * 0.5 * (1.0 - math.cos(2.0 * math.pi * phase)))
 
 
 @dataclass
@@ -254,7 +268,8 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
                  ego_speed0: float = 15.0, duration_s: float = 40.0, dt: float = FRAME_DT, cfg: Optional[dict] = None,
                  behavior_overrides: Optional[Dict] = None, scripted_change: Optional[Tuple[float, int]] = None,
                  planner_enabled: bool = True, planner_start_s: float = 12.0, body_slip: bool = False,
-                 slip_scale: float = UNITY_SLIP_SCALE_2026_11_13, plant: str = "kinematic", station_quantisation_m: float = 0.0) -> LaneChangeTrace:
+                 slip_scale: float = UNITY_SLIP_SCALE_2026_11_13, plant: str = "kinematic", station_quantisation_m: float = 0.0,
+                 free_flow_chain: str = "constant") -> LaneChangeTrace:
     """`station_quantisation_m` (T-TRAFFIC-STATION-QUANTISED-1M, 2026-11-16): > 0 = Unity's legacy ground-truth station (the nearest path sample, 1.0 m)
     in MOBIL's lane table and the reactive actors' leader gaps; the radar range (a SphereCast in Unity) stays continuous. 0 = exact gaps.
 
@@ -267,7 +282,14 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
     = course + β, `courseDeltaDeg` = course, `groundTruthPathCurvature` = the ROAD's κ, 0 here) and forms the LMPC heading state with
     the ORCHESTRATOR's own helper, so `mpc_heading_slip_curvature_source` is exercised exactly as in the stack: `road_gt` subtracts
     nothing on a straight road (the 11-12 gate's 0.19–0.35 m κ-proportional offset), `reference` subtracts β_ss(κ_road + κ_path, v).
-    body_slip=False is the 11-12 harness bit-for-bit."""
+    body_slip=False is the 11-12 harness bit-for-bit.
+
+    `free_flow_chain` (T-LC-DESIGN-SPEED-RAMPING, 2026-11-26): `constant` = the harness as it was — the cruise target is the planner's free-flow
+    speed, the ACC's free-flow target and the governor-owned speed reference on every frame. `production` = the orchestrator's chain: the real
+    SpeedGovernor (its jerk-limited planner ramp) reading a straight-road VelocityProfiler profile that is REBUILT AROUND THE LEAD on every
+    ACC-active frame, exactly as `_pf_apply_acc_override` does it (constraint station = odometer + filtered gap, constraint speed = the
+    orchestrator's own line, looked up one frame later). The governor's target is then the planner-owned reference, the ACC's free-flow target
+    and — the legacy contract — the lane-change planner's free-flow speed. Not modelled: the stale-perception speed hold (no perception here)."""
     cfg = cfg or _harness_cfg(behavior_overrides={"enabled": planner_enabled, **(behavior_overrides or {})})
     acc_cfg = cfg.get("acc", {}); lon_cfg = cfg.get("control", {}).get("longitudinal", {})
     v0_free = float(cfg["trajectory"].get("target_speed", 15.0))
@@ -284,6 +306,19 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         body_slip = True                                                 # the plant's own β replaces the steady model below
     planner = LaneChangePlanner(LaneChangeConfig.from_config(cfg))
     budget = planner.cfg.lateral_accel_budget_mps2
+    if free_flow_chain not in ("constant", "production"):
+        raise ValueError(f"free_flow_chain: {free_flow_chain!r}")
+    chain = free_flow_chain == "production"
+    governor = profiler = base_profile = profile = None
+    if chain:
+        traj_cfg = cfg["trajectory"]; vp_cfg = traj_cfg.get("velocity_profiler", {}) or {}
+        governor = build_speed_governor(traj_cfg, traj_cfg.get("speed_planner", {}))
+        profiler = VelocityProfiler(VelocityProfilerConfig(
+            a_lat_max_mps2=planner.cfg.lateral_accel_budget_mps2, a_lon_accel_mps2=float(vp_cfg.get("a_lon_accel_mps2", 2.0)),
+            a_lon_brake_mps2=float(vp_cfg.get("a_lon_brake_mps2", 1.8)), v_max_mps=v0_free,
+            min_speed_mps=float((traj_cfg.get("speed_governor", {}) or {}).get("comfort_governor_min_speed", 3.0)), sample_spacing_m=1.0))
+        base_profile = profiler.build_profile(curves=[], total_length_m=v0_free * duration_s + detection_range + 50.0, is_loop=False)
+        profile = base_profile
 
     actors = [Actor(a.lane, a.start_gap_m, a.profile, a.start_gap_m, a.start_gap_m, a.reaction, a.idm_max_accel_mps2) for a in actors]
     trace = LaneChangeTrace(lanes=lanes, lane_width_m=lane_width_m, origin_lane=origin_lane, permitted=permitted,
@@ -299,6 +334,8 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
     mpc_cfg = cfg["trajectory"]["mpc"]
     slip_a = float(mpc_cfg.get("mpc_heading_slip_steady_a_m", 1.647)); slip_b = float(mpc_cfg.get("mpc_heading_slip_steady_b_s2", 0.02034))
     heading_owner = SimpleNamespace(config=cfg, _lane_change_path=None, _lane_change_u=None, _lane_change_u_time=float("nan"))
+    for _k in ("free_flow", "gov_target", "profile_speed"):
+        trace.cols.setdefault(_k, [])
     c_init = trace.cols; c_init.setdefault("body_slip_deg", []); c_init.setdefault("slip_steady_rad", []); c_init.setdefault("slip_kappa_ref", []); c_init.setdefault("heading_state_rad", []); c_init.setdefault("slip_lp_rad", [])
     for i in range(n_frames):
         # ── actors and the traffic view (exact gaps) ─────────────────────────────────────────────────────────────
@@ -312,6 +349,14 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         d_origin = float(ref["gt_cross_track_road_frame_at_car_m"])          # car offset vs the ORIGIN lane centre, +right
         rfo = c_origin + d_origin
         physical = int(min(max(round(rfo / lane_width_m + (lanes - 1) * 0.5), 0), lanes - 1))
+        # ── speed governor: the profile as the PREVIOUS frame's ACC override left it (the orchestrator's order) ───
+        gov_target = v0_free; profile_speed = float("nan")
+        if chain:
+            profile_speed = float(profiler.lookup_speed(profile, u))
+            gov_target = float(governor.compute_target_speed(track_speed_limit=v0_free, curvature=0.0, preview_curvature=None,
+                                                             perception_horizon_m=float(cfg["trajectory"].get("lookahead_distance", 20.0)),
+                                                             current_speed=v, timestamp=t, profile_speed=profile_speed, profile_shadow_mode=False).target_speed)
+        v0_planner = gov_target
         # ── behaviour ────────────────────────────────────────────────────────────────────────────────────────────
         decision = None
         if scripted_change is not None and not scripted_done and t >= scripted_change[0]:
@@ -320,7 +365,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
             path = LaneChangePath.minimum_jerk(u, lane_center_offset(target, lanes, lane_width_m), lane_center_offset(to, lanes, lane_width_m), L, target, to, design_speed_mps=v, t0=t)
             target = to; scripted_done = True
         if planner.cfg.enabled and t >= planner_start_s:
-            obs = LaneChangeObservation(t=t, station_m=u, speed_mps=v, free_flow_speed_mps=v0_free, lane_count=lanes, lane_width_m=lane_width_m,
+            obs = LaneChangeObservation(t=t, station_m=u, speed_mps=v, free_flow_speed_mps=v0_planner, lane_count=lanes, lane_width_m=lane_width_m,
                                         physical_lane=physical, current_target=target, traffic=traffic, permitted=permitted,
                                         regime_is_lmpc=(last_regime == LMPC), kappa_horizon=None)
             decision = planner.step(obs)
@@ -376,11 +421,17 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         else:
             raw = {"radar_fwd_detected": False, "radar_fwd_distance_m": 0.0, "radar_fwd_range_rate_mps": 0.0, "radar_fwd_snr": 0.0}
         reading = sensor.read_frame(raw)
-        acc_out = acc.compute_target_speed(ego_speed=v, free_flow_target=v0_free, reading=reading, dt=ACC_DT_PRODUCTION_S)
+        acc_out = acc.compute_target_speed(ego_speed=v, free_flow_target=gov_target, reading=reading, dt=ACC_DT_PRODUCTION_S)
         acc_state = acc_out.state.value
-        final_target = v0_free; owner = "speed_governor"
+        final_target = gov_target; owner = "speed_governor"
         if acc_state not in _ACC_OWNER_INACTIVE_STATES or acc_out.request_estop:
-            final_target = min(v0_free, max(0.0, acc_out.target_speed)); owner = "acc"
+            final_target = min(gov_target, max(0.0, acc_out.target_speed)); owner = "acc"
+        if chain:
+            # `_pf_apply_acc_override`: the lead as a constraint on the base profile, with the orchestrator's own lead-speed line
+            if acc_state not in _ACC_OWNER_INACTIVE_STATES and reading.detected and reading.gap_m > 0:
+                profile = profiler.rebuild_with_constraint(base_profile, u + reading.gap_m, max(0.0, v + reading.range_rate_mps))
+            else:
+                profile = base_profile
         if acc_out.request_estop:
             final_target = 0.0; owner = "acc_ttc_estop"
         route_idm = routing_enabled and not routing_shadow and bool(acc_out.acc_active) and acc_out.idm_accel_mps2 < 0.0
@@ -403,6 +454,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         c["radar_gap"].append(float(raw["radar_fwd_distance_m"])); c["lead_lane"].append(lead.lane if lead is not None else -1)
         c["min_actor_gap"].append(min((abs(a.station) for a in actors), default=float("nan")))
         c["throttle"].append(throttle); c["brake"].append(brake); c["collided"].append(1 if collided else 0); c["rear_gap"].append(-rear_gap)
+        c["free_flow"].append(v0_planner); c["gov_target"].append(gov_target); c["profile_speed"].append(profile_speed)
         c["body_slip_deg"].append(math.degrees(beta_right)); c["slip_steady_rad"].append(slip_steady); c["slip_kappa_ref"].append(slip_kappa); c["heading_state_rad"].append(heading_state); c["slip_lp_rad"].append(slip_lp)
         # ── plants ───────────────────────────────────────────────────────────────────────────────────────────────
         plant_lat.speed = v
@@ -463,6 +515,18 @@ def run_l3d_two_followers(lead_speed: float = 10.0, gap0: float = 40.0, f1_gap: 
     if second_follower:
         actors.append(Actor(1, f1_gap - ACTOR_LENGTH_M - f2_bumper_gap_m, prof(f2_speed), reaction="idm"))
     return run_scenario(actors=actors, origin_lane=2, planner_start_s=kw.pop("planner_start_s", 30.0), duration_s=kw.pop("duration_s", 62.0), **kw)
+
+
+def run_corridor_launch_behind_stop_go_lead(top_speed: float = 8.0, period_s: float = 20.0, gap0: float = 15.6, cruise_mps: float = 12.0,
+                                            behavior_overrides: Optional[Dict] = None, **kw) -> LaneChangeTrace:
+    """T-LC-DESIGN-SPEED-RAMPING (2026-11-26): the corridor stop-and-go probe of 2026-11-25 21:36 — a standing start on a 2-lane road (ego right,
+    passing permitted, left lane free) 15.6 m of bumper gap behind a `stop_go` lead (top 8 m/s, period 20 s), cruise target 12 m/s, with the
+    production free-flow chain. Unity committed at 7.0 s and 4.0 m/s on a path sized for 6.8 m/s and drove it out at 9.2 m/s."""
+    cfg = _harness_cfg(behavior_overrides={"enabled": True, **(behavior_overrides or {})})
+    cfg["trajectory"]["target_speed"] = float(cruise_mps)
+    return run_scenario(actors=[Actor(1, gap0, StopGoProfile(top_speed, period_s))], lanes=2, origin_lane=1, ego_speed0=0.0, cfg=cfg,
+                        planner_start_s=kw.pop("planner_start_s", 0.0), duration_s=kw.pop("duration_s", 30.0),
+                        free_flow_chain=kw.pop("free_flow_chain", "production"), **kw)
 
 
 def run_l4_stay_when_unsafe(lead_speed: float = 10.0, gap0: float = 40.0, follower_gap: float = -5.0, follower_speed: float = 10.0, **kw) -> LaneChangeTrace:

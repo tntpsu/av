@@ -672,3 +672,69 @@ class TestAbortReachableSet:
         assert last_car < last_ref and 0.22 <= last_car <= 0.27
         # every gate-N abort (planned clearance ≥ 0.198 m) stays an abort under the margin
         assert all(c - 0.15 >= 0 for c in (0.513, 0.198, 0.513, 0.430, 0.544))
+
+
+# ── T-LC-DESIGN-SPEED-RAMPING (2026-11-26): the free-flow speed behind a lead ───────────────────────────────────────────────────────────
+CRUISE_MPS = 12.0
+
+
+def _first_change(tr, cfg):
+    """The first `changing` window of a trace: the commit speed, the path's design speed (length ÷ its straight-road duration), the fastest the
+    car drove on it, and the path's / the car's lateral acceleration p95 on the scorer's grid beside the path's share of the budget."""
+    from tools.lane_compliance import lateral_rates
+    ch = np.where(tr.col("state").astype(str) == "changing")[0]
+    if ch.size == 0:
+        return None
+    r = np.split(ch, np.where(np.diff(ch) > 1)[0] + 1)[0]; w = slice(r[0], r[-1] + 1)
+    t = tr.col("t").astype(float)[w]; v = tr.col("speed").astype(float)[w]
+    e = tr.col("e_ref").astype(float)[w]; rfo = tr.col("rfo").astype(float)[w]
+    return dict(i0=int(r[0]), v_commit=float(v[0]), v_max=float(v.max()), free_flow=float(tr.col("free_flow").astype(float)[r[0]]),
+                design_speed=float(tr.col("length").astype(float)[w][0] / tr.col("duration").astype(float)[w][0]),
+                a_path=float(lateral_rates(t, rfo - e)["accel_p95"]), a_car=float(lateral_rates(t, rfo)["accel_p95"]),
+                a_path_budget=float(cfg["trajectory"]["lateral_accel_budget_g"]) * G_MPS2
+                / (1.0 + float(cfg["behavior"]["lane_change"]["tracking_overhead_ratio"])))
+
+
+class TestFreeFlowSpeedBehindALead:
+    """The planner's free-flow speed v0 does three jobs: it sizes the path (length = v0 × the budget duration), it gates the commit (no change
+    below `min_speed_ratio` · v0) and it is MOBIL's desired speed. The orchestrator handed it the speed governor's output, which behind a lead
+    is neither free-flow nor settled — the governor reads a velocity profile REBUILT AROUND THE LEAD and ramps up from its launch floor.
+    Corridor stop-and-go probe, 2026-11-25 21:36 (standing start 15.6 m behind a `stop_go` lead, left lane free, cruise 12 m/s): Unity committed
+    at 4.0 m/s on a 35 m path sized for 6.8 m/s and drove it out at 9.2 m/s — car lateral accel p95 1.39 against a 1.18 budget. The harness
+    reproduces the decision (3.8 m/s, 36 m, 7.0 m/s) and under-reads the consequence: its car gains speed at about half Unity's rate."""
+
+    @pytest.fixture(scope="class")
+    def cfg(self):
+        return H._harness_cfg(behavior_overrides={"enabled": True})
+
+    @pytest.fixture(scope="class")
+    def launch(self):
+        return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS)
+
+    def test_the_governor_reference_is_lead_limited_and_ramping_while_the_acc_follows(self, launch, cfg):
+        gov = launch.col("gov_target").astype(float); prof = launch.col("profile_speed").astype(float)
+        i0 = launch.commits()[0]
+        assert gov[0] == pytest.approx(float(cfg["trajectory"]["speed_planner"]["launch_speed_floor"]))   # the planner's ramp starts at its launch floor
+        assert (launch.col("owner").astype(str)[:i0] == "acc").all()               # the ACC owns the target on every frame up to the commit
+        assert prof[0] == pytest.approx(CRUISE_MPS)                                # the base profile on a straight road: cruise
+        assert np.nanmax(prof[1:i0]) < CRUISE_MPS - 3.0                            # … rebuilt around the lead from the first ACC frame on
+        assert gov[:i0].max() < CRUISE_MPS - 3.0                                   # so the governor's reference never nears cruise before the commit
+        np.testing.assert_array_equal(launch.col("free_flow").astype(float), gov)  # and that reference IS what the lane-change planner is handed
+
+    def test_the_governor_reference_commits_at_launch_speed_on_a_path_the_car_outruns(self, launch, cfg):
+        c = _first_change(launch, cfg)
+        assert c is not None and not launch.aborts()
+        assert c["v_commit"] < 0.5 * CRUISE_MPS                                    # 3.8 m/s: the guard is v ≥ min_speed_ratio · v0, and v0 read 7.0
+        assert c["free_flow"] < 0.65 * CRUISE_MPS
+        assert c["design_speed"] == pytest.approx(c["free_flow"], rel=0.01)        # the path is sized for the reference it was handed: 36 m, not 62
+        assert c["v_max"] > 1.15 * c["design_speed"]                               # driven out at 8.7 m/s, 1.24 × the design speed (Unity 9.16 / 6.81)
+        assert c["a_path"] > c["a_path_budget"]                                    # so the PATH asks for more than its share of the budget (0.84 vs 0.785)
+
+    @pytest.mark.xfail(strict=True, reason="T-LC-DESIGN-SPEED-RAMPING: the planner's free-flow speed is the governor's lead-limited, ramping reference")
+    def test_a_change_behind_a_lead_is_sized_for_the_free_flow_speed(self, launch, cfg):
+        c = _first_change(launch, cfg)
+        assert c is not None, "the lead is still passed"
+        assert c["v_commit"] >= float(cfg["behavior"]["lane_change"]["min_speed_ratio"]) * CRUISE_MPS
+        assert c["design_speed"] == pytest.approx(CRUISE_MPS, rel=0.01)
+        assert c["v_max"] <= 1.02 * c["design_speed"]                              # a path in distance is only as gentle as the speed it is driven at
+        assert c["a_path"] <= c["a_path_budget"]
