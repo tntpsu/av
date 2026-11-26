@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-25 15:41 (T-CAP-ROLLING-START gate R1 passed — every preregistered criterion met, 24 of 24 (12 rolling at 12 m/s, 12 standing; L2 + L3, both cadence regimes, 3 repeats), no re-run; per-run evidence `data/reports/rolling_start_gate_r1_2026-11-25.json`; O3 clause 2 is the user's to confirm. Not tested: a start on a curve or grade, another speed, a YAML-declared rolling start, L3b–L5 / ACC / base tracks). Previous: 2026-11-25 14:47 (T-CAP-ROLLING-START Unity half built — `ff73d8b`: a start handshake, arm `vehicle/ego_initial_speed_mps`, lint `rolling_start_speed`; three probes PASS; gate R1 preregistered in `61f0293`. T-PRUNE-MANIFEST-OVERWRITTEN and T-RECORDINGS-POOL-NO-SIZE-BOUND DONE — `6a4a0f2`, `4a3b71c`, `475fc32`).
+**Last updated:** 2026-11-25 19:38 (T-CAP-ROLLING-START gate R2 preregistered before any gate run — a start at 12 m/s on a curve / grade: 4 corridor points × 2 arms × 2 cadence regimes, 16 runs; twelve non-verdict probes named no defect, so no v0·κ kick is built; two rulers corrected first — lint `map_odometer_vs_gt` anchored in plan view (`cc31bd9`) and the judge's speed window anchored to reaching speed). Previous: 2026-11-25 15:41 (T-CAP-ROLLING-START gate R1 passed — every preregistered criterion met, 24 of 24, no re-run; `data/reports/rolling_start_gate_r1_2026-11-25.json`; O3 clause 2 is the user's to confirm).
 
 ---
 
@@ -2482,6 +2482,54 @@ ran); the ground-truth follower; a moved start combined with a rolling one; the 
 (non-mixed) awake cadence and the unattended-night cluster; a scenario whose first event falls inside the first 10 s; how long the car rolls
 between the kick and the first steering command (≈ 0.2 s on one probe — not recorded, not linted).
 *Left for the user:* confirm O3 clause 2; whether L2–L5 should declare a rolling start (it changes what the nightly measures).
+
+**T-CAP-ROLLING-START — gate R2 (a start on a curve or a grade), preregistered 2026-11-25 19:38, before any gate run.**
+*Why a gate before the v0·κ kick:* R1's largest untested case. `StartRolling` sets the body velocity and zeroes the angular velocity, so a car that
+starts on an arc starts with no yaw rate. Twelve NON-VERDICT probes on today's 14:26 player (launches 19:08 → 19:23; eight rolling at 12 m/s in
+both cadence regimes, four standing awake) at the four points below did not name a defect: start-peak at-car cross-track ≤ 0.087 m and heading
+≤ 0.79° on the tightest corridor arc (R343), settled to ≤ 0.021 m afterwards; the first-second yaw rate over-shoots the path's −v·κ by 13–34 %.
+No C# is built without a named defect, so R2 gates the start AS IT IS.
+*Two rulers the probes corrected before this entry (each misread the STANDING arm — the control):*
+- lint `map_odometer_vs_gt` converted the GT station's increments to plan view and anchored them at a 3-D first station: a start 2971 m into
+  km 37 read the odometer 0.95 m behind on every frame (0.76 m at 3515 m of km 3, 0.45 m at 940 m of km 53, 0.01 m at a file start), and the two
+  standing moved starts WARNed. Fixed in `cc31bd9` (the excess from the rebuilt centre-line); the freshest recording of each of the pool's 33
+  tracks did not move. The stack's seed was right — no caveat on O3 clause 1.
+- the judge's speed window was "after the first 10 s" in both arms. From rest the car first reaches 11.5 m/s at ≈ 7.8 s, so the standing arm was
+  read 2 s into the speed trim that the rolling arm was read 10 s into. The window is now 10 s after first reaching 11.5 m/s, in both arms.
+*The question:* does a run that starts at 12 m/s on a curve or a grade pass what a standing start at the same point passes — with no initial yaw rate?
+- **Runs: 4 start points × 2 arms (standing, rolling at 12 m/s) × 2 cadence regimes × 1 run = 16**, 60 s each. One run per cell: the corridors
+  carry no traffic and the probes repeated to within 0.025 m of start peak across the two regimes (the run-sizing rule). Points — **A**
+  `i79_nb_km37_rolling_noleadin`, file start (R1592 left, −3.7 %); **B** `i79_nb_km37_rolling --start-distance 2970` (R343 right, the tightest
+  corridor arc, −2.8 %); **C** `i79_nb_km3_steep_curve --start-distance 3515` (R592 left, −4.9 %); **D** `i79_nb_km53_climb --start-distance 940`
+  (R806 left, +3.5 %). Launch: `start_av_stack.sh --track-yaml <corridor> --camera-stride 22 --duration 60 --skip-unity-build-if-clean`
+  (+ `--start-distance N`, + `--ego-initial-speed 12`) `--recording_dir <scratchpad>`. Awake block first (`caffeinate -d -u`), then asleep
+  (`pmset displaysleepnow` before each launch); the four standing runs, then the four rolling runs, inside a block. No C# edit, no rebuild.
+- **The recordings stay out of the pool.** A `--start-distance` launch is not tagged as an experiment, so in the pool a moved-start run would
+  become its track's freshest sample (a decision left for the user below).
+- **C1 (the clause):** every rolling run meets every per-run criterion — 8 of 8.
+- **C2 (the comparison is valid):** every standing run meets them — 8 of 8. A standing miss voids its cell and is reported; it is never read as
+  a rolling pass.
+- *Per-run criteria (the judge, frozen with this entry):* **T** the recording's track id is the cell's and its first GT station is within 3.0 m
+  of the requested start · **O1a** every scored layer ≥ 95 · **O1b** 0 emergency stops · **O1c** 0 lint FAIL · **O1d** lints `grade_speed_hold`,
+  `standstill_rollback`, `lookahead_row_vs_camera_model`, `map_odometer_vs_gt` each PASS (a WARN is a miss) · **O1e** median speed 12.00 ± 0.15 m/s
+  on every sustained side (|grade| > 2 %, speed > 3 m/s, ≥ 100 frames) from 10 s after first reaching 11.5 m/s; a run with no sustained side is
+  n/a on O1e and is reported · **B1** lint `spawn_chassis_impulse` PASS · **B4** the cadence line begins with the cell's regime (a run in the wrong
+  regime is re-run once, reported, and counts in neither cell) · **R** the start is the declared one — rolling: lint `rolling_start_speed` PASS,
+  12.00 m/s applied on every frame, `EXPERIMENT=start_override:ego_initial_speed`; standing: none applied, no experiment tag · **S** the start
+  peak: max |at-car cross-track| ≤ 0.40 m (the comfort gate's lateral RMSE bar, applied to the PEAK) from the first frame to 10 s after first
+  reaching 11.5 m/s.
+- *Unity health:* a launch that leaves no recording, or one under 200 frames, is re-run once and reported; it is not a verdict.
+- *Reported, not gated:* per run — start-peak cross-track and heading, the peak and RMS after the start window, the first-second yaw rate against
+  −v·κ, the minimum speed in the start window, the per-side medians, overall and the minimum layer.
+- **The decision rule, fixed now:** C1 and C2 both met → the zero-yaw-rate start is not a named defect at corridor curvature and the v0·κ kick is
+  NOT built. A rolling miss in a cell whose standing run passes → the start is a named defect and the kick is built in a NEW round (not tonight:
+  no C# before a nightly). **A missed criterion stands**; a ruler is corrected only in a new round.
+- *A thin margin, stated before the run:* on the standing probe at C the descent median read 11.89 m/s — 0.04 inside the band. That is the speed
+  trim after a launch from rest on −4.9 % (T-LONG-LAUNCH-OVERSHOOT), not the start point; a miss there voids cell C and is reported as such.
+- *Not covered by R2:* an arc tighter than R343 — every base-track curve, where the yaw rate the path asks for at the profile speed is 5–8×
+  larger (0.17 rad/s on s_loop's R40, 0.28 on the hairpin's R15, against 0.035 here); a speed other than 12 m/s; a rolling start with traffic on a curve; a track that declares the rolling start in its own file; the ground-truth
+  follower; the regular (non-mixed) awake cadence and the unattended-night cluster; a start on a crest or sag beyond A's mild one; a lane other
+  than the default.
 
 **T-TRACK-GEOMETRY-CHECK-LAUNCH-COST — DONE 2026-11-18 (infrastructure).** `av_stack/track_geometry.py::find_geometry_violations` runs at every launch
 (`AVStack.__init__` → `_load_reference_entry_track_profile`) and compared every 0.5 m centreline segment with every other one: O(n²). Added 2026-03-11 (`72557ae`) after a mis-specified `mixed_radius.yml`

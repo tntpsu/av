@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-25 15:41 (a drive can start at speed — `ff73d8b`; gate R1 passed every preregistered criterion, 24 of 24, O3 clause 2 the user's to confirm; the pool is bounded and a prune writes its own manifest — `6a4a0f2`, `4a3b71c`, `475fc32`; 511 recordings / 35.8 GiB, 181 GiB free; the player was rebuilt 14:26, a standing start unchanged by source; local main is not pushed). Previous: 2026-11-25 06:10 (retention reads a recording's stamp — `facc7cf`, `9c2c70b`; the pool was 484 files / 35.1 GiB after the manual prune; night 4 read clean on the reduced pool, O0 4 / 7; tooling only).
+**Last updated:** 2026-11-25 19:38 (gate R2 — a rolling start on a curve / grade — is preregistered in `tasks.md`, not yet run; lint `map_odometer_vs_gt` now anchors its station comparison in plan view, `cc31bd9` — a deep moved start on a grade read up to 0.95 m behind, the stack's seed was right; no player change, no config change). Previous: 2026-11-25 15:41 (a drive can start at speed — `ff73d8b`; gate R1 passed 24 of 24, O3 clause 2 the user's to confirm; the pool is bounded and a prune writes its own manifest — `6a4a0f2`, `4a3b71c`, `475fc32`; the player was rebuilt 14:26; local main is not pushed).
 
 ## 2026-11-25 15:41 — a drive can start at speed: rolling-start gate R1 passed 24 of 24 (O3 clause 2, the user's to confirm); the recordings pool is bounded (O0) — not pushed
 
