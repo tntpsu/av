@@ -17,8 +17,10 @@ two-way road never changes lanes, however slow its lead); the regime must be the
 
 Sensing (Phase 3): Unity reports ONE actor — the forward radar's candidate, accepted or not, with its lane, signed arc distance and speed.
 `LaneTraffic.from_radar_candidate` turns it into the per-lane leader / follower view MOBIL reads; the harness builds the same view from N
-scripted actors. The free-flow speed v0 is the PLANNER's target (`governor_target_speed_mps`), never the ACC's output (= the lead's speed,
-which makes every incentive 0 by construction — found in Phase 0 on H7 / H2 / H6).
+scripted actors. The free-flow speed v0 is the speed the car would hold HERE with no lead — never the ACC's output (= the lead's speed,
+which makes every incentive 0 by construction — found in Phase 0 on H7 / H2 / H6) and, since 2026-11-26, not the speed governor's output
+either: behind a lead that output reads a velocity profile rebuilt around the lead and ramps from the launch floor, and under the
+stale-perception hold it is the car's own speed (`free_flow_speed`, T-LC-DESIGN-SPEED-RAMPING).
 """
 from __future__ import annotations
 
@@ -133,6 +135,8 @@ class LaneChangeConfig:
     max_duration_s: float = 6.0
     abort_progress_max: float = 0.5
     min_speed_ratio: float = 0.5          # commit only at v ≥ ratio·v0: below it the IDM's free term is saturated (a_free ≈ a_max) and the incentive is a launch transient
+    free_flow_speed_source: str = "free_flow_profile"   # 2026-11-26 (T-LC-DESIGN-SPEED-RAMPING): free_flow_profile = v0 is the speed the unified profile settles at here with
+                                                        # no lead (target ∧ BASE profile ∧ posted limit); governor_reference = the legacy reading (the governor's output)
     lateral_accel_budget_g: float = 0.10
     # T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE (2026-11-13): the IDENTIFIED ratio of the tracking controller's lateral-acceleration overhead to the
     # path's own during a change (seven 11-13 gate runs at 14.5 m/s: car − path = +0.37…+0.55 over a path of 0.93–0.94 → 0.40–0.59, mean 0.47; the
@@ -166,6 +170,7 @@ class LaneChangeConfig:
             max_duration_s=float(lc.get("max_duration_s", 6.0)),
             abort_progress_max=float(lc.get("abort_progress_max", 0.5)),
             min_speed_ratio=float(lc.get("min_speed_ratio", 0.5)),
+            free_flow_speed_source=str(lc.get("free_flow_speed_source", "free_flow_profile") or "free_flow_profile"),
             lateral_accel_budget_g=float(traj.get("lateral_accel_budget_g", 0.10) or 0.10),
             tracking_overhead_ratio=max(0.0, float(lc.get("tracking_overhead_ratio", 0.0) or 0.0)),
             abort_path_sizing=str(lc.get("abort_path_sizing", "two_phase") or "two_phase"),
@@ -194,7 +199,7 @@ class LaneChangeObservation:
     t: float                              # Unity time (s)
     station_m: float                      # distance travelled (m), monotonic — the path's parameter
     speed_mps: float
-    free_flow_speed_mps: float            # the PLANNER's target (governor_target_speed_mps)
+    free_flow_speed_mps: float            # the speed held here with no lead (`free_flow_speed`): sizes the path, gates the commit, MOBIL's v0
     lane_count: int
     lane_width_m: float
     physical_lane: int                    # the lane the car is IN (nearest centre)
@@ -220,6 +225,15 @@ class MobilTerms:
     @property
     def safety_margin_mps2(self) -> float:
         return float(min(self.a_new_follower_after, self.a_ego_after))   # + b_safe is added by the caller for the recorded margin
+
+
+def free_flow_speed(cfg: LaneChangeConfig, governor_reference_mps: Optional[float], free_flow_target_mps: Optional[float]) -> Optional[float]:
+    """The planner's v0 from the two readings the speed chain offers (T-LC-DESIGN-SPEED-RAMPING, 2026-11-26). `free_flow_target_mps` is
+    `control.speed_governor.free_flow_target_speed` — None where no profile owns the speed, and the governor's reference then stands in.
+    The one selection rule for the orchestrator and the harness."""
+    if str(cfg.free_flow_speed_source) == "free_flow_profile" and free_flow_target_mps is not None:
+        return float(free_flow_target_mps)
+    return governor_reference_mps
 
 
 def _idm(p: ACCParams, v: float, v0: float, leader: Optional[Neighbour]) -> float:

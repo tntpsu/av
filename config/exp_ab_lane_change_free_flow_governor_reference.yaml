@@ -1,0 +1,6 @@
+# Kill-switch overlay — the legacy free-flow speed of the lane-change planner (T-LC-DESIGN-SPEED-RAMPING, 2026-11-26): v0 is the speed
+# governor's output, which behind a lead reads the velocity profile rebuilt around that lead and ramps up from the planner's launch floor —
+# the commit guard passes at launch speed and the path is sized for a speed the car is about to leave (corridor stop-and-go probe, 11-25 21:36).
+behavior:
+  lane_change:
+    free_flow_speed_source: governor_reference

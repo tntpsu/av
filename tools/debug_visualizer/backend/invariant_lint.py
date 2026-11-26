@@ -144,6 +144,7 @@ ARM_KEY_SINCE_UTC = {
     "behavior.lane_change.abort_lateral_accel_budget_mps2": "2026-11-14T23:32:39Z",   # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): the evasive ARREST budget (1.5 = the scored comfort limit; 0 = comfort-budget arrest)
     "behavior.lane_change.abort_decision": "2026-11-14T23:32:39Z",                 # 2026-11-14: reachable_set (body clearance ≥ 0 AND progress ceiling) | progress (legacy)
     "behavior.lane_change.abort_tracking_margin_m": "2026-11-14T23:52:38Z",        # 2026-11-14: identified car overshoot beyond the planned arrest turnaround (0.15)
+    "behavior.lane_change.free_flow_speed_source": "2026-11-26T19:24:13Z",         # 2026-11-26 (T-LC-DESIGN-SPEED-RAMPING): free_flow_profile = v0 is the lead-free target under the BASE profile; governor_reference = the governor's output (legacy)
     "trajectory.perception_confidence_speed_scaling": "2026-11-15T23:40:00Z",      # 2026-11-15: the perception-confidence speed derate (reference_aware | always)
     "control.regime.stanley_tight_curve_routing": "2026-10-16T08:30:10Z",
     "control.regime.transition_blend_partner": "2026-11-11T22:46:21Z",
@@ -2341,7 +2342,7 @@ def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
     if r["status"] == "absent":
         return _finding(fid, title, "SKIP", "no Phase 3 decision fields (recording before 2026-11-12)", fields=fields, motivated_by=ref)
     val = {k: v for k, v in r.items() if k != "events"}
-    thr = f"incentive > {r.get('threshold_mps2', 0.3):.2f} m/s², margin ≥ 0, permitted, duration ≤ {r.get('max_duration_s', 6.0):.1f} s, regime 1 before the commit; car accel p95 ≤ a_rem and ρ_measured ≤ ρ_planner + 0.10"
+    thr = f"incentive > {r.get('threshold_mps2', 0.3):.2f} m/s², margin ≥ 0, permitted, duration ≤ {r.get('max_duration_s', 6.0):.1f} s, regime 1 before the commit; car accel p95 ≤ a_rem and ρ_measured ≤ ρ_planner + 0.10; car max speed ≤ 1.05 × the path's design speed (length ÷ duration)"
     # 2026-11-13 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY): the budget rule — the planner reserves ρ for the tracking loop; the car must stay inside a_rem
     try:
         try:
@@ -2357,8 +2358,22 @@ def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
         return _finding(fid, title, "WARN", f"lane change at t {worst['t0_s']} s: car accel p95 {worst['car_p95']:.2f} vs the path's {worst['path_p95']:.2f} → ρ_measured "
                         f"{(worst['rho_measured'] if worst['rho_measured'] is not None else float('nan')):+.2f} against the planner's ρ {worst['rho_planner']:.2f} (a_rem {worst['a_rem']:.2f}) — "
                         + ("the CAR EXCEEDED the budget the path was sized for: the reserve failed" if worst["car_over_budget"] else "under-reserved by more than the identification scatter")
-                        + "; re-identify behavior.lane_change.tracking_overhead_ratio on ≥ 5 runs per cadence regime (T-LANE-CHANGE-OVERHEAD-REIDENTIFY)",
+                        # 2026-11-26 (T-LC-DESIGN-SPEED-RAMPING): a_rem assumes the path is driven at its design speed — name the sizing input when it was not
+                        + (f"; the car drove the path at {worst['speed_over_design']:.2f} × its design speed ({worst['v_max_mps']:.1f} vs {worst['design_speed_mps']:.1f} m/s), so the PATH "
+                           "asked for more than it was sized for — read the free-flow speed at the commit (behavior.lane_change.free_flow_speed_source), do NOT re-identify ρ on this run"
+                           if worst.get("outran_design_speed") else
+                           "; re-identify behavior.lane_change.tracking_overhead_ratio on ≥ 5 runs per cadence regime (T-LANE-CHANGE-OVERHEAD-REIDENTIFY)"),
                         value=val, threshold=thr, fields=fields + ["vehicle/road_frame_lateral_offset", "control/lane_reference_cross_track_m", "control/lane_change_duration_s"], motivated_by=ref)
+    # 2026-11-26 (T-LC-DESIGN-SPEED-RAMPING): inside the budget this time, but on a path sized for a speed the car exceeded — the 11-25 21:36 corridor
+    # probe committed at 4.0 m/s on a path sized for 6.8 and drove it at 9.2. Pool replay 11-26: 173 of 175 changes read ≤ 1.002, the two others are 11-12.
+    _outran = [c for c in _to.get("changes", []) if c.get("outran_design_speed")]
+    if _outran:
+        worst = max(_outran, key=lambda c: c["speed_over_design"])
+        return _finding(fid, title, "WARN", f"lane change at t {worst['t0_s']} s: driven at {worst['speed_over_design']:.2f} × the path's design speed ({worst['v_max_mps']:.1f} vs "
+                        f"{worst['design_speed_mps']:.1f} m/s; {worst['length_m']:.1f} m in {worst['duration_s']:.2f} s) — a path in distance asks for accel ∝ v²: path p95 "
+                        f"{worst['path_p95']:.2f} against the {worst['a_rem'] / (1.0 + worst['rho_planner']):.2f} it was sized for. The free-flow speed at the commit was below what "
+                        "the car reached (behavior.lane_change.free_flow_speed_source) — a sizing input, not ρ and not a controller item",
+                        value=val, threshold=thr, fields=fields + ["vehicle/speed", "control/lane_change_length_m", "control/lane_change_duration_s"], motivated_by=ref)
     if r["status"] == "ok":
         _rho_txt = (f"; measured overhead ρ {_to['max_rho_measured']:+.2f} vs planner {_to['rho_planner']:.2f}, car p95 {_to['max_car_p95']:.2f} ≤ budget" if _to.get("changes") else "")
         return _finding(fid, title, "PASS", f"behaviour {'ON' if r['enabled'] else 'OFF'}: {r['n_commits']} commit(s), {r['n_aborts']} abort(s), no violation" + _rho_txt,

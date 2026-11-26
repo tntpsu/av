@@ -32,10 +32,10 @@ import numpy as np
 from av_stack.config import load_config
 from av_stack.lane_change_reference import G_MPS2, LaneChangePath, apply_to_reference, duration_from_budget, length_from_budget
 from av_stack.lane_model import lane_center_offset
-from behavior.lane_change import LaneChangeConfig, LaneChangeObservation, LaneChangePlanner, LaneTraffic
+from behavior.lane_change import LaneChangeConfig, LaneChangeObservation, LaneChangePlanner, LaneTraffic, free_flow_speed
 from control.pid_controller import VehicleController
 from control.radar_sensor import ForwardRadarSensor
-from control.speed_governor import build_speed_governor
+from control.speed_governor import build_speed_governor, free_flow_target_speed
 from tests.acc_closedloop_harness import (_ACC_OWNER_INACTIVE_STATES, ACC_DT_PRODUCTION_S, COLLISION_OVERRIDE_RANGE_M,
                                           RADAR_RANGE_OFFSET_MEASURED_M, PointMassPlant, build_acc_controller,
                                           build_longitudinal_controller)
@@ -288,8 +288,10 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
     speed, the ACC's free-flow target and the governor-owned speed reference on every frame. `production` = the orchestrator's chain: the real
     SpeedGovernor (its jerk-limited planner ramp) reading a straight-road VelocityProfiler profile that is REBUILT AROUND THE LEAD on every
     ACC-active frame, exactly as `_pf_apply_acc_override` does it (constraint station = odometer + filtered gap, constraint speed = the
-    orchestrator's own line, looked up one frame later). The governor's target is then the planner-owned reference, the ACC's free-flow target
-    and — the legacy contract — the lane-change planner's free-flow speed. Not modelled: the stale-perception speed hold (no perception here)."""
+    orchestrator's own line, looked up one frame later). The governor's target is then the planner-owned reference and the ACC's free-flow
+    target; the lane-change planner's free-flow speed is `behavior.lane_change.free_flow_speed` of it and the lead-free target under the BASE
+    profile (`free_flow_speed_source`: `governor_reference` = the legacy contract, the governor's target itself). Not modelled: the
+    stale-perception speed hold (no perception here)."""
     cfg = cfg or _harness_cfg(behavior_overrides={"enabled": planner_enabled, **(behavior_overrides or {})})
     acc_cfg = cfg.get("acc", {}); lon_cfg = cfg.get("control", {}).get("longitudinal", {})
     v0_free = float(cfg["trajectory"].get("target_speed", 15.0))
@@ -356,7 +358,8 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
             gov_target = float(governor.compute_target_speed(track_speed_limit=v0_free, curvature=0.0, preview_curvature=None,
                                                              perception_horizon_m=float(cfg["trajectory"].get("lookahead_distance", 20.0)),
                                                              current_speed=v, timestamp=t, profile_speed=profile_speed, profile_shadow_mode=False).target_speed)
-        v0_planner = gov_target
+        v0_planner = free_flow_speed(planner.cfg, gov_target,
+                                     free_flow_target_speed(cfg["trajectory"], v0_free, float(profiler.lookup_speed(base_profile, u))) if chain else None)
         # ── behaviour ────────────────────────────────────────────────────────────────────────────────────────────
         decision = None
         if scripted_change is not None and not scripted_done and t >= scripted_change[0]:

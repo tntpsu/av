@@ -217,7 +217,7 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
                                         "speed_loop_mode": "closed_pi"}}}
     cfg["experiment"] = {"steering_injection": {"enabled": False, "amplitude": 0.10}}   # the 2026-11-09+ recorder records the arm OFF
     cfg["perception"] = {"lookahead_row_source": "unity_reported", "vehicle_ride_height_m": 0.797}
-    cfg["behavior"] = {"lane_change": {"enabled": False, "politeness": 0.3, "traffic_source": "gt_lane_table", "keep_right_bias_mps2": 0.5, "target_lane_command_writers": "all", "abort_path_sizing": "two_phase", "abort_lateral_accel_budget_mps2": 1.5, "abort_decision": "reachable_set", "abort_tracking_margin_m": 0.15}}   # the 2026-11-12+ recorder records the behaviour arm (+ the Phase-4 keys)
+    cfg["behavior"] = {"lane_change": {"enabled": False, "politeness": 0.3, "traffic_source": "gt_lane_table", "keep_right_bias_mps2": 0.5, "target_lane_command_writers": "all", "abort_path_sizing": "two_phase", "abort_lateral_accel_budget_mps2": 1.5, "abort_decision": "reachable_set", "abort_tracking_margin_m": 0.15, "free_flow_speed_source": "free_flow_profile"}}   # the 2026-11-12+ recorder records the behaviour arm (+ the Phase-4 keys)
     if drop_arm_key:
         del cfg["control"]["regime"]["stanley_tight_curve_routing"]
     if injection == "arm":                                           # a 2026-11-09+ injection recording: the arm is in the snapshot

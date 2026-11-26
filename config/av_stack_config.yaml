@@ -1581,6 +1581,12 @@ behavior:
                                     # 10 L3 aborts of 10, excess 0.097–0.149, L3b 10/10 PASS, 0 collisions, both regimes. The abort is taken iff the planned clearance minus this ≥ 0 (the
                                     # CAR's reachable set). Re-identify after any lateral-loop change or budget step. Kill 0.15: config/exp_ab_lane_change_abort_margin_0_15_acc_highway.yaml.
     min_speed_ratio: 0.5            # commit only at v ≥ 0.5·v0: below it the IDM's free term is saturated (a_free ≈ a_max) and the incentive is a launch transient (Unity 11-12: a 0.34 commit at 4.5 m/s)
+    free_flow_speed_source: free_flow_profile   # T-LC-DESIGN-SPEED-RAMPING (2026-11-26): v0 — the path's design speed, the commit guard above and MOBIL's desired speed — is the speed the
+                                    # unified profile settles at HERE with no lead: the target under the BASE velocity profile and the posted limit. The legacy reading
+                                    # (`governor_reference`, kill-switch config/exp_ab_lane_change_free_flow_governor_reference.yaml) was the speed governor's output, which behind
+                                    # a lead reads a profile rebuilt around the lead and ramps from the launch floor: a corridor stop-and-go probe (11-25 21:36) committed at
+                                    # 4.0 m/s on a 35 m path sized for 6.8 m/s and drove it out at 9.2 (car lateral accel p95 1.39 vs 1.18). Consequence of the rule as written:
+                                    # a lead that keeps the car under 0.5 × the free-flow speed is not passed.
     # T-LANE-CHANGE-TRACKING-OVERHEAD-RESERVE (2026-11-13): the budget is the CAR's lateral-acceleration allowance, but the planner sized the
     # path to use ALL of it and the tracking controller added its own share on top — on the seven 11-13 gate runs the path read 0.93–0.94 m/s²
     # p95 and the car 1.30–1.48 (overhead +0.37…+0.55, ratio 0.40–0.59): the car ran at 1.4× its budget on every change and straddled the 1.5

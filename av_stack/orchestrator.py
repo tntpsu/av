@@ -27,7 +27,7 @@ from trajectory.utils import (
 from control.pid_controller import VehicleController
 from control.acc_controller import ACCController, ACCParams
 from control.radar_sensor import ForwardRadarSensor
-from control.speed_governor import build_speed_governor, SpeedGovernorOutput
+from control.speed_governor import build_speed_governor, free_flow_target_speed, SpeedGovernorOutput
 from trajectory.velocity_profiler import VelocityProfiler, VelocityProfilerConfig, VelocityProfile, posted_limits_from_track_config
 from trajectory.lookahead_profiler import LookaheadProfiler, LookaheadProfilerConfig, LookaheadProfile
 from control.regime_selector import ControlRegime
@@ -7936,6 +7936,21 @@ class AVStack:
                 posted_limit_backstop_bound = True
             target_speed_final = min(float(target_speed_final), float(speed_limit))
             adjusted_target_speed = min(float(adjusted_target_speed), float(speed_limit))
+        # T-LC-DESIGN-SPEED-RAMPING (2026-11-26): what this chain settles at HERE with no lead — the UN-held target under the BASE profile
+        # and the posted limit. `adjusted_target_speed` is none of that behind a lead (lead-rebuilt profile, planner ramp) or under the
+        # stale-perception hold; the lane-change planner's free-flow speed reads this key (`behavior.lane_change.free_flow_speed_source`).
+        base_profile_speed = None
+        if (
+            self._velocity_profiler_enabled
+            and not self._velocity_profiler_shadow_mode
+            and self._velocity_profiler is not None
+            and self._velocity_profile_base is not None
+        ):
+            base_profile_speed = self._velocity_profiler.lookup_speed(self._velocity_profile_base, self._track_odometer_m)
+        free_flow_target = free_flow_target_speed(
+            self.trajectory_config, self.original_target_speed, base_profile_speed,
+            speed_limit if self._posted_limit_ceiling and isinstance(speed_limit, (int, float)) else None,
+        )
         _active_lim = gov_output.active_limiter if gov_output.active_limiter not in (None, '', 'none') else None
         if posted_limit_backstop_bound:
             speed_owner_binding = 'posted_limit_backstop'
@@ -8019,6 +8034,7 @@ class AVStack:
             'adjusted_target_speed': adjusted_target_speed,
             'target_speed_final': target_speed_final,
             'governor_target_speed_mps': adjusted_target_speed,
+            'free_flow_target_speed_mps': free_flow_target,
             'planned_accel': planned_accel,
             'curve_speed_limit': curve_speed_limit,
             'stale_speed_hold_active': stale_speed_hold_active,
@@ -8898,7 +8914,8 @@ class AVStack:
         """The behaviour layer's per-frame step (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12): MOBIL on the production IDM decides the
         TARGET lane and owns the reference path (`_lane_change_path`) that `_lane_reference_cross_track`, both heading helpers and the
         curvature feeds read. Inputs: the LaneModel from this frame's GT state (physical lane, lane count / width, the road's
-        `lane_change_permitted`), the ONE radar candidate as per-lane traffic, the planner's free-flow target (never the ACC output), the
+        `lane_change_permitted`), the ONE radar candidate as per-lane traffic, the free-flow speed (the lead-free settled target — never
+        the ACC output, and not the governor's lead-limited reference: `behavior.lane_change.free_flow_speed`), the
         signed map horizon (budget feasibility) and the previous frame's regime (commit only from the LMPC). Off → nothing is set."""
         planner = getattr(self, '_lane_change_planner', None)
         if planner is None:
@@ -8909,7 +8926,7 @@ class AVStack:
             self._lane_change_decision = None
             return
         from av_stack.lane_model import LaneModel
-        from behavior.lane_change import LaneChangeObservation, LaneTraffic
+        from behavior.lane_change import LaneChangeObservation, LaneTraffic, free_flow_speed
         model = LaneModel.from_vehicle_state(vehicle_state_dict, target_lane_index=getattr(self, '_lane_target_index', None))
         t_now = _lane_change_vsd_time(vehicle_state_dict)
         if model is None or t_now is None:
@@ -8923,7 +8940,8 @@ class AVStack:
         else:
             self._lane_change_u = float(_u) + max(0.0, speed) * (t_now - _tu)
         self._lane_change_u_time = t_now
-        v0 = gov.get('governor_target_speed_mps', gov.get('adjusted_target_speed'))
+        v0 = free_flow_speed(planner.cfg, gov.get('governor_target_speed_mps', gov.get('adjusted_target_speed')),
+                             gov.get('free_flow_target_speed_mps'))
         try:
             v0 = float(v0)
         except (TypeError, ValueError):

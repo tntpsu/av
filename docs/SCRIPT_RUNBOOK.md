@@ -701,6 +701,16 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   analyze §29 prints a "measured overhead" line per change; lint `lane_change_decision_contract` WARNs when the car's p95 exceeds a_rem (the reserve failed) or
   ρ_measured > ρ_planner + 0.10 (under-reserved); PhilViz issue `lane_change_budget_exceeded` / `lane_change_reserve_under_identified`, triage pattern
   `lane_change_reserve_under_identified`, layer-health flag `lane_change_over_budget`. The window definition moves ρ by ±0.1 — quote it with the number.
+- **Design speed of a change (2026-11-26, T-LC-DESIGN-SPEED-RAMPING):** `tracking_overhead(f)` also returns per change `length_m`, `design_speed_mps`
+  (length ÷ duration — the speed the planner sized the path for), `v_max_mps`, `speed_over_design` and `outran_design_speed` (ratio > 1 + `DESIGN_SPEED_OVERRUN_TOL`
+  0.05). a_rem assumes the path is driven AT its design speed; a path in distance asks for accel ∝ v², so a car that outruns it is over the budget by construction and
+  ρ is not the cause. `python3 -m tools.lane_change_analysis <rec>` prints "path L m in T s → design speed …; car max … = r × design" under each "measured overhead"
+  line. Lint `lane_change_decision_contract`: on an over-budget / under-reserved change that was outrun, the remedy names `behavior.lane_change.free_flow_speed_source`
+  instead of "re-identify ρ"; an outrun change INSIDE the budget is its own WARN. Pool replay 11-26: 175 changes on 75 recordings, median 1.000, 173 ≤ 1.002, the two
+  above 1.05 both from the evening of 11-12; the 11-25 21:36 corridor probe reads 1.35. Status values and the PhilViz consumers are unchanged.
+  The planner's free-flow speed: `control/speed_governor.free_flow_target_speed` (target ∧ BASE profile at the car ∧ posted limit — no lead, no ramp, no stale hold),
+  selected by `behavior.lane_change.free_flow_speed` in the orchestrator and in `tests/lane_change_harness.py` alike; kill `config/exp_ab_lane_change_free_flow_governor_reference.yaml`.
+  `check_config_regression.py` lists `free_flow_speed_source` as scoring-critical (category `lane_change`).
 - **Lint check added 2026-11-13 evening (T-MAP-ODOMETER-LEADS-GT; 28 checks): `map_odometer_vs_gt`** — at every κ step of the camera writer's map κ
   (`control/curvature_map_abs`, on the odometer's station) the odometer's station where the recorded GT κ crosses the step's half level minus the map step's
   station (+ = the odometer runs AHEAD of the truth). The legacy integrator summed the CAR's path length while the map's stations are the centreline's:

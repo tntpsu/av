@@ -20,6 +20,7 @@ from control.speed_governor import (
     SpeedGovernorOutput,
     active_limiter_code,
     build_speed_governor,
+    free_flow_target_speed,
     G,
 )
 from trajectory.speed_planner import SpeedPlannerConfig
@@ -865,3 +866,36 @@ class TestUnifiedProfileOwnerMode:
             ov = yaml.safe_load(root.joinpath("config", kill).read_text())
             assert ov["trajectory"]["lateral_accel_budget_g"] == 0.10 and ov["behavior"]["lane_change"]["abort_tracking_margin_m"] == 0.15
         assert tr["lateral_accel_budget_enabled"] is True
+
+
+class TestFreeFlowTargetSpeed:
+    """T-LC-DESIGN-SPEED-RAMPING (2026-11-26): the speed the unified profile settles at here with no lead — what the lane-change planner sizes
+    a path for. The governor's own output is not it behind a lead (lead-rebuilt profile, planner ramp) or under the stale-perception hold."""
+
+    UNIFIED = {"speed_owner_mode": "unified_profile"}
+
+    def test_it_is_the_target_under_the_base_profile_and_the_posted_limit(self):
+        assert free_flow_target_speed(self.UNIFIED, 12.0, 12.0) == 12.0
+        assert free_flow_target_speed(self.UNIFIED, 12.0, 8.4) == 8.4              # a curve ahead in the BASE profile
+        assert free_flow_target_speed(self.UNIFIED, 12.0, 15.0) == 12.0
+        assert free_flow_target_speed(self.UNIFIED, 12.0, 12.0, posted_limit_mps=10.0) == 10.0
+        assert free_flow_target_speed(self.UNIFIED, 12.0, 12.0, posted_limit_mps=0.0) == 12.0    # Unity reports 0 when it has no limit
+        assert free_flow_target_speed(self.UNIFIED, 12.0, 12.0, posted_limit_mps=None) == 12.0
+
+    def test_it_is_none_where_no_profile_owns_the_speed(self):
+        assert free_flow_target_speed({"speed_owner_mode": "legacy_chain"}, 12.0, 12.0) is None
+        assert free_flow_target_speed({}, 12.0, 12.0) is None and free_flow_target_speed(None, 12.0, 12.0) is None
+        assert free_flow_target_speed(self.UNIFIED, 12.0, None) is None             # no base profile (shadow mode, profiler off, track without one)
+
+    def test_it_rejects_a_value_that_is_not_a_speed(self):
+        assert free_flow_target_speed(self.UNIFIED, 12.0, float("nan")) is None    # min(12.0, nan) is 12.0 in Python — the inputs are tested
+        assert free_flow_target_speed(self.UNIFIED, float("nan"), 12.0) is None
+        assert free_flow_target_speed(self.UNIFIED, 12.0, 12.0, posted_limit_mps=float("nan")) == 12.0   # as the backstop: not > 0 = no limit
+        assert free_flow_target_speed(self.UNIFIED, 12.0, 0.0) is None
+        assert free_flow_target_speed(self.UNIFIED, "fast", 12.0) is None
+
+    def test_the_production_yaml_selects_it(self):
+        import yaml
+        from pathlib import Path
+        tr = yaml.safe_load(Path(__file__).resolve().parents[1].joinpath("config", "av_stack_config.yaml").read_text())["trajectory"]
+        assert free_flow_target_speed(tr, float(tr["target_speed"]), float(tr["target_speed"])) == float(tr["target_speed"])

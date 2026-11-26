@@ -17,7 +17,7 @@ import yaml
 
 from av_stack.lane_change_reference import G_MPS2, duration_from_budget
 from behavior.lane_change import (LaneChangeConfig, LaneChangeObservation, LaneChangePlanner, LaneTraffic, Neighbour, change_duration_s,
-                                  mobil_terms)
+                                  free_flow_speed, mobil_terms)
 from control.acc_controller import ACCParams, idm_acceleration
 import tests.lane_change_harness as H
 
@@ -697,11 +697,15 @@ def _first_change(tr, cfg):
 
 class TestFreeFlowSpeedBehindALead:
     """The planner's free-flow speed v0 does three jobs: it sizes the path (length = v0 × the budget duration), it gates the commit (no change
-    below `min_speed_ratio` · v0) and it is MOBIL's desired speed. The orchestrator handed it the speed governor's output, which behind a lead
-    is neither free-flow nor settled — the governor reads a velocity profile REBUILT AROUND THE LEAD and ramps up from its launch floor.
-    Corridor stop-and-go probe, 2026-11-25 21:36 (standing start 15.6 m behind a `stop_go` lead, left lane free, cruise 12 m/s): Unity committed
-    at 4.0 m/s on a 35 m path sized for 6.8 m/s and drove it out at 9.2 m/s — car lateral accel p95 1.39 against a 1.18 budget. The harness
-    reproduces the decision (3.8 m/s, 36 m, 7.0 m/s) and under-reads the consequence: its car gains speed at about half Unity's rate."""
+    below `min_speed_ratio` · v0) and it is MOBIL's desired speed. Until 2026-11-26 the orchestrator handed it the speed governor's output, which
+    behind a lead is neither free-flow nor settled — the governor reads a velocity profile REBUILT AROUND THE LEAD and ramps up from its launch
+    floor. Corridor stop-and-go probe, 2026-11-25 21:36 (standing start 15.6 m behind a `stop_go` lead, left lane free, cruise 12 m/s): Unity
+    committed at 4.0 m/s on a 35 m path sized for 6.8 m/s and drove it out at 9.2 m/s — car lateral accel p95 1.39 against a 1.18 budget. The
+    harness reproduces the decision (3.8 m/s, 36 m, 7.0 m/s) and under-reads the consequence: its car gains speed at about half Unity's rate.
+    Fixed behind `behavior.lane_change.free_flow_speed_source`: v0 is the lead-free target under the BASE profile (`free_flow_profile`); the
+    `legacy` fixture below runs the kill-switch position (`governor_reference`) so the diagnosis stays on record."""
+
+    LEGACY = {"free_flow_speed_source": "governor_reference"}
 
     @pytest.fixture(scope="class")
     def cfg(self):
@@ -711,30 +715,114 @@ class TestFreeFlowSpeedBehindALead:
     def launch(self):
         return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS)
 
-    def test_the_governor_reference_is_lead_limited_and_ramping_while_the_acc_follows(self, launch, cfg):
-        gov = launch.col("gov_target").astype(float); prof = launch.col("profile_speed").astype(float)
-        i0 = launch.commits()[0]
+    @pytest.fixture(scope="class")
+    def legacy(self):
+        return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS, behavior_overrides=self.LEGACY)
+
+    # ── the mechanism, on the kill-switch position ─────────────────────────────────────────────────────────────────────────────────────
+    def test_the_governor_reference_is_lead_limited_and_ramping_while_the_acc_follows(self, legacy, cfg):
+        gov = legacy.col("gov_target").astype(float); prof = legacy.col("profile_speed").astype(float)
+        i0 = legacy.commits()[0]
         assert gov[0] == pytest.approx(float(cfg["trajectory"]["speed_planner"]["launch_speed_floor"]))   # the planner's ramp starts at its launch floor
-        assert (launch.col("owner").astype(str)[:i0] == "acc").all()               # the ACC owns the target on every frame up to the commit
+        assert (legacy.col("owner").astype(str)[:i0] == "acc").all()               # the ACC owns the target on every frame up to the commit
         assert prof[0] == pytest.approx(CRUISE_MPS)                                # the base profile on a straight road: cruise
         assert np.nanmax(prof[1:i0]) < CRUISE_MPS - 3.0                            # … rebuilt around the lead from the first ACC frame on
         assert gov[:i0].max() < CRUISE_MPS - 3.0                                   # so the governor's reference never nears cruise before the commit
-        np.testing.assert_array_equal(launch.col("free_flow").astype(float), gov)  # and that reference IS what the lane-change planner is handed
+        np.testing.assert_array_equal(legacy.col("free_flow").astype(float), gov)  # and that reference IS what the legacy planner is handed
 
-    def test_the_governor_reference_commits_at_launch_speed_on_a_path_the_car_outruns(self, launch, cfg):
-        c = _first_change(launch, cfg)
-        assert c is not None and not launch.aborts()
+    def test_the_governor_reference_commits_at_launch_speed_on_a_path_the_car_outruns(self, legacy, cfg):
+        c = _first_change(legacy, cfg)
+        assert c is not None and not legacy.aborts()
         assert c["v_commit"] < 0.5 * CRUISE_MPS                                    # 3.8 m/s: the guard is v ≥ min_speed_ratio · v0, and v0 read 7.0
         assert c["free_flow"] < 0.65 * CRUISE_MPS
         assert c["design_speed"] == pytest.approx(c["free_flow"], rel=0.01)        # the path is sized for the reference it was handed: 36 m, not 62
         assert c["v_max"] > 1.15 * c["design_speed"]                               # driven out at 8.7 m/s, 1.24 × the design speed (Unity 9.16 / 6.81)
         assert c["a_path"] > c["a_path_budget"]                                    # so the PATH asks for more than its share of the budget (0.84 vs 0.785)
 
-    @pytest.mark.xfail(strict=True, reason="T-LC-DESIGN-SPEED-RAMPING: the planner's free-flow speed is the governor's lead-limited, ramping reference")
+    # ── the fix, on the production position ────────────────────────────────────────────────────────────────────────────────────────────
     def test_a_change_behind_a_lead_is_sized_for_the_free_flow_speed(self, launch, cfg):
         c = _first_change(launch, cfg)
         assert c is not None, "the lead is still passed"
-        assert c["v_commit"] >= float(cfg["behavior"]["lane_change"]["min_speed_ratio"]) * CRUISE_MPS
-        assert c["design_speed"] == pytest.approx(CRUISE_MPS, rel=0.01)
+        assert c["v_commit"] >= float(cfg["behavior"]["lane_change"]["min_speed_ratio"]) * CRUISE_MPS   # 6.5 m/s at 11.2 s (legacy: 3.8 at 6.3 s)
+        assert c["design_speed"] == pytest.approx(CRUISE_MPS, rel=0.01)            # 62 m
         assert c["v_max"] <= 1.02 * c["design_speed"]                              # a path in distance is only as gentle as the speed it is driven at
-        assert c["a_path"] <= c["a_path_budget"]
+        assert c["a_path"] <= c["a_path_budget"]                                   # 0.39 against 0.785
+
+    def test_the_free_flow_speed_is_the_base_profile_on_every_frame(self, launch):
+        np.testing.assert_allclose(launch.col("free_flow").astype(float), CRUISE_MPS)   # no ramp, no lead, from frame 0
+        i0 = launch.commits()[0]
+        assert launch.col("gov_target").astype(float)[:i0].max() < CRUISE_MPS - 1.0     # while the governor's own reference is still lead-limited
+
+    def test_the_speed_chain_itself_is_untouched(self, launch, legacy):
+        """The switch moves the lane-change planner's INPUT only: until the legacy arm commits, both arms drive the same car on the same
+        governor reference and the same lead-rebuilt profile (the ACC's free-flow target and the speed loop read the governor, as before)."""
+        i0 = legacy.commits()[0]
+        for k in ("gov_target", "profile_speed", "speed"):
+            np.testing.assert_array_equal(launch.col(k).astype(float)[:i0], legacy.col(k).astype(float)[:i0])
+
+    def test_the_fixed_change_is_a_scored_success(self, launch, tmp_path):
+        s, sc = H.score(launch, tmp_path / "launch_fixed.h5")
+        assert (s["n_changes"], s["n_success"], s["n_failed"], s["n_aborted"]) == (1, 1, 0, 0)
+        assert s["lateral_accel_p95_mps2"] < 0.12 * G_MPS2 and sc["score"] == pytest.approx(100.0)
+
+    def test_the_lint_names_the_sizing_input_on_the_legacy_run_and_passes_the_fixed_one(self, launch, legacy, tmp_path):
+        """`tracking_overhead` judges the car against a_rem, which assumes the path is driven at its design speed (length ÷ duration). The legacy
+        harness run is INSIDE that budget (its car gains speed at half Unity's rate) and still drove the path at 1.24 × its design speed: the lint
+        says so and names the free-flow speed, not ρ. Pool replay 2026-11-26: every change since 11-13 reads ≤ 1.002."""
+        import h5py
+        from tools.lane_change_analysis import tracking_overhead
+        from tools.debug_visualizer.backend import invariant_lint as il
+        out = {}
+        for name, tr in (("fixed", launch), ("legacy", legacy)):
+            p = tmp_path / f"{name}.h5"; H.score(tr, p)
+            with h5py.File(p, "r") as f:
+                out[name] = (tracking_overhead(f)["changes"][0], il.check_lane_change_decision_contract(f))
+        c, lint = out["legacy"]
+        assert c["outran_design_speed"] and not c["car_over_budget"] and c["speed_over_design"] > 1.15
+        assert c["design_speed_mps"] == pytest.approx(7.0, abs=0.05) and c["length_m"] == pytest.approx(36.0, abs=0.1)
+        assert lint["severity"] == "WARN" and "design speed" in lint["detail"] and "free_flow_speed_source" in lint["detail"]
+        c, lint = out["fixed"]
+        assert not c["outran_design_speed"] and c["speed_over_design"] < 1.0 and c["design_speed_mps"] == pytest.approx(CRUISE_MPS, abs=0.05)
+        assert lint["severity"] == "PASS"
+
+    def test_a_lead_that_holds_the_car_under_half_the_free_flow_speed_is_not_passed(self):
+        """The consequence of `min_speed_ratio` read against the true free-flow speed: behind a stop-and-go lead that peaks at 6 m/s the car
+        never reaches 0.5 × 12 m/s, and the planner waits (the legacy arm passes it at 3.4 m/s, on a path sized for 6.6 m/s). A low-speed
+        pass in a jam is a different manoeuvre sizing — not built (T-LC-DESIGN-SPEED-RAMPING, open decision)."""
+        tr = H.run_corridor_launch_behind_stop_go_lead(top_speed=6.0, cruise_mps=CRUISE_MPS, duration_s=60.0)
+        assert not tr.commits() and tr.col("speed").astype(float).max() < 0.5 * CRUISE_MPS
+        assert set(tr.col("reason").astype(str)) == {"below_min_speed"}
+        assert H.run_corridor_launch_behind_stop_go_lead(top_speed=6.0, cruise_mps=CRUISE_MPS, duration_s=60.0, behavior_overrides=self.LEGACY).commits()
+
+
+class TestFreeFlowSpeedSource:
+    def test_selection_rule(self):
+        new, old = _cfg(), _cfg(free_flow_speed_source="governor_reference")
+        assert new.free_flow_speed_source == "free_flow_profile"                    # the dataclass default is the fixed position
+        assert free_flow_speed(new, 6.9, 12.0) == 12.0 and free_flow_speed(old, 6.9, 12.0) == 6.9
+        assert free_flow_speed(new, 6.9, None) == 6.9                               # no profile owns the speed: the governor's reference stands in
+        assert free_flow_speed(new, None, None) is None and free_flow_speed(old, None, 12.0) is None
+
+    def test_from_config_reads_the_switch(self):
+        base = {"behavior": {"lane_change": {"enabled": True}}}
+        assert LaneChangeConfig.from_config(base).free_flow_speed_source == "free_flow_profile"
+        base["behavior"]["lane_change"]["free_flow_speed_source"] = "governor_reference"
+        assert LaneChangeConfig.from_config(base).free_flow_speed_source == "governor_reference"
+
+    def test_production_config_and_its_kill_switch(self):
+        import yaml
+        cfg = yaml.safe_load((REPO / "config" / "av_stack_config.yaml").read_text())
+        assert cfg["behavior"]["lane_change"]["free_flow_speed_source"] == "free_flow_profile"
+        kill = yaml.safe_load((REPO / "config" / "exp_ab_lane_change_free_flow_governor_reference.yaml").read_text())
+        assert kill == {"behavior": {"lane_change": {"free_flow_speed_source": "governor_reference"}}}
+
+    def test_the_orchestrator_emits_the_free_flow_target_and_the_planner_reads_it_through_the_one_rule(self):
+        """No offline test drives `_pf_run_speed_governor`; this pins the two wiring sites (the Unity confirmation reads the result:
+        `control/lane_change_length_m` ÷ `control/lane_change_duration_s` at a commit behind a lead = the cruise target)."""
+        import inspect
+        import av_stack.orchestrator as orch
+        src = inspect.getsource(orch)
+        assert "self._velocity_profiler.lookup_speed(self._velocity_profile_base, self._track_odometer_m)" in src   # the BASE profile, never the lead-rebuilt one
+        assert "'free_flow_target_speed_mps': free_flow_target," in src
+        assert ("v0 = free_flow_speed(planner.cfg, gov.get('governor_target_speed_mps', gov.get('adjusted_target_speed')),\n"
+                "                             gov.get('free_flow_target_speed_mps'))") in src

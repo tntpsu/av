@@ -729,6 +729,27 @@ def unified_lateral_accel_budget_g(trajectory_cfg: dict) -> Optional[float]:
     return g if g > 0.0 else None
 
 
+def free_flow_target_speed(trajectory_cfg: dict, cruise_mps: float, base_profile_speed_mps: Optional[float],
+                           posted_limit_mps: Optional[float] = None) -> Optional[float]:
+    """The speed the unified profile settles at HERE with no lead in front (T-LC-DESIGN-SPEED-RAMPING, 2026-11-26): the configured
+    target under the BASE velocity profile and the posted limit — no planner ramp, no lead-rebuilt profile, no stale-perception hold.
+    None when no profile owns the speed (`speed_owner_mode` ≠ unified_profile, or no base profile): the legacy chain's other limiters
+    have no closed form."""
+    if not isinstance(trajectory_cfg, dict) or str(trajectory_cfg.get("speed_owner_mode", "legacy_chain")) != "unified_profile":
+        return None
+    if base_profile_speed_mps is None:
+        return None
+    try:
+        limits = [float(cruise_mps), float(base_profile_speed_mps)]
+        if posted_limit_mps is not None and float(posted_limit_mps) > 0.0:
+            limits.append(float(posted_limit_mps))
+    except (TypeError, ValueError):
+        return None
+    if not all(math.isfinite(x) and x > 0.0 for x in limits):   # min() does not propagate NaN: test the inputs, not the result
+        return None
+    return min(limits)
+
+
 def build_speed_governor(trajectory_cfg: dict, speed_planner_cfg: dict) -> SpeedGovernor:
     """Build a SpeedGovernor from the config dictionaries."""
     gov_cfg_section = trajectory_cfg.get("speed_governor", {})
