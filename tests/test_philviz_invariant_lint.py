@@ -1451,6 +1451,46 @@ class TestMapOdometerPlanViewStation:
         with h5py.File(self._file(tmp_path, False), "r") as f:          # no grade recorded: the raw 3-D difference (≈ −g²/2 · s)
             assert il.map_odometer_offsets(f)["direct"]["median_m"] < -1.0
 
+    @staticmethod
+    def _moved_start_file(tmp_path, track_id: str, first_sample: int, n: int = 700):
+        """A car that starts `first_sample` metres into a real graded corridor: the GT station is the rebuilt path's 3-D distance, the odometer its
+        plan-view length (what `plan_view_station_m` seeds and `ds/(1 + κ·e)` integrates), the grade the path's own."""
+        from tools import gt_station_replay as gsr
+        r = gsr.replay_for_track(gsr.track_yaml_for(track_id))
+        step = np.diff(r.P, axis=0); flat = np.linalg.norm(step[:, [0, 2]], axis=1)
+        plan = np.concatenate([[0.0], np.cumsum(flat)]); grade = np.concatenate([[0.0], step[:, 1] / np.maximum(flat, 1e-9)])
+        i = np.arange(first_sample, first_sample + n)
+        p = tmp_path / f"{track_id}_{first_sample}.h5"
+        with h5py.File(p, "w") as f:
+            f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": track_id}})
+            f["vehicle/unity_time"] = np.arange(n) * 0.083
+            f["vehicle/speed"] = np.full(n, 12.0)
+            f["control/velocity_profile_station_m"] = plan[i]
+            f["control/curvature_map_abs"] = np.zeros(n)
+            f[il.GT_CURVATURE] = np.zeros(n)
+            f[il.GT_STATION] = r.D[i]
+            f["vehicle/road_grade"] = grade[i]
+        return p, float(r.D[first_sample] - plan[first_sample])
+
+    def test_a_moved_start_on_a_grade_is_anchored_in_plan_view(self, tmp_path):
+        """2026-11-25: the increments were plan-view and the first station was not, so a start 2971 m into I-79 km 37 read the odometer 0.95 m behind
+        on every frame — PASS when the run's own spread stayed under the bar (rolling starts), WARN when it did not (standing starts at 2970 / 3515 m)."""
+        p, excess = self._moved_start_file(tmp_path, "i79_nb_km37_rolling", 2970)
+        assert excess == pytest.approx(0.95, abs=0.02)
+        with h5py.File(p, "r") as f:
+            d = il.map_odometer_offsets(f)["direct"]; r = il.check_map_odometer_vs_gt(f)
+        assert abs(d["first_m"]) < 0.02 and abs(d["median_m"]) < 0.05 and d["start_plan_view_excess_m"] == pytest.approx(0.95, abs=0.02), d
+        assert r["severity"] == "PASS" and f"the start station in plan view: −{excess:.2f} m" in r["detail"], r["detail"]
+
+    def test_a_file_start_is_unchanged_and_an_unknown_track_keeps_the_raw_anchor(self, tmp_path):
+        p, excess = self._moved_start_file(tmp_path, "i79_nb_km37_rolling", 10)
+        assert excess < 0.02
+        with h5py.File(p, "r") as f:
+            d = il.map_odometer_offsets(f)["direct"]; r = il.check_map_odometer_vs_gt(f)
+        assert abs(d["median_m"]) < 0.05 and "in plan view" not in r["detail"]
+        with h5py.File(self._file(tmp_path, True), "r") as f:             # no track id: nothing to rebuild, the 3-D anchor as before
+            assert il.map_odometer_offsets(f)["direct"]["start_plan_view_excess_m"] == 0.0
+
 
 class TestRateLimitSourceByTargetLane:
     """2026-11-22 (L3c, WARN in both cadence regimes): the legacy perception-reference limiter saturates in the MIDDLE lane of the three-lane road

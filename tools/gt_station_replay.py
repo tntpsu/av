@@ -238,6 +238,29 @@ def spacing_for_track(track_id: Optional[str]) -> float:
     return float((yaml.safe_load(open(yml)) or {}).get("sample_spacing", 1.0) or 1.0) if yml else 1.0
 
 
+_PLAN_VIEW_EXCESS: Dict[Tuple[str, float], Tuple[np.ndarray, np.ndarray]] = {}
+
+
+def plan_view_excess_m(track_id: Optional[str], station_3d_m: float) -> float:
+    """Unity's station is the 3-D path length; the map and the stack's odometer are plan-view. The 3-D length minus the plan-view length from the
+    track's start to `station_3d_m`, summed over the rebuilt centre-line's own samples (not the stack's per-segment grade table, which it checks):
+    0.95 m at 2971 m of i79_nb_km37_rolling, 0.01 m at its file start. 0 on a flat track, without the track's YAML, or for an off-path station."""
+    yml = track_yaml_for(track_id)
+    try:
+        s = float(station_3d_m)
+    except (TypeError, ValueError):
+        return 0.0
+    if yml is None or not math.isfinite(s) or s <= 0.0:
+        return 0.0
+    key = (str(yml), yml.stat().st_mtime)
+    if key not in _PLAN_VIEW_EXCESS:
+        r = replay_for_track(yml)
+        step = np.diff(r.P, axis=0)
+        _PLAN_VIEW_EXCESS[key] = (r.D, np.concatenate([[0.0], np.cumsum(np.linalg.norm(step, axis=1) - np.linalg.norm(step[:, [0, 2]], axis=1))]))
+    stations, excess = _PLAN_VIEW_EXCESS[key]
+    return float(np.interp(s, stations, excess))
+
+
 def heading_staircase(road_heading_deg: np.ndarray, kappa: np.ndarray, speed: np.ndarray, t: np.ndarray, spacing: float) -> Optional[dict]:
     """The ego staircase from recorded fields alone: on constant-κ stretches the road heading must turn by κ·v·dt every frame. The nearest-vertex
     station holds it for 1 − v·dt/spacing of the frames and then steps κ·spacing. Frames with v·dt ≥ 0.8·spacing are left out (both stations step there)."""

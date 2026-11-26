@@ -1474,6 +1474,17 @@ def _sample_spacing(f: h5py.File) -> float:
     return spacing_for_track(_track_id(f))
 
 
+def _plan_view_excess(f: h5py.File, station_3d_m: float) -> float:
+    try:
+        from tools.gt_station_replay import plan_view_excess_m
+    except ImportError:  # pragma: no cover - import layout
+        try:
+            from gt_station_replay import plan_view_excess_m  # type: ignore
+        except ImportError:
+            return 0.0
+    return plan_view_excess_m(_track_id(f), station_3d_m)
+
+
 def map_odometer_offsets(f: h5py.File) -> Dict[str, Any]:
     """Per κ step of the stack's map (`control/curvature_map_abs`, the map κ at the car on the odometer's station, written on every frame): the odometer's
     station where the recorded GT κ crosses the step's half level (the plan-view chord ramps symmetric about the true station) minus the map step's station —
@@ -1535,18 +1546,22 @@ def map_odometer_offsets(f: h5py.File) -> Dict[str, Any]:
             # Unity's station is the 3-D path length (TrackBuilder sums Vector3 steps); the map and the odometer are PLAN-VIEW (a YAML `length` is
             # horizontal). Compare like with like: each GT increment × 1/√(1 + grade²) (2026-11-21 — on I-79's 3.5 % climb the raw difference reached
             # −1.4 m over 4.4 km and WARNed every corridor run; flat tracks are unchanged, grade 0).
-            gs_cmp = gs[:m_].copy()
+            gs_cmp = gs[:m_].copy(); start_excess = 0.0
             if "vehicle/road_grade" in f:
                 gr = np.asarray(f["vehicle/road_grade"][:m_], dtype=float)
                 if len(gr) == m_ and np.isfinite(gr).all() and np.abs(gr).max() > 0.0:
-                    dgs = np.diff(gs[:m_]); dgs = np.where(lap[1:] & (dgs > -10.0), dgs, 0.0)
-                    gs_cmp = gs[0] + np.concatenate([[0.0], np.cumsum(dgs / np.sqrt(1.0 + gr[1:] ** 2))])
+                    # the FIRST station is 3-D as well: a start deep into a graded track already carries the slope's excess (2026-11-25 — 0.95 m at
+                    # 2971 m of I-79 km 37, 0.01 m at a file start, so only a moved start read it; a standing one WARNed). From the rebuilt centre-line.
+                    j0 = int(np.argmax(gs[:m_] >= 0.0))
+                    start_excess = _plan_view_excess(f, float(gs[j0]))
+                    dgs = np.diff(gs[:m_]); dgs = np.where(lap[1:] & (dgs > -10.0), dgs, 0.0); dgs[:j0] = 0.0
+                    gs_cmp = (gs[j0] - start_excess) + np.concatenate([[0.0], np.cumsum(dgs / np.sqrt(1.0 + gr[1:] ** 2))])
             d = st[:m_][ok] - gs_cmp[ok]
             # a nearest-vertex station is itself ± half a sample spacing from the truth: the bars widen by that much unless the ego arm is on
             ego_arm = GT_STATION_ARM_EGO in f and len(f[GT_STATION_ARM_EGO]) and float(np.median(f[GT_STATION_ARM_EGO][:])) >= 0.5
             # first_m = the difference on the first moving frame: an offset that is already there is the SEED's, one that grows is the increments'
             out["direct"] = {"frames": int(ok.sum()), "median_m": round(float(np.median(d)), 2), "p99_abs_m": round(float(np.percentile(np.abs(d), 99)), 2),
-                             "first_m": round(float(d[0]), 2), "drift_m": round(float(d[-1] - d[0]), 2),
+                             "first_m": round(float(d[0]), 2), "drift_m": round(float(d[-1] - d[0]), 2), "start_plan_view_excess_m": round(start_excess, 2),
                              "reference_quantisation_m": 0.0 if ego_arm else 0.5 * _sample_spacing(f)}
     return out
 
@@ -1564,6 +1579,7 @@ def check_map_odometer_vs_gt(f: h5py.File) -> Dict[str, Any]:
     arm = {None: "legacy (key absent)", False: "legacy (false)", True: "corrected"}[r["corrected"]]
     direct = r.get("direct")
     direct_txt = (f"; odometer − recorded GT station on {direct['frames']} first-lap frames: median {direct['median_m']:+.2f} m, |Δ| p99 {direct['p99_abs_m']:.2f} m"
+                  + (f" (the start station in plan view: −{direct['start_plan_view_excess_m']:.2f} m)" if direct.get("start_plan_view_excess_m", 0.0) >= 0.05 else "")
                   if direct else "")
     fields = ["control/velocity_profile_station_m", "control/curvature_map_abs", GT_CURVATURE, "control/track_odometer_raw_m", "control/map_odometer_correction_m"]
     # T-START-DISTANCE-ODOMETER-SEED (2026-11-23): a launch with `--start-distance 62` moved the car and not the stack's odometer — −52 m on the first frame, the

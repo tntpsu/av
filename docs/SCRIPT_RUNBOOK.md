@@ -628,6 +628,8 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   `--sweep tracks/*.yml` (per-arc heading residual by station mode and half-window).
 - Reading it: a gap residual ≈ 0.41 × spacing (= spacing/√6, two quantised ends) is the nearest-vertex station; < 0.08 is continuous. On an arc the vertex
   stations are cumulative CHORDS — never test "the station is a whole multiple of the spacing"; test whether it HELD (`station_hold_frac`).
+- `plan_view_excess_m(track_id, station)` (import): the 3-D path length minus the plan-view length up to a station, from the rebuilt samples — what a
+  3-D GT station must lose before it is compared with the map odometer (lint `map_odometer_vs_gt` anchors its direct comparison with it; 0 on a flat track).
 - **Launcher flags (one player serves both arms of every A/B; the two station flags default to the legacy `false`; typed visuals (since 2026-11-18) and the ride-height start pose (since 2026-11-23) default to `true` in the launcher — the player's own defaults are still `false`, so pass `--traffic-vehicle-typed-visuals false` for the box arm and `--spawn-at-ride-height false` for the legacy start pose):** `./start_av_stack.sh
   --gt-traffic-station-continuous true|false` (both ends of every traffic gap), `--gt-ego-station-continuous true|false` (the ego road frame: heading,
   at-car κ, lane positions), `--traffic-vehicle-typed-visuals true|false` (traffic actors drawn as sedan / wagon / suv / van / pickup instead of the white
