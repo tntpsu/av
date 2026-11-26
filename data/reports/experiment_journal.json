@@ -2454,5 +2454,26 @@
     ],
     "superseded_by": null,
     "resolved_by": "a609331 (preregistration) + this entry's commit (result)"
+  },
+  {
+    "date": "2026-11-25",
+    "target_metric": "o3_clause2_base_track_arc_gate_runs_passed",
+    "target_track": "s_loop",
+    "approach": "Gate R3 of T-CAP-ROLLING-START (criteria committed before the runs, a94360f): the existing rolling start at the profile speed (6.86 m/s) at two points inside s_loop's R40 arcs, against a standing start at the same points, both cadence regimes, one run per cell. No build.",
+    "fix_level": "VALIDATION",
+    "hypothesis": "A run that starts at the profile speed inside a base-track arc passes what a standing start at the same point passes.",
+    "outcome": "IMPROVEMENT",
+    "outcome_status": "OPEN",
+    "metric_before": 0.0,
+    "metric_after": 8.0,
+    "root_cause_of_failure": null,
+    "root_cause_detail": "No driving criterion missed: C1 rolling 4 of 4, C2 standing 4 of 4 after ONE re-run (an awake launch recorded the asleep cadence; by the preregistered rule it counts in neither cell). The rolling start passes but runs 0.216-0.243 m wide in its first second (standing <= 0.06 m in the probes; bar 0.40) with a steering peak 0.56-0.69 against 0.36 settled and an lmpc_writer_reference_gap WARN on every rolling run. OPEN because whether that first second is a defect is the user's decision; its contributors (14 LMPC frames on a Stanley arc, the LMPC command at its rate bound for four frames, 0.17 s to the first applied command, zero yaw rate) are not separated.",
+    "iterations_spent": 1,
+    "files_changed": [
+      "docs/agent/tasks.md",
+      "data/reports/rolling_start_gate_r3_2026-11-25.json"
+    ],
+    "superseded_by": null,
+    "resolved_by": null
   }
 ]

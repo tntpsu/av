@@ -1111,9 +1111,17 @@ tasks.md.
 **No initial yaw rate — by measurement, not by omission (gate R2, criteria committed first, `a609331`).** `StartRolling` zeroes the angular
 velocity, so a start on an arc begins with a yaw rate of 0 against the path's v·κ. At four corridor points (R343–R1592, −4.9 … +3.5 %), from
 rest and rolling at 12 m/s, both cadence regimes: 16 of 16 on O1's per-run criteria; the rolling start peaks at 0.017–0.069 m and ≤ 0.66° and
-is close to proportional to the start curvature (20–29 m² × |κ₀|). Evidence `data/reports/rolling_start_gate_r2_2026-11-25.json`. The bound of
-that evidence is R343 at 12 m/s: a rolling start on a tighter arc (any base-track curve) is untested, and it is the case that would name the
-kick as a defect.
+is close to proportional to the start curvature (20–29 m² × |κ₀|). Evidence `data/reports/rolling_start_gate_r2_2026-11-25.json`. On the corridor
+the bound of that evidence is R343 at 12 m/s.
+
+**On a base-track arc the start passes and is not clean (gate R3, criteria committed first, `a94360f`).** Two points inside s_loop's R40 arcs,
+from rest and rolling at the profile speed there (6.86 m/s), both cadence regimes: 8 of 8 after one wrong-regime re-run. In its first second
+the rolling car runs 0.22–0.24 m outside the arc (from rest ≤ 0.06 m) with a steering peak of 0.56–0.69 against ≈ 0.36 settled. Measured in
+that second: the regime selector starts in LMPC and its Stanley hold (`stanley_min_hold_frames` 15) applies to the first decision, so a start
+on a Stanley arc is driven by the LMPC for 14 frames; the LMPC's command sits at its per-step rate bound (`mpc_delta_rate_max` 0.15) on the
+first four camera frames; the first command reaches the wheel ≈ 0.17 s after the first frame; the yaw rate starts at 0. Their shares are not
+separated and nothing is built — whether the excursion is a defect is the user's decision (tasks.md, gate R3). Evidence
+`data/reports/rolling_start_gate_r3_2026-11-25.json`. Untested: an arc tighter than R40; a speed above the profile speed on an arc.
 
 ## Longitudinal inner loop — one acceleration estimate; measured-jerk cap retired (2026-11-04, T-ACC-G2-APPROACH-AUTHORITY-UNMASKED)
 

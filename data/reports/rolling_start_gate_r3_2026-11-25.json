@@ -1,0 +1,909 @@
+{
+  "gate": "T-CAP-ROLLING-START gate R3 (roadmap O3, clause 2 - a start on a base-track arc at the profile speed)",
+  "preregistered_in": "a94360f (2026-11-25 20:55:32 EST), docs/agent/tasks.md",
+  "ruler_adaptations_before_preregistration": "R2's O1d made PAIRED (grade_speed_hold is SKIP on a flat track; s_loop's map_odometer_vs_gt WARNs in both arms and from the file start); standing arm expects EXPERIMENT=start_override:start_position (d82fde5); speed constants 6.86 / 6.36 m/s",
+  "ran": "2026-11-25 20:57:05 - 21:02:19 EST (8 launches); one wrong-regime re-run 21:03:23",
+  "player_built": "2026-11-25 14:26 (ff73d8b's C#; no C# change, no rebuild)",
+  "launch": "start_av_stack.sh --track-yaml tracks/s_loop.yml --camera-stride 22 --duration <40|20> --skip-unity-build-if-clean --start-distance <45|240> [--ego-initial-speed 6.86] --recording_dir <scratchpad>; awake = caffeinate -d -u, asleep = pmset displaysleepnow before each launch",
+  "recordings": "kept out of data/recordings on purpose (experiment-tagged launches); they exist only in the session scratchpad",
+  "verdict_tool": {
+    "name": "r3_judge.py (session scratchpad reader on the scorer's frames; R2's judge with the adaptations named in the preregistration)",
+    "sha256": "9c7c39466ee7e2358dabcb8c1f817a4e74a41f195c81b91fdd21cd655834e39c",
+    "last_modified": "2026-11-25 20:54:43 EST (before the preregistration commit)",
+    "constants": {
+      "LAYER_MIN": 95.0,
+      "O1D_LINTS": [
+        "grade_speed_hold",
+        "standstill_rollback",
+        "lookahead_row_vs_camera_model",
+        "map_odometer_vs_gt"
+      ],
+      "O1D_RULE": "paired: rolling no worse than standing of the same cell (PASS = SKIP < WARN < FAIL), none FAIL",
+      "SPEED_TARGET": 6.86,
+      "START_AT_SPEED_MPS": 6.36,
+      "START_WINDOW_AFTER_S": 10.0,
+      "START_PEAK_MAX_M": 0.4,
+      "STATION_TOL_M": 3.0
+    }
+  },
+  "criteria": {
+    "C1_rolling_meets_every_per_run_criterion": "4 of 4",
+    "C2_standing_meets_every_per_run_criterion": "4 of 4",
+    "cells_voided": "0",
+    "reruns": "1 (F rolling awake: the 20:59:19 launch recorded the asleep cadence pattern under caffeinate -d -u - B4 missed, nothing else; by the rule it counts in neither cell; the 21:03:23 re-run is awake-mixed and meets every criterion)",
+    "per_run_counted_runs": {
+      "T_identity": "8 of 8",
+      "O1a_layers": "8 of 8",
+      "O1b_estops": "8 of 8",
+      "O1c_lint_fail": "8 of 8",
+      "O1d_lints": "8 of 8",
+      "O1e_speed": "0 of 0",
+      "B1_spawn": "8 of 8",
+      "B4_regime": "8 of 8",
+      "R_start_speed": "8 of 8",
+      "S_start_peak": "8 of 8"
+    }
+  },
+  "decision": "C1 and C2 both met: a rolling start at the profile speed inside an R40 arc passes the gates a standing start passes; nothing is built; the first-second excursion is the recorded bound and whether it is a defect is the user's decision",
+  "summary": {
+    "rolling_start_peak_m": "0.216–0.243",
+    "standing_window_peak_m": "0.123–0.149",
+    "rolling_heading_peak_deg": "4.37–4.98",
+    "standing_heading_peak_deg": "3.15–4.00",
+    "rolling_steer_peak_first_2s": "0.56–0.69",
+    "standing_steer_peak_first_2s": "0.19–0.25",
+    "rolling_trajectory": "96.1–97.1",
+    "standing_trajectory": "97.6–98.0",
+    "overall": "98.9–99.5",
+    "min_layer_any_run": "96.1",
+    "rolling_frames_before_first_regime_switch": [
+      14
+    ],
+    "standing_frames_before_first_regime_switch": [
+      40,
+      42,
+      43
+    ],
+    "rolling_speed_at_switch_mps": "6.81–6.82",
+    "standing_speed_at_switch_mps": "3.70–3.89",
+    "frames": "422–875"
+  },
+  "runs": [
+    {
+      "label": "E_standing_awake",
+      "recording": "recording_20261125_205708.h5",
+      "track": "s_loop",
+      "requested_start_m": 45.0,
+      "arm": "standing",
+      "regime": "awake",
+      "verdict": "PASS",
+      "criteria": {
+        "T_identity": true,
+        "O1a_layers": true,
+        "O1b_estops": true,
+        "O1c_lint_fail": true,
+        "O1d_lints": true,
+        "O1e_speed": null,
+        "B1_spawn": true,
+        "B4_regime": true,
+        "R_start_speed": true,
+        "S_start_peak": true
+      },
+      "missed": [],
+      "not_applicable": [
+        "O1e_speed"
+      ],
+      "overall": 99.48413543063607,
+      "min_layer": [
+        "Trajectory",
+        97.85566534569946
+      ],
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 97.85566534569946,
+        "Control": 99.99993753814806,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 99.79719445311933,
+        "LaneCompliance": 100.0
+      },
+      "emergency_stops": 0,
+      "lint_fail": [],
+      "lint_warn": [
+        "map_odometer_vs_gt",
+        "speed_hold_authority"
+      ],
+      "rolling_start_speed": "PASS",
+      "lmpc_writer_reference_gap": "PASS",
+      "o1d_status": {
+        "grade_speed_hold": "SKIP",
+        "standstill_rollback": "PASS",
+        "lookahead_row_vs_camera_model": "PASS",
+        "map_odometer_vs_gt": "WARN"
+      },
+      "o1d_standing": null,
+      "cadence": "awake-mixed — regular-50 ms fraction 0.41 (47–53 ms), median dt 50.0 ms (mean 45.7) on vehicle/timestamps; ren",
+      "experiment": "start_override:start_position",
+      "frames": 875,
+      "span_s": 39.95320242643356,
+      "station0_m": 44.94610595703125,
+      "kappa0": -0.024933939799666405,
+      "grade0_pct": 0.0,
+      "first_speed": 0.00020013749599456787,
+      "applied_v0_min": 0.0,
+      "applied_v0_max": 0.0,
+      "t_at_speed_s": 3.568290412425995,
+      "start_peak_ct_m": 0.1381361484527588,
+      "start_peak_heading_deg": 3.1521682739257812,
+      "after_peak_ct_m": 0.13949358463287354,
+      "after_rms_ct_m": 0.03845408881655944,
+      "steer_peak_first_2s": 0.1945454627275467,
+      "frames_before_first_regime_switch": 42,
+      "speed_at_first_regime_switch": 3.8921151161193848,
+      "yaw_first_s": 0.004862940222777727,
+      "yaw_wanted_first_s": 0.01399119254000453,
+      "speed_min_start_window": 6.426855564117432,
+      "sides": {
+        "climb": {
+          "frames": 0,
+          "median": null
+        },
+        "descent": {
+          "frames": 0,
+          "median": null
+        }
+      },
+      "counted": true
+    },
+    {
+      "label": "F_standing_awake",
+      "recording": "recording_20261125_205759.h5",
+      "track": "s_loop",
+      "requested_start_m": 240.0,
+      "arm": "standing",
+      "regime": "awake",
+      "verdict": "PASS",
+      "criteria": {
+        "T_identity": true,
+        "O1a_layers": true,
+        "O1b_estops": true,
+        "O1c_lint_fail": true,
+        "O1d_lints": true,
+        "O1e_speed": null,
+        "B1_spawn": true,
+        "B4_regime": true,
+        "R_start_speed": true,
+        "S_start_peak": true
+      },
+      "missed": [],
+      "not_applicable": [
+        "O1e_speed"
+      ],
+      "overall": 99.31881856488118,
+      "min_layer": [
+        "Trajectory",
+        97.63427436417597
+      ],
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 97.63427436417597,
+        "Control": 99.99992154527047,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 98.25376343389625,
+        "LaneCompliance": 100.0
+      },
+      "emergency_stops": 0,
+      "lint_fail": [],
+      "lint_warn": [
+        "speed_hold_authority"
+      ],
+      "rolling_start_speed": "PASS",
+      "lmpc_writer_reference_gap": "PASS",
+      "o1d_status": {
+        "grade_speed_hold": "SKIP",
+        "standstill_rollback": "PASS",
+        "lookahead_row_vs_camera_model": "PASS",
+        "map_odometer_vs_gt": "PASS"
+      },
+      "o1d_standing": null,
+      "cadence": "awake-mixed — regular-50 ms fraction 0.36 (47–53 ms), median dt 50.0 ms (mean 45.8) on vehicle/timestamps; ren",
+      "experiment": "start_override:start_position",
+      "frames": 437,
+      "span_s": 19.966616243124008,
+      "station0_m": 240.33094787597656,
+      "kappa0": 0.024933673441410065,
+      "grade0_pct": 0.0,
+      "first_speed": 0.0022295117378234863,
+      "applied_v0_min": 0.0,
+      "applied_v0_max": 0.0,
+      "t_at_speed_s": 3.683300107717514,
+      "start_peak_ct_m": 0.1485682725906372,
+      "start_peak_heading_deg": 3.99566650390625,
+      "after_peak_ct_m": 0.08229720592498779,
+      "after_rms_ct_m": 0.04637772023586664,
+      "steer_peak_first_2s": 0.25208571553230286,
+      "frames_before_first_regime_switch": 43,
+      "speed_at_first_regime_switch": 3.7003204822540283,
+      "yaw_first_s": -0.0160374239671433,
+      "yaw_wanted_first_s": -0.014959664173030794,
+      "speed_min_start_window": 6.405677795410156,
+      "sides": {
+        "climb": {
+          "frames": 0,
+          "median": null
+        },
+        "descent": {
+          "frames": 0,
+          "median": null
+        }
+      },
+      "counted": true
+    },
+    {
+      "label": "E_rolling_awake",
+      "recording": "recording_20261125_205830.h5",
+      "track": "s_loop",
+      "requested_start_m": 45.0,
+      "arm": "rolling",
+      "regime": "awake",
+      "verdict": "PASS",
+      "criteria": {
+        "T_identity": true,
+        "O1a_layers": true,
+        "O1b_estops": true,
+        "O1c_lint_fail": true,
+        "O1d_lints": true,
+        "O1e_speed": null,
+        "B1_spawn": true,
+        "B4_regime": true,
+        "R_start_speed": true,
+        "S_start_peak": true
+      },
+      "missed": [],
+      "not_applicable": [
+        "O1e_speed"
+      ],
+      "overall": 99.28800134674104,
+      "min_layer": [
+        "Trajectory",
+        97.06029711209354
+      ],
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 97.06029711209354,
+        "Control": 99.99993964685021,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 99.65682438666063,
+        "LaneCompliance": 100.0
+      },
+      "emergency_stops": 0,
+      "lint_fail": [],
+      "lint_warn": [
+        "lmpc_writer_reference_gap",
+        "map_odometer_vs_gt"
+      ],
+      "rolling_start_speed": "PASS",
+      "lmpc_writer_reference_gap": "WARN",
+      "o1d_status": {
+        "grade_speed_hold": "SKIP",
+        "standstill_rollback": "PASS",
+        "lookahead_row_vs_camera_model": "PASS",
+        "map_odometer_vs_gt": "WARN"
+      },
+      "o1d_standing": {
+        "grade_speed_hold": "SKIP",
+        "standstill_rollback": "PASS",
+        "lookahead_row_vs_camera_model": "PASS",
+        "map_odometer_vs_gt": "WARN"
+      },
+      "cadence": "awake-mixed — regular-50 ms fraction 0.44 (47–53 ms), median dt 50.0 ms (mean 45.7) on vehicle/timestamps; ren",
+      "experiment": "start_override:ego_initial_speed",
+      "frames": 875,
+      "span_s": 39.99416923522949,
+      "station0_m": 44.94610595703125,
+      "kappa0": -0.024933673441410065,
+      "grade0_pct": 0.0,
+      "first_speed": 6.858786106109619,
+      "applied_v0_min": 6.860000133514404,
+      "applied_v0_max": 6.860000133514404,
+      "t_at_speed_s": 0.0,
+      "start_peak_ct_m": 0.21626484394073486,
+      "start_peak_heading_deg": 4.726654052734375,
+      "after_peak_ct_m": 0.1518937349319458,
+      "after_rms_ct_m": 0.04199241336408501,
+      "steer_peak_first_2s": 0.555193305015564,
+      "frames_before_first_regime_switch": 14,
+      "speed_at_first_regime_switch": 6.8153977394104,
+      "yaw_first_s": 0.1467156594246104,
+      "yaw_wanted_first_s": 0.17037579711650755,
+      "speed_min_start_window": 6.8008012771606445,
+      "sides": {
+        "climb": {
+          "frames": 0,
+          "median": null
+        },
+        "descent": {
+          "frames": 0,
+          "median": null
+        }
+      },
+      "counted": true
+    },
+    {
+      "label": "F_rolling_awake",
+      "recording": "recording_20261125_205921.h5",
+      "track": "s_loop",
+      "requested_start_m": 240.0,
+      "arm": "rolling",
+      "regime": "awake",
+      "verdict": "MISS",
+      "criteria": {
+        "T_identity": true,
+        "O1a_layers": true,
+        "O1b_estops": true,
+        "O1c_lint_fail": true,
+        "O1d_lints": true,
+        "O1e_speed": null,
+        "B1_spawn": true,
+        "B4_regime": false,
+        "R_start_speed": true,
+        "S_start_peak": true
+      },
+      "missed": [
+        "B4_regime"
+      ],
+      "not_applicable": [
+        "O1e_speed"
+      ],
+      "overall": 98.95573625832866,
+      "min_layer": [
+        "Trajectory",
+        96.49348522160443
+      ],
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 96.49348522160443,
+        "Control": 99.99992335016879,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 96.94144160414449,
+        "LaneCompliance": 100.0
+      },
+      "emergency_stops": 0,
+      "lint_fail": [],
+      "lint_warn": [
+        "lmpc_writer_reference_gap"
+      ],
+      "rolling_start_speed": "PASS",
+      "lmpc_writer_reference_gap": "WARN",
+      "o1d_status": {
+        "grade_speed_hold": "SKIP",
+        "standstill_rollback": "PASS",
+        "lookahead_row_vs_camera_model": "PASS",
+        "map_odometer_vs_gt": "PASS"
+      },
+      "o1d_standing": {
+        "grade_speed_hold": "SKIP",
+        "standstill_rollback": "PASS",
+        "lookahead_row_vs_camera_model": "PASS",
+        "map_odometer_vs_gt": "PASS"
+      },
+      "cadence": "asleep — regular-50 ms fraction 0.28 (47–53 ms), median dt 35.1 ms (mean 45.2) on vehicle/timestamps; render 5",
+      "experiment": "start_override:ego_initial_speed",
+      "frames": 443,
+      "span_s": 19.96628126502037,
+      "station0_m": 240.33094787597656,
+      "kappa0": 0.024932611733675003,
+      "grade0_pct": 0.0,
+      "first_speed": 6.857333183288574,
+      "applied_v0_min": 6.860000133514404,
+      "applied_v0_max": 6.860000133514404,
+      "t_at_speed_s": 0.0,
+      "start_peak_ct_m": 0.20826077461242676,
+      "start_peak_heading_deg": 4.8360595703125,
+      "after_peak_ct_m": 0.0810997486114502,
+      "after_rms_ct_m": 0.03868510449531823,
+      "steer_peak_first_2s": 0.8195965886116028,
+      "frames_before_first_regime_switch": 14,
+      "speed_at_first_regime_switch": 6.806264400482178,
+      "yaw_first_s": -0.17933846047610902,
+      "yaw_wanted_first_s": -0.17029165401054347,
+      "speed_min_start_window": 6.798739433288574,
+      "sides": {
+        "climb": {
+          "frames": 0,
+          "median": null
+        },
+        "descent": {
+          "frames": 0,
+          "median": null
+        }
+      },
+      "counted": false
+    },
+    {
+      "label": "F_rolling_awake_rerun",
+      "recording": "recording_20261125_210325.h5",
+      "track": "s_loop",
+      "requested_start_m": 240.0,
+      "arm": "rolling",
+      "regime": "awake",
+      "verdict": "PASS",
+      "criteria": {
+        "T_identity": true,
+        "O1a_layers": true,
+        "O1b_estops": true,
+        "O1c_lint_fail": true,
+        "O1d_lints": true,
+        "O1e_speed": null,
+        "B1_spawn": true,
+        "B4_regime": true,
+        "R_start_speed": true,
+        "S_start_peak": true
+      },
+      "missed": [],
+      "not_applicable": [
+        "O1e_speed"
+      ],
+      "overall": 98.9778776583371,
+      "min_layer": [
+        "Trajectory",
+        96.53256286603158
+      ],
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 96.53256286603158,
+        "Control": 99.9999413300381,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 97.11821296365517,
+        "LaneCompliance": 100.0
+      },
+      "emergency_stops": 0,
+      "lint_fail": [],
+      "lint_warn": [
+        "lmpc_writer_reference_gap"
+      ],
+      "rolling_start_speed": "PASS",
+      "lmpc_writer_reference_gap": "WARN",
+      "o1d_status": {
+        "grade_speed_hold": "SKIP",
+        "standstill_rollback": "PASS",
+        "lookahead_row_vs_camera_model": "PASS",
+        "map_odometer_vs_gt": "PASS"
+      },
+      "o1d_standing": {
+        "grade_speed_hold": "SKIP",
+        "standstill_rollback": "PASS",
+        "lookahead_row_vs_camera_model": "PASS",
+        "map_odometer_vs_gt": "PASS"
+      },
+      "cadence": "awake-mixed — regular-50 ms fraction 0.59 (47–53 ms), median dt 50.0 ms (mean 45.0) on vehicle/timestamps; ren",
+      "experiment": "start_override:ego_initial_speed",
+      "frames": 445,
+      "span_s": 19.967410802841187,
+      "station0_m": 240.33094787597656,
+      "kappa0": 0.024932611733675003,
+      "grade0_pct": 0.0,
+      "first_speed": 6.857334613800049,
+      "applied_v0_min": 6.860000133514404,
+      "applied_v0_max": 6.860000133514404,
+      "t_at_speed_s": 0.0,
+      "start_peak_ct_m": 0.22815728187561035,
+      "start_peak_heading_deg": 4.979400634765625,
+      "after_peak_ct_m": 0.08440899848937988,
+      "after_rms_ct_m": 0.04225455896943206,
+      "steer_peak_first_2s": 0.687688410282135,
+      "frames_before_first_regime_switch": 14,
+      "speed_at_first_regime_switch": 6.805818557739258,
+      "yaw_first_s": -0.16799860619895615,
+      "yaw_wanted_first_s": -0.17027752694138498,
+      "speed_min_start_window": 6.8014397621154785,
+      "sides": {
+        "climb": {
+          "frames": 0,
+          "median": null
+        },
+        "descent": {
+          "frames": 0,
+          "median": null
+        }
+      },
+      "counted": true
+    },
+    {
+      "label": "E_standing_asleep",
+      "recording": "recording_20261125_205957.h5",
+      "track": "s_loop",
+      "requested_start_m": 45.0,
+      "arm": "standing",
+      "regime": "asleep",
+      "verdict": "PASS",
+      "criteria": {
+        "T_identity": true,
+        "O1a_layers": true,
+        "O1b_estops": true,
+        "O1c_lint_fail": true,
+        "O1d_lints": true,
+        "O1e_speed": null,
+        "B1_spawn": true,
+        "B4_regime": true,
+        "R_start_speed": true,
+        "S_start_peak": true
+      },
+      "missed": [],
+      "not_applicable": [
+        "O1e_speed"
+      ],
+      "overall": 99.51381271356557,
+      "min_layer": [
+        "Trajectory",
+        98.04842490609457
+      ],
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.04842490609457,
+        "Control": 99.99991693305716,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 99.58863444156955,
+        "LaneCompliance": 100.0
+      },
+      "emergency_stops": 0,
+      "lint_fail": [],
+      "lint_warn": [
+        "map_odometer_vs_gt",
+        "speed_hold_authority"
+      ],
+      "rolling_start_speed": "PASS",
+      "lmpc_writer_reference_gap": "PASS",
+      "o1d_status": {
+        "grade_speed_hold": "SKIP",
+        "standstill_rollback": "PASS",
+        "lookahead_row_vs_camera_model": "PASS",
+        "map_odometer_vs_gt": "WARN"
+      },
+      "o1d_standing": null,
+      "cadence": "asleep — regular-50 ms fraction 0.07 (47–53 ms), median dt 35.6 ms (mean 47.0) on vehicle/timestamps; render 5",
+      "experiment": "start_override:start_position",
+      "frames": 851,
+      "span_s": 39.96667331457138,
+      "station0_m": 44.94610595703125,
+      "kappa0": -0.024933939799666405,
+      "grade0_pct": 0.0,
+      "first_speed": 0.0019069314002990723,
+      "applied_v0_min": 0.0,
+      "applied_v0_max": 0.0,
+      "t_at_speed_s": 3.5157966017723083,
+      "start_peak_ct_m": 0.12944817543029785,
+      "start_peak_heading_deg": 3.1853713989257812,
+      "after_peak_ct_m": 0.11871850490570068,
+      "after_rms_ct_m": 0.03531276641729775,
+      "steer_peak_first_2s": 0.1960395872592926,
+      "frames_before_first_regime_switch": 42,
+      "speed_at_first_regime_switch": 3.702212333679199,
+      "yaw_first_s": 0.005705977925058051,
+      "yaw_wanted_first_s": 0.015856660452138974,
+      "speed_min_start_window": 6.362117767333984,
+      "sides": {
+        "climb": {
+          "frames": 0,
+          "median": null
+        },
+        "descent": {
+          "frames": 0,
+          "median": null
+        }
+      },
+      "counted": true
+    },
+    {
+      "label": "F_standing_asleep",
+      "recording": "recording_20261125_210054.h5",
+      "track": "s_loop",
+      "requested_start_m": 240.0,
+      "arm": "standing",
+      "regime": "asleep",
+      "verdict": "PASS",
+      "criteria": {
+        "T_identity": true,
+        "O1a_layers": true,
+        "O1b_estops": true,
+        "O1c_lint_fail": true,
+        "O1d_lints": true,
+        "O1e_speed": null,
+        "B1_spawn": true,
+        "B4_regime": true,
+        "R_start_speed": true,
+        "S_start_peak": true
+      },
+      "missed": [],
+      "not_applicable": [
+        "O1e_speed"
+      ],
+      "overall": 99.32703627266775,
+      "min_layer": [
+        "SpeedCompliance",
+        97.5140590883436
+      ],
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 97.902508275932,
+        "Control": 99.99991182648702,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 97.5140590883436,
+        "LaneCompliance": 100.0
+      },
+      "emergency_stops": 0,
+      "lint_fail": [],
+      "lint_warn": [
+        "speed_hold_authority"
+      ],
+      "rolling_start_speed": "PASS",
+      "lmpc_writer_reference_gap": "PASS",
+      "o1d_status": {
+        "grade_speed_hold": "SKIP",
+        "standstill_rollback": "PASS",
+        "lookahead_row_vs_camera_model": "PASS",
+        "map_odometer_vs_gt": "PASS"
+      },
+      "o1d_standing": null,
+      "cadence": "asleep — regular-50 ms fraction 0.04 (47–53 ms), median dt 35.5 ms (mean 47.4) on vehicle/timestamps; render 5",
+      "experiment": "start_override:start_position",
+      "frames": 422,
+      "span_s": 19.977051973342896,
+      "station0_m": 240.33094787597656,
+      "kappa0": 0.024933673441410065,
+      "grade0_pct": 0.0,
+      "first_speed": 0.0015983432531356812,
+      "applied_v0_min": 0.0,
+      "applied_v0_max": 0.0,
+      "t_at_speed_s": 3.545473098754883,
+      "start_peak_ct_m": 0.12315559387207031,
+      "start_peak_heading_deg": 3.890838623046875,
+      "after_peak_ct_m": 0.07862544059753418,
+      "after_rms_ct_m": 0.04585856612948899,
+      "steer_peak_first_2s": 0.24738343060016632,
+      "frames_before_first_regime_switch": 40,
+      "speed_at_first_regime_switch": 3.7914490699768066,
+      "yaw_first_s": -0.014482184793420047,
+      "yaw_wanted_first_s": -0.015101220930941526,
+      "speed_min_start_window": 6.411393165588379,
+      "sides": {
+        "climb": {
+          "frames": 0,
+          "median": null
+        },
+        "descent": {
+          "frames": 0,
+          "median": null
+        }
+      },
+      "counted": true
+    },
+    {
+      "label": "E_rolling_asleep",
+      "recording": "recording_20261125_210129.h5",
+      "track": "s_loop",
+      "requested_start_m": 45.0,
+      "arm": "rolling",
+      "regime": "asleep",
+      "verdict": "PASS",
+      "criteria": {
+        "T_identity": true,
+        "O1a_layers": true,
+        "O1b_estops": true,
+        "O1c_lint_fail": true,
+        "O1d_lints": true,
+        "O1e_speed": null,
+        "B1_spawn": true,
+        "B4_regime": true,
+        "R_start_speed": true,
+        "S_start_peak": true
+      },
+      "missed": [],
+      "not_applicable": [
+        "O1e_speed"
+      ],
+      "overall": 99.28438055497801,
+      "min_layer": [
+        "Trajectory",
+        96.9366862780645
+      ],
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 96.9366862780645,
+        "Control": 99.99992170829294,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "emergency_stops": 0,
+      "lint_fail": [],
+      "lint_warn": [
+        "lmpc_writer_reference_gap",
+        "map_odometer_vs_gt"
+      ],
+      "rolling_start_speed": "PASS",
+      "lmpc_writer_reference_gap": "WARN",
+      "o1d_status": {
+        "grade_speed_hold": "SKIP",
+        "standstill_rollback": "PASS",
+        "lookahead_row_vs_camera_model": "PASS",
+        "map_odometer_vs_gt": "WARN"
+      },
+      "o1d_standing": {
+        "grade_speed_hold": "SKIP",
+        "standstill_rollback": "PASS",
+        "lookahead_row_vs_camera_model": "PASS",
+        "map_odometer_vs_gt": "WARN"
+      },
+      "cadence": "asleep — regular-50 ms fraction 0.04 (47–53 ms), median dt 35.4 ms (mean 47.5) on vehicle/timestamps; render 5",
+      "experiment": "start_override:ego_initial_speed",
+      "frames": 842,
+      "span_s": 39.92218253016472,
+      "station0_m": 45.943416595458984,
+      "kappa0": -0.024933673441410065,
+      "grade0_pct": 0.0,
+      "first_speed": 6.857335567474365,
+      "applied_v0_min": 6.860000133514404,
+      "applied_v0_max": 6.860000133514404,
+      "t_at_speed_s": 0.0,
+      "start_peak_ct_m": 0.22027623653411865,
+      "start_peak_heading_deg": 4.755645751953125,
+      "after_peak_ct_m": 0.15592741966247559,
+      "after_rms_ct_m": 0.04434599482866008,
+      "steer_peak_first_2s": 0.6080899834632874,
+      "frames_before_first_regime_switch": 14,
+      "speed_at_first_regime_switch": 6.81437873840332,
+      "yaw_first_s": 0.15088620159003147,
+      "yaw_wanted_first_s": 0.17034702013990316,
+      "speed_min_start_window": 6.805185794830322,
+      "sides": {
+        "climb": {
+          "frames": 0,
+          "median": null
+        },
+        "descent": {
+          "frames": 0,
+          "median": null
+        }
+      },
+      "counted": true
+    },
+    {
+      "label": "F_rolling_asleep",
+      "recording": "recording_20261125_210226.h5",
+      "track": "s_loop",
+      "requested_start_m": 240.0,
+      "arm": "rolling",
+      "regime": "asleep",
+      "verdict": "PASS",
+      "criteria": {
+        "T_identity": true,
+        "O1a_layers": true,
+        "O1b_estops": true,
+        "O1c_lint_fail": true,
+        "O1d_lints": true,
+        "O1e_speed": null,
+        "B1_spawn": true,
+        "B4_regime": true,
+        "R_start_speed": true,
+        "S_start_peak": true
+      },
+      "missed": [],
+      "not_applicable": [
+        "O1e_speed"
+      ],
+      "overall": 98.87305796306305,
+      "min_layer": [
+        "Trajectory",
+        96.05572226709626
+      ],
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 96.05572226709626,
+        "Control": 99.9999408048833,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 97.20752527134735,
+        "LaneCompliance": 100.0
+      },
+      "emergency_stops": 0,
+      "lint_fail": [],
+      "lint_warn": [
+        "lmpc_writer_reference_gap"
+      ],
+      "rolling_start_speed": "PASS",
+      "lmpc_writer_reference_gap": "WARN",
+      "o1d_status": {
+        "grade_speed_hold": "SKIP",
+        "standstill_rollback": "PASS",
+        "lookahead_row_vs_camera_model": "PASS",
+        "map_odometer_vs_gt": "PASS"
+      },
+      "o1d_standing": {
+        "grade_speed_hold": "SKIP",
+        "standstill_rollback": "PASS",
+        "lookahead_row_vs_camera_model": "PASS",
+        "map_odometer_vs_gt": "PASS"
+      },
+      "cadence": "asleep — regular-50 ms fraction 0.02 (47–53 ms), median dt 35.6 ms (mean 47.4) on vehicle/timestamps; render 5",
+      "experiment": "start_override:ego_initial_speed",
+      "frames": 422,
+      "span_s": 19.966628074645996,
+      "station0_m": 240.33094787597656,
+      "kappa0": 0.024932611733675003,
+      "grade0_pct": 0.0,
+      "first_speed": 6.858060359954834,
+      "applied_v0_min": 6.860000133514404,
+      "applied_v0_max": 6.860000133514404,
+      "t_at_speed_s": 0.0,
+      "start_peak_ct_m": 0.24281620979309082,
+      "start_peak_heading_deg": 4.36834716796875,
+      "after_peak_ct_m": 0.09874141216278076,
+      "after_rms_ct_m": 0.04870485936393347,
+      "steer_peak_first_2s": 0.6104241609573364,
+      "frames_before_first_regime_switch": 14,
+      "speed_at_first_regime_switch": 6.806337833404541,
+      "yaw_first_s": -0.14790891813829823,
+      "yaw_wanted_first_s": -0.1703337081499476,
+      "speed_min_start_window": 6.8013505935668945,
+      "sides": {
+        "climb": {
+          "frames": 0,
+          "median": null
+        },
+        "descent": {
+          "frames": 0,
+          "median": null
+        }
+      },
+      "counted": true
+    }
+  ],
+  "reported_not_gated": {
+    "probes": "nine non-verdict probes launched 2026-11-25 20:35:52 - 20:43 (s_loop file start; standing / rolling at 45 m and 240 m in both regimes)",
+    "window_note": "the standing arm's peak in the gate window is NOT at the start: the window runs to 10 s after first reaching 6.36 m/s and takes in later arc driving; in the first two seconds the standing probes read <= 0.06 m",
+    "lmpc_writer_reference_gap": {
+      "E_standing_awake": "PASS",
+      "F_standing_awake": "PASS",
+      "E_rolling_awake": "WARN",
+      "F_rolling_awake": "WARN",
+      "F_rolling_awake_rerun": "WARN",
+      "E_standing_asleep": "PASS",
+      "F_standing_asleep": "PASS",
+      "E_rolling_asleep": "WARN",
+      "F_rolling_asleep": "WARN"
+    },
+    "lmpc_writer_reference_gap_mean_m": {
+      "E_rolling_awake": -0.037,
+      "E_rolling_asleep": -0.037,
+      "F_rolling_awake(not counted)": 0.048,
+      "F_rolling_awake_rerun": 0.039,
+      "F_rolling_asleep": 0.046,
+      "standing": "+0.001 / -0.001 on 42-43 LMPC arc frames"
+    },
+    "map_odometer_vs_gt_at_E": "WARN in both arms and both regimes: max |map - GT| 1.05-1.89 m at the kappa step near station 86 m (observed, not diagnosed; PASS at F)",
+    "first_second_from_the_probes": {
+      "regime": "LMPC for 14 frames (0.63-0.70 s), then Stanley - the selector starts in LMPC and stanley_min_hold_frames (15) applies to the first decision",
+      "lmpc_command": "exactly 0.150 (= mpc_delta_rate_max) on each of the first four camera frames; solver 'solved' in 0.25-0.48 ms; cause not diagnosed",
+      "unity_steering_input": "0 on the first three recorded frames in both arms; the first command reaches the wheel at about 0.17 s; the inter-frame writer's first update is on the fifth frame",
+      "spawn": "heading 0.71 deg off the path tangent, yaw rate 0"
+    },
+    "note": "the shares of the regime hold, the command at its rate bound, the dead time and the zero yaw rate are NOT separated; no fix is built (docs/agent/tasks.md T-CAP-ROLLING-START, gate R3)"
+  }
+}

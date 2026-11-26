@@ -1,6 +1,63 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-25 20:02 (gate R2 passed every preregistered criterion, 16 of 16 — a rolling start on a curve / grade at four corridor points, start peak ≤ 0.069 m with no initial yaw rate, so no C# was built; lint `map_odometer_vs_gt` anchored in plan view, `cc31bd9`; no player, config or scorer change; O3 clause 2 the user's to confirm; night 5 not yet run; local main is not pushed). Previous: 2026-11-25 15:41 (a drive can start at speed — `ff73d8b`; gate R1 passed 24 of 24; the pool is bounded and a prune writes its own manifest — `6a4a0f2`, `4a3b71c`, `475fc32`; the player was rebuilt 14:26).
+**Last updated:** 2026-11-25 21:07 (gate R3 passed after one regime re-run — a rolling start at the profile speed inside s_loop's R40 arcs passes what a standing one passes (criteria first, `a94360f`) but runs 0.22–0.24 m wide in its first second, cause not separated, nothing built; a launch that moves the start point is experiment-tagged (`d82fde5`); open — confirm O3, and whether that first second is a defect; night 5 not yet run; local main is not pushed). Previous: 2026-11-25 20:02 (gate R2 passed every preregistered criterion, 16 of 16 — a rolling start on a curve / grade at four corridor points, start peak ≤ 0.069 m with no initial yaw rate, so no C# was built; lint `map_odometer_vs_gt` anchored in plan view, `cc31bd9`; no player, config or scorer change; O3 clause 2 the user's to confirm; night 5 not yet run; local main is not pushed).
+
+## 2026-11-25 21:07 — a rolling start inside an R40 arc passes what a standing one passes, and runs 0.22–0.24 m wide in its first second: gate R3 (O3's bound; the user's to judge). Moved-start launches are experiment-tagged — not pushed
+
+**State: no player, controller, config or scorer change; one lint tag added.** Commits since the 20:02 entry: `d82fde5` (a launch that moves
+the start point is tagged `EXPERIMENT=start_override:start_position`), `41ddbcf` (its log), `a94360f` (gate R3 preregistered) and this
+entry's. The record is in `tasks.md` under T-EXP-MOVED-START-TAG and T-CAP-ROLLING-START ("gate R3"); per-run evidence
+`data/reports/rolling_start_gate_r3_2026-11-25.json`. The 9 probe and 9 gate recordings are in the session scratchpad only.
+
+### Measurement
+
+- **Moved-start tag (`d82fde5`).** `--start-t` / `--start-distance` / `--start-random` now reach the stack as well as the player; a launch
+  that MOVES the start from the track YAML records `track.start_position_source = launch_option` and lint, every freshest-per-track picker and
+  the ledger treat it as an experiment. Two real launches (file start → no tag; `--start-distance 45` → tagged), 472 passed / 1 skipped over
+  the 15 test files it touches, and a replay over the pool: the freshest pick of each of the 33 tracks is unchanged (511 files).
+- **Gate R3 — criteria committed 20:55:32 (`a94360f`), runs launched 20:57:05 → 21:02:19, one re-run 21:03:23.** s_loop, two points inside
+  R40 arcs (45 m right, 240 m left) × standing / rolling at 6.86 m/s (the speed owner's speed there) × awake / asleep × 1 run. C1 rolling
+  4 of 4; C2 standing 4 of 4; no cell voided. Every layer ≥ 96.1, overall 98.9–99.5, 0 e-stops, lint 0 FAIL on the 8 counted runs.
+- **One re-run, for the regime only.** The awake rolling launch at the 240 m point recorded the asleep cadence pattern (regular-50 ms
+  fraction 0.28) with the display held awake; it met every driving criterion and counts in neither cell. The re-run read `awake-mixed`.
+- **The first second is not clean.** Rolling: 0.216–0.243 m outside the arc (bar 0.40 m), heading 4.4–5.0°, steering peak 0.56–0.69 against
+  ≈ 0.36 settled, Trajectory 96.1–97.1 (standing 97.6–98.0). From rest the first two seconds read ≤ 0.06 m (probes). On the corridor's
+  tightest arc at 12 m/s the same start peaked at 0.069 m (gate R2).
+- **What the recordings show in that second (probes 20:38 → 20:43; the gate runs repeat the first item 5 of 5):** the regime is LMPC for 14
+  frames (0.63–0.70 s), then Stanley; the LMPC's command is exactly 0.150 — `mpc_delta_rate_max` — on each of the first four camera frames with
+  the solver `solved` in under 0.5 ms; Unity's applied steering input is 0 on the first three recorded frames (the first command is at the
+  wheel at ≈ 0.17 s) and the inter-frame writer's first update is on the fifth frame; the car spawns 0.71° off the tangent with no yaw rate.
+- **`lmpc_writer_reference_gap` WARNs on every rolling run** (5 of 5: −0.037 m at 45 m, +0.039 … +0.048 m at 240 m) and on no standing run
+  (±0.001 m). Known from the probes, stated in the preregistration, reported and not gated — as in R2.
+- **Observed, not diagnosed:** s_loop's `map_odometer_vs_gt` WARNs at the κ step near station 86 m (1.05–1.89 m; from the file start too).
+
+### Mechanism
+
+- **Established by reading the code:** the selector's active regime starts as LMPC and its hold counter (`stanley_min_hold_frames` 15) applies
+  to the first decision like any other (`control/regime_selector.py`), so ANY start on a Stanley arc is driven by the LMPC for 14 frames. From
+  rest the hand-off comes at 3.7–3.9 m/s and costs nothing; rolling, those frames are the first 0.65 s at 6.86 m/s.
+- **Not established:** why the LMPC's command stays at exactly one rate step for four frames. The orchestrator commits the sent command every
+  camera frame and the solver is healthy; a missed solve deadline is refuted. Untested hypothesis: the first frames re-solve on a repeated
+  first vehicle state.
+- **Not separated:** the shares of the regime hold, the command at its rate bound, the 0.17 s dead time and the zero yaw rate / heading
+  offset. R2 does not rank them (its 0.069 m is explainable by heading drift alone). The writer-gap WARN is probably a steady-state ruler
+  reading a transient — two writers sampling an error that moves ≈ 0.35 m/s at different instants — and that is not verified either.
+
+### Not tested
+
+- An arc tighter than R40 (the hairpin's R15–R20); a speed above the profile speed on an arc; a start within a second of a curvature change;
+  traffic; the regular awake cadence and the unattended-night cluster; the ground-truth follower (and `start_ground_truth.sh` does not carry
+  the new tag); a lane other than the default; a track that declares the rolling start; one run per cell.
+
+### Open — the user's decisions (added to the 20:02 list below)
+
+- **Confirm O3.** All three clauses read as met; clause 2 now carries its bound on a base-track arc. O2 is not started until then.
+- **Is the rolling start's first second on a tight arc a defect, or the accepted bound?** If a defect: a reproducer on the dynamic plant
+  first (separate the four contributors), then a strict xfail and a fix behind a kill-switch with its own gate. Nothing is built without it.
+- Whether a start-only `lmpc_writer_reference_gap` WARN should gate, or the lint should exclude a start transient.
+- Whether to diagnose s_loop's `map_odometer_vs_gt` WARN at 86 m (report, not tune).
+- Resolved tonight: the moved-start tag (`d82fde5`).
+- Night 5 (2026-11-26) is not read: it had not run when this was written.
 
 ## 2026-11-25 20:02 — a rolling start on a curve / grade passes what a standing one passes: gate R2 16 of 16 (O3 clause 2, the user's to confirm) — not pushed
 
@@ -39,7 +96,7 @@ probe and 16 gate recordings were written outside the pool and exist only in the
 
 - **Confirm O3 clause 2** on R1 + R2 (and clauses 1 and 3). If all three stand, O3 is done and O2 is next in the confirmed order.
 - Whether a `--start-distance` launch should be tagged as an experiment — today a moved-start run written to the pool becomes its track's
-  freshest sample.
+  freshest sample. **RESOLVED 20:40 (`d82fde5`): it is tagged.**
 - Whether to diagnose the grade-signed speed trim (report, not tune).
 - Night 5 (2026-11-26) is not read: it had not run when this was written.
 
