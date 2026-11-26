@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-25 15:41 ("Start speed" — a rolling start through a start handshake, its arm, lint and experiment rule, T-CAP-ROLLING-START.) Previous: 2026-11-23 09:00 ("End of an open track" — the odometer's seed and the two station frames, T-START-DISTANCE-ODOMETER-SEED / T-LINT-TRACK-END-ODOMETER-ONLY.)
+**Last updated:** 2026-11-25 20:02 ("Start speed" — why no initial yaw rate is applied: gate R2 on a curve and a grade, T-CAP-ROLLING-START.) Previous: 2026-11-25 15:41 ("Start speed" — a rolling start through a start handshake, its arm, lint and experiment rule, T-CAP-ROLLING-START.)
 
 ---
 
@@ -1096,8 +1096,15 @@ before 2026-11-25 14:26). The snapshot carries `track.ego_initial_speed_mps`, an
 **Gate R1 (criteria committed before the runs, `61f0293`).** L2 and L3 on `highway_3lane`, from rest and rolling at 12 m/s, both cadence
 regimes, 3 repeats: 24 of 24 PASS with no WARN, the lint check PASS on all 24, first recorded speed 12.00 m/s on all 12 rolling runs. The
 rolling arm is the same scenario 19–20 s earlier — the same change sequence, L3's abort 1.14–1.22 s after its commit in both arms. Evidence:
-`data/reports/rolling_start_gate_r1_2026-11-25.json`. What was not tested (a curve, a grade, another speed, a track that declares the key) is
-listed in tasks.md.
+`data/reports/rolling_start_gate_r1_2026-11-25.json`. What was not tested (another speed, a track that declares the key) is listed in
+tasks.md.
+
+**No initial yaw rate — by measurement, not by omission (gate R2, criteria committed first, `a609331`).** `StartRolling` zeroes the angular
+velocity, so a start on an arc begins with a yaw rate of 0 against the path's v·κ. At four corridor points (R343–R1592, −4.9 … +3.5 %), from
+rest and rolling at 12 m/s, both cadence regimes: 16 of 16 on O1's per-run criteria; the rolling start peaks at 0.017–0.069 m and ≤ 0.66° and
+is close to proportional to the start curvature (20–29 m² × |κ₀|). Evidence `data/reports/rolling_start_gate_r2_2026-11-25.json`. The bound of
+that evidence is R343 at 12 m/s: a rolling start on a tighter arc (any base-track curve) is untested, and it is the case that would name the
+kick as a defect.
 
 ## Longitudinal inner loop — one acceleration estimate; measured-jerk cap retired (2026-11-04, T-ACC-G2-APPROACH-AUTHORITY-UNMASKED)
 

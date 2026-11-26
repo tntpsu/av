@@ -1,6 +1,47 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-25 19:38 (gate R2 — a rolling start on a curve / grade — is preregistered in `tasks.md`, not yet run; lint `map_odometer_vs_gt` now anchors its station comparison in plan view, `cc31bd9` — a deep moved start on a grade read up to 0.95 m behind, the stack's seed was right; no player change, no config change). Previous: 2026-11-25 15:41 (a drive can start at speed — `ff73d8b`; gate R1 passed 24 of 24, O3 clause 2 the user's to confirm; the pool is bounded and a prune writes its own manifest — `6a4a0f2`, `4a3b71c`, `475fc32`; the player was rebuilt 14:26; local main is not pushed).
+**Last updated:** 2026-11-25 20:02 (gate R2 passed every preregistered criterion, 16 of 16 — a rolling start on a curve / grade at four corridor points, start peak ≤ 0.069 m with no initial yaw rate, so no C# was built; lint `map_odometer_vs_gt` anchored in plan view, `cc31bd9`; no player, config or scorer change; O3 clause 2 the user's to confirm; night 5 not yet run; local main is not pushed). Previous: 2026-11-25 15:41 (a drive can start at speed — `ff73d8b`; gate R1 passed 24 of 24; the pool is bounded and a prune writes its own manifest — `6a4a0f2`, `4a3b71c`, `475fc32`; the player was rebuilt 14:26).
+
+## 2026-11-25 20:02 — a rolling start on a curve / grade passes what a standing one passes: gate R2 16 of 16 (O3 clause 2, the user's to confirm) — not pushed
+
+**State: no player, controller, config or scorer change; one lint ruler fixed.** Commits since the 15:41 entry: `cc31bd9` (lint
+`map_odometer_vs_gt` anchors its station comparison in plan view), `a609331` (gate R2 preregistered), `4e99212` (fix log) and this entry's. The
+record is in `tasks.md` under T-CAP-ROLLING-START ("gate R2"); per-run evidence `data/reports/rolling_start_gate_r2_2026-11-25.json`. The 12
+probe and 16 gate recordings were written outside the pool and exist only in the session scratchpad.
+
+### Measurement
+
+- **Gate R2 — criteria committed 19:38:51 (`a609331`), runs launched 19:39:04 → 19:57:36.** Four corridor start points (R1592 left at −3.7 %,
+  R343 right at −2.8 %, R592 left at −4.9 %, R806 left at +3.5 %) × standing / rolling at 12 m/s × awake / asleep × 1 run. C1 rolling 8 of 8; C2
+  standing 8 of 8; no cell voided, no re-run. Every layer ≥ 99.4, 0 e-stops, lint 0 FAIL / 0 WARN on all 16, sustained-side medians
+  11.89–12.08 m/s, every run in its cell's cadence regime (awake = `awake-mixed`, regular-50 ms fraction 0.37–0.69; asleep 0.03–0.04).
+- **The start peak with no initial yaw rate is small.** Rolling 0.017–0.069 m and ≤ 0.66° (the worst on R343; one earlier probe there read
+  0.087 m), standing 0.004–0.021 m, against a 0.40 m bar; after the start window the arms are indistinguishable. The rolling peak is close to
+  proportional to the start curvature (20–29 m² × |κ₀|).
+- **A ruler defect found by the probes and fixed before the criteria were written (`cc31bd9`).** Lint `map_odometer_vs_gt` anchored its
+  plan-view comparison at a 3-D first station: a start 2971 m into km 37 read 0.95 m behind on every frame. The stack's seed was right — no
+  caveat on O3 clause 1. The freshest recording of each of the pool's 33 tracks: no number and no verdict moved.
+- **Observed, not diagnosed:** on a constant grade the speed trims to 12.00 with a time constant near 10 s and the sign of the grade (low on a
+  descent, high on a climb), from a rolling start too (T-LONG-LAUNCH-OVERSHOOT, 11-25 evening note).
+
+### Mechanism
+
+- None claimed for the start peak: R2 compares outcomes. By the decision rule fixed in the preregistration the v0·κ kick is NOT built —
+  `StartRolling` still zeroes the angular velocity.
+
+### Not tested
+
+- Any arc tighter than R343 — every base-track curve (the path's yaw rate at the profile speed is 5–8× larger there); a speed other than
+  12 m/s; a rolling start with traffic on a curve; a track that declares the rolling start; the ground-truth follower; the regular awake
+  cadence and the unattended-night cluster; one run per cell.
+
+### Open — the user's decisions (added to the 15:41 list below)
+
+- **Confirm O3 clause 2** on R1 + R2 (and clauses 1 and 3). If all three stand, O3 is done and O2 is next in the confirmed order.
+- Whether a `--start-distance` launch should be tagged as an experiment — today a moved-start run written to the pool becomes its track's
+  freshest sample.
+- Whether to diagnose the grade-signed speed trim (report, not tune).
+- Night 5 (2026-11-26) is not read: it had not run when this was written.
 
 ## 2026-11-25 15:41 — a drive can start at speed: rolling-start gate R1 passed 24 of 24 (O3 clause 2, the user's to confirm); the recordings pool is bounded (O0) — not pushed
 

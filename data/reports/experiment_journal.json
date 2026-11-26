@@ -2431,5 +2431,28 @@
     ],
     "superseded_by": null,
     "resolved_by": "ff73d8b"
+  },
+  {
+    "date": "2026-11-25",
+    "target_metric": "o3_clause2_curve_grade_gate_runs_passed",
+    "target_track": "i79_nb_km37_rolling_noleadin, i79_nb_km37_rolling, i79_nb_km3_steep_curve, i79_nb_km53_climb",
+    "approach": "Gate R2 of T-CAP-ROLLING-START (criteria committed before the runs, a609331): the existing rolling start - body velocity set, angular velocity zeroed - at four corridor points on an arc and a grade (R1592 / R343 / R592 / R806; -3.7 / -2.8 / -4.9 / +3.5 %), standing and rolling at 12 m/s, both cadence regimes, 1 run per cell = 16 runs. The proposed C# change (an initial yaw rate v0*kappa) was NOT built: twelve non-verdict probes named no defect, and the gate was written to decide whether one exists.",
+    "fix_level": "VALIDATION",
+    "hypothesis": "A run that starts at 12 m/s on a curve or a grade passes what a standing start at the same point passes, without an initial yaw rate.",
+    "outcome": "IMPROVEMENT",
+    "outcome_status": "RESOLVED",
+    "metric_before": 0.0,
+    "metric_after": 16.0,
+    "root_cause_of_failure": null,
+    "root_cause_detail": "No criterion missed: C1 rolling 8 of 8, C2 standing 8 of 8, no cell voided, 0 re-runs; lint 0 FAIL / 0 WARN on all 16. Rolling start peak 0.017-0.069 m and <= 0.66 deg against a 0.40 m bar (standing 0.004-0.021 m), close to proportional to the start curvature (20-29 m^2 x |kappa0|). Two rulers were corrected BEFORE the preregistration, both found by the probes and both misreading the standing arm: lint map_odometer_vs_gt anchored its plan-view comparison at a 3-D first station (cc31bd9), and the judge's speed window sampled the two arms at different phases of a grade-signed speed trim. Not tested: any arc tighter than R343 (every base-track curve), a speed other than 12 m/s, traffic on a curve, a declared rolling start, the GT follower. Not diagnosed: the grade-signed speed trim (T-LONG-LAUNCH-OVERSHOOT).",
+    "iterations_spent": 1,
+    "files_changed": [
+      "docs/agent/tasks.md",
+      "data/reports/rolling_start_gate_r2_2026-11-25.json",
+      "tools/gt_station_replay.py",
+      "tools/debug_visualizer/backend/invariant_lint.py"
+    ],
+    "superseded_by": null,
+    "resolved_by": "a609331 (preregistration) + this entry's commit (result)"
   }
 ]

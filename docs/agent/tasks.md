@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-25 19:38 (T-CAP-ROLLING-START gate R2 preregistered before any gate run — a start at 12 m/s on a curve / grade: 4 corridor points × 2 arms × 2 cadence regimes, 16 runs; twelve non-verdict probes named no defect, so no v0·κ kick is built; two rulers corrected first — lint `map_odometer_vs_gt` anchored in plan view (`cc31bd9`) and the judge's speed window anchored to reaching speed). Previous: 2026-11-25 15:41 (T-CAP-ROLLING-START gate R1 passed — every preregistered criterion met, 24 of 24, no re-run; `data/reports/rolling_start_gate_r1_2026-11-25.json`; O3 clause 2 is the user's to confirm).
+**Last updated:** 2026-11-25 20:02 (T-CAP-ROLLING-START gate R2 passed — a start at 12 m/s on a curve / grade, four corridor points × standing / rolling × both regimes: every preregistered criterion met, 16 of 16, no re-run; rolling start peak ≤ 0.069 m with no initial yaw rate, so the v0·κ kick is not built; evidence `data/reports/rolling_start_gate_r2_2026-11-25.json`; not tested: any arc tighter than R343. T-LONG-LAUNCH-OVERSHOOT: a grade-signed speed trim noted, not diagnosed). Previous: 2026-11-25 19:38 (gate R2 preregistered before any gate run, `a609331`; two rulers corrected first — lint `map_odometer_vs_gt` anchored in plan view, `cc31bd9`, and the judge's speed window).
 
 ---
 
@@ -1145,6 +1145,17 @@ depth of the dip follows the section.
   the outer loop's state through the hand-over from the launch ramp to the hold (analyze §28b "Speed hold", lint `speed_hold_authority`), and
   the reference the profile hands the loop at the top of the ramp.
 - Why it is filed: O3's clause 2 (a start at 12 m/s) and O2 (a launch behind a lead) both read the first 30 s. The base tracks were not read for it.
+- **2026-11-25 evening — on a constant grade the speed trims to 12.00 with a time constant near 10 s and the SIGN of the grade, from a rolling
+  start too (twelve probes 19:08 → 19:23 and gate R2's sixteen runs; measurement only, NOT diagnosed, nothing tuned).** Medians in 5 s bins from a
+  start at 12 m/s, awake and asleep within 0.01: constant −2.8 % (km 37 at 2970 m) 11.87, 11.89, 11.94, 11.97, 11.99, 12.00, 12.00; constant
+  +3.5 % (km 53 at 940 m) 12.16, 12.12, 12.07, 12.04, 12.02, 12.01, 12.01, 12.01, 12.00; −4.9 % easing to −1.1 % over 25 s (km 3 at 3515 m)
+  11.81, 11.84, 11.90, 11.97, 12.05, 12.10, then back to 12.02; km 37's sag from −3.7 % to +3.0 % 11.84, 11.87, 11.94, 12.03, 12.04, 12.11,
+  12.15, then back to 12.01. A rolling start's minimum is 11.79–11.86 m/s at 3.4–3.8 s on the descents and 11.88 at 0.3 s on the climb. From
+  rest the first two bins are the launch (3.8–5.1, 10.8–11.5) and the same trim follows (−2.8 %: 11.76–11.78, 11.82–11.85, 11.89–11.91, 11.94,
+  11.97, 11.99, 12.00). So the 0.1–0.2 m/s offset after a launch on these sections is not the launch: low on a descent, high on a climb, and
+  it follows a changing grade. Hypothesis only: the grade feed-forward over-compensates gravity by a few per cent of g·sin θ and the outer PI
+  trims it. Inside every gate (the nearest: 11.89 m/s against 11.85 on −4.9 % from rest). It is why gate R2's speed window starts 10 s after
+  the car first reaches 11.5 m/s rather than 10 s into the run.
 - **2026-11-25 — the acceleration phase pulses from rest AND from 12 m/s (two L2 runs, awake; measurement only).** First 20 s, standing
   (`20261122_220832`): 17 throttle ↔ brake alternations, brake on 55 of 420 frames, speed up to 0.51 m/s above `target_speed_final`. Rolling at
   12 m/s (`20261125_142649`): 7 alternations, brake on 85 of 444 frames, 0.70 m/s above. In the rolling run a throttle of 0.24 at 12 m/s
@@ -2530,6 +2541,54 @@ No C# is built without a named defect, so R2 gates the start AS IT IS.
   larger (0.17 rad/s on s_loop's R40, 0.28 on the hairpin's R15, against 0.035 here); a speed other than 12 m/s; a rolling start with traffic on a curve; a track that declares the rolling start in its own file; the ground-truth
   follower; the regular (non-mixed) awake cadence and the unattended-night cluster; a start on a crest or sag beyond A's mild one; a lane other
   than the default.
+
+*Gate R2 — result (2026-11-25; launches 19:39:04 → 19:57:36, finished 19:58:53).* **Every preregistered criterion met; no run repeated, no cell
+voided.** Criteria committed 19:38:51 (`a609331`); the judge was last changed 19:36:22. The 16 runs are written here as clock times only; names,
+criteria and per-run numbers are in `data/reports/rolling_start_gate_r2_2026-11-25.json`. The recordings are not in the pool.
+
+| Criterion | Reading |
+|---|---|
+| C1 — every rolling run meets every per-run criterion | **8 of 8** |
+| C2 — every standing run meets them | **8 of 8**; no cell voided |
+| T — identity | 16 of 16: the cell's track id; first GT station 0.01–1.01 m from the requested start (bar 3.0 m) |
+| O1a–O1c — layers, e-stops, lint | 16 of 16: overall 99.9–100.0, lowest layer 99.4 (Trajectory, rolling at B, awake); 0 e-stops; lint **0 FAIL and 0 WARN** on all 16 |
+| O1d — the four named lints | 16 of 16 PASS, `map_odometer_vs_gt` included on the standing moved starts that WARNed before `cc31bd9` |
+| O1e — speed on sustained sides | 16 of 16, none n/a: rolling 11.95–12.07 m/s, standing 11.89–12.08 (band 11.85–12.15). The thin margin named before the run held at 0.04–0.05 (standing at C, 11.90 awake / 11.89 asleep) |
+| B1 / B4 — spawn, regime | `spawn_chassis_impulse` PASS on 16; awake block `awake-mixed` (regular-50 ms fraction 0.37–0.69, median dt 50.0 ms), asleep block `asleep` (0.03–0.04, 35.3–35.7 ms) |
+| R — the declared start | rolling: lint `rolling_start_speed` PASS, 12.00 m/s applied on every frame, first recorded speed 11.97–12.03 m/s, experiment-tagged, 8 of 8; standing: none applied, no tag, 8 of 8 (first reaching 11.5 m/s at 7.61–7.97 s) |
+| S — start peak ≤ 0.40 m | 16 of 16: rolling **0.017–0.069 m**, standing 0.004–0.021 m |
+| Unity health | 1,258–1,313 frames per run; launcher exit 0 and no build on all 16; 0 re-runs |
+
+| Point (arc, grade at the start) | Arm | Start peak cross-track, m (awake / asleep) | Start peak heading, ° | Peak after the window, m | Sustained-side median, m/s | Overall / lowest layer (awake · asleep) |
+|---|---|---|---|---|---|---|
+| A — km 37, file start (R1592 left, −3.7 %) | standing | 0.004 / 0.004 | 0.14 / 0.14 | 0.004 / 0.004 | climb 12.08 / 12.08 | 100.0 / 99.9 · 100.0 / 99.9 |
+| A — km 37, file start (R1592 left, −3.7 %) | rolling | 0.018 / 0.017 | 0.16 / 0.15 | 0.008 / 0.005 | climb 12.07 / 12.07 · descent 11.95 / 11.95 | 100.0 / 99.8 · 100.0 / 99.9 |
+| B — km 37 at 2970 m (R343 right, −2.8 %) | standing | 0.016 / 0.013 | 0.43 / 0.36 | 0.033 / 0.023 | descent 11.98 / 11.97 | 99.9 / 99.7 · 99.9 / 99.7 |
+| B — km 37 at 2970 m (R343 right, −2.8 %) | rolling | 0.068 / 0.069 | 0.66 / 0.66 | 0.030 / 0.021 | descent 12.00 / 12.00 | 99.9 / 99.4 · 99.9 / 99.5 |
+| C — km 3 at 3515 m (R592 left, −4.9 %) | standing | 0.008 / 0.008 | 0.26 / 0.24 | 0.009 / 0.011 | descent 11.90 / 11.89 | 99.9 / 99.8 · 99.9 / 99.8 |
+| C — km 3 at 3515 m (R592 left, −4.9 %) | rolling | 0.042 / 0.036 | 0.41 / 0.38 | 0.011 / 0.009 | descent 11.96 / 11.96 | 99.9 / 99.6 · 99.9 / 99.7 |
+| D — km 53 at 940 m (R806 left, +3.5 %) | standing | 0.021 / 0.017 | 0.29 / 0.23 | 0.000 / 0.000 | climb 12.01 / 12.01 | 100.0 / 99.8 · 100.0 / 99.9 |
+| D — km 53 at 940 m (R806 left, +3.5 %) | rolling | 0.029 / 0.031 | 0.27 / 0.27 | 0.002 / 0.001 | climb 12.01 / 12.01 | 99.9 / 99.7 · 99.9 / 99.8 |
+
+*Decision (the rule fixed in the preregistration):* C1 and C2 are both met, so **the zero-yaw-rate start is not a named defect at corridor
+curvature and the v0·κ kick is not built.** `StartRolling` is unchanged.
+*Measurement (reported, not gated):* at the same point a rolling start costs 0.008–0.056 m of start peak over a standing one (largest at B,
+0.069 against 0.013–0.016 m) and at most 0.30° of heading (B: 0.66° against 0.36–0.43°); after the start window the two arms are
+indistinguishable (peak ≤ 0.033 m, RMS ≤ 0.007 m). The mean yaw rate over the first second of a rolling run is 1.23–1.35× the path's
+−v·κ. The rolling start peak is close to proportional to the start curvature: 20–29 m² × |κ₀| over the eight runs (R343 → 0.069 m,
+R592 → 0.04, R806 → 0.03, R1592 → 0.02). Minimum speed in a rolling start window 11.79–11.89 m/s — at 3.4–3.8 s on the three descents, at
+0.25–0.28 s on the climb. The twelve probes of 19:08 → 19:23 at the same cells read within 0.018 m of the gate; the largest rolling start
+peak in all 28 runs is a probe's 0.087 m (B, awake).
+*Mechanism:* none claimed — R2 compares outcomes. Two readings are consistent with the numbers and neither was decomposed: a yaw rate built
+from zero over a fixed fraction of a second gives a peak proportional to κ₀, and a first-second yaw rate above the path's is what recovering
+the heading lost in that time looks like. **It is not a licence to extrapolate:** at 12 m/s the same ratio would reach the 0.40 m bar
+near R60, and no arc that tight is driven at 12 m/s (the profile's 0.12 g allows 8.4 m/s there) — the speed dependence was not measured.
+*Not tested:* everything under "Not covered by R2" above, unchanged — first of all any arc tighter than R343 (every base-track curve). Also:
+one run per cell (the two regimes repeated each other to ≤ 0.006 m of start peak, the probes to ≤ 0.018 m); the standing arm of S spans a
+longer window (≈ 17.8 s) than the rolling arm (10 s).
+*Left for the user:* confirm O3 clause 2 with this added to R1; whether a `--start-distance` launch should be tagged as an experiment (today it
+is not, so a moved-start run written to the pool becomes its track's freshest sample — these 28 probe and gate recordings were kept out of it
+by hand); whether to diagnose the grade-signed speed trim noted under T-LONG-LAUNCH-OVERSHOOT (2026-11-25 evening).
 
 **T-TRACK-GEOMETRY-CHECK-LAUNCH-COST — DONE 2026-11-18 (infrastructure).** `av_stack/track_geometry.py::find_geometry_violations` runs at every launch
 (`AVStack.__init__` → `_load_reference_entry_track_profile`) and compared every 0.5 m centreline segment with every other one: O(n²). Added 2026-03-11 (`72557ae`) after a mis-specified `mixed_radius.yml`
