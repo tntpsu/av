@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-25 20:40 (T-EXP-MOVED-START-TAG done — a launch that moves the start point writes `track.start_position_source: launch_option` and reads `EXPERIMENT=start_override:start_position`; every freshest-per-track picker rejects it; replay over the pool: no pick changes; `steer_gain_by_speed` judges both start overrides). Previous: 2026-11-25 20:02 (T-CAP-ROLLING-START gate R2 passed — a start at 12 m/s on a curve / grade, 16 of 16, no re-run; rolling start peak ≤ 0.069 m with no initial yaw rate, so the v0·κ kick is not built; not tested: any arc tighter than R343).
+**Last updated:** 2026-11-25 20:55 (T-CAP-ROLLING-START gate R3 PREREGISTERED — a start at the profile speed inside s_loop's R40 arcs, standing against rolling, 8 runs; criteria and the decision rule committed before any gate run). Previous: 2026-11-25 20:40 (T-EXP-MOVED-START-TAG done — a launch that moves the start point writes `track.start_position_source: launch_option` and reads `EXPERIMENT=start_override:start_position`; every freshest-per-track picker rejects it; replay over the pool: no pick changes; `steer_gain_by_speed` judges both start overrides).
 
 ---
 
@@ -2589,6 +2589,56 @@ longer window (≈ 17.8 s) than the rolling arm (10 s).
 *Left for the user:* confirm O3 clause 2 with this added to R1; whether a `--start-distance` launch should be tagged as an experiment (today it
 is not, so a moved-start run written to the pool becomes its track's freshest sample — these 28 probe and gate recordings were kept out of it
 by hand); whether to diagnose the grade-signed speed trim noted under T-LONG-LAUNCH-OVERSHOOT (2026-11-25 evening).
+
+**T-CAP-ROLLING-START — gate R3 (a start on a base-track arc at the profile speed), preregistered 2026-11-25 20:55, before any gate run.**
+*Why:* R2's first "not covered" item — every base-track curve asks for 5–8× the corridor's yaw rate. Nine NON-VERDICT probes on the 14:26 player
+(launches 20:35 → 20:43, scratchpad recordings): s_loop from its file start, and standing / rolling at 6.86 m/s at two points inside R40 arcs, in
+both cadence regimes. Every layer ≥ 95 on all eight; in the first two seconds the rolling arm ran 0.20–0.25 m OUTSIDE the arc (standing ≤ 0.06 m),
+with a steering peak of 0.54–0.69 (settled ≈ 0.36) and Trajectory 96.1–96.9 against 97.7–98.0. No defect is named by a passed gate, so R3
+gates the start AS IT IS; what the first second shows is recorded below as measurement.
+*Rulers the probes corrected before this entry (each on the STANDING arm — the control):*
+- R2's **O1d** cannot be met on a flat track as written: `grade_speed_hold` is SKIP on s_loop, and `map_odometer_vs_gt` WARNs on s_loop from the
+  45 m point in BOTH arms and from the file start (1.2–1.8 m near station 86 m, inside the 1–3 m WARN band; not diagnosed here). O1d is PAIRED in
+  R3: each of the four lints reads no worse on the rolling run than on the standing run of the same cell (PASS = SKIP < WARN < FAIL), none FAIL.
+- since `d82fde5` a standing moved start reads `EXPERIMENT=start_override:start_position`; criterion **R** expects it (and so checks tonight's tag
+  on four more launches).
+- **Known before the run, and not a criterion in R2 either:** every rolling probe WARNs `lmpc_writer_reference_gap` (mean camera − inter-frame
+  e_lat ∓0.037–0.039 m; standing PASS at +0.001). The rule averages over the LMPC arc frames and assumes a settled offset; on a rolling start
+  those frames are the first 14, while the error moves ≈ 0.35 m/s. Reported per run. Whether a start-only WARN should gate is a new round's question.
+*The question:* does a run that starts at the profile speed inside a base-track arc pass what a standing start at the same point passes?
+- **Runs: 2 points × 2 arms × 2 cadence regimes × 1 run = 8.** One run per cell: the probes repeated to within 0.04 m of start peak across the
+  regimes. **E** `tracks/s_loop.yml --start-distance 45` (R40 right, 20 m into the arc), 40 s; **F** `--start-distance 240` (R40 left, 13.6 m
+  in), 20 s. Rolling at **6.86 m/s** = √(0.12 g · 40 m), the speed owner's own speed there (12 m/s on R40 is 0.37 g — not a start the profile
+  would produce). Launch as R2 (`--camera-stride 22 --skip-unity-build-if-clean --recording_dir <scratchpad>`, `--ego-initial-speed 6.86`); the
+  awake block (`caffeinate -d -u`), then asleep (`pmset displaysleepnow` before each launch); standing before rolling inside a block. No C#
+  edit, no rebuild. The recordings stay out of the pool.
+- **C1 (the clause):** every rolling run meets every per-run criterion — 4 of 4. **C2 (the comparison is valid):** every standing run meets
+  them — 4 of 4; a standing miss voids its cell and is never read as a rolling pass.
+- *Per-run criteria (R2's judge with the adaptations named here, frozen with this entry):* **T** track id `s_loop`, first GT station within
+  3.0 m of the requested start · **O1a** every scored layer ≥ 95 · **O1b** 0 emergency stops · **O1c** 0 lint FAIL · **O1d** paired, as above ·
+  **O1e** n/a (no grade; the minimum speed in the start window is reported) · **B1** lint `spawn_chassis_impulse` PASS · **B4** the cadence
+  line begins with the cell's regime (a wrong-regime run is re-run once, reported, counts in neither cell) · **R** rolling: lint
+  `rolling_start_speed` PASS, 6.86 m/s applied on every frame, `EXPERIMENT=start_override:ego_initial_speed`; standing: none applied,
+  `EXPERIMENT=start_override:start_position` · **S** max |at-car cross-track| ≤ 0.40 m from the first frame to 10 s after first reaching
+  6.36 m/s (R2's window and bar; its 11.5 was 12 − 0.5).
+- *Unity health:* a launch that leaves no recording, or one under 200 frames, is re-run once and reported; exit 139 stops the gate.
+- *Reported, not gated:* start-peak cross-track and heading, the steering peak in the first 2 s, the frames before the first regime switch,
+  `lmpc_writer_reference_gap`, overall and the minimum layer.
+- **The decision rule, fixed now:** C1 and C2 both met → a rolling start at the profile speed on R40 passes the gates a standing start passes;
+  its first-second excursion is recorded as the bound and nothing is built — whether that excursion is a defect is the user's call. A rolling
+  miss in a cell whose standing run passes → the start is a named defect, fixed in a NEW round (not tonight). **A missed criterion stands.**
+- *Thin margins, stated before the run:* rolling Trajectory 96.1 on the awake probe at F (1.1 above the bar); SpeedCompliance 96.7–97.4 on the
+  20 s runs at F in both arms (a short run that ends on the arcs).
+- *The first second of the rolling probes (measurement; the mechanism is NOT established):* Unity's applied `vehicle/steering_input` is 0 on
+  the first three recorded frames in BOTH arms (the first command lands at ≈ 0.17 s); the LMPC's command is exactly 0.150 — its per-step rate
+  bound `mpc_delta_rate_max` — on each of the first four camera frames, solver `solved` in 0.3–0.5 ms, then rises 0.15 a frame (the inter-frame
+  writer's first update is on the fifth frame); the regime is LMPC for 14 frames and Stanley from 0.67–0.70 s, because the selector starts in
+  LMPC and its hold (`stanley_min_hold_frames` 15) applies to the first decision as to any other. From rest all of this passes at walking pace
+  (the same hand-off is at 1.95 s and 3.5 m/s). An estimate, not a measurement: the dead time plus the steering actuator's lag from a straight
+  wheel and zero yaw rate account for roughly half of the excursion; the rest is the controller's first frames.
+- *Not covered by R3:* an arc tighter than R40 (the hairpin's R15–R20); a speed above the profile speed on an arc; a start within a second of
+  a curvature change (E and F are ≥ 13 m from an arc end); traffic; the regular (non-mixed) awake cadence and the unattended-night cluster; the
+  ground-truth follower; a lane other than the default; a track that declares the rolling start in its own file.
 
 **T-EXP-MOVED-START-TAG — DONE 2026-11-25 20:40 (infrastructure, O0).** A `--start-distance` launch moved the car and nothing in the recording
 said so: written to the pool, such a run was its track's freshest sample for every picker (gate R2's 28 recordings were kept out by hand).
