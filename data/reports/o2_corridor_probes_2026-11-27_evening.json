@@ -1,0 +1,461 @@
+{
+ "what": "O2 (traffic on the real road) - first-time PROBES of the two trials the corridor still lacks: an abort (C4) and a brake to a stop (C5), each in both display modes. NOT a gate: no preregistered criteria, no verdict.",
+ "date": "2026-11-27",
+ "window": "18:09-18:17",
+ "player_built": "2026-11-25 14:26",
+ "head": "db58aa1",
+ "runs_per_cell": 1,
+ "start": "standing, each YAML's own start",
+ "scenario_files": "session scratchpad only - no file entered tracks/scenarios/",
+ "overlay": "config/acc_corridor.yaml through each file's '# config:' header; verified per run from the launcher's 'Scenario config:' line (lint scenario_config_overlay reads 'not a scenario track' on a scratchpad track id, and track_end_reach SKIPs)",
+ "cadence_check": "tools/cadence_pattern.py per run; all four cells matched their label on the first attempt",
+ "readers": [
+  "tools/analyze/lint_recording_invariants.py",
+  "tools/analyze/analyze_drive_overall.py",
+  "tools/analyze/acc_pipeline_analysis.py --file",
+  "tools/analyze/lane_change_scenario_gate.py --scenario highway_3lane_l3_abort_accelerating_follower (the highway table, as a reader)",
+  "python3 -m tools.lane_change_analysis",
+  "single-field reads of speed / radar gap / IDM demand / throttle / brake around the stop (diagnosis)"
+ ],
+ "cells": [
+  {
+   "id": "C4 awake",
+   "launched": "18:09",
+   "recording": "recording_20261127_180923.h5",
+   "base": "tracks/corridors/i79_nb_km37_rolling.yml",
+   "duration_s": 120,
+   "traffic": "lead lane 1, 8 m/s constant, 130 m ahead; lane-0 car 37 m ahead at 8 m/s that accelerates at 8 m/s2 to 25 m/s 0.5 s after the ego's commit; lane_change_permitted true",
+   "frames": 2581,
+   "cadence": "awake-mixed",
+   "regular_50ms_fraction": 0.45,
+   "median_dt_ms": 50.0,
+   "lint": "0 FAIL, 0 WARN, 30 PASS, 11 SKIP",
+   "overall": 99.4,
+   "layers": {
+    "Perception": 96.7,
+    "Trajectory": 99.2,
+    "all others": 100.0
+   },
+   "judge_highway_l3_table": "PASS",
+   "changes": [
+    [
+     38.93,
+     1,
+     0,
+     "aborted_justified"
+    ],
+    [
+     48.6,
+     1,
+     0,
+     "success",
+     4.69
+    ],
+    [
+     75.27,
+     0,
+     1,
+     "success",
+     3.54
+    ]
+   ],
+   "first_commit": {
+    "t_s": 38.93,
+    "speed_mps": 10.24,
+    "radar_gap_m": 45.5,
+    "target_lane_follower_gap_m": 44.0,
+    "incentive_mps2": 0.45,
+    "margin": 3.44
+   },
+   "abort": {
+    "t_s": 40.08,
+    "after_commit_s": 1.15,
+    "reason": "aborted_follower",
+    "margin": -0.08,
+    "progress": 0.172,
+    "planned_body_clearance_m": 0.585,
+    "planned_turnaround_m": 1.535,
+    "excursion_m": 0.373,
+    "car_beyond_planned_turnaround_m": 0.108,
+    "offset_at_plus_6s_m": 0.006,
+    "crossings": 0,
+    "return_path_m": 23.68
+   },
+   "second_commit": {
+    "t_s": 48.6,
+    "after_first_s": 9.67,
+    "speed_mps": 8.98,
+    "radar_gap_m": 30.07
+   },
+   "between_abort_and_second_commit": {
+    "speed_min_mps": 8.99,
+    "radar_gap_min_m": 30.14,
+    "idm_min_mps2": -0.19
+   },
+   "car_accel_p95_per_completed_change": [
+    0.481,
+    0.812
+   ],
+   "a_rem": [
+    1.086,
+    1.015
+   ],
+   "peak_path_error_m": [
+    0.032,
+    0.065
+   ],
+   "ttc_min_s": 19.84,
+   "collisions": 0
+  },
+  {
+   "id": "C4 asleep",
+   "launched": "18:13",
+   "recording": "recording_20261127_181336.h5",
+   "base": "tracks/corridors/i79_nb_km37_rolling.yml",
+   "duration_s": 120,
+   "frames": 2508,
+   "cadence": "asleep",
+   "regular_50ms_fraction": 0.04,
+   "median_dt_ms": 35.5,
+   "lint": "0 FAIL, 0 WARN, 30 PASS, 11 SKIP",
+   "overall": 99.5,
+   "layers": {
+    "Perception": 96.7,
+    "Trajectory": 99.3,
+    "all others": 100.0
+   },
+   "judge_highway_l3_table": "PASS",
+   "changes": [
+    [
+     39.65,
+     1,
+     0,
+     "aborted_justified"
+    ],
+    [
+     49.3,
+     1,
+     0,
+     "success",
+     4.72
+    ],
+    [
+     76.0,
+     0,
+     1,
+     "success",
+     3.52
+    ]
+   ],
+   "first_commit": {
+    "t_s": 39.65,
+    "speed_mps": 10.26,
+    "radar_gap_m": 45.69,
+    "target_lane_follower_gap_m": 44.0,
+    "incentive_mps2": 0.46,
+    "margin": 3.43
+   },
+   "abort": {
+    "t_s": 40.81,
+    "after_commit_s": 1.16,
+    "reason": "aborted_follower",
+    "margin": -0.31,
+    "progress": 0.175,
+    "planned_body_clearance_m": 0.581,
+    "planned_turnaround_m": 1.531,
+    "excursion_m": 0.374,
+    "car_beyond_planned_turnaround_m": 0.105,
+    "offset_at_plus_6s_m": 0.002,
+    "crossings": 0,
+    "return_path_m": 23.85
+   },
+   "second_commit": {
+    "t_s": 49.3,
+    "after_first_s": 9.65,
+    "speed_mps": 8.99,
+    "radar_gap_m": 30.13
+   },
+   "between_abort_and_second_commit": {
+    "speed_min_mps": 9.0,
+    "radar_gap_min_m": 30.15,
+    "idm_min_mps2": -0.19
+   },
+   "car_accel_p95_per_completed_change": [
+    0.51,
+    0.854
+   ],
+   "a_rem": [
+    1.086,
+    1.015
+   ],
+   "peak_path_error_m": [
+    0.024,
+    0.058
+   ],
+   "ttc_min_s": 19.85,
+   "collisions": 0
+  },
+  {
+   "id": "C5 awake",
+   "launched": "18:11",
+   "recording": "recording_20261127_181146.h5",
+   "base": "tracks/corridors/i79_nb_km3_steep_curve.yml",
+   "duration_s": 90,
+   "traffic": "lead lane 1, 40 m ahead at 10 m/s, hard_brake at 45 s to 0 m/s at Unity's fixed 3.0 m/s2; lane_change_permitted false",
+   "frames": 1934,
+   "cadence": "awake-mixed",
+   "regular_50ms_fraction": 0.45,
+   "median_dt_ms": 50.0,
+   "lint": "0 FAIL, 0 WARN, 24 PASS, 17 SKIP",
+   "overall": 100.0,
+   "speed_compliance": "n/a (0 eligible frames - the lead owns the speed all run)",
+   "acc_score": 100.0,
+   "ttc_min_s": 3.15,
+   "collisions": 0,
+   "estop_frames": 0,
+   "radar_gap_min_m": 1.87,
+   "post_conv_rmse_vs_eq_m": 2.07,
+   "idm_demand": {
+    "approach_min_mps2": -1.29,
+    "approach_min_at": "48.93 s, v 7.36 m/s, gap 26.6 m",
+    "frames_below_minus_1_approach": 27,
+    "frames_below_minus_1_after_first_stop": 15,
+    "run_min_mps2": -2.48,
+    "run_min_at_s": 59.85
+   },
+   "card7_idm_delivery": "PASS (42 frames, IDM p50 -1.18, delivered/IDM p50 1.33)",
+   "card6": "not exercised (9 frames, need 20)",
+   "jerk_gate_metric_uniform_grid_mps3": 1.06,
+   "commanded_jerk_p95_mps3": 1.404,
+   "accel_p95_mps2": 1.396,
+   "stop": {
+    "first_standstill_t_s": 58.57,
+    "gap_at_first_standstill_m": 2.56,
+    "rest_gap_m": 2.07,
+    "fraction_standing_after": 0.96,
+    "forward_creeps": [
+     {
+      "t_s": "59.53-60.37",
+      "v_max_mps": 0.63,
+      "gap_m": "2.52->2.13",
+      "idm_min_mps2": -2.48,
+      "throttle_on_s": 0.27,
+      "brake_max": 0.5
+     },
+     {
+      "t_s": "67.10-67.20",
+      "v_max_mps": 0.23,
+      "gap_m": "2.13->2.06",
+      "idm_min_mps2": -1.13,
+      "throttle_on_s": 0.2,
+      "brake_max": 0.2
+     },
+     {
+      "t_s": "69.27-69.30",
+      "v_max_mps": 0.2,
+      "gap_m": "2.08->2.07",
+      "idm_min_mps2": -1.07,
+      "throttle_on_s": 0.15,
+      "brake_max": 0.2
+     }
+    ],
+    "throttle_pulse": 0.16,
+    "standing_brake": 0.2,
+    "lint_standstill_rollback": "PASS, 0.00 m backward",
+    "lint_grade_speed_hold": "SKIP",
+    "rest_gap_definition": "median radar gap over the last 10 s",
+    "forward_creeps_definition": "v > 0.1 m/s after the first standstill; gap = radar gap one frame before -> first frame after (radar noise 0.06-0.13 m standing)"
+   },
+   "card2_raw_sign_change_line_per_min": 74.6,
+   "gap_at_lead_brake_m": 42.33
+  },
+  {
+   "id": "C5 asleep",
+   "launched": "18:15",
+   "recording": "recording_20261127_181557.h5",
+   "base": "tracks/corridors/i79_nb_km3_steep_curve.yml",
+   "duration_s": 90,
+   "frames": 1893,
+   "cadence": "asleep",
+   "regular_50ms_fraction": 0.03,
+   "median_dt_ms": 35.4,
+   "lint": "0 FAIL, 0 WARN, 24 PASS, 17 SKIP",
+   "overall": 100.0,
+   "speed_compliance": "n/a (0 eligible frames)",
+   "acc_score": 100.0,
+   "ttc_min_s": 3.11,
+   "collisions": 0,
+   "estop_frames": 0,
+   "radar_gap_min_m": 1.85,
+   "post_conv_rmse_vs_eq_m": 2.08,
+   "idm_demand": {
+    "approach_min_mps2": -1.29,
+    "approach_min_at": "48.77 s, v 7.54 m/s, gap 27.4 m",
+    "frames_below_minus_1_approach": 28,
+    "frames_below_minus_1_after_first_stop": 16,
+    "run_min_mps2": -2.42,
+    "run_min_at_s": 62.26
+   },
+   "card7_idm_delivery": "PASS (44 frames, IDM p50 -1.20, delivered/IDM p50 1.44, accel_cmd_raw pinned at -0.43 on 2 %)",
+   "jerk_gate_metric_uniform_grid_mps3": 1.581,
+   "commanded_jerk_p95_mps3": 1.404,
+   "accel_p95_mps2": 1.52,
+   "stop": {
+    "first_standstill_t_s": 57.88,
+    "gap_at_first_standstill_m": 2.72,
+    "rest_gap_m": 2.03,
+    "fraction_standing_after": 0.93,
+    "forward_creeps": [
+     {
+      "t_s": "58.23-58.87",
+      "v_max_mps": 0.5,
+      "gap_m": "2.69->2.54",
+      "idm_min_mps2": -1.32,
+      "throttle_on_s": 0.2,
+      "brake_max": 0.33
+     },
+     {
+      "t_s": "59.75-60.31",
+      "v_max_mps": 0.34,
+      "gap_m": "2.38->2.29",
+      "idm_min_mps2": -1.1,
+      "throttle_on_s": 0.32,
+      "brake_max": 0.29
+     },
+     {
+      "t_s": "62.03-62.54",
+      "v_max_mps": 0.46,
+      "gap_m": "2.32->2.15",
+      "idm_min_mps2": -2.42,
+      "throttle_on_s": 0.09,
+      "brake_max": 0.37
+     },
+     {
+      "t_s": "75.85-75.89",
+      "v_max_mps": 0.22,
+      "gap_m": "2.03->1.98",
+      "idm_min_mps2": -1.25,
+      "throttle_on_s": 0.07,
+      "brake_max": 0.2
+     }
+    ],
+    "throttle_pulse": 0.16,
+    "standing_brake": 0.2,
+    "lint_standstill_rollback": "PASS, 0.00 m backward",
+    "lint_grade_speed_hold": "SKIP",
+    "rest_gap_definition": "median radar gap over the last 10 s",
+    "forward_creeps_definition": "v > 0.1 m/s after the first standstill; gap = radar gap one frame before -> first frame after (radar noise 0.06-0.13 m standing)"
+   },
+   "card2_raw_sign_change_line_per_min": 94.7,
+   "gap_at_lead_brake_m": 42.61
+  }
+ ],
+ "comparison_stop_on_grade_pool": {
+  "recording": "recording_20261124_041455.h5",
+  "track_id": "hill_g2_stop_on_grade",
+  "grade": "+5 %",
+  "first_standstill": "23.35 s at gap 2.24 m",
+  "forward_creeps_after": 6,
+  "creep_speed_max_mps": 0.49,
+  "throttle_pulse": 0.16,
+  "idm_min_in_creeps_mps2": -0.96,
+  "fraction_standing_after": 0.98,
+  "card2_raw_sign_change_line_per_min": 105.3,
+  "acc_score": 100.0,
+  "nightly_verdict": "PASS"
+ },
+ "predictions_stated_before_the_batch": [
+  {
+   "cell": "C4",
+   "prediction": "first commit 1->0 at 37.5-39.5 s awake / 38.5-40.5 s asleep",
+   "outcome": "38.93 / 39.65 s",
+   "hit": true
+  },
+  {
+   "cell": "C4",
+   "prediction": "radar gap at that commit 46-52 m",
+   "outcome": "45.50 / 45.69 m",
+   "hit": false
+  },
+  {
+   "cell": "C4",
+   "prediction": "follower 38-44 m behind",
+   "outcome": "44.0 / 44.0 m (1 m quantised; the band's edge)",
+   "hit": true
+  },
+  {
+   "cell": "C4",
+   "prediction": "exactly one aborted_follower 1.0-1.6 s after the commit, progress <= 0.25, planned clearance >= +0.3 m",
+   "outcome": "+1.15 / +1.16 s, 0.172 / 0.175, +0.585 / +0.581 m",
+   "hit": true
+  },
+  {
+   "cell": "C4",
+   "prediction": "excursion 0.40-0.80 m",
+   "outcome": "0.373 / 0.374 m (below the band, on the safe side; the harness oracle's own range was 0.36-0.47)",
+   "hit": false
+  },
+  {
+   "cell": "C4",
+   "prediction": "car <= 0.20 m beyond the planned turnaround; <= 0.5 m from the origin lane centre at +6 s",
+   "outcome": "0.108 / 0.105 m; 0.006 / 0.002 m",
+   "hit": true
+  },
+  {
+   "cell": "C4",
+   "prediction": "a later pass 9-11 s after the first commit and a keep-right return, both success",
+   "outcome": "+9.67 / +9.65 s; return at 75.27 / 76.0 s; all success",
+   "hit": true
+  },
+  {
+   "cell": "C4",
+   "prediction": "0 collisions, TTC >= 2.0 s, lint 0 FAIL",
+   "outcome": "0; 19.84 / 19.85 s; 0 FAIL 0 WARN",
+   "hit": true
+  },
+  {
+   "cell": "C5",
+   "prediction": "IDM demand min -1.4...-1.6 m/s2",
+   "outcome": "approach -1.29 / -1.29 (shallower); run minimum -2.48 / -2.42 in a creep after the stop (a phase not predicted)",
+   "hit": false
+  },
+  {
+   "cell": "C5",
+   "prediction": ">= 20 frames below -1.0 (card 7 exercised)",
+   "outcome": "27 / 28 on the approach alone, 42 / 44 with the creeps; card 7 PASS in both modes",
+   "hit": true
+  },
+  {
+   "cell": "C5",
+   "prediction": "TTC min 2.9-3.3 s",
+   "outcome": "3.15 / 3.11 s",
+   "hit": true
+  },
+  {
+   "cell": "C5",
+   "prediction": "stops 1.8-2.3 m behind the stopped lead; 0 collisions, 0 e-stops",
+   "outcome": "rests at 2.07 / 2.03 m, but the FIRST standstill is at 2.56 / 2.72 m and the rest position is reached in 3 / 4 forward creeps; closest 1.87 / 1.85 m; 0; 0",
+   "hit": "rest gap yes; a single clean stop no"
+  },
+  {
+   "cell": "C5",
+   "prediction": "held at standstill on the descent; standstill_rollback / grade_speed_hold not FAIL",
+   "outcome": "no backward travel (lint PASS; grade_speed_hold SKIP), but 3 / 4 forward creeps of 0.20-0.63 m/s in the 11-18 s after the first stop; standing on 96 / 93 % of frames after it",
+   "hit": false
+  }
+ ],
+ "observations": [
+  "T-ACC-STANDSTILL-GAP-CREEP (new, named, not fixed): after the first standstill the car closes the last 0.5-0.7 m to the standing gap in pulses - throttle exactly 0.16 (= control.longitudinal.min_throttle_hold) for 0.1-0.3 s, speed to 0.2-0.6 m/s, IDM demand to -1.1...-2.5 m/s2 on the descent (-0.96 on G2's +5 %), brake to 0.2-0.5. Present in the one pool G2 recording read too (older G2 runs not read); inside every gate. The floor is written in four places in control/pid_controller.py (5328, 5413, 5659, 5666); which one fires is not recorded.",
+  "Card 2's line 'IDM Sign Changes ... (>20/min = hunting pattern)' counts raw sign flips of the GAP ERROR with no deadband; a car resting at its equilibrium gap reads 75-105 per minute on it (C5, G2). The scored hunting term (deadband, post-convergence) is clean: Behavior 100.",
+  "The longitudinal harness overstates the approach demand in both modes (oracle -1.48 awake / -1.84 asleep vs Unity -1.29 / -1.29): an upper bound, not a prediction.",
+  "The abort oracle (keep-right 0.5, two-pass follower clock) contained every abort number Unity produced; the prediction that missed was my widening of it."
+ ],
+ "not_tested": [
+  "more than one run per cell; the unattended night cluster (54-55 Hz); an awake-regular run (both awake cells were awake-mixed, 0.45)",
+  "a corridor abort table (the highway L3 table was used as a reader: its messages name highway lanes) and a brake-to-stop Expected: line - neither exists",
+  "lints scenario_config_overlay and track_end_reach on these runs (scratchpad track ids)",
+  "an abort with the follower elsewhere than 44 m back or with another delay than 0.5 s; an abort on a curve or on km 3 / km 53",
+  "a brake from another speed, on another section, or harder than Unity's fixed 3.0 m/s2; steady following",
+  "harness twins and tests for either scenario"
+ ]
+}

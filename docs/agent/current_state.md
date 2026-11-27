@@ -1,6 +1,80 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-27 13:25 (O2: the three corridor scenarios, their overlay and a corridor table for the lane-change judge are in the repo (`28f7b9e`) and hold from the repo files in BOTH display modes, one run per cell, not a gate — they join tonight's ACC sweep; earlier today: probes at `e0e2a81` as predicted, night 6 read, O0 6 / 7; item 4 not started). Previous: 2026-11-26 19:41 (O2: lane-change launch sizing and in-lane point fixed behind kill-switches (`ae3c834`, `7cd6df7`), confirmed on L2 / L3 / L5 in both regimes; a braking-lead defect open and my P2 prediction missed; the P2 Control deduction is a scorer-frame defect; night 5 read, O0 5 / 7; items 3 and 4 not started).
+**Last updated:** 2026-11-27 18:28 (O2: an abort (km 37) and a brake to a stop (km 3 descent) probed from scratch files in BOTH display modes, one run per cell, not a gate — abort as on the highway, stop without contact, card 7 exercised; four predictions missed; T-ACC-STANDSTILL-GAP-CREEP named, not fixed; nothing entered `tracks/scenarios/`, no criteria committed). Previous: 2026-11-26 19:41 (O2: lane-change launch sizing and in-lane point fixed behind kill-switches (`ae3c834`, `7cd6df7`), confirmed on L2 / L3 / L5 in both regimes; a braking-lead defect open and my P2 prediction missed; the P2 Control deduction is a scorer-frame defect; night 5 read, O0 5 / 7; items 3 and 4 not started).
+
+## 2026-11-27 18:28 — O2: an abort and a brake to a stop probed on the corridor in both display modes (scratch files, one run per cell, NOT a gate); four predictions missed; a throttle-pulse creep after the standstill is named, not fixed
+
+Item 4 of the 11-26 list, first half: the two trials O2's done-criteria name and the corridor did not have. Both were built as scratch scenario files
+(C1's road and lead plus a lane-0 car that accelerates 0.5 s after the ego's commit; C3 with the lead braking to 0 instead of 3 m/s), probed once per
+display mode at 18:09 (abort, awake), 18:11 (stop, awake), 18:13 (abort, asleep), 18:15 (stop, asleep) on the 11-25 14:26 player at `db58aa1`. Every
+cell matched its cadence label on the first attempt, the launcher applied `config/acc_corridor.yaml` from the `# config:` header, lint 0 FAIL · 0
+WARN. **No file entered `tracks/scenarios/`** (tonight's sweep already spends three of five fresh runs on C1–C3), no criteria are written, and nothing
+in the repo's code or config changed. Evidence `data/reports/o2_corridor_probes_2026-11-27_evening.json`.
+
+### Measurement
+
+| Abort on km 37 (highway L3 table as a reader) | Awake 18:09 | Asleep 18:13 | Stated before the run |
+|---|---|---|---|
+| First commit 1 → 0 | 38.93 s, v 10.24 m/s | 39.65 s, v 10.26 m/s | 37.5–39.5 / 38.5–40.5 s — hit |
+| Radar gap at that commit / follower behind | 45.50 m / 44.0 m | 45.69 m / 44.0 m | 46–52 m — **MISS** (0.3–0.5 m low) / 38–44 m — hit at the edge |
+| Abort after the commit, progress, planned body clearance | +1.15 s, 0.172, +0.585 m | +1.16 s, 0.175, +0.581 m | 1.0–1.6 s, ≤ 0.25, ≥ +0.3 m — hit |
+| Excursion toward the line (bar 0.9 m) | 0.373 m | 0.374 m | 0.40–0.80 m — **MISS**, low side (the oracle said 0.36–0.47) |
+| Car beyond the planned turnaround (margin 0.20) / offset at +6 s | 0.108 m / 0.006 m | 0.105 m / 0.002 m | ≤ 0.20 m / ≤ 0.5 m — hit |
+| Second commit after the first / keep-right return | +9.67 s / 75.27 s, both `success` | +9.65 s / 76.0 s, both `success` | 9–11 s — hit |
+| Collisions / TTC min / judge verdict / overall | 0 / 19.84 s / PASS / 99.4 | 0 / 19.85 s / PASS / 99.5 | 0, ≥ 2.0 s — hit |
+
+| Brake to a stop on the km 3 descent | Awake 18:11 | Asleep 18:15 | Stated before the run |
+|---|---|---|---|
+| IDM demand, deepest on the approach | −1.29 m/s² (v 7.4, gap 26.6 m) | −1.29 m/s² (v 7.5, gap 27.4 m) | −1.4…−1.6 — **MISS**, shallower |
+| Frames with demand below −1.0 on the approach (card 7 needs 20) | 27 (42 with the creeps) | 28 (44) | ≥ 20 — hit; card 7 PASS, delivered / IDM 1.33 and 1.44 |
+| TTC min / collisions / e-stop frames | 3.15 s / 0 / 0 | 3.11 s / 0 / 0 | 2.9–3.3 s, 0, 0 — hit |
+| First standstill: time, gap | 58.57 s, 2.56 m | 57.88 s, 2.72 m | — |
+| Rest gap (median of the last 10 s) / closest gap | 2.07 m / 1.87 m | 2.03 m / 1.85 m | "stops 1.8–2.3 m behind" — the rest gap hits; the first standstill does not |
+| Forward creeps after the first standstill (peak speed) | 3 (0.63, 0.23, 0.20 m/s), last at 69.3 s | 4 (0.50, 0.34, 0.46, 0.22 m/s), last at 75.9 s | "held at standstill" — **MISS** |
+| Deepest IDM demand of the run | −2.48 m/s² at 59.85 s, in a creep | −2.42 m/s² at 62.26 s, in a creep | not predicted |
+| Backward travel (lint `standstill_rollback`) | 0.00 m, PASS | 0.00 m, PASS | not FAIL — hit (`grade_speed_hold` SKIP) |
+| Jerk gate metric (uniform grid, bar 6.0) / accel P95 | 1.060 m/s³ / 1.40 m/s² | 1.581 m/s³ / 1.52 m/s² | uncertain beforehand — inside |
+| Overall / ACC score / SpeedCompliance | 100.0 / 100.0 / n/a (0 eligible frames) | 100.0 / 100.0 / n/a | uncertain beforehand |
+
+Two readings that looked like a defect and are the ruler's: (1) the probe reader's "speed median 1.12 m/s after 20 s" is the midpoint of a 70 s window
+that is half driving and half standing — after its first standstill the car stands on 96 % / 93 % of frames. (2) Card 2's "IDM Sign Changes: 74.6 /
+94.7 per min (>20/min = hunting pattern)" counts raw sign flips of the GAP ERROR (`ge_acc`, `acc_pipeline_analysis.py:330`, no deadband): a car
+resting at its equilibrium gap sits on zero and radar noise (σ 0.10 / 0.13 m standing) flips it. The pool's stop-on-grade recording (G2, 11-24 04:14,
+nightly PASS) prints 105.3 per min on the same line. The SCORED hunting term (deadband, post-convergence) is clean on all three: Behavior 100. A
+brake-to-stop `Expected:` line must not carry a prose "no hunting" read against that line.
+
+### Mechanism
+
+**Abort — the highway chain, unchanged, on a two-lane real road.** MOBIL commits at incentive +0.45 m/s² with the lane-0 car 44 m behind; the car
+accelerates 0.5 s later; the reachable-set check turns the change back when its safety margin goes negative (−0.08 / −0.31) at progress 0.17, on a
+23.7 m return path. Display mode moves the commit by 0.72 s and no abort number by more than 0.01. The two-pass harness oracle (keep-right bias 0.5,
+follower clock taken from a pass with the follower present) contained every abort number Unity produced (+1.05…1.15 s, progress 0.164–0.184, clearance
+0.51–0.60 m, excursion 0.36–0.47 m); the excursion prediction that missed was my widening of it upward.
+
+**Brake to a stop — gentler on the approach than the oracle, and a stop that arrives in pulses.** The lead goes 10 → 0 m/s in 3.3 s from a 42 m gap;
+the demand peaks at −1.29 m/s² in both modes. The longitudinal harness said −1.48 (awake) and −1.84 (asleep): it overstates the approach in BOTH modes
+— an upper bound, not a prediction. **T-ACC-STANDSTILL-GAP-CREEP (new; read from the recordings and the code, no arm run):** the first standstill is
+0.5–0.7 m short of the standing gap (s0 2.0 m), IDM asks for +0.8…0.9 m/s², the brake releases over ≈ 0.7 s, and the throttle then steps to exactly 0.16 — the value of
+`control.longitudinal.min_throttle_hold`, a floor applied below 4 m/s when the speed error exceeds 0.2 m/s and written in four places
+(`control/pid_controller.py:5328`, `:5413`, `:5659`, `:5666`; which one fires is not recorded) — for 0.1–0.3 s. The car reaches 0.2–0.6 m/s; IDM's desired gap at that speed is s0 + v·T ≈ 3.5 m against 2.4
+m, so the demand swings to −1.1…−2.5 m/s² and the brake to 0.2–0.5; the car stops a few centimetres to 0.4 m closer and the cycle repeats until the gap is within noise of s0.
+The pool's G2 recording shows the same 0.16 pulses on +5 % (6 of them, demand to −0.96): on a descent gravity adds to the pulse instead of opposing
+it. Seen on all three stops read (both display modes on the descent, one nightly run on +5 %), inside every bar; older G2 runs were not read. The matching VALUE is the evidence for the floor;
+the branch was not instrumented.
+
+**Not tested:** more than one run per cell; the unattended night cluster; an awake-regular run (both awake cells were awake-mixed, 0.45); a corridor
+abort table (the highway table's messages name highway lanes) and a brake-to-stop `Expected:` line — neither exists; lints `scenario_config_overlay` /
+`track_end_reach` (scratch track ids — the overlay was read from the launcher line); an abort with the follower elsewhere than 44 m back, with another
+delay, on a curve, or on km 3 / km 53; a brake from another speed or section, or harder than Unity's fixed 3.0 m/s²; steady following; harness twins
+and tests for either scenario.
+
+**Decisions for the user:** (1) may the corridor's "harder brake" be a brake to a STOP — my recommendation: yes; it is the only existing profile that
+exercises card 7 (the 3 m/s brake gives 0 frames), it adds holding still on a descent, and a harder deceleration needs a C# change and a player
+rebuild; (2) is the creep at a stop a defect to fix before the O2 gate, or an exposure the gate states — my recommendation: state it and fix it under
+its own task (a design item: what closes the last half metre; not a `min_throttle_hold` tune); (3) may the corridor abort reuse the layout in which
+the ego first passes the slow lane-0 car on its right, as L3 does. **Next, by day and in one commit:** the two scenario files, a corridor abort table
+naming both lane ends, a brake-to-stop `Expected:` line, harness twins, cross-fed tests, renderer / parser ids, the nightly prompt, registry,
+playbooks and runbook — then the O2 criteria for both display modes, committed before any gate run.
 
 ## 2026-11-27 13:25 — O2: the three corridor scenarios are in the repo (`28f7b9e`) and hold from the repo files in both display modes (not a gate); they join tonight's ACC sweep
 

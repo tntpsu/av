@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-27 13:25 (T-O2-CORRIDOR-TRAFFIC — scenarios C1 / C2 / C3, their overlay and the corridor judge table committed (`28f7b9e`) and confirmed from the repo files in both display modes, one run per cell, not a gate; findings 4 and 5 addressed, 7 resolved as a reading error; abort scenario, harder brake and criteria still not started). Previous: 2026-11-26 19:41 (T-O2-CORRIDOR-TRAFFIC updated — findings 1 and 6 fixed, 3 diagnosed as a scorer-frame defect; T-LC-IN-LANE-FRACTION fixed; T-LC-IN-TIME-BRAKING-LEAD open, confirmed in Unity; candidates filed: stale validator during a corridor change, lead-speed sign, sign-mismatch scorer frame).
+**Last updated:** 2026-11-27 18:28 (T-O2-CORRIDOR-TRAFFIC — abort (km 37) and brake to a stop (km 3 descent) probed from scratch files in both display modes, one run per cell, not a gate; four predictions missed; T-ACC-STANDSTILL-GAP-CREEP filed (observation, not fixed); no scenario file, table or criteria committed). Previous: 2026-11-26 19:41 (T-O2-CORRIDOR-TRAFFIC updated — findings 1 and 6 fixed, 3 diagnosed as a scorer-frame defect; T-LC-IN-LANE-FRACTION fixed; T-LC-IN-TIME-BRAKING-LEAD open, confirmed in Unity; candidates filed: stale validator during a corridor change, lead-speed sign, sign-mismatch scorer frame).
 
 ---
 
@@ -192,6 +192,39 @@ p95 per change 0.675 / 0.923 awake and 0.761 / 0.819 asleep against WARN bars �
 passed, 0 failed. Evidence `data/reports/o2_corridor_confirmation_2026-11-27.json`; table in current_state.md. The 04:00 ACC sweep of
 2026-11-28 enumerates 24 scenarios and spends three of its five fresh runs on C1–C3 (no pool recording). Still before a gate, NOT started: an
 abort scenario, a harder brake, steady following, committed criteria for both regimes with a per-run cadence criterion and a re-run rule.
+
+**Abort and brake-to-stop probes — 2026-11-27 18:09–18:17, both display modes, NOT a gate.** Scratch scenario files only (C1's road and lead plus a
+lane-0 car 37 m ahead that accelerates 0.5 s after the ego's commit; C3 with `brake_to_speed_mps: 0.0`), one run per cell, cadence label matched on
+every first attempt, overlay applied from the `# config:` header, lint 0 FAIL · 0 WARN. Abort (awake / asleep): commit 38.93 / 39.65 s with the
+follower 44 m behind, `aborted_follower` +1.15 / +1.16 s later at progress 0.172 / 0.175, excursion 0.373 / 0.374 m, 0 crossings, back on centre at +6
+s, second commit +9.67 / +9.65 s and the keep-right return both `success`; the highway L3 table (as a reader) says PASS, overall 99.4 / 99.5. Brake to
+a stop: TTC min 3.15 / 3.11 s, closest gap 1.87 / 1.85 m, 0 collisions, 0 e-stop frames, card 7 PASS with 27 / 28 approach frames below −1.0 m/s²,
+jerk gate metric 1.06 / 1.58 m/s³, roll-back 0.00 m, overall 100.0 / 100.0. Four stated predictions missed (excursion band, radar gap at the commit,
+approach demand, "held at standstill") — table and mechanism in current_state.md; evidence `data/reports/o2_corridor_probes_2026-11-27_evening.json`.
+Still before a gate, NOT started: the two scenario files with their judge table, `Expected:` line, harness twins and tests (by day, one commit),
+steady following, and the committed criteria for both regimes. User decisions added: brake-to-STOP as the "harder brake" form; the standstill creep as
+defect-before-gate or stated exposure; the abort layout that first passes the lane-0 car on its right.
+
+### T-ACC-STANDSTILL-GAP-CREEP — OPEN 2026-11-27 (longitudinal; observation with a read mechanism, NOT fixed, nothing tuned; O2): a stop behind a stopped lead ends in 3–6 throttle pulses
+
+**Measured.** After its first standstill behind a stopped lead the car is 0.2–0.7 m short of the standing gap and closes it in pulses: throttle exactly 0.16 for 0.1–0.3 s, speed to 0.2–0.6 m/s, brake to 0.2–0.5, stop, repeat. Corridor brake to a stop on the km 3 descent (probes of 2026-11-27 18:11
+awake / 18:15 asleep): first standstill at 2.56 / 2.72 m, 3 / 4 creeps (peak 0.63 / 0.50 m/s) over the next 11 / 18 s, rest gap 2.07 / 2.03 m, IDM demand to
+−2.48 / −2.42 m/s² inside a creep (the approach itself peaks at −1.29). The pool's stop-on-grade recording (G2, +5 %, 11-24 04:14, nightly PASS):
+first standstill at 2.24 m, 6 creeps (peak 0.49 m/s), demand to −0.96. Inside every bar on all three: ACC score 100, jerk gate metric ≤ 1.58 m/s³, no
+contact (closest 1.85 m against s0 2.0), 0.00 m backward.
+
+**Mechanism (read, not tested).** 0.16 is `control.longitudinal.min_throttle_hold`: below `min_throttle_hold_speed` (4 m/s) any speed error above 0.2
+m/s floors the throttle at it — written in four places (`control/pid_controller.py:5328`, `:5413`, `:5659`, `:5666`). The smallest forward step from rest therefore moves the car further than the
+0.1–0.5 m it is closing; at 0.6 m/s IDM's desired gap is s0 + v·T ≈ 3.5 m against 2.4 m, hence the −2.5. On a descent gravity adds to the pulse,
+uphill it opposes it. The value matches in all three recordings; the branch was not instrumented and no arm was run.
+
+**Do not** lower `min_throttle_hold` or add a deadband on a guess — the floor exists for launches, and a stop-and-go queue (C2) restarts through the
+same code. **Read first:** which branch writes the 0.16 (record it), what the plan's target speed is during a creep, and C2's restarts for the same
+pulse. **Decision for the user:** a defect to fix before the O2 gate, or an exposure the gate states (recommended: state it). Related, not the same:
+T-LONG-LAUNCH-OVERSHOOT's 11-25 note (the acceleration phase pulses from rest and from 12 m/s). **Measurement note filed with it:** card 2's "IDM Sign
+Changes … hunting pattern" line counts raw gap-error sign flips with no deadband (`tools/analyze/acc_pipeline_analysis.py:330`) and reads 75–105 per
+min on any car standing at its equilibrium gap — the scored hunting term is the deadbanded one; the print should name its quantity and use the same
+deadband (not changed here: a scorer-adjacent edit needs its own protocol run).
 
 ### T-CAP-REAL-CORRIDOR-I79 — OPEN 2026-11-20 (capability; the roadmap the user chose): real highway geometry at low speed before speed, and before a city
 
