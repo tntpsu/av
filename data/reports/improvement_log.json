@@ -2308,5 +2308,67 @@
     "prevention": "An option that changes what a recording samples is handed to the stack and written to the snapshot as launch intent (not derived from a measurement: the seed reads about a metre downstream on a rolling start); experiment_arm() names it and a static test pins the runbook and the sweep prompt to the key.",
     "detection_method": "gate R2 preparation (moved-start recordings had to be routed to the scratchpad by hand); real-launch check plain vs --start-distance 45",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-26",
+    "commit_summary": "ae3c834 fix(lane-change): size a change for the lead-free settled speed, not the governor's reference (reproducer 43a1434)",
+    "issue": "Behind a stop-and-go lead on the I-79 corridor probe the car committed to a lane change 7.0 s after launch at 4.0 m/s, on a 35 m path sized for 6.8 m/s, and drove it at up to 1.35 x that speed. A path in distance asks for lateral accel in proportion to v squared, so the change was over its budget by construction.",
+    "deduction_eliminated": "Control -10.5 (display awake) / -9.4 (asleep) on the corridor stop-and-go probe -> Control 100 in both regimes; no base-track, sweep or L-scenario score moved (L2 / L3 / L5 gate PASS in both regimes before and after). Not a net win on that probe: its pass was then scored failed (see the 7cd6df7 entry and journal #115).",
+    "tracks_affected": [
+      "i79_nb_km53_climb (stop-and-go probe)",
+      "highway_3lane (L scenarios, unchanged)"
+    ],
+    "root_cause": "The planner's 'free-flow speed' was the speed governor's output: lead-limited (the profile is rebuilt around the lead), still ramping from the launch floor, and capped at the car's own speed under the stale-perception hold. Four consumers read it at once - the half-cruise-speed guard, MOBIL's desired speed, the in-time feasibility and the path's design speed. Fixed behind behavior.lane_change.free_flow_speed_source (free_flow_profile | governor_reference).",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "A sizing input is defined by the physical quantity it must be (lead-free AND settled) and has one selection rule shared by the orchestrator and the harness (behavior.lane_change.free_flow_speed). tracking_overhead reports path length, design speed and the car's speed over it; the lint warns on a change driven above its design speed. A first run of a decision layer on a new road starts from rest behind a lead - the L scenarios never did.",
+    "detection_method": "first corridor traffic probes (2026-11-25 21:36) read with tools.lane_change_analysis; reproduced as a strict xfail on tests/lane_change_harness.py before the fix",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-26",
+    "commit_summary": "b1b8f69 fix(tests): replace the solve deadline for module- and class-scoped fixtures too",
+    "issue": "The 2026-11-26 nightly reported 2 FLAKY tests (tests/test_lane_change_behavior.py TestClosedLoop, both reading one module-scoped L2 run): 0.315 m of tracking error in one xdist worker against 0.016 m alone.",
+    "deduction_eliminated": "none on any drive; removes a source of FLAKY rows from the nightly suite report (O0's first mechanism). Not yet seen in a nightly - first 2026-11-27.",
+    "tracks_affected": [
+      "all (test suite)"
+    ],
+    "root_cause": "The 'simulated time is not wall-clock time' guard in tests/conftest.py was a function-scoped autouse fixture. pytest builds module- and class-scoped fixtures before any function-scoped one, so 21 closed-loop runs held by such fixtures (11 files) still ran on the controllers' real 8 ms solve deadline. With a fake clock on the L2 run: isolated over-budget solves change nothing; eight consecutive ones during the change give 0.29-0.44 m. A sufficient mechanism with a consistent value - the stall itself cannot be replayed, so not a proven cause.",
+    "process_stage": "testing",
+    "process_sub": "testing/harness-driver-incomplete",
+    "prevention": "A guard that replaces a global for 'every test' is session-scoped, with the opt-out restored per test; tests/test_solve_deadline.py now asserts the replacement is active inside a module-scoped fixture. When a fix is an autouse fixture, ask which fixtures are built before it.",
+    "detection_method": "nightly suite classification (FLAKY, reproduced=0 of 2) + reading tests/conftest.py fixture scopes + a fake-clock replay of the L2 run",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-26",
+    "commit_summary": "7cd6df7 fix(lane-change): derive the in-lane point of a change from the lane and body widths (reproducer 4d651c2)",
+    "issue": "With the path sized for the lead-free speed, the in-time guard decided every commit behind a slow lead and admitted changes the scorer fails: Unity 14:44 (awake) committed at 6.57 m/s on 62.5 m, the guard read 5.52 s, the body was in lane after 6.14 s against the 6.0 s bar - scored failed, LaneCompliance 80.5.",
+    "deduction_eliminated": "Planner's in-lane prediction vs the scorer within 0.06 s on eight completed highway_3lane changes; a constant lead at 6.3 / 6.5 m/s on the harness is now followed (score 100) instead of committed-and-failed. The stop-and-go probe did NOT improve (LaneCompliance 80.5 / 100 -> 77.3 / 78.9): T-LC-IN-TIME-BRAKING-LEAD, journal #115.",
+    "tracks_affected": [
+      "i79_nb_km53_climb (stop-and-go probe)",
+      "highway_3lane (L scenarios)"
+    ],
+    "root_cause": "The in-lane fraction was a hand-set constant, 0.58, whose comment described a different point (0.9 m of a 3.6 m change remaining = 0.6406 of the length). The quantity is geometry: the body is wholly inside the target lane at progress 1/2 + b/(2W) of the offset, i.e. 0.649 of a minimum-jerk path for a 1.9 m body on a 3.6 m lane. The constant never bound while the path was sized for the launch speed, so nothing had tested it. Fixed behind behavior.lane_change.in_lane_fraction_source (lane_geometry | legacy_constant).",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-constant",
+    "prevention": "A planner predicate that mirrors a scorer definition is computed from the same geometry, and a test pins the order (the planner is never the more optimistic of the two). The analysis tool replays the guard with the fraction named in each recording's own config snapshot. A guard that has never bound is untested: after a fix makes it bind, read its first binding frames before trusting its verdicts.",
+    "detection_method": "Unity confirmation batch (planner's predicted in-lane time vs the scorer's, per change) + a constant-lead harness sweep",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-26",
+    "commit_summary": "cad074c fix(lint): attribute an outrun lane-change design speed to the target or the speed loop",
+    "issue": "The design-speed WARN added with ae3c834 blamed the planner's sizing input for any change driven faster than its path was sized for. On the first Unity run with the fix it fired on a return change (car 12.72 m/s, design 12.0, commanded target 12.0): the sizing was right and the car was above its own target (the launch overshoot).",
+    "deduction_eliminated": "none (a lint verdict: one WARN -> PASS on the 14:44 run; pool replay of 175 changes on 75 recordings moved no verdict)",
+    "tracks_affected": [
+      "all tracks with lane changes"
+    ],
+    "root_cause": "The check encoded the one case it was written on (a path sized below the commanded target). An overrun has two sources - the target the car was told to drive and what the car added above it - and the lint named one of them unconditionally. It now splits the overrun into the two shares and names the larger (sizing_input / speed_overshoot / unattributed).",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "A diagnostic that names a cause must read the quantity that distinguishes that cause from its neighbours, and say 'unattributed' when it cannot. Replay a new check over the pool AND over the first recordings made after the fix it accompanies, before the fix's confirmation is judged with it.",
+    "detection_method": "first Unity confirmation run read against the lint's own text (control/target_speed_final vs the design speed)",
+    "detection_delay_iterations": 0
   }
 ]
