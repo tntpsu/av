@@ -1,0 +1,182 @@
+{
+  "what": "O2 corridor probes at HEAD in both display modes - NOT a gate, no criteria committed; one run per cell",
+  "date": "2026-11-26 19:56-20:08 (six runs) and 2026-11-27 11:39 (one re-run)",
+  "head": "e0e2a81",
+  "player_built": "2026-11-25 14:26",
+  "start": "standing, each file's own start point",
+  "scenario_files": "session scratchpad (o2_probe/scen), not in the repo",
+  "recordings": "session scratchpad, not in data/recordings",
+  "overlay": "the acc: block of acc_highway.yaml, no speed key",
+  "predictions_stated_before_results": {
+    "P1": "two lane changes (out and back), both successful, every layer >= 95, overall about 99.5; the stale lane-line flag comes on after the change",
+    "P3": "no lane change, overall about 100, closest time-to-collision about 3.2 s, no rollback at standstill",
+    "P4": "no lane change, overall about 100"
+  },
+  "runs": [
+    {
+      "label": "P1_awake",
+      "section": "I-79 km 37, pass + return, lead 8.0 m/s",
+      "launched": "19:56:59",
+      "regime_requested": "awake",
+      "regime_recorded": "awake-mixed",
+      "regular_50ms_fraction": 0.47,
+      "recording": "recording_20261126_195702.h5",
+      "lint": "0 FAIL 0 WARN",
+      "overall": 99.4,
+      "lowest_layer": "Perception 96.8",
+      "lane_changes": "2 ok / 0 failed / 0 aborted",
+      "ttc_min_s": 20.03,
+      "commits_s": [
+        36.22,
+        61.44
+      ],
+      "lane_compliance": 100.0,
+      "lat_accel_p95_in_changes_mps2": 0.79,
+      "stale_perception_frames": 526,
+      "first_stale_s": 38.62,
+      "stale_perception_spans_start_end_frames": [
+        [
+          38.6,
+          51.3,
+          278
+        ],
+        [
+          52.3,
+          63.9,
+          248
+        ]
+      ]
+    },
+    {
+      "label": "P1_asleep",
+      "section": "I-79 km 37, pass + return, lead 8.0 m/s",
+      "launched": "20:02:44",
+      "regime_requested": "asleep",
+      "regime_recorded": "asleep",
+      "regular_50ms_fraction": 0.04,
+      "recording": "recording_20261126_200251.h5",
+      "lint": "0 FAIL 0 WARN",
+      "overall": 99.5,
+      "lowest_layer": "Perception 96.8",
+      "lane_changes": "2 ok / 0 failed / 0 aborted",
+      "ttc_min_s": 19.97,
+      "commits_s": [
+        36.43,
+        61.38
+      ],
+      "lane_compliance": 100.0,
+      "lat_accel_p95_in_changes_mps2": 0.79,
+      "stale_perception_frames": 507,
+      "first_stale_s": 38.82,
+      "stale_perception_spans_start_end_frames": [
+        [
+          38.8,
+          51.4,
+          265
+        ],
+        [
+          52.6,
+          63.8,
+          240
+        ]
+      ]
+    },
+    {
+      "label": "P3_awake",
+      "section": "I-79 km 53 climb, stop-and-go, both lanes occupied",
+      "launched": "19:59:15",
+      "regime_requested": "awake",
+      "regime_recorded": "awake-mixed",
+      "regular_50ms_fraction": 0.71,
+      "recording": "recording_20261126_195917.h5",
+      "lint": "0 FAIL 0 WARN",
+      "overall": 100.0,
+      "lowest_layer": "all 100.0",
+      "lane_changes": "0",
+      "ttc_min_s": 3.19,
+      "detection_pct": 100.0,
+      "post_conv_gap_rmse_vs_eq_m": 3.98,
+      "standstill_rollback_m": 0.0,
+      "stale_perception_frames": 0
+    },
+    {
+      "label": "P3_asleep",
+      "section": "I-79 km 53 climb, stop-and-go, both lanes occupied",
+      "launched": "20:05:04",
+      "regime_requested": "asleep",
+      "regime_recorded": "asleep",
+      "regular_50ms_fraction": 0.03,
+      "recording": "recording_20261126_200511.h5",
+      "lint": "0 FAIL 0 WARN",
+      "overall": 100.0,
+      "lowest_layer": "all 100.0",
+      "lane_changes": "0",
+      "ttc_min_s": 3.12,
+      "detection_pct": 100.0,
+      "post_conv_gap_rmse_vs_eq_m": 4.13,
+      "standstill_rollback_m": 0.0,
+      "stale_perception_frames": 0
+    },
+    {
+      "label": "P4_awake",
+      "section": "I-79 km 3 descent, hard brake 10 -> 3 m/s, no passing",
+      "launched": "20:00:59",
+      "regime_requested": "awake",
+      "regime_recorded": "ASLEEP (render 57.7 Hz free-running) - launched awake, not an awake sample",
+      "regular_50ms_fraction": 0.05,
+      "recording": "recording_20261126_200102.h5",
+      "lint": "0 FAIL 0 WARN",
+      "overall": 100.0,
+      "lowest_layer": "all 100.0",
+      "lane_changes": "0",
+      "ttc_min_s": 5.62,
+      "detection_pct": 100.0,
+      "post_conv_gap_rmse_vs_eq_m": 1.9,
+      "stale_perception_frames": 0
+    },
+    {
+      "label": "P4_asleep",
+      "section": "I-79 km 3 descent, hard brake 10 -> 3 m/s, no passing",
+      "launched": "20:06:53",
+      "regime_requested": "asleep",
+      "regime_recorded": "asleep",
+      "regular_50ms_fraction": 0.04,
+      "recording": "recording_20261126_200701.h5",
+      "lint": "0 FAIL 0 WARN",
+      "overall": 100.0,
+      "lowest_layer": "all 100.0",
+      "lane_changes": "0",
+      "ttc_min_s": 5.63,
+      "detection_pct": 100.0,
+      "post_conv_gap_rmse_vs_eq_m": 1.85,
+      "stale_perception_frames": 0
+    },
+    {
+      "label": "P4_awake2",
+      "section": "I-79 km 3 descent, hard brake 10 -> 3 m/s, no passing",
+      "launched": "11:39:49",
+      "regime_requested": "awake",
+      "regime_recorded": "awake-mixed",
+      "regular_50ms_fraction": 0.43,
+      "recording": "recording_20261127_113952.h5",
+      "lint": "0 FAIL 0 WARN",
+      "overall": 100.0,
+      "lowest_layer": "all 100.0",
+      "lane_changes": "0",
+      "ttc_min_s": 5.61,
+      "detection_pct": 100.0,
+      "post_conv_gap_rmse_vs_eq_m": 1.87,
+      "note": "the awake cell for P4; re-run by day on 2026-11-27"
+    }
+  ],
+  "not_tested": [
+    "more than one run per cell",
+    "the lane-change judge (no corridor expectation table yet)",
+    "an abort on the corridor",
+    "a harder brake",
+    "a braking lead beside an open lane (T-LC-IN-TIME-BRAKING-LEAD, open)",
+    "a rolling start",
+    "the unattended-night cadence cluster"
+  ],
+  "finding_8_note": "the stale flag spans the stay in the passing lane (about 2.4 s after each commit) and is clear after the return; cause not established"
+}

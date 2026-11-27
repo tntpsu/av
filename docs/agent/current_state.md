@@ -1,6 +1,68 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-26 19:41 (O2: lane-change launch sizing and in-lane point fixed behind kill-switches (`ae3c834`, `7cd6df7`), confirmed on L2 / L3 / L5 in both regimes; a braking-lead defect open and my P2 prediction missed; the P2 Control deduction is a scorer-frame defect; night 5 read, O0 5 / 7; items 3 and 4 not started). Previous: 2026-11-25 21:52 (O2 started on the user's "Do 2 now": four corridor traffic probes, not a gate — pass / return, blocked stop-and-go and a no-passing brake run clean; a lane change committed during the launch ramp is sized at a ramping speed target, named, nothing built).
+**Last updated:** 2026-11-27 11:43 (O2: pass + return, blocked stop-and-go and the no-passing hard brake read as predicted on the corridor in BOTH display modes at `e0e2a81`, one run per cell, not a gate; night 6 read, O0 6 / 7; items 3 and 4 not started). Previous: 2026-11-26 19:41 (O2: lane-change launch sizing and in-lane point fixed behind kill-switches (`ae3c834`, `7cd6df7`), confirmed on L2 / L3 / L5 in both regimes; a braking-lead defect open and my P2 prediction missed; the P2 Control deduction is a scorer-frame defect; night 5 read, O0 5 / 7; items 3 and 4 not started).
+
+## 2026-11-27 11:43 — O2: the three corridor trials that do not put a braking lead beside an open lane read as predicted in both display modes (not a gate); night 6 read, O0 6 / 7
+
+Seven probe runs at `e0e2a81` — six launched 2026-11-26 19:56–20:08, one re-run 2026-11-27 11:39 — one run per cell, standing start, the 11-25 14:26
+player, scenario files and recordings in the session scratchpad (nothing joined the pool or the sweep). Evidence:
+`data/reports/o2_corridor_probes_2026-11-26.json`. Predictions were stated to the user before any result.
+
+### Measurement
+
+| Probe | Display mode (read from the recording) | Lint | Overall / lowest layer | What happened |
+|---|---|---|---|---|
+| P1 pass + return, km 37, lead 8.0 m/s | awake-mixed (0.47) | 0 F 0 W | 99.4 / Perception 96.8 | 2 changes, both ok (commits 36.2 s and 61.4 s), LaneCompliance 100, lateral accel p95 in the changes 0.79 m/s², TTC min 20.0 s |
+| P1 | asleep (0.04) | 0 F 0 W | 99.5 / Perception 96.8 | 2 changes, both ok (36.4 s, 61.4 s), LaneCompliance 100, 0.79 m/s² |
+| P3 stop-and-go, both lanes occupied, km 53 climb | awake-mixed (0.71) | 0 F 0 W | 100.0 | no change; TTC min 3.19 s; detection 100 %; post-convergence gap RMSE vs EQ 3.98 m; standstill rollback 0.00 m |
+| P3 | asleep (0.03) | 0 F 0 W | 100.0 | no change; TTC min 3.12 s; 4.13 m; rollback 0.00 m |
+| P4 hard brake 10 → 3 m/s, no passing, km 3 descent | awake-mixed (0.43; the 11-27 11:39 re-run) | 0 F 0 W | 100.0 | no change; TTC min 5.61 s; gap RMSE vs EQ 1.87 m |
+| P4 | asleep (0.04) | 0 F 0 W | 100.0 | no change; TTC min 5.63 s; 1.85 m |
+
+- **Predicted → read:** P1 two successful changes, every layer ≥ 95, ≈ 99.5 → met in both modes. P3 no change, ≈ 100, TTC ≈ 3.2 s, no rollback → met.
+  P4 no change, ≈ 100 → met. The stale lane-line flag after a corridor change (finding 8) → present: 526 frames from 38.6 s awake, 507 from
+  38.8 s asleep. New detail: the flag is on from ≈ 2.4 s after the first commit to ≈ 2.4 s after the second (38.6 → 63.9 s awake, 38.8 → 63.8 s
+  asleep, one ≈ 1 s gap near 52 s) — the time the car spends in the passing lane — and is clear for the last 56 s. 0 frames on P3 / P4.
+- **One launch missed its display mode:** the 20:00 P4 run was launched awake (`caffeinate -d -u`) and recorded the asleep pattern (regular-50 ms
+  fraction 0.05, render 57.7 Hz free-running). It reads 100.0 / TTC 5.62 s and counts as a second asleep sample, not an awake one; the awake
+  cell is the 11-27 re-run.
+- **Night 6 (2026-11-27):** suite 5865 passed, 19 skipped, 7 xfailed, 0 failed in the parallel run; the timing pass had 1 failure
+  (`test_nmpc_controller.py::TestNMPCSolverSolve::test_solve_time_within_budget`, 4 clean reproductions → FLAKY, a known member). Mail subject
+  `FIXES=0 REAL_BREAKS=0 FLAKY=1`. The L2 closed-loop pair of 11-26 did not recur on the first night of the session-scoped guard (`b1b8f69`).
+  Lateral sweep 6 / 6 at delta 0.0 with one fresh run (s_loop 99.5 = baseline; the other five re-scored). ACC `gate=PASS pass=18 fail=0 warn=3`
+  of 21: WARN H8 (standing), L3c (standing lint WARN), L3d (lint WARN `signal_integrity_rate_limit_source` back after one clean night). Five
+  fresh lane-change runs (L2, L4, L3b, L3c, L3d) are the first pool samples under `ae3c834` + `7cd6df7`: 2 / 0 / 2 / 4 / 4 successful changes,
+  none regressed. Both prune passes deleted 0 (as the 11-26 19:55 replay said, given no new recordings); pool 519 files. All three jobs exit 0,
+  each log carries the mailer's sent line.
+
+### Mechanism
+
+- Nothing new is established. Finding 8 (the lane-side check going stale during and after a corridor change) reproduces at HEAD in both modes
+  with the same onset; its cause is still not established. That it spans the stay in the passing lane and clears on the return is a
+  measurement that narrows where to look (a check keyed to the lane the car started in?) — a hypothesis, not read in the code.
+- The awake launch that recorded asleep is the second instance (the first: 11-25 21:00, also mid-batch). Not diagnosed. The batch driver wrote
+  each run's cadence line and did not act on it, so the miss was found the next morning.
+
+### Measurement defects
+
+- **The nightly passed L3 and L5 on evidence it cannot see.** Their pool recordings predate both 11-26 fixes; the verdict line cites my off-pool
+  confirmation runs (scratchpad). The agent flagged this in its own report and memory. Expect both to be re-run once its five-run cap reaches
+  them; until then their PASS is historical.
+- The probe batch's ACC cards came out empty: `acc_pipeline_analysis.py` takes `--file`, the driver passed the recording positionally and
+  discarded stderr. Re-run by hand for P3 / P4 (the numbers above).
+
+### Not tested
+
+One run per cell, not a gate, no criteria committed. The lane-change judge (`lane_change_scenario_gate.py` has no corridor table — P1 is read
+from the LaneCompliance line and `tools.lane_change_analysis`). An abort on the corridor. A harder brake than 10 → 3 m/s. A braking lead beside
+an open lane (T-LC-IN-TIME-BRAKING-LEAD, open, kept out by design). A rolling start. The unattended-night cadence cluster. The scenarios inside
+the nightly sweep.
+
+### Open — the user's decisions
+
+Unchanged from 11-26 (below): finding 8 fixed or bounded before a gate; finding 9; the low-speed pass (my recommendation: wait behind a slow
+lead, build it with exits and merges); how a following scenario keeps the car behind its lead where passing is permitted (my default: occupy
+the left lane); the scorer's sign-mismatch frame. New: whether the O0 count stands at 6 / 7 — night 6 meets the done-when as written.
 
 ## 2026-11-26 19:41 — O2: the launch sizing and the "in lane" point are fixed; a braking-lead defect is open (my prediction missed); the P2 Control deduction was the scorer. O0: night 5 read, 5 / 7. Not pushed
 

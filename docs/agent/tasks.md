@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-26 19:41 (T-O2-CORRIDOR-TRAFFIC updated — findings 1 and 6 fixed, 3 diagnosed as a scorer-frame defect; T-LC-IN-LANE-FRACTION fixed; T-LC-IN-TIME-BRAKING-LEAD open, confirmed in Unity; candidates filed: stale validator during a corridor change, lead-speed sign, sign-mismatch scorer frame). Previous: 2026-11-25 21:52 (T-O2-CORRIDOR-TRAFFIC opened — four corridor traffic probes, not a gate; seven findings filed, the first a lane-change path sized at a ramping speed target; nothing built).
+**Last updated:** 2026-11-27 11:43 (T-O2-CORRIDOR-TRAFFIC — probes at HEAD in both display modes read as predicted (P1 / P3 / P4, one run per cell, not a gate); finding 8 reproduces; scenarios, judge table, abort scenario and criteria still not started). Previous: 2026-11-26 19:41 (T-O2-CORRIDOR-TRAFFIC updated — findings 1 and 6 fixed, 3 diagnosed as a scorer-frame defect; T-LC-IN-LANE-FRACTION fixed; T-LC-IN-TIME-BRAKING-LEAD open, confirmed in Unity; candidates filed: stale validator during a corridor change, lead-speed sign, sign-mismatch scorer frame).
 
 ---
 
@@ -164,6 +164,14 @@ sweep. Perception on a multi-lane road stays report-only (O5). Added 11-26 — d
 unattended night is a slower cadence cluster); still not tested: a constant slow lead in Unity (harness only); the `speed_overshoot`
 lint branch in Unity; a change designed at ≤ ≈ 7.2 m/s (16 mph) — its path is ≤ 37 m, its own curvature crosses the Stanley threshold and
 the manoeuvre is handed to Stanley and back twice; no permitted section has a lead-free target that low today.
+
+**Probes at HEAD, both display modes — 2026-11-26 19:56–20:08 and 11-27 11:39, NOT a gate.** P1 (pass + return, km 37), P3 (stop-and-go, both lanes
+occupied, km 53) and P4 (hard brake, no passing, km 3) at `e0e2a81`, one run per cell, scratchpad files. All lint 0 F 0 W. P1 99.4 awake / 99.5
+asleep, two successful changes each, lowest layer Perception 96.8; P3 100.0 / 100.0, no change, TTC min 3.19 / 3.12 s, standstill rollback 0.00 m;
+P4 100.0 / 100.0, no change, TTC min 5.61 / 5.63 s. Each matched the prediction stated before the runs. Finding 8 reproduces on P1 in both modes
+(526 / 507 stale frames, on for the stay in the passing lane, clear after the return). One "awake" launch recorded the asleep pattern and was re-run. Evidence
+`data/reports/o2_corridor_probes_2026-11-26.json`; table in current_state.md. Still before a gate: the scenario files, overlay and registry rows
+in the repo (by day), a corridor table for the lane-change judge, an abort scenario, a harder brake, committed criteria.
 
 ### T-CAP-REAL-CORRIDOR-I79 — OPEN 2026-11-20 (capability; the roadmap the user chose): real highway geometry at low speed before speed, and before a city
 
