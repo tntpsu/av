@@ -2370,5 +2370,53 @@
     "prevention": "A diagnostic that names a cause must read the quantity that distinguishes that cause from its neighbours, and say 'unattributed' when it cannot. Replay a new check over the pool AND over the first recordings made after the fix it accompanies, before the fix's confirmation is judged with it.",
     "detection_method": "first Unity confirmation run read against the lint's own text (control/target_speed_final vs the design speed)",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-27",
+    "commit_summary": "28f7b9e feat(scenarios): add three I-79 corridor traffic scenarios and their lane-change table (the mail renderer's row-id class)",
+    "issue": "tools/nightly/report_render.py matched ACC scenario ids with the letter class [AGHL]. A scenario family with a new letter (the corridor's C1-C3) would have been dropped from the nightly mail - its table rows, its card and the owner of the card's action - while the report's own 'total=' line still counted it. Reproduced on the pre-edit module with a three-row corridor fixture before any such report was written.",
+    "deduction_eliminated": "none (a reporting defect caught before its first night: no mail was sent wrong)",
+    "tracks_affected": [
+      "i79_nb_km37_c1_pass_and_return",
+      "i79_nb_km53_c2_stop_go_blocked",
+      "i79_nb_km3_c3_hard_brake"
+    ],
+    "root_cause": "The parser of an agent-written report carried the id alphabet of the scenario families that existed when it was written, as a character class in two regexes. Nothing tied that class to the registry of scenarios, and a row the class does not match is skipped silently rather than reported as unparsed.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-detection",
+    "prevention": "When a scenario family is added, grep every parser of the sweep report for the id alphabet in the same commit and add a fixture row of the new family. A renderer should compare the rows it parsed with the report's own total and say so when they differ. The old-vs-new replay over the report's history (11 committed versions, last night's and the test fixture: 0 differing) is the regression check.",
+    "detection_method": "read the renderer's row regex while adding the scenario family, then ran the old module on a corridor fixture",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-27",
+    "commit_summary": "28f7b9e feat(scenarios): add three I-79 corridor traffic scenarios and their lane-change table (the return-commit check names both ends)",
+    "issue": "The lane-change judge's corridor table was first written as L5's table with the lane numbers changed. Fed the highway's own passing facts (pass 2 -> 1, return 1 -> 2) as a test, one check still passed: 'a safe commit into lane 1' is the corridor's RETURN and the highway's PASS.",
+    "deduction_eliminated": "none (a judge check tightened before its first verdict; the two C1 confirmation runs pass the tightened check)",
+    "tracks_affected": [
+      "i79_nb_km37_c1_pass_and_return"
+    ],
+    "root_cause": "The check keyed a manoeuvre on its destination lane alone. On a road where lane indices are shared between two manoeuvres, the destination does not identify the manoeuvre; (from, to) does.",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "When a verdict table is copied to a new road, feed each table the OTHER table's passing facts as a test and require every identity check to fail. A check on a manoeuvre names both of its ends.",
+    "detection_method": "unit test written with the table (TestC1::test_the_highway_lane_indices_are_not_the_corridors) failed on its first run",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-27",
+    "commit_summary": "28f7b9e feat(scenarios): add three I-79 corridor traffic scenarios and their lane-change table (the nightly prompt's jerk bullet)",
+    "issue": "A 'measured jerk p95 15.8 / 11.5 m/s3' on the corridor stop-and-go and hard-brake probes was carried for two days against the ACC jerk bar and nearly written into the nightly ACC prompt as an unsettled gate. It is the drive summary's whole-run figure on the recorded grid; the ACC bar (6.0) is set against the ACC card's gate metric - ACC-active frames resampled to a uniform grid - which reads 2.0 / 2.9 on the same runs.",
+    "deduction_eliminated": "none (no verdict was issued on the wrong figure; the prompt bullet was replaced before the commit)",
+    "tracks_affected": [
+      "i79_nb_km53_c2_stop_go_blocked",
+      "i79_nb_km3_c3_hard_brake"
+    ],
+    "root_cause": "The analyzer prints three jerk p95 figures under similar labels (whole-run filtered, commanded, ACC gate metric). The number was taken from the first and compared with the bar of the third; a session summary then carried the comparison forward as a finding without the line it came from.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "A number quoted against a bar is copied from the line that prints that bar's verdict, with its label. Before a carried finding becomes a prompt rule or a criterion, re-read the emitter of the number (here drive_summary_core's acc_rate_metrics and scoring_registry.ACC_JERK_GRID). Not done: separating how much of the difference is the grid and how much the frame subset.",
+    "detection_method": "read the emitter of the ACC card's jerk line before committing the prompt text",
+    "detection_delay_iterations": 2
   }
 ]
