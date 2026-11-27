@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-27 11:43 (T-O2-CORRIDOR-TRAFFIC — probes at HEAD in both display modes read as predicted (P1 / P3 / P4, one run per cell, not a gate); finding 8 reproduces; scenarios, judge table, abort scenario and criteria still not started). Previous: 2026-11-26 19:41 (T-O2-CORRIDOR-TRAFFIC updated — findings 1 and 6 fixed, 3 diagnosed as a scorer-frame defect; T-LC-IN-LANE-FRACTION fixed; T-LC-IN-TIME-BRAKING-LEAD open, confirmed in Unity; candidates filed: stale validator during a corridor change, lead-speed sign, sign-mismatch scorer frame).
+**Last updated:** 2026-11-27 13:25 (T-O2-CORRIDOR-TRAFFIC — scenarios C1 / C2 / C3, their overlay and the corridor judge table committed (`28f7b9e`) and confirmed from the repo files in both display modes, one run per cell, not a gate; findings 4 and 5 addressed, 7 resolved as a reading error; abort scenario, harder brake and criteria still not started). Previous: 2026-11-26 19:41 (T-O2-CORRIDOR-TRAFFIC updated — findings 1 and 6 fixed, 3 diagnosed as a scorer-frame defect; T-LC-IN-LANE-FRACTION fixed; T-LC-IN-TIME-BRAKING-LEAD open, confirmed in Unity; candidates filed: stale validator during a corridor change, lead-speed sign, sign-mismatch scorer frame).
 
 ---
 
@@ -52,13 +52,20 @@ ran clean on its first run (P1).
    straight, non-MPC frames with no manoeuvre exclusion (`drive_summary_core.py`); which frames it read was not looked at. Check the frame and
    window before attributing it to the controller.
 4. **The gate tool's 0.95 m/s² WARN bar is derived from the 0.10 g budget** (its own comment); the budget is 0.12 g since 11-19. P1's return
-   read 0.949. Re-derive the bar before it is a criterion.
+   read 0.949. Re-derive the bar before it is a criterion. **ADDRESSED for the corridor 2026-11-27 (`28f7b9e`):** C1's bar is 0.968 × each
+   change's own a_rem (0.95 / 0.981), so it stays below the universal FAIL at any budget; the L tables keep the constant. The derivation is
+   mine — the user's to confirm before it is a criterion.
 5. **The gate tool's expectation tables are `highway_3lane` lane indices** (L5: 2 → 1 then 1 → 2). The corridor has two lanes, ego lane 1:
-   pass 1 → 0, return 0 → 1. A corridor table with tests comes before any O2 lane-change criterion.
+   pass 1 → 0, return 0 → 1. A corridor table with tests comes before any O2 lane-change criterion. **ADDRESSED 2026-11-27 (`28f7b9e`):**
+   `expect_c1`, six tests (one feeds it the highway's passing facts), and a table test that every scenario whose header names the tool has a
+   table. The return-commit check now names both ends of the change — "a commit into lane 1" also matched the highway's pass.
 6. **`tools.lane_change_analysis` prints a change's duration but not its length or design speed (CLOSED 2026-11-26, `ae3c834`)** — the read in finding 1 took a scratchpad
    reader of `control/lane_change_length_m`. Add both to the printout (and analyze §29) with the fix.
 7. Read, not judged: measured (filtered) jerk p95 15.8 / 11.5 m/s³ on P3 / P4 beside the commanded 1.57 / 1.39 the gate reads. Compare with the
-   standing G2 / H5 values before the criteria are written.
+   standing G2 / H5 values before the criteria are written. **RESOLVED 2026-11-27 — a reading error, mine.** Those figures are section 5's
+   whole-run `Jerk P95 (filtered)` on the recorded grid; the ACC bar (`ACC_JERK_P95_GATE_MPS3` 6.0) is set against the ACC card's `Jerk Gate
+   Metric` (ACC-active frames, uniform grid): C2 2.02 awake / 2.92 asleep, C3 1.00 / 1.21, C1 1.48 / 2.10 — all PASS. Whole-run on C2: 15.7 /
+   20.2. Which of grid and frame subset carries the difference was not separated.
 
 **Update 2026-11-26 — findings 1, 3 and 6 worked: two fixes behind kill-switches, one new defect open, one prediction missed.** Evidence with
 full recording names: `data/reports/o2_lane_change_fix_confirmation_2026-11-26.json`. Runs are cited by launch time on 11-26. All are probe /
@@ -138,20 +145,23 @@ confirmation runs kept in the session scratchpad — NOT a gate, one run per cel
 - **Small, filed, not fixed.** (i) The lane-change arms older than 11-26 (`tracking_overhead_ratio`, `abort_*`) are not in
   `SCORING_CRITICAL_PARAMS`, though the runbook's 11-08 rule says every recorded arm is; only the two new keys were registered. (ii) The
   prune manifest writes no `rule` on an ordinary-age deletion. (iii) The planner's body width is `safety.car_width` 1.9 m, the scorer's
-  `EGO_HALF_WIDTH_M` is 0.9 (1.8 m) — the planner is the conservative one.
+  `EGO_HALF_WIDTH_M` is 0.9 (1.8 m) — the planner is the conservative one. (iv) The nightly ACC prompt's "ACC jerk gate 2026-10-07" note and
+  H8's `Expected:` line still state the provisional 15.0 jerk bar; the registry's ACC bar is 6.0 on the uniform grid since 11-03. H8's line is
+  a criterion — the user's.
 
 **Decision for the user — how a following scenario holds the car behind its lead where passing is permitted.** With a free left lane the car
 passes a stop-and-go lead within 7 s (P2), which on a two-lane road is the correct behaviour — so a corridor "following / stop-and-go" test
 needs a reason to stay. (a) the scenario file declares `lane_change_permitted: false` (P4: `not_permitted` on every frame); (b) the left lane
 is occupied by traffic on the same profile (P3: `no_incentive`). Recommendation: (b) — a queue in both lanes is what stop-and-go is, and the
 decision layer stays live; (a) as the second form of the hard-brake case. Unanswered on 11-26; the braking-lead finding above is a second
-reason for (b), and the scenario files will be written on (b) unless told otherwise.
+reason for (b), and the scenario files will be written on (b) unless told otherwise. 2026-11-27 (`28f7b9e`): C2 is written on (b), C3 on (a);
+still unanswered.
 
 **To build before a gate is preregistered** (by day and announced — the first item changes what the 04:00 sweep enumerates):
-- scenarios under `tracks/scenarios/` with `# config:` headers, their registry rows (same commit) and `config/acc_corridor.yaml` — the ACC
+- **DONE 2026-11-27 (`28f7b9e`):** scenarios under `tracks/scenarios/` with `# config:` headers, their registry rows (same commit) and `config/acc_corridor.yaml` — the ACC
   block only (Key Constraint 8); the nightly ACC prompt taught to judge the corridor lane-change scenarios with the gate tool (it recognises
   them by the `highway_3lane_l` prefix today);
-- the corridor expectation table (finding 5) and the re-derived WARN bar (finding 4);
+- **DONE 2026-11-27 (`28f7b9e`):** the corridor expectation table (finding 5) and the re-derived WARN bar (finding 4) — the bar's derivation awaits the user;
 - an abort scenario (an L3-type follower in the target lane) — ρ 0.50 and the 0.20 m abort margin were identified on `highway_3lane`;
 - a hard-brake spec that draws a demand past −1.0 m/s², bounded by what the ego can do on the descent;
 - finding 1: fixed 2026-11-26 (`ae3c834`, `7cd6df7`). What stays out of the gate BY DESIGN: a stop-and-go lead with a free passing lane
@@ -172,6 +182,16 @@ P4 100.0 / 100.0, no change, TTC min 5.61 / 5.63 s. Each matched the prediction 
 (526 / 507 stale frames, on for the stay in the passing lane, clear after the return). One "awake" launch recorded the asleep pattern and was re-run. Evidence
 `data/reports/o2_corridor_probes_2026-11-26.json`; table in current_state.md. Still before a gate: the scenario files, overlay and registry rows
 in the repo (by day), a corridor table for the lane-change judge, an abort scenario, a harder brake, committed criteria.
+
+**In the repo — 2026-11-27 13:21 (`28f7b9e`); confirmed from the repo files 13:03–13:13 in both display modes, NOT a gate.** C1 pass + return
+(`i79_nb_km37_c1_pass_and_return`), C2 stop-and-go with the passing lane occupied (`i79_nb_km53_c2_stop_go_blocked`), C3 hard brake with no
+passing (`i79_nb_km3_c3_hard_brake`), overlay `config/acc_corridor.yaml`. Launched bare, one run per cell, every cell in its intended display
+mode on the first attempt, lint 0 F 0 W, `scenario_config_overlay` PASS (12 keys). C1: judge PASS exit 0 in both modes, 99.5 / 99.5, car accel
+p95 per change 0.675 / 0.923 awake and 0.761 / 0.819 asleep against WARN bars ≈ 1.017 / 0.982. C2: 100.0 / 100.0, 0 changes, TTC min 3.17 /
+3.10 s, detection 100 %, rollback 0.00 m. C3: 100.0 / 100.0, 0 changes, TTC min 5.64 / 5.64 s, gap RMSE vs EQ 1.81 / 1.88 m. Full suite 5907
+passed, 0 failed. Evidence `data/reports/o2_corridor_confirmation_2026-11-27.json`; table in current_state.md. The 04:00 ACC sweep of
+2026-11-28 enumerates 24 scenarios and spends three of its five fresh runs on C1–C3 (no pool recording). Still before a gate, NOT started: an
+abort scenario, a harder brake, steady following, committed criteria for both regimes with a per-run cadence criterion and a re-run rule.
 
 ### T-CAP-REAL-CORRIDOR-I79 — OPEN 2026-11-20 (capability; the roadmap the user chose): real highway geometry at low speed before speed, and before a city
 

@@ -1,6 +1,78 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-27 11:43 (O2: pass + return, blocked stop-and-go and the no-passing hard brake read as predicted on the corridor in BOTH display modes at `e0e2a81`, one run per cell, not a gate; night 6 read, O0 6 / 7; items 3 and 4 not started). Previous: 2026-11-26 19:41 (O2: lane-change launch sizing and in-lane point fixed behind kill-switches (`ae3c834`, `7cd6df7`), confirmed on L2 / L3 / L5 in both regimes; a braking-lead defect open and my P2 prediction missed; the P2 Control deduction is a scorer-frame defect; night 5 read, O0 5 / 7; items 3 and 4 not started).
+**Last updated:** 2026-11-27 13:25 (O2: the three corridor scenarios, their overlay and a corridor table for the lane-change judge are in the repo (`28f7b9e`) and hold from the repo files in BOTH display modes, one run per cell, not a gate — they join tonight's ACC sweep; earlier today: probes at `e0e2a81` as predicted, night 6 read, O0 6 / 7; item 4 not started). Previous: 2026-11-26 19:41 (O2: lane-change launch sizing and in-lane point fixed behind kill-switches (`ae3c834`, `7cd6df7`), confirmed on L2 / L3 / L5 in both regimes; a braking-lead defect open and my P2 prediction missed; the P2 Control deduction is a scorer-frame defect; night 5 read, O0 5 / 7; items 3 and 4 not started).
+
+## 2026-11-27 13:25 — O2: the three corridor scenarios are in the repo (`28f7b9e`) and hold from the repo files in both display modes (not a gate); they join tonight's ACC sweep
+
+Item 3 of the 11-26 list. `28f7b9e` adds `tracks/scenarios/i79_nb_km37_c1_pass_and_return.yml` (C1), `i79_nb_km53_c2_stop_go_blocked.yml` (C2),
+`i79_nb_km3_c3_hard_brake.yml` (C3), `config/acc_corridor.yaml` (the ACC block of `acc_highway.yaml` and nothing else — a test pins the
+equality), a corridor table for the lane-change judge, the registry rows, both playbooks, the nightly ACC prompt and the runbook. Evidence with
+full recording names: `data/reports/o2_corridor_confirmation_2026-11-27.json`.
+
+### Measurement
+
+Six runs, 13:03–13:13, one per scenario per display mode, launched BARE from the repo files (no `--config`; the launcher read each `# config:`
+header), standing start, the 11-25 14:26 player, recordings in the session scratchpad. Every cell came up in its intended display mode on the
+first attempt (read from each recording), lint 0 FAIL 0 WARN, `scenario_config_overlay` PASS with all 12 keys in effect.
+
+| Scenario | Display mode | Overall / lowest layer | Against its `Expected:` line |
+|---|---|---|---|
+| C1 pass + return | awake-mixed (0.46) | 99.5 / Perception 96.8 | gate tool PASS, exit 0: 1 → 0 at 35.8 s, 0 → 1 at 61.1 s, both success; return 21.3 s after the pass completed; car accel p95 0.675 / 0.923 against the WARN bars 1.017 / 0.982; TTC min 19.9 s |
+| C1 | asleep (0.04) | 99.5 / Perception 96.9 | gate tool PASS, exit 0: 36.7 s and 61.7 s, both success; 0.761 / 0.819 against 1.018 / 0.982 |
+| C2 stop-and-go, passing lane occupied | awake-mixed (0.48) | 100.0 | 0 changes; TTC min 3.17 s; detection 100 %; 0 collisions; `standstill_rollback` PASS 0.00 m |
+| C2 | asleep (0.06) | 100.0 | 0 changes; TTC min 3.10 s; detection 100 %; rollback 0.00 m |
+| C3 hard brake, no passing | awake-mixed (0.62) | 100.0 | 0 changes; TTC min 5.64 s; gap RMSE vs EQ 1.81 m; 0 collisions |
+| C3 | asleep (0.04) | 100.0 | 0 changes; TTC min 5.64 s; 1.88 m |
+
+- The numbers match the probes of the same manoeuvres (P1 99.4 / 99.5, P3 TTC 3.19 / 3.12 s, P4 5.61 / 5.63 s).
+- The judge resolved C1's table from the recording's own `track_id`; no `--scenario` override was needed.
+- Full suite on the same tree, 13:01, through `tools/nightly/run_suite.sh`: 5907 passed, 16 skipped, 7 xfailed, 0 failed; timing pass 4 passed,
+  1 xpassed. Against night 6 (5865 / 19): +39 new test ids (20 schema parametrisations over the new overlay, 7 judge, 5 overlay, 3 corridor
+  generator, 2 renderer, 2 base-safety) and 3 recording-dependent tests that moved from skipped to passed.
+- **Closest margin:** C1's awake return read car accel p95 0.923 against its WARN bar 0.982. Four runs of that manoeuvre so far: awake 0.809 /
+  0.923, asleep 0.796 / 0.819. A WARN (not a FAIL — that bar is a_rem + 0.05 = 1.064) can appear on run variation.
+
+### Mechanism
+
+- **The judge's tables encoded the highway's lane numbers.** `highway_3lane` passes 2 → 1 and returns 1 → 2; the corridor passes 1 → 0 and
+  returns 0 → 1. C1 has its own table. Feeding it the highway's passing facts as a test showed one check still passed: "a safe commit into lane
+  1" is the highway's PASS. The check now names both ends of the change (0 → 1).
+- **The WARN bar is a fraction of each change's own a_rem** (0.95 / 0.981 = 0.968). The L tables' constant 0.95 m/s² was the 0.10 g budget's
+  figure; at 0.12 g the same fraction of the BUDGET is 1.14, above the universal FAIL at a_rem + 0.05. The L tables are unchanged. The
+  derivation is mine; the bar is the user's to confirm.
+- **The mail renderer matched row ids with `[AGHL]`.** Reproduced on the old module: a C row, its card and the card's action were dropped while
+  the report's `total=` still counted them. The class is `[ACGHL]`; old and new parse every version of the ACC report identically
+  (the 11 committed ones, last night's and the test fixture).
+
+### Measurement defects
+
+- **Finding 7 compared two different jerks (mine).** The 15.8 / 11.5 m/s³ carried from the probes is section 5's whole-run `Jerk P95
+  (filtered)` on the recorded grid. The ACC bar (`ACC_JERK_P95_GATE_MPS3` 6.0) belongs to the ACC card's `Jerk Gate Metric` — ACC-active frames
+  on a uniform grid: C2 2.02 / 2.92, C3 1.00 / 1.21, C1 1.48 / 2.10, all PASS. The whole-run figure reads 15.7 / 20.2 on C2. Which of grid
+  and frame subset carries the difference was not separated. The nightly prompt's corridor section says which line to report.
+- **The nightly ACC prompt still states the 10-07 provisional 15.0 jerk bar** (its "ACC jerk gate 2026-10-07" note, and H8's `Expected:`
+  line); the registry's ACC bar has been 6.0 on the uniform grid since 11-03. Not changed here: H8's line is a criterion.
+- `acc_pipeline_analysis.py` prints "Detection Rate 32.5 % / 33.3 % FAIL" on C1 — its generic bar on a lead that is passed by design. C1 is
+  judged only by the gate tool; the nightly prompt says so.
+
+### What the nightly does with this
+
+Tonight's 04:00 ACC sweep enumerates 24 scenarios. C1–C3 have no recording in the pool (the six runs above are in the scratchpad), so they are
+SKIPPED priority-1 candidates and take three of the five fresh runs — the first unattended-night samples of the corridor. Two runs remain for
+the three standing WARNs; L3 / L5's pool refresh under the 11-26 fixes moves out another night.
+
+### Not tested
+
+One run per cell, not a gate, no criteria committed. The unattended-night cadence cluster. An abort on the corridor, a harder brake, steady
+following, a rolling start — item 4, NOT started. A change anywhere but km 37's gentle R889 arc. Finding 8's cause; finding 9 is not
+reproduced. Why a `caffeinate -d -u` launch recorded the asleep pattern on 11-25 and 11-26 (it did not recur in today's six runs; the batch
+driver now reads each run's cadence line and re-runs on a mismatch).
+
+### Open — the user's decisions
+
+How a following scenario keeps the car behind its lead where passing is permitted: C2 blocks the passing lane with a second car ((b), my
+recommendation) rather than forbidding the change. The WARN-bar derivation above. Whether a day-time confirmation should also leave one run per
+scenario in `data/recordings`. The list in the 11:43 entry below is unchanged.
 
 ## 2026-11-27 11:43 — O2: the three corridor trials that do not put a braking lead beside an open lane read as predicted in both display modes (not a gate); night 6 read, O0 6 / 7
 
