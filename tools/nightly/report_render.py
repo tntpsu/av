@@ -186,8 +186,9 @@ def _clean_card_title(sid: str, rest: str) -> str:
 
 # Row shapes seen so far: "A1  (autobahn_a1_steady)  autobahn_30  0.99d  FAIL  n/a  note" (night 43)
 # and "A1  autobahn_a1_steady  autobahn_30  2d  FAIL  n/a  note" (night 44). Parens optional. L2–L5 = the lane-change scenarios (2026-11-14); L3b / L3c / L3d carry a letter.
+# C1–C3 = the corridor scenarios (2026-11-27): without C in the class their rows and cards fall out of the mail while `total=` still counts them.
 _ACC_ROW = re.compile(
-    r"^(?P<id>[AGHL]\d{1,2}[b-d]?)\s+\(?(?P<name>[a-z][a-z0-9_]+)\)?\s+(?P<base>[a-z][a-z0-9_]+)\s+(?P<age>\S+)\s+"
+    r"^(?P<id>[ACGHL]\d{1,2}[b-d]?)\s+\(?(?P<name>[a-z][a-z0-9_]+)\)?\s+(?P<base>[a-z][a-z0-9_]+)\s+(?P<age>\S+)\s+"
     r"(?P<verdict>PASS|FAIL|WARN|SKIP(?:PED)?|AMB(?:IGUOUS)?)\s+(?P<score>\S+)\s*(?P<sub>.*)$"
 )
 
@@ -197,7 +198,7 @@ _ACC_COUNT_KEYS = ("pass", "fail", "warn", "skip", "amb")      # each is a prefi
 # Card heads seen so far: "A1 — name [recording, age]", "A1 (name):", "A1 (name) — FAIL [..]" and, for a block that speaks for
 # several scenarios, "L2, L3, L3b — highway_3lane_* [..]". The parenthesis must hold a scenario NAME: "H11 (3.01d) and A1/H3 …
 # carried forward stale" is a sentence.
-_ACC_ID = r"[AGHL]\d{1,2}[b-d]?"
+_ACC_ID = r"[ACGHL]\d{1,2}[b-d]?"
 _ACC_CARD_HEAD = re.compile(
     rf"^(?P<ids>{_ACC_ID}(?:\s*,\s*{_ACC_ID})*)\s+(?:(?:—|-)\s*|\((?=[a-z][a-z0-9_]+\)\s*(?:[:—\[-]|$)))(?P<rest>.*)$"
 )

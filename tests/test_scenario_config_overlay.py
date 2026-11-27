@@ -29,6 +29,24 @@ def test_every_scenario_names_an_existing_overlay(yml):
     assert (REPO / cfg).is_file(), f"{yml.name} names {cfg}, which does not exist"
 
 
+def test_the_corridor_overlay_is_the_highway_acc_block_and_nothing_else():
+    """2026-11-27 (O2): corridor scenarios run the production stack at the base 12 m/s target, so their overlay has no speed key to carry
+    (CLAUDE.md Key Constraint 8) — and its ACC block is the highway scenarios', so a corridor result differs from H2–H11 by the ROAD only."""
+    import yaml
+    corridor = yaml.safe_load((REPO / "config" / "acc_corridor.yaml").read_text())
+    highway = yaml.safe_load((REPO / "config" / "acc_highway.yaml").read_text())
+    assert set(corridor) == {"acc"}
+    assert corridor["acc"] == highway["acc"]
+
+
+def test_every_corridor_scenario_runs_on_the_corridor_overlay():
+    """A scenario whose road is a corridor (`# base: tracks/corridors/…`) names the corridor overlay: acc_highway.yaml would raise its target to 15 m/s."""
+    corridor_scenarios = [y for y in SCENARIOS if any(ln.startswith("# base: tracks/corridors/") for ln in y.read_text().splitlines()[:40])]
+    assert len(corridor_scenarios) >= 3
+    for y in corridor_scenarios:
+        assert il.scenario_config_header(y.stem) == "config/acc_corridor.yaml", y.name
+
+
 def _launcher_block() -> str:
     lines = (REPO / "start_av_stack.sh").read_text().splitlines()
     start = next(i for i, l in enumerate(lines) if "T-ACC-SCENARIO-OVERLAY-DROP" in l) - 1

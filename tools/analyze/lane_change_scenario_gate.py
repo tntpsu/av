@@ -11,13 +11,17 @@ the scorer and the lint use (`tools/lane_compliance`, `tools/lane_change_analysi
 each scenario's expectation table; the nightly agent copies its VERDICT and its note line — nothing counted by hand.
 
     python3 tools/analyze/lane_change_scenario_gate.py <recording.h5> [--json]
-    python3 tools/analyze/lane_change_scenario_gate.py --latest-per-scenario          # one row per L-scenario, newest ≥ 200-frame recording
+    python3 tools/analyze/lane_change_scenario_gate.py --latest-per-scenario          # one row per scenario with a table, newest ≥ 200-frame recording
     python3 tools/analyze/lane_change_scenario_gate.py --scenario highway_3lane_l4_stay_when_unsafe <rec.h5>   # override the track_id
 
 Exit code: 0 PASS, 1 WARN, 2 FAIL (3 = not a lane-change scenario / no recording). Severity: a FAIL check is a universal safety gate
 (collision, TTC, lint FAIL), a layer below `LAYER_SCORE_MIN_PASS` (Perception excepted: report-only on multi-lane roads until
 T-PERC-MULTILANE-CV-FALLBACK), or a behaviour expectation from the header; a WARN check is a header number without a registry constant
 behind it (peak path error, the 0.95 m/s² promotion bar) or a lint WARN.
+
+Corridor scenarios (2026-11-27, O2): a scenario is a lane-change scenario when it has a table in `EXPECTATIONS` — the track_id prefix is no longer
+the test. C1 (`i79_nb_km37_c1_pass_and_return`) is L5's table in the corridor's lane indices (two lanes, ego lane 1: pass 1 → 0, return 0 → 1), and
+its promotion bar is read against each change's own a_rem (`CORRIDOR_ACCEL_P95_WARN_FRACTION`), not against the 0.95 constant of the 0.10 g budget.
 """
 from __future__ import annotations
 
@@ -43,7 +47,6 @@ from tools.lane_compliance import compute_lane_compliance, score_lane_compliance
 from tools import lane_change_analysis as lca                  # noqa: E402
 from backend import invariant_lint as il                       # noqa: E402
 
-SCENARIO_PREFIX = "highway_3lane_l"
 PEAK_PATH_ERROR_WARN_M = 0.13          # the 11-13 promotion gate's number (header), not a registry constant → WARN
 PROMOTION_ACCEL_P95_WARN_MPS2 = 0.95   # the 11-13 promotion bar: the 0.10 g budget minus the ACC's share (header) → WARN; the FAIL is the planner's own a_rem
 ABORT_EXCURSION_MAX_M = 0.9            # the car's BODY stays on the origin side of the divider: half a lane (1.8 m) minus half a 1.8 m car; the L3 header's bound.
@@ -73,7 +76,7 @@ def track_id_of(path: Path) -> str:
 
 
 def is_lane_change_scenario(track_id: str) -> bool:
-    return track_id.startswith(SCENARIO_PREFIX)
+    return track_id in EXPECTATIONS
 
 
 def gather(path: Path, scenario: Optional[str] = None) -> Dict[str, Any]:
@@ -419,6 +422,33 @@ def expect_l3d(F: Dict[str, Any]) -> List[Check]:
     return out
 
 
+CORRIDOR_ACCEL_P95_WARN_FRACTION = 0.95 / (0.10 * 9.81)   # the 11-13 promotion bar as a fraction of the planner's a_rem (0.98 at the 0.10 g budget it was set on) → WARN.
+                                                          # a_rem moves with the budget and the change's duration, the 0.95 constant does not (0.12 g since 11-19: re-based on
+                                                          # the BUDGET it would sit above the FAIL, a_rem + 0.05). The L tables keep their constant
+
+
+def expect_c1(F: Dict[str, Any]) -> List[Check]:
+    """C1 — pass and return on a two-lane corridor (ego lane 1, passing lane 0): L5's table in the corridor's lane indices, with the promotion bar read
+    against each change's own a_rem. The lead is passed by design, so the return's follower is the passed lead in lane 1."""
+    ch = F["lane_compliance"]["changes"]
+    out = [_chk("two_changes_pass_then_return", len(ch) == 2 and ch[0][1:4] == (1, 0, "success") and ch[1][1:4] == (0, 1, "success"), "FAIL",
+                f"changes {ch} (expected 1 → 0 then 0 → 1, both success)")]
+    dwell = float(F["config"].get("min_dwell_s") or 0.0)
+    if len(ch) == 2 and ch[0][4] is not None:
+        gap_s = ch[1][0] - (ch[0][0] + ch[0][4])
+        out.append(_chk("return_after_dwell", gap_s >= dwell, "FAIL", f"return commit {gap_s:.1f} s after the pass completed (min_dwell_s {dwell})"))
+    rets = [e for e in F["events"] if e["kind"] == "commit" and (e.get("from"), e.get("to")) == (0, 1)]   # the return, not any commit into lane 1
+    out.append(_chk("return_commit_safe", all((e.get("safety_margin_mps2") or 0) >= 0 for e in rets) and bool(rets), "FAIL",
+                    f"return commits 0 → 1: margin {[e.get('safety_margin_mps2') for e in rets]}, lane-1 follower gap at the commit {[e.get('target_lane_follower_gap_m') for e in rets]} m"))
+    cs = F["tracking_overhead"].get("changes", [])
+    bars = [round(CORRIDOR_ACCEL_P95_WARN_FRACTION * c["a_rem"], 3) for c in cs]
+    out.append(_chk("accel_p95_promotion_bar", all(c["car_p95"] <= b for c, b in zip(cs, bars)), "WARN",
+                    f"car accel p95 per change {[c['car_p95'] for c in cs]} (header ≤ {CORRIDOR_ACCEL_P95_WARN_FRACTION:.3f} × a_rem = {bars})"))
+    out.append(_chk("no_failed_or_unjustified_abort", F["lane_compliance"]["n_failed"] == 0 and F["lane_compliance"]["n_aborted"] == 0, "FAIL",
+                    f"failed {F['lane_compliance']['n_failed']} aborted {F['lane_compliance']['n_aborted']}"))
+    return out
+
+
 EXPECTATIONS: Dict[str, Callable[[Dict[str, Any]], List[Check]]] = {
     "highway_3lane_l2_pass_slow_lead": expect_l2,
     "highway_3lane_l3_abort_accelerating_follower": expect_l3,
@@ -427,11 +457,13 @@ EXPECTATIONS: Dict[str, Callable[[Dict[str, Any]], List[Check]]] = {
     "highway_3lane_l3d_two_reactive_followers": expect_l3d,
     "highway_3lane_l4_stay_when_unsafe": expect_l4,
     "highway_3lane_l5_pass_and_return": expect_l5,
+    "i79_nb_km37_c1_pass_and_return": expect_c1,
 }
 SHORT_ID = {"highway_3lane_l2_pass_slow_lead": "L2", "highway_3lane_l3_abort_accelerating_follower": "L3",
             "highway_3lane_l3b_late_follower_commit_past": "L3b", "highway_3lane_l3c_reactive_aggressive_follower": "L3c",
             "highway_3lane_l3d_two_reactive_followers": "L3d",
-            "highway_3lane_l4_stay_when_unsafe": "L4", "highway_3lane_l5_pass_and_return": "L5"}
+            "highway_3lane_l4_stay_when_unsafe": "L4", "highway_3lane_l5_pass_and_return": "L5",
+            "i79_nb_km37_c1_pass_and_return": "C1"}
 
 
 def evaluate(F: Dict[str, Any]) -> Dict[str, Any]:

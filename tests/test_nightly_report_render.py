@@ -354,6 +354,39 @@ class TestLaneChangeRows:
         assert len(row) == 1 and row[0][1] == "highway_3lane" and row[0][3] == "PASS" and row[0][4] == "n/a" and row[0][5].startswith("(lane: L4:")
 
 
+ACC_CORRIDOR = """ACC SCENARIO SWEEP — Night 98 (2026-11-28)
+H5  (highway_h5_stop_and_go)          highway_65    1d        PASS     100.0    S100 T100 B100
+C1  (i79_nb_km37_c1_pass_and_return)  i79_nb_km37_rolling fresh PASS   n/a      (lane: C1: 2 success, LC 100, coll 0, TTC 20.0, lint F0 W0)
+C2  (i79_nb_km53_c2_stop_go_blocked)  i79_nb_km53_climb   fresh WARN   100.0    S100 T100 B100
+C3  (i79_nb_km3_c3_hard_brake)        i79_nb_km3_steep_curve fresh PASS 100.0   S100 T100 B100
+GATE: PASS
+pass=3  fail=0  warn=1  skip=0  amb=0  total=4
+
+Warnings:
+  C2 — i79_nb_km53_c2_stop_go_blocked [i79_nb_km53_climb, fresh]
+    Root cause: lint WARN only; the Expected: line holds.
+    Action: re-run once; diagnose if the WARN repeats.
+"""
+
+
+class TestCorridorRows:
+    """2026-11-27 (O2): C1–C3 are the corridor scenarios. With `[AGHL]` as the id class their three rows and the C2 card dropped out of the mail and
+    the card's action lost its scenario, while the report's own `total=` still counted them — the id regex accepts C."""
+
+    def test_corridor_rows_parse_beside_the_others(self):
+        r = rr.parse_acc_sweep(ACC_CORRIDOR, "2026-11-28")
+        assert [row[0] for row in r.rows] == ["H5 highway_h5_stop_and_go", "C1 i79_nb_km37_c1_pass_and_return", "C2 i79_nb_km53_c2_stop_go_blocked",
+                                              "C3 i79_nb_km3_c3_hard_brake"]
+        c1, c2 = r.rows[1], r.rows[2]
+        assert c1[1] == "i79_nb_km37_rolling" and c1[3] == "PASS" and c1[4] == "n/a" and c1[5].startswith("(lane: C1:")
+        assert c2[1] == "i79_nb_km53_climb" and c2[3] == "WARN" and c2[4] == "100.0"
+
+    def test_a_corridor_card_owns_its_action(self):
+        r = rr.parse_acc_sweep(ACC_CORRIDOR, "2026-11-28")
+        assert [(c.title.split(" — ")[0], c.verdict) for c in r.cards] == [("C2", "WARN")]
+        assert r.next_steps == ["C2: re-run once; diagnose if the WARN repeats."]
+
+
 class TestStaleReport:
     """2026-11-22: the acc-sweep died on the usage limit before its report and the mail showed GATE PASS from the 11-21 file.
 

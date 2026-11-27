@@ -25,7 +25,7 @@ For each scenario, the YAML file's header (commented `# ...` lines at top) decla
 # base: tracks/highway_65.yml
 ```
 
-Parse the `Expected:` line and the `# base: tracks/<X>.yml` line from each scenario.
+Parse the `Expected:` line and the `# base: tracks/<X>.yml` line from each scenario (a corridor scenario's base is `tracks/corridors/<X>.yml`).
 
 **Lane-change scenarios (since 2026-11-14): L2 `highway_3lane_l2_pass_slow_lead`, L3 `_l3_abort_accelerating_follower`, L4 `_l4_stay_when_unsafe`,
 L5 `_l5_pass_and_return`; since 2026-11-15/16 also L3b `_l3b_late_follower_commit_past`, L3c `_l3c_reactive_aggressive_follower` and L3d
@@ -33,6 +33,12 @@ L5 `_l5_pass_and_return`; since 2026-11-15/16 also L3b `_l3b_late_follower_commi
 changes happened, with which recorded reason, whether an abort was the planner's own safety decision, the car's lateral accel against its budget,
 LaneCompliance, the recording-contract lint. Their track_id is the YAML stem (distinct per scenario — no disambiguation needed). Their verdict is
 `python3 tools/analyze/lane_change_scenario_gate.py <recording>` (Step 4); nothing about them is counted by hand.
+
+**Corridor scenarios (since 2026-11-27, O2): C1 `i79_nb_km37_c1_pass_and_return`, C2 `i79_nb_km53_c2_stop_go_blocked`, C3
+`i79_nb_km3_c3_hard_brake`.** Traffic on the real-road corridors, on `config/acc_corridor.yaml` (the ACC block only — the base 12 m/s target).
+**C1 is a lane-change scenario**: the gate tool judges it like L5, on a two-lane table (pass 1 → 0, return 0 → 1); it runs 120 s. **C2 and C3 are
+FOLLOWING scenarios** judged on their `Expected:` line like H5 / H3 (90 s); their "0 lane changes" is the `changes N` count on the drive
+summary's `Lane Compliance` line, and C2's "no rollback" is lint `standstill_rollback`. The gate tool has no table for C2 / C3 (exit 3).
 
 ## Step 3 — Find the recording per scenario (--quick mode)
 
@@ -93,7 +99,7 @@ produces the same line.
 
 Use `tools/analyze/acc_pipeline_analysis.py --file <recording>` to extract the relevant metrics rather than rolling your own HDF5 reads.
 
-**Lane-change scenarios (L2–L5):** run `python3 tools/analyze/lane_change_scenario_gate.py <recording>` and copy its `VERDICT:` (exit 0 PASS /
+**Lane-change scenarios (L2–L5, and C1 on the corridor):** run `python3 tools/analyze/lane_change_scenario_gate.py <recording>` and copy its `VERDICT:` (exit 0 PASS /
 1 WARN / 2 FAIL) and its `note:` line. It applies each scenario's expectation table through the scorer's and the lint's own helpers and includes
 the universal gates (collisions, TTC on ACC-active frames, lint FAIL, every layer ≥ 95 except Perception — report-only on multi-lane roads).
 `acc_pipeline_analysis.py` Card 1 (detection ≥ 95 %) and Card 2 (gap RMSE vs s*) are NOT gates on them: the lead starts 120 m out and is

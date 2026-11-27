@@ -367,7 +367,7 @@ BEFORE it (`spawn_settled`, WARN — the scenario's placement, never an ego regr
 min gap: Unity raises no actor-to-actor contact event, the recorded actor-led gap is the only evidence). The contract:
 
 1. **Verdict = `python3 tools/analyze/lane_change_scenario_gate.py <recording>`** (exit 0 PASS / 1 WARN / 2 FAIL). Copy its `VERDICT:` and
-   put its `note:` line in the note column; the Score column stays `n/a` (single token — the email renderer's row regex; its id regex accepts `L`).
+   put its `note:` line in the note column; the Score column stays `n/a` (single token — the email renderer's row regex; its id regex accepts `L`, and `C` since 2026-11-27).
    The tool applies each scenario's `Expected:` table through the LaneCompliance scorer, `lane_change_analysis` and the recording-contract lint —
    which changes happened (direction, outcome, recorded reason), whether an abort was the planner's `aborted_follower` with a negative margin
    (justified, unpenalised), the car's lateral accel vs the planner's budget, collisions, TTC on ACC-active frames, lint FAIL, every layer ≥ 95
@@ -381,6 +381,33 @@ min gap: Unity raises no actor-to-actor contact event, the recorded actor-led ga
    write the mechanism from analyze §29 (`lane_change_analysis.py <rec>`: decision terms, measured overhead, tracking vs path) — never from
    the ACC cards. An abort swinging the car toward the aborted lane is the planner's return-path sizing (`behavior.lane_change.abort_path_sizing`),
    a κ-proportional path error is the heading state (`lmpc_heading_source`), a budget breach is the overhead reserve (`tracking_overhead_ratio`).
+
+## Corridor scenarios (C1 / C2 / C3 on the I-79 corridors) — 2026-11-27 (O2)
+
+Three scenarios joined `tracks/scenarios/` on 2026-11-27: the first traffic on the real-road corridors. Their road is a COPY of a file under
+`tracks/corridors/` (the `# base:` header names it — the base column of the results row is that corridor's stem), their overlay is
+`config/acc_corridor.yaml` (the ACC block only: no speed keys, the base 12 m/s target under the corridor's posted limits) and their track_id is
+the YAML stem. Use exactly these row ids — the mail renderer drops a row whose id is outside `[ACGHL]`:
+
+| Row id | track_id (the YAML stem) | Base column | The verdict comes from | Duration |
+|---|---|---|---|---|
+| `C1` | `i79_nb_km37_c1_pass_and_return` | `i79_nb_km37_rolling` | the gate tool — the lane-change contract above, items 1–5 | **120 s** |
+| `C2` | `i79_nb_km53_c2_stop_go_blocked` | `i79_nb_km53_climb` | its `Expected:` line (ACC gates, like H5) | 90 s |
+| `C3` | `i79_nb_km3_c3_hard_brake` | `i79_nb_km3_steep_curve` | its `Expected:` line (ACC gates, like H3) | 90 s |
+
+- **C1 is a lane-change scenario.** Everything in the section above applies to it, with two differences: the road has two lanes (ego lane 1 —
+  the pass is 1 → 0, the return 0 → 1; the tool's C1 table knows) and the run is **120 s**, not item 4's 90 (the return commits near 61 s and has
+  to complete and settle). `/e2e` reads the duration from the registry row. Its heartbeat name is `scenario_C1_…`.
+- **C2 and C3 are FOLLOWING scenarios.** Score them like H5 / H3: `acc_pipeline_analysis.py --file <rec>` against the `Expected:` line, nothing
+  else. Both name "0 lane changes": that is the `changes N` count on the drive summary's `Lane Compliance [SCORED …]` line
+  (`analyze_drive_overall.py <rec>`), never a count made by hand. C2 also names lint `standstill_rollback` PASS — every one of its stops is on a
+  +3.5 % climb. Do NOT run the gate tool on C2 / C3: it has no table for them and exits 3 (that exit is not a FAIL).
+- **Jerk is not on C2's or C3's `Expected:` line** — as on H5 and H3, the scenarios they are modelled on. Report the ACC card's `Jerk Gate Metric`
+  (ACC-active frames on the uniform grid, bar `ACC_JERK_P95_GATE_MPS3`) in the note; do not gate on it. The drive summary's whole-run
+  `Jerk P95 (filtered)` is a DIFFERENT quantity and reads several times higher on a stop-and-go lead (C2 by day: 16–20 m/s³ beside a gate
+  metric of 2–3) — never quote that one against the ACC bar.
+- **The first night** they have no pool recording, so they are SKIPPED candidates (priority 1) and take three of the five fresh runs. That is
+  expected — say it in the report rather than calling the pool stale.
 
 ## Scoring changes on 2026-09-22 — read before comparing against earlier nights
 

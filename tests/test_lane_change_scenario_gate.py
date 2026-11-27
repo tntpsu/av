@@ -54,9 +54,17 @@ def _failed(R):
 
 class TestTables:
     def test_every_registry_scenario_has_a_table(self):
-        reg_rows = [ln for ln in (REPO / ".claude" / "docs" / "scenario_registry.md").read_text().splitlines() if "highway_3lane_l" in ln and ln.startswith("|")]
+        reg_rows = [ln for ln in (REPO / ".claude" / "docs" / "scenario_registry.md").read_text().splitlines()
+                    if ("highway_3lane_l" in ln or "_c1_pass_and_return" in ln) and ln.startswith("|")]
         ids = {ln.split("|")[1].strip().strip("`") for ln in reg_rows}
         assert ids == set(G.EXPECTATIONS) == set(G.SHORT_ID)
+
+    def test_every_scenario_whose_header_names_this_tool_has_a_table(self):
+        """2026-11-27: the registry filter above knows the scenarios it was written for. The scenario FILE says who judges it (`# Verdict:`), so a
+        lane-change scenario added on a new road without a table — or a table left behind by a deleted scenario — fails here, whatever its name."""
+        judged = {y.stem for y in (REPO / "tracks" / "scenarios").glob("*.yml")
+                  if any(ln.startswith("# Verdict:") and "lane_change_scenario_gate.py" in ln for ln in y.read_text().splitlines()[:40])}
+        assert judged == set(G.EXPECTATIONS)
 
     def test_not_a_lane_change_scenario(self):
         assert G.evaluate(_facts("highway_h2_steady"))["verdict"] == "NOT_A_LANE_CHANGE_SCENARIO"
@@ -83,6 +91,66 @@ class TestL5:
         assert R["verdict"] == "WARN" and not _failed(R)
         F["tracking_overhead"]["changes"][0]["car_over_budget"] = True   # over the planner's own budget: the reserve failed
         assert "car_within_budget" in _failed(G.evaluate(F))
+
+
+C1 = "i79_nb_km37_c1_pass_and_return"
+
+
+def _c1(**over) -> dict:
+    """A PASSing C1 run's facts: the corridor has two lanes, ego lane 1 — the pass is 1 → 0, the return 0 → 1; a_rem as the planner sized it at 0.12 g."""
+    base = dict(
+        lane_compliance={"changes": [(36.2, 1, 0, "success", 4.0), (61.4, 0, 1, "success", 3.5)], "lateral_accel_p95": 0.79},
+        events=[{"frame": 780, "kind": "commit", "reason": "committed", "t_s": 36.2, "from": 1, "to": 0, "incentive_mps2": 0.39, "safety_margin_mps2": 3.3,
+                 "duration_s": 5.45, "min_gap_m": 45.3, "target_lane_follower_gap_m": None},
+                {"frame": 1320, "kind": "commit", "reason": "committed", "t_s": 61.4, "from": 0, "to": 1, "incentive_mps2": 0.36, "safety_margin_mps2": 2.5,
+                 "duration_s": 5.54, "min_gap_m": None, "target_lane_follower_gap_m": 35.0}],
+        tracking_overhead={"rho_planner": 0.5, "changes": [
+            {"car_p95": 0.67, "path_p95": 0.58, "rho_measured": 0.15, "a_rem": 1.05, "peak_abs_error_m": 0.05, "car_over_budget": False, "under_reserved": False},
+            {"car_p95": 0.81, "path_p95": 0.66, "rho_measured": 0.22, "a_rem": 1.01, "peak_abs_error_m": 0.09, "car_over_budget": False, "under_reserved": False}]},
+        overall=99.4, ttc_min_s=20.0)
+    return _facts(C1, **{**base, **over})
+
+
+class TestC1:
+    """2026-11-27 (O2): pass and return on a real two-lane road — L5's table in the corridor's lane indices, the promotion bar read against a_rem."""
+
+    def test_pass_and_return_passes(self):
+        R = G.evaluate(_c1())
+        assert R["verdict"] == "PASS" and R["note"].startswith("(lane: C1: 2 success, LC 100, coll 0, TTC 20.0, lint F0 W0, car p95 0.81, lateral 99.4")
+
+    def test_the_highway_lane_indices_are_not_the_corridors(self):
+        """L5's facts (2 → 1 then 1 → 2) are a different road: on the corridor they are neither the pass nor a return into lane 1."""
+        assert {"two_changes_pass_then_return", "return_commit_safe"} <= _failed(G.evaluate(_facts(C1)))
+        assert {"two_changes_pass_then_return", "return_commit_safe"} <= _failed(G.evaluate(_facts("highway_3lane_l5_pass_and_return", **{
+            k: _c1()[k] for k in ("lane_compliance", "events", "tracking_overhead")})))
+
+    def test_return_before_the_dwell_or_unsafe_fails(self):
+        F = _c1(lane_compliance={"changes": [(36.2, 1, 0, "success", 4.0), (42.0, 0, 1, "success", 3.5)]})
+        assert "return_after_dwell" in _failed(G.evaluate(F))
+        F = _c1()
+        F["events"][1]["safety_margin_mps2"] = -0.4
+        assert "return_commit_safe" in _failed(G.evaluate(F))
+
+    def test_one_change_only_fails(self):
+        F = _c1(lane_compliance={"changes": [(36.2, 1, 0, "success", 4.0)], "n_success": 1})
+        assert "two_changes_pass_then_return" in _failed(G.evaluate(F))
+
+    def test_the_promotion_bar_is_a_fraction_of_a_rem(self):
+        """0.97 m/s² is over L5's 0.95 constant and under 0.968 × a_rem 1.05 = 1.017: no WARN here. 1.03 is over the bar and under the FAIL (a_rem + 0.05)."""
+        F = _c1()
+        F["tracking_overhead"]["changes"][0]["car_p95"] = 0.97
+        assert G.evaluate(F)["verdict"] == "PASS"
+        F["tracking_overhead"]["changes"][0]["car_p95"] = 1.03
+        R = G.evaluate(F)
+        assert R["verdict"] == "WARN" and not _failed(R) and [c["name"] for c in R["checks"] if not c["ok"]] == ["accel_p95_promotion_bar"]
+        F["tracking_overhead"]["changes"][0]["car_over_budget"] = True   # over the planner's own budget: the universal FAIL, unchanged
+        assert "car_within_budget" in _failed(G.evaluate(F))
+
+    def test_the_bar_sits_below_the_fail_at_any_budget(self):
+        """Why a fraction of a_rem and not of the budget: the WARN must come before the FAIL (a_rem + 0.05) whatever the planner sized."""
+        assert G.CORRIDOR_ACCEL_P95_WARN_FRACTION == pytest.approx(0.968, abs=5e-4)
+        for a_rem in (0.5, 0.98, 1.05, 1.5):
+            assert G.CORRIDOR_ACCEL_P95_WARN_FRACTION * a_rem < a_rem + 0.05
 
 
 class TestL2:
@@ -166,8 +234,10 @@ class TestPicker:
         w("c.h5", "highway_3lane_l4_stay_when_unsafe", 50, 3_000_000)          # under the frame floor
         w("d.h5", "highway_3lane_l3_abort_accelerating_follower", 1900, 1_500_000, exp=True)   # an experiment arm
         w("e.h5", "highway_h2_steady", 1900, 4_000_000)
+        w("f.h5", "i79_nb_km37_c1_pass_and_return", 2500, 2_500_000)           # a corridor scenario WITH a table (2026-11-27)
+        w("g.h5", "i79_nb_km53_c2_stop_go_blocked", 1900, 5_000_000)           # a corridor FOLLOWING scenario: the ACC gates' job, not this tool's
         picks = G.latest_per_scenario(tmp_path)
-        assert {k: v.name for k, v in picks.items()} == {"highway_3lane_l4_stay_when_unsafe": "b.h5"}
+        assert {k: v.name for k, v in picks.items()} == {"highway_3lane_l4_stay_when_unsafe": "b.h5", "i79_nb_km37_c1_pass_and_return": "f.h5"}
 
 
 @pytest.mark.skipif(not list((REPO / "data" / "recordings").glob("recording_2026111*.h5")), reason="no recordings on disk")

@@ -1,0 +1,23 @@
+# ACC corridor overlay — the ACC block ONLY (2026-11-27, O2: traffic on the real road).
+#
+# What a corridor ACC / lane-change scenario needs on top of the production stack: the ACC
+# block, identical to config/acc_highway.yaml's (pinned by tests/test_scenario_config_overlay.py).
+# No speed keys: corridor scenarios run at the base 12 m/s target under the corridor's own
+# posted limits, so there is nothing else for an overlay to carry (CLAUDE.md Key Constraint 8).
+#
+# Usage (each corridor scenario names this file in its `# config:` header, so a bare launch applies it):
+#   ./start_av_stack.sh --track-yaml tracks/scenarios/i79_nb_km37_c1_pass_and_return.yml --duration 120
+
+acc:
+  enabled: true
+  gap_alpha: 0.30
+  rate_alpha: 0.20
+  target_gap_time_headway_s: 2.5
+  min_gap_s0_m: 2.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 2.5
+  cutout_speed_mps: 0.05
+  fallback_frames: 5
+  reengage_frames: 3
+  disengage_ramp_mps2: 2.0
+  detection_range_m: 150.0

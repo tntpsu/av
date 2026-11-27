@@ -23,6 +23,10 @@ its ACC overlay.** Verify after any re-seed: the recording's merged config must 
 **Lane-change scenarios (L2–L5, highway_3lane):** the verdict is `python3 tools/analyze/lane_change_scenario_gate.py <recording>` (2026-11-14) — not
 the ACC cards; see `.claude/commands/acc-sweep.md`. Their `track_id` is the YAML stem, one per scenario.
 
+**Corridor scenarios (C1–C3, I-79 corridors, 2026-11-27):** the road is a COPY of a `tracks/corridors/` file (the scenario's `# base:` header),
+the overlay is `config/acc_corridor.yaml`. C1 is a lane-change scenario — the gate tool judges it, on its own two-lane table. C2 / C3 are
+FOLLOWING scenarios judged on their `Expected:` line like H5 / H3; the gate tool has no table for them (exit 3).
+
 ```bash
 ./start_av_stack.sh --skip-unity-build-if-clean \
   --config config/<overlay>.yaml \
@@ -66,10 +70,15 @@ the ACC cards; see `.claude/commands/acc-sweep.md`. Their `track_id` is the YAML
 | `highway_3lane_l3b_late_follower_commit_past` | l3b, late follower, commit past | `tracks/scenarios/highway_3lane_l3b_late_follower_commit_past.yml` | `config/acc_highway.yaml` | 90 | L3 with the follower reacting 2.0 s late (cap 16 m/s): the planner must commit past the point of no return, not abort — 2026-11-15 |
 | `highway_3lane_l3c_reactive_aggressive_follower` | l3c, reactive follower | `tracks/scenarios/highway_3lane_l3c_reactive_aggressive_follower.yml` | `config/acc_highway.yaml` | 90 | L3b with the follower uncapped (v0 25) and REACTIVE (`reaction: idm`): commit past, the follower holds back within b — 2026-11-15 |
 | `highway_3lane_l3d_two_reactive_followers` | l3d, two followers | `tracks/scenarios/highway_3lane_l3d_two_reactive_followers.yml` | `config/acc_highway.yaml` | 90 | L3c + a SECOND reactive follower behind the first (layout +40 m): same ego decision, actor-behind-actor following without contact, braking attributed to the ego only after its commit — 2026-11-16 |
+| `i79_nb_km37_c1_pass_and_return` | c1, corridor pass | `tracks/scenarios/i79_nb_km37_c1_pass_and_return.yml` | `config/acc_corridor.yaml` | 120 | 12 m/s / lead 120 m ahead at a constant 8 m/s, passing lane free: pass 1 → 0 then return 0 → 1, both on the R889 left arc, +0.6 … +3.0 % grade — verdict from the gate tool (C1 table) — 2026-11-27 |
+| `i79_nb_km53_c2_stop_go_blocked` | c2, corridor stop go | `tracks/scenarios/i79_nb_km53_c2_stop_go_blocked.yml` | `config/acc_corridor.yaml` | 90 | 12 m/s / start at station 300 m; lead 20 m ahead on H5's 0↔8 m/s 20 s sinusoid, a second actor on the same profile beside it in the passing lane: stop-and-go FOLLOWING on a +3.5 % climb, 0 lane changes — 2026-11-27 |
+| `i79_nb_km3_c3_hard_brake` | c3, corridor hard brake | `tracks/scenarios/i79_nb_km3_c3_hard_brake.yml` | `config/acc_corridor.yaml` | 90 | 12 m/s / lead 30 m ahead at 10 m/s, brakes at t = 45 s (3 m/s²) to 3 m/s on the −2.9 % descent; this copy declares `lane_change_permitted: false` — 2026-11-27 |
 
 `config/acc_highway.yaml` sets `control.longitudinal.target_speed: 15.0`; `config/acc_autobahn.yaml`
 and `config/acc_hill_highway.yaml` set their own. The overlays are the minimal 2026-10-09 form (ACC block
 + scenario speed keys, no `_inherits`); the archived full stacks are under `config/legacy/`.
+`config/acc_corridor.yaml` (2026-11-27) is the ACC block ONLY, equal to acc_highway's: corridor scenarios run at the base 12 m/s target under
+the corridor's posted limits, so it carries no speed key (pinned by `tests/test_scenario_config_overlay.py`).
 
 ---
 

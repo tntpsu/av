@@ -126,7 +126,8 @@ If you are unsure which command to run, start here first.
 
 - **Purpose:** Parsers + HTML/text renderer behind `notify.py --job`. One parser per job, keyed on the structures the PROMPTs contract: the canonical `GATE:` line, the results table rows, the `Changes from Night-N:` block, and per-failure blocks with `Root cause:` / `Action:` lines (acc-sweep); table + `Next action:` / `Do NOT tune` lines (sweep); the `[FIXED]/[FLAKY]/[REAL_BREAK]` items (nightly); headings of the newest `process_health_*.md`. Any parse failure is reported inside the email and falls back to the raw report.
 - **Use when:** `python3 tools/nightly/report_render.py acc-sweep --preview /tmp/acc.html --log <log>` to preview the email for the current report. **If you change a report's layout in a PROMPT, change the parser here in the same commit** — the email's "Next steps" section is only as good as the `Action:` lines the agent writes.
-- **Tests:** `tests/test_nightly_report_render.py` (`TestStaleReport` pins the three `stale_reason` states).
+- **Tests:** `tests/test_nightly_report_render.py` (`TestStaleReport` pins the three `stale_reason` states; `TestCorridorRows` pins the `C` ids).
+- **Row ids (2026-11-27):** the acc-sweep parser accepts ids in `[ACGHL]` — `C1`–`C3` are the corridor scenarios. A row or card whose id letter is outside the class is DROPPED from the mail while the report's own `total=` still counts it: a new scenario family adds its letter here in the commit that adds the scenarios.
 
 ### `tools/nightly/run_guards.sh`
 
@@ -420,6 +421,12 @@ These scripts replay recordings offline and do not require Unity runtime interac
   `spawn_settled` (WARN) the BEFORE-commit value (an actor spawned under its IDM equilibrium is the scenario's placement). The un-windowed minimum the L3c
   check read until then would have charged a second follower's spawn transient to the ego. The text report prints one line per reactive actor, a
   `chain` line (deeper ÷ nearer follower, report-only) and commit-past decisions as `commit-past @ …` (they used to print as ABORT lines).
+  **C1 (2026-11-27, O2):** `i79_nb_km37_c1_pass_and_return` — pass and return on a real two-lane corridor. A scenario is a lane-change
+  scenario when it has a table in `EXPECTATIONS` (the `highway_3lane_l` prefix is no longer the test; a scenario file whose `# Verdict:` header
+  names this tool must have one — `TestTables`). C1 is L5's table in the corridor's lane indices (ego lane 1: pass 1 → 0, return 0 → 1); its
+  promotion bar is a WARN at car p95 > 0.968 × that change's own `a_rem` (`CORRIDOR_ACCEL_P95_WARN_FRACTION` = 0.95 / (0.10 g) — the 11-13 bar
+  as a fraction of the planner's a_rem, which moves with the budget and the change's duration; the L tables keep their 0.95 constant). The FAIL
+  (`car_within_budget`, a_rem + 0.05) is universal and unchanged. C2 / C3 are following scenarios: no table, exit 3.
   Tests `tests/test_lane_change_scenario_gate.py` (pure `evaluate()` on synthetic facts + the picker + one real recording when present). Found on its
   first run: the L3 abort swung the car 1.03 m toward the aborted lane (T-LANE-CHANGE-ABORT-PATH-SIZING) and lint `lmpc_heading_source`'s slip rule was
   stale under `course_yaw_lead`. Email renderer `tools/nightly/report_render.py` accepts `L\d` ids; playbooks `.claude/commands/acc-sweep.md`,

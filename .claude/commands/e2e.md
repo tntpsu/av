@@ -32,6 +32,9 @@ Parse $ARGUMENTS using the alias table in `.claude/docs/scenario_registry.md`. A
 | "l3b", "late follower", "commit past" | `highway_3lane_l3b_late_follower_commit_past` |
 | "l3c", "reactive follower" | `highway_3lane_l3c_reactive_aggressive_follower` |
 | "l3d", "two followers" | `highway_3lane_l3d_two_reactive_followers` |
+| "c1", "corridor pass" | `i79_nb_km37_c1_pass_and_return` |
+| "c2", "corridor stop go" | `i79_nb_km53_c2_stop_go_blocked` |
+| "c3", "corridor hard brake" | `i79_nb_km3_c3_hard_brake` |
 
 **Config override:** If user says "with <config>" or "using <config>", use that config overlay instead of the registry default.
 
@@ -84,7 +87,8 @@ If the scenario is an ACC scenario (h2-h8, a1-a2, g1-g2), also run:
 python3 tools/analyze/acc_pipeline_analysis.py --latest
 ```
 
-If the scenario is a lane-change scenario (l2–l5 on `highway_3lane`, launched with `config/acc_highway.yaml`), its verdict comes from the
+If the scenario is a lane-change scenario (l2–l5 on `highway_3lane`, launched with `config/acc_highway.yaml`; or c1 on the I-79 corridor,
+launched with `config/acc_corridor.yaml` for 120 s — c2 / c3 are FOLLOWING scenarios, judged on their `Expected:` line), its verdict comes from the
 lane-change gate tool — the ACC analysis's Card 1 / Card 2 reference bars (detection ≥ 95 %, gap RMSE vs s*) are NOT gates on it: the lead
 starts 120 m out and is passed, so whole-run detection reads ~60 % by construction. Run, and copy its `VERDICT:` and `note:` lines:
 ```bash
@@ -141,7 +145,7 @@ ACC GATES (if applicable):
   [PASS/FAIL] Gap RMSE:      <value>m       (gate: 35)
   [PASS/FAIL] Radar det.:    <value>%       (gate: 95%)
 
-LANE-CHANGE GATES (if l2–l5; from lane_change_scenario_gate.py):
+LANE-CHANGE GATES (if l2–l5 or c1; from lane_change_scenario_gate.py):
   changes: <list (t, from, to, outcome)>   reasons: <committed / aborted_follower / unsafe_follower counts>
   [PASS/FAIL] <each check the tool printed, verbatim>
   note: <the tool's note line — goes into the sweep's note column>
