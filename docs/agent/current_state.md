@@ -1,6 +1,76 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-25 21:52 (O2 started on the user's "Do 2 now": four corridor traffic probes, not a gate — pass / return, blocked stop-and-go and a no-passing brake run clean; a lane change committed during the launch ramp is sized at a ramping speed target, named, nothing built). Previous: 2026-11-25 21:07 (gate R3 passed after one regime re-run — a rolling start at the profile speed inside s_loop's R40 arcs passes what a standing one passes (criteria first, `a94360f`) but runs 0.22–0.24 m wide in its first second, cause not separated, nothing built; a launch that moves the start point is experiment-tagged (`d82fde5`); open — confirm O3, and whether that first second is a defect; night 5 not yet run; local main is not pushed).
+**Last updated:** 2026-11-26 19:41 (O2: lane-change launch sizing and in-lane point fixed behind kill-switches (`ae3c834`, `7cd6df7`), confirmed on L2 / L3 / L5 in both regimes; a braking-lead defect open and my P2 prediction missed; the P2 Control deduction is a scorer-frame defect; night 5 read, O0 5 / 7; items 3 and 4 not started). Previous: 2026-11-25 21:52 (O2 started on the user's "Do 2 now": four corridor traffic probes, not a gate — pass / return, blocked stop-and-go and a no-passing brake run clean; a lane change committed during the launch ramp is sized at a ramping speed target, named, nothing built).
+
+## 2026-11-26 19:41 — O2: the launch sizing and the "in lane" point are fixed; a braking-lead defect is open (my prediction missed); the P2 Control deduction was the scorer. O0: night 5 read, 5 / 7. Not pushed
+
+**State: planner, lint, analysis tool and test-guard changes; no player, scorer or scenario change; nothing under `tracks/`.** The user's
+"Continue with these 5" (items: launch sizing, night 5, corridor scenarios, abort + brake + gate criteria, the P2 Control deduction). Items 1,
+2 and 5 are done; **3 and 4 are not started** — a new scenario file joins the 04:00 sweep the night it lands, so it is written and probed by
+day. Commits: `43a1434` (reproducer), `ae3c834` (free-flow source), `cdffc84` (night-5 data), `b1b8f69` (simulated-time guard, all fixture
+scopes), `4d651c2` (reproducer), `7cd6df7` (in-lane fraction from geometry), `cad074c` (lint attribution) and this entry's. Record: `tasks.md`
+T-O2-CORRIDOR-TRAFFIC, "Update 2026-11-26"; evidence `data/reports/o2_lane_change_fix_confirmation_2026-11-26.json`. All confirmation
+recordings are in the session scratchpad; the pool and tonight's sweeps are untouched (retention replay after the last commit: delete 0).
+
+### Measurement
+
+- **Night 5 (O0).** Suite 5811 tests, 5784 passed in the parallel run, 0 REAL_BREAKs, 2 FLAKY (one module-scoped L2 closed-loop fixture:
+  tracking error 0.315 m against 0.25 m in one worker; both pass alone), timing pass exit 0, all three jobs exit 0 with the mailer's sent
+  line. Lateral sweep 6 / 6, delta 0.0 by construction (third night without a fresh run; the 3-day trigger is due 11-27). ACC sweep gate
+  PASS, 19 PASS / 2 WARN (H8 Tracking 87.5, L3c one lint WARN); L3d's standing WARN did not reproduce. Two prune deletions: one predicted
+  (an expired citation), one not (displaced by the fresh H4 run).
+- **The guard gap (`b1b8f69`).** The fixture that takes the wall clock out of simulated time was function-scoped. A probe at each scope read
+  the real 8 ms deadline in module- and class-scoped fixtures and not in function-scoped ones; 21 closed-loop runs in 11 files were exposed.
+  Eight consecutive over-budget solves give 0.29–0.44 m on that fixture; isolated ones 0.016–0.017 m. `taskpolicy -b` did not reproduce it.
+- **Launch sizing (`ae3c834`), P2 probe.** Legacy arm asleep (14:53): commit 7.15 s, path 35.5 m at design 6.86 m/s, car 1.11 × design,
+  Control 90.6. Fixed arm 14:44 awake / 14:51 asleep: commit 12.2 / 11.7 s at 6.6 / 6.8 m/s, path 62.5 / 62.6 m at design 12.0, Control 100.
+  L2 / L3 / L5 awake and asleep: gate PASS, lint 0 FAIL 0 WARN (six runs).
+- **In-lane point (`7cd6df7`).** From the lane and body widths the body is inside the target lane at 0.649 of the path (the constant was
+  0.58). Second batch (19:08–19:19, six runs, criteria written 19:08:34, four seconds before the launch): C1–C5 met; L3 and L5 gate PASS
+  in both regimes with lint 0 FAIL 0 WARN; on their eight completed changes the planner's in-lane prediction and the scorer's time agree
+  within 0.06 s. Harness, constant lead: 6.3 / 6.5 / 6.6 m/s → no commit, 6.7 → success in 5.8 s.
+- **P2 with both fixes — the predicted outcome did not occur.** Commit 13.9 s (awake 19:08) / 13.2 s (asleep 19:13) at 7.04 / 7.01 m/s,
+  scored `failed`: in lane after 7.58 / 6.97 s against 6.0 s (the planner's own prediction: 5.78 / 5.80 s). LaneCompliance 77.3 / 78.9
+  (with `ae3c834` alone: 80.5 / 100). Control 100 on both; lint 0 FAIL 0 WARN on both.
+- **The P2 Control deduction (item 5).** One event per legacy run — 31 of 59 valid frames (awake, 11-25 21:36), 30 of 64 (asleep, 14:53) —
+  at 8.1–9.6 s, every frame Stanley-owned and inside the lane change. The fixed arm has 0 valid frames.
+- **Stale perception (finding 8).** `control/using_stale_perception` on all six corridor runs with a lane change that were read (239–513
+  frames; first 2.4–3.8 s after the commit; 26–57 % inside a change window), on no corridor run without one, on no `highway_3lane` run.
+
+### Mechanism
+
+- **Launch sizing — established.** The free-flow speed was the governor's per-frame target, still rising after a launch or behind a lead;
+  path length = duration × design speed. Now the lead-free settled target; one value for all four consumers.
+- **In-lane point — established.** Lateral progress at which the body clears the divider is ½ + b / 2W; inverted on the minimum-jerk
+  profile that is 0.649 of the path for a 1.9 m body in a 3.6 m lane.
+- **Braking lead — established as a mechanism, open as a defect (T-LC-IN-TIME-BRAKING-LEAD).** The in-time guard holds the commit speed
+  constant; during the change the car follows the lead it is leaving, which brakes (7.0 → 3.5 m/s in 4.8 s). The corrected fraction made
+  P2 worse because it refuses the earlier, faster commit and admits one as the braking starts. **Not separated:** the stale flag (above)
+  comes on 3.6–3.8 s into both passes and caps the speed target at the current speed; Unity is 0.5–1.1 s later than the harness.
+- **Control deduction — established: a scorer-frame defect.** The 35 m path's curvature peak (0.0165–0.0168 /m) is above the Stanley
+  tight-curve threshold (0.015), so each lobe of the change was handed to Stanley; the detector compares the PP pipeline's error against
+  the lane being left with the command Stanley wrote toward the path. Proposed T-SCORE-SIGN-MISMATCH-WRITER — not built.
+- **Flaky pair — a sufficient mechanism with a consistent value, not a proven cause** (the night's stall cannot be replayed).
+- **Not established:** which frames fail the lane-side sign check and why `highway_3lane` never raises the stale flag; the size of the
+  lead-speed sign effect (finding 9 — code read only).
+
+### Not tested
+
+One run per cell; asleep by day only (an unattended night is a slower cadence cluster); a constant slow lead in Unity; the lint's
+`speed_overshoot` branch in Unity (the returns read 1.04 ×, under its 5 % tolerance); a change designed at ≤ ≈ 7.2 m/s; an abort on the
+corridor; dense traffic; the scorer fix; any corridor scenario inside a nightly sweep.
+
+### Open — the user's decisions (added to the lists below)
+
+- **Low-speed pass:** I recommended waiting behind a lead slower than ≈ 6.7 m/s and building the pass with O4; I proceeded on it. Correct it
+  if wanted inside O2 — it would bring T-LC-IN-TIME-BRAKING-LEAD forward.
+- **Finding 8 (stale validator during and after a corridor lane change):** fix before the O2 gate, or carry as a stated exposure. A change to the
+  lane gating has a wide blast radius; I have not designed one.
+- **Finding 9 (lead-speed sign in the lead-rebuilt profile):** schedule a reproducer — it touches every ACC scenario if real.
+- **T-SCORE-SIGN-MISMATCH-WRITER:** approve a scorer change (suites + same-recording before / after + pool replay), or leave it filed.
+- **Whether night 5 counts toward O0** (counted: 5 / 7).
+- Still open from 11-25: how a following scenario holds the car behind its lead — (b) occupy the passing lane is what I will write.
+
 
 ## 2026-11-25 21:52 — O2 started: four corridor traffic probes run end to end (not a gate); a lane change committed during the launch ramp is sized too short — named, nothing built. Not pushed
 

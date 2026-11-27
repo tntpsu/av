@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-25 20:40 ("Start speed" — a launch that moves the start POINT is an experiment arm, `start_override:start_position`, T-EXP-MOVED-START-TAG.) Previous: 2026-11-25 20:02 ("Start speed" — why no initial yaw rate is applied: gate R2 on a curve and a grade, T-CAP-ROLLING-START.)
+**Last updated:** 2026-11-26 19:42 ("Lane-change sizing inputs" — free-flow speed = the lead-free settled target, the in-lane point from the lane and body widths, the open braking-lead guard defect, the path-κ / Stanley threshold relation and the lane-side sign check during a corridor change.) Previous: 2026-11-25 20:40 ("Start speed" — a launch that moves the start POINT is an experiment arm, `start_override:start_position`, T-EXP-MOVED-START-TAG.)
 
 ---
 
@@ -752,6 +752,48 @@ and meets the moving reference late (0.19–0.35 m) — a path PREVIEW over the 
 gate: the GT lane-boundary e-stop read Unity's selected-lane cross-track (= the target lane after the commit) and latched a stop 0.9 s into the first
 change — it now reads the car vs the commanded path; a 0.34 m/s² launch-transient commit at 4.5 m/s → `min_speed_ratio` 0.5; the path is sized for the
 free-flow speed (v² scaling); the L2 lead starts 120 m out so the decision falls inside the scorer's window.
+
+### Lane-change sizing inputs — free-flow speed, the in-lane point, and what the path's own curvature does (2026-11-26)
+
+The path is `LaneChangePath.minimum_jerk(…, duration × v_d)` with `v_d = max(speed, free-flow, floor)`. Three inputs to that sizing were
+read against recordings on 2026-11-26 (O2, T-O2-CORRIDOR-TRAFFIC); evidence `data/reports/o2_lane_change_fix_confirmation_2026-11-26.json`.
+
+- **Free-flow speed = the lead-free SETTLED target** — `behavior.lane_change.free_flow_speed_source: free_flow_profile`
+  (`behavior.lane_change.free_flow_speed`; kill `governor_reference`, `config/exp_ab_lane_change_free_flow_governor_reference.yaml`). In
+  `unified_profile` mode it is min(cruise target, BASE velocity profile at the car, posted limit) — never the lead-rebuilt profile and never
+  the governor's per-frame target, which is still rising after a launch or behind a lead (T-LC-DESIGN-SPEED-RAMPING: a 35 m path at a
+  6.8 m/s "design speed", driven at up to 1.35 × it). One value feeds four consumers: the `min_speed_ratio` commit guard, MOBIL's IDM desired
+  speed, the in-time guard and `v_d`. A consumer that needs "the speed this road allows with nobody ahead" reads this one function.
+- **The in-lane point is derived, not a constant** — `behavior.lane_change.in_lane_fraction_source: lane_geometry` (kill `legacy_constant`
+  = 0.58, `config/exp_ab_lane_change_in_lane_fraction_legacy.yaml`). The scorer calls the car in lane when its BODY is inside the target
+  lane: lateral progress p = ½ + b / 2W, inverted on the minimum-jerk profile (`av_stack/lane_change_reference.in_lane_fraction`) — 0.649
+  of the path for a 1.9 m body in a 3.6 m lane (T-LC-IN-LANE-FRACTION). The in-time guard admits a commit when fraction × length ÷ current
+  speed ≤ `max_duration_s`: at a 12 m/s design speed that is ≥ 6.69 m/s (5.97 with 0.58). A constant lead slower than that is followed.
+  `tools.lane_change_analysis` replays the guard per commit; lint `lane_change_decision_contract` carries it.
+- **OPEN — the in-time guard assumes the commit speed holds (T-LC-IN-TIME-BRAKING-LEAD).** During a change the ACC still follows the lead
+  being left. Behind a braking stop-and-go lead the car reached the lane 1.2–1.8 s later than the guard predicted, in both cadence regimes,
+  and the change was scored `failed`. Reproducer (strict xfail) and mechanism test: `tests/test_lane_change_behavior.py`. A correct guard
+  needs the lead's acceleration, which is noise while traffic gaps are quantised to 1 m (T-TRAFFIC-STATION-QUANTISED-1M). Until then a
+  stop-and-go lead with a FREE passing lane is outside what the lane-change gate covers.
+- **An outrun design speed is attributed** (`tools.lane_change_analysis.tracking_overhead`, `outran_cause`): `sizing_input` when the speed
+  TARGET exceeded the design speed, `speed_overshoot` when only the car did (the outer loop), nothing within 5 %. Read it before blaming
+  the planner for a car-over-design ratio.
+- **The path's own curvature can cross the tight-curve threshold.** A minimum-jerk offset W over length L peaks at κ = 5.77·W / L². For
+  W = 3.6 m that is ≥ 0.015 /m — `stanley_tight_curve_routing` — when L ≤ 37.2 m, i.e. a design speed ≤ ≈ 7.2 m/s. Every κ-scheduled term
+  reads road κ + path κ, so such a change is handed LMPC → Stanley → LMPC twice (once per curvature lobe): four crossfades in one
+  manoeuvre, seen on the two legacy-arm runs. At 12 m/s (61.8 m) the peak is 0.0054 and the change stays in the LMPC. No permitted section
+  has a lead-free target that low today; a low-speed pass (deferred to O4) would have to deal with it.
+- **The lane-line validator and a change on the two-lane corridor (open, candidate T-LC-STALE-HOLD-DURING-CHANGE).** The lane-side sign
+  check in the orchestrator (`lane_side_sign_violation`) rejects a pair that does not straddle the car and reuses the previous pair; its
+  out-of-road skip is sized to `safety.lane_width` (7.2 m — the whole two-lane road) and never applies mid-change. On all six corridor
+  runs with a change that were read, `control/using_stale_perception` comes on 2.4–3.8 s after the commit and outlasts the manoeuvre
+  (239–513 frames a run, 26–57 % inside a change window); the four `highway_3lane` runs read 0. Which frames fail the check, and why the
+  corridor differs, is NOT established. Consumers: the stale speed hold (target capped at the current speed after
+  `stale_speed_hold_frames`), the PP stale hold, the governor's stale floor; `control/lateral_error` freezes. Read the flag before
+  attributing a speed dip or a PP-frame signal in or after a corridor lane change.
+- **Scorer note (open, T-SCORE-SIGN-MISMATCH-WRITER).** Control "Straight Sign Mismatch" compares `control/total_error_scaled` (the PP
+  pipeline's error) with the sent steering on non-LMPC frames. On a Stanley-owned frame, or inside a manoeuvre window, that error did not
+  produce that command: a deduction there is the detector's frame, not the controller.
 
 ## Traffic actors — scripted or reactive (2026-11-16, T-TRAFFIC-REACTIVE-ACTORS)
 

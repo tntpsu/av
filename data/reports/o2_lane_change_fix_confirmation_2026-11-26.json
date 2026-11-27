@@ -1,0 +1,509 @@
+{
+ "written": "2026-11-26 19:29",
+ "what": "Unity confirmation of the lane-change sizing fixes of 2026-11-26 (ae3c834 free-flow source, 7cd6df7 in-lane fraction, cad074c overrun attribution) and the read of the Control 'Straight Sign Mismatch' deduction on the legacy stop-and-go probe. NOT a gate: probe / confirmation runs, 90 s each, recordings in the session scratchpad (not in the pool), player built 2026-11-25 14:26, no rebuild.",
+ "outcome_served": "O2 (traffic on the real road); the flake read serves O0",
+ "scenarios": {
+  "P2": "probe scenario, not in the repo: I-79 km 53 climb from station 300, stop-and-go lead (top 8 m/s, period 20 s) 20 m ahead, 2 lanes x 3.6 m, ego lane 1, passing permitted, left lane free; overlay = the acc: block only",
+  "L2/L3/L5": "tracks/scenarios/highway_3lane_l2 / l3 / l5 with their own # config: header (config/acc_highway.yaml)"
+ },
+ "batch_1": {
+  "commit_under_test": "ae3c834",
+  "ran": "2026-11-26 14:44-15:00",
+  "recording_dir": "/private/tmp/claude-501/-Users-philtullai-av/5d3988db-8b96-4106-bca8-c186f9eae82c/scratchpad/fix_confirm/rec",
+  "runs": [
+   {
+    "label": "P2 fixed awake",
+    "launched": "14:44",
+    "recording": "recording_20261126_144424.h5",
+    "pass": {
+     "commit_s": 12.23,
+     "commit_speed_mps": 6.57,
+     "path_m": 62.5,
+     "design_speed_mps": 12.0,
+     "outcome": "failed",
+     "in_lane_s": 6.14
+    },
+    "return": {
+     "commit_s": 27.62,
+     "car_over_design": 1.06,
+     "outcome": "success",
+     "in_lane_s": 3.85
+    },
+    "overall": 98.0,
+    "lane_compliance": 80.5,
+    "control": 100.0,
+    "lint": "0 FAIL 1 WARN (design speed outrun on the return: the lint error fixed in cad074c)"
+   },
+   {
+    "label": "P2 fixed asleep",
+    "launched": "14:51",
+    "recording": "recording_20261126_145138.h5",
+    "pass": {
+     "commit_s": 11.67,
+     "commit_speed_mps": 6.8,
+     "path_m": 62.6,
+     "design_speed_mps": 12.0,
+     "outcome": "success",
+     "in_lane_s": 5.95
+    },
+    "return": {
+     "outcome": "success",
+     "in_lane_s": 3.35
+    },
+    "lane_compliance": 100.0,
+    "control": 100.0,
+    "lint": "0 FAIL 0 WARN"
+   },
+   {
+    "label": "P2 legacy (governor_reference) asleep",
+    "launched": "14:53",
+    "recording": "recording_20261126_145330.h5",
+    "pass": {
+     "commit_s": 7.15,
+     "path_m": 35.5,
+     "design_speed_mps": 6.86,
+     "car_max_over_design": 1.11,
+     "outcome": "unscored (commit inside the 10 s startup skip)"
+    },
+    "return": {
+     "commit_s": 20.15,
+     "outcome": "success",
+     "in_lane_s": 3.27
+    },
+    "overall": 98.4,
+    "control": 90.6,
+    "control_deduction": "Straight Sign Mismatch -9.4",
+    "lint": "WARN (correct: sizing input)",
+    "gate": "FAIL"
+   },
+   {
+    "label": "L2 / L3 / L5 awake (14:46, 14:47, 14:49) and asleep (14:55, 14:57, 14:59)",
+    "gate": "PASS on all six",
+    "lint": "0 FAIL 0 WARN on all six"
+   }
+  ]
+ },
+ "batch_2": {
+  "commits_under_test": [
+   "7cd6df7",
+   "cad074c"
+  ],
+  "head": "cad074c",
+  "ran": "2026-11-26 19:08-19:19",
+  "recording_dir": "/private/tmp/claude-501/-Users-philtullai-av/5d3988db-8b96-4106-bca8-c186f9eae82c/scratchpad/fix_confirm2/rec",
+  "preregistration": {
+   "file": "/private/tmp/claude-501/-Users-philtullai-av/5d3988db-8b96-4106-bca8-c186f9eae82c/scratchpad/fix_confirm2/PREREG.txt",
+   "written": "19:08:34 (file mtime), four seconds before the batch was launched at 19:08:38",
+   "C1_runtime_config_keys": "met 6/6 (in_lane_fraction_source = lane_geometry, free_flow_speed_source = free_flow_profile)",
+   "C2_tool_source_and_violations": "met 6/6 (source lane_geometry, fraction 0.64939, 0 in-lane-time violations; 14 commits predicted 3.60-5.80 s against 6.0 s)",
+   "C3_cadence_from_recording": "met 6/6, no re-run (awake-mixed x3, regular-50ms fraction 0.44-0.46; asleep x3, 0.03-0.04, median dt 35.3-35.5 ms)",
+   "C4_L3_L5_gate_pass_lint_clean": "met 4/4",
+   "C5_no_standalone_design_speed_warn": "met, trivially: both P2 returns read car 1.04 x design on a target of 1.00 x, under the 1.05 tolerance - NOT an independent Unity test of the speed_overshoot branch",
+   "P2_outcome": "(c) in BOTH regimes: commit, scored failed late - confirms T-LC-IN-TIME-BRAKING-LEAD in Unity"
+  },
+  "runs": [
+   {
+    "label": "P2 awake",
+    "launched": "19:08:38",
+    "recording": "recording_20261126_190841.h5",
+    "cadence": "awake-mixed, regular fraction 0.46, median dt 50.0 ms",
+    "lint": "0 FAIL 0 WARN 31 PASS 10 SKIP",
+    "pass": {
+     "commit_s": 13.92,
+     "commit_speed_mps": 7.035,
+     "path_m": 62.646,
+     "design_speed_mps": 12.0,
+     "predicted_in_lane_s": 5.783,
+     "outcome": "failed",
+     "in_lane_s": 7.58,
+     "car_max_over_design": 0.676,
+     "target_max_over_design": 0.729,
+     "mean_speed_in_window_mps": 5.35,
+     "peak_path_error_m": 0.013,
+     "infeasible_budget_frames_before": 24
+    },
+    "return": {
+     "commit_s": 32.72,
+     "commit_speed_mps": 11.129,
+     "path_m": 61.766,
+     "predicted_in_lane_s": 3.604,
+     "outcome": "success",
+     "in_lane_s": 3.33,
+     "car_max_over_design": 1.043,
+     "target_max_over_design": 1.0
+    },
+    "overall": 97.6,
+    "lane_compliance": 77.3,
+    "control": 100.0,
+    "perception": 97.0,
+    "speed_compliance": 99.5,
+    "ttc_min_s": 3.68,
+    "gate_with_L5_table_as_reader": "FAIL (3-lane indices do not apply; no_failed_or_unjustified_abort and lane_compliance are real)"
+   },
+   {
+    "label": "L3 awake",
+    "launched": "19:10:25",
+    "recording": "recording_20261126_191027.h5",
+    "cadence": "awake-mixed 0.44",
+    "lint": "0 FAIL 0 WARN",
+    "changes": "abort justified at 34.67 s (returned 35.83), success 5.05 s at 44.52, success 4.20 s at 66.45",
+    "gate": "PASS",
+    "lane_compliance": 100.0,
+    "perception_report_only": 74.3
+   },
+   {
+    "label": "L5 awake",
+    "launched": "19:12:11",
+    "recording": "recording_20261126_191213.h5",
+    "cadence": "awake-mixed 0.45",
+    "lint": "0 FAIL 0 WARN",
+    "changes": "success 3.72 s at 31.40, success 4.24 s at 55.18",
+    "gate": "PASS",
+    "perception_report_only": 76.4
+   },
+   {
+    "label": "P2 asleep",
+    "launched": "19:13:56",
+    "recording": "recording_20261126_191404.h5",
+    "cadence": "asleep, regular fraction 0.04, median dt 35.5 ms",
+    "lint": "0 FAIL 0 WARN",
+    "pass": {
+     "commit_s": 13.22,
+     "commit_speed_mps": 7.008,
+     "path_m": 62.639,
+     "design_speed_mps": 12.0,
+     "predicted_in_lane_s": 5.804,
+     "outcome": "failed",
+     "in_lane_s": 6.97,
+     "car_max_over_design": 0.644,
+     "target_max_over_design": 0.829,
+     "infeasible_budget_frames_before": 23
+    },
+    "return": {
+     "commit_s": 37.81,
+     "commit_speed_mps": 9.183,
+     "path_m": 61.766,
+     "predicted_in_lane_s": 4.368,
+     "outcome": "success",
+     "in_lane_s": 3.83,
+     "car_max_over_design": 1.045,
+     "target_max_over_design": 1.0
+    },
+    "lane_compliance": 78.9,
+    "speed_compliance": 93.4,
+    "control": 100.0,
+    "perception": 96.0,
+    "note": "SpeedCompliance 93.4 not analysed (a probe scenario; consistent with a longer wait behind the stop-and-go lead)"
+   },
+   {
+    "label": "L3 asleep",
+    "launched": "19:15:47",
+    "recording": "recording_20261126_191555.h5",
+    "cadence": "asleep 0.03, median dt 35.3 ms",
+    "lint": "0 FAIL 0 WARN",
+    "changes": "abort justified at 35.06 s (returned 36.24), success 5.08 s at 45.06, success 4.24 s at 67.06",
+    "gate": "PASS",
+    "perception_report_only": 71.0
+   },
+   {
+    "label": "L5 asleep",
+    "launched": "19:17:39",
+    "recording": "recording_20261126_191746.h5",
+    "cadence": "asleep 0.04",
+    "lint": "0 FAIL 0 WARN",
+    "changes": "success 3.78 s at 31.70, success 4.24 s at 55.51",
+    "gate": "PASS",
+    "perception_report_only": 76.8
+   }
+  ]
+ },
+ "missed_prediction": "Before the harness run I predicted for P2 with the corrected fraction 'a wait, or a commit at >= ~6.77 m/s scored success'. Harness: commit 7.09 m/s, in lane after 6.45 s, failed. Unity: 7.58 s (awake), 6.97 s (asleep), failed. On this scenario the scored outcome is WORSE with 7cd6df7 than under ae3c834 alone (LaneCompliance 80.5 / 100 -> 77.3 / 78.9): the corrected fraction refuses the earlier commit and admits a later one just as the lead brakes; the guard predicts the in-lane time at the commit speed held constant.",
+ "straight_sign_mismatch_read": {
+  "recordings": {
+   "legacy awake (2026-11-25 21:36)": "/private/tmp/claude-501/-Users-philtullai-av/5d3988db-8b96-4106-bca8-c186f9eae82c/scratchpad/o2_probe/rec/recording_20261125_213656.h5",
+   "legacy asleep (2026-11-26 14:53)": "/private/tmp/claude-501/-Users-philtullai-av/5d3988db-8b96-4106-bca8-c186f9eae82c/scratchpad/fix_confirm/rec/recording_20261126_145330.h5",
+   "fixed awake (19:08) for contrast": "/private/tmp/claude-501/-Users-philtullai-av/5d3988db-8b96-4106-bca8-c186f9eae82c/scratchpad/fix_confirm2/rec/recording_20261126_190841.h5"
+  },
+  "measurement": {
+   "legacy_awake": {
+    "frames": 1933,
+    "regime_counts": {
+     "stanley(-1)": 123,
+     "lmpc(1)": 1810
+    },
+    "blend_frames": 69,
+    "valid_frames": 59,
+    "mismatch_frames": 31,
+    "rate_pct": 52.54,
+    "deduction": 10.51,
+    "events": 1,
+    "event": "frames 176-206, 8.12-9.47 s, regime -1, lane_change_state changing, speed 4.57-5.22 m/s, 31 of 31 valid mismatched; scorer root-cause label 'smoothing'",
+    "second_stanley_stretch": "frames 245-274, 11.25-12.53 s, 28 valid, 0 mismatched, perception stale on 30 of 30"
+   },
+   "legacy_asleep": {
+    "frames": 1892,
+    "valid_frames": 64,
+    "mismatch_frames": 30,
+    "rate_pct": 46.88,
+    "deduction": 9.38,
+    "event": "frames 175-204, 8.23-9.55 s, regime -1, changing, 30 of 30",
+    "second_stanley_stretch": "11.46-13.03 s, 34 valid, 0 mismatched, stale 34 of 34"
+   },
+   "fixed_awake": {
+    "frames": 1921,
+    "non_lmpc_non_blend_frames": 38,
+    "where": "1.22-2.93 s launch only",
+    "valid_frames": 0,
+    "mismatch_frames": 0
+   },
+   "values_legacy_awake": {
+    "path_curvature_peak_per_m": 0.0166,
+    "path_length_m": 35.2,
+    "steering_first_lobe": "-0.134 ... -0.095",
+    "error_first_lobe": "0.163 ... 0.718 (grows from 0 at the commit while the car moves 0.6 m toward the target lane)",
+    "control_lateral_error": "frozen at 1.5656 from 9.77 s to the end of the change",
+    "perception_first_stale_s": 9.6,
+    "stale_frames_whole_run": 239,
+    "regime_sequence_in_one_change": "LMPC -> Stanley -> LMPC -> Stanley -> LMPC (four crossfades)"
+   }
+  },
+  "mechanism": "(i) The legacy path (35 m) has a curvature peak of 5.77 * 3.6 / L^2 = 0.0165-0.0168 /m (35.5 / 35.2 m), over the 0.015 tight-curve threshold, so the regime selector handed each curvature lobe of the change to Stanley; the fixed arm's 62 m path peaks at 0.0054 and stays in LMPC. (ii) The detector compares control/total_error_scaled - the PP pipeline's lookahead error against the lane the camera tracks, i.e. the lane being left; later frozen by the stale-perception hold - with a steering command Stanley wrote toward the lane-change path. Lobe 1 mismatches by construction, lobe 2 agrees by coincidence. The detector excludes LMPC frames because the command is not derived from that error; the same holds for Stanley frames and for any frame inside a manoeuvre window. A scorer-frame defect, not a control defect.",
+  "not_done": "No scorer change. Not replayed over the pool: which pool recordings count Stanley frames on a straight (the hand-off horizon ahead of a tight curve)."
+ },
+ "not_tested": [
+  "more than one run per cell",
+  "an unattended night (asleep by day is a different cadence cluster)",
+  "a constant slow lead in Unity (harness only)",
+  "the speed_overshoot attribution branch in Unity",
+  "a change designed at <= 7.2 m/s after the fix (would cross the Stanley threshold)",
+  "an abort on the corridor",
+  "any corridor scenario inside the nightly sweep"
+ ],
+ "stale_perception_read": {
+  "field": "control/using_stale_perception (reason lane_side_sign_violation)",
+  "emitter": "av_stack/orchestrator.py, the lane-side sign check: a pair with the left line right of the car or the right line left of it is rejected and the previous pair reused. Its out-of-bounds skip compares the road offset with safety.lane_width / 2 - 0.1 = 3.5 m (the whole two-lane road), so it never applies mid-change.",
+  "consumers": [
+   "speed: after stale_speed_hold_frames (3) consecutive stale frames the track limit is min(target, current speed)",
+   "PP stale hold (control/pp_stale_hold_active)",
+   "curve-entry governor stale floor",
+   "control/lateral_error freezes (1.5656 on the legacy P2 run)"
+  ],
+  "frames": [
+   {
+    "run": "P1 2026-11-25 21:34 (pass from cruise)",
+    "frames": 2542,
+    "stale": 513,
+    "first_stale_s": 38.57,
+    "stale_inside_change": 133,
+    "change_frames": 249
+   },
+   {
+    "run": "P2 legacy awake 2026-11-25 21:36",
+    "frames": 1933,
+    "stale": 239,
+    "first_stale_s": 9.6,
+    "stale_inside_change": 115,
+    "change_frames": 238
+   },
+   {
+    "run": "P3 21:38 and P4 21:40 (no change)",
+    "frames": [
+     1938,
+     1926
+    ],
+    "stale": 0
+   },
+   {
+    "run": "P2 fixed awake 14:44",
+    "frames": 1930,
+    "stale": 307,
+    "first_stale_s": 15.62,
+    "stale_inside_change": 175,
+    "change_frames": 328
+   },
+   {
+    "run": "P2 fixed asleep 14:51",
+    "frames": 1906,
+    "stale": 280,
+    "first_stale_s": 15.07,
+    "stale_inside_change": 152,
+    "change_frames": 299
+   },
+   {
+    "run": "P2 awake 19:08",
+    "frames": 1921,
+    "stale": 360,
+    "first_stale_s": 17.72,
+    "stale_inside_change": 192,
+    "change_frames": 350
+   },
+   {
+    "run": "P2 asleep 19:13",
+    "frames": 1888,
+    "stale": 486,
+    "first_stale_s": 16.81,
+    "stale_inside_change": 227,
+    "change_frames": 377
+   },
+   {
+    "run": "L3 / L5 awake and asleep 19:10-19:17 (highway_3lane)",
+    "stale": 0,
+    "change_frames": "262-327"
+   }
+  ],
+  "speed_through_the_p2_pass": {
+   "columns": [
+    "t_s",
+    "speed_mps",
+    "target_speed_final_mps",
+    "stale",
+    "speed_owner_binding"
+   ],
+   "awake_19_08": [
+    [
+     13.92,
+     7.03,
+     6.93,
+     0,
+     "planner"
+    ],
+    [
+     14.73,
+     7.21,
+     6.8,
+     0,
+     "target_limit"
+    ],
+    [
+     15.5,
+     6.78,
+     6.45,
+     0,
+     "target_limit"
+    ],
+    [
+     16.3,
+     6.05,
+     5.98,
+     0,
+     "target_limit"
+    ],
+    [
+     17.13,
+     5.19,
+     5.15,
+     0,
+     "profile"
+    ],
+    [
+     17.92,
+     4.34,
+     4.31,
+     1,
+     "target_limit"
+    ],
+    [
+     18.72,
+     3.5,
+     3.47,
+     1,
+     "target_limit"
+    ],
+    [
+     19.53,
+     3.97,
+     7.78,
+     1,
+     "target_limit"
+    ],
+    [
+     20.32,
+     4.69,
+     6.39,
+     1,
+     "target_limit"
+    ],
+    [
+     21.12,
+     5.28,
+     5.27,
+     0,
+     "planner"
+    ]
+   ],
+   "asleep_19_13": [
+    [
+     13.22,
+     7.01,
+     6.84,
+     0,
+     "planner"
+    ],
+    [
+     14.03,
+     7.29,
+     6.8,
+     0,
+     "target_limit"
+    ],
+    [
+     14.83,
+     6.93,
+     6.68,
+     0,
+     null
+    ],
+    [
+     15.63,
+     6.57,
+     6.37,
+     0,
+     null
+    ],
+    [
+     16.43,
+     5.88,
+     5.85,
+     0,
+     "profile"
+    ],
+    [
+     17.23,
+     5.03,
+     5.0,
+     1,
+     "target_limit"
+    ],
+    [
+     18.01,
+     4.12,
+     9.95,
+     1,
+     null
+    ],
+    [
+     18.83,
+     4.49,
+     8.89,
+     1,
+     null
+    ],
+    [
+     19.63,
+     5.19,
+     7.57,
+     1,
+     null
+    ]
+   ]
+  },
+  "reading": "The deceleration starts about 0.8 s after the commit with stale = 0: the braking lead is the first cause of the late in-lane time. The stale flag comes on 3.6-3.8 s into the pass, at the bottom of the speed dip. Whether the hold prolonged the low-speed phase (Unity 7.58 / 6.97 s against the harness's 6.45 s, which has no perception) is NOT separated. P1's change at cruise passed at 99.5 with 133 stale frames inside its changes: the flag alone does not fail a change.",
+  "not_done": "the stale reason was not re-printed per run in this read; why highway_3lane never raises the flag was not read; no fix designed",
+  "tool": "scratchpad tools/stale_count.py (read-only)"
+ },
+ "lead_speed_sign_read": {
+  "where": "av_stack/orchestrator.py _pf_apply_acc_override: lead_speed = max(0.0, ego_speed + reading.range_rate_mps)",
+  "convention": "control/acc_controller.py: delta_v = range_rate_mps (+ = closing); _lead_speed_estimate returns ego_speed - delta_v; TTC is computed only when range_rate_mps > 0",
+  "status": "read in the code only - not reproduced, effect size unknown. If it is what it reads as, the lead-rebuilt velocity profile is given a closing lead as faster than the ego."
+ }
+}

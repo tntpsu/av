@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-25 21:52 (T-O2-CORRIDOR-TRAFFIC opened — four corridor traffic probes, not a gate; seven findings filed, the first a lane-change path sized at a ramping speed target; nothing built). Previous: 2026-11-25 21:07 (T-CAP-ROLLING-START gate R3 read — a start at the profile speed inside s_loop's R40 arcs: rolling 4 of 4, standing 4 of 4, one wrong-regime re-run; it passes and runs 0.22–0.24 m wide in its first second; nothing built, the user decides whether that is a defect).
+**Last updated:** 2026-11-26 19:41 (T-O2-CORRIDOR-TRAFFIC updated — findings 1 and 6 fixed, 3 diagnosed as a scorer-frame defect; T-LC-IN-LANE-FRACTION fixed; T-LC-IN-TIME-BRAKING-LEAD open, confirmed in Unity; candidates filed: stale validator during a corridor change, lead-speed sign, sign-mismatch scorer frame). Previous: 2026-11-25 21:52 (T-O2-CORRIDOR-TRAFFIC opened — four corridor traffic probes, not a gate; seven findings filed, the first a lane-change path sized at a ramping speed target; nothing built).
 
 ---
 
@@ -30,9 +30,9 @@ from each file's own start point, the 14:26 player (no rebuild), scenario files 
 lane-change gate tool with a `highway_3lane` table as a reader, `tools.lane_change_analysis`. A lane change on a curved, graded real section
 ran clean on its first run (P1).
 
-**Findings — named, none fixed, each from ONE awake run:**
+**Findings — as filed 2026-11-25, each from ONE awake run. Status of 1, 3 and 6 changed on 11-26: see the update block below the list.**
 
-1. **A lane change committed while the speed target is still ramping is sized too short (T-LC-DESIGN-SPEED-RAMPING, open).** P2's first change:
+1. **A lane change committed while the speed target is still ramping is sized too short (T-LC-DESIGN-SPEED-RAMPING — FIXED 2026-11-26, `ae3c834`; update below).** P2's first change:
    commit at 7.03 s with the car at 4.04 m/s and `governor_target_speed_mps` 6.81 m/s (8.46 mid-change, 9.14 at the end). The recorded path is
    35.2 m for 5.17 s — 6.81 m/s, the design speed `v_d = max(speed, free-flow)` with free-flow = the governor's target ON THAT FRAME. The car
    left the change at 9.16 m/s: (9.16 / 6.81)² = 1.81 × the designed 0.78 m/s². Measured: path p95 1.31, car p95 1.39, against the planner's
@@ -48,23 +48,104 @@ ran clean on its first run (P1).
 2. **A change committed in the first 10 s is not scored (Measurement).** `tools/lane_compliance.py` skips a change whose commit frame is not
    eligible (`STARTUP_S = 10.0`), so P2's over-budget change is absent from LaneCompliance (it lists one change, the return) and its frames are
    not a manoeuvre window. Lint and the gate tool did see it. Whether those frames leak into other detectors was not read.
-3. **Control "Straight Sign Mismatch" −10.5 on P2 only (undiagnosed).** P3 — same road, same lead — reads Control 100. The detector's mask is
+3. **Control "Straight Sign Mismatch" −10.5 on P2 only (DIAGNOSED 2026-11-26 — a scorer-frame defect; update below).** P3 — same road, same lead — reads Control 100. The detector's mask is
    straight, non-MPC frames with no manoeuvre exclusion (`drive_summary_core.py`); which frames it read was not looked at. Check the frame and
    window before attributing it to the controller.
 4. **The gate tool's 0.95 m/s² WARN bar is derived from the 0.10 g budget** (its own comment); the budget is 0.12 g since 11-19. P1's return
    read 0.949. Re-derive the bar before it is a criterion.
 5. **The gate tool's expectation tables are `highway_3lane` lane indices** (L5: 2 → 1 then 1 → 2). The corridor has two lanes, ego lane 1:
    pass 1 → 0, return 0 → 1. A corridor table with tests comes before any O2 lane-change criterion.
-6. **`tools.lane_change_analysis` prints a change's duration but not its length or design speed** — the read in finding 1 took a scratchpad
+6. **`tools.lane_change_analysis` prints a change's duration but not its length or design speed (CLOSED 2026-11-26, `ae3c834`)** — the read in finding 1 took a scratchpad
    reader of `control/lane_change_length_m`. Add both to the printout (and analyze §29) with the fix.
 7. Read, not judged: measured (filtered) jerk p95 15.8 / 11.5 m/s³ on P3 / P4 beside the commanded 1.57 / 1.39 the gate reads. Compare with the
    standing G2 / H5 values before the criteria are written.
+
+**Update 2026-11-26 — findings 1, 3 and 6 worked: two fixes behind kill-switches, one new defect open, one prediction missed.** Evidence with
+full recording names: `data/reports/o2_lane_change_fix_confirmation_2026-11-26.json`. Runs are cited by launch time on 11-26. All are probe /
+confirmation runs kept in the session scratchpad — NOT a gate, one run per cell, and P2 is not a repo scenario.
+
+- **Finding 1 — FIXED (`43a1434` reproducer, `ae3c834` fix).** *Mechanism:* the planner took its free-flow speed from the speed governor's
+  per-frame target, which is still rising after a launch or behind a lead. The path length is duration × design speed, so a low design speed
+  gives a short path and the car outruns it. *Fix:* free-flow = the lead-free SETTLED target — min(cruise target, base profile at the car,
+  posted limit) — `behavior.lane_change.free_flow_speed_source: free_flow_profile` (kill `governor_reference`,
+  `config/exp_ab_lane_change_free_flow_governor_reference.yaml`). One value feeds all four consumers: the `min_speed_ratio` guard, MOBIL's
+  desired speed, the in-time guard and the design speed. *Unity, P2:* legacy arm asleep (14:53) commit 7.15 s, 35.5 m, car 1.11 × design,
+  Control 90.6; fixed arm (14:44 awake / 14:51 asleep) commit 12.2 / 11.7 s at 6.6 / 6.8 m/s, 62.5 m at design 12.0, Control 100. L2 / L3 /
+  L5 pass the gate with lint 0 FAIL 0 WARN in both regimes (six runs) — they commit at cruise, where the two sources agree.
+- **Finding A — the planner's "in lane" point was a wrong constant (T-LC-IN-LANE-FRACTION; FIXED, `4d651c2` reproducer, `7cd6df7` fix).**
+  Found by the fixed arm's first awake run: its pass was scored `failed` (in lane after 6.14 s, the scorer's limit is 6.0 s) although the
+  planner's in-time guard had admitted it. The planner predicted the in-lane time as 0.58 × the duration; the scorer calls the car in lane
+  when its BODY is inside the target lane. From the lane and body widths that point is at 0.649 of the path (3.6 m lane, 1.9 m body): 0.58
+  under-predicted every change by ≈ 11 %. Now derived — `av_stack/lane_change_reference.in_lane_fraction`,
+  `behavior.lane_change.in_lane_fraction_source: lane_geometry` (kill `legacy_constant`,
+  `config/exp_ab_lane_change_in_lane_fraction_legacy.yaml`). *Check on constant-speed changes:* on the eight `highway_3lane` changes of the
+  second batch the planner's prediction and the scorer's time agree within 0.06 s (e.g. 5.02 vs 5.05 s; 0.58 would have read 4.48 s).
+  *Consequence, told to the user:* at a 12 m/s design speed a change is admitted only at ≥ ≈ 6.7 m/s (was 5.97) — a CONSTANT lead slower
+  than that is followed, not passed. Harness: leads at 6.3 / 6.5 / 6.6 m/s → no commit (`infeasible_budget`), 6.7 → success in 5.8 s; the
+  legacy arm at 6.3 → `failed` at 6.15 s. Replay of the tool's rule: 86 pool recordings, 215 commits, 0 violations.
+- **T-LC-IN-TIME-BRAKING-LEAD — OPEN, confirmed in Unity in both regimes; my prediction missed.** I predicted that with the corrected
+  fraction P2 would either wait or commit at ≥ ≈ 6.8 m/s and be scored a success. It committed at 7.04 / 7.01 m/s (13.9 / 13.2 s) and was
+  scored `failed`: in lane after 7.58 s awake (19:08) and 6.97 s asleep (19:13), against the planner's own 5.78 / 5.80 s. *Mechanism:* the
+  guard predicts the in-lane time at the commit speed held constant; during a change the car still follows the lead it is leaving, and the
+  stop-and-go lead was braking — the car went 7.0 → 3.5 m/s in 4.8 s (the accelerating returns arrive EARLY by 0.27 / 0.54 s for the same
+  reason). On this probe the scored result is WORSE than with `ae3c834` alone (LaneCompliance 80.5 awake / 100 asleep → 77.3 / 78.9): the
+  corrected fraction refuses the earlier, faster commit (24 / 23 `infeasible_budget` frames) and admits one just as the lead starts to
+  brake. The fraction is right; the constant-speed premise is the defect. Harness: strict-xfail reproducer + mechanism test in
+  `tests/test_lane_change_behavior.py` (6.45 s). NOT fixed: a correct guard needs the lead's acceleration, and every traffic gap is
+  quantised to 1 m (T-TRAFFIC-STATION-QUANTISED-1M), so a per-frame lead acceleration is noise. Not separated: finding 8's stale flag
+  comes on 3.6–3.8 s into both passes, and Unity is 0.5–1.1 s later than the harness (which has no perception). *Handling for O2:* stop-and-go with a FREE passing lane stays out
+  of the gate — stop-and-go is gated as a following test with the passing lane occupied (P3), the pass from cruise (P1).
+- **Low-speed pass — my recommendation, not confirmed by the user.** Asked "what do you recommend", I answered: let the car wait behind a
+  lead slower than ≈ 6.7 m/s (15 mph on a 27 mph cruise is a jam; the next lane is rarely faster), do not build a low-speed pass now — its
+  home is O4 (exits / merges), with the braking-lead guard. I proceeded on that. Correct it if a low-speed pass is wanted inside O2.
+- **Finding 3 — DIAGNOSED: the −10.5 is a scorer-frame defect, not a control defect (T-SCORE-SIGN-MISMATCH-WRITER, open, nothing built).**
+  *Measurement.* One event per legacy run: 31 frames at 8.1–9.5 s (awake, 11-25 21:36), 30 frames at 8.2–9.6 s (asleep, 14:53) — all
+  Stanley-owned, all inside the lane change, at 4.6–5.2 m/s. The detector's denominator was 59 / 64 frames of ≈ 1900: rate 52.5 / 46.9 % →
+  −10.5 / −9.4. The fixed arm has 0 valid frames. *Mechanism.* (i) The legacy path was 35 m. A minimum-jerk path's own curvature peaks at
+  5.77·W / L² = 0.0165–0.0168 /m (35.5 / 35.2 m) — above the 0.015 Stanley tight-curve threshold — so the regime selector handed EACH curvature lobe of the change
+  to Stanley: four crossfades inside one lane change. At ≥ 61.8 m the peak is 0.0054 and the change stays in the LMPC. (ii) The detector
+  compares `control/total_error_scaled` — the PP pipeline's lookahead error against the lane the camera still tracks, the lane being LEFT —
+  with the steering Stanley wrote toward the lane-change path. On the first lobe they disagree by construction (31 of 31); on the second
+  the perception is stale (finding 8), the error is frozen at 1.5656, and they agree by coincidence (0 of 28). The mask already excludes
+  LMPC frames because that command is not derived from that error; the same holds for Stanley frames and for any frame inside a manoeuvre
+  window. *Proposed fix, NOT built:* count only frames whose command the PP pipeline wrote (`control/regime` == 0), outside manoeuvre
+  windows, behind a registry switch. It needs the comfort-gate and scoring-regression suites, a same-recording before / after and a pool
+  replay — Stanley frames on the straight before a tight curve (the hand-off horizon on hairpin / s_loop) are counted today; whether any
+  pool verdict moves is not known. No current recording carries the deduction.
+- **Finding 6 — CLOSED (`ae3c834`).** The tool prints each change's length, design speed and car / design ratio, and lint
+  `lane_change_decision_contract` warns when a design speed is outrun.
+- **Finding B — my own new lint blamed the planner for a speed-loop overshoot (FIXED, `cad074c`).** The first batch's awake return read car
+  1.06 × design with the speed TARGET at 1.00 ×: the sizing input was right, the outer loop overshot. The lint now attributes an overrun —
+  `sizing_input` when the target itself exceeded the design speed, `speed_overshoot` when only the car did. Replay over the pool and the
+  confirmation runs: 175 changes, 2 `sizing_input`, 173 none. The `speed_overshoot` branch is unit-tested only: the second batch's returns
+  read 1.04 ×, under the 5 % tolerance.
+- **Finding 8 — the lane-line validator goes stale during a lane change on the two-lane corridor and stays stale past it (candidate
+  T-LC-STALE-HOLD-DURING-CHANGE; open, nothing built).** Reason `lane_side_sign_violation` (`av_stack/orchestrator.py`): a pair with the
+  left line right of the car, or the right line left of it, is rejected and the previous pair reused. Its skip for a car outside the road
+  compares the road offset with `safety.lane_width` / 2 − 0.1 = 3.5 m — the whole two-lane road — so it never applies mid-change. Stale
+  frames: all six corridor runs with a change that were read (P1 513; P2 239–486 on five runs; the 14:53 legacy run was not read), first
+  2.4–3.8 s after the commit, 26–57 % of them inside a change window — the flag outlasts the manoeuvre. None without a change (P3, P4),
+  none on `highway_3lane` (L3, L5, four runs). **Not established:** which frames fail the check and why (the car over the divider, or a
+  line pair picked from the wrong lane afterwards), and why `highway_3lane` never raises it. Consumers: after `stale_speed_hold_frames` (3) consecutive stale frames the speed target is capped at the
+  current speed, which under a decelerating car is a ratchet; `control/lateral_error` freezes. P1 passes at 99.5 with it, so it does not
+  block a pass from cruise; its share of the P2 result is not separated. The user's to decide: fix before the O2 gate, or carry as a
+  stated exposure.
+- **Finding 9 — the lead-rebuilt velocity profile adds the range rate where the ACC controller subtracts it (candidate
+  T-ACC-PROFILE-LEAD-SPEED-SIGN; read in the code, NOT reproduced).** `_pf_apply_acc_override`: `lead_speed = max(0.0, ego_speed +
+  reading.range_rate_mps)`; `control/acc_controller.py` defines the range rate as + = closing and its own `_lead_speed_estimate` returns
+  `ego_speed − delta_v`. A base longitudinal defect on every ACC scenario if it is what it reads as: it needs a harness reproducer, a
+  kill-switch and an ACC gate of its own. The user's to schedule.
+- **Small, filed, not fixed.** (i) The lane-change arms older than 11-26 (`tracking_overhead_ratio`, `abort_*`) are not in
+  `SCORING_CRITICAL_PARAMS`, though the runbook's 11-08 rule says every recorded arm is; only the two new keys were registered. (ii) The
+  prune manifest writes no `rule` on an ordinary-age deletion. (iii) The planner's body width is `safety.car_width` 1.9 m, the scorer's
+  `EGO_HALF_WIDTH_M` is 0.9 (1.8 m) — the planner is the conservative one.
 
 **Decision for the user — how a following scenario holds the car behind its lead where passing is permitted.** With a free left lane the car
 passes a stop-and-go lead within 7 s (P2), which on a two-lane road is the correct behaviour — so a corridor "following / stop-and-go" test
 needs a reason to stay. (a) the scenario file declares `lane_change_permitted: false` (P4: `not_permitted` on every frame); (b) the left lane
 is occupied by traffic on the same profile (P3: `no_incentive`). Recommendation: (b) — a queue in both lanes is what stop-and-go is, and the
-decision layer stays live; (a) as the second form of the hard-brake case.
+decision layer stays live; (a) as the second form of the hard-brake case. Unanswered on 11-26; the braking-lead finding above is a second
+reason for (b), and the scenario files will be written on (b) unless told otherwise.
 
 **To build before a gate is preregistered** (by day and announced — the first item changes what the 04:00 sweep enumerates):
 - scenarios under `tracks/scenarios/` with `# config:` headers, their registry rows (same commit) and `config/acc_corridor.yaml` — the ACC
@@ -73,12 +154,16 @@ decision layer stays live; (a) as the second form of the hard-brake case.
 - the corridor expectation table (finding 5) and the re-derived WARN bar (finding 4);
 - an abort scenario (an L3-type follower in the target lane) — ρ 0.50 and the 0.20 m abort margin were identified on `highway_3lane`;
 - a hard-brake spec that draws a demand past −1.0 m/s², bounded by what the ego can do on the descent;
-- finding 1 fixed, or its exposure excluded by design and said so;
+- finding 1: fixed 2026-11-26 (`ae3c834`, `7cd6df7`). What stays out of the gate BY DESIGN: a stop-and-go lead with a free passing lane
+  (T-LC-IN-TIME-BRAKING-LEAD, open) — stop-and-go is gated as a following test with the passing lane occupied, the pass from cruise;
 - criteria committed before the runs: both cadence regimes, a per-run cadence criterion and a re-run rule.
 
 **Not tested:** display asleep (every nightly); an abort; a change on km 3 or km 53 at cruise, or on the tight arcs; a change after a stop
 inside stop-and-go; dense or oncoming traffic; more than one run per probe; a rolling-start launch; a corridor scenario inside the nightly
-sweep. Perception on a multi-lane road stays report-only (O5).
+sweep. Perception on a multi-lane road stays report-only (O5). Added 11-26 — display asleep is now read once per cell, by day only (an
+unattended night is a slower cadence cluster); still not tested: a constant slow lead in Unity (harness only); the `speed_overshoot`
+lint branch in Unity; a change designed at ≤ ≈ 7.2 m/s (16 mph) — its path is ≤ 37 m, its own curvature crosses the Stanley threshold and
+the manoeuvre is handed to Stanley and back twice; no permitted section has a lead-free target that low today.
 
 ### T-CAP-REAL-CORRIDOR-I79 — OPEN 2026-11-20 (capability; the roadmap the user chose): real highway geometry at low speed before speed, and before a city
 
