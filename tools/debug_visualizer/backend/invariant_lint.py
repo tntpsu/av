@@ -2329,6 +2329,13 @@ def check_lane_traffic_vs_radar(f: h5py.File) -> Dict[str, Any]:
     return _finding(fid, title, "PASS", detail, value=val, threshold=thr, fields=fields, motivated_by=ref)
 
 
+_OUTRAN_REMEDY = {   # 2026-11-26: whose item an outrun design speed is (tools/lane_change_analysis.outran_cause)
+    "sizing_input": "the car was commanded above it: read the free-flow speed at the commit (behavior.lane_change.free_flow_speed_source)",
+    "speed_overshoot": "the car was above its own speed target: a speed-loop item (lint speed_hold_authority, T-LONG-LAUNCH-OVERSHOOT), not a sizing input",
+    "unattributed": "no commanded target recorded: read the free-flow speed at the commit (behavior.lane_change.free_flow_speed_source) and the speed hold",
+}
+
+
 def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
     """Every committed lane change satisfied MOBIL's own rules as recorded (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12): incentive above
     Δa_th, safety margin ≥ 0, a road that permits changes, a duration within max_duration_s, the LMPC regime on the frame before. WARN-class:
@@ -2361,22 +2368,32 @@ def check_lane_change_decision_contract(f: h5py.File) -> Dict[str, Any]:
                         + ("the CAR EXCEEDED the budget the path was sized for: the reserve failed" if worst["car_over_budget"] else "under-reserved by more than the identification scatter")
                         # 2026-11-26 (T-LC-DESIGN-SPEED-RAMPING): a_rem assumes the path is driven at its design speed — name the sizing input when it was not
                         + (f"; the car drove the path at {worst['speed_over_design']:.2f} × its design speed ({worst['v_max_mps']:.1f} vs {worst['design_speed_mps']:.1f} m/s), so the PATH "
-                           "asked for more than it was sized for — read the free-flow speed at the commit (behavior.lane_change.free_flow_speed_source), do NOT re-identify ρ on this run"
+                           "asked for more than it was sized for — " + _OUTRAN_REMEDY.get(worst.get("outran_cause"), _OUTRAN_REMEDY["unattributed"]) + ", do NOT re-identify ρ on this run"
                            if worst.get("outran_design_speed") else
                            "; re-identify behavior.lane_change.tracking_overhead_ratio on ≥ 5 runs per cadence regime (T-LANE-CHANGE-OVERHEAD-REIDENTIFY)"),
                         value=val, threshold=thr, fields=fields + ["vehicle/road_frame_lateral_offset", "control/lane_reference_cross_track_m", "control/lane_change_duration_s"], motivated_by=ref)
     # 2026-11-26 (T-LC-DESIGN-SPEED-RAMPING): inside the budget this time, but on a path sized for a speed the car exceeded — the 11-25 21:36 corridor
     # probe committed at 4.0 m/s on a path sized for 6.8 and drove it at 9.2. Pool replay 11-26: 173 of 175 changes read ≤ 1.002, the two others are 11-12.
-    _outran = [c for c in _to.get("changes", []) if c.get("outran_design_speed")]
+    # A car above its OWN target is the speed loop's item (the fixed 14:44 corridor return: 12.72 on a 12.0 target and a 12.0 design speed): reported, not a WARN here.
+    _outran = [c for c in _to.get("changes", []) if c.get("outran_design_speed") and c.get("outran_cause") != "speed_overshoot"]
     if _outran:
         worst = max(_outran, key=lambda c: c["speed_over_design"])
         return _finding(fid, title, "WARN", f"lane change at t {worst['t0_s']} s: driven at {worst['speed_over_design']:.2f} × the path's design speed ({worst['v_max_mps']:.1f} vs "
                         f"{worst['design_speed_mps']:.1f} m/s; {worst['length_m']:.1f} m in {worst['duration_s']:.2f} s) — a path in distance asks for accel ∝ v²: path p95 "
-                        f"{worst['path_p95']:.2f} against the {worst['a_rem'] / (1.0 + worst['rho_planner']):.2f} it was sized for. The free-flow speed at the commit was below what "
-                        "the car reached (behavior.lane_change.free_flow_speed_source) — a sizing input, not ρ and not a controller item",
+                        f"{worst['path_p95']:.2f} against the {worst['a_rem'] / (1.0 + worst['rho_planner']):.2f} it was sized for. "
+                        + (f"The commanded target reached {worst['target_max_mps']:.1f} m/s, {worst['target_over_design']:.2f} × the design speed: the free-flow speed at the commit was "
+                           "below what the car was told to drive (behavior.lane_change.free_flow_speed_source) — a sizing input, not ρ and not a controller item"
+                           if worst.get("outran_cause") == "sizing_input" else
+                           "No commanded target (control/target_speed_final) in this recording: a sizing input (behavior.lane_change.free_flow_speed_source) or the car "
+                           "above its own target — not ρ"),
                         value=val, threshold=thr, fields=fields + ["vehicle/speed", "control/lane_change_length_m", "control/lane_change_duration_s"], motivated_by=ref)
     if r["status"] == "ok":
         _rho_txt = (f"; measured overhead ρ {_to['max_rho_measured']:+.2f} vs planner {_to['rho_planner']:.2f}, car p95 {_to['max_car_p95']:.2f} ≤ budget" if _to.get("changes") else "")
+        _over = [c for c in _to.get("changes", []) if c.get("outran_cause") == "speed_overshoot"]
+        if _over:
+            _w = max(_over, key=lambda c: c["speed_over_design"])
+            _rho_txt += (f"; change at t {_w['t0_s']} s driven at {_w['speed_over_design']:.2f} × its design speed on a target of {_w['target_over_design']:.2f} × — the car above "
+                         "its own speed target (speed loop, lint speed_hold_authority), reported here, not a sizing input")
         return _finding(fid, title, "PASS", f"behaviour {'ON' if r['enabled'] else 'OFF'}: {r['n_commits']} commit(s), {r['n_aborts']} abort(s), no violation" + _rho_txt,
                         value=val, threshold=thr, fields=fields, motivated_by=ref)
     return _finding(fid, title, "WARN", f"{len(r['violations'])} violation(s): " + "; ".join(v["what"] for v in r["violations"][:4]) +

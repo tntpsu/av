@@ -708,6 +708,13 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   line. Lint `lane_change_decision_contract`: on an over-budget / under-reserved change that was outrun, the remedy names `behavior.lane_change.free_flow_speed_source`
   instead of "re-identify ρ"; an outrun change INSIDE the budget is its own WARN. Pool replay 11-26: 175 changes on 75 recordings, median 1.000, 173 ≤ 1.002, the two
   above 1.05 both from the evening of 11-12; the 11-25 21:36 corridor probe reads 1.35. Status values and the PhilViz consumers are unchanged.
+  **Whose item an overrun is** (same day, evening): `outran_cause` per change, from `target_over_design` = max `control/target_speed_final` over the change ÷ the design
+  speed. The overrun splits into what the car was TOLD (target ÷ design − 1) and what it added above its own target (car ÷ design − max(target ÷ design, 1)); the larger
+  share is named — `sizing_input` (read `free_flow_speed_source`), `speed_overshoot` (the speed loop: lint `speed_hold_authority`, T-LONG-LAUNCH-OVERSHOOT) or
+  `unattributed` (no target field). The standalone lint WARN fires only for `sizing_input` / `unattributed`; a `speed_overshoot` is named in the PASS line and in the
+  tool's "car max … ; target max …" line. Why: the first rule blamed the free-flow speed for ANY overrun, and on the fixed 11-26 14:44 corridor return it warned on a
+  car at 12.72 m/s whose target and design speed were both 12.0. Replay: the three legacy-arm corridor changes read target 1.06 / 1.26 / 1.35 × → still WARN; the pool's
+  two 11-12 overruns read target 1.057 × → still WARN; 0 of 175 pool changes are a `speed_overshoot`, so no pool verdict moved.
   The planner's free-flow speed: `control/speed_governor.free_flow_target_speed` (target ∧ BASE profile at the car ∧ posted limit — no lead, no ramp, no stale hold),
   selected by `behavior.lane_change.free_flow_speed` in the orchestrator and in `tests/lane_change_harness.py` alike; kill `config/exp_ab_lane_change_free_flow_governor_reference.yaml`.
   `check_config_regression.py` lists `free_flow_speed_source` as scoring-critical (category `lane_change`).

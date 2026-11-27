@@ -804,11 +804,56 @@ class TestFreeFlowSpeedBehindALead:
                 out[name] = (tracking_overhead(f)["changes"][0], il.check_lane_change_decision_contract(f))
         c, lint = out["legacy"]
         assert c["outran_design_speed"] and not c["car_over_budget"] and c["speed_over_design"] > 1.15
+        assert c["outran_cause"] == "sizing_input" and c["target_over_design"] > 1.15            # the car was TOLD to drive faster than the path's design speed
         assert c["design_speed_mps"] == pytest.approx(7.0, abs=0.05) and c["length_m"] == pytest.approx(36.0, abs=0.1)
         assert lint["severity"] == "WARN" and "design speed" in lint["detail"] and "free_flow_speed_source" in lint["detail"]
         c, lint = out["fixed"]
         assert not c["outran_design_speed"] and c["speed_over_design"] < 1.0 and c["design_speed_mps"] == pytest.approx(CRUISE_MPS, abs=0.05)
-        assert lint["severity"] == "PASS"
+        assert c["outran_cause"] is None and c["target_over_design"] <= 1.0 + 1e-6 and lint["severity"] == "PASS"
+
+    def test_an_overrun_is_attributed_to_the_larger_share(self):
+        """The overrun of a path's design speed splits into what the car was told (target ÷ design − 1) and what it added above its own target;
+        the rows are Unity's 2026-11-25 / 11-26 corridor changes (car, target → cause) and the two boundaries a single threshold would misread."""
+        from tools.lane_change_analysis import outran_cause
+        for car, target, cause in ((1.347, 1.354, "sizing_input"),       # legacy 21:36 pass: commanded 9.2 on a path sized for 6.8
+                                   (1.112, 1.261, "sizing_input"),       # legacy 14:53 pass: still below a target already above the design speed
+                                   (1.088, 1.064, "sizing_input"),       # legacy 14:53 return: design 11.3 under a 12.0 target
+                                   (1.060, 1.000, "speed_overshoot"),    # fixed 14:44 return: 12.72 on a 12.0 target and a 12.0 design speed
+                                   (1.051, 1.049, "sizing_input"),       # the target carries nearly all of it, though under the tolerance itself
+                                   (1.200, 1.051, "speed_overshoot"),    # the car's own overshoot is three times the sizing share
+                                   (1.050, 1.300, None), (0.995, 1.000, None), (float("nan"), 1.2, None)):   # not outrun: nothing to attribute
+            assert outran_cause(car, target) == cause, (car, target)
+        assert outran_cause(1.2, float("nan")) == "unattributed"
+
+    def test_the_lint_warns_on_a_sizing_input_and_not_on_a_car_above_its_own_target(self, launch, tmp_path):
+        """The fixed run's recording with the change window rewritten three ways. Car 6 % above a target that equals the design speed (Unity's fixed
+        14:44 return) is the speed loop's item: reported in the PASS line, no sizing WARN. The same car under a target 8 % above the design speed is
+        a sizing input. With no commanded target in the recording the overrun still warns, and says the cause is not known."""
+        import h5py
+        from tools.lane_change_analysis import tracking_overhead
+        from tools.debug_visualizer.backend import invariant_lint as il
+        p = tmp_path / "overrun.h5"; H.score(launch, p)
+
+        def read(target_ratio):
+            with h5py.File(p, "r+") as f:
+                c0 = tracking_overhead(f)["changes"][0]; i, j = c0["frames"]; vd = c0["design_speed_mps"]
+                f["vehicle/speed"][i:j + 1] = 1.06 * vd
+                if target_ratio is None:
+                    del f["control/target_speed_final"]
+                else:
+                    f["control/target_speed_final"][i:j + 1] = target_ratio * vd
+            with h5py.File(p, "r") as f:
+                return tracking_overhead(f)["changes"][0], il.check_lane_change_decision_contract(f)
+
+        c, lint = read(1.00)
+        assert (c["outran_design_speed"], c["outran_cause"], c["car_over_budget"]) == (True, "speed_overshoot", False)
+        assert lint["severity"] == "PASS" and "above its own speed target" in lint["detail"] and "free_flow_speed_source" not in lint["detail"]
+        c, lint = read(1.08)
+        assert c["outran_cause"] == "sizing_input" and c["target_over_design"] == pytest.approx(1.08, abs=0.005)
+        assert lint["severity"] == "WARN" and "free_flow_speed_source" in lint["detail"] and "1.08 × the design speed" in lint["detail"]
+        c, lint = read(None)
+        assert c["outran_cause"] == "unattributed" and c["target_over_design"] is None
+        assert lint["severity"] == "WARN" and "No commanded target" in lint["detail"]
 
     def test_a_lead_that_holds_the_car_under_half_the_free_flow_speed_is_not_passed(self):
         """The consequence of `min_speed_ratio` read against the true free-flow speed: behind a stop-and-go lead that peaks at 6 m/s the car

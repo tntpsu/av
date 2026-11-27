@@ -146,6 +146,8 @@ class LaneChangeTrace:
             f.attrs["metadata"] = json.dumps({"recording_provenance": {"track_id": "harness_lane_change"}, "total_frames": n})
             f.create_dataset("vehicle/unity_time", data=t); f.create_dataset("vehicle/timestamps", data=t)
             f.create_dataset("vehicle/speed", data=self.col("speed").astype(np.float32))
+            if "final_target" in self.cols and len(self.cols["final_target"]) == n:      # the commanded speed after the ACC resolves (`gov['target_speed_final']`)
+                f.create_dataset("control/target_speed_final", data=self.col("final_target").astype(np.float32))
             f.create_dataset("vehicle/road_frame_lateral_offset", data=rfo.astype(np.float32))
             f.create_dataset("vehicle/radar_fwd_distance_m", data=self.col("radar_gap").astype(np.float32))
             f.create_dataset("vehicle/acc_active", data=self.col("acc_active").astype(np.float32))
@@ -336,7 +338,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
     mpc_cfg = cfg["trajectory"]["mpc"]
     slip_a = float(mpc_cfg.get("mpc_heading_slip_steady_a_m", 1.647)); slip_b = float(mpc_cfg.get("mpc_heading_slip_steady_b_s2", 0.02034))
     heading_owner = SimpleNamespace(config=cfg, _lane_change_path=None, _lane_change_u=None, _lane_change_u_time=float("nan"))
-    for _k in ("free_flow", "gov_target", "profile_speed"):
+    for _k in ("free_flow", "gov_target", "profile_speed", "final_target"):
         trace.cols.setdefault(_k, [])
     c_init = trace.cols; c_init.setdefault("body_slip_deg", []); c_init.setdefault("slip_steady_rad", []); c_init.setdefault("slip_kappa_ref", []); c_init.setdefault("heading_state_rad", []); c_init.setdefault("slip_lp_rad", [])
     for i in range(n_frames):
@@ -457,7 +459,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         c["radar_gap"].append(float(raw["radar_fwd_distance_m"])); c["lead_lane"].append(lead.lane if lead is not None else -1)
         c["min_actor_gap"].append(min((abs(a.station) for a in actors), default=float("nan")))
         c["throttle"].append(throttle); c["brake"].append(brake); c["collided"].append(1 if collided else 0); c["rear_gap"].append(-rear_gap)
-        c["free_flow"].append(v0_planner); c["gov_target"].append(gov_target); c["profile_speed"].append(profile_speed)
+        c["free_flow"].append(v0_planner); c["gov_target"].append(gov_target); c["profile_speed"].append(profile_speed); c["final_target"].append(final_target)
         c["body_slip_deg"].append(math.degrees(beta_right)); c["slip_steady_rad"].append(slip_steady); c["slip_kappa_ref"].append(slip_kappa); c["heading_state_rad"].append(heading_state); c["slip_lp_rad"].append(slip_lp)
         # ── plants ───────────────────────────────────────────────────────────────────────────────────────────────
         plant_lat.speed = v

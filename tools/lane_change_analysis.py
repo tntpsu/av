@@ -373,6 +373,7 @@ F_SLIP_STEADY = "control/mpc_heading_slip_steady_rad"
 F_SLIP_KAPPA = "control/mpc_heading_slip_kappa_ref"
 F_SLIP_LP = "control/mpc_heading_slip_lp_rad"          # 2026-11-13: the low-passed slip deviation; β − β_ss − LP = the slip TRANSIENT the heading state still carries
 F_SPEED = "vehicle/speed"
+F_TARGET_SPEED = "control/target_speed_final"   # the ONE commanded speed after the ACC resolves — every longitudinal owner writes it
 CURVATURE_BIAS_SLOPE_M = 25.0        # e/κ above this (m per 1/m) with |corr| > 0.7 inside a manoeuvre = a κ-proportional offset, not a lag
 CURVATURE_BIAS_CORR = 0.7            # (Unity 11-12: 41–54 / 0.89–0.96; the kinematic harness's own κ response at 13.6 m/s: 20 / 0.82 — below the bar)
 SLIP_UNSUBTRACTED_MIN_DEG = 0.2      # |β_ss(κ_path, v)| above this while the model subtracted ~0 = the slip model read the road's κ only
@@ -461,6 +462,18 @@ def curvature_bias(f: h5py.File) -> Dict[str, Any]:
 RHO_UNDER_RESERVE_TOL = 0.10   # 2026-11-13 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY): ρ_measured may exceed ρ_planner by the identification scatter before the reserve counts as under-identified
 DESIGN_SPEED_OVERRUN_TOL = 0.05   # 2026-11-26 (T-LC-DESIGN-SPEED-RAMPING): the car may exceed the path's design speed (length ÷ duration) by this before the path's own
                                   # acceleration — ∝ v² on a path in distance — counts as outrun rather than tracked
+
+
+def outran_cause(speed_over_design: float, target_over_design: float) -> Optional[str]:
+    """Who made the car faster than the path's design speed. The overrun splits into the part the car was TOLD to drive (commanded target above the
+    design speed — the planner sized the path on too low a free-flow speed) and the part the car added above its own target (the speed loop); the
+    larger share is named. No recorded target → "unattributed". None when the car did not outrun the path."""
+    if not (np.isfinite(speed_over_design) and speed_over_design > 1.0 + DESIGN_SPEED_OVERRUN_TOL):
+        return None
+    if not np.isfinite(target_over_design):
+        return "unattributed"
+    sizing = max(target_over_design - 1.0, 0.0); loop = max(speed_over_design - max(target_over_design, 1.0), 0.0)
+    return "sizing_input" if sizing >= loop else "speed_overshoot"
 CAR_OVER_BUDGET_TOL_MPS2 = 0.05   # 2026-11-14: the car's p95 may exceed a_rem by this before the reserve counts as failed (the L5 return on the R500 corner read 0.532 vs a_rem 0.530)
 
 
@@ -472,7 +485,9 @@ def tracking_overhead(f: h5py.File) -> Dict[str, Any]:
     duration; `car_over_budget` = car_p95 > a_rem (the reserve failed), `under_reserved` = ρ_measured > ρ_planner + RHO_UNDER_RESERVE_TOL. The window choice
     moves ρ by ±0.1 (the gate scripts' path-arc window read 0.07–0.38 where this reads 0.13–0.30 on the same runs) — quote the definition with the number.
     a_rem assumes the path is driven at its DESIGN speed (length ÷ duration); `speed_over_design` = the car's max speed over the change ÷ that speed, and
-    `outran_design_speed` says the path asked for more than it was sized for before any tracking error (2026-11-26) — a sizing-INPUT defect, not ρ.
+    `outran_design_speed` says the path asked for more than it was sized for before any tracking error (2026-11-26) — not ρ. `outran_cause` says whose
+    item that is: "sizing_input" (the commanded target, `control/target_speed_final`, was above the design speed) or "speed_overshoot" (the car was
+    above its own target); `target_over_design` = the max commanded target over the change ÷ the design speed.
     Status: "ok" | "under_reserved" | "over_budget" | "absent"."""
     try:
         from tools.lane_compliance import lateral_rates
@@ -480,7 +495,7 @@ def tracking_overhead(f: h5py.File) -> Dict[str, Any]:
         from lane_compliance import lateral_rates  # type: ignore
     n = _n(f)
     state = _str(f, F_STATE, n); e = _arr(f, F_REF_CT, n); rfo = _arr(f, F_RFO, n); t = _time(f, n); dur = _arr(f, F_DUR, n)
-    length = _arr(f, F_LEN, n); speed = _arr(f, F_SPEED, n)
+    length = _arr(f, F_LEN, n); speed = _arr(f, F_SPEED, n); v_target = _arr(f, F_TARGET_SPEED, n)
     if state is None or e is None or rfo is None or t is None:
         return {"status": "absent", "changes": [], "rho_planner": None, "max_rho_measured": float("nan"), "max_car_p95": float("nan")}
     cfg = lane_change_config(f)
@@ -507,9 +522,13 @@ def tracking_overhead(f: h5py.File) -> Dict[str, Any]:
             v_design = L / T if (T > 0 and np.isfinite(L) and L > 0) else float("nan")
             v_max = float(np.nanmax(speed[i:j + 1])) if speed is not None and np.isfinite(speed[i:j + 1]).any() else float("nan")
             over = v_max / v_design if (np.isfinite(v_max) and np.isfinite(v_design)) else float("nan")
+            t_max = float(np.nanmax(v_target[i:j + 1])) if v_target is not None and np.isfinite(v_target[i:j + 1]).any() else float("nan")
+            t_over = t_max / v_design if (np.isfinite(t_max) and np.isfinite(v_design)) else float("nan")
             out.append({"length_m": round(L, 2) if np.isfinite(L) else None, "design_speed_mps": round(v_design, 2) if np.isfinite(v_design) else None,
                         "v_max_mps": round(v_max, 2) if np.isfinite(v_max) else None, "speed_over_design": round(over, 3) if np.isfinite(over) else None,
                         "outran_design_speed": bool(np.isfinite(over) and over > 1.0 + DESIGN_SPEED_OVERRUN_TOL),
+                        "target_max_mps": round(t_max, 2) if np.isfinite(t_max) else None, "target_over_design": round(t_over, 3) if np.isfinite(t_over) else None,
+                        "outran_cause": outran_cause(over, t_over),
                         "t0_s": round(float(tt[0] - t[0]), 2), "t1_s": round(float(tt[-1] - t[0]), 2), "frames": (int(i), int(j)), "duration_s": round(T, 2),   # recording-relative time like the rest of the module
                         "car_p95": round(cp, 3), "path_p95": round(pp, 3), "rho_measured": round(rho, 3) if np.isfinite(rho) else None,
                         "rho_planner": rho_pl, "a_rem": round(a_rem, 3), "budget": round(budget, 3), "peak_abs_error_m": round(float(np.nanmax(np.abs(e[i:j + 1]))), 3),
@@ -548,7 +567,11 @@ def summary_lines(path: str | Path) -> List[str]:
             if _c.get("design_speed_mps") is not None and _c.get("v_max_mps") is not None:
                 lines.append(f"         path {_c['length_m']:.1f} m in {_c['duration_s']:.2f} s → design speed {_c['design_speed_mps']:.2f} m/s; car max {_c['v_max_mps']:.2f} m/s = "
                              f"{_c['speed_over_design']:.2f} × design"
-                             + ("  ← OUTRAN THE DESIGN SPEED: the path's own accel grows with v² — a sizing input (free_flow_speed_source), not ρ" if _c["outran_design_speed"] else ""))
+                             + (f"; target max {_c['target_max_mps']:.2f} m/s = {_c['target_over_design']:.2f} ×" if _c.get("target_over_design") is not None else "")
+                             + {"sizing_input": "  ← OUTRAN THE DESIGN SPEED: the car was commanded above it — a sizing input (free_flow_speed_source), not ρ",
+                                "speed_overshoot": "  ← outran the design speed ABOVE ITS OWN TARGET — the speed loop (lint speed_hold_authority, T-LONG-LAUNCH-OVERSHOOT), "
+                                                   "not a sizing input and not ρ",
+                                "unattributed": "  ← OUTRAN THE DESIGN SPEED: no commanded target recorded — sizing input or speed loop, not ρ"}.get(_c.get("outran_cause"), ""))
         for ev in dc.get("events", []):
             if ev["kind"] == "commit":
                 lines.append(f"      commit @ {ev['t_s']}s lane {ev['from']} → {ev['to']}: incentive {ev['incentive_mps2']:+.2f} m/s², margin "
