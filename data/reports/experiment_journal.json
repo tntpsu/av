@@ -2499,5 +2499,32 @@
     ],
     "superseded_by": null,
     "resolved_by": null
+  },
+  {
+    "date": "2026-11-29",
+    "target_metric": "stale_speed_hold_binding_share (and SpeedCompliance on the corridor passing scenarios)",
+    "target_track": "i79_nb_km37_c4_abort_accelerating_follower, i79_nb_km37_c1_pass_and_return (both display modes); six lateral base tracks as the no-change check",
+    "approach": "ecd64a4: trajectory.speed_governor.stale_speed_hold_mode = always | reference_aware, default always. Arm = reference_aware (the hold applies only when the lateral reference is perception). Two batches with criteria written before the first launch, one run per cell: C4 / C1 x awake / asleep (10:11-10:20) and the six base tracks x awake / asleep (10:28-10:44).",
+    "fix_level": "CODE_PATCH",
+    "hypothesis": "With the hold off on lane-model frames the governor target stays at 12.0 m/s in the passing lane, so the planner never chases the car's own speed and the post-pass coast cannot start; on tracks where perception is never stale the two modes run the same code path and nothing moves.",
+    "outcome": "IMPROVEMENT",
+    "outcome_status": "OPEN",
+    "metric_before": 0.839,
+    "metric_after": 0.0,
+    "root_cause_of_failure": null,
+    "root_cause_detail": "Mechanism criteria M1-M4 met in all four corridor cells: hold-binding share 0.0 with the stale flag still up on 19-28 % of frames (78-86 % of left-lane frames - the perception root is untouched), governor target 12.0 on every left-lane planner-owned frame, both scenarios PASS their tables at 99.5 overall (legacy C4 awake: FAIL, SpeedCompliance 69.0). metric_before / metric_after are the C4 awake pair. Base tracks: all twelve cells within 0.1 of their reference score (band 0.3, set beforehand), 0 lint FAIL, 0 emergency stops, the hold lint at 0.0 % - with no stale frame on any of them, so this shows no side effect there rather than exercising the switch. OPEN because the default is still 'always': promotion waits for the user's go and its own gate (suites, G1 / G2, an ACC / L spot-check). My preregistered expectation that the arm's gate verdict would be WARN at best was wrong - lint scenario_config_overlay passes when all of the scenario's own overlay keys are in effect.",
+    "iterations_spent": 1,
+    "files_changed": [
+      "trajectory/inference.py",
+      "av_stack/orchestrator.py",
+      "config/av_stack_config.yaml",
+      "tools/debug_visualizer/backend/invariant_lint.py",
+      "tools/ci/check_config_regression.py",
+      "config/exp_ab_stale_speed_hold_reference_aware.yaml",
+      "config/exp_ab_stale_speed_hold_reference_aware_acc_corridor.yaml",
+      "tests/test_stale_speed_hold_mode.py"
+    ],
+    "superseded_by": null,
+    "resolved_by": null
   }
 ]

@@ -2433,5 +2433,21 @@
     "prevention": "A harness driver takes each constructor argument from the same config path as the orchestrator's call site, read from that call, not from the key's name. When a harness is first run on a second overlay, diff the two overlays' values for every key the harness reads. A trace column that never changes across a scenario family is checked once against a case where it must change. Pinned here by a test that the harness's limit equals safety.max_speed on the corridor overlay, plus an lmpc_fallback trace column.",
     "detection_method": "the new corridor abort twin (tests/lane_change_harness.run_corridor_abort_accelerating_follower) disagreed with the 2026-11-27 Unity probes; diffing the harness plant and driver against the orchestrator before touching config found the key",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-29",
+    "commit_summary": "ecd64a4 feat(longitudinal): put the stale-perception speed hold behind a reference-aware switch (default legacy; NOT promoted - the fix is the arm)",
+    "issue": "In the passing lane of the two-lane corridor the lane-line check rejects the pair the camera returns on every two-line frame and raises the stale flag. A 'do not accelerate when blind' rule then set the speed governor's track limit to min(target, MEASURED speed) on every frame - a cap that follows the car keeps every loss. On one of four abort runs the jerk-limited planner missed its snap on that rising target, undershot by about 2.25 m/s, and the car coasted to 4.8 m/s on a climb and never returned to the right lane. The car was not blind: with lane_reference_source = lane_model every steering writer runs on the lane model, not on the perceived pair.",
+    "deduction_eliminated": "On the arm (one run per cell, both display modes, not promoted): C4 awake SpeedCompliance 69.0 -> 100.0, overall 96.1 -> 99.5, judge FAIL -> PASS; share of planner-owned frames where the hold sets the target 83.9 % / 8.1 % (C4 awake / asleep) and 7.2 % (C1 nightly) -> 0.0 % in all four arm cells. Six base tracks x two display modes on the arm: all twelve cells within 0.1 of their reference score (band 0.3, set beforehand), 0 lint FAIL, 0 emergency stops, the hold lint at 0.0 % - with no stale frame on any of them, so this shows no side effect there rather than exercising the switch. Nothing changes in production until the default is flipped.",
+    "tracks_affected": [
+      "i79_nb_km37_c4_abort_accelerating_follower",
+      "i79_nb_km37_c1_pass_and_return"
+    ],
+    "root_cause": "The 2026-11-15 fix made the perception-confidence speed scaling reference-aware because a perception-derived speed cap outside the owner chain protects nothing when the lateral reference is the lane model. It fixed the one consumer that had failed and did not enumerate the other consumers of the same flag: the stale speed hold is a second cap of the same class, three lines away in the same function. It also sat behind the owner label target_limit (the labelling's else branch), so control/speed_owner_binding - the field the rules say to read first - named no owner for it.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "When a fix removes one consumer of a flag for a structural reason, git grep every consumer of that flag and its siblings in the same commit and list them with file:line in the task entry (done here: 10 sites, one speed owner). A cap outside the owner chain gets a lint that names it - stale_speed_hold_binding (42nd check) now WARNs when the hold sets the target on more than 5 % of planner-owned lane-model frames; it reads the legacy C1 nightly sample at 7.2 % and every arm run at 0.0 %.",
+    "detection_method": "A preregistered confirming run that failed its judge table (C4, display awake) while the same scenario passed four minutes later on an identical runtime config (737 keys, 0 differ); then per-frame fields: the governor target equal to vehicle/speed while the stale flag was up.",
+    "detection_delay_iterations": 2
   }
 ]
