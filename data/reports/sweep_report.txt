@@ -1,9 +1,9 @@
-CROSS-TRACK SWEEP — 2026-11-28
+CROSS-TRACK SWEEP — 2026-11-29
 ═══════════════════════════════════════════════════════════════
 Track            Baseline    Now     Delta    Traj    Util   Gate
 s_loop           99.5        99.5    +0.0     97.9    0.85   PASS (fresh, 2026-11-27 03:01)
 highway_65       100.0       100.0   +0.0     99.9    1.00   PASS (fresh, 2026-11-28 03:02)
-hairpin_15       99.3        99.3    +0.0     97.0    1.00   PASS (golden batch, 2026-11-23)
+hairpin_15       99.3        99.3    +0.0     97.0    1.00   PASS (fresh, 2026-11-29 03:03)
 sweeping_highway 99.9        99.9    +0.0     99.7    1.00   PASS (golden batch, 2026-11-23)
 mixed_radius     99.7        99.7    +0.0     98.6    1.00   PASS (golden batch, 2026-11-23)
 hill_highway     99.6        99.6    +0.0     98.3    0.97   PASS (golden batch, 2026-11-23)
@@ -13,7 +13,7 @@ GATE: PASS
 TREND (suite_history.py report --family lateral):
   highway_65   latest 100.0  Δ vs med +0.00  min layer 99.9 Trajectory  n=4  slope +0.00  flags: ok
   s_loop       latest  99.5  Δ vs med +0.00  min layer 97.9 Trajectory  n=4  slope +0.01  flags: ok
-  hairpin_15   latest  99.3  Δ vs med -0.00  min layer 97.0 Trajectory  n=2  flags: THIN_HISTORY
+  hairpin_15   latest  99.3  Δ vs med -0.00  min layer 97.0 Trajectory  n=3  slope -0.01  flags: ok
   sweeping_highway latest 99.9 Δ vs med -0.00 min layer 99.7 Trajectory n=2  flags: THIN_HISTORY
   mixed_radius latest  99.7  Δ vs med +0.00  min layer 98.6 Trajectory  n=2  flags: THIN_HISTORY
   hill_highway latest  99.6  Δ vs med -0.00  min layer 98.3 Trajectory  n=2  flags: THIN_HISTORY
@@ -27,30 +27,35 @@ Standing failures (none):
   (no open lateral-sweep defects on the base 6 tracks as of tonight)
 
 Notes:
-  - No commit since night ~195 (2026-11-27 03:00) touches control/ trajectory/ av_stack/ config/
-    unity/AVSimulation/Assets/Scripts or any of the 6 base track YAMLs. The one commit in that
-    window touching tracks/ (28f7b9e) adds three I-79 corridor ACC/lane-change scenario files
-    under tracks/scenarios/ plus config/acc_corridor.yaml — out of scope for this sweep (per
-    /acc-sweep's separate remit) and does not stale any of the 6 base lateral tracks' Step 2.5
-    criterion 1.
-  - Step 2.5 criterion 2 (rolling coverage) picked highway_65 — the single oldest track in the
-    2026-11-23 golden batch (09:55:47, ~117 h old, over the 3-day trigger). Fresh run: score
-    100.0 (Traj 99.9), exact match to baseline and to the golden's own 100.0 — zero drift,
-    independent confirmation on the ASLEEP cadence regime (the golden was AWAKE-mixed; both
-    regimes read within 0.1 pt of each other for this track per the 2026-11-23 dual-regime
-    check already on file). Lint: 0 FAIL, all checks PASS or benign SKIP (no traffic actors, no
-    LMPC-arc frames on this straight-dominant track, no lane change — all expected for highway_65).
-  - s_loop remains on its 2026-11-27 fresh sample (99.5, exact baseline match) — not yet 3 days
-    old, no re-run needed tonight.
-  - hairpin_15, sweeping_highway, mixed_radius, hill_highway remain on the 2026-11-23 golden
-    batch, each ~5 days old now and past their own 3-day rolling-coverage trigger individually —
-    but Step 2.5 spends at most 1 track on criterion 2 per night (criterion 1 found nothing to
-    spend the second slot on), so only the single oldest (highway_65) was re-run. Expect
-    hairpin_15 next, in mtime order.
+  - No commit since night ~196 (2026-11-28 03:00) touches control/ trajectory/ av_stack/ config/
+    unity/AVSimulation/Assets/Scripts or any of the 6 base track YAMLs. Commits since the 2026-11-23
+    golden freeze (five, through 28f7b9e on 2026-11-27) all touch lane-change / map-odometer /
+    start-handshake paths exercised only by multi-lane or moved-start scenarios — none of the 6
+    base lateral tracks use either, so they do not qualify any of hairpin_15 / sweeping_highway /
+    mixed_radius / hill_highway as Step 2.5 criterion-1 stale despite predating those commits:
+    their config AND player-arm keys (speed_owner_mode, lateral_accel_budget_g, brake_arm,
+    tyre_substeps, spawn_at_ride_height) already match HEAD exactly.
+  - Step 2.5 criterion 2 (rolling coverage) picked hairpin_15 — the single oldest track in the
+    2026-11-23 golden batch (09:56:58, ~137 h old, over the 3-day trigger; last night's report
+    named it as the expected next pick). Fresh run: score 99.3 (Traj 97.0), exact match to baseline
+    and to the golden's own 99.3 — zero drift, independent confirmation on the ASLEEP cadence
+    regime (median dt 38.1 ms, 0% regular-50ms fraction) vs the golden's AWAKE-MIXED regime
+    (median dt 50.0 ms, 38% regular-50ms fraction). Recording: recording_20261129_030334.h5,
+    22.7 MB, 1175 frames — well above the 500 KB / 200-frame health floor.
+  - s_loop (2026-11-27) and highway_65 (2026-11-28) remain on their own recent fresh samples —
+    neither past the 3-day rolling-coverage trigger tonight.
+  - sweeping_highway, mixed_radius and hill_highway remain on the 2026-11-23 golden batch; their
+    delta of 0.0 is by construction (same file as baseline), not fresh confirmation tonight.
+    Step 2.5 spends only one track on criterion 2 per night, so only the single oldest (hairpin_15)
+    was re-run. Next in rotation, oldest-first: sweeping_highway (09:58:08).
   - Quick-pass (all 6, before the fresh run) matched every frozen baseline exactly — confirms the
     golden batch is stable and the scorer has not drifted since 2026-11-23.
+  - Speed Utilisation (report-only, vs allowed): all six tracks >= 0.85 (s_loop 0.85, highway_65
+    1.00, hairpin_15 1.00, sweeping_highway 1.00, mixed_radius 1.00, hill_highway 0.97); "under
+    0.70" eligible-time fractions all <= 6%. No track names a binding cap below the gate line.
 
 Next action:
   → Gate PASS — safe to leave as-is, no human action required.
-  → Fresh-run rotation: hairpin_15 is next in line for Step 2.5 criterion 2 (oldest remaining in
-    the 2026-11-23 batch) once it crosses 3 days old (already past; expect it tomorrow night).
+  → Fresh-run rotation: sweeping_highway is next in line for Step 2.5 criterion 2 (oldest
+    remaining in the 2026-11-23 batch) once tonight's pick rotates through; it is already past
+    3 days old, so expect it tomorrow night.
