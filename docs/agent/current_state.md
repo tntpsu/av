@@ -1,6 +1,66 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-29 09:33 (C4 abort and C5 brake to a stop in the repo (`28d6505`) and launched bare in both display modes, one run per cell, not a gate: C4 asleep PASS, C5 meets its `Expected:` line in both, C4 awake FAILED after a correct abort (SpeedCompliance 69.0), C5 asleep rests at 1.80 m with one near-miss (Safety 85.0); cause of the C4 failure read to mechanism — T-LC-STALE-HOLD-DURING-CHANGE — nothing built; night 8 clean). Previous: 2026-11-28 11:25 (night 7 read: tests 5905 passed / 0 failed, lateral 6 / 6 at delta 0.0, ACC 21 PASS / 3 WARN / 0 FAIL of 24; C1–C3 pass their first unattended night and their judges re-run by hand agree; O0 7 / 7 on my reading; nothing new named, nothing changed in the stack).
+**Last updated:** 2026-11-29 11:00 (the passing-lane speed hold is behind a switch (`ecd64a4`, default legacy) with a lint that names it; the arm removes the mechanism on C4 / C1 in both display modes — hold share 83.9 % → 0.0 %, all four cells pass — and has no side effect on the six base tracks, where the stale flag never rises; one run per cell, not a gate, NOT promoted). Previous: 2026-11-29 09:33 (C4 abort and C5 brake to a stop in the repo (`28d6505`) and launched bare in both display modes, one run per cell, not a gate: C4 asleep PASS, C5 meets its `Expected:` line in both, C4 awake FAILED after a correct abort (SpeedCompliance 69.0), C5 asleep rests at 1.80 m with one near-miss (Safety 85.0); cause of the C4 failure read to mechanism — T-LC-STALE-HOLD-DURING-CHANGE — nothing built; night 8 clean).
+
+## 2026-11-29 11:00 — the passing-lane speed hold is behind a switch (`ecd64a4`, default legacy); the arm removes the mechanism on C4 / C1 in both display modes; NOT promoted
+
+`ecd64a4` puts the stale-perception speed hold behind `trajectory.speed_governor.stale_speed_hold_mode` (`always` = legacy = the DEFAULT;
+`reference_aware` = hold only when the lateral reference is perception) and adds lint `stale_speed_hold_binding` (42 checks). Nothing
+changes in production until the default is flipped. Suite at the commit: 6004 passed / 0 failed. Not a gate, not a promotion.
+
+**Measurement** (arm = `reference_aware` through an `exp_ab` overlay; criteria written before each batch; one run per cell; cadence label
+matched on every first attempt). "Hold sets the target" = lint `stale_speed_hold_binding`'s share of planner-owned frames; "(stale run)" =
+the share of the same frames with the stale flag up for ≥ 3 frames:
+
+| Run | Judge | Overall | SpeedCompliance | Hold sets the target (stale run) | Time in left lane | Left-lane speed, median / min |
+|---|---|---|---|---|---|---|
+| ARM C4 awake 10:11 | PASS, `2 success + 1 justified abort` | 99.5 | 100.0 | 0.0 % (19.3 %) | 23.1 s | 11.93 / 8.58 m/s |
+| ARM C1 awake 10:13 | PASS, `2 success` | 99.5 | 100.0 | 0.0 % (27.6 %) | 23.7 s | 12.09 / 10.21 |
+| ARM C4 asleep 10:16 | PASS, `2 success + 1 justified abort` | 99.5 | 100.0 | 0.0 % (19.0 %) | 23.1 s | 11.95 / 8.64 |
+| ARM C1 asleep 10:18 | PASS, `2 success` | 99.5 | 100.0 | 0.0 % (27.7 %) | 24.0 s | 12.09 / 10.23 |
+| legacy C4 awake 08:50 | **FAIL** (`layers`) | 96.1 | 69.0 | 83.9 % (93.1 %), worst target loss 7.68 m/s | 72.4 s | 8.82 / 4.27 |
+| legacy C4 asleep 08:54 | PASS then; WARN with the new lint | 99.4 | 100.0 | 8.1 % (27.6 %), worst 2.25 | 27.6 s | 10.29 / 8.47 |
+| legacy C1 nightly 11-28 04:03 | PASS then; WARN with the new lint | 99.5 | — | 7.2 % (30.0 %), worst 1.78 | 25.3 s | 12.04 / 10.22 |
+
+Six base tracks × awake / asleep on the arm (10:28–10:44): all twelve cells within 0.1 of their reference overall against a band of 0.3
+set beforehand (hill_highway 99.5 awake / 99.7 asleep vs 99.6; the other ten equal), 0 lint FAIL, 0 emergency stops, every printed layer
+≥ 97.0. **This is a no-side-effect check only:** the stale flag was false on every frame of all twelve runs, so both settings took the same
+branch — it does not exercise the switch. Evidence `data/reports/o2_stale_hold_switch_ab_2026-11-29.json`; tables and definitions in
+tasks.md T-LC-STALE-HOLD-DURING-CHANGE.
+
+**Mechanism** (certified by its own signal, not by pass counts). On the arm the stale flag is still raised in the left lane (78–86 % of
+left-lane frames — the perception root is untouched), but the governor's target stays at 12.0 m/s on every planner-owned left-lane frame
+and is never on the car's speed after a stale run. The legacy runs read the target ON the car's speed on 83.9 % / 8.1 % / 7.2 % of
+planner-owned frames. The ratchet (link 2 of the task) is gone, so the planner's missed snap (link 3) has nothing to chase; the car spends
+23–24 s in the passing lane instead of 72 s and returns right.
+
+**What was wrong in my notes.** (1) The criteria file expected the judge to read WARN at best on an experiment overlay; lint
+`scenario_config_overlay` passes when the scenario's 12 overlay keys are all in effect, so the arm runs read PASS. (2) The 09:33 entry
+quoted C1's nightly sample at "20.3 % / 4.4 % / 1.31 m/s"; the committed lint reads it at 7.2 % of planner-owned frames, worst 1.78 m/s,
+and its definition supersedes the earlier figures. (3) "It changes nothing on the base tracks" is true only as "no side effect": with no
+stale frame there the arm was never exercised.
+
+### Not tested
+
+More than one run per cell (one failure in four legacy abort runs; rate not sized; the failed run not repeated). The arm on G1 / G2 (the
+hold set the target there on ACC-active frames, last on 11-21), the ACC H / A scenarios, the L set, C2 / C3 / C5 and the km 37 rolling
+start (37 held frames across 6 runs, last on 11-21). A single-lane track where perception does go stale. Whether the governor target matters on ACC-owned frames
+(the lint masks them out). The controller-side lateral consumers of the stale flag on LMPC frames. The planner re-run offline. Why the
+model pairs the right lane's lines from the left lane. Steady following; dense traffic; a change on a corner.
+
+### Tonight — 2026-11-30 04:00 ACC sweep (legacy default, display asleep)
+
+`total=26`: C4 and C5 are in the repo, so they are expected to take two of the night's fresh runs. C4 can fail by the same chance
+mechanism. With the new lint C1's pool sample reads WARN (7.2 % against the 5 % bar) and a legacy C4 run is expected to (8.1 % this
+morning), so the warn count rises from 3; `gate=` stays PASS only while `fail=0`. C5 can carry a near-miss and Safety 85.
+
+### Open — the user's decisions
+
+- **Promote the switch** (flip the default to `reference_aware`) before the O2 gate — recommended. A promotion is its own step: the flip,
+  the suites, the arm on G1 / G2 and an ACC / L spot-check in both display modes, the CLAUDE.md bullet replaced, not appended. Or carry
+  the hold as a stated exposure.
+- **T-ACC-STANDSTILL-GAP-CREEP:** fix before the gate (recommended) — unchanged from 09:33; its harness reproducer is a strict xfail.
+- O0: 7 / 7 on my reading since 11-28 and an 8th clean night since — still yours to confirm.
 
 ## 2026-11-29 09:33 — C4 (abort) and C5 (brake to a stop) are in the repo and were launched bare in both display modes: three cells clean, C4 awake FAILED after a correct abort; the cause is a speed hold that follows the car in the passing lane
 

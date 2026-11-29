@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-26 19:42 ("Lane-change sizing inputs" — free-flow speed = the lead-free settled target, the in-lane point from the lane and body widths, the open braking-lead guard defect, the path-κ / Stanley threshold relation and the lane-side sign check during a corridor change.) Previous: 2026-11-25 20:40 ("Start speed" — a launch that moves the start POINT is an experiment arm, `start_override:start_position`, T-EXP-MOVED-START-TAG.)
+**Last updated:** 2026-11-29 11:00 ("Lane-change sizing inputs" — the stale-perception speed hold sits behind `trajectory.speed_governor.stale_speed_hold_mode`, default legacy, and is named by lint `stale_speed_hold_binding`; T-LC-STALE-HOLD-DURING-CHANGE.) Previous: 2026-11-26 19:42 ("Lane-change sizing inputs" — free-flow speed = the lead-free settled target, the in-lane point from the lane and body widths, the open braking-lead guard defect, the path-κ / Stanley threshold relation and the lane-side sign check during a corridor change.)
 
 ---
 
@@ -783,8 +783,8 @@ read against recordings on 2026-11-26 (O2, T-O2-CORRIDOR-TRAFFIC); evidence `dat
   reads road κ + path κ, so such a change is handed LMPC → Stanley → LMPC twice (once per curvature lobe): four crossfades in one
   manoeuvre, seen on the two legacy-arm runs. At 12 m/s (61.8 m) the peak is 0.0054 and the change stays in the LMPC. No permitted section
   has a lead-free target that low today; a low-speed pass (deferred to O4) would have to deal with it.
-- **The lane-line validator in the passing lane of the two-lane corridor (T-LC-STALE-HOLD-DURING-CHANGE, open — mechanism read 2026-11-29,
-  nothing built).** Three links. (1) From the LEFT lane the detector pairs the RIGHT lane's lines (rejected pair p50: left +1.75 m, right
+- **The lane-line validator in the passing lane of the two-lane corridor (T-LC-STALE-HOLD-DURING-CHANGE, open — mechanism read 2026-11-29;
+  the hold is behind a switch since `ecd64a4`, default legacy, NOT promoted).** Three links. (1) From the LEFT lane the detector pairs the RIGHT lane's lines (rejected pair p50: left +1.75 m, right
   +5.27 m — the divider and the right road edge); the orchestrator's lane-side sign check (`lane_side_sign_violation`, min 0.25 m) rejects
   every such pair, reuses the previous one and raises `perception/using_stale_data` — on 100 % of settled left-lane frames with two lines
   detected, 0 % of right-lane frames and 0 % of one-line frames, in every corridor run read. Its out-of-road skip compares the road offset
@@ -800,7 +800,14 @@ read against recordings on 2026-11-26 (O2, T-O2-CORRIDOR-TRAFFIC); evidence `dat
   consumers of the flag (`control/pid_controller.py`): the curvature stale hold, the PP stale hold (PP mode only) and the curve-entry
   governor's stale floor; `control/lateral_error` freezes. Read `perception/using_stale_data` and
   `trajectory/diag_speed_horizon_guardrail_target_speed_after_mps` (= the car's speed while the hold binds) before attributing any speed
-  loss in the corridor's left lane.
+  loss in the corridor's left lane. **The switch:** `trajectory.speed_governor.stale_speed_hold_mode` — `always` (legacy, the default) |
+  `reference_aware` (the hold applies only when `lane_reference_source` ≠ `lane_model`); helpers `stale_speed_hold_enabled` /
+  `stale_speed_hold_limit` in `trajectory/inference.py`, called at the one place the hold is formed (the orchestrator, just before the
+  speed governor); arm overlays `config/exp_ab_stale_speed_hold_reference_aware.yaml` and `…_acc_corridor.yaml`. The hold's only output is
+  the governor's track limit; the other consumers above are lateral and are not switched. Lint `stale_speed_hold_binding` names the hold
+  when the governor target sits on the car's speed, > 0.3 m/s under the configured target, on > 5 % of planner-owned lane-model frames —
+  it masks ACC-active frames, so a hold on ACC-owned frames is invisible to it. On the arm (2026-11-29, C4 / C1, both display modes, one
+  run per cell) the share is 0.0 % with the stale flag still raised on 78–86 % of left-lane frames; A/B tables in tasks.md.
 - **Scorer note (open, T-SCORE-SIGN-MISMATCH-WRITER).** Control "Straight Sign Mismatch" compares `control/total_error_scaled` (the PP
   pipeline's error) with the sent steering on non-LMPC frames. On a Stanley-owned frame, or inside a manoeuvre window, that error did not
   produce that command: a deduction there is the detector's frame, not the controller.

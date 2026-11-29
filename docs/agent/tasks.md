@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-29 09:33 (T-O2-CORRIDOR-TRAFFIC — C4 abort and C5 brake to a stop are in the repo (`28d6505`) and were launched bare in both display modes, one run per cell, not a gate: three cells clean, C4 awake FAILED its table after a correct abort; finding 8 corrected and promoted to T-LC-STALE-HOLD-DURING-CHANGE with its mechanism read, nothing built; T-ACC-STANDSTILL-GAP-CREEP gains a harness reproducer and its first near-miss). Previous: 2026-11-28 11:25 (T-O2-CORRIDOR-TRAFFIC — C1–C3 passed their first unattended night, display asleep, one sample each, judges re-run by hand agree; not a gate; no task opened or closed).
+**Last updated:** 2026-11-29 11:00 (T-LC-STALE-HOLD-DURING-CHANGE — the hold is behind `trajectory.speed_governor.stale_speed_hold_mode` (`ecd64a4`, default legacy) and named by lint `stale_speed_hold_binding`; the arm is clean by mechanism on C4 / C1 in both display modes and has no side effect on the six base tracks, where the stale flag never rises — one run per cell, not a gate; NOT promoted, the user's decision). Previous: 2026-11-29 09:33 (T-O2-CORRIDOR-TRAFFIC — C4 abort and C5 brake to a stop are in the repo (`28d6505`) and were launched bare in both display modes, one run per cell, not a gate: three cells clean, C4 awake FAILED its table after a correct abort; finding 8 corrected and promoted to T-LC-STALE-HOLD-DURING-CHANGE with its mechanism read, nothing built; T-ACC-STANDSTILL-GAP-CREEP gains a harness reproducer and its first near-miss).
 
 ---
 
@@ -224,7 +224,7 @@ unknown; the failed run stands and was not repeated); an unattended night (the f
 can fail there by the same chance mechanism, C5 can carry a near-miss and Safety 85, C1 has C4's exposure); steady following; any committed
 gate criteria. Evidence `data/reports/o2_corridor_c45_confirmation_2026-11-29.json`.
 
-### T-LC-STALE-HOLD-DURING-CHANGE — OPEN 2026-11-29 (longitudinal + perception; mechanism read, NOT fixed, nothing built; O2 — blocks an honest gate): in the corridor's passing lane the speed target follows the car
+### T-LC-STALE-HOLD-DURING-CHANGE — OPEN 2026-11-29 (longitudinal + perception; switch BUILT `ecd64a4` with the default at legacy, arm clean on C4 / C1 in both display modes, NOT promoted — the user's decision; O2 — blocks an honest gate): in the corridor's passing lane the speed target follows the car
 
 Was finding 8 of T-O2-CORRIDOR-TRAFFIC (2026-11-25). Named when C4's awake confirming run failed its table at 08:50 and the asleep run
 passed four minutes later on the same tree with an identical runtime config (737 keys, 0 differ).
@@ -244,8 +244,10 @@ passed four minutes later on the same tree with an identical runtime config (737
   the measured speed — was 9.67, above the last plan; the plan went on down to 7.41 with the target at 9.3–9.7; the car followed to 7.3 m/s
   at 60 s (below the lane-1 car's 8.0), was alongside that car at 75 s (return refused), then fell from 11.05 to 4.78 m/s over 78–99 s with
   throttle 0 and brake 0 on the 3 % climb. Median 9.0 m/s, SpeedCompliance 69.0, no return.
-- Pool since 11-23: the hold acts on one recording of 28 track ids — C1's nightly sample (hold on 20.3 % of frames, binding on 4.4 %, worst
-  target loss 1.31 m/s; it passed). Every other track 0.000.
+- Pool since the 2026-11-21 evening perception change (90 lane-model recordings, 30 track ids): the hold sets the target on one recording —
+  C1's nightly sample, 7.2 % of planner-owned frames by lint `stale_speed_hold_binding`, worst target loss 1.78 m/s; it passed. No other
+  track id has a held frame. (The "20.3 % of frames, 4.4 %, 1.31 m/s" filed here at 09:33 came from an earlier probe with a different frame
+  mask; the lint's definition, below, supersedes it.)
 
 **Mechanism (three links, each read from the emitter or from per-frame fields; the planner was not re-run offline).**
 1. *Perception pairs the wrong lane.* From the left lane the segmentation model returns the right lane's pair; the lane-side sign check
@@ -266,7 +268,7 @@ removed the first perception-derived speed cap outside the owner chain for exact
 (`trajectory.perception_confidence_speed_scaling: reference_aware`). The stale hold is a second one that fix did not cover — same class,
 same `target_limit` label, same lane-0 exposure.
 
-**Fix options (none built).**
+**Fix options — (c) BUILT 2026-11-29 in `ecd64a4`, default legacy, NOT promoted; (a) and (b) not built.**
 - (a) Hold the speed at hold ENTRY instead of following the car: removes the ratchet, but would keep the car at its lane-entry speed
   (≈ 9 m/s on C4) for as long as the flag stays up. Secondary hardening at most.
 - (b) The perception root — multi-lane pairing. Retraining-sized; belongs with the "drives on its own sensors" outcome.
@@ -277,11 +279,92 @@ same `target_limit` label, same lane-0 exposure.
   `target_limit`. Certify by MECHANISM in both display modes on C4 and C1 (left-lane hold share → 0, target stays at 12), not by counting
   passes. Staged: reproducer → switch with the default left at legacy → A/B → promotion only on the user's go.
 
-**Do not** read a C4 or C1 pass as evidence the defect is absent (three of four runs pass with it), re-roll the failed run, loosen the sign
+**Built 2026-11-29 (`ecd64a4`) — option (c), default unchanged.** `trajectory.speed_governor.stale_speed_hold_mode`: `always` (legacy, the
+DEFAULT in code and YAML) | `reference_aware` (the hold applies only when `trajectory.lane_reference_source` ≠ `lane_model`; the base config
+is `lane_model` on every track, so the arm turns the hold off everywhere). Helpers `stale_speed_hold_enabled` / `stale_speed_hold_limit`
+(`trajectory/inference.py` — the hold as one pure function pinned to the legacy expression); arm overlays
+`config/exp_ab_stale_speed_hold_reference_aware.yaml` (base tracks) and `config/exp_ab_stale_speed_hold_reference_aware_acc_corridor.yaml`
+(`acc_corridor.yaml` verbatim plus the key, because `--config` replaces a scenario's own overlay); `ARM_KEY_SINCE_UTC`,
+`SCORING_CRITICAL_PARAMS`; `tests/test_stale_speed_hold_mode.py` (28 tests). Suite at the commit: 6004 passed, 0 failed. No new
+`speed_owner_binding` label was added — `tools/longitudinal_delivery.py` and PhilViz's `layer_health.py` select frames by label — the hold
+is named by a lint instead. **`stale_speed_hold_binding`** (the 42nd check): the share of planner-owned frames (t > 10 s, ACC inactive, raw
+target > 3 m/s) on which the stale run is ≥ the hold threshold, the governor target sits within 0.02 m/s of the car's speed and more than
+0.3 m/s under the raw target; WARN above 5 % on lane-model frames. Until the switch is promoted the lane-change judge therefore reads WARN
+on C1 and C4 runs made on the legacy default (7.2 % and 8.1 % on the two passing samples).
+
+**A/B on the arm — 10:11–10:20, criteria M1–M4 written before the first launch, one run per cell, NOT a gate and NOT a promotion.** All
+four cells met all four on the first attempt: the mode and `lane_model` in the runtime snapshot; the cadence label read from the recording;
+the lint PASS at 0.0 % while the stale flag is still raised; the governor's target never on the car's speed after a stale run. "Hold sets
+the target" is the lint's share; "(stale run)" is the share of the same frames with the flag up for ≥ 3 frames.
+
+| Run | Judge | Overall | SpeedCompliance | Hold sets the target (stale run) | Time in left lane | Left-lane speed, median / min |
+|---|---|---|---|---|---|---|
+| ARM C4 awake 10:11 | PASS, `2 success + 1 justified abort` | 99.5 | 100.0 | 0.0 % (19.3 %) | 23.1 s | 11.93 / 8.58 m/s |
+| ARM C1 awake 10:13 | PASS, `2 success` | 99.5 | 100.0 | 0.0 % (27.6 %) | 23.7 s | 12.09 / 10.21 |
+| ARM C4 asleep 10:16 | PASS, `2 success + 1 justified abort` | 99.5 | 100.0 | 0.0 % (19.0 %) | 23.1 s | 11.95 / 8.64 |
+| ARM C1 asleep 10:18 | PASS, `2 success` | 99.5 | 100.0 | 0.0 % (27.7 %) | 24.0 s | 12.09 / 10.23 |
+| legacy C4 awake 08:50 | **FAIL** (`layers`) | 96.1 | 69.0 | 83.9 % (93.1 %), worst target loss 7.68 m/s | 72.4 s | 8.82 / 4.27 |
+| legacy C4 asleep 08:54 | PASS then; WARN with the new lint | 99.4 | 100.0 | 8.1 % (27.6 %), worst 2.25 | 27.6 s | 10.29 / 8.47 |
+| legacy C1 nightly 11-28 04:03 | PASS then; WARN with the new lint | 99.5 | — | 7.2 % (30.0 %), worst 1.78 | 25.3 s | 12.04 / 10.22 |
+
+On the arm the governor's target is 12.0 m/s on every planner-owned left-lane frame (min = mean = 12.0); C4's 8.58 / 8.64 m/s minimum is
+the abort and the wait behind the lead. Lint 0 FAIL · 0 WARN on all four, 0 collisions, TTC min 19.89–20.15 s, top speed 12.13–12.17 m/s
+against the LMPC's 14.0 m/s state bound. The abort (awake): commit 38.98 s, turn-back +1.17 s at progress 0.172, 0.363 m toward the line,
+0.084 m beyond the planned turnaround against the 0.20 m margin. The left-lane stale share is still 0.78–0.86 — the perception root (link 1)
+is untouched; the arm removes link 2, so link 3 has nothing to chase. **A stated expectation missed:** the criteria file expected the judge
+to read WARN at best on an experiment overlay; lint `scenario_config_overlay` passes when all 12 keys of the scenario's own overlay are in
+effect, so the arm runs read `VERDICT: PASS` (the lint header still marks them EXPERIMENT — not a track's sample).
+
+**No side effect on the six base tracks — 10:28–10:44, criteria B1–B5 written before the first launch, the arm on each track × display
+awake / asleep, one run per cell.** All twelve cells met all five on the first attempt (|overall − reference| ≤ 0.3 was the band).
+
+| Track | Reference | Arm awake (launch) | Arm asleep (launch) | Lint WARN ids on the arm |
+|---|---|---|---|---|
+| s_loop | 99.5 | 99.5 (10:28) | 99.5 (10:36) | `speed_hold_authority`, `map_odometer_vs_gt` |
+| highway_65 | 100.0 | 100.0 (10:29) | 100.0 (10:37) | — |
+| hairpin_15 | 99.3 | 99.3 (10:30) | 99.3 (10:38) | `throttle_band`, `map_odometer_vs_gt` |
+| sweeping_highway | 99.9 | 99.9 (10:32) | 99.9 (10:40) | — |
+| mixed_radius | 99.7 | 99.7 (10:33) | 99.7 (10:41) | `throttle_band` |
+| hill_highway | 99.6 | 99.5 (10:34) | 99.7 (10:42) | `throttle_band` |
+
+0 lint FAIL, 0 emergency stops, every printed layer ≥ 97.0 (LaneCompliance is not printed on single-lane tracks), hold lint PASS at 0.0 %.
+**What this check is not:** `perception/using_stale_data` is false on every frame of all twelve runs, so the hold had nothing to act on
+and both settings take the same branch — the batch shows the switch has no side effect there; it does NOT exercise the switch. Every WARN
+id also stands on the track's legacy references (the awake golden and the freshest pool run), with one qualification: s_loop's
+`speed_hold_authority` straddles its 0.05 m/s bar — median v − target −0.05 on the awake golden (PASS), −0.06 on the 11-27 nightly sample
+(WARN), −0.07 / −0.06 on the arm awake / asleep (WARN). With no stale frame the arm cannot be its cause (precedent
+T-LONG-ARC-SPEED-SHORTFALL).
+
+**Consumers of the stale flag** (`git grep` at `ecd64a4`; one speed owner, the rest lateral or diagnostic, none of the others changed).
+`av_stack/orchestrator.py`: 7761–7767 the speed hold (`stale_speed_hold_limit` → `effective_track_limit` → the governor at 7794) — THE
+switched consumer; 6462 perception's lookahead low-visibility gate; 7500 perception health check 3; 8041 the diagnostics dict (not
+recorded); 9350 / 12905 `using_stale_perception` into `compute_control`; 9364 the "silent e_lat dropout" annotation; 13201
+`pp_stale_hold_active`. `control/pid_controller.py`: 1250–1272 the curvature stale hold (lateral); 1612 / 1662–1664 the Pure Pursuit stale
+hold (PP mode only); 3385–3388 the curve-entry governor's stale floor scale (a lateral limiter; config read at orchestrator 855–856).
+Whether the two lateral consumers act on LMPC frames in the corridor's left lane is not verified by a run.
+
+**Exposure of a promotion — where the hold ever set the target.** (i) Lane-model era, since 2026-11-11, ACC frames included, t > 2 s:
+s_loop 1 frame in 1 of 20 runs; `hill_g1_grade_following` 4 frames in 4 of 43 runs and `hill_g2_stop_on_grade` 32 frames in 16 of 53 runs,
+every one ACC-active, newest 11-21 13:53; `i79_nb_km37_rolling` 37 frames in 6 of 18 runs, none ACC, newest 11-21 00:37; C1's nightly
+sample 121 frames (12 ACC-active). (ii) Since the 2026-11-21 evening lookahead-row change: 90 lane-model recordings, 30 track ids, 156,637
+frames — held with a loss > 0.05 m/s on 127 frames, ALL on C1's nightly sample; 28 of 30 track ids have no stale run at all. On today's
+pool a promotion therefore changes behaviour only in the corridor's passing lane. The lint masks out ACC-active frames, so the G1 / G2
+binding is invisible to it, and whether the governor target matters on ACC-owned frames is not verified.
+
+**Not tested.** More than one run per cell (the flag is deterministic in the passing lane; the legacy coast is the chance event — one
+failure in four legacy abort runs, rate not sized, the failed run not repeated). The arm on G1 / G2, the ACC H / A scenarios, the L set,
+C2 / C3 / C5 and the km 37 rolling start — a promotion's own check. A single-lane track where perception does go stale (no single-lane
+track id in the pool has a stale run of ≥ 3 frames since the 11-21 evening). The hold on ACC-owned frames. The planner re-run offline on the recorded target. Why the model pairs the right
+lane's lines. An unattended night on the arm: the 2026-11-30 04:00 sweep runs the legacy default (`total=26`; C4 can fail by the same
+chance; C1 and C4 are expected to read WARN from the new lint, so the warn count rises from 3).
+
+**Do not** read a C4 or C1 pass as evidence the defect is absent (three of four legacy runs pass with it; the arm's four passes are certified by the hold share, not by the pass), re-roll the failed run, loosen the sign
 check (it is right: the pair IS the other lane's), or read the label `target_limit` as "the limit binds". **Not established:** the failure
-rate (one in four; no runs were spent sizing it); why the model pairs the right lane's lines. **Decision for the user:** fix before the O2
-gate (recommended — a gate that a known mechanism fails by chance measures the chance), or carry it as a stated exposure. Evidence
-`data/reports/o2_corridor_c45_confirmation_2026-11-29.json`.
+rate (one in four; no runs were spent sizing it); why the model pairs the right lane's lines. **Decision for the user:** PROMOTE the
+switch — flip the default to `reference_aware` — before the O2 gate (recommended: a gate that a known mechanism fails by chance measures
+the chance), or carry the hold as a stated exposure. A promotion is its own step: the flip, the suites, the arm on G1 / G2 and an ACC / L
+spot-check in both display modes, and the CLAUDE.md bullet replaced, not appended. Evidence
+`data/reports/o2_corridor_c45_confirmation_2026-11-29.json`, `data/reports/o2_stale_hold_switch_ab_2026-11-29.json`.
 
 ### T-ACC-STANDSTILL-GAP-CREEP — OPEN 2026-11-27 (longitudinal; observation with a read mechanism, NOT fixed, nothing tuned; O2): a stop behind a stopped lead ends in 3–6 throttle pulses — one near-miss on 2026-11-29
 

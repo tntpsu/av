@@ -1,0 +1,1009 @@
+{
+ "what": "A/B of trajectory.speed_governor.stale_speed_hold_mode = reference_aware (the arm) against the legacy default 'always', on commit ecd64a4 (the switch, default legacy). Two preregistered batches, one run per cell, both display modes: the corridor passing scenarios C4 / C1 (does the mechanism go away where it bites) and the six lateral base tracks (does the arm change anything where the hold never acted). NOT a gate and NOT a promotion: the default stays 'always' until the user's go.",
+ "date": "2026-11-29",
+ "tree": "ecd64a4 (10:10:27); corridor batch 10:11-10:20, base-track batch 10:28-10:44",
+ "player_built": "2026-11-25 14:26",
+ "task": "T-LC-STALE-HOLD-DURING-CHANGE (docs/agent/tasks.md)",
+ "arm_overlays": {
+  "corridor": "config/exp_ab_stale_speed_hold_reference_aware_acc_corridor.yaml (acc_corridor.yaml verbatim + the mode key; --config replaces the scenario's own overlay)",
+  "base_tracks": "config/exp_ab_stale_speed_hold_reference_aware.yaml (the mode key only)"
+ },
+ "suite_at_ecd64a4": "tools/nightly/run_suite.sh: 6004 passed, 16 skipped, 9 xfailed, 0 failed (193 s); timing pass 4 passed, 1 xpassed; targeted 343 passed",
+ "corridor_batch": {
+  "criteria_written_before_first_launch": "A/B of trajectory.speed_governor.stale_speed_hold_mode = reference_aware (arm) at commit ecd64a4 \u2014 written 2026-11-29 10:11:05 EST BEFORE any arm run.\nCells: C4 and C1 x display awake / asleep, one run per cell (the stale flag is deterministic in the passing lane; the post-pass coast is the chance event).\nLegacy side (already recorded, not re-run): C4 awake 08:50 (FAIL, hold 83.9 %), C4 asleep 08:54 (PASS, hold 8.1 %), C1 nightly 11-28 04:03 (PASS, hold 7.2 %).\n\nMECHANISM criteria (the certification; every arm run):\n  M1 snapshot trajectory.speed_governor.stale_speed_hold_mode == reference_aware, trajectory.lane_reference_source == lane_model\n  M2 cadence label read from the recording matches the cell\n  M3 lint stale_speed_hold_binding PASS with hold_binding_share == 0.0, while stale_run_share > 0 (the flag is still raised; the hold no longer acts)\n  M4 the governor's target (diag_speed_horizon_guardrail_target_speed_after_mps) is never on vehicle/speed after a stale run on planner-owned frames\nOUTCOME (read as-is from the gate tool, not a gate of this A/B): the scenario table rows, SpeedCompliance, overall, collisions, TTC.\n  Expected: every table row ok except lint_warn = scenario_config_overlay (an exp_ overlay is an EXPERIMENT arm) -> VERDICT WARN at best.\n  A new failure of any OTHER row on an arm run is a finding against the arm and is reported, not re-rolled.\nNOT tested by this A/B: the six lateral base tracks and the ACC / L scenarios on the arm (perception is rarely stale there - the pool replay reads 0 % binding\n  on lane-model frames outside the corridor), failure-rate sizing, dense traffic.\n",
+  "verdict": "M1-M4 met in all four cells on the first attempt.",
+  "prediction_that_was_wrong": "The criteria file expected the gate tool's verdict to be 'WARN at best' because an exp_ overlay would trip lint scenario_config_overlay. That lint PASSes when every key of the scenario's own overlay is in effect (all 12 are), so the four arm runs read 0 FAIL / 0 WARN and VERDICT: PASS. The lint header still marks them EXPERIMENT (not a track sample). The mechanism criteria were unaffected.",
+  "cells": [
+   {
+    "cell": "C4_awake",
+    "recording": "recording_20261129_101119.h5",
+    "M1_mode": "reference_aware",
+    "M1_lane_ref": "lane_model",
+    "M3_lint": "PASS",
+    "M3_value": {
+     "frames": 1267,
+     "stale_run_share": 0.193,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "M4_frames_target_on_speed": 0,
+    "left_lane_frames": 493,
+    "left_lane_stale_share": 0.781,
+    "left_planner_frames": 217,
+    "left_planner_gov_target_min_mean": [
+     12.0,
+     12.0
+    ],
+    "speed_min_after_30s": 8.58,
+    "speed_median_after_30s": 12.01,
+    "coast_frames_after_30s_acc_off": 0,
+    "duration_s": 120.0,
+    "experiment": null,
+    "M2_cadence": "recording_20261129_101119.h5  awake-mixed \u2014 regular-50 ms fraction 0.47 (47\u201353 ms), median dt 50.0 ms (mean 46.7) on vehicle/timestamps; ren",
+    "gate_not_ok": [],
+    "gate_layers": "layers: Perce 97.3, Traje 99.2, Contr 100.0, Longi 100.0, Safet 100.0, Signa 100.0, Speed 100.0, LaneC 100.0",
+    "gate_note": "note:    (lane: C4: 2 success + 1 justified abort, LC 100, coll 0, TTC 19.89, lint F0 W0, car p95 0.77, lateral 99.5, min layer Traj 99.2)",
+    "gate_verdict": "VERDICT: PASS"
+   },
+   {
+    "cell": "C1_awake",
+    "recording": "recording_20261129_101343.h5",
+    "M1_mode": "reference_aware",
+    "M1_lane_ref": "lane_model",
+    "M3_lint": "PASS",
+    "M3_value": {
+     "frames": 1724,
+     "stale_run_share": 0.276,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "M4_frames_target_on_speed": 0,
+    "left_lane_frames": 512,
+    "left_lane_stale_share": 0.855,
+    "left_planner_frames": 443,
+    "left_planner_gov_target_min_mean": [
+     12.0,
+     12.0
+    ],
+    "speed_min_after_30s": 10.21,
+    "speed_median_after_30s": 12.0,
+    "coast_frames_after_30s_acc_off": 1,
+    "duration_s": 120.0,
+    "experiment": null,
+    "M2_cadence": "recording_20261129_101343.h5  awake-mixed \u2014 regular-50 ms fraction 0.58 (47\u201353 ms), median dt 50.0 ms (mean 46.4) on vehicle/timestamps; ren",
+    "gate_not_ok": [],
+    "gate_layers": "layers: Perce 97.0, Traje 99.2, Contr 100.0, Longi 100.0, Safet 100.0, Signa 100.0, Speed 100.0, LaneC 100.0",
+    "gate_note": "note:    (lane: C1: 2 success, LC 100, coll 0, TTC 20.15, lint F0 W0, car p95 0.96, lateral 99.5, min layer Traj 99.2)",
+    "gate_verdict": "VERDICT: PASS"
+   },
+   {
+    "cell": "C4_asleep",
+    "recording": "recording_20261129_101605.h5",
+    "M1_mode": "reference_aware",
+    "M1_lane_ref": "lane_model",
+    "M3_lint": "PASS",
+    "M3_value": {
+     "frames": 1242,
+     "stale_run_share": 0.19,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "M4_frames_target_on_speed": 0,
+    "left_lane_frames": 480,
+    "left_lane_stale_share": 0.781,
+    "left_planner_frames": 211,
+    "left_planner_gov_target_min_mean": [
+     12.0,
+     12.0
+    ],
+    "speed_min_after_30s": 8.64,
+    "speed_median_after_30s": 12.01,
+    "coast_frames_after_30s_acc_off": 0,
+    "duration_s": 120.0,
+    "experiment": null,
+    "M2_cadence": "recording_20261129_101605.h5  asleep \u2014 regular-50 ms fraction 0.04 (47\u201353 ms), median dt 35.6 ms (mean 47.9) on vehicle/timestamps; render 5",
+    "gate_not_ok": [],
+    "gate_layers": "layers: Perce 97.2, Traje 99.2, Contr 100.0, Longi 100.0, Safet 100.0, Signa 100.0, Speed 100.0, LaneC 100.0",
+    "gate_note": "note:    (lane: C4: 2 success + 1 justified abort, LC 100, coll 0, TTC 19.93, lint F0 W0, car p95 0.84, lateral 99.5, min layer Traj 99.2)",
+    "gate_verdict": "VERDICT: PASS"
+   },
+   {
+    "cell": "C1_asleep",
+    "recording": "recording_20261129_101827.h5",
+    "M1_mode": "reference_aware",
+    "M1_lane_ref": "lane_model",
+    "M3_lint": "PASS",
+    "M3_value": {
+     "frames": 1685,
+     "stale_run_share": 0.277,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "M4_frames_target_on_speed": 0,
+    "left_lane_frames": 500,
+    "left_lane_stale_share": 0.858,
+    "left_planner_frames": 434,
+    "left_planner_gov_target_min_mean": [
+     12.0,
+     12.0
+    ],
+    "speed_min_after_30s": 10.23,
+    "speed_median_after_30s": 12.0,
+    "coast_frames_after_30s_acc_off": 2,
+    "duration_s": 120.0,
+    "experiment": null,
+    "M2_cadence": "recording_20261129_101827.h5  asleep \u2014 regular-50 ms fraction 0.07 (47\u201353 ms), median dt 35.8 ms (mean 47.7) on vehicle/timestamps; render 5",
+    "gate_not_ok": [],
+    "gate_layers": "layers: Perce 97.0, Traje 99.4, Contr 100.0, Longi 100.0, Safet 100.0, Signa 100.0, Speed 100.0, LaneC 100.0",
+    "gate_note": "note:    (lane: C1: 2 success, LC 100, coll 0, TTC 20.14, lint F0 W0, car p95 0.88, lateral 99.5, min layer Traj 99.4)",
+    "gate_verdict": "VERDICT: PASS"
+   }
+  ],
+  "legacy_side_by_side": [
+   {
+    "run": "C4 awake 08:50 (recording_20261129_085012.h5)",
+    "gate": "FAIL (layers)",
+    "overall": 96.1,
+    "speed_compliance": 69.0,
+    "perception": 86.5,
+    "hold_binding_share": 0.839,
+    "stale_run_share": 0.931,
+    "worst_target_loss_mps": 7.68,
+    "left_lane_time_s": 72.4,
+    "left_lane_speed_median_min_mps": [
+     8.82,
+     4.27
+    ],
+    "v_max_mps": 12.76
+   },
+   {
+    "run": "C4 asleep 08:54 (recording_20261129_085427.h5)",
+    "gate": "PASS then; WARN with the new lint",
+    "overall": 99.4,
+    "speed_compliance": 100.0,
+    "perception": 96.7,
+    "hold_binding_share": 0.081,
+    "stale_run_share": 0.276,
+    "worst_target_loss_mps": 2.25,
+    "left_lane_time_s": 27.6,
+    "left_lane_speed_median_min_mps": [
+     10.29,
+     8.47
+    ],
+    "v_max_mps": 12.4
+   },
+   {
+    "run": "C1 nightly 2026-11-28 04:03 (recording_20261128_040331.h5)",
+    "gate": "PASS then; WARN with the new lint",
+    "overall": 99.5,
+    "hold_binding_share": 0.072,
+    "stale_run_share": 0.3,
+    "worst_target_loss_mps": 1.78,
+    "left_lane_time_s": 25.3,
+    "left_lane_speed_median_min_mps": [
+     12.04,
+     10.22
+    ],
+    "v_max_mps": 12.31
+   }
+  ],
+  "arm_extra": {
+   "left_lane_time_s": {
+    "C4_awake": 23.1,
+    "C1_awake": 23.7,
+    "C4_asleep": 23.1,
+    "C1_asleep": 24.0
+   },
+   "left_lane_speed_median_min_mps": {
+    "C4_awake": [
+     11.93,
+     8.58
+    ],
+    "C1_awake": [
+     12.09,
+     10.21
+    ],
+    "C4_asleep": [
+     11.95,
+     8.64
+    ],
+    "C1_asleep": [
+     12.09,
+     10.23
+    ]
+   },
+   "v_max_mps": {
+    "C4_awake": 12.17,
+    "C1_awake": 12.13,
+    "C4_asleep": 12.17,
+    "C1_asleep": 12.13
+   },
+   "safety_max_speed_mps": 14.0,
+   "ttc_min_s": {
+    "C4_awake": 19.89,
+    "C1_awake": 20.15,
+    "C4_asleep": 19.93,
+    "C1_asleep": 20.14
+   },
+   "solver": "every solve 'solved' except 1 solved_inaccurate (C4 asleep) and 1 maximum_iterations_reached + 1 solved_inaccurate (C1 asleep); LMPC on every active frame",
+   "note": "The speed minimum 8.58 / 8.64 m/s on C4 is the abort and the wait behind the lead, not the hold: the governor target is 12.0 on every left-lane planner-owned frame."
+  }
+ },
+ "base_track_batch": {
+  "criteria_written_before_first_launch": "T-LC-STALE-HOLD-DURING-CHANGE \u2014 arm on the six base tracks (written 2026-11-29 10:28:02 EST, BEFORE the first launch)\nTree: ecd64a4 (default stale_speed_hold_mode: always). Arm: --config config/exp_ab_stale_speed_hold_reference_aware.yaml. Player built 2026-11-25 14:26, not rebuilt.\nWhy: the corridor A/B (10:11-10:20) cleared the mechanism on C4 / C1. A promotion would flip the default on EVERY track. Pool tabulation since\n2026-11-21 20:00 (90 lane-model recordings, 30 track ids, 156,637 frames after t > 2 s): the hold was active on 127 frames, all on C1's nightly\nsample; 28 of 30 track ids have zero stale-run frames. Expectation: on the base tracks the two modes run the same code path, so the arm reads as\nthe baseline. This batch checks that expectation; it is not a promotion and nothing is promoted without the user's go.\nCells: s_loop, highway_65, hairpin_15, sweeping_highway, mixed_radius, hill_highway x {display awake, display asleep}, 60 s, ONE run per cell\n(deterministic tracks; nightly delta 0.0 on all six for the last 8 nights). Launch as the nightly does plus --config / --recording_dir /\n--camera-stride 22 (storage only).\nCriteria (each cell):\n  B1  snapshot trajectory.speed_governor.stale_speed_hold_mode == reference_aware and lane_reference_source == lane_model\n  B2  cadence label read from the recording matches the cell (re-run on a mismatch, at most 3 attempts; a mismatch is not a verdict)\n  B3  lint: 0 FAIL; stale_speed_hold_binding PASS with hold_binding_share 0.0, or SKIP\n  B4  every layer >= 95 (the eight layers; a layer the analyzer does not print is reported as absent), 0 emergency stops\n  B5  |overall - reference| <= 0.3, reference = BASELINE_SCORES (s_loop 99.5, highway_65 100.0, hairpin_15 99.3, sweeping_highway 99.9,\n      mixed_radius 99.7, hill_highway 99.6): the awake goldens, and the nightly's standing asleep scores, which read the same numbers at\n      delta 0.0 on 2026-11-29. 0.3 = six times the largest arm-vs-legacy difference of the 11-23 promotion (0.051).\nA miss on B3-B5 stands as a finding against the arm: reported, not re-rolled.\nReported, not judged: the lint WARN ids per cell (s_loop carries a standing map_odometer_vs_gt WARN; an exp_ overlay may raise scenario_config_overlay).\nNOT tested by this batch: the ACC H / A / G scenarios and the L set on the arm (0 held frames on any of them in the pool since 11-21 evening);\nmore than one run per cell; dense traffic; any track where perception is stale for a reason the pool has not seen.\n",
+  "verdict": "B1-B5 met in all twelve cells on the first attempt: overall equals the reference on ten cells and is -0.1 (hill_highway awake, 99.5 vs 99.6) and +0.1 (hill_highway asleep, 99.7 vs 99.6) on two, inside the 0.3 band; 0 lint FAIL; 0 emergency stops; every printed layer >= 97.0 (LaneCompliance is not printed on single-lane tracks).",
+  "what_this_check_is_and_is_not": "perception/using_stale_data is false on every frame of all twelve runs (0 stale frames of 15,309), so the hold has nothing to act on and the legacy and arm settings take the same branch. The check shows the switch has no side effect on the six base tracks; it does NOT exercise the switch there.",
+  "lint_warn_ids_vs_legacy": "Every WARN id on an arm cell is also on that track's legacy reference: throttle_band (hairpin_15, mixed_radius, hill_highway) and map_odometer_vs_gt (s_loop, hairpin_15) on the awake golden and the freshest pool run alike. s_loop speed_hold_authority straddles its 0.05 m/s bar on legacy runs: median v - target -0.05 (awake golden, PASS), -0.06 (nightly 11-27, asleep, WARN); arm -0.07 (awake, WARN), -0.06 (asleep, WARN). With no stale frame the arm cannot be its cause.",
+  "cells": [
+   {
+    "cell": "s_loop_awake",
+    "track": "s_loop",
+    "mode": "awake",
+    "attempt": 1,
+    "recording": "recording_20261129_102816.h5",
+    "B2_cadence": "awake-mixed",
+    "B2": "MATCH",
+    "B1_mode": "reference_aware",
+    "B1_lane_ref": "lane_model",
+    "track_id": "s_loop",
+    "B3_hold_lint": "PASS",
+    "B3_hold_value": {
+     "frames": 1039,
+     "stale_run_share": 0.0,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "lint_fail": 0,
+    "lint_warn": 2,
+    "lint_warn_ids": [
+     "speed_hold_authority",
+     "map_odometer_vs_gt"
+    ],
+    "lint_fail_ids": [],
+    "overall": 99.5,
+    "weighted_total": 99.49,
+    "layers": {
+     "Safety": 100.0,
+     "Trajectory": 98.0,
+     "Control": 100.0,
+     "Perception": 100.0,
+     "LongitudinalComfort": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 99.6,
+     "LaneCompliance": null
+    },
+    "emergency_stops": 0,
+    "B1": true,
+    "B3": true,
+    "B4": true,
+    "B4_absent_layers": [
+     "LaneCompliance"
+    ],
+    "B5_delta": 0.0,
+    "B5_delta_weighted": -0.01,
+    "B5": true
+   },
+   {
+    "cell": "highway_65_awake",
+    "track": "highway_65",
+    "mode": "awake",
+    "attempt": 1,
+    "recording": "recording_20261129_102935.h5",
+    "B2_cadence": "awake-mixed",
+    "B2": "MATCH",
+    "B1_mode": "reference_aware",
+    "B1_lane_ref": "lane_model",
+    "track_id": "highway_65",
+    "B3_hold_lint": "PASS",
+    "B3_hold_value": {
+     "frames": 1073,
+     "stale_run_share": 0.0,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "lint_fail": 0,
+    "lint_warn": 0,
+    "lint_warn_ids": [],
+    "lint_fail_ids": [],
+    "overall": 100.0,
+    "weighted_total": 99.96,
+    "layers": {
+     "Safety": 100.0,
+     "Trajectory": 99.8,
+     "Control": 100.0,
+     "Perception": 100.0,
+     "LongitudinalComfort": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": null
+    },
+    "emergency_stops": 0,
+    "B1": true,
+    "B3": true,
+    "B4": true,
+    "B4_absent_layers": [
+     "LaneCompliance"
+    ],
+    "B5_delta": 0.0,
+    "B5_delta_weighted": -0.04,
+    "B5": true
+   },
+   {
+    "cell": "hairpin_15_awake",
+    "track": "hairpin_15",
+    "mode": "awake",
+    "attempt": 1,
+    "recording": "recording_20261129_103056.h5",
+    "B2_cadence": "awake-mixed",
+    "B2": "MATCH",
+    "B1_mode": "reference_aware",
+    "B1_lane_ref": "lane_model",
+    "track_id": "hairpin_15",
+    "B3_hold_lint": "PASS",
+    "B3_hold_value": {
+     "frames": 1081,
+     "stale_run_share": 0.0,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "lint_fail": 0,
+    "lint_warn": 2,
+    "lint_warn_ids": [
+     "throttle_band",
+     "map_odometer_vs_gt"
+    ],
+    "lint_fail_ids": [],
+    "overall": 99.3,
+    "weighted_total": 99.3,
+    "layers": {
+     "Safety": 100.0,
+     "Trajectory": 97.0,
+     "Control": 100.0,
+     "Perception": 100.0,
+     "LongitudinalComfort": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": null
+    },
+    "emergency_stops": 0,
+    "B1": true,
+    "B3": true,
+    "B4": true,
+    "B4_absent_layers": [
+     "LaneCompliance"
+    ],
+    "B5_delta": 0.0,
+    "B5_delta_weighted": 0.0,
+    "B5": true
+   },
+   {
+    "cell": "sweeping_highway_awake",
+    "track": "sweeping_highway",
+    "mode": "awake",
+    "attempt": 1,
+    "recording": "recording_20261129_103217.h5",
+    "B2_cadence": "awake-mixed",
+    "B2": "MATCH",
+    "B1_mode": "reference_aware",
+    "B1_lane_ref": "lane_model",
+    "track_id": "sweeping_highway",
+    "B3_hold_lint": "PASS",
+    "B3_hold_value": {
+     "frames": 1080,
+     "stale_run_share": 0.0,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "lint_fail": 0,
+    "lint_warn": 0,
+    "lint_warn_ids": [],
+    "lint_fail_ids": [],
+    "overall": 99.9,
+    "weighted_total": 99.9,
+    "layers": {
+     "Safety": 100.0,
+     "Trajectory": 99.6,
+     "Control": 100.0,
+     "Perception": 100.0,
+     "LongitudinalComfort": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": null
+    },
+    "emergency_stops": 0,
+    "B1": true,
+    "B3": true,
+    "B4": true,
+    "B4_absent_layers": [
+     "LaneCompliance"
+    ],
+    "B5_delta": 0.0,
+    "B5_delta_weighted": 0.0,
+    "B5": true
+   },
+   {
+    "cell": "mixed_radius_awake",
+    "track": "mixed_radius",
+    "mode": "awake",
+    "attempt": 1,
+    "recording": "recording_20261129_103338.h5",
+    "B2_cadence": "awake-mixed",
+    "B2": "MATCH",
+    "B1_mode": "reference_aware",
+    "B1_lane_ref": "lane_model",
+    "track_id": "mixed_radius",
+    "B3_hold_lint": "PASS",
+    "B3_hold_value": {
+     "frames": 1079,
+     "stale_run_share": 0.0,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "lint_fail": 0,
+    "lint_warn": 1,
+    "lint_warn_ids": [
+     "throttle_band"
+    ],
+    "lint_fail_ids": [],
+    "overall": 99.7,
+    "weighted_total": 99.66,
+    "layers": {
+     "Safety": 100.0,
+     "Trajectory": 98.6,
+     "Control": 100.0,
+     "Perception": 100.0,
+     "LongitudinalComfort": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": null
+    },
+    "emergency_stops": 0,
+    "B1": true,
+    "B3": true,
+    "B4": true,
+    "B4_absent_layers": [
+     "LaneCompliance"
+    ],
+    "B5_delta": 0.0,
+    "B5_delta_weighted": -0.04,
+    "B5": true
+   },
+   {
+    "cell": "hill_highway_awake",
+    "track": "hill_highway",
+    "mode": "awake",
+    "attempt": 1,
+    "recording": "recording_20261129_103459.h5",
+    "B2_cadence": "awake-mixed",
+    "B2": "MATCH",
+    "B1_mode": "reference_aware",
+    "B1_lane_ref": "lane_model",
+    "track_id": "hill_highway",
+    "B3_hold_lint": "PASS",
+    "B3_hold_value": {
+     "frames": 1071,
+     "stale_run_share": 0.0,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "lint_fail": 0,
+    "lint_warn": 1,
+    "lint_warn_ids": [
+     "throttle_band"
+    ],
+    "lint_fail_ids": [],
+    "overall": 99.5,
+    "weighted_total": 99.54,
+    "layers": {
+     "Safety": 100.0,
+     "Trajectory": 98.0,
+     "Control": 100.0,
+     "Perception": 100.0,
+     "LongitudinalComfort": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": null
+    },
+    "emergency_stops": 0,
+    "B1": true,
+    "B3": true,
+    "B4": true,
+    "B4_absent_layers": [
+     "LaneCompliance"
+    ],
+    "B5_delta": -0.1,
+    "B5_delta_weighted": -0.06,
+    "B5": true
+   },
+   {
+    "cell": "s_loop_asleep",
+    "track": "s_loop",
+    "mode": "asleep",
+    "attempt": 1,
+    "recording": "recording_20261129_103618.h5",
+    "B2_cadence": "asleep",
+    "B2": "MATCH",
+    "B1_mode": "reference_aware",
+    "B1_lane_ref": "lane_model",
+    "track_id": "s_loop",
+    "B3_hold_lint": "PASS",
+    "B3_hold_value": {
+     "frames": 1021,
+     "stale_run_share": 0.0,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "lint_fail": 0,
+    "lint_warn": 2,
+    "lint_warn_ids": [
+     "speed_hold_authority",
+     "map_odometer_vs_gt"
+    ],
+    "lint_fail_ids": [],
+    "overall": 99.5,
+    "weighted_total": 99.48,
+    "layers": {
+     "Safety": 100.0,
+     "Trajectory": 97.8,
+     "Control": 100.0,
+     "Perception": 100.0,
+     "LongitudinalComfort": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 99.8,
+     "LaneCompliance": null
+    },
+    "emergency_stops": 0,
+    "B1": true,
+    "B3": true,
+    "B4": true,
+    "B4_absent_layers": [
+     "LaneCompliance"
+    ],
+    "B5_delta": 0.0,
+    "B5_delta_weighted": -0.02,
+    "B5": true
+   },
+   {
+    "cell": "highway_65_asleep",
+    "track": "highway_65",
+    "mode": "asleep",
+    "attempt": 1,
+    "recording": "recording_20261129_103735.h5",
+    "B2_cadence": "asleep",
+    "B2": "MATCH",
+    "B1_mode": "reference_aware",
+    "B1_lane_ref": "lane_model",
+    "track_id": "highway_65",
+    "B3_hold_lint": "PASS",
+    "B3_hold_value": {
+     "frames": 1062,
+     "stale_run_share": 0.0,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "lint_fail": 0,
+    "lint_warn": 0,
+    "lint_warn_ids": [],
+    "lint_fail_ids": [],
+    "overall": 100.0,
+    "weighted_total": 99.97,
+    "layers": {
+     "Safety": 100.0,
+     "Trajectory": 99.9,
+     "Control": 100.0,
+     "Perception": 100.0,
+     "LongitudinalComfort": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": null
+    },
+    "emergency_stops": 0,
+    "B1": true,
+    "B3": true,
+    "B4": true,
+    "B4_absent_layers": [
+     "LaneCompliance"
+    ],
+    "B5_delta": 0.0,
+    "B5_delta_weighted": -0.03,
+    "B5": true
+   },
+   {
+    "cell": "hairpin_15_asleep",
+    "track": "hairpin_15",
+    "mode": "asleep",
+    "attempt": 1,
+    "recording": "recording_20261129_103853.h5",
+    "B2_cadence": "asleep",
+    "B2": "MATCH",
+    "B1_mode": "reference_aware",
+    "B1_lane_ref": "lane_model",
+    "track_id": "hairpin_15",
+    "B3_hold_lint": "PASS",
+    "B3_hold_value": {
+     "frames": 1049,
+     "stale_run_share": 0.0,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "lint_fail": 0,
+    "lint_warn": 2,
+    "lint_warn_ids": [
+     "throttle_band",
+     "map_odometer_vs_gt"
+    ],
+    "lint_fail_ids": [],
+    "overall": 99.3,
+    "weighted_total": 99.3,
+    "layers": {
+     "Safety": 100.0,
+     "Trajectory": 97.0,
+     "Control": 100.0,
+     "Perception": 100.0,
+     "LongitudinalComfort": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": null
+    },
+    "emergency_stops": 0,
+    "B1": true,
+    "B3": true,
+    "B4": true,
+    "B4_absent_layers": [
+     "LaneCompliance"
+    ],
+    "B5_delta": 0.0,
+    "B5_delta_weighted": 0.0,
+    "B5": true
+   },
+   {
+    "cell": "sweeping_highway_asleep",
+    "track": "sweeping_highway",
+    "mode": "asleep",
+    "attempt": 1,
+    "recording": "recording_20261129_104011.h5",
+    "B2_cadence": "asleep",
+    "B2": "MATCH",
+    "B1_mode": "reference_aware",
+    "B1_lane_ref": "lane_model",
+    "track_id": "sweeping_highway",
+    "B3_hold_lint": "PASS",
+    "B3_hold_value": {
+     "frames": 1057,
+     "stale_run_share": 0.0,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "lint_fail": 0,
+    "lint_warn": 0,
+    "lint_warn_ids": [],
+    "lint_fail_ids": [],
+    "overall": 99.9,
+    "weighted_total": 99.94,
+    "layers": {
+     "Safety": 100.0,
+     "Trajectory": 99.7,
+     "Control": 100.0,
+     "Perception": 100.0,
+     "LongitudinalComfort": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": null
+    },
+    "emergency_stops": 0,
+    "B1": true,
+    "B3": true,
+    "B4": true,
+    "B4_absent_layers": [
+     "LaneCompliance"
+    ],
+    "B5_delta": 0.0,
+    "B5_delta_weighted": 0.04,
+    "B5": true
+   },
+   {
+    "cell": "mixed_radius_asleep",
+    "track": "mixed_radius",
+    "mode": "asleep",
+    "attempt": 1,
+    "recording": "recording_20261129_104130.h5",
+    "B2_cadence": "asleep",
+    "B2": "MATCH",
+    "B1_mode": "reference_aware",
+    "B1_lane_ref": "lane_model",
+    "track_id": "mixed_radius",
+    "B3_hold_lint": "PASS",
+    "B3_hold_value": {
+     "frames": 1053,
+     "stale_run_share": 0.0,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "lint_fail": 0,
+    "lint_warn": 1,
+    "lint_warn_ids": [
+     "throttle_band"
+    ],
+    "lint_fail_ids": [],
+    "overall": 99.7,
+    "weighted_total": 99.68,
+    "layers": {
+     "Safety": 100.0,
+     "Trajectory": 98.7,
+     "Control": 100.0,
+     "Perception": 100.0,
+     "LongitudinalComfort": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": null
+    },
+    "emergency_stops": 0,
+    "B1": true,
+    "B3": true,
+    "B4": true,
+    "B4_absent_layers": [
+     "LaneCompliance"
+    ],
+    "B5_delta": 0.0,
+    "B5_delta_weighted": -0.02,
+    "B5": true
+   },
+   {
+    "cell": "hill_highway_asleep",
+    "track": "hill_highway",
+    "mode": "asleep",
+    "attempt": 1,
+    "recording": "recording_20261129_104249.h5",
+    "B2_cadence": "asleep",
+    "B2": "MATCH",
+    "B1_mode": "reference_aware",
+    "B1_lane_ref": "lane_model",
+    "track_id": "hill_highway",
+    "B3_hold_lint": "PASS",
+    "B3_hold_value": {
+     "frames": 1052,
+     "stale_run_share": 0.0,
+     "hold_binding_share": 0.0,
+     "hold_binding_on_lane_model_share": 0.0,
+     "worst_target_loss_mps": 0.0,
+     "stale_speed_hold_mode": "reference_aware"
+    },
+    "lint_fail": 0,
+    "lint_warn": 1,
+    "lint_warn_ids": [
+     "throttle_band"
+    ],
+    "lint_fail_ids": [],
+    "overall": 99.7,
+    "weighted_total": 99.68,
+    "layers": {
+     "Safety": 100.0,
+     "Trajectory": 98.6,
+     "Control": 100.0,
+     "Perception": 100.0,
+     "LongitudinalComfort": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": null
+    },
+    "emergency_stops": 0,
+    "B1": true,
+    "B3": true,
+    "B4": true,
+    "B4_absent_layers": [
+     "LaneCompliance"
+    ],
+    "B5_delta": 0.1,
+    "B5_delta_weighted": 0.08,
+    "B5": true
+   }
+  ],
+  "legacy_references": {
+   "s_loop": {
+    "golden": {
+     "rec": "recording_20261123_095337.h5",
+     "cadence": "awake-mixed",
+     "overall": 99.5,
+     "weighted": 99.46,
+     "header": "0 FAIL \u00b7 1 WARN \u00b7 32 PASS \u00b7 9 SKIP   (in",
+     "warn": [
+      "map_odometer_vs_gt"
+     ],
+     "hold": "[PASS] stale_speed_hold_binding: the hold sets the target on 0.0 % of 1048 planner-owned lane-model frames"
+    },
+    "freshest_pool": {
+     "rec": "recording_20261127_030129.h5",
+     "cadence": "asleep",
+     "overall": 99.5,
+     "weighted": 99.5,
+     "header": "0 FAIL \u00b7 2 WARN \u00b7 32 PASS \u00b7 8 SKIP   (in",
+     "warn": [
+      "speed_hold_authority",
+      "map_odometer_vs_gt"
+     ],
+     "hold": "[PASS] stale_speed_hold_binding: the hold sets the target on 0.0 % of 912 planner-owned lane-model frames"
+    }
+   },
+   "highway_65": {
+    "golden": {
+     "rec": "recording_20261123_095445.h5",
+     "cadence": "awake-mixed",
+     "overall": 100.0,
+     "weighted": 99.95,
+     "header": "0 FAIL \u00b7 0 WARN \u00b7 28 PASS \u00b7 14 SKIP   (i",
+     "warn": [],
+     "hold": "[PASS] stale_speed_hold_binding: the hold sets the target on 0.0 % of 1061 planner-owned lane-model frames"
+    },
+    "freshest_pool": {
+     "rec": "recording_20261128_030210.h5",
+     "cadence": "asleep",
+     "overall": 100.0,
+     "weighted": 99.97,
+     "header": "0 FAIL \u00b7 0 WARN \u00b7 29 PASS \u00b7 13 SKIP   (i",
+     "warn": [],
+     "hold": "[PASS] stale_speed_hold_binding: the hold sets the target on 0.0 % of 957 planner-owned lane-model frames"
+    }
+   },
+   "hairpin_15": {
+    "golden": {
+     "rec": "recording_20261123_095555.h5",
+     "cadence": "awake-mixed",
+     "overall": 99.3,
+     "weighted": 99.3,
+     "header": "0 FAIL \u00b7 2 WARN \u00b7 31 PASS \u00b7 9 SKIP   (in",
+     "warn": [
+      "throttle_band",
+      "map_odometer_vs_gt"
+     ],
+     "hold": "[PASS] stale_speed_hold_binding: the hold sets the target on 0.0 % of 1064 planner-owned lane-model frames"
+    },
+    "freshest_pool": {
+     "rec": "recording_20261129_030334.h5",
+     "cadence": "asleep",
+     "overall": 99.3,
+     "weighted": 99.3,
+     "header": "0 FAIL \u00b7 2 WARN \u00b7 32 PASS \u00b7 8 SKIP   (in",
+     "warn": [
+      "throttle_band",
+      "map_odometer_vs_gt"
+     ],
+     "hold": "[PASS] stale_speed_hold_binding: the hold sets the target on 0.0 % of 982 planner-owned lane-model frames"
+    }
+   },
+   "sweeping_highway": {
+    "golden": {
+     "rec": "recording_20261123_095705.h5",
+     "cadence": "awake-mixed",
+     "overall": 99.9,
+     "weighted": 99.93,
+     "header": "0 FAIL \u00b7 0 WARN \u00b7 32 PASS \u00b7 10 SKIP   (i",
+     "warn": [],
+     "hold": "[PASS] stale_speed_hold_binding: the hold sets the target on 0.0 % of 1074 planner-owned lane-model frames"
+    },
+    "freshest_pool": {
+     "rec": "recording_20261122_173257.h5",
+     "cadence": "awake-mixed",
+     "overall": 99.9,
+     "weighted": 99.94,
+     "header": "0 FAIL \u00b7 0 WARN \u00b7 31 PASS \u00b7 11 SKIP   (i",
+     "warn": [],
+     "hold": "[PASS] stale_speed_hold_binding: the hold sets the target on 0.0 % of 1068 planner-owned lane-model frames"
+    }
+   },
+   "mixed_radius": {
+    "golden": {
+     "rec": "recording_20261123_095815.h5",
+     "cadence": "awake-mixed",
+     "overall": 99.7,
+     "weighted": 99.67,
+     "header": "0 FAIL \u00b7 1 WARN \u00b7 33 PASS \u00b7 8 SKIP   (in",
+     "warn": [
+      "throttle_band"
+     ],
+     "hold": "[PASS] stale_speed_hold_binding: the hold sets the target on 0.0 % of 1077 planner-owned lane-model frames"
+    },
+    "freshest_pool": {
+     "rec": "recording_20261122_173408.h5",
+     "cadence": "awake-mixed",
+     "overall": 99.6,
+     "weighted": 99.65,
+     "header": "0 FAIL \u00b7 1 WARN \u00b7 32 PASS \u00b7 9 SKIP   (in",
+     "warn": [
+      "throttle_band"
+     ],
+     "hold": "[PASS] stale_speed_hold_binding: the hold sets the target on 0.0 % of 1081 planner-owned lane-model frames"
+    }
+   },
+   "hill_highway": {
+    "golden": {
+     "rec": "recording_20261123_095925.h5",
+     "cadence": "awake-mixed",
+     "overall": 99.6,
+     "weighted": 99.59,
+     "header": "0 FAIL \u00b7 1 WARN \u00b7 34 PASS \u00b7 7 SKIP   (in",
+     "warn": [
+      "throttle_band"
+     ],
+     "hold": "[PASS] stale_speed_hold_binding: the hold sets the target on 0.0 % of 1082 planner-owned lane-model frames"
+    },
+    "freshest_pool": {
+     "rec": "recording_20261122_173518.h5",
+     "cadence": "awake-mixed",
+     "overall": 99.6,
+     "weighted": 99.61,
+     "header": "0 FAIL \u00b7 1 WARN \u00b7 33 PASS \u00b7 8 SKIP   (in",
+     "warn": [
+      "throttle_band"
+     ],
+     "hold": "[PASS] stale_speed_hold_binding: the hold sets the target on 0.0 % of 1072 planner-owned lane-model frames"
+    }
+   }
+  }
+ },
+ "pool_exposure": {
+  "since_lane_model_2026-11-11_acc_frames_included_t_gt_2s": {
+   "s_loop": "1 frame in 1 of 20 runs (missing_lane_positions, t 59.1 s, loss 0.82 m/s, run of 11-17 22:56)",
+   "hill_g1_grade_following": "4 frames in 4 of 43 runs, all ACC-active (left_lane_low_visibility, t 18.9-24.1 s, worst 6.85 m/s; newest 11-20 21:39)",
+   "hill_g2_stop_on_grade": "32 frames in 16 of 53 runs, all ACC-active, 2 at v < 1 m/s (left_lane_low_visibility, t 17.5-20.2 s, worst 14.03 m/s; newest 11-21 13:53)",
+   "i79_nb_km37_rolling": "37 frames in 6 of 18 runs, none ACC (right_lane_low_visibility 34 / left 3, t 13.8-15.7 s, worst 0.73 m/s; newest 11-21 00:37)",
+   "i79_nb_km37_c1_pass_and_return (nightly 11-28 04:03)": "121 frames (12 ACC-active), lane_side_sign_violation, 40.2-46.6 s, worst 1.78 m/s"
+  },
+  "since_2026-11-21_20:00_lookahead_row_change": "90 lane-model recordings, 30 track ids, 156,637 frames after t > 2 s; hold active (stale run >= 3 and |governor target - v| <= 0.02) with loss > 0.05 m/s on 127 frames and > 0.3 m/s on 121 - ALL on C1's nightly sample; highway_3lane_l3b has 10 stale-run frames across 3 runs with 0 held; 28 of 30 track ids have no stale run at all.",
+  "definitions": "lint stale_speed_hold_binding = share of planner-owned frames (t > 10 s, ACC off, raw target > 3 m/s) where the stale run is >= the hold threshold, the governor target sits within 0.02 m/s of the car's speed and more than 0.3 m/s under the raw target. It reads C1's nightly sample at 7.2 %, worst loss 1.78 m/s; the 20.3 % / 4.4 % / 1.31 m/s quoted for the same run on 2026-11-29 09:33 came from an earlier probe with a different mask and is superseded.",
+  "lint_blind_spot": "The lint masks out ACC-active frames, so the pre-11-21 binding on G1 / G2 (all ACC-active) is invisible to it. Whether the governor target matters on ACC-owned frames is not verified."
+ },
+ "consumers_of_the_stale_flag": [
+  "av_stack/orchestrator.py:7761-7767 - the stale-perception speed hold (stale_speed_hold_limit) -> effective_track_limit -> speed_governor.compute_target_speed at 7794: THE switched consumer, the only speed owner",
+  "av_stack/orchestrator.py:6462 - perception's lookahead low-visibility gate (perception side)",
+  "av_stack/orchestrator.py:7500 - perception health check 3 (treats the low-visibility fallback as managed)",
+  "av_stack/orchestrator.py:8041 - diagnostics dict 'stale_speed_hold_active' (not recorded in HDF5)",
+  "av_stack/orchestrator.py:9350 / 12905 - using_stale_perception passed into compute_control",
+  "av_stack/orchestrator.py:9364 - 'silent e_lat dropout' diagnostic annotation",
+  "av_stack/orchestrator.py:13201 - pp_stale_hold_active diagnostic",
+  "control/pid_controller.py:1250-1272 - curvature stale hold (lateral)",
+  "control/pid_controller.py:1612 / 1662-1664 - Pure Pursuit stale hold (PP mode only)",
+  "control/pid_controller.py:3385-3388 - curve-entry governor stale floor scale (lateral limiter; config read at orchestrator.py:855-856)",
+  "None of the others is a speed owner; none was changed. Whether the two pid_controller lateral consumers act on LMPC frames in the corridor's left lane is not verified by a run."
+ ],
+ "not_tested": [
+  "More than one run per cell (the stale flag is deterministic in the passing lane; the legacy post-pass coast is the chance event - 1 failure in 4 legacy abort runs, rate not sized, failed run not repeated).",
+  "The arm on the ACC H / A / G scenarios, the L set, and the corridor's C2 / C3 / C5 and km37 rolling start - the pool shows no stale run on any of them since the 11-21 evening perception change; G1 / G2 showed the hold on ACC-active frames before it.",
+  "Whether the governor's target matters on ACC-owned frames (e.g. as the IDM's desired speed).",
+  "The speed planner re-run offline on the recorded target (link 3 is read from per-frame fields).",
+  "Why the segmentation model pairs the right lane's lines from the left lane (the left-lane stale share is still 0.78-0.86 on the arm: the perception root is untouched).",
+  "The controller-side lateral consumers of the stale flag on LMPC frames in the left lane.",
+  "The switch on a single-lane track where perception goes stale: the base-track batch had no stale frame, so it is a no-side-effect check only (pool before the 11-21 evening perception change: s_loop 1 held frame in 1 of 20 runs).",
+  "Steady following on the corridor, dense traffic, a change on a corner, an unattended night on the arm (tonight's sweep runs the legacy default)."
+ ],
+ "decision_for_the_user": "Promote (flip the default to reference_aware) before the O2 gate - recommended - or carry the hold as a stated exposure. A promotion would be its own step: flip + suites + the arm on G1 / G2 and an ACC / L spot-check in both display modes, CLAUDE.md bullet replaced not appended."
+}
