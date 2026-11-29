@@ -14,7 +14,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from bridge.client import UnityBridgeClient
 from perception.inference import LaneDetectionInference
 from perception.lookahead_row import camera_pitch_up_rad, lookahead_row_px
-from trajectory.inference import TrajectoryPlanningInference, confidence_speed_scaling_enabled
+from trajectory.inference import (
+    TrajectoryPlanningInference, confidence_speed_scaling_enabled, stale_speed_hold_enabled, stale_speed_hold_limit,
+)
 from trajectory.speed_planner import SpeedPlanner, SpeedPlannerConfig
 from trajectory.utils import (
     compute_curve_phase_scheduler, compute_reference_lookahead,
@@ -1217,6 +1219,7 @@ class AVStack:
         self.stale_speed_hold_threshold = int(
             trajectory_cfg.get('speed_governor', {}).get('stale_speed_hold_frames', 3)
         )
+        self.stale_speed_hold_enabled = stale_speed_hold_enabled(trajectory_cfg)
 
         # ACC sensor + controller (Step 5 — Phase A+B)
         acc_cfg = config.get('acc', {})
@@ -7759,12 +7762,10 @@ class AVStack:
             self.consecutive_stale_frames += 1
         else:
             self.consecutive_stale_frames = 0
-        stale_speed_hold_active = (
-            self.consecutive_stale_frames >= self.stale_speed_hold_threshold
+        effective_track_limit, stale_speed_hold_active = stale_speed_hold_limit(
+            self.original_target_speed, current_speed, self.consecutive_stale_frames, self.stale_speed_hold_threshold,
+            enabled=getattr(self, 'stale_speed_hold_enabled', True),
         )
-        effective_track_limit = float(self.original_target_speed)
-        if stale_speed_hold_active and current_speed > 0:
-            effective_track_limit = min(effective_track_limit, float(current_speed))
 
         # --- Velocity profile lookup (if available) ---
         profile_speed = None

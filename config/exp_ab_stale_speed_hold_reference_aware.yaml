@@ -1,0 +1,4 @@
+# Arm for T-LC-STALE-HOLD-DURING-CHANGE (2026-11-29): the stale-perception speed hold only when the lateral reference IS perception.
+trajectory:
+  speed_governor:
+    stale_speed_hold_mode: reference_aware

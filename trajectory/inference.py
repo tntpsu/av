@@ -1644,3 +1644,25 @@ def confidence_speed_scaling_enabled(trajectory_cfg: Optional[dict]) -> bool:
     if mode == 'always':
         return True
     return str(cfg.get('lane_reference_source', 'unity_selected') or 'unity_selected') != 'lane_model'
+
+
+def stale_speed_hold_enabled(trajectory_cfg: Optional[dict]) -> bool:
+    """Whether the stale-perception speed hold applies (T-LC-STALE-HOLD-DURING-CHANGE, 2026-11-29).
+
+    `always` = legacy. `reference_aware` holds only when the lateral reference IS perception: with `lane_reference_source: lane_model`
+    the controllers steer on the lane model (map + GT), so a stale lane pair does not make the car blind."""
+    cfg = trajectory_cfg or {}
+    mode = str((cfg.get('speed_governor', {}) or {}).get('stale_speed_hold_mode', 'always') or 'always')
+    if mode == 'always':
+        return True
+    return str(cfg.get('lane_reference_source', 'unity_selected') or 'unity_selected') != 'lane_model'
+
+
+def stale_speed_hold_limit(target_speed: float, current_speed: float, consecutive_stale_frames: int, threshold_frames: int,
+                           enabled: bool = True) -> tuple:
+    """(track limit handed to the speed governor, hold active). The hold is min(target, MEASURED speed): a limit that follows the car."""
+    active = bool(enabled) and int(consecutive_stale_frames) >= int(threshold_frames)
+    limit = float(target_speed)
+    if active and current_speed > 0:
+        limit = min(limit, float(current_speed))
+    return limit, active

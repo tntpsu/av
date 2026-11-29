@@ -678,6 +678,17 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   launch_option` when the option CHANGED the scenario's value). **A launch-overridden start is an EXPERIMENT recording** (lint header
   `EXPERIMENT=start_override:ego_initial_speed`): every freshest-per-track picker and the suite ledger reject it, so an A/B arm never becomes a
   track's nightly sample; `lane_change_scenario_gate.py <recording>` still judges a named file. No track declares a rolling start.
+- **Lint check added 2026-11-29 (42 checks): `stale_speed_hold_binding`** (T-LC-STALE-HOLD-DURING-CHANGE) — the stale-perception speed hold does
+  not own the speed target while the car steers on the lane model. After `stale_speed_hold_frames` (3) stale frames the governor's track limit is
+  min(target, MEASURED speed): a target that follows the car, outside the owner chain (`speed_owner_binding` reads `target_limit` / `planner`).
+  WARN when the governor's target (`trajectory/diag_speed_horizon_guardrail_target_speed_after_mps`) sits on `vehicle/speed` (± 0.02 m/s) and > 0.3 m/s
+  under `control/target_speed_raw`, after a stale run of that length, on > 5 % of planner-owned frames (t > 10 s, ACC inactive) whose
+  `control/lane_reference_source` is the lane model or a lane-change path; PASS otherwise (binding with a PERCEPTION reference is the blind-speed
+  guard and is reported, not warned); SKIP under 40 planner-owned frames (a following run). Read it before `speed_hold_authority` and before any
+  SpeedCompliance verdict on a multi-lane road. Arm key `trajectory.speed_governor.stale_speed_hold_mode` (`always` = legacy, the DEFAULT;
+  `reference_aware` = hold only when the reference is perception): A/B arms `config/exp_ab_stale_speed_hold_reference_aware.yaml` and, for the I-79
+  corridor scenarios (a `--config` replaces the scenario's own overlay), `config/exp_ab_stale_speed_hold_reference_aware_acc_corridor.yaml`.
+  Replayed over the pool on the day it landed: WARN on the corridor's passing-lane runs only (C1's nightly sample, both C4 confirming runs).
 - **Lint check added 2026-11-25 (41 checks): `rolling_start_speed`** — a declared rolling start was applied and frame 0 is at that speed. PASS: a
   standing start (none declared, none applied), or |first recorded speed − declared| ≤ 0.25 m/s; WARN > 0.25; FAIL > 1.0 (the brake's 5 m/s² for one 50 ms frame / for the 0.2 s to the first
   steering command — coasting loses 0.06 m/s², so the error shows a brake, not an unsteered roll), or declared and never

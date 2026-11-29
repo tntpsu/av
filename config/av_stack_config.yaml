@@ -937,6 +937,13 @@ trajectory:
   speed_horizon_guardrail_gain: 1.0
   speed_governor:
     enabled: true
+    # T-LC-STALE-HOLD-DURING-CHANGE (2026-11-29): after 3 stale perception frames the governor's track limit is min(target, MEASURED speed) —
+    # "don't accelerate when blind", a target that follows the car and keeps every loss, outside the owner chain. In the passing lane of the
+    # two-lane corridor the lane-side check marks every two-line frame stale; one C4 run coasted from 11 to 4.8 m/s on a climb. reference_aware:
+    # hold only when the lateral reference IS perception (lane_reference_source != lane_model) — the sibling of perception_confidence_speed_scaling.
+    # always = legacy and still the DEFAULT: the arm is config/exp_ab_stale_speed_hold_reference_aware.yaml (corridor scenarios: the
+    # _acc_corridor variant). Lint stale_speed_hold_binding.
+    stale_speed_hold_mode: always   # always | reference_aware
     comfort_governor_max_lat_accel_g: 0.2
     comfort_governor_min_speed: 3.0
     curvature_calibration_scale: 2.5

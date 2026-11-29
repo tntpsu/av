@@ -147,6 +147,7 @@ ARM_KEY_SINCE_UTC = {
     "behavior.lane_change.free_flow_speed_source": "2026-11-26T19:24:13Z",         # 2026-11-26 (T-LC-DESIGN-SPEED-RAMPING): free_flow_profile = v0 is the lead-free target under the BASE profile; governor_reference = the governor's output (legacy)
     "behavior.lane_change.in_lane_fraction_source": "2026-11-26T23:31:20Z",        # 2026-11-26 (T-LC-IN-LANE-FRACTION): lane_geometry = the path fraction at which the body is inside the target lane; legacy_constant = 0.58
     "trajectory.perception_confidence_speed_scaling": "2026-11-15T23:40:00Z",      # 2026-11-15: the perception-confidence speed derate (reference_aware | always)
+    "trajectory.speed_governor.stale_speed_hold_mode": "2026-11-29T15:02:00Z",        # 2026-11-29: the stale-perception speed hold (always = legacy | reference_aware)
     "control.regime.stanley_tight_curve_routing": "2026-10-16T08:30:10Z",
     "control.regime.transition_blend_partner": "2026-11-11T22:46:21Z",
     "control.regime.regime_preview_mode": "2026-11-12T00:42:56Z",              # 2026-11-11 PM: handoff_horizon = max map κ within v·t_handoff; curve_entry_preview = legacy (the next curve's κ however far away)         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)
@@ -553,6 +554,60 @@ def check_reference_velocity_vs_target(f: h5py.File) -> Dict[str, Any]:
            "trajectory.perception_confidence_speed_scaling") if value.get("confidence_derate_share") else ""
     return _finding(fid, title, "WARN", f"reference {value['median_short_mps']:.2f} m/s (median) under target_speed_final on {100 * frac:.1f} % of planner-owned frames"
                     + why + " — an owner outside the chain; speed_hold_authority's shortfall on these frames is the reference's, not the loop's",
+                    value=value, threshold=thr, fields=fields, motivated_by=ref)
+
+
+STALE_DATA = "perception/using_stale_data"
+TARGET_RAW = "control/target_speed_raw"                             # the configured target before any limiter
+GOVERNOR_TRACK_TARGET = "trajectory/diag_speed_horizon_guardrail_target_speed_after_mps"   # the governor's target before the planner
+LANE_REFERENCE_SOURCE = "control/lane_reference_source"
+
+
+def check_stale_speed_hold_binding(f: h5py.File) -> Dict[str, Any]:
+    """The stale-perception speed hold does not own the speed target while the car steers on the lane model (T-LC-STALE-HOLD-DURING-CHANGE,
+    2026-11-29). After `stale_speed_hold_frames` stale frames the governor's track limit is min(target, MEASURED speed): a target that follows
+    the car, outside the owner chain (speed_owner_binding reads target_limit or planner). In the corridor's passing lane every two-line frame
+    is stale and one run coasted from 11 to 4.8 m/s on a climb. WARN when the governor's target sits ON the car's speed, > 0.3 m/s under the
+    configured target, on > 5 % of planner-owned frames steered on the lane model."""
+    fid, title, ref = "stale_speed_hold_binding", "Stale-perception speed hold does not own the target on the lane model", "T-LC-STALE-HOLD-DURING-CHANGE (2026-11-29)"
+    stale, raw, gov, v, t = _arr(f, STALE_DATA), _arr(f, TARGET_RAW), _arr(f, GOVERNOR_TRACK_TARGET), _arr(f, SPEED), _arr(f, UNITY_TIME)
+    absent = [k for k, a in ((STALE_DATA, stale), (TARGET_RAW, raw), (GOVERNOR_TRACK_TARGET, gov), (SPEED, v), (UNITY_TIME, t)) if a is None]
+    if absent:
+        return _skip(fid, title, absent, ref)
+    n = min(len(stale), len(raw), len(gov), len(v), len(t)); stale, raw, gov, v, t = stale[:n] > 0.5, raw[:n], gov[:n], v[:n], t[:n] - t[0]
+    cfg_t = (read_snapshot(f) or {}).get("trajectory", {}) or {}
+    cfg_g = cfg_t.get("speed_governor", {}) or {}
+    frames, mode = int(cfg_g.get("stale_speed_hold_frames", 3) or 3), str(cfg_g.get("stale_speed_hold_mode", "always") or "always")
+    run, c = np.zeros(n, int), 0
+    for i in range(n):
+        c = c + 1 if stale[i] else 0; run[i] = c
+    acc = _arr(f, ACC_ACTIVE)
+    acc = (acc[:n] > 0.5) if acc is not None and len(acc) >= n else np.zeros(n, bool)
+    m = (t > 10.0) & ~acc & (raw > 3.0) & np.isfinite(gov) & np.isfinite(v)
+    fields = [STALE_DATA, GOVERNOR_TRACK_TARGET, TARGET_RAW, SPEED, LANE_REFERENCE_SOURCE]
+    thr = "governor target on the car's speed (± 0.02 m/s) and > 0.3 m/s under the configured target on ≤ 5 % of planner-owned frames (t > 10 s, ACC inactive)"
+    if m.sum() < 40:
+        return _finding(fid, title, "SKIP", f"{int(m.sum())} planner-owned frames", threshold=thr, fields=fields, motivated_by=ref)
+    held = (run >= frames) & (np.abs(gov - v) <= 0.02) & (raw - gov > 0.3)
+    cfg_on_model = str(cfg_t.get("lane_reference_source", "unity_selected")) == "lane_model"
+    on_model = np.full(n, cfg_on_model)
+    if LANE_REFERENCE_SOURCE in f and len(f[LANE_REFERENCE_SOURCE]) >= n:
+        src = [s.decode() if isinstance(s, bytes) else str(s) for s in f[LANE_REFERENCE_SOURCE][:n]]
+        # the field is 16 characters wide: `lane_change_profile` is recorded as `lane_change_prof`
+        on_model = np.array([s.startswith("lane_") if s else cfg_on_model for s in src])
+    bound = held & m
+    frac = float(bound.sum() / m.sum())
+    frac_model = float((bound & on_model).sum() / m.sum())
+    value = {"frames": int(m.sum()), "stale_run_share": round(float((run >= frames)[m].mean()), 3), "hold_binding_share": round(frac, 3),
+             "hold_binding_on_lane_model_share": round(frac_model, 3), "worst_target_loss_mps": round(float((raw - gov)[bound].max()) if bound.any() else 0.0, 2),
+             "stale_speed_hold_mode": mode}
+    if frac_model <= 0.05:
+        note = f"; {100 * frac:.1f} % with a perception reference (the hold is the blind-speed guard there)" if frac > 0.05 else ""
+        return _finding(fid, title, "PASS", f"the hold sets the target on {100 * frac_model:.1f} % of {int(m.sum())} planner-owned lane-model frames" + note,
+                        value=value, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "WARN", f"the stale-perception hold set the speed target to the car's own speed on {100 * frac_model:.1f} % of planner-owned frames "
+                    f"(worst {value['worst_target_loss_mps']:.2f} m/s under the configured target) while the car steered on the lane model — an owner outside the "
+                    "chain (trajectory.speed_governor.stale_speed_hold_mode); a speed loss on these frames is the hold's, not the loop's or the plant's",
                     value=value, threshold=thr, fields=fields, motivated_by=ref)
 
 
@@ -2542,7 +2597,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
-    check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_traffic_actor_reaction,
+    check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_stale_speed_hold_binding, check_traffic_actor_reaction,
     check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_spawn_pose, check_rolling_start_speed, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
 ]
 
