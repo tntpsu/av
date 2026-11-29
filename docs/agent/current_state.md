@@ -1,6 +1,47 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-27 18:28 (O2: an abort (km 37) and a brake to a stop (km 3 descent) probed from scratch files in BOTH display modes, one run per cell, not a gate — abort as on the highway, stop without contact, card 7 exercised; four predictions missed; T-ACC-STANDSTILL-GAP-CREEP named, not fixed; nothing entered `tracks/scenarios/`, no criteria committed). Previous: 2026-11-26 19:41 (O2: lane-change launch sizing and in-lane point fixed behind kill-switches (`ae3c834`, `7cd6df7`), confirmed on L2 / L3 / L5 in both regimes; a braking-lead defect open and my P2 prediction missed; the P2 Control deduction is a scorer-frame defect; night 5 read, O0 5 / 7; items 3 and 4 not started).
+**Last updated:** 2026-11-28 11:25 (night 7 read: tests 5905 passed / 0 failed, lateral 6 / 6 at delta 0.0, ACC 21 PASS / 3 WARN / 0 FAIL of 24; C1–C3 pass their first unattended night and their judges re-run by hand agree; O0 7 / 7 on my reading; nothing new named, nothing changed in the stack). Previous: 2026-11-27 18:28 (O2: an abort (km 37) and a brake to a stop (km 3 descent) probed from scratch files in BOTH display modes, one run per cell, not a gate — abort as on the highway, stop without contact, card 7 exercised; four predictions missed; T-ACC-STANDSTILL-GAP-CREEP named, not fixed; nothing entered `tracks/scenarios/`, no criteria committed).
+
+## 2026-11-28 11:25 — Night 7 read: no failure in any job; O0's done-when met on my reading (7 / 7); C1–C3 pass their first unattended night and the judges re-run by hand agree
+
+Nothing in the stack changed. HEAD is `114e403`; the night ran on it.
+
+**Measurement** (job logs, status files, and the night's five fresh recordings — all five display ASLEEP by `tools/cadence_pattern.py`
+(render 54.5–54.6 Hz free-running), lint 0 FAIL / 0 WARN on each):
+
+- **Tests, 02:00:** 5905 passed, 18 skipped, 7 xfailed, 0 failed (1499 s); timing pass 4 passed + 1 xpassed; both exit 0; mail sent.
+- **Lateral sweep, 03:00:** gate PASS, 6 / 6 at delta 0.0. Freshness PER TRACK: highway_65 re-driven last night (100.0, Trajectory 99.9),
+  s_loop the night before (99.5); hairpin_15, sweeping_highway, mixed_radius and hill_highway are still the 11-23 golden-batch recordings
+  (5 days) — their 0.0 is by construction, not a new sample.
+- **ACC sweep, 04:00:** gate PASS, 21 PASS / 3 WARN / 0 FAIL of 24. Four fresh runs (C1, C2, C3, A1); the other 20 verdicts are carried
+  from pool recordings 1–6 days old with no commit reaching their code. L3 and L5 pool recordings still predate the 11-26 lane-change fixes.
+  The 3 WARN are the standing ones: H8 (Tracking 87.5, convergence time, since Night-81), L3c and L3d (lint `signal_integrity_rate_limit_source`).
+- **Re-run by hand on the night's files** (the numbers are each judge's own verdict lines):
+
+  | Scenario | Night (asleep) | Daytime runs 11-27 13:03–13:13 (awake-mixed / asleep) |
+  |---|---|---|
+  | C1 pass + return, km 37 | judge PASS; changes at 37.68 s 1 → 0 and 62.94 s 0 → 1, both success; car accel p95 0.723 / 0.801 vs bars 1.019 / 0.982; peak path error 0.039 / 0.060 m (≤ 0.13); TTC min 19.93 s; LaneCompliance 100; lowest scored layer Trajectory 99.4 (Perception 96.8, report-only) | judge PASS / PASS |
+  | C2 stop-and-go, km 53 climb, passing lane occupied | overall 100.0; TTC min 3.16 s; post-conv RMSE vs EQ 4.56 m (≤ 10); 0 contact; 0 lane changes; `standstill_rollback` 0.00 m; card 7 PASS (102 frames, delivered / IDM 1.10) | 100 / 100; TTC 3.17 / 3.10 s; RMSE 3.93 / 4.11 m; card 7 PASS (1.05 / 1.15) |
+  | C3 braking lead, km 3 descent, no passing | overall 100.0; TTC min 5.67 s; RMSE 1.95 m; 0 contact; 0 lane changes; card 7 not exercised (0 frames) | 100 / 100; TTC 5.64 / 5.64 s; card 7 not exercised |
+
+  `scenario_config_overlay` PASS on all three (all 12 keys of `config/acc_corridor.yaml` in effect).
+- **Retention:** the 03:05 pass deleted 0; the 04:18 pass deleted one recording — an `autobahn_a1_steady` run of 11-07 held only as one of
+  its track's newest three and displaced by the fresh A1 run; cited nowhere but the ledger. (Yesterday's replay said 0: it assumes a static
+  pool, as noted on 11-26.)
+
+**Mechanism:** none to report — no failure, no regression, no new observation. Card 2's raw "IDM sign changes" line reads 21.3 /min on C2
+(25.3 / 29.3 by day): the known ruler artefact, not the scored term.
+
+**O0 against its done-when, night 7:** the test report is written; 0 REAL_BREAKs; the timing tests ran in their own pass. That is 7 / 7 on
+my reading — the user's to confirm, with 11-22 (a false PASS mail from another job) and 11-26 (two parallel-only failures that exposed the
+guard's scope, fixed that day) theirs to count or not. The REAL_BREAK clause had nothing to test on any of the seven nights.
+
+**Not shown by this night:** display AWAKE (every nightly is asleep); four of the six lateral tracks (not re-driven); 20 of the 24 ACC
+scenarios (not re-driven); L3 / L5 on a post-fix pool recording; the corridor abort and brake to a stop (not scenario files). One unattended
+run per corridor scenario is a sample, not a gate.
+
+**Next, by day and in one commit (unchanged):** the corridor abort and brake-to-stop scenario files with their judge table, cross-fed tests,
+harness twins, prompt / registry / playbook / runbook entries; then the O2 gate criteria for both display modes, committed before any gate run.
 
 ## 2026-11-27 18:28 — O2: an abort and a brake to a stop probed on the corridor in both display modes (scratch files, one run per cell, NOT a gate); four predictions missed; a throttle-pulse creep after the standstill is named, not fixed
 

@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-27 18:28 (T-O2-CORRIDOR-TRAFFIC — abort (km 37) and brake to a stop (km 3 descent) probed from scratch files in both display modes, one run per cell, not a gate; four predictions missed; T-ACC-STANDSTILL-GAP-CREEP filed (observation, not fixed); no scenario file, table or criteria committed). Previous: 2026-11-26 19:41 (T-O2-CORRIDOR-TRAFFIC updated — findings 1 and 6 fixed, 3 diagnosed as a scorer-frame defect; T-LC-IN-LANE-FRACTION fixed; T-LC-IN-TIME-BRAKING-LEAD open, confirmed in Unity; candidates filed: stale validator during a corridor change, lead-speed sign, sign-mismatch scorer frame).
+**Last updated:** 2026-11-28 11:25 (T-O2-CORRIDOR-TRAFFIC — C1–C3 passed their first unattended night, display asleep, one sample each, judges re-run by hand agree; not a gate; no task opened or closed). Previous: 2026-11-27 18:28 (T-O2-CORRIDOR-TRAFFIC — abort (km 37) and brake to a stop (km 3 descent) probed from scratch files in both display modes, one run per cell, not a gate; four predictions missed; T-ACC-STANDSTILL-GAP-CREEP filed (observation, not fixed); no scenario file, table or criteria committed).
 
 ---
 
@@ -204,6 +204,12 @@ approach demand, "held at standstill") — table and mechanism in current_state.
 Still before a gate, NOT started: the two scenario files with their judge table, `Expected:` line, harness twins and tests (by day, one commit),
 steady following, and the committed criteria for both regimes. User decisions added: brake-to-STOP as the "harder brake" form; the standstill creep as
 defect-before-gate or stated exposure; the abort layout that first passes the lane-0 car on its right.
+
+**First unattended night — 2026-11-28 04:03–04:10, display asleep, one sample each, NOT a gate.** All three PASS in the ACC sweep and on a re-run
+of each judge by hand: C1 gate tool PASS (1 → 0 at 37.68 s, 0 → 1 at 62.94 s, both success; car accel p95 0.723 / 0.801 against the WARN bars
+1.019 / 0.982; TTC min 19.93 s); C2 overall 100.0, TTC min 3.16 s, post-conv RMSE vs EQ 4.56 m, roll-back 0.00 m, card 7 PASS on 102 frames;
+C3 overall 100.0, TTC min 5.67 s, RMSE 1.95 m, card 7 not exercised. Lint 0 FAIL / 0 WARN, overlay PASS (12 keys). The night adds the
+unattended asleep sample only — the awake regime, the abort and the brake to a stop are not in it.
 
 ### T-ACC-STANDSTILL-GAP-CREEP — OPEN 2026-11-27 (longitudinal; observation with a read mechanism, NOT fixed, nothing tuned; O2): a stop behind a stopped lead ends in 3–6 throttle pulses
 
