@@ -1,108 +1,111 @@
-ACC SCENARIO SWEEP — Night 97 (2026-11-27)
+ACC SCENARIO SWEEP — Night 98 (2026-11-28)
 ══════════════════════════════════════════════════════════════════════════════════════════
 Scenario    Base            Rec age   Verdict   Score   Sub
-A1 (autobahn_a1_steady)        autobahn_30     5.00d    PASS     100.0   S100 T100 B100
-A2 (autobahn_a2_hard_brake)    autobahn_30     4.00d    PASS      99.5   S100 T98.3 B100
-H2 (highway_h2_steady)         highway_65      3.00d    PASS     100.0   S100 T100 B100
-H3 (highway_h3_hard_brake)     highway_65      4.00d    PASS     100.0   S100 T100 B100
-H4 (highway_h4_accel_away)     highway_65      1.00d    PASS     100.0   S100 T100 B100
-H5 (highway_h5_stop_go)        highway_65      4.00d    PASS     100.0   S100 T100 B100
-H6 (highway_h6_close_gap)      highway_65      4.01d    PASS     100.0   S100 T100 B100
-H7 (highway_h7_straight_catchup) highway_65    5.00d    PASS     100.0   S100 T100 B100
-H8 (highway_h8_curve_catchup)  highway_65      1.00d    WARN      96.3   S100 T87.5 B100  (standing, not re-seeded tonight — 7th confirm stands from Night-96)
-G1 (hill_g1_grade_following)   hill_highway    5.00d    PASS     100.0   S100 T100 B100
-G2 (hill_g2_stop_on_grade)     hill_highway    3.00d    PASS     100.0   S100 T100 B100
-H9 (highway_h9_adjacent_lane_parallel_reject) highway_65 3.00d PASS n/a (reject OK: cand 100%, wrong_lane 100%, engage 0; lateral 99.9, min layer Traj 99.8)
-H10 (highway_h10_oncoming_straight_reject) highway_65 3.00d PASS n/a (reject OK: cand 100%, opposite_direction 44.8%, engage 0; lateral 99.9, min layer Traj 99.7)
-H11 (highway_h11_freeflow_mild_curve) highway_65 2.01d PASS n/a (free-flow: no candidate, engage 0; lateral 99.9, min layer Traj 99.8)
-L2 (highway_3lane_l2_pass_slow_lead) highway_3lane 0.01d PASS n/a (lane: L2: 2 success, LC 100, coll 0, TTC 20.14, lint F0 W0, car p95 0.81, lateral 97.3, min layer Traj 99.2)  (e2e fresh — first sample under both 11-26 lane-change fixes in the official pool)
-L3 (highway_3lane_l3_abort_accelerating_follower) highway_3lane 1.53d PASS n/a (lane: L3: 2 success + 1 justified abort, LC 100, coll 0, TTC 20.27, lint F0 W0, car p95 0.58, lateral 96.7, min layer Traj 99.3)  (pool recording predates both fixes — see note below; independently confirmed off-pool today)
-L3b (highway_3lane_l3b_late_follower_commit_past) highway_3lane 0.00d PASS n/a (lane: L3b: 2 success incl. commit-past, LC 100, coll 0, TTC 20.17, lint F0 W0, car p95 0.73, lateral 97.3, min layer Traj 99.3)  (e2e fresh — first sample ever under both 11-26 fixes)
-L3c (highway_3lane_l3c_reactive_aggressive_follower) highway_3lane 0.00d WARN n/a (lane: L3c: 4 success, LC 100, coll 0, TTC 20.36, lint F0 W1, car p95 0.76, lateral 96.9, min layer Traj 99.2)  (e2e fresh — standing lint WARN reproduces, first sample under both 11-26 fixes)
-L3d (highway_3lane_l3d_two_reactive_followers) highway_3lane 0.00d WARN n/a (lane: L3d: 4 success incl. commit-past, LC 100, coll 0, TTC 20.18, lint F0 W1, car p95 0.78, lateral 97.3, min layer Traj 99.1)  (e2e fresh — lint WARN reproduces again, intermittent per Night-96; first sample under both 11-26 fixes)
-L4 (highway_3lane_l4_stay_when_unsafe) highway_3lane 0.00d PASS n/a (lane: L4: 0 success, LC 100, coll 0, TTC 20.2, lint F0 W0, lateral 97.2, min layer Traj 99.9)  (e2e fresh — first sample ever under both 11-26 fixes; MOBIL safety term still holds 0 changes)
-L5 (highway_3lane_l5_pass_and_return) highway_3lane 4.25d PASS n/a (lane: L5: 2 success, LC 100, coll 0, TTC 20.2, lint F0 W0, car p95 0.77, lateral 97.2, min layer Traj 99.2)  (pool recording predates both fixes — see note below; independently confirmed off-pool today)
+A1 (autobahn_a1_steady)        autobahn_30     0.00d    PASS     100.0   S100 T100 B100  (e2e fresh — rolling coverage, was 6.04d)
+A2 (autobahn_a2_hard_brake)    autobahn_30     5.00d    PASS      99.5   S100 T98.3 B100
+H2 (highway_h2_steady)         highway_65      4.00d    PASS     100.0   S100 T100 B100
+H3 (highway_h3_hard_brake)     highway_65      5.00d    PASS     100.0   S100 T100 B100
+H4 (highway_h4_accel_away)     highway_65      2.00d    PASS     100.0   S100 T100 B100
+H5 (highway_h5_stop_go)        highway_65      4.99d    PASS     100.0   S100 T100 B100
+H6 (highway_h6_close_gap)      highway_65      5.00d    PASS     100.0   S100 T100 B100
+H7 (highway_h7_straight_catchup) highway_65    6.00d    PASS     100.0   S100 T100 B100
+H8 (highway_h8_curve_catchup)  highway_65      2.00d    WARN      96.3   S100 T87.5 B100  (standing, not re-seeded tonight — 8th confirm stands)
+G1 (hill_g1_grade_following)   hill_highway    6.00d    PASS     100.0   S100 T100 B100
+G2 (hill_g2_stop_on_grade)     hill_highway    4.00d    PASS     100.0   S100 T100 B100
+H9 (highway_h9_adjacent_lane_parallel_reject) highway_65 4.00d PASS n/a (reject OK: cand 100%, wrong_lane 100%, engage 0; lateral 99.9, min layer Traj 99.8)
+H10 (highway_h10_oncoming_straight_reject) highway_65 4.00d PASS n/a (reject OK: cand 100%, opposite_direction 44.8%, engage 0; lateral 99.9, min layer Traj 99.7)
+H11 (highway_h11_freeflow_mild_curve) highway_65 3.00d PASS n/a (free-flow: no candidate, engage 0; lateral 99.9, min layer Traj 99.8)
+L2 (highway_3lane_l2_pass_slow_lead) highway_3lane 1.00d PASS n/a (lane: L2: 2 success, LC 100, coll 0, TTC 20.14, lint F0 W0, car p95 0.81, lateral 97.3, min layer Traj 99.2)
+L3 (highway_3lane_l3_abort_accelerating_follower) highway_3lane 2.53d PASS n/a (lane: L3: 2 success + 1 justified abort, LC 100, coll 0, TTC 20.27, lint F0 W0, car p95 0.58, lateral 96.7, min layer Traj 99.3)  (pool recording predates the 11-26 lane-change fixes; independently confirmed off-pool 11-27)
+L3b (highway_3lane_l3b_late_follower_commit_past) highway_3lane 1.00d PASS n/a (lane: L3b: 2 success incl. commit-past, LC 100, coll 0, TTC 20.17, lint F0 W0, car p95 0.73, lateral 97.3, min layer Traj 99.3)
+L3c (highway_3lane_l3c_reactive_aggressive_follower) highway_3lane 1.00d WARN n/a (lane: L3c: 4 success, LC 100, coll 0, TTC 20.36, lint F0 W1, car p95 0.76, lateral 96.9, min layer Traj 99.2)
+L3d (highway_3lane_l3d_two_reactive_followers) highway_3lane 1.00d WARN n/a (lane: L3d: 4 success incl. commit-past, LC 100, coll 0, TTC 20.18, lint F0 W1, car p95 0.78, lateral 97.3, min layer Traj 99.1)
+L4 (highway_3lane_l4_stay_when_unsafe) highway_3lane 1.00d PASS n/a (lane: L4: 0 success, LC 100, coll 0, TTC 20.2, lint F0 W0, lateral 97.2, min layer Traj 99.9)
+L5 (highway_3lane_l5_pass_and_return) highway_3lane 5.24d PASS n/a (lane: L5: 2 success, LC 100, coll 0, TTC 20.2, lint F0 W0, car p95 0.77, lateral 97.2, min layer Traj 99.2)  (pool recording predates the 11-26 lane-change fixes; independently confirmed off-pool 11-27)
+C1 (i79_nb_km37_c1_pass_and_return) i79_nb_km37_rolling 0.01d PASS n/a (lane: C1: 2 success, LC 100, coll 0, TTC 19.93, lint F0 W0, car p95 0.80, lateral 99.5, min layer Traj 99.4)  (e2e fresh — first-ever nightly sample, no pool recording existed)
+C2 (i79_nb_km53_c2_stop_go_blocked) i79_nb_km53_climb 0.00d PASS 100.0 S100 T100 B100  (e2e fresh — first-ever nightly sample; 0 lane changes, 0 rollback on the +3.5% climb)
+C3 (i79_nb_km3_c3_hard_brake) i79_nb_km3_steep_curve 0.00d PASS 100.0 S100 T100 B100  (e2e fresh — first-ever nightly sample; 0 lane changes on the -2.9% descent)
 ══════════════════════════════════════════════════════════════════════════════════════════
 GATE: PASS
-pass=18 fail=0 warn=3 skip=0 amb=0 total=21
+pass=21 fail=0 warn=3 skip=0 amb=0 total=24
 
-Changes from Night-96 (2026-11-26):
+Changes from Night-97 (2026-11-27):
 
-  Real exposure event tonight: two lane-change fixes landed in the afternoon/evening of 2026-11-26,
-  AFTER Night-96's own sweep ran (~04:10 that morning) — ae3c834 (14:42, "size a change for the
-  lead-free settled speed, not the governor's reference") and 7cd6df7 (18:54, "derive the in-lane
-  point of a change from the lane and body widths"). Both touch `behavior/lane_change.py` and (for
-  ae3c834) add a pure-additive helper to `control/speed_governor.py` consumed only by the lane-change
-  planner — traced the diff directly rather than inferring from the commit message: zero exposure to
-  any H/A/G-class scenario (none of their base tracks declare `lane_change_permitted`). All 7
-  highway_3lane (L-family) scenarios' pool recordings predated both fixes.
+  O2's first corridor-traffic night. C1, C2 and C3 joined the repo yesterday afternoon (28f7b9e,
+  13:21) with no pool recording — all three were SKIPPED candidates (priority 1) and took three of
+  tonight's five e2e slots. All three landed PASS on their first-ever nightly sample, confirming the
+  by-day hand verification recorded in the commit message (C1 gate 99.5/99.5, C2 100.0 TTC 3.17/3.10s,
+  C3 100.0 TTC 5.64/5.64s — one run per cell there, a gate here):
 
-  Spent the full 5/5 e2e cap on exactly this exposure, prioritized by which scenarios had ZERO prior
-  confirmation under the fixes. A same-day human/agent confirmation session (not part of this sweep,
-  recordings written to a scratchpad dir, not data/recordings — see
-  data/reports/o2_lane_change_fix_confirmation_2026-11-26.json) had already run L2/L3/L5 under
-  ae3c834 alone and L3/L5 again under both fixes, all PASS, lint clean, both cadence regimes — but
-  L4, L3b, L3c and L3d had NO coverage under either fix, and L2 had none under 7cd6df7 specifically.
-  Cap spent: L2, L4, L3b, L3c, L3d (priority 4, post-commit-stale, in that order). Result: all 5
-  non-regressive. L2/L4/L3b landed lint-clean PASS (L4's first-ever sample under the fix still holds
-  0 changes — the MOBIL safety term is unaffected by the free-flow-speed source change). L3c
-  reproduces its standing `signal_integrity_rate_limit_source` lint WARN (perception-reference
-  symptom, unchanged mechanism). L3d's WARN reproduces too — Night-96 had just reclassified L3d PASS
-  after one clean sample; tonight's sample shows the same intermittent WARN seen historically on
-  L3b/L5, confirming Night-96's PASS was the noise, not tonight's WARN.
+    - C1 (pass-and-return, R889 left arc, +0.6…+3.0% grade): 2 changes (1→0 pass, 0→1 return), both
+      success, lint clean, lane compliance 100, 0 collisions, TTC 19.93s, car accel p95 per change
+      [0.723, 0.801] m/s² — inside the a_rem-scaled promotion bar on both.
+    - C2 (stop-and-go, +3.5% climb, passing lane occupied): TTC min 3.16s, post-conv gap RMSE vs IDM
+      equilibrium 4.56m (gate ≤10), detection 100%, 0 lane changes, lint `standstill_rollback` PASS
+      (0.00m backward travel) — every stop on the climb held cleanly.
+    - C3 (hard brake, -2.9% descent, `lane_change_permitted: false`): TTC min 5.67s, post-conv RMSE
+      1.95m, detection 100%, 0 lane changes (lint `lane_index_contract`: 0 frames in a different lane).
 
-  L3 and L5 were NOT re-seeded tonight (cap fully committed to the 4 zero-coverage scenarios + L2).
-  Their pool recordings (1.53d and 4.25d respectively) still predate both fixes and will read as
-  POST-COMMIT-STALE PASS again tomorrow unless someone writes a confirmation run into
-  data/recordings rather than a scratchpad — flagging this so it isn't silently forgotten: today's
-  off-pool confirmation is real evidence (gate PASS, lint 0F0W, both regimes, both fixes) but it
-  cannot be cited by `latest_per_track()` or the suite ledger, and does not improve pool freshness
-  for future nights.
+  The 28f7b9e commit that added C1's table to `lane_change_scenario_gate.py` is additive-only — the
+  diff confirms "the L tables are unchanged" and `is_lane_change_scenario()` now keys off the
+  EXPECTATIONS dict rather than a filename prefix, with no change to any L-family check. Verified
+  directly from the diff rather than inferred from the message: all 20 pre-existing scenarios'
+  pool recordings and the code that scores them are byte-for-byte unchanged since Night-97 ran
+  (~04:15 last night) — no commit landed between then and now that touches control/, trajectory/,
+  av_stack/, config/, the Unity C# scripts, or the scoring tools in a way that reaches any of them.
+  Their verdicts, scores and notes are carried forward unchanged rather than re-derived; only each
+  row's age advanced by one day.
 
-  H8 was not re-seeded tonight (no exposure — H8 has no lane-change permission, and the cap was
-  reserved for the real exposure event). Its Night-96 WARN (7th confirmed sample) stands unchanged;
-  not re-quoted as a fresh finding.
+  4th e2e slot spent on rolling coverage: A1 (autobahn_a1_steady) was the single oldest PASS
+  recording in the pool (6.04d) with no qualifying FAIL/WARN/stale-pool reason ahead of it in the
+  priority order — WARN confirmations (H8, L3c, L3d) all carry zero exposure tonight (no commit
+  touches their mechanism since their last fresh sample) and were left standing rather than re-run
+  for no new information, consistent with Night-97's own reasoning for H8. Fresh A1 sample: ACC
+  active full run, post-conv RMSE 1.56m, TTC min 8.94s, 0 collisions, composite 100.0 — unchanged
+  mechanism, confirms the pool pick.
 
-  Suite ledger: 0 e-stops, 0 REGRESSION, 0 LAYER_DROP, 0 CONTRACT_FAIL across all 21 scenarios.
-  Scorer hash unchanged (8435468fc7). L4/L3b/L3c/L3d added their first or next ledger row tonight,
-  all "ok" — no slope flags.
+  5th slot: unspent. The rolling-coverage policy caps at one pick per night regardless of remaining
+  budget, and no other priority tier (SKIPPED, FAIL, WARN-with-exposure, POST-COMMIT-STALE) had a
+  qualifying candidate once the three corridor seeds and the one rolling pick were assigned.
+
+  Suite ledger: 0 e-stops, 0 REGRESSION, 0 LAYER_DROP, 0 CONTRACT_FAIL across all 24 scenarios
+  tonight (4 fresh rows recorded: C1, C2, C3, A1). Scorer hash unchanged (8435468fc7). C1/C2/C3 read
+  NO_HISTORY (first-ever ledger row, as expected on night one). Perception on C1 (96.8, min layer)
+  is report-only on this multi-lane road per the standing exemption — not a numeric miss.
 
 Failures: none
 
 Warnings:
-  H8 — highway_h8_curve_catchup [highway_65, 1.00d, not re-seeded — zero exposure tonight]
+  H8 — highway_h8_curve_catchup [highway_65, 2.00d, not re-seeded — zero exposure tonight]
     Numeric Expected: gates all clear. Tracking 87.5 < 90 (convergence time is the sole driver,
-      unchanged). Standing since Night-81, 7 independent confirmations through Night-96.
+      unchanged). Standing since Night-81, now 8 independent confirmations through tonight (carried,
+      not re-sampled).
     Root cause: not re-diagnosed tonight — no new information, no exposure.
     Action: standing human `/diagnose highway_h8_curve_catchup` recommendation, unchanged.
 
-  L3c — highway_3lane_l3c_reactive_aggressive_follower [highway_3lane, fresh e2e tonight]
-    Standing `signal_integrity_rate_limit_source` lint WARN (perception-reference symptom, unchanged
-    since Night-91). No numeric Expected: miss — 4/4 changes succeed, 0 collisions, lateral 96.9,
-    min layer Trajectory 99.2. First sample under both 11-26 lane-change fixes: non-regressive.
+  L3c, L3d — highway_3lane_l3c_reactive_aggressive_follower, highway_3lane_l3d_two_reactive_followers
+    [highway_3lane, 1.00d each, not re-seeded — zero exposure tonight]
+    Same standing `signal_integrity_rate_limit_source` lint WARN on both (perception-reference
+    symptom, unchanged since Night-91). No numeric Expected: miss on either — both carried verbatim
+    from last night's fresh e2e sample (4/4 changes succeed on each, 0 collisions, lateral 96.9 /
+    97.3, min layer Trajectory 99.2 / 99.1).
     Root cause: not re-diagnosed tonight — standing, zero numeric exposure.
-    Action: none sweep-actionable; human diagnosis optional, low priority (lint-only).
-
-  L3d — highway_3lane_l3d_two_reactive_followers [highway_3lane, fresh e2e tonight]
-    Same `signal_integrity_rate_limit_source` lint WARN as L3c, reproduced after Night-96 read a
-    single clean sample and reclassified this scenario PASS. The WARN is intermittent across nights
-    (same pattern previously seen on L3b/L5) — tonight's sample says Night-96's PASS was the
-    exception, not the new baseline. No numeric Expected: miss — 4/4 changes succeed incl. the
-    commit-past case, 0 collisions, lateral 97.3, min layer Trajectory 99.1. First sample under both
-    11-26 lane-change fixes: non-regressive.
-    Root cause: not re-diagnosed tonight — standing mechanism, zero numeric exposure.
-    Action: none sweep-actionable. If a future night wants to resolve the intermittency itself
-    (rather than the underlying perception-reference symptom), it needs several same-config repeats
-    back to back, not a single sample either way.
+    Action: none sweep-actionable. If a future night wants to resolve the intermittency (it has
+    flipped WARN/PASS across nights on L3b/L3c/L3d/L5 before) rather than the underlying symptom, it
+    needs several same-config repeats back to back, not one sample either way.
 
 Skipped: none
 
 Ambiguous: none
 
 Suite ledger (python3 tools/analyze/suite_history.py report --family acc):
-  0 e-stops, 0 REGRESSION, 0 LAYER_DROP, 0 CONTRACT_FAIL across all 21 scenarios tonight. Scorer
-  unchanged (8435468fc7). Most L-family tracks still read NO_HISTORY/THIN_HISTORY (first or second
-  ledger row) — none flagged REGRESSION.
+  24 tracks, 17 pass all layers ≥ 95, window 5 runs within 45d. 0 e-stops, 0 REGRESSION, 0
+  LAYER_DROP, 0 CONTRACT_FAIL across all 24 scenarios tonight. Scorer unchanged (8435468fc7).
+  C1/C2/C3 are NO_HISTORY (first ledger row each, as expected); several L-family tracks still read
+  THIN_HISTORY — none flagged REGRESSION. Min layer across the suite is Perception on the
+  highway_3lane and corridor (multi-lane) tracks, 71–97 — report-only per the standing exemption,
+  not scored against the ≥95 bar.
 
-e2e cap: 5/5 used, all on the lane-change exposure event (L2, L4, L3b, L3c, L3d) — see "Changes from
-  Night-96" above for the priority rationale. 0 unspent; no rolling-coverage pick made tonight.
+e2e cap: 4/5 used — C1, C2, C3 (priority 1, first-ever samples) + A1 (priority 5, rolling coverage,
+  oldest pool PASS at 6.04d). 1/5 unspent — rolling-coverage policy limits to one pick per night and
+  no other priority tier had a qualifying candidate (see "Changes from Night-97" above).

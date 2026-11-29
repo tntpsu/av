@@ -1,59 +1,56 @@
-CROSS-TRACK SWEEP — 2026-11-27 (night ~195)
+CROSS-TRACK SWEEP — 2026-11-28
 ═══════════════════════════════════════════════════════════════
 Track            Baseline    Now     Delta    Traj    Util   Gate
-s_loop           99.5        99.5    0.0      97.9    0.85   PASS (fresh)
-highway_65       100.0       100.0   0.0      99.8    1.00   PASS
-hairpin_15       99.3        99.3    0.0      97.0    1.00   PASS
-sweeping_highway 99.9        99.9    0.0      99.7    1.00   PASS
-mixed_radius     99.7        99.7    0.0      98.6    1.00   PASS
-hill_highway     99.6        99.6    0.0      98.3    0.97   PASS
+s_loop           99.5        99.5    +0.0     97.9    0.85   PASS (fresh, 2026-11-27 03:01)
+highway_65       100.0       100.0   +0.0     99.9    1.00   PASS (fresh, 2026-11-28 03:02)
+hairpin_15       99.3        99.3    +0.0     97.0    1.00   PASS (golden batch, 2026-11-23)
+sweeping_highway 99.9        99.9    +0.0     99.7    1.00   PASS (golden batch, 2026-11-23)
+mixed_radius     99.7        99.7    +0.0     98.6    1.00   PASS (golden batch, 2026-11-23)
+hill_highway     99.6        99.6    +0.0     98.3    0.97   PASS (golden batch, 2026-11-23)
 ═══════════════════════════════════════════════════════════════
-GATE: PASS — 6 of 6, first independent lateral sample since the 2026-11-23 promotion batch.
+GATE: PASS
 
-Fresh-run budget (Step 2.5): 1 of 2 slots spent, on s_loop. The entire 6-track 2026-11-23
-09:53-09:59 golden batch crossed the 3-day rolling-coverage trigger before this run started
-(~89 h old at 03:00). Step 2.5 criterion 1 (post-commit stale) found nothing: the 4 commits
-since the golden batch are either launch-option-gated no-ops (ff73d8b, d82fde5 — already
-confirmed inert by nights ~192-194) or lane-change fixes (ae3c834, 7cd6df7) scoped to
-`behavior.lane_change`, which none of the six base lateral tracks declare
-(`lane_change_permitted` / `lanes` absent from all six YAMLs) — out of scope for this pool.
-Under criterion 2, the rule names "the SINGLE track whose latest recording is oldest" — s_loop,
-by 108 s (mtime 09:53:37 vs hairpin_15's 09:55:55, the next-oldest). s_loop's fresh score (99.5,
-Traj 97.9) exactly matches the frozen baseline and sits within noise of night ~194's reading
-(Traj 97.7) — zero drift. Second fresh-run slot unused: no second track independently qualified
-(same batch, mtimes all within ~6 min of each other, and the rule picks one at a time).
-highway_65, hairpin_15, sweeping_highway, mixed_radius, hill_highway remain on the 2026-11-23
-batch tonight (delta 0.0 by construction) and are next in line, oldest-first, for the next four
-nights' single fresh-run slot under this rule.
-
-Production arm (from s_loop's fresh snapshot, confirmed to match HEAD): speed_owner_mode=
-unified_profile, lateral_accel_budget_g=0.12, accel_tracking_measured_accel_source=same_filter,
-measured_jerk_cap_enabled=False, brake_arm=decel_request, tyre_substeps=8 (present),
-throttle_effective present, spawn_at_ride_height=1 (ride-height pose, lint spawn_chassis_impulse
-0.00 N·s). Every key matches config/av_stack_config.yaml at HEAD — this is a genuine sample of
-today's controller, not a stale arm with a coincidentally-matching score.
-
-Lint: 0 FAIL on all six. s_loop (fresh): 2 WARN, both pre-existing classes — speed_hold_authority
-(T-LONG-ARC-SPEED-SHORTFALL, 2026-11-07) and map_odometer_vs_gt (T-MAP-ODOMETER-LEADS-GT,
-2026-11-13); same two classes this track carried on night ~194 (max |Δ| 1.61 m vs 1.80 m there —
-noise, not growth). highway_65, sweeping_highway: 0 WARN. hairpin_15: 2 WARN (unchanged).
-mixed_radius, hill_highway: 1 WARN each (unchanged). Zero collisions, zero e-stops on all six.
-
-TREND (tools/analyze/suite_history.py report --family lateral): scorer 8435468fc7, window 5 runs.
-s_loop: n=4 (one new row tonight), slope +0.01 (noise), flag=ok. highway_65: n=3, slope -0.00,
-flag=ok. hairpin_15, sweeping_highway, mixed_radius, hill_highway: n=2 each, flag=THIN_HISTORY
-(expected — their ledger history was reset by the 2026-11-23 baseline re-freeze; not a finding).
-No REGRESSION / LAYER_DROP / CONTRACT_FAIL flags on any track.
+TREND (suite_history.py report --family lateral):
+  highway_65   latest 100.0  Δ vs med +0.00  min layer 99.9 Trajectory  n=4  slope +0.00  flags: ok
+  s_loop       latest  99.5  Δ vs med +0.00  min layer 97.9 Trajectory  n=4  slope +0.01  flags: ok
+  hairpin_15   latest  99.3  Δ vs med -0.00  min layer 97.0 Trajectory  n=2  flags: THIN_HISTORY
+  sweeping_highway latest 99.9 Δ vs med -0.00 min layer 99.7 Trajectory n=2  flags: THIN_HISTORY
+  mixed_radius latest  99.7  Δ vs med +0.00  min layer 98.6 Trajectory  n=2  flags: THIN_HISTORY
+  hill_highway latest  99.6  Δ vs med -0.00  min layer 98.3 Trajectory  n=2  flags: THIN_HISTORY
+  No REGRESSION / LAYER_DROP / CONTRACT_FAIL flags on any track this scorer epoch (8435468fc7).
 
 Regressions (> 2 pts): none
-New e-stops: none
+New e-stops: none (0 e-stops on all 6 tracks)
 Flags (> 1 pt): none
-Standing failures (none — all layers ≥ 95 on all six tracks):
-  (none)
+
+Standing failures (none):
+  (no open lateral-sweep defects on the base 6 tracks as of tonight)
+
+Notes:
+  - No commit since night ~195 (2026-11-27 03:00) touches control/ trajectory/ av_stack/ config/
+    unity/AVSimulation/Assets/Scripts or any of the 6 base track YAMLs. The one commit in that
+    window touching tracks/ (28f7b9e) adds three I-79 corridor ACC/lane-change scenario files
+    under tracks/scenarios/ plus config/acc_corridor.yaml — out of scope for this sweep (per
+    /acc-sweep's separate remit) and does not stale any of the 6 base lateral tracks' Step 2.5
+    criterion 1.
+  - Step 2.5 criterion 2 (rolling coverage) picked highway_65 — the single oldest track in the
+    2026-11-23 golden batch (09:55:47, ~117 h old, over the 3-day trigger). Fresh run: score
+    100.0 (Traj 99.9), exact match to baseline and to the golden's own 100.0 — zero drift,
+    independent confirmation on the ASLEEP cadence regime (the golden was AWAKE-mixed; both
+    regimes read within 0.1 pt of each other for this track per the 2026-11-23 dual-regime
+    check already on file). Lint: 0 FAIL, all checks PASS or benign SKIP (no traffic actors, no
+    LMPC-arc frames on this straight-dominant track, no lane change — all expected for highway_65).
+  - s_loop remains on its 2026-11-27 fresh sample (99.5, exact baseline match) — not yet 3 days
+    old, no re-run needed tonight.
+  - hairpin_15, sweeping_highway, mixed_radius, hill_highway remain on the 2026-11-23 golden
+    batch, each ~5 days old now and past their own 3-day rolling-coverage trigger individually —
+    but Step 2.5 spends at most 1 track on criterion 2 per night (criterion 1 found nothing to
+    spend the second slot on), so only the single oldest (highway_65) was re-run. Expect
+    hairpin_15 next, in mtime order.
+  - Quick-pass (all 6, before the fresh run) matched every frozen baseline exactly — confirms the
+    golden batch is stable and the scorer has not drifted since 2026-11-23.
 
 Next action:
-  → Gate PASS, 6/6 — nothing to /diagnose.
-  → Continue rotating the single fresh-run slot across the remaining four tracks still on the
-    2026-11-23 batch (oldest-mtime-first: highway_65, then hairpin_15, sweeping_highway,
-    mixed_radius, hill_highway) so the pool regains independent per-track samples over the next
-    several nights rather than staying batch-frozen.
+  → Gate PASS — safe to leave as-is, no human action required.
+  → Fresh-run rotation: hairpin_15 is next in line for Step 2.5 criterion 2 (oldest remaining in
+    the 2026-11-23 batch) once it crosses 3 days old (already past; expect it tomorrow night).
