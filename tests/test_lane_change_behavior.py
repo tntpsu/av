@@ -1037,3 +1037,57 @@ class TestInLaneTimeGuard:
         assert src == "lane_geometry" and frac == pytest.approx(0.6494, abs=2e-4) and ev["in_lane_time_s"] == pytest.approx(6.28, abs=0.05)
         assert len(r["violations"]) == 1 and "in-lane time" in r["violations"][0]["what"] and "max_duration_s" in r["violations"][0]["what"]
         assert lint["severity"] == "WARN" and "in-lane time" in lint["detail"]
+
+
+class TestCorridorAbortAcceleratingFollower:
+    """C4 (2026-11-29, O2), scenario `i79_nb_km37_c4_abort_accelerating_follower`: L3's premise on the corridor's two lanes and the corridor
+    overlay. The ego (lane 1) commits 1 → 0 behind a constant 8 m/s lead while the lane-0 car is far enough behind; that car accelerates half
+    a second after the commit and the planner aborts on the origin side, then passes and returns. Unity's probes of 2026-11-27 (awake 18:09 /
+    asleep 18:13, follower 44.0 m behind at the commit): abort 1.15 / 1.16 s after the commit at progress 0.172 / 0.175, planned body
+    clearance 0.585 / 0.581 m, excursion 0.373 / 0.374 m, car 0.108 / 0.105 m beyond the planned turnaround, then a pass and a return, both
+    successes. The twin places the follower 40 m behind at the commit. It ranks; Unity certifies.
+
+    The twin exposed a harness defect, pinned by the last test: the lateral controller's speed limit was read from
+    `control.longitudinal.max_speed` (12.0 on the corridor overlay) where the orchestrator passes `safety.max_speed` (14.0). That number is
+    the LMPC's hard `v ≤ v_max` row, so once the car settled 0.01 m/s above its 12 m/s target the QP was infeasible on every frame, the
+    Pure Pursuit fallback took over and steered out of the lane (0.40 of steering on 2 mm of error). Both keys are 17.0 on the highway
+    overlay, so L1–L5 never showed it; Unity holds `solved` on every frame above 12.0 m/s."""
+
+    @pytest.fixture(scope="class")
+    def c4(self):
+        return H.run_corridor_abort_accelerating_follower()
+
+    def test_the_commit_is_the_pass_out_of_the_right_lane(self, c4):
+        k = c4.commits()[0]
+        assert (c4.lanes, c4.origin_lane) == (2, 1) and (int(c4.col("physical")[k]), int(c4.col("target")[k])) == (1, 0)
+        assert float(c4.col("speed")[k]) == pytest.approx(10.39, abs=0.1) and float(c4.col("radar_gap")[k]) == pytest.approx(52.8, abs=1.0)
+
+    def test_the_planner_aborts_on_the_origin_side_and_the_body_stays_in_the_lane(self, c4):
+        t = c4.col("t").astype(float); rfo = c4.col("rfo").astype(float); k = c4.commits()[0]
+        assert len(c4.aborts()) == 1 and int(c4.col("collided").max()) == 0
+        a = c4.aborts()[0]
+        assert str(c4.col("reason")[a]) == "aborted_follower" and int(c4.col("target")[a]) == 1
+        assert t[a] - t[k] == pytest.approx(1.15, abs=0.1) and float(c4.col("progress")[a - 1]) == pytest.approx(0.184, abs=0.02)   # < 0.5
+        assert float(c4.col("abort_clearance")[a]) == pytest.approx(0.51, abs=0.03)                # the planned body clearance to the divider
+        window = (t >= t[k]) & (t <= t[a] + 6.0)
+        assert 1.8 - rfo[window].min() == pytest.approx(0.47, abs=0.03)                            # the scorer's bar is 0.9: half lane − half body
+        assert abs(rfo[np.searchsorted(t, t[a] + 6.0)] - 1.8) < 0.05                               # back on the origin centre within 6 s
+        margin = float(c4.behavior_cfg.get("abort_tracking_margin_m", 0.20))
+        assert np.abs(c4.col("e_ref").astype(float)[c4.col("state").astype(str) == "abort"]).max() < margin   # 0.13 m; Unity 0.108 / 0.105
+
+    def test_the_pass_and_the_return_follow_and_the_scorer_grades_the_abort_justified(self, c4, tmp_path):
+        s, sc = H.score(c4, tmp_path / "c4.h5")
+        assert [(c["from"], c["to"], c["outcome"]) for c in s["lane_changes"]] == [(1, 0, "aborted_justified"), (1, 0, "success"), (0, 1, "success")]
+        assert (s["n_failed"], s["n_aborted"]) == (0, 0) and sc["score"] == pytest.approx(100.0)
+        from tools.lane_change_analysis import reference_replay
+        with h5py.File(tmp_path / "c4.h5", "r") as f:
+            rr = reference_replay(f)
+        assert rr["status"] == "ok" and rr["n_aborted"] == 1 and rr["max_abs_diff_m"] < 1e-5
+
+    def test_the_lmpc_keeps_its_solver_once_the_car_settles_on_the_target_speed(self, c4):
+        cfg = H._harness_cfg(overlay="config/acc_corridor.yaml")
+        assert cfg["safety"]["max_speed"] > cfg["trajectory"]["target_speed"] == cfg["control"]["longitudinal"]["max_speed"]   # the two keys differ here
+        between = np.isin(c4.col("state").astype(str), ("keep", "prepare", "cooldown"))
+        assert float(c4.col("speed").astype(float).max()) > float(cfg["trajectory"]["target_speed"])   # the condition is exercised
+        assert not c4.col("lmpc_fallback").any() and set(c4.col("regime").astype(int)) == {H.LMPC}
+        assert np.abs(c4.col("e_ref").astype(float)[between]).max() < 0.05                         # 0.02 m; 3.6 m on the old limit

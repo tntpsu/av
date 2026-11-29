@@ -387,6 +387,37 @@ class TestCorridorRows:
         assert r.next_steps == ["C2: re-run once; diagnose if the WARN repeats."]
 
 
+ACC_CORRIDOR_C45 = """ACC SCENARIO SWEEP — Night 99 (2026-11-30)
+C3  (i79_nb_km3_c3_hard_brake)        i79_nb_km3_steep_curve 2d    PASS 100.0   S100 T100 B100
+C4  (i79_nb_km37_c4_abort_accelerating_follower)  i79_nb_km37_rolling fresh PASS   n/a      (lane: C4: 2 success + 1 justified abort, LC 100, coll 0, TTC 19.8, lint F0 W0)
+C5  (i79_nb_km3_c5_brake_to_stop)     i79_nb_km3_steep_curve fresh WARN 100.0   S100 T100 B100
+GATE: PASS
+pass=2  fail=0  warn=1  skip=0  amb=0  total=3
+
+Warnings:
+  C5 — i79_nb_km3_c5_brake_to_stop [i79_nb_km3_steep_curve, fresh]
+    Root cause: lint WARN only; the Expected: line holds.
+    Action: re-run once; diagnose if the WARN repeats.
+"""
+
+
+class TestCorridorAbortAndStopRows:
+    """2026-11-29 (O2): C4 (the corridor abort, a lane-change row with the longest id in the report) and C5 (the corridor brake to a stop, a following
+    row) join C1–C3. The id class already accepts them; this pins their rows, the lane note and a C5 card beside a row from the earlier family."""
+
+    def test_c4_and_c5_rows_parse(self):
+        r = rr.parse_acc_sweep(ACC_CORRIDOR_C45, "2026-11-30")
+        assert [row[0] for row in r.rows] == ["C3 i79_nb_km3_c3_hard_brake", "C4 i79_nb_km37_c4_abort_accelerating_follower", "C5 i79_nb_km3_c5_brake_to_stop"]
+        c4, c5 = r.rows[1], r.rows[2]
+        assert c4[1] == "i79_nb_km37_rolling" and c4[3] == "PASS" and c4[4] == "n/a" and c4[5].startswith("(lane: C4: 2 success + 1 justified abort")
+        assert c5[1] == "i79_nb_km3_steep_curve" and c5[3] == "WARN" and c5[4] == "100.0"
+
+    def test_a_c5_card_owns_its_action(self):
+        r = rr.parse_acc_sweep(ACC_CORRIDOR_C45, "2026-11-30")
+        assert [(c.title.split(" — ")[0], c.verdict) for c in r.cards] == [("C5", "WARN")]
+        assert r.next_steps == ["C5: re-run once; diagnose if the WARN repeats."]
+
+
 class TestStaleReport:
     """2026-11-22: the acc-sweep died on the usage limit before its report and the mail showed GATE PASS from the 11-21 file.
 

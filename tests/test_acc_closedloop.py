@@ -77,6 +77,7 @@ from acc_closedloop_harness import (
     run_g2_from_rest,
     run_h5_stop_go,
     run_h6_close_gap, run_profile_hold, measured_map_plant_2026_11_04, UNITY_BRAKE_MAP_2026_11_04_DECEL,
+    run_corridor_brake_to_stop,
     UNITY_BRAKE_MAP_2026_11_08_DECEL,
 )
 from control.acc_controller import ACCController, ACCParams  # noqa: E402
@@ -132,6 +133,12 @@ def legacy_highway_cfg() -> dict:
     observed under THIS stack, so the calibration/mechanism tests pin it; the
     production tests use `highway_cfg` (now the 8-key minimal overlay)."""
     return load_scenario_config("config/legacy/acc_highway_full_2026-03.yaml")
+
+
+@pytest.fixture(scope="module")
+def corridor_cfg() -> dict:
+    """The I-79 corridor ACC overlay (C1–C5)."""
+    return load_scenario_config("config/acc_corridor.yaml")
 
 
 def _legacy_cfg(cfg: dict) -> dict:
@@ -992,3 +999,42 @@ class TestPlantIdentification2026_11_08:
             assert mp.brake_decel(6.0, b) == pytest.approx(-5.0 * b, rel=0.25), (b, mp.brake_decel(6.0, b))
         assert UNITY_BRAKE_MAP_2026_11_08_DECEL[-1] == -5.0 and UNITY_BRAKE_MAP_2026_11_04_DECEL[5] == -0.45   # the tyre-polluted bin, kept for the record
 
+
+class TestCorridorBrakeToStop:
+    """C5 (2026-11-29, O2), scenario `i79_nb_km3_c5_brake_to_stop`: on the km 3 descent (−2.9 %) a 10 m/s lead brakes at 3 m/s² to a
+    stop at 45 s; production corridor config, both display-mode frame patterns. Unity's probes of 2026-11-27 (awake 18:11 / asleep 18:15):
+    TTC min 3.15 / 3.11 s, deepest IDM demand −1.29 m/s², first standstill at 58.57 s 2.56 m behind / 57.88 s 2.72 m, rest gap
+    2.07 / 2.03 m, 0 collisions, 0 emergency-brake events. The twin's approach is the harder one (−1.48 / −1.84 m/s²)."""
+
+    UNITY_IDM_MIN_MPS2 = -1.29
+    BRAKE_AT_S = 45.0
+
+    @pytest.fixture(scope="class", params=["awake", "asleep"])
+    def stop(self, request, corridor_cfg):
+        return run_corridor_brake_to_stop(corridor_cfg, cadence=request.param)
+
+    def _first_standstill(self, r) -> int:
+        t = r.col("t"); v = r.col("speed")
+        return next(k for k in range(len(t)) if t[k] >= self.BRAKE_AT_S and v[k] < 0.05)
+
+    def test_no_contact_no_estop_and_ttc_above_the_gate(self, stop):
+        assert not stop.collided and stop.frames_in(*ESTOP_STATES) == 0 and stop.frames_in("EMERGENCY_BRAKE") == 0, stop.summary()
+        assert stop.ttc_min_acc_active() >= TTC_GATE_S, stop.summary()                       # 3.14 awake / 2.92 asleep
+
+    def test_the_car_comes_to_rest_behind_the_stopped_lead(self, stop):
+        k = self._first_standstill(stop)
+        assert 56.0 < stop.col("t")[k] < 60.0 and stop.col("true_bumper_gap_m")[k] == pytest.approx(2.5, abs=0.25), stop.summary()
+        assert stop.col("speed")[-1] < 0.05 and stop.col("lead_speed")[-1] == 0.0 and stop.min_true_gap() > 1.5, stop.summary()
+
+    def test_the_approach_demand_is_at_least_unitys(self, stop):
+        """The twin certifies an ordering on a HARDER approach than Unity drove; if it ever asks for less than Unity did, its pass
+        stops being evidence."""
+        post = [a for t, a in zip(stop.col("t"), stop.col("acc_idm_accel_mps2")) if t >= self.BRAKE_AT_S and math.isfinite(a)]
+        assert -2.2 < min(post) <= self.UNITY_IDM_MIN_MPS2, min(post)                        # −1.48 awake / −1.84 asleep
+
+    @pytest.mark.xfail(strict=True, reason="T-ACC-STANDSTILL-GAP-CREEP (open, named 2026-11-27): after the first standstill the car "
+                       "moves again behind a lead that stays stopped — 0.16 throttle pulses and brake releases on the descent walk the "
+                       "gap from 2.57 to 1.99 m (awake; Unity 2.56 → 2.07 m). The reproducer; its fix un-marks it.")
+    def test_a_stopped_car_stays_stopped_behind_a_stopped_lead(self, stop):
+        k = self._first_standstill(stop)
+        assert max(stop.col("speed")[k:]) < 0.05

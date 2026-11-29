@@ -753,6 +753,33 @@ def run_h6_close_gap(cfg: Optional[dict] = None, **kw) -> ClosedLoopResult:
     return run_closedloop(**params)
 
 
+def run_corridor_brake_to_stop(cfg: Optional[dict] = None, *, cadence: str = "asleep", **kw) -> ClosedLoopResult:
+    """C5 (2026-11-29, O2), `i79_nb_km3_c5_brake_to_stop`: the I-79 km 3 descent (−2.9 %), ego from rest 30 m centre-to-centre behind a
+    10 m/s lead that brakes at 3 m/s² to a STOP at 45 s, ego target 12 m/s, 90 s, on the corridor overlay. ``cadence`` picks the frame
+    pattern the two display modes produce (``"awake"``: regular 50 ms; ``"asleep"``: alternating 34 / 70 ms).
+
+    An upper bound on the approach, not a prediction: the deepest IDM demand here is −1.48 (awake) / −1.84 m/s² (asleep) where Unity's
+    probes of 2026-11-27 (18:11 / 18:15) read −1.29 in both modes with TTC min 3.15 / 3.11 s. What this twin certifies is the ordering —
+    no contact, no e-stop, TTC above the gate, the car at rest behind the lead — on a spec harder than the one Unity drove.
+    """
+    cfg = cfg or load_scenario_config("config/acc_corridor.yaml")
+    awake = cadence == "awake"
+    mean_dt = FRAME_DT_AWAKE_S if awake else sum(FRAME_DT_PATTERN_ASLEEP) / 2.0
+    params = dict(
+        cfg=cfg,
+        lead=LeadProfile(speed=10.0, brake_at_s=45.0, decel=3.0, brake_to=0.0),
+        grade_rad=-0.029,
+        ego_speed0=0.0,
+        gap0=30.0 - RADAR_RANGE_OFFSET_MEASURED_M,
+        free_flow_target=12.0,
+        n_frames=int(90.0 / mean_dt),
+        dt=mean_dt,
+        dt_pattern=None if awake else FRAME_DT_PATTERN_ASLEEP,
+    )
+    params.update(kw)
+    return run_closedloop(**params)
+
+
 @dataclass
 class ProfileHoldResult:
     """Speed-hold run with no lead: the planner at target hands the controller reference_accel 0."""

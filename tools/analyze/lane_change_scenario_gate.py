@@ -22,6 +22,8 @@ behind it (peak path error, the 0.95 m/s² promotion bar) or a lint WARN.
 Corridor scenarios (2026-11-27, O2): a scenario is a lane-change scenario when it has a table in `EXPECTATIONS` — the track_id prefix is no longer
 the test. C1 (`i79_nb_km37_c1_pass_and_return`) is L5's table in the corridor's lane indices (two lanes, ego lane 1: pass 1 → 0, return 0 → 1), and
 its promotion bar is read against each change's own a_rem (`CORRIDOR_ACCEL_P95_WARN_FRACTION`), not against the 0.95 constant of the 0.10 g budget.
+C4 (`i79_nb_km37_c4_abort_accelerating_follower`, 2026-11-29) is L3's table in the same indices: the change that is aborted is named by both of its
+ends (the abort record's `commit_from` / `commit_to`), because a two-lane run also holds a return 0 → 1 that an unnamed abort check would accept.
 """
 from __future__ import annotations
 
@@ -79,6 +81,33 @@ def is_lane_change_scenario(track_id: str) -> bool:
     return track_id in EXPECTATIONS
 
 
+def abort_records(events, *, t, t0, prog, rfo, state, length, n) -> List[Dict[str, Any]]:
+    """Per abort: the commit it reverts (the LAST one before it — its time and both lane ends), the progress reached, the car's excursion from where it
+    was at that commit, and whether it is back within ABORT_RETURN_WITHIN_S. Pure, so the lane ends the corridor table reads are pinned without a recording."""
+    aborts = []
+    commits = [e for e in events if e["kind"] == "commit"]
+    for ev in [e for e in events if e["kind"] == "abort"]:
+        k = ev["frame"]
+        c = max([e for e in commits if e["frame"] < k], key=lambda e: e["frame"], default=None)
+        rec: Dict[str, Any] = {"t_s": ev["t_s"], "reason": ev["reason"], "margin_mps2": ev.get("safety_margin_mps2"),
+                               "progress_at_abort": float(np.nanmax(prog[max(0, k - 2):k + 1])) if prog is not None else None,
+                               "commit_t_s": c["t_s"] if c else None,
+                               "commit_from": c.get("from") if c else None, "commit_to": c.get("to") if c else None}
+        if c is not None and rfo is not None and t is not None:
+            i0 = c["frame"]; i1 = int(min(n - 1, np.searchsorted(t, t[k] + ABORT_RETURN_WITHIN_S)))
+            j = k
+            while j + 1 < n and state is not None and state[j + 1] == "abort":
+                j += 1
+            i_end = max(i1, j)                                                 # the abort path's end (state leaves `abort`), at least the return horizon
+            rec["abort_path_end_s"] = round(float(t[j] - t0), 2)
+            rec["abort_path_length_m"] = float(length[k]) if length is not None and np.isfinite(length[k]) else None
+            rec["excursion_m"] = round(float(np.nanmax(np.abs(rfo[i0:i_end + 1] - rfo[i0]))), 3)
+            rec["offset_from_origin_at_return_s_m"] = round(float(abs(rfo[i1] - rfo[i0])), 3)
+        rec["planned_clearance_m"] = ev.get("abort_clearance_m"); rec["planned_turnaround_m"] = ev.get("abort_turnaround_m")
+        aborts.append(rec)
+    return aborts
+
+
 def gather(path: Path, scenario: Optional[str] = None) -> Dict[str, Any]:
     """Every fact the expectation tables read, from the shared helpers — one pass over the recording."""
     path = Path(path)
@@ -117,28 +146,7 @@ def gather(path: Path, scenario: Optional[str] = None) -> Dict[str, Any]:
                                                    "abort_tracking_margin_m", "abort_decision", "abort_lateral_accel_budget_mps2")}
         prog = lca._arr(f, lca.F_PROG, n); rfo = lca._arr(f, lca.F_RFO, n); tgt = lca._arr(f, "control/target_lane_index", n)
         state = lca._str(f, lca.F_STATE, n); length = lca._arr(f, lca.F_LEN, n)
-        # per abort: the progress reached, the car's excursion from where it was at the commit, and whether it is back within ABORT_RETURN_WITHIN_S
-        aborts = []
-        commits = [e for e in facts["events"] if e["kind"] == "commit"]
-        for ev in [e for e in facts["events"] if e["kind"] == "abort"]:
-            k = ev["frame"]
-            c = max([e for e in commits if e["frame"] < k], key=lambda e: e["frame"], default=None)
-            rec: Dict[str, Any] = {"t_s": ev["t_s"], "reason": ev["reason"], "margin_mps2": ev.get("safety_margin_mps2"),
-                                   "progress_at_abort": float(np.nanmax(prog[max(0, k - 2):k + 1])) if prog is not None else None,
-                                   "commit_t_s": c["t_s"] if c else None}
-            if c is not None and rfo is not None and t is not None:
-                i0 = c["frame"]; i1 = int(min(n - 1, np.searchsorted(t, t[k] + ABORT_RETURN_WITHIN_S)))
-                j = k
-                while j + 1 < n and state is not None and state[j + 1] == "abort":
-                    j += 1
-                i_end = max(i1, j)                                                 # the abort path's end (state leaves `abort`), at least the return horizon
-                rec["abort_path_end_s"] = round(float(t[j] - t0), 2)
-                rec["abort_path_length_m"] = float(length[k]) if length is not None and np.isfinite(length[k]) else None
-                rec["excursion_m"] = round(float(np.nanmax(np.abs(rfo[i0:i_end + 1] - rfo[i0]))), 3)
-                rec["offset_from_origin_at_return_s_m"] = round(float(abs(rfo[i1] - rfo[i0])), 3)
-            rec["planned_clearance_m"] = ev.get("abort_clearance_m"); rec["planned_turnaround_m"] = ev.get("abort_turnaround_m")
-            aborts.append(rec)
-        facts["aborts"] = aborts
+        facts["aborts"] = abort_records(facts["events"], t=t, t0=t0, prog=prog, rfo=rfo, state=state, length=length, n=n)
         # L3b (2026-11-15): the follower gap in the ego's PHYSICAL lane after the first commit past the abort point (Unity's per-lane table; −1 = none).
         # Unity's actors do not react to the ego and lead_collision_detected only sees the radar lead, so a rear approach is read from the table.
         cps = [e for e in facts["events"] if e["kind"] == "commit_past"]
@@ -449,6 +457,38 @@ def expect_c1(F: Dict[str, Any]) -> List[Check]:
     return out
 
 
+def expect_c4(F: Dict[str, Any]) -> List[Check]:
+    """C4 — abort of a pass on a two-lane corridor (ego lane 1, passing lane 0): L3's table in the corridor's lane indices. On two lanes the run holds
+    changes in BOTH directions (the pass 1 → 0, the keep-right return 0 → 1), so the table names the ends of the change that is aborted — the commit's,
+    from the abort record, and the scorer's — and a record without them fails. No promotion bar, as on L3: the universal `car_within_budget` FAIL and
+    `peak_path_error` WARN read every completed change."""
+    ab = F["aborts"]; lc = F["lane_compliance"]; ch = lc["changes"]
+    first = ab[0] if ab else None
+    pmax = float(F["config"].get("abort_progress_max") or 0.5)
+    ends = (first.get("commit_from"), first.get("commit_to")) if first else (None, None)
+    out = [_chk("one_justified_abort", len(ab) == 1 and first["reason"] == "aborted_follower" and lc["n_aborted_justified"] == 1 and lc["n_aborted"] == 0,
+                "FAIL", f"aborts {[(a['t_s'], a['reason']) for a in ab]}; scorer justified {lc['n_aborted_justified']} unjustified {lc['n_aborted']}"),
+           _chk("aborted_change_is_the_pass", ends == (1, 0) and bool(ch) and ch[0][1:4] == (1, 0, "aborted_justified"), "FAIL",
+                f"the aborted commit {ends[0]} → {ends[1]}, first scored change {ch[0] if ch else None} (expected the pass 1 → 0, aborted_justified)"),
+           _chk("abort_tracking_within_margin", _abort_tracking_ok(first, F), "WARN",
+                f"car beyond the planned turnaround {_abort_tracking_excess(first)} m vs the identified margin {F['config'].get('abort_tracking_margin_m')} m "
+                f"(planned body clearance {first.get('planned_clearance_m') if first else None} m at the abort)"),
+           _chk("body_in_origin_lane_after_abort", lc.get("n_abort_crossings", 0) == 0, "FAIL",
+                f"abort crossings (body beyond the origin lane's in-band ≥ 3 frames after the revert) {lc.get('n_abort_crossings', 0)}"),
+           _chk("abort_on_origin_side", bool(first) and (first.get("progress_at_abort") or 0) <= pmax, "FAIL",
+                f"progress at the abort {first.get('progress_at_abort') if first else None} (abort_progress_max {pmax})"),
+           _chk("abort_excursion", bool(first) and first.get("excursion_m") is not None and first["excursion_m"] <= ABORT_EXCURSION_MAX_M, "FAIL",
+                f"peak excursion toward lane 0 over the whole abort {first.get('excursion_m') if first else None} m (≤ {ABORT_EXCURSION_MAX_M}: the body stays on the lane-1 side of the divider)"),
+           _chk("back_in_origin_lane", bool(first) and first.get("offset_from_origin_at_return_s_m") is not None and first["offset_from_origin_at_return_s_m"] <= 0.5, "FAIL",
+                f"offset from the origin-lane position {ABORT_RETURN_WITHIN_S:.0f} s after the abort {first.get('offset_from_origin_at_return_s_m') if first else None} m"),
+           _chk("abort_follows_the_commit", bool(first) and first.get("commit_t_s") is not None and 0.3 <= (first["t_s"] - first["commit_t_s"]) <= 4.0, "FAIL",
+                f"commit {first.get('commit_t_s') if first else None} s → abort {first.get('t_s') if first else None} s (the follower accelerates 0.5 s after the commit)"),
+           _chk("no_failed_change", lc["n_failed"] == 0, "FAIL", f"failed {lc['n_failed']}"),
+           _chk("later_changes_legitimate", _later_changes_legitimate(ch) and all((c[1], c[2]) in ((1, 0), (0, 1)) for c in ch), "FAIL",
+                f"changes {ch} (a later pass 1 → 0 and the keep-right return 0 → 1 are legitimate once the fast follower is gone)")]
+    return out
+
+
 EXPECTATIONS: Dict[str, Callable[[Dict[str, Any]], List[Check]]] = {
     "highway_3lane_l2_pass_slow_lead": expect_l2,
     "highway_3lane_l3_abort_accelerating_follower": expect_l3,
@@ -458,12 +498,13 @@ EXPECTATIONS: Dict[str, Callable[[Dict[str, Any]], List[Check]]] = {
     "highway_3lane_l4_stay_when_unsafe": expect_l4,
     "highway_3lane_l5_pass_and_return": expect_l5,
     "i79_nb_km37_c1_pass_and_return": expect_c1,
+    "i79_nb_km37_c4_abort_accelerating_follower": expect_c4,
 }
 SHORT_ID = {"highway_3lane_l2_pass_slow_lead": "L2", "highway_3lane_l3_abort_accelerating_follower": "L3",
             "highway_3lane_l3b_late_follower_commit_past": "L3b", "highway_3lane_l3c_reactive_aggressive_follower": "L3c",
             "highway_3lane_l3d_two_reactive_followers": "L3d",
             "highway_3lane_l4_stay_when_unsafe": "L4", "highway_3lane_l5_pass_and_return": "L5",
-            "i79_nb_km37_c1_pass_and_return": "C1"}
+            "i79_nb_km37_c1_pass_and_return": "C1", "i79_nb_km37_c4_abort_accelerating_follower": "C4"}
 
 
 def evaluate(F: Dict[str, Any]) -> Dict[str, Any]:

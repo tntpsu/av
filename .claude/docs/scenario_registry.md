@@ -23,9 +23,10 @@ its ACC overlay.** Verify after any re-seed: the recording's merged config must 
 **Lane-change scenarios (L2–L5, highway_3lane):** the verdict is `python3 tools/analyze/lane_change_scenario_gate.py <recording>` (2026-11-14) — not
 the ACC cards; see `.claude/commands/acc-sweep.md`. Their `track_id` is the YAML stem, one per scenario.
 
-**Corridor scenarios (C1–C3, I-79 corridors, 2026-11-27):** the road is a COPY of a `tracks/corridors/` file (the scenario's `# base:` header),
-the overlay is `config/acc_corridor.yaml`. C1 is a lane-change scenario — the gate tool judges it, on its own two-lane table. C2 / C3 are
-FOLLOWING scenarios judged on their `Expected:` line like H5 / H3; the gate tool has no table for them (exit 3).
+**Corridor scenarios (C1–C5, I-79 corridors, 2026-11-27; C4 / C5 2026-11-29):** the road is a COPY of a `tracks/corridors/` file (the
+scenario's `# base:` header), the overlay is `config/acc_corridor.yaml`. C1 and C4 are lane-change scenarios — the gate tool judges each on
+its own two-lane table (C4: one justified abort of the pass, then the pass and the return). C2 / C3 / C5 are FOLLOWING scenarios judged on
+their `Expected:` line like H5 / H3; the gate tool has no table for them (exit 3).
 
 ```bash
 ./start_av_stack.sh --skip-unity-build-if-clean \
@@ -73,6 +74,8 @@ FOLLOWING scenarios judged on their `Expected:` line like H5 / H3; the gate tool
 | `i79_nb_km37_c1_pass_and_return` | c1, corridor pass | `tracks/scenarios/i79_nb_km37_c1_pass_and_return.yml` | `config/acc_corridor.yaml` | 120 | 12 m/s / lead 120 m ahead at a constant 8 m/s, passing lane free: pass 1 → 0 then return 0 → 1, both on the R889 left arc, +0.6 … +3.0 % grade — verdict from the gate tool (C1 table) — 2026-11-27 |
 | `i79_nb_km53_c2_stop_go_blocked` | c2, corridor stop go | `tracks/scenarios/i79_nb_km53_c2_stop_go_blocked.yml` | `config/acc_corridor.yaml` | 90 | 12 m/s / start at station 300 m; lead 20 m ahead on H5's 0↔8 m/s 20 s sinusoid, a second actor on the same profile beside it in the passing lane: stop-and-go FOLLOWING on a +3.5 % climb, 0 lane changes — 2026-11-27 |
 | `i79_nb_km3_c3_hard_brake` | c3, corridor hard brake | `tracks/scenarios/i79_nb_km3_c3_hard_brake.yml` | `config/acc_corridor.yaml` | 90 | 12 m/s / lead 30 m ahead at 10 m/s, brakes at t = 45 s (3 m/s²) to 3 m/s on the −2.9 % descent; this copy declares `lane_change_permitted: false` — 2026-11-27 |
+| `i79_nb_km37_c4_abort_accelerating_follower` | c4, corridor abort | `tracks/scenarios/i79_nb_km37_c4_abort_accelerating_follower.yml` | `config/acc_corridor.yaml` | 120 | C1 plus a lane-0 actor at 8 m/s that the ego passes on its right and that accelerates (8 m/s² toward 25 m/s) 0.5 s after the ego commits 1 → 0: ONE justified abort of the pass, the body stays in lane 1, then the pass and the return — verdict from the gate tool (C4 table) — 2026-11-29 |
+| `i79_nb_km3_c5_brake_to_stop` | c5, corridor brake to stop | `tracks/scenarios/i79_nb_km3_c5_brake_to_stop.yml` | `config/acc_corridor.yaml` | 90 | C3 with the lead braking (3 m/s²) to a STANDSTILL at t = 45 s and staying stopped on the −2.9 % descent; `lane_change_permitted: false`; known exposure T-ACC-STANDSTILL-GAP-CREEP (the stopped car creeps toward the lead; not a gate) — 2026-11-29 |
 
 `config/acc_highway.yaml` sets `control.longitudinal.target_speed: 15.0`; `config/acc_autobahn.yaml`
 and `config/acc_hill_highway.yaml` set their own. The overlays are the minimal 2026-10-09 form (ACC block

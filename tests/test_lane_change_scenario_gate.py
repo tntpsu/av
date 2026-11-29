@@ -55,7 +55,7 @@ def _failed(R):
 class TestTables:
     def test_every_registry_scenario_has_a_table(self):
         reg_rows = [ln for ln in (REPO / ".claude" / "docs" / "scenario_registry.md").read_text().splitlines()
-                    if ("highway_3lane_l" in ln or "_c1_pass_and_return" in ln) and ln.startswith("|")]
+                    if ("highway_3lane_l" in ln or "_c1_pass_and_return" in ln or "_c4_abort_accelerating_follower" in ln) and ln.startswith("|")]
         ids = {ln.split("|")[1].strip().strip("`") for ln in reg_rows}
         assert ids == set(G.EXPECTATIONS) == set(G.SHORT_ID)
 
@@ -218,6 +218,133 @@ class TestL3:
         assert R["verdict"] == "WARN" and not _failed(R)
 
 
+C4 = "i79_nb_km37_c4_abort_accelerating_follower"
+
+
+def _c4(**over) -> dict:
+    """A PASSing C4 run's facts, shaped like the 2026-11-27 probe with the display awake: the pass 1 → 0 is aborted behind the accelerating follower,
+    then the pass and the keep-right return complete."""
+    base = dict(
+        lane_compliance={"changes": [(38.9, 1, 0, "aborted_justified", None), (48.6, 1, 0, "success", 4.7), (75.3, 0, 1, "success", 3.5)],
+                         "n_success": 2, "n_aborted_justified": 1, "abort_returns": [40.1], "lateral_accel_p95": 0.81},
+        aborts=[{"t_s": 40.1, "reason": "aborted_follower", "margin_mps2": -0.03, "progress_at_abort": 0.17, "commit_t_s": 38.9, "commit_from": 1,
+                 "commit_to": 0, "excursion_m": 0.37, "offset_from_origin_at_return_s_m": 0.01, "abort_path_length_m": 23.7, "abort_path_end_s": 42.5,
+                 "planned_clearance_m": 0.585, "planned_turnaround_m": 1.535}],
+        events=[{"frame": 780, "kind": "commit", "reason": "committed", "t_s": 38.9, "from": 1, "to": 0, "safety_margin_mps2": 3.3},
+                {"frame": 803, "kind": "abort", "reason": "aborted_follower", "t_s": 40.1, "safety_margin_mps2": -0.03},
+                {"frame": 975, "kind": "commit", "reason": "committed", "t_s": 48.6, "from": 1, "to": 0, "safety_margin_mps2": 3.1},
+                {"frame": 1510, "kind": "commit", "reason": "committed", "t_s": 75.3, "from": 0, "to": 1, "safety_margin_mps2": 2.5}],
+        reasons={"committed": 3, "aborted_follower": 1, "aborting": 50, "changing": 350, "unsafe_follower": 96, "no_incentive": 700},
+        tracking_overhead={"rho_planner": 0.5, "changes": [
+            {"car_p95": 0.48, "path_p95": 0.45, "rho_measured": 0.07, "a_rem": 1.09, "peak_abs_error_m": 0.03, "car_over_budget": False, "under_reserved": False},
+            {"car_p95": 0.81, "path_p95": 0.66, "rho_measured": 0.22, "a_rem": 1.02, "peak_abs_error_m": 0.07, "car_over_budget": False, "under_reserved": False}]},
+        config={"abort_tracking_margin_m": 0.20}, overall=99.4, ttc_min_s=19.8)
+    over = {k: ({**base[k], **v} if isinstance(v, dict) and isinstance(base.get(k), dict) else v) for k, v in over.items()}   # a partial dict overrides its keys only
+    return _facts(C4, **{**base, **over})
+
+
+class TestC4:
+    """2026-11-29 (O2): abort of a pass on a real two-lane road — L3's table in the corridor's lane indices, the aborted change named by both ends."""
+
+    def test_abort_then_pass_and_return_passes(self):
+        R = G.evaluate(_c4())
+        assert R["verdict"] == "PASS" and not [c["name"] for c in R["checks"] if not c["ok"]]
+        assert R["note"].startswith("(lane: C4: 2 success + 1 justified abort, LC 100, coll 0, TTC 19.8, lint F0 W0, car p95 0.81, lateral 99.4")
+
+    def test_the_highway_lane_indices_are_not_the_corridors(self):
+        """The copy is fed the original's passing facts, as C1 was with L5's: L3's run (the pass 2 → 1 aborted on three lanes) names neither the
+        corridor's pass nor lanes the corridor has; and a pass-and-return with no abort (C1's run) is not this scenario."""
+        l3 = TestL3()._l3()
+        assert {"aborted_change_is_the_pass", "later_changes_legitimate"} <= _failed(G.evaluate(_facts(C4, **{
+            k: l3[k] for k in ("lane_compliance", "aborts", "reasons")})))
+        c1 = _c1()
+        assert {"one_justified_abort", "aborted_change_is_the_pass", "abort_on_origin_side", "abort_excursion"} <= _failed(G.evaluate(_facts(C4, **{
+            k: c1[k] for k in ("lane_compliance", "events", "tracking_overhead")})))
+
+    def test_an_abort_of_the_return_is_not_this_scenarios_abort(self):
+        """Two lanes hold a change in each direction. An abort of the keep-right return 0 → 1 after a completed pass satisfies every check L3's table
+        has (one justified abort, on the origin side, a small excursion) — only the named ends tell it from the abort this scenario exists for."""
+        F = _c4(lane_compliance={"changes": [(38.9, 1, 0, "success", 4.7), (61.4, 0, 1, "aborted_justified", None), (75.3, 0, 1, "success", 3.5)]})
+        F["aborts"][0].update(t_s=62.6, commit_t_s=61.4, commit_from=0, commit_to=1)
+        R = G.evaluate(F)
+        assert _failed(R) == {"aborted_change_is_the_pass"} and "0 → 1" in [c for c in R["checks"] if c["name"] == "aborted_change_is_the_pass"][0]["detail"]
+
+    def test_both_readers_must_name_the_pass(self):
+        F = _c4(); F["aborts"][0].update(commit_from=None, commit_to=None)          # no commit before the abort: nothing says what was reverted
+        assert "aborted_change_is_the_pass" in _failed(G.evaluate(F))
+        F = _c4(); del F["aborts"][0]["commit_from"], F["aborts"][0]["commit_to"]   # a record written before the ends were recorded
+        assert "aborted_change_is_the_pass" in _failed(G.evaluate(F))
+        F = _c4(lane_compliance={"changes": [(30.0, 1, 0, "success", 4.7), (38.9, 1, 0, "aborted_justified", None), (75.3, 0, 1, "success", 3.5)]})
+        assert "aborted_change_is_the_pass" in _failed(G.evaluate(F))               # the scorer's FIRST change is not the aborted one
+
+    def test_the_abort_gates_are_l3s(self):
+        F = _c4(); F["aborts"][0]["excursion_m"] = 0.95                             # the body over the divider, into lane 0
+        R = G.evaluate(F)
+        assert "abort_excursion" in _failed(R) and "lane-1 side" in [c for c in R["checks"] if c["name"] == "abort_excursion"][0]["detail"]
+        F = _c4(); F["aborts"][0]["progress_at_abort"] = 0.6
+        assert "abort_on_origin_side" in _failed(G.evaluate(F))
+        F = _c4(); F["aborts"][0]["offset_from_origin_at_return_s_m"] = 0.8
+        assert "back_in_origin_lane" in _failed(G.evaluate(F))
+        F = _c4(); F["aborts"][0]["t_s"] = 38.95                                    # an abort 0.05 s after the commit is not the follower's doing
+        assert "abort_follows_the_commit" in _failed(G.evaluate(F))
+        F = _c4(); F["aborts"][0]["reason"] = "aborted_manual"; F["lane_compliance"]["n_aborted"] = 1; F["lane_compliance"]["n_aborted_justified"] = 0
+        assert "one_justified_abort" in _failed(G.evaluate(F))
+
+    def test_the_margin_is_a_warn_and_a_final_change_cut_by_the_run_end_is_not_a_failure(self):
+        F = _c4(); F["aborts"][0]["excursion_m"] = 0.50                             # 0.235 m beyond the planned turnaround vs the 0.20 m margin
+        R = G.evaluate(F)
+        assert R["verdict"] == "WARN" and not _failed(R) and [c["name"] for c in R["checks"] if not c["ok"]] == ["abort_tracking_within_margin"]
+        cut = [(38.9, 1, 0, "aborted_justified", None), (48.6, 1, 0, "success", 4.7), (114.0, 0, 1, "incomplete", None)]
+        R = G.evaluate(_c4(lane_compliance={"changes": cut, "n_success": 1, "n_incomplete": 1}))
+        assert R["verdict"] == "PASS" and "1 incomplete at the run end" in R["note"]
+        mid = [(38.9, 1, 0, "aborted_justified", None), (48.6, 1, 0, "failed", None), (75.3, 0, 1, "success", 3.5)]
+        assert {"no_failed_change", "later_changes_legitimate"} <= _failed(G.evaluate(_c4(lane_compliance={"changes": mid, "n_success": 1, "n_failed": 1})))
+
+    def test_no_promotion_bar_but_the_universal_gates(self):
+        F = _c4(); F["tracking_overhead"]["changes"][1]["car_p95"] = 1.00           # over C1's bar (0.968 × a_rem 1.02 = 0.99), under the FAIL: no finding here
+        assert G.evaluate(F)["verdict"] == "PASS"
+        F = _c4(); F["tracking_overhead"]["changes"][1]["car_over_budget"] = True
+        assert "car_within_budget" in _failed(G.evaluate(F))
+        F = _c4(collisions=1, ttc_min_s=1.4, lint={"fail": ["scenario_config_overlay"], "warn": []})
+        assert {"collisions", "ttc_min", "lint_fail"} <= _failed(G.evaluate(F))
+
+
+class TestAbortRecords:
+    """2026-11-29: the abort record names the commit it reverts by BOTH lane ends — what C4's table reads. The builder is pure, so it is pinned here
+    without a recording (the recordings cycle nightly)."""
+
+    @staticmethod
+    def _arrays(n=600):
+        t = 100.0 + 0.05 * np.arange(n)                                             # unity_time does not start at 0
+        rfo = np.zeros(n); rfo[200:230] = np.linspace(0.0, 0.40, 30); rfo[230:260] = np.linspace(0.40, 0.02, 30); rfo[260:] = 0.02
+        prog = np.zeros(n); prog[200:224] = np.linspace(0.0, 0.18, 24)
+        state = np.array(["keep"] * n, dtype=object); state[200:224] = "change"; state[224:270] = "abort"
+        length = np.full(n, np.nan); length[224] = 23.7
+        return dict(t=t, t0=float(t[0]), prog=prog, rfo=rfo, state=state, length=length, n=n)
+
+    ABORT = {"kind": "abort", "frame": 224, "t_s": 11.2, "reason": "aborted_follower", "safety_margin_mps2": -0.03, "abort_clearance_m": 0.585,
+             "abort_turnaround_m": 1.535}
+
+    def test_the_record_names_the_reverted_commits_ends_and_the_table_accepts_it(self):
+        ev = [{"kind": "commit", "frame": 200, "t_s": 10.0, "from": 1, "to": 0}, self.ABORT,
+              {"kind": "commit", "frame": 400, "t_s": 20.0, "from": 1, "to": 0}, {"kind": "commit", "frame": 520, "t_s": 26.0, "from": 0, "to": 1}]
+        (a,) = G.abort_records(ev, **self._arrays())
+        assert (a["commit_from"], a["commit_to"], a["commit_t_s"]) == (1, 0, 10.0) and a["progress_at_abort"] == pytest.approx(0.18)
+        assert a["excursion_m"] == pytest.approx(0.40, abs=0.01) and a["offset_from_origin_at_return_s_m"] == pytest.approx(0.02, abs=1e-3)
+        assert a["abort_path_end_s"] == pytest.approx(0.05 * 269, abs=0.01) and a["abort_path_length_m"] == 23.7
+        assert (a["planned_clearance_m"], a["planned_turnaround_m"]) == (0.585, 1.535)
+        assert G.evaluate(_c4(aborts=[a]))["verdict"] == "PASS"                    # reader → table, end to end
+
+    def test_an_abort_of_a_later_change_reads_that_changes_ends(self):
+        ev = [{"kind": "commit", "frame": 100, "t_s": 5.0, "from": 1, "to": 0}, {"kind": "commit", "frame": 200, "t_s": 10.0, "from": 0, "to": 1}, self.ABORT]
+        (a,) = G.abort_records(ev, **self._arrays())
+        assert (a["commit_from"], a["commit_to"], a["commit_t_s"]) == (0, 1, 10.0)
+        assert "aborted_change_is_the_pass" in _failed(G.evaluate(_c4(aborts=[a])))
+        (b,) = G.abort_records([self.ABORT], **self._arrays())                      # no commit before it: the ends are None and the table fails on that
+        assert (b["commit_from"], b["commit_to"], b["commit_t_s"]) == (None, None, None) and "excursion_m" not in b
+        assert "aborted_change_is_the_pass" in _failed(G.evaluate(_c4(aborts=[b])))
+
+
 class TestPicker:
     def test_latest_per_scenario_reads_the_provenance_track_id(self, tmp_path):
         def w(name, tid, frames, mtime, exp=False):
@@ -236,8 +363,11 @@ class TestPicker:
         w("e.h5", "highway_h2_steady", 1900, 4_000_000)
         w("f.h5", "i79_nb_km37_c1_pass_and_return", 2500, 2_500_000)           # a corridor scenario WITH a table (2026-11-27)
         w("g.h5", "i79_nb_km53_c2_stop_go_blocked", 1900, 5_000_000)           # a corridor FOLLOWING scenario: the ACC gates' job, not this tool's
+        w("h.h5", "i79_nb_km37_c4_abort_accelerating_follower", 2500, 2_600_000)   # the corridor abort has a table (2026-11-29)
+        w("i.h5", "i79_nb_km3_c5_brake_to_stop", 1900, 5_100_000)              # the corridor brake to a stop is a FOLLOWING scenario
         picks = G.latest_per_scenario(tmp_path)
-        assert {k: v.name for k, v in picks.items()} == {"highway_3lane_l4_stay_when_unsafe": "b.h5", "i79_nb_km37_c1_pass_and_return": "f.h5"}
+        assert {k: v.name for k, v in picks.items()} == {"highway_3lane_l4_stay_when_unsafe": "b.h5", "i79_nb_km37_c1_pass_and_return": "f.h5",
+                                                         "i79_nb_km37_c4_abort_accelerating_follower": "h.h5"}
 
 
 @pytest.mark.skipif(not list((REPO / "data" / "recordings").glob("recording_2026111*.h5")), reason="no recordings on disk")

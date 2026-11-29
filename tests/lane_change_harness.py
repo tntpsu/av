@@ -108,7 +108,7 @@ class Actor:
 class LaneChangeTrace:
     cols: Dict[str, List] = field(default_factory=lambda: {k: [] for k in (
         "t", "speed", "rfo", "y_ref", "e_ref", "d_origin", "target", "physical", "state", "reason", "incentive", "margin", "progress", "duration",
-        "kappa_ref", "heading_ref", "steering", "regime", "acc_active", "acc_state", "owner", "radar_gap", "lead_lane", "min_actor_gap",
+        "kappa_ref", "heading_ref", "steering", "regime", "lmpc_fallback", "acc_active", "acc_state", "owner", "radar_gap", "lead_lane", "min_actor_gap",
         "throttle", "brake", "collided", "station", "length", "abort_clearance", "abort_turnaround", "rear_gap")})
     lanes: int = 3
     lane_width_m: float = 3.6
@@ -304,7 +304,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
     sensor = ForwardRadarSensor(gap_alpha=float(acc_cfg.get("gap_alpha", 0.30)), rate_alpha=float(acc_cfg.get("rate_alpha", 0.20)),
                                 range_offset_m=float(acc_cfg.get("radar_range_offset_m", 0.0)))
     vc = VehicleController(full_config=cfg)
-    vc.longitudinal_controller.max_speed = float(cfg.get("control", {}).get("longitudinal", {}).get("max_speed", 17.0))
+    vc.longitudinal_controller.max_speed = float(cfg.get("safety", {}).get("max_speed", 10.0))   # the orchestrator's source: it is the QP's hard v ≤ v_max row
     plant_lat = make_plant(cfg, Path(0.0), ego_speed0, plant=plant)       # 2026-11-13: kinematic (11-08 plant) or dynamic (the sideslip bicycle)
     if plant == "dynamic":
         body_slip = True                                                 # the plant's own β replaces the steady model below
@@ -405,7 +405,8 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         state["speed"] = v; ref["velocity"] = v
         out = vc.compute_control(state, ref, return_metadata=True, dt=dt)
         cmd = float(out["steering"])
-        vc.update_last_steering_norm(cmd)                      # 2026-11-13: commit the sent command like the orchestrator; last_regime = int(out.get("regime", LMPC))
+        vc.update_last_steering_norm(cmd)                      # 2026-11-13: commit the sent command like the orchestrator
+        last_regime = int(out.get("regime", LMPC))
         # ── radar: Unity's association — nearest actor ahead in {physical, target} ───────────────────────────────
         lead = None
         for a in actors:
@@ -455,6 +456,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         c["length"].append(path.length_m if path is not None else float("nan")); c["station"].append(u)
         c["abort_clearance"].append(getattr(decision, "abort_clearance_m", float("nan")) if decision else float("nan")); c["abort_turnaround"].append(getattr(decision, "abort_turnaround_m", float("nan")) if decision else float("nan"))
         c["kappa_ref"].append(kappa_ref); c["heading_ref"].append(hdg); c["steering"].append(cmd); c["regime"].append(last_regime)
+        c["lmpc_fallback"].append(1 if out.get("mpc_fallback_active", False) else 0)
         c["acc_active"].append(float(acc_out.acc_active)); c["acc_state"].append(acc_state); c["owner"].append(owner)
         c["radar_gap"].append(float(raw["radar_fwd_distance_m"])); c["lead_lane"].append(lead.lane if lead is not None else -1)
         c["min_actor_gap"].append(min((abs(a.station) for a in actors), default=float("nan")))
@@ -545,6 +547,35 @@ def run_corridor_pass_behind_constant_lead(lead_speed: float = 6.3, gap0: float 
     return run_scenario(actors=[Actor(1, gap0, ActorProfile(lead_speed))], lanes=2, origin_lane=1, ego_speed0=float(lead_speed), cfg=cfg,
                         planner_start_s=kw.pop("planner_start_s", 12.0), duration_s=kw.pop("duration_s", 45.0),
                         free_flow_chain=kw.pop("free_flow_chain", "production"), **kw)
+
+
+def run_corridor_abort_accelerating_follower(lead_speed: float = 8.0, gap0: float = 110.0, follower_rel_at_commit_m: float = -40.0,
+                                             follower_accel_delay_s: float = 0.5, follower_accel: float = 8.0, follower_v_end: float = 25.0,
+                                             cruise_mps: float = 12.0, ego_speed0: float = 11.0, behavior_overrides: Optional[Dict] = None,
+                                             **kw) -> LaneChangeTrace:
+    """C4 (2026-11-29, O2): L3's premise on the corridor's two lanes — ego in lane 1 (the right one) closing on a constant 8 m/s lead, and a lane-0
+    follower that is SAFE when MOBIL commits 1 → 0 and accelerates at 8 m/s² toward 25 m/s half a second later. On the corridor overlay with the
+    production keep-right bias and free-flow chain. The follower is placed by where it is AT THE COMMIT (`follower_rel_at_commit_m`, at the lead's
+    speed; Unity's probe of 2026-11-27 had it 44 m behind), which takes two passes before the run that is returned: one without it (where the commit
+    lands), one with it at constant speed — Unity's follower reacts to the ego's COMMIT, the harness actor to a clock, and a car in the target lane
+    moves the commit, so the clock is read from that pass, never from the first. 62 s holds what Unity drove: the abort, the pass and the return."""
+    cfg = _harness_cfg(overlay="config/acc_corridor.yaml", behavior_overrides={"enabled": True, "keep_right_bias_mps2": 0.5, **(behavior_overrides or {})})
+    cfg["trajectory"]["target_speed"] = float(cruise_mps)
+    dur = kw.pop("duration_s", 62.0); chain = kw.pop("free_flow_chain", "production"); start = kw.pop("planner_start_s", 12.0)
+    run = lambda actors: run_scenario(actors=actors, lanes=2, origin_lane=1, ego_speed0=float(ego_speed0), cfg=copy.deepcopy(cfg),
+                                      planner_start_s=start, duration_s=dur, free_flow_chain=chain, **kw)
+    lead = lambda: Actor(1, gap0, ActorProfile(lead_speed))
+    free = run([lead()])
+    if not free.commits():
+        return free
+    t = free.col("t").astype(float); v = free.col("speed").astype(float); k = free.commits()[0]
+    travelled = float(np.sum(v[:k] * np.diff(t)[:k]))
+    station0 = follower_rel_at_commit_m - lead_speed * float(t[k]) + travelled
+    const = run([lead(), Actor(0, station0, ActorProfile(lead_speed))])
+    if not const.commits():
+        return const
+    react_at = float(const.col("t")[const.commits()[0]]) + follower_accel_delay_s
+    return run([lead(), Actor(0, station0, ActorProfile(lead_speed, accel_at_s=react_at, accel=follower_accel, v_end=follower_v_end))])
 
 
 def run_l4_stay_when_unsafe(lead_speed: float = 10.0, gap0: float = 40.0, follower_gap: float = -5.0, follower_speed: float = 10.0, **kw) -> LaneChangeTrace:

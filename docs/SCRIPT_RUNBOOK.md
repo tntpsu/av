@@ -126,8 +126,8 @@ If you are unsure which command to run, start here first.
 
 - **Purpose:** Parsers + HTML/text renderer behind `notify.py --job`. One parser per job, keyed on the structures the PROMPTs contract: the canonical `GATE:` line, the results table rows, the `Changes from Night-N:` block, and per-failure blocks with `Root cause:` / `Action:` lines (acc-sweep); table + `Next action:` / `Do NOT tune` lines (sweep); the `[FIXED]/[FLAKY]/[REAL_BREAK]` items (nightly); headings of the newest `process_health_*.md`. Any parse failure is reported inside the email and falls back to the raw report.
 - **Use when:** `python3 tools/nightly/report_render.py acc-sweep --preview /tmp/acc.html --log <log>` to preview the email for the current report. **If you change a report's layout in a PROMPT, change the parser here in the same commit** — the email's "Next steps" section is only as good as the `Action:` lines the agent writes.
-- **Tests:** `tests/test_nightly_report_render.py` (`TestStaleReport` pins the three `stale_reason` states; `TestCorridorRows` pins the `C` ids).
-- **Row ids (2026-11-27):** the acc-sweep parser accepts ids in `[ACGHL]` — `C1`–`C3` are the corridor scenarios. A row or card whose id letter is outside the class is DROPPED from the mail while the report's own `total=` still counts it: a new scenario family adds its letter here in the commit that adds the scenarios.
+- **Tests:** `tests/test_nightly_report_render.py` (`TestStaleReport` pins the three `stale_reason` states; `TestCorridorRows` pins the `C` ids, `TestCorridorAbortAndStopRows` the C4 / C5 rows).
+- **Row ids (2026-11-27):** the acc-sweep parser accepts ids in `[ACGHL]` — `C1`–`C5` are the corridor scenarios (C4 / C5 since 2026-11-29). A row or card whose id letter is outside the class is DROPPED from the mail while the report's own `total=` still counts it: a new scenario family adds its letter here in the commit that adds the scenarios.
 
 ### `tools/nightly/run_guards.sh`
 
@@ -427,6 +427,19 @@ These scripts replay recordings offline and do not require Unity runtime interac
   promotion bar is a WARN at car p95 > 0.968 × that change's own `a_rem` (`CORRIDOR_ACCEL_P95_WARN_FRACTION` = 0.95 / (0.10 g) — the 11-13 bar
   as a fraction of the planner's a_rem, which moves with the budget and the change's duration; the L tables keep their 0.95 constant). The FAIL
   (`car_within_budget`, a_rem + 0.05) is universal and unchanged. C2 / C3 are following scenarios: no table, exit 3.
+  **C4 (2026-11-29, O2):** `i79_nb_km37_c4_abort_accelerating_follower` — the abort of a pass on the corridor. L3's table in the corridor's
+  lane indices plus two checks L3's does not make: `aborted_change_is_the_pass` (the aborted commit's ends are 1 → 0 — each abort record now
+  carries `commit_from` / `commit_to`) and lane-end membership in `later_changes_legitimate` (every change is 1 → 0 or 0 → 1). No promotion
+  bar on the car's lateral accel, as on L3. `abort_records(events, …)` is the pure function behind `gather()`'s abort list (`TestAbortRecords`).
+  C5 (`i79_nb_km3_c5_brake_to_stop`) is a following scenario: no table, exit 3. Harness twins:
+  `tests/lane_change_harness.run_corridor_abort_accelerating_follower` (three passes — the follower's clock is read from a constant-follower
+  pass; 62 s holds the abort, the pass and the return; tests `tests/test_lane_change_behavior.py::TestCorridorAbortAcceleratingFollower`) and
+  `tests/acc_closedloop_harness.run_corridor_brake_to_stop(cadence="awake" | "asleep")` (tests
+  `tests/test_acc_closedloop.py::TestCorridorBrakeToStop`, both frame patterns; its fourth test is the STRICT-XFAIL reproducer of
+  T-ACC-STANDSTILL-GAP-CREEP — the fix un-marks it). **The lane-change harness builds the controller's speed limit from `safety.max_speed`,
+  as the orchestrator does** — it is the LMPC's hard `v ≤ v_max` row; until 2026-11-29 it read `control.longitudinal.max_speed`, equal on
+  the highway overlay and 2 m/s lower on the corridor's, where every solve above 12.0 m/s was infeasible and Pure Pursuit took over. The
+  trace column `lmpc_fallback` records the fallback per frame, and `regime` is the controller's own value again.
   Tests `tests/test_lane_change_scenario_gate.py` (pure `evaluate()` on synthetic facts + the picker + one real recording when present). Found on its
   first run: the L3 abort swung the car 1.03 m toward the aborted lane (T-LANE-CHANGE-ABORT-PATH-SIZING) and lint `lmpc_heading_source`'s slip rule was
   stale under `course_yaw_lead`. Email renderer `tools/nightly/report_render.py` accepts `L\d` ids; playbooks `.claude/commands/acc-sweep.md`,
