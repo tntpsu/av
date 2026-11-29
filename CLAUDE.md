@@ -51,9 +51,7 @@ data* (mtimes, scores, recording ages), not the narrative notes inside generated
 reports. That prose is agent-written and can carry stale claims: on 2026-08-30
 `process_health_*.md` asserted "no recordings newer than 2026-05-06" when the
 newest was 2026-08-15. Verify any freshness claim against the filesystem before
-repeating it — on 2026-09-07 `sweep_report.txt` opened with "newest recording is
-2026-08-15 (23 days old)" when the newest was that morning (its conclusion was
-right for its own six tracks; its stated evidence was not). Critically: if the
+repeating it. Critically: if the
 newest recording *for a given track* is more than a few days old, that sweep is
 re-analyzing frozen recordings — its scores in `data/reports/sweep_report.txt`
 or `acc_sweep_report.txt` are historical, and a nightly "delta" is a baseline
@@ -233,6 +231,8 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
   frames bypass it (kill `legacy_bias`). The planner is a reference shaper: do not re-enable its
   `speed_error_gain` or lower `sync_speed_threshold` (two closing loops on one error). Read analyze §28b "Speed
   hold" / lint `speed_hold_authority` before any speed-utilisation verdict.
+- **Stale speed hold:** `trajectory.speed_governor.stale_speed_hold_mode: reference_aware` — off under the lane model (kill
+  `always`, `config/exp_ab_stale_speed_hold_always.yaml`). Read lint `stale_speed_hold_binding` first; it masks ACC frames.
 - **Inner accel loop:** `control.longitudinal.accel_tracking_measured_accel_source: same_filter` (kill
   `cross_filter_legacy`); `measured_jerk_cap_enabled: false`. Read `acc_pipeline_analysis.py` card 7 (IDM demand
   delivery) before any TTC verdict.
@@ -374,8 +374,8 @@ on a run whose at-car error is small, check the FRAME, grid and window of the fi
 | `PERCEPTION_STABILITY_REFERENCE = "gt_residual"` (`"vehicle_frame"`) | Perception "instability" is the variance of (perceived − GT) lane centre / width about each between-manoeuvre stretch's mean — detector error, not road geometry. A constant offset is reported (`perception_centre_bias_m`), not scored; read lint `perception_lines_vs_gt_lane` first. |
 | `LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE`, `LANE_CHANGE_ABORT_SCORING`, `LANE_CHANGE_ABORT_WINDOW_SCORING = "safety"`, `LANE_CHANGE_RUN_END_CENSORING = "incomplete"` (`"failed"`) | A successful change's frames leave time-in-target; a justified abort is unpenalised and judged on safety (the body stays in the origin lane), not comfort. A change still reachable when the recording stops is `incomplete` — unscored; the gate accepts it only as the LAST change. |
 
-**Layers:** eight. SpeedCompliance (8 %, since 2026-10-11) scores utilisation against min(limit, target);
-LaneCompliance (8 %, live since the 2026-11-11 nightly) scores time in the TARGET lane, change success / abort,
+**Layers:** eight. SpeedCompliance (8 %) scores utilisation against min(limit, target);
+LaneCompliance (8 %) scores time in the TARGET lane, change success / abort,
 lateral accel during a change and unintended crossings against `control/target_lane_index`. Lateral jerk is
 report-only. Definitions: `docs/agent/metrics.md` §7b.
 

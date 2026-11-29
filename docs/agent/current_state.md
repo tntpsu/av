@@ -1,6 +1,28 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-29 11:00 (the passing-lane speed hold is behind a switch (`ecd64a4`, default legacy) with a lint that names it; the arm removes the mechanism on C4 / C1 in both display modes — hold share 83.9 % → 0.0 %, all four cells pass — and has no side effect on the six base tracks, where the stale flag never rises; one run per cell, not a gate, NOT promoted). Previous: 2026-11-29 09:33 (C4 abort and C5 brake to a stop in the repo (`28d6505`) and launched bare in both display modes, one run per cell, not a gate: C4 asleep PASS, C5 meets its `Expected:` line in both, C4 awake FAILED after a correct abort (SpeedCompliance 69.0), C5 asleep rests at 1.80 m with one near-miss (Safety 85.0); cause of the C4 failure read to mechanism — T-LC-STALE-HOLD-DURING-CHANGE — nothing built; night 8 clean).
+**Last updated:** 2026-11-29 12:34 (the stale-perception speed hold is reference-aware by default (`acfeebe`, on the user's go): off whenever the car steers on the lane model; twelve runs on the new default — G1, G2, H5, L3, L5, km 37 rolling, both display modes — score within 0.1 of the pool samples with lint 0 FAIL · 0 WARN and never raise the stale flag: no side effect, not an exercise of the switch; one criterion of the check was written wrong and is recorded as missed; the creep at a stop is next). Previous: 2026-11-29 11:00 (the passing-lane speed hold is behind a switch (`ecd64a4`, default legacy) with a lint that names it; the arm removes the mechanism on C4 / C1 in both display modes — hold share 83.9 % → 0.0 %, all four cells pass — and has no side effect on the six base tracks, where the stale flag never rises; one run per cell, not a gate, NOT promoted).
+
+## 2026-11-29 12:34 — the stale-perception speed hold is reference-aware by default (`acfeebe`); the creep at a stop is next
+
+The user's "Continue thru the steps" (11:45) approved all five next steps: turn the switch on, fix the creep, commit the O2 gate criteria
+and run the gate, re-drive L3 / L5, diagnose H8. Step 1 is done: `trajectory.speed_governor.stale_speed_hold_mode: reference_aware` is
+the base default; kill overlays `config/exp_ab_stale_speed_hold_always.yaml` / `…_always_acc_corridor.yaml`. Suite on the flipped tree:
+6004 passed / 0 failed.
+
+**Measurement.** Twelve runs on the new default at 12:00–12:21 (G1, G2, H5, L3, L5, km 37 rolling × display awake / asleep, one run per
+cell, criteria written at 11:52): overall within −0.1 … +0.1 of each scenario's freshest pool sample, lint 0 FAIL · 0 WARN on all
+twelve, 0 emergency stops, 0 collisions, lane judge PASS on the four L runs, ACC composite 100.0 on G1 / G2 / H5. The stale flag is false
+on every frame of all twelve. One criterion — "every printed layer ≥ 95" — is missed on the four L3 / L5 runs by Perception (71.0–77.0,
+the pool samples read 71.1 / 76.2): written wrong, recorded as missed, outside the switch by the scope rule written with the criteria.
+
+**Mechanism.** Nothing new on the passing lane: the evidence that the switch ACTS is this morning's four corridor arm runs (423–490
+frames past the stale threshold per run, the hold on none) against the failed legacy run (the hold on 1,249 frames). Read at the
+promotion: the held target is also the ACC's free-flow speed (orchestrator 8037 → 10691 → 10706), so the legacy hold capped following
+on ACC-owned frames, where the lint cannot see it.
+
+**Not tested.** A stale-perception run outside the corridor; the lateral consumers of the stale flag; the legacy failure rate; an
+unattended night on the new default (first: 2026-11-30 04:00, `total=26`, display asleep — C1 / C4 should no longer read the hold WARN;
+C5 can still carry a near-miss and Safety 85 until the creep fix lands).
 
 ## 2026-11-29 11:00 — the passing-lane speed hold is behind a switch (`ecd64a4`, default legacy); the arm removes the mechanism on C4 / C1 in both display modes; NOT promoted
 
@@ -103,9 +125,8 @@ exposure). Steady following; dense traffic; a change on a corner.
 
 ### Open — the user's decisions
 
-- **T-LC-STALE-HOLD-DURING-CHANGE:** fix before the O2 gate (recommended; option (c) in the task, default left at legacy until the go) or
-  carry as a stated exposure.
-- **T-ACC-STANDSTILL-GAP-CREEP:** fix before the gate (recommended now) instead of stating it.
+- **T-LC-STALE-HOLD-DURING-CHANGE:** DECIDED 11-29 11:45 — fix; promoted 12:24 (`acfeebe`).
+- **T-ACC-STANDSTILL-GAP-CREEP:** DECIDED 11-29 11:45 — fix before the gate, behind its own switch.
 - The three working assumptions recorded in `28d6505`: brake to a FULL stop; the abort reuses the highway layout; the creep as an
   exposure — the last I now recommend against.
 - O0: 7 / 7 on my reading since 11-28 and an 8th clean night since — still yours to confirm.
