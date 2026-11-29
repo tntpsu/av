@@ -366,6 +366,20 @@ the chance), or carry the hold as a stated exposure. A promotion is its own step
 spot-check in both display modes, and the CLAUDE.md bullet replaced, not appended. Evidence
 `data/reports/o2_corridor_c45_confirmation_2026-11-29.json`, `data/reports/o2_stale_hold_switch_ab_2026-11-29.json`.
 
+**Noticed while working this task, 2026-11-28 / 29 — each seen once, none investigated, nothing built.** Kept here so they are not lost;
+none is a named defect yet.
+- The highway abort table `expect_l3` does not check which lanes the aborted change ran between; the corridor table `expect_c4` does
+  (`aborted_change_is_the_pass`).
+- The LMPC's QP carries a hard state row v ≤ `safety.max_speed` (14.0 base and corridor, 17.0 under `acc_highway.yaml`); a car above it
+  would make the solve infeasible and fall back to Pure Pursuit. Checked on the four arm runs only: top speed 12.13–12.17 m/s, no
+  infeasible solve.
+- In `tests/lane_change_harness.py` the Pure Pursuit fallback path appeared to read the lookahead reference in the ORIGIN lane's frame
+  after a change (one lane width off). Reachable only when the LMPC fails; read once, not reproduced.
+- `ground_truth/ego_lane_index` read 1 on every sampled frame of both legacy C4 runs, including frames where the target lane was 0.
+- The analyzer's layer table printed no SpeedCompliance row on the C5 runs (six rows).
+- The daytime full suite ran in about 3 minutes against the nightly's 27, and skipped 16 tests against the nightly's 18.
+- One pool file, recorded 2026-10-11 13:30:34 (371 KB), cannot be opened by h5py ("bad object header version number"). Not touched.
+
 ### T-ACC-STANDSTILL-GAP-CREEP — OPEN 2026-11-27 (longitudinal; observation with a read mechanism, NOT fixed, nothing tuned; O2): a stop behind a stopped lead ends in 3–6 throttle pulses — one near-miss on 2026-11-29
 
 **Measured.** After its first standstill behind a stopped lead the car is 0.2–0.7 m short of the standing gap and closes it in pulses: throttle exactly 0.16 for 0.1–0.3 s, speed to 0.2–0.6 m/s, brake to 0.2–0.5, stop, repeat. Corridor brake to a stop on the km 3 descent (probes of 2026-11-27 18:11
