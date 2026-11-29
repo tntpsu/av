@@ -1,6 +1,54 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-28 11:25 (night 7 read: tests 5905 passed / 0 failed, lateral 6 / 6 at delta 0.0, ACC 21 PASS / 3 WARN / 0 FAIL of 24; C1–C3 pass their first unattended night and their judges re-run by hand agree; O0 7 / 7 on my reading; nothing new named, nothing changed in the stack). Previous: 2026-11-27 18:28 (O2: an abort (km 37) and a brake to a stop (km 3 descent) probed from scratch files in BOTH display modes, one run per cell, not a gate — abort as on the highway, stop without contact, card 7 exercised; four predictions missed; T-ACC-STANDSTILL-GAP-CREEP named, not fixed; nothing entered `tracks/scenarios/`, no criteria committed).
+**Last updated:** 2026-11-29 09:33 (C4 abort and C5 brake to a stop in the repo (`28d6505`) and launched bare in both display modes, one run per cell, not a gate: C4 asleep PASS, C5 meets its `Expected:` line in both, C4 awake FAILED after a correct abort (SpeedCompliance 69.0), C5 asleep rests at 1.80 m with one near-miss (Safety 85.0); cause of the C4 failure read to mechanism — T-LC-STALE-HOLD-DURING-CHANGE — nothing built; night 8 clean). Previous: 2026-11-28 11:25 (night 7 read: tests 5905 passed / 0 failed, lateral 6 / 6 at delta 0.0, ACC 21 PASS / 3 WARN / 0 FAIL of 24; C1–C3 pass their first unattended night and their judges re-run by hand agree; O0 7 / 7 on my reading; nothing new named, nothing changed in the stack).
+
+## 2026-11-29 09:33 — C4 (abort) and C5 (brake to a stop) are in the repo and were launched bare in both display modes: three cells clean, C4 awake FAILED after a correct abort; the cause is a speed hold that follows the car in the passing lane
+
+HEAD is `23db2b5` (`28d6505`: the two scenarios, C4's judge table, harness twins and tests; `23db2b5`: the log). Nothing in the stack
+changed. Night 8 was clean before it: tests 5905 passed / 0 failed; lateral 6 / 6 at delta 0.0 (fresh hairpin_15 at 03:03); ACC 21 PASS /
+3 WARN / 0 FAIL of 24 (fresh H7 at 04:03; the three standing warnings). Not a gate: no criteria are committed.
+
+**Measurement** (one run per cell, 08:50–08:58; cadence label matched on every first attempt; overlay from the `# config:` header; suite
+before the batch 5932 passed / 0 failed):
+
+| Cell | Judge | Numbers |
+|---|---|---|
+| C4 abort, awake 08:50 | **FAIL** (`layers`: SpeedCompliance 69.0; lint 0 FAIL · 2 WARN) | abort correct — commit 39.27 s, turn-back +1.15 s at progress 0.174, 0.383 m toward the line, 0 collisions, TTC min 19.89 s; second commit 48.87 s success; then 9.1 → 7.3 m/s by 60 s and 11.05 → 4.78 m/s over 78–99 s, no return; median 9.0 m/s; overall 96.1 |
+| C4 abort, asleep 08:54 | PASS, `2 success + 1 justified abort` | turn-back +1.10 s at progress 0.167, 0.382 m; return 75.11 s; overall 99.4; lint 0 FAIL · 0 WARN |
+| C5 brake to a stop, awake 08:52 | `Expected:` line met | TTC min 3.14 s, 0 collisions, detection 100 %, RMSE vs EQ 2.02 m, 0 changes; rest gap 2.07 m, closest 1.90 m, 7 creeps; overall 100.0 |
+| C5 brake to a stop, asleep 08:56 | `Expected:` line met; **Safety 85.0** (every-layer bar missed) | TTC min 3.14 s, 0 collisions, detection 100 %, RMSE 2.17 m, 0 changes; one near-miss event — third creep to 0.77 m/s, stop at 1.79 m; rest gap 1.80 m, closest 1.62 m; overall 95.9 |
+
+The abort itself has read the same on all four corridor runs to date. The stale lane-line flag is up on 100 % of the two-line frames in
+the left lane on every corridor run read (1283 / 381 / 346 frames) and on 0 % elsewhere; while it is up the speed target equals the car's
+speed. Evidence `data/reports/o2_corridor_c45_confirmation_2026-11-29.json`.
+
+**Mechanism** (tasks.md T-LC-STALE-HOLD-DURING-CHANGE — three links, read, not fixed): from the left lane the detector pairs the right
+lane's lines, the sign check rejects the pair and raises the stale flag; the stale-perception speed hold then sets the target to the
+measured speed every frame; and the jerk-limited planner, chasing a target that rose through it by a centimetre per second, overshot
+downward by ≈ 2.25 m/s. With the lateral reference on the lane model the hold protects nothing — the 11-15 `reference_aware` fix removed
+its sibling and missed it. The passing and failing runs have an identical runtime config (737 keys). C5: the standstill creep
+(T-ACC-STANDSTILL-GAP-CREEP), not re-diagnosed; its harness twin reproduces it (strict xfail).
+
+**What was wrong in my earlier notes.** Finding 8 said the flag comes on "during a change and stays past it" and that its cause and the
+highway's immunity were not established: it is the left lane itself (two-line frames), and the highway returns one line per frame, so the
+check has nothing to reject. The working assumption that the creep could be carried as a stated exposure does not survive the asleep run.
+`control/speed_owner_binding` reads `target_limit` while the hold binds — the label that should have named the owner hid it.
+
+### Not tested
+
+More than one run per cell — C4's failure rate is one in four abort runs and otherwise unknown; no runs were spent sizing it and the
+failed run was not repeated. The planner re-run offline on the recorded target. Any fix. An unattended night for C4 / C5 (the first is
+2026-11-30 04:00, `total=26`, display asleep: C4 can fail by the same chance, C5 can carry a near-miss and Safety 85, C1 has C4's
+exposure). Steady following; dense traffic; a change on a corner.
+
+### Open — the user's decisions
+
+- **T-LC-STALE-HOLD-DURING-CHANGE:** fix before the O2 gate (recommended; option (c) in the task, default left at legacy until the go) or
+  carry as a stated exposure.
+- **T-ACC-STANDSTILL-GAP-CREEP:** fix before the gate (recommended now) instead of stating it.
+- The three working assumptions recorded in `28d6505`: brake to a FULL stop; the abort reuses the highway layout; the creep as an
+  exposure — the last I now recommend against.
+- O0: 7 / 7 on my reading since 11-28 and an 8th clean night since — still yours to confirm.
 
 ## 2026-11-28 11:25 — Night 7 read: no failure in any job; O0's done-when met on my reading (7 / 7); C1–C3 pass their first unattended night and the judges re-run by hand agree
 

@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-28 11:25 (T-O2-CORRIDOR-TRAFFIC — C1–C3 passed their first unattended night, display asleep, one sample each, judges re-run by hand agree; not a gate; no task opened or closed). Previous: 2026-11-27 18:28 (T-O2-CORRIDOR-TRAFFIC — abort (km 37) and brake to a stop (km 3 descent) probed from scratch files in both display modes, one run per cell, not a gate; four predictions missed; T-ACC-STANDSTILL-GAP-CREEP filed (observation, not fixed); no scenario file, table or criteria committed).
+**Last updated:** 2026-11-29 09:33 (T-O2-CORRIDOR-TRAFFIC — C4 abort and C5 brake to a stop are in the repo (`28d6505`) and were launched bare in both display modes, one run per cell, not a gate: three cells clean, C4 awake FAILED its table after a correct abort; finding 8 corrected and promoted to T-LC-STALE-HOLD-DURING-CHANGE with its mechanism read, nothing built; T-ACC-STANDSTILL-GAP-CREEP gains a harness reproducer and its first near-miss). Previous: 2026-11-28 11:25 (T-O2-CORRIDOR-TRAFFIC — C1–C3 passed their first unattended night, display asleep, one sample each, judges re-run by hand agree; not a gate; no task opened or closed).
 
 ---
 
@@ -126,17 +126,11 @@ confirmation runs kept in the session scratchpad — NOT a gate, one run per cel
   `sizing_input` when the target itself exceeded the design speed, `speed_overshoot` when only the car did. Replay over the pool and the
   confirmation runs: 175 changes, 2 `sizing_input`, 173 none. The `speed_overshoot` branch is unit-tested only: the second batch's returns
   read 1.04 ×, under the 5 % tolerance.
-- **Finding 8 — the lane-line validator goes stale during a lane change on the two-lane corridor and stays stale past it (candidate
-  T-LC-STALE-HOLD-DURING-CHANGE; open, nothing built).** Reason `lane_side_sign_violation` (`av_stack/orchestrator.py`): a pair with the
-  left line right of the car, or the right line left of it, is rejected and the previous pair reused. Its skip for a car outside the road
-  compares the road offset with `safety.lane_width` / 2 − 0.1 = 3.5 m — the whole two-lane road — so it never applies mid-change. Stale
-  frames: all six corridor runs with a change that were read (P1 513; P2 239–486 on five runs; the 14:53 legacy run was not read), first
-  2.4–3.8 s after the commit, 26–57 % of them inside a change window — the flag outlasts the manoeuvre. None without a change (P3, P4),
-  none on `highway_3lane` (L3, L5, four runs). **Not established:** which frames fail the check and why (the car over the divider, or a
-  line pair picked from the wrong lane afterwards), and why `highway_3lane` never raises it. Consumers: after `stale_speed_hold_frames` (3) consecutive stale frames the speed target is capped at the
-  current speed, which under a decelerating car is a ratchet; `control/lateral_error` freezes. P1 passes at 99.5 with it, so it does not
-  block a pass from cruise; its share of the P2 result is not separated. The user's to decide: fix before the O2 gate, or carry as a
-  stated exposure.
+- **Finding 8 — PROMOTED 2026-11-29 to T-LC-STALE-HOLD-DURING-CHANGE (its own section below); the description filed here was wrong in two
+  places.** The lane-line validator is not stale "during a change and past it": it is stale on every frame the car spends in the LEFT lane
+  with two lines detected, for as long as it stays there (the 2.4–3.8 s after the commit is the time it takes to get there). And the
+  out-of-road skip's threshold is 3.4 m measured from the TARGET lane's centre, not 3.5 m across the road. Both "not established" items —
+  which frames fail and why `highway_3lane` never raises it — are answered in the task. On 2026-11-29 it failed a run (C4, display awake).
 - **Finding 9 — the lead-rebuilt velocity profile adds the range rate where the ACC controller subtracts it (candidate
   T-ACC-PROFILE-LEAD-SPEED-SIGN; read in the code, NOT reproduced).** `_pf_apply_acc_override`: `lead_speed = max(0.0, ego_speed +
   reading.range_rate_mps)`; `control/acc_controller.py` defines the range rate as + = closing and its own `_lead_speed_estimate` returns
@@ -211,7 +205,85 @@ of each judge by hand: C1 gate tool PASS (1 → 0 at 37.68 s, 0 → 1 at 62.94 s
 C3 overall 100.0, TTC min 5.67 s, RMSE 1.95 m, card 7 not exercised. Lint 0 FAIL / 0 WARN, overlay PASS (12 keys). The night adds the
 unattended asleep sample only — the awake regime, the abort and the brake to a stop are not in it.
 
-### T-ACC-STANDSTILL-GAP-CREEP — OPEN 2026-11-27 (longitudinal; observation with a read mechanism, NOT fixed, nothing tuned; O2): a stop behind a stopped lead ends in 3–6 throttle pulses
+**Abort and brake to a stop in the repo — 2026-11-29 (`28d6505`); launched bare 08:50–08:58 in both display modes, one run per cell, NOT a
+gate.** C4 (`i79_nb_km37_c4_abort_accelerating_follower`, judge table `expect_c4`) and C5 (`i79_nb_km3_c5_brake_to_stop`, a FOLLOWING
+scenario judged on its `Expected:` line), with harness twins and tests; the suite before the batch read 5932 passed, 0 failed. Cadence label
+matched on every first attempt; overlay applied from the `# config:` header (12 keys).
+
+| Cell | Result |
+|---|---|
+| C4 awake, 08:50 | **judge FAIL** (check `layers`: SpeedCompliance 69.0; lint 0 FAIL · 2 WARN `grade_speed_hold`, `perception_lines_vs_gt_lane`). The abort itself is correct — commit 39.27 s, `aborted_follower` +1.15 s later at progress 0.174, 0.383 m toward the line, planned body clearance 0.586 m, 0 collisions, TTC min 19.89 s — and the second commit at 48.87 s succeeds. Then the car loses speed in the passing lane: 9.1 → 7.3 m/s by 60 s, 11.05 → 4.78 m/s over 78–99 s; no return change; median 9.0 m/s; overall 96.1. T-LC-STALE-HOLD-DURING-CHANGE below |
+| C4 asleep, 08:54 | judge PASS, `2 success + 1 justified abort`: turn-back +1.10 s at progress 0.167, 0.382 m toward the line; second commit 48.60 s; return 75.11 s; overall 99.4; lint 0 FAIL · 0 WARN |
+| C5 awake, 08:52 | `Expected:` line met: TTC min 3.14 s, 0 collisions, detection 100 %, RMSE vs EQ 2.02 m, 0 changes; overall 100.0; card 7 PASS (47 frames); rest gap 2.07 m, closest 1.90 m, 7 creeps |
+| C5 asleep, 08:56 | `Expected:` line met (TTC min 3.14 s, 0 collisions, detection 100 %, RMSE 2.17 m, 0 changes; card 7 PASS, 52 frames) and **the every-layer ≥ 95 bar missed: Safety 85.0** — one near-miss event (bumper gap under 2.0 m while moving): the third creep ran to 0.77 m/s and stopped at 1.79 m; rest gap 1.80 m, closest 1.62 m; overall 95.9. T-ACC-STANDSTILL-GAP-CREEP below |
+
+The abort has now read the same on all four corridor runs (two probes, two repo launches): commit 38.93–39.65 s, turn-back 1.10–1.16 s later
+at progress 0.167–0.175, 0.37–0.38 m toward the line, beyond the planned turnaround by 0.105–0.139 m against the 0.20 m margin. **Not
+tested:** more than one run per cell (C4's behaviour after the pass varies run to run — one failure in four abort runs, rate otherwise
+unknown; the failed run stands and was not repeated); an unattended night (the first is 2026-11-30 04:00, `total=26`, display asleep — C4
+can fail there by the same chance mechanism, C5 can carry a near-miss and Safety 85, C1 has C4's exposure); steady following; any committed
+gate criteria. Evidence `data/reports/o2_corridor_c45_confirmation_2026-11-29.json`.
+
+### T-LC-STALE-HOLD-DURING-CHANGE — OPEN 2026-11-29 (longitudinal + perception; mechanism read, NOT fixed, nothing built; O2 — blocks an honest gate): in the corridor's passing lane the speed target follows the car
+
+Was finding 8 of T-O2-CORRIDOR-TRAFFIC (2026-11-25). Named when C4's awake confirming run failed its table at 08:50 and the asleep run
+passed four minutes later on the same tree with an identical runtime config (737 keys, 0 differ).
+
+**Measurement.**
+- `perception/using_stale_data` (reason `lane_side_sign_violation`) is true on 100 % of settled left-lane frames where the detector returned
+  two lines — 1283 / 1283 (C4 awake), 381 / 381 (C4 asleep), 346 / 346 (C1, nightly 11-28 04:03) — on 0 % of right-lane frames (969 / 1777 /
+  1695) and on 0 % of the one-line left-lane frames (79 / 21 / 19). Not regime-specific: run share 0.208 / 0.211 on the 11-27 awake / asleep
+  probes.
+- The rejected pair in the left lane reads (p5 / p50 / p95) left −0.05 / +1.75 / +1.81 m, right +3.64 / +5.27 / +5.46 m: the divider and the
+  right road edge — the RIGHT lane's pair. GT is ±1.80 m in both lanes. Lint `perception_lines_vs_gt_lane` WARN, centre +1.541 m.
+- While the flag has been up ≥ 3 frames, `trajectory/diag_speed_horizon_guardrail_target_speed_after_mps` equals `vehicle/speed` frame by
+  frame (12.00 when healthy). `control/speed_owner_binding` reads `target_limit` throughout — the labelling's else branch, "nothing named
+  binds".
+- Passing runs (three of four abort runs): the plan's ramp met the car's speed at ≈ 54.5 s and stopped on it; 12.0 m/s again by ≈ 66 s; the
+  car returned right (75.11 s on today's asleep run). Failing run: at 54.73 s plan 9.66 against target 9.66; one frame later the target —
+  the measured speed — was 9.67, above the last plan; the plan went on down to 7.41 with the target at 9.3–9.7; the car followed to 7.3 m/s
+  at 60 s (below the lane-1 car's 8.0), was alongside that car at 75 s (return refused), then fell from 11.05 to 4.78 m/s over 78–99 s with
+  throttle 0 and brake 0 on the 3 % climb. Median 9.0 m/s, SpeedCompliance 69.0, no return.
+- Pool since 11-23: the hold acts on one recording of 28 track ids — C1's nightly sample (hold on 20.3 % of frames, binding on 4.4 %, worst
+  target loss 1.31 m/s; it passed). Every other track 0.000.
+
+**Mechanism (three links, each read from the emitter or from per-frame fields; the planner was not re-run offline).**
+1. *Perception pairs the wrong lane.* From the left lane the segmentation model returns the right lane's pair; the lane-side sign check
+   (`av_stack/orchestrator.py`, `perception.lane_side_sign_enforce`, min 0.25 m) rejects it, reuses the previous pair and raises the stale
+   flag. Its out-of-road skip compares `roadFrameLaneCenterOffset` with `safety.lane_width` / 2 − 0.1 = 3.4 m, but the offset is measured
+   from the TARGET lane's centre (≈ −0.02 m in either lane), so the skip never applies. `highway_3lane` never shows it: the detector returns
+   ONE line on every frame there (newest L2 pool run: `insufficient_lanes` on 1726 / 1726) and the check needs two.
+2. *The stale-perception speed hold follows the car.* After `trajectory.speed_governor.stale_speed_hold_frames` (code default 3) stale
+   frames the governor's track limit is min(target, MEASURED speed) on every frame ("don't accelerate when blind"). A cap re-read from the
+   car every frame keeps every loss: any dip becomes the new target.
+3. *The planner cannot stop on a target that rises through it.* `trajectory/speed_planner.py` snaps to its target only on the crossing
+   frame (desired ≤ last plan and planned < desired). When the target is the car's own noisy speed the crossing can miss by cm/s; the plan
+   then carries ≈ −1.5 m/s² and unwinds it at the jerk limit — an undershoot of ≈ a² / (2·jerk) = 2.25 m/s. This is the chance event.
+
+**Why the hold is wrong here, not merely unlucky.** Under `trajectory.lane_reference_source: lane_model` every lateral writer steers on the
+lane model (map + GT); a stale perceived pair does not make the car blind. T-LONG-REFERENCE-VELOCITY-CONFIDENCE-DERATE (2026-11-15)
+removed the first perception-derived speed cap outside the owner chain for exactly this reason
+(`trajectory.perception_confidence_speed_scaling: reference_aware`). The stale hold is a second one that fix did not cover — same class,
+same `target_limit` label, same lane-0 exposure.
+
+**Fix options (none built).**
+- (a) Hold the speed at hold ENTRY instead of following the car: removes the ratchet, but would keep the car at its lane-entry speed
+  (≈ 9 m/s on C4) for as long as the flag stays up. Secondary hardening at most.
+- (b) The perception root — multi-lane pairing. Retraining-sized; belongs with the "drives on its own sensors" outcome.
+- (c) **Recommended:** make the hold `reference_aware` like the 11-15 precedent — it binds only when the lateral reference IS perception
+  (`lane_reference_source` ≠ `lane_model`). A helper beside `confidence_speed_scaling_enabled`, a mode key under
+  `trajectory.speed_governor` with `always` (legacy) as the default, an `exp_ab` overlay for the arm, `ARM_KEY_SINCE_UTC` +
+  `SCORING_CRITICAL_PARAMS`, tests for the three cases, and a lint or a named owner label so the hold can no longer sit behind
+  `target_limit`. Certify by MECHANISM in both display modes on C4 and C1 (left-lane hold share → 0, target stays at 12), not by counting
+  passes. Staged: reproducer → switch with the default left at legacy → A/B → promotion only on the user's go.
+
+**Do not** read a C4 or C1 pass as evidence the defect is absent (three of four runs pass with it), re-roll the failed run, loosen the sign
+check (it is right: the pair IS the other lane's), or read the label `target_limit` as "the limit binds". **Not established:** the failure
+rate (one in four; no runs were spent sizing it); why the model pairs the right lane's lines. **Decision for the user:** fix before the O2
+gate (recommended — a gate that a known mechanism fails by chance measures the chance), or carry it as a stated exposure. Evidence
+`data/reports/o2_corridor_c45_confirmation_2026-11-29.json`.
+
+### T-ACC-STANDSTILL-GAP-CREEP — OPEN 2026-11-27 (longitudinal; observation with a read mechanism, NOT fixed, nothing tuned; O2): a stop behind a stopped lead ends in 3–6 throttle pulses — one near-miss on 2026-11-29
 
 **Measured.** After its first standstill behind a stopped lead the car is 0.2–0.7 m short of the standing gap and closes it in pulses: throttle exactly 0.16 for 0.1–0.3 s, speed to 0.2–0.6 m/s, brake to 0.2–0.5, stop, repeat. Corridor brake to a stop on the km 3 descent (probes of 2026-11-27 18:11
 awake / 18:15 asleep): first standstill at 2.56 / 2.72 m, 3 / 4 creeps (peak 0.63 / 0.50 m/s) over the next 11 / 18 s, rest gap 2.07 / 2.03 m, IDM demand to
@@ -226,11 +298,20 @@ uphill it opposes it. The value matches in all three recordings; the branch was 
 
 **Do not** lower `min_throttle_hold` or add a deadband on a guess — the floor exists for launches, and a stop-and-go queue (C2) restarts through the
 same code. **Read first:** which branch writes the 0.16 (record it), what the plan's target speed is during a creep, and C2's restarts for the same
-pulse. **Decision for the user:** a defect to fix before the O2 gate, or an exposure the gate states (recommended: state it). Related, not the same:
+pulse. **Decision for the user:** a defect to fix before the O2 gate, or an exposure the gate states (recommended on 11-27: state it — changed on 11-29, see the update below). Related, not the same:
 T-LONG-LAUNCH-OVERSHOOT's 11-25 note (the acceleration phase pulses from rest and from 12 m/s). **Measurement note filed with it:** card 2's "IDM Sign
 Changes … hunting pattern" line counts raw gap-error sign flips with no deadband (`tools/analyze/acc_pipeline_analysis.py:330`) and reads 75–105 per
 min on any car standing at its equilibrium gap — the scored hunting term is the deadbanded one; the print should name its quantity and use the same
 deadband (not changed here: a scorer-adjacent edit needs its own protocol run).
+
+**Update 2026-11-29 — a harness reproducer, and the first near-miss.** `tests/test_acc_closedloop.py::TestCorridorBrakeToStop` carries a
+strict xfail that reproduces the creep without Unity (`run_corridor_brake_to_stop`, landed in `28d6505`) — the first step of the pattern is
+done. C5's bare launches (08:52 awake / 08:56 asleep): first standstill at 2.69 / 2.86 m, 7 / 3 creeps, rest gap 2.07 / **1.80 m**, closest
+1.90 / 1.62 m. Asleep, the third creep ran to 0.77 m/s with IDM demand to −5.33 m/s² and stopped at 1.79 m: 7 frames under 2.0 m while
+moving → one near-miss event, Safety 85.0, overall 95.9. C5's `Expected:` line still passes in both modes (TTC min 3.14 s, 0 collisions);
+the every-layer ≥ 95 bar does not. Creeps over the four corridor stop runs: 3 / 4 / 7 / 3 — it varies, and one run in four ended inside the
+near-miss line. **Recommendation changed:** fix before the O2 gate rather than state it — an exposure that can take a layer to 85 is not
+one a gate can carry in a footnote.
 
 ### T-CAP-REAL-CORRIDOR-I79 — OPEN 2026-11-20 (capability; the roadmap the user chose): real highway geometry at low speed before speed, and before a city
 

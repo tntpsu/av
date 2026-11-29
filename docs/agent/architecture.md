@@ -783,14 +783,24 @@ read against recordings on 2026-11-26 (O2, T-O2-CORRIDOR-TRAFFIC); evidence `dat
   reads road κ + path κ, so such a change is handed LMPC → Stanley → LMPC twice (once per curvature lobe): four crossfades in one
   manoeuvre, seen on the two legacy-arm runs. At 12 m/s (61.8 m) the peak is 0.0054 and the change stays in the LMPC. No permitted section
   has a lead-free target that low today; a low-speed pass (deferred to O4) would have to deal with it.
-- **The lane-line validator and a change on the two-lane corridor (open, candidate T-LC-STALE-HOLD-DURING-CHANGE).** The lane-side sign
-  check in the orchestrator (`lane_side_sign_violation`) rejects a pair that does not straddle the car and reuses the previous pair; its
-  out-of-road skip is sized to `safety.lane_width` (7.2 m — the whole two-lane road) and never applies mid-change. On all six corridor
-  runs with a change that were read, `control/using_stale_perception` comes on 2.4–3.8 s after the commit and outlasts the manoeuvre
-  (239–513 frames a run, 26–57 % inside a change window); the four `highway_3lane` runs read 0. Which frames fail the check, and why the
-  corridor differs, is NOT established. Consumers: the stale speed hold (target capped at the current speed after
-  `stale_speed_hold_frames`), the PP stale hold, the governor's stale floor; `control/lateral_error` freezes. Read the flag before
-  attributing a speed dip or a PP-frame signal in or after a corridor lane change.
+- **The lane-line validator in the passing lane of the two-lane corridor (T-LC-STALE-HOLD-DURING-CHANGE, open — mechanism read 2026-11-29,
+  nothing built).** Three links. (1) From the LEFT lane the detector pairs the RIGHT lane's lines (rejected pair p50: left +1.75 m, right
+  +5.27 m — the divider and the right road edge); the orchestrator's lane-side sign check (`lane_side_sign_violation`, min 0.25 m) rejects
+  every such pair, reuses the previous one and raises `perception/using_stale_data` — on 100 % of settled left-lane frames with two lines
+  detected, 0 % of right-lane frames and 0 % of one-line frames, in every corridor run read. Its out-of-road skip compares the road offset
+  with `safety.lane_width` / 2 − 0.1 = 3.4 m, but that offset is measured from the TARGET lane's centre, so it never applies.
+  `highway_3lane` never raises the flag because the detector returns ONE line on every frame there (the single-line fallback) and the
+  check needs two. (2) After `trajectory.speed_governor.stale_speed_hold_frames` (3) stale frames the governor's track limit is
+  min(target, MEASURED speed) on every frame — a hold that follows the car keeps every loss; `control/speed_owner_binding` still reads
+  `target_limit` (its else branch), so the owner label hides it. (3) The jerk-limited speed planner stops on its target only when a snap
+  branch fires on the crossing frame; against a target that is the car's own rising speed the crossing can miss by cm/s, and the plan
+  then undershoots by ≈ a² / (2·jerk) ≈ 2.25 m/s. Under `lane_reference_source: lane_model` no lateral writer steers on the perceived
+  pair, so the hold protects nothing: it is the second perception-derived speed cap outside the owner chain — the first was removed on
+  2026-11-15 (`perception_confidence_speed_scaling: reference_aware`, tasks.md T-LONG-REFERENCE-VELOCITY-CONFIDENCE-DERATE). Other
+  consumers of the flag (`control/pid_controller.py`): the curvature stale hold, the PP stale hold (PP mode only) and the curve-entry
+  governor's stale floor; `control/lateral_error` freezes. Read `perception/using_stale_data` and
+  `trajectory/diag_speed_horizon_guardrail_target_speed_after_mps` (= the car's speed while the hold binds) before attributing any speed
+  loss in the corridor's left lane.
 - **Scorer note (open, T-SCORE-SIGN-MISMATCH-WRITER).** Control "Straight Sign Mismatch" compares `control/total_error_scaled` (the PP
   pipeline's error) with the sent steering on non-LMPC frames. On a Stanley-owned frame, or inside a manoeuvre window, that error did not
   produce that command: a deduction there is the detector's frame, not the controller.
