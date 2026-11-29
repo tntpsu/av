@@ -2418,5 +2418,20 @@
     "prevention": "A number quoted against a bar is copied from the line that prints that bar's verdict, with its label. Before a carried finding becomes a prompt rule or a criterion, re-read the emitter of the number (here drive_summary_core's acc_rate_metrics and scoring_registry.ACC_JERK_GRID). Not done: separating how much of the difference is the grid and how much the frame subset.",
     "detection_method": "read the emitter of the ACC card's jerk line before committing the prompt text",
     "detection_delay_iterations": 2
+  },
+  {
+    "date": "2026-11-29",
+    "commit_summary": "28d6505 feat(scenarios): add the corridor abort and brake-to-stop scenarios (the lane-change harness's speed-limit source and its swallowed regime column)",
+    "issue": "The lane-change harness built the controller's speed limit from control.longitudinal.max_speed where the orchestrator passes safety.max_speed. That number becomes the LMPC's hard v <= v_max state row. The two keys are equal on the highway overlay (17.0 / 17.0) and 2 m/s apart on the corridor overlay (12.0 / 14.0), so on the corridor twin every LMPC solve above 12.0 m/s was primal-infeasible, Pure Pursuit took over, and the simulated car left its lane - something Unity never did on the same scenario. A second defect hid the first: the line recording the active regime had been swallowed by a trailing comment since 2026-11-13, so the trace said LMPC on every frame.",
+    "deduction_eliminated": "none in Unity (a harness defect; production was never affected). The corridor abort twin went from leaving its lane to reproducing Unity's sequence: justified abort, pass, return.",
+    "tracks_affected": [
+      "i79_nb_km37_c4_abort_accelerating_follower"
+    ],
+    "root_cause": "The harness copied a value by its NAME (max_speed) from the nearest config block instead of from the call the orchestrator makes. Every earlier lane-change scenario used the highway overlay, where the two keys agree, so no test could tell the sources apart. The regime column that would have shown the fallback on the first run was dead code inside a comment.",
+    "process_stage": "testing",
+    "process_sub": "testing/harness-driver-incomplete",
+    "prevention": "A harness driver takes each constructor argument from the same config path as the orchestrator's call site, read from that call, not from the key's name. When a harness is first run on a second overlay, diff the two overlays' values for every key the harness reads. A trace column that never changes across a scenario family is checked once against a case where it must change. Pinned here by a test that the harness's limit equals safety.max_speed on the corridor overlay, plus an lmpc_fallback trace column.",
+    "detection_method": "the new corridor abort twin (tests/lane_change_harness.run_corridor_abort_accelerating_follower) disagreed with the 2026-11-27 Unity probes; diffing the harness plant and driver against the orchestrator before touching config found the key",
+    "detection_delay_iterations": 1
   }
 ]
