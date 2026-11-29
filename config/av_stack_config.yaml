@@ -941,9 +941,9 @@ trajectory:
     # "don't accelerate when blind", a target that follows the car and keeps every loss, outside the owner chain. In the passing lane of the
     # two-lane corridor the lane-side check marks every two-line frame stale; one C4 run coasted from 11 to 4.8 m/s on a climb. reference_aware:
     # hold only when the lateral reference IS perception (lane_reference_source != lane_model) — the sibling of perception_confidence_speed_scaling.
-    # always = legacy and still the DEFAULT: the arm is config/exp_ab_stale_speed_hold_reference_aware.yaml (corridor scenarios: the
-    # _acc_corridor variant). Lint stale_speed_hold_binding.
-    stale_speed_hold_mode: always   # always | reference_aware
+    # PROMOTED 2026-11-29. Kill-switch always = the legacy hold on every frame: config/exp_ab_stale_speed_hold_always.yaml (corridor scenarios:
+    # the _acc_corridor variant — a --config replaces the scenario's own overlay). Lint stale_speed_hold_binding.
+    stale_speed_hold_mode: reference_aware   # reference_aware | always
     comfort_governor_max_lat_accel_g: 0.2
     comfort_governor_min_speed: 3.0
     curvature_calibration_scale: 2.5

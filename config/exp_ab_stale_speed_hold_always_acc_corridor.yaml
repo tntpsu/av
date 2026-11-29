@@ -1,8 +1,8 @@
-# Arm for T-LC-STALE-HOLD-DURING-CHANGE on the I-79 corridor scenarios (2026-11-29): acc_corridor.yaml verbatim plus
-# stale_speed_hold_mode reference_aware. An `exp_` overlay: the recording is an EXPERIMENT arm.
+# Kill-switch arm for T-LC-STALE-HOLD-DURING-CHANGE on the I-79 corridor scenarios (2026-11-29): acc_corridor.yaml verbatim plus
+# stale_speed_hold_mode always (the legacy hold). An `exp_` overlay: the recording is an EXPERIMENT arm.
 trajectory:
   speed_governor:
-    stale_speed_hold_mode: reference_aware
+    stale_speed_hold_mode: always
 acc:
   enabled: true
   gap_alpha: 0.30

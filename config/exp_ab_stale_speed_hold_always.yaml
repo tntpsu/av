@@ -1,0 +1,4 @@
+# Kill-switch arm for T-LC-STALE-HOLD-DURING-CHANGE (2026-11-29): the legacy stale-perception speed hold on every frame.
+trajectory:
+  speed_governor:
+    stale_speed_hold_mode: always

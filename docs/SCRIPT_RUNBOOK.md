@@ -685,9 +685,9 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   under `control/target_speed_raw`, after a stale run of that length, on > 5 % of planner-owned frames (t > 10 s, ACC inactive) whose
   `control/lane_reference_source` is the lane model or a lane-change path; PASS otherwise (binding with a PERCEPTION reference is the blind-speed
   guard and is reported, not warned); SKIP under 40 planner-owned frames (a following run). Read it before `speed_hold_authority` and before any
-  SpeedCompliance verdict on a multi-lane road. Arm key `trajectory.speed_governor.stale_speed_hold_mode` (`always` = legacy, the DEFAULT;
-  `reference_aware` = hold only when the reference is perception): A/B arms `config/exp_ab_stale_speed_hold_reference_aware.yaml` and, for the I-79
-  corridor scenarios (a `--config` replaces the scenario's own overlay), `config/exp_ab_stale_speed_hold_reference_aware_acc_corridor.yaml`.
+  SpeedCompliance verdict on a multi-lane road. Arm key `trajectory.speed_governor.stale_speed_hold_mode` (`reference_aware` = hold only when the reference is
+  perception, the DEFAULT since 2026-11-29; `always` = legacy): kill-switch arms `config/exp_ab_stale_speed_hold_always.yaml` and, for the I-79
+  corridor scenarios (a `--config` replaces the scenario's own overlay), `config/exp_ab_stale_speed_hold_always_acc_corridor.yaml`.
   Replayed over the pool on the day it landed: WARN on the corridor's passing-lane runs only (C1's nightly sample, both C4 confirming runs).
 - **Lint check added 2026-11-25 (41 checks): `rolling_start_speed`** — a declared rolling start was applied and frame 0 is at that speed. PASS: a
   standing start (none declared, none applied), or |first recorded speed − declared| ≤ 0.25 m/s; WARN > 0.25; FAIL > 1.0 (the brake's 5 m/s² for one 50 ms frame / for the 0.2 s to the first

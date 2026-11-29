@@ -1,6 +1,6 @@
 """T-LC-STALE-HOLD-DURING-CHANGE (2026-11-29): the stale-perception speed hold sits behind `trajectory.speed_governor.stale_speed_hold_mode`
-(`always` = legacy, the default); `reference_aware` holds only when the lateral reference IS perception; the lint names the hold when it
-owns the speed target on the lane model."""
+(`reference_aware`, the default since the 2026-11-29 promotion, holds only when the lateral reference IS perception; `always` = the legacy
+kill-switch); the lint names the hold when it owns the speed target on the lane model."""
 from __future__ import annotations
 
 import json
@@ -21,17 +21,18 @@ from backend import invariant_lint as il  # noqa: E402
 from trajectory.inference import stale_speed_hold_enabled, stale_speed_hold_limit  # noqa: E402
 
 KEY = "trajectory.speed_governor.stale_speed_hold_mode"
-ARM = {"trajectory": {"speed_governor": {"stale_speed_hold_mode": "reference_aware"}}}
+KILL = {"trajectory": {"speed_governor": {"stale_speed_hold_mode": "always"}}}
 
 
 def _base():
     return yaml.safe_load((REPO / "config" / "av_stack_config.yaml").read_text())
 
 
-def test_base_config_keeps_the_legacy_hold():
+def test_base_config_holds_only_off_the_lane_model():
     cfg = _base()["trajectory"]
-    assert cfg["speed_governor"]["stale_speed_hold_mode"] == "always" and cfg["lane_reference_source"] == "lane_model"
-    assert stale_speed_hold_enabled(cfg) is True
+    assert cfg["speed_governor"]["stale_speed_hold_mode"] == "reference_aware" and cfg["lane_reference_source"] == "lane_model"
+    assert stale_speed_hold_enabled(cfg) is False
+    assert stale_speed_hold_enabled({**cfg, "lane_reference_source": "unity_selected"}) is True      # a perception reference keeps the guard
 
 
 @pytest.mark.parametrize("cfg,on", [
@@ -47,18 +48,18 @@ def test_modes(cfg, on):
     assert stale_speed_hold_enabled(cfg) is on
 
 
-def test_arm_overlay_turns_the_hold_off_on_the_lane_model():
-    ov = yaml.safe_load((REPO / "config" / "exp_ab_stale_speed_hold_reference_aware.yaml").read_text())
-    assert ov == ARM
+def test_kill_overlay_restores_the_legacy_hold():
+    ov = yaml.safe_load((REPO / "config" / "exp_ab_stale_speed_hold_always.yaml").read_text())
+    assert ov == KILL
     cfg = _base()["trajectory"]
     cfg["speed_governor"] = {**cfg["speed_governor"], **ov["trajectory"]["speed_governor"]}
-    assert stale_speed_hold_enabled(cfg) is False
+    assert stale_speed_hold_enabled(cfg) is True
 
 
-def test_corridor_arm_is_the_corridor_overlay_plus_the_key():
-    ov = yaml.safe_load((REPO / "config" / "exp_ab_stale_speed_hold_reference_aware_acc_corridor.yaml").read_text())
+def test_corridor_kill_is_the_corridor_overlay_plus_the_key():
+    ov = yaml.safe_load((REPO / "config" / "exp_ab_stale_speed_hold_always_acc_corridor.yaml").read_text())
     corridor = yaml.safe_load((REPO / "config" / "acc_corridor.yaml").read_text())
-    assert ov == {**corridor, **ARM}
+    assert ov == {**corridor, **KILL}
 
 
 @pytest.mark.parametrize("target,v,run,frames", [(12.0, 9.0, 0, 3), (12.0, 9.0, 2, 3), (12.0, 9.0, 3, 3), (12.0, 9.0, 400, 3),
