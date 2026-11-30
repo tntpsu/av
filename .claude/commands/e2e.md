@@ -37,6 +37,7 @@ Parse $ARGUMENTS using the alias table in `.claude/docs/scenario_registry.md`. A
 | "c3", "corridor hard brake" | `i79_nb_km3_c3_hard_brake` |
 | "c4", "corridor abort" | `i79_nb_km37_c4_abort_accelerating_follower` |
 | "c5", "corridor brake to stop" | `i79_nb_km3_c5_brake_to_stop` |
+| "c6", "corridor steady follow" | `i79_nb_km37_c6_steady_follow_blocked` |
 
 **Config override:** If user says "with <config>" or "using <config>", use that config overlay instead of the registry default.
 
@@ -90,7 +91,7 @@ python3 tools/analyze/acc_pipeline_analysis.py --latest
 ```
 
 If the scenario is a lane-change scenario (l2–l5 on `highway_3lane`, launched with `config/acc_highway.yaml`; or c1 / c4 on the I-79 corridor,
-launched with `config/acc_corridor.yaml` for 120 s — c2 / c3 / c5 are FOLLOWING scenarios, judged on their `Expected:` line), its verdict comes from the
+launched with `config/acc_corridor.yaml` for 120 s — c2 / c3 / c5 / c6 are FOLLOWING scenarios, judged on their `Expected:` line; c6 runs 120 s), its verdict comes from the
 lane-change gate tool — the ACC analysis's Card 1 / Card 2 reference bars (detection ≥ 95 %, gap RMSE vs s*) are NOT gates on it: the lead
 starts 120 m out and is passed, so whole-run detection reads ~60 % by construction. Run, and copy its `VERDICT:` and `note:` lines:
 ```bash

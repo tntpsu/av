@@ -382,10 +382,10 @@ min gap: Unity raises no actor-to-actor contact event, the recorded actor-led ga
    the ACC cards. An abort swinging the car toward the aborted lane is the planner's return-path sizing (`behavior.lane_change.abort_path_sizing`),
    a κ-proportional path error is the heading state (`lmpc_heading_source`), a budget breach is the overhead reserve (`tracking_overhead_ratio`).
 
-## Corridor scenarios (C1 – C5 on the I-79 corridors) — 2026-11-27, C4 / C5 added 2026-11-29 (O2)
+## Corridor scenarios (C1 – C6 on the I-79 corridors) — 2026-11-27, C4 / C5 added 2026-11-29, C6 2026-11-30 (O2)
 
 Three scenarios joined `tracks/scenarios/` on 2026-11-27 — the first traffic on the real-road corridors — and two more on 2026-11-29 (C4 the
-abort of a pass, C5 a brake to a standstill). Their road is a COPY of a file under
+abort of a pass, C5 a brake to a standstill) and one on 2026-11-30 (C6, steady following with the passing lane occupied). Their road is a COPY of a file under
 `tracks/corridors/` (the `# base:` header names it — the base column of the results row is that corridor's stem), their overlay is
 `config/acc_corridor.yaml` (the ACC block only: no speed keys, the base 12 m/s target under the corridor's posted limits) and their track_id is
 the YAML stem. Use exactly these row ids — the mail renderer drops a row whose id is outside `[ACGHL]`:
@@ -397,6 +397,7 @@ the YAML stem. Use exactly these row ids — the mail renderer drops a row whose
 | `C3` | `i79_nb_km3_c3_hard_brake` | `i79_nb_km3_steep_curve` | its `Expected:` line (ACC gates, like H3) | 90 s |
 | `C4` | `i79_nb_km37_c4_abort_accelerating_follower` | `i79_nb_km37_rolling` | the gate tool — the lane-change contract above, items 1–5 | **120 s** |
 | `C5` | `i79_nb_km3_c5_brake_to_stop` | `i79_nb_km3_steep_curve` | its `Expected:` line (ACC gates, like H3) | 90 s |
+| `C6` | `i79_nb_km37_c6_steady_follow_blocked` | `i79_nb_km37_rolling` | its `Expected:` line (ACC gates, like H2) | **120 s** |
 
 - **C1 is a lane-change scenario.** Everything in the section above applies to it, with two differences: the road has two lanes (ego lane 1 —
   the pass is 1 → 0, the return 0 → 1; the tool's C1 table knows) and the run is **120 s**, not item 4's 90 (the return commits near 61 s and has
@@ -406,10 +407,10 @@ the YAML stem. Use exactly these row ids — the mail renderer drops a row whose
   `C4: 2 success + 1 justified abort`. An abort of the RETURN, or a change whose ends are not (1 → 0) / (0 → 1), fails by name
   (`aborted_change_is_the_pass`, `later_changes_legitimate`). It carries no promotion bar on the car's lateral accel — as on L3. Its
   heartbeat name is `scenario_C4_…`.
-- **C2, C3 and C5 are FOLLOWING scenarios.** Score them like H5 / H3: `acc_pipeline_analysis.py --file <rec>` against the `Expected:` line, nothing
-  else. All three name "0 lane changes": that is the `changes N` count on the drive summary's `Lane Compliance [SCORED …]` line
+- **C2, C3, C5 and C6 are FOLLOWING scenarios.** Score them like H5 / H3 / H2: `acc_pipeline_analysis.py --file <rec>` against the `Expected:` line, nothing
+  else. All four name "0 lane changes": that is the `changes N` count on the drive summary's `Lane Compliance [SCORED …]` line
   (`analyze_drive_overall.py <rec>`), never a count made by hand. C2 also names lint `standstill_rollback` PASS — every one of its stops is on a
-  +3.5 % climb. Do NOT run the gate tool on C2 / C3 / C5: it has no table for them and exits 3 (that exit is not a FAIL).
+  +3.5 % climb. Do NOT run the gate tool on C2 / C3 / C5 / C6: it has no table for them and exits 3 (that exit is not a FAIL).
 - **C5's lead brakes to a STANDSTILL and stays there** (C3's stops at 3 m/s). Its `Expected:` line is the whole gate. Put Card 3's
   `Near-Miss Events` and the gap minimum in the note column and do NOT gate on them. Since 2026-11-29 the car stops ONCE, about 2.7–2.9 m
   behind the lead, and stands (T-ACC-STANDSTILL-GAP-CREEP, fixed — `acc.standstill_launch_mode: idm_admission`; the radar gap reads
@@ -420,12 +421,17 @@ the YAML stem. Use exactly these row ids — the mail renderer drops a row whose
   `Expected:` line still holds); it SKIPs on H5 and C2, whose car never stands 3 s behind a standing lead. Lint `standstill_rollback` is NOT
   the hold criterion: it reads BACKWARD travel, and on this −2.9 % descent gravity pulls a stopped car forward — its PASS there says nothing.
   Card 2's raw `IDM Sign Changes` line reads high on a standing car and is not the scored term.
-- **Jerk is not on C2's, C3's or C5's `Expected:` line** — as on H5 and H3, the scenarios they are modelled on. Report the ACC card's `Jerk Gate Metric`
+- **C6 is C1 with the passing lane occupied** (120 s, the same road and the same 8 m/s lead): a second actor at the lead's speed drives beside
+  it in lane 0, so MOBIL reads `no_incentive` and the car FOLLOWS — down the −3.7 % descent, through the sag and up the +2.95 % climb. Its
+  `Expected:` line is the whole gate. A lane change on C6 is a FAIL of the line's "0 lane changes", not a pass to admire: the passing lane is
+  no faster. The settled bumper gap is ≈ 24.6 m (IDM equilibrium behind 8 m/s at a 12 m/s target); put the card's post-convergence RMSE and
+  bias in the note. Its heartbeat name is `scenario_C6_…`.
+- **Jerk is not on C2's, C3's, C5's or C6's `Expected:` line** — as on H5 and H3, the scenarios they are modelled on. Report the ACC card's `Jerk Gate Metric`
   (ACC-active frames on the uniform grid, bar `ACC_JERK_P95_GATE_MPS3`) in the note; do not gate on it. The drive summary's whole-run
   `Jerk P95 (filtered)` is a DIFFERENT quantity and reads several times higher on a stop-and-go lead (C2 by day: 16–20 m/s³ beside a gate
   metric of 2–3) — never quote that one against the ACC bar.
 - **The first night** a new corridor scenario has no pool recording, so it is a SKIPPED candidate (priority 1): C1–C3 took three of the
-  five fresh runs on 2026-11-28, C4 and C5 take two on their first night and `total=` becomes 26. That is expected — say it in the report
+  five fresh runs on 2026-11-28, C4 and C5 took two on theirs (`total=` 26), C6 takes one on 2026-12-01 and `total=` becomes 27. That is expected — say it in the report
   rather than calling the pool stale.
 
 ## Scoring changes on 2026-09-22 — read before comparing against earlier nights

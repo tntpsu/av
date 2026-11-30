@@ -418,6 +418,26 @@ class TestCorridorAbortAndStopRows:
         assert r.next_steps == ["C5: re-run once; diagnose if the WARN repeats."]
 
 
+ACC_CORRIDOR_C6 = """ACC SCENARIO SWEEP — Night 101 (2026-12-01)
+C5  (i79_nb_km3_c5_brake_to_stop)     i79_nb_km3_steep_curve 1d    PASS 100.0   S100 T100 B100
+C6  (i79_nb_km37_c6_steady_follow_blocked)  i79_nb_km37_rolling fresh PASS 100.0   S100 T100 B100
+GATE: PASS
+pass=2  fail=0  warn=0  skip=0  amb=0  total=2
+"""
+
+
+class TestCorridorSteadyFollowRow:
+    """2026-11-30 (O2): C6 (steady following on the km 37 rolling section, passing lane occupied) joins C1–C5 — a following row on the road
+    C1 and C4 use, so the base column repeats under a different id."""
+
+    def test_the_c6_row_parses(self):
+        r = rr.parse_acc_sweep(ACC_CORRIDOR_C6, "2026-12-01")
+        assert [row[0] for row in r.rows] == ["C5 i79_nb_km3_c5_brake_to_stop", "C6 i79_nb_km37_c6_steady_follow_blocked"]
+        c6 = r.rows[1]
+        assert c6[1] == "i79_nb_km37_rolling" and c6[3] == "PASS" and c6[4] == "100.0"
+        assert not r.cards
+
+
 class TestStaleReport:
     """2026-11-22: the acc-sweep died on the usage limit before its report and the mail showed GATE PASS from the 11-21 file.
 

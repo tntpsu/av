@@ -79,6 +79,7 @@ from acc_closedloop_harness import (
     run_h6_close_gap, run_profile_hold, measured_map_plant_2026_11_04, UNITY_BRAKE_MAP_2026_11_04_DECEL,
     run_corridor_brake_to_stop,
     run_corridor_stop_then_go,
+    run_corridor_steady_follow_rolling, track_grade_profile, CORRIDOR_STEADY_FOLLOW_YAML, CORRIDOR_STEADY_FOLLOW_LEAD_MPS,
     UNITY_BRAKE_MAP_2026_11_08_DECEL,
 )
 from control.acc_controller import ACCController, ACCParams  # noqa: E402
@@ -138,7 +139,7 @@ def legacy_highway_cfg() -> dict:
 
 @pytest.fixture(scope="module")
 def corridor_cfg() -> dict:
-    """The I-79 corridor ACC overlay (C1–C5)."""
+    """The I-79 corridor ACC overlay (C1–C6)."""
     return load_scenario_config("config/acc_corridor.yaml")
 
 
@@ -1056,6 +1057,83 @@ class TestCorridorBrakeToStop:
         """T-ACC-STANDSTILL-GAP-CREEP's reproducer (a strict xfail from 2026-11-27 until the launch admission of 2026-11-29)."""
         k = self._first_standstill(stop)
         assert max(stop.col("speed")[k:]) < 0.05
+
+
+class TestCorridorSteadyFollowRolling:
+    """C6 (2026-11-30, O2), scenario `i79_nb_km37_c6_steady_follow_blocked`: C1's lead (8 m/s constant, 30 m ahead centre to centre) on the
+    km 37 rolling section with the passing lane occupied, so the car FOLLOWS — down the −3.7 % descent, through the sag and up the
+    +2.95 % climb; production corridor config, both display-mode frame patterns. The twin is longitudinal: the grade under the car is
+    read from the scenario file by station and given to the controller's feed-forward and to the plant alike.
+
+    The twin sized the scenario. IDM's settled gap behind a lead at v is (s0 + v·T) / sqrt(1 − (v / v0)⁴): 24.56 m at 8 m/s, 37.52 m at
+    10 m/s. At 10 m/s the car closes at 2 m/s at most and is not within 2 m of that gap until station ≈ 550 m — past the sag (185–510 m) —
+    so a "steady following" run there would only ever follow on the constant climb."""
+
+    EQ_GAP_M = (2.0 + 2.5 * CORRIDOR_STEADY_FOLLOW_LEAD_MPS) / math.sqrt(1.0 - (CORRIDOR_STEADY_FOLLOW_LEAD_MPS / 12.0) ** 4)
+    SETTLED_FROM_S = 35.0
+    SAG_END_STATION_M = 510.0
+
+    @pytest.fixture(scope="class", params=["awake", "asleep"])
+    def follow(self, request, corridor_cfg):
+        return run_corridor_steady_follow_rolling(corridor_cfg, cadence=request.param)
+
+    def _settled(self, r) -> list:
+        return [k for k, t in enumerate(r.col("t")) if t >= self.SETTLED_FROM_S]
+
+    @staticmethod
+    def _first_frame_within(r, eq_gap_m: float, band_m: float = 2.0) -> int:
+        """First frame from which the bumper gap stays within ``band_m`` of the equilibrium to the end of the run."""
+        gap = r.col("true_bumper_gap_m")
+        k = len(gap)
+        while k > 0 and abs(gap[k - 1] - eq_gap_m) <= band_m:
+            k -= 1
+        return k
+
+    def test_the_grade_under_the_car_is_the_scenario_files(self):
+        grade = track_grade_profile(CORRIDOR_STEADY_FOLLOW_YAML)
+        assert grade(30.0) == 0.0                                                            # the level lead-in
+        assert math.tan(grade(100.0)) == pytest.approx(-0.03741, abs=1e-6)                   # the descent
+        assert math.tan(grade(600.0)) == pytest.approx(0.02947, abs=2e-4)                    # the climb
+        assert grade(1.0e6) == grade(4559.0)                                                 # past the end the last grade holds
+
+    def test_a_constant_grade_profile_is_the_constant_grade(self, corridor_cfg):
+        """The station-indexed grade is an extension, not a second path: a profile that returns one value drives the run the scalar drove."""
+        g = math.atan(0.035)
+        kw = dict(cfg=corridor_cfg, lead=LeadProfile(speed=8.0, kind="constant"), gap0=30.0 - RADAR_RANGE_OFFSET_MEASURED_M,
+                  n_frames=400, dt=FRAME_DT_AWAKE_S)
+        scalar = run_closedloop(grade_rad=g, **kw)
+        profile = run_closedloop(grade_profile=lambda station_m: g, **kw)
+        assert profile.col("speed") == scalar.col("speed") and profile.col("throttle") == scalar.col("throttle")
+        assert profile.col("ego_station_m")[-1] > 100.0 and scalar.col("road_grade") == profile.col("road_grade")
+
+    def test_no_contact_no_estop_and_ttc_above_the_gate(self, follow):
+        assert not follow.collided and follow.frames_in(*ESTOP_STATES) == 0 and follow.frames_in("EMERGENCY_BRAKE") == 0, follow.summary()
+        assert follow.ttc_min_acc_active() >= TTC_GATE_S, follow.summary()                   # 20.3 awake / 19.8 asleep
+
+    def test_the_gap_settles_at_the_idm_equilibrium(self, follow):
+        late = [g for t, g in zip(follow.col("t"), follow.col("true_bumper_gap_m")) if t >= 90.0]
+        assert sum(late) / len(late) == pytest.approx(self.EQ_GAP_M, abs=0.5), follow.summary()   # 24.56 both
+
+    def test_the_gap_is_settled_before_the_sag_ends(self, follow):
+        k = self._first_frame_within(follow, self.EQ_GAP_M)
+        assert follow.col("t")[k] < self.SETTLED_FROM_S and follow.col("ego_station_m")[k] < 300.0, \
+            (follow.col("t")[k], follow.col("ego_station_m")[k])                             # 26.4 s / 220 m awake, 26.7 s / 222 m asleep
+
+    def test_the_settled_gap_holds_while_the_grade_changes_sign(self, follow):
+        win = self._settled(follow)
+        grade = [follow.col("road_grade")[k] for k in win]
+        assert math.tan(min(grade)) < -0.01 and math.tan(max(grade)) > 0.029, (min(grade), max(grade))   # −1.5 % … +2.95 %
+        gap = [follow.col("true_bumper_gap_m")[k] for k in win]
+        speed = [follow.col("speed")[k] for k in win]
+        assert max(abs(g - self.EQ_GAP_M) for g in gap) < 1.0, (min(gap), max(gap))          # 24.47 … 24.64 m
+        assert max(abs(v - CORRIDOR_STEADY_FOLLOW_LEAD_MPS) for v in speed) < 0.25, (min(speed), max(speed))   # 7.95 … 8.06 m/s
+
+    def test_a_10_mps_lead_is_not_caught_before_the_sag_ends(self, corridor_cfg):
+        """Why the scenario's lead is 8 m/s: the faster lead leaves the sag behind before the gap has settled."""
+        r = run_corridor_steady_follow_rolling(corridor_cfg, lead=LeadProfile(speed=10.0, kind="constant"))
+        eq = (2.0 + 2.5 * 10.0) / math.sqrt(1.0 - (10.0 / 12.0) ** 4)
+        k = self._first_frame_within(r, eq)
+        assert k < len(r.col("t")) and r.col("ego_station_m")[k] > self.SAG_END_STATION_M, r.col("ego_station_m")[min(k, len(r.col("t")) - 1)]
 
 
 class TestStandstillLaunchAdmission:

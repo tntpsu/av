@@ -476,6 +476,8 @@ def run_closedloop(
     cfg: dict,
     lead: LeadProfile,
     grade_rad: float = 0.0,
+    grade_profile: Optional[Callable[[float], float]] = None,   # ego station (m) → road grade (rad); None → the constant grade_rad
+    station0_m: float = 0.0,               # the ego's station at t = 0 (what grade_profile is first called with)
     ego_speed0: float = 0.0,
     gap0: float = 15.0,
     free_flow_target: float = 12.0,
@@ -544,6 +546,7 @@ def run_closedloop(
 
     v = float(ego_speed0)
     gap = float(gap0)
+    station = float(station0_m)
     estop_latched = False
     t = 0.0
 
@@ -551,6 +554,8 @@ def run_closedloop(
     for i in range(n_frames):
         dt = float(dt_pattern[i % len(dt_pattern)]) if dt_pattern else _dt_nominal
         v_lead = lead.speed_at(t)
+        if grade_profile is not None:
+            grade_rad = float(grade_profile(station))       # the grade under the car: controller feed-forward and plant read the same value
 
         # ── radar (centre-to-centre frame + collision override) ─────────────
         if res.collided:
@@ -641,6 +646,7 @@ def run_closedloop(
         tr["speed"].append(v)
         tr["lead_speed"].append(v_lead)
         tr["road_grade"].append(grade_rad)
+        tr["ego_station_m"].append(station)
         tr["radar_fwd_detected"].append(detected)
         tr["radar_fwd_distance_m"].append(reported)
         tr["true_bumper_gap_m"].append(gap)
@@ -671,6 +677,7 @@ def run_closedloop(
             if stop_on_collision and i >= res.contact_frame + contact_frames_after:
                 v, gap, t = v_next, gap_next, t + dt
                 break
+        station += 0.5 * (v + v_next) * dt
         v, gap, t = v_next, gap_next, t + dt
 
     return res
@@ -782,6 +789,61 @@ def run_corridor_brake_to_stop(cfg: Optional[dict] = None, *, cadence: str = "as
         gap0=30.0 - RADAR_RANGE_OFFSET_MEASURED_M,
         free_flow_target=12.0,
         n_frames=int(90.0 / mean_dt),
+        dt=mean_dt,
+        dt_pattern=None if awake else FRAME_DT_PATTERN_ASLEEP,
+    )
+    params.update(kw)
+    return run_closedloop(**params)
+
+
+def track_grade_profile(track_yaml: str) -> Callable[[float], float]:
+    """Station (m) → road grade (rad) from a track YAML's segments: piecewise constant, as the file declares it. Past the last segment the
+    last grade holds."""
+    import bisect
+    import yaml
+    doc = yaml.safe_load((REPO_ROOT / track_yaml).read_text())
+    ends: List[float] = []
+    grades: List[float] = []
+    s = 0.0
+    for seg in doc["segments"]:        # the same plan-view lengths the orchestrator's `_track_grade_table` is built from
+        if str(seg.get("type", "straight")).strip().lower() == "arc":
+            s += abs(float(seg["radius"])) * math.radians(abs(float(seg.get("angle_deg", seg.get("angle", 0.0)))))
+        else:
+            s += float(seg.get("length", 0.0) or 0.0)
+        ends.append(s)
+        grades.append(math.atan(float(seg.get("grade", 0.0) or 0.0)))
+
+    def grade_at(station_m: float) -> float:
+        return grades[min(bisect.bisect_right(ends, station_m), len(grades) - 1)]
+
+    return grade_at
+
+
+CORRIDOR_STEADY_FOLLOW_YAML = "tracks/scenarios/i79_nb_km37_c6_steady_follow_blocked.yml"
+CORRIDOR_STEADY_FOLLOW_LEAD_MPS = 8.0
+
+
+def run_corridor_steady_follow_rolling(cfg: Optional[dict] = None, *, cadence: str = "asleep", **kw) -> ClosedLoopResult:
+    """C6 (2026-11-30, O2), `i79_nb_km37_c6_steady_follow_blocked`: the I-79 km 37 rolling section read from the scenario file itself —
+    −3.7 % descent, the sag, then the +2.95 % climb — ego from rest at station 10 m, 30 m centre-to-centre behind a constant 8 m/s lead,
+    ego target 12 m/s, 120 s, on the corridor overlay. ``cadence`` picks the frame pattern as in ``run_corridor_brake_to_stop``.
+
+    Longitudinal only: the lane-0 actor that keeps the car behind its lead in Unity, the arcs and the radar's lane assignment are not in it.
+    What it certifies is the gap loop on a grade that changes sign under the car. It also sized the scenario: a 10 m/s lead is not caught
+    until station ≈ 550 m (past the sag), an 8 m/s lead by ≈ 222 m.
+    """
+    cfg = cfg or load_scenario_config("config/acc_corridor.yaml")
+    awake = cadence == "awake"
+    mean_dt = FRAME_DT_AWAKE_S if awake else sum(FRAME_DT_PATTERN_ASLEEP) / 2.0
+    params = dict(
+        cfg=cfg,
+        lead=LeadProfile(speed=CORRIDOR_STEADY_FOLLOW_LEAD_MPS, kind="constant"),
+        grade_profile=track_grade_profile(CORRIDOR_STEADY_FOLLOW_YAML),
+        station0_m=10.0,
+        ego_speed0=0.0,
+        gap0=30.0 - RADAR_RANGE_OFFSET_MEASURED_M,
+        free_flow_target=12.0,
+        n_frames=int(120.0 / mean_dt),
         dt=mean_dt,
         dt_pattern=None if awake else FRAME_DT_PATTERN_ASLEEP,
     )

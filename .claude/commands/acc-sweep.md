@@ -35,7 +35,8 @@ LaneCompliance, the recording-contract lint. Their track_id is the YAML stem (di
 `python3 tools/analyze/lane_change_scenario_gate.py <recording>` (Step 4); nothing about them is counted by hand.
 
 **Corridor scenarios (since 2026-11-27, O2): C1 `i79_nb_km37_c1_pass_and_return`, C2 `i79_nb_km53_c2_stop_go_blocked`, C3
-`i79_nb_km3_c3_hard_brake`; since 2026-11-29 C4 `i79_nb_km37_c4_abort_accelerating_follower` and C5 `i79_nb_km3_c5_brake_to_stop`.**
+`i79_nb_km3_c3_hard_brake`; since 2026-11-29 C4 `i79_nb_km37_c4_abort_accelerating_follower` and C5 `i79_nb_km3_c5_brake_to_stop`; since 2026-11-30 C6
+`i79_nb_km37_c6_steady_follow_blocked`.**
 Traffic on the real-road corridors, on `config/acc_corridor.yaml` (the ACC block only — the base 12 m/s target).
 **C1 is a lane-change scenario**: the gate tool judges it like L5, on a two-lane table (pass 1 → 0, return 0 → 1); it runs 120 s. **C2 and C3 are
 FOLLOWING scenarios** judged on their `Expected:` line like H5 / H3 (90 s); their "0 lane changes" is the `changes N` count on the drive
@@ -46,7 +47,9 @@ to a standstill; its `Expected:` line is the whole gate (the gate tool exits 3 o
 the note, not the verdict — since 2026-11-29 the car stops once and stands (T-ACC-STANDSTILL-GAP-CREEP, fixed by `acc.standstill_launch_mode`),
 so a creep toward the stopped lead is a regression to name. The hold is read by lint `standstill_creep` (2026-11-30; C5 and G2 — WARN above
 0.05 m from the first-rest position, SKIP on H5 / C2): quote its detail line, never measure the stop by hand. Lint `standstill_rollback` is
-not the hold criterion: it reads backward travel, and on that descent gravity pulls the car forward.
+not the hold criterion: it reads backward travel, and on that descent gravity pulls the car forward. **C6 is a FOLLOWING scenario** (120 s):
+C1's 8 m/s lead with a second actor beside it in the passing lane — steady following across the km 37 descent, sag and climb; its `Expected:`
+line is the whole gate (the gate tool exits 3 on it), and a lane change on it is a failure of the line's "0 lane changes".
 
 ## Step 3 — Find the recording per scenario (--quick mode)
 

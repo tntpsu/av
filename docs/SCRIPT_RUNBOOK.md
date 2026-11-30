@@ -126,8 +126,8 @@ If you are unsure which command to run, start here first.
 
 - **Purpose:** Parsers + HTML/text renderer behind `notify.py --job`. One parser per job, keyed on the structures the PROMPTs contract: the canonical `GATE:` line, the results table rows, the `Changes from Night-N:` block, and per-failure blocks with `Root cause:` / `Action:` lines (acc-sweep); table + `Next action:` / `Do NOT tune` lines (sweep); the `[FIXED]/[FLAKY]/[REAL_BREAK]` items (nightly); headings of the newest `process_health_*.md`. Any parse failure is reported inside the email and falls back to the raw report.
 - **Use when:** `python3 tools/nightly/report_render.py acc-sweep --preview /tmp/acc.html --log <log>` to preview the email for the current report. **If you change a report's layout in a PROMPT, change the parser here in the same commit** — the email's "Next steps" section is only as good as the `Action:` lines the agent writes.
-- **Tests:** `tests/test_nightly_report_render.py` (`TestStaleReport` pins the three `stale_reason` states; `TestCorridorRows` pins the `C` ids, `TestCorridorAbortAndStopRows` the C4 / C5 rows).
-- **Row ids (2026-11-27):** the acc-sweep parser accepts ids in `[ACGHL]` — `C1`–`C5` are the corridor scenarios (C4 / C5 since 2026-11-29). A row or card whose id letter is outside the class is DROPPED from the mail while the report's own `total=` still counts it: a new scenario family adds its letter here in the commit that adds the scenarios.
+- **Tests:** `tests/test_nightly_report_render.py` (`TestStaleReport` pins the three `stale_reason` states; `TestCorridorRows` pins the `C` ids, `TestCorridorAbortAndStopRows` the C4 / C5 rows, `TestCorridorSteadyFollowRow` the C6 row).
+- **Row ids (2026-11-27):** the acc-sweep parser accepts ids in `[ACGHL]` — `C1`–`C6` are the corridor scenarios (C4 / C5 since 2026-11-29, C6 since 2026-11-30). A row or card whose id letter is outside the class is DROPPED from the mail while the report's own `total=` still counts it: a new scenario family adds its letter here in the commit that adds the scenarios.
 
 ### `tools/nightly/run_guards.sh`
 
@@ -431,7 +431,11 @@ These scripts replay recordings offline and do not require Unity runtime interac
   lane indices plus two checks L3's does not make: `aborted_change_is_the_pass` (the aborted commit's ends are 1 → 0 — each abort record now
   carries `commit_from` / `commit_to`) and lane-end membership in `later_changes_legitimate` (every change is 1 → 0 or 0 → 1). No promotion
   bar on the car's lateral accel, as on L3. `abort_records(events, …)` is the pure function behind `gather()`'s abort list (`TestAbortRecords`).
-  C5 (`i79_nb_km3_c5_brake_to_stop`) is a following scenario: no table, exit 3. Harness twins:
+  C5 (`i79_nb_km3_c5_brake_to_stop`) and C6 (`i79_nb_km37_c6_steady_follow_blocked`, 2026-11-30 — C1's lead with the passing lane occupied,
+  steady following across the km 37 descent, sag and climb) are following scenarios: no table, exit 3. C6's twin is
+  `tests/acc_closedloop_harness.run_corridor_steady_follow_rolling(cadence=...)` (`TestCorridorSteadyFollowRolling`): `run_closedloop` takes
+  `grade_profile` (ego station → grade, read from the scenario file by `track_grade_profile`) so the controller's feed-forward and the plant see
+  the grade change sign under the car; it sized the scenario (a 10 m/s lead is not caught before the sag ends). Harness twins:
   `tests/lane_change_harness.run_corridor_abort_accelerating_follower` (three passes — the follower's clock is read from a constant-follower
   pass; 62 s holds the abort, the pass and the return; tests `tests/test_lane_change_behavior.py::TestCorridorAbortAcceleratingFollower`) and
   `tests/acc_closedloop_harness.run_corridor_brake_to_stop(cadence="awake" | "asleep")` (tests
