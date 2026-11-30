@@ -1590,6 +1590,29 @@ class TestAtCarPairAmplitude:
         b, r = self._held_lane()
         assert self._finding(tmp_path, -b + 0.1 * r, b)["severity"] == "PASS"   # 2.5 mm of signal, 0.25 mm of disagreement
 
+    def _standing(self, n_moving: int = 480, n_standing: int = 1440):
+        """Hill G2 held at a stop (2026-11-29): 25 % of the run moving on the centreline, 75 % parked at one sub-mm offset."""
+        rng = np.random.default_rng(5)
+        a = np.concatenate([rng.normal(0, 2e-5, n_moving), 2.3e-4 + rng.normal(0, 3e-5, n_standing)])
+        b = np.concatenate([rng.normal(0, 1e-5, n_moving), 7e-5 + rng.normal(0, 3e-6, n_standing)])
+        return a, b
+
+    def test_a_parked_car_is_one_sample_not_a_flipped_writer(self, tmp_path: Path) -> None:
+        a, b = self._standing()
+        x = self._finding(tmp_path, a, b)
+        assert x["value"] >= il.PAIR_CORR_MAG and x["severity"] == "SKIP" and "neither convention explains" in x["detail"], x["detail"]
+
+    def test_a_flipped_writer_fails_at_the_same_amplitude(self, tmp_path: Path) -> None:
+        _, b = self._standing()
+        rng = np.random.default_rng(6)
+        x = self._finding(tmp_path, b + rng.normal(0, 3e-6, len(b)), b)         # a = +b to the pair's noise
+        assert x["severity"] == "FAIL" and "SAME sign" in x["detail"], x["detail"]
+
+    def test_a_flipped_writer_fails_on_a_held_lane(self, tmp_path: Path) -> None:
+        b, r = self._held_lane()
+        x = self._finding(tmp_path, b + 0.1 * r, b)
+        assert x["severity"] == "FAIL" and "SAME sign" in x["detail"], x["detail"]
+
 
 class TestSpawnPose:
     """T-UNITY-SPAWN-ON-ARC (2026-11-22): the start pose's chassis collision, read from the player's own running maximum of the collision impulse."""

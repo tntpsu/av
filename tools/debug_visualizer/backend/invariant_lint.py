@@ -96,6 +96,7 @@ SIGN_AGREE_PASS = 0.90
 SIGN_AGREE_FAIL = 0.10               # below this the convention is inverted, not noisy
 PAIR_CORR_MAG = 0.90
 PAIR_VALUE_AGREE_M = 0.010           # a declared-opposite pair whose a + b stays inside this is ONE quantity; the scorer resolves no lateral amplitude below it
+PAIR_SIGNAL_TO_RESIDUAL = 2.0        # |corr| 0.9 from co-variation needs the cross-track at about twice the residual of the convention it supports
 STEER_GAIN_RANGE = (0.5, 1.15)       # |actual / commanded| per speed bin (measured 0.72–0.78 LMPC speeds, ~0.99 Stanley)
 STEER_GAIN_BIN_SPREAD = 1.5          # max/min of per-bin |ratio| (the 2026-10-17 Lerp finding was ~1.9)
 MIN_FRAMES = 30
@@ -362,7 +363,13 @@ def check_at_car_pair(f: h5py.File) -> Dict[str, Any]:
 
     A correlation of -0.9 needs the cross-track to be about twice the pair's own disagreement. Where the car holds the lane to a few mm (the hill ACC
     scenarios: 0.1-4 mm std against a 0.1-6 mm disagreement) a weak NEGATIVE correlation with a + b inside PAIR_VALUE_AGREE_M is not measurable — SKIP,
-    not "the fields diverged" (57 of the 58 WARNs since 2026-10-18; the 58th, a kicked spawn, disagrees by 474 mm). A weak POSITIVE one is never excused."""
+    not "the fields diverged" (57 of the 58 WARNs since 2026-10-18; the 58th, a kicked spawn, disagrees by 474 mm).
+
+    A POSITIVE correlation claims a = +b, and that claim is checked against its own model: by the same factor of two the cross-track must be twice the
+    SAME-sign residual |a - b|. A car that stands for most of a run is one sample repeated — with the moving frames at (0, 0), any standing offset gives
+    |corr| near 1 with an arbitrary sign (hill G2 held at a stop, 2026-11-29: corr +0.93 / +0.83 on a 0.07 mm cross-track, the pair agreeing to 0.4 mm
+    as declared and |a - b| 2-4 times the signal). Where neither convention explains the pair and it agrees as declared inside PAIR_VALUE_AGREE_M, the
+    sign is not measurable. A flipped writer leaves |a - b| at the pair's noise and still FAILs."""
     fid, title, ref = "at_car_pair_convention", "At-car lane-centre x and road-frame cross-track are anti-correlated (declared opposite sign)", "7dc39b7 (2026-10-16)"
     a, b = _arr(f, AT_CAR_LANE_CENTER_X), _arr(f, AT_CAR_CROSS_TRACK)
     if a is None or b is None:
@@ -373,8 +380,12 @@ def check_at_car_pair(f: h5py.File) -> Dict[str, Any]:
         return _finding(fid, title, "SKIP", f"{int(m.sum())} finite frames or a constant field", fields=[AT_CAR_LANE_CENTER_X, AT_CAR_CROSS_TRACK], motivated_by=ref)
     corr = float(np.corrcoef(a[m], b[m])[0, 1])
     disagree_m = float(np.percentile(np.abs(a[m] + b[m]), 95))
+    same_sign_residual_m, cross_track_m = float(np.percentile(np.abs(a[m] - b[m]), 95)), float(np.percentile(np.abs(b[m]), 95))
     if corr <= -PAIR_CORR_MAG:
         sev, why = "PASS", "opposite conventions as declared"
+    elif corr > 0 and disagree_m <= PAIR_VALUE_AGREE_M and cross_track_m < PAIR_SIGNAL_TO_RESIDUAL * min(disagree_m, same_sign_residual_m):
+        sev, why = "SKIP", (f"NOT MEASURABLE — neither convention explains the pair: the cross-track is {cross_track_m * 1000:.2f} mm (p95) against "
+                            f"{same_sign_residual_m * 1000:.2f} mm of same-sign residual (p95 |a - b|) and {disagree_m * 1000:.2f} mm as declared (p95 |a + b|)")
     elif corr >= PAIR_CORR_MAG:
         sev, why = "FAIL", "SAME sign — a writer changed convention; any consumer converting between them now flips the error"
     elif corr < 0 and disagree_m <= PAIR_VALUE_AGREE_M:

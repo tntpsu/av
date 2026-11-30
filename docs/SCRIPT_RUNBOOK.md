@@ -704,7 +704,10 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   first second of the run: WARN > 150 N·s, FAIL > 1,500 N·s, SKIP on a pre-2026-11-22 player (field absent). A FAIL is the START POSE (the chassis
   box ejected from the road mesh), never the controller; the detail names the arm (`vehicle/spawn_at_ride_height`). Same day,
   `at_car_pair_convention` gained a SKIP: a weak NEGATIVE correlation whose two fields agree to ≤ 10 mm (p95 |a + b|) is "NOT MEASURABLE" — the
-  lane is held too tightly to correlate (T-LINT-AT-CAR-PAIR-NOISE-FLOOR).
+  lane is held too tightly to correlate (T-LINT-AT-CAR-PAIR-NOISE-FLOOR). Since 2026-11-29 a POSITIVE correlation is checked against its own
+  model too: it is SKIP ("neither convention explains the pair") when the fields agree to ≤ 10 mm and the cross-track (p95 |b|) is under twice
+  the smaller residual of the two conventions — a car standing most of the run is ONE sample at a sub-millimetre offset, and its
+  correlation has an arbitrary sign. A flipped writer leaves |a − b| at the noise and still FAILs.
 - **Lint check added 2026-11-17 (33 checks): `perception_lines_vs_gt_lane`** (T-METRIC-PERCEPTION-STABILITY-FRAME) — on straight (|κ| < 0.002), non-manoeuvre frames, the
   median (perceived − GT) lane centre and width: PASS within 0.15 m / 0.30 m; PASS "labelled not-the-GT-lane" on a > 2-lane road; PASS "labelled width-scale" when the centre
   agrees and the width does not (T-PERC-LANE-WIDTH-ON-GRADE); WARN on a centre offset on a ≤ 2-lane road; SKIP without both line pairs or 50 straight frames. Read it before
