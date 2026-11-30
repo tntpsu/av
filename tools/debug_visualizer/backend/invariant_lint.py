@@ -1731,6 +1731,105 @@ def check_standstill_rollback(f: h5py.File) -> Dict[str, Any]:
     return _finding(fid, title, "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
 
 
+STANDSTILL_CREEP_WARN_M = 0.05        # movement from the first-rest position while the lead stands: 0.002–0.003 m on the fix, 0.32–1.02 m before it
+STANDSTILL_REST_SPEED_MPS = 0.05
+STANDSTILL_LEAD_STOPPED_MPS = 0.05    # the player's target-speed field reads 0.000 on a standing lead
+STANDSTILL_LEAD_STOPPED_BY_RATE_MPS = 0.3   # players before 2026-11-12: `speed − range rate` reads up to 0.36 m/s of noise on a standing pair
+STANDSTILL_MIN_STAND_S = 3.0          # a stop-and-go lead (0 ↔ 8 m/s over 20 s) is under 0.3 m/s for 2.5 s per cycle: a zero-crossing, not a stand
+STANDSTILL_LEAD_LOST_S = 0.5          # a shorter radar dropout does not end a stand
+STANDSTILL_SETTLE_S = 5.0             # the launch: the car is at rest and the lead has not been started
+
+
+def standstill_creep(f: h5py.File) -> Optional[Dict[str, Any]]:
+    """Per STAND — from the frame the car first comes to rest behind a radar target that is standing, until that target moves or is lost — how far
+    the car moved from that first-rest position (`vehicle/position`, never the radar gap: a standing gap reads ± 0.15 m). The target's speed is
+    `vehicle/radar_fwd_target_speed_mps` where the player reports it (2026-11-12), else max(0, speed − range rate) — range rate is + closing — with
+    that estimate's wider bar. One anchor per stand, so a lead that stops twice is judged twice and the travel between is not movement. None
+    without position / speed / clock / radar."""
+    need = ["vehicle/position", SPEED, UNITY_TIME, "vehicle/radar_fwd_detected"]
+    if any(k not in f for k in need):
+        return None
+    pos = np.asarray(f["vehicle/position"][:], dtype=float); spd = _arr(f, SPEED); t = _arr(f, UNITY_TIME); det = _arr(f, "vehicle/radar_fwd_detected")
+    tgt = _arr(f, "vehicle/radar_fwd_target_speed_mps"); rr = _arr(f, "vehicle/radar_fwd_range_rate_mps"); gap = _arr(f, "vehicle/radar_fwd_distance_m")
+    if spd is None or t is None or det is None or pos.ndim != 2 or (tgt is None and rr is None):
+        return None
+    n = min(len(pos), len(spd), len(t), len(det), *(len(a) for a in (tgt, rr, gap) if a is not None))
+    if n < 10:
+        return None
+    pos, spd, d, tt = pos[:n], spd[:n], det[:n] > 0.5, t[:n] - t[0]
+    by_rate = np.maximum(0.0, spd - rr[:n]) if rr is not None else np.full(n, np.nan)
+    reported = tgt is not None and bool(np.isfinite(tgt[:n]).any())
+    vlead = np.where(np.isfinite(tgt[:n]), tgt[:n], by_rate) if reported else by_rate
+    bar = STANDSTILL_LEAD_STOPPED_MPS if reported else STANDSTILL_LEAD_STOPPED_BY_RATE_MPS
+    standing = d & (vlead < bar); rest = spd < STANDSTILL_REST_SPEED_MPS
+    fwd = None
+    if "vehicle/rotation" in f:
+        rot = np.asarray(f["vehicle/rotation"][:], dtype=float)
+        if rot.ndim == 2 and rot.shape[1] == 4 and len(rot) >= n:
+            x, y, z, w = rot[:n, 0], rot[:n, 1], rot[:n, 2], rot[:n, 3]
+            fwd = np.column_stack([2.0 * (x * z + w * y), 2.0 * (y * z - w * x), 1.0 - 2.0 * (x * x + y * y)])
+    stands: List[Dict[str, Any]] = []
+    i = int(np.searchsorted(tt, STANDSTILL_SETTLE_S, side="right"))
+    while i < n:
+        if not (rest[i] and standing[i]):
+            i += 1
+            continue
+        judged: List[int] = []; lost_at = None; j = i
+        while j < n:
+            if d[j] and not standing[j]:
+                break                                                             # the lead moves: the stand is over
+            if d[j]:
+                lost_at = None; judged.append(j)
+            else:
+                lost_at = tt[j] if lost_at is None else lost_at
+                if tt[j] - lost_at >= STANDSTILL_LEAD_LOST_S:
+                    break
+            j += 1
+        k = np.asarray(judged, dtype=int)
+        if tt[k[-1]] - tt[i] >= STANDSTILL_MIN_STAND_S:
+            moved = np.linalg.norm(pos[k] - pos[i], axis=1); m = int(np.argmax(moved))
+            go = ~rest[k]; hops = int(np.count_nonzero(go & ~np.concatenate([[False], go[:-1]])))
+            first_s = k[tt[k] <= tt[i] + 1.0]
+            stands.append({"first_rest_s": float(tt[i]), "stand_s": float(tt[k[-1]] - tt[i]), "displacement_max_m": float(moved[m]),
+                           "forward_m": float(np.dot(pos[k[m]] - pos[i], fwd[i])) if fwd is not None else None, "at_s": float(tt[k[m]]),
+                           "hops": hops, "max_speed_mps": float(spd[k].max()),
+                           "first_rest_gap_m": float(np.median(gap[first_s])) if gap is not None else None})
+        i = j + 1
+    worst = max(stands, key=lambda e: e["displacement_max_m"]) if stands else None
+    return {"stands": len(stands), "stand_s": float(sum(e["stand_s"] for e in stands)), "hops": int(sum(e["hops"] for e in stands)),
+            "displacement_max_m": worst["displacement_max_m"] if worst else None, "worst": worst, "per_stand": stands[:8],
+            "lead_speed_source": "radar_fwd_target_speed_mps" if reported else "speed_minus_range_rate", "lead_stopped_below_mps": bar,
+            "frames": int(n)}
+
+
+def check_standstill_creep(f: h5py.File) -> Dict[str, Any]:
+    """A car that has stopped behind a stopped lead stays where it stopped. Integrating IDM from v = 0 launched a standing car whenever the filtered
+    radar gap read above the standing gap, and it braked again one hop closer (T-ACC-STANDSTILL-GAP-CREEP, 2026-11-29: C5 moved 0.62 m awake / 1.02 m
+    asleep in 7 / 3 hops behind a parked lead, G2 0.32–0.42 m, every card green — the stop was being judged on the radar gap). WARN above
+    STANDSTILL_CREEP_WARN_M; SKIP when the car never stands behind a standing target. `standstill_rollback` reads BACKWARD travel over the whole run
+    and cannot see this."""
+    fid, title, ref = "standstill_creep", "A car stopped behind a stopped lead stays where it stopped", "T-ACC-STANDSTILL-GAP-CREEP (2026-11-29)"
+    fields = ["vehicle/position", SPEED, UNITY_TIME, "vehicle/radar_fwd_detected", "vehicle/radar_fwd_target_speed_mps"]
+    r = standstill_creep(f)
+    if r is None:
+        return _skip(fid, title, [k for k in fields if k not in f] or ["vehicle/radar_fwd_range_rate_mps"], ref)
+    thr = (f"≤ {STANDSTILL_CREEP_WARN_M} m from the first-rest position while the radar target is under {r['lead_stopped_below_mps']} m/s "
+           f"({r['lead_speed_source']}; stands ≥ {STANDSTILL_MIN_STAND_S:.0f} s, t > {STANDSTILL_SETTLE_S:.0f} s)")
+    if not r["stands"]:
+        return _finding(fid, title, "SKIP", "the car never stands behind a stopped radar target", value=r, threshold=thr, fields=fields, motivated_by=ref)
+    w = r["worst"]
+    side = "" if w["forward_m"] is None else (" forward" if w["forward_m"] >= 0.0 else " backward")
+    gap = "" if w["first_rest_gap_m"] is None else f", first-rest gap {w['first_rest_gap_m']:.2f} m"
+    detail = (f"{r['stands']} stand(s), {r['stand_s']:.1f} s: moved {w['displacement_max_m']:.3f} m{side} from the position first at rest at t "
+              f"{w['first_rest_s']:.1f} s, {w['hops']} hop(s), peak {w['max_speed_mps']:.2f} m/s{gap}")
+    if w["displacement_max_m"] > STANDSTILL_CREEP_WARN_M:
+        return _finding(fid, title, "WARN", detail + "  ← the car set off again behind a lead that had not moved: acc.standstill_launch_mode "
+                        "(idm_admission = a standing car starts only when IDM at the launch speed would not brake). ONE hop from a first rest beyond "
+                        "the admission gap is a closing-up, not the defect — read hops and the first-rest gap", value=r, threshold=thr, fields=fields,
+                        motivated_by=ref)
+    return _finding(fid, title, "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def gt_station_quantisation(f: h5py.File) -> Dict[str, Any]:
     """The two station arms a recording carries and what its data says about each: `traffic` from every gap's residual against its integrated closing
     speed, `ego` from the road-heading holds on constant-κ stretches (and the recorded station's own holds). state ∈ quantised / continuous /
@@ -2611,7 +2710,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_stale_speed_hold_binding, check_traffic_actor_reaction,
-    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_spawn_pose, check_rolling_start_speed, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_standstill_creep, check_spawn_pose, check_rolling_start_speed, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
 ]
 
 

@@ -239,7 +239,7 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
 - **Grade + standstill:** gravity is counted ONCE, as the throttle feed-forward (`grade_reference_offset_enabled: false`,
   `grade_ff_gain: 1.0`; kill `config/exp_ab_grade_legacy*.yaml`). A stopped car is held with the brake (`standstill_hold_enabled`, signed speed)
   and behind a lead launches only when IDM at 0.6 m/s does not brake (`acc.standstill_launch_mode: idm_admission`; kill
-  `config/exp_ab_standstill_launch_legacy*.yaml`). Read lints `grade_speed_hold` / `standstill_rollback` before a grade or standstill verdict;
+  `config/exp_ab_standstill_launch_legacy*.yaml`). Read lints `grade_speed_hold` / `standstill_rollback` / `standstill_creep` before a verdict;
   `vehicle/speed` is |v|; judge a stop on `vehicle/position` (a standing radar gap reads ±0.15 m).
 
 ### Unity plant arms

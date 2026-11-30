@@ -683,6 +683,19 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   launch_option` when the option CHANGED the scenario's value). **A launch-overridden start is an EXPERIMENT recording** (lint header
   `EXPERIMENT=start_override:ego_initial_speed`): every freshest-per-track picker and the suite ledger reject it, so an A/B arm never becomes a
   track's nightly sample; `lane_change_scenario_gate.py <recording>` still judges a named file. No track declares a rolling start.
+- **Lint check added 2026-11-30 (43 checks): `standstill_creep`** (T-ACC-STANDSTILL-GAP-CREEP) — a car that has stopped behind a stopped lead stays
+  where it stopped. Per STAND — from the frame the car is first at rest (< 0.05 m/s) behind a radar target that is standing, until that target
+  moves or is lost for 0.5 s — the largest distance from that first-rest position, on `vehicle/position` (never the radar gap: a standing gap reads
+  ± 0.15 m). The target's speed is `vehicle/radar_fwd_target_speed_mps` (standing = under 0.05 m/s; the field reads 0.000) and, on a player before
+  2026-11-12, max(0, speed − range rate) with a 0.3 m/s bar (range rate is + closing; that estimate carries up to 0.36 m/s of noise). WARN > 0.05 m;
+  PASS otherwise; SKIP when no stand lasts 3 s after t = 5 s (the launch, and a stop-and-go lead's zero-crossing: H5 and C2 are SKIPs). The detail
+  names the stands, the movement and its direction, the hops (rest → moving edges), the peak speed and the first-rest gap. Calibration: 0.002–0.004 m
+  on `acc.standstill_launch_mode: idm_admission` (C5 and G2, both cadence regimes, plus the first two nightly samples), 0.62 / 1.02 m (C5) and
+  0.12–0.42 m (G2) on the legacy arm. Replayed over the pool on the day it landed: every legacy-arm G2 sample on the current player WARNs, both
+  `idm_admission` samples PASS, everything else SKIPs. It applies to G2 and C5 today. NOT covered: one admitted closing-up from a first rest beyond
+  the admission gap would read WARN (read the hops and the first-rest gap; it has not occurred — the car stops once at 2.4–2.95 m); a lead that
+  drives away is the harness's case (`tests/test_acc_closedloop.py`), not this check's. `standstill_rollback` reads BACKWARD travel over the whole
+  run and cannot see a forward creep.
 - **Lint check added 2026-11-29 (42 checks): `stale_speed_hold_binding`** (T-LC-STALE-HOLD-DURING-CHANGE) — the stale-perception speed hold does
   not own the speed target while the car steers on the lane model. After `stale_speed_hold_frames` (3) stale frames the governor's track limit is
   min(target, MEASURED speed): a target that follows the car, outside the owner chain (`speed_owner_binding` reads `target_limit` / `planner`).

@@ -414,9 +414,12 @@ the YAML stem. Use exactly these row ids — the mail renderer drops a row whose
   `Near-Miss Events` and the gap minimum in the note column and do NOT gate on them. Since 2026-11-29 the car stops ONCE, about 2.7–2.9 m
   behind the lead, and stands (T-ACC-STANDSTILL-GAP-CREEP, fixed — `acc.standstill_launch_mode: idm_admission`; the radar gap reads
   ±0.15 m on a standing pair, that is the sensor): a car that moves again toward the stopped lead is a regression — name it. Contact is the
-  failure, and "0 collisions" is on the line. Lint `standstill_rollback` is NOT C5's hold criterion: it reads BACKWARD travel, and on
-  this −2.9 % descent gravity pulls a stopped car forward — its PASS there says nothing. Card 2's raw `IDM Sign Changes` line reads high
-  on a standing car and is not the scored term.
+  failure, and "0 collisions" is on the line. **The hold is read by lint `standstill_creep` (2026-11-30), on C5 and on G2**: per stand, the
+  movement from the first-rest position on `vehicle/position`, WARN above 0.05 m (0.002–0.004 m on the fix, 0.12–1.02 m before it). Quote its
+  detail line in the note — never measure the stop by hand or on the radar gap. Its WARN is a lint WARN like any other (verdict WARN, the
+  `Expected:` line still holds); it SKIPs on H5 and C2, whose car never stands 3 s behind a standing lead. Lint `standstill_rollback` is NOT
+  the hold criterion: it reads BACKWARD travel, and on this −2.9 % descent gravity pulls a stopped car forward — its PASS there says nothing.
+  Card 2's raw `IDM Sign Changes` line reads high on a standing car and is not the scored term.
 - **Jerk is not on C2's, C3's or C5's `Expected:` line** — as on H5 and H3, the scenarios they are modelled on. Report the ACC card's `Jerk Gate Metric`
   (ACC-active frames on the uniform grid, bar `ACC_JERK_P95_GATE_MPS3`) in the note; do not gate on it. The drive summary's whole-run
   `Jerk P95 (filtered)` is a DIFFERENT quantity and reads several times higher on a stop-and-go lead (C2 by day: 16–20 m/s³ beside a gate

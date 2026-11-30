@@ -1727,3 +1727,145 @@ class TestRollingStart:
         r = self._check(self._file(tmp_path, declared=12.0, applied=12.0, source="launch_option"))
         assert r["severity"] == "PASS" and "(launch_option)" in r["detail"]
         assert "(track_yaml)" in self._check(self._file(tmp_path, declared=12.0, applied=12.0))["detail"]
+
+
+class TestStandstillCreep:
+    """T-ACC-STANDSTILL-GAP-CREEP (2026-11-29): a car that stopped behind a stopped lead stays where it stopped — on position, one anchor per stand."""
+    FID = "standstill_creep"
+    DT = 0.05
+
+    @classmethod
+    def _seg(cls, seconds: float, speed: float) -> np.ndarray:
+        return np.full(int(round(seconds / cls.DT)), float(speed))
+
+    @classmethod
+    def _hop(cls, peak: float = 0.6, seconds: float = 0.6) -> np.ndarray:
+        return peak * np.sin(np.linspace(0.0, np.pi, int(round(seconds / cls.DT))))
+
+    def _file(self, tmp_path: Path, ego, lead, *, reported: bool = True, detected=None, radar: bool = True) -> Path:
+        v = np.asarray(ego, dtype=float); vl = np.asarray(lead, dtype=float); n = len(v)
+        assert len(vl) == n
+        z = np.concatenate([[0.0], np.cumsum(v[:-1] * self.DT)]); zl = 30.0 + np.concatenate([[0.0], np.cumsum(vl[:-1] * self.DT)])
+        det = np.ones(n) if detected is None else np.asarray(detected, dtype=float)
+        p = tmp_path / "creep.h5"
+        with h5py.File(p, "w") as f:
+            f[il.UNITY_TIME] = 0.3 + np.arange(n) * self.DT
+            f[il.SPEED] = v.astype(np.float32)
+            f["vehicle/position"] = np.column_stack([np.zeros(n), np.zeros(n), z])
+            f["vehicle/rotation"] = np.tile([0.0, 0.0, 0.0, 1.0], (n, 1))
+            if radar:
+                f["vehicle/radar_fwd_detected"] = det
+                f["vehicle/radar_fwd_distance_m"] = zl - z - 4.43
+                f["vehicle/radar_fwd_range_rate_mps"] = (v - vl) * det                 # + = closing
+                if reported:
+                    f["vehicle/radar_fwd_target_speed_mps"] = vl * det                 # Unity writes 0 with no candidate
+        return p
+
+    def _check(self, path: Path):
+        with h5py.File(path, "r") as f:
+            return il.check_standstill_creep(f)
+
+    def _approach(self):
+        return [self._seg(8.0, 5.0), np.linspace(5.0, 0.0, 40)]
+
+    def test_registered(self):
+        assert il.check_standstill_creep in il.CHECKS
+
+    @pytest.mark.parametrize("reported", [True, False])
+    def test_one_stop_behind_a_parked_lead_passes(self, tmp_path: Path, reported):
+        ego = np.concatenate(self._approach() + [self._seg(20.0, 0.0)])
+        r = self._check(self._file(tmp_path, ego, np.zeros(len(ego)), reported=reported))
+        assert r["id"] == self.FID and r["severity"] == "PASS", r["detail"]
+        v = r["value"]
+        assert v["stands"] == 1 and v["hops"] == 0 and v["displacement_max_m"] < 1e-6 and v["stand_s"] == pytest.approx(19.95, abs=0.1)
+        assert v["lead_speed_source"] == ("radar_fwd_target_speed_mps" if reported else "speed_minus_range_rate")
+
+    @pytest.mark.parametrize("reported", [True, False])
+    def test_hops_toward_a_lead_that_has_not_moved_warn(self, tmp_path: Path, reported):
+        ego = np.concatenate(self._approach() + [self._seg(2.0, 0.0), self._hop(), self._seg(2.0, 0.0), self._hop(), self._seg(2.0, 0.0), self._hop(),
+                                                 self._seg(10.0, 0.0)])
+        r = self._check(self._file(tmp_path, ego, np.zeros(len(ego)), reported=reported))
+        assert r["severity"] == "WARN" and "standstill_launch_mode" in r["detail"] and " forward " in r["detail"], r["detail"]
+        v = r["value"]
+        assert v["stands"] == 1 and v["hops"] == 3 and v["worst"]["first_rest_s"] == pytest.approx(10.0, abs=0.2)
+        assert v["displacement_max_m"] == pytest.approx(3 * 0.6 * (2.0 / np.pi) * 0.6, rel=0.1)         # three half-sine hops: 0.69 m
+
+    def test_the_bar_is_the_preregistered_five_centimetres(self, tmp_path: Path):
+        assert il.STANDSTILL_CREEP_WARN_M == 0.05
+        for nudge, severity in ((0.03, "PASS"), (0.08, "WARN")):
+            step = np.zeros(20); step[:10] = nudge / (10 * self.DT)                        # one slow movement, under the rest speed for the small one
+            ego = np.concatenate(self._approach() + [self._seg(3.0, 0.0), step, self._seg(10.0, 0.0)])
+            r = self._check(self._file(tmp_path, ego, np.zeros(len(ego))))
+            assert r["severity"] == severity and r["value"]["displacement_max_m"] == pytest.approx(nudge, abs=0.005), (nudge, r["detail"])
+
+    def test_a_lead_at_walking_pace_is_standing_only_on_the_noisy_estimate(self, tmp_path: Path):
+        ego = np.concatenate(self._approach() + [self._seg(20.0, 0.0)])
+        crawl = np.full(len(ego), 0.2)
+        assert self._check(self._file(tmp_path, ego, crawl))["severity"] == "SKIP"                       # reported 0.2 m/s: the lead is moving
+        r = self._check(self._file(tmp_path, ego, crawl, reported=False))
+        assert r["severity"] == "PASS" and r["value"]["lead_stopped_below_mps"] == il.STANDSTILL_LEAD_STOPPED_BY_RATE_MPS
+
+    @pytest.mark.parametrize("reported", [True, False])
+    def test_a_lead_that_stops_twice_is_judged_per_stand_and_the_travel_between_is_not_movement(self, tmp_path: Path, reported):
+        go = np.concatenate([np.linspace(0.0, 5.0, 40), self._seg(6.0, 5.0), np.linspace(5.0, 0.0, 40)])
+        ego = np.concatenate(self._approach() + [self._seg(10.0, 0.0), self._seg(1.0, 0.0), go, self._seg(10.0, 0.0)])
+        lead = np.concatenate([np.zeros(200), self._seg(10.0, 0.0), go, self._seg(1.0, 0.0), self._seg(10.0, 0.0)])
+        r = self._check(self._file(tmp_path, ego, lead, reported=reported))
+        assert r["severity"] == "PASS" and r["value"]["stands"] == 2 and r["value"]["displacement_max_m"] < 1e-6, r["detail"]
+        assert [round(e["first_rest_s"]) for e in r["value"]["per_stand"]] == [10, 31]
+
+    def test_a_stop_and_go_zero_crossing_is_not_a_stand(self, tmp_path: Path):
+        t = np.arange(int(60.0 / self.DT)) * self.DT
+        lead = 4.0 * (1.0 - np.cos(2.0 * np.pi * t / 20.0))                                 # H5 / C2: under 0.3 m/s for 2.5 s per cycle
+        ego = np.where(lead < 0.2, 0.0, lead)                                               # the car rests through the crossing and sets off with the lead
+        for reported in (True, False):
+            r = self._check(self._file(tmp_path, ego, lead, reported=reported))
+            assert r["severity"] == "SKIP" and r["value"]["stands"] == 0, (reported, r["detail"])
+
+    def test_the_launch_and_a_run_that_never_stops_are_skips(self, tmp_path: Path):
+        launch = np.concatenate([self._seg(3.0, 0.0), np.linspace(0.0, 8.0, 100), self._seg(20.0, 8.0)])
+        assert self._check(self._file(tmp_path, launch, launch))["severity"] == "SKIP"
+        cruise = self._seg(30.0, 8.0)
+        assert self._check(self._file(tmp_path, cruise, cruise))["severity"] == "SKIP"
+
+    def test_a_short_dropout_does_not_end_a_stand_and_a_lost_lead_does(self, tmp_path: Path):
+        ego = np.concatenate(self._approach() + [self._seg(4.0, 0.0), self._hop(), self._seg(0.5, 0.0), self._hop(), self._seg(10.0, 0.0)])
+        n = len(ego); first_hop_end = 200 + 80 + 12
+        flicker = np.ones(n); flicker[first_hop_end + 2:first_hop_end + 6] = 0.0            # 0.2 s without the target between the two hops
+        r = self._check(self._file(tmp_path, ego, np.zeros(n), detected=flicker))
+        assert r["severity"] == "WARN" and r["value"]["stands"] == 1 and r["value"]["hops"] == 2, r["detail"]
+        gone = np.ones(n); gone[200 + 80:] = 0.0                                            # the lead leaves the lane after 4 s; the car drives on
+        r = self._check(self._file(tmp_path, ego, np.zeros(n), detected=gone))
+        assert r["severity"] == "PASS" and r["value"]["displacement_max_m"] < 1e-6 and r["value"]["stand_s"] == pytest.approx(4.0, abs=0.1), r["detail"]
+
+    def test_missing_fields_skip(self, tmp_path: Path):
+        ego = np.concatenate(self._approach() + [self._seg(20.0, 0.0)])
+        r = self._check(self._file(tmp_path, ego, np.zeros(len(ego)), radar=False))
+        assert r["severity"] == "SKIP" and "vehicle/radar_fwd_detected" in r["detail"]
+
+    def test_the_stop_scenarios_on_disk_warn_before_the_launch_admission_and_pass_with_it(self):
+        """The rule replayed over the pool, keyed on the RECORDED arm (never a file name): every production G2 / C5 run that stood behind its lead
+        moved 0.12 m or more before `acc.standstill_launch_mode: idm_admission` and stays put with it."""
+        seen = {"idm_admission": 0, "legacy": 0}
+        for p in sorted(glob.glob(str(REPO_ROOT / "data" / "recordings" / "recording_2026*.h5")), reverse=True):
+            if min(seen.values()) >= 6:
+                break
+            try:
+                with h5py.File(p, "r") as f:
+                    meta = json.loads(f.attrs["metadata"]) if "metadata" in f.attrs else {}
+                    if (meta.get("recording_provenance") or {}).get("track_id") not in ("hill_g2_stop_on_grade", "i79_nb_km3_c5_brake_to_stop"):
+                        continue
+                    if "vehicle/radar_fwd_target_speed_mps" not in f or "vehicle/brake_accel_applied_mps2" not in f or il.experiment_arm(f):
+                        continue
+                    arm = "idm_admission" if ((il.read_snapshot(f) or {}).get("acc") or {}).get("standstill_launch_mode") == "idm_admission" else "legacy"
+                    if seen[arm] >= 6:
+                        continue
+                    r = il.check_standstill_creep(f)
+            except OSError:
+                continue
+            if r["severity"] == "SKIP":
+                continue
+            seen[arm] += 1
+            assert r["severity"] == ("PASS" if arm == "idm_admission" else "WARN"), (os.path.basename(p), arm, r["detail"])
+        if not any(seen.values()):
+            pytest.skip("no G2 / C5 recording with a stand on disk")

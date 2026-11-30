@@ -44,8 +44,9 @@ summary's `Lane Compliance` line, and C2's "no rollback" is lint `standstill_rol
 must be the PASS 1 → 0; the pass and the return that follow are legitimate. **C5 is a FOLLOWING scenario** (90 s): C3 with the lead braking
 to a standstill; its `Expected:` line is the whole gate (the gate tool exits 3 on it). Card 3's `Near-Miss Events` and the gap minimum go in
 the note, not the verdict — since 2026-11-29 the car stops once and stands (T-ACC-STANDSTILL-GAP-CREEP, fixed by `acc.standstill_launch_mode`),
-so a creep toward the stopped lead is a regression to name — and lint `standstill_rollback` is
-not its hold criterion: it reads backward travel, and on that descent gravity pulls the car forward.
+so a creep toward the stopped lead is a regression to name. The hold is read by lint `standstill_creep` (2026-11-30; C5 and G2 — WARN above
+0.05 m from the first-rest position, SKIP on H5 / C2): quote its detail line, never measure the stop by hand. Lint `standstill_rollback` is
+not the hold criterion: it reads backward travel, and on that descent gravity pulls the car forward.
 
 ## Step 3 — Find the recording per scenario (--quick mode)
 

@@ -3,8 +3,9 @@
 # t = 45 s (≈ station 490 m) it brakes at 3 m/s² to 0 m/s and stays stopped, on the −2.9 % descent (effectively straight, R ≈ 19.9 km).
 # This copy declares `lane_change_permitted: false` — the car must stop behind the lead and stay stopped on the down-grade, not pass
 # it. The harness twin is tests/acc_closedloop_harness.run_corridor_brake_to_stop.
-# The hold has no line of its own below: lint `standstill_rollback` reads BACKWARD travel, and on a descent gravity pulls the stopped
-# car FORWARD, toward the lead — that failure is "0 collisions". T-ACC-STANDSTILL-GAP-CREEP (fixed 2026-11-29): the car stops ONCE,
+# The hold is read by lint `standstill_creep` (2026-11-30): movement from the first-rest position while the lead stands, WARN above 0.05 m.
+# Lint `standstill_rollback` reads BACKWARD travel, and on a descent gravity pulls the stopped car FORWARD, toward the lead — its PASS
+# here says nothing; contact is "0 collisions" on the line below. T-ACC-STANDSTILL-GAP-CREEP (fixed 2026-11-29): the car stops ONCE,
 # about 2.7–2.9 m behind the lead, and stands — `acc.standstill_launch_mode: idm_admission`. On the legacy arm
 # (`config/exp_ab_standstill_launch_legacy_acc_corridor.yaml`) it crept forward 2–7 times at 0.2–0.8 m/s, to 1.6–1.9 m. Report Card 3's
 # `Near-Miss Events` and the gap minimum in the note (the radar gap reads ±0.15 m on a standing pair — that is the sensor); a car that
