@@ -1,0 +1,102 @@
+{
+  "what": "H8 (highway_h8_curve_catchup) standing WARN — diagnosis, nothing changed",
+  "date": "2026-11-30",
+  "task": "T-ACC-H8-FAR-DETECTION-CONV-TIME",
+  "outcome": "O0",
+  "sample": {
+    "recording": "recording_20261126_041158.h5",
+    "display": "asleep (median dt 40.1 ms, mean 51.5)",
+    "frames": 1749,
+    "span_s": 90.0,
+    "lint": "0 FAIL · 0 WARN · 27 PASS · 15 SKIP",
+    "overlay": "acc_highway.yaml, all 16 keys in effect"
+  },
+  "verified_by_hand_2026-11-30_00:25-00:30": {
+    "acc_score": 96.3,
+    "safety": 100.0,
+    "tracking": 87.5,
+    "behavior": 100.0,
+    "tracking_deductions": [
+      "-12.5 converged 39.6s after first engagement (free <=20s)"
+    ],
+    "detection_rate_pct": 100.0,
+    "ttc_min_s": 19.97,
+    "post_conv_gap_rmse_vs_eq_m": 1.76,
+    "idm_sign_changes_per_min": 0.0,
+    "gap_frame0_m": 185.5,
+    "ego_speed_frame0_mps": 0.0,
+    "gap_max_m": 225.4,
+    "gap_max_at_s": 9.6,
+    "ego_speed_max_mps": 14.69,
+    "gap_end_m": 30.9,
+    "ego_speed_end_mps": 10.05,
+    "term": "tools/analyze/acc_pipeline_analysis.py:637-652; ACC_SCORE_CONV_TIME_FREE_S 20.0, PENALTY_PER_S 1.0, CAP 20.0",
+    "eq_validity_rule": "_post_convergence_mask: EQ <= ACC_POST_CONV_EQ_MAX_OVER_TARGET x target gap (added 2026-10-10 for H8 at 145 m)",
+    "radar_max_range_m_source": 250.0,
+    "radar_comment_says_m": 150,
+    "header_premise": "lead beyond radar range at start (~197 m); ACC engages at ~60 m near the S-curve",
+    "warn_rule": "tools/nightly/acc-sweep/PROMPT.md: Tracking < 90 or convergence > 20 s -> WARN",
+    "report_age_h8": {
+      "printed_d": 3.99,
+      "true_d": 3.0,
+      "report_mtime": "2026-11-29 04:07:50",
+      "file_mtime": "2026-11-26 04:13:31"
+    }
+  },
+  "from_background_diagnosis_NOT_re_derived": {
+    "scorer_point": "frame 769: gap 112.4 m, EQ 112.2 m, target gap 37.4 m (EQ/tg 3.00), ego 14.17 m/s, lead 10.01 m/s — the EQ-validity crossing, not a settle; physical settle (|gap-EQ| < 2 m) about 60.2 s",
+    "convergence_table_s": {
+      "recording 11-26 asleep, rest 185.5 m": 39.58,
+      "harness production cfg asleep, rest 185.5 m": 39.3,
+      "harness awake, rest 185.5 m": 38.55,
+      "harness ACC stepped at the measured dt, rest 185.5 m": 35.35,
+      "harness 15 m/s at 185.5 m": 17.47,
+      "harness 15 m/s at 144.8 m (150 m radar)": 9.15,
+      "harness 15 m/s at 60 m": 1.87,
+      "harness H7-like, rest 25.6 m": 12.79,
+      "kinematic bound rest 185.5 m (>=)": 25.9,
+      "kinematic bound 15 m/s 185.5 m (>=)": 14.7
+    },
+    "pool_samples_conv_s": {
+      "recording_20261112_040508.h5": 39.46,
+      "recording_20261118_040459.h5": 39.71,
+      "recording_20261123_040952.h5": 39.1,
+      "recording_20261126_041158.h5": 39.58
+    },
+    "tracking_100_comparisons": {
+      "H7": {
+        "gap_first_m": 15.2,
+        "conv_s": 14.13
+      },
+      "H2": {
+        "gap_first_m": 15.6,
+        "conv_s": 16.66
+      },
+      "H4": {
+        "gap_first_m": 15.3,
+        "conv_s": 16.91
+      },
+      "H6": {
+        "gap_first_m": 10.7,
+        "conv_s": 6.17
+      }
+    },
+    "curve_cap_active_pct": 0.0,
+    "dt_hardcode_share_s": 3.9,
+    "age_column_night99": "15 of 24 rows printed 0.99-1.00 d too old; 9 right (H5, H6, H7, G1, L3, L5, C1, C2, C3)",
+    "radar_range_history": "source default 250 m since commit 4acf393 (2026-05-03); H8 engaged at 145 m on 11-03; cause of the change not identified"
+  },
+  "fix_level": "scorer term + scenario wording; not IDM, not ACC gains, not the Expected gates",
+  "decision_for_the_user": {
+    "a": "far detection is the scenario: move the convergence clock's origin, rewrite header / registry / PROMPT note",
+    "b": "late engage near the S-curve is the scenario: start the lead beyond 250 m or give the scenario its radar range",
+    "recommendation": "b"
+  },
+  "not_checked": [
+    "no Unity run",
+    "no awake-cadence H8 sample",
+    "the 11-03 sample that scored Tracking 90.9",
+    "the launch-window IDM residual",
+    "the other 14 age rows"
+  ]
+}

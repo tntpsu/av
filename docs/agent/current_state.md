@@ -1,6 +1,16 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-30 00:16 (the creep at a stop is fixed (`b4d3fc2`): `acc.standstill_launch_mode: idm_admission` is the base default; confirmation round 1 missed two written criteria through their rulers and stands, round 2 passed on all five cells, both display modes; the full suite found a harness delay-buffer defect, fixed in the same commit; lint follow-up `d40a7bd`; the O2 gate criteria are next). Previous: 2026-11-29 12:34 (the stale-perception speed hold is reference-aware by default (`acfeebe`, on the user's go): off whenever the car steers on the lane model; twelve runs on the new default — G1, G2, H5, L3, L5, km 37 rolling, both display modes — score within 0.1 of the pool samples with lint 0 FAIL · 0 WARN and never raise the stale flag: no side effect, not an exercise of the switch; one criterion of the check was written wrong and is recorded as missed; the creep at a stop is next).
+**Last updated:** 2026-11-30 00:16 (the creep at a stop is fixed (`b4d3fc2`): `acc.standstill_launch_mode: idm_admission` is the base default; confirmation round 1 missed two written criteria through their rulers and stands, round 2 passed on all five cells, both display modes; the full suite found a harness delay-buffer defect, fixed in the same commit; lint follow-up `d40a7bd`; the O2 gate criteria are next; 00:36 — H8's standing WARN diagnosed, not fixed: one scorer term timing a 185 m approach, T-ACC-H8-FAR-DETECTION-CONV-TIME). Previous: 2026-11-29 12:34 (the stale-perception speed hold is reference-aware by default (`acfeebe`, on the user's go): off whenever the car steers on the lane model; twelve runs on the new default — G1, G2, H5, L3, L5, km 37 rolling, both display modes — score within 0.1 of the pool samples with lint 0 FAIL · 0 WARN and never raise the stale flag: no side effect, not an exercise of the switch; one criterion of the check was written wrong and is recorded as missed; the creep at a stop is next).
+
+## 2026-11-30 00:36 — H8's standing warning is one scorer term timing a 185 m approach (diagnosed, not fixed)
+
+The nightly's H8 WARN (ACC 96.3, Tracking 87.5, nine confirmations) is not hunting — hunting reads 0.0 /min. It is a single deduction,
+"converged 39.6 s after first engagement (free ≤ 20 s)": the lead is detected on frame 0 at 185.5 m with the ego at rest, because Unity's
+radar reaches 250 m while the scenario header still assumes the lead starts out of range and the ACC engages at ≈ 60 m. The scorer's clock
+therefore times the launch and a 150 m approach. Re-run by hand on the 11-26 04:11 sample (asleep, lint clean). Fix level: the scorer term
+and the scenario's wording; which one depends on what H8 is for — far detection, or a late engage near the S-curve — and that is the
+user's decision (Claude recommends the late engage). Nothing was changed. Task: T-ACC-H8-FAR-DETECTION-CONV-TIME in `tasks.md`; evidence
+`data/reports/o0_h8_standing_warn_diagnosis_2026-11-30.json`. Also seen: the 11-29 report's age column printed H8 one day too old.
 
 ## 2026-11-30 00:16 — the creep at a stop is fixed (`b4d3fc2`); two confirmation rounds, and a harness defect the full suite found
 

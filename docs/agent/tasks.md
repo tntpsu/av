@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-30 00:16 (T-ACC-STANDSTILL-GAP-CREEP — FIXED (`b4d3fc2`): a stopped car launches only where IDM at the launch speed would not brake; round 1 missed two written criteria through their rulers and stands as not passed, round 2 passed on all five cells in both display modes; T-HARNESS-LAG-BUFFER-RESIZE found by the full suite and fixed in the same commit; lint follow-up `d40a7bd`; next the O2 gate criteria). Previous: 2026-11-29 12:34 (T-LC-STALE-HOLD-DURING-CHANGE — FIXED: `reference_aware` is the base default (`acfeebe`, on the user's go); the promotion's twelve-run check — G1, G2, H5, L3, L5 and the km 37 rolling start, both display modes, one run per cell — met every criterion except "every printed layer ≥ 95" on the four L3 / L5 runs (Perception 71–77, the same on the pool samples: the criterion was written wrong); no run raised the stale flag, so it shows no side effect only; next T-ACC-STANDSTILL-GAP-CREEP).
+**Last updated:** 2026-11-30 00:16 (T-ACC-STANDSTILL-GAP-CREEP — FIXED (`b4d3fc2`): a stopped car launches only where IDM at the launch speed would not brake; round 1 missed two written criteria through their rulers and stands as not passed, round 2 passed on all five cells in both display modes; T-HARNESS-LAG-BUFFER-RESIZE found by the full suite and fixed in the same commit; lint follow-up `d40a7bd`; next the O2 gate criteria; 00:36 — H8's standing WARN DIAGNOSED, not fixed: T-ACC-H8-FAR-DETECTION-CONV-TIME, one scorer term timing a 185 m approach; what H8 is for is the user's call). Previous: 2026-11-29 12:34 (T-LC-STALE-HOLD-DURING-CHANGE — FIXED: `reference_aware` is the base default (`acfeebe`, on the user's go); the promotion's twelve-run check — G1, G2, H5, L3, L5 and the km 37 rolling start, both display modes, one run per cell — met every criterion except "every printed layer ≥ 95" on the four L3 / L5 runs (Perception 71–77, the same on the pool samples: the criterion was written wrong); no run raised the stale flag, so it shows no side effect only; next T-ACC-STANDSTILL-GAP-CREEP).
 
 ---
 
@@ -581,6 +581,58 @@ previous HEAD fails that test (0.69 m on its six seeds) — the reason the plant
 **How it was found:** by the full suite, after the confirmation drives. The targeted run had been chosen from the files touched and left
 out a file that reaches the switch through the base config; the resize itself had been noticed during the fix's harness work and not
 filed — it became a blocker the moment the fix changed the vehicle state (a long standstill).
+
+### T-ACC-H8-FAR-DETECTION-CONV-TIME — DIAGNOSED 2026-11-30 00:36, NOT FIXED (nightly ACC verdict, O0; fix level: scorer term + scenario wording; what H8 is FOR is the user's decision): H8's standing WARN is one scorer term timing a 185 m approach from rest
+
+**What the nightly says.** H8 (`highway_h8_curve_catchup`) has read WARN on every fresh sample since 2026-11-08 by the nightly's own count
+(ninth confirmation on 11-29): ACC 96.3 = Safety 100 · Tracking 87.5 · Behavior 100. The 11-29 report calls it a "hunting signature" with
+a "previously-diagnosed mechanism (see CLAUDE.md …)". Neither holds: hunting reads 0.0 /min, no mechanism was on record, and the table it
+cites is in `tools/nightly/acc-sweep/PROMPT.md` ("H8 'no hunting' — the verdict is numeric"), a verdict rule that itself recommends a
+human diagnosis. This entry is that diagnosis.
+
+**Measurement** (re-run by hand 2026-11-30 00:25–00:30 on the nightly's 11-26 04:11 sample: display asleep, lint 0 FAIL · 0 WARN, overlay
+`acc_highway.yaml` in effect, 1749 frames / 90.0 s):
+- `acc_pipeline_analysis.py --file`: detection 100.0 % [PASS ≥ 95 %], TTC min 19.97 s [PASS ≥ 2.0 s], post-convergence gap RMSE vs the IDM
+  equilibrium 1.76 m [PASS ≤ 10.0 m], sign changes 0.0 /min, and exactly ONE Tracking deduction: "− 12.5 converged 39.6 s after first
+  engagement (free ≤ 20 s)".
+- The term (`tools/analyze/acc_pipeline_analysis.py:637-652`): the time from the first ACC-active frame to the first frame of the
+  post-convergence window, 1 point per second beyond 20 s, soft-capped at 20 (`ACC_SCORE_CONV_TIME_*` in `tools/scoring_registry.py`).
+- The recording: the lead is detected on frame 0, 185.5 m ahead, with the ego at rest, and on 100 % of frames after it. The gap GROWS to
+  225.4 m at 9.6 s while the ego launches; ego speed peaks at 14.69 m/s; the run ends 30.9 m back at 10.05 m/s.
+- The scenario header (`tracks/scenarios/highway_h8_curve_catchup.yml:3-5`): "Lead is beyond radar range at start (~197m); ego drives free
+  until ~27s then ACC engages near S-curve … Expected: smooth ACC engage at ~60m gap". Unity's radar range is 250 m in source
+  (`AVBridge.cs:131`; the comment at `:900` still says 150 m), so the premise does not hold on today's player.
+- The nightly's rule: WARN when Tracking < 90 or convergence > 20 s. Both fire, and both are this one term.
+
+**Mechanism.** The term's clock starts at the first ACC-active frame. On H8 that is frame 0 — at rest, 185 m back. The car must launch and
+close about 150 m before a usable equilibrium exists at all: `_post_convergence_mask` admits a frame only where the IDM equilibrium gap is
+≤ 3 × the target gap, a rule added on 2026-10-10 for this scenario when it engaged at 145 m. The term therefore times the scenario's START
+GEOMETRY, not how the controller settles.
+
+**From the background diagnosis, NOT re-derived by me** (tables in `data/reports/o0_h8_standing_warn_diagnosis_2026-11-30.json`): the ACC
+harness on the production config reproduces 39.3 s from rest at 185.5 m (awake cadence 38.6 s); from 15 m/s at the header's 60 m it reads
+1.9 s; a kinematic bound (2.0 m/s² to 15 m/s, then hold) gives ≥ 25.9 s from rest at 185.5 m, so no controller reaches the 20 s free band
+from this start; four nightly samples 11-12 … 11-26 read 39.1–39.7 s; H7 / H2 / H4 / H6 start 10–16 m behind their lead and converge in
+6–17 s; the fixed 1/30 s ACC step (T-ACC-DT-HARDCODE) is worth ≈ 3.9 s and would still read WARN; the curve cap is active on 0 % of frames.
+
+**Fix level: the scorer term and the scenario's wording — not IDM, not the ACC gains, not the `Expected:` gates.** Which fix is right
+depends on what H8 is for, and that is the user's decision:
+- (a) **Far detection is the scenario now.** Start the convergence clock at the first frame with a usable equilibrium (or score the
+  approach against its kinematic bound); rewrite the header, the registry line (`.claude/docs/scenario_registry.md:61`) and the nightly
+  PROMPT's note that catch-up scenarios start the lead beyond radar range. A scorer change — a comparison boundary for the ACC composite.
+- (b) **A late engage near the S-curve is the scenario, as written.** Start the lead beyond 250 m, or give the scenario its own radar
+  range, so the ACC engages at ≈ 60 m on the approach to the curve. A scenario change — H8's numbers restart.
+- Claude's recommendation: (b). Engaging the ACC while the curve-speed owner is active is the coverage only H8 was written to give; (a)
+  alone would clear the WARN and leave that case untested. The clock's origin in (a) is a separate scorer question for any lead detected
+  far away, and needs its own named case before it is changed.
+
+**Also seen — not fixed, not investigated:**
+- The 11-29 report's age column prints 3.99 d for the H8 file, which was 3.00 d old (report written 04:07 on 11-29, file 04:13 on 11-26) —
+  checked for H8's row only. The diagnosis counts 15 of 24 rows one day too old that night (not re-checked). The column is written by the
+  nightly agent (no formula in the PROMPT) and feeds the 7-day SKIPPED rule and the oldest-first rotation.
+- When the player's effective radar range went from 150 m to 250 m is not identified (the source default has been 250 m since 2026-05-03
+  per the diagnosis; H8 still engaged at 145 m in early November).
+- H8's `Expected:` line still says jerk P95 ≤ 15.0 while the registry gate is 6.0 (already listed among the open decisions).
 
 ### T-CAP-REAL-CORRIDOR-I79 — OPEN 2026-11-20 (capability; the roadmap the user chose): real highway geometry at low speed before speed, and before a city
 
