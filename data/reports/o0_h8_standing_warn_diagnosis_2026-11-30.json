@@ -98,5 +98,102 @@
     "the 11-03 sample that scored Tracking 90.9",
     "the launch-window IDM residual",
     "the other 14 age rows"
-  ]
+  ],
+  "correction_2026-11-30_16:00": {
+    "what": "Re-measurement of the same sample before bringing the decision to the user. The diagnosis stands; decision_for_the_user.recommendation (b) is WITHDRAWN.",
+    "sample": "highway_h8_curve_catchup, nightly 2026-11-26 04:11, display asleep, 1749 frames / 90 s, lint 0 FAIL 0 WARN (the same sample as above)",
+    "method": "read-only: acc_pipeline_analysis.py, analyze_drive_overall.py, lint_recording_invariants.py, cadence_pattern.py; a scratch replay through acc_pipeline_analysis._load_acc_arrays / _post_convergence_mask / _soft_cap over the freshest valid sample per track id (suite_history.latest_per_track). No Unity run. Nothing in the repo's code, config, scenarios or player changed.",
+    "why_recommendation_b_is_withdrawn": [
+      "No per-scenario radar range exists: acc.detection_range_m is consumed only as a telemetry cap (control/acc_controller.py:538); Unity's 250 m is a serialized C# default (AVBridge.cs:131, since 4acf393 2026-05-03) with no config, bridge or launcher route and no scene override.",
+      "A lead started beyond 250 m does not clear the term: 250 m to the 112.4 m convergence gap at the scenario's 5 m/s closing speed is >= 27.5 s, past the 20 s free band.",
+      "The curve-speed owner cannot bind on highway_65 at a 15 m/s target: R500 at 0.12 g caps at 24.26 m/s; kappa*v^2 P95 0.36 / max 0.38 m/s^2 against a 1.18 m/s^2 budget. The coverage (b) cited does not exist on this track."
+    ],
+    "h8_measured": {
+      "convergence_s": 39.6,
+      "convergence_frame": 769,
+      "convergence_gap_m": 112.4,
+      "start_gap_m": 185.5,
+      "kinematic_minimum_s": 25.2,
+      "kinematic_minimum_s_constant_lead_by_hand": 25.9,
+      "excess_over_minimum_s": 14.4,
+      "kinematic_minimum_definition": "ego at acc.idm_max_accel_mps2 (2.0) from its speed at first ACC frame up to its free-flow speed (15.0), closing the recorded gap to the gap the run converged at, against the lead as recorded; 0 when the run starts inside that gap",
+      "launch_share_of_excess_s_by_arithmetic_not_measured": 7.5,
+      "arc_start_s": 44.5,
+      "arc_start_frame": 887,
+      "frames_on_arc_under_acc": 862,
+      "frames_total": 1749,
+      "speed_owner_binding_profile_frames": 158,
+      "speed_owner_binding_profile_frames_note": "all after t = 72.5 s on the arc, in 104 one- or two-frame runs alternating with 'planner'; profile value 14.30-14.99 m/s while acc_target_speed_mps = target_speed_final = 10.04 and the ego does 10.07 m/s. On an ACC-owned frame the label names the free-flow chain's limiter, not the frame's owner. Why the profile reads up to 0.7 m/s under the 15 m/s target there is not established."
+    },
+    "pool_replay_24_acc_samples": {
+      "columns": [
+        "sample",
+        "start_gap_m",
+        "convergence_s",
+        "deduction_today",
+        "kinematic_minimum_s",
+        "excess_s",
+        "deduction_on_excess"
+      ],
+      "rows_where_todays_term_deducts": [
+        [
+          "H8",
+          185.5,
+          39.6,
+          -12.5,
+          25.2,
+          14.4,
+          0.0
+        ],
+        [
+          "C4",
+          115.6,
+          23.6,
+          -3.3,
+          13.3,
+          10.3,
+          0.0
+        ],
+        [
+          "C1",
+          115.4,
+          22.3,
+          -2.2,
+          13.1,
+          9.2,
+          0.0
+        ],
+        [
+          "A2",
+          30.4,
+          21.8,
+          -1.7,
+          0.0,
+          21.8,
+          -1.7
+        ]
+      ],
+      "other_20": "start gap 5.7-105.7 m, convergence 0.8-19.6 s, no deduction under either form; kinematic minimum 0.0 except C2 1.5 s and H5 0.3 s",
+      "result": "the excess form changes the deduction on exactly three samples (H8, C4, C1) and on none of the other 21; H8 is the only sample where the term crosses a verdict line"
+    },
+    "candidate_rulers_refuted_by_replay": {
+      "first_usable_equilibrium_origin": "offered here as option (a) at 00:28. At rest the IDM equilibrium is s0 = 2.0 m and valid on frame 0, so H8 still reads 39.6 s.",
+      "interaction_range_origin": "clock from the first frame with gap <= 3 x target gap. It coincides with the mask's own validity rule: the ten far starts have no in-range frame before convergence, and 13 of the 14 near starts shrink (H2 16.7 -> 10.4 s, A2 21.8 -> 0.3 s) - it would hide a slow settle."
+    },
+    "claim_withdrawn": "'H8 still engaged at 145 m in early November / on 11-03' (radar_range_history above, and the task entry at 00:28) has no sample behind it. The 145 m figure is the scoring_registry note written 2026-10-10 (df79a6d). The 2026-10-05 H8 witness never detects the lead. What moved the first engagement to frame 0 between 10-10 and 11-12 is not identified.",
+    "revised_options": {
+      "a": "H8 is what it does today (far detection, a long catch-up, following through the arc) and the ruler is corrected: convergence time scored as its excess over the kinematic minimum, same 20 s band, behind a scoring_registry switch with a kill-switch, a unit test, this replay as oracle, the nightly WARN rule reading the same number, a comparison-boundary row; header, registry line and PROMPT note reworded.",
+      "b": "ACC behind a lead while a curve-speed owner binds, as NEW coverage on a road where the cap sits below the target - filed as T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED; not a fix of this WARN.",
+      "c": "change nothing and carry a documented standing WARN that no change to the car can clear.",
+      "not_offered": "wiring acc.detection_range_m as a Python acceptance range - a base-behaviour change made to fit a ruler.",
+      "recommendation": "a, and b filed. (a) moves a scored quantity (ACC Tracking / composite on three samples): NOT started, the user's go."
+    },
+    "curve_cap_under_acc_on_the_o2_gate_runs": "one-off read of the twelve corridor gate runs of 2026-11-30 15:00-15:26: control/velocity_profile_speed_mps is the final target on 0 ACC-active moving frames in all twelve (where the profile drops, to 2.4-9.5 m/s on C2/C3/C5/C6, the ACC target is lower still).",
+    "not_tested": [
+      "no Unity run; no awake-cadence H8 sample (one nightly, display-asleep recording)",
+      "the excess ruler is a scratch replay: not implemented, no unit test, no sensitivity run on a deliberately sluggish approach",
+      "design choices to confirm: the IDM's 2.0 m/s^2 rather than the planner's 1.2 m/s^2 in the bound; the run's own convergence gap as the bound's target",
+      "why the 2026-11-03 sample scored Tracking 90.9 (about 32 s if that deduction was this term alone) against 39.1-39.7 s from 11-12 on - the samples are pruned"
+    ]
+  }
 }

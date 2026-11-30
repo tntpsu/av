@@ -1,6 +1,6 @@
 # AV Stack — Outcome Roadmap
 
-**Last updated:** 2026-11-30 15:45 (O2 — the gate's first round ran: NOT MET, 11 of 12 trials passed every written criterion; the pass-and-return trial with the display awake missed one caution line by 6 %, and about a fifth of that reading is the measurement, not the car; a second round needs your go). Previous: 2026-11-30 00:16 (O2 — the creep at a stop is fixed (`b4d3fc2`): the car stops once and stands, display awake and asleep; two confirmation rounds, the first not passed on two of my criteria, the second passed; next the written gate criteria, then the gate).
+**Last updated:** 2026-11-30 16:00 (O0 — the one standing nightly caution (H8) was looked at again before bringing you the decision: my earlier recommendation was wrong and is withdrawn; the caution measures a time the car cannot physically beat from that start; a corrected measurement is proposed, not started — your decision, with what H8 is for). Previous: 2026-11-30 15:45 (O2 — the gate's first round ran: NOT MET, 11 of 12 trials passed every written criterion; the pass-and-return trial with the display awake missed one caution line by 6 %, and about a fifth of that reading is the measurement, not the car; a second round needs your go).
 
 The user owns the OUTCOMES, their ORDER and each one's DONE WHEN. Claude decomposes an outcome into tasks (`docs/agent/tasks.md`), works them
 autonomously, and reports at outcome boundaries. Every "done when" is written in gates the project already runs, so progress is checked
@@ -234,3 +234,15 @@ the corridor. O5 before O4 — exits and the 3–4-lane stretches near Pittsburg
   tell. Three choices inside this gate are mine and you have not confirmed them; that caution line is one. Not tested, as written before
   the drives: the unattended night, more than one drive per trial, dense traffic, a pass on a curve. Next, on your go: correct the
   measurement (it also feeds a scored number), write the criteria again, and drive a second round.
+- 2026-11-30 16:00 — O0, the one standing nightly caution (the catch-up scenario "H8"): **my recommendation from last night was wrong
+  and is withdrawn; the decision is still yours, with better numbers.** The caution says the car took 39.6 s to settle behind the lead,
+  against 20 s allowed. Checked again on the same recording, no new drive: the lead is seen from the first moment, 185 m ahead with the
+  car standing still, and from there the fastest any car could reach the settling distance is 25 s. The caution can never clear, however
+  the car drives. Last night I recommended moving the lead further away so the car meets it late, in the curve. That does not work — the
+  radar sees 250 m and has no per-scenario setting, the catch-up from 250 m still takes 27 s, and the curve on that road is too gentle
+  to slow the car at this speed, so the situation I wanted to test would not have happened there either. What I now recommend: measure
+  how much longer than the physical minimum the car takes, and keep the 20 s allowance for that. Tried on the 24 freshest
+  following-a-car recordings, without changing anything: three readings change (H8 and the two corridor passing trials, all of which
+  start far behind) and 21 stay exactly as they are; H8 would pass. It changes a scored number, so I have not made the change. One real
+  gap came out of this and is written down: no scenario has the car following a lead through a curve tight enough to limit its speed.
+  Not tested: no new drive, display awake not sampled for H8, the corrected measurement exists only as a trial calculation.

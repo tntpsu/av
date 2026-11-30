@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-30 15:45 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE RAN: NOT MET, 11 of 12 cells met; C1 awake missed criterion A — car lateral accel p95 on the return change 1.045 against the 0.982 WARN bar; the miss stands, no re-run. T-LC-OVERHEAD-RULER-POSE-CLOCK filed: ≈ 0.21 m/s² of that reading is the ruler differentiating a physics-clock pose against the render-clock stamp — diagnosed, not fixed; round 2 proposed, not started). Previous: 2026-11-30 15:00 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE PREREGISTERED, before its runs: six corridor scenarios × both display regimes, one new run per cell, criteria T / A / B / C / D / E / F / H; steady following built as C6 (`252fff7`); lint `standstill_creep` (`449c195`); C1, C2 and L3 re-driven today, all PASS).
+**Last updated:** 2026-11-30 16:00 (T-ACC-H8-FAR-DETECTION-CONV-TIME — H8 RE-MEASURED, the 00:28 recommendation (a late engage) WITHDRAWN: no per-scenario radar range exists, a lead beyond 250 m still takes ≥ 27.5 s, and the curve cap cannot bind on R500 at 15 m/s. Revised recommendation: score the convergence time as its EXCESS over the kinematic minimum — scratch replay over the pool: H8 − 12.5 → 0, C4 − 3.3 → 0, C1 − 2.2 → 0, 21 samples unchanged; a scored quantity, NOT started, the user's go. T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED filed). Previous: 2026-11-30 15:45 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE RAN: NOT MET, 11 of 12 cells met; C1 awake missed criterion A — car lateral accel p95 on the return change 1.045 against the 0.982 WARN bar; the miss stands, no re-run. T-LC-OVERHEAD-RULER-POSE-CLOCK filed: ≈ 0.21 m/s² of that reading is the ruler differentiating a physics-clock pose against the render-clock stamp — diagnosed, not fixed; round 2 proposed, not started).
 
 ---
 
@@ -798,7 +798,7 @@ previous HEAD fails that test (0.69 m on its six seeds) — the reason the plant
 out a file that reaches the switch through the base config; the resize itself had been noticed during the fix's harness work and not
 filed — it became a blocker the moment the fix changed the vehicle state (a long standstill).
 
-### T-ACC-H8-FAR-DETECTION-CONV-TIME — DIAGNOSED 2026-11-30 00:28, NOT FIXED (nightly ACC verdict, O0; fix level: scorer term + scenario wording; what H8 is FOR is the user's decision): H8's standing WARN is one scorer term timing a 185 m approach from rest
+### T-ACC-H8-FAR-DETECTION-CONV-TIME — DIAGNOSED 2026-11-30 00:28, RE-MEASURED 16:00 (recommendation REVISED), NOT FIXED (nightly ACC verdict, O0; fix level: scorer term + scenario wording; what H8 is FOR is the user's decision): H8's standing WARN is one scorer term timing a 185 m approach from rest
 
 **What the nightly says.** H8 (`highway_h8_curve_catchup`) has read WARN on every fresh sample since 2026-11-08 by the nightly's own count
 (ninth confirmation on 11-29): ACC 96.3 = Safety 100 · Tracking 87.5 · Behavior 100. The 11-29 report calls it a "hunting signature" with
@@ -831,24 +831,112 @@ harness on the production config reproduces 39.3 s from rest at 185.5 m (awake c
 from this start; four nightly samples 11-12 … 11-26 read 39.1–39.7 s; H7 / H2 / H4 / H6 start 10–16 m behind their lead and converge in
 6–17 s; the fixed 1/30 s ACC step (T-ACC-DT-HARDCODE) is worth ≈ 3.9 s and would still read WARN; the curve cap is active on 0 % of frames.
 
-**Fix level: the scorer term and the scenario's wording — not IDM, not the ACC gains, not the `Expected:` gates.** Which fix is right
-depends on what H8 is for, and that is the user's decision:
-- (a) **Far detection is the scenario now.** Start the convergence clock at the first frame with a usable equilibrium (or score the
-  approach against its kinematic bound); rewrite the header, the registry line (`.claude/docs/scenario_registry.md:61`) and the nightly
-  PROMPT's note that catch-up scenarios start the lead beyond radar range. A scorer change — a comparison boundary for the ACC composite.
-- (b) **A late engage near the S-curve is the scenario, as written.** Start the lead beyond 250 m, or give the scenario its own radar
-  range, so the ACC engages at ≈ 60 m on the approach to the curve. A scenario change — H8's numbers restart.
-- Claude's recommendation: (b). Engaging the ACC while the curve-speed owner is active is the coverage only H8 was written to give; (a)
-  alone would clear the WARN and leave that case untested. The clock's origin in (a) is a separate scorer question for any lead detected
-  far away, and needs its own named case before it is changed.
+**Re-measured 2026-11-30 15:50–16:00** (the same 11-26 04:11 sample, read-only: `acc_pipeline_analysis.py`, `analyze_drive_overall.py`,
+`lint_recording_invariants.py`, `tools/cadence_pattern.py`, and a scratch replay through the card's own loader and
+`_post_convergence_mask`; display asleep, lint 0 FAIL · 0 WARN). The diagnosis above stands; its recommendation does not.
+
+*Measurement — the three facts that undo the 00:28 recommendation.*
+- The card reads as at 00:28 (ACC 96.3, Tracking 87.5, one deduction − 12.5; convergence 39.6 s at frame 769: t 38.1 s, gap 112.4 m, EQ
+  112.2 m, ego 14.17 m/s). The kinematic minimum for this start — an ego at the IDM's 2.0 m/s² up to 15 m/s, closing the recorded gap to
+  that 112.4 m against the lead as recorded — is 25.2 s (25.9 s by hand with the lead at a constant 10 m/s). The 20 s free band cannot be
+  reached from this start by any controller; the car's excess over the minimum is 14.4 s.
+- **No per-scenario radar range exists.** `acc.detection_range_m` (150.0 in `acc_highway.yaml`) is consumed only as a telemetry cap
+  (`control/acc_controller.py:538`); Unity's 250 m is a serialized C# default (`AVBridge.cs:131`, since `4acf393` 2026-05-03) with no
+  config, bridge or launcher route and no scene override. A late engage at ≈ 60 m would need new player plumbing.
+- **A lead started beyond 250 m does not clear the term either:** from first detection at 250 m to the 112 m convergence gap at the
+  scenario's 5 m/s closing speed is ≥ 27.5 s — still past the free band.
+- **The curve-speed owner cannot bind on this track at this target.** R500 at 0.12 g caps at 24.26 m/s against a 15 m/s target; κ·v² reads
+  P95 0.36 / max 0.38 m/s² against the 1.18 m/s² budget (analyze §28b). The `profile` label does appear in `control/speed_owner_binding`
+  — 158 frames, all after t = 72.5 s on the arc, in 104 one- or two-frame runs alternating with `planner` — but there the profile's value
+  is 14.3–15.0 m/s while the car does 10.0 m/s under the ACC (`acc_target_speed_mps` = `target_speed_final` = 10.04). The label names the
+  free-flow chain's limiter, not the owner of an ACC-owned frame. Why the profile reads up to 0.7 m/s under the 15 m/s target there was
+  not established.
+- **What H8 does cover.** The arc starts at t = 44.5 s (frame 887; odometer check at 550 m + 0.6 m), 6.4 s after convergence, and runs to
+  the end: 862 of 1749 frames (49.3 %) are ACC approach and following on R500, settling to ≈ 10 m/s, with 100 % detection through it.
+
+*Measurement — the candidate rulers, replayed over the pool BEFORE being recommended* (freshest valid sample per track id from
+`suite_history.latest_per_track()`: 24 ACC-scored, 14 without ACC; today's term deducts on four):
+
+| sample | start gap m | convergence s | today's deduction | kinematic minimum s | excess s | deduction on the excess |
+|---|---|---|---|---|---|---|
+| H8 | 185.5 | 39.6 | − 12.5 | 25.2 | 14.4 | 0 |
+| C4 | 115.6 | 23.6 | − 3.3 | 13.3 | 10.3 | 0 |
+| C1 | 115.4 | 22.3 | − 2.2 | 13.1 | 9.2 | 0 |
+| A2 | 30.4 | 21.8 | − 1.7 | 0.0 | 21.8 | − 1.7 |
+| the other 20 | 5.7 – 105.7 | 0.8 – 19.6 | 0 | 0.0 – 1.5 | 0.5 – 19.6 | 0 |
+
+- **Excess over the kinematic minimum** changes the deduction on exactly three samples — H8, C4, C1, the ones that start far outside their
+  own convergence gap — and on none of the other 21. A2 keeps its − 1.7: it starts 30 m back and converges at 83 m, the gap has to OPEN,
+  so its minimum is 0. (C2 and H5 get a minimum of 1.5 s and 0.3 s, no deduction either way.) H8 is the only sample where the term
+  crosses a verdict line — the C1 / C4 ACC cards are not gates, A2 is PASS at 99.5.
+- **Refuted — the origin shift this entry offered at 00:28** ("start the clock at the first frame with a usable equilibrium"): at rest the
+  IDM equilibrium is s0 = 2.0 m and valid on frame 0, so H8 still reads 39.6 s.
+- **Refuted — an interaction-range origin** (the clock from the first frame with gap ≤ 3 × the target gap): it coincides with the mask's
+  own validity rule. The ten far starts have no in-range frame before convergence, and 13 of the 14 near starts shrink (H2 16.7 → 10.4 s,
+  A2 21.8 → 0.3 s) — it would hide a slow settle.
+
+*Mechanism.* Unchanged from 00:28 and now bounded: the term's clock runs over the launch and the approach, and this start's kinematic
+minimum is already past the free band. Of the car's 14.4 s over the minimum, ≈ 7.5 s is the launch by arithmetic (the configured
+1.2 m/s² ramp against the bound's 2.0 m/s²: 37.5 m, closed at 5 m/s) — not measured; the rest was not decomposed.
+
+*Not tested / not established.* No Unity run, and no awake-cadence H8 sample: one nightly, display-asleep recording. The excess ruler
+exists only as a scratch replay — not implemented, no unit test, no sensitivity run on a deliberately sluggish approach; using the IDM's
+2.0 m/s² rather than the planner's 1.2 m/s², and the run's own convergence gap as the target of the bound, are design choices to
+confirm. Why the 2026-11-03 sample scored Tracking 90.9 (≈ 32 s if that 9.1-point deduction was this term alone) against 39.1–39.7 s
+from 11-12 on is not identified: no sample from before 11-12 survives with an active ACC (the 10-05 H8 witness never detects the lead).
+
+**Fix level: the scorer term and the scenario's wording — not IDM, not the ACC gains, not the `Expected:` gates.** What H8 is FOR is the
+user's decision. The options after the re-measurement (the 00:28 recommendation — a late engage near the S-curve, by starting the lead
+beyond 250 m or giving the scenario its own radar range — is WITHDRAWN: it could not be delivered, and the coverage it cited does not
+exist on this track):
+- (a) **H8 is what it does today — far detection, a long catch-up, then following through the arc — and the ruler is corrected.** Score the
+  convergence time as its EXCESS over the kinematic minimum for the start state, against the same 20 s free band (0 minimum when the car
+  starts inside its convergence gap). Behind a `scoring_registry` switch with a kill-switch, a unit test, the pool replay above as its
+  oracle, the nightly PROMPT's WARN rule (`tools/nightly/acc-sweep/PROMPT.md:314`) reading the same number, and a "Comparison boundaries"
+  row for the ACC composite. Rewrite the header, the registry line (`.claude/docs/scenario_registry.md:61`, "engages near R500 S-curve")
+  and the PROMPT's "beyond radar range BY DESIGN" note (`:278`) to say what the scenario is.
+- (b) **ACC behind a lead while a curve-speed owner binds — the coverage the header claims — as NEW coverage, not as a fix of this WARN.**
+  It needs a road where the curve cap sits below the target. Filed as T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED (next entry); where it sits in
+  the outcome order is the user's.
+- (c) **Change nothing and carry the WARN as a documented standing one.** The nightly ACC line then keeps a WARN that no change to the car
+  can clear.
+- Not offered: wiring `acc.detection_range_m` as a Python acceptance range to restore a late engage — a base-behaviour change made to fit
+  a ruler, and the reverse of the 2026-05-03 decision to see leads at autobahn distances (`4acf393`).
+- **Claude's recommendation: (a), and (b) filed.** (a) moves a scored quantity — ACC Tracking and the composite on three samples — so it
+  is NOT started and needs the user's go.
 
 **Also seen — not fixed, not investigated:**
 - The 11-29 report's age column prints 3.99 d for the H8 file, which was 3.00 d old (report written 04:07 on 11-29, file 04:13 on 11-26) —
   checked for H8's row only. The diagnosis counts 15 of 24 rows one day too old that night (not re-checked). The column is written by the
   nightly agent (no formula in the PROMPT) and feeds the 7-day SKIPPED rule and the oldest-first rotation.
-- When the player's effective radar range went from 150 m to 250 m is not identified (the source default has been 250 m since 2026-05-03
-  per the diagnosis; H8 still engaged at 145 m in early November).
+- The radar range, checked 16:00: 250 m in source since `4acf393` (2026-05-03), no override route, detection out to 244 m (C4) and 225 m
+  (H8) in today's pool. The "145 m" figure is the `scoring_registry` note written on 2026-10-10 (`df79a6d`: H8 "converged" 0.5 s after
+  first engagement at a 145 m gap). "H8 still engaged at 145 m in early November" (this entry at 00:28, and `radar_range_history` in the
+  evidence file) had no sample behind it and is withdrawn. What moved the first engagement to frame 0 between 10-10 and 11-12 is not
+  identified.
+- On a frame the ACC owns, `control/speed_owner_binding` names the free-flow chain's limiter, not the frame's owner (H8: `profile` on 158
+  frames where the profile is 4 m/s above the car). analyze §28b's "Binding owner" line counts those frames as `profile`; its next line
+  (profile − final target, median + 2.75 m/s) is the one that shows the profile is not acting. Not changed.
 - H8's `Expected:` line still says jerk P95 ≤ 15.0 while the registry gate is 6.0 (already listed among the open decisions).
+
+### T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED — FILED 2026-11-30 16:00, NOT STARTED (coverage gap; serves O2 and the later speed outcome — the user places it): no scenario has the curve-speed cap as the car's speed owner while it follows a lead
+
+**What is missing.** H8's header promises "ACC engage + curve speed governor coexistence". No recording in the pool has it:
+- H8 (`highway_65`, 15 m/s target): R500 at 0.12 g caps at 24.26 m/s; κ·v² peaks at 0.38 m/s² against the 1.18 m/s² budget. The cap is
+  9 m/s above the target and 14 m/s above the following speed.
+- The corridor (a one-off read of `control/velocity_profile_speed_mps` against `control/target_speed_final` on the twelve O2 gate runs of
+  2026-11-30 15:00–15:26, not a tool): the profile's value is the final target on 0 ACC-active moving frames in all twelve. Where the
+  profile drops (C2 / C3 / C5 / C6, to 2.4–9.5 m/s) the ACC's target is lower still. By geometry no curve binds there: a cap below
+  12 m/s at 0.12 g needs R < 122 m.
+- The label cannot answer the question on its own: on an ACC-owned frame `control/speed_owner_binding` names the free-flow chain's
+  limiter (T-ACC-H8-FAR-DETECTION-CONV-TIME, "Also seen").
+
+**Why it matters, and when.** Two owners of one speed — the IDM target and the curve cap — hand over somewhere in a curve behind a lead,
+and that hand-over has never been driven. It is not on today's roads at today's speeds, so it is not a hole in the O2 gate as
+preregistered; it becomes one when a target above 24 m/s meets R500, or when a lead is put on a tight road.
+
+**First step when it is scheduled** (not now): check whether the ACC closed-loop harness can take a profile cap as an input (not
+checked), then one scenario with a lead on a track whose cap sits below the target (`s_loop` R40: 6.9 m/s). Nothing was changed.
 
 ### T-CAP-REAL-CORRIDOR-I79 — OPEN 2026-11-20 (capability; the roadmap the user chose): real highway geometry at low speed before speed, and before a city
 

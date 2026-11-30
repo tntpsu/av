@@ -1,6 +1,28 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-30 15:45 (the O2 gate ran — NOT MET, 11 of 12 cells; C1 awake missed one WARN bar (car lateral accel p95 on the return 1.045 against 0.982) and the miss stands; T-LC-OVERHEAD-RULER-POSE-CLOCK diagnosed, not fixed: ≈ 0.21 m/s² of that reading is a physics-clock pose differentiated against the render-clock stamp; round 2 is the user's go). Previous: 2026-11-30 00:16 (the creep at a stop is fixed (`b4d3fc2`): `acc.standstill_launch_mode: idm_admission` is the base default; confirmation round 1 missed two written criteria through their rulers and stands, round 2 passed on all five cells, both display modes; the full suite found a harness delay-buffer defect, fixed in the same commit; lint follow-up `d40a7bd`; the O2 gate criteria are next; 00:28 — H8's standing WARN diagnosed, not fixed: one scorer term timing a 185 m approach, T-ACC-H8-FAR-DETECTION-CONV-TIME).
+**Last updated:** 2026-11-30 16:00 (H8 re-measured — the 00:28 recommendation (a late engage) is WITHDRAWN: it cannot be delivered and the coverage it cited does not exist on that road; revised recommendation = score the convergence time as its excess over the kinematic minimum, replayed over the pool (three samples change, 21 do not); a scored quantity, not started, the user's decision. T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED filed). Previous: 2026-11-30 15:45 (the O2 gate ran — NOT MET, 11 of 12 cells; C1 awake missed one WARN bar (car lateral accel p95 on the return 1.045 against 0.982) and the miss stands; T-LC-OVERHEAD-RULER-POSE-CLOCK diagnosed, not fixed: ≈ 0.21 m/s² of that reading is a physics-clock pose differentiated against the render-clock stamp; round 2 is the user's go).
+
+## 2026-11-30 16:00 — H8 re-measured: the late-engage recommendation is withdrawn; the ruler is what is wrong, and one coverage gap is filed
+
+Step 5 of the day's list was the H8 decision. Before bringing it back, the 00:28 recommendation (make H8 engage late, near the S-curve) was
+checked against the code and the same 11-26 04:11 sample (asleep, lint clean; read-only, no drive). It does not survive:
+- **It cannot be delivered.** No per-scenario radar range exists (`acc.detection_range_m` is a telemetry cap; Unity's 250 m has no config
+  route), and a lead started beyond 250 m still needs ≥ 27.5 s to reach the 112 m convergence gap at a 5 m/s closing speed.
+- **The coverage it cited is not on this road.** R500 at 0.12 g caps at 24.3 m/s against a 15 m/s target; the curve-speed owner cannot
+  bind. The `profile` label on 9 % of H8's frames is the free-flow chain's limiter on frames the ACC owns (profile 14.3–15.0 m/s, car 10.0).
+- **The 20 s free band is below this start's kinematic minimum** (25.2 s). No change to the car clears the WARN.
+
+**Revised recommendation (not started — it moves a scored quantity, so it is the user's go):** score the convergence time as its EXCESS
+over the kinematic minimum for the start state, same 20 s band. Scratch replay over the 24 ACC-scored pool samples: H8 − 12.5 → 0,
+C4 − 3.3 → 0, C1 − 2.2 → 0, the other 21 unchanged (A2 keeps − 1.7). Two other candidate rulers were replayed and refuted (a
+first-usable-equilibrium origin; an interaction-range origin). The gap the header promises — ACC behind a lead while a curve cap owns
+the speed — is filed as T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED: no pool recording has it, including the twelve O2 gate runs.
+
+**Not tested:** no Unity run; no awake-cadence H8 sample; the excess ruler is a scratch replay only (no implementation, no unit test, no
+sluggish-approach sensitivity run). Also corrected: "H8 still engaged at 145 m in early November" had no sample behind it — the 145 m is a
+2026-10-10 code note. Task: T-ACC-H8-FAR-DETECTION-CONV-TIME ("Re-measured"); evidence
+`data/reports/o0_h8_standing_warn_diagnosis_2026-11-30.json` (`correction_2026-11-30_16:00`). Nothing in the car, the scorer, the scenario
+or the player was changed.
 
 ## 2026-11-30 15:45 — the O2 gate ran: NOT MET, 11 of 12 cells; one WARN bar missed on C1 awake, and ≈ 0.21 m/s² of that reading is the ruler's clock
 
@@ -49,7 +71,7 @@ The nightly's H8 WARN (ACC 96.3, Tracking 87.5, nine confirmations) is not hunti
 radar reaches 250 m while the scenario header still assumes the lead starts out of range and the ACC engages at ≈ 60 m. The scorer's clock
 therefore times the launch and a 150 m approach. Re-run by hand on the 11-26 04:11 sample (asleep, lint clean). Fix level: the scorer term
 and the scenario's wording; which one depends on what H8 is for — far detection, or a late engage near the S-curve — and that is the
-user's decision (Claude recommends the late engage). Nothing was changed. Task: T-ACC-H8-FAR-DETECTION-CONV-TIME in `tasks.md`; evidence
+user's decision (Claude recommended the late engage — WITHDRAWN at 16:00, see above). Nothing was changed. Task: T-ACC-H8-FAR-DETECTION-CONV-TIME in `tasks.md`; evidence
 `data/reports/o0_h8_standing_warn_diagnosis_2026-11-30.json`. Also seen: the 11-29 report's age column printed H8 one day too old.
 
 ## 2026-11-30 00:16 — the creep at a stop is fixed (`b4d3fc2`); two confirmation rounds, and a harness defect the full suite found
