@@ -1,0 +1,16 @@
+# Kill-switch arm for T-ACC-STANDSTILL-GAP-CREEP on the I-79 corridor scenarios (2026-11-29): acc_corridor.yaml verbatim plus
+# standstill_launch_mode legacy (IDM integrated from v = 0: the creep at a stop). An `exp_` overlay: the recording is an EXPERIMENT arm.
+acc:
+  standstill_launch_mode: legacy
+  enabled: true
+  gap_alpha: 0.30
+  rate_alpha: 0.20
+  target_gap_time_headway_s: 2.5
+  min_gap_s0_m: 2.0
+  idm_max_accel_mps2: 2.0
+  idm_comfortable_decel_mps2: 2.5
+  cutout_speed_mps: 0.05
+  fallback_frames: 5
+  reengage_frames: 3
+  disengage_ramp_mps2: 2.0
+  detection_range_m: 150.0

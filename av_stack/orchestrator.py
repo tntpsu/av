@@ -1229,7 +1229,7 @@ class AVStack:
             rate_alpha=float(acc_cfg.get('rate_alpha', 0.20)),
             range_offset_m=float(acc_cfg.get('radar_range_offset_m', 0.0)),
         )
-        self.acc_controller = ACCController(ACCParams.from_config(acc_cfg))
+        self.acc_controller = ACCController(ACCParams.from_stack_config(config))
         self._acc_cfg_use_measured_dt = bool(acc_cfg.get('use_measured_dt', False))
         self._acc_frame_state: dict = {}
         self._acc_radar_reading = None  # set each frame by _pf_run_acc_sensor

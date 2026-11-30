@@ -4,10 +4,11 @@
 # This copy declares `lane_change_permitted: false` — the car must stop behind the lead and stay stopped on the down-grade, not pass
 # it. The harness twin is tests/acc_closedloop_harness.run_corridor_brake_to_stop.
 # The hold has no line of its own below: lint `standstill_rollback` reads BACKWARD travel, and on a descent gravity pulls the stopped
-# car FORWARD, toward the lead — that failure is "0 collisions". KNOWN EXPOSURE (T-ACC-STANDSTILL-GAP-CREEP, open): after the first
-# standstill the car creeps forward 3–4 times at 0.2–0.6 m/s (probe 2026-11-27, 18:11 awake / 18:15 asleep: rest gap 2.07 / 2.03 m,
-# closest 1.87 / 1.85 m, 0 near-miss events, 0 contact). Report Card 3's `Near-Miss Events` and the gap minimum in the note; they are
-# not gates while that task is open. Card 2's raw `IDM Sign Changes` line is not the scored term and reads high on a standing car.
+# car FORWARD, toward the lead — that failure is "0 collisions". T-ACC-STANDSTILL-GAP-CREEP (fixed 2026-11-29): the car stops ONCE,
+# about 2.7–2.9 m behind the lead, and stands — `acc.standstill_launch_mode: idm_admission`. On the legacy arm
+# (`config/exp_ab_standstill_launch_legacy_acc_corridor.yaml`) it crept forward 2–7 times at 0.2–0.8 m/s, to 1.6–1.9 m. Report Card 3's
+# `Near-Miss Events` and the gap minimum in the note (the radar gap reads ±0.15 m on a standing pair — that is the sensor); a car that
+# moves again toward the stopped lead is a regression. Card 2's raw `IDM Sign Changes` line is not the scored term and reads high on a standing car.
 # Expected: TTC min ≥ 2.0s; 0 collisions; detection ≥ 95% over ACC-active frames; post-convergence gap RMSE vs IDM equilibrium ≤ 10m; 0 lane changes.
 # Launch: ./start_av_stack.sh --skip-unity-build-if-clean --config config/acc_corridor.yaml --track-yaml tracks/scenarios/i79_nb_km3_c5_brake_to_stop.yml --duration 90
 # base: tracks/corridors/i79_nb_km3_steep_curve.yml

@@ -411,6 +411,60 @@ class TestCutout:
 
 # ─── reset() ──────────────────────────────────────────────────────────────────
 
+
+class TestStandstillLaunchAdmission:
+    """T-ACC-STANDSTILL-GAP-CREEP (2026-11-29) — ``standstill_launch_mode: idm_admission``."""
+
+    @staticmethod
+    def _threshold(p: ACCParams) -> float:
+        v = p.standstill_launch_speed_mps
+        return p.min_gap_m + v * p.time_headway_s + v * v / (2.0 * (p.max_accel_mps2 * p.comfortable_decel_mps2) ** 0.5)
+
+    def test_flag_default_is_legacy(self):
+        assert ACCParams().standstill_launch_mode == "legacy"
+        assert ACCParams.from_config({}).standstill_launch_mode == "legacy"
+        ctrl = _make_controller(cutout_speed_mps=0.0, cutout_requires_no_lead=True)
+        out = ctrl.compute_target_speed(0.0, 12.0, _reading(gap_m=2.6), DT)
+        assert out.target_speed > 0.0 and out.target_speed_source == "acc_active"          # the creep: IDM at v = 0 says go
+
+    def test_stack_config_reads_the_hold_band_from_its_owner(self):
+        p = ACCParams.from_stack_config({"acc": {"standstill_launch_mode": "idm_admission"},
+                                         "control": {"longitudinal": {"standstill_hold_speed_mps": 0.25}}})
+        assert (p.standstill_launch_mode, p.standstill_speed_mps) == ("idm_admission", 0.25)
+        assert ACCParams.from_stack_config({}).standstill_speed_mps == 0.3
+
+    def test_a_standing_car_refuses_a_launch_idm_would_brake_out_of(self):
+        ctrl = _make_controller(cutout_speed_mps=0.0, cutout_requires_no_lead=True, standstill_launch_mode="idm_admission")
+        for _ in range(30):
+            out = ctrl.compute_target_speed(0.0, 12.0, _reading(gap_m=2.6), DT)
+        assert out.target_speed == 0.0 and out.target_speed_source == "standstill_launch_hold"
+        assert out.state == ACCState.ACC_ACTIVE and out.acc_active == 1.0 and out.idm_accel_mps2 > 0.0   # the law itself is reported unchanged
+
+    def test_the_launch_threshold_is_the_idm_gap_at_the_launch_speed(self):
+        p = ACCParams(enabled=True, cutout_speed_mps=0.0, cutout_requires_no_lead=True, standstill_launch_mode="idm_admission")
+        s_star = self._threshold(p)
+        assert s_star == pytest.approx(2.98, abs=0.01)
+        below = ACCController(p).compute_target_speed(0.0, 12.0, _reading(gap_m=s_star - 0.02), DT)
+        above = ACCController(p).compute_target_speed(0.0, 12.0, _reading(gap_m=s_star + 0.02), DT)
+        assert below.target_speed == 0.0 and above.target_speed > 0.0 and above.target_speed_source == "acc_active"
+
+    def test_a_lead_pulling_away_is_followed(self):
+        ctrl = _make_controller(cutout_speed_mps=0.0, cutout_requires_no_lead=True, standstill_launch_mode="idm_admission")
+        out = ctrl.compute_target_speed(0.0, 12.0, _reading(gap_m=2.6, range_rate_mps=-5.0), DT)
+        assert out.target_speed > 0.0 and out.target_speed_source == "acc_active"
+
+    def test_a_moving_car_is_not_gated(self):
+        ctrl = _make_controller(cutout_speed_mps=0.0, cutout_requires_no_lead=True, standstill_launch_mode="idm_admission")
+        out = ctrl.compute_target_speed(0.5, 12.0, _reading(gap_m=2.6), DT)       # above the 0.3 m/s hold band: IDM alone decides
+        assert out.target_speed_source == "acc_active" and out.idm_accel_mps2 < 0.0
+
+    def test_a_refused_launch_restarts_the_target_from_zero(self):
+        ctrl = _make_controller(cutout_speed_mps=0.0, cutout_requires_no_lead=True, standstill_launch_mode="idm_admission")
+        ctrl.compute_target_speed(0.0, 12.0, _reading(gap_m=2.6), DT)
+        out = ctrl.compute_target_speed(0.0, 12.0, _reading(gap_m=6.0), DT)
+        assert 0.0 < out.target_speed <= ctrl._p.max_accel_mps2 * DT + 1e-9
+
+
 class TestReset:
     def test_reset_clears_detection_loss_state(self):
         ctrl = _make_controller(fallback_frames=3)

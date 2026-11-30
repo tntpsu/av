@@ -78,6 +78,7 @@ from acc_closedloop_harness import (
     run_h5_stop_go,
     run_h6_close_gap, run_profile_hold, measured_map_plant_2026_11_04, UNITY_BRAKE_MAP_2026_11_04_DECEL,
     run_corridor_brake_to_stop,
+    run_corridor_stop_then_go,
     UNITY_BRAKE_MAP_2026_11_08_DECEL,
 )
 from control.acc_controller import ACCController, ACCParams  # noqa: E402
@@ -95,7 +96,7 @@ PLANT_GRID = [
     for kb in (4.0, 5.0, 6.0)
 ]
 
-LEGACY_ACC = dict(cutout_requires_no_lead=False)
+LEGACY_ACC = dict(cutout_requires_no_lead=False, standstill_launch_mode="legacy")   # the launch admission is 2026-11-29's: a reproducer runs on the controller it was measured against
 LEGACY_LON = dict(acc_jerk_cooldown_bypass_states=(), measured_jerk_cap_enabled=True)   # the cooldown pin needs the measured-jerk cap that arms it (retired 2026-11-04)
 # The grade handling every reproducer here was measured with (T-LONG-GRADE-HUNT promoted gain 1.0 + the standstill hold on 2026-11-20): a reproducer
 # runs on the configuration it was anchored on, never today's.
@@ -496,10 +497,17 @@ class TestStandstillEmergencyBrakeLatch:
     def test_floor_above_s0_causes_creep_brake_cycles(self, legacy_hill_cfg):
         """The second half of the defect: with the floor at 3.0 m but the closing
         threshold fixed, IDM's approach to s0 = 2.0 m keeps re-entering EB."""
-        acc = build_acc_controller(legacy_hill_cfg, emergency_brake_abs_gap_m=3.0)
+        acc = build_acc_controller(legacy_hill_cfg, emergency_brake_abs_gap_m=3.0, standstill_launch_mode="legacy")
         r = run_g2_from_brake_onset(legacy_hill_cfg, acc=acc)
         entries, _, _ = self._standstill(r)
         assert entries >= 5, r.summary()
+
+    def test_the_cycles_were_the_standstill_creep(self, legacy_hill_cfg):
+        """What walked the car into the 3.0 m floor again and again was the creep at a stop (T-ACC-STANDSTILL-GAP-CREEP): with the
+        launch admission the same legacy floor is entered once."""
+        acc = build_acc_controller(legacy_hill_cfg, emergency_brake_abs_gap_m=3.0)
+        entries, _, _ = self._standstill(run_g2_from_brake_onset(legacy_hill_cfg, acc=acc))
+        assert entries <= 1
 
 
 # ===========================================================================
@@ -993,6 +1001,18 @@ class TestPlantIdentification2026_11_08:
             v = v2
         assert p.step(v, 1.0, 0.0, 0.0, 0.035) > v
 
+    def test_a_longer_buffer_repeats_the_oldest_command(self):
+        """T-HARNESS-LAG-BUFFER-RESIZE (2026-11-29): on the asleep pattern the lag is 3 frames at 34 ms and 1 at 70 ms, so the buffer is
+        resized every frame. Zero-padding the longer one delivered (0, 0) on every 34 ms frame — a car held on G2's grade by its brake
+        rolled 0.017 m/s on each and 1.2 m in 67 s (Unity: 2–4 mm). Only a cold start has nothing older to repeat."""
+        p = PointMassPlant()
+        held = [p._delayed(0.0, 0.2, dt) for _ in range(20) for dt in FRAME_DT_PATTERN_ASLEEP]
+        assert held[0] == (0.0, 0.0) and set(held[1:]) == {(0.0, 0.2)}
+        p = PointMassPlant()
+        sent = [p._delayed(float(k), 0.0, dt)[0] for k, dt in enumerate(FRAME_DT_PATTERN_ASLEEP * 20)]
+        age = [k - int(c) for k, c in enumerate(sent)][2:]
+        assert sent[2:] == sorted(sent[2:]) and set(age) == {1, 2}, age        # never back in time; one frame old on 70 ms, two on 34 ms
+
     def test_measured_brake_map_is_the_linear_contract(self):
         mp = MeasuredBrakeMapPlant()
         for b in (0.03, 0.055, 0.095, 0.185, 0.5):
@@ -1032,9 +1052,108 @@ class TestCorridorBrakeToStop:
         post = [a for t, a in zip(stop.col("t"), stop.col("acc_idm_accel_mps2")) if t >= self.BRAKE_AT_S and math.isfinite(a)]
         assert -2.2 < min(post) <= self.UNITY_IDM_MIN_MPS2, min(post)                        # −1.48 awake / −1.84 asleep
 
-    @pytest.mark.xfail(strict=True, reason="T-ACC-STANDSTILL-GAP-CREEP (open, named 2026-11-27): after the first standstill the car "
-                       "moves again behind a lead that stays stopped — 0.16 throttle pulses and brake releases on the descent walk the "
-                       "gap from 2.57 to 1.99 m (awake; Unity 2.56 → 2.07 m). The reproducer; its fix un-marks it.")
     def test_a_stopped_car_stays_stopped_behind_a_stopped_lead(self, stop):
+        """T-ACC-STANDSTILL-GAP-CREEP's reproducer (a strict xfail from 2026-11-27 until the launch admission of 2026-11-29)."""
         k = self._first_standstill(stop)
         assert max(stop.col("speed")[k:]) < 0.05
+
+
+class TestStandstillLaunchAdmission:
+    """T-ACC-STANDSTILL-GAP-CREEP, fixed 2026-11-29 by ``acc.standstill_launch_mode: idm_admission``. At v = 0 IDM is a·(1 − (s0/gap)²),
+    positive for every gap above s0: the ACC target integrated up from 0, passed the controller's hold speed, the car hopped (Unity's
+    first hop peaks at 0.47–0.63 m/s), IDM turned negative at that speed, it braked, stopped and repeated — C5's gap walked from
+    2.69 / 2.86 m to 1.90 / 1.62 m (awake / asleep) and G2's from 2.24–2.49 m to 1.84–1.89 m. A standing car now starts only a move
+    IDM would not brake out of at ``standstill_launch_speed_mps``; behind a stopped lead that is a launch threshold of
+    s0 + v·T + v²/(2√(ab)) = 3.58 m on the corridor."""
+
+    @staticmethod
+    def _relaunches(r) -> int:
+        """Times the ego leaves rest after the first 5 s while the lead stays stopped for the whole excursion."""
+        t, v, vl = r.col("t"), r.col("speed"), r.col("lead_speed")
+        n, k, count = len(t), 1, 0
+        while k < n:
+            if v[k] >= 0.05 and v[k - 1] < 0.05 and t[k] > 5.0:
+                j = k
+                while j < n and v[j] >= 0.05:
+                    j += 1
+                count += int(max(vl[k - 1:j]) < 0.05)
+                k = j
+            else:
+                k += 1
+        return count
+
+    @staticmethod
+    def _held_frames(r) -> int:
+        """The mechanism's own signal, from fields the recorder also has: ACC_ACTIVE, standing, target 0 while raw IDM says go."""
+        return sum(1 for st, v, tgt, a in zip(r.col("acc_state_code"), r.col("speed"), r.col("acc_target_speed_mps"),
+                                              r.col("acc_idm_accel_mps2"))
+                   if st == "ACC_ACTIVE" and v <= 0.3 and tgt == 0.0 and a > 0.0)
+
+    @staticmethod
+    def _restart_delay_s(r, above: float) -> float:
+        """Seconds from the lead leaving rest (after its stop) to the ego passing ``above`` m/s."""
+        t, v, vl = r.col("t"), r.col("speed"), r.col("lead_speed")
+        k = next(k for k in range(1, len(t)) if t[k] > 30.0 and vl[k] >= 0.05 and vl[k - 1] < 0.05)
+        return t[next(j for j in range(k, len(t)) if v[j] > above)] - t[k]
+
+    def test_production_configs_run_the_admission_and_the_default_is_legacy(self, corridor_cfg, hill_cfg, highway_cfg):
+        assert ACCParams().standstill_launch_mode == "legacy" and ACCParams.from_config({}).standstill_launch_mode == "legacy"
+        for cfg in (corridor_cfg, hill_cfg, highway_cfg):
+            p = ACCParams.from_stack_config(cfg)
+            assert (p.standstill_launch_mode, p.standstill_launch_speed_mps) == ("idm_admission", 0.6)
+            assert p.standstill_speed_mps == cfg["control"]["longitudinal"]["standstill_hold_speed_mps"] == 0.3
+
+    @pytest.mark.parametrize("overlay", ["acc_corridor.yaml", "acc_hill_highway.yaml", "acc_highway.yaml"])
+    def test_kill_overlay_is_the_scenario_overlay_plus_the_key(self, overlay):
+        import yaml
+        config = Path(__file__).resolve().parents[1] / "config"
+        kill = yaml.safe_load((config / f"exp_ab_standstill_launch_legacy_{overlay}").read_text())
+        assert kill["acc"].pop("standstill_launch_mode") == "legacy"
+        assert kill == yaml.safe_load((config / overlay).read_text())
+        assert yaml.safe_load((config / "exp_ab_standstill_launch_legacy.yaml").read_text()) == {"acc": {"standstill_launch_mode": "legacy"}}
+        assert load_scenario_config(f"config/exp_ab_standstill_launch_legacy_{overlay}")["acc"]["standstill_launch_mode"] == "legacy"
+
+    @pytest.mark.parametrize("cadence", ["awake", "asleep"])
+    def test_legacy_mode_reproduces_the_creep(self, corridor_cfg, cadence):
+        """The rollback proof: the kill-switch value brings the defect back, so the switch is what removed it."""
+        r = run_corridor_brake_to_stop(corridor_cfg, cadence=cadence, acc=build_acc_controller(corridor_cfg, standstill_launch_mode="legacy"))
+        assert self._relaunches(r) >= 3 and self._held_frames(r) == 0, (self._relaunches(r), r.summary())      # 6 awake / 8 asleep
+
+    @pytest.mark.parametrize("cadence", ["awake", "asleep"])
+    def test_the_admission_holds_the_car_and_leaves_the_approach_alone(self, corridor_cfg, cadence):
+        legacy = run_corridor_brake_to_stop(corridor_cfg, cadence=cadence, acc=build_acc_controller(corridor_cfg, standstill_launch_mode="legacy"))
+        r = run_corridor_brake_to_stop(corridor_cfg, cadence=cadence)
+        assert self._relaunches(r) == 0 and self._held_frames(r) > 500, (self._relaunches(r), self._held_frames(r))
+        assert r.ttc_min_acc_active() == pytest.approx(legacy.ttc_min_acc_active(), abs=0.01)       # the approach is not touched
+        assert r.min_true_gap() > legacy.min_true_gap() and r.min_true_gap() > 2.0, (r.min_true_gap(), legacy.min_true_gap())
+
+    @pytest.mark.parametrize("plant", [None, PointMassPlant(unity_brake_hold=True)], ids=["clamp-plant", "unity-hold-plant"])
+    def test_a_car_stopped_on_the_uphill_stays_stopped(self, hill_cfg, plant):
+        """G2 (+5 %): the second scenario the admission acts on. The legacy controller re-launches 9 / 13 times here."""
+        kw = {} if plant is None else {"plant": plant}
+        legacy = run_g2_from_rest(hill_cfg, acc=build_acc_controller(hill_cfg, standstill_launch_mode="legacy"), **kw)
+        r = run_g2_from_rest(hill_cfg, **kw)
+        assert self._relaunches(legacy) >= 5 and self._relaunches(r) == 0, (self._relaunches(legacy), self._relaunches(r))
+        assert not r.collided and r.frames_in(*ESTOP_STATES) == 0 and r.ttc_min_acc_active() >= TTC_GATE_S, r.summary()
+
+    def test_a_launch_from_rest_behind_a_moving_lead_is_untouched(self, highway_cfg):
+        """H5: the ego starts at rest 5.5 m behind its lead and never stands again. The admission never refuses, so the run is the
+        legacy run frame for frame — the offline replay over the pool read the same (0 refused frames outside C5 and G2)."""
+        legacy = run_h5_stop_go(highway_cfg, acc=build_acc_controller(highway_cfg, standstill_launch_mode="legacy"))
+        r = run_h5_stop_go(highway_cfg)
+        assert self._held_frames(r) == 0 and r.col("speed") == legacy.col("speed") and r.col("throttle") == legacy.col("throttle")
+
+    @pytest.mark.parametrize("cadence", ["awake", "asleep"])
+    @pytest.mark.parametrize("grade", [-0.029, 0.0, 0.035])
+    def test_a_stopped_car_follows_a_lead_that_leaves(self, corridor_cfg, cadence, grade):
+        """The cost of the admission: the ego waits for the gap to pass the launch threshold instead of creeping into it. It leaves
+        the hold band 1.75–1.95 s after the lead moves (legacy 0.83–1.32 s) and passes 1 m/s within −0.20 … +0.38 s of legacy —
+        the legacy head start is the creep itself. Harness-only (see the runner)."""
+        legacy = run_corridor_stop_then_go(corridor_cfg, cadence=cadence, grade_rad=grade,
+                                           acc=build_acc_controller(corridor_cfg, standstill_launch_mode="legacy"))
+        r = run_corridor_stop_then_go(corridor_cfg, cadence=cadence, grade_rad=grade)
+        assert self._relaunches(r) == 0 and not r.collided and r.frames_in(*ESTOP_STATES) == 0, r.summary()
+        assert 1.5 < self._restart_delay_s(r, 0.3) < 2.5, self._restart_delay_s(r, 0.3)
+        assert self._restart_delay_s(r, 1.0) - self._restart_delay_s(legacy, 1.0) < 1.0
+        assert r.min_true_gap() > legacy.min_true_gap()
+        assert r.col("speed")[-1] > 8.0 and r.ttc_min_acc_active() == pytest.approx(legacy.ttc_min_acc_active(), abs=0.01), r.summary()

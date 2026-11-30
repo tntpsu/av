@@ -1,0 +1,4 @@
+# Kill-switch arm for T-ACC-STANDSTILL-GAP-CREEP on the base tracks (2026-11-29): the base config plus
+# standstill_launch_mode legacy (IDM integrated from v = 0: the creep at a stop). An `exp_` overlay: the recording is an EXPERIMENT arm.
+acc:
+  standstill_launch_mode: legacy

@@ -63,6 +63,9 @@ class ACCParams:
     cutout_requires_no_lead: bool = False  # T-ACC-G2-TTC: never CUTOUT while a lead is detected
     emergency_brake_min_closing_mps: float = 0.0  # T-ACC-EB-STANDSTILL: EB needs a real closing rate; 0.0 = legacy (> 0.0)
     emergency_brake_abs_gap_m: float = 3.0        # EB absolute gap floor; must be < min_gap_m or IDM's standstill point sits inside it
+    standstill_launch_mode: str = "legacy"        # T-ACC-STANDSTILL-GAP-CREEP: idm_admission = a standing car starts only if IDM at the launch speed would not brake; legacy = integrate IDM from v = 0
+    standstill_launch_speed_mps: float = 0.6      # the speed a minimum launch reaches (Unity's first hop peaks at 0.47–0.63 m/s)
+    standstill_speed_mps: float = 0.3             # "standing" = the longitudinal controller's hold band; from_stack_config reads it from its owner
 
     @classmethod
     def from_config(cls, cfg: dict) -> "ACCParams":
@@ -81,7 +84,18 @@ class ACCParams:
             cutout_requires_no_lead=bool(cfg.get("cutout_requires_no_lead", False)),
             emergency_brake_min_closing_mps=float(cfg.get("emergency_brake_min_closing_mps", 0.0)),
             emergency_brake_abs_gap_m=float(cfg.get("emergency_brake_abs_gap_m", 3.0)),
+            standstill_launch_mode=str(cfg.get("standstill_launch_mode", "legacy")),
+            standstill_launch_speed_mps=float(cfg.get("standstill_launch_speed_mps", 0.6)),
         )
+
+    @classmethod
+    def from_stack_config(cls, config: dict) -> "ACCParams":
+        """Construct from the MERGED stack config: the `acc:` block plus the one value another block owns — the
+        longitudinal controller's standstill hold band, which is what "standing" means to the launch admission."""
+        params = cls.from_config(dict(config.get("acc", {}) or {}))
+        lon = (config.get("control", {}) or {}).get("longitudinal", {}) or {}
+        params.standstill_speed_mps = float(lon.get("standstill_hold_speed_mps", params.standstill_speed_mps))
+        return params
 
 
 def idm_acceleration(p: "ACCParams", ego_speed: float, free_flow_speed: float, gap: float, delta_v: float) -> float:
@@ -408,6 +422,21 @@ class ACCController:
             if not self._was_acc_active:
                 self._v_target_prev = ego_speed
 
+            # T-ACC-STANDSTILL-GAP-CREEP: at v = 0 IDM is a·(1 − (s0/gap)²), positive for every gap above s0, so the
+            # target below integrates up, releases the controller's standstill hold, and the car hops, brakes and
+            # repeats. A standing car starts only a move IDM would not brake out of at the speed the launch reaches.
+            if self._standstill_launch_refused(ego_speed, free_flow_target, reading.gap_m, lead_speed_estimate_mps):
+                self._v_target_prev = 0.0
+                self._was_acc_active = True
+                return _build_output(
+                    target_speed=0.0,
+                    acc_active=1.0,
+                    request_estop=False,
+                    state=ACCState.ACC_ACTIVE,
+                    target_speed_source="standstill_launch_hold",
+                    safety_mode="none",
+                )
+
             # When IDM says decelerate, don't integrate from above ego_speed.
             # Without this cap, _v_target_prev built up while lead was at peak speed
             # (e.g. 8 m/s) causes the target to stay above ego during lead decel,
@@ -486,6 +515,13 @@ class ACCController:
         Returns a_IDM clamped to [−4b, a_max].
         """
         return idm_acceleration(self._p, ego_speed, free_flow_speed, gap, delta_v)
+
+    def _standstill_launch_refused(self, ego_speed: float, free_flow_speed: float, gap: float, lead_speed: float) -> bool:
+        p = self._p
+        if getattr(p, "standstill_launch_mode", "legacy") != "idm_admission" or ego_speed > p.standstill_speed_mps:
+            return False
+        v_launch = p.standstill_launch_speed_mps
+        return self._idm(v_launch, free_flow_speed, gap, v_launch - lead_speed) < 0.0
 
     def _dynamic_gap(self, ego_speed: float, delta_v: float) -> float:
         p = self._p

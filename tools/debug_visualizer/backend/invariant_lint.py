@@ -149,6 +149,8 @@ ARM_KEY_SINCE_UTC = {
     "behavior.lane_change.in_lane_fraction_source": "2026-11-26T23:31:20Z",        # 2026-11-26 (T-LC-IN-LANE-FRACTION): lane_geometry = the path fraction at which the body is inside the target lane; legacy_constant = 0.58
     "trajectory.perception_confidence_speed_scaling": "2026-11-15T23:40:00Z",      # 2026-11-15: the perception-confidence speed derate (reference_aware | always)
     "trajectory.speed_governor.stale_speed_hold_mode": "2026-11-29T15:02:00Z",        # 2026-11-29: the stale-perception speed hold (always = legacy | reference_aware)
+    "acc.standstill_launch_mode": "2026-11-30T04:07:08Z",                                    # 2026-11-29 (T-ACC-STANDSTILL-GAP-CREEP): idm_admission = a standing car starts only if IDM at the launch speed would not brake; legacy = integrate IDM from v = 0
+    "acc.standstill_launch_speed_mps": "2026-11-30T04:07:08Z",                               # 2026-11-29: the launch speed the admission is evaluated at (0.6 = Unity's first-hop peak)
     "control.regime.stanley_tight_curve_routing": "2026-10-16T08:30:10Z",
     "control.regime.transition_blend_partner": "2026-11-11T22:46:21Z",
     "control.regime.regime_preview_mode": "2026-11-12T00:42:56Z",              # 2026-11-11 PM: handoff_horizon = max map κ within v·t_handoff; curve_entry_preview = legacy (the next curve's κ however far away)         # 2026-11-11: stanley_law = crossfade from the live GT-based Stanley law; pp_pipeline = legacy (PP live on the perception reference)

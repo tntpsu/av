@@ -435,8 +435,13 @@ These scripts replay recordings offline and do not require Unity runtime interac
   `tests/lane_change_harness.run_corridor_abort_accelerating_follower` (three passes — the follower's clock is read from a constant-follower
   pass; 62 s holds the abort, the pass and the return; tests `tests/test_lane_change_behavior.py::TestCorridorAbortAcceleratingFollower`) and
   `tests/acc_closedloop_harness.run_corridor_brake_to_stop(cadence="awake" | "asleep")` (tests
-  `tests/test_acc_closedloop.py::TestCorridorBrakeToStop`, both frame patterns; its fourth test is the STRICT-XFAIL reproducer of
-  T-ACC-STANDSTILL-GAP-CREEP — the fix un-marks it). **The lane-change harness builds the controller's speed limit from `safety.max_speed`,
+  `tests/test_acc_closedloop.py::TestCorridorBrakeToStop`, both frame patterns; its fourth test was the strict-xfail reproducer of
+  T-ACC-STANDSTILL-GAP-CREEP until the launch admission of 2026-11-29) and `run_corridor_stop_then_go(cadence=..., grade_rad=...)` (the
+  lead stops, stands and leaves again; `TestStandstillLaunchAdmission` — the restart delay it reads is harness-only, no Unity scenario
+  does it). Arm key `acc.standstill_launch_mode` (`idm_admission` = a standing car launches only when IDM at
+  `acc.standstill_launch_speed_mps` is not braking, the DEFAULT since 2026-11-29; `legacy` = the dataclass default): kill-switch arms
+  `config/exp_ab_standstill_launch_legacy.yaml` and, for the ACC scenarios (a `--config` replaces the scenario's own overlay),
+  `config/exp_ab_standstill_launch_legacy_acc_{corridor,hill_highway,highway}.yaml`. **The lane-change harness builds the controller's speed limit from `safety.max_speed`,
   as the orchestrator does** — it is the LMPC's hard `v ≤ v_max` row; until 2026-11-29 it read `control.longitudinal.max_speed`, equal on
   the highway overlay and 2 m/s lower on the corridor's, where every solve above 12.0 m/s was infeasible and Pure Pursuit took over. The
   trace column `lmpc_fallback` records the fallback per frame, and `regime` is the controller's own value again.

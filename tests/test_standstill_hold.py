@@ -2,7 +2,7 @@
 |v| ≤ brakeHoldSpeed (0.3 m/s); `vehicle/speed` is |velocity|. The longitudinal loop's standstill output hunts throttle ↔ brake around zero, so on
 G2's 5 % grade a frame with both at 0 let the car roll back 9.7–10.0 m (3 of 50 Unity runs) — more often once the grade feed-forward's 1.8 gain no
 longer pushed the stopped car forward (T-LONG-GRADE-HUNT round 2). The harness plant's `unity_brake_hold` models Unity's real hold and reproduces it
-(10.6–11.1 m); the hold removes it."""
+(up to 10.1 m); the hold removes it."""
 from __future__ import annotations
 
 import logging
@@ -50,7 +50,9 @@ class TestSignedSpeed:
 
 class TestHarnessReproducer:
     def test_without_the_hold_the_physical_gain_rolls_back_asleep(self):
-        """The mechanism, kept on record: Unity's real hold + the throttle-hunting standstill + gain 1.0 → a 10 m roll on some seeds."""
+        """The mechanism, kept on record: Unity's real hold + the throttle-hunting standstill + gain 1.0 → a 10 m roll on some seeds. Since the
+        plant's delay buffer stopped dropping commands (T-HARNESS-LAG-BUFFER-RESIZE) that is 6 seeds in 24 with the standstill launch admission
+        and 1 in 24 on the legacy launch — Unity: 3 runs in 50."""
         assert max(_rollback(_g2(False, 1.0, PATTERNS["asleep"], seed)) for seed in range(6)) > 5.0
 
     @pytest.mark.parametrize("regime", ["awake", "asleep"])

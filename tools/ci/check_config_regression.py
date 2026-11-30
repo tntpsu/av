@@ -57,6 +57,8 @@ SCORING_CRITICAL_PARAMS: dict[str, str] = {
     "max_speed_mps": "speed_governor",
     # Longitudinal control (arms + kill-switches; a 0-critical report on d1f5567 showed the list did not know them)
     "stale_speed_hold_mode": "speed_governor",
+    "standstill_launch_mode": "longitudinal_control",
+    "standstill_launch_speed_mps": "longitudinal_control",
     "speed_loop_mode": "longitudinal_control",
     "speed_loop_tau_s": "longitudinal_control",
     "speed_loop_ki": "longitudinal_control",

@@ -43,7 +43,8 @@ summary's `Lane Compliance` line, and C2's "no rollback" is lint `standstill_rol
 **C4 is a lane-change scenario** (120 s): L3's premise on the corridor's two lanes — the gate tool's C4 table wants one justified abort and it
 must be the PASS 1 → 0; the pass and the return that follow are legitimate. **C5 is a FOLLOWING scenario** (90 s): C3 with the lead braking
 to a standstill; its `Expected:` line is the whole gate (the gate tool exits 3 on it). Card 3's `Near-Miss Events` and the gap minimum go in
-the note, not the verdict — the stopped car creeps toward the lead (T-ACC-STANDSTILL-GAP-CREEP, open) — and lint `standstill_rollback` is
+the note, not the verdict — since 2026-11-29 the car stops once and stands (T-ACC-STANDSTILL-GAP-CREEP, fixed by `acc.standstill_launch_mode`),
+so a creep toward the stopped lead is a regression to name — and lint `standstill_rollback` is
 not its hold criterion: it reads backward travel, and on that descent gravity pulls the car forward.
 
 ## Step 3 — Find the recording per scenario (--quick mode)

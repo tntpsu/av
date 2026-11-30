@@ -114,7 +114,7 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
   (the 0.78 gain belongs to the legacy `radians` mode only).
 - **Curvature sign:** every curvature is signed **+left** since 2026-10-17 (Unity `GetPathCurvature`,
   `reference_point['curvature']` via `trajectory.reference_curvature_sign_source: gt_map`,
-  `curvature_horizon_signed`). Before that date `reference_point['curvature']` and the GT field were UNSIGNED.
+  `curvature_horizon_signed`).
 - **Regime crossfade partner:** `control.regime.transition_blend_partner: stanley_law` (kill `pp_pipeline`,
   `config/exp_ab_blend_partner_pp.yaml`). The partner must be a party to the switch and LIVE — a frozen or
   replayed outgoing command was rejected on the harness. Lint `regime_transition_partner`, analyze §25,
@@ -203,7 +203,7 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
   follower); `keep_right_bias_mps2: 0.5`. The abort is a reachability decision: `abort_decision: reachable_set`,
   `abort_path_sizing: two_phase`, `abort_lateral_accel_budget_mps2: 1.5` (pinned to
   `LANE_CHANGE_LATERAL_ACCEL_P95_MAX`), `abort_tracking_margin_m: 0.20` (identified at
-  0.12 g — re-identify it with every budget step; kill `config/exp_ab_lane_change_abort_margin_0_15_acc_highway.yaml`); kills
+  0.12 g; kill `config/exp_ab_lane_change_abort_margin_0_15_acc_highway.yaml`); kills
   `config/exp_ab_lane_change_abort_{progress_rule,full_change,budget_quintic,comfort_arrest}.yaml`. Traffic
   actors are `reaction: idm` (the scripted profile is the DESIRED speed) or `scripted` (default — every ACC
   lead stays scripted by design).
@@ -219,7 +219,7 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
 ### Longitudinal
 
 - **Target speed:** 12.0 m/s.
-- **Speed owner:** `trajectory.speed_owner_mode: unified_profile` at `lateral_accel_budget_g: 0.12` (since 2026-11-19) — the
+- **Speed owner:** `trajectory.speed_owner_mode: unified_profile` at `lateral_accel_budget_g: 0.12` — the
   velocity profile is the ONLY curve-speed owner (kills `legacy_chain`; `config/exp_ab_budget_0_10.yaml` = 0.10 g with its 0.15 m abort
   margin, `_0_08.yaml`). A budget step is certified in BOTH cadence regimes with a speed-margin probe above it, and the lane-change abort
   margin is re-identified at it. Read `control/speed_owner_binding` (the owner per frame) before touching any speed chain.
@@ -232,25 +232,26 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
   `speed_error_gain` or lower `sync_speed_threshold` (two closing loops on one error). Read analyze §28b "Speed
   hold" / lint `speed_hold_authority` before any speed-utilisation verdict.
 - **Stale speed hold:** `trajectory.speed_governor.stale_speed_hold_mode: reference_aware` — off under the lane model (kill
-  `always`, `config/exp_ab_stale_speed_hold_always.yaml`). Read lint `stale_speed_hold_binding` first; it masks ACC frames.
+  `config/exp_ab_stale_speed_hold_always.yaml`). Read lint `stale_speed_hold_binding` first; it masks ACC frames.
 - **Inner accel loop:** `control.longitudinal.accel_tracking_measured_accel_source: same_filter` (kill
   `cross_filter_legacy`); `measured_jerk_cap_enabled: false`. Read `acc_pipeline_analysis.py` card 7 (IDM demand
   delivery) before any TTC verdict.
-- **Grade + standstill:** gravity is counted ONCE, as the controller's throttle feed-forward at the physical gain —
-  `grade_reference_offset_enabled: false`, `grade_ff_gain: 1.0` — and a stopped car is held with the brake (`standstill_hold_enabled`, signed speed
-  = velocity · forward against a backward roll). Kill `config/exp_ab_grade_legacy.yaml` (`_acc_hill_highway` / `_acc_highway`). Read lints
-  `grade_speed_hold` and `standstill_rollback` before any grade or standstill verdict; `vehicle/speed` is |v|.
+- **Grade + standstill:** gravity is counted ONCE, as the throttle feed-forward (`grade_reference_offset_enabled: false`,
+  `grade_ff_gain: 1.0`; kill `config/exp_ab_grade_legacy*.yaml`). A stopped car is held with the brake (`standstill_hold_enabled`, signed speed)
+  and behind a lead launches only when IDM at 0.6 m/s does not brake (`acc.standstill_launch_mode: idm_admission`; kill
+  `config/exp_ab_standstill_launch_legacy*.yaml`). Read lints `grade_speed_hold` / `standstill_rollback` before a grade or standstill verdict;
+  `vehicle/speed` is |v|; judge a stop on `vehicle/position` (a standing radar gap reads ±0.15 m).
 
 ### Unity plant arms
 
 Check the plant before the controller on any longitudinal number. Each arm is in every recording; numbers do
-not compare across its rebuild (dates in "Comparison boundaries" below).
+not compare across its rebuild (dates in "Comparison boundaries").
 
 - **Brake = a deceleration request:** `CarController.brakeAsDecelRequest` (`false` = the legacy WheelCollider
   path), `brakeDecelMax` 5.0 m/s². Arm `vehicle/brake_accel_applied_mps2` (all-zero = legacy player). Read
-  `python3 tools/analyze/brake_actuator_map.py <rec>` / lint `brake_gain_by_speed`.
+  `tools/analyze/brake_actuator_map.py <rec>` / lint `brake_gain_by_speed`.
 - **Throttle band off:** `CarController.speedPreventionBandEnabled` false — the hard velocity clamp is the only
-  plant-side limit (`vehicle/speed_clamp_active`). Arm `vehicle/throttle_effective` (absent = pre-rebuild
+  plant-side limit (`vehicle/speed_clamp_active`). Arm `vehicle/throttle_effective` (absent = legacy
   player). Read analyze §28b "Plant near limit" / lint `throttle_band` before blaming the outer loop or
   `straight_throttle_cap`.
 - **Tyre sub-steps:** `CarController.wheelSubsteps*` (8 below 10 m/s, 4 above; 0 = legacy). Arm
@@ -263,7 +264,7 @@ not compare across its rebuild (dates in "Comparison boundaries" below).
   measured at the camera-model row of the road point D ahead (`perception/lookahead_row.py`). Read lint `lookahead_row_vs_camera_model` and
   `tools/analyze/lookahead_row_replay.py` before a width verdict. 3-lane frames use the single-line fallback (T-PERC-SINGLE-LINE-FALLBACK).
 - The segmentation CNN is the active path on EVERY frame (`perception/detection_method`, metadata
-  `segmentation_enabled`; checkpoint `segnet_best.pt`, 2026-04-04; hood rows masked in code). The CV pipeline runs
+  `segmentation_enabled`; checkpoint `segnet_best.pt`; hood rows masked in code). The CV pipeline runs
   only with `--use-cv` or when the checkpoint is missing — read the field before attributing anything to "the CV
   fallback". Needs retraining (multi-lane pairing, tight-arc bias): `./tools/segmentation/train_pipeline.sh`; see
   `training/TRAINING_GUIDE.md`.
@@ -402,6 +403,7 @@ report-only. Definitions: `docs/agent/metrics.md` §7b.
 | 2026-11-20 evening | gravity counted once at gain 1.0 + standstill hold | longitudinal numbers on grades (hill, G1, G2, corridors), G1 / G2 TTC, standstill throttle / brake duty |
 | 2026-11-21 evening | lane lines measured at the camera-model row | Perception layer and perceived width on graded / rolling tracks (corridors, hill, G1 / G2) |
 | 2026-11-22 / 23 | goldens + baselines re-registered; 11-23 ride-height start (launcher default; arm `vehicle/spawn_at_ride_height`) | sweep delta vs baseline; the `emergency_stops` ledger metric; the first second |
+| 2026-11-29 night | standstill launch admission | standing gap and Safety on C5 / G2 |
 
 ### Reading a recording
 

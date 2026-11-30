@@ -411,8 +411,9 @@ the YAML stem. Use exactly these row ids — the mail renderer drops a row whose
   (`analyze_drive_overall.py <rec>`), never a count made by hand. C2 also names lint `standstill_rollback` PASS — every one of its stops is on a
   +3.5 % climb. Do NOT run the gate tool on C2 / C3 / C5: it has no table for them and exits 3 (that exit is not a FAIL).
 - **C5's lead brakes to a STANDSTILL and stays there** (C3's stops at 3 m/s). Its `Expected:` line is the whole gate. Put Card 3's
-  `Near-Miss Events` and the gap minimum in the note column and do NOT gate on them: after the first standstill the car creeps toward the
-  lead a few times (T-ACC-STANDSTILL-GAP-CREEP, open — rest gap ≈ 2.0 m, closest ≈ 1.9 m by day in both display modes). Contact is the
+  `Near-Miss Events` and the gap minimum in the note column and do NOT gate on them. Since 2026-11-29 the car stops ONCE, about 2.7–2.9 m
+  behind the lead, and stands (T-ACC-STANDSTILL-GAP-CREEP, fixed — `acc.standstill_launch_mode: idm_admission`; the radar gap reads
+  ±0.15 m on a standing pair, that is the sensor): a car that moves again toward the stopped lead is a regression — name it. Contact is the
   failure, and "0 collisions" is on the line. Lint `standstill_rollback` is NOT C5's hold criterion: it reads BACKWARD travel, and on
   this −2.9 % descent gravity pulls a stopped car forward — its PASS there says nothing. Card 2's raw `IDM Sign Changes` line reads high
   on a standing car and is not the scored term.

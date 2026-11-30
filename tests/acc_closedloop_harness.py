@@ -127,7 +127,7 @@ def load_scenario_config(overlay: str = "config/acc_hill_highway.yaml") -> dict:
 
 
 def build_acc_controller(cfg: dict, **param_overrides) -> ACCController:
-    params = ACCParams.from_config(dict(cfg.get("acc", {})))
+    params = ACCParams.from_stack_config(cfg)
     for k, v in param_overrides.items():
         setattr(params, k, v)
     return ACCController(params)
@@ -179,6 +179,8 @@ class LeadProfile:
     the milder lead makes any reproduction here conservative.
 
     ``stop_go``: SpeedProfiler's sinusoid, speed = top·½·(1 − cos 2πt/T).
+
+    ``go_at_s`` (hard_brake only; None = never): from that time the lead leaves again, from rest, at ``go_accel`` up to ``speed``.
     """
     speed: float = 10.0
     brake_at_s: float = 0.0
@@ -187,6 +189,8 @@ class LeadProfile:
     kind: str = "hard_brake"
     stop_go_top_speed: float = 8.0
     stop_go_period_s: float = 20.0
+    go_at_s: Optional[float] = None
+    go_accel: float = 1.5
 
     def speed_at(self, t: float) -> float:
         if self.kind == "stop_go":
@@ -194,6 +198,8 @@ class LeadProfile:
             return self.stop_go_top_speed * 0.5 * (1.0 - math.cos(2.0 * math.pi * phase))
         if self.kind == "constant":
             return self.speed
+        if self.go_at_s is not None and t >= self.go_at_s:
+            return min(self.speed, self.go_accel * (t - self.go_at_s))
         if t < self.brake_at_s:
             return self.speed
         v = self.speed - self.decel * (t - self.brake_at_s)
@@ -254,7 +260,10 @@ class PointMassPlant:
         if self._buf is None or frames != self._buf_frames:
             old = list(self._buf) if self._buf is not None else []
             n = frames + 1
-            self._buf = collections.deque(([(0.0, 0.0)] * n + old)[-n:], maxlen=n)
+            # A longer buffer repeats the oldest command it holds (T-HARNESS-LAG-BUFFER-RESIZE): zero-padding it delivered (0, 0) on every
+            # 34 ms frame of the asleep pattern, where the frame count alternates 1 ↔ 3.
+            pad = old[0] if old else (0.0, 0.0)
+            self._buf = collections.deque(([pad] * n + old)[-n:], maxlen=n)
             self._buf_frames = frames
         self._buf.append((float(throttle), float(brake)))
         return self._buf[0]
@@ -775,6 +784,33 @@ def run_corridor_brake_to_stop(cfg: Optional[dict] = None, *, cadence: str = "as
         n_frames=int(90.0 / mean_dt),
         dt=mean_dt,
         dt_pattern=None if awake else FRAME_DT_PATTERN_ASLEEP,
+    )
+    params.update(kw)
+    return run_closedloop(**params)
+
+
+def run_corridor_stop_then_go(cfg: Optional[dict] = None, *, cadence: str = "asleep", grade_rad: float = -0.029, **kw) -> ClosedLoopResult:
+    """T-ACC-STANDSTILL-GAP-CREEP (2026-11-29): the restart the standstill launch admission must not block. C5's approach on the corridor
+    overlay, but the lead brakes at 20 s to a stop, STANDS, and leaves again at 1.5 m/s² from 45 s; 75 s, on Unity's real standstill plant.
+
+    Harness-only evidence: no Unity scenario brings the ego back into the hold band behind a lead that later departs (H5's and C2's
+    leads never let it stop), so the restart delay this twin reads has no Unity anchor.
+    """
+    cfg = cfg or load_scenario_config("config/acc_corridor.yaml")
+    awake = cadence == "awake"
+    mean_dt = FRAME_DT_AWAKE_S if awake else sum(FRAME_DT_PATTERN_ASLEEP) / 2.0
+    params = dict(
+        cfg=cfg,
+        lead=LeadProfile(speed=10.0, brake_at_s=20.0, decel=3.0, brake_to=0.0, go_at_s=45.0, go_accel=1.5),
+        grade_rad=grade_rad,
+        ego_speed0=0.0,
+        gap0=30.0 - RADAR_RANGE_OFFSET_MEASURED_M,
+        free_flow_target=12.0,
+        n_frames=int(75.0 / mean_dt),
+        dt=mean_dt,
+        dt_pattern=None if awake else FRAME_DT_PATTERN_ASLEEP,
+        acc_dt=ACC_DT_PRODUCTION_S,
+        plant=PointMassPlant(unity_brake_hold=True),
     )
     params.update(kw)
     return run_closedloop(**params)

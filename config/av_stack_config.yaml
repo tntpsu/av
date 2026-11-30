@@ -1529,6 +1529,16 @@ acc:
   # zone and the car creep-brakes in cycles. 1.5 m still stops a 1 m/s creep in
   # ~0.1 m. Kill-switch: 3.0.
   emergency_brake_abs_gap_m: 1.5
+  # T-ACC-STANDSTILL-GAP-CREEP (2026-11-29): a standing car (ego ≤ control.longitudinal.standstill_hold_speed_mps)
+  # behind a detected lead starts only if IDM, evaluated at the launch speed, would not brake. At v = 0 IDM is
+  # a·(1 − (s0/gap)²) > 0 for every gap above s0, so the legacy target integrated up, released the standstill hold,
+  # and the car hopped (first hop 0.47–0.63 m/s in Unity), braked and repeated: from the 2.2–2.9 m it first stopped
+  # at, the gap walked to s0 and below (C5 1.62 m, G2 1.84 m). 0.6 m/s = the speed a minimum launch reaches; the
+  # launch threshold it implies is s0 + v·T + v²/(2√(ab)) behind a stopped lead (3.58 m corridor / highway, 3.29 m
+  # hill, 2.98 m autobahn). Kill-switch: legacy (config/exp_ab_standstill_launch_legacy*.yaml).
+  # Reproducer: pytest tests/test_acc_closedloop.py -k StandstillLaunch
+  standstill_launch_mode: idm_admission
+  standstill_launch_speed_mps: 0.6
   detection_range_m: 60.0          # Max radar detection range (m)
   # T-ACC-RADAR-FRAME (2026-09-22): Unity reports the CENTRE-TO-CENTRE range
   # (AVBridge.cs:3048); physical contact occurred at a reported 4.34–4.64 m in
