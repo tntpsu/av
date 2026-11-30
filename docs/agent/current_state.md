@@ -1,6 +1,46 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-30 00:16 (the creep at a stop is fixed (`b4d3fc2`): `acc.standstill_launch_mode: idm_admission` is the base default; confirmation round 1 missed two written criteria through their rulers and stands, round 2 passed on all five cells, both display modes; the full suite found a harness delay-buffer defect, fixed in the same commit; lint follow-up `d40a7bd`; the O2 gate criteria are next; 00:28 — H8's standing WARN diagnosed, not fixed: one scorer term timing a 185 m approach, T-ACC-H8-FAR-DETECTION-CONV-TIME). Previous: 2026-11-29 12:34 (the stale-perception speed hold is reference-aware by default (`acfeebe`, on the user's go): off whenever the car steers on the lane model; twelve runs on the new default — G1, G2, H5, L3, L5, km 37 rolling, both display modes — score within 0.1 of the pool samples with lint 0 FAIL · 0 WARN and never raise the stale flag: no side effect, not an exercise of the switch; one criterion of the check was written wrong and is recorded as missed; the creep at a stop is next).
+**Last updated:** 2026-11-30 15:45 (the O2 gate ran — NOT MET, 11 of 12 cells; C1 awake missed one WARN bar (car lateral accel p95 on the return 1.045 against 0.982) and the miss stands; T-LC-OVERHEAD-RULER-POSE-CLOCK diagnosed, not fixed: ≈ 0.21 m/s² of that reading is a physics-clock pose differentiated against the render-clock stamp; round 2 is the user's go). Previous: 2026-11-30 00:16 (the creep at a stop is fixed (`b4d3fc2`): `acc.standstill_launch_mode: idm_admission` is the base default; confirmation round 1 missed two written criteria through their rulers and stands, round 2 passed on all five cells, both display modes; the full suite found a harness delay-buffer defect, fixed in the same commit; lint follow-up `d40a7bd`; the O2 gate criteria are next; 00:28 — H8's standing WARN diagnosed, not fixed: one scorer term timing a 185 m approach, T-ACC-H8-FAR-DETECTION-CONV-TIME).
+
+## 2026-11-30 15:45 — the O2 gate ran: NOT MET, 11 of 12 cells; one WARN bar missed on C1 awake, and ≈ 0.21 m/s² of that reading is the ruler's clock
+
+Criteria committed before the drives (`c96777a`, 15:00:46); twelve verdict runs 15:00:51–15:25:51, six corridor scenarios (C1–C6) × display
+awake / asleep, one run per cell, launched bare. Evidence `data/reports/o2_corridor_gate_2026-11-30.json`; table and wording in `tasks.md`
+(T-O2-CORRIDOR-TRAFFIC, "THE O2 GATE — RESULT"). Earlier today, same thread: lint `standstill_creep` (`449c195`), steady following as C6
+(`252fff7`), C1 / C2 / L3 re-driven (all PASS).
+
+**Reading.** 11 cells MET every criterion. **C1 awake NOT MET on criterion A:** `lane_change_scenario_gate.py` exit 1 on WARN
+`accel_p95_promotion_bar` — car lateral accel p95 on the return change 1.045 m/s² against 0.982 (0.968 × a_rem; FAIL line 1.064, budget
+1.177). All twelve: 0 e-stops, 0 contact, lint 0 FAIL · 0 WARN, every scored layer ≥ 99.0. The miss stands; the cell was not re-driven.
+
+### Measurement
+
+The ruler (`tools/lane_compliance.lateral_rates`) differentiates `vehicle/road_frame_lateral_offset` — a rigidbody pose that moves only in
+whole 20 ms physics steps — against `vehicle/unity_time`, the render-frame stamp. The pose is 0–20 ms older than its stamp and the age
+changes every frame; during a change that is ≈ ± 10 mm of position error, which the second difference turns into acceleration on the
+car's side only. An ideal on-path car reads −0.003 … +0.212 m/s² above the path on the gate's eight change windows — **+0.21 on the
+missed one** — and the missed return reads **0.833 (ρ 0.26)** with the pose on its own clock instead of 1.045 (ρ 0.58). Task
+T-LC-OVERHEAD-RULER-POSE-CLOCK: diagnosed, NOT fixed.
+
+### Mechanism
+
+Not diagnosed. On the pose's own clock the missed return is still 0.08–0.09 m/s² above the other three returns, and both awake returns
+show a larger peak path error (0.094 / 0.081 m against 0.056 / 0.058 m asleep). One run per cell — the awake spread is unknown.
+
+### Not tested
+
+The unattended night (asleep here = display asleep by day); more than one run per cell; a full stand on a climb; a stop-and-go lead beside
+a free passing lane; a change on a curve; a lead slower than ≈ 6.7 m/s; pulling away after a stop; dense or oncoming traffic; the
+awake-regular cadence; multi-lane Perception. No drive was made on a corrected ruler — none exists yet. The full `pytest tests/` suite was
+not run after today's commits (targeted sets passed; tonight's 02:00 run is the first full pass).
+
+### Open — the user's decisions
+
+1. **Round 2 of the gate:** correct the ruler behind a scoring switch (it also feeds LaneCompliance, so baselines can move), re-identify
+   ρ on it, write the criteria again, drive. Not started.
+2. **Bar (ii):** whether C1's WARN bar (0.968 × a_rem) is a gate criterion at all — my choice, unconfirmed, and the one this round
+   tripped. Also unconfirmed: (i) what holds the car behind its lead, (iii) waiting behind a lead slower than ≈ 6.7 m/s.
+3. **ρ = 0.50** was a max over runs on this ruler and may be over-reserved; not touched.
 
 ## 2026-11-30 00:28 — H8's standing warning is one scorer term timing a 185 m approach (diagnosed, not fixed)
 

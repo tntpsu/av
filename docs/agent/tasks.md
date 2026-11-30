@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-30 15:00 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE PREREGISTERED, before its runs: six corridor scenarios × both display regimes, one new run per cell, criteria T / A / B / C / D / E / F / H; steady following built as C6 (`252fff7`); lint `standstill_creep` (`449c195`); C1, C2 and L3 re-driven today, all PASS). Previous: 2026-11-30 00:16 (T-ACC-STANDSTILL-GAP-CREEP — FIXED (`b4d3fc2`): a stopped car launches only where IDM at the launch speed would not brake; round 1 missed two written criteria through their rulers and stands as not passed, round 2 passed on all five cells in both display modes; T-HARNESS-LAG-BUFFER-RESIZE found by the full suite and fixed in the same commit; lint follow-up `d40a7bd`; next the O2 gate criteria; 00:28 — H8's standing WARN DIAGNOSED, not fixed: T-ACC-H8-FAR-DETECTION-CONV-TIME, one scorer term timing a 185 m approach; what H8 is for is the user's call)
+**Last updated:** 2026-11-30 15:45 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE RAN: NOT MET, 11 of 12 cells met; C1 awake missed criterion A — car lateral accel p95 on the return change 1.045 against the 0.982 WARN bar; the miss stands, no re-run. T-LC-OVERHEAD-RULER-POSE-CLOCK filed: ≈ 0.21 m/s² of that reading is the ruler differentiating a physics-clock pose against the render-clock stamp — diagnosed, not fixed; round 2 proposed, not started). Previous: 2026-11-30 15:00 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE PREREGISTERED, before its runs: six corridor scenarios × both display regimes, one new run per cell, criteria T / A / B / C / D / E / F / H; steady following built as C6 (`252fff7`); lint `standstill_creep` (`449c195`); C1, C2 and L3 re-driven today, all PASS).
 
 ---
 
@@ -311,6 +311,134 @@ change's own a_rem; (iii) the car waits rather than passes behind a lead slower 
 
 **Order:** asleep batch (C6, C3, C5, C2, C1, C4), then awake, same order; no pytest and no analysis while a run is active; ≈ 35 min,
 finished long before the 02:00 nightly.
+
+**THE O2 GATE — RESULT 2026-11-30 15:26: NOT MET. 11 of 12 cells met every criterion; C1 awake missed criterion A by 0.063 m/s².**
+
+*The reading.* Twelve verdict runs, launched 15:00:51–15:23:34 (the first one five seconds after the preregistration commit `c96777a`,
+15:00:46), each the first and only attempt of its cell, no missing run (H not used), no player rebuild during the batch, judge and cell
+list unchanged since the preregistration (hashes in the evidence file). Evidence `data/reports/o2_corridor_gate_2026-11-30.json` — the
+recordings themselves are scratch-only, as preregistered, so the file carries every check, every reading and the missed window's arrays.
+
+*The miss.* **C1 awake (launched 15:21:13), criterion A:** `lane_change_scenario_gate.py` exits 1 on one WARN,
+`accel_p95_promotion_bar` — the car's lateral accel p95 on the RETURN change (lane 0 → 1, t 59.98–65.50 s, 12.05 m/s, no lead) reads
+**1.045 m/s² against the bar 0.982** (0.968 × that change's a_rem 1.014): over by 0.063 m/s², 6.4 %. It is under the tool's FAIL line
+(a_rem + 0.05 = 1.064) by 0.019 and under the whole 0.12 g budget (1.177) by 0.13. Every other check of that cell is ok: both changes
+successful, return commit 19.7 s after the pass, LaneCompliance 100, 0 contact, TTC min 20.03 s, `car_within_budget` ok,
+`reserve_identified` ok (ρ measured [0.111, 0.579] against the planner's 0.50 + 0.10), `peak_path_error` ok ([0.047, 0.094] m ≤ 0.13),
+lint 0 FAIL · 0 WARN, 7 scored layers min Trajectory 99.2, overall 99.48. **The bar is choice (ii) below — mine, unconfirmed by the
+user — and it is the criterion as written: the miss stands.** The cell was not driven again and the bar was not reworded.
+
+| Cell | Launched | Verdict | A | B (min scored layer) | Other readings |
+|---|---|---|---|---|---|
+| C6 asleep | 15:00:51 | MET | TTC min 20.68 s · detection 100 % · RMSE vs EQ 0.57 m · 0 contact · 0 changes | Trajectory 100.0 (6 layers) | converged 12 s, bias +0.1 m, gap 24.3 / 24.7 / 49.7 m (min / P50 / max) |
+| C3 asleep | 15:03:10 | MET | TTC min 5.67 s · RMSE 1.86 m · 0 contact · 0 changes | Trajectory 100.0 (6) | converged 13 s, gap min 9.6 m, TTC P05 6.90 s |
+| C5 asleep | 15:04:59 | MET | TTC min 3.14 s · detection 100 % · RMSE 2.10 m · 0 contact · 0 changes | Trajectory 100.0 (6) | E `standstill_creep` PASS: 1 stand, 31.8 s, moved 0.002 m, 0 hops, first-rest gap 2.67 m |
+| C2 asleep | 15:06:48 | MET | TTC min 3.16 s · detection 100 % · 0 contact · 0 changes | Trajectory 100.0 (6) | E `standstill_rollback` PASS 0.00 m; gap min 4.0 m, TTC P05 3.31 s |
+| C1 asleep | 15:08:36 | MET | gate exit 0: 2 success, car accel p95 [0.734, 0.851] vs bars [1.018, 0.982] | Trajectory 99.5 (7) | ρ measured [0.102, 0.281], peak path error [0.046, 0.056] m, TTC min 19.78 s |
+| C4 asleep | 15:10:54 | MET | gate exit 0: 2 success + 1 justified abort, car accel p95 [0.523, 0.830] | Trajectory 99.3 (7) | abort 1.12 s after the commit, car 0.098 m beyond the planned turnaround vs margin 0.20 |
+| C6 awake | 15:13:20 | MET | TTC min 21.05 s · detection 100 % · RMSE 0.56 m · 0 contact · 0 changes | Trajectory 99.9 (6) | converged 12 s, gap 24.3 / 24.7 / 49.3 m |
+| C3 awake | 15:15:41 | MET | TTC min 5.63 s · RMSE 1.87 m · 0 contact · 0 changes | Trajectory 100.0 (6) | converged 13 s, gap min 9.6 m, TTC P05 6.82 s |
+| C5 awake | 15:17:32 | MET | TTC min 3.14 s · detection 100 % · RMSE 2.05 m · 0 contact · 0 changes | Trajectory 100.0 (6) | E `standstill_creep` PASS: 1 stand, 32.0 s, moved 0.002 m, 0 hops, first-rest gap 2.83 m |
+| C2 awake | 15:19:23 | MET | TTC min 3.10 s · detection 100 % · 0 contact · 0 changes | Trajectory 100.0 (6) | E `standstill_rollback` PASS 0.00 m; gap min 4.1 m, TTC P05 3.33 s |
+| **C1 awake** | 15:21:13 | **NOT MET** | **gate exit 1: WARN `accel_p95_promotion_bar`, car accel p95 [0.741, 1.045] vs bars [1.019, 0.982]** | Trajectory 99.2 (7) | 2 success, ρ measured [0.111, 0.579], peak path error [0.047, 0.094] m, TTC min 20.03 s |
+| C4 awake | 15:23:34 | MET | gate exit 0: 2 success + 1 justified abort, car accel p95 [0.536, 0.811] | Trajectory 99.0 (7) | abort 1.13 s after the commit, car 0.116 m beyond the planned turnaround vs margin 0.20 |
+
+On every run: T ok (identity, all 12 keys of `config/acc_corridor.yaml` applied, not an experiment, 89.9–120.1 s recorded), C 0 e-stops,
+D lint 0 FAIL · 0 WARN, E `traffic_actor_reaction` PASS, F the cadence label matches the cell (asleep: median dt 35.4–35.6 ms; awake:
+`awake-mixed`, median dt 50.0 ms, regular-50 fraction 0.42–0.76). Report-only, as preregistered: Perception 97.0–97.3 on C1 / C4;
+SpeedCompliance absent on C2 / C3 / C5 / C6 and 100.0 on C1 / C4; ACC composite 100.0 and 0 near-miss events on all eight following runs.
+
+*Predictions against the outcome.* **Missed:** "all twelve cells MET" (11 of 12), and C1's car accel p95 "0.72–0.92" — asleep read
+[0.734, 0.851], awake read 1.045 on the return. **Held:** C4's abort tracking 0.08–0.14 m (0.098 / 0.116); C2 and C5 TTC min ≈ 3.1 s
+(3.10–3.16); C5's standing gap 2.6–2.9 m on the first-rest gap (2.67 / 2.83 — the card's filtered gap minimum reads 2.5 m asleep, 2.6 m
+awake; no near-miss event). Of the three cells named least certain, C1 awake is the miss; C4 awake and C2 awake are MET.
+
+*NOT tested* — unchanged from the preregistration above (the unattended night, more than one run per cell, a full stand on a climb, a
+stop-and-go lead beside a free passing lane, a change on km 3 / km 53 / a tight arc, a lead slower than ≈ 6.7 m/s, pulling away after a
+stop, dense or oncoming traffic, the awake-regular cadence, SpeedCompliance on the following scenarios, multi-lane Perception). One run
+per cell also means **the awake regime's run-to-run spread of the car accel p95 is not known** — the missed cell is one sample.
+
+*The three choices that are mine and unconfirmed* stand as written above: (i) what holds the car behind its lead, **(ii) C1's WARN bar —
+the bar this round tripped**, (iii) waiting behind a lead slower than ≈ 6.7 m/s.
+
+*After the verdict — diagnosis for the next round, no new drive, the reading above unchanged.* About 0.21 m/s² of the 1.045 is the
+ruler, not the car: it differentiates a pose sampled on Unity's physics clock against the render-frame stamp. Filed as
+**T-LC-OVERHEAD-RULER-POSE-CLOCK** (next entry) with Measurement and Mechanism kept apart.
+
+*Round 2 — proposed, NOT started; it needs the user's go because step 1 moves a scored quantity.* (1) Correct the ruler behind a
+`scoring_registry` switch with its kill-switch, an oracle test (an ideal on-path car must read the path's own p95 on the recorded clock
+sequences), a lint check for the clock convention and the PhilViz `scoring_frames` route. (2) Re-identify ρ on the corrected ruler —
+0.50 was a max over runs on this one. (3) Preregister round 2 before any drive — its own criteria, cell list and number of runs per
+cell, with the awake spread measured first on non-verdict runs. (4) Drive it. Whether bar (ii) is the bar the user wants is a separate
+question from whether the ruler reads right, and both are open.
+
+### T-LC-OVERHEAD-RULER-POSE-CLOCK — DIAGNOSED 2026-11-30 15:40, NOT FIXED (scoring / measurement; the criterion O2's gate missed): the lane-change accel ruler differentiates a physics-clock pose against the render-clock stamp
+
+**Serves:** O2 (the gate's one miss); O0 (LaneCompliance reads the same ruler every night); the lane-change sizing (ρ was identified
+on it). Evidence: `data/reports/o2_corridor_gate_2026-11-30.json` → `diagnosis_after_the_verdict` (per-change table for the four
+lane-change gate runs, the method, and the missed window's arrays so the oracle test does not depend on a recording).
+
+#### Measurement (established offline; two checks that share the reconstructed pose times but not the car's data)
+
+- **The ruler.** `tools/lane_compliance.lateral_rates(t, ct)` resamples the car's lateral offset to a 10 Hz grid, smooths over 0.5 s
+  and takes second differences. `tools/lane_change_analysis.tracking_overhead` feeds it `vehicle/road_frame_lateral_offset` against
+  `vehicle/unity_time` for the car, and (offset − `control/lane_reference_cross_track_m`) for the commanded path;
+  ρ measured = car p95 / path p95 − 1. LaneCompliance's "lateral accel during a change" reads the same function.
+- **Two clocks.** The stamp is `Time.time` of the RENDER frame (`CarController.GetVehicleState()`, `CarController.cs:1921`, called from
+  the `AVBridge.UpdateAVStack()` coroutine, `AVBridge.cs:1142`). The pose is a rigidbody that is not interpolated (`CarPrefab.prefab`
+  `m_Interpolate: 0`) and so moves only in whole 20 ms physics steps (`fixedDeltaTime` 0.02). Measured on the four return windows of
+  the gate's lane-change runs: plan-view distance per control frame ÷ (speed × 20 ms) sits on integers (median 1.999, distance from an
+  integer p95 ≤ 0.002), while distance ÷ stamped dt ÷ speed scatters with std 0.22 — it would be 1.000 if pose and stamp shared a clock.
+  The pose is 0–20 ms older than its stamp and the age changes every control frame (frame-to-frame std ≈ 9–10 ms in all four windows).
+  No physics time is recorded.
+- **What that does to the ruler.** During a change the lateral speed reaches ≈ 1.2 m/s, so a ± 10 ms age is ≈ ± 10 mm of position
+  error, and the second difference on the 0.1 s grid turns it into acceleration. The path side is a smooth function of the Python-side
+  odometer and is not affected, so the artefact lands one-sidedly on the car and on ρ. Its size depends on the window's clock sequence.
+- **Check 1 — the pose on its own clock.** `steps = round(distance moved / (mean speed × 0.02))`, `t_pose = t0 + 0.02 · cumsum(steps)`,
+  frames with 0 steps dropped, the same `lateral_rates` on (t_pose, offset).
+- **Check 2 — an oracle with zero tracking error.** An ideal car exactly ON the commanded path, sampled at each pose's own time and
+  stamped with the recorded `unity_time`, through the same `lateral_rates`. Whatever it reads above the path's own p95 is the ruler's
+  clock artefact for that window (range = an unknown constant phase of 0–15 ms).
+
+| Run (launched) | Change | path p95 | car p95 as recorded (ρ) | car p95, pose on its clock (ρ) | ideal on-path car reads above the path | bar | as recorded → re-timed |
+|---|---|---|---|---|---|---|---|
+| C1 asleep 15:08 | pass | 0.666 | 0.734 (0.10) | 0.690 (0.04) | +0.041 … +0.043 | 1.018 | ok → ok |
+| C1 asleep 15:08 | return | 0.664 | 0.851 (0.28) | 0.738 (0.11) | +0.108 … +0.113 | 0.982 | ok → ok |
+| C4 asleep 15:10 | pass | 0.460 | 0.523 (0.14) | 0.480 (0.04) | +0.046 … +0.051 | 1.052 | ok → ok |
+| C4 asleep 15:10 | return | 0.660 | 0.830 (0.26) | 0.758 (0.15) | +0.070 … +0.071 | 0.980 | ok → ok |
+| C1 awake 15:21 | pass | 0.667 | 0.741 (0.11) | 0.724 (0.09) | −0.003 … −0.002 | 1.019 | ok → ok |
+| **C1 awake 15:21** | **return** | 0.661 | **1.045 (0.58)** | **0.833 (0.26)** | **+0.209 … +0.212** | 0.982 | **WARN → ok** |
+| C4 awake 15:23 | pass | 0.471 | 0.536 (0.14) | 0.500 (0.06) | +0.029 … +0.030 | 1.051 | ok → ok |
+| C4 awake 15:23 | return | 0.663 | 0.811 (0.22) | 0.747 (0.13) | +0.088 … +0.094 | 0.981 | ok → ok |
+
+  The oracle's artefact and the re-timing's reduction agree window by window (on the missed window +0.21 against −0.212). On the missed
+  window the recorded accel series alternates sample to sample at the 10 Hz grid's Nyquist (−0.67, −0.32, −1.10, −0.33, −1.05 … against
+  a path of −0.43 … −0.66): the signature of a sampling artefact, not of a car motion.
+- **Limits of the re-timing.** It needs speed > 0 and a constant 20 ms step, and it reconstructs the physics time by counting steps
+  (drift ≤ ± 17 ms over a window, no accumulation). It is a diagnosis, not the corrected ruler.
+
+#### Mechanism (the car) — a smaller real difference may remain; NOT diagnosed
+
+On the pose's own clock the missed return (0.833, ρ 0.26) is still the highest of the four returns (0.738 / 0.758 / 0.747, ρ 0.11–0.15)
+by 0.08–0.09 m/s², and both awake returns carry a larger peak path error (0.094 / 0.081 m against 0.056 / 0.058 m asleep) and a larger
+error-per-curvature (analyze §29: +15.0 / +12.0 against +8.2 / +9.2 m per 1/m). One run per cell; the awake spread is not measured.
+Ruled out on the missed run: a regime hand-off inside the change (`tools/regime_transitions.py`: two windows, both at launch) and a
+solver miss (`solved` on all 122 frames). Not read: `python3 -m tools.lmpc_writers`, lint `target_lane_command_latency` in detail, the
+dynamic-plant harness on the awake cadence.
+
+#### What follows from it (flagged, not acted on)
+
+1. **ρ = 0.50 may be over-reserved.** It was identified on 2026-11-18 as the MAX over 60 runs per arm on this ruler; a one-sided,
+   window-dependent artefact means a max picks the worst clock sequence as much as the worst tracking. Longer change paths than needed
+   is the cost. Re-identify on a corrected ruler before touching it.
+2. **A scored quantity moves.** LaneCompliance's lateral accel during a change uses `lateral_rates`; correcting it changes baselines —
+   the user's decision. Pattern: a `scoring_registry` switch + kill-switch, the oracle as a unit test on the stored window, a lint
+   check for the convention, the PhilViz `scoring_frames` route, a row in CLAUDE.md "Comparison boundaries".
+3. **The class is probably wider — NOT measured.** Every rate formed from a pose- or velocity-derived Unity field against
+   `unity_time` mixes the same two clocks (GT station ± 12 cm at 12 m/s; measured accel and jerk noise). Do not act on this line
+   without measuring it on the consumer in question.
+4. **Writer-side option:** record the physics time (`Time.fixedTime`) with the vehicle state, so a consumer reads the pose's clock
+   instead of reconstructing it — C# + a player rebuild + a comparison boundary; not today, the user's go.
 
 ### T-LC-STALE-HOLD-DURING-CHANGE — FIXED 2026-11-29 12:24 (`acfeebe`; longitudinal + perception; the speed hold acts only off the lane model — switch `ecd64a4`, promoted on the user's go; the lane-line pairing behind it is untouched, T-PERC-MULTILANE-CV-FALLBACK; O2): in the corridor's passing lane the speed target follows the car
 
