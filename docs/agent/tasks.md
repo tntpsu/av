@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-30 00:16 (T-ACC-STANDSTILL-GAP-CREEP — FIXED (`b4d3fc2`): a stopped car launches only where IDM at the launch speed would not brake; round 1 missed two written criteria through their rulers and stands as not passed, round 2 passed on all five cells in both display modes; T-HARNESS-LAG-BUFFER-RESIZE found by the full suite and fixed in the same commit; lint follow-up `d40a7bd`; next the O2 gate criteria; 00:28 — H8's standing WARN DIAGNOSED, not fixed: T-ACC-H8-FAR-DETECTION-CONV-TIME, one scorer term timing a 185 m approach; what H8 is for is the user's call). Previous: 2026-11-29 12:34 (T-LC-STALE-HOLD-DURING-CHANGE — FIXED: `reference_aware` is the base default (`acfeebe`, on the user's go); the promotion's twelve-run check — G1, G2, H5, L3, L5 and the km 37 rolling start, both display modes, one run per cell — met every criterion except "every printed layer ≥ 95" on the four L3 / L5 runs (Perception 71–77, the same on the pool samples: the criterion was written wrong); no run raised the stale flag, so it shows no side effect only; next T-ACC-STANDSTILL-GAP-CREEP).
+**Last updated:** 2026-11-30 15:00 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE PREREGISTERED, before its runs: six corridor scenarios × both display regimes, one new run per cell, criteria T / A / B / C / D / E / F / H; steady following built as C6 (`252fff7`); lint `standstill_creep` (`449c195`); C1, C2 and L3 re-driven today, all PASS). Previous: 2026-11-30 00:16 (T-ACC-STANDSTILL-GAP-CREEP — FIXED (`b4d3fc2`): a stopped car launches only where IDM at the launch speed would not brake; round 1 missed two written criteria through their rulers and stands as not passed, round 2 passed on all five cells in both display modes; T-HARNESS-LAG-BUFFER-RESIZE found by the full suite and fixed in the same commit; lint follow-up `d40a7bd`; next the O2 gate criteria; 00:28 — H8's standing WARN DIAGNOSED, not fixed: T-ACC-H8-FAR-DETECTION-CONV-TIME, one scorer term timing a 185 m approach; what H8 is for is the user's call)
 
 ---
 
@@ -156,11 +156,12 @@ still unanswered.
   block only (Key Constraint 8); the nightly ACC prompt taught to judge the corridor lane-change scenarios with the gate tool (it recognises
   them by the `highway_3lane_l` prefix today);
 - **DONE 2026-11-27 (`28f7b9e`):** the corridor expectation table (finding 5) and the re-derived WARN bar (finding 4) — the bar's derivation awaits the user;
-- an abort scenario (an L3-type follower in the target lane) — ρ 0.50 and the 0.20 m abort margin were identified on `highway_3lane`;
-- a hard-brake spec that draws a demand past −1.0 m/s², bounded by what the ego can do on the descent;
+- **DONE 2026-11-29 (`28d6505`):** an abort scenario, C4 (an L3-type follower in the target lane) — ρ 0.50 and the 0.20 m abort margin were identified on `highway_3lane`;
+- **DONE 2026-11-29 (`28d6505`):** a hard-brake spec that draws a demand past −1.0 m/s², bounded by what the ego can do on the descent — C5, the brake to a stop;
+- **DONE 2026-11-30 (`252fff7`):** steady following, C6 (passing lane occupied, km 37);
 - finding 1: fixed 2026-11-26 (`ae3c834`, `7cd6df7`). What stays out of the gate BY DESIGN: a stop-and-go lead with a free passing lane
   (T-LC-IN-TIME-BRAKING-LEAD, open) — stop-and-go is gated as a following test with the passing lane occupied, the pass from cruise;
-- criteria committed before the runs: both cadence regimes, a per-run cadence criterion and a re-run rule.
+- **DONE 2026-11-30 ("THE O2 GATE — PREREGISTERED" below):** criteria committed before the runs: both cadence regimes, a per-run cadence criterion and a re-run rule.
 
 **Not tested:** display asleep (every nightly); an abort; a change on km 3 or km 53 at cruise, or on the tight arcs; a change after a stop
 inside stop-and-go; dense or oncoming traffic; more than one run per probe; a rolling-start launch; a corridor scenario inside the nightly
@@ -223,6 +224,93 @@ tested:** more than one run per cell (C4's behaviour after the pass varies run t
 unknown; the failed run stands and was not repeated); an unattended night (the first is 2026-11-30 04:00, `total=26`, display asleep — C4
 can fail there by the same chance mechanism, C5 can carry a near-miss and Safety 85, C1 has C4's exposure); steady following; any committed
 gate criteria. Evidence `data/reports/o2_corridor_c45_confirmation_2026-11-29.json`.
+
+**THE O2 GATE — PREREGISTERED 2026-11-30 15:00 (this commit; its own time is the evidence), before any verdict run.**
+
+*What it answers.* O2's done-criteria, clause by clause: "On corridor sections, both regimes: following, hard brake and uphill stop-and-go
+pass the ACC gates; pass / abort / return pass `lane_change_scenario_gate.py`".
+
+| Clause | Scenario | Section | Judged by |
+|---|---|---|---|
+| following | C6 — lead at a constant 8 m/s, passing lane occupied | km 37, −2.6 % → +2.95 % | its `# Expected:` line |
+| hard brake | C3 — lead brakes at 3 m/s² to 3 m/s; C5 — to a STOP (the user's "harder brake" form) | km 3, −2.9 % | their `# Expected:` lines |
+| uphill stop-and-go | C2 — lead 0 ↔ 8 m/s every 20 s, passing lane occupied | km 53, +3.5 % | its `# Expected:` line |
+| pass / return | C1 | km 37 | `lane_change_scenario_gate.py`, table `expect_c1` |
+| abort | C4 | km 37 | `lane_change_scenario_gate.py`, table `expect_c4` |
+
+*System under test:* HEAD at this commit. Since the last corridor runs the repo differs by `449c195` (a lint check — no behaviour) and
+`252fff7` (C6 and its harness twin — no behaviour). The base config is as promoted by `acfeebe` (11-29 12:24, stale speed hold
+`reference_aware`) and `b4d3fc2` (11-30 00:14, standstill launch `idm_admission`); the player source is unchanged since 2026-11-25.
+The judge, the runner, the one-run launcher and the plan were written before the runs and live in the session scratchpad (sha256
+prefixes `d62ae8b182a9`, `bb651e6f9021`, `0bf8530ebf0d`, `13f0ee79d88b`). Recordings go to the scratchpad, not the pool.
+
+*Cells:* 6 scenarios × 2 display regimes = 12 cells, ONE new run per cell, launched bare as the nightly does
+(`--camera-stride 22 --skip-unity-build-if-clean`; the `# config:` header applies `config/acc_corridor.yaml`); awake cells under
+`caffeinate -d -u`, asleep cells after `pmset displaysleepnow`. *Why one run:* these scenarios repeat — the abort's turn-back read
++1.10–1.16 s over four runs, C2's TTC min 3.10–3.19 s, C3's 5.61–5.67 s — and the two run-to-run variations seen so far were each
+removed at their mechanism (C4's speed loss in the passing lane by `acfeebe`, C5's creep by `b4d3fc2`). Nothing is carried: every cell
+is a new run made after this commit.
+
+*Disclosed — read before these criteria were written, none of them a verdict run:* today's two daytime-asleep re-drives (C1 14:27, C2
+14:29, pool), C6's two first-launch probes (asleep 14:39, awake 14:42), the nightly's C5 and C4 (04:08, 04:10) and the 11-28 nightly's
+C3. The predictions below come from them. The judge was replayed on those seven (all read MET) and on four planted failures, each of
+which it missed on the intended letter: the 11-28 C1 sample carrying lint WARN `stale_speed_hold_binding` (A and D), a C6 run judged as
+C5 (T identity; E `standstill_creep` SKIP), an awake run in an asleep cell (F), a cell with two launches and no recording (H). The
+replay settled two wordings: every sample ran its full scheduled length, so T's 95 % bar has room; and `standstill_creep` SKIPs on C2
+by design (the lead is under 0.3 m/s for 2.5 s per cycle and the check needs a 3 s stand), so C2's event check is the one in E.
+
+**Criteria — GATED on every verdict run:**
+- **T — the run is a sample of its scenario.** Recorded track id = the scenario's; lint `scenario_config_overlay` PASS; not an
+  EXPERIMENT recording; ≥ 200 frames and ≥ 95 % of the scheduled duration (120 s on C1 / C4 / C6, 90 s on C2 / C3 / C5).
+- **A — the scenario's own verdict.** C1, C4: `lane_change_scenario_gate.py` exits 0 (a WARN check exits 1 and is a miss). C2, C3,
+  C5, C6: every clause of the `# Expected:` line, each number taken from the line of `acc_pipeline_analysis.py` that prints that bar's
+  verdict — TTC min ≥ 2.0 s (all four); detection ≥ 95 % over ACC-active frames (C2, C5, C6); post-convergence gap RMSE vs the IDM
+  equilibrium ≤ 10 m (C3, C5, C6); 0 collisions = 0 physical-contact frames on the card AND 0 frames of
+  `vehicle/lead_collision_detected`; 0 lane changes.
+- **B — every layer.** Every scored layer ≥ 95 (`LAYER_SCORE_MIN_PASS`). Perception is report-only on this multi-lane road
+  (T-PERC-MULTILANE-CV-FALLBACK; the lane-change tool excludes it the same way). SpeedCompliance is not scored on the four following
+  scenarios by design (too few eligible frames under ACC): reported as absent, not a miss.
+- **C.** 0 emergency stops.
+- **D.** Lint 0 FAIL · 0 WARN.
+- **E — the scripted event took place.** `traffic_actor_reaction` PASS on every run (the actors ran their scripted profile). C5:
+  `standstill_creep` PASS and NOT SKIP (the car stood behind the stopped lead and stayed put). C2: `standstill_rollback` PASS.
+- **F — the regime, read from the recording.** `tools/cadence_pattern.py`'s label is `asleep` in an asleep cell and `awake…` in an
+  awake cell. A run in the wrong regime is a verdict run for neither cell: it is re-run ONCE and reported.
+- **H — a verdict run exists.** A launch that leaves no recording is retried once by the runner — a launch failure is not a verdict;
+  a cell with no verdict run after two attempts is a missing run and a miss. A player crash (exit 139) stops the batch; the crashed
+  launch counts as that cell's first attempt and the remaining cells are run from the same plan, unchanged.
+
+Every lint WARN is read and named; any new defect is filed.
+
+**Report only (not gates):** the overall score; the Perception layer; the ACC composite; convergence time and bias; TTC P05; near-miss
+count; gap range and C5's standing gap; IDM sign changes; card 7 (IDM delivery); ACC jerk; on C1 / C4 the per-change car accel p95
+against its bar, ρ, peak path error and the abort's timing (commit, turn-back, progress, excursion, tracking against the 0.20 m
+margin); `standstill_creep` on C2 / C6; player build lines per launch.
+
+**No escalation.** No best-of-N, no reworded criterion after a run, no second run of a cell that has a verdict run.
+
+**Verdict rule.** Any miss stands: "not met", the criterion and the amount, the defect filed, a new round with its own preregistration.
+Whether O2's done-criteria are MET is the user's call; this reports the reading.
+
+*Predictions, written before the runs (not criteria):* all twelve cells MET. Thinnest margins: C4's abort tracking 0.08–0.14 m against
+the 0.20 m margin (a WARN there is a miss); C1's car accel p95 0.72–0.92 against WARN bars 0.98–1.02; C2 and C5 TTC min ≈ 3.1 s
+against 2.0; C5's standing gap 2.6–2.9 m against the 2.0 m near-miss line. Least certain: **C1 awake and C4 awake — neither has a
+sample on the promoted default** (the 11-29 experiment arm read PASS in both regimes; the pre-fix C4 awake run FAILED), and **C2 awake —
+no awake sample on `idm_admission`**.
+
+**NOT tested by this gate:** the unattended night (asleep here is display-asleep by DAY, a nearby but different render cluster — nights
+run ≈ 10 % slower; the nightly ACC sweep is that evidence, one scenario at a time); more than one run per cell; a full stand on the
++3.5 % climb (C2's lead only touches 0 — the stand is proven on C5's descent, and on a climb only on the synthetic G2); a stop-and-go
+lead beside a FREE passing lane (T-LC-IN-TIME-BRAKING-LEAD, out by design); a change on km 3, km 53 or a tight arc; a pass behind a lead
+slower than ≈ 6.7 m/s; pulling away behind a lead that drives off after a stop; dense or oncoming traffic; the awake-REGULAR cadence
+(awake day runs label awake-mixed); SpeedCompliance on the four following scenarios; Perception on a multi-lane road (O5).
+
+**Three choices in these scenarios are mine and unconfirmed by the user** — each changes what "passed" means: (i) what holds the car
+behind its lead — an occupied passing lane on C2 / C6, `lane_change_permitted: false` on C3 / C5; (ii) C1's WARN bar, 0.968 × each
+change's own a_rem; (iii) the car waits rather than passes behind a lead slower than ≈ 6.7 m/s.
+
+**Order:** asleep batch (C6, C3, C5, C2, C1, C4), then awake, same order; no pytest and no analysis while a run is active; ≈ 35 min,
+finished long before the 02:00 nightly.
 
 ### T-LC-STALE-HOLD-DURING-CHANGE — FIXED 2026-11-29 12:24 (`acfeebe`; longitudinal + perception; the speed hold acts only off the lane model — switch `ecd64a4`, promoted on the user's go; the lane-line pairing behind it is untouched, T-PERC-MULTILANE-CV-FALLBACK; O2): in the corridor's passing lane the speed target follows the car
 
