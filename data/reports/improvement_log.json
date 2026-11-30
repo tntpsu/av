@@ -2449,5 +2449,52 @@
     "prevention": "When a fix removes one consumer of a flag for a structural reason, git grep every consumer of that flag and its siblings in the same commit and list them with file:line in the task entry (done here: 10 sites, one speed owner). A cap outside the owner chain gets a lint that names it - stale_speed_hold_binding (42nd check) now WARNs when the hold sets the target on more than 5 % of planner-owned lane-model frames; it reads the legacy C1 nightly sample at 7.2 % and every arm run at 0.0 %.",
     "detection_method": "A preregistered confirming run that failed its judge table (C4, display awake) while the same scenario passed four minutes later on an identical runtime config (737 keys, 0 differ); then per-frame fields: the governor target equal to vehicle/speed while the stale flag was up.",
     "detection_delay_iterations": 2
+  },
+  {
+    "date": "2026-11-29",
+    "commit_summary": "b4d3fc2 fix(acc): admit a standstill launch only when IDM would not brake (acc.standstill_launch_mode: idm_admission, base default; kill legacy, config/exp_ab_standstill_launch_legacy*.yaml) - T-ACC-STANDSTILL-GAP-CREEP",
+    "issue": "A car stopped behind a stopped lead did not stay stopped: it re-launched in 2-7 small hops (peaks 0.1-0.63 m/s), closing 0.32-1.02 m after its first rest. Legacy Unity samples 2026-11-29, one run per cell: C5 awake 7 hops / 0.62 m, C5 asleep 2 hops / 1.02 m with the closest standing gap 1.62 m, G2 awake 6 / 0.42 m, G2 asleep 7 / 0.32 m.",
+    "deduction_eliminated": "C5 display asleep: one near-miss deduction (-15.0, Safety 85.0, overall 95.9) -> none (Safety 100, overall 100.0). The other three standing cells were already 100.0 / 100.0 / 99.9-100.0: the defect was mostly below the scorer. Round 2, five cells: 0 hops, 2.1-3.8 mm of movement in 32-67 s, every standing gap >= 2.18 m, TTC min 2.45-3.19 s, lint 0 FAIL / 0 WARN.",
+    "tracks_affected": [
+      "i79_nb_km3_c5_brake_to_stop",
+      "hill_g2_stop_on_grade"
+    ],
+    "root_cause": "IDM was read at a speed the car cannot hold. At v = 0 with the gap above s0 (2.0 m) IDM = a(1 - (s0/gap)^2) > 0, so the ACC target integrated up from 0, crossed the 0.3 m/s hold speed and released the standstill brake; at the speed the launch then reached (0.5-0.6 m/s) the same model asked to brake. The 0.16 throttle floor sized each hop; the rising target asked for it - the task entry's first mechanism paragraph (read, not tested) had blamed the floor.",
+    "process_stage": "design",
+    "process_sub": "design/missing-validity-condition",
+    "prevention": "A launch from rest is admitted by evaluating the car-following model at the speed the launch will reach, not at v = 0. More generally: before a model's output releases a hold, evaluate it at the state the release produces. And run the FULL suite before the confirmation drives - the targeted run chosen from the files touched missed tests/test_standstill_hold.py, which reaches the switch through the base config.",
+    "detection_method": "The nightly ACC report's prose on G2 (2026-11-27), then the C5 confirmation run of 2026-11-29 08:56 (near-miss line); mechanism from tests/acc_closedloop_harness.py run_corridor_brake_to_stop / run_g2 (legacy 6-13 re-launches, arm 0), confirmed in Unity by two preregistered rounds.",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-11-29",
+    "commit_summary": "d40a7bd fix(lint): check a same-sign at-car pair against its own model (at_car_pair_convention; follow-up to T-LINT-AT-CAR-PAIR-NOISE-FLOOR)",
+    "issue": "The recording lint reported FAIL 'a writer changed convention' (corr +0.93) and WARN (+0.83) on two G2 runs in which the car stood still for 67 s: the two at-car cross-track fields agreed as declared to 0.4 mm, on a cross-track of 0.07 mm.",
+    "deduction_eliminated": "none on any score. It was a false FAIL that missed criterion K1 of confirmation round 1 on G2 awake (the miss stands). Replay over 545 recordings: exactly two verdicts change, both those runs; 464 PASS, 2 FAIL and 2 WARN unchanged.",
+    "tracks_affected": [
+      "hill_g2_stop_on_grade"
+    ],
+    "root_cause": "The rule read any correlation >= +0.9 as a flipped writer. The 11-22 noise-floor fix had excused only weak NEGATIVE correlation; a long standstill is one sample repeated, so a sub-millimetre standing offset between the two fields correlates strongly with either sign. The check encoded the vehicle states seen up to then, and a fix created a new one.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "A positive correlation is tested against its own model (a = +b) before it can fail. Before a fix that creates a NEW vehicle state (here: a long standstill) is confirmed, replay each lint check named in the criteria over a harness or probe recording of that state - do not make 'lint 0 FAIL' a criterion on a state the lint has never read.",
+    "detection_method": "A preregistered criterion (K1: lint 0 FAIL / 0 WARN) failing on the first runs made with the fix; then reading the rule and replaying old and new rule over the pool.",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-11-29",
+    "commit_summary": "b4d3fc2 (same commit as the launch admission) - the ACC harness plant's delay buffer repeats its oldest command when it grows (T-HARNESS-LAG-BUFFER-RESIZE)",
+    "issue": "tests/acc_closedloop_harness.py PointMassPlant._delayed sized its buffer from the frame's dt; on the display-asleep pattern (34 / 70 ms) the frame count alternated 3 <-> 1 and every growth was zero-padded, so every 34 ms frame delivered throttle 0 and brake 0. A car standing on G2's 5 % grade free-rolled 34 ms every other frame: 1.05-1.18 m in 95 s with the launch admission (Unity: 2-4 mm), failing test_the_hold_keeps_the_car_where_it_stopped[*-asleep] (bar 0.5 m).",
+    "deduction_eliminated": "none in Unity (a harness defect; production was never affected). Harness, asleep: standing roll-back 1.05-1.18 m -> 0.001 m; G2 TTC min 2.35 -> 2.51 s; C5 legacy re-launches 11 -> 8. The 11-20 roll-back reproducer (hold off) fell from 18 of 24 seeds over 5 m to 1 of 24 on the legacy launch - Unity at the time: 3 runs in 50.",
+    "tracks_affected": [
+      "hill_g2_stop_on_grade",
+      "i79_nb_km3_c5_brake_to_stop"
+    ],
+    "root_cause": "A delay line whose LENGTH was recomputed from each frame's dt, with zeros as the fill for a longer one - correct on a fixed dt, a dropped command every other frame on an alternating one. The legacy controller hid it: its hops kept resetting the roll-back drawdown under the test's bar. The resize was noticed during the fix's harness work and not filed.",
+    "process_stage": "testing",
+    "process_sub": "testing/harness-driver-incomplete",
+    "prevention": "After fixing a harness plant defect, re-run every 'mechanism kept on record' reproducer on the corrected plant and compare its failure RATE with Unity's, not only its worst case: a plant artefact can be supplying an older reproducer's trigger. File a harness oddity when it is seen, even mid-fix. A delay is a time, so test it on every dt pattern the harness steps (test_a_longer_buffer_repeats_the_oldest_command).",
+    "detection_method": "The full suite (tools/nightly/run_suite.sh) after the confirmation drives: 2 failed; then a read-only probe of delivered commands per frame (20 of 40 zero on the asleep pattern).",
+    "detection_delay_iterations": 1
   }
 ]

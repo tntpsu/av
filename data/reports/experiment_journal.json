@@ -2526,5 +2526,37 @@
     ],
     "superseded_by": null,
     "resolved_by": "acfeebe"
+  },
+  {
+    "date": "2026-11-29",
+    "target_metric": "displacement after the first rest behind a stopped lead (m; worst cell) - and re-launch count",
+    "target_track": "i79_nb_km3_c5_brake_to_stop, hill_g2_stop_on_grade (both display modes); highway_h5_stop_go asleep as the control",
+    "approach": "b4d3fc2: acc.standstill_launch_mode = idm_admission (base default; kill legacy). While ACC_ACTIVE with a detected lead and speed <= the standstill hold speed (0.3 m/s), IDM is evaluated at acc.standstill_launch_speed_mps (0.6 m/s) against the same gap and lead speed; if it would brake, the target stays 0 and the hold stays on. Stateless, in the one place the ACC target is written. Two Unity confirmation rounds, five cells each, one run per cell, criteria written before each round's first launch.",
+    "fix_level": "CODE_PATCH",
+    "hypothesis": "The hops come from the ACC target rising at v = 0 where IDM is positive only because the car is not moving; refusing a launch that IDM would brake at the launch speed leaves the car where it first stopped, without changing any stop, any launch behind a departing lead, or the stop-and-go scenario.",
+    "outcome": "IMPROVEMENT",
+    "outcome_status": "RESOLVED",
+    "metric_before": 1.022,
+    "metric_after": 0.0038,
+    "root_cause_of_failure": null,
+    "root_cause_detail": "Round 1 (23:18) NOT PASSED and stands: K4 as written missed on all four standing cells (gap minimum vs first-second median - 0.10 m: 2.63 < 2.68, 2.27 < 2.35, 2.76 < 2.81, 2.21 < 2.35 - the tolerance sat inside the recorded radar gap's noise) and K1 on G2 awake (lint FAIL at_car_pair_convention, a rule that had never read a 67 s standstill; fixed d40a7bd). The car: 0 hops, 2-3 mm. Round 2 (23:35, K4' = displacement <= 0.05 m from the car's position and every standing gap >= 2.0 m) PASSED 5/5: 0 hops, 2.1-3.8 mm, held on 100 % of standing frames, TTC min 2.45-3.19 s, overall 99.9-100.0 (legacy 95.9-100.0), H5 0 held frames. Re-launches 7 / 6 / 2 / 7 -> 0. The full suite then failed two harness tests through a plant defect (T-HARNESS-LAG-BUFFER-RESIZE), fixed in the same commit. Not tested in Unity: a restart behind a departing lead (harness only: leaves the hold band 0.45-0.94 s later, within 0.4 s by 1 m/s).",
+    "iterations_spent": 2,
+    "files_changed": [
+      "control/acc_controller.py",
+      "av_stack/orchestrator.py",
+      "config/av_stack_config.yaml",
+      "config/exp_ab_standstill_launch_legacy.yaml",
+      "config/exp_ab_standstill_launch_legacy_acc_corridor.yaml",
+      "config/exp_ab_standstill_launch_legacy_acc_highway.yaml",
+      "config/exp_ab_standstill_launch_legacy_acc_hill_highway.yaml",
+      "tests/acc_closedloop_harness.py",
+      "tests/test_acc_closedloop.py",
+      "tests/test_acc_controller.py",
+      "tests/test_standstill_hold.py",
+      "tools/debug_visualizer/backend/invariant_lint.py",
+      "tools/ci/check_config_regression.py"
+    ],
+    "superseded_by": null,
+    "resolved_by": "b4d3fc2"
   }
 ]
