@@ -1,6 +1,33 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-29 12:34 (the stale-perception speed hold is reference-aware by default (`acfeebe`, on the user's go): off whenever the car steers on the lane model; twelve runs on the new default — G1, G2, H5, L3, L5, km 37 rolling, both display modes — score within 0.1 of the pool samples with lint 0 FAIL · 0 WARN and never raise the stale flag: no side effect, not an exercise of the switch; one criterion of the check was written wrong and is recorded as missed; the creep at a stop is next). Previous: 2026-11-29 11:00 (the passing-lane speed hold is behind a switch (`ecd64a4`, default legacy) with a lint that names it; the arm removes the mechanism on C4 / C1 in both display modes — hold share 83.9 % → 0.0 %, all four cells pass — and has no side effect on the six base tracks, where the stale flag never rises; one run per cell, not a gate, NOT promoted).
+**Last updated:** 2026-11-30 00:16 (the creep at a stop is fixed (`b4d3fc2`): `acc.standstill_launch_mode: idm_admission` is the base default; confirmation round 1 missed two written criteria through their rulers and stands, round 2 passed on all five cells, both display modes; the full suite found a harness delay-buffer defect, fixed in the same commit; lint follow-up `d40a7bd`; the O2 gate criteria are next). Previous: 2026-11-29 12:34 (the stale-perception speed hold is reference-aware by default (`acfeebe`, on the user's go): off whenever the car steers on the lane model; twelve runs on the new default — G1, G2, H5, L3, L5, km 37 rolling, both display modes — score within 0.1 of the pool samples with lint 0 FAIL · 0 WARN and never raise the stale flag: no side effect, not an exercise of the switch; one criterion of the check was written wrong and is recorded as missed; the creep at a stop is next).
+
+## 2026-11-30 00:16 — the creep at a stop is fixed (`b4d3fc2`); two confirmation rounds, and a harness defect the full suite found
+
+A car stopped behind a stopped lead no longer creeps toward it. `acc.standstill_launch_mode: idm_admission` is the base default (kill
+`legacy`, `config/exp_ab_standstill_launch_legacy*.yaml`). Three commits: `d40a7bd` (a lint rule that misread a standing car), `b4d3fc2`
+(the fix and the harness plant's delay buffer), then the records. Full record: tasks.md T-ACC-STANDSTILL-GAP-CREEP and
+T-HARNESS-LAG-BUFFER-RESIZE; numbers: `data/reports/o2_standstill_launch_confirmation_2026-11-29.json`.
+
+**Measurement.** Unity, C5 (brake to a stop on the km 3 descent) and G2 (stop on the 5 % grade), display awake and asleep, plus H5 asleep
+as the control. Legacy: 2–7 hops per stop, 0.32–1.02 m of movement after the first rest, closest standing gap 1.62 m, one near-miss (C5
+asleep: Safety 85.0, overall 95.9). With the admission, both rounds: 0 hops, 2–4 mm in 32–67 s, the hold on every standing frame, TTC min
+2.45–3.15 s, 0 near-miss / contact / e-stop, ACC 100.0, overall 99.9–100.0; H5: 0 refused frames. **Round 1 did not pass, and that
+stands** — K4 (a 0.10 m radar-gap tolerance, inside the sensor's own noise) on four cells and K1 (a lint FAIL on G2 awake) on one; both
+were rulers, both named and fixed before round 2. **Round 2**, re-registered at 23:35 before its runs, passed every criterion on all five
+cells. Full suite on the committed tree: 6123 passed, 16 skipped, 7 xfailed, 0 failed.
+
+**Mechanism.** At rest with the gap above s0, IDM asks for a small positive acceleration; the ACC target integrated up from zero past the
+0.3 m/s hold speed and released the standstill brake — the 0.16 throttle floor the task entry had blamed only sizes each hop. The fix
+reads IDM at the speed a minimum launch reaches (0.6 m/s) and holds the target at zero while that would brake. Separately, in the harness
+only: the point-mass plant's delay buffer dropped the command on every 34 ms frame of the asleep pattern, and a standing car rolled
+1.05–1.18 m there (Unity: 2–4 mm). Fixed in the plant; asleep-pattern harness numbers quoted before tonight carry the artefact.
+
+**Not tested.** A restart behind a lead that drives off (harness only: the car leaves the hold band 1.75–1.95 s after the lead moves,
+legacy 0.83–1.32 s, and passes 1 m/s within −0.20 … +0.38 s of legacy); the awake-regular cadence; dense traffic; A1 / A2; every other
+ACC and lane-change scenario on the new default in Unity (offline replay: 0 held frames); the lint's new positive-correlation SKIP on a
+fresh run; an unattended night (first: 2026-11-30 04:00, when C4 and C5 take two of the ACC sweep's five fresh runs). **Not done
+tonight:** the O2 gate criteria (step 3), the L3 / L5 re-drive (step 4), recording the H8 read (step 5).
 
 ## 2026-11-29 12:34 — the stale-perception speed hold is reference-aware by default (`acfeebe`); the creep at a stop is next
 

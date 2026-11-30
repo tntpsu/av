@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-29 12:34 (T-LC-STALE-HOLD-DURING-CHANGE — FIXED: `reference_aware` is the base default (`acfeebe`, on the user's go); the promotion's twelve-run check — G1, G2, H5, L3, L5 and the km 37 rolling start, both display modes, one run per cell — met every criterion except "every printed layer ≥ 95" on the four L3 / L5 runs (Perception 71–77, the same on the pool samples: the criterion was written wrong); no run raised the stale flag, so it shows no side effect only; next T-ACC-STANDSTILL-GAP-CREEP). Previous: 2026-11-29 11:00 (T-LC-STALE-HOLD-DURING-CHANGE — the hold is behind `trajectory.speed_governor.stale_speed_hold_mode` (`ecd64a4`, default legacy) and named by lint `stale_speed_hold_binding`; the arm is clean by mechanism on C4 / C1 in both display modes and has no side effect on the six base tracks, where the stale flag never rises — one run per cell, not a gate; NOT promoted, the user's decision).
+**Last updated:** 2026-11-30 00:16 (T-ACC-STANDSTILL-GAP-CREEP — FIXED (`b4d3fc2`): a stopped car launches only where IDM at the launch speed would not brake; round 1 missed two written criteria through their rulers and stands as not passed, round 2 passed on all five cells in both display modes; T-HARNESS-LAG-BUFFER-RESIZE found by the full suite and fixed in the same commit; lint follow-up `d40a7bd`; next the O2 gate criteria). Previous: 2026-11-29 12:34 (T-LC-STALE-HOLD-DURING-CHANGE — FIXED: `reference_aware` is the base default (`acfeebe`, on the user's go); the promotion's twelve-run check — G1, G2, H5, L3, L5 and the km 37 rolling start, both display modes, one run per cell — met every criterion except "every printed layer ≥ 95" on the four L3 / L5 runs (Perception 71–77, the same on the pool samples: the criterion was written wrong); no run raised the stale flag, so it shows no side effect only; next T-ACC-STANDSTILL-GAP-CREEP).
 
 ---
 
@@ -434,8 +434,21 @@ none is a named defect yet.
 - The analyzer's layer table printed no SpeedCompliance row on the C5 runs (six rows).
 - The daytime full suite ran in about 3 minutes against the nightly's 27, and skipped 16 tests against the nightly's 18.
 - One pool file, recorded 2026-10-11 13:30:34 (371 KB), cannot be opened by h5py ("bad object header version number"). Not touched.
+- (2026-11-29 night) The jerk-limited speed planner undershoots a rising target by about a²/(2·jerk) ≈ 2.25 m/s. Seen on one trace.
+- (2026-11-29 night) `control/speed_owner_binding` read `target_limit` / `planner` on frames where the stale-perception hold was binding.
+- (2026-11-29 night) `control/lane_reference_source` is recorded 16 characters wide.
+- (2026-11-29 night) s_loop's `speed_hold_authority` lint straddles its 0.05 m/s bar on the legacy arm too.
+- (2026-11-29 night) The nightly ACC report's age column printed one day too old (reported by the H8 read; not verified).
+- (2026-11-29 night) The sibling switch `trajectory.perception_confidence_speed_scaling: reference_aware` has no bullet in CLAUDE.md.
+- (2026-11-29 night) `acc_target_speed_source` is not recorded; frames held by the standstill launch admission are derivable from recorded
+  fields (see T-ACC-STANDSTILL-GAP-CREEP).
+- (2026-11-29 night) The recorded radar gap carries Unity's range noise (σ 0.15 m at `AVBridge.cs:149` / `:3432`; ≈ 0.06 m σ after the
+  Python sensor's filter, ±0.15 m on a stationary pair). Any standing-gap criterion — Card 3's near-miss line included — reads through
+  it; measure a stopped car's movement from `vehicle/position` or `control/track_odometer_raw_m`, not from the gap.
+- (2026-11-29 night) The two at-car GT fields disagree by 0.2–0.4 mm on a car standing on G2's grade, with a sign that varies run to run
+  (corr +0.93 / +0.83 in round 1 of the creep confirmation, −0.57 / −0.21 in round 2).
 
-### T-ACC-STANDSTILL-GAP-CREEP — OPEN 2026-11-27 (longitudinal; observation with a read mechanism, NOT fixed, nothing tuned; O2): a stop behind a stopped lead ends in 3–6 throttle pulses — one near-miss on 2026-11-29
+### T-ACC-STANDSTILL-GAP-CREEP — FIXED 2026-11-29 night (`b4d3fc2`; filed 2026-11-27; longitudinal; O2): a stop behind a stopped lead ended in 2–7 throttle pulses — one near-miss on 2026-11-29
 
 **Measured.** After its first standstill behind a stopped lead the car is 0.2–0.7 m short of the standing gap and closes it in pulses: throttle exactly 0.16 for 0.1–0.3 s, speed to 0.2–0.6 m/s, brake to 0.2–0.5, stop, repeat. Corridor brake to a stop on the km 3 descent (probes of 2026-11-27 18:11
 awake / 18:15 asleep): first standstill at 2.56 / 2.72 m, 3 / 4 creeps (peak 0.63 / 0.50 m/s) over the next 11 / 18 s, rest gap 2.07 / 2.03 m, IDM demand to
@@ -443,7 +456,7 @@ awake / 18:15 asleep): first standstill at 2.56 / 2.72 m, 3 / 4 creeps (peak 0.6
 first standstill at 2.24 m, 6 creeps (peak 0.49 m/s), demand to −0.96. Inside every bar on all three: ACC score 100, jerk gate metric ≤ 1.58 m/s³, no
 contact (closest 1.85 m against s0 2.0), 0.00 m backward.
 
-**Mechanism (read, not tested).** 0.16 is `control.longitudinal.min_throttle_hold`: below `min_throttle_hold_speed` (4 m/s) any speed error above 0.2
+**Mechanism (read, not tested — CORRECTED 2026-11-29 night, see the last update: the floor sizes each pulse, the rising ACC target asks for it).** 0.16 is `control.longitudinal.min_throttle_hold`: below `min_throttle_hold_speed` (4 m/s) any speed error above 0.2
 m/s floors the throttle at it — written in four places (`control/pid_controller.py:5328`, `:5413`, `:5659`, `:5666`). The smallest forward step from rest therefore moves the car further than the
 0.1–0.5 m it is closing; at 0.6 m/s IDM's desired gap is s0 + v·T ≈ 3.5 m against 2.4 m, hence the −2.5. On a descent gravity adds to the pulse,
 uphill it opposes it. The value matches in all three recordings; the branch was not instrumented and no arm was run.
@@ -464,6 +477,110 @@ moving → one near-miss event, Safety 85.0, overall 95.9. C5's `Expected:` line
 the every-layer ≥ 95 bar does not. Creeps over the four corridor stop runs: 3 / 4 / 7 / 3 — it varies, and one run in four ended inside the
 near-miss line. **Recommendation changed:** fix before the O2 gate rather than state it — an exposure that can take a layer to 85 is not
 one a gate can carry in a footnote.
+
+**Update 2026-11-29 night — FIXED (`b4d3fc2`), behind `acc.standstill_launch_mode` (`idm_admission` = the base default; kill `legacy`,
+`config/exp_ab_standstill_launch_legacy*.yaml`).**
+
+*Mechanism (confirmed on the harness and in Unity; corrects the paragraph above).* At v = 0 with the gap above s0, IDM asks for
+a·(1 − (s0/gap)²) > 0. The ACC target integrates up from 0 in the ACC_ACTIVE branch, passes the 0.3 m/s hold speed and releases the
+standstill brake; the car hops, IDM turns negative, it brakes, stops and starts again. The 0.16 throttle floor SIZES each hop; the rising
+target ASKS for it. Positive IDM routing is off in production, so the target is the only path.
+
+*Fix.* The model was being read at a speed the car cannot hold. A standing car (ACC_ACTIVE, a detected lead, speed ≤
+`control.longitudinal.standstill_hold_speed_mps` 0.3) is admitted to launch only where IDM at `acc.standstill_launch_speed_mps` 0.6 m/s —
+the speed a minimum launch reaches: first-hop peaks in Unity 0.47–0.63 m/s — against the same gap and lead speed is not braking;
+otherwise the target is 0 and the hold stays on. Stateless, in the one place the target is written
+(`control/acc_controller.py::_standstill_launch_refused`, called from `compute_target_speed`). Launch threshold behind a stopped lead:
+3.58 m corridor / highway, 3.29 m hill, 2.98 m autobahn. No new recorded field: a held frame is ACC_ACTIVE & speed ≤ 0.3 & lead detected
+& `vehicle/acc_target_speed_mps` = 0 while `vehicle/acc_idm_accel_mps2` > 0; the arm is in the runtime-config snapshot (dated arm keys in
+the lint).
+
+*Consumers of the switch and its siblings — every one.* `av_stack/orchestrator.py:1232` (builds the controller through
+`ACCParams.from_stack_config`), `:10734` (the target-source label — not recorded), `:546` (passes the hold speed to the controller); `config/av_stack_config.yaml:1540–1541`;
+`control/acc_controller.py:66–68`, `:87–88`, `:97`, `:428`, `:519`; `control/pid_controller.py:4785`, `:4873`, `:4876`, `:5695`, `:5761` (the
+hold speed the gate reads — unchanged); `behavior/lane_change.py:185` keeps `ACCParams.from_config` (MOBIL reads IDM only — not gated,
+by design); `tools/ci/check_config_regression.py:60–61`; `tools/debug_visualizer/backend/invariant_lint.py:152–153`; tests
+`tests/acc_closedloop_harness.py:130`, `tests/test_acc_closedloop.py` (`LEGACY_ACC`, `TestStandstillLaunchAdmission`),
+`tests/test_acc_controller.py:416`, and — left out of the first targeted run — `tests/test_standstill_hold.py`, which reaches the switch
+through the base config.
+
+*Unity — legacy (11-29 daytime, one run per cell).* C5 awake 08:52 / asleep 08:56, G2 awake 12:02 / asleep 12:13: 7 / 2 / 6 / 7 hops; the
+car moved 0.62 / 1.02 / 0.42 / 0.32 m after its first rest; closest standing gap 1.90 / 1.62 / 1.86 / 1.89 m; C5 asleep: one near-miss,
+Safety 85.0, overall 95.9.
+
+*Round 1 (criteria written 23:18 before its runs; five runs 23:18–23:27) — NOT PASSED, and that stands.* The car did what the fix intends
+on all four standing cells (0 hops, 2–3 mm of movement), but two criteria AS WRITTEN were missed: K4 on all four ("every later gap ≥ the
+first-second median − 0.10 m": 2.63 < 2.68, 2.27 < 2.35, 2.76 < 2.81, 2.21 < 2.35) and K1 on G2 awake (lint FAIL `at_car_pair_convention`,
+corr +0.93; G2 asleep WARN +0.83). Both were ruler defects, named before round 2: K4's tolerance sat inside the recorded radar gap's own
+noise (Unity adds σ 0.15 m of range noise, `unity/AVSimulation/Assets/Scripts/AVBridge.cs:149` / `:3432`; ≈ 0.06 m σ after the Python
+sensor's filter), and the lint rule had never seen a car standing for 67 s (fixed in `d40a7bd`; follow-up note under
+T-LINT-AT-CAR-PAIR-NOISE-FLOOR).
+
+*Round 2 (criteria re-written 23:35 before its runs; five runs 23:38–23:47) — PASSED on all five cells.* K4′ = displacement from the
+first-rest position ≤ 0.05 m, read from the car's position, and every standing gap ≥ 2.0 m.
+
+| Cell (run start) | first rest gap | hops | moved after first rest | held frames (share of standing) | TTC min | near-miss / contact / e-stop | overall (legacy) |
+|---|---|---|---|---|---|---|---|
+| C5 awake 23:38 | 2.75 m | 0 | 2.2 mm in 31.8 s | 674 (100 %) | 3.15 s | 0 / 0 / 0 | 100.0 (100.0) |
+| G2 awake 23:39 | 2.41 m | 0 | 3.8 mm in 67.0 s | 1436 (100 %) | 2.48 s | 0 / 0 / 0 | 100.0 (100.0) |
+| C5 asleep 23:41 | 3.01 m | 0 | 2.1 mm in 32.6 s | 679 (100 %) | 3.11 s | 0 / 0 / 0 | 100.0 (95.9) |
+| G2 asleep 23:43 | 2.40 m | 0 | 3.0 mm in 67.3 s | 1414 (100 %) | 2.45 s | 0 / 0 / 0 | 99.9 (100.0) |
+| H5 asleep 23:45 (control) | never at rest behind a stopped lead | — | — | 0 | 3.19 s | 0 / 0 / 0 | 100.0 (100.0) |
+
+Lint 0 FAIL · 0 WARN and the cadence label matching its display mode on all five; ACC score 100.0 on all five; post-convergence gap RMSE
+vs the IDM equilibrium 2.10–4.05 m (bar 10). C5's settled standing gap over both rounds 2.67–2.95 m, G2's 2.41–2.50 m. Evidence, both
+rounds with their criteria as written: `data/reports/o2_standstill_launch_confirmation_2026-11-29.json`.
+
+*Exposure (offline replay of the gate over the newest recording of 21 scenarios).* It acts on C5 and G2 only; every other scenario has 0
+held frames after launch.
+
+*The full suite, run after round 2, found what the targeted run had not.* Two tests failed under the new default —
+`tests/test_standstill_hold.py::TestHarnessReproducer::test_the_hold_keeps_the_car_where_it_stopped[*-asleep]`, roll-back 1.18 m against
+0.5 m. Cause: a harness plant defect, not the controller (T-HARNESS-LAG-BUFFER-RESIZE, next entry). Fixed in the plant, the test's bar
+untouched, and committed with the fix because neither change passes the suite alone. Suite on the committed tree: 6123 passed, 16 skipped, 7 xfailed, 0 failed.
+
+*Not tested.* A restart behind a lead that drives off — harness only (`run_corridor_stop_then_go`; no Unity scenario brings the ego back
+into the hold band after launch): the car leaves the hold band 1.75–1.95 s after the lead moves (legacy 0.83–1.32 s) and passes 1 m/s
+within −0.20 … +0.38 s of legacy; minimum gap 2.50–2.59 m (legacy 2.12–2.18 m); TTC equal. The awake-regular cadence (both awake runs were
+awake-mixed). Dense traffic. The positive-IDM-routing arm. A1 / A2 (threshold 2.98 m never exercised). H2–H11, A1 / A2, G1, L2–L5 and
+C1–C4 on the new default in Unity — offline replay only. Round 2's G2 runs read SKIP through the lint's OLD weak-negative branch (corr
+−0.57 / −0.21); the new positive-correlation branch is verified by replay on round 1's two runs and by synthetic tests only. An
+unattended night — the first is 2026-11-30 04:00.
+
+### T-HARNESS-LAG-BUFFER-RESIZE — FOUND and FIXED 2026-11-29 night (`b4d3fc2`; the test harness, not the car): the point-mass plant delivered no command on every 34 ms frame of the asleep pattern
+
+**Measured.** `tests/acc_closedloop_harness.py::PointMassPlant._delayed` sizes its delay buffer from the frame's dt
+(`max(1, round(0.09 / dt))` frames). On the display-asleep pattern (34 / 70 ms) that count alternates 3 ↔ 1, so the buffer was rebuilt on
+every frame, and a LONGER buffer was padded with zeros: each 34 ms frame delivered (throttle 0, brake 0) whatever the controller had
+sent. With the plant's Unity-style hold (`unity_brake_hold`: the car is held only while the delivered brake > 0) a car standing on G2's
+5 % grade free-rolled for 34 ms every other frame — −0.0167 m/s on 912–1,017 frames of a 95 s run. Read-only probe, six seeds, hold ON,
+gain 1.0, roll-back:
+
+| buffer | legacy launch, asleep | launch admission, asleep | awake (both) | asleep TTC min |
+|---|---|---|---|---|
+| zero pad (as it was) | 0.26–0.29 m | 1.05–1.18 m | 0.004 m | 2.35 s |
+| repeats the oldest command (fixed) | 0.001 m | 0.001 m | 0.004 m | 2.51 s |
+
+Unity moves 2–4 mm in the same stop. The legacy arm stayed under the standstill-hold test's 0.5 m bar only because the creep's hops kept
+resetting the drawdown; a car that stands for 67 s does not.
+
+**Fix.** A longer buffer repeats the oldest command it holds; a cold start is still zero-filled. Delivered on the pattern: the previous
+frame's command on a 70 ms step, the one before that on a 34 ms step — a time-weighted delay ≈ 0.086 s against the plant's 0.09 s. Pinned
+by `tests/test_acc_closedloop.py::TestPlantIdentification2026_11_08::test_a_longer_buffer_repeats_the_oldest_command` (on the old buffer
+20 of 40 delivered commands were zero).
+
+**What it changes — read before quoting an older number.** Every asleep-pattern harness number quoted before this commit carries the
+dropped frames (G2 asleep TTC min 2.35 → 2.51 s; C5 legacy re-launches asleep 11 → 8). Awake-pattern numbers are unchanged by
+construction (one frame count, no resize). The 11-20 roll-back reproducer (hold OFF, gain 1.0, asleep — T-G2-ROLLBACK-UNSIGNED-SPEED) was
+being fed by the same dropped frames: over 24 seeds it rolled more than 5 m on 18 with the zero pad, and on 1 with the fixed buffer on the
+legacy launch (max 9.40 m) — Unity at the time: 3 runs in 50. With the launch admission and the hold off it is 6 seeds in 24 (max
+10.08 m), which is why the kept mechanism test still passes on its six seeds; its docstring now says so. A harness-only commit at the
+previous HEAD fails that test (0.69 m on its six seeds) — the reason the plant fix and the launch admission are one commit.
+**Not re-derived:** the asleep anchors in architecture.md Appendix A.3, and any asleep harness number in an older task entry.
+**Not checked:** whether the 11-20 diagnosis leaned on the harness's rate or on Unity's — the hold's own Unity evidence was not re-read.
+**How it was found:** by the full suite, after the confirmation drives. The targeted run had been chosen from the files touched and left
+out a file that reaches the switch through the base config; the resize itself had been noticed during the fix's harness work and not
+filed — it became a blocker the moment the fix changed the vehicle state (a long standstill).
 
 ### T-CAP-REAL-CORRIDOR-I79 — OPEN 2026-11-20 (capability; the roadmap the user chose): real highway geometry at low speed before speed, and before a city
 
@@ -2484,6 +2601,14 @@ corr is never excused and a pair that diverges in value still WARNs. Replay over
 s_loop experiment recordings, as before), 1 WARN (the kicked spawn, 474 mm). *Not tested:* the source of the 0.1–6 mm disagreement was not
 investigated; the SKIP was not checked on 3-lane lane-change windows specifically. *As filed:* WARN on G2 171746 (arm ON); legacy G2 163536 /
 163901 already read −0.885 / −0.891, so it pre-existed the arm.
+
+*Follow-up 2026-11-29 night (`d40a7bd`) — the POSITIVE branch.* "A weak positive corr is never excused" above held only for the cases
+seen by 11-22. A car standing for 67 s (G2 with the standstill launch admission) is one sample repeated: a sub-millimetre standing offset
+gave corr +0.93 (FAIL) and +0.83 (WARN) on a 0.07 mm cross-track while the pair agreed as declared to 0.4 mm. A positive correlation is
+now checked against its own model (a = +b): where the cross-track is under 2 × the smaller residual and the pair agrees as declared
+within 10 mm, the sign is NOT MEASURABLE (SKIP), evaluated before the FAIL branch. A flipped writer still fails (pinned at 0.07 mm and at
+2.5 mm). Replay over 545 recordings: 464 PASS, 76 SKIP, 2 WARN, 2 FAIL, 1 unreadable; exactly two verdicts change, both the standing G2
+runs.
 
 ### T-TRAFFIC-VEHICLE-TYPED-VISUALS — traffic actors drawn as cars (sedan / wagon / suv / van / pickup), visual only (2026-11-16, IMPLEMENTED; launcher default ON since 2026-11-18 on the user's say, player default still OFF; committed 2026-11-18)
 `LeadVehicle.TypedVisuals` (`--traffic-vehicle-typed-visuals true`), per-actor YAML `vehicle_type`, default by actor index; collider and radar box unchanged; arm

@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-11-29 12:34 ("Lane-change sizing inputs" — the stale-perception speed hold is `reference_aware` by default (`acfeebe`), kill overlays `config/exp_ab_stale_speed_hold_always*.yaml`; the held target also capped the ACC's free-flow speed on ACC-owned frames; T-LC-STALE-HOLD-DURING-CHANGE fixed.) Previous: 2026-11-29 11:00 ("Lane-change sizing inputs" — the stale-perception speed hold sits behind `trajectory.speed_governor.stale_speed_hold_mode`, default legacy, and is named by lint `stale_speed_hold_binding`; T-LC-STALE-HOLD-DURING-CHANGE.)
+**Last updated:** 2026-11-30 00:16 ("Standstill launch admission" — a standing car launches only where IDM at the launch speed would not brake (`b4d3fc2`, kill `acc.standstill_launch_mode: legacy`); the harness plant's delay buffer no longer drops commands on the asleep pattern). Previous: 2026-11-29 12:34 ("Lane-change sizing inputs" — the stale-perception speed hold is `reference_aware` by default (`acfeebe`), kill overlays `config/exp_ab_stale_speed_hold_always*.yaml`; the held target also capped the ACC's free-flow speed on ACC-owned frames; T-LC-STALE-HOLD-DURING-CHANGE fixed.)
 
 ---
 
@@ -1258,6 +1258,26 @@ bypass it). Telemetry: `control/longitudinal_speed_loop_accel_mps2` (NaN in lega
 Contract: `invariant_lint.check_speed_hold_authority` (WARN), `tools/longitudinal_delivery.speed_hold_authority`.
 The planner stays a reference shaper: feedback lives in the controller; do not re-enable the planner's dormant
 `speed_error_gain` or lower `sync_speed_threshold` to "help" (two closing loops on one error = the proxy stack again).
+
+## Standstill launch admission — IDM is read at the speed a launch reaches (2026-11-29, T-ACC-STANDSTILL-GAP-CREEP)
+
+IDM's acceleration at v = 0 is a·(1 − (s0/gap)²): positive for any gap above s0, so a car that has stopped anywhere beyond s0 is asked to
+move. But the car cannot move at v = 0: the smallest launch the longitudinal loop delivers reaches about 0.6 m/s (first-hop peaks in Unity
+0.47–0.63 m/s), and at that speed the desired gap s0 + v·T + v²/(2√(ab)) is 3.58 m on the corridor. The model was being evaluated at a
+speed the plant does not hold, and its answer changed sign as soon as the car acted on it: a limit cycle of 2–7 hops per stop.
+`control/acc_controller.py::_standstill_launch_refused` evaluates IDM at `acc.standstill_launch_speed_mps` (0.6) against the same gap and
+the lead's estimated speed whenever the ego is at or below the controller's hold speed (`control.longitudinal.standstill_hold_speed_mps`,
+0.3 — read through `ACCParams.from_stack_config`, so the number has one key); if that is braking, `compute_target_speed` returns 0, zeroes
+its rate-limiter state and the controller's standstill hold stays on. The gate is stateless — no latch, no timer: the admission is
+re-derived every frame from the gap, so a lead that drives off admits the launch once the gap passes the threshold (behind a stopped lead
+3.58 m corridor / highway, 3.29 m hill, 2.98 m autobahn). `behavior/lane_change.py` builds its own `ACCParams.from_config` and reads IDM
+only — MOBIL's incentives are not gated. Kill-switch `acc.standstill_launch_mode: legacy` (`config/exp_ab_standstill_launch_legacy*.yaml`,
+`b4d3fc2`). Signal: a held frame is ACC_ACTIVE, speed ≤ 0.3, a detected lead, `vehicle/acc_target_speed_mps` = 0 with
+`vehicle/acc_idm_accel_mps2` > 0. Cost, on the harness only: behind a departing lead the car leaves the hold band 0.45–0.94 s later
+than the creeping controller did and is within 0.4 s of it by 1 m/s — the legacy head start was the creep. The harness plant that
+measured this was itself corrected in the same commit (T-HARNESS-LAG-BUFFER-RESIZE: a delay buffer resized on every frame of the asleep
+pattern dropped the command on each 34 ms frame): an asleep-pattern harness number from before 2026-11-30 does not compare with one
+after. Numbers and the two confirmation rounds: tasks.md, T-ACC-STANDSTILL-GAP-CREEP.
 
 ## LaneCompliance — the yardstick for lane change, built before the behaviour (2026-11-08, T-CAP-MULTILANE-HIGHWAY Phase 0)
 

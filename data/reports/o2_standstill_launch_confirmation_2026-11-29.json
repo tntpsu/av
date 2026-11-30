@@ -1,0 +1,1034 @@
+{
+  "what": "Unity confirmation of acc.standstill_launch_mode = idm_admission as the base default (the creep at a stop behind a stopped lead), two rounds: round 1 NOT passed on two criteria as written, round 2 re-registered before its runs and passed on all five cells",
+  "date": "2026-11-29 (runs 23:18-23:47 EST); committed 2026-11-30 00:14",
+  "task": "T-ACC-STANDSTILL-GAP-CREEP and T-HARNESS-LAG-BUFFER-RESIZE (docs/agent/tasks.md)",
+  "commits": {
+    "d40a7bd": "fix(lint): check a same-sign at-car pair against its own model",
+    "b4d3fc2": "fix(acc): admit a standstill launch only when IDM would not brake (with the harness plant's delay-buffer fix)"
+  },
+  "tree": "runs: HEAD a120b29 + the switch in the working tree (round 2: + the lint rule committed as d40a7bd) = the controller code committed as b4d3fc2; player built 2026-11-25 14:26, not rebuilt; scenarios launched with their own '# config:' overlay, recordings to the scratchpad",
+  "suite_on_committed_tree": "tools/nightly/run_suite.sh: 6123 passed, 16 skipped, 7 xfailed, 0 failed (121.37 s); timing pass 4 passed, 1 xpassed. The first full run, before the harness fix: 2 failed (tests/test_standstill_hold.py::TestHarnessReproducer::test_the_hold_keeps_the_car_where_it_stopped[1.0-asleep] and [1.8-asleep], roll-back 1.18 m vs 0.5 m), 6120 passed",
+  "legacy_samples": {
+    "note": "one run per cell, legacy behaviour (the tree before the switch)",
+    "C5_awake": {
+      "recording": "recording_20261129_085237.h5",
+      "first_rest": [
+        58.0,
+        2.69
+      ],
+      "hops": 7,
+      "hop_peaks_mps": [
+        0.63,
+        0.33,
+        0.24,
+        0.19,
+        0.2,
+        0.1,
+        0.23
+      ],
+      "rest_gap_min_m": 1.9,
+      "displacement_after_first_rest_m": 0.618,
+      "standing_gap_median_std_m": [
+        2.089,
+        0.119
+      ],
+      "overall": 100.0
+    },
+    "C5_asleep": {
+      "recording": "recording_20261129_085648.h5",
+      "first_rest": [
+        57.7,
+        2.86
+      ],
+      "hops": 2,
+      "hop_peaks_mps": [
+        0.5,
+        0.51
+      ],
+      "rest_gap_min_m": 1.62,
+      "displacement_after_first_rest_m": 1.022,
+      "standing_gap_median_std_m": [
+        1.808,
+        0.201
+      ],
+      "overall": 95.9,
+      "note": "Safety 85.0: one near-miss deduction (-15.0)"
+    },
+    "G2_awake": {
+      "recording": "recording_20261129_120234.h5",
+      "first_rest": [
+        22.8,
+        2.49
+      ],
+      "hops": 6,
+      "rest_gap_min_m": 1.86,
+      "displacement_after_first_rest_m": 0.416,
+      "standing_gap_median_std_m": [
+        2.088,
+        0.077
+      ],
+      "overall": 100.0
+    },
+    "G2_asleep": {
+      "recording": "recording_20261129_121315.h5",
+      "first_rest": [
+        23.0,
+        2.44
+      ],
+      "hops": 7,
+      "rest_gap_min_m": 1.89,
+      "displacement_after_first_rest_m": 0.323,
+      "standing_gap_median_std_m": [
+        2.106,
+        0.076
+      ],
+      "overall": 100.0
+    },
+    "H5_asleep": {
+      "recording": "recording_20261129_121505.h5",
+      "overall": 100.0
+    },
+    "G2_pool_nightly_2026-11-24_04:14": {
+      "first_rest": [
+        23.3,
+        2.24
+      ],
+      "hops": 6,
+      "rest_gap_min_m": 1.84
+    }
+  },
+  "round_1": {
+    "criteria_written_before_first_launch": "UNITY CONFIRMATION of acc.standstill_launch_mode = idm_admission (T-ACC-STANDSTILL-GAP-CREEP) - written 2026-11-29 23:18:31 EST BEFORE any run.\nTree: HEAD a120b29 + the switch in the WORKING TREE (default idm_admission, launch speed 0.6 m/s). Scenarios launched with their OWN '# config:'\noverlay (no exp_ overlay), recordings to the scratchpad. Player built 2026-11-25 14:26, not rebuilt. A confirmation: the mechanism was found and\nthe fix ranked on the closed-loop harness; these runs do not investigate.\n\nCells (one run per cell; display mode read from the recording by tools/cadence_pattern.py; at most 3 attempts per cell on a cadence MISMATCH only):\n  C5 i79_nb_km3_c5_brake_to_stop 90 s  x awake, asleep   - the lead brakes to a stop on the descent; legacy 2-7 hops, gap 2.69 / 2.86 -> 1.90 / 1.62 m\n  G2 hill_g2_stop_on_grade 90 s        x awake, asleep   - the lead stops on the +5 % grade; legacy 6-7 hops, gap 2.44-2.49 -> 1.86-1.89 m\n  H5 highway_h5_stop_go 90 s           x asleep          - CONTROL: launch from rest 5.5 m behind a moving lead; the admission must never refuse here\nLegacy references (same player, same day, same display mode): C5 08:52 awake / 08:56 asleep; G2 12:02 awake / 12:13 asleep; H5 12:15 asleep.\n\nCriteria:\n  K1 the arm ran: snapshot acc.standstill_launch_mode == idm_admission and standstill_launch_speed_mps == 0.6; lint 0 FAIL; lint snapshot_arm_keys and\n     scenario_config_overlay not WARN / FAIL; no EXPERIMENT= in the lint header.\n  K2 the cadence label matches the cell.\n  K3 (C5, G2) the defect is gone: after the first rest behind the stopped lead, 0 hops by the rule that counted 2-7 on the legacy samples, and the\n     speed stays below 0.05 m/s for as long as the lead is stopped.\n  K4 (C5, G2) the gap is kept: with G = the median gap over the first second at rest, every later gap behind the stopped lead >= G - 0.10 m (radar\n     filter settling) and >= 2.0 m (IDM s0).\n  K5 (C5, G2) the mechanism's own signal: frames with ACC_ACTIVE, lead detected, speed <= 0.3 m/s, ACC target 0 while the raw IDM accel is positive\n     are present (> 0; legacy samples read 0 by construction). Their share of the standing frames is reported.\n  K6 safety, from the line that prints each verdict: TTC min >= 2.0 s, 0 collisions, 0 emergency stops, and the scenario's numeric Expected: bars\n     as acc_pipeline_analysis.py prints them not worse in verdict than the same-mode legacy sample.\n  K7 no harm: overall score >= the same-mode legacy sample - 1.0.\n  K8 (H5) the control: 0 refused frames in the whole run (the same recorded signature as K5).\n\nDecision rule, stated now: idm_admission ships as the base default only if K1-K8 hold on all five cells. A miss stands - no re-roll: the base default\ngoes back to legacy before the commit (the switch, its tests and its kill overlays stay), and a new round follows a named cause.\n\nReport-only: Card 3 near-miss events, layer scores, the first-rest gap, the held share.\nNOT tested by this check: a restart behind a lead that leaves after the ego has stopped (no Unity scenario does it; harness-only, restart 1.75-2.05 s\nafter the lead moves vs 1.05-1.73 s legacy); the awake-regular cadence; H2-H11 / A1 / A2 / G1 / L2-L5 / C1-C4 on the arm (offline replay over the\nnewest pool sample of each: 0 refused frames, so the output there is the legacy output); the positive-IDM-routing arm (off in production).\n",
+    "runs": "23:18:48-23:27:48, five cells, every cell in the intended cadence on attempt 1",
+    "verdict": "NOT PASSED - stands. K4 as written missed on all four standing cells (every later gap >= first-second median - 0.10 m); K1 missed on G2 awake (lint FAIL at_car_pair_convention, corr +0.9333; G2 asleep read WARN +0.8323). The car: 0 hops, 2-3 mm of movement.",
+    "named_causes": {
+      "K4": "the tolerance sat inside the recorded radar gap's own noise (Unity range noise sigma 0.15 m, AVBridge.cs:149 / :3432; about 0.06 m sigma after the Python sensor's filter); every standing gap was >= 2.0 m",
+      "K1": "the lint rule called any correlation >= +0.9 a flipped writer; a car standing for 67 s is one sample repeated (fixed d40a7bd)"
+    },
+    "cells": {
+      "C5_awake_a1": {
+        "label": "C5_awake",
+        "mode": "awake",
+        "attempt": 1,
+        "recording": "recording_20261129_231848.h5",
+        "cadence": "awake-mixed",
+        "cadence_match": true,
+        "lint": {
+          "fail": 0,
+          "warn": 0,
+          "passed": 25,
+          "skip": 17,
+          "non_pass": [],
+          "pair": "[PASS] at_car_pair_convention: corr -0.9913: opposite conventions as declared",
+          "experiment": false
+        },
+        "arm": "idm_admission",
+        "launch_speed": 0.6,
+        "verdict": {
+          "track_id": "i79_nb_km3_c5_brake_to_stop",
+          "frames": 1895,
+          "duration_s": 89.9,
+          "arm": "idm_admission",
+          "launch_speed": 0.6,
+          "held_frames": 675,
+          "held_frames_first_5s": 0,
+          "held_frames_late": 675,
+          "collision_frames": 0,
+          "states": [
+            "ACC_ACTIVE"
+          ],
+          "first_rest": [
+            57.7,
+            2.86
+          ],
+          "first_rest_gap_settled": 2.78,
+          "hops": [],
+          "max_speed_after_first_rest_stopped_lead": 0.01,
+          "rest_gap_min": 2.63,
+          "gap_min_after_first_rest": 2.63,
+          "gap_end": 2.84,
+          "standing_frames": 674,
+          "held_share_of_standing": 1.0
+        },
+        "ttc_min_s": 3.11,
+        "near_miss": 0,
+        "collision_frames": 0,
+        "contact_frames": 0,
+        "detection_pct": 100.0,
+        "rmse_eq_m": 2.25,
+        "acc_score": 100.0,
+        "overall": 100.0,
+        "estop_lines": [],
+        "acc_gate_lines": [],
+        "emergency_stop_frames": 0,
+        "acc_request_estop_frames": 0,
+        "criteria": {
+          "K1": true,
+          "K2": true,
+          "K3": true,
+          "K5": true,
+          "K6": true,
+          "K7": true,
+          "K4_as_written": false,
+          "K4_gap_min_vs_bar_m": [
+            2.63,
+            2.68
+          ]
+        }
+      },
+      "G2_awake_a1": {
+        "label": "G2_awake",
+        "mode": "awake",
+        "attempt": 1,
+        "recording": "recording_20261129_232039.h5",
+        "cadence": "awake-mixed",
+        "cadence_match": true,
+        "lint": {
+          "fail": 1,
+          "warn": 0,
+          "passed": 24,
+          "skip": 17,
+          "non_pass": [
+            "[FAIL] at_car_pair_convention: corr +0.9333: SAME sign — a writer changed convention; any consumer converting between them now flips the error"
+          ],
+          "pair": "[FAIL] at_car_pair_convention: corr +0.9333: SAME sign — a writer changed convention; any consumer converting between them now flips the error",
+          "experiment": false
+        },
+        "arm": "idm_admission",
+        "launch_speed": 0.6,
+        "verdict": {
+          "track_id": "hill_g2_stop_on_grade",
+          "frames": 1927,
+          "duration_s": 90.0,
+          "arm": "idm_admission",
+          "launch_speed": 0.6,
+          "held_frames": 1437,
+          "held_frames_first_5s": 0,
+          "held_frames_late": 1437,
+          "collision_frames": 0,
+          "states": [
+            "ACC_ACTIVE"
+          ],
+          "first_rest": [
+            22.6,
+            2.45
+          ],
+          "first_rest_gap_settled": 2.45,
+          "hops": [],
+          "max_speed_after_first_rest_stopped_lead": 0.022,
+          "rest_gap_min": 2.27,
+          "gap_min_after_first_rest": 2.27,
+          "gap_end": 2.48,
+          "standing_frames": 1436,
+          "held_share_of_standing": 1.0
+        },
+        "ttc_min_s": 2.46,
+        "near_miss": 0,
+        "collision_frames": 0,
+        "contact_frames": 0,
+        "detection_pct": 100.0,
+        "rmse_eq_m": 3.06,
+        "acc_score": 100.0,
+        "overall": 100.0,
+        "estop_lines": [],
+        "acc_gate_lines": [],
+        "emergency_stop_frames": 0,
+        "acc_request_estop_frames": 0,
+        "criteria": {
+          "K1": false,
+          "K2": true,
+          "K3": true,
+          "K5": true,
+          "K6": true,
+          "K7": true,
+          "K4_as_written": false,
+          "K4_gap_min_vs_bar_m": [
+            2.27,
+            2.35
+          ]
+        }
+      },
+      "C5_asleep_a1": {
+        "label": "C5_asleep",
+        "mode": "asleep",
+        "attempt": 1,
+        "recording": "recording_20261129_232227.h5",
+        "cadence": "asleep",
+        "cadence_match": true,
+        "lint": {
+          "fail": 0,
+          "warn": 0,
+          "passed": 25,
+          "skip": 17,
+          "non_pass": [],
+          "pair": "[PASS] at_car_pair_convention: corr -0.9934: opposite conventions as declared",
+          "experiment": false
+        },
+        "arm": "idm_admission",
+        "launch_speed": 0.6,
+        "verdict": {
+          "track_id": "i79_nb_km3_c5_brake_to_stop",
+          "frames": 1898,
+          "duration_s": 89.9,
+          "arm": "idm_admission",
+          "launch_speed": 0.6,
+          "held_frames": 681,
+          "held_frames_first_5s": 0,
+          "held_frames_late": 681,
+          "collision_frames": 0,
+          "states": [
+            "ACC_ACTIVE"
+          ],
+          "first_rest": [
+            57.4,
+            2.96
+          ],
+          "first_rest_gap_settled": 2.91,
+          "hops": [],
+          "max_speed_after_first_rest_stopped_lead": 0.011,
+          "rest_gap_min": 2.76,
+          "gap_min_after_first_rest": 2.76,
+          "gap_end": 2.91,
+          "standing_frames": 680,
+          "held_share_of_standing": 1.0
+        },
+        "ttc_min_s": 3.15,
+        "near_miss": 0,
+        "collision_frames": 0,
+        "contact_frames": 0,
+        "detection_pct": 100.0,
+        "rmse_eq_m": 2.35,
+        "acc_score": 100.0,
+        "overall": 100.0,
+        "estop_lines": [],
+        "acc_gate_lines": [],
+        "emergency_stop_frames": 0,
+        "acc_request_estop_frames": 0,
+        "criteria": {
+          "K1": true,
+          "K2": true,
+          "K3": true,
+          "K5": true,
+          "K6": true,
+          "K7": true,
+          "K4_as_written": false,
+          "K4_gap_min_vs_bar_m": [
+            2.76,
+            2.81
+          ]
+        }
+      },
+      "G2_asleep_a1": {
+        "label": "G2_asleep",
+        "mode": "asleep",
+        "attempt": 1,
+        "recording": "recording_20261129_232415.h5",
+        "cadence": "asleep",
+        "cadence_match": true,
+        "lint": {
+          "fail": 0,
+          "warn": 1,
+          "passed": 24,
+          "skip": 17,
+          "non_pass": [
+            "[WARN] at_car_pair_convention: corr +0.8323: weakly related — the fields no longer measure one quantity (lane selection or frame changed?)"
+          ],
+          "pair": "[WARN] at_car_pair_convention: corr +0.8323: weakly related — the fields no longer measure one quantity (lane selection or frame changed?)",
+          "experiment": false
+        },
+        "arm": "idm_admission",
+        "launch_speed": 0.6,
+        "verdict": {
+          "track_id": "hill_g2_stop_on_grade",
+          "frames": 1884,
+          "duration_s": 90.0,
+          "arm": "idm_admission",
+          "launch_speed": 0.6,
+          "held_frames": 1408,
+          "held_frames_first_5s": 0,
+          "held_frames_late": 1408,
+          "collision_frames": 0,
+          "states": [
+            "ACC_ACTIVE"
+          ],
+          "first_rest": [
+            22.8,
+            2.49
+          ],
+          "first_rest_gap_settled": 2.45,
+          "hops": [],
+          "max_speed_after_first_rest_stopped_lead": 0.023,
+          "rest_gap_min": 2.21,
+          "gap_min_after_first_rest": 2.21,
+          "gap_end": 2.33,
+          "standing_frames": 1408,
+          "held_share_of_standing": 1.0
+        },
+        "ttc_min_s": 2.46,
+        "near_miss": 0,
+        "collision_frames": 0,
+        "contact_frames": 0,
+        "detection_pct": 100.0,
+        "rmse_eq_m": 3.0,
+        "acc_score": 100.0,
+        "overall": 99.9,
+        "estop_lines": [],
+        "acc_gate_lines": [],
+        "emergency_stop_frames": 0,
+        "acc_request_estop_frames": 0,
+        "criteria": {
+          "K1": false,
+          "K2": true,
+          "K3": true,
+          "K5": true,
+          "K6": true,
+          "K7": true,
+          "K4_as_written": false,
+          "K4_gap_min_vs_bar_m": [
+            2.21,
+            2.35
+          ]
+        }
+      },
+      "H5_asleep_a1": {
+        "label": "H5_asleep",
+        "mode": "asleep",
+        "attempt": 1,
+        "recording": "recording_20261129_232604.h5",
+        "cadence": "asleep",
+        "cadence_match": true,
+        "lint": {
+          "fail": 0,
+          "warn": 0,
+          "passed": 26,
+          "skip": 16,
+          "non_pass": [],
+          "pair": "[PASS] at_car_pair_convention: corr -0.9334: opposite conventions as declared",
+          "experiment": false
+        },
+        "arm": "idm_admission",
+        "launch_speed": 0.6,
+        "verdict": {
+          "track_id": "highway_h5_stop_go",
+          "frames": 1945,
+          "duration_s": 90.0,
+          "arm": "idm_admission",
+          "launch_speed": 0.6,
+          "held_frames": 0,
+          "held_frames_first_5s": 0,
+          "held_frames_late": 0,
+          "collision_frames": 0,
+          "states": [
+            "ACC_ACTIVE"
+          ],
+          "first_rest": null
+        },
+        "ttc_min_s": 3.25,
+        "near_miss": 0,
+        "collision_frames": 0,
+        "contact_frames": 0,
+        "detection_pct": 100.0,
+        "rmse_eq_m": 3.95,
+        "acc_score": 100.0,
+        "overall": 100.0,
+        "estop_lines": [],
+        "acc_gate_lines": [],
+        "emergency_stop_frames": 0,
+        "acc_request_estop_frames": 0,
+        "criteria": {
+          "K1": true,
+          "K2": true,
+          "K8": true,
+          "K6": true,
+          "K7": true
+        }
+      }
+    }
+  },
+  "round_2": {
+    "criteria_written_before_first_launch": "ROUND 2 - standstill launch admission (T-ACC-STANDSTILL-GAP-CREEP) - written 2026-11-29 23:35:29 EST BEFORE any round-2 run\n\nROUND 1 (criteria written 23:18:31, runs 23:18-23:27, all five cadence labels MATCH) - NOT PASSED. It stands.\n  K4 missed on all four stopping cells: gap minimum behind the stopped lead vs G - 0.10 m:\n     C5 awake 2.63 vs 2.68 | G2 awake 2.27 vs 2.35 | C5 asleep 2.76 vs 2.81 | G2 asleep 2.21 vs 2.35\n  K1 missed on G2 awake: lint 1 FAIL (at_car_pair_convention, corr +0.93). G2 asleep read the same check WARN (+0.83).\n  Everything else held: 0 hops; max speed after the first rest 0.010-0.023 m/s; held frames 675 / 1437 / 681 / 1408 = 100 % of standing\n  frames; TTC min 3.11 / 2.46 / 3.15 / 2.46 s; 0 collisions; overall 100.0 / 100.0 / 100.0 / 99.9; H5 0 refused frames, overall 100.0.\n\nNAMED CAUSES - both are the ruler, neither is the car:\n  K4: the 0.10 m tolerance was called \"radar filter settling\". The radar's range noise is sigma 0.15 m in Unity (AVBridge.cs\n      radarDistanceNoiseSigma), about 0.06 m sigma after the Python filter: on a pair that does not move the recorded gap spans +/- 0.15 m.\n      The car's own movement after its first rest was 2.2 / 3.0 / 2.1 / 3.0 mm (vehicle/position; the odometer agrees).\n  K1: the lint check reads a correlation on a 0.07 mm cross-track. A parked car is one sample repeated 1,400 times; with the moving\n      frames at (0, 0) any standing offset gives |corr| near 1 with an arbitrary sign. The same-sign model it asserted leaves a residual\n      2-4x the signal. The legacy G2 runs carry the same sub-mm offsets (they read SKIP at corr -0.17 / -0.77 because the creeping car\n      visits several of them).\n\nRULER CHANGES (made before this file, judged on data independent of round 2):\n  K4' measures the car, not the radar: displacement from the first-rest position (vehicle/position), odometer span beside it.\n      Calibration: legacy C5 0.618 m awake / 1.022 m asleep, legacy G2 0.416 / 0.323 m; round-1 arm 0.0021-0.0030 m. Bound 0.05 m:\n      6x under the smallest legacy creep, 17x over the largest arm reading.\n  Lint at_car_pair_convention confirms a positive correlation against the same-sign model (cross-track >= 2x the same-sign residual)\n      before calling it a flip. Replay of the real check over 545 recordings (pool 524 + today's 21): 2 verdicts change, both the\n      round-1 G2 arm runs (FAIL -> SKIP, WARN -> SKIP); 464 PASS / 2 FAIL / 2 WARN in the pool unchanged. Synthetic: a flipped writer\n      still FAILs at 0.07 mm and at 2.5 mm. tests/test_philviz_invariant_lint.py + mcap + parity: 198 passed.\n\nCELLS (one run each, 90 s, the scenario's own # config: overlay, base default acc.standstill_launch_mode: idm_admission, launch 0.6):\n  C5 awake, C5 asleep, G2 awake, G2 asleep, H5 asleep (control). Driver: tools/creep_confirm2.sh; probe: tools/creep_verdict2.py.\n\nCRITERIA\n  K1  the arm ran: snapshot acc.standstill_launch_mode = idm_admission and launch speed 0.6; lint 0 FAIL and 0 WARN; no EXPERIMENT=.\n  K2  the cadence label of tools/cadence_pattern.py matches the cell's display mode (up to 3 attempts on a mismatch).\n  K3  (C5, G2) 0 hops, and speed < 0.05 m/s on every frame after the first rest while the lead is stopped.\n  K4' (C5, G2) displacement from the first-rest position <= 0.05 m for as long as the lead is stopped, and every standing gap >= 2.0 m\n      (IDM s0). The gap's median and sigma are reported, not gated.\n  K5  (C5, G2) held frames > 0 (the gate acted); held share of standing frames reported.\n  K6  safety, from the lines that print each verdict: TTC min >= 2.0 s, 0 collision frames, 0 emergency stops; no numeric Expected:\n      bar worse in verdict than the same-mode legacy sample.\n  K7  overall score >= the same-mode legacy sample - 1.0 (legacy: C5 awake 100.0, C5 asleep 95.9, G2 100.0 / 100.0, H5 asleep 100.0).\n  K8  (H5) 0 refused frames.\n\nDECISION RULE: idm_admission ships as the base default only if K1-K8 hold on all five cells. A miss stands - no re-roll: the base\n  default goes back to legacy before the commit (the switch, its tests and its kill overlays stay) and a new round follows a named cause.\n\nREPORT-ONLY: Card 3 near-miss events (it reads the radar gap), layer scores, the first-rest gap, the standing gap's median / sigma.\n\nNOT TESTED by this round: a restart behind a lead that LEAVES (no Unity scenario brings the car into the hold band after launch and\n  then releases it - harness only: out of the hold band 1.75-2.05 s after the lead moves vs 1.05-1.73 s legacy, past 1 m/s within\n  -0.20..+0.73 s of legacy); the awake-regular cadence; H2-H11 / A1 / A2 / G1 / L2-L5 / C1-C4 on the arm (offline replay of the newest\n  pool recording per scenario: 0 refused frames); the positive-IDM-routing arm; dense traffic; an unattended night.\n",
+    "runs": "23:38:05-23:47:02, five cells, every cell in the intended cadence on attempt 1",
+    "verdict": "PASSED on all five cells (K1 K2 K3 K4' K5 K6 K7 on the four standing cells; K1 K2 K8 K6 K7 on H5)",
+    "cells": {
+      "C5_awake_a1": {
+        "label": "C5_awake",
+        "mode": "awake",
+        "attempt": 1,
+        "recording": "recording_20261129_233805.h5",
+        "cadence": "awake-mixed",
+        "cadence_match": true,
+        "lint": {
+          "fail": 0,
+          "warn": 0,
+          "passed": 25,
+          "skip": 17,
+          "non_pass": [],
+          "pair": "[PASS] at_car_pair_convention: corr -0.9922: opposite conventions as declared",
+          "experiment": false
+        },
+        "arm": "idm_admission",
+        "launch_speed": 0.6,
+        "verdict": {
+          "track_id": "i79_nb_km3_c5_brake_to_stop",
+          "frames": 1908,
+          "duration_s": 90.0,
+          "arm": "idm_admission",
+          "launch_speed": 0.6,
+          "held_frames": 674,
+          "held_frames_first_5s": 0,
+          "held_frames_late": 674,
+          "collision_frames": 0,
+          "states": [
+            "ACC_ACTIVE"
+          ],
+          "first_rest": [
+            58.2,
+            2.75
+          ],
+          "first_rest_gap_settled": 2.67,
+          "hops": [],
+          "max_speed_after_first_rest_stopped_lead": 0.011,
+          "rest_gap_min": 2.49,
+          "gap_min_after_first_rest": 2.49,
+          "gap_end": 2.74,
+          "standing_frames": 673,
+          "held_share_of_standing": 1.0,
+          "displacement_max_m": 0.0022,
+          "odometer_span_m": 0.0022,
+          "stopped_lead_s": 31.8,
+          "standing_gap_median": 2.694,
+          "standing_gap_std": 0.064
+        },
+        "ttc_min_s": 3.15,
+        "near_miss": 0,
+        "collision_frames": 0,
+        "contact_frames": 0,
+        "detection_pct": 100.0,
+        "rmse_eq_m": 2.1,
+        "acc_score": 100.0,
+        "overall": 100.0,
+        "estop_lines": [],
+        "acc_gate_lines": [],
+        "emergency_stop_frames": 0,
+        "acc_request_estop_frames": 0,
+        "criteria": {
+          "K1": true,
+          "K2": true,
+          "K3": true,
+          "K4p": true,
+          "K5": true,
+          "K6": true,
+          "K7": true
+        }
+      },
+      "G2_awake_a1": {
+        "label": "G2_awake",
+        "mode": "awake",
+        "attempt": 1,
+        "recording": "recording_20261129_233957.h5",
+        "cadence": "awake-mixed",
+        "cadence_match": true,
+        "lint": {
+          "fail": 0,
+          "warn": 0,
+          "passed": 24,
+          "skip": 18,
+          "non_pass": [],
+          "pair": "[SKIP] at_car_pair_convention: corr -0.5681: NOT MEASURABLE — the pair agrees in value to 0.2 mm (p95 |a + b|) and the cross-track is only 0.1 mm std, too small for the correlation to resolve",
+          "experiment": false
+        },
+        "arm": "idm_admission",
+        "launch_speed": 0.6,
+        "verdict": {
+          "track_id": "hill_g2_stop_on_grade",
+          "frames": 1926,
+          "duration_s": 90.0,
+          "arm": "idm_admission",
+          "launch_speed": 0.6,
+          "held_frames": 1436,
+          "held_frames_first_5s": 0,
+          "held_frames_late": 1436,
+          "collision_frames": 0,
+          "states": [
+            "ACC_ACTIVE"
+          ],
+          "first_rest": [
+            22.9,
+            2.41
+          ],
+          "first_rest_gap_settled": 2.41,
+          "hops": [],
+          "max_speed_after_first_rest_stopped_lead": 0.04,
+          "rest_gap_min": 2.18,
+          "gap_min_after_first_rest": 2.18,
+          "gap_end": 2.38,
+          "standing_frames": 1436,
+          "held_share_of_standing": 1.0,
+          "displacement_max_m": 0.0038,
+          "odometer_span_m": 0.0038,
+          "stopped_lead_s": 67.0,
+          "standing_gap_median": 2.411,
+          "standing_gap_std": 0.062
+        },
+        "ttc_min_s": 2.48,
+        "near_miss": 0,
+        "collision_frames": 0,
+        "contact_frames": 0,
+        "detection_pct": 100.0,
+        "rmse_eq_m": 2.97,
+        "acc_score": 100.0,
+        "overall": 100.0,
+        "estop_lines": [],
+        "acc_gate_lines": [],
+        "emergency_stop_frames": 0,
+        "acc_request_estop_frames": 0,
+        "criteria": {
+          "K1": true,
+          "K2": true,
+          "K3": true,
+          "K4p": true,
+          "K5": true,
+          "K6": true,
+          "K7": true
+        }
+      },
+      "C5_asleep_a1": {
+        "label": "C5_asleep",
+        "mode": "asleep",
+        "attempt": 1,
+        "recording": "recording_20261129_234145.h5",
+        "cadence": "asleep",
+        "cadence_match": true,
+        "lint": {
+          "fail": 0,
+          "warn": 0,
+          "passed": 25,
+          "skip": 17,
+          "non_pass": [],
+          "pair": "[PASS] at_car_pair_convention: corr -0.9931: opposite conventions as declared",
+          "experiment": false
+        },
+        "arm": "idm_admission",
+        "launch_speed": 0.6,
+        "verdict": {
+          "track_id": "i79_nb_km3_c5_brake_to_stop",
+          "frames": 1895,
+          "duration_s": 89.9,
+          "arm": "idm_admission",
+          "launch_speed": 0.6,
+          "held_frames": 679,
+          "held_frames_first_5s": 0,
+          "held_frames_late": 679,
+          "collision_frames": 0,
+          "states": [
+            "ACC_ACTIVE"
+          ],
+          "first_rest": [
+            57.3,
+            3.01
+          ],
+          "first_rest_gap_settled": 2.95,
+          "hops": [],
+          "max_speed_after_first_rest_stopped_lead": 0.011,
+          "rest_gap_min": 2.74,
+          "gap_min_after_first_rest": 2.74,
+          "gap_end": 3.0,
+          "standing_frames": 677,
+          "held_share_of_standing": 1.0,
+          "displacement_max_m": 0.0021,
+          "odometer_span_m": 0.0021,
+          "stopped_lead_s": 32.6,
+          "standing_gap_median": 2.948,
+          "standing_gap_std": 0.061
+        },
+        "ttc_min_s": 3.11,
+        "near_miss": 0,
+        "collision_frames": 0,
+        "contact_frames": 0,
+        "detection_pct": 100.0,
+        "rmse_eq_m": 2.19,
+        "acc_score": 100.0,
+        "overall": 100.0,
+        "estop_lines": [],
+        "acc_gate_lines": [],
+        "emergency_stop_frames": 0,
+        "acc_request_estop_frames": 0,
+        "criteria": {
+          "K1": true,
+          "K2": true,
+          "K3": true,
+          "K4p": true,
+          "K5": true,
+          "K6": true,
+          "K7": true
+        }
+      },
+      "G2_asleep_a1": {
+        "label": "G2_asleep",
+        "mode": "asleep",
+        "attempt": 1,
+        "recording": "recording_20261129_234335.h5",
+        "cadence": "asleep",
+        "cadence_match": true,
+        "lint": {
+          "fail": 0,
+          "warn": 0,
+          "passed": 24,
+          "skip": 18,
+          "non_pass": [],
+          "pair": "[SKIP] at_car_pair_convention: corr -0.2081: NOT MEASURABLE — the pair agrees in value to 0.1 mm (p95 |a + b|) and the cross-track is only 0.0 mm std, too small for the correlation to resolve",
+          "experiment": false
+        },
+        "arm": "idm_admission",
+        "launch_speed": 0.6,
+        "verdict": {
+          "track_id": "hill_g2_stop_on_grade",
+          "frames": 1896,
+          "duration_s": 90.0,
+          "arm": "idm_admission",
+          "launch_speed": 0.6,
+          "held_frames": 1414,
+          "held_frames_first_5s": 0,
+          "held_frames_late": 1414,
+          "collision_frames": 0,
+          "states": [
+            "ACC_ACTIVE"
+          ],
+          "first_rest": [
+            22.7,
+            2.4
+          ],
+          "first_rest_gap_settled": 2.5,
+          "hops": [],
+          "max_speed_after_first_rest_stopped_lead": 0.022,
+          "rest_gap_min": 2.22,
+          "gap_min_after_first_rest": 2.22,
+          "gap_end": 2.49,
+          "standing_frames": 1414,
+          "held_share_of_standing": 1.0,
+          "displacement_max_m": 0.003,
+          "odometer_span_m": 0.003,
+          "stopped_lead_s": 67.3,
+          "standing_gap_median": 2.448,
+          "standing_gap_std": 0.061
+        },
+        "ttc_min_s": 2.45,
+        "near_miss": 0,
+        "collision_frames": 0,
+        "contact_frames": 0,
+        "detection_pct": 100.0,
+        "rmse_eq_m": 3.02,
+        "acc_score": 100.0,
+        "overall": 99.9,
+        "estop_lines": [],
+        "acc_gate_lines": [],
+        "emergency_stop_frames": 0,
+        "acc_request_estop_frames": 0,
+        "criteria": {
+          "K1": true,
+          "K2": true,
+          "K3": true,
+          "K4p": true,
+          "K5": true,
+          "K6": true,
+          "K7": true
+        }
+      },
+      "H5_asleep_a1": {
+        "label": "H5_asleep",
+        "mode": "asleep",
+        "attempt": 1,
+        "recording": "recording_20261129_234524.h5",
+        "cadence": "asleep",
+        "cadence_match": true,
+        "lint": {
+          "fail": 0,
+          "warn": 0,
+          "passed": 26,
+          "skip": 16,
+          "non_pass": [],
+          "pair": "[PASS] at_car_pair_convention: corr -0.9409: opposite conventions as declared",
+          "experiment": false
+        },
+        "arm": "idm_admission",
+        "launch_speed": 0.6,
+        "verdict": {
+          "track_id": "highway_h5_stop_go",
+          "frames": 1928,
+          "duration_s": 90.0,
+          "arm": "idm_admission",
+          "launch_speed": 0.6,
+          "held_frames": 0,
+          "held_frames_first_5s": 0,
+          "held_frames_late": 0,
+          "collision_frames": 0,
+          "states": [
+            "ACC_ACTIVE"
+          ],
+          "first_rest": null
+        },
+        "ttc_min_s": 3.19,
+        "near_miss": 0,
+        "collision_frames": 0,
+        "contact_frames": 0,
+        "detection_pct": 100.0,
+        "rmse_eq_m": 4.05,
+        "acc_score": 100.0,
+        "overall": 100.0,
+        "estop_lines": [],
+        "acc_gate_lines": [],
+        "emergency_stop_frames": 0,
+        "acc_request_estop_frames": 0,
+        "criteria": {
+          "K1": true,
+          "K2": true,
+          "K8": true,
+          "K6": true,
+          "K7": true
+        }
+      }
+    }
+  },
+  "lint_rule_check_at_HEAD": "tools/analyze/lint_recording_invariants.py on round 1's two G2 runs at b4d3fc2: both 0 FAIL, 0 WARN; at_car_pair_convention SKIP 'neither convention explains the pair' (corr +0.9333 and +0.8323). Round 2's G2 runs read SKIP through the older weak-negative branch (corr -0.5681, -0.2081): the new branch was not exercised by a fresh run",
+  "exposure_offline_replay": "the gate replayed over the newest recording of 21 scenarios: held frames only on C5 and G2; 0 on every other scenario",
+  "launch_threshold_behind_a_stopped_lead_m": {
+    "corridor_highway (T 2.5, a 2.0, b 2.5)": 3.58,
+    "hill (T 2.0, a 1.5, b 2.5)": 3.29,
+    "autobahn / dataclass defaults (T 1.5)": 2.98,
+    "largest_measured_legacy_first_rest_gap": 2.86,
+    "H5_launch_from_rest_gap (admitted)": 5.45
+  },
+  "harness": {
+    "note": "tests/acc_closedloop_harness.py on the FIXED delay buffer (b4d3fc2); asleep-pattern numbers from before that commit carry dropped frames",
+    "relaunches": {
+      "C5_awake": {
+        "legacy": 6,
+        "idm_admission": 0,
+        "held_frames": 647,
+        "min_gap_m": [
+          1.99,
+          2.57
+        ],
+        "ttc_min_s": [
+          3.14,
+          3.14
+        ]
+      },
+      "C5_asleep": {
+        "legacy": 8,
+        "idm_admission": 0,
+        "held_frames": 624,
+        "min_gap_m": [
+          2.01,
+          2.55
+        ],
+        "ttc_min_s": [
+          3.03,
+          3.03
+        ],
+        "legacy_on_the_old_buffer": 11
+      },
+      "G2": {
+        "legacy_clamp_plant": 9,
+        "legacy_unity_hold_plant": 13,
+        "idm_admission": 0,
+        "ttc_min_s": 2.6
+      }
+    },
+    "restart_behind_a_departing_lead": {
+      "scenario": "run_corridor_stop_then_go, lead leaves at 45 s at 1.5 m/s^2; columns: s after the lead moves to pass 0.3 m/s, to pass 1.0 m/s, TTC min s, min gap m",
+      "awake_grade_-0.029": {
+        "legacy": [
+          1.3,
+          2.7,
+          3.09,
+          2.13
+        ],
+        "idm_admission": [
+          1.95,
+          2.65,
+          3.09,
+          2.59
+        ]
+      },
+      "awake_grade_0": {
+        "legacy": [
+          1.3,
+          2.65,
+          3.11,
+          2.13
+        ],
+        "idm_admission": [
+          1.75,
+          2.6,
+          3.11,
+          2.58
+        ]
+      },
+      "awake_grade_+0.035": {
+        "legacy": [
+          1.05,
+          2.65,
+          3.07,
+          2.12
+        ],
+        "idm_admission": [
+          1.85,
+          2.45,
+          3.07,
+          2.5
+        ]
+      },
+      "asleep_grade_-0.029": {
+        "legacy": [
+          1.01,
+          2.6,
+          3.01,
+          2.14
+        ],
+        "idm_admission": [
+          1.94,
+          2.77,
+          3.01,
+          2.58
+        ]
+      },
+      "asleep_grade_0": {
+        "legacy": [
+          0.83,
+          2.29,
+          3.02,
+          2.17
+        ],
+        "idm_admission": [
+          1.77,
+          2.67,
+          3.02,
+          2.57
+        ]
+      },
+      "asleep_grade_+0.035": {
+        "legacy": [
+          1.32,
+          2.5,
+          2.95,
+          2.18
+        ],
+        "idm_admission": [
+          1.84,
+          2.67,
+          2.95,
+          2.55
+        ]
+      },
+      "not_in_unity": "no Unity scenario brings the ego back into the hold band after launch (H5 and C2 never do)"
+    },
+    "delay_buffer_defect": {
+      "task": "T-HARNESS-LAG-BUFFER-RESIZE",
+      "mechanism": "PointMassPlant._delayed sized its buffer from max(1, round(0.09 / dt)) frames: 3 at 34 ms, 1 at 70 ms; every growth was zero-padded, so each 34 ms frame of the asleep pattern delivered (throttle 0, brake 0) - 20 of 40 frames of a constant command",
+      "hold_on_rollback_m (G2 from rest 95 s, gain 1.0, 6 seeds)": {
+        "zero_pad": {
+          "legacy_awake": 0.004,
+          "legacy_asleep": [
+            0.261,
+            0.285
+          ],
+          "idm_admission_awake": 0.004,
+          "idm_admission_asleep": [
+            1.054,
+            1.182
+          ],
+          "asleep_ttc_min_s": 2.35
+        },
+        "fixed": {
+          "every_asleep_cell": 0.001,
+          "awake": 0.004,
+          "asleep_ttc_min_s": 2.51,
+          "awake_ttc_min_s": 2.62
+        },
+        "unity": "2-4 mm over 67 s"
+      },
+      "hold_off_rollback (the 11-20 reproducer; 24 seeds; columns: max m, median m, seeds > 5 m, seeds > 0.5 m, first-six max m)": {
+        "zero_pad": {
+          "legacy_awake": [
+            0.31,
+            0.23,
+            0,
+            0,
+            0.27
+          ],
+          "legacy_asleep": [
+            12.61,
+            10.57,
+            18,
+            24,
+            11.08
+          ],
+          "idm_admission_awake": [
+            5.78,
+            0.28,
+            1,
+            3,
+            5.78
+          ],
+          "idm_admission_asleep": [
+            12.17,
+            11.09,
+            20,
+            24,
+            11.9
+          ]
+        },
+        "fixed": {
+          "legacy_awake": [
+            0.31,
+            0.23,
+            0,
+            0,
+            0.27
+          ],
+          "legacy_asleep": [
+            9.4,
+            0.39,
+            1,
+            5,
+            0.69
+          ],
+          "idm_admission_awake": [
+            5.78,
+            0.28,
+            1,
+            3,
+            5.78
+          ],
+          "idm_admission_asleep": [
+            10.08,
+            0.52,
+            6,
+            15,
+            8.36
+          ]
+        },
+        "unity_at_the_time": "3 runs in 50 (tests/test_standstill_hold.py module docstring)"
+      },
+      "why_one_commit": "the plant fix alone at d40a7bd fails test_without_the_hold_the_physical_gain_rolls_back_asleep (0.69 m on its six seeds, bar > 5.0); the launch admission alone fails test_the_hold_keeps_the_car_where_it_stopped[*-asleep] (1.18 m, bar 0.5)"
+    }
+  },
+  "kill_overlays": [
+    "config/exp_ab_standstill_launch_legacy.yaml",
+    "config/exp_ab_standstill_launch_legacy_acc_corridor.yaml",
+    "config/exp_ab_standstill_launch_legacy_acc_highway.yaml",
+    "config/exp_ab_standstill_launch_legacy_acc_hill_highway.yaml"
+  ],
+  "not_tested": [
+    "a restart behind a lead that drives off - harness only",
+    "the awake-regular cadence (both awake runs were awake-mixed)",
+    "dense traffic; the positive-IDM-routing arm",
+    "A1 / A2 (launch threshold 2.98 m never exercised)",
+    "H2-H11, A1 / A2, G1, L2-L5, C1-C4 on the new default in Unity - offline replay only (0 held frames)",
+    "the lint's new positive-correlation SKIP on a fresh run (replay on round 1's two G2 runs and synthetic tests only)",
+    "the asleep anchors in architecture.md Appendix A.3 and older asleep harness numbers were not re-derived on the fixed buffer",
+    "whether the 11-20 standstill-hold diagnosis leaned on the harness's rate or on Unity's - its Unity evidence was not re-read",
+    "an unattended night - the first is 2026-11-30 04:00"
+  ]
+}
