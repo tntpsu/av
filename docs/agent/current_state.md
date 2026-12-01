@@ -1,6 +1,44 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-11-30 16:00 (H8 re-measured — the 00:28 recommendation (a late engage) is WITHDRAWN: it cannot be delivered and the coverage it cited does not exist on that road; revised recommendation = score the convergence time as its excess over the kinematic minimum, replayed over the pool (three samples change, 21 do not); a scored quantity, not started, the user's decision. T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED filed). Previous: 2026-11-30 15:45 (the O2 gate ran — NOT MET, 11 of 12 cells; C1 awake missed one WARN bar (car lateral accel p95 on the return 1.045 against 0.982) and the miss stands; T-LC-OVERHEAD-RULER-POSE-CLOCK diagnosed, not fixed: ≈ 0.21 m/s² of that reading is a physics-clock pose differentiated against the render-clock stamp; round 2 is the user's go).
+**Last updated:** 2026-12-01 18:50 (the lane-change accel ruler is corrected — pose on the physics clock, `POSE_RATE_TIME_BASE = "physics_step"`, lint `pose_clock_physics_step`; offline replays only, no drive; the round-1 O2 reading stands; the lane-change reserve reads 0.03–0.26 on the corrected ruler against 0.50, not changed — the user's decision; round 2 of the gate is next). Previous: 2026-11-30 16:00 (H8 re-measured — the 00:28 recommendation (a late engage) is WITHDRAWN: it cannot be delivered and the coverage it cited does not exist on that road; revised recommendation = score the convergence time as its excess over the kinematic minimum, replayed over the pool (three samples change, 21 do not); a scored quantity, not started, the user's decision. T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED filed).
+
+## 2026-12-01 18:50 — the lane-change accel ruler is corrected (pose on the physics clock), behind a switch; round 2 of the O2 gate can be preregistered
+
+The user's "Go" (12-01) to round 2 of the O2 gate, starting with the measurement. T-LC-OVERHEAD-RULER-POSE-CLOCK is FIXED in this commit;
+no behaviour change — scorer, lint, PhilViz, tests, docs. No drive yet.
+
+**Measurement (what changed):** `scoring_registry.POSE_RATE_TIME_BASE = "physics_step"` (kill `"render_stamp"`). A lane-change rate of
+the car's pose is formed on the 20 ms physics step the pose was computed on (`tools/pose_clock.py`); the commanded path stays on the
+frame's stamp. Readers: LaneCompliance's lateral accel during a change, `tracking_overhead` (car p95, ρ measured), the lane-change gate,
+PhilViz. New lint `pose_clock_physics_step` (44 checks). Comparison boundary 2026-12-01 for `car p95`, LaneCompliance's change accel and
+ρ measured.
+
+**Evidence (offline replays through the production functions; `data/reports/pose_clock_ruler_2026-12-01.json`):**
+- Oracle, 205 pool changes — a car exactly on its path, minus the path's own p95: legacy median +0.068, max +0.229; corrected within
+  −0.009 … +0.007 on every one.
+- Lint over 548 recordings: 545 PASS on the physics grid, 2 SKIP, 1 unreadable, 0 WARN.
+- The ruler over 88 recordings with a change: car p95 falls by a median 0.073; LaneCompliance's score moves on one experiment recording
+  and no production one; goldens and scoring baselines zero delta.
+- The four round-1 lane-change runs re-read by the production gate: all PASS; the missed C1 awake return 1.045 → 0.833 against 0.982.
+  **The round-1 reading (NOT MET, 11 of 12) stands** — a re-read is not a verdict run.
+
+**The reserve on the corrected ruler (reported, NOT changed):** production arm, ρ planner 0.50 — asleep 33 runs / 84 changes max 0.157,
+awake-mixed 17 / 38 max 0.259; on-arc changes ≤ 0.076. The 11-18 identification (0.50) was mostly the clock. By its rule the number would
+be 0.30, a ≈ 7 % shorter change. Filed T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER — the user's decision; my recommendation is to leave it.
+
+**Mechanism (the car) — NOT diagnosed:** the C1 awake return still reads highest on the corrected ruler (0.833 against 0.738 / 0.758 /
+0.747). Candidate filed, not tested: T-LC-REFERENCE-ERROR-POSE-BEAT (the controller's reference error mixes the same two clocks).
+Round 2 drives the awake lane-change cells three times each to measure the spread.
+
+**Not tested:** a lane change later than ≈ 80 s into a run on a real recording (synthetic only); the abort margin against the clock;
+other pose-derived rates; the lint's WARN branch on a real recording; the awake-regular cadence; any new drive.
+
+**Also in this commit:** CLAUDE.md is at its 45 KB budget — to fit the new switch row and boundary row I removed the stale "Last
+hand-written commit: 2026-05-06" line and two sentences of the file's own history (rules untouched).
+
+**Nightly 12-01 (read, nothing to resolve):** suite exit 0; lateral sweep 6 / 6 PASS (mixed_radius fresh, asleep; hill_highway still the
+11-23 golden — historical); ACC sweep Night-101 PASS 24 / WARN 3 of 27 (H8 standing; L3c / L3d standing lint WARN), C6's first sample
+PASS, C1's caution cleared. The sweep's `car p95` column was written on the legacy ruler.
 
 ## 2026-11-30 16:00 — H8 re-measured: the late-engage recommendation is withdrawn; the ruler is what is wrong, and one coverage gap is filed
 

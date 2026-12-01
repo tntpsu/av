@@ -395,3 +395,24 @@ def test_lane_change_run_end_censoring_is_a_resolved_switch():
     run end was counted."""
     import scoring_registry as reg
     assert sf.registry_switches()["lane_change_run_end_censoring"] == reg.LANE_CHANGE_RUN_END_CENSORING == "incomplete"
+
+
+def test_pose_rate_time_base_is_a_resolved_switch(tmp_path: Path):
+    """2026-12-01 (T-LC-OVERHEAD-RULER-POSE-CLOCK): PhilViz shows the scorer's lane-change lateral accel and the measured tracking overhead; both are
+    formed from a POSE on the physics clock the pose was computed on. /scoring-frames names the switch AND the clock this recording resolved to — a
+    recording whose pose follows its stamp (a harness, a file without `vehicle/position`) stays on the stamp whatever the switch says."""
+    import scoring_registry as reg
+    from tools import pose_clock as pc
+    assert sf.registry_switches()["pose_rate_time_base"] == reg.POSE_RATE_TIME_BASE == "physics_step"
+    n = 1200; t = 0.013 + np.concatenate([[0.0], np.cumsum(np.tile([0.036, 0.070], n // 2)[:n - 1])]); k = np.floor(t / 0.02 + 1e-9)
+    unity_like = tmp_path / "unity_like.h5"; on_stamp = tmp_path / "on_stamp.h5"
+    for path, z in ((unity_like, 10.0 * 0.02 * k), (on_stamp, 10.0 * t)):
+        with h5py.File(path, "w") as f:
+            f["vehicle/unity_time"] = t; f["vehicle/timestamps"] = t; f["vehicle/speed"] = np.full(n, 10.0, dtype=np.float32)
+            f["vehicle/position"] = np.column_stack([np.zeros(n), np.zeros(n), z]); f["control/steering"] = np.zeros(n)
+    with h5py.File(unity_like, "r") as f:
+        lab = sf.labels(sf.resolve(f))
+        assert lab["pose_rate"]["clock"] == pc.pose_clock(f)["clock"] == "physics_step" and lab["pose_rate"]["evidence"]["agreement"] == 1.0
+    with h5py.File(on_stamp, "r") as f:
+        lab = sf.labels(sf.resolve(f))
+        assert lab["pose_rate"]["clock"] == "render_stamp" and "whole physics steps" in lab["pose_rate"]["reason"]

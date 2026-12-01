@@ -269,7 +269,8 @@ def _universal(F: Dict[str, Any]) -> List[Check]:
     to = F["tracking_overhead"]
     over = [c for c in to.get("changes", []) if c["car_over_budget"]]
     out.append(_chk("car_within_budget", not over, "FAIL",
-                    f"car accel p95 per change {[c['car_p95'] for c in to.get('changes', [])]} vs the planner's a_rem {[c['a_rem'] for c in to.get('changes', [])]}"))
+                    f"car accel p95 per change {[c['car_p95'] for c in to.get('changes', [])]} vs the planner's a_rem {[c['a_rem'] for c in to.get('changes', [])]}"
+                    f" [pose clock: {to.get('car_rate_clock', 'render_stamp')}]"))
     under = [c for c in to.get("changes", []) if c["under_reserved"]]
     out.append(_chk("reserve_identified", not under, "WARN", f"ρ_measured {[c['rho_measured'] for c in to.get('changes', [])]} vs planner {to.get('rho_planner')}"))
     pk = [c["peak_abs_error_m"] for c in to.get("changes", [])]
@@ -316,7 +317,8 @@ def expect_l5(F: Dict[str, Any]) -> List[Check]:
                     f"return commits: margin {[e.get('safety_margin_mps2') for e in rets]}, lane-2 follower gap at the commit {[e.get('target_lane_follower_gap_m') for e in rets]} m"))
     to = F["tracking_overhead"]
     out.append(_chk("accel_p95_promotion_bar", all(c["car_p95"] <= PROMOTION_ACCEL_P95_WARN_MPS2 for c in to.get("changes", [])), "WARN",
-                    f"car accel p95 per change {[c['car_p95'] for c in to.get('changes', [])]} (header ≤ {PROMOTION_ACCEL_P95_WARN_MPS2})"))
+                    f"car accel p95 per change {[c['car_p95'] for c in to.get('changes', [])]} (header ≤ {PROMOTION_ACCEL_P95_WARN_MPS2})"
+                    f" [pose clock: {to.get('car_rate_clock', 'render_stamp')}]"))
     out.append(_chk("no_failed_or_unjustified_abort", F["lane_compliance"]["n_failed"] == 0 and F["lane_compliance"]["n_aborted"] == 0, "FAIL",
                     f"failed {F['lane_compliance']['n_failed']} aborted {F['lane_compliance']['n_aborted']}"))
     return out
@@ -451,7 +453,8 @@ def expect_c1(F: Dict[str, Any]) -> List[Check]:
     cs = F["tracking_overhead"].get("changes", [])
     bars = [round(CORRIDOR_ACCEL_P95_WARN_FRACTION * c["a_rem"], 3) for c in cs]
     out.append(_chk("accel_p95_promotion_bar", all(c["car_p95"] <= b for c, b in zip(cs, bars)), "WARN",
-                    f"car accel p95 per change {[c['car_p95'] for c in cs]} (header ≤ {CORRIDOR_ACCEL_P95_WARN_FRACTION:.3f} × a_rem = {bars})"))
+                    f"car accel p95 per change {[c['car_p95'] for c in cs]} (header ≤ {CORRIDOR_ACCEL_P95_WARN_FRACTION:.3f} × a_rem = {bars})"
+                    f" [pose clock: {F['tracking_overhead'].get('car_rate_clock', 'render_stamp')}]"))
     out.append(_chk("no_failed_or_unjustified_abort", F["lane_compliance"]["n_failed"] == 0 and F["lane_compliance"]["n_aborted"] == 0, "FAIL",
                     f"failed {F['lane_compliance']['n_failed']} aborted {F['lane_compliance']['n_aborted']}"))
     return out

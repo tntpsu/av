@@ -1,6 +1,6 @@
 # AV Stack — Outcome Roadmap
 
-**Last updated:** 2026-11-30 16:00 (O0 — the one standing nightly caution (H8) was looked at again before bringing you the decision: my earlier recommendation was wrong and is withdrawn; the caution measures a time the car cannot physically beat from that start; a corrected measurement is proposed, not started — your decision, with what H8 is for). Previous: 2026-11-30 15:45 (O2 — the gate's first round ran: NOT MET, 11 of 12 trials passed every written criterion; the pass-and-return trial with the display awake missed one caution line by 6 %, and about a fifth of that reading is the measurement, not the car; a second round needs your go).
+**Last updated:** 2026-12-01 18:50 (O2 — the sideways-acceleration measurement that the first round tripped on is corrected and checked on existing recordings; the car is unchanged; round 1 stays "not met"; one decision for you — the lane-change reserve was sized with the old measurement; round 2 drives next). Previous: 2026-11-30 16:00 (O0 — the one standing nightly caution (H8) was looked at again before bringing you the decision: my earlier recommendation was wrong and is withdrawn; the caution measures a time the car cannot physically beat from that start; a corrected measurement is proposed, not started — your decision, with what H8 is for).
 
 The user owns the OUTCOMES, their ORDER and each one's DONE WHEN. Claude decomposes an outcome into tasks (`docs/agent/tasks.md`), works them
 autonomously, and reports at outcome boundaries. Every "done when" is written in gates the project already runs, so progress is checked
@@ -246,3 +246,16 @@ the corridor. O5 before O4 — exits and the 3–4-lane stretches near Pittsburg
   start far behind) and 21 stay exactly as they are; H8 would pass. It changes a scored number, so I have not made the change. One real
   gap came out of this and is written down: no scenario has the car following a lead through a curve tight enough to limit its speed.
   Not tested: no new drive, display awake not sampled for H8, the corrected measurement exists only as a trial calculation.
+- 2026-12-01 18:50 — O2, before the second round of the gate: **the sideways-acceleration measurement is corrected; nothing about the
+  car changed.** You said go. The simulator moves the car every 20 ms, but each position was time-stamped by the display frame, up to
+  20 ms later, and the measurement read that jitter as sideways acceleration. It now times each position on the 20 ms step it was
+  computed on, with the old behaviour one setting away. Checked three ways on recordings we already have, no new drive: a made-up car
+  placed exactly on the planned path used to read up to 0.23 m/s² more than the path itself, and now reads within 0.01 on all 205 lane
+  changes in the pool; all 545 usable recordings show the 20 ms pattern; and no production recording's score moves. The lane change that
+  missed the caution line in round 1 reads 0.83 on the corrected measurement, against the line of 0.98 — but round 1 stays "not met":
+  re-reading an old drive is not a new verdict. One finding for you to decide, not acted on: the extra room the planner leaves for
+  lane changes (it plans the path as if the car needed 50 % more sideways acceleration than the path) was sized with the old
+  measurement. Measured properly the car needs 3–5 % more on a typical lane change and 26 % at most. Shrinking the reserve would make lane changes about 7 % shorter; I
+  recommend leaving it until higher speeds need it. Still open: with the display awake the corridor's return reads a little higher
+  than asleep, from one drive each — round 2 drives those three times to see whether that is just spread. Not tested: a lane change
+  late in a long drive (only simulated), any new drive on the corrected measurement.

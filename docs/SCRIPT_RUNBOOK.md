@@ -687,6 +687,25 @@ The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics 
   launch_option` when the option CHANGED the scenario's value). **A launch-overridden start is an EXPERIMENT recording** (lint header
   `EXPERIMENT=start_override:ego_initial_speed`): every freshest-per-track picker and the suite ledger reject it, so an A/B arm never becomes a
   track's nightly sample; `lane_change_scenario_gate.py <recording>` still judges a named file. No track declares a rolling start.
+- **Lint check added 2026-12-01 (44 checks): `pose_clock_physics_step`** (T-LC-OVERHEAD-RULER-POSE-CLOCK) — a recorded pose is on a clock the stamp
+  can recover. `vehicle/unity_time` is the render frame's `Time.time`; the pose is the car's rigidbody at the last 20 ms physics step, up to 20 ms
+  older by an amount that changes every frame, and a rate formed from the pose against the stamp differentiates that beat. Three outcomes. The pose
+  **advances in whole physics steps on the stamp's grid** (distance per frame a whole number of steps to p95 ≤ 0.15, and the step index recovered
+  from the stamp reproduces that number on ≥ 0.98 of the intervals) → PASS, and the scorer re-times the car (`tools/pose_clock.py`, switch
+  `scoring_registry.POSE_RATE_TIME_BASE = "physics_step"`, kill `"render_stamp"`). The pose **follows its stamp** (distance = speed × the stamp
+  interval to p95 ≤ 0.15 steps: a harness, an interpolated rigidbody) → PASS, rates stay on the stamp. On **neither** → WARN, naming the writer (the
+  player's Fixed Timestep, the rigidbody's interpolation, the stamp field). SKIP without `vehicle/position` / speed / clock, or under 50 frames above
+  2 m/s. The detail names the clock the scorer used, the pose age and the edge frames placed by distance. Replayed over the pool on the day it landed
+  (548 recordings with the twelve O2 gate runs): 545 PASS on the physics grid — agreement 1.0000 on every one, stamp residual p95 0.65–0.81 steps —
+  2 SKIP (too few moving frames), 1 unreadable file; none follows its stamp, none WARNs. NOT covered: the WARN branch has no pool instance (synthetic
+  negative controls only: a grid half a step off, a 10 ms grid); a lane change later than ≈ 80 s into a run, where the stamp's float32 edge band
+  matters, exists only as a synthetic test.
+- **`tools/pose_clock.py` (added 2026-12-01)** — the clock a Unity pose belongs on. A library, no CLI: `pose_clock(f)` → the resolved clock
+  (`physics_step` / `render_stamp`), its reason and its evidence; `pose_window(clock, t, x, a, b)` → the car's samples of one window on that clock
+  (two frames inside one physics step are one sample). Consumers: `tools/lane_compliance.py` (lateral accel during a change),
+  `tools/lane_change_analysis.tracking_overhead` (car p95 and ρ measured — the commanded PATH stays on the stamp), PhilViz (`scoring_frames.resolve`
+  → `pose_rate_clock`), and the detail of three `lane_change_scenario_gate.py` checks. Tests: `tests/test_pose_clock.py` (16: the window that missed
+  the O2 gate as a stored fixture, the on-path oracle, the stamp-edge cases on a synthetic late-run cadence, the kill-switch bit-for-bit).
 - **Lint check added 2026-11-30 (43 checks): `standstill_creep`** (T-ACC-STANDSTILL-GAP-CREEP) — a car that has stopped behind a stopped lead stays
   where it stopped. Per STAND — from the frame the car is first at rest (< 0.05 m/s) behind a radar target that is standing, until that target
   moves or is lost for 0.5 s — the largest distance from that first-rest position, on `vehicle/position` (never the radar gap: a standing gap reads

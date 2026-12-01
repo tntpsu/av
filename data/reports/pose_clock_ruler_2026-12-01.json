@@ -1,0 +1,7473 @@
+{
+ "schema": "pose_clock_ruler_v1",
+ "date": "2026-12-01",
+ "task": "T-LC-OVERHEAD-RULER-POSE-CLOCK",
+ "switch": {
+  "name": "scoring_registry.POSE_RATE_TIME_BASE",
+  "value": "physics_step",
+  "kill_switch": "render_stamp"
+ },
+ "what": "lane-change rates of the car's pose are timed on the 20 ms physics step the pose was computed on (tools/pose_clock.py); the commanded path stays on the frame's stamp",
+ "status_of_these_numbers": "offline replays of existing recordings through the production functions — no new drive; the round-1 gate verdict (NOT MET, 11 of 12) is unchanged by them",
+ "ruler_legacy_vs_corrected": {
+  "recordings_with_a_change": 88,
+  "changes": 205,
+  "experiment_recordings": 31,
+  "by_cadence_pattern_recordings": {
+   "asleep": 52,
+   "awake-mixed": 35,
+   "awake-regular": 1
+  },
+  "car_p95_corrected_minus_legacy": {
+   "n": 205,
+   "min": -0.23,
+   "median": -0.073,
+   "p95": -0.001,
+   "max": 0.016
+  },
+  "car_p95_corrected_minus_legacy_by_pattern": {
+   "asleep": {
+    "n": 126,
+    "median": -0.087
+   },
+   "awake-mixed": {
+    "n": 75,
+    "median": -0.047
+   },
+   "awake-regular": {
+    "n": 4,
+    "median": -0.007
+   }
+  },
+  "car_over_budget_legacy_to_corrected": [
+   4,
+   3
+  ],
+  "under_reserved_legacy_to_corrected": [
+   6,
+   3
+  ],
+  "over_the_0_968_a_rem_bar_legacy_to_corrected": [
+   10,
+   3
+  ],
+  "still_over_the_bar_on_the_corrected_ruler": [
+   {
+    "launched": "20261112_183139",
+    "experiment": "overlay:exp_ab_lane_change_on_acc_highway.yaml",
+    "budget_g": 0.1,
+    "car": 1.465,
+    "a_rem": 0.981
+   },
+   {
+    "launched": "20261113_062048",
+    "experiment": "overlay:exp_ab_slip_curvature_reference.yaml",
+    "budget_g": 0.1,
+    "car": 1.418,
+    "a_rem": 0.981
+   },
+   {
+    "launched": "20261113_062300",
+    "experiment": "overlay:exp_ab_slip_curvature_reference.yaml",
+    "budget_g": 0.1,
+    "car": 1.398,
+    "a_rem": 0.981
+   }
+  ],
+  "lane_compliance_score_moved": [
+   {
+    "launched": "20261113_062048",
+    "experiment": "overlay:exp_ab_slip_curvature_reference.yaml",
+    "score": [
+     99.69114399523988,
+     100.0
+    ]
+   }
+  ],
+  "lane_compliance_scored": 87
+ },
+ "oracle_on_path_car_minus_path_p95": {
+  "changes": 205,
+  "changes_without_a_commanded_path": 1,
+  "on_stamp": {
+   "n": 205,
+   "min": -0.025,
+   "median": 0.068,
+   "p95": 0.162,
+   "max": 0.229,
+   "off_by_more_than_0_02": 168
+  },
+  "floor": {
+   "n": 205,
+   "min": -0.009,
+   "median": 0.0,
+   "p95": 0.002,
+   "max": 0.007,
+   "off_by_more_than_0_02": 0
+  },
+  "hybrid": {
+   "n": 205,
+   "min": -0.009,
+   "median": 0.0,
+   "p95": 0.002,
+   "max": 0.007,
+   "off_by_more_than_0_02": 0
+  }
+ },
+ "reserve_on_the_corrected_ruler": {
+  "arm": "tracking_overhead_ratio 0.50, lateral_accel_budget_g 0.12, experiment recordings out",
+  "runs": 50,
+  "launched_first": "20261120_040542",
+  "launched_last": "20261130_152337",
+  "tracks": [
+   "highway_3lane_l2_pass_slow_lead",
+   "highway_3lane_l3_abort_accelerating_follower",
+   "highway_3lane_l3b_late_follower_commit_past",
+   "highway_3lane_l3c_reactive_aggressive_follower",
+   "highway_3lane_l3d_two_reactive_followers",
+   "highway_3lane_l5_pass_and_return",
+   "i79_nb_km37_c1_pass_and_return",
+   "i79_nb_km37_c4_abort_accelerating_follower"
+  ],
+  "by_pattern": {
+   "asleep": {
+    "runs": 33,
+    "rho_corrected": {
+     "n": 84,
+     "min": -0.025,
+     "median": 0.026,
+     "p95": 0.102,
+     "max": 0.157
+    },
+    "rho_legacy": {
+     "n": 84,
+     "min": 0.002,
+     "median": 0.204,
+     "p95": 0.376,
+     "max": 0.507
+    },
+    "max_at": {
+     "launched": "20261128_040331",
+     "track": "i79_nb_km37_c1_pass_and_return",
+     "t0": 62.94,
+     "car": 0.768,
+     "path": 0.664,
+     "a_rem": 1.014
+    }
+   },
+   "awake-mixed": {
+    "runs": 17,
+    "rho_corrected": {
+     "n": 38,
+     "min": -0.011,
+     "median": 0.048,
+     "p95": 0.091,
+     "max": 0.259
+    },
+    "rho_legacy": {
+     "n": 38,
+     "min": -0.012,
+     "median": 0.123,
+     "p95": 0.378,
+     "max": 0.579
+    },
+    "max_at": {
+     "launched": "20261130_152116",
+     "track": "i79_nb_km37_c1_pass_and_return",
+     "t0": 59.98,
+     "car": 0.833,
+     "path": 0.661,
+     "a_rem": 1.014
+    }
+   }
+  },
+  "on_arc_a_rem_below_0_8": {
+   "n": 65,
+   "rho_max": 0.076,
+   "car_minus_path_max": 0.037,
+   "legacy_rho_max": 0.507,
+   "legacy_car_minus_path_max": 0.243,
+   "a_rem_range": [
+    0.723,
+    0.731
+   ]
+  },
+  "car_minus_path": {
+   "n": 122,
+   "min": -0.017,
+   "median": 0.015,
+   "p95": 0.068,
+   "max": 0.172
+  },
+  "headroom_a_rem_minus_car": {
+   "n": 122,
+   "min": 0.181,
+   "median": 0.265,
+   "p95": 0.525,
+   "max": 0.606
+  },
+  "changes_over_their_own_a_rem": 0,
+  "per_track_pattern": {
+   "highway_3lane_l2_pass_slow_lead | asleep": {
+    "runs": 7,
+    "changes": 14,
+    "car_p95": {
+     "n": 14,
+     "min": 0.487,
+     "median": 0.61,
+     "p95": 0.748,
+     "max": 0.762
+    },
+    "car_over_a_rem_max": 0.681,
+    "rho_max": 0.032
+   },
+   "highway_3lane_l2_pass_slow_lead | awake-mixed": {
+    "runs": 7,
+    "changes": 14,
+    "car_p95": {
+     "n": 14,
+     "min": 0.493,
+     "median": 0.625,
+     "p95": 0.771,
+     "max": 0.772
+    },
+    "car_over_a_rem_max": 0.702,
+    "rho_max": 0.075
+   },
+   "highway_3lane_l3_abort_accelerating_follower | asleep": {
+    "runs": 6,
+    "changes": 12,
+    "car_p95": {
+     "n": 12,
+     "min": 0.397,
+     "median": 0.447,
+     "p95": 0.493,
+     "max": 0.494
+    },
+    "car_over_a_rem_max": 0.683,
+    "rho_max": 0.096
+   },
+   "highway_3lane_l3_abort_accelerating_follower | awake-mixed": {
+    "runs": 4,
+    "changes": 8,
+    "car_p95": {
+     "n": 8,
+     "min": 0.392,
+     "median": 0.453,
+     "p95": 0.5,
+     "max": 0.503
+    },
+    "car_over_a_rem_max": 0.696,
+    "rho_max": 0.061
+   },
+   "highway_3lane_l3b_late_follower_commit_past | asleep": {
+    "runs": 3,
+    "changes": 6,
+    "car_p95": {
+     "n": 6,
+     "min": 0.485,
+     "median": 0.595,
+     "p95": 0.692,
+     "max": 0.693
+    },
+    "car_over_a_rem_max": 0.698,
+    "rho_max": 0.062
+   },
+   "highway_3lane_l3b_late_follower_commit_past | awake-mixed": {
+    "runs": 1,
+    "changes": 2,
+    "car_p95": {
+     "n": 2,
+     "min": 0.508,
+     "median": 0.589,
+     "p95": 0.661,
+     "max": 0.669
+    },
+    "car_over_a_rem_max": 0.697,
+    "rho_max": 0.06
+   },
+   "highway_3lane_l3c_reactive_aggressive_follower | asleep": {
+    "runs": 4,
+    "changes": 16,
+    "car_p95": {
+     "n": 16,
+     "min": 0.375,
+     "median": 0.49,
+     "p95": 0.691,
+     "max": 0.707
+    },
+    "car_over_a_rem_max": 0.698,
+    "rho_max": 0.062
+   },
+   "highway_3lane_l3c_reactive_aggressive_follower | awake-mixed": {
+    "runs": 1,
+    "changes": 4,
+    "car_p95": {
+     "n": 4,
+     "min": 0.375,
+     "median": 0.506,
+     "p95": 0.647,
+     "max": 0.67
+    },
+    "car_over_a_rem_max": 0.706,
+    "rho_max": 0.076
+   },
+   "highway_3lane_l3d_two_reactive_followers | asleep": {
+    "runs": 5,
+    "changes": 20,
+    "car_p95": {
+     "n": 20,
+     "min": 0.457,
+     "median": 0.493,
+     "p95": 0.681,
+     "max": 0.69
+    },
+    "car_over_a_rem_max": 0.69,
+    "rho_max": 0.061
+   },
+   "highway_3lane_l3d_two_reactive_followers | awake-mixed": {
+    "runs": 1,
+    "changes": 4,
+    "car_p95": {
+     "n": 4,
+     "min": 0.474,
+     "median": 0.497,
+     "p95": 0.659,
+     "max": 0.686
+    },
+    "car_over_a_rem_max": 0.695,
+    "rho_max": 0.059
+   },
+   "highway_3lane_l5_pass_and_return | asleep": {
+    "runs": 3,
+    "changes": 6,
+    "car_p95": {
+     "n": 6,
+     "min": 0.492,
+     "median": 0.601,
+     "p95": 0.724,
+     "max": 0.729
+    },
+    "car_over_a_rem_max": 0.681,
+    "rho_max": 0.034
+   },
+   "highway_3lane_l5_pass_and_return | awake-mixed": {
+    "runs": 1,
+    "changes": 2,
+    "car_p95": {
+     "n": 2,
+     "min": 0.512,
+     "median": 0.631,
+     "p95": 0.739,
+     "max": 0.751
+    },
+    "car_over_a_rem_max": 0.704,
+    "rho_max": 0.065
+   },
+   "i79_nb_km37_c1_pass_and_return | asleep": {
+    "runs": 3,
+    "changes": 6,
+    "car_p95": {
+     "n": 6,
+     "min": 0.631,
+     "median": 0.726,
+     "p95": 0.762,
+     "max": 0.768
+    },
+    "car_over_a_rem_max": 0.757,
+    "rho_max": 0.157
+   },
+   "i79_nb_km37_c1_pass_and_return | awake-mixed": {
+    "runs": 1,
+    "changes": 2,
+    "car_p95": {
+     "n": 2,
+     "min": 0.724,
+     "median": 0.778,
+     "p95": 0.828,
+     "max": 0.833
+    },
+    "car_over_a_rem_max": 0.821,
+    "rho_max": 0.259
+   },
+   "i79_nb_km37_c4_abort_accelerating_follower | asleep": {
+    "runs": 2,
+    "changes": 4,
+    "car_p95": {
+     "n": 4,
+     "min": 0.48,
+     "median": 0.612,
+     "p95": 0.754,
+     "max": 0.758
+    },
+    "car_over_a_rem_max": 0.749,
+    "rho_max": 0.149
+   },
+   "i79_nb_km37_c4_abort_accelerating_follower | awake-mixed": {
+    "runs": 1,
+    "changes": 2,
+    "car_p95": {
+     "n": 2,
+     "min": 0.5,
+     "median": 0.623,
+     "p95": 0.735,
+     "max": 0.747
+    },
+    "car_over_a_rem_max": 0.737,
+    "rho_max": 0.127
+   }
+  }
+ },
+ "lint_pose_clock_physics_step_over_the_pool": {
+  "recordings": 547,
+  "by_outcome": {
+   "PASS_grid": 545,
+   "SKIP": 2
+  },
+  "agreement_min": 1.0,
+  "stamp_residual_p95": {
+   "n": 545,
+   "min": 0.648,
+   "median": 0.677,
+   "p95": 0.786,
+   "max": 0.807
+  },
+  "not_pass": [
+   {
+    "recording": "recording_20260421_224130.h5",
+    "kind": "SKIP"
+   },
+   {
+    "recording": "recording_20261120_134751.h5",
+    "kind": "SKIP"
+   }
+  ]
+ },
+ "round_1_lane_change_runs_re_read": {
+  "C1_asleep": {
+   "launched": "2026-11-30 15:08",
+   "verdict": "VERDICT: PASS",
+   "lines": [
+    "[ok  ] accel_p95_promotion_bar          car accel p95 per change [0.69, 0.738] (header ≤ 0.968 × a_rem = [1.018, 0.982]) [pose clock: physics_step]",
+    "[ok  ] car_within_budget                car accel p95 per change [0.69, 0.738] vs the planner's a_rem [1.051, 1.014] [pose clock: physics_step]",
+    "[ok  ] reserve_identified               ρ_measured [0.037, 0.112] vs planner 0.5",
+    "[ok  ] peak_path_error                  peak path error per change [0.046, 0.056] (header ≤ 0.13)",
+    "note:    (lane: C1: 2 success, LC 100, coll 0, TTC 19.78, lint F0 W0, car p95 0.74, lateral 99.5, min layer Traj 99.5)"
+   ]
+  },
+  "C4_asleep": {
+   "launched": "2026-11-30 15:11",
+   "verdict": "VERDICT: PASS",
+   "lines": [
+    "[ok  ] car_within_budget                car accel p95 per change [0.48, 0.758] vs the planner's a_rem [1.086, 1.012] [pose clock: physics_step]",
+    "[ok  ] reserve_identified               ρ_measured [0.043, 0.149] vs planner 0.5",
+    "[ok  ] peak_path_error                  peak path error per change [0.022, 0.058] (header ≤ 0.13)",
+    "note:    (lane: C4: 2 success + 1 justified abort, LC 100, coll 0, TTC 20.06, lint F0 W0, car p95 0.76, lateral 99.5, min layer Traj 99.3)"
+   ]
+  },
+  "C1_awake": {
+   "launched": "2026-11-30 15:21",
+   "verdict": "VERDICT: PASS",
+   "lines": [
+    "[ok  ] accel_p95_promotion_bar          car accel p95 per change [0.724, 0.833] (header ≤ 0.968 × a_rem = [1.019, 0.982]) [pose clock: physics_step]",
+    "[ok  ] car_within_budget                car accel p95 per change [0.724, 0.833] vs the planner's a_rem [1.052, 1.014] [pose clock: physics_step]",
+    "[ok  ] reserve_identified               ρ_measured [0.085, 0.259] vs planner 0.5",
+    "[ok  ] peak_path_error                  peak path error per change [0.047, 0.094] (header ≤ 0.13)",
+    "note:    (lane: C1: 2 success, LC 100, coll 0, TTC 20.03, lint F0 W0, car p95 0.83, lateral 99.5, min layer Traj 99.2)"
+   ]
+  },
+  "C4_awake": {
+   "launched": "2026-11-30 15:23",
+   "verdict": "VERDICT: PASS",
+   "lines": [
+    "[ok  ] car_within_budget                car accel p95 per change [0.5, 0.747] vs the planner's a_rem [1.085, 1.013] [pose clock: physics_step]",
+    "[ok  ] reserve_identified               ρ_measured [0.06, 0.127] vs planner 0.5",
+    "[ok  ] peak_path_error                  peak path error per change [0.035, 0.081] (header ≤ 0.13)",
+    "note:    (lane: C4: 2 success + 1 justified abort, LC 100, coll 0, TTC 19.95, lint F0 W0, car p95 0.75, lateral 99.5, min layer Traj 99.0)"
+   ]
+  }
+ },
+ "float32_stamp_edge_band": {
+  "recordings": 534,
+  "frames_placed_a_step_ahead": 5720,
+  "edge_distance_ms_max": 0.139
+ },
+ "not_tested": [
+  "a lane change later than about 80 s into a run on a real recording — the edge-frame placement there is covered by synthetic tests only",
+  "whether the abort-margin identification (0.20 m) carries any of the clock artefact",
+  "other pose-derived rates outside the lane-change windows (GT station, measured accel / jerk)",
+  "the lint's WARN branch — no pool recording reaches it; synthetic negative controls only",
+  "the awake-REGULAR cadence: one lane-change recording in the pool; on a regular 50 ms loop the ruler's 10 Hz grid hides the beat",
+  "any new drive on the corrected ruler — round 2 of the O2 gate is that evidence"
+ ],
+ "scratch_tools_sha256_prefix": {
+  "clock_ownership.py": "9bd11f0fb09b",
+  "disagree_look.py": "e52c5416acb2",
+  "docs_ruler_fix.py": "9f67a2230287",
+  "edge_band.py": "638ca08ee924",
+  "edge_eps.py": "e22bdc30faf2",
+  "edge_ride.py": "9e6ca2efbfac",
+  "edge_synth.py": "2f66af06094a",
+  "gate_table.py": "d73eea857b6e",
+  "pool_evidence.py": "5a621ecac642",
+  "pool_evidence2.py": "80228de9e28c",
+  "pool_lint_pose_clock.py": "ff8efb1a720f",
+  "pool_oracle.py": "fe489ca535cf",
+  "pool_overhead.py": "b1e320a7276f",
+  "pool_overhead_report.py": "614691fef732",
+  "pose_clock_probe.py": "c5ec1449ef50"
+ },
+ "per_recording": [
+  {
+   "launched": "20261112_182226",
+   "track": "?",
+   "pattern": "asleep",
+   "experiment": "overlay:exp_ab_lane_change_on_acc_highway.yaml",
+   "rho_planner": 0.0,
+   "budget_g": 0.1,
+   "lane_compliance_accel_p95": [
+    null,
+    null
+   ],
+   "lane_compliance_score": [
+    null,
+    null
+   ],
+   "changes": [
+    {
+     "t0": 4.2,
+     "dur": 4.6,
+     "car": [
+      0.0,
+      0.0
+     ],
+     "path": [
+      0.0,
+      0.0
+     ],
+     "rho": [
+      null,
+      null
+     ],
+     "a_rem": 0.981,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.184
+    }
+   ]
+  },
+  {
+   "launched": "20261112_183139",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": "overlay:exp_ab_lane_change_on_acc_highway.yaml",
+   "rho_planner": 0.0,
+   "budget_g": 0.1,
+   "lane_compliance_accel_p95": [
+    1.4565542421185935,
+    1.460555442174248
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 17.87,
+     "dur": 4.6,
+     "car": [
+      1.478,
+      1.465
+     ],
+     "path": [
+      1.031,
+      1.031
+     ],
+     "rho": [
+      0.433,
+      0.421
+     ],
+     "a_rem": 0.981,
+     "over": [
+      true,
+      true
+     ],
+     "under_res": [
+      true,
+      true
+     ],
+     "peak_err": 0.269
+    }
+   ]
+  },
+  {
+   "launched": "20261113_062048",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": "overlay:exp_ab_slip_curvature_reference.yaml",
+   "rho_planner": 0.0,
+   "budget_g": 0.1,
+   "lane_compliance_accel_p95": [
+    1.5310456868911266,
+    1.3919935226440705
+   ],
+   "lane_compliance_score": [
+    99.69114399523988,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 18.22,
+     "dur": 4.6,
+     "car": [
+      1.557,
+      1.418
+     ],
+     "path": [
+      0.924,
+      0.924
+     ],
+     "rho": [
+      0.685,
+      0.534
+     ],
+     "a_rem": 0.981,
+     "over": [
+      true,
+      true
+     ],
+     "under_res": [
+      true,
+      true
+     ],
+     "peak_err": 0.181
+    }
+   ]
+  },
+  {
+   "launched": "20261113_062300",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": "overlay:exp_ab_slip_curvature_reference.yaml",
+   "rho_planner": 0.0,
+   "budget_g": 0.1,
+   "lane_compliance_accel_p95": [
+    1.3912067790434244,
+    1.3689226309457978
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 17.83,
+     "dur": 4.6,
+     "car": [
+      1.411,
+      1.398
+     ],
+     "path": [
+      0.935,
+      0.935
+     ],
+     "rho": [
+      0.509,
+      0.495
+     ],
+     "a_rem": 0.981,
+     "over": [
+      true,
+      true
+     ],
+     "under_res": [
+      true,
+      true
+     ],
+     "peak_err": 0.231
+    }
+   ]
+  },
+  {
+   "launched": "20261113_200032",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": "overlay:exp_ab_heading_course_yaw_lead_l2.yaml",
+   "rho_planner": 0.47,
+   "budget_g": 0.1,
+   "lane_compliance_accel_p95": [
+    0.7002080104311534,
+    0.6882440516104605
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 17.88,
+     "dur": 5.58,
+     "car": [
+      0.722,
+      0.688
+     ],
+     "path": [
+      0.642,
+      0.642
+     ],
+     "rho": [
+      0.125,
+      0.072
+     ],
+     "a_rem": 0.981,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.068
+    }
+   ]
+  },
+  {
+   "launched": "20261115_164828",
+   "track": "highway_3lane_l3b_late_follower_commit_past",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.35,
+   "budget_g": 0.1,
+   "lane_compliance_accel_p95": [
+    0.682592993235926,
+    0.6323628219931345
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 35.55,
+     "dur": 5.35,
+     "car": [
+      0.685,
+      0.638
+     ],
+     "path": [
+      0.63,
+      0.63
+     ],
+     "rho": [
+      0.088,
+      0.013
+     ],
+     "a_rem": 0.981,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.068
+    },
+    {
+     "t0": 47.7,
+     "dur": 7.26,
+     "car": [
+      0.444,
+      0.408
+     ],
+     "path": [
+      0.384,
+      0.384
+     ],
+     "rho": [
+      0.157,
+      0.062
+     ],
+     "a_rem": 0.532,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.039
+    }
+   ]
+  },
+  {
+   "launched": "20261116_103050",
+   "track": "highway_3lane_l3d_two_reactive_followers",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.35,
+   "budget_g": 0.1,
+   "lane_compliance_accel_p95": [
+    0.6771601525994545,
+    0.6328660547734875
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 35.55,
+     "dur": 5.35,
+     "car": [
+      0.678,
+      0.634
+     ],
+     "path": [
+      0.63,
+      0.63
+     ],
+     "rho": [
+      0.076,
+      0.006
+     ],
+     "a_rem": 0.981,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.068
+    },
+    {
+     "t0": 47.7,
+     "dur": 7.26,
+     "car": [
+      0.575,
+      0.408
+     ],
+     "path": [
+      0.39,
+      0.39
+     ],
+     "rho": [
+      0.474,
+      0.045
+     ],
+     "a_rem": 0.532,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      true,
+      false
+     ],
+     "peak_err": 0.03
+    },
+    {
+     "t0": 69.2,
+     "dur": 7.27,
+     "car": [
+      0.508,
+      0.386
+     ],
+     "path": [
+      0.366,
+      0.366
+     ],
+     "rho": [
+      0.388,
+      0.054
+     ],
+     "a_rem": 0.53,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.033
+    },
+    {
+     "t0": 82.74,
+     "dur": 7.25,
+     "car": [
+      0.459,
+      0.416
+     ],
+     "path": [
+      0.391,
+      0.391
+     ],
+     "rho": [
+      0.173,
+      0.063
+     ],
+     "a_rem": 0.533,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.037
+    }
+   ]
+  },
+  {
+   "launched": "20261116_165736",
+   "track": "highway_3lane_l3d_two_reactive_followers",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.35,
+   "budget_g": 0.1,
+   "lane_compliance_accel_p95": [
+    0.6843048873475039,
+    0.6450828262604665
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 35.27,
+     "dur": 5.35,
+     "car": [
+      0.69,
+      0.649
+     ],
+     "path": [
+      0.628,
+      0.628
+     ],
+     "rho": [
+      0.099,
+      0.034
+     ],
+     "a_rem": 0.981,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.073
+    },
+    {
+     "t0": 47.45,
+     "dur": 7.26,
+     "car": [
+      0.478,
+      0.408
+     ],
+     "path": [
+      0.392,
+      0.392
+     ],
+     "rho": [
+      0.22,
+      0.042
+     ],
+     "a_rem": 0.533,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.028
+    },
+    {
+     "t0": 68.92,
+     "dur": 7.27,
+     "car": [
+      0.445,
+      0.392
+     ],
+     "path": [
+      0.368,
+      0.368
+     ],
+     "rho": [
+      0.21,
+      0.066
+     ],
+     "a_rem": 0.53,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.035
+    },
+    {
+     "t0": 82.48,
+     "dur": 7.24,
+     "car": [
+      0.409,
+      0.404
+     ],
+     "path": [
+      0.39,
+      0.39
+     ],
+     "rho": [
+      0.05,
+      0.036
+     ],
+     "a_rem": 0.535,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.032
+    }
+   ]
+  },
+  {
+   "launched": "20261116_173132",
+   "track": "highway_3lane_l3d_two_reactive_followers",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.35,
+   "budget_g": 0.1,
+   "lane_compliance_accel_p95": [
+    0.7016396579043371,
+    0.6166959271457643
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 36.1,
+     "dur": 5.35,
+     "car": [
+      0.704,
+      0.62
+     ],
+     "path": [
+      0.626,
+      0.626
+     ],
+     "rho": [
+      0.124,
+      -0.01
+     ],
+     "a_rem": 0.981,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.063
+    },
+    {
+     "t0": 48.26,
+     "dur": 7.26,
+     "car": [
+      0.508,
+      0.402
+     ],
+     "path": [
+      0.389,
+      0.389
+     ],
+     "rho": [
+      0.305,
+      0.032
+     ],
+     "a_rem": 0.533,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.025
+    },
+    {
+     "t0": 69.75,
+     "dur": 7.27,
+     "car": [
+      0.438,
+      0.383
+     ],
+     "path": [
+      0.366,
+      0.366
+     ],
+     "rho": [
+      0.196,
+      0.046
+     ],
+     "a_rem": 0.531,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.028
+    },
+    {
+     "t0": 83.33,
+     "dur": 7.25,
+     "car": [
+      0.508,
+      0.403
+     ],
+     "path": [
+      0.391,
+      0.391
+     ],
+     "rho": [
+      0.298,
+      0.029
+     ],
+     "a_rem": 0.534,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.031
+    }
+   ]
+  },
+  {
+   "launched": "20261117_101325",
+   "track": "highway_3lane_l3d_two_reactive_followers",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.35,
+   "budget_g": 0.1,
+   "lane_compliance_accel_p95": [
+    0.6711331233867652,
+    0.6232926187415588
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 35.66,
+     "dur": 5.35,
+     "car": [
+      0.682,
+      0.625
+     ],
+     "path": [
+      0.629,
+      0.629
+     ],
+     "rho": [
+      0.086,
+      -0.006
+     ],
+     "a_rem": 0.981,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.061
+    },
+    {
+     "t0": 47.83,
+     "dur": 7.26,
+     "car": [
+      0.483,
+      0.401
+     ],
+     "path": [
+      0.39,
+      0.39
+     ],
+     "rho": [
+      0.238,
+      0.029
+     ],
+     "a_rem": 0.533,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.024
+    },
+    {
+     "t0": 69.36,
+     "dur": 7.28,
+     "car": [
+      0.455,
+      0.375
+     ],
+     "path": [
+      0.368,
+      0.368
+     ],
+     "rho": [
+      0.236,
+      0.017
+     ],
+     "a_rem": 0.53,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.025
+    },
+    {
+     "t0": 82.88,
+     "dur": 7.25,
+     "car": [
+      0.478,
+      0.405
+     ],
+     "path": [
+      0.389,
+      0.389
+     ],
+     "rho": [
+      0.229,
+      0.042
+     ],
+     "a_rem": 0.534,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.039
+    }
+   ]
+  },
+  {
+   "launched": "20261118_010721",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": "overlay:exp_ab_budget_0_12_acc_highway.yaml",
+   "rho_planner": 0.35,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.8593063640900933,
+    0.7836286574601604
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 32.1,
+     "dur": 4.88,
+     "car": [
+      0.86,
+      0.792
+     ],
+     "path": [
+      0.776,
+      0.776
+     ],
+     "rho": [
+      0.109,
+      0.021
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.095
+    },
+    {
+     "t0": 55.92,
+     "dur": 6.21,
+     "car": [
+      0.76,
+      0.546
+     ],
+     "path": [
+      0.532,
+      0.532
+     ],
+     "rho": [
+      0.428,
+      0.027
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.053
+    }
+   ]
+  },
+  {
+   "launched": "20261118_070406",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.35,
+   "budget_g": 0.1,
+   "lane_compliance_accel_p95": [
+    0.7173913566278584,
+    0.671336015065556
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 32.04,
+     "dur": 5.35,
+     "car": [
+      0.73,
+      0.673
+     ],
+     "path": [
+      0.668,
+      0.668
+     ],
+     "rho": [
+      0.092,
+      0.007
+     ],
+     "a_rem": 0.981,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.067
+    },
+    {
+     "t0": 55.88,
+     "dur": 7.27,
+     "car": [
+      0.583,
+      0.396
+     ],
+     "path": [
+      0.39,
+      0.39
+     ],
+     "rho": [
+      0.493,
+      0.016
+     ],
+     "a_rem": 0.531,
+     "over": [
+      true,
+      false
+     ],
+     "under_res": [
+      true,
+      false
+     ],
+     "peak_err": 0.028
+    }
+   ]
+  },
+  {
+   "launched": "20261118_102637",
+   "track": "highway_3lane_l3d_two_reactive_followers",
+   "pattern": "awake-mixed",
+   "experiment": "overlay:exp_ab_budget_0_12_acc_highway.yaml",
+   "rho_planner": 0.35,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7355224834432735,
+    0.7567456690595531
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 35.43,
+     "dur": 4.88,
+     "car": [
+      0.757,
+      0.757
+     ],
+     "path": [
+      0.729,
+      0.729
+     ],
+     "rho": [
+      0.039,
+      0.039
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.088
+    },
+    {
+     "t0": 47.03,
+     "dur": 6.21,
+     "car": [
+      0.603,
+      0.56
+     ],
+     "path": [
+      0.531,
+      0.531
+     ],
+     "rho": [
+      0.136,
+      0.054
+     ],
+     "a_rem": 0.729,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.046
+    },
+    {
+     "t0": 67.88,
+     "dur": 6.22,
+     "car": [
+      0.696,
+      0.527
+     ],
+     "path": [
+      0.496,
+      0.496
+     ],
+     "rho": [
+      0.403,
+      0.062
+     ],
+     "a_rem": 0.726,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.05
+    },
+    {
+     "t0": 80.37,
+     "dur": 6.2,
+     "car": [
+      0.718,
+      0.56
+     ],
+     "path": [
+      0.533,
+      0.533
+     ],
+     "rho": [
+      0.347,
+      0.05
+     ],
+     "a_rem": 0.73,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.06
+    }
+   ]
+  },
+  {
+   "launched": "20261118_111131",
+   "track": "highway_3lane_l3c_reactive_aggressive_follower",
+   "pattern": "awake-regular",
+   "experiment": "overlay:exp_ab_budget_0_12_acc_highway.yaml",
+   "rho_planner": 0.35,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7579498434616422,
+    0.7546453525622043
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 35.82,
+     "dur": 4.88,
+     "car": [
+      0.763,
+      0.755
+     ],
+     "path": [
+      0.723,
+      0.723
+     ],
+     "rho": [
+      0.056,
+      0.045
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.085
+    },
+    {
+     "t0": 47.43,
+     "dur": 6.21,
+     "car": [
+      0.577,
+      0.571
+     ],
+     "path": [
+      0.531,
+      0.531
+     ],
+     "rho": [
+      0.085,
+      0.075
+     ],
+     "a_rem": 0.729,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.055
+    },
+    {
+     "t0": 59.7,
+     "dur": 6.21,
+     "car": [
+      0.417,
+      0.417
+     ],
+     "path": [
+      0.403,
+      0.403
+     ],
+     "rho": [
+      0.034,
+      0.034
+     ],
+     "a_rem": 0.726,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.062
+    },
+    {
+     "t0": 72.83,
+     "dur": 6.19,
+     "car": [
+      0.589,
+      0.553
+     ],
+     "path": [
+      0.535,
+      0.535
+     ],
+     "rho": [
+      0.1,
+      0.033
+     ],
+     "a_rem": 0.731,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.06
+    }
+   ]
+  },
+  {
+   "launched": "20261118_114733",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.35,
+   "budget_g": 0.1,
+   "lane_compliance_accel_p95": [
+    0.6737465751116851,
+    0.6819246125717456
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.9,
+     "dur": 5.35,
+     "car": [
+      0.692,
+      0.683
+     ],
+     "path": [
+      0.673,
+      0.673
+     ],
+     "rho": [
+      0.028,
+      0.015
+     ],
+     "a_rem": 0.981,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.083
+    },
+    {
+     "t0": 55.75,
+     "dur": 7.27,
+     "car": [
+      0.578,
+      0.407
+     ],
+     "path": [
+      0.387,
+      0.387
+     ],
+     "rho": [
+      0.494,
+      0.053
+     ],
+     "a_rem": 0.531,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      true,
+      false
+     ],
+     "peak_err": 0.038
+    }
+   ]
+  },
+  {
+   "launched": "20261120_040542",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.6109042388990266,
+    0.48446059226986365
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 46.83,
+     "dur": 5.8,
+     "car": [
+      0.521,
+      0.411
+     ],
+     "path": [
+      0.375,
+      0.375
+     ],
+     "rho": [
+      0.389,
+      0.096
+     ],
+     "a_rem": 0.926,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.036
+    },
+    {
+     "t0": 69.1,
+     "dur": 6.56,
+     "car": [
+      0.624,
+      0.485
+     ],
+     "path": [
+      0.476,
+      0.476
+     ],
+     "rho": [
+      0.309,
+      0.019
+     ],
+     "a_rem": 0.723,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.041
+    }
+   ]
+  },
+  {
+   "launched": "20261120_040723",
+   "track": "highway_3lane_l3b_late_follower_commit_past",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7795226900735297,
+    0.68904257472597
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 36.64,
+     "dur": 5.15,
+     "car": [
+      0.809,
+      0.691
+     ],
+     "path": [
+      0.678,
+      0.678
+     ],
+     "rho": [
+      0.193,
+      0.019
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.076
+    },
+    {
+     "t0": 48.58,
+     "dur": 6.54,
+     "car": [
+      0.626,
+      0.485
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.309,
+      0.013
+     ],
+     "a_rem": 0.729,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.026
+    }
+   ]
+  },
+  {
+   "launched": "20261120_040905",
+   "track": "highway_3lane_l5_pass_and_return",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.8052430920105498,
+    0.7054994441568919
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 33.58,
+     "dur": 5.15,
+     "car": [
+      0.813,
+      0.706
+     ],
+     "path": [
+      0.716,
+      0.716
+     ],
+     "rho": [
+      0.135,
+      -0.013
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.074
+    },
+    {
+     "t0": 57.35,
+     "dur": 6.55,
+     "car": [
+      0.639,
+      0.495
+     ],
+     "path": [
+      0.479,
+      0.479
+     ],
+     "rho": [
+      0.335,
+      0.034
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.047
+    }
+   ]
+  },
+  {
+   "launched": "20261120_041058",
+   "track": "highway_3lane_l3c_reactive_aggressive_follower",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.736681912414464,
+    0.6719932034611822
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 37.13,
+     "dur": 5.15,
+     "car": [
+      0.762,
+      0.674
+     ],
+     "path": [
+      0.676,
+      0.676
+     ],
+     "rho": [
+      0.128,
+      -0.003
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.075
+    },
+    {
+     "t0": 49.02,
+     "dur": 6.54,
+     "car": [
+      0.721,
+      0.491
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.507,
+      0.027
+     ],
+     "a_rem": 0.728,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.035
+    },
+    {
+     "t0": 61.62,
+     "dur": 6.55,
+     "car": [
+      0.517,
+      0.379
+     ],
+     "path": [
+      0.377,
+      0.377
+     ],
+     "rho": [
+      0.371,
+      0.005
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.035
+    },
+    {
+     "t0": 74.99,
+     "dur": 6.53,
+     "car": [
+      0.569,
+      0.488
+     ],
+     "path": [
+      0.484,
+      0.484
+     ],
+     "rho": [
+      0.175,
+      0.009
+     ],
+     "a_rem": 0.731,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.042
+    }
+   ]
+  },
+  {
+   "launched": "20261120_041241",
+   "track": "highway_3lane_l3d_two_reactive_followers",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.744453989079573,
+    0.6887497275601702
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 37.22,
+     "dur": 5.15,
+     "car": [
+      0.757,
+      0.69
+     ],
+     "path": [
+      0.682,
+      0.682
+     ],
+     "rho": [
+      0.109,
+      0.011
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.078
+    },
+    {
+     "t0": 49.17,
+     "dur": 6.54,
+     "car": [
+      0.592,
+      0.498
+     ],
+     "path": [
+      0.48,
+      0.48
+     ],
+     "rho": [
+      0.235,
+      0.038
+     ],
+     "a_rem": 0.729,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.033
+    },
+    {
+     "t0": 70.14,
+     "dur": 6.55,
+     "car": [
+      0.551,
+      0.462
+     ],
+     "path": [
+      0.448,
+      0.448
+     ],
+     "rho": [
+      0.23,
+      0.031
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.035
+    },
+    {
+     "t0": 83.02,
+     "dur": 6.53,
+     "car": [
+      0.644,
+      0.491
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.347,
+      0.027
+     ],
+     "a_rem": 0.731,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.04
+    }
+   ]
+  },
+  {
+   "launched": "20261121_132255",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7537808478481254,
+    0.7500992102237267
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.44,
+     "dur": 5.15,
+     "car": [
+      0.756,
+      0.751
+     ],
+     "path": [
+      0.713,
+      0.713
+     ],
+     "rho": [
+      0.061,
+      0.054
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.093
+    },
+    {
+     "t0": 55.1,
+     "dur": 6.55,
+     "car": [
+      0.615,
+      0.493
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.287,
+      0.032
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.05
+    }
+   ]
+  },
+  {
+   "launched": "20261121_133605",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.8089657507019372,
+    0.7422709232196131
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.13,
+     "dur": 5.15,
+     "car": [
+      0.829,
+      0.745
+     ],
+     "path": [
+      0.723,
+      0.723
+     ],
+     "rho": [
+      0.147,
+      0.031
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.079
+    },
+    {
+     "t0": 54.83,
+     "dur": 6.55,
+     "car": [
+      0.646,
+      0.501
+     ],
+     "path": [
+      0.481,
+      0.481
+     ],
+     "rho": [
+      0.344,
+      0.042
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.052
+    }
+   ]
+  },
+  {
+   "launched": "20261121_133746",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": "overlay:exp_ab_lookahead_row_camera_model_acc_highway.yaml",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7607614395116509,
+    0.7339204102754027
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.27,
+     "dur": 5.15,
+     "car": [
+      0.761,
+      0.737
+     ],
+     "path": [
+      0.716,
+      0.716
+     ],
+     "rho": [
+      0.064,
+      0.03
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.088
+    },
+    {
+     "t0": 55.03,
+     "dur": 6.55,
+     "car": [
+      0.586,
+      0.499
+     ],
+     "path": [
+      0.479,
+      0.479
+     ],
+     "rho": [
+      0.223,
+      0.042
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.047
+    }
+   ]
+  },
+  {
+   "launched": "20261121_134950",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7694093444099864,
+    0.7693987709159226
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.03,
+     "dur": 5.15,
+     "car": [
+      0.772,
+      0.772
+     ],
+     "path": [
+      0.723,
+      0.723
+     ],
+     "rho": [
+      0.069,
+      0.068
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.106
+    },
+    {
+     "t0": 54.9,
+     "dur": 6.55,
+     "car": [
+      0.553,
+      0.51
+     ],
+     "path": [
+      0.477,
+      0.477
+     ],
+     "rho": [
+      0.159,
+      0.07
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.053
+    }
+   ]
+  },
+  {
+   "launched": "20261121_135131",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": "overlay:exp_ab_lookahead_row_camera_model_acc_highway.yaml",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7929033566532282,
+    0.7330696781476471
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.37,
+     "dur": 5.15,
+     "car": [
+      0.796,
+      0.735
+     ],
+     "path": [
+      0.707,
+      0.707
+     ],
+     "rho": [
+      0.127,
+      0.04
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.081
+    },
+    {
+     "t0": 55.17,
+     "dur": 6.55,
+     "car": [
+      0.522,
+      0.497
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.092,
+      0.04
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.048
+    }
+   ]
+  },
+  {
+   "launched": "20261121_143050",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7798965950292052,
+    0.7336656035234045
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.65,
+     "dur": 5.15,
+     "car": [
+      0.792,
+      0.74
+     ],
+     "path": [
+      0.727,
+      0.727
+     ],
+     "rho": [
+      0.089,
+      0.017
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.079
+    },
+    {
+     "t0": 55.41,
+     "dur": 6.55,
+     "car": [
+      0.587,
+      0.493
+     ],
+     "path": [
+      0.481,
+      0.481
+     ],
+     "rho": [
+      0.221,
+      0.026
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.042
+    }
+   ]
+  },
+  {
+   "launched": "20261121_143239",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": "overlay:exp_ab_lookahead_row_camera_model_acc_highway.yaml",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7572057441899035,
+    0.7251257232080073
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.53,
+     "dur": 5.15,
+     "car": [
+      0.777,
+      0.728
+     ],
+     "path": [
+      0.716,
+      0.716
+     ],
+     "rho": [
+      0.085,
+      0.016
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.076
+    },
+    {
+     "t0": 55.09,
+     "dur": 6.55,
+     "car": [
+      0.661,
+      0.488
+     ],
+     "path": [
+      0.481,
+      0.481
+     ],
+     "rho": [
+      0.376,
+      0.015
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.039
+    }
+   ]
+  },
+  {
+   "launched": "20261121_144554",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.8157700645572339,
+    0.7217014208436197
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.78,
+     "dur": 5.15,
+     "car": [
+      0.821,
+      0.726
+     ],
+     "path": [
+      0.715,
+      0.715
+     ],
+     "rho": [
+      0.147,
+      0.015
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.077
+    },
+    {
+     "t0": 55.47,
+     "dur": 6.55,
+     "car": [
+      0.647,
+      0.49
+     ],
+     "path": [
+      0.477,
+      0.477
+     ],
+     "rho": [
+      0.357,
+      0.027
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.044
+    }
+   ]
+  },
+  {
+   "launched": "20261121_144743",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": "overlay:exp_ab_lookahead_row_camera_model_acc_highway.yaml",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.8909216899560614,
+    0.7116546543934573
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.8,
+     "dur": 5.15,
+     "car": [
+      0.9,
+      0.721
+     ],
+     "path": [
+      0.713,
+      0.713
+     ],
+     "rho": [
+      0.263,
+      0.011
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.08
+    },
+    {
+     "t0": 55.57,
+     "dur": 6.55,
+     "car": [
+      0.591,
+      0.499
+     ],
+     "path": [
+      0.48,
+      0.48
+     ],
+     "rho": [
+      0.232,
+      0.039
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.045
+    }
+   ]
+  },
+  {
+   "launched": "20261121_153631",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": "overlay:exp_ab_lookahead_row_camera_model_acc_highway.yaml",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7479303715732044,
+    0.724796087791379
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.17,
+     "dur": 5.15,
+     "car": [
+      0.758,
+      0.738
+     ],
+     "path": [
+      0.729,
+      0.729
+     ],
+     "rho": [
+      0.04,
+      0.013
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.073
+    },
+    {
+     "t0": 54.9,
+     "dur": 6.55,
+     "car": [
+      0.518,
+      0.493
+     ],
+     "path": [
+      0.477,
+      0.477
+     ],
+     "rho": [
+      0.085,
+      0.033
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.043
+    }
+   ]
+  },
+  {
+   "launched": "20261121_153812",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": "overlay:exp_ab_lookahead_row_camera_model_acc_highway.yaml",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7512099121881577,
+    0.7481776472801593
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.23,
+     "dur": 5.15,
+     "car": [
+      0.752,
+      0.75
+     ],
+     "path": [
+      0.72,
+      0.72
+     ],
+     "rho": [
+      0.044,
+      0.041
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.094
+    },
+    {
+     "t0": 54.94,
+     "dur": 6.55,
+     "car": [
+      0.576,
+      0.494
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.205,
+      0.034
+     ],
+     "a_rem": 0.726,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.044
+    }
+   ]
+  },
+  {
+   "launched": "20261121_154001",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": "overlay:exp_ab_lookahead_row_camera_model_acc_highway.yaml",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7651432633123201,
+    0.7238851953297261
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.98,
+     "dur": 5.15,
+     "car": [
+      0.771,
+      0.725
+     ],
+     "path": [
+      0.716,
+      0.716
+     ],
+     "rho": [
+      0.077,
+      0.013
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.079
+    },
+    {
+     "t0": 55.66,
+     "dur": 6.55,
+     "car": [
+      0.579,
+      0.49
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.211,
+      0.025
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.045
+    }
+   ]
+  },
+  {
+   "launched": "20261121_154150",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": "overlay:exp_ab_lookahead_row_camera_model_acc_highway.yaml",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.808851953606298,
+    0.7295453874393775
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.5,
+     "dur": 5.15,
+     "car": [
+      0.81,
+      0.742
+     ],
+     "path": [
+      0.727,
+      0.727
+     ],
+     "rho": [
+      0.114,
+      0.02
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.079
+    },
+    {
+     "t0": 55.3,
+     "dur": 6.55,
+     "car": [
+      0.614,
+      0.489
+     ],
+     "path": [
+      0.479,
+      0.479
+     ],
+     "rho": [
+      0.283,
+      0.022
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.044
+    }
+   ]
+  },
+  {
+   "launched": "20261122_173628",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7378127981401652,
+    0.7412291336804508
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.68,
+     "dur": 5.15,
+     "car": [
+      0.74,
+      0.756
+     ],
+     "path": [
+      0.703,
+      0.703
+     ],
+     "rho": [
+      0.053,
+      0.075
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.1
+    },
+    {
+     "t0": 55.43,
+     "dur": 6.55,
+     "car": [
+      0.625,
+      0.495
+     ],
+     "path": [
+      0.48,
+      0.48
+     ],
+     "rho": [
+      0.302,
+      0.032
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.044
+    }
+   ]
+  },
+  {
+   "launched": "20261122_173808",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.6315520585556118,
+    0.49439907073974343
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 44.92,
+     "dur": 5.81,
+     "car": [
+      0.427,
+      0.401
+     ],
+     "path": [
+      0.385,
+      0.385
+     ],
+     "rho": [
+      0.109,
+      0.042
+     ],
+     "a_rem": 0.924,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.033
+    },
+    {
+     "t0": 66.91,
+     "dur": 6.56,
+     "car": [
+      0.639,
+      0.495
+     ],
+     "path": [
+      0.475,
+      0.475
+     ],
+     "rho": [
+      0.347,
+      0.042
+     ],
+     "a_rem": 0.724,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.046
+    }
+   ]
+  },
+  {
+   "launched": "20261122_173948",
+   "track": "highway_3lane_l3b_late_follower_commit_past",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7373242731818287,
+    0.6650369614362813
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 35.06,
+     "dur": 5.15,
+     "car": [
+      0.742,
+      0.669
+     ],
+     "path": [
+      0.663,
+      0.663
+     ],
+     "rho": [
+      0.119,
+      0.009
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.069
+    },
+    {
+     "t0": 47.02,
+     "dur": 6.54,
+     "car": [
+      0.569,
+      0.508
+     ],
+     "path": [
+      0.479,
+      0.479
+     ],
+     "rho": [
+      0.188,
+      0.06
+     ],
+     "a_rem": 0.729,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.044
+    }
+   ]
+  },
+  {
+   "launched": "20261122_174129",
+   "track": "highway_3lane_l3c_reactive_aggressive_follower",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.6597813155476437,
+    0.6596108725449932
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 35.43,
+     "dur": 5.15,
+     "car": [
+      0.67,
+      0.67
+     ],
+     "path": [
+      0.671,
+      0.671
+     ],
+     "rho": [
+      -0.001,
+      -0.001
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.068
+    },
+    {
+     "t0": 47.37,
+     "dur": 6.54,
+     "car": [
+      0.649,
+      0.515
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.358,
+      0.076
+     ],
+     "a_rem": 0.729,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.052
+    },
+    {
+     "t0": 60.03,
+     "dur": 6.55,
+     "car": [
+      0.375,
+      0.375
+     ],
+     "path": [
+      0.379,
+      0.379
+     ],
+     "rho": [
+      -0.012,
+      -0.011
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.037
+    },
+    {
+     "t0": 73.45,
+     "dur": 6.54,
+     "car": [
+      0.553,
+      0.498
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.158,
+      0.042
+     ],
+     "a_rem": 0.729,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.05
+    }
+   ]
+  },
+  {
+   "launched": "20261122_174309",
+   "track": "highway_3lane_l3d_two_reactive_followers",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.6919180118863256,
+    0.678998388350019
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 34.77,
+     "dur": 5.15,
+     "car": [
+      0.707,
+      0.686
+     ],
+     "path": [
+      0.656,
+      0.656
+     ],
+     "rho": [
+      0.079,
+      0.047
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.076
+    },
+    {
+     "t0": 46.65,
+     "dur": 6.54,
+     "car": [
+      0.512,
+      0.506
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.072,
+      0.059
+     ],
+     "a_rem": 0.728,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.039
+    },
+    {
+     "t0": 67.65,
+     "dur": 6.55,
+     "car": [
+      0.482,
+      0.474
+     ],
+     "path": [
+      0.449,
+      0.449
+     ],
+     "rho": [
+      0.072,
+      0.056
+     ],
+     "a_rem": 0.726,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.042
+    },
+    {
+     "t0": 80.45,
+     "dur": 6.53,
+     "car": [
+      0.507,
+      0.489
+     ],
+     "path": [
+      0.479,
+      0.479
+     ],
+     "rho": [
+      0.058,
+      0.021
+     ],
+     "a_rem": 0.731,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.04
+    }
+   ]
+  },
+  {
+   "launched": "20261122_174629",
+   "track": "highway_3lane_l5_pass_and_return",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7586454363500861,
+    0.7462221120174355
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.5,
+     "dur": 5.15,
+     "car": [
+      0.76,
+      0.751
+     ],
+     "path": [
+      0.717,
+      0.717
+     ],
+     "rho": [
+      0.061,
+      0.047
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.1
+    },
+    {
+     "t0": 55.22,
+     "dur": 6.55,
+     "car": [
+      0.592,
+      0.512
+     ],
+     "path": [
+      0.481,
+      0.481
+     ],
+     "rho": [
+      0.231,
+      0.065
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.058
+    }
+   ]
+  },
+  {
+   "launched": "20261122_220832",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.8094590017262876,
+    0.7284714747219813
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.47,
+     "dur": 5.15,
+     "car": [
+      0.832,
+      0.734
+     ],
+     "path": [
+      0.725,
+      0.725
+     ],
+     "rho": [
+      0.147,
+      0.012
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.079
+    },
+    {
+     "t0": 55.26,
+     "dur": 6.55,
+     "car": [
+      0.622,
+      0.487
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.301,
+      0.019
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.046
+    }
+   ]
+  },
+  {
+   "launched": "20261122_221016",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.5098384937337965,
+    0.4809784889220672
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 45.09,
+     "dur": 5.81,
+     "car": [
+      0.456,
+      0.402
+     ],
+     "path": [
+      0.385,
+      0.385
+     ],
+     "rho": [
+      0.185,
+      0.044
+     ],
+     "a_rem": 0.923,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.025
+    },
+    {
+     "t0": 67.06,
+     "dur": 6.56,
+     "car": [
+      0.534,
+      0.483
+     ],
+     "path": [
+      0.477,
+      0.477
+     ],
+     "rho": [
+      0.121,
+      0.013
+     ],
+     "a_rem": 0.724,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.042
+    }
+   ]
+  },
+  {
+   "launched": "20261122_221200",
+   "track": "highway_3lane_l3b_late_follower_commit_past",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.6833499881262266,
+    0.6744324043392627
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 35.55,
+     "dur": 5.15,
+     "car": [
+      0.69,
+      0.693
+     ],
+     "path": [
+      0.689,
+      0.689
+     ],
+     "rho": [
+      0.002,
+      0.006
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.081
+    },
+    {
+     "t0": 47.47,
+     "dur": 6.54,
+     "car": [
+      0.611,
+      0.509
+     ],
+     "path": [
+      0.479,
+      0.479
+     ],
+     "rho": [
+      0.276,
+      0.062
+     ],
+     "a_rem": 0.729,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.039
+    }
+   ]
+  },
+  {
+   "launched": "20261122_221344",
+   "track": "highway_3lane_l3c_reactive_aggressive_follower",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.712346665108004,
+    0.6850507328829629
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 35.1,
+     "dur": 5.15,
+     "car": [
+      0.716,
+      0.685
+     ],
+     "path": [
+      0.685,
+      0.685
+     ],
+     "rho": [
+      0.045,
+      0.0
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.077
+    },
+    {
+     "t0": 47.02,
+     "dur": 6.54,
+     "car": [
+      0.597,
+      0.509
+     ],
+     "path": [
+      0.479,
+      0.479
+     ],
+     "rho": [
+      0.248,
+      0.062
+     ],
+     "a_rem": 0.729,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.04
+    },
+    {
+     "t0": 59.62,
+     "dur": 6.55,
+     "car": [
+      0.445,
+      0.405
+     ],
+     "path": [
+      0.391,
+      0.391
+     ],
+     "rho": [
+      0.138,
+      0.035
+     ],
+     "a_rem": 0.726,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.035
+    },
+    {
+     "t0": 73.01,
+     "dur": 6.54,
+     "car": [
+      0.576,
+      0.483
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.205,
+      0.01
+     ],
+     "a_rem": 0.728,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.038
+    }
+   ]
+  },
+  {
+   "launched": "20261122_221527",
+   "track": "highway_3lane_l3d_two_reactive_followers",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7056675488434004,
+    0.6613519825040488
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 34.85,
+     "dur": 5.15,
+     "car": [
+      0.714,
+      0.67
+     ],
+     "path": [
+      0.668,
+      0.668
+     ],
+     "rho": [
+      0.069,
+      0.003
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.071
+    },
+    {
+     "t0": 46.74,
+     "dur": 6.54,
+     "car": [
+      0.663,
+      0.49
+     ],
+     "path": [
+      0.479,
+      0.479
+     ],
+     "rho": [
+      0.383,
+      0.024
+     ],
+     "a_rem": 0.728,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.028
+    },
+    {
+     "t0": 67.76,
+     "dur": 6.55,
+     "car": [
+      0.522,
+      0.459
+     ],
+     "path": [
+      0.446,
+      0.446
+     ],
+     "rho": [
+      0.171,
+      0.028
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.039
+    },
+    {
+     "t0": 80.56,
+     "dur": 6.53,
+     "car": [
+      0.595,
+      0.488
+     ],
+     "path": [
+      0.48,
+      0.48
+     ],
+     "rho": [
+      0.239,
+      0.015
+     ],
+     "a_rem": 0.731,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.038
+    }
+   ]
+  },
+  {
+   "launched": "20261122_221855",
+   "track": "highway_3lane_l5_pass_and_return",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7542686854209352,
+    0.6970930658280369
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.74,
+     "dur": 5.15,
+     "car": [
+      0.772,
+      0.709
+     ],
+     "path": [
+      0.722,
+      0.722
+     ],
+     "rho": [
+      0.069,
+      -0.018
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.081
+    },
+    {
+     "t0": 55.57,
+     "dur": 6.55,
+     "car": [
+      0.593,
+      0.494
+     ],
+     "path": [
+      0.48,
+      0.48
+     ],
+     "rho": [
+      0.236,
+      0.03
+     ],
+     "a_rem": 0.728,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.041
+    }
+   ]
+  },
+  {
+   "launched": "20261124_041646",
+   "track": "highway_3lane_l3d_two_reactive_followers",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7483126984636269,
+    0.6780972853302728
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 36.63,
+     "dur": 5.15,
+     "car": [
+      0.777,
+      0.68
+     ],
+     "path": [
+      0.697,
+      0.697
+     ],
+     "rho": [
+      0.115,
+      -0.025
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.073
+    },
+    {
+     "t0": 48.52,
+     "dur": 6.54,
+     "car": [
+      0.584,
+      0.496
+     ],
+     "path": [
+      0.477,
+      0.477
+     ],
+     "rho": [
+      0.225,
+      0.04
+     ],
+     "a_rem": 0.729,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.034
+    },
+    {
+     "t0": 69.5,
+     "dur": 6.55,
+     "car": [
+      0.533,
+      0.472
+     ],
+     "path": [
+      0.445,
+      0.445
+     ],
+     "rho": [
+      0.196,
+      0.061
+     ],
+     "a_rem": 0.726,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.036
+    },
+    {
+     "t0": 82.32,
+     "dur": 6.53,
+     "car": [
+      0.627,
+      0.488
+     ],
+     "path": [
+      0.479,
+      0.479
+     ],
+     "rho": [
+      0.309,
+      0.02
+     ],
+     "a_rem": 0.73,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.039
+    }
+   ]
+  },
+  {
+   "launched": "20261125_142649",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.9036628373295217,
+    0.7453501634299938
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 12.0,
+     "dur": 5.15,
+     "car": [
+      0.936,
+      0.752
+     ],
+     "path": [
+      0.732,
+      0.732
+     ],
+     "rho": [
+      0.279,
+      0.027
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.084
+    },
+    {
+     "t0": 35.53,
+     "dur": 6.55,
+     "car": [
+      0.597,
+      0.511
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.249,
+      0.069
+     ],
+     "a_rem": 0.726,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.06
+    }
+   ]
+  },
+  {
+   "launched": "20261125_144203",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "awake-mixed",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.5823828847237087,
+    0.5077849800388413
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 25.29,
+     "dur": 5.15,
+     "car": [
+      0.564,
+      0.509
+     ],
+     "path": [
+      0.471,
+      0.471
+     ],
+     "rho": [
+      0.197,
+      0.081
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.042
+    },
+    {
+     "t0": 46.91,
+     "dur": 6.56,
+     "car": [
+      0.583,
+      0.504
+     ],
+     "path": [
+      0.475,
+      0.475
+     ],
+     "rho": [
+      0.228,
+      0.062
+     ],
+     "a_rem": 0.724,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.053
+    }
+   ]
+  },
+  {
+   "launched": "20261125_144357",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.8204263822254096,
+    0.7179148526241492
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 12.23,
+     "dur": 5.15,
+     "car": [
+      0.823,
+      0.723
+     ],
+     "path": [
+      0.716,
+      0.716
+     ],
+     "rho": [
+      0.149,
+      0.01
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.075
+    },
+    {
+     "t0": 35.74,
+     "dur": 6.55,
+     "car": [
+      0.597,
+      0.501
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.249,
+      0.047
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.059
+    }
+   ]
+  },
+  {
+   "launched": "20261125_144906",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7910640705687649,
+    0.7690993100404633
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.3,
+     "dur": 5.15,
+     "car": [
+      0.799,
+      0.77
+     ],
+     "path": [
+      0.725,
+      0.725
+     ],
+     "rho": [
+      0.101,
+      0.061
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.093
+    },
+    {
+     "t0": 55.02,
+     "dur": 6.55,
+     "car": [
+      0.595,
+      0.5
+     ],
+     "path": [
+      0.477,
+      0.477
+     ],
+     "rho": [
+      0.248,
+      0.048
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.05
+    }
+   ]
+  },
+  {
+   "launched": "20261125_145050",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7280034759666802,
+    0.7276881393045356
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 12.07,
+     "dur": 5.15,
+     "car": [
+      0.729,
+      0.728
+     ],
+     "path": [
+      0.723,
+      0.723
+     ],
+     "rho": [
+      0.008,
+      0.007
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.076
+    },
+    {
+     "t0": 35.7,
+     "dur": 6.55,
+     "car": [
+      0.572,
+      0.498
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.197,
+      0.041
+     ],
+     "a_rem": 0.726,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.053
+    }
+   ]
+  },
+  {
+   "launched": "20261125_145234",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.6480611169499981,
+    0.49467086792006687
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 44.63,
+     "dur": 5.81,
+     "car": [
+      0.474,
+      0.412
+     ],
+     "path": [
+      0.393,
+      0.393
+     ],
+     "rho": [
+      0.204,
+      0.048
+     ],
+     "a_rem": 0.925,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.038
+    },
+    {
+     "t0": 66.53,
+     "dur": 6.56,
+     "car": [
+      0.655,
+      0.495
+     ],
+     "path": [
+      0.476,
+      0.476
+     ],
+     "rho": [
+      0.375,
+      0.04
+     ],
+     "a_rem": 0.724,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.042
+    }
+   ]
+  },
+  {
+   "launched": "20261125_145418",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "awake-mixed",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.5780092391080697,
+    0.5101650406916949
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 25.12,
+     "dur": 5.15,
+     "car": [
+      0.583,
+      0.512
+     ],
+     "path": [
+      0.48,
+      0.48
+     ],
+     "rho": [
+      0.215,
+      0.068
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.034
+    },
+    {
+     "t0": 46.58,
+     "dur": 6.56,
+     "car": [
+      0.528,
+      0.491
+     ],
+     "path": [
+      0.476,
+      0.476
+     ],
+     "rho": [
+      0.11,
+      0.032
+     ],
+     "a_rem": 0.724,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.041
+    }
+   ]
+  },
+  {
+   "launched": "20261125_145601",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7925419958360584,
+    0.7419484201818972
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.47,
+     "dur": 5.15,
+     "car": [
+      0.802,
+      0.744
+     ],
+     "path": [
+      0.711,
+      0.711
+     ],
+     "rho": [
+      0.128,
+      0.047
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.09
+    },
+    {
+     "t0": 55.2,
+     "dur": 6.55,
+     "car": [
+      0.504,
+      0.501
+     ],
+     "path": [
+      0.477,
+      0.477
+     ],
+     "rho": [
+      0.057,
+      0.05
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.049
+    }
+   ]
+  },
+  {
+   "launched": "20261125_145745",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7558885685415464,
+    0.7373564597219295
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 12.18,
+     "dur": 5.15,
+     "car": [
+      0.757,
+      0.744
+     ],
+     "path": [
+      0.731,
+      0.731
+     ],
+     "rho": [
+      0.035,
+      0.017
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.077
+    },
+    {
+     "t0": 35.72,
+     "dur": 6.55,
+     "car": [
+      0.657,
+      0.501
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.375,
+      0.049
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.057
+    }
+   ]
+  },
+  {
+   "launched": "20261125_145928",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.5741838096606542,
+    0.49315055211406383
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 44.72,
+     "dur": 5.81,
+     "car": [
+      0.431,
+      0.392
+     ],
+     "path": [
+      0.386,
+      0.386
+     ],
+     "rho": [
+      0.116,
+      0.017
+     ],
+     "a_rem": 0.925,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.029
+    },
+    {
+     "t0": 66.6,
+     "dur": 6.56,
+     "car": [
+      0.576,
+      0.494
+     ],
+     "path": [
+      0.476,
+      0.476
+     ],
+     "rho": [
+      0.208,
+      0.038
+     ],
+     "a_rem": 0.724,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.038
+    }
+   ]
+  },
+  {
+   "launched": "20261125_150112",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "awake-mixed",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.6320259711568385,
+    0.5065019082588136
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 24.96,
+     "dur": 5.15,
+     "car": [
+      0.554,
+      0.507
+     ],
+     "path": [
+      0.482,
+      0.482
+     ],
+     "rho": [
+      0.15,
+      0.052
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.045
+    },
+    {
+     "t0": 46.58,
+     "dur": 6.56,
+     "car": [
+      0.637,
+      0.501
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.334,
+      0.05
+     ],
+     "a_rem": 0.724,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.053
+    }
+   ]
+  },
+  {
+   "launched": "20261125_150255",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.723127274229778,
+    0.7343286816030697
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.35,
+     "dur": 5.15,
+     "car": [
+      0.733,
+      0.74
+     ],
+     "path": [
+      0.722,
+      0.722
+     ],
+     "rho": [
+      0.016,
+      0.026
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.097
+    },
+    {
+     "t0": 55.1,
+     "dur": 6.55,
+     "car": [
+      0.669,
+      0.507
+     ],
+     "path": [
+      0.479,
+      0.479
+     ],
+     "rho": [
+      0.397,
+      0.059
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.058
+    }
+   ]
+  },
+  {
+   "launched": "20261125_150439",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "awake-mixed",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.887369397205175,
+    0.7319323718547874
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 12.0,
+     "dur": 5.15,
+     "car": [
+      0.908,
+      0.743
+     ],
+     "path": [
+      0.728,
+      0.728
+     ],
+     "rho": [
+      0.248,
+      0.022
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.078
+    },
+    {
+     "t0": 35.52,
+     "dur": 6.55,
+     "car": [
+      0.561,
+      0.515
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.173,
+      0.076
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.05
+    }
+   ]
+  },
+  {
+   "launched": "20261125_150622",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.5176979634442225,
+    0.5023916562399077
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 45.13,
+     "dur": 5.8,
+     "car": [
+      0.431,
+      0.399
+     ],
+     "path": [
+      0.389,
+      0.389
+     ],
+     "rho": [
+      0.109,
+      0.025
+     ],
+     "a_rem": 0.926,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.038
+    },
+    {
+     "t0": 67.0,
+     "dur": 6.56,
+     "car": [
+      0.519,
+      0.503
+     ],
+     "path": [
+      0.474,
+      0.474
+     ],
+     "rho": [
+      0.094,
+      0.061
+     ],
+     "a_rem": 0.723,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.054
+    }
+   ]
+  },
+  {
+   "launched": "20261125_150806",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "awake-mixed",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.6203835781527823,
+    0.5104432068765014
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 25.45,
+     "dur": 5.15,
+     "car": [
+      0.607,
+      0.511
+     ],
+     "path": [
+      0.484,
+      0.484
+     ],
+     "rho": [
+      0.256,
+      0.057
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.043
+    },
+    {
+     "t0": 46.82,
+     "dur": 6.56,
+     "car": [
+      0.633,
+      0.482
+     ],
+     "path": [
+      0.475,
+      0.475
+     ],
+     "rho": [
+      0.332,
+      0.015
+     ],
+     "a_rem": 0.724,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.039
+    }
+   ]
+  },
+  {
+   "launched": "20261125_150955",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7204470699005062,
+    0.7164672762155744
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 12.27,
+     "dur": 5.15,
+     "car": [
+      0.721,
+      0.726
+     ],
+     "path": [
+      0.713,
+      0.713
+     ],
+     "rho": [
+      0.012,
+      0.019
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.082
+    },
+    {
+     "t0": 35.85,
+     "dur": 6.55,
+     "car": [
+      0.564,
+      0.492
+     ],
+     "path": [
+      0.479,
+      0.479
+     ],
+     "rho": [
+      0.178,
+      0.028
+     ],
+     "a_rem": 0.726,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.06
+    }
+   ]
+  },
+  {
+   "launched": "20261125_151144",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.75864788640888,
+    0.7162041694391237
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.71,
+     "dur": 5.15,
+     "car": [
+      0.771,
+      0.726
+     ],
+     "path": [
+      0.716,
+      0.716
+     ],
+     "rho": [
+      0.076,
+      0.013
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.076
+    },
+    {
+     "t0": 55.44,
+     "dur": 6.55,
+     "car": [
+      0.559,
+      0.491
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.17,
+      0.028
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.043
+    }
+   ]
+  },
+  {
+   "launched": "20261125_151332",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "asleep",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.644974196715879,
+    0.5025121783837413
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 25.21,
+     "dur": 5.15,
+     "car": [
+      0.544,
+      0.503
+     ],
+     "path": [
+      0.476,
+      0.476
+     ],
+     "rho": [
+      0.143,
+      0.056
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.036
+    },
+    {
+     "t0": 46.82,
+     "dur": 6.57,
+     "car": [
+      0.646,
+      0.483
+     ],
+     "path": [
+      0.475,
+      0.475
+     ],
+     "rho": [
+      0.36,
+      0.017
+     ],
+     "a_rem": 0.723,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.046
+    }
+   ]
+  },
+  {
+   "launched": "20261125_151521",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.5573931136235466,
+    0.4941606521607334
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 45.14,
+     "dur": 5.81,
+     "car": [
+      0.42,
+      0.397
+     ],
+     "path": [
+      0.385,
+      0.385
+     ],
+     "rho": [
+      0.092,
+      0.032
+     ],
+     "a_rem": 0.922,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.027
+    },
+    {
+     "t0": 66.97,
+     "dur": 6.57,
+     "car": [
+      0.559,
+      0.494
+     ],
+     "path": [
+      0.477,
+      0.477
+     ],
+     "rho": [
+      0.172,
+      0.037
+     ],
+     "a_rem": 0.723,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.044
+    }
+   ]
+  },
+  {
+   "launched": "20261125_151710",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7984520507953465,
+    0.7121712416410255
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 12.21,
+     "dur": 5.15,
+     "car": [
+      0.818,
+      0.716
+     ],
+     "path": [
+      0.721,
+      0.721
+     ],
+     "rho": [
+      0.134,
+      -0.008
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.075
+    },
+    {
+     "t0": 35.67,
+     "dur": 6.55,
+     "car": [
+      0.559,
+      0.5
+     ],
+     "path": [
+      0.479,
+      0.479
+     ],
+     "rho": [
+      0.166,
+      0.044
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.053
+    }
+   ]
+  },
+  {
+   "launched": "20261125_151858",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7362575951368772,
+    0.7194395634965783
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.78,
+     "dur": 5.15,
+     "car": [
+      0.745,
+      0.725
+     ],
+     "path": [
+      0.719,
+      0.719
+     ],
+     "rho": [
+      0.037,
+      0.009
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.076
+    },
+    {
+     "t0": 55.57,
+     "dur": 6.55,
+     "car": [
+      0.583,
+      0.49
+     ],
+     "path": [
+      0.48,
+      0.48
+     ],
+     "rho": [
+      0.216,
+      0.021
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.041
+    }
+   ]
+  },
+  {
+   "launched": "20261125_152047",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "asleep",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.5652581748536059,
+    0.4906025653083726
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 25.36,
+     "dur": 5.15,
+     "car": [
+      0.58,
+      0.493
+     ],
+     "path": [
+      0.468,
+      0.468
+     ],
+     "rho": [
+      0.238,
+      0.052
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.032
+    },
+    {
+     "t0": 46.86,
+     "dur": 6.57,
+     "car": [
+      0.536,
+      0.485
+     ],
+     "path": [
+      0.476,
+      0.476
+     ],
+     "rho": [
+      0.125,
+      0.019
+     ],
+     "a_rem": 0.723,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.043
+    }
+   ]
+  },
+  {
+   "launched": "20261125_152236",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.5735862652103781,
+    0.4811859130858706
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 44.8,
+     "dur": 5.81,
+     "car": [
+      0.456,
+      0.397
+     ],
+     "path": [
+      0.386,
+      0.386
+     ],
+     "rho": [
+      0.181,
+      0.029
+     ],
+     "a_rem": 0.924,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.027
+    },
+    {
+     "t0": 66.81,
+     "dur": 6.56,
+     "car": [
+      0.577,
+      0.482
+     ],
+     "path": [
+      0.474,
+      0.474
+     ],
+     "rho": [
+      0.218,
+      0.016
+     ],
+     "a_rem": 0.724,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.04
+    }
+   ]
+  },
+  {
+   "launched": "20261125_152425",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7502424448116024,
+    0.742211726028445
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 12.19,
+     "dur": 5.15,
+     "car": [
+      0.755,
+      0.749
+     ],
+     "path": [
+      0.728,
+      0.728
+     ],
+     "rho": [
+      0.036,
+      0.029
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.082
+    },
+    {
+     "t0": 35.67,
+     "dur": 6.55,
+     "car": [
+      0.619,
+      0.502
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.294,
+      0.05
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.059
+    }
+   ]
+  },
+  {
+   "launched": "20261125_152613",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.8379763854619655,
+    0.7597033260389281
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 31.76,
+     "dur": 5.15,
+     "car": [
+      0.843,
+      0.762
+     ],
+     "path": [
+      0.739,
+      0.739
+     ],
+     "rho": [
+      0.142,
+      0.032
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.084
+    },
+    {
+     "t0": 55.42,
+     "dur": 6.55,
+     "car": [
+      0.642,
+      0.492
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.342,
+      0.029
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.047
+    }
+   ]
+  },
+  {
+   "launched": "20261125_152802",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "asleep",
+   "experiment": "start_override:ego_initial_speed",
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.6137106858629363,
+    0.49840087909249137
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 25.03,
+     "dur": 5.15,
+     "car": [
+      0.564,
+      0.5
+     ],
+     "path": [
+      0.477,
+      0.477
+     ],
+     "rho": [
+      0.183,
+      0.048
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.034
+    },
+    {
+     "t0": 46.57,
+     "dur": 6.57,
+     "car": [
+      0.614,
+      0.491
+     ],
+     "path": [
+      0.475,
+      0.475
+     ],
+     "rho": [
+      0.295,
+      0.034
+     ],
+     "a_rem": 0.723,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.044
+    }
+   ]
+  },
+  {
+   "launched": "20261125_152951",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.5596925777088227,
+    0.49186468124400345
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 45.04,
+     "dur": 5.81,
+     "car": [
+      0.472,
+      0.402
+     ],
+     "path": [
+      0.383,
+      0.383
+     ],
+     "rho": [
+      0.232,
+      0.049
+     ],
+     "a_rem": 0.923,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.026
+    },
+    {
+     "t0": 66.97,
+     "dur": 6.56,
+     "car": [
+      0.577,
+      0.492
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.209,
+      0.031
+     ],
+     "a_rem": 0.724,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.046
+    }
+   ]
+  },
+  {
+   "launched": "20261126_041349",
+   "track": "highway_3lane_l3c_reactive_aggressive_follower",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7740575487836554,
+    0.7065114254752124
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 36.34,
+     "dur": 5.15,
+     "car": [
+      0.792,
+      0.707
+     ],
+     "path": [
+      0.703,
+      0.703
+     ],
+     "rho": [
+      0.127,
+      0.007
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.086
+    },
+    {
+     "t0": 48.21,
+     "dur": 6.54,
+     "car": [
+      0.653,
+      0.488
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.368,
+      0.021
+     ],
+     "a_rem": 0.729,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.026
+    },
+    {
+     "t0": 60.86,
+     "dur": 6.55,
+     "car": [
+      0.417,
+      0.381
+     ],
+     "path": [
+      0.38,
+      0.38
+     ],
+     "rho": [
+      0.096,
+      0.003
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.037
+    },
+    {
+     "t0": 74.23,
+     "dur": 6.54,
+     "car": [
+      0.583,
+      0.489
+     ],
+     "path": [
+      0.48,
+      0.48
+     ],
+     "rho": [
+      0.213,
+      0.018
+     ],
+     "a_rem": 0.73,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.039
+    }
+   ]
+  },
+  {
+   "launched": "20261126_041536",
+   "track": "highway_3lane_l3d_two_reactive_followers",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7068114617812774,
+    0.6576843424700077
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 36.36,
+     "dur": 5.15,
+     "car": [
+      0.739,
+      0.662
+     ],
+     "path": [
+      0.672,
+      0.672
+     ],
+     "rho": [
+      0.099,
+      -0.015
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.065
+    },
+    {
+     "t0": 48.32,
+     "dur": 6.54,
+     "car": [
+      0.659,
+      0.503
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.377,
+      0.053
+     ],
+     "a_rem": 0.729,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.032
+    },
+    {
+     "t0": 69.35,
+     "dur": 6.55,
+     "car": [
+      0.589,
+      0.47
+     ],
+     "path": [
+      0.448,
+      0.448
+     ],
+     "rho": [
+      0.314,
+      0.049
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.037
+    },
+    {
+     "t0": 82.22,
+     "dur": 6.54,
+     "car": [
+      0.589,
+      0.491
+     ],
+     "path": [
+      0.477,
+      0.477
+     ],
+     "rho": [
+      0.236,
+      0.03
+     ],
+     "a_rem": 0.729,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.043
+    }
+   ]
+  },
+  {
+   "launched": "20261127_040651",
+   "track": "highway_3lane_l2_pass_slow_lead",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7987397441539029,
+    0.7286722709734774
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 33.14,
+     "dur": 5.15,
+     "car": [
+      0.809,
+      0.736
+     ],
+     "path": [
+      0.721,
+      0.721
+     ],
+     "rho": [
+      0.123,
+      0.021
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.077
+    },
+    {
+     "t0": 56.95,
+     "dur": 6.55,
+     "car": [
+      0.605,
+      0.495
+     ],
+     "path": [
+      0.48,
+      0.48
+     ],
+     "rho": [
+      0.259,
+      0.031
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.041
+    }
+   ]
+  },
+  {
+   "launched": "20261127_041016",
+   "track": "highway_3lane_l3b_late_follower_commit_past",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7265959973406595,
+    0.674619548022703
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 36.12,
+     "dur": 5.15,
+     "car": [
+      0.727,
+      0.68
+     ],
+     "path": [
+      0.668,
+      0.668
+     ],
+     "rho": [
+      0.089,
+      0.019
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.07
+    },
+    {
+     "t0": 48.02,
+     "dur": 6.54,
+     "car": [
+      0.578,
+      0.503
+     ],
+     "path": [
+      0.481,
+      0.481
+     ],
+     "rho": [
+      0.203,
+      0.045
+     ],
+     "a_rem": 0.728,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.031
+    }
+   ]
+  },
+  {
+   "launched": "20261127_041200",
+   "track": "highway_3lane_l3c_reactive_aggressive_follower",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7598671637983534,
+    0.664035005494947
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 36.39,
+     "dur": 5.15,
+     "car": [
+      0.762,
+      0.665
+     ],
+     "path": [
+      0.673,
+      0.673
+     ],
+     "rho": [
+      0.132,
+      -0.013
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.068
+    },
+    {
+     "t0": 48.32,
+     "dur": 6.54,
+     "car": [
+      0.604,
+      0.492
+     ],
+     "path": [
+      0.481,
+      0.481
+     ],
+     "rho": [
+      0.255,
+      0.024
+     ],
+     "a_rem": 0.728,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.027
+    },
+    {
+     "t0": 60.96,
+     "dur": 6.55,
+     "car": [
+      0.508,
+      0.375
+     ],
+     "path": [
+      0.383,
+      0.383
+     ],
+     "rho": [
+      0.327,
+      -0.022
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.036
+    },
+    {
+     "t0": 74.4,
+     "dur": 6.54,
+     "car": [
+      0.58,
+      0.491
+     ],
+     "path": [
+      0.48,
+      0.48
+     ],
+     "rho": [
+      0.208,
+      0.025
+     ],
+     "a_rem": 0.729,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.041
+    }
+   ]
+  },
+  {
+   "launched": "20261127_041342",
+   "track": "highway_3lane_l3d_two_reactive_followers",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7580393309404497,
+    0.6656352005278133
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 36.39,
+     "dur": 5.15,
+     "car": [
+      0.783,
+      0.679
+     ],
+     "path": [
+      0.688,
+      0.688
+     ],
+     "rho": [
+      0.137,
+      -0.014
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.074
+    },
+    {
+     "t0": 48.3,
+     "dur": 6.54,
+     "car": [
+      0.662,
+      0.502
+     ],
+     "path": [
+      0.476,
+      0.476
+     ],
+     "rho": [
+      0.392,
+      0.056
+     ],
+     "a_rem": 0.728,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.039
+    },
+    {
+     "t0": 69.28,
+     "dur": 6.55,
+     "car": [
+      0.563,
+      0.457
+     ],
+     "path": [
+      0.444,
+      0.444
+     ],
+     "rho": [
+      0.269,
+      0.029
+     ],
+     "a_rem": 0.726,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.036
+    },
+    {
+     "t0": 82.17,
+     "dur": 6.54,
+     "car": [
+      0.592,
+      0.498
+     ],
+     "path": [
+      0.477,
+      0.477
+     ],
+     "rho": [
+      0.24,
+      0.043
+     ],
+     "a_rem": 0.73,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.045
+    }
+   ]
+  },
+  {
+   "launched": "20261128_040331",
+   "track": "i79_nb_km37_c1_pass_and_return",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7968259688835344,
+    0.7671497464179803
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 37.68,
+     "dur": 5.45,
+     "car": [
+      0.723,
+      0.631
+     ],
+     "path": [
+      0.574,
+      0.574
+     ],
+     "rho": [
+      0.259,
+      0.099
+     ],
+     "a_rem": 1.052,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.039
+    },
+    {
+     "t0": 62.94,
+     "dur": 5.54,
+     "car": [
+      0.801,
+      0.768
+     ],
+     "path": [
+      0.664,
+      0.664
+     ],
+     "rho": [
+      0.206,
+      0.157
+     ],
+     "a_rem": 1.014,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.06
+    }
+   ]
+  },
+  {
+   "launched": "20261130_041015",
+   "track": "i79_nb_km37_c4_abort_accelerating_follower",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.8061191169669529,
+    0.7235593795777717
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 49.73,
+     "dur": 5.36,
+     "car": [
+      0.5,
+      0.493
+     ],
+     "path": [
+      0.461,
+      0.461
+     ],
+     "rho": [
+      0.086,
+      0.07
+     ],
+     "a_rem": 1.086,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.021
+    },
+    {
+     "t0": 71.7,
+     "dur": 5.55,
+     "car": [
+      0.808,
+      0.731
+     ],
+     "path": [
+      0.662,
+      0.662
+     ],
+     "rho": [
+      0.22,
+      0.103
+     ],
+     "a_rem": 1.012,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.053
+    }
+   ]
+  },
+  {
+   "launched": "20261130_041415",
+   "track": "highway_3lane_l5_pass_and_return",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7734031788780082,
+    0.7272552722133033
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 32.4,
+     "dur": 5.15,
+     "car": [
+      0.791,
+      0.729
+     ],
+     "path": [
+      0.722,
+      0.722
+     ],
+     "rho": [
+      0.096,
+      0.01
+     ],
+     "a_rem": 1.177,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.08
+    },
+    {
+     "t0": 56.12,
+     "dur": 6.55,
+     "car": [
+      0.564,
+      0.492
+     ],
+     "path": [
+      0.48,
+      0.48
+     ],
+     "rho": [
+      0.174,
+      0.025
+     ],
+     "a_rem": 0.727,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.045
+    }
+   ]
+  },
+  {
+   "launched": "20261130_142720",
+   "track": "i79_nb_km37_c1_pass_and_return",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7546941180419328,
+    0.7440235018729956
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 36.63,
+     "dur": 5.45,
+     "car": [
+      0.723,
+      0.715
+     ],
+     "path": [
+      0.664,
+      0.664
+     ],
+     "rho": [
+      0.09,
+      0.077
+     ],
+     "a_rem": 1.051,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.042
+    },
+    {
+     "t0": 60.27,
+     "dur": 5.55,
+     "car": [
+      0.755,
+      0.745
+     ],
+     "path": [
+      0.661,
+      0.661
+     ],
+     "rho": [
+      0.143,
+      0.128
+     ],
+     "a_rem": 1.014,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.056
+    }
+   ]
+  },
+  {
+   "launched": "20261130_143127",
+   "track": "highway_3lane_l3_abort_accelerating_follower",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.5226364322580207,
+    0.4858636856081785
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 44.67,
+     "dur": 5.82,
+     "car": [
+      0.439,
+      0.403
+     ],
+     "path": [
+      0.385,
+      0.385
+     ],
+     "rho": [
+      0.14,
+      0.046
+     ],
+     "a_rem": 0.921,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.025
+    },
+    {
+     "t0": 66.58,
+     "dur": 6.56,
+     "car": [
+      0.549,
+      0.486
+     ],
+     "path": [
+      0.478,
+      0.478
+     ],
+     "rho": [
+      0.149,
+      0.018
+     ],
+     "a_rem": 0.724,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.046
+    }
+   ]
+  },
+  {
+   "launched": "20261130_150843",
+   "track": "i79_nb_km37_c1_pass_and_return",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.8492048358961903,
+    0.7306555509567383
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 36.84,
+     "dur": 5.45,
+     "car": [
+      0.734,
+      0.69
+     ],
+     "path": [
+      0.666,
+      0.666
+     ],
+     "rho": [
+      0.102,
+      0.037
+     ],
+     "a_rem": 1.051,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.046
+    },
+    {
+     "t0": 60.82,
+     "dur": 5.55,
+     "car": [
+      0.851,
+      0.738
+     ],
+     "path": [
+      0.664,
+      0.664
+     ],
+     "rho": [
+      0.281,
+      0.112
+     ],
+     "a_rem": 1.014,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.056
+    }
+   ]
+  },
+  {
+   "launched": "20261130_151102",
+   "track": "i79_nb_km37_c4_abort_accelerating_follower",
+   "pattern": "asleep",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.8216140610256961,
+    0.756120920181366
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 49.17,
+     "dur": 5.36,
+     "car": [
+      0.523,
+      0.48
+     ],
+     "path": [
+      0.46,
+      0.46
+     ],
+     "rho": [
+      0.136,
+      0.043
+     ],
+     "a_rem": 1.086,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.022
+    },
+    {
+     "t0": 71.06,
+     "dur": 5.55,
+     "car": [
+      0.83,
+      0.758
+     ],
+     "path": [
+      0.66,
+      0.66
+     ],
+     "rho": [
+      0.258,
+      0.149
+     ],
+     "a_rem": 1.012,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.058
+    }
+   ]
+  },
+  {
+   "launched": "20261130_152116",
+   "track": "i79_nb_km37_c1_pass_and_return",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    1.037216540957549,
+    0.8296301364897892
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 36.2,
+     "dur": 5.45,
+     "car": [
+      0.741,
+      0.724
+     ],
+     "path": [
+      0.667,
+      0.667
+     ],
+     "rho": [
+      0.111,
+      0.085
+     ],
+     "a_rem": 1.052,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.047
+    },
+    {
+     "t0": 59.98,
+     "dur": 5.55,
+     "car": [
+      1.045,
+      0.833
+     ],
+     "path": [
+      0.661,
+      0.661
+     ],
+     "rho": [
+      0.579,
+      0.259
+     ],
+     "a_rem": 1.014,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.094
+    }
+   ]
+  },
+  {
+   "launched": "20261130_152337",
+   "track": "i79_nb_km37_c4_abort_accelerating_follower",
+   "pattern": "awake-mixed",
+   "experiment": null,
+   "rho_planner": 0.5,
+   "budget_g": 0.12,
+   "lane_compliance_accel_p95": [
+    0.7867762388063252,
+    0.7459870576858699
+   ],
+   "lane_compliance_score": [
+    100.0,
+    100.0
+   ],
+   "changes": [
+    {
+     "t0": 48.65,
+     "dur": 5.36,
+     "car": [
+      0.536,
+      0.5
+     ],
+     "path": [
+      0.471,
+      0.471
+     ],
+     "rho": [
+      0.136,
+      0.06
+     ],
+     "a_rem": 1.085,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.035
+    },
+    {
+     "t0": 70.47,
+     "dur": 5.55,
+     "car": [
+      0.811,
+      0.747
+     ],
+     "path": [
+      0.663,
+      0.663
+     ],
+     "rho": [
+      0.224,
+      0.127
+     ],
+     "a_rem": 1.013,
+     "over": [
+      false,
+      false
+     ],
+     "under_res": [
+      false,
+      false
+     ],
+     "peak_err": 0.081
+    }
+   ]
+  }
+ ],
+ "pairs_are": "[legacy render_stamp, corrected physics_step]",
+ "earlier_arm_rho_planner_0_35": {
+  "what": "the pool's surviving runs of the arm the 2026-11-18 identification measured (planner reserve 0.35), re-read on both rulers",
+  "runs": 10,
+  "changes": 32,
+  "runs_at_0_10_g_production": 7,
+  "runs_at_0_12_g_overlay": 3,
+  "tracks": [
+   "highway_3lane_l2_pass_slow_lead",
+   "highway_3lane_l3b_late_follower_commit_past",
+   "highway_3lane_l3c_reactive_aggressive_follower",
+   "highway_3lane_l3d_two_reactive_followers"
+  ],
+  "launched": [
+   "20261115",
+   "20261118"
+  ],
+  "rho_max": [
+   0.494,
+   0.075
+  ],
+  "on_arc_at_0_10_g": {
+   "n": 15,
+   "a_rem_range": [
+    0.53,
+    0.535
+   ],
+   "car_minus_path_max": [
+    0.193,
+    0.025
+   ],
+   "rho_max": [
+    0.494,
+    0.066
+   ]
+  }
+ }
+}

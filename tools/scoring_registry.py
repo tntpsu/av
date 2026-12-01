@@ -298,6 +298,11 @@ LANE_CHANGE_ABORT_WINDOW_SCORING: str = "safety"   # 2026-11-14 (T-LANE-CHANGE-A
                                                  # it leaves the comfort term (lateral accel p95 is a PLANNED-manoeuvre quantity; the arrest is designed to 1.5 m/s²) and
                                                  # is judged on safety: the car's body beyond the ORIGIN lane's in-band for ≥ 3 frames after the abort = an abort crossing
                                                  # (the unintended-crossing penalty). "comfort" = legacy (every manoeuvre window in the comfort term, no crossing test inside it)
+POSE_RATE_TIME_BASE: str = "physics_step"    # 2026-12-01 (T-LC-OVERHEAD-RULER-POSE-CLOCK): the clock a POSE-derived lane-change rate is formed on. The stamp is
+                                                 # the RENDER frame's Time.time; the pose is the rigidbody at the last 20 ms physics step = 0.02·floor(stamp / 0.02),
+                                                 # up to 20 ms older by an amount that changes every frame. On the stamp a car exactly on its path read a median +0.07, up to +0.23
+                                                 # m/s² over the path's own p95 (C1 awake return 1.045 → 0.833). The car's offset is re-timed where the recording shows
+                                                 # whole steps on that grid (tools/pose_clock.py); the commanded path stays on the stamp. "render_stamp" = legacy
 LANE_CHANGE_LATERAL_ACCEL_P95_MAX: float = 1.5   # scored comfort term: lateral accel p95 during a change (10 Hz grid, 0.5 s smoothing);
                                                  # a 3.6 m cosine change over 4 s peaks at 1.1 m/s² (A/2·(π/T)²); ISO 2631 comfort ≈ 1.5
 LANE_LATERAL_ACCEL_PENALTY_PER_MPS2: float = 10.0

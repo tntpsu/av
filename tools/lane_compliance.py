@@ -71,6 +71,14 @@ def _reg():
     return reg
 
 
+def _pose_clock():
+    try:
+        from tools import pose_clock as pc
+    except ImportError:  # tools/ on sys.path
+        import pose_clock as pc  # type: ignore
+    return pc
+
+
 def _str_arr(f: h5py.File, key: str, n: int):
     if key not in f:
         return None
@@ -179,6 +187,7 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
         margin = _arr(f, "control/lane_change_safety_margin_mps2", n) if "control/lane_change_safety_margin_mps2" in f else None
         lane_count = int(np.nanmax(_arr(f, F_LANE_COUNT, n))) if F_LANE_COUNT in f else LANE_COUNT_DEFAULT
         lane_width = float(np.nanmedian(_arr(f, F_LANE_WIDTH, n))) if F_LANE_WIDTH in f else lane_width_from_lines(left, right)
+        clock = _pose_clock().pose_clock(f, n)
     if any(a is None for a in (t, v, sel_idx, ego_idx, sel_off, ct_sel)) or (scored and tgt is None):
         return {"status": "absent", "scored": False, "missing": ["length mismatch"]}
     # Phase 2 (2026-11-11): −1 = no LaneModel on that frame (pre-launch / missing GT) → the ego lane, never a clamp to lane 0.
@@ -306,7 +315,8 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
     car_off = ct_sel + sel_off
     # 2026-11-14: a justified abort is an EVASIVE manoeuvre (its arrest is designed to the evasive budget) — the comfort term reads PLANNED manoeuvres only
     rated = [w for c, w in zip(changes, windows) if not (abort_window_safety and c["outcome"] == "aborted_justified")]
-    rates = [lateral_rates(t[a:b + 1], car_off[a:b + 1]) for a, b in rated if b - a >= 8]
+    # 2026-12-01: the car's offset is a POSE — differentiated on the physics clock it was computed on, not the render stamp (tools/pose_clock.py)
+    rates = [lateral_rates(*_pose_clock().pose_window(clock, t, car_off, a, b)) for a, b in rated if b - a >= 8]
     accs = [r["accel_p95"] for r in rates if np.isfinite(r["accel_p95"])]
     jerks = [r["jerk_p95"] for r in rates if np.isfinite(r["jerk_p95"])]
     accel_p95 = float(max(accs)) if accs else float("nan")
@@ -336,6 +346,7 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
         "unintended_crossings": crossings, "n_unintended_crossings": len(crossings),
         "n_abort_crossings": sum(1 for c in crossings if c.get("during_abort")),
         "lateral_accel_p95_mps2": accel_p95, "lateral_jerk_p95_mps3": jerk_p95, "min_lead_gap_m": min_gap,
+        "lateral_rate_clock": clock["clock"], "lateral_rate_clock_reason": clock["reason"],
     }
 
 
@@ -392,7 +403,8 @@ def format_summary(s: Optional[Dict]) -> str:
             f"{s['lane_count']} lanes) · changes {s['n_changes']} ({s['n_success']} ok / {s['n_failed']} failed / {s['n_aborted']} aborted"
             f"{' / %d incomplete at the run end' % s['n_incomplete'] if s.get('n_incomplete') else ''}) · "
             f"unintended crossings {s['n_unintended_crossings']} · lateral accel P95 during changes "
-            f"{'%.2f m/s²' % acc if np.isfinite(acc) else 'n/a'} (jerk {'%.1f m/s³' % jerk if np.isfinite(jerk) else 'n/a'}, report-only) · "
+            f"{'%.2f m/s²' % acc if np.isfinite(acc) else 'n/a'} (jerk {'%.1f m/s³' % jerk if np.isfinite(jerk) else 'n/a'}, report-only; "
+            f"pose clock {s.get('lateral_rate_clock', 'render_stamp')}) · "
             f"min lead gap {'%.1f m' % gap if np.isfinite(gap) else 'n/a'} (lead only)")
 
 

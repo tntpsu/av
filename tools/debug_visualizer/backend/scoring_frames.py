@@ -50,6 +50,7 @@ from scoring_registry import (  # noqa: E402
     OUT_OF_LANE_FALLBACK_HALF_WIDTH_M,
     OUT_OF_LANE_GT_FRAME,
     PERCEPTION_STABILITY_REFERENCE,
+    POSE_RATE_TIME_BASE,
     SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE,
     LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE,
     LANE_CHANGE_ABORT_SCORING,
@@ -63,6 +64,7 @@ from scoring_registry import (  # noqa: E402
     TRAJECTORY_HEADING_SOURCE,
 )
 from tools.cadence_pattern import cadence_pattern, format_cadence  # noqa: E402,F401  (format_cadence: the lint header's line)
+from tools import pose_clock as _pose_clock  # noqa: E402
 from tools.drive_summary_core import (  # noqa: E402
     gt_out_of_lane_mask,
     oscillation_envelope_growth,
@@ -110,6 +112,7 @@ def registry_switches() -> Dict[str, object]:
         "perception_stability_reference": PERCEPTION_STABILITY_REFERENCE,   # 2026-11-17: Perception stability variance vs the GT lane lines
         "oscillation_growth_amplitude_floor_m": OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M,   # 2026-11-21: a stretch is GROWING only when its last window is at least this (0.0 = legacy)
         "oscillation_growth_end_ratio_min": OSCILLATION_GROWTH_END_RATIO_MIN,   # 2026-11-21: last window >= this × the earlier median = DIVERGING — 0.0 = off, NOT promoted (T-METRIC-OSC-GROWTH-END-ANCHOR)
+        "pose_rate_time_base": POSE_RATE_TIME_BASE,   # 2026-12-01 (T-LC-OVERHEAD-RULER-POSE-CLOCK): a lane-change rate formed from a POSE is on the physics clock the pose was computed on
     }
 
 
@@ -259,6 +262,12 @@ def resolve(f: h5py.File, n: Optional[int] = None) -> Dict:
         "heading_field": heading_field,
         "heading_rmse_rad": float(rmse),
     })
+
+    # ── pose clock (2026-12-01) ───────────────────────────────────────────────────────────────────────────────
+    # The clock THIS recording's pose-derived lane-change rates were formed on — the scorer's own resolver. A harness or pre-position recording
+    # resolves to the stamp whatever the switch says; the label is what tells a reader which clock a lane-change accel number is on.
+    _pc = _pose_clock.pose_clock(f)
+    out.update({"pose_rate_clock": _pc["clock"], "pose_rate_clock_reason": _pc["reason"], "pose_rate_clock_evidence": _pc.get("evidence")})
     return out
 
 
@@ -331,6 +340,11 @@ def labels(res: Dict) -> Dict:
         "rate_limit_saturation": {
             "source": res.get("rate_limit_flag_source"),
             "frames_saturated": int(np.sum(np.asarray(res["rate_limit_flag"]) > 0.5)) if res.get("rate_limit_flag") is not None else None,
+        },
+        "pose_rate": {
+            "clock": res.get("pose_rate_clock"),
+            "reason": res.get("pose_rate_clock_reason"),
+            "evidence": res.get("pose_rate_clock_evidence"),
         },
     }
 

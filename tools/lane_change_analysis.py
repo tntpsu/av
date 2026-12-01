@@ -480,7 +480,8 @@ CAR_OVER_BUDGET_TOL_MPS2 = 0.05   # 2026-11-14: the car's p95 may exceed a_rem b
 def tracking_overhead(f: h5py.File) -> Dict[str, Any]:
     """Per lane change: the tracking controller's lateral-acceleration OVERHEAD the planner's reserve must cover (T-LANE-CHANGE-OVERHEAD-REIDENTIFY,
     2026-11-13). ONE definition: over the `changing` frames, car p95 = `lateral_rates` of the car's road-frame offset, path p95 = the same of the commanded
-    path (offset − cross-track error), both on the 10 Hz uniform grid with the 0.5 s window (the LaneCompliance scorer's quantity);
+    path (offset − cross-track error), both on the 10 Hz uniform grid with the 0.5 s window (the LaneCompliance scorer's quantity) — the car on the
+    clock its pose belongs on (`tools/pose_clock.py`, 2026-12-01), the path on the frame's stamp;
     ρ_measured = car_p95 / path_p95 − 1. The planner designed the path for a_rem / (1 + ρ_planner), so a_rem = 5.7735·w/T²·(1 + ρ_planner) from the recorded
     duration; `car_over_budget` = car_p95 > a_rem (the reserve failed), `under_reserved` = ρ_measured > ρ_planner + RHO_UNDER_RESERVE_TOL. The window choice
     moves ρ by ±0.1 (the gate scripts' path-arc window read 0.07–0.38 where this reads 0.13–0.30 on the same runs) — quote the definition with the number.
@@ -491,13 +492,16 @@ def tracking_overhead(f: h5py.File) -> Dict[str, Any]:
     Status: "ok" | "under_reserved" | "over_budget" | "absent"."""
     try:
         from tools.lane_compliance import lateral_rates
+        from tools import pose_clock as pc
     except ImportError:  # pragma: no cover
         from lane_compliance import lateral_rates  # type: ignore
+        import pose_clock as pc  # type: ignore
     n = _n(f)
+    clock = pc.pose_clock(f, n)
     state = _str(f, F_STATE, n); e = _arr(f, F_REF_CT, n); rfo = _arr(f, F_RFO, n); t = _time(f, n); dur = _arr(f, F_DUR, n)
     length = _arr(f, F_LEN, n); speed = _arr(f, F_SPEED, n); v_target = _arr(f, F_TARGET_SPEED, n)
     if state is None or e is None or rfo is None or t is None:
-        return {"status": "absent", "changes": [], "rho_planner": None, "max_rho_measured": float("nan"), "max_car_p95": float("nan")}
+        return {"status": "absent", "changes": [], "rho_planner": None, "max_rho_measured": float("nan"), "max_car_p95": float("nan"), "car_rate_clock": clock["clock"]}
     cfg = lane_change_config(f)
     rho_pl = float(cfg.get("tracking_overhead_ratio", 0.0) or 0.0)
     budget = float(((snapshot(f).get("trajectory", {}) or {}).get("lateral_accel_budget_g", 0.10) or 0.10)) * 9.81
@@ -512,7 +516,8 @@ def tracking_overhead(f: h5py.File) -> Dict[str, Any]:
         while j + 1 < n and changing[j + 1]:
             j += 1
         if j - i >= 10 and (t[j] - t[i]) >= 2.0:            # an aborted change (≈ 1 s of `changing`) is not a sized manoeuvre: no overhead to measure
-            tt = t[i:j + 1]; car = lateral_rates(tt, rfo[i:j + 1]); path = lateral_rates(tt, rfo[i:j + 1] - e[i:j + 1])
+            # 2026-12-01: the CAR is a pose, on the physics clock; the PATH (offset − error, the pose cancels) is the planner's value on the frame's stamp
+            tt = t[i:j + 1]; car = lateral_rates(*pc.pose_window(clock, t, rfo, i, j)); path = lateral_rates(tt, rfo[i:j + 1] - e[i:j + 1])
             cp, pp = float(car.get("accel_p95", float("nan"))), float(path.get("accel_p95", float("nan")))
             rho = (cp / pp - 1.0) if (np.isfinite(cp) and np.isfinite(pp) and pp > 1e-3) else float("nan")
             T = float(np.nanmedian(dur[i:j + 1])) if dur is not None and np.isfinite(dur[i:j + 1]).any() else float(tt[-1] - tt[0])
@@ -537,7 +542,7 @@ def tracking_overhead(f: h5py.File) -> Dict[str, Any]:
         i = j + 1
     status = "absent" if not out else ("over_budget" if any(c["car_over_budget"] for c in out) else ("under_reserved" if any(c["under_reserved"] for c in out) else "ok"))
     rhos = [c["rho_measured"] for c in out if c["rho_measured"] is not None]
-    return {"status": status, "changes": out, "rho_planner": rho_pl, "budget": budget,
+    return {"status": status, "changes": out, "rho_planner": rho_pl, "budget": budget, "car_rate_clock": clock["clock"], "car_rate_clock_label": pc.label(clock),
             "max_rho_measured": float(max(rhos)) if rhos else float("nan"), "max_car_p95": float(max(c["car_p95"] for c in out)) if out else float("nan")}
 
 
@@ -560,6 +565,8 @@ def summary_lines(path: str | Path) -> List[str]:
                      f"(straight-road duration {float(np.sqrt(5.7735 * 3.6 / (_bud / (1.0 + _rho)))):.2f} s for 3.6 m)"
                      + ("  ← legacy sizing: perfect tracking assumed" if _rho <= 0.0 else ""))
         _to = tracking_overhead(f)   # 2026-11-13 (T-LANE-CHANGE-OVERHEAD-REIDENTIFY): the measured overhead per change, the planner's reserve vs the car
+        if _to.get("changes"):
+            lines.append(f"      car rate clock: {_to.get('car_rate_clock_label', _to.get('car_rate_clock'))}; the path stays on the frame's stamp")
         for _c in _to.get("changes", []):
             lines.append(f"      measured overhead @ {_c['t0_s']} s: car accel p95 {_c['car_p95']:.2f} vs path {_c['path_p95']:.2f} → ρ_measured {_c['rho_measured'] if _c['rho_measured'] is not None else float('nan'):+.2f} "
                          f"(planner ρ {_c['rho_planner']:.2f}, a_rem {_c['a_rem']:.2f}; changing-window p95 on the 10 Hz grid)"

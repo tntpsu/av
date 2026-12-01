@@ -1830,6 +1830,54 @@ def check_standstill_creep(f: h5py.File) -> Dict[str, Any]:
     return _finding(fid, title, "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
 
 
+# ── pose clock (T-LC-OVERHEAD-RULER-POSE-CLOCK, 2026-12-01) ────────────────────────────────────────────────────
+def check_pose_clock_physics_step(f: h5py.File) -> Dict[str, Any]:
+    """A recorded pose is on a clock the stamp can recover. `vehicle/unity_time` is the RENDER frame's Time.time; the pose is the car's rigidbody at
+    the last 20 ms physics step, up to 20 ms older by an amount that changes every frame. A rate formed from the pose against the stamp
+    differentiates that beat: a car exactly on its lane-change path read a median +0.07, up to +0.23 m/s² over the path's own lateral-accel p95 (205
+    pool changes, 2026-12-01) and missed a preregistered bar on it (C1 awake return 1.045 → 0.833). PASS when the distance moved per frame is a whole
+    number of physics steps AND the step index recovered from the stamp reproduces that number (`tools/pose_clock.py`: the scorer re-times the pose),
+    or when the pose follows its stamp (a harness, an interpolated rigidbody: the stamp is the pose's clock). WARN when it is on NEITHER — then every
+    pose-derived rate of the recording carries a beat nobody is correcting. SKIP without position / speed / clock or enough moving frames."""
+    fid, title, ref = "pose_clock_physics_step", "A recorded pose is on a clock the stamp can recover", "T-LC-OVERHEAD-RULER-POSE-CLOCK (2026-12-01)"
+    pc = _sf._pose_clock
+    fields = [pc.F_POSITION, pc.F_SPEED, pc.F_TIME]
+    missing = [k for k in fields if k not in f]
+    if missing:
+        return _skip(fid, title, missing, ref)
+    thr = (f"whole-step residual p95 ≤ {pc.WHOLE_STEP_RESIDUAL_P95_MAX} steps and step count from the stamp = the distance moved on ≥ "
+           f"{pc.STEP_AGREEMENT_MIN:.2f} of the intervals ({1000 * pc.PHYSICS_STEP_S:.0f} ms steps), or distance = speed × the stamp interval to p95 ≤ "
+           f"{pc.FOLLOWS_STAMP_RESIDUAL_P95_MAX} steps")
+    ev = pc.step_evidence(f[pc.F_TIME][:], f[pc.F_POSITION][:], f[pc.F_SPEED][:])
+    if ev is None:
+        return _finding(fid, title, "SKIP", f"fewer than {pc.MIN_MOVING_FRAMES} frames above {pc.MOVING_SPEED_MPS} m/s: the physics step cannot be read",
+                        threshold=thr, fields=fields, motivated_by=ref)
+    switch = str(getattr(pc._reg(), "POSE_RATE_TIME_BASE", "render_stamp"))      # the live registry — what the scorer reads
+    if ev["on_physics_grid"]:
+        left = ev["edge_frames_left_on_the_stamp_moving"]
+        detail = (f"the pose advances in whole {1000 * ev['step_s']:.0f} ms physics steps on the stamp's grid: the step count from the stamp = the distance "
+                  f"moved on {ev['agreement']:.4f} of {ev['agreement_intervals']} intervals (stamp alone, clear of a step edge: "
+                  f"{ev['agreement_clear_of_edges']:.4f} of {ev['agreement_clear_of_edges_intervals']}), whole-step residual p95 "
+                  f"{ev['whole_step_residual_p95']:.3f}; pose age median {ev['pose_age_ms_median']:.1f} ms, p95 {ev['pose_age_ms_p95']:.1f} ms; "
+                  f"{ev['edge_frames_moved_a_step']} of {ev['edge_frames']} edge frames placed a step ahead by distance"
+                  + (f", {left} moving edge frame(s) left on the stamp" if left else "")
+                  + (" — lane-change rates: the car on the physics clock, the path on the stamp" if switch == "physics_step" else
+                     f" — scoring_registry.POSE_RATE_TIME_BASE = {switch} (kill-switch): the scorer forms lane-change rates on the STAMP and they carry "
+                     "the beat"))
+        return _finding(fid, title, "PASS", detail, value=ev, threshold=thr, fields=fields, motivated_by=ref)
+    if ev["follows_stamp"]:
+        return _finding(fid, title, "PASS", f"the pose follows its stamp (distance per frame = speed × the stamp interval to p95 "
+                        f"{ev['stamp_residual_p95']:.3f} steps; whole-step residual p95 {ev['whole_step_residual_p95']:.3f}): a harness or an interpolated "
+                        "pose — rates are formed on the stamp", value=ev, threshold=thr, fields=fields, motivated_by=ref)
+    return _finding(fid, title, "WARN", f"the pose is on NEITHER clock: whole-step residual p95 {ev['whole_step_residual_p95']:.3f} steps, the step count from "
+                    f"the stamp = the distance moved on {ev['agreement']:.3f} of {ev['agreement_intervals']} intervals, distance vs speed × the stamp "
+                    f"interval p95 {ev['stamp_residual_p95']:.3f} steps — the scorer falls back to the stamp and every pose-derived rate of this recording "
+                    "(lane-change lateral accel, the measured tracking overhead) carries the pose / stamp beat. Check the WRITER: the player's Fixed "
+                    "Timestep (ProjectSettings/TimeManager.asset, 0.02), the car rigidbody's interpolation (CarPrefab m_Interpolate 0), and that "
+                    "vehicle/unity_time is Time.time of the frame the pose was read in; then tools/pose_clock.py EDGE_AMBIGUOUS_S on a run past "
+                    "≈ 2,000 s", value=ev, threshold=thr, fields=fields, motivated_by=ref)
+
+
 def gt_station_quantisation(f: h5py.File) -> Dict[str, Any]:
     """The two station arms a recording carries and what its data says about each: `traffic` from every gap's residual against its integrated closing
     speed, `ego` from the road-heading holds on constant-κ stretches (and the recorded station's own holds). state ∈ quantised / continuous /
@@ -2710,7 +2758,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
     check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_stale_speed_hold_binding, check_traffic_actor_reaction,
-    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_standstill_creep, check_spawn_pose, check_rolling_start_speed, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
+    check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_standstill_creep, check_pose_clock_physics_step, check_spawn_pose, check_rolling_start_speed, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
 ]
 
 

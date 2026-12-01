@@ -8,8 +8,6 @@ Research/development system — not production safety-critical.
 
 **Stage:** Stage 2 — Robustness, Infrastructure & Speed Expansion (active)
 **Current milestone:** S2-M1 complete — automated comfort-gate CI
-**Last hand-written commit:** 2026-05-06 (`8e95382`). Since then the repo has run
-nightly automation only. Confirm this line is still accurate before relying on it.
 
 ---
 
@@ -59,8 +57,7 @@ change, not a system change. Say so explicitly rather than reporting it as live.
 
 After completing work, update the relevant `docs/agent/*.md` files — including
 their `**Last updated:**` line. That line holds the current entry plus ONE
-`Previous:` — drop the older one when you add yours (it had chained 17 entries,
-13 KB per file, by 2026-11-16; the history is in the sections below it and in git).
+`Previous:` — drop the older one when you add yours.
 Read it with `sed -n 3p <file> | cut -c1-300`.
 
 **CLAUDE.md budget: ≤ 45 KB (`wc -c CLAUDE.md`).** This file is loaded into every session, every subagent
@@ -68,7 +65,7 @@ and every nightly job. A bullet under "Active Control Configuration" holds the c
 kill-switch and the read-X-before-Y rule — about five lines. Gate numbers, dated narrative, mechanism and
 refuted hypotheses go in `docs/agent/architecture.md` (the topic's section). When a setting is promoted,
 REPLACE its bullet; never append the gate report to it. A new not-comparable date is one row in "Comparison
-boundaries". Appending a report per promotion took this file to 88 KB by 2026-11-16.
+boundaries".
 
 **Testing-policy scope:** the user-level `CLAUDE.md` makes `TESTS.md` +
 `/coverage-matrix` a ship gate across projects. **That gate does not apply
@@ -374,6 +371,7 @@ on a run whose at-car error is small, check the FRAME, grid and window of the fi
 | `SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE = "active_writer"` (`"trajectory_ref_x"`) | The rate-limiter deduction reads the limiter of the writer that owned the frame. |
 | `PERCEPTION_STABILITY_REFERENCE = "gt_residual"` (`"vehicle_frame"`) | Perception "instability" is the variance of (perceived − GT) lane centre / width about each between-manoeuvre stretch's mean — detector error, not road geometry. A constant offset is reported (`perception_centre_bias_m`), not scored; read lint `perception_lines_vs_gt_lane` first. |
 | `LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE`, `LANE_CHANGE_ABORT_SCORING`, `LANE_CHANGE_ABORT_WINDOW_SCORING = "safety"`, `LANE_CHANGE_RUN_END_CENSORING = "incomplete"` (`"failed"`) | A successful change's frames leave time-in-target; a justified abort is unpenalised and judged on safety (the body stays in the origin lane), not comfort. A change still reachable when the recording stops is `incomplete` — unscored; the gate accepts it only as the LAST change. |
+| `POSE_RATE_TIME_BASE = "physics_step"` (`"render_stamp"`) | A lane-change rate of the car's POSE is timed on the 20 ms physics step the pose was computed on (`tools/pose_clock.py`); the path stays on the stamp. Lint `pose_clock_physics_step`. |
 
 **Layers:** eight. SpeedCompliance (8 %) scores utilisation against min(limit, target);
 LaneCompliance (8 %) scores time in the TARGET lane, change success / abort,
@@ -404,6 +402,7 @@ report-only. Definitions: `docs/agent/metrics.md` §7b.
 | 2026-11-21 evening | lane lines measured at the camera-model row | Perception layer and perceived width on graded / rolling tracks (corridors, hill, G1 / G2) |
 | 2026-11-22 / 23 | goldens + baselines re-registered; 11-23 ride-height start (launcher default; arm `vehicle/spawn_at_ride_height`) | sweep delta vs baseline; the `emergency_stops` ledger metric; the first second |
 | 2026-11-29 night | standstill launch admission | standing gap and Safety on C5 / G2 |
+| 2026-12-01 | lane-change rates on the physics clock | `car p95`, LaneCompliance accel, ρ measured |
 
 ### Reading a recording
 

@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-11-30 16:00 (T-ACC-H8-FAR-DETECTION-CONV-TIME — H8 RE-MEASURED, the 00:28 recommendation (a late engage) WITHDRAWN: no per-scenario radar range exists, a lead beyond 250 m still takes ≥ 27.5 s, and the curve cap cannot bind on R500 at 15 m/s. Revised recommendation: score the convergence time as its EXCESS over the kinematic minimum — scratch replay over the pool: H8 − 12.5 → 0, C4 − 3.3 → 0, C1 − 2.2 → 0, 21 samples unchanged; a scored quantity, NOT started, the user's go. T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED filed). Previous: 2026-11-30 15:45 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE RAN: NOT MET, 11 of 12 cells met; C1 awake missed criterion A — car lateral accel p95 on the return change 1.045 against the 0.982 WARN bar; the miss stands, no re-run. T-LC-OVERHEAD-RULER-POSE-CLOCK filed: ≈ 0.21 m/s² of that reading is the ruler differentiating a physics-clock pose against the render-clock stamp — diagnosed, not fixed; round 2 proposed, not started).
+**Last updated:** 2026-12-01 18:50 (T-LC-OVERHEAD-RULER-POSE-CLOCK — FIXED: lane-change rates of the car's pose on the 20 ms physics step behind `POSE_RATE_TIME_BASE`, lint `pose_clock_physics_step`; oracle ± 0.009 on 205 pool changes against up to +0.229 on the legacy ruler; the four round-1 lane-change runs re-read PASS, the round-1 reading stands. ρ on the corrected ruler ≤ 0.157 asleep / ≤ 0.259 awake against the planner's 0.50 — NOT changed, T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER filed for the user; T-LC-REFERENCE-ERROR-POSE-BEAT filed, not tested). Previous: 2026-11-30 16:00 (T-ACC-H8-FAR-DETECTION-CONV-TIME — H8 RE-MEASURED, the 00:28 recommendation (a late engage) WITHDRAWN: no per-scenario radar range exists, a lead beyond 250 m still takes ≥ 27.5 s, and the curve cap cannot bind on R500 at 15 m/s. Revised recommendation: score the convergence time as its EXCESS over the kinematic minimum — scratch replay over the pool: H8 − 12.5 → 0, C4 − 3.3 → 0, C1 − 2.2 → 0, 21 samples unchanged; a scored quantity, NOT started, the user's go. T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED filed).
 
 ---
 
@@ -372,7 +372,57 @@ sequences), a lint check for the clock convention and the PhilViz `scoring_frame
 cell, with the awake spread measured first on non-verdict runs. (4) Drive it. Whether bar (ii) is the bar the user wants is a separate
 question from whether the ruler reads right, and both are open.
 
-### T-LC-OVERHEAD-RULER-POSE-CLOCK — DIAGNOSED 2026-11-30 15:40, NOT FIXED (scoring / measurement; the criterion O2's gate missed): the lane-change accel ruler differentiates a physics-clock pose against the render-clock stamp
+### T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER — OPEN, filed 2026-12-01 (config / lane-change sizing; NOT started — the user's decision; O2 margin, later the speed outcome): on the corrected ruler the car needs 0.03–0.26 of extra sideways acceleration over its path, and the planner reserves 0.50
+
+**Serves:** O2 (how long a lane change is, and so where one fits); the speed outcome later (a_rem shrinks with speed).
+
+- **Measurement (offline, the pool, production functions; `data/reports/pose_clock_ruler_2026-12-01.json` → `reserve_on_the_corrected_ruler`).**
+  Production arm only — `tracking_overhead_ratio` 0.50 at 0.12 g, 50 runs launched 2026-11-20 … 11-30 on L2 / L3 / L3b / L3c / L3d / L5 /
+  C1 / C4, experiment recordings out. ρ measured = car p95 / path p95 − 1 on `POSE_RATE_TIME_BASE = "physics_step"`:
+
+  | Cadence | Runs / changes | ρ median | ρ p95 | ρ max | the max is |
+  |---|---|---|---|---|---|
+  | asleep | 33 / 84 | 0.026 | 0.102 | 0.157 | C1 return, the 11-28 04:03 nightly sample (car 0.768, path 0.664, a_rem 1.014) |
+  | awake-mixed | 17 / 38 | 0.048 | 0.091 | 0.259 | C1 return, the O2 gate's awake run (car 0.833, path 0.661, a_rem 1.014) |
+
+  On-arc changes (a_rem 0.72–0.73; n 65): ρ ≤ 0.076, car − path ≤ 0.037 m/s² (legacy ruler: 0.507 and 0.243). Car − path over all 122
+  changes: median 0.015, max 0.172 m/s². Headroom a_rem − car: smallest 0.181 m/s²; no change over its own a_rem. The seven largest ρ
+  are all the corridor's RETURN (C1 / C4: 0.103–0.259 over 7 runs); every L-scenario change reads ≤ 0.096.
+- **The previous setting, re-read (`earlier_arm_rho_planner_0_35`).** The ten ρ = 0.35 runs still in the pool (launched 11-15 … 11-18;
+  seven at 0.10 g, three at 0.12 g behind an overlay; L2 / L3b / L3c / L3d, 32 changes): legacy ruler ρ max 0.494 and car − path
+  0.193 m/s² on the R500-arc changes — the numbers the 11-18 identification reported — corrected ruler ρ ≤ 0.075, car − path ≤ 0.025.
+  The shorter path did not raise the overhead on the L scenarios. No corridor run exists at 0.35.
+- **What the 11-18 rule would give:** max over runs, worse regime, up to 0.05 → **0.30**.
+- **What it would buy:** the path is sized to a_rem / (1 + ρ) and its length goes with 1/√a — 0.50 → 0.30 is a ≈ 7 % shorter change.
+  Small.
+- **What it would cost / what is NOT measured:** the corridor — where the overhead is largest — has only ever been driven at 0.50; its
+  overhead on a shorter, sharper path is not measured and need not be the same ratio. The abort margin (0.20 m) was identified at 0.50
+  and must be re-identified. The awake spread rests on one C1 and one C4 sample. Awake-regular: not identified (one lane-change
+  recording in the pool).
+- **If taken:** a kill-switch overlay at 0.30 (and 0.35), A/B ≥ 5 runs per arm in BOTH cadence regimes on C1 + L2 + L3, the abort
+  margin re-identified at the candidate, the gate's C1 bar re-read, promotion report with what was not tested.
+- **My recommendation:** leave it at 0.50 until the speed outcome needs shorter changes. The gain is 7 %; the reserve is what kept
+  the corridor's return inside its budget on the one awake sample that read high.
+
+### T-LC-REFERENCE-ERROR-POSE-BEAT — OPEN, filed 2026-12-01 (lateral loop; a mechanism CANDIDATE, NOT tested; O2): during a lane change the controller compares a path on the stamp's clock with a pose on the physics clock
+
+**Serves:** O2 (the remainder of the awake-vs-asleep difference on the corridor return, after the ruler was corrected).
+
+- **What is established.** On the corrected ruler the gate's C1 awake return still reads highest of the four full-width returns —
+  0.833 against 0.738 / 0.758 / 0.747, ρ 0.26 against 0.11–0.15 — with a larger peak path error (0.094 m against 0.056–0.081). One run
+  per cell: the awake run-to-run spread is not measured, so this may be nothing more than spread.
+- **The candidate.** The commanded path advances with the frame's stamp (distance travelled, Python side); the pose it is compared with
+  is the rigidbody at the last physics step, 0–20 ms older by an amount that changes every frame (T-LC-OVERHEAD-RULER-POSE-CLOCK). At the
+  ≈ 1.2 m/s lateral speed of a change the reference error both writers read would then carry a frame-rate ripple of up to ≈ 20 mm that
+  is not car motion — the same beat the ruler read, now on the controller's input, and its sequence differs between the cadence
+  regimes. Not shown: that the ripple reaches the steering command, or that it is larger awake.
+- **First steps (cheap, no Unity):** (1) on the gate's C1 awake run, re-time the at-car error onto the physics step and compare its
+  frame-to-frame spectrum with the recorded one; (2) `python3 -m tools.lmpc_writers` on the same run; (3) inject the recorded pose-age
+  sequence of each regime into the dynamic-plant lane-change harness and compare car p95. Round 2 of the O2 gate drives the awake
+  lane-change cells three times each, which measures the spread this entry cannot tell from a mechanism.
+- **Not to do:** no weight, filter or reserve change on this candidate before step 3 shows it.
+
+### T-LC-OVERHEAD-RULER-POSE-CLOCK — FIXED 2026-12-01 (this entry's commit; diagnosed 2026-11-30 15:40; scoring / measurement; the criterion O2's gate missed; `POSE_RATE_TIME_BASE = "physics_step"`, kill `"render_stamp"`): the lane-change accel ruler differentiated a physics-clock pose against the render-clock stamp
 
 **Serves:** O2 (the gate's one miss); O0 (LaneCompliance reads the same ruler every night); the lane-change sizing (ρ was identified
 on it). Evidence: `data/reports/o2_corridor_gate_2026-11-30.json` → `diagnosis_after_the_verdict` (per-change table for the four
@@ -439,6 +489,60 @@ dynamic-plant harness on the awake cadence.
    without measuring it on the consumer in question.
 4. **Writer-side option:** record the physics time (`Time.fixedTime`) with the vehicle state, so a consumer reads the pose's clock
    instead of reconstructing it — C# + a player rebuild + a comparison boundary; not today, the user's go.
+
+#### Fix (2026-12-01) — the corrected ruler, behind a switch (the user's go: "Go", 12-01, to round 2 starting with this)
+
+- **Design.** `tools/pose_clock.py`. The pose a frame carries is the rigidbody at physics step k = floor(`unity_time` / 0.02) — the
+  phase is recoverable from the stamp (correction 1 below). Within 1 ms of a step edge the float32 stamp is not trusted to say whether the
+  step had run; there the whole number of steps the car MOVED since its neighbour decides, and a stopped or slow car keeps the stamp's.
+  `pose_window()` returns a window's samples on that clock (two frames inside one step are one sample). Only the CAR is re-timed: the
+  commanded path is computed by Python at the stamp and stays on it.
+- **Switch.** `scoring_registry.POSE_RATE_TIME_BASE = "physics_step"`; kill `"render_stamp"` reproduces the legacy numbers bit for bit
+  (`tests/test_pose_clock.py::TestSwitch`). Consumers: `tools/lane_compliance.py` (lateral accel during a change; `lateral_rate_clock`
+  in its result), `tools/lane_change_analysis.tracking_overhead` (car p95, ρ measured; `car_rate_clock`), the detail of three
+  `lane_change_scenario_gate.py` checks, PhilViz (`scoring_frames.resolve` → `pose_rate_clock`). Comparison boundary 2026-12-01.
+- **Lint.** `pose_clock_physics_step` (44 checks): pose on the physics grid → PASS, the scorer re-times; pose follows its stamp (a
+  harness) → PASS, rates stay on the stamp; neither → WARN naming the writer. Pool replay, 548 recordings with the twelve gate runs:
+  545 PASS on the grid (agreement 1.0000 on every one; stamp residual p95 0.65–0.81 steps), 2 SKIP (too few moving frames), 1 file
+  unreadable; none follows its stamp, none WARNs.
+- **Oracle over the pool (205 changes; a car exactly ON the commanded path, minus the path's own p95).** On the stamp: median +0.068,
+  p95 +0.162, max +0.229, off by more than 0.02 on 168. On the physics step: median 0.000, −0.009 … +0.007, off by more than 0.02 on
+  none. The stamp-floor alone gives the same distribution on the pool: no pool change is late enough in a run for the edge frames to matter.
+- **The ruler over the pool (88 recordings with a change, 31 of them experiments).** Car p95 corrected − legacy: median −0.073, range
+  −0.230 … +0.016; asleep −0.087 (n 126), awake-mixed −0.047 (n 75), awake-regular −0.007 (n 4). `car_over_budget` 4 → 3,
+  `under_reserved` 6 → 3, over the 0.968 × a_rem bar 10 → 3 — the three left are experiment recordings at a 0.10 g budget.
+  LaneCompliance's SCORE moves on one recording (an experiment, 99.69 → 100.0) and on no production one. Goldens and scoring
+  baselines: zero delta, nothing re-registered.
+- **The four round-1 lane-change runs, re-read by the production gate** (a re-read of runs whose verdict is recorded — the round-1
+  reading, NOT MET at 11 of 12, stands; round 2 is new drives):
+
+  | Run (launched 11-30) | car p95 per change, legacy → corrected | bar (0.968 × a_rem) | ρ measured, corrected | gate, corrected ruler |
+  |---|---|---|---|---|
+  | C1 asleep 15:08 | 0.734 → 0.690, 0.851 → 0.738 | 1.018, 0.982 | 0.037, 0.112 | PASS |
+  | C4 asleep 15:11 | 0.523 → 0.480, 0.830 → 0.758 | 1.052, 0.980 | 0.043, 0.149 | PASS |
+  | C1 awake 15:21 | 0.741 → 0.724, **1.045 → 0.833** | 1.019, 0.982 | 0.085, 0.259 | PASS (was WARN) |
+  | C4 awake 15:23 | 0.536 → 0.500, 0.811 → 0.747 | 1.051, 0.981 | 0.060, 0.127 | PASS |
+
+- **Tests.** `tests/test_pose_clock.py` (16: the missed window as a stored fixture, the on-path oracle, the stamp-edge cases, the
+  kill-switch), `TestPoseClockPhysicsStep` (8) in `tests/test_philviz_invariant_lint.py`, the PhilViz route in
+  `tests/test_philviz_scoring_frames_parity.py`. Lane-change, scoring-regression, comfort-gate and lint suites green (403 passed + 1
+  xfailed; 290 passed); the full `pytest tests/` is the nightly's.
+- **NOT tested.** A lane change later than ≈ 80 s into a run on a real recording — none exists in the pool; the edge-frame rule there
+  is covered by synthetic cadences only (where the stamp-floor alone reads up to +0.18 over the truth and the full rule stays within
+  ± 0.003). Whether
+  the abort-margin identification (0.20 m) carries any of the clock artefact. Other pose-derived rates (item 3 below) — still not
+  measured. The lint's WARN branch has no pool instance. The awake-regular cadence: one lane-change recording, and on a regular 50 ms
+  loop this ruler's 10 Hz grid lands on every second frame and hides the beat. No new drive: round 2 is that evidence.
+
+#### Corrections to the diagnosis above (2026-12-01)
+
+1. **"No physics time is recorded" and the oracle's "unknown constant phase of 0–15 ms"** — the physics time is recoverable: the pose
+   sits at 0.02 · floor(stamp / 0.02) on every one of the pool's 545 measurable recordings. There is no free phase.
+2. **"It reconstructs the physics time by counting steps (drift ≤ ± 17 ms)"** — superseded: the step index is absolute.
+3. **"A max picks the worst clock sequence as much as the worst tracking" (item 1)** — now measured: on the corrected ruler the
+   production arm reads ρ ≤ 0.157 asleep and ≤ 0.259 awake-mixed against 0.507 / 0.579 on the legacy one. The 11-18 identification
+   (0.497 / 0.472, "≈ 0.19 m/s² on the arc") was mostly the clock: T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER.
+4. **"A smaller real difference may remain"** — still open, now with a candidate: T-LC-REFERENCE-ERROR-POSE-BEAT.
 
 ### T-LC-STALE-HOLD-DURING-CHANGE — FIXED 2026-11-29 12:24 (`acfeebe`; longitudinal + perception; the speed hold acts only off the lane model — switch `ecd64a4`, promoted on the user's go; the lane-line pairing behind it is untouched, T-PERC-MULTILANE-CV-FALLBACK; O2): in the corridor's passing lane the speed target follows the car
 

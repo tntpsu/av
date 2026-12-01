@@ -1869,3 +1869,93 @@ class TestStandstillCreep:
             assert r["severity"] == ("PASS" if arm == "idm_admission" else "WARN"), (os.path.basename(p), arm, r["detail"])
         if not any(seen.values()):
             pytest.skip("no G2 / C5 recording with a stand on disk")
+
+
+class TestPoseClockPhysicsStep:
+    """T-LC-OVERHEAD-RULER-POSE-CLOCK (2026-12-01): the stamp is the render frame's, the pose is the last 20 ms physics step's — the check says which
+    clock the recording's pose is on, and WARNs only when it is on neither."""
+    FID = "pose_clock_physics_step"
+    STEP = 0.02
+
+    @staticmethod
+    def _stamps(n: int = 1200) -> np.ndarray:
+        return 0.013 + np.concatenate([[0.0], np.cumsum(np.tile([0.036, 0.070], n // 2)[:n - 1])])        # the display-asleep loop
+
+    def _file(self, tmp_path: Path, pose_time, *, v: float = 10.0, position: bool = True, stamps=None) -> Path:
+        t = self._stamps() if stamps is None else stamps
+        z = v * np.asarray(pose_time(t), dtype=float); n = len(t)
+        p = tmp_path / "pose.h5"
+        with h5py.File(p, "w") as f:
+            f[il.UNITY_TIME] = t
+            f[il.SPEED] = np.full(n, v, dtype=np.float32)
+            if position:
+                f["vehicle/position"] = np.column_stack([np.zeros(n), np.zeros(n), z])
+        return p
+
+    def _check(self, path: Path):
+        with h5py.File(path, "r") as f:
+            return il.check_pose_clock_physics_step(f)
+
+    def _on_grid(self, t):
+        return self.STEP * np.floor(t / self.STEP + 1e-9)
+
+    def test_registered(self):
+        assert il.check_pose_clock_physics_step in il.CHECKS
+
+    def test_a_pose_on_the_physics_grid_passes_and_names_both_clocks(self, tmp_path: Path):
+        r = self._check(self._file(tmp_path, self._on_grid))
+        assert r["id"] == self.FID and r["severity"] == "PASS", r["detail"]
+        v = r["value"]
+        assert v["on_physics_grid"] and not v["follows_stamp"] and v["agreement"] == 1.0 and v["whole_step_residual_p95"] < 0.01
+        assert v["stamp_residual_p95"] > 0.5                                  # the beat a rate on the stamp would differentiate
+        assert "the car on the physics clock, the path on the stamp" in r["detail"]
+
+    def test_the_kill_switch_is_named_in_the_detail(self, tmp_path: Path, monkeypatch):
+        from tools import pose_clock as pc
+        monkeypatch.setattr(pc._reg(), "POSE_RATE_TIME_BASE", "render_stamp")
+        r = self._check(self._file(tmp_path, self._on_grid))
+        assert r["severity"] == "PASS" and "kill-switch" in r["detail"] and "carry the beat" in r["detail"]
+
+    def test_a_pose_that_follows_its_stamp_passes_as_the_stamps_own(self, tmp_path: Path):
+        r = self._check(self._file(tmp_path, lambda t: t))
+        assert r["severity"] == "PASS" and "follows its stamp" in r["detail"], r["detail"]
+        assert r["value"]["follows_stamp"] and not r["value"]["on_physics_grid"] and r["value"]["stamp_residual_p95"] < 0.01
+
+    def test_a_pose_on_a_grid_half_a_step_off_warns_and_names_the_writer(self, tmp_path: Path):
+        r = self._check(self._file(tmp_path, lambda t: self.STEP * (np.floor(t / self.STEP + 0.5) - 0.5)))
+        assert r["severity"] == "WARN", r["detail"]
+        v = r["value"]
+        assert v["whole_step_residual_p95"] < 0.01 and v["agreement"] < 0.9 and not v["follows_stamp"]       # whole steps, but not the stamp's
+        assert "NEITHER" in r["detail"] and "Fixed Timestep" in r["detail"] and "m_Interpolate" in r["detail"]
+
+    def test_a_pose_on_a_ten_millisecond_grid_is_not_waved_through_as_a_harness(self, tmp_path: Path):
+        r = self._check(self._file(tmp_path, lambda t: 0.01 * np.floor(t / 0.01 + 1e-9)))
+        assert r["severity"] == "WARN" and not r["value"]["on_physics_grid"] and not r["value"]["follows_stamp"], r["detail"]
+
+    def test_missing_position_and_a_parked_car_skip(self, tmp_path: Path):
+        r = self._check(self._file(tmp_path, self._on_grid, position=False))
+        assert r["severity"] == "SKIP" and "vehicle/position" in r["detail"]
+        r = self._check(self._file(tmp_path, self._on_grid, v=0.5))
+        assert r["severity"] == "SKIP" and "physics step cannot be read" in r["detail"]
+
+    def test_the_newest_recordings_on_disk_are_on_the_physics_grid(self):
+        """The rule replayed over the pool on the day it landed (548 recordings with the twelve O2 gate runs): 545 PASS on the physics grid (agreement
+        1.0000 on every one, stamp residual p95 0.65–0.81 steps), 2 SKIP (too few moving frames), 1 file unreadable; none follows its stamp, none
+        WARNs. Here: the newest twelve, picked by what they record (never a file name)."""
+        seen = 0
+        for p in sorted(glob.glob(str(REPO_ROOT / "data" / "recordings" / "recording_2026*.h5")), reverse=True):
+            if seen >= 12:
+                break
+            try:
+                with h5py.File(p, "r") as f:
+                    if "vehicle/position" not in f or il.UNITY_TIME not in f:
+                        continue
+                    r = il.check_pose_clock_physics_step(f)
+            except OSError:
+                continue
+            if r["severity"] == "SKIP":
+                continue
+            seen += 1
+            assert r["severity"] == "PASS" and r["value"]["on_physics_grid"] and r["value"]["agreement"] >= 0.999, (os.path.basename(p), r["detail"])
+        if not seen:
+            pytest.skip("no recording with a pose on disk")

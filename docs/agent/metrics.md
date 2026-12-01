@@ -1,6 +1,6 @@
 # Metrics — What We Measure, Why, and What's Missing
 
-**Last updated:** 2026-11-21 21:33 (§3b oscillation growth: a GROWING stretch needs a last window ≥ 10 mm; §3 two history rows.) Previous: 2026-11-17 09:00 (§3c Perception stability on the perception − GT residual; §3 history row; §1 Perception row.)
+**Last updated:** 2026-12-01 18:50 (§7b: lane-change rates of the car's pose are timed on the physics step — `POSE_RATE_TIME_BASE = "physics_step"`). Previous: 2026-11-21 21:33 (§3b oscillation growth: a GROWING stretch needs a last window ≥ 10 mm; §3 two history rows.).
 **Companion docs:** `docs/agent/performance.md` (cadence/latency), `docs/ODD.md` (operating envelope)
 
 This is the reasoning layer behind `tools/scoring_registry.py`. The registry
@@ -230,6 +230,12 @@ against a fixed yardstick (the SpeedCompliance lesson).
   (a 3.6 m cosine change in 4 s peaks at A/2·(π/T)² = 1.1 m/s²; free ≤ 1.5). Lateral **jerk** is reported, not scored: a third
   derivative of a 28 Hz sampled position with mm quantisation and clock jitter is noise (closed form 0.87 m/s³, measured 41 on the
   first attempt) — it becomes scorable with an IMU-grade lateral signal (Phase 1).
+  **Clock (2026-12-01, `POSE_RATE_TIME_BASE = "physics_step"`; kill `"render_stamp"`):** the car's offset is a POSE — the rigidbody at the
+  last 20 ms physics step, `0.02·floor(unity_time / 0.02)`, not at the frame's stamp — so each window is re-timed onto that step
+  (`tools/pose_clock.py`; two frames in one step are one sample) before the grid. The commanded path, which Python computes at the stamp,
+  stays on the stamp. On the stamp a car exactly on its path read a median +0.07, up to +0.23 m/s² over the path's own p95 (205 pool
+  changes); on the physics step within ± 0.009. `lane_compliance["lateral_rate_clock"]` names the clock used; a harness recording, whose
+  pose follows its stamp, keeps the stamp (lint `pose_clock_physics_step`).
 - **Gap:** min `radar_fwd_distance_m` during manoeuvres, reported "lead only" (every actor from Phase 1); the deduction is reserved (0).
 - **Deductions (soft-knee):** time-in-target shortfall below 0.95 (2 pts / %, cap 60); 15 per failed / aborted change (cap 45);
   10 per (m/s² over 1.5) lateral accel (cap 30); 10 per unintended crossing (cap 40).
