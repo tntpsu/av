@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-01 18:50 (T-LC-OVERHEAD-RULER-POSE-CLOCK — FIXED: lane-change rates of the car's pose on the 20 ms physics step behind `POSE_RATE_TIME_BASE`, lint `pose_clock_physics_step`; oracle ± 0.009 on 205 pool changes against up to +0.229 on the legacy ruler; the four round-1 lane-change runs re-read PASS, the round-1 reading stands. ρ on the corrected ruler ≤ 0.157 asleep / ≤ 0.259 awake against the planner's 0.50 — NOT changed, T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER filed for the user; T-LC-REFERENCE-ERROR-POSE-BEAT filed, not tested). Previous: 2026-11-30 16:00 (T-ACC-H8-FAR-DETECTION-CONV-TIME — H8 RE-MEASURED, the 00:28 recommendation (a late engage) WITHDRAWN: no per-scenario radar range exists, a lead beyond 250 m still takes ≥ 27.5 s, and the curve cap cannot bind on R500 at 15 m/s. Revised recommendation: score the convergence time as its EXCESS over the kinematic minimum — scratch replay over the pool: H8 − 12.5 → 0, C4 − 3.3 → 0, C1 − 2.2 → 0, 21 samples unchanged; a scored quantity, NOT started, the user's go. T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED filed).
+**Last updated:** 2026-12-01 18:51 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE, ROUND 2 PREREGISTERED before any verdict run: the same 12 cells on the corrected ruler, 16 verdict runs — C1 awake and C4 awake three times each, all must meet; disclosed: round 1's twelve recordings read 12 MET on this round's judge). Previous: 2026-12-01 18:50 (T-LC-OVERHEAD-RULER-POSE-CLOCK — FIXED: lane-change rates of the car's pose on the 20 ms physics step behind `POSE_RATE_TIME_BASE`, lint `pose_clock_physics_step`; oracle ± 0.009 on 205 pool changes against up to +0.229 on the legacy ruler; the four round-1 lane-change runs re-read PASS, the round-1 reading stands. ρ on the corrected ruler ≤ 0.157 asleep / ≤ 0.259 awake against the planner's 0.50 — NOT changed, T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER filed for the user; T-LC-REFERENCE-ERROR-POSE-BEAT filed, not tested).
 
 ---
 
@@ -162,6 +162,7 @@ still unanswered.
 - finding 1: fixed 2026-11-26 (`ae3c834`, `7cd6df7`). What stays out of the gate BY DESIGN: a stop-and-go lead with a free passing lane
   (T-LC-IN-TIME-BRAKING-LEAD, open) — stop-and-go is gated as a following test with the passing lane occupied, the pass from cruise;
 - **DONE 2026-11-30 ("THE O2 GATE — PREREGISTERED" below):** criteria committed before the runs: both cadence regimes, a per-run cadence criterion and a re-run rule.
+- **DONE 2026-12-01 ("THE O2 GATE, ROUND 2 — PREREGISTERED" below):** round 1 read not met on one cell and its ruler was corrected (`9060ead`); round 2's criteria are committed before its runs — the same 12 cells, 16 verdict runs, the awake lane-change cells three times each and all must meet.
 
 **Not tested:** display asleep (every nightly); an abort; a change on km 3 or km 53 at cruise, or on the tight arcs; a change after a stop
 inside stop-and-go; dense or oncoming traffic; more than one run per probe; a rolling-start launch; a corridor scenario inside the nightly
@@ -371,6 +372,109 @@ sequences), a lint check for the clock convention and the PhilViz `scoring_frame
 0.50 was a max over runs on this one. (3) Preregister round 2 before any drive — its own criteria, cell list and number of runs per
 cell, with the awake spread measured first on non-verdict runs. (4) Drive it. Whether bar (ii) is the bar the user wants is a separate
 question from whether the ruler reads right, and both are open.
+
+**THE O2 GATE, ROUND 2 — PREREGISTERED 2026-12-01 18:51 (this commit; its own time is the evidence), before any verdict run.**
+
+*Why a second round.* Round 1 (above) read "not met" on one cell — C1 awake, criterion A, the return's car accel p95 1.045 against its
+0.982 bar — and that reading stands. Its diagnosis found the RULER wrong, not the car (T-LC-OVERHEAD-RULER-POSE-CLOCK, fixed `9060ead`):
+the pose advances on the 20 ms physics step and was differentiated against the render stamp. This round asks O2's done-criteria again,
+on NEW drives: the same clauses, scenarios, sections and judges as round 1's table, with the lane-change accel read on the corrected
+ruler (`POSE_RATE_TIME_BASE = "physics_step"`). Comparison boundary 2026-12-01 for any per-change car accel p95 or ρ.
+
+*System under test:* HEAD at this commit. No behaviour file differs from round 1's HEAD — `git diff c96777a..HEAD` over `control/
+trajectory/ av_stack/ av_stack.py behavior/ perception/ bridge/ config/ tracks/ unity/ data/recorder.py start_av_stack.sh` is empty,
+and no module under those paths imports a file `9060ead` changed — and the player source is unchanged since 2026-11-25. What differs is the measurement: `9060ead` (the corrected ruler in the lane-change gate,
+the overhead tool and LaneCompliance; lint check `pose_clock_physics_step`, 44 checks in all). The runner and the one-run launcher are
+round 1's, byte for byte (`bb651e6f9021`, `0bf8530ebf0d`). The judge is round 1's plus two additions (`98d59e147329`): on C1 / C4,
+criterion A also requires that the ruler formed the car's rates on the physics clock; and a label ending `_r<N>` is one verdict run of
+its cell. The plan is new (`c2e2d69e1df2`). All four live in the session scratchpad; recordings go to the scratchpad, not the pool.
+
+*Cells:* the same 12 (6 scenarios × 2 display regimes), **16 verdict runs** — one new run per cell, except **C1 awake and C4 awake:
+three runs each, and the cell is met only when all three are.** Launched as in round 1 (`--camera-stride 22
+--skip-unity-build-if-clean`; the `# config:` header applies `config/acc_corridor.yaml`; awake under `caffeinate -d -u`, asleep after
+`pmset displaysleepnow`). *Why three there, one elsewhere:* the awake corridor lane change is where round 1 missed, where the corrected
+ruler still reads the return higher than asleep (0.833 against 0.738–0.768 over three asleep runs), and where the corridor has ONE
+awake sample per scenario — its spread is not measured. Everywhere else it is measured and small: C1's asleep return 0.738–0.768 (three
+runs), C4's 0.731–0.758 (two); on the flat three-lane track seven awake runs of L2 span 0.740–0.772 on the pass and 0.493–0.510 on the
+return; the four following scenarios repeated in round 1 to within 0.4 s of TTC min against their disclosed samples. *This replaces the
+round-1 proposal's "awake spread measured first on non-verdict runs":* the three runs ARE verdict runs and every one must meet —
+stricter than probing first and choosing a count afterwards, and no run is made that cannot count against the gate.
+
+*Disclosed — read before these criteria were written, none of them a verdict run.* The gate is NOT blind to the ruler's effect:
+- round 1's four lane-change recordings re-read on the corrected ruler — returns 0.738 (C1 asleep), 0.758 (C4 asleep), 0.833 (C1 awake,
+  the cell that missed at 1.045), 0.747 (C4 awake) against bars 0.980–0.982; all four exit 0;
+- the pool replay (88 recordings, 205 changes) and the reserve re-identified on it (ρ ≤ 0.157 asleep, ≤ 0.259 awake against 0.50);
+- this round's judge replayed on round 1's twelve recordings: twelve MET. So I know the corrected ruler puts round 1's own drives under
+  the bar by ≥ 0.149 m/s². What the new drives can still show: whether fresh runs reproduce that, the awake spread on the corridor, and
+  any regression since 11-30;
+- the judge on six planted failures, each missed on the intended letter: a three-run cell whose third slot is the 11-28 C1 sample
+  carrying lint WARN `stale_speed_hold_binding` (A and D on that slot; the CELL reads not met with two slots met); a C6 run judged as C5
+  (T identity; E `standstill_creep` SKIP); an awake run in an asleep cell (F); a cell with two launches and no recording (H); and the
+  kill-switch thrown in-process on round 1's C1 awake run (the new A check alone — the gate subprocess still exits 0 on the default,
+  which is the disagreement the check exists to catch).
+
+**Criteria — GATED on every verdict run** (T, B, C, E, F, H as round 1; A and D as round 1 with the additions marked NEW):
+- **T — the run is a sample of its scenario.** Recorded track id = the scenario's; lint `scenario_config_overlay` PASS; not an
+  EXPERIMENT recording; ≥ 200 frames and ≥ 95 % of the scheduled duration (120 s on C1 / C4 / C6, 90 s on C2 / C3 / C5).
+- **A — the scenario's own verdict.** C1, C4: `lane_change_scenario_gate.py` exits 0 (a WARN check exits 1 and is a miss), **NEW:**
+  with the car's rates formed on the physics clock — the overhead tool reports `car_rate_clock == "physics_step"` and the registry
+  switch is at its default; a run read on the stamp is not this round's measure. The bars are unchanged: FAIL above each change's own
+  a_rem, WARN above 0.968 × a_rem. C2, C3, C5, C6: every clause of the `# Expected:` line, each number taken from the line of
+  `acc_pipeline_analysis.py` that prints that bar's verdict — TTC min ≥ 2.0 s (all four); detection ≥ 95 % over ACC-active frames (C2,
+  C5, C6); post-convergence gap RMSE vs the IDM equilibrium ≤ 10 m (C3, C5, C6); 0 collisions = 0 physical-contact frames on the card
+  AND 0 frames of `vehicle/lead_collision_detected`; 0 lane changes.
+- **B — every layer.** Every scored layer ≥ 95 (`LAYER_SCORE_MIN_PASS`). Perception is report-only on this multi-lane road
+  (T-PERC-MULTILANE-CV-FALLBACK). SpeedCompliance is not scored on the four following scenarios by design: absent, not a miss.
+- **C.** 0 emergency stops.
+- **D.** Lint 0 FAIL · 0 WARN. **NEW by `9060ead`:** the lint now carries `pose_clock_physics_step`; a WARN there is a miss like any
+  other.
+- **E — the scripted event took place.** `traffic_actor_reaction` PASS on every run. C5: `standstill_creep` PASS and NOT SKIP. C2:
+  `standstill_rollback` PASS.
+- **F — the regime, read from the recording.** `tools/cadence_pattern.py`'s label is `asleep` in an asleep cell and `awake…` in an
+  awake cell. A run in the wrong regime is a verdict run for no slot: that slot is re-run ONCE and reported.
+- **H — a verdict run exists.** A launch that leaves no recording is retried once by the runner; a slot with no verdict run after two
+  attempts is a missing run and a miss. A player crash (exit 139) stops the batch; the crashed launch counts as that slot's first
+  attempt and the remaining slots are run from the same plan, unchanged.
+- **The cell rule (NEW).** A cell is MET when every one of its verdict runs meets every criterion. Each of the six awake lane-change
+  slots follows F and H on its own.
+
+Every lint WARN is read and named; any new defect is filed.
+
+**Report only (not gates):** round 1's list, and on C1 / C4 — each change's car accel p95 on the LEGACY ruler beside the corrected one
+(continuity with round 1), ρ measured per change, the spread over the three awake runs, and the awake − asleep difference on the
+return (the input T-LC-REFERENCE-ERROR-POSE-BEAT is waiting for).
+
+**No escalation.** No best-of-N — a three-run cell is all-of-three. No reworded criterion after a run, no further run of a slot that
+has a verdict run.
+
+**Verdict rule.** Any miss stands: "not met", the criterion and the amount, the defect filed, a new round with its own preregistration.
+Whether O2's done-criteria are MET is the user's call; this reports the reading.
+
+*Predictions, written before the runs (not criteria):* all twelve cells MET — the same prediction that missed in round 1, made again
+with the replay above on record. Lane changes on the corrected ruler: C1's return 0.72–0.78 asleep and 0.76–0.90 awake against 0.982;
+C4's return 0.72–0.77 asleep and 0.72–0.80 awake against 0.980; the pass legs 0.60–0.78 (C1) and 0.46–0.53 (C4) against 1.02–1.05.
+Thinnest margin: C4's abort tracking, 0.098–0.116 m in round 1 against the 0.20 m margin (a position error — the ruler change does
+not touch it; a WARN there is a miss). Following cells as round 1: TTC min 20.6–21.2 s (C6), 5.6–5.7 s (C3), 3.1–3.2 s (C5, standing
+gap 2.6–2.9 m), 3.1–3.2 s (C2). Least certain: **the spread of the awake C1 return — one sample.** If an awake return reads above its
+bar on the corrected ruler, the awake remainder is real: it goes to T-LC-REFERENCE-ERROR-POSE-BEAT — not to the ruler, and not to the
+reserve.
+
+**NOT tested by this gate:** round 1's list stands (the unattended night; a full stand on the +3.5 % climb; a stop-and-go lead beside a
+FREE passing lane; a change on km 3, km 53 or a tight arc; a pass behind a lead slower than ≈ 6.7 m/s; pulling away behind a lead that
+drives off after a stop; dense or oncoming traffic; SpeedCompliance on the four following scenarios; Perception on a multi-lane road),
+with: more than one run on ten cells and more than three on two; the awake-REGULAR cadence, where a regular 50 ms loop sits in step
+with the ruler's 10 Hz grid and hides the clock beat (4 pool changes — the corrected and legacy rulers agree there, which is not
+evidence either is right); a lane change late in a long drive on a real recording (the float32 stamp's edge band grows with run time;
+checked on synthetic stamps only — these changes start 36–72 s into the run); the lane-change reserve at any value but 0.50
+(T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER, the user's decision).
+
+**Choices that are mine and unconfirmed by the user** — each changes what "passed" means: round 1's three, unchanged — (i) what holds
+the car behind its lead, (ii) C1's WARN bar, 0.968 × each change's own a_rem, (iii) the car waits rather than passes behind a lead
+slower than ≈ 6.7 m/s — and two from this round: (iv) the run sizing above; (v) scoring on the corrected ruler by default — the user's
+"Go" (12-01) to "round 2 … corrected measurement behind a switch" is read as that decision and is said back in the report.
+
+**Order:** asleep batch (C6, C3, C5, C2, C1, C4), then awake (C6, C3, C5, C2, then C1 and C4 in turn, three times); no pytest and no
+analysis while a run is active; ≈ 35 min, finished long before the 02:00 nightly.
 
 ### T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER — OPEN, filed 2026-12-01 (config / lane-change sizing; NOT started — the user's decision; O2 margin, later the speed outcome): on the corrected ruler the car needs 0.03–0.26 of extra sideways acceleration over its path, and the planner reserves 0.50
 
