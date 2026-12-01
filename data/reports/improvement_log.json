@@ -2496,5 +2496,27 @@
     "prevention": "After fixing a harness plant defect, re-run every 'mechanism kept on record' reproducer on the corrected plant and compare its failure RATE with Unity's, not only its worst case: a plant artefact can be supplying an older reproducer's trigger. File a harness oddity when it is seen, even mid-fix. A delay is a time, so test it on every dt pattern the harness steps (test_a_longer_buffer_repeats_the_oldest_command).",
     "detection_method": "The full suite (tools/nightly/run_suite.sh) after the confirmation drives: 2 failed; then a read-only probe of delivered commands per frame (20 of 40 zero on the asleep pattern).",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-01",
+    "commit_summary": "9060ead - lane-change pose rates timed on the physics step (T-LC-OVERHEAD-RULER-POSE-CLOCK): POSE_RATE_TIME_BASE = physics_step, tools/pose_clock.py, lint pose_clock_physics_step",
+    "issue": "tools/lane_compliance.lateral_rates differentiated the car's road-frame offset - a non-interpolated rigidbody pose that advances in whole 20 ms physics steps - against vehicle/unity_time, the render frame's stamp. The pose is 0-20 ms older than its stamp by an amount that changes every frame; at the ~1.2 m/s lateral speed of a lane change that is ~10 mm of position beat, which a second difference on a 10 Hz grid reads as acceleration. A car placed exactly on its commanded path read a median +0.07 and up to +0.23 m/s2 above the path's own p95 (205 pool changes). It tripped the one criterion round 1 of the O2 gate missed (C1 awake return 1.045 vs a 0.982 WARN bar).",
+    "deduction_eliminated": "No production score moved (LaneCompliance changed on one experiment recording, 99.69 -> 100.0; goldens and baselines zero delta). Car accel p95 during a change falls by a median 0.073 m/s2 over 88 pool recordings; the missed window reads 0.833 (bar 0.982); gate bar crossings in the pool 10 -> 3, the three left being 0.10 g experiments. Round 1's verdict stands - round 2 is new drives.",
+    "tracks_affected": [
+      "i79_nb_km37_c1_pass_and_return",
+      "i79_nb_km37_c4_abort_accelerating_follower",
+      "highway_3lane_l2_pass_slow_lead",
+      "highway_3lane_l3_abort_accelerating_follower",
+      "highway_3lane_l3b_late_follower_commit_past",
+      "highway_3lane_l3c_reactive_aggressive_follower",
+      "highway_3lane_l3d_two_reactive_followers",
+      "highway_3lane_l5_pass_and_return"
+    ],
+    "root_cause": "A rate formed across two clocks: the quantity on the physics clock, the time base on the render clock. The 2026-10-05 time-base work made every rate read unity_time and stopped there - it never asked which clock the differentiated FIELD was sampled on. The ruler was then used to identify a config constant (lane-change reserve 0.35 -> 0.50 on 2026-11-18, as a max over runs): the surviving runs of that arm reproduce 0.49 on the old ruler and read 0.08 on the corrected one, so the artefact was promoted into the planner. The path side is computed by Python at the stamp, so the artefact landed one-sidedly on the car.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/misleading-metric",
+    "prevention": "Before a ruler identifies a constant or carries a gate bar, run a zero-error oracle through the same function (an ideal car exactly on the reference, sampled the way the recording samples): whatever it reads above the reference is the ruler's own artefact. Any rate of a simulator pose states which clock the pose is on and has a lint agreement check for it (pose_clock_physics_step). Validate a clock recovered from a float32 stamp on the longest runs available - the ambiguous band at a step edge grows with the stamp.",
+    "detection_method": "A preregistered gate miss (O2 round 1, lane_change_scenario_gate WARN accel_p95_promotion_bar), then the recorded accel series alternating at the grid's Nyquist, then the on-path oracle; the fix was replayed over the pool three ways (oracle, lint, ruler) before any new drive.",
+    "detection_delay_iterations": 1
   }
 ]
