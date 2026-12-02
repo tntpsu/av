@@ -1,12 +1,12 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-01 18:51 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE, ROUND 2 PREREGISTERED before any verdict run: the same 12 cells on the corrected ruler, 16 verdict runs — C1 awake and C4 awake three times each, all must meet; disclosed: round 1's twelve recordings read 12 MET on this round's judge). Previous: 2026-12-01 18:50 (T-LC-OVERHEAD-RULER-POSE-CLOCK — FIXED: lane-change rates of the car's pose on the 20 ms physics step behind `POSE_RATE_TIME_BASE`, lint `pose_clock_physics_step`; oracle ± 0.009 on 205 pool changes against up to +0.229 on the legacy ruler; the four round-1 lane-change runs re-read PASS, the round-1 reading stands. ρ on the corrected ruler ≤ 0.157 asleep / ≤ 0.259 awake against the planner's 0.50 — NOT changed, T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER filed for the user; T-LC-REFERENCE-ERROR-POSE-BEAT filed, not tested).
+**Last updated:** 2026-12-01 19:51 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE, ROUND 2 RESULT: 12 of 12 cells met every criterion — 16 verdict runs, each the first attempt of its slot, both regimes, on the corrected ruler; six prediction ranges missed with every reading inside its bar; the 16 changes read under the bar on the legacy ruler too; whether O2 is MET is the user's call. ρ maxima 0.162 asleep / 0.269 awake carried into T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER, the awake spread into T-LC-REFERENCE-ERROR-POSE-BEAT; nothing changed). Previous: 2026-12-01 18:51 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE, ROUND 2 PREREGISTERED before any verdict run: the same 12 cells on the corrected ruler, 16 verdict runs — C1 awake and C4 awake three times each, all must meet; disclosed: round 1's twelve recordings read 12 MET on this round's judge).
 
 ---
 
 ## Queued — pick up next
 
-### T-O2-CORRIDOR-TRAFFIC — OPEN 2026-11-25 (O2, traffic on the real road): the ACC and lane-change scenarios on I-79 sections, both regimes
+### T-O2-CORRIDOR-TRAFFIC — OPEN 2026-11-25; GATE ROUND 2 READS 12 / 12 CELLS MET 2026-12-01 19:27, for the user to confirm (O2, traffic on the real road): the ACC and lane-change scenarios on I-79 sections, both regimes
 
 **Why:** O2's done-criteria — on corridor sections, both regimes: following, hard brake and uphill stop-and-go pass the ACC gates; pass / abort /
 return pass `lane_change_scenario_gate.py`. Started 2026-11-25 ≈ 21:25 on the user's "Do 2 now" (roadmap.md, O3 / O2 rows). Everything in traffic
@@ -163,6 +163,7 @@ still unanswered.
   (T-LC-IN-TIME-BRAKING-LEAD, open) — stop-and-go is gated as a following test with the passing lane occupied, the pass from cruise;
 - **DONE 2026-11-30 ("THE O2 GATE — PREREGISTERED" below):** criteria committed before the runs: both cadence regimes, a per-run cadence criterion and a re-run rule.
 - **DONE 2026-12-01 ("THE O2 GATE, ROUND 2 — PREREGISTERED" below):** round 1 read not met on one cell and its ruler was corrected (`9060ead`); round 2's criteria are committed before its runs — the same 12 cells, 16 verdict runs, the awake lane-change cells three times each and all must meet.
+- **DONE 2026-12-01 ("THE O2 GATE, ROUND 2 — RESULT" below):** the 16 verdict runs were driven and judged — **12 of 12 cells met every criterion**, 0 missed, each run the first and only attempt of its slot; six prediction ranges missed with every reading inside its bar; the 16 changes read under the bar on the legacy ruler too. Whether O2's done-criteria are MET is the user's call.
 
 **Not tested:** display asleep (every nightly); an abort; a change on km 3 or km 53 at cruise, or on the tight arcs; a change after a stop
 inside stop-and-go; dense or oncoming traffic; more than one run per probe; a rolling-start launch; a corridor scenario inside the nightly
@@ -476,7 +477,101 @@ slower than ≈ 6.7 m/s — and two from this round: (iv) the run sizing above; 
 **Order:** asleep batch (C6, C3, C5, C2, C1, C4), then awake (C6, C3, C5, C2, then C1 and C4 in turn, three times); no pytest and no
 analysis while a run is active; ≈ 35 min, finished long before the 02:00 nightly.
 
-### T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER — OPEN, filed 2026-12-01 (config / lane-change sizing; NOT started — the user's decision; O2 margin, later the speed outcome): on the corrected ruler the car needs 0.03–0.26 of extra sideways acceleration over its path, and the planner reserves 0.50
+**THE O2 GATE, ROUND 2 — RESULT 2026-12-01 19:27: 12 of 12 cells met every criterion (16 verdict runs, 0 missed criteria). Whether O2's done-criteria are MET is the user's call.**
+
+*The reading.* Sixteen verdict runs, launched 18:52:38–19:24:47 (the first one 14 seconds after the preregistration commit `0d201d4`,
+18:52:24 — the block above is headed 18:51; the commit's own time is the evidence), each the first and only attempt of its slot: no F
+re-run, no H retry, no missing run, no player rebuild during the batch, judge and cell list unchanged since the preregistration (hashes
+in the evidence file). C1 awake and C4 awake were driven three times each and all three runs of each met — a cell is met only when
+every one of its runs is. Evidence `data/reports/o2_corridor_gate_round2_2026-12-01.json` — the recordings are scratch-only, as preregistered, so the file carries every check and
+every reading, the lane-change readings on both rulers.
+
+| Cell / run | Launched | Verdict | A | B (min scored layer) | Other readings |
+|---|---|---|---|---|---|
+| C6 asleep | 18:52:38 | MET | TTC min 20.77 s · detection 100 % · RMSE vs EQ 0.58 m · 0 contact · 0 changes | Trajectory 100.0 (6) | converged 12 s, bias +0.1 m, gap 24.3 / 24.7 / 49.5 m (min / P50 / max), TTC P05 26.48 s |
+| C3 asleep | 18:54:57 | MET | TTC min 5.63 s · RMSE vs EQ 1.98 m · 0 contact · 0 changes | Trajectory 100.0 (6) | converged 13 s, gap min 9.6 m, TTC P05 6.83 s |
+| C5 asleep | 18:56:46 | MET | TTC min 3.13 s · detection 100 % · RMSE vs EQ 2.22 m · 0 contact · 0 changes | Trajectory 100.0 (6) | E `standstill_creep` PASS: 1 stand, 31.5 s, moved 0.002 m, 0 hops, first-rest gap 2.50 m; card gap min 2.4 m, TTC P05 3.46 s |
+| C2 asleep | 18:58:34 | MET | TTC min 3.08 s · detection 100 % · 0 contact · 0 changes | Trajectory 100.0 (6) | E `standstill_rollback` PASS 0.00 m; gap min 4.0 m, TTC P05 3.31 s, RMSE 4.12 m (report-only) |
+| C1 asleep | 19:00:23 | MET | gate exit 0: 2 success, car accel p95 [0.701, 0.770] vs bars [1.019, 0.982] | Trajectory 99.4 (7) | ρ measured [0.054, 0.162], peak path error [0.041, 0.060] m, TTC min 20.03 s; legacy ruler [0.722, 0.861] |
+| C4 asleep | 19:02:41 | MET | gate exit 0: 2 success + 1 justified abort, car accel p95 [0.489, 0.744] vs bars [1.050, 0.980] | Trajectory 99.3 (7) | abort 1.14 s after the commit, car 0.103 m beyond the planned turnaround vs margin 0.20; ρ measured [0.057, 0.123], peak path error [0.026, 0.054] m, TTC min 19.85 s; legacy ruler [0.576, 0.818] |
+| C6 awake | 19:05:07 | MET | TTC min 20.50 s · detection 100 % · RMSE vs EQ 0.59 m · 0 contact · 0 changes | Trajectory 99.9 (6) | converged 12 s, bias +0.0 m, gap 24.3 / 24.7 / 49.0 m (min / P50 / max), TTC P05 26.82 s |
+| C3 awake | 19:07:28 | MET | TTC min 5.67 s · RMSE vs EQ 1.78 m · 0 contact · 0 changes | Trajectory 100.0 (6) | converged 13 s, gap min 9.6 m, TTC P05 7.00 s |
+| C5 awake | 19:09:19 | MET | TTC min 3.16 s · detection 100 % · RMSE vs EQ 2.07 m · 0 contact · 0 changes | Trajectory 100.0 (6) | E `standstill_creep` PASS: 1 stand, 31.8 s, moved 0.002 m, 0 hops, first-rest gap 2.71 m; card gap min 2.5 m, TTC P05 3.49 s |
+| C2 awake | 19:11:10 | MET | TTC min 3.17 s · detection 100 % · 0 contact · 0 changes | Trajectory 100.0 (6) | E `standstill_rollback` PASS 0.00 m; gap min 4.0 m, TTC P05 3.33 s, RMSE 3.97 m (report-only) |
+| C1 awake, run 1 | 19:13:01 | MET | gate exit 0: 2 success, car accel p95 [0.710, 0.745] vs bars [1.018, 0.982] | Trajectory 99.2 (7) | ρ measured [0.060, 0.124], peak path error [0.055, 0.076] m, TTC min 20.13 s; legacy ruler [0.765, 0.785] |
+| C4 awake, run 1 | 19:15:22 | MET | gate exit 0: 2 success + 1 justified abort, car accel p95 [0.501, 0.754] vs bars [1.052, 0.980] | Trajectory 99.1 (7) | abort 1.14 s after the commit, car 0.103 m beyond the planned turnaround vs margin 0.20; ρ measured [0.068, 0.140], peak path error [0.029, 0.075] m, TTC min 19.96 s; legacy ruler [0.498, 0.760] |
+| C1 awake, run 2 | 19:17:43 | MET | gate exit 0: 2 success, car accel p95 [0.731, 0.798] vs bars [1.019, 0.982] | Trajectory 99.2 (7) | ρ measured [0.104, 0.202], peak path error [0.062, 0.070] m, TTC min 19.96 s; legacy ruler [0.742, 0.836] |
+| C4 awake, run 2 | 19:20:04 | MET | gate exit 0: 2 success + 1 justified abort, car accel p95 [0.502, 0.759] vs bars [1.051, 0.981] | Trajectory 99.0 (7) | abort 1.13 s after the commit, car 0.135 m beyond the planned turnaround vs margin 0.20; ρ measured [0.066, 0.147], peak path error [0.032, 0.063] m, TTC min 19.90 s; legacy ruler [0.555, 0.796] |
+| C1 awake, run 3 | 19:22:25 | MET | gate exit 0: 2 success, car accel p95 [0.726, 0.842] vs bars [1.017, 0.982] | Trajectory 99.1 (7) | ρ measured [0.064, 0.269], peak path error [0.051, 0.093] m, TTC min 19.98 s; legacy ruler [0.777, 0.849] |
+| C4 awake, run 3 | 19:24:47 | MET | gate exit 0: 2 success + 1 justified abort, car accel p95 [0.491, 0.809] vs bars [1.051, 0.980] | Trajectory 99.1 (7) | abort 1.14 s after the commit, car 0.126 m beyond the planned turnaround vs margin 0.20; ρ measured [0.056, 0.222], peak path error [0.037, 0.072] m, TTC min 19.81 s; legacy ruler [0.525, 0.822] |
+
+On every run: T ok (identity, all 12 keys of `config/acc_corridor.yaml` applied, not an experiment, 89.9–120.0 s recorded), C 0 e-stops,
+D lint 0 FAIL · 0 WARN — so there is no lint WARN to name (44 checks; PASS / SKIP 28 / 16 on C6 and C2, 27 / 17 on C3 and C5, 33 / 11
+on C1 and C4; `pose_clock_physics_step` PASS on all sixteen), E `traffic_actor_reaction` PASS, F the cadence label matches the slot
+(asleep: median dt 35.4–35.8 ms, regular-50 fraction 0.04–0.05; awake: `awake-mixed`, median dt 50.0 ms, regular-50 fraction
+0.44–0.76). On the eight lane-change runs A's `car_rates_on_physics_clock` reads `physics_step`: agreement 1.000, pose age median
+9.8–10.1 ms, 0–9 edge frames placed by distance. B's minimum is over the SCORED layers (min 99.0–100.0, always Trajectory);
+Perception is report-only on a multi-lane road.
+
+*Report-only, as preregistered.* Perception 96.9–97.3 on C1 / C4 and 100.0 on the following cells; SpeedCompliance absent on
+C2 / C3 / C5 / C6 and 100.0 on C1 / C4; LaneCompliance 100 on all eight lane-change runs; ACC composite 100.0 and 0 near-miss events on
+all eight following runs; overall 99.46–100.00.
+- **The legacy ruler beside the corrected one.** Car accel p95 per change, legacy − corrected: −0.003 … +0.091 m/s² over the 16
+  changes (the last column of the table); LaneCompliance's lateral accel p95 per run 0.750–0.846 legacy → 0.742–0.837
+  corrected. **All 16 changes read under their bar on the LEGACY ruler too** — legacy maximum 0.861, the asleep C1 return, bar 0.982.
+- **ρ measured per change** (car p95 / path p95 − 1; the planner reserves 0.50): pass legs 0.054–0.104 (C1) and
+  0.056–0.068 (C4); returns 0.124–0.269 (C1) and 0.123–0.222 (C4). Maximum 0.162 asleep, 0.269
+  awake-mixed — both the C1 return. Smallest headroom a_rem − car 0.172 m/s² (C1 awake, run 3, return).
+- **The spread over the three awake runs:** C1 return 0.745 / 0.798 / 0.842 (0.097 m/s²), C4 return 0.754 / 0.759 / 0.809 (0.055);
+  pass legs 0.710 / 0.731 / 0.726 (0.021) and 0.501 / 0.502 / 0.491 (0.011).
+- **Awake − asleep on the return:** C1 +0.025 on the mean (−0.025 / +0.028 / +0.072 per run), C4 +0.030 (+0.010 / +0.015 / +0.065) —
+  one asleep run per scenario and a difference the size of the awake spread: not resolved (T-LC-REFERENCE-ERROR-POSE-BEAT, updated).
+- **Closest to a bar, as a fraction of it:** the car accel p95 at 0.857 of its WARN bar (C1 awake, run 3, return: 0.842 vs 0.982); the
+  peak path error at 0.715 of 0.13 m (the same change, 0.093 m); the abort tracking at 0.675 of its margin (C4 awake, run 2: 0.135 m
+  vs 0.20).
+
+*What this round shows, and what it does not.* It shows the corridor meets the written criteria on the corrected ruler in both cadence
+regimes, with the two cells that were one sample each in round 1 now three samples each. It does NOT by itself show that the ruler
+correction is what separates this round from round 1's miss: on these sixteen changes the legacy ruler reads under the bar as well.
+Round 1's missed recording carried ≈ 0.21 m/s² of clock artefact; these carry 0.00–0.09 — the artefact depends on how a run's frames
+fall on the physics steps. The evidence that the legacy ruler was wrong is the oracle in T-LC-OVERHEAD-RULER-POSE-CLOCK (an on-path
+car reads within 0.009 of its path on 205 pool changes, against up to +0.229 before), not this round. Round 1's reading — NOT MET,
+11 of 12 — stands as recorded, on its own ruler. Nothing in the car changed between the rounds: the commits after round 1's
+preregistration are docs, the improvement log and `9060ead` (scorer, lint, PhilViz backend, tests) — none touches control, trajectory,
+behaviour, perception, the bridge, config, the tracks or Unity.
+
+*Predictions against the outcome.* **Held (7 of 13 ranges):** all twelve cells MET; the asleep returns (C1 0.770 in 0.72–0.78, C4 0.744
+in 0.72–0.77); every pass leg (C1 0.701–0.731 in 0.60–0.78, C4 0.489–0.502 in 0.46–0.53); TTC min on C3 (5.63 / 5.67 in 5.6–5.7) and
+C5 (3.13 / 3.16 in 3.1–3.2). "Least certain: the spread of the awake C1 return" — it is the widest spread measured (0.097).
+**Missed (6 ranges — every reading inside its bar):** the awake C1 return, run 1 at 0.745, below the predicted 0.76–0.90 (runs 2 and 3
+inside); the awake C4 return, run 3 at 0.809, above 0.72–0.80 (runs 1 and 2 inside); C4's abort tracking, awake runs 2 and 3 at 0.135
+and 0.126 m, above 0.098–0.116 (asleep and awake run 1 at 0.103); C6 awake TTC min 20.50 s, below 20.6–21.2 (asleep 20.77 inside);
+C2 asleep TTC min 3.08 s, below 3.1–3.2 (awake 3.17 inside); C5 asleep first-rest gap 2.50 m, below 2.6–2.9 (awake 2.71 inside; no
+near-miss event — a near-miss is CLOSING inside a 2.0 m gap). The abort-tracking range was my error in writing the prediction, not a change in
+the car: it was drawn from round 1's two samples while the four earlier corridor abort runs on record had read 0.105–0.139 m (above,
+"beyond the planned turnaround by 0.105–0.139 m") and the 0.20 m margin itself was identified from 0.152–0.171 m on L3
+(T-SPEED-BUDGET-0-12-CERTIFY). And "thinnest margin: C4's abort tracking" does not hold as a fraction of the bar — the awake C1 return
+came closer to its bar (0.857) than the abort did to its margin (0.675).
+
+*NOT tested* — the preregistration's list, unchanged: the unattended night; a full stand on the +3.5 % climb; a stop-and-go lead beside
+a FREE passing lane; a change on km 3, km 53 or a tight arc; a pass behind a lead slower than ≈ 6.7 m/s; pulling away behind a lead
+that drives off after a stop; dense or oncoming traffic; SpeedCompliance on the four following scenarios; Perception on a multi-lane
+road; more than one run on ten cells and more than three on two; the awake-REGULAR cadence; a lane change late in a long drive on a
+real recording (these commits fall 36–72 s into the run); the lane-change reserve at any value but 0.50.
+
+*The five choices that are mine and unconfirmed by the user* stand as written in the preregistration — each changes what "passed"
+means: (i) what holds the car behind its lead, (ii) C1's WARN bar, 0.968 × each change's own a_rem, (iii) the car waits rather than
+passes behind a lead slower than ≈ 6.7 m/s, (iv) this round's run sizing (three verdict runs on the two awake lane-change cells, one
+elsewhere — it replaced the round-1 proposal's "awake spread measured first on non-verdict runs"), (v) scoring on the corrected ruler
+by default.
+
+*After the verdict.* No lint WARN, no new defect: nothing is filed from this round. Its report-only readings are carried into
+T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER (ρ maxima) and T-LC-REFERENCE-ERROR-POSE-BEAT (the awake spread), both below. Open under O2
+whatever the user decides about the outcome: T-LC-IN-TIME-BRAKING-LEAD (a commit behind a lead that brakes afterwards is admitted and
+scored failed — the "stop-and-go lead beside a FREE passing lane" line of the NOT-tested list, outside these six scenarios) and
+T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED (a coverage gap the user places).
+
+### T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER — OPEN, filed 2026-12-01 (config / lane-change sizing; NOT started — the user's decision; O2 margin, later the speed outcome): on the corrected ruler the car needs 0.03–0.27 of extra sideways acceleration over its path, and the planner reserves 0.50
 
 **Serves:** O2 (how long a lane change is, and so where one fits); the speed outcome later (a_rem shrinks with speed).
 
@@ -501,8 +596,14 @@ analysis while a run is active; ≈ 35 min, finished long before the 02:00 night
   Small.
 - **What it would cost / what is NOT measured:** the corridor — where the overhead is largest — has only ever been driven at 0.50; its
   overhead on a shorter, sharper path is not measured and need not be the same ratio. The abort margin (0.20 m) was identified at 0.50
-  and must be re-identified. The awake spread rests on one C1 and one C4 sample. Awake-regular: not identified (one lane-change
+  and must be re-identified. The awake spread rested on one C1 and one C4 sample when this was filed (three more of each since — the round-2 bullet below). Awake-regular: not identified (one lane-change
   recording in the pool).
+- **Round 2 of the O2 gate (2026-12-01 19:27; eight more corridor runs at 0.50, 16 changes, `data/reports/o2_corridor_gate_round2_2026-12-01.json`).** ρ measured: pass legs
+  0.054–0.104 (C1) and 0.056–0.068 (C4); returns 0.124–0.269 (C1) and 0.123–0.222 (C4).
+  Maxima 0.162 asleep and 0.269 awake-mixed, both the C1 return — 0.005 and 0.010 above the pool's maxima in the table, so the range now
+  reads 0.03–0.27. Awake, three runs each: C1 return 0.124 / 0.202 / 0.269, C4 return 0.140 / 0.147 / 0.222 — this replaces "one C1 and
+  one C4 sample". Smallest headroom a_rem − car 0.172 m/s² (0.181 in the pool). The 11-18 rule still gives 0.30. NOT changed;
+  the corridor has still only been driven at 0.50; the recommendation below stands.
 - **If taken:** a kill-switch overlay at 0.30 (and 0.35), A/B ≥ 5 runs per arm in BOTH cadence regimes on C1 + L2 + L3, the abort
   margin re-identified at the candidate, the gate's C1 bar re-read, promotion report with what was not tested.
 - **My recommendation:** leave it at 0.50 until the speed outcome needs shorter changes. The gain is 7 %; the reserve is what kept
@@ -524,6 +625,14 @@ analysis while a run is active; ≈ 35 min, finished long before the 02:00 night
   frame-to-frame spectrum with the recorded one; (2) `python3 -m tools.lmpc_writers` on the same run; (3) inject the recorded pose-age
   sequence of each regime into the dynamic-plant lane-change harness and compare car p95. Round 2 of the O2 gate drives the awake
   lane-change cells three times each, which measures the spread this entry cannot tell from a mechanism.
+- **Round 2 input (2026-12-01 19:27) — the spread is now measured; the candidate is neither shown nor excluded.** Returns on the
+  corrected ruler, both rounds and the 11-28 04:03 nightly sample pooled: C1 asleep 0.738 / 0.768 / 0.770, awake 0.833 / 0.745 / 0.798 / 0.842;
+  C4 asleep 0.758 / 0.744, awake 0.747 / 0.754 / 0.759 / 0.809. Awake reads higher on the mean by 0.046 (C1) and
+  0.016 (C4) m/s² and spreads more (0.097 and 0.062 against 0.032 and
+  0.014 asleep) — a difference smaller than the awake run-to-run spread, on 2–4 samples a side: not resolved. What
+  repeats from round 1: the highest awake returns are the runs with the highest ρ and the largest path error (C1 awake run 3: 0.842,
+  ρ 0.269, 0.093 m; C4 awake run 3: 0.809, ρ 0.222, 0.072 m). Nothing is near a bar — the highest return is 0.857 of its WARN bar.
+  Priority low; the first steps above are unchanged and none has been run.
 - **Not to do:** no weight, filter or reserve change on this candidate before step 3 shows it.
 
 ### T-LC-OVERHEAD-RULER-POSE-CLOCK — FIXED 2026-12-01 (this entry's commit; diagnosed 2026-11-30 15:40; scoring / measurement; the criterion O2's gate missed; `POSE_RATE_TIME_BASE = "physics_step"`, kill `"render_stamp"`): the lane-change accel ruler differentiated a physics-clock pose against the render-clock stamp

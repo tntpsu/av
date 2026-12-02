@@ -1,0 +1,3200 @@
+{
+ "schema": "o2_corridor_gate_v1",
+ "date": "2026-12-01",
+ "outcome": "O2 — traffic on the real road",
+ "round": 2,
+ "preregistration": {
+  "commit": "0d201d4",
+  "committed_at": "2026-12-01 18:52:24",
+  "block": "docs/agent/tasks.md — THE O2 GATE, ROUND 2 — PREREGISTERED 2026-12-01 18:51",
+  "first_verdict_launch": "18:52:38",
+  "last_run_done": "19:26:58",
+  "batch_exit": "0 at 19:27:04"
+ },
+ "gate_files_sha256_prefix": {
+  "judge.py": "98d59e147329",
+  "cells.sh": "bb651e6f9021",
+  "one_run.sh": "0bf8530ebf0d",
+  "o2_gate_r2.cells": "c2e2d69e1df2"
+ },
+ "head_at_runs": "0d201d4",
+ "reading": {
+  "cells": 12,
+  "verdict_runs": 16,
+  "met": 12,
+  "missed": 0,
+  "misses": [],
+  "cell_rule": "a cell is met when every one of its verdict runs meets every criterion (C1 awake, C4 awake: three runs each)",
+  "attempts": "every slot's first and only attempt; F re-run and H retry not used; no player rebuild (16 / 16 logs: skipping build)",
+  "reading_by_the_preregistered_rule": "12 of 12 cells met every criterion. Whether O2's done-criteria are MET is the user's call.",
+  "ruler": "POSE_RATE_TIME_BASE = physics_step (default since 9060ead)"
+ },
+ "recordings_location": "session scratchpad only (as preregistered) — not in data/recordings/",
+ "launches": {
+  "C6_asleep": {
+   "launched": "18:52:38",
+   "recording": "recording_20261201_185246.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "asleep",
+   "attempt": 1
+  },
+  "C3_asleep": {
+   "launched": "18:54:57",
+   "recording": "recording_20261201_185505.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "asleep",
+   "attempt": 1
+  },
+  "C5_asleep": {
+   "launched": "18:56:46",
+   "recording": "recording_20261201_185654.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "asleep",
+   "attempt": 1
+  },
+  "C2_asleep": {
+   "launched": "18:58:34",
+   "recording": "recording_20261201_185842.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "asleep",
+   "attempt": 1
+  },
+  "C1_asleep": {
+   "launched": "19:00:23",
+   "recording": "recording_20261201_190030.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "asleep",
+   "attempt": 1
+  },
+  "C4_asleep": {
+   "launched": "19:02:41",
+   "recording": "recording_20261201_190249.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "asleep",
+   "attempt": 1
+  },
+  "C6_awake": {
+   "launched": "19:05:07",
+   "recording": "recording_20261201_190509.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "awake-mixed",
+   "attempt": 1
+  },
+  "C3_awake": {
+   "launched": "19:07:28",
+   "recording": "recording_20261201_190731.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "awake-mixed",
+   "attempt": 1
+  },
+  "C5_awake": {
+   "launched": "19:09:19",
+   "recording": "recording_20261201_190922.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "awake-mixed",
+   "attempt": 1
+  },
+  "C2_awake": {
+   "launched": "19:11:10",
+   "recording": "recording_20261201_191113.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "awake-mixed",
+   "attempt": 1
+  },
+  "C1_awake_r1": {
+   "launched": "19:13:01",
+   "recording": "recording_20261201_191303.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "awake-mixed",
+   "attempt": 1
+  },
+  "C4_awake_r1": {
+   "launched": "19:15:22",
+   "recording": "recording_20261201_191524.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "awake-mixed",
+   "attempt": 1
+  },
+  "C1_awake_r2": {
+   "launched": "19:17:43",
+   "recording": "recording_20261201_191746.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "awake-mixed",
+   "attempt": 1
+  },
+  "C4_awake_r2": {
+   "launched": "19:20:04",
+   "recording": "recording_20261201_192007.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "awake-mixed",
+   "attempt": 1
+  },
+  "C1_awake_r3": {
+   "launched": "19:22:25",
+   "recording": "recording_20261201_192228.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "awake-mixed",
+   "attempt": 1
+  },
+  "C4_awake_r3": {
+   "launched": "19:24:47",
+   "recording": "recording_20261201_192450.h5",
+   "rc": "rc=0",
+   "build_lines": "build_lines=0",
+   "cadence": "awake-mixed",
+   "attempt": 1
+  }
+ },
+ "cell_verdicts": {
+  "C6_asleep": {
+   "met": true,
+   "runs": [
+    "C6_asleep"
+   ]
+  },
+  "C3_asleep": {
+   "met": true,
+   "runs": [
+    "C3_asleep"
+   ]
+  },
+  "C5_asleep": {
+   "met": true,
+   "runs": [
+    "C5_asleep"
+   ]
+  },
+  "C2_asleep": {
+   "met": true,
+   "runs": [
+    "C2_asleep"
+   ]
+  },
+  "C1_asleep": {
+   "met": true,
+   "runs": [
+    "C1_asleep"
+   ]
+  },
+  "C4_asleep": {
+   "met": true,
+   "runs": [
+    "C4_asleep"
+   ]
+  },
+  "C6_awake": {
+   "met": true,
+   "runs": [
+    "C6_awake"
+   ]
+  },
+  "C3_awake": {
+   "met": true,
+   "runs": [
+    "C3_awake"
+   ]
+  },
+  "C5_awake": {
+   "met": true,
+   "runs": [
+    "C5_awake"
+   ]
+  },
+  "C2_awake": {
+   "met": true,
+   "runs": [
+    "C2_awake"
+   ]
+  },
+  "C1_awake": {
+   "met": true,
+   "runs": [
+    "C1_awake_r1",
+    "C1_awake_r2",
+    "C1_awake_r3"
+   ]
+  },
+  "C4_awake": {
+   "met": true,
+   "runs": [
+    "C4_awake_r1",
+    "C4_awake_r2",
+    "C4_awake_r3"
+   ]
+  }
+ },
+ "cells": {
+  "C6_asleep": {
+   "regime": "asleep",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_185246.h5",
+     "cadence": "asleep",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_185246.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km37_c6_steady_follow_blocked"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "2525 frames, 120.0 s of 120 s"
+    },
+    {
+     "id": "A",
+     "name": "expected_ttc",
+     "ok": true,
+     "detail": "20.77 [PASS ≥ 2.0s]"
+    },
+    {
+     "id": "A",
+     "name": "expected_detection",
+     "ok": true,
+     "detail": "100.0 [PASS ≥ 95%]"
+    },
+    {
+     "id": "A",
+     "name": "expected_rmse",
+     "ok": true,
+     "detail": "0.58 [PASS ≤ 10.0m]"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_collisions",
+     "ok": true,
+     "detail": "physical contact 0 frame(s); lead_collision_detected frames 0"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_lane_changes",
+     "ok": true,
+     "detail": "changes 0; target switches 0"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 100.0 over 6 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'asleep' (cell asleep); median dt 35.42614999999927 ms, regular-50 fraction 0.04873217115689382"
+    }
+   ],
+   "report_only": {
+    "acc_score": "100.0",
+    "ttc_p05_s": "26.48",
+    "near_miss_events": "0",
+    "converged": "converged at 12s",
+    "post_conv_bias": "+0.1m",
+    "gap_range": "min=24.3m  P50=24.7m  max=49.5m",
+    "idm_sign_changes_per_min": "0.0",
+    "card_detection": "100.0 [PASS]",
+    "card_rmse": "0.58 [PASS]",
+    "card_ttc": "20.77 [PASS]",
+    "card7": [
+     "[SKIP] IDM delivery: not exercised (0 frames with IDM < -1.0 m/s², need 20)",
+     "[PASS] inner-loop measurement (90 frames): PID-measured / true accel p50 1.22 (contract 0.5–1.6; the 2026-02-10 cross-filter formula gives ≈ 4.6) → OK"
+    ],
+    "overall": 99.987331093763,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 100.0,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [
+     "SpeedCompliance"
+    ],
+    "ttc_min_s": 20.77,
+    "acc_active_frac": 1.0,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 28,
+     "SKIP": 16
+    },
+    "standstill_creep": "SKIP: the car never stands behind a stopped radar target",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 0.0 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 0.98,
+     "acc_jerk_p95_filtered_mps3": 0.98,
+     "acc_jerk_p95_raw_mps3": 12.29,
+     "acc_commanded_jerk_p95_mps3": 0.761
+    }
+   },
+   "met": true
+  },
+  "C3_asleep": {
+   "regime": "asleep",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_185505.h5",
+     "cadence": "asleep",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_185505.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km3_c3_hard_brake"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "1891 frames, 90.0 s of 90 s"
+    },
+    {
+     "id": "A",
+     "name": "expected_ttc",
+     "ok": true,
+     "detail": "5.63 [PASS ≥ 2.0s]"
+    },
+    {
+     "id": "A",
+     "name": "expected_rmse",
+     "ok": true,
+     "detail": "1.98 [PASS ≤ 10.0m]"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_collisions",
+     "ok": true,
+     "detail": "physical contact 0 frame(s); lead_collision_detected frames 0"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_lane_changes",
+     "ok": true,
+     "detail": "changes 0; target switches 0"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 100.0 over 6 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'asleep' (cell asleep); median dt 35.37749999999917 ms, regular-50 fraction 0.04126984126984127"
+    }
+   ],
+   "report_only": {
+    "acc_score": "100.0",
+    "ttc_p05_s": "6.83",
+    "near_miss_events": "0",
+    "converged": "converged at 13s",
+    "post_conv_bias": "+0.0m",
+    "gap_range": "min=9.6m  P50=39.1m  max=65.6m",
+    "idm_sign_changes_per_min": "0.0",
+    "card_detection": "100.0 [PASS]",
+    "card_rmse": "1.98 [PASS]",
+    "card_ttc": "5.63 [PASS]",
+    "card7": [
+     "[SKIP] IDM delivery: not exercised (0 frames with IDM < -1.0 m/s², need 20)",
+     "[PASS] inner-loop measurement (123 frames): PID-measured / true accel p50 1.19 (contract 0.5–1.6; the 2026-02-10 cross-filter formula gives ≈ 4.6) → OK"
+    ],
+    "overall": 99.99507089916452,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 100.0,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [
+     "SpeedCompliance"
+    ],
+    "ttc_min_s": 5.63,
+    "acc_active_frac": 1.0,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 27,
+     "SKIP": 17
+    },
+    "standstill_creep": "SKIP: the car never stands behind a stopped radar target",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 0.0 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 1.16,
+     "acc_jerk_p95_filtered_mps3": 1.16,
+     "acc_jerk_p95_raw_mps3": 16.53,
+     "acc_commanded_jerk_p95_mps3": 1.112
+    }
+   },
+   "met": true
+  },
+  "C5_asleep": {
+   "regime": "asleep",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_185654.h5",
+     "cadence": "asleep",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_185654.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km3_c5_brake_to_stop"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "1866 frames, 90.0 s of 90 s"
+    },
+    {
+     "id": "A",
+     "name": "expected_ttc",
+     "ok": true,
+     "detail": "3.13 [PASS ≥ 2.0s]"
+    },
+    {
+     "id": "A",
+     "name": "expected_detection",
+     "ok": true,
+     "detail": "100.0 [PASS ≥ 95%]"
+    },
+    {
+     "id": "A",
+     "name": "expected_rmse",
+     "ok": true,
+     "detail": "2.22 [PASS ≤ 10.0m]"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_collisions",
+     "ok": true,
+     "detail": "physical contact 0 frame(s); lead_collision_detected frames 0"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_lane_changes",
+     "ok": true,
+     "detail": "changes 0; target switches 0"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 100.0 over 6 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "E",
+     "name": "standstill_creep",
+     "ok": true,
+     "detail": "PASS: 1 stand(s), 31.5 s: moved 0.002 m backward from the position first at rest at t 58.5 s, 0 hop(s), peak 0.03 m/"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'asleep' (cell asleep); median dt 35.758999999998764 ms, regular-50 fraction 0.04611260053619303"
+    }
+   ],
+   "report_only": {
+    "acc_score": "100.0",
+    "ttc_p05_s": "3.46",
+    "near_miss_events": "0",
+    "converged": "converged at 13s",
+    "post_conv_bias": "+0.4m",
+    "gap_range": "min=2.4m  P50=38.9m  max=67.2m",
+    "idm_sign_changes_per_min": "10.7",
+    "card_detection": "100.0 [PASS]",
+    "card_rmse": "2.22 [PASS]",
+    "card_ttc": "3.13 [PASS]",
+    "card7": [
+     "[PASS] IDM delivery (29 frames, IDM p50 -1.14 m/s²): delivered/IDM p50 1.48 (contract ≥ 0.7); throttle on 0% (≤ 10%); brake 0 on 0%; accel_cmd_raw pinned at −0.43 on 0% →",
+     "[PASS] inner-loop measurement (206 frames): PID-measured / true accel p50 1.15 (contract 0.5–1.6; the 2026-02-10 cross-filter formula gives ≈ 4.6) → OK"
+    ],
+    "overall": 99.99444416763122,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 100.0,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [
+     "SpeedCompliance"
+    ],
+    "ttc_min_s": 3.13,
+    "acc_active_frac": 1.0,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 27,
+     "SKIP": 17
+    },
+    "standstill_creep": "PASS: 1 stand(s), 31.5 s: moved 0.002 m backward from the position first at rest at t 58.5 s, 0 hop(s), peak 0.03 m/s, first-rest gap 2.50 m",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 59.0 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 1.34,
+     "acc_jerk_p95_filtered_mps3": 1.34,
+     "acc_jerk_p95_raw_mps3": 21.74,
+     "acc_commanded_jerk_p95_mps3": 1.37
+    }
+   },
+   "met": true
+  },
+  "C2_asleep": {
+   "regime": "asleep",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_185842.h5",
+     "cadence": "asleep",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_185842.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km53_c2_stop_go_blocked"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "1885 frames, 90.0 s of 90 s"
+    },
+    {
+     "id": "A",
+     "name": "expected_ttc",
+     "ok": true,
+     "detail": "3.08 [PASS ≥ 2.0s]"
+    },
+    {
+     "id": "A",
+     "name": "expected_detection",
+     "ok": true,
+     "detail": "100.0 [PASS ≥ 95%]"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_collisions",
+     "ok": true,
+     "detail": "physical contact 0 frame(s); lead_collision_detected frames 0"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_lane_changes",
+     "ok": true,
+     "detail": "changes 0; target switches 0"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 100.0 over 6 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "E",
+     "name": "standstill_rollback",
+     "ok": true,
+     "detail": "PASS: max backward travel 0.00 m at t 0.4 s"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'asleep' (cell asleep); median dt 35.64025000000015 ms, regular-50 fraction 0.05042462845010616"
+    }
+   ],
+   "report_only": {
+    "acc_score": "100.0",
+    "ttc_p05_s": "3.31",
+    "near_miss_events": "0",
+    "converged": "converged at 2s",
+    "post_conv_bias": "+0.7m",
+    "gap_range": "min=4.0m  P50=13.9m  max=25.7m",
+    "idm_sign_changes_per_min": "33.3",
+    "card_detection": "100.0 [PASS]",
+    "card_rmse": "4.12 [PASS]",
+    "card_ttc": "3.08 [PASS]",
+    "card7": [
+     "[PASS] IDM delivery (70 frames, IDM p50 -1.03 m/s²): delivered/IDM p50 1.11 (contract ≥ 0.7); throttle on 0% (≤ 10%); brake 0 on 0%; accel_cmd_raw pinned at −0.43 on 41% ",
+     "[PASS] inner-loop measurement (598 frames): PID-measured / true accel p50 1.17 (contract 0.5–1.6; the 2026-02-10 cross-filter formula gives ≈ 4.6) → OK"
+    ],
+    "overall": 99.99234366543094,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 100.0,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [
+     "SpeedCompliance"
+    ],
+    "ttc_min_s": 3.08,
+    "acc_active_frac": 1.0,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 28,
+     "SKIP": 16
+    },
+    "standstill_creep": "SKIP: the car never stands behind a stopped radar target",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 0.4 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 2.73,
+     "acc_jerk_p95_filtered_mps3": 2.73,
+     "acc_jerk_p95_raw_mps3": 46.84,
+     "acc_commanded_jerk_p95_mps3": 1.585
+    }
+   },
+   "met": true
+  },
+  "C1_asleep": {
+   "regime": "asleep",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_190030.h5",
+     "cadence": "asleep",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_190030.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km37_c1_pass_and_return"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "2524 frames, 120.0 s of 120 s"
+    },
+    {
+     "id": "A",
+     "name": "lane_change_gate_exit_0",
+     "ok": true,
+     "detail": "exit 0; note:    (lane: C1: 2 success, LC 100, coll 0, TTC 20.03, lint F0 W0, car p95 0.77, lateral 99.5, min layer Traj 99.4)"
+    },
+    {
+     "id": "A",
+     "name": "car_rates_on_physics_clock",
+     "ok": true,
+     "detail": "pose clock 'physics_step' (physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 10.0 ms, 4 edge frames placed by distance)); switch 'physics_step'"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 99.4 over 7 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'asleep' (cell asleep); median dt 35.570000000006985 ms, regular-50 fraction 0.04558065794688863"
+    }
+   ],
+   "report_only": {
+    "changes": [
+     [
+      36.82,
+      1,
+      0,
+      "success",
+      4.03
+     ],
+     [
+      60.49,
+      0,
+      1,
+      "success",
+      3.52
+     ]
+    ],
+    "car_accel_p95_per_change": [
+     0.701,
+     0.77
+    ],
+    "a_rem_per_change": [
+     1.052,
+     1.014
+    ],
+    "rho_measured_per_change": [
+     0.054,
+     0.162
+    ],
+    "aborts": [],
+    "overall": 99.53597966978339,
+    "layers": {
+     "Perception": 97.0,
+     "Trajectory": 99.4,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [],
+    "ttc_min_s": 20.03,
+    "acc_active_frac": 0.335,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 33,
+     "SKIP": 11
+    },
+    "standstill_creep": "SKIP: the car never stands behind a stopped radar target",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 0.0 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 1.92,
+     "acc_jerk_p95_filtered_mps3": 1.92,
+     "acc_jerk_p95_raw_mps3": 28.07,
+     "acc_commanded_jerk_p95_mps3": 1.596
+    }
+   },
+   "met": true
+  },
+  "C4_asleep": {
+   "regime": "asleep",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_190249.h5",
+     "cadence": "asleep",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_190249.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km37_c4_abort_accelerating_follower"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "2534 frames, 119.9 s of 120 s"
+    },
+    {
+     "id": "A",
+     "name": "lane_change_gate_exit_0",
+     "ok": true,
+     "detail": "exit 0; note:    (lane: C4: 2 success + 1 justified abort, LC 100, coll 0, TTC 19.85, lint F0 W0, car p95 0.74, lateral 99.5, min layer Traj 99.3)"
+    },
+    {
+     "id": "A",
+     "name": "car_rates_on_physics_clock",
+     "ok": true,
+     "detail": "pose clock 'physics_step' (physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 9.8 ms, 6 edge frames placed by distance)); switch 'physics_step'"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 99.3 over 7 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'asleep' (cell asleep); median dt 35.49269999999893 ms, regular-50 fraction 0.043821555467824715"
+    }
+   ],
+   "report_only": {
+    "changes": [
+     [
+      38.94,
+      1,
+      0,
+      "aborted_justified",
+      null
+     ],
+     [
+      48.56,
+      1,
+      0,
+      "success",
+      4.65
+     ],
+     [
+      70.54,
+      0,
+      1,
+      "success",
+      3.58
+     ]
+    ],
+    "car_accel_p95_per_change": [
+     0.489,
+     0.744
+    ],
+    "a_rem_per_change": [
+     1.084,
+     1.012
+    ],
+    "rho_measured_per_change": [
+     0.057,
+     0.123
+    ],
+    "aborts": [
+     {
+      "t_s": 40.08,
+      "reason": "aborted_follower",
+      "margin_mps2": -0.40528014302253723,
+      "progress_at_abort": 0.17234016954898834,
+      "commit_t_s": 38.94,
+      "commit_from": 1,
+      "commit_to": 0,
+      "abort_path_end_s": 42.44,
+      "abort_path_length_m": 23.76581382751465,
+      "excursion_m": 0.37,
+      "offset_from_origin_at_return_s_m": 0.004,
+      "planned_clearance_m": 0.5829943418502808,
+      "planned_turnaround_m": 1.532994270324707
+     }
+    ],
+    "overall": 99.5334494181693,
+    "layers": {
+     "Perception": 97.2,
+     "Trajectory": 99.3,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [],
+    "ttc_min_s": 19.85,
+    "acc_active_frac": 0.504,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 33,
+     "SKIP": 11
+    },
+    "standstill_creep": "SKIP: the car never stands behind a stopped radar target",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 0.0 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 1.68,
+     "acc_jerk_p95_filtered_mps3": 1.68,
+     "acc_jerk_p95_raw_mps3": 24.32,
+     "acc_commanded_jerk_p95_mps3": 1.205
+    }
+   },
+   "met": true
+  },
+  "C6_awake": {
+   "regime": "awake",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_190509.h5",
+     "cadence": "awake-mixed",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_190509.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km37_c6_steady_follow_blocked"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "2546 frames, 119.9 s of 120 s"
+    },
+    {
+     "id": "A",
+     "name": "expected_ttc",
+     "ok": true,
+     "detail": "20.50 [PASS ≥ 2.0s]"
+    },
+    {
+     "id": "A",
+     "name": "expected_detection",
+     "ok": true,
+     "detail": "100.0 [PASS ≥ 95%]"
+    },
+    {
+     "id": "A",
+     "name": "expected_rmse",
+     "ok": true,
+     "detail": "0.59 [PASS ≤ 10.0m]"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_collisions",
+     "ok": true,
+     "detail": "physical contact 0 frame(s); lead_collision_detected frames 0"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_lane_changes",
+     "ok": true,
+     "detail": "changes 0; target switches 0"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 99.9 over 6 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'awake-mixed' (cell awake); median dt 49.99930000000319 ms, regular-50 fraction 0.7406679764243614"
+    }
+   ],
+   "report_only": {
+    "acc_score": "100.0",
+    "ttc_p05_s": "26.82",
+    "near_miss_events": "0",
+    "converged": "converged at 12s",
+    "post_conv_bias": "+0.0m",
+    "gap_range": "min=24.3m  P50=24.7m  max=49.0m",
+    "idm_sign_changes_per_min": "0.0",
+    "card_detection": "100.0 [PASS]",
+    "card_rmse": "0.59 [PASS]",
+    "card_ttc": "20.50 [PASS]",
+    "card7": [
+     "[SKIP] IDM delivery: not exercised (0 frames with IDM < -1.0 m/s², need 20)",
+     "[PASS] inner-loop measurement (100 frames): PID-measured / true accel p50 1.01 (contract 0.5–1.6; the 2026-02-10 cross-filter formula gives ≈ 4.6) → OK"
+    ],
+    "overall": 99.98664964602807,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.9,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [
+     "SpeedCompliance"
+    ],
+    "ttc_min_s": 20.5,
+    "acc_active_frac": 1.0,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 28,
+     "SKIP": 16
+    },
+    "standstill_creep": "SKIP: the car never stands behind a stopped radar target",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 0.0 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 0.81,
+     "acc_jerk_p95_filtered_mps3": 0.81,
+     "acc_jerk_p95_raw_mps3": 7.27,
+     "acc_commanded_jerk_p95_mps3": 0.741
+    }
+   },
+   "met": true
+  },
+  "C3_awake": {
+   "regime": "awake",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_190731.h5",
+     "cadence": "awake-mixed",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_190731.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km3_c3_hard_brake"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "1917 frames, 89.9 s of 90 s"
+    },
+    {
+     "id": "A",
+     "name": "expected_ttc",
+     "ok": true,
+     "detail": "5.67 [PASS ≥ 2.0s]"
+    },
+    {
+     "id": "A",
+     "name": "expected_rmse",
+     "ok": true,
+     "detail": "1.78 [PASS ≤ 10.0m]"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_collisions",
+     "ok": true,
+     "detail": "physical contact 0 frame(s); lead_collision_detected frames 0"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_lane_changes",
+     "ok": true,
+     "detail": "changes 0; target switches 0"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 100.0 over 6 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'awake-mixed' (cell awake); median dt 49.99930000000319 ms, regular-50 fraction 0.7473903966597077"
+    }
+   ],
+   "report_only": {
+    "acc_score": "100.0",
+    "ttc_p05_s": "7.00",
+    "near_miss_events": "0",
+    "converged": "converged at 13s",
+    "post_conv_bias": "+0.0m",
+    "gap_range": "min=9.6m  P50=40.4m  max=65.4m",
+    "idm_sign_changes_per_min": "1.3",
+    "card_detection": "100.0 [PASS]",
+    "card_rmse": "1.78 [PASS]",
+    "card_ttc": "5.67 [PASS]",
+    "card7": [
+     "[SKIP] IDM delivery: not exercised (0 frames with IDM < -1.0 m/s², need 20)",
+     "[PASS] inner-loop measurement (121 frames): PID-measured / true accel p50 1.06 (contract 0.5–1.6; the 2026-02-10 cross-filter formula gives ≈ 4.6) → OK"
+    ],
+    "overall": 99.99519389673848,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 100.0,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [
+     "SpeedCompliance"
+    ],
+    "ttc_min_s": 5.67,
+    "acc_active_frac": 1.0,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 27,
+     "SKIP": 17
+    },
+    "standstill_creep": "SKIP: the car never stands behind a stopped radar target",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 0.0 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 1.01,
+     "acc_jerk_p95_filtered_mps3": 1.01,
+     "acc_jerk_p95_raw_mps3": 9.75,
+     "acc_commanded_jerk_p95_mps3": 0.981
+    }
+   },
+   "met": true
+  },
+  "C5_awake": {
+   "regime": "awake",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_190922.h5",
+     "cadence": "awake-mixed",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_190922.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km3_c5_brake_to_stop"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "1915 frames, 90.0 s of 90 s"
+    },
+    {
+     "id": "A",
+     "name": "expected_ttc",
+     "ok": true,
+     "detail": "3.16 [PASS ≥ 2.0s]"
+    },
+    {
+     "id": "A",
+     "name": "expected_detection",
+     "ok": true,
+     "detail": "100.0 [PASS ≥ 95%]"
+    },
+    {
+     "id": "A",
+     "name": "expected_rmse",
+     "ok": true,
+     "detail": "2.07 [PASS ≤ 10.0m]"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_collisions",
+     "ok": true,
+     "detail": "physical contact 0 frame(s); lead_collision_detected frames 0"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_lane_changes",
+     "ok": true,
+     "detail": "changes 0; target switches 0"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 100.0 over 6 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "E",
+     "name": "standstill_creep",
+     "ok": true,
+     "detail": "PASS: 1 stand(s), 31.8 s: moved 0.002 m backward from the position first at rest at t 58.2 s, 0 hop(s), peak 0.03 m/"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'awake-mixed' (cell awake); median dt 49.999299999999636 ms, regular-50 fraction 0.7560083594566354"
+    }
+   ],
+   "report_only": {
+    "acc_score": "100.0",
+    "ttc_p05_s": "3.49",
+    "near_miss_events": "0",
+    "converged": "converged at 13s",
+    "post_conv_bias": "+0.5m",
+    "gap_range": "min=2.5m  P50=40.5m  max=64.5m",
+    "idm_sign_changes_per_min": "10.7",
+    "card_detection": "100.0 [PASS]",
+    "card_rmse": "2.07 [PASS]",
+    "card_ttc": "3.16 [PASS]",
+    "card7": [
+     "[PASS] IDM delivery (28 frames, IDM p50 -1.12 m/s²): delivered/IDM p50 1.43 (contract ≥ 0.7); throttle on 0% (≤ 10%); brake 0 on 0%; accel_cmd_raw pinned at −0.43 on 0% →",
+     "[PASS] inner-loop measurement (200 frames): PID-measured / true accel p50 1.00 (contract 0.5–1.6; the 2026-02-10 cross-filter formula gives ≈ 4.6) → OK"
+    ],
+    "overall": 99.99441752394209,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 100.0,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [
+     "SpeedCompliance"
+    ],
+    "ttc_min_s": 3.16,
+    "acc_active_frac": 1.0,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 27,
+     "SKIP": 17
+    },
+    "standstill_creep": "PASS: 1 stand(s), 31.8 s: moved 0.002 m backward from the position first at rest at t 58.2 s, 0 hop(s), peak 0.03 m/s, first-rest gap 2.71 m",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 58.7 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 1.01,
+     "acc_jerk_p95_filtered_mps3": 1.01,
+     "acc_jerk_p95_raw_mps3": 10.79,
+     "acc_commanded_jerk_p95_mps3": 1.09
+    }
+   },
+   "met": true
+  },
+  "C2_awake": {
+   "regime": "awake",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_191113.h5",
+     "cadence": "awake-mixed",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_191113.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km53_c2_stop_go_blocked"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "1925 frames, 90.0 s of 90 s"
+    },
+    {
+     "id": "A",
+     "name": "expected_ttc",
+     "ok": true,
+     "detail": "3.17 [PASS ≥ 2.0s]"
+    },
+    {
+     "id": "A",
+     "name": "expected_detection",
+     "ok": true,
+     "detail": "100.0 [PASS ≥ 95%]"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_collisions",
+     "ok": true,
+     "detail": "physical contact 0 frame(s); lead_collision_detected frames 0"
+    },
+    {
+     "id": "A",
+     "name": "expected_0_lane_changes",
+     "ok": true,
+     "detail": "changes 0; target switches 0"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 100.0 over 6 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "E",
+     "name": "standstill_rollback",
+     "ok": true,
+     "detail": "PASS: max backward travel 0.00 m at t 0.4 s"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'awake-mixed' (cell awake); median dt 49.99929999999786 ms, regular-50 fraction 0.46725571725571724"
+    }
+   ],
+   "report_only": {
+    "acc_score": "100.0",
+    "ttc_p05_s": "3.33",
+    "near_miss_events": "0",
+    "converged": "converged at 2s",
+    "post_conv_bias": "+0.6m",
+    "gap_range": "min=4.0m  P50=13.7m  max=25.4m",
+    "idm_sign_changes_per_min": "29.3",
+    "card_detection": "100.0 [PASS]",
+    "card_rmse": "3.97 [PASS]",
+    "card_ttc": "3.17 [PASS]",
+    "card7": [
+     "[PASS] IDM delivery (26 frames, IDM p50 -1.02 m/s²): delivered/IDM p50 1.10 (contract ≥ 0.7); throttle on 0% (≤ 10%); brake 0 on 0%; accel_cmd_raw pinned at −0.43 on 35% ",
+     "[PASS] inner-loop measurement (672 frames): PID-measured / true accel p50 1.07 (contract 0.5–1.6; the 2026-02-10 cross-filter formula gives ≈ 4.6) → OK"
+    ],
+    "overall": 99.99190066179335,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 100.0,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [
+     "SpeedCompliance"
+    ],
+    "ttc_min_s": 3.17,
+    "acc_active_frac": 1.0,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 28,
+     "SKIP": 16
+    },
+    "standstill_creep": "SKIP: the car never stands behind a stopped radar target",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 0.4 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 2.0,
+     "acc_jerk_p95_filtered_mps3": 2.0,
+     "acc_jerk_p95_raw_mps3": 29.08,
+     "acc_commanded_jerk_p95_mps3": 1.767
+    }
+   },
+   "met": true
+  },
+  "C1_awake_r1": {
+   "regime": "awake",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_191303.h5",
+     "cadence": "awake-mixed",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_191303.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km37_c1_pass_and_return"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "2566 frames, 120.0 s of 120 s"
+    },
+    {
+     "id": "A",
+     "name": "lane_change_gate_exit_0",
+     "ok": true,
+     "detail": "exit 0; note:    (lane: C1: 2 success, LC 100, coll 0, TTC 20.13, lint F0 W0, car p95 0.74, lateral 99.5, min layer Traj 99.2)"
+    },
+    {
+     "id": "A",
+     "name": "car_rates_on_physics_clock",
+     "ok": true,
+     "detail": "pose clock 'physics_step' (physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 10.0 ms, 6 edge frames placed by distance)); switch 'physics_step'"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 99.2 over 7 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'awake-mixed' (cell awake); median dt 49.999299999999636 ms, regular-50 fraction 0.49122807017543857"
+    }
+   ],
+   "report_only": {
+    "changes": [
+     [
+      36.18,
+      1,
+      0,
+      "success",
+      4.0
+     ],
+     [
+      59.93,
+      0,
+      1,
+      "success",
+      3.5
+     ]
+    ],
+    "car_accel_p95_per_change": [
+     0.71,
+     0.745
+    ],
+    "a_rem_per_change": [
+     1.051,
+     1.014
+    ],
+    "rho_measured_per_change": [
+     0.06,
+     0.124
+    ],
+    "aborts": [],
+    "overall": 99.49831079539742,
+    "layers": {
+     "Perception": 97.0,
+     "Trajectory": 99.2,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [],
+    "ttc_min_s": 20.13,
+    "acc_active_frac": 0.336,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 33,
+     "SKIP": 11
+    },
+    "standstill_creep": "SKIP: the car never stands behind a stopped radar target",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 0.0 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 1.5,
+     "acc_jerk_p95_filtered_mps3": 1.5,
+     "acc_jerk_p95_raw_mps3": 18.17,
+     "acc_commanded_jerk_p95_mps3": 1.499
+    }
+   },
+   "met": true
+  },
+  "C4_awake_r1": {
+   "regime": "awake",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_191524.h5",
+     "cadence": "awake-mixed",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_191524.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km37_c4_abort_accelerating_follower"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "2581 frames, 119.9 s of 120 s"
+    },
+    {
+     "id": "A",
+     "name": "lane_change_gate_exit_0",
+     "ok": true,
+     "detail": "exit 0; note:    (lane: C4: 2 success + 1 justified abort, LC 100, coll 0, TTC 19.96, lint F0 W0, car p95 0.75, lateral 99.5, min layer Traj 99.1)"
+    },
+    {
+     "id": "A",
+     "name": "car_rates_on_physics_clock",
+     "ok": true,
+     "detail": "pose clock 'physics_step' (physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 10.0 ms, 5 edge frames placed by distance)); switch 'physics_step'"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 99.1 over 7 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'awake-mixed' (cell awake); median dt 49.99920000000202 ms, regular-50 fraction 0.4387596899224806"
+    }
+   ],
+   "report_only": {
+    "changes": [
+     [
+      38.98,
+      1,
+      0,
+      "aborted_justified",
+      null
+     ],
+     [
+      48.58,
+      1,
+      0,
+      "success",
+      4.68
+     ],
+     [
+      70.38,
+      0,
+      1,
+      "success",
+      3.54
+     ]
+    ],
+    "car_accel_p95_per_change": [
+     0.501,
+     0.754
+    ],
+    "a_rem_per_change": [
+     1.086,
+     1.012
+    ],
+    "rho_measured_per_change": [
+     0.068,
+     0.14
+    ],
+    "aborts": [
+     {
+      "t_s": 40.12,
+      "reason": "aborted_follower",
+      "margin_mps2": -0.0760190486907959,
+      "progress_at_abort": 0.16793087124824524,
+      "commit_t_s": 38.98,
+      "commit_from": 1,
+      "commit_to": 0,
+      "abort_path_end_s": 42.47,
+      "abort_path_length_m": 23.52186393737793,
+      "excursion_m": 0.364,
+      "offset_from_origin_at_return_s_m": 0.006,
+      "planned_clearance_m": 0.5887113809585571,
+      "planned_turnaround_m": 1.538711428642273
+     }
+    ],
+    "overall": 99.4947367970983,
+    "layers": {
+     "Perception": 97.3,
+     "Trajectory": 99.1,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [],
+    "ttc_min_s": 19.96,
+    "acc_active_frac": 0.508,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 33,
+     "SKIP": 11
+    },
+    "standstill_creep": "SKIP: the car never stands behind a stopped radar target",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 0.0 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 1.28,
+     "acc_jerk_p95_filtered_mps3": 1.28,
+     "acc_jerk_p95_raw_mps3": 14.74,
+     "acc_commanded_jerk_p95_mps3": 1.152
+    }
+   },
+   "met": true
+  },
+  "C1_awake_r2": {
+   "regime": "awake",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_191746.h5",
+     "cadence": "awake-mixed",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_191746.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km37_c1_pass_and_return"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "2584 frames, 120.0 s of 120 s"
+    },
+    {
+     "id": "A",
+     "name": "lane_change_gate_exit_0",
+     "ok": true,
+     "detail": "exit 0; note:    (lane: C1: 2 success, LC 100, coll 0, TTC 19.96, lint F0 W0, car p95 0.80, lateral 99.5, min layer Traj 99.2)"
+    },
+    {
+     "id": "A",
+     "name": "car_rates_on_physics_clock",
+     "ok": true,
+     "detail": "pose clock 'physics_step' (physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 9.9 ms, 5 edge frames placed by distance)); switch 'physics_step'"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 99.2 over 7 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'awake-mixed' (cell awake); median dt 49.99929999999608 ms, regular-50 fraction 0.44057297715834304"
+    }
+   ],
+   "report_only": {
+    "changes": [
+     [
+      36.4,
+      1,
+      0,
+      "success",
+      3.98
+     ],
+     [
+      60.01,
+      0,
+      1,
+      "success",
+      3.53
+     ]
+    ],
+    "car_accel_p95_per_change": [
+     0.731,
+     0.798
+    ],
+    "a_rem_per_change": [
+     1.052,
+     1.014
+    ],
+    "rho_measured_per_change": [
+     0.104,
+     0.202
+    ],
+    "aborts": [],
+    "overall": 99.49358850104126,
+    "layers": {
+     "Perception": 97.0,
+     "Trajectory": 99.2,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [],
+    "ttc_min_s": 19.96,
+    "acc_active_frac": 0.334,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 33,
+     "SKIP": 11
+    },
+    "standstill_creep": "SKIP: the car never stands behind a stopped radar target",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 0.0 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 1.42,
+     "acc_jerk_p95_filtered_mps3": 1.42,
+     "acc_jerk_p95_raw_mps3": 25.61,
+     "acc_commanded_jerk_p95_mps3": 1.66
+    }
+   },
+   "met": true
+  },
+  "C4_awake_r2": {
+   "regime": "awake",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_192007.h5",
+     "cadence": "awake-mixed",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_192007.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km37_c4_abort_accelerating_follower"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "2555 frames, 119.9 s of 120 s"
+    },
+    {
+     "id": "A",
+     "name": "lane_change_gate_exit_0",
+     "ok": true,
+     "detail": "exit 0; note:    (lane: C4: 2 success + 1 justified abort, LC 100, coll 0, TTC 19.9, lint F0 W0, car p95 0.76, lateral 99.5, min layer Traj 99.0)"
+    },
+    {
+     "id": "A",
+     "name": "car_rates_on_physics_clock",
+     "ok": true,
+     "detail": "pose clock 'physics_step' (physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 10.0 ms, 9 edge frames placed by distance)); switch 'physics_step'"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 99.0 over 7 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'awake-mixed' (cell awake); median dt 49.99930000000319 ms, regular-50 fraction 0.45458104933437743"
+    }
+   ],
+   "report_only": {
+    "changes": [
+     [
+      39.25,
+      1,
+      0,
+      "aborted_justified",
+      null
+     ],
+     [
+      48.8,
+      1,
+      0,
+      "success",
+      4.67
+     ],
+     [
+      70.68,
+      0,
+      1,
+      "success",
+      3.55
+     ]
+    ],
+    "car_accel_p95_per_change": [
+     0.502,
+     0.759
+    ],
+    "a_rem_per_change": [
+     1.085,
+     1.013
+    ],
+    "rho_measured_per_change": [
+     0.066,
+     0.147
+    ],
+    "aborts": [
+     {
+      "t_s": 40.38,
+      "reason": "aborted_follower",
+      "margin_mps2": -0.07577936351299286,
+      "progress_at_abort": 0.1695883572101593,
+      "commit_t_s": 39.25,
+      "commit_from": 1,
+      "commit_to": 0,
+      "abort_path_end_s": 42.68,
+      "abort_path_length_m": 23.382198333740234,
+      "excursion_m": 0.392,
+      "offset_from_origin_at_return_s_m": 0.004,
+      "planned_clearance_m": 0.5928646922111511,
+      "planned_turnaround_m": 1.5428646802902222
+     }
+    ],
+    "overall": 99.46350588426817,
+    "layers": {
+     "Perception": 97.3,
+     "Trajectory": 99.0,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [],
+    "ttc_min_s": 19.9,
+    "acc_active_frac": 0.513,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 33,
+     "SKIP": 11
+    },
+    "standstill_creep": "SKIP: the car never stands behind a stopped radar target",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 0.0 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 1.17,
+     "acc_jerk_p95_filtered_mps3": 1.17,
+     "acc_jerk_p95_raw_mps3": 15.2,
+     "acc_commanded_jerk_p95_mps3": 0.983
+    }
+   },
+   "met": true
+  },
+  "C1_awake_r3": {
+   "regime": "awake",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_192228.h5",
+     "cadence": "awake-mixed",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_192228.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km37_c1_pass_and_return"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "2532 frames, 120.0 s of 120 s"
+    },
+    {
+     "id": "A",
+     "name": "lane_change_gate_exit_0",
+     "ok": true,
+     "detail": "exit 0; note:    (lane: C1: 2 success, LC 100, coll 0, TTC 19.98, lint F0 W0, car p95 0.84, lateral 99.5, min layer Traj 99.1)"
+    },
+    {
+     "id": "A",
+     "name": "car_rates_on_physics_clock",
+     "ok": true,
+     "detail": "pose clock 'physics_step' (physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 10.1 ms, 0 edge frames placed by distance)); switch 'physics_step'"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 99.1 over 7 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'awake-mixed' (cell awake); median dt 49.99999999999716 ms, regular-50 fraction 0.6436191228763335"
+    }
+   ],
+   "report_only": {
+    "changes": [
+     [
+      35.68,
+      1,
+      0,
+      "success",
+      3.96
+     ],
+     [
+      59.82,
+      0,
+      1,
+      "success",
+      3.5
+     ]
+    ],
+    "car_accel_p95_per_change": [
+     0.726,
+     0.842
+    ],
+    "a_rem_per_change": [
+     1.05,
+     1.014
+    ],
+    "rho_measured_per_change": [
+     0.064,
+     0.269
+    ],
+    "aborts": [],
+    "overall": 99.46170312999266,
+    "layers": {
+     "Perception": 96.9,
+     "Trajectory": 99.1,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [],
+    "ttc_min_s": 19.98,
+    "acc_active_frac": 0.335,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 33,
+     "SKIP": 11
+    },
+    "standstill_creep": "SKIP: the car never stands behind a stopped radar target",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 0.0 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 1.45,
+     "acc_jerk_p95_filtered_mps3": 1.45,
+     "acc_jerk_p95_raw_mps3": 19.11,
+     "acc_commanded_jerk_p95_mps3": 1.496
+    }
+   },
+   "met": true
+  },
+  "C4_awake_r3": {
+   "regime": "awake",
+   "attempts": [
+    {
+     "attempt": 1,
+     "recording": "recording_20261201_192450.h5",
+     "cadence": "awake-mixed",
+     "result": "MATCH"
+    }
+   ],
+   "recording": "recording_20261201_192450.h5",
+   "checks": [
+    {
+     "id": "T",
+     "name": "identity",
+     "ok": true,
+     "detail": "track_id i79_nb_km37_c4_abort_accelerating_follower"
+    },
+    {
+     "id": "T",
+     "name": "scenario_config_overlay",
+     "ok": true,
+     "detail": "PASS: all 12 keys of config/acc_corridor.yaml in effect (overlay acc_corridor.yaml)"
+    },
+    {
+     "id": "T",
+     "name": "not_an_experiment",
+     "ok": true,
+     "detail": "experiment arm None"
+    },
+    {
+     "id": "T",
+     "name": "ran_to_the_end",
+     "ok": true,
+     "detail": "2548 frames, 120.0 s of 120 s"
+    },
+    {
+     "id": "A",
+     "name": "lane_change_gate_exit_0",
+     "ok": true,
+     "detail": "exit 0; note:    (lane: C4: 2 success + 1 justified abort, LC 100, coll 0, TTC 19.81, lint F0 W0, car p95 0.81, lateral 99.5, min layer Traj 99.1)"
+    },
+    {
+     "id": "A",
+     "name": "car_rates_on_physics_clock",
+     "ok": true,
+     "detail": "pose clock 'physics_step' (physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 10.0 ms, 5 edge frames placed by distance)); switch 'physics_step'"
+    },
+    {
+     "id": "B",
+     "name": "every_scored_layer",
+     "ok": true,
+     "detail": "min Trajectory 99.1 over 7 scored layers"
+    },
+    {
+     "id": "C",
+     "name": "emergency_stops_0",
+     "ok": true,
+     "detail": "emergency stops 0"
+    },
+    {
+     "id": "D",
+     "name": "lint_0_fail_0_warn",
+     "ok": true,
+     "detail": "0 FAIL [] · 0 WARN []"
+    },
+    {
+     "id": "E",
+     "name": "traffic_actor_reaction",
+     "ok": true,
+     "detail": "PASS: 1 scripted / 0 reactive actor class(es); scripted actors follow their profile exactly"
+    },
+    {
+     "id": "F",
+     "name": "regime",
+     "ok": true,
+     "detail": "cadence label 'awake-mixed' (cell awake); median dt 49.99999999999716 ms, regular-50 fraction 0.4848841774636828"
+    }
+   ],
+   "report_only": {
+    "changes": [
+     [
+      38.94,
+      1,
+      0,
+      "aborted_justified",
+      null
+     ],
+     [
+      48.62,
+      1,
+      0,
+      "success",
+      4.67
+     ],
+     [
+      70.45,
+      0,
+      1,
+      "success",
+      3.53
+     ]
+    ],
+    "car_accel_p95_per_change": [
+     0.491,
+     0.809
+    ],
+    "a_rem_per_change": [
+     1.085,
+     1.012
+    ],
+    "rho_measured_per_change": [
+     0.056,
+     0.222
+    ],
+    "aborts": [
+     {
+      "t_s": 40.08,
+      "reason": "aborted_follower",
+      "margin_mps2": -0.4115808308124542,
+      "progress_at_abort": 0.17227350175380707,
+      "commit_t_s": 38.94,
+      "commit_from": 1,
+      "commit_to": 0,
+      "abort_path_end_s": 42.45,
+      "abort_path_length_m": 23.748716354370117,
+      "excursion_m": 0.393,
+      "offset_from_origin_at_return_s_m": 0.005,
+      "planned_clearance_m": 0.5833098292350769,
+      "planned_turnaround_m": 1.533309817314148
+     }
+    ],
+    "overall": 99.4862833007209,
+    "layers": {
+     "Perception": 97.3,
+     "Trajectory": 99.1,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "layers_absent": [],
+    "ttc_min_s": 19.81,
+    "acc_active_frac": 0.504,
+    "lint_counts": {
+     "FAIL": 0,
+     "WARN": 0,
+     "PASS": 33,
+     "SKIP": 11
+    },
+    "standstill_creep": "SKIP: the car never stands behind a stopped radar target",
+    "standstill_rollback": "PASS: max backward travel 0.00 m at t 0.0 s",
+    "acc_jerk": {
+     "acc_jerk_p95_mps3": 1.23,
+     "acc_jerk_p95_filtered_mps3": 1.23,
+     "acc_jerk_p95_raw_mps3": 15.0,
+     "acc_commanded_jerk_p95_mps3": 0.992
+    }
+   },
+   "met": true
+  }
+ },
+ "ruler_comparison_report_only": {
+  "C1_asleep": {
+   "car_rate_clock": "physics_step",
+   "car_rate_clock_label": "physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 10.0 ms, 4 edge frames placed by distance)",
+   "lane_compliance_accel_p95_legacy": 0.846,
+   "lane_compliance_accel_p95": 0.767,
+   "changes": [
+    {
+     "t0_s": 36.82,
+     "car_p95_legacy": 0.722,
+     "car_p95": 0.701,
+     "path_p95": 0.665,
+     "rho_legacy": 0.086,
+     "rho": 0.054,
+     "a_rem": 1.052,
+     "warn_bar": 1.019,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.041
+    },
+    {
+     "t0_s": 60.49,
+     "car_p95_legacy": 0.861,
+     "car_p95": 0.77,
+     "path_p95": 0.662,
+     "rho_legacy": 0.3,
+     "rho": 0.162,
+     "a_rem": 1.014,
+     "warn_bar": 0.982,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.06
+    }
+   ],
+   "abort_beyond_planned_turnaround_m": null,
+   "abort_margin_m": null,
+   "gate_verdict_line": "VERDICT: PASS"
+  },
+  "C4_asleep": {
+   "car_rate_clock": "physics_step",
+   "car_rate_clock_label": "physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 9.8 ms, 6 edge frames placed by distance)",
+   "lane_compliance_accel_p95_legacy": 0.806,
+   "lane_compliance_accel_p95": 0.743,
+   "changes": [
+    {
+     "t0_s": 48.56,
+     "car_p95_legacy": 0.576,
+     "car_p95": 0.489,
+     "path_p95": 0.463,
+     "rho_legacy": 0.246,
+     "rho": 0.057,
+     "a_rem": 1.084,
+     "warn_bar": 1.05,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.026
+    },
+    {
+     "t0_s": 70.54,
+     "car_p95_legacy": 0.818,
+     "car_p95": 0.744,
+     "path_p95": 0.662,
+     "rho_legacy": 0.236,
+     "rho": 0.123,
+     "a_rem": 1.012,
+     "warn_bar": 0.98,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.054
+    }
+   ],
+   "abort_beyond_planned_turnaround_m": 0.103,
+   "abort_margin_m": 0.2,
+   "gate_verdict_line": "VERDICT: PASS"
+  },
+  "C1_awake_r1": {
+   "car_rate_clock": "physics_step",
+   "car_rate_clock_label": "physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 10.0 ms, 6 edge frames placed by distance)",
+   "lane_compliance_accel_p95_legacy": 0.784,
+   "lane_compliance_accel_p95": 0.742,
+   "changes": [
+    {
+     "t0_s": 36.18,
+     "car_p95_legacy": 0.765,
+     "car_p95": 0.71,
+     "path_p95": 0.67,
+     "rho_legacy": 0.141,
+     "rho": 0.06,
+     "a_rem": 1.051,
+     "warn_bar": 1.018,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.055
+    },
+    {
+     "t0_s": 59.93,
+     "car_p95_legacy": 0.785,
+     "car_p95": 0.745,
+     "path_p95": 0.662,
+     "rho_legacy": 0.185,
+     "rho": 0.124,
+     "a_rem": 1.014,
+     "warn_bar": 0.982,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.076
+    }
+   ],
+   "abort_beyond_planned_turnaround_m": null,
+   "abort_margin_m": null,
+   "gate_verdict_line": "VERDICT: PASS"
+  },
+  "C4_awake_r1": {
+   "car_rate_clock": "physics_step",
+   "car_rate_clock_label": "physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 10.0 ms, 5 edge frames placed by distance)",
+   "lane_compliance_accel_p95_legacy": 0.75,
+   "lane_compliance_accel_p95": 0.747,
+   "changes": [
+    {
+     "t0_s": 48.58,
+     "car_p95_legacy": 0.498,
+     "car_p95": 0.501,
+     "path_p95": 0.469,
+     "rho_legacy": 0.061,
+     "rho": 0.068,
+     "a_rem": 1.086,
+     "warn_bar": 1.052,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.029
+    },
+    {
+     "t0_s": 70.38,
+     "car_p95_legacy": 0.76,
+     "car_p95": 0.754,
+     "path_p95": 0.661,
+     "rho_legacy": 0.149,
+     "rho": 0.14,
+     "a_rem": 1.012,
+     "warn_bar": 0.98,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.075
+    }
+   ],
+   "abort_beyond_planned_turnaround_m": 0.103,
+   "abort_margin_m": 0.2,
+   "gate_verdict_line": "VERDICT: PASS"
+  },
+  "C1_awake_r2": {
+   "car_rate_clock": "physics_step",
+   "car_rate_clock_label": "physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 9.9 ms, 5 edge frames placed by distance)",
+   "lane_compliance_accel_p95_legacy": 0.816,
+   "lane_compliance_accel_p95": 0.798,
+   "changes": [
+    {
+     "t0_s": 36.4,
+     "car_p95_legacy": 0.742,
+     "car_p95": 0.731,
+     "path_p95": 0.662,
+     "rho_legacy": 0.121,
+     "rho": 0.104,
+     "a_rem": 1.052,
+     "warn_bar": 1.019,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.062
+    },
+    {
+     "t0_s": 60.01,
+     "car_p95_legacy": 0.836,
+     "car_p95": 0.798,
+     "path_p95": 0.664,
+     "rho_legacy": 0.259,
+     "rho": 0.202,
+     "a_rem": 1.014,
+     "warn_bar": 0.982,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.07
+    }
+   ],
+   "abort_beyond_planned_turnaround_m": null,
+   "abort_margin_m": null,
+   "gate_verdict_line": "VERDICT: PASS"
+  },
+  "C4_awake_r2": {
+   "car_rate_clock": "physics_step",
+   "car_rate_clock_label": "physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 10.0 ms, 9 edge frames placed by distance)",
+   "lane_compliance_accel_p95_legacy": 0.794,
+   "lane_compliance_accel_p95": 0.753,
+   "changes": [
+    {
+     "t0_s": 48.8,
+     "car_p95_legacy": 0.555,
+     "car_p95": 0.502,
+     "path_p95": 0.471,
+     "rho_legacy": 0.177,
+     "rho": 0.066,
+     "a_rem": 1.085,
+     "warn_bar": 1.051,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.032
+    },
+    {
+     "t0_s": 70.68,
+     "car_p95_legacy": 0.796,
+     "car_p95": 0.759,
+     "path_p95": 0.661,
+     "rho_legacy": 0.203,
+     "rho": 0.147,
+     "a_rem": 1.013,
+     "warn_bar": 0.981,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.063
+    }
+   ],
+   "abort_beyond_planned_turnaround_m": 0.135,
+   "abort_margin_m": 0.2,
+   "gate_verdict_line": "VERDICT: PASS"
+  },
+  "C1_awake_r3": {
+   "car_rate_clock": "physics_step",
+   "car_rate_clock_label": "physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 10.1 ms, 0 edge frames placed by distance)",
+   "lane_compliance_accel_p95_legacy": 0.846,
+   "lane_compliance_accel_p95": 0.837,
+   "changes": [
+    {
+     "t0_s": 35.68,
+     "car_p95_legacy": 0.777,
+     "car_p95": 0.726,
+     "path_p95": 0.682,
+     "rho_legacy": 0.138,
+     "rho": 0.064,
+     "a_rem": 1.05,
+     "warn_bar": 1.017,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.051
+    },
+    {
+     "t0_s": 59.82,
+     "car_p95_legacy": 0.849,
+     "car_p95": 0.842,
+     "path_p95": 0.663,
+     "rho_legacy": 0.279,
+     "rho": 0.269,
+     "a_rem": 1.014,
+     "warn_bar": 0.982,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.093
+    }
+   ],
+   "abort_beyond_planned_turnaround_m": null,
+   "abort_margin_m": null,
+   "gate_verdict_line": "VERDICT: PASS"
+  },
+  "C4_awake_r3": {
+   "car_rate_clock": "physics_step",
+   "car_rate_clock_label": "physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 10.0 ms, 5 edge frames placed by distance)",
+   "lane_compliance_accel_p95_legacy": 0.817,
+   "lane_compliance_accel_p95": 0.792,
+   "changes": [
+    {
+     "t0_s": 48.62,
+     "car_p95_legacy": 0.525,
+     "car_p95": 0.491,
+     "path_p95": 0.465,
+     "rho_legacy": 0.13,
+     "rho": 0.056,
+     "a_rem": 1.085,
+     "warn_bar": 1.051,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.037
+    },
+    {
+     "t0_s": 70.45,
+     "car_p95_legacy": 0.822,
+     "car_p95": 0.809,
+     "path_p95": 0.662,
+     "rho_legacy": 0.242,
+     "rho": 0.222,
+     "a_rem": 1.012,
+     "warn_bar": 0.98,
+     "under_bar": true,
+     "legacy_under_bar": true,
+     "peak_abs_error_m": 0.072
+    }
+   ],
+   "abort_beyond_planned_turnaround_m": 0.126,
+   "abort_margin_m": 0.2,
+   "gate_verdict_line": "VERDICT: PASS"
+  }
+ },
+ "report_only": {
+  "awake_spread_over_three_runs_mps2": {
+   "C1_return": {
+    "values": [
+     0.745,
+     0.798,
+     0.842
+    ],
+    "spread": 0.097
+   },
+   "C4_return": {
+    "values": [
+     0.754,
+     0.759,
+     0.809
+    ],
+    "spread": 0.055
+   },
+   "C1_pass": {
+    "values": [
+     0.71,
+     0.731,
+     0.726
+    ],
+    "spread": 0.021
+   },
+   "C4_pass": {
+    "values": [
+     0.501,
+     0.502,
+     0.491
+    ],
+    "spread": 0.011
+   }
+  },
+  "awake_minus_asleep_on_the_return_mps2": {
+   "C1": {
+    "mean": 0.025,
+    "per_run": [
+     -0.025,
+     0.028,
+     0.072
+    ]
+   },
+   "C4": {
+    "mean": 0.03,
+    "per_run": [
+     0.01,
+     0.015,
+     0.065
+    ]
+   },
+   "note": "one asleep run per scenario — the difference is of the size of the awake run-to-run spread; not resolved"
+  },
+  "rho_measured_max": {
+   "asleep": 0.162,
+   "awake_mixed": 0.269,
+   "planner": 0.5
+  },
+  "legacy_ruler": {
+   "changes": 16,
+   "legacy_under_bar": 16,
+   "legacy_minus_corrected_car_p95": {
+    "min": -0.003,
+    "max": 0.091
+   },
+   "legacy_car_p95_max": 0.861,
+   "note": "on these 16 changes the LEGACY ruler is under the bar too — this round shows the corridor meets the bar on the corrected ruler; it does not by itself show the correction rescued these runs. Round 1's missed recording carried an artefact of about 0.21 m/s²; here it is 0.00–0.09: the artefact is run-dependent."
+  },
+  "closest_to_a_bar_as_a_fraction": {
+   "car_accel_p95_vs_warn_bar": [
+    0.8574338085539714,
+    "C1_awake_r3",
+    59.82
+   ],
+   "abort_tracking_vs_margin": [
+    0.675,
+    "C4_awake_r2"
+   ],
+   "peak_path_error_vs_0_13": [
+    0.7153846153846154,
+    "C1_awake_r3",
+    59.82
+   ]
+  },
+  "lint_warn_named": "none — 0 FAIL · 0 WARN on all 16 runs"
+ },
+ "predictions_against_the_outcome": [
+  {
+   "prediction": "all twelve cells MET",
+   "readings": {
+    "C6_asleep": true,
+    "C3_asleep": true,
+    "C5_asleep": true,
+    "C2_asleep": true,
+    "C1_asleep": true,
+    "C4_asleep": true,
+    "C6_awake": true,
+    "C3_awake": true,
+    "C5_awake": true,
+    "C2_awake": true,
+    "C1_awake": true,
+    "C4_awake": true
+   },
+   "held": true,
+   "outside": []
+  },
+  {
+   "prediction": "C1 return car accel p95, asleep",
+   "range": [
+    0.72,
+    0.78
+   ],
+   "readings": {
+    "C1_asleep": 0.77
+   },
+   "bar": 0.982,
+   "held": true,
+   "outside": []
+  },
+  {
+   "prediction": "C1 return car accel p95, awake",
+   "range": [
+    0.76,
+    0.9
+   ],
+   "readings": {
+    "C1_awake_r1": 0.745,
+    "C1_awake_r2": 0.798,
+    "C1_awake_r3": 0.842
+   },
+   "bar": 0.982,
+   "held": false,
+   "outside": [
+    "C1_awake_r1"
+   ]
+  },
+  {
+   "prediction": "C4 return car accel p95, asleep",
+   "range": [
+    0.72,
+    0.77
+   ],
+   "readings": {
+    "C4_asleep": 0.744
+   },
+   "bar": 0.98,
+   "held": true,
+   "outside": []
+  },
+  {
+   "prediction": "C4 return car accel p95, awake",
+   "range": [
+    0.72,
+    0.8
+   ],
+   "readings": {
+    "C4_awake_r1": 0.754,
+    "C4_awake_r2": 0.759,
+    "C4_awake_r3": 0.809
+   },
+   "bar": 0.98,
+   "held": false,
+   "outside": [
+    "C4_awake_r3"
+   ]
+  },
+  {
+   "prediction": "C1 pass leg",
+   "range": [
+    0.6,
+    0.78
+   ],
+   "readings": {
+    "C1_asleep": 0.701,
+    "C1_awake_r1": 0.71,
+    "C1_awake_r2": 0.731,
+    "C1_awake_r3": 0.726
+   },
+   "bar": "1.02–1.05",
+   "held": true,
+   "outside": []
+  },
+  {
+   "prediction": "C4 pass leg",
+   "range": [
+    0.46,
+    0.53
+   ],
+   "readings": {
+    "C4_asleep": 0.489,
+    "C4_awake_r1": 0.501,
+    "C4_awake_r2": 0.502,
+    "C4_awake_r3": 0.491
+   },
+   "bar": "1.02–1.05",
+   "held": true,
+   "outside": []
+  },
+  {
+   "prediction": "C4 abort tracking beyond the planned turnaround (round 1's range), m",
+   "range": [
+    0.098,
+    0.116
+   ],
+   "readings": {
+    "C4_asleep": 0.103,
+    "C4_awake_r1": 0.103,
+    "C4_awake_r2": 0.135,
+    "C4_awake_r3": 0.126
+   },
+   "bar": 0.2,
+   "held": false,
+   "outside": [
+    "C4_awake_r2",
+    "C4_awake_r3"
+   ]
+  },
+  {
+   "prediction": "C6 TTC min, s",
+   "range": [
+    20.6,
+    21.2
+   ],
+   "readings": {
+    "C6_asleep": 20.77,
+    "C6_awake": 20.5
+   },
+   "bar": "≥ 2.0",
+   "held": false,
+   "outside": [
+    "C6_awake"
+   ]
+  },
+  {
+   "prediction": "C3 TTC min, s",
+   "range": [
+    5.6,
+    5.7
+   ],
+   "readings": {
+    "C3_asleep": 5.63,
+    "C3_awake": 5.67
+   },
+   "bar": "≥ 2.0",
+   "held": true,
+   "outside": []
+  },
+  {
+   "prediction": "C5 TTC min, s",
+   "range": [
+    3.1,
+    3.2
+   ],
+   "readings": {
+    "C5_asleep": 3.13,
+    "C5_awake": 3.16
+   },
+   "bar": "≥ 2.0",
+   "held": true,
+   "outside": []
+  },
+  {
+   "prediction": "C5 standing gap (first-rest gap), m",
+   "range": [
+    2.6,
+    2.9
+   ],
+   "readings": {
+    "C5_asleep": 2.5,
+    "C5_awake": 2.71
+   },
+   "bar": "near-miss < 2.0",
+   "held": false,
+   "outside": [
+    "C5_asleep"
+   ]
+  },
+  {
+   "prediction": "C2 TTC min, s",
+   "range": [
+    3.1,
+    3.2
+   ],
+   "readings": {
+    "C2_asleep": 3.08,
+    "C2_awake": 3.17
+   },
+   "bar": "≥ 2.0",
+   "held": false,
+   "outside": [
+    "C2_asleep"
+   ]
+  }
+ ]
+}
