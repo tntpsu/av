@@ -481,6 +481,7 @@ def run_closedloop(
     ego_speed0: float = 0.0,
     gap0: float = 15.0,
     free_flow_target: float = 12.0,
+    free_flow_profile: Optional[Callable[[float], float]] = None,   # ego station (m) → free-flow target (m/s); None → the constant free_flow_target
     n_frames: int = 400,
     dt: float = FRAME_DT_MEASURED_S,
     dt_pattern: Optional[tuple] = None,    # per-frame dt sequence, e.g. FRAME_DT_PATTERN_ASLEEP (34 / 70 ms alternating); None → constant dt
@@ -489,6 +490,7 @@ def run_closedloop(
     acc: Optional[ACCController] = None,
     longitudinal: Optional[LongitudinalController] = None,
     planned_accel: float = 0.0,
+    planned_accel_profile: Optional[Callable[[float], float]] = None,   # ego station (m) → the planner's reference accel (m/s²) on planner-owned frames; None → planned_accel
     radar_detect_fn: Optional[Callable[[int, float], bool]] = None,
     stop_on_collision: bool = True,
     radar_range_offset_m: float = RADAR_RANGE_OFFSET_MEASURED_M,
@@ -556,6 +558,11 @@ def run_closedloop(
         v_lead = lead.speed_at(t)
         if grade_profile is not None:
             grade_rad = float(grade_profile(station))       # the grade under the car: controller feed-forward and plant read the same value
+        if planned_accel_profile is not None:
+            planned_accel = float(planned_accel_profile(station))      # the profile's own v·dv/ds — what the production planner feeds forward on its frames
+        if free_flow_profile is not None:
+            free_flow_target = float(free_flow_profile(station))   # the planner's curve-capped profile AT THE CAR: IDM's v0 and the resolver's governor
+                                                                    # target read the same value, as in orchestrator.py:10691 (T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED)
 
         # ── radar (centre-to-centre frame + collision override) ─────────────
         if res.collided:
@@ -645,6 +652,7 @@ def run_closedloop(
         tr["t"].append(t)
         tr["speed"].append(v)
         tr["lead_speed"].append(v_lead)
+        tr["free_flow_target_mps"].append(free_flow_target)
         tr["road_grade"].append(grade_rad)
         tr["ego_station_m"].append(station)
         tr["radar_fwd_detected"].append(detected)
@@ -821,6 +829,64 @@ def track_grade_profile(track_yaml: str) -> Callable[[float], float]:
 
 CORRIDOR_STEADY_FOLLOW_YAML = "tracks/scenarios/i79_nb_km37_c6_steady_follow_blocked.yml"
 CORRIDOR_STEADY_FOLLOW_LEAD_MPS = 8.0
+
+
+def curve_cap_profile(*, cruise_mps: float = 12.0, cap_mps: float = 6.86, s_curve_m: float = 300.0, arc_length_m: float = 62.8,
+                      a_brake_mps2: float = 1.8, a_accel_mps2: float = 2.0) -> Callable[[float], float]:
+    """A straight-road velocity profile with ONE curve cap, in station — the VelocityProfiler's two passes by hand (T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED,
+    2026-12-01): the backward pass brakes at `a_brake_mps2` into `cap_mps` at `s_curve_m` (the R40 arc of `s_loop` at 0.12 g reads 6.86 m/s), holds it
+    for `arc_length_m`, and the forward pass accelerates out at `a_accel_mps2` (`trajectory.velocity_profiler.a_lon_brake_mps2` / `a_lon_accel_mps2`)."""
+    s_end = s_curve_m + arc_length_m
+    def at(s: float) -> float:
+        if s < s_curve_m:
+            return min(cruise_mps, math.sqrt(cap_mps ** 2 + 2.0 * a_brake_mps2 * (s_curve_m - s)))
+        if s <= s_end:
+            return cap_mps
+        return min(cruise_mps, math.sqrt(cap_mps ** 2 + 2.0 * a_accel_mps2 * (s - s_end)))
+    return at
+
+
+def curve_cap_accel_profile(*, cruise_mps: float = 12.0, cap_mps: float = 6.86, s_curve_m: float = 300.0, arc_length_m: float = 62.8,
+                            a_brake_mps2: float = 1.8, a_accel_mps2: float = 2.0) -> Callable[[float], float]:
+    """The companion of `curve_cap_profile`: its v·dv/ds — −a_brake on the brake pass, 0 on the cap and at cruise, +a_accel on the way out."""
+    v_at = curve_cap_profile(cruise_mps=cruise_mps, cap_mps=cap_mps, s_curve_m=s_curve_m, arc_length_m=arc_length_m, a_brake_mps2=a_brake_mps2, a_accel_mps2=a_accel_mps2)
+    s_end = s_curve_m + arc_length_m
+    def at(s: float) -> float:
+        if s < s_curve_m:
+            return -a_brake_mps2 if v_at(s) < cruise_mps else 0.0
+        if s <= s_end:
+            return 0.0
+        return a_accel_mps2 if v_at(s) < cruise_mps else 0.0
+    return at
+
+
+def run_curve_cap_with_lead(cfg: Optional[dict] = None, *, cadence: str = "asleep", lead_speed: Optional[float] = 12.0, gap0: float = 60.0,
+                            duration_s: float = 50.0, **kw) -> ClosedLoopResult:
+    """T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED (2026-12-01): the car at its 12 m/s cruise behind a lead that holds 12 m/s THROUGH a curve the ego's
+    0.12 g budget caps at 6.86 m/s (`curve_cap_profile`, the cap at station 300 m). Behind the lead the frames are IDM-owned: the resolver hands
+    min(profile, IDM target) to the controller and routes IDM's acceleration, and the outer speed loop is bypassed — so the curve deceleration is
+    whatever IDM's free-road term a·(1 − (v/v0)⁴) delivers as v0 falls along the profile. `lead_speed=None` runs the same profile with no lead
+    (planner-owned frames, with the profile's own v·dv/ds as the planner's reference acceleration — `curve_cap_accel_profile` — so the free car
+    runs the production outer loop with the feed-forward the production planner gives it).
+    On the corridor overlay (the base car with ACC on). ``cadence`` as in ``run_corridor_brake_to_stop``."""
+    cfg = cfg or load_scenario_config("config/acc_corridor.yaml")
+    awake = cadence == "awake"
+    mean_dt = FRAME_DT_AWAKE_S if awake else sum(FRAME_DT_PATTERN_ASLEEP) / 2.0
+    params = dict(
+        cfg=cfg,
+        lead=LeadProfile(speed=float(lead_speed if lead_speed is not None else 12.0), kind="constant"),
+        free_flow_profile=kw.pop("free_flow_profile", curve_cap_profile()),
+        planned_accel_profile=kw.pop("planned_accel_profile", curve_cap_accel_profile()),
+        ego_speed0=12.0,
+        gap0=gap0,
+        free_flow_target=12.0,
+        n_frames=int(duration_s / mean_dt),
+        dt=mean_dt,
+        dt_pattern=None if awake else FRAME_DT_PATTERN_ASLEEP,
+        radar_detect_fn=(lambda i, g: False) if lead_speed is None else None,
+    )
+    params.update(kw)
+    return run_closedloop(**params)
 
 
 def run_corridor_steady_follow_rolling(cfg: Optional[dict] = None, *, cadence: str = "asleep", **kw) -> ClosedLoopResult:

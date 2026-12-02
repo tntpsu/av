@@ -1271,7 +1271,7 @@ exist on this track):
   (profile − final target, median + 2.75 m/s) is the one that shows the profile is not acting. Not changed.
 - H8's `Expected:` line still says jerk P95 ≤ 15.0 while the registry gate is 6.0 (already listed among the open decisions).
 
-### T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED — FILED 2026-11-30 16:00, NOT STARTED (coverage gap; serves O2 and the later speed outcome — the user places it): no scenario has the curve-speed cap as the car's speed owner while it follows a lead
+### T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED — FILED 2026-11-30 16:00, HARNESS-REPRODUCED 2026-12-01 23:03 (coverage gap + a mechanism; serves O2 and the later speed outcome — the user places it; fix level: base longitudinal routing, NOT started): no Unity scenario has the curve-speed cap as the car's speed owner while it follows a lead — and on the closed-loop harness the following car enters the cap 7–9 % fast
 
 **What is missing.** H8's header promises "ACC engage + curve speed governor coexistence". No recording in the pool has it:
 - H8 (`highway_65`, 15 m/s target): R500 at 0.12 g caps at 24.26 m/s; κ·v² peaks at 0.38 m/s² against the 1.18 m/s² budget. The cap is
@@ -1289,6 +1289,53 @@ preregistered; it becomes one when a target above 24 m/s meets R500, or when a l
 
 **First step when it is scheduled** (not now): check whether the ACC closed-loop harness can take a profile cap as an input (not
 checked), then one scenario with a lead on a track whose cap sits below the target (`s_loop` R40: 6.9 m/s). Nothing was changed.
+
+**HARNESS-REPRODUCED 2026-12-01 23:03 — the "first step" below, done; nothing in the car changed.** The ACC closed-loop harness now takes the planner's
+profile in station: `run_closedloop(free_flow_profile=…, planned_accel_profile=…)` mirror `grade_profile` — read once per frame at the car, so
+IDM's v0 and the resolver's governor target get the same value, as `orchestrator.py:10691` does; a constant profile is the constant scalar bit
+for bit. `run_curve_cap_with_lead(cadence=…, lead_speed=12.0 | None)` drives the car at its 12 m/s cruise behind a lead that holds 12 m/s
+THROUGH a curve the 0.12 g budget caps at 6.86 m/s (`curve_cap_profile`: the VelocityProfiler's two passes by hand — 1.8 m/s² in, the cap for
+62.8 m, 2.0 m/s² out; s_loop's R40). Corridor overlay (T 2.5 s), gap 60 m, both cadences.
+
+*Measurement* (point-mass plant: the harness ranks, it does not measure Unity's magnitude):
+
+| arm | asleep — v at the cap station (cap 6.86) | awake | owner / routed accel on the brake pass |
+|---|---|---|---|
+| lead at 12 m/s | 7.47 (+9 %, 0.142 g) | 7.37 (+7 %, 0.138 g) | `acc` / `acc_idm` on 52 of 52 (54 of 55) frames |
+| free car, the planner's v·dv/ds fed forward | 6.92 (+1 %, 0.122 g) | 6.09 (−11 %) | `speed_governor` / `planner` |
+| lead, a gentler pass (1.0 m/s²) | 7.21 (+5 %) | 7.15 (+4 %) | `acc` / `acc_idm` |
+| free car with NO feed-forward (not production) | 10.20 | 10.10 | — |
+
+The maximum excess over the profile DURING the pass is alike (lead +0.79, free +0.98 m/s); the difference is where the pass ends — the free
+car's feed-forward carries it down to the cap, the following car's deceleration fades as v → v0. Time on the arc above 1.02 × cap: 1.18 s
+asleep / 0.20 s awake behind the lead, 0.73 / 0.00 free.
+
+*Mechanism.* Behind a lead every brake-pass frame is ACC-owned: the resolver hands min(profile, IDM target) as the reference velocity, routes
+IDM's acceleration as the reference acceleration, and the outer speed loop is bypassed (`speed_loop_mode: closed_pi` acts on planner-owned
+frames only). The deceleration is therefore IDM's free-road term a·(1 − (v/v0)⁴) with v0 the falling profile — a term with no authority near
+v0 (−0.16 m/s² at 2 % over, −0.93 at 10 %) — so the car tracks a 1.8 m/s² pass about 17 % above it in steady state and arrives at the cap 7–9 %
+fast; a 1.0 m/s² pass halves the excess. The planner's feed-forward never reaches the controller while the profile falls. Reproducer:
+`tests/test_acc_closedloop.py::TestCurveCapWithLead` — the contract test (a constant profile ≡ the constant target), the free-car bar
+(≤ 1.02 × cap), the mechanism test (ACC-owned, `acc_idm` routed, entry > the free car + 0.4 m/s) and the strict xfail
+`test_the_following_car_enters_the_curve_at_its_cap` in both cadences.
+
+*Fix candidates — base longitudinal routing, a behaviour change, NOT started; the user's go:* (i) when the governor target binds below IDM's
+target on an ACC-owned frame, route min(IDM accel, the planner's reference accel) — the binding owner delivers its own deceleration (the
+IDM → reference_accel routing, `orchestrator.py:8560`, behind a kill-switch; the harness reproduces it first); (ii) hand IDM a previewed v0
+(the profile ahead by IDM's lag) — a lead on a controller input: test its derivative content on the harness first (Fragile Areas); (iii) leave
+it — at today's roads and speeds no curve binds behind a lead (the 11-30 measurement above), so it costs nothing until a target above 24 m/s
+meets R500 or a lead is put on a tight road. Claude's recommendation: (i), when the user places the gap; its gate is the same harness A/B plus
+one Unity scenario with a lead on `s_loop` (a base track with no ACC overlay — one would have to be written).
+
+*Not tested.* No Unity run (no scenario has a lead on a road whose cap sits below the target); the point-mass plant; one profile shape (a single
+cap after a straight approach); the lead exactly at the cruise speed with an opening gap (60 → 80 m at the cap); the corridor overlay's
+T = 2.5 s only.
+
+*Also seen — not pursued.* The FREE car on Unity enters s_loop's R40 arcs above its profile too: on the 11-27 nightly (asleep, lint clean) the
+second arc entry at 31.2 s reads 7.75 vs 6.86 (+13 %), the third at 41.0 s 6.80 (−1 %); the first at 5.5 s is the launch into the first arc
+(8.22 vs 6.91). On the R40 arcs v/profile p50 0.993, p95 1.057, and κ·v² peaks at 0.160 g over the run (the launch arc included). A one-off
+read of `control/velocity_profile_speed_mps` against `vehicle/speed` at the κ ≥ 0.02 edges, not a tool; whether the 0.12 g certification
+counted this entry excess was not checked.
 
 ### T-CAP-REAL-CORRIDOR-I79 — OPEN 2026-11-20 (capability; the roadmap the user chose): real highway geometry at low speed before speed, and before a city
 

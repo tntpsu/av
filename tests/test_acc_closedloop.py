@@ -1235,3 +1235,54 @@ class TestStandstillLaunchAdmission:
         assert self._restart_delay_s(r, 1.0) - self._restart_delay_s(legacy, 1.0) < 1.0
         assert r.min_true_gap() > legacy.min_true_gap()
         assert r.col("speed")[-1] > 8.0 and r.ttc_min_acc_active() == pytest.approx(legacy.ttc_min_acc_active(), abs=0.01), r.summary()
+
+
+# ── T-ACC-CURVE-OWNER-WITH-LEAD (2026-12-01): the curve-speed cap behind a lead ──────────────────────────────────────────────────────────
+import acc_closedloop_harness as _H   # noqa: E402  (the profile inputs landed with this section)
+
+CURVE_CAP_MPS = 6.86                  # s_loop's R40 at the 0.12 g budget (curve_cap_profile's default)
+
+
+def _curve_entry_speed(res) -> float:
+    s = res.col("ego_station_m"); v = res.col("speed")
+    return float(v[next(i for i, x in enumerate(s) if x >= 300.0)])
+
+
+class TestCurveCapWithLead:
+    """Behind a lead the frames are IDM-owned: the resolver hands min(profile, IDM target) to the controller, routes IDM's acceleration, and the
+    outer speed loop is bypassed — so the deceleration into a curve is whatever IDM's free-road term a·(1 − (v/v0)⁴) delivers as v0 falls along
+    the profile, and that term has no authority near v0. Harness A/B of 2026-12-01 on the point-mass plant, both cadences: the following car
+    enters the R40 cap at 7.37–7.47 m/s (+7–9 %, 0.138–0.142 g against 0.12), the free car with the planner's feed-forward at 6.09–6.92
+    (−11 … +1 %). A gentler pass (1.0 m/s²) halves the excess (+4–5 %): the lag scales with the profile's deceleration. Harness-only: no
+    Unity scenario puts a lead on a road whose cap sits below the target (the free car's own Unity entry on s_loop reads +13 % on the 11-27
+    nightly's second R40 — a separate observation). The harness ranks; it does not measure Unity's magnitude."""
+
+    @pytest.mark.parametrize("cadence", ["asleep", "awake"])
+    def test_a_constant_profile_is_the_constant_target(self, cadence):
+        """The new inputs are the old scalars when they are constant — bit for bit, so every older harness result stands."""
+        a = _H.run_corridor_steady_follow_rolling(cadence=cadence, n_frames=400)
+        b = _H.run_corridor_steady_follow_rolling(cadence=cadence, n_frames=400, free_flow_profile=lambda s: 12.0, planned_accel_profile=lambda s: 0.0)
+        assert a.col("speed") == b.col("speed") and a.col("target_speed_final") == b.col("target_speed_final")
+        assert b.col("free_flow_target_mps") == [12.0] * len(b.col("speed"))
+
+    @pytest.mark.parametrize("cadence", ["asleep", "awake"])
+    def test_the_free_car_enters_the_curve_at_its_cap(self, cadence):
+        res = _H.run_curve_cap_with_lead(cadence=cadence, lead_speed=None)
+        assert set(res.col("final_longitudinal_owner_code")) == {"speed_governor"}
+        assert _curve_entry_speed(res) <= 1.02 * CURVE_CAP_MPS                                          # 6.92 asleep / 6.09 awake
+
+    @pytest.mark.parametrize("cadence", ["asleep", "awake"])
+    def test_the_following_car_decelerates_on_idm_owned_frames(self, cadence):
+        """The mechanism: every brake-pass frame is ACC-owned with IDM's acceleration routed — the planner's feed-forward never reaches the
+        controller while the profile falls."""
+        res = _H.run_curve_cap_with_lead(cadence=cadence)
+        s = res.col("ego_station_m"); on_pass = [i for i, x in enumerate(s) if 273.1 <= x < 300.0]
+        owners = {res.col("final_longitudinal_owner_code")[i] for i in on_pass}; sources = [res.col("reference_accel_source")[i] for i in on_pass]
+        assert owners == {"acc"} and sources.count("acc_idm") >= 0.95 * len(sources)
+        assert _curve_entry_speed(res) > _curve_entry_speed(_H.run_curve_cap_with_lead(cadence=cadence, lead_speed=None)) + 0.4
+
+    @pytest.mark.xfail(strict=True, reason="T-ACC-CURVE-OWNER-WITH-LEAD: behind a lead the curve deceleration is IDM's free-road term, which fades "
+                                           "near v0 — the car enters the R40 cap 7–9 % fast (0.138–0.142 g vs 0.12) where the free car is at its cap")
+    @pytest.mark.parametrize("cadence", ["asleep", "awake"])
+    def test_the_following_car_enters_the_curve_at_its_cap(self, cadence):
+        assert _curve_entry_speed(_H.run_curve_cap_with_lead(cadence=cadence)) <= 1.02 * CURVE_CAP_MPS

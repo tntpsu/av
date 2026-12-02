@@ -435,7 +435,10 @@ These scripts replay recordings offline and do not require Unity runtime interac
   steady following across the km 37 descent, sag and climb) are following scenarios: no table, exit 3. C6's twin is
   `tests/acc_closedloop_harness.run_corridor_steady_follow_rolling(cadence=...)` (`TestCorridorSteadyFollowRolling`): `run_closedloop` takes
   `grade_profile` (ego station → grade, read from the scenario file by `track_grade_profile`) so the controller's feed-forward and the plant see
-  the grade change sign under the car; it sized the scenario (a 10 m/s lead is not caught before the sag ends). Harness twins:
+  the grade change sign under the car; it sized the scenario (a 10 m/s lead is not caught before the sag ends). Since 2026-12-01 `run_closedloop` also takes `free_flow_profile` / `planned_accel_profile`
+  (ego station → the planner's free-flow target / its v·dv/ds, mirroring `grade_profile`; a constant profile is the constant scalar bit for bit) and
+  `run_curve_cap_with_lead(cadence=..., lead_speed=12.0 | None)` drives a 12 m/s car behind a lead through a 6.86 m/s curve cap (`curve_cap_profile`,
+  s_loop's R40) — `tests/test_acc_closedloop.py::TestCurveCapWithLead`, whose strict xfail is T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED. Harness twins:
   `tests/lane_change_harness.run_corridor_abort_accelerating_follower` (three passes — the follower's clock is read from a constant-follower
   pass; 62 s holds the abort, the pass and the return; tests `tests/test_lane_change_behavior.py::TestCorridorAbortAcceleratingFollower`) and
   `tests/acc_closedloop_harness.run_corridor_brake_to_stop(cadence="awake" | "asleep")` (tests
