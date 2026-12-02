@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-01 20:08 — H8's standing nightly WARN fixed at the measurement: the ACC convergence-time term scores the time past the kinematic minimum for the run's own start (`ACC_SCORE_CONV_TIME_ORIGIN`, kill `first_engagement`); production replay over 252 pool + 16 gate recordings, 15 moved, none lower; read as covered by the user's "Go", for the user to confirm. Previous: 2026-12-01 19:51 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE, ROUND 2 RESULT: 12 of 12 cells met every criterion — 16 verdict runs, each the first attempt of its slot, both regimes, on the corrected ruler; six prediction ranges missed with every reading inside its bar; the 16 changes read under the bar on the legacy ruler too; whether O2 is MET is the user's call. ρ maxima 0.162 asleep / 0.269 awake carried into T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER, the awake spread into T-LC-REFERENCE-ERROR-POSE-BEAT; nothing changed).
+**Last updated:** 2026-12-01 23:03 — two harness measurements, nothing in the car changed: the curve-speed cap behind a lead (following car enters the R40 cap 7–9 % fast, IDM's free term owns the deceleration; strict-xfail reproducer) and the braking-lead guard's reachability grid (today's rule admits the four failing cells of the production lead and refuses the three that succeed); both fixes are the user's decision. Previous: 2026-12-01 20:08 — H8's standing nightly WARN fixed at the measurement: the ACC convergence-time term scores the time past the kinematic minimum for the run's own start (`ACC_SCORE_CONV_TIME_ORIGIN`, kill `first_engagement`); production replay over 252 pool + 16 gate recordings, 15 moved, none lower; read as covered by the user's "Go", for the user to confirm.
 
 ---
 
@@ -102,6 +102,40 @@ confirmation runs kept in the session scratchpad — NOT a gate, one run per cel
   quantised to 1 m (T-TRAFFIC-STATION-QUANTISED-1M), so a per-frame lead acceleration is noise. Not separated: finding 8's stale flag
   comes on 3.6–3.8 s into both passes, and Unity is 0.5–1.1 s later than the harness (which has no perception). *Handling for O2:* stop-and-go with a FREE passing lane stays out
   of the gate — stop-and-go is gated as a following test with the passing lane occupied (P3), the pass from cruise (P1).
+- **T-LC-IN-TIME-BRAKING-LEAD — reachability table on the harness, 2026-12-01 23:03 (no behaviour change; the fix design is the user's).** Setup:
+  `tests/lane_change_harness.run_corridor_launch_behind_stop_go_lead` with the planner released at every second of the lead's cycle and its
+  in-time guard and speed floor disabled (`max_duration_s` 999, `min_speed_ratio` 0, `confirm_s` 0), so the planner commits at the release
+  and sizes its own 61.8 m path for the 12 m/s free-flow speed (a SCRIPTED change is sized at the commit speed — 19–40 m — and does not
+  reproduce the planner's situation; first attempt discarded); three leads (top 8 m/s / 20 s = the production stop-and-go, 10 / 20, 8 / 30);
+  55 cells; truth = the car has driven 0.649 × 61.8 m of path within `LANE_CHANGE_T_MAX_S` 6.0 s (the scorer's rule; where the scorer scored
+  a cell it agrees). The driver is scratch; these numbers are the record.
+  *Measurement.* The ACC owns every frame until the car's centre crosses the line (acc fraction 1.0 in all 55 cells), so the in-lane time is the
+  LEAD's speed trajectory, lagged. On the production lead today's guard admits exactly four cells — commits at 12–15 s (6.8–7.4 m/s, phase
+  0.60–0.75, the lead braking at −0.74 … −1.26 m/s²) — and all four are in lane late (6.15, 7.2, 10.65, 13.85 s); the three cells that WOULD
+  succeed (commits at 9–11 s, 5.3–6.5 m/s, in lane after 5.75–5.9 s with the lead at its peak) are the ones it refuses (6.19–7.62 s predicted).
+  Mechanism: a car launched behind a stop-and-go lead reaches the guard's 6.69 m/s only after the lead's peak — the IDM lag — so the commit
+  lands on the braking phase by construction, not by chance (the 11-30 Unity commits at 7.0 m/s / 13–14 s are this cell). On the faster lead
+  (10 / 20) the admitted cells are 10–16 s: five succeed, two fail (15, 16 s: 8.6, 12.0 s); on the slow cycle (8 / 30) seven of nine admitted
+  succeed.
+  *Admission rules scored on the 55 cells (admitted & ok / admitted & FAIL / refused & would-succeed / refused & fail):* today's commit-speed
+  rule 10 / 8 / 8 / 29; min(commit speed, lead speed at the commit) 8 / 1 / 10 / 36 (its one admitted failure is 6.15 s — 0.15 s over; its
+  refused successes are 6.0–6.6 s predictions); "glued to the lead's extrapolated speed for the whole in-lane distance" 11 / 2 / 7 / 35;
+  two-phase (held to min(ego, lead envelope) until the centre crosses the line, then free at 2.0 m/s²) 4 / 0 / 14 / 37 — safe and far too timid.
+  *In flight (option d).* The first frame at which the remaining in-lane distance at the current speed no longer fits the remaining 6 s comes
+  0.15–3.8 s after the commit at progress 0.02–0.43: for the cells that end 10–14 s late (the lead braking hard right after the commit) it comes
+  at progress 0.02–0.14, inside the abort's reachable set (the body stays in the origin lane up to progress ≈ 0.27, `abort_decision:
+  reachable_set`); for the marginal cells (6.15–7.2 s) at 0.29–0.48 — past it.
+  *The signal.* `vehicle/lane_traffic_leader_speed_mps` carries the lead's instantaneous speed (C2 11-30 14:29, H5 12-01 04:10: 499–505 distinct
+  values 0–8 m/s; a finite difference reads p5 / p95 ±1.3–1.4 m/s² against the stop-go profile's true ±1.26 — the 1 m station quantisation adds
+  ≈ ±0.15 m/s² at 20 Hz; −1 = no leader; C1's constant 8 m/s lead reads 0.00). A guard needs the lead's ACCELERATION: a filtered derivative
+  (the radar's `rate_alpha` 0.20 is the precedent) or Unity's actor acceleration (not recorded).
+  *Options (the user's decision; nothing built):* (a) the guard predicts the in-lane time from min(ego, lead) speed with the lead's filtered
+  deceleration over the ACC-owned half of the path — between "min(commit, lead)" and "two-phase" above; calibrate the released-phase assumption
+  on this grid, then Unity A/B in both regimes; (d) the in-flight check as the backstop for a lead that brakes harder than extrapolated — abort
+  while reachable, else finish; (c) scoring — not charging the lead's braking after the commit to the ego absolves the marginal cells only: a
+  car straddling the line for 10 s behind a lead braking to a stop is a safety question, not a ruler one. Claude's recommendation: (a) + (d)
+  together, built on the harness grid first; (c) alone is not a fix. Not tested: Unity; a lead in the TARGET lane braking; perception's stale
+  flag (Unity is 0.5–1.1 s later than the harness).
 - **Low-speed pass — my recommendation, not confirmed by the user.** Asked "what do you recommend", I answered: let the car wait behind a
   lead slower than ≈ 6.7 m/s (15 mph on a 27 mph cruise is a jam; the next lane is rarely faster), do not build a low-speed pass now — its
   home is O4 (exits / merges), with the braking-lead guard. I proceeded on that. Correct it if a low-speed pass is wanted inside O2.

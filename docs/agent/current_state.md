@@ -1,6 +1,22 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-01 20:08 — O0: H8's standing nightly WARN fixed at the measurement (ACC convergence time past the kinematic minimum; for the user to confirm). Previous: 2026-12-01 19:51 (the O2 gate, round 2: 12 of 12 cells met every criterion — 16 verdict runs, both regimes, the corrected ruler, no code or config change; done-criteria met on Claude's reading, for the user to confirm, with five gate choices of mine unconfirmed; the 16 changes read under the bar on the legacy ruler too, and round 1 stands as NOT MET on its own ruler).
+**Last updated:** 2026-12-01 23:03 — O2: two harness measurements (curve cap behind a lead reproduced; braking-lead guard reachability grid), nothing in the car changed; ledger re-based. Previous: 2026-12-01 20:08 — O0: H8's standing nightly WARN fixed at the measurement (ACC convergence time past the kinematic minimum; for the user to confirm).
+
+## 2026-12-01 23:03 — O2: two harness measurements on the open traffic items; nothing in the car changed
+
+- **Curve-speed cap behind a lead (T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED → harness-reproduced).** The ACC closed-loop harness takes the planner's
+  profile in station now (`free_flow_profile` / `planned_accel_profile`, mirroring `grade_profile`). A/B in both cadences: the car following a
+  12 m/s lead into a 6.86 m/s cap enters at 7.37–7.47 m/s (+7–9 %, 0.138–0.142 g vs 0.12); the free car with the planner's feed-forward at
+  6.09–6.92. Mechanism: on ACC-owned frames the deceleration is IDM's free-road term, which fades near v0; the planner's feed-forward never
+  reaches the controller. Strict-xfail reproducer `TestCurveCapWithLead`. Fix = base routing (the binding owner delivers its deceleration) —
+  the user's go; today's roads never bind a curve behind a lead, so it is coverage, not a live defect.
+- **Braking-lead lane-change guard (T-LC-IN-TIME-BRAKING-LEAD, open since 11-26).** The reproducer already existed (`tests/test_lane_change_behavior.py`
+  strict xfail) — my "next five" item was stale. New: a 55-cell reachability grid on the harness. On the production stop-and-go lead the
+  guard admits exactly the four cells that fail (in lane after 6.15–13.85 s) and refuses the three that succeed — structural, because a car
+  launched behind that lead reaches the commit speed only after the lead's peak. Four admission rules scored; `lane_traffic_leader_speed_mps`
+  verified as the lead-speed signal (needs a filtered derivative). Options (a) lead-aware guard + (d) in-flight abort recommended; the user's.
+- **Also:** suite ledger re-based on the H8 scorer (`suite_history.py record --all --rescore`: 530 rows, scorer `7579e2d482`, 22:43–22:48;
+  the files are the nightly's, left unstaged). H8 commit `8d0c165` logged (improvement log 151 entries).
 
 ## 2026-12-01 20:08 — O0: H8's standing nightly WARN is fixed at the measurement (T-ACC-H8-FAR-DETECTION-CONV-TIME, option (a))
 

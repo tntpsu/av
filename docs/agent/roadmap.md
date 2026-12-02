@@ -286,3 +286,12 @@ the corridor. O5 before O4 — exits and the 3–4-lane stretches near Pittsburg
   its small penalty. The next nightly should show H8 passing — that is the ruler changing, not the car. Not tested: no new drive, no
   nightly on it yet, display awake not sampled for H8. Not done: the long-run score history was not re-based onto the new scorer, so its
   next rows start a fresh comparison period.
+- 2026-12-01 23:03 — O2, the two open traffic items, measured on the test benches only (no drive, nothing in the car changed): **(1)** a car
+  following another car into a sharp curve arrives about 8 % faster than its own curve limit (the free car arrives at the limit) because,
+  while it follows, the car-following law owns the braking and it eases off as the speed nears its target — on today's roads no curve is
+  sharp enough behind a lead for this to show, so it is a gap in coverage, and the fix (let the curve limit do its own braking even behind
+  a lead) is yours to schedule; **(2)** the lane-change timing guard behind a stop-and-go lead: of 55 bench cases, today's rule lets through
+  exactly the four cases that end up late and refuses the three that would have made it — because a car launched behind such a lead only
+  gets fast enough to commit once the lead has already begun braking. A guard that reads the lead's speed and braking, plus an in-flight
+  abort while one is still possible, is my recommendation; both are your call. The reproducer I listed as a next step already existed
+  since 11-26 — that step was stale. The long-run score history is now re-based onto the new scorer (530 recordings).
