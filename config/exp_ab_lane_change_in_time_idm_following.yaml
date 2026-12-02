@@ -1,0 +1,8 @@
+# A/B arm (2026-12-02, T-LC-IN-TIME-BRAKING-LEAD): the lead-aware in-time feasibility guard — the lane-change planner predicts the in-lane time of
+# the car DRIVEN by the IDM behind the lead it is leaving (that lead extrapolated at its filtered deceleration) instead of holding the commit speed,
+# against max_duration_s − in_time_margin_s. The base keeps `commit_speed` until this arm passes a Unity A/B in both cadence regimes; after the
+# promotion this file becomes the kill-switch's twin (config/exp_ab_lane_change_in_time_commit_speed.yaml). An exp_* overlay marks the recording
+# EXPERIMENT for every freshest-per-track picker.
+behavior:
+  lane_change:
+    in_time_prediction: idm_following

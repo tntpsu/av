@@ -460,6 +460,10 @@ These scripts replay recordings offline and do not require Unity runtime interac
   `abort_decision_reachable_set` (FAIL, the lint's reachable-set rules), `abort_excursion_design` (WARN 0.55 m), and the planned body clearance next to the
   measured excursion. `tools/lane_change_analysis.py` §29 prints "ABORT … reachable set: body clearance …" / "COMMITTED PAST THE ABORT POINT …" per decision;
   `decision_contract` judges an abort with clearance < 0 and a commit-past with clearance ≥ 0 inside the ceiling under `abort_decision: reachable_set`.
+  Since 2026-12-02 (T-LC-IN-TIME-BRAKING-LEAD) each commit line is followed by `in-time prediction … s (rule; bar …); replay … s` — the guard's recorded
+  prediction (`control/lane_change_in_lane_predicted_s`) and `replay_in_lane_prediction` from the recording's leader table through the planner's own
+  `predict_in_lane_time_s` (the snapshot's `acc` block rebuilds the IDM) — and `in_time_prediction_misses` prints `in-time prediction MISSED @ …` for a
+  failed change the guard had predicted to fit; the issue detector, triage `lane_change_prediction_bias` and the health flag read that one helper.
 - **`tools/lane_change_analysis.py <rec.h5>`** (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12): the behaviour layer's decisions (MOBIL terms at each
   commit, aborts, the ACC owner through the manoeuvre), the decision contract (incentive / safety / permission / budget / regime) and the
   reference-path replay (ref_ct ≡ rfo − offset; the recorded offset follows the minimum-jerk path in distance travelled rebuilt from the commit

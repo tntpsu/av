@@ -43,6 +43,9 @@ F_DUR = "control/lane_change_duration_s"
 F_LEN = "control/lane_change_length_m"
 F_ABORT_CLEAR = "control/lane_change_abort_clearance_m"   # 2026-11-14 (T-LANE-CHANGE-ABORT-REACHABLE-SET): predicted body clearance at an unsafe frame
 F_ABORT_TURN = "control/lane_change_abort_turnaround_m"
+F_PRED = "control/lane_change_in_lane_predicted_s"           # 2026-12-02 (T-LC-IN-TIME-BRAKING-LEAD): the in-time guard's prediction where it was evaluated
+F_LT_LEAD_GAP = "vehicle/lane_traffic_leader_gap_m"          # Unity's per-lane leader table (centre-to-centre, −1 none) — the planner's traffic view
+F_LT_LEAD_SPEED = "vehicle/lane_traffic_leader_speed_mps"
 F_STATION = "control/lane_change_station_m"
 F_PROG = "control/lane_change_progress"
 F_REF_OFF = "control/lane_reference_offset_m"
@@ -283,7 +286,8 @@ def decision_events(f: h5py.File) -> List[Dict[str, Any]]:
                                   "permitted": int(perm[i]) if perm is not None else None,
                                   "abort_clearance_m": (float(_arr(f, F_ABORT_CLEAR, n)[i]) if F_ABORT_CLEAR in f else None),
                                   "abort_turnaround_m": (float(_arr(f, F_ABORT_TURN, n)[i]) if F_ABORT_TURN in f else None),
-                                  "progress": (float(_arr(f, F_PROG, n)[i - 1]) if F_PROG in f and i > 0 else None)}
+                                  "progress": (float(_arr(f, F_PROG, n)[i - 1]) if F_PROG in f and i > 0 else None),
+                                  "in_lane_predicted_s": (float(_arr(f, F_PRED, n)[i]) if F_PRED in f else None)}
             if r == "committed" and i in wins and gap is not None:
                 seg = gap[i:wins[i] + 1]
                 seg = seg[np.isfinite(seg) & (seg > 0)]
@@ -295,6 +299,30 @@ def decision_events(f: h5py.File) -> List[Dict[str, Any]]:
 
 
 IN_LANE_TIME_TOL_S = 0.02      # the commit frame's recorded speed against the speed the planner read on it
+IN_LANE_PRED_TOL_S = 0.10      # 2026-12-02: the recorded prediction against its replay (the replay's estimator starts 20 s before the commit, the planner's at t = 0)
+REPLAY_WARMUP_FRAMES = 400
+
+
+def replay_in_lane_prediction(f: h5py.File, frame: int, origin_lane: int, length_m: float, speed_mps: float, free_flow_mps: float,
+                              lane_width_m: float = 3.6) -> Optional[float]:
+    """T-LC-IN-TIME-BRAKING-LEAD (2026-12-02): the in-time guard's `idm_following` prediction REPLAYED from a recording at a commit frame — the physical
+    lane's leader (gap, speed) from Unity's per-lane table, its acceleration from the planner's own `LeadAccelerationEstimator` run over the
+    preceding frames, through the planner's own `predict_in_lane_time_s` on the recording's config snapshot. None where the table is absent."""
+    if F_LT_LEAD_GAP not in f or F_LT_LEAD_SPEED not in f:
+        return None
+    from behavior.lane_change import LaneChangeConfig, LaneTraffic, LeadAccelerationEstimator, predict_in_lane_time_s
+    snap = snapshot(f); cfg = LaneChangeConfig.from_config(snap)
+    off = float(((snap.get("acc") or {}) if isinstance(snap, dict) else {}).get("radar_range_offset_m", 4.43) or 4.43)
+    n = _n(f); t = _time(f, n)
+    lg = np.asarray(f[F_LT_LEAD_GAP][:], dtype=float); ls = np.asarray(f[F_LT_LEAD_SPEED][:], dtype=float)
+    if lg.ndim != 2 or t is None or frame >= min(len(lg), n):
+        return None
+    est = LeadAccelerationEstimator(cfg.lead_accel_filter_tau_s); traffic = None
+    for j in range(max(0, frame - REPLAY_WARMUP_FRAMES), frame + 1):
+        traffic = LaneTraffic.from_gt_lane_table({"gtLaneLeaderGapM": lg[j].tolist(), "gtLaneLeaderSpeedMps": ls[j].tolist()}, range_offset_m=off)
+        est.update(float(t[j]), traffic)
+    return float(predict_in_lane_time_s(cfg, lane_width_m, length_m, speed_mps, free_flow_mps, traffic.leader(int(origin_lane)) if traffic else None,
+                                        est.accel(int(origin_lane))))
 
 
 def in_lane_fraction_of(f: h5py.File, lane_width_m: float = 3.6) -> Tuple[float, str]:
@@ -305,6 +333,38 @@ def in_lane_fraction_of(f: h5py.File, lane_width_m: float = 3.6) -> Tuple[float,
     snap = snapshot(f)
     source = str(lane_change_config(f).get("in_lane_fraction_source") or "legacy_constant")
     return float(in_lane_path_fraction(replace(LaneChangeConfig.from_config(snap), in_lane_fraction_source=source), lane_width_m)), source
+
+
+def in_time_prediction_misses(f: h5py.File) -> Dict[str, Any]:
+    """T-LC-IN-TIME-BRAKING-LEAD (2026-12-02): the changes the scorer counted as failed (or aborted, not justified) whose RECORDED in-time prediction sat
+    inside the planner's bar — the guard said the change would fit and the car did not: the prediction's miss. One rule for the issue detector
+    (`lane_change_in_time_prediction_missed`), the triage pattern (`lane_change_prediction_bias` → re-identify `in_time_margin_s`), the health flag
+    and §29. Under `commit_speed` the recorded number is the legacy rule's and the bar is max_duration_s."""
+    cfg = lane_change_config(f)
+    rule = str(cfg.get("in_time_prediction") or "commit_speed"); tmax = float(cfg.get("max_duration_s", 6.0) or 6.0)
+    bar = tmax - float(cfg.get("in_time_margin_s", 0.5) or 0.0) if rule == "idm_following" else tmax
+    out: Dict[str, Any] = {"rule": rule, "bar_s": bar, "misses": [], "n_changes": 0}
+    if F_PRED not in f or F_STATE not in f:
+        return out
+    try:
+        from tools.lane_compliance import compute_lane_compliance
+    except ImportError:  # pragma: no cover
+        from lane_compliance import compute_lane_compliance  # type: ignore
+    lane = compute_lane_compliance(f.filename)
+    if not isinstance(lane, dict) or lane.get("status") != "ok":
+        return out
+    n = _n(f); pred = _arr(f, F_PRED, n); t = _time(f, n)
+    changes = lane.get("lane_changes", []); out["n_changes"] = len(changes)
+    for c in changes:
+        if c["outcome"] not in ("failed", "aborted", "superseded"):
+            continue
+        i = int(c["frame"]); p = float(pred[i]) if pred is not None and i < len(pred) else float("nan")
+        if np.isfinite(p) and p <= bar + IN_LANE_TIME_TOL_S:
+            comp = c.get("completion_s")
+            end = int(np.searchsorted(t, t[i] + float(comp if comp is not None else tmax))) if t is not None else i
+            out["misses"].append({"frame": i, "end_frame": int(min(n - 1, max(i, end))), "t_s": c["t_s"], "from": c["from"], "to": c["to"], "outcome": c["outcome"],
+                                  "predicted_s": p, "completion_s": comp, "miss_s": (float(comp) - p) if comp is not None else None})
+    return out
 
 
 def decision_contract(f: h5py.File) -> Dict[str, Any]:
@@ -318,6 +378,7 @@ def decision_contract(f: h5py.File) -> Dict[str, Any]:
         return {"status": "absent", "violations": [], "n_commits": 0, "n_aborts": 0, "enabled": bool(cfg.get("enabled", False))}
     viol = []
     frac_source = str(cfg.get("in_lane_fraction_source") or "legacy_constant")
+    in_time_rule = str(cfg.get("in_time_prediction") or "commit_speed"); margin_s = float(cfg.get("in_time_margin_s", 0.5) or 0.0)
     for ev in events:
         if ev["kind"] != "commit":
             continue
@@ -342,7 +403,21 @@ def decision_contract(f: h5py.File) -> Dict[str, Any]:
         else:
             ev["in_lane_time_s"] = None
         ev["in_lane_fraction"] = float(frac)
-        if ev["in_lane_time_s"] is not None and ev["in_lane_time_s"] > tmax + IN_LANE_TIME_TOL_S:
+        # 2026-12-02 (T-LC-IN-TIME-BRAKING-LEAD): under `idm_following` the planner judged the in-lane time of the car DRIVEN by the IDM behind the lead it
+        # is leaving (its recorded prediction) against max_duration_s − in_time_margin_s; the commit-speed number above is informational there. The
+        # prediction is also replayed from the recording's own leader table through the planner's function — a mismatch is a writer defect.
+        if in_time_rule == "idm_following":
+            bar = tmax - margin_s
+            pred = ev.get("in_lane_predicted_s")
+            if pred is not None and np.isfinite(pred) and pred > bar + IN_LANE_TIME_TOL_S:
+                viol.append({"frame": ev["frame"], "what": f"commit with a predicted in-lane time {pred:.2f} s > the bar {bar:.2f} s (max_duration_s {tmax:.1f} − margin {margin_s:.2f})"})
+            if L is not None and np.isfinite(L) and v_c is not None and np.isfinite(v_c) and dur_ev is not None and np.isfinite(dur_ev) and dur_ev > 0:
+                rep = replay_in_lane_prediction(f, ev["frame"], ev["from"] if ev.get("from") is not None else -1, float(L), float(v_c), float(L) / float(dur_ev),
+                                                ev.get("lane_width_m") or 3.6)
+                ev["in_lane_predicted_replay_s"] = rep
+                if rep is not None and pred is not None and np.isfinite(pred) and (not np.isfinite(rep) or abs(rep - pred) > IN_LANE_PRED_TOL_S):
+                    viol.append({"frame": ev["frame"], "what": f"recorded in-time prediction {pred:.2f} s differs from its replay {rep:.2f} s (leader table + the planner's rule)"})
+        elif ev["in_lane_time_s"] is not None and ev["in_lane_time_s"] > tmax + IN_LANE_TIME_TOL_S:
             viol.append({"frame": ev["frame"], "what": f"in-lane time {ev['in_lane_time_s']:.2f} s ({how}) > max_duration_s {tmax:.1f}"})
         if ev["regime_before"] is not None and np.isfinite(ev["regime_before"]) and abs(ev["regime_before"] - LMPC_REGIME_CODE) > 0.5:
             viol.append({"frame": ev["frame"], "what": f"commit while the regime was {ev['regime_before']:.0f} (not the LMPC)"})
@@ -364,6 +439,7 @@ def decision_contract(f: h5py.File) -> Dict[str, Any]:
     return {"status": "ok" if not viol else "violation", "violations": viol, "n_commits": n_commits, "n_aborts": n_aborts,
             "n_commit_past": sum(1 for e in events if e["kind"] == "commit_past"),
             "enabled": bool(cfg.get("enabled", False)), "threshold_mps2": thr, "max_duration_s": tmax, "in_lane_fraction_source": frac_source,
+            "in_time_prediction": in_time_rule, "in_time_margin_s": margin_s,
             "events": events}
 
 
@@ -584,6 +660,11 @@ def summary_lines(path: str | Path) -> List[str]:
                 lines.append(f"      commit @ {ev['t_s']}s lane {ev['from']} → {ev['to']}: incentive {ev['incentive_mps2']:+.2f} m/s², margin "
                              f"{ev['safety_margin_mps2']:+.2f}, duration {ev['duration_s']:.2f} s, regime before {ev['regime_before']}, "
                              f"min gap {ev.get('min_gap_m')} m, ACC-owned frames in window {ev.get('acc_owner_frames_in_window')}")
+                _p = ev.get("in_lane_predicted_s")
+                if _p is not None and np.isfinite(_p):          # 2026-12-02 (T-LC-IN-TIME-BRAKING-LEAD): what the guard predicted, and its replay from the leader table
+                    _rep = ev.get("in_lane_predicted_replay_s"); _rule = dc.get("in_time_prediction", "commit_speed")
+                    _bar = float(dc.get("max_duration_s", 6.0)) - (float(dc.get("in_time_margin_s", 0.0)) if _rule == "idm_following" else 0.0)
+                    lines.append(f"         in-time prediction {_p:.2f} s ({_rule}; bar {_bar:.2f} s)" + (f"; replay {_rep:.2f} s" if _rep is not None and np.isfinite(_rep) else ""))
             else:
                 _c = ev.get("abort_clearance_m"); _y = ev.get("abort_turnaround_m")
                 _rs = (f"; reachable set: body clearance {_c:+.2f} m (turnaround {_y:.2f} m, arrest budget {cfg.get('abort_lateral_accel_budget_mps2', 'n/a')} m/s²)"
@@ -592,6 +673,9 @@ def summary_lines(path: str | Path) -> List[str]:
                     lines.append(f"      ABORT @ {ev['t_s']}s back to lane {ev['to']} ({ev['reason']}, progress {ev.get('progress')}){_rs}")
                 else:
                     lines.append(f"      COMMITTED PAST THE ABORT POINT @ {ev['t_s']}s (progress {ev.get('progress')}){_rs}")
+        for _m in in_time_prediction_misses(f).get("misses", []):
+            lines.append(f"      in-time prediction MISSED @ {_m['t_s']}s: predicted {_m['predicted_s']:.2f} s, {_m['outcome']}"
+                         + (f" after {_m['completion_s']:.2f} s" if _m.get('completion_s') is not None else "") + "  ← re-identify in_time_margin_s (T-LC-IN-TIME-BRAKING-LEAD)")
         if dc["violations"]:
             lines.append("      decision contract: " + "; ".join(v["what"] for v in dc["violations"][:5]) + "  ← WARN (lint lane_change_decision_contract)")
         lines.append(f"      reference replay: {rr['status']} (algebra n {rr['n_checked']} max |Δ| {rr['max_abs_diff_m']:.4f} m; paths {rr['n_paths']}, "

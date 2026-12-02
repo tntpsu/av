@@ -1,6 +1,21 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-01 23:03 — O2: two harness measurements (curve cap behind a lead reproduced; braking-lead guard reachability grid), nothing in the car changed; ledger re-based. Previous: 2026-12-01 20:08 — O0: H8's standing nightly WARN fixed at the measurement (ACC convergence time past the kinematic minimum; for the user to confirm).
+**Last updated:** 2026-12-02 00:31 — O2: braking-lead guard built behind a switch (default off), harness-validated, Unity A/B preregistered for after 05:30. Previous: 2026-12-01 23:03 — O2: two harness measurements (curve cap behind a lead reproduced; braking-lead guard reachability grid), nothing in the car changed; ledger re-based.
+
+## 2026-12-02 00:31 — O2: the braking-lead lane-change guard is built behind a switch, default OFF; the Unity A/B waits for the nightly window
+
+- **What:** `behavior.lane_change.in_time_prediction: idm_following` — the planner predicts the in-lane time by driving itself with the production
+  IDM behind the lead it is leaving, that lead extrapolated at its filtered deceleration, against the bar less an identified margin (0.5 s on the
+  harness). Recorded, replayed from the leader table by the decision contract, with issue / triage / health / §29 coverage. Default `commit_speed`
+  (today's rule) — nothing the nightly measures changes.
+- **Evidence (harness):** 55-cell design grid — 0 admitted failures, 3 refused on-the-bar successes; acceptance with the real guard, 3 leads ×
+  7 releases — 0 failed changes of 19 commits vs 9 of 21 on today's rule; the 11-26 reproducer passes (commit 11.2 s / 6.5 m/s while the lead is
+  still fast, in lane 5.80 s). 8 new tests; neighbouring suites green (109 + 351).
+- **Not done / risk named up front:** no Unity run. Unity's car was 0.5–1.1 s later than the harness on this scenario (11-26), so round 1 of the
+  preregistered A/B (tasks.md: P2 scratch scenario, both regimes, 2 + 2 runs per arm, C1 / C4 regression) likely misses the 6 s bar awake by the
+  margin; the margin is then re-identified there and round 2 re-preregistered. The in-flight abort (Phase 2) is not built. Plan-mode gate not
+  taken: the operating model delegates a kill-switched, default-off fix under the active outcome; the promotion is the decision point.
+- **Still the user's:** O2 MET?, ρ 0.50, the retro proposal, whether a 0–8 m/s stop-and-go lead should be passed at all (the margin decides it).
 
 ## 2026-12-01 23:03 — O2: two harness measurements on the open traffic items; nothing in the car changed
 

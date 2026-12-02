@@ -356,6 +356,19 @@ class LayerHealthAnalyzer:
                 self._lane_change_curvature_bias_mask = _cbm
             if _cbm is not None and i < len(_cbm) and bool(_cbm[i]):
                 flags.append("lane_change_curvature_bias")
+            # 2026-12-02 (T-LC-IN-TIME-BRAKING-LEAD): frames of a failed change the in-time guard had predicted to fit.
+            _pmm = getattr(self, "_lane_change_prediction_miss_mask", None)
+            if _pmm is None and "control/lane_change_in_lane_predicted_s" in f:
+                try:
+                    from tools.lane_change_analysis import in_time_prediction_misses as _lcpm
+                except ImportError:  # pragma: no cover
+                    from lane_change_analysis import in_time_prediction_misses as _lcpm  # type: ignore
+                _pmm = np.zeros(len(f["control/lane_change_in_lane_predicted_s"]), dtype=bool)
+                for _m in _lcpm(f).get("misses", []):
+                    _pmm[_m["frame"]:_m["end_frame"] + 1] = True
+                self._lane_change_prediction_miss_mask = _pmm
+            if _pmm is not None and i < len(_pmm) and bool(_pmm[i]):
+                flags.append("lane_change_prediction_missed")
             # 2026-11-14 (Phase 4): frames where the GT lane-traffic table and the radar disagree about the accepted lead.
             _ltm = getattr(self, "_lane_traffic_disagree_mask", None)
             if _ltm is None:

@@ -155,6 +155,16 @@ class LaneChangeConfig:
     abort_tracking_margin_m: float = 0.15          # IDENTIFIED 2026-11-14 (gate N, 5 L3 runs): the car runs 0.10–0.14 m beyond the planned arrest turnaround (the
                                                    # controller's lag on the arrest — the position analogue of tracking_overhead_ratio); max rounded up to 0.05.
                                                    # The reachable set is the CAR's: abort iff clearance − this ≥ 0. 0 = the reference's reachable set.
+    # T-LC-IN-TIME-BRAKING-LEAD (2026-12-02): the in-time feasibility guard's prediction. `commit_speed` = the in-lane distance at the commit speed held
+    # constant (the legacy rule: a lead that brakes after the commit carried the in-lane time past the bar — harness stop-and-go commit 7.1 m/s, in lane
+    # after 6.45 s; Unity 11-26 6.97 / 7.58 s). `idm_following` = the car driven by the production IDM behind the physical lane's lead, that lead
+    # extrapolated at its filtered deceleration (held if accelerating), until it has covered the in-lane distance (`predict_in_lane_time_s`), against
+    # max_duration_s less `in_time_margin_s`. The default stays `commit_speed` until the Unity A/B in both cadence regimes promotes the new rule.
+    in_time_prediction: str = "commit_speed"
+    in_time_margin_s: float = 0.5            # IDENTIFIED on the 55-cell harness grid of 2026-12-01: truth − prediction median +0.30, p90 +0.50, max +0.60 s (the
+                                             # harness car lags the ideal IDM integration); Unity's car lags the harness by 0.5–1.1 s (11-26) — re-identify there
+    lead_accel_filter_tau_s: float = 0.5     # the lead's table speed differenced over the loop's uneven frames reads ±0.1–0.15 m/s² around the truth (C2 11-30:
+                                             # p5 / p95 ±1.38 vs the profile's ±1.26); a 0.5 s first-order filter follows the stop-and-go peak within 2 %, lag 0.5 s
     idm: ACCParams = field(default_factory=ACCParams)
 
     @classmethod
@@ -182,6 +192,9 @@ class LaneChangeConfig:
             abort_decision=str(lc.get("abort_decision", "reachable_set") or "reachable_set"),
             car_width_m=float(((cfg.get("safety") or {}) if isinstance(cfg, Mapping) else {}).get("car_width", 1.9) or 1.9),
             abort_tracking_margin_m=max(0.0, float(lc.get("abort_tracking_margin_m", 0.15) or 0.0)),
+            in_time_prediction=str(lc.get("in_time_prediction", "commit_speed") or "commit_speed"),
+            in_time_margin_s=max(0.0, float(lc.get("in_time_margin_s", 0.5) or 0.0)),
+            lead_accel_filter_tau_s=max(0.0, float(lc.get("lead_accel_filter_tau_s", 0.5) or 0.0)),
             idm=ACCParams.from_config(dict(acc)),
         )
 
@@ -400,12 +413,74 @@ class LaneChangeDecision:
     path: Optional[LaneChangePath] = None
     abort_clearance_m: float = float("nan")       # 2026-11-14: the reachable set's predicted body clearance to the divider at an unsafe frame (≥ 0 = an abort can keep the body in lane)
     abort_turnaround_m: float = float("nan")      # the planned turnaround offset (road frame) of the abort path evaluated at that frame
+    in_lane_predicted_s: float = float("nan")     # 2026-12-02 (T-LC-IN-TIME-BRAKING-LEAD): the guard's predicted in-lane time where it was evaluated (confirming /
+                                                  # committed / infeasible_budget); nan elsewhere
 
     def as_record(self) -> Dict[str, Any]:
         return {"lane_change_state": self.state, "lane_change_reason": self.reason, "lane_change_incentive_mps2": self.incentive_mps2,
                 "lane_change_safety_margin_mps2": self.safety_margin_mps2, "lane_change_progress": self.progress,
                 "lane_change_duration_s": self.duration_s, "lane_change_length_m": self.length_m, "target_lane_index": self.target_lane,
-                "lane_change_abort_clearance_m": self.abort_clearance_m, "lane_change_abort_turnaround_m": self.abort_turnaround_m}
+                "lane_change_abort_clearance_m": self.abort_clearance_m, "lane_change_abort_turnaround_m": self.abort_turnaround_m,
+                "lane_change_in_lane_predicted_s": self.in_lane_predicted_s}
+
+
+PREDICT_DT_S = 0.05            # the in-time prediction's own integration step — independent of the loop's frame rate
+PREDICT_HORIZON_S = 40.0       # a change not predicted in lane within this is never (inf)
+LEAD_RESET_GAP_JUMP_M = 20.0   # a lane's leader gap that jumps by more than this between two frames is a different car: its acceleration estimate restarts
+
+
+class LeadAccelerationEstimator:
+    """T-LC-IN-TIME-BRAKING-LEAD (2026-12-02): a first-order filtered derivative of each lane's leader speed over the planner's own frames — the lead's
+    acceleration the in-time prediction extrapolates. `tau_s` is a TIME constant (never a per-frame alpha): Unity's table speed differenced over
+    the loop's uneven frames reads ±0.1–0.15 m/s² around the truth. The estimate restarts when the lane has no leader or its gap jumps
+    (LEAD_RESET_GAP_JUMP_M). The harness and `tools/lane_change_analysis.decision_contract` run this same class over their frames."""
+
+    def __init__(self, tau_s: float):
+        self.tau_s = max(0.0, float(tau_s))
+        self._state: Dict[int, Tuple[float, float, float, float]] = {}      # lane → (t, leader speed, leader gap, filtered acceleration)
+
+    def update(self, t: float, traffic: LaneTraffic) -> None:
+        seen = set()
+        for lane, nb in traffic.leaders.items():
+            lane = int(lane); seen.add(lane); prev = self._state.get(lane)
+            if prev is None or t <= prev[0] or abs(float(nb.gap_m) - prev[2]) > LEAD_RESET_GAP_JUMP_M:
+                self._state[lane] = (float(t), float(nb.speed_mps), float(nb.gap_m), 0.0)
+                continue
+            dt = float(t) - prev[0]
+            raw = (float(nb.speed_mps) - prev[1]) / dt
+            k = dt / (self.tau_s + dt) if self.tau_s > 0.0 else 1.0
+            self._state[lane] = (float(t), float(nb.speed_mps), float(nb.gap_m), prev[3] + k * (raw - prev[3]))
+        for lane in [l for l in self._state if l not in seen]:
+            del self._state[lane]
+
+    def accel(self, lane: int) -> float:
+        st = self._state.get(int(lane))
+        return float(st[3]) if st is not None else 0.0
+
+
+def predict_in_lane_time_s(cfg: LaneChangeConfig, lane_width_m: float, length_m: float, ego_speed_mps: float, free_flow_speed_mps: float,
+                           leader: Optional[Neighbour], leader_accel_mps2: float = 0.0, dt: float = PREDICT_DT_S) -> float:
+    """T-LC-IN-TIME-BRAKING-LEAD (2026-12-02): the time for the car to cover a change's in-lane distance — `in_lane_path_fraction × length` — when it is
+    driven by the production IDM behind the physical lane's lead for the whole of it (the ACC holds that lead until the body has crossed the line,
+    and the harness grid shows the car still lead-limited at the in-lane point). The lead is extrapolated at its filtered DECELERATION, held at its
+    speed if it is accelerating (a gain the planner does not bank), floored at 0. `leader` None = a free road (the free IDM toward v0). One rule
+    for the planner and for `tools/lane_change_analysis.decision_contract`, which replays it from a recording. inf = not within PREDICT_HORIZON_S."""
+    dist = float(in_lane_path_fraction(cfg, lane_width_m)) * float(length_m)
+    v = max(0.0, float(ego_speed_mps)); v0 = max(float(free_flow_speed_mps), SPEED_FLOOR_MPS)
+    if leader is None:
+        gap, v_l0, a_l = FREE_GAP_M, 0.0, 0.0
+    else:
+        gap, v_l0 = max(0.0, float(leader.gap_m)), max(0.0, float(leader.speed_mps))
+        a_l = min(0.0, float(leader_accel_mps2)) if math.isfinite(float(leader_accel_mps2)) else 0.0
+    s = t = 0.0
+    while s < dist:
+        if t >= PREDICT_HORIZON_S:
+            return float("inf")
+        v_l = max(0.0, v_l0 + a_l * t)
+        a = _idm(cfg.idm, v, v0, None if leader is None else Neighbour(gap, v_l))      # already clamped to [−4b, a]
+        v = max(0.0, v + a * dt)
+        s += v * dt; gap = max(0.0, gap + (v_l - v) * dt); t += dt
+    return t
 
 
 class LaneChangePlanner:
@@ -428,6 +503,7 @@ class LaneChangePlanner:
         self.cooldown_until: float = float("-inf")
         self.origin_lane: int = -1
         self.last: Optional[LaneChangeDecision] = None
+        self.lead_accel = LeadAccelerationEstimator(self.cfg.lead_accel_filter_tau_s)   # 2026-12-02: the leads' filtered accelerations, per lane
 
     # -- helpers -------------------------------------------------------------------------------------------------
     def _decide(self, obs: LaneChangeObservation, **kw) -> LaneChangeDecision:
@@ -446,6 +522,22 @@ class LaneChangePlanner:
                 lanes.append(j)
         return lanes
 
+    def _in_lane_time_s(self, obs: LaneChangeObservation, dur: float, v_d: float) -> Tuple[float, float]:
+        """(the predicted in-lane time, the bar it is judged against) — the in-time feasibility guard for a path `dur × v_d` long.
+        `commit_speed`: the in-lane distance at the commit speed held constant, against max_duration_s — a slow car on a long path waits.
+        `idm_following` (T-LC-IN-TIME-BRAKING-LEAD, 2026-12-02): the car DRIVEN by the IDM behind the lead it is leaving, that lead extrapolated at its
+        filtered deceleration (`predict_in_lane_time_s`), against the bar less the identified model margin. Behind a stop-and-go lead the commit-speed
+        rule admitted exactly the commits that landed on the lead's braking phase (harness grid 12-01: four of four in lane late, 6.15–13.85 s) and
+        refused the three that succeed — the commit speed is the lead's speed lagged, so it first clears the floor as the lead brakes."""
+        cfg = self.cfg
+        if not math.isfinite(dur):
+            return float("inf"), cfg.max_duration_s
+        if str(cfg.in_time_prediction) == "idm_following":
+            return (predict_in_lane_time_s(cfg, obs.lane_width_m, dur * v_d, obs.speed_mps, obs.free_flow_speed_mps,
+                                           obs.traffic.leader(obs.physical_lane), self.lead_accel.accel(obs.physical_lane)),
+                    cfg.max_duration_s - cfg.in_time_margin_s)
+        return in_lane_path_fraction(cfg, obs.lane_width_m) * dur * v_d / max(obs.speed_mps, SPEED_FLOOR_MPS), cfg.max_duration_s
+
     # -- the per-frame step ---------------------------------------------------------------------------------------
     def step(self, obs: LaneChangeObservation) -> LaneChangeDecision:
         cfg = self.cfg
@@ -455,6 +547,7 @@ class LaneChangePlanner:
             return self._decide(obs, reason="disabled", target_lane=obs.current_target)
         if self.target is None:
             self.target = int(obs.current_target)
+        self.lead_accel.update(t, obs.traffic)
 
         if self.state in ("changing", "abort"):
             assert self.path is not None
@@ -532,14 +625,13 @@ class LaneChangePlanner:
             self.state = "keep"; self.prepare_lane = -1
             return self._decide(obs, reason="no_incentive", target_lane=self.target, **common)
         dur, a_rem = change_duration_s(cfg, obs.lane_width_m, obs.speed_mps, obs.kappa_horizon)
-        # feasibility in TIME at the current speed: the car must reach the target lane (the in-lane point of the path, sized for the free-flow
-        # speed) within max_duration_s — a slow car on a long path waits
+        # feasibility in TIME: the car must reach the target lane (the in-lane point of the path, sized for the free-flow speed) within the bar —
+        # `_in_lane_time_s` holds the two rules (the commit speed held, or the car driven by the IDM behind the lead it is leaving)
         v_d_feas = max(obs.speed_mps, obs.free_flow_speed_mps, SPEED_FLOOR_MPS)
-        t_in_lane = (in_lane_path_fraction(cfg, obs.lane_width_m) * dur * v_d_feas / max(obs.speed_mps, SPEED_FLOOR_MPS)
-                     if math.isfinite(dur) else float("inf"))
-        if not math.isfinite(dur) or t_in_lane > cfg.max_duration_s:
+        t_in_lane, t_bar = self._in_lane_time_s(obs, dur, v_d_feas)
+        if not math.isfinite(dur) or t_in_lane > t_bar:
             self.state = "keep"; self.prepare_lane = -1
-            return self._decide(obs, reason="infeasible_budget", target_lane=self.target, duration_s=dur, **common)
+            return self._decide(obs, reason="infeasible_budget", target_lane=self.target, duration_s=dur, in_lane_predicted_s=t_in_lane, **common)
         if not obs.regime_is_lmpc:
             self.state = "keep"; self.prepare_lane = -1
             return self._decide(obs, reason="regime_not_lmpc", target_lane=self.target, duration_s=dur, **common)
@@ -548,7 +640,7 @@ class LaneChangePlanner:
             self.prepare_lane = best.lane; self.prepare_since = t
         self.state = "prepare"
         if t - self.prepare_since < cfg.confirm_s:
-            return self._decide(obs, reason="confirming", target_lane=self.target, duration_s=dur, **common)
+            return self._decide(obs, reason="confirming", target_lane=self.target, duration_s=dur, in_lane_predicted_s=t_in_lane, **common)
         # commit: the path starts from the current reference (the origin lane's centre), at rest
         y0 = lane_center_offset(obs.current_target, obs.lane_count, obs.lane_width_m)
         y1 = lane_center_offset(best.lane, obs.lane_count, obs.lane_width_m)
@@ -561,4 +653,4 @@ class LaneChangePlanner:
         self.target = int(best.lane)
         self.state = "changing"
         self.prepare_lane = -1; self.prepare_since = float("nan")
-        return self._decide(obs, reason="committed", target_lane=self.target, duration_s=dur, **common)
+        return self._decide(obs, reason="committed", target_lane=self.target, duration_s=dur, in_lane_predicted_s=t_in_lane, **common)

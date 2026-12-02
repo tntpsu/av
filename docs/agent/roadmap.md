@@ -295,3 +295,11 @@ the corridor. O5 before O4 — exits and the 3–4-lane stretches near Pittsburg
   gets fast enough to commit once the lead has already begun braking. A guard that reads the lead's speed and braking, plus an in-flight
   abort while one is still possible, is my recommendation; both are your call. The reproducer I listed as a next step already existed
   since 11-26 — that step was stale. The long-run score history is now re-based onto the new scorer (530 recordings).
+- 2026-12-02 00:31 — O2: built the fix for the lane-change timing guard behind a car that brakes, switched OFF by default. The planner now predicts
+  how long a lane change will take by simulating itself following the car ahead — including that car's braking — instead of assuming its own
+  speed holds. On the test bench: no late change in 19 commits (the old rule: 9 late of 21), and the car passes the stop-and-go lead a second
+  earlier, while the lead is still fast. Not driven in Unity yet: the A/B on both display modes is written up and runs after tonight's automated
+  window (02:00–05:30). One thing to expect: the bench car reaches the lane 0.5–1.1 s sooner than the Unity car, so the first round may read a
+  near miss with the display awake, in which case the safety margin is re-measured from those drives and the round repeated. With a larger
+  margin the car would not pass a 0–8 m/s stop-and-go lead at all — which is your "wait behind a slow lead" by another route. The old rule
+  stays the default until the A/B passes.

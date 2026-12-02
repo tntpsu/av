@@ -13370,6 +13370,7 @@ class AVStack:
             lane_change_duration_s=float(getattr(getattr(self, '_lane_change_decision', None), 'duration_s', float('nan'))),
             lane_change_length_m=float(getattr(getattr(self, '_lane_change_decision', None), 'length_m', float('nan'))),
             lane_change_abort_clearance_m=float(getattr(getattr(self, '_lane_change_decision', None), 'abort_clearance_m', float('nan'))),
+            lane_change_in_lane_predicted_s=float(getattr(getattr(self, '_lane_change_decision', None), 'in_lane_predicted_s', float('nan'))),
             lane_change_abort_turnaround_m=float(getattr(getattr(self, '_lane_change_decision', None), 'abort_turnaround_m', float('nan'))),
             lane_change_station_m=float(getattr(self, '_lane_change_u', float('nan')) if getattr(self, '_lane_change_u', None) is not None else float('nan')),
             lane_reference_offset_m=float(getattr(self, '_lane_reference_offset_used', float('nan'))),

@@ -772,11 +772,16 @@ read against recordings on 2026-11-26 (O2, T-O2-CORRIDOR-TRAFFIC); evidence `dat
   of the path for a 1.9 m body in a 3.6 m lane (T-LC-IN-LANE-FRACTION). The in-time guard admits a commit when fraction × length ÷ current
   speed ≤ `max_duration_s`: at a 12 m/s design speed that is ≥ 6.69 m/s (5.97 with 0.58). A constant lead slower than that is followed.
   `tools.lane_change_analysis` replays the guard per commit; lint `lane_change_decision_contract` carries it.
-- **OPEN — the in-time guard assumes the commit speed holds (T-LC-IN-TIME-BRAKING-LEAD).** During a change the ACC still follows the lead
-  being left. Behind a braking stop-and-go lead the car reached the lane 1.2–1.8 s later than the guard predicted, in both cadence regimes,
-  and the change was scored `failed`. Reproducer (strict xfail) and mechanism test: `tests/test_lane_change_behavior.py`. A correct guard
-  needs the lead's acceleration, which is noise while traffic gaps are quantised to 1 m (T-TRAFFIC-STATION-QUANTISED-1M). Until then a
-  stop-and-go lead with a FREE passing lane is outside what the lane-change gate covers.
+- **The in-time guard can predict the car behind its lead (T-LC-IN-TIME-BRAKING-LEAD; built 2026-12-02, default OFF until the Unity A/B).**
+  `behavior.lane_change.in_time_prediction: idm_following` (A/B arm `config/exp_ab_lane_change_in_time_idm_following.yaml`; `commit_speed` = the
+  rule above, today's default). During a change the ACC still follows the lead being left, so the in-lane time is the lead's speed trajectory
+  lagged: the guard integrates the production IDM behind that lead, extrapolated at its filtered deceleration (`LeadAccelerationEstimator`,
+  τ 0.5 s — the lead's table speed differenced over uneven frames is ±0.15 m/s² of noise; held if accelerating), until the in-lane distance is
+  covered (`predict_in_lane_time_s`), against the bar less an identified margin (`in_time_margin_s` 0.5 s on the harness; Unity's car is
+  0.5–1.1 s slower — re-identified by the A/B). Behind a stop-and-go lead the commit-speed rule admitted exactly the braking-phase commits
+  (55-cell harness grid 12-01: the production lead's four admitted commits all late, 6.15–13.85 s) and refused the three that succeed; the new rule
+  admits none of the 37 late cells and 15 of the 18 that made it. The prediction is recorded (`control/lane_change_in_lane_predicted_s`) and
+  replayed from the leader table by `decision_contract` (identity ≤ 0.10 s). Phase 2, not built: an in-flight abort while the return is reachable.
 - **An outrun design speed is attributed** (`tools.lane_change_analysis.tracking_overhead`, `outran_cause`): `sizing_input` when the speed
   TARGET exceeded the design speed, `speed_overshoot` when only the car did (the outer loop), nothing within 5 %. Read it before blaming
   the planner for a car-over-design ratio.

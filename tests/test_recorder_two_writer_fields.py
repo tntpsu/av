@@ -258,3 +258,17 @@ def test_rolling_start_arm_round_trip(tmp_path: Path) -> None:
         arm = f["vehicle/ego_initial_speed_mps"][:]; course = f["vehicle/course_delta_deg"][:]; slip = f["vehicle/body_slip_deg"][:]
     assert list(arm) == [12.0, 0.0, 0.0]
     assert len(course) == len(slip) == 3 and abs(float(course[0]) - 0.4) < 1e-6 and abs(float(slip[0]) + 0.1) < 1e-6 and course[1] != course[1]
+
+
+def test_lane_change_in_time_prediction_field_round_trip(tmp_path: Path) -> None:
+    """T-LC-IN-TIME-BRAKING-LEAD (2026-12-02): control/lane_change_in_lane_predicted_s — the in-time guard's prediction on the frame it was evaluated."""
+    rec = DataRecorder(str(tmp_path), recording_name="in_time_prediction_field")
+    for i in range(4):
+        cc = ControlCommand(timestamp=float(i), steering=0.0, throttle=0.0, brake=0.0, lane_change_in_lane_predicted_s=(5.45 if i == 1 else float("nan")),
+                            lane_change_abort_clearance_m=(0.3 if i == 3 else float("nan")))
+        rec.record_frame(RecordingFrame(timestamp=float(i), frame_id=i, control_command=cc))
+    rec.close()
+    with h5py.File(rec.output_file, "r") as f:
+        p = f["control/lane_change_in_lane_predicted_s"][:]; c = f["control/lane_change_abort_clearance_m"][:]
+    assert len(p) == 4 and p[0] != p[0] and abs(float(p[1]) - 5.45) < 1e-5 and p[2] != p[2] and abs(float(c[3]) - 0.3) < 1e-6   # the sibling is intact
+

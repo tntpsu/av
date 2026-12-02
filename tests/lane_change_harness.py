@@ -109,13 +109,15 @@ class LaneChangeTrace:
     cols: Dict[str, List] = field(default_factory=lambda: {k: [] for k in (
         "t", "speed", "rfo", "y_ref", "e_ref", "d_origin", "target", "physical", "state", "reason", "incentive", "margin", "progress", "duration",
         "kappa_ref", "heading_ref", "steering", "regime", "lmpc_fallback", "acc_active", "acc_state", "owner", "radar_gap", "lead_lane", "min_actor_gap",
-        "throttle", "brake", "collided", "station", "length", "abort_clearance", "abort_turnaround", "rear_gap")})
+        "throttle", "brake", "collided", "station", "length", "abort_clearance", "abort_turnaround", "rear_gap",
+        "in_lane_predicted", "lt_lead_gap", "lt_lead_speed")})          # 2026-12-02: the in-time guard's prediction; Unity's per-lane leader table (centre-to-centre, −1 none)
     lanes: int = 3
     lane_width_m: float = 3.6
     origin_lane: int = 2
     permitted: bool = True
     behavior_cfg: Dict = field(default_factory=dict)
     mpc_snapshot: Dict = field(default_factory=dict)   # the trajectory.mpc keys the lint / slip tooling read (2026-11-13)
+    acc_cfg: Dict = field(default_factory=dict)        # 2026-12-02: the acc block the planner's IDM was built from — the in-time prediction replay rebuilds it from the snapshot
     budget_g: float = 0.10
 
     def col(self, k: str) -> np.ndarray:
@@ -185,6 +187,9 @@ class LaneChangeTrace:
             f.create_dataset("control/lane_change_length_m", data=self.col("length").astype(np.float32))
             f.create_dataset("control/lane_change_abort_clearance_m", data=self.col("abort_clearance").astype(np.float32))
             f.create_dataset("control/lane_change_abort_turnaround_m", data=self.col("abort_turnaround").astype(np.float32))
+            f.create_dataset("control/lane_change_in_lane_predicted_s", data=self.col("in_lane_predicted").astype(np.float32))
+            f.create_dataset("vehicle/lane_traffic_leader_gap_m", data=np.array(self.cols["lt_lead_gap"], dtype=np.float32).reshape(-1, 4))
+            f.create_dataset("vehicle/lane_traffic_leader_speed_mps", data=np.array(self.cols["lt_lead_speed"], dtype=np.float32).reshape(-1, 4))
             f.create_dataset("control/lane_change_station_m", data=self.col("station").astype(np.float32))
             f.create_dataset("control/lane_change_curvature_ref", data=self.col("kappa_ref").astype(np.float32))
             f.create_dataset("control/regime", data=self.col("regime").astype(np.int8))
@@ -193,7 +198,7 @@ class LaneChangeTrace:
             f.create_dataset("control/steering", data=self.col("steering").astype(np.float32))
             f.create_dataset("control/throttle", data=self.col("throttle").astype(np.float32))
             f.create_dataset("control/brake", data=self.col("brake").astype(np.float32))
-            snap = {"behavior": {"lane_change": dict(self.behavior_cfg)}, "trajectory": {"lateral_accel_budget_g": self.budget_g, "lane_reference_source": "lane_model",
+            snap = {"behavior": {"lane_change": dict(self.behavior_cfg)}, "acc": dict(self.acc_cfg), "trajectory": {"lateral_accel_budget_g": self.budget_g, "lane_reference_source": "lane_model",
                                                                                        "mpc": dict(self.mpc_snapshot)},
                     "track": {"lanes": N, "lane_width_m": w, "ego_lane": self.origin_lane, "lane_change_permitted": self.permitted}}
             f.create_dataset("meta/runtime_config_json", (1,), dtype=h5py.string_dtype(), data=[json.dumps(snap)])
@@ -327,6 +332,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
     actors = [Actor(a.lane, a.start_gap_m, a.profile, a.start_gap_m, a.start_gap_m, a.reaction, a.idm_max_accel_mps2) for a in actors]
     trace = LaneChangeTrace(lanes=lanes, lane_width_m=lane_width_m, origin_lane=origin_lane, permitted=permitted,
                             behavior_cfg={k: v for k, v in cfg["behavior"]["lane_change"].items()}, budget_g=planner.cfg.lateral_accel_budget_g,
+                            acc_cfg={k: v for k, v in (cfg.get("acc") or {}).items() if isinstance(v, (int, float, str, bool)) or v is None},
                             mpc_snapshot={k: cfg["trajectory"]["mpc"].get(k) for k in ("mpc_heading_error_source", "mpc_heading_slip_filter_tau_s", "mpc_heading_slip_steady_model",
                                                                                     "mpc_heading_slip_steady_a_m", "mpc_heading_slip_steady_b_s2", "mpc_heading_slip_curvature_source")})
     trace.actors = actors; trace.actor_rows = []; first_commit_seen = False
@@ -455,6 +461,13 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         c["duration"].append(decision.duration_s if decision else (path.duration_s if path is not None else float("nan")))
         c["length"].append(path.length_m if path is not None else float("nan")); c["station"].append(u)
         c["abort_clearance"].append(getattr(decision, "abort_clearance_m", float("nan")) if decision else float("nan")); c["abort_turnaround"].append(getattr(decision, "abort_turnaround_m", float("nan")) if decision else float("nan"))
+        c["in_lane_predicted"].append(getattr(decision, "in_lane_predicted_s", float("nan")) if decision else float("nan"))
+        _off = float(((cfg.get("acc") or {}) if isinstance(cfg, dict) else {}).get("radar_range_offset_m", 4.43) or 4.43)
+        _lg = [-1.0] * 4; _ls = [-1.0] * 4
+        for _lane, _nb in traffic.leaders.items():                      # the table the orchestrator reads (LaneTraffic.from_gt_lane_table), for the replay
+            if 0 <= int(_lane) < 4:
+                _lg[int(_lane)] = float(_nb.gap_m) + _off; _ls[int(_lane)] = float(_nb.speed_mps)
+        c["lt_lead_gap"].append(_lg); c["lt_lead_speed"].append(_ls)
         c["kappa_ref"].append(kappa_ref); c["heading_ref"].append(hdg); c["steering"].append(cmd); c["regime"].append(last_regime)
         c["lmpc_fallback"].append(1 if out.get("mpc_fallback_active", False) else 0)
         c["acc_active"].append(float(acc_out.acc_active)); c["acc_state"].append(acc_state); c["owner"].append(owner)

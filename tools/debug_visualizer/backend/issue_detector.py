@@ -4330,6 +4330,25 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
                                     "fields": {"from": _c["from"], "to": _c["to"], "outcome": _c["outcome"]},
                                     "root_cause": "lane_change_not_completed",
                                 })
+                        # 2026-12-02 (T-LC-IN-TIME-BRAKING-LEAD): a failed change the in-time guard had predicted to fit — the prediction's miss, never the scorer's
+                        try:
+                            try:
+                                from tools.lane_change_analysis import in_time_prediction_misses as _ipm
+                            except ImportError:  # pragma: no cover
+                                from lane_change_analysis import in_time_prediction_misses as _ipm  # type: ignore
+                            _pm = _ipm(f)
+                            for _m in _pm.get("misses", []):
+                                issues.append({
+                                    "frame": int(_m["frame"]), "end_frame": int(_m["end_frame"]), "type": "lane_change_in_time_prediction_missed", "severity": "warning",
+                                    "description": (f"Lane change {_m['from']} → {_m['to']} at {_m['t_s']:.1f}s was predicted in lane after {_m['predicted_s']:.2f} s "
+                                                    f"(rule {_pm['rule']}, bar {_pm['bar_s']:.2f} s) and was {_m['outcome']}"
+                                                    + (f" after {_m['completion_s']:.2f} s" if _m.get("completion_s") is not None else "")
+                                                    + ". The guard's model missed — re-identify behavior.lane_change.in_time_margin_s (T-LC-IN-TIME-BRAKING-LEAD)."),
+                                    "fields": {"predicted_s": float(_m["predicted_s"]), "completion_s": _m.get("completion_s"), "bar_s": float(_pm["bar_s"]), "rule": _pm["rule"]},
+                                    "root_cause": "lane_change_prediction_bias",
+                                })
+                        except Exception as _pmexc:  # report, never hide
+                            logger.warning("lane_change in-time prediction detector failed: %r", _pmexc)
                 except Exception as _lcexc:  # report, never hide
                     logger.warning("lane_compliance detector failed: %r", _lcexc)
                 # Phase 2 (2026-11-11): the LaneModel reference must equal Unity's selected-lane cross-track while target == selected.

@@ -300,6 +300,18 @@ PATTERNS = [
         "check": lambda m: int(m.get("lane_change_n_violations", 0) or 0) > 0,
     },
     {
+        "id": "lane_change_prediction_bias",
+        "name": "Lane change the in-time guard predicted to fit was not in lane in time",
+        "severity": "control",
+        "code_pointer": "behavior/lane_change.py predict_in_lane_time_s · LaneChangePlanner._in_lane_time_s · LeadAccelerationEstimator",
+        "config_lever": "behavior.lane_change.in_time_margin_s — an IDENTIFIED model margin: re-identify as max(actual − predicted) over runs in both cadence "
+                        "regimes; behavior.lane_change.in_time_prediction commit_speed = the legacy rule (kill-switch). Never the scorer's bar.",
+        "fix_hint": "The guard's forward prediction (the car driven by the IDM behind the lead it is leaving, that lead extrapolated at its filtered deceleration) "
+                    "under-read the in-lane time by more than the margin. Read analyze §29 'in-time prediction MISSED' for predicted vs actual; a lead that braked "
+                    "harder than its extrapolation, a stale leader table or a car slower than the harness are the candidates. T-LC-IN-TIME-BRAKING-LEAD.",
+        "check": lambda m: int(m.get("lane_change_prediction_misses", 0) or 0) > 0,
+    },
+    {
         "id": "map_odometer_leads_gt",
         "name": "Map odometer station off the ground truth at a κ step — the integrator summed the car's path length, not the centreline's",
         "severity": "measurement",
@@ -1521,6 +1533,11 @@ class TriageEngine:
                 m["lmpc_heading_lead_worst_entry_conflict_frames"] = int(max((e.get("conflict_frames", 0) for e in (_ha.get("entries") or [])), default=0))
                 m["lmpc_heading_lead_kbar_contract"] = str((_ha.get("kbar") or {}).get("status", "n/a"))
                 m["lane_change_n_violations"] = int(len(_dc.get("violations", [])))
+                try:   # 2026-12-02 (T-LC-IN-TIME-BRAKING-LEAD): failed changes the in-time guard had predicted to fit
+                    from tools.lane_change_analysis import in_time_prediction_misses as _ipm
+                except ImportError:  # pragma: no cover
+                    from lane_change_analysis import in_time_prediction_misses as _ipm  # type: ignore
+                m["lane_change_prediction_misses"] = int(len(_ipm(f).get("misses", [])))
                 m["lane_change_n_commits"] = int(_dc.get("n_commits", 0)); m["lane_change_n_aborts"] = int(_dc.get("n_aborts", 0))
                 m["lane_change_enabled"] = bool(_dc.get("enabled", False))
                 m["lane_change_replay"] = str(_rr.get("status", "absent"))

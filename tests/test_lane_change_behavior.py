@@ -707,7 +707,8 @@ class TestFreeFlowSpeedBehindALead:
     `legacy` fixture below runs the controller the diagnosis was measured on — BOTH lane-change kill-switches of 2026-11-26 in their legacy
     position (`governor_reference`, and the 0.58 in-lane constant that timed its commit) — so it stays on record as measured."""
 
-    LEGACY = {"free_flow_speed_source": "governor_reference", "in_lane_fraction_source": "legacy_constant"}
+    LEGACY = {"free_flow_speed_source": "governor_reference", "in_lane_fraction_source": "legacy_constant", "in_time_prediction": "commit_speed"}
+    GUARD_2026_11_26 = {"in_time_prediction": "commit_speed"}      # the in-time guard these records were measured on (T-LC-IN-TIME-BRAKING-LEAD has its own class)
 
     @pytest.fixture(scope="class")
     def cfg(self):
@@ -715,7 +716,7 @@ class TestFreeFlowSpeedBehindALead:
 
     @pytest.fixture(scope="class")
     def launch(self):
-        return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS)
+        return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS, behavior_overrides=self.GUARD_2026_11_26)
 
     @pytest.fixture(scope="class")
     def legacy(self):
@@ -783,12 +784,7 @@ class TestFreeFlowSpeedBehindALead:
         assert (launch.col("owner").astype(str)[i0:i1] == "acc").all()                                            # the ACC holds the origin-lane lead until then
         assert v[i0:i1].min() < 0.7 * c["v_commit"] and v[i0:i0 + 20].max() > c["v_commit"]                       # still gaining at the commit; 4.6 m/s later
 
-    @pytest.mark.xfail(strict=True, reason="T-LC-IN-TIME-BRAKING-LEAD: the in-time guard predicts the in-lane time at the commit speed; behind a "
-                                           "lead that brakes after the commit (stop-and-go, commit at 12.5 s / 7.1 m/s) the ACC holds the car "
-                                           "behind it until the centre crosses the line and the change is in lane after 6.45 s — scored `failed`")
-    def test_a_change_committed_behind_a_lead_that_then_brakes_is_in_lane_in_time(self, launch, tmp_path):
-        s, sc = H.score(launch, tmp_path / "launch_fixed.h5")
-        assert (s["n_changes"], s["n_success"], s["n_failed"], s["n_aborted"]) == (1, 1, 0, 0) and sc["score"] == pytest.approx(100.0)
+    # the braking-lead reproducer of 11-26 (strict xfail until 2026-12-02) lives on in TestLeadAwareInTimeGuard, passing on the new guard
 
     def test_the_lint_names_the_sizing_input_on_the_legacy_run_and_passes_the_fixed_one(self, launch, legacy, tmp_path):
         """`tracking_overhead` judges the car against a_rem, which assumes the path is driven at its design speed (length ÷ duration). The legacy
@@ -1091,3 +1087,135 @@ class TestCorridorAbortAcceleratingFollower:
         assert float(c4.col("speed").astype(float).max()) > float(cfg["trajectory"]["target_speed"])   # the condition is exercised
         assert not c4.col("lmpc_fallback").any() and set(c4.col("regime").astype(int)) == {H.LMPC}
         assert np.abs(c4.col("e_ref").astype(float)[between]).max() < 0.05                         # 0.02 m; 3.6 m on the old limit
+
+
+class TestLeadAwareInTimeGuard:
+    """T-LC-IN-TIME-BRAKING-LEAD (2026-12-02): `behavior.lane_change.in_time_prediction: idm_following` — the in-time guard predicts the in-lane time of the car
+    DRIVEN by the production IDM behind the lead it is leaving (that lead extrapolated at its filtered deceleration, held if accelerating) against
+    max_duration_s − in_time_margin_s, instead of holding the commit speed. Behind a stop-and-go lead the commit-speed rule admitted exactly the commits
+    that landed on the lead's braking phase (55-cell harness grid 12-01: the production lead's four admitted commits all late, 6.15–13.85 s) and refused
+    the three that succeed — the commit speed is the lead's speed lagged, so it first clears the floor as the lead brakes. The default stays
+    `commit_speed` until the Unity A/B in both cadence regimes promotes the rule; the fixtures here run the arm explicitly."""
+
+    NEW = {"in_time_prediction": "idm_following"}
+    OLD = {"in_time_prediction": "commit_speed"}
+
+    @pytest.fixture(scope="class")
+    def guarded(self):
+        return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS, behavior_overrides=self.NEW)
+
+    @pytest.fixture(scope="class")
+    def legacy_guard(self):
+        return H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS, behavior_overrides=self.OLD)
+
+    @pytest.fixture(scope="class")
+    def fast_lead(self):
+        """A 10 m/s stop-and-go lead with the planner released at 14 s — the release the legacy guard turns into a braking-phase commit."""
+        return {arm: H.run_corridor_launch_behind_stop_go_lead(top_speed=10.0, cruise_mps=CRUISE_MPS, planner_start_s=14.0, duration_s=45.0,
+                                                                behavior_overrides={"in_time_prediction": arm}) for arm in ("idm_following", "commit_speed")}
+
+    @staticmethod
+    def _first(tr):
+        t = tr.col("t").astype(float); v = tr.col("speed").astype(float); st = tr.col("state").astype(str); pred = tr.col("in_lane_predicted").astype(float)
+        i0 = int(np.flatnonzero(st == "changing")[0]); L = float(tr.col("length").astype(float)[i0])
+        s_rel = np.concatenate(([0.0], np.cumsum(0.5 * (v[i0 + 1:] + v[i0:-1]) * np.diff(t[i0:])))); hit = np.flatnonzero(s_rel >= 0.649 * L)
+        return dict(i0=i0, t=float(t[i0]), v=float(v[i0]), lead_v=float(tr.actors[0].profile.speed_at(t[i0])), predicted=float(pred[i0]),
+                    in_lane_s=float(t[i0 + hit[0]] - t[i0]) if hit.size else float("inf"), L=L)
+
+    # ── the reproducer of 11-26, passing ───────────────────────────────────────────────────────────────────────────────────────────────
+    def test_a_change_committed_behind_a_lead_that_then_brakes_is_in_lane_in_time(self, guarded, tmp_path):
+        """The 11-26 strict xfail. The guard admits the commit EARLIER — at 11.2 s / 6.5 m/s, while the lead still runs near its 8 m/s peak — because the
+        prediction follows the lead rather than the ego's own slower speed, and the change is in lane after 5.8 s against a 5.45 s prediction."""
+        c = self._first(guarded)
+        assert len(guarded.commits()) == 1 and c["t"] == pytest.approx(11.2, abs=0.3) and c["v"] == pytest.approx(6.49, abs=0.3)
+        assert c["lead_v"] > 7.5 and 5.0 <= c["predicted"] <= 5.5 and c["in_lane_s"] <= 6.0
+        s, sc = H.score(guarded, tmp_path / "launch_guarded.h5")
+        assert (s["n_changes"], s["n_success"], s["n_failed"], s["n_aborted"]) == (1, 1, 0, 0) and sc["score"] == pytest.approx(100.0)
+
+    def test_the_commit_speed_rule_commits_on_the_braking_phase_and_fails(self, legacy_guard, tmp_path):
+        """The record the fix is measured against: the legacy guard refuses 10.2–11.45 s (the ego under 6.7 m/s) and admits 12.5 s / 7.1 m/s as the lead
+        brakes; the recorded prediction there is the commit-speed number (5.65 s), the car is in lane after 6.55 s — scored `failed`."""
+        c = self._first(legacy_guard); reason = legacy_guard.col("reason").astype(str); t = legacy_guard.col("t").astype(float)
+        assert c["t"] == pytest.approx(12.5, abs=0.2) and c["v"] == pytest.approx(7.09, abs=0.2) and c["lead_v"] < 7.0
+        assert c["predicted"] == pytest.approx(5.65, abs=0.1) and c["in_lane_s"] > 6.0
+        inf = np.flatnonzero(reason == "infeasible_budget"); assert inf.size > 0 and t[inf].min() > 10.0 and t[inf].max() < c["t"]
+        s, _ = H.score(legacy_guard, tmp_path / "launch_legacy_guard.h5")
+        assert (s["n_changes"], s["n_success"], s["n_failed"]) == (1, 0, 1)
+
+    def test_the_guard_waits_out_a_braking_lead_and_commits_on_its_next_peak(self, fast_lead, tmp_path):
+        """Released at 14 s behind the 10 m/s lead, the legacy guard commits at 15.0 s with the lead at 5 m/s and braking (predicted 4.74 s at the commit
+        speed; in lane after 8.6 s, failed). The new guard refuses that whole phase — every refused frame's recorded prediction is above the bar — and
+        commits on the next peak (30.5 s, lead ≈ 9.9 m/s), in lane after 4.8 s against a 4.6 s prediction."""
+        old, new = fast_lead["commit_speed"], fast_lead["idm_following"]
+        co = self._first(old); assert co["t"] == pytest.approx(15.0, abs=0.2) and co["lead_v"] < 5.5 and co["in_lane_s"] > 8.0
+        cn = self._first(new); assert cn["t"] == pytest.approx(30.5, abs=0.6) and cn["lead_v"] > 9.5 and cn["in_lane_s"] <= 5.5 and cn["predicted"] <= 5.5
+        reason = new.col("reason").astype(str); pred = new.col("in_lane_predicted").astype(float); t = new.col("t").astype(float)
+        refused = np.flatnonzero(reason == "infeasible_budget")
+        assert refused.size >= 40 and t[refused].min() >= 14.0 and t[refused].max() <= 18.0 and np.nanmin(pred[refused]) > 5.5
+        so, _ = H.score(old, tmp_path / "fast_old.h5"); sn, scn = H.score(new, tmp_path / "fast_new.h5")
+        assert (so["n_success"], so["n_failed"]) == (0, 1) and (sn["n_success"], sn["n_failed"]) == (1, 0) and scn["score"] == pytest.approx(100.0)
+
+    # ── the prediction on the 55-cell grid (tests/fixtures/lane_change_in_time_grid.json) ────────────────────────────────────────────────
+    def test_the_prediction_classifies_the_grid_cells(self):
+        """Planner-sized commits behind three stop-and-go leads with the guard disabled, the truth being the time the car needed to cover the in-lane
+        distance. With the production margin the rule admits no cell that was late, and the cells it refuses although they made it sit on the bar."""
+        import json
+        from behavior.lane_change import LaneChangeConfig, Neighbour, predict_in_lane_time_s
+        fx = json.loads((Path(__file__).parent / "fixtures" / "lane_change_in_time_grid.json").read_text())
+        cfg = LaneChangeConfig.from_config(H._harness_cfg(behavior_overrides={"enabled": True, **self.NEW}))
+        bar = cfg.max_duration_s - cfg.in_time_margin_s
+        admitted_fail, refused_ok, bias = [], [], []
+        for c in fx["cells"]:
+            p = predict_in_lane_time_s(cfg, fx["lane_width_m"], c["L"], c["v_c"], fx["free_flow_mps"], Neighbour(c["gap"], c["lead_v"]), c["lead_a"])
+            ok = c["t_in"] <= cfg.max_duration_s
+            if p <= bar and not ok: admitted_fail.append(c)
+            if p > bar and ok: refused_ok.append(c)
+            if p <= bar: bias.append(c["t_in"] - p)
+        assert len(fx["cells"]) == 55 and sum(c["t_in"] <= cfg.max_duration_s for c in fx["cells"]) == 18
+        assert admitted_fail == [] and len(refused_ok) <= 3 and all(c["t_in"] >= 5.85 for c in refused_ok)
+        assert min(bias) >= -0.05 and max(bias) <= cfg.in_time_margin_s + 0.15      # the margin's ruler: truth − prediction, +0.30 median / +0.60 max on the grid
+
+    def test_the_lead_acceleration_estimator_follows_a_stop_and_go_lead_through_uneven_frames(self):
+        from behavior.lane_change import LaneTraffic, LeadAccelerationEstimator
+        est = LeadAccelerationEstimator(tau_s=0.5); t = 0.0; errs = []; dts = (0.034, 0.070)
+        for k in range(int(20.0 / 0.052)):
+            t += dts[k % 2]
+            tr = LaneTraffic(); tr.add(1, 20.0, 8.0 * 0.5 * (1.0 - math.cos(2.0 * math.pi * t / 20.0)), ahead=True)
+            est.update(t, tr)
+            if t > 2.0:
+                errs.append(est.accel(1) - 8.0 * math.pi / 20.0 * math.sin(2.0 * math.pi * t / 20.0))
+        assert max(abs(e) for e in errs) < 0.25 and abs(float(np.mean(errs))) < 0.05            # a 0.5 s lag on a 20 s sinusoid, no bias
+        assert est.accel(0) == 0.0                                                                 # a lane without a leader
+        tr = LaneTraffic(); tr.add(1, 60.0, 3.0, ahead=True); est.update(t + 0.05, tr)            # a different car (the gap jumps 40 m): the estimate restarts
+        assert est.accel(1) == 0.0
+
+    def test_commit_speed_is_the_legacy_rule(self, legacy_guard):
+        """The kill-switch arm is the 11-26 guard bit for bit: the recorded prediction on every evaluated frame equals fraction × length ÷ speed, and a run
+        with no override (the default) makes the same decisions on the same frames."""
+        from behavior.lane_change import LaneChangeConfig, in_lane_path_fraction
+        cfg = LaneChangeConfig.from_config(H._harness_cfg(behavior_overrides={"enabled": True, **self.OLD}))
+        reason = legacy_guard.col("reason").astype(str); pred = legacy_guard.col("in_lane_predicted").astype(float); v = legacy_guard.col("speed").astype(float)
+        dur = legacy_guard.col("duration").astype(float); free = legacy_guard.col("free_flow").astype(float)
+        k = np.flatnonzero(np.isin(reason, ("confirming", "committed", "infeasible_budget")) & np.isfinite(dur))
+        assert k.size > 10
+        expect = in_lane_path_fraction(cfg, 3.6) * dur[k] * np.maximum(v[k], free[k]) / np.maximum(v[k], 0.5)
+        np.testing.assert_allclose(pred[k], expect, rtol=1e-6, atol=1e-6)
+        default = H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS)
+        assert default.col("reason").astype(str).tolist() == reason.tolist()
+
+    def test_the_recorded_prediction_replays_from_the_leader_table(self, guarded, legacy_guard, tmp_path):
+        """`decision_contract` replays the guard's rule from the recording's own per-lane leader table through the planner's function: the recorded
+        prediction and its replay agree, the commit sits inside the bar, and the legacy arm's contract is untouched."""
+        from tools.lane_change_analysis import decision_contract
+        guarded.write_h5(tmp_path / "guarded.h5"); legacy_guard.write_h5(tmp_path / "legacy.h5")
+        with h5py.File(tmp_path / "guarded.h5", "r") as f:
+            dc = decision_contract(f)
+        ev = [e for e in dc["events"] if e["kind"] == "commit"][0]
+        assert dc["in_time_prediction"] == "idm_following" and dc["in_time_margin_s"] == pytest.approx(0.5)
+        assert ev["in_lane_predicted_s"] == pytest.approx(5.45, abs=0.1) and abs(ev["in_lane_predicted_replay_s"] - ev["in_lane_predicted_s"]) <= 0.10
+        assert dc["violations"] == []
+        with h5py.File(tmp_path / "legacy.h5", "r") as f:
+            dl = decision_contract(f)
+        el = [e for e in dl["events"] if e["kind"] == "commit"][0]
+        assert dl["in_time_prediction"] == "commit_speed" and el["in_lane_time_s"] == pytest.approx(el["in_lane_predicted_s"], abs=0.05) and dl["violations"] == []
+

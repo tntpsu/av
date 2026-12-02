@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-01 23:03 — two harness measurements, nothing in the car changed: the curve-speed cap behind a lead (following car enters the R40 cap 7–9 % fast, IDM's free term owns the deceleration; strict-xfail reproducer) and the braking-lead guard's reachability grid (today's rule admits the four failing cells of the production lead and refuses the three that succeed); both fixes are the user's decision. Previous: 2026-12-01 20:08 — H8's standing nightly WARN fixed at the measurement: the ACC convergence-time term scores the time past the kinematic minimum for the run's own start (`ACC_SCORE_CONV_TIME_ORIGIN`, kill `first_engagement`); production replay over 252 pool + 16 gate recordings, 15 moved, none lower; read as covered by the user's "Go", for the user to confirm.
+**Last updated:** 2026-12-02 00:31 — the braking-lead lane-change guard IMPLEMENTED behind `in_time_prediction: idm_following` (default `commit_speed`, NOT promoted): IDM-following prediction with the lead's filtered braking, recorded + replayed, diagnostics, 8 tests; harness 0 failed changes of 19 vs 9 of 21; Unity A/B preregistered for after 05:30 (round 1 likely misses by the margin — to be re-identified). Previous: 2026-12-01 23:03 — two harness measurements, nothing in the car changed: the curve-speed cap behind a lead (following car enters the R40 cap 7–9 % fast, IDM's free term owns the deceleration; strict-xfail reproducer) and the braking-lead guard's reachability grid (today's rule admits the four failing cells of the production lead and refuses the three that succeed); both fixes are the user's decision.
 
 ---
 
@@ -136,6 +136,48 @@ confirmation runs kept in the session scratchpad — NOT a gate, one run per cel
   car straddling the line for 10 s behind a lead braking to a stop is a safety question, not a ruler one. Claude's recommendation: (a) + (d)
   together, built on the harness grid first; (c) alone is not a fix. Not tested: Unity; a lead in the TARGET lane braking; perception's stale
   flag (Unity is 0.5–1.1 s later than the harness).
+- **T-LC-IN-TIME-BRAKING-LEAD — IMPLEMENTED behind a switch 2026-12-02 00:31, NOT PROMOTED (default `commit_speed`; the Unity A/B is preregistered below and
+  runs after the nightly window).** `behavior.lane_change.in_time_prediction: idm_following` — the guard predicts the in-lane time of the car DRIVEN by
+  the production IDM behind the physical lane's lead, that lead extrapolated at its filtered deceleration (held if accelerating;
+  `LeadAccelerationEstimator`, τ 0.5 s) until the in-lane distance is covered (`predict_in_lane_time_s`, one pure function for the planner and the
+  replay), against `max_duration_s − in_time_margin_s` (0.5 s, IDENTIFIED on the 55-cell grid: truth − prediction median +0.30 / p90 +0.50 / max
+  +0.60). The prediction is recorded (`control/lane_change_in_lane_predicted_s`, six locations) and replayed by `decision_contract` from the
+  recording's leader table (identity ≤ 0.10 s; lint `lane_change_decision_contract` WARNs on a commit above the bar or a replay mismatch).
+  Diagnostics: issue `lane_change_in_time_prediction_missed`, triage `lane_change_prediction_bias`, health flag `lane_change_prediction_missed`,
+  §29 lines — all on `tools.lane_change_analysis.in_time_prediction_misses`. The A/B arm: `config/exp_ab_lane_change_in_time_idm_following.yaml`.
+  *Design evidence* (the prediction on the 55 saved cells, `tests/fixtures/lane_change_in_time_grid.json`): with the lead's braking extrapolated and
+  the car glued to the IDM through the in-lane distance — admitted & ok 15 / admitted & FAIL 0 / refused & would-succeed 3 (truths 5.85–6.0 s, on
+  the bar) / refused & fail 37. Without the lead's acceleration the prediction misses the hard-braking cells by 3–5 s (the acceleration IS needed);
+  released at the line crossing instead of glued, 1–4 admitted failures; 0.5 s is the smallest margin with none.
+  *Acceptance* (the planner's real guard, 3 leads × 7 releases, both arms): `idm_following` 0 failed changes of 19 commits (bias on its commits
+  +0.05 median / +0.35 max), `commit_speed` 9 failed of 21. On the production lead the new guard commits EARLIER — 11.2 s / 6.5 m/s, the lead still
+  near its 8 m/s peak, predicted 5.45, in lane 5.80, success — where the legacy guard refuses 10.2–11.45 s (ego under 6.7 m/s) and commits at 12.5 s
+  on the braking phase (in lane 6.55, failed). Where the legacy guard commits on a braking phase (10 m/s lead, release 14 s: 15.0 s, in lane 8.6 s,
+  failed) the new guard refuses 14.25–17.3 s and commits on the next peak (30.5 s, in lane 4.8 s). Released late in a cycle it can wait a whole
+  cycle (the admissible window is shorter than `confirm_s` 1.0 s) — a cost, not a defect.
+  *Tests:* `TestLeadAwareInTimeGuard` (7: the 11-26 reproducer now passing, the legacy record, the waiting case, the grid, the estimator on uneven
+  frames, the kill-switch identity, the replay), the recorder round trip; the 11-26 sizing tests pin the `commit_speed` arm explicitly. Suites:
+  lane-change behaviour 109; PhilViz lint, lane-change consumers, scenario gate, pose clock, MCAP, comfort gate, scoring regression 351.
+  *Not tested:* Unity (no run yet); a lead in the TARGET lane braking; a lead that brakes harder than its extrapolation after the commit (the
+  in-flight abort — Phase 2 — is NOT built; its scorer taxonomy is the user's); perception's stale flag; `min_speed_ratio` 0.5 unchanged (on the
+  production lead the other succeeding window, phase 0.45–0.5, sits under it). **Unity's car is 0.5–1.1 s later than the harness on this very
+  scenario (11-26: harness 6.45 s, Unity 6.97 / 7.58 s), so the harness-identified margin may be too small for Unity — that is what round 1 of the
+  A/B measures; the margin is an identified constant and is re-identified there, never tuned to a verdict.**
+  *PREREGISTERED Unity A/B, round 1* (after 05:30 — the nightly owns Unity 02:00–05:30): scenario P2 = C2 without its lane-0 actor (scratch YAML
+  `/private/tmp/claude-501/-Users-philtullai-av/819aea2c-fd89-4c94-955f-0ef7cfa2a6a3/scratchpad/p2/i79_nb_km53_p2_stop_go_free_lane.yml`, 90 s, `# config: config/acc_corridor.yaml`; NOT a repo scenario, by the gate's design). Arms: A = the
+  base (`commit_speed`); B = `/private/tmp/claude-501/-Users-philtullai-av/819aea2c-fd89-4c94-955f-0ef7cfa2a6a3/scratchpad/p2/exp_ab_lane_change_in_time_idm_following_corridor.yaml` (acc_corridor + the switch; `exp_ab_*` → EXPERIMENT).
+  Both cadence regimes, 2 runs per arm per regime (8), each the first and only attempt, scratch-only recordings, `/private/tmp/claude-501/-Users-philtullai-av/819aea2c-fd89-4c94-955f-0ef7cfa2a6a3/scratchpad/tools/one_run.sh`. Criteria
+  for B, every run: every lane change scored `success`, or no change (the planner waits) — no `failed`, no unjustified abort; 0 collisions; 0 e-stops;
+  lint 0 FAIL and `lane_change_decision_contract` 0 violations (every commit inside the bar, replay identity ≤ 0.10 s); LaneCompliance ≥ 95. The
+  margin's re-identification: max over B's commits of (scorer completion − recorded prediction), both regimes; if it exceeds 0.5 the round is a
+  MISS on the preregistered bar and round 2 re-preregisters with the margin fixed to that max rounded up to 0.1 BEFORE its runs (the grid test's
+  bound moves with it). A, for the record: ≥ 1 `failed` change expected (11-26: 6.97 / 7.58 s) — if A passes too the scenario no longer
+  reproduces and the round is inconclusive. Regression on B: C1 and C4, 1 run per regime (4): 2 successes (+ C4's justified abort), LaneCompliance
+  100, lint 0 FAIL · 0 WARN, every commit's recorded prediction ≤ bar. Promotion = flip the default, kill-switch overlay
+  `config/exp_ab_lane_change_in_time_commit_speed.yaml`, the CLAUDE.md bullet, `/update-odd` (a braking lead is waited out), `/log-fix`,
+  `/log-experiment`. Prediction, written before the runs: B's P2 commits at 11–12 s in both regimes with the lead above 7.5 m/s and is in lane in
+  6.3–6.9 s (harness 5.80 + Unity's lag) — i.e. round 1 likely MISSES by the margin, and the re-identified margin lands at 0.9–1.4 s; with such a
+  margin the P2 lead is not passed at all (prediction 5.45 > bar), which is the user's (iii) "wait behind a slow lead" by another route.
 - **Low-speed pass — my recommendation, not confirmed by the user.** Asked "what do you recommend", I answered: let the car wait behind a
   lead slower than ≈ 6.7 m/s (15 mph on a 27 mph cruise is a jam; the next lane is rarely faster), do not build a low-speed pass now — its
   home is O4 (exits / merges), with the braking-lead guard. I proceeded on that. Correct it if a low-speed pass is wanted inside O2.
