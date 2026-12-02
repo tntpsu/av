@@ -34,10 +34,8 @@ ls -lt data/recordings/*.h5 | head -3          # clock 3b: automation INPUT
 ```
 
 **Clock 3b is not sufficient on its own — freshness is PER-TRACK.** A globally
-fresh pool can still be frozen for the consumer you care about. On 2026-09-07
-the newest recording was that same morning and 28 had landed in 8 nights, yet
-all six *lateral* base tracks were still frozen at 2026-08-15: every one of
-those 28 was an ACC scenario. Group by `track_id` and check the tracks the consumer in question
+fresh pool can still be frozen for the consumer you care about. On 2026-09-07 a fresh pool hid six lateral tracks frozen for three weeks:
+every new recording was an ACC scenario. Group by `track_id` and check the tracks the consumer in question
 actually reads — use the `latest_per_track()` function from
 `tools/nightly/sweep/PROMPT.md` verbatim. Report freshness per consumer
 ("ACC live since Aug-31, lateral frozen at Aug-15"), never as one global verdict.
@@ -102,11 +100,10 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
 
 - **Mode:** LMPC default; **Stanley on tight curves** (map κ ≥ 0.015, all speeds ≤ 20 m/s,
   `control.regime.stanley_tight_curve_routing`); Pure Pursuit is the solver-failure fallback only; low-speed
-  Stanley < 2 m/s. PID pipeline bypassed in PP mode (S1-M35).
+  Stanley < 2 m/s.
 - **Stanley law:** `control.lateral.stanley_*` — source-aware sign, `gt_path_tangent` heading, `map_horizon` FF
-  with 0.35 s lag-preview, `radians_speed_map` command interface fed by Unity's per-frame `maxSteerAtSpeedDeg`
-  (the 0.78 gain belongs to the legacy `radians` mode only).
-- **Curvature sign:** every curvature is signed **+left** since 2026-10-17 (Unity `GetPathCurvature`,
+  with 0.35 s lag-preview, `radians_speed_map` command interface fed by Unity's per-frame `maxSteerAtSpeedDeg`.
+- **Curvature sign:** every curvature is signed **+left** (Unity `GetPathCurvature`,
   `reference_point['curvature']` via `trajectory.reference_curvature_sign_source: gt_map`,
   `curvature_horizon_signed`).
 - **Regime crossfade partner:** `control.regime.transition_blend_partner: stanley_law` (kill `pp_pipeline`,
@@ -194,7 +191,10 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
   EVERY writer sends the target lane: `target_lane_command_writers: all` (kill `camera_only`,
   `config/exp_ab_target_lane_command_camera_only.yaml`); lint `target_lane_command_latency`.
 - **Lane change in traffic:** `traffic_source: gt_lane_table` (kill `radar_candidate`, which cannot see a
-  follower); `keep_right_bias_mps2: 0.5`. The abort is a reachability decision: `abort_decision: reachable_set`,
+  follower); `keep_right_bias_mps2: 0.5`. The in-time guard predicts the car DRIVEN by the IDM behind the lead it is leaving, its filtered
+  braking extrapolated (`in_time_prediction: idm_following`, kill `commit_speed`, `config/exp_ab_lane_change_in_time_commit_speed.yaml`;
+  `in_time_margin_s` 0.5 IDENTIFIED, ruler = scorer completion − recorded prediction); leads under ≈ 7.3 m/s or cycling 0–8 are
+  followed. The abort is a reachability decision: `abort_decision: reachable_set`,
   `abort_path_sizing: two_phase`, `abort_lateral_accel_budget_mps2: 1.5` (pinned to
   `LANE_CHANGE_LATERAL_ACCEL_P95_MAX`), `abort_tracking_margin_m: 0.20` (identified at
   0.12 g; kill `config/exp_ab_lane_change_abort_margin_0_15_acc_highway.yaml`); kills
@@ -274,7 +274,7 @@ not compare across its rebuild (dates in "Comparison boundaries").
 5. **Config changes only** — prefer YAML tuning over code changes when possible
 6. **Run comfort gate tests** when touching the analysis pipeline — see Testing Protocol below
 7. **Log fixes after commits** — run `/log-fix` after any commit that fixes an issue (feeds `/process-health` Pareto)
-8. **Scenario overlays are the ACC block plus the scenario's speed keys — nothing else.** A base-behaviour workaround never goes in an overlay: the March-2026 `acc_*.yaml` stacks (149/79/53 non-ACC keys) hid a base launch defect for seven months and made every scenario measure a different controller from the sweep (T-ACC-OVERLAY-STACK; archives in `config/legacy/`). If a scenario needs a base change, change the base behind a kill-switch and A/B it.
+8. **Scenario overlays are the ACC block plus the scenario's speed keys — nothing else.** A base-behaviour workaround never goes in an overlay: the March-2026 `acc_*.yaml` stacks hid a base launch defect for seven months (T-ACC-OVERLAY-STACK; archives in `config/legacy/`). If a scenario needs a base change, change the base behind a kill-switch and A/B it.
 9. **Physics-first design** — before adding any config parameter, ask: "What physical quantity does this approximate? Can we compute it directly?" Prefer `sqrt(8R×e_target)` over speed lookup tables.
 
 ---
@@ -339,7 +339,7 @@ Per frame: Unity → bridge → perception → EMA gating → trajectory → lat
 
 ---
 
-## Comfort Gates (S1-M39)
+## Comfort Gates
 
 | Metric | Target |
 |---|---|
@@ -447,7 +447,7 @@ pytest tests/test_comfort_gate_replay.py -v
 
 ---
 
-## Testing Protocol — Scoring Regression (T-033)
+## Testing Protocol — Scoring Regression
 
 `tests/test_scoring_regression.py` — 30 tests (5 per track), no Unity required.
 Catches silent scoring drift from changes to the scoring pipeline or config.
@@ -496,7 +496,7 @@ python tools/ci/check_config_regression.py --critical-only  # scoring-critical p
 
 ---
 
-## Testing Protocol — ACC Closed-Loop (2026-09-22)
+## Testing Protocol — ACC Closed-Loop
 
 `tests/test_acc_closedloop.py` — no Unity, seconds. Closes the longitudinal loop (radar → ACC → owner-resolver →
 LongitudinalController → safety clip → point-mass plant) with the **production controllers built from the real
@@ -532,7 +532,7 @@ recorded `radar_fwd_distance_m` is the sensor's FILTERED gap after that offset, 
 `vehicle/lead_collision_detected` (the `distance < 0` line is structurally 0); e-stop events exclude
 EMERGENCY_BRAKE reflex frames.
 
-## Testing Protocol — Lateral Sign Contract (2026-10-11)
+## Testing Protocol — Lateral Sign Contract
 
 `tests/test_lateral_sign_contract.py` — no Unity, seconds. One kinematic plant in **Unity's measured frame**
 (negative command = left, orchestrator +κ = left, ground-truth fields as the orchestrator fills them) driven

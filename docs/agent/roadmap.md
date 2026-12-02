@@ -303,3 +303,10 @@ the corridor. O5 before O4 — exits and the 3–4-lane stretches near Pittsburg
   near miss with the display awake, in which case the safety margin is re-measured from those drives and the round repeated. With a larger
   margin the car would not pass a 0–8 m/s stop-and-go lead at all — which is your "wait behind a slow lead" by another route. The old rule
   stays the default until the A/B passes.
+- 2026-12-02 01:07 — O2: the lane-change timing guard's Unity A/B, round 1, met every criterion I wrote down beforehand — promoted: the new rule is the default.
+  With the new rule the car never changed lanes behind the stop-and-go lead in four drives on both display modes — it followed, cleanly — because
+  on the real car the moment a change would fit lasts under a second each cycle, less than the planner's one-second confirmation. With today's
+  rule the car committed as the lead began braking in all four drives and straddled the lanes for 6.6–7.1 s (scored failed). Passing and
+  aborting on the corridor (C1, C4) and on the three-lane highway were unchanged and clean. I had predicted the new rule would commit and
+  narrowly miss; it did not commit at all — the safer error. What this does not settle: whether you WANT the car to pass a lead that cycles
+  0–8 m/s (it now waits), and the margin behind a braking lead has no real-car sample because no such commit happened.

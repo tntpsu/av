@@ -960,13 +960,15 @@ class TestInLaneTimeGuard:
     admits changes the scorer fails. Unity 14:44: committed at 6.57 m/s on 62.5 m, in lane after 6.14 s (the guard's reading: 5.52 s).
     Fixed behind `behavior.lane_change.in_lane_fraction_source`: the fraction is derived from the lane and the body width (`lane_geometry`,
     `av_stack.lane_change_reference.in_lane_fraction`); the `legacy` fixture runs the kill-switch position (`legacy_constant`) so the diagnosis
-    stays on record. The guard still reads a CONSTANT speed — see T-LC-IN-TIME-BRAKING-LEAD in `TestFreeFlowSpeedBehindALead`."""
+    stays on record. These records were measured on the COMMIT-SPEED in-time guard of 2026-11-26 (pinned below); the lead-aware guard that
+    replaced it as the default on 2026-12-02 (T-LC-IN-TIME-BRAKING-LEAD) has its own class, `TestLeadAwareInTimeGuard`."""
 
-    LEGACY = {"in_lane_fraction_source": "legacy_constant"}
+    GUARD_2026_11_26 = {"in_time_prediction": "commit_speed"}
+    LEGACY = {"in_lane_fraction_source": "legacy_constant", **GUARD_2026_11_26}
 
     @pytest.fixture(scope="class")
     def slow(self):
-        return H.run_corridor_pass_behind_constant_lead(lead_speed=6.3, cruise_mps=CRUISE_MPS)
+        return H.run_corridor_pass_behind_constant_lead(lead_speed=6.3, cruise_mps=CRUISE_MPS, behavior_overrides=self.GUARD_2026_11_26)
 
     @pytest.fixture(scope="class")
     def legacy(self):
@@ -998,9 +1000,9 @@ class TestInLaneTimeGuard:
         s, sc = H.score(slow, tmp_path / "slow_lead.h5")
         assert s["n_changes"] == 0 and sc["score"] == pytest.approx(100.0)                   # following a slow lead costs nothing on LaneCompliance
 
-    @pytest.mark.parametrize("lead_speed, completion_s", [(6.7, 5.8), (7.2, 5.4)])           # 6.7: the slowest constant lead the guard admits
+    @pytest.mark.parametrize("lead_speed, completion_s", [(6.7, 5.8), (7.2, 5.4)])           # 6.7: the slowest constant lead the COMMIT-SPEED guard admits
     def test_a_change_the_planner_commits_to_is_in_lane_in_time_on_the_scorers_ruler(self, lead_speed, completion_s, tmp_path):
-        tr = H.run_corridor_pass_behind_constant_lead(lead_speed=lead_speed, cruise_mps=CRUISE_MPS)
+        tr = H.run_corridor_pass_behind_constant_lead(lead_speed=lead_speed, cruise_mps=CRUISE_MPS, behavior_overrides=self.GUARD_2026_11_26)
         s, sc = H.score(tr, tmp_path / "lead.h5")
         assert (s["n_changes"], s["n_success"], s["n_failed"]) == (1, 1, 0) and sc["score"] == pytest.approx(100.0)
         assert s["lane_changes"][0]["completion_s"] == pytest.approx(completion_s, abs=0.1)
@@ -1094,8 +1096,8 @@ class TestLeadAwareInTimeGuard:
     DRIVEN by the production IDM behind the lead it is leaving (that lead extrapolated at its filtered deceleration, held if accelerating) against
     max_duration_s − in_time_margin_s, instead of holding the commit speed. Behind a stop-and-go lead the commit-speed rule admitted exactly the commits
     that landed on the lead's braking phase (55-cell harness grid 12-01: the production lead's four admitted commits all late, 6.15–13.85 s) and refused
-    the three that succeed — the commit speed is the lead's speed lagged, so it first clears the floor as the lead brakes. The default stays
-    `commit_speed` until the Unity A/B in both cadence regimes promotes the rule; the fixtures here run the arm explicitly."""
+    the three that succeed — the commit speed is the lead's speed lagged, so it first clears the floor as the lead brakes. PROMOTED 2026-12-02 on the Unity A/B
+    (both regimes; tasks.md); the fixtures here name their arm explicitly so the record does not move with the default."""
 
     NEW = {"in_time_prediction": "idm_following"}
     OLD = {"in_time_prediction": "commit_speed"}
@@ -1189,9 +1191,9 @@ class TestLeadAwareInTimeGuard:
         tr = LaneTraffic(); tr.add(1, 60.0, 3.0, ahead=True); est.update(t + 0.05, tr)            # a different car (the gap jumps 40 m): the estimate restarts
         assert est.accel(1) == 0.0
 
-    def test_commit_speed_is_the_legacy_rule(self, legacy_guard):
-        """The kill-switch arm is the 11-26 guard bit for bit: the recorded prediction on every evaluated frame equals fraction × length ÷ speed, and a run
-        with no override (the default) makes the same decisions on the same frames."""
+    def test_commit_speed_is_the_legacy_rule(self, legacy_guard, guarded):
+        """The kill-switch arm is the 11-26 guard bit for bit: the recorded prediction on every evaluated frame equals fraction × length ÷ speed; the base
+        config (no override) is the promoted `idm_following` arm, and the two arms decide differently on this scenario."""
         from behavior.lane_change import LaneChangeConfig, in_lane_path_fraction
         cfg = LaneChangeConfig.from_config(H._harness_cfg(behavior_overrides={"enabled": True, **self.OLD}))
         reason = legacy_guard.col("reason").astype(str); pred = legacy_guard.col("in_lane_predicted").astype(float); v = legacy_guard.col("speed").astype(float)
@@ -1200,8 +1202,22 @@ class TestLeadAwareInTimeGuard:
         assert k.size > 10
         expect = in_lane_path_fraction(cfg, 3.6) * dur[k] * np.maximum(v[k], free[k]) / np.maximum(v[k], 0.5)
         np.testing.assert_allclose(pred[k], expect, rtol=1e-6, atol=1e-6)
-        default = H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS)
-        assert default.col("reason").astype(str).tolist() == reason.tolist()
+        default = H.run_corridor_launch_behind_stop_go_lead(cruise_mps=CRUISE_MPS)          # the base config: idm_following since the promotion of 2026-12-02
+        assert default.col("reason").astype(str).tolist() == guarded.col("reason").astype(str).tolist() != reason.tolist()
+
+    @pytest.mark.parametrize("lead_speed, passed, completion_s", [(6.7, False, None), (7.2, False, None), (7.4, True, 5.35), (8.0, True, 4.95)])
+    def test_the_slowest_constant_lead_passed_moves_from_6_7_to_7_3_mps(self, lead_speed, passed, completion_s, tmp_path):
+        """The margin's whole cost on a CONSTANT lead, where the prediction is exact (completion within 0.05 s of it): the commit-speed guard passed any lead
+        from 6.69 m/s (40.1 m in 6.0 s); the lead-aware default admits from ≈ 7.3 m/s (40.1 m in 5.5 s). 6.7 and 7.2 m/s leads are followed — an ODD change,
+        recorded for the user (2026-12-02)."""
+        tr = H.run_corridor_pass_behind_constant_lead(lead_speed=lead_speed, cruise_mps=CRUISE_MPS)      # the base config: idm_following
+        s, sc = H.score(tr, tmp_path / "constant_lead.h5"); pred = tr.col("in_lane_predicted").astype(float); reason = tr.col("reason").astype(str)
+        if not passed:
+            assert s["n_changes"] == 0 and np.nanmin(pred[reason == "infeasible_budget"]) > 5.5 and sc["score"] == pytest.approx(100.0)
+        else:
+            c = self._first(tr)
+            assert (s["n_changes"], s["n_success"], s["n_failed"]) == (1, 1, 0) and sc["score"] == pytest.approx(100.0)
+            assert s["lane_changes"][0]["completion_s"] == pytest.approx(completion_s, abs=0.1) and abs(c["in_lane_s"] - c["predicted"]) <= 0.1
 
     def test_the_recorded_prediction_replays_from_the_leader_table(self, guarded, legacy_guard, tmp_path):
         """`decision_contract` replays the guard's rule from the recording's own per-lane leader table through the planner's function: the recorded

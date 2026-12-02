@@ -1612,7 +1612,7 @@ behavior:
                                     # a path sized for 12 m/s is entered only at ≥ 6.7 m/s, so a lead slower than that is followed, not passed. The guard assumes the
                                     # commit speed is held — a lead that brakes after the commit still carries the in-lane time past the limit
                                     # (T-LC-IN-TIME-BRAKING-LEAD: harness stop-and-go lead, commit at 7.1 m/s, in lane after 6.45 s) — `in_time_prediction` below.
-    in_time_prediction: commit_speed  # T-LC-IN-TIME-BRAKING-LEAD (2026-12-02): WHAT the in-time guard predicts. commit_speed = the in-lane distance at the commit
+    in_time_prediction: idm_following # T-LC-IN-TIME-BRAKING-LEAD (2026-12-02): WHAT the in-time guard predicts. commit_speed = the in-lane distance at the commit
                                     # speed held constant (the rule above). idm_following = the car DRIVEN by the production IDM behind the physical lane's lead,
                                     # that lead extrapolated at its filtered deceleration (held if accelerating), until the in-lane distance is covered
                                     # (behavior.lane_change.predict_in_lane_time_s), judged against max_duration_s − in_time_margin_s. Behind a stop-and-go lead
@@ -1620,8 +1620,14 @@ behavior:
                                     # the production lead's four admitted commits all late, 6.15–13.85 s) and refused the three that succeed — the commit speed
                                     # is the lead's speed lagged, so it first clears the floor as the lead brakes. Harness acceptance (planner guard on, 3 leads ×
                                     # 7 releases): idm_following 0 failed changes, commit_speed 5; where the legacy arm commits on the braking phase (10 m/s lead,
-                                    # release 14 s: in lane after 8.6 s) the new arm waits one cycle and is in lane after 4.8 s. NOT PROMOTED: the default stays
-                                    # commit_speed until the Unity A/B in both cadence regimes (A/B arm overlay config/exp_ab_lane_change_in_time_idm_following.yaml).
+                                    # release 14 s: in lane after 8.6 s) the new arm waits one cycle and is in lane after 4.8 s. PROMOTED 2026-12-02 01:07 on Unity A/B round 1 (both
+                                    # cadence regimes, preregistered): B = this rule — P2 (C2 minus its lane-0 actor) 4 runs, NO change: the 0–8 m/s stop-and-go lead is waited out,
+                                    # its admissible window 0.4–0.7 s per cycle < confirm_s 1.0 (predictions ≥ 5.30); A = commit_speed 4 of 4 commits failed (in lane 6.55–7.05 s);
+                                    # B on C1 / C4 both regimes: every commit admitted (predictions 4.10–4.85), replay identity exact, LaneCompliance 100, the prediction
+                                    # CONSERVATIVE by 0.10–0.20 s on Unity's closing-speed commits; L2 / L3 / L5 (highway_3lane, asleep, 1 run each) on B: scenario gate PASS × 3 — L2 2 successes, L3 2 successes + 1 justified abort, L5 2 successes; LaneCompliance 100, lint 0 FAIL · 0 WARN, predictions 3.85–5.20 s ≤ 5.5 with exact replays; Perception 71–77 report-only (multi-lane). Kill-switch (the 11-26 rule): config/exp_ab_lane_change_in_time_commit_speed.yaml.
+                                    # A snapshot without this key predates the switch and replays as commit_speed. NOT re-identified on Unity for a braking-lead COMMIT: none occurred.
+                                    # CONSEQUENCE (harness, exact on a constant lead): the slowest CONSTANT lead passed moves from 6.7 to ≈ 7.3 m/s (40.1 m in 5.5 s) — the
+                                    # margin's whole cost there; 6.7 and 7.2 m/s leads are followed. An ODD change for the user to weigh.
     in_time_margin_s: 0.5             # IDENTIFIED 2026-12-01 on the 55-cell harness grid: truth − prediction median +0.30 / p90 +0.50 / max +0.60 s (the harness car
                                     # lags the ideal IDM integration); with 0.5 the rule admits 15 of the 18 succeeding cells and none of the 37 failing ones. Unity's
                                     # car lags the harness by 0.5–1.1 s (11-26 probes) — RE-IDENTIFY on the Unity A/B (max over runs of actual − predicted, rounded up

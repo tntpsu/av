@@ -1,6 +1,18 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-02 00:31 — O2: braking-lead guard built behind a switch (default off), harness-validated, Unity A/B preregistered for after 05:30. Previous: 2026-12-01 23:03 — O2: two harness measurements (curve cap behind a lead reproduced; braking-lead guard reachability grid), nothing in the car changed; ledger re-based.
+**Last updated:** 2026-12-02 01:07 — O2: braking-lead guard A/B round 1 MET, PROMOTED; B waits out the stop-and-go lead, A fails 4 of 4; C1 / C4 / L regression clean. Previous: 2026-12-02 00:31 — O2: braking-lead guard built behind a switch (default off), harness-validated, Unity A/B preregistered for after 05:30.
+
+## 2026-12-02 01:07 — O2: braking-lead guard — Unity A/B round 1 MET on every preregistered criterion; PROMOTED
+
+- **B (new guard) on the free-lane stop-and-go scenario, 4 runs both regimes:** no lane change — the car follows; lint 0/0, LaneCompliance 100, 0 collisions.
+  Why: behind a 0–8 m/s lead the window in which a change fits lasts 0.4–0.7 s per cycle on Unity, under the planner's 1 s confirmation. My prediction
+  (B commits and misses) was wrong on the safe side.
+- **A (today's rule), 4 runs:** commits on the lead's braking phase at 6.8–7.1 m/s, in lane after 6.55–7.05 s — `failed` 4 of 4 (LaneCompliance 78.6–79.6).
+- **Regression on B:** C1 / C4 both regimes clean (every commit admitted, replay exact, LaneCompliance 100; the prediction conservative by 0.1–0.2 s on
+  Unity); L2 / L3 / L5 (highway_3lane, asleep, 1 run each) on B: scenario gate PASS × 3 — L2 2 successes, L3 2 successes + 1 justified abort, L5 2 successes; LaneCompliance 100, lint 0 FAIL · 0 WARN, predictions 3.85–5.20 s ≤ 5.5 with exact replays; Perception 71–77 report-only (multi-lane)
+- **Gap named:** no B commit behind a braking lead occurred on Unity, so the 0.5 s margin is Unity-validated only on closing-speed commits.
+- **Still the user's:** O2 MET?, ρ 0.50, the retro proposal, whether the free-lane stop-and-go (P2) becomes a repo scenario (C7) now that its behaviour is
+  defined, the in-flight abort's scorer taxonomy.
 
 ## 2026-12-02 00:31 — O2: the braking-lead lane-change guard is built behind a switch, default OFF; the Unity A/B waits for the nightly window
 

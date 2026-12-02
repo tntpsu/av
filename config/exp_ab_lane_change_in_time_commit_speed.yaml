@@ -1,0 +1,7 @@
+# Kill-switch overlay (2026-12-02, T-LC-IN-TIME-BRAKING-LEAD): the in-time guard of 2026-11-26 — the in-lane distance at the COMMIT speed held constant, against
+# max_duration_s with no margin. The base runs `idm_following` (the car driven by the IDM behind the lead it is leaving, that lead's filtered braking
+# extrapolated). On a stop-and-go lead beside a free lane this rule commits on the lead's braking phase and the change is scored failed (Unity A/B
+# round 1, 2026-12-02: 4 of 4, in lane after 6.55–7.05 s). An exp_* overlay marks the recording EXPERIMENT.
+behavior:
+  lane_change:
+    in_time_prediction: commit_speed
