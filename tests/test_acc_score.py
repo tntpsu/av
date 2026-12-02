@@ -437,3 +437,120 @@ class TestEquilibriumValidityGuard:
         assert int(np.flatnonzero(legacy)[0]) == 0
         assert int(np.flatnonzero(guarded)[0]) == 300
         assert guarded[:300].sum() == 0
+
+
+
+
+def _approach_input(*, accel, v_cruise, d0=150.0, v_lead=6.0, eq=20.0, tg=15.0, dt_pattern=(0.05,), tail_s=20.0):
+    """Ego at rest behind a constant-speed lead `d0` m ahead: accelerates at `accel` to `v_cruise`, holds it until the gap is inside
+    the convergence tolerance of the IDM equilibrium, then parks there. Carries the fields the kinematic minimum reads
+    (T-ACC-H8-FAR-DETECTION-CONV-TIME): unity_time, speed, the snapshot's IDM max accel and target speed, the posted limit."""
+    import itertools
+    dts = itertools.cycle(dt_pattern)
+    t, v, x_ego, x_lead = [0.0], [0.0], [0.0], [d0]
+    while x_lead[-1] - x_ego[-1] > eq + 3.0:
+        dt = next(dts)
+        v_next = min(v_cruise, v[-1] + accel * dt)
+        x_ego.append(x_ego[-1] + 0.5 * (v[-1] + v_next) * dt)
+        x_lead.append(x_lead[-1] + v_lead * dt)
+        v.append(v_next)
+        t.append(t[-1] + dt)
+    while t[-1] < tail_s + t[len(x_ego) - 1]:
+        t.append(t[-1] + next(dts))
+    n = len(t)
+    gap = np.full(n, eq)
+    gap[:len(x_ego)] = np.array(x_lead) - np.array(x_ego)
+    speed = np.full(n, v_lead)
+    speed[:len(v)] = v
+    inp = _make_input(n=n, gap_error=gap - tg)
+    inp["acc_target_gap"] = np.full(n, tg)
+    inp["acc_equilibrium_gap"] = np.full(n, eq)
+    inp["unity_time"] = np.array(t)
+    inp["speed"] = speed
+    inp["fps"] = (n - 1) / t[-1]
+    inp["idm_max_accel_mps2"] = 2.0
+    inp["target_speed_mps"] = 12.0
+    inp["speed_limit"] = np.full(n, 29.0)
+    return inp
+
+
+def _converged_label(score):
+    return [label for label, _ in score["deductions"]["tracking"] if "converged" in label]
+
+
+class TestConvergenceTimeKinematicMinimum:
+    """T-ACC-H8-FAR-DETECTION-CONV-TIME (2026-12-01). The convergence-time term timed the whole approach from the first ACC frame,
+    so a start no controller could converge from inside the 20 s free band lost points for its geometry (H8's lead is detected
+    185 m ahead of a car at rest). The term now scores the time PAST the kinematic minimum for the run's own start."""
+
+    def test_far_start_driven_at_the_limit_is_not_deducted(self):
+        score = _compute_acc_score(_approach_input(accel=2.0, v_cruise=12.0))
+        assert score["conv_time_s"] > 25.0                              # the legacy number is above the free band …
+        assert score["conv_time_scored_s"] < 0.5                        # … and all of it is the start's geometry
+        assert score["tracking"] == 100.0 and not _converged_label(score)
+        assert score["conv_time_origin"] == "kinematic_minimum"
+
+    def test_sluggish_approach_from_the_same_start_is_still_deducted(self):
+        """The sensitivity the diagnosis asked for: the same far start, a quarter of the accel and 3 m/s under the free-flow speed."""
+        prompt = _compute_acc_score(_approach_input(accel=2.0, v_cruise=12.0))
+        slow = _compute_acc_score(_approach_input(accel=0.5, v_cruise=9.0))
+        assert slow["conv_time_kinematic_min_s"] == pytest.approx(prompt["conv_time_s"], abs=1.0)   # one start, one minimum
+        assert slow["conv_time_scored_s"] > 30.0
+        assert slow["tracking"] < 90.0
+        label, = _converged_label(slow)
+        assert "kinematic minimum" in label and "after first engagement" in label
+
+    def test_minimum_and_scored_time_share_the_terms_clock(self):
+        for accel, v_cruise in ((2.0, 12.0), (0.5, 9.0), (1.0, 11.0)):
+            score = _compute_acc_score(_approach_input(accel=accel, v_cruise=v_cruise))
+            assert score["conv_time_kinematic_min_s"] + score["conv_time_scored_s"] == pytest.approx(score["conv_time_s"], abs=1e-9)
+
+    def test_uneven_frame_times_do_not_move_the_minimum(self):
+        """Display asleep: the loop alternates 36 / 70 ms. The kinematics run on unity_time and answer with a FRAME."""
+        score = _compute_acc_score(_approach_input(accel=2.0, v_cruise=12.0, dt_pattern=(0.036, 0.070)))
+        assert score["conv_time_scored_s"] < 0.5 and score["tracking"] == 100.0
+
+    def test_kill_switch_reproduces_first_engagement(self, monkeypatch):
+        import acc_pipeline_analysis as apa
+        monkeypatch.setattr(apa, "ACC_SCORE_CONV_TIME_ORIGIN", "first_engagement")
+        score = _compute_acc_score(_approach_input(accel=2.0, v_cruise=12.0))
+        assert score["conv_time_kinematic_min_s"] == 0.0
+        assert score["conv_time_scored_s"] == score["conv_time_s"] > 25.0
+        assert score["tracking"] < 100.0
+        label, = _converged_label(score)
+        assert "after first engagement" in label and "kinematic" not in label
+
+    def test_recording_without_the_inputs_is_scored_as_before(self, monkeypatch):
+        import acc_pipeline_analysis as apa
+        for missing in ("unity_time", "idm_max_accel_mps2", "target_speed_mps"):
+            inp = _approach_input(accel=2.0, v_cruise=12.0)
+            inp.pop(missing)
+            new = _compute_acc_score(inp)
+            monkeypatch.setattr(apa, "ACC_SCORE_CONV_TIME_ORIGIN", "first_engagement")
+            legacy = _compute_acc_score(inp)
+            monkeypatch.setattr(apa, "ACC_SCORE_CONV_TIME_ORIGIN", "kinematic_minimum")
+            assert new["tracking"] == legacy["tracking"] < 100.0, missing
+            assert new["deductions"]["tracking"] == legacy["deductions"]["tracking"], missing
+
+    def test_a_gap_that_has_to_open_has_no_minimum(self):
+        """A start INSIDE the convergence gap (a cut-in, a hard-braking lead): nothing kinematic bounds how fast the gap may open."""
+        from acc_pipeline_analysis import _kinematic_min_convergence_frame
+        n, fps, eq = 1200, 20.0, 40.0
+        gap = np.minimum(10.0 + 1.0 * np.arange(n) / fps, eq)             # opens 1 m/s from 10 m: inside the tolerance after ≈ 22 s
+        inp = _make_input(n=n, gap_error=gap - 30.0)
+        inp["acc_target_gap"] = np.full(n, 30.0)
+        inp["acc_equilibrium_gap"] = np.full(n, eq)
+        inp.update(unity_time=np.arange(n) / fps, fps=fps, idm_max_accel_mps2=2.0, target_speed_mps=12.0,
+                   speed_limit=np.full(n, 29.0))
+        score = _compute_acc_score(inp)
+        assert score["conv_time_kinematic_min_s"] == 0.0 and score["conv_time_scored_s"] == score["conv_time_s"] > 20.0
+        label, = _converged_label(score)
+        assert "after first engagement" in label and "kinematic" not in label
+        first_post = int(round(score["conv_time_s"] * fps))
+        assert _kinematic_min_convergence_frame(inp, gap, 0, first_post) == 0
+
+    def test_existing_synthetic_inputs_keep_their_numbers(self):
+        """`_following_input` carries no unity_time: every earlier test in this file stays on the legacy origin untouched."""
+        slow = _compute_acc_score(_following_input(n=2600, startup=13 * 40))
+        assert slow["conv_time_kinematic_min_s"] == 0.0
+        assert slow["conv_time_scored_s"] == slow["conv_time_s"] == pytest.approx(40.0, abs=0.2)

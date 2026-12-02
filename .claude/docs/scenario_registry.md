@@ -58,7 +58,7 @@ their `Expected:` line like H5 / H3 / H2; the gate tool has no table for them (e
 | `highway_h5_stop_go` | h5, stop go | `tracks/scenarios/highway_h5_stop_go.yml` | `config/acc_highway.yaml` | 90 | lead 8 stop-and-go |
 | `highway_h6_close_gap` | h6, close gap | `tracks/scenarios/highway_h6_close_gap.yml` | `config/acc_highway.yaml` | 120 | lead 5 close gap |
 | `highway_h7_straight_catchup` | h7, straight catchup | `tracks/scenarios/highway_h7_straight_catchup.yml` | `config/acc_highway.yaml` | 120 | ego 15 / lead 10, straight |
-| `highway_h8_curve_catchup` | h8, curve catchup | `tracks/scenarios/highway_h8_curve_catchup.yml` | `config/acc_highway.yaml` | 90 | **ego 15 / lead 10, engages near R500 S-curve** |
+| `highway_h8_curve_catchup` | h8, curve catchup | `tracks/scenarios/highway_h8_curve_catchup.yml` | `config/acc_highway.yaml` | 90 | **ego 15 / lead 10, lead detected from the start ≈ 185 m ahead; long catch-up from rest, then following through the R500 S-curve** |
 | `highway_h9_adjacent_lane_parallel_reject` | h9, adjacent reject | `tracks/scenarios/highway_h9_adjacent_lane_parallel_reject.yml` | `config/acc_highway.yaml` | 90 | adjacent-lane lead, must NOT engage |
 | `highway_h10_oncoming_straight_reject` | h10, oncoming reject | `tracks/scenarios/highway_h10_oncoming_straight_reject.yml` | `config/acc_highway.yaml` | 90 | oncoming lead, must NOT engage |
 | `highway_h11_freeflow_mild_curve` | h11, freeflow | `tracks/scenarios/highway_h11_freeflow_mild_curve.yml` | `config/acc_highway.yaml` | 90 | lateral-only, no lead in range |

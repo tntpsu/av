@@ -1,6 +1,19 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-01 19:51 (the O2 gate, round 2: 12 of 12 cells met every criterion — 16 verdict runs, both regimes, the corrected ruler, no code or config change; done-criteria met on Claude's reading, for the user to confirm, with five gate choices of mine unconfirmed; the 16 changes read under the bar on the legacy ruler too, and round 1 stands as NOT MET on its own ruler). Previous: 2026-12-01 18:50 (the lane-change accel ruler is corrected — pose on the physics clock, `POSE_RATE_TIME_BASE = "physics_step"`, lint `pose_clock_physics_step`; offline replays only, no drive; the round-1 O2 reading stands; the lane-change reserve reads 0.03–0.26 on the corrected ruler against 0.50, not changed — the user's decision; round 2 of the gate is next).
+**Last updated:** 2026-12-01 20:08 — O0: H8's standing nightly WARN fixed at the measurement (ACC convergence time past the kinematic minimum; for the user to confirm). Previous: 2026-12-01 19:51 (the O2 gate, round 2: 12 of 12 cells met every criterion — 16 verdict runs, both regimes, the corrected ruler, no code or config change; done-criteria met on Claude's reading, for the user to confirm, with five gate choices of mine unconfirmed; the 16 changes read under the bar on the legacy ruler too, and round 1 stands as NOT MET on its own ruler).
+
+## 2026-12-01 20:08 — O0: H8's standing nightly WARN is fixed at the measurement (T-ACC-H8-FAR-DETECTION-CONV-TIME, option (a))
+
+- **What changed:** the ACC composite's convergence-time term scores the time past the kinematic minimum for the run's own start
+  (`scoring_registry.ACC_SCORE_CONV_TIME_ORIGIN = "kinematic_minimum"`, kill `"first_engagement"`). Nothing in the car changed.
+- **Evidence:** the production function replayed with both origins over 252 pool ACC recordings and the 16 round-2 gate recordings —
+  15 moved (H8 × 4 Tracking 87.5–87.7 → 100.0; C1 × 6 → 100.0; C4 × 5 + 2.4 … + 3.3), none lower, no other deduction changed; A2 keeps
+  its deduction. 8 new unit tests; 294 passed, 1 skipped across the scoring and ACC suites.
+- **Read as covered by the user's "Go" on the next-five list — for the user to confirm.** It moves a scored quantity: ACC Tracking and
+  the ACC composite on H8, C1 and C4 are not comparable across 2026-12-01.
+- **Not done:** no Unity run or nightly on the new term yet; the suite ledger is not re-based (a new scorer epoch from the next rows);
+  the two remaining next-five items (the braking-lead reachability table, the curve cap with a lead on the ACC harness) are not
+  started. Details and the not-tested list: the T-ACC-H8-FAR-DETECTION-CONV-TIME entry in `docs/agent/tasks.md`.
 
 ## 2026-12-01 19:51 — the O2 gate, round 2: 12 of 12 cells met every criterion (16 verdict runs, both regimes, the corrected ruler); whether O2 is MET is the user's call
 

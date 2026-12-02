@@ -143,7 +143,7 @@ even after the fps fix.
 ### ACC composite semantics since 2026-10-10 (T-METRIC-ACC-COMPOSITE-2026-10)
 
 Tracking = post-convergence gap RMSE vs the IDM equilibrium (free ≤ 5 m) + convergence time from
-first engagement (free ≤ 20 s) + gap-error hunting beyond a 2.0 m deadband (free ≤ 20/min).
+first engagement, counted past the start's kinematic minimum since 2026-12-01 (`ACC_SCORE_CONV_TIME_ORIGIN`, kill `first_engagement`; free ≤ 20 s) + gap-error hunting beyond a 2.0 m deadband (free ≤ 20/min).
 Behavior = jerk P95 + accel-command sign flips beyond ±0.315 m/s² (ISO 2631-1 "not uncomfortable")
 + ACC engage/disengage edges over the whole run (free ≤ 2/min) + bang-bang. The IDM equilibrium is
 treated as undefined where it exceeds 3× the target gap (it diverges near free-flow speed).

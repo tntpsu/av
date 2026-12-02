@@ -240,6 +240,13 @@ ACC_SCORE_TRACKING_WINDOW: str         = "post_conv"
 ACC_SCORE_CONV_TIME_FREE_S: float      = 20.0    # s from first ACC-active frame to convergence — free band
 ACC_SCORE_CONV_TIME_PENALTY_PER_S: float = 1.0   # pts per s beyond the free band (soft-capped)
 ACC_SCORE_CONV_TIME_PENALTY_CAP: float = 20.0    # pts max; also the deduction when ACC never converges
+# Origin of the convergence time (T-ACC-H8-FAR-DETECTION-CONV-TIME, 2026-12-01). "first_engagement" timed the whole approach
+# from the first ACC-active frame, so a start no controller can converge from inside the free band lost points for the
+# scenario's geometry (H8: lead detected 185 m ahead of a car at rest, 25 s flat out; the corridor's C4 / C1 at 115 m, 13 s).
+# "kinematic_minimum" scores the time PAST the earliest instant any controller could have closed the run's own start gap:
+# IDM's max accel up to the free-flow speed, then held, against the lead as recorded. A start whose gap has to OPEN, or a
+# recording without the inputs, has no minimum and is scored as before. Free band and slope are unchanged.
+ACC_SCORE_CONV_TIME_ORIGIN: str        = "kinematic_minimum"
 # Overall score critical-layer cap (Safety/Trajectory): "step" = legacy hard cap 79 (yellow) / 59 (red),
 # which made s_loop flip 79 ↔ 94 on a 0.8-pt Trajectory move; "continuous" = 100 at layer ≥ 80, linear to
 # 59 at 60, linear to 0 at 0 — same bands, no cliff.

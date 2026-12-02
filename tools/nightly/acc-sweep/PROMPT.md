@@ -271,12 +271,12 @@ the base — the runtime-config snapshot omits sections.
 
 1. **Gate only on what the scenario's `Expected:` line names.** `acc_pipeline_analysis`
    prints `[FAIL ≥95%]` next to detection on EVERY run; that is the tool's generic
-   reference bar, not a sweep gate. H8's Expected is "smooth engage at ~60 m gap;
-   no hunting; jerk P95 ≤ 15.0" (re-based 2026-10-07 from 4.0: the old bar was calibrated on the synthetic clock; see Scoring changes) — no detection criterion. Night 23 and night 43
+   reference bar, not a sweep gate. H8's Expected is "ACC engaged from the first frame (no engage/disengage edges);
+   no hunting; jerk P95 ≤ 15.0" (premise reworded 2026-12-01 from "smooth engage at ~60 m gap"; jerk bar re-based 2026-10-07 from 4.0: the old bar was calibrated on the synthetic clock; see Scoring changes) — no detection criterion. Night 23 and night 43
    both FAILed H8 on it in error.
 2. **Catch-up scenarios have run-length-dependent detection rates.** H7 and H8
-   start the lead beyond radar range BY DESIGN (H8 header: "beyond radar range at
-   start, ego drives free until ~27 s"). Whole-run detection = 1 − (out-of-range
+   were once described as starting the lead beyond radar range. Since the radar
+   range went to 250 m (2026-05-03) H8's lead is detected from frame 0, ≈ 185 m ahead. Whole-run detection = 1 − (out-of-range
    seconds / run length): 514 s → 86 %, 174 s → 62 %, with 100 % detection once
    engaged in both. A change in that number between runs of different duration is
    NOT a regression. Compare dropout events after engage, or the engaged-phase
@@ -311,12 +311,12 @@ by hand:
 | Condition on `acc_pipeline_analysis.py` card 5 (post-conv Tracking) | H8 verdict |
 |---|---|
 | Any numeric gate on the `Expected:` line violated (TTC < 2.0 s, jerk P95 > 15.0, collision > 0) | **FAIL** |
-| Tracking sub-score < 90, or gap sign-flips > 20/min, or convergence > 20 s, or an engage/disengage edge deduction | **WARN** |
+| Tracking sub-score < 90, or gap sign-flips > 20/min, or SCORED convergence time > 20 s (the `scored` figure on card 5's `Convergence:` line: the time past the kinematic minimum for the run's own start, since 2026-12-01 — not the time after first engagement), or an engage/disengage edge deduction | **WARN** |
 | Otherwise | **PASS** |
 
 - The thresholds are the composite's own free bands (`ACC_SCORE_*` in `tools/scoring_registry.py`,
   T-METRIC-ACC-COMPOSITE-2026-10); when they move, this table moves with them — do not retype a number.
-- Quote the three Tracking terms in the reason string (`hunting N/min, conv N s, edges N`) so the next
+- Quote the three Tracking terms in the reason string (`hunting N/min, conv N s scored (M s after engage), edges N`) so the next
   night can diff them; a WARN whose numbers are within noise of the prior fresh sample is "unchanged
   signature", not a new finding, and spends no diagnosis.
 - A WARN is not a gate failure (`gate=PASS` stands); the standing recommendation for H8's hunting is a

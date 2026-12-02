@@ -66,6 +66,7 @@ from scoring_registry import (
     ACC_SCORE_CONV_TIME_FREE_S,
     ACC_SCORE_CONV_TIME_PENALTY_PER_S,
     ACC_SCORE_CONV_TIME_PENALTY_CAP,
+    ACC_SCORE_CONV_TIME_ORIGIN,
     ACC_SCORE_ENGAGE_EDGES_FREE_PER_MIN,
     ACC_SCORE_ENGAGE_EDGE_PENALTY_PER_UNIT,
     ACC_SCORE_ENGAGE_EDGE_PENALTY_CAP,
@@ -100,6 +101,19 @@ def _overspeed_pin_from_snapshot(f) -> float:
         return float(lon.get("overspeed_brake_max", 0.18)) * float(lon.get("max_decel", 2.4))
     except Exception:
         return 0.18 * 2.4
+
+
+def _free_flow_kinematics_from_snapshot(f) -> tuple:
+    """(acc.idm_max_accel_mps2, trajectory.target_speed) from the runtime snapshot — what the convergence-time term's kinematic
+    minimum is built on; (None, None) when the snapshot is absent, which leaves the term on its legacy origin."""
+    try:
+        import json as _json
+        raw = f["meta/runtime_config_json"][()]
+        raw = raw.flat[0] if hasattr(raw, "flat") else raw
+        cfg = _json.loads(raw.decode() if isinstance(raw, bytes) else raw)
+        return float((cfg.get("acc") or {})["idm_max_accel_mps2"]), float((cfg.get("trajectory") or {})["target_speed"])
+    except Exception:
+        return None, None
 
 
 def _load_acc_arrays(path: Path) -> dict | None:
@@ -156,6 +170,8 @@ def _load_acc_arrays(path: Path) -> dict | None:
                 if _span > 0:
                     fps_measured = (_ts.size - 1) / _span
 
+        idm_max_accel, target_speed = _free_flow_kinematics_from_snapshot(f)
+
         return {
             "n": n,
             "fps": fps_measured,
@@ -179,6 +195,9 @@ def _load_acc_arrays(path: Path) -> dict | None:
             "pid_measured":       ctrl("control/longitudinal_accel_tracking_measured_mps2"),   # since 2026-11-04
             "idm_accel":          arr("vehicle/acc_idm_accel_mps2"),
             "overspeed_pin_mps2": _overspeed_pin_from_snapshot(f),
+            "speed_limit":        arr("vehicle/speed_limit"),
+            "idm_max_accel_mps2": idm_max_accel,                 # with target_speed_mps: the convergence-time kinematic minimum
+            "target_speed_mps":   target_speed,
             "long_jerk_capped":   ctrl("control/longitudinal_jerk_capped"),
             "long_accel_smoothed": ctrl("control/longitudinal_accel_cmd_smoothed"),
             "brake_cmd":          ctrl("control/brake"),
@@ -262,6 +281,39 @@ def _post_convergence_mask(acc_mask: np.ndarray, gap: np.ndarray, eq: np.ndarray
     out = np.zeros_like(acc_mask, dtype=bool)
     out[idx[int(np.argmax(close))]:] = True
     return out & valid
+
+
+def _kinematic_min_convergence_frame(d: dict, gap: np.ndarray, first_active: int, first_post: int) -> int:
+    """The earliest frame at which ANY longitudinal controller could have closed this run's start gap to the gap it converged at
+    (T-ACC-H8-FAR-DETECTION-CONV-TIME): the ego flat out at IDM's max accel from its recorded speed at the first ACC frame up to the
+    free-flow speed min(target, posted limit), held there, against the lead as recorded. A lower bound by construction — IDM's
+    acceleration ceiling rather than the planner's gentler ramp, the highest speed the run allowed, no braking back to the lead's
+    speed — so the term can under-forgive a far start, never over-forgive one. The kinematics run on unity_time; the answer is a
+    FRAME, so the caller keeps both instants on its own frames / fps clock.
+
+    Returns `first_active` (no minimum → the legacy number) when the gap has to OPEN to converge or an input is missing."""
+    t, v, det = d.get("unity_time"), d.get("speed"), d.get("detected")
+    a_max, v_tgt, v_lim = d.get("idm_max_accel_mps2"), d.get("target_speed_mps"), d.get("speed_limit")
+    if t is None or v is None or a_max is None or v_tgt is None or not a_max > 0.0:
+        return first_active
+    g_conv = float(gap[first_post])
+    if not np.isfinite(gap[first_active]) or gap[first_active] <= g_conv:
+        return first_active
+    sl = slice(first_active, first_post + 1)
+    tt = np.asarray(t[sl], dtype=float) - float(t[first_active])
+    vv, gg = np.asarray(v[sl], dtype=float), np.asarray(gap[sl], dtype=float)
+    ok = np.isfinite(gg) & ((np.asarray(det[sl], dtype=float) > 0.5) if det is not None else True)
+    if tt.size < 2 or not (np.isfinite(tt).all() and np.isfinite(vv).all()) or (np.diff(tt) < 0.0).any() or ok.sum() < 2:
+        return first_active
+    lim = float(np.nanmax(v_lim)) if v_lim is not None and np.isfinite(v_lim).any() else float("inf")
+    v_free = max(min(float(v_tgt), lim) if lim > 0.0 else float(v_tgt), float(vv[0]))
+    ego = np.concatenate(([0.0], np.cumsum(0.5 * (vv[1:] + vv[:-1]) * np.diff(tt))))
+    lead = np.interp(tt, tt[ok], (ego + gg)[ok])                                   # the lead's position along the road, as recorded
+    t_ramp = (v_free - vv[0]) / float(a_max)
+    ego_min = np.where(tt < t_ramp, vv[0] * tt + 0.5 * a_max * tt ** 2,
+                       vv[0] * t_ramp + 0.5 * a_max * t_ramp ** 2 + v_free * (tt - t_ramp))
+    hit = np.flatnonzero(lead - ego_min <= g_conv)
+    return first_active + int(hit[0]) if hit.size else first_post
 
 
 def compute_post_convergence_gap(d: dict) -> dict | None:
@@ -613,7 +665,7 @@ def _compute_acc_score(d: dict) -> dict | None:
     tracking = 100.0
     tracking_deductions: list[tuple[str, float]] = []
     tracking_window = "none"
-    conv_time_s = None
+    conv_time_s = conv_time_min_s = conv_time_scored_s = None
 
     gap_error = d["acc_gap_error"]
     eq = d.get("acc_equilibrium_gap")
@@ -638,6 +690,13 @@ def _compute_acc_score(d: dict) -> dict | None:
             first_active = int(np.flatnonzero(acc_mask)[0])
             first_post = int(np.flatnonzero(post)[0])
             conv_time_s = max(0.0, (first_post - first_active) / float(fps))
+            # T-ACC-H8-FAR-DETECTION-CONV-TIME (2026-12-01): score the time PAST the kinematic minimum for this start. Both instants
+            # are frames on this term's own clock, so minimum + scored = conv_time_s, and a start with no minimum is the legacy
+            # number to the bit.
+            k_min = (_kinematic_min_convergence_frame(d, gap, first_active, first_post)
+                     if ACC_SCORE_CONV_TIME_ORIGIN == "kinematic_minimum" else first_active)
+            conv_time_min_s = max(0.0, (k_min - first_active) / float(fps))
+            conv_time_scored_s = max(0.0, (first_post - k_min) / float(fps))
             e_post = (gap - eq)[post]
             rmse = float(np.sqrt(np.mean(e_post ** 2)))
             if rmse > ACC_SCORE_GAP_RMSE_FREE_M:
@@ -645,11 +704,16 @@ def _compute_acc_score(d: dict) -> dict | None:
                                 ACC_SCORE_GAP_RMSE_PENALTY_CAP)
                 tracking -= pen
                 tracking_deductions.append((f"post-conv gap RMSE vs EQ {rmse:.2f}m (free ≤{ACC_SCORE_GAP_RMSE_FREE_M}m)", pen))
-            if conv_time_s > ACC_SCORE_CONV_TIME_FREE_S:
-                pen = _soft_cap((conv_time_s - ACC_SCORE_CONV_TIME_FREE_S) * ACC_SCORE_CONV_TIME_PENALTY_PER_S,
+            if conv_time_scored_s > ACC_SCORE_CONV_TIME_FREE_S:
+                pen = _soft_cap((conv_time_scored_s - ACC_SCORE_CONV_TIME_FREE_S) * ACC_SCORE_CONV_TIME_PENALTY_PER_S,
                                 ACC_SCORE_CONV_TIME_PENALTY_CAP)
                 tracking -= pen
-                tracking_deductions.append((f"converged {conv_time_s:.1f}s after first engagement (free ≤{ACC_SCORE_CONV_TIME_FREE_S:.0f}s)", pen))
+                if k_min == first_active:
+                    label = f"converged {conv_time_s:.1f}s after first engagement (free ≤{ACC_SCORE_CONV_TIME_FREE_S:.0f}s)"
+                else:
+                    label = (f"converged {conv_time_scored_s:.1f}s past the {conv_time_min_s:.1f}s kinematic minimum for this start "
+                             f"({conv_time_s:.1f}s after first engagement; free ≤{ACC_SCORE_CONV_TIME_FREE_S:.0f}s)")
+                tracking_deductions.append((label, pen))
             hunting_rate = _sign_flips_per_min(e_post, int(post.sum()), d.get("fps"),
                                                deadband=ACC_SCORE_HUNTING_DEADBAND_M)
         else:
@@ -765,6 +829,9 @@ def _compute_acc_score(d: dict) -> dict | None:
         "n_active_frames": n_active,
         "tracking_window": tracking_window,
         "conv_time_s": conv_time_s,
+        "conv_time_kinematic_min_s": conv_time_min_s,
+        "conv_time_scored_s": conv_time_scored_s,
+        "conv_time_origin": ACC_SCORE_CONV_TIME_ORIGIN,
         "engage_edges": n_edges if "n_edges" in dir() else None,
         "n_collision": n_collision,
         "n_contact_frames": n_contact_frames,
@@ -801,6 +868,11 @@ def _card5_acc_score(d: dict) -> dict | None:
     )
     print(f"  Sub-layers: {sub}")
     print(f"  Weights:    Safety×{ACC_SCORE_WEIGHT_SAFETY:.2f}  Tracking×{ACC_SCORE_WEIGHT_TRACKING:.2f}  Behavior×{ACC_SCORE_WEIGHT_BEHAVIOR:.2f}")
+    if score.get("conv_time_s") is not None:
+        t_min, t_scored = score["conv_time_kinematic_min_s"], score["conv_time_scored_s"]
+        split = f" = {t_min:.1f}s kinematic minimum for this start + {t_scored:.1f}s" if t_min > 0.0 else ""
+        print(f"  Convergence: {score['conv_time_s']:.1f}s after first engagement{split}; scored {t_scored:.1f}s "
+              f"(free ≤{ACC_SCORE_CONV_TIME_FREE_S:.0f}s, origin {score['conv_time_origin']})")
     if score["n_collision"] > 0:
         print(f"  ⚠️  COMPOSITE FORCED TO 0 by {score['n_collision']} collision frame(s) ({score.get('n_contact_frames', 0)} physical-contact).")
 

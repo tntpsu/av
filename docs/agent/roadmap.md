@@ -278,3 +278,11 @@ the corridor. O5 before O4 — exits and the 3–4-lane stretches near Pittsburg
   line. Not tested: the unattended night run, more than three drives of any trial, a full stop on the climb, a slow lead beside a free
   passing lane, lane changes on tight curves, dense or oncoming traffic, lane reading on the multi-lane road (report-only — that is
   O5). Nothing about the car changed for this round.
+- 2026-12-01 20:08 — O0, the standing nightly caution on the catch-up scenario "H8": **fixed at the measurement, on my reading of your "Go" —
+  please confirm.** The score penalised H8 for taking 39.6 s to settle behind its lead, but H8 starts at rest 185 m back and no car could
+  do it in under about 26 s. The score now counts only the time beyond what a perfect car would need from the same start. I replayed the
+  change over every following-a-car recording on disk (252) and the 16 corridor gate drives: 15 readings went up (H8 and the two
+  corridor passing trials, which all start far behind), none went down, and the one scenario that really is slow to settle (A2) keeps
+  its small penalty. The next nightly should show H8 passing — that is the ruler changing, not the car. Not tested: no new drive, no
+  nightly on it yet, display awake not sampled for H8. Not done: the long-run score history was not re-based onto the new scorer, so its
+  next rows start a fresh comparison period.

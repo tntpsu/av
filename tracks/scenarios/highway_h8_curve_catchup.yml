@@ -1,8 +1,9 @@
 # H8 — Curve catch-up (highway_65)
 # Lead at 200m arc-distance, slower 10 m/s. Ego target 15 m/s (5 m/s closing speed).
-# Lead is beyond radar range at start (~197m); ego drives free until ~27s then ACC engages near S-curve.
-# Tests ACC engage + curve speed governor coexistence while both vehicles approach the R500 S-curve.
-# Expected: smooth ACC engage at ~60m gap; no hunting; jerk P95 ≤ 15.0 (real clock, provisional 2026-10-07 — was 4.0 on the synthetic 1/13 s clock; fresh real-clock reading 8.4).
+# Lead is detected from the first frame, ≈ 185 m ahead (radar range 250 m), with the ego at rest: ACC is engaged from the start, the ego launches and closes ≈ 150 m, then follows through the R500 S-curve (from ≈ 45 s). (Until 2026-12-01 this line read "beyond radar range at start (~197m); ego drives free until ~27s then ACC engages near S-curve" — not true on the 250 m radar; the "engage at ~60m gap" in Expected dates from that premise. T-ACC-H8-FAR-DETECTION-CONV-TIME.)
+# Tests far detection, a long catch-up from rest, and following through the R500 S-curve. (The curve cap does not bind here: R500 at 0.12 g allows 24.3 m/s against the 15 m/s target — ACC behind a lead under a binding curve cap is T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED.)
+# Expected: ACC engaged from the first frame (no engage/disengage edges); no hunting; jerk P95 ≤ 15.0 (real clock, provisional 2026-10-07 — was 4.0 on the synthetic 1/13 s clock; fresh real-clock reading 8.4).
+#   (was "smooth ACC engage at ~60m gap" until 2026-12-01 — a premise, not a gate; the gates are unchanged.)
 # base: tracks/highway_65.yml
 # config: config/acc_highway.yaml
 

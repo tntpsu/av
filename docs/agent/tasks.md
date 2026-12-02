@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-01 19:51 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE, ROUND 2 RESULT: 12 of 12 cells met every criterion — 16 verdict runs, each the first attempt of its slot, both regimes, on the corrected ruler; six prediction ranges missed with every reading inside its bar; the 16 changes read under the bar on the legacy ruler too; whether O2 is MET is the user's call. ρ maxima 0.162 asleep / 0.269 awake carried into T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER, the awake spread into T-LC-REFERENCE-ERROR-POSE-BEAT; nothing changed). Previous: 2026-12-01 18:51 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE, ROUND 2 PREREGISTERED before any verdict run: the same 12 cells on the corrected ruler, 16 verdict runs — C1 awake and C4 awake three times each, all must meet; disclosed: round 1's twelve recordings read 12 MET on this round's judge).
+**Last updated:** 2026-12-01 20:08 — H8's standing nightly WARN fixed at the measurement: the ACC convergence-time term scores the time past the kinematic minimum for the run's own start (`ACC_SCORE_CONV_TIME_ORIGIN`, kill `first_engagement`); production replay over 252 pool + 16 gate recordings, 15 moved, none lower; read as covered by the user's "Go", for the user to confirm. Previous: 2026-12-01 19:51 (T-O2-CORRIDOR-TRAFFIC — THE O2 GATE, ROUND 2 RESULT: 12 of 12 cells met every criterion — 16 verdict runs, each the first attempt of its slot, both regimes, on the corrected ruler; six prediction ranges missed with every reading inside its bar; the 16 changes read under the bar on the legacy ruler too; whether O2 is MET is the user's call. ρ maxima 0.162 asleep / 0.269 awake carried into T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER, the awake spread into T-LC-REFERENCE-ERROR-POSE-BEAT; nothing changed).
 
 ---
 
@@ -1115,7 +1115,42 @@ previous HEAD fails that test (0.69 m on its six seeds) — the reason the plant
 out a file that reaches the switch through the base config; the resize itself had been noticed during the fix's harness work and not
 filed — it became a blocker the moment the fix changed the vehicle state (a long standstill).
 
-### T-ACC-H8-FAR-DETECTION-CONV-TIME — DIAGNOSED 2026-11-30 00:28, RE-MEASURED 16:00 (recommendation REVISED), NOT FIXED (nightly ACC verdict, O0; fix level: scorer term + scenario wording; what H8 is FOR is the user's decision): H8's standing WARN is one scorer term timing a 185 m approach from rest
+### T-ACC-H8-FAR-DETECTION-CONV-TIME — DIAGNOSED 2026-11-30 00:28, RE-MEASURED 16:00 (recommendation REVISED), FIXED 2026-12-01 20:08 by option (a) (nightly ACC verdict, O0; fix level: scorer term + scenario wording; read as covered by the user's "Go" — for the user to confirm): H8's standing WARN is one scorer term timing a 185 m approach from rest
+
+**FIXED 2026-12-01 20:08 — option (a), behind a switch.** `scoring_registry.ACC_SCORE_CONV_TIME_ORIGIN = "kinematic_minimum"` (kill
+`"first_engagement"` = the legacy number to the bit). The ACC composite's convergence-time term now scores the time PAST the kinematic
+minimum for the run's own start — an ego at `acc.idm_max_accel_mps2` from its recorded speed at the first ACC frame up to
+min(target, posted limit), then holding it, against the lead as recorded, down to the gap at which the run converged — against the same
+20 s free band and slope (`_kinematic_min_convergence_frame` in `tools/analyze/acc_pipeline_analysis.py`). A start whose gap has to OPEN,
+or a recording without the inputs, has no minimum. Card 5 prints both numbers on its `Convergence:` line; the nightly's H8 rule
+(`tools/nightly/acc-sweep/PROMPT.md`) reads the scored one. The scenario header, the registry line and `docs/agent/metrics.md` now say
+what H8 does today. Comparison boundary 2026-12-01 (CLAUDE.md).
+
+*Measurement — the production function, both origins on the same loaded arrays.*
+- Pool: 252 ACC recordings scored (536 files; one unreadable, from 10-11 13:30). Tracking moved on 7 and fell on none; Safety, Behavior
+  and every other Tracking deduction changed on 0; minimum + scored = the legacy convergence time on all 252.
+  H8 × 4: Tracking 87.5–87.7 → 100.0, composite 96.2–96.3 → 100.0 (convergence 39.1–39.7 s = minimum 25.8–26.5 s + scored 13.1–13.7 s).
+  C1 × 2: 96.6 / 97.8 → 100.0. C4 × 1: Tracking 56.7 → 60.0, composite 87.0 → 88.0. A2 × 3 KEEP their deduction (Tracking 98.3,
+  convergence 21.2–21.8 s, minimum 0 — the gap has to open).
+- Out of sample — the 16 round-2 corridor gate recordings (scratch-only, not used in the design): moved on 8, fell on none, nothing
+  else changed. C1 × 4: 97.3–97.9 → 100.0; C4 × 4: 57.5–58.0 → 60.1–60.4; C6, C3, C5, C2 unchanged at 100.0.
+- Tests: `tests/test_acc_score.py::TestConvergenceTimeKinematicMinimum` (8: a far start driven at the limit is not deducted, a sluggish
+  approach from the same start still is, the kill-switch, uneven frame times, missing inputs, an opening gap, the existing synthetic
+  inputs keep their numbers); ACC score + comfort-gate + scoring-regression + ACC closed-loop + jerk-grid suites 294 passed, 1 skipped.
+
+*Mechanism.* Unchanged from the diagnosis below: the term timed the scenario's start geometry. The bound is conservative on purpose — it
+ignores curve caps and uses the run's highest posted limit, so the minimum can only be too SMALL and the scored time too large.
+
+*Not tested.* No Unity run and no nightly on the new term yet (the next ACC sweep should read H8 Tracking 100 and clear the standing
+WARN — a ruler change, not a change in the car). No awake-cadence H8 sample. The bound's two design choices (the IDM's 2.0 m/s² rather
+than the planner's 1.2 m/s²; the run's own convergence gap as the target) are as proposed on 11-30, not independently confirmed. C4's
+Tracking stays near 60 on its other deductions — not looked at here (the C cards are not gates: the lead is passed by design). The suite
+ledger was NOT re-based (`tools/analyze/suite_history.py record --all --rescore`): the scorer hash changed twice on 2026-12-01, so the
+next rows open a new epoch (NO_HISTORY / THIN_HISTORY flags there are the ruler, not the car).
+
+*Also seen — not fixed.* The term converts frames with `frames / fps`, so H8's convergence reads 39.6 s where `unity_time` says 38.1 s
+(and the minimum 25.8–26.5 s where the 11-30 scratch replay said 25.2 s). When the bound never reaches the convergence gap inside the
+window the scored time is 0 (seen on one H5 row: convergence 0.5 s).
 
 **What the nightly says.** H8 (`highway_h8_curve_catchup`) has read WARN on every fresh sample since 2026-11-08 by the nightly's own count
 (ninth confirmation on 11-29): ACC 96.3 = Safety 100 · Tracking 87.5 · Behavior 100. The 11-29 report calls it a "hunting signature" with

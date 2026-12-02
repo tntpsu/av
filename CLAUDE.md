@@ -37,8 +37,7 @@ ls -lt data/recordings/*.h5 | head -3          # clock 3b: automation INPUT
 fresh pool can still be frozen for the consumer you care about. On 2026-09-07
 the newest recording was that same morning and 28 had landed in 8 nights, yet
 all six *lateral* base tracks were still frozen at 2026-08-15: every one of
-those 28 was an ACC scenario. The ACC sweep had unfrozen and the lateral sweep
-had not. Group by `track_id` and check the tracks the consumer in question
+those 28 was an ACC scenario. Group by `track_id` and check the tracks the consumer in question
 actually reads — use the `latest_per_track()` function from
 `tools/nightly/sweep/PROMPT.md` verbatim. Report freshness per consumer
 ("ACC live since Aug-31, lateral frozen at Aug-15"), never as one global verdict.
@@ -46,9 +45,7 @@ actually reads — use the `latest_per_track()` function from
 Compare against the `**Last updated:**` line in `current_state.md` / `tasks.md`.
 If they disagree, the artifacts win — but "the artifacts" means their *measured
 data* (mtimes, scores, recording ages), not the narrative notes inside generated
-reports. That prose is agent-written and can carry stale claims: on 2026-08-30
-`process_health_*.md` asserted "no recordings newer than 2026-05-06" when the
-newest was 2026-08-15. Verify any freshness claim against the filesystem before
+reports. That prose is agent-written and can carry stale claims. Verify any freshness claim against the filesystem before
 repeating it. Critically: if the
 newest recording *for a given track* is more than a few days old, that sweep is
 re-analyzing frozen recordings — its scores in `data/reports/sweep_report.txt`
@@ -362,7 +359,7 @@ on a run whose at-car error is small, check the FRAME, grid and window of the fi
 |---|---|
 | `LATERAL_ERROR_SCORING_FRAME = "at_car"` (`"lookahead"`) | Lateral metrics are Unity's road-frame cross-track of the car (`ground_truth/selected_lane_cross_track_road_frame_at_car`, +right). `control/lateral_error` is ref_x, 3.7–7.2 m AHEAD: 2–5× the true error on gentle curves, under-reporting on tight ones. Say which frame with any lateral RMSE; the curvature-adjusted floor is lookahead-only. |
 | `TIME_BASE_SCORING = "unity_time"` (`"recorded"`) | Every rate differentiates against `vehicle/unity_time`. Pre-10-05 `vehicle/timestamps` is a synthetic counter 1.9–2.0× fast — never derive a rate from it. The loop runs ≈ 21.6 Hz, not 13. |
-| `OVERALL_CRITICAL_CAP_MODE = "continuous"`, `ACC_SCORE_*` | Continuous critical-layer cap; the ACC composite scores post-convergence tracking vs the IDM equilibrium, with deadbands (0.315 m/s², 2.0 m). Header `Expected:` gates are unchanged. |
+| `OVERALL_CRITICAL_CAP_MODE = "continuous"`, `ACC_SCORE_*` | Continuous critical-layer cap; the ACC composite scores post-convergence tracking vs the IDM equilibrium, with deadbands (0.315 m/s², 2.0 m). Convergence time counts past the start's kinematic minimum (`ACC_SCORE_CONV_TIME_ORIGIN`, kill `"first_engagement"`). Header `Expected:` gates are unchanged. |
 | `OUT_OF_LANE_GT_FRAME = "at_car"` (`"lookahead"`) | The GT lane-line fields are computed at the LOOKAHEAD (~½·Ld²·κ inside on a tight curve); the scorer tests the car's cross-track against the half-width. |
 | `TRAJECTORY_HEADING_SOURCE = "gt_path_tangent"` (`"controller_heading_error"`) | The heading penalty scores `vehicle/heading_delta_deg`, not PP's pursuit angle. |
 | `ACC_JERK_GRID = "uniform"` (`"recorded"`) | Each ACC-active run is resampled to its median dt before differentiating; gate `ACC_JERK_P95_GATE_MPS3 = 6.0`, emergency 15.0. Ask what grid any rate was measured on. |
@@ -402,7 +399,7 @@ report-only. Definitions: `docs/agent/metrics.md` §7b.
 | 2026-11-21 evening | lane lines measured at the camera-model row | Perception layer and perceived width on graded / rolling tracks (corridors, hill, G1 / G2) |
 | 2026-11-22 / 23 | goldens + baselines re-registered; 11-23 ride-height start (launcher default; arm `vehicle/spawn_at_ride_height`) | sweep delta vs baseline; the `emergency_stops` ledger metric; the first second |
 | 2026-11-29 night | standstill launch admission | standing gap and Safety on C5 / G2 |
-| 2026-12-01 | lane-change rates on the physics clock | `car p95`, LaneCompliance accel, ρ measured |
+| 2026-12-01 | lane-change rates on the physics clock; ACC convergence-time origin | `car p95`, LaneCompliance accel, ρ measured; ACC Tracking on H8, C1, C4 |
 
 ### Reading a recording
 
@@ -541,7 +538,7 @@ EMERGENCY_BRAKE reflex frames.
 (negative command = left, orchestrator +κ = left, ground-truth fields as the orchestrator fills them) driven
 through the production `VehicleController.compute_control` and `compute_interframe_steering`. The older
 `test_closedloop_stability.py` plant is written in the solver's own convention and cannot see a disagreement
-with the orchestrator — a minus sign has been blamed four times.
+with the orchestrator.
 
 **Run when you touch:** any lateral dispatch in `control/pid_controller.py`, `MPCController.compute_steering`,
 the orchestrator's `_pf_compute_steering` / `_run_interframe_update`, or any `trajectory.mpc.*` sign / FF key.
