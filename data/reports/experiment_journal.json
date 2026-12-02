@@ -2558,5 +2558,39 @@
     ],
     "superseded_by": null,
     "resolved_by": "b4d3fc2"
+  },
+  {
+    "date": "2026-12-02",
+    "target_metric": "lane_compliance_score",
+    "target_track": "i79_nb_km53_climb (P2: C2 minus its lane-0 actor - stop-and-go 0-8 m/s lead, free passing lane, +3.5 % climb; scratch scenario)",
+    "approach": "Lead-aware in-time feasibility guard: behavior.lane_change.in_time_prediction idm_following - the planner integrates the production IDM behind the physical lane's lead (extrapolated at its filtered deceleration, tau 0.5 s) until the in-lane distance is covered, against max_duration_s - in_time_margin_s (0.5 s identified on a 55-cell harness grid); recorded as control/lane_change_in_lane_predicted_s and replayed from the leader table by the decision contract. Preregistered Unity A/B round 1 (docs/agent/tasks.md 00:31): A = commit_speed, B = idm_following, 2 runs per arm per cadence regime on P2 (8), B on C1 / C4 both regimes (4), B on L2 / L3 / L5 asleep (3).",
+    "fix_level": "CODE_PATCH",
+    "hypothesis": "The commit-speed rule admits exactly the commits that land on a stop-and-go lead's braking phase (the commit speed is the lead's speed lagged); predicting the car driven by the IDM behind that lead refuses them and admits the ones that fit. Written prediction before the runs: B commits at 11-12 s with the lead above 7.5 m/s and is in lane in 6.3-6.9 s (harness 5.80 s + Unity's 0.5-1.1 s lag), i.e. round 1 likely MISSES by the margin.",
+    "outcome": "IMPROVEMENT",
+    "outcome_status": "RESOLVED",
+    "metric_before": 78.6,
+    "metric_after": 100.0,
+    "root_cause_of_failure": null,
+    "root_cause_detail": "Every preregistered criterion met. B made NO lane change in all four P2 runs (both regimes): on Unity the admissible window behind the 0-8 m/s lead lasts 0.4-0.7 s per cycle, under confirm_s 1.0, so the lead is followed (lint 0/0, LC 100, 0 collisions). A committed on the braking phase 4 of 4, in lane after 6.55-7.05 s (failed, LC 78.6-79.6). Regression clean: C1 / C4 / L2 / L3 / L5 predictions 3.85-5.20 <= 5.5, replay identity exact, the prediction conservative by 0.10-0.20 s on closing-speed commits. The written prediction was wrong on the safe side (B did not commit at all). Consequence: the slowest constant lead passed moves from 6.7 to ~7.3 m/s. Gap: no braking-lead commit occurred on Unity, so the margin is Unity-validated only on closing-speed commits. Recordings scratch-only (session scratchpad p2/round1/rec).",
+    "iterations_spent": 1,
+    "files_changed": [
+      "behavior/lane_change.py",
+      "config/av_stack_config.yaml",
+      "config/exp_ab_lane_change_in_time_idm_following.yaml",
+      "config/exp_ab_lane_change_in_time_commit_speed.yaml",
+      "data/formats/data_format.py",
+      "data/recorder.py",
+      "av_stack/orchestrator.py",
+      "tools/lane_change_analysis.py",
+      "tools/debug_visualizer/backend/issue_detector.py",
+      "tools/debug_visualizer/backend/triage_engine.py",
+      "tools/debug_visualizer/backend/layer_health.py",
+      "tests/lane_change_harness.py",
+      "tests/test_lane_change_behavior.py",
+      "tests/fixtures/lane_change_in_time_grid.json",
+      "CLAUDE.md"
+    ],
+    "superseded_by": null,
+    "resolved_by": "f03d76a"
   }
 ]
