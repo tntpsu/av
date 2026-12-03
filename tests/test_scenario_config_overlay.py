@@ -42,7 +42,7 @@ def test_the_corridor_overlay_is_the_highway_acc_block_and_nothing_else():
 def test_every_corridor_scenario_runs_on_the_corridor_overlay():
     """A scenario whose road is a corridor (`# base: tracks/corridors/…`) names the corridor overlay: acc_highway.yaml would raise its target to 15 m/s."""
     corridor_scenarios = [y for y in SCENARIOS if any(ln.startswith("# base: tracks/corridors/") for ln in y.read_text().splitlines()[:40])]
-    assert len(corridor_scenarios) >= 6
+    assert len(corridor_scenarios) >= 7
     for y in corridor_scenarios:
         assert il.scenario_config_header(y.stem) == "config/acc_corridor.yaml", y.name
 

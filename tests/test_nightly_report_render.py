@@ -421,8 +421,9 @@ class TestCorridorAbortAndStopRows:
 ACC_CORRIDOR_C6 = """ACC SCENARIO SWEEP — Night 101 (2026-12-01)
 C5  (i79_nb_km3_c5_brake_to_stop)     i79_nb_km3_steep_curve 1d    PASS 100.0   S100 T100 B100
 C6  (i79_nb_km37_c6_steady_follow_blocked)  i79_nb_km37_rolling fresh PASS 100.0   S100 T100 B100
+C7  (i79_nb_km53_c7_stop_go_free_lane)     i79_nb_km53_climb   fresh PASS n/a     (TTC 3.1s, det 100%, 0 lane changes, lint F0 W0)
 GATE: PASS
-pass=2  fail=0  warn=0  skip=0  amb=0  total=2
+pass=3  fail=0  warn=0  skip=0  amb=0  total=3
 """
 
 
@@ -432,7 +433,8 @@ class TestCorridorSteadyFollowRow:
 
     def test_the_c6_row_parses(self):
         r = rr.parse_acc_sweep(ACC_CORRIDOR_C6, "2026-12-01")
-        assert [row[0] for row in r.rows] == ["C5 i79_nb_km3_c5_brake_to_stop", "C6 i79_nb_km37_c6_steady_follow_blocked"]
+        assert [row[0] for row in r.rows] == ["C5 i79_nb_km3_c5_brake_to_stop", "C6 i79_nb_km37_c6_steady_follow_blocked", "C7 i79_nb_km53_c7_stop_go_free_lane"]
+        c7 = r.rows[2]; assert c7[1] == "i79_nb_km53_climb" and c7[3] == "PASS"          # 2026-12-02: C7, the free-lane stop-and-go, joins as a following row
         c6 = r.rows[1]
         assert c6[1] == "i79_nb_km37_rolling" and c6[3] == "PASS" and c6[4] == "100.0"
         assert not r.cards

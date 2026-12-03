@@ -1,6 +1,16 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-02 01:07 — O2: braking-lead guard A/B round 1 MET, PROMOTED; B waits out the stop-and-go lead, A fails 4 of 4; C1 / C4 / L regression clean. Previous: 2026-12-02 00:31 — O2: braking-lead guard built behind a switch (default off), harness-validated, Unity A/B preregistered for after 05:30.
+**Last updated:** 2026-12-02 23:40 — the user's "All": O2 MET, O5 ACTIVE, ODD change accepted, C7 registered; 12-02 nightly clean on the promoted guard. Previous: 2026-12-02 01:07 — O2: braking-lead guard A/B round 1 MET, PROMOTED; B waits out the stop-and-go lead, A fails 4 of 4; C1 / C4 / L regression clean.
+
+## 2026-12-02 23:40 — the user's "All": O2 MET, O5 ACTIVE; the guard's ODD change accepted; C7; the 12-02 nightly clean on the promoted guard
+
+- **Decisions (user, 2026-12-02):** O2 confirmed MET → O5 active (opens with the mask read, not a retrain); the lead-aware guard's behaviour accepted
+  (stop-and-go lead followed; constant-lead pass threshold ≈ 7.3 m/s); P2 → repo scenario C7 (following test); ρ stays 0.50; the curve-cap
+  fix sits under the later speed outcome; Phase 2 deferred; the 11-30 retro memories written; behaviour changes keep build-dark → A/B → promote.
+- **12-02 nightly (first on `idm_following` and on the re-based scorer):** suite report written 02:27; lateral sweep 6 / 6 PASS, hill_highway
+  fresh at last (99.6, Trajectory 98.5); ACC 25 PASS / 2 WARN of 27 — H8 WARN → PASS at the ruler (as predicted), C1 re-seeded fresh on the
+  promoted guard: 2 successes, LaneCompliance 100, lint 0/0; L3c / L3d lint W1 standing. Freshness per consumer: C1 12-02, L3 11-30 14:31
+  (daytime), C4 11-30, H8 11-26 (6 d), L5 11-30.
 
 ## 2026-12-02 01:07 — O2: braking-lead guard — Unity A/B round 1 MET on every preregistered criterion; PROMOTED
 

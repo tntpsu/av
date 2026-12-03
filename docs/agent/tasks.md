@@ -1,12 +1,12 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-02 01:07 — braking-lead guard Unity A/B round 1: all preregistered criteria MET, PROMOTED — B waits out the stop-and-go lead (admissible window 0.4–0.7 s < confirm_s), A fails 4 of 4; C1 / C4 / L regression clean; the margin has no Unity braking-lead sample. Previous: 2026-12-02 00:31 — the braking-lead lane-change guard IMPLEMENTED behind `in_time_prediction: idm_following` (default `commit_speed`, NOT promoted): IDM-following prediction with the lead's filtered braking, recorded + replayed, diagnostics, 8 tests; harness 0 failed changes of 19 vs 9 of 21; Unity A/B preregistered for after 05:30 (round 1 likely misses by the margin — to be re-identified).
+**Last updated:** 2026-12-02 23:40 — the user's "All": O2 MET, O5 ACTIVE; the guard's ODD change accepted; P2 → C7; ρ stays 0.50; curve cap → later speed outcome; Phase 2 deferred; 12-02 nightly clean on the promoted guard (H8 PASS at the ruler, C1 fresh 2 successes). Previous: 2026-12-02 01:07 — braking-lead guard Unity A/B round 1: all preregistered criteria MET, PROMOTED — B waits out the stop-and-go lead (admissible window 0.4–0.7 s < confirm_s), A fails 4 of 4; C1 / C4 / L regression clean; the margin has no Unity braking-lead sample.
 
 ---
 
 ## Queued — pick up next
 
-### T-O2-CORRIDOR-TRAFFIC — OPEN 2026-11-25; GATE ROUND 2 READS 12 / 12 CELLS MET 2026-12-01 19:27, for the user to confirm (O2, traffic on the real road): the ACC and lane-change scenarios on I-79 sections, both regimes
+### T-O2-CORRIDOR-TRAFFIC — MET, CONFIRMED BY THE USER 2026-12-02 ("All"); gate round 2 read 12 / 12 cells 2026-12-01 19:27 (O2, traffic on the real road): the ACC and lane-change scenarios on I-79 sections, both regimes
 
 **Why:** O2's done-criteria — on corridor sections, both regimes: following, hard brake and uphill stop-and-go pass the ACC gates; pass / abort /
 return pass `lane_change_scenario_gate.py`. Started 2026-11-25 ≈ 21:25 on the user's "Do 2 now" (roadmap.md, O3 / O2 rows). Everything in traffic
@@ -194,6 +194,8 @@ confirmation runs kept in the session scratchpad — NOT a gate, one run per cel
   (completion 3.98 / 3.52 s), C4 justified abort at +1.1 s then 2 successes (4.65–4.67 / 3.53–3.55 s), LaneCompliance 100, lint 0 FAIL · 0 WARN,
   overall 99.5, 0 collisions. On Unity the prediction is CONSERVATIVE by 0.10–0.20 s on these closing-speed commits (completion < prediction).
   *Extra regression beyond the preregistration (the nightly's regime):* L2 / L3 / L5 (highway_3lane, asleep, 1 run each) on B: scenario gate PASS × 3 — L2 2 successes, L3 2 successes + 1 justified abort, L5 2 successes; LaneCompliance 100, lint 0 FAIL · 0 WARN, predictions 3.85–5.20 s ≤ 5.5 with exact replays; Perception 71–77 report-only (multi-lane)
+  **2026-12-02: the user accepted this ODD change ("All"): the stop-and-go lead is followed and the constant-lead pass threshold is ≈ 7.3 m/s; P2 becomes repo scenario C7
+  (a following test); Phase 2 (the in-flight abort) is DEFERRED by the user — build it only if a braking-lead commit later misses.**
   *Consequence, measured on the harness after the flip (the prediction is exact on a constant lead: completion within 0.05 s):* the slowest CONSTANT lead the car
   passes moves from 6.7 m/s (40.1 m in 6.0 s) to ≈ 7.3 m/s (40.1 m in 5.5 s) — 6.7 and 7.2 m/s leads are followed, 7.4 is passed (in lane 5.35 s). The
   margin's whole cost; an ODD change for the user to weigh (`TestLeadAwareInTimeGuard::test_the_slowest_constant_lead_passed_moves_from_6_7_to_7_3_mps`).
@@ -669,7 +671,7 @@ whatever the user decides about the outcome: T-LC-IN-TIME-BRAKING-LEAD (a commit
 scored failed — the "stop-and-go lead beside a FREE passing lane" line of the NOT-tested list, outside these six scenarios) and
 T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED (a coverage gap the user places).
 
-### T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER — OPEN, filed 2026-12-01 (config / lane-change sizing; NOT started — the user's decision; O2 margin, later the speed outcome): on the corrected ruler the car needs 0.03–0.27 of extra sideways acceleration over its path, and the planner reserves 0.50
+### T-LC-OVERHEAD-RATIO-ON-CORRECTED-RULER — OPEN, filed 2026-12-01 (config / lane-change sizing; the user decided 2026-12-02: LEAVE ρ at 0.50 for now — revisit when the speed outcome needs shorter changes; the A/B is ≥ 5 runs per arm in both regimes + the abort margin re-identified): on the corrected ruler the car needs 0.03–0.27 of extra sideways acceleration over its path, and the planner reserves 0.50
 
 **Serves:** O2 (how long a lane change is, and so where one fits); the speed outcome later (a_rem shrinks with speed).
 
@@ -1369,7 +1371,7 @@ exist on this track):
   (profile − final target, median + 2.75 m/s) is the one that shows the profile is not acting. Not changed.
 - H8's `Expected:` line still says jerk P95 ≤ 15.0 while the registry gate is 6.0 (already listed among the open decisions).
 
-### T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED — FILED 2026-11-30 16:00, HARNESS-REPRODUCED 2026-12-01 23:03 (coverage gap + a mechanism; serves O2 and the later speed outcome — the user places it; fix level: base longitudinal routing, NOT started): no Unity scenario has the curve-speed cap as the car's speed owner while it follows a lead — and on the closed-loop harness the following car enters the cap 7–9 % fast
+### T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED — FILED 2026-11-30 16:00, HARNESS-REPRODUCED 2026-12-01 23:03 (coverage gap + a mechanism; PLACED by the user 2026-12-02 under the LATER SPEED OUTCOME — not now; fix level: base longitudinal routing, NOT started): no Unity scenario has the curve-speed cap as the car's speed owner while it follows a lead — and on the closed-loop harness the following car enters the cap 7–9 % fast
 
 **What is missing.** H8's header promises "ACC engage + curve speed governor coexistence". No recording in the pool has it:
 - H8 (`highway_65`, 15 m/s target): R500 at 0.12 g caps at 24.26 m/s; κ·v² peaks at 0.38 m/s² against the 1.18 m/s² budget. The cap is

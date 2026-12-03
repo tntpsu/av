@@ -36,7 +36,7 @@ LaneCompliance, the recording-contract lint. Their track_id is the YAML stem (di
 
 **Corridor scenarios (since 2026-11-27, O2): C1 `i79_nb_km37_c1_pass_and_return`, C2 `i79_nb_km53_c2_stop_go_blocked`, C3
 `i79_nb_km3_c3_hard_brake`; since 2026-11-29 C4 `i79_nb_km37_c4_abort_accelerating_follower` and C5 `i79_nb_km3_c5_brake_to_stop`; since 2026-11-30 C6
-`i79_nb_km37_c6_steady_follow_blocked`.**
+`i79_nb_km37_c6_steady_follow_blocked`; since 2026-12-02 C7 `i79_nb_km53_c7_stop_go_free_lane`.**
 Traffic on the real-road corridors, on `config/acc_corridor.yaml` (the ACC block only — the base 12 m/s target).
 **C1 is a lane-change scenario**: the gate tool judges it like L5, on a two-lane table (pass 1 → 0, return 0 → 1); it runs 120 s. **C2 and C3 are
 FOLLOWING scenarios** judged on their `Expected:` line like H5 / H3 (90 s); their "0 lane changes" is the `changes N` count on the drive
@@ -49,7 +49,9 @@ so a creep toward the stopped lead is a regression to name. The hold is read by 
 0.05 m from the first-rest position, SKIP on H5 / C2): quote its detail line, never measure the stop by hand. Lint `standstill_rollback` is
 not the hold criterion: it reads backward travel, and on that descent gravity pulls the car forward. **C6 is a FOLLOWING scenario** (120 s):
 C1's 8 m/s lead with a second actor beside it in the passing lane — steady following across the km 37 descent, sag and climb; its `Expected:`
-line is the whole gate (the gate tool exits 3 on it), and a lane change on it is a failure of the line's "0 lane changes".
+line is the whole gate (the gate tool exits 3 on it), and a lane change on it is a failure of the line's "0 lane changes". **C7 is C2 with the passing
+lane FREE** (90 s): since the lead-aware in-time guard (2026-12-02) the car follows the 0↔8 m/s lead — "0 lane changes" is the guard's contract there, and a
+`failed` change is the regression the scenario catches (`control/lane_change_reason` should read `infeasible_budget` / `below_min_speed`).
 
 ## Step 3 — Find the recording per scenario (--quick mode)
 

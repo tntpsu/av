@@ -432,7 +432,8 @@ These scripts replay recordings offline and do not require Unity runtime interac
   carries `commit_from` / `commit_to`) and lane-end membership in `later_changes_legitimate` (every change is 1 → 0 or 0 → 1). No promotion
   bar on the car's lateral accel, as on L3. `abort_records(events, …)` is the pure function behind `gather()`'s abort list (`TestAbortRecords`).
   C5 (`i79_nb_km3_c5_brake_to_stop`) and C6 (`i79_nb_km37_c6_steady_follow_blocked`, 2026-11-30 — C1's lead with the passing lane occupied,
-  steady following across the km 37 descent, sag and climb) are following scenarios: no table, exit 3. C6's twin is
+  steady following across the km 37 descent, sag and climb) and C7 (`i79_nb_km53_c7_stop_go_free_lane`, 2026-12-02 — C2's stop-and-go lead with the
+  passing lane FREE, followed since the lead-aware in-time guard) are following scenarios: no table, exit 3. C6's twin is
   `tests/acc_closedloop_harness.run_corridor_steady_follow_rolling(cadence=...)` (`TestCorridorSteadyFollowRolling`): `run_closedloop` takes
   `grade_profile` (ego station → grade, read from the scenario file by `track_grade_profile`) so the controller's feed-forward and the plant see
   the grade change sign under the car; it sized the scenario (a 10 m/s lead is not caught before the sag ends). Since 2026-12-01 `run_closedloop` also takes `free_flow_profile` / `planned_accel_profile`
