@@ -1,6 +1,15 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-02 23:40 — the user's "All": O2 MET, O5 ACTIVE, ODD change accepted, C7 registered; 12-02 nightly clean on the promoted guard. Previous: 2026-12-02 01:07 — O2: braking-lead guard A/B round 1 MET, PROMOTED; B waits out the stop-and-go lead, A fails 4 of 4; C1 / C4 / L regression clean.
+**Last updated:** 2026-12-02 23:45 — O5 opened: mask read shows the dividers in the mask (class 1, both); fix = decoder lane assignment, not a retrain. Previous: 2026-12-02 23:40 — the user's "All": O2 MET, O5 ACTIVE, ODD change accepted, C7 registered; 12-02 nightly clean on the promoted guard.
+
+## 2026-12-02 23:45 — O5 opened with the mask read: the dividers ARE in the mask; the three-lane defect is lane assignment (code)
+
+- One 60 s drive on `highway_3lane` with `perception.record_segmentation_mask: true` (scratch, EXPERIMENT). On 1276 / 1276 frames the mask carries the
+  ego lane's two dividers as class 1 ("yellow") at ≈ 0.37 / 0.63 of the image width, with class 2 ("white") on the outer lines. The decoder expects one
+  class-1 line and fits one through both → the 0.3–0.4 m phantom line and the 7.0 m synthesised pair (Perception 77, Lane Detection −20).
+- **Consequence for O5:** no retrain is needed for the three-lane pairing — a decoder that extracts line clusters per class and pairs the two nearest
+  the car is the fix (T-PERC-LANE-ASSIGNMENT), replayable offline on recorded masks before any Unity run. The retrain question is now confined to arcs /
+  rolling terrain. The user's two decisions (scenery before / after; O4 roads in the set) are not needed for this step.
 
 ## 2026-12-02 23:40 — the user's "All": O2 MET, O5 ACTIVE; the guard's ODD change accepted; C7; the 12-02 nightly clean on the promoted guard
 

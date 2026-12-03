@@ -317,3 +317,9 @@ the corridor. O5 before O4 — exits and the 3–4-lane stretches near Pittsburg
   on the new default for the first time and was clean (lateral 6 / 6, ACC 25 pass / 2 standing warnings; H8's warning gone at the ruler as
   predicted; C1 fresh on the new guard, 2 clean passes). O5 opens with one diagnostic drive — read the segmentation mask on the three-lane
   road — not with a 3-hour collection run.
+- 2026-12-02 23:45 — O5, first step: I drove the three-lane road once with the perception model's raw mask recorded. The model DOES see both lines of
+  the car's own lane on every frame — it just labels them both as the "centre line" class — and the code that turns the mask into lane lines
+  expects only one such line, so it draws one line through the middle of the two and invents the other 7 m away. That is a decoding bug, fixable
+  in code and testable on the recorded masks without a new drive. No retraining is needed for the three-lane problem; retraining stays on the
+  table only for curves and rolling terrain, so the two decisions I listed for you (scenery timing, O4 roads in the set) are not yet due.
+

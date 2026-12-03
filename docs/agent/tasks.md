@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-02 23:40 — the user's "All": O2 MET, O5 ACTIVE; the guard's ODD change accepted; P2 → C7; ρ stays 0.50; curve cap → later speed outcome; Phase 2 deferred; 12-02 nightly clean on the promoted guard (H8 PASS at the ruler, C1 fresh 2 successes). Previous: 2026-12-02 01:07 — braking-lead guard Unity A/B round 1: all preregistered criteria MET, PROMOTED — B waits out the stop-and-go lead (admissible window 0.4–0.7 s < confirm_s), A fails 4 of 4; C1 / C4 / L regression clean; the margin has no Unity braking-lead sample.
+**Last updated:** 2026-12-02 23:45 — O5 opened: the mask read on highway_3lane shows BOTH ego-lane dividers in the mask as class 1 on every frame — the three-lane defect is the decoder's lane assignment (code), not training data. Previous: 2026-12-02 23:40 — the user's "All": O2 MET, O5 ACTIVE; the guard's ODD change accepted; P2 → C7; ρ stays 0.50; curve cap → later speed outcome; Phase 2 deferred; 12-02 nightly clean on the promoted guard (H8 PASS at the ruler, C1 fresh 2 successes).
 
 ---
 
@@ -4508,6 +4508,29 @@ retraining); if they are NOT, it is training data (the 04-03 set has no multi-la
 The "7 m lane" is exactly 7.000 m on every three-lane recording (−0.31 / +6.69, −0.37 / +6.63, −0.40 / +6.60): that is `estimate_single_lane_pair(default_width=7.0)` — ONE line was
 found and the other was synthesised 7.0 m away (`num_lanes_detected` 1), not two dividers paired (two lanes apart would read 7.2–7.3). The one line sits 0.3–0.4 m left of the car,
 where no line is (GT ±1.8, next divider −5.4).
+**2026-11-30 (read in code, not run — the retro finding the user approved into memory 2026-12-02):** the retrain cannot start from the existing pipeline.
+`training/utils/segmentation_dataset.py::build_label_mask` labels by paint COLOUR — class 1 = the yellow centre line, class 2 = white pixels to the RIGHT
+of the yellow line, white left of the yellow zeroed (the oncoming lane's edge). A three-lane highway has no yellow line and only white dashed dividers,
+so collecting `highway_3lane` with this generator trains the wrong thing: its labels cannot express "the ego lane's two lines". The order for O5 is
+therefore: (1) the mask read above (are the dividers in the mask at all? → lane ASSIGNMENT, code; or not → training data); (2) geometry-based labels
+from Unity's ground-truth lane lines by lane INDEX, not colour, before any collection; (3) the user's two decisions — scenery before or after the
+retrain (after = retraining twice), and whether the O4 roads (exits, merges, varying lane count) go into the first set; (4) collect (~3 h of Unity GT)
+and retrain, acceptance = the O5 done-criteria (Perception ≥ 95 with no report-only exemption on the L set, rolling terrain and arcs). The
+"phantom line = the average of two class-2 lines" explanation is a HYPOTHESIS until the mask is read.
+**2026-12-02 23:45 — STEP 1 DONE, the mask read (O5's first action; one 60 s drive on `highway_3lane`, `perception.record_segmentation_mask: true`, scratch recording,
+EXPERIMENT overlay, 1276 frames, Perception 77.0 / Lane Detection −20 as on the L set):** the dividers ARE in the mask. Every frame's mask has all three classes
+(class 1 0.15 % of pixels, class 2 0.37 %); in the near band (bottom 40 %) there are TWO class-1 ("yellow") clusters on 1276 of 1276 frames, at ≈ 0.37 and
+≈ 0.63 of the image width — the ego lane's two dashed dividers at ±1.8 m — and 2–4 class-2 ("white") clusters beside / outside them. So the model labels
+the two lines NEAREST the car as class 1 regardless of paint colour (there is no yellow on this road), and the decoder (`_mask_to_lane_data`) — which
+expects ONE class-1 centre line and ONE class-2 right edge — fits one line through both class-1 clusters (0.3–0.4 m left of the car, their mean) and
+synthesises the other 7.0 m away (`num_lanes_detected` 1; lint `perception_lines_vs_gt_lane`: centre +3.11 m, width 7.00 vs 3.60). **Verdict: for the
+three-lane pairing the defect is lane ASSIGNMENT in the decoder — code — not training data; the 11-17 hypothesis ("average of two class-2 lines") is
+refuted in its class (they are class 1) and confirmed in its mechanism (one fit through two lines).** Next (O5): make the decoder extract line clusters per
+class and pair the two nearest the car as the ego lane (T-PERC-LANE-ASSIGNMENT), behind a kill-switch, replayed offline on the recorded masks of this and the
+L-set recordings before any Unity A/B; the retrain question stays open only for arcs / rolling terrain (T-PERC-ARC-CENTRE-BIAS, T-PERC-ROLLING-TERRAIN-WIDTH).
+Not tested: curves (this run is the straight), the corridor roads, the awake-regular cadence (the run read awake-mixed although asleep was asked — irrelevant
+to perception, stated for the record), what the model does on a road WITH a yellow line beside white dividers. Masks and camera overlays:
+the session scratchpad `o5/masks/`.
 
 ### T-CAP-MULTILANE-HIGHWAY — multi-lane highway with lane change, requirements first (2026-11-03, PLANNED — next capability tier; **Phase 0 DONE 2026-11-08; Phases 1–2 CODE LANDED 2026-11-11, Phase G DONE 13:30, lane_model PROMOTED, first three-lane drive; Phase 3 CODE LANDED 2026-11-12 kill-switched, Unity gate pending — see the Phase 3 block below**)
 
