@@ -2592,5 +2592,29 @@
     ],
     "superseded_by": null,
     "resolved_by": "f03d76a"
+  },
+  {
+    "date": "2026-12-03",
+    "target_metric": "perception_layer_score",
+    "target_track": "highway_3lane_l2_pass_slow_lead (and C1, s_loop, highway_65 identity)",
+    "approach": "Ego-lane decoder: perception.lane_assignment nearest_pair + single_line_completion lane_model (A/B arm config/exp_ab_perception_ego_lane_decoder.yaml) vs the base class_median + legacy; 16 cells, both cadence regimes, preregistered in docs/agent/tasks.md (T-PERC-LANE-ASSIGNMENT).",
+    "fix_level": "CODE_PATCH",
+    "hypothesis": "The three-lane 7 m lane is the decoder (one median line per class) plus the single-line path's 20 m depth and 7.0 m default; pairing the nearest lines regardless of class and completing with the production row / depth / lane width gives the ego lane; predicted L2 Perception 95-100.",
+    "outcome": "IMPROVEMENT",
+    "outcome_status": "OPEN",
+    "metric_before": 77.0,
+    "metric_after": 92.1,
+    "root_cause_of_failure": "proxy_approximation",
+    "root_cause_detail": "L2 Perception 77.0 -> 92.1 / 91.8 and the perceived lane within 1 cm / 5 cm of GT (was +3.13 / +3.40 m), C1 97.0 -> 95.0, identity cells exact - but the preregistered bars (L2 >= 95; both lines on >= 90 % of frames) were MISSED: the scorer's Lane Detection term counts frames with >= 2 decoder lines, so the 19 % of L2 frames completed from one line (within 3 cm) cost 5.9 points while the legacy decoder's wrong two-line pair on C1's left lane costs nothing. Not promoted; T-METRIC-PERCEPTION-DETECTION-PROXY filed (the user's decision).",
+    "iterations_spent": 1,
+    "files_changed": [
+      "perception/inference.py",
+      "av_stack/orchestrator.py",
+      "config/av_stack_config.yaml",
+      "tools/analyze/segmentation_decoder_replay.py",
+      "tests/test_perception_lane_assignment.py"
+    ],
+    "superseded_by": null,
+    "resolved_by": null
   }
 ]

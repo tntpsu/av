@@ -1,10 +1,24 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-03 21:24 — O5: the ego-lane decoder built behind two switches (nearest-pair lane assignment, lane-model single-line completion), offline oracle on 6 recordings (three-lane centre error +3.1 m → −0.01 m; single-lane identical), Unity A/B round 1 preregistered; the 12-02 mask reading corrected. Previous: 2026-12-03 21:10 — CORRECTION of the 12-02 mask read: class 1 is a hood-edge artefact; the dividers are class 2, the legacy decoder finds the right one only and the single-line path (fixed row 350, 20 m × 0.875 depth, 7.0 m default) makes the recorded (−0.41, +6.59) pair exactly; nearest_pair decoder built default-off, 50 / 58 frames both lines at ±1.8 m.
+**Last updated:** 2026-12-03 21:55 — O5: ego-lane decoder A/B round 1 MISSED the preregistered bars (L2 Perception 92 vs ≥ 95; both lines 81 % vs ≥ 90 %) — the Perception 'Lane Detection' term counts decoder lines, not a correct lane: T-METRIC-PERCEPTION-DETECTION-PROXY filed for the user; not promoted. Previous: 2026-12-03 21:24 — O5: the ego-lane decoder built behind two switches (nearest-pair lane assignment, lane-model single-line completion), offline oracle on 6 recordings (three-lane centre error +3.1 m → −0.01 m; single-lane identical), Unity A/B round 1 preregistered; the 12-02 mask reading corrected.
 
 ---
 
 ## Queued — pick up next
+
+### T-METRIC-PERCEPTION-DETECTION-PROXY — FILED 2026-12-03 21:55, NOT started (scoring; O5's done-criterion "no report-only exemption" cannot be met on this ruler; the user's decision — it moves the Perception layer on every track)
+
+The Perception layer's "Lane Detection" term counts frames whose `num_lanes_detected ≥ 2` — how many LINES the decoder returned — and its stability term
+scores the variance of (perceived − GT) about each stretch's mean, forgiving a constant offset. Neither measures whether the perceived lane IS the ego lane:
+on C1's left-lane stretch the legacy decoder pairs the divider with the road edge, one lane off, and reads 97; on L2 the new decoder delivers the right
+lane within 3 cm on every frame and reads 92 because 19 % of frames were completed from one line (T-PERC-LANE-ASSIGNMENT round 1). The multi-lane roads
+have been report-only since 11-11 for exactly this reason. **Proposal (scoring_registry switches, kill-switched, goldens re-registered, a Comparison-boundaries
+row):** (i) `PERCEPTION_DETECTION_BASIS: lane_pair` — a frame is detected when a left AND right lane line were DELIVERED (`perception/left/right_lane_line_x`
+finite, width within [1, 10] m), whatever the line count (kill `line_count`); (ii) a scored accuracy term — the median |perceived − GT| centre and width on
+between-manoeuvre frames (the lint `perception_lines_vs_gt_lane`'s quantity) against free bands (centre 0.15 m, width 0.25 m) with a slope, so a lane one
+lane off scores near zero and a correct completed lane scores 100 — which lifts the report-only exemption and is O5's done-criterion. Replay both rulers
+over the pool (every recording with GT lane lines) before any promotion; the L set and C1 move, the single-lane tracks should not. Claude's recommendation:
+do it; it is the ruler O5 is defined on.
 
 ### T-PERC-LANE-ASSIGNMENT — BUILT 2026-12-03 21:24 behind two switches, default OFF; Unity A/B round 1 preregistered below (O5, perception on real roads)
 
@@ -52,6 +66,21 @@ the lane-change verdicts unchanged (L2 gate PASS; C1 2 successes, LaneCompliance
 highway_65: overall within ±0.3 and Perception within ±0.5 of A, same regime. Predictions before the runs: B L2 Perception 95–100 (the −20 Lane Detection
 and the instability of a 7 m pair vanish); B C1 Perception ≥ A's by 0–3 and no worse; s_loop / highway_65 within noise. Promotion = flip both defaults, the
 CLAUDE.md Perception bullet, lift the report-only reading on multi-lane roads where Perception ≥ 95 holds, `/log-fix`, `/log-experiment`.
+  **RESULT, round 1 — 2026-12-03 21:55: MISSED on the preregistered bars; NOT promoted; the miss is the RULER's, named below.** 16 cells 21:25–21:52, each the first
+  attempt, cadence as asked. B on L2: Perception 92.1 asleep / 91.8 awake (A 77.0 / 77.0) — bar ≥ 95 MISSED; lint `perception_lines_vs_gt_lane` median centre
+  −0.007 / −0.006 m, width +0.050 / +0.048 m (A: +3.13 / +3.40) — met; both lines on 80.9 / 80.8 % of quiet frames — bar ≥ 90 % MISSED; lint 0 FAIL, 0 collisions,
+  L2 2 successes LC 100 in both arms, every other layer Δ 0.0, overall 97.3 → 98.9. B on C1: Perception 95.0 / 95.1 (A 97.0 / 96.9) — bar ≥ 95 met, my
+  prediction "≥ A" MISSED; lint centre −0.03 width +0.047 (A −0.02 / +0.044), both lines on 99 %, 2 successes LC 100, other layers Δ 0.0, overall −0.2.
+  Identity: s_loop and highway_65 overall Δ 0.0 in both regimes, Perception 100 → 100, other layers within 0.2, `num_lines_detected` ≥ 2 on 100 % of frames.
+  *Mechanism of the remaining deduction — a scorer proxy, not perception:* the Perception layer's "Lane Detection" term is `min(20, (100 − rate) × 0.2)` with
+  rate = the share of frames whose `num_lanes_detected ≥ 2` — the DECODER's line count (`drive_summary_core.py` ≈ 8540 / 9103). Under `nearest_pair` the count
+  is 1 on 19 % of L2's quiet frames (the left dashes outside the fit band, 170 runs of ≤ 0.36 s) although the completed pair on those very frames is as good as
+  the two-line frames' (centre −0.002 ± 0.032 m, width +0.051 ± 0.064 vs −0.010 ± 0.049 / +0.047 ± 0.080): −5.9 for a correct lane. The legacy decoder reads
+  "2 lines" on 99 % of C1's frames — including the left-lane stretch where its pair is one lane off (+3.68 m) — and scores 97: the term rewards two lines of any
+  kind and never measured correctness; the stability term forgives a constant offset by design (`PERCEPTION_STABILITY_REFERENCE`, "a constant offset is
+  reported, not scored"). The ruler cannot tell a correct completed lane from a wrong two-line one. Filed: T-METRIC-PERCEPTION-DETECTION-PROXY (below).
+  *Not promoted, by the rule that a missed preregistered criterion stands.* The decoder and the completion stay default-off; nothing the nightly measures changed.
+  Round 2 waits for the ruler (the user's decision — it moves the Perception layer on every track).
 
 ### T-TEST-TWO-LANE-PICKER-LANE-CHANGE — FIXED 2026-12-03 20:57 (O0; the 12-03 nightly's one REAL_BREAK): the escape test's "latest two-lane recording" picker landed on a corridor lane-change drive
 

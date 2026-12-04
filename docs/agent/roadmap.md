@@ -332,4 +332,10 @@ the corridor. O5 before O4 — exits and the 3–4-lane stretches near Pittsburg
   the corrected single-line completion, the perceived lane on three-lane roads is within 1 cm (centre) and 7 cm (width) of the truth where today
   it is 3.1 m and 3.4 m off; on the single-lane tracks nothing changes to the centimetre. No retrain was needed. The Unity A/B (two roads with
   lane changes, two single-lane tracks, both display modes) is written down and runs tonight; promotion follows if it meets the bars.
+- 2026-12-03 21:55 — O5: the three-lane perception fix was A/B'd on Unity, both display modes, and did NOT meet the bars I set beforehand — so it is not
+  promoted. The perception itself is right: on the three-lane road the perceived lane is now within a centimetre or two of the truth where it was 3 m
+  off, and nothing changed on the single-lane tracks. What held the score at 92 instead of 95 is the scorer: it counts how many lines the detector
+  found, not whether the lane is right — it docks points for frames where one line was found and the lane correctly completed, and it gave 97 to the
+  old perception on a stretch where it reported the wrong lane entirely. Changing that ruler moves the perception score on every track, so it is
+  yours to decide; my recommendation is to change it, because it is the ruler your O5 goal ("no report-only exemption") is defined on.
 

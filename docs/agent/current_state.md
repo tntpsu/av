@@ -1,6 +1,16 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-03 21:24 — O5: ego-lane decoder built behind two switches, oracle clean on six recordings, Unity A/B preregistered. Previous: 2026-12-03 21:10 — O5: the 12-02 mask reading corrected (class 1 = hood-edge artefact; the 7 m lane = the single-line path's 20 m depth + 7.0 m default); nearest_pair decoder built default-off, 50 / 58 frames at ±1.8 m.
+**Last updated:** 2026-12-03 21:55 — O5: decoder A/B round 1 MISSED the bars on a scorer proxy (line count ≠ correct lane); not promoted; ruler change filed for the user. Previous: 2026-12-03 21:24 — O5: ego-lane decoder built behind two switches, oracle clean on six recordings, Unity A/B preregistered.
+
+## 2026-12-03 21:55 — O5: ego-lane decoder A/B round 1 — MISSED the preregistered bars; the miss is the scorer's proxy; not promoted
+
+- **Measurement (16 cells, both regimes):** L2 Perception 77.0 → 92.1 / 91.8 with the perceived lane now within 1 cm / 5 cm of ground truth (was +3.13 / +3.40 m);
+  C1 97.0 → 95.0; s_loop / highway_65 identical (overall Δ 0.0); every other layer Δ ≤ 0.2; lint 0 FAIL; lane changes unchanged. Bars missed: L2 ≥ 95 (92) and
+  both lines on ≥ 90 % of frames (81 %); prediction missed: C1 "≥ A".
+- **Mechanism:** the "Lane Detection" term counts frames with ≥ 2 decoder lines; the new decoder completes 19 % of L2's frames from one line (within 3 cm) and
+  loses 5.9 points for it, while the legacy decoder's wrong two-line pair on C1's left lane costs nothing. The ruler never measured correctness.
+- **Decision for the user:** T-METRIC-PERCEPTION-DETECTION-PROXY — detection = a delivered pair, plus a scored accuracy term vs the GT lane (lifts the
+  report-only exemption = O5's done-criterion). It moves the Perception layer on every track. Until then both switches stay default-off.
 
 ## 2026-12-03 21:24 — O5: the ego-lane decoder built (two switches, default off), oracle on six recordings, Unity A/B round 1 preregistered
 
