@@ -31,6 +31,7 @@ class LaneDetectionInference:
                  segmentation_ransac_residual_px: float = 6.0,
                  segmentation_ransac_min_inliers: int = 10,
                  segmentation_ransac_max_trials: int = 40,
+                 lane_assignment: str = "class_median",
                  model_fallback_confidence_hard_threshold: float = 0.1,
                  model_fallback_zero_lane_confidence_threshold: float = 0.6):
         """
@@ -58,6 +59,11 @@ class LaneDetectionInference:
         self.segmentation_ransac_residual_px = float(segmentation_ransac_residual_px)
         self.segmentation_ransac_min_inliers = int(segmentation_ransac_min_inliers)
         self.segmentation_ransac_max_trials = int(segmentation_ransac_max_trials)
+        # T-PERC-LANE-ASSIGNMENT (2026-12-03): class_median = one line per class (legacy); nearest_pair = line candidates clustered regardless of class,
+        # the nearest left / right of the image centre taken as the ego lane (see _mask_to_lane_data_nearest_pair)
+        self.lane_assignment = str(lane_assignment or "class_median")
+        self.last_num_lines_detected: Optional[int] = None
+        self.last_lane_candidates_x_near: List[float] = []
         self.model_fallback_confidence_hard_threshold = float(
             model_fallback_confidence_hard_threshold
         )
@@ -304,6 +310,99 @@ class LaneDetectionInference:
         self.last_detection_method = "segmentation"
         return lane_coeffs, confidence
 
+    # T-PERC-LANE-ASSIGNMENT (2026-12-03). Pixel heuristics derived from the lane geometry in the image, not tuned: at the fit band's near rows a
+    # 3.6 m lane spans ≈ 0.26 of the width on this camera (the mask read of 12-02: dividers at 0.37 / 0.63), so pixels on one row closer than
+    # LANE_CLUSTER_GAP_FRAC · w are one line; between two sampled rows a line drifts less than LANE_TRACK_ASSOC_FRAC · w plus 10 % of the row
+    # gap (perspective + curvature); a dashed line's gap is bridged up to LANE_TRACK_MAX_GAP_FRAC of the band.
+    LANE_CLUSTER_GAP_FRAC = 0.05
+    LANE_TRACK_ASSOC_FRAC = 0.04
+    LANE_TRACK_MAX_GAP_FRAC = 0.35
+
+    def _mask_to_lane_data_nearest_pair(
+        self, mask_resized: np.ndarray, h: int, w: int, min_row: int, max_row: int, row_step: int, min_rows: int, min_pixels_per_row: int
+    ) -> Tuple[List[Optional[np.ndarray]], List[List[float]], List[List[float]], np.ndarray]:
+        """The ego lane's two lines from the mask REGARDLESS of class (T-PERC-LANE-ASSIGNMENT, 2026-12-03).
+
+        The legacy decoder takes the per-row median of all class-1 pixels as "the left line" and of all class-2 pixels as "the right line". On the
+        three-lane road (mask read 12-02, corrected 12-03) the model paints BOTH dividers of the ego lane class 2 — the right one continuously, the left
+        one only in its dash rows — and class 1 only as a hood-edge artefact outside the fit band; the class-2 median therefore follows the continuous
+        right line and the left dashes are lost, one line reaches the orchestrator, and its single-line path completes a 7.0 m lane. Here every row's
+        lane pixels (any class) are split into clusters at gaps, the clusters are tracked down the fit band into line
+        candidates (bottom-up, the near rows first; a dashed gap is bridged by extrapolating the track), each candidate is fitted like the legacy
+        line, and the nearest candidate left of the image centre and the nearest right of it are the ego lane. The number of candidates is
+        recorded (`perception/num_lines_detected`). One line per class on a two-line road gives the same pair as the legacy decoder."""
+        lane = mask_resized > 0
+        gap_px = max(4.0, self.LANE_CLUSTER_GAP_FRAC * w)
+        assoc_px = max(4.0, self.LANE_TRACK_ASSOC_FRAC * w)
+        max_gap_rows = max(float(row_step), self.LANE_TRACK_MAX_GAP_FRAC * max(1, max_row - min_row))
+        tracks: List[dict] = []
+        for y in range(max_row - 1, min_row - 1, -row_step):
+            xs = np.flatnonzero(lane[y])
+            if xs.size < min_pixels_per_row:
+                continue
+            for g in np.split(xs, np.flatnonzero(np.diff(xs) > gap_px) + 1):
+                if g.size < min_pixels_per_row:
+                    continue
+                x_med = float(np.median(g))
+                cls = int(np.bincount(mask_resized[y, g].astype(np.int64)).argmax())
+                best, best_d = None, None
+                for t in tracks:
+                    y_last, x_last = t["pts"][-1]
+                    dy = y_last - y
+                    if dy <= 0 or dy > max_gap_rows:
+                        continue
+                    if len(t["pts"]) >= 2 and t["pts"][-2][0] != y_last:
+                        y0, x0 = t["pts"][-2]
+                        x_pred = x_last + (x_last - x0) / (y_last - y0) * (y - y_last)
+                    else:
+                        x_pred = x_last
+                    d = abs(x_pred - x_med)
+                    if d <= assoc_px + 0.1 * dy and (best_d is None or d < best_d):
+                        best, best_d = t, d
+                if best is None:
+                    tracks.append({"pts": [(float(y), x_med)], "cls": {cls: 1}})
+                else:
+                    best["pts"].append((float(y), x_med))
+                    best["cls"][cls] = best["cls"].get(cls, 0) + 1
+        cands: List[dict] = []
+        for t in tracks:
+            if len(t["pts"]) < min_rows:
+                continue
+            arr = np.array(t["pts"], dtype=float)                                   # [y, x], the legacy fit convention
+            coeffs = None
+            if self.segmentation_ransac_enabled:
+                coeffs = self._ransac_polyfit(arr, degree=2, residual_threshold=self.segmentation_ransac_residual_px,
+                                              min_inliers=self.segmentation_ransac_min_inliers, max_trials=self.segmentation_ransac_max_trials)
+            if coeffs is None:
+                try:
+                    coeffs = np.polyfit(arr[:, 0], arr[:, 1], deg=2)
+                except Exception:
+                    coeffs = None
+            if coeffs is None:
+                continue
+            # The side and the ranking read where the line was SEEN, not an extrapolation of its fit: a dashed divider observed only in the upper band
+            # swings 150 px when its quadratic is evaluated at the band's bottom (C1 12-02: both candidates read right of centre on 21 of 104 frames).
+            # Its lowest observed point is projected to the anchor row along the straight line through the vanishing point (the centre column at the
+            # horizon row, a level camera): x_a = x_c + (x_obs − x_c) · (y_anchor − y_h) / (y_obs − y_h). A candidate seen only at the horizon is no lane line.
+            y_obs, x_obs = float(arr[:, 0].max()), float(arr[arr[:, 0].argmax(), 1])
+            y_h, y_anchor, x_c = 0.5 * h, float(max_row - 1), 0.5 * w
+            if y_obs - y_h < 0.05 * h:
+                continue
+            x_near = x_c + (x_obs - x_c) * (y_anchor - y_h) / (y_obs - y_h)
+            cands.append({"coeffs": coeffs, "x_near": float(x_near), "pts": arr, "cls": max(t["cls"], key=t["cls"].get)})
+        centre = w / 2.0
+        lefts = [c for c in cands if c["x_near"] < centre]
+        rights = [c for c in cands if c["x_near"] >= centre]
+        left = max(lefts, key=lambda c: c["x_near"]) if lefts else None
+        right = min(rights, key=lambda c: c["x_near"]) if rights else None
+        self.last_num_lines_detected = len(cands)
+        self.last_lane_candidates_x_near = sorted(c["x_near"] for c in cands)
+        self.last_segmentation_ransac_used = {"left": bool(left is not None and self.segmentation_ransac_enabled),
+                                              "right": bool(right is not None and self.segmentation_ransac_enabled)}
+        fit_left = [[float(x), float(y)] for y, x in left["pts"]] if left is not None else []       # the legacy [x, y] convention
+        fit_right = [[float(x), float(y)] for y, x in right["pts"]] if right is not None else []
+        return [left["coeffs"] if left is not None else None, right["coeffs"] if right is not None else None], fit_left, fit_right, mask_resized
+
     def _mask_to_lane_coeffs(
         self, mask: np.ndarray, original_shape: Tuple[int, int]
     ) -> List[Optional[np.ndarray]]:
@@ -387,6 +486,9 @@ class LaneDetectionInference:
         max_row_ratio = float(np.clip(self.segmentation_fit_max_row_ratio, min_row_ratio + 0.02, 1.0))
         min_row = int(h * min_row_ratio)
         max_row = int(h * max_row_ratio)
+        if str(getattr(self, "lane_assignment", "class_median")) == "nearest_pair":
+            return self._mask_to_lane_data_nearest_pair(mask_resized, h, w, min_row, max_row, row_step, min_rows, min_pixels_per_row)
+        self.last_num_lines_detected = None
         ransac_used = {"left": False, "right": False}
         for lane_label in (1, 2):
             ys, xs = np.where(mask_resized == lane_label)

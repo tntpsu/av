@@ -953,6 +953,7 @@ class PerceptionOutput:
     confidence: Optional[float] = None
     detection_method: Optional[str] = None  # "ml" or "cv" (method used)
     num_lanes_detected: Optional[int] = None  # Number of lanes detected
+    num_lines_detected: Optional[int] = None  # 2026-12-03 (T-PERC-LANE-ASSIGNMENT): line candidates the decoder found in the mask under nearest_pair; None under class_median
     left_lane_line_x: Optional[float] = None  # Left lane line (painted marking) x position at lookahead (vehicle coords, meters)
     right_lane_line_x: Optional[float] = None  # Right lane line (painted marking) x position at lookahead (vehicle coords, meters)
     # NEW: Diagnostic fields for tracking stale data usage

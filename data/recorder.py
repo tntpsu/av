@@ -4651,6 +4651,7 @@ class DataRecorder:
             maxshape=max_shape,
             dtype=np.int32
         )
+        self.h5_file.create_dataset("perception/num_lines_detected", shape=(0,), maxshape=max_shape, dtype=np.int32)   # 2026-12-03 T-PERC-LANE-ASSIGNMENT (−1 = not computed)
         # Lane positions at lookahead distance (for trajectory centering verification)
         self.h5_file.create_dataset(
             "perception/left_lane_line_x",
@@ -11427,6 +11428,7 @@ class DataRecorder:
         confidences = []
         detection_methods = []
         num_lanes = []
+        num_lines_detected_list = []
         left_lane_line_x = []
         right_lane_line_x = []
         lane_coefficients_list = []
@@ -11463,6 +11465,7 @@ class DataRecorder:
             confidences.append(po.confidence if po.confidence is not None else 0.0)
             detection_methods.append(po.detection_method if po.detection_method else "unknown")
             num_lanes.append(po.num_lanes_detected if po.num_lanes_detected is not None else 0)
+            _nl = getattr(po, 'num_lines_detected', None); num_lines_detected_list.append(int(_nl) if _nl is not None else -1)
             left_lane_line_x.append(po.left_lane_line_x if po.left_lane_line_x is not None else (po.left_lane_x if hasattr(po, 'left_lane_x') and po.left_lane_x is not None else 0.0))  # Backward compatibility
             right_lane_line_x.append(po.right_lane_line_x if po.right_lane_line_x is not None else (po.right_lane_x if hasattr(po, 'right_lane_x') and po.right_lane_x is not None else 0.0))  # Backward compatibility
             # NEW: Stale data tracking
@@ -11561,6 +11564,7 @@ class DataRecorder:
             self.h5_file["perception/confidence"].resize((new_size,))
             self.h5_file["perception/detection_method"].resize((new_size,))
             self.h5_file["perception/num_lanes_detected"].resize((new_size,))
+            self.h5_file["perception/num_lines_detected"].resize((new_size,))
             self.h5_file["perception/left_lane_line_x"].resize((new_size,))
             self.h5_file["perception/right_lane_line_x"].resize((new_size,))
             # NEW: Resize stale data datasets
@@ -11595,6 +11599,7 @@ class DataRecorder:
             detection_methods_array = np.array(detection_methods, dtype=h5py.string_dtype(encoding='utf-8'))
             self.h5_file["perception/detection_method"][current_size:] = detection_methods_array
             self.h5_file["perception/num_lanes_detected"][current_size:] = num_lanes
+            self.h5_file["perception/num_lines_detected"][current_size:] = np.array(num_lines_detected_list, dtype=np.int32)
             self.h5_file["perception/left_lane_line_x"][current_size:] = left_lane_line_x
             self.h5_file["perception/right_lane_line_x"][current_size:] = right_lane_line_x
             # NEW: Write stale data

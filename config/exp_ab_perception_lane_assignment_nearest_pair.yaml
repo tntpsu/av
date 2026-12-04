@@ -1,0 +1,5 @@
+# A/B arm (2026-12-03, T-PERC-LANE-ASSIGNMENT): the segmentation decoder takes the nearest line candidate left and right of the image centre as the
+# ego lane, regardless of class, instead of one median line per class. The base keeps class_median until this arm passes the offline replay on
+# recorded camera frames and a Unity A/B in both cadence regimes. An exp_* overlay marks the recording EXPERIMENT.
+perception:
+  lane_assignment: nearest_pair

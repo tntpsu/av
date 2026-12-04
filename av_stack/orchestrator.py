@@ -341,6 +341,7 @@ class AVStack:
             segmentation_fit_max_row_ratio=float(
                 perception_cfg.get("segmentation_fit_max_row_ratio", 0.75)
             ),
+            lane_assignment=str(perception_cfg.get("lane_assignment", "class_median") or "class_median"),   # T-PERC-LANE-ASSIGNMENT 2026-12-03
             segmentation_ransac_enabled=bool(
                 perception_cfg.get("segmentation_ransac_enabled", False)
             ),
@@ -7309,13 +7310,27 @@ class AVStack:
                     image_width = planner.image_width if hasattr(planner, 'image_width') else 640.0
                     reference_lookahead = planner.lookahead_distance if hasattr(planner, 'lookahead_distance') else 8.0
                     
-                    # Evaluate single lane line at lookahead
-                    y_image_at_lookahead = 350  # Within detected range
+                    # T-PERC-SINGLE-LINE-FALLBACK (2026-12-03): `perception.single_line_completion`. legacy = the line read at a FIXED row 350 and converted with
+                    # the planner's lookahead (20 m × the 0.875 scaling) as that row's depth, the other line 7.0 m away — on the three-lane road the right
+                    # divider at +1.8 m read +6.59 m and the pair became (−0.41, +6.59), the recorded "7 m lane". lane_model = the same row, depth and
+                    # conversion as the two-line path (the camera-model row of the road point D ahead, D = the ground-truth lookahead, no distance scaling
+                    # for segmentation) and the lane model's lane width as the completion — the divider at +1.8 m, right of centre, 3.6 m → (−1.8, +1.8).
+                    _single_mode = str(perception_cfg.get("single_line_completion", "legacy") or "legacy")
+                    _skip_scaling = False
+                    if _single_mode == "lane_model":
+                        _D = geo.get('gt_lookahead_distance')
+                        conversion_distance = float(_D) if _D is not None and float(_D) > 0 else float(reference_lookahead)
+                        _row_model_single = self._camera_model_lookahead_row(geo, conversion_distance, image_height)
+                        y_image_at_lookahead = float(_row_model_single) if _row_model_single is not None else 350
+                        _skip_scaling = True
+                    else:
+                        # Evaluate single lane line at lookahead
+                        y_image_at_lookahead = 350  # Within detected range
+                        conversion_distance = reference_lookahead
                     single_lane_coeffs = valid_coeffs[0]  # Use first valid coefficient
                     single_x_image = np.polyval(single_lane_coeffs, y_image_at_lookahead)
                     
                     # Convert to vehicle coordinates
-                    conversion_distance = reference_lookahead
                     # Use Unity's reported horizontal FOV if available
                     camera_horizontal_fov = vehicle_state_dict.get('cameraHorizontalFOV')
                     if camera_horizontal_fov is None:
@@ -7323,11 +7338,16 @@ class AVStack:
                     
                     single_x_vehicle, _ = planner._convert_image_to_vehicle_coords(
                         single_x_image, y_image_at_lookahead, lookahead_distance=conversion_distance,
-                        horizontal_fov_override=camera_horizontal_fov if camera_horizontal_fov and camera_horizontal_fov > 0 else None
+                        horizontal_fov_override=camera_horizontal_fov if camera_horizontal_fov and camera_horizontal_fov > 0 else None,
+                        skip_distance_scaling=_skip_scaling,
                     )
                     
                     # Estimate other lane based on last known width when available
-                    standard_lane_width = 7.0  # meters
+                    standard_lane_width = 7.0  # meters (legacy: the single-lane 7.2 m road's width)
+                    if _single_mode == "lane_model":
+                        _lm_w = getattr(getattr(self, '_lane_model', None), 'lane_width_m', None)
+                        if _lm_w is not None and 1.0 <= float(_lm_w) <= 10.0:
+                            standard_lane_width = float(_lm_w)
                     
                     # Determine if detected lane is left or right based on position relative to image center
                     image_center_x = image_width / 2.0
@@ -7679,6 +7699,7 @@ class AVStack:
             confidence=confidence,
             detection_method=detection_method,
             num_lanes_detected=num_lanes_detected,
+            num_lines_detected=getattr(self.perception, "last_num_lines_detected", None),   # 2026-12-03: line candidates in the mask (nearest_pair)
             left_lane_line_x=left_lane_line_x,
             right_lane_line_x=right_lane_line_x,
             # Diagnostic fields for tracking stale data usage

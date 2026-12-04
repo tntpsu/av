@@ -322,4 +322,14 @@ the corridor. O5 before O4 — exits and the 3–4-lane stretches near Pittsburg
   expects only one such line, so it draws one line through the middle of the two and invents the other 7 m away. That is a decoding bug, fixable
   in code and testable on the recorded masks without a new drive. No retraining is needed for the three-lane problem; retraining stays on the
   table only for curves and rolling terrain, so the two decisions I listed for you (scenery timing, O4 roads in the set) are not yet due.
+- 2026-12-03 21:10 — O5, a correction of last night's reading: the model does NOT label both lines of the car's lane as "centre line" — that was an edge
+  artefact I misread. What really happens: the model sees the right line well and the left dashed line only in patches; the decoder hands over
+  one line; and the code that completes a single line into a lane uses a wrong depth for the image row it reads (20 m instead of about 6 m) and a
+  7 m default width — so a real line 1.8 m to the right is read as 6.6 m and the "lane" becomes 7 m wide. Reproduced offline exactly. I built a
+  decoder that keeps the two nearest lines regardless of label (both lines found on 50 of 58 frames, within 4 cm of the truth), switched off by
+  default until it is A/B'd; the single-line completion is the second fix. No retrain needed for this.
+- 2026-12-03 21:24 — O5: the three-lane perception fix is built, switched off by default, and measured offline on six recordings: with the new decoder and
+  the corrected single-line completion, the perceived lane on three-lane roads is within 1 cm (centre) and 7 cm (width) of the truth where today
+  it is 3.1 m and 3.4 m off; on the single-lane tracks nothing changes to the centimetre. No retrain was needed. The Unity A/B (two roads with
+  lane changes, two single-lane tracks, both display modes) is written down and runs tonight; promotion follows if it meets the bars.
 

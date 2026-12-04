@@ -1,10 +1,57 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-03 20:57 — O0: the 12-03 nightly's REAL_BREAK (two-lane picker on a lane-change drive) fixed in both pickers; 12-03 nightly otherwise clean — C7's first sample PASS (0 lane changes), H8 PASS, lateral 6 / 6. Previous: 2026-12-02 23:45 — O5 opened: the mask read on highway_3lane shows BOTH ego-lane dividers in the mask as class 1 on every frame — the three-lane defect is the decoder's lane assignment (code), not training data.
+**Last updated:** 2026-12-03 21:24 — O5: the ego-lane decoder built behind two switches (nearest-pair lane assignment, lane-model single-line completion), offline oracle on 6 recordings (three-lane centre error +3.1 m → −0.01 m; single-lane identical), Unity A/B round 1 preregistered; the 12-02 mask reading corrected. Previous: 2026-12-03 21:10 — CORRECTION of the 12-02 mask read: class 1 is a hood-edge artefact; the dividers are class 2, the legacy decoder finds the right one only and the single-line path (fixed row 350, 20 m × 0.875 depth, 7.0 m default) makes the recorded (−0.41, +6.59) pair exactly; nearest_pair decoder built default-off, 50 / 58 frames both lines at ±1.8 m.
 
 ---
 
 ## Queued — pick up next
+
+### T-PERC-LANE-ASSIGNMENT — BUILT 2026-12-03 21:24 behind two switches, default OFF; Unity A/B round 1 preregistered below (O5, perception on real roads)
+
+**What the three-lane "7 m lane" is** (T-PERC-MULTILANE-CV-FALLBACK, corrected 2026-12-03): the segmentation model paints the ego lane's dividers class 2 — the right one
+continuously, the left one only in its dash rows — and class 1 only as a hood-edge artefact below the fit band. The legacy decoder (`class_median`: one line per
+class, the per-row median of its pixels) therefore hands the orchestrator ONE line; the orchestrator's single-line path reads it at a fixed row 350 with the
+planner's 20 m lookahead × 0.875 as that row's depth and completes 7.0 m: the right divider at +1.8 m reads +6.59 m and the pair is (−0.41, +6.59) — the
+recorded pair to the centimetre (Perception 77 on the L set, report-only since 11-11).
+
+**Two switches, both code, no retrain:**
+- `perception.lane_assignment: nearest_pair` (kill `class_median`) — `perception/inference.py::_mask_to_lane_data_nearest_pair`: every row's lane pixels
+  (any class) split into clusters at gaps, tracked down the fit band into line candidates (a dash gap bridged by extrapolating the track), each fitted
+  like the legacy line; the side and the ranking read the candidate's lowest OBSERVED point projected to the anchor row through the vanishing point (a
+  fit extrapolated to the band's bottom swung 150 px on C1's dashed divider); the nearest candidate left and right of the image centre are the ego lane.
+  Recorded `perception/num_lines_detected` (−1 under `class_median`).
+- `perception.single_line_completion: lane_model` (kill `legacy`) — the single-line path reads the line at the camera-model row of the road point D ahead
+  with the ground-truth lookahead depth and no distance scaling (as the two-line path does) and completes with the lane model's width.
+
+**Offline oracle** (`tools/analyze/segmentation_decoder_replay.py`: the production model on a recording's real camera frames, each decoder on the same mask, lines
+converted as the orchestrator converts, compared with the ground-truth lines; the camera row is the vehicle row — `camera/frame_ids` is Unity's counter):
+
+| recording (real frames) | today: class_median + legacy | nearest_pair + lane_model |
+|---|---|---|
+| three-lane straight, mask run (58) | centre +3.11 m (p95 3.18), width +3.40 | centre −0.01 (0.04), width +0.07 (0.14) |
+| L2 pass, 12-02 nightly (78) | +3.17 (6.54), +3.40 | −0.01 (0.74), +0.05 (0.23) |
+| C1 pass-and-return, 12-02 (80) | +0.00 (3.71), +0.06 — the left-lane stretch pairs the divider with the right EDGE: a wrong lane 3.68 m right | −0.01 (0.40), +0.06 (0.08) |
+| s_loop 12-03 (53), hill 12-02 (52), highway_65 12-01 (80) | centre −0.01 / −0.01 / −0.01, width +0.07 / +0.05 / +0.06 | identical to the centimetre |
+
+Each switch alone is not enough: the completion alone fixes the straight but pairs the wrong lines in C1's left lane; the decoder alone finds one line
+on 8 / 58 three-lane frames and the legacy completion turns it into 7 m. The p95 tails on L2 / C1 are lane-change frames (the GT selected lane re-bases while
+the car straddles). Tests: `tests/test_perception_lane_assignment.py` (9: synthetic masks, the six recorded three-lane masks as fixtures, the recorder field);
+`tests/test_single_lane_fallback.py` unchanged (the completion function is the same; its inputs change).
+
+**Not tested:** Unity (no run); curves (the three-lane fixtures are a straight); the awake cadence on anything here; a road with a yellow line beside white
+dividers; frames with no line at all; what the controller does with a corrected perception — nothing today: `trajectory.lane_reference_source: lane_model`
+steers to the lane model on every road, perception feeds the Perception layer, the stale guards and the PP fallback reference.
+
+**PREREGISTERED Unity A/B, round 1 (2026-12-03 21:24; run after this commit, scratch recordings, `/private/tmp/claude-501/-Users-philtullai-av/819aea2c-fd89-4c94-955f-0ef7cfa2a6a3/scratchpad/o5/ab/run_ab.sh`).** Arms: A = base (`class_median` +
+`legacy`); B = both switches (`config/exp_ab_perception_ego_lane_decoder.yaml`; for L2 / C1 the scenario overlay plus the two keys, scratch files
+`/private/tmp/claude-501/-Users-philtullai-av/819aea2c-fd89-4c94-955f-0ef7cfa2a6a3/scratchpad/o5/ab/exp_ab_ego_lane_decoder_acc_{highway,corridor}.yaml`). Cells: L2 (three-lane pass), C1 (corridor pass-and-return), s_loop and highway_65
+(single-lane identity), both cadence regimes, one run per cell (16 runs; perception is deterministic given the images, the drives vary little), each the first
+attempt. Criteria for B, every cell: lint 0 FAIL; 0 collisions / e-stops; `perception/num_lines_detected` ≥ 2 on ≥ 90 % of frames outside manoeuvre windows.
+On L2 and C1: Perception layer ≥ 95 (A reads ≈ 77 on L2); lint `perception_lines_vs_gt_lane` median |centre| ≤ 0.15 m and |width| ≤ 0.25 m on its stretches;
+the lane-change verdicts unchanged (L2 gate PASS; C1 2 successes, LaneCompliance 100); every other layer within ±0.5 of A's same-regime run. On s_loop and
+highway_65: overall within ±0.3 and Perception within ±0.5 of A, same regime. Predictions before the runs: B L2 Perception 95–100 (the −20 Lane Detection
+and the instability of a 7 m pair vanish); B C1 Perception ≥ A's by 0–3 and no worse; s_loop / highway_65 within noise. Promotion = flip both defaults, the
+CLAUDE.md Perception bullet, lift the report-only reading on multi-lane roads where Perception ≥ 95 holds, `/log-fix`, `/log-experiment`.
 
 ### T-TEST-TWO-LANE-PICKER-LANE-CHANGE — FIXED 2026-12-03 20:57 (O0; the 12-03 nightly's one REAL_BREAK): the escape test's "latest two-lane recording" picker landed on a corridor lane-change drive
 
@@ -4342,7 +4389,7 @@ form; on flat it moves the row 1.2 px. Either way: lint the reported row against
 *Not tested:* a grade CHANGE (crest / sag — the bins above require pitch = atan(grade)); the single-line fallback's hard-coded row 350 (orchestrator ~7160); whether the arc
 accuracy bias on hairpin (width 4.0 vs 3.60) shares a cause — nothing here says it does.
 
-### T-PERC-SINGLE-LINE-FALLBACK — OPEN 2026-11-21 15:32 (perception, O5): on the 3-lane track perception runs ONLY the single-line fallback, which synthesizes the other line at 7.0 m
+### T-PERC-SINGLE-LINE-FALLBACK — IMPLEMENTED behind `perception.single_line_completion: lane_model` 2026-12-03 (default `legacy` until the Unity A/B; the mechanism and the oracle are under T-PERC-LANE-ASSIGNMENT), filed OPEN 2026-11-21 15:32 (perception, O5): on the 3-lane track perception runs ONLY the single-line fallback, which synthesizes the other line at 7.0 m
 
 `perception/num_lanes_detected` is 1 on 100 % of `highway_3lane` L2 frames (and 0 % on every single- and two-lane track): the segmentation finds one line,
 and the orchestrator's single-line fallback (~7230) evaluates it at a hard-coded row 350 (the road there is ~4.8 m away) scaled as the planner's
@@ -4540,6 +4587,23 @@ L-set recordings before any Unity A/B; the retrain question stays open only for 
 Not tested: curves (this run is the straight), the corridor roads, the awake-regular cadence (the run read awake-mixed although asleep was asked — irrelevant
 to perception, stated for the record), what the model does on a road WITH a yellow line beside white dividers. Masks and camera overlays:
 the session scratchpad `o5/masks/`.
+**CORRECTION 2026-12-03 21:10 — the 12-02 23:45 reading above was WRONG about the class and the mechanism; this replaces it.** Re-read with the decoder's own
+fit band (rows 96–360 of 480) instead of my bottom-40 % band: class 1 appears ONLY in rows 377–382 — two 52-px-wide blobs just above the hood cut, an edge
+artefact outside the band, not lane lines. The dividers are CLASS 2: the right one traced continuously down the band, the left one only in scattered rows
+(its dashes). So the legacy decoder returns [None, right-divider] (`num_lanes_detected` 1 on 1276 / 1276 frames — as recorded) and the orchestrator's
+SINGLE-LINE path (`av_stack/orchestrator.py` ≈ 7312–7340) makes the "7 m lane": it evaluates the line at a FIXED row 350 and converts it with
+`planner.lookahead_distance` = 20 m × the 0.875 distance scaling as the depth of that row (the two-line path uses the camera-model row and the
+ground-truth lookahead distance ≈ 6 m), so the right divider at +1.8 m reads +6.59 m; it is right of centre → `is_left_lane` False → the pair is
+(6.59 − 7.0, 6.59) = (−0.41, +6.59) with `standard_lane_width = 7.0` — the recorded pair to the centimetre (frames 200 / 400 / 600: −0.41 / 6.59,
+−0.29 / 6.71, −0.41 / 6.59 reproduced offline). The "phantom line 0.3–0.4 m left of the car" was never a line: it is the right divider mis-scaled by
+a 20 m conversion depth, minus 7 m. Two defects, both code: (i) the decoder finds only one line (the left dashes are split off by the per-class median
+— on a dashed divider the class-2 median falls on the continuous right line); (ii) the single-line path's conversion depth and its 7.0 m default width
+(T-PERC-SINGLE-LINE-FALLBACK). `perception.lane_assignment: nearest_pair` (built {D}, default OFF) fixes (i): candidates clustered regardless of class and
+the nearest left / right of the image centre taken — on the six fixture masks the right divider on 6 / 6 and the left on 4 / 6 (dashes present in the
+band), read at the production row and depth: L −1.84 / R +1.82 m vs GT ±1.80. Offline replay on 58 real camera frames of the mask recording
+(`tools/analyze/segmentation_decoder_replay.py`): class_median both lines 0 / 58, nearest_pair 50 / 58. Where only one line is found the single-line
+path still produces (−0.4, +6.6) until (ii) is fixed. The "both dividers class 1" sentence in the 23:45 block, in `current_state.md`, in the roadmap log
+and in memory is withdrawn; I misread wide bottom-edge blobs as lines because my band included rows the decoder never reads.
 
 ### T-CAP-MULTILANE-HIGHWAY — multi-lane highway with lane change, requirements first (2026-11-03, PLANNED — next capability tier; **Phase 0 DONE 2026-11-08; Phases 1–2 CODE LANDED 2026-11-11, Phase G DONE 13:30, lane_model PROMOTED, first three-lane drive; Phase 3 CODE LANDED 2026-11-12 kill-switched, Unity gate pending — see the Phase 3 block below**)
 

@@ -139,6 +139,17 @@ If you are unsure which command to run, start here first.
 - **Use when:** never by hand. To change a subject or an exit class, change it here, not in a wrapper. Every tunable is an env override (`LIMIT_RETRY_*`, `JOB_LOCK_*`); `guard_now` / `guard_sleep` are the only clock accessors, which is what lets the tests step time.
 - **Tests:** `tests/test_nightly_run_guards.py` — sources the library in a sandbox with a file-backed clock, replays the 11-22 acc-sweep and process-health logs, and runs each wrapper's real `compose_subject`. Not covered: the nightly, sweep and acc-sweep wrappers as whole scripts (acc-sweep's pre-flight launches Unity).
 
+### `tools/analyze/segmentation_decoder_replay.py` (2026-12-03, T-PERC-LANE-ASSIGNMENT / T-PERC-SINGLE-LINE-FALLBACK)
+- **Purpose:** the ego-lane decoder's offline oracle — run the production segmentation model on a recording's REAL camera frames, decode the same mask with each
+  `perception.lane_assignment` rule, convert the lines as the orchestrator does (camera-model row of the road point D ahead, ground-truth lookahead depth, no
+  distance scaling), emulate both `single_line_completion` rules on one-line frames, and compare the full-pipeline pair with the ground-truth lines — per rule
+  combination and per selected lane.
+- **Run:** `python3 tools/analyze/segmentation_decoder_replay.py <rec.h5> [--max-frames N] [--json out.json]` (no Unity; MPS). The camera row IS the vehicle row —
+  `camera/frame_ids` is Unity's frame counter, never an index.
+- **Read:** "full pipeline … centre / width error vs GT" — a rule ready for a Unity A/B pairs the ego lane on multi-lane recordings (centre within ≈ 0.05 m) and
+  reproduces the legacy pair on single-lane ones to the centimetre. Reference run 2026-12-03: three-lane straight +3.11 → −0.01 m; L2 +3.17 → −0.01; C1 left lane no
+  longer paired with the road edge; s_loop / hill / highway_65 identical.
+
 ### `tools/analyze/lookahead_row_replay.py`
 
 - **Purpose:** Offline oracle for `perception.lookahead_row_source` (T-PERC-LANE-WIDTH-ON-GRADE, 2026-11-21): re-evaluates a recording's lane polynomials at the camera-model row (`perception/lookahead_row.py`) instead of the row the stack used, and prints perceived − GT width (median, std, variance, % > 1 m) both ways. Exact without the converter: width scales with the pixel gap between the two fitted lines at the row.

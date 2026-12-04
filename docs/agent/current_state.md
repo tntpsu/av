@@ -1,6 +1,30 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-02 23:45 — O5 opened: mask read shows the dividers in the mask (class 1, both); fix = decoder lane assignment, not a retrain. Previous: 2026-12-02 23:40 — the user's "All": O2 MET, O5 ACTIVE, ODD change accepted, C7 registered; 12-02 nightly clean on the promoted guard.
+**Last updated:** 2026-12-03 21:24 — O5: ego-lane decoder built behind two switches, oracle clean on six recordings, Unity A/B preregistered. Previous: 2026-12-03 21:10 — O5: the 12-02 mask reading corrected (class 1 = hood-edge artefact; the 7 m lane = the single-line path's 20 m depth + 7.0 m default); nearest_pair decoder built default-off, 50 / 58 frames at ±1.8 m.
+
+## 2026-12-03 21:24 — O5: the ego-lane decoder built (two switches, default off), oracle on six recordings, Unity A/B round 1 preregistered
+
+- **Two code fixes, no retrain:** `perception.lane_assignment: nearest_pair` (class-agnostic line clusters; the nearest left / right of the image centre,
+  judged where a line was SEEN) and `perception.single_line_completion: lane_model` (the production row and depth, the lane model's width). Full pipeline
+  offline (`tools/analyze/segmentation_decoder_replay.py`): three-lane centre error +3.11 m → −0.01 m, width +3.40 → +0.07; L2 +3.17 → −0.01; C1's
+  left-lane stretch no longer pairs the divider with the road edge; s_loop / hill / highway_65 identical to the centimetre. 9 tests; suites green.
+- **Two of my own errors found and fixed on the way:** the oracle first read the lines at Unity's row instead of the camera-model row, and then aligned camera
+  frames by `camera/frame_ids` (Unity's counter) instead of the recording index — both inflated the C1 / L2 errors until fixed.
+- **Next:** the preregistered A/B (L2, C1, s_loop, highway_65 × 2 arms × 2 regimes), then promotion if met.
+
+## 2026-12-03 21:10 — O5: CORRECTION of last night's mask read, and the decoder built behind a switch (default off)
+
+- **What I got wrong on 12-02 23:45:** "both ego-lane dividers are class 1". Read in the decoder's own fit band (rows 96–360): class 1 is a 6-row
+  hood-edge artefact (rows 377–382, 52 px wide); the dividers are class 2 — the right one continuous, the left one only in its dash rows.
+- **The real mechanism of the "7 m lane", reproduced offline to the centimetre:** the legacy decoder returns the right divider only; the orchestrator's
+  single-line path converts it at a fixed row 350 with the planner's 20 m lookahead × 0.875 as depth (the two-line path uses the camera-model row and
+  the ≈ 6 m ground-truth lookahead), so +1.8 m reads +6.59 m, and the left line is synthesised 7.0 m away → (−0.41, +6.59), the recorded pair.
+- **Built (`perception.lane_assignment: nearest_pair`, default `class_median`):** class-agnostic line clusters tracked down the band, the nearest
+  left / right of the image centre as the ego lane; recorded `perception/num_lines_detected`; offline replay tool
+  `tools/analyze/segmentation_decoder_replay.py` (real camera frames → model → both decoders → metres as production converts). On the mask
+  recording: both lines 50 / 58 frames, −1.84 / +1.82 m vs GT ±1.80; the legacy 0 / 58. 9 new tests. NOT promoted; no Unity run.
+- **Still open for the three-lane fix:** the single-line path's depth and 7.0 m default (T-PERC-SINGLE-LINE-FALLBACK) for the frames where the left
+  dashes are not in the band (8 / 58). Also: the 12-03 nightly's REAL_BREAK (two-lane picker on a lane-change drive) fixed, `6e7a8f1`.
 
 ## 2026-12-02 23:45 — O5 opened with the mask read: the dividers ARE in the mask; the three-lane defect is lane assignment (code)
 
