@@ -1,10 +1,19 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-02 23:45 — O5 opened: the mask read on highway_3lane shows BOTH ego-lane dividers in the mask as class 1 on every frame — the three-lane defect is the decoder's lane assignment (code), not training data. Previous: 2026-12-02 23:40 — the user's "All": O2 MET, O5 ACTIVE; the guard's ODD change accepted; P2 → C7; ρ stays 0.50; curve cap → later speed outcome; Phase 2 deferred; 12-02 nightly clean on the promoted guard (H8 PASS at the ruler, C1 fresh 2 successes).
+**Last updated:** 2026-12-03 20:57 — O0: the 12-03 nightly's REAL_BREAK (two-lane picker on a lane-change drive) fixed in both pickers; 12-03 nightly otherwise clean — C7's first sample PASS (0 lane changes), H8 PASS, lateral 6 / 6. Previous: 2026-12-02 23:45 — O5 opened: the mask read on highway_3lane shows BOTH ego-lane dividers in the mask as class 1 on every frame — the three-lane defect is the decoder's lane assignment (code), not training data.
 
 ---
 
 ## Queued — pick up next
+
+### T-TEST-TWO-LANE-PICKER-LANE-CHANGE — FIXED 2026-12-03 20:57 (O0; the 12-03 nightly's one REAL_BREAK): the escape test's "latest two-lane recording" picker landed on a corridor lane-change drive
+
+`tests/test_divergence_prevention.py::TestEscapePrevention::test_car_stays_within_lane_bounds` read 3.601 m on C1 12-02: the at-car cross-track vs the
+SELECTED lane re-bases by a lane width at a completed change's commit frame. `_latest_two_lane()` (and its sister
+`tests/test_real_data_validation._latest_two_lane_recording`) excluded only `lanes > 2`; both now also skip a recording whose selected lane index
+(or target lane index) moves — `_has_lane_change()`. Replayed over the newest 30 two-lane non-experiment recordings: exactly the four lane-change drives
+(C1 × 2, C4, C1 11-28) breach the 2 m bound and are now skipped; C7 (permitted, no change) stays a valid sample; both pickers choose the 12-03 H4 drive.
+10 passed, 1 skipped. The nightly's own diagnosis was right and its rubric correctly refused to widen the test. Not a car regression.
 
 ### T-O2-CORRIDOR-TRAFFIC — MET, CONFIRMED BY THE USER 2026-12-02 ("All"); gate round 2 read 12 / 12 cells 2026-12-01 19:27 (O2, traffic on the real road): the ACC and lane-change scenarios on I-79 sections, both regimes
 

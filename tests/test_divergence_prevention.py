@@ -22,6 +22,19 @@ from backend.invariant_lint import (  # noqa: E402
 STEERING_SIGN_CONTRACTS = (check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair)
 
 
+def _has_lane_change(f) -> bool:
+    """2026-12-03 (the nightly's REAL_BREAK of 12-03): a two-lane road that PERMITS changes — the I-79 corridor scenarios — re-bases the selected lane's
+    cross-track by a lane width at a completed change (C1 12-02: 3.60 m at the commit frame, decaying over the next frames). A recording in which the
+    selected lane index moves is a lane-change sample, not a divergence test's; a permitted road with no change (C7) is a valid sample. Replayed over the
+    newest 30 two-lane recordings: exactly the four lane-change drives breach the 2 m bound, nothing else."""
+    for k in ("ground_truth/selected_lane_index", "control/target_lane_index"):
+        if k in f:
+            v = np.asarray(f[k][...], dtype=float).ravel(); v = v[np.isfinite(v)]
+            if v.size > 1 and np.any(np.diff(np.rint(v)) != 0):
+                return True
+    return False
+
+
 def _latest_two_lane(recordings):
     """Divergence tests measure the car vs the SELECTED lane on a two-lane track. A lane-change recording (highway_3lane, lanes > 2) crosses 3.6 m by
     design and its perception reference sits off the dashed dividers — the mtime-latest picker must skip those (2026-11-13 PM: the L2 gate run became the
@@ -38,6 +51,8 @@ def _latest_two_lane(recordings):
                     lanes = (json.loads(f['meta/runtime_config_json'][0]).get('track') or {}).get('lanes')
                     if lanes is not None and int(lanes) > 2:
                         continue
+                if _has_lane_change(f):
+                    continue
             return p
         except Exception:
             continue

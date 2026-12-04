@@ -2555,5 +2555,22 @@
     "prevention": "A feasibility guard predicts with the model the car will actually run over the manoeuvre horizon (here the IDM behind the lead it is leaving), never with a snapshot of its own speed; tabulate the reachable outcome on the harness (commit speed x lead phase) before designing an admission rule; record the prediction and replay it from the recording so the lint judges the planner's own number; preregister the Unity A/B with the margin's re-identification as part of it, and expect the harness-identified margin to be a ranking, not Unity's number.",
     "detection_method": "Unity probe 11-26 scored failed in both regimes (LaneCompliance) -> strict-xfail reproducer + mechanism test on the lane-change harness -> 55-cell reachability grid 12-01 (planner-sized commits with the guard disabled) -> IDM-following prediction scored on the grid -> preregistered Unity A/B round 1 (12 + 3 runs) with analyze section 29 / lint lane_change_decision_contract on every recording",
     "detection_delay_iterations": 2
+  },
+  {
+    "date": "2026-12-03",
+    "commit_summary": "fix(tests): the two-lane recording pickers skip lane-change recordings (T-TEST-TWO-LANE-PICKER-LANE-CHANGE)",
+    "issue": "The nightly of 2026-12-03 reported one REAL_BREAK: tests/test_divergence_prevention.py::TestEscapePrevention::test_car_stays_within_lane_bounds read 'Car escaped lane bounds! Max lateral error: 3.601m' on recording C1 12-02 \u2014 a corridor pass-and-return. The at-car cross-track vs the SELECTED lane re-bases by one lane width (3.60 m) at the commit frame of a completed change and decays back; the picker _latest_two_lane() excluded only lanes > 2 (highway_3lane), never the two-lane permitted roads whose recordings now make up a large share of the pool (4 of the newest 30 two-lane recordings carry a lane change, all breach the 2 m bound; no other does).",
+    "deduction_eliminated": "none (a test picker); O0 \u2014 the nightly's REAL_BREAK list is clean again without widening the test's tolerance",
+    "tracks_affected": [
+      "i79_nb_km37_c1_pass_and_return",
+      "i79_nb_km37_c4_abort_accelerating_follower",
+      "(pickers: tests/test_divergence_prevention.py, tests/test_real_data_validation.py)"
+    ],
+    "root_cause": "The picker encoded only the cases seen when it was written (11-13: the three-lane L set); a two-lane road that permits changes did not exist then. The right filter is the recording's content \u2014 does the selected lane index move? \u2014 not the track's lane count or permission (C7 is permitted and has no change: a valid sample).",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "A recording picker filters on what the test measures (here: no lane change in the recording), not on a proxy of the track; replay the picker's rule over the newest N recordings whenever a new scenario family joins the pool (feedback_recording_dependent_tests_cycle); the nightly's RUBRIC correctly refused to widen the test and left it to a human.",
+    "detection_method": "nightly suite REAL_BREAK (deterministic in serial) with the agent's diagnosis; verified by replaying the rule over the newest 30 two-lane recordings (4 lane-change drives breach, nothing else) and by the picker's new choice (12-03 H4)",
+    "detection_delay_iterations": 0
   }
 ]
