@@ -2869,5 +2869,22 @@
     "prevention": "Carry selected source ID, capture simulation time/frame and validity through every transport and recorder location; test exact binding, unknown defaults, clock ordering and camera stride separately.",
     "detection_method": "Phase1 timestamp-domain audit and raw/JSON/packet transport-to-recorder round-trip tests",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-06",
+    "commit_summary": "318e567 Add causal capture geometry replay and clock diagnostics",
+    "issue": "Historical geometry used vehicle-time as an image epoch and passed plan-view planner station directly to a 3D surface-distance paint sampler. Selected images have measurable delay, so those domains cannot be silently substituted.",
+    "deduction_eliminated": "Offline provenance/geometry capability only; no scored-deduction reduction, exact command-age proof or steering qualification is claimed. Historical reports remain unchanged.",
+    "tracks_affected": [
+      "highway_65",
+      "hairpin_15",
+      "graded static-map geometry (synthetic verification)"
+    ],
+    "root_cause": "Implicit time and distance coordinate domains were carried through the development adapter without an explicit causal capture/map-station contract.",
+    "process_stage": "design",
+    "process_sub": "design/proxy-approximation",
+    "prevention": "Require direct image-bound epochs, causal sensor anchors, explicit plan-view/surface conversion and source-poison/physical-image positive controls. Make capture-contract failures visible in shared lint and validate MCAP diagnostic registry completeness.",
+    "detection_method": "Source/timestamp audit, four prospective awake/asleep first attempts, 21 new mechanism checks and full regression export-contract failure",
+    "detection_delay_iterations": 0
   }
 ]
