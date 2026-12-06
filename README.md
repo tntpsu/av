@@ -437,7 +437,7 @@ This will run tests, format code, and check for issues before each commit.
 
 ## Requirements
 
-- Python 3.8+
+- Python 3.14.3 (validated local and GitHub CI runtime)
 - PyTorch 1.12+ (required for segmentation model)
 - Unity 2021.3 LTS or later
 - FastAPI

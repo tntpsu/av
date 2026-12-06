@@ -1066,3 +1066,15 @@ If script-like files change without updating `docs/SCRIPT_RUNBOOK.md`, the check
 
 
 **Boundary training / controlled augmentation (2026-12-05 18:14):** `train_geometry_candidate.py --loss-modes uniform_ce_iou_boundary uniform_ce_iou_boundary --balance-lane-count --horizontal-flip-probability 0 --continue-after-target --require-validation-before-test` uses the masked overlap objective plus 0.1 mean per-visible-boundary recall loss. IDs never enter the model. Optional flips are train-only and reverse geometry identities after resize; round 5 missed validation with flips, so round 6 removes only that transform. Same initialization, folds and gates. Plans: `docs/plans/o5-perception-boundary-round5-2026-12-05.md`, `docs/plans/o5-perception-no-flip-round6-2026-12-05.md`, `docs/plans/o5-perception-joint-detail-round7-2026-12-05.md`, `docs/plans/o5-perception-diversity-round8-2026-12-05.md`. Joint detail training uses `--model-architecture rgb_refine_joint_v1`; defaults retain the original architecture and frozen refiner option.
+
+## GitHub Actions test workflow
+
+`.github/workflows/tests.yml` uses the validated Python 3.14.3 interpreter, matching the Mac runtime. Python 3.10 cannot import the current diagnostic f-strings; three analysis tools also use `hashlib.file_digest` (Python 3.11+). No runtime/controller change is needed to fix that CI environment drift.
+
+The full non-timing suite runs with `-m "not solve_timing" -n auto --dist loadfile`, collecting perception/trajectory/control coverage in the same pass. A separate serial `-m solve_timing -p no:xdist` pass follows, matching the nightly timing policy. The old second whole-suite coverage run is removed; no test is omitted by the split. BLAS/OpenMP each use one thread and Matplotlib uses the headless Agg backend on GitHub. Existing scoring-regression and script/runbook gates remain.
+
+GitHub's clean Linux checkout may skip recording-dependent cases whose HDF5 inputs exist only on the Mac. Its successful test count is therefore reported separately; remote CI does not certify Unity or replace the local full recording/comfort/physics gates.
+
+The runbook gate compares the push event's `before` SHA with the tested head, covering every commit in a multi-commit push. For pull requests it compares the event's base SHA with GitHub's tested merge checkout. Checkout retains history for those comparisons; an initial branch push with a zero base checks all tracked files. Changed paths are passed as an argument array, preserving spaces. A final log-only commit cannot hide an earlier script change.
+
+The SignalIntegrity writer-parity golden tests use the shared per-track missing-recording prerequisite. Each available golden still runs; absent local HDF5 files are reported as skips. An independent synthetic PP/LMPC/Stanley example always verifies the active-writer signal in CI, so missing recordings cannot erase this contract's executable coverage.

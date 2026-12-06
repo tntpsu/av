@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Project Overview
 
-**Last updated:** 2026-12-06 08:14 — capture-clock gate and causal geometry replay verified; motion/command-age and uncertainty gates remain. Previous: 2026-12-06 07:25 — Phase0 pushed; typed motion-shadow observer and development replay validated, no control activation.
+**Last updated:** 2026-12-06 08:31 — GitHub CI aligned with the validated Python runtime and isolated timing policy. Previous: 2026-12-06 08:14 — capture-clock gate and causal geometry replay verified; motion/command-age and uncertainty gates remain.
 **Current work:** perception-led lane feedback before O4 exits/merges; offline motion observer and direct-capture geometry implemented. Exact pose/command timing, uncertainty and maneuver qualification remain; production steering is map/Unity-assisted. O5 detector criteria remain met.
 
 ---
@@ -16,7 +16,7 @@ A complete autonomous vehicle (AV) pipeline running inside a **Unity 6.4 (6000.4
 | Layer | Language / Libraries |
 |---|---|
 | Simulation | Unity 6.4 / 6000.4.1f1 (C#), URP 17.4 |
-| Core stack | Python 3 |
+| Core stack | Python 3.14.3 (local and GitHub CI) |
 | ML / Vision | PyTorch ≥ 2.0, OpenCV ≥ 4.8, scikit-learn |
 | API bridge | FastAPI + uvicorn (async) |
 | Data storage | HDF5 via h5py |
