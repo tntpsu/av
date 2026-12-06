@@ -1,6 +1,6 @@
 # Perception-led lane feedback — implementation master plan
 
-**Prepared:** 2026-12-05. **Status:** user-authorized, Phase1 offline motion-shadow observer implemented on 2026-12-06; timing/uncertainty/maneuver gates remain open and runtime integration is not activated. **Baseline:** `c7f5164` (validated runtime/model/evidence), `9519287` (required fix log); both pushed to `origin/main`. The current default remains map/Unity-assisted. This plan does not change any runtime setting.
+**Prepared:** 2026-12-05. **Status:** user-authorized, Phase1 direct physics clocks and native offline motion shadow validated on 2026-12-06; command-application/uncertainty/maneuver gates remain open and runtime integration is not activated. **Baseline:** `c7f5164` (validated runtime/model/evidence), `9519287` (required fix log); both pushed to `origin/main`. The current default remains map/Unity-assisted. This plan does not change any runtime setting.
 
 **Change level:** architecture — changes estimator/reference/controller input contracts. Detector weights, speeds and scoring remain frozen through this integration experiment.
 
@@ -166,3 +166,8 @@ The main risks are coordinate/heading confusion, hidden GT paths through helpers
 **Latest progress:** [direct selected-camera clocks and causal geometry](perception-capture-alignment-report-2026-12-06.md) pass four first-attempt awake/asleep instrumentation cells. Explicit plan-view/3D station conversion is implemented and tested. The new 5,049-frame geometry replay remains development evidence; 634 physics-edge ambiguities remain ungraded. Historical proxy-time motion reports are unchanged.
 
 **Next task:** move motion replay onto native capture epochs, record/verify exact capture-pose/sensor and command epochs, and calibrate uncertainty/coverage. Freeze the age/source policy, qualify maneuver association, then wire and test the shared reference adapter. No estimated-steering activation or CNN retraining occurred.
+
+
+### Direct physics epoch checkpoint — 2026-12-06
+
+See `perception-physics-clock-report-2026-12-06.md`. The diagnosed first upload-handoff miss is preserved; a separately frozen corrected six-cell campaign passes both regimes. Only 611 of 7,561 states meet the unchanged provisional 0.30 m clearance budget; uncertainty calibration remains open. Native motion replay uses explicit physics epochs and records every unavailable/duplicate image, exact versus sparse-interpolated grade and provisional uncertainty. No priors, neural weights, steering default, speed or score thresholds moved. Command-application identity/age, held-sensor bounds, independent covariance calibration, maneuver association and every-writer candidate qualification remain. User reconfirmed order: finish perception-led feedback, then O4 exits/merges.

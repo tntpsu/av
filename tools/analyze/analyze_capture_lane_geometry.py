@@ -6,7 +6,7 @@ Keeps historical proxy-time reports unchanged. No runtime steering is wired.
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import importlib.util
 import json
 from pathlib import Path
@@ -44,11 +44,17 @@ def causal_anchor(recording, row, capture_time_s):
                         int(recording['control/target_lane_index'][index]), index)
 
 
-def prepare_capture_inputs(recording, row, road, station_map, clock):
+def prepare_capture_inputs(recording, row, road, station_map, clock, *, sensor_anchor=None, pose_phase_uncertainty_s=.02):
     if not clock['supported'] or not clock['observed_valid'][row]:
         raise ValueError('Direct selected-image capture clock unavailable or invalid')
     capture = float(clock['timestamps'][row])
-    aligned = align_capture(causal_anchor(recording, row, capture), capture, station_map)
+    anchor = sensor_anchor if sensor_anchor is not None else causal_anchor(recording, row, capture)
+    aligned = align_capture(anchor, capture, station_map)
+    if not np.isfinite(pose_phase_uncertainty_s) or not 0 <= pose_phase_uncertainty_s <= .02:
+        raise ValueError('Invalid declared pose phase uncertainty')
+    if pose_phase_uncertainty_s == 0 and (clock.get('clock') != 'direct_unity_physics' or sensor_anchor is None):
+        raise ValueError('Zero pose-phase uncertainty requires direct physics epochs and an explicit sensor anchor')
+    aligned = replace(aligned, pose_phase_uncertainty_s=pose_phase_uncertainty_s)
     lane = aligned.planned_lane
     if not 0 <= lane < road.lanes:
         raise ValueError('Planned lane outside static map')
@@ -82,7 +88,8 @@ def prepare_capture_inputs(recording, row, road, station_map, clock):
                           'explicit plan-view to 3D surface station conversion',
                           'map-aligned scalar-speed propagation; no measured course/offset correction',
                           'planned lane at causal anchor; lane-keeping association only',
-                          'simulated yaw-free gravity, zero-order held; physics phase up to 20ms',
+                          ('simulated yaw-free gravity, zero-order held; direct physics epochs' if pose_phase_uncertainty_s == 0 else
+                           'simulated yaw-free gravity, zero-order held; physics phase up to 20ms'),
                           'fixed ride height; no suspension estimate'))
     return (evidence, calibration, context, np.asarray(aligned.gravity_up_body)), aligned
 

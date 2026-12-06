@@ -312,6 +312,38 @@ def check_selected_camera_capture_clock(f: h5py.File) -> Dict[str, Any]:
                     fields=list(FIELDS), motivated_by=ref)
 
 
+def check_direct_physics_clock(f: h5py.File) -> Dict[str, Any]:
+    """Direct image/vehicle physics clocks agree with their independent identities and phase."""
+    from tools.camera_clock import direct_physics_clock
+    fid, title, ref = 'direct_physics_clock', 'Direct physics epoch provenance', 'perception physics alignment (2026-12-06)'
+    fields = ['camera/physics_clock_json', 'vehicle/physics_clock_json']
+    if not any(name in f for name in fields):
+        return _skip(fid, title, fields, ref)
+    details, failures, unknowns = [], 0, 0
+    for stream in ('camera', 'vehicle'):
+        clock = direct_physics_clock(f, stream)
+        if not clock['supported']:
+            failures += 1
+            details.append(stream + ': ' + clock['reason'])
+            continue
+        raw = np.asarray(f[stream + '/physics_clock_json'][:])
+        claimed = np.array([bool(value) for value in raw])
+        invalid = claimed & ~clock['metadata_valid']
+        backwards = clock['metadata_valid'] & ~clock['monotonic_valid']
+        age = clock['simulation_timestamps'] - clock['timestamps']
+        bad_phase = clock['pose_supported'] & (age > clock['fixed_delta_s'] + 1e-6)
+        failures += int(invalid.sum() + backwards.sum() + bad_phase.sum())
+        unknown = int((~clock['metadata_valid'] | ~clock['pose_supported']).sum())
+        unknowns += unknown
+        details.append(f"{stream}: {clock['metadata_valid_frames']}/{clock['frames']} identities; "
+                       f"{int(invalid.sum())} invalid; {int(backwards.sum())} backwards; "
+                       f"{int(bad_phase.sum())} stale physics phases; {unknown} unavailable poses")
+    severity = 'FAIL' if failures else ('WARN' if unknowns else 'PASS')
+    return _finding(fid, title, severity, '; '.join(details) + '. No historical clock reconstruction or control qualification.',
+                    value=failures, threshold='image identity, monotonic direct clocks, supported pose age <= recorded step',
+                    fields=fields, motivated_by=ref)
+
+
 def _sign_agreement(a: np.ndarray, b: np.ndarray, mask: np.ndarray, expect_opposite: bool = False):
     sa, sb = np.sign(a[mask]), np.sign(b[mask])
     if expect_opposite:
@@ -2844,7 +2876,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 
 
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
-    check_clock, check_selected_camera_capture_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
+    check_clock, check_selected_camera_capture_clock, check_direct_physics_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_stale_speed_hold_binding, check_traffic_actor_reaction,
     check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_standstill_creep, check_pose_clock_physics_step, check_spawn_pose, check_rolling_start_speed, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
 ]

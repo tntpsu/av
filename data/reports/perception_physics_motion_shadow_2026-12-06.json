@@ -1,0 +1,923 @@
+{
+  "schema_version": "direct_physics_motion_shadow_summary_v1",
+  "plan": {
+    "prepared_at": "2026-12-06T10:16:34.544767-05:00",
+    "purpose": "Direct-physics research replay, not uncertainty calibration or control promotion",
+    "eligibility": "All stored speed>2m/s and lane-change state keep; preserve every failure/duplicate/unavailable row",
+    "horizons_s": [
+      0.02,
+      0.05,
+      0.1
+    ],
+    "noise_policy": "Unchanged research priors; no fit/noise threshold tuning against these errors",
+    "source_sha256": {
+      "tools/analyze/analyze_physics_lane_state.py": "1dbfb34f51dcdccdd95e9ee6dd0ddfe019ebdf241c506fb52c1d67560a54a95a",
+      "tools/analyze/analyze_capture_lane_geometry.py": "8fe1f926169e66ae69a6d7d22075a21fbcffe98d1703bc06f7708c2fb4966c26",
+      "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+      "perception/capture_context.py": "3fa112928d9e996924e08178b952fddf9f833887c42353dbec1bd292a9878d83",
+      "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+      "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+      "physics_clock_contract.py": "97c0a2cd406d8db38e4c4f0cc42ea4b135ff99df98b4f2eb4ce77a1b5f5d7a01",
+      "tools/camera_clock.py": "1ce73b6febcc2dd49893700f1e17f7567654a6dec24824b2d281f1565607f2f3",
+      "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+      "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f",
+      "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0"
+    },
+    "runner_sha256": "c792cbe07767454730d07a99a83c1736e38025663ff7eec9308259567fbf1be3",
+    "inputs": [
+      {
+        "recording": "/Users/philtullai/av/data/training_recordings/perception_physics_clock_corrected_20261206/recording_20261206_100923.h5",
+        "sha256": "dc425032067cadaf6a54f9a92e97cc7c58cde9cd4ac0c38f2dfeaae7dd629f1c",
+        "track": "highway_65",
+        "regime": "awake"
+      },
+      {
+        "recording": "/Users/philtullai/av/data/training_recordings/perception_physics_clock_corrected_20261206/recording_20261206_101033.h5",
+        "sha256": "55d2605c740924fe832f90428b4d4dc4b50c2f1a6f6f4bf718d3badd52a83560",
+        "track": "hairpin_15",
+        "regime": "awake"
+      },
+      {
+        "recording": "/Users/philtullai/av/data/training_recordings/perception_physics_clock_corrected_20261206/recording_20261206_101142.h5",
+        "sha256": "55d2f9144298db6f0f008064df34fa83e89ba2b9496f98e847d9355bf01622b7",
+        "track": "hill_highway",
+        "regime": "awake"
+      },
+      {
+        "recording": "/Users/philtullai/av/data/training_recordings/perception_physics_clock_corrected_20261206/recording_20261206_101253.h5",
+        "sha256": "86818e1b3b23580ad7a9bf542e0b13d8ac8760be9e16378818224e681ffa2c9b",
+        "track": "highway_65",
+        "regime": "asleep"
+      },
+      {
+        "recording": "/Users/philtullai/av/data/training_recordings/perception_physics_clock_corrected_20261206/recording_20261206_101404.h5",
+        "sha256": "bd325b2961183258dbea26353c333d4069c7bb0f1be57f1b6a47d4b0e21bbd87",
+        "track": "hairpin_15",
+        "regime": "asleep"
+      },
+      {
+        "recording": "/Users/philtullai/av/data/training_recordings/perception_physics_clock_corrected_20261206/recording_20261206_101515.h5",
+        "sha256": "f0c1ffd0435711fa3bb12fae099a5d5e003710ce40e3adb46283410bd0f375d6",
+        "track": "hill_highway",
+        "regime": "asleep"
+      }
+    ]
+  },
+  "cells": [
+    {
+      "track": "highway_65",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_physics_clock_corrected_20261206/recording_20261206_100923.h5",
+      "recording_sha256": "dc425032067cadaf6a54f9a92e97cc7c58cde9cd4ac0c38f2dfeaae7dd629f1c",
+      "artifact": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-physics-clock-corrected-20261206/native-shadow/highway_65_awake.json",
+      "artifact_sha256": "dd3a127882715cb6c0bf3cd934fa0b2f2ef63842b97e783b648dcb19aa9e2ad9",
+      "summary": {
+        "attempted": 1274,
+        "states": 1274,
+        "graded": 1273,
+        "grade_status_counts": {
+          "truth_bracket_not_stable_lane_keeping": 1,
+          "interpolated_direct_physics_pose_development": 1022,
+          "exact_recorded_physics_pose_development": 251
+        },
+        "accepted_observations": 1274,
+        "research_budget_met_states": 17,
+        "position_error_m": {
+          "abs_p50": 0.004280045271402466,
+          "abs_p95": 0.012572372589420672,
+          "abs_max": 0.023144904201263472
+        },
+        "position_error_m_development_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.07535977464418371,
+          "abs_p95": 0.1123760949345741,
+          "abs_max": 0.1509669482861885
+        },
+        "body_error_deg_development_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.0905287612842059,
+          "abs_p95": 0.2195277547322256,
+          "abs_max": 0.4716326120074833
+        },
+        "course_error_deg_development_3sigma_coverage_pct": 100.0
+      },
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1274,
+          "states": 1274,
+          "graded": 1274,
+          "grade_status_counts": {
+            "interpolated_direct_physics_pose_development": 1274
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 11,
+          "position_error_m": {
+            "abs_p50": 0.004153528263758366,
+            "abs_p95": 0.012867041737162306,
+            "abs_max": 0.024383876277812355
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.07539159853625964,
+            "abs_p95": 0.11237746623722987,
+            "abs_max": 0.15114939988511447
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.08607876816290552,
+            "abs_p95": 0.20274406920671645,
+            "abs_max": 0.4215300012315548
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        },
+        "0.05": {
+          "attempted": 1274,
+          "states": 1274,
+          "graded": 1273,
+          "grade_status_counts": {
+            "interpolated_direct_physics_pose_development": 1273,
+            "outside_supported_truth_bracket": 1
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 2,
+          "position_error_m": {
+            "abs_p50": 0.003933164917787169,
+            "abs_p95": 0.013428597868802497,
+            "abs_max": 0.026133144129154795
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.07535977464418371,
+            "abs_p95": 0.11243052042016165,
+            "abs_max": 0.1516111312144444
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.0810920857463929,
+            "abs_p95": 0.18235847299174132,
+            "abs_max": 0.3555372747839347
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        },
+        "0.1": {
+          "attempted": 1274,
+          "states": 1274,
+          "graded": 1272,
+          "grade_status_counts": {
+            "interpolated_direct_physics_pose_development": 1272,
+            "outside_supported_truth_bracket": 2
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 0,
+          "position_error_m": {
+            "abs_p50": 0.0037112200455619027,
+            "abs_p95": 0.01450381730252125,
+            "abs_max": 0.02853533125194896
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.07535179847033603,
+            "abs_p95": 0.11217098285943358,
+            "abs_max": 0.15558414741482599
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.07158985478379692,
+            "abs_p95": 0.15599252132629604,
+            "abs_max": 0.2961058672926828
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        }
+      },
+      "source_sha256": {
+        "perception/capture_context.py": "3fa112928d9e996924e08178b952fddf9f833887c42353dbec1bd292a9878d83",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "physics_clock_contract.py": "97c0a2cd406d8db38e4c4f0cc42ea4b135ff99df98b4f2eb4ce77a1b5f5d7a01",
+        "tools/camera_clock.py": "1ce73b6febcc2dd49893700f1e17f7567654a6dec24824b2d281f1565607f2f3",
+        "tools/analyze/analyze_capture_lane_geometry.py": "8fe1f926169e66ae69a6d7d22075a21fbcffe98d1703bc06f7708c2fb4966c26",
+        "tools/analyze/analyze_physics_lane_state.py": "1dbfb34f51dcdccdd95e9ee6dd0ddfe019ebdf241c506fb52c1d67560a54a95a",
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0"
+      }
+    },
+    {
+      "track": "hairpin_15",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_physics_clock_corrected_20261206/recording_20261206_101033.h5",
+      "recording_sha256": "55d2605c740924fe832f90428b4d4dc4b50c2f1a6f6f4bf718d3badd52a83560",
+      "artifact": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-physics-clock-corrected-20261206/native-shadow/hairpin_15_awake.json",
+      "artifact_sha256": "50a08240774ec0534e3e7c5c8ee4a370b877e137fa9747e15d246b0626757d1a",
+      "summary": {
+        "attempted": 1274,
+        "states": 1274,
+        "graded": 1273,
+        "grade_status_counts": {
+          "truth_bracket_not_stable_lane_keeping": 1,
+          "exact_recorded_physics_pose_development": 261,
+          "interpolated_direct_physics_pose_development": 1012
+        },
+        "accepted_observations": 1274,
+        "research_budget_met_states": 289,
+        "position_error_m": {
+          "abs_p50": 0.008350346216998705,
+          "abs_p95": 0.03038797716190216,
+          "abs_max": 0.06900057694799466
+        },
+        "position_error_m_development_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.08962221832380834,
+          "abs_p95": 0.41986951177489157,
+          "abs_max": 0.49295821280497165
+        },
+        "body_error_deg_development_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.2049949851728068,
+          "abs_p95": 0.5597506073497802,
+          "abs_max": 1.0191517573700817
+        },
+        "course_error_deg_development_3sigma_coverage_pct": 100.0
+      },
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1274,
+          "states": 1274,
+          "graded": 1272,
+          "grade_status_counts": {
+            "truth_bracket_not_stable_lane_keeping": 1,
+            "interpolated_direct_physics_pose_development": 1272,
+            "outside_supported_truth_bracket": 1
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 30,
+          "position_error_m": {
+            "abs_p50": 0.008273811510585038,
+            "abs_p95": 0.030468201616568873,
+            "abs_max": 0.06920163283845082
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.08990497680215415,
+            "abs_p95": 0.42526037399059624,
+            "abs_max": 0.4979169480830702
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.1860944659400412,
+            "abs_p95": 0.5210023628842946,
+            "abs_max": 0.9619869083202932
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        },
+        "0.05": {
+          "attempted": 1274,
+          "states": 1274,
+          "graded": 1272,
+          "grade_status_counts": {
+            "truth_bracket_not_stable_lane_keeping": 1,
+            "interpolated_direct_physics_pose_development": 1272,
+            "outside_supported_truth_bracket": 1
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 1,
+          "position_error_m": {
+            "abs_p50": 0.008164181569341733,
+            "abs_p95": 0.031088889092529836,
+            "abs_max": 0.07064806382752242
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.0905836350342645,
+            "abs_p95": 0.43424386152244315,
+            "abs_max": 0.5485452681851227
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.17246184987895571,
+            "abs_p95": 0.5172351830159675,
+            "abs_max": 1.1463302168571106
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        },
+        "0.1": {
+          "attempted": 1274,
+          "states": 1274,
+          "graded": 1272,
+          "grade_status_counts": {
+            "interpolated_direct_physics_pose_development": 1272,
+            "outside_supported_truth_bracket": 2
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 0,
+          "position_error_m": {
+            "abs_p50": 0.008262227210899531,
+            "abs_p95": 0.031726991638978255,
+            "abs_max": 0.07164869363680237
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.09245415014063138,
+            "abs_p95": 0.45525388018971147,
+            "abs_max": 0.8515038804081324
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.14914814505453283,
+            "abs_p95": 0.591878540901471,
+            "abs_max": 1.9635697534349275
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        }
+      },
+      "source_sha256": {
+        "perception/capture_context.py": "3fa112928d9e996924e08178b952fddf9f833887c42353dbec1bd292a9878d83",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "physics_clock_contract.py": "97c0a2cd406d8db38e4c4f0cc42ea4b135ff99df98b4f2eb4ce77a1b5f5d7a01",
+        "tools/camera_clock.py": "1ce73b6febcc2dd49893700f1e17f7567654a6dec24824b2d281f1565607f2f3",
+        "tools/analyze/analyze_capture_lane_geometry.py": "8fe1f926169e66ae69a6d7d22075a21fbcffe98d1703bc06f7708c2fb4966c26",
+        "tools/analyze/analyze_physics_lane_state.py": "1dbfb34f51dcdccdd95e9ee6dd0ddfe019ebdf241c506fb52c1d67560a54a95a",
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0"
+      }
+    },
+    {
+      "track": "hill_highway",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_physics_clock_corrected_20261206/recording_20261206_101142.h5",
+      "recording_sha256": "55d2f9144298db6f0f008064df34fa83e89ba2b9496f98e847d9355bf01622b7",
+      "artifact": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-physics-clock-corrected-20261206/native-shadow/hill_highway_awake.json",
+      "artifact_sha256": "548cfe4bf9c05d6352244f700456a6582aad962b00a27eba70cc08efa6a02e40",
+      "summary": {
+        "attempted": 1295,
+        "states": 1295,
+        "graded": 1294,
+        "grade_status_counts": {
+          "truth_bracket_not_stable_lane_keeping": 1,
+          "exact_recorded_physics_pose_development": 268,
+          "interpolated_direct_physics_pose_development": 1026
+        },
+        "accepted_observations": 1295,
+        "research_budget_met_states": 15,
+        "position_error_m": {
+          "abs_p50": 0.005690787666551733,
+          "abs_p95": 0.019991907147160766,
+          "abs_max": 0.029275107182350935
+        },
+        "position_error_m_development_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.05835818315147012,
+          "abs_p95": 0.12916904374389995,
+          "abs_max": 0.18648627227055575
+        },
+        "body_error_deg_development_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.15987245921388468,
+          "abs_p95": 0.3798846483551987,
+          "abs_max": 0.7213752468420578
+        },
+        "course_error_deg_development_3sigma_coverage_pct": 100.0
+      },
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1295,
+          "states": 1295,
+          "graded": 1293,
+          "grade_status_counts": {
+            "truth_bracket_not_stable_lane_keeping": 1,
+            "interpolated_direct_physics_pose_development": 1293,
+            "outside_supported_truth_bracket": 1
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 10,
+          "position_error_m": {
+            "abs_p50": 0.005817562103727525,
+            "abs_p95": 0.020995308209314077,
+            "abs_max": 0.03140920480820908
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.058870973648198884,
+            "abs_p95": 0.1301854251871405,
+            "abs_max": 0.18785232786999176
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.14562608805927765,
+            "abs_p95": 0.3482937799113216,
+            "abs_max": 0.6651297594696763
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        },
+        "0.05": {
+          "attempted": 1295,
+          "states": 1295,
+          "graded": 1294,
+          "grade_status_counts": {
+            "interpolated_direct_physics_pose_development": 1294,
+            "outside_supported_truth_bracket": 1
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 1,
+          "position_error_m": {
+            "abs_p50": 0.0062696889236311115,
+            "abs_p95": 0.02251255832499615,
+            "abs_max": 0.03472568500579598
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.05945383156522856,
+            "abs_p95": 0.13313340698363307,
+            "abs_max": 0.21344091863337614
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.12850672113349906,
+            "abs_p95": 0.3070488223115474,
+            "abs_max": 0.5881251867212356
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        },
+        "0.1": {
+          "attempted": 1295,
+          "states": 1295,
+          "graded": 1293,
+          "grade_status_counts": {
+            "interpolated_direct_physics_pose_development": 1293,
+            "outside_supported_truth_bracket": 2
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 0,
+          "position_error_m": {
+            "abs_p50": 0.007110077871001597,
+            "abs_p95": 0.025082215424961873,
+            "abs_max": 0.03934408727656291
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.061385008322292274,
+            "abs_p95": 0.14432340222267595,
+            "abs_max": 0.31495762456645277
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.1057878694807021,
+            "abs_p95": 0.25513841982887253,
+            "abs_max": 0.4771809429914519
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        }
+      },
+      "source_sha256": {
+        "perception/capture_context.py": "3fa112928d9e996924e08178b952fddf9f833887c42353dbec1bd292a9878d83",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "physics_clock_contract.py": "97c0a2cd406d8db38e4c4f0cc42ea4b135ff99df98b4f2eb4ce77a1b5f5d7a01",
+        "tools/camera_clock.py": "1ce73b6febcc2dd49893700f1e17f7567654a6dec24824b2d281f1565607f2f3",
+        "tools/analyze/analyze_capture_lane_geometry.py": "8fe1f926169e66ae69a6d7d22075a21fbcffe98d1703bc06f7708c2fb4966c26",
+        "tools/analyze/analyze_physics_lane_state.py": "1dbfb34f51dcdccdd95e9ee6dd0ddfe019ebdf241c506fb52c1d67560a54a95a",
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0"
+      }
+    },
+    {
+      "track": "highway_65",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_physics_clock_corrected_20261206/recording_20261206_101253.h5",
+      "recording_sha256": "86818e1b3b23580ad7a9bf542e0b13d8ac8760be9e16378818224e681ffa2c9b",
+      "artifact": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-physics-clock-corrected-20261206/native-shadow/highway_65_asleep.json",
+      "artifact_sha256": "9532caa51f20635c901de3151dfc2c7484bf518590a8ee56cd60d2ecbdd9b3c5",
+      "summary": {
+        "attempted": 1235,
+        "states": 1235,
+        "graded": 1233,
+        "grade_status_counts": {
+          "truth_bracket_not_stable_lane_keeping": 2,
+          "interpolated_direct_physics_pose_development": 1001,
+          "exact_recorded_physics_pose_development": 232
+        },
+        "accepted_observations": 1235,
+        "research_budget_met_states": 18,
+        "position_error_m": {
+          "abs_p50": 0.004016893816712663,
+          "abs_p95": 0.011896722324504026,
+          "abs_max": 0.02097879316934992
+        },
+        "position_error_m_development_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.07458422759065036,
+          "abs_p95": 0.11097398939225697,
+          "abs_max": 0.14694383931185706
+        },
+        "body_error_deg_development_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.09190799633196242,
+          "abs_p95": 0.20984124467405044,
+          "abs_max": 0.40877917774929967
+        },
+        "course_error_deg_development_3sigma_coverage_pct": 100.0
+      },
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1235,
+          "states": 1235,
+          "graded": 1234,
+          "grade_status_counts": {
+            "truth_bracket_not_stable_lane_keeping": 1,
+            "interpolated_direct_physics_pose_development": 1234
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 10,
+          "position_error_m": {
+            "abs_p50": 0.003800434914798534,
+            "abs_p95": 0.012469146584095935,
+            "abs_max": 0.02211953372357267
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.07457914868237933,
+            "abs_p95": 0.1109684897416586,
+            "abs_max": 0.14700276514198773
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.08770605747185461,
+            "abs_p95": 0.19207484897889965,
+            "abs_max": 0.36132529867917335
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        },
+        "0.05": {
+          "attempted": 1235,
+          "states": 1235,
+          "graded": 1234,
+          "grade_status_counts": {
+            "truth_bracket_not_stable_lane_keeping": 1,
+            "interpolated_direct_physics_pose_development": 1234
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 1,
+          "position_error_m": {
+            "abs_p50": 0.003562392217142829,
+            "abs_p95": 0.013241185897052908,
+            "abs_max": 0.023766079365922455
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.07458892488603466,
+            "abs_p95": 0.1109684897416586,
+            "abs_max": 0.14712750977928338
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.08191540455899571,
+            "abs_p95": 0.16980882614807058,
+            "abs_max": 0.3025996649199972
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        },
+        "0.1": {
+          "attempted": 1235,
+          "states": 1235,
+          "graded": 1234,
+          "grade_status_counts": {
+            "interpolated_direct_physics_pose_development": 1234,
+            "outside_supported_truth_bracket": 1
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 0,
+          "position_error_m": {
+            "abs_p50": 0.0034291034029686474,
+            "abs_p95": 0.014270119173794737,
+            "abs_max": 0.026285791156192007
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.07457914868237933,
+            "abs_p95": 0.11092175452469827,
+            "abs_max": 0.14763148017741112
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.06965588029828192,
+            "abs_p95": 0.14733413443037355,
+            "abs_max": 0.2601612903986466
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        }
+      },
+      "source_sha256": {
+        "perception/capture_context.py": "3fa112928d9e996924e08178b952fddf9f833887c42353dbec1bd292a9878d83",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "physics_clock_contract.py": "97c0a2cd406d8db38e4c4f0cc42ea4b135ff99df98b4f2eb4ce77a1b5f5d7a01",
+        "tools/camera_clock.py": "1ce73b6febcc2dd49893700f1e17f7567654a6dec24824b2d281f1565607f2f3",
+        "tools/analyze/analyze_capture_lane_geometry.py": "8fe1f926169e66ae69a6d7d22075a21fbcffe98d1703bc06f7708c2fb4966c26",
+        "tools/analyze/analyze_physics_lane_state.py": "1dbfb34f51dcdccdd95e9ee6dd0ddfe019ebdf241c506fb52c1d67560a54a95a",
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0"
+      }
+    },
+    {
+      "track": "hairpin_15",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_physics_clock_corrected_20261206/recording_20261206_101404.h5",
+      "recording_sha256": "bd325b2961183258dbea26353c333d4069c7bb0f1be57f1b6a47d4b0e21bbd87",
+      "artifact": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-physics-clock-corrected-20261206/native-shadow/hairpin_15_asleep.json",
+      "artifact_sha256": "f42fcb1219e7f0271c269a0a29b42b2fba22064104ac20551923248c45cbd46b",
+      "summary": {
+        "attempted": 1236,
+        "states": 1236,
+        "graded": 1235,
+        "grade_status_counts": {
+          "truth_bracket_not_stable_lane_keeping": 1,
+          "exact_recorded_physics_pose_development": 212,
+          "interpolated_direct_physics_pose_development": 1023
+        },
+        "accepted_observations": 1236,
+        "research_budget_met_states": 256,
+        "position_error_m": {
+          "abs_p50": 0.008738898612942414,
+          "abs_p95": 0.0366645004228121,
+          "abs_max": 0.07330049923118165
+        },
+        "position_error_m_development_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.10395834879445587,
+          "abs_p95": 0.4605278609438523,
+          "abs_max": 0.6563319315655669
+        },
+        "body_error_deg_development_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.22783819897897323,
+          "abs_p95": 0.6471378804754742,
+          "abs_max": 1.0423788044264242
+        },
+        "course_error_deg_development_3sigma_coverage_pct": 100.0
+      },
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1236,
+          "states": 1236,
+          "graded": 1235,
+          "grade_status_counts": {
+            "truth_bracket_not_stable_lane_keeping": 1,
+            "interpolated_direct_physics_pose_development": 1235
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 36,
+          "position_error_m": {
+            "abs_p50": 0.008767820762631162,
+            "abs_p95": 0.03698238660087732,
+            "abs_max": 0.07409169886905542
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.10444108394478367,
+            "abs_p95": 0.4672553936179688,
+            "abs_max": 0.6880126627525697
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.22132486249447805,
+            "abs_p95": 0.608778120330437,
+            "abs_max": 1.0911169100172204
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        },
+        "0.05": {
+          "attempted": 1236,
+          "states": 1236,
+          "graded": 1234,
+          "grade_status_counts": {
+            "truth_bracket_not_stable_lane_keeping": 1,
+            "interpolated_direct_physics_pose_development": 1234,
+            "outside_supported_truth_bracket": 1
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 7,
+          "position_error_m": {
+            "abs_p50": 0.008681918305903813,
+            "abs_p95": 0.0377952374269172,
+            "abs_max": 0.07580831596887871
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.10448001853870101,
+            "abs_p95": 0.4836242864014386,
+            "abs_max": 0.7941681961481599
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.21029150389855306,
+            "abs_p95": 0.6093269801908696,
+            "abs_max": 1.3732197315483616
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        },
+        "0.1": {
+          "attempted": 1236,
+          "states": 1236,
+          "graded": 1234,
+          "grade_status_counts": {
+            "interpolated_direct_physics_pose_development": 1234,
+            "outside_supported_truth_bracket": 2
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 0,
+          "position_error_m": {
+            "abs_p50": 0.008515545291807092,
+            "abs_p95": 0.03827031686930871,
+            "abs_max": 0.0785827422554799
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.10640977556467679,
+            "abs_p95": 0.5164378795116309,
+            "abs_max": 1.0640673880013976
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 99.75688816855754,
+          "course_error_deg": {
+            "abs_p50": 0.18281946806601485,
+            "abs_p95": 0.7120114415179464,
+            "abs_max": 2.267083433176641
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        }
+      },
+      "source_sha256": {
+        "perception/capture_context.py": "3fa112928d9e996924e08178b952fddf9f833887c42353dbec1bd292a9878d83",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "physics_clock_contract.py": "97c0a2cd406d8db38e4c4f0cc42ea4b135ff99df98b4f2eb4ce77a1b5f5d7a01",
+        "tools/camera_clock.py": "1ce73b6febcc2dd49893700f1e17f7567654a6dec24824b2d281f1565607f2f3",
+        "tools/analyze/analyze_capture_lane_geometry.py": "8fe1f926169e66ae69a6d7d22075a21fbcffe98d1703bc06f7708c2fb4966c26",
+        "tools/analyze/analyze_physics_lane_state.py": "1dbfb34f51dcdccdd95e9ee6dd0ddfe019ebdf241c506fb52c1d67560a54a95a",
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0"
+      }
+    },
+    {
+      "track": "hill_highway",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_physics_clock_corrected_20261206/recording_20261206_101515.h5",
+      "recording_sha256": "f0c1ffd0435711fa3bb12fae099a5d5e003710ce40e3adb46283410bd0f375d6",
+      "artifact": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-physics-clock-corrected-20261206/native-shadow/hill_highway_asleep.json",
+      "artifact_sha256": "1487b58beeffb59601263af41c614c61925353205e31fe14674e7916031ef461",
+      "summary": {
+        "attempted": 1247,
+        "states": 1247,
+        "graded": 1246,
+        "grade_status_counts": {
+          "truth_bracket_not_stable_lane_keeping": 1,
+          "interpolated_direct_physics_pose_development": 1007,
+          "exact_recorded_physics_pose_development": 239
+        },
+        "accepted_observations": 1247,
+        "research_budget_met_states": 16,
+        "position_error_m": {
+          "abs_p50": 0.005457844602831163,
+          "abs_p95": 0.018886294848868723,
+          "abs_max": 0.04081581949618984
+        },
+        "position_error_m_development_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.06167260193219133,
+          "abs_p95": 0.12680540555376624,
+          "abs_max": 0.18697681431257082
+        },
+        "body_error_deg_development_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.14953603732818638,
+          "abs_p95": 0.3916343843135076,
+          "abs_max": 1.06487846268413
+        },
+        "course_error_deg_development_3sigma_coverage_pct": 100.0
+      },
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1247,
+          "states": 1247,
+          "graded": 1246,
+          "grade_status_counts": {
+            "truth_bracket_not_stable_lane_keeping": 1,
+            "interpolated_direct_physics_pose_development": 1246
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 11,
+          "position_error_m": {
+            "abs_p50": 0.005665036647148791,
+            "abs_p95": 0.019921176819126474,
+            "abs_max": 0.04490550605015198
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.06171007854615358,
+            "abs_p95": 0.1273834372348661,
+            "abs_max": 0.2019183617145495
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.13808047482670793,
+            "abs_p95": 0.36165900519260347,
+            "abs_max": 0.9746996820408644
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        },
+        "0.05": {
+          "attempted": 1247,
+          "states": 1247,
+          "graded": 1247,
+          "grade_status_counts": {
+            "interpolated_direct_physics_pose_development": 1247
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 1,
+          "position_error_m": {
+            "abs_p50": 0.006041522646718311,
+            "abs_p95": 0.02188262807077901,
+            "abs_max": 0.050147248390130406
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.061891674771461624,
+            "abs_p95": 0.12958717106308792,
+            "abs_max": 0.25086322933958205
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.12466972674435983,
+            "abs_p95": 0.32021247505922606,
+            "abs_max": 0.8552426087092749
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        },
+        "0.1": {
+          "attempted": 1247,
+          "states": 1247,
+          "graded": 1245,
+          "grade_status_counts": {
+            "interpolated_direct_physics_pose_development": 1245,
+            "outside_supported_truth_bracket": 2
+          },
+          "accepted_observations": 0,
+          "research_budget_met_states": 0,
+          "position_error_m": {
+            "abs_p50": 0.006874091641736024,
+            "abs_p95": 0.024110964771988905,
+            "abs_max": 0.05742420431921191
+          },
+          "position_error_m_development_3sigma_coverage_pct": 100.0,
+          "body_error_deg": {
+            "abs_p50": 0.06427750753320906,
+            "abs_p95": 0.1375256615039263,
+            "abs_max": 0.3619746530779964
+          },
+          "body_error_deg_development_3sigma_coverage_pct": 100.0,
+          "course_error_deg": {
+            "abs_p50": 0.10064303776984193,
+            "abs_p95": 0.2710062667534892,
+            "abs_max": 0.7011453453813238
+          },
+          "course_error_deg_development_3sigma_coverage_pct": 100.0
+        }
+      },
+      "source_sha256": {
+        "perception/capture_context.py": "3fa112928d9e996924e08178b952fddf9f833887c42353dbec1bd292a9878d83",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "physics_clock_contract.py": "97c0a2cd406d8db38e4c4f0cc42ea4b135ff99df98b4f2eb4ce77a1b5f5d7a01",
+        "tools/camera_clock.py": "1ce73b6febcc2dd49893700f1e17f7567654a6dec24824b2d281f1565607f2f3",
+        "tools/analyze/analyze_capture_lane_geometry.py": "8fe1f926169e66ae69a6d7d22075a21fbcffe98d1703bc06f7708c2fb4966c26",
+        "tools/analyze/analyze_physics_lane_state.py": "1dbfb34f51dcdccdd95e9ee6dd0ddfe019ebdf241c506fb52c1d67560a54a95a",
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0"
+      }
+    }
+  ],
+  "qualified_for_control": false,
+  "remaining": [
+    "generic command identity and input-application epoch",
+    "bounded held-sensor/motion and calibrated independent uncertainty coverage",
+    "persistent origin/target/boundary association",
+    "all-writer shared candidate reference and source poisoning",
+    "paired closed-loop comparisons and39cases x2beforepromotion",
+    "O4exit/merge topology, route lane deadlines and scenario qualification afterward"
+  ],
+  "total_eligible_frames": 7561,
+  "provisional_clearance_budget_met_frames": 611,
+  "provisional_clearance_budget_met_pct": 8.080941674381696,
+  "uncertainty_gate": "OPEN; unchanged provisional uncertainty is too wide for most states; no bounds reduced"
+}

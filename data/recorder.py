@@ -342,6 +342,7 @@ class DataRecorder:
         for field, dtype in (("capture_unity_time", np.float64), ("capture_unity_frame_count", np.int64),
                              ("capture_source_frame_id", np.int64), ("capture_clock_valid", np.uint8)):
             self.h5_file.create_dataset("camera/" + field, shape=(0,), maxshape=max_shape, dtype=dtype)
+        self.h5_file.create_dataset("camera/physics_clock_json", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding="utf-8"))
         # 1 where the stored image is a zero placeholder (camera stride, 2026-10-01).
         self.h5_file.create_dataset(
             "camera/image_is_placeholder",
@@ -681,6 +682,7 @@ class DataRecorder:
             maxshape=max_shape,
             dtype=np.float32
         )
+        self.h5_file.create_dataset("vehicle/physics_clock_json", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding="utf-8"))
         self.h5_file.create_dataset(
             "vehicle/unity_time",
             shape=(0,),
@@ -5309,6 +5311,7 @@ class DataRecorder:
         capture_unity_frames = []
         capture_source_frames = []
         capture_clock_valid = []
+        capture_physics_clocks = []
         resized_count = 0
         
         placeholders = []
@@ -5335,6 +5338,7 @@ class DataRecorder:
             capture_unity_frames.append(getattr(frame.camera_frame, 'capture_unity_frame_count', -1))
             capture_source_frames.append(getattr(frame.camera_frame, 'capture_source_frame_id', -1))
             capture_clock_valid.append(int(getattr(frame.camera_frame, 'capture_clock_valid', False)))
+            capture_physics_clocks.append(str(getattr(frame.camera_frame, 'capture_physics_clock_json', '') or ''))
 
         self._debug_print(
             f"[RECORDER_CAMERA_PREP] duration={time.time() - section_start:.3f}s "
@@ -5369,7 +5373,7 @@ class DataRecorder:
             self.h5_file["camera/images"].resize((new_size, 480, 640, 3))
             self.h5_file["camera/timestamps"].resize((new_size,))
             self.h5_file["camera/frame_ids"].resize((new_size,))
-            for field in ("capture_unity_time", "capture_unity_frame_count", "capture_source_frame_id", "capture_clock_valid"):
+            for field in ("capture_unity_time", "capture_unity_frame_count", "capture_source_frame_id", "capture_clock_valid", "physics_clock_json"):
                 self.h5_file["camera/" + field].resize((new_size,))
             self.h5_file["camera/image_is_placeholder"].resize((new_size,))
             self._debug_print(f"[RECORDER_CAMERA_RESIZE_DS] duration={time.time() - resize_start:.3f}s")
@@ -5388,6 +5392,7 @@ class DataRecorder:
             self.h5_file["camera/capture_unity_frame_count"][current_size:] = np.asarray(capture_unity_frames, dtype=np.int64)
             self.h5_file["camera/capture_source_frame_id"][current_size:] = np.asarray(capture_source_frames, dtype=np.int64)
             self.h5_file["camera/capture_clock_valid"][current_size:] = np.asarray(capture_clock_valid, dtype=np.uint8)
+            self.h5_file["camera/physics_clock_json"][current_size:] = capture_physics_clocks
             self.h5_file["camera/image_is_placeholder"][current_size:] = np.array(placeholders, dtype=np.uint8)
             self._debug_print(f"[RECORDER_CAMERA_WRITE] duration={time.time() - write_start:.3f}s")
 
@@ -5564,6 +5569,7 @@ class DataRecorder:
         tyre_substeps_list = []
         timestamps = []
         unity_times = []
+        vehicle_physics_clocks = []
         unity_frame_counts = []
         unity_delta_times = []
         unity_smooth_delta_times = []
@@ -5978,6 +5984,7 @@ class DataRecorder:
             tyre_substeps_list.append(int(getattr(vs, 'tyre_substeps', 0) or 0))
             timestamps.append(vs.timestamp)
             unity_times.append(unity_time)
+            vehicle_physics_clocks.append(str(getattr(vs, "physics_clock_json", "") or ""))
             unity_frame_counts.append(unity_frame_count)
             unity_delta_times.append(getattr(vs, 'unity_delta_time', 0.0))
             unity_smooth_delta_times.append(getattr(vs, 'unity_smooth_delta_time', 0.0))
@@ -6750,7 +6757,7 @@ class DataRecorder:
                        "camera_lookahead_screen_y", "ground_truth_lookahead_distance",
                        "right_lane_fiducials_point_count", "right_lane_fiducials_horizon_meters",
                        "right_lane_fiducials_spacing_meters", "right_lane_fiducials_enabled",
-                       "unity_time", "unity_frame_count", "unity_delta_time",
+                       "physics_clock_json", "unity_time", "unity_frame_count", "unity_delta_time",
                        "unity_smooth_delta_time", "unity_unscaled_delta_time",
                        "unity_time_scale"]:
                 if key in _WHEEL_4_KEYS:
@@ -6961,6 +6968,7 @@ class DataRecorder:
             self.h5_file["vehicle/speed_clamp_cut_mps"][current_size:] = speed_clamp_cuts
             self.h5_file["vehicle/tyre_substeps"][current_size:] = tyre_substeps_list
             self.h5_file["vehicle/unity_time"][current_size:] = np.array(unity_times, dtype=np.float64)
+            self.h5_file["vehicle/physics_clock_json"][current_size:] = vehicle_physics_clocks
             self.h5_file["vehicle/unity_frame_count"][current_size:] = np.array(unity_frame_counts, dtype=np.int32)
             self.h5_file["vehicle/unity_delta_time"][current_size:] = np.array(unity_delta_times, dtype=np.float32)
             self.h5_file["vehicle/unity_smooth_delta_time"][current_size:] = np.array(unity_smooth_delta_times, dtype=np.float32)

@@ -183,6 +183,7 @@ public class CameraCapture : MonoBehaviour
     private float[] bufferPendingReadbackStart = new float[2];
     private int[] bufferPendingUnityFrameCount = new int[2];
     private float[] bufferPendingUnityTime = new float[2];
+    private string[] bufferPendingPhysicsClockJson = new string[2];
     private float[] bufferPendingRealtime = new float[2];
     private float[] bufferPendingUnscaledTime = new float[2];
     private float[] bufferPendingTimeScale = new float[2];
@@ -235,6 +236,7 @@ public class CameraCapture : MonoBehaviour
         public int frameId;
         public int captureUnityFrameCount;
         public float captureUnityTime;
+        public string capturePhysicsClockJson;
         public float captureRealtimeSinceStartup;
         public float captureUnscaledTime;
         public float captureTimeScale;
@@ -618,6 +620,13 @@ public class CameraCapture : MonoBehaviour
         RenderTexture previousTarget = targetCamera.targetTexture;
         Rect previousRect = targetCamera.rect;
 
+        Rigidbody clockBody = targetCamera.GetComponentInParent<Rigidbody>();
+        CarController clockCar = targetCamera.GetComponentInParent<CarController>();
+        string physicsClockJson = PhysicsClockTrace.Snapshot(
+            "camera", frameCount, clockBody,
+            clockCar != null && clockBody != null && clockCar.gameObject == clockBody.gameObject,
+            clockCar == null || clockCar.groundTruthMode
+        );
         targetCamera.targetTexture = currentRT;
         targetCamera.rect = new Rect(0f, 0f, 1f, 1f);
         targetCamera.Render();
@@ -722,6 +731,7 @@ public class CameraCapture : MonoBehaviour
             bufferPendingReadbackStart[bufIdx] = nowRealtime;
             bufferPendingUnityFrameCount[bufIdx] = captureUnityFrameCount;
             bufferPendingUnityTime[bufIdx] = captureUnityTime;
+            bufferPendingPhysicsClockJson[bufIdx] = physicsClockJson;
             bufferPendingRealtime[bufIdx] = captureRealtime;
             bufferPendingUnscaledTime[bufIdx] = captureUnscaled;
             bufferPendingTimeScale[bufIdx] = captureTimeScale;
@@ -788,6 +798,7 @@ public class CameraCapture : MonoBehaviour
                 frameId,
                 captureUnityFrameCount,
                 captureUnityTime,
+                physicsClockJson,
                 captureRealtime,
                 captureUnscaled,
                 captureTimeScale,
@@ -895,6 +906,7 @@ public class CameraCapture : MonoBehaviour
         float readbackStart = bufferPendingReadbackStart[bufferIndex];
         int captureUnityFrameCount = bufferPendingUnityFrameCount[bufferIndex];
         float captureUnityTime = bufferPendingUnityTime[bufferIndex];
+        string physicsClockJson = bufferPendingPhysicsClockJson[bufferIndex];
         float captureRealtime = bufferPendingRealtime[bufferIndex];
         float captureUnscaled = bufferPendingUnscaledTime[bufferIndex];
         float captureTimeScale = bufferPendingTimeScale[bufferIndex];
@@ -942,6 +954,7 @@ public class CameraCapture : MonoBehaviour
             fid,
             captureUnityFrameCount,
             captureUnityTime,
+            physicsClockJson,
             captureRealtime,
             captureUnscaled,
             captureTimeScale,
@@ -1076,6 +1089,7 @@ public class CameraCapture : MonoBehaviour
         int frameId,
         int captureUnityFrameCount,
         float captureUnityTime,
+        string physicsClockJson,
         float captureRealtimeSinceStartup,
         float captureUnscaledTime,
         float captureTimeScale,
@@ -1111,6 +1125,7 @@ public class CameraCapture : MonoBehaviour
                     frameId,
                     captureUnityFrameCount,
                     captureUnityTime,
+                    physicsClockJson,
                     captureRealtimeSinceStartup,
                     captureUnscaledTime,
                     captureTimeScale,
@@ -1144,6 +1159,7 @@ public class CameraCapture : MonoBehaviour
             frameId = frameId,
             captureUnityFrameCount = captureUnityFrameCount,
             captureUnityTime = captureUnityTime,
+            capturePhysicsClockJson = physicsClockJson,
             captureRealtimeSinceStartup = captureRealtimeSinceStartup,
             captureUnscaledTime = captureUnscaledTime,
             captureTimeScale = captureTimeScale,
@@ -1186,6 +1202,7 @@ public class CameraCapture : MonoBehaviour
                     item.frameId,
                     item.captureUnityFrameCount,
                     item.captureUnityTime,
+                    item.capturePhysicsClockJson,
                     item.captureRealtimeSinceStartup,
                     item.captureUnscaledTime,
                     item.captureTimeScale,
@@ -1230,6 +1247,7 @@ public class CameraCapture : MonoBehaviour
         int frameId,
         int captureUnityFrameCount,
         float captureUnityTime,
+        string physicsClockJson,
         float captureRealtimeSinceStartup,
         float captureUnscaledTime,
         float captureTimeScale,
@@ -1396,6 +1414,7 @@ public class CameraCapture : MonoBehaviour
         );
         form.AddField("unity_frame_count", captureUnityFrameCount.ToString());
         form.AddField("unity_time", captureUnityTime.ToString("R"));
+        form.AddField("capture_clock_json", physicsClockJson ?? "");
         form.AddField("realtime_since_startup", captureRealtimeSinceStartup.ToString("R"));
         form.AddField("unscaled_time", captureUnscaledTime.ToString("R"));
         form.AddField("time_scale", captureTimeScale.ToString("F3"));

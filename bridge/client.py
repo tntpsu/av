@@ -159,10 +159,18 @@ class UnityBridgeClient:
             except ValueError:
                 return None
 
+        try:
+            physics_clock_json = base64.b64decode(
+                response.headers.get("X-AV-Capture-Physics-Clock-B64") or "", validate=True
+            ).decode("utf-8")
+        except (ValueError, UnicodeError):
+            physics_clock_json = ""
+
         meta: Dict = {
             "source_frame_id": frame_id,
             "unity_frame_count": _int_hdr("X-AV-Unity-Frame-Count"),
             "unity_time": _float_hdr("X-AV-Unity-Time"),
+            "capture_clock_json": physics_clock_json,
             "queue_depth": _int_hdr("X-AV-Queue-Depth"),
             "queue_capacity": _int_hdr("X-AV-Queue-Capacity"),
             "drop_count": _int_hdr("X-AV-Drop-Count"),
@@ -273,6 +281,7 @@ class UnityBridgeClient:
                 "source_frame_id": frame_id,
                 "unity_frame_count": data.get("unity_frame_count"),
                 "unity_time": data.get("unity_time"),
+                "capture_clock_json": data.get("capture_clock_json") or "",
                 "queue_depth": data.get("queue_depth"),
                 "queue_capacity": data.get("queue_capacity"),
                 "drop_count": data.get("drop_count"),
@@ -422,6 +431,7 @@ class UnityBridgeClient:
                 "source_frame_id": frame_id,
                 "unity_frame_count": data.get("unity_frame_count"),
                 "unity_time": data.get("unity_time"),
+                "capture_clock_json": data.get("capture_clock_json") or "",
                 "queue_remaining": data.get("queue_remaining"),
             }
             return img_array, timestamp, frame_id, meta
@@ -722,6 +732,7 @@ class UnityBridgeClient:
             "source_frame_id": frame_id,
             "unity_frame_count": front.get("unity_frame_count"),
             "unity_time": front.get("unity_time"),
+            "capture_clock_json": front.get("capture_clock_json") or "",
             "camera_id": front.get("camera_id"),
         }
         ready = time.monotonic()

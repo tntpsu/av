@@ -1919,6 +1919,7 @@ public class CarController : MonoBehaviour
             dynamicModelParamsReady = _dynamicModelParamsReady,
             fixedDeltaTime = Time.fixedDeltaTime,
             unityTime = Time.time,
+            physicsClockJson = PhysicsClockTrace.Snapshot("vehicle", -1, rb, true, groundTruthMode),
             unityFrameCount = Time.frameCount,
             unityDeltaTime = Time.deltaTime,
             unitySmoothDeltaTime = Time.smoothDeltaTime,
@@ -2022,6 +2023,7 @@ public class VehicleState
     public bool dynamicModelParamsReady = false;
     public float fixedDeltaTime = 0.02f;
     public float unityTime = 0.0f;
+    public string physicsClockJson = "";
     public int unityFrameCount = 0;
     public float unityDeltaTime = 0.0f;
     public float unitySmoothDeltaTime = 0.0f;

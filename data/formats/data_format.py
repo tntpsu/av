@@ -20,6 +20,7 @@ class CameraFrame:
     capture_unity_frame_count: int = -1
     capture_source_frame_id: int = -1
     capture_clock_valid: bool = False
+    capture_physics_clock_json: str = ""
 
     @classmethod
     def from_capture(cls, image, timestamp, frame_id, camera_id="front_center", metadata=None):
@@ -45,7 +46,9 @@ class CameraFrame:
         unity_frame = integer(metadata.get('unity_frame_count'))
         valid = bool(selected_id >= 0 and source_id == selected_id and unity_frame >= 0 and
                      np.isfinite(capture_time) and capture_time >= 0)
-        return cls(image, timestamp, frame_id, camera_id, capture_time, unity_frame, source_id, valid)
+        clock_json = metadata.get('capture_clock_json')
+        clock_json = clock_json if isinstance(clock_json, str) else ''
+        return cls(image, timestamp, frame_id, camera_id, capture_time, unity_frame, source_id, valid, clock_json)
 
 
 @dataclass
@@ -382,6 +385,7 @@ class VehicleState:
     acc_detection_loss_event_delta: float = 0.0
     acc_no_detect_run_length: float = 0.0
 
+    physics_clock_json: str = ""
 
 @dataclass
 class ControlCommand:

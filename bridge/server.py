@@ -1941,6 +1941,7 @@ def _sync_packet_payload_response_with_selection(
             "frame_id": _parse_optional_int(front.get("frame_id")),
             "unity_frame_count": _parse_optional_int(front.get("unity_frame_count")),
             "unity_time": _parse_optional_float(front.get("unity_time")),
+            "capture_clock_json": str(front.get("capture_clock_json") or ""),
             "shape": list(image_array.shape),
             "dtype": str(image_array.dtype),
         },
@@ -2144,6 +2145,7 @@ def _raw_camera_response(
     last_realtime: Optional[float],
     last_unscaled: Optional[float],
     queue_remaining: Optional[int] = None,
+    capture_clock_json: str = "",
 ) -> Response:
     """Single RGB uint8 payload; metadata only in headers (for Python client)."""
     arr = np.ascontiguousarray(frame, dtype=np.uint8)
@@ -2158,6 +2160,7 @@ def _raw_camera_response(
         "X-AV-Frame-Id": _hdr_str(frame_id_value),
         "X-AV-Unity-Frame-Count": _hdr_str(unity_frame_count),
         "X-AV-Unity-Time": _hdr_str(unity_time),
+        "X-AV-Capture-Physics-Clock-B64": base64.b64encode(capture_clock_json.encode("utf-8")).decode("ascii"),
         "X-AV-Queue-Depth": str(int(queue_depth)),
         "X-AV-Queue-Capacity": str(int(queue_capacity)),
         "X-AV-Drop-Count": str(int(drop_count)),
@@ -2213,6 +2216,7 @@ async def _decode_and_store_camera_frame(
     source_packet_context_time_delta_ms: Optional[float] = None,
     unity_frame_count: Optional[int] = None,
     unity_time: Optional[float] = None,
+    capture_clock_json: str = "",
     realtime_since_startup: Optional[float] = None,
     unscaled_time: Optional[float] = None,
     arrival_wall_time: Optional[float] = None,
@@ -2287,6 +2291,7 @@ async def _decode_and_store_camera_frame(
                 "source_packet_context_time_delta_ms": source_packet_context_time_delta_ms,
                 "unity_frame_count": unity_frame_count,
                 "unity_time": unity_time,
+                "capture_clock_json": capture_clock_json,
                 "realtime_since_startup": realtime_since_startup,
                 "unscaled_time": unscaled_time,
                 "arrival_wall_time": stored_arrival_wall_time,
@@ -2348,6 +2353,7 @@ async def _decode_and_store_camera_frame(
                 "source_packet_context_time_delta_ms": source_packet_context_time_delta_ms,
                 "unity_frame_count": unity_frame_count,
                 "unity_time": unity_time,
+                "capture_clock_json": capture_clock_json,
                 "realtime_since_startup": realtime_since_startup,
                 "unscaled_time": unscaled_time,
                 "arrival_wall_time": stored_arrival_wall_time,
@@ -2416,6 +2422,7 @@ class VehicleState(BaseModel):
     dynamicModelParamsReady: bool = False
     fixedDeltaTime: float = 0.02
     unityTime: float = 0.0
+    physicsClockJson: Optional[str] = None
     unityFrameCount: int = 0
     unityDeltaTime: float = 0.0
     unitySmoothDeltaTime: float = 0.0
@@ -2705,6 +2712,7 @@ async def receive_camera_frame(
     source_packet_context_time_delta_ms: Optional[str] = Form(None),
     unity_frame_count: Optional[str] = Form(None),
     unity_time: Optional[str] = Form(None),
+    capture_clock_json: str = Form(""),
     realtime_since_startup: Optional[str] = Form(None),
     unscaled_time: Optional[str] = Form(None),
     time_scale: Optional[str] = Form(None)
@@ -2979,6 +2987,7 @@ async def receive_camera_frame(
             source_packet_context_time_delta_ms=source_context_time_delta_ms_value,
             unity_frame_count=unity_frame_count_value,
             unity_time=unity_time_value,
+            capture_clock_json=capture_clock_json,
             realtime_since_startup=realtime_value,
             unscaled_time=unscaled_value,
             arrival_wall_time=now,
@@ -2991,6 +3000,7 @@ async def receive_camera_frame(
             "sync_packet_key": _normalize_packet_key(sync_packet_key),
             "unity_frame_count": unity_frame_count_value,
             "unity_time": unity_time_value,
+            "capture_clock_json": capture_clock_json,
             "dropped": False,
         }
         duration = time.time() - start_time
@@ -3311,6 +3321,7 @@ async def get_latest_camera_frame(camera_id: str = "front_center"):
     frame_id_value = None
     unity_frame_value = None
     unity_time_value = None
+    capture_clock_json = ""
     try:
         raw_frame_id = latest_frame_ids_by_id.get(camera_key)
         if raw_frame_id is None and camera_key == "front_center":
@@ -3326,6 +3337,7 @@ async def get_latest_camera_frame(camera_id: str = "front_center"):
         latest_item = queue_obj[-1]
         unity_frame_value = _parse_optional_int(latest_item.get("unity_frame_count"))
         unity_time_value = _parse_optional_float(latest_item.get("unity_time"))
+        capture_clock_json = str(latest_item.get("capture_clock_json") or "")
     queue_depth = len(queue_obj) if queue_obj is not None else 0
     queue_capacity = int(queue_obj.maxlen) if queue_obj is not None and queue_obj.maxlen is not None else MAX_CAMERA_QUEUE_SIZE
     drop_count = int(camera_drop_count.get(camera_key, 0))
@@ -3341,6 +3353,7 @@ async def get_latest_camera_frame(camera_id: str = "front_center"):
         "frame_id": frame_id_value,
         "unity_frame_count": unity_frame_value,
         "unity_time": unity_time_value,
+        "capture_clock_json": capture_clock_json,
         "camera_id": camera_key,
         "shape": list(frame.shape),
         # Stream freshness/queue diagnostics (instrumentation-only)
@@ -3372,6 +3385,7 @@ async def get_latest_camera_frame_raw(camera_id: str = "front_center"):
     frame_id_value = None
     unity_frame_value = None
     unity_time_value = None
+    capture_clock_json = ""
     try:
         raw_frame_id = latest_frame_ids_by_id.get(camera_key)
         if raw_frame_id is None and camera_key == "front_center":
@@ -3387,6 +3401,7 @@ async def get_latest_camera_frame_raw(camera_id: str = "front_center"):
         latest_item = queue_obj[-1]
         unity_frame_value = _parse_optional_int(latest_item.get("unity_frame_count"))
         unity_time_value = _parse_optional_float(latest_item.get("unity_time"))
+        capture_clock_json = str(latest_item.get("capture_clock_json") or "")
     queue_depth = len(queue_obj) if queue_obj is not None else 0
     queue_capacity = int(queue_obj.maxlen) if queue_obj is not None and queue_obj.maxlen is not None else MAX_CAMERA_QUEUE_SIZE
     drop_count = int(camera_drop_count.get(camera_key, 0))
@@ -3404,6 +3419,7 @@ async def get_latest_camera_frame_raw(camera_id: str = "front_center"):
         frame_id_value=frame_id_value,
         unity_frame_count=unity_frame_value,
         unity_time=unity_time_value,
+        capture_clock_json=capture_clock_json,
         queue_depth=queue_depth,
         queue_capacity=queue_capacity,
         drop_count=drop_count,
@@ -3444,6 +3460,7 @@ async def get_next_camera_frame(camera_id: str = "front_center"):
         "frame_id": frame_id_value,
         "unity_frame_count": _parse_optional_int(item.get("unity_frame_count")),
         "unity_time": _parse_optional_float(item.get("unity_time")),
+        "capture_clock_json": str(item.get("capture_clock_json") or ""),
         "camera_id": camera_key,
         "shape": list(frame.shape),
         "queue_remaining": len(queue),
@@ -3496,6 +3513,7 @@ async def get_next_camera_frame_raw(camera_id: str = "front_center"):
         frame_id_value=frame_id_value,
         unity_frame_count=_parse_optional_int(item.get("unity_frame_count")),
         unity_time=_parse_optional_float(item.get("unity_time")),
+        capture_clock_json=str(item.get("capture_clock_json") or ""),
         queue_depth=queue_depth,
         queue_capacity=queue_capacity,
         drop_count=drop_count,
