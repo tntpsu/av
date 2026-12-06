@@ -2946,5 +2946,35 @@
     "prevention": "Check the published actions/python-versions manifest for exact version/OS/architecture before changing a pin; keep OS and interpreter pins coherent and verify the actual hosted run.",
     "detection_method": "GitHub run239/job146100846624 setup logs and manifest blob8468b3406cb309a299b2ead4109d0a2b2467153b",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-06",
+    "commit_summary": "fe26825 Make nightly guard date/stat handling portable and install the tested shell",
+    "issue": "After import/setup repair, Linux run240 exposed16 nightly-guard failures: GNU date/stat differ from BSD flags, and zsh was absent for the shell-delivery matrix.",
+    "deduction_eliminated": "CI/guard portability only; Mac retry limits, lock policy, reporting semantics and all driving scores are unchanged.",
+    "tracks_affected": [
+      "all nightly wrappers and repository CI"
+    ],
+    "root_cause": "Tests invoked shared Mac-native guard utilities in a GNU/Linux environment without an explicit OS command contract or the zsh interpreter they parameterized.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-config",
+    "prevention": "Select BSD/GNU flags explicitly; require numeric file and directory epochs; install every declared shell in CI and run platform guards before the long suite. Retain failed hosted evidence and require a hosted pass.",
+    "detection_method": "Run240 log,94 focused Mac checks and complete6624-pass Mac regression; Linux acceptance is the next hosted gate",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-06",
+    "commit_summary": "fe26825 Batch oval test sampling while retaining scalar equivalence and every traversal assertion",
+    "issue": "One unit-test traversal spent793.295s on the hosted runner repeatedly calculating the same 1000-point integrations with scalar Python/NumPy calls.",
+    "deduction_eliminated": "Test runtime only; no controller, geometry production code, sampling density or acceptance tolerance change.",
+    "tracks_affected": [
+      "oval unit-test fixture and full CI runtime"
+    ],
+    "root_cause": "The fixture nested the complete numerical sample loop inside each binary-search step of every traversal point.",
+    "process_stage": "testing",
+    "process_sub": "testing/inefficient-fixture",
+    "prevention": "Batch the identical numerical sample coordinates and compare them against the independent original scalar implementation at segment boundaries, wrap points and multiple densities. Keep complete traversal/inverse assertions.",
+    "detection_method": "Timestamped hosted log ranking and15 new scalar-equivalence checks; traversal1.04s locally with the full case unchanged",
+    "detection_delay_iterations": 0
   }
 ]
