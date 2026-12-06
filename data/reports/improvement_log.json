@@ -2886,5 +2886,50 @@
     "prevention": "Require direct image-bound epochs, causal sensor anchors, explicit plan-view/surface conversion and source-poison/physical-image positive controls. Make capture-contract failures visible in shared lint and validate MCAP diagnostic registry completeness.",
     "detection_method": "Source/timestamp audit, four prospective awake/asleep first attempts, 21 new mechanism checks and full regression export-contract failure",
     "detection_delay_iterations": 0
+  },
+  {
+    "issue": "GitHub Actions used Python3.10 while locally passing code was validated on3.14.3, causing12 import/collection syntax errors before tests could run.",
+    "root_cause": "The workflow interpreter pin drifted from the validated development runtime.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-config",
+    "prevention": "Pin CI and document the validated interpreter; verify the actual GitHub run for the pushed head rather than treating local test success as remote CI success. Keep solve timing isolated from parallel/coverage work.",
+    "detection_method": "GitHub run238/job146096050882 logs and local interpreter/package inspection",
+    "date": "2026-12-06",
+    "commit_summary": "8d3b22e Repair GitHub CI runtime and clean-checkout verification",
+    "deduction_eliminated": "CI reliability only; no model/controller/scoring or driving-score change. Remote current-head validation is required.",
+    "tracks_affected": [
+      "repository CI (all tracks)"
+    ],
+    "detection_delay_iterations": 0
+  },
+  {
+    "issue": "A golden-only parity test unconditionally required one local recording and failed in a tracked-files clean checkout where recordings are intentionally absent.",
+    "root_cause": "Local HDF5 availability was assumed instead of using the shared per-track recording prerequisite; CI lacked an independent synthetic assertion for that specific contract.",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "Keep per-golden assertions when recordings exist; report missing-input skips explicitly and always run a synthetic PP/LMPC/Stanley source-contract case. Validate clean checkouts as well as the populated Mac.",
+    "detection_method": "Clean-checkout full run:6334 passed/278 skipped/8 xfailed plus this failure; corrected case1 pass/6 skips clean and7 passes with local goldens",
+    "date": "2026-12-06",
+    "commit_summary": "8d3b22e Repair GitHub CI runtime and clean-checkout verification",
+    "deduction_eliminated": "CI reliability only; no model/controller/scoring or driving-score change. Remote current-head validation is required.",
+    "tracks_affected": [
+      "repository CI (all tracks)"
+    ],
+    "detection_delay_iterations": 0
+  },
+  {
+    "issue": "The CI runbook gate compared only HEAD~1 to HEAD on pushes, allowing a final log-only commit to hide earlier script changes in the same push.",
+    "root_cause": "The changed-file range represented the final commit instead of the triggering push; shell word splitting also lost path boundaries.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Compare the event before/base SHA with the tested checkout, keep required history, pass NUL-delimited paths as arguments, and fail closed on bad bases. Exercise multi-commit missing/present runbook, initial zero-base and bad-base controls.",
+    "detection_method": "Workflow source audit and four isolated Git-history integration checks",
+    "date": "2026-12-06",
+    "commit_summary": "8d3b22e Repair GitHub CI runtime and clean-checkout verification",
+    "deduction_eliminated": "CI reliability only; no model/controller/scoring or driving-score change. Remote current-head validation is required.",
+    "tracks_affected": [
+      "repository CI (all tracks)"
+    ],
+    "detection_delay_iterations": 0
   }
 ]
