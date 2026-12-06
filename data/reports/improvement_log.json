@@ -2854,5 +2854,20 @@
     "prevention": "Audit producer semantics before deriving ground truth; grade world course from explicit body/slip truth, reject missing truth and prohibit placeholder velocity in a regression test.",
     "detection_method": "First development replay produced impossible course errors; producer audit at orchestrator recording and independent body/slip channels",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-06",
+    "commit_summary": "acdc21e Preserve selected-camera simulation capture epoch and frame identity",
+    "issue": "Recordings preserved an unscaled camera timestamp but dropped the simulation capture epoch bound to the selected image; coherent shadow-packet timing could not prove that binding.",
+    "deduction_eliminated": "Provenance capability only; historical files stay unsupported and no scoring/control benefit is claimed.",
+    "tracks_affected": [
+      "all camera recordings"
+    ],
+    "root_cause": "Camera transport metadata was not carried through the CameraFrame and HDF5 contracts, and source identity was implicit across transport paths.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-trace",
+    "prevention": "Carry selected source ID, capture simulation time/frame and validity through every transport and recorder location; test exact binding, unknown defaults, clock ordering and camera stride separately.",
+    "detection_method": "Phase1 timestamp-domain audit and raw/JSON/packet transport-to-recorder round-trip tests",
+    "detection_delay_iterations": 0
   }
 ]
