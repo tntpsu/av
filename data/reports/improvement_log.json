@@ -2976,5 +2976,22 @@
     "prevention": "Batch the identical numerical sample coordinates and compare them against the independent original scalar implementation at segment boundaries, wrap points and multiple densities. Keep complete traversal/inverse assertions.",
     "detection_method": "Timestamped hosted log ranking and15 new scalar-equivalence checks; traversal1.04s locally with the full case unchanged",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-06",
+    "commit_summary": "77d817d Record direct physics epochs and replay perception lane state",
+    "issue": "Render float capture time could not identify the physics pose epoch; the first new camera-clock campaign also exposed an omitted Form-to-decoder argument.",
+    "deduction_eliminated": "No control/model/scoring change. First failed campaign retained; corrected 6/6 highway/hairpin/hill x awake/asleep cells preserve baseline >=96.9337 with 100% direct physics metadata. Uncertainty gate remains open (611/7561 provisional budget states).",
+    "tracks_affected": [
+      "highway_65",
+      "hairpin_15",
+      "hill_highway"
+    ],
+    "root_cause": "Capture/vehicle metadata lacked direct double physics timestamps and phase flags. Decoder-level tests missed the actual multipart upload handoff in the first implementation.",
+    "process_stage": "tooling",
+    "process_sub": "missing-trace",
+    "prevention": "Carry one immutable image-bound physics snapshot through async capture, upload, selection and HDF; validate independent identities/pose modes, exercise real multipart ASGI boundary and stop/preserve first qualifying miss. Never retime missing historical clocks or reduce uncertainty bars.",
+    "detection_method": "Unity API/source audit; first-attempt direct-clock coverage gate; raw HDF clock inspection; multipart endpoint regression; native offline replay",
+    "detection_delay_iterations": 1
   }
 ]
