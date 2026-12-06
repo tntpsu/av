@@ -1,0 +1,42 @@
+{
+  "schema_version": "capture_clock_code_checks_v1",
+  "functional": {
+    "passed": 6580,
+    "skipped": 17,
+    "xfailed": 8,
+    "duration_s": 155.47
+  },
+  "timing": {
+    "passed": 4,
+    "xpassed": 1,
+    "duration_s": 4.29
+  },
+  "focused_passed": 45,
+  "source_isolation": {
+    "only_changed_orchestrator_function": [
+      "_record_frame"
+    ],
+    "only_change_within_function": "selected CameraFrame construction",
+    "all_other_functions_unchanged": true
+  },
+  "logs": {
+    "full-suite-parallel.txt": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-capture-clock-20261206/full-suite-parallel.txt",
+      "sha256": "756ef3282708570d7ffcda1c32f844ee4cf99928796bd58b41d54b5f7c30fb3c"
+    },
+    "isolated-timing.txt": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-capture-clock-20261206/isolated-timing.txt",
+      "sha256": "e2d8d18ae75fb97fe2230286365a79a661c687ff624fb7715462559e4c84b6f5"
+    }
+  },
+  "source_sha256": {
+    "bridge/client.py": "d6a3f8b1e9a208db7f87d641987c25561dbb0c73eef144223487097cd3b13a67",
+    "data/formats/data_format.py": "ce5c28764eb10c3f68f1caae3fdbe317fb5ce07e41ef7569f911bacfbd72743a",
+    "data/recorder.py": "6466c0b0666ec8f534e1795b022816e3fb5df509ecd5adeaab3e4baffb0e8ba5",
+    "av_stack/orchestrator.py": "046a5d056151cfa341e30f4856be730614134bb26f2578de984c6cb98911fdae",
+    "tools/camera_clock.py": "9bdd30135f22c3ab2d53f39ead7a2b77982f0ada7e6b8b052c600f7409708e10",
+    "tests/test_camera_capture_clock.py": "8aea8206a6d60dce727e9f414b1d6db28c5a037f85fa9cb3be8b557ce11e0173"
+  },
+  "live_validation_status": "not_started",
+  "control_changed": false
+}

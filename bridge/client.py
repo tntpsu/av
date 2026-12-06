@@ -160,6 +160,7 @@ class UnityBridgeClient:
                 return None
 
         meta: Dict = {
+            "source_frame_id": frame_id,
             "unity_frame_count": _int_hdr("X-AV-Unity-Frame-Count"),
             "unity_time": _float_hdr("X-AV-Unity-Time"),
             "queue_depth": _int_hdr("X-AV-Queue-Depth"),
@@ -269,6 +270,7 @@ class UnityBridgeClient:
             img_array = np.array(img)
 
             meta = {
+                "source_frame_id": frame_id,
                 "unity_frame_count": data.get("unity_frame_count"),
                 "unity_time": data.get("unity_time"),
                 "queue_depth": data.get("queue_depth"),
@@ -417,6 +419,7 @@ class UnityBridgeClient:
             img_array = np.array(img)
 
             meta = {
+                "source_frame_id": frame_id,
                 "unity_frame_count": data.get("unity_frame_count"),
                 "unity_time": data.get("unity_time"),
                 "queue_remaining": data.get("queue_remaining"),
@@ -716,6 +719,7 @@ class UnityBridgeClient:
         timestamp = front.get("timestamp", time.time())
         frame_id = front.get("frame_id")
         camera_meta = {
+            "source_frame_id": frame_id,
             "unity_frame_count": front.get("unity_frame_count"),
             "unity_time": front.get("unity_time"),
             "camera_id": front.get("camera_id"),

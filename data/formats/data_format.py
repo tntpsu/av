@@ -16,6 +16,36 @@ class CameraFrame:
     timestamp: float
     frame_id: int
     camera_id: str = "front_center"
+    capture_unity_time: float = float('nan')
+    capture_unity_frame_count: int = -1
+    capture_source_frame_id: int = -1
+    capture_clock_valid: bool = False
+
+    @classmethod
+    def from_capture(cls, image, timestamp, frame_id, camera_id="front_center", metadata=None):
+        metadata = metadata if isinstance(metadata, dict) else {}
+
+        def integer(value):
+            try:
+                if isinstance(value, (bool, np.bool_)):
+                    return -1
+                parsed = int(value)
+                return parsed if parsed >= 0 and float(value) == parsed else -1
+            except (ValueError, TypeError, OverflowError):
+                return -1
+
+        try:
+            if isinstance(metadata.get('unity_time'), (bool, np.bool_)):
+                raise ValueError('Boolean is not a capture time')
+            capture_time = float(metadata.get('unity_time'))
+        except (TypeError, ValueError, OverflowError):
+            capture_time = float('nan')
+        selected_id = integer(frame_id)
+        source_id = integer(metadata.get('source_frame_id'))
+        unity_frame = integer(metadata.get('unity_frame_count'))
+        valid = bool(selected_id >= 0 and source_id == selected_id and unity_frame >= 0 and
+                     np.isfinite(capture_time) and capture_time >= 0)
+        return cls(image, timestamp, frame_id, camera_id, capture_time, unity_frame, source_id, valid)
 
 
 @dataclass

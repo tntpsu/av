@@ -1,0 +1,67 @@
+{
+  "created_at": "2026-12-06T07:46:20.115702-05:00",
+  "role": "Direct selected-camera capture-clock validation; no camera-led control qualification",
+  "cases": [
+    [
+      "awake",
+      "highway_65",
+      60
+    ],
+    [
+      "awake",
+      "hairpin_15",
+      60
+    ],
+    [
+      "asleep",
+      "highway_65",
+      60
+    ],
+    [
+      "asleep",
+      "hairpin_15",
+      60
+    ]
+  ],
+  "source_sha256": {
+    "av_stack/orchestrator.py": "046a5d056151cfa341e30f4856be730614134bb26f2578de984c6cb98911fdae",
+    "bridge/client.py": "d6a3f8b1e9a208db7f87d641987c25561dbb0c73eef144223487097cd3b13a67",
+    "config/av_stack_config.yaml": "ef016cefadbaf1b0d952380b7d7eb6a5761c01cb92d45c3c7da4932c81c56ba2",
+    "data/formats/data_format.py": "ce5c28764eb10c3f68f1caae3fdbe317fb5ce07e41ef7569f911bacfbd72743a",
+    "data/recorder.py": "6466c0b0666ec8f534e1795b022816e3fb5df509ecd5adeaab3e4baffb0e8ba5",
+    "perception/inference.py": "12f89e1fbb0ab15359523c0f502e597dafada40c717632f501b76224063dd10d",
+    "perception/lookahead_row.py": "3488eb6c1bfa05766c4bfc5d16167580bd86a7379f8555ba7075a29542062ee0",
+    "perception/models/segmentation_model.py": "7978c6533184ad55e2ebceee60936b8b28ccf1a780010db119ca707f4379932a",
+    "start_av_stack.sh": "69b915ab3cdffbb07d75a75caabc48ffbae6559b23fc22479819127c3fc98e19",
+    "tests/test_geometry_candidate.py": "6c67766faba3a0ef3d00a87288ad7385aadc20c2c1a62f3451ea9cf10d5d1830",
+    "tests/test_segmentation_loss.py": "560f20dd1473513cd04995cbb73d75f04bd2d09b6c6d4f23cac3643e6c120f44",
+    "tests/test_segmentation_refinement.py": "a70a05e33a83b8f4640a36725ec226087c3e486795ea888972f27cf03b3589dc",
+    "tools/analyze/analyze_fiducial_reprojection_static.py": "a863cb8a6a4ce71e159a25e41bd1c15937389c84645309229ac6fc7e9487765a",
+    "tools/analyze/segmentation_decoder_replay.py": "fb75bb8f0c49257d38f8e76e317fe00331beb93baf7a87c51694436a5dbe9c11",
+    "tools/camera_clock.py": "9bdd30135f22c3ab2d53f39ead7a2b77982f0ada7e6b8b052c600f7409708e10",
+    "training/scripts/prepare_geometry_dataset.py": "b8dcf45c9e7f7e85813400746e08b8699711752c93c5a88b3cbb9f18a3887028",
+    "training/scripts/train_geometry_candidate.py": "fba31d8a2732c9304adb930c35722fcbd7e6e8b517779ff91a7f88a354c928fc",
+    "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+    "training/utils/segmentation_loss.py": "6ad6ff41dd97d26e707f8d66371b6cf4607b24c829a7e4a157e6a40bf1ff3001",
+    "unity/AVSimulation/Assets/Scripts/AVBridge.cs": "e33e9ec88ddcdaaecfb1316637c5023bd5e6e92c12c12096bc48454a4104017b",
+    "unity/AVSimulation/Assets/Scripts/CameraCapture.cs": "987899a074207188412e550f7c93e667bb405a0cfea41e73de09554d8c80014e"
+  },
+  "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+  "runner_sha256": "fee37a4422b789677c40ed2a84b97214d7c9f377ffd20e3f18aab53e903cb692",
+  "assessor_sha256": "bf570c3c9074ebad3933854ff06b1fd0d6e2839b0f3c3aac8b807add16dcc03f",
+  "gates": {
+    "direct_metadata_valid_pct": 100,
+    "direct_monotonic_clock_pct": 100,
+    "full_camera_observed_pct": 100,
+    "default_model_and_decoder_identity": true,
+    "recorded_display_regime_and_no_asleep_wake": true,
+    "full_requested_duration_fraction_min": 0.95,
+    "scored_layer_min": 95,
+    "lane_delivery_pct_min": 99,
+    "accuracy_measured_coverage_pct_min": 95,
+    "collisions": 0,
+    "emergency_stops": 0,
+    "lint_fail": 0
+  },
+  "policy": "One first attempt per cell; preserve and stop on first failed/invalid attempt. No source changes, heavy offline jobs or auto retries during drives. No speed/config/NN/scorer changes."
+}

@@ -11306,10 +11306,11 @@ class AVStack:
     ):
         """Record frame data."""
         # Create camera frame
-        camera_frame = CameraFrame(
+        camera_frame = CameraFrame.from_capture(
             image=image,
             timestamp=timestamp,
-            frame_id=camera_frame_id if camera_frame_id is not None else self.frame_count
+            frame_id=camera_frame_id if camera_frame_id is not None else self.frame_count,
+            metadata=camera_frame_meta,
         )
 
         camera_topdown_frame = None

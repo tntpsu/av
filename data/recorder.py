@@ -339,6 +339,9 @@ class DataRecorder:
             maxshape=max_shape,
             dtype=np.int32
         )
+        for field, dtype in (("capture_unity_time", np.float64), ("capture_unity_frame_count", np.int64),
+                             ("capture_source_frame_id", np.int64), ("capture_clock_valid", np.uint8)):
+            self.h5_file.create_dataset("camera/" + field, shape=(0,), maxshape=max_shape, dtype=dtype)
         # 1 where the stored image is a zero placeholder (camera stride, 2026-10-01).
         self.h5_file.create_dataset(
             "camera/image_is_placeholder",
@@ -5302,6 +5305,10 @@ class DataRecorder:
         images = []
         timestamps = []
         frame_ids = []
+        capture_unity_times = []
+        capture_unity_frames = []
+        capture_source_frames = []
+        capture_clock_valid = []
         resized_count = 0
         
         placeholders = []
@@ -5324,6 +5331,10 @@ class DataRecorder:
             placeholders.append(0 if keep else 1)
             timestamps.append(frame.camera_frame.timestamp)
             frame_ids.append(frame.camera_frame.frame_id)
+            capture_unity_times.append(getattr(frame.camera_frame, 'capture_unity_time', float('nan')))
+            capture_unity_frames.append(getattr(frame.camera_frame, 'capture_unity_frame_count', -1))
+            capture_source_frames.append(getattr(frame.camera_frame, 'capture_source_frame_id', -1))
+            capture_clock_valid.append(int(getattr(frame.camera_frame, 'capture_clock_valid', False)))
 
         self._debug_print(
             f"[RECORDER_CAMERA_PREP] duration={time.time() - section_start:.3f}s "
@@ -5358,6 +5369,8 @@ class DataRecorder:
             self.h5_file["camera/images"].resize((new_size, 480, 640, 3))
             self.h5_file["camera/timestamps"].resize((new_size,))
             self.h5_file["camera/frame_ids"].resize((new_size,))
+            for field in ("capture_unity_time", "capture_unity_frame_count", "capture_source_frame_id", "capture_clock_valid"):
+                self.h5_file["camera/" + field].resize((new_size,))
             self.h5_file["camera/image_is_placeholder"].resize((new_size,))
             self._debug_print(f"[RECORDER_CAMERA_RESIZE_DS] duration={time.time() - resize_start:.3f}s")
             
@@ -5371,6 +5384,10 @@ class DataRecorder:
             self.h5_file["camera/images"][current_size:] = images
             self.h5_file["camera/timestamps"][current_size:] = timestamps
             self.h5_file["camera/frame_ids"][current_size:] = frame_ids
+            self.h5_file["camera/capture_unity_time"][current_size:] = np.asarray(capture_unity_times, dtype=np.float64)
+            self.h5_file["camera/capture_unity_frame_count"][current_size:] = np.asarray(capture_unity_frames, dtype=np.int64)
+            self.h5_file["camera/capture_source_frame_id"][current_size:] = np.asarray(capture_source_frames, dtype=np.int64)
+            self.h5_file["camera/capture_clock_valid"][current_size:] = np.asarray(capture_clock_valid, dtype=np.uint8)
             self.h5_file["camera/image_is_placeholder"][current_size:] = np.array(placeholders, dtype=np.uint8)
             self._debug_print(f"[RECORDER_CAMERA_WRITE] duration={time.time() - write_start:.3f}s")
 
