@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-06 00:28 — camera-feedback source audit and offline geometry proof; runtime unchanged. Previous: 2026-12-05 23:36 — baseline pushed; proposed perception-led control plan prepared, no runtime change.
+**Last updated:** 2026-12-06 07:25 — Phase0 pushed; typed motion-shadow observer and development replay validated, no control activation. Previous: 2026-12-06 00:28 — camera-feedback source audit and offline geometry proof; runtime unchanged.
 
 ---
 
@@ -35,7 +35,7 @@ Unity (C#)
 
 **Current sources:** the camera model supplies detected lane geometry and perception health/accuracy. Stored maps supply road geometry and planning context. The active lane model also consumes privileged Unity vehicle/lane state for lateral feedback; rear traffic comes from Unity. Detector validation does not establish sensor-derived steering or localization.
 
-**Active control-integration work:** `docs/plans/perception-led-lane-feedback-master-plan-2026-12-05.md` now has an offline source/geometry packet: `docs/plans/perception-lane-feedback-phase0-audit-2026-12-06.md`. The unconnected `perception/lane_geometry.py` fits position/body heading from original image points with explicit map/gravity assistance. It is not a runtime reference. Preserve course/yaw-lead semantics, all writers and a continuous path frame before activation; the packet separates map-tangent and Unity-tangent grading.
+**Active control-integration work:** the master plan now has a typed motion-shadow observer (`perception/lane_state.py`) using image pose, simulated speed/gyro and own-wheel encoder with the existing neutral bicycle. See `docs/plans/perception-lane-state-shadow-report-2026-12-06.md`. Body/course and global/reference frames remain distinct. Uncertainty is provisional and capture alignment unverified; every output is control-unqualified. Historical `vehicle/velocity` is a synthetic speed placeholder and cannot grade global course. The controller and its explicit identified yaw lead remain unchanged.
 
 ### Why maps are the right architecture
 

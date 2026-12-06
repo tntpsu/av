@@ -1,6 +1,6 @@
 # Perception-led lane feedback — implementation master plan
 
-**Prepared:** 2026-12-05. **Status:** user-authorized, Phase0 audit/offline geometry prototype advanced on 2026-12-06; runtime integration not activated. **Baseline:** `c7f5164` (validated runtime/model/evidence), `9519287` (required fix log); both pushed to `origin/main`. The current default remains map/Unity-assisted. This plan does not change any runtime setting.
+**Prepared:** 2026-12-05. **Status:** user-authorized, Phase1 offline motion-shadow observer implemented on 2026-12-06; timing/uncertainty/maneuver gates remain open and runtime integration is not activated. **Baseline:** `c7f5164` (validated runtime/model/evidence), `9519287` (required fix log); both pushed to `origin/main`. The current default remains map/Unity-assisted. This plan does not change any runtime setting.
 
 **Change level:** architecture — changes estimator/reference/controller input contracts. Detector weights, speeds and scoring remain frozen through this integration experiment.
 
@@ -157,10 +157,10 @@ All registered scenario/corridor YAMLs are covered by the 39-case matrix. Other 
 
 ## Readiness, risks and next action
 
-**Ready now:** the validated baseline is committed/pushed; the detector is frozen. The source/consumer audit and first independent offline image/map geometry proof are in [the Phase0 packet](perception-lane-feedback-phase0-audit-2026-12-06.md). Ten drives supplied 14,124 moving/keep attempts with one explicit unavailable frame. This is development evidence with declared assistance, not control qualification.
+**Ready now:** Phase0 checkpoint and fix log are pushed (`e5a83b5`, `4ac9423`); the detector stays frozen. The [motion-shadow packet](perception-lane-state-shadow-report-2026-12-06.md) now documents body/course estimation and 20/50/100 ms predictions on 14,124 development frames. It preserves input/source limitations and does not qualify steering.
 
 **Still required before core control integration/activation:** timestamped body/course estimation with the identified lead preserved, a continuous shared path frame, calibrated uncertainty/age bounds and the exact source/fallback acceptance packet; maneuver boundary association then needs its own proof. The source audit, corrected dynamic-role measurement and initial at-car geometry proof now exist. Preserve known H2 corrected findings, recent single-line-width recovery and source-aware speed/stale behavior.
 
 The main risks are coordinate/heading confusion, hidden GT paths through helpers, camera/inter-frame disagreement, state delay, lane identity during a maneuver, and treating pixel coverage as state confidence. Each has an explicit audit/test/diagnostic phase above. Rear/side sensing and full sensor-derived localization remain separate capability gaps.
 
-**Next task:** timestamped shadow body/course state, command-time prediction and uncertainty/source policy using the Phase0 packet. Complete and review those gates before the shared controller adapter or live candidate qualification. Production steering remains unchanged; exits/merges are outside this integration slice.
+**Next task:** direct selected-camera capture/command timestamps, explicit plan-view/3D map-station conversion and uncertainty calibration/coverage. Freeze the age/source policy, qualify maneuver association, then wire and test the shared reference adapter. Existing offline proxy-time results cannot substitute for fresh live qualification.

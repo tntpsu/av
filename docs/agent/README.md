@@ -1,7 +1,7 @@
 # AV Stack — Agent Memory: Project Overview
 
-**Last updated:** 2026-12-06 00:28 — camera-feedback source audit and offline geometry proof; runtime unchanged. Previous: 2026-12-05 22:45 — refined model promoted; O5 registered both-regime criteria met.
-**Current work:** perception-led lane-feedback integration before O4 exits/merges; O5 detector criteria remain met. Offline geometry proof exists; production steering remains map/Unity-assisted.
+**Last updated:** 2026-12-06 07:25 — Phase0 pushed; typed motion-shadow observer and development replay validated, no control activation. Previous: 2026-12-06 00:28 — camera-feedback source audit and offline geometry proof; runtime unchanged.
+**Current work:** perception-led lane feedback before O4 exits/merges; offline position/body/course prediction implemented. Timing, uncertainty and maneuver qualification remain; production steering is map/Unity-assisted. O5 detector criteria remain met.
 
 ---
 

@@ -1,0 +1,1330 @@
+{
+  "schema_version": "lane_motion_shadow_cohort_v1",
+  "source_sha256": {
+    "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+    "tools/analyze/analyze_lane_state.py": "046b143666810bd8bc4c59b325c4d9967aabb5f5c4efbbcc0c75c57d0eb8956a"
+  },
+  "cohort": [
+    {
+      "schema_version": "lane_motion_shadow_development_v1",
+      "geometry_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_180700-geometry-full.json",
+      "geometry_report_sha256": "19b21144c5a735d2d3138bcc3cb5d348b1be772d49e98e6cc639ff9b6495b1b3",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_180700.h5",
+      "track": "/Users/philtullai/av/tracks/hairpin_15.yml",
+      "recording_sha256": "48b263c03f498e03d8a9e8637f7c0ee5893d38da0a77e46222c52d1d2cbb9725",
+      "summary": {
+        "attempted": 1286,
+        "states": 1286,
+        "unavailable": 0,
+        "camera_observations": 1286,
+        "accepted_observations": 1286,
+        "image_rejections": 0,
+        "propagated_states": 0,
+        "research_budget_met_frames": 334,
+        "position_error_m": {
+          "abs_p50": 0.006466713980982419,
+          "abs_p95": 0.01898680196075664,
+          "abs_max": 0.04807713930124935
+        },
+        "position_error_m_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.07255639974470801,
+          "abs_p95": 0.4009491656666329,
+          "abs_max": 0.6300245315832583
+        },
+        "body_error_deg_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.18783196513060282,
+          "abs_p95": 0.5635578824666992,
+          "abs_max": 0.9381718712332243
+        },
+        "course_error_deg_3sigma_coverage_pct": 100.0
+      },
+      "source_sha256": {
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0",
+        "tools/analyze/analyze_lane_state.py": "046b143666810bd8bc4c59b325c4d9967aabb5f5c4efbbcc0c75c57d0eb8956a"
+      },
+      "settings": {
+        "lateral_accel_noise_mps2_per_sqrt_hz": 1.1767979999999998,
+        "gyro_noise_radps_per_sqrt_hz": 0.01,
+        "initial_slip_sigma_rad": 0.2,
+        "max_unobserved_s": 0.2,
+        "integration_step_s": 0.02,
+        "innovation_squared_limit": 25.0,
+        "calibration_map_margin_m": 0.05
+      },
+      "unavailable": [],
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1286,
+          "graded": 1285,
+          "censored_or_unavailable": 1,
+          "position_error_m": {
+            "abs_p50": 0.006596295538848107,
+            "abs_p95": 0.01894312430799538,
+            "abs_max": 0.048585588820740266
+          },
+          "body_error_deg": {
+            "abs_p50": 0.0689394792991825,
+            "abs_p95": 0.39188720115909864,
+            "abs_max": 0.6249358448961678
+          },
+          "course_error_deg": {
+            "abs_p50": 0.16373662858981947,
+            "abs_p95": 0.5119867441806417,
+            "abs_max": 0.8821265064791156
+          }
+        },
+        "0.05": {
+          "attempted": 1286,
+          "graded": 1284,
+          "censored_or_unavailable": 2,
+          "position_error_m": {
+            "abs_p50": 0.006725027254844029,
+            "abs_p95": 0.01940132717943196,
+            "abs_max": 0.04895648208599557
+          },
+          "body_error_deg": {
+            "abs_p50": 0.07137779942102801,
+            "abs_p95": 0.3909698698191725,
+            "abs_max": 0.6031621475249629
+          },
+          "course_error_deg": {
+            "abs_p50": 0.14382766743906567,
+            "abs_p95": 0.4590440470537383,
+            "abs_max": 0.8543992088004255
+          }
+        },
+        "0.1": {
+          "attempted": 1286,
+          "graded": 1283,
+          "censored_or_unavailable": 3,
+          "position_error_m": {
+            "abs_p50": 0.006603047787166583,
+            "abs_p95": 0.020415420130304146,
+            "abs_max": 0.04872542486910536
+          },
+          "body_error_deg": {
+            "abs_p50": 0.07153413160535314,
+            "abs_p95": 0.36533936745304874,
+            "abs_max": 0.53977626047282
+          },
+          "course_error_deg": {
+            "abs_p50": 0.1308866931328459,
+            "abs_p95": 0.47368672221435104,
+            "abs_max": 0.9943753247906983
+          }
+        }
+      },
+      "qualified_for_control": false,
+      "capture_alignment_verified": false,
+      "course_grader": "recorded world body yaw minus explicit body_slip_deg; never synthetic vehicle/velocity",
+      "limitations": [
+        "research process/measurement covariance is uncalibrated",
+        "observation timestamp is vehicle-state proxy; camera alignment and command age unverified",
+        "legacy cached geometry station domain retained; plan-view/3D station conversion still requires audit",
+        "keep phases only; maneuver boundary association is not qualified",
+        "prediction horizons exercise the observer; no future image/pose enters prediction and no live timing claim follows"
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-motion-phase1-20261206/recording_20261205_180700-motion-v4.json",
+      "full_result_sha256": "8e3177b488fa666ea981212bf280c0a1b56edf7c3c69ec97ba2e892ee4892bbf"
+    },
+    {
+      "schema_version": "lane_motion_shadow_development_v1",
+      "geometry_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_180950-geometry-full.json",
+      "geometry_report_sha256": "1631b39526691842236173826df00581ca4eea0f782c703fe4e72a3c5aed1a84",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_180950.h5",
+      "track": "/Users/philtullai/av/tracks/hill_highway.yml",
+      "recording_sha256": "a5fc78bc76af0e492d7d8482bc80b70c5a1beb7c7c8cb7eb03f9258846ab7bc5",
+      "summary": {
+        "attempted": 1920,
+        "states": 1920,
+        "unavailable": 0,
+        "camera_observations": 1920,
+        "accepted_observations": 1920,
+        "image_rejections": 0,
+        "propagated_states": 0,
+        "research_budget_met_frames": 16,
+        "position_error_m": {
+          "abs_p50": 0.006715125814081402,
+          "abs_p95": 0.020505187590303207,
+          "abs_max": 0.03135018609708573
+        },
+        "position_error_m_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.0461270802882818,
+          "abs_p95": 0.12023199177627025,
+          "abs_max": 0.2064664257407118
+        },
+        "body_error_deg_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.14696923653473787,
+          "abs_p95": 0.41212555583225435,
+          "abs_max": 0.7827617215435648
+        },
+        "course_error_deg_3sigma_coverage_pct": 100.0
+      },
+      "source_sha256": {
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0",
+        "tools/analyze/analyze_lane_state.py": "046b143666810bd8bc4c59b325c4d9967aabb5f5c4efbbcc0c75c57d0eb8956a"
+      },
+      "settings": {
+        "lateral_accel_noise_mps2_per_sqrt_hz": 1.1767979999999998,
+        "gyro_noise_radps_per_sqrt_hz": 0.01,
+        "initial_slip_sigma_rad": 0.2,
+        "max_unobserved_s": 0.2,
+        "integration_step_s": 0.02,
+        "innovation_squared_limit": 25.0,
+        "calibration_map_margin_m": 0.05
+      },
+      "unavailable": [],
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1920,
+          "graded": 1919,
+          "censored_or_unavailable": 1,
+          "position_error_m": {
+            "abs_p50": 0.006828782966512792,
+            "abs_p95": 0.021639717558576133,
+            "abs_max": 0.032971171540194355
+          },
+          "body_error_deg": {
+            "abs_p50": 0.04383240716795369,
+            "abs_p95": 0.11365577037263017,
+            "abs_max": 0.22426991027802845
+          },
+          "course_error_deg": {
+            "abs_p50": 0.13609421251404522,
+            "abs_p95": 0.382911315285903,
+            "abs_max": 0.7238542537887768
+          }
+        },
+        "0.05": {
+          "attempted": 1920,
+          "graded": 1918,
+          "censored_or_unavailable": 2,
+          "position_error_m": {
+            "abs_p50": 0.006922070507608735,
+            "abs_p95": 0.02341643853010599,
+            "abs_max": 0.035979445834459556
+          },
+          "body_error_deg": {
+            "abs_p50": 0.04627594416704641,
+            "abs_p95": 0.11874529013365165,
+            "abs_max": 0.23972856361202802
+          },
+          "course_error_deg": {
+            "abs_p50": 0.12156782239331962,
+            "abs_p95": 0.339124625196262,
+            "abs_max": 0.6432408623247056
+          }
+        },
+        "0.1": {
+          "attempted": 1920,
+          "graded": 1917,
+          "censored_or_unavailable": 3,
+          "position_error_m": {
+            "abs_p50": 0.007680246926738299,
+            "abs_p95": 0.026443051970530936,
+            "abs_max": 0.03978513577517284
+          },
+          "body_error_deg": {
+            "abs_p50": 0.04491867374850459,
+            "abs_p95": 0.11083671746163833,
+            "abs_max": 0.22318863625041938
+          },
+          "course_error_deg": {
+            "abs_p50": 0.09803318790483194,
+            "abs_p95": 0.2921434392364719,
+            "abs_max": 0.5272508809267632
+          }
+        }
+      },
+      "qualified_for_control": false,
+      "capture_alignment_verified": false,
+      "course_grader": "recorded world body yaw minus explicit body_slip_deg; never synthetic vehicle/velocity",
+      "limitations": [
+        "research process/measurement covariance is uncalibrated",
+        "observation timestamp is vehicle-state proxy; camera alignment and command age unverified",
+        "legacy cached geometry station domain retained; plan-view/3D station conversion still requires audit",
+        "keep phases only; maneuver boundary association is not qualified",
+        "prediction horizons exercise the observer; no future image/pose enters prediction and no live timing claim follows"
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-motion-phase1-20261206/recording_20261205_180950-motion-v4.json",
+      "full_result_sha256": "a6983a078e879b1eddb81464cbd8d05738631fdb9427b273755f24e8c339d6c0"
+    },
+    {
+      "schema_version": "lane_motion_shadow_development_v1",
+      "geometry_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_192223-geometry-full.json",
+      "geometry_report_sha256": "cf6d9fd19d2b9a9c7b6ce39db42fbc850d0ede3d441e88f4d80c07df6d570e11",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_192223.h5",
+      "track": "/Users/philtullai/av/tracks/hairpin_15.yml",
+      "recording_sha256": "194bc6de0c7555282196e1c7a3750af7e1dfeaa195c4f346f0f785181c5094f9",
+      "summary": {
+        "attempted": 1245,
+        "states": 1245,
+        "unavailable": 0,
+        "camera_observations": 1245,
+        "accepted_observations": 1245,
+        "image_rejections": 0,
+        "propagated_states": 0,
+        "research_budget_met_frames": 256,
+        "position_error_m": {
+          "abs_p50": 0.007115132994111706,
+          "abs_p95": 0.02289073507358474,
+          "abs_max": 0.08034037442057018
+        },
+        "position_error_m_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.07914565826209867,
+          "abs_p95": 0.5248560746308996,
+          "abs_max": 1.3469289921801477
+        },
+        "body_error_deg_3sigma_coverage_pct": 97.91164658634538,
+        "course_error_deg": {
+          "abs_p50": 0.20227134931295243,
+          "abs_p95": 0.641869659282261,
+          "abs_max": 2.2455868100765546
+        },
+        "course_error_deg_3sigma_coverage_pct": 100.0
+      },
+      "source_sha256": {
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0",
+        "tools/analyze/analyze_lane_state.py": "046b143666810bd8bc4c59b325c4d9967aabb5f5c4efbbcc0c75c57d0eb8956a"
+      },
+      "settings": {
+        "lateral_accel_noise_mps2_per_sqrt_hz": 1.1767979999999998,
+        "gyro_noise_radps_per_sqrt_hz": 0.01,
+        "initial_slip_sigma_rad": 0.2,
+        "max_unobserved_s": 0.2,
+        "integration_step_s": 0.02,
+        "innovation_squared_limit": 25.0,
+        "calibration_map_margin_m": 0.05
+      },
+      "unavailable": [],
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1245,
+          "graded": 1244,
+          "censored_or_unavailable": 1,
+          "position_error_m": {
+            "abs_p50": 0.007127797914282419,
+            "abs_p95": 0.02289012210593546,
+            "abs_max": 0.08081204453433855
+          },
+          "body_error_deg": {
+            "abs_p50": 0.07813055111765319,
+            "abs_p95": 0.5402464346052659,
+            "abs_max": 1.2380021034361797
+          },
+          "course_error_deg": {
+            "abs_p50": 0.17948783866892087,
+            "abs_p95": 0.5565751121549184,
+            "abs_max": 2.0924929218696056
+          }
+        },
+        "0.05": {
+          "attempted": 1245,
+          "graded": 1244,
+          "censored_or_unavailable": 1,
+          "position_error_m": {
+            "abs_p50": 0.006965148904769625,
+            "abs_p95": 0.022316311467751725,
+            "abs_max": 0.08082298452453895
+          },
+          "body_error_deg": {
+            "abs_p50": 0.07900986133019394,
+            "abs_p95": 0.523496990263873,
+            "abs_max": 1.1861476510640812
+          },
+          "course_error_deg": {
+            "abs_p50": 0.156178842199307,
+            "abs_p95": 0.5013465272181926,
+            "abs_max": 1.9269571952049256
+          }
+        },
+        "0.1": {
+          "attempted": 1245,
+          "graded": 1243,
+          "censored_or_unavailable": 2,
+          "position_error_m": {
+            "abs_p50": 0.007099874192098232,
+            "abs_p95": 0.023423344068280616,
+            "abs_max": 0.08001435662558021
+          },
+          "body_error_deg": {
+            "abs_p50": 0.07788859554959228,
+            "abs_p95": 0.49591433779043387,
+            "abs_max": 1.3288518306748602
+          },
+          "course_error_deg": {
+            "abs_p50": 0.13404239538553578,
+            "abs_p95": 0.48758653135805885,
+            "abs_max": 1.486207826906685
+          }
+        }
+      },
+      "qualified_for_control": false,
+      "capture_alignment_verified": false,
+      "course_grader": "recorded world body yaw minus explicit body_slip_deg; never synthetic vehicle/velocity",
+      "limitations": [
+        "research process/measurement covariance is uncalibrated",
+        "observation timestamp is vehicle-state proxy; camera alignment and command age unverified",
+        "legacy cached geometry station domain retained; plan-view/3D station conversion still requires audit",
+        "keep phases only; maneuver boundary association is not qualified",
+        "prediction horizons exercise the observer; no future image/pose enters prediction and no live timing claim follows"
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-motion-phase1-20261206/recording_20261205_192223-motion-v4.json",
+      "full_result_sha256": "4e450e6cd1d1caa8217bc3403ae23f953414d325f4425884e66a1df8db06307e"
+    },
+    {
+      "schema_version": "lane_motion_shadow_development_v1",
+      "geometry_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_192517-geometry-full.json",
+      "geometry_report_sha256": "7d201afcec8eda383942680e5044a5f1fde66aa6739b4d51d9c6e4c65850f0b4",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_192517.h5",
+      "track": "/Users/philtullai/av/tracks/hill_highway.yml",
+      "recording_sha256": "7cfbd167753d49c051a7f017f91018413d44eefe07d03d9997f44a4c66732d4c",
+      "summary": {
+        "attempted": 1880,
+        "states": 1880,
+        "unavailable": 0,
+        "camera_observations": 1879,
+        "accepted_observations": 1879,
+        "image_rejections": 0,
+        "propagated_states": 1,
+        "research_budget_met_frames": 14,
+        "position_error_m": {
+          "abs_p50": 0.00646627934243571,
+          "abs_p95": 0.019685332506834297,
+          "abs_max": 0.032095888739421374
+        },
+        "position_error_m_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.048501407915563455,
+          "abs_p95": 0.13120705267854876,
+          "abs_max": 0.2285475371713518
+        },
+        "body_error_deg_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.1457504980903001,
+          "abs_p95": 0.3903773389477883,
+          "abs_max": 0.6837819899104167
+        },
+        "course_error_deg_3sigma_coverage_pct": 100.0
+      },
+      "source_sha256": {
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0",
+        "tools/analyze/analyze_lane_state.py": "046b143666810bd8bc4c59b325c4d9967aabb5f5c4efbbcc0c75c57d0eb8956a"
+      },
+      "settings": {
+        "lateral_accel_noise_mps2_per_sqrt_hz": 1.1767979999999998,
+        "gyro_noise_radps_per_sqrt_hz": 0.01,
+        "initial_slip_sigma_rad": 0.2,
+        "max_unobserved_s": 0.2,
+        "integration_step_s": 0.02,
+        "innovation_squared_limit": 25.0,
+        "calibration_map_margin_m": 0.05
+      },
+      "unavailable": [],
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1880,
+          "graded": 1878,
+          "censored_or_unavailable": 2,
+          "position_error_m": {
+            "abs_p50": 0.006459392908915729,
+            "abs_p95": 0.02090109284500053,
+            "abs_max": 0.033375596884249514
+          },
+          "body_error_deg": {
+            "abs_p50": 0.045494447043999506,
+            "abs_p95": 0.12357387825404337,
+            "abs_max": 0.22601843178860861
+          },
+          "course_error_deg": {
+            "abs_p50": 0.13137910688355722,
+            "abs_p95": 0.36556109972617945,
+            "abs_max": 0.6242097901252905
+          }
+        },
+        "0.05": {
+          "attempted": 1880,
+          "graded": 1877,
+          "censored_or_unavailable": 3,
+          "position_error_m": {
+            "abs_p50": 0.0066342368420682085,
+            "abs_p95": 0.022476972528623695,
+            "abs_max": 0.03632627080647599
+          },
+          "body_error_deg": {
+            "abs_p50": 0.04609397842349603,
+            "abs_p95": 0.12072031939031366,
+            "abs_max": 0.2525217126254168
+          },
+          "course_error_deg": {
+            "abs_p50": 0.11568600680871065,
+            "abs_p95": 0.3284280563117183,
+            "abs_max": 0.5582792651326716
+          }
+        },
+        "0.1": {
+          "attempted": 1880,
+          "graded": 1876,
+          "censored_or_unavailable": 4,
+          "position_error_m": {
+            "abs_p50": 0.007300873424094356,
+            "abs_p95": 0.025324802863058493,
+            "abs_max": 0.040502276990111774
+          },
+          "body_error_deg": {
+            "abs_p50": 0.044761053280721996,
+            "abs_p95": 0.11502136760703385,
+            "abs_max": 0.19520867109904397
+          },
+          "course_error_deg": {
+            "abs_p50": 0.09793853305214367,
+            "abs_p95": 0.2758080693672078,
+            "abs_max": 0.4925977273344192
+          }
+        }
+      },
+      "qualified_for_control": false,
+      "capture_alignment_verified": false,
+      "course_grader": "recorded world body yaw minus explicit body_slip_deg; never synthetic vehicle/velocity",
+      "limitations": [
+        "research process/measurement covariance is uncalibrated",
+        "observation timestamp is vehicle-state proxy; camera alignment and command age unverified",
+        "legacy cached geometry station domain retained; plan-view/3D station conversion still requires audit",
+        "keep phases only; maneuver boundary association is not qualified",
+        "prediction horizons exercise the observer; no future image/pose enters prediction and no live timing claim follows"
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-motion-phase1-20261206/recording_20261205_192517-motion-v4.json",
+      "full_result_sha256": "1cfa786c2ed1823b8f73c2f08532374fcf62581bd01cf114eba4921eac8eb640"
+    },
+    {
+      "schema_version": "lane_motion_shadow_development_v1",
+      "geometry_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_204629-geometry-full.json",
+      "geometry_report_sha256": "8a02589519c4933a27cd52b90def1f5c5ab6b7b25fd087d43ad9212ccd757ac2",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_204629.h5",
+      "track": "/Users/philtullai/av/tracks/highway_65.yml",
+      "recording_sha256": "593ea7ae731f31b057fb38630159ed48710678e0404e84a00c8bb0f82d314981",
+      "summary": {
+        "attempted": 1280,
+        "states": 1280,
+        "unavailable": 0,
+        "camera_observations": 1280,
+        "accepted_observations": 1280,
+        "image_rejections": 0,
+        "propagated_states": 0,
+        "research_budget_met_frames": 16,
+        "position_error_m": {
+          "abs_p50": 0.004102027406496345,
+          "abs_p95": 0.012890930981563027,
+          "abs_max": 0.024783012109546254
+        },
+        "position_error_m_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.07402656778127248,
+          "abs_p95": 0.11377397516868828,
+          "abs_max": 0.15714701632090847
+        },
+        "body_error_deg_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.08574784652694004,
+          "abs_p95": 0.21557412868587394,
+          "abs_max": 0.44107142003711325
+        },
+        "course_error_deg_3sigma_coverage_pct": 100.0
+      },
+      "source_sha256": {
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0",
+        "tools/analyze/analyze_lane_state.py": "046b143666810bd8bc4c59b325c4d9967aabb5f5c4efbbcc0c75c57d0eb8956a"
+      },
+      "settings": {
+        "lateral_accel_noise_mps2_per_sqrt_hz": 1.1767979999999998,
+        "gyro_noise_radps_per_sqrt_hz": 0.01,
+        "initial_slip_sigma_rad": 0.2,
+        "max_unobserved_s": 0.2,
+        "integration_step_s": 0.02,
+        "innovation_squared_limit": 25.0,
+        "calibration_map_margin_m": 0.05
+      },
+      "unavailable": [],
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1280,
+          "graded": 1279,
+          "censored_or_unavailable": 1,
+          "position_error_m": {
+            "abs_p50": 0.003913381722212783,
+            "abs_p95": 0.013235889003943924,
+            "abs_max": 0.02585450786565291
+          },
+          "body_error_deg": {
+            "abs_p50": 0.07404030093053823,
+            "abs_p95": 0.11365029429384771,
+            "abs_max": 0.15250625835203097
+          },
+          "course_error_deg": {
+            "abs_p50": 0.08254852218208743,
+            "abs_p95": 0.19562344041735907,
+            "abs_max": 0.39503070210871044
+          }
+        },
+        "0.05": {
+          "attempted": 1280,
+          "graded": 1278,
+          "censored_or_unavailable": 2,
+          "position_error_m": {
+            "abs_p50": 0.0036360264915217266,
+            "abs_p95": 0.014038708943640895,
+            "abs_max": 0.02724045369819139
+          },
+          "body_error_deg": {
+            "abs_p50": 0.07388888772768357,
+            "abs_p95": 0.1135791335875725,
+            "abs_max": 0.1485890424531118
+          },
+          "course_error_deg": {
+            "abs_p50": 0.07629613896149276,
+            "abs_p95": 0.17595646127845813,
+            "abs_max": 0.334398581614616
+          }
+        },
+        "0.1": {
+          "attempted": 1280,
+          "graded": 1277,
+          "censored_or_unavailable": 3,
+          "position_error_m": {
+            "abs_p50": 0.003469701471265907,
+            "abs_p95": 0.014688568457312015,
+            "abs_max": 0.02883461216454375
+          },
+          "body_error_deg": {
+            "abs_p50": 0.07390818032722489,
+            "abs_p95": 0.1137695554476276,
+            "abs_max": 0.15338591401593846
+          },
+          "course_error_deg": {
+            "abs_p50": 0.0680522958528076,
+            "abs_p95": 0.1494994592164027,
+            "abs_max": 0.26726063783534526
+          }
+        }
+      },
+      "qualified_for_control": false,
+      "capture_alignment_verified": false,
+      "course_grader": "recorded world body yaw minus explicit body_slip_deg; never synthetic vehicle/velocity",
+      "limitations": [
+        "research process/measurement covariance is uncalibrated",
+        "observation timestamp is vehicle-state proxy; camera alignment and command age unverified",
+        "legacy cached geometry station domain retained; plan-view/3D station conversion still requires audit",
+        "keep phases only; maneuver boundary association is not qualified",
+        "prediction horizons exercise the observer; no future image/pose enters prediction and no live timing claim follows"
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-motion-phase1-20261206/recording_20261205_204629-motion-v4.json",
+      "full_result_sha256": "4996c891a6bf48481ae35ccfbf1d5dabcb40ace8ed1fd17357d811965898290f"
+    },
+    {
+      "schema_version": "lane_motion_shadow_development_v1",
+      "geometry_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_204850-geometry-full.json",
+      "geometry_report_sha256": "d54f03485171c4c6221ce3ce8f02d260b749067052ee5886b2e60298f2a4206a",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_204850.h5",
+      "track": "/Users/philtullai/av/tracks/mixed_radius.yml",
+      "recording_sha256": "83baa1ceb59198d56c24939e8c7830dac7d21ee5d310a1c707c00094a8d40ae8",
+      "summary": {
+        "attempted": 1272,
+        "states": 1272,
+        "unavailable": 0,
+        "camera_observations": 1272,
+        "accepted_observations": 1272,
+        "image_rejections": 0,
+        "propagated_states": 0,
+        "research_budget_met_frames": 15,
+        "position_error_m": {
+          "abs_p50": 0.006620969147625222,
+          "abs_p95": 0.01922759417623242,
+          "abs_max": 0.02874575625281972
+        },
+        "position_error_m_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.09678075783653667,
+          "abs_p95": 0.205669198290916,
+          "abs_max": 0.3141377720808225
+        },
+        "body_error_deg_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.116586825787912,
+          "abs_p95": 0.32783995250947495,
+          "abs_max": 0.6869401470241883
+        },
+        "course_error_deg_3sigma_coverage_pct": 100.0
+      },
+      "source_sha256": {
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0",
+        "tools/analyze/analyze_lane_state.py": "046b143666810bd8bc4c59b325c4d9967aabb5f5c4efbbcc0c75c57d0eb8956a"
+      },
+      "settings": {
+        "lateral_accel_noise_mps2_per_sqrt_hz": 1.1767979999999998,
+        "gyro_noise_radps_per_sqrt_hz": 0.01,
+        "initial_slip_sigma_rad": 0.2,
+        "max_unobserved_s": 0.2,
+        "integration_step_s": 0.02,
+        "innovation_squared_limit": 25.0,
+        "calibration_map_margin_m": 0.05
+      },
+      "unavailable": [],
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1272,
+          "graded": 1271,
+          "censored_or_unavailable": 1,
+          "position_error_m": {
+            "abs_p50": 0.006622624688858325,
+            "abs_p95": 0.019570524953379298,
+            "abs_max": 0.0297776300676571
+          },
+          "body_error_deg": {
+            "abs_p50": 0.09699419957447897,
+            "abs_p95": 0.20179453016511523,
+            "abs_max": 0.30086143868006704
+          },
+          "course_error_deg": {
+            "abs_p50": 0.10752775217724997,
+            "abs_p95": 0.29951148235921515,
+            "abs_max": 0.607363524218863
+          }
+        },
+        "0.05": {
+          "attempted": 1272,
+          "graded": 1271,
+          "censored_or_unavailable": 1,
+          "position_error_m": {
+            "abs_p50": 0.006491671906591945,
+            "abs_p95": 0.020115785993942148,
+            "abs_max": 0.03184722306830401
+          },
+          "body_error_deg": {
+            "abs_p50": 0.0969084310733813,
+            "abs_p95": 0.20678073378002282,
+            "abs_max": 0.2892481510024423
+          },
+          "course_error_deg": {
+            "abs_p50": 0.09667644671387213,
+            "abs_p95": 0.27062522736141614,
+            "abs_max": 0.5030118691517981
+          }
+        },
+        "0.1": {
+          "attempted": 1272,
+          "graded": 1270,
+          "censored_or_unavailable": 2,
+          "position_error_m": {
+            "abs_p50": 0.006639647921851788,
+            "abs_p95": 0.02077074609164568,
+            "abs_max": 0.035500133936342104
+          },
+          "body_error_deg": {
+            "abs_p50": 0.09569966325578455,
+            "abs_p95": 0.20277571112734352,
+            "abs_max": 0.26612968966495815
+          },
+          "course_error_deg": {
+            "abs_p50": 0.08648835479008654,
+            "abs_p95": 0.23518776481642445,
+            "abs_max": 0.4150496681967434
+          }
+        }
+      },
+      "qualified_for_control": false,
+      "capture_alignment_verified": false,
+      "course_grader": "recorded world body yaw minus explicit body_slip_deg; never synthetic vehicle/velocity",
+      "limitations": [
+        "research process/measurement covariance is uncalibrated",
+        "observation timestamp is vehicle-state proxy; camera alignment and command age unverified",
+        "legacy cached geometry station domain retained; plan-view/3D station conversion still requires audit",
+        "keep phases only; maneuver boundary association is not qualified",
+        "prediction horizons exercise the observer; no future image/pose enters prediction and no live timing claim follows"
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-motion-phase1-20261206/recording_20261205_204850-motion-v4.json",
+      "full_result_sha256": "baaacdbbc499e6f793a7cda0ab2f9d14938af057bed4b725b9495a87dd669df1"
+    },
+    {
+      "schema_version": "lane_motion_shadow_development_v1",
+      "geometry_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_215812-geometry-full.json",
+      "geometry_report_sha256": "b3df5de6046a77b9dc4052288a43cc8b6b7a869e0bf9c49b95e20649467e697f",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_215812.h5",
+      "track": "/Users/philtullai/av/tracks/highway_65.yml",
+      "recording_sha256": "21604be964cfa33c83ff5f314de44802f3ff7e8762403692960589356c8cb50e",
+      "summary": {
+        "attempted": 1236,
+        "states": 1236,
+        "unavailable": 0,
+        "camera_observations": 1236,
+        "accepted_observations": 1236,
+        "image_rejections": 0,
+        "propagated_states": 0,
+        "research_budget_met_frames": 14,
+        "position_error_m": {
+          "abs_p50": 0.004116395602138834,
+          "abs_p95": 0.01336751020128446,
+          "abs_max": 0.019529503084858346
+        },
+        "position_error_m_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.07542769088116094,
+          "abs_p95": 0.11404675943828549,
+          "abs_max": 0.15644040457648883
+        },
+        "body_error_deg_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.09149900648370629,
+          "abs_p95": 0.22781003222149637,
+          "abs_max": 0.41273349414842253
+        },
+        "course_error_deg_3sigma_coverage_pct": 100.0
+      },
+      "source_sha256": {
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0",
+        "tools/analyze/analyze_lane_state.py": "046b143666810bd8bc4c59b325c4d9967aabb5f5c4efbbcc0c75c57d0eb8956a"
+      },
+      "settings": {
+        "lateral_accel_noise_mps2_per_sqrt_hz": 1.1767979999999998,
+        "gyro_noise_radps_per_sqrt_hz": 0.01,
+        "initial_slip_sigma_rad": 0.2,
+        "max_unobserved_s": 0.2,
+        "integration_step_s": 0.02,
+        "innovation_squared_limit": 25.0,
+        "calibration_map_margin_m": 0.05
+      },
+      "unavailable": [],
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1236,
+          "graded": 1235,
+          "censored_or_unavailable": 1,
+          "position_error_m": {
+            "abs_p50": 0.003982082519629948,
+            "abs_p95": 0.013888843749986378,
+            "abs_max": 0.021164899396617365
+          },
+          "body_error_deg": {
+            "abs_p50": 0.07590536397141735,
+            "abs_p95": 0.113896517169172,
+            "abs_max": 0.1508849032057509
+          },
+          "course_error_deg": {
+            "abs_p50": 0.08622819740373742,
+            "abs_p95": 0.20931701565370922,
+            "abs_max": 0.37855888008573874
+          }
+        },
+        "0.05": {
+          "attempted": 1236,
+          "graded": 1234,
+          "censored_or_unavailable": 2,
+          "position_error_m": {
+            "abs_p50": 0.0037998963662843055,
+            "abs_p95": 0.014505381205149388,
+            "abs_max": 0.023343424179551375
+          },
+          "body_error_deg": {
+            "abs_p50": 0.07564135561384773,
+            "abs_p95": 0.11362260218232414,
+            "abs_max": 0.15019035253624716
+          },
+          "course_error_deg": {
+            "abs_p50": 0.07952226767494827,
+            "abs_p95": 0.1897153591227494,
+            "abs_max": 0.3315395731621194
+          }
+        },
+        "0.1": {
+          "attempted": 1236,
+          "graded": 1234,
+          "censored_or_unavailable": 2,
+          "position_error_m": {
+            "abs_p50": 0.0037049794731049968,
+            "abs_p95": 0.015448430101587782,
+            "abs_max": 0.026203238526572026
+          },
+          "body_error_deg": {
+            "abs_p50": 0.07540234115712903,
+            "abs_p95": 0.11397765082344172,
+            "abs_max": 0.15923274903727486
+          },
+          "course_error_deg": {
+            "abs_p50": 0.07120251815108702,
+            "abs_p95": 0.16291911296433467,
+            "abs_max": 0.24536621112329302
+          }
+        }
+      },
+      "qualified_for_control": false,
+      "capture_alignment_verified": false,
+      "course_grader": "recorded world body yaw minus explicit body_slip_deg; never synthetic vehicle/velocity",
+      "limitations": [
+        "research process/measurement covariance is uncalibrated",
+        "observation timestamp is vehicle-state proxy; camera alignment and command age unverified",
+        "legacy cached geometry station domain retained; plan-view/3D station conversion still requires audit",
+        "keep phases only; maneuver boundary association is not qualified",
+        "prediction horizons exercise the observer; no future image/pose enters prediction and no live timing claim follows"
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-motion-phase1-20261206/recording_20261205_215812-motion-v4.json",
+      "full_result_sha256": "76b0dea31f3145ff799d5e67e9578d225035e4e4201778098b225a52ad185538"
+    },
+    {
+      "schema_version": "lane_motion_shadow_development_v1",
+      "geometry_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_220040-geometry-full.json",
+      "geometry_report_sha256": "c30a7163175bdaef69123800b28cd4d20d6c49be63b73b96e0683b1195f47267",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_220040.h5",
+      "track": "/Users/philtullai/av/tracks/mixed_radius.yml",
+      "recording_sha256": "9a58299fc1b53d87c10d3f49fa54a5e7ec2b7ad4de8d53051ceb5b1b545c4b87",
+      "summary": {
+        "attempted": 1252,
+        "states": 1252,
+        "unavailable": 0,
+        "camera_observations": 1252,
+        "accepted_observations": 1252,
+        "image_rejections": 0,
+        "propagated_states": 0,
+        "research_budget_met_frames": 14,
+        "position_error_m": {
+          "abs_p50": 0.006366217437459465,
+          "abs_p95": 0.018455765000132386,
+          "abs_max": 0.028078351349405173
+        },
+        "position_error_m_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.09322211212805005,
+          "abs_p95": 0.203933191096067,
+          "abs_max": 0.30040977320100626
+        },
+        "body_error_deg_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.11693875826159883,
+          "abs_p95": 0.35281780450866335,
+          "abs_max": 0.7182262632649575
+        },
+        "course_error_deg_3sigma_coverage_pct": 100.0
+      },
+      "source_sha256": {
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0",
+        "tools/analyze/analyze_lane_state.py": "046b143666810bd8bc4c59b325c4d9967aabb5f5c4efbbcc0c75c57d0eb8956a"
+      },
+      "settings": {
+        "lateral_accel_noise_mps2_per_sqrt_hz": 1.1767979999999998,
+        "gyro_noise_radps_per_sqrt_hz": 0.01,
+        "initial_slip_sigma_rad": 0.2,
+        "max_unobserved_s": 0.2,
+        "integration_step_s": 0.02,
+        "innovation_squared_limit": 25.0,
+        "calibration_map_margin_m": 0.05
+      },
+      "unavailable": [],
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1252,
+          "graded": 1251,
+          "censored_or_unavailable": 1,
+          "position_error_m": {
+            "abs_p50": 0.006340637761155232,
+            "abs_p95": 0.019191728252198503,
+            "abs_max": 0.028801090337957413
+          },
+          "body_error_deg": {
+            "abs_p50": 0.09472186912843329,
+            "abs_p95": 0.19940555301188567,
+            "abs_max": 0.27166277796646404
+          },
+          "course_error_deg": {
+            "abs_p50": 0.11119940232734456,
+            "abs_p95": 0.31615061833480185,
+            "abs_max": 0.6897843992240315
+          }
+        },
+        "0.05": {
+          "attempted": 1252,
+          "graded": 1250,
+          "censored_or_unavailable": 2,
+          "position_error_m": {
+            "abs_p50": 0.0062242016194792305,
+            "abs_p95": 0.02005270829505654,
+            "abs_max": 0.030210925614593265
+          },
+          "body_error_deg": {
+            "abs_p50": 0.09575407780663275,
+            "abs_p95": 0.20175835622564836,
+            "abs_max": 0.2613069102381433
+          },
+          "course_error_deg": {
+            "abs_p50": 0.10137830786187674,
+            "abs_p95": 0.27904251592966617,
+            "abs_max": 0.6129381220539911
+          }
+        },
+        "0.1": {
+          "attempted": 1252,
+          "graded": 1250,
+          "censored_or_unavailable": 2,
+          "position_error_m": {
+            "abs_p50": 0.006368954063293741,
+            "abs_p95": 0.021086193761445774,
+            "abs_max": 0.032110797530403135
+          },
+          "body_error_deg": {
+            "abs_p50": 0.09464402333300578,
+            "abs_p95": 0.20337465640185792,
+            "abs_max": 0.2673106188563844
+          },
+          "course_error_deg": {
+            "abs_p50": 0.08939102911851607,
+            "abs_p95": 0.2383001870341549,
+            "abs_max": 0.4466736732098648
+          }
+        }
+      },
+      "qualified_for_control": false,
+      "capture_alignment_verified": false,
+      "course_grader": "recorded world body yaw minus explicit body_slip_deg; never synthetic vehicle/velocity",
+      "limitations": [
+        "research process/measurement covariance is uncalibrated",
+        "observation timestamp is vehicle-state proxy; camera alignment and command age unverified",
+        "legacy cached geometry station domain retained; plan-view/3D station conversion still requires audit",
+        "keep phases only; maneuver boundary association is not qualified",
+        "prediction horizons exercise the observer; no future image/pose enters prediction and no live timing claim follows"
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-motion-phase1-20261206/recording_20261205_220040-motion-v4.json",
+      "full_result_sha256": "b31f103bd984393a228a93fa409e865a86f3a32d09a51b9f27886fbd1dd7b0bd"
+    },
+    {
+      "schema_version": "lane_motion_shadow_development_v1",
+      "geometry_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_175607-geometry-full.json",
+      "geometry_report_sha256": "5df4bbc50a71219abbeac026a54b5fca01ae0703787e644e9a2b44a94d265632",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_175607.h5",
+      "track": "/Users/philtullai/av/tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml",
+      "recording_sha256": "2b048b9c9ee6af87d8aa0caf327ad74908d665d2fe4caa8ae71e0f1d74b147fd",
+      "summary": {
+        "attempted": 1387,
+        "states": 1387,
+        "unavailable": 0,
+        "camera_observations": 1387,
+        "accepted_observations": 1387,
+        "image_rejections": 0,
+        "propagated_states": 0,
+        "research_budget_met_frames": 19,
+        "position_error_m": {
+          "abs_p50": 0.004399829447884862,
+          "abs_p95": 0.013876417604547256,
+          "abs_max": 0.023810444885557065
+        },
+        "position_error_m_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.03294229384491051,
+          "abs_p95": 0.07431244477601587,
+          "abs_max": 0.13951345674513205
+        },
+        "body_error_deg_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.08896308538651018,
+          "abs_p95": 0.26050985917848907,
+          "abs_max": 0.6741695881938754
+        },
+        "course_error_deg_3sigma_coverage_pct": 100.0
+      },
+      "source_sha256": {
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0",
+        "tools/analyze/analyze_lane_state.py": "046b143666810bd8bc4c59b325c4d9967aabb5f5c4efbbcc0c75c57d0eb8956a"
+      },
+      "settings": {
+        "lateral_accel_noise_mps2_per_sqrt_hz": 1.1767979999999998,
+        "gyro_noise_radps_per_sqrt_hz": 0.01,
+        "initial_slip_sigma_rad": 0.2,
+        "max_unobserved_s": 0.2,
+        "integration_step_s": 0.02,
+        "innovation_squared_limit": 25.0,
+        "calibration_map_margin_m": 0.05
+      },
+      "unavailable": [],
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1387,
+          "graded": 1383,
+          "censored_or_unavailable": 4,
+          "position_error_m": {
+            "abs_p50": 0.004786016545119905,
+            "abs_p95": 0.014395848430614276,
+            "abs_max": 0.026355858518261714
+          },
+          "body_error_deg": {
+            "abs_p50": 0.03282311701473424,
+            "abs_p95": 0.07386665442352933,
+            "abs_max": 0.14015363688595944
+          },
+          "course_error_deg": {
+            "abs_p50": 0.08374894411669728,
+            "abs_p95": 0.23741845992643723,
+            "abs_max": 0.6277972955842925
+          }
+        },
+        "0.05": {
+          "attempted": 1387,
+          "graded": 1382,
+          "censored_or_unavailable": 5,
+          "position_error_m": {
+            "abs_p50": 0.005108045996854216,
+            "abs_p95": 0.015338354020334502,
+            "abs_max": 0.02989756400197837
+          },
+          "body_error_deg": {
+            "abs_p50": 0.03323570299893347,
+            "abs_p95": 0.07448473539992068,
+            "abs_max": 0.15125947588159575
+          },
+          "course_error_deg": {
+            "abs_p50": 0.07626479358405949,
+            "abs_p95": 0.2105851760869176,
+            "abs_max": 0.5711283740557207
+          }
+        },
+        "0.1": {
+          "attempted": 1387,
+          "graded": 1380,
+          "censored_or_unavailable": 7,
+          "position_error_m": {
+            "abs_p50": 0.005721996617844116,
+            "abs_p95": 0.01686037265052363,
+            "abs_max": 0.03545009391339255
+          },
+          "body_error_deg": {
+            "abs_p50": 0.03246496443216186,
+            "abs_p95": 0.07534702925058533,
+            "abs_max": 0.14199310531865791
+          },
+          "course_error_deg": {
+            "abs_p50": 0.06469940104465263,
+            "abs_p95": 0.18061124256547367,
+            "abs_max": 0.49909881767202524
+          }
+        }
+      },
+      "qualified_for_control": false,
+      "capture_alignment_verified": false,
+      "course_grader": "recorded world body yaw minus explicit body_slip_deg; never synthetic vehicle/velocity",
+      "limitations": [
+        "research process/measurement covariance is uncalibrated",
+        "observation timestamp is vehicle-state proxy; camera alignment and command age unverified",
+        "legacy cached geometry station domain retained; plan-view/3D station conversion still requires audit",
+        "keep phases only; maneuver boundary association is not qualified",
+        "prediction horizons exercise the observer; no future image/pose enters prediction and no live timing claim follows"
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-motion-phase1-20261206/recording_20261205_175607-motion-v4.json",
+      "full_result_sha256": "8738c733abc8baec38e0be3c57ba708ea0f178dfb0ac5bbd5a6072b6c9c0a03c"
+    },
+    {
+      "schema_version": "lane_motion_shadow_development_v1",
+      "geometry_report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_191119-geometry-full.json",
+      "geometry_report_sha256": "624b711f193193b460bd086dc30b0136f9dcc67b9823f80aa2aae4c380993eab",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_191119.h5",
+      "track": "/Users/philtullai/av/tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml",
+      "recording_sha256": "a89146f4b1a591423df05d250e4398b92dbe1c2e1703bb3018419e831effc28d",
+      "summary": {
+        "attempted": 1366,
+        "states": 1366,
+        "unavailable": 0,
+        "camera_observations": 1366,
+        "accepted_observations": 1366,
+        "image_rejections": 0,
+        "propagated_states": 0,
+        "research_budget_met_frames": 29,
+        "position_error_m": {
+          "abs_p50": 0.004849587383928976,
+          "abs_p95": 0.014856216516351384,
+          "abs_max": 0.027088422083137102
+        },
+        "position_error_m_3sigma_coverage_pct": 100.0,
+        "body_error_deg": {
+          "abs_p50": 0.03349293439336861,
+          "abs_p95": 0.08372336174717017,
+          "abs_max": 0.20558096108870688
+        },
+        "body_error_deg_3sigma_coverage_pct": 100.0,
+        "course_error_deg": {
+          "abs_p50": 0.09163872572780528,
+          "abs_p95": 0.27386886757098583,
+          "abs_max": 0.6492269591411007
+        },
+        "course_error_deg_3sigma_coverage_pct": 100.0
+      },
+      "source_sha256": {
+        "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+        "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0",
+        "tools/analyze/analyze_lane_state.py": "046b143666810bd8bc4c59b325c4d9967aabb5f5c4efbbcc0c75c57d0eb8956a"
+      },
+      "settings": {
+        "lateral_accel_noise_mps2_per_sqrt_hz": 1.1767979999999998,
+        "gyro_noise_radps_per_sqrt_hz": 0.01,
+        "initial_slip_sigma_rad": 0.2,
+        "max_unobserved_s": 0.2,
+        "integration_step_s": 0.02,
+        "innovation_squared_limit": 25.0,
+        "calibration_map_margin_m": 0.05
+      },
+      "unavailable": [],
+      "prediction_summary": {
+        "0.02": {
+          "attempted": 1366,
+          "graded": 1361,
+          "censored_or_unavailable": 5,
+          "position_error_m": {
+            "abs_p50": 0.004994676689775712,
+            "abs_p95": 0.015339281922900311,
+            "abs_max": 0.027367146262179867
+          },
+          "body_error_deg": {
+            "abs_p50": 0.03350116516510982,
+            "abs_p95": 0.08133373002503053,
+            "abs_max": 0.2002335920957418
+          },
+          "course_error_deg": {
+            "abs_p50": 0.08533624616539083,
+            "abs_p95": 0.2477665555172641,
+            "abs_max": 0.6154668652998978
+          }
+        },
+        "0.05": {
+          "attempted": 1366,
+          "graded": 1358,
+          "censored_or_unavailable": 8,
+          "position_error_m": {
+            "abs_p50": 0.0053789696676823,
+            "abs_p95": 0.015955172079057205,
+            "abs_max": 0.027903242125572516
+          },
+          "body_error_deg": {
+            "abs_p50": 0.03327854293994098,
+            "abs_p95": 0.08147747148540242,
+            "abs_max": 0.19701404314085272
+          },
+          "course_error_deg": {
+            "abs_p50": 0.07797872851330376,
+            "abs_p95": 0.22202379844017972,
+            "abs_max": 0.5686144929131848
+          }
+        },
+        "0.1": {
+          "attempted": 1366,
+          "graded": 1356,
+          "censored_or_unavailable": 10,
+          "position_error_m": {
+            "abs_p50": 0.005941631421549243,
+            "abs_p95": 0.01711476061394912,
+            "abs_max": 0.029327200199191866
+          },
+          "body_error_deg": {
+            "abs_p50": 0.033666582115985486,
+            "abs_p95": 0.08134473744084895,
+            "abs_max": 0.20096421965338895
+          },
+          "course_error_deg": {
+            "abs_p50": 0.06728576187091886,
+            "abs_p95": 0.18542427430206426,
+            "abs_max": 0.4847033252844023
+          }
+        }
+      },
+      "qualified_for_control": false,
+      "capture_alignment_verified": false,
+      "course_grader": "recorded world body yaw minus explicit body_slip_deg; never synthetic vehicle/velocity",
+      "limitations": [
+        "research process/measurement covariance is uncalibrated",
+        "observation timestamp is vehicle-state proxy; camera alignment and command age unverified",
+        "legacy cached geometry station domain retained; plan-view/3D station conversion still requires audit",
+        "keep phases only; maneuver boundary association is not qualified",
+        "prediction horizons exercise the observer; no future image/pose enters prediction and no live timing claim follows"
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-motion-phase1-20261206/recording_20261205_191119-motion-v4.json",
+      "full_result_sha256": "bb3c44f374fdf1004e6176276d8048e86322f363c0d1b2c549d322c6b315447a"
+    }
+  ],
+  "qualified_for_control": false,
+  "capture_alignment_verified": false,
+  "runtime_baseline_unchanged": {
+    "av_stack/orchestrator.py": true,
+    "control/pid_controller.py": true,
+    "perception/inference.py": true,
+    "config/av_stack_config.yaml": true,
+    "data/segmentation_dataset/checkpoints/segnet_best.pt": true,
+    "tools/pose_clock.py": true,
+    "tools/drive_summary_core.py": true
+  },
+  "previous_checkpoint_pushed": "4ac942311bf53b3d7b20c9d50c6330ac800f4262",
+  "validation": {
+    "functional_passed": 6562,
+    "skipped": 17,
+    "xfailed": 8,
+    "functional_duration_s": 121.21,
+    "timing_passed": 4,
+    "timing_xpassed": 1,
+    "timing_duration_s": 4.23,
+    "focused_passed": 60,
+    "logs": {
+      "full-suite-parallel.txt": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-motion-phase1-20261206/full-suite-parallel.txt",
+        "sha256": "243a397f1216c45e13a4e4546cf414d0a92833c9ce37cca1e0a8e098c065b5f0"
+      },
+      "isolated-timing.txt": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-motion-phase1-20261206/isolated-timing.txt",
+        "sha256": "b39d39f3108202f0c64ea0eaf8119d00a9aba48567bb4b9e2998d1c13fcd6d26"
+      }
+    }
+  },
+  "prospective_design": {
+    "created_at": "2026-12-06T06:59:29.981486-05:00",
+    "baseline_commit": "4ac942311bf53b3d7b20c9d50c6330ac800f4262",
+    "scope": "Typed offline/shadow motion observer; no runtime/control/default/NN/scorer changes.",
+    "state": [
+      "road_offset_right_m",
+      "global_body_heading_right_rad",
+      "body_lateral_velocity_left_mps"
+    ],
+    "allowed_inputs": [
+      "raw image lane pose",
+      "declared assisted map anchor",
+      "gravity direction",
+      "scalar speed projected with map grade",
+      "IMU yaw rate",
+      "actual own-wheel angle as a simulated encoder"
+    ],
+    "forbidden": [
+      "body/course road heading truth",
+      "Unity lane position/index",
+      "world pose/velocity",
+      "GT lookahead"
+    ],
+    "physics": "existing neutral bicycle constants; independent observed yaw, measured steering and image pose; beta=body-course",
+    "uncertainty": "provisional research priors, never control-qualified; calibration and coverage must be measured",
+    "settings": {
+      "image_position_sigma_m": 0.05,
+      "image_body_heading_sigma_rad": 0.01,
+      "initial_slip_sigma_rad": 0.2,
+      "max_unobserved_s": 0.2,
+      "integration_step_s": 0.02,
+      "lateral_accel_noise_mps2_per_sqrt_hz": 1.176798,
+      "gyro_noise_radps_per_sqrt_hz": 0.01
+    },
+    "recording_clock_policy": "Do not claim camera alignment from a shadow packet unless selected component IDs are proven. Old-data replay uses explicitly unverified observation-time proxy. Synthetic verified-clock lifecycle tests are separate.",
+    "evaluation": "Existing ten geometry development drives, all moving/keep frames, no live acceptance. Course and body separate, truth reads grader-only. No per-track parameters.",
+    "stop_rules": "Preserve first full cohort, all missing/invalid inputs, source/clock flags and state gaps; diagnose before changing model settings.",
+    "uncertainty_units_note": "Before evaluation, express research process priors as continuous white-noise densities and discretize with Van Loan covariance. Magnitudes are provisional, not sensor calibration or deterministic acceleration bounds."
+  }
+}
