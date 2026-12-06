@@ -28,7 +28,14 @@ guard_sleep() {
 }
 guard_now()   { date +%s; }
 
-report_mtime() { stat -f %m "$REPORT" 2>/dev/null || echo 0; }
+guard_file_mtime() {
+  if [ "$(uname -s)" = Darwin ]; then
+    stat -f %m "$1" 2>/dev/null
+  else
+    stat -c %Y "$1" 2>/dev/null
+  fi
+}
+report_mtime() { guard_file_mtime "$REPORT" || echo 0; }
 report_written_tonight() {
   [ -n "${REPORT_MTIME_BEFORE:-}" ] && [ "$(report_mtime)" != "$REPORT_MTIME_BEFORE" ]
 }
@@ -51,6 +58,15 @@ guard_tz_date() {
   if [ -n "$tz" ]; then TZ="$tz" date "$@"; else date "$@"; fi
 }
 
+guard_epoch_date() {
+  local tz=$1 epoch=$2 format=$3
+  if [ "$(uname -s)" = Darwin ]; then
+    guard_tz_date "$tz" -r "$epoch" "$format"
+  else
+    guard_tz_date "$tz" -d "@$epoch" "$format"
+  fi
+}
+
 # "... resets 6:10am (America/New_York)" -> the epoch of the next 06:10 in that zone. Prints nothing and
 # fails on any other shape: a weekly limit names a day, and a day-scale wait is not a retry.
 limit_reset_epoch() {
@@ -62,8 +78,12 @@ limit_reset_epoch() {
   m=${m:-00}
   ap=$(printf '%s' "$ap" | tr '[:lower:]' '[:upper:]')
   tz=$(printf '%s\n' "$line" | sed -nE 's/.*resets [^(]*\(([A-Za-z_]+(\/[A-Za-z_+-]+)+)\).*/\1/p')
-  day=$(guard_tz_date "$tz" -r "$now" +%Y-%m-%d)
-  epoch=$(guard_tz_date "$tz" -j -f '%Y-%m-%d %I:%M:%S %p' "$day $h:$m:00 $ap" +%s 2>/dev/null)
+  day=$(guard_epoch_date "$tz" "$now" +%Y-%m-%d)
+  if [ "$(uname -s)" = Darwin ]; then
+    epoch=$(guard_tz_date "$tz" -j -f '%Y-%m-%d %I:%M:%S %p' "$day $h:$m:00 $ap" +%s 2>/dev/null)
+  else
+    epoch=$(guard_tz_date "$tz" -d "$day $h:$m:00 $ap" +%s 2>/dev/null)
+  fi
   [ -n "$epoch" ] || return 1
   [ "$epoch" -le "$now" ] && epoch=$(( epoch + 86400 ))
   echo "$epoch"
@@ -83,7 +103,7 @@ acquire_job_lock() {
       return 0
     fi
     holder=$(cat "$JOB_LOCK_DIR/pid" 2>/dev/null)
-    age=$(( $(date +%s) - $(stat -f %m "$JOB_LOCK_DIR" 2>/dev/null || date +%s) ))
+    age=$(( $(date +%s) - $(guard_file_mtime "$JOB_LOCK_DIR" || date +%s) ))
     if { [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null; } || { [ -z "$holder" ] && [ "$age" -gt 60 ]; }; then
       echo "job lock: holder pid=${holder:-none} is gone — clearing a stale lock"
       rm -rf "$JOB_LOCK_DIR"
@@ -131,17 +151,17 @@ run_job_guarded() {
     return 0
   fi
   wait=$(( reset - now + LIMIT_RETRY_GRACE_S ))
-  start=$(date -r $(( now + wait )) +%H%M)
+  start=$(guard_epoch_date "" "$(( now + wait ))" +%H%M)
   if [ "$wait" -gt "$LIMIT_RETRY_MAX_WAIT_S" ] || [ "$start" -ge "$LIMIT_RETRY_LATEST_START" ]; then
     echo "USAGE LIMIT — no retry: the reset is ${wait}s away and a retry would start at $start (limits: ${LIMIT_RETRY_MAX_WAIT_S}s, before $LIMIT_RETRY_LATEST_START)"
     return 0
   fi
   echo "USAGE LIMIT — $line"
-  echo "waiting ${wait}s, until $(date -r $(( now + wait )) +%H:%M), then retrying once"
+  echo "waiting ${wait}s, until $(guard_epoch_date "" "$(( now + wait ))" +%H:%M), then retrying once"
   guard_sleep "$wait"
   # A machine that slept wakes late — possibly on another day, with $DATE and the heartbeat a night old.
   late=$(( $(guard_now) - now - wait ))
-  start=$(date -r "$(guard_now)" +%H%M)
+  start=$(guard_epoch_date "" "$(guard_now)" +%H%M)
   if [ "$late" -gt 900 ] || [ "$start" -ge "$LIMIT_RETRY_LATEST_START" ]; then
     echo "USAGE LIMIT — no retry: woke at $start, ${late}s after the planned time (limits: 900s late, before $LIMIT_RETRY_LATEST_START)"
     return 0

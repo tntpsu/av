@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-06 08:33 — CI runner pinned to the published Ubuntu/Python matrix after preserved setup failure. Previous: 2026-12-06 08:30 — repaired CI interpreter/timing policy and clean-checkout golden prerequisites; remote gate is next.
+**Last updated:** 2026-12-06 09:06 — CI Linux guard portability and scalar-equivalent test runtime fixes pass Mac regressions. Previous: 2026-12-06 08:33 — CI runner pinned to the published Ubuntu/Python matrix after preserved setup failure.
+
+**CI Linux portability and runtime — 2026-12-06:** Hosted run240 on `3750e11` executed the full suite:6307 passed/296 skipped/8 xfailed, with16 nightly-guard failures (BSD date/stat on Linux and absent zsh). Fixed explicit BSD/GNU date/stat dispatch, kept retry deadlines/lock/classification behavior, installed zsh in CI and added a focused platform guard gate before the full run. The log also measured793.295s in one oval test; batching its exact1000-point numerical integration keeps every traversal assertion and now matches the retained scalar reference. Verification:94 focused Mac checks pass; full6624 pass/17 skip/8 xfail (101.47s); isolated timing4 pass+1XPASS (4.60s). Failed runs and unstarted Docker preflight remain preserved, with no Linux pass inferred from Mac results. The next hosted current-head run remains the remote acceptance gate. Controller, model, scorer, map and Unity sources are unchanged.
 
 **CI runner correction:** Run239 on `b5370dc` failed at interpreter setup: Ubuntu26.04 (`ubuntu-latest`) has no Python3.14.3 x64 build. Published manifest blob `8468b3406cb309a299b2ead4109d0a2b2467153b` confirms24.04 support, so CI now pins `ubuntu-24.04`. This first repair miss is preserved; GitHub must verify the resulting current head.
 

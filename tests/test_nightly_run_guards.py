@@ -642,3 +642,16 @@ def test_the_wrapper_snapshots_tests_after_the_suite_and_before_the_agent() -> N
     main = text[text.index("REPORT_MTIME_BEFORE=$(report_mtime)"):]
     assert main.index("tools/nightly/run_suite.sh") < main.index(_wrapper_snapshot_command()) < main.index("run_job_guarded")
     assert f'DIRTY_BEFORE="{SNAPSHOT}"' in _step6_block()
+
+
+@pytest.mark.parametrize("is_directory", [False, True])
+def test_guard_mtime_is_a_numeric_epoch_on_files_and_directories(sb, tmp_path, is_directory):
+    path = tmp_path / "mtime sample"
+    if is_directory:
+        path.mkdir()
+    else:
+        path.write_text("fixture")
+    expected = 1_700_000_000
+    os.utime(path, (expected, expected))
+    out = sb.run('emit epoch "$(guard_file_mtime "$SB_SAMPLE_PATH")"', SB_SAMPLE_PATH=path)
+    assert out["epoch"] == str(expected)

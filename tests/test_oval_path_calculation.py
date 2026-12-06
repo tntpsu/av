@@ -62,6 +62,25 @@ class RoadGeneratorSimulator:
             z = 0 + self.turn_radius * np.sin(angle)
             return np.array([x, z])
     
+    def get_oval_center_points(self, times):
+        """Batch the same scalar coordinates without changing the sample grid."""
+        times = np.asarray(times, dtype=float) % 1.0
+        segments = np.floor(times / .25).astype(int)
+        local = times / .25 - segments
+        x, z = np.empty_like(times), np.empty_like(times)
+        top, right, bottom, left = [segments == i for i in range(4)]
+        x[top] = np.interp(local[top], [0, 1], [-self.straight_length * .5, self.straight_length * .5])
+        z[top] = self.turn_radius
+        angle = np.interp(local[right], [0, 1], [90, -90]) * np.pi / 180.0
+        x[right] = self.straight_length * .5 + self.turn_radius * np.cos(angle)
+        z[right] = self.turn_radius * np.sin(angle)
+        x[bottom] = np.interp(local[bottom], [0, 1], [self.straight_length * .5, -self.straight_length * .5])
+        z[bottom] = -self.turn_radius
+        angle = np.interp(local[left], [0, 1], [-90, 90]) * np.pi / 180.0
+        x[left] = -self.straight_length * .5 - self.turn_radius * np.cos(angle)
+        z[left] = self.turn_radius * np.sin(angle)
+        return np.column_stack([x, z])
+
     def get_oval_direction(self, t, delta=0.0025):
         """Simulate GetOvalDirection(t) - returns normalized direction vector"""
         # Normalize t
@@ -96,17 +115,12 @@ class RoadGeneratorSimulator:
 
 
 def get_distance_along_path(road_gen, t0, t1, samples=1000):
-    """Simulate GetDistanceAlongPath(t0, t1)"""
-    distance = 0.0
-    prev_point = road_gen.get_oval_center_point(t0)
-    
-    for i in range(1, samples + 1):
-        t = np.interp(i, [0, samples], [t0, t1])
-        current_point = road_gen.get_oval_center_point(t)
-        distance += np.linalg.norm(current_point - prev_point)
-        prev_point = current_point
-    
-    return distance
+    """Keep the scalar integration's exact samples; batch their coordinates."""
+    if samples < 1:
+        return 0.0
+    times = np.interp(np.arange(samples + 1), [0, samples], [t0, t1])
+    points = road_gen.get_oval_center_points(times)
+    return float(np.linalg.norm(np.diff(points, axis=0), axis=1).sum())
 
 
 def find_t_from_distance(road_gen, target_distance, path_length, tolerance=0.001, max_iterations=20):
@@ -248,6 +262,28 @@ def test_full_path_traversal():
     
     print(f"Successfully traversed {len(t_values)} steps along path")
     print(f"Path length: {path_length:.2f}m, Travel time: {total_time:.2f}s")
+
+
+def test_batched_oval_points_match_scalar_coordinates_at_wrap_and_segment_edges():
+    road = RoadGeneratorSimulator()
+    edges = np.array([-.25, 0., .25, .5, .75, 1., 1.25])
+    times = np.r_[edges - 1e-9, edges, edges + 1e-9, np.linspace(-.2, 1.2, 1001)]
+    expected = np.array([road.get_oval_center_point(t) for t in times])
+    np.testing.assert_allclose(road.get_oval_center_points(times), expected, atol=1e-12, rtol=1e-12)
+
+
+@pytest.mark.parametrize("t0,t1", [(0., .24), (.24, .26), (.49, .51), (.74, .76), (.9, 1.1), (0., 1.), (-.2, 1.2)])
+@pytest.mark.parametrize("samples", [16, 1000])
+def test_batched_distance_matches_original_scalar_integration(t0, t1, samples):
+    road = RoadGeneratorSimulator()
+    expected = 0.0
+    previous = road.get_oval_center_point(t0)
+    for i in range(1, samples + 1):
+        t = np.interp(i, [0, samples], [t0, t1])
+        point = road.get_oval_center_point(t)
+        expected += np.linalg.norm(point - previous)
+        previous = point
+    assert get_distance_along_path(road, t0, t1, samples) == pytest.approx(expected, rel=1e-12, abs=1e-10)
 
 
 if __name__ == "__main__":
