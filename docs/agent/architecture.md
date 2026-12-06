@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-05 23:18 — clarified current camera/map/Unity control roles for the checkpoint. Previous: 2026-12-05 22:45 — refined model promoted; O5 registered both-regime criteria met.
+**Last updated:** 2026-12-05 23:36 — baseline pushed; proposed perception-led control plan prepared, no runtime change. Previous: 2026-12-05 23:18 — clarified current camera/map/Unity control roles for the checkpoint.
 
 ---
 
@@ -34,6 +34,8 @@ Unity (C#)
 ## Core Architectural Philosophy: Map + Perception
 
 **Current sources:** the camera model supplies detected lane geometry and perception health/accuracy. Stored maps supply road geometry and planning context. The active lane model also consumes privileged Unity vehicle/lane state for lateral feedback; rear traffic comes from Unity. Detector validation does not establish sensor-derived steering or localization.
+
+**Proposed control integration:** `docs/plans/perception-led-lane-feedback-master-plan-2026-12-05.md` separates camera-led lane feedback, retained map/localization context and later sensor-derived localization/rear sensing. It is a plan, not active behavior.
 
 ### Why maps are the right architecture
 

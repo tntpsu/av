@@ -1,0 +1,106 @@
+[
+  {
+    "track": "highway_3lane_l2_pass_slow_lead",
+    "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_175607.h5",
+    "loaded_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frame_contract": "Perception/GT pair centers are at recorded lookahead; controller cross-track is at car. These are not interchangeable.",
+    "eligible_frames": 1387,
+    "lookahead_center_abs_error_p95_m": 0.02299633026123047,
+    "worst_five": [
+      {
+        "frame": 1136,
+        "unity_time_s": 52.557395935058594,
+        "perceived_center_lookahead_m": 0.04224705696105957,
+        "gt_center_lookahead_m": 0.008674144744873047,
+        "center_abs_error_m": 0.03357291221618652,
+        "controller_cross_track_at_car_m": -0.006461659446358681
+      },
+      {
+        "frame": 1141,
+        "unity_time_s": 52.79756546020508,
+        "perceived_center_lookahead_m": 0.03842395544052124,
+        "gt_center_lookahead_m": 0.007943332195281982,
+        "center_abs_error_m": 0.030480623245239258,
+        "controller_cross_track_at_car_m": -0.0061096432618796825
+      },
+      {
+        "frame": 1097,
+        "unity_time_s": 50.75418472290039,
+        "perceived_center_lookahead_m": 0.03885740041732788,
+        "gt_center_lookahead_m": 0.008614063262939453,
+        "center_abs_error_m": 0.030243337154388428,
+        "controller_cross_track_at_car_m": -0.006446121726185083
+      },
+      {
+        "frame": 1165,
+        "unity_time_s": 53.88730239868164,
+        "perceived_center_lookahead_m": 0.03585803508758545,
+        "gt_center_lookahead_m": 0.005631566047668457,
+        "center_abs_error_m": 0.030226469039916992,
+        "controller_cross_track_at_car_m": -0.0036391564644873142
+      },
+      {
+        "frame": 1130,
+        "unity_time_s": 52.288291931152344,
+        "perceived_center_lookahead_m": 0.039718031883239746,
+        "gt_center_lookahead_m": 0.009535789489746094,
+        "center_abs_error_m": 0.030182242393493652,
+        "controller_cross_track_at_car_m": -0.006872515194118023
+      }
+    ],
+    "recording_sha256": "2b048b9c9ee6af87d8aa0caf327ad74908d665d2fe4caa8ae71e0f1d74b147fd",
+    "baseline_control_commit": "c7f516436cc92e4a89300efb17f80848c3f3e3c5"
+  },
+  {
+    "track": "hairpin_15",
+    "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_180700.h5",
+    "loaded_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frame_contract": "Perception/GT pair centers are at recorded lookahead; controller cross-track is at car. These are not interchangeable.",
+    "eligible_frames": 1286,
+    "lookahead_center_abs_error_p95_m": 0.40757595375180244,
+    "worst_five": [
+      {
+        "frame": 1124,
+        "unity_time_s": 51.43684005737305,
+        "perceived_center_lookahead_m": -1.6830477118492126,
+        "gt_center_lookahead_m": -1.2091022431850433,
+        "center_abs_error_m": 0.4739454686641693,
+        "controller_cross_track_at_car_m": -0.11938893795013428
+      },
+      {
+        "frame": 1120,
+        "unity_time_s": 51.27015686035156,
+        "perceived_center_lookahead_m": -1.6768948137760162,
+        "gt_center_lookahead_m": -1.2067117094993591,
+        "center_abs_error_m": 0.4701831042766571,
+        "controller_cross_track_at_car_m": -0.1217271089553833
+      },
+      {
+        "frame": 1123,
+        "unity_time_s": 51.403499603271484,
+        "perceived_center_lookahead_m": -1.673874482512474,
+        "gt_center_lookahead_m": -1.2067027986049652,
+        "center_abs_error_m": 0.46717168390750885,
+        "controller_cross_track_at_car_m": -0.11993765830993652
+      },
+      {
+        "frame": 1121,
+        "unity_time_s": 51.30350112915039,
+        "perceived_center_lookahead_m": -1.663425251841545,
+        "gt_center_lookahead_m": -1.2042817175388336,
+        "center_abs_error_m": 0.4591435343027115,
+        "controller_cross_track_at_car_m": -0.12125909328460693
+      },
+      {
+        "frame": 1117,
+        "unity_time_s": 51.12869644165039,
+        "perceived_center_lookahead_m": -1.6539551764726639,
+        "gt_center_lookahead_m": -1.2010621428489685,
+        "center_abs_error_m": 0.4528930336236954,
+        "controller_cross_track_at_car_m": -0.12400937080383301
+      }
+    ],
+    "recording_sha256": "48b263c03f498e03d8a9e8637f7c0ee5893d38da0a77e46222c52d1d2cbb9725",
+    "baseline_control_commit": "c7f516436cc92e4a89300efb17f80848c3f3e3c5"
+  }
+]
