@@ -1,5 +1,7 @@
 # Lane-state motion observer: research shadow result
 
+**Later follow-up:** [direct capture clocks and causal geometry](perception-capture-alignment-report-2026-12-06.md) now have separate fresh evidence. This historical motion replay retains its unverified proxy-time contract and numbers; it has not been silently retimed or requalified.
+
 **Updated:** 2026-12-06. **Status:** offline/shadow implementation and development replay complete; live feedback qualification NOT MET. The validated map/Unity controller, CNN weights, speeds and scorer remain unchanged. No Unity drive or steering promotion was performed for this packet.
 
 Phase0 checkpoint `e5a83b5` and its required fix-log commit `4ac9423` are pushed and verified on GitHub. The motion implementation is committed as `f234ea3`, included in the current authorized push. This work follows [the master plan](perception-led-lane-feedback-master-plan-2026-12-05.md) and [the Phase0 source/geometry audit](perception-lane-feedback-phase0-audit-2026-12-06.md).

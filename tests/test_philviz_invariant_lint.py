@@ -1969,3 +1969,35 @@ class TestPoseClockPhysicsStep:
             assert r["severity"] == "PASS" and r["value"]["on_physics_grid"] and r["value"]["agreement"] >= 0.999, (os.path.basename(p), r["detail"])
         if not seen:
             pytest.skip("no recording with a pose on disk")
+
+
+class TestSelectedCameraCaptureClock:
+    @staticmethod
+    def fields():
+        return {'camera/frame_ids': np.array([10, 11, 12]),
+                'camera/capture_source_frame_id': np.array([10, 11, 12]),
+                'camera/capture_unity_time': np.array([1., 1.05, 1.1]),
+                'camera/capture_unity_frame_count': np.array([100, 103, 106]),
+                'camera/capture_clock_valid': np.ones(3, dtype=np.uint8)}
+
+    def test_clean_direct_clock_and_historical_gap(self):
+        assert il.check_selected_camera_capture_clock(self.fields())['severity'] == 'PASS'
+        assert il.check_selected_camera_capture_clock({'camera/frame_ids': np.arange(3)})['severity'] == 'SKIP'
+
+    @pytest.mark.parametrize('field,values', [
+        ('camera/capture_source_frame_id', [10, 999, 12]),
+        ('camera/capture_unity_time', [1., .9, 1.1]),
+        ('camera/capture_unity_frame_count', [100, 99, 106]),
+        ('camera/capture_unity_time', [1., float('nan'), 1.1])])
+    def test_identity_or_epoch_violation_fails(self, field, values):
+        fields = self.fields()
+        fields[field] = np.asarray(values)
+        assert il.check_selected_camera_capture_clock(fields)['severity'] == 'FAIL'
+
+    def test_partial_contract_fails_and_explicit_unknown_is_visible(self):
+        fields = self.fields()
+        del fields['camera/capture_source_frame_id']
+        assert il.check_selected_camera_capture_clock(fields)['severity'] == 'FAIL'
+        fields = self.fields()
+        fields['camera/capture_clock_valid'][1] = 0
+        assert il.check_selected_camera_capture_clock(fields)['severity'] == 'WARN'

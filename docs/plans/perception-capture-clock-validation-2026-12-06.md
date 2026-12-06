@@ -29,3 +29,5 @@ Each first attempt must meet:
 Stop and preserve the first failed/invalid cell. No automatic retries, relaxed thresholds, source mutations or heavy offline work beside a live drive. Keep the nightly window free. Save power/cadence evidence, full results, raw source hashes and every failure. Code/schema changes remain reversible; no controller/source promotion follows from this gate.
 
 Next, use direct capture epochs to audit sensor/image alignment, explicitly convert plan-view/3D map station, and calibrate the shadow observer's uncertainty on fresh evidence. Command epoch/age and maneuver association still require their own proof before estimated feedback activation.
+
+**First-attempt result — 2026-12-06:** all four cells PASS, all 5,163 selected images have valid direct capture provenance, both asleep cells have no physical wake; every layer>=95 and zero collision/e-stop/lint FAIL. Hairpin WARNs remain. See [results and causal geometry follow-up](perception-capture-alignment-report-2026-12-06.md). No criteria were changed after collection.

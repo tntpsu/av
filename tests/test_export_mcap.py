@@ -21,6 +21,7 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 import export_mcap as em  # noqa: E402
 from backend import scoring_frames as sf  # noqa: E402
+from backend import invariant_lint as il  # noqa: E402
 
 sys.path.insert(0, str(REPO_ROOT / "tests"))
 from test_philviz_invariant_lint import _write_synthetic  # noqa: E402  (clean two-direction synthetic recording)
@@ -72,7 +73,11 @@ def test_channels_on_a_golden_match_the_scorer() -> None:
     labels = b["channels"]["/derived/labels"]["messages"][0][1]
     assert float(np.sqrt(np.nanmean(scored ** 2))) == pytest.approx(labels["lateral_error"]["scored"]["rmse_m"], rel=1e-3)
     assert labels["lateral_error"]["frame"] == "at_car" and b["meta"]["lateral_error_frame"] == "at_car"
-    assert len(b["channels"]["/diagnostics/invariants"]["messages"]) == 44   # one per lint check (pose_clock_physics_step 2026-12-01; standstill_creep 2026-11-30; stale_speed_hold_binding 2026-11-29; rolling_start_speed 2026-11-25; spawn_chassis_impulse 2026-11-22; lookahead_row_vs_camera_model 2026-11-21; standstill_rollback + grade_speed_hold 2026-11-20; target_lane_command_latency 2026-11-18; track_end_reach 2026-11-18; gt_station_quantisation 2026-11-16; perception_lines_vs_gt_lane 2026-11-17, which left this count at 32; traffic_actor_reaction + reference_velocity_vs_target + scenario_config_overlay 2026-11-15; lane_traffic_vs_radar 2026-11-14; map_odometer_vs_gt 2026-11-13 evening; signal_integrity_rate_limit_source 2026-11-13; lane_change_reference_replay + lane_change_decision_contract 2026-11-12; regime_transition_partner + regime_handoff_lead 2026-11-11 PM; (brake_gain_by_speed, accel_tracking_measurement 2026-11-04; speed_hold_authority 2026-11-07; posted_limit_in_target + throttle_band + wheel_slip_band + lane_index_contract 2026-11-08; lmpc_solver_dispatch 2026-11-09; lmpc_writer_reference_gap + lmpc_command_interface + lmpc_heading_source 2026-11-10; lane_reference_identity 2026-11-11) + layer arithmetic
+    invariants = [message for _, message in b["channels"]["/diagnostics/invariants"]["messages"]]
+    assert len(invariants) == len(il.CHECKS) + 1
+    invariant_ids = {finding["id"] for finding in invariants}
+    assert len(invariant_ids) == len(invariants)
+    assert {"selected_camera_capture_clock", "clock_recorded_vs_unity"} <= invariant_ids
     assert all(m[1]["steering_owner"] in {"lmpc", "lmpc_blend", "stanley", "stanley_low_speed", "pp_fallback"}
                for m in b["channels"]["/decisions"]["messages"])
     assert json.dumps([m[1] for m in b["channels"]["/control"]["messages"][:5]])      # JSON-safe (no NaN/bytes)

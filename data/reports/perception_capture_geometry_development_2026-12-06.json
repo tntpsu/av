@@ -1,0 +1,409 @@
+{
+  "schema_version": "capture_geometry_cohort_development_v1",
+  "created_at": "2026-12-06T08:06:25.300718-05:00",
+  "purpose": "Offline direct-capture geometry with explicit causal map/sensor assistance; no steering activation",
+  "prospective": {
+    "created_at": "2026-12-06T08:02:11.350536-05:00",
+    "purpose": "Offline development only: direct image capture epochs and explicit plan-view/surface map stations; no control qualification",
+    "cohort": "The four first-attempt capture-clock checks in ../perception-capture-clock-20261206/fresh-clock-verdict.json; every moving/keep frame, no exclusions of fit failures",
+    "frozen": [
+      "NN weights and decoder",
+      "runtime source and config",
+      "scorer",
+      "existing lane_geometry fit settings",
+      "historical geometry and motion reports"
+    ],
+    "candidate_inputs": [
+      "exact selected camera metadata and raw observed image points",
+      "static calibration and map geometry",
+      "latest recorded planner station/scalar speed/yaw-free gravity at or before capture time and already available by the recording row",
+      "planned target lane at that causal anchor"
+    ],
+    "policy": {
+      "maximum_held_sensor_age_s": 0.2,
+      "station_propagation": "horizontal scalar speed along map tangent, explicitly approximate; no privileged offset/course correction",
+      "gravity_policy": "zero-order hold from causal sensor anchor; report age and 20ms physics phase uncertainty",
+      "invalid_clock_or_missing_causal_anchor": "unavailable, counted",
+      "missing_geometry": "unavailable, counted; no truth fallback",
+      "grader": "read truth after all estimates; use canonical pose_clock physics epochs, interpolate only supported <=0.2s brackets, censor capture epochs within 1ms of a physics edge; label interpolation and bounds",
+      "qualification": false
+    },
+    "verification": [
+      "plan-view/surface roundtrip on grades",
+      "no future sensor row read",
+      "yaw-free gravity",
+      "forbidden lane/heading truth poison",
+      "historical missing capture clock unsupported",
+      "source ID mismatch/clock reset fails",
+      "all first attempts and failure rows retained"
+    ],
+    "acceptance": "Mechanism and provenance tests pass. Report all development errors without tuning fit/noise/bars to the result. No live feedback claims.",
+    "note": "Written before any full native replay; timestamp corrected to actual save time before cohort evaluation."
+  },
+  "frozen": {
+    "started_at": "2026-12-06T08:04:30.733558-05:00",
+    "source_sha256": {
+      "perception/capture_context.py": "3fa112928d9e996924e08178b952fddf9f833887c42353dbec1bd292a9878d83",
+      "tools/analyze/analyze_capture_lane_geometry.py": "b8facdd5539225c66bb42fb74999ec4cf6bdda08b31621f8867ce0b4a47bd159",
+      "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+      "tools/camera_clock.py": "9bdd30135f22c3ab2d53f39ead7a2b77982f0ada7e6b8b052c600f7409708e10",
+      "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+      "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+      "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f",
+      "tools/pose_clock.py": "6b24d7609fcaa9fe5320a00dbb93ebd70b1bcce1e285a238166369881d8925ad",
+      "config/av_stack_config.yaml": "ef016cefadbaf1b0d952380b7d7eb6a5761c01cb92d45c3c7da4932c81c56ba2",
+      "data/segmentation_dataset/checkpoints/segnet_best.pt": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261"
+    },
+    "prospective_sha256": "5835d140681ef860c51be2295255eb719c9ba192d2029183088ca417c09fc327",
+    "clock_verdict_sha256": "d34c1ba7eeaa0aa37b313167dbbb1b2122a9248695a220f12214254797e419c7"
+  },
+  "cells": [
+    {
+      "track": "highway_65",
+      "regime": "awake",
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-capture-alignment-20261206/highway_65_awake-native-geometry-v1.json",
+      "report_sha256": "3bd5e56a064ad0e4cdccb48e4c9d25fe26ffd392a12c13e9679874a0510e0c34",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_capture_clock_20261206/recording_20261206_074945.h5",
+      "recording_sha256": "a6be997cab6e1a63463c4f7a3555e027f0da84ef2ab8b22079b3fc2dc77a4a4e",
+      "summary": {
+        "attempted": 1276,
+        "estimates": 1276,
+        "unavailable": 0,
+        "optimizer_failures": 0,
+        "at_bound": 0,
+        "graded": 1114,
+        "grader_censored": 162,
+        "grader_status_counts": {
+          "interpolated_physics_pose_development": 1114,
+          "capture_physics_edge_ambiguous": 162
+        },
+        "map_frame_offset_error_m": {
+          "abs_p50": 0.004778405618983128,
+          "abs_p95": 0.01956533156680775,
+          "abs_max": 0.03449870587760295
+        },
+        "body_world_error_deg": {
+          "abs_p50": 0.06456952631204041,
+          "abs_p95": 0.2125852821887789,
+          "abs_max": 0.3213616784289469
+        },
+        "image_residual_p95_px": {
+          "abs_p50": 1.8445972996100664,
+          "abs_p95": 2.340260554817137,
+          "abs_max": 2.731999880725035
+        },
+        "elapsed_ms": {
+          "abs_p50": 4.197125323116779,
+          "abs_p95": 4.557708161883056,
+          "abs_max": 6.435040850192308
+        },
+        "sensor_hold_age_s": {
+          "min": 0.01665779667968792,
+          "p50": 0.016666889515380756,
+          "p95": 0.05011279778045452,
+          "max": 0.06669232656250301
+        }
+      },
+      "grader_clock": {
+        "clock": "physics_step",
+        "switch": "physics_step",
+        "evidence": {
+          "frames": 1276,
+          "step_s": 0.02,
+          "whole_step_residual_p95": 0.0055049892102686515,
+          "stamp_residual_p95": 0.6682775569533366,
+          "follows_stamp": false,
+          "agreement": 1.0,
+          "agreement_intervals": 1276,
+          "agreement_clear_of_edges": 1.0,
+          "agreement_clear_of_edges_intervals": 906,
+          "on_physics_grid": true,
+          "edge_frames": 189,
+          "edge_frames_moved_a_step": 1,
+          "edge_frames_left_on_the_stamp": 4,
+          "edge_frames_left_on_the_stamp_moving": 0,
+          "edge_band_ms_max": 0.0018310546860793309,
+          "pose_age_ms_median": 10.115699768066033,
+          "pose_age_ms_p95": 17.40386962890561,
+          "pose_age_step_ms_p95": 13.363342285160229
+        },
+        "reason": "the pose advances in whole physics steps"
+      }
+    },
+    {
+      "track": "hairpin_15",
+      "regime": "awake",
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-capture-alignment-20261206/hairpin_15_awake-native-geometry-v1.json",
+      "report_sha256": "77721b65bba230a9278b5e844447a94ca6a82a936a272897f08524051b76ecec",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_capture_clock_20261206/recording_20261206_075055.h5",
+      "recording_sha256": "51a5ea9ce734fc7f079a6d2c752b5bf7fd65efd685ea613e760970eff9fd6d74",
+      "summary": {
+        "attempted": 1279,
+        "estimates": 1279,
+        "unavailable": 0,
+        "optimizer_failures": 0,
+        "at_bound": 0,
+        "graded": 1084,
+        "grader_censored": 195,
+        "grader_status_counts": {
+          "interpolated_physics_pose_development": 1084,
+          "capture_physics_edge_ambiguous": 195
+        },
+        "map_frame_offset_error_m": {
+          "abs_p50": 0.01000919576806547,
+          "abs_p95": 0.033126227637250226,
+          "abs_max": 0.07475621126140353
+        },
+        "body_world_error_deg": {
+          "abs_p50": 0.10908348703834427,
+          "abs_p95": 0.408684294467435,
+          "abs_max": 0.7418062781167809
+        },
+        "image_residual_p95_px": {
+          "abs_p50": 2.09532885459092,
+          "abs_p95": 3.3467642626984393,
+          "abs_max": 4.26213645565768
+        },
+        "elapsed_ms": {
+          "abs_p50": 4.11474984139204,
+          "abs_p95": 5.7743956334888935,
+          "abs_max": 9.317209012806416
+        },
+        "sensor_hold_age_s": {
+          "min": 0.016658737792965894,
+          "p50": 0.016667525634765923,
+          "p95": 0.05026006698706098,
+          "max": 0.09999848989257742
+        }
+      },
+      "grader_clock": {
+        "clock": "physics_step",
+        "switch": "physics_step",
+        "evidence": {
+          "frames": 1278,
+          "step_s": 0.02,
+          "whole_step_residual_p95": 0.010264694566647753,
+          "stamp_residual_p95": 0.6710004550115034,
+          "follows_stamp": false,
+          "agreement": 1.0,
+          "agreement_intervals": 1276,
+          "agreement_clear_of_edges": 1.0,
+          "agreement_clear_of_edges_intervals": 898,
+          "on_physics_grid": true,
+          "edge_frames": 192,
+          "edge_frames_moved_a_step": 1,
+          "edge_frames_left_on_the_stamp": 3,
+          "edge_frames_left_on_the_stamp_moving": 0,
+          "edge_band_ms_max": 0.006408691409092587,
+          "pose_age_ms_median": 9.904232025146342,
+          "pose_age_ms_p95": 19.775543212888635,
+          "pose_age_step_ms_p95": 13.396339416503267
+        },
+        "reason": "the pose advances in whole physics steps"
+      }
+    },
+    {
+      "track": "highway_65",
+      "regime": "asleep",
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-capture-alignment-20261206/highway_65_asleep-native-geometry-v1.json",
+      "report_sha256": "65a363bb081a5e659c408f5365177fcad87f31b4af250813d4a2a5992343aa2a",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_capture_clock_20261206/recording_20261206_075205.h5",
+      "recording_sha256": "cf8b59223191e7b28f4c57ef16f1c1ff45066d3cad3d151af6904b7dc326bd9d",
+      "summary": {
+        "attempted": 1253,
+        "estimates": 1253,
+        "unavailable": 0,
+        "optimizer_failures": 0,
+        "at_bound": 0,
+        "graded": 1120,
+        "grader_censored": 133,
+        "grader_status_counts": {
+          "interpolated_physics_pose_development": 1120,
+          "capture_physics_edge_ambiguous": 133
+        },
+        "map_frame_offset_error_m": {
+          "abs_p50": 0.005270106811855024,
+          "abs_p95": 0.01830566688517959,
+          "abs_max": 0.03330890768121497
+        },
+        "body_world_error_deg": {
+          "abs_p50": 0.06497941313880115,
+          "abs_p95": 0.20682355182863,
+          "abs_max": 0.30646824843104936
+        },
+        "image_residual_p95_px": {
+          "abs_p50": 1.841746613650542,
+          "abs_p95": 2.2995414974538404,
+          "abs_max": 2.7540750541208676
+        },
+        "elapsed_ms": {
+          "abs_p50": 4.222667310386896,
+          "abs_p95": 4.562225099653006,
+          "abs_max": 6.2483749352395535
+        },
+        "sensor_hold_age_s": {
+          "min": 0.016661704101565533,
+          "p50": 0.01723478110351806,
+          "p95": 0.05246565536401507,
+          "max": 0.09104917004394508
+        }
+      },
+      "grader_clock": {
+        "clock": "physics_step",
+        "switch": "physics_step",
+        "evidence": {
+          "frames": 1252,
+          "step_s": 0.02,
+          "whole_step_residual_p95": 0.0048969260083051745,
+          "stamp_residual_p95": 0.7282161593271747,
+          "follows_stamp": false,
+          "agreement": 1.0,
+          "agreement_intervals": 1252,
+          "agreement_clear_of_edges": 1.0,
+          "agreement_clear_of_edges_intervals": 977,
+          "on_physics_grid": true,
+          "edge_frames": 143,
+          "edge_frames_moved_a_step": 1,
+          "edge_frames_left_on_the_stamp": 4,
+          "edge_frames_left_on_the_stamp_moving": 0,
+          "edge_band_ms_max": 0.005950927733238548,
+          "pose_age_ms_median": 9.985771179200853,
+          "pose_age_ms_p95": 19.108329772949514,
+          "pose_age_step_ms_p95": 14.579801559447914
+        },
+        "reason": "the pose advances in whole physics steps"
+      }
+    },
+    {
+      "track": "hairpin_15",
+      "regime": "asleep",
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-capture-alignment-20261206/hairpin_15_asleep-native-geometry-v1.json",
+      "report_sha256": "e33a15555a6dc04e8fe5a73d4709bc7bed53fe5af7adda2efc7595725b290379",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_capture_clock_20261206/recording_20261206_075316.h5",
+      "recording_sha256": "4b5aa05da684cf2dc35bcb5ef2e1cd7aae9f7c61bb780e68d692155191f7e764",
+      "summary": {
+        "attempted": 1241,
+        "estimates": 1241,
+        "unavailable": 0,
+        "optimizer_failures": 0,
+        "at_bound": 0,
+        "graded": 1097,
+        "grader_censored": 144,
+        "grader_status_counts": {
+          "interpolated_physics_pose_development": 1097,
+          "capture_physics_edge_ambiguous": 144
+        },
+        "map_frame_offset_error_m": {
+          "abs_p50": 0.009474396442187283,
+          "abs_p95": 0.031689666946114116,
+          "abs_max": 0.07309547866992427
+        },
+        "body_world_error_deg": {
+          "abs_p50": 0.10741217882176506,
+          "abs_p95": 0.40547301814987646,
+          "abs_max": 0.6527060251170672
+        },
+        "image_residual_p95_px": {
+          "abs_p50": 2.067122777155128,
+          "abs_p95": 3.2619392380048566,
+          "abs_max": 4.647846647430153
+        },
+        "elapsed_ms": {
+          "abs_p50": 4.434958100318909,
+          "abs_p95": 5.819916259497404,
+          "abs_max": 6.9297500886023045
+        },
+        "sensor_hold_age_s": {
+          "min": 0.016662560937497517,
+          "p50": 0.01725672573242143,
+          "p95": 0.05337821279907207,
+          "max": 0.12168889091796586
+        }
+      },
+      "grader_clock": {
+        "clock": "physics_step",
+        "switch": "physics_step",
+        "evidence": {
+          "frames": 1241,
+          "step_s": 0.02,
+          "whole_step_residual_p95": 0.011874002806136597,
+          "stamp_residual_p95": 0.7342377950118297,
+          "follows_stamp": false,
+          "agreement": 1.0,
+          "agreement_intervals": 1239,
+          "agreement_clear_of_edges": 1.0,
+          "agreement_clear_of_edges_intervals": 984,
+          "on_physics_grid": true,
+          "edge_frames": 128,
+          "edge_frames_moved_a_step": 2,
+          "edge_frames_left_on_the_stamp": 0,
+          "edge_frames_left_on_the_stamp_moving": 0,
+          "edge_band_ms_max": 0.012512207032671502,
+          "pose_age_ms_median": 9.767379760740269,
+          "pose_age_ms_p95": 18.590932846069073,
+          "pose_age_step_ms_p95": 14.655570983887145
+        },
+        "reason": "the pose advances in whole physics steps"
+      }
+    }
+  ],
+  "totals": {
+    "attempted": 5049,
+    "estimates": 5049,
+    "unavailable": 0,
+    "graded": 4415,
+    "grader_censored": 634
+  },
+  "qualified_for_control": false,
+  "preserved_attempts": {
+    "focused-context-v1.txt": "import collection error: tools/analyze.py shadows the directory; corrected explicit file import",
+    "focused-context-v2.txt": "6 synthetic fixture failures: constant pixel shift mostly changes yaw, not lateral position; positive control replaced by known 0.2m physical reprojection; SciPy batch Euler fixture corrected",
+    "focused-context-v3.txt": "21 mechanism/source checks passed; original misses retained",
+    "full-suite.txt": "1 stale export diagnostic-count assertion failed; 6600 passed/17 skipped/8 xfailed. Replaced count44 with registry completeness, unique IDs and explicit clock finding checks.",
+    "export-check-v2.txt": "Corrected MCAP consumer contract passes; a separate complete rerun follows."
+  },
+  "limitations": [
+    "4 fresh clock-development sources are not the held-out controller qualification cohort",
+    "5049/5049 poses estimated; 634 capture physics-edge ambiguities excluded from grading and retained in denominator",
+    "remaining 4415 grades interpolate sparse physical poses; exact capture pose epoch is not recorded",
+    "map station/localization, planned lane and ideal gravity remain declared assistance",
+    "held sensor age and fixed ride height remain approximate; no measured capture-to-command age or calibrated uncertainty",
+    "no NN, fit settings, speed, controller or score changes; historical proxy-time reports unchanged"
+  ],
+  "checks": {
+    "full_non_timing": {
+      "exit_code": 0,
+      "summary": "6601 passed, 17 skipped, 8 xfailed, 151179 warnings in 160.27s (0:02:40)",
+      "brief": "6601 passed / 17 skipped / 8 xfailed",
+      "passed_text": "6,601 passed",
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-capture-alignment-20261206/full-suite-v2.txt",
+      "log_sha256": "ec8fe60c91817c423a0d947c18ee8b508f65efe41e97f0267a23c3c82af43393"
+    },
+    "isolated_timing": {
+      "exit_code": 0,
+      "summary": "4 passed, 6626 deselected, 1 xpassed, 174 warnings in 4.69s",
+      "brief": "4 passed + 1 XPASS",
+      "passed_text": "6,601 passed",
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-capture-alignment-20261206/isolated-timing.txt",
+      "log_sha256": "d655d836f4dd59f1dea18d83e981a1b476d4a4e4e7df5ae5da0890c1fa53c32b"
+    },
+    "focused_new_mechanisms": {
+      "passed": 21,
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-capture-alignment-20261206/focused-context-v3.txt",
+      "log_sha256": "bd03122f7f5a38b17d16267d587709427e60b9d5fe1d074803c546d8679f6991"
+    },
+    "frozen_runtime_source_count_unchanged": 21,
+    "active_model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "master_config_sha256": "ef016cefadbaf1b0d952380b7d7eb6a5761c01cb92d45c3c7da4932c81c56ba2",
+    "source_sha256": {
+      "perception/capture_context.py": "3fa112928d9e996924e08178b952fddf9f833887c42353dbec1bd292a9878d83",
+      "tools/analyze/analyze_capture_lane_geometry.py": "b8facdd5539225c66bb42fb74999ec4cf6bdda08b31621f8867ce0b4a47bd159",
+      "tools/debug_visualizer/backend/invariant_lint.py": "120c3807be6cb4713c57da9797fe533b8e71bc418590fcab9f8929c9ef528b6a",
+      "tests/test_capture_context.py": "416ec46a68474162aa1bde0e9bcded6c579cb6008afdc5a481e077bd600f473a",
+      "tests/test_philviz_invariant_lint.py": "7ab9f304fa00d6f1558ff9391cf473cc61f4e0104ad6969fd23ff3dc49ae34f3",
+      "tests/test_export_mcap.py": "9ccda0ad26beeaebca49fa1651e08b1c353862a20557f96e8fa46ef079a7ef5c"
+    }
+  },
+  "prospective_artifact": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-capture-alignment-20261206/prospective.json",
+  "completed_at": "2026-12-06T08:14:36.225338-05:00"
+}

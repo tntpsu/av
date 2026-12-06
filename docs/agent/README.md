@@ -1,7 +1,7 @@
 # AV Stack — Agent Memory: Project Overview
 
-**Last updated:** 2026-12-06 07:25 — Phase0 pushed; typed motion-shadow observer and development replay validated, no control activation. Previous: 2026-12-06 00:28 — camera-feedback source audit and offline geometry proof; runtime unchanged.
-**Current work:** perception-led lane feedback before O4 exits/merges; offline position/body/course prediction implemented. Timing, uncertainty and maneuver qualification remain; production steering is map/Unity-assisted. O5 detector criteria remain met.
+**Last updated:** 2026-12-06 08:14 — capture-clock gate and causal geometry replay verified; motion/command-age and uncertainty gates remain. Previous: 2026-12-06 07:25 — Phase0 pushed; typed motion-shadow observer and development replay validated, no control activation.
+**Current work:** perception-led lane feedback before O4 exits/merges; offline motion observer and direct-capture geometry implemented. Exact pose/command timing, uncertainty and maneuver qualification remain; production steering is map/Unity-assisted. O5 detector criteria remain met.
 
 ---
 
@@ -21,7 +21,7 @@ A complete autonomous vehicle (AV) pipeline running inside a **Unity 6.4 (6000.4
 | API bridge | FastAPI + uvicorn (async) |
 | Data storage | HDF5 via h5py |
 | Numerics | NumPy, SciPy, Pandas |
-| Testing | pytest; latest full non-timing suite: 6,490 passed (2026-12-05) |
+| Testing | pytest; latest full non-timing suite: 6,601 passed (2026-12-06) |
 | Visualization | Flask-based web tool (PhilViz), Matplotlib |
 | Config | YAML (config/av_stack_config.yaml, ~17 KB) |
 

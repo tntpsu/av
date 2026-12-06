@@ -1,0 +1,481 @@
+{
+  "schema_version": "selected_capture_clock_validation_v1",
+  "status": "PASS",
+  "purpose": "Direct image-bound capture provenance and unchanged baseline driving checks only; no camera-led feedback qualification",
+  "created_at": "2026-12-06T08:06:25.297237-05:00",
+  "tested_git_commit": "6416e15081ba412ebdc5bb52fc0c2b08bf27fb4a",
+  "prospective_plan": "data/reports/perception_capture_clock_plan_2026-12-06.json",
+  "source_plan_sha256": "eda1b820cde37e518d5aa0329354227e1fb99950a2516dea775d1bad6d7eb6a5",
+  "original_verdict": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-capture-clock-20261206/fresh-clock-verdict.json",
+  "original_verdict_sha256": "d34c1ba7eeaa0aa37b313167dbbb1b2122a9248695a220f12214254797e419c7",
+  "cells": [
+    {
+      "track": "highway_65",
+      "regime": "awake",
+      "started_at": "2026-12-06T07:49:42.893421-05:00",
+      "finished_at": "2026-12-06T07:50:50.122209-05:00",
+      "launch_exit": 0,
+      "physical_display_wakes": [
+        "2026-12-06 07:49:43 -0500 Notification        \tDisplay is turned on                                                       \t          "
+      ],
+      "pass": true,
+      "failures": [],
+      "valid": true,
+      "duration": 59.97694271802902,
+      "frames": 1306,
+      "cadence": {
+        "pattern": "awake-mixed",
+        "n_intervals": 1305,
+        "dt_median_ms": 49.99920000000202,
+        "dt_mean_ms": 45.959062835249036,
+        "regular_fraction": 0.4114942528735632,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 59.68960466742588,
+        "render_state": "vsync-locked",
+        "render_frames_per_control": {
+          "2": 0.43448275862068964,
+          "3": 0.4099616858237548,
+          "4": 0.1478927203065134,
+          "other": 0.00766283524904221
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "nearest_pair",
+        "single_line_completion": "lane_model_width"
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.87657076214818,
+        "Control": 99.99999752555757,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "model_proof": {
+        "segmentation_checkpoint_loaded": true,
+        "segmentation_checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+        "segmentation_checkpoint_resolved_path": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+        "segmentation_checkpoint_architecture": "segnet_rgb_refine_v1"
+      },
+      "overall": 99.97116583179972,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 30,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 14,
+        "fail_ids": [],
+        "warn_ids": []
+      },
+      "quality_pass": true,
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_capture_clock_20261206/recording_20261206_074945.h5",
+      "recording_sha256": "a6be997cab6e1a63463c4f7a3555e027f0da84ef2ab8b22079b3fc2dc77a4a4e",
+      "clock": {
+        "supported": true,
+        "reason": "direct_capture_provenance",
+        "frames": 1306,
+        "metadata_valid_frames": 1306,
+        "monotonic_valid_frames": 1306,
+        "observed_valid_frames": 1306
+      },
+      "capture_minus_vehicle_ms": [
+        -155.57293745117207,
+        -33.332830505370836,
+        -16.65498085937145
+      ],
+      "artifact_sha256": {
+        "fresh-cells/highway_65_awake/command.json": "fa1c1f607b187811dee793179315c248ff74faae89a79d7ece20c72993dd534d",
+        "fresh-cells/highway_65_awake/display_after.txt": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+        "fresh-cells/highway_65_awake/display_before.txt": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+        "fresh-cells/highway_65_awake/display_events.txt": "437e0591f29a775500efd249d1a2323a60d2125d51d93fca1fcc74ff200cd34d",
+        "fresh-cells/highway_65_awake/launch.log": "64568fb159667b29e0a5c2acb484313ea48a283a1682fa57010824ce1c7f29a8",
+        "fresh-cells/highway_65_awake/lint.json": "408156e65d45c7e09ed6c9c60831bd3c8d4ed0edc74e9450beb6b9fe698820bb",
+        "fresh-cells/highway_65_awake/power_after.txt": "8288e0be13edb6b5b44f28ecfa499cad75f2a052def8173cc2de22512f3b2d74",
+        "fresh-cells/highway_65_awake/power_before.txt": "56f4bfd6e67a7d47c8fa523d29edd97ace46dcffef7e4190013eeeb997f76145",
+        "fresh-cells/highway_65_awake/result.json": "41e97c96dbdea8a9942a013051e2209d3de21891a7beef8f67721f6e6ea625eb",
+        "fresh-cells/highway_65_awake/summary.json": "b609476f7b918c2a0a127fce6df6aef877c47191202e8b86ad70220a0e13314c"
+      }
+    },
+    {
+      "track": "hairpin_15",
+      "regime": "awake",
+      "started_at": "2026-12-06T07:50:52.781471-05:00",
+      "finished_at": "2026-12-06T07:51:59.181934-05:00",
+      "launch_exit": 0,
+      "physical_display_wakes": [],
+      "pass": true,
+      "failures": [],
+      "valid": true,
+      "duration": 59.95764660835266,
+      "frames": 1309,
+      "cadence": {
+        "pattern": "awake-mixed",
+        "n_intervals": 1308,
+        "dt_median_ms": 49.99919999999847,
+        "dt_mean_ms": 45.840671842507646,
+        "regular_fraction": 0.3623853211009174,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 59.6087438745821,
+        "render_state": "vsync-locked",
+        "render_frames_per_control": {
+          "2": 0.45642201834862384,
+          "3": 0.3623853211009174,
+          "4": 0.17813455657492355,
+          "other": 0.003058103975535187
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "nearest_pair",
+        "single_line_completion": "lane_model_width"
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 96.92298958566165,
+        "Control": 99.99988354210626,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "model_proof": {
+        "segmentation_checkpoint_loaded": true,
+        "segmentation_checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+        "segmentation_checkpoint_resolved_path": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+        "segmentation_checkpoint_architecture": "segnet_rgb_refine_v1"
+      },
+      "overall": 99.28117616484563,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 33,
+        "WARN": 2,
+        "FAIL": 0,
+        "SKIP": 9,
+        "fail_ids": [],
+        "warn_ids": [
+          "throttle_band",
+          "map_odometer_vs_gt"
+        ]
+      },
+      "quality_pass": true,
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_capture_clock_20261206/recording_20261206_075055.h5",
+      "recording_sha256": "51a5ea9ce734fc7f079a6d2c752b5bf7fd65efd685ea613e760970eff9fd6d74",
+      "clock": {
+        "supported": true,
+        "reason": "direct_capture_provenance",
+        "frames": 1309,
+        "metadata_valid_frames": 1309,
+        "monotonic_valid_frames": 1309,
+        "observed_valid_frames": 1309
+      },
+      "capture_minus_vehicle_ms": [
+        -66.697761230472,
+        -33.33285888671611,
+        -16.66159621582075
+      ],
+      "artifact_sha256": {
+        "fresh-cells/hairpin_15_awake/command.json": "71a22e4e87126fa92a77c766dfd7690d7133cb2d40bf28b37476df53d2139528",
+        "fresh-cells/hairpin_15_awake/display_after.txt": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+        "fresh-cells/hairpin_15_awake/display_before.txt": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+        "fresh-cells/hairpin_15_awake/display_events.txt": "437e0591f29a775500efd249d1a2323a60d2125d51d93fca1fcc74ff200cd34d",
+        "fresh-cells/hairpin_15_awake/launch.log": "f832271bc7d47d4f05795db24be5ea505b4612f61719ce833b871bd4f2b5f7e7",
+        "fresh-cells/hairpin_15_awake/lint.json": "6f866d490548443842cc604e9c8c16299144e877815c567e186b0fd20ab3ff0c",
+        "fresh-cells/hairpin_15_awake/power_after.txt": "91908599ca9a550f3d7c722b630fb373970ee6dbcbaf8a4ee2e5eeea1636cd8e",
+        "fresh-cells/hairpin_15_awake/power_before.txt": "7a1c0b9ac4eb10caf165cde514f8ec2a079e6280d341e5d99fbce99420c9707b",
+        "fresh-cells/hairpin_15_awake/result.json": "69d7062806d15c69719798f435e0aef80f5739deebc6ce38433772bc7dfffbc2",
+        "fresh-cells/hairpin_15_awake/summary.json": "dc01567dfdb48fa44ec3d24c15a3be077a8a7be1cace2768c18eaee374c506c1"
+      }
+    },
+    {
+      "track": "highway_65",
+      "regime": "asleep",
+      "started_at": "2026-12-06T07:52:01.087125-05:00",
+      "finished_at": "2026-12-06T07:53:10.128691-05:00",
+      "launch_exit": 0,
+      "physical_display_wakes": [],
+      "pass": true,
+      "failures": [],
+      "valid": true,
+      "duration": 59.96101701259613,
+      "frames": 1280,
+      "cadence": {
+        "pattern": "asleep",
+        "n_intervals": 1279,
+        "dt_median_ms": 35.24010000000288,
+        "dt_mean_ms": 46.88011536356528,
+        "regular_fraction": 0.02580140734949179,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 57.620770496174224,
+        "render_state": "free-running",
+        "render_frames_per_control": {
+          "2": 0.6395621579358874,
+          "3": 0.02580140734949179,
+          "4": 0.3315089913995309,
+          "other": 0.0031274433150898506
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "nearest_pair",
+        "single_line_completion": "lane_model_width"
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.89311033296937,
+        "Control": 99.99999206982693,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "model_proof": {
+        "segmentation_checkpoint_loaded": true,
+        "segmentation_checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+        "segmentation_checkpoint_resolved_path": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+        "segmentation_checkpoint_architecture": "segnet_rgb_refine_v1"
+      },
+      "overall": 99.9750289016669,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 30,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 14,
+        "fail_ids": [],
+        "warn_ids": []
+      },
+      "quality_pass": true,
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_capture_clock_20261206/recording_20261206_075205.h5",
+      "recording_sha256": "cf8b59223191e7b28f4c57ef16f1c1ff45066d3cad3d151af6904b7dc326bd9d",
+      "clock": {
+        "supported": true,
+        "reason": "direct_capture_provenance",
+        "frames": 1280,
+        "metadata_valid_frames": 1280,
+        "monotonic_valid_frames": 1280,
+        "observed_valid_frames": 1280
+      },
+      "capture_minus_vehicle_ms": [
+        -130.21276931152315,
+        -50.49610451660058,
+        -16.660725830078604
+      ],
+      "artifact_sha256": {
+        "fresh-cells/highway_65_asleep/command.json": "446857fe19ad19c162edaa11622af7ed068f69186aa0e06d05b0270a89b317f9",
+        "fresh-cells/highway_65_asleep/display_after.txt": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+        "fresh-cells/highway_65_asleep/display_before.txt": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+        "fresh-cells/highway_65_asleep/display_events.txt": "868c0a1b0f0911f3b57629962d097508641507a7a0e19ae69d2bb1b7d88ec1fe",
+        "fresh-cells/highway_65_asleep/launch.log": "562c546a1553b8c7d54648818ec5095704aaf1629bde48b1fdb5775f4bfd1778",
+        "fresh-cells/highway_65_asleep/lint.json": "5e03a3183dad313091ff00f821f265f8390a913c302fd29ce62af63215541353",
+        "fresh-cells/highway_65_asleep/power_after.txt": "168375e6baef67dc865dfeef2ff292f39da05b979c1e1a49b61f29a82b7b6534",
+        "fresh-cells/highway_65_asleep/power_before.txt": "fb8cddf63953ef0020b9c93215fa079d53f192e792b8f6384ec01f396f6c1cf0",
+        "fresh-cells/highway_65_asleep/result.json": "60427881e6cee25636d545689dc031a80d6a523c9ceaaba66f379f918cd3270d",
+        "fresh-cells/highway_65_asleep/summary.json": "1fe7a6ce666a1961a951e1e1b7784653d43548464e7960eb8091ed8f0b25dfef"
+      }
+    },
+    {
+      "track": "hairpin_15",
+      "regime": "asleep",
+      "started_at": "2026-12-06T07:53:12.091935-05:00",
+      "finished_at": "2026-12-06T07:54:20.602841-05:00",
+      "launch_exit": 0,
+      "physical_display_wakes": [],
+      "pass": true,
+      "failures": [],
+      "valid": true,
+      "duration": 59.95901972055435,
+      "frames": 1268,
+      "cadence": {
+        "pattern": "asleep",
+        "n_intervals": 1267,
+        "dt_median_ms": 35.592600000001084,
+        "dt_mean_ms": 47.32315183109708,
+        "regular_fraction": 0.041831097079715863,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 57.656046014623506,
+        "render_state": "free-running",
+        "render_frames_per_control": {
+          "2": 0.6195737963693765,
+          "3": 0.041831097079715863,
+          "4": 0.3330702446724546,
+          "other": 0.0055248618784530246
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "nearest_pair",
+        "single_line_completion": "lane_model_width"
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 97.02250587208145,
+        "Control": 99.99986825670621,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "model_proof": {
+        "segmentation_checkpoint_loaded": true,
+        "segmentation_checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+        "segmentation_checkpoint_resolved_path": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+        "segmentation_checkpoint_architecture": "segnet_rgb_refine_v1"
+      },
+      "overall": 99.30442190184831,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 33,
+        "WARN": 2,
+        "FAIL": 0,
+        "SKIP": 9,
+        "fail_ids": [],
+        "warn_ids": [
+          "throttle_band",
+          "map_odometer_vs_gt"
+        ]
+      },
+      "quality_pass": true,
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_capture_clock_20261206/recording_20261206_075316.h5",
+      "recording_sha256": "4b5aa05da684cf2dc35bcb5ef2e1cd7aae9f7c61bb780e68d692155191f7e764",
+      "clock": {
+        "supported": true,
+        "reason": "direct_capture_provenance",
+        "frames": 1268,
+        "metadata_valid_frames": 1268,
+        "monotonic_valid_frames": 1268,
+        "observed_valid_frames": 1268
+      },
+      "capture_minus_vehicle_ms": [
+        -67.68032763671528,
+        -50.5754190063481,
+        -16.662602880856525
+      ],
+      "artifact_sha256": {
+        "fresh-cells/hairpin_15_asleep/command.json": "3a0c97e3e9e7eb9b3596fdb204fd9ee6c8116d52c1e64c4887aa734a471e6e76",
+        "fresh-cells/hairpin_15_asleep/display_after.txt": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+        "fresh-cells/hairpin_15_asleep/display_before.txt": "93f7518299cbf396ccc4cd2e06f2076794a80b201f91ee5cd086602379e0eb38",
+        "fresh-cells/hairpin_15_asleep/display_events.txt": "868c0a1b0f0911f3b57629962d097508641507a7a0e19ae69d2bb1b7d88ec1fe",
+        "fresh-cells/hairpin_15_asleep/launch.log": "b7bed12d373c442e498398efb4c22a96a128fc50282e2bde0249e068608d6981",
+        "fresh-cells/hairpin_15_asleep/lint.json": "4e2c86b3a586377aed1918389f36419cb16a1067948ae3a3bb91787dfdcbde7c",
+        "fresh-cells/hairpin_15_asleep/power_after.txt": "e7fcfc7fa1ab1ac72374aeabd03fdb2b3d87616777d20413bf1d611e42e49ff7",
+        "fresh-cells/hairpin_15_asleep/power_before.txt": "9293ce9dd04a57df88a6b5eeca04df0198efec7f513b3731a9108c7505d346b0",
+        "fresh-cells/hairpin_15_asleep/result.json": "ee994056498d0b8d3e6914941b584ecbe9b34f4ec5fb64ff33c3a2aee69df01b",
+        "fresh-cells/hairpin_15_asleep/summary.json": "b4653de002e73e539da445d297b2d855a4f38eeabed34ec7264f4158df9973eb"
+      }
+    }
+  ],
+  "totals": {
+    "cells": 4,
+    "frames": 5163,
+    "observed_valid_frames": 5163
+  },
+  "qualified_for_control": false,
+  "production_recordings_published": false,
+  "post_collection_clock_lint": {
+    "source_sha256": "120c3807be6cb4713c57da9797fe533b8e71bc418590fcab9f8929c9ef528b6a",
+    "results": [
+      {
+        "track": "highway_65",
+        "regime": "awake",
+        "finding": {
+          "id": "selected_camera_capture_clock",
+          "title": "Selected image has a matching direct capture clock",
+          "severity": "PASS",
+          "detail": "1306/1306 image-bound epochs; 0 invalid claims; 0 nonmonotonic; 0 unsupported. This verifies capture provenance, not sensor alignment or capture-to-command age.",
+          "value": 1.0,
+          "threshold": "matching source/selected IDs and strictly increasing valid epochs",
+          "fields": [
+            "camera/capture_unity_time",
+            "camera/capture_unity_frame_count",
+            "camera/capture_source_frame_id",
+            "camera/capture_clock_valid",
+            "camera/frame_ids"
+          ],
+          "motivated_by": "capture epoch provenance (2026-12-06)"
+        }
+      },
+      {
+        "track": "hairpin_15",
+        "regime": "awake",
+        "finding": {
+          "id": "selected_camera_capture_clock",
+          "title": "Selected image has a matching direct capture clock",
+          "severity": "PASS",
+          "detail": "1309/1309 image-bound epochs; 0 invalid claims; 0 nonmonotonic; 0 unsupported. This verifies capture provenance, not sensor alignment or capture-to-command age.",
+          "value": 1.0,
+          "threshold": "matching source/selected IDs and strictly increasing valid epochs",
+          "fields": [
+            "camera/capture_unity_time",
+            "camera/capture_unity_frame_count",
+            "camera/capture_source_frame_id",
+            "camera/capture_clock_valid",
+            "camera/frame_ids"
+          ],
+          "motivated_by": "capture epoch provenance (2026-12-06)"
+        }
+      },
+      {
+        "track": "highway_65",
+        "regime": "asleep",
+        "finding": {
+          "id": "selected_camera_capture_clock",
+          "title": "Selected image has a matching direct capture clock",
+          "severity": "PASS",
+          "detail": "1280/1280 image-bound epochs; 0 invalid claims; 0 nonmonotonic; 0 unsupported. This verifies capture provenance, not sensor alignment or capture-to-command age.",
+          "value": 1.0,
+          "threshold": "matching source/selected IDs and strictly increasing valid epochs",
+          "fields": [
+            "camera/capture_unity_time",
+            "camera/capture_unity_frame_count",
+            "camera/capture_source_frame_id",
+            "camera/capture_clock_valid",
+            "camera/frame_ids"
+          ],
+          "motivated_by": "capture epoch provenance (2026-12-06)"
+        }
+      },
+      {
+        "track": "hairpin_15",
+        "regime": "asleep",
+        "finding": {
+          "id": "selected_camera_capture_clock",
+          "title": "Selected image has a matching direct capture clock",
+          "severity": "PASS",
+          "detail": "1268/1268 image-bound epochs; 0 invalid claims; 0 nonmonotonic; 0 unsupported. This verifies capture provenance, not sensor alignment or capture-to-command age.",
+          "value": 1.0,
+          "threshold": "matching source/selected IDs and strictly increasing valid epochs",
+          "fields": [
+            "camera/capture_unity_time",
+            "camera/capture_unity_frame_count",
+            "camera/capture_source_frame_id",
+            "camera/capture_clock_valid",
+            "camera/frame_ids"
+          ],
+          "motivated_by": "capture epoch provenance (2026-12-06)"
+        }
+      }
+    ]
+  }
+}

@@ -286,6 +286,32 @@ def check_clock(f: h5py.File) -> Dict[str, Any]:
                     fields=[RECORDED_CLOCK, UNITY_TIME], motivated_by=ref)
 
 
+def check_selected_camera_capture_clock(f: h5py.File) -> Dict[str, Any]:
+    """Selected image identity and direct simulation capture epoch agree; no proxy-clock fallback."""
+    from tools.camera_clock import FIELDS, selected_camera_clock
+    fid, title, ref = "selected_camera_capture_clock", "Selected image has a matching direct capture clock", "capture epoch provenance (2026-12-06)"
+    capture_fields = FIELDS[:-1]
+    if not any(name in f for name in capture_fields):
+        return _skip(fid, title, list(capture_fields), ref)
+    clock = selected_camera_clock(f)
+    if not clock['supported']:
+        return _finding(fid, title, "FAIL", clock['reason'], fields=list(FIELDS), motivated_by=ref)
+    n = clock['frames']
+    if not n:
+        return _finding(fid, title, "SKIP", "no selected image frames", fields=list(FIELDS), motivated_by=ref)
+    claimed = np.asarray(f['camera/capture_clock_valid'][:]) == 1
+    contradicted = claimed & ~clock['metadata_valid']
+    reset = clock['metadata_valid'] & ~clock['monotonic_valid']
+    unknown = n - clock['metadata_valid_frames']
+    severity = 'FAIL' if contradicted.any() or reset.any() else ('WARN' if unknown else 'PASS')
+    detail = (f"{clock['metadata_valid_frames']}/{n} image-bound epochs; "
+              f"{int(contradicted.sum())} invalid claims; {int(reset.sum())} nonmonotonic; {unknown} unsupported. "
+              "This verifies capture provenance, not sensor alignment or capture-to-command age.")
+    return _finding(fid, title, severity, detail, value=clock['monotonic_valid_frames'] / n,
+                    threshold='matching source/selected IDs and strictly increasing valid epochs',
+                    fields=list(FIELDS), motivated_by=ref)
+
+
 def _sign_agreement(a: np.ndarray, b: np.ndarray, mask: np.ndarray, expect_opposite: bool = False):
     sa, sb = np.sign(a[mask]), np.sign(b[mask])
     if expect_opposite:
@@ -2818,7 +2844,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 
 
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
-    check_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
+    check_clock, check_selected_camera_capture_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_stale_speed_hold_binding, check_traffic_actor_reaction,
     check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_standstill_creep, check_pose_clock_physics_step, check_spawn_pose, check_rolling_start_speed, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
 ]

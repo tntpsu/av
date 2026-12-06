@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-06 07:25 — Phase0 pushed; typed motion-shadow observer and development replay validated, no control activation. Previous: 2026-12-06 00:28 — camera-feedback source audit and offline geometry proof; runtime unchanged.
+**Last updated:** 2026-12-06 08:14 — capture-clock gate and causal geometry replay verified; motion/command-age and uncertainty gates remain. Previous: 2026-12-06 07:25 — Phase0 pushed; typed motion-shadow observer and development replay validated, no control activation.
 
 ---
 
@@ -34,6 +34,8 @@ Unity (C#)
 ## Core Architectural Philosophy: Map + Perception
 
 **Current sources:** the camera model supplies detected lane geometry and perception health/accuracy. Stored maps supply road geometry and planning context. The active lane model also consumes privileged Unity vehicle/lane state for lateral feedback; rear traffic comes from Unity. Detector validation does not establish sensor-derived steering or localization.
+
+**Capture-aligned geometry — 2026-12-06:** Four first-attempt 60 s capture-clock cells (highway/hairpin × awake/asleep) PASS: all 5,163 images have matching, monotonic direct capture metadata; both asleep cells have no physical display wake; all layers>=95, zero collision/e-stop/lint FAIL. Hairpin WARNs retained. Median image-minus-vehicle time is about -33 ms awake/-50 ms asleep; these are not command ages. The new offline `perception/capture_context.py` and `tools/analyze/analyze_capture_lane_geometry.py` use a causal prior sensor anchor and explicit plan-view→3D surface-station conversion. All 5,049 moving/keep frames have geometry estimates; 4,415 have interpolated physics-clock development grades and 634 edge-ambiguous epochs remain censored. Per-drive position abs p95 1.83–3.31 cm, world body-heading 0.207–0.409°. No control qualification follows. PhilViz now checks direct capture identity/progression; historical missing fields SKIP, explicit unknowns WARN, contradictions FAIL. Full regression 6601 passed / 17 skipped / 8 xfailed; isolated timing 4 passed + 1 XPASS; 21 new mechanism checks pass. Report: `docs/plans/perception-capture-alignment-report-2026-12-06.md`; canonical JSONs: `data/reports/perception_capture_clock_validation_2026-12-06.json`, `perception_capture_geometry_development_2026-12-06.json`. NN/config/controller/scorer unchanged. Next: native-clock motion replay, exact capture-pose/command epochs, uncertainty calibration and maneuver association before a shared reference switch. Scratch captures remain outside production score/history; generated overnight reports excluded.
 
 **Active control-integration work:** the master plan now has a typed motion-shadow observer (`perception/lane_state.py`) using image pose, simulated speed/gyro and own-wheel encoder with the existing neutral bicycle. See `docs/plans/perception-lane-state-shadow-report-2026-12-06.md`. Body/course and global/reference frames remain distinct. Uncertainty is provisional and capture alignment unverified; every output is control-unqualified. Historical `vehicle/velocity` is a synthetic speed placeholder and cannot grade global course. The controller and its explicit identified yaw lead remain unchanged.
 

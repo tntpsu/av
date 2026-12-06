@@ -163,4 +163,6 @@ All registered scenario/corridor YAMLs are covered by the 39-case matrix. Other 
 
 The main risks are coordinate/heading confusion, hidden GT paths through helpers, camera/inter-frame disagreement, state delay, lane identity during a maneuver, and treating pixel coverage as state confidence. Each has an explicit audit/test/diagnostic phase above. Rear/side sensing and full sensor-derived localization remain separate capability gaps.
 
-**Next task:** direct selected-camera capture/command timestamps, explicit plan-view/3D map-station conversion and uncertainty calibration/coverage. Freeze the age/source policy, qualify maneuver association, then wire and test the shared reference adapter. Existing offline proxy-time results cannot substitute for fresh live qualification.
+**Latest progress:** [direct selected-camera clocks and causal geometry](perception-capture-alignment-report-2026-12-06.md) pass four first-attempt awake/asleep instrumentation cells. Explicit plan-view/3D station conversion is implemented and tested. The new 5,049-frame geometry replay remains development evidence; 634 physics-edge ambiguities remain ungraded. Historical proxy-time motion reports are unchanged.
+
+**Next task:** move motion replay onto native capture epochs, record/verify exact capture-pose/sensor and command epochs, and calibrate uncertainty/coverage. Freeze the age/source policy, qualify maneuver association, then wire and test the shared reference adapter. No estimated-steering activation or CNN retraining occurred.
