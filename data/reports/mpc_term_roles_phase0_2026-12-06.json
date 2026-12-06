@@ -1,0 +1,977 @@
+{
+  "schema_version": "mpc_term_roles_v2",
+  "reports": [
+    {
+      "total_frames": 1314,
+      "excluded_inactive_or_fallback_frames": 691,
+      "active_definition": "finite body heading, not MPC inactive/fallback_pp; speed >2 m/s when available; Stanley/tight-curve phases excluded",
+      "groups": {
+        "all": {
+          "frames": 609,
+          "heading_derivative_corr": -0.9603458765011716,
+          "zero_lag_heading_corr": 0.999965357820199,
+          "lead_heading_corr": {
+            "0.1": 0.9987144493883366,
+            "0.3": 0.9862729017496148,
+            "0.5": 0.9491550196359123
+          },
+          "curvature_self_corr": null
+        },
+        "straight": {
+          "frames": 609,
+          "heading_derivative_corr": -0.9603458765011716,
+          "zero_lag_heading_corr": 0.999965357820199,
+          "lead_heading_corr": {
+            "0.1": 0.9987144493883366,
+            "0.3": 0.9862729017496148,
+            "0.5": 0.9491550196359123
+          },
+          "curvature_self_corr": null
+        },
+        "curve": {
+          "frames": 0,
+          "heading_derivative_corr": null,
+          "zero_lag_heading_corr": null,
+          "lead_heading_corr": {
+            "0.1": null,
+            "0.3": null,
+            "0.5": null
+          },
+          "curvature_self_corr": null
+        }
+      },
+      "amplitudes": {
+        "ld_sin_eh": {
+          "abs_p50": 1.438140132875014e-05,
+          "abs_p95": 0.006622619388194686,
+          "abs_max": 0.14561332939740415
+        },
+        "ld2_k_half": {
+          "abs_p50": 0.0,
+          "abs_p95": 0.0,
+          "abs_max": 0.0
+        },
+        "d_at_car": {
+          "abs_p50": 3.3974647521972656e-05,
+          "abs_p95": 0.013088750839233422,
+          "abs_max": 0.022070586681365967
+        },
+        "body_heading_rad": {
+          "abs_p50": 4.793689962142629e-06,
+          "abs_p95": 0.0020173977889568254,
+          "abs_max": 0.04832870055204738
+        },
+        "active_mpc_heading_rad": {
+          "abs_p50": 4.287501724320464e-06,
+          "abs_p95": 0.002115999767556787,
+          "abs_max": 0.022695153951644897
+        }
+      },
+      "heading_spectrum": {
+        "peak_hz": 0.05773672055427375,
+        "ac_power_fraction": 0.9671201192386337,
+        "start_frame": 614,
+        "end_frame": 988,
+        "duration_s": 17.3,
+        "uniform_dt_s": 0.03999999999999915,
+        "method": "longest contiguous active segment; interpolated, linear detrend, Hann window"
+      },
+      "reference_sources": {
+        "at_car_gt": 623,
+        "inactive": 691
+      },
+      "path": "/Users/philtullai/av/data/recordings/recording_20261205_180700.h5",
+      "label": "recording_20261205_180700.h5",
+      "clock": {
+        "time_base": "recorded_verified",
+        "time_base_field": "vehicle/timestamps",
+        "recorded_over_base_ratio": 1.0005560378675376,
+        "pose_clock": "physics_step",
+        "pose_clock_reason": "the pose advances in whole physics steps",
+        "pose_clock_evidence": {
+          "frames": 1285,
+          "step_s": 0.02,
+          "whole_step_residual_p95": 0.009852201949703415,
+          "stamp_residual_p95": 0.6668665888956036,
+          "follows_stamp": false,
+          "agreement": 1.0,
+          "agreement_intervals": 1283,
+          "agreement_clear_of_edges": 1.0,
+          "agreement_clear_of_edges_intervals": 904,
+          "on_physics_grid": true,
+          "edge_frames": 193,
+          "edge_frames_moved_a_step": 0,
+          "edge_frames_left_on_the_stamp": 2,
+          "edge_frames_left_on_the_stamp_moving": 0,
+          "edge_band_ms_max": 0.0,
+          "pose_age_ms_median": 9.092712402342329,
+          "pose_age_ms_p95": 17.412643432616193,
+          "pose_age_step_ms_p95": 13.33606719970497
+        },
+        "capture_dt_median_s": 0.04999929999999608,
+        "capture_duration_s": 59.9838808,
+        "rate_duplicate_pose_frames": 0,
+        "max_gap_s": 0.2
+      },
+      "signal_sources": {
+        "heading": "vehicle/heading_delta_deg (body relative to road, converted to radians)",
+        "controller_heading": "control/mpc_gt_heading_error_rad (active MPC state; course/yaw-lead on current baseline)",
+        "Ld": "control/pp_lookahead_distance (proxy, not identified MPC depth)",
+        "curvature": "control/mpc_kappa_ref"
+      },
+      "recording_sha256": "48b263c03f498e03d8a9e8637f7c0ee5893d38da0a77e46222c52d1d2cbb9725"
+    },
+    {
+      "total_frames": 1948,
+      "excluded_inactive_or_fallback_frames": 35,
+      "active_definition": "finite body heading, not MPC inactive/fallback_pp; speed >2 m/s when available; Stanley/tight-curve phases excluded",
+      "groups": {
+        "all": {
+          "frames": 1899,
+          "heading_derivative_corr": -0.04648895132135151,
+          "zero_lag_heading_corr": 0.987572675591624,
+          "lead_heading_corr": {
+            "0.1": 0.8844541421989011,
+            "0.3": 0.7123493582130899,
+            "0.5": 0.4938441317877017
+          },
+          "curvature_self_corr": 0.9801641657279648
+        },
+        "straight": {
+          "frames": 678,
+          "heading_derivative_corr": -0.06868935674293775,
+          "zero_lag_heading_corr": 0.9911564723539347,
+          "lead_heading_corr": {
+            "0.1": 0.9474625983354452,
+            "0.3": 0.7219290151038085,
+            "0.5": 0.40412899013723846
+          },
+          "curvature_self_corr": 0.9998961288014401
+        },
+        "curve": {
+          "frames": 1221,
+          "heading_derivative_corr": -0.08210383251267457,
+          "zero_lag_heading_corr": 0.9987209381724594,
+          "lead_heading_corr": {
+            "0.1": 0.7639122136656381,
+            "0.3": 0.5191593130572698,
+            "0.5": 0.17833919514875843
+          },
+          "curvature_self_corr": 0.055092644051807305
+        }
+      },
+      "amplitudes": {
+        "ld_sin_eh": {
+          "abs_p50": 0.016470971028949503,
+          "abs_p95": 0.04894581529463675,
+          "abs_max": 0.10520435470757877
+        },
+        "ld2_k_half": {
+          "abs_p50": 0.04503159022935835,
+          "abs_p95": 0.04511669916537847,
+          "abs_max": 0.1153034157032966
+        },
+        "d_at_car": {
+          "abs_p50": 0.018578529357910156,
+          "abs_p95": 0.07093338966369626,
+          "abs_max": 0.13888931274414062
+        },
+        "body_heading_rad": {
+          "abs_p50": 0.005342301146698951,
+          "abs_p95": 0.014369138924744326,
+          "abs_max": 0.027865187117717082
+        },
+        "active_mpc_heading_rad": {
+          "abs_p50": 0.0023994140792638063,
+          "abs_p95": 0.014526388235390179,
+          "abs_max": 0.03595716506242752
+        }
+      },
+      "heading_spectrum": {
+        "peak_hz": 0.23907103825134995,
+        "ac_power_fraction": 0.10878337552701468,
+        "start_frame": 49,
+        "end_frame": 1947,
+        "duration_s": 87.83999999999999,
+        "uniform_dt_s": 0.0400000000000027,
+        "method": "longest contiguous active segment; interpolated, linear detrend, Hann window"
+      },
+      "reference_sources": {
+        "at_car_gt": 1913,
+        "inactive": 35
+      },
+      "path": "/Users/philtullai/av/data/recordings/recording_20261205_180950.h5",
+      "label": "recording_20261205_180950.h5",
+      "clock": {
+        "time_base": "recorded_verified",
+        "time_base_field": "vehicle/timestamps",
+        "recorded_over_base_ratio": 1.0000000494372607,
+        "pose_clock": "physics_step",
+        "pose_clock_reason": "the pose advances in whole physics steps",
+        "pose_clock_evidence": {
+          "frames": 1919,
+          "step_s": 0.02,
+          "whole_step_residual_p95": 0.0036533132357870774,
+          "stamp_residual_p95": 0.6692732755180895,
+          "follows_stamp": false,
+          "agreement": 1.0,
+          "agreement_intervals": 1919,
+          "agreement_clear_of_edges": 1.0,
+          "agreement_clear_of_edges_intervals": 1337,
+          "on_physics_grid": true,
+          "edge_frames": 294,
+          "edge_frames_moved_a_step": 0,
+          "edge_frames_left_on_the_stamp": 2,
+          "edge_frames_left_on_the_stamp_moving": 0,
+          "edge_band_ms_max": 0.0,
+          "pose_age_ms_median": 9.764785766597228,
+          "pose_age_ms_p95": 17.465629577633912,
+          "pose_age_step_ms_p95": 13.385658264153122
+        },
+        "capture_dt_median_s": 0.04999920000000202,
+        "capture_duration_s": 90.08327700000001,
+        "rate_duplicate_pose_frames": 0,
+        "max_gap_s": 0.2
+      },
+      "signal_sources": {
+        "heading": "vehicle/heading_delta_deg (body relative to road, converted to radians)",
+        "controller_heading": "control/mpc_gt_heading_error_rad (active MPC state; course/yaw-lead on current baseline)",
+        "Ld": "control/pp_lookahead_distance (proxy, not identified MPC depth)",
+        "curvature": "control/mpc_kappa_ref"
+      },
+      "recording_sha256": "a5fc78bc76af0e492d7d8482bc80b70c5a1beb7c7c8cb7eb03f9258846ab7bc5"
+    },
+    {
+      "total_frames": 1272,
+      "excluded_inactive_or_fallback_frames": 672,
+      "active_definition": "finite body heading, not MPC inactive/fallback_pp; speed >2 m/s when available; Stanley/tight-curve phases excluded",
+      "groups": {
+        "all": {
+          "frames": 586,
+          "heading_derivative_corr": -0.9503845419250515,
+          "zero_lag_heading_corr": 0.9999620735060172,
+          "lead_heading_corr": {
+            "0.1": 0.9987604279103913,
+            "0.3": 0.9876389302526247,
+            "0.5": 0.9588329269353126
+          },
+          "curvature_self_corr": null
+        },
+        "straight": {
+          "frames": 586,
+          "heading_derivative_corr": -0.9503845419250515,
+          "zero_lag_heading_corr": 0.9999620735060172,
+          "lead_heading_corr": {
+            "0.1": 0.9987604279103913,
+            "0.3": 0.9876389302526247,
+            "0.5": 0.9588329269353126
+          },
+          "curvature_self_corr": null
+        },
+        "curve": {
+          "frames": 0,
+          "heading_derivative_corr": null,
+          "zero_lag_heading_corr": null,
+          "lead_heading_corr": {
+            "0.1": null,
+            "0.3": null,
+            "0.5": null
+          },
+          "curvature_self_corr": null
+        }
+      },
+      "amplitudes": {
+        "ld_sin_eh": {
+          "abs_p50": 3.1957935620134766e-05,
+          "abs_p95": 0.006673033099866728,
+          "abs_max": 0.14239902270398763
+        },
+        "ld2_k_half": {
+          "abs_p50": 0.0,
+          "abs_p95": 0.0,
+          "abs_max": 0.0
+        },
+        "d_at_car": {
+          "abs_p50": 7.545948028564453e-05,
+          "abs_p95": 0.012070447206497192,
+          "abs_max": 0.02482813596725464
+        },
+        "body_heading_rad": {
+          "abs_p50": 1.0120012142301104e-05,
+          "abs_p95": 0.0019936423920333176,
+          "abs_max": 0.04730471927410112
+        },
+        "active_mpc_heading_rad": {
+          "abs_p50": 1.011350332191796e-05,
+          "abs_p95": 0.002225695119705051,
+          "abs_max": 0.026016375049948692
+        }
+      },
+      "heading_spectrum": {
+        "peak_hz": 0.05760368663594593,
+        "ac_power_fraction": 0.9629733346417979,
+        "start_frame": 582,
+        "end_frame": 946,
+        "duration_s": 17.320000000000004,
+        "uniform_dt_s": 0.03999999999999915,
+        "method": "longest contiguous active segment; interpolated, linear detrend, Hann window"
+      },
+      "reference_sources": {
+        "at_car_gt": 600,
+        "inactive": 672
+      },
+      "path": "/Users/philtullai/av/data/recordings/recording_20261205_192223.h5",
+      "label": "recording_20261205_192223.h5",
+      "clock": {
+        "time_base": "recorded_verified",
+        "time_base_field": "vehicle/timestamps",
+        "recorded_over_base_ratio": 0.999380251134312,
+        "pose_clock": "physics_step",
+        "pose_clock_reason": "the pose advances in whole physics steps",
+        "pose_clock_evidence": {
+          "frames": 1245,
+          "step_s": 0.02,
+          "whole_step_residual_p95": 0.010497732491519057,
+          "stamp_residual_p95": 0.7307319489345439,
+          "follows_stamp": false,
+          "agreement": 1.0,
+          "agreement_intervals": 1242,
+          "agreement_clear_of_edges": 1.0,
+          "agreement_clear_of_edges_intervals": 984,
+          "on_physics_grid": true,
+          "edge_frames": 131,
+          "edge_frames_moved_a_step": 1,
+          "edge_frames_left_on_the_stamp": 1,
+          "edge_frames_left_on_the_stamp_moving": 0,
+          "edge_band_ms_max": 0.002975463868609002,
+          "pose_age_ms_median": 9.91588592529169,
+          "pose_age_ms_p95": 19.065561294556854,
+          "pose_age_step_ms_p95": 14.602165222170171
+        },
+        "capture_dt_median_s": 0.03548049999999847,
+        "capture_duration_s": 59.95474558,
+        "rate_duplicate_pose_frames": 0,
+        "max_gap_s": 0.2
+      },
+      "signal_sources": {
+        "heading": "vehicle/heading_delta_deg (body relative to road, converted to radians)",
+        "controller_heading": "control/mpc_gt_heading_error_rad (active MPC state; course/yaw-lead on current baseline)",
+        "Ld": "control/pp_lookahead_distance (proxy, not identified MPC depth)",
+        "curvature": "control/mpc_kappa_ref"
+      },
+      "recording_sha256": "194bc6de0c7555282196e1c7a3750af7e1dfeaa195c4f346f0f785181c5094f9"
+    },
+    {
+      "total_frames": 1907,
+      "excluded_inactive_or_fallback_frames": 33,
+      "active_definition": "finite body heading, not MPC inactive/fallback_pp; speed >2 m/s when available; Stanley/tight-curve phases excluded",
+      "groups": {
+        "all": {
+          "frames": 1860,
+          "heading_derivative_corr": -0.005850661074168814,
+          "zero_lag_heading_corr": 0.9856559703979684,
+          "lead_heading_corr": {
+            "0.1": 0.8885416051395487,
+            "0.3": 0.7146666953422516,
+            "0.5": 0.4850806140683584
+          },
+          "curvature_self_corr": 0.9752205782547558
+        },
+        "straight": {
+          "frames": 661,
+          "heading_derivative_corr": -0.048557406442012827,
+          "zero_lag_heading_corr": 0.9921063094254241,
+          "lead_heading_corr": {
+            "0.1": 0.9472685035017172,
+            "0.3": 0.7013947108291011,
+            "0.5": 0.3697092340245387
+          },
+          "curvature_self_corr": 0.9998482017528425
+        },
+        "curve": {
+          "frames": 1199,
+          "heading_derivative_corr": 0.024816702380214686,
+          "zero_lag_heading_corr": 0.9939551118193416,
+          "lead_heading_corr": {
+            "0.1": 0.7965740326739641,
+            "0.3": 0.5691630633878303,
+            "0.5": 0.21917055946956915
+          },
+          "curvature_self_corr": 0.04971064338859694
+        }
+      },
+      "amplitudes": {
+        "ld_sin_eh": {
+          "abs_p50": 0.01604175137451184,
+          "abs_p95": 0.04824159453549488,
+          "abs_max": 0.08695410966221101
+        },
+        "ld2_k_half": {
+          "abs_p50": 0.04503178699392736,
+          "abs_p95": 0.045128778380617116,
+          "abs_max": 0.11553446224425443
+        },
+        "d_at_car": {
+          "abs_p50": 0.02030804753303528,
+          "abs_p95": 0.0735390573740005,
+          "abs_max": 0.12400412559509277
+        },
+        "body_heading_rad": {
+          "abs_p50": 0.005180380952422134,
+          "abs_p95": 0.014838680856536201,
+          "abs_max": 0.02554770433713013
+        },
+        "active_mpc_heading_rad": {
+          "abs_p50": 0.0023538675159215927,
+          "abs_p95": 0.014503052644431585,
+          "abs_max": 0.04056365787982941
+        }
+      },
+      "heading_spectrum": {
+        "peak_hz": 0.23781212841855442,
+        "ac_power_fraction": 0.10265882858905907,
+        "start_frame": 47,
+        "end_frame": 1476,
+        "duration_s": 67.26,
+        "uniform_dt_s": 0.03999999999999915,
+        "method": "longest contiguous active segment; interpolated, linear detrend, Hann window"
+      },
+      "reference_sources": {
+        "at_car_gt": 1874,
+        "inactive": 33
+      },
+      "path": "/Users/philtullai/av/data/recordings/recording_20261205_192517.h5",
+      "label": "recording_20261205_192517.h5",
+      "clock": {
+        "time_base": "recorded_verified",
+        "time_base_field": "vehicle/timestamps",
+        "recorded_over_base_ratio": 0.9999910110784231,
+        "pose_clock": "physics_step",
+        "pose_clock_reason": "the pose advances in whole physics steps",
+        "pose_clock_evidence": {
+          "frames": 1878,
+          "step_s": 0.02,
+          "whole_step_residual_p95": 0.0035958538297193327,
+          "stamp_residual_p95": 0.7250830982261963,
+          "follows_stamp": false,
+          "agreement": 1.0,
+          "agreement_intervals": 1878,
+          "agreement_clear_of_edges": 1.0,
+          "agreement_clear_of_edges_intervals": 1489,
+          "on_physics_grid": true,
+          "edge_frames": 200,
+          "edge_frames_moved_a_step": 4,
+          "edge_frames_left_on_the_stamp": 3,
+          "edge_frames_left_on_the_stamp_moving": 0,
+          "edge_band_ms_max": 0.024719238286934758,
+          "pose_age_ms_median": 9.886016845701562,
+          "pose_age_ms_p95": 19.064559936523295,
+          "pose_age_step_ms_p95": 14.508705139162359
+        },
+        "capture_dt_median_s": 0.035490949999996246,
+        "capture_duration_s": 89.95287324,
+        "rate_duplicate_pose_frames": 0,
+        "max_gap_s": 0.2
+      },
+      "signal_sources": {
+        "heading": "vehicle/heading_delta_deg (body relative to road, converted to radians)",
+        "controller_heading": "control/mpc_gt_heading_error_rad (active MPC state; course/yaw-lead on current baseline)",
+        "Ld": "control/pp_lookahead_distance (proxy, not identified MPC depth)",
+        "curvature": "control/mpc_kappa_ref"
+      },
+      "recording_sha256": "7cfbd167753d49c051a7f017f91018413d44eefe07d03d9997f44a4c66732d4c"
+    },
+    {
+      "total_frames": 1308,
+      "excluded_inactive_or_fallback_frames": 34,
+      "active_definition": "finite body heading, not MPC inactive/fallback_pp; speed >2 m/s when available; Stanley/tight-curve phases excluded",
+      "groups": {
+        "all": {
+          "frames": 1260,
+          "heading_derivative_corr": 0.04960069067037412,
+          "zero_lag_heading_corr": 0.9928465411157537,
+          "lead_heading_corr": {
+            "0.1": 0.9504675512755824,
+            "0.3": 0.904415704515164,
+            "0.5": 0.8781245551683484
+          },
+          "curvature_self_corr": 0.9815426327621448
+        },
+        "straight": {
+          "frames": 1260,
+          "heading_derivative_corr": 0.04960069067037412,
+          "zero_lag_heading_corr": 0.9928465411157537,
+          "lead_heading_corr": {
+            "0.1": 0.9504675512755824,
+            "0.3": 0.904415704515164,
+            "0.5": 0.8781245551683484
+          },
+          "curvature_self_corr": 0.9815426327621448
+        },
+        "curve": {
+          "frames": 0,
+          "heading_derivative_corr": null,
+          "zero_lag_heading_corr": null,
+          "lead_heading_corr": {
+            "0.1": null,
+            "0.3": null,
+            "0.5": null
+          },
+          "curvature_self_corr": null
+        }
+      },
+      "amplitudes": {
+        "ld_sin_eh": {
+          "abs_p50": 0.0,
+          "abs_p95": 0.016214945724199264,
+          "abs_max": 0.026787742262761163
+        },
+        "ld2_k_half": {
+          "abs_p50": 0.0,
+          "abs_p95": 0.023062899543276772,
+          "abs_max": 0.023105729671073796
+        },
+        "d_at_car": {
+          "abs_p50": 0.0,
+          "abs_p95": 0.0077686220407485905,
+          "abs_max": 0.021874547004699707
+        },
+        "body_heading_rad": {
+          "abs_p50": 0.0,
+          "abs_p95": 0.0034489534013180173,
+          "abs_max": 0.005581985644806083
+        },
+        "active_mpc_heading_rad": {
+          "abs_p50": 0.0,
+          "abs_p95": 0.0011495931365061549,
+          "abs_max": 0.007571634836494923
+        }
+      },
+      "heading_spectrum": {
+        "peak_hz": 0.01730103806228372,
+        "ac_power_fraction": 0.6305820908207876,
+        "start_frame": 48,
+        "end_frame": 1307,
+        "duration_s": 57.78,
+        "uniform_dt_s": 0.040000000000000036,
+        "method": "longest contiguous active segment; interpolated, linear detrend, Hann window"
+      },
+      "reference_sources": {
+        "at_car_gt": 1274,
+        "inactive": 34
+      },
+      "path": "/Users/philtullai/av/data/recordings/recording_20261205_204629.h5",
+      "label": "recording_20261205_204629.h5",
+      "clock": {
+        "time_base": "recorded_verified",
+        "time_base_field": "vehicle/timestamps",
+        "recorded_over_base_ratio": 1.0005668655865072,
+        "pose_clock": "physics_step",
+        "pose_clock_reason": "the pose advances in whole physics steps",
+        "pose_clock_evidence": {
+          "frames": 1279,
+          "step_s": 0.02,
+          "whole_step_residual_p95": 0.005102298889583509,
+          "stamp_residual_p95": 0.6673395680128014,
+          "follows_stamp": false,
+          "agreement": 1.0,
+          "agreement_intervals": 1279,
+          "agreement_clear_of_edges": 1.0,
+          "agreement_clear_of_edges_intervals": 857,
+          "on_physics_grid": true,
+          "edge_frames": 219,
+          "edge_frames_moved_a_step": 0,
+          "edge_frames_left_on_the_stamp": 7,
+          "edge_frames_left_on_the_stamp_moving": 0,
+          "edge_band_ms_max": 0.0,
+          "pose_age_ms_median": 10.050811767577272,
+          "pose_age_ms_p95": 19.784011840821236,
+          "pose_age_step_ms_p95": 13.345603942872586
+        },
+        "capture_dt_median_s": 0.04999920000000202,
+        "capture_duration_s": 60.033484969999996,
+        "rate_duplicate_pose_frames": 0,
+        "max_gap_s": 0.2
+      },
+      "signal_sources": {
+        "heading": "vehicle/heading_delta_deg (body relative to road, converted to radians)",
+        "controller_heading": "control/mpc_gt_heading_error_rad (active MPC state; course/yaw-lead on current baseline)",
+        "Ld": "control/pp_lookahead_distance (proxy, not identified MPC depth)",
+        "curvature": "control/mpc_kappa_ref"
+      },
+      "recording_sha256": "593ea7ae731f31b057fb38630159ed48710678e0404e84a00c8bb0f82d314981"
+    },
+    {
+      "total_frames": 1302,
+      "excluded_inactive_or_fallback_frames": 210,
+      "active_definition": "finite body heading, not MPC inactive/fallback_pp; speed >2 m/s when available; Stanley/tight-curve phases excluded",
+      "groups": {
+        "all": {
+          "frames": 1078,
+          "heading_derivative_corr": -0.006737689684867064,
+          "zero_lag_heading_corr": 0.988487801675219,
+          "lead_heading_corr": {
+            "0.1": 0.92414928700403,
+            "0.3": 0.8683568830797096,
+            "0.5": 0.8423842435076396
+          },
+          "curvature_self_corr": 0.9809282690698591
+        },
+        "straight": {
+          "frames": 515,
+          "heading_derivative_corr": -0.059805886724001424,
+          "zero_lag_heading_corr": 0.9598020589378777,
+          "lead_heading_corr": {
+            "0.1": 0.9345500254334939,
+            "0.3": 0.7802059680477584,
+            "0.5": 0.5460218748942036
+          },
+          "curvature_self_corr": 0.9999999811165096
+        },
+        "curve": {
+          "frames": 563,
+          "heading_derivative_corr": -0.003085724037464922,
+          "zero_lag_heading_corr": 0.979812602164406,
+          "lead_heading_corr": {
+            "0.1": 0.6186260293076931,
+            "0.3": 0.4033208522077767,
+            "0.5": 0.41993427362595687
+          },
+          "curvature_self_corr": 0.06886579232455421
+        }
+      },
+      "amplitudes": {
+        "ld_sin_eh": {
+          "abs_p50": 0.0197028293812581,
+          "abs_p95": 0.04100755948273829,
+          "abs_max": 0.06914774095060498
+        },
+        "ld2_k_half": {
+          "abs_p50": 0.037679614605069876,
+          "abs_p95": 0.0525703141915232,
+          "abs_max": 0.05684658949720762
+        },
+        "d_at_car": {
+          "abs_p50": 0.0016870200634002686,
+          "abs_p95": 0.027790874242782575,
+          "abs_max": 0.054970383644104004
+        },
+        "body_heading_rad": {
+          "abs_p50": 0.004378503148199275,
+          "abs_p95": 0.00912997118797222,
+          "abs_max": 0.013173442845374642
+        },
+        "active_mpc_heading_rad": {
+          "abs_p50": 0.0006107320368755609,
+          "abs_p95": 0.00466541196219623,
+          "abs_max": 0.01821078360080719
+        }
+      },
+      "heading_spectrum": {
+        "peak_hz": 0.020128824476650545,
+        "ac_power_fraction": 0.3471392742273129,
+        "start_frame": 49,
+        "end_frame": 1126,
+        "duration_s": 49.68000000000001,
+        "uniform_dt_s": 0.040000000000000036,
+        "method": "longest contiguous active segment; interpolated, linear detrend, Hann window"
+      },
+      "reference_sources": {
+        "at_car_gt": 1092,
+        "inactive": 210
+      },
+      "path": "/Users/philtullai/av/data/recordings/recording_20261205_204850.h5",
+      "label": "recording_20261205_204850.h5",
+      "clock": {
+        "time_base": "recorded_verified",
+        "time_base_field": "vehicle/timestamps",
+        "recorded_over_base_ratio": 0.9997218787017903,
+        "pose_clock": "physics_step",
+        "pose_clock_reason": "the pose advances in whole physics steps",
+        "pose_clock_evidence": {
+          "frames": 1271,
+          "step_s": 0.02,
+          "whole_step_residual_p95": 0.006888284140246559,
+          "stamp_residual_p95": 0.6698035697867699,
+          "follows_stamp": false,
+          "agreement": 1.0,
+          "agreement_intervals": 1271,
+          "agreement_clear_of_edges": 1.0,
+          "agreement_clear_of_edges_intervals": 902,
+          "on_physics_grid": true,
+          "edge_frames": 191,
+          "edge_frames_moved_a_step": 1,
+          "edge_frames_left_on_the_stamp": 6,
+          "edge_frames_left_on_the_stamp_moving": 0,
+          "edge_band_ms_max": 0.009078979492187916,
+          "pose_age_ms_median": 9.993400573730327,
+          "pose_age_ms_p95": 19.816731214523337,
+          "pose_age_step_ms_p95": 13.39290618896527
+        },
+        "capture_dt_median_s": 0.04999920000000202,
+        "capture_duration_s": 59.949999,
+        "rate_duplicate_pose_frames": 0,
+        "max_gap_s": 0.2
+      },
+      "signal_sources": {
+        "heading": "vehicle/heading_delta_deg (body relative to road, converted to radians)",
+        "controller_heading": "control/mpc_gt_heading_error_rad (active MPC state; course/yaw-lead on current baseline)",
+        "Ld": "control/pp_lookahead_distance (proxy, not identified MPC depth)",
+        "curvature": "control/mpc_kappa_ref"
+      },
+      "recording_sha256": "83baa1ceb59198d56c24939e8c7830dac7d21ee5d310a1c707c00094a8d40ae8"
+    },
+    {
+      "total_frames": 1263,
+      "excluded_inactive_or_fallback_frames": 33,
+      "active_definition": "finite body heading, not MPC inactive/fallback_pp; speed >2 m/s when available; Stanley/tight-curve phases excluded",
+      "groups": {
+        "all": {
+          "frames": 1216,
+          "heading_derivative_corr": 0.013600918587522007,
+          "zero_lag_heading_corr": 0.9958172188313171,
+          "lead_heading_corr": {
+            "0.1": 0.9609400419241994,
+            "0.3": 0.9224407354226722,
+            "0.5": 0.902292375826532
+          },
+          "curvature_self_corr": 0.9837347951932596
+        },
+        "straight": {
+          "frames": 1216,
+          "heading_derivative_corr": 0.013600918587522007,
+          "zero_lag_heading_corr": 0.9958172188313171,
+          "lead_heading_corr": {
+            "0.1": 0.9609400419241994,
+            "0.3": 0.9224407354226722,
+            "0.5": 0.902292375826532
+          },
+          "curvature_self_corr": 0.9837347951932596
+        },
+        "curve": {
+          "frames": 0,
+          "heading_derivative_corr": null,
+          "zero_lag_heading_corr": null,
+          "lead_heading_corr": {
+            "0.1": null,
+            "0.3": null,
+            "0.5": null
+          },
+          "curvature_self_corr": null
+        }
+      },
+      "amplitudes": {
+        "ld_sin_eh": {
+          "abs_p50": 0.0,
+          "abs_p95": 0.01602278227516824,
+          "abs_max": 0.02663041733641744
+        },
+        "ld2_k_half": {
+          "abs_p50": 0.0,
+          "abs_p95": 0.02306480207767519,
+          "abs_max": 0.02309543479058623
+        },
+        "d_at_car": {
+          "abs_p50": 0.0,
+          "abs_p95": 0.006080806255340576,
+          "abs_max": 0.021104276180267334
+        },
+        "body_heading_rad": {
+          "abs_p50": 0.0,
+          "abs_p95": 0.0035314847634995736,
+          "abs_max": 0.005544168757326958
+        },
+        "active_mpc_heading_rad": {
+          "abs_p50": 0.0,
+          "abs_p95": 0.0011970328050665557,
+          "abs_max": 0.006799245718866587
+        }
+      },
+      "heading_spectrum": {
+        "peak_hz": 0.017337031900139067,
+        "ac_power_fraction": 0.652637655511327,
+        "start_frame": 47,
+        "end_frame": 1262,
+        "duration_s": 57.66,
+        "uniform_dt_s": 0.03999999999999915,
+        "method": "longest contiguous active segment; interpolated, linear detrend, Hann window"
+      },
+      "reference_sources": {
+        "at_car_gt": 1230,
+        "inactive": 33
+      },
+      "path": "/Users/philtullai/av/data/recordings/recording_20261205_215812.h5",
+      "label": "recording_20261205_215812.h5",
+      "clock": {
+        "time_base": "recorded_verified",
+        "time_base_field": "vehicle/timestamps",
+        "recorded_over_base_ratio": 0.9997065995404255,
+        "pose_clock": "physics_step",
+        "pose_clock_reason": "the pose advances in whole physics steps",
+        "pose_clock_evidence": {
+          "frames": 1236,
+          "step_s": 0.02,
+          "whole_step_residual_p95": 0.005357148557173508,
+          "stamp_residual_p95": 0.7364801994801033,
+          "follows_stamp": false,
+          "agreement": 1.0,
+          "agreement_intervals": 1236,
+          "agreement_clear_of_edges": 1.0,
+          "agreement_clear_of_edges_intervals": 959,
+          "on_physics_grid": true,
+          "edge_frames": 143,
+          "edge_frames_moved_a_step": 0,
+          "edge_frames_left_on_the_stamp": 1,
+          "edge_frames_left_on_the_stamp_moving": 0,
+          "edge_band_ms_max": 0.0,
+          "pose_age_ms_median": 9.789276123044033,
+          "pose_age_ms_p95": 19.060698032375306,
+          "pose_age_step_ms_p95": 14.702885150906456
+        },
+        "capture_dt_median_s": 0.03555700000000073,
+        "capture_duration_s": 59.94787028,
+        "rate_duplicate_pose_frames": 0,
+        "max_gap_s": 0.2
+      },
+      "signal_sources": {
+        "heading": "vehicle/heading_delta_deg (body relative to road, converted to radians)",
+        "controller_heading": "control/mpc_gt_heading_error_rad (active MPC state; course/yaw-lead on current baseline)",
+        "Ld": "control/pp_lookahead_distance (proxy, not identified MPC depth)",
+        "curvature": "control/mpc_kappa_ref"
+      },
+      "recording_sha256": "21604be964cfa33c83ff5f314de44802f3ff7e8762403692960589356c8cb50e"
+    },
+    {
+      "total_frames": 1281,
+      "excluded_inactive_or_fallback_frames": 203,
+      "active_definition": "finite body heading, not MPC inactive/fallback_pp; speed >2 m/s when available; Stanley/tight-curve phases excluded",
+      "groups": {
+        "all": {
+          "frames": 1064,
+          "heading_derivative_corr": 0.01617159523451098,
+          "zero_lag_heading_corr": 0.9908734020183421,
+          "lead_heading_corr": {
+            "0.1": 0.9156302088504062,
+            "0.3": 0.8753233521910421,
+            "0.5": 0.8446917893213661
+          },
+          "curvature_self_corr": 0.9772006144191654
+        },
+        "straight": {
+          "frames": 508,
+          "heading_derivative_corr": -0.181776747290805,
+          "zero_lag_heading_corr": 0.9967262385773458,
+          "lead_heading_corr": {
+            "0.1": 0.9692444224766789,
+            "0.3": 0.814061509708944,
+            "0.5": 0.5938101798649404
+          },
+          "curvature_self_corr": 0.9839976499459858
+        },
+        "curve": {
+          "frames": 556,
+          "heading_derivative_corr": 0.012660842162076138,
+          "zero_lag_heading_corr": 0.9640049921370959,
+          "lead_heading_corr": {
+            "0.1": 0.5557856818984493,
+            "0.3": 0.4007857838621414,
+            "0.5": 0.3364751546179103
+          },
+          "curvature_self_corr": 0.03800164019964722
+        }
+      },
+      "amplitudes": {
+        "ld_sin_eh": {
+          "abs_p50": 0.01964304365912213,
+          "abs_p95": 0.041737451995072075,
+          "abs_max": 0.05861195564319166
+        },
+        "ld2_k_half": {
+          "abs_p50": 0.03769066706624657,
+          "abs_p95": 0.05259032407776676,
+          "abs_max": 0.056990213734178244
+        },
+        "d_at_car": {
+          "abs_p50": 0.0016938745975494385,
+          "abs_p95": 0.0265303850173949,
+          "abs_max": 0.04473114013671875
+        },
+        "body_heading_rad": {
+          "abs_p50": 0.004280149280191286,
+          "abs_p95": 0.009203704963940266,
+          "abs_max": 0.013432352037600783
+        },
+        "active_mpc_heading_rad": {
+          "abs_p50": 0.0005504455184563994,
+          "abs_p95": 0.004103248962201176,
+          "abs_max": 0.016691291704773903
+        }
+      },
+      "heading_spectrum": {
+        "peak_hz": 0.02011263073210019,
+        "ac_power_fraction": 0.3467566465792874,
+        "start_frame": 48,
+        "end_frame": 1111,
+        "duration_s": 49.68,
+        "uniform_dt_s": 0.03999999999999915,
+        "method": "longest contiguous active segment; interpolated, linear detrend, Hann window"
+      },
+      "reference_sources": {
+        "at_car_gt": 1078,
+        "inactive": 203
+      },
+      "path": "/Users/philtullai/av/data/recordings/recording_20261205_220040.h5",
+      "label": "recording_20261205_220040.h5",
+      "clock": {
+        "time_base": "recorded_verified",
+        "time_base_field": "vehicle/timestamps",
+        "recorded_over_base_ratio": 1.0005876364587145,
+        "pose_clock": "physics_step",
+        "pose_clock_reason": "the pose advances in whole physics steps",
+        "pose_clock_evidence": {
+          "frames": 1252,
+          "step_s": 0.02,
+          "whole_step_residual_p95": 0.006534751009227383,
+          "stamp_residual_p95": 0.7206186569974331,
+          "follows_stamp": false,
+          "agreement": 1.0,
+          "agreement_intervals": 1252,
+          "agreement_clear_of_edges": 1.0,
+          "agreement_clear_of_edges_intervals": 1006,
+          "on_physics_grid": true,
+          "edge_frames": 125,
+          "edge_frames_moved_a_step": 2,
+          "edge_frames_left_on_the_stamp": 1,
+          "edge_frames_left_on_the_stamp_moving": 0,
+          "edge_band_ms_max": 0.016479492185510897,
+          "pose_age_ms_median": 9.764556884768183,
+          "pose_age_ms_p95": 18.687515258788423,
+          "pose_age_step_ms_p95": 14.435462951657207
+        },
+        "capture_dt_median_s": 0.035126150000001743,
+        "capture_duration_s": 59.976064889999996,
+        "rate_duplicate_pose_frames": 0,
+        "max_gap_s": 0.2
+      },
+      "signal_sources": {
+        "heading": "vehicle/heading_delta_deg (body relative to road, converted to radians)",
+        "controller_heading": "control/mpc_gt_heading_error_rad (active MPC state; course/yaw-lead on current baseline)",
+        "Ld": "control/pp_lookahead_distance (proxy, not identified MPC depth)",
+        "curvature": "control/mpc_kappa_ref"
+      },
+      "recording_sha256": "9a58299fc1b53d87c10d3f49fa54a5e7ec2b7ad4de8d53051ceb5b1b545c4b87"
+    }
+  ],
+  "errors": [],
+  "interpretation": [
+    "Correlations do not prove damping, preview or stability.",
+    "Compare lead correlations with zero lag; autocorrelation is not preview proof.",
+    "Curvature self-correlation is algebraic, not independent feedforward coverage.",
+    "No configuration activation decision follows from this tool."
+  ],
+  "provenance": {
+    "analyzer_sha256": "2c21adff1a4317766218ea92d7726caac953139e70a7cd30a8bafb4a5fd39436",
+    "starting_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/starting-manifest.json",
+    "baseline_commit": "f1920526392e6f3cd6a87aba3eafb3b18f624f3a"
+  }
+}

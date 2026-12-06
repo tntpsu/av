@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-05 23:36 — baseline pushed; proposed perception-led control plan prepared, no runtime change. Previous: 2026-12-05 23:18 — clarified current camera/map/Unity control roles for the checkpoint.
+**Last updated:** 2026-12-06 00:28 — camera-feedback source audit and offline geometry proof; runtime unchanged. Previous: 2026-12-05 23:36 — baseline pushed; proposed perception-led control plan prepared, no runtime change.
 
 ---
 
@@ -35,7 +35,7 @@ Unity (C#)
 
 **Current sources:** the camera model supplies detected lane geometry and perception health/accuracy. Stored maps supply road geometry and planning context. The active lane model also consumes privileged Unity vehicle/lane state for lateral feedback; rear traffic comes from Unity. Detector validation does not establish sensor-derived steering or localization.
 
-**Proposed control integration:** `docs/plans/perception-led-lane-feedback-master-plan-2026-12-05.md` separates camera-led lane feedback, retained map/localization context and later sensor-derived localization/rear sensing. It is a plan, not active behavior.
+**Active control-integration work:** `docs/plans/perception-led-lane-feedback-master-plan-2026-12-05.md` now has an offline source/geometry packet: `docs/plans/perception-lane-feedback-phase0-audit-2026-12-06.md`. The unconnected `perception/lane_geometry.py` fits position/body heading from original image points with explicit map/gravity assistance. It is not a runtime reference. Preserve course/yaw-lead semantics, all writers and a continuous path frame before activation; the packet separates map-tangent and Unity-tangent grading.
 
 ### Why maps are the right architecture
 

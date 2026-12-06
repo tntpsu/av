@@ -1,7 +1,7 @@
 # AV Stack — Agent Memory: Project Overview
 
-**Last updated:** 2026-12-05 22:45 — refined model promoted; O5 registered both-regime criteria met. Previous: 2026-12-05 — refreshed against CLAUDE.md, the outcome roadmap and current tests.
-**Current outcome:** O4 — exits and on-ramp merges (next); O5 registered both-regime perception criteria met, refined model promoted.
+**Last updated:** 2026-12-06 00:28 — camera-feedback source audit and offline geometry proof; runtime unchanged. Previous: 2026-12-05 22:45 — refined model promoted; O5 registered both-regime criteria met.
+**Current work:** perception-led lane-feedback integration before O4 exits/merges; O5 detector criteria remain met. Offline geometry proof exists; production steering remains map/Unity-assisted.
 
 ---
 

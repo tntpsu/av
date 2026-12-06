@@ -1,0 +1,3864 @@
+{
+  "schema_version": "phase0_geometry_full_cohort_v1",
+  "plan": {
+    "cases": [
+      {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_180700.h5",
+        "track": "hairpin_15",
+        "source_sha256": "48b263c03f498e03d8a9e8637f7c0ee5893d38da0a77e46222c52d1d2cbb9725",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_180700.h5"
+      },
+      {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_180950.h5",
+        "track": "hill_highway",
+        "source_sha256": "a5fc78bc76af0e492d7d8482bc80b70c5a1beb7c7c8cb7eb03f9258846ab7bc5",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_180950.h5"
+      },
+      {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_192223.h5",
+        "track": "hairpin_15",
+        "source_sha256": "194bc6de0c7555282196e1c7a3750af7e1dfeaa195c4f346f0f785181c5094f9",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_192223.h5"
+      },
+      {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_192517.h5",
+        "track": "hill_highway",
+        "source_sha256": "7cfbd167753d49c051a7f017f91018413d44eefe07d03d9997f44a4c66732d4c",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_192517.h5"
+      },
+      {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_204629.h5",
+        "track": "highway_65",
+        "source_sha256": "593ea7ae731f31b057fb38630159ed48710678e0404e84a00c8bb0f82d314981",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204629.h5"
+      },
+      {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_204850.h5",
+        "track": "mixed_radius",
+        "source_sha256": "83baa1ceb59198d56c24939e8c7830dac7d21ee5d310a1c707c00094a8d40ae8",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204850.h5"
+      },
+      {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_215812.h5",
+        "track": "highway_65",
+        "source_sha256": "21604be964cfa33c83ff5f314de44802f3ff7e8762403692960589356c8cb50e",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215812.h5"
+      },
+      {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_220040.h5",
+        "track": "mixed_radius",
+        "source_sha256": "9a58299fc1b53d87c10d3f49fa54a5e7ec2b7ad4de8d53051ceb5b1b545c4b87",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_220040.h5"
+      },
+      {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_175607.h5",
+        "track": "highway_3lane_l2_pass_slow_lead",
+        "source": "awake"
+      },
+      {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_191119.h5",
+        "track": "highway_3lane_l2_pass_slow_lead",
+        "source": "asleep"
+      }
+    ],
+    "settings": {
+      "row_band_fraction": [
+        0.6,
+        0.75
+      ],
+      "map_horizon_m": 40.0,
+      "map_sampling_m": 0.25,
+      "mount_height_m": 1.2,
+      "ride_height_m": 0.797,
+      "minimum_points_per_boundary": 6,
+      "minimum_row_span_px": 20,
+      "qualification": false
+    },
+    "source_sha256": {
+      "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+      "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733"
+    },
+    "selection": "every moving >2m/s, keep frame; no filtering of geometry misses",
+    "purpose": "development feasibility only; no acceptance bar, controller activation or model tuning",
+    "model_frozen": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261"
+  },
+  "cases": [
+    {
+      "schema_version": "lane_geometry_feasibility_v1",
+      "settings": {
+        "row_band_fraction": [
+          0.6,
+          0.75
+        ],
+        "map_horizon_m": 40.0,
+        "map_sampling_m": 0.25,
+        "mount_height_m": 1.2,
+        "ride_height_m": 0.797,
+        "minimum_points_per_boundary": 6,
+        "minimum_row_span_px": 20,
+        "qualification": false
+      },
+      "evidence_source": "recorded_points",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_180700.h5",
+      "recording_sha256": "48b263c03f498e03d8a9e8637f7c0ee5893d38da0a77e46222c52d1d2cbb9725",
+      "track": "/Users/philtullai/av/tracks/hairpin_15.yml",
+      "track_sha256": "9c5e7b365581127766738f1b9047cd4b626d457b6142d4b444dc6daebccb5d5b",
+      "recorded_model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+      "stride": 1,
+      "summary": {
+        "eligible_frames": 1286,
+        "attempted": 1286,
+        "estimates": 1286,
+        "failures": 0,
+        "at_bound": 0,
+        "optimizer_failures": 0,
+        "offset_error_m": {
+          "abs_p50": 0.008033801172992017,
+          "abs_p95": 0.027412755219961005,
+          "abs_max": 0.06799438320908235
+        },
+        "heading_error_deg": {
+          "abs_p50": 0.22191423597716836,
+          "abs_p95": 1.1058855220711301,
+          "abs_max": 1.7447336550051071
+        },
+        "map_frame_heading_error_deg": {
+          "abs_p50": 0.09754650644492008,
+          "abs_p95": 0.4304844133576111,
+          "abs_max": 1.1045029676517217
+        },
+        "map_vs_unity_tangent_deg": {
+          "abs_p50": 1.4354378759331223e-05,
+          "abs_p95": 0.9377562982908545,
+          "abs_max": 0.9387655751666095
+        },
+        "map_frame_offset_error_m": {
+          "abs_p50": 0.008208475302378337,
+          "abs_p95": 0.027589842795553654,
+          "abs_max": 0.06799438320908235
+        },
+        "image_residual_p95_px": {
+          "abs_p50": 2.0759417334423325,
+          "abs_p95": 3.3563915283580266,
+          "abs_max": 5.570527785392674
+        },
+        "elapsed_ms": {
+          "abs_p50": 4.0860415901988745,
+          "abs_p95": 5.7078959653154016,
+          "abs_max": 6.597916129976511
+        }
+      },
+      "failures": [],
+      "qualified_for_control": false,
+      "source_sha256": {
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f"
+      },
+      "source_case": {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_180700.h5",
+        "track": "hairpin_15",
+        "source_sha256": "48b263c03f498e03d8a9e8637f7c0ee5893d38da0a77e46222c52d1d2cbb9725",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_180700.h5"
+      },
+      "worst_position_rows": [
+        {
+          "frame_id": 1038,
+          "capture_time_s": 45.40414047241211,
+          "offset_right_m": 1.871251371734473,
+          "cross_track_right_m": 0.07125137173447293,
+          "body_heading_right_rad": -0.015596768027572745,
+          "image_residual_p95_px": 2.0147959889467297,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 23.58993082543637,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.28741704672575,
+          "offset_error_m": 0.06799438320908235,
+          "heading_error_deg": -0.9330169941654892,
+          "map_frame_heading_error_deg": -0.9330169893413737,
+          "map_vs_unity_tangent_deg": -4.824115655555072e-09,
+          "map_frame_offset_error_m": 0.06799438320908235,
+          "row": 994
+        },
+        {
+          "frame_id": 434,
+          "capture_time_s": 18.43733787536621,
+          "offset_right_m": 1.751557326733903,
+          "cross_track_right_m": -0.04844267326609697,
+          "body_heading_right_rad": -0.05312879252353548,
+          "image_residual_p95_px": 2.3950209795370427,
+          "optimizer_success": true,
+          "evaluations": 9,
+          "jacobian_condition": 23.68186870179189,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.630624782294035,
+          "offset_error_m": -0.06469550091044507,
+          "heading_error_deg": 1.2361568201189645,
+          "map_frame_heading_error_deg": 0.5213732469069866,
+          "map_vs_unity_tangent_deg": 0.714783573211978,
+          "map_frame_offset_error_m": -0.06396910525348343,
+          "row": 404
+        },
+        {
+          "frame_id": 446,
+          "capture_time_s": 18.98733901977539,
+          "offset_right_m": 1.8826225202955433,
+          "cross_track_right_m": 0.08262252029554329,
+          "body_heading_right_rad": -0.07927297550121576,
+          "image_residual_p95_px": 2.149624045758088,
+          "optimizer_success": true,
+          "evaluations": 11,
+          "jacobian_condition": 28.794515043191783,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.370084196329117,
+          "offset_error_m": 0.06442395862714734,
+          "heading_error_deg": -0.3898462811323844,
+          "map_frame_heading_error_deg": -1.1045029676517217,
+          "map_vs_unity_tangent_deg": 0.7146566865193371,
+          "map_frame_offset_error_m": 0.0652243972046902,
+          "row": 416
+        },
+        {
+          "frame_id": 1036,
+          "capture_time_s": 45.30413818359375,
+          "offset_right_m": 1.8607058224639998,
+          "cross_track_right_m": 0.0607058224639998,
+          "body_heading_right_rad": -0.01266725516597579,
+          "image_residual_p95_px": 2.08050798937264,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 22.12091972322345,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.953416831791401,
+          "offset_error_m": 0.05784937715149985,
+          "heading_error_deg": -0.7696335978335231,
+          "map_frame_heading_error_deg": -0.7696335959826123,
+          "map_vs_unity_tangent_deg": -1.8509108065667412e-09,
+          "map_frame_offset_error_m": 0.05784937715149985,
+          "row": 992
+        },
+        {
+          "frame_id": 444,
+          "capture_time_s": 18.90400505065918,
+          "offset_right_m": 1.871399194725371,
+          "cross_track_right_m": 0.07139919472537093,
+          "body_heading_right_rad": -0.07221329795868416,
+          "image_residual_p95_px": 1.6988534960898334,
+          "optimizer_success": true,
+          "evaluations": 10,
+          "jacobian_condition": 30.952353325154682,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.068166647106409,
+          "offset_error_m": 0.05395057869753894,
+          "heading_error_deg": -0.17087291064390975,
+          "map_frame_heading_error_deg": -0.8852269905434067,
+          "map_vs_unity_tangent_deg": 0.7143540798994965,
+          "map_frame_offset_error_m": 0.05393557118478198,
+          "row": 414
+        }
+      ],
+      "worst_heading_rows": [
+        {
+          "frame_id": 446,
+          "capture_time_s": 18.98733901977539,
+          "offset_right_m": 1.8826225202955433,
+          "cross_track_right_m": 0.08262252029554329,
+          "body_heading_right_rad": -0.07927297550121576,
+          "image_residual_p95_px": 2.149624045758088,
+          "optimizer_success": true,
+          "evaluations": 11,
+          "jacobian_condition": 28.794515043191783,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.370084196329117,
+          "offset_error_m": 0.06442395862714734,
+          "heading_error_deg": -0.3898462811323844,
+          "map_frame_heading_error_deg": -1.1045029676517217,
+          "map_vs_unity_tangent_deg": 0.7146566865193371,
+          "map_frame_offset_error_m": 0.0652243972046902,
+          "row": 416
+        },
+        {
+          "frame_id": 464,
+          "capture_time_s": 19.78734016418457,
+          "offset_right_m": 1.8234277441092945,
+          "cross_track_right_m": 0.02342774410929449,
+          "body_heading_right_rad": -0.06954370608023247,
+          "image_residual_p95_px": 2.1656915291846572,
+          "optimizer_success": true,
+          "evaluations": 10,
+          "jacobian_condition": 20.42578176284719,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.018959287554026,
+          "offset_error_m": 0.006142921645305277,
+          "heading_error_deg": -0.946566465329977,
+          "map_frame_heading_error_deg": -1.0578653506611346,
+          "map_vs_unity_tangent_deg": 0.1112988853311574,
+          "map_frame_offset_error_m": 0.0058569976539317725,
+          "row": 434
+        },
+        {
+          "frame_id": 457,
+          "capture_time_s": 19.470672607421875,
+          "offset_right_m": 1.831087237745502,
+          "cross_track_right_m": 0.03108723774550204,
+          "body_heading_right_rad": -0.07301022802284644,
+          "image_residual_p95_px": 2.069170982818247,
+          "optimizer_success": true,
+          "evaluations": 11,
+          "jacobian_condition": 21.324723889998015,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.368167068809271,
+          "offset_error_m": 0.008278137594440071,
+          "heading_error_deg": -0.2843742160593745,
+          "map_frame_heading_error_deg": -0.9984148312028066,
+          "map_vs_unity_tangent_deg": 0.7140406151434324,
+          "map_frame_offset_error_m": 0.008373217434850755,
+          "row": 427
+        },
+        {
+          "frame_id": 1038,
+          "capture_time_s": 45.40414047241211,
+          "offset_right_m": 1.871251371734473,
+          "cross_track_right_m": 0.07125137173447293,
+          "body_heading_right_rad": -0.015596768027572745,
+          "image_residual_p95_px": 2.0147959889467297,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 23.58993082543637,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.28741704672575,
+          "offset_error_m": 0.06799438320908235,
+          "heading_error_deg": -0.9330169941654892,
+          "map_frame_heading_error_deg": -0.9330169893413737,
+          "map_vs_unity_tangent_deg": -4.824115655555072e-09,
+          "map_frame_offset_error_m": 0.06799438320908235,
+          "row": 994
+        },
+        {
+          "frame_id": 462,
+          "capture_time_s": 19.687341690063477,
+          "offset_right_m": 1.8235233964781072,
+          "cross_track_right_m": 0.023523396478107195,
+          "body_heading_right_rad": -0.09038644397108493,
+          "image_residual_p95_px": 2.247835623218087,
+          "optimizer_success": true,
+          "evaluations": 11,
+          "jacobian_condition": 21.41624120156432,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.405125208199024,
+          "offset_error_m": 0.00026118181746270785,
+          "heading_error_deg": -1.6277668916919765,
+          "map_frame_heading_error_deg": -0.9136473785868094,
+          "map_vs_unity_tangent_deg": -0.7141195131051665,
+          "map_frame_offset_error_m": 0.0023213275914952813,
+          "row": 432
+        }
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_180700-geometry-full.json",
+      "full_result_sha256": "19b21144c5a735d2d3138bcc3cb5d348b1be772d49e98e6cc639ff9b6495b1b3"
+    },
+    {
+      "schema_version": "lane_geometry_feasibility_v1",
+      "settings": {
+        "row_band_fraction": [
+          0.6,
+          0.75
+        ],
+        "map_horizon_m": 40.0,
+        "map_sampling_m": 0.25,
+        "mount_height_m": 1.2,
+        "ride_height_m": 0.797,
+        "minimum_points_per_boundary": 6,
+        "minimum_row_span_px": 20,
+        "qualification": false
+      },
+      "evidence_source": "recorded_points",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_180950.h5",
+      "recording_sha256": "a5fc78bc76af0e492d7d8482bc80b70c5a1beb7c7c8cb7eb03f9258846ab7bc5",
+      "track": "/Users/philtullai/av/tracks/hill_highway.yml",
+      "track_sha256": "4b97c45151393a38056e0592f9c55cac94acf65b7e0c59a4fb6f2458291998c9",
+      "recorded_model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+      "stride": 1,
+      "summary": {
+        "eligible_frames": 1920,
+        "attempted": 1920,
+        "estimates": 1920,
+        "failures": 0,
+        "at_bound": 0,
+        "optimizer_failures": 0,
+        "offset_error_m": {
+          "abs_p50": 0.008033718144956348,
+          "abs_p95": 0.02966636905465779,
+          "abs_max": 0.06243749330000048
+        },
+        "heading_error_deg": {
+          "abs_p50": 0.20276639207961017,
+          "abs_p95": 0.44423443772464233,
+          "abs_max": 0.6840443379097668
+        },
+        "map_frame_heading_error_deg": {
+          "abs_p50": 0.07844337022719813,
+          "abs_p95": 0.23080176296791277,
+          "abs_max": 0.6840327221330863
+        },
+        "map_vs_unity_tangent_deg": {
+          "abs_p50": 0.2845530857070227,
+          "abs_p95": 0.2854644865619144,
+          "abs_max": 0.2871003179126223
+        },
+        "map_frame_offset_error_m": {
+          "abs_p50": 0.007782283507044796,
+          "abs_p95": 0.02870782931890744,
+          "abs_max": 0.06243749330000048
+        },
+        "image_residual_p95_px": {
+          "abs_p50": 1.9301642767990679,
+          "abs_p95": 2.276708593657374,
+          "abs_max": 4.129813547782241
+        },
+        "elapsed_ms": {
+          "abs_p50": 4.105916246771812,
+          "abs_p95": 4.872825019992888,
+          "abs_max": 7.124290801584721
+        }
+      },
+      "failures": [],
+      "qualified_for_control": false,
+      "source_sha256": {
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f"
+      },
+      "source_case": {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_180950.h5",
+        "track": "hill_highway",
+        "source_sha256": "a5fc78bc76af0e492d7d8482bc80b70c5a1beb7c7c8cb7eb03f9258846ab7bc5",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_180950.h5"
+      },
+      "worst_position_rows": [
+        {
+          "frame_id": 413,
+          "capture_time_s": 16.170866012573242,
+          "offset_right_m": 1.73753957083269,
+          "cross_track_right_m": -0.062460429167310094,
+          "body_heading_right_rad": 0.011920183798519543,
+          "image_residual_p95_px": 3.9585391442759543,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.538540298628774,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.9877500385046005,
+          "offset_error_m": -0.06243749330000048,
+          "heading_error_deg": 0.6840443379097668,
+          "map_frame_heading_error_deg": 0.6840327221330863,
+          "map_vs_unity_tangent_deg": 1.1615776680500706e-05,
+          "map_frame_offset_error_m": -0.06243749330000048,
+          "row": 350
+        },
+        {
+          "frame_id": 489,
+          "capture_time_s": 19.203664779663086,
+          "offset_right_m": 1.8561831242796147,
+          "cross_track_right_m": 0.05618312427961469,
+          "body_heading_right_rad": -0.015368030560345882,
+          "image_residual_p95_px": 2.2280686231948117,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 24.693511261739935,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.9879167452454567,
+          "offset_error_m": 0.05112667152845507,
+          "heading_error_deg": -0.054320897957763625,
+          "map_frame_heading_error_deg": -0.33913224846672146,
+          "map_vs_unity_tangent_deg": 0.2848113505089578,
+          "map_frame_offset_error_m": 0.04919055269582051,
+          "row": 417
+        },
+        {
+          "frame_id": 202,
+          "capture_time_s": 7.853528022766113,
+          "offset_right_m": 1.848683562262758,
+          "cross_track_right_m": 0.04868356226275794,
+          "body_heading_right_rad": -0.007475552952743409,
+          "image_residual_p95_px": 1.9147685098857545,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 26.381313786607205,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.956791013479233,
+          "offset_error_m": 0.048683609946473805,
+          "heading_error_deg": -0.4283176337187579,
+          "map_frame_heading_error_deg": -0.4283176337187579,
+          "map_vs_unity_tangent_deg": 0.0,
+          "map_frame_offset_error_m": 0.048683609946473805,
+          "row": 163
+        },
+        {
+          "frame_id": 210,
+          "capture_time_s": 8.136863708496094,
+          "offset_right_m": 1.8473305051634856,
+          "cross_track_right_m": 0.04733050516348558,
+          "body_heading_right_rad": -0.0075076089528024375,
+          "image_residual_p95_px": 1.9744289545771834,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 26.941488551770053,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.9564170874655247,
+          "offset_error_m": 0.047330552847201446,
+          "heading_error_deg": -0.4301543072302113,
+          "map_frame_heading_error_deg": -0.43015424492576587,
+          "map_vs_unity_tangent_deg": -6.230444543281277e-08,
+          "map_frame_offset_error_m": 0.047330552847201446,
+          "row": 170
+        },
+        {
+          "frame_id": 480,
+          "capture_time_s": 18.853628158569336,
+          "offset_right_m": 1.8714151846932,
+          "cross_track_right_m": 0.07141518469319985,
+          "body_heading_right_rad": -0.01890296856622517,
+          "image_residual_p95_px": 2.088824878801722,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 24.525548650689913,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.3686251156032085,
+          "offset_error_m": 0.04691188211904218,
+          "heading_error_deg": -0.6281042644256631,
+          "map_frame_heading_error_deg": -0.34325666864256765,
+          "map_vs_unity_tangent_deg": -0.2848475957830956,
+          "map_frame_offset_error_m": 0.04474144566346294,
+          "row": 409
+        }
+      ],
+      "worst_heading_rows": [
+        {
+          "frame_id": 413,
+          "capture_time_s": 16.170866012573242,
+          "offset_right_m": 1.73753957083269,
+          "cross_track_right_m": -0.062460429167310094,
+          "body_heading_right_rad": 0.011920183798519543,
+          "image_residual_p95_px": 3.9585391442759543,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.538540298628774,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.9877500385046005,
+          "offset_error_m": -0.06243749330000048,
+          "heading_error_deg": 0.6840443379097668,
+          "map_frame_heading_error_deg": 0.6840327221330863,
+          "map_vs_unity_tangent_deg": 1.1615776680500706e-05,
+          "map_frame_offset_error_m": -0.06243749330000048,
+          "row": 350
+        },
+        {
+          "frame_id": 852,
+          "capture_time_s": 33.270389556884766,
+          "offset_right_m": 1.7151509892929133,
+          "cross_track_right_m": -0.08484901070708672,
+          "body_heading_right_rad": -0.015671508347053446,
+          "image_residual_p95_px": 3.2650159831291026,
+          "optimizer_success": true,
+          "evaluations": 9,
+          "jacobian_condition": 24.38882204940349,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.947875160723925,
+          "offset_error_m": 0.04367271780853832,
+          "heading_error_deg": -0.4579698806402034,
+          "map_frame_heading_error_deg": -0.45798536939841195,
+          "map_vs_unity_tangent_deg": 1.5488758208503928e-05,
+          "map_frame_offset_error_m": 0.04367271780853832,
+          "row": 721
+        },
+        {
+          "frame_id": 210,
+          "capture_time_s": 8.136863708496094,
+          "offset_right_m": 1.8473305051634856,
+          "cross_track_right_m": 0.04733050516348558,
+          "body_heading_right_rad": -0.0075076089528024375,
+          "image_residual_p95_px": 1.9744289545771834,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 26.941488551770053,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.9564170874655247,
+          "offset_error_m": 0.047330552847201446,
+          "heading_error_deg": -0.4301543072302113,
+          "map_frame_heading_error_deg": -0.43015424492576587,
+          "map_vs_unity_tangent_deg": -6.230444543281277e-08,
+          "map_frame_offset_error_m": 0.047330552847201446,
+          "row": 170
+        },
+        {
+          "frame_id": 202,
+          "capture_time_s": 7.853528022766113,
+          "offset_right_m": 1.848683562262758,
+          "cross_track_right_m": 0.04868356226275794,
+          "body_heading_right_rad": -0.007475552952743409,
+          "image_residual_p95_px": 1.9147685098857545,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 26.381313786607205,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.956791013479233,
+          "offset_error_m": 0.048683609946473805,
+          "heading_error_deg": -0.4283176337187579,
+          "map_frame_heading_error_deg": -0.4283176337187579,
+          "map_vs_unity_tangent_deg": 0.0,
+          "map_frame_offset_error_m": 0.048683609946473805,
+          "row": 163
+        },
+        {
+          "frame_id": 417,
+          "capture_time_s": 16.354284286499023,
+          "offset_right_m": 1.8464086212132713,
+          "cross_track_right_m": 0.04640862121327127,
+          "body_heading_right_rad": -0.006997375527387839,
+          "image_residual_p95_px": 3.0489708299375065,
+          "optimizer_success": true,
+          "evaluations": 4,
+          "jacobian_condition": 23.84325991729373,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.640832845121622,
+          "offset_error_m": 0.046472207448317704,
+          "heading_error_deg": -0.3991195482780768,
+          "map_frame_heading_error_deg": -0.39911804895437536,
+          "map_vs_unity_tangent_deg": -1.499323701436607e-06,
+          "map_frame_offset_error_m": 0.046472207448317704,
+          "row": 354
+        }
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_180950-geometry-full.json",
+      "full_result_sha256": "1631b39526691842236173826df00581ca4eea0f782c703fe4e72a3c5aed1a84"
+    },
+    {
+      "schema_version": "lane_geometry_feasibility_v1",
+      "settings": {
+        "row_band_fraction": [
+          0.6,
+          0.75
+        ],
+        "map_horizon_m": 40.0,
+        "map_sampling_m": 0.25,
+        "mount_height_m": 1.2,
+        "ride_height_m": 0.797,
+        "minimum_points_per_boundary": 6,
+        "minimum_row_span_px": 20,
+        "qualification": false
+      },
+      "evidence_source": "recorded_points",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_192223.h5",
+      "recording_sha256": "194bc6de0c7555282196e1c7a3750af7e1dfeaa195c4f346f0f785181c5094f9",
+      "track": "/Users/philtullai/av/tracks/hairpin_15.yml",
+      "track_sha256": "9c5e7b365581127766738f1b9047cd4b626d457b6142d4b444dc6daebccb5d5b",
+      "recorded_model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+      "stride": 1,
+      "summary": {
+        "eligible_frames": 1245,
+        "attempted": 1245,
+        "estimates": 1245,
+        "failures": 0,
+        "at_bound": 0,
+        "optimizer_failures": 0,
+        "offset_error_m": {
+          "abs_p50": 0.008842637240364493,
+          "abs_p95": 0.03475716161395339,
+          "abs_max": 0.11005701553759728
+        },
+        "heading_error_deg": {
+          "abs_p50": 0.23845218494780876,
+          "abs_p95": 1.151982216932336,
+          "abs_max": 2.4016337272616806
+        },
+        "map_frame_heading_error_deg": {
+          "abs_p50": 0.09941025514056635,
+          "abs_p95": 0.6459172069022457,
+          "abs_max": 1.6874372954188774
+        },
+        "map_vs_unity_tangent_deg": {
+          "abs_p50": 1.4097271506169351e-05,
+          "abs_p95": 0.9377565466902009,
+          "abs_max": 0.9387787911608676
+        },
+        "map_frame_offset_error_m": {
+          "abs_p50": 0.00905744980296963,
+          "abs_p95": 0.03488848603985781,
+          "abs_max": 0.1124223887538125
+        },
+        "image_residual_p95_px": {
+          "abs_p50": 2.085006477134591,
+          "abs_p95": 3.2902447174812988,
+          "abs_max": 5.183849518604816
+        },
+        "elapsed_ms": {
+          "abs_p50": 4.288165830075741,
+          "abs_p95": 5.7714918628335,
+          "abs_max": 7.784792222082615
+        }
+      },
+      "failures": [],
+      "qualified_for_control": false,
+      "source_sha256": {
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f"
+      },
+      "source_case": {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_192223.h5",
+        "track": "hairpin_15",
+        "source_sha256": "194bc6de0c7555282196e1c7a3750af7e1dfeaa195c4f346f0f785181c5094f9",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_192223.h5"
+      },
+      "worst_position_rows": [
+        {
+          "frame_id": 531,
+          "capture_time_s": 18.990859985351562,
+          "offset_right_m": 1.9234932852977291,
+          "cross_track_right_m": 0.12349328529772907,
+          "body_heading_right_rad": -0.10324688534331261,
+          "image_residual_p95_px": 2.2745463523965554,
+          "optimizer_success": true,
+          "evaluations": 11,
+          "jacobian_condition": 29.388937540204672,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.383084062486887,
+          "offset_error_m": 0.11005701553759728,
+          "heading_error_deg": -2.4016337272616806,
+          "map_frame_heading_error_deg": -1.6874372954188774,
+          "map_vs_unity_tangent_deg": -0.7141964318428027,
+          "map_frame_offset_error_m": 0.1124223887538125,
+          "row": 393
+        },
+        {
+          "frame_id": 528,
+          "capture_time_s": 18.8880615234375,
+          "offset_right_m": 1.9221140777327386,
+          "cross_track_right_m": 0.12211407773273852,
+          "body_heading_right_rad": -0.10274670291519544,
+          "image_residual_p95_px": 2.0050151748120584,
+          "optimizer_success": true,
+          "evaluations": 11,
+          "jacobian_condition": 26.447077183093366,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.396708380430937,
+          "offset_error_m": 0.10864383332508476,
+          "heading_error_deg": -2.2799578070189606,
+          "map_frame_heading_error_deg": -1.5654111363180818,
+          "map_vs_unity_tangent_deg": -0.7145466707008792,
+          "map_frame_offset_error_m": 0.11064303354820448,
+          "row": 391
+        },
+        {
+          "frame_id": 532,
+          "capture_time_s": 19.02494239807129,
+          "offset_right_m": 1.909293563966946,
+          "cross_track_right_m": 0.1092935639669459,
+          "body_heading_right_rad": -0.09143631436054452,
+          "image_residual_p95_px": 2.1499015774483183,
+          "optimizer_success": true,
+          "evaluations": 11,
+          "jacobian_condition": 29.636540243901553,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.3870826959609985,
+          "offset_error_m": 0.09664896309872084,
+          "heading_error_deg": -0.9058155418562661,
+          "map_frame_heading_error_deg": -1.6204974247593673,
+          "map_vs_unity_tangent_deg": 0.714681882903101,
+          "map_frame_offset_error_m": 0.09780991123530969,
+          "row": 394
+        },
+        {
+          "frame_id": 1289,
+          "capture_time_s": 45.58695983886719,
+          "offset_right_m": 1.8991333366980567,
+          "cross_track_right_m": 0.09913333669805668,
+          "body_heading_right_rad": -0.02427888423260154,
+          "image_residual_p95_px": 2.4982569966896904,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 21.827869862256737,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.9437077939510345,
+          "offset_error_m": 0.09192813650274423,
+          "heading_error_deg": -1.4400643233239554,
+          "map_frame_heading_error_deg": -1.440064323652768,
+          "map_vs_unity_tangent_deg": 3.2881255357386507e-10,
+          "map_frame_offset_error_m": 0.09192813650274423,
+          "row": 955
+        },
+        {
+          "frame_id": 536,
+          "capture_time_s": 19.169715881347656,
+          "offset_right_m": 1.8910256710230187,
+          "cross_track_right_m": 0.09102567102301862,
+          "body_heading_right_rad": -0.10422512016587072,
+          "image_residual_p95_px": 2.1955437537639,
+          "optimizer_success": true,
+          "evaluations": 11,
+          "jacobian_condition": 24.355847690398342,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.408666562289,
+          "offset_error_m": 0.0779588308512047,
+          "heading_error_deg": -2.3593853348263645,
+          "map_frame_heading_error_deg": -1.644916881742966,
+          "map_vs_unity_tangent_deg": -0.7144684530833985,
+          "map_frame_offset_error_m": 0.07983702156672368,
+          "row": 396
+        }
+      ],
+      "worst_heading_rows": [
+        {
+          "frame_id": 531,
+          "capture_time_s": 18.990859985351562,
+          "offset_right_m": 1.9234932852977291,
+          "cross_track_right_m": 0.12349328529772907,
+          "body_heading_right_rad": -0.10324688534331261,
+          "image_residual_p95_px": 2.2745463523965554,
+          "optimizer_success": true,
+          "evaluations": 11,
+          "jacobian_condition": 29.388937540204672,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.383084062486887,
+          "offset_error_m": 0.11005701553759728,
+          "heading_error_deg": -2.4016337272616806,
+          "map_frame_heading_error_deg": -1.6874372954188774,
+          "map_vs_unity_tangent_deg": -0.7141964318428027,
+          "map_frame_offset_error_m": 0.1124223887538125,
+          "row": 393
+        },
+        {
+          "frame_id": 536,
+          "capture_time_s": 19.169715881347656,
+          "offset_right_m": 1.8910256710230187,
+          "cross_track_right_m": 0.09102567102301862,
+          "body_heading_right_rad": -0.10422512016587072,
+          "image_residual_p95_px": 2.1955437537639,
+          "optimizer_success": true,
+          "evaluations": 11,
+          "jacobian_condition": 24.355847690398342,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.408666562289,
+          "offset_error_m": 0.0779588308512047,
+          "heading_error_deg": -2.3593853348263645,
+          "map_frame_heading_error_deg": -1.644916881742966,
+          "map_vs_unity_tangent_deg": -0.7144684530833985,
+          "map_frame_offset_error_m": 0.07983702156672368,
+          "row": 396
+        },
+        {
+          "frame_id": 532,
+          "capture_time_s": 19.02494239807129,
+          "offset_right_m": 1.909293563966946,
+          "cross_track_right_m": 0.1092935639669459,
+          "body_heading_right_rad": -0.09143631436054452,
+          "image_residual_p95_px": 2.1499015774483183,
+          "optimizer_success": true,
+          "evaluations": 11,
+          "jacobian_condition": 29.636540243901553,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.3870826959609985,
+          "offset_error_m": 0.09664896309872084,
+          "heading_error_deg": -0.9058155418562661,
+          "map_frame_heading_error_deg": -1.6204974247593673,
+          "map_vs_unity_tangent_deg": 0.714681882903101,
+          "map_frame_offset_error_m": 0.09780991123530969,
+          "row": 394
+        },
+        {
+          "frame_id": 548,
+          "capture_time_s": 19.585098266601562,
+          "offset_right_m": 1.8275282562858688,
+          "cross_track_right_m": 0.027528256285868746,
+          "body_heading_right_rad": -0.09124461215346318,
+          "image_residual_p95_px": 2.142864762020898,
+          "optimizer_success": true,
+          "evaluations": 10,
+          "jacobian_condition": 20.946107183420484,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.042667035013437,
+          "offset_error_m": 0.013019579756938127,
+          "heading_error_deg": -0.904994167982788,
+          "map_frame_heading_error_deg": -1.6193056807353432,
+          "map_vs_unity_tangent_deg": 0.7143115127525554,
+          "map_frame_offset_error_m": 0.01444295693725417,
+          "row": 405
+        },
+        {
+          "frame_id": 537,
+          "capture_time_s": 19.203369140625,
+          "offset_right_m": 1.880082463300423,
+          "cross_track_right_m": 0.0800824633004229,
+          "body_heading_right_rad": -0.09303508913206923,
+          "image_residual_p95_px": 2.2881412769457823,
+          "optimizer_success": true,
+          "evaluations": 10,
+          "jacobian_condition": 24.60547670483023,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.024000070989132,
+          "offset_error_m": 0.0670255174996417,
+          "heading_error_deg": -0.9046756687347504,
+          "map_frame_heading_error_deg": -1.6187546910088202,
+          "map_vs_unity_tangent_deg": 0.71407902227407,
+          "map_frame_offset_error_m": 0.06867663412040792,
+          "row": 397
+        }
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_192223-geometry-full.json",
+      "full_result_sha256": "cf6d9fd19d2b9a9c7b6ce39db42fbc850d0ede3d441e88f4d80c07df6d570e11"
+    },
+    {
+      "schema_version": "lane_geometry_feasibility_v1",
+      "settings": {
+        "row_band_fraction": [
+          0.6,
+          0.75
+        ],
+        "map_horizon_m": 40.0,
+        "map_sampling_m": 0.25,
+        "mount_height_m": 1.2,
+        "ride_height_m": 0.797,
+        "minimum_points_per_boundary": 6,
+        "minimum_row_span_px": 20,
+        "qualification": false
+      },
+      "evidence_source": "recorded_points",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_192517.h5",
+      "recording_sha256": "7cfbd167753d49c051a7f017f91018413d44eefe07d03d9997f44a4c66732d4c",
+      "track": "/Users/philtullai/av/tracks/hill_highway.yml",
+      "track_sha256": "4b97c45151393a38056e0592f9c55cac94acf65b7e0c59a4fb6f2458291998c9",
+      "recorded_model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+      "stride": 1,
+      "summary": {
+        "eligible_frames": 1880,
+        "attempted": 1880,
+        "estimates": 1879,
+        "failures": 1,
+        "at_bound": 0,
+        "optimizer_failures": 0,
+        "offset_error_m": {
+          "abs_p50": 0.007570309469954184,
+          "abs_p95": 0.029021450231348306,
+          "abs_max": 0.05217639831620202
+        },
+        "heading_error_deg": {
+          "abs_p50": 0.2051129206812542,
+          "abs_p95": 0.431364388929475,
+          "abs_max": 0.6661916930946615
+        },
+        "map_frame_heading_error_deg": {
+          "abs_p50": 0.0760615257735265,
+          "abs_p95": 0.23646549265595146,
+          "abs_max": 0.5412245545294547
+        },
+        "map_vs_unity_tangent_deg": {
+          "abs_p50": 0.2846019234281879,
+          "abs_p95": 0.28551843009678285,
+          "abs_max": 0.28709332767065177
+        },
+        "map_frame_offset_error_m": {
+          "abs_p50": 0.007362850989440117,
+          "abs_p95": 0.028658588288142377,
+          "abs_max": 0.05217639831620202
+        },
+        "image_residual_p95_px": {
+          "abs_p50": 1.9296101763632092,
+          "abs_p95": 2.3023738381080077,
+          "abs_max": 4.409733509917339
+        },
+        "elapsed_ms": {
+          "abs_p50": 4.129208158701658,
+          "abs_p95": 4.931166348978877,
+          "abs_max": 6.644666660577059
+        }
+      },
+      "failures": [
+        {
+          "row": 156,
+          "error": "Need aligned multi-depth observations of both boundaries"
+        }
+      ],
+      "qualified_for_control": false,
+      "source_sha256": {
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f"
+      },
+      "source_case": {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_192517.h5",
+        "track": "hill_highway",
+        "source_sha256": "7cfbd167753d49c051a7f017f91018413d44eefe07d03d9997f44a4c66732d4c",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_192517.h5"
+      },
+      "worst_position_rows": [
+        {
+          "frame_id": 462,
+          "capture_time_s": 16.419692993164062,
+          "offset_right_m": 1.8520006361396883,
+          "cross_track_right_m": 0.052000636139688305,
+          "body_heading_right_rad": -0.008135406860166982,
+          "image_residual_p95_px": 2.840298228358835,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 24.31741882865095,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.233708139508963,
+          "offset_error_m": 0.05217639831620202,
+          "heading_error_deg": -0.4633473780999698,
+          "map_frame_heading_error_deg": -0.46334536898496204,
+          "map_vs_unity_tangent_deg": -2.0091150077427775e-06,
+          "map_frame_offset_error_m": 0.05217639831620202,
+          "row": 340
+        },
+        {
+          "frame_id": 1745,
+          "capture_time_s": 61.702606201171875,
+          "offset_right_m": 1.8850724263528524,
+          "cross_track_right_m": 0.08507242635285239,
+          "body_heading_right_rad": -0.022722034158926704,
+          "image_residual_p95_px": 1.8153434591171163,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 24.276574320006514,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.341791849583387,
+          "offset_error_m": 0.05088718369995937,
+          "heading_error_deg": -0.5667692373835893,
+          "map_frame_heading_error_deg": -0.2826620403626632,
+          "map_vs_unity_tangent_deg": -0.2841071970209261,
+          "map_frame_offset_error_m": 0.049495619863221485,
+          "row": 1302
+        },
+        {
+          "frame_id": 238,
+          "capture_time_s": 8.57750415802002,
+          "offset_right_m": 1.8477248278312308,
+          "cross_track_right_m": 0.047724827831230776,
+          "body_heading_right_rad": -0.007252313977993088,
+          "image_residual_p95_px": 2.314993190326142,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 26.452650794798206,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.007417242974043,
+          "offset_error_m": 0.04772487551494664,
+          "heading_error_deg": -0.41552705123470995,
+          "map_frame_heading_error_deg": -0.41552705123470646,
+          "map_vs_unity_tangent_deg": -3.507732219129688e-15,
+          "map_frame_offset_error_m": 0.04772487551494664,
+          "row": 169
+        },
+        {
+          "frame_id": 457,
+          "capture_time_s": 16.265535354614258,
+          "offset_right_m": 1.753425539326761,
+          "cross_track_right_m": -0.046574460673239004,
+          "body_heading_right_rad": 0.009388573917246627,
+          "image_residual_p95_px": 4.409733509917339,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 23.42044432909357,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.072875250130892,
+          "offset_error_m": -0.04645556132784101,
+          "heading_error_deg": 0.5412215595423383,
+          "map_frame_heading_error_deg": 0.5412245545294547,
+          "map_vs_unity_tangent_deg": -2.9949871164390227e-06,
+          "map_frame_offset_error_m": -0.04645556132784101,
+          "row": 336
+        },
+        {
+          "frame_id": 2204,
+          "capture_time_s": 77.92193603515625,
+          "offset_right_m": 1.874296607636139,
+          "cross_track_right_m": 0.07429660763613888,
+          "body_heading_right_rad": -0.0092237171304885,
+          "image_residual_p95_px": 1.87720867796601,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.542247548535936,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.9727501571178436,
+          "offset_error_m": 0.04494327511660767,
+          "heading_error_deg": -0.48496199659325945,
+          "map_frame_heading_error_deg": -0.48496901042500407,
+          "map_vs_unity_tangent_deg": 7.013831744652477e-06,
+          "map_frame_offset_error_m": 0.04493564572209774,
+          "row": 1640
+        }
+      ],
+      "worst_heading_rows": [
+        {
+          "frame_id": 457,
+          "capture_time_s": 16.265535354614258,
+          "offset_right_m": 1.753425539326761,
+          "cross_track_right_m": -0.046574460673239004,
+          "body_heading_right_rad": 0.009388573917246627,
+          "image_residual_p95_px": 4.409733509917339,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 23.42044432909357,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.072875250130892,
+          "offset_error_m": -0.04645556132784101,
+          "heading_error_deg": 0.5412215595423383,
+          "map_frame_heading_error_deg": 0.5412245545294547,
+          "map_vs_unity_tangent_deg": -2.9949871164390227e-06,
+          "map_frame_offset_error_m": -0.04645556132784101,
+          "row": 336
+        },
+        {
+          "frame_id": 2204,
+          "capture_time_s": 77.92193603515625,
+          "offset_right_m": 1.874296607636139,
+          "cross_track_right_m": 0.07429660763613888,
+          "body_heading_right_rad": -0.0092237171304885,
+          "image_residual_p95_px": 1.87720867796601,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.542247548535936,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.9727501571178436,
+          "offset_error_m": 0.04494327511660767,
+          "heading_error_deg": -0.48496199659325945,
+          "map_frame_heading_error_deg": -0.48496901042500407,
+          "map_vs_unity_tangent_deg": 7.013831744652477e-06,
+          "map_frame_offset_error_m": 0.04493564572209774,
+          "row": 1640
+        },
+        {
+          "frame_id": 462,
+          "capture_time_s": 16.419692993164062,
+          "offset_right_m": 1.8520006361396883,
+          "cross_track_right_m": 0.052000636139688305,
+          "body_heading_right_rad": -0.008135406860166982,
+          "image_residual_p95_px": 2.840298228358835,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 24.31741882865095,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.233708139508963,
+          "offset_error_m": 0.05217639831620202,
+          "heading_error_deg": -0.4633473780999698,
+          "map_frame_heading_error_deg": -0.46334536898496204,
+          "map_vs_unity_tangent_deg": -2.0091150077427775e-06,
+          "map_frame_offset_error_m": 0.05217639831620202,
+          "row": 340
+        },
+        {
+          "frame_id": 1092,
+          "capture_time_s": 38.70917510986328,
+          "offset_right_m": 1.827126528884968,
+          "cross_track_right_m": 0.027126528884968026,
+          "body_heading_right_rad": -0.0070204157618521165,
+          "image_residual_p95_px": 1.7989083915945656,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 23.60358491471578,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.995249979197979,
+          "offset_error_m": 0.02939703669746807,
+          "heading_error_deg": -0.43614522287812174,
+          "map_frame_heading_error_deg": -0.43615924091057023,
+          "map_vs_unity_tangent_deg": 1.4018032448534501e-05,
+          "map_frame_offset_error_m": 0.02939703669746807,
+          "row": 812
+        },
+        {
+          "frame_id": 1717,
+          "capture_time_s": 60.71190643310547,
+          "offset_right_m": 1.8464916533399134,
+          "cross_track_right_m": 0.04649165333991334,
+          "body_heading_right_rad": 0.006705586597899668,
+          "image_residual_p95_px": 2.1004701044858844,
+          "optimizer_success": true,
+          "evaluations": 7,
+          "jacobian_condition": 25.341444246079,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.480042029172182,
+          "offset_error_m": -0.021314423663565618,
+          "heading_error_deg": 0.13401870575038916,
+          "map_frame_heading_error_deg": 0.4197442837194201,
+          "map_vs_unity_tangent_deg": -0.2857255779690309,
+          "map_frame_offset_error_m": -0.0209615404854,
+          "row": 1281
+        }
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_192517-geometry-full.json",
+      "full_result_sha256": "7d201afcec8eda383942680e5044a5f1fde66aa6739b4d51d9c6e4c65850f0b4"
+    },
+    {
+      "schema_version": "lane_geometry_feasibility_v1",
+      "settings": {
+        "row_band_fraction": [
+          0.6,
+          0.75
+        ],
+        "map_horizon_m": 40.0,
+        "map_sampling_m": 0.25,
+        "mount_height_m": 1.2,
+        "ride_height_m": 0.797,
+        "minimum_points_per_boundary": 6,
+        "minimum_row_span_px": 20,
+        "qualification": false
+      },
+      "evidence_source": "recorded_points",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_204629.h5",
+      "recording_sha256": "593ea7ae731f31b057fb38630159ed48710678e0404e84a00c8bb0f82d314981",
+      "track": "/Users/philtullai/av/tracks/highway_65.yml",
+      "track_sha256": "7edb99c6ad9b638df91f1b2edd98f787ccadba31dfa35f1be6f7268387b8fd40",
+      "recorded_model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+      "stride": 1,
+      "summary": {
+        "eligible_frames": 1280,
+        "attempted": 1280,
+        "estimates": 1280,
+        "failures": 0,
+        "at_bound": 0,
+        "optimizer_failures": 0,
+        "offset_error_m": {
+          "abs_p50": 0.0048122378273260935,
+          "abs_p95": 0.019104954616695646,
+          "abs_max": 0.036793410815948224
+        },
+        "heading_error_deg": {
+          "abs_p50": 0.06417781263224695,
+          "abs_p95": 0.21272691148938247,
+          "abs_max": 0.3610571954333506
+        },
+        "map_frame_heading_error_deg": {
+          "abs_p50": 0.0640389263558198,
+          "abs_p95": 0.20997169188254908,
+          "abs_max": 0.32651965595135957
+        },
+        "map_vs_unity_tangent_deg": {
+          "abs_p50": 0.0,
+          "abs_p95": 0.05747435324134169,
+          "abs_max": 0.05831438621660784
+        },
+        "map_frame_offset_error_m": {
+          "abs_p50": 0.004786065589146182,
+          "abs_p95": 0.019084736184845106,
+          "abs_max": 0.03665333482369215
+        },
+        "image_residual_p95_px": {
+          "abs_p50": 1.843511001364369,
+          "abs_p95": 2.2904702389148506,
+          "abs_max": 2.6624254039249635
+        },
+        "elapsed_ms": {
+          "abs_p50": 4.050270654261112,
+          "abs_p95": 4.401334817521274,
+          "abs_max": 5.89029211550951
+        }
+      },
+      "failures": [],
+      "qualified_for_control": false,
+      "source_sha256": {
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f"
+      },
+      "source_case": {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_204629.h5",
+        "track": "highway_65",
+        "source_sha256": "593ea7ae731f31b057fb38630159ed48710678e0404e84a00c8bb0f82d314981",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204629.h5"
+      },
+      "worst_position_rows": [
+        {
+          "frame_id": 1251,
+          "capture_time_s": 52.30324172973633,
+          "offset_right_m": 1.8270426392934263,
+          "cross_track_right_m": 0.027042639293426207,
+          "body_heading_right_rad": -0.008178077606211514,
+          "image_residual_p95_px": 2.1751200952434706,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.05814175073516,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.3322499841451645,
+          "offset_error_m": 0.036793410815948224,
+          "heading_error_deg": -0.26922851105387097,
+          "map_frame_heading_error_deg": -0.32651965595135957,
+          "map_vs_unity_tangent_deg": 0.05729114489748857,
+          "map_frame_offset_error_m": 0.03665333482369215,
+          "row": 1133
+        },
+        {
+          "frame_id": 1258,
+          "capture_time_s": 52.63658905029297,
+          "offset_right_m": 1.8232474925798936,
+          "cross_track_right_m": 0.02324749257989356,
+          "body_heading_right_rad": -0.008578800057858174,
+          "image_residual_p95_px": 1.6553390464182907,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.25729500679626,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.372874740511179,
+          "offset_error_m": 0.034307539729551806,
+          "heading_error_deg": -0.3271613608206098,
+          "map_frame_heading_error_deg": -0.26936366198315537,
+          "map_vs_unity_tangent_deg": -0.05779769883745445,
+          "map_frame_offset_error_m": 0.03427878763003922,
+          "row": 1140
+        },
+        {
+          "frame_id": 1222,
+          "capture_time_s": 51.00315475463867,
+          "offset_right_m": 1.8419142261906027,
+          "cross_track_right_m": 0.0419142261906027,
+          "body_heading_right_rad": -0.010209559431910877,
+          "image_residual_p95_px": 1.9341017775140514,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.472334124549196,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.399291705340147,
+          "offset_error_m": 0.031947304384267294,
+          "heading_error_deg": -0.3610571954333506,
+          "map_frame_heading_error_deg": -0.30389812714242875,
+          "map_vs_unity_tangent_deg": -0.05715906829092188,
+          "map_frame_offset_error_m": 0.03154089483189959,
+          "row": 1105
+        },
+        {
+          "frame_id": 1311,
+          "capture_time_s": 54.70405578613281,
+          "offset_right_m": 1.8301739121923921,
+          "cross_track_right_m": 0.03017391219239207,
+          "body_heading_right_rad": -0.008809483237187995,
+          "image_residual_p95_px": 2.0476649927631243,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.526642890093896,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.345166962593794,
+          "offset_error_m": 0.031421961928415065,
+          "heading_error_deg": -0.3585364923852431,
+          "map_frame_heading_error_deg": -0.30162654267051914,
+          "map_vs_unity_tangent_deg": -0.056909949714723934,
+          "map_frame_offset_error_m": 0.031294011536663335,
+          "row": 1184
+        },
+        {
+          "frame_id": 547,
+          "capture_time_s": 23.25383758544922,
+          "offset_right_m": 1.8307589932995636,
+          "cross_track_right_m": 0.030758993299563553,
+          "body_heading_right_rad": -0.0053610063578276666,
+          "image_residual_p95_px": 2.0642231244782976,
+          "optimizer_success": true,
+          "evaluations": 4,
+          "jacobian_condition": 25.710969921008918,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.017665982246399,
+          "offset_error_m": 0.030759040983279418,
+          "heading_error_deg": -0.3071630382463265,
+          "map_frame_heading_error_deg": -0.3071630382463265,
+          "map_vs_unity_tangent_deg": 0.0,
+          "map_frame_offset_error_m": 0.030759040983279418,
+          "row": 504
+        }
+      ],
+      "worst_heading_rows": [
+        {
+          "frame_id": 1251,
+          "capture_time_s": 52.30324172973633,
+          "offset_right_m": 1.8270426392934263,
+          "cross_track_right_m": 0.027042639293426207,
+          "body_heading_right_rad": -0.008178077606211514,
+          "image_residual_p95_px": 2.1751200952434706,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.05814175073516,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.3322499841451645,
+          "offset_error_m": 0.036793410815948224,
+          "heading_error_deg": -0.26922851105387097,
+          "map_frame_heading_error_deg": -0.32651965595135957,
+          "map_vs_unity_tangent_deg": 0.05729114489748857,
+          "map_frame_offset_error_m": 0.03665333482369215,
+          "row": 1133
+        },
+        {
+          "frame_id": 547,
+          "capture_time_s": 23.25383758544922,
+          "offset_right_m": 1.8307589932995636,
+          "cross_track_right_m": 0.030758993299563553,
+          "body_heading_right_rad": -0.0053610063578276666,
+          "image_residual_p95_px": 2.0642231244782976,
+          "optimizer_success": true,
+          "evaluations": 4,
+          "jacobian_condition": 25.710969921008918,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.017665982246399,
+          "offset_error_m": 0.030759040983279418,
+          "heading_error_deg": -0.3071630382463265,
+          "map_frame_heading_error_deg": -0.3071630382463265,
+          "map_vs_unity_tangent_deg": 0.0,
+          "map_frame_offset_error_m": 0.030759040983279418,
+          "row": 504
+        },
+        {
+          "frame_id": 1222,
+          "capture_time_s": 51.00315475463867,
+          "offset_right_m": 1.8419142261906027,
+          "cross_track_right_m": 0.0419142261906027,
+          "body_heading_right_rad": -0.010209559431910877,
+          "image_residual_p95_px": 1.9341017775140514,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.472334124549196,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.399291705340147,
+          "offset_error_m": 0.031947304384267294,
+          "heading_error_deg": -0.3610571954333506,
+          "map_frame_heading_error_deg": -0.30389812714242875,
+          "map_vs_unity_tangent_deg": -0.05715906829092188,
+          "map_frame_offset_error_m": 0.03154089483189959,
+          "row": 1105
+        },
+        {
+          "frame_id": 1311,
+          "capture_time_s": 54.70405578613281,
+          "offset_right_m": 1.8301739121923921,
+          "cross_track_right_m": 0.03017391219239207,
+          "body_heading_right_rad": -0.008809483237187995,
+          "image_residual_p95_px": 2.0476649927631243,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.526642890093896,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.345166962593794,
+          "offset_error_m": 0.031421961928415065,
+          "heading_error_deg": -0.3585364923852431,
+          "map_frame_heading_error_deg": -0.30162654267051914,
+          "map_vs_unity_tangent_deg": -0.056909949714723934,
+          "map_frame_offset_error_m": 0.031294011536663335,
+          "row": 1184
+        },
+        {
+          "frame_id": 1229,
+          "capture_time_s": 51.319847106933594,
+          "offset_right_m": 1.8345469224992028,
+          "cross_track_right_m": 0.03454692249920277,
+          "body_heading_right_rad": -0.009093174438009829,
+          "image_residual_p95_px": 2.196393260082809,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.13364006800359,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.365500062704086,
+          "offset_error_m": 0.03062331562664422,
+          "heading_error_deg": -0.2354170215804574,
+          "map_frame_heading_error_deg": -0.29249651032420093,
+          "map_vs_unity_tangent_deg": 0.05707948874374352,
+          "map_frame_offset_error_m": 0.030444473166728825,
+          "row": 1112
+        }
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_204629-geometry-full.json",
+      "full_result_sha256": "8a02589519c4933a27cd52b90def1f5c5ab6b7b25fd087d43ad9212ccd757ac2"
+    },
+    {
+      "schema_version": "lane_geometry_feasibility_v1",
+      "settings": {
+        "row_band_fraction": [
+          0.6,
+          0.75
+        ],
+        "map_horizon_m": 40.0,
+        "map_sampling_m": 0.25,
+        "mount_height_m": 1.2,
+        "ride_height_m": 0.797,
+        "minimum_points_per_boundary": 6,
+        "minimum_row_span_px": 20,
+        "qualification": false
+      },
+      "evidence_source": "recorded_points",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_204850.h5",
+      "recording_sha256": "83baa1ceb59198d56c24939e8c7830dac7d21ee5d310a1c707c00094a8d40ae8",
+      "track": "/Users/philtullai/av/tracks/mixed_radius.yml",
+      "track_sha256": "eb1230d790df8697c39ad8539e918098ec34420a58daa92c53ecfca8aecc989e",
+      "recorded_model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+      "stride": 1,
+      "summary": {
+        "eligible_frames": 1272,
+        "attempted": 1272,
+        "estimates": 1272,
+        "failures": 0,
+        "at_bound": 0,
+        "optimizer_failures": 0,
+        "offset_error_m": {
+          "abs_p50": 0.007941259161626912,
+          "abs_p95": 0.02612689919948926,
+          "abs_max": 0.043517956464388385
+        },
+        "heading_error_deg": {
+          "abs_p50": 0.11124751278554601,
+          "abs_p95": 0.5372307595851562,
+          "abs_max": 0.9028505264294201
+        },
+        "map_frame_heading_error_deg": {
+          "abs_p50": 0.10472798555541248,
+          "abs_p95": 0.29439055399378194,
+          "abs_max": 0.4786321005891169
+        },
+        "map_vs_unity_tangent_deg": {
+          "abs_p50": 0.1422603949038784,
+          "abs_p95": 0.473802814584068,
+          "abs_max": 0.47555663997709396
+        },
+        "map_frame_offset_error_m": {
+          "abs_p50": 0.008038220638626248,
+          "abs_p95": 0.02673123427223533,
+          "abs_max": 0.04399493979856195
+        },
+        "image_residual_p95_px": {
+          "abs_p50": 1.9268046545727926,
+          "abs_p95": 2.376784318944517,
+          "abs_max": 3.127618750846935
+        },
+        "elapsed_ms": {
+          "abs_p50": 4.0279170498251915,
+          "abs_p95": 4.929887340404093,
+          "abs_max": 6.714541930705309
+        }
+      },
+      "failures": [],
+      "qualified_for_control": false,
+      "source_sha256": {
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f"
+      },
+      "source_case": {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_204850.h5",
+        "track": "mixed_radius",
+        "source_sha256": "83baa1ceb59198d56c24939e8c7830dac7d21ee5d310a1c707c00094a8d40ae8",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204850.h5"
+      },
+      "worst_position_rows": [
+        {
+          "frame_id": 1135,
+          "capture_time_s": 45.37014389038086,
+          "offset_right_m": 1.8462963196922326,
+          "cross_track_right_m": 0.04629631969223258,
+          "body_heading_right_rad": -0.0021179951328808098,
+          "image_residual_p95_px": 1.997292193321084,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.11733120608981,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.049958195537329,
+          "offset_error_m": 0.043517956464388385,
+          "heading_error_deg": -0.5859212739401953,
+          "map_frame_heading_error_deg": -0.44265014356629434,
+          "map_vs_unity_tangent_deg": -0.143271130373901,
+          "map_frame_offset_error_m": 0.04399493979856195,
+          "row": 975
+        },
+        {
+          "frame_id": 1186,
+          "capture_time_s": 47.35313415527344,
+          "offset_right_m": 1.886129938971759,
+          "cross_track_right_m": 0.08612993897175891,
+          "body_heading_right_rad": -0.002238549231348455,
+          "image_residual_p95_px": 1.943703727613638,
+          "optimizer_success": true,
+          "evaluations": 7,
+          "jacobian_condition": 25.633273182799595,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.464584402740002,
+          "offset_error_m": 0.04280718506550896,
+          "heading_error_deg": -0.37117171566898977,
+          "map_frame_heading_error_deg": -0.37116793309523355,
+          "map_vs_unity_tangent_deg": -3.7825737562446893e-06,
+          "map_frame_offset_error_m": 0.04280718506550896,
+          "row": 1017
+        },
+        {
+          "frame_id": 961,
+          "capture_time_s": 38.08656311035156,
+          "offset_right_m": 1.8377705947382665,
+          "cross_track_right_m": 0.037770594738266494,
+          "body_heading_right_rad": 0.0011222577443553627,
+          "image_residual_p95_px": 2.092322696851106,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 25.85090068488554,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.402250051498413,
+          "offset_error_m": 0.042448534153244566,
+          "heading_error_deg": -0.30333318730264414,
+          "map_frame_heading_error_deg": -0.44608923689310453,
+          "map_vs_unity_tangent_deg": 0.1427560495904604,
+          "map_frame_offset_error_m": 0.04285365939059038,
+          "row": 819
+        },
+        {
+          "frame_id": 852,
+          "capture_time_s": 33.78693771362305,
+          "offset_right_m": 1.8432863245332112,
+          "cross_track_right_m": 0.04328632453321113,
+          "body_heading_right_rad": 0.000602529071591347,
+          "image_residual_p95_px": 2.219084643304683,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.44133204539738,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.09016665071249,
+          "offset_error_m": 0.04229955771802563,
+          "heading_error_deg": -0.28748003805255185,
+          "map_frame_heading_error_deg": -0.43007926517859096,
+          "map_vs_unity_tangent_deg": 0.14259922712603912,
+          "map_frame_offset_error_m": 0.043049655784698215,
+          "row": 725
+        },
+        {
+          "frame_id": 769,
+          "capture_time_s": 30.153167724609375,
+          "offset_right_m": 1.8446350465830534,
+          "cross_track_right_m": 0.044635046583053395,
+          "body_heading_right_rad": 0.00012099446477571458,
+          "image_residual_p95_px": 2.014799827664106,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.31371148481022,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.036374855786562,
+          "offset_error_m": 0.04019359455668625,
+          "heading_error_deg": -0.2771213303141416,
+          "map_frame_heading_error_deg": -0.4206174539068553,
+          "map_vs_unity_tangent_deg": 0.1434961235927137,
+          "map_frame_offset_error_m": 0.04119138151868085,
+          "row": 645
+        }
+      ],
+      "worst_heading_rows": [
+        {
+          "frame_id": 1337,
+          "capture_time_s": 53.1698112487793,
+          "offset_right_m": 1.7758116601970197,
+          "cross_track_right_m": -0.024188339802980297,
+          "body_heading_right_rad": 0.008394082659066233,
+          "image_residual_p95_px": 2.0245636552848625,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 23.54088144391473,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.981166984885931,
+          "offset_error_m": -0.023596298787355252,
+          "heading_error_deg": 0.47862617331094665,
+          "map_frame_heading_error_deg": 0.4786321005891169,
+          "map_vs_unity_tangent_deg": -5.927278170252646e-06,
+          "map_frame_offset_error_m": -0.023596298787355252,
+          "row": 1144
+        },
+        {
+          "frame_id": 1159,
+          "capture_time_s": 46.321617126464844,
+          "offset_right_m": 1.8390587171735415,
+          "cross_track_right_m": 0.03905871717354148,
+          "body_heading_right_rad": 4.003949793798517e-05,
+          "image_residual_p95_px": 1.7844820305818414,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 24.171489883911995,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.366457927972078,
+          "offset_error_m": 0.03859003393074367,
+          "heading_error_deg": -0.3043007543871432,
+          "map_frame_heading_error_deg": -0.44748325373661096,
+          "map_vs_unity_tangent_deg": 0.1431824993494678,
+          "map_frame_offset_error_m": 0.03898765116535241,
+          "row": 995
+        },
+        {
+          "frame_id": 961,
+          "capture_time_s": 38.08656311035156,
+          "offset_right_m": 1.8377705947382665,
+          "cross_track_right_m": 0.037770594738266494,
+          "body_heading_right_rad": 0.0011222577443553627,
+          "image_residual_p95_px": 2.092322696851106,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 25.85090068488554,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.402250051498413,
+          "offset_error_m": 0.042448534153244566,
+          "heading_error_deg": -0.30333318730264414,
+          "map_frame_heading_error_deg": -0.44608923689310453,
+          "map_vs_unity_tangent_deg": 0.1427560495904604,
+          "map_frame_offset_error_m": 0.04285365939059038,
+          "row": 819
+        },
+        {
+          "frame_id": 1135,
+          "capture_time_s": 45.37014389038086,
+          "offset_right_m": 1.8462963196922326,
+          "cross_track_right_m": 0.04629631969223258,
+          "body_heading_right_rad": -0.0021179951328808098,
+          "image_residual_p95_px": 1.997292193321084,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.11733120608981,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.049958195537329,
+          "offset_error_m": 0.043517956464388385,
+          "heading_error_deg": -0.5859212739401953,
+          "map_frame_heading_error_deg": -0.44265014356629434,
+          "map_vs_unity_tangent_deg": -0.143271130373901,
+          "map_frame_offset_error_m": 0.04399493979856195,
+          "row": 975
+        },
+        {
+          "frame_id": 1378,
+          "capture_time_s": 54.98664855957031,
+          "offset_right_m": 1.759561933792099,
+          "cross_track_right_m": -0.040438066207901135,
+          "body_heading_right_rad": -0.016012845171987054,
+          "image_residual_p95_px": 1.517261121493493,
+          "optimizer_success": true,
+          "evaluations": 9,
+          "jacobian_condition": 25.6086767956842,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.958667326718569,
+          "offset_error_m": 0.027918137824996858,
+          "heading_error_deg": -0.9028505264294201,
+          "map_frame_heading_error_deg": -0.4305269203187853,
+          "map_vs_unity_tangent_deg": -0.4723236061106348,
+          "map_frame_offset_error_m": 0.028547747394081835,
+          "row": 1184
+        }
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_204850-geometry-full.json",
+      "full_result_sha256": "d54f03485171c4c6221ce3ce8f02d260b749067052ee5886b2e60298f2a4206a"
+    },
+    {
+      "schema_version": "lane_geometry_feasibility_v1",
+      "settings": {
+        "row_band_fraction": [
+          0.6,
+          0.75
+        ],
+        "map_horizon_m": 40.0,
+        "map_sampling_m": 0.25,
+        "mount_height_m": 1.2,
+        "ride_height_m": 0.797,
+        "minimum_points_per_boundary": 6,
+        "minimum_row_span_px": 20,
+        "qualification": false
+      },
+      "evidence_source": "recorded_points",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_215812.h5",
+      "recording_sha256": "21604be964cfa33c83ff5f314de44802f3ff7e8762403692960589356c8cb50e",
+      "track": "/Users/philtullai/av/tracks/highway_65.yml",
+      "track_sha256": "7edb99c6ad9b638df91f1b2edd98f787ccadba31dfa35f1be6f7268387b8fd40",
+      "recorded_model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+      "stride": 1,
+      "summary": {
+        "eligible_frames": 1236,
+        "attempted": 1236,
+        "estimates": 1236,
+        "failures": 0,
+        "at_bound": 0,
+        "optimizer_failures": 0,
+        "offset_error_m": {
+          "abs_p50": 0.0052173420708262475,
+          "abs_p95": 0.019323770285813613,
+          "abs_max": 0.03292206496507122
+        },
+        "heading_error_deg": {
+          "abs_p50": 0.0660948372087966,
+          "abs_p95": 0.21394169669769278,
+          "abs_max": 0.3694972991183048
+        },
+        "map_frame_heading_error_deg": {
+          "abs_p50": 0.06547516182349503,
+          "abs_p95": 0.21029726445895108,
+          "abs_max": 0.31258425738752965
+        },
+        "map_vs_unity_tangent_deg": {
+          "abs_p50": 0.0,
+          "abs_p95": 0.0575164494111522,
+          "abs_max": 0.05817950966501764
+        },
+        "map_frame_offset_error_m": {
+          "abs_p50": 0.00520922115649991,
+          "abs_p95": 0.019294636990049963,
+          "abs_max": 0.032554425574768286
+        },
+        "image_residual_p95_px": {
+          "abs_p50": 1.8442128141321001,
+          "abs_p95": 2.317935418366226,
+          "abs_max": 2.842057836688369
+        },
+        "elapsed_ms": {
+          "abs_p50": 4.076895769685507,
+          "abs_p95": 4.633968346752226,
+          "abs_max": 6.359333172440529
+        }
+      },
+      "failures": [],
+      "qualified_for_control": false,
+      "source_sha256": {
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f"
+      },
+      "source_case": {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_215812.h5",
+        "track": "highway_65",
+        "source_sha256": "21604be964cfa33c83ff5f314de44802f3ff7e8762403692960589356c8cb50e",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215812.h5"
+      },
+      "worst_position_rows": [
+        {
+          "frame_id": 1546,
+          "capture_time_s": 54.83712387084961,
+          "offset_right_m": 1.8332378026893754,
+          "cross_track_right_m": 0.03323780268937537,
+          "body_heading_right_rad": -0.008656704990516448,
+          "image_residual_p95_px": 1.6627473508011263,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.719638882220895,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.409041255712509,
+          "offset_error_m": 0.03292206496507122,
+          "heading_error_deg": -0.3694972991183048,
+          "map_frame_heading_error_deg": -0.31258425738752965,
+          "map_vs_unity_tangent_deg": -0.05691304173077516,
+          "map_frame_offset_error_m": 0.032554425574768286,
+          "row": 1141
+        },
+        {
+          "frame_id": 1707,
+          "capture_time_s": 60.50243377685547,
+          "offset_right_m": 1.8282067063433864,
+          "cross_track_right_m": 0.0282067063433864,
+          "body_heading_right_rad": -0.007865703621634738,
+          "image_residual_p95_px": 1.5905440709108305,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.562047880679913,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.265624728053808,
+          "offset_error_m": 0.03145270377228049,
+          "heading_error_deg": -0.33949608331106207,
+          "map_frame_heading_error_deg": -0.2821506023199576,
+          "map_vs_unity_tangent_deg": -0.05734548099110448,
+          "map_frame_offset_error_m": 0.03106732307798654,
+          "row": 1262
+        },
+        {
+          "frame_id": 1488,
+          "capture_time_s": 52.77200698852539,
+          "offset_right_m": 1.8230029750236492,
+          "cross_track_right_m": 0.02300297502364912,
+          "body_heading_right_rad": -0.008193457641862193,
+          "image_residual_p95_px": 1.7489816781664413,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.266557026565433,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.3801250867545605,
+          "offset_error_m": 0.031230609453580804,
+          "heading_error_deg": -0.3157335014822906,
+          "map_frame_heading_error_deg": -0.25794979382616745,
+          "map_vs_unity_tangent_deg": -0.0577837076561232,
+          "map_frame_offset_error_m": 0.031200676942486405,
+          "row": 1097
+        },
+        {
+          "frame_id": 1613,
+          "capture_time_s": 57.170379638671875,
+          "offset_right_m": 1.8268251838045708,
+          "cross_track_right_m": 0.026825183804570774,
+          "body_heading_right_rad": -0.008047729326111065,
+          "image_residual_p95_px": 2.3793429066990583,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.428806163699186,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.377457778900862,
+          "offset_error_m": 0.030030292447148943,
+          "heading_error_deg": -0.3450120578623262,
+          "map_frame_heading_error_deg": -0.28749310195980254,
+          "map_vs_unity_tangent_deg": -0.05751895590252365,
+          "map_frame_offset_error_m": 0.029686535235563527,
+          "row": 1191
+        },
+        {
+          "frame_id": 1536,
+          "capture_time_s": 54.48933410644531,
+          "offset_right_m": 1.8283137560719702,
+          "cross_track_right_m": 0.028313756071970175,
+          "body_heading_right_rad": -0.00707145932895116,
+          "image_residual_p95_px": 1.6940274210575348,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 26.07328687634267,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.431040957570076,
+          "offset_error_m": 0.02845876225177979,
+          "heading_error_deg": -0.29722410071918975,
+          "map_frame_heading_error_deg": -0.24025880407609357,
+          "map_vs_unity_tangent_deg": -0.056965296643096186,
+          "map_frame_offset_error_m": 0.028018016641194743,
+          "row": 1133
+        }
+      ],
+      "worst_heading_rows": [
+        {
+          "frame_id": 1546,
+          "capture_time_s": 54.83712387084961,
+          "offset_right_m": 1.8332378026893754,
+          "cross_track_right_m": 0.03323780268937537,
+          "body_heading_right_rad": -0.008656704990516448,
+          "image_residual_p95_px": 1.6627473508011263,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.719638882220895,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.409041255712509,
+          "offset_error_m": 0.03292206496507122,
+          "heading_error_deg": -0.3694972991183048,
+          "map_frame_heading_error_deg": -0.31258425738752965,
+          "map_vs_unity_tangent_deg": -0.05691304173077516,
+          "map_frame_offset_error_m": 0.032554425574768286,
+          "row": 1141
+        },
+        {
+          "frame_id": 1613,
+          "capture_time_s": 57.170379638671875,
+          "offset_right_m": 1.8268251838045708,
+          "cross_track_right_m": 0.026825183804570774,
+          "body_heading_right_rad": -0.008047729326111065,
+          "image_residual_p95_px": 2.3793429066990583,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.428806163699186,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.377457778900862,
+          "offset_error_m": 0.030030292447148943,
+          "heading_error_deg": -0.3450120578623262,
+          "map_frame_heading_error_deg": -0.28749310195980254,
+          "map_vs_unity_tangent_deg": -0.05751895590252365,
+          "map_frame_offset_error_m": 0.029686535235563527,
+          "row": 1191
+        },
+        {
+          "frame_id": 1413,
+          "capture_time_s": 50.12710952758789,
+          "offset_right_m": 1.8443659995677824,
+          "cross_track_right_m": 0.04436599956778231,
+          "body_heading_right_rad": -0.006330016600224403,
+          "image_residual_p95_px": 1.7150398813502292,
+          "optimizer_success": true,
+          "evaluations": 4,
+          "jacobian_condition": 25.315005394618737,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.046832676976919,
+          "offset_error_m": 0.02832345711020179,
+          "heading_error_deg": -0.22584241512810838,
+          "map_frame_heading_error_deg": -0.2831249754837698,
+          "map_vs_unity_tangent_deg": 0.05728256035566143,
+          "map_frame_offset_error_m": 0.027955859652977644,
+          "row": 1039
+        },
+        {
+          "frame_id": 1707,
+          "capture_time_s": 60.50243377685547,
+          "offset_right_m": 1.8282067063433864,
+          "cross_track_right_m": 0.0282067063433864,
+          "body_heading_right_rad": -0.007865703621634738,
+          "image_residual_p95_px": 1.5905440709108305,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.562047880679913,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 5.265624728053808,
+          "offset_error_m": 0.03145270377228049,
+          "heading_error_deg": -0.33949608331106207,
+          "map_frame_heading_error_deg": -0.2821506023199576,
+          "map_vs_unity_tangent_deg": -0.05734548099110448,
+          "map_frame_offset_error_m": 0.03106732307798654,
+          "row": 1262
+        },
+        {
+          "frame_id": 1441,
+          "capture_time_s": 51.136444091796875,
+          "offset_right_m": 1.8401551418156217,
+          "cross_track_right_m": 0.04015514181562163,
+          "body_heading_right_rad": -0.009064608613946444,
+          "image_residual_p95_px": 1.7186967655150625,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 26.014302719439264,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.400291945785284,
+          "offset_error_m": 0.027787344917733492,
+          "heading_error_deg": -0.2114414532358122,
+          "map_frame_heading_error_deg": -0.26811615009273837,
+          "map_vs_unity_tangent_deg": 0.056674696856926166,
+          "map_frame_offset_error_m": 0.02745410454287822,
+          "row": 1061
+        }
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_215812-geometry-full.json",
+      "full_result_sha256": "b3df5de6046a77b9dc4052288a43cc8b6b7a869e0bf9c49b95e20649467e697f"
+    },
+    {
+      "schema_version": "lane_geometry_feasibility_v1",
+      "settings": {
+        "row_band_fraction": [
+          0.6,
+          0.75
+        ],
+        "map_horizon_m": 40.0,
+        "map_sampling_m": 0.25,
+        "mount_height_m": 1.2,
+        "ride_height_m": 0.797,
+        "minimum_points_per_boundary": 6,
+        "minimum_row_span_px": 20,
+        "qualification": false
+      },
+      "evidence_source": "recorded_points",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_220040.h5",
+      "recording_sha256": "9a58299fc1b53d87c10d3f49fa54a5e7ec2b7ad4de8d53051ceb5b1b545c4b87",
+      "track": "/Users/philtullai/av/tracks/mixed_radius.yml",
+      "track_sha256": "eb1230d790df8697c39ad8539e918098ec34420a58daa92c53ecfca8aecc989e",
+      "recorded_model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+      "stride": 1,
+      "summary": {
+        "eligible_frames": 1252,
+        "attempted": 1252,
+        "estimates": 1252,
+        "failures": 0,
+        "at_bound": 0,
+        "optimizer_failures": 0,
+        "offset_error_m": {
+          "abs_p50": 0.007547252275909355,
+          "abs_p95": 0.02806168620739961,
+          "abs_max": 0.045288315152579584
+        },
+        "heading_error_deg": {
+          "abs_p50": 0.11545790088868473,
+          "abs_p95": 0.527938059419829,
+          "abs_max": 0.8853340460488659
+        },
+        "map_frame_heading_error_deg": {
+          "abs_p50": 0.09652605098813077,
+          "abs_p95": 0.304985867308304,
+          "abs_max": 0.5124753897122948
+        },
+        "map_vs_unity_tangent_deg": {
+          "abs_p50": 0.14224734713328974,
+          "abs_p95": 0.4737384811515386,
+          "abs_max": 0.47553175990712004
+        },
+        "map_frame_offset_error_m": {
+          "abs_p50": 0.007609337564069785,
+          "abs_p95": 0.028917288742001016,
+          "abs_max": 0.046288162107300135
+        },
+        "image_residual_p95_px": {
+          "abs_p50": 1.9392631712129305,
+          "abs_p95": 2.38456961028208,
+          "abs_max": 3.2048264588050728
+        },
+        "elapsed_ms": {
+          "abs_p50": 4.0233328472822905,
+          "abs_p95": 4.925226652994753,
+          "abs_max": 6.333209108561277
+        }
+      },
+      "failures": [],
+      "qualified_for_control": false,
+      "source_sha256": {
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f"
+      },
+      "source_case": {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_220040.h5",
+        "track": "mixed_radius",
+        "source_sha256": "9a58299fc1b53d87c10d3f49fa54a5e7ec2b7ad4de8d53051ceb5b1b545c4b87",
+        "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_220040.h5"
+      },
+      "worst_position_rows": [
+        {
+          "frame_id": 865,
+          "capture_time_s": 30.471525192260742,
+          "offset_right_m": 1.8525180724615395,
+          "cross_track_right_m": 0.0525180724615395,
+          "body_heading_right_rad": -0.0010007808041677076,
+          "image_residual_p95_px": 2.0118795170201196,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.462105555011107,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.065167158842087,
+          "offset_error_m": 0.045288315152579584,
+          "heading_error_deg": -0.32054318353284633,
+          "map_frame_heading_error_deg": -0.4634072087573078,
+          "map_vs_unity_tangent_deg": 0.14286402522446146,
+          "map_frame_offset_error_m": 0.046288162107300135,
+          "row": 642
+        },
+        {
+          "frame_id": 1138,
+          "capture_time_s": 40.043212890625,
+          "offset_right_m": 1.8482277474718098,
+          "cross_track_right_m": 0.0482277474718098,
+          "body_heading_right_rad": 0.0005530970119996592,
+          "image_residual_p95_px": 2.046499526499673,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 25.164310731928037,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.413125105202198,
+          "offset_error_m": 0.04314697602558182,
+          "heading_error_deg": -0.30154656988706036,
+          "map_frame_heading_error_deg": -0.4450194217623431,
+          "map_vs_unity_tangent_deg": 0.1434728518752827,
+          "map_frame_offset_error_m": 0.04371279512570947,
+          "row": 848
+        },
+        {
+          "frame_id": 1591,
+          "capture_time_s": 55.90470504760742,
+          "offset_right_m": 1.8238268132694495,
+          "cross_track_right_m": 0.023826813269449465,
+          "body_heading_right_rad": -0.015724651575021523,
+          "image_residual_p95_px": 1.9622222928956827,
+          "optimizer_success": true,
+          "evaluations": 7,
+          "jacobian_condition": 25.87678335850995,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.4997502118349075,
+          "offset_error_m": 0.042867803145242966,
+          "heading_error_deg": -0.7734842457343508,
+          "map_frame_heading_error_deg": -0.29883822532506316,
+          "map_vs_unity_tangent_deg": -0.4746460204092877,
+          "map_frame_offset_error_m": 0.0461249677198079,
+          "row": 1188
+        },
+        {
+          "frame_id": 771,
+          "capture_time_s": 27.16446876525879,
+          "offset_right_m": 1.844856279551571,
+          "cross_track_right_m": 0.04485627955157101,
+          "body_heading_right_rad": 0.00082833490004423,
+          "image_residual_p95_px": 2.056373239118355,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 25.579742612769966,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.38112486153841,
+          "offset_error_m": 0.04255725687701051,
+          "heading_error_deg": -0.29849289387497313,
+          "map_frame_heading_error_deg": -0.4411820027286111,
+          "map_vs_unity_tangent_deg": 0.1426891088536379,
+          "map_frame_offset_error_m": 0.04347877029290381,
+          "row": 575
+        },
+        {
+          "frame_id": 1317,
+          "capture_time_s": 46.3096809387207,
+          "offset_right_m": 1.8394549618235037,
+          "cross_track_right_m": 0.03945496182350361,
+          "body_heading_right_rad": 0.0011906842624973986,
+          "image_residual_p95_px": 2.066729598428884,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 25.845913037170213,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.326208028942347,
+          "offset_error_m": 0.04023130040077416,
+          "heading_error_deg": -0.2490853355809395,
+          "map_frame_heading_error_deg": -0.39225886789658976,
+          "map_vs_unity_tangent_deg": 0.14317353231565028,
+          "map_frame_offset_error_m": 0.040821594190469934,
+          "row": 983
+        }
+      ],
+      "worst_heading_rows": [
+        {
+          "frame_id": 1508,
+          "capture_time_s": 53.00709533691406,
+          "offset_right_m": 1.764004754289713,
+          "cross_track_right_m": -0.035995245710287005,
+          "body_heading_right_rad": 0.007970537548679412,
+          "image_residual_p95_px": 2.075031730903106,
+          "optimizer_success": true,
+          "evaluations": 4,
+          "jacobian_condition": 23.744240483959622,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.678500186651945,
+          "offset_error_m": -0.03323645664778696,
+          "heading_error_deg": 0.5124642948023792,
+          "map_frame_heading_error_deg": 0.5124753897122948,
+          "map_vs_unity_tangent_deg": -1.1094909915555784e-05,
+          "map_frame_offset_error_m": -0.03323645664778696,
+          "row": 1126
+        },
+        {
+          "frame_id": 1512,
+          "capture_time_s": 53.14873123168945,
+          "offset_right_m": 1.774334664272894,
+          "cross_track_right_m": -0.025665335727105942,
+          "body_heading_right_rad": 0.008013558036896077,
+          "image_residual_p95_px": 1.9951363418198977,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 23.71356953279123,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 3.9966246113181114,
+          "offset_error_m": -0.022113089633355898,
+          "heading_error_deg": 0.4837402223660364,
+          "map_frame_heading_error_deg": 0.4837454118159886,
+          "map_vs_unity_tangent_deg": -5.1894499521892845e-06,
+          "map_frame_offset_error_m": -0.022113089633355898,
+          "row": 1129
+        },
+        {
+          "frame_id": 1513,
+          "capture_time_s": 53.18593978881836,
+          "offset_right_m": 1.779498707878266,
+          "cross_track_right_m": -0.020501292121734016,
+          "body_heading_right_rad": 0.008491706992272781,
+          "image_residual_p95_px": 2.077481469645332,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 22.734211371102287,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.005082882940769,
+          "offset_error_m": -0.01716266907485897,
+          "heading_error_deg": 0.48127468929239825,
+          "map_frame_heading_error_deg": 0.48127945892328194,
+          "map_vs_unity_tangent_deg": -4.769630883708076e-06,
+          "map_frame_offset_error_m": -0.01716266907485897,
+          "row": 1130
+        },
+        {
+          "frame_id": 865,
+          "capture_time_s": 30.471525192260742,
+          "offset_right_m": 1.8525180724615395,
+          "cross_track_right_m": 0.0525180724615395,
+          "body_heading_right_rad": -0.0010007808041677076,
+          "image_residual_p95_px": 2.0118795170201196,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.462105555011107,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.065167158842087,
+          "offset_error_m": 0.045288315152579584,
+          "heading_error_deg": -0.32054318353284633,
+          "map_frame_heading_error_deg": -0.4634072087573078,
+          "map_vs_unity_tangent_deg": 0.14286402522446146,
+          "map_frame_offset_error_m": 0.046288162107300135,
+          "row": 642
+        },
+        {
+          "frame_id": 1138,
+          "capture_time_s": 40.043212890625,
+          "offset_right_m": 1.8482277474718098,
+          "cross_track_right_m": 0.0482277474718098,
+          "body_heading_right_rad": 0.0005530970119996592,
+          "image_residual_p95_px": 2.046499526499673,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 25.164310731928037,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.413125105202198,
+          "offset_error_m": 0.04314697602558182,
+          "heading_error_deg": -0.30154656988706036,
+          "map_frame_heading_error_deg": -0.4450194217623431,
+          "map_vs_unity_tangent_deg": 0.1434728518752827,
+          "map_frame_offset_error_m": 0.04371279512570947,
+          "row": 848
+        }
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_220040-geometry-full.json",
+      "full_result_sha256": "c30a7163175bdaef69123800b28cd4d20d6c49be63b73b96e0683b1195f47267"
+    },
+    {
+      "schema_version": "lane_geometry_feasibility_v1",
+      "settings": {
+        "row_band_fraction": [
+          0.6,
+          0.75
+        ],
+        "map_horizon_m": 40.0,
+        "map_sampling_m": 0.25,
+        "mount_height_m": 1.2,
+        "ride_height_m": 0.797,
+        "minimum_points_per_boundary": 6,
+        "minimum_row_span_px": 20,
+        "qualification": false
+      },
+      "evidence_source": "recorded_points",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_175607.h5",
+      "recording_sha256": "2b048b9c9ee6af87d8aa0caf327ad74908d665d2fe4caa8ae71e0f1d74b147fd",
+      "track": "/Users/philtullai/av/tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml",
+      "track_sha256": "8d15125d1b499f1513b497c56e3c8ec32fb63b28de66a73ea614b99b49639ebe",
+      "recorded_model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+      "stride": 1,
+      "summary": {
+        "eligible_frames": 1387,
+        "attempted": 1387,
+        "estimates": 1387,
+        "failures": 0,
+        "at_bound": 0,
+        "optimizer_failures": 0,
+        "offset_error_m": {
+          "abs_p50": 0.007448203056863445,
+          "abs_p95": 0.023021035538155488,
+          "abs_max": 0.044908622927291884
+        },
+        "heading_error_deg": {
+          "abs_p50": 0.05818794679536296,
+          "abs_p95": 0.2132051972684342,
+          "abs_max": 0.4314448651075884
+        },
+        "map_frame_heading_error_deg": {
+          "abs_p50": 0.04862397552137525,
+          "abs_p95": 0.18904531067790878,
+          "abs_max": 0.37421321699301524
+        },
+        "map_vs_unity_tangent_deg": {
+          "abs_p50": 0.05363566724920232,
+          "abs_p95": 0.059030660044359196,
+          "abs_max": 0.06307914029002348
+        },
+        "map_frame_offset_error_m": {
+          "abs_p50": 0.007499526372519938,
+          "abs_p95": 0.023100802311510373,
+          "abs_max": 0.04505156282628822
+        },
+        "image_residual_p95_px": {
+          "abs_p50": 1.8923341559157905,
+          "abs_p95": 2.2443406959810126,
+          "abs_max": 2.8818391822299008
+        },
+        "elapsed_ms": {
+          "abs_p50": 4.405499901622534,
+          "abs_p95": 4.93840011768043,
+          "abs_max": 7.244082633405924
+        }
+      },
+      "failures": [],
+      "qualified_for_control": false,
+      "source_sha256": {
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f"
+      },
+      "source_case": {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_175607.h5",
+        "track": "highway_3lane_l2_pass_slow_lead",
+        "source": "awake"
+      },
+      "worst_position_rows": [
+        {
+          "frame_id": 1219,
+          "capture_time_s": 48.0040283203125,
+          "offset_right_m": -0.041442211666403904,
+          "cross_track_right_m": -0.041442211666403904,
+          "body_heading_right_rad": -0.0033429396731043657,
+          "image_residual_p95_px": 2.1664002466620023,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 25.885135261015837,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.917124751955271,
+          "offset_error_m": -0.044908622927291884,
+          "heading_error_deg": 0.17839774759552676,
+          "map_frame_heading_error_deg": 0.23620358670941433,
+          "map_vs_unity_tangent_deg": -0.057805839113887536,
+          "map_frame_offset_error_m": -0.04505156282628822,
+          "row": 1037
+        },
+        {
+          "frame_id": 1226,
+          "capture_time_s": 48.27088928222656,
+          "offset_right_m": -0.03318487497323562,
+          "cross_track_right_m": -0.03318487497323562,
+          "body_heading_right_rad": -0.003814928231814114,
+          "image_residual_p95_px": 2.085115407881445,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 25.61169320672675,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.905125126242638,
+          "offset_error_m": -0.03537744230867733,
+          "heading_error_deg": 0.13643169949987052,
+          "map_frame_heading_error_deg": 0.19373060204005987,
+          "map_vs_unity_tangent_deg": -0.05729890254018932,
+          "map_frame_offset_error_m": -0.0356076145572337,
+          "row": 1043
+        },
+        {
+          "frame_id": 1191,
+          "capture_time_s": 46.70393371582031,
+          "offset_right_m": 0.03158524042611309,
+          "cross_track_right_m": 0.03158524042611309,
+          "body_heading_right_rad": -0.010926688435402522,
+          "image_residual_p95_px": 2.5408234169428283,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 31.366929086131783,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.9319579266011715,
+          "offset_error_m": 0.03339119003304579,
+          "heading_error_deg": -0.25773648101234437,
+          "map_frame_heading_error_deg": -0.31482314165292047,
+          "map_vs_unity_tangent_deg": 0.05708666064057616,
+          "map_frame_offset_error_m": 0.03302960971249569,
+          "row": 1009
+        },
+        {
+          "frame_id": 2006,
+          "capture_time_s": 79.25386047363281,
+          "offset_right_m": 3.6317783720651375,
+          "cross_track_right_m": 0.03177837206513745,
+          "body_heading_right_rad": -0.011125924021888993,
+          "image_residual_p95_px": 1.9568969299717642,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 25.312221654386775,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.3984996154904366,
+          "offset_error_m": 0.033047092691968594,
+          "heading_error_deg": -0.33259788416870784,
+          "map_frame_heading_error_deg": -0.2764934200632152,
+          "map_vs_unity_tangent_deg": -0.056104464105492635,
+          "map_frame_offset_error_m": 0.03262453167848989,
+          "row": 1717
+        },
+        {
+          "frame_id": 1343,
+          "capture_time_s": 52.59125518798828,
+          "offset_right_m": 0.02601427926863576,
+          "cross_track_right_m": 0.02601427926863576,
+          "body_heading_right_rad": -0.012814910304103456,
+          "image_residual_p95_px": 2.0944740324317586,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 24.91629149455115,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.947207868099213,
+          "offset_error_m": 0.032589720256580364,
+          "heading_error_deg": -0.4314448651075884,
+          "map_frame_heading_error_deg": -0.37421321699301524,
+          "map_vs_unity_tangent_deg": -0.05723164811457315,
+          "map_frame_offset_error_m": 0.032167009778085516,
+          "row": 1137
+        }
+      ],
+      "worst_heading_rows": [
+        {
+          "frame_id": 1343,
+          "capture_time_s": 52.59125518798828,
+          "offset_right_m": 0.02601427926863576,
+          "cross_track_right_m": 0.02601427926863576,
+          "body_heading_right_rad": -0.012814910304103456,
+          "image_residual_p95_px": 2.0944740324317586,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 24.91629149455115,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.947207868099213,
+          "offset_error_m": 0.032589720256580364,
+          "heading_error_deg": -0.4314448651075884,
+          "map_frame_heading_error_deg": -0.37421321699301524,
+          "map_vs_unity_tangent_deg": -0.05723164811457315,
+          "map_frame_offset_error_m": 0.032167009778085516,
+          "row": 1137
+        },
+        {
+          "frame_id": 1167,
+          "capture_time_s": 45.63719177246094,
+          "offset_right_m": 0.013408882161036825,
+          "cross_track_right_m": 0.013408882161036825,
+          "body_heading_right_rad": -0.010791554006370236,
+          "image_residual_p95_px": 2.23202563984188,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 24.314997819690348,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.655375145375729,
+          "offset_error_m": 0.027963667725578643,
+          "heading_error_deg": -0.2829223153587592,
+          "map_frame_heading_error_deg": -0.3402010669081124,
+          "map_vs_unity_tangent_deg": 0.05727875154935319,
+          "map_frame_offset_error_m": 0.02780647789820776,
+          "row": 986
+        },
+        {
+          "frame_id": 1191,
+          "capture_time_s": 46.70393371582031,
+          "offset_right_m": 0.03158524042611309,
+          "cross_track_right_m": 0.03158524042611309,
+          "body_heading_right_rad": -0.010926688435402522,
+          "image_residual_p95_px": 2.5408234169428283,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 31.366929086131783,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.9319579266011715,
+          "offset_error_m": 0.03339119003304579,
+          "heading_error_deg": -0.25773648101234437,
+          "map_frame_heading_error_deg": -0.31482314165292047,
+          "map_vs_unity_tangent_deg": 0.05708666064057616,
+          "map_frame_offset_error_m": 0.03302960971249569,
+          "row": 1009
+        },
+        {
+          "frame_id": 1305,
+          "capture_time_s": 51.25672912597656,
+          "offset_right_m": 0.023122504316484608,
+          "cross_track_right_m": 0.023122504316484608,
+          "body_heading_right_rad": -0.011765974973210558,
+          "image_residual_p95_px": 1.9368296832548708,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 28.994568771699818,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.963291808962822,
+          "offset_error_m": 0.02964969581014482,
+          "heading_error_deg": -0.2504346531340168,
+          "map_frame_heading_error_deg": -0.30676931553359305,
+          "map_vs_unity_tangent_deg": 0.05633466239957624,
+          "map_frame_offset_error_m": 0.029196127152371822,
+          "row": 1108
+        },
+        {
+          "frame_id": 1102,
+          "capture_time_s": 43.24173355102539,
+          "offset_right_m": 0.026159229916164112,
+          "cross_track_right_m": 0.026159229916164112,
+          "body_heading_right_rad": -0.004192807763850022,
+          "image_residual_p95_px": 2.472976126150237,
+          "optimizer_success": true,
+          "evaluations": 4,
+          "jacobian_condition": 30.352775516094603,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.201707895845175,
+          "offset_error_m": 0.02821277873089297,
+          "heading_error_deg": -0.3054331257084038,
+          "map_frame_heading_error_deg": -0.30543311828142117,
+          "map_vs_unity_tangent_deg": -7.426982667757542e-09,
+          "map_frame_offset_error_m": 0.02821277873089297,
+          "row": 934
+        }
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_175607-geometry-full.json",
+      "full_result_sha256": "5df4bbc50a71219abbeac026a54b5fca01ae0703787e644e9a2b44a94d265632"
+    },
+    {
+      "schema_version": "lane_geometry_feasibility_v1",
+      "settings": {
+        "row_band_fraction": [
+          0.6,
+          0.75
+        ],
+        "map_horizon_m": 40.0,
+        "map_sampling_m": 0.25,
+        "mount_height_m": 1.2,
+        "ride_height_m": 0.797,
+        "minimum_points_per_boundary": 6,
+        "minimum_row_span_px": 20,
+        "qualification": false
+      },
+      "evidence_source": "recorded_points",
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_191119.h5",
+      "recording_sha256": "a89146f4b1a591423df05d250e4398b92dbe1c2e1703bb3018419e831effc28d",
+      "track": "/Users/philtullai/av/tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml",
+      "track_sha256": "8d15125d1b499f1513b497c56e3c8ec32fb63b28de66a73ea614b99b49639ebe",
+      "recorded_model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+      "stride": 1,
+      "summary": {
+        "eligible_frames": 1366,
+        "attempted": 1366,
+        "estimates": 1366,
+        "failures": 0,
+        "at_bound": 0,
+        "optimizer_failures": 0,
+        "offset_error_m": {
+          "abs_p50": 0.0077642626068201714,
+          "abs_p95": 0.02220691186989868,
+          "abs_max": 0.052903189060954675
+        },
+        "heading_error_deg": {
+          "abs_p50": 0.06243846890039004,
+          "abs_p95": 0.21268331788462175,
+          "abs_max": 0.43888334939637486
+        },
+        "map_frame_heading_error_deg": {
+          "abs_p50": 0.053024592506345516,
+          "abs_p95": 0.19221361691028585,
+          "abs_max": 0.43909826699266713
+        },
+        "map_vs_unity_tangent_deg": {
+          "abs_p50": 0.05376872661163784,
+          "abs_p95": 0.05897246011218571,
+          "abs_max": 0.06310089082266451
+        },
+        "map_frame_offset_error_m": {
+          "abs_p50": 0.007796321152288899,
+          "abs_p95": 0.022288680577155977,
+          "abs_max": 0.052865003568473484
+        },
+        "image_residual_p95_px": {
+          "abs_p50": 1.8886820419326056,
+          "abs_p95": 2.2090642914402427,
+          "abs_max": 3.4431398125741484
+        },
+        "elapsed_ms": {
+          "abs_p50": 4.473104141652584,
+          "abs_p95": 4.918864695355296,
+          "abs_max": 6.782374810427427
+        }
+      },
+      "failures": [],
+      "qualified_for_control": false,
+      "source_sha256": {
+        "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+        "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+        "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+        "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f"
+      },
+      "source_case": {
+        "path": "/Users/philtullai/av/data/recordings/recording_20261205_191119.h5",
+        "track": "highway_3lane_l2_pass_slow_lead",
+        "source": "asleep"
+      },
+      "worst_position_rows": [
+        {
+          "frame_id": 1326,
+          "capture_time_s": 46.886756896972656,
+          "offset_right_m": 0.05755728130948387,
+          "cross_track_right_m": 0.05755728130948387,
+          "body_heading_right_rad": -0.01281849155059099,
+          "image_residual_p95_px": 2.1477723766386703,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 30.124124705619664,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.523999989032745,
+          "offset_error_m": 0.052903189060954675,
+          "heading_error_deg": -0.3819979558073452,
+          "map_frame_heading_error_deg": -0.43909826699266713,
+          "map_vs_unity_tangent_deg": 0.057100311185321995,
+          "map_frame_offset_error_m": 0.052865003568473484,
+          "row": 992
+        },
+        {
+          "frame_id": 1265,
+          "capture_time_s": 44.745445251464844,
+          "offset_right_m": 0.0563060138902329,
+          "cross_track_right_m": 0.0563060138902329,
+          "body_heading_right_rad": -0.007125339265209181,
+          "image_residual_p95_px": 2.2791840883937473,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 29.50411488697389,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.56216698512435,
+          "offset_error_m": 0.04567250987204538,
+          "heading_error_deg": -0.41194529724851753,
+          "map_frame_heading_error_deg": -0.41194529716979505,
+          "map_vs_unity_tangent_deg": -7.872248686258132e-11,
+          "map_frame_offset_error_m": 0.04567250987204538,
+          "row": 948
+        },
+        {
+          "frame_id": 1541,
+          "capture_time_s": 54.5363883972168,
+          "offset_right_m": -0.047090752607276215,
+          "cross_track_right_m": -0.047090752607276215,
+          "body_heading_right_rad": -0.0008608076594150151,
+          "image_residual_p95_px": 1.8401027022999301,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 23.553372154137865,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.897625185549259,
+          "offset_error_m": -0.041816087530990614,
+          "heading_error_deg": 0.2623858971117348,
+          "map_frame_heading_error_deg": 0.3195708970423913,
+          "map_vs_unity_tangent_deg": -0.057184999930656455,
+          "map_frame_offset_error_m": -0.04214820624478113,
+          "row": 1157
+        },
+        {
+          "frame_id": 1311,
+          "capture_time_s": 46.38908386230469,
+          "offset_right_m": 0.03630762033587618,
+          "cross_track_right_m": 0.03630762033587618,
+          "body_heading_right_rad": -0.011504498828785797,
+          "image_residual_p95_px": 1.7301680197602158,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 31.510421431569426,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.597832914441824,
+          "offset_error_m": 0.0386062045437686,
+          "heading_error_deg": -0.43888334939637486,
+          "map_frame_heading_error_deg": -0.3813236848613506,
+          "map_vs_unity_tangent_deg": -0.05755966453502426,
+          "map_frame_offset_error_m": 0.03814838275233557,
+          "row": 983
+        },
+        {
+          "frame_id": 1303,
+          "capture_time_s": 46.119651794433594,
+          "offset_right_m": 0.02527040450386112,
+          "cross_track_right_m": 0.02527040450386112,
+          "body_heading_right_rad": -0.010140613758425765,
+          "image_residual_p95_px": 2.4187790273555265,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 31.28902638993394,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.936291836202145,
+          "offset_error_m": 0.03200808840356176,
+          "heading_error_deg": -0.2520959129988417,
+          "map_frame_heading_error_deg": -0.3092282558379784,
+          "map_vs_unity_tangent_deg": 0.05713234283913676,
+          "map_frame_offset_error_m": 0.03167913086133709,
+          "row": 977
+        }
+      ],
+      "worst_heading_rows": [
+        {
+          "frame_id": 1326,
+          "capture_time_s": 46.886756896972656,
+          "offset_right_m": 0.05755728130948387,
+          "cross_track_right_m": 0.05755728130948387,
+          "body_heading_right_rad": -0.01281849155059099,
+          "image_residual_p95_px": 2.1477723766386703,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 30.124124705619664,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.523999989032745,
+          "offset_error_m": 0.052903189060954675,
+          "heading_error_deg": -0.3819979558073452,
+          "map_frame_heading_error_deg": -0.43909826699266713,
+          "map_vs_unity_tangent_deg": 0.057100311185321995,
+          "map_frame_offset_error_m": 0.052865003568473484,
+          "row": 992
+        },
+        {
+          "frame_id": 1265,
+          "capture_time_s": 44.745445251464844,
+          "offset_right_m": 0.0563060138902329,
+          "cross_track_right_m": 0.0563060138902329,
+          "body_heading_right_rad": -0.007125339265209181,
+          "image_residual_p95_px": 2.2791840883937473,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 29.50411488697389,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.56216698512435,
+          "offset_error_m": 0.04567250987204538,
+          "heading_error_deg": -0.41194529724851753,
+          "map_frame_heading_error_deg": -0.41194529716979505,
+          "map_vs_unity_tangent_deg": -7.872248686258132e-11,
+          "map_frame_offset_error_m": 0.04567250987204538,
+          "row": 948
+        },
+        {
+          "frame_id": 1311,
+          "capture_time_s": 46.38908386230469,
+          "offset_right_m": 0.03630762033587618,
+          "cross_track_right_m": 0.03630762033587618,
+          "body_heading_right_rad": -0.011504498828785797,
+          "image_residual_p95_px": 1.7301680197602158,
+          "optimizer_success": true,
+          "evaluations": 5,
+          "jacobian_condition": 31.510421431569426,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.597832914441824,
+          "offset_error_m": 0.0386062045437686,
+          "heading_error_deg": -0.43888334939637486,
+          "map_frame_heading_error_deg": -0.3813236848613506,
+          "map_vs_unity_tangent_deg": -0.05755966453502426,
+          "map_frame_offset_error_m": 0.03814838275233557,
+          "row": 983
+        },
+        {
+          "frame_id": 1541,
+          "capture_time_s": 54.5363883972168,
+          "offset_right_m": -0.047090752607276215,
+          "cross_track_right_m": -0.047090752607276215,
+          "body_heading_right_rad": -0.0008608076594150151,
+          "image_residual_p95_px": 1.8401027022999301,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 23.553372154137865,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.897625185549259,
+          "offset_error_m": -0.041816087530990614,
+          "heading_error_deg": 0.2623858971117348,
+          "map_frame_heading_error_deg": 0.3195708970423913,
+          "map_vs_unity_tangent_deg": -0.057184999930656455,
+          "map_frame_offset_error_m": -0.04214820624478113,
+          "row": 1157
+        },
+        {
+          "frame_id": 1303,
+          "capture_time_s": 46.119651794433594,
+          "offset_right_m": 0.02527040450386112,
+          "cross_track_right_m": 0.02527040450386112,
+          "body_heading_right_rad": -0.010140613758425765,
+          "image_residual_p95_px": 2.4187790273555265,
+          "optimizer_success": true,
+          "evaluations": 6,
+          "jacobian_condition": 31.28902638993394,
+          "at_bound": false,
+          "assistance": [
+            "GT-assisted map station from recorded planner",
+            "recorded baseline planned target lane",
+            "simulator gravity direction only",
+            "fixed ride height; no suspension estimate"
+          ],
+          "observed_boundaries": 2,
+          "source": "offline_camera_fit_with_map_localization_and_simulated_gravity",
+          "qualified_for_control": false,
+          "elapsed_ms": 4.936291836202145,
+          "offset_error_m": 0.03200808840356176,
+          "heading_error_deg": -0.2520959129988417,
+          "map_frame_heading_error_deg": -0.3092282558379784,
+          "map_vs_unity_tangent_deg": 0.05713234283913676,
+          "map_frame_offset_error_m": 0.03167913086133709,
+          "row": 977
+        }
+      ],
+      "full_result": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/recording_20261205_191119-geometry-full.json",
+      "full_result_sha256": "624b711f193193b460bd086dc30b0136f9dcc67b9823f80aa2aae4c380993eab"
+    }
+  ],
+  "qualified_for_control": false,
+  "protected_baseline_sha256": {
+    "av_stack/orchestrator.py": "153daf3ecb0f6ad1de8dd6dc7d5b53a34e7b108aba509c79196865d6a7b93c04",
+    "control/pid_controller.py": "4a3cc01300a7776b96c7c7ad01150723fd54085aab9b720d42343d382f8bbabb",
+    "perception/inference.py": "12f89e1fbb0ab15359523c0f502e597dafada40c717632f501b76224063dd10d",
+    "config/av_stack_config.yaml": "ef016cefadbaf1b0d952380b7d7eb6a5761c01cb92d45c3c7da4932c81c56ba2",
+    "data/segmentation_dataset/checkpoints/segnet_best.pt": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "tools/pose_clock.py": "6b24d7609fcaa9fe5320a00dbb93ebd70b1bcce1e285a238166369881d8925ad",
+    "tools/drive_summary_core.py": "76e94279da19e8b19e840da9b7fda0bb36d8ca622d70f0adc482ea4f5741aae4"
+  },
+  "protected_baseline_unchanged": {
+    "av_stack/orchestrator.py": true,
+    "control/pid_controller.py": true,
+    "perception/inference.py": true,
+    "config/av_stack_config.yaml": true,
+    "data/segmentation_dataset/checkpoints/segnet_best.pt": true,
+    "tools/pose_clock.py": true,
+    "tools/drive_summary_core.py": true
+  },
+  "validation_receipt": "data/reports/perception_lane_feedback_phase0_checks_2026-12-06.json",
+  "recorded_observation_source_checks": [
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_180700.h5",
+      "perception/detection_method": {
+        "segmentation": 1314
+      },
+      "camera/image_is_placeholder": {
+        "0": 1314
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_180950.h5",
+      "perception/detection_method": {
+        "segmentation": 1948
+      },
+      "camera/image_is_placeholder": {
+        "0": 1948
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_192223.h5",
+      "perception/detection_method": {
+        "segmentation": 1272
+      },
+      "camera/image_is_placeholder": {
+        "0": 1272
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_192517.h5",
+      "perception/detection_method": {
+        "segmentation": 1907
+      },
+      "camera/image_is_placeholder": {
+        "0": 1907
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_204629.h5",
+      "perception/detection_method": {
+        "segmentation": 1308
+      },
+      "camera/image_is_placeholder": {
+        "0": 1308
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_204850.h5",
+      "perception/detection_method": {
+        "segmentation": 1302
+      },
+      "camera/image_is_placeholder": {
+        "0": 1302
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_215812.h5",
+      "perception/detection_method": {
+        "segmentation": 1263
+      },
+      "camera/image_is_placeholder": {
+        "0": 1263
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_220040.h5",
+      "perception/detection_method": {
+        "segmentation": 1281
+      },
+      "camera/image_is_placeholder": {
+        "0": 1281
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_175607.h5",
+      "perception/detection_method": {
+        "segmentation": 1953
+      },
+      "camera/image_is_placeholder": {
+        "0": 1953
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_191119.h5",
+      "perception/detection_method": {
+        "segmentation": 1926
+      },
+      "camera/image_is_placeholder": {
+        "0": 1926
+      }
+    }
+  ],
+  "capture_alignment_verified": false,
+  "observation_timestamp_semantics": "Offline capture_time_s carries vehicle/unity_time; camera/state capture alignment is unverified and is not qualified command-time age."
+}

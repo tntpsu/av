@@ -1,0 +1,71 @@
+{
+  "schema_version": "perception_lane_feedback_phase0_checks_v1",
+  "completed_at": "2026-12-06T00:45:41.079065-05:00",
+  "baseline_commit": "f1920526392e6f3cd6a87aba3eafb3b18f624f3a",
+  "working_tree_changes_committed": false,
+  "runtime_activation": false,
+  "new_live_drives": 0,
+  "functional": {
+    "passed": 6525,
+    "skipped": 17,
+    "xfailed": 8,
+    "duration_s": 162.6,
+    "command": "PYTHONDONTWRITEBYTECODE=1 venv/bin/python -m pytest tests/ -m 'not solve_timing' -n auto --dist loadfile --tb=short --color=no -p no:cacheprovider"
+  },
+  "timing": {
+    "passed": 4,
+    "xpassed": 1,
+    "duration_s": 4.16,
+    "command": "PYTHONDONTWRITEBYTECODE=1 venv/bin/python -m pytest tests/ -m solve_timing -p no:xdist --tb=short --color=no -p no:cacheprovider"
+  },
+  "focused": {
+    "passed": 87,
+    "duration_s": 6.94
+  },
+  "cli_smoke": {
+    "exit_code": 0,
+    "source": "recorded_points",
+    "attempted": 2,
+    "estimates": 2
+  },
+  "preserved_incomplete_run": {
+    "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/full-suite-nontiming.txt",
+    "exit_code": 143,
+    "reason": "Serial broad run interrupted for excessive duration; replaced by normal parallel workflow; no verdict credited"
+  },
+  "logs": {
+    "full-suite-parallel.txt": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/full-suite-parallel.txt",
+      "sha256": "6c0af664abade94fdd5ffdfbf3b997219383c8f32a6ade7f065e341c3be5cf68"
+    },
+    "isolated-timing.txt": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/isolated-timing.txt",
+      "sha256": "66f20d9c880c4479281081acf3320740bb1b705aab08aa456a30c69bba3e5b41"
+    },
+    "full-suite-nontiming.txt": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/full-suite-nontiming.txt",
+      "sha256": "45aec9d3a67e3cbd804d456f26e4e46b3e936378e74db162b62d033f9eef2e00"
+    },
+    "geometry-cli-smoke.json": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-primary-phase0-20261205/geometry-cli-smoke.json",
+      "sha256": "9babce2b11535a306a691c3fc270952170969a82617a29dd145a3f23e319df9f"
+    }
+  },
+  "protected_baseline_unchanged": {
+    "av_stack/orchestrator.py": true,
+    "control/pid_controller.py": true,
+    "perception/inference.py": true,
+    "config/av_stack_config.yaml": true,
+    "data/segmentation_dataset/checkpoints/segnet_best.pt": true,
+    "tools/pose_clock.py": true,
+    "tools/drive_summary_core.py": true
+  },
+  "source_sha256": {
+    "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+    "tools/analyze/analyze_lane_geometry.py": "a6768096490ff989b17465977446b90fb45982ac2de6f22a9586238f58a03733",
+    "tools/analyze/analyze_mpc_term_roles.py": "2c21adff1a4317766218ea92d7726caac953139e70a7cd30a8bafb4a5fd39436",
+    "tests/test_lane_geometry.py": "9a78a83c1f52bb9079390b29210e5bbc48c83e5f365475e568b9cca69623dce5",
+    "tests/test_lane_geometry_analysis.py": "abced3cb0e6f3c62f3b373ec60b8f95385ea31b6b299655890e5f6097c584da6",
+    "tests/test_mpc_term_roles.py": "02e54ad9032965ceb3a638991d52306dde85070ac89cfeb1019765136265139f"
+  }
+}

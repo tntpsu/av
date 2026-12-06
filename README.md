@@ -4,7 +4,7 @@ A complete autonomous vehicle stack implementing perception, trajectory planning
 
 **Status — 2026-12-05:** O5 lane-detector checks met on 39 registered cases in each display state. The refined camera model is active; steering and rear traffic retain map/Unity-ground-truth assistance. See [current state](docs/agent/current_state.md), [outcome roadmap](docs/agent/roadmap.md), and the [model validation report](data/reports/o5_perception_model_promotion_2026-12-05.json).
 
-Proposed next integration: [perception-led lane feedback master plan](docs/plans/perception-led-lane-feedback-master-plan-2026-12-05.md). Production steering remains unchanged while the coordinate/source audit and shadow design are prepared.
+Active integration: [perception-led lane feedback](docs/plans/perception-led-lane-feedback-master-plan-2026-12-05.md). The [offline source/geometry audit](docs/plans/perception-lane-feedback-phase0-audit-2026-12-06.md) now fits lane position/body heading from observed paint points with declared map/gravity assistance. Production steering remains on the validated baseline while timing, course estimation and uncertainty are qualified.
 
 ## Current System State
 

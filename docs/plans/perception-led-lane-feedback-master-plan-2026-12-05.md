@@ -1,6 +1,6 @@
 # Perception-led lane feedback — implementation master plan
 
-**Prepared:** 2026-12-05. **Status:** proposed, implementation not started. **Baseline:** `c7f5164` (validated runtime/model/evidence), `9519287` (required fix log); both pushed to `origin/main`. The current default remains map/Unity-assisted. This plan does not change any runtime setting.
+**Prepared:** 2026-12-05. **Status:** user-authorized, Phase0 audit/offline geometry prototype advanced on 2026-12-06; runtime integration not activated. **Baseline:** `c7f5164` (validated runtime/model/evidence), `9519287` (required fix log); both pushed to `origin/main`. The current default remains map/Unity-assisted. This plan does not change any runtime setting.
 
 **Change level:** architecture — changes estimator/reference/controller input contracts. Detector weights, speeds and scoring remain frozen through this integration experiment.
 
@@ -8,7 +8,7 @@
 
 Make the observed lane's position and heading the primary lateral-feedback inputs on the existing simulated roads. Keep stored maps for route intent, lane topology/width priors, road geometry, curvature feedforward and speed preview. The planner continues to produce a trajectory; controllers follow that trajectory using the estimated lane state. Raw image coordinates never become steering commands directly.
 
-This is the proposed integration step between completed O5 **detector** validation and O4 exits/merges. O5's registered detector criteria stay recorded as met. The user owns outcome order and done-criteria; this proposed insertion does not silently redefine either.
+This is the user-authorized integration step between completed O5 **detector** validation and O4 exits/merges. O5's registered detector criteria stay recorded as met. The user owns outcome order and done-criteria; this proposed insertion does not silently redefine either.
 
 Two assistance boundaries must remain separate:
 
@@ -157,10 +157,10 @@ All registered scenario/corridor YAMLs are covered by the 39-case matrix. Other 
 
 ## Readiness, risks and next action
 
-**Ready now:** the validated baseline is committed/pushed; the detector is frozen; raw source recordings and the baseline numerical frame check exist; this implementation/validation sequence is documented.
+**Ready now:** the validated baseline is committed/pushed; the detector is frozen. The source/consumer audit and first independent offline image/map geometry proof are in [the Phase0 packet](perception-lane-feedback-phase0-audit-2026-12-06.md). Ten drives supplied 14,124 moving/keep attempts with one explicit unavailable frame. This is development evidence with declared assistance, not control qualification.
 
-**Still required before core implementation/activation:** the complete Phase 0 consumer/input audit, current dynamic-role evidence, independent at-car conversion proof, prospective uncertainty/age tolerances, and the exact source/fallback acceptance packet. Preserve known H2 corrected findings, recent single-line-width recovery and source-aware speed/stale behavior.
+**Still required before core control integration/activation:** timestamped body/course estimation with the identified lead preserved, a continuous shared path frame, calibrated uncertainty/age bounds and the exact source/fallback acceptance packet; maneuver boundary association then needs its own proof. The source audit, corrected dynamic-role measurement and initial at-car geometry proof now exist. Preserve known H2 corrected findings, recent single-line-width recovery and source-aware speed/stale behavior.
 
 The main risks are coordinate/heading confusion, hidden GT paths through helpers, camera/inter-frame disagreement, state delay, lane identity during a maneuver, and treating pixel coverage as state confidence. Each has an explicit audit/test/diagnostic phase above. Rear/side sensing and full sensor-derived localization remain separate capability gaps.
 
-**Next task:** Phase 0 audit and shadow measurement design. Do not switch production steering or start exits/merges as part of preparing this plan. Review the measured Phase 0 packet before accepting a detailed reference estimator/control design; architecture approval is not inferred from the detector's O5 pass.
+**Next task:** timestamped shadow body/course state, command-time prediction and uncertainty/source policy using the Phase0 packet. Complete and review those gates before the shared controller adapter or live candidate qualification. Production steering remains unchanged; exits/merges are outside this integration slice.
