@@ -1,0 +1,44 @@
+{
+  "updated_at": "2026-12-05T17:26:16.963507-05:00",
+  "phase": "Round8 OFFLINE_READY; first4 awake pairs PASS; hill pair running",
+  "collection_session_id": null,
+  "plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-perception-round2/diversity-plan.md",
+  "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-perception-round2/diverse-collection.log",
+  "active_checkpoint_unchanged": true,
+  "config_unchanged": true,
+  "last_selected": {
+    "round": 7,
+    "checkpoint": "/Users/philtullai/av/data/segmentation_geometry_candidate_20261205_round7/candidate_1/candidate.pt",
+    "sha256": "af72ef077182f5416000348334c147e1dd2ee8d1eea8c27533bae3bb59a67be3",
+    "status": "NOT_READY",
+    "test_consumed": true,
+    "test_worst_left_recall": 0.579522922550021
+  },
+  "implementation_full_checks": "6490 passed; isolated timing4 passed/1XPASS",
+  "source_changes_after_full_check": false,
+  "next": [
+    "Complete11 scratch collections; stop first gate miss. No heavy offline work during Unity.",
+    "Build additions round8 via same teacher, inspect every source overlay and exclusions, combine with build_diverse_dataset.py.",
+    "Train isolated candidate round8 per diversity-plan.md; protected af72 initialization/April comparison.",
+    "Only if offline-ready run replay_selected.py then run_awake_pairs.py (both point to round8).",
+    "Run archive_session.py then update_memory.py and sync newly created memory backups into raw archive."
+  ],
+  "final_report_written": false,
+  "final_memory_written": false,
+  "awake_only": true,
+  "preparation_session_id": null,
+  "expected_final_round": 8,
+  "training_session_id": null,
+  "dataset": {
+    "train": 1180,
+    "val": 302,
+    "test": 165,
+    "path": "/Users/philtullai/av/data/segmentation_geometry_dataset_20261205_round8/manifest.json"
+  },
+  "train_log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-perception-round2/round8-training.log",
+  "offline_candidate_ready": true,
+  "candidate_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+  "awake_pairs_log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-perception-round2/awake-pairs-round8.log",
+  "awake_pairs_session_id": 36234,
+  "awake_drives_completed": 9
+}

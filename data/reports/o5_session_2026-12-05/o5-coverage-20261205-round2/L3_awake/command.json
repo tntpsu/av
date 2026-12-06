@@ -1,0 +1,1 @@
+["caffeinate", "-d", "-u", "-i", "/Users/philtullai/av/start_av_stack.sh", "--build-unity-player", "--run-unity-player", "--track-yaml", "tracks/scenarios/highway_3lane_l3_abort_accelerating_follower.yml", "--duration", "90", "--camera-stride", "1", "--skip-unity-build-if-clean"]

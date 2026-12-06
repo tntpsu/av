@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "scope": "Four CLI outputs visually inspected for model-format/render compatibility",
+  "observations": [
+    "Both April raw-state and refined versioned models render visible road/paint overlays.",
+    "Both comparison outputs contain the source RGB, CV overlay and CNN overlay as three correctly sized panels.",
+    "All four outputs have the expected dimensions; no blank, corrupt or displaced image panels."
+  ],
+  "outputs": [
+    {
+      "model": "April",
+      "tool": "preview",
+      "exit": 0,
+      "output": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-perception-validation-20261205/activation/preview-April/frame_pred.png",
+      "sha256": "d006b65ee1f493d51b9a94fcaaad45a1ef3b8f66f9e396884766049f6432a6dd"
+    },
+    {
+      "model": "April",
+      "tool": "comparison",
+      "exit": 0,
+      "output": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-perception-validation-20261205/activation/comparison-April/frame_compare.png",
+      "sha256": "02964db00d10214923f8c5c8b196b1d7a15d3f2a7fab2ece141d7a177289f909"
+    },
+    {
+      "model": "candidate",
+      "tool": "preview",
+      "exit": 0,
+      "output": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-perception-validation-20261205/activation/preview-candidate/frame_pred.png",
+      "sha256": "973bbfa77d706078efbf946e36351bfee57f0f1957d1e04877c4be5b00ac46a8"
+    },
+    {
+      "model": "candidate",
+      "tool": "comparison",
+      "exit": 0,
+      "output": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-perception-validation-20261205/activation/comparison-candidate/frame_compare.png",
+      "sha256": "6e6547d251cb32c8c10920e82089445b34c676f9cc481161a4ec863fe72be651"
+    }
+  ]
+}

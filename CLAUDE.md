@@ -90,11 +90,8 @@ work on a missing `TESTS.md`.
 
 ## Active Control Configuration
 
-Each bullet is the CURRENT setting, its kill-switch, and what to read before touching it — nothing else.
-Gate numbers, dated narrative and refuted hypotheses are in `docs/agent/architecture.md`: the topic's own
-section, or **Appendix A.1** (the bullets as they stood on 2026-11-16, verbatim — find one with
-`grep -n '^- \*\*<title>' docs/agent/architecture.md`). Read that entry before changing a setting or
-re-opening a hypothesis: most of the obvious levers were tried and refuted there.
+Current settings and kill-switches follow. Read the topic in `docs/agent/architecture.md` before changing it;
+Appendix A.1 holds the 2026-11-16 configuration history.
 
 ### Lateral dispatch
 
@@ -178,7 +175,7 @@ re-opening a hypothesis: most of the obvious levers were tried and refuted there
 - **Lane model:** `trajectory.lane_reference_source: lane_model` (`av_stack/lane_model.py`; kill
   `unity_selected`, `config/exp_ab_lane_reference_unity_selected.yaml`). Lanes are first-class in the track YAML
   (`lanes` / `lane_width_m` / `ego_lane`, actor `lane: i`; default 2 × 3.6, ego right). On a multi-lane track
-  read the Perception layer as report-only (T-PERC-MULTILANE-CV-FALLBACK). Lint `lane_reference_identity`;
+  score Perception against GT lane accuracy (metrics.md §3d). Lint `lane_reference_identity`;
   offline identity `tools/lane_model_replay.py`.
 - **Lane change:** `behavior.lane_change.enabled: true` (kill `config/exp_ab_lane_change_off.yaml`) — MOBIL on
   the production IDM decides the TARGET lane, only where the track YAML says `lane_change_permitted: true`. The
@@ -254,14 +251,12 @@ not compare across its rebuild (dates in "Comparison boundaries").
 
 ### Perception
 
-- **Lookahead row:** `perception.lookahead_row_source: camera_model` (kill `config/exp_ab_lookahead_row_unity_reported.yaml`) — lane lines
-  measured at the camera-model row of the road point D ahead (`perception/lookahead_row.py`). Read lint `lookahead_row_vs_camera_model` and
-  `tools/analyze/lookahead_row_replay.py` before a width verdict. 3-lane frames use the single-line fallback (T-PERC-SINGLE-LINE-FALLBACK).
-- The segmentation CNN is the active path on EVERY frame (`perception/detection_method`, metadata
-  `segmentation_enabled`; checkpoint `segnet_best.pt`; hood rows masked in code). The CV pipeline runs
-  only with `--use-cv` or when the checkpoint is missing — read the field before attributing anything to "the CV
-  fallback". Needs retraining (multi-lane pairing, tight-arc bias): `./tools/segmentation/train_pipeline.sh`; see
-  `training/TRAINING_GUIDE.md`.
+- **Lookahead row:** `perception.lookahead_row_source: camera_model`; kill `config/exp_ab_lookahead_row_unity_reported.yaml`.
+  Read lint `lookahead_row_vs_camera_model` before judging width.
+- **CNN:** every frame; `segnet_best.pt` = `segnet_rgb_refine_v1` (SHA `0f248764`).
+  Rollback: `--segmentation-checkpoint data/segmentation_dataset/checkpoints/segnet_legacy_5ff60c6f.pt`; CV: `--use-cv`.
+- **Ego lane:** `nearest_pair` / `lane_model_width`; rollback overlays `config/exp_ab_perception_*`.
+  Read architecture §3, tasks and lint `perception_lines_vs_gt_lane` before a new road/retrain.
 
 ---
 
@@ -352,8 +347,7 @@ Per frame: Unity → bridge → perception → EMA gating → trajectory → lat
 
 ### Scoring switches (`tools/scoring_registry.py`)
 
-How each was found, with the numbers, is in `docs/agent/architecture.md` Appendix A.2. When a deduction appears
-on a run whose at-car error is small, check the FRAME, grid and window of the field the detector reads first.
+Definitions and evidence: `docs/agent/architecture.md` Appendix A.2. Check frame, grid and window before attributing a deduction.
 
 | Switch = value (kill-switch) | What it means when you read a number |
 |---|---|
@@ -366,7 +360,8 @@ on a run whose at-car error is small, check the FRAME, grid and window of the fi
 | `OSCILLATION_GROWTH_WINDOWS = "stationary"` (`"legacy_straight"`), `OSCILLATION_GROWTH_EXCLUDE_MANOEUVRES = True`, `OSCILLATION_STATIONARY_KAPPA_SIGN = "signed"` (`"abs"`), `OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M = 0.010` (`0.0`) | Control "Oscillation Growth" = the slope of the demeaned at-car error envelope within stretches of constant SIGNED map κ and speed (Spearman ρ ≥ 0.7 and a last window ≥ 10 mm; arcs count; lane-change windows excluded; a +R → −R reversal ends a stretch). Read analyze §3's per-stretch lines before attributing a Control delta; "NOT MEASURABLE" (s_loop) is not a pass. |
 | `LATERAL_ERROR_LANE_CHANGE_MODE = "planner_reference"` (`"lane_centre"`) | Inside a manoeuvre window the at-car error and the out-of-lane mask read the car vs the commanded path. |
 | `SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE = "active_writer"` (`"trajectory_ref_x"`) | The rate-limiter deduction reads the limiter of the writer that owned the frame. |
-| `PERCEPTION_STABILITY_REFERENCE = "gt_residual"` (`"vehicle_frame"`) | Perception "instability" is the variance of (perceived − GT) lane centre / width about each between-manoeuvre stretch's mean — detector error, not road geometry. A constant offset is reported (`perception_centre_bias_m`), not scored; read lint `perception_lines_vs_gt_lane` first. |
+| `PERCEPTION_STABILITY_REFERENCE = "gt_residual"` (`"vehicle_frame"`) | Perception "instability" is the variance of (perceived − GT) lane centre / width about each between-manoeuvre stretch's mean — detector error, not road geometry. A constant offset is not charged by this stability term; accuracy is scored separately below. |
+| `PERCEPTION_DETECTION_BASIS = "lane_pair"` (`"line_count"`), `PERCEPTION_ACCURACY_SCORING = True` (`False`) | Delivery counts finite ordered pairs, width 1–10 m. Accuracy scores the worst between-manoeuvre stretch’s median absolute centre/width error vs GT (free 0.15/0.25 m). Unmeasured is not a gate pass; `metrics.md` §3d. |
 | `LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE`, `LANE_CHANGE_ABORT_SCORING`, `LANE_CHANGE_ABORT_WINDOW_SCORING = "safety"`, `LANE_CHANGE_RUN_END_CENSORING = "incomplete"` (`"failed"`) | A successful change's frames leave time-in-target; a justified abort is unpenalised and judged on safety (the body stays in the origin lane), not comfort. A change still reachable when the recording stops is `incomplete` — unscored; the gate accepts it only as the LAST change. |
 | `POSE_RATE_TIME_BASE = "physics_step"` (`"render_stamp"`) | A lane-change rate of the car's POSE is timed on the 20 ms physics step the pose was computed on (`tools/pose_clock.py`); the path stays on the stamp. Lint `pose_clock_physics_step`. |
 
@@ -400,6 +395,9 @@ report-only. Definitions: `docs/agent/metrics.md` §7b.
 | 2026-11-22 / 23 | goldens + baselines re-registered; 11-23 ride-height start (launcher default; arm `vehicle/spawn_at_ride_height`) | sweep delta vs baseline; the `emergency_stops` ledger metric; the first second |
 | 2026-11-29 night | standstill launch admission | standing gap and Safety on C5 / G2 |
 | 2026-12-01 | lane-change rates on the physics clock; ACC convergence-time origin | `car p95`, LaneCompliance accel, ρ measured; ACC Tracking on H8, C1, C4 |
+| 2026-12-05 | delivered-pair detection and absolute lane accuracy vs GT | Perception and overall; accuracy-aware lane-change gates include Perception |
+| 2026-12-05 decoder | nearest-pair + lane-model completion | multi-lane Perception; recorded arm keys |
+| 2026-12-05 model | refined `0f248764`; April `5ff60c6f` rollback | camera/model-dependent results; scorer unchanged |
 
 ### Reading a recording
 

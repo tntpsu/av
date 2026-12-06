@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "review": "15 overlays inspected across every new source at early/mid/late frames. Visible boundary cores align; dash gaps, curves, grades, hood exclusion and far-left three-lane edge retained. Teacher unchanged.",
+  "contact_sheet": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-perception-round2/boundary-labels.jpg",
+  "manifest": "/Users/philtullai/av/data/segmentation_geometry_additions_20261205_round5/manifest.json",
+  "test_model_inference_before_selection": false
+}

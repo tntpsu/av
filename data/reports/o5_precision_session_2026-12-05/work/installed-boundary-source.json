@@ -1,0 +1,22 @@
+[
+  {
+    "path": "training/scripts/train_geometry_candidate.py",
+    "before": "6b533bc5eb9138c18b1b4a46904ed20bfaf79cedd3238f0addfcdee8904fdb1a",
+    "after": "610e49938f39199f53e33078b5313bddf76caa0f03aae4a5bc0170eb233215f3"
+  },
+  {
+    "path": "training/utils/segmentation_loss.py",
+    "before": "c2b442e10be1c115fa6bcbc39d000ce5ad7f313d1c396d3667d50b9bf5cb8639",
+    "after": "6ad6ff41dd97d26e707f8d66371b6cf4607b24c829a7e4a157e6a40bf1ff3001"
+  },
+  {
+    "path": "tests/test_geometry_candidate.py",
+    "before": "1f861be6907ff0773de72d43166ed59c20c1fa99b5327f3c6a01e369b78cb00f",
+    "after": "78ea22acac4e8569f7b05059c621d7fb30766014ca649fd9897a0106f9c8c49f"
+  },
+  {
+    "path": "tests/test_segmentation_loss.py",
+    "before": "761cbf156bfc1e6dfd9d64988f701c3c58af94c3565030ef54f3f4f3dad69e95",
+    "after": "560f20dd1473513cd04995cbb73d75f04bd2d09b6c6d4f23cac3643e6c120f44"
+  }
+]

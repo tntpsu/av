@@ -1,0 +1,3 @@
+# Completion-only rollback; retain the current lane assignment.
+perception:
+  single_line_completion: legacy

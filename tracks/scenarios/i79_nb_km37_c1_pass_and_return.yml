@@ -7,7 +7,7 @@
 # - car lateral accel p95 on each manoeuvre ≤ 0.968 × the planner's own a_rem for it (the 11-13 promotion bar as a fraction of a_rem — a WARN;
 #   the FAIL is a_rem + 0.05), peak path error ≤ 0.13 m, SI 100, LaneCompliance ≥ 95, 0 collisions, TTC min ≥ 2.0 s
 # - the return commits only once the lane-1 follower (the passed lead) is safe: safety margin ≥ 0 at the commit
-# - lint 0 FAIL; every layer ≥ 95 except Perception (report-only on multi-lane roads)
+# - lint 0 FAIL; every layer ≥ 95 including Perception on the accuracy-aware ruler (legacy scoring kill-switch restores its historical exception)
 # Verdict: python3 tools/analyze/lane_change_scenario_gate.py <recording>  (the nightly's rule; exit 0 PASS / 1 WARN / 2 FAIL)
 # Launch: ./start_av_stack.sh --skip-unity-build-if-clean --config config/acc_corridor.yaml --track-yaml tracks/scenarios/i79_nb_km37_c1_pass_and_return.yml --duration 120
 # base: tracks/corridors/i79_nb_km37_rolling.yml

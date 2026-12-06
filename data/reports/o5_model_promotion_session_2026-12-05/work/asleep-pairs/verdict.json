@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "completed": 10,
+  "planned": 10,
+  "failure": null,
+  "checkpoint_sha256": {
+    "A": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+    "B": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261"
+  },
+  "config_sha256": "ef016cefadbaf1b0d952380b7d7eb6a5761c01cb92d45c3c7da4932c81c56ba2",
+  "model_source_sha256": "7978c6533184ad55e2ebceee60936b8b28ccf1a780010db119ca707f4379932a",
+  "scope": "Asleep comparisons; no promotion or sensor-only claim",
+  "track_yaml_sha256": {
+    "tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml": "8d15125d1b499f1513b497c56e3c8ec32fb63b28de66a73ea614b99b49639ebe",
+    "tracks/scenarios/highway_3lane_l3b_late_follower_commit_past.yml": "467485f315bf7c3d084261a73c184db51006810f10a7fe8b73e7946565e81656",
+    "tracks/scenarios/i79_nb_km37_c1_pass_and_return.yml": "346cdec28ee9a922ebfff830d095b0adb887fbf48bc83403b502d9a74502a320",
+    "tracks/hairpin_15.yml": "9c5e7b365581127766738f1b9047cd4b626d457b6142d4b444dc6daebccb5d5b",
+    "tracks/hill_highway.yml": "4b97c45151393a38056e0592f9c55cac94acf65b7e0c59a4fb6f2458291998c9"
+  }
+}

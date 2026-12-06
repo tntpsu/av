@@ -1,0 +1,1 @@
+["caffeinate", "-i", "/Users/philtullai/av/start_av_stack.sh", "--build-unity-player", "--run-unity-player", "--track-yaml", "tracks/scenarios/i79_nb_km53_c2_stop_go_blocked.yml", "--duration", "90", "--camera-stride", "22"]

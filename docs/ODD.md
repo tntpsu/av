@@ -6,7 +6,7 @@ Defines where, when, and how this AV system is designed to operate.
 
 ## System Capabilities
 
-- **Primary function:** Lane-keeping on known closed-loop tracks (single lane; the car is scored against the *selected* lane's centre at the car, `ground_truth/selected_lane_cross_track_road_frame_at_car`)
+- **Primary function:** Map/Unity-assisted lane keeping and registered traffic maneuvers on synthetic tracks and open I-79 corridor sections. The car is scored against the selected lane at the car (`ground_truth/selected_lane_cross_track_road_frame_at_car`).
 - **Speed is scored (2026-10-11):** the `SpeedCompliance` layer grades utilisation of the allowed speed; the unified velocity profile is the ONLY curve-speed owner (`trajectory.speed_owner_mode: unified_profile` since 2026-10-18; `lateral_accel_budget_g` 0.08 → 0.10 on 2026-11-11 → **0.12 on 2026-11-19**)
 - **Speed governed:** today's target is 12.0 m/s on every road (15 m/s on the highway ACC scenarios), curve-capped by the 0.12 g velocity profile; 25 m/s was validated once on autobahn_30 under the NMPC (2026-03, disabled since) and is historical, not current
 - **Single scripted traffic actor supported for Step 5 ACC validation**
@@ -44,7 +44,7 @@ second actor). Intersections and pedestrians stay out of the ODD; mixed traffic 
 ## Sensor Assumptions
 
 - **Single forward camera** — Unity renders at 60 FPS; the Python pipeline runs at ~21.6 Hz (the '13 FPS' figure was a synthetic capture counter, fixed 2026-10-05)
-- **Lane detection:** the **segmentation CNN is the active path on every frame** (`perception/detection_method`; checkpoint `segnet_best.pt`, 2026-04-04; hood rows masked in code). It needs retraining for multi-lane roads and tight arcs (retraining pipeline ready: `tools/segmentation/train_pipeline.sh`)
+- **Lane detection:** the refined segmentation CNN is active on every frame (`segnet_best.pt`, SHA256 `0f248764…`, format `segnet_rgb_refine_v1`, promoted 2026-12-05). All 39 registered cases pass in each display state. Steering still uses map/Unity lane-position feedback. Training workflow and consumed-test restrictions: `training/TRAINING_GUIDE.md`; validation: `data/reports/o5_perception_model_promotion_2026-12-05.json`.
 - **CV pipeline** only via the `--use-cv` flag, or when the segmentation checkpoint is missing
 - **Simulated forward radar/lead telemetry** for Step 5 ACC scenarios
 - **Lead association is producer-side and single-target only**
@@ -114,10 +114,9 @@ number is quoted (2026-11-03).
 - **Dry road** — no wet/icy conditions modeled
 - **Daylight** — no night/low-light scenarios
 - **No weather effects** — no rain, fog, glare
-- **At most one scripted traffic actor in runtime scenarios**
-- **No mixed traffic** — no simultaneous lead + distractor traffic yet
+- **Traffic limited to the registered scripted/reactive lead, follower and blocked-lane scenarios**; rear/side traffic state comes from Unity, with no sensor-based rear/side perception claim
 - **No intersections or urban traffic interactions**
-- **Simulation only** — Unity 6000.3 LTS, not real-world deployment
+- **Simulation only** — Unity 6.4 (6000.4.1f1); no real-world deployment validation
 
 ---
 
@@ -145,7 +144,7 @@ number is quoted (2026-11-03).
 20. **mixed_radius Control oscillation-growth deduction** — Control 94.5 (from 97.6 over the previous five runs); partly a scorer run-end window artefact (T-METRIC-OSC-GROWTH-END-WINDOW open), partly real.
 21. **Speed compliance by design — RESOLVED by the budget steps** (hill_highway SpeedCompliance 89.9 → 100 at 0.10 g on 2026-11-11; s_loop 86.6 → 99.6–99.7 at 0.12 g on 2026-11-19, both cadence regimes). History: at 0.08 g hill read 90.3 and s_loop 53.9, and the step was held on hill's LMPC speed margin (T-LMPC-LOOP-DESIGN-CORRECT-MODEL) until the 11-10 loop re-base. **2026-11-08:** s_loop's R40 profile speed (5.60 m/s) is exactly 0.70 × its 8.0 m/s limit, the layer's under-utilised threshold; until the WheelCollider tyre limit cycle was fixed (limitation 22) the car's ±0.2 m/s noise straddled it (SpeedCompliance 53–60), and with the clean hold at 5.55 it sits just under (55–57). Only the budget moves this layer.
 22. **Unity plant guards fixed 2026-11-04/08** — three plant-side defects the controller had been fighting: the WheelCollider brake locked at any input below 9 m/s (brake is a deceleration request since 11-04); a speed-prevention band attenuated throttle ×0.15 above 90 % of the posted limit (off since 11-08); and the WheelCollider tyre, stepped once per 33 ms GT-sync physics step, limit-cycled in the 5–9 m/s band with forward slip ±0.45 (sub-stepped 8× since 11-08). Each is recorded as an arm (`vehicle/brake_accel_applied_mps2`, `vehicle/throttle_effective`, `vehicle/tyre_substeps`) and linted (`brake_gain_by_speed`, `throttle_band`, `wheel_slip_band`). Never compare low-speed longitudinal numbers across those three rebuild dates.
-23. **Lane change sensing is one actor** — *RESOLVED 2026-11-14 (Phase 4, `traffic_source: gt_lane_table`; the radar candidate is the kill-switch `radar_candidate`, which cannot see a follower)*. Historical: Unity reports one forward-radar candidate (lane, signed arc distance, speed); MOBIL's per-lane leader / follower view is that one actor, so a second car in the target lane is unseen (the harness models N actors; L3 / L4 run there only). Vision lane assignment is pending (perception report-only on multi-lane roads). The LaneCompliance lateral-accel term reads a one-lane-width step on an ABORTED change (its own reference reverts). The free-flow speed used by MOBIL is the planner's target; the ACC overlay's 2.5 s headway makes a leader ~100 m ahead at the same speed worth ≈ 0.3 m/s² — an eager second change on an empty left lane is MOBIL's answer at Δa_th 0.3 (no keep-right bias yet).
+23. **Lane change sensing is one actor** — *RESOLVED 2026-11-14 (Phase 4, `traffic_source: gt_lane_table`; the radar candidate is the kill-switch `radar_candidate`, which cannot see a follower)*. Historical: Unity reports one forward-radar candidate (lane, signed arc distance, speed); MOBIL's per-lane leader / follower view is that one actor, so a second car in the target lane is unseen (the harness models N actors; L3 / L4 run there only). Vision lane assignment is corrected on the validated L2/C1 cases (§27); traffic sensing still uses the GT per-lane table. The LaneCompliance lateral-accel term reads a one-lane-width step on an ABORTED change (its own reference reverts). The free-flow speed used by MOBIL is the planner's target; the ACC overlay's 2.5 s headway makes a leader ~100 m ahead at the same speed worth ≈ 0.3 m/s² — an eager second change on an empty left lane is MOBIL's answer at Δa_th 0.3 (no keep-right bias yet).
 24. **A 0–8 m/s stop-and-go lead beside a free lane is followed, not passed** (2026-12-02, `in_time_prediction: idm_following`): on Unity the window in which a change fits lasts 0.4–0.7 s per lead cycle, under `confirm_s` 1.0, so the lead-aware guard never commits; the commit-speed rule committed on the braking phase and the change was scored failed (in lane after 6.55–7.58 s). The slowest CONSTANT lead the car passes moves from ≈ 6.7 to ≈ 7.3 m/s — the 0.5 s margin's cost; `min_speed_ratio` 0.5 keeps the other fitting window (the lead's acceleration phase, ego 5.3–5.8 m/s) closed. Accepted by the user 2026-12-02 as the ODD. See `project_multilane_highway.md`.
 25. **The in-time margin is Unity-validated only on closing-speed commits** — 0.5 s identified on the lane-change harness (truth − prediction median +0.30 / max +0.60 s); on Unity (C1, C4, L2–L5) the prediction is conservative by 0.10–0.20 s, but no braking-lead commit has occurred on Unity (the guard refused them all), so that case has no Unity sample. No in-flight abort exists for a lead that brakes harder than its extrapolation (Phase 2, not built).
 26. **The curve-speed cap lags behind a lead** (T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED, harness 2026-12-01): on ACC-owned frames the deceleration into a curve is IDM's free-road term, which fades near v0 — the following car enters an R40 cap 7–9 % fast (0.138–0.142 g vs the 0.12 g budget) where the free car is at its cap. No road at today's speeds binds a curve behind a lead, so no Unity scenario; strict-xfail reproducer `tests/test_acc_closedloop.py::TestCurveCapWithLead`; the fix (the binding owner delivers its own deceleration) is the user's to schedule.
@@ -158,9 +157,31 @@ All layers must be ≥95 to pass (not 60/80). See `feedback_layer_score_threshol
 
 ---
 
+27. **Ego-lane perception corrected; broader O5 coverage remains** (2026-12-05): `nearest_pair` + `lane_model` were promoted after the
+16-cell round-3 A/B (L2, C1, s_loop, highway_65; both cadence regimes; all preregistered criteria met). Perception is 97.5–100 on B;
+all other layers stay within 0.31 of A. One extra awake mask capture each on hairpin_15 and hill_highway gives Perception 100 and every layer ≥ 95.
+These are not a both-regime gate on the other traffic scenarios, dense/abort cases, or every real-road geometry. The one-line completion uses
+the lane model's width and the existing GT lookahead depth; lateral steering still follows the map lane model. This is not vision-only driving.
+Full rollback: `config/exp_ab_perception_ego_lane_decoder_legacy.yaml`. The accuracy-aware scorer includes Perception in lane-change gates with
+no report-only exemption. Hairpin/hill speed-profile warnings and the hairpin map-odometer warning also occur in the registered goldens and remain open.
+
+**2026-12-05 width-recovery follow-up:** current default `nearest_pair` / `lane_model_width` completes one observed boundary with the valid physical lane width, rather than reusing a potentially multi-lane historical fit. Five fresh paired cells pass; production L3/L3b/L3c/L3d/L4/L5/C4 × both regimes: 14/14 quality passes (Perception 96.89–99.20, every layer >=95, no collision/e-stop/lint FAIL). Behavior WARN cells: none. Prior `lane_model` mode remains in `config/exp_ab_perception_single_line_completion_history.yaml`. This is map-supported completion, not a vision-only or new-checkpoint result; model left-edge omission and broader following/geometry coverage remain. `data/reports/o5_remaining_coverage_2026-12-05.json` preserves all attempts and source proof.
+
+**2026-12-05 broader follow-up:** all 39 registered awake cases pass on unchanged production settings/April weights; the five full sections each have Perception 100 and no warning/safety event. Fourteen asleep cases pass; 25 await user idle-display time. The separate trained candidate misses its offline paint-accuracy target and is not active. These results retain map/GT-supported steering/completion and the existing speeds. Reports: `data/reports/o5_broader_coverage_2026-12-05.json`, `data/reports/o5_geometry_training_2026-12-05.json`.
+
 ## Validated Tracks
 
-**Re-measured 2026-11-03** (fresh batch, commit ee9003eb; LMPC default + Stanley κ ≥ 0.015; unified_profile @ 0.08 g; scored at the
+**2026-12-05 perception validation:** fresh round-3 A/B, 16 cells, source settings and cadence verified from each recording; 0 collisions/e-stops,
+lint 0 FAIL on every B cell; every B layer ≥ 95; pair delivery and valid-pair accuracy coverage 100%. Report: `data/reports/o5_decoder_validation_2026-12-05.json`.
+
+| Case | Regimes | B Perception | Scope |
+|---|---|---|---|
+| L2 three-lane pass/return | asleep / awake-mixed | 97.86 / 97.93 | two successful changes, LaneCompliance 100 |
+| C1 corridor pass/return | asleep / awake-mixed | 97.54 / 99.01 | two successful changes, LaneCompliance 100 |
+| s_loop / highway_65 | asleep / awake-mixed | 100 / 100 | identity criteria met vs A |
+| hairpin_15 / hill_highway | awake-mixed only | 100 / 100 | one diagnostic mask recording each; every layer ≥ 95; existing warnings as §27 |
+
+**Historical measurements, 2026-11-03** (superseded by later stack/scorer epochs; fresh batch, commit ee9003eb; LMPC default + Stanley κ ≥ 0.015; unified_profile @ 0.08 g; scored at the
 car on the real clock). Rule: every layer ≥ 95. Safety 100, 0 e-stops, 0 out-of-lane on all six.
 
 | Track | Grade Range | Min Radius | Overall | Lowest layer | Rule | Why | Config |
@@ -288,3 +309,4 @@ Zero crash signatures; max |pitch| 5.1°, max |roll| 6.4°, max lateral offset 1
 | 2026-11-25 → 30 | **Traffic on the real road (O2):** I-79 corridor traffic scenarios C1–C6 (pass-and-return, stop-and-go blocked, hard brake, abort on an accelerating follower, brake to stop, steady following); the lane change sized for the free-flow profile speed with the geometric in-lane fraction (11-26); standstill launch admission (11-29); the lane-change abort margin re-identified at 0.12 g (0.20 m). |
 | 2026-12-01 | Lane-change pose rates timed on the physics step (`POSE_RATE_TIME_BASE: physics_step`; the identified reserve ρ 0.50 reads 0.16–0.27 on it — open); the O2 corridor traffic gate round 2 read 12 / 12 cells (for the user to confirm); ACC convergence time scored past the start's kinematic minimum (`ACC_SCORE_CONV_TIME_ORIGIN`, H8's standing WARN removed at the ruler). |
 | 2026-12-02 | **Lead-aware lane-change timing guard PROMOTED** (`in_time_prediction: idm_following`, kill `commit_speed`) on a preregistered Unity A/B in both cadence regimes: a 0–8 m/s stop-and-go lead beside a free lane is followed, not passed (the commit-speed rule failed 4 of 4 at 6.55–7.05 s); C1 / C4 / L2 / L3 / L5 unchanged and clean; the slowest constant lead passed moves 6.7 → ≈ 7.3 m/s. Curve-cap lag behind a lead reproduced on the ACC harness (strict xfail). |
+| 2026-12-05 | Ego-lane decoder and single-line completion promoted after round 3 (16 cells, both regimes), with individual/full rollback overlays. Perception now scores delivered lanes and absolute accuracy against GT; missing accuracy is not a gate pass. Hairpin/hill diagnostics clean for perception; remaining scenario coverage is O5, §27. |

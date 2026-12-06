@@ -1464,16 +1464,18 @@ perception:
   # class 2 (the left one only in its dash rows; class 1 is a hood-edge artefact outside the fit band — mask read 12-02, corrected 12-03), so the class-2
   # median follows the continuous right line, one line reaches the orchestrator and its single-line path completes a 7.0 m lane (Perception 77 on the L set). nearest_pair = cluster the mask's line pixels per row regardless of class,
   # track the clusters down the fit band into line candidates, take the nearest candidate left and right of the image centre as the ego lane
-  # (perception/inference.py _mask_to_lane_data_nearest_pair). The default stays class_median until the offline replay on recorded camera frames
-  # and a Unity A/B in both cadence regimes promote it (A/B arm overlay config/exp_ab_perception_lane_assignment_nearest_pair.yaml). Recorded:
+  # (perception/inference.py _mask_to_lane_data_nearest_pair). Promoted 2026-12-05 after round 3 (16 fresh A/B cells, both regimes) on the
+  # accuracy-aware ruler; hairpin/hill mask diagnostics also clean for perception. Full kill: exp_ab_perception_ego_lane_decoder_legacy.yaml. Recorded:
   # perception/num_lines_detected (−1 under class_median).
-  lane_assignment: class_median
+  lane_assignment: nearest_pair
   # T-PERC-SINGLE-LINE-FALLBACK (2026-12-03): how ONE detected line is completed into a lane. legacy = the line read at a fixed image row 350 and converted
   # with the planner's lookahead (20 m × 0.875) as that row's depth, the other line 7.0 m away — the right divider at +1.8 m read +6.59 m and the pair
   # became (−0.41, +6.59): the recorded "7 m lane" on every three-lane recording. lane_model = the camera-model row and the ground-truth lookahead depth
-  # (as the two-line path) and the lane model's lane width; with the divider found right of centre the pair is (−1.8, +1.8). Default stays legacy until the
-  # Unity A/B (arm overlay config/exp_ab_perception_ego_lane_decoder.yaml, both switches) promotes it.
-  single_line_completion: legacy
+  # (as the two-line path) and the lane model's lane width; with the divider found right of centre the pair is (−1.8, +1.8). Promoted with nearest_pair
+  # after the 2026-12-05 round-3 A/B. Individual kill: exp_ab_perception_single_line_completion_legacy.yaml.
+  # Width-history recovery: lane_model_width always uses the valid physical lane width for a missing boundary.
+  # lane_model preserves the prior history-first behavior (rollback: exp_ab_perception_single_line_completion_history.yaml).
+  single_line_completion: lane_model_width
   low_visibility_fallback_enabled: true
   low_visibility_fallback_blend_alpha: 0.35
   low_visibility_fallback_max_consecutive_frames: 8

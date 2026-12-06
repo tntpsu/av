@@ -1,0 +1,37 @@
+[
+  {
+    "track_id": "highway_3lane_l3b_late_follower_commit_past",
+    "split": "val",
+    "frame": 1434,
+    "time_s": 66.30003681,
+    "source_sha256": "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1"
+  },
+  {
+    "track_id": "highway_65",
+    "split": "val",
+    "frame": 748,
+    "time_s": 34.31030509,
+    "source_sha256": "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be"
+  },
+  {
+    "track_id": "i79_nb_km3_steep_curve",
+    "split": "val",
+    "frame": 4176,
+    "time_s": 194.98042500000003,
+    "source_sha256": "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d"
+  },
+  {
+    "track_id": "highway_3lane_l2_pass_slow_lead",
+    "split": "train",
+    "frame": 1184,
+    "time_s": 55.03079467,
+    "source_sha256": "3a667231772bc7b28802a7718eb5c2694420fc526edcab092f58cec1e4ba2750"
+  },
+  {
+    "track_id": "i79_nb_km37_c1_pass_and_return",
+    "split": "train",
+    "frame": 1559,
+    "time_s": 72.316748,
+    "source_sha256": "35fed4ddd67317c037861ef36afc52f17b9d279b876ffe8478ec2aebd0e741b7"
+  }
+]

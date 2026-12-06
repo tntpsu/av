@@ -47,6 +47,8 @@ ENV/
 !tests/**/*.hdf5
 captures/
 data/segmentation_dataset/
+# Versioned geometry datasets, previews and isolated candidate outputs
+data/segmentation_geometry_*/
 data/recordings/
 data/reports/gates/
 data/reports/failure_packets/

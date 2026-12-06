@@ -1,0 +1,2569 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-05",
+  "scoring_epoch": "2026-12-05 delivered_pair_and_absolute_accuracy",
+  "status": "PROMOTED in working tree; no commit or push requested",
+  "evidence_directory": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3",
+  "preregistration": "docs/agent/tasks.md \u2014 round 3, 2026-12-05 00:24",
+  "verdict": {
+    "verdict": "PASS",
+    "problems": [],
+    "completed_cells": 16
+  },
+  "results": [
+    {
+      "label": "B_L2_asleep",
+      "track": "L2",
+      "regime": "asleep",
+      "arm": "B",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:28:31.710650",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/B_L2_asleep/recording_20261205_002834.h5",
+      "cadence": {
+        "pattern": "asleep",
+        "n_intervals": 1918,
+        "dt_median_ms": 35.255549999996916,
+        "dt_mean_ms": 46.89798644421273,
+        "regular_fraction": 0.03232533889468196,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 57.5987552447522,
+        "render_state": "free-running",
+        "render_frames_per_control": {
+          "2": 0.6355578727841501,
+          "3": 0.03180396246089677,
+          "4": 0.3305526590198123,
+          "other": 0.00208550573514088
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "nearest_pair",
+        "single_line_completion": "lane_model"
+      },
+      "frames": 1919,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 33,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 11,
+        "fail_ids": [],
+        "warn_ids": []
+      },
+      "layers": {
+        "Perception": 97.86034392912975,
+        "Trajectory": 99.2412593041242,
+        "Control": 99.99999869954812,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "overall": 99.58949572456764,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 69.46326211568525,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 1532,
+          "valid_frames": 1532,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 0.021854519844055176,
+          "width_median_abs_m": 0.055164456367492676,
+          "penalty": 0.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 658,
+              "frames": 659,
+              "centre_median_abs_m": 0.005259573459625244,
+              "width_median_abs_m": 0.055164456367492676,
+              "gt_width_m": 3.600000023841858,
+              "penalty": 0.0
+            },
+            {
+              "start_frame": 854,
+              "end_frame": 1171,
+              "frames": 318,
+              "centre_median_abs_m": 0.021854519844055176,
+              "width_median_abs_m": 0.029552042484283447,
+              "gt_width_m": 3.6000001430511475,
+              "penalty": 0.0
+            },
+            {
+              "start_frame": 1364,
+              "end_frame": 1918,
+              "frames": 555,
+              "centre_median_abs_m": 0.00962287187576294,
+              "width_median_abs_m": 0.053736329078674316,
+              "gt_width_m": 3.6000006198883057,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.4941398501396179,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 44.65867639395518,
+        "stale_raw_rate": 44.65867639395518,
+        "stale_hard_rate": 0.5732152162584679,
+        "stale_fallback_visibility_rate": 44.085461177696715,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 89.73163105784263,
+        "lane_position_variance": 0.002088521255415526,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": -0.01594208453249371,
+        "perception_centre_rms_error_m": 0.04916230620473494,
+        "lane_width_variance": 0.004261501013818434,
+        "lane_line_jitter_p95": 0.20517243444919586,
+        "lane_line_jitter_p99": 0.30849289894104004,
+        "reference_jitter_p95": 0.120362788438797,
+        "reference_jitter_p99": 0.15000000596046448,
+        "single_lane_rate": 30.536737884314746,
+        "right_lane_low_visibility_rate": 30.536737884314746,
+        "right_lane_edge_contact_rate": 0.0,
+        "left_lane_low_visibility_rate": 30.536737884314746
+      },
+      "lc": {
+        "status": "ok",
+        "scored": true,
+        "target_source": "control/target_lane_index",
+        "lane_count": 3,
+        "lane_width_m": 3.6000001430511475,
+        "in_band_m": 0.9000000715255737,
+        "n_eligible": 1707,
+        "eligible_pct": 88.95257946847316,
+        "time_in_target_lane_frac": 1.0,
+        "ct_target_abs_p95_m": 2.951463174819939,
+        "lane_changes": [
+          {
+            "frame": 659,
+            "t_s": 31.59,
+            "from": 2,
+            "to": 1,
+            "outcome": "success",
+            "completion_s": 3.75
+          },
+          {
+            "frame": 1172,
+            "t_s": 55.25,
+            "from": 1,
+            "to": 2,
+            "outcome": "success",
+            "completion_s": 4.21
+          }
+        ],
+        "n_changes": 2,
+        "n_success": 2,
+        "n_aborted_justified": 0,
+        "abort_returns": [],
+        "n_failed": 0,
+        "n_incomplete": 0,
+        "n_aborted": 0,
+        "unintended_crossings": [],
+        "n_unintended_crossings": 0,
+        "n_abort_crossings": 0,
+        "lateral_accel_p95_mps2": 0.7020136562641721,
+        "lateral_jerk_p95_mps3": 0.7043416549756056,
+        "min_lead_gap_m": 0.0,
+        "lateral_rate_clock": "physics_step",
+        "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+      },
+      "scenario_gate_exit": 0
+    },
+    {
+      "label": "A_L2_asleep",
+      "track": "L2",
+      "regime": "asleep",
+      "arm": "A",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:30:14.007762",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/A_L2_asleep/recording_20261205_003016.h5",
+      "cadence": {
+        "pattern": "asleep",
+        "n_intervals": 1888,
+        "dt_median_ms": 35.52360000000121,
+        "dt_mean_ms": 47.66024334216102,
+        "regular_fraction": 0.0524364406779661,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 57.633018260207535,
+        "render_state": "free-running",
+        "render_frames_per_control": {
+          "2": 0.6016949152542372,
+          "3": 0.05402542372881356,
+          "4": 0.3432203389830508,
+          "other": 0.0010593220338983578
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "class_median",
+        "single_line_completion": "legacy"
+      },
+      "frames": 1889,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 33,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 11,
+        "fail_ids": [],
+        "warn_ids": []
+      },
+      "layers": {
+        "Perception": 0.0,
+        "Trajectory": 99.15541373319543,
+        "Control": 99.99999589096873,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "overall": 88.90106673077783,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 0.0,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 1512,
+          "valid_frames": 1512,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 3.1863119155168533,
+          "width_median_abs_m": 3.400001510977745,
+          "penalty": 100.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 662,
+              "frames": 663,
+              "centre_median_abs_m": 3.108694225549698,
+              "width_median_abs_m": 3.399999976158142,
+              "gt_width_m": 3.600000023841858,
+              "penalty": 100.0
+            },
+            {
+              "start_frame": 852,
+              "end_frame": 1160,
+              "frames": 309,
+              "centre_median_abs_m": 3.1863119155168533,
+              "width_median_abs_m": 3.399999886751175,
+              "gt_width_m": 3.6000001430511475,
+              "penalty": 100.0
+            },
+            {
+              "start_frame": 1349,
+              "end_frame": 1888,
+              "frames": 540,
+              "centre_median_abs_m": 3.1815240457654,
+              "width_median_abs_m": 3.400001510977745,
+              "gt_width_m": 3.5999985933303833,
+              "penalty": 100.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.4941226541996002,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 0.0,
+        "stale_raw_rate": 0.0,
+        "stale_hard_rate": 0.0,
+        "stale_fallback_visibility_rate": 0.0,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 84.31349539361828,
+        "lane_position_variance": 0.10686504606381722,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": 3.128983434453967,
+        "perception_centre_rms_error_m": 3.146423138358849,
+        "lane_width_variance": 1.7695992230145064e-10,
+        "lane_line_jitter_p95": 0.09364771842956543,
+        "lane_line_jitter_p99": 1.268073320388794,
+        "reference_jitter_p95": 0.15000009536743164,
+        "reference_jitter_p99": 0.15000057220458984,
+        "single_lane_rate": 100.0,
+        "right_lane_low_visibility_rate": 100.0,
+        "right_lane_edge_contact_rate": 0.05293806246691372,
+        "left_lane_low_visibility_rate": 100.0
+      },
+      "lc": {
+        "status": "ok",
+        "scored": true,
+        "target_source": "control/target_lane_index",
+        "lane_count": 3,
+        "lane_width_m": 3.6000001430511475,
+        "in_band_m": 0.9000000715255737,
+        "n_eligible": 1678,
+        "eligible_pct": 88.83006881948121,
+        "time_in_target_lane_frac": 1.0,
+        "ct_target_abs_p95_m": 2.9649898409843436,
+        "lane_changes": [
+          {
+            "frame": 663,
+            "t_s": 31.62,
+            "from": 2,
+            "to": 1,
+            "outcome": "success",
+            "completion_s": 3.77
+          },
+          {
+            "frame": 1161,
+            "t_s": 55.31,
+            "from": 1,
+            "to": 2,
+            "outcome": "success",
+            "completion_s": 4.23
+          }
+        ],
+        "n_changes": 2,
+        "n_success": 2,
+        "n_aborted_justified": 0,
+        "abort_returns": [],
+        "n_failed": 0,
+        "n_incomplete": 0,
+        "n_aborted": 0,
+        "unintended_crossings": [],
+        "n_unintended_crossings": 0,
+        "n_abort_crossings": 0,
+        "lateral_accel_p95_mps2": 0.7337748041997076,
+        "lateral_jerk_p95_mps3": 0.7445103923480803,
+        "min_lead_gap_m": 0.0,
+        "lateral_rate_clock": "physics_step",
+        "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+      },
+      "scenario_gate_exit": 2
+    },
+    {
+      "label": "B_C1_asleep",
+      "track": "C1",
+      "regime": "asleep",
+      "arm": "B",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:31:55.321615",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/B_C1_asleep/recording_20261205_003157.h5",
+      "cadence": {
+        "pattern": "asleep",
+        "n_intervals": 2564,
+        "dt_median_ms": 35.25765000000192,
+        "dt_mean_ms": 46.79081637285491,
+        "regular_fraction": 0.0405616224648986,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 57.663010528278605,
+        "render_state": "free-running",
+        "render_frames_per_control": {
+          "2": 0.6322152886115444,
+          "3": 0.0405616224648986,
+          "4": 0.3252730109204368,
+          "other": 0.0019500780031201925
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "nearest_pair",
+        "single_line_completion": "lane_model"
+      },
+      "frames": 2565,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 33,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 11,
+        "fail_ids": [],
+        "warn_ids": []
+      },
+      "layers": {
+        "Perception": 97.535442855625,
+        "Trajectory": 99.49069694689284,
+        "Control": 99.99999124354397,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "overall": 99.61234550597761,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 80.15594541910332,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 2179,
+          "valid_frames": 2179,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 0.17374706268310547,
+          "width_median_abs_m": 0.09277820587158203,
+          "penalty": 1.4392160137707115,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 783,
+              "frames": 784,
+              "centre_median_abs_m": 0.007729917764663696,
+              "width_median_abs_m": 0.04956299066543579,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 0.0
+            },
+            {
+              "start_frame": 974,
+              "end_frame": 1296,
+              "frames": 323,
+              "centre_median_abs_m": 0.17374706268310547,
+              "width_median_abs_m": 0.09277820587158203,
+              "gt_width_m": 3.599999785423279,
+              "penalty": 1.4392160137707115
+            },
+            {
+              "start_frame": 1493,
+              "end_frame": 2564,
+              "frames": 1072,
+              "centre_median_abs_m": 0.03954318165779114,
+              "width_median_abs_m": 0.04458433389663696,
+              "gt_width_m": 3.600000321865082,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.7314897179603577,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 1.1306042884990253,
+        "stale_raw_rate": 1.1306042884990253,
+        "stale_hard_rate": 0.27290448343079926,
+        "stale_fallback_visibility_rate": 0.8576998050682261,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 95.07797270955166,
+        "lane_position_variance": 0.003840725283082996,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": -0.038853176119350526,
+        "perception_centre_rms_error_m": 0.08810296305453182,
+        "lane_width_variance": 0.0005503925821845733,
+        "lane_line_jitter_p95": 0.2368498295545578,
+        "lane_line_jitter_p99": 0.29778599739074707,
+        "reference_jitter_p95": 0.12810781598091125,
+        "reference_jitter_p99": 0.15000000596046448,
+        "single_lane_rate": 19.844054580896685,
+        "right_lane_low_visibility_rate": 19.844054580896685,
+        "right_lane_edge_contact_rate": 0.0,
+        "left_lane_low_visibility_rate": 19.844054580896685
+      },
+      "lc": {
+        "status": "ok",
+        "scored": true,
+        "target_source": "control/target_lane_index",
+        "lane_count": 2,
+        "lane_width_m": 3.5999999046325684,
+        "in_band_m": 0.8999999523162842,
+        "n_eligible": 2356,
+        "eligible_pct": 91.85185185185185,
+        "time_in_target_lane_frac": 1.0,
+        "ct_target_abs_p95_m": 1.9100756347179413,
+        "lane_changes": [
+          {
+            "frame": 784,
+            "t_s": 36.94,
+            "from": 1,
+            "to": 0,
+            "outcome": "success",
+            "completion_s": 4.03
+          },
+          {
+            "frame": 1297,
+            "t_s": 60.83,
+            "from": 0,
+            "to": 1,
+            "outcome": "success",
+            "completion_s": 3.52
+          }
+        ],
+        "n_changes": 2,
+        "n_success": 2,
+        "n_aborted_justified": 0,
+        "abort_returns": [],
+        "n_failed": 0,
+        "n_incomplete": 0,
+        "n_aborted": 0,
+        "unintended_crossings": [],
+        "n_unintended_crossings": 0,
+        "n_abort_crossings": 0,
+        "lateral_accel_p95_mps2": 0.7309602300325682,
+        "lateral_jerk_p95_mps3": 0.8226537704470441,
+        "min_lead_gap_m": 0.0,
+        "lateral_rate_clock": "physics_step",
+        "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+      },
+      "scenario_gate_exit": 0
+    },
+    {
+      "label": "A_C1_asleep",
+      "track": "C1",
+      "regime": "asleep",
+      "arm": "A",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:34:06.892756",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/A_C1_asleep/recording_20261205_003409.h5",
+      "cadence": {
+        "pattern": "asleep",
+        "n_intervals": 2511,
+        "dt_median_ms": 35.8514999999997,
+        "dt_mean_ms": 47.79212877339705,
+        "regular_fraction": 0.0641178813221824,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 57.65748319109851,
+        "render_state": "free-running",
+        "render_frames_per_control": {
+          "2": 0.594583831142971,
+          "3": 0.06491437674233373,
+          "4": 0.336121067303863,
+          "other": 0.004380724810832293
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "class_median",
+        "single_line_completion": "legacy"
+      },
+      "frames": 2512,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 33,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 11,
+        "fail_ids": [],
+        "warn_ids": []
+      },
+      "layers": {
+        "Perception": 10.231095352617743,
+        "Trajectory": 99.45030597165493,
+        "Control": 99.99998720609298,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "overall": 90.08531072785442,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 99.20382165605095,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 2133,
+          "valid_frames": 2133,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 1.5844850540161133,
+          "width_median_abs_m": 0.08730733394622803,
+          "penalty": 86.9384906346434,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 760,
+              "frames": 761,
+              "centre_median_abs_m": 0.006958365440368652,
+              "width_median_abs_m": 0.04601490497589111,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 0.0
+            },
+            {
+              "start_frame": 947,
+              "end_frame": 1253,
+              "frames": 307,
+              "centre_median_abs_m": 1.5844850540161133,
+              "width_median_abs_m": 0.08730733394622803,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 86.9384906346434
+            },
+            {
+              "start_frame": 1447,
+              "end_frame": 2511,
+              "frames": 1065,
+              "centre_median_abs_m": 0.04437613487243652,
+              "width_median_abs_m": 0.04118764400482178,
+              "gt_width_m": 3.5999990701675415,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.7340157628059387,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 18.869426751592357,
+        "stale_raw_rate": 18.869426751592357,
+        "stale_hard_rate": 18.869426751592357,
+        "stale_fallback_visibility_rate": 0.0,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 100.0,
+        "lane_position_variance": 0.04243450263682725,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": 0.21399830901094702,
+        "perception_centre_rms_error_m": 0.661517399496353,
+        "lane_width_variance": 0.0005126046078013107,
+        "lane_line_jitter_p95": 0.01606198027729988,
+        "lane_line_jitter_p99": 0.05903193727135658,
+        "reference_jitter_p95": 0.008617760613560677,
+        "reference_jitter_p99": 0.14999985694885254,
+        "single_lane_rate": 0.7961783439490446,
+        "right_lane_low_visibility_rate": 0.7961783439490446,
+        "right_lane_edge_contact_rate": 0.07961783439490447,
+        "left_lane_low_visibility_rate": 0.0
+      },
+      "lc": {
+        "status": "ok",
+        "scored": true,
+        "target_source": "control/target_lane_index",
+        "lane_count": 2,
+        "lane_width_m": 3.5999999046325684,
+        "in_band_m": 0.8999999523162842,
+        "n_eligible": 2301,
+        "eligible_pct": 91.60031847133757,
+        "time_in_target_lane_frac": 1.0,
+        "ct_target_abs_p95_m": 2.0747148990631104,
+        "lane_changes": [
+          {
+            "frame": 761,
+            "t_s": 36.26,
+            "from": 1,
+            "to": 0,
+            "outcome": "success",
+            "completion_s": 3.98
+          },
+          {
+            "frame": 1254,
+            "t_s": 60.14,
+            "from": 0,
+            "to": 1,
+            "outcome": "success",
+            "completion_s": 3.55
+          }
+        ],
+        "n_changes": 2,
+        "n_success": 2,
+        "n_aborted_justified": 0,
+        "abort_returns": [],
+        "n_failed": 0,
+        "n_incomplete": 0,
+        "n_aborted": 0,
+        "unintended_crossings": [],
+        "n_unintended_crossings": 0,
+        "n_abort_crossings": 0,
+        "lateral_accel_p95_mps2": 0.7483901182809403,
+        "lateral_jerk_p95_mps3": 0.8241033554075997,
+        "min_lead_gap_m": 0.0,
+        "lateral_rate_clock": "physics_step",
+        "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+      },
+      "scenario_gate_exit": 2
+    },
+    {
+      "label": "B_sloop_asleep",
+      "track": "sloop",
+      "regime": "asleep",
+      "arm": "B",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:36:18.721909",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/B_sloop_asleep/recording_20261205_003621.h5",
+      "cadence": {
+        "pattern": "asleep",
+        "n_intervals": 1232,
+        "dt_median_ms": 35.51520000000252,
+        "dt_mean_ms": 47.3947887012987,
+        "regular_fraction": 0.028409090909090908,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 57.57470799563776,
+        "render_state": "free-running",
+        "render_frames_per_control": {
+          "2": 0.6233766233766234,
+          "3": 0.02922077922077922,
+          "4": 0.3449675324675325,
+          "other": 0.0024350649350649567
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "nearest_pair",
+        "single_line_completion": "lane_model"
+      },
+      "frames": 1233,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 32,
+        "WARN": 2,
+        "FAIL": 0,
+        "SKIP": 10,
+        "fail_ids": [],
+        "warn_ids": [
+          "speed_hold_authority",
+          "map_odometer_vs_gt"
+        ]
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.07941067310684,
+        "Control": 99.99995277287994,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 99.67043637689753,
+        "LaneCompliance": 100.0
+      },
+      "overall": 99.52707627477507,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 100.0,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 1233,
+          "valid_frames": 1233,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 0.050517380237579346,
+          "width_median_abs_m": 0.06118476390838623,
+          "penalty": 0.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 1232,
+              "frames": 1233,
+              "centre_median_abs_m": 0.050517380237579346,
+              "width_median_abs_m": 0.06118476390838623,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.7924435138702393,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 5.51500405515004,
+        "stale_raw_rate": 5.51500405515004,
+        "stale_hard_rate": 0.0,
+        "stale_fallback_visibility_rate": 5.51500405515004,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 100.0,
+        "lane_position_variance": 0.0034714244579569947,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": -0.009683767326073442,
+        "perception_centre_rms_error_m": 0.05970929414741496,
+        "lane_width_variance": 0.0014659704233371382,
+        "lane_line_jitter_p95": 0.05451004579663277,
+        "lane_line_jitter_p99": 0.08201802521944046,
+        "reference_jitter_p95": 0.036485083401203156,
+        "reference_jitter_p99": 0.06621965765953064,
+        "single_lane_rate": 0.0,
+        "right_lane_low_visibility_rate": 0.0,
+        "right_lane_edge_contact_rate": 0.0,
+        "left_lane_low_visibility_rate": 0.0
+      }
+    },
+    {
+      "label": "A_sloop_asleep",
+      "track": "sloop",
+      "regime": "asleep",
+      "arm": "A",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:37:28.313180",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/A_sloop_asleep/recording_20261205_003742.h5",
+      "cadence": {
+        "pattern": "asleep",
+        "n_intervals": 1222,
+        "dt_median_ms": 35.59634999999872,
+        "dt_mean_ms": 47.81708896072013,
+        "regular_fraction": 0.03927986906710311,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 57.704422612633,
+        "render_state": "free-running",
+        "render_frames_per_control": {
+          "2": 0.6039279869067103,
+          "3": 0.04091653027823241,
+          "4": 0.3518821603927987,
+          "other": 0.003273322422258529
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "class_median",
+        "single_line_completion": "legacy"
+      },
+      "frames": 1223,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 33,
+        "WARN": 2,
+        "FAIL": 0,
+        "SKIP": 9,
+        "fail_ids": [],
+        "warn_ids": [
+          "speed_hold_authority",
+          "map_odometer_vs_gt"
+        ]
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 97.77883173511226,
+        "Control": 99.99994685126194,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 99.64283850308092,
+        "LaneCompliance": 100.0
+      },
+      "overall": 99.45482716986658,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 100.0,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 1223,
+          "valid_frames": 1223,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 0.05288398265838623,
+          "width_median_abs_m": 0.06137585639953613,
+          "penalty": 0.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 1222,
+              "frames": 1223,
+              "centre_median_abs_m": 0.05288398265838623,
+              "width_median_abs_m": 0.06137585639953613,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.7926473021507263,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 0.0,
+        "stale_raw_rate": 0.0,
+        "stale_hard_rate": 0.0,
+        "stale_fallback_visibility_rate": 0.0,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 100.0,
+        "lane_position_variance": 0.0037733004646684173,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": -0.007445689945657625,
+        "perception_centre_rms_error_m": 0.061876803112598536,
+        "lane_width_variance": 0.0011371348204232262,
+        "lane_line_jitter_p95": 0.05110802501440048,
+        "lane_line_jitter_p99": 0.07712378352880478,
+        "reference_jitter_p95": 0.038036048412323,
+        "reference_jitter_p99": 0.06662920117378235,
+        "single_lane_rate": 0.0,
+        "right_lane_low_visibility_rate": 0.0,
+        "right_lane_edge_contact_rate": 0.0,
+        "left_lane_low_visibility_rate": 0.0
+      }
+    },
+    {
+      "label": "B_h65_asleep",
+      "track": "h65",
+      "regime": "asleep",
+      "arm": "B",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:38:49.046872",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/B_h65_asleep/recording_20261205_003851.h5",
+      "cadence": {
+        "pattern": "asleep",
+        "n_intervals": 1279,
+        "dt_median_ms": 35.09710000000155,
+        "dt_mean_ms": 46.87074124315872,
+        "regular_fraction": 0.03440187646598905,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 57.734249198208076,
+        "render_state": "free-running",
+        "render_frames_per_control": {
+          "2": 0.6348709929632526,
+          "3": 0.033620015637216574,
+          "4": 0.32525410476935107,
+          "other": 0.006254886630179812
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "nearest_pair",
+        "single_line_completion": "lane_model"
+      },
+      "frames": 1280,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 30,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 14,
+        "fail_ids": [],
+        "warn_ids": []
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.87345155650026,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "overall": 99.97043747368843,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 100.0,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 1280,
+          "valid_frames": 1280,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 0.002706468105316162,
+          "width_median_abs_m": 0.05394613742828369,
+          "penalty": 0.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 1279,
+              "frames": 1280,
+              "centre_median_abs_m": 0.002706468105316162,
+              "width_median_abs_m": 0.05394613742828369,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.8336472511291504,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 0.0,
+        "stale_raw_rate": 0.0,
+        "stale_hard_rate": 0.0,
+        "stale_fallback_visibility_rate": 0.0,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 100.0,
+        "lane_position_variance": 1.1544416376755726e-05,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": -0.003082577371969819,
+        "perception_centre_rms_error_m": 0.004587668212821856,
+        "lane_width_variance": 5.614658312144748e-05,
+        "lane_line_jitter_p95": 0.01587836816906929,
+        "lane_line_jitter_p99": 0.023209918290376663,
+        "reference_jitter_p95": 0.006094140931963921,
+        "reference_jitter_p99": 0.009722249582409859,
+        "single_lane_rate": 0.0,
+        "right_lane_low_visibility_rate": 0.0,
+        "right_lane_edge_contact_rate": 0.0,
+        "left_lane_low_visibility_rate": 0.0
+      }
+    },
+    {
+      "label": "A_h65_asleep",
+      "track": "h65",
+      "regime": "asleep",
+      "arm": "A",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:39:58.776569",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/A_h65_asleep/recording_20261205_004001.h5",
+      "cadence": {
+        "pattern": "asleep",
+        "n_intervals": 1256,
+        "dt_median_ms": 35.5262500000002,
+        "dt_mean_ms": 47.743048128980895,
+        "regular_fraction": 0.04538216560509554,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 57.718349323294206,
+        "render_state": "free-running",
+        "render_frames_per_control": {
+          "2": 0.6058917197452229,
+          "3": 0.04538216560509554,
+          "4": 0.3431528662420382,
+          "other": 0.005573248407643283
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "class_median",
+        "single_line_completion": "legacy"
+      },
+      "frames": 1257,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 30,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 14,
+        "fail_ids": [],
+        "warn_ids": []
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.8968820484225,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "overall": 99.97591098655663,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 100.0,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 1257,
+          "valid_frames": 1257,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 0.0061896443367004395,
+          "width_median_abs_m": 0.045848965644836426,
+          "penalty": 0.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 1256,
+              "frames": 1257,
+              "centre_median_abs_m": 0.0061896443367004395,
+              "width_median_abs_m": 0.045848965644836426,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.8334739804267883,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 0.0,
+        "stale_raw_rate": 0.0,
+        "stale_hard_rate": 0.0,
+        "stale_fallback_visibility_rate": 0.0,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 100.0,
+        "lane_position_variance": 4.219349710706649e-06,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": -0.006070836868756521,
+        "perception_centre_rms_error_m": 0.006408932048146565,
+        "lane_width_variance": 3.194616593511801e-05,
+        "lane_line_jitter_p95": 0.010101526975631714,
+        "lane_line_jitter_p99": 0.015945713967084885,
+        "reference_jitter_p95": 0.004116286523640156,
+        "reference_jitter_p99": 0.005989850498735905,
+        "single_lane_rate": 0.0,
+        "right_lane_low_visibility_rate": 0.0,
+        "right_lane_edge_contact_rate": 0.0,
+        "left_lane_low_visibility_rate": 0.0
+      }
+    },
+    {
+      "label": "B_L2_awake",
+      "track": "L2",
+      "regime": "awake",
+      "arm": "B",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:41:09.247657",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/B_L2_awake/recording_20261205_004111.h5",
+      "cadence": {
+        "pattern": "awake-mixed",
+        "n_intervals": 1947,
+        "dt_median_ms": 49.99920000000202,
+        "dt_mean_ms": 46.233767026194144,
+        "regular_fraction": 0.43656908063687727,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 59.6885726079216,
+        "render_state": "vsync-locked",
+        "render_frames_per_control": {
+          "2": 0.40729327170005136,
+          "3": 0.43759630200308164,
+          "4": 0.14843348741653825,
+          "other": 0.00667693888032872
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "nearest_pair",
+        "single_line_completion": "lane_model"
+      },
+      "frames": 1948,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 33,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 11,
+        "fail_ids": [],
+        "warn_ids": []
+      },
+      "layers": {
+        "Perception": 97.93275154004107,
+        "Trajectory": 99.14690081598253,
+        "Control": 99.99999589017901,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "overall": 99.57534623910544,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 70.17453798767967,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 1555,
+          "valid_frames": 1555,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 0.02249729633331299,
+          "width_median_abs_m": 0.05497944355010986,
+          "penalty": 0.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 676,
+              "frames": 677,
+              "centre_median_abs_m": 0.004953444004058838,
+              "width_median_abs_m": 0.05497944355010986,
+              "gt_width_m": 3.600000023841858,
+              "penalty": 0.0
+            },
+            {
+              "start_frame": 875,
+              "end_frame": 1191,
+              "frames": 317,
+              "centre_median_abs_m": 0.02249729633331299,
+              "width_median_abs_m": 0.028188228607177734,
+              "gt_width_m": 3.6000001430511475,
+              "penalty": 0.0
+            },
+            {
+              "start_frame": 1387,
+              "end_frame": 1947,
+              "frames": 561,
+              "centre_median_abs_m": 0.010625004768371582,
+              "width_median_abs_m": 0.053586483001708984,
+              "gt_width_m": 3.6000009775161743,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.49492642283439636,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 45.328542094455855,
+        "stale_raw_rate": 45.328542094455855,
+        "stale_hard_rate": 0.5646817248459959,
+        "stale_fallback_visibility_rate": 44.76386036960985,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 90.08726899383984,
+        "lane_position_variance": 0.001828692970270403,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": -0.016016498140966777,
+        "perception_centre_rms_error_m": 0.04652265515998416,
+        "lane_width_variance": 0.004564201857135588,
+        "lane_line_jitter_p95": 0.1558564007282257,
+        "lane_line_jitter_p99": 0.3018511235713959,
+        "reference_jitter_p95": 0.1188710480928421,
+        "reference_jitter_p99": 0.15000000596046448,
+        "single_lane_rate": 29.82546201232033,
+        "right_lane_low_visibility_rate": 29.82546201232033,
+        "right_lane_edge_contact_rate": 0.0,
+        "left_lane_low_visibility_rate": 29.82546201232033
+      },
+      "lc": {
+        "status": "ok",
+        "scored": true,
+        "target_source": "control/target_lane_index",
+        "lane_count": 3,
+        "lane_width_m": 3.6000001430511475,
+        "in_band_m": 0.9000000715255737,
+        "n_eligible": 1731,
+        "eligible_pct": 88.86036960985626,
+        "time_in_target_lane_frac": 1.0,
+        "ct_target_abs_p95_m": 2.982008934020996,
+        "lane_changes": [
+          {
+            "frame": 677,
+            "t_s": 31.02,
+            "from": 2,
+            "to": 1,
+            "outcome": "success",
+            "completion_s": 3.73
+          },
+          {
+            "frame": 1192,
+            "t_s": 54.84,
+            "from": 1,
+            "to": 2,
+            "outcome": "success",
+            "completion_s": 4.21
+          }
+        ],
+        "n_changes": 2,
+        "n_success": 2,
+        "n_aborted_justified": 0,
+        "abort_returns": [],
+        "n_failed": 0,
+        "n_incomplete": 0,
+        "n_aborted": 0,
+        "unintended_crossings": [],
+        "n_unintended_crossings": 0,
+        "n_abort_crossings": 0,
+        "lateral_accel_p95_mps2": 0.7315667985628407,
+        "lateral_jerk_p95_mps3": 0.74257429378731,
+        "min_lead_gap_m": 0.0,
+        "lateral_rate_clock": "physics_step",
+        "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+      },
+      "scenario_gate_exit": 0
+    },
+    {
+      "label": "A_L2_awake",
+      "track": "L2",
+      "regime": "awake",
+      "arm": "A",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:42:51.588337",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/A_L2_awake/recording_20261205_004254.h5",
+      "cadence": {
+        "pattern": "awake-mixed",
+        "n_intervals": 1942,
+        "dt_median_ms": 49.99920000000202,
+        "dt_mean_ms": 46.32637271884655,
+        "regular_fraction": 0.42224510813594235,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 59.667053855615954,
+        "render_state": "vsync-locked",
+        "render_frames_per_control": {
+          "2": 0.41246138002059735,
+          "3": 0.4237899073120494,
+          "4": 0.15653964984552007,
+          "other": 0.007209062821833201
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "class_median",
+        "single_line_completion": "legacy"
+      },
+      "frames": 1943,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 33,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 11,
+        "fail_ids": [],
+        "warn_ids": []
+      },
+      "layers": {
+        "Perception": 0.0,
+        "Trajectory": 99.14501979355032,
+        "Control": 99.99999312466677,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "overall": 88.89863829530174,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 0.0,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 1550,
+          "valid_frames": 1550,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 3.1863572150468826,
+          "width_median_abs_m": 3.4000003337860107,
+          "penalty": 100.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 678,
+              "frames": 679,
+              "centre_median_abs_m": 3.1094599664211273,
+              "width_median_abs_m": 3.399999976158142,
+              "gt_width_m": 3.600000023841858,
+              "penalty": 100.0
+            },
+            {
+              "start_frame": 876,
+              "end_frame": 1191,
+              "frames": 316,
+              "centre_median_abs_m": 3.182258792221546,
+              "width_median_abs_m": 3.399999864399433,
+              "gt_width_m": 3.6000001430511475,
+              "penalty": 100.0
+            },
+            {
+              "start_frame": 1388,
+              "end_frame": 1942,
+              "frames": 555,
+              "centre_median_abs_m": 3.1863572150468826,
+              "width_median_abs_m": 3.4000003337860107,
+              "gt_width_m": 3.5999996662139893,
+              "penalty": 100.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.49424460530281067,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 0.0,
+        "stale_raw_rate": 0.0,
+        "stale_hard_rate": 0.0,
+        "stale_fallback_visibility_rate": 0.0,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 82.09437779968906,
+        "lane_position_variance": 0.12905622200310943,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": 3.1245391484282985,
+        "perception_centre_rms_error_m": 3.1457758872205845,
+        "lane_width_variance": 1.6408265380514599e-10,
+        "lane_line_jitter_p95": 0.12126505374908447,
+        "lane_line_jitter_p99": 1.5985833406448364,
+        "reference_jitter_p95": 0.15000009536743164,
+        "reference_jitter_p99": 0.15000057220458984,
+        "single_lane_rate": 100.0,
+        "right_lane_low_visibility_rate": 100.0,
+        "right_lane_edge_contact_rate": 0.0514668039114771,
+        "left_lane_low_visibility_rate": 100.0
+      },
+      "lc": {
+        "status": "ok",
+        "scored": true,
+        "target_source": "control/target_lane_index",
+        "lane_count": 3,
+        "lane_width_m": 3.6000001430511475,
+        "in_band_m": 0.9000000715255737,
+        "n_eligible": 1723,
+        "eligible_pct": 88.67730313947504,
+        "time_in_target_lane_frac": 1.0,
+        "ct_target_abs_p95_m": 2.8962798118591304,
+        "lane_changes": [
+          {
+            "frame": 679,
+            "t_s": 31.15,
+            "from": 2,
+            "to": 1,
+            "outcome": "success",
+            "completion_s": 3.77
+          },
+          {
+            "frame": 1192,
+            "t_s": 54.95,
+            "from": 1,
+            "to": 2,
+            "outcome": "success",
+            "completion_s": 4.22
+          }
+        ],
+        "n_changes": 2,
+        "n_success": 2,
+        "n_aborted_justified": 0,
+        "abort_returns": [],
+        "n_failed": 0,
+        "n_incomplete": 0,
+        "n_aborted": 0,
+        "unintended_crossings": [],
+        "n_unintended_crossings": 0,
+        "n_abort_crossings": 0,
+        "lateral_accel_p95_mps2": 0.7246671896427112,
+        "lateral_jerk_p95_mps3": 0.7265985012046361,
+        "min_lead_gap_m": 0.0,
+        "lateral_rate_clock": "physics_step",
+        "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+      },
+      "scenario_gate_exit": 2
+    },
+    {
+      "label": "B_C1_awake",
+      "track": "C1",
+      "regime": "awake",
+      "arm": "B",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:44:33.163838",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/B_C1_awake/recording_20261205_004435.h5",
+      "cadence": {
+        "pattern": "awake-mixed",
+        "n_intervals": 2585,
+        "dt_median_ms": 49.99920000000202,
+        "dt_mean_ms": 46.40874640618956,
+        "regular_fraction": 0.4653771760154739,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 59.69158348441058,
+        "render_state": "vsync-locked",
+        "render_frames_per_control": {
+          "2": 0.388394584139265,
+          "3": 0.46499032882011604,
+          "4": 0.14042553191489363,
+          "other": 0.006189555125725388
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "nearest_pair",
+        "single_line_completion": "lane_model"
+      },
+      "frames": 2586,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 33,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 11,
+        "fail_ids": [],
+        "warn_ids": []
+      },
+      "layers": {
+        "Perception": 99.01044083526682,
+        "Trajectory": 99.35755095911922,
+        "Control": 99.99999140347131,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "overall": 99.74204062277272,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 80.51044083526682,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 2199,
+          "valid_frames": 2199,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 0.14827275276184082,
+          "width_median_abs_m": 0.09868037700653076,
+          "penalty": 0.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 789,
+              "frames": 790,
+              "centre_median_abs_m": 0.007389813661575317,
+              "width_median_abs_m": 0.04763436317443848,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 0.0
+            },
+            {
+              "start_frame": 983,
+              "end_frame": 1297,
+              "frames": 315,
+              "centre_median_abs_m": 0.14827275276184082,
+              "width_median_abs_m": 0.09868037700653076,
+              "gt_width_m": 3.599999785423279,
+              "penalty": 0.0
+            },
+            {
+              "start_frame": 1492,
+              "end_frame": 2585,
+              "frames": 1094,
+              "centre_median_abs_m": 0.04134967923164368,
+              "width_median_abs_m": 0.04469752311706543,
+              "gt_width_m": 3.6000008583068848,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.7334600687026978,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 1.160092807424594,
+        "stale_raw_rate": 1.160092807424594,
+        "stale_hard_rate": 0.27068832173240526,
+        "stale_fallback_visibility_rate": 0.8894044856921888,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 95.25522041763341,
+        "lane_position_variance": 0.002084040269912053,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": -0.0396162789753753,
+        "perception_centre_rms_error_m": 0.07776620914021737,
+        "lane_width_variance": 0.0005238110163724277,
+        "lane_line_jitter_p95": 0.2223207950592041,
+        "lane_line_jitter_p99": 0.2851461172103882,
+        "reference_jitter_p95": 0.13022871315479279,
+        "reference_jitter_p99": 0.15000000596046448,
+        "single_lane_rate": 19.489559164733176,
+        "right_lane_low_visibility_rate": 19.489559164733176,
+        "right_lane_edge_contact_rate": 0.0,
+        "left_lane_low_visibility_rate": 19.489559164733176
+      },
+      "lc": {
+        "status": "ok",
+        "scored": true,
+        "target_source": "control/target_lane_index",
+        "lane_count": 2,
+        "lane_width_m": 3.5999999046325684,
+        "in_band_m": 0.8999999523162842,
+        "n_eligible": 2363,
+        "eligible_pct": 91.37664346481051,
+        "time_in_target_lane_frac": 1.0,
+        "ct_target_abs_p95_m": 2.051715135574345,
+        "lane_changes": [
+          {
+            "frame": 790,
+            "t_s": 36.15,
+            "from": 1,
+            "to": 0,
+            "outcome": "success",
+            "completion_s": 3.98
+          },
+          {
+            "frame": 1298,
+            "t_s": 59.8,
+            "from": 0,
+            "to": 1,
+            "outcome": "success",
+            "completion_s": 3.51
+          }
+        ],
+        "n_changes": 2,
+        "n_success": 2,
+        "n_aborted_justified": 0,
+        "abort_returns": [],
+        "n_failed": 0,
+        "n_incomplete": 0,
+        "n_aborted": 0,
+        "unintended_crossings": [],
+        "n_unintended_crossings": 0,
+        "n_abort_crossings": 0,
+        "lateral_accel_p95_mps2": 0.7300936977069075,
+        "lateral_jerk_p95_mps3": 0.8764020601908018,
+        "min_lead_gap_m": 0.0,
+        "lateral_rate_clock": "physics_step",
+        "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+      },
+      "scenario_gate_exit": 0
+    },
+    {
+      "label": "A_C1_awake",
+      "track": "C1",
+      "regime": "awake",
+      "arm": "A",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:46:44.969804",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/A_C1_awake/recording_20261205_004659.h5",
+      "cadence": {
+        "pattern": "awake-mixed",
+        "n_intervals": 2562,
+        "dt_median_ms": 49.999520000000516,
+        "dt_mean_ms": 46.8384619203747,
+        "regular_fraction": 0.4886807181889149,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 59.70828633796235,
+        "render_state": "vsync-locked",
+        "render_frames_per_control": {
+          "2": 0.3665105386416862,
+          "3": 0.4879000780640125,
+          "4": 0.1366120218579235,
+          "other": 0.00897736143637784
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "class_median",
+        "single_line_completion": "legacy"
+      },
+      "frames": 2563,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 33,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 11,
+        "fail_ids": [],
+        "warn_ids": []
+      },
+      "layers": {
+        "Perception": 12.383386952570461,
+        "Trajectory": 99.21519825172015,
+        "Control": 99.99999737785495,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "overall": 90.26502423688264,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 99.21966445571596,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 2179,
+          "valid_frames": 2179,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 1.5486458241939545,
+          "width_median_abs_m": 0.08755302429199219,
+          "penalty": 84.76643747193208,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 785,
+              "frames": 786,
+              "centre_median_abs_m": 0.00684019923210144,
+              "width_median_abs_m": 0.04583299160003662,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 0.0
+            },
+            {
+              "start_frame": 979,
+              "end_frame": 1288,
+              "frames": 310,
+              "centre_median_abs_m": 1.5486458241939545,
+              "width_median_abs_m": 0.08755302429199219,
+              "gt_width_m": 3.5999990701675415,
+              "penalty": 84.76643747193208
+            },
+            {
+              "start_frame": 1480,
+              "end_frame": 2562,
+              "frames": 1083,
+              "centre_median_abs_m": 0.04413551092147827,
+              "width_median_abs_m": 0.0411221981048584,
+              "gt_width_m": 3.5999979972839355,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.7334774732589722,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 19.001170503316427,
+        "stale_raw_rate": 19.001170503316427,
+        "stale_hard_rate": 19.001170503316427,
+        "stale_fallback_visibility_rate": 0.0,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 100.0,
+        "lane_position_variance": 0.06549042563736004,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": 0.21609165158609878,
+        "perception_centre_rms_error_m": 0.6831151255642132,
+        "lane_width_variance": 0.0005193745166719156,
+        "lane_line_jitter_p95": 0.016962910071015358,
+        "lane_line_jitter_p99": 0.06092071160674095,
+        "reference_jitter_p95": 0.00947414431720972,
+        "reference_jitter_p99": 0.1499999761581421,
+        "single_lane_rate": 0.7803355442840421,
+        "right_lane_low_visibility_rate": 0.7803355442840421,
+        "right_lane_edge_contact_rate": 0.07803355442840422,
+        "left_lane_low_visibility_rate": 0.0
+      },
+      "lc": {
+        "status": "ok",
+        "scored": true,
+        "target_source": "control/target_lane_index",
+        "lane_count": 2,
+        "lane_width_m": 3.5999999046325684,
+        "in_band_m": 0.8999999523162842,
+        "n_eligible": 2346,
+        "eligible_pct": 91.53335934451815,
+        "time_in_target_lane_frac": 1.0,
+        "ct_target_abs_p95_m": 1.9705581367015839,
+        "lane_changes": [
+          {
+            "frame": 786,
+            "t_s": 36.27,
+            "from": 1,
+            "to": 0,
+            "outcome": "success",
+            "completion_s": 4.0
+          },
+          {
+            "frame": 1289,
+            "t_s": 60.0,
+            "from": 0,
+            "to": 1,
+            "outcome": "success",
+            "completion_s": 3.53
+          }
+        ],
+        "n_changes": 2,
+        "n_success": 2,
+        "n_aborted_justified": 0,
+        "abort_returns": [],
+        "n_failed": 0,
+        "n_incomplete": 0,
+        "n_aborted": 0,
+        "unintended_crossings": [],
+        "n_unintended_crossings": 0,
+        "n_abort_crossings": 0,
+        "lateral_accel_p95_mps2": 0.8015380899111129,
+        "lateral_jerk_p95_mps3": 0.9257364273069383,
+        "min_lead_gap_m": 0.0,
+        "lateral_rate_clock": "physics_step",
+        "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+      },
+      "scenario_gate_exit": 2
+    },
+    {
+      "label": "B_sloop_awake",
+      "track": "sloop",
+      "regime": "awake",
+      "arm": "B",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:49:09.838510",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/B_sloop_awake/recording_20261205_004912.h5",
+      "cadence": {
+        "pattern": "awake-mixed",
+        "n_intervals": 1262,
+        "dt_median_ms": 49.99920000000202,
+        "dt_mean_ms": 46.34140451664025,
+        "regular_fraction": 0.41362916006339145,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 59.62433925769821,
+        "render_state": "vsync-locked",
+        "render_frames_per_control": {
+          "2": 0.41759112519809827,
+          "3": 0.4144215530903328,
+          "4": 0.15847860538827258,
+          "other": 0.009508716323296307
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "nearest_pair",
+        "single_line_completion": "lane_model"
+      },
+      "frames": 1263,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 32,
+        "WARN": 2,
+        "FAIL": 0,
+        "SKIP": 10,
+        "fail_ids": [],
+        "warn_ids": [
+          "speed_hold_authority",
+          "map_odometer_vs_gt"
+        ]
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 97.92098493114429,
+        "Control": 99.99992078651988,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 99.75081626407062,
+        "LaneCompliance": 100.0
+      },
+      "overall": 99.49597898204065,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 100.0,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 1263,
+          "valid_frames": 1263,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 0.05033683776855469,
+          "width_median_abs_m": 0.06380689144134521,
+          "penalty": 0.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 1262,
+              "frames": 1263,
+              "centre_median_abs_m": 0.05033683776855469,
+              "width_median_abs_m": 0.06380689144134521,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.7927901148796082,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 4.908946951702296,
+        "stale_raw_rate": 4.908946951702296,
+        "stale_hard_rate": 0.0,
+        "stale_fallback_visibility_rate": 4.908946951702296,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 100.0,
+        "lane_position_variance": 0.0034802029383942824,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": -0.009913239749008384,
+        "perception_centre_rms_error_m": 0.059820358246299415,
+        "lane_width_variance": 0.0014133670784153111,
+        "lane_line_jitter_p95": 0.05435985326766968,
+        "lane_line_jitter_p99": 0.08589956164360046,
+        "reference_jitter_p95": 0.03815947100520134,
+        "reference_jitter_p99": 0.07015804201364517,
+        "single_lane_rate": 0.0,
+        "right_lane_low_visibility_rate": 0.0,
+        "right_lane_edge_contact_rate": 0.0,
+        "left_lane_low_visibility_rate": 0.0
+      }
+    },
+    {
+      "label": "A_sloop_awake",
+      "track": "sloop",
+      "regime": "awake",
+      "arm": "A",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:50:19.403805",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/A_sloop_awake/recording_20261205_005022.h5",
+      "cadence": {
+        "pattern": "awake-mixed",
+        "n_intervals": 1251,
+        "dt_median_ms": 49.99920000000202,
+        "dt_mean_ms": 46.6829404716227,
+        "regular_fraction": 0.42046362909672264,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 59.708593758798614,
+        "render_state": "vsync-locked",
+        "render_frames_per_control": {
+          "2": 0.4028776978417266,
+          "3": 0.4196642685851319,
+          "4": 0.16946442845723422,
+          "other": 0.007993605115907298
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "class_median",
+        "single_line_completion": "legacy"
+      },
+      "frames": 1252,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 33,
+        "WARN": 2,
+        "FAIL": 0,
+        "SKIP": 9,
+        "fail_ids": [],
+        "warn_ids": [
+          "speed_hold_authority",
+          "map_odometer_vs_gt"
+        ]
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 97.91770242709644,
+        "Control": 99.99991884745354,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 99.7883836071451,
+        "LaneCompliance": 100.0
+      },
+      "overall": 99.4979768829489,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 100.0,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 1252,
+          "valid_frames": 1252,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 0.052458733320236206,
+          "width_median_abs_m": 0.06011176109313965,
+          "penalty": 0.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 1251,
+              "frames": 1252,
+              "centre_median_abs_m": 0.052458733320236206,
+              "width_median_abs_m": 0.06011176109313965,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.792595386505127,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 0.0,
+        "stale_raw_rate": 0.0,
+        "stale_hard_rate": 0.0,
+        "stale_fallback_visibility_rate": 0.0,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 100.0,
+        "lane_position_variance": 0.0037635528242134153,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": -0.00840104073762132,
+        "perception_centre_rms_error_m": 0.06192035456688365,
+        "lane_width_variance": 0.0011644044258241528,
+        "lane_line_jitter_p95": 0.05073660612106323,
+        "lane_line_jitter_p99": 0.08029007911682129,
+        "reference_jitter_p95": 0.03470809757709503,
+        "reference_jitter_p99": 0.07011730968952179,
+        "single_lane_rate": 0.0,
+        "right_lane_low_visibility_rate": 0.0,
+        "right_lane_edge_contact_rate": 0.0,
+        "left_lane_low_visibility_rate": 0.07987220447284345
+      }
+    },
+    {
+      "label": "B_h65_awake",
+      "track": "h65",
+      "regime": "awake",
+      "arm": "B",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:51:28.019945",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/B_h65_awake/recording_20261205_005130.h5",
+      "cadence": {
+        "pattern": "awake-mixed",
+        "n_intervals": 1298,
+        "dt_median_ms": 49.99920000000202,
+        "dt_mean_ms": 46.1885943220339,
+        "regular_fraction": 0.38906009244992296,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 59.66268136166374,
+        "render_state": "vsync-locked",
+        "render_frames_per_control": {
+          "2": 0.43682588597842836,
+          "3": 0.3882896764252696,
+          "4": 0.16563944530046226,
+          "other": 0.009244992295839749
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "nearest_pair",
+        "single_line_completion": "lane_model"
+      },
+      "frames": 1299,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 30,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 14,
+        "fail_ids": [],
+        "warn_ids": []
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.82220586565225,
+        "Control": 99.9999942944051,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "overall": 99.9584654414734,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 100.0,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 1299,
+          "valid_frames": 1299,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 0.002978026866912842,
+          "width_median_abs_m": 0.053620219230651855,
+          "penalty": 0.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 1298,
+              "frames": 1299,
+              "centre_median_abs_m": 0.002978026866912842,
+              "width_median_abs_m": 0.053620219230651855,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.8342112302780151,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 0.0,
+        "stale_raw_rate": 0.0,
+        "stale_hard_rate": 0.0,
+        "stale_fallback_visibility_rate": 0.0,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 100.0,
+        "lane_position_variance": 1.2231277031180829e-05,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": -0.0032775449789515638,
+        "perception_centre_rms_error_m": 0.004793076060342819,
+        "lane_width_variance": 5.6032464846594676e-05,
+        "lane_line_jitter_p95": 0.015515178442001343,
+        "lane_line_jitter_p99": 0.021718334406614304,
+        "reference_jitter_p95": 0.005065992474555969,
+        "reference_jitter_p99": 0.008784343488514423,
+        "single_lane_rate": 0.0,
+        "right_lane_low_visibility_rate": 0.0,
+        "right_lane_edge_contact_rate": 0.0,
+        "left_lane_low_visibility_rate": 0.0
+      }
+    },
+    {
+      "label": "A_h65_awake",
+      "track": "h65",
+      "regime": "awake",
+      "arm": "A",
+      "launch_exit": 0,
+      "started_at": "2026-12-05T00:52:38.211321",
+      "valid": true,
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/A_h65_awake/recording_20261205_005240.h5",
+      "cadence": {
+        "pattern": "awake-mixed",
+        "n_intervals": 1293,
+        "dt_median_ms": 49.99920000000202,
+        "dt_mean_ms": 46.39105549110596,
+        "regular_fraction": 0.4253673627223511,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 59.68294476653292,
+        "render_state": "vsync-locked",
+        "render_frames_per_control": {
+          "2": 0.4137664346481052,
+          "3": 0.42304717710750195,
+          "4": 0.15390564578499613,
+          "other": 0.009280742459396696
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "class_median",
+        "single_line_completion": "legacy"
+      },
+      "frames": 1294,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 30,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 14,
+        "fail_ids": [],
+        "warn_ids": []
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.88661588471251,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "overall": 99.97351274501052,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 100.0,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 1294,
+          "valid_frames": 1294,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 0.006228119134902954,
+          "width_median_abs_m": 0.04585486650466919,
+          "penalty": 0.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 1293,
+              "frames": 1294,
+              "centre_median_abs_m": 0.006228119134902954,
+              "width_median_abs_m": 0.04585486650466919,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.8337342143058777,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 0.0,
+        "stale_raw_rate": 0.0,
+        "stale_hard_rate": 0.0,
+        "stale_fallback_visibility_rate": 0.0,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 100.0,
+        "lane_position_variance": 3.966291885920565e-06,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": -0.006080983411031307,
+        "perception_centre_rms_error_m": 0.006398800757263701,
+        "lane_width_variance": 4.077860503968132e-05,
+        "lane_line_jitter_p95": 0.00993957556784153,
+        "lane_line_jitter_p99": 0.01710682362318039,
+        "reference_jitter_p95": 0.004330076277256012,
+        "reference_jitter_p99": 0.005666668526828289,
+        "single_lane_rate": 0.0,
+        "right_lane_low_visibility_rate": 0.0,
+        "right_lane_edge_contact_rate": 0.0,
+        "left_lane_low_visibility_rate": 0.0
+      }
+    }
+  ],
+  "invalid_previous_round": {
+    "directory": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round2",
+    "reason": "Missing decoder/completion arm keys in runtime snapshots; preserved INVALID after 3 cells"
+  },
+  "diagnostics": [
+    {
+      "track": "hairpin_15",
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_diagnostics/hairpin_15/recording_20261205_005407.h5",
+      "valid": true,
+      "cadence": {
+        "pattern": "awake-mixed",
+        "n_intervals": 1286,
+        "dt_median_ms": 49.99920000000202,
+        "dt_mean_ms": 46.638623250388804,
+        "regular_fraction": 0.42457231726283046,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 59.6564269034338,
+        "render_state": "vsync-locked",
+        "render_frames_per_control": {
+          "2": 0.40668740279937793,
+          "3": 0.4230171073094868,
+          "4": 0.1578538102643857,
+          "other": 0.01244167962674958
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "nearest_pair",
+        "single_line_completion": "lane_model"
+      },
+      "frames": 1287,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 32,
+        "WARN": 2,
+        "FAIL": 0,
+        "SKIP": 10,
+        "fail_ids": [],
+        "warn_ids": [
+          "throttle_band",
+          "map_odometer_vs_gt"
+        ]
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 96.97271754270886,
+        "Control": 99.99986025749789,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "overall": 99.29279003283956,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 100.0,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 1287,
+          "valid_frames": 1287,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 0.03154003620147705,
+          "width_median_abs_m": 0.06429910659790039,
+          "penalty": 0.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 1286,
+              "frames": 1287,
+              "centre_median_abs_m": 0.03154003620147705,
+              "width_median_abs_m": 0.06429910659790039,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.8188515305519104,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 3.4965034965034967,
+        "stale_raw_rate": 3.4965034965034967,
+        "stale_hard_rate": 0.0,
+        "stale_fallback_visibility_rate": 3.4965034965034967,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 100.0,
+        "lane_position_variance": 0.04157027473265802,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": -0.04453333155212239,
+        "perception_centre_rms_error_m": 0.2086947348444356,
+        "lane_width_variance": 0.0294989711595194,
+        "lane_line_jitter_p95": 0.08228367567062378,
+        "lane_line_jitter_p99": 0.19795310497283936,
+        "reference_jitter_p95": 0.06992733478546143,
+        "reference_jitter_p99": 0.14249998331069946,
+        "single_lane_rate": 0.0,
+        "right_lane_low_visibility_rate": 0.0,
+        "right_lane_edge_contact_rate": 0.2331002331002331,
+        "left_lane_low_visibility_rate": 0.6216006216006216
+      },
+      "recorded_masks": 1287
+    },
+    {
+      "track": "hill_highway",
+      "recording": "/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_diagnostics/hill_highway/recording_20261205_005526.h5",
+      "valid": true,
+      "cadence": {
+        "pattern": "awake-mixed",
+        "n_intervals": 1934,
+        "dt_median_ms": 49.99930000000319,
+        "dt_mean_ms": 46.5010056876939,
+        "regular_fraction": 0.6054808686659773,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 59.833501106505246,
+        "render_state": "vsync-locked",
+        "render_frames_per_control": {
+          "2": 0.3112719751809721,
+          "3": 0.6049638055842813,
+          "4": 0.0796277145811789,
+          "other": 0.004136504653567741
+        },
+        "clock_field": "vehicle/timestamps"
+      },
+      "switches": {
+        "lane_assignment": "nearest_pair",
+        "single_line_completion": "lane_model"
+      },
+      "frames": 1935,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "lint": {
+        "PASS": 35,
+        "WARN": 1,
+        "FAIL": 0,
+        "SKIP": 8,
+        "fail_ids": [],
+        "warn_ids": [
+          "throttle_band"
+        ]
+      },
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.25563183771409,
+        "Control": 99.99996471297524,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "overall": 99.59250003692055,
+      "perception": {
+        "lane_detection_rate": 100.0,
+        "lane_detection_basis": "lane_pair",
+        "lane_pair_delivery_rate": 100.0,
+        "two_line_detection_rate": 100.0,
+        "lane_pair_fields_available": true,
+        "accuracy_scoring_enabled": true,
+        "lane_accuracy": {
+          "status": "measured",
+          "frame": "recorded_lookahead_gt",
+          "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+          "eligible_frames": 1935,
+          "valid_frames": 1935,
+          "coverage_pct": 100.0,
+          "centre_median_abs_m": 0.01468580961227417,
+          "width_median_abs_m": 0.03820645809173584,
+          "penalty": 0.0,
+          "stretches": [
+            {
+              "start_frame": 0,
+              "end_frame": 1934,
+              "frames": 1935,
+              "centre_median_abs_m": 0.01468580961227417,
+              "width_median_abs_m": 0.03820645809173584,
+              "gt_width_m": 3.5999999046325684,
+              "penalty": 0.0
+            }
+          ]
+        },
+        "perception_confidence_mean": 0.8092035055160522,
+        "perception_jumps_detected": 0,
+        "perception_instability_detected": 0,
+        "perception_extreme_coeffs_detected": 0,
+        "perception_invalid_width_detected": 0,
+        "stale_perception_rate": 3.10077519379845,
+        "stale_raw_rate": 3.10077519379845,
+        "stale_hard_rate": 0.0,
+        "stale_fallback_visibility_rate": 3.10077519379845,
+        "blind_perception_rate": 0.0,
+        "blind_perception_penalty": 0.0,
+        "perception_stability_score": 100.0,
+        "lane_position_variance": 0.00015439195888020175,
+        "perception_stability_reference": "gt_residual",
+        "perception_centre_bias_m": -0.013377477525124562,
+        "perception_centre_rms_error_m": 0.018257843898319828,
+        "lane_width_variance": 0.0028436464931330895,
+        "lane_line_jitter_p95": 0.04716508835554123,
+        "lane_line_jitter_p99": 0.09816116839647293,
+        "reference_jitter_p95": 0.023952830582857132,
+        "reference_jitter_p99": 0.04634339362382889,
+        "single_lane_rate": 0.0,
+        "right_lane_low_visibility_rate": 0.0,
+        "right_lane_edge_contact_rate": 0.0,
+        "left_lane_low_visibility_rate": 0.0
+      },
+      "recorded_masks": 1935
+    }
+  ],
+  "validation": {
+    "full_suite": {
+      "passed": 6383,
+      "skipped": 18,
+      "xfailed": 8,
+      "note": "Promoted config; final lint policy followed by targeted tests"
+    },
+    "final_focused_passed": 139,
+    "timing": {
+      "passed": 4,
+      "xpassed": 1
+    },
+    "golden_baselines": "HOLD \u2014 all six unchanged",
+    "existing_warnings": "Hairpin throttle_band/map_odometer_vs_gt and hill throttle_band reproduced on the registered golden recordings",
+    "final_lane_agreement_lint": "PASS on all eight B recordings"
+  },
+  "defaults": {
+    "perception.lane_assignment": "nearest_pair",
+    "perception.single_line_completion": "lane_model",
+    "scoring.PERCEPTION_DETECTION_BASIS": "lane_pair",
+    "scoring.PERCEPTION_ACCURACY_SCORING": true
+  },
+  "limitations": [
+    "One fresh run per A/B cell; awake regime was awake-mixed",
+    "Hairpin and hill diagnostics are one awake sample each",
+    "Remaining L/abort/traffic scenarios are not freshly validated for this decoder",
+    "Steering uses the map lane model; completion uses its width and the existing GT lookahead depth",
+    "One pre-existing corrupt pool HDF5 excluded from the scoring replay"
+  ]
+}

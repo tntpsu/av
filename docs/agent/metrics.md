@@ -1,6 +1,6 @@
 # Metrics — What We Measure, Why, and What's Missing
 
-**Last updated:** 2026-12-01 18:50 (§7b: lane-change rates of the car's pose are timed on the physics step — `POSE_RATE_TIME_BASE = "physics_step"`). Previous: 2026-11-21 21:33 (§3b oscillation growth: a GROWING stretch needs a last window ≥ 10 mm; §3 two history rows.).
+**Last updated:** 2026-12-05 01:03 — §3d: delivered-lane and absolute-accuracy scoring validated; final lint/gate parity. Previous: 2026-12-01 18:50 — lane-change pose rates on the physics step.
 **Companion docs:** `docs/agent/performance.md` (cadence/latency), `docs/ODD.md` (operating envelope)
 
 This is the reasoning layer behind `tools/scoring_registry.py`. The registry
@@ -111,7 +111,7 @@ stationary. `drive_summary_core.oscillation_envelope_growth()`:
   (`vehicle/ground_truth_lookahead_distance`), on frames valid for both (finite, width 2–10 m, |centre| < 5 m).
 - Stretches = maximal runs of frames outside a lane-change manoeuvre window. Variance = frame-weighted, about each stretch's OWN mean; stretches of ≤ 10 valid frames are
   dropped. No manoeuvre → one stretch → plain `np.var(residual)`.
-- Scored: the two variances against the unchanged 0.1 / 0.2 m² thresholds. Reported, not scored: `perception_centre_bias_m`, `perception_centre_rms_error_m`.
+- Scored: the two variances against the unchanged 0.1 / 0.2 m² thresholds. Reported, not scored by this stability term: `perception_centre_bias_m`, `perception_centre_rms_error_m`. Absolute accuracy is scored separately since 2026-12-05 (§3d).
 - What it no longer charges: road curvature at the lookahead and the car's own lateral motion (Trajectory and Control score those). What it still charges: detector noise,
   a lane-identity change outside a manoeuvre window.
 - Known limits: on the 3-lane track the perceived pair is not the GT lane (lint `perception_lines_vs_gt_lane` labels it); the 0.1 m² threshold is nearly inert on the
@@ -119,6 +119,28 @@ stationary. `drive_summary_core.oscillation_envelope_growth()`:
 - Kill-switch `"vehicle_frame"` reproduces the legacy numbers bit for bit; fallback frames are named in `perception_quality.perception_stability_reference`.
 
 ---
+
+### 3d. Lane delivery and absolute accuracy (2026-12-05, T-METRIC-PERCEPTION-DETECTION-PROXY)
+
+`PERCEPTION_DETECTION_BASIS = "lane_pair"` counts delivered finite, ordered left/right positions with width [1, 10] m. It does not
+require two visible decoder lines. `two_line_detection_rate` remains diagnostic; `line_count` restores the old detection deduction.
+`PERCEPTION_ACCURACY_SCORING = True` adds `Lane Accuracy vs GT`, implemented in `tools/perception_quality.py`:
+
+- Use the recorded perceived and GT lines at their shared lookahead, all road curvatures, outside the existing manoeuvre windows.
+- Each maximal between-manoeuvre stretch needs ≥ 50 valid paired frames. Compute median ABSOLUTE centre and width errors; signed errors cannot cancel.
+- Free bands: centre 0.15 m, width 0.25 m. Normalize the excess to (half GT width − 0.15) and (GT width − 0.25), respectively.
+  Deduction = `min(100, 100 * max(0, normalized centre excess, normalized width excess))`, taking the WORST eligible stretch.
+  Thus a stable lane one full lane away cannot score well, and a shorter passing segment cannot disappear into a whole-drive median.
+- Missing GT, invalid pairs and insufficient samples are explicitly unmeasured, with coverage and per-stretch results in `perception_quality.lane_accuracy`.
+  No deduction on an unmeasurable accuracy term does not establish a pass; the lane-change gate requires measured accuracy when enabled.
+- Stability remains demeaned (the separate noise measurement); jitter/stale deductions remain. Median accuracy does not bound transient tails.
+- `False` disables the accuracy deduction. PhilViz shares the scorer and exposes both registry switches. With the accuracy-aware ruler active,
+  the lane-change gate enforces Perception ≥ 95 with no multi-lane exception; the old ruler restores the historical exemption explicitly.
+
+Revalidation: `tools/analyze/revalidate_perception.py`. Initial full replay: 589 readable pool/round-1 recordings, every other layer identical,
+six goldens unchanged; one preserved pre-existing corrupt file excluded. 248 Perception scores changed. Old L2 ≈ 77 → 0; correct decoder
+round-1 L2 ≈ 92 → 98; old C1 ≈ 97 → 10–14, corrected C1 ≈ 95 → 97.3–97.5. This is scoring drift on identical recordings, not new car behaviour.
+Do not compare Perception/overall across 2026-12-05. Baselines HOLD because all six registered goldens have zero delta.
 
 ## 4. Saturating caps destroy ranking
 

@@ -1,0 +1,74 @@
+{
+  "started_at": "2026-12-05T19:07:08.132764-05:00",
+  "authorization": "User no longer using Mac; explicitly permits screen on and off tests",
+  "phase": "PROMOTED; O5 registered both-regime coverage complete",
+  "candidate": "/Users/philtullai/av/data/segmentation_geometry_candidate_20261205_round8/candidate_2/candidate.pt",
+  "candidate_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+  "baseline_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+  "config_sha256": "ef016cefadbaf1b0d952380b7d7eb6a5761c01cb92d45c3c7da4932c81c56ba2",
+  "implementation_sha256": {
+    "training/scripts/train_geometry_candidate.py": "fba31d8a2732c9304adb930c35722fcbd7e6e8b517779ff91a7f88a354c928fc",
+    "training/utils/segmentation_loss.py": "6ad6ff41dd97d26e707f8d66371b6cf4607b24c829a7e4a157e6a40bf1ff3001",
+    "perception/models/segmentation_model.py": "7978c6533184ad55e2ebceee60936b8b28ccf1a780010db119ca707f4379932a",
+    "tests/test_geometry_candidate.py": "6c67766faba3a0ef3d00a87288ad7385aadc20c2c1a62f3451ea9cf10d5d1830",
+    "tests/test_segmentation_loss.py": "560f20dd1473513cd04995cbb73d75f04bd2d09b6c6d4f23cac3643e6c120f44",
+    "tests/test_segmentation_refinement.py": "a70a05e33a83b8f4640a36725ec226087c3e486795ea888972f27cf03b3589dc",
+    "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+    "training/scripts/prepare_geometry_dataset.py": "b8dcf45c9e7f7e85813400746e08b8699711752c93c5a88b3cbb9f18a3887028",
+    "tools/analyze/analyze_fiducial_reprojection_static.py": "a863cb8a6a4ce71e159a25e41bd1c15937389c84645309229ac6fc7e9487765a",
+    "perception/inference.py": "12f89e1fbb0ab15359523c0f502e597dafada40c717632f501b76224063dd10d",
+    "perception/lookahead_row.py": "3488eb6c1bfa05766c4bfc5d16167580bd86a7379f8555ba7075a29542062ee0",
+    "tools/analyze/segmentation_decoder_replay.py": "fb75bb8f0c49257d38f8e76e317fe00331beb93baf7a87c51694436a5dbe9c11"
+  },
+  "registry_sha256": "d9168c060be449489d7d913748f7d1fa6894659cfd6bd0fdd54124b414c0b8a2",
+  "promoted": true,
+  "asleep_pairs_session_id": null,
+  "awake_only": false,
+  "display_states_authorized": [
+    "asleep",
+    "awake"
+  ],
+  "harness_selfcheck_required_before_broad": false,
+  "compatibility_stage": "Prepared two preview loader changes; not installed",
+  "next": [
+    "O4 exits and on-ramp merges; no speed expansion",
+    "Preserve map/GT and rear-sensing limitations"
+  ],
+  "harness_selfcheck": "PASS v2; older C4 reference correctly rejected for missing model proof; maneuver routing verified",
+  "candidate_cells_passed": 78,
+  "candidate_cells_planned": 78,
+  "active_cell": null,
+  "broader_session_id": null,
+  "broader_verdict": {
+    "status": "NOT_MET",
+    "failure": "AssertionError('highway_h7_straight_catchup_asleep: first qualifying attempt missed; preserve and diagnose')",
+    "completed_new": 8,
+    "credited": 10,
+    "planned_total": 78,
+    "candidate_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "config_sha256": "ef016cefadbaf1b0d952380b7d7eb6a5761c01cb92d45c3c7da4932c81c56ba2"
+  },
+  "invalid_cause": {
+    "track": "highway_h7_straight_catchup",
+    "intended_regime": "asleep",
+    "display_wake": "2026-12-05T19:49:42-05:00",
+    "cause": "Jump Desktop connection",
+    "coverage_credit": false
+  },
+  "awake_continuation_session_id": null,
+  "asleep_continuation_runner": "run_asleep_continuation.py",
+  "continuation_verdict": {
+    "status": "PASS",
+    "failure": null,
+    "phase": "asleep",
+    "completed_new": 27,
+    "credited": 51,
+    "planned_total": 78,
+    "candidate_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "config_sha256": "ef016cefadbaf1b0d952380b7d7eb6a5761c01cb92d45c3c7da4932c81c56ba2"
+  },
+  "asleep_continuation_session_id": null,
+  "activation_session_id": null,
+  "default_probe_session_id": null,
+  "o5_registered_criteria_met": true
+}

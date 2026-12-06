@@ -1,0 +1,25 @@
+#phv-video-dialog { color:#e8edf4; background:#1b2230; border:1px solid #56657b; border-radius:12px; width:min(900px,94vw); max-height:90vh; padding:24px; box-sizing:border-box; }
+#phv-video-dialog::backdrop { background:rgba(0,0,0,.7); }
+#phv-video-dialog .video-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+#phv-video-dialog h2 { margin:0; font-size:1.4rem; }
+#phv-video-dialog h3 { margin:20px 0 8px; }
+#phv-video-dialog p { line-height:1.5; margin:10px 0; }
+#phv-video-dialog label { display:flex; flex-direction:column; gap:6px; font-size:.9rem; }
+#phv-video-dialog input, #phv-video-dialog select { min-width:0; padding:9px; border-radius:5px; color:#f4f6fa; background:#101722; border:1px solid #64748b; font-size:1rem; }
+#phv-video-dialog .video-fields { display:grid; grid-template-columns:1fr 1fr 2fr; gap:14px; margin:14px 0; align-items:end; }
+#phv-video-dialog .video-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:12px 0; }
+#phv-video-dialog button { cursor:pointer; border-radius:5px; border:1px solid #64748b; padding:8px 12px; color:#edf2fa; background:#303e53; font-size:.9rem; }
+#phv-video-dialog button:disabled { opacity:.45; cursor:not-allowed; }
+#phv-video-dialog button:focus-visible, #phv-video-dialog a:focus-visible { outline:3px solid #7cbcff; outline-offset:3px; }
+#phv-video-dialog .video-checkbox { flex-direction:row; align-items:center; padding-bottom:9px; }
+#phv-video-dialog input[type=checkbox] { width:18px; height:18px; }
+#phv-video-dialog ol { list-style:none; padding:0; max-height:240px; overflow:auto; }
+#phv-video-dialog li { display:flex; align-items:center; gap:6px; border-bottom:1px solid #44516a; padding:9px 0; }
+#phv-video-dialog li span { flex:1; min-width:0; overflow-wrap:anywhere; }
+#phv-video-dialog li button { padding:5px 9px; }
+#phv-video-dialog progress { width:100%; height:12px; accent-color:#6eaaff; }
+#phv-video-dialog video { width:100%; max-height:390px; background:black; margin-top:12px; }
+#phv-video-dialog .video-quality { color:#f8d789; font-size:.9rem; }
+#phv-video-dialog .video-error { color:#ffabab; }
+#phv-video-dialog [hidden] { display:none !important; }
+@media(max-width:650px) { #phv-video-dialog { padding:16px; } #phv-video-dialog .video-fields { grid-template-columns:1fr 1fr; } #phv-video-dialog li { flex-wrap:wrap; } #phv-video-dialog li span { flex-basis:100%; } }

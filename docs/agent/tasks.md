@@ -1,12 +1,113 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-03 21:55 — O5: ego-lane decoder A/B round 1 MISSED the preregistered bars (L2 Perception 92 vs ≥ 95; both lines 81 % vs ≥ 90 %) — the Perception 'Lane Detection' term counts decoder lines, not a correct lane: T-METRIC-PERCEPTION-DETECTION-PROXY filed for the user; not promoted. Previous: 2026-12-03 21:24 — O5: the ego-lane decoder built behind two switches (nearest-pair lane assignment, lane-model single-line completion), offline oracle on 6 recordings (three-lane centre error +3.1 m → −0.01 m; single-lane identical), Unity A/B round 1 preregistered; the 12-02 mask reading corrected.
+**Last updated:** 2026-12-05 22:45 — refined model promoted; O5 registered both-regime criteria met. Previous: 2026-12-05 21:23 — candidate awake39/39 PASS; asleep continuation starting.
+
+**Current O5 result — 2026-12-05 22:45: PROMOTED; registered criteria MET.** Frozen round8 model is now the default `data/segmentation_dataset/checkpoints/segnet_best.pt`, SHA256 `0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261`, format `segnet_rgb_refine_v1`. All39 registered cases PASS in each screen state (78 unique cells), including every L/ACC/grade/rejection case, six base roads and five full I79 sections. Minimum Perception 99.6802; minimum scored layer 96.8959. All lane delivery>=99%, accuracy measured/coverage>=95%, zero collision/e-stop/lint FAIL. All warnings retained. Five paired April/candidate comparisons per regime (20 drives) PASS; two additional default-loaded probes PASS with no checkpoint override. Model/config/controller/scorer stayed frozen during qualification. Original H7 asleep recording remains INVALID after the19:49:42 remote-display wake; no rebucketing. Corrected harness fixture expectation is documented separately. No bars relaxed and no old miss rewritten.
+
+**Activation and rollback:** Canonical runtime loader supports both versioned refined and raw-state April checkpoints; two preview tools now use it too, with four real CLI/image checks. Full suite: 6490 passed, 17 skipped, 8 xfailed, 151178 warnings in 162.79s (0:02:42); isolated timing: 4 passed, 6515 deselected, 1 xpassed, 174 warnings in 4.32s. April rollback: `--segmentation-checkpoint data/segmentation_dataset/checkpoints/segnet_legacy_5ff60c6f.pt` (SHA5ff60...). Master config unchanged (`ef016c...`). All80 qualified matrix/default-probe captures copied byte-for-byte to the production pool; original failures stay outside it. Report: `data/reports/o5_perception_model_promotion_2026-12-05.json`; original training: `data/reports/o5_perception_precision_2026-12-05.json`.
+
+**Next outcome:** O4 exits and on-ramp merges at current speeds. Start with lane count varying along a road and a merge scenario, then mandatory lane selection before an exit gore. O5 evidence is the current Unity road/scenery set, not a reliability-rate estimate or sensor-only driving. Map/GT-supported completion/control and rear-traffic Unity GT remain; rear camera/radar sensing is not implemented. Final test is consumed: reserve a new cohort before future weight tuning. No commit/push requested.
+
+**Historical O5 precision continuation — 2026-12-05 18:14: OFFLINE READY; not promoted.** Round 8 validation minimum 87.32%. Fresh final test: April→candidate paint IoU 48.09%→92.02%, left-edge recall 0.10%→92.03%; worst drive IoU 90.47%, worst left recall 83.06%. Awake A/B comparison PASS: 10/10 attempted drives; warnings retained. The final cohort is now consumed; selected weights stay frozen for functional validation. Reserve another fresh final cohort before any future weight tuning. Active April checkpoint and production config unchanged; no promotion and no sensor-only claim.
+
+**What changed:** validation audit found most extra foreground near paint edges; replaced heavy foreground class weighting with uniform CE + foreground overlap. A frozen RGB refinement branch did not materially improve the worst road. Added dedicated left/middle/right three-lane training drives and lane-count-balanced sampling. New optional per-boundary soft recall gives thin visible boundaries attention. Paired flip augmentation failed validation (round 5: 77.86% minimum); controlled round 6 removes only flips. Round 6 still missed thin outer edges on final test (75.70% worst recall); validation close-up shows one-input-pixel distant dashes absent after coarse pooling. Round 7 jointly trains the existing full-resolution RGB detail branch and base. Geometry teacher, ignore labels, argmax and all 80% candidate bars stay unchanged. Round 7 also missed (worst final left recall 57.95% on mixed_radius). The manifest proved no mixed/hairpin/hill training or validation samples. Round 8 adds separate new train/validation drives for these known families and a fresh final cohort. Current dataset: 1180 train / 302 validation / 165 fresh test frames; consumed earlier test drives excluded.
+
+**Misses preserved:** round 2 validation 73.08%, round 3 73.19%; both deferred final test. Round 4 validation 80.08% passed, but fresh test worst left recall 66.68% and hairpin IoU 79.85% missed. Round 5 validation 77.86% missed and deferred test. Round 6 validation 85.25% passed but worst final left recall 75.70% missed. Round 7 validation 85.31% passed but final mixed-radius recall57.95% / overlap79.48% missed. These are separate prospective rounds, not retries relabeled PASS. Fresh drives are on known road families/different starts, not new scenery; nearby-traffic exclusions do not establish occlusion coverage.
+
+**Current next step:** O4 exits/merges; see the promoted result above. The earlier snapshot below is retained as historical evidence.
+
+## Earlier snapshots (retained)
+
+**WORK IN PROGRESS — 2026-12-05 17:57: OFFLINE READY, live comparison running; not promoted.** Round8 selected refined checkpoint `data/segmentation_geometry_candidate_20261205_round8/candidate_2/candidate.pt`, SHA256 `0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261`. Expanded dataset1180train/302val/165freshTest: new separate mixed/hairpin/hill training/validation drives correct the missing-family coverage. All11 collection drives passed; 4 frames excluded by unchanged calibration gate. Original908train/182val bytes retained, all16 consumed test sources excluded. No source changes after full6490 pass / isolated timing4pass+1XPASS.
+
+**Final offline gate PASS:** validation minimum87.32%; fresh test April→candidate paint IoU48.09%→92.02%, left-edge recall0.10%→92.03%; worst road IoU90.47%, worst left recall83.06%, no source regression>0.01. Test evaluated once, weights/config protected. All earlier misses preserved. Selected result: `data/segmentation_geometry_candidate_20261205_round8/result.json`. Fixed midpoint mask review restores left white road edges. On100 sampled fresh three-lane frames raw two-boundary detection60→100, center error p95 9.17cm→1.63cm (GT/map-assisted projection, not sensor-only driving).
+
+**Available functional validation now:** five preregistered awake A/B pairs, scratch-only, exact model/format/config/track/cadence proof; all layers>=95, delivery>=99%, measured accuracy coverage>=95%, no collision/e-stop/lint FAIL and unchanged scenario gates. First A_L2 PASS97.90/no warnings; B_L2 underway. Stop and preserve first miss. No heavy offline jobs during Unity. April remains active, production coverage39awake/14asleep with25asleep pending; candidate needs its own broader/both-regime evidence. User permits awake only. Rear traffic still Unity GT. Current session/scripts: `/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-perception-round2/IN_PROGRESS.json`. Final report and memory reconciliation pending.
+
+## Earlier snapshots (retained)
+
+**Last updated:** 2026-12-05 14:47 — all 39 awake cases pass; first retrained candidate misses offline target and stays isolated. Previous: 2026-12-05 13:57 — 34/39 awake cases covered; five full sections next; April weights unchanged.
+
+**O5 continuation — 2026-12-05 14:47:** **39/39 registered awake cases PASS** on unchanged production defaults and April weights. The five full I-79 sections each have Perception 100, all layers >=95, no collision/e-stop/lint FAIL or WARN, and verified natural road endings. Earlier lane-change evidence plus this continuation gives **53 valid cells: 39 awake, 14 asleep; 25 asleep remain pending** while the user uses the Mac. Do not force sleep. Original intended-asleep G2 and original phase-2 H5 failures remain preserved, never rebucketed or relabeled.
+
+**Warnings/check correction:** four base-road warning cells (speed/map) and A2's perceived-lane offset remain reported. H5's first run travelled 341 m straight with zero steer/cross-track: narrowly corroborated unexcited zeros now WARN/unobservable, never certified populated. Excited/missing-evidence/nonzero/other frozen fields still FAIL. Only that file changes in the 396-readable-file replay; one known corrupt recording stays excluded. Fresh H5 and the five unrun ACC cells passed 6/6 with no warnings. Full suite **6460 passed, 18 skipped, 8 xfailed**; separate timing **4 passed + 1 XPASS**. Final candidate-report checks **22 passed**. Score-history append: 55 attempts; latest report 39/39 all-layer passes, no regression/layer drop/contract failure/stale current case.
+
+**Retraining actually ran; candidate NOT READY:** geometry-aware labels validated/inspected across 16 drives (1,076 frames: 656 train / 182 validation / 238 test; max independent screen error 0.028 px). Two fixed learning rates, ten epochs each, stopped at the preregistered epoch cap (~123 s). Held-out left-edge recall **0.09% → 98.44%**, foreground IoU **57.78% → 75.30%**; worst-drive IoU **61.33%**, below **80%**. Validation worst IoU 56.93%; no per-source foreground/left-edge regression beyond the 0.01 tolerance. Hood false-positive rate increases slightly. Extra foreground is visible on the three-lane validation example; check mask/teacher uncertainty before attributing all extra pixels to the network. **No candidate live runs/promotion; April checkpoint unchanged.** Candidate: `data/segmentation_geometry_candidate_20261205_round1/candidate_2/candidate.pt`, SHA256 `04962949358f5cbfc36c3e8c6e634a163d29cee3044b677ef209e4201e5b5e77`.
+
+**Next O5:** diagnose extra foreground using training/validation images, improve the separate candidate, reserve fresh held-out final drives rather than tune to the consumed test, then use the established offline and both-regime live gates. Complete the 25 remaining asleep production cells during a user-authorized idle-display session. O5 remains ACTIVE; O4 exits/merges follows it; no speed expansion. Reports: `data/reports/o5_broader_coverage_2026-12-05.json`, `data/reports/o5_geometry_training_2026-12-05.json`; raw attempts, previews and logs under `data/reports/o5_broader_session_2026-12-05/`.
+
+**Video remains ready:** PhilViz Export Video supports whole drives, trims and ordered multi-drive MP4 clips; speed/maneuver labels default ON. Labeled pass/abort/return showcase: `data/exports/videos/maneuver_showcase_2026-12-05.mp4`. Viewer refreshed at `http://localhost:5001`, bound to localhost; corrected reader warning and persisted video job verified. No commit/push requested.
 
 ---
 
 ## Queued — pick up next
 
-### T-METRIC-PERCEPTION-DETECTION-PROXY — FILED 2026-12-03 21:55, NOT started (scoring; O5's done-criterion "no report-only exemption" cannot be met on this ruler; the user's decision — it moves the Perception layer on every track)
+### O5 / video slice complete — 2026-12-05 11:33
+
+Video export and the labeled showcase are complete; use PhilViz's existing Export Video button. User preference: speed/maneuver labels ON. Renderer/API tests 10 passed, browser reorder/download checked; full-suite result in `current_state.md`.
+
+Width-history recovery `lane_model_width` promoted after five NEW preregistered A/B pairs (all PASS; prior attempted prediction miss preserved). Production coverage round 2: 14/14 quality passes, Perception 96.89–99.20, every other layer >=95, no collisions/e-stops/lint FAIL; behavior warnings: none. Reports `data/reports/o5_remaining_coverage_2026-12-05.json` and `data/reports/o5_width_validation_2026-12-05.json`. Earlier failed coverage remains on record. Legacy history mode preserved in a dedicated rollback overlay.
+
+**Historical next step (completed awake; asleep still pending):** fresh following/ACC coverage and remaining real-road geometry in both regimes. Prepare geometry-aware multi-lane labels and drive-level holdouts for a separate model candidate: April 4 weights are unchanged and still omit the left road edge in lane 0. Corrected training guide explains why the old overnight pipeline is not ready for that retrain. Do not overwrite the active checkpoint. O5 not declared MET; O4 exit/merge capability follows it, higher speeds later.
+
+### O5 continuation — 2026-12-05: scoring correction and decoder round 2
+
+**RESULT — 2026-12-05 01:03: round 3 PASS (16/16), decoder/completion defaults PROMOTED.**
+`data/reports/o5_decoder_validation_2026-12-05.json` holds every cell, the criteria verdict and both diagnostics.
+B L2 Perception 97.86/97.93 (A 0/0), B C1 97.54/99.01 (A 10.23/12.38), identity Perception 100; non-Perception deltas ≤ 0.301,
+identity overall deltas ≤ 0.072; all B delivery/accuracy coverage 100%, no collision/e-stop/lint FAIL, lane-change gates PASS and LaneCompliance 100.
+Hairpin/hill awake mask diagnostics: Perception 100, every layer ≥ 95; existing speed/map warnings reproduce on the goldens. Full suite 6383 passed;
+final lint-policy follow-up 139 passed. Six goldens unchanged, baselines HOLD. Round 1 stays MISSED; round 2 stays INVALID; journal #120–122 records all attempts.
+**NEXT O5:** remaining L/abort/traffic cases, both regimes, and production-pool samples for the nightly. Do not declare O5 MET from this slice.
+
+**Round 2 INVALID / stopped 00:23 after 3 cells:** runtime snapshots omit both perception arm keys (a pre-existing gap in `data/recorder.py`).
+The raw measurements remain diagnostic only: B L2 97.85, A L2 0.00, B C1 98.95; all three lack arm proof, so no promotion.
+`T-PERC-SNAPSHOT-ARM`: recorder now writes both resolved consumer defaults; lint dates each key to its introduction (2a30be4, 2026-12-04 02:24:33 UTC),
+so recordings in the intervening gap keep WARN instead of being excused. Round-1 numerical replay remains valid as a ruler comparison on identical
+recordings; its A/B labels were not independently proved by the embedded snapshots either.
+**Round 3 preregistered 00:24, before the first fresh drive:** SAME cells, criteria and predictions as round 2 below; additionally both arm keys
+must be present and equal the planned arm, as already required by round 2. No threshold relaxed. New evidence directory:
+`/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_round3/`. Round 2 stays invalid and is preserved separately.
+
+The user asked Codex to continue after the handoff identified the scoring correction as the next step. This authorizes taking that proposal
+through implementation and validation. The original round 1 remains MISSED. No commit or push requested.
+
+**Scorer (initially dark, now enabled):** `tools/perception_quality.py`, registry switches `PERCEPTION_DETECTION_BASIS` / `PERCEPTION_ACCURACY_SCORING`.
+Delivery = finite ordered lines with width [1, 10] m, independent of decoder line count; missing/truncated pairs reduce delivery.
+Accuracy = median ABSOLUTE centre/width error in the recorded lookahead frame in each between-manoeuvre stretch with ≥ 50 valid frames,
+on ALL curvatures. Score the WORST stretch: a shorter pass in the wrong lane must not vanish into a whole-drive median, and signed errors
+must not cancel. Free bands 0.15 / 0.25 m; a linear deduction reaches 100 at half a GT lane width of centre error or one GT lane width of
+width error (take the larger normalized error). These are geometric policy choices, not fitted coefficients. Missing/invalid GT and short
+stretches are unmeasured; zero deduction there is not a validation pass. Stability, stale and jitter terms remain. Legacy switches
+(`line_count`, `False`) restore the prior scores. PhilViz exposes both switches and uses the same summary implementation.
+
+**Scorer gate, before changing defaults:** replay both rulers on every readable pool recording with GT plus all 16 round-1 recordings;
+other layers identical; six goldens identical (hold baselines if unchanged); wrong-lane/alternating-sign synthetic defects penalized,
+correct completed lanes unpenalized; comfort/scoring/PhilViz/summary regression green. One pre-existing unreadable HDF5 in the pool
+(`recording_20261011_133034.h5`, bad object-header version) is preserved and reported as an exclusion, never a pass.
+Artifact: `data/reports/perception_ruler_replay_2026-12-05.json`.
+
+**PREREGISTERED fresh Unity decoder A/B round 2 — 2026-12-05 00:08, before any fresh drive.**
+Same 16 cells as round 1: L2 (90 s), C1 (120 s), s_loop (60 s), highway_65 (60 s), A/B, asleep/awake. A = today's
+`class_median` + `legacy`; B = `nearest_pair` + `lane_model`. Both arms scored on the corrected ruler. Each cell first attempt; a cadence
+mismatch or launch failure is INVALID, never a successful retry. Verify regime from the recording. Scratch recordings only; ≥ 5 A/B runs
+overall; no tests/replay competing with Unity; force rebuild every sixth launch per `/e2e`; no heavy work 02:00–05:30.
+Every B cell: lint 0 FAIL, 0 collisions/e-stops, every layer ≥ 95, delivered pairs ≥ 99%, accuracy measured with ≥ 95% valid-pair coverage.
+L2/C1: lane-change gate PASS, exactly two successful changes and LaneCompliance 100; non-Perception layers within ±0.5 of A, same regime.
+Identity on s_loop/highway_65: overall within ±0.3 and Perception within ±0.5 of A. All cells required for promotion.
+Predictions from re-scored round 1: B L2 Perception 97–99, B C1 96–99 (small accuracy deduction on the curved left-lane stretch is real);
+A L2 near 0 and A C1 below 20 on the accuracy-aware ruler; identity tracks unchanged.
+Promotion if all bars hold: flip decoder/completion defaults together, keep legacy overlays, update architecture/ODD, remove the report-only
+exception only on validated cases. O5 stays open until the other scenarios, rolling terrain and tight arcs pass.
+
+**Additional diagnostics planned 00:45, before promotion:** if round 3 passes, capture one awake B-arm drive each on `hairpin_15` (60 s)
+and `hill_highway` (90 s), recording masks. These cover tighter arcs and rolling/graded geometry beyond round 3. Diagnostic samples, not a
+both-regime gate; no tuning or verdict-driven retry. A newly observed regression blocks global promotion pending diagnosis. Evidence:
+`/Users/philtullai/av_runtime/ab_recordings/o5_decoder_20261205_diagnostics/`.
+
+### T-METRIC-PERCEPTION-DETECTION-PROXY — FIXED 2026-12-05; scorer, lint and lane-change gate use the accuracy-aware ruler
+
+Original proposal (2026-12-03; now implemented):
 
 The Perception layer's "Lane Detection" term counts frames whose `num_lanes_detected ≥ 2` — how many LINES the decoder returned — and its stability term
 scores the variance of (perceived − GT) about each stretch's mean, forgiving a constant offset. Neither measures whether the perceived lane IS the ego lane:
@@ -20,7 +121,7 @@ lane off scores near zero and a correct completed lane scores 100 — which lift
 over the pool (every recording with GT lane lines) before any promotion; the L set and C1 move, the single-lane tracks should not. Claude's recommendation:
 do it; it is the ruler O5 is defined on.
 
-### T-PERC-LANE-ASSIGNMENT — BUILT 2026-12-03 21:24 behind two switches, default OFF; Unity A/B round 1 preregistered below (O5, perception on real roads)
+### T-PERC-LANE-ASSIGNMENT — PROMOTED 2026-12-05 after round 3 (16/16); original build/round-1 history follows
 
 **What the three-lane "7 m lane" is** (T-PERC-MULTILANE-CV-FALLBACK, corrected 2026-12-03): the segmentation model paints the ego lane's dividers class 2 — the right one
 continuously, the left one only in its dash rows — and class 1 only as a hood-edge artefact below the fit band. The legacy decoder (`class_median`: one line per

@@ -23,7 +23,8 @@ def _facts(scenario: str, **over) -> dict:
     """A PASSing L5 run's facts (two successes, keep-right return after the dwell), overridable per test."""
     F = {
         "recording": "r.h5", "scenario": scenario, "n_frames": 1900, "duration_s": 90.0, "overall": 96.9, "experiment_arm": "",
-        "layers": {"Perception": 71.0, "Trajectory": 99.3, "Control": 99.9, "LongitudinalComfort": 100.0, "Safety": 100.0, "SignalIntegrity": 100.0,
+        "perception_accuracy_status": "measured",
+        "layers": {"Perception": 100.0, "Trajectory": 99.3, "Control": 99.9, "LongitudinalComfort": 100.0, "Safety": 100.0, "SignalIntegrity": 100.0,
                    "SpeedCompliance": 100.0, "LaneCompliance": 100.0},
         "lane_compliance": {"score": 100.0, "changes": [(32.3, 2, 1, "success", 3.9), (56.0, 1, 2, "success", 4.7)], "n_success": 2, "n_failed": 0,
                             "n_aborted": 0, "n_aborted_justified": 0, "abort_returns": [], "lateral_accel_p95": 0.67, "n_unintended_crossings": 0,
@@ -50,6 +51,18 @@ def _facts(scenario: str, **over) -> dict:
 
 def _failed(R):
     return {c["name"] for c in R["checks"] if not c["ok"] and c["severity"] == "FAIL"}
+
+
+def test_perception_has_no_report_only_exemption_on_the_accuracy_aware_ruler(monkeypatch):
+    F = _facts("highway_3lane_l5_pass_and_return", layers={"Perception": 71.0})
+    monkeypatch.setattr(G.reg, "PERCEPTION_ACCURACY_SCORING", True)
+    assert "layers" in _failed(G.evaluate(F))
+    F["layers"]["Perception"] = 100.0
+    F["perception_accuracy_status"] = "missing_lane_lines"
+    assert "perception_accuracy_measured" in _failed(G.evaluate(F))
+    monkeypatch.setattr(G.reg, "PERCEPTION_ACCURACY_SCORING", False)
+    F["layers"]["Perception"] = 71.0
+    assert not _failed(G.evaluate(F))  # explicit kill-switch restores the historical gate
 
 
 class TestTables:

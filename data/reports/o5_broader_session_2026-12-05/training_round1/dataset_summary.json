@@ -1,0 +1,380 @@
+{
+  "schema": "geometry_visible_paint_v1",
+  "artifact_hash_schema": "sha256_per_sample_v1",
+  "classes": {
+    "0": "background",
+    "1": "yellow road marking",
+    "2": "white road marking on any boundary",
+    "255": "uncertain/ignore"
+  },
+  "geometry_gate": "<=2px max independent Unity screen reprojection error, >=3 points",
+  "occlusion_policy": "Skip frames with nearby traffic; v1 does not claim occlusion coverage",
+  "split_policy": "Whole source-file SHA256 identity, explicit split or deterministic hash; duplicate sources rejected",
+  "source_manifest": "/Users/philtullai/av/data/reports/o5_broader_session_2026-12-05/geometry_drive_folds.json",
+  "source_manifest_sha256": "bfad5377027720e6ac3849bbb3fa74bdf527ebdfe9fd310ad9f4ac26f753110d",
+  "code_sha256": {
+    "training/scripts/prepare_geometry_dataset.py": "b8dcf45c9e7f7e85813400746e08b8699711752c93c5a88b3cbb9f18a3887028",
+    "training/utils/geometry_labels.py": "5e52d3d783b5f1ad054fe48d0264d392a5809ed82b7f1e3e0341c7d39e5093cb",
+    "tools/analyze/analyze_fiducial_reprojection_static.py": "a863cb8a6a4ce71e159a25e41bd1c15937389c84645309229ac6fc7e9487765a",
+    "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f"
+  },
+  "parameters": {
+    "sample_every_s": 1.0,
+    "max_frames_per_recording": 120,
+    "min_foreground_pixels": 100
+  },
+  "frames": 1076,
+  "by_split": {
+    "val": 182,
+    "train": 656,
+    "test": 238
+  },
+  "skipped": {
+    "Nearby traffic: conservative occlusion exclusion": 52,
+    "Camera placeholder": 1406,
+    "Fewer than three visible screen fiducials": 4
+  },
+  "sources": [
+    {
+      "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-width-ab-20261205/B_L3b_awake/recording_20261205_103751.h5",
+      "source_sha256": "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1",
+      "split": "val",
+      "track_id": "highway_3lane_l3b_late_follower_commit_past",
+      "track_yaml": "/Users/philtullai/av/tracks/scenarios/highway_3lane_l3b_late_follower_commit_past.yml",
+      "track_sha256": "467485f315bf7c3d084261a73c184db51006810f10a7fe8b73e7946565e81656",
+      "start_s": 55.0,
+      "end_s": 85.0,
+      "sample_interval_s": 1.0,
+      "kept": 23,
+      "skipped": {
+        "Nearby traffic: conservative occlusion exclusion": 7
+      },
+      "examples": {
+        "Nearby traffic: conservative occlusion exclusion": [
+          {
+            "frame": 1695,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          },
+          {
+            "frame": 1717,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          },
+          {
+            "frame": 1739,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          }
+        ]
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_112235.h5",
+      "source_sha256": "e0722da5b4ad1ccda81fb8056f953235f7bf500bc572fecfc07fcd9180ce25c7",
+      "split": "train",
+      "track_id": "i79_nb_km37_c4_abort_accelerating_follower",
+      "track_yaml": "/Users/philtullai/av/tracks/scenarios/i79_nb_km37_c4_abort_accelerating_follower.yml",
+      "track_sha256": "4966284f40c1e7bd2ab955cc3932cc7597e8f2d62886cfefa9a258f5fb400c08",
+      "start_s": 55.0,
+      "end_s": 80.0,
+      "sample_interval_s": 1.0,
+      "kept": 15,
+      "skipped": {
+        "Nearby traffic: conservative occlusion exclusion": 10
+      },
+      "examples": {
+        "Nearby traffic: conservative occlusion exclusion": [
+          {
+            "frame": 1199,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          },
+          {
+            "frame": 1221,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          },
+          {
+            "frame": 1242,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          }
+        ]
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_030229.h5",
+      "source_sha256": "bb2f285958a1f76067a437c70a35b946eee131c07fb96b9598f560c39599eebf",
+      "split": "test",
+      "track_id": "hairpin_15",
+      "track_yaml": "/Users/philtullai/av/tracks/hairpin_15.yml",
+      "track_sha256": "9c5e7b365581127766738f1b9047cd4b626d457b6142d4b444dc6daebccb5d5b",
+      "start_s": 10.0,
+      "end_s": 55.0,
+      "sample_interval_s": 1.0,
+      "kept": 39,
+      "skipped": {
+        "Camera placeholder": 97
+      },
+      "examples": {}
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261202_030201.h5",
+      "source_sha256": "fbb5b66de803e8d5f8ef450175dce21b6f141311a85d014f7121b23b7438a539",
+      "split": "test",
+      "track_id": "hill_highway",
+      "track_yaml": "/Users/philtullai/av/tracks/hill_highway.yml",
+      "track_sha256": "4b97c45151393a38056e0592f9c55cac94acf65b7e0c59a4fb6f2458291998c9",
+      "start_s": 10.0,
+      "end_s": 55.0,
+      "sample_interval_s": 1.0,
+      "kept": 38,
+      "skipped": {
+        "Camera placeholder": 118
+      },
+      "examples": {}
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261203_030236.h5",
+      "source_sha256": "5ab80854d83fe4e4149d04e0ba85cec00389ac42e0ffae2476b0c6364545269f",
+      "split": "train",
+      "track_id": "s_loop",
+      "track_yaml": "/Users/philtullai/av/tracks/s_loop.yml",
+      "track_sha256": "8d0b7c981393681425fa7251dc1d8efdab3dcfa1f9c0909d0469f265ff6503b6",
+      "start_s": 10.0,
+      "end_s": 55.0,
+      "sample_interval_s": 1.0,
+      "kept": 41,
+      "skipped": {
+        "Camera placeholder": 71
+      },
+      "examples": {}
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_130633.h5",
+      "source_sha256": "cc68c1f2e96c49120724cd0063925af39a274d9a3947f14c15a73268bda90c27",
+      "split": "train",
+      "track_id": "s_loop",
+      "track_yaml": "/Users/philtullai/av/tracks/s_loop.yml",
+      "track_sha256": "8d0b7c981393681425fa7251dc1d8efdab3dcfa1f9c0909d0469f265ff6503b6",
+      "start_s": 5.0,
+      "end_s": 58.42957691,
+      "sample_interval_s": 1.0,
+      "kept": 39,
+      "skipped": {
+        "Camera placeholder": 282,
+        "Fewer than three visible screen fiducials": 1
+      },
+      "examples": {
+        "Fewer than three visible screen fiducials": [
+          {
+            "frame": 1254,
+            "detail": "Fewer than three visible screen fiducials"
+          }
+        ]
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_130742.h5",
+      "source_sha256": "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be",
+      "split": "val",
+      "track_id": "highway_65",
+      "track_yaml": "/Users/philtullai/av/tracks/highway_65.yml",
+      "track_sha256": "7edb99c6ad9b638df91f1b2edd98f787ccadba31dfa35f1be6f7268387b8fd40",
+      "start_s": 5.0,
+      "end_s": 59.99344319,
+      "sample_interval_s": 1.0,
+      "kept": 39,
+      "skipped": {
+        "Camera placeholder": 321
+      },
+      "examples": {}
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_131015.h5",
+      "source_sha256": "13a3cc414ca60852799b1478c64c9eab0e1326e686c7b03c3fe31fc593b327ab",
+      "split": "train",
+      "track_id": "sweeping_highway",
+      "track_yaml": "/Users/philtullai/av/tracks/sweeping_highway.yml",
+      "track_sha256": "56827c064cf9ad13694effd26dd2689143f8503f220ab0c81c5b0d89f80db107",
+      "start_s": 5.0,
+      "end_s": 59.966885839999996,
+      "sample_interval_s": 1.0,
+      "kept": 42,
+      "skipped": {
+        "Camera placeholder": 258
+      },
+      "examples": {}
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_131126.h5",
+      "source_sha256": "04b7e7cad03855937c565452828658a4f635dd9145239cd90877fce7506e90ea",
+      "split": "test",
+      "track_id": "mixed_radius",
+      "track_yaml": "/Users/philtullai/av/tracks/mixed_radius.yml",
+      "track_sha256": "eb1230d790df8697c39ad8539e918098ec34420a58daa92c53ecfca8aecc989e",
+      "start_s": 5.0,
+      "end_s": 59.94240074,
+      "sample_interval_s": 1.0,
+      "kept": 42,
+      "skipped": {
+        "Camera placeholder": 259
+      },
+      "examples": {}
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_131346.h5",
+      "source_sha256": "3a667231772bc7b28802a7718eb5c2694420fc526edcab092f58cec1e4ba2750",
+      "split": "train",
+      "track_id": "highway_3lane_l2_pass_slow_lead",
+      "track_yaml": "/Users/philtullai/av/tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml",
+      "track_sha256": "8d15125d1b499f1513b497c56e3c8ec32fb63b28de66a73ea614b99b49639ebe",
+      "start_s": 5.0,
+      "end_s": 89.98117187000001,
+      "sample_interval_s": 1.0,
+      "kept": 69,
+      "skipped": {
+        "Nearby traffic: conservative occlusion exclusion": 15
+      },
+      "examples": {
+        "Nearby traffic: conservative occlusion exclusion": [
+          {
+            "frame": 744,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          },
+          {
+            "frame": 766,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          },
+          {
+            "frame": 789,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          }
+        ]
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_131529.h5",
+      "source_sha256": "35fed4ddd67317c037861ef36afc52f17b9d279b876ffe8478ec2aebd0e741b7",
+      "split": "train",
+      "track_id": "i79_nb_km37_c1_pass_and_return",
+      "track_yaml": "/Users/philtullai/av/tracks/scenarios/i79_nb_km37_c1_pass_and_return.yml",
+      "track_sha256": "346cdec28ee9a922ebfff830d095b0adb887fbf48bc83403b502d9a74502a320",
+      "start_s": 5.0,
+      "end_s": 119.98372400000001,
+      "sample_interval_s": 1.0,
+      "kept": 93,
+      "skipped": {
+        "Nearby traffic: conservative occlusion exclusion": 20
+      },
+      "examples": {
+        "Nearby traffic: conservative occlusion exclusion": [
+          {
+            "frame": 745,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          },
+          {
+            "frame": 767,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          },
+          {
+            "frame": 790,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          }
+        ]
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_135841.h5",
+      "source_sha256": "d687e1218801e1eea9589436446851c9bc55c22831b523e61c3df3b92973575b",
+      "split": "train",
+      "track_id": "i79_nb_km53_climb",
+      "track_yaml": "/Users/philtullai/av/tracks/corridors/i79_nb_km53_climb.yml",
+      "track_sha256": "dc8ee9f91f14392cdf67d778683d0fb1f541541bb058f3287d1647de625865f5",
+      "start_s": 5.0,
+      "end_s": 382.35054883,
+      "sample_interval_s": 3.1445879069166667,
+      "kept": 119,
+      "skipped": {
+        "Fewer than three visible screen fiducials": 1
+      },
+      "examples": {
+        "Fewer than three visible screen fiducials": [
+          {
+            "frame": 8188,
+            "detail": "Fewer than three visible screen fiducials"
+          }
+        ]
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_140516.h5",
+      "source_sha256": "637d8bcc36165c7540f4a80d8598e0dc6798ac9f368b3eb0aa11413b7f5a54bf",
+      "split": "train",
+      "track_id": "i79_nb_km37_rolling",
+      "track_yaml": "/Users/philtullai/av/tracks/corridors/i79_nb_km37_rolling.yml",
+      "track_sha256": "15b6ba3c8f1563b66246c49020fcd2dfaf4533244b9fecc96db57491d696063d",
+      "start_s": 5.0,
+      "end_s": 382.10011875,
+      "sample_interval_s": 3.142500989583333,
+      "kept": 119,
+      "skipped": {
+        "Fewer than three visible screen fiducials": 1
+      },
+      "examples": {
+        "Fewer than three visible screen fiducials": [
+          {
+            "frame": 8237,
+            "detail": "Fewer than three visible screen fiducials"
+          }
+        ]
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_141151.h5",
+      "source_sha256": "4b66c58f2a15be7ccc4c51eaa870c69b50b5da13b832424f74253a97890c08e1",
+      "split": "train",
+      "track_id": "i79_nb_km37_rolling_noleadin",
+      "track_yaml": "/Users/philtullai/av/tracks/corridors/i79_nb_km37_rolling_noleadin.yml",
+      "track_sha256": "edeaf7cbb28807778871f1c5a6eb2d9e963e3b7ba91fc76edf02569f06bedcd2",
+      "start_s": 5.0,
+      "end_s": 377.02141937,
+      "sample_interval_s": 3.1001784947499997,
+      "kept": 119,
+      "skipped": {},
+      "examples": {}
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_141819.h5",
+      "source_sha256": "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d",
+      "split": "val",
+      "track_id": "i79_nb_km3_steep_curve",
+      "track_yaml": "/Users/philtullai/av/tracks/corridors/i79_nb_km3_steep_curve.yml",
+      "track_sha256": "a15061832d473a5fbdad878f72fe72fe1626d497de8546c02775e459e2d40531",
+      "start_s": 5.0,
+      "end_s": 382.449953,
+      "sample_interval_s": 3.145416275,
+      "kept": 120,
+      "skipped": {},
+      "examples": {}
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_142452.h5",
+      "source_sha256": "30d4e3b82f7d4eac98d7fa0860b02885514f3cc87f422b902039b71837ec09bc",
+      "split": "test",
+      "track_id": "i79_nb_km180_descent",
+      "track_yaml": "/Users/philtullai/av/tracks/corridors/i79_nb_km180_descent.yml",
+      "track_sha256": "f66d7e1ded49c79758971c045ca9b0ac19c37e7279b791dc1a79f6b9f2824d42",
+      "start_s": 5.0,
+      "end_s": 382.17407812,
+      "sample_interval_s": 3.1431173176666665,
+      "kept": 119,
+      "skipped": {
+        "Fewer than three visible screen fiducials": 1
+      },
+      "examples": {
+        "Fewer than three visible screen fiducials": [
+          {
+            "frame": 8241,
+            "detail": "Fewer than three visible screen fiducials"
+          }
+        ]
+      }
+    }
+  ]
+}

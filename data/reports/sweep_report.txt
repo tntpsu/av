@@ -1,61 +1,71 @@
-CROSS-TRACK SWEEP — 2026-11-29
-═══════════════════════════════════════════════════════════════
-Track            Baseline    Now     Delta    Traj    Util   Gate
-s_loop           99.5        99.5    +0.0     97.9    0.85   PASS (fresh, 2026-11-27 03:01)
-highway_65       100.0       100.0   +0.0     99.9    1.00   PASS (fresh, 2026-11-28 03:02)
-hairpin_15       99.3        99.3    +0.0     97.0    1.00   PASS (fresh, 2026-11-29 03:03)
-sweeping_highway 99.9        99.9    +0.0     99.7    1.00   PASS (golden batch, 2026-11-23)
-mixed_radius     99.7        99.7    +0.0     98.6    1.00   PASS (golden batch, 2026-11-23)
-hill_highway     99.6        99.6    +0.0     98.3    0.97   PASS (golden batch, 2026-11-23)
-═══════════════════════════════════════════════════════════════
+CROSS-TRACK SWEEP — 2026-12-05
+═══════════════════════════════════════════════════════════════════════════════════
+Track            Baseline    Now     Delta    Traj    Util         Gate
+s_loop           99.5        99.5    0.0      98.0    0.85         PASS
+highway_65       100.0       100.0   0.0      99.8    1.00         PASS
+hairpin_15       99.3        99.3    0.0      96.9    1.00         PASS (fresh)
+sweeping_highway 99.9        99.9    0.0      99.7    1.00         PASS
+mixed_radius     99.7        99.7    0.0      98.6    1.00         PASS
+hill_highway     99.6        99.6    0.0      98.5    0.97         PASS
+═══════════════════════════════════════════════════════════════════════════════════
 GATE: PASS
 
+Production arm (checked on all 6 recordings' snapshot + player arm fields, not mtime):
+  speed_owner_mode=unified_profile | lateral_accel_budget_g=0.12 | accel_tracking_measured_accel_source=same_filter
+  | measured_jerk_cap_enabled=False | brake_arm=decel_request | tyre_substeps present | throttle_effective present
+  Matches HEAD's config/av_stack_config.yaml on every checked key on every track — a sample of the current
+  controller and current (2026-11-23 ride-height) player.
+
+Working tree is DIRTY tonight beyond the usual WIP — two scorer-affecting files are uncommitted:
+  tools/scoring_registry.py (+PERCEPTION_DETECTION_BASIS="lane_pair", +PERCEPTION_ACCURACY_SCORING=True) and
+  tools/drive_summary_core.py (new import tools/perception_quality.py, untracked). This is the
+  T-METRIC-PERCEPTION-DETECTION-PROXY fix in progress (per CLAUDE.md's 2026-12-05 boundary entry). Tonight's
+  scores are therefore under the WORKING TREE's scorer, not HEAD 5e81f70's committed one — the ledger's
+  stack_commit field reads 5e81f707 regardless, which is HEAD only, not this diff (feedback
+  uncommitted_config_in_recording_snapshot applies to the SCORER here, not just the controller). All 6 base
+  tracks' Perception layer still reads 100.0 under it — the new detection-basis/accuracy metric doesn't move
+  a clean two-lane track, so it doesn't affect tonight's gate. config/av_stack_config.yaml's only uncommitted
+  change is perception.lane_assignment (class_median→nearest_pair) / perception.single_line_completion
+  (legacy→lane_model) — both multi-lane-only per 2a30be4's own oracle ("s_loop, hill, highway_65 identical").
+
+Commits since last sweep: none (HEAD is still 5e81f70, 2026-12-03 21:24 — same as last night's report). No
+  commit touches control/ trajectory/ av_stack/ or any of the six base track YAMLs since 0297570 (2026-12-01).
+
+Row provenance:
+  s_loop            recording_20261203_030236.h5  (quick-pass, fresh 12-03, cadence asleep)
+  highway_65        recording_20261204_030221.h5  (quick-pass, fresh 12-04, cadence asleep)
+  hairpin_15        recording_20261205_030229.h5  (NEW fresh run tonight, rolling-coverage pick — it was the
+                     single base-track recording past the 3-day threshold, at 6.00 days old; full player
+                     rebuild, cadence asleep, 22.3 MB / 1150 frames)
+  sweeping_highway  recording_20261130_030208.h5  (quick-pass, fresh 11-30, cadence asleep)
+  mixed_radius      recording_20261201_030159.h5  (quick-pass, fresh 12-01, cadence asleep)
+  hill_highway      recording_20261202_030201.h5  (quick-pass, fresh 12-02, cadence asleep)
+
 TREND (suite_history.py report --family lateral):
-  highway_65   latest 100.0  Δ vs med +0.00  min layer 99.9 Trajectory  n=4  slope +0.00  flags: ok
-  s_loop       latest  99.5  Δ vs med +0.00  min layer 97.9 Trajectory  n=4  slope +0.01  flags: ok
-  hairpin_15   latest  99.3  Δ vs med -0.00  min layer 97.0 Trajectory  n=3  slope -0.01  flags: ok
-  sweeping_highway latest 99.9 Δ vs med -0.00 min layer 99.7 Trajectory n=2  flags: THIN_HISTORY
-  mixed_radius latest  99.7  Δ vs med +0.00  min layer 98.6 Trajectory  n=2  flags: THIN_HISTORY
-  hill_highway latest  99.6  Δ vs med -0.00  min layer 98.3 Trajectory  n=2  flags: THIN_HISTORY
-  No REGRESSION / LAYER_DROP / CONTRACT_FAIL flags on any track this scorer epoch (8435468fc7).
+  All 6 tracks read NO_HISTORY tonight — the dirty-tree scorer change above produced a brand-new scorer hash
+  (d774347b8e) with no prior rows under it yet (16 epochs / 586 rows total in the ledger otherwise). All 6
+  pass all layers ≥ 95, min layer is Trajectory on every track (96.9–99.8), 0 e-stops, 0 contract-fails.
 
 Regressions (> 2 pts): none
-New e-stops: none (0 e-stops on all 6 tracks)
+New e-stops: none
 Flags (> 1 pt): none
 
-Standing failures (none):
-  (no open lateral-sweep defects on the base 6 tracks as of tonight)
+Standing failures carried forward:
+  none
 
-Notes:
-  - No commit since night ~196 (2026-11-28 03:00) touches control/ trajectory/ av_stack/ config/
-    unity/AVSimulation/Assets/Scripts or any of the 6 base track YAMLs. Commits since the 2026-11-23
-    golden freeze (five, through 28f7b9e on 2026-11-27) all touch lane-change / map-odometer /
-    start-handshake paths exercised only by multi-lane or moved-start scenarios — none of the 6
-    base lateral tracks use either, so they do not qualify any of hairpin_15 / sweeping_highway /
-    mixed_radius / hill_highway as Step 2.5 criterion-1 stale despite predating those commits:
-    their config AND player-arm keys (speed_owner_mode, lateral_accel_budget_g, brake_arm,
-    tyre_substeps, spawn_at_ride_height) already match HEAD exactly.
-  - Step 2.5 criterion 2 (rolling coverage) picked hairpin_15 — the single oldest track in the
-    2026-11-23 golden batch (09:56:58, ~137 h old, over the 3-day trigger; last night's report
-    named it as the expected next pick). Fresh run: score 99.3 (Traj 97.0), exact match to baseline
-    and to the golden's own 99.3 — zero drift, independent confirmation on the ASLEEP cadence
-    regime (median dt 38.1 ms, 0% regular-50ms fraction) vs the golden's AWAKE-MIXED regime
-    (median dt 50.0 ms, 38% regular-50ms fraction). Recording: recording_20261129_030334.h5,
-    22.7 MB, 1175 frames — well above the 500 KB / 200-frame health floor.
-  - s_loop (2026-11-27) and highway_65 (2026-11-28) remain on their own recent fresh samples —
-    neither past the 3-day rolling-coverage trigger tonight.
-  - sweeping_highway, mixed_radius and hill_highway remain on the 2026-11-23 golden batch; their
-    delta of 0.0 is by construction (same file as baseline), not fresh confirmation tonight.
-    Step 2.5 spends only one track on criterion 2 per night, so only the single oldest (hairpin_15)
-    was re-run. Next in rotation, oldest-first: sweeping_highway (09:58:08).
-  - Quick-pass (all 6, before the fresh run) matched every frozen baseline exactly — confirms the
-    golden batch is stable and the scorer has not drifted since 2026-11-23.
-  - Speed Utilisation (report-only, vs allowed): all six tracks >= 0.85 (s_loop 0.85, highway_65
-    1.00, hairpin_15 1.00, sweeping_highway 1.00, mixed_radius 1.00, hill_highway 0.97); "under
-    0.70" eligible-time fractions all <= 6%. No track names a binding cap below the gate line.
+Note on Speed Utilisation drift (report-only, non-gating): s_loop and hill_highway's "vs allowed" Util reads
+  0.85 / 0.97 tonight vs 0.77 / 0.88 in last night's report — for the IDENTICAL recordings
+  (recording_20261203_030236.h5, recording_20261202_030201.h5), re-verified reproducible on a second rerun
+  just now. HEAD has not moved between the two reports (5e81f70 both nights), so the difference is in the
+  WORKING TREE's uncommitted scorer state on each night, not the input file. Flagging for visibility per
+  feedback_verify_predecessor_fresh_data_claims — not chasing further tonight since Util is report-only and
+  does not gate.
 
 Next action:
-  → Gate PASS — safe to leave as-is, no human action required.
-  → Fresh-run rotation: sweeping_highway is next in line for Step 2.5 criterion 2 (oldest
-    remaining in the 2026-11-23 batch) once tonight's pick rotates through; it is already past
-    3 days old, so expect it tomorrow night.
+  → Gate is PASS — safe to leave as-is; no human action required tonight.
+  → Rotation continues: sweeping_highway (11-30) is now the oldest remaining base-track recording at 5 days
+    and will be the next rolling-coverage pick once it crosses... it already has; it will be picked the
+    night hairpin_15 is no longer the single oldest, i.e. tomorrow if nothing re-records it first.
+  → If the Util-drift note above recurs a third time, it is worth a dedicated investigation (grep
+    drive_summary_core.py's speed-utilisation block for a read of `config/av_stack_config.yaml`'s current
+    disk state vs the recording's own snapshot) rather than a one-line flag.

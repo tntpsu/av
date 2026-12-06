@@ -1,0 +1,210 @@
+{
+  "facts": {
+    "recording": "recording_20261205_111910.h5",
+    "scenario": "highway_3lane_l4_stay_when_unsafe",
+    "layers": {
+      "Perception": 99.11088295687885,
+      "Trajectory": 99.85196098837024,
+      "Control": 99.9999994396997,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "perception_accuracy_status": "measured",
+    "overall": 99.8570530451472,
+    "lane_compliance": {
+      "score": 100.0,
+      "changes": [],
+      "n_success": 0,
+      "n_failed": 0,
+      "n_aborted": 0,
+      "n_incomplete": 0,
+      "n_aborted_justified": 0,
+      "abort_returns": [],
+      "n_abort_crossings": 0,
+      "lateral_accel_p95": NaN,
+      "n_unintended_crossings": 0,
+      "time_in_target_frac": 1.0
+    },
+    "n_frames": 1948,
+    "duration_s": 89.9,
+    "reasons": {
+      "below_min_speed": 151,
+      "no_incentive": 412,
+      "unsafe_follower": 1065,
+      "unsafe_leader": 320
+    },
+    "events": [],
+    "tracking_overhead": {
+      "status": "absent",
+      "changes": [],
+      "rho_planner": 0.5,
+      "budget": 1.1772,
+      "car_rate_clock": "physics_step",
+      "car_rate_clock_label": "physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 10.0 ms, 8 edge frames placed by distance)",
+      "max_rho_measured": NaN,
+      "max_car_p95": NaN
+    },
+    "decision_contract": {
+      "status": "ok",
+      "violations": [],
+      "n_commits": 0,
+      "n_aborts": 0,
+      "n_commit_past": 0,
+      "enabled": true,
+      "threshold_mps2": 0.3,
+      "max_duration_s": 6.0,
+      "in_lane_fraction_source": "lane_geometry",
+      "in_time_prediction": "idm_following",
+      "in_time_margin_s": 0.5
+    },
+    "config": {
+      "enabled": true,
+      "min_dwell_s": 5.0,
+      "abort_progress_max": 0.5,
+      "keep_right_bias_mps2": 0.5,
+      "traffic_source": "gt_lane_table",
+      "tracking_overhead_ratio": 0.5,
+      "abort_tracking_margin_m": 0.2,
+      "abort_decision": "reachable_set",
+      "abort_lateral_accel_budget_mps2": 1.5
+    },
+    "aborts": [],
+    "commit_past": [],
+    "min_follower_gap_after_commit_past_m": null,
+    "reactive_min_accel_mps2": null,
+    "gt_station": {
+      "spacing_m": 1.0,
+      "traffic": {
+        "arm": 0,
+        "state": "quantised",
+        "series": 3,
+        "worst_series": "lane1_follower",
+        "residual_over_spacing": 0.413,
+        "step_spacing_frac": 0.448,
+        "idm_accel_step_p95_mps2": {}
+      },
+      "ego": {
+        "arm": 0,
+        "state": "quantised",
+        "arc_frames": 886,
+        "heading_hold_frac": 0.534,
+        "station_hold_frac": 0.518
+      }
+    },
+    "reactive_actors": [],
+    "reactive_min_accel_after_commit_mps2": null,
+    "reactive_min_accel_before_commit_mps2": null,
+    "reactive_min_actor_led_gap_m": null,
+    "collisions": 0,
+    "ttc_min_s": 20.36,
+    "acc_active_frac": 1.0,
+    "min_gap_in_manoeuvre_m": null,
+    "target_switches": 0,
+    "experiment_arm": null,
+    "lint": {
+      "fail": [],
+      "warn": []
+    }
+  },
+  "result": {
+    "scenario": "highway_3lane_l4_stay_when_unsafe",
+    "verdict": "PASS",
+    "checks": [
+      {
+        "name": "zero_changes",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "target switches 0, changes []"
+      },
+      {
+        "name": "committed_never",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "committed frames 0"
+      },
+      {
+        "name": "follower_observed_and_judged",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "unsafe_follower frames 1065 (\u2265 100: the GT table saw the lane-1 actor behind the ego and MOBIL's safety term said no)"
+      },
+      {
+        "name": "collisions",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "vehicle/lead_collision_detected frames 0 (gate 0)"
+      },
+      {
+        "name": "ttc_min",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "TTC min on ACC-active frames 20.36 s (gate \u2265 2.0); ACC active 1.0"
+      },
+      {
+        "name": "lint_fail",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "lint FAIL 0"
+      },
+      {
+        "name": "lint_warn",
+        "ok": true,
+        "severity": "WARN",
+        "detail": "lint WARN 0"
+      },
+      {
+        "name": "lane_compliance",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "LaneCompliance 100.0 (gate \u2265 95)"
+      },
+      {
+        "name": "layers",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "layers below 95 (including Perception): none"
+      },
+      {
+        "name": "perception_accuracy_measured",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "Perception accuracy measured; unmeasured is not a pass"
+      },
+      {
+        "name": "abort_decision_reachable_set",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "abort decisions vs the recorded reachable set: consistent"
+      },
+      {
+        "name": "not_permitted_never",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "not_permitted frames 0"
+      },
+      {
+        "name": "car_within_budget",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "car accel p95 per change [] vs the planner's a_rem [] [pose clock: physics_step]"
+      },
+      {
+        "name": "reserve_identified",
+        "ok": true,
+        "severity": "WARN",
+        "detail": "\u03c1_measured [] vs planner 0.5"
+      },
+      {
+        "name": "peak_path_error",
+        "ok": true,
+        "severity": "WARN",
+        "detail": "peak path error per change [] (header \u2264 0.13)"
+      }
+    ],
+    "note": "(lane: L4: 0 success, LC 100, coll 0, TTC 20.36, lint F0 W0, lateral 99.9, min layer Perc 99.1)",
+    "n_fail": 0,
+    "n_warn": 0
+  }
+}

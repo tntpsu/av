@@ -1,0 +1,23 @@
+{
+  "schema": "geometry_label_visual_review_v1",
+  "frames": 1076,
+  "by_split": {
+    "val": 182,
+    "train": 656,
+    "test": 238
+  },
+  "max_screen_reprojection_error_px": 0.027972850032626773,
+  "contact_selection": "Deterministic middle retained frame per track; all fifteen track groups inspected before candidate training",
+  "result": "PASS",
+  "findings": [
+    "White road edges retained on both sides; three-lane white dividers labeled",
+    "Dash gaps and hood/background remain distinct from paint",
+    "Curved, graded and five full-road overlays align with visible paint",
+    "Traffic-near frames excluded; no occlusion-training coverage claimed"
+  ],
+  "exclusions": {
+    "Nearby traffic: conservative occlusion exclusion": 52,
+    "Camera placeholder": 1406,
+    "Fewer than three visible screen fiducials": 4
+  }
+}

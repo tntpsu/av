@@ -1,0 +1,30 @@
+{
+  "role": "non-verdict cadence preflight",
+  "launch_exit": 0,
+  "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/probe/recording_20261205_190737.h5",
+  "cadence": {
+    "pattern": "asleep",
+    "n_intervals": 637,
+    "dt_median_ms": 35.158399999999816,
+    "dt_mean_ms": 47.016467519623234,
+    "regular_fraction": 0.026687598116169546,
+    "regular_window_ms": [
+      47.0,
+      53.0
+    ],
+    "render_hz": 57.631308359666995,
+    "render_state": "free-running",
+    "render_frames_per_control": {
+      "2": 0.6373626373626373,
+      "3": 0.026687598116169546,
+      "4": 0.33124018838304553,
+      "other": 0.004709576138147598
+    },
+    "clock_field": "vehicle/timestamps"
+  },
+  "frames": 638,
+  "duration_s": 29.983702421188354,
+  "checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+  "status": "PASS",
+  "failures": []
+}

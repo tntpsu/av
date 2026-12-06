@@ -1,0 +1,1 @@
+["caffeinate", "-d", "-u", "-i", "/Users/philtullai/av/start_av_stack.sh", "--build-unity-player", "--run-unity-player", "--track-yaml", "tracks/hill_highway.yml", "--start-distance", "150", "--duration", "75", "--camera-stride", "1", "--recording_dir", "/Users/philtullai/av/data/training_recordings/o5_boundary_round5_20261205", "--skip-unity-build-if-clean"]

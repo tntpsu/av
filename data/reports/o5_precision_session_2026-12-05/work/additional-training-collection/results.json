@@ -1,0 +1,102 @@
+[
+  {
+    "track": "training_3lane_left",
+    "start_distance_m": 400,
+    "requested_duration_s": 90,
+    "duration_s": 90.00018733739853,
+    "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_training_20261205/recording_20261205_162349.h5",
+    "frames": 1936,
+    "real_images": 1936,
+    "cadence": {
+      "pattern": "awake-mixed",
+      "n_intervals": 1935,
+      "dt_median_ms": 49.99930000000319,
+      "dt_mean_ms": 46.50311304392765,
+      "regular_fraction": 0.6785529715762274,
+      "regular_window_ms": [
+        47.0,
+        53.0
+      ],
+      "render_hz": 59.89987531681318,
+      "render_state": "vsync-locked",
+      "render_frames_per_control": {
+        "2": 0.27338501291989664,
+        "3": 0.6795865633074936,
+        "4": 0.04082687338501292,
+        "other": 0.006201550387596844
+      },
+      "clock_field": "vehicle/timestamps"
+    },
+    "checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+    "layers": {
+      "Perception": 97.0,
+      "Trajectory": 99.56920438787633,
+      "Control": 99.99999425564366,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "SpeedCompliance": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "safety_events": 0,
+    "lint": {
+      "PASS": 29,
+      "WARN": 0,
+      "FAIL": 0,
+      "SKIP": 15,
+      "fail_ids": [],
+      "warn_ids": []
+    },
+    "valid": true
+  },
+  {
+    "track": "training_3lane_middle",
+    "start_distance_m": 1000,
+    "requested_duration_s": 90,
+    "duration_s": 89.98256051540375,
+    "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_training_20261205/recording_20261205_162528.h5",
+    "frames": 1930,
+    "real_images": 1930,
+    "cadence": {
+      "pattern": "awake-mixed",
+      "n_intervals": 1929,
+      "dt_median_ms": 49.99920000000202,
+      "dt_mean_ms": 46.63862135821669,
+      "regular_fraction": 0.43131156039398655,
+      "regular_window_ms": [
+        47.0,
+        53.0
+      ],
+      "render_hz": 59.6004377879637,
+      "render_state": "vsync-locked",
+      "render_frames_per_control": {
+        "2": 0.39968895800933124,
+        "3": 0.43182996371176774,
+        "4": 0.16174183514774496,
+        "other": 0.006739243131156036
+      },
+      "clock_field": "vehicle/timestamps"
+    },
+    "checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+    "layers": {
+      "Perception": 97.61139896373057,
+      "Trajectory": 99.70842854234185,
+      "Control": 99.999988944231,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "SpeedCompliance": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "safety_events": 0,
+    "lint": {
+      "PASS": 29,
+      "WARN": 0,
+      "FAIL": 0,
+      "SKIP": 15,
+      "fail_ids": [],
+      "warn_ids": []
+    },
+    "valid": true
+  }
+]

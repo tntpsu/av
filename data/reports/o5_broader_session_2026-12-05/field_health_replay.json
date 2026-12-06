@@ -1,0 +1,54 @@
+{
+  "schema": "field_health_excitation_replay_v1",
+  "source_sha256": "932a8a6419a5a5b76a9a0f57b3479f12b083bbafeedfb25436b07dc599df6659",
+  "readable": 396,
+  "unreadable": [
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261011_133034.h5",
+      "error": "Unable to synchronously open file (bad object header version number)"
+    }
+  ],
+  "changed": [
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_133222.h5",
+      "track_id": "highway_h5_stop_go",
+      "before": "FAIL",
+      "after": "WARN",
+      "unexcited_fields": [
+        "control/steering",
+        "ground_truth/selected_lane_cross_track_road_frame_at_car",
+        "vehicle/steering_angle_actual"
+      ],
+      "still_frozen": [],
+      "proof": {
+        "fields": [
+          "control/steering",
+          "vehicle/steering_angle_actual",
+          "ground_truth/selected_lane_cross_track_road_frame_at_car"
+        ],
+        "travel_m": 340.9947509765625,
+        "lateral_motion_max_m": 0.0,
+        "evidence_fields": [
+          "ground_truth/path_curvature",
+          "control/curvature_map_abs",
+          "control/steering",
+          "vehicle/steering_angle_actual",
+          "vehicle/steering_input",
+          "ground_truth/selected_lane_cross_track_road_frame_at_car",
+          "control/target_lane_index",
+          "ground_truth/selected_lane_index",
+          "vehicle/car_heading_deg",
+          "vehicle/road_heading_deg",
+          "vehicle/position",
+          "control/lane_change_state"
+        ]
+      }
+    }
+  ],
+  "changed_count": 1,
+  "changed_by_track": {
+    "highway_h5_stop_go": 1
+  },
+  "score_changes": false,
+  "note": "Only constant-field eligibility replayed. Original phase verdicts remain preserved. WARN means unobservable, not certified populated."
+}

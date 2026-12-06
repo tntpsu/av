@@ -1,0 +1,161 @@
+{
+  "selection": "fixed midpoint sample for each final-test source, chosen after candidate frozen",
+  "samples": [
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_173125.h5",
+      "source_sha256": "79aa894fb44f013c4973b6bea666c6cfdcdd21d68245f48f097c9d56b5a67826",
+      "track_id": "highway_3lane",
+      "split": "test",
+      "sha256": {
+        "image": "15c1fc93ea3c75e76766ae4e0a3e2cbe6cd86db855e7b2e7c1fdab85ecd11550",
+        "mask": "48ce10764079d65edf80c49452d5761a974679ad2d61fe37e1cdcac135a3ddcd",
+        "overlay": "2a064f43fd3714abd551b80c2b98a8ff5a1de4c8f736f2eb008b82d17d1c70de",
+        "boundaries": "2926c941abe4f2dbbe31823491a1481fc64825ce32cfcd630ca9b4697a17899e"
+      },
+      "frame": 871,
+      "time_s": 39.53345344,
+      "image": "test/images/79aa894fb44f_000871.png",
+      "mask": "test/masks/79aa894fb44f_000871.png",
+      "overlay": "test/overlays/79aa894fb44f_000871.png",
+      "boundaries": "test/boundaries/79aa894fb44f_000871.png",
+      "schema": "geometry_visible_paint_v1",
+      "projection": {
+        "points": 6,
+        "mean_error_px": 0.003093498239492221,
+        "max_error_px": 0.010199886102676456
+      },
+      "pixels": {
+        "0": 303631,
+        "1": 0,
+        "2": 2694,
+        "255": 875
+      },
+      "boundary_pixels": {
+        "0": 242,
+        "1": 582,
+        "2": 806,
+        "3": 1064
+      },
+      "station_m": 4027.07421875,
+      "lane_count": 3
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_173247.h5",
+      "source_sha256": "86d7df308e2d6ea15f23dc7a73b3fc3aee5a3f7454e1898c2f70d5262daf811c",
+      "track_id": "mixed_radius",
+      "split": "test",
+      "sha256": {
+        "image": "8349d1f9d1e5382c85e7cb6568abc77d2aef55a31fbe781382d63359be5205cf",
+        "mask": "f9a2d69b992015341bd33d602afb36a48055543906bd0bae6ae3fb2a5e414fed",
+        "overlay": "29620df4167cda7267763ef7a2401edfd879f4d3fd0bcb129ab0e50df7db18c8",
+        "boundaries": "25a7b7fdce2089acd86ede5460605c64bcbcb151c2b7dc4cca4bf1c4b2cc286e"
+      },
+      "frame": 494,
+      "time_s": 22.29969191,
+      "image": "test/images/86d7df308e2d_000494.png",
+      "mask": "test/masks/86d7df308e2d_000494.png",
+      "overlay": "test/overlays/86d7df308e2d_000494.png",
+      "boundaries": "test/boundaries/86d7df308e2d_000494.png",
+      "schema": "geometry_visible_paint_v1",
+      "projection": {
+        "points": 6,
+        "mean_error_px": 0.00012965012834764464,
+        "max_error_px": 0.0004055926632377422
+      },
+      "pixels": {
+        "0": 303572,
+        "1": 647,
+        "2": 1744,
+        "255": 1237
+      },
+      "boundary_pixels": {
+        "0": 682,
+        "1": 647,
+        "2": 1062
+      },
+      "station_m": 1267.23583984375,
+      "lane_count": 2
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_173333.h5",
+      "source_sha256": "cacd66986974a4994c7082bccb69e08a5c7ca3895d992f3a120fddffd100d58e",
+      "track_id": "hairpin_15",
+      "split": "test",
+      "sha256": {
+        "image": "f3af972653236cfd2d571b9309dcad7d560f523d4d982693e013b9a8577bb6c9",
+        "mask": "8ba5b8cd6dab59bffc7d33e9137ef57c030bdf36ff1b3ea60069e067423a0a72",
+        "overlay": "e5fc598f88c57f1caea71687862fa49d461f7b93e8c3b6500e80d819f98dba16",
+        "boundaries": "7987ea91044b72e9a0a61e0c807aa927715424e1a381e1897e84290bbd4afaa4"
+      },
+      "frame": 427,
+      "time_s": 19.434587290000003,
+      "image": "test/images/cacd66986974_000427.png",
+      "mask": "test/masks/cacd66986974_000427.png",
+      "overlay": "test/overlays/cacd66986974_000427.png",
+      "boundaries": "test/boundaries/cacd66986974_000427.png",
+      "schema": "geometry_visible_paint_v1",
+      "projection": {
+        "points": 6,
+        "mean_error_px": 0.00013946921436570106,
+        "max_error_px": 0.0003790984497579542
+      },
+      "pixels": {
+        "0": 302685,
+        "1": 1077,
+        "2": 2151,
+        "255": 1287
+      },
+      "boundary_pixels": {
+        "0": 949,
+        "1": 1077,
+        "2": 1202
+      },
+      "station_m": 285.5179138183594,
+      "lane_count": 2
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_173416.h5",
+      "source_sha256": "8290e7d2ed17fde3838496ea65e2693fbb8add31262d76011bbeda2f5fe349eb",
+      "track_id": "hill_highway",
+      "split": "test",
+      "sha256": {
+        "image": "b5edcc112a7059199c8e2654604e87e923512826f31bdd39ff96418ed809d274",
+        "mask": "d364f1c3e4de3dd266a3d2ba498c703ed9137e8cff6b00878beeef6f4d27fd4a",
+        "overlay": "a8cae6354bb7226a5e25395d7f36c215568efd501f88445973c2a9d636e5fdb9",
+        "boundaries": "03e7694b530e82ac1da49de9e15b2bc7860c5dda2d5b55833023dc97cf86b074"
+      },
+      "frame": 471,
+      "time_s": 21.393136310000003,
+      "image": "test/images/8290e7d2ed17_000471.png",
+      "mask": "test/masks/8290e7d2ed17_000471.png",
+      "overlay": "test/overlays/8290e7d2ed17_000471.png",
+      "boundaries": "test/boundaries/8290e7d2ed17_000471.png",
+      "schema": "geometry_visible_paint_v1",
+      "projection": {
+        "points": 6,
+        "mean_error_px": 2.3259218372422062e-05,
+        "max_error_px": 6.650331274318107e-05
+      },
+      "pixels": {
+        "0": 303303,
+        "1": 938,
+        "2": 1760,
+        "255": 1199
+      },
+      "boundary_pixels": {
+        "0": 709,
+        "1": 938,
+        "2": 1051
+      },
+      "station_m": 794.4440307617188,
+      "lane_count": 2
+    }
+  ],
+  "checkpoints": [
+    "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+    "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261"
+  ],
+  "image": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-perception-round2/round8-mask-review.jpg",
+  "review_status": "PASS",
+  "notes": "Fixed midpoint masks restore visible white left outer edges across all4 test sources. Small hood stripe predictions remain in the excluded-label region below the production fit band; preserved in the preview. No mask/ruler edits."
+}

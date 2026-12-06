@@ -1,13 +1,13 @@
 # AV Stack — Agent Memory: Project Overview
 
-**Last updated:** 2026-02-21
-**Current milestone:** S1-M39 (Longitudinal comfort tuning)
+**Last updated:** 2026-12-05 22:45 — refined model promoted; O5 registered both-regime criteria met. Previous: 2026-12-05 — refreshed against CLAUDE.md, the outcome roadmap and current tests.
+**Current outcome:** O4 — exits and on-ramp merges (next); O5 registered both-regime perception criteria met, refined model promoted.
 
 ---
 
 ## Purpose
 
-A complete autonomous vehicle (AV) pipeline running inside a **Unity 2021.3 LTS** simulation. The stack handles perception, trajectory planning, and vehicle control for lane-keeping. This is a research/development system — not production safety-critical.
+A complete autonomous vehicle (AV) pipeline running inside a **Unity 6.4 (6000.4.1f1, URP 17.4)** simulation. The stack handles perception, trajectory planning, and vehicle control for lane-keeping. This is a research/development system — not production safety-critical.
 
 ---
 
@@ -15,13 +15,13 @@ A complete autonomous vehicle (AV) pipeline running inside a **Unity 2021.3 LTS*
 
 | Layer | Language / Libraries |
 |---|---|
-| Simulation | Unity 2021.3 LTS (C#) |
+| Simulation | Unity 6.4 / 6000.4.1f1 (C#), URP 17.4 |
 | Core stack | Python 3 |
 | ML / Vision | PyTorch ≥ 2.0, OpenCV ≥ 4.8, scikit-learn |
 | API bridge | FastAPI + uvicorn (async) |
 | Data storage | HDF5 via h5py |
 | Numerics | NumPy, SciPy, Pandas |
-| Testing | pytest (98 test files, 126+ passing tests) |
+| Testing | pytest; latest full non-timing suite: 6,490 passed (2026-12-05) |
 | Visualization | Flask-based web tool (PhilViz), Matplotlib |
 | Config | YAML (config/av_stack_config.yaml, ~17 KB) |
 
@@ -31,7 +31,7 @@ A complete autonomous vehicle (AV) pipeline running inside a **Unity 2021.3 LTS*
 
 ```
 av/
-├── av_stack.py                # Main orchestrator (5,420 lines) — DO NOT edit lightly
+├── av_stack/orchestrator.py   # Main orchestrator — read the relevant sections before editing
 ├── config/av_stack_config.yaml  # All tuning parameters (100+ params)
 ├── perception/                # Lane detection (ML + CV fallback)
 ├── trajectory/                # Path planning and speed planning
@@ -41,7 +41,7 @@ av/
 ├── tools/
 │   ├── analyze/               # 50+ analysis scripts (primary diagnostic workflow)
 │   └── debug_visualizer/      # PhilViz — web-based frame inspector (port 5001)
-├── tests/                     # 98 test files
+├── tests/                     # Unit, harness, recording, scoring and contract tests
 ├── tracks/                    # YAML track definitions (s_loop, oval, highway_65…)
 ├── docs/                      # Documentation (ARCHITECTURE, TODO, ROADMAP, agent/)
 └── unity/AVSimulation/        # Unity project (C# bridge, scene)
@@ -51,8 +51,8 @@ av/
 
 ## Development Stage
 
-**Stage 1: Lane-Keeping** — actively completing comfort metrics.
-Stage 2 (multi-lane) and beyond are defined in `docs/ROADMAP.md` but not yet started.
+**Stage 2: Robustness, Infrastructure & Speed Expansion.** The next outcome is O4 exits/merges; O5 registered perception criteria and O2 traffic criteria are met.
+Use `docs/agent/roadmap.md` for outcome order and acceptance criteria, and `current_state.md` / `tasks.md` for the current experiment.
 
 ---
 
@@ -60,11 +60,11 @@ Stage 2 (multi-lane) and beyond are defined in `docs/ROADMAP.md` but not yet sta
 
 | Purpose | Command |
 |---|---|
-| Run AV stack | `./start_av_stack.sh --launch-unity --unity-auto-play --duration 60` |
+| Run AV stack | `./start_av_stack.sh --skip-unity-build-if-clean --track-yaml tracks/s_loop.yml --duration 60` |
 | Ground truth baseline | `./start_ground_truth.sh --track-yaml tracks/s_loop.yml --duration 60` |
 | Quick summary | `python tools/analyze/analyze_drive_overall.py --latest` |
 | Frame inspector | `python tools/debug_visualizer/server.py` → http://localhost:5001 |
-| A/B test | `python tools/analyze/run_ab_batch.py --config-a A.yaml --config-b B.yaml --runs 5` |
+| A/B test | `python tools/analyze/run_ab_batch.py --help` |
 
 ---
 

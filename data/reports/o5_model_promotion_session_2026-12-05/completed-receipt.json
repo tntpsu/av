@@ -1,0 +1,25 @@
+{
+  "status": "COMPLETE",
+  "completed_at": "2026-12-05T22:47:13.047778-05:00",
+  "report": "/Users/philtullai/av/data/reports/o5_perception_model_promotion_2026-12-05.json",
+  "report_sha256": "4e868dad7a30b6c95dbbd1afe457f63ad3d2eb7a5b509a1c8332af6a547b3dbf",
+  "candidate_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+  "registry_cells": 78,
+  "default_probes": 2,
+  "journal_prior_entries_preserved": 137,
+  "journal_appended": 5,
+  "CLAUDE_bytes": 44966,
+  "git_head": "5e81f70763801182e83185091eb8e69a1fc2b3d0",
+  "committed_or_pushed": false,
+  "final_memory_sha256": {
+    "CLAUDE.md": "aa944467dcf1983e410039b2023b9181a3e699c5260abcc0c4561ac6182dbdca",
+    "docs/agent/current_state.md": "db9617de05e7c0a8434772f13b3d33afc459f4c32c9c27e754ff6adcfce5169e",
+    "docs/agent/tasks.md": "be971091108649376a448249da3d2c2a6ff49a5626cd25d55e2b2a396876f00c",
+    "docs/agent/roadmap.md": "342435c3a4b5337ee3e48c137be459de8fd5fd8abdf4dfc896230368ff4d08a3",
+    "docs/agent/README.md": "2744cf26ebbc33b97ac7a2b12c4de0d89a28100992ecb9654100145f28f4d7ab",
+    "docs/agent/architecture.md": "527bddb0a44d2cd75a8a350adfd68b91436f10a2b0feabe434a345b328e72e28",
+    "training/TRAINING_GUIDE.md": "5696a5e7aa7553949ce9bfe72bdcc04fd6c9351c4801f278731690dfc8ab8ded",
+    "docs/SCRIPT_RUNBOOK.md": "73e6fcbb251314ce23e44f74d08e53521d9bf25f38118e61d015a255be1e8b24",
+    "data/reports/experiment_journal.json": "e94a320633dc43a2651fa1bc04ba35cc099b89439ce3fd04395367705126045a"
+  }
+}

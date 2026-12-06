@@ -16,7 +16,7 @@
 #   LEGITIMATE (`success`; the last may be `incomplete` when the recording stops inside it); no failed change
 # - LaneCompliance ≥ 95: the justified abort is not penalised and the reference's return to lane 1 is not a change
 # - vehicle/lead_collision_detected == 0 on every frame; TTC min ≥ 2.0 s on ACC-active frames
-# - lint 0 FAIL; every layer ≥ 95 except Perception (report-only on multi-lane roads)
+# - lint 0 FAIL; every layer ≥ 95 including Perception on the accuracy-aware ruler (legacy scoring kill-switch restores its historical exception)
 # - NOT on this table, as on L3: C1's promotion bar (car p95 ≤ 0.968 × a_rem, a WARN). The universal FAIL (car p95 ≤ a_rem + 0.05)
 #   and WARN (peak path error ≤ 0.13 m) apply to every completed change.
 # Verdict: python3 tools/analyze/lane_change_scenario_gate.py <recording>  (the nightly's rule; exit 0 PASS / 1 WARN / 2 FAIL)

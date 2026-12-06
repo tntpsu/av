@@ -2,21 +2,23 @@
 
 A complete autonomous vehicle stack implementing perception, trajectory planning, and control for Unity 3D simulation. This project implements single-camera lane following with ground truth following capabilities and comprehensive analysis tools.
 
+**Status — 2026-12-05:** O5 lane-detector checks met on 39 registered cases in each display state. The refined camera model is active; steering and rear traffic retain map/Unity-ground-truth assistance. See [current state](docs/agent/current_state.md), [outcome roadmap](docs/agent/roadmap.md), and the [model validation report](data/reports/o5_perception_model_promotion_2026-12-05.json).
+
 ## Current System State
 
 ### ✅ Implemented Features
 
 - **Perception**: Segmentation-based lane detection (default) with CV fallback (color masks, edge detection, Hough lines) and polynomial fitting
-- **Trained Segmentation Model**: Supports running a trained checkpoint via `--segmentation-checkpoint`
+- **Trained Segmentation Model**: Refined `segnet_rgb_refine_v1` checkpoint is the default (SHA256 `0f248764…`); the exact April checkpoint remains available for rollback. The loader accepts both formats and records the loaded-byte fingerprint.
 - **Trajectory Planning**: Rule-based path planning with reference point smoothing and bias correction
-- **Control**: Pure Pursuit (default) with PID/Stanley alternatives; feedforward (path curvature) + feedback (error correction)
+- **Control**: LMPC by default, Stanley on tight curves and at low speed, with Pure Pursuit as solver-failure fallback. The active lane-position feedback comes from the map/Unity lane model.
 - **Speed Planning**: Jerk-limited speed planner for smooth curve and limit transitions
 - **ACC / Lead Following**: Same-lane lead following on validated highway scenarios with producer-side lead association and continuity tracking
 - **Single-Actor Wrong-Target Coverage**: Isolated adjacent-lane same-direction and oncoming straight reject scenarios for ACC validation
 - **Ground Truth Following**: Direct velocity control mode for precise ground truth path following
 - **Data Recording**: Automatic HDF5 recording of all frames, vehicle state (including Unity time/frame count), control commands, and ground truth data
 - **Analysis Tools**: Comprehensive analysis suite for evaluating drive performance
-- **Debug Visualizer**: Web-based tool for visualizing recorded data with overlays
+- **Debug Visualizer**: PhilViz displays recorded data and exports whole drives, trims, or ordered multi-drive MP4 clips; speed/maneuver labels default ON.
 - **Testing**: Extensive test suite covering control, trajectory, perception, and integration scenarios
 - **Standalone Unity Player Workflow**: Build and run the Unity player directly from scripts for automated testing
 
@@ -24,34 +26,30 @@ A complete autonomous vehicle stack implementing perception, trajectory planning
 See [docs/ODD.md](docs/ODD.md) for the system's operational design domain — track constraints, sensor assumptions, control modes, and known limitations.
 
 Current traffic-model scope:
-- one scripted traffic actor at a time
-- same-lane lead following supported
-- isolated wrong-target reject scenarios supported
-- mixed traffic is not yet supported
+- lead following, passing/return and abort scenarios on the registered highway and I-79 roads
+- scripted and reactive actors, including followers and blocked adjacent lanes, through Unity's ground-truth traffic table
+- isolated adjacent-lane and oncoming rejection scenarios
+- dense traffic, perception-based rear/side sensing, exits and on-ramp merges remain outside the validated capability
 
 ### 🔧 Current Architecture
 
+```text
+Unity camera images → Segmentation CNN → Lane estimates, health and accuracy scoring
+                                              │
+Track map + Unity vehicle/lane state → Lane model + trajectory planner
+                                              ↓
+                         LMPC / Stanley (PP fallback) → Unity controls
+                                              ↓
+                   HDF5 recordings → PhilViz, scoring and labeled video export
 ```
-Unity Simulator (C#)
-    ↓ (camera feed, vehicle state, ground truth)
-Python Bridge/API (FastAPI)
-    ↓
-Perception (Segmentation default, CV fallback) → Lane Detection
-    ↓ (lane line coefficients, positions)
-Trajectory Planner (Rule-based) → Path Planning
-    ↓ (reference point: x, y, heading)
-Control Stack (Pure Pursuit default + Feedforward) → Steering/Throttle/Brake
-    ↓ (control commands)
-Unity Simulator (C#) → Vehicle Control
-    ↑
-Data Recorder (HDF5) ← All sensor data + commands + ground truth
-```
+
+The camera model runs on every frame. The current steering reference and rear-traffic feed still use simulator truth; camera-led lane feedback is a separate architecture change. Maps remain useful for routes, curvature and speed preview. Integration boundaries are described in [the agent architecture](docs/agent/architecture.md).
 
 ### Key Components
 
 - **Perception**: `perception/inference.py` - Segmentation default with CV fallback and temporal filtering
 - **Trajectory**: `trajectory/inference.py` - Rule-based planner with reference point smoothing
-- **Control**: `control/pid_controller.py` - Pure Pursuit (default), PID/Stanley alternatives; feedforward + feedback
+- **Control**: `control/pid_controller.py` - lateral dispatch to LMPC/Stanley, PP solver-failure fallback, longitudinal control and command limits
 - **Bridge**: `bridge/server.py` - FastAPI server for Unity-Python communication
 - **Data**: `data/recorder.py` - HDF5 recording with ground truth support
 - **Main Stack**: `av_stack/orchestrator.py` - Integration of all components (AVStack class)

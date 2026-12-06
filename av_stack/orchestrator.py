@@ -1246,6 +1246,8 @@ class AVStack:
                 self.recorder.metadata["segmentation_checkpoint"] = str(
                     segmentation_model_path
                 )
+            from perception.models.segmentation_model import segmentation_checkpoint_metadata
+            self.recorder.metadata.update(segmentation_checkpoint_metadata(getattr(self.perception, 'segmentation_model', None)))
             self.recorder.metadata["record_segmentation_mask"] = bool(
                 self.record_segmentation_mask
             )
@@ -7317,7 +7319,7 @@ class AVStack:
                     # for segmentation) and the lane model's lane width as the completion — the divider at +1.8 m, right of centre, 3.6 m → (−1.8, +1.8).
                     _single_mode = str(perception_cfg.get("single_line_completion", "legacy") or "legacy")
                     _skip_scaling = False
-                    if _single_mode == "lane_model":
+                    if _single_mode in ("lane_model", "lane_model_width"):
                         _D = geo.get('gt_lookahead_distance')
                         conversion_distance = float(_D) if _D is not None and float(_D) > 0 else float(reference_lookahead)
                         _row_model_single = self._camera_model_lookahead_row(geo, conversion_distance, image_height)
@@ -7344,10 +7346,15 @@ class AVStack:
                     
                     # Estimate other lane based on last known width when available
                     standard_lane_width = 7.0  # meters (legacy: the single-lane 7.2 m road's width)
-                    if _single_mode == "lane_model":
+                    if _single_mode in ("lane_model", "lane_model_width"):
                         _lm_w = getattr(getattr(self, '_lane_model', None), 'lane_width_m', None)
                         if _lm_w is not None and 1.0 <= float(_lm_w) <= 10.0:
                             standard_lane_width = float(_lm_w)
+                            if _single_mode == "lane_model_width":
+                                # A transient two-line fit during a change can
+                                # span two lanes. Do not perpetuate that width
+                                # when completing one observed boundary.
+                                last_width = None
                     
                     # Determine if detected lane is left or right based on position relative to image center
                     image_center_x = image_width / 2.0

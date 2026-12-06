@@ -1,0 +1,4 @@
+# Full rollback of the 2026-12-05 ego-lane decoder promotion.
+perception:
+  lane_assignment: class_median
+  single_line_completion: legacy

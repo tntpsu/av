@@ -1,0 +1,1 @@
+["caffeinate", "-d", "-u", "-i", "/Users/philtullai/av/start_av_stack.sh", "--build-unity-player", "--run-unity-player", "--track-yaml", "tracks/scenarios/highway_h7_straight_catchup.yml", "--duration", "120", "--camera-stride", "22", "--skip-unity-build-if-clean"]

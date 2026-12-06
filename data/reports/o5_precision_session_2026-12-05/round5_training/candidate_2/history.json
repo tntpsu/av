@@ -1,0 +1,1517 @@
+[
+  {
+    "epoch": 1,
+    "sampled_lane_counts": {
+      "2": 438,
+      "3": 470
+    },
+    "train_loss": 0.19973632046698472,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9091719539837445,
+      "left_edge_recall": 0.9198192610968371,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9539275976675224,
+      "foreground_recall": 0.9509279741298072,
+      "hood_false_foreground_rate": 0.0007147681457878402,
+      "tp": 191728,
+      "fp": 9260,
+      "fn": 9894,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.7600461651453153,
+          "left_edge_recall": 0.9096630518977536,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8721056222159798,
+          "foreground_recall": 0.8553884909076596,
+          "hood_false_foreground_rate": 0.0006131006829351457,
+          "tp": 21732,
+          "fp": 3187,
+          "fn": 3674
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.9379698431321427,
+          "left_edge_recall": 0.9232053422370617,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9692853454276028,
+          "foreground_recall": 0.9667024945138609,
+          "hood_false_foreground_rate": 0.0007696078383978234,
+          "tp": 43171,
+          "fp": 1368,
+          "fn": 1487
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.9307368838202593,
+          "left_edge_recall": 0.9217301157634049,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9642286930738234,
+          "foreground_recall": 0.9640234725368279,
+          "hood_false_foreground_rate": 0.0007164329932476191,
+          "tp": 126825,
+          "fp": 4705,
+          "fn": 4733
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.7600461651453153,
+          "left_edge_recall": 0.9096630518977536,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8721056222159798,
+          "foreground_recall": 0.8553884909076596,
+          "hood_false_foreground_rate": 0.0006131006829351457,
+          "tp": 21732,
+          "fp": 3187,
+          "fn": 3674
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.9379698431321427,
+          "left_edge_recall": 0.9232053422370617,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9692853454276028,
+          "foreground_recall": 0.9667024945138609,
+          "hood_false_foreground_rate": 0.0007696078383978234,
+          "tp": 43171,
+          "fp": 1368,
+          "fn": 1487
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.9307368838202593,
+          "left_edge_recall": 0.9217301157634049,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9642286930738234,
+          "foreground_recall": 0.9640234725368279,
+          "hood_false_foreground_rate": 0.0007164329932476191,
+          "tp": 126825,
+          "fp": 4705,
+          "fn": 4733
+        }
+      },
+      "worst_drive_iou": 0.7600461651453153,
+      "worst_drive_left_edge_recall": 0.9096630518977536,
+      "selection_score": 0.7600461651453153
+    },
+    "validation_eligible": false,
+    "elapsed_s": 147.86431249976158
+  },
+  {
+    "epoch": 2,
+    "sampled_lane_counts": {
+      "2": 451,
+      "3": 457
+    },
+    "train_loss": 0.19438828572237019,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9111130097972203,
+      "left_edge_recall": 0.9248338796845929,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9549742283428526,
+      "foreground_recall": 0.9520092053446548,
+      "hood_false_foreground_rate": 0.0007311353004305183,
+      "tp": 191946,
+      "fp": 9050,
+      "fn": 9676,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.7651341131568717,
+          "left_edge_recall": 0.9126646010844307,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8822019395322305,
+          "foreground_recall": 0.8522002676533103,
+          "hood_false_foreground_rate": 0.000634411669240378,
+          "tp": 21651,
+          "fp": 2891,
+          "fn": 3755
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.9393373166757197,
+          "left_edge_recall": 0.9267199718829628,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9693497757847533,
+          "foreground_recall": 0.9680908235926374,
+          "hood_false_foreground_rate": 0.0007754089025063497,
+          "tp": 43233,
+          "fp": 1367,
+          "fn": 1425
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.9318811881188119,
+          "left_edge_recall": 0.9278350515463918,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9636567718840535,
+          "foreground_recall": 0.9658249593335259,
+          "hood_false_foreground_rate": 0.0007352864930699248,
+          "tp": 127062,
+          "fp": 4792,
+          "fn": 4496
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.7651341131568717,
+          "left_edge_recall": 0.9126646010844307,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8822019395322305,
+          "foreground_recall": 0.8522002676533103,
+          "hood_false_foreground_rate": 0.000634411669240378,
+          "tp": 21651,
+          "fp": 2891,
+          "fn": 3755
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.9393373166757197,
+          "left_edge_recall": 0.9267199718829628,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9693497757847533,
+          "foreground_recall": 0.9680908235926374,
+          "hood_false_foreground_rate": 0.0007754089025063497,
+          "tp": 43233,
+          "fp": 1367,
+          "fn": 1425
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.9318811881188119,
+          "left_edge_recall": 0.9278350515463918,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9636567718840535,
+          "foreground_recall": 0.9658249593335259,
+          "hood_false_foreground_rate": 0.0007352864930699248,
+          "tp": 127062,
+          "fp": 4792,
+          "fn": 4496
+        }
+      },
+      "worst_drive_iou": 0.7651341131568717,
+      "worst_drive_left_edge_recall": 0.9126646010844307,
+      "selection_score": 0.7651341131568717
+    },
+    "validation_eligible": false,
+    "elapsed_s": 157.10009341593832
+  },
+  {
+    "epoch": 3,
+    "sampled_lane_counts": {
+      "3": 433,
+      "2": 475
+    },
+    "train_loss": 0.18142223354872103,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9124650224661115,
+      "left_edge_recall": 0.9360148843802605,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9526208082885163,
+      "foreground_recall": 0.9558431123587704,
+      "hood_false_foreground_rate": 0.0007280276128401364,
+      "tp": 192719,
+      "fp": 9585,
+      "fn": 8903,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.7710206795199273,
+          "left_edge_recall": 0.9182804027885361,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8741272611869247,
+          "foreground_recall": 0.8673148075257813,
+          "hood_false_foreground_rate": 0.0006540833489067464,
+          "tp": 22035,
+          "fp": 3173,
+          "fn": 3371
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.9395168285912561,
+          "left_edge_recall": 0.9386697126790264,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9675279719498849,
+          "foreground_recall": 0.9701061399973129,
+          "hood_false_foreground_rate": 0.0007715415264339989,
+          "tp": 43323,
+          "fp": 1454,
+          "fn": 1335
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.932938263646752,
+          "left_edge_recall": 0.9404192823820768,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.96252994656852,
+          "foreground_recall": 0.9680977211572083,
+          "hood_false_foreground_rate": 0.000728059318138041,
+          "tp": 127361,
+          "fp": 4958,
+          "fn": 4197
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.7710206795199273,
+          "left_edge_recall": 0.9182804027885361,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8741272611869247,
+          "foreground_recall": 0.8673148075257813,
+          "hood_false_foreground_rate": 0.0006540833489067464,
+          "tp": 22035,
+          "fp": 3173,
+          "fn": 3371
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.9395168285912561,
+          "left_edge_recall": 0.9386697126790264,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9675279719498849,
+          "foreground_recall": 0.9701061399973129,
+          "hood_false_foreground_rate": 0.0007715415264339989,
+          "tp": 43323,
+          "fp": 1454,
+          "fn": 1335
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.932938263646752,
+          "left_edge_recall": 0.9404192823820768,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.96252994656852,
+          "foreground_recall": 0.9680977211572083,
+          "hood_false_foreground_rate": 0.000728059318138041,
+          "tp": 127361,
+          "fp": 4958,
+          "fn": 4197
+        }
+      },
+      "worst_drive_iou": 0.7710206795199273,
+      "worst_drive_left_edge_recall": 0.9182804027885361,
+      "selection_score": 0.7710206795199273
+    },
+    "validation_eligible": false,
+    "elapsed_s": 166.5191304157488
+  },
+  {
+    "epoch": 4,
+    "sampled_lane_counts": {
+      "2": 423,
+      "3": 485
+    },
+    "train_loss": 0.1871548881549142,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9104353062221148,
+      "left_edge_recall": 0.9324001063170019,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9538662533655231,
+      "foreground_recall": 0.9523712690083423,
+      "hood_false_foreground_rate": 0.0007201548042778356,
+      "tp": 192019,
+      "fp": 9287,
+      "fn": 9603,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.7562438613722464,
+          "left_edge_recall": 0.9059837335398916,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8742143465390698,
+          "foreground_recall": 0.848579075808864,
+          "hood_false_foreground_rate": 0.0006557226555456104,
+          "tp": 21559,
+          "fp": 3102,
+          "fn": 3847
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.9390445168295332,
+          "left_edge_recall": 0.9353308145154204,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9688137112131735,
+          "foreground_recall": 0.9683147476376013,
+          "hood_false_foreground_rate": 0.0007647736183073848,
+          "tp": 43243,
+          "fp": 1392,
+          "fn": 1415
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.933011125697648,
+          "left_edge_recall": 0.9392962045729425,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9636921445345049,
+          "foreground_recall": 0.9670031469009867,
+          "hood_false_foreground_rate": 0.0007180041182328112,
+          "tp": 127217,
+          "fp": 4793,
+          "fn": 4341
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.7562438613722464,
+          "left_edge_recall": 0.9059837335398916,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8742143465390698,
+          "foreground_recall": 0.848579075808864,
+          "hood_false_foreground_rate": 0.0006557226555456104,
+          "tp": 21559,
+          "fp": 3102,
+          "fn": 3847
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.9390445168295332,
+          "left_edge_recall": 0.9353308145154204,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9688137112131735,
+          "foreground_recall": 0.9683147476376013,
+          "hood_false_foreground_rate": 0.0007647736183073848,
+          "tp": 43243,
+          "fp": 1392,
+          "fn": 1415
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.933011125697648,
+          "left_edge_recall": 0.9392962045729425,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9636921445345049,
+          "foreground_recall": 0.9670031469009867,
+          "hood_false_foreground_rate": 0.0007180041182328112,
+          "tp": 127217,
+          "fp": 4793,
+          "fn": 4341
+        }
+      },
+      "worst_drive_iou": 0.7562438613722464,
+      "worst_drive_left_edge_recall": 0.9059837335398916,
+      "selection_score": 0.7562438613722464
+    },
+    "validation_eligible": false,
+    "elapsed_s": 175.69255095766857
+  },
+  {
+    "epoch": 5,
+    "sampled_lane_counts": {
+      "2": 479,
+      "3": 429
+    },
+    "train_loss": 0.17608980944437602,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9063681289083542,
+      "left_edge_recall": 0.9410472224683264,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9422328702418691,
+      "foreground_recall": 0.9596968584777454,
+      "hood_false_foreground_rate": 0.0007199476251051434,
+      "tp": 193496,
+      "fp": 11863,
+      "fn": 8126,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.7561470476976512,
+          "left_edge_recall": 0.9067583268783889,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8568645025525116,
+          "foreground_recall": 0.8654648508226404,
+          "hood_false_foreground_rate": 0.0006671978020176586,
+          "tp": 21988,
+          "fp": 3673,
+          "fn": 3418
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.9348905172228549,
+          "left_edge_recall": 0.9462261664177137,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9585995681487683,
+          "foreground_recall": 0.9742263424246496,
+          "hood_false_foreground_rate": 0.0007657404623254726,
+          "tp": 43507,
+          "fp": 1879,
+          "fn": 1151
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.9284248090578737,
+          "left_edge_recall": 0.9495478891896562,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9530123890642682,
+          "foreground_recall": 0.9729624956293041,
+          "hood_false_foreground_rate": 0.0007151760932594653,
+          "tp": 128001,
+          "fp": 6311,
+          "fn": 3557
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.7561470476976512,
+          "left_edge_recall": 0.9067583268783889,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8568645025525116,
+          "foreground_recall": 0.8654648508226404,
+          "hood_false_foreground_rate": 0.0006671978020176586,
+          "tp": 21988,
+          "fp": 3673,
+          "fn": 3418
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.9348905172228549,
+          "left_edge_recall": 0.9462261664177137,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9585995681487683,
+          "foreground_recall": 0.9742263424246496,
+          "hood_false_foreground_rate": 0.0007657404623254726,
+          "tp": 43507,
+          "fp": 1879,
+          "fn": 1151
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.9284248090578737,
+          "left_edge_recall": 0.9495478891896562,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9530123890642682,
+          "foreground_recall": 0.9729624956293041,
+          "hood_false_foreground_rate": 0.0007151760932594653,
+          "tp": 128001,
+          "fp": 6311,
+          "fn": 3557
+        }
+      },
+      "worst_drive_iou": 0.7561470476976512,
+      "worst_drive_left_edge_recall": 0.9067583268783889,
+      "selection_score": 0.7561470476976512
+    },
+    "validation_eligible": false,
+    "elapsed_s": 184.85019920766354
+  },
+  {
+    "epoch": 6,
+    "sampled_lane_counts": {
+      "3": 459,
+      "2": 449
+    },
+    "train_loss": 0.17795409424648936,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9088544121250967,
+      "left_edge_recall": 0.9359794453796403,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9480566725987395,
+      "foreground_recall": 0.9564829234904921,
+      "hood_false_foreground_rate": 0.0007501957843181941,
+      "tp": 192848,
+      "fp": 10566,
+      "fn": 8774,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.7504729148753224,
+          "left_edge_recall": 0.9021107668474051,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8560555533759661,
+          "foreground_recall": 0.8588522396284343,
+          "hood_false_foreground_rate": 0.000690148094961755,
+          "tp": 21820,
+          "fp": 3669,
+          "fn": 3586
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.9391176279482792,
+          "left_edge_recall": 0.9378789210086987,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9662826198382101,
+          "foreground_recall": 0.9709346589636795,
+          "hood_false_foreground_rate": 0.0007821768106329637,
+          "tp": 43360,
+          "fp": 1513,
+          "fn": 1298
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.9322778986724307,
+          "left_edge_recall": 0.9454299372228302,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.959534618044073,
+          "foreground_recall": 0.9704312926617917,
+          "hood_false_foreground_rate": 0.0007513119679188847,
+          "tp": 127668,
+          "fp": 5384,
+          "fn": 3890
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.7504729148753224,
+          "left_edge_recall": 0.9021107668474051,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8560555533759661,
+          "foreground_recall": 0.8588522396284343,
+          "hood_false_foreground_rate": 0.000690148094961755,
+          "tp": 21820,
+          "fp": 3669,
+          "fn": 3586
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.9391176279482792,
+          "left_edge_recall": 0.9378789210086987,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9662826198382101,
+          "foreground_recall": 0.9709346589636795,
+          "hood_false_foreground_rate": 0.0007821768106329637,
+          "tp": 43360,
+          "fp": 1513,
+          "fn": 1298
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.9322778986724307,
+          "left_edge_recall": 0.9454299372228302,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.959534618044073,
+          "foreground_recall": 0.9704312926617917,
+          "hood_false_foreground_rate": 0.0007513119679188847,
+          "tp": 127668,
+          "fp": 5384,
+          "fn": 3890
+        }
+      },
+      "worst_drive_iou": 0.7504729148753224,
+      "worst_drive_left_edge_recall": 0.9021107668474051,
+      "selection_score": 0.7504729148753224
+    },
+    "validation_eligible": false,
+    "elapsed_s": 194.19401887478307
+  },
+  {
+    "epoch": 7,
+    "sampled_lane_counts": {
+      "3": 453,
+      "2": 455
+    },
+    "train_loss": 0.17474565267694153,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9143820630874016,
+      "left_edge_recall": 0.9300434127757597,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9570574442558233,
+      "foreground_recall": 0.9535020979853389,
+      "hood_false_foreground_rate": 0.0007336214505028239,
+      "tp": 192247,
+      "fp": 8626,
+      "fn": 9375,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.7601674641148325,
+          "left_edge_recall": 0.9079202168861348,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8774416243654822,
+          "foreground_recall": 0.8504683932929229,
+          "hood_false_foreground_rate": 0.0006770336418508427,
+          "tp": 21607,
+          "fp": 3018,
+          "fn": 3799
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.9443936026495838,
+          "left_edge_recall": 0.9348036200685352,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9722733186773745,
+          "foreground_recall": 0.9705315956827444,
+          "hood_false_foreground_rate": 0.0007802431225967883,
+          "tp": 43342,
+          "fp": 1236,
+          "fn": 1316
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.9364967262561612,
+          "left_edge_recall": 0.9350630651385129,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9667957773220931,
+          "foreground_recall": 0.9676188449201113,
+          "hood_false_foreground_rate": 0.0007293162181261947,
+          "tp": 127298,
+          "fp": 4372,
+          "fn": 4260
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.7601674641148325,
+          "left_edge_recall": 0.9079202168861348,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8774416243654822,
+          "foreground_recall": 0.8504683932929229,
+          "hood_false_foreground_rate": 0.0006770336418508427,
+          "tp": 21607,
+          "fp": 3018,
+          "fn": 3799
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.9443936026495838,
+          "left_edge_recall": 0.9348036200685352,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9722733186773745,
+          "foreground_recall": 0.9705315956827444,
+          "hood_false_foreground_rate": 0.0007802431225967883,
+          "tp": 43342,
+          "fp": 1236,
+          "fn": 1316
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.9364967262561612,
+          "left_edge_recall": 0.9350630651385129,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9667957773220931,
+          "foreground_recall": 0.9676188449201113,
+          "hood_false_foreground_rate": 0.0007293162181261947,
+          "tp": 127298,
+          "fp": 4372,
+          "fn": 4260
+        }
+      },
+      "worst_drive_iou": 0.7601674641148325,
+      "worst_drive_left_edge_recall": 0.9079202168861348,
+      "selection_score": 0.7601674641148325
+    },
+    "validation_eligible": false,
+    "elapsed_s": 203.35914841573685
+  },
+  {
+    "epoch": 8,
+    "sampled_lane_counts": {
+      "2": 430,
+      "3": 478
+    },
+    "train_loss": 0.17472962536213157,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9178907524263765,
+      "left_edge_recall": 0.9379817489146806,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9570097720838684,
+      "foreground_recall": 0.9573657636567439,
+      "hood_false_foreground_rate": 0.0007346573463662845,
+      "tp": 193026,
+      "fp": 8671,
+      "fn": 8596,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.7785683942225998,
+          "left_edge_recall": 0.9215724244771495,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8855647271995168,
+          "foreground_recall": 0.8656616547272298,
+          "hood_false_foreground_rate": 0.000686869481684027,
+          "tp": 21993,
+          "fp": 2842,
+          "fn": 3413
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.9440201901529491,
+          "left_edge_recall": 0.937439592302961,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9708021031435283,
+          "foreground_recall": 0.9716064310985714,
+          "hood_false_foreground_rate": 0.0007792762785787007,
+          "tp": 43390,
+          "fp": 1305,
+          "fn": 1268
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.9379859202539645,
+          "left_edge_recall": 0.943039797270057,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9657705781322116,
+          "foreground_recall": 0.9702412624089755,
+          "hood_false_foreground_rate": 0.0007293162181261947,
+          "tp": 127643,
+          "fp": 4524,
+          "fn": 3915
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.7785683942225998,
+          "left_edge_recall": 0.9215724244771495,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8855647271995168,
+          "foreground_recall": 0.8656616547272298,
+          "hood_false_foreground_rate": 0.000686869481684027,
+          "tp": 21993,
+          "fp": 2842,
+          "fn": 3413
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.9440201901529491,
+          "left_edge_recall": 0.937439592302961,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9708021031435283,
+          "foreground_recall": 0.9716064310985714,
+          "hood_false_foreground_rate": 0.0007792762785787007,
+          "tp": 43390,
+          "fp": 1305,
+          "fn": 1268
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.9379859202539645,
+          "left_edge_recall": 0.943039797270057,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9657705781322116,
+          "foreground_recall": 0.9702412624089755,
+          "hood_false_foreground_rate": 0.0007293162181261947,
+          "tp": 127643,
+          "fp": 4524,
+          "fn": 3915
+        }
+      },
+      "worst_drive_iou": 0.7785683942225998,
+      "worst_drive_left_edge_recall": 0.9215724244771495,
+      "selection_score": 0.7785683942225998
+    },
+    "validation_eligible": false,
+    "elapsed_s": 212.5621462496929
+  },
+  {
+    "epoch": 9,
+    "sampled_lane_counts": {
+      "2": 439,
+      "3": 469
+    },
+    "train_loss": 0.17168988006821287,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9129156810090626,
+      "left_edge_recall": 0.9464871090635244,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9463210596362254,
+      "foreground_recall": 0.9627719197309818,
+      "hood_false_foreground_rate": 0.0007458450216916594,
+      "tp": 194116,
+      "fp": 11011,
+      "fn": 7506,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.7706632387172984,
+          "left_edge_recall": 0.9199264136328428,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8678743299816112,
+          "foreground_recall": 0.8731008423207116,
+          "hood_false_foreground_rate": 0.000686869481684027,
+          "tp": 22182,
+          "fp": 3377,
+          "fn": 3224
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.9400793479667083,
+          "left_edge_recall": 0.9478956154995167,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9620468236280588,
+          "foreground_recall": 0.9762864436383178,
+          "hood_false_foreground_rate": 0.0007812099666148761,
+          "tp": 43599,
+          "fp": 1720,
+          "fn": 1059
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.9335355563314711,
+          "left_edge_recall": 0.9539250129585901,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9559475303354215,
+          "foreground_recall": 0.9755012998069292,
+          "hood_false_foreground_rate": 0.000745655917972193,
+          "tp": 128335,
+          "fp": 5914,
+          "fn": 3223
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.7706632387172984,
+          "left_edge_recall": 0.9199264136328428,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8678743299816112,
+          "foreground_recall": 0.8731008423207116,
+          "hood_false_foreground_rate": 0.000686869481684027,
+          "tp": 22182,
+          "fp": 3377,
+          "fn": 3224
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.9400793479667083,
+          "left_edge_recall": 0.9478956154995167,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9620468236280588,
+          "foreground_recall": 0.9762864436383178,
+          "hood_false_foreground_rate": 0.0007812099666148761,
+          "tp": 43599,
+          "fp": 1720,
+          "fn": 1059
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.9335355563314711,
+          "left_edge_recall": 0.9539250129585901,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9559475303354215,
+          "foreground_recall": 0.9755012998069292,
+          "hood_false_foreground_rate": 0.000745655917972193,
+          "tp": 128335,
+          "fp": 5914,
+          "fn": 3223
+        }
+      },
+      "worst_drive_iou": 0.7706632387172984,
+      "worst_drive_left_edge_recall": 0.9199264136328428,
+      "selection_score": 0.7706632387172984
+    },
+    "validation_eligible": false,
+    "elapsed_s": 221.72350004082546
+  },
+  {
+    "epoch": 10,
+    "sampled_lane_counts": {
+      "3": 452,
+      "2": 456
+    },
+    "train_loss": 0.1664174021701718,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9128372466955144,
+      "left_edge_recall": 0.9361743598830513,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9515274306531202,
+      "foreground_recall": 0.9573558441043141,
+      "hood_false_foreground_rate": 0.0007640767888885666,
+      "tp": 193024,
+      "fp": 9833,
+      "fn": 8598,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.7557719054242003,
+          "left_edge_recall": 0.9039504260263361,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8663212435233161,
+          "foreground_recall": 0.8555459340313312,
+          "hood_false_foreground_rate": 0.0006967053215172111,
+          "tp": 21736,
+          "fp": 3354,
+          "fn": 3670
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.9430927835051547,
+          "left_edge_recall": 0.9391969071259116,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9684198796523289,
+          "foreground_recall": 0.9730171525818443,
+          "hood_false_foreground_rate": 0.0007879778747414901,
+          "tp": 43453,
+          "fp": 1417,
+          "fn": 1205
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.9356975552627727,
+          "left_edge_recall": 0.9447676092841099,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.961910351625695,
+          "foreground_recall": 0.9717006947506043,
+          "hood_false_foreground_rate": 0.0007692227927500752,
+          "tp": 127835,
+          "fp": 5062,
+          "fn": 3723
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.7557719054242003,
+          "left_edge_recall": 0.9039504260263361,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8663212435233161,
+          "foreground_recall": 0.8555459340313312,
+          "hood_false_foreground_rate": 0.0006967053215172111,
+          "tp": 21736,
+          "fp": 3354,
+          "fn": 3670
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.9430927835051547,
+          "left_edge_recall": 0.9391969071259116,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9684198796523289,
+          "foreground_recall": 0.9730171525818443,
+          "hood_false_foreground_rate": 0.0007879778747414901,
+          "tp": 43453,
+          "fp": 1417,
+          "fn": 1205
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.9356975552627727,
+          "left_edge_recall": 0.9447676092841099,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.961910351625695,
+          "foreground_recall": 0.9717006947506043,
+          "hood_false_foreground_rate": 0.0007692227927500752,
+          "tp": 127835,
+          "fp": 5062,
+          "fn": 3723
+        }
+      },
+      "worst_drive_iou": 0.7557719054242003,
+      "worst_drive_left_edge_recall": 0.9039504260263361,
+      "selection_score": 0.7557719054242003
+    },
+    "validation_eligible": false,
+    "elapsed_s": 231.12258220789954
+  },
+  {
+    "epoch": 11,
+    "sampled_lane_counts": {
+      "2": 467,
+      "3": 441
+    },
+    "train_loss": 0.16680286742648365,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9106095021767935,
+      "left_edge_recall": 0.9253300256932755,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9520205018602074,
+      "foreground_recall": 0.9544097370326651,
+      "hood_false_foreground_rate": 0.0007446019466555066,
+      "tp": 192430,
+      "fp": 9698,
+      "fn": 9192,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.761811914626928,
+          "left_edge_recall": 0.9029821843532145,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8684262750545744,
+          "foreground_recall": 0.8612138864835078,
+          "hood_false_foreground_rate": 0.0006999839347949391,
+          "tp": 21880,
+          "fp": 3315,
+          "fn": 3526
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.9371395116874106,
+          "left_edge_recall": 0.920920832967226,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.967322455739833,
+          "foreground_recall": 0.9677773299296879,
+          "hood_false_foreground_rate": 0.0007812099666148761,
+          "tp": 43219,
+          "fp": 1460,
+          "fn": 1439
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.9329577010719441,
+          "left_edge_recall": 0.9334216437251627,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9627761731214178,
+          "foreground_recall": 0.9678696848538287,
+          "hood_false_foreground_rate": 0.000741256768013655,
+          "tp": 127331,
+          "fp": 4923,
+          "fn": 4227
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.761811914626928,
+          "left_edge_recall": 0.9029821843532145,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8684262750545744,
+          "foreground_recall": 0.8612138864835078,
+          "hood_false_foreground_rate": 0.0006999839347949391,
+          "tp": 21880,
+          "fp": 3315,
+          "fn": 3526
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.9371395116874106,
+          "left_edge_recall": 0.920920832967226,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.967322455739833,
+          "foreground_recall": 0.9677773299296879,
+          "hood_false_foreground_rate": 0.0007812099666148761,
+          "tp": 43219,
+          "fp": 1460,
+          "fn": 1439
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.9329577010719441,
+          "left_edge_recall": 0.9334216437251627,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9627761731214178,
+          "foreground_recall": 0.9678696848538287,
+          "hood_false_foreground_rate": 0.000741256768013655,
+          "tp": 127331,
+          "fp": 4923,
+          "fn": 4227
+        }
+      },
+      "worst_drive_iou": 0.761811914626928,
+      "worst_drive_left_edge_recall": 0.9029821843532145,
+      "selection_score": 0.761811914626928
+    },
+    "validation_eligible": false,
+    "elapsed_s": 240.44589333282784
+  },
+  {
+    "epoch": 12,
+    "sampled_lane_counts": {
+      "3": 454,
+      "2": 454
+    },
+    "train_loss": 0.1651864137812333,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9179162586285141,
+      "left_edge_recall": 0.9277398777354479,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9614089510419533,
+      "foreground_recall": 0.9530309192449237,
+      "hood_false_foreground_rate": 0.0007307209420851341,
+      "tp": 192152,
+      "fp": 7713,
+      "fn": 9470,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.7771694692310427,
+          "left_edge_recall": 0.9160534469403563,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8892369020501139,
+          "foreground_recall": 0.8604660316460678,
+          "hood_false_foreground_rate": 0.0006803122551285708,
+          "tp": 21861,
+          "fp": 2723,
+          "fn": 3545
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.945643624923534,
+          "left_edge_recall": 0.929092346893946,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9749087796747601,
+          "foreground_recall": 0.9692328362219536,
+          "hood_false_foreground_rate": 0.0007783094345606129,
+          "tp": 43284,
+          "fp": 1114,
+          "fn": 1374
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.9377778105940902,
+          "left_edge_recall": 0.9307723319702816,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.970385764384985,
+          "foreground_recall": 0.9654068927773302,
+          "hood_false_foreground_rate": 0.0007249170681676567,
+          "tp": 127007,
+          "fp": 3876,
+          "fn": 4551
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.7771694692310427,
+          "left_edge_recall": 0.9160534469403563,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8892369020501139,
+          "foreground_recall": 0.8604660316460678,
+          "hood_false_foreground_rate": 0.0006803122551285708,
+          "tp": 21861,
+          "fp": 2723,
+          "fn": 3545
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.945643624923534,
+          "left_edge_recall": 0.929092346893946,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9749087796747601,
+          "foreground_recall": 0.9692328362219536,
+          "hood_false_foreground_rate": 0.0007783094345606129,
+          "tp": 43284,
+          "fp": 1114,
+          "fn": 1374
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.9377778105940902,
+          "left_edge_recall": 0.9307723319702816,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.970385764384985,
+          "foreground_recall": 0.9654068927773302,
+          "hood_false_foreground_rate": 0.0007249170681676567,
+          "tp": 127007,
+          "fp": 3876,
+          "fn": 4551
+        }
+      },
+      "worst_drive_iou": 0.7771694692310427,
+      "worst_drive_left_edge_recall": 0.9160534469403563,
+      "selection_score": 0.7771694692310427
+    },
+    "validation_eligible": false,
+    "elapsed_s": 250.3183654998429
+  },
+  {
+    "epoch": 13,
+    "sampled_lane_counts": {
+      "2": 440,
+      "3": 468
+    },
+    "train_loss": 0.16444100956494062,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9042540320704321,
+      "left_edge_recall": 0.9462035970585629,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9360326772829302,
+      "foreground_recall": 0.9638134727361102,
+      "hood_false_foreground_rate": 0.0007475024550731964,
+      "tp": 194326,
+      "fp": 13280,
+      "fn": 7296,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.7667190919037199,
+          "left_edge_recall": 0.9197327652982185,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8537328206494842,
+          "foreground_recall": 0.8826655120837598,
+          "hood_false_foreground_rate": 0.0007360486808499477,
+          "tp": 22425,
+          "fp": 3842,
+          "fn": 2981
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.9305742413564824,
+          "left_edge_recall": 0.9473684210526315,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9525849819652421,
+          "foreground_recall": 0.9757714183349008,
+          "hood_false_foreground_rate": 0.0007812099666148761,
+          "tp": 43576,
+          "fp": 2169,
+          "fn": 1082
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.9243518912027199,
+          "left_edge_recall": 0.9536946380233831,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9463914332492588,
+          "foreground_recall": 0.9754252877058027,
+          "hood_false_foreground_rate": 0.0007387429680373476,
+          "tp": 128325,
+          "fp": 7269,
+          "fn": 3233
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.7667190919037199,
+          "left_edge_recall": 0.9197327652982185,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8537328206494842,
+          "foreground_recall": 0.8826655120837598,
+          "hood_false_foreground_rate": 0.0007360486808499477,
+          "tp": 22425,
+          "fp": 3842,
+          "fn": 2981
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.9305742413564824,
+          "left_edge_recall": 0.9473684210526315,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9525849819652421,
+          "foreground_recall": 0.9757714183349008,
+          "hood_false_foreground_rate": 0.0007812099666148761,
+          "tp": 43576,
+          "fp": 2169,
+          "fn": 1082
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.9243518912027199,
+          "left_edge_recall": 0.9536946380233831,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9463914332492588,
+          "foreground_recall": 0.9754252877058027,
+          "hood_false_foreground_rate": 0.0007387429680373476,
+          "tp": 128325,
+          "fp": 7269,
+          "fn": 3233
+        }
+      },
+      "worst_drive_iou": 0.7667190919037199,
+      "worst_drive_left_edge_recall": 0.9197327652982185,
+      "selection_score": 0.7667190919037199
+    },
+    "validation_eligible": false,
+    "elapsed_s": 259.6509618749842
+  },
+  {
+    "epoch": 14,
+    "sampled_lane_counts": {
+      "3": 449,
+      "2": 459
+    },
+    "train_loss": 0.1612718127142753,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9083740985661238,
+      "left_edge_recall": 0.9517320811553114,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9408829769712941,
+      "foreground_recall": 0.9633571733243396,
+      "hood_false_foreground_rate": 0.0007580685928804949,
+      "tp": 194234,
+      "fp": 12204,
+      "fn": 7388,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.7544444066759577,
+          "left_edge_recall": 0.9166343919442292,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8468788156288156,
+          "foreground_recall": 0.8736125324726443,
+          "hood_false_foreground_rate": 0.0007180163078224435,
+          "tp": 22195,
+          "fp": 4013,
+          "fn": 3211
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.9389169986004952,
+          "left_edge_recall": 0.9527282312626307,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9606344311047472,
+          "foreground_recall": 0.9764879752787854,
+          "hood_false_foreground_rate": 0.0007831436546510515,
+          "tp": 43608,
+          "fp": 1787,
+          "fn": 1050
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.930915759412012,
+          "left_edge_recall": 0.9618441513563324,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9525049134126896,
+          "foreground_recall": 0.9762310159777436,
+          "hood_false_foreground_rate": 0.0007575964678596533,
+          "tp": 128431,
+          "fp": 6404,
+          "fn": 3127
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.7544444066759577,
+          "left_edge_recall": 0.9166343919442292,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8468788156288156,
+          "foreground_recall": 0.8736125324726443,
+          "hood_false_foreground_rate": 0.0007180163078224435,
+          "tp": 22195,
+          "fp": 4013,
+          "fn": 3211
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.9389169986004952,
+          "left_edge_recall": 0.9527282312626307,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.9606344311047472,
+          "foreground_recall": 0.9764879752787854,
+          "hood_false_foreground_rate": 0.0007831436546510515,
+          "tp": 43608,
+          "fp": 1787,
+          "fn": 1050
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.930915759412012,
+          "left_edge_recall": 0.9618441513563324,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9525049134126896,
+          "foreground_recall": 0.9762310159777436,
+          "hood_false_foreground_rate": 0.0007575964678596533,
+          "tp": 128431,
+          "fp": 6404,
+          "fn": 3127
+        }
+      },
+      "worst_drive_iou": 0.7544444066759577,
+      "worst_drive_left_edge_recall": 0.9166343919442292,
+      "selection_score": 0.7544444066759577
+    },
+    "validation_eligible": false,
+    "elapsed_s": 268.95251433271915
+  },
+  {
+    "epoch": 15,
+    "sampled_lane_counts": {
+      "3": 448,
+      "2": 460
+    },
+    "train_loss": 0.1599947287975954,
+    "validation": {
+      "status": "measured",
+      "foreground_iou": 0.9095727963147995,
+      "left_edge_recall": 0.9392929919376274,
+      "left_edge_pixels": 56435,
+      "foreground_precision": 0.9437589739845709,
+      "foreground_recall": 0.961700608068564,
+      "hood_false_foreground_rate": 0.0007885239312662377,
+      "tp": 193900,
+      "fp": 11555,
+      "fn": 7722,
+      "by_source": {
+        "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1": {
+          "status": "measured",
+          "foreground_iou": 0.758257131158728,
+          "left_edge_recall": 0.9077265685515105,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8506411483253589,
+          "foreground_recall": 0.8747146343383453,
+          "hood_false_foreground_rate": 0.0007245735343778995,
+          "tp": 22223,
+          "fp": 3902,
+          "fn": 3183
+        },
+        "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be": {
+          "status": "measured",
+          "foreground_iou": 0.9387468996009921,
+          "left_edge_recall": 0.9420964765837799,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.962261230986912,
+          "foreground_recall": 0.9746294057055847,
+          "hood_false_foreground_rate": 0.0007928120948319287,
+          "tp": 43525,
+          "fp": 1707,
+          "fn": 1133
+        },
+        "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d": {
+          "status": "measured",
+          "foreground_iou": 0.9319874330928555,
+          "left_edge_recall": 0.9477624834418016,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9556592939492013,
+          "foreground_recall": 0.9741102783563144,
+          "hood_false_foreground_rate": 0.0007993883924657644,
+          "tp": 128152,
+          "fp": 5946,
+          "fn": 3406
+        }
+      },
+      "by_track": {
+        "highway_3lane_l3b_late_follower_commit_past": {
+          "status": "measured",
+          "foreground_iou": 0.758257131158728,
+          "left_edge_recall": 0.9077265685515105,
+          "left_edge_pixels": 10328,
+          "foreground_precision": 0.8506411483253589,
+          "foreground_recall": 0.8747146343383453,
+          "hood_false_foreground_rate": 0.0007245735343778995,
+          "tp": 22223,
+          "fp": 3902,
+          "fn": 3183
+        },
+        "highway_65": {
+          "status": "measured",
+          "foreground_iou": 0.9387468996009921,
+          "left_edge_recall": 0.9420964765837799,
+          "left_edge_pixels": 11381,
+          "foreground_precision": 0.962261230986912,
+          "foreground_recall": 0.9746294057055847,
+          "hood_false_foreground_rate": 0.0007928120948319287,
+          "tp": 43525,
+          "fp": 1707,
+          "fn": 1133
+        },
+        "i79_nb_km3_steep_curve": {
+          "status": "measured",
+          "foreground_iou": 0.9319874330928555,
+          "left_edge_recall": 0.9477624834418016,
+          "left_edge_pixels": 34726,
+          "foreground_precision": 0.9556592939492013,
+          "foreground_recall": 0.9741102783563144,
+          "hood_false_foreground_rate": 0.0007993883924657644,
+          "tp": 128152,
+          "fp": 5946,
+          "fn": 3406
+        }
+      },
+      "worst_drive_iou": 0.758257131158728,
+      "worst_drive_left_edge_recall": 0.9077265685515105,
+      "selection_score": 0.758257131158728
+    },
+    "validation_eligible": false,
+    "elapsed_s": 278.1554252500646
+  }
+]

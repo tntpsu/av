@@ -1,0 +1,12 @@
+[
+  {
+    "path": "tools/segmentation/run_segmentation_inference_preview.py",
+    "before": "17412a4a722f6e9485db83a6f69611bba45cec77b90661ded517d8789cde1876",
+    "after": "cd376341979703d10df66596d03f53c0e264ac8dffa87d6ac55c287f8bcb97b5"
+  },
+  {
+    "path": "tools/segmentation/build_cv_model_comparison.py",
+    "before": "f3299fefc09c674833265341e645a6a0ff415feb8e987d3d6f56bd3fa874fcf2",
+    "after": "8827209aa5f974313f78d1eec7cd7b21c9882b473adbd0b0b2c8595fab82eace"
+  }
+]

@@ -1,0 +1,1065 @@
+# Script Runbook
+
+Single source of truth for what each top-level script does, when to use it, and whether it launches Unity.
+
+If you are unsure which command to run, start here first.
+
+## Quick Intent Map
+
+- Run full AV stack (perception -> trajectory -> control): `./start_av_stack.sh`
+- Run GT drive on a specific track (launch Unity player + GT follower): `./start_ground_truth.sh --track-yaml tracks/s_loop.yml`
+- Run GT follower only (bridge + follower, Unity already running): `./start_ground_truth_follower.sh`
+- Offline trajectory-lock replay (no Unity needed): `python tools/analyze/replay_trajectory_locked.py ...`
+- Offline control-lock replay (no Unity needed): `python tools/analyze/replay_control_locked.py ...`
+- Stage-4 latency/noise suite (offline): `python tools/analyze/run_latency_noise_suite.py ...`
+- Stage-5 counterfactual layer swap (offline): `python tools/analyze/counterfactual_layer_swap.py ...`
+
+## Startup Scripts
+
+### `start_av_stack.sh`
+
+- **Purpose:** Start bridge + AV stack with optional Unity launch/build flags.
+- **Unity launch behavior:** Does not launch Unity unless you pass `--launch-unity` or `--run-unity-player`.
+- **Perception default:** Segmentation by default; override with `--use-cv`.
+- **Use when:** You want closed-loop AV behavior through your current stack.
+- **Scenario overlay (2026-11-15, T-ACC-SCENARIO-OVERLAY-DROP):** a scenario YAML names its config overlay in a `# config: config/<overlay>.yaml`
+  header line (all 18 `tracks/scenarios/*.yml`); when `--track-yaml` points at such a file and no `--config` is passed, the script appends
+  `--config <overlay>` and prints `Scenario config: …`. An explicit `--config` wins (A/B arms); `AV_SCENARIO_CONFIG_AUTO=0` disables it; a header
+  naming a missing file exits 1. Before this the mapping lived only in the gitignored `.claude/docs/scenario_registry.md` and the 11-14 nightly
+  launched G1 / G2 / H6 on the base ACC block. Lint `scenario_config_overlay` FAILs a recording that ran without it. Test: `tests/test_scenario_config_overlay.py`.
+- **Free-space guard (2026-11-25, T-RECORDINGS-POOL-NO-SIZE-BOUND):** refuses to launch — exit **3**, before the bridge, the venv and Unity — when the
+  volume the run records to (`--recording_dir`, default `data/recordings`) has under `--min-free-gb` GB free (default 15, or `AV_MIN_FREE_GB`; `0` = off).
+  A batch tool that launches with `check=True` therefore stops at the first refused trial instead of filling the disk. A full-rate 60 s run is ~1 GB.
+- **Camera stride (2026-11-25):** `--camera-stride N` exports `AV_RECORD_CAMERA_STRIDE` (1 camera image in N kept; the stack sees every frame — storage
+  only). Without the option the environment variable is used as before, and a single run is full rate. **Any loop of runs passes `--camera-stride 22`**
+  (45 MB instead of ~1 GB per run); omit it only for a run you will replay — `replay_perception*.py`, `replay_control_locked.py` and
+  `counterfactual_layer_swap.py` refuse strided recordings. Test: `tests/test_launcher_disk_guard.py` (runs the launcher against a floor no disk meets).
+
+### `start_ground_truth.sh`
+
+- **Purpose:** One-command GT drive run using Unity player + ground truth follower.
+- **Unity launch behavior:** Launches Unity player.
+- **Track selection:** Yes (`--track-yaml tracks/s_loop.yml`, `tracks/oval.yml`, etc.).
+- **Perception default:** Segmentation by default; override with `--use-cv`.
+- **GT lane semantics default:** `--gt-centerline-as-left-lane=true` (single-lane semantics; expected GT width ~= half road width on `s_loop`).
+- **Strict GT options:** `--strict-gt-pose` (zero manual controls) and `--strict-gt-feedback` (fail on GT feedback integrity gaps).
+- **Fast record option:** `--fast-record` (GT-only fast path that skips full stack compute and records camera + vehicle + GT control).
+- **State-lag experiment:** `--gt-record-state-lag-frames=N` (fast-record only) offsets recorded vehicle state by N frames for camera/state phase-alignment A/B tests.
+- **JPEG load experiment:** `--gt-jpeg-quality=Q` (10-100) lowers camera encoding cost for reversible capture-pipeline A/B tests.
+- **Upload worker default:** `--gt-camera-send-async=true` queues camera uploads through one worker coroutine by default to reduce capture/send jitter in GT recordings.
+- **GT rotation source experiment:** `--gt-rotation-from-road-frame=true` uses closest road-frame tangent for GT rotation/velocity direction (reversible A/B for heading bias checks).
+- **GT sync capture default:** `--gt-sync-capture=true` (capture on physics ticks with deterministic timestamps for GT recordings).
+- **GT fixed timestep override:** `--gt-sync-fixed-delta=0.033333333` (GT sync runs force `Time.fixedDeltaTime` to ~30 Hz unless overridden).
+- **Top-down experiment switch:** `--gt-disable-topdown=true` disables top-down capture for reversible A/B throughput testing.
+- **Projection diagnostics default:** Unity now emits right-lane fiducials (vehicle-frame + Unity `WorldToScreenPoint` pixels) for front-camera projection validation in GT runs.
+- **Cadence behavior:** GT follower loop is deadline-paced (~30 Hz target) and skips duplicate camera timestamps to reduce frame-time jitter in recordings.
+- **Runtime logging default:** `--log-level=error` (benchmark-safe default). Use `--diagnostic-logging` or `--log-level=debug` only for diagnosis runs.
+- **Stream sync policy default:** `--stream-sync-policy=aligned`. For replay-oriented throughput captures with full stack active, prefer `--stream-sync-policy=latest`.
+- **Use when:** You want a clean GT-drive recording on a chosen track.
+
+### `start_ground_truth_follower.sh`
+
+- **Purpose:** Start bridge + `tools/ground_truth_follower.py` only.
+- **Unity launch behavior:** Does not launch Unity.
+- **Track selection:** No direct track flag (track comes from already-running Unity instance).
+- **Use when:** Unity is already running and you only need GT follower app startup.
+
+### `tools/promote_golden_gt.sh`
+
+- **Purpose:** Promote a recording to canonical golden GT naming for replay baselines.
+- **Default behavior:** Copies source file into `data/recordings/` using `golden_gt_<date>_<track>_<sync-policy>_<duration>.h5`.
+- **Safety default:** Non-destructive (`--mode copy`), with optional `--mode move`.
+- **Overwrite behavior:** Requires `--force` to replace existing destination.
+- **Use when:** You want to refresh or add officially tagged golden GT files without manual renaming.
+
+### `launch_unity.sh`
+
+- **Purpose:** Unity launch helper.
+- **Use when:** You want manual Unity launch flow separate from AV/GT script wrappers.
+
+### `build_unity_player.sh`
+
+- **Purpose:** Build the macOS Unity player (`unity/AVSimulation/mybuild.app`) via
+  `BuildPlayerCLI.BuildMacPlayer` in batchmode. Invoked automatically by
+  `start_av_stack.sh`; rarely run by hand.
+- **Unity launch behavior:** Runs Unity in `-batchmode -nographics -quit`. **Requires an
+  activated Unity Editor licence** — builds fail with exit 198 and
+  `"No valid Unity Editor license found"` if the licence has lapsed. Running an
+  already-built player does not need a licence.
+- **`--skip-if-clean`:** Skips the build when `mybuild.app.stamp` records the tree hash of
+  the Unity project **as it is on disk** (`Assets`, `Packages`, `ProjectSettings`;
+  uncommitted and untracked non-ignored files included — on a clean tree this equals
+  `HEAD:unity/AVSimulation`). The stamp is written automatically after each successful build.
+  - Until 2026-11-17 the stamp was the HEAD hash and a dirty tree never skipped. Two
+    consequences: a player built from uncommitted C# was stamped as HEAD's (revert the C#
+    and the stale player would have been accepted), and uncommitted C# forced a build on
+    every launch — on 2026-11-17 the licence had lapsed, so the nightly pre-flight recorded
+    nothing (`dt_p95: 9999ms`) and both sweeps ran with `AV_NIGHTLY_NO_FRESH_E2E=1`.
+  - Do **not** reintroduce an mtime comparison here: the Unity build rewrites
+    `ProjectSettings/*.asset`, so source mtimes are always ≥ the build output and a
+    timestamp check can never pass. A prior version also stat'd the `.app` *directory*,
+    whose mtime tracks only its immediate entries and read 2026-04-16 while the actual
+    build was 2026-05-06. Between the two, `--skip-if-clean` never fired and every run
+    was forced into a build — which, with the licence lapsed, meant no runs at all.
+  - **Seeding an existing player:** if you have a known-good player but no stamp, and the
+    Unity tree is clean, run
+    `git rev-parse "HEAD:unity/AVSimulation" > unity/AVSimulation/mybuild.app.stamp`.
+    On a dirty tree, seed only after showing no source file changed since the last
+    successful build (the stamp's own mtime); the hash to write is the one the
+    "does not match" line prints in full via `unity_tree_hash`. The stamp is gitignored.
+- **Use when:** Unity C# / Assets / ProjectSettings changed and you need a fresh player.
+
+### `stop_av_stack.sh`
+
+- **Purpose:** Stop running AV stack processes.
+
+## Scheduled / Automation Scripts
+
+### `tools/nightly/notify.py`
+
+- **Purpose:** Sends the nightly job email over duckAgent's Gmail SMTP credentials. Since 2026-09-25 it has a report mode: `--job <nightly|sweep|acc-sweep|process-health> --log <path>` renders the job's `data/reports/*` file into a professional HTML email (GATE badge, KPI chips, **Next steps first**, coloured results table, "Changes vs last night", one card per failure with Root cause / Action, raw report + log tail as appendix) with a plain-text alternative. Without `--job` it is the legacy plain-text body-on-stdin mailer. `--preview out.html` renders without sending; `--to` overrides the recipient.
+- **Use when:** Called from every wrapper's `notify_on_exit` trap. Manual: `tail -n 100 log | python3 tools/nightly/notify.py "subject" --job acc-sweep --log log --preview /tmp/x.html`.
+- **Failure mode:** rendering is wrapped so a parse bug degrades to the legacy body, never to a missing email.
+- **`--stale-report REASON` (2026-11-22):** the wrapper's word on whether THIS run wrote the report. A reason (`USAGE LIMIT`, `BUDGET EXCEEDED`, `TIMED OUT`, `NOT RUN`, …) replaces the GATE badge and attaches the file on disk as "Previous report — NOT this run's"; an empty string means the wrapper vouches for the report; omitted, a report whose header names only other dates is marked `REPORT DATED <d>`. `--preview` returns before any credential is read.
+
+### `tools/nightly/report_render.py`
+
+- **Purpose:** Parsers + HTML/text renderer behind `notify.py --job`. One parser per job, keyed on the structures the PROMPTs contract: the canonical `GATE:` line, the results table rows, the `Changes from Night-N:` block, and per-failure blocks with `Root cause:` / `Action:` lines (acc-sweep); table + `Next action:` / `Do NOT tune` lines (sweep); the `[FIXED]/[FLAKY]/[REAL_BREAK]` items (nightly); headings of the newest `process_health_*.md`. Any parse failure is reported inside the email and falls back to the raw report.
+- **Use when:** `python3 tools/nightly/report_render.py acc-sweep --preview /tmp/acc.html --log <log>` to preview the email for the current report. **If you change a report's layout in a PROMPT, change the parser here in the same commit** — the email's "Next steps" section is only as good as the `Action:` lines the agent writes.
+- **Tests:** `tests/test_nightly_report_render.py` (`TestStaleReport` pins the three `stale_reason` states; `TestCorridorRows` pins the `C` ids, `TestCorridorAbortAndStopRows` the C4 / C5 rows, `TestCorridorSteadyFollowRow` the C6 row).
+- **Row ids (2026-11-27):** the acc-sweep parser accepts ids in `[ACGHL]` — `C1`–`C6` are the corridor scenarios (C4 / C5 since 2026-11-29, C6 since 2026-11-30). A row or card whose id letter is outside the class is DROPPED from the mail while the report's own `total=` still counts it: a new scenario family adds its letter here in the commit that adds the scenarios.
+
+### `tools/nightly/run_guards.sh`
+
+- **Purpose:** The run guards shared by the four launchd wrappers (2026-11-22). SOURCED, never executed: the wrapper sets `LOG REPORT RUNTIME DATE CLAUDE_TIMEOUT JOB_NAME`, defines `run_job()` and calls `run_job_guarded` then `check_run_did_work`. It owns the exit classes and the failure half of every email subject — **2** exit 0 but the report was not written, **3** not logged in, **4** the account's usage limit ended the run, **5** `--max-budget-usd` ended it, **6** another nightly job held the run lock for 2 h (nothing was run).
+- **Why:** on 2026-11-22 the acc-sweep died at 04:18 on `You've hit your session limit · resets 6:10am` (an interactive session at 01:10 had opened the usage window the 02:00–05:00 jobs share), exited 1 and still mailed `gate=PASS`: the subject and the HTML badge both read the previous night's report. Rule: **a result is quoted only from a report this run wrote** (`report_written_tonight`); otherwise the subject is the cause plus `report NOT written`, with the heartbeat counts labelled `NOT a gate`.
+- **Usage-limit retry:** one retry, only when the limit line carries a clock time, the reset is ≤ `LIMIT_RETRY_MAX_WAIT_S` (4 h) away and the retry would start before `LIMIT_RETRY_LATEST_START` (08:00). A weekly / day-named limit, a second limit, or a wake more than 15 min late is not retried. The subject says `[2nd attempt, after a usage-limit reset]`. An evening manual run never retries by design.
+- **Run lock:** `$RUNTIME/locks/nightly_job.lock` is held only inside `run_job` (not during the retry wait), so a retried job cannot overlap the next wrapper's Unity run. A dead holder's lock is cleared; a live one is waited on for `JOB_LOCK_MAX_WAIT_S` (2 h), then exit 6 / `NOT RUN`.
+- **Reading a failure line:** only at line start and only in the LAST attempt's log — an agent quoting `Exceeded USD budget` in its report does not classify the run.
+- **Use when:** never by hand. To change a subject or an exit class, change it here, not in a wrapper. Every tunable is an env override (`LIMIT_RETRY_*`, `JOB_LOCK_*`); `guard_now` / `guard_sleep` are the only clock accessors, which is what lets the tests step time.
+- **Tests:** `tests/test_nightly_run_guards.py` — sources the library in a sandbox with a file-backed clock, replays the 11-22 acc-sweep and process-health logs, and runs each wrapper's real `compose_subject`. Not covered: the nightly, sweep and acc-sweep wrappers as whole scripts (acc-sweep's pre-flight launches Unity).
+
+### `tools/analyze/segmentation_decoder_replay.py` (2026-12-03, T-PERC-LANE-ASSIGNMENT / T-PERC-SINGLE-LINE-FALLBACK)
+- **Purpose:** the ego-lane decoder's offline oracle — run the production segmentation model on a recording's REAL camera frames, decode the same mask with each
+  `perception.lane_assignment` rule, convert the lines as the orchestrator does (camera-model row of the road point D ahead, ground-truth lookahead depth, no
+  distance scaling), emulate both `single_line_completion` rules on one-line frames, and compare the full-pipeline pair with the ground-truth lines — per rule
+  combination and per selected lane.
+- **Run:** `python3 tools/analyze/segmentation_decoder_replay.py <rec.h5> [--max-frames N] [--json out.json]` (no Unity; MPS). The camera row IS the vehicle row —
+  `camera/frame_ids` is Unity's frame counter, never an index.
+- **Read:** "full pipeline … centre / width error vs GT" — a rule ready for a Unity A/B pairs the ego lane on multi-lane recordings (centre within ≈ 0.05 m) and
+  reproduces the legacy pair on single-lane ones to the centimetre. Reference run 2026-12-03: three-lane straight +3.11 → −0.01 m; L2 +3.17 → −0.01; C1 left lane no
+  longer paired with the road edge; s_loop / hill / highway_65 identical.
+
+### `tools/analyze/lookahead_row_replay.py`
+
+- **Purpose:** Offline oracle for `perception.lookahead_row_source` (T-PERC-LANE-WIDTH-ON-GRADE, 2026-11-21): re-evaluates a recording's lane polynomials at the camera-model row (`perception/lookahead_row.py`) instead of the row the stack used, and prints perceived − GT width (median, std, variance, % > 1 m) both ways. Exact without the converter: width scales with the pixel gap between the two fitted lines at the row.
+- **Use when:** `python3 tools/analyze/lookahead_row_replay.py <rec.h5> [...] [--json]` — before any perception-width verdict on a graded or rolling track, and to check a recording made under `unity_reported` (the row it replays as "recorded" is that source's). Lint `lookahead_row_vs_camera_model` says which source a recording consumed.
+
+### `tools/nightly/run.sh`
+
+- **Purpose:** Wrapper invoked by launchd at 2am local time to run the nightly test-fix agent. Pulls `main`, runs the suite itself (`tools/nightly/run_suite.sh`, since 2026-11-21), then invokes `claude -p` with `tools/nightly/PROMPT.md` to classify the finished logs under a hard 60-min watchdog timeout, logs to `~/av_runtime/logs/nightly/<date>.log`, and emails a completion summary on every exit.
+- **Unity launch behavior:** No Unity. Pytest only (uses `pytest -n auto --dist loadfile` via pytest-xdist for ~7× speedup; `--dist loadfile` groups same-module tests onto one worker so MPCController's cached state doesn't leak between parallel workers).
+- **Auth/permissions:** Inherits user shell `gh`/`git` auth. Runs `claude -p --permission-mode bypassPermissions --strict-mcp-config --mcp-config '{"mcpServers":{}}'` (MCP disabled — Google Calendar OAuth re-auth hangs under launchd's no-TTY context) with a $5 budget cap and a 3600s wall-clock timeout. Exports `AV_NIGHTLY_RUN=1` so hardware-sensitive perf tests can self-skip.
+- **Use when:** Triggered automatically by launchd; do not run manually unless smoke-testing — it will open a real PR if it finds fixable failures.
+- **Install:** `cp tools/nightly/com.philtullai.av-nightly.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.philtullai.av-nightly.plist`
+- **Uninstall:** `launchctl unload ~/Library/LaunchAgents/com.philtullai.av-nightly.plist`
+- **Companion files:** `tools/nightly/PROMPT.md` (agent prompt), `tools/nightly/RUBRIC.md` (classification rules), `tools/nightly/notify.py` (email helper).
+- **Email subject composition:** `compose_subject()` in `notify_on_exit` parses `data/reports/nightly_test_report.txt` (Fixed/Real-breaks/Flaky counts) and `data/reports/nightly_status.txt` (delivery= field) directly, instead of relying on the agent printing a literal summary line to stdout. Falls back to log-grep then exit-code-synthesis if the report file is missing.
+- **Model (2026-09-25):** `claude -p --model claude-sonnet-5` (was `claude-sonnet-4-6`). Budget and wall-clock caps unchanged. Rationale: September's costly errors were judgement errors (H8 mis-gated twice on a rule already in memory; an 11-night 'classifier cluster' built without checking reject reasons; the `Proceed?` loop), which a stronger model addresses; cost is bounded by `--max-budget-usd`. Plan: watch two nights for budget-cap hits, then consider `claude-opus-5` for acc-sweep only (raise its cap to $15 if needed).
+- **Email format (2026-09-25):** `notify_on_exit` now passes `--job <job> --log "$LOG"` to `notify.py`; the mail is the rendered HTML report (see `tools/nightly/report_render.py`) with the log tail as an appendix instead of the body.
+- **Guards (2026-11-03):** `auth_ok` runs `claude auth status` before anything else — not logged in → exit 3, subject `NOT LOGGED IN — run 'claude auth login' on the Mac mini`, no `claude -p` call (7 nights 10-24..10-31 died this way, see memory `project_cli_auth_blackout_2026-10`). `check_run_did_work` compares `nightly_test_report.txt`'s mtime before/after: exit 0 with the report untouched → exit 2, subject `NO WORK DONE` (the agent read PROMPT.md as a pasted document and asked a question; 10-23, 10-24). `compose_subject` only parses a report whose first lines carry today's date, so a stale report can no longer mask a dead night. `PROMPT.md` now opens with the task sentence, not the "Read by run.sh" note.
+
+- **Suite in the wrapper (2026-11-21):** the agent used to run pytest itself; the suite (7–21 min) passes the Bash tool's 600 s ceiling and backgrounds, and on 11-18 and 11-21 the agent's "waiting" message ended the `claude -p` session with no report (exit 2). The wrapper now runs `run_suite.sh /tmp` between the auth check and `claude -p`; the agent only reads finished logs, and the exit-2 subject carries the suite's own counts (`NO WORK DONE — the report was not written; suite: 17 failed, 5241 passed, …`).
+- **Delivery snapshot (2026-11-22):** after the suite and before the agent the wrapper writes `git status --porcelain -- tests/` to `/tmp/nightly_dirty_before_<date>.txt`. `PROMPT.md` Step 6 branches, commits (`-- tests/` only), pushes and opens a PR only when `FIXES` > 0 AND that file exists and is empty; otherwise `delivery=local_only` and the agent's fix stays in the working tree. Before this the step ran `git add tests/` unconditionally: on a green night with uncommitted work under `tests/` it committed that work as "nightly: 0 fixes, 0 real breaks" (reproduced on a throwaway repo; `tests/test_nightly_run_guards.py`, delivery tests, bash and zsh).
+
+### `tools/nightly/run_suite.sh`
+
+- **Purpose:** The nightly suite, run by `tools/nightly/run.sh` before the agent: `pytest -m "not solve_timing" -n auto --dist loadfile --tb=short --color=no`, then the `solve_timing` tests ALONE (`nightly_pytest_timing.log` — they pass serially even at launchd Background priority, never beside 11 workers), then every failing id re-run one at a time (`-p no:xdist`), so the agent sees which failures reproduce. Writes `nightly_pytest.log`, `nightly_pytest_timing.log`, `nightly_failed_ids.txt`, `nightly_pytest_serial.log`, `nightly_pytest_summary.txt` to the out dir; appends `step1_running` / `step1_done exit= seconds=` / `step1_serial_done reproduced=K of=N` to `$HEARTBEAT`.
+- **Use when:** `tools/nightly/run_suite.sh <out_dir> [pytest targets...]` (defaults `/tmp`, `tests/`). Smoke-test with a scratch out dir and one test file — the default `/tmp` is what tonight's agent reads.
+- **Limits:** `SUITE_TIMEOUT` 2700 s, `SERIAL_TIMEOUT` 1200 s (watchdogs — macOS has no `timeout`), `SERIAL_MAX` 100 ids (more = a suite-wide break; the serial re-run is skipped and says so). `--color=no` because `pytest.ini` forces colour and BSD `sed` cannot strip the escapes; ids are passed as a bash 3.2 array so parametrised ids (`[0.01-9.9]`) are never globbed.
+
+### `tools/nightly/sweep/run.sh`
+
+- **Purpose:** Wrapper invoked by launchd at 3am local time (right after the 2am fix-tests job) to run a cross-track regression sweep. Pulls `main`, invokes `claude -p` with `tools/nightly/sweep/PROMPT.md`, which drives the `/sweep` slash command across all 6 tracks and compares scores to `tests/fixtures/scoring_baselines.json`. Logs to `~/av_runtime/logs/sweep/<date>.log`, emails a regression digest.
+- **Unity launch behavior (changed 2026-11-07):** quick pass first (analyze the most recent recording per track), then PROMPT.md Step 2.5 spends up to `max_fresh_runs_per_night = 2` Unity launches — priority 1: tracks whose latest recording predates the latest commit to `control/ trajectory/ av_stack/ config/ unity/.../Scripts tracks/<track>.yml` AND whose `meta/runtime_config_json` keys differ from HEAD (a snapshot matching HEAD is a sample of HEAD); priority 2: rolling coverage, the single oldest track if older than 3 days. Until 11-07 the job was quick-only, so on a green pool it never produced a recording: nights 11-05..11-07 re-scored the same six human-session files byte-for-byte. Fresh rows are appended with `suite_history.py record <rec>` and marked `(fresh)`. Stops on second consecutive Unity failure; never forces a player rebuild at 3am.
+- **Pre-flight cadence smoke test (2026-11-07):** same 10-second `start_av_stack.sh --force --skip-unity-build-if-clean` on `highway_65` as the ACC wrapper, under `caffeinate -di`, recording to `$RUNTIME/preflight_recordings`; `dt_p95 > 250ms` sets `AV_NIGHTLY_NO_FRESH_E2E=1` and PROMPT.md skips Step 2.5 (`step2.5_skipped preflight_cadence_fail` in the heartbeat). Calibration history and the five historical defects of this gate are under the acc-sweep entry below — change the threshold in both wrappers together. The `claude -p` call is now wrapped in `caffeinate -di` as well.
+- **Arm identification (2026-11-07, PROMPT.md Step 1.6):** the "Production arm" line is read from the recording's `meta/runtime_config_json` (speed owner, `lateral_accel_budget_g`, `accel_tracking_measured_accel_source`, `measured_jerk_cap_enabled`) and `vehicle/brake_accel_applied_mps2`, never inferred from mtime vs commit time — nights ~173/174 credited an s_loop SpeedCompliance move to 4378d8e when every file carried 559f68f's keys.
+- **Auth/permissions:** Same MCP-disabled flags as fix-tests. $10 budget cap, 5400s (90-min) hard wall-clock timeout. Exports `AV_NIGHTLY_RUN=1`.
+- **Use when:** Triggered automatically by launchd; can be manually invoked via `launchctl start com.philtullai.av-sweep` for end-to-end validation.
+- **Install:** `cp tools/nightly/sweep/com.philtullai.av-sweep.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.philtullai.av-sweep.plist`
+- **Uninstall:** `launchctl unload ~/Library/LaunchAgents/com.philtullai.av-sweep.plist`
+- **Read-only by design:** Never commits or opens PRs. Reports regressions to the email; the human decides whether to investigate.
+- **Companion files:** `tools/nightly/sweep/PROMPT.md`, `.claude/commands/sweep.md` (the playbook), `tools/nightly/notify.py`.
+- **Email subject composition:** `compose_subject()` in `notify_on_exit` parses `data/reports/sweep_status.txt` directly — counts done tracks, sums regressions (delta < -2.0), counts FLAG= markers, identifies worst-delta track. **Gate verdict** is read from `data/reports/sweep_report.txt`'s canonical `GATE: ...` line so the subject reflects the same rule the agent applied (layer-≥95 AND no regressions), not a wrapper-side recomputation. Falls back to log-grep then exit-code-synthesis if files are missing.
+- **Model (2026-09-25):** `claude -p --model claude-sonnet-5` (was `claude-sonnet-4-6`). Budget and wall-clock caps unchanged. Rationale: September's costly errors were judgement errors (H8 mis-gated twice on a rule already in memory; an 11-night 'classifier cluster' built without checking reject reasons; the `Proceed?` loop), which a stronger model addresses; cost is bounded by `--max-budget-usd`. Plan: watch two nights for budget-cap hits, then consider `claude-opus-5` for acc-sweep only (raise its cap to $15 if needed).
+- **Email format (2026-09-25):** `notify_on_exit` now passes `--job <job> --log "$LOG"` to `notify.py`; the mail is the rendered HTML report (see `tools/nightly/report_render.py`) with the log tail as an appendix instead of the body.
+- **Guards (2026-11-03):** same `auth_ok` (exit 3) / `check_run_did_work` on `sweep_report.txt` (exit 2) / dated-report rule as `tools/nightly/run.sh`. The heartbeat parse additionally requires `step0_started <today>` in `sweep_status.txt` and dedupes to the LAST `step_track_<name>_done` line per track before counting. The empty-task failure hit this job on 11-01 and 11-03 (`feedback_nightly_prompt_misread_as_task`).
+
+### `tools/nightly/acc-sweep/run.sh`
+
+- **Purpose:** Wrapper invoked by launchd at 4am local time daily (after fix-tests at 2am, lateral sweep at 3am) to verify ACC scenarios in `tracks/scenarios/*.yml` against the gate criteria embedded in each scenario's YAML header. Drives the `/acc-sweep` slash command. Logs to `~/av_runtime/logs/acc-sweep/<date>.log`.
+- **Unity launch behavior:** Step 2 default is `--quick` mode (analyze most recent matching recording per scenario, mark SKIPPED if none newer than 7d). Step 2.5 then auto-invokes `/e2e tracks/scenarios/<name>.yml` for SKIPPED/FAIL/WARN scenarios up to a soft cap of `max_fresh_runs_per_night = 5` Unity launches — converts "no data" results into actual verdicts. Cap protects the 90-min wall ceiling and bounds Unity-launch-under-launchd risk. Priority order: SKIPPED, FAIL, WARN, then (2026-11-07) POST-COMMIT-STALE PASS — a PASS recording that predates the latest commit to `control/ trajectory/ av_stack/ config/ unity/.../Scripts` AND whose snapshot keys differ from HEAD, exposure-matched classes first — then ROLLING COVERAGE, the single oldest PASS recording if older than 3 days, one per night. Before 11-07 the budget only ever went to SKIPPED/FAIL/WARN, so a 14/14 PASS pool was never re-recorded by the job (11-05..11-07: 0/5 cap used three nights running, no nightly recording at all). The staleness check's `git log` path list now includes the code directories, not just `config/` and the scenario YAML.
+- **Pre-flight cadence smoke test (added 2026-05-06, repaired 2026-08-12):** Before invoking `claude -p`, the wrapper runs a 10-second `start_av_stack.sh --force --skip-unity-build-if-clean` on `highway_65` and parses `camera/timestamps` for `dt_p95`. If `dt_p95 > 250ms` it sets `AV_NIGHTLY_NO_FRESH_E2E=1`; PROMPT.md honors that env var and skips Step 2.5 entirely, marking would-be re-seeds as `verdict=SKIPPED reason="preflight_cadence_fail"`. Purpose is to stop the 4-AM-Unity-starvation pattern (2026-05-05 G1 diagnosis) from poisoning the email with infra-bug-masquerading-as-control-bug data.
+  - **This gate failed 94 consecutive nights (2026-05-06 → 2026-08-11) and produced a total ACC data blackout.** Three independent defects, all fixed 2026-08-12:
+    1. **Threshold was unpassable.** Camera delivery is quantized to 76.9 ms (13 FPS) steps; starvation drops whole frames rather than lowering the base rate. Measured p95: healthy 76.9–153.8 ms, starved 364.3 ms. The old `100ms` threshold sat *below* the healthy p95, so it could only pass with zero dropped frames in 10 s. Recalibrated to **250 ms**, which sits between the two populations with margin. Note `p50` is 76.9 ms on healthy *and* starved runs — **do not gate on p50, it does not discriminate.**
+    2. **No `--skip-unity-build-if-clean`,** so the smoke test attempted a full Unity build nightly. While the Editor licence was lapsed, every build failed and no recording was produced.
+    3. **Measured the wrong file.** It read `files[-1]` (newest `*.h5` by mtime) regardless of whether the smoke test created it, so when the run failed it silently scored a *previous* recording. It now requires a recording newer than the smoke test's start time, else returns `9999` and fails honestly.
+  - **If you change the threshold, recalibrate against both populations** — a known-healthy interactive run and a known-starved one. The numbers are in the comment block in `run.sh`.
+  - **Two further fixes 2026-08-13, after the repaired gate ran for real:**
+    4. **`caffeinate -di` now wraps the smoke test, not just `claude -p`.** It previously covered only the agent invocation, so at 4 AM the smoke test launched Unity into a display-asleep, GPU-throttled context and measured **409 ms** — versus **153 ms** for the identical command run interactively. The gate was measuring starvation it had caused itself, and that false FAIL then blocked the caffeinated agent run that followed. **Any Unity launch in a nightly wrapper must be inside `caffeinate`.**
+    5. **Smoke-test recordings now go to `$RUNTIME/preflight_recordings`,** not `data/recordings`. These are ~200-frame / 10-second stubs; left in the main pool they become the newest recording for `highway_65`, and `latest_per_track()` in the nightly sweep then scores a 17-second straight-only run as a full lap (observed 2026-08-13: a 216-frame run scored 99.9, flagged untrustworthy in the report). The measurement reads from `PREFLIGHT_REC_DIR`.
+- **Sleep prevention:** The `claude -p` invocation is wrapped in `caffeinate -di` so macOS idle/display sleep doesn't kick in mid-run. Covers the entire subprocess tree including any Unity processes spawned by Step 2.5 `/e2e`.
+- **Auth/permissions:** Same MCP-disabled flags as fix-tests/sweep. $10 budget cap, 5400s (90-min) hard wall-clock timeout. Exports `AV_NIGHTLY_RUN=1`.
+- **Use when:** Triggered automatically by launchd; can be manually invoked via `launchctl start com.philtullai.av-acc-sweep` or `/acc-sweep --fresh` for end-to-end validation during the day.
+- **Install:** `cp tools/nightly/acc-sweep/com.philtullai.av-acc-sweep.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.philtullai.av-acc-sweep.plist`
+- **Uninstall:** `launchctl unload ~/Library/LaunchAgents/com.philtullai.av-acc-sweep.plist`
+- **Read-only by design:** Never commits or opens PRs. Per-scenario PASS/FAIL/WARN/SKIPPED/AMBIGUOUS verdicts in the email digest; `data/reports/acc_sweep_report.txt` has the full report.
+- **Companion files:** `tools/nightly/acc-sweep/PROMPT.md`, `.claude/commands/acc-sweep.md` (the playbook), `tools/nightly/notify.py`.
+- **Email subject composition:** `compose_subject()` in `notify_on_exit` parses `data/reports/acc_sweep_status.txt` per-scenario lines (`scenario_<name>_done verdict=<X>`), counts each verdict type, computes gate=PASS (no FAILs) or gate=FAIL.
+- **Known V1 limitation:** ACC scenarios share `track_id` with their base track in `recording_provenance`. Disambiguation is best-effort (filename + ACC-data-presence + recency). A `recording_provenance.scenario_id` field is on the deferred roadmap (see `docs/agent/tasks.md`).
+- **Model (2026-09-25):** `claude -p --model claude-sonnet-5` (was `claude-sonnet-4-6`). Budget and wall-clock caps unchanged. Rationale: September's costly errors were judgement errors (H8 mis-gated twice on a rule already in memory; an 11-night 'classifier cluster' built without checking reject reasons; the `Proceed?` loop), which a stronger model addresses; cost is bounded by `--max-budget-usd`. Plan: watch two nights for budget-cap hits, then consider `claude-opus-5` for acc-sweep only (raise its cap to $15 if needed).
+- **Email format (2026-09-25):** `notify_on_exit` now passes `--job <job> --log "$LOG"` to `notify.py`; the mail is the rendered HTML report (see `tools/nightly/report_render.py`) with the log tail as an appendix instead of the body.
+- **Guards (2026-11-03):** `auth_ok` now runs BEFORE the Unity pre-flight (the 7 dead nights each burned a 10 s Unity launch first); `check_run_did_work` on `acc_sweep_report.txt` (exit 2); dated-report rule. `compose_subject` dedupes `acc_sweep_status.txt` to the LAST `scenario_<id>_done verdict=` line per scenario and ignores `_e2e_done` lines — the agent legitimately writes SKIPPED first and PASS/FAIL after a Step-2.5 re-seed (13 occurrences by 11-01, `feedback_heartbeat_invariant_in_prompt`); the old `grep -c` over-counted both.
+
+### `tools/nightly/process-health/run.sh`
+
+- **Purpose:** Wrapper invoked by launchd every Sunday at 5am (moved from 4am to make room for daily acc-sweep at 4am) to generate a weekly process-health Pareto digest. Pulls `main`, invokes `claude -p` with `tools/nightly/process-health/PROMPT.md`, which drives the `/process-health` slash command. Reads `data/reports/improvement_log.json`, computes Paretos by `process_stage` and detection efficiency, and emails the digest.
+- **Email subject composition:** `compose_ph_subject()` parses `data/reports/process_health_<DATE>.md` for `Total entries: **N**` and the first non-zero stage in the Process Stage Pareto, building `PROCESS_HEALTH stage=Design(64%) entries=14`. Falls back to log-grep then exit-code if the report file is missing.
+- **Unity launch behavior:** No Unity. JSON read + counts only.
+- **Auth/permissions:** Same MCP-disabled flags. $6 budget cap (was $3 until 2026-11-22: on 10-18, 11-08 and 11-15 the report was written and the retro step then hit the $3 cap, so three good weeks mailed as exit-1 failures), 1800s (30-min) wall-clock timeout. Exports `AV_NIGHTLY_RUN=1`.
+- **Use when:** Triggered automatically Sundays. Skip if `data/reports/improvement_log.json` is missing — wrapper will report "log empty" and exit cleanly.
+- **Install:** `cp tools/nightly/process-health/com.philtullai.av-process-health.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.philtullai.av-process-health.plist`
+- **Uninstall:** `launchctl unload ~/Library/LaunchAgents/com.philtullai.av-process-health.plist`
+- **Companion files:** `tools/nightly/process-health/PROMPT.md`, `.claude/commands/process-health.md`, `tools/nightly/notify.py`.
+- **Model (2026-09-25):** `claude -p --model claude-sonnet-5` (was `claude-sonnet-4-6`). Budget and wall-clock caps unchanged. Rationale: September's costly errors were judgement errors (H8 mis-gated twice on a rule already in memory; an 11-night 'classifier cluster' built without checking reject reasons; the `Proceed?` loop), which a stronger model addresses; cost is bounded by `--max-budget-usd`. Plan: watch two nights for budget-cap hits, then consider `claude-opus-5` for acc-sweep only (raise its cap to $15 if needed).
+- **Email format (2026-09-25):** `notify_on_exit` now passes `--job <job> --log "$LOG"` to `notify.py`; the mail is the rendered HTML report (see `tools/nightly/report_render.py`) with the log tail as an appendix instead of the body.
+- **Guards (2026-11-03):** `auth_ok` (exit 3) and `check_run_did_work` on `process_health_<DATE>.md` (exit 2: the file did not appear), same shape as the daily wrappers.
+
+### `tools/nightly/notify.py`
+
+- **Purpose:** Send a Gmail SMTP email notification for the nightly job. Reads creds from `/Users/philtullai/ai-agents/duckAgent/.env` (reusing duckAgent's existing Gmail SMTP config). Pure stdlib — no pip deps.
+- **Use when:** Invoked from `tools/nightly/run.sh`'s EXIT trap; not normally run manually.
+- **Manual test:** `echo "test body" | python3 tools/nightly/notify.py "test subject"`
+- **Required env (loaded from duckAgent's .env if not already set):** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and one of `INSIGHTS_EMAIL` / `EMAIL_TO`.
+
+## Analysis / Replay Scripts (Offline)
+
+These scripts replay recordings offline and do not require Unity runtime interaction.
+
+### `tools/analyze/replay_trajectory_locked.py`
+
+- **Purpose:** Lock trajectory reference to source recording while re-running control path.
+- **Default perception mode:** Segmentation default.
+- **CV override:** `--use-cv`.
+
+### `tools/analyze/replay_control_locked.py`
+
+- **Purpose:** Lock control outputs (steer/throttle/brake) to source recording.
+- **Default perception mode:** Segmentation default.
+- **CV override:** `--use-cv`.
+
+### `tools/analyze/run_latency_noise_suite.py`
+
+- **Purpose:** Stage-4 deterministic latency/noise stress matrix on trajectory-lock replay.
+- **Default perception mode:** Segmentation default.
+- **CV override:** `--use-cv`.
+
+### `av_stack/fall_detector.py` (module, not a script)
+
+- **Purpose:** detects the vehicle falling off the world. Tracks are a bare `MeshCollider` exactly `roadWidth` (7.2 m) wide with **no terrain, ground plane, or shoulder** — leaving the road means falling into void.
+- **Confirmed occurrence:** `recording_20260506_042710.h5` (H9, 2026-05-06) fell 46.7 m (pos.y 0.80 → −45.93, never recovered) with 12.5 m lateral offset and 172° roll. Nothing detected it as a fall; it scored as an ordinary out-of-lane + e-stop.
+- **Two signatures, either sufficient:** descent rate above `descent_rate_mps` (4.0) for 3 consecutive frames, or all four `wheel_contact_normal_y` at 0 for `airborne_frames` (5).
+- **Do NOT use an absolute drop threshold.** The first implementation did and false-positived on BOTH graded tracks — hill_highway and hill_g1 legitimately descend ~5 m. Descent *rate* is the physical discriminator: max_speed × max_grade = 25 × 0.10 = 2.5 m/s is the ceiling for any legitimate descent, while the H9 fall reached 47.65 m/s and the steepest grade peaks at 0.72 m/s.
+- **Runtime:** `av_stack/orchestrator.py` ends the run `post_fall_grace_s` (2.0 s) after a fall, so the event is captured but the remaining Unity time is not spent recording a vehicle falling.
+- **Config:** `stack.fall_detection.{enabled,descent_rate_mps,airborne_frames,post_fall_grace_s}`. Set `enabled: false` to disable without a code revert.
+- Tests: `tests/test_fall_detector.py` (15) — the grade negative-cases are the important half.
+
+### `tools/analyze/analyze_ride_comfort.py`
+
+- **Purpose:** ISO 2631-1 frequency-weighted ride comfort — MSDV (Motion Sickness Dose Value), `a_w` RMS, and dominant oscillation frequency, for both the lateral (path weave) and longitudinal (speed hunting) axes.
+- **Unity launch behavior:** None — offline over an existing recording.
+- **Invocation:** `--file <path>` or `--latest`, optional `--window T0 T1` to restrict to a time range.
+- **Why it exists:** every other comfort gate is an amplitude percentile and therefore frequency-blind. Measured on `highway_h3`, the visible lane weave is **0.243 Hz** — inside the ISO motion-sickness band (0.1–0.5 Hz) and *below* the ride-comfort band (0.5–80 Hz) that accel/jerk P95 target. A 0.24 Hz weave and a 3 Hz shake with identical P95 score the same and feel nothing alike.
+- **Discriminates where the ACC oscillation metric saturates:** across 5 A/B pairs it separated the two MPC reference modes cleanly (MSDV median 8.35 → 5.86, ISO verdict "uncomfortable" → "fairly uncomfortable").
+- **Not yet wired into the scoring layers** — it reports, it does not gate. See T-METRIC-MSDV-WIRE.
+- Tests: `tests/test_ride_comfort.py` (18).
+
+### `tools/analyze/run_ab_batch.py`
+
+- **Purpose:** Batch A/B runner for a single config parameter, with robust median/quartile stats over N paired trials. This is the promotion gate for config changes (CLAUDE.md requires ≥5 runs).
+- **Unity launch behavior:** Launches Unity once per trial — `2 × --repeats` runs total.
+- **Invocation:** `--param <dotted.key> --a <baseline> --b <treatment> --repeats 5 --track-yaml tracks/<t>.yml [--config <overlay>]`. Resolve the dotted key against the loaded YAML; e.g. `trajectory.mpc.mpc_e_lat_reference_mode`.
+- **ALWAYS check `first_failure_frame` in the summaries before trusting any metric.** If it is not `n/a`, runs were terminating early and every other statistic is computed over a truncated prefix. On 2026-08-13 a hairpin batch reported a clean-looking `lateral_error_rmse 0.055 vs 0.029` that was measured over ~20 frames before an e-stop in all 10 trials.
+- **2026-08-13 fixes:**
+  1. `--fixed-start-t` defaulted to `0.0` and was *always* passed through as `--start-t`, silently overriding each track's own `start_distance`. `hairpin_15.yml` declares `start_distance: 3.0`; at `t=0.0` the car starts off-lane and every trial e-stopped at ~frame 19 with `gt_left_offroad`, invalidating the batch while still printing plausible numbers. Default is now `None` — the track YAML wins unless you explicitly pass a value.
+  2. Added `--skip-unity-build-if-clean` to the per-trial launch. An A/B never changes Unity C#, and rebuilding the player every trial dominated wall time.
+- **Camera stride (2026-11-25):** trials record 1 camera image in 22 by default (`--camera-stride`, else `AV_RECORD_CAMERA_STRIDE`, else 22), passed to the launcher as `--camera-stride`. A 5-pair batch is ~0.5 GB instead of ~10 GB. Pass `--camera-stride 1` when a trial will be replayed through the perception / control replay tools. `run_gate_and_triage.py` is NOT strided: its triage step replays camera frames.
+- **Use when:** promoting any config change. Do not promote on single runs — see the hairpin case above, where a single-run 0.6-point "gate crossing" was run-to-run noise that 5 pairs refuted.
+
+### `tools/analyze/run_gate_and_triage.py`
+
+- **Purpose:** Acceptance-gate evaluation plus the triage engine's pattern detectors (20+ known signatures). Writes a bundle to `data/reports/gates/<UTC>_gate/` containing `decision.json`, `gate_report.json`, `triage_packets/<recording>.json` and `failure_packets/<recording>/packet.json`.
+- **Unity launch behavior:** None by default (offline over existing recordings). Only launches Unity with `--execute-gates`.
+- **Invocation:** takes **`--recordings <path> --recording-track-ids <track_id>`**, *not* a positional path and *not* `--latest`. A bare positional path errors with `unrecognized arguments`.
+- **Where the answer is:** `triage_packets/*.json` → `what_failed_first` (phase/frame/type/description) and `trigger_reasons`. `failure_packets/*/packet.json` → `root_cause_bucket`. The stdout JSON only carries counts.
+- **2026-08-13 fix:** `_extract_run_metrics` used `float(curve_intent_diag.get("<key>", 0.0))` for four `curve_intent_*` fields. `.get(key, default)` returns the *stored* value when the key exists with a `None` value, so the default never applied and the tool crashed with `TypeError: float() argument must be ... not 'NoneType'` on any recording whose curve-intent diagnostics were unpopulated. Now uses the `(… or 0.0)` idiom already used elsewhere in the same function.
+- **Use when:** diagnosing any recording — run it *before* manual investigation, since its detectors catch known patterns instantly.
+
+### `tools/analyze/counterfactual_layer_swap.py`
+
+- **Purpose:** Stage-5 matrix (trajectory-lock + control-lock) and attribution scorecard.
+- **Default perception mode:** Segmentation default.
+- **CV override:** `--use-cv`.
+
+### `tools/analyze/validate_nmpc_cold_start.py`
+
+- **Purpose:** Phase 0 oracle for the NMPC sign-determinism fix (2026-05-02). Reproduces the SLSQP cold-start saddle behavior at `kappa=0` with non-zero `e_lat` and shows the proposed seed value across a sweep of `(e_lat, gain)` pairs. Used to confirm root cause and tune the cold-start seed gain before touching the controller code.
+- **Use when:** Investigating any future BLAS-determinism regression in NMPC, or when tuning `cold_start_e_lat_seed_gain` / `cold_start_e_lat_seed_max_frac` in `NMPCParams`.
+- **Manual:** `python3 tools/analyze/validate_nmpc_cold_start.py --gain-sweep`
+
+### `tools/speed_utilization.py`
+
+- **Purpose:** Speed-limit utilisation — did the car use the road it was given? Reports `v / speed_limit` (product truth) and `v / min(speed_limit, target_speed)` (system truth; isolates governor / tracking-budget defects from the deliberately low research target) over eligible frames (after 10 s startup, not ACC-following, not e-stopped, not braking toward a lower posted limit), plus % of eligible time under 0.70 and the **binding cap** at those frames (target / velocity_profile / curve_cap / comfort). Added 2026-09-25 (T-METRIC-SPEED-UTILISATION) after hill_highway scored 97.6 while driving 15 mph on a 25 mph road and s_loop turned out to run at half its posted limit. **Report-only** — no score is changed; proposed gate: vs-allowed median ≥ 0.85 and ≤ 10 % of time under 0.70.
+- **Use when:** `python3 tools/speed_utilization.py <recording.h5>`, or via `analyze_drive_overall.py` (section "SPEED UTILISATION"). Nightly lateral sweep reports the vs-allowed median per track.
+- **Tests:** `tests/test_speed_utilization.py` (synthetic HDF5; eligibility rules, both ratios, attribution).
+
+### `tools/nightly/prune_recordings.py`
+
+- **Purpose:** nightly recording retention (2026-10-01, after `data/recordings` reached 156 GB and the disk 99 %). Deletes `data/recordings/recording_*.h5` that are NOT referenced anywhere in the repo (tests/fixtures, tests, tools, docs, .claude, config, tracks — goldens, ACC references, doc citations), NOT newer than `--keep-days` (14), NOT among the newest `--keep-per-track` (3) per `track_id`, and NOT written in the last 10 min. Dry run by default; `--apply` deletes.
+- **"Referenced" (2026-11-25):** the recording's stamp (`YYYYMMDD_HHMMSS`) appears literally in one of those files, with or without the `recording_` prefix and the `.h5` suffix. Until then only the full file name counted, so a citation such as `recording_20261115_030228` in `docs/agent/tasks.md` protected nothing. A name assembled in code (`f"recording_20261111_{s}.h5"`) cannot be seen at all: write it in full — `tests/test_recording_retention.py` fails on one built around a partial stamp.
+- **Use when:** called automatically at the end of `tools/nightly/sweep/run.sh` and `tools/nightly/acc-sweep/run.sh`; run by hand with no flags to preview (the flag defaults ARE the nightly policy — the wrappers pass only `--keep-days` / `--keep-per-track`). Prints `RECORDINGS_PRUNE deleted=<n> freed_gb=<x> pool_gb=<y> pool_files=<n> free_gb=<z> bound=<off|ok|binding(n=..)|UNMET(short_gb=..)> log_expired=<n>` and writes one manifest per run, never over an existing file: `data/reports/prune/prune_<date>_<HHMMSS>.json` for `--apply`, `…_dryrun.json` for a preview (two prunes run each night — before 2026-11-25 the second one overwrote the first one's `prune_<date>.json`).
+- **Citation expiry (2026-11-25, `--log-citation-days` 45; 0 = never):** every citer pins a recording for good EXCEPT the two dated work logs, `docs/agent/tasks.md` and `docs/agent/current_state.md`, where a citation lives as long as the entry that makes it (the nearest `## ` / `### ` / `**T-` entry heading above it). A **task** entry (the heading names `T-…`) releases its recordings 45 days after the newest date in a heading that says it is finished — `DONE`, `FIXED`, `LANDED`, `PROMOTED`, `REFUTED`, `RESOLVED`, `CLOSED`, `COMPLETE`, `WITHDRAWN`, `SUPERSEDED`, in capitals — and does not say `OPEN`; a **journal** entry (any other dated heading) 45 days after its date. No date, no closing word, or `OPEN` → the citation stays, so closing a task is what releases its inputs. An undated `## ` heading is a standing section (live); an undated `### ` that names no task is a sub-heading of its entry. To keep a recording past its entry, cite it in any other scanned file (`architecture.md`, `performance.md`, a test, a fixture). An expired recording still passes through the ordinary rules; its manifest row carries `"rule": "log_citation_expired"`. Replayed over the 334 committed revisions of the two logs: no citation flips back from expired to live.
+- **Pool bound (2026-11-25, `--max-pool-gb` 60, `--min-free-gb` 30, `--bound-keep-days` 2; 0 = that bound off; GB = 2**30):** the 14-day window was the only bound, so two days of full-rate batch runs (776 files, 105 GB) took the disk to 97 %. When the kept pool exceeds the cap, or the volume would have less than the floor free, the OLDEST `recent` recordings older than 2 days go until it fits (`"rule": "pool_bound"`). Referenced, newest-per-track and younger recordings are never taken: if they alone exceed the bound the line says `bound=UNMET(short_gb=…)` and the exit code stays 0 — read the line. The bound shortens the window; it does not stop a burst younger than 2 days — that is the launcher's free-space guard and the batch tools' camera stride.
+- **Companion:** the same wrappers export `AV_RECORD_CAMERA_STRIDE=22` (by hand: `start_av_stack.sh --camera-stride 22`; `run_ab_batch.py` does it by default) so nightly recordings keep every 22nd camera image (≈1 Hz at the real ~21.6 Hz). `data/recorder.py` writes zero placeholders in between (gzip → ~1 KB) so `camera/images` stays 1:1 with frames; `camera/image_is_placeholder` / `camera/topdown_image_is_placeholder` flag them and `recording_provenance.camera_stride` records the stride. PhilViz serves the nearest earlier kept image; `replay_perception*.py` / `replay_control_locked.py` refuse strided recordings. The stack itself sees every frame — storage only, no A/B needed. Tests: `tests/test_recording_retention.py`.
+
+### `tools/analyze/analyze_drive_overall.py`
+
+- **Purpose:** PRIMARY end-to-end drive evaluation tool. Combines path-tracking accuracy, control smoothness, perception quality, trajectory quality, system health, and safety metrics into one comprehensive report.
+- **Use when:** You want a single-command verdict on whether a recording reflects healthy or degraded behavior across the whole stack.
+- **§3 "Oscillation Growth windows" lines (2026-11-09, T-METRIC-OSC-GROWTH-END-WINDOW):** `drive_summary_core.oscillation_envelope_growth()` — the Control "Oscillation Growth" deduction is the pooled slope of the DEMEANED at-car error envelope within stationary stretches (2-s windows whose `curvature_map_abs` varies < `OSCILLATION_STATIONARY_DKAPPA` and speed trend < `OSCILLATION_STATIONARY_ACCEL_MPS2` over the window ± `OSCILLATION_STATIONARY_SETTLE_S`; a stretch of ≥ `OSCILLATION_GROWTH_MIN_WINDOWS` counts only when Spearman ρ ≥ `OSCILLATION_GROWTH_MONOTONE_RHO_MIN`); arcs count. §3 prints one line per stretch (`t0–t1 κ (R) v n rms→rms slope ρ GROWING|stable|short`) and `NOT MEASURABLE` when no stretch qualifies. Kill-switch `scoring_registry.OSCILLATION_GROWTH_WINDOWS = "legacy_straight"` (the 2026-04 metric: `control/mpc_e_lat` — the LOOKAHEAD quantity — on MPC frames, straight-only windows, one regression across the run; it scored the end-of-run arc phase and the launch ramp and was blind to the growing 0.5 Hz LMPC oscillation on sweeping's / hill's arcs). PhilViz triage `osc_slope`, issue `lateral_oscillation_growth` and layer-health flag `oscillation_growth_stretch` read the same function through `scoring_frames.oscillation_growth`. Never compare a Control oscillation-growth number across 2026-11-09.
+- **§3 `solver=` token + §26 "LMPC solver dispatch" line (2026-11-09, T-LMPC-ARC-OSCILLATION-GROWTH-R100):** every stretch line names the QP structure that drove it (`actuator` / `kinematic` / `mixed(…)`, `(reconstructed)` on recordings before the 2026-11-09 fields) via `tools/lmpc_dispatch.py`, and §3 / §26 print the gate, the in-band dwell, the actuator fraction and the switches on arcs — on the 11-08 hill runs every GROWING arc was a kinematic-solver arc. Read the token before attributing a Control oscillation-growth delta to the controller.
+- **§3 `ref_gap=` token + §26 "LMPC writer references" block (2026-11-10, T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3):** every stretch line carries the mean camera − inter-frame e_lat gap over the stretch (`tools/lmpc_writers.py`), and §26 prints both writers' references (camera `mpc_e_lat_reference_source` / mode, inter-frame at-car), the lookahead-cost Ld and source, the inter-frame firing fraction, the arc gap with a TWO-references flag, and per arc stretch the at-car offset, the implied camera hold fraction (−offset ÷ gap) and the count-model estimate. A non-zero `ref_gap=` means the two LMPC writers steer to different references and the steady arc offset is the cadence regime's hold-fraction compromise — read it before attributing an arc offset to a gain (hill 11-09: gap +0.15, −0.08 m inside asleep, 0 … −0.05 awake).
+- **§3 `slip=` token + §26 "LMPC heading state" line (2026-11-10 evening, T-GT-HEADING-IS-BODY-NOT-COURSE):** every arc stretch line carries the body slip (body − travel), and §26 prints `heading_verdict`, ψ_qp − course and the slip with the `mpc_heading_error_source` arm; the per-arc chain line shows `ψ_qp`, `course−road` and `slip` side by side. A non-zero ψ_qp on a steady arc with course−road ≈ 0 is the heading SOURCE, not a weight.
+- **§3 `leff=` token + §26 "LMPC plant gain" block (2026-11-10, T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2):** every arc stretch line carries the plant's implied steer-to-yaw wheelbase tan(wheel)/κ (`tools/lmpc_plant_gain.py`), and §26 prints the verdict (`model_matches_plant` / `mismatch:…`), the interface ratio (sent ÷ QP), implied vs model L_eff, the writers' command ratio, the plant DC gain and per arc the chain QP → sent / inter-frame → Unity → wheel with the measured heading bias. Read it before attributing an arc offset to a weight: on the 2026-11-10 one-reference runs it read interface 0.70, L_eff 3.5–3.7 vs 3.21, writers 0.74–0.77.
+- **Speed Utilisation section (2026-09-25):** report-only line from `tools/speed_utilization.py` — see that entry. Wrapped in try/except so a metric failure can never break the report.
+- **§29 "LANE COMPLIANCE" (2026-11-08, T-CAP-MULTILANE-HIGHWAY Phase 0):** `lane_compliance.format_summary` + the lane-change and unintended-crossing lists; `report-only` until `control/target_lane_index` exists, then `SCORED n`.
+- **§28b "Tyre" line (2026-11-08, T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS):** `wheel_slip_by_speed` summary + |slip| median per m/s bin + the `tyre_substeps` arm; `⚠ LIMIT CYCLE (plant)` means every longitudinal number in that speed band belongs to the tyre, not the controller.
+- **§28b "Plant near limit" line (2026-11-08, T-UNITY-SPEED-PREVENTION-BAND):** `throttle_band_response` + `clamp_events` — the share of the commanded throttle the wheels got above 0.90 of the posted limit, v/limit median, and hard-clamp firings; `n/a` with the legacy-band description when `vehicle/throttle_effective` is absent (pre-rebuild player). `⚠ LEGACY BAND` = the plant, not the controller, holds the car under the limit.
+- **§28b "Posted limit" line (2026-11-08, T-LONG-POSTED-LIMIT-NOT-IN-TARGET):** `posted_limit_unbound` fraction (`target_speed_final` above `vehicle/speed_limit`), `OK` / `⚠ UNBOUND (legacy chain: Unity clamp held the car)`, the share of frames whose owner is `posted_limit` (the profile's value IS the posted ceiling) and `posted_limit_backstop`, and the profile's `control/profile_posted_limit_mps` at the car. The "Speed hold" line above it now measures against min(target, posted limit).
+- **§28b "Speed hold" line (2026-11-07, T-LONG-ARC-SPEED-SHORTFALL):** `tools/longitudinal_delivery.speed_hold_authority` on planner-owned steady frames — median / p10 of `v − target_speed_final`, dead-zone fraction (reported, not judged), the recording's `speed_loop_mode`, and the outer loop's own accel (`control/longitudinal_speed_loop_accel_mps2`) where recorded. Verdict `OK` / `⚠ SHORTFALL` (|median| > 0.05 m/s) / `n/a` (ACC-owned or pre-2026-10-18 fields). Read it before any speed-utilisation or SpeedCompliance verdict: on s_loop the profile's 5.60 m/s is 0.70 × the limit, so the layer flips on a ±0.1 m/s hold error.
+- **Plant identification by steering injection (2026-10-11, T-LATERAL-LMPC-SPEED-MARGIN):** `tools/sysid_injection.py` (`InjectionConfig`) generates a Schroeder multisine that `AVStack._pf_send_control` adds to the steering command AFTER the controller when `experiment.steering_injection.enabled` (base config: OFF; overlays `config/exp_sysid_v{08,10,12,14}.yaml` and `exp_sysid2_*` switch it on with a speed target). The applied excitation is written frame-exact to `data/reports/sysid/injection_<recording>.npz` at `stop()`. `tools/analyze/sysid_steer_injection.py <rec.h5> [...] [--json out]` estimates P(f) = S_yr/(S_ur+S_rr) at the tones (plant steer→cross-track and steer→yaw, actuator command→angle, loop sensitivity |G_ur|), aligning the sidecar to the recording by cross-correlating the sent command with `vehicle/steering_input` (falls back to regenerating r from the config). Results 2026-10-11: `data/reports/sysid/sysid_2026-10-11_highway_mixed.json`; 2026-11-08 (sub-stepped tyre, amplitude 0.10 and 0.25): `data/reports/sysid/sysid_2026-11-08_injection.json`. **Per-rad contract (fixed 2026-11-08):** `|P| per rad` divides the cross-track by the ACTUAL wheel angle (`vehicle/steering_angle_actual` ≡ `vehicle/wheel_steer_angle_actual`, degrees, after the actuator), so it is compared with the actuator-FREE Ackermann response v²/(L·ω²) (`ackermann_per_rad`; the summary prints `x Ackermann` and `L_eff from yaw`). Before the fix it was compared with `kinematic_model`, which keeps the actuator 1/(1+sτ) and the pre-tyre-fix K_us 0.0046 — a ×2.0 bias at 12 m/s that read the 10-11 tyre as 'the kinematic model' (0.4–0.5 of Ackermann) and the 11-08 tyre as '1.9× kinematic' (0.7–0.96). A per-rad ratio well above ~1.1 (the car-origin l_r·ψ̇ term adds ≈ 1.05) is a measurement defect, never a plant property. The per-UNIT columns (`|P_d|` vs `kin+act/u`) keep the actuator on both sides and are unchanged. Never run with the injection on as a production drive; a 0.25-peak excitation on mixed_radius R40/R60 ends in an off-road e-stop (the window on the R200 is still usable).
+- **LMPC closed-loop oracle (2026-10-11, T-LATERAL-LMPC-SPEED-MARGIN, calibrated):** `tools/analyze/lmpc_closed_loop_oracle.py` runs the production `MPCSolver` in a straight-line loop with the same multisine against the identified plant (kinematic + understeer, actuator τ 0.25 s with the measured gain per speed, 2-frame delay, Smith predictor, lookahead error) and prints loop sensitivity and plant gain at the tones for production vs candidate variants, at three stack rate limits. Calibrated against the ID runs (|P_d| within 10–20 %, sensitivity 5–7× at 7.6–11.6 m/s); does not model the error-scheduled rate limiter, so it under-predicts the 13.5 m/s cliff — use for ranking, certify in Unity.
+- **LMPC arc oracle (2026-11-09, T-LMPC-ARC-OSCILLATION-GROWTH-R100, Phase 0.5 — NEGATIVE RESULT, kept as plumbing):** `tools/lmpc_loop_oracle.py`
+  closes the loop through the production `VehicleController.compute_control` (camera writer, Smith predictor, κ-scheduled q_lat, gate dispatch,
+  curvature_sign) AND `compute_interframe_steering` (the inter-frame writer on 20 Hz state packets: fires in 0.80 of 70 ms cycles / 0.08 of 34 ms
+  ones vs 0.90 / 0.06 recorded; at-car e_lat, signed map κ, dt clamped 0.025–0.10 s) around the sign-contract harness's `Path` / `UnityFramePlant`
+  in Unity's frame, with the pipeline delay as a TIME, a per-frame dt pattern (`CADENCE_ASLEEP` 34/70 ms, `CADENCE_AWAKE` 50 ms) and named plants
+  (`PLANT_2026_11_08`: DC gain 1.0 — wheel/desired 1.03–1.07 on the 11-08 arcs; the 0.87 of 233841 is the 0.25 s lag at 0.45 Hz — τ 0.25, delay 0.10,
+  lateral 1.0 × Ackermann; `PLANT_2026_10_11`: lateral 0.45). Every run is scored by the production `oscillation_envelope_growth()` plus the steady
+  arc offset; a multisine after the controller gives |G_ur| at the tones. `--acceptance` is the gate: ±κ symmetry (PASSES), 12 m/s straight sensitivity
+  1.4–1.7× (FAILS: 2.6–3.7×), R100 @ 8.9 offsets per solver −0.083 / −0.002 (FAILS: the steady state depends on how long each writer's command is held,
+  which drifts in Unity with the 5 ms beat between 20 Hz state packets and the 35/70 ms capture), the kinematic-vs-actuator split (FAILS: no growth).
+  Per the plan's STOP rule the oracle is NOT a ranking instrument for the two-writer loop; the ungating was certified in Unity in both cadence regimes.
+  `tests/test_lmpc_oracle_arc.py` pins the plumbing and the negative result (`test_acceptance_gate_is_the_recorded_negative_result`, marker slow).
+  Run: `python3 tools/lmpc_loop_oracle.py --acceptance [--cadence asleep|awake|both] [--plant 1108|1108mid|1011]` · `--rank` (candidate table, read
+  only when the gate passes). Harness geometry caps an arc at 170° (`ARC_MAX_DEG`).
+  2026-11-10: `--rank` also prints the three reference arms (`REFERENCE_ARMS`: P lookahead / C1 at-car / C2 at-car + lookahead cost) — direction
+  only (at-car moves the R100 offset toward zero in every cell; the oracle's own −0.15 m at-car load is not Unity's).
+- **LMPC solver dispatch helper (2026-11-09, T-LMPC-ARC-OSCILLATION-GROWTH-R100):** `tools/lmpc_dispatch.py::solver_dispatch(f)` — which QP structure
+  (kinematic / actuator-augmented) drove each frame: `control/mpc_actuator_model_active` + `control/mpc_q_lat_effective` when recorded (2026-11-09+,
+  `source='recorded'`), else the controller's hysteresis state machine replayed on `vehicle/speed` with the snapshot's gate (`reconstructed`); plus
+  `in_band` (LMPC frames inside gate ± hysteresis), `dwell_in_band_frac`, `switches` / `switches_on_arc` (|κ_map| ≥ 0.003), `arc_speed_median_mps`;
+  `solver_label(d, a, b)` → `actuator` / `kinematic` / `mixed(…)` (+`(reconstructed)`). Consumers: lint `lmpc_solver_dispatch`, analyze §3 `solver=`
+  token per stretch + §26 "LMPC solver dispatch" line, PhilViz issue `lmpc_solver_switch_on_arc`, triage `lmpc_gate_at_operating_speed`, layer-health
+  flag `lmpc_gate_band`. Arm overlay for the A/B: `config/exp_ab_lmpc_gate_9.yaml` (legacy gate 9.0; base = 0). Tests `tests/test_lmpc_dispatch.py`,
+  `tests/test_philviz_lmpc_dispatch_consumers.py`.
+- **LMPC writer references helper (2026-11-10, T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3):** `tools/lmpc_writers.py::writer_references(f)` — the two
+  LMPC steering writers' QP inputs per frame: camera `control/mpc_e_lat` (+ `mpc_e_lat_reference_source`), inter-frame `control/interframe_last_e_lat`
+  (valid where `interframe_updates_this_cycle > 0`), their gap, the geometry identity `e_car + Ld·sin ψ − ½Ld²κ_mpc` (Ld = `vehicle/ground_truth_lookahead_distance`,
+  6.0 m) and its residual, the LMPC / arc masks, `control/mpc_preview_ld_m` (2026-11-10+); `arc_stretches` / `stretch_summary` (gap, at-car offset,
+  implied camera hold fraction −offset ÷ gap, count-model estimate T/(k+1) per cycle — an ESTIMATE, phase-blind); `writer_gap_report(f)` → verdict
+  `one_reference` / `two_references` (|arc gap| > 0.03 m) / `no_arc_frames` / `no_interframe` / `no_lmpc` / `absent`; `reference_arms(f_or_cfg)`
+  reads the three arms (`mpc_e_lat_reference_mode`, `mpc_lookahead_cost_enabled`, `mpc_lookahead_cost_distance_source`, `interframe_extrapolation.enabled`).
+  CLI: `python3 -m tools.lmpc_writers <rec>…`. Consumers: lint `lmpc_writer_reference_gap`, analyze §3 `ref_gap=` + §26 block, PhilViz issue
+  `lmpc_writer_reference_gap`, triage `lmpc_two_reference_offset` (metrics `lmpc_writer_gap_m`, `lmpc_cam_hold_frac`, `lmpc_writer_arc_offset_m`,
+  `lmpc_preview_ld_m`), layer-health flag `lmpc_writer_gap`. Arm overlays: `config/exp_ab_lookahead_reference.yaml` (P, the production camera writer, explicit),
+  `config/exp_ab_camera_only_legacy_ref.yaml` (C3, inter-frame off — the hold-fraction proof; halves the camera rate), `config/exp_ab_at_car_no_preview.yaml`
+  (+ `_h2`) (C1: one at-car reference for both writers — measured 2026-11-10, gap 0, offset = model load, NOT promoted; the promotion candidate). Tests `tests/test_lmpc_writer_references.py`, `tests/test_philviz_lmpc_writer_consumers.py`, `tests/test_recorder_two_writer_fields.py`,
+  `tests/test_mpc_lookahead_cost.py::TestOnePreviewDistance`, `tests/test_lateral_sign_contract.py::TestOneReferenceTwoWriters`.
+- **LMPC command chain + plant gain helper (2026-11-10, T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2):** `tools/lmpc_plant_gain.py::arc_plant_gain(f)`
+  — per LMPC arc stretch, the steering command in ONE unit (the speed-dependent max steer both the QP and Unity normalise by): QP output
+  (`control/mpc_steering_normalized`, 2026-11-10+; reconstructed from `control/steering ÷ max_steering` before) → camera sent → inter-frame sent
+  (`control/interframe_steering_sent`) → Unity input → desired° → wheel°; the plant's steer-to-yaw wheelbase **tan(wheel)/κ** (3.54–3.67 m on the
+  11-10 arcs vs the legacy model's 2.5/0.78 = 3.21), the **interface ratio** sent ÷ QP (0.70 legacy = `control.lateral.max_steering` applied to the
+  LMPC; 1.0 `speed_map`), the **writers' command ratio** inter-frame ÷ camera (0.74–0.77 legacy: the camera path fed the stale measured wheel as the
+  actuator state), the plant DC gain wheel ÷ desired (1.02) and the measured heading bias per arc. `model_arms(f_or_cfg)` reads the six arms
+  (`mpc_output_units`, `mpc_plant_gain_model` + `mpc_plant_leff_m`, `mpc_actuator_gain_ratio`, `mpc_ff_decomposition_actuator_consistent`,
+  `mpc_actuator_state_source`). CLI `python3 -m tools.lmpc_plant_gain <rec>…`. Consumers: lint `lmpc_command_interface`, analyze §3 `leff=` token +
+  §26 "LMPC plant gain" block, PhilViz issue `lmpc_model_gain_mismatch` / triage `lmpc_model_dc_gain_mismatch` / flag `lmpc_model_gain_mismatch`.
+  Tests `tests/test_lmpc_plant_gain.py`, `tests/test_philviz_lmpc_plant_gain_consumers.py`.
+- **Lane model — the reference lane as a Python object (2026-11-11, T-CAP-MULTILANE-HIGHWAY Phase 1–2):** `av_stack/lane_model.py::LaneModel`
+  (`lane_count`, `lane_width_m`, `ego_lane_index`, `target_lane_index`, `center_offset(i)` = (i − (N−1)/2)·w, `cross_track_to(i)` +right,
+  `from_vehicle_state(vsd)` — Phase 1 fields `groundTruthLaneCount` / `groundTruthLaneWidthM` or, on a pre-rebuild player, 2 lanes derived from the
+  two recorded centre offsets). `av_stack/track_geometry.py::lane_layout(track_cfg)` / `actor_lane_offset_m(actor, layout)` are the Python twin of
+  Unity's TrackLoader defaults (`lanes` 2, `lane_width_m` road_width/lanes, `ego_lane` right; actor `lane: i` replaces `lane_offset_m`). The orchestrator
+  helper `_lane_reference_cross_track(vsd)` feeds BOTH LMPC writers (`trajectory.lane_reference_source: lane_model | unity_selected`); recorded
+  `control/target_lane_index`, `control/lane_reference_source`, `control/lane_reference_cross_track_m`, `ground_truth/lane_count`,
+  `ground_truth/lane_width_m`, `vehicle/radar_fwd_target_lane_index`. **`tools/lane_model_replay.py [rec…]`** rebuilds the model from a recording's GT
+  fields and reports max |Δ| vs Unity's selected-lane cross-track (goldens: 0.000000 m); `tools/lane_compliance.py::lane_reference_identity(f)` is the
+  shared helper of lint `lane_reference_identity` (FAIL-class), analyze §29 "Lane reference" line, PhilViz issue `lane_reference_mismatch` / triage
+  `lane_reference_identity_broken` / flag `lane_reference_mismatch`. Tests `tests/test_lane_model.py`, `test_lane_model_replay.py`,
+  `test_lane_reference_hand_off.py`, `test_track_coverage.py::TestLaneLayout`.
+- **`tools/analyze/lane_change_scenario_gate.py <rec.h5> [--json] | --latest-per-scenario`** (T-NIGHTLY-LANE-CHANGE-SCENARIO, 2026-11-14): the nightly ACC
+  sweep's VERDICT for the lane-change scenarios L2 / L3 / L4 / L5 on highway_3lane (exit 0 PASS / 1 WARN / 2 FAIL / 3 not a lane-change scenario). One
+  expectation table per scenario (`EXPECTATIONS`, keyed by the recording's `recording_provenance.track_id` = the YAML stem) applied to facts read through
+  the SAME helpers the scorer and the lint use (`tools/lane_compliance`, `tools/lane_change_analysis`, `invariant_lint.lint_path`,
+  `drive_summary_core.analyze_recording_summary`): changes (direction / outcome / completion), the planner's recorded reasons, justified aborts
+  (`aborted_follower` with a negative margin — unpenalised), the abort's excursion over the WHOLE abort window (commit → the return path's end; bound
+  0.9 m = the body on the origin side of the divider), progress at the abort, the car's accel p95 vs the planner's a_rem, the GT lane table's follower gap
+  at each commit, collisions, TTC on ACC-active frames, lint FAIL / WARN, every layer ≥ 95 except Perception. FAIL = a universal safety gate or a header
+  expectation; WARN = a header number without a registry constant (peak path error 0.13, the 0.95 m/s² promotion bar) or a lint WARN. Prints a
+  `note:` line in the sweep's note-column shape and `VERDICT:`; `--latest-per-scenario` = one row per scenario on the newest ≥ 200-frame non-experiment
+  recording (the sweep's picker, restricted). `acc_pipeline_analysis` Card 1 / 2 bars are NOT gates on these scenarios (the lead is passed by design).
+  **L3b (2026-11-15):** `highway_3lane_l3b_late_follower_commit_past` — commit_past_not_abort, commit_past_was_unreachable (clearance − margin < 0),
+  first_change_succeeds, follower_gap_after_change (≥ 5 m, `vehicle/lane_traffic_follower_gap_m` in the PHYSICAL lane; lane count from `ground_truth/lane_count`,
+  the table is padded to 4 columns). `tools/nightly/report_render.py` row ids accept a `b` suffix (`L3b`).
+  **L3c (2026-11-16, T-TRAFFIC-REACTIVE-ACTORS):** `highway_3lane_l3c_reactive_aggressive_follower` — L3b's checks with the follower gap bar at 10 m plus
+  `follower_brakes_within_b` (the reactive follower's hardest `vehicle/traffic_actor_idm_accel_mps2` ≥ −3.0, `REACTIVE_DECEL_MAX_MPS2`); renderer ids accept `b`/`c`/`d`.
+  **L3d (2026-11-16, T-TRAFFIC-DENSE-FOLLOWERS):** `highway_3lane_l3d_two_reactive_followers` — L3c's table plus `chain_no_contact` (FAIL when two actors
+  come closer than `ACTOR_CONTACT_MIN_GAP_M` 2.0 = the IDM min gap, or no actor ever followed an actor; Unity raises no actor-to-actor contact event, so
+  `vehicle/traffic_actor_leader_gap_m` on `leader_kind == 1` frames is the evidence). **Attribution (both L3c and L3d):** `reactive_actor_facts` splits each
+  reactive actor's hardest IDM accel at the ego's first `commit` — `follower_brakes_within_b` reads the AFTER-commit value of every actor (the ego's doing),
+  `spawn_settled` (WARN) the BEFORE-commit value (an actor spawned under its IDM equilibrium is the scenario's placement). The un-windowed minimum the L3c
+  check read until then would have charged a second follower's spawn transient to the ego. The text report prints one line per reactive actor, a
+  `chain` line (deeper ÷ nearer follower, report-only) and commit-past decisions as `commit-past @ …` (they used to print as ABORT lines).
+  **C1 (2026-11-27, O2):** `i79_nb_km37_c1_pass_and_return` — pass and return on a real two-lane corridor. A scenario is a lane-change
+  scenario when it has a table in `EXPECTATIONS` (the `highway_3lane_l` prefix is no longer the test; a scenario file whose `# Verdict:` header
+  names this tool must have one — `TestTables`). C1 is L5's table in the corridor's lane indices (ego lane 1: pass 1 → 0, return 0 → 1); its
+  promotion bar is a WARN at car p95 > 0.968 × that change's own `a_rem` (`CORRIDOR_ACCEL_P95_WARN_FRACTION` = 0.95 / (0.10 g) — the 11-13 bar
+  as a fraction of the planner's a_rem, which moves with the budget and the change's duration; the L tables keep their 0.95 constant). The FAIL
+  (`car_within_budget`, a_rem + 0.05) is universal and unchanged. C2 / C3 are following scenarios: no table, exit 3.
+  **C4 (2026-11-29, O2):** `i79_nb_km37_c4_abort_accelerating_follower` — the abort of a pass on the corridor. L3's table in the corridor's
+  lane indices plus two checks L3's does not make: `aborted_change_is_the_pass` (the aborted commit's ends are 1 → 0 — each abort record now
+  carries `commit_from` / `commit_to`) and lane-end membership in `later_changes_legitimate` (every change is 1 → 0 or 0 → 1). No promotion
+  bar on the car's lateral accel, as on L3. `abort_records(events, …)` is the pure function behind `gather()`'s abort list (`TestAbortRecords`).
+  C5 (`i79_nb_km3_c5_brake_to_stop`) and C6 (`i79_nb_km37_c6_steady_follow_blocked`, 2026-11-30 — C1's lead with the passing lane occupied,
+  steady following across the km 37 descent, sag and climb) and C7 (`i79_nb_km53_c7_stop_go_free_lane`, 2026-12-02 — C2's stop-and-go lead with the
+  passing lane FREE, followed since the lead-aware in-time guard) are following scenarios: no table, exit 3. C6's twin is
+  `tests/acc_closedloop_harness.run_corridor_steady_follow_rolling(cadence=...)` (`TestCorridorSteadyFollowRolling`): `run_closedloop` takes
+  `grade_profile` (ego station → grade, read from the scenario file by `track_grade_profile`) so the controller's feed-forward and the plant see
+  the grade change sign under the car; it sized the scenario (a 10 m/s lead is not caught before the sag ends). Since 2026-12-01 `run_closedloop` also takes `free_flow_profile` / `planned_accel_profile`
+  (ego station → the planner's free-flow target / its v·dv/ds, mirroring `grade_profile`; a constant profile is the constant scalar bit for bit) and
+  `run_curve_cap_with_lead(cadence=..., lead_speed=12.0 | None)` drives a 12 m/s car behind a lead through a 6.86 m/s curve cap (`curve_cap_profile`,
+  s_loop's R40) — `tests/test_acc_closedloop.py::TestCurveCapWithLead`, whose strict xfail is T-ACC-CURVE-OWNER-WITH-LEAD-UNTESTED. Harness twins:
+  `tests/lane_change_harness.run_corridor_abort_accelerating_follower` (three passes — the follower's clock is read from a constant-follower
+  pass; 62 s holds the abort, the pass and the return; tests `tests/test_lane_change_behavior.py::TestCorridorAbortAcceleratingFollower`) and
+  `tests/acc_closedloop_harness.run_corridor_brake_to_stop(cadence="awake" | "asleep")` (tests
+  `tests/test_acc_closedloop.py::TestCorridorBrakeToStop`, both frame patterns; its fourth test was the strict-xfail reproducer of
+  T-ACC-STANDSTILL-GAP-CREEP until the launch admission of 2026-11-29) and `run_corridor_stop_then_go(cadence=..., grade_rad=...)` (the
+  lead stops, stands and leaves again; `TestStandstillLaunchAdmission` — the restart delay it reads is harness-only, no Unity scenario
+  does it). Arm key `acc.standstill_launch_mode` (`idm_admission` = a standing car launches only when IDM at
+  `acc.standstill_launch_speed_mps` is not braking, the DEFAULT since 2026-11-29; `legacy` = the dataclass default): kill-switch arms
+  `config/exp_ab_standstill_launch_legacy.yaml` and, for the ACC scenarios (a `--config` replaces the scenario's own overlay),
+  `config/exp_ab_standstill_launch_legacy_acc_{corridor,hill_highway,highway}.yaml`. **The lane-change harness builds the controller's speed limit from `safety.max_speed`,
+  as the orchestrator does** — it is the LMPC's hard `v ≤ v_max` row; until 2026-11-29 it read `control.longitudinal.max_speed`, equal on
+  the highway overlay and 2 m/s lower on the corridor's, where every solve above 12.0 m/s was infeasible and Pure Pursuit took over. The
+  trace column `lmpc_fallback` records the fallback per frame, and `regime` is the controller's own value again.
+  Tests `tests/test_lane_change_scenario_gate.py` (pure `evaluate()` on synthetic facts + the picker + one real recording when present). Found on its
+  first run: the L3 abort swung the car 1.03 m toward the aborted lane (T-LANE-CHANGE-ABORT-PATH-SIZING) and lint `lmpc_heading_source`'s slip rule was
+  stale under `course_yaw_lead`. Email renderer `tools/nightly/report_render.py` accepts `L\d` ids; playbooks `.claude/commands/acc-sweep.md`,
+  `tools/nightly/acc-sweep/PROMPT.md`, `.claude/commands/e2e.md` / `run.md` carry the contract and the l2–l5 aliases.
+  Since 2026-11-14 evening (T-LANE-CHANGE-ABORT-REACHABLE-SET): `body_in_origin_lane_after_abort` (FAIL, the scorer's abort crossings),
+  `abort_decision_reachable_set` (FAIL, the lint's reachable-set rules), `abort_excursion_design` (WARN 0.55 m), and the planned body clearance next to the
+  measured excursion. `tools/lane_change_analysis.py` §29 prints "ABORT … reachable set: body clearance …" / "COMMITTED PAST THE ABORT POINT …" per decision;
+  `decision_contract` judges an abort with clearance < 0 and a commit-past with clearance ≥ 0 inside the ceiling under `abort_decision: reachable_set`.
+  Since 2026-12-02 (T-LC-IN-TIME-BRAKING-LEAD) each commit line is followed by `in-time prediction … s (rule; bar …); replay … s` — the guard's recorded
+  prediction (`control/lane_change_in_lane_predicted_s`) and `replay_in_lane_prediction` from the recording's leader table through the planner's own
+  `predict_in_lane_time_s` (the snapshot's `acc` block rebuilds the IDM) — and `in_time_prediction_misses` prints `in-time prediction MISSED @ …` for a
+  failed change the guard had predicted to fit; the issue detector, triage `lane_change_prediction_bias` and the health flag read that one helper.
+- **`tools/lane_change_analysis.py <rec.h5>`** (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12): the behaviour layer's decisions (MOBIL terms at each
+  commit, aborts, the ACC owner through the manoeuvre), the decision contract (incentive / safety / permission / budget / regime) and the
+  reference-path replay (ref_ct ≡ rfo − offset; the recorded offset follows the minimum-jerk path in distance travelled rebuilt from the commit
+  frame). ONE helper for the scorer's lane-change substitution (`scored_at_car_series`, `LATERAL_ERROR_LANE_CHANGE_MODE`), lint
+  `lane_change_reference_replay` / `lane_change_decision_contract`, analyze §29 and the PhilViz consumers. **`tests/lane_change_harness.py`**:
+  the closed-loop lane-change harness (ACC point-mass plant + sign-contract lateral plant + production controllers + N scripted actors;
+  `run_l1_scripted` / `run_l2_pass_slow_lead` / `run_l3_abort` / `run_l4_stay_when_unsafe`, `score()` writes the trace as a recording and grades it
+  with the real LaneCompliance scorer); `python3 tests/lane_change_harness.py` prints the L2 summary. **2026-11-13:** `run_scenario(..., body_slip=True,
+  slip_scale=1.35)` adds Unity's measured steady sideslip (β = κ_car·(a − b·v²) × scale) to the body heading and forms the LMPC heading state with the
+  ORCHESTRATOR's `_lmpc_heading_error_rad` (unbound on a SimpleNamespace owner), so `mpc_heading_slip_curvature_source` is exercised as in the stack —
+  the reproducer of the 11-12 gate (0.33 m under `road_gt`, 0.15–0.20 under `reference`); `body_slip=False` is the 11-12 harness bit-for-bit.
+  `curvature_bias(f)` (per manoeuvre: e/κ slope, corr, lag, body slip vs β_ss(κ_path, v), what the slip model subtracted) is the analyze §29 "tracking vs path"
+  line, the PhilViz issue `lane_change_offset_tracks_curvature` / triage `lmpc_slip_unsubtracted_on_planner_path` / flag `lane_change_curvature_bias` and the
+  lint `lmpc_heading_source` path-arc clause — an error ∝ κ with no lag is a heading-state bias, not a lag.
+- **Course vs body heading per arc (2026-11-10 evening, T-GT-HEADING-IS-BODY-NOT-COURSE):** the same helper's stretches carry
+  `travel_minus_road_deg` (the travel direction from `vehicle/position`'s ±4-frame central difference minus Unity's road tangent — on a steady
+  arc the travel direction IS the course and the kinematic heading error is 0, so this reads the GT tangent's own bias: −0.002° after the
+  centred tangent), `body_slip_deg` (body − travel: the WheelCollider car's steady sideslip, mixed R200 +0.39°, sweeping R300 −0.27°, hill
+  R100 +0.06°, sign of the turn), `course_delta_recorded_deg` (Unity's `vehicle/course_delta_deg`, 2026-11-10 evening player) and
+  `qp_heading_minus_course_deg` (`control/mpc_e_heading` − course: what the QP was driven on beyond the course). Report keys `heading_verdict`
+  (`qp_heading_is_course` / `qp_heading_carries_body_slip`), `heading_source` (`mpc_heading_error_source` arm: `body_minus_slow_slip` production —
+  body − LP(β, `mpc_heading_slip_filter_tau_s` 3 s) in the orchestrator helper `_lmpc_heading_error_rad`; `course` = the UNSTABLE negative result,
+  journal #74; `body` = legacy), `body_slip_deg`; band
+  `HEADING_SLIP_BAND_DEG` 0.1°; `stretch_slip_label()` → analyze §3 `slip=+0.39°`. `heading_vs_course(f, n)` is the per-frame pair. Consumers:
+  lint `lmpc_heading_source` (WARN names the slip and the source — fix the SOURCE, never q_heading), analyze §26 "LMPC heading state" line + per-arc
+  `ψ_qp / course−road / slip` columns, PhilViz issue `lmpc_heading_body_slip` / triage `lmpc_heading_source_body` / flag `lmpc_heading_body_slip`.
+  Tests `tests/test_lmpc_plant_gain.py::TestHeadingIsBodyNotCourse`, `tests/test_lmpc_heading_source.py`.
+- **LMPC gain-hold derivation (2026-11-10, item 2):** `tools/lmpc_gain_hold.py` — drives the production `MPCController` offline at five (κ, v)
+  points and measures the QP's steady DC gains K_e (Unity-norm per m of at-car error) and K_ψ (per rad) for the legacy chain (×0.7 interface, L 2.5,
+  g 0.78, double-counted actuator-row FF) and the fixed set, then scans one state-weight scale w (q_lat, q_heading, κ-gain) for a hold of today's
+  Unity-domain gains. RESULT 2026-11-10: today K_e −0.29 / −0.22 per m (8.8 / 12 m/s), K_ψ −2.0 per rad; no single w holds both within 10 %
+  (w 0.20: K_e matches, K_ψ +33 %) → production runs the corrected model at its DESIGN gain; `config/exp_ab_lmpc_gain_hold_w05.yaml` is the
+  lower-gain informational arm. Run: `python3 tools/lmpc_gain_hold.py` (exit 2 = STOP). Test `tests/test_lmpc_gain_hold.py` pins the result.
+  **2026-11-13:** `python3 tools/lmpc_gain_hold.py gains [--kappa 0.0048] [--speeds 9.9,12,14.5]` prints the production loop vs SPEED: the QP's
+  zero-error command against the path's feedforward need (ratio 1.000 = the steady command is the model's inverse — no FF under-delivery), K_e, K_ψ,
+  K_ψ/K_e and the effective r_steer_rate / q_lat the schedules produce (T-LMPC-LOOP-GAIN-VS-SPEED Phase 0: K_e 0.453 → 0.284/m from 9.9 → 14.5 m/s
+  is the κv² fade + the saturating steer map, by design; no schedule arm moves the lane-change error). Read it before attributing a κ-proportional
+  offset to a weight or a feedforward.
+  Arm overlays: `config/exp_ab_lmpc_legacy_interface.yaml` (the 2026-11-10-morning LMPC on the one-reference base).
+- **ACC jerk gate label (2026-11-04):** section 22 prints the gate from `scoring_registry.ACC_JERK_P95_GATE_MPS3` (it had carried the literal "≤ 4.0" through two gate changes; the PASS/FAIL flag was always the scorer's). Registry constants are imported, never retyped.
+- **SpeedCompliance layer (2026-10-11, T-SCORE-SPEED-COMPLIANCE):** `drive_summary_core.analyze_recording_summary` adds a seventh layer from `tools/speed_utilization.compute_speed_utilization(path)` + `score_speed_compliance()` (weight `scoring_registry.SPEED_COMPLIANCE_WEIGHT` 0.08, others × 0.92; absent with six-layer weights when < 30 eligible frames; kill-switch `SPEED_COMPLIANCE_LAYER_ENABLED`); summary carries `speed_utilisation` beside `cap_reason`; `analyze_drive_overall.py` prints the layer in the score breakdown. `speed_utilization.py` now takes its time base from `vehicle/unity_time` when present. Goldens re-based (s_loop 89.0, hill_highway 94.8, mixed_radius 98.3, sweeping_highway 98.5).
+- **Scorer work-package step 1 (2026-10-10, T-METRIC-ACC-COMPOSITE-2026-10 / T-METRIC-UNCAP / T-METRIC-DEADBAND):** `drive_summary_core.critical_layer_cap()` replaces the overall 79/59 step cap with a continuous one (`scoring_registry.OVERALL_CRITICAL_CAP_MODE`, `"step"` restores; summary carries `cap_mode`); goldens re-based s_loop 94.0 / hairpin_15 50.2. `acc_pipeline_analysis._compute_acc_score` Tracking is post-convergence vs the IDM equilibrium + convergence time (`ACC_SCORE_TRACKING_WINDOW`, `"full_run"` restores), `_sign_flips_per_min(deadband=)` with `ACC_SCORE_OSC_DEADBAND_MPS2` 0.315 / `ACC_SCORE_HUNTING_DEADBAND_M` 2.0, soft-knee caps via `_soft_cap` (`ACC_SCORE_SOFT_CAPS`), a whole-run engage/disengage edge term in Behavior (`ACC_SCORE_ENGAGE_EDGES_*`), and `_post_convergence_mask(..., target_gap)` ignores frames whose EQ exceeds `ACC_POST_CONV_EQ_MAX_OVER_TARGET` × target (IDM EQ diverges near free-flow). Card 5 output adds `tracking_window`, `conv_time_s`, `engage_edges`. Composites and the two capped goldens are not comparable across this date.
+- **ACC jerk gate re-based (2026-10-07, provisional):** `scoring_registry.ACC_JERK_P95_GATE_MPS3` 4.0 → 15.0 and the emergency gate 10 → 37.5 because measured jerk scales with 1/dt² and the old values were calibrated on the synthetic clock (real-clock readings: H2 7.8, H8 8.4, H4 2.9 m/s³). Re-derive after a week of real-clock nights; longer term replace the frame-rate-dependent measured-jerk gate with a fixed-cutoff or commanded-jerk metric (T-METRIC-JERK-CADENCE). Pre-10-05 recordings re-scored on `unity_time` read 14–20 m/s³ but carry 20 Hz-stamp jitter — do not calibrate from them.
+- **Time base (2026-10-05):** `drive_summary_core.select_time_base()` swaps `data['timestamps']` for `vehicle/unity_time` (fallback `vehicle/stream_front_last_realtime_s`, then the recorded array) when present, same length, strictly increasing and > 1 s; A recorded clock whose span agrees with `vehicle/unity_time` within 5 % is kept as `recorded_verified` (post-10-05 files — the loop's own cadence; differentiating against the 20 Hz vehicle-state stamp manufactures false steering-jerk spikes); only a synthetic clock is replaced. `TIME_BASE_SCORING="recorded"` restores the old behaviour. Summary carries `time_base`, `time_base_field`, `recorded_over_base_ratio`; section 2 prints them. Baselines re-frozen 2026-10-05. The Unity side (`CameraCapture.cs`) sends real time from the same day, so new recordings have ratio ≈ 1.0.
+- **Clock audit (2026-09-29, T-CLOCK-SYNTHETIC-CAPTURE-TIMESTAMP, report-only):** `drive_summary_core.compute_clock_audit(f)` puts `clock_audit` in the summary and section 2 prints two `CLOCK AUDIT` lines. `vehicle/timestamps` (= camera/control timestamps) is Unity CameraCapture's synthetic `captureClock` (advances 1/targetFPS = 1/13 s per capture) and runs ~1.7–2.0× faster than `vehicle/unity_time`; every dt-derived metric on the recorded clock (accel, jerk, steering rate, cadence, the "13 FPS") is under-reported by that ratio (jerk by ratio²). The audit shows recorded-vs-Unity spans, the ratio, the real frame rate (~21.6 Hz) and raw accel/jerk P95 on both clocks. Scoring is unchanged until the time base is switched (user decision — see tasks.md).
+- **Lateral-error frame (2026-09-28, T-METRIC-LATERAL-ERROR-FRAME):** section 2 now prints `Lateral Error [at_car frame]` plus the lookahead-frame ref_x RMSE in brackets. Both this tool's own loader and `tools/drive_summary_core.py` call `select_lateral_error_frame()` (in the core) which swaps `control/lateral_error` (ref_x: the reference point's offset 3.7–7.2 m ahead, `= d + Ld·sin ψ + ½Ld²κ`) for Unity's at-car road-frame cross-track `ground_truth/selected_lane_cross_track_road_frame_at_car` (fallback `control/mpc_gt_cross_track_road_frame_at_car_m`; zero-majority treated as missing), negated into ref_x sign so every downstream metric — RMSE/P95, out-of-lane, centered %, apex/late-turn-in classification, the 0.40 m comfort gate — moves together. Kill-switch: `scoring_registry.LATERAL_ERROR_SCORING_FRAME = "lookahead"`. Summary carries `lateral_error_frame`, `lateral_error_at_car_field`, `lateral_error_lookahead_rmse/p95`, `lateral_error_at_car_rmse/p95`; the arc-chord `CURVATURE_FLOOR_COEFF` floor applies to the lookahead frame only. Baselines (`tests/fixtures/scoring_baselines.json`, `tests/conftest.py`) were re-frozen on the same goldens; s_loop/hairpin_15 breach the drift floors for real (0.35 / 0.60 m RMS at the car) and are strict xfails via `GOLDEN_BELOW_FLOOR`.
+
+### `tools/tracks/osm_corridor_to_track.py`
+
+- **Purpose:** a real road section as a track YAML (T-CAP-REAL-CORRIDOR-I79): an OpenStreetMap carriageway (Overpass JSON, `out geom tags;`) plus USGS
+  3DEP elevation (NED 10 m via OpenTopoData, cached next to the OSM file) → `tracks/corridors/<name>.yml` in the existing vocabulary (straight / arc /
+  grade / speed_limit_mph, track-wide lanes). Curvatures and piece boundaries are a least-squares fit to the source positions, refined greedily (best split
+  per step, to 1.5 m or no 5 cm gain; only arcs gentler than 20 km are written straight); the header reports the
+  fit (start-aligned and shape error), the OSM ways and the ODbL attribution. Generated files are never hand-edited — regenerate.
+- **Unity launch behavior:** None (offline; network for the elevation API on first use of a section).
+- **Use when:** ranking a corridor for sections (`rank`), or writing one (`build --start-km … --length-km …`). Raw downloads live in the gitignored
+  `data/osm_cache/`.
+- **Example:** `python3 tools/tracks/osm_corridor_to_track.py rank --osm data/osm_cache/i79_pa_motorway.json --window-km 6 --step-km 3`;
+  `python3 tools/tracks/osm_corridor_to_track.py build --osm data/osm_cache/i79_pa_motorway.json --start-km 53.2 --length-km 4.5 --name i79_nb_km53_climb --out tracks/corridors/i79_nb_km53_climb.yml`.
+- **Test:** `tests/test_osm_corridor_to_track.py` (synthetic road recovery, grade / bridge / overpass profile, chaining, every committed corridor file).
+
+### `tools/ci/check_config_regression.py`
+- **Purpose:** diff `config/av_stack_config.yaml` (and the `mpc_*.yaml` overlays) against a base commit and flag keys in `SCORING_CRITICAL_PARAMS` — the informational CI check named in CLAUDE.md "Config change detector".
+- **Usage:** `python3 tools/ci/check_config_regression.py --base HEAD~1 [--critical-only]`.
+- **Maintenance rule (2026-11-08):** every behaviour arm or kill-switch that goes into the recording snapshot (`invariant_lint.ARM_KEYS`) goes into `SCORING_CRITICAL_PARAMS` in the same commit — the report on d1f5567 (outer speed loop, five new keys) read "0 scoring-critical" because the list stopped at the speed governor. Now carries `speed_loop_*`, `accel_tracking_measured_accel_source`, `measured_jerk_cap_enabled` under `longitudinal_control`. Since 2026-11-24 the key also carries the instant its switch came to exist (`ARM_KEY_SINCE_UTC`; the lint's entry below says how).
+
+## Debug Visualizer (PhilViz)
+
+The `tools/debug_visualizer/` tree powers the in-browser playback + diagnostics dashboard. Backend modules expose health and triage data to the visualizer; the server is the entry point.
+
+### `tools/analyze/lint_recording_invariants.py`
+
+- **Purpose:** CLI twin of `tools/debug_visualizer/backend/invariant_lint.py` — prints the recording's contract findings (FAIL first, with the improvement-log precedent) or `--json`. Runs the scorer for the layer-arithmetic check unless `--no-score`. Exit 2 = any FAIL, 1 = any WARN, 0 = clean, so wrappers can gate on it.
+- **Use when:** Step 0 of `/diagnose` (`.claude/commands/diagnose.md`), before `analyze_drive_overall.py`; on any recording whose lateral/jerk/sign numbers look wrong; on the first recording of an A/B (the `snapshot_arm_keys` finding says whether the arm can be asserted).
+- **Checks (2026-11-07):** `speed_hold_authority` added — WARN when planner-owned steady frames sit off `target_speed_final` with the command inside the deadband (T-LONG-ARC-SPEED-SHORTFALL); arm key `control.longitudinal.speed_loop_mode` added to `ARM_KEYS` (recordings before 2026-11-07 evening WARN `snapshot_arm_keys` on it, as the 11-04 keys did).
+- **Experiment recordings (2026-11-09, T-LINT-INJECTION-ARM):** `invariant_lint.experiment_arm(f_or_snapshot)` names the experiment a recording was made under — `steering_injection` from the snapshot key `experiment.steering_injection.enabled` (recorded since 2026-11-09, in `ARM_KEYS`; older recordings WARN `snapshot_arm_keys` on it) or `overlay:<exp_*.yaml>` from `config_overlay_path` for the 2026-10-11 / 11-08 injection files — else None. On one, `steer_gain_by_speed` SKIPs (the excitation is added after the recorded command, so the actual/commanded ratio is diluted by construction; the 2026-11-09 test-nightly REAL_BREAK on recording_20261108_234030 read −0.48 at 8–10 m/s), the report carries `experiment_arm` and the text header prints `EXPERIMENT=… (not a track sample)`. Every freshest-per-track picker rejects it: the sweep's `latest_per_track()` (memory `reference_hdf5_track_id`, inline check, twin in `brake_actuator_map.py`), `suite_history.latest_per_track()` and the lint test's `_fresh_per_track()`. Two launch-intent tags joined it on 2026-11-25: `start_override:ego_initial_speed` (snapshot `track.ego_initial_speed_source: launch_option`) and `start_override:start_position` (snapshot `track.start_position_source: launch_option` — `--start-distance` / `--start-t` / `--start-random` moved the start); neither adds steering excitation, so `steer_gain_by_speed` is judged on them.
+- **LMPC solver speed gate (2026-11-09, T-LMPC-ARC-OSCILLATION-GROWTH-R100):** `invariant_lint.check_lmpc_solver_dispatch` WARNs when LMPC frames
+  dwell inside the two-solver gate's hysteresis band (> 20 %) or the QP structure switches on an arc (|κ_map| ≥ 0.003) — the operating point sits ON
+  the gate and the entry transient picks the solver (hill 164254: 62 % in 8.5–9.5 m/s, switches on arcs at frames 428 / 901); SKIP with one solver
+  (gate 0, the production value since 2026-11-09, or actuator off). `trajectory.mpc.mpc_actuator_speed_gate_mps` joined `ARM_KEYS`. Reads
+  `tools/lmpc_dispatch.py`.
+- **LMPC writer references (2026-11-10, T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3):** `invariant_lint.check_lmpc_writer_references` WARNs when the
+  camera-frame and inter-frame LMPC writers steer to different references — mean |`control/mpc_e_lat` − `control/interframe_last_e_lat`| on LMPC arc
+  frames with an inter-frame send > 0.03 m — naming both sources, the worst stretch's at-car offset and the camera hold fraction it implies (hill
+  11-09: gap +0.145, −0.09 m, hold 0.61); SKIP without LMPC frames, inter-frame sends or arc frames; PASS = one reference. Four keys joined `ARM_KEYS`:
+  `trajectory.mpc.mpc_e_lat_reference_mode`, `mpc_lookahead_cost_enabled`, `mpc_lookahead_cost_distance_source`, `control.interframe_extrapolation.enabled`.
+  Reads `tools/lmpc_writers.py`.
+- **LMPC command interface + plant gain (2026-11-10, T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1–2):** `invariant_lint.check_lmpc_command_interface`
+  WARNs on LMPC arc frames when the sent command is not the QP output (interface 0.70 = `control.lateral.max_steering` applied to the LMPC), the
+  plant's tan(wheel)/κ is not the model's DC wheelbase within 10 % (3.54–3.67 vs 3.21 legacy), or the inter-frame writer commands differently from
+  the camera writer at the same state (0.77 legacy) — each named; SKIP without LMPC arc frames. Five keys joined `ARM_KEYS`: `mpc_output_units`,
+  `mpc_plant_leff_m`, `mpc_actuator_gain_ratio`, `mpc_ff_decomposition_actuator_consistent`, `mpc_actuator_state_source`. Reads
+  `tools/lmpc_plant_gain.py`.
+- **Scenario overlay (2026-11-15, T-ACC-SCENARIO-OVERLAY-DROP):** `invariant_lint.check_scenario_config_overlay` — on a `tracks/scenarios/<track_id>.yml`
+  recording, every key of the overlay its `# config:` header names must hold its value in the merged snapshot (CONTENT, not file name: H9's
+  `lane_model_acc_highway.yaml` carries the same block and PASSes). FAIL = launched without it or on an overlay that changes a scenario key (the run is
+  not a sample of the scenario — the ACC sweep re-seeds it); WARN = an `exp_*` arm that changes one; PASS on non-scenario tracks.
+- **Reference velocity vs target (2026-11-15, T-LONG-REFERENCE-VELOCITY-CONFIDENCE-DERATE):** `invariant_lint.check_reference_velocity_vs_target` WARNs when
+  `trajectory/reference_point_velocity` (the speed loop's reference) sits > 0.3 m/s under `control/target_speed_final` on > 5 % of planner-owned frames
+  (t > 10 s, ACC inactive), naming the share the perception-confidence derate (confidence < 0.4 → × 0.5…1.0) explains — an owner outside the chain
+  (`speed_owner_binding` cannot see it). Read it before `speed_hold_authority`: a shortfall there may be the reference's, not the loop's. Arm key
+  `trajectory.perception_confidence_speed_scaling` joined `ARM_KEYS`.
+- **Traffic actor reaction (2026-11-16, T-TRAFFIC-REACTIVE-ACTORS):** `invariant_lint.check_traffic_actor_reaction` — on `vehicle/traffic_actor_*` (per actor,
+  padded to 4): FAIL when a scripted actor's speed leaves its profile (|v − v0| > 0.001) or a reactive (IDM) actor runs > 0.1 m/s above its desired speed on
+  free road / outside the IDM clamp; WARN when a reactive actor braked harder than b (3.0) — attributed by `leader_kind` since L3d (2026-11-16): behind the EGO = the ego forced a hard
+  brake on a road user, behind another ACTOR = a spawn below equilibrium or a chain reaction (the gate's before/after-commit split says which), no leader =
+  its desired speed dropped under it; WARN when an actor-behind-actor bumper gap reaches 0 (two actors touched); values `idm_min_accel_{ego,actor}_led_mps2`,
+  `idm_actor_led_frames`, `idm_min_actor_led_gap_m`; SKIP before the
+  2026-11-16 player. The recording carries no per-actor `a` or actor-leader speed, so the IDM is not replayed exactly — `tests/test_traffic_reactive_actors.py`
+  pins the C# formula and parameters to `idm_acceleration` and the base acc block instead.
+- **Run:** `python3 tools/analyze/lint_recording_invariants.py --latest` · `python3 tools/analyze/lint_recording_invariants.py <rec> --json`
+
+### `tools/analyze/brake_actuator_map.py`
+
+- **Purpose:** Identify the PLANT's brake response from a recording — delivered deceleration p25/p50/p75 per brake-input bin × speed bin, coast decel, the response 0–5 frames after a brake onset, and applied-vs-measured when the player records `vehicle/brake_accel_applied_mps2`. Thin CLI over `tools/actuator_map.py` (pure numpy; shared by `invariant_lint.check_brake_gain_by_speed`, the `plant_actuator_nonlinearity` hotspot attribution / issue type, the `brake_actuator_saturation` triage pattern, the `brake_step_response` layer-health flag and `acc_pipeline_analysis.py` card 6). Brake INPUT is `vehicle/brake_torque / 5000` (what Unity received), `control/brake` as fallback.
+- **Why it exists (2026-11-04, T-ACC-BRAKE-ACTUATOR-SATURATION):** Unity's WheelCollider brake locked the wheels at ANY input below ~9 m/s (brake 0.005 → −3.8 m/s² one frame later, same as brake 1.0) while the controller and the harness assumed a proportional actuator; the h6 close-gap limit cycle (jerk 7.2 m/s³) hid behind that for 25 days because every detector read the command. The contract since the deceleration-request brake is decel = 5·brake; this tool checks it in one command before and after any Unity or controller change.
+- **Use when:** `/diagnose` on any slow-following comfort number; the first recording after a Unity player rebuild (arm check: `[deceleration-request arm]` vs `[ALL ZERO — legacy wheel-torque arm]`); re-identifying `tests/acc_closedloop_harness.py` plant constants (`--all-tracks` gives one verdict per track).
+- **Tyre table (2026-11-08):** the single-recording output ends with `wheel_slip_by_speed` — |forward slip| median and sign-flip fraction per speed bin and the `tyre_substeps` arm (T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS); the tool is the plant map for brake AND tyre.
+- **Run:** `python3 tools/analyze/brake_actuator_map.py --latest` · `python3 tools/analyze/brake_actuator_map.py <rec> --json` · `python3 tools/analyze/brake_actuator_map.py --all-tracks`. Exit 1 = step response found. `--all-tracks` uses the verbatim `latest_per_track()` from memory `reference_hdf5_track_id`, which since 2026-11-09 skips experiment recordings (steer-injection arm / `exp_*` overlay — T-LINT-INJECTION-ARM); keep the two copies identical.
+- **Throttle side (2026-11-08, T-UNITY-SPEED-PREVENTION-BAND):** `tools/actuator_map.throttle_band_response(speed, speed_limit, throttle, throttle_effective)` — above 0.90 of the posted limit, median `vehicle/throttle_effective / control/throttle` (legacy band ≈ 0.15 / 0 above 0.98; clamp-only player ≈ 1.0), v/limit median, cut fraction; `clamp_events(speed_clamp_active, time, speed=, clamp_cut=)` — hard-clamp frames / runs / max cut. Consumers: lint `throttle_band`, analyze §28b "Plant near limit", issue `throttle_attenuated_near_limit`, triage `unity_speed_prevention_band`, layer flags `throttle_attenuated_near_limit` / `speed_clamp_active`, `longitudinal_delivery.speed_hold_authority(throttle=, throttle_effective=)`. `vehicle/throttle_effective` absent = player before the 2026-11-08 rebuild.
+- **Harness plant constants (2026-11-08, T-HARNESS-PLANT-REFIT-POST-TYRE):** `tests/acc_closedloop_harness.py` — `PointMassPlant(k_throttle 10.1, k_brake 5.0, actuator_lag_s 0.09)`, `FRAME_DT_MEASURED_S 0.035`, `FRAME_DT_PATTERN_ASLEEP (0.034, 0.070)`, `FRAME_DT_AWAKE_S 0.050`, `UNITY_BRAKE_MAP_2026_11_08_DECEL` (linear −5.23·b). How to re-identify after a player change: throttle gain = slope of (unity_time-derived accel + g·sin(grade)) vs `vehicle/throttle_effective` on steady flat frames with a 1-frame lag, pooled over ≥ 5 tracks (3–14 m/s); brake = this tool's per-bin p50 vs input (linear fit); lag = cross-correlation peak of `longitudinal_accel_cmd_raw` → measured accel in frames × median dt; dt = median and the two modes of `vehicle/unity_time` diffs. Then re-pin `TestHarnessCalibration` / `TestRealFramePeriod` from FRESH production recordings (H5 / G2 / H6), keep the old plant under a named constructor for the reproducers anchored to it, and classify every test that moves.
+- **Tyre (2026-11-08, T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS):** `wheel_slip_by_speed(speed, forward_slip, throttle=, brake=)` — median |forward slip| (4-wheel mean) per 1 m/s bin from 3 to 16 m/s on steady pedals (throttle < 0.15, brake < 0.1), per-frame sign-flip fraction, `limit_cycle` when any bin with ≥ 60 frames exceeds `SLIP_LIMIT_CYCLE_MEDIAN` 0.10 (legacy single-step player 0.18–0.24 of the 4-wheel mean, 0.41–0.49 per wheel; clean ≤ 0.01). Consumers: lint `wheel_slip_band`, `speed_hold_authority`'s tyre note, analyze §28b "Tyre", `brake_actuator_map.py` slip table, issue `tyre_limit_cycle`, triage `wheelcollider_substep_instability`, layer flag `tyre_limit_cycle`. `vehicle/tyre_substeps` 0 / absent = legacy tyre.
+- **Tests:** `tests/test_actuator_map.py` (10), lint tests in `tests/test_philviz_invariant_lint.py` (step WARN / proportional PASS / not-exercised SKIP / real h6 recordings).
+
+### `trajectory/velocity_profiler.py` (module, not a script)
+- **Purpose:** the ONE curve-speed owner since 2026-10-18 — 3-pass v(s) over the track geometry (curvature-limited at `trajectory.lateral_accel_budget_g`, backward braking pass, forward acceleration pass), indexed by odometer each frame.
+- **Posted limit (2026-11-08, T-LONG-POSTED-LIMIT-NOT-IN-TARGET):** `posted_limits_from_track_config(cfg)` parses `segments[*].speed_limit_mph` (top-level default) into `[{start_m, end_m, v_limit_mps}]` with the same segment walk as the orchestrator's curves loader; `build_profile(..., limits=)` applies v_lim(s) as a Pass 1 ceiling when `VelocityProfilerConfig.posted_limit_ceiling` is True (passes 2–3 then shape the approach to a lower posted segment); `lookup_limit(profile, odometer)` is a step function; `VelocityProfile.v_limit` is the diag array. `tools/analyze/analyze_regime_boundaries.py` carries an older private copy of the same mph parse.
+- **Tests:** `tests/test_velocity_profiler.py` (`TestPostedLimitCeiling`: parser walk, hairpin straights 6.706 / arcs untouched, kill-switch bit-identical, brake-limited approach, loop/step lookup, four real tracks unchanged).
+
+### `tools/lane_compliance.py`
+- **Purpose:** the LaneCompliance layer (T-CAP-MULTILANE-HIGHWAY Phase 0, 2026-11-08) — `compute_lane_compliance(path)` (GT lane index / centre-offset fields at the car; target = `control/target_lane_index` when present, else the ego lane), `score_lane_compliance(summary)` (None unless the target field exists — the layer is then absent from the score), `format_summary` (analyze §29), `lane_width_from_lines`, `lane_center_offset`, `lateral_rates` (10 Hz grid, 0.5 s smoothing; accel scored, jerk report-only).
+- **Run:** `python3 tools/lane_compliance.py <recording.h5>` — one line. Consumers: `drive_summary_core` (layer + `summary["lane_compliance"]`), analyze §29, lint `lane_index_contract`, issues `unintended_lane_crossing` / `lane_change_failed`, triage `lane_compliance_breach`, layer flag `outside_target_lane`.
+- **Tests:** `tests/test_lane_compliance.py` (14: synthetic clean / slow / aborted change, crossing, start-up, radar gap, geometry helpers, golden identity + honest report), registry guards, lint / detector / triage tests in their files.
+
+### `tools/longitudinal_delivery.py`
+
+- **Purpose:** Library (no CLI) for the two longitudinal-controller contracts that hid T-ACC-G2-APPROACH-AUTHORITY-UNMASKED for nine months: `idm_delivery()` — while ACC is active and IDM asks ≤ −1.0 m/s², the fraction of the demand the stack delivered (p50), how often it throttled instead, how often `accel_cmd_raw` sat at the overspeed floor (−0.432); `measurement_ratio()` / `mismatch_runs()` — `control/longitudinal_accel_tracking_measured_mps2` (what the accel-tracking PID compared against, recorded since 2026-11-04) vs the unity_time-derived acceleration (the 2026-02-10 cross-filter formula reads ≈ 4.6×); `throttle_into_lead_onsets()`. Threshold −1.0 calibrated on the 2026-11-04 G2 recordings: legacy 0.51 / inner-loop fix 0.56 / both fixes 0.85–0.89 (at −0.5 the uphill speed-hold frames dominate and every arm reads ≈ 0.1).
+- **Consumers:** `invariant_lint.check_accel_tracking_measurement` (WARN), `acc_pipeline_analysis.py` card 7, issue types `inner_loop_measurement_mismatch` / `throttle_into_decelerating_lead`, triage pattern `accel_tracking_measurement_mismatch` (severity `measurement`), layer-health flag `throttle_into_lead`.
+- **Speed-hold contract (2026-11-07, T-LONG-ARC-SPEED-SHORTFALL):** `speed_hold_authority(speed, target_final, owner, accel_cmd_raw, curvature=, reference_accel=, acc_active=)` — on planner-owned STEADY frames (`speed_owner_binding` in profile / planner / target_limit, not ACC-active, target and κ steady, planner accel ≈ 0) the median `v − target_speed_final` and the dead-zone fraction (frames > 0.1 m/s off target whose `longitudinal_accel_cmd_raw` sits inside the 0.05 m/s² deadband: the outer loop has no authority). Verdicts `ok` / `shortfall` / `not_exercised` / `absent`. Legacy stack 11-07: s_loop −0.08 m/s (40 % dead), hairpin −0.15 (71 %), hill +0.18 (87 %), highway −0.25. Consumers: `invariant_lint.check_speed_hold_authority` (WARN), `analyze_drive_overall.py` §28b "Speed hold" line, issue type `speed_hold_shortfall`, triage pattern `outer_speed_loop_inactive` (severity `control`), layer-health flag `speed_hold_dead_zone`. Harness side: `tests/acc_closedloop_harness.py::run_profile_hold` (constant-drag point mass, no lead) and `tests/test_longitudinal_speed_loop.py`.
+- **Posted limit (2026-11-08, T-LONG-POSTED-LIMIT-NOT-IN-TARGET):** `speed_hold_authority(..., speed_limit=vehicle/speed_limit)` measures the hold against min(target_final, posted limit) — the SpeedCompliance scorer's quantity (`limit_bound_frac` in the result; a legacy hairpin file reads p10 −5.37 without the min, −0.17 with it). `posted_limit_unbound(speed, target_final, speed_limit, acc_active=)` — fraction of moving planner frames whose `target_speed_final` exceeds the posted limit by > 0.10 m/s (`POSTED_LIMIT_UNBOUND_TOL_MPS`); verdict `unbound` above 2 % (`POSTED_LIMIT_UNBOUND_WARN_FRAC`; legacy chain 0.39 on hairpin_15, 0.00 elsewhere). `PLANNER_OWNERS` += `posted_limit`. Consumers: lint `posted_limit_in_target`, analyze §28b "Posted limit" line, issue `posted_limit_unbound`, triage `posted_limit_not_in_owner_chain`, layer flag `posted_limit_unbound`.
+- **Plant near the limit (2026-11-08, T-UNITY-SPEED-PREVENTION-BAND):** `speed_hold_authority(..., throttle=, throttle_effective=)` JUDGES posted-limit-owned frames when the plant delivers the commanded throttle (`throttle_band_response` not legacy) and reports them as v/limit otherwise (legacy player: Unity's band held 0.975).
+- **Tests:** `tests/test_longitudinal_delivery.py` (17), lint / issue-detector / layer-health / triage tests in their files, `tests/test_longitudinal_accel_tracking.py` + `tests/test_longitudinal_speed_loop.py` (controller side), `tests/test_acc_closedloop.py::TestAccelTrackingMeasurement` + `::TestMeasuredJerkCap` + `::TestOuterSpeedLoop` (harness, Unity-like noise, real frame period).
+
+### `tools/analyze/suite_history.py`
+
+- **Purpose:** The suite-level score history. `record` scores a recording (same scorer as `analyze_drive_overall.py`, plus the invariant lint) and appends one row to `data/reports/suite_history.jsonl` — track, family, recorded_at, scorer hash, stack commit, config fingerprint, every layer, comfort metrics in the scorer's frames, experiment arms from the snapshot, contract verdict. `report` compares each track's latest row with the median of its previous 5 rows **on the same scorer hash** (never across a scoring boundary) and flags REGRESSION / LAYER_DROP / IMPROVEMENT / CONTRACT_FAIL / STALE / NO_HISTORY, plus a suite-by-day roll-up (tracks, all-layers-≥ 95 passes, mean, worst layer, e-stops). Writes `data/reports/suite_history_report.json` (PhilViz `/api/dashboards/suite-history`). Exit 2 on any regression-class flag.
+- **Why it exists (2026-11-03):** no score history survived before it — `sweep_report.txt` / `acc_sweep_report.txt` are overwritten nightly, the heartbeat files hold one night, the 173 sweep logs carry no score lines, and recordings are pruned after 14 days. The ledger starts with a backfill of the 115 recordings on disk.
+- **Use when:** `/sweep`, `/acc-sweep` and `/e2e` call `record` after scoring and `report` before their verdict (so does the nightly PROMPT); after any scorer change run `record --all --rescore` so the history re-bases on the new scorer; `report --family acc` once the scenario suite is too large to read run by run.
+- **Run:** `python3 tools/analyze/suite_history.py record --latest-per-track` · `python3 tools/analyze/suite_history.py report --family lateral` · `python3 tools/analyze/suite_history.py epochs`
+- **Picker (2026-11-09, T-LINT-INJECTION-ARM):** `--latest-per-track` skips experiment recordings (`invariant_lint.experiment_arm`: steer-injection arm in the snapshot or an `exp_*` overlay) — the 11-08 injection run would otherwise have been highway_65's ledger row; rows carry `arms.steering_injection`. `record <path>` on an explicit experiment file still works and tags the arm.
+- **Test:** `pytest tests/test_suite_history.py`
+
+### `tools/analyze/export_mcap.py`
+
+- **Purpose:** Export a recording to MCAP for Foxglove / Rerun (T-PHILVIZ-MCAP-EXPORT — buy the viewer, build the judgment). JSON-schema channels per HDF5 group from a PhilViz allow-list (`DEFAULT_FIELDS`; `--all` for every 1-D dataset), the four decision lanes (`/decisions`: steering_owner · speed_owner · radar_gate · lane_source), the scorer's derived signals (`/derived`, `/derived/labels` from `backend/scoring_frames.py`), invariant-lint findings and issue-detector hits (`/diagnostics/*`), camera JPEGs capped at 2 Hz (`--image-hz`), provenance metadata and the runtime-config attachment; every message stamped on the scorer's clock. `build_channels()` needs no extra package (tested); `write_mcap()` needs `python3 -m pip install mcap` and says so if absent.
+- **Use when:** opening a recording for playback / 3D / multi-plot inspection in Foxglove instead of the frozen Flask UI (`/diagnose` Step 4). Layout: `tools/debug_visualizer/foxglove_layout.json` (committed 2026-11-04; Tab panel Overview / Control / ACC; import via Foxglove → Layouts → Import; paths pinned to the exporter by `test_layout_paths_match_exporter` — edit the JSON and re-run the test, or re-export from Foxglove and keep the `_comment`). Budget: hill golden 0.3 s without images, 3.4 s with 118 images.
+- **Run:** `python3 tools/analyze/export_mcap.py --latest` · `python3 tools/analyze/export_mcap.py <rec> -o out.mcap --no-images` · served by PhilViz at `/api/recording/<f>/export.mcap` (cached under `data/exports/`, git-ignored).
+- **Test:** `pytest tests/test_export_mcap.py` (channel assembly on the hill golden and a synthetic recording, the layout-vs-exporter path check; the MCAP round-trip skips with a reason until `mcap` is installed — `python3 -m pip install --break-system-packages mcap` on the brew Python, done 2026-11-04).
+
+### `tools/debug_visualizer/backend/dashboards.py`
+
+- **Purpose:** Backend parsers for the PhilViz Dashboards page (added 2026-05-02). Reads the same heartbeat/report files the nightly job wrappers consume to compose email subjects (`data/reports/{nightly,sweep,acc_sweep}_status.txt` and `data/reports/{nightly_test,sweep,acc_sweep}_report.txt`) and returns structured JSON for the `/dashboards` mobile-friendly view.
+- **Use when:** Imported by `tools/debug_visualizer/server.py`. Read-only; never writes to data/reports.
+- **Endpoints:** `GET /api/dashboards/all`, `/api/dashboards/sweep`, `/api/dashboards/acc-sweep`, `/api/dashboards/fix-tests`, `/api/tracks/with-metadata`.
+
+### `tools/analyze/acc_pipeline_analysis.py`
+
+- **Purpose:** ACC pipeline diagnostic CLI. Seven analysis cards: (1) Radar Health, (2) IDM State, (3) Safety Layer, (4) Worst Frames, (5) **Composite ACC Score**, (6) **Brake Actuator Response** (2026-11-04 — the plant's delivered decel per brake input by speed; a STEP RESPONSE verdict means the comfort numbers above are the actuator's, see `brake_actuator_map.py`), (7) **IDM Demand Delivery** (2026-11-04 — delivered/IDM while IDM asks ≤ −1 m/s², throttle-while-braking, overspeed-floor pin, inner-loop measurement ratio; UNDER_DELIVERED on every G2/H5 recording before T-ACC-G2-APPROACH-AUTHORITY-UNMASKED — check it before any TTC verdict) (added 2026-05-05 — Proposal A). Card 5 emits a continuous 0-100 score with three weighted sub-layers (Safety 50%, Tracking 30%, Behavior 20%) alongside the existing PASS/FAIL gate verdicts. Behavior catches longitudinal oscillation, jerk, and bang-bang that gate verdicts miss.
+- **Use when:** Invoked by humans for triage of a specific recording (`python3 tools/analyze/acc_pipeline_analysis.py --latest`). Also referenced from `tools/nightly/acc-sweep/PROMPT.md` Step 6 — the nightly agent runs it per scenario to populate the Score column in the email report.
+- **Score computation:** `_compute_acc_score(d) -> dict` is a pure function returning structured deductions; `_card5_acc_score(d)` is the human view that prints to stdout. Future callers (PhilViz cards, triage stage B) should import `_compute_acc_score` rather than re-parse text. Score=`None` when ACC ran for fewer than `ACC_SCORE_MIN_ACTIVE_FRAMES = 30` frames (run died too early to score meaningfully).
+- **Constants:** all `ACC_SCORE_*` thresholds and weights live in `tools/scoring_registry.py` (single source of truth).
+- **Tests:** `tests/test_acc_score.py` (9 tests covering clean run, collision-zero, TTC penalty, oscillation→Behavior, e-stop edge counting, missing-control-fields renorm).
+- **Collision + frame changes (2026-09-22, T-ACC-SCORER-COLLISION-BLIND / T-ACC-RADAR-FRAME):** Card 3 prints `Physical Contact: N frame(s)` from `vehicle/lead_collision_detected`, and Card 5 now counts those frames as collisions (`n_collision`, `n_contact_frames` in the score dict) — `ACC_SCORE_COLLISION_FORCES_ZERO` finally fires. The `Collision Frames (distance < 0)` line is kept for schema compatibility but is structurally always 0 (Unity's override clamps the range to 0.1 m). Near-miss (Card 3 and Card 5) is computed on the bumper gap `distance − ACC_RADAR_RANGE_OFFSET_M` (4.43 m; `radar_fwd_distance_m` is centre-to-centre). `tools/drive_summary_core.py` near-miss uses the same offset. **Post-convergence gap RMSE vs IDM equilibrium (2026-09-26, T-ACC-RMSE-GATE):** Card 2 prints `Post-conv RMSE vs EQ` — RMSE of (gap − `acc_idm_equilibrium_gap_m`) from the first ACC frame within max(2 m, 20 %) of equilibrium, gated at `ACC_GAP_RMSE_POST_CONV_GATE_M` (10 m) — plus the standing bias (gap − EQ) and EQ/s*. `compute_post_convergence_gap(d)` is the pure function; the score dict carries it under `post_convergence_gap` (informational, not in the composite). The legacy whole-run `Gap Error RMSE` vs s* stays printed for continuity but is not a scenario gate. Frame is era-aware: `recording_provenance.radar_range_offset_m` (0 for pre-09-22 files) → correction = `ACC_RADAR_RANGE_OFFSET_M − offset_recorded` (the recorded `radar_fwd_distance_m` is the sensor's filtered gap AFTER the offset, orchestrator.py:9760). E-stop events exclude `EMERGENCY_BRAKE` frames (B1 reflex, not e-stops); near-miss excludes standstill (speed < 0.5). Historical G2/G1/H5 composites re-score to 0 — see `tools/nightly/acc-sweep/PROMPT.md` § Scoring changes.
+
+### `tools/debug_visualizer/backend/skills_runner.py`
+
+- **Purpose:** Backend module for the PhilViz Skills page (added 2026-05-02). Discovers slash commands from `.claude/commands/*.md`, spawns `claude -p` subprocesses, buffers their output line-by-line keyed by `job_id`, and supports cancel via SIGTERM. Subprocesses are detached from the HTTP connection so mobile users can disconnect/reconnect without killing in-flight skills.
+- **Use when:** Imported by `tools/debug_visualizer/server.py`. Not invoked directly. Hot-path used by `/api/skills/{list,run,jobs,stream/<id>,cancel/<id>}`.
+- **MCP/auth:** spawns claude-p with `--strict-mcp-config --mcp-config '{"mcpServers":{}}' --permission-mode bypassPermissions --no-session-persistence` (matches nightly wrapper pattern). Hardcoded budget cap `$5.00`. Sets `AV_NIGHTLY_RUN=1` so hardware-sensitive tests self-skip.
+- **Storage:** in-process job dict, `MAX_BUFFER_LINES=5000` per job. No persistence across server restarts (acceptable for V1).
+- **Model (2026-09-25):** `claude -p --model claude-sonnet-5` (was `claude-sonnet-4-6`). Budget and wall-clock caps unchanged. Rationale: September's costly errors were judgement errors (H8 mis-gated twice on a rule already in memory; an 11-night 'classifier cluster' built without checking reject reasons; the `Proceed?` loop), which a stronger model addresses; cost is bounded by `--max-budget-usd`. Plan: watch two nights for budget-cap hits, then consider `claude-opus-5` for acc-sweep only (raise its cap to $15 if needed).
+
+### `tools/sideslip_plant_fit.py` — the harness plant WITH sideslip dynamics (added 2026-11-13, T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING 1a)
+
+### tools/gt_path_curvature_replay.py — Unity's GT path curvature, offline (2026-11-13, T-GT-PATH-CURVATURE-GRADE-ARTEFACT)
+- Rebuilds a track's 3-D centre-line as `TrackBuilder.cs` does (straights, arcs, cosine-eased grade transitions, 1 m) and evaluates
+  `GroundTruthReporter.GetPathCurvature` two ways: `legacy_3d` (Vector3.Angle of 3-D directions — a grade ramp's pitch change reads as curvature: hill
+  −0.0177 at every grade boundary) and `horizontal` (the plan-view formula of the 2026-11-13 player). Flat tracks are identical to 1e-14.
+- `python3 tools/gt_path_curvature_replay.py tracks/hill_highway.yml` (per-boundary extremes) · `--identity tracks/*.yml` (max |Δκ| per track).
+- Pinned by `tests/test_gt_path_curvature_formula.py`; the lint `gt_curvature_vs_map` reads the recorded arm `vehicle/path_curvature_horizontal_projection`.
+
+### tools/gt_station_replay.py — Unity's GT STATION, offline (2026-11-16, T-TRAFFIC-STATION-QUANTISED-1M)
+- Rebuilds the centre-line and evaluates the station of a world position two ways: `nearest_vertex` (the legacy `FindClosestPointOnOval`: the station of
+  the nearest pre-sampled path point — 1 m, 0.5 m on hairpin_15) and `segment_projection` (`TrackPath.ProjectToDistance`: the plan-view foot on the
+  polyline segment). The Python twin of the C#; pinned by `tests/test_gt_station_projection.py` (geometry + source-text pins on both arms).
+- `python3 tools/gt_station_replay.py <rec>` (ego: legacy replay vs recorded road heading, the heading sawtooth per constant-κ stretch) ·
+  `--traffic <rec>` (per gap series: residual vs the integral of its closing speed, share of frames stepping one spacing, reactive-actor |Δaccel| p95) ·
+  `--sweep tracks/*.yml` (per-arc heading residual by station mode and half-window).
+- Reading it: a gap residual ≈ 0.41 × spacing (= spacing/√6, two quantised ends) is the nearest-vertex station; < 0.08 is continuous. On an arc the vertex
+  stations are cumulative CHORDS — never test "the station is a whole multiple of the spacing"; test whether it HELD (`station_hold_frac`).
+- `plan_view_excess_m(track_id, station)` (import): the 3-D path length minus the plan-view length up to a station, from the rebuilt samples — what a
+  3-D GT station must lose before it is compared with the map odometer (lint `map_odometer_vs_gt` anchors its direct comparison with it; 0 on a flat track).
+- **Launcher flags (one player serves both arms of every A/B; the two station flags default to the legacy `false`; typed visuals (since 2026-11-18) and the ride-height start pose (since 2026-11-23) default to `true` in the launcher — the player's own defaults are still `false`, so pass `--traffic-vehicle-typed-visuals false` for the box arm and `--spawn-at-ride-height false` for the legacy start pose):** `./start_av_stack.sh
+  --gt-traffic-station-continuous true|false` (both ends of every traffic gap), `--gt-ego-station-continuous true|false` (the ego road frame: heading,
+  at-car κ, lane positions), `--traffic-vehicle-typed-visuals true|false` (traffic actors drawn as sedan / wagon / suv / van / pickup instead of the white
+  box; per-actor `vehicle_type` in the track YAML; visual only — collider and radar box unchanged). Recorded arms `vehicle/gt_station_projection_traffic`,
+  `vehicle/gt_station_projection_ego`, `vehicle/traffic_vehicle_typed_visuals` (absent = a pre-2026-11-16 player).
+  `--start-distance <m>` / `--start-t <0..1>` / `--start-random true` move the START in the Unity player; the stack seeds its odometer from Unity's first-frame
+  station (`trajectory.map_odometer_seed_source: gt_station_first_frame`, kill `config/exp_ab_map_odometer_seed_track_yaml.yaml` = the track YAML's
+  `start_distance` whatever the launcher said — a moved start then runs every map lookup offset by the move; lint `map_odometer_vs_gt` names the seed).
+  Since 2026-11-25 evening the launcher hands the same option to the stack (it moves nothing there): a launch that MOVES the start from the track YAML's
+  `start_distance` / `start_t` writes snapshot `track.start_position_source: launch_option` and the recording is an EXPERIMENT
+  (`start_override:start_position`) — never the track's nightly sample. An option that repeats the file's own value changes nothing. A run made before
+  that evening with a moved start carries no key (the pool held none on 11-25).
+  `--spawn-at-ride-height true|false` (launcher default `true` since 2026-11-23: the chassis is placed at the suspension's rest clearance,
+  `CarController.PlaceAtRideHeight`; `false` = the legacy start pose, which puts the rigidbody origin ON the road point and embeds the chassis box
+  0.50 m in the road mesh. `start_ground_truth.sh` launches the player itself and passes no flag — a ground-truth-follower run is still on the
+  legacy pose; read the recorded arm). Recorded:
+  `vehicle/spawn_at_ride_height` (1 only when the placement was APPLIED) and `vehicle/chassis_collision_impulse_max_ns` (the run's largest
+  chassis-vs-world contact impulse so far; absent / NaN = a pre-2026-11-22 player). Lint `spawn_chassis_impulse` judges the first second: WARN > 150 N·s,
+  FAIL > 1,500 N·s (Δv 0.1 / 1 m/s on 1500 kg).
+- **Rolling start (2026-11-25, T-CAP-ROLLING-START; needs a player built from that day's C#):** a track YAML's `ego_initial_speed_mps: <m/s>` starts
+  the drive at speed; `--ego-initial-speed <m/s>` (passed through to `av_stack/orchestrator.py`; `0` = standing) replaces the YAML's value for one run.
+  The velocity is NOT set at spawn — Unity is parked through the ~29 s model load. The stack asks once it is ready to steer
+  (`AVStack._request_rolling_start`: every command carries `rolling_start_speed_mps`), Unity applies it once (`CarController.StartRolling`: velocity,
+  wheel speed, parking brake off, traffic actors started) and reports the applied speed per frame. Recorded: `vehicle/ego_initial_speed_mps`
+  (0 = a standing start; absent = a player without the field) and snapshot `track.ego_initial_speed_mps` (+ `track.ego_initial_speed_source:
+  launch_option` when the option CHANGED the scenario's value). **A launch-overridden start is an EXPERIMENT recording** (lint header
+  `EXPERIMENT=start_override:ego_initial_speed`): every freshest-per-track picker and the suite ledger reject it, so an A/B arm never becomes a
+  track's nightly sample; `lane_change_scenario_gate.py <recording>` still judges a named file. No track declares a rolling start.
+- **Lint check added 2026-12-01 (44 checks): `pose_clock_physics_step`** (T-LC-OVERHEAD-RULER-POSE-CLOCK) — a recorded pose is on a clock the stamp
+  can recover. `vehicle/unity_time` is the render frame's `Time.time`; the pose is the car's rigidbody at the last 20 ms physics step, up to 20 ms
+  older by an amount that changes every frame, and a rate formed from the pose against the stamp differentiates that beat. Three outcomes. The pose
+  **advances in whole physics steps on the stamp's grid** (distance per frame a whole number of steps to p95 ≤ 0.15, and the step index recovered
+  from the stamp reproduces that number on ≥ 0.98 of the intervals) → PASS, and the scorer re-times the car (`tools/pose_clock.py`, switch
+  `scoring_registry.POSE_RATE_TIME_BASE = "physics_step"`, kill `"render_stamp"`). The pose **follows its stamp** (distance = speed × the stamp
+  interval to p95 ≤ 0.15 steps: a harness, an interpolated rigidbody) → PASS, rates stay on the stamp. On **neither** → WARN, naming the writer (the
+  player's Fixed Timestep, the rigidbody's interpolation, the stamp field). SKIP without `vehicle/position` / speed / clock, or under 50 frames above
+  2 m/s. The detail names the clock the scorer used, the pose age and the edge frames placed by distance. Replayed over the pool on the day it landed
+  (548 recordings with the twelve O2 gate runs): 545 PASS on the physics grid — agreement 1.0000 on every one, stamp residual p95 0.65–0.81 steps —
+  2 SKIP (too few moving frames), 1 unreadable file; none follows its stamp, none WARNs. NOT covered: the WARN branch has no pool instance (synthetic
+  negative controls only: a grid half a step off, a 10 ms grid); a lane change later than ≈ 80 s into a run, where the stamp's float32 edge band
+  matters, exists only as a synthetic test.
+- **`tools/pose_clock.py` (added 2026-12-01)** — the clock a Unity pose belongs on. A library, no CLI: `pose_clock(f)` → the resolved clock
+  (`physics_step` / `render_stamp`), its reason and its evidence; `pose_window(clock, t, x, a, b)` → the car's samples of one window on that clock
+  (two frames inside one physics step are one sample). Consumers: `tools/lane_compliance.py` (lateral accel during a change),
+  `tools/lane_change_analysis.tracking_overhead` (car p95 and ρ measured — the commanded PATH stays on the stamp), PhilViz (`scoring_frames.resolve`
+  → `pose_rate_clock`), and the detail of three `lane_change_scenario_gate.py` checks. Tests: `tests/test_pose_clock.py` (16: the window that missed
+  the O2 gate as a stored fixture, the on-path oracle, the stamp-edge cases on a synthetic late-run cadence, the kill-switch bit-for-bit).
+- **Lint check added 2026-11-30 (43 checks): `standstill_creep`** (T-ACC-STANDSTILL-GAP-CREEP) — a car that has stopped behind a stopped lead stays
+  where it stopped. Per STAND — from the frame the car is first at rest (< 0.05 m/s) behind a radar target that is standing, until that target
+  moves or is lost for 0.5 s — the largest distance from that first-rest position, on `vehicle/position` (never the radar gap: a standing gap reads
+  ± 0.15 m). The target's speed is `vehicle/radar_fwd_target_speed_mps` (standing = under 0.05 m/s; the field reads 0.000) and, on a player before
+  2026-11-12, max(0, speed − range rate) with a 0.3 m/s bar (range rate is + closing; that estimate carries up to 0.36 m/s of noise). WARN > 0.05 m;
+  PASS otherwise; SKIP when no stand lasts 3 s after t = 5 s (the launch, and a stop-and-go lead's zero-crossing: H5 and C2 are SKIPs). The detail
+  names the stands, the movement and its direction, the hops (rest → moving edges), the peak speed and the first-rest gap. Calibration: 0.002–0.004 m
+  on `acc.standstill_launch_mode: idm_admission` (C5 and G2, both cadence regimes, plus the first two nightly samples), 0.62 / 1.02 m (C5) and
+  0.12–0.42 m (G2) on the legacy arm. Replayed over the pool on the day it landed: every legacy-arm G2 sample on the current player WARNs, both
+  `idm_admission` samples PASS, everything else SKIPs. It applies to G2 and C5 today. NOT covered: one admitted closing-up from a first rest beyond
+  the admission gap would read WARN (read the hops and the first-rest gap; it has not occurred — the car stops once at 2.4–2.95 m); a lead that
+  drives away is the harness's case (`tests/test_acc_closedloop.py`), not this check's. `standstill_rollback` reads BACKWARD travel over the whole
+  run and cannot see a forward creep.
+- **Lint check added 2026-11-29 (42 checks): `stale_speed_hold_binding`** (T-LC-STALE-HOLD-DURING-CHANGE) — the stale-perception speed hold does
+  not own the speed target while the car steers on the lane model. After `stale_speed_hold_frames` (3) stale frames the governor's track limit is
+  min(target, MEASURED speed): a target that follows the car, outside the owner chain (`speed_owner_binding` reads `target_limit` / `planner`).
+  WARN when the governor's target (`trajectory/diag_speed_horizon_guardrail_target_speed_after_mps`) sits on `vehicle/speed` (± 0.02 m/s) and > 0.3 m/s
+  under `control/target_speed_raw`, after a stale run of that length, on > 5 % of planner-owned frames (t > 10 s, ACC inactive) whose
+  `control/lane_reference_source` is the lane model or a lane-change path; PASS otherwise (binding with a PERCEPTION reference is the blind-speed
+  guard and is reported, not warned); SKIP under 40 planner-owned frames (a following run). Read it before `speed_hold_authority` and before any
+  SpeedCompliance verdict on a multi-lane road. Arm key `trajectory.speed_governor.stale_speed_hold_mode` (`reference_aware` = hold only when the reference is
+  perception, the DEFAULT since 2026-11-29; `always` = legacy): kill-switch arms `config/exp_ab_stale_speed_hold_always.yaml` and, for the I-79
+  corridor scenarios (a `--config` replaces the scenario's own overlay), `config/exp_ab_stale_speed_hold_always_acc_corridor.yaml`.
+  Replayed over the pool on the day it landed: WARN on the corridor's passing-lane runs only (C1's nightly sample, both C4 confirming runs).
+- **Lint check added 2026-11-25 (41 checks): `rolling_start_speed`** — a declared rolling start was applied and frame 0 is at that speed. PASS: a
+  standing start (none declared, none applied), or |first recorded speed − declared| ≤ 0.25 m/s; WARN > 0.25; FAIL > 1.0 (the brake's 5 m/s² for one 50 ms frame / for the 0.2 s to the first
+  steering command — coasting loses 0.06 m/s², so the error shows a brake, not an unsteered roll), or declared and never
+  applied (pre-rebuild player / handshake timeout — the stack seeded its speed filter for a car that started at rest), or applied and not declared,
+  or applied after frame 0, or two values of the one speed; SKIP on a standing start from a player without the field.
+- **Lint rules changed 2026-11-23 (40 checks, none added; T-LINT-TRACK-END-ODOMETER-ONLY):** `track_end_reach` judges the WORSE of two stations — the
+  stack's odometer against the path's PLAN-VIEW length and Unity's `vehicle/gt_station_m` against its 3-D length (it read the odometer alone, against
+  the 3-D length). FAIL: either station at / past the end, or a `geometry`-mode run that `gt_boundaries_corrupt` ended while lookahead ground truth lay
+  past the last sample ("the geometry stop did not end this run"); WARN: lookahead past the end; a station more than 3 m behind Unity's names the
+  odometer as the writer. Without a recorded GT station the odometer is judged alone. `map_odometer_vs_gt` reports `first_m` / `drift_m` on the direct
+  reading and names the SEED (not the integrator) when the offset is whole on the first moving frame.
+- **Lint check added 2026-11-22 (39 checks): `spawn_chassis_impulse`** (T-UNITY-SPAWN-ON-ARC) — the largest chassis-vs-world contact impulse in the
+  first second of the run: WARN > 150 N·s, FAIL > 1,500 N·s, SKIP on a pre-2026-11-22 player (field absent). A FAIL is the START POSE (the chassis
+  box ejected from the road mesh), never the controller; the detail names the arm (`vehicle/spawn_at_ride_height`). Same day,
+  `at_car_pair_convention` gained a SKIP: a weak NEGATIVE correlation whose two fields agree to ≤ 10 mm (p95 |a + b|) is "NOT MEASURABLE" — the
+  lane is held too tightly to correlate (T-LINT-AT-CAR-PAIR-NOISE-FLOOR). Since 2026-11-29 a POSITIVE correlation is checked against its own
+  model too: it is SKIP ("neither convention explains the pair") when the fields agree to ≤ 10 mm and the cross-track (p95 |b|) is under twice
+  the smaller residual of the two conventions — a car standing most of the run is ONE sample at a sub-millimetre offset, and its
+  correlation has an arbitrary sign. A flipped writer leaves |a − b| at the noise and still FAILs.
+- **Lint check added 2026-11-17 (33 checks): `perception_lines_vs_gt_lane`** (T-METRIC-PERCEPTION-STABILITY-FRAME) — on straight (|κ| < 0.002), non-manoeuvre frames, the
+  median (perceived − GT) lane centre and width: PASS within 0.15 m / 0.30 m; PASS "labelled not-the-GT-lane" on a > 2-lane road; PASS "labelled width-scale" when the centre
+  agrees and the width does not (T-PERC-LANE-WIDTH-ON-GRADE); WARN on a centre offset on a ≤ 2-lane road; SKIP without both line pairs or 50 straight frames. Read it before
+  the Perception stability number. `analyze_drive_overall.py` §6 gained "Stability reference:" (the frame that scored, centre / width σ, bias and RMS vs GT — report-only).
+- **Lint check added 2026-11-16 (32 checks): `gt_station_quantisation`** — the arm label agrees with the data: arm 1 with a sample-spacing staircase =
+  FAIL (the writer named: `TryGetRoadFrameMetricsAtWorldPosition` for traffic, `GetRoadFrameMetrics` for the ego), arm 0 / absent with a staircase = PASS
+  labelled "legacy", arm 0 / absent with continuous data = WARN (the arm is not reaching the recording). The shared reading
+  `invariant_lint.gt_station_quantisation(f)` also feeds `lane_change_scenario_gate.py` ("gap station:" line) and analyze §29 ("GT station:" line).
+  `map_odometer_vs_gt` gained a direct reading (`control/velocity_profile_station_m − vehicle/gt_station_m`, first lap) that judges tracks with no κ step
+  instead of SKIP; its bars widen by half a spacing against a nearest-vertex station.
+
+- **Lint check added 2026-11-14 (T-CAP-MULTILANE-HIGHWAY Phase 4; 29 checks): `lane_traffic_vs_radar`** — on frames where the forward radar holds an accepted lead,
+  the ground-truth lane-traffic table's leader in the radar's lane (`vehicle/lane_traffic_leader_gap_m` − 4.43) must match the radar's gap within 2 m and its speed
+  within 1 m/s (WARN above 5 % of frames; SKIP without the table — a pre-rebuild player — or without an accepted lead). The radar's lane index is −1 on every
+  player; the lint derives it from `vehicle/radar_fwd_target_lane_offset_m`. PhilViz issue `lane_traffic_radar_disagree`, pattern `lane_traffic_table_vs_radar`,
+  flag `lane_traffic_disagree`. Same day: `lane_change_decision_contract`'s duration rule = the planner's in-lane time (0.58·T ≤ max_duration_s), the budget
+  rule tolerates 0.05 m/s²; scorer switch `LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE` (successful changes leave the time-in-target fraction; PhilViz parity carries it).
+  Scenarios `highway_3lane_l3_abort_accelerating_follower` / `_l4_stay_when_unsafe` / `_l5_pass_and_return` (`.claude/docs/scenario_registry.md`).
+  Scorer (same day): `LANE_CHANGE_ABORT_SCORING: justified_unpenalised` (an abort recorded as `aborted_follower` / `aborted_leader` is unpenalised and its return to the
+  origin lane is not a change), the comfort term differentiates the car's road-frame offset (not the cross-track to the target lane, which jumps at an abort's revert);
+  `tracking_overhead` reports recording-relative time and skips windows < 2 s.
+- **Lane-change tracking overhead measured per change (2026-11-13 evening, T-LANE-CHANGE-OVERHEAD-REIDENTIFY):** `tools/lane_change_analysis.tracking_overhead(f)` —
+  over the `changing` frames, car lateral-accel p95 (`vehicle/road_frame_lateral_offset`) vs the commanded path's (offset − `control/lane_reference_cross_track_m`),
+  both on `lane_compliance.lateral_rates`' 10 Hz grid → ρ_measured = car/path − 1 against the planner's `tracking_overhead_ratio` and a_rem = 5.7735·w/T²·(1 + ρ).
+  analyze §29 prints a "measured overhead" line per change; lint `lane_change_decision_contract` WARNs when the car's p95 exceeds a_rem (the reserve failed) or
+  ρ_measured > ρ_planner + 0.10 (under-reserved); PhilViz issue `lane_change_budget_exceeded` / `lane_change_reserve_under_identified`, triage pattern
+  `lane_change_reserve_under_identified`, layer-health flag `lane_change_over_budget`. The window definition moves ρ by ±0.1 — quote it with the number.
+- **Design speed of a change (2026-11-26, T-LC-DESIGN-SPEED-RAMPING):** `tracking_overhead(f)` also returns per change `length_m`, `design_speed_mps`
+  (length ÷ duration — the speed the planner sized the path for), `v_max_mps`, `speed_over_design` and `outran_design_speed` (ratio > 1 + `DESIGN_SPEED_OVERRUN_TOL`
+  0.05). a_rem assumes the path is driven AT its design speed; a path in distance asks for accel ∝ v², so a car that outruns it is over the budget by construction and
+  ρ is not the cause. `python3 -m tools.lane_change_analysis <rec>` prints "path L m in T s → design speed …; car max … = r × design" under each "measured overhead"
+  line. Lint `lane_change_decision_contract`: on an over-budget / under-reserved change that was outrun, the remedy names `behavior.lane_change.free_flow_speed_source`
+  instead of "re-identify ρ"; an outrun change INSIDE the budget is its own WARN. Pool replay 11-26: 175 changes on 75 recordings, median 1.000, 173 ≤ 1.002, the two
+  above 1.05 both from the evening of 11-12; the 11-25 21:36 corridor probe reads 1.35. Status values and the PhilViz consumers are unchanged.
+  **Whose item an overrun is** (same day, evening): `outran_cause` per change, from `target_over_design` = max `control/target_speed_final` over the change ÷ the design
+  speed. The overrun splits into what the car was TOLD (target ÷ design − 1) and what it added above its own target (car ÷ design − max(target ÷ design, 1)); the larger
+  share is named — `sizing_input` (read `free_flow_speed_source`), `speed_overshoot` (the speed loop: lint `speed_hold_authority`, T-LONG-LAUNCH-OVERSHOOT) or
+  `unattributed` (no target field). The standalone lint WARN fires only for `sizing_input` / `unattributed`; a `speed_overshoot` is named in the PASS line and in the
+  tool's "car max … ; target max …" line. Why: the first rule blamed the free-flow speed for ANY overrun, and on the fixed 11-26 14:44 corridor return it warned on a
+  car at 12.72 m/s whose target and design speed were both 12.0. Replay: the three legacy-arm corridor changes read target 1.06 / 1.26 / 1.35 × → still WARN; the pool's
+  two 11-12 overruns read target 1.057 × → still WARN; 0 of 175 pool changes are a `speed_overshoot`, so no pool verdict moved.
+  The planner's free-flow speed: `control/speed_governor.free_flow_target_speed` (target ∧ BASE profile at the car ∧ posted limit — no lead, no ramp, no stale hold),
+  selected by `behavior.lane_change.free_flow_speed` in the orchestrator and in `tests/lane_change_harness.py` alike; kill `config/exp_ab_lane_change_free_flow_governor_reference.yaml`.
+  `check_config_regression.py` lists `free_flow_speed_source` as scoring-critical (category `lane_change`).
+- **In-lane time of a commit (2026-11-26, T-LC-IN-LANE-FRACTION):** `decision_contract(f)` replays the planner's in-time guard per commit —
+  in-lane fraction × path length ÷ commit speed ≤ `max_duration_s` (+ `IN_LANE_TIME_TOL_S` 0.02) — and adds `in_lane_time_s`, `in_lane_fraction`, `speed_mps`,
+  `lane_width_m` to each commit event and `in_lane_fraction_source` to the result. The fraction is the one the RECORDING's planner used:
+  `in_lane_fraction_of(f, lane_width_m)` reads `behavior.lane_change.in_lane_fraction_source` from the config snapshot and calls the planner's own
+  `behavior.lane_change.in_lane_path_fraction` — `lane_geometry` = `av_stack.lane_change_reference.in_lane_fraction(lane width, safety.car_width)`
+  (0.649 on a 3.6 m lane with the 1.9 m body; the scorer's 0.9 m half-body gives 0.641), `legacy_constant` = 0.58; a snapshot WITHOUT the key predates the switch and
+  reads the constant. A violation ("in-lane time … > max_duration_s") is a lint `lane_change_decision_contract` WARN. Pool replay 11-26: 215 commits on 86
+  recordings, all `legacy_constant`, 0 violations, in-lane time median 3.80 s, max 5.52 s. Kill `config/exp_ab_lane_change_in_lane_fraction_legacy.yaml`;
+  `check_config_regression.py` lists `in_lane_fraction_source` as scoring-critical. What the rule does NOT read: the speed after the commit — a change committed
+  behind a lead that then brakes passes this check and can still be in lane late (T-LC-IN-TIME-BRAKING-LEAD, open; strict-xfail reproducer in
+  `tests/test_lane_change_behavior.py`).
+- **Lint check added 2026-11-13 evening (T-MAP-ODOMETER-LEADS-GT; 28 checks): `map_odometer_vs_gt`** — at every κ step of the camera writer's map κ
+  (`control/curvature_map_abs`, on the odometer's station) the odometer's station where the recorded GT κ crosses the step's half level minus the map step's
+  station (+ = the odometer runs AHEAD of the truth). The legacy integrator summed the CAR's path length while the map's stations are the centreline's:
+  (1 + κ·e) per centreline metre at e = +1.8 m → hill +0.2 / +2.5 / +2.9 / +5.6 m, s_loop −4.2, mixed −3.1 (WARN, "known" on the legacy arm); on the corrected arm
+  (`trajectory.map_odometer_lane_offset_correction: true`, fields `control/track_odometer_raw_m` / `map_odometer_correction_m`) WARN > 1 m, FAIL > 3 m. Shared
+  `map_odometer_offsets(f)` feeds the PhilViz issue `map_odometer_misaligned`, triage metric `map_odometer_max_abs_offset_m` / pattern `map_odometer_leads_gt`,
+  layer-health flag `map_odometer_misaligned` and analyze §24's "Map odometer vs GT" line. Offline replay of the integrator: scratch `od_replay.py` (2026-11-13).
+- **Lint `lmpc_heading_lead` extended 2026-11-13 evening (stage 1c of T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING; still 27 checks):** one shared
+  `heading_lead_analysis(f)` feeds the lint, the PhilViz issue `lmpc_heading_lead_opposes_presteer`, the triage metrics `lmpc_heading_lead_*` / pattern
+  `lmpc_heading_lead_fights_preview`, the layer-health flag `lmpc_lead_presteer_conflict`, `tools/lmpc_plant_gain.py` (`heading_lead_reference`,
+  `heading_lead_presteer_conflict_frames`) and analyze §26. Three agreements on a `course_yaw_lead` recording: (i) the lead's MEAN on settled LMPC arcs
+  (±0.10°, WARN); (ii) in the 1.5 s before a map-κ step the lead must not oppose the upcoming turn above 0.30° on more than 5 frames (WARN — the at-car
+  reference read the QP's pre-steer as a heading-error rate: 24 + 27 frames at −1.5…−2.9° on the 11-13 14:08 hill run); (iii) on the `path_extrapolated`
+  arm the recorded `control/mpc_heading_lead_kappa_bar` must equal the recording's own signed κ_ref at the car (`control/mpc_kappa_ref` negated: the QP's map +
+  path κ on the stack's odometer; GT + path when absent) averaged over the next v·T (FAIL when > 0.5 % of LMPC frames have |Δ| > 0.5·max|κ| + 2e-4 = the writer
+  stopped reading the horizon; the GT's chord ramps ±1.5 m and its arc exits sit 3–4 m after the map's, so the GT is not the writer's series). New arm key `trajectory.mpc.mpc_heading_lead_reference`.
+- **Lint checks added 2026-11-13 PM (`tools/debug_visualizer/backend/invariant_lint.py`, 27 checks):** `lmpc_heading_lead` (course_yaw_lead only: the MEAN lead term on
+  settled LMPC arcs within ±0.1°) and `gt_curvature_vs_map` (GRADE windows where `ground_truth/path_curvature` reads |κ| > 0.004 while the map reads 0: WARN on the legacy 3-D player,
+  FAIL on the plan-view player; arc-boundary windows are information). `python3 tools/analyze/lint_recording_invariants.py <rec>` prints both.
+- **Model location (2026-11-13 PM):** the bicycle itself (`BicycleConstants`, `bicycle_step`, `model_lead`, `SideslipLead` — T(v), the lead the LMPC's
+  `course_yaw_lead` heading state applies) lives in `control/sideslip_plant.py`; this tool keeps the identification (`unity_lead`, `fit_iz`, the CLI) and imports it.
+- **Use when:** a lateral design question involves the body heading vs the course, the sideslip transient, or the loop's damping (journal #74 —
+  things the kinematic harness plant cannot show: its heading IS its course). The module holds ONE 2-DOF linear bicycle with EFFECTIVE constants
+  pinned by Unity's two facts (steer-to-yaw wheelbase 3.60 speed-independent → neutral steer; β_ss/κ = 1.714 − 0.02239·v² → l_r 1.714, C_r 35.1 k,
+  C_f 31.9 kN/rad) and Iz_eff 4000 fitted on the slip's LEAD over the car's curvature (`python3 tools/sideslip_plant_fit.py <recs…>` prints Unity's
+  lead per recording — 0.37–0.43 s at 12 m/s, ≈ 0 at 5 — and the model's per Iz). `tests/test_lateral_sign_contract.DynamicBicyclePlant` and
+  `run_closed_loop(..., plant="dynamic")` / `lane_change_harness.run_scenario(..., plant="dynamic")` drive the production controller on it with the
+  LMPC heading state formed by the orchestrator's own helper (course | body | body_minus_slow_slip). The config's `mpc_vehicle_*` / `mpc_tire_*`
+  constants are the OLD tyre's sysid (β_ss/κ 1.125 − 0.0104·v², L_eff 2.5 → 4.5) and do not describe this car. Re-fit after any tyre / mass change.
+
+### `tools/lmpc_heading_slip_model.py` — steady-sideslip identification and heading-state replay (added 2026-11-11)
+
+- **Use when:** the LMPC's heading state looks wrong after a tight-arc exit, or after any Unity tyre / mass / stiffness change (the constants are
+  this player's). `python3 tools/lmpc_heading_slip_model.py fit <recs…>` fits β_ss = κ·(a − b·v²) on the settled constant-κ arcs — since
+  2026-11-13 in y = β/κ space (`--space ratio`, one equal-weight point per arc, the quantity the helper multiplies κ by; 17 arcs incl. the ACC
+  scenarios' 49-s 15.0 m/s arcs: a 1.714 m, b 0.02239 s², y rms 0.070 m, tangent speed 8.7 m/s) and prints per-arc residuals in degrees AND as
+  the ratio β/pred (`--space beta` = the 2026-11-11 regression of β itself: a 1.647 / b 0.02034, rms 0.22° — but every LMPC-driven arc 12–28 %
+  short in the ratio; T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED). Lane-change windows are validation data (κ_car/κ_path 1.26, β lags κ_path 0.2 s); `replay <rec>` runs the legacy filter (LP of the whole
+  slip) and the κ-scheduled model on the recording and reports the heading-state error after each arc exit and on each settled arc, plus the
+  fast part's correlation with ė (the yaw lead must survive). Config: `trajectory.mpc.mpc_heading_slip_steady_model` + `_a_m` / `_b_s2`.
+  **2026-11-13:** `replay <rec> [--source road_gt|reference]` schedules β_ss on the road's κ alone or on road + the lane-change path's κ
+  (`control/lane_change_curvature_ref`; `mpc_heading_slip_curvature_source`) and prints the lane-change arcs (`path_arc_slip`; the CLI crashed on them until 2026-11-13 — `main()` iterated the list as a model): the per-window fit of
+  (a − b·v²) from β vs κ_path against the model's (the 11-12 gate: 1.35× at 14.5 m/s → "HIGH-SPEED RESIDUAL", T-LMPC-SLIP-MODEL-REFIT-HIGH-SPEED) and the
+  heading-state residual p95 under both sources. A recording without a lane change prints no arcs and replays identically under both sources.
+- **Consumers:** `tools/lmpc_plant_gain.py::arc_exit_state_errors`, lint `lmpc_heading_source` (arc-exit clause), analyze §26, PhilViz issue
+  `lmpc_heading_arc_exit_memory` / triage `lmpc_heading_slip_memory` / flag.
+
+### `tools/regime_transitions.py` — regime crossfade windows and their partner (added 2026-11-11)
+
+- **Use when:** a launch or a regime hand-off shows a steering step that neither party commanded (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE).
+  `python3 tools/regime_transitions.py <rec.h5>` lists every blend window (`regime_blend_weight` < 1): from/to regime, the OUTGOING command (the
+  frame before the window), the partner the crossfade blended from (`control/regime_blend_partner_cmd` / `_source`; on files before 2026-11-11 PM
+  the partner is estimated from the PP pipeline's final command), the incoming controller's own command and the command sent. Exit 1 when a window's
+  partner sits more than 0.05 from the outgoing command (a third controller's reference entered the hand-off — legacy `pp_pipeline` arm).
+- **Consumers:** lint `regime_transition_partner` (WARN-class), analyze §25 "Regime transitions", PhilViz issue `regime_transition_injection` /
+  triage `regime_blend_partner_mismatch` / layer-health flag — one helper, `transition_windows(f)`.
+- **Hand-off lead (2026-11-11 PM, T-REGIME-PREVIEW-HANDOFF-TOO-EARLY):** every Stanley window also reports `lead_s` (window end → the first tight
+  arc, κ ≥ 0.015 at the car, within that Stanley stretch), `straight_hold_s` and `straight_hold_rms_m` (Stanley on κ < 0.005 before the arc).
+  Lint `regime_handoff_lead` WARNs above 3 s or 0.05 m rms (the legacy guard: mixed 6.5 s, rms 0.10); PhilViz issue / triage / flag
+  `regime_handoff_too_early`.
+
+### `tools/cadence_pattern.py` — the regular-50 ms fraction beside the median dt (added 2026-11-24)
+
+- **Purpose:** ONE definition of a recording's cadence PATTERN on the scorer's clock: the share of frame intervals in 47–53 ms (equal, to
+  0.01, to the share of control frames that consumed exactly three render frames), the median and mean interval, the render rate
+  (`vehicle/unity_frame_count` over `vehicle/unity_time`) with its state (`vsync-locked` ≥ 58.6 Hz, else `free-running`) and the 2 / 3 / 4
+  render-frame split. Labels: `asleep` (median under the window), `awake-mixed`, `awake-regular` (fraction ≥ 0.80), `slow`, `unknown`.
+- **Use when:** quoting a lateral Control / oscillation number, or certifying "both cadence regimes" — a 50.0 ms median does not say the loop
+  is regular (T-CADENCE-PATTERN-NOT-RECORDED). `python3 tools/cadence_pattern.py <rec.h5> [--hist]` prints the line (and the 1 ms interval
+  histogram). `--pool [--since YYYYMMDD] [--track <id>] [--budget-g 0.12] [--include-experiments] [--json rows.json]` scans the pool (about
+  half a minute for 1,600 recordings) and prints, per track × pattern, the medians of the scorer's lateral numbers — at-car RMSE, the
+  oscillation envelope of the stationary windows, the steering σ inside them, Control from the suite ledger — with `asleep` split into the
+  two free-running render clusters (56 Hz); then, inside awake, the two fraction lumps (< 0.60 / ≥ 0.60) side by side and Spearman ρ per
+  track; then the recordings whose label and render state disagree. `--rows rows.json` re-slices a saved scan with the same filters.
+- **Consumers:** `scoring_frames.resolve()["cadence"]` and `labels()["time_base"]["cadence"]` (PhilViz `/api/recording/<f>/scoring-frames`
+  and `/meta`), the lint text header (`cadence:`), the analyze header (`Cadence:` and the CLOCK AUDIT line), the suite ledger row (`cadence`).
+- **Test:** `pytest tests/test_cadence_pattern.py`.
+
+### `tools/debug_visualizer/server.py` — Skills + Tracks + Configs + Sites APIs (added 2026-05-02)
+
+**JSON contract (2026-11-11):** every response goes through `_FiniteJSONProvider` — NaN / Inf become `null` before serialisation
+(Python's `json` emits the bare token `NaN`, which the browser's `JSON.parse` rejects; the Summary tab died on any recording whose
+summary carried one, e.g. `lateral_accel_p95_mps2` on a run without a scored arc). The front end's curve-window expectation
+(bottom bar "Expected:") follows the recording's `recording_provenance.track_id` since the same day — it used to be pinned to `s_loop`.
+
+The PhilViz Flask server gained these endpoints to power the Skills page UI:
+- `GET /api/skills/list` — discover slash commands from `.claude/commands/*.md`
+- `POST /api/skills/run` — spawn `claude -p` with the chosen skill (returns `job_id`)
+- `GET /api/skills/jobs` — recent runs (last 20)
+- `GET /api/skills/stream/<job_id>` — SSE stream of subprocess output (reconnect-safe via `?last=`)
+- `POST /api/skills/cancel/<job_id>` — SIGTERM the subprocess group
+- `GET /api/tracks/list` — `tracks/*.yml` and `tracks/scenarios/*.yml` for the picker
+- `GET /api/configs/list` — `config/*.yaml` for the config picker
+- `GET /api/sites/list` — reads `~/.philviz_sites.json` (auto-creates with sensible defaults if missing) for the cross-site nav drawer
+
+### `tools/debug_visualizer/server.py`
+
+- **Purpose:** Python server for the debug visualizer. Converts HDF5 recordings to JSON, serves camera frames, and exposes the backend modules below over HTTP.
+- **Use when:** You want to open a recording in the visualizer UI for frame-level inspection.
+- **Scoring frames (2026-11-03):** `/api/recording/<f>/scoring-frames` (and `/meta.scoring_frames`) reports which field won each `scoring_registry` switch for that recording; `/timeseries` defaults its x axis to `derived/scoring_time_s` and serves `derived/lateral_error_scored_m` / `derived/lateral_error_at_car_m`; `derived/distance_m` integrates on the scored clock; the frame endpoint adds `control.lateral_error_scored` + `lateral_error_frame`. Restart the server after editing any backend module (debug=False).
+- **Invariants (2026-11-03):** `/api/recording/<f>/invariants` runs the cross-field contract lint (`backend/invariant_lint.py`: clock vs unity_time, GT vs reference curvature sign, curvature vs steering sign with the UNSIGNED field named, at-car pair anti-correlation, actual/commanded steer gain per speed bin, brake input vs delivered deceleration per speed bin (WARN on a step response, 2026-11-04), snapshot experiment-arm keys, field health; `?score=1` adds layer == 100 − Σ deductions). `/meta.invariants` carries the counts for the header badge (`contracts: OK | n FAIL · m WARN`). CLI twin: `tools/analyze/lint_recording_invariants.py`.
+- **Suite history (2026-11-03):** `/api/dashboards/suite-history` (and `suite_history` inside `/api/dashboards/all`) serves `data/reports/suite_history_report.json` as written by `tools/analyze/suite_history.py report`.
+- **MCAP export (2026-11-03):** `/api/recording/<f>/export.mcap[?images=0&all=1&diagnostics=0&image_hz=2]` runs `tools/analyze/export_mcap.py` into `data/exports/` (mtime-keyed) and streams the file; 501 with the install hint while the `mcap` package is missing.
+
+### `tools/debug_visualizer/backend/scoring_frames.py`
+
+- **Purpose:** The one place PhilViz resolves the scorer's four measurement switches (lateral-error frame, time base, out-of-lane frame, heading source). Wraps `drive_summary_core.select_lateral_error_frame` / `select_time_base` / `gt_out_of_lane_mask` / `scored_heading_rmse`; `resolve(f)` returns equal-length arrays + labels, `labels()` the JSON summary, `resolve_path()` / `resolve_open()` a small mtime-keyed cache.
+- **Use when:** Any PhilViz backend needs "the car's lane error", a dt, "did the car leave the lane" or a heading error. Never read `control/lateral_error` or `vehicle/timestamps` directly for those — only for controller-input checks (reference geometry, MPC GT contract), and say so in a comment.
+- **Test:** `pytest tests/test_philviz_scoring_frames_parity.py` — PhilViz triage/layer-health numbers must equal the scorer's on every golden; synthetic frame- and clock-disagreement fixtures fail if a consumer drifts back to a raw field.
+
+### `tools/debug_visualizer/backend/invariant_lint.py`
+
+- **Purpose:** Per-recording cross-field contract lint (`invariant_lint_v1`). Ten of the 22 fixes logged 2026-09-23..10-18 were convention errors (sign ×4, frame ×3, units ×2, clock ×1) that no single-signal threshold can see; each was found by hand with an agreement check between two fields for one quantity. This module declares those agreements: `clock_recorded_vs_unity`, `curvature_sign_gt_vs_reference`, `curvature_sign_vs_steering` (names an UNSIGNED field), `at_car_pair_convention`, `steer_gain_by_speed`, `snapshot_arm_keys`, `field_health` (zero-fill / length drift / constant must-vary / idle string labels), `layer_score_equals_deductions` (needs the scorer summary). Each finding carries PASS/WARN/FAIL/SKIP, the two fields, the threshold and the improvement-log precedent. `lint_path()` caches by mtime.
+- **Use when:** First thing in `/diagnose`, and whenever a lateral number looks implausible — a FAIL means the recording's conventions are broken and every consumer inherits it. Verified: fires `UNSIGNED ground_truth/path_curvature` on the 2026-10-05 goldens (hairpin, mixed, s_loop, sweeping — the 9d482b1 defect) and passes on every 2026-11-03 recording; flags the Stanley routing arm missing from the snapshot on all current recordings.
+- **Blind spot (by design):** two fields that are BOTH unsigned on a one-direction track agree perfectly; the steering check is what catches that, and only where steering changes sign.
+- **Consumers:** `server.py` (`/invariants`, `/meta.invariants`, header badge), `triage_engine.py` (pattern `measurement_contract_violation`, severity `measurement`, sorted first; report key `invariants`), CLI `tools/analyze/lint_recording_invariants.py`.
+- **Test:** `pytest tests/test_philviz_invariant_lint.py` — goldens (pre-fix expectation flips automatically when goldens are re-registered after 2026-10-17), fresh recordings (no FAIL; the only arm keys that may be missing are the six whose snapshot entry lagged their switch — see the 2026-11-24 note below), one planted violation per contract, triage ordering, Flask routes, CLI exit codes.
+- **2026-11-04 checks:** `brake_gain_by_speed` (plant step response, T-ACC-BRAKE-ACTUATOR-SATURATION) and `accel_tracking_measurement` (the accel-tracking PID's recorded acceleration vs the truth; WARN when the p50 ratio over |a| > 1 m/s² leaves 0.5–1.6 — stops read 0.96–1.08, steady following 0.75–0.80, the 2026-02-10 cross-filter formula ≈ 4.6; SKIP on recordings without `control/longitudinal_accel_tracking_measured_mps2`). Both WARN, not FAIL: the recording's conventions are intact, the plant / the controller's estimate is what is wrong. `ARM_KEYS` gained `control.longitudinal.accel_tracking_measured_accel_source` and `control.longitudinal.measured_jerk_cap_enabled`.
+- **2026-11-08 check — `lane_index_contract` (FAIL-class):** GT `selected_lane_index` / `ego_lane_index` in [0, lane_count) (2 until Phase 1 records `ground_truth/lane_count`); equal indices → equal centre offsets (< 0.01 m); different indices → offsets one lane width apart (± 0.1); `control/target_lane_index`, when present, integer in range. FAIL names the WRITER (GroundTruthReporter / AVBridge lane fields). SKIP when the GT lane fields are absent.
+- **2026-11-08 check — `wheel_slip_band` (WARN):** the tyre integrates cleanly — |forward slip| median ≤ 0.10 in every populated 1 m/s bin on steady pedals; WARN names the PLANT (WheelCollider single-step limit cycle in the 5–9 m/s band: `CarController.wheelSubsteps*`, player rebuild), never the inner loop / deadband / outer loop; SKIP when `vehicle/wheel_forward_slip` is absent. `speed_hold_authority` appends a tyre note when this check WARNs so a hold shortfall in the band is not read as the outer loop.
+- **2026-11-08 check — `throttle_band` (WARN):** the plant applies the commanded throttle near the posted limit; WARN when `vehicle/throttle_effective` is < 0.5 × `control/throttle` above 0.90 of `vehicle/speed_limit` (Unity's legacy speed-prevention band — fix the PLANT, `CarController.speedPreventionBandEnabled`, never the throttle cap or the outer loop) or when the hard clamp (`vehicle/speed_clamp_active`) fires on > 1 % of moving frames; SKIP when `throttle_effective` is absent (pre-rebuild player).
+- **2026-11-08 check — `posted_limit_in_target` (WARN):** the owner chain binds min(config target, posted limit) — `control/target_speed_final` above `vehicle/speed_limit` by > 0.10 m/s on > 2 % of moving planner frames names the chain (T-LONG-POSTED-LIMIT-NOT-IN-TARGET: hairpin_15's 15 mph straights were held by Unity's `CarController` clamp while the stack commanded 12.0); a second WARN fires when the runtime backstop owner `posted_limit_backstop` binds on > 1 % of frames (track YAML and Unity disagree on a segment's `speed_limit_mph`). SKIP on recordings whose snapshot predates `trajectory.velocity_profiler.posted_limit_ceiling` (legacy chain by construction). `ARM_KEYS` += that key. `speed_hold_authority` now passes `vehicle/speed_limit` to the predicate (hold error vs min(target, limit)).
+- **2026-11-05 — `steer_gain_by_speed` is judged per steering law:** bins are grouped by `control/stanley_active` (Stanley ≈ 0.97 on tight curves, LMPC ≈ 0.57 on straights since 2026-10-16); the spread rule applies within one law. mixed_radius had sat at spread 1.49 (11-03) and tipped to 1.71 (11-05) on the cross-law split alone — a blind spot, not a normalisation defect (T-LINT-STEER-GAIN-BY-CONTROLLER). Without the label the behaviour is unchanged.
+- **2026-11-24 — `snapshot_arm_keys` dates every key (T-LINT-SNAPSHOT-ARM-KEY-EPOCH):** `ARM_KEYS` is derived from `ARM_KEY_SINCE_UTC`, key → the UTC instant its
+  SWITCH came to exist. A recording made before that instant (`recording_provenance.recorded_at_utc`) cannot have run the switch: the key goes to
+  `value["predates"]`, is named in the detail, and is not a WARN. A recording made at or after it without the key keeps the WARN — the arm was live and
+  cannot be asserted. A recording with no readable `recorded_at_utc` is of unknown age and keeps the old rule (every absent key is missing) — the recorder
+  writes its metadata on `close()`, and the pool's three undated files have no `metadata` attribute at all. The stamp's format is pinned by
+  `test_the_base_config_snapshot_carries_every_arm_key`. There is no new severity: a finding with only predating keys is PASS. Pool on 2026-11-24 (1630 readable recordings): 1619 WARNed before, 119 after — 3 without an
+  instant, and 116 dated ones that miss only keys among the six whose snapshot entry arrived after their switch (recordings per key, one can miss
+  several: `control.interframe_extrapolation.enabled` 95, `experiment.steering_injection.enabled` 27, `trajectory.lane_reference_source` 18,
+  `perception.lookahead_row_source` 3, `control.regime.stanley_tight_curve_routing` 3, `trajectory.lateral_accel_budget_g` 2). WARN counts in
+  `suite_history` rows do not compare across this date.
+  - **Adding an arm key:** it goes in with its instant — `date -u +%Y-%m-%dT%H:%M:%SZ` in the commit that adds the switch, AND the key goes into the
+    snapshot `DataRecorder.write_runtime_config_snapshot` writes key by key, in that commit (`test_the_base_config_snapshot_carries_every_arm_key` fails otherwise). The instant is when the
+    switch exists, never when the snapshot began to carry it: too early leaves a WARN standing, too late hides a recording that ran an unassertable arm.
+  - **Re-deriving an instant:** the earliest of (a) the first commit with the switch in consumer code —
+    `git log --reverse -S<leaf> --format='%h %cI' -- av_stack av_stack.py control trajectory perception behavior bridge` (an MPC key by its `MPCParams`
+    field name, i.e. without `mpc_`: `from_config` adds the prefix, so the YAML key is not in the code); (b) the first revision of
+    `config/av_stack_config.yaml` whose parsed YAML has the dotted path (walk `git log --reverse -- config/av_stack_config.yaml`; do not `-S` the leaf
+    there, a leaf name recurs under other sections); (c) `recorded_at_utc` of the oldest recording that carries the key (a development run from the
+    uncommitted tree can precede the commit; 28 of the 46 instants are (c)).
+  - **Limit:** a run from the uncommitted tree made BEFORE the first recording that carried a key could have run the switch and reads as predating;
+    provenance has no dirty-tree flag to tell.
+
+### `tools/debug_visualizer/backend/issue_detector.py`
+
+- **Purpose:** Automatically flag problematic frames in a recording — extreme polynomial coefficients, high lateral error, perception failures, emergency stops, heading jumps.
+- **Use when:** You need a per-frame issue list rather than a global drive-summary verdict.
+- **Frames (2026-11-03):** `high_lateral_error`, `out_of_lane`, `centerline_cross` and the failure-frame search read the scored lateral frame and the scorer's GT out-of-lane mask via `backend/scoring_frames.py` (issue dicts carry `lateral_error_frame` / `out_of_lane_frame`). The mild-curve under-activation detectors, the MPC GT cross-track contract and the mpc_e_lat alignment check stay on `control/lateral_error` on purpose.
+
+### `tools/debug_visualizer/backend/layer_health.py`
+
+- **Purpose:** PhilViz Phase 3 layer-health scoring. Computes per-frame health scores (0.0–1.0) for each stack layer (Perception, Trajectory, Control) via a weighted linear combination of normalized signals.
+- **Use when:** You want a glanceable per-layer health timeline alongside the recording.
+- **Frames (2026-11-03):** the Control lateral term and the commanded-jerk dt come from `backend/scoring_frames.py`; the result carries `scoring_frames` labels.
+
+### `tools/debug_visualizer/backend/triage_engine.py`
+
+- **Purpose:** PhilViz Phase 5 triage. Matches failure patterns against a library of known issue signatures, computes per-layer attribution, and generates an ordered action checklist (each item linked to a code pointer, config lever, and fix hint).
+- **Use when:** You want the visualizer to suggest *what to do next* about a flagged failure, not just identify it.
+- **Frames (2026-11-03):** `lateral_rmse_m` / `lateral_p95` / `osc_slope` / grade oscillation read the scored lateral frame and `commanded_jerk_p95` the scored clock (`backend/scoring_frames.py`); the report carries `scoring_frames`; the inter-frame rate ratio now divides by the clock SPAN (the recorded clock starts at ~3 s, unity_time at Unity boot).
+- **Invariants (2026-11-03):** `_extract_aggregate_metrics` runs `backend/invariant_lint.py` and the report carries `invariants` (counts, fail/warn ids, FAIL/WARN findings); pattern `measurement_contract_violation` (severity `measurement`, `SEVERITY_ORDER` −1) sorts above every other match so a broken recording convention is read before any control pattern.
+- **Liveness fix (2026-11-03):** `_match_patterns` reads `code_pointer` / `config_lever` / `fix_hint` with `.get` — eight grade/regime patterns ship without them and the KeyError had been killing the whole `/triage-report` on any recording where one fired (every hill golden). `tests/test_philviz_invariant_lint.py` now renders the report on every golden and checks every pattern's keys.
+
+## Guardrails
+
+- Segmentation is the default across startup/replay tooling unless `--use-cv` is explicitly set.
+- For segmentation mode, scripts validate checkpoint presence and fail fast if missing.
+- For track-specific GT runs, prefer `start_ground_truth.sh` with explicit `--track-yaml`.
+
+## Stable Reminder Pattern
+
+To make this easy to rediscover in future sessions:
+
+- Keep this file path stable: `docs/SCRIPT_RUNBOOK.md`.
+- Keep links to this file in:
+  - `README.md`
+  - `docs/README.md`
+  - `docs/README_STARTUP.md`
+
+## Enforcement Rule
+
+This runbook is enforced by automation:
+
+- Local pre-commit hook: `runbook-sync` (see `.pre-commit-config.yaml`)
+- CI gate: "Enforce script runbook updates" (see `.github/workflows/tests.yml`)
+
+If script-like files change without updating `docs/SCRIPT_RUNBOOK.md`, the check fails.
+
+
+### `tools/analyze/acc_pipeline_analysis.py`
+
+- **Purpose:** Five-card ACC analysis (radar health, IDM state, safety layer, worst frames, composite 0–100 score). Invoked by `/acc-sweep` and the nightly ACC job.
+- **Unity launch behavior:** None — offline over an existing recording.
+- **Invocation:** `--file <path>` or `--latest`. A bare positional path errors.
+- **Silently returns no score** when `acc_active_pct < ACC_MIN_ACTIVE_FRAME_RATE` (~8–10%). For rejection scenarios (H9 adjacent-lane, H10 oncoming) and free-flow (H11) that is the *correct* outcome — ACC is meant to stay disengaged. **Do not read "n/a" as FAIL for those.**
+- **2026-08-14 fix — `_sign_flips_per_min` inflated every rate ~2.5×:**
+  1. `fps` defaulted to `30.0` and was never passed by either call site, but this stack captures at **~13 FPS** (`docs/agent/performance.md`). Duration was understated 2.3×, so every per-minute rate was overstated by the same factor. Now takes the measured rate from `d["fps"]`, derived from `camera/timestamps` in the loader.
+  2. The zero guard `s[s == 0] = 0` was a **no-op** — it assigned 0 to elements already 0, so the documented "treat zeros as same sign as previous" never happened and a signal passing through exact zero counted two spurious flips.
+  - Card 2's "IDM Sign Changes" had the same hardcoded 30.0, plus a `max(1.0, …)` that floored duration at one minute and under-reported any shorter run.
+  - **Effect:** the oscillation penalty was pegged at its −30 cap on *every* ACC scenario, so the score could neither rank scenarios nor detect improvement. After the fix, `highway_h3_hard_brake` reads 43.0/min instead of 109.5 and scores 90.6 GREEN instead of 87.2 YELLOW; H5 and H6 rise to ~99.5.
+  - Regression tests: `tests/test_acc_score.py::TestSignFlipsPerMin`. The 28 pre-existing ACC tests passed both before and after the bug — none exercised the rate denominator.
+- **If you add a per-minute metric here, take fps from `d["fps"]`. Never hardcode 30.**
+
+
+### `training/scripts/prepare_geometry_dataset.py`
+
+- **Purpose:** Build an isolated `geometry_visible_paint_v1` dataset from explicit whole-drive folds, using visible paint and projected track boundaries. All white boundaries count, including a left road edge.
+- **Invocation:** `venv/bin/python training/scripts/prepare_geometry_dataset.py --input-manifest /absolute/folds.json --output-dir /absolute/new-dataset`. Existing outputs are refused. Optional `--sample-every-s` and `--max-frames-per-recording` bound evenly spaced samples.
+- **Guards:** Proven source track/camera/image identity; independent Unity screen reprojection <=2 px; placeholder and nearby-traffic exclusions; source/code/track and per-PNG hashes. Inspect overlays and skip reasons. No Unity launch, training or active-weight mutation. Details: `training/TRAINING_GUIDE.md`.
+
+### `training/scripts/train_geometry_candidate.py`
+
+- **Purpose:** Bounded fine-tuning into isolated candidate folders with drive-level validation selection and one held-out test comparison.
+- **Invocation:** `venv/bin/python training/scripts/train_geometry_candidate.py --manifest /absolute/dataset/manifest.json --init-checkpoint data/segmentation_dataset/checkpoints/segnet_best.pt --output-dir /absolute/new-candidate`.
+- **Guards:** Dataset hashes/splits/readiness; foreground and left-edge metrics plus per-drive regressions; seeded learning-rate/epoch/patience/runtime limits. No active checkpoint replacement. Offline readiness does not authorize skipping live both-regime gates. Run only with Unity stopped.
+
+### `tools/analyze/analyze_fiducial_reprojection_static.py`
+
+- **Purpose:** Check camera projection against independently recorded Unity screen fiducials. Shared by geometry-label preparation.
+- **Camera pose:** Recorded camera X/Z are world coordinates, Y is the local mount height. `recorded_camera_pose` converts them using vehicle position/quaternion, preserving camera roll and grade. `project_world_points(..., camera_up=...)` also supports explicit camera-up input. Raw bridge field semantics remain unchanged.
+
+### `tools/analyze/export_video.py` and `tools/drive_video.py`
+
+- **Purpose:** Export front/top-down/split MP4 footage from recorded drives, including trimmed and ordered multi-drive clips. PhilViz's Export Video dialog uses the same exporter.
+- **Invocation and clip schema:** `venv/bin/python tools/analyze/export_video.py --help`; full examples in `tools/debug_visualizer/README.md`.
+- **Defaults:** Speed/maneuver labels ON; optional clean footage. Verified drive clock, sparse-frame holds, independent top-down timestamps, progress/cancel, no invented source frames. Use a new destination; do not encode during a live Unity drive.
+
+
+**Field-health straight-drive evidence (2026-12-05):** `check_field_health` keeps constant-field failures except three exactly zero lateral channels on independently corroborated, unexcited straight motion. Those are WARN/unobservable, never certified populated: map/GT, received/actual/commanded steer, world pose, headings and fixed lane intent must agree. Missing evidence or excitation retains FAIL. Original failed attempts must remain preserved; fresh continuation criteria are recorded before new runs. Tests: `tests/test_field_health_excitation.py`.
+
+
+**Geometry precision training (2026-12-05 round 2):** `train_geometry_candidate.py --loss-modes uniform_ce uniform_ce_iou --learning-rates 0.0001 0.0001` compares equal pixel weighting and equal weighting plus masked foreground soft-IoU. Defaults retain historical `weighted_ce`. `--baseline-checkpoint` separates the protected active comparison model from `--init-checkpoint` (the fixed earlier candidate); both byte hashes are protected. `--require-validation-before-test` defers the final test entirely until a validation-eligible candidate exists. Source/label/weight fingerprints and test-evaluation status are saved. Teacher, argmax and acceptance bars remain unchanged. Details: `docs/plans/o5-perception-precision-round2-2026-12-05.md`.
+
+
+**RGB refinement candidate (2026-12-05):** `train_geometry_candidate.py --model-architecture rgb_refine_v1` adds an input-resolution RGB/class-probability residual branch and freezes the base encoder/decoder. The last layer starts at zero (exact base-output identity); 467 parameters train. Canonical model loader supports explicit `segnet_rgb_refine_v1` versioned checkpoints; historical raw-state checkpoints retain the unchanged SimpleSegNet. Unknown/incomplete formats fail closed. Checkpoint metadata records the refined architecture and exact loaded byte hash. Use only isolated candidate outputs and the validation-before-test guard; no production default or checkpoint is changed. Plan: `docs/plans/o5-perception-refinement-2026-12-05.md`.
+
+
+**Lane-count-balanced training (2026-12-05):** `train_geometry_candidate.py --balance-lane-count` gives each proven lane-count group equal expected training exposure through seeded inverse-group-size sampling with replacement. The default remains shuffled sampling. Per-epoch sampled group counts and original group sizes are recorded; no validation/test sampling or label changes. Only manifest `lane_count` metadata controls the sampler, never a model input. Missing/invalid training lane counts fail closed. Plan: `docs/plans/o5-perception-data-balance-2026-12-05.md`.

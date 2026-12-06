@@ -1,0 +1,11 @@
+{
+  "scopes": [
+    "/Users/philtullai/Library/LaunchAgents",
+    "/Users/philtullai/av/tools/nightly",
+    "/Users/philtullai/av/training"
+  ],
+  "scheduled_training_reference_found": false,
+  "manual_legacy_writer": "/Users/philtullai/av/training/scripts/train_segmentation.py",
+  "manual_legacy_writer_sha256": "c721b2e58e1f9a58ebfab617e19d2f053cd823ef9afef4ffe662be47be348849",
+  "policy": "Training guide marks old two-lane pipeline reference-only; do not use as an O5 retrain or overwrite active model without updated/inspected labels."
+}

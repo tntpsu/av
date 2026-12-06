@@ -109,6 +109,8 @@ MIN_FRAMES = 30
 UTC_FMT = "%Y-%m-%dT%H:%M:%SZ"                # recording_provenance.recorded_at_utc; fixed width, so instants compare as strings
 ARM_KEY_SINCE_UTC = {
     "perception.lookahead_row_source": "2026-11-21T18:20:10Z",
+    "perception.lane_assignment": "2026-12-04T02:24:33Z",          # switch introduced 2a30be4; snapshot gap fixed 2026-12-05
+    "perception.single_line_completion": "2026-12-04T02:24:33Z",
     "trajectory.map_odometer_teleport_bound": "2026-11-21T20:32:42Z",
     "trajectory.map_odometer_seed_source": "2026-11-23T14:01:18Z",              # 2026-11-23: where the map odometer starts (track_yaml | gt_station_first_frame)
     "trajectory.speed_owner_mode": "2026-10-18T21:16:59Z",
@@ -162,8 +164,8 @@ ARM_KEY_SINCE_UTC = {
 }
 ARM_KEYS = tuple(ARM_KEY_SINCE_UTC)
 
-# Fields that must vary on any drive; a constant one is a recorder zero-fill (feedback_recorder_six_location_resize_list).
-# (not GT curvature: it is exactly 0 for a whole run on the straight ACC highway scenarios)
+# Constant fields normally identify recorder zero-fill. Zero lateral signals on a
+# corroborated, unexcited straight are unobservable instead (reported WARN below).
 MUST_VARY = (SPEED, STEERING_CMD, UNITY_TIME, AT_CAR_CROSS_TRACK, STEER_ACTUAL_DEG, "control/lateral_error")
 # Dataset groups that legitimately run on their own cadence (length != frame count is not a defect there).
 OWN_CADENCE_PREFIXES = ("camera/topdown", "camera/images", "unity_feedback/", "meta/", "recording_provenance", "events/")
@@ -1085,6 +1087,53 @@ def check_snapshot_arm_keys(f: h5py.File) -> Dict[str, Any]:
                     fields=[SNAPSHOT], motivated_by=ref)
 
 
+def _unexcited_straight_lateral_fields(f: h5py.File) -> Dict[str, Any]:
+    """Constant zero steering cannot prove a dropout when no turn was needed.
+
+    Require independent map/GT, received command, pose and lane-intent evidence.
+    This only downgrades an unidentifiable zero to WARN; it never certifies the
+    channel as populated or excuses a constant nonzero/curved/excited signal.
+    """
+    zero_fields = (GT_CURVATURE, CURVATURE_MAP_ABS, STEERING_CMD,
+                   STEER_ACTUAL_DEG, STEER_INPUT, AT_CAR_CROSS_TRACK)
+    names = zero_fields + (TARGET_LANE_IDX, GT_SEL_LANE_IDX,
+                           "vehicle/car_heading_deg", "vehicle/road_heading_deg")
+    arrays = {k: _arr(f, k) for k in names}
+    n = _frame_count(f)
+    if n < MIN_FRAMES or any(a is None or len(a) != n or not np.isfinite(a).all()
+                             for a in arrays.values()):
+        return {}
+    if any(np.any(arrays[k] != 0) for k in zero_fields):
+        return {}
+    target, selected = arrays[TARGET_LANE_IDX], arrays[GT_SEL_LANE_IDX]
+    if target[0] < 0 or np.any(target != target[0]) or np.any(selected != target):
+        return {}
+    if "control/lane_change_state" not in f:
+        return {}
+    state = np.asarray(f["control/lane_change_state"][:])
+    if len(state) != n or any((x.decode() if isinstance(x, bytes) else str(x)) != "keep"
+                              for x in state):
+        return {}
+    road, car = arrays["vehicle/road_heading_deg"], arrays["vehicle/car_heading_deg"]
+    wrap = lambda a: (a + 180) % 360 - 180
+    if np.max(np.abs(wrap(road - road[0]))) > 1e-4 or np.max(np.abs(wrap(car - road))) > 1e-4:
+        return {}
+    if "vehicle/position" not in f:
+        return {}
+    position = np.asarray(f["vehicle/position"][:], dtype=float)
+    if position.shape != (n, 3) or not np.isfinite(position).all():
+        return {}
+    delta = position[:, [0, 2]] - position[0, [0, 2]]
+    heading = np.deg2rad(road[0])
+    lateral = delta @ np.array([np.cos(heading), -np.sin(heading)])
+    travel = float(np.linalg.norm(delta[-1]))
+    if travel <= 1 or np.max(np.abs(lateral)) > 1e-4:
+        return {}
+    return {"fields": [STEERING_CMD, STEER_ACTUAL_DEG, AT_CAR_CROSS_TRACK],
+            "travel_m": travel, "lateral_motion_max_m": float(np.max(np.abs(lateral))),
+            "evidence_fields": [*names, "vehicle/position", "control/lane_change_state"]}
+
+
 def check_field_health(f: h5py.File) -> Dict[str, Any]:
     """All-NaN / zero-filled / wrong-length datasets and constant must-vary fields (recorder resize-list omissions)."""
     fid, title, ref = "field_health", "Recorded fields are populated (no zero-fill, no length drift, must-vary fields vary)", "feedback_recorder_six_location_resize_list (2026-10-18); acc_state_code idle label (2026-10-22)"
@@ -1118,20 +1167,27 @@ def check_field_health(f: h5py.File) -> Dict[str, Any]:
             if fin[0] == 0:
                 zero += 1
     frozen = [k for k in MUST_VARY if k in f and (lambda a: a is not None and len(a) >= MIN_FRAMES and np.nanstd(a) == 0)(_arr(f, k))]
+    straight = _unexcited_straight_lateral_fields(f) if frozen else {}
+    unexcited = [k for k in frozen if k in straight.get("fields", [])]
+    frozen = [k for k in frozen if k not in unexcited]
     problems = []
     if frozen:
         problems.append(f"must-vary fields constant: {', '.join(frozen)}")
     if bad_len:
         problems.append(f"length != {n_frames} frames: {', '.join(bad_len[:6])}" + (" …" if len(bad_len) > 6 else ""))
-    sev = "FAIL" if frozen else ("WARN" if bad_len else "PASS")
+    if unexcited:
+        problems.append(f"unexcited zero lateral fields on a corroborated straight: {', '.join(unexcited)} "
+                        "— population cannot be proved without excitation")
+    sev = "FAIL" if frozen else ("WARN" if bad_len or unexcited else "PASS")
     detail = (f"{len(names)} datasets; {constant} constant numeric ({zero} all-zero), {len(all_nan)} all-NaN, "
               f"{len(idle_labels)} constant string labels (idle values, not events)")
     if problems:
         detail += "; " + "; ".join(problems)
     return _finding(fid, title, sev, detail,
                     value={"n_datasets": len(names), "constant": constant, "all_zero": zero, "all_nan": all_nan[:40],
-                           "frozen_must_vary": frozen, "length_mismatch": bad_len[:40], "constant_labels": idle_labels[:40]},
-                    threshold="no constant must-vary field; lengths equal outside own-cadence groups",
+                           "frozen_must_vary": frozen, "unexcited_lateral": unexcited,
+                           "straight_motion_evidence": straight, "length_mismatch": bad_len[:40], "constant_labels": idle_labels[:40]},
+                    threshold="no constant excited must-vary field; unexcited straight zeros WARN; lengths equal outside own-cadence groups",
                     fields=list(MUST_VARY), motivated_by=ref)
 
 
@@ -2722,6 +2778,8 @@ def check_lookahead_row_vs_camera_model(f: h5py.File) -> Dict[str, Any]:
 def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
     """The perceived lane pair is the GT lane, in the same frame at the same lookahead (T-METRIC-PERCEPTION-STABILITY-FRAME, 2026-11-17).
 
+    Under the accuracy-aware ruler (2026-12-05), a mismatched pair WARNs on every road: no report-only or width-scale exemption.
+    The labels described below are legacy behavior, retained only when accuracy scoring is killed.
     The Perception stability score reads (perception − GT lane lines) since 2026-11-17 (`scoring_registry.PERCEPTION_STABILITY_REFERENCE`); it takes the
     variance about each stretch's own mean, so a constant offset between the two pairs is NOT charged — this check is where that offset is read. On
     straight frames outside lane-change windows the median centre offset is within 0.15 m and the width offset within 0.30 m (single-lane recordings:
@@ -2743,6 +2801,10 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
               f"(perceived {r['perceived_width_m']:.2f} m vs GT {r['gt_width_m']:.2f} m)")
     if abs(r["centre_offset_m"]) <= PERCEPTION_VS_GT_CENTRE_TOL_M and abs(r["width_offset_m"]) <= PERCEPTION_VS_GT_WIDTH_TOL_M:
         return _finding(fid, title, "PASS", detail, value=r, threshold=thr, fields=fields, motivated_by=ref)
+    if _sf.registry_switches()["perception_accuracy_scoring"]:
+        return _finding(fid, title, "WARN", detail + " — the perceived pair is not the GT lane within the diagnostic tolerances; "
+                        "accuracy is scored on all roads (no report-only exemption). Check detector, frame and lookahead before attributing the error.",
+                        value=r, threshold=thr, fields=fields, motivated_by=ref)
     if r["lane_count"] > 2:
         return _finding(fid, title, "PASS", detail + f" — labelled not-the-GT-lane: on this {r['lane_count']}-lane road the Perception layer is report-only "
                         "(T-PERC-MULTILANE-CV-FALLBACK); the stability score does not charge the offset, and no perception accuracy number of this "

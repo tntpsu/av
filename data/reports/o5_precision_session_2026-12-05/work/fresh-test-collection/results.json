@@ -1,0 +1,209 @@
+[
+  {
+    "track": "highway_3lane",
+    "start_distance_m": 400,
+    "requested_duration_s": 90,
+    "duration_s": 89.97126227617264,
+    "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_round2_20261205/recording_20261205_155209.h5",
+    "frames": 1941,
+    "real_images": 1941,
+    "cadence": {
+      "pattern": "awake-mixed",
+      "n_intervals": 1940,
+      "dt_median_ms": 49.99929999999608,
+      "dt_mean_ms": 46.386240541237115,
+      "regular_fraction": 0.45309278350515464,
+      "regular_window_ms": [
+        47.0,
+        53.0
+      ],
+      "render_hz": 59.6746101385074,
+      "render_state": "vsync-locked",
+      "render_frames_per_control": {
+        "2": 0.3974226804123711,
+        "3": 0.4520618556701031,
+        "4": 0.14329896907216494,
+        "other": 0.007216494845360799
+      },
+      "clock_field": "vehicle/timestamps"
+    },
+    "checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+    "layers": {
+      "Perception": 98.27975270479135,
+      "Trajectory": 99.65780106028174,
+      "Control": 99.99999767621469,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "SpeedCompliance": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "safety_events": 0,
+    "lint": {
+      "PASS": 30,
+      "WARN": 0,
+      "FAIL": 0,
+      "SKIP": 14,
+      "fail_ids": [],
+      "warn_ids": []
+    },
+    "valid": true
+  },
+  {
+    "track": "hairpin_15",
+    "start_distance_m": 30,
+    "requested_duration_s": 45,
+    "duration_s": 44.98395323753357,
+    "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_round2_20261205/recording_20261205_155348.h5",
+    "frames": 969,
+    "real_images": 969,
+    "cadence": {
+      "pattern": "awake-mixed",
+      "n_intervals": 968,
+      "dt_median_ms": 49.99920000000202,
+      "dt_mean_ms": 46.505477066115695,
+      "regular_fraction": 0.3915289256198347,
+      "regular_window_ms": [
+        47.0,
+        53.0
+      ],
+      "render_hz": 59.68795107495573,
+      "render_state": "vsync-locked",
+      "render_frames_per_control": {
+        "2": 0.42458677685950413,
+        "3": 0.3884297520661157,
+        "4": 0.18078512396694216,
+        "other": 0.006198347107438051
+      },
+      "clock_field": "vehicle/timestamps"
+    },
+    "checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+    "layers": {
+      "Perception": 100.0,
+      "Trajectory": 96.9991096682103,
+      "Control": 99.99991162520143,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "SpeedCompliance": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "safety_events": 0,
+    "lint": {
+      "PASS": 32,
+      "WARN": 2,
+      "FAIL": 0,
+      "SKIP": 10,
+      "fail_ids": [],
+      "warn_ids": [
+        "throttle_band",
+        "map_odometer_vs_gt"
+      ]
+    },
+    "valid": true
+  },
+  {
+    "track": "hill_highway",
+    "start_distance_m": 300,
+    "requested_duration_s": 75,
+    "duration_s": 65.11721158027649,
+    "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_round2_20261205/recording_20261205_155440.h5",
+    "frames": 1435,
+    "real_images": 1435,
+    "cadence": {
+      "pattern": "awake-mixed",
+      "n_intervals": 1434,
+      "dt_median_ms": 49.99920000000202,
+      "dt_mean_ms": 45.43274076708508,
+      "regular_fraction": 0.6506276150627615,
+      "regular_window_ms": [
+        47.0,
+        53.0
+      ],
+      "render_hz": 59.922713293544746,
+      "render_state": "vsync-locked",
+      "render_frames_per_control": {
+        "2": 0.3186889818688982,
+        "3": 0.6499302649930265,
+        "4": 0.027196652719665274,
+        "other": 0.004184100418409997
+      },
+      "clock_field": "vehicle/timestamps"
+    },
+    "checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+    "layers": {
+      "Perception": 100.0,
+      "Trajectory": 98.74447524415781,
+      "Control": 99.99997185075885,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "SpeedCompliance": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "safety_events": 0,
+    "lint": {
+      "PASS": 35,
+      "WARN": 1,
+      "FAIL": 0,
+      "SKIP": 8,
+      "fail_ids": [],
+      "warn_ids": [
+        "throttle_band"
+      ]
+    },
+    "valid": true
+  },
+  {
+    "track": "mixed_radius",
+    "start_distance_m": 120,
+    "requested_duration_s": 60,
+    "duration_s": 59.98373356461525,
+    "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_round2_20261205/recording_20261205_155552.h5",
+    "frames": 1313,
+    "real_images": 1313,
+    "cadence": {
+      "pattern": "awake-mixed",
+      "n_intervals": 1312,
+      "dt_median_ms": 49.99929999999608,
+      "dt_mean_ms": 45.73201097560976,
+      "regular_fraction": 0.6753048780487805,
+      "regular_window_ms": [
+        47.0,
+        53.0
+      ],
+      "render_hz": 59.98292847383679,
+      "render_state": "vsync-locked",
+      "render_frames_per_control": {
+        "2": 0.29801829268292684,
+        "3": 0.6753048780487805,
+        "4": 0.019817073170731708,
+        "other": 0.006859756097560954
+      },
+      "clock_field": "vehicle/timestamps"
+    },
+    "checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+    "layers": {
+      "Perception": 100.0,
+      "Trajectory": 98.20812487424517,
+      "Control": 99.99996411413095,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "SpeedCompliance": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "safety_events": 0,
+    "lint": {
+      "PASS": 35,
+      "WARN": 1,
+      "FAIL": 0,
+      "SKIP": 8,
+      "fail_ids": [],
+      "warn_ids": [
+        "throttle_band"
+      ]
+    },
+    "valid": true
+  }
+]

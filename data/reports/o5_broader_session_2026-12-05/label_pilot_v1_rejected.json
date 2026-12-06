@@ -1,0 +1,219 @@
+{
+  "schema": "geometry_visible_paint_v1",
+  "classes": {
+    "0": "background",
+    "1": "yellow road marking",
+    "2": "white road marking on any boundary",
+    "255": "uncertain/ignore"
+  },
+  "geometry_gate": "<=2px max independent Unity screen reprojection error, >=3 points",
+  "occlusion_policy": "Skip frames with nearby traffic; v1 does not claim occlusion coverage",
+  "split_policy": "Whole source-file SHA256 identity, explicit split or deterministic hash; duplicate sources rejected",
+  "source_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-label-pilot-input.json",
+  "source_manifest_sha256": "1cc6db1f8c2d0d34cd25fb5d23d5161d0cf2f1dd31f1fb6b884d6930da2c7d39",
+  "code_sha256": {
+    "training/scripts/prepare_geometry_dataset.py": "ad14c8bea6a484b4e873e7eda0cb109493c283161069b5bf7eb6f81a726c3bc7",
+    "training/utils/geometry_labels.py": "e6adfdfdc1d95c9aa34718caa3c2f844b46d9cdc4f8c01e2dfdad84a2631b07a",
+    "tools/analyze/analyze_fiducial_reprojection_static.py": "d3e5c4c93963b8b8ffc775d3168ed3d7aee4f163b75384fb584b08dbb495d217",
+    "tools/gt_path_curvature_replay.py": "7b741d3b61c718962d168fa8a28871390f48a0fb63c7a957672fd844e8d8d94f"
+  },
+  "parameters": {
+    "sample_every_s": 1.0,
+    "max_frames_per_recording": 10,
+    "min_foreground_pixels": 100
+  },
+  "frames": 0,
+  "by_split": {},
+  "skipped": {
+    "Camera reprojection": 43,
+    "Nearby traffic: conservative occlusion exclusion": 6,
+    "Camera placeholder": 226
+  },
+  "sources": [
+    {
+      "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-width-ab-20261205/B_L3b_awake/recording_20261205_103751.h5",
+      "source_sha256": "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1",
+      "split": "val",
+      "track_id": "highway_3lane_l3b_late_follower_commit_past",
+      "track_yaml": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/av-video-work/tracks/scenarios/highway_3lane_l3b_late_follower_commit_past.yml",
+      "track_sha256": "467485f315bf7c3d084261a73c184db51006810f10a7fe8b73e7946565e81656",
+      "start_s": 55.0,
+      "end_s": 85.0,
+      "sample_interval_s": 3.0,
+      "kept": 0,
+      "skipped": {
+        "Camera reprojection": 8,
+        "Nearby traffic: conservative occlusion exclusion": 2
+      },
+      "examples": {
+        "Camera reprojection": [
+          {
+            "frame": 1195,
+            "detail": "Camera reprojection error 21.706px > 2px"
+          },
+          {
+            "frame": 1262,
+            "detail": "Camera reprojection error 20.138px > 2px"
+          },
+          {
+            "frame": 1328,
+            "detail": "Camera reprojection error 21.541px > 2px"
+          }
+        ],
+        "Nearby traffic: conservative occlusion exclusion": [
+          {
+            "frame": 1710,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          },
+          {
+            "frame": 1773,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          }
+        ]
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_112235.h5",
+      "source_sha256": "e0722da5b4ad1ccda81fb8056f953235f7bf500bc572fecfc07fcd9180ce25c7",
+      "split": "train",
+      "track_id": "i79_nb_km37_c4_abort_accelerating_follower",
+      "track_yaml": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/av-video-work/tracks/scenarios/i79_nb_km37_c4_abort_accelerating_follower.yml",
+      "track_sha256": "4966284f40c1e7bd2ab955cc3932cc7597e8f2d62886cfefa9a258f5fb400c08",
+      "start_s": 55.0,
+      "end_s": 80.0,
+      "sample_interval_s": 2.5,
+      "kept": 0,
+      "skipped": {
+        "Nearby traffic: conservative occlusion exclusion": 4,
+        "Camera reprojection": 6
+      },
+      "examples": {
+        "Nearby traffic: conservative occlusion exclusion": [
+          {
+            "frame": 1199,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          },
+          {
+            "frame": 1253,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          },
+          {
+            "frame": 1307,
+            "detail": "Nearby traffic: conservative occlusion exclusion"
+          }
+        ],
+        "Camera reprojection": [
+          {
+            "frame": 1417,
+            "detail": "Camera reprojection error 3.084px > 2px"
+          },
+          {
+            "frame": 1471,
+            "detail": "Camera reprojection error 47.399px > 2px"
+          },
+          {
+            "frame": 1525,
+            "detail": "Camera reprojection error 94.730px > 2px"
+          }
+        ]
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_030229.h5",
+      "source_sha256": "bb2f285958a1f76067a437c70a35b946eee131c07fb96b9598f560c39599eebf",
+      "split": "test",
+      "track_id": "hairpin_15",
+      "track_yaml": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/av-video-work/tracks/hairpin_15.yml",
+      "track_sha256": "9c5e7b365581127766738f1b9047cd4b626d457b6142d4b444dc6daebccb5d5b",
+      "start_s": 10.0,
+      "end_s": 55.0,
+      "sample_interval_s": 4.5,
+      "kept": 0,
+      "skipped": {
+        "Camera placeholder": 62,
+        "Camera reprojection": 10
+      },
+      "examples": {
+        "Camera reprojection": [
+          {
+            "frame": 198,
+            "detail": "Camera reprojection error 43.715px > 2px"
+          },
+          {
+            "frame": 286,
+            "detail": "Camera reprojection error 54.883px > 2px"
+          },
+          {
+            "frame": 374,
+            "detail": "Camera reprojection error 34.526px > 2px"
+          }
+        ]
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261202_030201.h5",
+      "source_sha256": "fbb5b66de803e8d5f8ef450175dce21b6f141311a85d014f7121b23b7438a539",
+      "split": "test",
+      "track_id": "hill_highway",
+      "track_yaml": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/av-video-work/tracks/hill_highway.yml",
+      "track_sha256": "4b97c45151393a38056e0592f9c55cac94acf65b7e0c59a4fb6f2458291998c9",
+      "start_s": 10.0,
+      "end_s": 55.0,
+      "sample_interval_s": 4.5,
+      "kept": 0,
+      "skipped": {
+        "Camera placeholder": 61,
+        "Camera reprojection": 10
+      },
+      "examples": {
+        "Camera reprojection": [
+          {
+            "frame": 198,
+            "detail": "Camera reprojection error 147.740px > 2px"
+          },
+          {
+            "frame": 286,
+            "detail": "Camera reprojection error 261.431px > 2px"
+          },
+          {
+            "frame": 396,
+            "detail": "Camera reprojection error 262.501px > 2px"
+          }
+        ]
+      }
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261203_030236.h5",
+      "source_sha256": "5ab80854d83fe4e4149d04e0ba85cec00389ac42e0ffae2476b0c6364545269f",
+      "split": "train",
+      "track_id": "s_loop",
+      "track_yaml": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/av-video-work/tracks/s_loop.yml",
+      "track_sha256": "8d0b7c981393681425fa7251dc1d8efdab3dcfa1f9c0909d0469f265ff6503b6",
+      "start_s": 10.0,
+      "end_s": 55.0,
+      "sample_interval_s": 4.5,
+      "kept": 0,
+      "skipped": {
+        "Camera reprojection": 9,
+        "Camera placeholder": 103
+      },
+      "examples": {
+        "Camera reprojection": [
+          {
+            "frame": 198,
+            "detail": "Camera reprojection error 50.457px > 2px"
+          },
+          {
+            "frame": 308,
+            "detail": "Camera reprojection error 37.526px > 2px"
+          },
+          {
+            "frame": 418,
+            "detail": "Camera reprojection error 37.286px > 2px"
+          }
+        ]
+      }
+    }
+  ],
+  "samples": []
+}

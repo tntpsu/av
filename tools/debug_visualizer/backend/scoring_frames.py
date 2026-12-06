@@ -50,6 +50,8 @@ from scoring_registry import (  # noqa: E402
     OUT_OF_LANE_FALLBACK_HALF_WIDTH_M,
     OUT_OF_LANE_GT_FRAME,
     PERCEPTION_STABILITY_REFERENCE,
+    PERCEPTION_DETECTION_BASIS,
+    PERCEPTION_ACCURACY_SCORING,
     POSE_RATE_TIME_BASE,
     SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE,
     LANE_TIME_IN_TARGET_EXCLUDES_MANOEUVRE,
@@ -110,6 +112,8 @@ def registry_switches() -> Dict[str, object]:
         "lane_change_run_end_censoring": LANE_CHANGE_RUN_END_CENSORING,   # 2026-11-17: a change still reachable at the run end is `incomplete`, unscored
         "lane_change_abort_scoring": LANE_CHANGE_ABORT_SCORING,   # Phase 4 (2026-11-14): justified aborts unpenalised, their return not a change
         "perception_stability_reference": PERCEPTION_STABILITY_REFERENCE,   # 2026-11-17: Perception stability variance vs the GT lane lines
+        "perception_detection_basis": PERCEPTION_DETECTION_BASIS,
+        "perception_accuracy_scoring": PERCEPTION_ACCURACY_SCORING,
         "oscillation_growth_amplitude_floor_m": OSCILLATION_GROWTH_AMPLITUDE_FLOOR_M,   # 2026-11-21: a stretch is GROWING only when its last window is at least this (0.0 = legacy)
         "oscillation_growth_end_ratio_min": OSCILLATION_GROWTH_END_RATIO_MIN,   # 2026-11-21: last window >= this × the earlier median = DIVERGING — 0.0 = off, NOT promoted (T-METRIC-OSC-GROWTH-END-ANCHOR)
         "pose_rate_time_base": POSE_RATE_TIME_BASE,   # 2026-12-01 (T-LC-OVERHEAD-RULER-POSE-CLOCK): a lane-change rate formed from a POSE is on the physics clock the pose was computed on

@@ -1,0 +1,24 @@
+{
+  "recordings": [
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_joint_round7_20261205/recording_20261205_170544.h5",
+      "split": "test",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_joint_round7_20261205/recording_20261205_170707.h5",
+      "split": "test",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_joint_round7_20261205/recording_20261205_170757.h5",
+      "split": "test",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_joint_round7_20261205/recording_20261205_170919.h5",
+      "split": "test",
+      "start_s": 5
+    }
+  ]
+}

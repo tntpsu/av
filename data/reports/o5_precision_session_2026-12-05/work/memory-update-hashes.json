@@ -1,0 +1,42 @@
+[
+  {
+    "path": "docs/agent/current_state.md",
+    "before": "ffdb17419e08d1a720b3afc989026892f209c4908ee33c24733a5d6ff983cbb1",
+    "after": "d1c0ad276c2911208ceed98b96a28d3352360900af80c107e6bb6fa4122c4044"
+  },
+  {
+    "path": "docs/agent/tasks.md",
+    "before": "2cbfa1705469f98f7cca0e472bc47ae5827058c47fe2f2214eda81d96b535d28",
+    "after": "763b04e809f030a184953af521305f7a439480ed0b47aeb1f27a499118539511"
+  },
+  {
+    "path": "docs/agent/roadmap.md",
+    "before": "1f37f4f278989a0207b40bd899e1386f50cbc327d18b42677dbcd3410736dbde",
+    "after": "f35238f9b729761e4559063de342eda60cf8ed8896c84426ec603c15c1ca1710"
+  },
+  {
+    "path": "docs/agent/README.md",
+    "before": "b109c8b73627fc123a760f4a5b2c9dc2fb800a28e68c7090542d2727de8134a1",
+    "after": "d36abf6f444db89336e0c0f11c0a855cbc3416fcfaa3a1210538a73bba89fd62"
+  },
+  {
+    "path": "docs/agent/architecture.md",
+    "before": "25a6c4e45edf4b96b89b2b0ed4227da945dadc0cfa4fe6efc6ada07fbefa7211",
+    "after": "a5165943a23dd48e35d0d65d5c91f697c8678e63584e864f67c5281e375ed14d"
+  },
+  {
+    "path": "training/TRAINING_GUIDE.md",
+    "before": "6af16357edcc07ca069ab6f7354d4764bf36fdc00d3660ee2244fd17bb34c7de",
+    "after": "3db5a972d95d5901cfd66393e7f91bf2f103a48f845cdce56af5bc323f5789ea"
+  },
+  {
+    "path": "docs/SCRIPT_RUNBOOK.md",
+    "before": "501ec934de0152664b06a2ec149d51f7aa4dfc58c0a8e4fcfb1fef5f6ff09a46",
+    "after": "7c6bff0a0e204d17a7d122431ceef827154775260d4764c9890bd4875af8be1f"
+  },
+  {
+    "path": "data/reports/experiment_journal.json",
+    "before": "6a99305ef4598b68ee330d5364a4ee90e9581173655b52b8c973a10ec09988ea",
+    "after": "25987d23faa2c980b81ef32bc4974e639525f1f112c1a2568bc5a6406cc6570c"
+  }
+]

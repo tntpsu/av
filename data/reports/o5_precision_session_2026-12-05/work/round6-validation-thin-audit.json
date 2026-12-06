@@ -1,0 +1,37 @@
+{
+  "validation_only": true,
+  "test_sources_read": false,
+  "candidate_sha256": "ca788003793b15e16058d69861475736a9ce8905fad2a8222d1fba94f2d3e607",
+  "by_track": {
+    "highway_3lane_l3b_late_follower_commit_past": {
+      "paint_pixels": 25406,
+      "missed_pixels": 2387,
+      "missed_within_1px_of_prediction": 1154,
+      "missed_within_2px_of_prediction": 1298,
+      "missed_within_3px_of_prediction": 1428,
+      "left_pixels": 10328,
+      "left_missed": 344,
+      "missed_near_2px_fraction": 0.543778801843318
+    },
+    "highway_65": {
+      "paint_pixels": 44658,
+      "missed_pixels": 1140,
+      "missed_within_1px_of_prediction": 729,
+      "missed_within_2px_of_prediction": 762,
+      "missed_within_3px_of_prediction": 812,
+      "left_pixels": 11381,
+      "left_missed": 710,
+      "missed_near_2px_fraction": 0.6684210526315789
+    },
+    "i79_nb_km3_steep_curve": {
+      "paint_pixels": 131558,
+      "missed_pixels": 3620,
+      "missed_within_1px_of_prediction": 2357,
+      "missed_within_2px_of_prediction": 2509,
+      "missed_within_3px_of_prediction": 2603,
+      "left_pixels": 34726,
+      "left_missed": 1912,
+      "missed_near_2px_fraction": 0.6930939226519337
+    }
+  }
+}

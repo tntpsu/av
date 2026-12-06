@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "selection": "Fixed middle retained frame per source, all four fresh test sources inspected before candidate inference",
+  "max_reprojection_error_px": 0.008752546451586917,
+  "frames": 238,
+  "notes": [
+    "White boundaries on all lanes retained",
+    "Dash gaps and hood excluded",
+    "Curves/grades align with visible paint",
+    "Teacher and acceptance thresholds unchanged"
+  ]
+}

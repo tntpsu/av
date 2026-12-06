@@ -19,7 +19,7 @@ Run `/revalidate` in these situations:
 `$ARGUMENTS` parsing:
 - A single recording path (e.g., `data/recordings/recording_20260421_230013.h5`) → revalidate that one recording
 - A track name (e.g., `g2_stop_on_grade`) → find the most recent recording for that track and revalidate
-- `--golden` → revalidate all 5 golden recordings listed in `tests/fixtures/golden_recordings.json`
+- `--golden` → revalidate all registered golden recordings listed in `tests/fixtures/golden_recordings.json`
 - `--baselines` → revalidate every recording that backs `tests/fixtures/scoring_baselines.json`
 - `--since <git-ref>` → revalidate every recording newer than the commit (typical: `--since HEAD~5` after a scoring change)
 - Empty → default to `--golden`

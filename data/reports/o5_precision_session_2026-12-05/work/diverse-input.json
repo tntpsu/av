@@ -1,0 +1,59 @@
+{
+  "recordings": [
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_172322.h5",
+      "split": "train",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_172511.h5",
+      "split": "train",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_172603.h5",
+      "split": "train",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_172712.h5",
+      "split": "train",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_172848.h5",
+      "split": "val",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_172941.h5",
+      "split": "val",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_173033.h5",
+      "split": "val",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_173125.h5",
+      "split": "test",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_173247.h5",
+      "split": "test",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_173333.h5",
+      "split": "test",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_173416.h5",
+      "split": "test",
+      "start_s": 5
+    }
+  ]
+}

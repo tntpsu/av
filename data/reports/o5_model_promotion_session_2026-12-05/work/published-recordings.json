@@ -1,0 +1,482 @@
+[
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_175607.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_175607.h5",
+    "sha256": "2b048b9c9ee6af87d8aa0caf327ad74908d665d2fe4caa8ae71e0f1d74b147fd",
+    "bytes": 163123230
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_175932.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_175932.h5",
+    "sha256": "e96cab39f67d4999e0befe2f01f4719a5e0d9f85f8a0e5658945d4ab1f034e35",
+    "bytes": 164913244
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_180337.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_180337.h5",
+    "sha256": "c1b70c0c74be13f5eacf844ae94f00d5f8c252a5f97e416c0c0cb2d24e8f859c",
+    "bytes": 216718217
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_180700.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_180700.h5",
+    "sha256": "48b263c03f498e03d8a9e8637f7c0ee5893d38da0a77e46222c52d1d2cbb9725",
+    "bytes": 131475078
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_180950.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_180950.h5",
+    "sha256": "a5fc78bc76af0e492d7d8482bc80b70c5a1beb7c7c8cb7eb03f9258846ab7bc5",
+    "bytes": 180421861
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_191119.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_191119.h5",
+    "sha256": "a89146f4b1a591423df05d250e4398b92dbe1c2e1703bb3018419e831effc28d",
+    "bytes": 161000583
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_191447.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_191447.h5",
+    "sha256": "3e1de15b6a20f1dc9922bdd848c86fb0fc51d3f867797f449109fbce7bc0bb0f",
+    "bytes": 163597981
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_191856.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_191856.h5",
+    "sha256": "f23315ad2cdfed661dceedf40229717b00eb4aa77eaa7cfe917c0586637dea58",
+    "bytes": 213866405
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_192223.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_192223.h5",
+    "sha256": "194bc6de0c7555282196e1c7a3750af7e1dfeaa195c4f346f0f785181c5094f9",
+    "bytes": 128180938
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_192517.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_192517.h5",
+    "sha256": "7cfbd167753d49c051a7f017f91018413d44eefe07d03d9997f44a4c66732d4c",
+    "bytes": 178518648
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_193432.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_193432.h5",
+    "sha256": "9b53d9274d1ff2d21919602e84fd314f536f082a285b61f6cc55848a66e9f3bc",
+    "bytes": 236077545
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_193646.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_193646.h5",
+    "sha256": "094b884dcb9986408b2c4df0a7015d42d5074eb0131ab2c5a9ed9df987767ab7",
+    "bytes": 235617009
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_193858.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_193858.h5",
+    "sha256": "f29cad6cf2cd8d2d8e1756107c08c073ff035400c2ad6de1b584eebdc87660ce",
+    "bytes": 156320372
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_194041.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_194041.h5",
+    "sha256": "b2358e351bc9a64a5a9299125277e68d135495170a7d48dda7a41b9bc08e2d4d",
+    "bytes": 156730828
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_194223.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_194223.h5",
+    "sha256": "a60ecf6865431cbfebbf69ba3ff5efa0e2177a4fdc1d8bc08d9de663aee53eae",
+    "bytes": 208213895
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_194447.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_194447.h5",
+    "sha256": "382567dd665012e312256f3b4bc92834ddfb6ed65d57b0b711d42ffdff16a30c",
+    "bytes": 159585293
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_194630.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_194630.h5",
+    "sha256": "bd405fee6b928597e335a3af424e974914b8186997e532a3c4d3c5bed77c0a12",
+    "bytes": 209155741
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_195857.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_195857.h5",
+    "sha256": "1a3491f2588cdfe4cffc243c7aec514dab00aa790bc2a0251423cc9fe5520e85",
+    "bytes": 240977472
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_200108.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_200108.h5",
+    "sha256": "9959cdc5bcb268925381a4901e8df40e5681cdd740b3f39109115a28bf92291f",
+    "bytes": 240458521
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_200318.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_200318.h5",
+    "sha256": "f963e4d6f4dece9e92ab4d10783698b586ce7091c1d4a827bbb869b6f64ed16f",
+    "bytes": 161077460
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_200458.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_200458.h5",
+    "sha256": "8ad9d94e9d3ad5d93c591ea37117d04f6a4e2678c3f713012b143506b654e122",
+    "bytes": 159291081
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_200639.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_200639.h5",
+    "sha256": "a60cf644c7fad3ef0d20636a465b8088b4aba616bbed9138db02115c5522b4c2",
+    "bytes": 212637665
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_200900.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_200900.h5",
+    "sha256": "666ffdd985941ce28eb8f89f000e0ffd3d686070b55f262b466afb77714b2f8c",
+    "bytes": 162377990
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_201042.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_201042.h5",
+    "sha256": "67e9c1d0d03c35a79eb240bc09295c2e601004326a636c643da1c7eeb6d65f0a",
+    "bytes": 213200505
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_201252.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_201252.h5",
+    "sha256": "ee4f566fdc377783ab4ab08350aede8d4a6ffa90e1e72fffe16e90259b61b8f7",
+    "bytes": 213154260
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_201502.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_201502.h5",
+    "sha256": "63ea7555639213745d4137084383589cb2cc2a53f029ecf93a8775e6452dbb72",
+    "bytes": 160144686
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_201643.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_201643.h5",
+    "sha256": "e97140c6ca3f70059fdb456977d06aa55777a86e8bff2b5ed55dd4e28298c636",
+    "bytes": 162494934
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_201824.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_201824.h5",
+    "sha256": "0615a6468d51d562004837c5833da795dac54467b06abf707f88b1ad681c4bb3",
+    "bytes": 162268232
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_202016.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_202016.h5",
+    "sha256": "cc0a7cd0088b496acd0e236f22994d8d5882039d3acfdd628b6f302ceb3735f2",
+    "bytes": 161141004
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_202158.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_202158.h5",
+    "sha256": "deaf0a09aba1c2afb2c1ff04557fbf81747264269a4bdf7ec8ba0d67aab54af9",
+    "bytes": 179841304
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_202339.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_202339.h5",
+    "sha256": "df5190a2a0f84173d8a4b0e4941de3d0b148baf32657daa7e1418f6340cc2e56",
+    "bytes": 178767532
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_202519.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_202519.h5",
+    "sha256": "9b79e8a50704913298fa8529973c731763cff347b163c8551b72cbcf8f3f4ec3",
+    "bytes": 157825720
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_202701.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_202701.h5",
+    "sha256": "a5202d228ca56636fb8aac9554404f99c7d658ba2aa7fc11f5109fff3bcfbbfc",
+    "bytes": 163544176
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_202844.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_202844.h5",
+    "sha256": "2b4177d59874df8e71e77805e8fe12edef006557b89cca557ed2b0f15601e608",
+    "bytes": 158776617
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_203037.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_203037.h5",
+    "sha256": "59217c5e2f7ecc712d79fac2d4d7c62d41e2a9977679a98a1580afad27808f8f",
+    "bytes": 166793549
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_203220.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_203220.h5",
+    "sha256": "64ceb66e521322e522fec6dd1bf3234365b68ddeaf588e2aa7838e1bb3d5bb0b",
+    "bytes": 169066282
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_203403.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_203403.h5",
+    "sha256": "e6a2534d69ec4a8e8e00ccc92a48ad983f29181392eb2d971548dc0792140560",
+    "bytes": 169995438
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_203543.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_203543.h5",
+    "sha256": "b80cda5f73f9fa3e3cee4a6c8bd81bedb3d771735644afbe4de2ea3dae38f210",
+    "bytes": 160376683
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_203724.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_203724.h5",
+    "sha256": "f145f9fa811903ebd9f333aeecc720deac4b014f34228e22af82bc691db7e561",
+    "bytes": 219350163
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_203936.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_203936.h5",
+    "sha256": "129f392ada19a402715dd93283106963219b38dd795a528646990a6ce21ba68e",
+    "bytes": 164871735
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204129.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_204129.h5",
+    "sha256": "b352c9647c2089f4a86734bd3b91872d6a0b136a46e2f5fcd184c05d5d8e69a9",
+    "bytes": 213965747
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204340.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_204340.h5",
+    "sha256": "6f32df2c674706f5032723240e4c80da14765f29a03e54b465a59d3f942ea7c5",
+    "bytes": 160783386
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204521.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_204521.h5",
+    "sha256": "9b68cb886c605f7cb9787210aa6216968d225b7fe9207d22609f6c4f15fcc71b",
+    "bytes": 125545343
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204629.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_204629.h5",
+    "sha256": "593ea7ae731f31b057fb38630159ed48710678e0404e84a00c8bb0f82d314981",
+    "bytes": 111210288
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204740.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_204740.h5",
+    "sha256": "90e4db3c9a2693a60e3697fb176b7ee344b9d4d4c6f841843583abc37b99cc88",
+    "bytes": 112810466
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204850.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_204850.h5",
+    "sha256": "83baa1ceb59198d56c24939e8c7830dac7d21ee5d310a1c707c00094a8d40ae8",
+    "bytes": 120691835
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_205013.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_205013.h5",
+    "sha256": "7ac5cc4f7af196b364bd7ac95af050503ba8523ab39f5d0e122b0351f96f2042",
+    "bytes": 665588487
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_205648.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_205648.h5",
+    "sha256": "6c38866191a0ca3efc7d326ed0ad682e0ba6ba76469a9e6b7809af695c5ff32d",
+    "bytes": 678805668
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_210321.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_210321.h5",
+    "sha256": "dfce0b43823bdd285a8ffd72e059008bd031d24f7da0da2b75a8eef30ee0c69a",
+    "bytes": 670550552
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_210949.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_210949.h5",
+    "sha256": "f6a87f2834604a5b33cb11641e7470c369417ab6a1f8e528fb846fea9abc681b",
+    "bytes": 676932738
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_211622.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_211622.h5",
+    "sha256": "6be6bf97c7e611d3b3990991736e52eabece4052955ff8edaf46678a4561b6e5",
+    "bytes": 655467577
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_212327.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_212327.h5",
+    "sha256": "df824fe07b09dcab4c9d699970e181e62452f885a0d4de295b2dca29d4166c7f",
+    "bytes": 208817733
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_212542.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_212542.h5",
+    "sha256": "8a3c8cea81690a11c9fcacd703cf8edc81b442502d3f663e5c1c3ca0af93bdaf",
+    "bytes": 155112188
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_212726.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_212726.h5",
+    "sha256": "c900bbed40eb5d7103f120ddca2f2bd3e1690c9b133d634a6ae956542f56a33e",
+    "bytes": 160586412
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_212910.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_212910.h5",
+    "sha256": "80658def0ece0a12854189ed290c26951326b614c7d17bc2c8973f08b64c0ebb",
+    "bytes": 160091970
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_213054.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_213054.h5",
+    "sha256": "cf173dc171f8a51150dc3fd2f784fc178b446e61a7b413a28f23c334714ee8ba",
+    "bytes": 159785159
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_213249.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_213249.h5",
+    "sha256": "cb42566e3473df77b60c2df6192c5a1b9cb7aa815d1b30a71801c8255125b369",
+    "bytes": 175172945
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_213434.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_213434.h5",
+    "sha256": "f836969d9cd4e15033d5797ee0e5bc46acc0cfd733cba1372283732322254007",
+    "bytes": 176489396
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_213617.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_213617.h5",
+    "sha256": "fbd46398f24b0cc372e18f453747cb1c56a1171b2ce9b23011207bf95550dbd8",
+    "bytes": 155359271
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_213803.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_213803.h5",
+    "sha256": "7f5597e31885cefd22b0432b4676f3a6671c751c36b5c4a7eff36b84120ff5e7",
+    "bytes": 163642718
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_213948.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_213948.h5",
+    "sha256": "957a555f41f78f69e71ecfc4cd268205f7b273e5559e1ec73986299224ebc900",
+    "bytes": 159670181
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_214135.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_214135.h5",
+    "sha256": "a6fd9d793cb5b8b71d3a98c1cfcb17c1785b4bac83d97a90a47935e8ef907ed1",
+    "bytes": 166308042
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_214332.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_214332.h5",
+    "sha256": "7a7e0343626156272ab9e54c8e439a06369000150b95c0ee51ce39b6b6d1ebd6",
+    "bytes": 168458836
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_214519.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_214519.h5",
+    "sha256": "614710971135c77bf3097235170ad57f17f37eb21327ccb0669d721b83961992",
+    "bytes": 165572618
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_214704.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_214704.h5",
+    "sha256": "c9fccc1cb699788d46cdad1a2c232d23f4d36bd7353bf819959f37778a4e57aa",
+    "bytes": 156297131
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_214848.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_214848.h5",
+    "sha256": "01670956b84b8237a03f01cb47f092235c05552887f1c6b09822643ee04d3d11",
+    "bytes": 218349167
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215104.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_215104.h5",
+    "sha256": "8e669da67c15a450358dafffe4afcffd14757d977ca9bdc9fdc15feacdf5602f",
+    "bytes": 162453720
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215248.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_215248.h5",
+    "sha256": "81da03aea509375b5805e5bf37acc4f8b93ad5e63a4d251629afde9a37e03105",
+    "bytes": 210305678
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215514.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_215514.h5",
+    "sha256": "a3146204876e5f71a72f20fd88f0980aee212910037ac76cf07adba26f737c4d",
+    "bytes": 159435902
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215700.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_215700.h5",
+    "sha256": "e2eeeb6e96837a69636ca3893988011daaa9316564b4ac07d94658ef56c46f88",
+    "bytes": 122520309
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215812.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_215812.h5",
+    "sha256": "21604be964cfa33c83ff5f314de44802f3ff7e8762403692960589356c8cb50e",
+    "bytes": 108075330
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215926.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_215926.h5",
+    "sha256": "b9bf91085db9d8b2e98879cd062261a401a56d5e6569193bbb09f7c0fe0d49fc",
+    "bytes": 109728089
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_220040.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_220040.h5",
+    "sha256": "9a58299fc1b53d87c10d3f49fa54a5e7ec2b7ad4de8d53051ceb5b1b545c4b87",
+    "bytes": 119489384
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_220154.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_220154.h5",
+    "sha256": "952be04a5d45cdcb86a697b0c83a33ab08e63da6eb3152f59cf9e376eadab678",
+    "bytes": 652234144
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_220843.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_220843.h5",
+    "sha256": "1d1febb18389569957490c326a5db6287a233e5dfbee22e9153279db47637454",
+    "bytes": 667184181
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_221520.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_221520.h5",
+    "sha256": "4647dac68d35344e5e97c1658073a09a154a3304a825977ab631b5f5c948fa50",
+    "bytes": 661157031
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_222152.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_222152.h5",
+    "sha256": "a3e83de0007b72b1c520d7d325082d2a1bfc5d61328c2c316b812aa37ce7ee57",
+    "bytes": 663012302
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_222830.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_222830.h5",
+    "sha256": "26851f6bf42f140d1ccaf5c1015173d7e476e6dbb68123010ab7e04061764f18",
+    "bytes": 647847532
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/default-probes/recording_20261205_223909.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_223909.h5",
+    "sha256": "7d4b80e2a490f4bfbeb12744da107a7a1a867a1b24298d2f251b788c33ba5b00",
+    "bytes": 162004922
+  },
+  {
+    "source": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/default-probes/recording_20261205_224052.h5",
+    "path": "/Users/philtullai/av/data/recordings/recording_20261205_224052.h5",
+    "sha256": "d089afdc161cfd60b4b4f3e138cc58774f40910ae108e7e4abe97ddcecdfdf04",
+    "bytes": 159565372
+  }
+]

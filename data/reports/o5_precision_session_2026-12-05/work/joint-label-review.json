@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "review": "12 overlays inspected across every new source at early/mid/late frames: visible paint cores align, dash gaps, road edges, curves/grades and hood exclusion preserved. Teacher unchanged.",
+  "samples": 230,
+  "source_counts": {
+    "highway_3lane": 70,
+    "hairpin_15": 36,
+    "hill_highway": 69,
+    "mixed_radius": 55
+  },
+  "exclusions": {
+    "Fewer than three visible screen fiducials": 1
+  },
+  "max_independent_screen_error_px": 0.020322341682159618,
+  "gate_px": 2,
+  "test_model_inference_before_selection": false,
+  "manifest": "/Users/philtullai/av/data/segmentation_geometry_test_20261205_round7/manifest.json"
+}

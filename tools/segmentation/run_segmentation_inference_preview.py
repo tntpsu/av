@@ -16,7 +16,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from perception.models.segmentation_model import SimpleSegNet
+from perception.models.segmentation_model import load_segmentation_model
 
 
 def _collect_images(dataset_dir: Path) -> List[Path]:
@@ -28,10 +28,10 @@ def _overlay(image: np.ndarray, mask: np.ndarray, alpha: float = 0.5) -> np.ndar
     yellow = np.array([255, 255, 0], dtype=np.uint8)
     white = np.array([255, 255, 255], dtype=np.uint8)
 
-    left_mask = mask == 1
-    right_mask = mask == 2
-    overlay[left_mask] = (alpha * overlay[left_mask] + (1 - alpha) * yellow).astype(np.uint8)
-    overlay[right_mask] = (alpha * overlay[right_mask] + (1 - alpha) * white).astype(np.uint8)
+    yellow_mask = mask == 1
+    white_mask = mask == 2
+    overlay[yellow_mask] = (alpha * overlay[yellow_mask] + (1 - alpha) * yellow).astype(np.uint8)
+    overlay[white_mask] = (alpha * overlay[white_mask] + (1 - alpha) * white).astype(np.uint8)
     return overlay
 
 
@@ -70,9 +70,7 @@ def main() -> None:
     samples = random.sample(images, k=min(args.num_samples, len(images)))
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = SimpleSegNet().to(device)
-    model.load_state_dict(torch.load(args.checkpoint, map_location=device))
-    model.eval()
+    model = load_segmentation_model(args.checkpoint, device)
 
     size = (args.img_width, args.img_height)
     for image_path in samples:

@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "completed": 10,
+  "planned": 10,
+  "failure": null,
+  "checkpoint_sha256": {
+    "A": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+    "B": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261"
+  },
+  "config_sha256": "ef016cefadbaf1b0d952380b7d7eb6a5761c01cb92d45c3c7da4932c81c56ba2",
+  "model_source_sha256": "7978c6533184ad55e2ebceee60936b8b28ccf1a780010db119ca707f4379932a",
+  "scope": "Awake only; no promotion or sensor-only claim"
+}

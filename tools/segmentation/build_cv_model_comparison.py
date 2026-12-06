@@ -19,17 +19,17 @@ from pathlib import Path as _Path
 sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
 
 from perception.models.lane_detection import SimpleLaneDetector
-from perception.models.segmentation_model import SimpleSegNet
+from perception.models.segmentation_model import load_segmentation_model
 
 
 def _overlay(image: np.ndarray, mask: np.ndarray, alpha: float = 0.5) -> np.ndarray:
     overlay = image.copy()
     yellow = np.array([255, 255, 0], dtype=np.uint8)
     white = np.array([255, 255, 255], dtype=np.uint8)
-    left_mask = mask == 1
-    right_mask = mask == 2
-    overlay[left_mask] = (alpha * overlay[left_mask] + (1 - alpha) * yellow).astype(np.uint8)
-    overlay[right_mask] = (alpha * overlay[right_mask] + (1 - alpha) * white).astype(np.uint8)
+    yellow_mask = mask == 1
+    white_mask = mask == 2
+    overlay[yellow_mask] = (alpha * overlay[yellow_mask] + (1 - alpha) * yellow).astype(np.uint8)
+    overlay[white_mask] = (alpha * overlay[white_mask] + (1 - alpha) * white).astype(np.uint8)
     return overlay
 
 
@@ -56,7 +56,7 @@ def _cv_overlay(
 
 
 def _model_overlay(
-    model: nn.Module, image: np.ndarray, size: Tuple[int, int], device: torch.device, alpha: float
+    model: torch.nn.Module, image: np.ndarray, size: Tuple[int, int], device: torch.device, alpha: float
 ) -> np.ndarray:
     resized = cv2.resize(image, size, interpolation=cv2.INTER_LINEAR)
     tensor = torch.from_numpy(resized.astype(np.float32) / 255.0).permute(2, 0, 1).unsqueeze(0)
@@ -93,9 +93,7 @@ def main() -> None:
     samples = random.sample(images, k=min(args.num_samples, len(images)))
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = SimpleSegNet().to(device)
-    model.load_state_dict(torch.load(args.checkpoint, map_location=device))
-    model.eval()
+    model = load_segmentation_model(args.checkpoint, device)
 
     detector = SimpleLaneDetector()
     size = (args.img_width, args.img_height)

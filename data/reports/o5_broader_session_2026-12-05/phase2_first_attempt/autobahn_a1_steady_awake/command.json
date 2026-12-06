@@ -1,0 +1,1 @@
+["caffeinate", "-d", "-u", "-i", "/Users/philtullai/av/start_av_stack.sh", "--build-unity-player", "--run-unity-player", "--track-yaml", "tracks/scenarios/autobahn_a1_steady.yml", "--duration", "120", "--camera-stride", "22"]

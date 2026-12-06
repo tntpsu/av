@@ -1,0 +1,133 @@
+{
+  "validation_only": true,
+  "candidate_sha256": "04962949358f5cbfc36c3e8c6e634a163d29cee3044b677ef209e4201e5b5e77",
+  "by_track": {
+    "highway_3lane_l3b_late_follower_commit_past": {
+      "status": "measured",
+      "foreground_iou": 0.5693229364777482,
+      "left_edge_recall": 0.9883810999225406,
+      "left_edge_pixels": 10328,
+      "hood_false_foreground_rate": 0.0007245735343778995,
+      "tp": 23948,
+      "fp": 16658,
+      "fn": 1458,
+      "precision": 0.5897650593508349,
+      "recall": 0.9426119814217114,
+      "fp_regions": {
+        "fp_within_1px": 0.6426,
+        "fp_within_2px": 0.834,
+        "fp_above_fit_band": 0.0,
+        "fp_hood": 0.0053,
+        "fp_photometric_paint": 0.1639
+      },
+      "photometric_oracle": {
+        "status": "measured",
+        "foreground_iou": 0.5703518383633658,
+        "left_edge_recall": 0.7911502711076684,
+        "left_edge_pixels": 10328,
+        "hood_false_foreground_rate": 0.0,
+        "tp": 18010,
+        "fp": 6171,
+        "fn": 7396
+      }
+    },
+    "highway_65": {
+      "status": "measured",
+      "foreground_iou": 0.8091452014013687,
+      "left_edge_recall": 0.9974518935067217,
+      "left_edge_pixels": 11381,
+      "hood_false_foreground_rate": 0.0010993016485657352,
+      "tp": 44575,
+      "fp": 10431,
+      "fn": 83,
+      "precision": 0.8103661418754318,
+      "recall": 0.9981414304267993,
+      "fp_regions": {
+        "fp_within_1px": 0.8689,
+        "fp_within_2px": 0.9748,
+        "fp_above_fit_band": 0.0,
+        "fp_hood": 0.0282,
+        "fp_photometric_paint": 0.3088
+      },
+      "photometric_oracle": {
+        "status": "measured",
+        "foreground_iou": 0.6530122757318225,
+        "left_edge_recall": 0.4754415253492663,
+        "left_edge_pixels": 11381,
+        "hood_false_foreground_rate": 0.0,
+        "tp": 34577,
+        "fp": 8292,
+        "fn": 10081
+      }
+    },
+    "i79_nb_km3_steep_curve": {
+      "status": "measured",
+      "foreground_iou": 0.7914707675222857,
+      "left_edge_recall": 0.9934343143465991,
+      "left_edge_pixels": 34726,
+      "hood_false_foreground_rate": 0.00122044988849726,
+      "tp": 131138,
+      "fp": 34131,
+      "fn": 420,
+      "precision": 0.7934821412364085,
+      "recall": 0.996807491752687,
+      "fp_regions": {
+        "fp_within_1px": 0.8327,
+        "fp_within_2px": 0.9528,
+        "fp_above_fit_band": 0.0,
+        "fp_hood": 0.0425,
+        "fp_photometric_paint": 0.2787
+      },
+      "photometric_oracle": {
+        "status": "measured",
+        "foreground_iou": 0.649439609451878,
+        "left_edge_recall": 0.48842365950584576,
+        "left_edge_pixels": 34726,
+        "hood_false_foreground_rate": 0.0,
+        "tp": 101636,
+        "fp": 24940,
+        "fn": 29922
+      }
+    }
+  },
+  "preview_samples": [
+    {
+      "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-width-ab-20261205/B_L3b_awake/recording_20261205_103751.h5",
+      "source_sha256": "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1",
+      "track_id": "highway_3lane_l3b_late_follower_commit_past",
+      "split": "val",
+      "sha256": {
+        "image": "133f9f536f3d36610ea3942b9c6a9a23fe8983075908f2b773c28bd7ce2880a9",
+        "mask": "650986a52b4a444f7c5a844312756b7755fd9ef9baf9aab9d5b248eafbdf7bca",
+        "overlay": "2db9654e02986cb45ed55231bb0e528e55d20144f0877a15754cff99aa2cf81b",
+        "boundaries": "2004585441343c2c2071c45194ac84bf43e280bcc448707aae37e585b4756a43"
+      },
+      "frame": 1413,
+      "time_s": 65.24999681,
+      "image": "val/images/3cb3cf7e4731_001413.png",
+      "mask": "val/masks/3cb3cf7e4731_001413.png",
+      "overlay": "val/overlays/3cb3cf7e4731_001413.png",
+      "boundaries": "val/boundaries/3cb3cf7e4731_001413.png",
+      "schema": "geometry_visible_paint_v1",
+      "projection": {
+        "points": 5,
+        "mean_error_px": 0.0004332699869765876,
+        "max_error_px": 0.0010198172719833474
+      },
+      "pixels": {
+        "0": 303631,
+        "1": 0,
+        "2": 2697,
+        "255": 872
+      },
+      "boundary_pixels": {
+        "0": 1059,
+        "1": 827,
+        "2": 567,
+        "3": 244
+      },
+      "station_m": 847.7714233398438,
+      "lane_count": 3
+    }
+  ]
+}

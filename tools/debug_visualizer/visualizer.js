@@ -10076,8 +10076,7 @@ class Visualizer {
     }
 
     async exportVideo() {
-        alert('Video export not yet implemented. This would require server-side processing with FFmpeg.');
-        // TODO: Implement video export using MediaRecorder API or server-side FFmpeg
+        window.PhilVizVideoExport.open(this.currentRecording);
     }
     
     async analyzePolynomialFitting() {

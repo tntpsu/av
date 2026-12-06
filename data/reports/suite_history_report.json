@@ -1,8 +1,8 @@
 {
  "schema_version": "suite_history_v1",
- "generated_at": "2026-11-29T04:06:26",
- "scorer_hash": "8435468fc7",
- "scorer_hash_current": "8435468fc7",
+ "generated_at": "2026-12-05T22:44:48",
+ "scorer_hash": "d774347b8e",
+ "scorer_hash_current": "d774347b8e",
  "scorer_epochs_in_ledger": [
   "85e2b0ed68",
   "2e35d54d78",
@@ -17,80 +17,36 @@
   "bc89acbdd6",
   "14c21dbdbd",
   "840e8dd3c9",
-  "8435468fc7"
+  "8435468fc7",
+  "7579e2d482",
+  "d774347b8e"
  ],
- "rows_total": 504,
- "rows_same_scorer": 46,
+ "rows_total": 1643,
+ "rows_same_scorer": 169,
  "window": 5,
- "family": "acc",
+ "family": "all",
  "max_baseline_age_days": 45,
  "tracks": [
   {
-   "track_id": "hill_g1_grade_following_v2",
-   "family": "acc",
-   "n_rows": 1,
-   "latest": {
-    "recording": "recording_20261007_195140.h5",
-    "recorded_at": "2026-10-07T23:51:40",
-    "overall": 89.91,
-    "layers": {
-     "Perception": 100.0,
-     "Trajectory": 82.28,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "SpeedCompliance": 30.08
-    },
-    "min_layer": 30.08,
-    "all_layers_pass": false,
-    "stack_commit": "72c9b3d6",
-    "arms": {
-     "speed_owner_mode": null,
-     "lateral_accel_budget_g": null,
-     "mpc_plant_gain_model": null,
-     "mpc_curvature_sign": null,
-     "mpc_interframe_curvature_source": null,
-     "stanley_tight_curve_routing": null,
-     "steering_injection": null
-    },
-    "invariants": {
-     "FAIL": 1,
-     "WARN": 7,
-     "fail_ids": [
-      "curvature_sign_vs_steering"
-     ]
-    }
-   },
-   "baseline_window": 0,
-   "flags": [
-    "CONTRACT_FAIL",
-    "STALE",
-    "NO_HISTORY"
-   ],
-   "age_days": 53,
-   "excluded_old_rows": 0
-  },
-  {
    "track_id": "autobahn_a1_steady",
    "family": "acc",
-   "n_rows": 2,
+   "n_rows": 4,
    "latest": {
-    "recording": "recording_20261128_041008.h5",
-    "recorded_at": "2026-11-28T09:10:08",
-    "overall": 99.96,
+    "recording": "recording_20261205_195857.h5",
+    "recorded_at": "2026-12-06T00:58:57",
+    "overall": 99.97,
     "layers": {
      "Perception": 100.0,
-     "Trajectory": 99.85,
+     "Trajectory": 99.87,
      "Control": 100.0,
      "LongitudinalComfort": 100.0,
      "Safety": 100.0,
      "SignalIntegrity": 100.0,
      "LaneCompliance": 100.0
     },
-    "min_layer": 99.85,
+    "min_layer": 99.87,
     "all_layers_pass": true,
-    "stack_commit": "114e403a",
+    "stack_commit": "5e81f707",
     "arms": {
      "speed_owner_mode": "unified_profile",
      "lateral_accel_budget_g": 0.12,
@@ -106,81 +62,11 @@
      "fail_ids": []
     }
    },
-   "baseline_window": 1,
-   "flags": [
-    "THIN_HISTORY"
-   ],
-   "age_days": 1,
-   "baseline_span_days": 6,
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 8,
    "baseline_overall_median": 99.97,
-   "delta_overall": -0.01,
-   "layer_deltas": {
-    "Safety": 0.0,
-    "Trajectory": -0.03,
-    "Control": 0.0,
-    "Perception": 0.0,
-    "LongitudinalComfort": 0.0,
-    "SignalIntegrity": 0.0
-   },
-   "layer_drops": [],
-   "trend_slope_per_run": null,
-   "series": [
-    {
-     "recorded_at": "2026-11-22",
-     "overall": 99.97,
-     "min_layer": 99.88,
-     "commit": "0ebe0741"
-    },
-    {
-     "recorded_at": "2026-11-28",
-     "overall": 99.96,
-     "min_layer": 99.85,
-     "commit": "114e403a"
-    }
-   ]
-  },
-  {
-   "track_id": "autobahn_a2_hard_brake",
-   "family": "acc",
-   "n_rows": 2,
-   "latest": {
-    "recording": "recording_20261123_041338.h5",
-    "recorded_at": "2026-11-23T09:13:38",
-    "overall": 99.98,
-    "layers": {
-     "Perception": 100.0,
-     "Trajectory": 99.91,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 99.91,
-    "all_layers_pass": true,
-    "stack_commit": "ad27f9dc",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 1,
-   "flags": [
-    "THIN_HISTORY"
-   ],
-   "age_days": 6,
-   "baseline_span_days": 5,
-   "baseline_overall_median": 99.98,
    "delta_overall": 0.0,
    "layer_deltas": {
     "Safety": 0.0,
@@ -191,246 +77,202 @@
     "SignalIntegrity": 0.0
    },
    "layer_drops": [],
-   "trend_slope_per_run": null,
+   "trend_slope_per_run": 0.003000000000001535,
    "series": [
     {
-     "recorded_at": "2026-11-18",
-     "overall": 99.98,
-     "min_layer": 99.91,
-     "commit": "d7b79b75"
+     "recorded_at": "2026-11-28",
+     "overall": 99.96,
+     "min_layer": 99.85,
+     "commit": "114e403a"
     },
     {
-     "recorded_at": "2026-11-23",
+     "recorded_at": "2026-12-05",
+     "overall": 99.97,
+     "min_layer": 99.87,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.97,
+     "min_layer": 99.9,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.97,
+     "min_layer": 99.87,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "autobahn_a2_hard_brake",
+   "family": "acc",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_200108.h5",
+    "recorded_at": "2026-12-06T01:01:08",
+    "overall": 99.97,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.9,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.9,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 5,
+   "baseline_overall_median": 99.98,
+   "delta_overall": -0.01,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": -0.01,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.020999999999999373,
+   "series": [
+    {
+     "recorded_at": "2026-12-01",
      "overall": 99.98,
      "min_layer": 99.91,
-     "commit": "ad27f9dc"
+     "commit": "f2dd1c5e"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.74,
+     "min_layer": 97.95,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.98,
+     "min_layer": 99.91,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.97,
+     "min_layer": 99.9,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "hairpin_15",
+   "family": "lateral",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_192223.h5",
+    "recorded_at": "2026-12-06T00:22:23",
+    "overall": 99.28,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 96.91,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 96.91,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 2,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 1,
+   "baseline_overall_median": 99.27,
+   "delta_overall": 0.01,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.01,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.003999999999997783,
+   "series": [
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.26,
+     "min_layer": 96.85,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.29,
+     "min_layer": 96.94,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.27,
+     "min_layer": 96.9,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.28,
+     "min_layer": 96.91,
+     "commit": "5e81f707"
     }
    ]
   },
   {
    "track_id": "highway_3lane_l2_pass_slow_lead",
    "family": "acc",
-   "n_rows": 3,
+   "n_rows": 6,
    "latest": {
-    "recording": "recording_20261127_040651.h5",
-    "recorded_at": "2026-11-27T09:06:51",
-    "overall": 97.3,
+    "recording": "recording_20261205_224052.h5",
+    "recorded_at": "2026-12-06T03:40:52",
+    "overall": 99.79,
     "layers": {
-     "Perception": 77.0,
-     "Trajectory": 99.16,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "SpeedCompliance": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 77.0,
-    "all_layers_pass": false,
-    "stack_commit": "e0e2a81f",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 2,
-   "flags": [],
-   "age_days": 2,
-   "baseline_span_days": 4,
-   "baseline_overall_median": 97.29,
-   "delta_overall": 0.01,
-   "layer_deltas": {
-    "Safety": 0.0,
-    "Trajectory": 0.0,
-    "Control": 0.0,
-    "Perception": 0.09,
-    "LongitudinalComfort": 0.0,
-    "SignalIntegrity": 0.0,
-    "SpeedCompliance": 0.0
-   },
-   "layer_drops": [],
-   "trend_slope_per_run": 0.0049999999999954525,
-   "series": [
-    {
-     "recorded_at": "2026-11-23",
-     "overall": 97.29,
-     "min_layer": 76.83,
-     "commit": "8b27353f"
-    },
-    {
-     "recorded_at": "2026-11-25",
-     "overall": 97.29,
-     "min_layer": 77.0,
-     "commit": "61f02936"
-    },
-    {
-     "recorded_at": "2026-11-27",
-     "overall": 97.3,
-     "min_layer": 77.0,
-     "commit": "e0e2a81f"
-    }
-   ]
-  },
-  {
-   "track_id": "highway_3lane_l3_abort_accelerating_follower",
-   "family": "acc",
-   "n_rows": 2,
-   "latest": {
-    "recording": "recording_20261125_152951.h5",
-    "recorded_at": "2026-11-25T20:29:51",
-    "overall": 96.67,
-    "layers": {
-     "Perception": 71.06,
-     "Trajectory": 99.27,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "SpeedCompliance": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 71.06,
-    "all_layers_pass": false,
-    "stack_commit": "61f02936",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 1,
-   "flags": [
-    "THIN_HISTORY"
-   ],
-   "age_days": 4,
-   "baseline_span_days": 2,
-   "baseline_overall_median": 96.63,
-   "delta_overall": 0.04,
-   "layer_deltas": {
-    "Safety": 0.0,
-    "Trajectory": 0.18,
-    "Control": 0.0,
-    "Perception": 0.06,
-    "LongitudinalComfort": 0.0,
-    "SignalIntegrity": 0.0,
-    "SpeedCompliance": 0.0
-   },
-   "layer_drops": [],
-   "trend_slope_per_run": null,
-   "series": [
-    {
-     "recorded_at": "2026-11-23",
-     "overall": 96.63,
-     "min_layer": 71.0,
-     "commit": "8b27353f"
-    },
-    {
-     "recorded_at": "2026-11-25",
-     "overall": 96.67,
-     "min_layer": 71.06,
-     "commit": "61f02936"
-    }
-   ]
-  },
-  {
-   "track_id": "highway_3lane_l3b_late_follower_commit_past",
-   "family": "acc",
-   "n_rows": 2,
-   "latest": {
-    "recording": "recording_20261127_041016.h5",
-    "recorded_at": "2026-11-27T09:10:16",
-    "overall": 97.33,
-    "layers": {
-     "Perception": 77.07,
-     "Trajectory": 99.25,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "SpeedCompliance": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 77.07,
-    "all_layers_pass": false,
-    "stack_commit": "e0e2a81f",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 1,
-   "flags": [
-    "THIN_HISTORY"
-   ],
-   "age_days": 2,
-   "baseline_span_days": 4,
-   "baseline_overall_median": 97.3,
-   "delta_overall": 0.03,
-   "layer_deltas": {
-    "Safety": 0.0,
-    "Trajectory": 0.08,
-    "Control": 0.0,
-    "Perception": 0.05,
-    "LongitudinalComfort": 0.0,
-    "SignalIntegrity": 0.0,
-    "SpeedCompliance": 0.0
-   },
-   "layer_drops": [],
-   "trend_slope_per_run": null,
-   "series": [
-    {
-     "recorded_at": "2026-11-23",
-     "overall": 97.3,
-     "min_layer": 77.02,
-     "commit": "8b27353f"
-    },
-    {
-     "recorded_at": "2026-11-27",
-     "overall": 97.33,
-     "min_layer": 77.07,
-     "commit": "e0e2a81f"
-    }
-   ]
-  },
-  {
-   "track_id": "highway_3lane_l3c_reactive_aggressive_follower",
-   "family": "acc",
-   "n_rows": 3,
-   "latest": {
-    "recording": "recording_20261127_041200.h5",
-    "recorded_at": "2026-11-27T09:12:00",
-    "overall": 96.93,
-    "layers": {
-     "Perception": 73.63,
+     "Perception": 99.86,
      "Trajectory": 99.18,
      "Control": 100.0,
      "LongitudinalComfort": 100.0,
@@ -439,9 +281,187 @@
      "SpeedCompliance": 100.0,
      "LaneCompliance": 100.0
     },
-    "min_layer": 73.63,
-    "all_layers_pass": false,
-    "stack_commit": "e0e2a81f",
+    "min_layer": 99.18,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 5,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 4,
+   "baseline_overall_median": 99.75,
+   "delta_overall": 0.04,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.12,
+    "Control": 0.0,
+    "Perception": 0.01,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 1.5720000000000018,
+   "series": [
+    {
+     "recorded_at": "2026-12-02",
+     "overall": 88.91,
+     "min_layer": 0.0,
+     "commit": "080a15fb"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.55,
+     "min_layer": 97.91,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.77,
+     "min_layer": 99.06,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.79,
+     "min_layer": 99.16,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.75,
+     "min_layer": 98.98,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.79,
+     "min_layer": 99.18,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_3lane_l3_abort_accelerating_follower",
+   "family": "acc",
+   "n_rows": 5,
+   "latest": {
+    "recording": "recording_20261205_213803.h5",
+    "recorded_at": "2026-12-06T02:38:03",
+    "overall": 99.75,
+    "layers": {
+     "Perception": 99.83,
+     "Trajectory": 99.0,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.0,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 6,
+   "baseline_overall_median": 99.54,
+   "delta_overall": 0.21,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.09,
+    "Control": 0.0,
+    "Perception": 1.73,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 2.192,
+   "series": [
+    {
+     "recorded_at": "2026-11-30",
+     "overall": 88.86,
+     "min_layer": 0.0,
+     "commit": "449c195a"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.57,
+     "min_layer": 98.11,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.52,
+     "min_layer": 98.09,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.71,
+     "min_layer": 98.85,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.75,
+     "min_layer": 99.0,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_3lane_l3b_late_follower_commit_past",
+   "family": "acc",
+   "n_rows": 5,
+   "latest": {
+    "recording": "recording_20261205_191447.h5",
+    "recorded_at": "2026-12-06T00:14:47",
+    "overall": 99.79,
+    "layers": {
+     "Perception": 99.85,
+     "Trajectory": 99.15,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.15,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
     "arms": {
      "speed_owner_mode": "unified_profile",
      "lateral_accel_budget_g": 0.12,
@@ -457,55 +477,67 @@
      "fail_ids": []
     }
    },
-   "baseline_window": 2,
+   "baseline_window": 4,
    "flags": [],
-   "age_days": 2,
-   "baseline_span_days": 4,
-   "baseline_overall_median": 96.93,
-   "delta_overall": 0.0,
+   "age_days": -1,
+   "baseline_span_days": 1,
+   "baseline_overall_median": 99.48,
+   "delta_overall": 0.31,
    "layer_deltas": {
     "Safety": 0.0,
-    "Trajectory": 0.08,
+    "Trajectory": -0.01,
     "Control": 0.0,
-    "Perception": -0.15,
+    "Perception": 2.94,
     "LongitudinalComfort": 0.0,
     "SignalIntegrity": 0.0,
     "SpeedCompliance": 0.0
    },
    "layer_drops": [],
-   "trend_slope_per_run": 0.025000000000005684,
+   "trend_slope_per_run": 0.08900000000000148,
    "series": [
     {
-     "recorded_at": "2026-11-23",
-     "overall": 96.88,
-     "min_layer": 73.32,
-     "commit": "8b27353f"
+     "recorded_at": "2026-12-05",
+     "overall": 99.49,
+     "min_layer": 96.9,
+     "commit": "5e81f707"
     },
     {
-     "recorded_at": "2026-11-26",
-     "overall": 96.98,
-     "min_layer": 74.23,
-     "commit": "23cc9803"
+     "recorded_at": "2026-12-05",
+     "overall": 99.48,
+     "min_layer": 96.91,
+     "commit": "5e81f707"
     },
     {
-     "recorded_at": "2026-11-27",
-     "overall": 96.93,
-     "min_layer": 73.63,
-     "commit": "e0e2a81f"
+     "recorded_at": "2026-12-05",
+     "overall": 99.46,
+     "min_layer": 96.92,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.77,
+     "min_layer": 99.1,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.79,
+     "min_layer": 99.15,
+     "commit": "5e81f707"
     }
    ]
   },
   {
-   "track_id": "highway_3lane_l3d_two_reactive_followers",
+   "track_id": "highway_3lane_l3c_reactive_aggressive_follower",
    "family": "acc",
-   "n_rows": 4,
+   "n_rows": 5,
    "latest": {
-    "recording": "recording_20261127_041342.h5",
-    "recorded_at": "2026-11-27T09:13:42",
-    "overall": 97.29,
+    "recording": "recording_20261205_214135.h5",
+    "recorded_at": "2026-12-06T02:41:35",
+    "overall": 99.76,
     "layers": {
-     "Perception": 77.01,
-     "Trajectory": 99.11,
+     "Perception": 99.69,
+     "Trajectory": 99.1,
      "Control": 100.0,
      "LongitudinalComfort": 100.0,
      "Safety": 100.0,
@@ -513,9 +545,1397 @@
      "SpeedCompliance": 100.0,
      "LaneCompliance": 100.0
     },
-    "min_layer": 77.01,
-    "all_layers_pass": false,
-    "stack_commit": "e0e2a81f",
+    "min_layer": 99.1,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 3,
+   "baseline_overall_median": 99.47,
+   "delta_overall": 0.3,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.05,
+    "Control": 0.0,
+    "Perception": 2.57,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 2.194,
+   "series": [
+    {
+     "recorded_at": "2026-12-03",
+     "overall": 88.9,
+     "min_layer": 0.0,
+     "commit": "02975706"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.49,
+     "min_layer": 97.1,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.44,
+     "min_layer": 97.14,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.71,
+     "min_layer": 98.92,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.76,
+     "min_layer": 99.1,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_3lane_l3d_two_reactive_followers",
+   "family": "acc",
+   "n_rows": 5,
+   "latest": {
+    "recording": "recording_20261205_214332.h5",
+    "recorded_at": "2026-12-06T02:43:32",
+    "overall": 99.78,
+    "layers": {
+     "Perception": 99.71,
+     "Trajectory": 99.19,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.19,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 3,
+   "baseline_overall_median": 99.45,
+   "delta_overall": 0.33,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.06,
+    "Control": 0.0,
+    "Perception": 2.81,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 2.2039999999999993,
+   "series": [
+    {
+     "recorded_at": "2026-12-03",
+     "overall": 88.9,
+     "min_layer": 0.0,
+     "commit": "02975706"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.47,
+     "min_layer": 96.89,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.44,
+     "min_layer": 96.91,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.75,
+     "min_layer": 99.08,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.78,
+     "min_layer": 99.19,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_3lane_l4_stay_when_unsafe",
+   "family": "acc",
+   "n_rows": 5,
+   "latest": {
+    "recording": "recording_20261205_213617.h5",
+    "recorded_at": "2026-12-06T02:36:17",
+    "overall": 99.97,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.87,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.87,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 2,
+   "baseline_overall_median": 99.86,
+   "delta_overall": 0.11,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.03,
+    "Control": 0.0,
+    "Perception": 0.92,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 2.3810000000000002,
+   "series": [
+    {
+     "recorded_at": "2026-12-04",
+     "overall": 88.11,
+     "min_layer": 0.0,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.86,
+     "min_layer": 99.05,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.86,
+     "min_layer": 99.11,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.95,
+     "min_layer": 99.82,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.97,
+     "min_layer": 99.87,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_3lane_l5_pass_and_return",
+   "family": "acc",
+   "n_rows": 5,
+   "latest": {
+    "recording": "recording_20261205_213948.h5",
+    "recorded_at": "2026-12-06T02:39:48",
+    "overall": 99.8,
+    "layers": {
+     "Perception": 99.84,
+     "Trajectory": 99.21,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.21,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 6,
+   "baseline_overall_median": 99.56,
+   "delta_overall": 0.24,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.1,
+    "Control": 0.0,
+    "Perception": 1.96,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 2.1950000000000003,
+   "series": [
+    {
+     "recorded_at": "2026-11-30",
+     "overall": 88.91,
+     "min_layer": 0.0,
+     "commit": "c7502db4"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.58,
+     "min_layer": 97.88,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.53,
+     "min_layer": 97.89,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.75,
+     "min_layer": 99.03,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.8,
+     "min_layer": 99.21,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_65",
+   "family": "lateral",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_215812.h5",
+    "recorded_at": "2026-12-06T02:58:12",
+    "overall": 99.97,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.85,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.85,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 2,
+   "baseline_overall_median": 99.96,
+   "delta_overall": 0.01,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.01,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.005000000000001137,
+   "series": [
+    {
+     "recorded_at": "2026-12-04",
+     "overall": 99.96,
+     "min_layer": 99.84,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.94,
+     "min_layer": 99.72,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.96,
+     "min_layer": 99.84,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.97,
+     "min_layer": 99.85,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_h10_oncoming_straight_reject",
+   "family": "acc",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_212910.h5",
+    "recorded_at": "2026-12-06T02:29:10",
+    "overall": 99.95,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.79,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.79,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 4,
+   "baseline_overall_median": 99.95,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.02,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0010000000000005115,
+   "series": [
+    {
+     "recorded_at": "2026-12-02",
+     "overall": 99.95,
+     "min_layer": 99.79,
+     "commit": "080a15fb"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.94,
+     "min_layer": 99.75,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.95,
+     "min_layer": 99.77,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.95,
+     "min_layer": 99.79,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_h11_freeflow_mild_curve",
+   "family": "acc",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_213054.h5",
+    "recorded_at": "2026-12-06T02:30:54",
+    "overall": 99.95,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.79,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.79,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 3,
+   "baseline_overall_median": 99.95,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.01,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0,
+   "series": [
+    {
+     "recorded_at": "2026-12-03",
+     "overall": 99.95,
+     "min_layer": 99.78,
+     "commit": "02975706"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.95,
+     "min_layer": 99.78,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.95,
+     "min_layer": 99.79,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.95,
+     "min_layer": 99.79,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_h2_steady",
+   "family": "acc",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_200318.h5",
+    "recorded_at": "2026-12-06T01:03:18",
+    "overall": 99.96,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.85,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.85,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 4,
+   "baseline_overall_median": 99.96,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.01,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0029999999999972713,
+   "series": [
+    {
+     "recorded_at": "2026-12-02",
+     "overall": 99.95,
+     "min_layer": 99.82,
+     "commit": "080a15fb"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.96,
+     "min_layer": 99.84,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.96,
+     "min_layer": 99.84,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.96,
+     "min_layer": 99.85,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_h3_hard_brake",
+   "family": "acc",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_200458.h5",
+    "recorded_at": "2026-12-06T01:04:58",
+    "overall": 99.94,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.78,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.78,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 5,
+   "baseline_overall_median": 99.96,
+   "delta_overall": -0.02,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": -0.04,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": -0.004999999999999716,
+   "series": [
+    {
+     "recorded_at": "2026-12-01",
+     "overall": 99.96,
+     "min_layer": 99.82,
+     "commit": "f2dd1c5e"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.95,
+     "min_layer": 99.8,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.96,
+     "min_layer": 99.83,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.94,
+     "min_layer": 99.78,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_h4_accel_away",
+   "family": "acc",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_200639.h5",
+    "recorded_at": "2026-12-06T01:06:39",
+    "overall": 99.9,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.61,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.61,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 3,
+   "baseline_overall_median": 99.92,
+   "delta_overall": -0.02,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": -0.08,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": -0.0029999999999986925,
+   "series": [
+    {
+     "recorded_at": "2026-12-03",
+     "overall": 99.92,
+     "min_layer": 99.69,
+     "commit": "02975706"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.9,
+     "min_layer": 99.6,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.93,
+     "min_layer": 99.74,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.9,
+     "min_layer": 99.61,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_h5_stop_go",
+   "family": "acc",
+   "n_rows": 5,
+   "latest": {
+    "recording": "recording_20261205_200900.h5",
+    "recorded_at": "2026-12-06T01:09:00",
+    "overall": 100.0,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 100.0,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 100.0,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 5,
+   "baseline_overall_median": 100.0,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.0,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0,
+   "series": [
+    {
+     "recorded_at": "2026-12-01",
+     "overall": 100.0,
+     "min_layer": 100.0,
+     "commit": "f2dd1c5e"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 100.0,
+     "min_layer": 100.0,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 100.0,
+     "min_layer": 100.0,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 100.0,
+     "min_layer": 100.0,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 100.0,
+     "min_layer": 100.0,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_h6_close_gap",
+   "family": "acc",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_201042.h5",
+    "recorded_at": "2026-12-06T01:10:42",
+    "overall": 100.0,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.98,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.98,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 5,
+   "baseline_overall_median": 100.0,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": -0.01,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": -0.0010000000000005115,
+   "series": [
+    {
+     "recorded_at": "2026-12-01",
+     "overall": 100.0,
+     "min_layer": 99.99,
+     "commit": "f2dd1c5e"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 100.0,
+     "min_layer": 99.99,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.99,
+     "min_layer": 99.98,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 100.0,
+     "min_layer": 99.98,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_h7_straight_catchup",
+   "family": "acc",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_212327.h5",
+    "recorded_at": "2026-12-06T02:23:27",
+    "overall": 99.97,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.89,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.89,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 7,
+   "baseline_overall_median": 99.97,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.03,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0010000000000005115,
+   "series": [
+    {
+     "recorded_at": "2026-11-29",
+     "overall": 99.97,
+     "min_layer": 99.88,
+     "commit": "82eb3145"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.96,
+     "min_layer": 99.85,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.97,
+     "min_layer": 99.86,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.97,
+     "min_layer": 99.89,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_h8_curve_catchup",
+   "family": "acc",
+   "n_rows": 5,
+   "latest": {
+    "recording": "recording_20261205_212542.h5",
+    "recorded_at": "2026-12-06T02:25:42",
+    "overall": 99.95,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.8,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.8,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 2,
+   "baseline_overall_median": 99.95,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.0,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": -0.0009999999999990906,
+   "series": [
+    {
+     "recorded_at": "2026-12-04",
+     "overall": 99.95,
+     "min_layer": 99.8,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.96,
+     "min_layer": 99.85,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.95,
+     "min_layer": 99.8,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.95,
+     "min_layer": 99.79,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.95,
+     "min_layer": 99.8,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "highway_h9_adjacent_lane_parallel_reject",
+   "family": "acc",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_212726.h5",
+    "recorded_at": "2026-12-06T02:27:26",
+    "overall": 99.95,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.77,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.77,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 4,
+   "baseline_overall_median": 99.95,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": -0.02,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0,
+   "series": [
+    {
+     "recorded_at": "2026-12-02",
+     "overall": 99.95,
+     "min_layer": 99.79,
+     "commit": "080a15fb"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.95,
+     "min_layer": 99.8,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.95,
+     "min_layer": 99.79,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.95,
+     "min_layer": 99.77,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "hill_g1_grade_following",
+   "family": "acc",
+   "n_rows": 5,
+   "latest": {
+    "recording": "recording_20261205_213249.h5",
+    "recorded_at": "2026-12-06T02:32:49",
+    "overall": 99.97,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.87,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.87,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 6,
+   "baseline_overall_median": 99.95,
+   "delta_overall": 0.02,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.05,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0010000000000019327,
+   "series": [
+    {
+     "recorded_at": "2026-11-30",
+     "overall": 99.96,
+     "min_layer": 99.83,
+     "commit": "c7502db4"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.96,
+     "min_layer": 99.84,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.94,
+     "min_layer": 99.78,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.95,
+     "min_layer": 99.81,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.97,
+     "min_layer": 99.87,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "hill_g2_stop_on_grade",
+   "family": "acc",
+   "n_rows": 5,
+   "latest": {
+    "recording": "recording_20261205_213434.h5",
+    "recorded_at": "2026-12-06T02:34:34",
+    "overall": 99.93,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 100.0,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 99.75,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.75,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 6,
+   "baseline_overall_median": 99.98,
+   "delta_overall": -0.05,
+   "layer_deltas": {
+    "Safety": -0.19,
+    "Trajectory": 0.0,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": -0.014999999999999148,
+   "series": [
+    {
+     "recorded_at": "2026-11-30",
+     "overall": 99.98,
+     "min_layer": 99.93,
+     "commit": "c7502db4"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.99,
+     "min_layer": 99.98,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.98,
+     "min_layer": 99.94,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.94,
+     "min_layer": 99.78,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.93,
+     "min_layer": 99.75,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "hill_highway",
+   "family": "lateral",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_192517.h5",
+    "recorded_at": "2026-12-06T00:25:17",
+    "overall": 99.64,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 98.45,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 98.45,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
     "arms": {
      "speed_owner_mode": "unified_profile",
      "lateral_accel_budget_g": 0.12,
@@ -533,206 +1953,13 @@
    },
    "baseline_window": 3,
    "flags": [],
-   "age_days": 2,
+   "age_days": -1,
    "baseline_span_days": 4,
-   "baseline_overall_median": 97.31,
-   "delta_overall": -0.02,
-   "layer_deltas": {
-    "Safety": 0.0,
-    "Trajectory": -0.08,
-    "Control": 0.0,
-    "Perception": -0.01,
-    "LongitudinalComfort": 0.0,
-    "SignalIntegrity": 0.0,
-    "SpeedCompliance": 0.0
-   },
-   "layer_drops": [],
-   "trend_slope_per_run": -0.003999999999999204,
-   "series": [
-    {
-     "recorded_at": "2026-11-23",
-     "overall": 97.31,
-     "min_layer": 77.02,
-     "commit": "8b27353f"
-    },
-    {
-     "recorded_at": "2026-11-24",
-     "overall": 97.29,
-     "min_layer": 77.02,
-     "commit": "86299059"
-    },
-    {
-     "recorded_at": "2026-11-26",
-     "overall": 97.31,
-     "min_layer": 77.01,
-     "commit": "23cc9803"
-    },
-    {
-     "recorded_at": "2026-11-27",
-     "overall": 97.29,
-     "min_layer": 77.01,
-     "commit": "e0e2a81f"
-    }
-   ]
-  },
-  {
-   "track_id": "highway_3lane_l4_stay_when_unsafe",
-   "family": "acc",
-   "n_rows": 2,
-   "latest": {
-    "recording": "recording_20261127_040834.h5",
-    "recorded_at": "2026-11-27T09:08:34",
-    "overall": 97.25,
-    "layers": {
-     "Perception": 77.0,
-     "Trajectory": 99.89,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 77.0,
-    "all_layers_pass": false,
-    "stack_commit": "e0e2a81f",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 1,
-   "flags": [
-    "THIN_HISTORY"
-   ],
-   "age_days": 2,
-   "baseline_span_days": 4,
-   "baseline_overall_median": 97.23,
-   "delta_overall": 0.02,
-   "layer_deltas": {
-    "Safety": 0.0,
-    "Trajectory": 0.07,
-    "Control": 0.0,
-    "Perception": 0.0,
-    "LongitudinalComfort": 0.0,
-    "SignalIntegrity": 0.0
-   },
-   "layer_drops": [],
-   "trend_slope_per_run": null,
-   "series": [
-    {
-     "recorded_at": "2026-11-23",
-     "overall": 97.23,
-     "min_layer": 77.0,
-     "commit": "8b27353f"
-    },
-    {
-     "recorded_at": "2026-11-27",
-     "overall": 97.25,
-     "min_layer": 77.0,
-     "commit": "e0e2a81f"
-    }
-   ]
-  },
-  {
-   "track_id": "highway_3lane_l5_pass_and_return",
-   "family": "acc",
-   "n_rows": 1,
-   "latest": {
-    "recording": "recording_20261122_221855.h5",
-    "recorded_at": "2026-11-23T03:18:55",
-    "overall": 97.21,
-    "layers": {
-     "Perception": 76.17,
-     "Trajectory": 99.18,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "SpeedCompliance": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 76.17,
-    "all_layers_pass": false,
-    "stack_commit": "8b27353f",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 0,
-   "flags": [
-    "NO_HISTORY"
-   ],
-   "age_days": 6,
-   "excluded_old_rows": 0
-  },
-  {
-   "track_id": "highway_h10_oncoming_straight_reject",
-   "family": "acc",
-   "n_rows": 2,
-   "latest": {
-    "recording": "recording_20261124_041302.h5",
-    "recorded_at": "2026-11-24T09:13:02",
-    "overall": 99.94,
-    "layers": {
-     "Perception": 100.0,
-     "Trajectory": 99.74,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "SpeedCompliance": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 99.74,
-    "all_layers_pass": true,
-    "stack_commit": "86299059",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 1,
-   "flags": [
-    "THIN_HISTORY"
-   ],
-   "age_days": 5,
-   "baseline_span_days": 5,
-   "baseline_overall_median": 99.95,
+   "baseline_overall_median": 99.65,
    "delta_overall": -0.01,
    "layer_deltas": {
     "Safety": 0.0,
-    "Trajectory": -0.06,
+    "Trajectory": -0.05,
     "Control": 0.0,
     "Perception": 0.0,
     "LongitudinalComfort": 0.0,
@@ -740,33 +1967,45 @@
     "SpeedCompliance": 0.0
    },
    "layer_drops": [],
-   "trend_slope_per_run": null,
+   "trend_slope_per_run": -0.008000000000001251,
    "series": [
     {
-     "recorded_at": "2026-11-19",
-     "overall": 99.95,
-     "min_layer": 99.8,
-     "commit": "ceb602de"
+     "recorded_at": "2026-12-02",
+     "overall": 99.65,
+     "min_layer": 98.5,
+     "commit": "080a15fb"
     },
     {
-     "recorded_at": "2026-11-24",
-     "overall": 99.94,
-     "min_layer": 99.74,
-     "commit": "86299059"
+     "recorded_at": "2026-12-05",
+     "overall": 99.69,
+     "min_layer": 98.67,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.64,
+     "min_layer": 98.47,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.64,
+     "min_layer": 98.45,
+     "commit": "5e81f707"
     }
    ]
   },
   {
-   "track_id": "highway_h11_freeflow_mild_curve",
-   "family": "acc",
-   "n_rows": 2,
+   "track_id": "i79_nb_km180_descent",
+   "family": "other",
+   "n_rows": 3,
    "latest": {
-    "recording": "recording_20261125_040700.h5",
-    "recorded_at": "2026-11-25T09:07:00",
-    "overall": 99.95,
+    "recording": "recording_20261205_222830.h5",
+    "recorded_at": "2026-12-06T03:28:30",
+    "overall": 99.98,
     "layers": {
      "Perception": 100.0,
-     "Trajectory": 99.78,
+     "Trajectory": 99.92,
      "Control": 100.0,
      "LongitudinalComfort": 100.0,
      "Safety": 100.0,
@@ -774,408 +2013,9 @@
      "SpeedCompliance": 100.0,
      "LaneCompliance": 100.0
     },
-    "min_layer": 99.78,
+    "min_layer": 99.92,
     "all_layers_pass": true,
-    "stack_commit": "3860644e",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 1,
-   "flags": [
-    "THIN_HISTORY"
-   ],
-   "age_days": 4,
-   "baseline_span_days": 4,
-   "baseline_overall_median": 99.95,
-   "delta_overall": 0.0,
-   "layer_deltas": {
-    "Safety": 0.0,
-    "Trajectory": 0.01,
-    "Control": 0.0,
-    "Perception": 0.0,
-    "LongitudinalComfort": 0.0,
-    "SignalIntegrity": 0.0,
-    "SpeedCompliance": 0.0
-   },
-   "layer_drops": [],
-   "trend_slope_per_run": null,
-   "series": [
-    {
-     "recorded_at": "2026-11-21",
-     "overall": 99.95,
-     "min_layer": 99.77,
-     "commit": "fed2902f"
-    },
-    {
-     "recorded_at": "2026-11-25",
-     "overall": 99.95,
-     "min_layer": 99.78,
-     "commit": "3860644e"
-    }
-   ]
-  },
-  {
-   "track_id": "highway_h2_steady",
-   "family": "acc",
-   "n_rows": 2,
-   "latest": {
-    "recording": "recording_20261124_040910.h5",
-    "recorded_at": "2026-11-24T09:09:11",
-    "overall": 99.96,
-    "layers": {
-     "Perception": 100.0,
-     "Trajectory": 99.83,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 99.83,
-    "all_layers_pass": true,
-    "stack_commit": "86299059",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 1,
-   "flags": [
-    "THIN_HISTORY"
-   ],
-   "age_days": 5,
-   "baseline_span_days": 8,
-   "baseline_overall_median": 99.94,
-   "delta_overall": 0.02,
-   "layer_deltas": {
-    "Safety": 0.0,
-    "Trajectory": 0.06,
-    "Control": 0.0,
-    "Perception": 0.0,
-    "LongitudinalComfort": 0.0,
-    "SignalIntegrity": 0.0
-   },
-   "layer_drops": [],
-   "trend_slope_per_run": null,
-   "series": [
-    {
-     "recorded_at": "2026-11-16",
-     "overall": 99.94,
-     "min_layer": 99.77,
-     "commit": "f25e2095"
-    },
-    {
-     "recorded_at": "2026-11-24",
-     "overall": 99.96,
-     "min_layer": 99.83,
-     "commit": "86299059"
-    }
-   ]
-  },
-  {
-   "track_id": "highway_h3_hard_brake",
-   "family": "acc",
-   "n_rows": 1,
-   "latest": {
-    "recording": "recording_20261123_041155.h5",
-    "recorded_at": "2026-11-23T09:11:55",
-    "overall": 99.96,
-    "layers": {
-     "Perception": 100.0,
-     "Trajectory": 99.83,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 99.83,
-    "all_layers_pass": true,
-    "stack_commit": "ad27f9dc",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 0,
-   "flags": [
-    "NO_HISTORY"
-   ],
-   "age_days": 6,
-   "excluded_old_rows": 0
-  },
-  {
-   "track_id": "highway_h4_accel_away",
-   "family": "acc",
-   "n_rows": 2,
-   "latest": {
-    "recording": "recording_20261126_040817.h5",
-    "recorded_at": "2026-11-26T09:08:17",
-    "overall": 99.93,
-    "layers": {
-     "Perception": 100.0,
-     "Trajectory": 99.72,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 99.72,
-    "all_layers_pass": true,
-    "stack_commit": "23cc9803",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 1,
-   "flags": [
-    "THIN_HISTORY"
-   ],
-   "age_days": 3,
-   "baseline_span_days": 4,
-   "baseline_overall_median": 99.91,
-   "delta_overall": 0.02,
-   "layer_deltas": {
-    "Safety": 0.0,
-    "Trajectory": 0.07,
-    "Control": 0.0,
-    "Perception": 0.0,
-    "LongitudinalComfort": 0.0,
-    "SignalIntegrity": 0.0
-   },
-   "layer_drops": [],
-   "trend_slope_per_run": null,
-   "series": [
-    {
-     "recorded_at": "2026-11-22",
-     "overall": 99.91,
-     "min_layer": 99.65,
-     "commit": "0ebe0741"
-    },
-    {
-     "recorded_at": "2026-11-26",
-     "overall": 99.93,
-     "min_layer": 99.72,
-     "commit": "23cc9803"
-    }
-   ]
-  },
-  {
-   "track_id": "highway_h5_stop_go",
-   "family": "acc",
-   "n_rows": 1,
-   "latest": {
-    "recording": "recording_20261123_041906.h5",
-    "recorded_at": "2026-11-23T09:19:06",
-    "overall": 100.0,
-    "layers": {
-     "Perception": 100.0,
-     "Trajectory": 100.0,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 100.0,
-    "all_layers_pass": true,
-    "stack_commit": "ad27f9dc",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 0,
-   "flags": [
-    "NO_HISTORY"
-   ],
-   "age_days": 6,
-   "excluded_old_rows": 0
-  },
-  {
-   "track_id": "highway_h6_close_gap",
-   "family": "acc",
-   "n_rows": 1,
-   "latest": {
-    "recording": "recording_20261123_040733.h5",
-    "recorded_at": "2026-11-23T09:07:33",
-    "overall": 100.0,
-    "layers": {
-     "Perception": 100.0,
-     "Trajectory": 99.99,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 99.99,
-    "all_layers_pass": true,
-    "stack_commit": "ad27f9dc",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 0,
-   "flags": [
-    "NO_HISTORY"
-   ],
-   "age_days": 6,
-   "excluded_old_rows": 0
-  },
-  {
-   "track_id": "highway_h7_straight_catchup",
-   "family": "acc",
-   "n_rows": 2,
-   "latest": {
-    "recording": "recording_20261129_040401.h5",
-    "recorded_at": "2026-11-29T09:04:01",
-    "overall": 99.97,
-    "layers": {
-     "Perception": 100.0,
-     "Trajectory": 99.88,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 99.88,
-    "all_layers_pass": true,
-    "stack_commit": "82eb3145",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 1,
-   "flags": [
-    "THIN_HISTORY"
-   ],
-   "age_days": 0,
-   "baseline_span_days": 7,
-   "baseline_overall_median": 99.96,
-   "delta_overall": 0.01,
-   "layer_deltas": {
-    "Safety": 0.0,
-    "Trajectory": 0.02,
-    "Control": 0.0,
-    "Perception": 0.0,
-    "LongitudinalComfort": 0.0,
-    "SignalIntegrity": 0.0
-   },
-   "layer_drops": [],
-   "trend_slope_per_run": null,
-   "series": [
-    {
-     "recorded_at": "2026-11-22",
-     "overall": 99.96,
-     "min_layer": 99.86,
-     "commit": "0ebe0741"
-    },
-    {
-     "recorded_at": "2026-11-29",
-     "overall": 99.97,
-     "min_layer": 99.88,
-     "commit": "82eb3145"
-    }
-   ]
-  },
-  {
-   "track_id": "highway_h8_curve_catchup",
-   "family": "acc",
-   "n_rows": 3,
-   "latest": {
-    "recording": "recording_20261126_041158.h5",
-    "recorded_at": "2026-11-26T09:11:58",
-    "overall": 99.96,
-    "layers": {
-     "Perception": 100.0,
-     "Trajectory": 99.83,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 100.0,
-     "SignalIntegrity": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 99.83,
-    "all_layers_pass": true,
-    "stack_commit": "23cc9803",
+    "stack_commit": "5e81f707",
     "arms": {
      "speed_owner_mode": "unified_profile",
      "lateral_accel_budget_g": 0.12,
@@ -1193,52 +2033,53 @@
    },
    "baseline_window": 2,
    "flags": [],
-   "age_days": 3,
-   "baseline_span_days": 8,
-   "baseline_overall_median": 99.95,
+   "age_days": -1,
+   "baseline_span_days": 1,
+   "baseline_overall_median": 99.97,
    "delta_overall": 0.01,
    "layer_deltas": {
     "Safety": 0.0,
-    "Trajectory": 0.02,
+    "Trajectory": 0.03,
     "Control": 0.0,
     "Perception": 0.0,
     "LongitudinalComfort": 0.0,
-    "SignalIntegrity": 0.0
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
    },
    "layer_drops": [],
-   "trend_slope_per_run": 0.00999999999999801,
+   "trend_slope_per_run": 0.005000000000002558,
    "series": [
     {
-     "recorded_at": "2026-11-18",
-     "overall": 99.94,
-     "min_layer": 99.76,
-     "commit": "d7b79b75"
+     "recorded_at": "2026-12-05",
+     "overall": 99.97,
+     "min_layer": 99.88,
+     "commit": "5e81f707"
     },
     {
-     "recorded_at": "2026-11-23",
-     "overall": 99.96,
-     "min_layer": 99.85,
-     "commit": "ad27f9dc"
+     "recorded_at": "2026-12-06",
+     "overall": 99.98,
+     "min_layer": 99.9,
+     "commit": "5e81f707"
     },
     {
-     "recorded_at": "2026-11-26",
-     "overall": 99.96,
-     "min_layer": 99.83,
-     "commit": "23cc9803"
+     "recorded_at": "2026-12-06",
+     "overall": 99.98,
+     "min_layer": 99.92,
+     "commit": "5e81f707"
     }
    ]
   },
   {
-   "track_id": "highway_h9_adjacent_lane_parallel_reject",
+   "track_id": "i79_nb_km37_c1_pass_and_return",
    "family": "acc",
-   "n_rows": 2,
+   "n_rows": 4,
    "latest": {
-    "recording": "recording_20261124_041106.h5",
-    "recorded_at": "2026-11-24T09:11:06",
-    "overall": 99.95,
+    "recording": "recording_20261205_191856.h5",
+    "recorded_at": "2026-12-06T00:18:56",
+    "overall": 99.87,
     "layers": {
-     "Perception": 100.0,
-     "Trajectory": 99.78,
+     "Perception": 99.9,
+     "Trajectory": 99.48,
      "Control": 100.0,
      "LongitudinalComfort": 100.0,
      "Safety": 100.0,
@@ -1246,9 +2087,9 @@
      "SpeedCompliance": 100.0,
      "LaneCompliance": 100.0
     },
-    "min_layer": 99.78,
+    "min_layer": 99.48,
     "all_layers_pass": true,
-    "stack_commit": "86299059",
+    "stack_commit": "5e81f707",
     "arms": {
      "speed_owner_mode": "unified_profile",
      "lateral_accel_budget_g": 0.12,
@@ -1264,47 +2105,227 @@
      "fail_ids": []
     }
    },
-   "baseline_window": 1,
-   "flags": [
-    "THIN_HISTORY"
-   ],
-   "age_days": 5,
-   "baseline_span_days": 5,
-   "baseline_overall_median": 99.95,
-   "delta_overall": 0.0,
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 4,
+   "baseline_overall_median": 99.71,
+   "delta_overall": 0.16,
    "layer_deltas": {
     "Safety": 0.0,
-    "Trajectory": -0.01,
+    "Trajectory": 0.22,
     "Control": 0.0,
-    "Perception": 0.0,
+    "Perception": 0.93,
     "LongitudinalComfort": 0.0,
     "SignalIntegrity": 0.0,
     "SpeedCompliance": 0.0
    },
    "layer_drops": [],
-   "trend_slope_per_run": null,
+   "trend_slope_per_run": 2.956000000000003,
    "series": [
     {
-     "recorded_at": "2026-11-19",
-     "overall": 99.95,
-     "min_layer": 99.79,
-     "commit": "66135a21"
+     "recorded_at": "2026-12-02",
+     "overall": 90.05,
+     "min_layer": 9.93,
+     "commit": "080a15fb"
     },
     {
-     "recorded_at": "2026-11-24",
-     "overall": 99.95,
-     "min_layer": 99.78,
-     "commit": "86299059"
+     "recorded_at": "2026-12-05",
+     "overall": 99.71,
+     "min_layer": 98.97,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.81,
+     "min_layer": 99.26,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.87,
+     "min_layer": 99.48,
+     "commit": "5e81f707"
     }
    ]
   },
   {
-   "track_id": "hill_g1_grade_following",
+   "track_id": "i79_nb_km37_c4_abort_accelerating_follower",
    "family": "acc",
-   "n_rows": 1,
+   "n_rows": 5,
    "latest": {
-    "recording": "recording_20261122_041417.h5",
-    "recorded_at": "2026-11-22T09:14:17",
+    "recording": "recording_20261205_214848.h5",
+    "recorded_at": "2026-12-06T02:48:48",
+    "overall": 99.83,
+    "layers": {
+     "Perception": 99.89,
+     "Trajectory": 99.31,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.31,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 6,
+   "baseline_overall_median": 99.73,
+   "delta_overall": 0.1,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.03,
+    "Control": 0.0,
+    "Perception": 0.7,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 1.9539999999999977,
+   "series": [
+    {
+     "recorded_at": "2026-11-30",
+     "overall": 90.09,
+     "min_layer": 10.66,
+     "commit": "c7502db4"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.76,
+     "min_layer": 99.17,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.7,
+     "min_layer": 99.09,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.82,
+     "min_layer": 99.28,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.83,
+     "min_layer": 99.31,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "i79_nb_km37_c6_steady_follow_blocked",
+   "family": "acc",
+   "n_rows": 5,
+   "latest": {
+    "recording": "recording_20261205_215248.h5",
+    "recorded_at": "2026-12-06T02:52:48",
+    "overall": 99.99,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.95,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.95,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 5,
+   "baseline_overall_median": 99.99,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.0,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0,
+   "series": [
+    {
+     "recorded_at": "2026-12-01",
+     "overall": 99.99,
+     "min_layer": 99.95,
+     "commit": "f2dd1c5e"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.99,
+     "min_layer": 99.96,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.99,
+     "min_layer": 99.95,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.99,
+     "min_layer": 99.94,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.99,
+     "min_layer": 99.95,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "i79_nb_km37_rolling",
+   "family": "other",
+   "n_rows": 3,
+   "latest": {
+    "recording": "recording_20261205_220843.h5",
+    "recorded_at": "2026-12-06T03:08:43",
     "overall": 99.96,
     "layers": {
      "Perception": 100.0,
@@ -1313,11 +2334,12 @@
      "LongitudinalComfort": 100.0,
      "Safety": 100.0,
      "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
      "LaneCompliance": 100.0
     },
     "min_layer": 99.84,
     "all_layers_pass": true,
-    "stack_commit": "0ebe0741",
+    "stack_commit": "5e81f707",
     "arms": {
      "speed_owner_mode": "unified_profile",
      "lateral_accel_budget_g": 0.12,
@@ -1333,92 +2355,55 @@
      "fail_ids": []
     }
    },
-   "baseline_window": 0,
-   "flags": [
-    "NO_HISTORY"
-   ],
-   "age_days": 7,
-   "excluded_old_rows": 0
-  },
-  {
-   "track_id": "hill_g2_stop_on_grade",
-   "family": "acc",
-   "n_rows": 2,
-   "latest": {
-    "recording": "recording_20261124_041455.h5",
-    "recorded_at": "2026-11-24T09:14:55",
-    "overall": 99.92,
-    "layers": {
-     "Perception": 100.0,
-     "Trajectory": 100.0,
-     "Control": 100.0,
-     "LongitudinalComfort": 100.0,
-     "Safety": 99.7,
-     "SignalIntegrity": 100.0,
-     "LaneCompliance": 100.0
-    },
-    "min_layer": 99.7,
-    "all_layers_pass": true,
-    "stack_commit": "86299059",
-    "arms": {
-     "speed_owner_mode": "unified_profile",
-     "lateral_accel_budget_g": 0.12,
-     "mpc_plant_gain_model": "measured_leff",
-     "mpc_curvature_sign": -1.0,
-     "mpc_interframe_curvature_source": "map_signed",
-     "stanley_tight_curve_routing": true,
-     "steering_injection": false
-    },
-    "invariants": {
-     "FAIL": 0,
-     "WARN": 0,
-     "fail_ids": []
-    }
-   },
-   "baseline_window": 1,
-   "flags": [
-    "THIN_HISTORY"
-   ],
-   "age_days": 5,
-   "baseline_span_days": 2,
-   "baseline_overall_median": 99.93,
-   "delta_overall": -0.01,
+   "baseline_window": 2,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 1,
+   "baseline_overall_median": 99.95,
+   "delta_overall": 0.0,
    "layer_deltas": {
-    "Safety": -0.06,
-    "Trajectory": 0.01,
+    "Safety": 0.0,
+    "Trajectory": 0.03,
     "Control": 0.0,
     "Perception": 0.0,
     "LongitudinalComfort": 0.0,
-    "SignalIntegrity": 0.0
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
    },
    "layer_drops": [],
-   "trend_slope_per_run": null,
+   "trend_slope_per_run": 0.0049999999999954525,
    "series": [
     {
-     "recorded_at": "2026-11-22",
-     "overall": 99.93,
-     "min_layer": 99.76,
-     "commit": "0ebe0741"
+     "recorded_at": "2026-12-05",
+     "overall": 99.95,
+     "min_layer": 99.81,
+     "commit": "5e81f707"
     },
     {
-     "recorded_at": "2026-11-24",
-     "overall": 99.92,
-     "min_layer": 99.7,
-     "commit": "86299059"
+     "recorded_at": "2026-12-06",
+     "overall": 99.96,
+     "min_layer": 99.82,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.96,
+     "min_layer": 99.84,
+     "commit": "5e81f707"
     }
    ]
   },
   {
-   "track_id": "i79_nb_km37_c1_pass_and_return",
-   "family": "acc",
-   "n_rows": 1,
+   "track_id": "i79_nb_km37_rolling_noleadin",
+   "family": "other",
+   "n_rows": 3,
    "latest": {
-    "recording": "recording_20261128_040331.h5",
-    "recorded_at": "2026-11-28T09:03:31",
-    "overall": 99.52,
+    "recording": "recording_20261205_221520.h5",
+    "recorded_at": "2026-12-06T03:15:20",
+    "overall": 99.96,
     "layers": {
-     "Perception": 96.76,
-     "Trajectory": 99.44,
+     "Perception": 100.0,
+     "Trajectory": 99.84,
      "Control": 100.0,
      "LongitudinalComfort": 100.0,
      "Safety": 100.0,
@@ -1426,9 +2411,9 @@
      "SpeedCompliance": 100.0,
      "LaneCompliance": 100.0
     },
-    "min_layer": 96.76,
+    "min_layer": 99.84,
     "all_layers_pass": true,
-    "stack_commit": "114e403a",
+    "stack_commit": "5e81f707",
     "arms": {
      "speed_owner_mode": "unified_profile",
      "lateral_accel_budget_g": 0.12,
@@ -1444,20 +2429,51 @@
      "fail_ids": []
     }
    },
-   "baseline_window": 0,
-   "flags": [
-    "NO_HISTORY"
-   ],
-   "age_days": 1,
-   "excluded_old_rows": 0
+   "baseline_window": 2,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 1,
+   "baseline_overall_median": 99.96,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.0,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0,
+   "series": [
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.96,
+     "min_layer": 99.84,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.96,
+     "min_layer": 99.83,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.96,
+     "min_layer": 99.84,
+     "commit": "5e81f707"
+    }
+   ]
   },
   {
    "track_id": "i79_nb_km3_c3_hard_brake",
    "family": "acc",
-   "n_rows": 1,
+   "n_rows": 5,
    "latest": {
-    "recording": "recording_20261128_040807.h5",
-    "recorded_at": "2026-11-28T09:08:07",
+    "recording": "recording_20261205_214704.h5",
+    "recorded_at": "2026-12-06T02:47:04",
     "overall": 100.0,
     "layers": {
      "Perception": 100.0,
@@ -1470,7 +2486,7 @@
     },
     "min_layer": 99.98,
     "all_layers_pass": true,
-    "stack_commit": "114e403a",
+    "stack_commit": "5e81f707",
     "arms": {
      "speed_owner_mode": "unified_profile",
      "lateral_accel_budget_g": 0.12,
@@ -1486,20 +2502,220 @@
      "fail_ids": []
     }
    },
-   "baseline_window": 0,
-   "flags": [
-    "NO_HISTORY"
-   ],
-   "age_days": 1,
-   "excluded_old_rows": 0
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 1,
+   "baseline_overall_median": 100.0,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.0,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0,
+   "series": [
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 100.0,
+     "min_layer": 99.98,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 100.0,
+     "min_layer": 99.98,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 100.0,
+     "min_layer": 99.98,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 100.0,
+     "min_layer": 99.98,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 100.0,
+     "min_layer": 99.98,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "i79_nb_km3_c5_brake_to_stop",
+   "family": "acc",
+   "n_rows": 5,
+   "latest": {
+    "recording": "recording_20261205_215104.h5",
+    "recorded_at": "2026-12-06T02:51:04",
+    "overall": 99.99,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.98,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.98,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 6,
+   "baseline_overall_median": 99.99,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.0,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0,
+   "series": [
+    {
+     "recorded_at": "2026-11-30",
+     "overall": 99.99,
+     "min_layer": 99.98,
+     "commit": "c7502db4"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.99,
+     "min_layer": 99.98,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 100.0,
+     "min_layer": 99.98,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.99,
+     "min_layer": 99.98,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.99,
+     "min_layer": 99.98,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "i79_nb_km3_steep_curve",
+   "family": "other",
+   "n_rows": 3,
+   "latest": {
+    "recording": "recording_20261205_222152.h5",
+    "recorded_at": "2026-12-06T03:21:52",
+    "overall": 99.96,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.83,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.83,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 2,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 1,
+   "baseline_overall_median": 99.95,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.02,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0049999999999954525,
+   "series": [
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.95,
+     "min_layer": 99.8,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.96,
+     "min_layer": 99.83,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.96,
+     "min_layer": 99.83,
+     "commit": "5e81f707"
+    }
+   ]
   },
   {
    "track_id": "i79_nb_km53_c2_stop_go_blocked",
    "family": "acc",
-   "n_rows": 1,
+   "n_rows": 5,
    "latest": {
-    "recording": "recording_20261128_040559.h5",
-    "recorded_at": "2026-11-28T09:05:59",
+    "recording": "recording_20261205_214519.h5",
+    "recorded_at": "2026-12-06T02:45:19",
     "overall": 99.99,
     "layers": {
      "Perception": 100.0,
@@ -1512,7 +2728,7 @@
     },
     "min_layer": 99.97,
     "all_layers_pass": true,
-    "stack_commit": "114e403a",
+    "stack_commit": "5e81f707",
     "arms": {
      "speed_owner_mode": "unified_profile",
      "lateral_accel_budget_g": 0.12,
@@ -1528,15 +2744,554 @@
      "fail_ids": []
     }
    },
-   "baseline_window": 0,
-   "flags": [
-    "NO_HISTORY"
-   ],
-   "age_days": 1,
-   "excluded_old_rows": 0
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 6,
+   "baseline_overall_median": 99.99,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.0,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0,
+   "series": [
+    {
+     "recorded_at": "2026-11-30",
+     "overall": 99.99,
+     "min_layer": 99.97,
+     "commit": "449c195a"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.99,
+     "min_layer": 99.97,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.99,
+     "min_layer": 99.97,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.99,
+     "min_layer": 99.97,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.99,
+     "min_layer": 99.97,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "i79_nb_km53_c7_stop_go_free_lane",
+   "family": "acc",
+   "n_rows": 5,
+   "latest": {
+    "recording": "recording_20261205_215514.h5",
+    "recorded_at": "2026-12-06T02:55:14",
+    "overall": 99.99,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.97,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.97,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 4,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 3,
+   "baseline_overall_median": 99.99,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.0,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0,
+   "series": [
+    {
+     "recorded_at": "2026-12-03",
+     "overall": 99.99,
+     "min_layer": 99.97,
+     "commit": "02975706"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.99,
+     "min_layer": 99.97,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.99,
+     "min_layer": 99.97,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.99,
+     "min_layer": 99.97,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.99,
+     "min_layer": 99.97,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "i79_nb_km53_climb",
+   "family": "other",
+   "n_rows": 3,
+   "latest": {
+    "recording": "recording_20261205_220154.h5",
+    "recorded_at": "2026-12-06T03:01:54",
+    "overall": 99.97,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.88,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.88,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 2,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 1,
+   "baseline_overall_median": 99.97,
+   "delta_overall": 0.0,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.03,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.0,
+   "series": [
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.97,
+     "min_layer": 99.85,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.97,
+     "min_layer": 99.86,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.97,
+     "min_layer": 99.88,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "mixed_radius",
+   "family": "lateral",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_220040.h5",
+    "recorded_at": "2026-12-06T03:00:41",
+    "overall": 99.7,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 98.73,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 98.73,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 1,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 5,
+   "baseline_overall_median": 99.68,
+   "delta_overall": 0.02,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.09,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.007999999999998408,
+   "series": [
+    {
+     "recorded_at": "2026-12-01",
+     "overall": 99.68,
+     "min_layer": 98.64,
+     "commit": "f2dd1c5e"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.68,
+     "min_layer": 98.63,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.7,
+     "min_layer": 98.72,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.7,
+     "min_layer": 98.73,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "s_loop",
+   "family": "lateral",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_215700.h5",
+    "recorded_at": "2026-12-06T02:57:00",
+    "overall": 99.52,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 98.05,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 99.75,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 98.05,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 2,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 3,
+   "baseline_overall_median": 99.51,
+   "delta_overall": 0.01,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.11,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": 0.005000000000001137,
+   "series": [
+    {
+     "recorded_at": "2026-12-03",
+     "overall": 99.52,
+     "min_layer": 98.04,
+     "commit": "02975706"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.46,
+     "min_layer": 97.8,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.51,
+     "min_layer": 97.94,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.52,
+     "min_layer": 98.05,
+     "commit": "5e81f707"
+    }
+   ]
+  },
+  {
+   "track_id": "sweeping_highway",
+   "family": "lateral",
+   "n_rows": 4,
+   "latest": {
+    "recording": "recording_20261205_215926.h5",
+    "recorded_at": "2026-12-06T02:59:26",
+    "overall": 99.93,
+    "layers": {
+     "Perception": 100.0,
+     "Trajectory": 99.72,
+     "Control": 100.0,
+     "LongitudinalComfort": 100.0,
+     "Safety": 100.0,
+     "SignalIntegrity": 100.0,
+     "SpeedCompliance": 100.0,
+     "LaneCompliance": 100.0
+    },
+    "min_layer": 99.72,
+    "all_layers_pass": true,
+    "stack_commit": "5e81f707",
+    "arms": {
+     "speed_owner_mode": "unified_profile",
+     "lateral_accel_budget_g": 0.12,
+     "mpc_plant_gain_model": "measured_leff",
+     "mpc_curvature_sign": -1.0,
+     "mpc_interframe_curvature_source": "map_signed",
+     "stanley_tight_curve_routing": true,
+     "steering_injection": false
+    },
+    "invariants": {
+     "FAIL": 0,
+     "WARN": 0,
+     "fail_ids": []
+    }
+   },
+   "baseline_window": 3,
+   "flags": [],
+   "age_days": -1,
+   "baseline_span_days": 6,
+   "baseline_overall_median": 99.92,
+   "delta_overall": 0.01,
+   "layer_deltas": {
+    "Safety": 0.0,
+    "Trajectory": 0.06,
+    "Control": 0.0,
+    "Perception": 0.0,
+    "LongitudinalComfort": 0.0,
+    "SignalIntegrity": 0.0,
+    "SpeedCompliance": 0.0
+   },
+   "layer_drops": [],
+   "trend_slope_per_run": -0.0010000000000005115,
+   "series": [
+    {
+     "recorded_at": "2026-11-30",
+     "overall": 99.93,
+     "min_layer": 99.7,
+     "commit": "c7502db4"
+    },
+    {
+     "recorded_at": "2026-12-05",
+     "overall": 99.92,
+     "min_layer": 99.66,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.91,
+     "min_layer": 99.64,
+     "commit": "5e81f707"
+    },
+    {
+     "recorded_at": "2026-12-06",
+     "overall": 99.93,
+     "min_layer": 99.72,
+     "commit": "5e81f707"
+    }
+   ]
   }
  ],
  "rollup": [
+  {
+   "date": "2026-12-06",
+   "tracks": 39,
+   "pass_all_layers": 39,
+   "mean_overall": 99.89,
+   "min_layer": 96.91,
+   "min_layer_track": "hairpin_15",
+   "min_layer_name": "Trajectory",
+   "emergency_stops": 0,
+   "contract_fails": 0,
+   "commits": [
+    "5e81f707"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "tracks": 39,
+   "pass_all_layers": 39,
+   "mean_overall": 99.84,
+   "min_layer": 96.9,
+   "min_layer_track": "hairpin_15",
+   "min_layer_name": "Trajectory",
+   "emergency_stops": 0,
+   "contract_fails": 0,
+   "commits": [
+    "5e81f707"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "tracks": 3,
+   "pass_all_layers": 2,
+   "mean_overall": 96.01,
+   "min_layer": 0.0,
+   "min_layer_track": "highway_3lane_l4_stay_when_unsafe",
+   "min_layer_name": "Perception",
+   "emergency_stops": 0,
+   "contract_fails": 0,
+   "commits": [
+    "5e81f707"
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "tracks": 6,
+   "pass_all_layers": 4,
+   "mean_overall": 96.2,
+   "min_layer": 0.0,
+   "min_layer_track": "highway_3lane_l3c_reactive_aggressive_follower",
+   "min_layer_name": "Perception",
+   "emergency_stops": 0,
+   "contract_fails": 0,
+   "commits": [
+    "02975706"
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "tracks": 6,
+   "pass_all_layers": 4,
+   "mean_overall": 96.41,
+   "min_layer": 0.0,
+   "min_layer_track": "highway_3lane_l2_pass_slow_lead",
+   "min_layer_name": "Perception",
+   "emergency_stops": 0,
+   "contract_fails": 0,
+   "commits": [
+    "080a15fb"
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "tracks": 6,
+   "pass_all_layers": 6,
+   "mean_overall": 99.94,
+   "min_layer": 98.64,
+   "min_layer_track": "mixed_radius",
+   "min_layer_name": "Trajectory",
+   "emergency_stops": 0,
+   "contract_fails": 0,
+   "commits": [
+    "f2dd1c5e"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "tracks": 8,
+   "pass_all_layers": 5,
+   "mean_overall": 95.96,
+   "min_layer": 0.0,
+   "min_layer_track": "highway_3lane_l3_abort_accelerating_follower",
+   "min_layer_name": "Perception",
+   "emergency_stops": 0,
+   "contract_fails": 0,
+   "commits": [
+    "449c195a",
+    "c7502db4"
+   ]
+  },
   {
    "date": "2026-11-29",
    "tracks": 1,
@@ -1553,198 +3308,27 @@
   },
   {
    "date": "2026-11-28",
-   "tracks": 4,
-   "pass_all_layers": 4,
-   "mean_overall": 99.87,
-   "min_layer": 96.76,
-   "min_layer_track": "i79_nb_km37_c1_pass_and_return",
-   "min_layer_name": "Perception",
+   "tracks": 1,
+   "pass_all_layers": 1,
+   "mean_overall": 99.96,
+   "min_layer": 99.85,
+   "min_layer_track": "autobahn_a1_steady",
+   "min_layer_name": "Trajectory",
    "emergency_stops": 0,
    "contract_fails": 0,
    "commits": [
     "114e403a"
    ]
-  },
-  {
-   "date": "2026-11-27",
-   "tracks": 5,
-   "pass_all_layers": 0,
-   "mean_overall": 97.22,
-   "min_layer": 73.63,
-   "min_layer_track": "highway_3lane_l3c_reactive_aggressive_follower",
-   "min_layer_name": "Perception",
-   "emergency_stops": 0,
-   "contract_fails": 0,
-   "commits": [
-    "e0e2a81f"
-   ]
-  },
-  {
-   "date": "2026-11-26",
-   "tracks": 4,
-   "pass_all_layers": 2,
-   "mean_overall": 98.55,
-   "min_layer": 74.23,
-   "min_layer_track": "highway_3lane_l3c_reactive_aggressive_follower",
-   "min_layer_name": "Perception",
-   "emergency_stops": 0,
-   "contract_fails": 0,
-   "commits": [
-    "23cc9803"
-   ]
-  },
-  {
-   "date": "2026-11-25",
-   "tracks": 3,
-   "pass_all_layers": 1,
-   "mean_overall": 97.97,
-   "min_layer": 71.06,
-   "min_layer_track": "highway_3lane_l3_abort_accelerating_follower",
-   "min_layer_name": "Perception",
-   "emergency_stops": 0,
-   "contract_fails": 0,
-   "commits": [
-    "3860644e",
-    "61f02936"
-   ]
-  },
-  {
-   "date": "2026-11-24",
-   "tracks": 5,
-   "pass_all_layers": 4,
-   "mean_overall": 99.41,
-   "min_layer": 77.02,
-   "min_layer_track": "highway_3lane_l3d_two_reactive_followers",
-   "min_layer_name": "Perception",
-   "emergency_stops": 0,
-   "contract_fails": 0,
-   "commits": [
-    "86299059"
-   ]
-  },
-  {
-   "date": "2026-11-23",
-   "tracks": 12,
-   "pass_all_layers": 5,
-   "mean_overall": 98.31,
-   "min_layer": 71.0,
-   "min_layer_track": "highway_3lane_l3_abort_accelerating_follower",
-   "min_layer_name": "Perception",
-   "emergency_stops": 0,
-   "contract_fails": 0,
-   "commits": [
-    "8b27353f",
-    "ad27f9dc"
-   ]
-  },
-  {
-   "date": "2026-11-22",
-   "tracks": 5,
-   "pass_all_layers": 5,
-   "mean_overall": 99.95,
-   "min_layer": 99.65,
-   "min_layer_track": "highway_h4_accel_away",
-   "min_layer_name": "Trajectory",
-   "emergency_stops": 0,
-   "contract_fails": 0,
-   "commits": [
-    "0ebe0741"
-   ]
-  },
-  {
-   "date": "2026-11-21",
-   "tracks": 1,
-   "pass_all_layers": 1,
-   "mean_overall": 99.95,
-   "min_layer": 99.77,
-   "min_layer_track": "highway_h11_freeflow_mild_curve",
-   "min_layer_name": "Trajectory",
-   "emergency_stops": 0,
-   "contract_fails": 0,
-   "commits": [
-    "fed2902f"
-   ]
-  },
-  {
-   "date": "2026-11-19",
-   "tracks": 2,
-   "pass_all_layers": 2,
-   "mean_overall": 99.95,
-   "min_layer": 99.79,
-   "min_layer_track": "highway_h9_adjacent_lane_parallel_reject",
-   "min_layer_name": "Trajectory",
-   "emergency_stops": 0,
-   "contract_fails": 0,
-   "commits": [
-    "66135a21",
-    "ceb602de"
-   ]
-  },
-  {
-   "date": "2026-11-18",
-   "tracks": 2,
-   "pass_all_layers": 2,
-   "mean_overall": 99.96,
-   "min_layer": 99.76,
-   "min_layer_track": "highway_h8_curve_catchup",
-   "min_layer_name": "Trajectory",
-   "emergency_stops": 0,
-   "contract_fails": 0,
-   "commits": [
-    "d7b79b75"
-   ]
-  },
-  {
-   "date": "2026-11-16",
-   "tracks": 1,
-   "pass_all_layers": 1,
-   "mean_overall": 99.94,
-   "min_layer": 99.77,
-   "min_layer_track": "highway_h2_steady",
-   "min_layer_name": "Trajectory",
-   "emergency_stops": 0,
-   "contract_fails": 0,
-   "commits": [
-    "f25e2095"
-   ]
-  },
-  {
-   "date": "2026-10-07",
-   "tracks": 1,
-   "pass_all_layers": 0,
-   "mean_overall": 89.91,
-   "min_layer": 30.08,
-   "min_layer_track": "hill_g1_grade_following_v2",
-   "min_layer_name": "SpeedCompliance",
-   "emergency_stops": 0,
-   "contract_fails": 1,
-   "commits": [
-    "72c9b3d6"
-   ]
   }
  ],
  "summary": {
-  "tracks": 25,
-  "pass_all_layers_now": 17,
+  "tracks": 39,
+  "pass_all_layers_now": 39,
   "regressions": [],
   "layer_drops": [],
-  "contract_fails": [
-   "hill_g1_grade_following_v2"
-  ],
+  "contract_fails": [],
   "improvements": [],
-  "stale": [
-   "hill_g1_grade_following_v2"
-  ],
-  "no_history": [
-   "hill_g1_grade_following_v2",
-   "highway_3lane_l5_pass_and_return",
-   "highway_h3_hard_brake",
-   "highway_h5_stop_go",
-   "highway_h6_close_gap",
-   "hill_g1_grade_following",
-   "i79_nb_km37_c1_pass_and_return",
-   "i79_nb_km3_c3_hard_brake",
-   "i79_nb_km53_c2_stop_go_blocked"
-  ]
+  "stale": [],
+  "no_history": []
  }
 }

@@ -1,0 +1,3 @@
+
+ACC Pipeline Analysis: recording_20261205_135327.h5
+  ACC not active in this recording (acc_active_pct below threshold).

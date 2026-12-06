@@ -1,0 +1,65 @@
+{
+  "schema": "geometry_visible_paint_v1",
+  "manifest": "/Users/philtullai/av/data/segmentation_geometry_dataset_20261205_round5/manifest.json",
+  "manifest_sha256": "549fd635d5dc3eeb1dcc45f96e7387393b4bfb2261a31f63199059aed5978b7d",
+  "init_checkpoint": "/Users/philtullai/av/data/segmentation_geometry_candidate_20261205_round4/candidate_1/candidate.pt",
+  "init_checkpoint_sha256": "f85b395e2371e064c14bd5bae7f7c06929b6fa19a5c92e838be6c77cf6e4e8cd",
+  "baseline_checkpoint": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+  "baseline_checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+  "model_architecture": "existing",
+  "balance_lane_count": true,
+  "augmentation": {
+    "horizontal_flip_probability": 0.0,
+    "split": "train",
+    "stage": "after_resize",
+    "boundary_id_rule": "lane_count+2-id",
+    "seed": 20261205
+  },
+  "stop_on_target": false,
+  "training_frames_by_lane_count": {
+    "2": 587,
+    "3": 321
+  },
+  "loss_modes": [
+    "uniform_ce_iou_boundary",
+    "uniform_ce_iou_boundary"
+  ],
+  "require_validation_before_test": true,
+  "device": "mps",
+  "torch_version": "2.11.0",
+  "trainer_sha256": "610e49938f39199f53e33078b5313bddf76caa0f03aae4a5bc0170eb233215f3",
+  "model_source_sha256": "4d26e6afa4434f2fa9d8177a574d65a5a6f15b0e6cc8dc86bc89019d9d8a22a6",
+  "loss_source_sha256": "6ad6ff41dd97d26e707f8d66371b6cf4607b24c829a7e4a157e6a40bf1ff3001",
+  "learning_rates": [
+    0.0001,
+    0.0003
+  ],
+  "epochs_max": 45,
+  "batch_size": 6,
+  "max_minutes": 20.0,
+  "patience": 7,
+  "epsilon": 0.002,
+  "target_selection_score": 0.8,
+  "seed": 20261205,
+  "size": [
+    512,
+    256
+  ],
+  "train_class_pixels": [
+    117620559,
+    215475,
+    805799
+  ],
+  "class_weights": [
+    0.08231471293369279,
+    1.9231831391339176,
+    0.9945021479323893
+  ],
+  "dataset_readiness": {
+    "train_frames": 908,
+    "val_frames": 182,
+    "test_frames": 231,
+    "val_drives": 3,
+    "test_drives": 4
+  }
+}

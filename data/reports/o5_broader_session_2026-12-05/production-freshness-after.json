@@ -1,0 +1,486 @@
+{
+  "hill_g1_grade_following_v2": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261007_195140.h5",
+    "mtime": 1791417163.952281,
+    "perception": {
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0
+    }
+  },
+  "highway_h5_stop_go": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_134545.h5",
+    "mtime": 1796496438.7189286,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_3lane_l3d_two_reactive_followers": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_111716.h5",
+    "mtime": 1796487529.1083367,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "i79_nb_km3_steep_curve": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_141819.h5",
+    "mtime": 1796498684.4839504,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "hill_highway": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_131236.h5",
+    "mtime": 1796494419.3577485,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "autobahn_a1_steady": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_132216.h5",
+    "mtime": 1796495059.8506174,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_h4_accel_away": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_133000.h5",
+    "mtime": 1796495523.2371728,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "i79_nb_km37_c6_steady_follow_blocked": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_125729.h5",
+    "mtime": 1796493571.9569213,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "sweeping_highway": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_131015.h5",
+    "mtime": 1796494278.7908268,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_3lane_l3b_late_follower_commit_past": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_111353.h5",
+    "mtime": 1796487325.5805953,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_3lane_l5_pass_and_return": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_112053.h5",
+    "mtime": 1796487746.103571,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "mixed_radius": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_131126.h5",
+    "mtime": 1796494348.8065603,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_h8_curve_catchup": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_130132.h5",
+    "mtime": 1796493785.7660847,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_h11_freeflow_mild_curve": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_135520.h5",
+    "mtime": 1796497013.7152297,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_h10_oncoming_straight_reject": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_135327.h5",
+    "mtime": 1796496900.2787373,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_3lane_l3_abort_accelerating_follower": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_111211.h5",
+    "mtime": 1796487223.7975824,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_h6_close_gap": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_134726.h5",
+    "mtime": 1796496569.428745,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_3lane_l3c_reactive_aggressive_follower": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_111534.h5",
+    "mtime": 1796487427.328237,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "hairpin_15": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_130852.h5",
+    "mtime": 1796494195.6209304,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "i79_nb_km180_descent": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_142452.h5",
+    "mtime": 1796499077.6096647,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "s_loop": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_130633.h5",
+    "mtime": 1796494054.773275,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_h7_straight_catchup": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_134937.h5",
+    "mtime": 1796496699.6248856,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "i79_nb_km53_c7_stop_go_free_lane": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_125939.h5",
+    "mtime": 1796493672.3585258,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "hill_g2_stop_on_grade": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_130453.h5",
+    "mtime": 1796493986.0874016,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "i79_nb_km53_climb": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_135841.h5",
+    "mtime": 1796497507.7870915,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_3lane_l2_pass_slow_lead": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_131346.h5",
+    "mtime": 1796494519.689563,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_65": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_130742.h5",
+    "mtime": 1796494124.8886337,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_h2_steady": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_132638.h5",
+    "mtime": 1796495291.5277221,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "i79_nb_km3_c3_hard_brake": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_125408.h5",
+    "mtime": 1796493340.617342,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "i79_nb_km53_c2_stop_go_blocked": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_125225.h5",
+    "mtime": 1796493239.1717484,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "i79_nb_km37_c1_pass_and_return": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_131529.h5",
+    "mtime": 1796494651.5780275,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_3lane": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261112_184305.h5",
+    "mtime": 1794527077.0243611,
+    "perception": {
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0
+    }
+  },
+  "i79_nb_km37_rolling": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_140516.h5",
+    "mtime": 1796497902.4133542,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_h9_adjacent_lane_parallel_reject": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_135147.h5",
+    "mtime": 1796496800.02157,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_3lane_l4_stay_when_unsafe": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_111910.h5",
+    "mtime": 1796487643.806362,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "highway_h3_hard_brake": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_132819.h5",
+    "mtime": 1796495392.455572,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "autobahn_a2_hard_brake": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_132428.h5",
+    "mtime": 1796495190.948269,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "hill_g1_grade_following": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_130313.h5",
+    "mtime": 1796493885.9421794,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "i79_nb_km37_c4_abort_accelerating_follower": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_112235.h5",
+    "mtime": 1796487877.826574,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "i79_nb_km3_c5_brake_to_stop": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_125548.h5",
+    "mtime": 1796493440.9971035,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  },
+  "i79_nb_km37_rolling_noleadin": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_141151.h5",
+    "mtime": 1796498290.9569793,
+    "perception": {
+      "lane_assignment": "nearest_pair",
+      "lane_width_max_m": 10.0,
+      "lane_width_min_m": 1.0,
+      "lookahead_row_source": "camera_model",
+      "single_line_completion": "lane_model_width",
+      "vehicle_ride_height_m": 0.797
+    }
+  }
+}

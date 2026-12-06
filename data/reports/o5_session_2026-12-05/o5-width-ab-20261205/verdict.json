@@ -1,0 +1,6 @@
+{
+  "verdict": "NOT_MET",
+  "completed": 6,
+  "planned": 10,
+  "failure": "L3b defect reproduction/recovery bar missed"
+}

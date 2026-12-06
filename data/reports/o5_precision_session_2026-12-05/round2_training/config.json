@@ -1,0 +1,51 @@
+{
+  "schema": "geometry_visible_paint_v1",
+  "manifest": "/Users/philtullai/av/data/segmentation_geometry_dataset_20261205_round2/manifest.json",
+  "manifest_sha256": "fd3749b0c136f183b82afa1849b0c830207c263b0aec58be0ada89cb7f7709a2",
+  "init_checkpoint": "/Users/philtullai/av/data/segmentation_geometry_candidate_20261205_round1/candidate_2/candidate.pt",
+  "init_checkpoint_sha256": "04962949358f5cbfc36c3e8c6e634a163d29cee3044b677ef209e4201e5b5e77",
+  "baseline_checkpoint": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+  "baseline_checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+  "loss_modes": [
+    "uniform_ce",
+    "uniform_ce_iou"
+  ],
+  "require_validation_before_test": true,
+  "device": "mps",
+  "torch_version": "2.11.0",
+  "trainer_sha256": "08b55f692f6664c97f496b3d3e8a150a9ff65f5c6cb82fdeaefa1f78518e42a1",
+  "model_source_sha256": "8c1fdea37d024d9092f2d67d682ca2269cec7e25b410d0f78a47b1ebefb8e356",
+  "loss_source_sha256": "c2b442e10be1c115fa6bcbc39d000ce5ad7f313d1c396d3667d50b9bf5cb8639",
+  "learning_rates": [
+    0.0001,
+    0.0001
+  ],
+  "epochs_max": 30,
+  "batch_size": 6,
+  "max_minutes": 30.0,
+  "patience": 5,
+  "epsilon": 0.002,
+  "target_selection_score": 0.8,
+  "seed": 20261205,
+  "size": [
+    512,
+    256
+  ],
+  "train_class_pixels": [
+    84959325,
+    215475,
+    512164
+  ],
+  "class_weights": [
+    0.08892509227447237,
+    1.7657589103659443,
+    1.145315997359583
+  ],
+  "dataset_readiness": {
+    "train_frames": 656,
+    "val_frames": 182,
+    "test_frames": 238,
+    "val_drives": 3,
+    "test_drives": 4
+  }
+}

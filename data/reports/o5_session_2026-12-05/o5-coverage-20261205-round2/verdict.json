@@ -1,0 +1,9 @@
+{
+  "verdict": "PASS",
+  "completed": 14,
+  "planned": 14,
+  "failure": null,
+  "behavior_pass": 14,
+  "behavior_warn": 0,
+  "scope": "Remaining lane-change scenarios only; O5 broader following/ACC coverage remains"
+}

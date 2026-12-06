@@ -1,0 +1,9 @@
+{
+  "reports_strict_json": true,
+  "pending_cells": 25,
+  "video_download": {
+    "status": 200,
+    "content_type": "video/mp4",
+    "bytes": 1048343
+  }
+}

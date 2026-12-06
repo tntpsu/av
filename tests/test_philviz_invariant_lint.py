@@ -44,11 +44,12 @@ LOOKAHEAD_ROW_ARM_KEY = "perception.lookahead_row_source"               # 2026-1
 SPEED_LOOP_ARM_KEY = "control.longitudinal.speed_loop_mode"     # T-LONG-ARC-SPEED-SHORTFALL, exists since 2026-11-07 evening
 POSTED_LIMIT_ARM_KEY = "trajectory.velocity_profiler.posted_limit_ceiling"   # T-LONG-POSTED-LIMIT-NOT-IN-TARGET, exists since 2026-11-08
 EXPERIMENT_ARM_KEY = il.EXPERIMENT_ARM_KEY                                   # T-LINT-INJECTION-ARM, exists since 2026-11-09
-# The six keys whose SNAPSHOT entry arrived after their switch (value = the first recording that carried the key, UTC). A recording
+# Keys whose SNAPSHOT entry arrived after their switch (value = the first recording that carried the key, UTC). A recording
 # made in between ran an arm nobody can assert, so it keeps its WARN; any other missing key on a dated recording is a real gap.
 SNAPSHOT_LAGGED_ARM_KEYS = {"control.interframe_extrapolation.enabled": "2026-11-11T01:42:33Z", EXPERIMENT_ARM_KEY: "2026-11-10T03:39:41Z",
                             "trajectory.lane_reference_source": "2026-11-11T22:46:21Z", LOOKAHEAD_ROW_ARM_KEY: "2026-11-21T18:33:44Z",
-                            "trajectory.lateral_accel_budget_g": "2026-11-03T09:09:34Z", STANLEY_ARM_KEY: "2026-11-05T01:40:44Z"}
+                            "trajectory.lateral_accel_budget_g": "2026-11-03T09:09:34Z", STANLEY_ARM_KEY: "2026-11-05T01:40:44Z",
+                            "perception.lane_assignment": "2026-12-05T05:21:58Z", "perception.single_line_completion": "2026-12-05T05:21:58Z"}
 INJECTION_RECORDINGS_2026_11_08 = ("recording_20261108_215325.h5", "recording_20261108_215518.h5",
                                    "recording_20261108_233841.h5", "recording_20261108_234030.h5")
 TWO_DIRECTION_TRACKS = ("hairpin_15", "mixed_radius", "s_loop")
@@ -216,7 +217,8 @@ def _write_synthetic(path: Path, *, clock_ratio: float = 1.0, unsigned_gt: bool 
                        "longitudinal": {"accel_tracking_measured_accel_source": "same_filter", "measured_jerk_cap_enabled": False,
                                         "speed_loop_mode": "closed_pi"}}}
     cfg["experiment"] = {"steering_injection": {"enabled": False, "amplitude": 0.10}}   # the 2026-11-09+ recorder records the arm OFF
-    cfg["perception"] = {"lookahead_row_source": "unity_reported", "vehicle_ride_height_m": 0.797}
+    cfg["perception"] = {"lookahead_row_source": "unity_reported", "vehicle_ride_height_m": 0.797,
+                         "lane_assignment": "class_median", "single_line_completion": "legacy"}
     cfg["acc"] = {"standstill_launch_mode": "legacy", "standstill_launch_speed_mps": 0.6}      # T-ACC-STANDSTILL-GAP-CREEP arm, exists since 2026-11-30 UTC
     cfg["behavior"] = {"lane_change": {"enabled": False, "politeness": 0.3, "traffic_source": "gt_lane_table", "keep_right_bias_mps2": 0.5, "target_lane_command_writers": "all", "abort_path_sizing": "two_phase", "abort_lateral_accel_budget_mps2": 1.5, "abort_decision": "reachable_set", "abort_tracking_margin_m": 0.15, "free_flow_speed_source": "free_flow_profile", "in_lane_fraction_source": "lane_geometry"}}   # the 2026-11-12+ recorder records the behaviour arm (+ the Phase-4 keys)
     if drop_arm_key:
@@ -1417,14 +1419,22 @@ class TestPerceptionLinesVsGtLane:
         f = self._check(tmp_path, centre_offset=0.5)
         assert f["severity"] == "WARN" and "not the GT lane" in f["detail"], f["detail"]
 
-    def test_the_multi_lane_pair_is_labelled_not_warned(self, tmp_path: Path):
+    def test_legacy_multi_lane_pair_is_labelled_not_warned(self, tmp_path: Path, monkeypatch):
+        monkeypatch.setattr(il._sf, "PERCEPTION_ACCURACY_SCORING", False)
         f = self._check(tmp_path, centre_offset=3.13, half_width=3.5, lanes=3)      # highway_3lane: a 7.0 m pair, 3.1 m right of the GT lane
         assert f["severity"] == "PASS" and "labelled not-the-GT-lane" in f["detail"], f["detail"]
 
-    def test_a_width_error_that_follows_the_grade_is_labelled_width_scale(self, tmp_path: Path):
+    def test_legacy_width_error_is_labelled_width_scale(self, tmp_path: Path, monkeypatch):
+        monkeypatch.setattr(il._sf, "PERCEPTION_ACCURACY_SCORING", False)
         f = self._check(tmp_path, grade_scale=3.6)                                   # g2: 4.25 m against 3.60 on the 5 % grade
         assert f["severity"] == "PASS" and "labelled width-scale" in f["detail"], f["detail"]
         assert f["value"]["width_vs_grade_r"] > 0.9 and f["value"]["perceived_width_m"] == pytest.approx(4.248, abs=0.01)
+
+    def test_accuracy_aware_ruler_warns_instead_of_excusing_wrong_lane_or_scale(self, tmp_path: Path, monkeypatch):
+        monkeypatch.setattr(il._sf, "PERCEPTION_ACCURACY_SCORING", True)
+        for kw in ({"centre_offset": 3.13, "half_width": 3.5, "lanes": 3}, {"grade_scale": 3.6}):
+            f = self._check(tmp_path, **kw)
+            assert f["severity"] == "WARN" and "no report-only exemption" in f["detail"]
 
     def test_skips_without_straight_frames_or_a_pair(self, tmp_path: Path):
         assert self._check(tmp_path, straight=False)["severity"] == "SKIP"

@@ -124,3 +124,27 @@ def test_the_recorder_round_trips_num_lines_detected(tmp_path):
     rec.close()
     with h5py.File(rec.output_file, "r") as f:
         assert f["perception/num_lines_detected"][:].tolist() == [-1, 4, 2, -1] and f["perception/num_lanes_detected"][:].tolist() == [2, 2, 2, 2]
+
+
+@pytest.mark.parametrize("cfg, expected", [
+    ({}, {"lane_assignment": "class_median", "single_line_completion": "legacy"}),
+    ({"perception": {"lane_assignment": "nearest_pair", "single_line_completion": "lane_model"}},
+     {"lane_assignment": "nearest_pair", "single_line_completion": "lane_model"}),
+])
+def test_the_recording_proves_the_decoder_and_completion_arm(tmp_path, cfg, expected):
+    import json
+    import h5py
+    from data.recorder import DataRecorder
+    from tools.debug_visualizer.backend import invariant_lint as il
+    rec = DataRecorder(str(tmp_path), recording_name="perception_arm")
+    rec.write_runtime_config_snapshot(cfg)
+    rec.close()
+    with h5py.File(rec.output_file, "r+") as f:
+        snap = json.loads(f["meta/runtime_config_json"][0])
+        assert {k: snap["perception"][k] for k in expected} == expected
+        report = il.check_snapshot_arm_keys(f)
+        for key, value in expected.items():
+            assert report["value"]["present"][f"perception.{key}"] == value
+        del snap["perception"]["lane_assignment"]
+        f["meta/runtime_config_json"][0] = json.dumps(snap)
+        assert "perception.lane_assignment" in il.check_snapshot_arm_keys(f)["value"]["missing"]

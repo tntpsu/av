@@ -1,0 +1,47 @@
+[
+  {
+    "path": "training/scripts/prepare_geometry_dataset.py",
+    "before": "ad14c8bea6a484b4e873e7eda0cb109493c283161069b5bf7eb6f81a726c3bc7",
+    "after": "8e3c9cd5e7bb80f25b701884aeb5f7d69f95ebc84784b31d57838b42a124f8c5"
+  },
+  {
+    "path": "training/scripts/train_geometry_candidate.py",
+    "before": null,
+    "after": "8f45468634b58eb31b6480ec24f0e9d9d05b25f4b75492076e66ac216180e30c"
+  },
+  {
+    "path": "tests/test_geometry_candidate.py",
+    "before": null,
+    "after": "fed449d2d9699e2adda505b8f77409be8ee7552a1f254d2a5b73284ac1b89653"
+  },
+  {
+    "path": "tests/test_segmentation_checkpoint_provenance.py",
+    "before": null,
+    "after": "589eb2d27361474980e215a031bff0017228440d7e1b63213d223f991d93297b"
+  },
+  {
+    "path": "perception/models/segmentation_model.py",
+    "before": "1a60dc224feeccc210292be4df68269d0debe4d0528c7d445e22f0c2df659ef4",
+    "after": "8c1fdea37d024d9092f2d67d682ca2269cec7e25b410d0f78a47b1ebefb8e356"
+  },
+  {
+    "path": "av_stack/orchestrator.py",
+    "before": "ecf60ccac146b0c03317043c37b884c153608f39089e5f00e5d796975f0f2f5a",
+    "after": "153daf3ecb0f6ad1de8dd6dc7d5b53a34e7b108aba509c79196865d6a7b93c04"
+  },
+  {
+    "path": "training/TRAINING_GUIDE.md",
+    "before": "669db3ad18259da39c454f74fa59baf7a7e6d7887f88d1e98ad9719789f357df",
+    "after": "187107cbffb0db535efe9fce8890544c3c6ad215da4010fcabdfad8aa89636de"
+  },
+  {
+    "path": "docs/agent/architecture.md",
+    "before": "507484e6698f863ec038323e6977fb477e42f7921b13d9cfe7f954bdea39f46e",
+    "after": "87637b8455e8a9c93c7aca25d1c3dbc5d2c022c3dedcc6e6084879f176e31fd5"
+  },
+  {
+    "path": "docs/SCRIPT_RUNBOOK.md",
+    "before": "416d4845871eff4a24e00d59cd3905cb4c819a67f9a7aa879de9a1fd899f600b",
+    "after": "4ccf65b47b2fe35cb09880ea786b8efb1bcfa14fef275e06b5650b3b0ec36afd"
+  }
+]

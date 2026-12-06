@@ -348,6 +348,17 @@ SIGNAL_INTEGRITY_RATE_LIMIT_SOURCE: str = "active_writer"   # "active_writer" | 
 # scoring_frames. feedback_verify_metric_frame_before_tuning, instance 26.
 PERCEPTION_STABILITY_REFERENCE: str = "gt_residual"        # "gt_residual" | "vehicle_frame"
 PERCEPTION_STABILITY_MIN_FRAMES: int = 10                  # valid frames a run (and a stretch) needs — the legacy floor
+
+# T-METRIC-PERCEPTION-DETECTION-PROXY (2026-12-05). Pool replay: 589 readable
+# recordings, all other layers identical; six goldens unchanged. One pre-existing
+# corrupt HDF5 is explicitly excluded. Kill-switches restore the old ruler.
+PERCEPTION_DETECTION_BASIS: str = "lane_pair"              # "lane_pair" | "line_count"
+PERCEPTION_ACCURACY_SCORING: bool = True
+PERCEPTION_ACCURACY_MIN_FRAMES: int = 50
+PERCEPTION_ACCURACY_CENTRE_FREE_M: float = 0.15
+PERCEPTION_ACCURACY_WIDTH_FREE_M: float = 0.25
+PERCEPTION_ACCURACY_CENTRE_ZERO_LANE_FRACTION: float = 0.5
+PERCEPTION_ACCURACY_WIDTH_ZERO_LANE_FRACTION: float = 1.0
 # ACC engage/disengage toggling (the H8 Night-58 mechanism: 27 edges in 120 s via out_of_cone
 # dropouts). Measured over the whole run, not ACC-active frames — a dropout removes itself from the
 # active mask, which is exactly why no other term saw it. Healthy pool 0–1 edges/min; hunting runs

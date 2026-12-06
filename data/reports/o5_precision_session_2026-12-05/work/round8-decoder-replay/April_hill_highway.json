@@ -1,0 +1,4205 @@
+{
+  "recording": "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205/recording_20261205_173416.h5",
+  "frames": [
+    {
+      "frame": 0,
+      "selected_lane": 1,
+      "gt_left": -1.7998683452606201,
+      "gt_right": 1.8001377582550049,
+      "rec_left": -1.8450384140014648,
+      "rec_right": 1.836472988128662,
+      "class_median": {
+        "left_m": -1.84944985811179,
+        "right_m": 1.8395921164075812,
+        "n_lines": null,
+        "row_px": 327.03316447225654,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.84944985811179,
+          1.8395921164075812
+        ],
+        "pair_lane_model": [
+          -1.84944985811179,
+          1.8395921164075812
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.8457247531666439,
+        "right_m": 1.8371490206330314,
+        "n_lines": 2,
+        "row_px": 327.03316447225654,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8457247531666439,
+          1.8371490206330314
+        ],
+        "pair_lane_model": [
+          -1.8457247531666439,
+          1.8371490206330314
+        ]
+      }
+    },
+    {
+      "frame": 8,
+      "selected_lane": 1,
+      "gt_left": -1.7975919246673584,
+      "gt_right": 1.8024145364761353,
+      "rec_left": -1.850920557975769,
+      "rec_right": 1.8419569730758667,
+      "class_median": {
+        "left_m": -1.8508610797284382,
+        "right_m": 1.8468707283721038,
+        "n_lines": null,
+        "row_px": 328.13843062056895,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8508610797284382,
+          1.8468707283721038
+        ],
+        "pair_lane_model": [
+          -1.8508610797284382,
+          1.8468707283721038
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.8536393430890863,
+        "right_m": 1.8447874043233732,
+        "n_lines": 2,
+        "row_px": 328.13843062056895,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8536393430890863,
+          1.8447874043233732
+        ],
+        "pair_lane_model": [
+          -1.8536393430890863,
+          1.8447874043233732
+        ]
+      }
+    },
+    {
+      "frame": 16,
+      "selected_lane": 1,
+      "gt_left": -1.7979955673217773,
+      "gt_right": 1.8020108938217163,
+      "rec_left": -1.8436909914016724,
+      "rec_right": 1.8375606536865234,
+      "class_median": {
+        "left_m": -1.8563163530644413,
+        "right_m": 1.8497970118990703,
+        "n_lines": null,
+        "row_px": 328.36337635686067,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8563163530644413,
+          1.8497970118990703
+        ],
+        "pair_lane_model": [
+          -1.8563163530644413,
+          1.8497970118990703
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.851226680867227,
+        "right_m": 1.845013753819763,
+        "n_lines": 2,
+        "row_px": 328.36337635686067,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.851226680867227,
+          1.845013753819763
+        ],
+        "pair_lane_model": [
+          -1.851226680867227,
+          1.845013753819763
+        ]
+      }
+    },
+    {
+      "frame": 24,
+      "selected_lane": 1,
+      "gt_left": -1.7986834049224854,
+      "gt_right": 1.8013226985931396,
+      "rec_left": -1.8511509895324707,
+      "rec_right": 1.84507417678833,
+      "class_median": {
+        "left_m": -1.8697987724258798,
+        "right_m": 1.859782714031979,
+        "n_lines": null,
+        "row_px": 328.40562855538315,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8697987724258798,
+          1.859782714031979
+        ],
+        "pair_lane_model": [
+          -1.8697987724258798,
+          1.859782714031979
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.8595749360591696,
+        "right_m": 1.8533411646669626,
+        "n_lines": 2,
+        "row_px": 328.40562855538315,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8595749360591696,
+          1.8533411646669626
+        ],
+        "pair_lane_model": [
+          -1.8595749360591696,
+          1.8533411646669626
+        ]
+      }
+    },
+    {
+      "frame": 32,
+      "selected_lane": 1,
+      "gt_left": -1.799196720123291,
+      "gt_right": 1.800809383392334,
+      "rec_left": -1.8648673295974731,
+      "rec_right": 1.8566304445266724,
+      "class_median": {
+        "left_m": -1.879082425690655,
+        "right_m": 1.8712970581247579,
+        "n_lines": null,
+        "row_px": 328.74189050593566,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.879082425690655,
+          1.8712970581247579
+        ],
+        "pair_lane_model": [
+          -1.879082425690655,
+          1.8712970581247579
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.8802180803070005,
+        "right_m": 1.8717271919515261,
+        "n_lines": 2,
+        "row_px": 328.74189050593566,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8802180803070005,
+          1.8717271919515261
+        ],
+        "pair_lane_model": [
+          -1.8802180803070005,
+          1.8717271919515261
+        ]
+      }
+    },
+    {
+      "frame": 40,
+      "selected_lane": 1,
+      "gt_left": -1.799655795097351,
+      "gt_right": 1.800350308418274,
+      "rec_left": -1.8918901681900024,
+      "rec_right": 1.8767980337142944,
+      "class_median": {
+        "left_m": -1.900524871463961,
+        "right_m": 1.8859832969429362,
+        "n_lines": null,
+        "row_px": 329.28061550593117,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.900524871463961,
+          1.8859832969429362
+        ],
+        "pair_lane_model": [
+          -1.900524871463961,
+          1.8859832969429362
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.8975112169993495,
+        "right_m": 1.8824985775935366,
+        "n_lines": 2,
+        "row_px": 329.28061550593117,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8975112169993495,
+          1.8824985775935366
+        ],
+        "pair_lane_model": [
+          -1.8975112169993495,
+          1.8824985775935366
+        ]
+      }
+    },
+    {
+      "frame": 48,
+      "selected_lane": 1,
+      "gt_left": -1.799920916557312,
+      "gt_right": 1.800085186958313,
+      "rec_left": -1.9274777173995972,
+      "rec_right": 1.8456954956054688,
+      "class_median": {
+        "left_m": -1.9051332857619965,
+        "right_m": 1.8989642188915892,
+        "n_lines": null,
+        "row_px": 329.1967253333759,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9051332857619965,
+          1.8989642188915892
+        ],
+        "pair_lane_model": [
+          -1.9051332857619965,
+          1.8989642188915892
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9314720955754487,
+        "right_m": 1.8482865108521043,
+        "n_lines": 3,
+        "row_px": 329.1967253333759,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9314720955754487,
+          1.8482865108521043
+        ],
+        "pair_lane_model": [
+          -1.9314720955754487,
+          1.8482865108521043
+        ]
+      }
+    },
+    {
+      "frame": 56,
+      "selected_lane": 1,
+      "gt_left": -1.8000602722167969,
+      "gt_right": 1.7999458312988281,
+      "rec_left": -1.8152509927749634,
+      "rec_right": 1.872304081916809,
+      "class_median": {
+        "left_m": -1.8852323558884516,
+        "right_m": 1.8844861023697146,
+        "n_lines": null,
+        "row_px": 328.3989114339996,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8852323558884516,
+          1.8844861023697146
+        ],
+        "pair_lane_model": [
+          -1.8852323558884516,
+          1.8844861023697146
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.820374357838222,
+        "right_m": 1.8803809612473514,
+        "n_lines": 2,
+        "row_px": 328.3989114339996,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.820374357838222,
+          1.8803809612473514
+        ],
+        "pair_lane_model": [
+          -1.820374357838222,
+          1.8803809612473514
+        ]
+      }
+    },
+    {
+      "frame": 64,
+      "selected_lane": 1,
+      "gt_left": -1.800049901008606,
+      "gt_right": 1.799956202507019,
+      "rec_left": -1.9212332963943481,
+      "rec_right": 1.9122216701507568,
+      "class_median": {
+        "left_m": -1.9413623484965352,
+        "right_m": 1.9281372533468482,
+        "n_lines": null,
+        "row_px": 328.4830558394111,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9413623484965352,
+          1.9281372533468482
+        ],
+        "pair_lane_model": [
+          -1.9413623484965352,
+          1.9281372533468482
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9311080190029006,
+        "right_m": 1.92207779154522,
+        "n_lines": 2,
+        "row_px": 328.4830558394111,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9311080190029006,
+          1.92207779154522
+        ],
+        "pair_lane_model": [
+          -1.9311080190029006,
+          1.92207779154522
+        ]
+      }
+    },
+    {
+      "frame": 72,
+      "selected_lane": 1,
+      "gt_left": -1.8000109195709229,
+      "gt_right": 1.7999951839447021,
+      "rec_left": -1.8353077173233032,
+      "rec_right": 1.9096232652664185,
+      "class_median": {
+        "left_m": -1.9307166714137047,
+        "right_m": 1.9254909912289473,
+        "n_lines": null,
+        "row_px": 328.7831446208727,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9307166714137047,
+          1.9254909912289473
+        ],
+        "pair_lane_model": [
+          -1.9307166714137047,
+          1.9254909912289473
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.8451553887572545,
+        "right_m": 1.9263020140762521,
+        "n_lines": 2,
+        "row_px": 328.7831446208727,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8451553887572545,
+          1.9263020140762521
+        ],
+        "pair_lane_model": [
+          -1.8451553887572545,
+          1.9263020140762521
+        ]
+      }
+    },
+    {
+      "frame": 80,
+      "selected_lane": 1,
+      "gt_left": -1.7999964952468872,
+      "gt_right": 1.8000096082687378,
+      "rec_left": -1.87174391746521,
+      "rec_right": 1.8632961511611938,
+      "class_median": {
+        "left_m": -1.8735233661217512,
+        "right_m": 1.882313789270495,
+        "n_lines": null,
+        "row_px": 331.7712673346734,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8735233661217512,
+          1.882313789270495
+        ],
+        "pair_lane_model": [
+          -1.8735233661217512,
+          1.882313789270495
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9000871802985653,
+        "right_m": 1.879999756629515,
+        "n_lines": 2,
+        "row_px": 331.7712673346734,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9000871802985653,
+          1.879999756629515
+        ],
+        "pair_lane_model": [
+          -1.9000871802985653,
+          1.879999756629515
+        ]
+      }
+    },
+    {
+      "frame": 88,
+      "selected_lane": 1,
+      "gt_left": -1.7999955415725708,
+      "gt_right": 1.8000105619430542,
+      "rec_left": -1.816433072090149,
+      "rec_right": 1.816440224647522,
+      "class_median": {
+        "left_m": -1.8190716164502774,
+        "right_m": 1.8330616401433528,
+        "n_lines": null,
+        "row_px": 329.9160258272508,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8190716164502774,
+          1.8330616401433528
+        ],
+        "pair_lane_model": [
+          -1.8190716164502774,
+          1.8330616401433528
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.8364491521762696,
+        "right_m": 1.8363734247429904,
+        "n_lines": 2,
+        "row_px": 329.9160258272508,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8364491521762696,
+          1.8363734247429904
+        ],
+        "pair_lane_model": [
+          -1.8364491521762696,
+          1.8363734247429904
+        ]
+      }
+    },
+    {
+      "frame": 96,
+      "selected_lane": 1,
+      "gt_left": -1.800001621246338,
+      "gt_right": 1.800004482269287,
+      "rec_left": -1.7153507471084595,
+      "rec_right": 1.815089464187622,
+      "class_median": {
+        "left_m": -1.8100946688169173,
+        "right_m": 1.840523725242179,
+        "n_lines": null,
+        "row_px": 327.9561036199792,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8100946688169173,
+          1.840523725242179
+        ],
+        "pair_lane_model": [
+          -1.8100946688169173,
+          1.840523725242179
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.7274167262533675,
+        "right_m": 1.835457065346487,
+        "n_lines": 3,
+        "row_px": 327.9561036199792,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.7274167262533675,
+          1.835457065346487
+        ],
+        "pair_lane_model": [
+          -1.7274167262533675,
+          1.835457065346487
+        ]
+      }
+    },
+    {
+      "frame": 104,
+      "selected_lane": 1,
+      "gt_left": -1.800274133682251,
+      "gt_right": 1.799731969833374,
+      "rec_left": -1.8064285516738892,
+      "rec_right": 1.8368539810180664,
+      "class_median": {
+        "left_m": -1.8196505616765708,
+        "right_m": 1.8484178529813922,
+        "n_lines": null,
+        "row_px": 329.0335029108366,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8196505616765708,
+          1.8484178529813922
+        ],
+        "pair_lane_model": [
+          -1.8196505616765708,
+          1.8484178529813922
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.8071391201640639,
+        "right_m": 1.8375813776613885,
+        "n_lines": 2,
+        "row_px": 329.0335029108366,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8071391201640639,
+          1.8375813776613885
+        ],
+        "pair_lane_model": [
+          -1.8071391201640639,
+          1.8375813776613885
+        ]
+      }
+    },
+    {
+      "frame": 112,
+      "selected_lane": 1,
+      "gt_left": -1.8004776239395142,
+      "gt_right": 1.7995284795761108,
+      "rec_left": -1.6639841794967651,
+      "rec_right": 1.7985479831695557,
+      "class_median": {
+        "left_m": -1.797315168150029,
+        "right_m": 1.8434372590089205,
+        "n_lines": null,
+        "row_px": 327.8223808104766,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.797315168150029,
+          1.8434372590089205
+        ],
+        "pair_lane_model": [
+          -1.797315168150029,
+          1.8434372590089205
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.8623691872995785,
+        "right_m": 1.816599855064394,
+        "n_lines": 3,
+        "row_px": 327.8223808104766,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8623691872995785,
+          1.816599855064394
+        ],
+        "pair_lane_model": [
+          -1.8623691872995785,
+          1.816599855064394
+        ]
+      }
+    },
+    {
+      "frame": 120,
+      "selected_lane": 1,
+      "gt_left": -1.8303959369659424,
+      "gt_right": 1.7696104049682617,
+      "rec_left": -1.8616816997528076,
+      "rec_right": 1.7808291912078857,
+      "class_median": {
+        "left_m": -1.847553728790585,
+        "right_m": 1.793798443526106,
+        "n_lines": null,
+        "row_px": 327.52044679833784,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.847553728790585,
+          1.793798443526106
+        ],
+        "pair_lane_model": [
+          -1.847553728790585,
+          1.793798443526106
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.8736107093935346,
+        "right_m": 1.7930234209914242,
+        "n_lines": 2,
+        "row_px": 327.52044679833784,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8736107093935346,
+          1.7930234209914242
+        ],
+        "pair_lane_model": [
+          -1.8736107093935346,
+          1.7930234209914242
+        ]
+      }
+    },
+    {
+      "frame": 128,
+      "selected_lane": 1,
+      "gt_left": -1.9331814050674438,
+      "gt_right": 1.666812539100647,
+      "rec_left": -1.9642902612686157,
+      "rec_right": 1.6631842851638794,
+      "class_median": {
+        "left_m": -1.9732814808212915,
+        "right_m": 1.7046084220498057,
+        "n_lines": null,
+        "row_px": 328.5854181298815,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9732814808212915,
+          1.7046084220498057
+        ],
+        "pair_lane_model": [
+          -1.9732814808212915,
+          1.7046084220498057
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.975066903964207,
+        "right_m": 1.677104923877649,
+        "n_lines": 2,
+        "row_px": 328.5854181298815,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.975066903964207,
+          1.677104923877649
+        ],
+        "pair_lane_model": [
+          -1.975066903964207,
+          1.677104923877649
+        ]
+      }
+    },
+    {
+      "frame": 136,
+      "selected_lane": 1,
+      "gt_left": -2.009000778198242,
+      "gt_right": 1.5909886360168457,
+      "rec_left": -2.0504629611968994,
+      "rec_right": 1.570847511291504,
+      "class_median": {
+        "left_m": -2.0596835722877325,
+        "right_m": 1.5817671294992166,
+        "n_lines": null,
+        "row_px": 327.6723781407064,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -2.0596835722877325,
+          1.5817671294992166
+        ],
+        "pair_lane_model": [
+          -2.0596835722877325,
+          1.5817671294992166
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -2.0629578311387498,
+        "right_m": 1.5867919933963042,
+        "n_lines": 2,
+        "row_px": 327.6723781407064,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -2.0629578311387498,
+          1.5867919933963042
+        ],
+        "pair_lane_model": [
+          -2.0629578311387498,
+          1.5867919933963042
+        ]
+      }
+    },
+    {
+      "frame": 144,
+      "selected_lane": 1,
+      "gt_left": -1.978908658027649,
+      "gt_right": 1.6210991144180298,
+      "rec_left": -2.0145554542541504,
+      "rec_right": 1.6080719232559204,
+      "class_median": {
+        "left_m": -2.034545156177004,
+        "right_m": 1.60419650591413,
+        "n_lines": null,
+        "row_px": 327.4289530646443,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -2.034545156177004,
+          1.60419650591413
+        ],
+        "pair_lane_model": [
+          -2.034545156177004,
+          1.60419650591413
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -2.0225754880941267,
+        "right_m": 1.6181733185591238,
+        "n_lines": 2,
+        "row_px": 327.4289530646443,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -2.0225754880941267,
+          1.6181733185591238
+        ],
+        "pair_lane_model": [
+          -2.0225754880941267,
+          1.6181733185591238
+        ]
+      }
+    },
+    {
+      "frame": 152,
+      "selected_lane": 1,
+      "gt_left": -1.9354299306869507,
+      "gt_right": 1.6645585298538208,
+      "rec_left": -1.9595071077346802,
+      "rec_right": 1.6447806358337402,
+      "class_median": {
+        "left_m": -1.9901889134127726,
+        "right_m": 1.6711288698010327,
+        "n_lines": null,
+        "row_px": 328.7371799213899,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9901889134127726,
+          1.6711288698010327
+        ],
+        "pair_lane_model": [
+          -1.9901889134127726,
+          1.6711288698010327
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9734340500907475,
+        "right_m": 1.6621438627181508,
+        "n_lines": 2,
+        "row_px": 328.7371799213899,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9734340500907475,
+          1.6621438627181508
+        ],
+        "pair_lane_model": [
+          -1.9734340500907475,
+          1.6621438627181508
+        ]
+      }
+    },
+    {
+      "frame": 160,
+      "selected_lane": 1,
+      "gt_left": -1.9283132553100586,
+      "gt_right": 1.671693205833435,
+      "rec_left": -1.94640052318573,
+      "rec_right": 1.6529344320297241,
+      "class_median": {
+        "left_m": -1.9678585866691733,
+        "right_m": 1.6628836817339865,
+        "n_lines": null,
+        "row_px": 327.7387212414729,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9678585866691733,
+          1.6628836817339865
+        ],
+        "pair_lane_model": [
+          -1.9678585866691733,
+          1.6628836817339865
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9601447498433142,
+        "right_m": 1.6705162634189603,
+        "n_lines": 2,
+        "row_px": 327.7387212414729,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9601447498433142,
+          1.6705162634189603
+        ],
+        "pair_lane_model": [
+          -1.9601447498433142,
+          1.6705162634189603
+        ]
+      }
+    },
+    {
+      "frame": 168,
+      "selected_lane": 1,
+      "gt_left": -1.903454065322876,
+      "gt_right": 1.6965364217758179,
+      "rec_left": -1.923807978630066,
+      "rec_right": 1.6924883127212524,
+      "class_median": {
+        "left_m": -1.955419845785084,
+        "right_m": 1.7039723750611708,
+        "n_lines": null,
+        "row_px": 327.41727234481795,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.955419845785084,
+          1.7039723750611708
+        ],
+        "pair_lane_model": [
+          -1.955419845785084,
+          1.7039723750611708
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9315969713515961,
+        "right_m": 1.7023037568518404,
+        "n_lines": 2,
+        "row_px": 327.41727234481795,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9315969713515961,
+          1.7023037568518404
+        ],
+        "pair_lane_model": [
+          -1.9315969713515961,
+          1.7023037568518404
+        ]
+      }
+    },
+    {
+      "frame": 176,
+      "selected_lane": 1,
+      "gt_left": -1.8815603256225586,
+      "gt_right": 1.7184330224990845,
+      "rec_left": -1.9197490215301514,
+      "rec_right": 1.715717077255249,
+      "class_median": {
+        "left_m": -1.9224845721200103,
+        "right_m": 1.7315625121818865,
+        "n_lines": null,
+        "row_px": 327.2728084532879,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9224845721200103,
+          1.7315625121818865
+        ],
+        "pair_lane_model": [
+          -1.9224845721200103,
+          1.7315625121818865
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9247924204175288,
+        "right_m": 1.722243955293044,
+        "n_lines": 2,
+        "row_px": 327.2728084532879,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9247924204175288,
+          1.722243955293044
+        ],
+        "pair_lane_model": [
+          -1.9247924204175288,
+          1.722243955293044
+        ]
+      }
+    },
+    {
+      "frame": 184,
+      "selected_lane": 1,
+      "gt_left": -1.8668432235717773,
+      "gt_right": 1.7331513166427612,
+      "rec_left": -1.9093908071517944,
+      "rec_right": 1.7479932308197021,
+      "class_median": {
+        "left_m": -1.912430983749309,
+        "right_m": 1.7386243495351774,
+        "n_lines": null,
+        "row_px": 327.237579925822,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.912430983749309,
+          1.7386243495351774
+        ],
+        "pair_lane_model": [
+          -1.912430983749309,
+          1.7386243495351774
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9136537090982186,
+        "right_m": 1.7524388299125102,
+        "n_lines": 2,
+        "row_px": 327.237579925822,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9136537090982186,
+          1.7524388299125102
+        ],
+        "pair_lane_model": [
+          -1.9136537090982186,
+          1.7524388299125102
+        ]
+      }
+    },
+    {
+      "frame": 192,
+      "selected_lane": 1,
+      "gt_left": -1.8731380701065063,
+      "gt_right": 1.7268598079681396,
+      "rec_left": -1.8916409015655518,
+      "rec_right": 1.7240312099456787,
+      "class_median": {
+        "left_m": -1.898055368855806,
+        "right_m": 1.7358462963525314,
+        "n_lines": null,
+        "row_px": 327.2362238979159,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.898055368855806,
+          1.7358462963525314
+        ],
+        "pair_lane_model": [
+          -1.898055368855806,
+          1.7358462963525314
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.8959155185874423,
+        "right_m": 1.7283222331041734,
+        "n_lines": 2,
+        "row_px": 327.2362238979159,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8959155185874423,
+          1.7283222331041734
+        ],
+        "pair_lane_model": [
+          -1.8959155185874423,
+          1.7283222331041734
+        ]
+      }
+    },
+    {
+      "frame": 200,
+      "selected_lane": 1,
+      "gt_left": -1.876900553703308,
+      "gt_right": 1.7230863571166992,
+      "rec_left": -1.9143171310424805,
+      "rec_right": 1.722425937652588,
+      "class_median": {
+        "left_m": -1.9217389337882345,
+        "right_m": 1.7176643449153814,
+        "n_lines": null,
+        "row_px": 327.23463029145836,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9217389337882345,
+          1.7176643449153814
+        ],
+        "pair_lane_model": [
+          -1.9217389337882345,
+          1.7176643449153814
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.918559645079825,
+        "right_m": 1.7267777976799046,
+        "n_lines": 2,
+        "row_px": 327.23463029145836,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.918559645079825,
+          1.7267777976799046
+        ],
+        "pair_lane_model": [
+          -1.918559645079825,
+          1.7267777976799046
+        ]
+      }
+    },
+    {
+      "frame": 208,
+      "selected_lane": 1,
+      "gt_left": -1.884914517402649,
+      "gt_right": 1.715094804763794,
+      "rec_left": -1.9033143520355225,
+      "rec_right": 1.7221179008483887,
+      "class_median": {
+        "left_m": -1.9256375840252715,
+        "right_m": 1.730967973292058,
+        "n_lines": null,
+        "row_px": 327.2346966602055,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9256375840252715,
+          1.730967973292058
+        ],
+        "pair_lane_model": [
+          -1.9256375840252715,
+          1.730967973292058
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9075446666023288,
+        "right_m": 1.7264497344952074,
+        "n_lines": 2,
+        "row_px": 327.2346966602055,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9075446666023288,
+          1.7264497344952074
+        ],
+        "pair_lane_model": [
+          -1.9075446666023288,
+          1.7264497344952074
+        ]
+      }
+    },
+    {
+      "frame": 216,
+      "selected_lane": 1,
+      "gt_left": -1.8852156400680542,
+      "gt_right": 1.7147743701934814,
+      "rec_left": -1.9201581478118896,
+      "rec_right": 1.7227320671081543,
+      "class_median": {
+        "left_m": -1.9336126157883855,
+        "right_m": 1.7150646354236765,
+        "n_lines": null,
+        "row_px": 327.2341500797988,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9336126157883855,
+          1.7150646354236765
+        ],
+        "pair_lane_model": [
+          -1.9336126157883855,
+          1.7150646354236765
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.924405197952957,
+        "right_m": 1.7284344823651272,
+        "n_lines": 2,
+        "row_px": 327.2341500797988,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.924405197952957,
+          1.7284344823651272
+        ],
+        "pair_lane_model": [
+          -1.924405197952957,
+          1.7284344823651272
+        ]
+      }
+    },
+    {
+      "frame": 224,
+      "selected_lane": 1,
+      "gt_left": -1.8894193172454834,
+      "gt_right": 1.7105697393417358,
+      "rec_left": -1.9060025215148926,
+      "rec_right": 1.718620777130127,
+      "class_median": {
+        "left_m": -1.9309664267354556,
+        "right_m": 1.7218367185556753,
+        "n_lines": null,
+        "row_px": 327.2969712081652,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9309664267354556,
+          1.7218367185556753
+        ],
+        "pair_lane_model": [
+          -1.9309664267354556,
+          1.7218367185556753
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9113849707683668,
+        "right_m": 1.725864498177185,
+        "n_lines": 2,
+        "row_px": 327.2969712081652,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9113849707683668,
+          1.725864498177185
+        ],
+        "pair_lane_model": [
+          -1.9113849707683668,
+          1.725864498177185
+        ]
+      }
+    },
+    {
+      "frame": 232,
+      "selected_lane": 1,
+      "gt_left": -1.8883825540542603,
+      "gt_right": 1.711611032485962,
+      "rec_left": -1.9235302209854126,
+      "rec_right": 1.7164692878723145,
+      "class_median": {
+        "left_m": -1.934179204938745,
+        "right_m": 1.724577489232331,
+        "n_lines": null,
+        "row_px": 327.2778292488259,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.934179204938745,
+          1.724577489232331
+        ],
+        "pair_lane_model": [
+          -1.934179204938745,
+          1.724577489232331
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9287369085865034,
+        "right_m": 1.7232280476603716,
+        "n_lines": 2,
+        "row_px": 327.2778292488259,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9287369085865034,
+          1.7232280476603716
+        ],
+        "pair_lane_model": [
+          -1.9287369085865034,
+          1.7232280476603716
+        ]
+      }
+    },
+    {
+      "frame": 240,
+      "selected_lane": 1,
+      "gt_left": -1.8850904703140259,
+      "gt_right": 1.7149033546447754,
+      "rec_left": -1.915444016456604,
+      "rec_right": 1.722203254699707,
+      "class_median": {
+        "left_m": -1.9245399650565733,
+        "right_m": 1.731774228252188,
+        "n_lines": null,
+        "row_px": 327.2752061208348,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9245399650565733,
+          1.731774228252188
+        ],
+        "pair_lane_model": [
+          -1.9245399650565733,
+          1.731774228252188
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9204586352433437,
+        "right_m": 1.7288905181993381,
+        "n_lines": 2,
+        "row_px": 327.2752061208348,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9204586352433437,
+          1.7288905181993381
+        ],
+        "pair_lane_model": [
+          -1.9204586352433437,
+          1.7288905181993381
+        ]
+      }
+    },
+    {
+      "frame": 248,
+      "selected_lane": 1,
+      "gt_left": -1.8857096433639526,
+      "gt_right": 1.7142953872680664,
+      "rec_left": -1.9200565814971924,
+      "rec_right": 1.7236112356185913,
+      "class_median": {
+        "left_m": -1.9267609957864245,
+        "right_m": 1.735364135525045,
+        "n_lines": null,
+        "row_px": 327.2587650857846,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9267609957864245,
+          1.735364135525045
+        ],
+        "pair_lane_model": [
+          -1.9267609957864245,
+          1.735364135525045
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9250684453270395,
+        "right_m": 1.7299066690838982,
+        "n_lines": 2,
+        "row_px": 327.2587650857846,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9250684453270395,
+          1.7299066690838982
+        ],
+        "pair_lane_model": [
+          -1.9250684453270395,
+          1.7299066690838982
+        ]
+      }
+    },
+    {
+      "frame": 256,
+      "selected_lane": 1,
+      "gt_left": -1.8846395015716553,
+      "gt_right": 1.7153644561767578,
+      "rec_left": -1.918506145477295,
+      "rec_right": 1.7232774496078491,
+      "class_median": {
+        "left_m": -1.9151331828547018,
+        "right_m": 1.7350687740060482,
+        "n_lines": null,
+        "row_px": 327.2905604251566,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9151331828547018,
+          1.7350687740060482
+        ],
+        "pair_lane_model": [
+          -1.9151331828547018,
+          1.7350687740060482
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9236949338386509,
+        "right_m": 1.730363395581738,
+        "n_lines": 2,
+        "row_px": 327.2905604251566,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9236949338386509,
+          1.730363395581738
+        ],
+        "pair_lane_model": [
+          -1.9236949338386509,
+          1.730363395581738
+        ]
+      }
+    },
+    {
+      "frame": 264,
+      "selected_lane": 1,
+      "gt_left": -1.8846802711486816,
+      "gt_right": 1.7153220176696777,
+      "rec_left": -1.884315848350525,
+      "rec_right": 1.7234838008880615,
+      "class_median": {
+        "left_m": -1.9106905199590467,
+        "right_m": 1.7350029185106868,
+        "n_lines": null,
+        "row_px": 327.3064543391815,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9106905199590467,
+          1.7350029185106868
+        ],
+        "pair_lane_model": [
+          -1.9106905199590467,
+          1.7350029185106868
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.889758566666775,
+        "right_m": 1.730945763064831,
+        "n_lines": 2,
+        "row_px": 327.3064543391815,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.889758566666775,
+          1.730945763064831
+        ],
+        "pair_lane_model": [
+          -1.889758566666775,
+          1.730945763064831
+        ]
+      }
+    },
+    {
+      "frame": 272,
+      "selected_lane": 1,
+      "gt_left": -1.8896985054016113,
+      "gt_right": 1.7103036642074585,
+      "rec_left": -1.9140212535858154,
+      "rec_right": 1.7175219058990479,
+      "class_median": {
+        "left_m": -1.9193825090866283,
+        "right_m": 1.7223543214083963,
+        "n_lines": null,
+        "row_px": 327.3159157782409,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9193825090866283,
+          1.7223543214083963
+        ],
+        "pair_lane_model": [
+          -1.9193825090866283,
+          1.7223543214083963
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9197404237626223,
+        "right_m": 1.725245404186315,
+        "n_lines": 2,
+        "row_px": 327.3159157782409,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9197404237626223,
+          1.725245404186315
+        ],
+        "pair_lane_model": [
+          -1.9197404237626223,
+          1.725245404186315
+        ]
+      }
+    },
+    {
+      "frame": 280,
+      "selected_lane": 1,
+      "gt_left": -1.8909329175949097,
+      "gt_right": 1.709065318107605,
+      "rec_left": -1.9164577722549438,
+      "rec_right": 1.7110671997070312,
+      "class_median": {
+        "left_m": -1.9267385193339839,
+        "right_m": 1.7210142043274903,
+        "n_lines": null,
+        "row_px": 327.3159323173692,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9267385193339839,
+          1.7210142043274903
+        ],
+        "pair_lane_model": [
+          -1.9267385193339839,
+          1.7210142043274903
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9222343136193223,
+        "right_m": 1.7188113892111567,
+        "n_lines": 2,
+        "row_px": 327.3159323173692,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9222343136193223,
+          1.7188113892111567
+        ],
+        "pair_lane_model": [
+          -1.9222343136193223,
+          1.7188113892111567
+        ]
+      }
+    },
+    {
+      "frame": 288,
+      "selected_lane": 1,
+      "gt_left": -1.8912816047668457,
+      "gt_right": 1.7087172269821167,
+      "rec_left": -1.9197272062301636,
+      "rec_right": 1.7142651081085205,
+      "class_median": {
+        "left_m": -1.9245935621954802,
+        "right_m": 1.7226210651182097,
+        "n_lines": null,
+        "row_px": 327.28872552562393,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9245935621954802,
+          1.7226210651182097
+        ],
+        "pair_lane_model": [
+          -1.9245935621954802,
+          1.7226210651182097
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9249806836851726,
+        "right_m": 1.721326820017011,
+        "n_lines": 2,
+        "row_px": 327.28872552562393,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9249806836851726,
+          1.721326820017011
+        ],
+        "pair_lane_model": [
+          -1.9249806836851726,
+          1.721326820017011
+        ]
+      }
+    },
+    {
+      "frame": 296,
+      "selected_lane": 1,
+      "gt_left": -1.8921548128128052,
+      "gt_right": 1.7078454494476318,
+      "rec_left": -1.9218621253967285,
+      "rec_right": 1.712106704711914,
+      "class_median": {
+        "left_m": -1.9223886573443452,
+        "right_m": 1.7177177704352027,
+        "n_lines": null,
+        "row_px": 327.2661796440554,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9223886573443452,
+          1.7177177704352027
+        ],
+        "pair_lane_model": [
+          -1.9223886573443452,
+          1.7177177704352027
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9267150033973777,
+        "right_m": 1.7186480795918482,
+        "n_lines": 2,
+        "row_px": 327.2661796440554,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9267150033973777,
+          1.7186480795918482
+        ],
+        "pair_lane_model": [
+          -1.9267150033973777,
+          1.7186480795918482
+        ]
+      }
+    },
+    {
+      "frame": 304,
+      "selected_lane": 1,
+      "gt_left": -1.881788969039917,
+      "gt_right": 1.718214988708496,
+      "rec_left": -1.913831353187561,
+      "rec_right": 1.7222373485565186,
+      "class_median": {
+        "left_m": -1.922868664898504,
+        "right_m": 1.711862263368739,
+        "n_lines": null,
+        "row_px": 327.265210741036,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.922868664898504,
+          1.711862263368739
+        ],
+        "pair_lane_model": [
+          -1.922868664898504,
+          1.711862263368739
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.918646646589111,
+        "right_m": 1.7286977947453361,
+        "n_lines": 2,
+        "row_px": 327.265210741036,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.918646646589111,
+          1.7286977947453361
+        ],
+        "pair_lane_model": [
+          -1.918646646589111,
+          1.7286977947453361
+        ]
+      }
+    },
+    {
+      "frame": 312,
+      "selected_lane": 1,
+      "gt_left": -1.8769752979278564,
+      "gt_right": 1.7230204343795776,
+      "rec_left": -1.9102833271026611,
+      "rec_right": 1.7288470268249512,
+      "class_median": {
+        "left_m": -1.9055844696955577,
+        "right_m": 1.7189396988101908,
+        "n_lines": null,
+        "row_px": 327.3002227631086,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9055844696955577,
+          1.7189396988101908
+        ],
+        "pair_lane_model": [
+          -1.9055844696955577,
+          1.7189396988101908
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9157209124151597,
+        "right_m": 1.736213155501011,
+        "n_lines": 2,
+        "row_px": 327.3002227631086,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9157209124151597,
+          1.736213155501011
+        ],
+        "pair_lane_model": [
+          -1.9157209124151597,
+          1.736213155501011
+        ]
+      }
+    },
+    {
+      "frame": 320,
+      "selected_lane": 1,
+      "gt_left": -1.8847907781600952,
+      "gt_right": 1.715207576751709,
+      "rec_left": -1.9311786890029907,
+      "rec_right": 1.7200952768325806,
+      "class_median": {
+        "left_m": -1.930343643580907,
+        "right_m": 1.7282643234446213,
+        "n_lines": null,
+        "row_px": 327.31842008613216,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.930343643580907,
+          1.7282643234446213
+        ],
+        "pair_lane_model": [
+          -1.930343643580907,
+          1.7282643234446213
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.936671330675288,
+        "right_m": 1.7278852919878969,
+        "n_lines": 2,
+        "row_px": 327.31842008613216,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.936671330675288,
+          1.7278852919878969
+        ],
+        "pair_lane_model": [
+          -1.936671330675288,
+          1.7278852919878969
+        ]
+      }
+    },
+    {
+      "frame": 328,
+      "selected_lane": 1,
+      "gt_left": -1.8965740203857422,
+      "gt_right": 1.7034286260604858,
+      "rec_left": -1.9267791509628296,
+      "rec_right": 1.708396553993225,
+      "class_median": {
+        "left_m": -1.9399151428507817,
+        "right_m": 1.710847109258407,
+        "n_lines": null,
+        "row_px": 327.3077299257551,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9399151428507817,
+          1.710847109258407
+        ],
+        "pair_lane_model": [
+          -1.9399151428507817,
+          1.710847109258407
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.932357762057215,
+        "right_m": 1.7159835305983817,
+        "n_lines": 2,
+        "row_px": 327.3077299257551,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.932357762057215,
+          1.7159835305983817
+        ],
+        "pair_lane_model": [
+          -1.932357762057215,
+          1.7159835305983817
+        ]
+      }
+    },
+    {
+      "frame": 336,
+      "selected_lane": 1,
+      "gt_left": -1.8970915079116821,
+      "gt_right": 1.7029110193252563,
+      "rec_left": -1.9330991506576538,
+      "rec_right": 1.7055001258850098,
+      "class_median": {
+        "left_m": -1.9415620191569296,
+        "right_m": 1.7106475736191413,
+        "n_lines": null,
+        "row_px": 327.3093343308621,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9415620191569296,
+          1.7106475736191413
+        ],
+        "pair_lane_model": [
+          -1.9415620191569296,
+          1.7106475736191413
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9387366415174352,
+        "right_m": 1.7130737317360483,
+        "n_lines": 2,
+        "row_px": 327.3093343308621,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9387366415174352,
+          1.7130737317360483
+        ],
+        "pair_lane_model": [
+          -1.9387366415174352,
+          1.7130737317360483
+        ]
+      }
+    },
+    {
+      "frame": 344,
+      "selected_lane": 1,
+      "gt_left": -1.895281195640564,
+      "gt_right": 1.7047207355499268,
+      "rec_left": -1.9055538177490234,
+      "rec_right": 1.7043635845184326,
+      "class_median": {
+        "left_m": -1.9142627514840027,
+        "right_m": 1.7123787973887628,
+        "n_lines": null,
+        "row_px": 327.31091033945387,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9142627514840027,
+          1.7123787973887628
+        ],
+        "pair_lane_model": [
+          -1.9142627514840027,
+          1.7123787973887628
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9222372352302524,
+        "right_m": 1.711998941751598,
+        "n_lines": 2,
+        "row_px": 327.31091033945387,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9222372352302524,
+          1.711998941751598
+        ],
+        "pair_lane_model": [
+          -1.9222372352302524,
+          1.711998941751598
+        ]
+      }
+    },
+    {
+      "frame": 352,
+      "selected_lane": 1,
+      "gt_left": -1.89926278591156,
+      "gt_right": 1.700737714767456,
+      "rec_left": -1.9134970903396606,
+      "rec_right": 1.7052510976791382,
+      "class_median": {
+        "left_m": -1.9352291983795005,
+        "right_m": 1.7073216356539296,
+        "n_lines": null,
+        "row_px": 327.26357263417606,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9352291983795005,
+          1.7073216356539296
+        ],
+        "pair_lane_model": [
+          -1.9352291983795005,
+          1.7073216356539296
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9183113340346938,
+        "right_m": 1.7116283678624673,
+        "n_lines": 2,
+        "row_px": 327.26357263417606,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9183113340346938,
+          1.7116283678624673
+        ],
+        "pair_lane_model": [
+          -1.9183113340346938,
+          1.7116283678624673
+        ]
+      }
+    },
+    {
+      "frame": 360,
+      "selected_lane": 1,
+      "gt_left": -1.9009848833084106,
+      "gt_right": 1.6990121603012085,
+      "rec_left": -1.9200631380081177,
+      "rec_right": 1.698789119720459,
+      "class_median": {
+        "left_m": -1.940220138829129,
+        "right_m": 1.7063921097572698,
+        "n_lines": null,
+        "row_px": 327.2723877698561,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.940220138829129,
+          1.7063921097572698
+        ],
+        "pair_lane_model": [
+          -1.940220138829129,
+          1.7063921097572698
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9250473498960474,
+        "right_m": 1.705411237627205,
+        "n_lines": 2,
+        "row_px": 327.2723877698561,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9250473498960474,
+          1.705411237627205
+        ],
+        "pair_lane_model": [
+          -1.9250473498960474,
+          1.705411237627205
+        ]
+      }
+    },
+    {
+      "frame": 368,
+      "selected_lane": 1,
+      "gt_left": -1.9008466005325317,
+      "gt_right": 1.6991506814956665,
+      "rec_left": -1.9381963014602661,
+      "rec_right": 1.6996381282806396,
+      "class_median": {
+        "left_m": -1.9409140944686143,
+        "right_m": 1.7061019128753352,
+        "n_lines": null,
+        "row_px": 327.2596918382926,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9409140944686143,
+          1.7061019128753352
+        ],
+        "pair_lane_model": [
+          -1.9409140944686143,
+          1.7061019128753352
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9427124603853698,
+        "right_m": 1.705890298008162,
+        "n_lines": 2,
+        "row_px": 327.2596918382926,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9427124603853698,
+          1.705890298008162
+        ],
+        "pair_lane_model": [
+          -1.9427124603853698,
+          1.705890298008162
+        ]
+      }
+    },
+    {
+      "frame": 376,
+      "selected_lane": 1,
+      "gt_left": -1.896988034248352,
+      "gt_right": 1.7030142545700073,
+      "rec_left": -1.924851894378662,
+      "rec_right": 1.699040412902832,
+      "class_median": {
+        "left_m": -1.9356093073628167,
+        "right_m": 1.7085641199684658,
+        "n_lines": null,
+        "row_px": 327.2940889292021,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9356093073628167,
+          1.7085641199684658
+        ],
+        "pair_lane_model": [
+          -1.9356093073628167,
+          1.7085641199684658
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9300956007423424,
+        "right_m": 1.7061028027825627,
+        "n_lines": 2,
+        "row_px": 327.2940889292021,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9300956007423424,
+          1.7061028027825627
+        ],
+        "pair_lane_model": [
+          -1.9300956007423424,
+          1.7061028027825627
+        ]
+      }
+    },
+    {
+      "frame": 384,
+      "selected_lane": 1,
+      "gt_left": -1.8909739255905151,
+      "gt_right": 1.709025502204895,
+      "rec_left": -1.9300743341445923,
+      "rec_right": 1.7112728357315063,
+      "class_median": {
+        "left_m": -1.9349867308278783,
+        "right_m": 1.7066934234520437,
+        "n_lines": null,
+        "row_px": 327.32359930851607,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9349867308278783,
+          1.7066934234520437
+        ],
+        "pair_lane_model": [
+          -1.9349867308278783,
+          1.7066934234520437
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9360827019144555,
+        "right_m": 1.719148299167318,
+        "n_lines": 2,
+        "row_px": 327.32359930851607,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9360827019144555,
+          1.719148299167318
+        ],
+        "pair_lane_model": [
+          -1.9360827019144555,
+          1.719148299167318
+        ]
+      }
+    },
+    {
+      "frame": 392,
+      "selected_lane": 1,
+      "gt_left": -1.8806840181350708,
+      "gt_right": 1.7193169593811035,
+      "rec_left": -1.913933277130127,
+      "rec_right": 1.7285171747207642,
+      "class_median": {
+        "left_m": -1.9188435355100686,
+        "right_m": 1.7275770081435202,
+        "n_lines": null,
+        "row_px": 327.30069374612646,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9188435355100686,
+          1.7275770081435202
+        ],
+        "pair_lane_model": [
+          -1.9188435355100686,
+          1.7275770081435202
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9196821251547278,
+        "right_m": 1.7357841021728226,
+        "n_lines": 2,
+        "row_px": 327.30069374612646,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9196821251547278,
+          1.7357841021728226
+        ],
+        "pair_lane_model": [
+          -1.9196821251547278,
+          1.7357841021728226
+        ]
+      }
+    },
+    {
+      "frame": 400,
+      "selected_lane": 1,
+      "gt_left": -1.8857895135879517,
+      "gt_right": 1.7142096757888794,
+      "rec_left": -1.8901922702789307,
+      "rec_right": 1.708476185798645,
+      "class_median": {
+        "left_m": -1.8937416044119728,
+        "right_m": 1.7268105590705571,
+        "n_lines": null,
+        "row_px": 327.2713215403708,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8937416044119728,
+          1.7268105590705571
+        ],
+        "pair_lane_model": [
+          -1.8937416044119728,
+          1.7268105590705571
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.8955132008764446,
+        "right_m": 1.7150056141351109,
+        "n_lines": 2,
+        "row_px": 327.2713215403708,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8955132008764446,
+          1.7150056141351109
+        ],
+        "pair_lane_model": [
+          -1.8955132008764446,
+          1.7150056141351109
+        ]
+      }
+    },
+    {
+      "frame": 408,
+      "selected_lane": 1,
+      "gt_left": -1.8800177574157715,
+      "gt_right": 1.7199827432632446,
+      "rec_left": -1.9038186073303223,
+      "rec_right": 1.7259137630462646,
+      "class_median": {
+        "left_m": -1.9017081232024584,
+        "right_m": 1.7185325337461075,
+        "n_lines": null,
+        "row_px": 327.2594068584948,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9017081232024584,
+          1.7185325337461075
+        ],
+        "pair_lane_model": [
+          -1.9017081232024584,
+          1.7185325337461075
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9092040701719177,
+        "right_m": 1.7321956883439624,
+        "n_lines": 2,
+        "row_px": 327.2594068584948,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9092040701719177,
+          1.7321956883439624
+        ],
+        "pair_lane_model": [
+          -1.9092040701719177,
+          1.7321956883439624
+        ]
+      }
+    },
+    {
+      "frame": 416,
+      "selected_lane": 1,
+      "gt_left": -1.8756959438323975,
+      "gt_right": 1.7243033647537231,
+      "rec_left": -1.9036997556686401,
+      "rec_right": 1.723537802696228,
+      "class_median": {
+        "left_m": -1.9017333917289405,
+        "right_m": 1.7304185556137528,
+        "n_lines": null,
+        "row_px": 327.2876805967451,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9017333917289405,
+          1.7304185556137528
+        ],
+        "pair_lane_model": [
+          -1.9017333917289405,
+          1.7304185556137528
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9087417818787515,
+        "right_m": 1.730513018220475,
+        "n_lines": 2,
+        "row_px": 327.2876805967451,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9087417818787515,
+          1.730513018220475
+        ],
+        "pair_lane_model": [
+          -1.9087417818787515,
+          1.730513018220475
+        ]
+      }
+    },
+    {
+      "frame": 424,
+      "selected_lane": 1,
+      "gt_left": -1.8820010423660278,
+      "gt_right": 1.7179973125457764,
+      "rec_left": -1.9211642742156982,
+      "rec_right": 1.71537446975708,
+      "class_median": {
+        "left_m": -1.920849827862386,
+        "right_m": 1.7159160100427073,
+        "n_lines": null,
+        "row_px": 327.27401531521696,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.920849827862386,
+          1.7159160100427073
+        ],
+        "pair_lane_model": [
+          -1.920849827862386,
+          1.7159160100427073
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9259479572844418,
+        "right_m": 1.7219819733420838,
+        "n_lines": 2,
+        "row_px": 327.27401531521696,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9259479572844418,
+          1.7219819733420838
+        ],
+        "pair_lane_model": [
+          -1.9259479572844418,
+          1.7219819733420838
+        ]
+      }
+    },
+    {
+      "frame": 432,
+      "selected_lane": 1,
+      "gt_left": -1.8828884363174438,
+      "gt_right": 1.7171111106872559,
+      "rec_left": -1.933673620223999,
+      "rec_right": 1.7147449254989624,
+      "class_median": {
+        "left_m": -1.938272042345977,
+        "right_m": 1.7185887023172652,
+        "n_lines": null,
+        "row_px": 327.2952764690938,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.938272042345977,
+          1.7185887023172652
+        ],
+        "pair_lane_model": [
+          -1.938272042345977,
+          1.7185887023172652
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9390664817440195,
+        "right_m": 1.7218553720938674,
+        "n_lines": 2,
+        "row_px": 327.2952764690938,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9390664817440195,
+          1.7218553720938674
+        ],
+        "pair_lane_model": [
+          -1.9390664817440195,
+          1.7218553720938674
+        ]
+      }
+    },
+    {
+      "frame": 440,
+      "selected_lane": 1,
+      "gt_left": -1.887561321258545,
+      "gt_right": 1.7124391794204712,
+      "rec_left": -1.9440841674804688,
+      "rec_right": 1.6963298320770264,
+      "class_median": {
+        "left_m": -1.9566929751194113,
+        "right_m": 1.7019110105249162,
+        "n_lines": null,
+        "row_px": 327.275164465103,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9566929751194113,
+          1.7019110105249162
+        ],
+        "pair_lane_model": [
+          -1.9566929751194113,
+          1.7019110105249162
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.949213032115241,
+        "right_m": 1.7028487651332345,
+        "n_lines": 2,
+        "row_px": 327.275164465103,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.949213032115241,
+          1.7028487651332345
+        ],
+        "pair_lane_model": [
+          -1.949213032115241,
+          1.7028487651332345
+        ]
+      }
+    },
+    {
+      "frame": 448,
+      "selected_lane": 1,
+      "gt_left": -1.8757542371749878,
+      "gt_right": 1.7242457866668701,
+      "rec_left": -1.932458519935608,
+      "rec_right": 1.7140995264053345,
+      "class_median": {
+        "left_m": -1.9443161245488199,
+        "right_m": 1.7279415067961008,
+        "n_lines": null,
+        "row_px": 327.2916562020089,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9443161245488199,
+          1.7279415067961008
+        ],
+        "pair_lane_model": [
+          -1.9443161245488199,
+          1.7279415067961008
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9382138097777686,
+        "right_m": 1.7207201145998905,
+        "n_lines": 2,
+        "row_px": 327.2916562020089,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9382138097777686,
+          1.7207201145998905
+        ],
+        "pair_lane_model": [
+          -1.9382138097777686,
+          1.7207201145998905
+        ]
+      }
+    },
+    {
+      "frame": 456,
+      "selected_lane": 1,
+      "gt_left": -1.7569026947021484,
+      "gt_right": 1.8430969715118408,
+      "rec_left": -1.8131372928619385,
+      "rec_right": 1.840135097503662,
+      "class_median": {
+        "left_m": -1.8055362551292373,
+        "right_m": 1.8459328290872299,
+        "n_lines": null,
+        "row_px": 327.31467046478923,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8055362551292373,
+          1.8459328290872299
+        ],
+        "pair_lane_model": [
+          -1.8055362551292373,
+          1.8459328290872299
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.819512987910502,
+        "right_m": 1.8468957857750692,
+        "n_lines": 2,
+        "row_px": 327.31467046478923,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.819512987910502,
+          1.8468957857750692
+        ],
+        "pair_lane_model": [
+          -1.819512987910502,
+          1.8468957857750692
+        ]
+      }
+    },
+    {
+      "frame": 464,
+      "selected_lane": 1,
+      "gt_left": -1.65446138381958,
+      "gt_right": 1.9455387592315674,
+      "rec_left": -1.680702567100525,
+      "rec_right": 1.9584881067276,
+      "class_median": {
+        "left_m": -1.6750322040779773,
+        "right_m": 1.973601566392169,
+        "n_lines": null,
+        "row_px": 327.4516768518382,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.6750322040779773,
+          1.973601566392169
+        ],
+        "pair_lane_model": [
+          -1.6750322040779773,
+          1.973601566392169
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.689830544224589,
+        "right_m": 1.9683974701353364,
+        "n_lines": 2,
+        "row_px": 327.4516768518382,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.689830544224589,
+          1.9683974701353364
+        ],
+        "pair_lane_model": [
+          -1.689830544224589,
+          1.9683974701353364
+        ]
+      }
+    },
+    {
+      "frame": 472,
+      "selected_lane": 1,
+      "gt_left": -1.691114902496338,
+      "gt_right": 1.9088847637176514,
+      "rec_left": -1.7113367319107056,
+      "rec_right": 1.9160865545272827,
+      "class_median": {
+        "left_m": -1.7175417169740057,
+        "right_m": 1.9384471659676543,
+        "n_lines": null,
+        "row_px": 327.66770062783337,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.7175417169740057,
+          1.9384471659676543
+        ],
+        "pair_lane_model": [
+          -1.7175417169740057,
+          1.9384471659676543
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.7246378627756058,
+        "right_m": 1.9309716959856313,
+        "n_lines": 2,
+        "row_px": 327.66770062783337,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.7246378627756058,
+          1.9309716959856313
+        ],
+        "pair_lane_model": [
+          -1.7246378627756058,
+          1.9309716959856313
+        ]
+      }
+    },
+    {
+      "frame": 480,
+      "selected_lane": 1,
+      "gt_left": -1.7404588460922241,
+      "gt_right": 1.8595412969589233,
+      "rec_left": -1.7601126432418823,
+      "rec_right": 1.862363338470459,
+      "class_median": {
+        "left_m": -1.7757464185990672,
+        "right_m": 1.8867562457898186,
+        "n_lines": null,
+        "row_px": 327.9633757237709,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.7757464185990672,
+          1.8867562457898186
+        ],
+        "pair_lane_model": [
+          -1.7757464185990672,
+          1.8867562457898186
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.77916861700222,
+        "right_m": 1.883728406359591,
+        "n_lines": 2,
+        "row_px": 327.9633757237709,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.77916861700222,
+          1.883728406359591
+        ],
+        "pair_lane_model": [
+          -1.77916861700222,
+          1.883728406359591
+        ]
+      }
+    },
+    {
+      "frame": 488,
+      "selected_lane": 1,
+      "gt_left": -1.7747570276260376,
+      "gt_right": 1.8252432346343994,
+      "rec_left": -1.7719318866729736,
+      "rec_right": 1.825663447380066,
+      "class_median": {
+        "left_m": -1.8024600561002195,
+        "right_m": 1.8418392562178023,
+        "n_lines": null,
+        "row_px": 327.53869314350544,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8024600561002195,
+          1.8418392562178023
+        ],
+        "pair_lane_model": [
+          -1.8024600561002195,
+          1.8418392562178023
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.7797934784180303,
+        "right_m": 1.8375188946368282,
+        "n_lines": 2,
+        "row_px": 327.53869314350544,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.7797934784180303,
+          1.8375188946368282
+        ],
+        "pair_lane_model": [
+          -1.7797934784180303,
+          1.8375188946368282
+        ]
+      }
+    },
+    {
+      "frame": 496,
+      "selected_lane": 1,
+      "gt_left": -1.8019272089004517,
+      "gt_right": 1.7980729341506958,
+      "rec_left": -1.8204950094223022,
+      "rec_right": 1.8014936447143555,
+      "class_median": {
+        "left_m": -1.8399148606887503,
+        "right_m": 1.8227691190768869,
+        "n_lines": null,
+        "row_px": 327.5597708127632,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8399148606887503,
+          1.8227691190768869
+        ],
+        "pair_lane_model": [
+          -1.8399148606887503,
+          1.8227691190768869
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.831926440746549,
+        "right_m": 1.8137189486621712,
+        "n_lines": 2,
+        "row_px": 327.5597708127632,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.831926440746549,
+          1.8137189486621712
+        ],
+        "pair_lane_model": [
+          -1.831926440746549,
+          1.8137189486621712
+        ]
+      }
+    },
+    {
+      "frame": 504,
+      "selected_lane": 1,
+      "gt_left": -1.8204084634780884,
+      "gt_right": 1.7795909643173218,
+      "rec_left": -1.8540873527526855,
+      "rec_right": 1.7984579801559448,
+      "class_median": {
+        "left_m": -1.855761303917412,
+        "right_m": 1.8015042730396604,
+        "n_lines": null,
+        "row_px": 328.05378785819556,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.855761303917412,
+          1.8015042730396604
+        ],
+        "pair_lane_model": [
+          -1.855761303917412,
+          1.8015042730396604
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.8552154622806714,
+        "right_m": 1.7996190632220712,
+        "n_lines": 2,
+        "row_px": 328.05378785819556,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8552154622806714,
+          1.7996190632220712
+        ],
+        "pair_lane_model": [
+          -1.8552154622806714,
+          1.7996190632220712
+        ]
+      }
+    },
+    {
+      "frame": 512,
+      "selected_lane": 1,
+      "gt_left": -1.8286278247833252,
+      "gt_right": 1.7713724374771118,
+      "rec_left": -1.763580322265625,
+      "rec_right": 1.7861489057540894,
+      "class_median": {
+        "left_m": -1.8548785230400648,
+        "right_m": 1.7958128078603484,
+        "n_lines": null,
+        "row_px": 327.282124633842,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8548785230400648,
+          1.7958128078603484
+        ],
+        "pair_lane_model": [
+          -1.8548785230400648,
+          1.7958128078603484
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.875924030544274,
+        "right_m": 1.7921965425827984,
+        "n_lines": 3,
+        "row_px": 327.282124633842,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.875924030544274,
+          1.7921965425827984
+        ],
+        "pair_lane_model": [
+          -1.875924030544274,
+          1.7921965425827984
+        ]
+      }
+    },
+    {
+      "frame": 520,
+      "selected_lane": 1,
+      "gt_left": -1.8267608880996704,
+      "gt_right": 1.7732396125793457,
+      "rec_left": -1.8013036251068115,
+      "rec_right": 1.8016213178634644,
+      "class_median": {
+        "left_m": -1.8168524071839391,
+        "right_m": 1.7959302099600196,
+        "n_lines": null,
+        "row_px": 327.2485255555292,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8168524071839391,
+          1.7959302099600196
+        ],
+        "pair_lane_model": [
+          -1.8168524071839391,
+          1.7959302099600196
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.8063271835935735,
+        "right_m": 1.8071388521000522,
+        "n_lines": 2,
+        "row_px": 327.2485255555292,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8063271835935735,
+          1.8071388521000522
+        ],
+        "pair_lane_model": [
+          -1.8063271835935735,
+          1.8071388521000522
+        ]
+      }
+    },
+    {
+      "frame": 528,
+      "selected_lane": 1,
+      "gt_left": -1.9020763635635376,
+      "gt_right": 1.697922706604004,
+      "rec_left": -1.9004042148590088,
+      "rec_right": 1.7199323177337646,
+      "class_median": {
+        "left_m": -1.9161520374234626,
+        "right_m": 1.7057734093350156,
+        "n_lines": null,
+        "row_px": 327.2495134511759,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9161520374234626,
+          1.7057734093350156
+        ],
+        "pair_lane_model": [
+          -1.9161520374234626,
+          1.7057734093350156
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.7970002126195126,
+        "right_m": 1.7093642351864347,
+        "n_lines": 3,
+        "row_px": 327.2495134511759,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.7970002126195126,
+          1.7093642351864347
+        ],
+        "pair_lane_model": [
+          -1.7970002126195126,
+          1.7093642351864347
+        ]
+      }
+    },
+    {
+      "frame": 536,
+      "selected_lane": 1,
+      "gt_left": -1.9895105361938477,
+      "gt_right": 1.6104894876480103,
+      "rec_left": -2.0329716205596924,
+      "rec_right": 1.5988380908966064,
+      "class_median": {
+        "left_m": -2.027361366815015,
+        "right_m": 1.6054074276238295,
+        "n_lines": null,
+        "row_px": 327.26959939604825,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -2.027361366815015,
+          1.6054074276238295
+        ],
+        "pair_lane_model": [
+          -2.027361366815015,
+          1.6054074276238295
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -2.037902747116501,
+        "right_m": 1.6052222380286225,
+        "n_lines": 2,
+        "row_px": 327.26959939604825,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -2.037902747116501,
+          1.6052222380286225
+        ],
+        "pair_lane_model": [
+          -2.037902747116501,
+          1.6052222380286225
+        ]
+      }
+    },
+    {
+      "frame": 544,
+      "selected_lane": 1,
+      "gt_left": -1.9691821336746216,
+      "gt_right": 1.6308172941207886,
+      "rec_left": -2.0175211429595947,
+      "rec_right": 1.6167179346084595,
+      "class_median": {
+        "left_m": -2.020692477252967,
+        "right_m": 1.619452364926376,
+        "n_lines": null,
+        "row_px": 327.23852860834666,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -2.020692477252967,
+          1.619452364926376
+        ],
+        "pair_lane_model": [
+          -2.020692477252967,
+          1.619452364926376
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -2.0220572335836624,
+        "right_m": 1.6223220691483475,
+        "n_lines": 2,
+        "row_px": 327.23852860834666,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -2.0220572335836624,
+          1.6223220691483475
+        ],
+        "pair_lane_model": [
+          -2.0220572335836624,
+          1.6223220691483475
+        ]
+      }
+    },
+    {
+      "frame": 552,
+      "selected_lane": 1,
+      "gt_left": -1.91650390625,
+      "gt_right": 1.6834958791732788,
+      "rec_left": -1.9432127475738525,
+      "rec_right": 1.6665297746658325,
+      "class_median": {
+        "left_m": -1.9582390288280758,
+        "right_m": 1.6875759602883504,
+        "n_lines": null,
+        "row_px": 327.5441944911629,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9582390288280758,
+          1.6875759602883504
+        ],
+        "pair_lane_model": [
+          -1.9582390288280758,
+          1.6875759602883504
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.953489473142673,
+        "right_m": 1.6791792577047122,
+        "n_lines": 2,
+        "row_px": 327.5441944911629,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.953489473142673,
+          1.6791792577047122
+        ],
+        "pair_lane_model": [
+          -1.953489473142673,
+          1.6791792577047122
+        ]
+      }
+    },
+    {
+      "frame": 560,
+      "selected_lane": 1,
+      "gt_left": -1.890130639076233,
+      "gt_right": 1.7098698616027832,
+      "rec_left": -1.9372763633728027,
+      "rec_right": 1.7036417722702026,
+      "class_median": {
+        "left_m": -1.932443160195895,
+        "right_m": 1.7262144184744175,
+        "n_lines": null,
+        "row_px": 327.3249478570518,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.932443160195895,
+          1.7262144184744175
+        ],
+        "pair_lane_model": [
+          -1.932443160195895,
+          1.7262144184744175
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9432709663015826,
+        "right_m": 1.711294183264641,
+        "n_lines": 2,
+        "row_px": 327.3249478570518,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9432709663015826,
+          1.711294183264641
+        ],
+        "pair_lane_model": [
+          -1.9432709663015826,
+          1.711294183264641
+        ]
+      }
+    },
+    {
+      "frame": 568,
+      "selected_lane": 1,
+      "gt_left": -1.87772798538208,
+      "gt_right": 1.7222721576690674,
+      "rec_left": -1.9170080423355103,
+      "rec_right": 1.7214255332946777,
+      "class_median": {
+        "left_m": -1.9014659906176423,
+        "right_m": 1.7358277883544977,
+        "n_lines": null,
+        "row_px": 327.23722662964997,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9014659906176423,
+          1.7358277883544977
+        ],
+        "pair_lane_model": [
+          -1.9014659906176423,
+          1.7358277883544977
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.921338105163736,
+        "right_m": 1.7270951494084223,
+        "n_lines": 2,
+        "row_px": 327.23722662964997,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.921338105163736,
+          1.7270951494084223
+        ],
+        "pair_lane_model": [
+          -1.921338105163736,
+          1.7270951494084223
+        ]
+      }
+    },
+    {
+      "frame": 576,
+      "selected_lane": 1,
+      "gt_left": -1.8758207559585571,
+      "gt_right": 1.724178671836853,
+      "rec_left": -1.909951090812683,
+      "rec_right": 1.7268753051757812,
+      "class_median": {
+        "left_m": -1.9115954125136958,
+        "right_m": 1.7356905855572258,
+        "n_lines": null,
+        "row_px": 327.27956285749275,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9115954125136958,
+          1.7356905855572258
+        ],
+        "pair_lane_model": [
+          -1.9115954125136958,
+          1.7356905855572258
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9150350685186315,
+        "right_m": 1.7336319679197816,
+        "n_lines": 2,
+        "row_px": 327.27956285749275,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9150350685186315,
+          1.7336319679197816
+        ],
+        "pair_lane_model": [
+          -1.9150350685186315,
+          1.7336319679197816
+        ]
+      }
+    },
+    {
+      "frame": 584,
+      "selected_lane": 1,
+      "gt_left": -1.876135230064392,
+      "gt_right": 1.7238653898239136,
+      "rec_left": -1.9030932188034058,
+      "rec_right": 1.7270591259002686,
+      "class_median": {
+        "left_m": -1.9154330027715536,
+        "right_m": 1.7327554244047403,
+        "n_lines": null,
+        "row_px": 327.3230213949349,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9154330027715536,
+          1.7327554244047403
+        ],
+        "pair_lane_model": [
+          -1.9154330027715536,
+          1.7327554244047403
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.908977098983866,
+        "right_m": 1.734907638212346,
+        "n_lines": 2,
+        "row_px": 327.3230213949349,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.908977098983866,
+          1.734907638212346
+        ],
+        "pair_lane_model": [
+          -1.908977098983866,
+          1.734907638212346
+        ]
+      }
+    },
+    {
+      "frame": 592,
+      "selected_lane": 1,
+      "gt_left": -1.8863459825515747,
+      "gt_right": 1.7136526107788086,
+      "rec_left": -1.9039065837860107,
+      "rec_right": 1.716519832611084,
+      "class_median": {
+        "left_m": -1.9101786371523555,
+        "right_m": 1.7157525757856913,
+        "n_lines": null,
+        "row_px": 327.27757508834003,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9101786371523555,
+          1.7157525757856913
+        ],
+        "pair_lane_model": [
+          -1.9101786371523555,
+          1.7157525757856913
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9089352898352663,
+        "right_m": 1.7232141106137078,
+        "n_lines": 2,
+        "row_px": 327.27757508834003,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9089352898352663,
+          1.7232141106137078
+        ],
+        "pair_lane_model": [
+          -1.9089352898352663,
+          1.7232141106137078
+        ]
+      }
+    },
+    {
+      "frame": 600,
+      "selected_lane": 1,
+      "gt_left": -1.8829457759857178,
+      "gt_right": 1.7170555591583252,
+      "rec_left": -1.9012147188186646,
+      "rec_right": 1.723425269126892,
+      "class_median": {
+        "left_m": -1.910002312309042,
+        "right_m": 1.7350513857389207,
+        "n_lines": null,
+        "row_px": 327.2695074888046,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.910002312309042,
+          1.7350513857389207
+        ],
+        "pair_lane_model": [
+          -1.910002312309042,
+          1.7350513857389207
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9060704301858113,
+        "right_m": 1.7299741666140183,
+        "n_lines": 2,
+        "row_px": 327.2695074888046,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9060704301858113,
+          1.7299741666140183
+        ],
+        "pair_lane_model": [
+          -1.9060704301858113,
+          1.7299741666140183
+        ]
+      }
+    },
+    {
+      "frame": 608,
+      "selected_lane": 1,
+      "gt_left": -1.8838932514190674,
+      "gt_right": 1.7161054611206055,
+      "rec_left": -1.9069678783416748,
+      "rec_right": 1.7227444648742676,
+      "class_median": {
+        "left_m": -1.9241280621356855,
+        "right_m": 1.7319680380797513,
+        "n_lines": null,
+        "row_px": 327.26920823642996,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9241280621356855,
+          1.7319680380797513
+        ],
+        "pair_lane_model": [
+          -1.9241280621356855,
+          1.7319680380797513
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9118273460101773,
+        "right_m": 1.7292665549295656,
+        "n_lines": 2,
+        "row_px": 327.26920823642996,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9118273460101773,
+          1.7292665549295656
+        ],
+        "pair_lane_model": [
+          -1.9118273460101773,
+          1.7292665549295656
+        ]
+      }
+    },
+    {
+      "frame": 616,
+      "selected_lane": 1,
+      "gt_left": -1.8854835033416748,
+      "gt_right": 1.7145148515701294,
+      "rec_left": -1.9190397262573242,
+      "rec_right": 1.7156330347061157,
+      "class_median": {
+        "left_m": -1.9058941784566692,
+        "right_m": 1.7168563154184282,
+        "n_lines": null,
+        "row_px": 327.31316609155806,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9058941784566692,
+          1.7168563154184282
+        ],
+        "pair_lane_model": [
+          -1.9058941784566692,
+          1.7168563154184282
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.924393118054086,
+        "right_m": 1.7231897976088173,
+        "n_lines": 2,
+        "row_px": 327.31316609155806,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.924393118054086,
+          1.7231897976088173
+        ],
+        "pair_lane_model": [
+          -1.924393118054086,
+          1.7231897976088173
+        ]
+      }
+    },
+    {
+      "frame": 624,
+      "selected_lane": 1,
+      "gt_left": -1.8884509801864624,
+      "gt_right": 1.711547613143921,
+      "rec_left": -1.9079926013946533,
+      "rec_right": 1.7120652198791504,
+      "class_median": {
+        "left_m": -1.9298528539885906,
+        "right_m": 1.7128062138297675,
+        "n_lines": null,
+        "row_px": 327.2922921338973,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9298528539885906,
+          1.7128062138297675
+        ],
+        "pair_lane_model": [
+          -1.9298528539885906,
+          1.7128062138297675
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9133292030116162,
+        "right_m": 1.7191381389746414,
+        "n_lines": 2,
+        "row_px": 327.2922921338973,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9133292030116162,
+          1.7191381389746414
+        ],
+        "pair_lane_model": [
+          -1.9133292030116162,
+          1.7191381389746414
+        ]
+      }
+    },
+    {
+      "frame": 632,
+      "selected_lane": 1,
+      "gt_left": -1.8903764486312866,
+      "gt_right": 1.7096232175827026,
+      "rec_left": -1.9242722988128662,
+      "rec_right": 1.7135474681854248,
+      "class_median": {
+        "left_m": -1.9297445233726351,
+        "right_m": 1.7119706104264862,
+        "n_lines": null,
+        "row_px": 327.2752708971027,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9297445233726351,
+          1.7119706104264862
+        ],
+        "pair_lane_model": [
+          -1.9297445233726351,
+          1.7119706104264862
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9293521673480762,
+        "right_m": 1.720216243501705,
+        "n_lines": 2,
+        "row_px": 327.2752708971027,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9293521673480762,
+          1.720216243501705
+        ],
+        "pair_lane_model": [
+          -1.9293521673480762,
+          1.720216243501705
+        ]
+      }
+    },
+    {
+      "frame": 640,
+      "selected_lane": 1,
+      "gt_left": -1.8901314735412598,
+      "gt_right": 1.7098697423934937,
+      "rec_left": -1.9307076930999756,
+      "rec_right": 1.7129632234573364,
+      "class_median": {
+        "left_m": -1.939828945211763,
+        "right_m": 1.713134905836761,
+        "n_lines": null,
+        "row_px": 327.29193973588735,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.939828945211763,
+          1.713134905836761
+        ],
+        "pair_lane_model": [
+          -1.939828945211763,
+          1.713134905836761
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9360217921051428,
+        "right_m": 1.7200305355222423,
+        "n_lines": 2,
+        "row_px": 327.29193973588735,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9360217921051428,
+          1.7200305355222423
+        ],
+        "pair_lane_model": [
+          -1.9360217921051428,
+          1.7200305355222423
+        ]
+      }
+    },
+    {
+      "frame": 648,
+      "selected_lane": 1,
+      "gt_left": -1.8873406648635864,
+      "gt_right": 1.7126611471176147,
+      "rec_left": -1.925460696220398,
+      "rec_right": 1.71385657787323,
+      "class_median": {
+        "left_m": -1.9391730599827988,
+        "right_m": 1.7241640910116696,
+        "n_lines": null,
+        "row_px": 327.313512417669,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9391730599827988,
+          1.7241640910116696
+        ],
+        "pair_lane_model": [
+          -1.9391730599827988,
+          1.7241640910116696
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9308543290511215,
+        "right_m": 1.7214377695238343,
+        "n_lines": 2,
+        "row_px": 327.313512417669,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9308543290511215,
+          1.7214377695238343
+        ],
+        "pair_lane_model": [
+          -1.9308543290511215,
+          1.7214377695238343
+        ]
+      }
+    },
+    {
+      "frame": 656,
+      "selected_lane": 1,
+      "gt_left": -1.8804351091384888,
+      "gt_right": 1.7195626497268677,
+      "rec_left": -1.919780969619751,
+      "rec_right": 1.725432276725769,
+      "class_median": {
+        "left_m": -1.9282509921599946,
+        "right_m": 1.717428947356543,
+        "n_lines": null,
+        "row_px": 327.29289254186324,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9282509921599946,
+          1.717428947356543
+        ],
+        "pair_lane_model": [
+          -1.9282509921599946,
+          1.717428947356543
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9251504063265075,
+        "right_m": 1.7325229077050455,
+        "n_lines": 2,
+        "row_px": 327.29289254186324,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9251504063265075,
+          1.7325229077050455
+        ],
+        "pair_lane_model": [
+          -1.9251504063265075,
+          1.7325229077050455
+        ]
+      }
+    },
+    {
+      "frame": 664,
+      "selected_lane": 1,
+      "gt_left": -1.8835517168045044,
+      "gt_right": 1.7164493799209595,
+      "rec_left": -1.9193719625473022,
+      "rec_right": 1.721535325050354,
+      "class_median": {
+        "left_m": -1.9247832932937163,
+        "right_m": 1.7326132588004157,
+        "n_lines": null,
+        "row_px": 327.2691499189094,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9247832932937163,
+          1.7326132588004157
+        ],
+        "pair_lane_model": [
+          -1.9247832932937163,
+          1.7326132588004157
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9244078929403892,
+        "right_m": 1.7280504995274832,
+        "n_lines": 2,
+        "row_px": 327.2691499189094,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9244078929403892,
+          1.7280504995274832
+        ],
+        "pair_lane_model": [
+          -1.9244078929403892,
+          1.7280504995274832
+        ]
+      }
+    },
+    {
+      "frame": 672,
+      "selected_lane": 1,
+      "gt_left": -1.8884555101394653,
+      "gt_right": 1.7115428447723389,
+      "rec_left": -1.9123903512954712,
+      "rec_right": 1.7121762037277222,
+      "class_median": {
+        "left_m": -1.9337635521124907,
+        "right_m": 1.724807732030707,
+        "n_lines": null,
+        "row_px": 327.2597372500372,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9337635521124907,
+          1.724807732030707
+        ],
+        "pair_lane_model": [
+          -1.9337635521124907,
+          1.724807732030707
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.917739945512561,
+        "right_m": 1.7184433700029518,
+        "n_lines": 2,
+        "row_px": 327.2597372500372,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.917739945512561,
+          1.7184433700029518
+        ],
+        "pair_lane_model": [
+          -1.917739945512561,
+          1.7184433700029518
+        ]
+      }
+    },
+    {
+      "frame": 680,
+      "selected_lane": 1,
+      "gt_left": -1.887312889099121,
+      "gt_right": 1.7126868963241577,
+      "rec_left": -1.9204381704330444,
+      "rec_right": 1.7139499187469482,
+      "class_median": {
+        "left_m": -1.9297370772140454,
+        "right_m": 1.7255936013190172,
+        "n_lines": null,
+        "row_px": 327.2841819985937,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9297370772140454,
+          1.7255936013190172
+        ],
+        "pair_lane_model": [
+          -1.9297370772140454,
+          1.7255936013190172
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.925839227799395,
+        "right_m": 1.7207979067972863,
+        "n_lines": 2,
+        "row_px": 327.2841819985937,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.925839227799395,
+          1.7207979067972863
+        ],
+        "pair_lane_model": [
+          -1.925839227799395,
+          1.7207979067972863
+        ]
+      }
+    },
+    {
+      "frame": 688,
+      "selected_lane": 1,
+      "gt_left": -1.8904213905334473,
+      "gt_right": 1.709578275680542,
+      "rec_left": -1.920694351196289,
+      "rec_right": 1.7111784219741821,
+      "class_median": {
+        "left_m": -1.9277038273922034,
+        "right_m": 1.7225947096154082,
+        "n_lines": null,
+        "row_px": 327.307424761539,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9277038273922034,
+          1.7225947096154082
+        ],
+        "pair_lane_model": [
+          -1.9277038273922034,
+          1.7225947096154082
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.927123490092499,
+        "right_m": 1.7186219204334037,
+        "n_lines": 2,
+        "row_px": 327.307424761539,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.927123490092499,
+          1.7186219204334037
+        ],
+        "pair_lane_model": [
+          -1.927123490092499,
+          1.7186219204334037
+        ]
+      }
+    },
+    {
+      "frame": 696,
+      "selected_lane": 1,
+      "gt_left": -1.9011181592941284,
+      "gt_right": 1.6988822221755981,
+      "rec_left": -1.9265494346618652,
+      "rec_right": 1.6970593929290771,
+      "class_median": {
+        "left_m": -1.9390738624707449,
+        "right_m": 1.707090070487194,
+        "n_lines": null,
+        "row_px": 327.3127684413663,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9390738624707449,
+          1.707090070487194
+        ],
+        "pair_lane_model": [
+          -1.9390738624707449,
+          1.707090070487194
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.932994932613456,
+        "right_m": 1.704602597147388,
+        "n_lines": 2,
+        "row_px": 327.3127684413663,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.932994932613456,
+          1.704602597147388
+        ],
+        "pair_lane_model": [
+          -1.932994932613456,
+          1.704602597147388
+        ]
+      }
+    },
+    {
+      "frame": 704,
+      "selected_lane": 1,
+      "gt_left": -1.8970201015472412,
+      "gt_right": 1.7029788494110107,
+      "rec_left": -1.9272608757019043,
+      "rec_right": 1.698831558227539,
+      "class_median": {
+        "left_m": -1.9407528401117295,
+        "right_m": 1.7075542096113974,
+        "n_lines": null,
+        "row_px": 327.31113902244016,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9407528401117295,
+          1.7075542096113974
+        ],
+        "pair_lane_model": [
+          -1.9407528401117295,
+          1.7075542096113974
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9337645765357905,
+        "right_m": 1.7063208865412725,
+        "n_lines": 2,
+        "row_px": 327.31113902244016,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9337645765357905,
+          1.7063208865412725
+        ],
+        "pair_lane_model": [
+          -1.9337645765357905,
+          1.7063208865412725
+        ]
+      }
+    },
+    {
+      "frame": 712,
+      "selected_lane": 1,
+      "gt_left": -1.8865193128585815,
+      "gt_right": 1.7134817838668823,
+      "rec_left": -1.9227898120880127,
+      "rec_right": 1.716604232788086,
+      "class_median": {
+        "left_m": -1.928217588922935,
+        "right_m": 1.723913957733584,
+        "n_lines": null,
+        "row_px": 327.2794939541723,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.928217588922935,
+          1.723913957733584
+        ],
+        "pair_lane_model": [
+          -1.928217588922935,
+          1.723913957733584
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.928090728911977,
+        "right_m": 1.7233132440192138,
+        "n_lines": 2,
+        "row_px": 327.2794939541723,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.928090728911977,
+          1.7233132440192138
+        ],
+        "pair_lane_model": [
+          -1.928090728911977,
+          1.7233132440192138
+        ]
+      }
+    },
+    {
+      "frame": 720,
+      "selected_lane": 1,
+      "gt_left": -1.8836179971694946,
+      "gt_right": 1.7163814306259155,
+      "rec_left": -1.902965784072876,
+      "rec_right": 1.7226322889328003,
+      "class_median": {
+        "left_m": -1.9017152388320855,
+        "right_m": 1.7268160987326004,
+        "n_lines": null,
+        "row_px": 327.28098239975907,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9017152388320855,
+          1.7268160987326004
+        ],
+        "pair_lane_model": [
+          -1.9017152388320855,
+          1.7268160987326004
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9079594704325162,
+        "right_m": 1.7293880331585796,
+        "n_lines": 2,
+        "row_px": 327.28098239975907,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9079594704325162,
+          1.7293880331585796
+        ],
+        "pair_lane_model": [
+          -1.9079594704325162,
+          1.7293880331585796
+        ]
+      }
+    },
+    {
+      "frame": 728,
+      "selected_lane": 1,
+      "gt_left": -1.8862634897232056,
+      "gt_right": 1.713735818862915,
+      "rec_left": -1.9170386791229248,
+      "rec_right": 1.7216438055038452,
+      "class_median": {
+        "left_m": -1.9272043667954022,
+        "right_m": 1.7352443555132528,
+        "n_lines": null,
+        "row_px": 327.2668426880681,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9272043667954022,
+          1.7352443555132528
+        ],
+        "pair_lane_model": [
+          -1.9272043667954022,
+          1.7352443555132528
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.922705491806214,
+        "right_m": 1.7280719114816396,
+        "n_lines": 2,
+        "row_px": 327.2668426880681,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.922705491806214,
+          1.7280719114816396
+        ],
+        "pair_lane_model": [
+          -1.922705491806214,
+          1.7280719114816396
+        ]
+      }
+    },
+    {
+      "frame": 736,
+      "selected_lane": 1,
+      "gt_left": -1.8890175819396973,
+      "gt_right": 1.7109814882278442,
+      "rec_left": -1.8990355730056763,
+      "rec_right": 1.7127604484558105,
+      "class_median": {
+        "left_m": -1.8975492952890793,
+        "right_m": 1.723258282212249,
+        "n_lines": null,
+        "row_px": 327.27180405067844,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8975492952890793,
+          1.723258282212249
+        ],
+        "pair_lane_model": [
+          -1.8975492952890793,
+          1.723258282212249
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9037713532070042,
+        "right_m": 1.7193233037393338,
+        "n_lines": 2,
+        "row_px": 327.27180405067844,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9037713532070042,
+          1.7193233037393338
+        ],
+        "pair_lane_model": [
+          -1.9037713532070042,
+          1.7193233037393338
+        ]
+      }
+    },
+    {
+      "frame": 744,
+      "selected_lane": 1,
+      "gt_left": -1.8880832195281982,
+      "gt_right": 1.7119141817092896,
+      "rec_left": -1.8962897062301636,
+      "rec_right": 1.7148479223251343,
+      "class_median": {
+        "left_m": -1.8953357320559738,
+        "right_m": 1.7317501807360094,
+        "n_lines": null,
+        "row_px": 327.291084134981,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8953357320559738,
+          1.7317501807360094
+        ],
+        "pair_lane_model": [
+          -1.8953357320559738,
+          1.7317501807360094
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9013316316573623,
+        "right_m": 1.7218650362819314,
+        "n_lines": 2,
+        "row_px": 327.291084134981,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9013316316573623,
+          1.7218650362819314
+        ],
+        "pair_lane_model": [
+          -1.9013316316573623,
+          1.7218650362819314
+        ]
+      }
+    },
+    {
+      "frame": 752,
+      "selected_lane": 1,
+      "gt_left": -1.8927199840545654,
+      "gt_right": 1.7072802782058716,
+      "rec_left": -1.910347580909729,
+      "rec_right": 1.7085316181182861,
+      "class_median": {
+        "left_m": -1.914204961262849,
+        "right_m": 1.7143820104611351,
+        "n_lines": null,
+        "row_px": 327.3211523962195,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.914204961262849,
+          1.7143820104611351
+        ],
+        "pair_lane_model": [
+          -1.914204961262849,
+          1.7143820104611351
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9161154458559526,
+        "right_m": 1.716301347662438,
+        "n_lines": 2,
+        "row_px": 327.3211523962195,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9161154458559526,
+          1.716301347662438
+        ],
+        "pair_lane_model": [
+          -1.9161154458559526,
+          1.716301347662438
+        ]
+      }
+    },
+    {
+      "frame": 760,
+      "selected_lane": 1,
+      "gt_left": -1.8867557048797607,
+      "gt_right": 1.7132437229156494,
+      "rec_left": -1.9056458473205566,
+      "rec_right": 1.715220332145691,
+      "class_median": {
+        "left_m": -1.9276495515534888,
+        "right_m": 1.730018067350611,
+        "n_lines": null,
+        "row_px": 327.30162700991025,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9276495515534888,
+          1.730018067350611
+        ],
+        "pair_lane_model": [
+          -1.9276495515534888,
+          1.730018067350611
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9110079954685508,
+        "right_m": 1.722486674997807,
+        "n_lines": 2,
+        "row_px": 327.30162700991025,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9110079954685508,
+          1.722486674997807
+        ],
+        "pair_lane_model": [
+          -1.9110079954685508,
+          1.722486674997807
+        ]
+      }
+    },
+    {
+      "frame": 768,
+      "selected_lane": 1,
+      "gt_left": -1.8751695156097412,
+      "gt_right": 1.7248313426971436,
+      "rec_left": -1.8974254131317139,
+      "rec_right": 1.7295318841934204,
+      "class_median": {
+        "left_m": -1.8982455967065643,
+        "right_m": 1.7329880624099234,
+        "n_lines": null,
+        "row_px": 327.28608379936037,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.8982455967065643,
+          1.7329880624099234
+        ],
+        "pair_lane_model": [
+          -1.8982455967065643,
+          1.7329880624099234
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9025373834384645,
+        "right_m": 1.7364481822084576,
+        "n_lines": 2,
+        "row_px": 327.28608379936037,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9025373834384645,
+          1.7364481822084576
+        ],
+        "pair_lane_model": [
+          -1.9025373834384645,
+          1.7364481822084576
+        ]
+      }
+    },
+    {
+      "frame": 776,
+      "selected_lane": 1,
+      "gt_left": -1.8710006475448608,
+      "gt_right": 1.7290009260177612,
+      "rec_left": -1.8949965238571167,
+      "rec_right": 1.732513189315796,
+      "class_median": {
+        "left_m": -1.9124545013880532,
+        "right_m": 1.7354034764906954,
+        "n_lines": null,
+        "row_px": 327.25796521914305,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9124545013880532,
+          1.7354034764906954
+        ],
+        "pair_lane_model": [
+          -1.9124545013880532,
+          1.7354034764906954
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.899623547865365,
+        "right_m": 1.7387735194457177,
+        "n_lines": 2,
+        "row_px": 327.25796521914305,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.899623547865365,
+          1.7387735194457177
+        ],
+        "pair_lane_model": [
+          -1.899623547865365,
+          1.7387735194457177
+        ]
+      }
+    },
+    {
+      "frame": 784,
+      "selected_lane": 1,
+      "gt_left": -1.8750625848770142,
+      "gt_right": 1.7249369621276855,
+      "rec_left": -1.9083333015441895,
+      "rec_right": 1.730854868888855,
+      "class_median": {
+        "left_m": -1.9061303364956048,
+        "right_m": 1.7430639775313048,
+        "n_lines": null,
+        "row_px": 327.28576085804343,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9061303364956048,
+          1.7430639775313048
+        ],
+        "pair_lane_model": [
+          -1.9061303364956048,
+          1.7430639775313048
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9134136893898532,
+        "right_m": 1.7378044958857917,
+        "n_lines": 2,
+        "row_px": 327.28576085804343,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9134136893898532,
+          1.7378044958857917
+        ],
+        "pair_lane_model": [
+          -1.9134136893898532,
+          1.7378044958857917
+        ]
+      }
+    },
+    {
+      "frame": 792,
+      "selected_lane": 1,
+      "gt_left": -1.8725314140319824,
+      "gt_right": 1.7274678945541382,
+      "rec_left": -1.9090404510498047,
+      "rec_right": 1.7324098348617554,
+      "class_median": {
+        "left_m": -1.9060920331595201,
+        "right_m": 1.7464277536111008,
+        "n_lines": null,
+        "row_px": 327.3068116313587,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9060920331595201,
+          1.7464277536111008
+        ],
+        "pair_lane_model": [
+          -1.9060920331595201,
+          1.7464277536111008
+        ]
+      },
+      "nearest_pair": {
+        "left_m": -1.9143839381198036,
+        "right_m": 1.7398771764380723,
+        "n_lines": 2,
+        "row_px": 327.3068116313587,
+        "depth_m": 6.0,
+        "single_path_m": null,
+        "single_at_model_row_m": null,
+        "pair_legacy": [
+          -1.9143839381198036,
+          1.7398771764380723
+        ],
+        "pair_lane_model": [
+          -1.9143839381198036,
+          1.7398771764380723
+        ]
+      }
+    }
+  ]
+}

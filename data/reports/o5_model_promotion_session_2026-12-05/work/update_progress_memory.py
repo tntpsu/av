@@ -1,0 +1,11 @@
+from pathlib import Path
+import re,shutil
+r=Path('/Users/philtullai/av');w=Path(__file__).resolve().parent
+for name in ['current_state.md','tasks.md','roadmap.md']:
+ p=r/'docs/agent'/name;s=p.read_text()
+ s=re.sub(r'^\*\*Last updated:\*\* .*$', '**Last updated:** 2026-12-05 20:00 — asleep A/B passed; broader validation17/78; awake continuation running. Previous: 2026-12-05 19:11 — both display states authorized.',s,count=1,flags=re.M)
+ s=re.sub(r'^\*\*Current O5 validation.*$', '**Current O5 validation — 2026-12-05 20:00:** Both display states are authorized. Frozen round8 candidate0f248... remains isolated; April/defaults unchanged. Five matched asleep A/B pairs PASS (10/10), supplementing five awake pairs. Candidate coverage17/78: awake5/39, asleep12/39. Broader H7 had all driving gates PASS but the display woke at19:49:42 when Jump Desktop connected; its mixed timing is INVALID and excluded from both regimes. Original NOT_MET attempt retained. Prospectively continue34 missing awake cells, then27 missing asleep cells once screen-off timing can be held. Same frozen source/model/config/registry/strict gates, no automatic retries. Plans: `docs/plans/o5-frozen-model-both-regimes-2026-12-05.md` and `docs/plans/o5-frozen-model-continuation-2026-12-05.md`. No heavy offline work during Unity. Live state: `/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-perception-validation-20261205/state.json`.',s,count=1,flags=re.M)
+ s=s.replace('**Next O5:** Complete broader candidate coverage and matched comparisons with the display asleep before promotion; keep active April weights until then. Production coverage remains 39/39 awake, 14/39 asleep; 25 asleep cells await a user-authorized idle-display session. User is using the Mac: awake tests only.', '**Next O5:** Complete the candidate39-case matrix in both regimes before promotion; keep April active until then. Both display states are now authorized; current remote-display wake is being handled by running awake cases first. Historical April coverage remains39/39 awake,14/39 asleep and is not candidate credit.')
+ p.write_text(s)
+shutil.copyfile(w/'continuation-plan.md',r/'docs/plans/o5-frozen-model-continuation-2026-12-05.md')
+print('Current-state, tasks and roadmap reconciled; original attempts retained.')

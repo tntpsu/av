@@ -1,0 +1,66 @@
+{
+  "schema": "geometry_visible_paint_v1",
+  "manifest": "/Users/philtullai/av/data/segmentation_geometry_dataset_20261205_round7/manifest.json",
+  "manifest_sha256": "f7ce02671b261eeabe57847791b1674822e702b3560876bcc52028399726aaaa",
+  "init_checkpoint": "/Users/philtullai/av/data/segmentation_geometry_candidate_20261205_round6/candidate_2/candidate.pt",
+  "init_checkpoint_sha256": "ca788003793b15e16058d69861475736a9ce8905fad2a8222d1fba94f2d3e607",
+  "baseline_checkpoint": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+  "baseline_checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+  "model_architecture": "rgb_refine_joint_v1",
+  "freeze_base_for_refinement": false,
+  "balance_lane_count": true,
+  "augmentation": {
+    "horizontal_flip_probability": 0.0,
+    "split": "train",
+    "stage": "after_resize",
+    "boundary_id_rule": "lane_count+2-id",
+    "seed": 20261205
+  },
+  "stop_on_target": false,
+  "training_frames_by_lane_count": {
+    "2": 587,
+    "3": 321
+  },
+  "loss_modes": [
+    "uniform_ce_iou_boundary",
+    "uniform_ce_iou_boundary"
+  ],
+  "require_validation_before_test": true,
+  "device": "mps",
+  "torch_version": "2.11.0",
+  "trainer_sha256": "fba31d8a2732c9304adb930c35722fcbd7e6e8b517779ff91a7f88a354c928fc",
+  "model_source_sha256": "7978c6533184ad55e2ebceee60936b8b28ccf1a780010db119ca707f4379932a",
+  "loss_source_sha256": "6ad6ff41dd97d26e707f8d66371b6cf4607b24c829a7e4a157e6a40bf1ff3001",
+  "learning_rates": [
+    0.0001,
+    0.0003
+  ],
+  "epochs_max": 45,
+  "batch_size": 6,
+  "max_minutes": 20.0,
+  "patience": 7,
+  "epsilon": 0.002,
+  "target_selection_score": 0.8,
+  "seed": 20261205,
+  "size": [
+    512,
+    256
+  ],
+  "train_class_pixels": [
+    117620559,
+    215475,
+    805799
+  ],
+  "class_weights": [
+    0.08231471293369279,
+    1.9231831391339176,
+    0.9945021479323893
+  ],
+  "dataset_readiness": {
+    "train_frames": 908,
+    "val_frames": 182,
+    "test_frames": 230,
+    "val_drives": 3,
+    "test_drives": 4
+  }
+}

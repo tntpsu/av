@@ -35,6 +35,36 @@ Interactive web-based debug visualizer for analyzing AV stack recordings. Displa
   - Unity screen-truth fiducials (`WorldToScreenPoint`) vs current projection
   - Per-point connector lines for quick visual residual checks in front camera
 
+## Export a drive or maneuver montage
+
+Restart the viewer after updating, open `http://localhost:5001`, and click **Export Video**. Choose a drive, then **Add entire drive**, **Add time range**, or **Add lane-change clips**. Add clips from other drives, move them up/down to set the order, choose the camera and playback speed, then **Export MP4**. Preview or download the finished video. **Speed and maneuver labels are on by default**; uncheck them for clean camera footage. The title is editable for each clip. Export can be cancelled; the clip list and latest job survive a page refresh in that browser tab.
+
+Front, top-down and split views use the saved images. Sparse captures hold their previous real image: export cannot recover frames the drive did not record. For smooth footage, capture a new drive with `--camera-stride 1`; routine nightly recordings often use a larger stride. Front and top-down captures have independent timing. The MP4 uses the same verified clock as analysis, with mph, recorded maneuver state and source time labels. No audio is recorded. Copy a finished MP4 somewhere permanent if needed; source recordings remain subject to the existing retention policy.
+
+Videos and JSON clip metadata are saved in `data/exports/videos/`. Jobs run one at a time, with at most four active/queued jobs, 30 clips and 30 output minutes. Finished downloads survive a viewer restart; interrupted jobs show a restart message and can be exported again. Exporting does not edit recordings, model weights, scores or controller settings. Avoid encoding during a validation drive so it does not change the simulator's cadence.
+
+Command-line export uses the same renderer:
+
+```bash
+venv/bin/python tools/analyze/export_video.py data/recordings/recording_NAME.h5 --start 30 --end 45 --label "Passing a slow car" --output data/exports/videos/pass.mp4
+venv/bin/python tools/analyze/export_video.py --playlist clips.json --view split --output data/exports/videos/maneuvers.mp4
+```
+
+Playlist recording paths are relative to the playlist file; clip times are seconds from the drive's start. Example `clips.json`:
+
+```json
+{"clips": [
+  {"recording": "data/recordings/recording_FIRST.h5", "start": 30, "end": 45, "label": "Passing"},
+  {"recording": "data/recordings/recording_SECOND.h5", "start": 34, "end": 47, "label": "Aborting for a follower"}
+]}
+```
+
+Optional CLI flags: `--clean`, `--view front|topdown|split`, `--speed 0.5`, `--fps 30`. Existing output is protected unless `--overwrite` is explicit. FFmpeg must be installed on the machine running the viewer/CLI.
+
+API: `GET /api/recording/<file>/video-info` returns duration, camera capture rates and lane-change clip suggestions; `POST /api/video/exports` accepts `{clips, view, labels, fps, playback_rate}`; `GET`/`DELETE /api/video/exports/<id>` reads status/cancels; `GET /api/video/exports/<id>/download` downloads the MP4 (`?inline=1` previews it). Recording paths are restricted to the viewer's recording library. Tests: `tests/test_drive_video.py`.
+
+The 2026-12-05 video feature is the user's requested extension of the existing Export Video button. The wider playback/3D direction remains Foxglove/Rerun; this adds a shared recording-to-MP4 backend and a small export dialog.
+
 ## Setup
 
 ### Prerequisites
@@ -42,6 +72,7 @@ Interactive web-based debug visualizer for analyzing AV stack recordings. Displa
 - Python 3.7+
 - Flask and Flask-CORS
 - h5py, numpy, Pillow, opencv-python
+- FFmpeg on the server PATH for MP4 export (`brew install ffmpeg` on macOS)
 
 Install Python dependencies:
 

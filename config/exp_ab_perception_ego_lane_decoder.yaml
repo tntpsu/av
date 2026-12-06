@@ -1,6 +1,7 @@
 # A/B arm (2026-12-03, T-PERC-LANE-ASSIGNMENT + T-PERC-SINGLE-LINE-FALLBACK): the ego-lane decoder — line candidates clustered regardless of class, the nearest
-# left / right of the image centre as the ego lane; one found line completed at the production row and depth with the lane model's width. The base keeps
-# class_median + legacy until this arm passes the offline replay (tools/analyze/segmentation_decoder_replay.py) and a Unity A/B in both cadence regimes.
+# left / right of the image centre as the ego lane; one found line completed at the production row and depth with the lane model's width.
+# Pins the 2026-12-05 round-3 arm for historical replay (original baseline: class_median + legacy).
+# Current width-recovery default is lane_model_width; this historical arm intentionally keeps lane_model.
 # An exp_* overlay marks the recording EXPERIMENT.
 perception:
   lane_assignment: nearest_pair

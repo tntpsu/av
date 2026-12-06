@@ -1,0 +1,106 @@
+{
+  "preregistration": "/Users/philtullai/av/docs/plans/o5-geometry-candidate-2026-12-05.md",
+  "recordings": [
+    {
+      "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-width-ab-20261205/B_L3b_awake/recording_20261205_103751.h5",
+      "split": "val",
+      "start_s": 55,
+      "end_s": 85,
+      "source_sha256": "3cb3cf7e47315c8de89d41cb8617deff51a721a96aac9c1e8bd08e7882e15ba1"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_112235.h5",
+      "split": "train",
+      "start_s": 55,
+      "end_s": 80,
+      "source_sha256": "e0722da5b4ad1ccda81fb8056f953235f7bf500bc572fecfc07fcd9180ce25c7"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_030229.h5",
+      "split": "test",
+      "start_s": 10,
+      "end_s": 55,
+      "source_sha256": "bb2f285958a1f76067a437c70a35b946eee131c07fb96b9598f560c39599eebf"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261202_030201.h5",
+      "split": "test",
+      "start_s": 10,
+      "end_s": 55,
+      "source_sha256": "fbb5b66de803e8d5f8ef450175dce21b6f141311a85d014f7121b23b7438a539"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261203_030236.h5",
+      "split": "train",
+      "start_s": 10,
+      "end_s": 55,
+      "source_sha256": "5ab80854d83fe4e4149d04e0ba85cec00389ac42e0ffae2476b0c6364545269f"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_130633.h5",
+      "split": "train",
+      "start_s": 5,
+      "source_sha256": "cc68c1f2e96c49120724cd0063925af39a274d9a3947f14c15a73268bda90c27"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_130742.h5",
+      "split": "val",
+      "start_s": 5,
+      "source_sha256": "d4037087331585deb0ea4cbea40bcd277084c345dcccd7864cc599784de217be"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_131015.h5",
+      "split": "train",
+      "start_s": 5,
+      "source_sha256": "13a3cc414ca60852799b1478c64c9eab0e1326e686c7b03c3fe31fc593b327ab"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_131126.h5",
+      "split": "test",
+      "start_s": 5,
+      "source_sha256": "04b7e7cad03855937c565452828658a4f635dd9145239cd90877fce7506e90ea"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_131346.h5",
+      "split": "train",
+      "start_s": 5,
+      "source_sha256": "3a667231772bc7b28802a7718eb5c2694420fc526edcab092f58cec1e4ba2750"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_131529.h5",
+      "split": "train",
+      "start_s": 5,
+      "source_sha256": "35fed4ddd67317c037861ef36afc52f17b9d279b876ffe8478ec2aebd0e741b7"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_135841.h5",
+      "split": "train",
+      "start_s": 5,
+      "source_sha256": "d687e1218801e1eea9589436446851c9bc55c22831b523e61c3df3b92973575b"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_140516.h5",
+      "split": "train",
+      "start_s": 5,
+      "source_sha256": "637d8bcc36165c7540f4a80d8598e0dc6798ac9f368b3eb0aa11413b7f5a54bf"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_141151.h5",
+      "split": "train",
+      "start_s": 5,
+      "source_sha256": "4b66c58f2a15be7ccc4c51eaa870c69b50b5da13b832424f74253a97890c08e1"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_141819.h5",
+      "split": "val",
+      "start_s": 5,
+      "source_sha256": "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/recordings/recording_20261205_142452.h5",
+      "split": "test",
+      "start_s": 5,
+      "source_sha256": "30d4e3b82f7d4eac98d7fa0860b02885514f3cc87f422b902039b71837ec09bc"
+    }
+  ]
+}

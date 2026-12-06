@@ -1,0 +1,11 @@
+# O5 boundary objective without flips — prospective round 6
+
+Round 5 is preserved NOT READY: two fixed trials / 30 epochs / 278.16 s, best validation minimum 0.778568, below 0.80. The trainer deferred final test, so the round-5 fresh final-test cohort is still untouched. No weights were activated.
+
+Named mismatch: paired horizontal flips plus the extra right-lane training caused worse three-lane validation overlap than the round-4 initialization (0.800829). Test the flip contribution by changing only augmentation probability 0.5→0.0. Keep the boundary recall objective, every train/validation/test byte, balanced sampling, exact round-4 initialization, learning rates, search budget and all acceptance bars fixed. This isolates the augmentation within the round-5 recipe; it does not by itself separate the earlier data/objective effects.
+
+Initialization remains plain SimpleSegNet f85b395e2371e064c14bd5bae7f7c06929b6fa19a5c92e838be6c77cf6e4e8cd. Dataset segmentation_geometry_dataset_20261205_round5: 908 train / 182 fixed validation / 231 untouched test frames. Two rates 0.0001 / 0.0003, uniform_ce_iou_boundary, 45 epochs maximum per trial, patience7, epsilon0.002, batch6, seed20261205, <=20 minutes, continue after the first eligible epoch. Equal expected lane-count-group exposure. No teacher, label, ignore, argmax, inference or ruler changes.
+
+Validation chooses the final checkpoint. All four metrics >=0.80, validation gain >0.002 over active April and no per-source overlap/left-recall drop >0.01. Evaluate the untouched final test once only if final selection is validation-eligible; otherwise preserve it unused. Consumed prior test sources remain excluded. Active model/config protected; separate output segmentation_geometry_candidate_20261205_round6.
+
+33 focused checks on the installed implementation passed. No further source change is needed for this ablation. Run the full suite plus isolated timing pass before any live comparison. If offline-ready, use the five preregistered awake A/B pairs, then broader coverage and both regimes before promotion. User's awake-only constraint remains in force; no asleep testing or promotion today without the required later evidence.

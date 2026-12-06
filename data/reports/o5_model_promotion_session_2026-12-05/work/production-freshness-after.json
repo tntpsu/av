@@ -1,0 +1,236 @@
+{
+  "autobahn_a1_steady": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_195857.h5",
+    "mtime": 1796518860.3550124,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 2570
+  },
+  "autobahn_a2_hard_brake": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_200108.h5",
+    "mtime": 1796518991.0373094,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 2576
+  },
+  "highway_h2_steady": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_200318.h5",
+    "mtime": 1796519091.1789172,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1933
+  },
+  "highway_h3_hard_brake": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_200458.h5",
+    "mtime": 1796519191.367578,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1919
+  },
+  "highway_h4_accel_away": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_200639.h5",
+    "mtime": 1796519321.6892512,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 2557
+  },
+  "highway_h5_stop_go": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_200900.h5",
+    "mtime": 1796519433.9772193,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1919
+  },
+  "highway_h6_close_gap": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_201042.h5",
+    "mtime": 1796519564.764131,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 2561
+  },
+  "highway_h7_straight_catchup": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_212327.h5",
+    "mtime": 1796523930.4327483,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 2505
+  },
+  "highway_h8_curve_catchup": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_212542.h5",
+    "mtime": 1796524034.9210155,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1871
+  },
+  "highway_h9_adjacent_lane_parallel_reject": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_212726.h5",
+    "mtime": 1796524138.850729,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1908
+  },
+  "highway_h10_oncoming_straight_reject": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_212910.h5",
+    "mtime": 1796524242.8143454,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1910
+  },
+  "highway_h11_freeflow_mild_curve": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_213054.h5",
+    "mtime": 1796524346.7900693,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1915
+  },
+  "hill_g1_grade_following": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_213249.h5",
+    "mtime": 1796524462.887821,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1899
+  },
+  "hill_g2_stop_on_grade": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_213434.h5",
+    "mtime": 1796524566.62423,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1912
+  },
+  "highway_3lane_l2_pass_slow_lead": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_224052.h5",
+    "mtime": 1796528545.305283,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1911
+  },
+  "highway_3lane_l4_stay_when_unsafe": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_213617.h5",
+    "mtime": 1796524670.472288,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1889
+  },
+  "highway_3lane_l3_abort_accelerating_follower": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_213803.h5",
+    "mtime": 1796524775.9066224,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1903
+  },
+  "highway_3lane_l5_pass_and_return": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_213948.h5",
+    "mtime": 1796524882.100374,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1905
+  },
+  "highway_3lane_l3b_late_follower_commit_past": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_191447.h5",
+    "mtime": 1796516179.6254892,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1902
+  },
+  "highway_3lane_l3c_reactive_aggressive_follower": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_214135.h5",
+    "mtime": 1796524988.0121794,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1901
+  },
+  "highway_3lane_l3d_two_reactive_followers": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_214332.h5",
+    "mtime": 1796525106.288478,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1903
+  },
+  "i79_nb_km37_c1_pass_and_return": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_191856.h5",
+    "mtime": 1796516459.8873057,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 2535
+  },
+  "i79_nb_km53_c2_stop_go_blocked": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_214519.h5",
+    "mtime": 1796525212.6008813,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1877
+  },
+  "i79_nb_km3_c3_hard_brake": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_214704.h5",
+    "mtime": 1796525316.9499798,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1873
+  },
+  "i79_nb_km37_c4_abort_accelerating_follower": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_214848.h5",
+    "mtime": 1796525450.9636123,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 2542
+  },
+  "i79_nb_km3_c5_brake_to_stop": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_215104.h5",
+    "mtime": 1796525557.349467,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1886
+  },
+  "i79_nb_km37_c6_steady_follow_blocked": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_215248.h5",
+    "mtime": 1796525691.3418705,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 2516
+  },
+  "i79_nb_km53_c7_stop_go_free_lane": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_215514.h5",
+    "mtime": 1796525808.2213337,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1890
+  },
+  "s_loop": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_215700.h5",
+    "mtime": 1796525880.8892355,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1236
+  },
+  "highway_65": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_215812.h5",
+    "mtime": 1796525955.2254784,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1263
+  },
+  "hairpin_15": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_192223.h5",
+    "mtime": 1796516605.6657262,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1272
+  },
+  "sweeping_highway": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_215926.h5",
+    "mtime": 1796526029.3661196,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1269
+  },
+  "mixed_radius": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_220040.h5",
+    "mtime": 1796526103.4575977,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1281
+  },
+  "hill_highway": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_192517.h5",
+    "mtime": 1796516810.1304257,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 1907
+  },
+  "i79_nb_km53_climb": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_220154.h5",
+    "mtime": 1796526499.4173248,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 8091
+  },
+  "i79_nb_km37_rolling": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_220843.h5",
+    "mtime": 1796526908.6604903,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 8098
+  },
+  "i79_nb_km37_rolling_noleadin": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_221520.h5",
+    "mtime": 1796527300.5817888,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 8012
+  },
+  "i79_nb_km3_steep_curve": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_222152.h5",
+    "mtime": 1796527697.5776968,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 8105
+  },
+  "i79_nb_km180_descent": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_222830.h5",
+    "mtime": 1796528094.546399,
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "frames": 8082
+  }
+}

@@ -63,6 +63,33 @@ def quat_rotate_vec(v: np.ndarray, q: np.ndarray) -> np.ndarray:
     return quat_multiply(quat_multiply(q, vq), q_conj)[:3]
 
 
+def recorded_camera_pose(f: h5py.File, idx: int) -> dict[str, Any]:
+    """Resolve AVBridge's hybrid front-camera coordinates into one world frame.
+
+    camera_pos_{x,z} are world coordinates, but camera_pos_y is the camera's
+    LOCAL height under the car. Solve dot(camera-car, car_up) = local_height;
+    this accounts for grade/roll and forward mount offset without a guessed
+    ride height. The recorded rotation and forward vector supply camera axes.
+    """
+    try:
+        car = np.asarray(f['vehicle/position'][idx], dtype=float)
+        q = np.asarray(f['vehicle/rotation'][idx], dtype=float)
+        raw = np.array([f[f'vehicle/camera_pos_{axis}'][idx] for axis in 'xyz'], dtype=float)
+        forward = np.array([f[f'vehicle/camera_forward_{axis}'][idx] for axis in 'xyz'], dtype=float)
+    except (KeyError, IndexError) as exc:
+        raise ValueError('Recorded camera/car pose is incomplete') from exc
+    if car.shape != (3,) or q.shape != (4,) or not all(np.isfinite(v).all() for v in [car,q,raw,forward]):
+        raise ValueError('Recorded camera/car pose is nonfinite or malformed')
+    if np.linalg.norm(q)<.5 or np.linalg.norm(forward)<.5 or raw[1]<=0:
+        raise ValueError('Recorded camera/car pose is invalid')
+    q=q/np.linalg.norm(q)
+    up=quat_rotate_vec(np.array([0.,1.,0.]),q)
+    if abs(up[1])<.1:raise ValueError('Car orientation cannot resolve the camera height')
+    world=raw.copy();delta=raw-car
+    world[1]=car[1]+(raw[1]-delta[0]*up[0]-delta[2]*up[2])/up[1]
+    return {'position':world,'forward':forward,'up':up,'height_frame':'car_local_y_resolved_to_world','mount_height_m':float(raw[1])}
+
+
 def project_vehicle_points(
     vehicle_points: np.ndarray,
     q: np.ndarray,
@@ -77,6 +104,7 @@ def project_vehicle_points(
     nearfield_enabled: bool,
     nearfield_offset_m: float,
     nearfield_blend_m: float,
+    camera_up: np.ndarray | None = None,
 ) -> np.ndarray:
     if vehicle_points.size == 0:
         return np.empty((0, 2), dtype=np.float64)
@@ -85,7 +113,7 @@ def project_vehicle_points(
     if fwd_n < 1e-9:
         return np.empty((0, 2), dtype=np.float64)
     forward = cam_fwd / fwd_n
-    world_up = np.array([0.0, 1.0, 0.0], dtype=np.float64)
+    world_up = np.asarray(camera_up, dtype=float) if camera_up is not None else np.array([0.0, 1.0, 0.0], dtype=np.float64)
     right = np.cross(world_up, forward)
     right_n = np.linalg.norm(right)
     if right_n < 1e-9:
@@ -153,6 +181,7 @@ def project_world_points(
     height: float,
     hfov_deg: float,
     vfov_deg: float,
+    camera_up: np.ndarray | None = None,
 ) -> np.ndarray:
     if world_points.size == 0:
         return np.empty((0, 2), dtype=np.float64)
@@ -160,7 +189,7 @@ def project_world_points(
     if fwd_n < 1e-9:
         return np.empty((0, 2), dtype=np.float64)
     forward = cam_fwd / fwd_n
-    world_up = np.array([0.0, 1.0, 0.0], dtype=np.float64)
+    world_up = np.asarray(camera_up, dtype=float) if camera_up is not None else np.array([0.0, 1.0, 0.0], dtype=np.float64)
     right = np.cross(world_up, forward)
     right_n = np.linalg.norm(right)
     if right_n < 1e-9:
@@ -297,6 +326,11 @@ def main() -> None:
             ],
             dtype=np.float64,
         )
+        try:
+            camera_pose = recorded_camera_pose(f, idx)
+        except ValueError as exc:
+            raise SystemExit(f'Cannot resolve the camera into world coordinates: {exc}') from exc
+        cam_pos, cam_fwd, cam_up = camera_pose['position'], camera_pose['forward'], camera_pose['up']
         hfov = float(f["vehicle/camera_horizontal_fov"][idx]) if "vehicle/camera_horizontal_fov" in f else 110.0
         vfov = float(f["vehicle/camera_field_of_view"][idx]) if "vehicle/camera_field_of_view" in f else (
             2.0 * math.degrees(math.atan(math.tan(math.radians(hfov) / 2.0) * (height / width)))
@@ -321,6 +355,9 @@ def main() -> None:
                 "camera_pos": cam_pos.tolist(),
                 "vehicle_pos": veh_pos.tolist(),
                 "camera_fwd": cam_fwd.tolist(),
+                "camera_up": cam_up.tolist(),
+                "camera_height_frame": camera_pose['height_frame'],
+                "camera_local_mount_height_m": camera_pose['mount_height_m'],
                 "camera_hfov_deg": hfov,
                 "camera_vfov_deg": vfov,
                 "ground_y": ground_y,
@@ -345,6 +382,7 @@ def main() -> None:
                 height=height,
                 hfov_deg=hfov,
                 vfov_deg=vfov,
+                camera_up=cam_up,
             )
             stats_world = summarize_errors(proj_world, truth, spacing)
             stats_world["available"] = True
@@ -374,6 +412,7 @@ def main() -> None:
                 nearfield_enabled=bool(args.nearfield_enabled),
                 nearfield_offset_m=float(args.nearfield_offset_m),
                 nearfield_blend_m=float(args.nearfield_blend_m),
+                camera_up=cam_up,
             )
             stats = summarize_errors(proj, truth, spacing)
             stats["available"] = True

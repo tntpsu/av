@@ -1,0 +1,79 @@
+
+ACC Pipeline Analysis: recording_20261205_203936.h5
+  ACC Active: 100.0%  (1919 total frames)
+
+========================================================================
+  CARD 1 — RADAR HEALTH
+========================================================================
+  Detection Rate:   100.0%  [PASS ≥ 95%]
+  SNR:              P05=0.19  P50=0.45  P95=1.00  max=1.00
+  Dropout Events:   0  (≥3 consecutive no-detect frames)
+  Gap range (when detected): min=2.6m  P50=39.9m  max=65.7m
+
+========================================================================
+  CARD 2 — IDM STATE QUALITY
+========================================================================
+  Gap Error RMSE:   19.833m  [PASS ≤ 35.0m]  (full run, vs s* — startup included)
+  Gap Error P05/P95: 0.23m / 39.14m
+  Post-conv RMSE vs EQ: 2.08m  [PASS ≤ 10.0m]  converged at 13s; bias (gap−EQ) +0.4m; EQ/s* 1.35; vs s* would be 15.4m
+  IDM Sign Changes:  13.3/min  (>20/min = hunting pattern)
+  Gap/s* ratio:      P05=1.04  P50=1.53  P95=3.43  (1.0 = exactly at desired gap)
+  Range Rate:        P05=-4.26 m/s  P95=3.96 m/s  (+closing, −pulling away)
+
+========================================================================
+  CARD 3 — SAFETY LAYER STATUS
+========================================================================
+  TTC Minimum:       3.14s  [PASS ≥ 2.0s]
+  TTC P05:           3.49s  [PASS ≥ 2.0s]
+  TTC < 1.5s (e-stop):    0.0% of ACC frames
+  TTC 1.5–2.5s (warn):    0.0% of ACC frames
+  Near-Miss Events:  0  (bumper gap < 2.0m while moving; recorded frame offset 4.43m → correction +0.00m; sustained ≥3 frames)
+  Collision Frames:  0  (distance < 0)
+  Physical Contact:  0 frame(s)  (vehicle/lead_collision_detected)
+
+========================================================================
+  CARD 4 — WORST FRAME INSPECTOR (top 5 by |gap_error|)
+========================================================================
+   Frame  |gap_err|    gap_m   ttc_s   rr_mps   speed  acc_active
+  --------------------------------------------------------------
+     159     41.108    62.56  999+    -2.30     7.8           1
+     156     41.086    62.31  999+    -2.35     7.7           1
+     158     41.078    62.47  999+    -2.33     7.8           1
+     157     41.049    62.30  999+    -2.34     7.7           1
+     155     41.011    62.16  999+    -2.36     7.7           1
+
+========================================================================
+  CARD 5 — ACC COMPOSITE SCORE  (continuous 0-100; lives BESIDE gates)
+========================================================================
+  ACC SCORE:  100.0 / 100   [GREEN]
+  Sub-layers: Safety 100.0  ·  Tracking 100.0  ·  Behavior 100.0
+  Weights:    Safety×0.50  Tracking×0.30  Behavior×0.20
+  Convergence: 13.0s after first engagement; scored 13.0s (free ≤20s, origin kinematic_minimum)
+
+========================================================================
+  CARD 6 — BRAKE ACTUATOR RESPONSE  (plant: delivered decel per brake input, by speed)
+========================================================================
+  Brake actuator response (1919 frames; input vehicle/brake_torque/5000)
+    verdict: not exercised: 10 frames with brake ≤ 0.05 at 1–9 m/s (need 20)
+    coast (brake 0, throttle 0, moving): n=375 p50 -0.03 m/s²
+    decel after brake onset (p50, 19 onsets, frames): +0: -0.06  +1: -0.05  +2: -0.08  +3: -0.06  +4: -0.08  +5: -0.04
+     speed m/s     brake in     n     p25     p50     p75   contract
+       1–3      0.12–0.25      57   -0.77   -0.60   -0.49    -0.93
+       1–3      0.25–0.5        7   -1.17   -1.09   -0.82    -1.88
+       3–9      0.04–0.07      18   -0.32   -0.20    0.43    -0.28
+       3–9      0.07–0.12      16   -0.53   -0.45   -0.34    -0.47
+       3–9      0.25–0.5       89   -1.56   -1.35   -1.05    -1.88
+       9–16    0.005–0.02      15   -0.07    0.01    0.03    -0.06
+       9–16     0.02–0.04     213   -0.06   -0.03   -0.00    -0.15
+       9–16     0.04–0.07      29   -0.12   -0.08   -0.06    -0.28
+       9–16     0.07–0.12      12   -0.44   -0.36   -0.28    -0.47
+       9–16     0.12–0.25      27   -0.89   -0.68   -0.57    -0.93
+       9–16     0.25–0.5        5   -1.32   -1.22   -0.85    -1.88
+    applied (vehicle/brake_accel_applied_mps2) vs measured: n=498 p50 -0.23 vs -0.10 m/s², corr 0.93  [deceleration-request arm]
+
+========================================================================
+  CARD 7 — IDM DEMAND DELIVERY  (controller: what IDM asked vs what the stack did)
+========================================================================
+  [PASS] IDM delivery (28 frames, IDM p50 -1.14 m/s²): delivered/IDM p50 1.53 (contract ≥ 0.7); throttle on 0% (≤ 10%); brake 0 on 0%; accel_cmd_raw pinned at −0.43 on 0% → OK
+  [PASS] inner-loop measurement (194 frames): PID-measured / true accel p50 1.01 (contract 0.5–1.6; the 2026-02-10 cross-filter formula gives ≈ 4.6) → OK
+

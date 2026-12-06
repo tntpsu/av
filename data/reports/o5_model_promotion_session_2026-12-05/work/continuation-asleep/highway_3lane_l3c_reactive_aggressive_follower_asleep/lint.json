@@ -1,0 +1,1674 @@
+{
+  "schema_version": "invariant_lint_v1",
+  "recording": "recording_20261205_214135.h5",
+  "track_id": "highway_3lane_l3c_reactive_aggressive_follower",
+  "n_frames": 1901,
+  "experiment_arm": null,
+  "scoring_frames": {
+    "schema_version": "scoring_frames_v1",
+    "n_frames": 1901,
+    "switches": {
+      "lateral_error_scoring_frame": "at_car",
+      "time_base_scoring": "unity_time",
+      "out_of_lane_gt_frame": "at_car",
+      "trajectory_heading_source": "gt_path_tangent",
+      "oscillation_growth_windows": "stationary",
+      "lateral_error_lane_change_mode": "planner_reference",
+      "signal_integrity_rate_limit_source": "active_writer",
+      "lane_time_in_target_excludes_manoeuvre": "successful_changes",
+      "lane_change_abort_window_scoring": "safety",
+      "oscillation_growth_exclude_manoeuvres": true,
+      "oscillation_stationary_kappa_sign": "signed",
+      "lane_change_run_end_censoring": "incomplete",
+      "lane_change_abort_scoring": "justified_unpenalised",
+      "perception_stability_reference": "gt_residual",
+      "perception_detection_basis": "lane_pair",
+      "perception_accuracy_scoring": true,
+      "oscillation_growth_amplitude_floor_m": 0.01,
+      "oscillation_growth_end_ratio_min": 0.0,
+      "pose_rate_time_base": "physics_step"
+    },
+    "lateral_error": {
+      "frame": "at_car",
+      "field": "ground_truth/selected_lane_cross_track_road_frame_at_car",
+      "lookahead_field": "control/lateral_error",
+      "scored": {
+        "rmse_m": 0.018032103618234364,
+        "p95_abs_m": 0.039554063230752945,
+        "max_abs_m": 0.0756034180521965
+      },
+      "lookahead": {
+        "rmse_m": 1.0693073794064234,
+        "p95_abs_m": 3.5565717220306396,
+        "max_abs_m": 3.676254987716675
+      },
+      "at_car": {
+        "rmse_m": 0.018032103618234364,
+        "p95_abs_m": 0.039554063230752945,
+        "max_abs_m": 0.0756034180521965
+      }
+    },
+    "time_base": {
+      "mode": "recorded_verified",
+      "field": "vehicle/timestamps",
+      "recorded_field": "vehicle/timestamps",
+      "recorded_over_base_ratio": 0.9996308952441603,
+      "span_s": 89.947852,
+      "cadence": {
+        "pattern": "asleep",
+        "n_intervals": 1900,
+        "dt_median_ms": 35.40310000000346,
+        "dt_mean_ms": 47.34097473684211,
+        "regular_fraction": 0.029473684210526315,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 57.53432716413303,
+        "render_state": "free-running",
+        "render_frames_per_control": {
+          "2": 0.6294736842105263,
+          "3": 0.028421052631578948,
+          "4": 0.3368421052631579,
+          "other": 0.0052631578947368585
+        },
+        "clock_field": "vehicle/timestamps"
+      }
+    },
+    "out_of_lane": {
+      "frame": "at_car",
+      "source": "ground_truth_boundaries",
+      "half_width_m": 1.800000011920929,
+      "frames_out": 0
+    },
+    "heading": {
+      "source": "gt_path_tangent",
+      "field": "vehicle/heading_delta_deg",
+      "rmse_deg": 1.5046919236278793
+    },
+    "rate_limit_saturation": {
+      "source": "active_writer",
+      "frames_saturated": 0
+    },
+    "pose_rate": {
+      "clock": "physics_step",
+      "reason": "the pose advances in whole physics steps",
+      "evidence": {
+        "frames": 1868,
+        "step_s": 0.02,
+        "whole_step_residual_p95": 0.00398765722917863,
+        "stamp_residual_p95": 0.7218409908246464,
+        "follows_stamp": false,
+        "agreement": 1.0,
+        "agreement_intervals": 1868,
+        "agreement_clear_of_edges": 1.0,
+        "agreement_clear_of_edges_intervals": 1526,
+        "on_physics_grid": true,
+        "edge_frames": 177,
+        "edge_frames_moved_a_step": 0,
+        "edge_frames_left_on_the_stamp": 5,
+        "edge_frames_left_on_the_stamp_moving": 0,
+        "edge_band_ms_max": 0.0,
+        "pose_age_ms_median": 9.984283447266762,
+        "pose_age_ms_p95": 18.77563476561761,
+        "pose_age_step_ms_p95": 14.413528442382814
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "clock_recorded_vs_unity",
+      "title": "Recorded clock agrees with vehicle/unity_time (span ratio)",
+      "severity": "PASS",
+      "detail": "recorded/unity span ratio 1.000",
+      "value": 0.9996308952441603,
+      "threshold": "|ratio-1| <= 0.05",
+      "fields": [
+        "vehicle/timestamps",
+        "vehicle/unity_time"
+      ],
+      "motivated_by": "8d55428 (2026-10-05)"
+    },
+    {
+      "id": "curvature_sign_gt_vs_reference",
+      "title": "GT path curvature and reference_point_curvature share one sign convention",
+      "severity": "SKIP",
+      "detail": "only 0 frames with both signals above threshold",
+      "value": 0.0,
+      "threshold": null,
+      "fields": [
+        "ground_truth/path_curvature",
+        "trajectory/reference_point_curvature"
+      ],
+      "motivated_by": "9d482b1 + 6b858ef (2026-10-17)"
+    },
+    {
+      "id": "curvature_sign_vs_steering",
+      "title": "Steering command points into the GT arc (\u03ba +left \u2194 steering negative)",
+      "severity": "SKIP",
+      "detail": "only 0 frames with both signals above threshold",
+      "value": 0.0,
+      "threshold": null,
+      "fields": [
+        "ground_truth/path_curvature",
+        "control/steering"
+      ],
+      "motivated_by": "9d482b1 (2026-10-17); Lateral Sign Contract"
+    },
+    {
+      "id": "at_car_pair_convention",
+      "title": "At-car lane-centre x and road-frame cross-track are anti-correlated (declared opposite sign)",
+      "severity": "PASS",
+      "detail": "corr -1.0000: opposite conventions as declared",
+      "value": -0.9999780676956114,
+      "threshold": "<= -0.9",
+      "fields": [
+        "ground_truth/lane_center_x_at_car",
+        "ground_truth/selected_lane_cross_track_road_frame_at_car"
+      ],
+      "motivated_by": "7dc39b7 (2026-10-16)"
+    },
+    {
+      "id": "steer_gain_by_speed",
+      "title": "Actual/commanded steer ratio is one gain across speed bins (per steering law)",
+      "severity": "SKIP",
+      "detail": "no speed bin with >= 60 frames above 2.0 deg",
+      "value": null,
+      "threshold": null,
+      "fields": [
+        "vehicle/steering_angle_actual",
+        "vehicle/steering_input",
+        "vehicle/speed"
+      ],
+      "motivated_by": "898606a (2026-10-17); 7dc39b7 radians (2026-10-16); T-LINT-STEER-GAIN-BY-CONTROLLER (2026-11-05); T-LINT-INJECTION-ARM (2026-11-09)"
+    },
+    {
+      "id": "brake_gain_by_speed",
+      "title": "Brake input is a proportional deceleration request (no step response below 9 m/s)",
+      "severity": "SKIP",
+      "detail": "[vehicle/brake_torque/5000] not exercised: 8 frames with brake \u2264 0.05 at 1\u20139 m/s (need 20)",
+      "value": {
+        "small_request": {
+          "n": 8,
+          "p25": -0.10584684954098457,
+          "p50": 0.07474013040526187,
+          "p75": 0.5324288829351389,
+          "speed_range_mps": [
+            1.0,
+            9.0
+          ],
+          "brake_max": 0.05,
+          "contract_decel_at_brake_max": -0.25
+        },
+        "coast": {
+          "n": 863,
+          "p25": -0.08334566127403892,
+          "p50": -0.05731329163819835,
+          "p75": 0.020902940556607713
+        },
+        "onset": {
+          "n_onsets": 32,
+          "p50_by_lag": [
+            -0.16286145256027018,
+            -0.17596179587737465,
+            -0.21235721498975074,
+            -0.18726535823862916,
+            -0.15258632709548964,
+            -0.15745335890753115
+          ]
+        },
+        "bins": [
+          {
+            "speed_mps": [
+              3.0,
+              9.0
+            ],
+            "brake": [
+              0.04,
+              0.07
+            ],
+            "n": 14,
+            "p25": -0.284202236571476,
+            "p50": -0.15753391422152566,
+            "p75": 0.2027063557285249
+          },
+          {
+            "speed_mps": [
+              3.0,
+              9.0
+            ],
+            "brake": [
+              0.07,
+              0.12
+            ],
+            "n": 12,
+            "p25": -0.4811282553145193,
+            "p50": -0.3804624952403239,
+            "p75": -0.3410068252029333
+          },
+          {
+            "speed_mps": [
+              9.0,
+              16.0
+            ],
+            "brake": [
+              0.0,
+              0.005
+            ],
+            "n": 5,
+            "p25": -0.15802428618313094,
+            "p50": -0.14185474537037038,
+            "p75": -0.09082973916615321
+          },
+          {
+            "speed_mps": [
+              9.0,
+              16.0
+            ],
+            "brake": [
+              0.005,
+              0.02
+            ],
+            "n": 33,
+            "p25": -0.14060197256546877,
+            "p50": -0.11479046397263203,
+            "p75": -0.07391376268195854
+          },
+          {
+            "speed_mps": [
+              9.0,
+              16.0
+            ],
+            "brake": [
+              0.02,
+              0.04
+            ],
+            "n": 100,
+            "p25": -0.21857018903697986,
+            "p50": -0.17901495129817324,
+            "p75": -0.13197813140167394
+          },
+          {
+            "speed_mps": [
+              9.0,
+              16.0
+            ],
+            "brake": [
+              0.04,
+              0.07
+            ],
+            "n": 24,
+            "p25": -0.3486053861907715,
+            "p50": -0.21114025995898564,
+            "p75": -0.1360723555170698
+          },
+          {
+            "speed_mps": [
+              9.0,
+              16.0
+            ],
+            "brake": [
+              0.07,
+              0.12
+            ],
+            "n": 17,
+            "p25": -0.5291765906771011,
+            "p50": -0.46769456681350957,
+            "p75": -0.3109935180033898
+          },
+          {
+            "speed_mps": [
+              9.0,
+              16.0
+            ],
+            "brake": [
+              0.12,
+              0.25
+            ],
+            "n": 19,
+            "p25": -1.1143023096719324,
+            "p50": -0.9589985486211902,
+            "p75": -0.7926149149347219
+          },
+          {
+            "speed_mps": [
+              9.0,
+              16.0
+            ],
+            "brake": [
+              0.25,
+              0.5
+            ],
+            "n": 10,
+            "p25": -2.448664381104349,
+            "p50": -2.144146490116143,
+            "p75": -1.6286878116119612
+          },
+          {
+            "speed_mps": [
+              9.0,
+              16.0
+            ],
+            "brake": [
+              0.5,
+              1.0
+            ],
+            "n": 5,
+            "p25": -3.090050717600086,
+            "p50": -2.692373718982469,
+            "p75": -1.674617030862807
+          }
+        ],
+        "applied": {
+          "n": 243,
+          "p50_applied": -0.1445833295583725,
+          "p50_measured": -0.20170430336599915,
+          "corr": 0.8763160384081311,
+          "all_zero": false
+        },
+        "brake_source": "vehicle/brake_torque/5000"
+      },
+      "threshold": "p50 decel at brake <= 0.05 and 1-9 m/s > -2.0 m/s\u00b2 (contract -5\u00b7b)",
+      "fields": [
+        "vehicle/speed",
+        "vehicle/unity_time",
+        "vehicle/brake_torque",
+        "control/throttle",
+        "vehicle/brake_accel_applied_mps2"
+      ],
+      "motivated_by": "T-ACC-BRAKE-ACTUATOR-SATURATION (2026-11-04)"
+    },
+    {
+      "id": "accel_tracking_measurement",
+      "title": "Accel-tracking inner loop measures the true acceleration (ratio \u2248 1)",
+      "severity": "PASS",
+      "detail": "inner-loop measurement (186 frames): PID-measured / true accel p50 1.14 (contract 0.5\u20131.6; the 2026-02-10 cross-filter formula gives \u2248 4.6) \u2192 OK",
+      "value": {
+        "n": 186,
+        "verdict": "ok",
+        "ratio_ok": [
+          0.5,
+          1.6
+        ],
+        "ratio_p50": 1.1375448350185988,
+        "summary": "inner-loop measurement (186 frames): PID-measured / true accel p50 1.14 (contract 0.5\u20131.6; the 2026-02-10 cross-filter formula gives \u2248 4.6) \u2192 OK"
+      },
+      "threshold": "p50(PID-measured / true accel) within 0.5\u20131.6 over |a| > 1.0 m/s\u00b2 (n >= 20)",
+      "fields": [
+        "control/longitudinal_accel_tracking_measured_mps2",
+        "vehicle/speed",
+        "vehicle/unity_time"
+      ],
+      "motivated_by": "T-ACC-G2-APPROACH-AUTHORITY-UNMASKED (2026-11-04)"
+    },
+    {
+      "id": "speed_hold_authority",
+      "title": "Outer speed loop holds the planner's target on steady frames",
+      "severity": "PASS",
+      "detail": "planner-owned steady frames 802: v \u2212 target median -0.02 m/s (p10 -0.06); 5 % of them > 0.10 m/s off target, 5 % of those with the command inside the 0.05 m/s\u00b2 deadband",
+      "value": {
+        "verdict": "ok",
+        "frames": 802,
+        "err_median_mps": -0.024740219116210938,
+        "err_p10_mps": -0.05782260894775391,
+        "off_target_frac": 0.048628428927680795,
+        "dead_zone_frac": 0.05128205128205128,
+        "limit_bound_frac": 0.0,
+        "limit_frames": 0,
+        "summary": "planner-owned steady frames 802: v \u2212 target median -0.02 m/s (p10 -0.06); 5 % of them > 0.10 m/s off target, 5 % of those with the command inside the 0.05 m/s\u00b2 deadband",
+        "ok": {
+          "err_median_abs_max": 0.05,
+          "dead_zone_frac_max": 0.25
+        }
+      },
+      "threshold": "|median(v \u2212 min(target, posted limit))| \u2264 0.05 m/s on planner-owned steady frames (n \u2265 40); the dead-zone fraction is reported, not judged",
+      "fields": [
+        "vehicle/speed",
+        "control/target_speed_final",
+        "control/speed_owner_binding",
+        "control/longitudinal_accel_cmd_raw",
+        "vehicle/speed_limit"
+      ],
+      "motivated_by": "T-LONG-ARC-SPEED-SHORTFALL (2026-11-07)"
+    },
+    {
+      "id": "reference_velocity_vs_target",
+      "title": "Speed-loop reference velocity = target_speed_final (no owner outside the chain)",
+      "severity": "PASS",
+      "detail": "reference = target on 100.0 % of 805 planner-owned frames",
+      "value": {
+        "frames": 805,
+        "short_frac": 0.0,
+        "median_short_mps": 0.0,
+        "confidence_derate_share": 0.0
+      },
+      "threshold": "reference velocity > 0.3 m/s under target_speed_final on \u2264 5 % of planner-owned frames (t > 10 s, ACC inactive)",
+      "fields": [
+        "trajectory/reference_point_velocity",
+        "control/target_speed_final",
+        "perception/confidence"
+      ],
+      "motivated_by": "T-LONG-REFERENCE-VELOCITY-CONFIDENCE-DERATE (2026-11-15)"
+    },
+    {
+      "id": "stale_speed_hold_binding",
+      "title": "Stale-perception speed hold does not own the target on the lane model",
+      "severity": "PASS",
+      "detail": "the hold sets the target on 0.0 % of 805 planner-owned lane-model frames",
+      "value": {
+        "frames": 805,
+        "stale_run_share": 0.02,
+        "hold_binding_share": 0.0,
+        "hold_binding_on_lane_model_share": 0.0,
+        "worst_target_loss_mps": 0.0,
+        "stale_speed_hold_mode": "reference_aware"
+      },
+      "threshold": "governor target on the car's speed (\u00b1 0.02 m/s) and > 0.3 m/s under the configured target on \u2264 5 % of planner-owned frames (t > 10 s, ACC inactive)",
+      "fields": [
+        "perception/using_stale_data",
+        "trajectory/diag_speed_horizon_guardrail_target_speed_after_mps",
+        "control/target_speed_raw",
+        "vehicle/speed",
+        "control/lane_reference_source"
+      ],
+      "motivated_by": "T-LC-STALE-HOLD-DURING-CHANGE (2026-11-29)"
+    },
+    {
+      "id": "traffic_actor_reaction",
+      "title": "Traffic actors move as their reaction says (scripted = profile; IDM within its envelope)",
+      "severity": "PASS",
+      "detail": "1 scripted / 1 reactive actor class(es); reactive min accel -0.76, ego-led frames 294",
+      "value": {
+        "scripted_max_speed_dev_mps": 0.0,
+        "idm_frames": 1901,
+        "idm_min_accel_mps2": -0.764,
+        "idm_free_over_v0_mps": 0.0,
+        "idm_ego_led_frames": 294
+      },
+      "threshold": "scripted |v \u2212 v0| \u2264 0.001; IDM free-road v \u2264 v0 + 0.1, accel \u2265 \u22124b; WARN on accel < \u2212b (3.0, attributed by leader) or an actor-behind-actor gap of 0",
+      "fields": [
+        "vehicle/traffic_actor_reaction",
+        "vehicle/traffic_actor_speed_mps",
+        "vehicle/traffic_actor_desired_speed_mps",
+        "vehicle/traffic_actor_idm_accel_mps2",
+        "vehicle/traffic_actor_leader_kind",
+        "vehicle/traffic_actor_leader_gap_m"
+      ],
+      "motivated_by": "T-TRAFFIC-REACTIVE-ACTORS (2026-11-15)"
+    },
+    {
+      "id": "posted_limit_in_target",
+      "title": "Owner chain binds the posted speed limit",
+      "severity": "PASS",
+      "detail": "target_speed_final above the posted limit by > 0.10 m/s on 0 % of 805 moving frames",
+      "value": {
+        "verdict": "ok",
+        "frac": 0.0,
+        "frames": 805,
+        "max_excess_mps": -14.057600021362305,
+        "summary": "target_speed_final above the posted limit by > 0.10 m/s on 0 % of 805 moving frames",
+        "backstop_frac": 0.0
+      },
+      "threshold": "\u2264 2 % of moving planner frames with target_speed_final > posted limit + 0.10 m/s; backstop owner on \u2264 5 % (1\u20132 % is odometer offset at segment boundaries)",
+      "fields": [
+        "vehicle/speed",
+        "control/target_speed_final",
+        "vehicle/speed_limit",
+        "control/speed_owner_binding"
+      ],
+      "motivated_by": "T-LONG-POSTED-LIMIT-NOT-IN-TARGET (2026-11-08)"
+    },
+    {
+      "id": "throttle_band",
+      "title": "Plant applies the commanded throttle near the posted limit (hard clamp only)",
+      "severity": "PASS",
+      "detail": "only 0 frames above 0.90 of the posted limit with throttle > 0.02; hard clamp fired on 0 frames (0.0 % of moving; 0 run(s); max cut 0.00 m/s)",
+      "value": {
+        "band": {
+          "n": 0,
+          "delivery_median": NaN,
+          "cut_frac": NaN,
+          "v_ratio_median": NaN,
+          "legacy_band": false,
+          "summary": "only 0 frames above 0.90 of the posted limit with throttle > 0.02"
+        },
+        "clamp": {
+          "frames": 0,
+          "frac": 0.0,
+          "runs": 0,
+          "max_cut_mps": 0.0,
+          "max_cut_steady_mps": 0.0,
+          "step_downs": 0,
+          "max_arrival_excess_mps": 0.0,
+          "arrivals": [],
+          "summary": "hard clamp fired on 0 frames (0.0 % of moving; 0 run(s); max cut 0.00 m/s)"
+        }
+      },
+      "threshold": "median throttle_effective / throttle \u2265 0.35 above 0.90 of the posted limit; hard clamp on \u2264 1 % of moving frames or trimming \u2264 0.10 m/s away from a limit step (riding the limit is benign); arriving \u2264 0.35 m/s over the new limit at a posted-limit step-down",
+      "fields": [
+        "vehicle/speed",
+        "vehicle/speed_limit",
+        "control/throttle",
+        "vehicle/throttle_effective",
+        "vehicle/speed_clamp_active"
+      ],
+      "motivated_by": "T-UNITY-SPEED-PREVENTION-BAND (2026-11-08)"
+    },
+    {
+      "id": "grade_speed_hold",
+      "title": "Free-road speed hold on a grade uses one actuator (no throttle <-> brake hunting)",
+      "severity": "SKIP",
+      "detail": "fewer than 100 free-road HOLD frames on a grade steeper than 2 %",
+      "value": null,
+      "threshold": null,
+      "fields": [
+        "vehicle/speed",
+        "vehicle/road_grade",
+        "control/throttle",
+        "control/brake",
+        "vehicle/acc_active",
+        "vehicle/unity_time",
+        "control/target_speed_final"
+      ],
+      "motivated_by": "T-LONG-GRADE-HUNT (2026-11-20)"
+    },
+    {
+      "id": "wheel_slip_band",
+      "title": "Tyre integrates cleanly (no WheelCollider limit cycle by speed band)",
+      "severity": "PASS",
+      "detail": "tyre steady: |forward slip| median \u2264 0.002 across 3 speed bin(s) [tyre_substeps 8]",
+      "value": {
+        "bins": [
+          {
+            "speed_lo": 12.0,
+            "speed_hi": 13.0,
+            "n": 167,
+            "slip_median": 0.002051408344414085,
+            "sign_flip_frac": 0.060240963855421686
+          },
+          {
+            "speed_lo": 13.0,
+            "speed_hi": 14.0,
+            "n": 346,
+            "slip_median": 0.0021879785927012563,
+            "sign_flip_frac": 0.057971014492753624
+          },
+          {
+            "speed_lo": 14.0,
+            "speed_hi": 15.0,
+            "n": 1049,
+            "slip_median": 0.0022650386672466993,
+            "sign_flip_frac": 0.16889312977099236
+          }
+        ],
+        "limit_cycle": false,
+        "worst": null,
+        "summary": "tyre steady: |forward slip| median \u2264 0.002 across 3 speed bin(s)",
+        "tyre_substeps": 8
+      },
+      "threshold": "|forward slip| median \u2264 0.10 in every 1 m/s bin with \u2265 60 steady frames",
+      "fields": [
+        "vehicle/speed",
+        "vehicle/wheel_forward_slip",
+        "control/throttle",
+        "control/brake",
+        "vehicle/tyre_substeps"
+      ],
+      "motivated_by": "T-UNITY-SPEED-SIGNAL-NOISE-5-7MPS (2026-11-08)"
+    },
+    {
+      "id": "lane_index_contract",
+      "title": "GT lane indices and lane-centre offsets agree (target lane in range)",
+      "severity": "PASS",
+      "detail": "1099 frames same lane, 802 different; offsets consistent; target lane present and in range",
+      "value": {
+        "lane_count": 3,
+        "lane_width_m": 3.600000023841858,
+        "frames_same_lane": 1099,
+        "frames_diff_lane": 802,
+        "target_present": true
+      },
+      "threshold": "indices in [0, 3); equal indices \u2192 equal offsets (< 0.01 m); different indices \u2192 offsets |\u0394index| lane widths (3.60 m) apart",
+      "fields": [
+        "ground_truth/selected_lane_index",
+        "ground_truth/ego_lane_index",
+        "ground_truth/selected_lane_center_offset_road_frame",
+        "ground_truth/ego_lane_center_offset_road_frame",
+        "control/target_lane_index"
+      ],
+      "motivated_by": "T-CAP-MULTILANE-HIGHWAY Phase 0 (2026-11-08)"
+    },
+    {
+      "id": "lane_reference_identity",
+      "title": "LaneModel reference equals Unity's selected-lane cross-track (target == selected)",
+      "severity": "PASS",
+      "detail": "1345 lane_model frames, max |\u0394| 0.00000 m (sources {'lane_change_prof': 556, 'lane_model': 1345})",
+      "value": {
+        "status": "ok",
+        "n_checked": 1345,
+        "n_bad": 0,
+        "max_abs_diff_m": 0.0,
+        "bad_frames": [],
+        "source_counts": {
+          "lane_change_prof": 556,
+          "lane_model": 1345
+        }
+      },
+      "threshold": "|lane_reference_cross_track \u2212 selected_lane_cross_track| \u2264 0.001 m on every lane_model frame with target == selected",
+      "fields": [
+        "control/lane_reference_cross_track_m",
+        "control/lane_reference_source",
+        "ground_truth/selected_lane_cross_track_road_frame_at_car",
+        "control/target_lane_index"
+      ],
+      "motivated_by": "T-CAP-MULTILANE-HIGHWAY Phase 2 (2026-11-11)"
+    },
+    {
+      "id": "lmpc_heading_lead",
+      "title": "course_yaw_lead: the lead is \u2248 0 on settled arcs, does not fight the pre-steer, and reads \u03ba\u0304 over the next v\u00b7T",
+      "severity": "PASS",
+      "detail": "reference path_extrapolated; settled-arc lead mean -0.010\u00b0 (band \u00b10.1\u00b0), |\u00b7| p95 0.369\u00b0 on 882 frames; entries 1: pre-steer conflict frames 0; \u03ba\u0304 contract: 0.0 % of 1813 LMPC frames beyond tol 0.00228 (p99 |\u0394| 0.00065); whole run lead p95 0.366\u00b0",
+      "value": {
+        "reference": "path_extrapolated",
+        "arc_bias_deg": -0.01039359373536828,
+        "arc_p95_deg": 0.36915327379028084,
+        "run_p95_deg": 0.3656986268070906,
+        "arc_frames": 882,
+        "entries": [
+          {
+            "t_step": 45.55,
+            "turn": "left",
+            "kappa": 0.002,
+            "conflict_frames": 0,
+            "worst_term_deg": 0.0,
+            "frames": [
+              926,
+              954
+            ],
+            "manoeuvre_frames": 0,
+            "lmpc": true
+          }
+        ],
+        "conflict_frames": 0,
+        "manoeuvre_frames": 0,
+        "kbar": {
+          "status": "pass",
+          "p99_abs_diff": 0.0006461908888184713,
+          "bad_frac": 0.0,
+          "tol": 0.002277764831483364,
+          "n": 1813
+        }
+      },
+      "threshold": null,
+      "fields": [
+        "control/mpc_heading_lead_term_rad",
+        "control/mpc_heading_lead_T_s",
+        "control/mpc_heading_lead_kappa_bar",
+        "control/curvature_map_abs",
+        "ground_truth/path_curvature"
+      ],
+      "motivated_by": "T-LMPC-COURSE-STATE-WITH-EXPLICIT-DAMPING (2026-11-13; stage 1c evening)"
+    },
+    {
+      "id": "gt_curvature_vs_map",
+      "title": "GT path curvature agrees with the map on straights",
+      "severity": "PASS",
+      "detail": "horizontal (plan-view, player \u2265 2026-11-13): 0 of 851 map-straight frames with |\u03ba_GT| > 0.004",
+      "value": {
+        "generation": "horizontal",
+        "n_frames": 0,
+        "n_grade_windows": 0,
+        "n_arc_boundary_windows": 0,
+        "max_abs_kappa_gt_grade": 0.0
+      },
+      "threshold": null,
+      "fields": [
+        "ground_truth/path_curvature",
+        "control/curvature_map_abs",
+        "vehicle/unity_time"
+      ],
+      "motivated_by": "T-GT-PATH-CURVATURE-GRADE-ARTEFACT (2026-11-13)"
+    },
+    {
+      "id": "map_odometer_vs_gt",
+      "title": "map odometer station = the ground truth's at every \u03ba step (ds/(1 + \u03ba\u00b7e))",
+      "severity": "PASS",
+      "detail": "odometer corrected; map \u2212 GT at 1 \u03ba steps: 550 m +0.5; max |\u0394| 0.46 m @ 550 m; odometer \u2212 recorded GT station on 1869 first-lap frames: median +0.16 m, |\u0394| p99 0.84 m",
+      "value": {
+        "available": true,
+        "corrected": true,
+        "steps": [
+          {
+            "t_map": 45.55,
+            "station_map": 549.8,
+            "station_gt": 550.2,
+            "offset_m": 0.46,
+            "kappa_from": 0.0,
+            "kappa_to": 0.002,
+            "frames": [
+              955,
+              956
+            ]
+          }
+        ],
+        "max_abs_offset_m": 0.46,
+        "direct": {
+          "frames": 1869,
+          "median_m": 0.16,
+          "p99_abs_m": 0.84,
+          "first_m": 0.19,
+          "drift_m": -0.01,
+          "start_plan_view_excess_m": 0.0,
+          "reference_quantisation_m": 0.5
+        }
+      },
+      "threshold": "|map \u2212 GT| \u2264 1.0 m at every \u03ba step (FAIL > 3.0 m on the corrected arm)",
+      "fields": [
+        "control/velocity_profile_station_m",
+        "control/curvature_map_abs",
+        "ground_truth/path_curvature",
+        "control/track_odometer_raw_m",
+        "control/map_odometer_correction_m"
+      ],
+      "motivated_by": "T-MAP-ODOMETER-LEADS-GT (2026-11-13)"
+    },
+    {
+      "id": "standstill_rollback",
+      "title": "The car never travels backwards along its own axis",
+      "severity": "PASS",
+      "detail": "max backward travel 0.00 m at t 0.0 s",
+      "value": {
+        "max_rollback_m": 0.0,
+        "at_s": 0.0,
+        "frames": 1901
+      },
+      "threshold": "backward travel \u2264 0.5 m (FAIL > 2.0 m)",
+      "fields": [
+        "vehicle/position",
+        "vehicle/rotation",
+        "vehicle/unity_time"
+      ],
+      "motivated_by": "T-G2-ROLLBACK-UNSIGNED-SPEED (2026-11-20)"
+    },
+    {
+      "id": "standstill_creep",
+      "title": "A car stopped behind a stopped lead stays where it stopped",
+      "severity": "SKIP",
+      "detail": "the car never stands behind a stopped radar target",
+      "value": {
+        "stands": 0,
+        "stand_s": 0.0,
+        "hops": 0,
+        "displacement_max_m": null,
+        "worst": null,
+        "per_stand": [],
+        "lead_speed_source": "radar_fwd_target_speed_mps",
+        "lead_stopped_below_mps": 0.05,
+        "frames": 1901
+      },
+      "threshold": "\u2264 0.05 m from the first-rest position while the radar target is under 0.05 m/s (radar_fwd_target_speed_mps; stands \u2265 3 s, t > 5 s)",
+      "fields": [
+        "vehicle/position",
+        "vehicle/speed",
+        "vehicle/unity_time",
+        "vehicle/radar_fwd_detected",
+        "vehicle/radar_fwd_target_speed_mps"
+      ],
+      "motivated_by": "T-ACC-STANDSTILL-GAP-CREEP (2026-11-29)"
+    },
+    {
+      "id": "pose_clock_physics_step",
+      "title": "A recorded pose is on a clock the stamp can recover",
+      "severity": "PASS",
+      "detail": "the pose advances in whole 20 ms physics steps on the stamp's grid: the step count from the stamp = the distance moved on 1.0000 of 1868 intervals (stamp alone, clear of a step edge: 1.0000 of 1526), whole-step residual p95 0.004; pose age median 10.0 ms, p95 18.8 ms; 0 of 177 edge frames placed a step ahead by distance \u2014 lane-change rates: the car on the physics clock, the path on the stamp",
+      "value": {
+        "frames": 1868,
+        "step_s": 0.02,
+        "whole_step_residual_p95": 0.00398765722917863,
+        "stamp_residual_p95": 0.7218409908246464,
+        "follows_stamp": false,
+        "agreement": 1.0,
+        "agreement_intervals": 1868,
+        "agreement_clear_of_edges": 1.0,
+        "agreement_clear_of_edges_intervals": 1526,
+        "on_physics_grid": true,
+        "edge_frames": 177,
+        "edge_frames_moved_a_step": 0,
+        "edge_frames_left_on_the_stamp": 5,
+        "edge_frames_left_on_the_stamp_moving": 0,
+        "edge_band_ms_max": 0.0,
+        "pose_age_ms_median": 9.984283447266762,
+        "pose_age_ms_p95": 18.77563476561761,
+        "pose_age_step_ms_p95": 14.413528442382814
+      },
+      "threshold": "whole-step residual p95 \u2264 0.15 steps and step count from the stamp = the distance moved on \u2265 0.98 of the intervals (20 ms steps), or distance = speed \u00d7 the stamp interval to p95 \u2264 0.15 steps",
+      "fields": [
+        "vehicle/position",
+        "vehicle/speed",
+        "vehicle/unity_time"
+      ],
+      "motivated_by": "T-LC-OVERHEAD-RULER-POSE-CLOCK (2026-12-01)"
+    },
+    {
+      "id": "spawn_chassis_impulse",
+      "title": "The start pose does not collide the chassis with the road",
+      "severity": "PASS",
+      "detail": "arm 1 (ride height): chassis impulse 0.0 N\u00b7s in the first 1 s (\u0394v 0.00 m/s); first frame heading \u0394 +0.00\u00b0, clearance 0.296 m, wheels grounded 4",
+      "value": {
+        "arm": 1,
+        "spawn_impulse_ns": 0.0,
+        "run_impulse_ns": 0.0,
+        "run_impulse_at_s": 0.0,
+        "heading_delta_deg": 0.0,
+        "cross_track_m": 0.0,
+        "clearance_m": 0.29604148864746094,
+        "wheels_grounded": 4.0
+      },
+      "threshold": "chassis impulse in the first 1 s \u2264 150 N\u00b7s (FAIL > 1500)",
+      "fields": [
+        "vehicle/chassis_collision_impulse_max_ns",
+        "vehicle/spawn_at_ride_height",
+        "vehicle/unity_time"
+      ],
+      "motivated_by": "T-UNITY-SPAWN-ON-ARC (2026-11-22)"
+    },
+    {
+      "id": "rolling_start_speed",
+      "title": "A declared rolling start was applied and the first frame is at that speed",
+      "severity": "PASS",
+      "detail": "a standing start: none declared, none applied",
+      "value": {
+        "declared_mps": 0.0,
+        "source": "track_yaml",
+        "applied_mps": 0.0,
+        "applied_from_frame": null,
+        "first_speed_mps": 0.003643333911895752
+      },
+      "threshold": "|first recorded speed \u2212 declared| \u2264 0.25 m/s (FAIL > 1.00)",
+      "fields": [
+        "vehicle/ego_initial_speed_mps",
+        "vehicle/speed",
+        "meta/runtime_config_json"
+      ],
+      "motivated_by": "T-CAP-ROLLING-START (2026-11-25)"
+    },
+    {
+      "id": "track_end_reach",
+      "title": "the run ends before the ground truth runs off an open track's end",
+      "severity": "PASS",
+      "detail": "open path, 7012.4 m in plan view (end 1930.0 m from its start); the run reached 1202.7 m on the stack's odometer and 1202.5 of 7012.4 m on Unity's station, GT lookahead 6.00 m, stop rule: geometry, run end: duration \u2014 5803.7 m short of the first extrapolated lookahead sample",
+      "value": {
+        "available": true,
+        "closed": false,
+        "end_gap_m": 1930.0259065618782,
+        "path_length_m": 7012.388196189156,
+        "path_length_plan_m": 7012.388196188856,
+        "sample_spacing_m": 1.0,
+        "gt_lookahead_m": 6.0,
+        "gt_lookahead_recorded": true,
+        "station_max_m": 1202.6789176389575,
+        "stop_mode": "geometry",
+        "frames_lookahead_past_end": 0,
+        "frames_past_end": 0,
+        "run_end_reason": "duration",
+        "gt_station_recorded": true,
+        "gt_station_max_m": 1202.5006103515625,
+        "frames_lookahead_past_end_gt": 0,
+        "frames_past_end_gt": 0
+      },
+      "threshold": "station + GT lookahead \u2264 path length on every frame, on the stack's odometer and on Unity's station (FAIL: either at or past the end; FAIL: stop rule geometry and the run ended on gt_boundaries_corrupt at the end)",
+      "fields": [
+        "control/track_odometer_raw_m",
+        "control/map_odometer_correction_m",
+        "control/velocity_profile_station_m",
+        "vehicle/ground_truth_lookahead_distance",
+        "vehicle/gt_station_m"
+      ],
+      "motivated_by": "T-SLOOP-OPEN-TRACK-END (2026-11-18)"
+    },
+    {
+      "id": "gt_station_quantisation",
+      "title": "GT station arm agrees with the data (continuous \u21d4 no sample-spacing staircase)",
+      "severity": "PASS",
+      "detail": "traffic arm 0 (nearest vertex): gap residual 0.41 \u00d7 the 1 m spacing on lane1_follower (worst of 5), step = spacing on 43 % of frames \u2192 quantised; legacy: per-frame gap steps and actor accel steps are the grid's \u2014 never tune IDM / MOBIL thresholds on them; ego arm 0 (nearest vertex): road heading held on 49 % of 616 constant-\u03ba frames, station held on 52 % of moving frames \u2192 quantised",
+      "value": {
+        "spacing_m": 1.0,
+        "traffic": {
+          "arm": 0,
+          "state": "quantised",
+          "series": 5,
+          "worst_series": "lane1_follower",
+          "residual_over_spacing": 0.413,
+          "step_spacing_frac": 0.433,
+          "idm_accel_step_p95_mps2": {
+            "actor1_led_by_ego": 0.525
+          }
+        },
+        "ego": {
+          "arm": 0,
+          "state": "quantised",
+          "arc_frames": 616,
+          "heading_hold_frac": 0.487,
+          "station_hold_frac": 0.522
+        }
+      },
+      "threshold": "gap residual \u00f7 spacing > 0.15 = quantised, < 0.08 = continuous; heading held on > 15% of constant-\u03ba frames = quantised, < 5% = continuous; FAIL = arm 1 with a staircase",
+      "fields": [
+        "vehicle/gt_station_projection_traffic",
+        "vehicle/gt_station_projection_ego",
+        "vehicle/gt_station_m",
+        "vehicle/traffic_actor_station_m",
+        "vehicle/lane_traffic_leader_gap_m",
+        "vehicle/lane_traffic_follower_gap_m",
+        "vehicle/traffic_actor_leader_gap_m",
+        "vehicle/road_heading_deg",
+        "ground_truth/path_curvature"
+      ],
+      "motivated_by": "T-TRAFFIC-STATION-QUANTISED-1M (2026-11-16)"
+    },
+    {
+      "id": "lane_traffic_vs_radar",
+      "title": "GT lane-traffic table agrees with the forward radar's accepted lead (same object, gap \u00b1 2 m, speed \u00b1 1 m/s)",
+      "severity": "PASS",
+      "detail": "1098 accepted-lead frames: 0.5 % beyond tolerance; worst gap diff 2.75 m, worst speed diff 0.00 m/s",
+      "value": {
+        "available": true,
+        "table_present": true,
+        "n_frames": 1098,
+        "bad_frac": 0.004553734061930784,
+        "worst_gap_diff_m": 2.751976318359368,
+        "worst_speed_diff_mps": 0.0,
+        "n_bad": 5
+      },
+      "threshold": "\u2264 5 % of accepted-lead frames with |\u0394gap| > max(2.0 m, 3 % of range) or |\u0394v| > 1.0 m/s",
+      "fields": [
+        "vehicle/lane_traffic_leader_gap_m",
+        "vehicle/lane_traffic_leader_speed_mps",
+        "vehicle/radar_fwd_distance_m",
+        "vehicle/radar_fwd_target_lane_index"
+      ],
+      "motivated_by": "T-CAP-MULTILANE-HIGHWAY Phase 4 (2026-11-14)"
+    },
+    {
+      "id": "lane_change_reference_replay",
+      "title": "Lane-change reference equals the commanded path (algebra 1 mm; minimum-jerk replay 5 mm)",
+      "severity": "PASS",
+      "detail": "algebra on 1901 frames max |\u0394| 0.00000 m; 4 committed path(s) (0 aborted, skipped) max |\u0394| 0.0000 m",
+      "value": {
+        "n_checked": 1901,
+        "n_bad": 0,
+        "max_abs_diff_m": 1.1920928955078125e-07,
+        "bad_frames": [],
+        "n_paths": 4,
+        "n_aborted": 0,
+        "path_max_abs_diff_m": 3.582697620796438e-06,
+        "path_bad_frames": [],
+        "status": "ok"
+      },
+      "threshold": "|ref_ct \u2212 (rfo \u2212 ref_offset)| \u2264 0.001 m every frame; |ref_offset \u2212 path| \u2264 0.005 m on committed paths",
+      "fields": [
+        "control/lane_reference_offset_m",
+        "control/lane_reference_cross_track_m",
+        "vehicle/road_frame_lateral_offset",
+        "control/lane_change_duration_s",
+        "control/lane_change_reason"
+      ],
+      "motivated_by": "T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12)"
+    },
+    {
+      "id": "target_lane_command_latency",
+      "title": "Commanded target lane reaches Unity's selected lane promptly",
+      "severity": "PASS",
+      "detail": "4 target-lane change(s): latency [0.137, 0.078, 0.072, 0.069] s ([3, 1, 2, 2] frames), 0 never applied; writers arm all",
+      "value": {
+        "status": "ok",
+        "n_changes": 4,
+        "latency_s": [
+          0.137,
+          0.078,
+          0.072,
+          0.069
+        ],
+        "latency_frames": [
+          3,
+          1,
+          2,
+          2
+        ],
+        "unapplied": 0,
+        "max_latency_s": 0.137,
+        "writers_arm": "all"
+      },
+      "threshold": "every target-lane change shows in Unity's selected lane within 0.25 s",
+      "fields": [
+        "control/target_lane_index",
+        "ground_truth/selected_lane_index"
+      ],
+      "motivated_by": "T-LANE-CHANGE-COMMIT-TRANSPORT (2026-11-18)"
+    },
+    {
+      "id": "lane_change_decision_contract",
+      "title": "Every committed lane change met MOBIL's incentive / safety / permission / budget / regime rules",
+      "severity": "PASS",
+      "detail": "behaviour ON: 4 commit(s), 0 abort(s), no violation; measured overhead \u03c1 +0.06 vs planner 0.50, car p95 0.68 \u2264 budget",
+      "value": {
+        "status": "ok",
+        "violations": [],
+        "n_commits": 4,
+        "n_aborts": 0,
+        "n_commit_past": 1,
+        "enabled": true,
+        "threshold_mps2": 0.3,
+        "max_duration_s": 6.0,
+        "in_lane_fraction_source": "lane_geometry",
+        "in_time_prediction": "idm_following",
+        "in_time_margin_s": 0.5,
+        "tracking_overhead": {
+          "status": "ok",
+          "rho_planner": 0.5,
+          "budget": 1.1772,
+          "car_rate_clock": "physics_step",
+          "car_rate_clock_label": "physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 10.0 ms, 0 edge frames placed by distance)",
+          "max_rho_measured": 0.062,
+          "max_car_p95": 0.684
+        },
+        "tracking_overhead_changes": [
+          {
+            "length_m": 77.21,
+            "design_speed_mps": 15.0,
+            "v_max_mps": 14.95,
+            "speed_over_design": 0.997,
+            "outran_design_speed": false,
+            "target_max_mps": 15.0,
+            "target_over_design": 1.0,
+            "outran_cause": null,
+            "t0_s": 34.98,
+            "t1_s": 40.78,
+            "frames": [
+              737,
+              857
+            ],
+            "duration_s": 5.15,
+            "car_p95": 0.684,
+            "path_p95": 0.68,
+            "rho_measured": 0.005,
+            "rho_planner": 0.5,
+            "a_rem": 1.177,
+            "budget": 1.177,
+            "peak_abs_error_m": 0.076,
+            "car_over_budget": false,
+            "under_reserved": false
+          },
+          {
+            "length_m": 98.1,
+            "design_speed_mps": 15.0,
+            "v_max_mps": 14.99,
+            "speed_over_design": 1.0,
+            "outran_design_speed": false,
+            "target_max_mps": 15.0,
+            "target_over_design": 1.0,
+            "outran_cause": null,
+            "t0_s": 46.88,
+            "t1_s": 53.4,
+            "frames": [
+              984,
+              1124
+            ],
+            "duration_s": 6.54,
+            "car_p95": 0.511,
+            "path_p95": 0.481,
+            "rho_measured": 0.062,
+            "rho_planner": 0.5,
+            "a_rem": 0.729,
+            "budget": 1.177,
+            "peak_abs_error_m": 0.04,
+            "car_over_budget": false,
+            "under_reserved": false
+          },
+          {
+            "length_m": 98.22,
+            "design_speed_mps": 15.0,
+            "v_max_mps": 15.0,
+            "speed_over_design": 1.0,
+            "outran_design_speed": false,
+            "target_max_mps": 15.0,
+            "target_over_design": 1.0,
+            "outran_cause": null,
+            "t0_s": 59.49,
+            "t1_s": 66.8,
+            "frames": [
+              1258,
+              1411
+            ],
+            "duration_s": 6.55,
+            "car_p95": 0.378,
+            "path_p95": 0.388,
+            "rho_measured": -0.024,
+            "rho_planner": 0.5,
+            "a_rem": 0.727,
+            "budget": 1.177,
+            "peak_abs_error_m": 0.037,
+            "car_over_budget": false,
+            "under_reserved": false
+          },
+          {
+            "length_m": 98.16,
+            "design_speed_mps": 15.0,
+            "v_max_mps": 14.99,
+            "speed_over_design": 0.999,
+            "outran_design_speed": false,
+            "target_max_mps": 15.0,
+            "target_over_design": 1.0,
+            "outran_cause": null,
+            "t0_s": 72.98,
+            "t1_s": 79.52,
+            "frames": [
+              1540,
+              1679
+            ],
+            "duration_s": 6.54,
+            "car_p95": 0.498,
+            "path_p95": 0.477,
+            "rho_measured": 0.045,
+            "rho_planner": 0.5,
+            "a_rem": 0.728,
+            "budget": 1.177,
+            "peak_abs_error_m": 0.044,
+            "car_over_budget": false,
+            "under_reserved": false
+          }
+        ]
+      },
+      "threshold": "incentive > 0.30 m/s\u00b2, margin \u2265 0, permitted, in-lane time (in-lane fraction \u00d7 path length \u00f7 commit speed) \u2264 6.0 s, regime 1 before the commit; car accel p95 \u2264 a_rem and \u03c1_measured \u2264 \u03c1_planner + 0.10; car max speed \u2264 1.05 \u00d7 the path's design speed (length \u00f7 duration)",
+      "fields": [
+        "control/lane_change_reason",
+        "control/lane_change_incentive_mps2",
+        "control/lane_change_safety_margin_mps2",
+        "control/lane_change_duration_s",
+        "ground_truth/lane_change_permitted",
+        "control/regime"
+      ],
+      "motivated_by": "T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12)"
+    },
+    {
+      "id": "regime_transition_partner",
+      "title": "Regime crossfade blends from the outgoing controller's command",
+      "severity": "PASS",
+      "detail": "2 window(s), max |partner \u2212 nearest party| 0.000 (sources {'stanley_law': 23})",
+      "value": {
+        "status": "ok",
+        "windows": [
+          {
+            "start": 14,
+            "end": 22,
+            "n": 9,
+            "t0_s": 0.7963650226593018,
+            "from": 1,
+            "to": -1,
+            "from_name": "LMPC",
+            "to_name": "Stanley",
+            "outgoing_cmd": 0.0,
+            "sent_mean": 0.0,
+            "incoming_mean": 0.0,
+            "partner_mean": 0.0,
+            "partner_max_dev": 0.0,
+            "source": "stanley_law"
+          },
+          {
+            "start": 53,
+            "end": 66,
+            "n": 14,
+            "t0_s": 2.648755431175232,
+            "from": -1,
+            "to": 1,
+            "from_name": "Stanley",
+            "to_name": "LMPC",
+            "outgoing_cmd": 0.0,
+            "sent_mean": 0.0,
+            "incoming_mean": 0.0,
+            "partner_mean": 0.0,
+            "partner_max_dev": 0.0,
+            "source": "stanley_law"
+          }
+        ],
+        "n_windows": 2,
+        "max_injection": 0.0,
+        "source_counts": {
+          "stanley_law": 23
+        },
+        "fields_present": true,
+        "partner_estimated": false,
+        "max_lead_s": NaN,
+        "max_straight_hold_rms_m": 0.0,
+        "handoff_status": "no_stanley_handoff"
+      },
+      "threshold": "|partner \u2212 nearest party (outgoing or incoming command)| \u2264 0.05 inside every blend window",
+      "fields": [
+        "control/regime_blend_weight",
+        "control/steering",
+        "control/regime_blend_partner_cmd",
+        "control/regime_blend_partner_source"
+      ],
+      "motivated_by": "T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE (2026-11-11)"
+    },
+    {
+      "id": "regime_handoff_lead",
+      "title": "Stanley hand-off arms within the hand-off horizon of the arc",
+      "severity": "SKIP",
+      "detail": "no Stanley hand-off into a tight arc in this recording",
+      "value": {
+        "status": "ok",
+        "windows": [
+          {
+            "start": 14,
+            "end": 22,
+            "n": 9,
+            "t0_s": 0.7963650226593018,
+            "from": 1,
+            "to": -1,
+            "from_name": "LMPC",
+            "to_name": "Stanley",
+            "outgoing_cmd": 0.0,
+            "sent_mean": 0.0,
+            "incoming_mean": 0.0,
+            "partner_mean": 0.0,
+            "partner_max_dev": 0.0,
+            "source": "stanley_law"
+          },
+          {
+            "start": 53,
+            "end": 66,
+            "n": 14,
+            "t0_s": 2.648755431175232,
+            "from": -1,
+            "to": 1,
+            "from_name": "Stanley",
+            "to_name": "LMPC",
+            "outgoing_cmd": 0.0,
+            "sent_mean": 0.0,
+            "incoming_mean": 0.0,
+            "partner_mean": 0.0,
+            "partner_max_dev": 0.0,
+            "source": "stanley_law"
+          }
+        ],
+        "n_windows": 2,
+        "max_injection": 0.0,
+        "source_counts": {
+          "stanley_law": 23
+        },
+        "fields_present": true,
+        "partner_estimated": false,
+        "max_lead_s": NaN,
+        "max_straight_hold_rms_m": 0.0,
+        "handoff_status": "no_stanley_handoff"
+      },
+      "threshold": null,
+      "fields": [
+        "control/regime_blend_weight",
+        "control/regime",
+        "control/curvature_map_abs"
+      ],
+      "motivated_by": "T-REGIME-PREVIEW-HANDOFF-TOO-EARLY (2026-11-11)"
+    },
+    {
+      "id": "lmpc_solver_dispatch",
+      "title": "LMPC solver speed gate is not on the operating point",
+      "severity": "SKIP",
+      "detail": "one solver (actuator model ungated) \u2014 no dispatch to check",
+      "value": {
+        "source": "recorded",
+        "gate_mps": 0.0
+      },
+      "threshold": null,
+      "fields": [
+        "vehicle/speed",
+        "control/regime",
+        "control/curvature_map_abs",
+        "control/mpc_actuator_model_active"
+      ],
+      "motivated_by": "T-LMPC-ARC-OSCILLATION-GROWTH-R100 (2026-11-09)"
+    },
+    {
+      "id": "lmpc_writer_reference_gap",
+      "title": "Both LMPC writers steer to one lateral reference",
+      "severity": "SKIP",
+      "detail": "no LMPC arc frames with an inter-frame send (straight-line run: the references differ only by the heading preview)",
+      "value": {
+        "verdict": "no_arc_frames",
+        "camera_source": "at_car_gt",
+        "reference_mode": "at_car_gt_legacy",
+        "lookahead_cost": false,
+        "lookahead_cost_source": "gt_lookahead",
+        "interframe_enabled": true,
+        "n_lmpc": 1862,
+        "n_lmpc_arc": 0,
+        "interframe_fired_frac": 0.395,
+        "arc_gap_mean_m": null,
+        "identity_residual_std_m": null,
+        "stretches": []
+      },
+      "threshold": null,
+      "fields": [
+        "control/mpc_e_lat",
+        "control/interframe_last_e_lat",
+        "control/interframe_updates_this_cycle",
+        "control/regime",
+        "control/curvature_map_abs"
+      ],
+      "motivated_by": "T-LMPC-LOOP-DESIGN-CORRECT-MODEL item 3 (2026-11-10)"
+    },
+    {
+      "id": "lmpc_command_interface",
+      "title": "LMPC command interface and plant gain are one unit system",
+      "severity": "SKIP",
+      "detail": "no LMPC arc frames (the three ratios are measured on arcs)",
+      "value": {
+        "verdict": "no_arc_frames"
+      },
+      "threshold": null,
+      "fields": [
+        "control/mpc_steering_normalized",
+        "control/steering",
+        "vehicle/steering_input",
+        "vehicle/wheel_steer_angle_actual",
+        "vehicle/max_steer_angle_deg_at_speed",
+        "control/curvature_map_abs",
+        "control/regime"
+      ],
+      "motivated_by": "T-LMPC-LOOP-DESIGN-CORRECT-MODEL items 1\u20132 (2026-11-10)"
+    },
+    {
+      "id": "lmpc_heading_source",
+      "title": "LMPC heading state is the course (velocity direction), not the body heading",
+      "severity": "SKIP",
+      "detail": "no LMPC arc frames with a measurable course (the body slip is an arc quantity)",
+      "value": {
+        "heading_verdict": "no_arc_frames",
+        "arc_exit_verdict": "no_lmpc_arc_exits",
+        "arc_exits_truncated": []
+      },
+      "threshold": null,
+      "fields": [
+        "control/mpc_e_heading",
+        "vehicle/position",
+        "vehicle/car_heading_deg",
+        "vehicle/road_heading_deg",
+        "vehicle/course_delta_deg",
+        "control/curvature_map_abs",
+        "control/regime"
+      ],
+      "motivated_by": "T-GT-HEADING-IS-BODY-NOT-COURSE (2026-11-10)"
+    },
+    {
+      "id": "signal_integrity_rate_limit_source",
+      "title": "SignalIntegrity rate-limiter saturation reads the active writer's limiter",
+      "severity": "PASS",
+      "detail": "scored flag [active_writer] saturates 0.0 % of 939 approach frames (legacy ref_x 2.2 %); by target lane outside a change: lane 0 0 % of 78, lane 1 13 % of 121, lane 2 0 % of 167",
+      "value": {
+        "source": "active_writer",
+        "scored_saturation_pct": 0.0,
+        "legacy_ref_x_saturation_pct": 2.2,
+        "legacy_ref_x_on_bypassed_frames_pct": 2.2,
+        "n_approach": 939,
+        "switch": "active_writer",
+        "legacy_ref_x_by_target_lane": {
+          "0": {
+            "frames": 78,
+            "legacy_ref_x_saturation_pct": 0.0
+          },
+          "1": {
+            "frames": 121,
+            "legacy_ref_x_saturation_pct": 13.2
+          },
+          "2": {
+            "frames": 167,
+            "legacy_ref_x_saturation_pct": 0.0
+          }
+        }
+      },
+      "threshold": "scored flag = the active writer's; legacy perception-reference limiter \u2264 30 % on bypassed approach frames (else the perception reference is saturating \u2014 report-only)",
+      "fields": [
+        "trajectory/diag_ref_x_rate_limit_active",
+        "control/mpc_rate_limiter_active",
+        "control/pp_pipeline_bypass_active",
+        "control/regime",
+        "trajectory/reference_point_curvature",
+        "control/target_lane_index"
+      ],
+      "motivated_by": "T-METRIC-SI-RATE-LIMIT-BYPASSED-PIPELINE (2026-11-13)"
+    },
+    {
+      "id": "snapshot_arm_keys",
+      "title": "Runtime snapshot carries every experiment-arm key",
+      "severity": "PASS",
+      "detail": "all arm keys present",
+      "value": {
+        "present": {
+          "perception.lookahead_row_source": "camera_model",
+          "perception.lane_assignment": "nearest_pair",
+          "perception.single_line_completion": "lane_model_width",
+          "trajectory.map_odometer_teleport_bound": "kinematic",
+          "trajectory.map_odometer_seed_source": "gt_station_first_frame",
+          "trajectory.speed_owner_mode": "unified_profile",
+          "trajectory.lateral_accel_budget_g": 0.12,
+          "trajectory.mpc.mpc_curvature_sign": -1.0,
+          "trajectory.mpc.mpc_interframe_curvature_source": "map_signed",
+          "trajectory.mpc.mpc_plant_gain_model": "measured_leff",
+          "trajectory.mpc.mpc_actuator_speed_gate_mps": 0.0,
+          "trajectory.mpc.mpc_e_lat_reference_mode": "at_car_gt_legacy",
+          "trajectory.mpc.mpc_lookahead_cost_enabled": false,
+          "trajectory.mpc.mpc_lookahead_cost_distance_source": "gt_lookahead",
+          "control.interframe_extrapolation.enabled": true,
+          "trajectory.mpc.mpc_output_units": "speed_map",
+          "trajectory.mpc.mpc_plant_leff_m": 3.6,
+          "trajectory.mpc.mpc_actuator_gain_ratio": 1.0,
+          "trajectory.mpc.mpc_ff_decomposition_actuator_consistent": true,
+          "trajectory.mpc.mpc_actuator_state_source": "command",
+          "trajectory.mpc.mpc_heading_error_source": "course_yaw_lead",
+          "trajectory.mpc.mpc_heading_slip_filter_tau_s": 3.0,
+          "trajectory.mpc.mpc_heading_slip_steady_model": "kappa_scheduled",
+          "trajectory.lane_reference_source": "lane_model",
+          "behavior.lane_change.enabled": true,
+          "trajectory.mpc.mpc_solver_accept_inaccurate": false,
+          "trajectory.mpc.mpc_heading_slip_curvature_source": "reference",
+          "trajectory.mpc.mpc_heading_slip_steady_a_m": 1.714,
+          "trajectory.mpc.mpc_heading_slip_steady_b_s2": 0.02239,
+          "trajectory.mpc.mpc_heading_lead_filter_tau_s": 0.1,
+          "trajectory.mpc.mpc_heading_lead_reference": "path_extrapolated",
+          "trajectory.map_odometer_lane_offset_correction": true,
+          "behavior.lane_change.traffic_source": "gt_lane_table",
+          "behavior.lane_change.keep_right_bias_mps2": 0.5,
+          "behavior.lane_change.target_lane_command_writers": "all",
+          "behavior.lane_change.abort_path_sizing": "two_phase",
+          "behavior.lane_change.abort_lateral_accel_budget_mps2": 1.5,
+          "behavior.lane_change.abort_decision": "reachable_set",
+          "behavior.lane_change.abort_tracking_margin_m": 0.2,
+          "behavior.lane_change.free_flow_speed_source": "free_flow_profile",
+          "behavior.lane_change.in_lane_fraction_source": "lane_geometry",
+          "trajectory.perception_confidence_speed_scaling": "reference_aware",
+          "trajectory.speed_governor.stale_speed_hold_mode": "reference_aware",
+          "acc.standstill_launch_mode": "idm_admission",
+          "acc.standstill_launch_speed_mps": 0.6,
+          "control.regime.stanley_tight_curve_routing": true,
+          "control.regime.transition_blend_partner": "stanley_law",
+          "control.regime.regime_preview_mode": "handoff_horizon",
+          "control.longitudinal.accel_tracking_measured_accel_source": "same_filter",
+          "control.longitudinal.measured_jerk_cap_enabled": false,
+          "control.longitudinal.speed_loop_mode": "closed_pi",
+          "trajectory.velocity_profiler.posted_limit_ceiling": true,
+          "experiment.steering_injection.enabled": false
+        },
+        "missing": [],
+        "predates": [],
+        "recorded_at_utc": "2026-12-06T02:41:35Z"
+      },
+      "threshold": "every ARM_KEYS switch that existed when the recording was made is in the snapshot",
+      "fields": [
+        "meta/runtime_config_json"
+      ],
+      "motivated_by": "4e8b490 (2026-10-18); feedback_uncommitted_config_in_recording_snapshot"
+    },
+    {
+      "id": "scenario_config_overlay",
+      "title": "Scenario ran on the overlay its YAML names",
+      "severity": "PASS",
+      "detail": "all 16 keys of config/acc_highway.yaml in effect (overlay acc_highway.yaml)",
+      "value": {
+        "expected_overlay": "config/acc_highway.yaml",
+        "overlay": "acc_highway.yaml",
+        "mismatched": {}
+      },
+      "threshold": null,
+      "fields": [
+        "meta/runtime_config_json"
+      ],
+      "motivated_by": "T-ACC-SCENARIO-OVERLAY-DROP (2026-11-15); T-ACC-H8-OVERLAY-DROP (2026-10-12)"
+    },
+    {
+      "id": "perception_lines_vs_gt_lane",
+      "title": "Perceived lane pair is the GT lane (same frame, same lookahead)",
+      "severity": "PASS",
+      "detail": "median perceived \u2212 GT on 977 straight frames: centre +0.005 m, width +0.037 m (perceived 3.64 m vs GT 3.60 m)",
+      "value": {
+        "frames": 977,
+        "lane_count": 3,
+        "centre_offset_m": 0.0054261088371276855,
+        "width_offset_m": 0.036911964416503906,
+        "perceived_width_m": 3.636911988258362,
+        "gt_width_m": 3.600000023841858
+      },
+      "threshold": {
+        "centre_m": 0.15,
+        "width_m": 0.3
+      },
+      "fields": [
+        "perception/left_lane_line_x",
+        "perception/right_lane_line_x",
+        "ground_truth/left_lane_line_x",
+        "ground_truth/right_lane_line_x",
+        "ground_truth/path_curvature",
+        "ground_truth/lane_count"
+      ],
+      "motivated_by": "T-METRIC-PERCEPTION-STABILITY-FRAME (2026-11-17)"
+    },
+    {
+      "id": "lookahead_row_vs_camera_model",
+      "title": "Lane lines measured at the row of the road point D ahead",
+      "severity": "PASS",
+      "detail": "source camera_model; Unity's row invalid on 0.0 % of 1882 moving frames, Unity \u2212 model p95 1.18 px (median 1.17), model row 327.29 px  (Unity's row is recorded, not consumed)",
+      "value": {
+        "source": "camera_model",
+        "moving_frames": 1882,
+        "unity_invalid_frac": 0.0,
+        "unity_minus_model_median_px": 1.17,
+        "unity_minus_model_p95_abs_px": 1.18,
+        "model_row_median_px": 327.29
+      },
+      "threshold": "Unity row invalid \u2264 1 % of moving frames and |Unity \u2212 model| p95 \u2264 3.0 px, or source camera_model",
+      "fields": [
+        "vehicle/camera_lookahead_screen_y",
+        "vehicle/camera_field_of_view",
+        "vehicle/camera_pos_y",
+        "vehicle/rotation",
+        "vehicle/speed"
+      ],
+      "motivated_by": "T-PERC-LANE-WIDTH-ON-GRADE (2026-11-21)"
+    },
+    {
+      "id": "field_health",
+      "title": "Recorded fields are populated (no zero-fill, no length drift, must-vary fields vary)",
+      "severity": "PASS",
+      "detail": "1018 datasets; 377 constant numeric (227 all-zero), 9 all-NaN, 36 constant string labels (idle values, not events)",
+      "value": {
+        "n_datasets": 1018,
+        "constant": 377,
+        "all_zero": 227,
+        "all_nan": [
+          "control/longitudinal_acc_idm_floor_candidate_mps2",
+          "control/reference_distractor_guard_exit_center_error_m",
+          "control/reference_distractor_guard_trigger_center_error_m",
+          "trajectory/diag_curvature_aware_alpha_reduction",
+          "trajectory/diag_curvature_rate_limit_scale",
+          "trajectory/diag_heading_from_history",
+          "vehicle/sync_packet_payload_max_drained_age_ms",
+          "vehicle/sync_packet_payload_selected_age_ms",
+          "vehicle/sync_packet_payload_server_oldest_age_ms_after_select"
+        ],
+        "frozen_must_vary": [],
+        "unexcited_lateral": [],
+        "straight_motion_evidence": {},
+        "length_mismatch": [],
+        "constant_labels": [
+          "control/curvature_contract_mismatch_reason=none",
+          "control/curvature_primary_source=map_track",
+          "control/curvature_selection_reason=map_ok",
+          "control/curve_anticipation_source=trajectory_shadow",
+          "control/curve_phase_source=curve_local_single_owner",
+          "control/curve_scheduler_mode=phase_active",
+          "control/e2e_latency_mode=input_ready_to_command_sent",
+          "control/local_curve_reference_mode=shadow",
+          "control/local_curve_reference_shadow_promotion_reason=",
+          "control/path_curvature_source_used=curvature_primary_abs",
+          "control/post_jump_reason_code=none",
+          "control/reference_lookahead_owner_mode=phase_active",
+          "control/reference_velocity_source_code=final_longitudinal_target",
+          "control/road_curvature_source=primary_contract",
+          "control/speed_governor_curve_cap_reason=not_binding",
+          "unity_feedback/car_controller_mode=physics",
+          "vehicle/acc_safety_mode_code=none",
+          "vehicle/radar_fwd_track_hold_reason=none",
+          "vehicle/sync_packet_active_camera_excluded_reason_code=",
+          "vehicle/sync_packet_camera_capture_contract_reason=",
+          "vehicle/sync_packet_coherence_reason_code=coherent",
+          "vehicle/sync_packet_fallback_reason_code=none",
+          "vehicle/sync_packet_join_failure_reason_code=none",
+          "vehicle/sync_packet_join_failure_side_code=none",
+          "vehicle/sync_packet_join_source=packet_key",
+          "vehicle/sync_packet_mode=packet_shadow",
+          "vehicle/sync_packet_payload_fallback_reason_code=none",
+          "vehicle/sync_packet_payload_selection_fallback_reason_code=",
+          "vehicle/sync_packet_payload_selection_source=",
+          "vehicle/sync_packet_selected_failure_contract_reason_code=none",
+          "vehicle/sync_packet_selected_failure_source_stage_code=none",
+          "vehicle/sync_packet_source_bundle_abort_reason=",
+          "vehicle/sync_packet_source_bundle_close_reason=open",
+          "vehicle/sync_packet_source_camera_request_disposition_code=accepted",
+          "vehicle/sync_packet_source_camera_request_rejected_reason=",
+          "vehicle/sync_packet_source_camera_request_skipped_reason="
+        ]
+      },
+      "threshold": "no constant excited must-vary field; unexcited straight zeros WARN; lengths equal outside own-cadence groups",
+      "fields": [
+        "vehicle/speed",
+        "control/steering",
+        "vehicle/unity_time",
+        "ground_truth/selected_lane_cross_track_road_frame_at_car",
+        "vehicle/steering_angle_actual",
+        "control/lateral_error"
+      ],
+      "motivated_by": "feedback_recorder_six_location_resize_list (2026-10-18); acc_state_code idle label (2026-10-22)"
+    },
+    {
+      "id": "layer_score_equals_deductions",
+      "title": "Layer scores equal 100 \u2212 listed deductions; overall = \u03a3 weighted layers",
+      "severity": "PASS",
+      "detail": "8 layers checked",
+      "value": {
+        "layers_checked": 8,
+        "problems": []
+      },
+      "threshold": "|\u0394| <= 0.01",
+      "fields": [],
+      "motivated_by": "ebcc72c heading penalty (2026-10-16)"
+    }
+  ],
+  "summary": {
+    "PASS": 33,
+    "WARN": 0,
+    "FAIL": 0,
+    "SKIP": 11,
+    "fail_ids": [],
+    "warn_ids": []
+  }
+}

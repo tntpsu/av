@@ -207,6 +207,10 @@ class DataRecorder:
                 },
             },
             "perception": {
+                # T-PERC-SNAPSHOT-ARM (2026-12-05): record the same resolved
+                # defaults the consumers use; an overlay filename is not an arm.
+                "lane_assignment": str((cfg_public.get("perception") or {}).get("lane_assignment") or "class_median"),
+                "single_line_completion": str((cfg_public.get("perception") or {}).get("single_line_completion") or "legacy"),
                 "lane_width_min_m": cfg_public.get("perception", {}).get(
                     "lane_width_min_m"
                 ),

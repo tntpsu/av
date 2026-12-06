@@ -1,0 +1,10 @@
+[
+  {
+    "path": "training/scripts/train_geometry_candidate.py",
+    "before": "1bdc0170a57fa48f948148c55e7e57f029b5e00c7458f02611e4f9eceffaaa27"
+  },
+  {
+    "path": "tests/test_geometry_candidate.py",
+    "before": "36e012e2daada96550554c1e64d84ea6c34f5cbe28346020d649010735bb4f24"
+  }
+]

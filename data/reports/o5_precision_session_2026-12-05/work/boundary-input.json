@@ -1,0 +1,30 @@
+{
+  "recordings": [
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_boundary_round5_20261205/recording_20261205_163820.h5",
+      "split": "train",
+      "start_s": 5,
+      "track_yaml": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-perception-round2/training_3lane_right.yml"
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_boundary_round5_20261205/recording_20261205_163959.h5",
+      "split": "test",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_boundary_round5_20261205/recording_20261205_164121.h5",
+      "split": "test",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_boundary_round5_20261205/recording_20261205_164213.h5",
+      "split": "test",
+      "start_s": 5
+    },
+    {
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_boundary_round5_20261205/recording_20261205_164335.h5",
+      "split": "test",
+      "start_s": 5
+    }
+  ]
+}

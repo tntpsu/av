@@ -1,6 +1,65 @@
 # Segmentation Model Training Guide
 
-## Overview
+## Geometry-aware O5 candidate workflow
+
+Use `training/scripts/prepare_geometry_dataset.py` for new O5 datasets. The historical pipeline below remains for reference. This version labels visible **paint**, not ego-lane sides: 0 background, 1 yellow paint, 2 white paint on any boundary, 255 uncertain/ignored. A white road edge to the left of the car is a positive label. Lane identities come from the track geometry and are saved separately for evaluation.
+
+Preparation requires recorded camera calibration, real image rows, proven track identity and Unity screen fiducials. It projects the road marking ribbons, intersects them with visible paint, preserves dash gaps and excludes the bottom hood area. It rejects frames whose maximum independent screen reprojection error exceeds 2 pixels or which show fewer than three valid screen fiducials. Nearby traffic frames are conservatively excluded; this first version does **not** supply occlusion-training coverage.
+
+The bridge records camera X/Z in world coordinates and Y as the local camera mount height. The shared reprojection diagnostic converts this hybrid pose using the recorded vehicle quaternion and position; adding the mount height directly to world Y is wrong on grades and with a forward camera offset. The raw recording convention is unchanged.
+
+Choose train/validation/test **whole drives before model evaluation** in an input JSON:
+
+```json
+{"recordings": [
+  {"recording": "/absolute/train.h5", "split": "train"},
+  {"recording": "/absolute/validation.h5", "split": "val", "start_s": 10, "end_s": 55},
+  {"recording": "/absolute/test.h5", "split": "test"}
+]}
+```
+
+```bash
+venv/bin/python training/scripts/prepare_geometry_dataset.py \
+  --input-manifest /absolute/drive-folds.json \
+  --output-dir /absolute/new-geometry-dataset \
+  --sample-every-s 1 --max-frames-per-recording 120
+```
+
+Inspect the saved overlays, boundary identities, exclusions and manifest before training. Sources are identified by whole-file SHA256; duplicate or cross-fold copies are rejected. The manifest pins source/track/code hashes and per-image/mask/boundary hashes. Rebuild old pilot datasets without the per-PNG hash schema before using the candidate trainer. Tiny label pilots are diagnostic evidence, not a production training set.
+
+`training/scripts/train_geometry_candidate.py` verifies those hashes and folds, requires at least 100 training and 20 validation/test frames with two validation and two test drives, and fine-tunes the current checkpoint into a new output directory. Defaults match the active 512×256 network input, use two learning rates (0.0001/0.0003), at most ten epochs each, patience three, a 30-minute search budget and a 0.002 improvement minimum. It selects using validation drives only and compares the selected candidate with the baseline on held-out test drives once. Search limits exclude dataset verification, baseline evaluation and the final held-out evaluation.
+
+```bash
+venv/bin/python training/scripts/train_geometry_candidate.py \
+  --manifest /absolute/new-geometry-dataset/manifest.json \
+  --init-checkpoint data/segmentation_dataset/checkpoints/segnet_best.pt \
+  --output-dir /absolute/new-isolated-candidate
+```
+
+Selection is the minimum of foreground IoU, left outer-edge recall, worst-drive foreground IoU and worst-drive left-edge recall (at least 50 labeled left-edge pixels). Background-dominated accuracy cannot win. Offline readiness requires all four at least 0.80 on validation and test, validation improvement greater than 0.002, and no per-drive foreground IoU or adequately measured left-edge recall regression exceeding 0.01. These are candidate-screening bars, not replacements for the existing live safety/quality gates. Inspect hood false positives and masks as well as the numeric summary.
+
+The trainer never copies weights over the active checkpoint. Candidate live runs must use an explicit alternate checkpoint and **scratch recordings outside the production pool**. A loaded checkpoint fingerprint now comes from the exact byte buffer used by the loader and is persisted in recording metadata; do not infer which weights ran from a mutable filename alone. Promotion still requires the established lane-accuracy, behavior and safety gates in both display regimes. Do not train, prepare labels, encode video or run tests while Unity drives are active.
+
+Optional precision objectives: `uniform_ce_iou` combines uniform CE and masked foreground soft-IoU. Supply one loss-mode entry for every learning rate; two rates need, for example, `--loss-modes uniform_ce_iou uniform_ce_iou`. `uniform_ce_iou_boundary` also adds 0.1 times mean per-visible-boundary soft recall loss (at least three positive pixels); boundary IDs supervise training only. `--balance-lane-count` balances proven lane-count groups with seeded replacement sampling. `--horizontal-flip-probability` defaults to zero; when enabled, train RGB/masks/IDs flip together after resize, IDs reverse via lane_count+2-id, and 0/255 remain unchanged. Validation/test never flip. Round 5 showed that augmentation can hurt; do not enable it simply because it is available.
+
+Use `--baseline-checkpoint` to compare protected active weights while initializing from a separate candidate. Always use `--require-validation-before-test` for new experiments. `--continue-after-target` completes the bounded validation search instead of consuming final test at the first barely eligible epoch. Every trial resets initialization, sampling and augmentation seeds. Legacy defaults remain available for reproducibility.
+
+## O5 status — 2026-12-05
+
+**Latest (2026-12-05 22:45): PROMOTED.** Round8 refined model0f248... is active after offline gates, five paired comparisons per screen state,39 registered cases per state and default-loaded probes. April backup is `data/segmentation_dataset/checkpoints/segnet_legacy_5ff60c6f.pt`; both preview tools load either checkpoint format through the canonical loader. Paint IoU92.02%, left recall92.03%, worst-source left recall83.06%. Same decoder/config and frozen final test; reserve fresh final drives before any further tuning. Report: `data/reports/o5_perception_model_promotion_2026-12-05.json`.
+
+**Historical results below:**
+
+
+**First candidate trained, not promoted:** the geometry-aware 1,076-frame/16-drive dataset passed overlay review. Two fixed learning rates × ten epochs stopped at the cap. Held-out left-edge recall 0.09%→98.44%, foreground IoU 57.78%→75.30%; worst drive 61.33% < the preregistered 80% target. Active April weights remain unchanged. Candidate/metrics: `data/reports/o5_geometry_training_2026-12-05.json`. The final test has been consumed; diagnose extra foreground on training/validation, reserve fresh final-test drives for another round, and retain both-regime live gates. No live candidate test was run.
+
+Before the later round8 promotion, the O5 decoder/scorer fixes did not retrain the model. At that earlier point the active `data/segmentation_dataset/checkpoints/segnet_best.pt` is still the April 4 checkpoint. `nearest_pair` lane assignment and `lane_model_width` single-line completion interpret its output differently; they do not change its weights. The width-history correction passed fresh paired tests and remaining lane-change coverage. Production-size mask replay still shows a missing left road edge in lane 0, providing a concrete training-label/holdout case.
+
+The pipeline below is the historical two-lane, paint-colour pseudo-label pipeline. Its assumption that yellow is the ego lane's left boundary and the right white line is its right boundary does not cover three-lane roads, passing or return maneuvers. **Do not run it as an O5 retrain or overwrite the active checkpoint without first updating and inspecting its labels.** Retraining remains part of O5 when measured segmentation errors justify it; clean results from decoder fixes alone do not prove new training is necessary.
+
+Before an O5 training run: derive lane identities from geometry rather than paint colour; inspect overlays on multi-lane, curved/graded and traffic/occlusion cases; separate collection drives from held-out validation drives; train to a separate candidate checkpoint; compare masks and lane accuracy offline, then run the established live gates in both cadence regimes before promoting. Keep the current checkpoint available for rollback. Current coverage and preregistered criteria: `docs/plans/o5-perception-coverage-video-export.md` and `docs/agent/tasks.md`.
+
+## Overview (historical two-lane pipeline)
 
 The AV stack uses a lightweight segmentation model (`SimpleSegNet`) for lane detection. It classifies each pixel into 3 classes:
 - **0** = background
@@ -17,7 +76,7 @@ The road has three painted lines: white left edge, yellow center dashes, white r
 
 The **left white edge line** (oncoming lane boundary) is labeled as background (class 0). This is handled automatically during dataset preparation — white pixels to the left of the yellow center line are filtered out.
 
-## Quick Start — Overnight Training
+## Historical Quick Start — Overnight Training
 
 Run this before bed. It collects GT data across all tracks, generates pseudo-labels, and trains the model:
 

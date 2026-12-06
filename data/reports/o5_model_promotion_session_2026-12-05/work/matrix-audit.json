@@ -1,0 +1,1922 @@
+{
+  "status": "PASS",
+  "candidate_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+  "cells": 78,
+  "awake": 39,
+  "asleep": 39,
+  "minimum_perception": 99.6801872074883,
+  "minimum_layer": 96.89590495039316,
+  "warning_cells": [
+    {
+      "track": "hairpin_15",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_180700.h5",
+      "frames": 1314,
+      "camera_frames": 1314,
+      "duration_s": 59.95054602622986,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 96.89590495039316,
+        "Control": 99.99989626637495,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "throttle_band",
+        "map_odometer_vs_gt"
+      ]
+    },
+    {
+      "track": "hill_highway",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_180950.h5",
+      "frames": 1948,
+      "camera_frames": 1948,
+      "duration_s": 90.08327254652977,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.47371685209416,
+        "Control": 99.99996231887499,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "throttle_band"
+      ]
+    },
+    {
+      "track": "highway_3lane_l3b_late_follower_commit_past",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_191447.h5",
+      "frames": 1902,
+      "camera_frames": 1902,
+      "duration_s": 89.96600699424744,
+      "layers": {
+        "Perception": 99.85015772870662,
+        "Trajectory": 99.15414906868456,
+        "Control": 99.9999953389832,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "map_odometer_vs_gt"
+      ]
+    },
+    {
+      "track": "hairpin_15",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_192223.h5",
+      "frames": 1272,
+      "camera_frames": 1272,
+      "duration_s": 59.99192550778389,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 96.91065565976517,
+        "Control": 99.99985192866905,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "throttle_band",
+        "map_odometer_vs_gt"
+      ]
+    },
+    {
+      "track": "hill_highway",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_192517.h5",
+      "frames": 1907,
+      "camera_frames": 1907,
+      "duration_s": 89.95368182659149,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.4469797763996,
+        "Control": 99.99996958866609,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "throttle_band"
+      ]
+    },
+    {
+      "track": "highway_h5_stop_go",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_194447.h5",
+      "frames": 1880,
+      "camera_frames": 1880,
+      "duration_s": 89.97389221191406,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 100.0,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "field_health"
+      ]
+    },
+    {
+      "track": "s_loop",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204521.h5",
+      "frames": 1267,
+      "camera_frames": 1267,
+      "duration_s": 58.44965744018555,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 97.94386018261494,
+        "Control": 99.9999374507267,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 99.81746078201726,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "speed_hold_authority",
+        "map_odometer_vs_gt"
+      ]
+    },
+    {
+      "track": "mixed_radius",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204850.h5",
+      "frames": 1302,
+      "camera_frames": 1302,
+      "duration_s": 59.96667701005936,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.71857346223992,
+        "Control": 99.99996379837768,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "throttle_band"
+      ]
+    },
+    {
+      "track": "s_loop",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215700.h5",
+      "frames": 1236,
+      "camera_frames": 1236,
+      "duration_s": 58.287230491638184,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.04579030110209,
+        "Control": 99.99992372932505,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 99.7463196827993,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "speed_hold_authority",
+        "map_odometer_vs_gt"
+      ]
+    },
+    {
+      "track": "mixed_radius",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_220040.h5",
+      "frames": 1281,
+      "camera_frames": 1281,
+      "duration_s": 59.94084146618843,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.72787070618983,
+        "Control": 99.99996280750864,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "throttle_band"
+      ]
+    }
+  ],
+  "excluded_attempts": [
+    {
+      "phase": "broader",
+      "row": {
+        "track": "highway_h7_straight_catchup",
+        "regime": "asleep",
+        "yaml": "tracks/scenarios/highway_h7_straight_catchup.yml",
+        "requested_duration_s": 120,
+        "launch_exit": 0,
+        "started_at": "2026-12-05T19:48:38.150673-05:00",
+        "camera_stride": 1,
+        "valid": false,
+        "quality_pass": false,
+        "failures": [
+          "snapshot/cadence/length invalid"
+        ],
+        "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_194843.h5",
+        "duration": 119.85919624567032,
+        "frames": 2498,
+        "cadence": {
+          "pattern": "awake-mixed",
+          "n_intervals": 2497,
+          "dt_median_ms": 49.99500000000978,
+          "dt_mean_ms": 48.03982168201842,
+          "regular_fraction": 0.2931517821385663,
+          "regular_window_ms": [
+            47.0,
+            53.0
+          ],
+          "render_hz": 58.36014439528399,
+          "render_state": "free-running",
+          "render_frames_per_control": {
+            "2": 0.4645574689627553,
+            "3": 0.29275130156187423,
+            "4": 0.2302763315979175,
+            "other": 0.01241489787745298
+          },
+          "clock_field": "vehicle/timestamps"
+        },
+        "switches": {
+          "lane_assignment": "nearest_pair",
+          "single_line_completion": "lane_model_width"
+        },
+        "track_end": {
+          "available": true,
+          "closed": false,
+          "end_gap_m": 1930.0259065618782,
+          "path_length_m": 7012.388196189156,
+          "path_length_plan_m": 7012.388196188856,
+          "sample_spacing_m": 1.0,
+          "gt_lookahead_m": 6.0,
+          "gt_lookahead_recorded": true,
+          "station_max_m": 1189.480176448822,
+          "stop_mode": "geometry",
+          "frames_lookahead_past_end": 0,
+          "frames_past_end": 0,
+          "run_end_reason": "duration",
+          "gt_station_recorded": true,
+          "gt_station_max_m": 1189.5106201171875,
+          "frames_lookahead_past_end_gt": 0,
+          "frames_past_end_gt": 0
+        },
+        "layers": {
+          "Perception": 100.0,
+          "Trajectory": 99.88611939229368,
+          "Control": 99.99999645459164,
+          "LongitudinalComfort": 100.0,
+          "Safety": 100.0,
+          "SignalIntegrity": 100.0,
+          "LaneCompliance": 100.0
+        },
+        "model_proof": {
+          "segmentation_checkpoint_loaded": true,
+          "segmentation_checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+          "segmentation_checkpoint_resolved_path": "/Users/philtullai/av/data/segmentation_geometry_candidate_20261205_round8/candidate_2/candidate.pt",
+          "segmentation_checkpoint_architecture": "segnet_rgb_refine_v1"
+        },
+        "recorded_track_id": "highway_h7_straight_catchup",
+        "overall": 99.97108295595784,
+        "perception": {
+          "lane_detection_rate": 100.0,
+          "lane_detection_basis": "lane_pair",
+          "lane_pair_delivery_rate": 100.0,
+          "two_line_detection_rate": 100.0,
+          "lane_pair_fields_available": true,
+          "accuracy_scoring_enabled": true,
+          "lane_accuracy": {
+            "status": "measured",
+            "frame": "recorded_lookahead_gt",
+            "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+            "eligible_frames": 2498,
+            "valid_frames": 2498,
+            "coverage_pct": 100.0,
+            "centre_median_abs_m": 0.006716698408126831,
+            "width_median_abs_m": 0.029815852642059326,
+            "penalty": 0.0,
+            "stretches": [
+              {
+                "start_frame": 0,
+                "end_frame": 2497,
+                "frames": 2498,
+                "centre_median_abs_m": 0.006716698408126831,
+                "width_median_abs_m": 0.029815852642059326,
+                "gt_width_m": 3.5999999046325684,
+                "penalty": 0.0
+              }
+            ]
+          },
+          "perception_confidence_mean": 0.985076367855072,
+          "perception_jumps_detected": 0,
+          "perception_instability_detected": 0,
+          "perception_extreme_coeffs_detected": 0,
+          "perception_invalid_width_detected": 0,
+          "stale_perception_rate": 0.0,
+          "stale_raw_rate": 0.0,
+          "stale_hard_rate": 0.0,
+          "stale_fallback_visibility_rate": 0.0,
+          "blind_perception_rate": 0.0,
+          "blind_perception_penalty": 0.0,
+          "perception_stability_score": 100.0,
+          "lane_position_variance": 1.5620868516240666e-05,
+          "perception_stability_reference": "gt_residual",
+          "perception_centre_bias_m": 0.007291633406097742,
+          "perception_centre_rms_error_m": 0.008293900544687115,
+          "lane_width_variance": 6.180617408662853e-05,
+          "lane_line_jitter_p95": 0.013971042819321156,
+          "lane_line_jitter_p99": 0.030728930607438087,
+          "reference_jitter_p95": 0.0025222741533070803,
+          "reference_jitter_p99": 0.007440613582730293,
+          "single_lane_rate": 0.0,
+          "right_lane_low_visibility_rate": 0.0,
+          "right_lane_edge_contact_rate": 0.0,
+          "left_lane_low_visibility_rate": 0.0
+        },
+        "collisions": 0,
+        "emergency_stops": 0,
+        "lint": {
+          "PASS": 28,
+          "WARN": 0,
+          "FAIL": 0,
+          "SKIP": 16,
+          "fail_ids": [],
+          "warn_ids": []
+        },
+        "lc": {
+          "status": "ok",
+          "scored": true,
+          "target_source": "control/target_lane_index",
+          "lane_count": 2,
+          "lane_width_m": 3.5999999046325684,
+          "in_band_m": 0.8999999523162842,
+          "n_eligible": 2284,
+          "eligible_pct": 91.43314651721377,
+          "time_in_target_lane_frac": 1.0,
+          "ct_target_abs_p95_m": 0.004445534944534302,
+          "lane_changes": [],
+          "n_changes": 0,
+          "n_success": 0,
+          "n_aborted_justified": 0,
+          "abort_returns": [],
+          "n_failed": 0,
+          "n_incomplete": 0,
+          "n_aborted": 0,
+          "unintended_crossings": [],
+          "n_unintended_crossings": 0,
+          "n_abort_crossings": 0,
+          "lateral_accel_p95_mps2": null,
+          "lateral_jerk_p95_mps3": null,
+          "min_lead_gap_m": null,
+          "lateral_rate_clock": "physics_step",
+          "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+        },
+        "scenario_gate_exit": null,
+        "acc": {
+          "active_frames": 2498,
+          "ttc_min": 22.948633193969727,
+          "detection_active_pct": 100.0,
+          "post_convergence_gap": {
+            "converged": true,
+            "n_post": 2205,
+            "converged_at_s": 14.075667752831395,
+            "rmse_vs_eq_m": 0.8377888230830229,
+            "bias_m": -0.08277654647827148,
+            "rmse_vs_target_m": 5.63037742303585,
+            "eq_over_target": 1.1447708482044503,
+            "gate_pass": true
+          },
+          "score": {
+            "composite": 100.0,
+            "safety": 100.0,
+            "tracking": 100.0,
+            "behavior": 100.0,
+            "behavior_skipped_reason": null,
+            "n_active_frames": 2498,
+            "tracking_window": "post_conv",
+            "conv_time_s": 14.075667752831395,
+            "conv_time_kinematic_min_s": 0.0,
+            "conv_time_scored_s": 14.075667752831395,
+            "conv_time_origin": "kinematic_minimum",
+            "engage_edges": 0,
+            "n_collision": 0,
+            "n_contact_frames": 0,
+            "post_convergence_gap": {
+              "converged": true,
+              "n_post": 2205,
+              "converged_at_s": 14.075667752831395,
+              "rmse_vs_eq_m": 0.8377888230830229,
+              "bias_m": -0.08277654647827148,
+              "rmse_vs_target_m": 5.63037742303585,
+              "eq_over_target": 1.1447708482044503,
+              "gate_pass": true
+            },
+            "n_estop": 0,
+            "ttc_min": 22.948633193969727,
+            "deductions": {
+              "safety": [],
+              "tracking": [],
+              "behavior": []
+            }
+          }
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "track": "highway_3lane_l2_pass_slow_lead",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_175607.h5",
+      "frames": 1953,
+      "camera_frames": 1953,
+      "duration_s": 89.93424442410469,
+      "layers": {
+        "Perception": 99.86175115207374,
+        "Trajectory": 99.06253467250163,
+        "Control": 99.99999643406942,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_3lane_l3b_late_follower_commit_past",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_175932.h5",
+      "frames": 1930,
+      "camera_frames": 1930,
+      "duration_s": 89.9813719689846,
+      "layers": {
+        "Perception": 99.860103626943,
+        "Trajectory": 99.10149189493242,
+        "Control": 99.99999874576929,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km37_c1_pass_and_return",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_180337.h5",
+      "frames": 2566,
+      "camera_frames": 2566,
+      "duration_s": 119.9663879275322,
+      "layers": {
+        "Perception": 99.89477786438036,
+        "Trajectory": 99.25687310375184,
+        "Control": 99.99998975184957,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "hairpin_15",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_180700.h5",
+      "frames": 1314,
+      "camera_frames": 1314,
+      "duration_s": 59.95054602622986,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 96.89590495039316,
+        "Control": 99.99989626637495,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "throttle_band",
+        "map_odometer_vs_gt"
+      ]
+    },
+    {
+      "track": "hill_highway",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_precision_ab_20261205/recording_20261205_180950.h5",
+      "frames": 1948,
+      "camera_frames": 1948,
+      "duration_s": 90.08327254652977,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.47371685209416,
+        "Control": 99.99996231887499,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "throttle_band"
+      ]
+    },
+    {
+      "track": "highway_3lane_l2_pass_slow_lead",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_191119.h5",
+      "frames": 1926,
+      "camera_frames": 1926,
+      "duration_s": 89.98526346683502,
+      "layers": {
+        "Perception": 99.85202492211837,
+        "Trajectory": 99.15683873524414,
+        "Control": 99.99999732080668,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_3lane_l3b_late_follower_commit_past",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_191447.h5",
+      "frames": 1902,
+      "camera_frames": 1902,
+      "duration_s": 89.96600699424744,
+      "layers": {
+        "Perception": 99.85015772870662,
+        "Trajectory": 99.15414906868456,
+        "Control": 99.9999953389832,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "map_odometer_vs_gt"
+      ]
+    },
+    {
+      "track": "i79_nb_km37_c1_pass_and_return",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_191856.h5",
+      "frames": 2535,
+      "camera_frames": 2535,
+      "duration_s": 119.9772635102272,
+      "layers": {
+        "Perception": 99.89940828402366,
+        "Trajectory": 99.48151082014776,
+        "Control": 99.99999744231144,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "hairpin_15",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_192223.h5",
+      "frames": 1272,
+      "camera_frames": 1272,
+      "duration_s": 59.99192550778389,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 96.91065565976517,
+        "Control": 99.99985192866905,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "throttle_band",
+        "map_odometer_vs_gt"
+      ]
+    },
+    {
+      "track": "hill_highway",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/asleep-pairs/recording_20261205_192517.h5",
+      "frames": 1907,
+      "camera_frames": 1907,
+      "duration_s": 89.95368182659149,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.4469797763996,
+        "Control": 99.99996958866609,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "throttle_band"
+      ]
+    },
+    {
+      "track": "autobahn_a1_steady",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_193432.h5",
+      "frames": 2515,
+      "camera_frames": 2515,
+      "duration_s": 119.99263489246368,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.89785129849287,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "autobahn_a2_hard_brake",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_193646.h5",
+      "frames": 2515,
+      "camera_frames": 2515,
+      "duration_s": 119.98273521661758,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.91309098355408,
+        "Control": 99.99999457718516,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h2_steady",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_193858.h5",
+      "frames": 1878,
+      "camera_frames": 1878,
+      "duration_s": 89.94831520318985,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.84041588367535,
+        "Control": 99.99999933437684,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h3_hard_brake",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_194041.h5",
+      "frames": 1880,
+      "camera_frames": 1880,
+      "duration_s": 89.98411953449249,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.83254705559371,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h4_accel_away",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_194223.h5",
+      "frames": 2503,
+      "camera_frames": 2503,
+      "duration_s": 119.96591156721115,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.73543832073946,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h5_stop_go",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_194447.h5",
+      "frames": 1880,
+      "camera_frames": 1880,
+      "duration_s": 89.97389221191406,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 100.0,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "field_health"
+      ]
+    },
+    {
+      "track": "highway_h6_close_gap",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/broader/recording_20261205_194630.h5",
+      "frames": 2500,
+      "camera_frames": 2500,
+      "duration_s": 119.95038843154907,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.97869558991962,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "autobahn_a1_steady",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_195857.h5",
+      "frames": 2570,
+      "camera_frames": 2570,
+      "duration_s": 119.97562325000763,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.86570517648875,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "autobahn_a2_hard_brake",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_200108.h5",
+      "frames": 2576,
+      "camera_frames": 2576,
+      "duration_s": 119.89974355697632,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.89876281122899,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h2_steady",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_200318.h5",
+      "frames": 1933,
+      "camera_frames": 1933,
+      "duration_s": 89.94759932160378,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.85277443856681,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h3_hard_brake",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_200458.h5",
+      "frames": 1919,
+      "camera_frames": 1919,
+      "duration_s": 89.9503071308136,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.78123577056718,
+        "Control": 99.99999833828879,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h4_accel_away",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_200639.h5",
+      "frames": 2557,
+      "camera_frames": 2557,
+      "duration_s": 119.96615627408028,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.61325087623793,
+        "Control": 99.99999156019862,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h5_stop_go",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_200900.h5",
+      "frames": 1919,
+      "camera_frames": 1919,
+      "duration_s": 89.96661162376404,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.99788511782452,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h6_close_gap",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_201042.h5",
+      "frames": 2561,
+      "camera_frames": 2561,
+      "duration_s": 119.94999799132347,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.98473569710991,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h7_straight_catchup",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_201252.h5",
+      "frames": 2552,
+      "camera_frames": 2552,
+      "duration_s": 119.9683326780796,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.8627491772234,
+        "Control": 99.99999152728878,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h8_curve_catchup",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_201502.h5",
+      "frames": 1913,
+      "camera_frames": 1913,
+      "duration_s": 90.00042220950127,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.78503258495726,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h9_adjacent_lane_parallel_reject",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_201643.h5",
+      "frames": 1936,
+      "camera_frames": 1936,
+      "duration_s": 89.92576330900192,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.79266713949986,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h10_oncoming_straight_reject",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_201824.h5",
+      "frames": 1937,
+      "camera_frames": 1937,
+      "duration_s": 89.92539858818054,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.76894700794347,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h11_freeflow_mild_curve",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_202016.h5",
+      "frames": 1955,
+      "camera_frames": 1955,
+      "duration_s": 89.96668547391891,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.78587332506227,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "hill_g1_grade_following",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_202158.h5",
+      "frames": 1921,
+      "camera_frames": 1921,
+      "duration_s": 89.96671584248543,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.80671836155703,
+        "Control": 99.99997965014333,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "hill_g2_stop_on_grade",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_202339.h5",
+      "frames": 1937,
+      "camera_frames": 1937,
+      "duration_s": 89.93336942791939,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.99690069297029,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 99.78,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_3lane_l4_stay_when_unsafe",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_202519.h5",
+      "frames": 1908,
+      "camera_frames": 1908,
+      "duration_s": 89.96117371320724,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.82160976903064,
+        "Control": 99.99999817245708,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_3lane_l3_abort_accelerating_follower",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_202701.h5",
+      "frames": 1909,
+      "camera_frames": 1909,
+      "duration_s": 89.9483767747879,
+      "layers": {
+        "Perception": 99.83499214248297,
+        "Trajectory": 98.85346032382142,
+        "Control": 99.99994564619644,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_3lane_l5_pass_and_return",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_202844.h5",
+      "frames": 1902,
+      "camera_frames": 1902,
+      "duration_s": 89.98281064629555,
+      "layers": {
+        "Perception": 99.83438485804416,
+        "Trajectory": 99.02696701228273,
+        "Control": 99.99999058350289,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_3lane_l3c_reactive_aggressive_follower",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_203037.h5",
+      "frames": 1923,
+      "camera_frames": 1923,
+      "duration_s": 89.9733344912529,
+      "layers": {
+        "Perception": 99.6801872074883,
+        "Trajectory": 98.9174841246331,
+        "Control": 99.99999681194521,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_3lane_l3d_two_reactive_followers",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_203220.h5",
+      "frames": 1927,
+      "camera_frames": 1927,
+      "duration_s": 89.96691346168518,
+      "layers": {
+        "Perception": 99.68863518422418,
+        "Trajectory": 99.0800120877091,
+        "Control": 99.99999620656425,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km53_c2_stop_go_blocked",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_203403.h5",
+      "frames": 1923,
+      "camera_frames": 1923,
+      "duration_s": 89.94140470027924,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.96796954885455,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km3_c3_hard_brake",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_203543.h5",
+      "frames": 1914,
+      "camera_frames": 1914,
+      "duration_s": 89.95694881677628,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.98218483259718,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km37_c4_abort_accelerating_follower",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_203724.h5",
+      "frames": 2563,
+      "camera_frames": 2563,
+      "duration_s": 119.96598801016808,
+      "layers": {
+        "Perception": 99.88880218493952,
+        "Trajectory": 99.27835111162221,
+        "Control": 99.99997103093048,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km3_c5_brake_to_stop",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_203936.h5",
+      "frames": 1919,
+      "camera_frames": 1919,
+      "duration_s": 89.98170554637909,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.97775898991809,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km37_c6_steady_follow_blocked",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204129.h5",
+      "frames": 2563,
+      "camera_frames": 2563,
+      "duration_s": 119.94974172115326,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.9449744328289,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km53_c7_stop_go_free_lane",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204340.h5",
+      "frames": 1910,
+      "camera_frames": 1910,
+      "duration_s": 89.92725417017937,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.97019350165769,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "s_loop",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204521.h5",
+      "frames": 1267,
+      "camera_frames": 1267,
+      "duration_s": 58.44965744018555,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 97.94386018261494,
+        "Control": 99.9999374507267,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 99.81746078201726,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "speed_hold_authority",
+        "map_odometer_vs_gt"
+      ]
+    },
+    {
+      "track": "highway_65",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204629.h5",
+      "frames": 1308,
+      "camera_frames": 1308,
+      "duration_s": 59.999473333358765,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.84155397068562,
+        "Control": 99.99999814390713,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "sweeping_highway",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204740.h5",
+      "frames": 1304,
+      "camera_frames": 1304,
+      "duration_s": 59.967025578022,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.63544801302609,
+        "Control": 99.99999061709244,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "mixed_radius",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_204850.h5",
+      "frames": 1302,
+      "camera_frames": 1302,
+      "duration_s": 59.96667701005936,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.71857346223992,
+        "Control": 99.99996379837768,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "throttle_band"
+      ]
+    },
+    {
+      "track": "i79_nb_km53_climb",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_205013.h5",
+      "frames": 8222,
+      "camera_frames": 8222,
+      "duration_s": 382.4000582098961,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.86321279740946,
+        "Control": 99.9999958454238,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km37_rolling",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_205648.h5",
+      "frames": 8207,
+      "camera_frames": 8207,
+      "duration_s": 382.0274264514446,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.82207427875869,
+        "Control": 99.9999976849482,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km37_rolling_noleadin",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_210321.h5",
+      "frames": 8130,
+      "camera_frames": 8130,
+      "duration_s": 377.1328816115856,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.82552560063789,
+        "Control": 99.99999587886725,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km3_steep_curve",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_210949.h5",
+      "frames": 8247,
+      "camera_frames": 8247,
+      "duration_s": 382.4154720008373,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.82871795833857,
+        "Control": 99.9999940690922,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km180_descent",
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake/recording_20261205_211622.h5",
+      "frames": 8184,
+      "camera_frames": 8184,
+      "duration_s": 382.12698274850845,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.90311951816749,
+        "Control": 99.99999889108716,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h7_straight_catchup",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_212327.h5",
+      "frames": 2505,
+      "camera_frames": 2505,
+      "duration_s": 120.01760125160217,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.89462076922953,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h8_curve_catchup",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_212542.h5",
+      "frames": 1871,
+      "camera_frames": 1871,
+      "duration_s": 89.97197964787483,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.8018022552288,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h9_adjacent_lane_parallel_reject",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_212726.h5",
+      "frames": 1908,
+      "camera_frames": 1908,
+      "duration_s": 89.95474281907082,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.77070339894793,
+        "Control": 99.99999880141249,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h10_oncoming_straight_reject",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_212910.h5",
+      "frames": 1910,
+      "camera_frames": 1910,
+      "duration_s": 89.98643839359283,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.79279139146537,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_h11_freeflow_mild_curve",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_213054.h5",
+      "frames": 1915,
+      "camera_frames": 1915,
+      "duration_s": 89.99913936853409,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.79055194930521,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "hill_g1_grade_following",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_213249.h5",
+      "frames": 1899,
+      "camera_frames": 1899,
+      "duration_s": 89.97930240631104,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.86856430978048,
+        "Control": 99.99998044895295,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "hill_g2_stop_on_grade",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_213434.h5",
+      "frames": 1912,
+      "camera_frames": 1912,
+      "duration_s": 89.94115713238716,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.99930983871575,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 99.75,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_3lane_l4_stay_when_unsafe",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_213617.h5",
+      "frames": 1889,
+      "camera_frames": 1889,
+      "duration_s": 89.9653300344944,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.8739315831264,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_3lane_l3_abort_accelerating_follower",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_213803.h5",
+      "frames": 1903,
+      "camera_frames": 1903,
+      "duration_s": 89.99982649087906,
+      "layers": {
+        "Perception": 99.83447188649501,
+        "Trajectory": 99.00439662443054,
+        "Control": 99.99998344644703,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_3lane_l5_pass_and_return",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_213948.h5",
+      "frames": 1905,
+      "camera_frames": 1905,
+      "duration_s": 89.98034155368805,
+      "layers": {
+        "Perception": 99.84251968503936,
+        "Trajectory": 99.20544801139997,
+        "Control": 99.99999739454834,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_3lane_l3c_reactive_aggressive_follower",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_214135.h5",
+      "frames": 1901,
+      "camera_frames": 1901,
+      "duration_s": 89.98106443881989,
+      "layers": {
+        "Perception": 99.69226722777485,
+        "Trajectory": 99.09839481908828,
+        "Control": 99.99999393619885,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "highway_3lane_l3d_two_reactive_followers",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_214332.h5",
+      "frames": 1903,
+      "camera_frames": 1903,
+      "duration_s": 89.98253190517426,
+      "layers": {
+        "Perception": 99.70835522858644,
+        "Trajectory": 99.18954395327277,
+        "Control": 99.99999179276466,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km53_c2_stop_go_blocked",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_214519.h5",
+      "frames": 1877,
+      "camera_frames": 1877,
+      "duration_s": 89.98344826698303,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.96880277356529,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km3_c3_hard_brake",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_214704.h5",
+      "frames": 1873,
+      "camera_frames": 1873,
+      "duration_s": 89.98521214723587,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.98102872429232,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km37_c4_abort_accelerating_follower",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_214848.h5",
+      "frames": 2542,
+      "camera_frames": 2542,
+      "duration_s": 119.93364506959915,
+      "layers": {
+        "Perception": 99.88788355625492,
+        "Trajectory": 99.30844728665001,
+        "Control": 99.99998946087946,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km3_c5_brake_to_stop",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215104.h5",
+      "frames": 1886,
+      "camera_frames": 1886,
+      "duration_s": 89.93371319770813,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.97826363004678,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km37_c6_steady_follow_blocked",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215248.h5",
+      "frames": 2516,
+      "camera_frames": 2516,
+      "duration_s": 120.05028042197227,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.95442537453484,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km53_c7_stop_go_free_lane",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215514.h5",
+      "frames": 1890,
+      "camera_frames": 1890,
+      "duration_s": 89.96125239133835,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.96967555550494,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "s_loop",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215700.h5",
+      "frames": 1236,
+      "camera_frames": 1236,
+      "duration_s": 58.287230491638184,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.04579030110209,
+        "Control": 99.99992372932505,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 99.7463196827993,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "speed_hold_authority",
+        "map_odometer_vs_gt"
+      ]
+    },
+    {
+      "track": "highway_65",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215812.h5",
+      "frames": 1263,
+      "camera_frames": 1263,
+      "duration_s": 59.96546417474747,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.85034010684059,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "sweeping_highway",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_215926.h5",
+      "frames": 1269,
+      "camera_frames": 1269,
+      "duration_s": 59.9638694524765,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.71926773545904,
+        "Control": 99.99998999189134,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "mixed_radius",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_220040.h5",
+      "frames": 1281,
+      "camera_frames": 1281,
+      "duration_s": 59.94084146618843,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.72787070618983,
+        "Control": 99.99996280750864,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": [
+        "throttle_band"
+      ]
+    },
+    {
+      "track": "i79_nb_km53_climb",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_220154.h5",
+      "frames": 8091,
+      "camera_frames": 8091,
+      "duration_s": 382.3227568566799,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.87848198513674,
+        "Control": 99.99999633988978,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km37_rolling",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_220843.h5",
+      "frames": 8098,
+      "camera_frames": 8098,
+      "duration_s": 382.00001883506775,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.84461465782738,
+        "Control": 99.99999341116586,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km37_rolling_noleadin",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_221520.h5",
+      "frames": 8012,
+      "camera_frames": 8012,
+      "duration_s": 377.02945268154144,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.8375281029378,
+        "Control": 99.99999362402804,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km3_steep_curve",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_222152.h5",
+      "frames": 8105,
+      "camera_frames": 8105,
+      "duration_s": 382.4278655350208,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.83241160805879,
+        "Control": 99.99999529299666,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    },
+    {
+      "track": "i79_nb_km180_descent",
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-asleep/recording_20261205_222830.h5",
+      "frames": 8082,
+      "camera_frames": 8082,
+      "duration_s": 382.07813119888306,
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.91592148127755,
+        "Control": 99.9999974221631,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "warnings": []
+    }
+  ]
+}

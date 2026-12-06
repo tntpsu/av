@@ -1,0 +1,15 @@
+acc:
+  cutout_speed_mps: 0.05
+  detection_range_m: 150.0
+  disengage_ramp_mps2: 2.0
+  enabled: true
+  fallback_frames: 5
+  gap_alpha: 0.3
+  idm_comfortable_decel_mps2: 2.5
+  idm_max_accel_mps2: 2.0
+  min_gap_s0_m: 2.0
+  rate_alpha: 0.2
+  reengage_frames: 3
+  target_gap_time_headway_s: 2.5
+perception:
+  single_line_completion: lane_model_width

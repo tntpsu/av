@@ -1,0 +1,22 @@
+[
+  {
+    "path": "perception/models/segmentation_model.py",
+    "before": "8c1fdea37d024d9092f2d67d682ca2269cec7e25b410d0f78a47b1ebefb8e356",
+    "after": "4d26e6afa4434f2fa9d8177a574d65a5a6f15b0e6cc8dc86bc89019d9d8a22a6"
+  },
+  {
+    "path": "training/scripts/train_geometry_candidate.py",
+    "before": "08b55f692f6664c97f496b3d3e8a150a9ff65f5c6cb82fdeaefa1f78518e42a1",
+    "after": "1bdc0170a57fa48f948148c55e7e57f029b5e00c7458f02611e4f9eceffaaa27"
+  },
+  {
+    "path": "tests/test_geometry_candidate.py",
+    "before": "8d32f3c68779978561e04f9f92df3f0f076677eb454bc156d830d6e854b78a46",
+    "after": "36e012e2daada96550554c1e64d84ea6c34f5cbe28346020d649010735bb4f24"
+  },
+  {
+    "path": "tests/test_segmentation_refinement.py",
+    "before": null,
+    "after": "6b15b9310b44199b03382d66207659b9d5d236b3879b216348c3fd78127991b0"
+  }
+]

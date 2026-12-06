@@ -1,0 +1,1090 @@
+[
+  {
+    "label": "A_L3b_asleep",
+    "arm": "A",
+    "track": "L3b",
+    "regime": "asleep",
+    "started_at": "2026-12-05T10:28:54.529473",
+    "launch_exit": 0,
+    "valid": true,
+    "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-width-ab-20261205/A_L3b_asleep/recording_20261205_102908.h5",
+    "cadence": {
+      "pattern": "asleep",
+      "n_intervals": 1917,
+      "dt_median_ms": 35.2100000000064,
+      "dt_mean_ms": 46.93019896713615,
+      "regular_fraction": 0.02764736567553469,
+      "regular_window_ms": [
+        47.0,
+        53.0
+      ],
+      "render_hz": 57.53263252839116,
+      "render_state": "free-running",
+      "render_frames_per_control": {
+        "2": 0.6395409494001043,
+        "3": 0.02764736567553469,
+        "4": 0.32968179447052687,
+        "other": 0.003129890453834161
+      },
+      "clock_field": "vehicle/timestamps"
+    },
+    "switches": {
+      "lane_assignment": "nearest_pair",
+      "single_line_completion": "lane_model"
+    },
+    "frames": 1918,
+    "duration": 89.93157052993774,
+    "collisions": 0,
+    "emergency_stops": 0,
+    "lint": {
+      "PASS": 33,
+      "WARN": 0,
+      "FAIL": 0,
+      "SKIP": 11,
+      "fail_ids": [],
+      "warn_ids": []
+    },
+    "layers": {
+      "Perception": 0.0,
+      "Trajectory": 99.24525673948025,
+      "Control": 99.99999073937747,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "SpeedCompliance": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "overall": 88.92205399020403,
+    "perception": {
+      "lane_detection_rate": 100.0,
+      "lane_detection_basis": "lane_pair",
+      "lane_pair_delivery_rate": 100.0,
+      "two_line_detection_rate": 43.16996871741397,
+      "lane_pair_fields_available": true,
+      "accuracy_scoring_enabled": true,
+      "lane_accuracy": {
+        "status": "measured",
+        "frame": "recorded_lookahead_gt",
+        "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+        "eligible_frames": 1530,
+        "valid_frames": 1530,
+        "coverage_pct": 100.0,
+        "centre_median_abs_m": 1.8764378428459167,
+        "width_median_abs_m": 3.733839511871338,
+        "penalty": 100.0,
+        "stretches": [
+          {
+            "start_frame": 0,
+            "end_frame": 738,
+            "frames": 739,
+            "centre_median_abs_m": 0.005216002464294434,
+            "width_median_abs_m": 0.057891011238098145,
+            "gt_width_m": 3.600000023841858,
+            "penalty": 0.0
+          },
+          {
+            "start_frame": 931,
+            "end_frame": 992,
+            "frames": 62,
+            "centre_median_abs_m": 0.022939175367355347,
+            "width_median_abs_m": 0.04307115077972412,
+            "gt_width_m": 3.600000262260437,
+            "penalty": 0.0
+          },
+          {
+            "start_frame": 1189,
+            "end_frame": 1917,
+            "frames": 729,
+            "centre_median_abs_m": 1.8764378428459167,
+            "width_median_abs_m": 3.733839511871338,
+            "gt_width_m": 3.6000001430511475,
+            "penalty": 100.0
+          }
+        ]
+      },
+      "perception_confidence_mean": 0.4063185453414917,
+      "perception_jumps_detected": 0,
+      "perception_instability_detected": 0,
+      "perception_extreme_coeffs_detected": 0,
+      "perception_invalid_width_detected": 0,
+      "stale_perception_rate": 28.102189781021895,
+      "stale_raw_rate": 28.102189781021895,
+      "stale_hard_rate": 0.6777893639207508,
+      "stale_fallback_visibility_rate": 27.424400417101147,
+      "blind_perception_rate": 0.0,
+      "blind_perception_penalty": 0.0,
+      "perception_stability_score": 85.0,
+      "lane_position_variance": 0.0031290799037162705,
+      "perception_stability_reference": "gt_residual",
+      "perception_centre_bias_m": -0.9083290589011572,
+      "perception_centre_rms_error_m": 1.3104330321215143,
+      "lane_width_variance": 0.0007484148709204027,
+      "lane_line_jitter_p95": 0.2199031114578247,
+      "lane_line_jitter_p99": 0.3113294541835785,
+      "reference_jitter_p95": 0.14249993860721588,
+      "reference_jitter_p99": 0.15000009536743164,
+      "single_lane_rate": 56.83003128258603,
+      "right_lane_low_visibility_rate": 56.83003128258603,
+      "right_lane_edge_contact_rate": 0.0,
+      "left_lane_low_visibility_rate": 56.51720542231491
+    },
+    "lc": {
+      "status": "ok",
+      "scored": true,
+      "target_source": "control/target_lane_index",
+      "lane_count": 3,
+      "lane_width_m": 3.6000001430511475,
+      "in_band_m": 0.9000000715255737,
+      "n_eligible": 1707,
+      "eligible_pct": 88.99895724713242,
+      "time_in_target_lane_frac": 1.0,
+      "ct_target_abs_p95_m": 2.958052110671991,
+      "lane_changes": [
+        {
+          "frame": 739,
+          "t_s": 35.02,
+          "from": 2,
+          "to": 1,
+          "outcome": "success",
+          "completion_s": 3.88
+        },
+        {
+          "frame": 993,
+          "t_s": 46.93,
+          "from": 1,
+          "to": 0,
+          "outcome": "success",
+          "completion_s": 4.23
+        }
+      ],
+      "n_changes": 2,
+      "n_success": 2,
+      "n_aborted_justified": 0,
+      "abort_returns": [],
+      "n_failed": 0,
+      "n_incomplete": 0,
+      "n_aborted": 0,
+      "unintended_crossings": [],
+      "n_unintended_crossings": 0,
+      "n_abort_crossings": 0,
+      "lateral_accel_p95_mps2": 0.6741178631782487,
+      "lateral_jerk_p95_mps3": 0.6534784100948372,
+      "min_lead_gap_m": 0.0,
+      "lateral_rate_clock": "physics_step",
+      "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+    },
+    "scenario_gate_exit": 2,
+    "coverage_pass": false
+  },
+  {
+    "label": "B_L3b_asleep",
+    "arm": "B",
+    "track": "L3b",
+    "regime": "asleep",
+    "started_at": "2026-12-05T10:30:49.789656",
+    "launch_exit": 0,
+    "valid": true,
+    "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-width-ab-20261205/B_L3b_asleep/recording_20261205_103052.h5",
+    "cadence": {
+      "pattern": "asleep",
+      "n_intervals": 1915,
+      "dt_median_ms": 35.29430000000389,
+      "dt_mean_ms": 46.98846558746736,
+      "regular_fraction": 0.05378590078328982,
+      "regular_window_ms": [
+        47.0,
+        53.0
+      ],
+      "render_hz": 57.61117383238461,
+      "render_state": "free-running",
+      "render_frames_per_control": {
+        "2": 0.6214099216710183,
+        "3": 0.05483028720626632,
+        "4": 0.3216710182767624,
+        "other": 0.002088772845952991
+      },
+      "clock_field": "vehicle/timestamps"
+    },
+    "switches": {
+      "lane_assignment": "nearest_pair",
+      "single_line_completion": "lane_model_width"
+    },
+    "frames": 1916,
+    "duration": 89.98254427313805,
+    "collisions": 0,
+    "emergency_stops": 0,
+    "lint": {
+      "PASS": 33,
+      "WARN": 0,
+      "FAIL": 0,
+      "SKIP": 11,
+      "fail_ids": [],
+      "warn_ids": []
+    },
+    "layers": {
+      "Perception": 96.91388308977035,
+      "Trajectory": 99.21481356936641,
+      "Control": 99.99999421625132,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "SpeedCompliance": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "overall": 99.48013759537014,
+    "perception": {
+      "lane_detection_rate": 100.0,
+      "lane_detection_basis": "lane_pair",
+      "lane_pair_delivery_rate": 100.0,
+      "two_line_detection_rate": 42.90187891440501,
+      "lane_pair_fields_available": true,
+      "accuracy_scoring_enabled": true,
+      "lane_accuracy": {
+        "status": "measured",
+        "frame": "recorded_lookahead_gt",
+        "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+        "eligible_frames": 1522,
+        "valid_frames": 1522,
+        "coverage_pct": 100.0,
+        "centre_median_abs_m": 0.024859309196472168,
+        "width_median_abs_m": 0.05470395088195801,
+        "penalty": 0.0,
+        "stretches": [
+          {
+            "start_frame": 0,
+            "end_frame": 732,
+            "frames": 733,
+            "centre_median_abs_m": 0.00658261775970459,
+            "width_median_abs_m": 0.05470395088195801,
+            "gt_width_m": 3.600000023841858,
+            "penalty": 0.0
+          },
+          {
+            "start_frame": 930,
+            "end_frame": 991,
+            "frames": 62,
+            "centre_median_abs_m": 0.022863417863845825,
+            "width_median_abs_m": 0.021085023880004883,
+            "gt_width_m": 3.6000001430511475,
+            "penalty": 0.0
+          },
+          {
+            "start_frame": 1189,
+            "end_frame": 1915,
+            "frames": 727,
+            "centre_median_abs_m": 0.024859309196472168,
+            "width_median_abs_m": 1.0967254638671875e-05,
+            "gt_width_m": 3.600000739097595,
+            "penalty": 0.0
+          }
+        ]
+      },
+      "perception_confidence_mean": 0.40687528252601624,
+      "perception_jumps_detected": 0,
+      "perception_instability_detected": 0,
+      "perception_extreme_coeffs_detected": 0,
+      "perception_invalid_width_detected": 0,
+      "stale_perception_rate": 28.39248434237996,
+      "stale_raw_rate": 28.39248434237996,
+      "stale_hard_rate": 0.5741127348643006,
+      "stale_fallback_visibility_rate": 27.818371607515658,
+      "blind_perception_rate": 0.0,
+      "blind_perception_penalty": 0.0,
+      "perception_stability_score": 85.0,
+      "lane_position_variance": 0.004011883542425582,
+      "perception_stability_reference": "gt_residual",
+      "perception_centre_bias_m": -0.01814456681541012,
+      "perception_centre_rms_error_m": 0.06798057609971854,
+      "lane_width_variance": 0.0005451492848338112,
+      "lane_line_jitter_p95": 0.22659030556678772,
+      "lane_line_jitter_p99": 0.36686694622039795,
+      "reference_jitter_p95": 0.11999991536140442,
+      "reference_jitter_p99": 0.15000000596046448,
+      "single_lane_rate": 57.09812108559499,
+      "right_lane_low_visibility_rate": 57.09812108559499,
+      "right_lane_edge_contact_rate": 0.0,
+      "left_lane_low_visibility_rate": 56.73277661795407
+    },
+    "lc": {
+      "status": "ok",
+      "scored": true,
+      "target_source": "control/target_lane_index",
+      "lane_count": 3,
+      "lane_width_m": 3.6000001430511475,
+      "in_band_m": 0.9000000715255737,
+      "n_eligible": 1706,
+      "eligible_pct": 89.03966597077245,
+      "time_in_target_lane_frac": 1.0,
+      "ct_target_abs_p95_m": 2.9717955589294434,
+      "lane_changes": [
+        {
+          "frame": 733,
+          "t_s": 34.88,
+          "from": 2,
+          "to": 1,
+          "outcome": "success",
+          "completion_s": 3.92
+        },
+        {
+          "frame": 992,
+          "t_s": 46.75,
+          "from": 1,
+          "to": 0,
+          "outcome": "success",
+          "completion_s": 4.22
+        }
+      ],
+      "n_changes": 2,
+      "n_success": 2,
+      "n_aborted_justified": 0,
+      "abort_returns": [],
+      "n_failed": 0,
+      "n_incomplete": 0,
+      "n_aborted": 0,
+      "unintended_crossings": [],
+      "n_unintended_crossings": 0,
+      "n_abort_crossings": 0,
+      "lateral_accel_p95_mps2": 0.6733024623244798,
+      "lateral_jerk_p95_mps3": 0.6629724303882416,
+      "min_lead_gap_m": 0.0,
+      "lateral_rate_clock": "physics_step",
+      "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+    },
+    "scenario_gate_exit": 0,
+    "coverage_pass": true
+  },
+  {
+    "label": "A_L3_asleep",
+    "arm": "A",
+    "track": "L3",
+    "regime": "asleep",
+    "started_at": "2026-12-05T10:32:31.551418",
+    "launch_exit": 0,
+    "valid": true,
+    "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-width-ab-20261205/A_L3_asleep/recording_20261205_103234.h5",
+    "cadence": {
+      "pattern": "asleep",
+      "n_intervals": 1882,
+      "dt_median_ms": 35.42210000000079,
+      "dt_mean_ms": 47.791243889479276,
+      "regular_fraction": 0.039851222104144525,
+      "regular_window_ms": [
+        47.0,
+        53.0
+      ],
+      "render_hz": 57.56662389228708,
+      "render_state": "free-running",
+      "render_frames_per_control": {
+        "2": 0.6078639744952179,
+        "3": 0.039319872476089264,
+        "4": 0.34962805526036134,
+        "other": 0.0031880977683315104
+      },
+      "clock_field": "vehicle/timestamps"
+    },
+    "switches": {
+      "lane_assignment": "nearest_pair",
+      "single_line_completion": "lane_model"
+    },
+    "frames": 1883,
+    "duration": 89.94795334339142,
+    "collisions": 0,
+    "emergency_stops": 0,
+    "lint": {
+      "PASS": 33,
+      "WARN": 0,
+      "FAIL": 0,
+      "SKIP": 11,
+      "fail_ids": [],
+      "warn_ids": []
+    },
+    "layers": {
+      "Perception": 98.03929899097186,
+      "Trajectory": 99.03853099134156,
+      "Control": 99.9999920197694,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "SpeedCompliance": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "overall": 99.56164528329364,
+    "perception": {
+      "lane_detection_rate": 100.0,
+      "lane_detection_basis": "lane_pair",
+      "lane_pair_delivery_rate": 100.0,
+      "two_line_detection_rate": 71.26925119490176,
+      "lane_pair_fields_available": true,
+      "accuracy_scoring_enabled": true,
+      "lane_accuracy": {
+        "status": "measured",
+        "frame": "recorded_lookahead_gt",
+        "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+        "eligible_frames": 1292,
+        "valid_frames": 1292,
+        "coverage_pct": 100.0,
+        "centre_median_abs_m": 0.02432483434677124,
+        "width_median_abs_m": 0.05394279956817627,
+        "penalty": 0.0,
+        "stretches": [
+          {
+            "start_frame": 0,
+            "end_frame": 733,
+            "frames": 734,
+            "centre_median_abs_m": 0.004973709583282471,
+            "width_median_abs_m": 0.05394279956817627,
+            "gt_width_m": 3.600000023841858,
+            "penalty": 0.0
+          },
+          {
+            "start_frame": 1132,
+            "end_frame": 1394,
+            "frames": 263,
+            "centre_median_abs_m": 0.02432483434677124,
+            "width_median_abs_m": 0.030849099159240723,
+            "gt_width_m": 3.600000262260437,
+            "penalty": 0.0
+          },
+          {
+            "start_frame": 1588,
+            "end_frame": 1882,
+            "frames": 295,
+            "centre_median_abs_m": 0.011709332466125488,
+            "width_median_abs_m": 0.05228710174560547,
+            "gt_width_m": 3.5999995470046997,
+            "penalty": 0.0
+          }
+        ]
+      },
+      "perception_confidence_mean": 0.493205726146698,
+      "perception_jumps_detected": 0,
+      "perception_instability_detected": 0,
+      "perception_extreme_coeffs_detected": 0,
+      "perception_invalid_width_detected": 0,
+      "stale_perception_rate": 47.371216144450344,
+      "stale_raw_rate": 47.371216144450344,
+      "stale_hard_rate": 0.5841741901221456,
+      "stale_fallback_visibility_rate": 46.7870419543282,
+      "blind_perception_rate": 0.0,
+      "blind_perception_penalty": 0.0,
+      "perception_stability_score": 90.63462559745088,
+      "lane_position_variance": 0.002373132586258,
+      "perception_stability_reference": "gt_residual",
+      "perception_centre_bias_m": -0.015567323925325376,
+      "perception_centre_rms_error_m": 0.05278925333691959,
+      "lane_width_variance": 0.0033186636765912686,
+      "lane_line_jitter_p95": 0.24105499684810638,
+      "lane_line_jitter_p99": 0.3360477685928345,
+      "reference_jitter_p95": 0.12000000476837158,
+      "reference_jitter_p99": 0.15000000596046448,
+      "single_lane_rate": 28.73074880509825,
+      "right_lane_low_visibility_rate": 28.73074880509825,
+      "right_lane_edge_contact_rate": 0.0,
+      "left_lane_low_visibility_rate": 28.73074880509825
+    },
+    "lc": {
+      "status": "ok",
+      "scored": true,
+      "target_source": "control/target_lane_index",
+      "lane_count": 3,
+      "lane_width_m": 3.6000001430511475,
+      "in_band_m": 0.9000000715255737,
+      "n_eligible": 1673,
+      "eligible_pct": 88.84758364312268,
+      "time_in_target_lane_frac": 1.0,
+      "ct_target_abs_p95_m": 3.44110403060913,
+      "lane_changes": [
+        {
+          "frame": 734,
+          "t_s": 35.45,
+          "from": 2,
+          "to": 1,
+          "outcome": "aborted_justified",
+          "completion_s": null
+        },
+        {
+          "frame": 937,
+          "t_s": 45.28,
+          "from": 2,
+          "to": 1,
+          "outcome": "success",
+          "completion_s": 5.07
+        },
+        {
+          "frame": 1395,
+          "t_s": 67.07,
+          "from": 1,
+          "to": 2,
+          "outcome": "success",
+          "completion_s": 4.28
+        }
+      ],
+      "n_changes": 3,
+      "n_success": 2,
+      "n_aborted_justified": 1,
+      "abort_returns": [
+        {
+          "frame": 758,
+          "t_s": 36.61
+        }
+      ],
+      "n_failed": 0,
+      "n_incomplete": 0,
+      "n_aborted": 0,
+      "unintended_crossings": [],
+      "n_unintended_crossings": 0,
+      "n_abort_crossings": 0,
+      "lateral_accel_p95_mps2": 0.4818463325501946,
+      "lateral_jerk_p95_mps3": 0.49323379993623884,
+      "min_lead_gap_m": 0.0,
+      "lateral_rate_clock": "physics_step",
+      "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+    },
+    "scenario_gate_exit": 0,
+    "coverage_pass": true
+  },
+  {
+    "label": "B_L3_asleep",
+    "arm": "B",
+    "track": "L3",
+    "regime": "asleep",
+    "started_at": "2026-12-05T10:34:13.205466",
+    "launch_exit": 0,
+    "valid": true,
+    "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-width-ab-20261205/B_L3_asleep/recording_20261205_103415.h5",
+    "cadence": {
+      "pattern": "asleep",
+      "n_intervals": 1892,
+      "dt_median_ms": 35.2810500000027,
+      "dt_mean_ms": 47.54411924418605,
+      "regular_fraction": 0.039112050739957716,
+      "regular_window_ms": [
+        47.0,
+        53.0
+      ],
+      "render_hz": 57.673759470169436,
+      "render_state": "free-running",
+      "render_frames_per_control": {
+        "2": 0.6136363636363636,
+        "3": 0.03858350951374207,
+        "4": 0.34460887949260044,
+        "other": 0.003171247357293794
+      },
+      "clock_field": "vehicle/timestamps"
+    },
+    "switches": {
+      "lane_assignment": "nearest_pair",
+      "single_line_completion": "lane_model_width"
+    },
+    "frames": 1893,
+    "duration": 89.9542538523674,
+    "collisions": 0,
+    "emergency_stops": 0,
+    "lint": {
+      "PASS": 33,
+      "WARN": 0,
+      "FAIL": 0,
+      "SKIP": 11,
+      "fail_ids": [],
+      "warn_ids": []
+    },
+    "layers": {
+      "Perception": 98.17643951399894,
+      "Trajectory": 99.02121165248893,
+      "Control": 99.99999147963734,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "SpeedCompliance": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "overall": 99.5725498627421,
+    "perception": {
+      "lane_detection_rate": 100.0,
+      "lane_detection_basis": "lane_pair",
+      "lane_pair_delivery_rate": 100.0,
+      "two_line_detection_rate": 72.63602746962493,
+      "lane_pair_fields_available": true,
+      "accuracy_scoring_enabled": true,
+      "lane_accuracy": {
+        "status": "measured",
+        "frame": "recorded_lookahead_gt",
+        "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+        "eligible_frames": 1295,
+        "valid_frames": 1295,
+        "coverage_pct": 100.0,
+        "centre_median_abs_m": 0.023006796836853027,
+        "width_median_abs_m": 0.05162322521209717,
+        "penalty": 0.0,
+        "stretches": [
+          {
+            "start_frame": 0,
+            "end_frame": 732,
+            "frames": 733,
+            "centre_median_abs_m": 0.006114482879638672,
+            "width_median_abs_m": 0.05162322521209717,
+            "gt_width_m": 3.600000023841858,
+            "penalty": 0.0
+          },
+          {
+            "start_frame": 1136,
+            "end_frame": 1406,
+            "frames": 271,
+            "centre_median_abs_m": 0.023006796836853027,
+            "width_median_abs_m": 0.020666956901550293,
+            "gt_width_m": 3.5999993085861206,
+            "penalty": 0.0
+          },
+          {
+            "start_frame": 1602,
+            "end_frame": 1892,
+            "frames": 291,
+            "centre_median_abs_m": 0.016589581966400146,
+            "width_median_abs_m": 0.04644274711608887,
+            "gt_width_m": 3.600002884864807,
+            "penalty": 0.0
+          }
+        ]
+      },
+      "perception_confidence_mean": 0.4938858151435852,
+      "perception_jumps_detected": 0,
+      "perception_instability_detected": 0,
+      "perception_extreme_coeffs_detected": 0,
+      "perception_invalid_width_detected": 0,
+      "stale_perception_rate": 47.86053882725832,
+      "stale_raw_rate": 47.86053882725832,
+      "stale_hard_rate": 0.5810882197569995,
+      "stale_fallback_visibility_rate": 47.279450607501325,
+      "blind_perception_rate": 0.0,
+      "blind_perception_penalty": 0.0,
+      "perception_stability_score": 91.31801373481247,
+      "lane_position_variance": 0.0024104087896717266,
+      "perception_stability_reference": "gt_residual",
+      "perception_centre_bias_m": -0.012802764071460856,
+      "perception_centre_rms_error_m": 0.05268195605725597,
+      "lane_width_variance": 0.0032856501334798008,
+      "lane_line_jitter_p95": 0.2424841970205307,
+      "lane_line_jitter_p99": 0.35433509945869446,
+      "reference_jitter_p95": 0.11999999731779099,
+      "reference_jitter_p99": 0.15000000596046448,
+      "single_lane_rate": 27.363972530375065,
+      "right_lane_low_visibility_rate": 27.363972530375065,
+      "right_lane_edge_contact_rate": 0.0,
+      "left_lane_low_visibility_rate": 27.363972530375065
+    },
+    "lc": {
+      "status": "ok",
+      "scored": true,
+      "target_source": "control/target_lane_index",
+      "lane_count": 3,
+      "lane_width_m": 3.6000001430511475,
+      "in_band_m": 0.9000000715255737,
+      "n_eligible": 1687,
+      "eligible_pct": 89.11780243000528,
+      "time_in_target_lane_frac": 1.0,
+      "ct_target_abs_p95_m": 3.4489158153533923,
+      "lane_changes": [
+        {
+          "frame": 733,
+          "t_s": 35.23,
+          "from": 2,
+          "to": 1,
+          "outcome": "aborted_justified",
+          "completion_s": null
+        },
+        {
+          "frame": 943,
+          "t_s": 45.3,
+          "from": 2,
+          "to": 1,
+          "outcome": "success",
+          "completion_s": 5.09
+        },
+        {
+          "frame": 1407,
+          "t_s": 67.27,
+          "from": 1,
+          "to": 2,
+          "outcome": "success",
+          "completion_s": 4.24
+        }
+      ],
+      "n_changes": 3,
+      "n_success": 2,
+      "n_aborted_justified": 1,
+      "abort_returns": [
+        {
+          "frame": 759,
+          "t_s": 36.45
+        }
+      ],
+      "n_failed": 0,
+      "n_incomplete": 0,
+      "n_aborted": 0,
+      "unintended_crossings": [],
+      "n_unintended_crossings": 0,
+      "n_abort_crossings": 0,
+      "lateral_accel_p95_mps2": 0.48251946767178183,
+      "lateral_jerk_p95_mps3": 0.43315971580656065,
+      "min_lead_gap_m": 0.0,
+      "lateral_rate_clock": "physics_step",
+      "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+    },
+    "scenario_gate_exit": 0,
+    "coverage_pass": true
+  },
+  {
+    "label": "A_L3b_awake",
+    "arm": "A",
+    "track": "L3b",
+    "regime": "awake",
+    "started_at": "2026-12-05T10:35:55.161336",
+    "launch_exit": 0,
+    "valid": true,
+    "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-width-ab-20261205/A_L3b_awake/recording_20261205_103557.h5",
+    "cadence": {
+      "pattern": "awake-mixed",
+      "n_intervals": 1941,
+      "dt_median_ms": 49.99929999999608,
+      "dt_mean_ms": 46.35334597630087,
+      "regular_fraction": 0.5342606903657908,
+      "regular_window_ms": [
+        47.0,
+        53.0
+      ],
+      "render_hz": 59.772927853777055,
+      "render_state": "vsync-locked",
+      "render_frames_per_control": {
+        "2": 0.35600206079340546,
+        "3": 0.5337454920144256,
+        "4": 0.10200927357032458,
+        "other": 0.008243173621844457
+      },
+      "clock_field": "vehicle/timestamps"
+    },
+    "switches": {
+      "lane_assignment": "nearest_pair",
+      "single_line_completion": "lane_model"
+    },
+    "frames": 1942,
+    "duration": 90.0073025226593,
+    "collisions": 0,
+    "emergency_stops": 0,
+    "lint": {
+      "PASS": 33,
+      "WARN": 0,
+      "FAIL": 0,
+      "SKIP": 11,
+      "fail_ids": [],
+      "warn_ids": []
+    },
+    "layers": {
+      "Perception": 96.91503604531411,
+      "Trajectory": 99.16434878197234,
+      "Control": 99.99999894034539,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "SpeedCompliance": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "overall": 99.46847497760601,
+    "perception": {
+      "lane_detection_rate": 100.0,
+      "lane_detection_basis": "lane_pair",
+      "lane_pair_delivery_rate": 100.0,
+      "two_line_detection_rate": 44.026776519052525,
+      "lane_pair_fields_available": true,
+      "accuracy_scoring_enabled": true,
+      "lane_accuracy": {
+        "status": "measured",
+        "frame": "recorded_lookahead_gt",
+        "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+        "eligible_frames": 1552,
+        "valid_frames": 1552,
+        "coverage_pct": 100.0,
+        "centre_median_abs_m": 0.09004771709442139,
+        "width_median_abs_m": 0.15777301788330078,
+        "penalty": 0.0,
+        "stretches": [
+          {
+            "start_frame": 0,
+            "end_frame": 757,
+            "frames": 758,
+            "centre_median_abs_m": 0.005519449710845947,
+            "width_median_abs_m": 0.05815017223358154,
+            "gt_width_m": 3.600000023841858,
+            "penalty": 0.0
+          },
+          {
+            "start_frame": 952,
+            "end_frame": 1014,
+            "frames": 63,
+            "centre_median_abs_m": 0.02202582359313965,
+            "width_median_abs_m": 0.0321429967880249,
+            "gt_width_m": 3.6000001430511475,
+            "penalty": 0.0
+          },
+          {
+            "start_frame": 1211,
+            "end_frame": 1941,
+            "frames": 731,
+            "centre_median_abs_m": 0.09004771709442139,
+            "width_median_abs_m": 0.15777301788330078,
+            "gt_width_m": 3.6000003814697266,
+            "penalty": 0.0
+          }
+        ]
+      },
+      "perception_confidence_mean": 0.406746506690979,
+      "perception_jumps_detected": 0,
+      "perception_instability_detected": 0,
+      "perception_extreme_coeffs_detected": 0,
+      "perception_invalid_width_detected": 0,
+      "stale_perception_rate": 29.351184346035016,
+      "stale_raw_rate": 29.351184346035016,
+      "stale_hard_rate": 0.5664263645726055,
+      "stale_fallback_visibility_rate": 28.784757981462413,
+      "blind_perception_rate": 0.0,
+      "blind_perception_penalty": 0.0,
+      "perception_stability_score": 85.0,
+      "lane_position_variance": 0.0041731893991332316,
+      "perception_stability_reference": "gt_residual",
+      "perception_centre_bias_m": -0.05792383926430928,
+      "perception_centre_rms_error_m": 0.10109679237574193,
+      "lane_width_variance": 0.0006034343035051294,
+      "lane_line_jitter_p95": 0.2373342514038086,
+      "lane_line_jitter_p99": 0.3616292178630829,
+      "reference_jitter_p95": 0.12356781959533691,
+      "reference_jitter_p99": 0.15000000596046448,
+      "single_lane_rate": 55.973223480947475,
+      "right_lane_low_visibility_rate": 55.973223480947475,
+      "right_lane_edge_contact_rate": 0.0,
+      "left_lane_low_visibility_rate": 55.7157569515963
+    },
+    "lc": {
+      "status": "ok",
+      "scored": true,
+      "target_source": "control/target_lane_index",
+      "lane_count": 3,
+      "lane_width_m": 3.6000001430511475,
+      "in_band_m": 0.9000000715255737,
+      "n_eligible": 1721,
+      "eligible_pct": 88.61997940267766,
+      "time_in_target_lane_frac": 1.0,
+      "ct_target_abs_p95_m": 2.988835334777832,
+      "lane_changes": [
+        {
+          "frame": 758,
+          "t_s": 34.68,
+          "from": 2,
+          "to": 1,
+          "outcome": "success",
+          "completion_s": 3.88
+        },
+        {
+          "frame": 1015,
+          "t_s": 46.63,
+          "from": 1,
+          "to": 0,
+          "outcome": "success",
+          "completion_s": 4.18
+        }
+      ],
+      "n_changes": 2,
+      "n_success": 2,
+      "n_aborted_justified": 0,
+      "abort_returns": [],
+      "n_failed": 0,
+      "n_incomplete": 0,
+      "n_aborted": 0,
+      "unintended_crossings": [],
+      "n_unintended_crossings": 0,
+      "n_abort_crossings": 0,
+      "lateral_accel_p95_mps2": 0.6702170611048354,
+      "lateral_jerk_p95_mps3": 0.6940277417513054,
+      "min_lead_gap_m": 0.0,
+      "lateral_rate_clock": "physics_step",
+      "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+    },
+    "scenario_gate_exit": 0,
+    "coverage_pass": true
+  },
+  {
+    "label": "B_L3b_awake",
+    "arm": "B",
+    "track": "L3b",
+    "regime": "awake",
+    "started_at": "2026-12-05T10:37:37.654315",
+    "launch_exit": 0,
+    "valid": true,
+    "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-width-ab-20261205/B_L3b_awake/recording_20261205_103751.h5",
+    "cadence": {
+      "pattern": "awake-mixed",
+      "n_intervals": 1937,
+      "dt_median_ms": 49.999299999999636,
+      "dt_mean_ms": 46.454992725864734,
+      "regular_fraction": 0.4568921011874032,
+      "regular_window_ms": [
+        47.0,
+        53.0
+      ],
+      "render_hz": 59.68883983418192,
+      "render_state": "vsync-locked",
+      "render_frames_per_control": {
+        "2": 0.3954568921011874,
+        "3": 0.4568921011874032,
+        "4": 0.1362932369643779,
+        "other": 0.01135776974703151
+      },
+      "clock_field": "vehicle/timestamps"
+    },
+    "switches": {
+      "lane_assignment": "nearest_pair",
+      "single_line_completion": "lane_model_width"
+    },
+    "frames": 1938,
+    "duration": 89.98332041501999,
+    "collisions": 0,
+    "emergency_stops": 0,
+    "lint": {
+      "PASS": 33,
+      "WARN": 0,
+      "FAIL": 0,
+      "SKIP": 11,
+      "fail_ids": [],
+      "warn_ids": []
+    },
+    "layers": {
+      "Perception": 96.89938080495357,
+      "Trajectory": 99.21345018354457,
+      "Control": 99.99998606226583,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "SpeedCompliance": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "overall": 99.47823709808847,
+    "perception": {
+      "lane_detection_rate": 100.0,
+      "lane_detection_basis": "lane_pair",
+      "lane_pair_delivery_rate": 100.0,
+      "two_line_detection_rate": 44.11764705882353,
+      "lane_pair_fields_available": true,
+      "accuracy_scoring_enabled": true,
+      "lane_accuracy": {
+        "status": "measured",
+        "frame": "recorded_lookahead_gt",
+        "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+        "eligible_frames": 1540,
+        "valid_frames": 1540,
+        "coverage_pct": 100.0,
+        "centre_median_abs_m": 0.023207366466522217,
+        "width_median_abs_m": 0.052945852279663086,
+        "penalty": 0.0,
+        "stretches": [
+          {
+            "start_frame": 0,
+            "end_frame": 757,
+            "frames": 758,
+            "centre_median_abs_m": 0.006704598665237427,
+            "width_median_abs_m": 0.052945852279663086,
+            "gt_width_m": 3.600000023841858,
+            "penalty": 0.0
+          },
+          {
+            "start_frame": 957,
+            "end_frame": 1016,
+            "frames": 60,
+            "centre_median_abs_m": 0.018102049827575684,
+            "width_median_abs_m": 0.023105382919311523,
+            "gt_width_m": 3.6000001430511475,
+            "penalty": 0.0
+          },
+          {
+            "start_frame": 1216,
+            "end_frame": 1937,
+            "frames": 722,
+            "centre_median_abs_m": 0.023207366466522217,
+            "width_median_abs_m": 1.049041748046875e-05,
+            "gt_width_m": 3.5999998450279236,
+            "penalty": 0.0
+          }
+        ]
+      },
+      "perception_confidence_mean": 0.4072687327861786,
+      "perception_jumps_detected": 0,
+      "perception_instability_detected": 0,
+      "perception_extreme_coeffs_detected": 0,
+      "perception_invalid_width_detected": 0,
+      "stale_perception_rate": 28.84416924664603,
+      "stale_raw_rate": 28.84416924664603,
+      "stale_hard_rate": 0.6707946336429308,
+      "stale_fallback_visibility_rate": 28.173374613003094,
+      "blind_perception_rate": 0.0,
+      "blind_perception_penalty": 0.0,
+      "perception_stability_score": 85.0,
+      "lane_position_variance": 0.0037813820346704018,
+      "perception_stability_reference": "gt_residual",
+      "perception_centre_bias_m": -0.018213486206995977,
+      "perception_centre_rms_error_m": 0.06637872511255428,
+      "lane_width_variance": 0.0004554709328132637,
+      "lane_line_jitter_p95": 0.25,
+      "lane_line_jitter_p99": 0.3577430546283722,
+      "reference_jitter_p95": 0.12000000476837158,
+      "reference_jitter_p99": 0.15000000596046448,
+      "single_lane_rate": 55.88235294117647,
+      "right_lane_low_visibility_rate": 55.88235294117647,
+      "right_lane_edge_contact_rate": 0.0,
+      "left_lane_low_visibility_rate": 55.624355005159956
+    },
+    "lc": {
+      "status": "ok",
+      "scored": true,
+      "target_source": "control/target_lane_index",
+      "lane_count": 3,
+      "lane_width_m": 3.6000001430511475,
+      "in_band_m": 0.9000000715255737,
+      "n_eligible": 1720,
+      "eligible_pct": 88.75128998968009,
+      "time_in_target_lane_frac": 1.0,
+      "ct_target_abs_p95_m": 3.0241067409515368,
+      "lane_changes": [
+        {
+          "frame": 758,
+          "t_s": 35.0,
+          "from": 2,
+          "to": 1,
+          "outcome": "success",
+          "completion_s": 3.9
+        },
+        {
+          "frame": 1017,
+          "t_s": 46.88,
+          "from": 1,
+          "to": 0,
+          "outcome": "success",
+          "completion_s": 4.23
+        }
+      ],
+      "n_changes": 2,
+      "n_success": 2,
+      "n_aborted_justified": 0,
+      "abort_returns": [],
+      "n_failed": 0,
+      "n_incomplete": 0,
+      "n_aborted": 0,
+      "unintended_crossings": [],
+      "n_unintended_crossings": 0,
+      "n_abort_crossings": 0,
+      "lateral_accel_p95_mps2": 0.6808375803132825,
+      "lateral_jerk_p95_mps3": 0.711552641975594,
+      "min_lead_gap_m": 0.0,
+      "lateral_rate_clock": "physics_step",
+      "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+    },
+    "scenario_gate_exit": 0,
+    "coverage_pass": true
+  }
+]

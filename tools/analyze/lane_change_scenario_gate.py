@@ -15,8 +15,8 @@ each scenario's expectation table; the nightly agent copies its VERDICT and its 
     python3 tools/analyze/lane_change_scenario_gate.py --scenario highway_3lane_l4_stay_when_unsafe <rec.h5>   # override the track_id
 
 Exit code: 0 PASS, 1 WARN, 2 FAIL (3 = not a lane-change scenario / no recording). Severity: a FAIL check is a universal safety gate
-(collision, TTC, lint FAIL), a layer below `LAYER_SCORE_MIN_PASS` (Perception excepted: report-only on multi-lane roads until
-T-PERC-MULTILANE-CV-FALLBACK), or a behaviour expectation from the header; a WARN check is a header number without a registry constant
+(collision, TTC, lint FAIL), a layer below `LAYER_SCORE_MIN_PASS` (including Perception when its accuracy-aware ruler is enabled),
+or a behaviour expectation from the header; a WARN check is a header number without a registry constant
 behind it (peak path error, the 0.95 m/s² promotion bar) or a lint WARN.
 
 Corridor scenarios (2026-11-27, O2): a scenario is a lane-change scenario when it has a table in `EXPECTATIONS` — the track_id prefix is no longer
@@ -117,6 +117,7 @@ def gather(path: Path, scenario: Optional[str] = None) -> Dict[str, Any]:
     layers = dict(summary.get("layer_scores") or {})
     ex = summary.get("executive_summary") or {}
     facts["layers"] = {k: float(v) for k, v in layers.items()}
+    facts["perception_accuracy_status"] = ((summary.get("perception_quality") or {}).get("lane_accuracy") or {}).get("status", "unmeasured")
     facts["overall"] = ex.get("overall_score", ex.get("score"))
     lc = compute_lane_compliance(path) or {}
     sc = score_lane_compliance(lc) if lc.get("scored") else {"score": float("nan")}
@@ -261,8 +262,13 @@ def _universal(F: Dict[str, Any]) -> List[Check]:
     out.append(_chk("lint_warn", not lw, "WARN", f"lint WARN {lw or 0}"))
     lcs = F["lane_compliance"]["score"]
     out.append(_chk("lane_compliance", np.isfinite(lcs) and lcs >= reg.LAYER_SCORE_MIN_PASS, "FAIL", f"LaneCompliance {lcs:.1f} (gate ≥ {reg.LAYER_SCORE_MIN_PASS:.0f})"))
-    low = {k: round(v, 1) for k, v in F["layers"].items() if k != "Perception" and v < reg.LAYER_SCORE_MIN_PASS}
-    out.append(_chk("layers", not low, "FAIL", f"layers below {reg.LAYER_SCORE_MIN_PASS:.0f} (Perception report-only): {low or 'none'}"))
+    low = {k: round(v, 1) for k, v in F["layers"].items()
+           if (k != "Perception" or reg.PERCEPTION_ACCURACY_SCORING) and v < reg.LAYER_SCORE_MIN_PASS}
+    scope = "including Perception" if reg.PERCEPTION_ACCURACY_SCORING else "Perception report-only: legacy ruler"
+    out.append(_chk("layers", not low, "FAIL", f"layers below {reg.LAYER_SCORE_MIN_PASS:.0f} ({scope}): {low or 'none'}"))
+    if reg.PERCEPTION_ACCURACY_SCORING:
+        status = F.get("perception_accuracy_status", "unmeasured")
+        out.append(_chk("perception_accuracy_measured", status == "measured", "FAIL", f"Perception accuracy {status}; unmeasured is not a pass"))
     rs_viol = [v["what"] for v in F["decision_contract"].get("violations", []) if "reachable" in v["what"] or "abort point" in v["what"]]
     out.append(_chk("abort_decision_reachable_set", not rs_viol, "FAIL", f"abort decisions vs the recorded reachable set: {rs_viol or 'consistent'}"))
     out.append(_chk("not_permitted_never", F["reasons"].get("not_permitted", 0) == 0, "FAIL", f"not_permitted frames {F['reasons'].get('not_permitted', 0)}"))
@@ -528,7 +534,7 @@ def evaluate(F: Dict[str, Any]) -> Dict[str, Any]:
     to = F["tracking_overhead"]
     if to.get("changes"):
         parts.append(f"car p95 {max(c['car_p95'] for c in to['changes']):.2f}")
-    low = min(((v, k) for k, v in F["layers"].items() if k != "Perception"), default=(float("nan"), "?"))
+    low = min(((v, k) for k, v in F["layers"].items() if k != "Perception" or reg.PERCEPTION_ACCURACY_SCORING), default=(float("nan"), "?"))
     ov = F.get("overall")
     parts.append(f"lateral {ov:.1f}, min layer {low[1][:4]} {low[0]:.1f}" if isinstance(ov, (int, float)) else f"lateral n/a, min layer {low[1][:4]} {low[0]:.1f}")
     note = "(lane: " + ", ".join(parts) + ")"

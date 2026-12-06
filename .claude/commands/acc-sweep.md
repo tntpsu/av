@@ -114,7 +114,7 @@ Use `tools/analyze/acc_pipeline_analysis.py --file <recording>` to extract the r
 
 **Lane-change scenarios (L2–L5, and C1 / C4 on the corridor):** run `python3 tools/analyze/lane_change_scenario_gate.py <recording>` and copy its `VERDICT:` (exit 0 PASS /
 1 WARN / 2 FAIL) and its `note:` line. It applies each scenario's expectation table through the scorer's and the lint's own helpers and includes
-the universal gates (collisions, TTC on ACC-active frames, lint FAIL, every layer ≥ 95 except Perception — report-only on multi-lane roads).
+the universal gates (collisions, TTC on ACC-active frames, lint FAIL, every layer ≥ 95 including Perception on the accuracy-aware ruler; its explicit legacy scoring kill-switch restores the historical exception).
 `acc_pipeline_analysis.py` Card 1 (detection ≥ 95 %) and Card 2 (gap RMSE vs s*) are NOT gates on them: the lead starts 120 m out and is
 PASSED, so whole-run detection reads ~60 % and the gap RMSE is meaningless by construction (the H8 lesson). Do not FAIL a lane-change scenario
 on either; do not WARN it on a lint WARN the tool already folded into its verdict.

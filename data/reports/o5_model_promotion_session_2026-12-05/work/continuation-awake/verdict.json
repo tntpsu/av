@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "failure": null,
+  "phase": "awake",
+  "completed_new": 34,
+  "credited": 17,
+  "planned_total": 78,
+  "candidate_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+  "config_sha256": "ef016cefadbaf1b0d952380b7d7eb6a5761c01cb92d45c3c7da4932c81c56ba2"
+}

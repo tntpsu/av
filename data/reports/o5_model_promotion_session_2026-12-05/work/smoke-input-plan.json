@@ -1,0 +1,44 @@
+{
+  "selection": "Fixed midpoint validation sample; chosen prospectively for loader compatibility only",
+  "manifest": "/Users/philtullai/av/data/segmentation_geometry_dataset_20261205_round8/manifest.json",
+  "manifest_sha256": "a865769b06610b5bb3625c9666001d619d65aac686c5bcab211943a3365afff9",
+  "image": "/Users/philtullai/av/data/segmentation_geometry_dataset_20261205_round8/val/images/244d1f70f298_006159.png",
+  "image_sha256": "2f7fa0189b24d692c2122f65a47c6a0f4d63ac951464f16370b25a6ad542f212",
+  "sample": {
+    "recording": "/Users/philtullai/av/data/recordings/recording_20261205_141819.h5",
+    "source_sha256": "244d1f70f298bcd48873e5498e9c434154bf032a0cb6678a313e1e1de85b385d",
+    "track_id": "i79_nb_km3_steep_curve",
+    "split": "val",
+    "sha256": {
+      "image": "2f7fa0189b24d692c2122f65a47c6a0f4d63ac951464f16370b25a6ad542f212",
+      "mask": "a89e06d853f05a7f0bc59c6916c08bccd8b4477117b63755da2a29e4a51a499c",
+      "overlay": "753ad1fc03bd89d05454f99ef1f4c15c9c947b11fd98eef5c6b62a746cdef028",
+      "boundaries": "add63800ca8629d63593e24a5d40df50650abacaf7b114f6cb066a5135628924"
+    },
+    "frame": 6159,
+    "time_s": 286.750155,
+    "image": "val/images/244d1f70f298_006159.png",
+    "mask": "val/masks/244d1f70f298_006159.png",
+    "overlay": "val/overlays/244d1f70f298_006159.png",
+    "boundaries": "val/boundaries/244d1f70f298_006159.png",
+    "schema": "geometry_visible_paint_v1",
+    "projection": {
+      "points": 6,
+      "mean_error_px": 0.003305200175273774,
+      "max_error_px": 0.01027290471039802
+    },
+    "pixels": {
+      "0": 303353,
+      "1": 889,
+      "2": 1677,
+      "255": 1281
+    },
+    "boundary_pixels": {
+      "0": 671,
+      "1": 889,
+      "2": 1006
+    },
+    "station_m": 3406.69482421875,
+    "lane_count": 2
+  }
+}

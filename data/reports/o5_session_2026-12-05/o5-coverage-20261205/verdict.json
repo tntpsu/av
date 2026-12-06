@@ -1,0 +1,9 @@
+{
+  "verdict": "NOT_MET",
+  "completed": 2,
+  "planned": 14,
+  "failure": "L3b_asleep: preregistered bar missed; retained first attempt, stopping for diagnosis",
+  "behavior_pass": 1,
+  "behavior_warn": 0,
+  "scope": "Remaining lane-change scenarios only; O5 broader following/ACC coverage remains"
+}

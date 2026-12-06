@@ -1,0 +1,43 @@
+{
+  "schema": "geometry_visible_paint_v1",
+  "manifest": "/Users/philtullai/av/data/segmentation_geometry_dataset_20261205_round1/manifest.json",
+  "manifest_sha256": "4bb8e4d59e34a67a14d2d2782fab0f3788ed0fda560d434b1920d29d2c104924",
+  "init_checkpoint": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+  "init_checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+  "device": "mps",
+  "torch_version": "2.11.0",
+  "trainer_sha256": "6fbeb1d829d392d4b946f5c60b79c485cbdbed465dfee0b641483f436ec72e8e",
+  "model_source_sha256": "8c1fdea37d024d9092f2d67d682ca2269cec7e25b410d0f78a47b1ebefb8e356",
+  "learning_rates": [
+    0.0001,
+    0.0003
+  ],
+  "epochs_max": 10,
+  "batch_size": 6,
+  "max_minutes": 30.0,
+  "patience": 3,
+  "epsilon": 0.002,
+  "target_selection_score": 0.8,
+  "seed": 20261205,
+  "size": [
+    512,
+    256
+  ],
+  "train_class_pixels": [
+    84959325,
+    215475,
+    512164
+  ],
+  "class_weights": [
+    0.08892509227447237,
+    1.7657589103659443,
+    1.145315997359583
+  ],
+  "dataset_readiness": {
+    "train_frames": 656,
+    "val_frames": 182,
+    "test_frames": 238,
+    "val_drives": 3,
+    "test_drives": 4
+  }
+}

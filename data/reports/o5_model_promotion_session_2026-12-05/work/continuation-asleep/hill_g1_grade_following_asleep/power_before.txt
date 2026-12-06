@@ -1,0 +1,83 @@
+2026-12-05 21:32:35 -0500 
+Assertion status system-wide:
+   BackgroundTask                 0
+   ApplePushServiceTask           0
+   UserIsActive                   1
+   PreventUserIdleDisplaySleep    0
+   SoftwareUpdateTask             0
+   PreventSystemSleep             0
+   ExternalMedia                  0
+   InternalPreventDisplaySleep    1
+   PreventUserIdleSystemSleep     1
+   NetworkClientActive            0
+Listed by owning process:
+   pid 975(bluetoothd): [0x00000afa000980ef] 1084:23:31 UserIsActive named: "Bluetooth Incoming Connection Request"  
+   pid 923(powerd): [0x00000af500098005] 1115:02:49 UserIsActive named: "com.apple.powerd.ws.initialize"  
+   pid 923(powerd): [0x003d48f000108370] 00:00:08 InternalPreventDisplaySleep named: "com.apple.powermanagement.delayDisplayOff"  
+	Timeout will fire in 292 secs Action=TimeoutActionTurnOff
+   pid 86025(JumpConnect): [0x003d348500099ddb] 01:36:55 UserIsActive named: "Jump Desktop Connect display restore"  
+   pid 86025(JumpConnect): [0x003d332000099dc1] 01:42:51 UserIsActive named: "Jump Desktop Connect virtual display active"  
+   pid 86025(JumpConnect): [0x003ccefc000990f7] 08:50:07 UserIsActive named: "Jump Desktop Connect display restore"  
+   pid 86025(JumpConnect): [0x003ccc7d000990ce] 09:00:46 UserIsActive named: "Jump Desktop Connect virtual display active"  
+   pid 86025(JumpConnect): [0x0039756100098852] 69:49:16 UserIsActive named: "Jump Desktop Connect display restore"  
+   pid 86025(JumpConnect): [0x003973e200098823] 69:55:39 UserIsActive named: "Jump Desktop Connect virtual display active"  
+   pid 86025(JumpConnect): [0x00342c3900098aa2] 166:02:45 UserIsActive named: "Jump Desktop Connect display restore"  
+   pid 86025(JumpConnect): [0x00342ac600098a81] 166:08:56 UserIsActive named: "Jump Desktop Connect virtual display active"  
+   pid 86025(JumpConnect): [0x0033d49e00098507] 172:16:33 UserIsActive named: "Jump Desktop Connect display restore"  
+   pid 86025(JumpConnect): [0x0033d41b000984f6] 172:18:43 UserIsActive named: "Jump Desktop Connect virtual display active"  
+   pid 86025(JumpConnect): [0x0033d3f8000984de] 172:19:18 UserIsActive named: "Jump Desktop Connect display restore"  
+   pid 86025(JumpConnect): [0x0033d339000984c4] 172:22:29 UserIsActive named: "Jump Desktop Connect virtual display active"  
+   pid 86025(JumpConnect): [0x0033892a0009813a] 177:38:29 UserIsActive named: "Jump Desktop Connect display restore"  
+   pid 86025(JumpConnect): [0x00338793000980ff] 177:45:16 UserIsActive named: "Jump Desktop Connect virtual display active"  
+   pid 86025(JumpConnect): [0x002e717f0009a674] 270:20:49 UserIsActive named: "Jump Desktop Connect display restore"  
+   pid 86025(JumpConnect): [0x002e700f0009a661] 270:26:57 UserIsActive named: "Jump Desktop Connect virtual display active"  
+   pid 86025(JumpConnect): [0x002bef080009953f] 316:02:00 UserIsActive named: "Jump Desktop Connect display restore"  
+   pid 86025(JumpConnect): [0x002beda8000994fd] 316:07:52 UserIsActive named: "Jump Desktop Connect virtual display active"  
+   pid 86025(JumpConnect): [0x002ac99a000982f4] 336:53:59 UserIsActive named: "Jump Desktop Connect display restore"  
+   pid 86025(JumpConnect): [0x002ac905000982af] 336:56:27 UserIsActive named: "Jump Desktop Connect virtual display active"  
+   pid 86025(JumpConnect): [0x0029570100098b10] 363:15:12 UserIsActive named: "Jump Desktop Connect display restore"  
+   pid 86025(JumpConnect): [0x0029554800098aea] 363:22:33 UserIsActive named: "Jump Desktop Connect virtual display active"  
+   pid 86025(JumpConnect): [0x00292b4300098110] 366:21:49 UserIsActive named: "Jump Desktop Connect display restore"  
+   pid 86025(JumpConnect): [0x002929890009a7fe] 366:29:12 UserIsActive named: "Jump Desktop Connect virtual display active"  
+   pid 86025(JumpConnect): [0x002576e300098e9d] 433:48:15 UserIsActive named: "Jump Desktop Connect display restore"  
+   pid 86025(JumpConnect): [0x0025758a00098e3d] 433:54:00 UserIsActive named: "Jump Desktop Connect virtual display active"  
+   pid 51772(ChatGPT): [0x0038e5620001805d] 80:03:39 NoIdleSleepAssertion named: "Electron"  
+   pid 64586(Claude): [0x003bc2dc0001a61e] 27:54:08 NoIdleSleepAssertion named: "Electron"  
+   pid 44974(caffeinate): [0x003d49070001a14c] 00:09:25 PreventUserIdleSystemSleep named: "caffeinate command-line tool"  
+	Details: caffeinate asserting on behalf of '/Users/philtullai/av/venv/bin/python' (pid 44973)
+	Localized=THE CAFFEINATE TOOL IS PREVENTING SLEEP.
+   pid 983(WindowServer): [0x00000af800098071] 00:09:52 UserIsActive named: "com.apple.iohideventsystem.queue.tickle.nxevent service:IOHIDSystem pid:44617 process:AVSimulation"  
+   pid 85934(JumpConnect): [0x003d331f00099dac] 01:42:52 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x003ccc7b000990b9] 09:00:49 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x003ca76d00098a6b] 11:38:54 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x003a346000099190] 56:14:20 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x003973e100098802] 69:55:40 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x0034f8ff00099827] 151:29:03 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x00342ac500098a6e] 166:08:57 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x0033d41a000984e3] 172:18:44 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x0033d338000984b1] 172:22:30 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x00338790000980c5] 177:45:19 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x002e700e0009a64e] 270:26:58 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x002e62720009a539] 271:25:02 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x002beda7000994ea] 316:07:53 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x002bbc4200099117] 319:38:39 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x002ac9010009828b] 336:56:32 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x0029554400098acc] 363:22:37 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x002929870009a7dd] 366:29:14 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x0027f53f00098e56] 388:24:35 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x0027bac500098933] 392:34:04 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x0027895b0009a65a] 396:04:55 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x002646e50009a5f3] 419:00:44 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x0025758800098e2a] 433:54:02 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+   pid 85934(JumpConnect): [0x0024f65700098859] 442:56:43 UserIsActive named: "Jump Desktop Connect Remote Connection"  
+Kernel Assertions: 0x104=USB,MAGICWAKE
+   id=554  level=255 0x4=USB creat= description=com.apple.usb.externaldevice.01100000 owner=4-Port USB 2.0 Hub
+   id=555  level=255 0x4=USB creat= description=com.apple.usb.externaldevice.01200000 owner=4-Port USB 3.0 Hub
+   id=558  level=255 0x4=USB creat= description=com.apple.usb.externaldevice.01240000 owner=USB3.1 Hub
+   id=560  level=255 0x4=USB creat= description=com.apple.usb.externaldevice.01130000 owner=USB 2.0 Hub
+   id=562  level=255 0x4=USB creat= description=com.apple.usb.externaldevice.01140000 owner=USB2.0 Hub
+   id=564  level=255 0x4=USB creat= description=com.apple.usb.externaldevice.01134000 owner=Generic Billboard Device
+   id=565  level=255 0x4=USB creat= description=com.apple.usb.externaldevice.01241000 owner=USB Storage
+   id=566  level=255 0x4=USB creat= description=com.apple.usb.externaldevice.01132000 owner=RTL9210
+   id=568  level=255 0x100=MAGICWAKE creat=  mod= description=en0 owner=en0
+   id=579  level=255 0x100=MAGICWAKE creat= description=en1 owner=IOSkywalkNetworkBSDClient

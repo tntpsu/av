@@ -390,6 +390,12 @@ def test_perception_stability_reference_is_a_resolved_switch():
     assert sf.registry_switches()["perception_stability_reference"] == reg.PERCEPTION_STABILITY_REFERENCE == "gt_residual"
 
 
+def test_perception_accuracy_and_detection_switches_are_visible_to_philviz():
+    import scoring_registry as reg
+    assert sf.registry_switches()["perception_detection_basis"] == reg.PERCEPTION_DETECTION_BASIS
+    assert sf.registry_switches()["perception_accuracy_scoring"] == reg.PERCEPTION_ACCURACY_SCORING
+
+
 def test_lane_change_run_end_censoring_is_a_resolved_switch():
     """2026-11-17 (T-LANE-CHANGE-RUN-END-CENSORED): PhilViz shows the scorer's LaneCompliance layer, so /scoring-frames names how a change cut by the
     run end was counted."""

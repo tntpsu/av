@@ -20,7 +20,7 @@ If you are unsure which command to run, start here first.
 
 - **Purpose:** Start bridge + AV stack with optional Unity launch/build flags.
 - **Unity launch behavior:** Does not launch Unity unless you pass `--launch-unity` or `--run-unity-player`.
-- **Perception default:** Segmentation by default; override with `--use-cv`.
+- **Perception default:** Refined segmentation0f248...; `--segmentation-checkpoint data/segmentation_dataset/checkpoints/segnet_legacy_5ff60c6f.pt` selects April rollback; `--use-cv` selects CV.
 - **Use when:** You want closed-loop AV behavior through your current stack.
 - **Scenario overlay (2026-11-15, T-ACC-SCENARIO-OVERLAY-DROP):** a scenario YAML names its config overlay in a `# config: config/<overlay>.yaml`
   header line (all 18 `tracks/scenarios/*.yml`); when `--track-yaml` points at such a file and no `--config` is passed, the script appends
@@ -1027,3 +1027,42 @@ If script-like files change without updating `docs/SCRIPT_RUNBOOK.md`, the check
   - **Effect:** the oscillation penalty was pegged at its −30 cap on *every* ACC scenario, so the score could neither rank scenarios nor detect improvement. After the fix, `highway_h3_hard_brake` reads 43.0/min instead of 109.5 and scores 90.6 GREEN instead of 87.2 YELLOW; H5 and H6 rise to ~99.5.
   - Regression tests: `tests/test_acc_score.py::TestSignFlipsPerMin`. The 28 pre-existing ACC tests passed both before and after the bug — none exercised the rate denominator.
 - **If you add a per-minute metric here, take fps from `d["fps"]`. Never hardcode 30.**
+
+
+### `training/scripts/prepare_geometry_dataset.py`
+
+- **Purpose:** Build an isolated `geometry_visible_paint_v1` dataset from explicit whole-drive folds, using visible paint and projected track boundaries. All white boundaries count, including a left road edge.
+- **Invocation:** `venv/bin/python training/scripts/prepare_geometry_dataset.py --input-manifest /absolute/folds.json --output-dir /absolute/new-dataset`. Existing outputs are refused. Optional `--sample-every-s` and `--max-frames-per-recording` bound evenly spaced samples.
+- **Guards:** Proven source track/camera/image identity; independent Unity screen reprojection <=2 px; placeholder and nearby-traffic exclusions; source/code/track and per-PNG hashes. Inspect overlays and skip reasons. No Unity launch, training or active-weight mutation. Details: `training/TRAINING_GUIDE.md`.
+
+### `training/scripts/train_geometry_candidate.py`
+
+- **Purpose:** Bounded fine-tuning into isolated candidate folders with drive-level validation selection and one held-out test comparison.
+- **Invocation:** `venv/bin/python training/scripts/train_geometry_candidate.py --manifest /absolute/dataset/manifest.json --init-checkpoint data/segmentation_dataset/checkpoints/segnet_best.pt --output-dir /absolute/new-candidate`.
+- **Guards:** Dataset hashes/splits/readiness; foreground and left-edge metrics plus per-drive regressions; seeded learning-rate/epoch/patience/runtime limits. No active checkpoint replacement. Offline readiness does not authorize skipping live both-regime gates. Run only with Unity stopped.
+
+### `tools/analyze/analyze_fiducial_reprojection_static.py`
+
+- **Purpose:** Check camera projection against independently recorded Unity screen fiducials. Shared by geometry-label preparation.
+- **Camera pose:** Recorded camera X/Z are world coordinates, Y is the local mount height. `recorded_camera_pose` converts them using vehicle position/quaternion, preserving camera roll and grade. `project_world_points(..., camera_up=...)` also supports explicit camera-up input. Raw bridge field semantics remain unchanged.
+
+### `tools/analyze/export_video.py` and `tools/drive_video.py`
+
+- **Purpose:** Export front/top-down/split MP4 footage from recorded drives, including trimmed and ordered multi-drive clips. PhilViz's Export Video dialog uses the same exporter.
+- **Invocation and clip schema:** `venv/bin/python tools/analyze/export_video.py --help`; full examples in `tools/debug_visualizer/README.md`.
+- **Defaults:** Speed/maneuver labels ON; optional clean footage. Verified drive clock, sparse-frame holds, independent top-down timestamps, progress/cancel, no invented source frames. Use a new destination; do not encode during a live Unity drive.
+
+
+**Field-health straight-drive evidence (2026-12-05):** `check_field_health` keeps constant-field failures except three exactly zero lateral channels on independently corroborated, unexcited straight motion. Those are WARN/unobservable, never certified populated: map/GT, received/actual/commanded steer, world pose, headings and fixed lane intent must agree. Missing evidence or excitation retains FAIL. Original failed attempts must remain preserved; fresh continuation criteria are recorded before new runs. Tests: `tests/test_field_health_excitation.py`.
+
+
+**Geometry precision training (2026-12-05 round 2):** `train_geometry_candidate.py --loss-modes uniform_ce uniform_ce_iou --learning-rates 0.0001 0.0001` compares equal pixel weighting and equal weighting plus masked foreground soft-IoU. Defaults retain historical `weighted_ce`. `--baseline-checkpoint` separates the protected active comparison model from `--init-checkpoint` (the fixed earlier candidate); both byte hashes are protected. `--require-validation-before-test` defers the final test entirely until a validation-eligible candidate exists. Source/label/weight fingerprints and test-evaluation status are saved. Teacher, argmax and acceptance bars remain unchanged. Details: `docs/plans/o5-perception-precision-round2-2026-12-05.md`.
+
+
+**RGB refinement candidate (2026-12-05):** `train_geometry_candidate.py --model-architecture rgb_refine_v1` adds an input-resolution RGB/class-probability residual branch and freezes the base encoder/decoder. The last layer starts at zero (exact base-output identity); 467 parameters train. Canonical model loader supports explicit `segnet_rgb_refine_v1` versioned checkpoints; historical raw-state checkpoints retain the unchanged SimpleSegNet. Unknown/incomplete formats fail closed. Checkpoint metadata records the refined architecture and exact loaded byte hash. Use only isolated candidate outputs and the validation-before-test guard; no production default or checkpoint is changed. Plan: `docs/plans/o5-perception-refinement-2026-12-05.md`.
+
+
+**Lane-count-balanced training (2026-12-05):** `train_geometry_candidate.py --balance-lane-count` gives each proven lane-count group equal expected training exposure through seeded inverse-group-size sampling with replacement. The default remains shuffled sampling. Per-epoch sampled group counts and original group sizes are recorded; no validation/test sampling or label changes. Only manifest `lane_count` metadata controls the sampler, never a model input. Missing/invalid training lane counts fail closed. Plan: `docs/plans/o5-perception-data-balance-2026-12-05.md`.
+
+
+**Boundary training / controlled augmentation (2026-12-05 18:14):** `train_geometry_candidate.py --loss-modes uniform_ce_iou_boundary uniform_ce_iou_boundary --balance-lane-count --horizontal-flip-probability 0 --continue-after-target --require-validation-before-test` uses the masked overlap objective plus 0.1 mean per-visible-boundary recall loss. IDs never enter the model. Optional flips are train-only and reverse geometry identities after resize; round 5 missed validation with flips, so round 6 removes only that transform. Same initialization, folds and gates. Plans: `docs/plans/o5-perception-boundary-round5-2026-12-05.md`, `docs/plans/o5-perception-no-flip-round6-2026-12-05.md`, `docs/plans/o5-perception-joint-detail-round7-2026-12-05.md`, `docs/plans/o5-perception-diversity-round8-2026-12-05.md`. Joint detail training uses `--model-architecture rgb_refine_joint_v1`; defaults retain the original architecture and frozen refiner option.

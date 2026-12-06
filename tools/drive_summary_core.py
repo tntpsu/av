@@ -52,6 +52,8 @@ from scoring_registry import (
     OUT_OF_LANE_FALLBACK_HALF_WIDTH_M,
     PERCEPTION_STABILITY_REFERENCE,
     PERCEPTION_STABILITY_MIN_FRAMES,
+    PERCEPTION_DETECTION_BASIS,
+    PERCEPTION_ACCURACY_SCORING,
     CURVATURE_FLOOR_COEFF as _CURVATURE_FLOOR_COEFF,
     LATERAL_ERROR_SCORING_FRAME,
     LATERAL_ERROR_AT_CAR_FIELDS,
@@ -97,6 +99,8 @@ from scoring_registry import (
     PERCEPTION_BLIND_PENALTY_MAX,
     is_emergency_acc_state,
 )
+
+from tools.perception_quality import lane_detection_metrics, lane_accuracy_metrics
 
 
 def scored_heading_rmse(source, controller_heading_error, heading_delta_deg):
@@ -8537,7 +8541,14 @@ def analyze_recording_summary(
         )
     
     # 3. PERCEPTION QUALITY
-    lane_detection_rate = safe_float(np.sum(data['num_lanes_detected'] >= 2) / n_frames * 100 if data['num_lanes_detected'] is not None and n_frames > 0 else 0.0)
+    perception_detection = lane_detection_metrics(
+        n_frames, data['num_lanes_detected'], data.get('left_lane_x'), data.get('right_lane_x'),
+        basis=PERCEPTION_DETECTION_BASIS)
+    lane_detection_rate = perception_detection['rate_pct']
+    perception_accuracy = lane_accuracy_metrics(
+        *(data[key][:n_frames] if data.get(key) is not None else None
+          for key in ('left_lane_x', 'right_lane_x', 'gt_left', 'gt_right')),
+        manoeuvre_mask=data.get('lane_change_manoeuvre_mask'))
     perception_confidence_mean = safe_float(np.mean(data['confidence']) if data['confidence'] is not None and len(data['confidence']) > 0 else 0.0)
     single_lane_rate = safe_float(np.sum(data['num_lanes_detected'] < 2) / n_frames * 100 if data['num_lanes_detected'] is not None and n_frames > 0 else 0.0)
     
@@ -9101,6 +9112,7 @@ def analyze_recording_summary(
     #   elif critical layer yellow -> cap 79
     #   else cap 100
     lane_detection_penalty = safe_float(min(20, (100 - lane_detection_rate) * 0.2))
+    perception_accuracy_penalty = perception_accuracy['penalty'] if PERCEPTION_ACCURACY_SCORING else 0.0
     stale_data_penalty = safe_float(min(15, stale_hard_rate * 0.15))
     perception_instability_penalty = safe_float(max(0, (100 - perception_stability_score) * 0.2))
     perception_instability_penalty = safe_float(min(20, perception_instability_penalty))
@@ -10917,6 +10929,11 @@ def analyze_recording_summary(
                     "limit": "<10%",
                 },
                 {
+                    "name": "Lane Accuracy vs GT",
+                    "value": perception_accuracy_penalty,
+                    "limit": "median absolute centre<=0.15m, width<=0.25m per stretch",
+                },
+                {
                     "name": "Perception Instability",
                     "value": perception_instability_penalty,
                     "limit": "stability>=80%",
@@ -12077,6 +12094,12 @@ def analyze_recording_summary(
         },
         "perception_quality": {
             "lane_detection_rate": safe_float(lane_detection_rate),
+            "lane_detection_basis": perception_detection['basis'],
+            "lane_pair_delivery_rate": perception_detection['pair_rate_pct'],
+            "two_line_detection_rate": perception_detection['two_line_rate_pct'],
+            "lane_pair_fields_available": perception_detection['pair_fields_available'],
+            "accuracy_scoring_enabled": PERCEPTION_ACCURACY_SCORING,
+            "lane_accuracy": perception_accuracy,
             "perception_confidence_mean": safe_float(perception_confidence_mean),
             "perception_jumps_detected": int(perception_jumps_detected),
             "perception_instability_detected": int(perception_instability_detected),

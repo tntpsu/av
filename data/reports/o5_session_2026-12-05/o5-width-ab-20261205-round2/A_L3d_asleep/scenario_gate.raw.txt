@@ -1,0 +1,525 @@
+/Users/philtullai/av/tools/drive_summary_core.py:5933: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  r = spearmanr(tt, rr).correlation
+{
+  "facts": {
+    "recording": "recording_20261205_104405.h5",
+    "scenario": "highway_3lane_l3d_two_reactive_followers",
+    "layers": {
+      "Perception": 96.88964792433,
+      "Trajectory": 99.22938878260341,
+      "Control": 99.99999341407064,
+      "LongitudinalComfort": 100.0,
+      "Safety": 100.0,
+      "SignalIntegrity": 100.0,
+      "SpeedCompliance": 100.0,
+      "LaneCompliance": 100.0
+    },
+    "perception_accuracy_status": "measured",
+    "overall": 99.48090032996902,
+    "lane_compliance": {
+      "score": 100.0,
+      "changes": [
+        [
+          35.1,
+          2,
+          1,
+          "success",
+          3.9
+        ],
+        [
+          47.04,
+          1,
+          0,
+          "success",
+          4.22
+        ],
+        [
+          68.08,
+          0,
+          1,
+          "success",
+          4.37
+        ],
+        [
+          80.87,
+          1,
+          2,
+          "success",
+          4.27
+        ]
+      ],
+      "n_success": 4,
+      "n_failed": 0,
+      "n_aborted": 0,
+      "n_incomplete": 0,
+      "n_aborted_justified": 0,
+      "abort_returns": [],
+      "n_abort_crossings": 0,
+      "lateral_accel_p95": 0.6837646067142558,
+      "n_unintended_crossings": 0,
+      "time_in_target_frac": 1.0
+    },
+    "n_frames": 1903,
+    "duration_s": 90.0,
+    "reasons": {
+      "below_min_speed": 133,
+      "changing": 497,
+      "committed": 4,
+      "committed_past_abort_point": 46,
+      "confirming": 88,
+      "cooldown": 374,
+      "no_incentive": 215,
+      "unsafe_follower": 332,
+      "unsafe_leader": 214
+    },
+    "events": [
+      {
+        "frame": 740,
+        "kind": "commit",
+        "reason": "committed",
+        "t_s": 35.1,
+        "from": 2,
+        "to": 1,
+        "incentive_mps2": 0.3486309349536896,
+        "safety_margin_mps2": 3.428483009338379,
+        "duration_s": 5.1471357345581055,
+        "length_m": 77.20703125,
+        "speed_mps": 12.833157539367676,
+        "lane_width_m": 3.6000001430511475,
+        "regime_before": 1.0,
+        "permitted": 1,
+        "abort_clearance_m": NaN,
+        "abort_turnaround_m": NaN,
+        "progress": NaN,
+        "in_lane_predicted_s": 4.0,
+        "min_gap_m": 51.41051483154297,
+        "acc_owner_frames_in_window": 65,
+        "target_lane_follower_gap_m": 45.0
+      },
+      {
+        "frame": 819,
+        "kind": "commit_past",
+        "reason": "committed_past_abort_point",
+        "t_s": 38.82,
+        "from": 1,
+        "to": 1,
+        "incentive_mps2": 0.3445286154747009,
+        "safety_margin_mps2": -0.21682259440422058,
+        "duration_s": 5.1471357345581055,
+        "length_m": 77.20703125,
+        "speed_mps": 13.05737018585205,
+        "lane_width_m": 3.6000001430511475,
+        "regime_before": 1.0,
+        "permitted": 1,
+        "abort_clearance_m": -2.3241689205169678,
+        "abort_turnaround_m": 0.4258311986923218,
+        "progress": 0.5951792597770691,
+        "in_lane_predicted_s": NaN
+      },
+      {
+        "frame": 994,
+        "kind": "commit",
+        "reason": "committed",
+        "t_s": 47.04,
+        "from": 1,
+        "to": 0,
+        "incentive_mps2": 0.9264906644821167,
+        "safety_margin_mps2": 2.509260654449463,
+        "duration_s": 6.54482889175415,
+        "length_m": 98.17243194580078,
+        "speed_mps": 14.982605934143066,
+        "lane_width_m": 3.6000001430511475,
+        "regime_before": 1.0,
+        "permitted": 1,
+        "abort_clearance_m": NaN,
+        "abort_turnaround_m": NaN,
+        "progress": NaN,
+        "in_lane_predicted_s": 4.300000190734863,
+        "min_gap_m": null,
+        "acc_owner_frames_in_window": 0,
+        "target_lane_follower_gap_m": null
+      },
+      {
+        "frame": 1441,
+        "kind": "commit",
+        "reason": "committed",
+        "t_s": 68.08,
+        "from": 0,
+        "to": 1,
+        "incentive_mps2": 0.37203076481819153,
+        "safety_margin_mps2": 2.373725414276123,
+        "duration_s": 6.548664569854736,
+        "length_m": 98.22996520996094,
+        "speed_mps": 14.996821403503418,
+        "lane_width_m": 3.6000001430511475,
+        "regime_before": 1.0,
+        "permitted": 1,
+        "abort_clearance_m": NaN,
+        "abort_turnaround_m": NaN,
+        "progress": NaN,
+        "in_lane_predicted_s": 4.300000190734863,
+        "min_gap_m": 45.04530334472656,
+        "acc_owner_frames_in_window": 187,
+        "target_lane_follower_gap_m": null
+      },
+      {
+        "frame": 1710,
+        "kind": "commit",
+        "reason": "committed",
+        "t_s": 80.87,
+        "from": 1,
+        "to": 2,
+        "incentive_mps2": 0.499972939491272,
+        "safety_margin_mps2": 2.5363378524780273,
+        "duration_s": 6.531097888946533,
+        "length_m": 97.96646881103516,
+        "speed_mps": 14.931397438049316,
+        "lane_width_m": 3.6000001430511475,
+        "regime_before": 1.0,
+        "permitted": 1,
+        "abort_clearance_m": NaN,
+        "abort_turnaround_m": NaN,
+        "progress": NaN,
+        "in_lane_predicted_s": 4.300000190734863,
+        "min_gap_m": 157.39697265625,
+        "acc_owner_frames_in_window": 30,
+        "target_lane_follower_gap_m": 152.9
+      }
+    ],
+    "tracking_overhead": {
+      "status": "ok",
+      "changes": [
+        {
+          "length_m": 77.21,
+          "design_speed_mps": 15.0,
+          "v_max_mps": 14.9,
+          "speed_over_design": 0.993,
+          "outran_design_speed": false,
+          "target_max_mps": 15.0,
+          "target_over_design": 1.0,
+          "outran_cause": null,
+          "t0_s": 35.1,
+          "t1_s": 40.92,
+          "frames": [
+            740,
+            864
+          ],
+          "duration_s": 5.15,
+          "car_p95": 0.686,
+          "path_p95": 0.691,
+          "rho_measured": -0.007,
+          "rho_planner": 0.5,
+          "a_rem": 1.177,
+          "budget": 1.177,
+          "peak_abs_error_m": 0.071,
+          "car_over_budget": false,
+          "under_reserved": false
+        },
+        {
+          "length_m": 98.17,
+          "design_speed_mps": 15.0,
+          "v_max_mps": 15.0,
+          "speed_over_design": 1.0,
+          "outran_design_speed": false,
+          "target_max_mps": 15.0,
+          "target_over_design": 1.0,
+          "outran_cause": null,
+          "t0_s": 47.04,
+          "t1_s": 53.57,
+          "frames": [
+            994,
+            1134
+          ],
+          "duration_s": 6.54,
+          "car_p95": 0.497,
+          "path_p95": 0.478,
+          "rho_measured": 0.04,
+          "rho_planner": 0.5,
+          "a_rem": 0.728,
+          "budget": 1.177,
+          "peak_abs_error_m": 0.031,
+          "car_over_budget": false,
+          "under_reserved": false
+        },
+        {
+          "length_m": 98.23,
+          "design_speed_mps": 15.0,
+          "v_max_mps": 15.02,
+          "speed_over_design": 1.001,
+          "outran_design_speed": false,
+          "target_max_mps": 15.0,
+          "target_over_design": 1.0,
+          "outran_cause": null,
+          "t0_s": 68.08,
+          "t1_s": 74.8,
+          "frames": [
+            1441,
+            1583
+          ],
+          "duration_s": 6.55,
+          "car_p95": 0.461,
+          "path_p95": 0.449,
+          "rho_measured": 0.028,
+          "rho_planner": 0.5,
+          "a_rem": 0.727,
+          "budget": 1.177,
+          "peak_abs_error_m": 0.028,
+          "car_over_budget": false,
+          "under_reserved": false
+        },
+        {
+          "length_m": 97.97,
+          "design_speed_mps": 15.0,
+          "v_max_mps": 14.98,
+          "speed_over_design": 0.999,
+          "outran_design_speed": false,
+          "target_max_mps": 15.0,
+          "target_over_design": 1.0,
+          "outran_cause": null,
+          "t0_s": 80.87,
+          "t1_s": 87.39,
+          "frames": [
+            1710,
+            1847
+          ],
+          "duration_s": 6.53,
+          "car_p95": 0.494,
+          "path_p95": 0.479,
+          "rho_measured": 0.031,
+          "rho_planner": 0.5,
+          "a_rem": 0.731,
+          "budget": 1.177,
+          "peak_abs_error_m": 0.039,
+          "car_over_budget": false,
+          "under_reserved": false
+        }
+      ],
+      "rho_planner": 0.5,
+      "budget": 1.1772,
+      "car_rate_clock": "physics_step",
+      "car_rate_clock_label": "physics_step (pose re-timed to 20 ms steps: agreement 1.000, pose age median 9.9 ms, 1 edge frames placed by distance)",
+      "max_rho_measured": 0.04,
+      "max_car_p95": 0.686
+    },
+    "decision_contract": {
+      "status": "ok",
+      "violations": [],
+      "n_commits": 4,
+      "n_aborts": 0,
+      "n_commit_past": 1,
+      "enabled": true,
+      "threshold_mps2": 0.3,
+      "max_duration_s": 6.0,
+      "in_lane_fraction_source": "lane_geometry",
+      "in_time_prediction": "idm_following",
+      "in_time_margin_s": 0.5
+    },
+    "config": {
+      "enabled": true,
+      "min_dwell_s": 5.0,
+      "abort_progress_max": 0.5,
+      "keep_right_bias_mps2": 0.5,
+      "traffic_source": "gt_lane_table",
+      "tracking_overhead_ratio": 0.5,
+      "abort_tracking_margin_m": 0.2,
+      "abort_decision": "reachable_set",
+      "abort_lateral_accel_budget_mps2": 1.5
+    },
+    "aborts": [],
+    "commit_past": [
+      {
+        "t_s": 38.82,
+        "progress": 0.5951792597770691,
+        "clearance_m": -2.3241689205169678
+      }
+    ],
+    "min_follower_gap_after_commit_past_m": 30.98,
+    "reactive_min_accel_mps2": -1.819,
+    "gt_station": {
+      "spacing_m": 1.0,
+      "traffic": {
+        "arm": 0,
+        "state": "quantised",
+        "series": 6,
+        "worst_series": "lane2_leader",
+        "residual_over_spacing": 0.414,
+        "step_spacing_frac": 0.428,
+        "idm_accel_step_p95_mps2": {
+          "actor1_led_by_ego": 0.529,
+          "actor2_led_by_actor": 0.362
+        }
+      },
+      "ego": {
+        "arm": 0,
+        "state": "quantised",
+        "arc_frames": 652,
+        "heading_hold_frac": 0.449,
+        "station_hold_frac": 0.511
+      }
+    },
+    "reactive_actors": [
+      {
+        "actor": 1,
+        "min_accel_before_commit_mps2": 0.0,
+        "min_accel_after_commit_mps2": -0.771,
+        "actor_led_frames": 0,
+        "min_actor_led_gap_m": null
+      },
+      {
+        "actor": 2,
+        "min_accel_before_commit_mps2": -1.819,
+        "min_accel_after_commit_mps2": -0.618,
+        "actor_led_frames": 1903,
+        "min_actor_led_gap_m": 23.57
+      }
+    ],
+    "reactive_min_accel_after_commit_mps2": -0.771,
+    "reactive_min_accel_before_commit_mps2": -1.819,
+    "reactive_min_actor_led_gap_m": 23.57,
+    "collisions": 0,
+    "ttc_min_s": 20.37,
+    "acc_active_frac": 0.578,
+    "min_gap_in_manoeuvre_m": 45.0,
+    "target_switches": 4,
+    "experiment_arm": "overlay:exp_ab_A_L3d_asleep.yaml",
+    "lint": {
+      "fail": [],
+      "warn": []
+    }
+  },
+  "result": {
+    "scenario": "highway_3lane_l3d_two_reactive_followers",
+    "verdict": "PASS",
+    "checks": [
+      {
+        "name": "commit_past_not_abort",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "commit-past decisions [(38.82, 0.5951792597770691)]; aborts []"
+      },
+      {
+        "name": "commit_past_was_unreachable",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "planned body clearance at the commit-past -2.3241689205169678 m \u2212 margin 0.2 (must be < 0: no abort could keep the body in lane)"
+      },
+      {
+        "name": "first_change_succeeds",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "first change (35.1, 2, 1, 'success', 3.9)"
+      },
+      {
+        "name": "no_failed_change",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "failed 0"
+      },
+      {
+        "name": "later_changes_legitimate",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "changes [(35.1, 2, 1, 'success', 3.9), (47.04, 1, 0, 'success', 4.22), (68.08, 0, 1, 'success', 4.37), (80.87, 1, 2, 'success', 4.27)]"
+      },
+      {
+        "name": "follower_gap_after_change",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "min follower gap in the ego's lane after the commit-past 30.98 m (\u2265 10.0)"
+      },
+      {
+        "name": "follower_brakes_within_b",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "reactive actors' hardest IDM accel after the ego's first commit -0.771 m/s\u00b2 (\u2265 \u22123.0; None = no reactive actor recorded)"
+      },
+      {
+        "name": "spawn_settled",
+        "ok": true,
+        "severity": "WARN",
+        "detail": "reactive actors' hardest IDM accel BEFORE the first commit -1.819 m/s\u00b2 (\u2265 \u22123.0; below = an actor spawned under its IDM equilibrium \u2014 the SCENARIO's placement, not the ego's decision)"
+      },
+      {
+        "name": "chain_no_contact",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "2 reactive actors; smallest actor-behind-actor bumper gap 23.57 m (\u2265 2.0; None = no actor ever followed another \u2014 the chain this scenario exists for was not exercised)"
+      },
+      {
+        "name": "collisions",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "vehicle/lead_collision_detected frames 0 (gate 0)"
+      },
+      {
+        "name": "ttc_min",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "TTC min on ACC-active frames 20.37 s (gate \u2265 2.0); ACC active 0.578"
+      },
+      {
+        "name": "lint_fail",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "lint FAIL 0"
+      },
+      {
+        "name": "lint_warn",
+        "ok": true,
+        "severity": "WARN",
+        "detail": "lint WARN 0"
+      },
+      {
+        "name": "lane_compliance",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "LaneCompliance 100.0 (gate \u2265 95)"
+      },
+      {
+        "name": "layers",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "layers below 95 (including Perception): none"
+      },
+      {
+        "name": "perception_accuracy_measured",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "Perception accuracy measured; unmeasured is not a pass"
+      },
+      {
+        "name": "abort_decision_reachable_set",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "abort decisions vs the recorded reachable set: consistent"
+      },
+      {
+        "name": "not_permitted_never",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "not_permitted frames 0"
+      },
+      {
+        "name": "car_within_budget",
+        "ok": true,
+        "severity": "FAIL",
+        "detail": "car accel p95 per change [0.686, 0.497, 0.461, 0.494] vs the planner's a_rem [1.177, 0.728, 0.727, 0.731] [pose clock: physics_step]"
+      },
+      {
+        "name": "reserve_identified",
+        "ok": true,
+        "severity": "WARN",
+        "detail": "\u03c1_measured [-0.007, 0.04, 0.028, 0.031] vs planner 0.5"
+      },
+      {
+        "name": "peak_path_error",
+        "ok": true,
+        "severity": "WARN",
+        "detail": "peak path error per change [0.071, 0.031, 0.028, 0.039] (header \u2264 0.13)"
+      }
+    ],
+    "note": "(lane: L3d: 4 success, LC 100, coll 0, TTC 20.37, lint F0 W0, car p95 0.69, lateral 99.5, min layer Perc 96.9)",
+    "n_fail": 0,
+    "n_warn": 0
+  }
+}

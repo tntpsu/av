@@ -1,0 +1,130 @@
+[
+  {
+    "arm": "April",
+    "track": "highway_3lane",
+    "checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+    "real_camera_frames": 100,
+    "raw_two_line": {
+      "frames": 60,
+      "median_center_error_m": -0.014824671515443644,
+      "p95_abs_center_error_m": 0.09165782045663244
+    },
+    "after_map_width_completion": {
+      "frames": 100,
+      "median_center_error_m": -0.005248073946511889,
+      "p95_abs_center_error_m": 0.07238217507330377
+    }
+  },
+  {
+    "arm": "April",
+    "track": "mixed_radius",
+    "checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+    "real_camera_frames": 100,
+    "raw_two_line": {
+      "frames": 100,
+      "median_center_error_m": -0.009625115899272174,
+      "p95_abs_center_error_m": 0.22122009327934117
+    },
+    "after_map_width_completion": {
+      "frames": 100,
+      "median_center_error_m": -0.009625115899272174,
+      "p95_abs_center_error_m": 0.22122009327934117
+    }
+  },
+  {
+    "arm": "April",
+    "track": "hairpin_15",
+    "checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+    "real_camera_frames": 100,
+    "raw_two_line": {
+      "frames": 100,
+      "median_center_error_m": -0.0041064430108959105,
+      "p95_abs_center_error_m": 0.430304474471853
+    },
+    "after_map_width_completion": {
+      "frames": 100,
+      "median_center_error_m": -0.0041064430108959105,
+      "p95_abs_center_error_m": 0.430304474471853
+    }
+  },
+  {
+    "arm": "April",
+    "track": "hill_highway",
+    "checkpoint_sha256": "5ff60c6f7198827284d60d975468526d87c97af59dc760958b0570ca6d121734",
+    "real_camera_frames": 100,
+    "raw_two_line": {
+      "frames": 100,
+      "median_center_error_m": -0.011228718592605158,
+      "p95_abs_center_error_m": 0.03312404434673451
+    },
+    "after_map_width_completion": {
+      "frames": 100,
+      "median_center_error_m": -0.011228718592605158,
+      "p95_abs_center_error_m": 0.03312404434673451
+    }
+  },
+  {
+    "arm": "candidate",
+    "track": "highway_3lane",
+    "checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "real_camera_frames": 100,
+    "raw_two_line": {
+      "frames": 100,
+      "median_center_error_m": 0.0022716012648453243,
+      "p95_abs_center_error_m": 0.016334773811958518
+    },
+    "after_map_width_completion": {
+      "frames": 100,
+      "median_center_error_m": 0.0022716012648453243,
+      "p95_abs_center_error_m": 0.016334773811958518
+    }
+  },
+  {
+    "arm": "candidate",
+    "track": "mixed_radius",
+    "checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "real_camera_frames": 100,
+    "raw_two_line": {
+      "frames": 100,
+      "median_center_error_m": 0.006809465477523036,
+      "p95_abs_center_error_m": 0.08239177224641185
+    },
+    "after_map_width_completion": {
+      "frames": 100,
+      "median_center_error_m": 0.006809465477523036,
+      "p95_abs_center_error_m": 0.08239177224641185
+    }
+  },
+  {
+    "arm": "candidate",
+    "track": "hairpin_15",
+    "checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "real_camera_frames": 100,
+    "raw_two_line": {
+      "frames": 100,
+      "median_center_error_m": 0.005849926484155277,
+      "p95_abs_center_error_m": 0.4063422729305317
+    },
+    "after_map_width_completion": {
+      "frames": 100,
+      "median_center_error_m": 0.005849926484155277,
+      "p95_abs_center_error_m": 0.4063422729305317
+    }
+  },
+  {
+    "arm": "candidate",
+    "track": "hill_highway",
+    "checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "real_camera_frames": 100,
+    "raw_two_line": {
+      "frames": 100,
+      "median_center_error_m": -0.00039806574980444376,
+      "p95_abs_center_error_m": 0.021584732786260823
+    },
+    "after_map_width_completion": {
+      "frames": 100,
+      "median_center_error_m": -0.00039806574980444376,
+      "p95_abs_center_error_m": 0.021584732786260823
+    }
+  }
+]

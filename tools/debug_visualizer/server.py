@@ -72,6 +72,10 @@ DEBUG_VIS_DIR = Path(__file__).parent.parent.parent / "tmp" / "debug_visualizati
 REPO_ROOT = Path(__file__).parent.parent.parent
 GATES_REPORTS_DIR = REPO_ROOT / "data" / "reports" / "gates"
 
+# The existing Export Video action uses the same renderer as the CLI.
+from tools.debug_visualizer.backend.video_exports import create_video_blueprint
+app.register_blueprint(create_video_blueprint(RECORDINGS_DIR, REPO_ROOT / "data" / "exports" / "videos"))
+
 
 def _load_lateral_control_config() -> dict:
     """Read current control config for UI state/context fields."""

@@ -1,0 +1,20 @@
+[
+  "caffeinate",
+  "-d",
+  "-u",
+  "-i",
+  "/Users/philtullai/av/start_av_stack.sh",
+  "--build-unity-player",
+  "--run-unity-player",
+  "--track-yaml",
+  "tracks/corridors/i79_nb_km37_rolling.yml",
+  "--duration",
+  "430",
+  "--camera-stride",
+  "1",
+  "--recording_dir",
+  "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/continuation-awake",
+  "--segmentation-checkpoint",
+  "/Users/philtullai/av/data/segmentation_geometry_candidate_20261205_round8/candidate_2/candidate.pt",
+  "--skip-unity-build-if-clean"
+]

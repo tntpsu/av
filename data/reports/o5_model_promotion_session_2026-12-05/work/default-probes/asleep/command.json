@@ -1,0 +1,16 @@
+[
+  "caffeinate",
+  "-i",
+  "/Users/philtullai/av/start_av_stack.sh",
+  "--build-unity-player",
+  "--run-unity-player",
+  "--track-yaml",
+  "tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml",
+  "--duration",
+  "90",
+  "--camera-stride",
+  "1",
+  "--recording_dir",
+  "/Users/philtullai/av/data/training_recordings/o5_model_validation_20261205/default-probes",
+  "--skip-unity-build-if-clean"
+]

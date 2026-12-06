@@ -1,0 +1,32 @@
+[
+  {
+    "path": "tools/debug_visualizer/backend/invariant_lint.py",
+    "before": "31e4e02ae336ee960eb90ffbc74b2ef783a1ae3b063e5f2a298f0ff1865775f4",
+    "after": "932a8a6419a5a5b76a9a0f57b3479f12b083bbafeedfb25436b07dc599df6659"
+  },
+  {
+    "path": "tests/test_field_health_excitation.py",
+    "before": null,
+    "after": "e740797b480cdfe311f8100a74f4545a49bde807f146924d8b5f0f78bfec4328"
+  },
+  {
+    "path": "training/scripts/prepare_geometry_dataset.py",
+    "before": "8e3c9cd5e7bb80f25b701884aeb5f7d69f95ebc84784b31d57838b42a124f8c5",
+    "after": "b8dcf45c9e7f7e85813400746e08b8699711752c93c5a88b3cbb9f18a3887028"
+  },
+  {
+    "path": "tests/test_geometry_labels.py",
+    "before": "8369f62224847c65175f4c6816653341679a5772013453459b6215f6778e4737",
+    "after": "3df874fd0fba327fe4b66edab7f96be670dffe94ac85f407186d9dda47a562f4"
+  },
+  {
+    "path": "docs/agent/architecture.md",
+    "before": "87637b8455e8a9c93c7aca25d1c3dbc5d2c022c3dedcc6e6084879f176e31fd5",
+    "after": "26d86e8780667654745a4130a42e695b7ca6fdbf5694c8264795bf28889fd678"
+  },
+  {
+    "path": "docs/SCRIPT_RUNBOOK.md",
+    "before": "4ccf65b47b2fe35cb09880ea786b8efb1bcfa14fef275e06b5650b3b0ec36afd",
+    "after": "9604f57ba9870340e6438a90d1e7fbf0d5e67fe639e59a2a604fea0c29d348e3"
+  }
+]

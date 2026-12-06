@@ -1,0 +1,1 @@
+["caffeinate", "-d", "-u", "-i", "/Users/philtullai/av/start_av_stack.sh", "--build-unity-player", "--run-unity-player", "--track-yaml", "tracks/mixed_radius.yml", "--start-distance", "1050", "--duration", "45", "--camera-stride", "1", "--recording_dir", "/Users/philtullai/av/data/training_recordings/o5_diverse_round8_20261205", "--skip-unity-build-if-clean"]

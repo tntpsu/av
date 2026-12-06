@@ -1,6 +1,6 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-01 18:50 ("Pose rates on the physics clock" — Appendix A.2 and lane-change sizing stage 4: lane-change rates of the car's pose are timed on the 20 ms physics step, `POSE_RATE_TIME_BASE = "physics_step"`; ρ re-read on the corrected ruler, NOT changed). Previous: 2026-11-30 00:16 ("Standstill launch admission" — a standing car launches only where IDM at the launch speed would not brake (`b4d3fc2`, kill `acc.standstill_launch_mode: legacy`); the harness plant's delay buffer no longer drops commands on the asleep pattern).
+**Last updated:** 2026-12-05 23:18 — clarified current camera/map/Unity control roles for the checkpoint. Previous: 2026-12-05 22:45 — refined model promoted; O5 registered both-regime criteria met.
 
 ---
 
@@ -33,7 +33,7 @@ Unity (C#)
 
 ## Core Architectural Philosophy: Map + Perception
 
-**The system uses both map geometry and real-time perception as complementary signals. This is intentional and correct.**
+**Current sources:** the camera model supplies detected lane geometry and perception health/accuracy. Stored maps supply road geometry and planning context. The active lane model also consumes privileged Unity vehicle/lane state for lateral feedback; rear traffic comes from Unity. Detector validation does not establish sensor-derived steering or localization.
 
 ### Why maps are the right architecture
 
@@ -42,12 +42,13 @@ Track YAML files are HD maps — pre-built road geometry definitions, not requir
 - **Waymo / Cruise / Mobileye:** HD map pre-built from survey vehicles, downloaded before every drive
 - **This system:** Track YAML pre-built from simulation geometry, loaded at startup via `--track-yaml`
 
-The map and perception serve different, non-overlapping roles:
+The current signal roles are:
 
-| Signal source | Provides | Does NOT provide |
+| Signal source | Current role | Boundary |
 |---|---|---|
-| **Map (track YAML)** | Curvature (exact), arc-distance to curves, speed cap geometry, MPC feedforward κ | Real-time vehicle position, lane center lateral offset |
-| **Perception (segmentation)** | Lateral error, heading error, lane center position | Road geometry, future curvature, curve locations |
+| Stored map (track YAML) | Curvature, road/lane topology, distance to curves and speed-planning geometry | A stored map alone does not measure the car's current position |
+| Camera segmentation | Visible paint/lane estimates, confidence, health and accuracy measurement | It is not yet the primary lane-position feedback for the active controller |
+| Unity ground truth and lane model | Car-to-lane feedback, lane-change reference construction and per-lane traffic state | Privileged simulation data; a future sensor-led mode must expose and remove its lane-feedback dependency explicitly |
 
 ### Why perception alone cannot provide reliable curvature
 
@@ -124,10 +125,22 @@ The YAML is generated once from the simulation's known road geometry (not from d
 - Map odometer updated each frame from vehicle position; loop closure handled automatically
 
 ### 3. Perception — `perception/inference.py` (489 lines)
-**Primary (active):** Segmentation CNN (PyTorch, 320×640 input) — `detection_method = "segmentation"` 100% of frames in validated runs (re-verified 2026-11-17 on the freshest recording of every track and on the first three-lane drives; CLAUDE.md corrected the same day).
+**Active model — 2026-12-05 22:45:** RGB-detail-refined `segnet_rgb_refine_v1`, SHA256`0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261`, through the default checkpoint alias. Joint base/detail training restores thin visible paint at full input resolution; decoder remains nearest_pair/lane_model_width. Offline paint IoU92.02%, left-edge recall92.03%, worst-drive IoU90.47%/left recall83.06%. Both-regime39-case matrix and default-loaded probes pass; quality/warning details, format compatibility, source pins and rollback are in `data/reports/o5_perception_model_promotion_2026-12-05.json`. April remains available with `--segmentation-checkpoint data/segmentation_dataset/checkpoints/segnet_legacy_5ff60c6f.pt`. Historical diagnoses below describe the earlier active model. Map/GT/rear-traffic assistance and teacher occlusion limitations remain.
+
+**Width completion (2026-12-05 10:59):** `single_line_completion: lane_model_width` keeps the camera-model row/depth and always uses a valid physical lane-model width for one detected boundary. Prior `lane_model` preferred the last inferred width: a transient 7.402 m fit during L3b's second change persisted through all 728 final one-line frames, although the lane is 3.6 m. Candidate integration tests reproduce/recover this; five fresh A/B pairs pass (B Perception 96.89–99.17, every other-layer delta <=0.046, scenario gates all PASS). Prior mode remains an isolated rollback overlay. Original coverage and first comparison's missed prediction remain preserved; evidence `data/reports/o5_width_validation_2026-12-05.json`. This is map-supported completion, not a new model: production-size mask replay confirms the April checkpoint omits the left road edge in lane 0. Training label/holdout work and broader O5 coverage remain.
+
+**Primary (active):** Segmentation CNN (PyTorch, active YAML input 256×512 [height×width]) — `detection_method = "segmentation"` 100% of frames in validated runs (re-verified 2026-11-17 on the freshest recording of every track and on the first three-lane drives; CLAUDE.md corrected the same day).
 **Fallback:** CV pipeline (color masking → edges → Hough → RANSAC polynomial) — only with the `--use-cv` flag, or when the segmentation checkpoint is missing.
 
 Output: lane polynomial coefficients + confidence score. Used for **lateral position** only. Curvature from lane polynomials is unreliable (see philosophy section above) — map curvature is the primary source.
+
+**Geometry-aware training (2026-12-05):** `training/utils/geometry_labels.py` and `training/scripts/prepare_geometry_dataset.py` supply a separate visible-paint teacher (`geometry_visible_paint_v1`), not a runtime detector. Track geometry defines boundary identities; RGB paint cores define visibility, keeping white edges on either side and dash gaps. Uncertain pixels use 255; hood and nearby-traffic exclusions are explicit. Camera pose follows the bridge's hybrid X/Z-world, Y-local-mount convention, converted with recorded vehicle position/quaternion in the shared static reprojection diagnostic. Independent Unity screen fiducials gate each frame at <=2 px; the 43-frame pilot had max error <0.003 px. Historical zero-frame pilot rejection remains preserved.
+
+**First trained candidate (2026-12-05):** 1,076 frames across sixteen whole-drive folds; 20 total epochs/two fixed learning rates. Held-out left-edge recall 0.09%→98.44% and paint IoU 57.78%→75.30%; worst-drive 61.33% misses the 80% screen. Source-level checks find no foreground/left-edge regression >0.01; hood false positives rise slightly. Validation three-lane precision remains 58.98% despite 94.26% foreground recall. Diagnose extra foreground/teacher confidence on validation; do not retune against final test. Active April weights unchanged; no candidate live runs. Exact selected bytes and source/config/dataset hashes: `data/reports/o5_geometry_training_2026-12-05.json`.
+
+**Historical precision continuation (2026-12-05 18:14):** OFFLINE READY; not promoted. Fresh final test: April→candidate paint IoU 48.09%→92.02%, left-edge recall 0.10%→92.03%; worst drive IoU 90.47%, worst left recall 83.06%. Awake A/B comparison PASS: 10/10 attempted drives; warnings retained. Trainer adds optional uniform CE/soft-IoU, boundary soft recall, seeded lane-count balancing, train-only paired flips and continuation after first validation eligibility. New work explicitly requires validation before final test. Frozen RGB refiner was a negative candidate; canonical loader supports its versioned format while legacy raw-state loading remains unchanged. Round 7 adds joint base/detail training to the existing refined checkpoint format; legacy raw-state and frozen-base options remain unchanged. All weights were isolated at that point. `data/reports/o5_perception_precision_2026-12-05.json`.
+
+**Candidate contract:** Separate whole-drive SHA256 train/validation/test folds, pinned PNG/code/track hashes and readiness checks; `train_geometry_candidate.py` fine-tunes isolated candidates. Validation chooses the checkpoint; held-out test is evaluated once. The minimum of foreground IoU, left-edge recall and worst-drive versions guards selection, with per-drive regression checks. Background accuracy is not an objective. The active checkpoint remains unchanged unless the existing both-regime live gates pass. Exact loaded-byte SHA256/path metadata is attached by the canonical loader and persisted by the recorder. See `training/TRAINING_GUIDE.md` for limits and commands; close-traffic occlusion remains outside this first teacher's training coverage.
 
 ### 4. Trajectory — `trajectory/inference.py` (1,143 lines)
 Rule-based planner (no ML). Per-frame pipeline:
@@ -276,6 +289,8 @@ Controls lookahead contraction as the car approaches curves. Three phases:
 | `replay_perception_locked.py` | Replay with frozen perception — isolates trajectory/control |
 
 ### 10. PhilViz — `tools/debug_visualizer/`
+- **Drive video export (2026-12-05, user requested):** `tools/drive_video.py` is the shared read-only HDF5-to-H.264 renderer; `tools/analyze/export_video.py` provides single-drive/playlist CLI. Uses `select_time_base`, placeholder-aware front rows and independently timestamped top-down frames. Sparse images hold until the next saved capture. Source images are fit into 640×480 panels (split 1280×480); optional speed/maneuver/time labels default ON. No model/control/scoring mutation. FFmpeg uses two encoder threads; do not encode concurrently with a validation drive.
+  `backend/video_exports.py` owns a single-worker, four-job queue and persistent UUID manifests under `data/exports/videos`; recording paths stay within the recording library. MP4 downloads survive restart, interrupted jobs become errors. `video_export.js`/`.css` extend the existing button with trim, multi-drive ordering, progress/cancel, preview and download. API/CLI contract and capture-quality limits: `tools/debug_visualizer/README.md`; tests `tests/test_drive_video.py`. Wider viewer direction stays Foxglove/Rerun.
 - Flask server (port 5001), debug=False — **must restart after any backend edit**
 - Tabs: Summary, Diagnostics, Triage, Issues, Layers, Compare, Chain, Gates, **MPC Pipeline** (added 2026-03-13)
 - MPC Pipeline tab: regime distribution, 2.8.1-2.8.4 fix status, state quality cards, severe frame inspector
@@ -676,7 +691,7 @@ lane 2, sub-millimetre from 25 s). **Known launch defect on multi-lane roads:** 
 the right edge (one 7 m lane) and the low-speed lateral writer (regime −1 below ~2.3 s, blended with the PP pipeline) follows that perception
 reference while the LMPC follows the lane model — 1.06 m at 4 s, recovered by 15 s; two writers, two references (T-LAUNCH-LOW-SPEED-WRITER-
 PERCEPTION-REFERENCE). The two-lane tracks never showed it because perception and GT agree there. Perception is report-only on multi-lane tracks
-until the segmentation retraining (T-PERC-MULTILANE-CV-FALLBACK).
+until the segmentation retraining (T-PERC-MULTILANE-CV-FALLBACK). **Historical diagnosis corrected 2026-12-05:** this was the active segmentation path, not the CV fallback. The launch/decoder/completion defects were subsequently fixed; Perception is now accuracy-scored on multi-lane cases with no report-only exemption. See the current Perception section and O5 reports.
 
 ## Behaviour layer — the lane-change decision and its reference PATH (2026-11-12, T-CAP-MULTILANE-HIGHWAY Phase 3; landed kill-switched)
 
@@ -1632,7 +1647,7 @@ each setting was reached (gate numbers, refuted hypotheses, mechanisms), and whe
   (8 below 10 m/s, 4 above; 0 = legacy). Arm: `vehicle/tyre_substeps` (absent = legacy tyre). Never compare any 5–9 m/s hold,
   SpeedCompliance (s_loop, hill) or low-speed LongitudinalComfort number across this rebuild; read §28b "Tyre" / lint
   `wheel_slip_band` before any longitudinal verdict in that band. See architecture.md "Longitudinal actuator contract, tyre".
-- **Perception:** Segmentation model active but needs retraining (current checkpoint mislabels car hood as lane). Retraining pipeline ready: `./tools/segmentation/train_pipeline.sh`. See `training/TRAINING_GUIDE.md`.
+- **Perception (status 2026-12-05 22:45):** refined0f248... active after39/39 cases in each regime; O5 registered criteria met. April rollback retained. See §3 and `data/reports/o5_perception_model_promotion_2026-12-05.json`.
 
 ### A.2 Comfort Gates (S1-M39)
 
@@ -1772,6 +1787,31 @@ track — perception there tracks a 7.0 m pair ≈ 3.1 m from the GT lane and sw
 manoeuvre exclusion. Goldens: zero delta, nothing re-frozen. A constant offset is reported (`perception_centre_bias_m`, `perception_centre_rms_error_m`), never scored; lint
 `perception_lines_vs_gt_lane` says whether the perceived pair IS the GT lane before the number is read. Never compare the Perception layer or overall on hairpin_15, s_loop,
 hill_g1 or the L scenarios across 2026-11-17. The score rose because the ruler was wrong, not because perception improved.
+
+**Delivered-lane detection and absolute accuracy (2026-12-05, T-METRIC-PERCEPTION-DETECTION-PROXY):**
+`tools/perception_quality.py` separates two measurements the old scorer conflated: delivered lane coverage (finite ordered lines, width [1, 10] m,
+regardless of visible line count) and absolute accuracy against the recorded GT lane. Accuracy is the worst between-manoeuvre stretch's median
+absolute centre/width error, all curvatures, ≥ 50 valid frames per stretch; the full formula and geometric scales are in `metrics.md` §3d.
+It does not demean away a constant wrong-lane offset, cancel signed errors or let a longer correct stretch hide the passing segment.
+`PERCEPTION_DETECTION_BASIS = "lane_pair"` / `PERCEPTION_ACCURACY_SCORING = True`; kills `line_count` / `False` restore the old ruler.
+The summary exposes raw two-line rate, delivered-pair rate, coverage, measurement status and per-stretch error/penalty. PhilViz shares the summary
+and exposes both switches; the lane-change gate includes Perception ≥ 95 and requires measured accuracy whenever the accuracy ruler is enabled.
+Initial full pool/round-1 replay: 589 readable recordings, 248 Perception deltas, all other layers identical, all six goldens identical (baselines HOLD).
+One pre-existing corrupt HDF5 is preserved and explicitly excluded. The scorer correction is not a driving improvement; round 1 stays MISSED.
+Fresh decoder round 2 is preregistered in `tasks.md` before the first fresh drive. No Perception/overall comparisons across 2026-12-05.
+
+**Perception snapshot arms (2026-12-05, T-PERC-SNAPSHOT-ARM):** the decoder/completion switches introduced by 2a30be4 were absent from
+`DataRecorder.write_runtime_config_snapshot`. Fresh round 2 caught it through the experiment driver's independent arm assertion and was stopped
+INVALID after three cells. The writer now persists both resolved settings; invariant lint dates them to their original introduction, so the
+gap retains WARN instead of being hidden by the writer-fix date. Historical round-1 labels were not independently asserted from the snapshot.
+Round 3 uses unchanged acceptance criteria. Recorder tests prove both explicit and implicit arms survive HDF5 and missing keys are detected.
+
+**PROMOTED 2026-12-05 after round 3:** 16/16 fresh A/B cells passed on the same accuracy-aware ruler, both actual cadence regimes, with arm settings
+in each snapshot. Defaults `nearest_pair` / `lane_model`; full and individual rollback overlays in `config/`. B L2 Perception 97.86/97.93,
+C1 97.54/99.01, identity cells 100; non-Perception deltas ≤ 0.301. Hairpin/hill awake mask diagnostics Perception 100, all layers ≥ 95, existing
+speed/map warnings reproduced on goldens. Report `data/reports/o5_decoder_validation_2026-12-05.json`; remaining L/abort/traffic coverage stays O5.
+The lint now WARNs on mismatched pairs under the accuracy-aware ruler, rather than claiming a multi-lane/width-scale report-only exemption;
+legacy labels return only with the explicit scoring kill-switch.
 
 **Pose rates on the physics clock (2026-12-01, T-LC-OVERHEAD-RULER-POSE-CLOCK):**
 `scoring_registry.POSE_RATE_TIME_BASE = "physics_step"` — a lane-change rate of the car's POSE (LaneCompliance's lateral accel during a change, `tracking_overhead`'s car p95 and
@@ -1941,3 +1981,6 @@ with Unity's 20 m per 1/m by a plant/model mismatch Unity does not have. Re-iden
 - **Perception stale fallback** — multi-condition blending logic; can fail silently
 - **Temporal sync** — camera frames and vehicle state have different timestamps
 - **Parameter surface** — 100+ config params; untested combos can produce unstable behavior
+
+
+**Field-health excitation (2026-12-05):** stop-and-go stayed centred for 341 m of a straight with exactly zero steering/GT cross-track. Unconditional `MUST_VARY` mislabeled three physically unexcited channels as a recorder failure. The lint now reports those zero channels as **WARN/unobservable**, requiring aligned finite independent map/GT curvature, received/actual/commanded steering, fixed target/selected lane and keep state, stable matching road/car headings and straight advancing world pose. It does not certify population; a true dropout cannot be identified without excitation. Missing evidence, nonzero constants, curvature, changing lane/heading or lateral motion retain FAIL; speed/time/other frozen fields retain FAIL. No score or controller setting changes. Replay covered 396 readable production recordings: only the new H5 changed (FAIL→WARN); the known corrupt 10-11 recording stays excluded. Original failed phase-2 verdict remains preserved; fresh H5 plus five unrun awake cells must use a new prospective continuation.

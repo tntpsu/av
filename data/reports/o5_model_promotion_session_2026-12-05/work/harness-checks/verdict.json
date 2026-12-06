@@ -1,0 +1,5 @@
+{
+  "status": "NOT_MET",
+  "scope": "harness self-check only; no new qualifying drive",
+  "reason": "C4 historical fixture predates loaded-checkpoint metadata; expecting model-identity qualification was wrong. Assessor correctly rejected it; canonical C4 maneuver judge passed. No qualification gate changed."
+}
