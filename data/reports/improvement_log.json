@@ -2931,5 +2931,20 @@
       "repository CI (all tracks)"
     ],
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-06",
+    "commit_summary": "49b2fb4 Pin CI runner to the published Python build matrix",
+    "issue": "The first interpreter-alignment repair pinned Python3.14.3 on floating ubuntu-latest, which had moved to26.04 without that interpreter build. Run239 failed at setup.",
+    "deduction_eliminated": "Hosted CI setup correction only; no runtime, model, scoring or driving change.",
+    "tracks_affected": [
+      "repository CI (all tracks)"
+    ],
+    "root_cause": "Interpreter version was verified locally without checking its exact hosted OS/architecture build matrix.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-config",
+    "prevention": "Check the published actions/python-versions manifest for exact version/OS/architecture before changing a pin; keep OS and interpreter pins coherent and verify the actual hosted run.",
+    "detection_method": "GitHub run239/job146100846624 setup logs and manifest blob8468b3406cb309a299b2ead4109d0a2b2467153b",
+    "detection_delay_iterations": 1
   }
 ]
