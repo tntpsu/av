@@ -2817,5 +2817,23 @@
     "prevention": "Require independent pose, map/GT, command and lane-intent evidence before classifying zero channels as unexcited; never label their population proved.",
     "detection_method": "First H5 failure, independent straight-motion evidence and full readable-pool replay",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-06",
+    "commit_summary": "e5a83b5 Correct MPC term-role clock, heading identity and causal interpretation",
+    "issue": "Offline reference analysis assumed 13 FPS, conflated active MPC heading with body heading and presented correlations as proof of damping/preview.",
+    "deduction_eliminated": "Diagnostic correctness only; no scoring change or runtime improvement claimed.",
+    "tracks_affected": [
+      "highway_65",
+      "mixed_radius",
+      "hill_highway",
+      "hairpin_15"
+    ],
+    "root_cause": "The diagnostic retained superseded cadence and heading assumptions instead of resolving the recording clock and signal sources.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-detection",
+    "prevention": "Use canonical clock/pose resolvers, explicit signal provenance and zero-lag controls; never infer control causality from correlation.",
+    "detection_method": "Phase0 source audit, irregular-clock tests and eight current-drive replays",
+    "detection_delay_iterations": 0
   }
 ]
