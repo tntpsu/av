@@ -2835,5 +2835,24 @@
     "prevention": "Use canonical clock/pose resolvers, explicit signal provenance and zero-lag controls; never infer control causality from correlation.",
     "detection_method": "Phase0 source audit, irregular-clock tests and eight current-drive replays",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-06",
+    "commit_summary": "f234ea3 Exclude synthetic recorded velocity from course grading",
+    "issue": "The initial motion replay treated vehicle/velocity as world velocity, but the recorder synthesizes it as [0,0,speed].",
+    "deduction_eliminated": "Invalid development course metric excluded and corrected; no runtime/scoring improvement claimed.",
+    "tracks_affected": [
+      "highway_65",
+      "mixed_radius",
+      "hill_highway",
+      "hairpin_15",
+      "highway_3lane_l2_pass_slow_lead"
+    ],
+    "root_cause": "A familiar field name was trusted without tracing its recording producer and coordinate semantics.",
+    "process_stage": "tooling",
+    "process_sub": "tooling/missing-detection",
+    "prevention": "Audit producer semantics before deriving ground truth; grade world course from explicit body/slip truth, reject missing truth and prohibit placeholder velocity in a regression test.",
+    "detection_method": "First development replay produced impossible course errors; producer audit at orchestrator recording and independent body/slip channels",
+    "detection_delay_iterations": 1
   }
 ]
