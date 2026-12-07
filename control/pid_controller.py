@@ -6810,7 +6810,9 @@ class VehicleController:
             lateral_metadata['mpc_gt_cross_track_source_code'] = gt_cross_track_source_code
             lateral_metadata['mpc_gt_cross_track_control_source_code'] = gt_cross_track_source_code
             lateral_metadata['mpc_gt_heading_error_rad'] = float(gt_heading) if gt_heading is not None else float('nan')
-            lateral_metadata['mpc_using_ground_truth'] = 1.0 if (gt_cross_track is not None and gt_heading is not None) else 0.0
+            lateral_metadata['mpc_state_feedback_active'] = 1.0 if (gt_cross_track is not None and gt_heading is not None) else 0.0
+            lateral_metadata['mpc_using_ground_truth'] = (0.0 if reference_point.get('lane_feedback_source') == 'camera_lane_map_context'
+                else lateral_metadata['mpc_state_feedback_active'])
             # Phase 3.0: reference alignment telemetry
             lateral_metadata['mpc_e_lat_reference_source'] = _mpc_e_lat_ref_source
             if gt_cross_track_lookahead is not None and gt_cross_track is not None:
@@ -7067,7 +7069,9 @@ class VehicleController:
             lateral_metadata['mpc_gt_cross_track_source_code'] = gt_cross_track_source_code
             lateral_metadata['mpc_gt_cross_track_control_source_code'] = gt_cross_track_source_code
             lateral_metadata['mpc_gt_heading_error_rad'] = float(gt_heading) if gt_heading is not None else float('nan')
-            lateral_metadata['mpc_using_ground_truth'] = 1.0 if (gt_cross_track is not None and gt_heading is not None) else 0.0
+            lateral_metadata['mpc_state_feedback_active'] = 1.0 if (gt_cross_track is not None and gt_heading is not None) else 0.0
+            lateral_metadata['mpc_using_ground_truth'] = (0.0 if reference_point.get('lane_feedback_source') == 'camera_lane_map_context'
+                else lateral_metadata['mpc_state_feedback_active'])
             lateral_metadata['mpc_e_lat_reference_source'] = _mpc_e_lat_ref_source
             if gt_cross_track_lookahead is not None and gt_cross_track is not None:
                 lateral_metadata['mpc_e_lat_reference_divergence_m'] = (

@@ -28,10 +28,11 @@ def _base():
     return yaml.safe_load((REPO / "config" / "av_stack_config.yaml").read_text())
 
 
-def test_base_config_holds_only_off_the_lane_model():
+def test_base_config_holds_for_camera_and_keeps_legacy_rollback():
     cfg = _base()["trajectory"]
-    assert cfg["speed_governor"]["stale_speed_hold_mode"] == "reference_aware" and cfg["lane_reference_source"] == "lane_model"
-    assert stale_speed_hold_enabled(cfg) is False
+    assert cfg["speed_governor"]["stale_speed_hold_mode"] == "reference_aware" and cfg["lane_reference_source"] == "camera_lane_map_context"
+    assert stale_speed_hold_enabled(cfg) is True
+    assert stale_speed_hold_enabled({**cfg,"lane_reference_source":"lane_model"}) is False
     assert stale_speed_hold_enabled({**cfg, "lane_reference_source": "unity_selected"}) is True      # a perception reference keeps the guard
 
 

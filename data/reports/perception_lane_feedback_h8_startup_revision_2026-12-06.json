@@ -1,0 +1,40 @@
+{
+  "status": "PASS_NARROW_H8_STATIONARY_STARTUP_PRECONDITION",
+  "reviewed_at": "2026-12-06T23:04:47.643145-05:00",
+  "before_assessor_sha256": "c35f1c707c176fd61e1b705986291718d712621e2de91c21658edeb4eb74b72d",
+  "after_assessor_sha256": "1d27ae1e019134a042e081e2714099d1bba4a29de04e3cf5e529b863cc256940",
+  "helper_sha256": "fc436d96baf9c4e8b17af3c7e35058dad84177a5dececaf830947889a7bf134c",
+  "controls": {
+    "status": "PASS",
+    "positive_controls": 2,
+    "negative_controls": [
+      "moving startup",
+      "startup throttle",
+      "startup unbraked",
+      "unbounded startup",
+      "later disengagement",
+      "unavailable after first healthy",
+      "unknown first source",
+      "legacy precondition unchanged",
+      "no healthy interval",
+      "unknown clock",
+      "nonmonotonic clock",
+      "unavailable nonprefix"
+    ],
+    "scope": "Only H8 operating precondition; all numerical/controller/scoring/availability gates unchanged; original failed H8 remains uncredited"
+  },
+  "diagnosis_of_failed_attempt_only": {
+    "pass_": true,
+    "engage_edges": 0,
+    "all_recorded_engage_edges": 1,
+    "stationary_priming_frames": 4,
+    "operating_start_row": 4,
+    "reason": null,
+    "startup_duration_s": 0.19999992913832199,
+    "startup_max_speed_mps": 0.0001087486743927002
+  },
+  "original_failure_uncredited": "63205aae5b04dc69a148d28c69f6650c2f7f24f6cda870e1b0bac7d230fa96ff",
+  "runtime_source_changed": false,
+  "non_h8_assessor_code_identical": true,
+  "numerical_bars_changed": false
+}

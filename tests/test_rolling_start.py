@@ -188,7 +188,8 @@ class TestStartHandshake:
     def test_the_request_is_a_neutral_command_and_the_answer_is_unitys(self):
         stack = self._stack(12.0, after=3, lose_first_state=True)
         assert stack._request_rolling_start(poll_s=0.0) == 12.0
-        assert stack.bridge.sent == [{"steering": 0.0, "throttle": 0.0, "brake": 0.0, "target_lane_index": -1, "rolling_start_speed_mps": 12.0}]
+        assert stack.bridge.sent[0]["trace_context"] == {"schema": "control_source_v1", "writer": "rolling_start"}
+        assert [{k:v for k,v in c.items() if k != "trace_context"} for c in stack.bridge.sent] == [{"steering": 0.0, "throttle": 0.0, "brake": 0.0, "target_lane_index": -1, "rolling_start_speed_mps": 12.0}]
         assert stack.bridge.polls == 3
         assert stack.bridge.rolling_start_speed_mps == 12.0, "held: every later command repeats the request, Unity applies it once"
 
@@ -205,8 +206,9 @@ class TestStartHandshake:
 
     def test_the_handshake_runs_once_before_the_loop(self):
         orch = (REPO / "av_stack" / "orchestrator.py").read_text()
-        assert orch.count("self._request_rolling_start()") == 1
-        run = orch[orch.index("    def run("):]
+        import inspect
+        run = inspect.getsource(AVStack.run)
+        assert run.count("self._request_rolling_start()") == 1
         assert run.index("self._wait_for_first_frame(") < run.index("self._request_rolling_start()") < run.index("self.running = True")
 
 

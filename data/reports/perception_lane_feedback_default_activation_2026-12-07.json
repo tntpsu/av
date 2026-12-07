@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "initial_failure": {
+    "sha256": "0aa915248d6ade6efd2be8eb57de2cfd81d169868e994d559fc600e26e1afb67",
+    "failed_ids": [
+      "tests/test_map_odometer_seed.py::TestTheRunEnds::test_the_stop_fires_on_a_moved_start_and_did_not_on_the_legacy_seed",
+      "tests/test_dynamic_bicycle_plant.py::TestJournal74Ranking::test_course_state_is_unstable_at_12_mps_and_body_minus_slow_slip_is_not",
+      "tests/test_dynamic_bicycle_plant.py::TestJournal74Ranking::test_body_state_parks_at_minus_k_psi_over_k_e_beta_on_r200",
+      "tests/test_dynamic_bicycle_plant.py::TestJournal74Ranking::test_promoted_state_holds_every_lmpc_arc[0.0033-12.0]",
+      "tests/test_dynamic_bicycle_plant.py::TestJournal74Ranking::test_promoted_state_holds_every_lmpc_arc[0.002-15.0]",
+      "tests/test_dynamic_bicycle_plant.py::TestJournal74Ranking::test_promoted_state_holds_every_lmpc_arc[0.01-9.8]",
+      "tests/test_dynamic_bicycle_plant.py::TestJournal74Ranking::test_promoted_state_holds_every_lmpc_arc[0.0048-14.5]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLead::test_step_damping_ratio_rises_at_every_lmpc_speed[9.9-0.12-0.3]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLead::test_step_damping_ratio_rises_at_every_lmpc_speed[12.0-0.15-0.25]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLead::test_step_damping_ratio_rises_at_every_lmpc_speed[14.5-0.15-0.2]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLead::test_settled_arcs_are_untouched[0.01-9.8]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLead::test_settled_arcs_are_untouched[-0.005-12.0]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLead::test_settled_arcs_are_untouched[0.0033-12.0]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLead::test_settled_arcs_are_untouched[0.002-15.0]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLead::test_settled_arcs_are_untouched[0.0048-14.5]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLeadReference::test_step_damping_equals_the_1b_lead[9.9-0.3]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLeadReference::test_step_damping_equals_the_1b_lead[12.0-0.25]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLeadReference::test_step_damping_equals_the_1b_lead[14.5-0.2]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLeadReference::test_kappa_step_entry_with_preview_beats_both_the_1b_lead_and_the_base[0.01-9.9]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLeadReference::test_kappa_step_entry_with_preview_beats_both_the_1b_lead_and_the_base[0.01-12.0]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLeadReference::test_kappa_step_entry_with_preview_beats_both_the_1b_lead_and_the_base[-0.005-12.0]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLeadReference::test_kappa_step_entry_with_preview_beats_both_the_1b_lead_and_the_base[0.0033-12.0]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLeadReference::test_kappa_step_entry_with_preview_beats_both_the_1b_lead_and_the_base[0.0048-14.5]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLeadReference::test_settled_arcs_are_untouched[0.01-9.8]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLeadReference::test_settled_arcs_are_untouched[-0.005-12.0]",
+      "tests/test_dynamic_bicycle_plant.py::TestCourseYawLeadReference::test_settled_arcs_are_untouched[0.0048-14.5]",
+      "tests/test_map_odometer_teleport_bound.py::TestTheIntegrator::test_legacy_drops_the_hitch_and_kinematic_keeps_it",
+      "tests/test_solve_deadline.py::TestTheSuiteIgnoresTheWallClock::test_a_slow_cpu_drives_the_same_path",
+      "tests/test_solve_deadline.py::TestTheRealDeadline::test_the_mechanism_a_slow_cpu_changes_the_simulated_path"
+    ],
+    "summary": "= 29 failed, 6858 passed, 16 skipped, 8 xfailed, 132722 warnings in 103.09s (0:01:43) ="
+  },
+  "changes": {
+    "tests/test_map_odometer_teleport_bound.py": {
+      "before": "258f5d327f1120a4a1f4d314fc59cd7dbb52be98a6d572a515be179df2ae5bd4",
+      "after": "bbf41bff5648b7b004f52a6b72a590ff45392fd79291b7b74d031f57fd7d252f"
+    },
+    "tests/test_map_odometer_seed.py": {
+      "before": "30329e1462316b021af14ff87bd2380aa09c352862ef1c2c76d500d8fab44af3",
+      "after": "daf99df6977c270f559580c9da25982325a88f891676db779911c8ee94bb1fbe"
+    },
+    "tests/test_lateral_sign_contract.py": {
+      "before": "3e4d17f420f14a18065aa8985abce3d8a9f009ba942495f02fc9abde66a7ea68",
+      "after": "8cdf34f87510c0040da51196741ae4c7d440f19f6ec25944df5c093da69025d0"
+    }
+  },
+  "production_runtime_unchanged": true,
+  "assertions_and_thresholds_unchanged": true,
+  "reason": "Two GT-only odometer fixtures and one shared renderless plant helper explicitly select lane_model; normal camera default has separate source/default/live checks.",
+  "follow_on_fixture_alias_failure": {
+    "recording": "default-after-legacy-fixtures-full.txt",
+    "sha256": "a07efa9174be2463d33cbcfb7ac6b0b80ecf32294073b13153282ac4f4b2d348",
+    "failed_id": "tests/test_lane_reference_hand_off.py::TestBothWritersOneHelper::test_production_config_arm_is_recorded_and_the_overlay_flips_it",
+    "fix": "Read the real av_stack.config.load_config(None), rather than the deliberately legacy synthetic-plant fixture. The camera default and both rollback assertions remain required."
+  },
+  "final_regression": {
+    "status": "PASS",
+    "parallel_exit": 0,
+    "parallel_summary": "=== 6887 passed, 16 skipped, 8 xfailed, 151318 warnings in 101.94s (0:01:41) ===",
+    "parallel_hardware_misses_passed_unchanged_in_isolation": [],
+    "integration_summary": "======================== 14 passed, 3 warnings in 1.13s ========================",
+    "timing_summary": "========= 4 passed, 6925 deselected, 1 xpassed, 174 warnings in 4.13s =========="
+  },
+  "focused_source_checks": "7 passed",
+  "final_source_delta": {
+    "config/av_stack_config.yaml": {
+      "before": "ef016cefadbaf1b0d952380b7d7eb6a5761c01cb92d45c3c7da4932c81c56ba2",
+      "after": "dfda3ac05dd6828add3a77a6a389a21484c8dab292c779c498cd8ae5db98a75c"
+    }
+  },
+  "qualified_runtime_code_unchanged": true,
+  "effective_candidate_configuration_preserved": true
+}

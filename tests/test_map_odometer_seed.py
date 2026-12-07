@@ -180,7 +180,8 @@ class TestTheRunEnds:
     def _drive(mode: str):
         from av_stack.orchestrator import AVStack
         track = next(p for p in CORRIDORS if "km3_" in p)
-        st = AVStack(bridge_url="http://127.0.0.1:9", record_data=False, track_yaml_path=track)
+        # This renderless integrator fixture supplies GT positions, not camera/native clocks.
+        st = AVStack(config_path="config/exp_ab_lane_reference_lane_model.yaml", bridge_url="http://127.0.0.1:9", record_data=False, track_yaml_path=track)
         st.config.setdefault("trajectory", {})["map_odometer_seed_source"] = mode
         total = float(st._reference_entry_track_total_length_m)
         x, t, reason = 0.0, 0.0, None

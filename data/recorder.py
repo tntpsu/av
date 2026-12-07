@@ -287,6 +287,20 @@ class DataRecorder:
                 )
             },
         }
+        # Record the exact candidate settings including dataclass defaults, not
+        # merely an overlay path or a model label. Resolve with the same type the
+        # estimator constructs; this is metadata-only and precedes live frames.
+        from copy import deepcopy
+        lane_feedback_cfg = deepcopy((cfg_public.get("perception") or {}).get("lane_feedback") or {})
+        if lane_feedback_cfg.get("observer"):
+            from dataclasses import asdict
+            from perception.lane_state import ObserverSettings
+            lane_feedback_cfg["observer"] = asdict(ObserverSettings(**lane_feedback_cfg["observer"]))
+        snap["perception"]["lane_feedback"] = lane_feedback_cfg
+        # Implementation provenance, not an operator tuning parameter. Readers
+        # must replay pre-fix recordings with their historical duplicate rule.
+        from behavior.lane_change import LeadAccelerationEstimator
+        snap["runtime_contracts"] = {"lead_acceleration_samples": LeadAccelerationEstimator.SAMPLE_CONTRACT}
         try:
             from control.mpc_controller import MPCParams
 
@@ -683,6 +697,10 @@ class DataRecorder:
             dtype=np.float32
         )
         self.h5_file.create_dataset("vehicle/physics_clock_json", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding="utf-8"))
+        for field in ("command_trace_events_json", "control_client_events_json"):
+            self.h5_file.create_dataset("vehicle/" + field, shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding="utf-8"))
+        for field in ("tail_client_json", "tail_unity_json"):
+            self.h5_file.create_dataset("control_trace/" + field, shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding="utf-8"))
         self.h5_file.create_dataset(
             "vehicle/unity_time",
             shape=(0,),
@@ -2939,6 +2957,8 @@ class DataRecorder:
         )
         self.h5_file.create_dataset("control/mpc_gt_heading_error_rad", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_using_ground_truth", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/mpc_state_feedback_active", shape=(0,), maxshape=max_shape, dtype=np.float32)
+        self.h5_file.create_dataset("control/lane_feedback_json", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8'))
         self.h5_file.create_dataset("control/mpc_kappa_preview_used", shape=(0,), maxshape=max_shape, dtype=np.int8)
         self.h5_file.create_dataset("control/mpc_kappa_preview_range", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/regime", shape=(0,), maxshape=max_shape, dtype=np.int8)
@@ -2962,7 +2982,7 @@ class DataRecorder:
         self.h5_file.create_dataset("control/mpc_q_lat_effective", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_preview_ld_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/target_lane_index", shape=(0,), maxshape=max_shape, dtype=np.int8)
-        self.h5_file.create_dataset("control/lane_reference_source", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8', length=16))
+        self.h5_file.create_dataset("control/lane_reference_source", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8', length=64))
         self.h5_file.create_dataset("control/regime_blend_partner_cmd", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/regime_blend_partner_source", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8', length=16))
         self.h5_file.create_dataset("control/regime_blend_incoming_cmd", shape=(0,), maxshape=max_shape, dtype=np.float32)
@@ -5570,6 +5590,8 @@ class DataRecorder:
         timestamps = []
         unity_times = []
         vehicle_physics_clocks = []
+        command_trace_batches = []
+        control_client_batches = []
         unity_frame_counts = []
         unity_delta_times = []
         unity_smooth_delta_times = []
@@ -5985,6 +6007,8 @@ class DataRecorder:
             timestamps.append(vs.timestamp)
             unity_times.append(unity_time)
             vehicle_physics_clocks.append(str(getattr(vs, "physics_clock_json", "") or ""))
+            command_trace_batches.append(str(getattr(vs, "command_trace_events_json", "") or ""))
+            control_client_batches.append(str(getattr(vs, "control_client_events_json", "") or ""))
             unity_frame_counts.append(unity_frame_count)
             unity_delta_times.append(getattr(vs, 'unity_delta_time', 0.0))
             unity_smooth_delta_times.append(getattr(vs, 'unity_smooth_delta_time', 0.0))
@@ -6757,7 +6781,7 @@ class DataRecorder:
                        "camera_lookahead_screen_y", "ground_truth_lookahead_distance",
                        "right_lane_fiducials_point_count", "right_lane_fiducials_horizon_meters",
                        "right_lane_fiducials_spacing_meters", "right_lane_fiducials_enabled",
-                       "physics_clock_json", "unity_time", "unity_frame_count", "unity_delta_time",
+                       "physics_clock_json", "command_trace_events_json", "control_client_events_json", "unity_time", "unity_frame_count", "unity_delta_time",
                        "unity_smooth_delta_time", "unity_unscaled_delta_time",
                        "unity_time_scale"]:
                 if key in _WHEEL_4_KEYS:
@@ -6969,6 +6993,8 @@ class DataRecorder:
             self.h5_file["vehicle/tyre_substeps"][current_size:] = tyre_substeps_list
             self.h5_file["vehicle/unity_time"][current_size:] = np.array(unity_times, dtype=np.float64)
             self.h5_file["vehicle/physics_clock_json"][current_size:] = vehicle_physics_clocks
+            self.h5_file["vehicle/command_trace_events_json"][current_size:] = command_trace_batches
+            self.h5_file["vehicle/control_client_events_json"][current_size:] = control_client_batches
             self.h5_file["vehicle/unity_frame_count"][current_size:] = np.array(unity_frame_counts, dtype=np.int32)
             self.h5_file["vehicle/unity_delta_time"][current_size:] = np.array(unity_delta_times, dtype=np.float32)
             self.h5_file["vehicle/unity_smooth_delta_time"][current_size:] = np.array(unity_smooth_delta_times, dtype=np.float32)
@@ -8114,6 +8140,8 @@ class DataRecorder:
         acc_idm_accel_shadow_mps2_list = []
         mpc_gt_heading_error_rad_list = []
         mpc_using_ground_truth_list = []
+        mpc_state_feedback_active_list = []
+        lane_feedback_json_list = []
         mpc_kappa_preview_used_list = []
         mpc_kappa_preview_range_list = []
         regime_list = []
@@ -9658,6 +9686,9 @@ class DataRecorder:
             )
             mpc_gt_heading_error_rad_list.append(float(getattr(cc, 'mpc_gt_heading_error_rad', 0.0)))
             mpc_using_ground_truth_list.append(float(getattr(cc, 'mpc_using_ground_truth', 0.0)))
+            _direct_feedback = getattr(cc, 'mpc_state_feedback_active', None)
+            mpc_state_feedback_active_list.append(float(_direct_feedback) if _direct_feedback is not None else float('nan'))
+            lane_feedback_json_list.append(str(getattr(cc, 'lane_feedback_json', '') or ''))
             mpc_kappa_preview_used_list.append(int(getattr(cc, 'mpc_kappa_preview_used', False)))
             mpc_kappa_preview_range_list.append(float(getattr(cc, 'mpc_kappa_preview_range', 0.0)))
             regime_list.append(int(getattr(cc, 'regime', 0)))
@@ -10089,7 +10120,7 @@ class DataRecorder:
                        "reference_accel_mps2", "reference_accel_source",
                        "acc_idm_accel_shadow_mps2",
                        "mpc_gt_heading_error_rad",
-                       "mpc_using_ground_truth",
+                       "mpc_using_ground_truth", "mpc_state_feedback_active", "lane_feedback_json",
                        "mpc_kappa_preview_used", "mpc_kappa_preview_range",
                        "regime", "regime_blend_weight",
                        "regime_lateral_accel_mps2", "regime_lateral_accel_threshold_mps2",
@@ -11385,6 +11416,8 @@ class DataRecorder:
             )
             self.h5_file["control/mpc_gt_heading_error_rad"][current_size:] = mpc_gt_heading_error_rad_list
             self.h5_file["control/mpc_using_ground_truth"][current_size:] = mpc_using_ground_truth_list
+            self.h5_file["control/mpc_state_feedback_active"][current_size:] = mpc_state_feedback_active_list
+            self.h5_file["control/lane_feedback_json"][current_size:] = lane_feedback_json_list
             self.h5_file["control/mpc_kappa_preview_used"][current_size:] = mpc_kappa_preview_used_list
             self.h5_file["control/mpc_kappa_preview_range"][current_size:] = mpc_kappa_preview_range_list
             self.h5_file["control/regime"][current_size:] = regime_list
@@ -11408,7 +11441,7 @@ class DataRecorder:
             self.h5_file["control/mpc_q_lat_effective"][current_size:] = np.array(mpc_q_lat_effective_list, dtype=np.float32)
             self.h5_file["control/mpc_preview_ld_m"][current_size:] = np.array(mpc_preview_ld_m_list, dtype=np.float32)
             self.h5_file["control/target_lane_index"][current_size:] = np.array(target_lane_index_list, dtype=np.int8)
-            self.h5_file["control/lane_reference_source"][current_size:] = np.array(lane_reference_source_list, dtype=h5py.string_dtype(encoding='utf-8', length=16))
+            self.h5_file["control/lane_reference_source"][current_size:] = np.array(lane_reference_source_list, dtype=h5py.string_dtype(encoding='utf-8', length=64))
             self.h5_file["control/regime_blend_partner_cmd"][current_size:] = regime_blend_partner_cmd_list
             self.h5_file["control/regime_blend_partner_source"][current_size:] = np.array(regime_blend_partner_source_list, dtype=h5py.string_dtype(encoding='utf-8', length=16))
             self.h5_file["control/regime_blend_incoming_cmd"][current_size:] = regime_blend_incoming_cmd_list
@@ -12530,6 +12563,9 @@ class DataRecorder:
             self.h5_file["unity_feedback/av_control_enabled"][current_size:] = av_control_enabled
             self.h5_file["unity_feedback/unity_frame_count"][current_size:] = unity_frame_counts
     
+    def set_control_trace_tail(self, client_json: str, unity_json: str):
+        self._control_trace_tail = (client_json, unity_json)
+
     def close(self):
         """Close the recording file."""
         try:
@@ -12544,6 +12580,12 @@ class DataRecorder:
             logger.error(f"Error during final flush: {e}", exc_info=True)
             # Continue to close the file even if flush fails
         
+        for field, raw in zip(("tail_client_json", "tail_unity_json"), getattr(self, "_control_trace_tail", ("", ""))):
+            if raw:
+                dataset = self.h5_file["control_trace/" + field]
+                dataset.resize((1,))
+                dataset[0] = raw
+
         # Save metadata
         self.metadata["recording_end_time"] = datetime.now().isoformat()
         self.metadata["total_frames"] = self.frame_count

@@ -37,6 +37,8 @@ from typing import Dict, Optional
 import h5py
 import numpy as np
 
+from tools.feedback_contract import mpc_state_feedback_active
+
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 for _p in (_REPO_ROOT, _REPO_ROOT / "tools"):
     if str(_p) not in sys.path:
@@ -429,7 +431,7 @@ def oscillation_growth(f: h5py.File, frames: Dict) -> Dict:
     speed = _read(f, "vehicle/speed", n)
     return oscillation_envelope_growth(
         np.asarray(e, dtype=float)[:n], np.asarray(t, dtype=float)[:n], kappa, speed, n_frames=n,
-        mpc_e_lat=_read(f, "control/mpc_e_lat", n), mpc_using_ground_truth=_read(f, "control/mpc_using_ground_truth", n),
+        mpc_e_lat=_read(f, "control/mpc_e_lat", n), mpc_using_ground_truth=mpc_state_feedback_active(f, n),
         gt_path_curvature=_read(f, "ground_truth/path_curvature", n), exclude_mask=_manoeuvre_mask(f, n),
     )
 

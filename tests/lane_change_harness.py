@@ -215,6 +215,8 @@ def _harness_cfg(overlay: str = "config/acc_highway.yaml", behavior_overrides: O
     """The merged production config for the scenario overlay (ego v0 15 on the highway) with the sign-contract's lateral set-up
     (actuator-augmented QP on, one solver) and the behaviour layer's overrides."""
     cfg = copy.deepcopy(load_config(str(REPO / overlay)))
+    # This renderless regression plant supplies GT state, not camera images.
+    cfg["trajectory"]["lane_reference_source"] = "lane_model"
     cfg["trajectory"]["mpc"]["mpc_actuator_model_enabled"] = True
     cfg["trajectory"]["mpc"]["mpc_actuator_speed_gate_mps"] = 0.0
     cfg.setdefault("behavior", {}).setdefault("lane_change", {})

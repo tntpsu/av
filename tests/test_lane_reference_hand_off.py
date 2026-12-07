@@ -56,10 +56,11 @@ class TestBothWritersOneHelper:
         assert "gt_raw = self._lane_reference_cross_track(vehicle_state_dict)" in src
 
     def test_production_config_arm_is_recorded_and_the_overlay_flips_it(self):
-        """Base = lane_model (PROMOTED 2026-11-11 13:30 after the Unity identity A/B: 0 bad frames / max|Δ| 0.000 m on six tracks + H2 + H9);
-        the overlay is the unity_selected kill-switch."""
+        """Camera feedback is the qualified default; both privileged legacy references remain explicit rollbacks."""
         import yaml
-        from tests.test_lateral_sign_contract import _production_cfg
-        assert _production_cfg()["trajectory"]["lane_reference_source"] == "lane_model"
+        from av_stack.config import load_config
+        assert load_config(None)["trajectory"]["lane_reference_source"] == "camera_lane_map_context"
+        rollback = yaml.safe_load(open("config/exp_ab_lane_reference_lane_model.yaml"))
+        assert rollback == {"trajectory":{"lane_reference_source":"lane_model"}}
         ov = yaml.safe_load(open("config/exp_ab_lane_reference_unity_selected.yaml"))
         assert ov["trajectory"]["lane_reference_source"] == "unity_selected"

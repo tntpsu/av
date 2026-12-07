@@ -387,6 +387,15 @@ PATTERNS = [
         "check": lambda m: str(m.get("lane_change_curvature_bias", "")) == "bias" and int(m.get("lane_change_slip_unsubtracted_windows", 0) or 0) > 0,
     },
     {
+        "id": "camera_lane_feedback_contract",
+        "name": "Camera steering reference is unavailable or its source proof failed",
+        "severity": "measurement",
+        "code_pointer": "perception/lane_estimator.py · av_stack/lane_feedback.py · tools/camera_lane_feedback.py",
+        "config_lever": "trajectory.lane_reference_source: explicit lane_model rollback; never a silent camera-labelled truth fallback",
+        "fix_hint": "Inspect selected-image/own-physics identities, observation age, boundary association, input deadlines and physical uncertainty. A healthy detector alone does not establish a usable steering reference.",
+        "check": lambda m: str(m.get("camera_feedback_status", "not_requested")) == "FAIL" or int(m.get("camera_feedback_unavailable_moving", 0) or 0) > 0,
+    },
+    {
         "id": "lane_change_profile_replay_broken",
         "name": "Controller reference left the commanded lane-change path",
         "severity": "measurement",
@@ -1544,6 +1553,16 @@ class TriageEngine:
                 m["lane_change_replay_max_abs_diff_m"] = float(max(_rr.get("max_abs_diff_m", float("nan")) or 0.0, _rr.get("path_max_abs_diff_m", float("nan")) or 0.0))
             except Exception as _lcexc:
                 logger.debug("lane change analysis unavailable: %r", _lcexc)
+
+            try:
+                from tools.camera_lane_feedback import analyze_camera_lane_feedback
+                _camera = analyze_camera_lane_feedback(f)
+                m['camera_feedback_status'] = _camera['status']
+                if _camera.get('requested') and 'vehicle/speed' in f:
+                    _speed = np.asarray(f['vehicle/speed'][:], dtype=float)
+                    m['camera_feedback_unavailable_moving'] = sum(i<len(_speed) and _speed[i]>2 for i in set(_camera.get('unavailable_frames', [])) | set(_camera.get('physics_unavailable_frames', [])))
+            except Exception:
+                m['camera_feedback_status'] = 'FAIL'
 
             # Regime crossfade partner (T-LAUNCH-LOW-SPEED-WRITER-PERCEPTION-REFERENCE, 2026-11-11)
             try:

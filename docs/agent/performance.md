@@ -1,7 +1,12 @@
 # AV Stack — Performance Brief
 
-**Last updated:** 2026-08-12
-**Status:** Findings 1 and 2 investigated and CLOSED (neither was a bug).
+**Last updated:** 2026-12-07 08:04 EST — camera feedback qualified and default; O4 planning next. Previous: 2026-08-12.
+
+**Camera-led lane feedback released — 2026-12-07 08:04 EST:** `camera_lane_map_context` is the normal lateral-feedback default. All 39 registered cases in each display regime pass (78 unique cells), five matched baseline/camera pairs per regime pass, and both normal-default loading probes pass. Minimum actual moving camera-command availability 99.1786%; minimum layer 96.0037; minimum empirical position/body/course three-sigma coverage 100.0000%; maximum lane-position estimation error 0.05526 m. Measured maneuver tracking overhead is at most 0.1950, within the unchanged 0.50 reserve. The frozen refined CNN, speeds, controller laws/gains, scoring bars and 200 ms native freshness deadline are unchanged. Maps still provide route geometry and assisted GNSS/map-station localization; own sensors are simulated, and rear traffic remains `gt_lane_table`. Raw truth stays separate for grading/protection; unavailable camera state requests a stop and never a truth-steering fallback. Eighty byte-identical qualified recordings are published; failed and interrupted attempts remain uncredited. Rollback: `config/exp_ab_lane_reference_lane_model.yaml`. See `docs/plans/perception-lane-feedback-integration-report-2026-12-06.md` and `data/reports/perception_lane_feedback_release_2026-12-06.json`. O4 topology/route intent, then exits and merges, is next; implementation plan: `docs/plans/o4-exits-onramps-master-plan-2026-12-06.md`.
+
+## Historical 2026-08 performance brief
+
+**Status at that time:** Findings 1 and 2 investigated and CLOSED (neither was a bug).
 Blocked on Finding 4a (Unity licence). Unity does 60 FPS interactively.
 **Source recording:** `data/recordings/recording_20260506_042045.h5` (720 frames,
 `highway_h9_adjacent_lane_parallel_reject`, 2026-05-06 — the most recent fresh

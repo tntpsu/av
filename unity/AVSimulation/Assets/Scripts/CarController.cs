@@ -197,6 +197,9 @@ public class CarController : MonoBehaviour
     public bool disableSteeringActuator = false;
 
     // AV control inputs (set by AVBridge)
+    private readonly ControlCommandTrace commandTrace = new ControlCommandTrace();
+    private readonly CameraFeedbackDeadline cameraFeedbackDeadline = new CameraFeedbackDeadline();
+    private double pendingCameraFeedbackDeadline = -1, copiedCameraFeedbackDeadline = -1;
     private float avSteering = 0f;
     private float avThrottle = 0f;
     private float avBrake = 0f;
@@ -975,6 +978,7 @@ public class CarController : MonoBehaviour
         // AVBridge's coroutine sets avControlEnabled = true
         bool hasAVCommands = Mathf.Abs(avSteering) > 0.01f || Mathf.Abs(avThrottle) > 0.01f || Mathf.Abs(avBrake) > 0.01f;
         
+        bool commandTraceOwnsControls = (avControlEnabled && avControlPriority) || hasAVCommands;
         if ((avControlEnabled && avControlPriority) || hasAVCommands)
         {
             // Use AV control (either explicitly enabled, or commands detected)
@@ -1010,6 +1014,9 @@ public class CarController : MonoBehaviour
         float maxSteerDelta = steerSlewRatePerSecond * Time.deltaTime;
         steerInput = Mathf.MoveTowards(lastSteerInput, desiredSteerInput, maxSteerDelta);
         lastSteerInput = steerInput;
+        copiedCameraFeedbackDeadline = commandTraceOwnsControls ? pendingCameraFeedbackDeadline : -1;
+        commandTrace.CopyInput(commandTraceOwnsControls, Time.timeAsDouble, Time.fixedTimeAsDouble,
+                               Time.frameCount, Time.inFixedTimeStep, steerInput, throttleInput, brakeInput);
 
         UpdateGroundTruthCache();
     }
@@ -1177,6 +1184,7 @@ public class CarController : MonoBehaviour
                 float commandAge = Time.time - lastAvCommandTime;
                 if (commandAge > maxCommandAgeSeconds)
                 {
+                    commandTrace.SuppressPhysics();
                     avSteering = 0f;
                     avThrottle = 0f;
                     avBrake = Mathf.Clamp01(staleCommandBrake);
@@ -1471,6 +1479,15 @@ public class CarController : MonoBehaviour
             return;
         }
         
+        if (cameraFeedbackDeadline.Apply(copiedCameraFeedbackDeadline, Time.fixedTimeAsDouble,
+                                         ref steerInput, ref throttleInput, ref brakeInput))
+        {
+            lastSteerInput = steerInput;
+            commandTrace.MarkFeedbackExpired(Time.timeAsDouble, Time.fixedTimeAsDouble, Time.frameCount,
+                                             Time.inFixedTimeStep, steerInput, throttleInput, brakeInput);
+        }
+        commandTrace.UsePhysics(Time.timeAsDouble, Time.fixedTimeAsDouble, Time.frameCount,
+                                Time.inFixedTimeStep, steerInput, throttleInput, brakeInput);
         float adjustedSteerInput = steerInput;
         if (currentSpeed < 0.1f && Mathf.Abs(steerInput) > 0.3f)
         {
@@ -1789,12 +1806,15 @@ public class CarController : MonoBehaviour
     /// <summary>
     /// Set AV control inputs (called by AVBridge)
     /// </summary>
-    public void SetAVControls(float steering, float throttle, float brake)
+    public void SetAVControls(float steering, float throttle, float brake, string traceSession = "", long traceSeq = 0, double feedbackDeadlinePhysicsS = -1)
     {
         avSteering = Mathf.Clamp(steering, -1f, 1f);
         avThrottle = Mathf.Clamp(throttle, -1f, 1f);
         avBrake = Mathf.Clamp01(brake);
         lastAvCommandTime = Time.time;
+        pendingCameraFeedbackDeadline = feedbackDeadlinePhysicsS;
+        commandTrace.Receive(traceSession, traceSeq, Time.timeAsDouble, Time.fixedTimeAsDouble,
+                             Time.frameCount, Time.inFixedTimeStep, avSteering, avThrottle, avBrake, feedbackDeadlinePhysicsS);
     }
     
     /// <summary>
@@ -1920,6 +1940,7 @@ public class CarController : MonoBehaviour
             fixedDeltaTime = Time.fixedDeltaTime,
             unityTime = Time.time,
             physicsClockJson = PhysicsClockTrace.Snapshot("vehicle", -1, rb, true, groundTruthMode),
+            commandTraceEventsJson = commandTrace.EventsJson,
             unityFrameCount = Time.frameCount,
             unityDeltaTime = Time.deltaTime,
             unitySmoothDeltaTime = Time.smoothDeltaTime,
@@ -2024,6 +2045,7 @@ public class VehicleState
     public float fixedDeltaTime = 0.02f;
     public float unityTime = 0.0f;
     public string physicsClockJson = "";
+    public string commandTraceEventsJson = "";
     public int unityFrameCount = 0;
     public float unityDeltaTime = 0.0f;
     public float unitySmoothDeltaTime = 0.0f;

@@ -1,0 +1,3 @@
+# Explicit privileged map/Unity lane-feedback rollback.
+trajectory:
+  lane_reference_source: lane_model

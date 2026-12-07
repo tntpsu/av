@@ -1,0 +1,1421 @@
+{
+  "schema_version": "causal_course_velocity_bias_calibration_v4",
+  "method": "Nonnegative yaw-history model of non-averaging lateral-velocity bias. Freeze history = max(.25, identified T(speed)) + .2 seconds, causal own-gyro only. 201 predeclared slope candidates 0..1m in.005m increments; intercept is worst per-cell99.7% quantile(error*speed/3*1.2 - slope*recent max abs gyro), rounded up1mm/s with1mm/s minimum. Equal cell weighted mean uncertainty selects slope; no per-track settings. Old probes and failed A1 are development only. No change to posterior means, Q, physical gates, command ages, speeds, gains or angular/position floors.",
+  "selected": {
+    "base_mps": 0.009,
+    "yaw_gain_m": 0.135,
+    "metric": 0.015497840324565346
+  },
+  "rounds": [
+    {
+      "base_mps": 0.034,
+      "yaw_gain_m": 0.0,
+      "metric": 0.03400000000000001
+    },
+    {
+      "base_mps": 0.033,
+      "yaw_gain_m": 0.005,
+      "metric": 0.033240660752761685
+    },
+    {
+      "base_mps": 0.032,
+      "yaw_gain_m": 0.01,
+      "metric": 0.03248132150552335
+    },
+    {
+      "base_mps": 0.03,
+      "yaw_gain_m": 0.015,
+      "metric": 0.030721982258285038
+    },
+    {
+      "base_mps": 0.029,
+      "yaw_gain_m": 0.02,
+      "metric": 0.02996264301104672
+    },
+    {
+      "base_mps": 0.027,
+      "yaw_gain_m": 0.025,
+      "metric": 0.028203303763808397
+    },
+    {
+      "base_mps": 0.026,
+      "yaw_gain_m": 0.03,
+      "metric": 0.02744396451657008
+    },
+    {
+      "base_mps": 0.025,
+      "yaw_gain_m": 0.035,
+      "metric": 0.026684625269331755
+    },
+    {
+      "base_mps": 0.023,
+      "yaw_gain_m": 0.04,
+      "metric": 0.02492528602209344
+    },
+    {
+      "base_mps": 0.022,
+      "yaw_gain_m": 0.045,
+      "metric": 0.024165946774855115
+    },
+    {
+      "base_mps": 0.021,
+      "yaw_gain_m": 0.05,
+      "metric": 0.023406607527616793
+    },
+    {
+      "base_mps": 0.019,
+      "yaw_gain_m": 0.055,
+      "metric": 0.02164726828037848
+    },
+    {
+      "base_mps": 0.018,
+      "yaw_gain_m": 0.06,
+      "metric": 0.020887929033140153
+    },
+    {
+      "base_mps": 0.017,
+      "yaw_gain_m": 0.065,
+      "metric": 0.020128589785901835
+    },
+    {
+      "base_mps": 0.016,
+      "yaw_gain_m": 0.07,
+      "metric": 0.019369250538663514
+    },
+    {
+      "base_mps": 0.014,
+      "yaw_gain_m": 0.075,
+      "metric": 0.017609911291425195
+    },
+    {
+      "base_mps": 0.013,
+      "yaw_gain_m": 0.08,
+      "metric": 0.016850572044186874
+    },
+    {
+      "base_mps": 0.012,
+      "yaw_gain_m": 0.085,
+      "metric": 0.016091232796948553
+    },
+    {
+      "base_mps": 0.012,
+      "yaw_gain_m": 0.09,
+      "metric": 0.01633189354971023
+    },
+    {
+      "base_mps": 0.011,
+      "yaw_gain_m": 0.095,
+      "metric": 0.015572554302471913
+    },
+    {
+      "base_mps": 0.011,
+      "yaw_gain_m": 0.1,
+      "metric": 0.01581321505523359
+    },
+    {
+      "base_mps": 0.011,
+      "yaw_gain_m": 0.105,
+      "metric": 0.01605387580799527
+    },
+    {
+      "base_mps": 0.011,
+      "yaw_gain_m": 0.11,
+      "metric": 0.01629453656075695
+    },
+    {
+      "base_mps": 0.01,
+      "yaw_gain_m": 0.115,
+      "metric": 0.015535197313518632
+    },
+    {
+      "base_mps": 0.01,
+      "yaw_gain_m": 0.12,
+      "metric": 0.01577585806628031
+    },
+    {
+      "base_mps": 0.01,
+      "yaw_gain_m": 0.125,
+      "metric": 0.01601651881904199
+    },
+    {
+      "base_mps": 0.01,
+      "yaw_gain_m": 0.13,
+      "metric": 0.016257179571803667
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.135,
+      "metric": 0.015497840324565346
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.14,
+      "metric": 0.01573850107732703
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.145,
+      "metric": 0.015979161830088708
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.15,
+      "metric": 0.016219822582850388
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.155,
+      "metric": 0.016460483335612067
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.16,
+      "metric": 0.016701144088373747
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.165,
+      "metric": 0.016941804841135423
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.17,
+      "metric": 0.017182465593897106
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.17500000000000002,
+      "metric": 0.017423126346658786
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.18,
+      "metric": 0.017663787099420465
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.185,
+      "metric": 0.017904447852182145
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.19,
+      "metric": 0.018145108604943824
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.195,
+      "metric": 0.018385769357705504
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.2,
+      "metric": 0.018626430110467183
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.20500000000000002,
+      "metric": 0.018867090863228863
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.21,
+      "metric": 0.01910775161599054
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.215,
+      "metric": 0.019348412368752222
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.22,
+      "metric": 0.0195890731215139
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.225,
+      "metric": 0.01982973387427558
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.23,
+      "metric": 0.02007039462703726
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.23500000000000001,
+      "metric": 0.02031105537979894
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.24,
+      "metric": 0.020551716132560616
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.245,
+      "metric": 0.0207923768853223
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.25,
+      "metric": 0.02103303763808398
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.255,
+      "metric": 0.021273698390845655
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.26,
+      "metric": 0.021514359143607335
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.265,
+      "metric": 0.021755019896369018
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.27,
+      "metric": 0.021995680649130694
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.275,
+      "metric": 0.02223634140189238
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.28,
+      "metric": 0.022477002154654056
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.28500000000000003,
+      "metric": 0.02271766290741573
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.29,
+      "metric": 0.02295832366017742
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.295,
+      "metric": 0.02319898441293909
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.3,
+      "metric": 0.023439645165700775
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.305,
+      "metric": 0.023680305918462454
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.31,
+      "metric": 0.023920966671224134
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.315,
+      "metric": 0.024161627423985817
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.32,
+      "metric": 0.024402288176747496
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.325,
+      "metric": 0.024642948929509176
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.33,
+      "metric": 0.024883609682270852
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.335,
+      "metric": 0.025124270435032535
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.34,
+      "metric": 0.02536493118779421
+    },
+    {
+      "base_mps": 0.009,
+      "yaw_gain_m": 0.34500000000000003,
+      "metric": 0.025605591940555898
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.35000000000000003,
+      "metric": 0.024846252693317573
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.355,
+      "metric": 0.025086913446079245
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.36,
+      "metric": 0.025327574198840935
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.365,
+      "metric": 0.025568234951602608
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.37,
+      "metric": 0.02580889570436429
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.375,
+      "metric": 0.026049556457125974
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.38,
+      "metric": 0.02629021720988765
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.385,
+      "metric": 0.02653087796264933
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.39,
+      "metric": 0.026771538715411013
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.395,
+      "metric": 0.027012199468172692
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.4,
+      "metric": 0.027252860220934365
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.405,
+      "metric": 0.02749352097369605
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.41000000000000003,
+      "metric": 0.027734181726457727
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.41500000000000004,
+      "metric": 0.027974842479219407
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.42,
+      "metric": 0.028215503231981087
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.425,
+      "metric": 0.028456163984742763
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.43,
+      "metric": 0.028696824737504442
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.435,
+      "metric": 0.028937485490266125
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.44,
+      "metric": 0.029178146243027805
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.445,
+      "metric": 0.029418806995789484
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.45,
+      "metric": 0.029659467748551164
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.455,
+      "metric": 0.029900128501312847
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.46,
+      "metric": 0.03014078925407452
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.465,
+      "metric": 0.030381450006836203
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.47000000000000003,
+      "metric": 0.030622110759597882
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.47500000000000003,
+      "metric": 0.03086277151235956
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.48,
+      "metric": 0.03110343226512124
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.485,
+      "metric": 0.03134409301788292
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.49,
+      "metric": 0.031584753770644604
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.495,
+      "metric": 0.03182541452340628
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.5,
+      "metric": 0.03206607527616796
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.505,
+      "metric": 0.032306736028929646
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.51,
+      "metric": 0.032547396781691315
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.515,
+      "metric": 0.032788057534453
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.52,
+      "metric": 0.03302871828721468
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.525,
+      "metric": 0.03326937903997636
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.53,
+      "metric": 0.03351003979273804
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.535,
+      "metric": 0.033750700545499716
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.54,
+      "metric": 0.03399136129826139
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.545,
+      "metric": 0.034232022051023075
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.55,
+      "metric": 0.03447268280378476
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.555,
+      "metric": 0.03471334355654644
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.56,
+      "metric": 0.03495400430930811
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.5650000000000001,
+      "metric": 0.0351946650620698
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.5700000000000001,
+      "metric": 0.03543532581483147
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.5750000000000001,
+      "metric": 0.03567598656759316
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.58,
+      "metric": 0.03591664732035483
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.585,
+      "metric": 0.03615730807311651
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.59,
+      "metric": 0.03639796882587818
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.595,
+      "metric": 0.036638629578639864
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.6,
+      "metric": 0.036879290331401554
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.605,
+      "metric": 0.03711995108416323
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.61,
+      "metric": 0.03736061183692491
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.615,
+      "metric": 0.03760127258968659
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.62,
+      "metric": 0.037841933342448265
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.625,
+      "metric": 0.038082594095209955
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.63,
+      "metric": 0.038323254847971625
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.635,
+      "metric": 0.03856391560073331
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.64,
+      "metric": 0.03880457635349499
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.645,
+      "metric": 0.03904523710625667
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.65,
+      "metric": 0.03928589785901834
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.655,
+      "metric": 0.039526558611780026
+    },
+    {
+      "base_mps": 0.008,
+      "yaw_gain_m": 0.66,
+      "metric": 0.03976721936454171
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.665,
+      "metric": 0.0390078801173034
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.67,
+      "metric": 0.039248540870065074
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.675,
+      "metric": 0.03948920162282674
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.68,
+      "metric": 0.039729862375588426
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.685,
+      "metric": 0.03997052312835011
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.6900000000000001,
+      "metric": 0.04021118388111179
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.6950000000000001,
+      "metric": 0.04045184463387347
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.7000000000000001,
+      "metric": 0.04069250538663514
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.705,
+      "metric": 0.04093316613939682
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.71,
+      "metric": 0.04117382689215851
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.715,
+      "metric": 0.04141448764492018
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.72,
+      "metric": 0.041655148397681856
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.725,
+      "metric": 0.041895809150443546
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.73,
+      "metric": 0.04213646990320521
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.735,
+      "metric": 0.04237713065596689
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.74,
+      "metric": 0.04261779140872858
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.745,
+      "metric": 0.04285845216149026
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.75,
+      "metric": 0.04309911291425195
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.755,
+      "metric": 0.043339773667013616
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.76,
+      "metric": 0.043580434419775306
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.765,
+      "metric": 0.04382109517253698
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.77,
+      "metric": 0.044061755925298665
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.775,
+      "metric": 0.04430241667806034
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.78,
+      "metric": 0.04454307743082202
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.785,
+      "metric": 0.04478373818358371
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.79,
+      "metric": 0.045024398936345376
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.795,
+      "metric": 0.04526505968910706
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.8,
+      "metric": 0.045505720441868736
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.805,
+      "metric": 0.045746381194630426
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.81,
+      "metric": 0.045987041947392095
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.8150000000000001,
+      "metric": 0.04622770270015378
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.8200000000000001,
+      "metric": 0.04646836345291546
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.8250000000000001,
+      "metric": 0.04670902420567714
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.8300000000000001,
+      "metric": 0.04694968495843882
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.835,
+      "metric": 0.047190345711200496
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.84,
+      "metric": 0.047431006463962165
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.845,
+      "metric": 0.047671667216723855
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.85,
+      "metric": 0.04791232796948553
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.855,
+      "metric": 0.0481529887222472
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.86,
+      "metric": 0.0483936494750089
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.865,
+      "metric": 0.048634310227770566
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.87,
+      "metric": 0.04887497098053224
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.875,
+      "metric": 0.04911563173329394
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.88,
+      "metric": 0.049356292486055615
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.885,
+      "metric": 0.049596953238817285
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.89,
+      "metric": 0.04983761399157896
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.895,
+      "metric": 0.05007827474434065
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.9,
+      "metric": 0.050318935497102334
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.905,
+      "metric": 0.050559596249864
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.91,
+      "metric": 0.050800257002625686
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.915,
+      "metric": 0.051040917755387355
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.92,
+      "metric": 0.05128157850814905
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.925,
+      "metric": 0.05152223926091073
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.93,
+      "metric": 0.051762900013672404
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.935,
+      "metric": 0.052003560766434094
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.9400000000000001,
+      "metric": 0.05224422151919577
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.9450000000000001,
+      "metric": 0.052484882271957446
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.9500000000000001,
+      "metric": 0.05272554302471913
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.9550000000000001,
+      "metric": 0.05296620377748082
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.96,
+      "metric": 0.053206864530242474
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.965,
+      "metric": 0.053447525283004164
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.97,
+      "metric": 0.05368818603576584
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.975,
+      "metric": 0.05392884678852752
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.98,
+      "metric": 0.0541695075412892
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.985,
+      "metric": 0.05441016829405089
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.99,
+      "metric": 0.05465082904681255
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 0.995,
+      "metric": 0.054891489799574235
+    },
+    {
+      "base_mps": 0.007,
+      "yaw_gain_m": 1.0,
+      "metric": 0.055132150552335925
+    }
+  ],
+  "development": [
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-uncertainty-20261206/dev-v2-hairpin_15-asleep.json",
+      "report_sha256": "c85f89105c4d8ac495b33fc1b204081d42f91e753fe2dc8fe75107d131ab7c6c",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_command_clock_phase_20261206/recording_20261206_142041.h5",
+      "recording_sha256": "91ef9ddc9f7cc84819d4843a5fdb5e30988f449a7422994285b08500137e4431"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-uncertainty-20261206/dev-v2-hairpin_15-awake.json",
+      "report_sha256": "bad121333cc1744cbfcc05756cdeba516af3f443e1b6a123c6d43932aec77bc8",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_command_clock_phase_20261206/recording_20261206_141707.h5",
+      "recording_sha256": "0e2dc8956fef178f0851d8212705e862894661eda5b292d2df0dc02ea083f9d3"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-uncertainty-20261206/dev-v2-highway_65-asleep.json",
+      "report_sha256": "ec12ec98ed1f93da1a99c376530a4ac9993b6117993a6651714c75449dfb6d49",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_command_clock_phase_20261206/recording_20261206_141929.h5",
+      "recording_sha256": "12456fe24d1bc3b6a7f1cd75263530b3bb58264a432c8095454e1a6cca0c37e9"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-uncertainty-20261206/dev-v2-highway_65-awake.json",
+      "report_sha256": "5bc5132e6a0a8b724a465afb9e727282ff6cd871411ddade1d6148643699d81a",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_command_clock_phase_20261206/recording_20261206_141557.h5",
+      "recording_sha256": "999798320cbf3981aec217e4f58bd2abba369332e60f736eb5a34b64684ae398"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-uncertainty-20261206/dev-v2-hill_highway-asleep.json",
+      "report_sha256": "b53c10d4b5001b85344e84964c194cc298f5759ea13be24c70fff5b4d6a8802b",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_command_clock_phase_20261206/recording_20261206_142152.h5",
+      "recording_sha256": "c9ea18710144fcb1a976f6b3426bab98f640522243f21bc7038cf6a832351dc5"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-uncertainty-20261206/dev-v2-hill_highway-awake.json",
+      "report_sha256": "c8de666209fba46583d4a2045c202f405b7365dab46e3ec501193dea2d5cac4b",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_command_clock_phase_20261206/recording_20261206_141817.h5",
+      "recording_sha256": "1799a27dd6859933643339ae626bf4bfae33cbc2ad3c3afaeee5b376d7c608d4"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/00_highway_65_awake_B/grades.json",
+      "report_sha256": "a7553d4580c53292084ce79d5ab01c40dba26976b2d448a0572f2f39eac5b64b",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_181519.h5",
+      "recording_sha256": "f640372adc091ce1605a69cbc73d8e605a1fa608b50439776dac71750d94b986"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/01_s_loop_awake_B/grades.json",
+      "report_sha256": "a7057d462e7060f7fc91053ce895402ce37a97e5cb2a9a6f45ec98bfd1fa2941",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_181630.h5",
+      "recording_sha256": "3397fa8de1f8027b622829307fe74faefde8952ce8cfd7a5e69b63fa532427bc"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/02_hairpin_15_awake_B/grades.json",
+      "report_sha256": "2e446c57cdfbd25834bf716b3438b2b9cc3afda64aa70104d37ff61b7a88542d",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_181740.h5",
+      "recording_sha256": "1efa1cc637ddb0ad841df96ee5020d8e6224d09434922329f4a23edc688ceedb"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/03_hill_highway_awake_B/grades.json",
+      "report_sha256": "dd8454145068e0cc6a33875cd149296f96e5235e9ade0e0a67e56c67c2b572bc",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_181851.h5",
+      "recording_sha256": "2d531b34490ae4e0e01dcad52d6b03fe772cb52216a5d26da19f82618bc0cbf5"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/04_mixed_radius_awake_B/grades.json",
+      "report_sha256": "9e32df07e6c3b234c332f39966d4d6941f1253a5d36c89d610a77c0afd6edd52",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_182002.h5",
+      "recording_sha256": "176a103ec0b6fad858f1c4ee06848ed0a8abaac4af5f99a9b18f938a0cb19a42"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/05_sweeping_highway_awake_B/grades.json",
+      "report_sha256": "1482e62a1505d6235e9d26c96c6ef17626d48e933aa1e36f8362305df61d4fed",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_182114.h5",
+      "recording_sha256": "c831948a116413afe14f170fd7689c49a38f3fc1c12fd34c5958dc3ecf2f4fe2"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/06_highway_65_asleep_B/grades.json",
+      "report_sha256": "5824966da8a89d1da7840af080ffab5ae16e1c102727e90d345c7b87dc48e5a7",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_182227.h5",
+      "recording_sha256": "a2657e5ddc6e76e9ea9febb1ff2f52a1ee26cd76fffde327eba25bbad2d4f7dc"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/07_s_loop_asleep_B/grades.json",
+      "report_sha256": "63875c21f20edad7e769b9fe87e7c2e941cd98b84faa0324cd15d2b88ce96959",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_182341.h5",
+      "recording_sha256": "deb9a709f96a12cb6d13408ff47dfbeafb87b333f86217a1410551f964ecd0b5"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/08_hairpin_15_asleep_B/grades.json",
+      "report_sha256": "58fee2c6408169810db149026ce01a968d3c6cbaf233fecacb5af2cee7bf38f7",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_182452.h5",
+      "recording_sha256": "33a939dc4f0d4d3b0848423355cf2f11ab83b6a48d9aea3a17f3f0d1f9e1754f"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/09_hill_highway_asleep_B/grades.json",
+      "report_sha256": "1ff5e1cb740920ecb3482e9a6754584243bb18843d43ddccc903d80ca35e68e5",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_182605.h5",
+      "recording_sha256": "89a5ed952a162b42c7afa5e22192801f24d8537688d843bccb17e99e56005b87"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/10_mixed_radius_asleep_B/grades.json",
+      "report_sha256": "c10d8ec04ca7dc171056b76075ed788e73250737e3d9165eb9535b1712a3a99e",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_182718.h5",
+      "recording_sha256": "5c6350ad7df1e4c6cdc1f59be9baf8fa12ded59b9c1f54e063a40f2bc234fbce"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/11_sweeping_highway_asleep_B/grades.json",
+      "report_sha256": "d69b2d49bfc1b50d32d48efb36c655d3b0fe957304a08a8744dab8022ae95b36",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_182831.h5",
+      "recording_sha256": "cddab8cab55ed30d645aebdd297497ce5511dfc159b7e913394c0f5ccde228da"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/12_highway_3lane_l2_pass_slow_lead_awake_B/grades.json",
+      "report_sha256": "ad115d34d0dbf5e3ae00509235f33d27169a94e37c735b8ca8c25315868030a4",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_182941.h5",
+      "recording_sha256": "3c01ff539eb494db0e67afda4833e2151ab446bd74ea33a024d3331429a2ed11"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/13_highway_3lane_l3_abort_accelerating_follower_awake_B/grades.json",
+      "report_sha256": "9f0522c23a4fdbcf0b530eecb466c38a779a2a42fa4ef871b74e6de81f1c36f8",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_183128.h5",
+      "recording_sha256": "d655918684654955013fe34c33da42815add8323410ae8cc241fc84988189644"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/14_highway_3lane_l5_pass_and_return_awake_B/grades.json",
+      "report_sha256": "f54f188cea5935a692612cfe45d86e7d3457b4272656b927b0e2a061bf644ab4",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_183313.h5",
+      "recording_sha256": "844f5116653fb4ef2c8d3795d54b5f1f37e78e6083895f18115b4d15becfd2da"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/15_highway_3lane_l2_pass_slow_lead_asleep_B/grades.json",
+      "report_sha256": "373e6fb5f6f204bd739ea48a0e4d3ed72ed2ed240d7a8486072329732fcaa424",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_183501.h5",
+      "recording_sha256": "3b8ddcbf42a9de3b5a6921e60987a30dd6343f3aca275d0bee3738fbe51ae0a9"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/16_highway_3lane_l3_abort_accelerating_follower_asleep_B/grades.json",
+      "report_sha256": "340b412f705683230d38cd93cf8fe235b00a3e7cf3c15ae50993e1b608fedd5e",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_183649.h5",
+      "recording_sha256": "4df5087e10ed98ac8bc74d8a1fecfa81c49f379ca3122a0a26ca97ca546d13be"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/17_highway_3lane_l5_pass_and_return_asleep_B/grades.json",
+      "report_sha256": "79142d8c15cd6522f4bfcf065d4896f810b54a7af17e5403b1f3e46c9a38004f",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_probes-v4_20261206/recording_20261206_183837.h5",
+      "recording_sha256": "48d25b314dcc5491dd5ee6658114672b417b2d6257ab1de4131f26ce49a52313"
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/matrix-v3/00_autobahn_a1_steady_awake_B/grades.json",
+      "report_sha256": "162a7a3d19d77de5a9d74cc58ab504c13e448681ebca937ced7a8ca952a4576a",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_matrix-v3_20261206/recording_20261206_191424.h5",
+      "recording_sha256": "5df910d79387ffdabf9c8d0a9603c42ebcea6f11479f46bec5c73a96be04f6a7"
+    }
+  ],
+  "coverage": [
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-uncertainty-20261206/dev-v2-hairpin_15-asleep.json",
+      "samples": 1240,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.01601598784327507,
+        0.04607994481921196,
+        0.05088020861148834
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-uncertainty-20261206/dev-v2-hairpin_15-awake.json",
+      "samples": 1266,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.015091294888406992,
+        0.04655761644244194,
+        0.052547257393598557
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-uncertainty-20261206/dev-v2-highway_65-asleep.json",
+      "samples": 1237,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.008999999612569809,
+        0.012413361109793186,
+        0.013417491689324379
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-uncertainty-20261206/dev-v2-highway_65-awake.json",
+      "samples": 1275,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.008999999612569809,
+        0.01240419428795576,
+        0.013444908894598484
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-uncertainty-20261206/dev-v2-hill_highway-asleep.json",
+      "samples": 1248,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.022090811282396317,
+        0.024139557033777237,
+        0.031522613018751144
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-uncertainty-20261206/dev-v2-hill_highway-awake.json",
+      "samples": 1286,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.021810952574014664,
+        0.02434859797358513,
+        0.03305456042289734
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/00_highway_65_awake_B/grades.json",
+      "samples": 1280,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.009026676416397095,
+        0.012277700006961823,
+        0.014390899799764156
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/01_s_loop_awake_B/grades.json",
+      "samples": 1192,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.03027604427188635,
+        0.03868845850229263,
+        0.04126398265361786
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/02_hairpin_15_awake_B/grades.json",
+      "samples": 1280,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.014543612487614155,
+        0.04596875235438347,
+        0.04949764534831047
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/03_hill_highway_awake_B/grades.json",
+      "samples": 1262,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.021279879845678806,
+        0.0239773727953434,
+        0.032987430691719055
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/04_mixed_radius_awake_B/grades.json",
+      "samples": 1260,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.017142239958047867,
+        0.02994076767936349,
+        0.031344395130872726
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/05_sweeping_highway_awake_B/grades.json",
+      "samples": 1228,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.014357483014464378,
+        0.014532957552000878,
+        0.0181521475315094
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/06_highway_65_asleep_B/grades.json",
+      "samples": 1286,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.009033705107867718,
+        0.012277759844437242,
+        0.013689380139112473
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/07_s_loop_asleep_B/grades.json",
+      "samples": 1237,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.03025786019861698,
+        0.03793339431285858,
+        0.041910458356142044
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/08_hairpin_15_asleep_B/grades.json",
+      "samples": 1307,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.017214279621839523,
+        0.04643914848566055,
+        0.053542450070381165
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/09_hill_highway_asleep_B/grades.json",
+      "samples": 1278,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.021769579499959946,
+        0.024002589285373688,
+        0.029493380337953568
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/10_mixed_radius_asleep_B/grades.json",
+      "samples": 1270,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.01715509034693241,
+        0.030097082257270813,
+        0.031911227852106094
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/11_sweeping_highway_asleep_B/grades.json",
+      "samples": 1275,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.014360148459672928,
+        0.014476839452981949,
+        0.016837812960147858
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/12_highway_3lane_l2_pass_slow_lead_awake_B/grades.json",
+      "samples": 1944,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.012985952198505402,
+        0.016600370407104492,
+        0.0176706425845623
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/13_highway_3lane_l3_abort_accelerating_follower_awake_B/grades.json",
+      "samples": 1968,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.010793781839311123,
+        0.016938867326825844,
+        0.02708585187792778
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/14_highway_3lane_l5_pass_and_return_awake_B/grades.json",
+      "samples": 1950,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.012962497770786285,
+        0.016988163255155085,
+        0.017656825482845306
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/15_highway_3lane_l2_pass_slow_lead_asleep_B/grades.json",
+      "samples": 2005,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.01299674529582262,
+        0.016418129205703735,
+        0.017672229558229446
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/16_highway_3lane_l3_abort_accelerating_follower_asleep_B/grades.json",
+      "samples": 2022,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.011273643933236599,
+        0.016940040513873076,
+        0.026964407414197922
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/probes-v4/17_highway_3lane_l5_pass_and_return_asleep_B/grades.json",
+      "samples": 2021,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.012976831756532192,
+        0.016460547223687172,
+        0.017707154154777527
+      ]
+    },
+    {
+      "report": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/matrix-v3/00_autobahn_a1_steady_awake_B/grades.json",
+      "samples": 2604,
+      "coverage_3sigma_pct": 100.0,
+      "envelope_p50_p95_max": [
+        0.011560081969946623,
+        0.01171277454122901,
+        0.0129353366792202
+      ]
+    }
+  ],
+  "qualified_for_control": false
+}

@@ -172,11 +172,9 @@ Appendix A.1 holds the 2026-11-16 configuration history.
 
 ### Lanes and lane change
 
-- **Lane model:** `trajectory.lane_reference_source: lane_model` (`av_stack/lane_model.py`; kill
-  `unity_selected`, `config/exp_ab_lane_reference_unity_selected.yaml`). Lanes are first-class in the track YAML
-  (`lanes` / `lane_width_m` / `ego_lane`, actor `lane: i`; default 2 × 3.6, ego right). On a multi-lane track
-  score Perception against GT lane accuracy (metrics.md §3d). Lint `lane_reference_identity`;
-  offline identity `tools/lane_model_replay.py`.
+- **Lane feedback:** `trajectory.lane_reference_source: camera_lane_map_context`; shared camera state + mapped planning/localization.
+  Rollback `config/exp_ab_lane_reference_lane_model.yaml`; rear traffic remains `gt_lane_table` assistance.
+  Read the camera-feedback section in `docs/agent/architecture.md` and the 2026-12-06 integration report before changing sources.
 - **Lane change:** `behavior.lane_change.enabled: true` (kill `config/exp_ab_lane_change_off.yaml`) — MOBIL on
   the production IDM decides the TARGET lane, only where the track YAML says `lane_change_permitted: true`. The
   change is a PATH in DISTANCE TRAVELLED (`av_stack/lane_change_reference.py`) to every lateral writer, sized

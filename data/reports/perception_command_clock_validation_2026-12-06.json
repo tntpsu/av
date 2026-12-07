@@ -1,0 +1,2738 @@
+{
+  "schema_version": "image_command_clock_validation_v1",
+  "status": "PASS_METADATA_ONLY",
+  "qualified_for_control": false,
+  "corrected_campaign": {
+    "status": "PASS",
+    "failure": null,
+    "cells": [
+      {
+        "track": "highway_65",
+        "regime": "awake",
+        "started_at": "2026-12-06T14:15:54.530963-05:00",
+        "finished_at": "2026-12-06T14:17:01.556417-05:00",
+        "launch_exit": 0,
+        "physical_display_wakes": [],
+        "pass": true,
+        "failures": [],
+        "valid": true,
+        "duration": 59.916523873806,
+        "frames": 1304,
+        "cadence": {
+          "pattern": "awake-mixed",
+          "n_intervals": 1303,
+          "dt_median_ms": 49.99920000000202,
+          "dt_mean_ms": 46.0090973676132,
+          "regular_fraction": 0.42900997697620874,
+          "regular_window_ms": [
+            47.0,
+            53.0
+          ],
+          "render_hz": 59.69972502967207,
+          "render_state": "vsync-locked",
+          "render_frames_per_control": {
+            "2": 0.4190330007674597,
+            "3": 0.43054489639293936,
+            "4": 0.1435149654643131,
+            "other": 0.0069071373752878085
+          },
+          "clock_field": "vehicle/timestamps"
+        },
+        "switches": {
+          "lane_assignment": "nearest_pair",
+          "single_line_completion": "lane_model_width"
+        },
+        "track_end": {
+          "available": true,
+          "closed": false,
+          "end_gap_m": 1930.0259065618782,
+          "path_length_m": 7012.388196189156,
+          "path_length_plan_m": 7012.388196188856,
+          "sample_spacing_m": 1.0,
+          "gt_lookahead_m": 6.0,
+          "gt_lookahead_recorded": true,
+          "station_max_m": 683.1096910238266,
+          "stop_mode": "geometry",
+          "frames_lookahead_past_end": 0,
+          "frames_past_end": 0,
+          "run_end_reason": "duration",
+          "gt_station_recorded": true,
+          "gt_station_max_m": 682.898193359375,
+          "frames_lookahead_past_end_gt": 0,
+          "frames_past_end_gt": 0
+        },
+        "layers": {
+          "Perception": 100.0,
+          "Trajectory": 99.86091647653542,
+          "Control": 99.99999947763888,
+          "LongitudinalComfort": 100.0,
+          "Safety": 100.0,
+          "SignalIntegrity": 100.0,
+          "SpeedCompliance": 100.0,
+          "LaneCompliance": 100.0
+        },
+        "model_proof": {
+          "segmentation_checkpoint_loaded": true,
+          "segmentation_checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+          "segmentation_checkpoint_resolved_path": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+          "segmentation_checkpoint_architecture": "segnet_rgb_refine_v1"
+        },
+        "recorded_track_id": "highway_65",
+        "overall": 99.96750913370313,
+        "perception": {
+          "lane_detection_rate": 100.0,
+          "lane_detection_basis": "lane_pair",
+          "lane_pair_delivery_rate": 100.0,
+          "two_line_detection_rate": 100.0,
+          "lane_pair_fields_available": true,
+          "accuracy_scoring_enabled": true,
+          "lane_accuracy": {
+            "status": "measured",
+            "frame": "recorded_lookahead_gt",
+            "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+            "eligible_frames": 1304,
+            "valid_frames": 1304,
+            "coverage_pct": 100.0,
+            "centre_median_abs_m": 0.004627019166946411,
+            "width_median_abs_m": 0.03368860483169556,
+            "penalty": 0.0,
+            "stretches": [
+              {
+                "start_frame": 0,
+                "end_frame": 1303,
+                "frames": 1304,
+                "centre_median_abs_m": 0.004627019166946411,
+                "width_median_abs_m": 0.03368860483169556,
+                "gt_width_m": 3.5999999046325684,
+                "penalty": 0.0
+              }
+            ]
+          },
+          "perception_confidence_mean": 0.9925593137741089,
+          "perception_jumps_detected": 0,
+          "perception_instability_detected": 0,
+          "perception_extreme_coeffs_detected": 0,
+          "perception_invalid_width_detected": 0,
+          "stale_perception_rate": 0.07668711656441718,
+          "stale_raw_rate": 0.07668711656441718,
+          "stale_hard_rate": 0.0,
+          "stale_fallback_visibility_rate": 0.07668711656441718,
+          "blind_perception_rate": 0.0,
+          "blind_perception_penalty": 0.0,
+          "perception_stability_score": 100.0,
+          "lane_position_variance": 1.5771180742814716e-05,
+          "perception_stability_reference": "gt_residual",
+          "perception_centre_bias_m": 0.005577923924279359,
+          "perception_centre_rms_error_m": 0.006847219585193888,
+          "lane_width_variance": 5.2437501386879734e-05,
+          "lane_line_jitter_p95": 0.015153611078858376,
+          "lane_line_jitter_p99": 0.031207963824272156,
+          "reference_jitter_p95": 0.0036253894213587046,
+          "reference_jitter_p99": 0.015411152504384518,
+          "single_lane_rate": 0.0,
+          "right_lane_low_visibility_rate": 0.0,
+          "right_lane_edge_contact_rate": 0.0,
+          "left_lane_low_visibility_rate": 0.0
+        },
+        "collisions": 0,
+        "emergency_stops": 0,
+        "lint": {
+          "PASS": 33,
+          "WARN": 0,
+          "FAIL": 0,
+          "SKIP": 14,
+          "fail_ids": [],
+          "warn_ids": []
+        },
+        "lc": {
+          "status": "ok",
+          "scored": true,
+          "target_source": "control/target_lane_index",
+          "lane_count": 2,
+          "lane_width_m": 3.5999999046325684,
+          "in_band_m": 0.8999999523162842,
+          "n_eligible": 1080,
+          "eligible_pct": 82.82208588957056,
+          "time_in_target_lane_frac": 1.0,
+          "ct_target_abs_p95_m": 0.007064682245254503,
+          "lane_changes": [],
+          "n_changes": 0,
+          "n_success": 0,
+          "n_aborted_justified": 0,
+          "abort_returns": [],
+          "n_failed": 0,
+          "n_incomplete": 0,
+          "n_aborted": 0,
+          "unintended_crossings": [],
+          "n_unintended_crossings": 0,
+          "n_abort_crossings": 0,
+          "lateral_accel_p95_mps2": NaN,
+          "lateral_jerk_p95_mps3": NaN,
+          "min_lead_gap_m": NaN,
+          "lateral_rate_clock": "physics_step",
+          "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+        },
+        "scenario_gate_exit": null,
+        "acc": {},
+        "quality_pass": true,
+        "recording": "/Users/philtullai/av/data/training_recordings/perception_command_clock_phase_20261206/recording_20261206_141557.h5",
+        "recording_sha256": "999798320cbf3981aec217e4f58bd2abba369332e60f736eb5a34b64684ae398",
+        "clock": {
+          "supported": true,
+          "reason": "direct_capture_provenance",
+          "frames": 1304,
+          "metadata_valid_frames": 1304,
+          "monotonic_valid_frames": 1304,
+          "observed_valid_frames": 1304
+        },
+        "capture_minus_vehicle_ms": [
+          -57.15615966796861,
+          -33.33282060302789,
+          -16.6616399792483
+        ],
+        "physics_clock": {
+          "camera": {
+            "supported": true,
+            "reason": "direct_physics_clock_provenance",
+            "frames": 1304,
+            "metadata_valid_frames": 1304,
+            "monotonic_valid_frames": 1304,
+            "pose_supported_frames": 1304,
+            "observed_valid_frames": 1304,
+            "pose_age_ms": [
+              0.021754535147522347,
+              9.685292658733857,
+              17.564315121880902,
+              19.984155328799602
+            ],
+            "fixed_step_s": [
+              0.019999992102384567
+            ],
+            "duplicate_pose_frames": 0
+          },
+          "vehicle": {
+            "supported": true,
+            "reason": "direct_physics_clock_provenance",
+            "frames": 1304,
+            "metadata_valid_frames": 1304,
+            "monotonic_valid_frames": 1304,
+            "pose_supported_frames": 1304,
+            "observed_valid_frames": 1304,
+            "pose_age_ms": [
+              0.04854024943767854,
+              8.594763321994492,
+              17.401377905323656,
+              19.95306831065946
+            ],
+            "fixed_step_s": [
+              0.019999992102384567
+            ],
+            "duplicate_pose_frames": 0
+          }
+        },
+        "command_clock": {
+          "enqueued_commands": 2026,
+          "client_events": 6078,
+          "unity_events": 3900,
+          "physics_applied_commands": 1300,
+          "verified_primary_commands": 1300,
+          "startup_commands": 0,
+          "unavailable_applied_commands": 0,
+          "failures": 0,
+          "writer_counts": {
+            "camera": 659,
+            "interframe": 641
+          },
+          "feedback_label_counts": {
+            "lane_model": 1300
+          },
+          "command_outcomes": {
+            "unobserved_before_newer_receipt": 723,
+            "physics_input": 1300,
+            "posted_or_end_censored": 3
+          },
+          "capture_to_physics_ms": {
+            "min": 99.99996456915738,
+            "p50": 119.99995748299597,
+            "p95": 159.99994331065716,
+            "p99": 159.99994331065892,
+            "max": 219.99992205215335
+          },
+          "image_capture_to_physics_ms": {
+            "min": 82.19854733560084,
+            "p50": 114.52362528344828,
+            "p95": 146.1293009495481,
+            "p99": 152.84188534580377,
+            "max": 206.17962726757355
+          },
+          "capture_to_receive_ms": {
+            "min": 83.81502267573993,
+            "p50": 113.69789895124515,
+            "p95": 143.84614406178554,
+            "p99": 153.80369033446146,
+            "max": 213.83533871881966
+          },
+          "receive_to_input_copy_ms": {
+            "min": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "input_copy_to_physics_ms": {
+            "min": 0.015837585031874823,
+            "p50": 10.314700255101172,
+            "p95": 19.481393849203243,
+            "p99": 19.518443027210974,
+            "max": 19.97823837869106
+          },
+          "sensor_to_physics_ms": {
+            "min": 59.99997874149443,
+            "p50": 79.99997165532946,
+            "p95": 119.99995748299241,
+            "p99": 119.99995748299597,
+            "max": 159.99994331065892
+          },
+          "beyond_research_200ms": 1,
+          "sampled_active_pose_age_ms": {
+            "min": 99.99996456915738,
+            "p50": 139.9999503968239,
+            "p95": 179.99993622448983,
+            "p99": 199.99992913832187,
+            "max": 279.99990079365136
+          },
+          "sampled_active_image_capture_age_ms": {
+            "min": 82.19854733560084,
+            "p50": 125.56077806122445,
+            "p95": 162.85119047619045,
+            "p99": 182.72551729024755,
+            "max": 266.17960600907156
+          },
+          "sampled_held_beyond_research_200ms": 3,
+          "host_queue_ms": {
+            "min": 0.03195926547050476,
+            "p50": 0.2568131312727928,
+            "p95": 0.7006243104115129,
+            "p99": 0.9231246076524258,
+            "max": 31.020834110677242
+          },
+          "host_http_roundtrip_ms": {
+            "min": 0.4371246322989464,
+            "p50": 0.9374578949064016,
+            "p95": 2.3978020763024688,
+            "p99": 3.547843312844634,
+            "max": 34.95512483641505
+          }
+        },
+        "command_physics_rows": {
+          "unowned_or_startup": 3,
+          "av_owned": 1301,
+          "source_available": 1301
+        },
+        "command_metadata_gate": true
+      },
+      {
+        "track": "hairpin_15",
+        "regime": "awake",
+        "started_at": "2026-12-06T14:17:05.058101-05:00",
+        "finished_at": "2026-12-06T14:18:12.251566-05:00",
+        "launch_exit": 0,
+        "physical_display_wakes": [],
+        "pass": true,
+        "failures": [],
+        "valid": true,
+        "duration": 60.004896223545074,
+        "frames": 1297,
+        "cadence": {
+          "pattern": "awake-mixed",
+          "n_intervals": 1296,
+          "dt_median_ms": 49.99920000000202,
+          "dt_mean_ms": 46.273593834876536,
+          "regular_fraction": 0.44830246913580246,
+          "regular_window_ms": [
+            47.0,
+            53.0
+          ],
+          "render_hz": 59.72845926852364,
+          "render_state": "vsync-locked",
+          "render_frames_per_control": {
+            "2": 0.3966049382716049,
+            "3": 0.44753086419753085,
+            "4": 0.1527777777777778,
+            "other": 0.0030864197530864335
+          },
+          "clock_field": "vehicle/timestamps"
+        },
+        "switches": {
+          "lane_assignment": "nearest_pair",
+          "single_line_completion": "lane_model_width"
+        },
+        "track_end": {
+          "available": true,
+          "closed": false,
+          "end_gap_m": 350.0,
+          "path_length_m": 389.9520126451737,
+          "path_length_plan_m": 389.9520126451737,
+          "sample_spacing_m": 0.5,
+          "gt_lookahead_m": 6.0,
+          "gt_lookahead_recorded": true,
+          "station_max_m": 313.5292291045189,
+          "stop_mode": "geometry",
+          "frames_lookahead_past_end": 0,
+          "frames_past_end": 0,
+          "run_end_reason": "duration",
+          "gt_station_recorded": true,
+          "gt_station_max_m": 313.45196533203125,
+          "frames_lookahead_past_end_gt": 0,
+          "frames_past_end_gt": 0
+        },
+        "layers": {
+          "Perception": 100.0,
+          "Trajectory": 97.08083260201451,
+          "Control": 99.9998548494627,
+          "LongitudinalComfort": 100.0,
+          "Safety": 100.0,
+          "SignalIntegrity": 100.0,
+          "SpeedCompliance": 100.0,
+          "LaneCompliance": 100.0
+        },
+        "model_proof": {
+          "segmentation_checkpoint_loaded": true,
+          "segmentation_checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+          "segmentation_checkpoint_resolved_path": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+          "segmentation_checkpoint_architecture": "segnet_rgb_refine_v1"
+        },
+        "recorded_track_id": "hairpin_15",
+        "overall": 99.31804572884221,
+        "perception": {
+          "lane_detection_rate": 100.0,
+          "lane_detection_basis": "lane_pair",
+          "lane_pair_delivery_rate": 100.0,
+          "two_line_detection_rate": 100.0,
+          "lane_pair_fields_available": true,
+          "accuracy_scoring_enabled": true,
+          "lane_accuracy": {
+            "status": "measured",
+            "frame": "recorded_lookahead_gt",
+            "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+            "eligible_frames": 1297,
+            "valid_frames": 1297,
+            "coverage_pct": 100.0,
+            "centre_median_abs_m": 0.029155492782592773,
+            "width_median_abs_m": 0.04461669921875,
+            "penalty": 0.0,
+            "stretches": [
+              {
+                "start_frame": 0,
+                "end_frame": 1296,
+                "frames": 1297,
+                "centre_median_abs_m": 0.029155492782592773,
+                "width_median_abs_m": 0.04461669921875,
+                "gt_width_m": 3.5999999046325684,
+                "penalty": 0.0
+              }
+            ]
+          },
+          "perception_confidence_mean": 0.9457476139068604,
+          "perception_jumps_detected": 0,
+          "perception_instability_detected": 0,
+          "perception_extreme_coeffs_detected": 0,
+          "perception_invalid_width_detected": 0,
+          "stale_perception_rate": 0.0,
+          "stale_raw_rate": 0.0,
+          "stale_hard_rate": 0.0,
+          "stale_fallback_visibility_rate": 0.0,
+          "blind_perception_rate": 0.0,
+          "blind_perception_penalty": 0.0,
+          "perception_stability_score": 100.0,
+          "lane_position_variance": 0.04198407599526733,
+          "perception_stability_reference": "gt_residual",
+          "perception_centre_bias_m": -0.027836809869720647,
+          "perception_centre_rms_error_m": 0.20678240732468106,
+          "lane_width_variance": 0.03319464432245033,
+          "lane_line_jitter_p95": 0.07510209083557129,
+          "lane_line_jitter_p99": 0.12780331075191498,
+          "reference_jitter_p95": 0.058558642864227295,
+          "reference_jitter_p99": 0.11720442026853561,
+          "single_lane_rate": 0.0,
+          "right_lane_low_visibility_rate": 0.0,
+          "right_lane_edge_contact_rate": 0.0,
+          "left_lane_low_visibility_rate": 0.4626060138781804
+        },
+        "collisions": 0,
+        "emergency_stops": 0,
+        "lint": {
+          "PASS": 36,
+          "WARN": 2,
+          "FAIL": 0,
+          "SKIP": 9,
+          "fail_ids": [],
+          "warn_ids": [
+            "throttle_band",
+            "map_odometer_vs_gt"
+          ]
+        },
+        "lc": {
+          "status": "ok",
+          "scored": true,
+          "target_source": "control/target_lane_index",
+          "lane_count": 2,
+          "lane_width_m": 3.5999999046325684,
+          "in_band_m": 0.8999999523162842,
+          "n_eligible": 1073,
+          "eligible_pct": 82.72937548188126,
+          "time_in_target_lane_frac": 1.0,
+          "ct_target_abs_p95_m": 0.127126669883728,
+          "lane_changes": [],
+          "n_changes": 0,
+          "n_success": 0,
+          "n_aborted_justified": 0,
+          "abort_returns": [],
+          "n_failed": 0,
+          "n_incomplete": 0,
+          "n_aborted": 0,
+          "unintended_crossings": [],
+          "n_unintended_crossings": 0,
+          "n_abort_crossings": 0,
+          "lateral_accel_p95_mps2": NaN,
+          "lateral_jerk_p95_mps3": NaN,
+          "min_lead_gap_m": NaN,
+          "lateral_rate_clock": "physics_step",
+          "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+        },
+        "scenario_gate_exit": null,
+        "acc": {},
+        "quality_pass": true,
+        "recording": "/Users/philtullai/av/data/training_recordings/perception_command_clock_phase_20261206/recording_20261206_141707.h5",
+        "recording_sha256": "0e2dc8956fef178f0851d8212705e862894661eda5b292d2df0dc02ea083f9d3",
+        "clock": {
+          "supported": true,
+          "reason": "direct_capture_provenance",
+          "frames": 1297,
+          "metadata_valid_frames": 1297,
+          "monotonic_valid_frames": 1297,
+          "observed_valid_frames": 1297
+        },
+        "capture_minus_vehicle_ms": [
+          -119.61748298339714,
+          -33.332845678710754,
+          16.66095092773645
+        ],
+        "physics_clock": {
+          "camera": {
+            "supported": true,
+            "reason": "direct_physics_clock_provenance",
+            "frames": 1297,
+            "metadata_valid_frames": 1297,
+            "monotonic_valid_frames": 1297,
+            "pose_supported_frames": 1297,
+            "observed_valid_frames": 1297,
+            "pose_age_ms": [
+              0.004435941043823277,
+              9.96929563491733,
+              19.777206632652167,
+              19.993650793650453
+            ],
+            "fixed_step_s": [
+              0.019999992102384567
+            ],
+            "duplicate_pose_frames": 0
+          },
+          "vehicle": {
+            "supported": true,
+            "reason": "direct_physics_clock_provenance",
+            "frames": 1297,
+            "metadata_valid_frames": 1297,
+            "monotonic_valid_frames": 1297,
+            "pose_supported_frames": 1297,
+            "observed_valid_frames": 1297,
+            "pose_age_ms": [
+              0.008390022678383957,
+              9.89591128117917,
+              19.77587443310398,
+              19.980498866210894
+            ],
+            "fixed_step_s": [
+              0.019999992102384567
+            ],
+            "duplicate_pose_frames": 0
+          }
+        },
+        "command_clock": {
+          "enqueued_commands": 1644,
+          "client_events": 4932,
+          "unity_events": 3669,
+          "physics_applied_commands": 1223,
+          "verified_primary_commands": 1223,
+          "startup_commands": 0,
+          "unavailable_applied_commands": 0,
+          "failures": 0,
+          "writer_counts": {
+            "camera": 915,
+            "interframe": 308
+          },
+          "feedback_label_counts": {
+            "lane_model": 1223
+          },
+          "command_outcomes": {
+            "physics_input": 1223,
+            "unobserved_before_newer_receipt": 419,
+            "posted_or_end_censored": 2
+          },
+          "capture_to_physics_ms": {
+            "min": 99.99996456915738,
+            "p50": 119.99995748299597,
+            "p95": 159.99994331065804,
+            "p99": 159.99994331065892,
+            "max": 219.9999220521569
+          },
+          "image_capture_to_physics_ms": {
+            "min": 83.3555272108839,
+            "p50": 113.50356434240894,
+            "p95": 143.61866850907046,
+            "p99": 153.32333673469336,
+            "max": 213.45349348072773
+          },
+          "capture_to_receive_ms": {
+            "min": 83.4081065759662,
+            "p50": 113.23119331065756,
+            "p95": 146.48728670634944,
+            "p99": 153.34281306689277,
+            "max": 218.4203302154195
+          },
+          "receive_to_input_copy_ms": {
+            "min": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "input_copy_to_physics_ms": {
+            "min": 0.0063421201814684025,
+            "p50": 10.088215702946712,
+            "p95": 19.143995181406645,
+            "p99": 19.914506519273942,
+            "max": 19.995556972787654
+          },
+          "sensor_to_physics_ms": {
+            "min": 59.99997874149443,
+            "p50": 79.99997165532946,
+            "p95": 119.9999574829933,
+            "p99": 119.99995748299597,
+            "max": 179.9999362244898
+          },
+          "beyond_research_200ms": 2,
+          "sampled_active_pose_age_ms": {
+            "min": 99.99996456915738,
+            "p50": 139.9999503968239,
+            "p95": 179.9999362244904,
+            "p99": 199.99992913832187,
+            "max": 239.99991496598838
+          },
+          "sampled_active_image_capture_age_ms": {
+            "min": 83.3555272108839,
+            "p50": 126.62443664966005,
+            "p95": 163.57605442176845,
+            "p99": 181.2256926020414,
+            "max": 221.1100127551049
+          },
+          "sampled_held_beyond_research_200ms": 3,
+          "host_queue_ms": {
+            "min": 0.034833792597055435,
+            "p50": 0.46981219202280045,
+            "p95": 0.8026292780414219,
+            "p99": 1.109910379163918,
+            "max": 28.47933303564787
+          },
+          "host_http_roundtrip_ms": {
+            "min": 0.4460001364350319,
+            "p50": 0.9969375096261501,
+            "p95": 2.7598686981946217,
+            "p99": 3.790812673978506,
+            "max": 18.021041993051767
+          }
+        },
+        "command_physics_rows": {
+          "unowned_or_startup": 3,
+          "av_owned": 1294,
+          "source_available": 1294
+        },
+        "command_metadata_gate": true
+      },
+      {
+        "track": "hill_highway",
+        "regime": "awake",
+        "started_at": "2026-12-06T14:18:14.977745-05:00",
+        "finished_at": "2026-12-06T14:19:21.977283-05:00",
+        "launch_exit": 0,
+        "physical_display_wakes": [],
+        "pass": true,
+        "failures": [],
+        "valid": true,
+        "duration": 59.98243620991707,
+        "frames": 1314,
+        "cadence": {
+          "pattern": "awake-mixed",
+          "n_intervals": 1313,
+          "dt_median_ms": 49.99919999999847,
+          "dt_mean_ms": 45.67081327494288,
+          "regular_fraction": 0.44935262757044936,
+          "regular_window_ms": [
+            47.0,
+            53.0
+          ],
+          "render_hz": 59.73415263529447,
+          "render_state": "vsync-locked",
+          "render_frames_per_control": {
+            "2": 0.4188880426504189,
+            "3": 0.44782939832444785,
+            "4": 0.12414318354912414,
+            "other": 0.00913937547600907
+          },
+          "clock_field": "vehicle/timestamps"
+        },
+        "switches": {
+          "lane_assignment": "nearest_pair",
+          "single_line_completion": "lane_model_width"
+        },
+        "track_end": {
+          "available": true,
+          "closed": false,
+          "end_gap_m": 96.56603957913977,
+          "path_length_m": 983.5311047855171,
+          "path_length_plan_m": 983.3159431386467,
+          "sample_spacing_m": 1.0,
+          "gt_lookahead_m": 6.0,
+          "gt_lookahead_recorded": true,
+          "station_max_m": 633.6005115509033,
+          "stop_mode": "geometry",
+          "frames_lookahead_past_end": 0,
+          "frames_past_end": 0,
+          "run_end_reason": "duration",
+          "gt_station_recorded": true,
+          "gt_station_max_m": 633.3408203125,
+          "frames_lookahead_past_end_gt": 0,
+          "frames_past_end_gt": 0
+        },
+        "layers": {
+          "Perception": 100.0,
+          "Trajectory": 98.50525068090701,
+          "Control": 99.99996800444522,
+          "LongitudinalComfort": 100.0,
+          "Safety": 100.0,
+          "SignalIntegrity": 100.0,
+          "SpeedCompliance": 100.0,
+          "LaneCompliance": 100.0
+        },
+        "model_proof": {
+          "segmentation_checkpoint_loaded": true,
+          "segmentation_checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+          "segmentation_checkpoint_resolved_path": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+          "segmentation_checkpoint_architecture": "segnet_rgb_refine_v1"
+        },
+        "recorded_track_id": "hill_highway",
+        "overall": 99.65081300633553,
+        "perception": {
+          "lane_detection_rate": 100.0,
+          "lane_detection_basis": "lane_pair",
+          "lane_pair_delivery_rate": 100.0,
+          "two_line_detection_rate": 100.0,
+          "lane_pair_fields_available": true,
+          "accuracy_scoring_enabled": true,
+          "lane_accuracy": {
+            "status": "measured",
+            "frame": "recorded_lookahead_gt",
+            "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+            "eligible_frames": 1314,
+            "valid_frames": 1314,
+            "coverage_pct": 100.0,
+            "centre_median_abs_m": 0.00608941912651062,
+            "width_median_abs_m": 0.028688013553619385,
+            "penalty": 0.0,
+            "stretches": [
+              {
+                "start_frame": 0,
+                "end_frame": 1313,
+                "frames": 1314,
+                "centre_median_abs_m": 0.00608941912651062,
+                "width_median_abs_m": 0.028688013553619385,
+                "gt_width_m": 3.5999999046325684,
+                "penalty": 0.0
+              }
+            ]
+          },
+          "perception_confidence_mean": 0.971710741519928,
+          "perception_jumps_detected": 0,
+          "perception_instability_detected": 0,
+          "perception_extreme_coeffs_detected": 0,
+          "perception_invalid_width_detected": 0,
+          "stale_perception_rate": 0.228310502283105,
+          "stale_raw_rate": 0.228310502283105,
+          "stale_hard_rate": 0.0,
+          "stale_fallback_visibility_rate": 0.228310502283105,
+          "blind_perception_rate": 0.0,
+          "blind_perception_penalty": 0.0,
+          "perception_stability_score": 100.0,
+          "lane_position_variance": 0.00011425321120153673,
+          "perception_stability_reference": "gt_residual",
+          "perception_centre_bias_m": 0.002120312445058489,
+          "perception_centre_rms_error_m": 0.01089719854211194,
+          "lane_width_variance": 0.003888719731183749,
+          "lane_line_jitter_p95": 0.034781526774168015,
+          "lane_line_jitter_p99": 0.050437331199645996,
+          "reference_jitter_p95": 0.01729564182460308,
+          "reference_jitter_p99": 0.032538603991270065,
+          "single_lane_rate": 0.0,
+          "right_lane_low_visibility_rate": 0.0,
+          "right_lane_edge_contact_rate": 0.0,
+          "left_lane_low_visibility_rate": 0.0
+        },
+        "collisions": 0,
+        "emergency_stops": 0,
+        "lint": {
+          "PASS": 39,
+          "WARN": 1,
+          "FAIL": 0,
+          "SKIP": 7,
+          "fail_ids": [],
+          "warn_ids": [
+            "throttle_band"
+          ]
+        },
+        "lc": {
+          "status": "ok",
+          "scored": true,
+          "target_source": "control/target_lane_index",
+          "lane_count": 2,
+          "lane_width_m": 3.5999999046325684,
+          "in_band_m": 0.8999999523162842,
+          "n_eligible": 1093,
+          "eligible_pct": 83.18112633181126,
+          "time_in_target_lane_frac": 1.0,
+          "ct_target_abs_p95_m": 0.08497920036315912,
+          "lane_changes": [],
+          "n_changes": 0,
+          "n_success": 0,
+          "n_aborted_justified": 0,
+          "abort_returns": [],
+          "n_failed": 0,
+          "n_incomplete": 0,
+          "n_aborted": 0,
+          "unintended_crossings": [],
+          "n_unintended_crossings": 0,
+          "n_abort_crossings": 0,
+          "lateral_accel_p95_mps2": NaN,
+          "lateral_jerk_p95_mps3": NaN,
+          "min_lead_gap_m": NaN,
+          "lateral_rate_clock": "physics_step",
+          "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+        },
+        "scenario_gate_exit": null,
+        "acc": {},
+        "quality_pass": true,
+        "recording": "/Users/philtullai/av/data/training_recordings/perception_command_clock_phase_20261206/recording_20261206_141817.h5",
+        "recording_sha256": "1799a27dd6859933643339ae626bf4bfae33cbc2ad3c3afaeee5b376d7c608d4",
+        "clock": {
+          "supported": true,
+          "reason": "direct_capture_provenance",
+          "frames": 1314,
+          "metadata_valid_frames": 1314,
+          "monotonic_valid_frames": 1314,
+          "observed_valid_frames": 1314
+        },
+        "capture_minus_vehicle_ms": [
+          -66.66951108398322,
+          -33.332811840818266,
+          -16.66263295898318
+        ],
+        "physics_clock": {
+          "camera": {
+            "supported": true,
+            "reason": "direct_physics_clock_provenance",
+            "frames": 1314,
+            "metadata_valid_frames": 1314,
+            "monotonic_valid_frames": 1314,
+            "pose_supported_frames": 1314,
+            "observed_valid_frames": 1314,
+            "pose_age_ms": [
+              0.0021329365083033736,
+              9.963981009072143,
+              19.76281710600878,
+              19.99978741496733
+            ],
+            "fixed_step_s": [
+              0.019999992102384567
+            ],
+            "duplicate_pose_frames": 0
+          },
+          "vehicle": {
+            "supported": true,
+            "reason": "direct_physics_clock_provenance",
+            "frames": 1314,
+            "metadata_valid_frames": 1314,
+            "monotonic_valid_frames": 1314,
+            "pose_supported_frames": 1314,
+            "observed_valid_frames": 1314,
+            "pose_age_ms": [
+              0.001778628117676817,
+              10.004262329932345,
+              19.753147675737235,
+              19.987535430843195
+            ],
+            "fixed_step_s": [
+              0.019999992102384567
+            ],
+            "duplicate_pose_frames": 0
+          }
+        },
+        "command_clock": {
+          "enqueued_commands": 2052,
+          "client_events": 6156,
+          "unity_events": 3921,
+          "physics_applied_commands": 1307,
+          "verified_primary_commands": 1307,
+          "startup_commands": 0,
+          "unavailable_applied_commands": 0,
+          "failures": 0,
+          "writer_counts": {
+            "camera": 682,
+            "interframe": 625
+          },
+          "feedback_label_counts": {
+            "lane_model": 1307
+          },
+          "command_outcomes": {
+            "physics_input": 1307,
+            "unobserved_before_newer_receipt": 741,
+            "posted_or_end_censored": 4
+          },
+          "capture_to_physics_ms": {
+            "min": 79.99997165532591,
+            "p50": 119.99995748299419,
+            "p95": 159.99994331065867,
+            "p99": 159.99994331065892,
+            "max": 219.99992205215335
+          },
+          "image_capture_to_physics_ms": {
+            "min": 70.97840844670955,
+            "p50": 112.94090136054535,
+            "p95": 143.80162840136,
+            "p99": 153.34645408163155,
+            "max": 216.15039682539816
+          },
+          "capture_to_receive_ms": {
+            "min": 67.32630385487326,
+            "p50": 112.2841553288012,
+            "p95": 146.44320932539827,
+            "p99": 153.2998568594084,
+            "max": 204.1509424603163
+          },
+          "receive_to_input_copy_ms": {
+            "min": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "input_copy_to_physics_ms": {
+            "min": 0.00020549886414755747,
+            "p50": 10.087988945578275,
+            "p95": 18.913222080498215,
+            "p99": 19.908268424035963,
+            "max": 19.997859977323174
+          },
+          "sensor_to_physics_ms": {
+            "min": 59.99997874149443,
+            "p50": 79.99997165532946,
+            "p95": 99.99996456916449,
+            "p99": 119.99995748299597,
+            "max": 179.9999362244898
+          },
+          "beyond_research_200ms": 1,
+          "sampled_active_pose_age_ms": {
+            "min": 79.99997165532946,
+            "p50": 139.99995039682034,
+            "p95": 179.9999362244904,
+            "p99": 199.99992913832187,
+            "max": 239.99991496598483
+          },
+          "sampled_active_image_capture_age_ms": {
+            "min": 70.97840844670955,
+            "p50": 120.27220096371849,
+            "p95": 163.21242559523785,
+            "p99": 180.05483914398965,
+            "max": 236.15038973922964
+          },
+          "sampled_held_beyond_research_200ms": 2,
+          "host_queue_ms": {
+            "min": 0.03108382225036621,
+            "p50": 0.2532913349568844,
+            "p95": 0.6752672139555215,
+            "p99": 0.912216166034341,
+            "max": 28.158291708678007
+          },
+          "host_http_roundtrip_ms": {
+            "min": 0.4553329199552536,
+            "p50": 0.9388541802763939,
+            "p95": 2.626364841125905,
+            "p99": 3.73245719820261,
+            "max": 7.459375075995922
+          }
+        },
+        "command_physics_rows": {
+          "unowned_or_startup": 3,
+          "av_owned": 1311,
+          "source_available": 1311
+        },
+        "command_metadata_gate": true
+      },
+      {
+        "track": "highway_65",
+        "regime": "asleep",
+        "started_at": "2026-12-06T14:19:24.704666-05:00",
+        "finished_at": "2026-12-06T14:20:33.959702-05:00",
+        "launch_exit": 0,
+        "physical_display_wakes": [],
+        "pass": true,
+        "failures": [],
+        "valid": true,
+        "duration": 59.965304881334305,
+        "frames": 1265,
+        "cadence": {
+          "pattern": "asleep",
+          "n_intervals": 1264,
+          "dt_median_ms": 35.254150000000095,
+          "dt_mean_ms": 47.43741376582279,
+          "regular_fraction": 0.037183544303797465,
+          "regular_window_ms": [
+            47.0,
+            53.0
+          ],
+          "render_hz": 57.59997396553125,
+          "render_state": "free-running",
+          "render_frames_per_control": {
+            "2": 0.6210443037974683,
+            "3": 0.03481012658227848,
+            "4": 0.34098101265822783,
+            "other": 0.0031645569620253333
+          },
+          "clock_field": "vehicle/timestamps"
+        },
+        "switches": {
+          "lane_assignment": "nearest_pair",
+          "single_line_completion": "lane_model_width"
+        },
+        "track_end": {
+          "available": true,
+          "closed": false,
+          "end_gap_m": 1930.0259065618782,
+          "path_length_m": 7012.388196189156,
+          "path_length_plan_m": 7012.388196188856,
+          "sample_spacing_m": 1.0,
+          "gt_lookahead_m": 6.0,
+          "gt_lookahead_recorded": true,
+          "station_max_m": 683.5291340351105,
+          "stop_mode": "geometry",
+          "frames_lookahead_past_end": 0,
+          "frames_past_end": 0,
+          "run_end_reason": "duration",
+          "gt_station_recorded": true,
+          "gt_station_max_m": 683.8973999023438,
+          "frames_lookahead_past_end_gt": 0,
+          "frames_past_end_gt": 0
+        },
+        "layers": {
+          "Perception": 100.0,
+          "Trajectory": 99.85593704005703,
+          "Control": 100.0,
+          "LongitudinalComfort": 100.0,
+          "Safety": 100.0,
+          "SignalIntegrity": 100.0,
+          "SpeedCompliance": 100.0,
+          "LaneCompliance": 100.0
+        },
+        "model_proof": {
+          "segmentation_checkpoint_loaded": true,
+          "segmentation_checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+          "segmentation_checkpoint_resolved_path": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+          "segmentation_checkpoint_architecture": "segnet_rgb_refine_v1"
+        },
+        "recorded_track_id": "highway_65",
+        "overall": 99.9663459705544,
+        "perception": {
+          "lane_detection_rate": 100.0,
+          "lane_detection_basis": "lane_pair",
+          "lane_pair_delivery_rate": 100.0,
+          "two_line_detection_rate": 100.0,
+          "lane_pair_fields_available": true,
+          "accuracy_scoring_enabled": true,
+          "lane_accuracy": {
+            "status": "measured",
+            "frame": "recorded_lookahead_gt",
+            "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+            "eligible_frames": 1265,
+            "valid_frames": 1265,
+            "coverage_pct": 100.0,
+            "centre_median_abs_m": 0.004618704319000244,
+            "width_median_abs_m": 0.03358912467956543,
+            "penalty": 0.0,
+            "stretches": [
+              {
+                "start_frame": 0,
+                "end_frame": 1264,
+                "frames": 1265,
+                "centre_median_abs_m": 0.004618704319000244,
+                "width_median_abs_m": 0.03358912467956543,
+                "gt_width_m": 3.5999999046325684,
+                "penalty": 0.0
+              }
+            ]
+          },
+          "perception_confidence_mean": 0.9927290678024292,
+          "perception_jumps_detected": 0,
+          "perception_instability_detected": 0,
+          "perception_extreme_coeffs_detected": 0,
+          "perception_invalid_width_detected": 0,
+          "stale_perception_rate": 0.07905138339920949,
+          "stale_raw_rate": 0.07905138339920949,
+          "stale_hard_rate": 0.0,
+          "stale_fallback_visibility_rate": 0.07905138339920949,
+          "blind_perception_rate": 0.0,
+          "blind_perception_penalty": 0.0,
+          "perception_stability_score": 100.0,
+          "lane_position_variance": 1.2441410676929461e-05,
+          "perception_stability_reference": "gt_residual",
+          "perception_centre_bias_m": 0.00543831454906539,
+          "perception_centre_rms_error_m": 0.006482027137516918,
+          "lane_width_variance": 5.043767900388295e-05,
+          "lane_line_jitter_p95": 0.013424491509795189,
+          "lane_line_jitter_p99": 0.023196496069431305,
+          "reference_jitter_p95": 0.003955438267439604,
+          "reference_jitter_p99": 0.009389214217662811,
+          "single_lane_rate": 0.0,
+          "right_lane_low_visibility_rate": 0.0,
+          "right_lane_edge_contact_rate": 0.0,
+          "left_lane_low_visibility_rate": 0.0
+        },
+        "collisions": 0,
+        "emergency_stops": 0,
+        "lint": {
+          "PASS": 33,
+          "WARN": 0,
+          "FAIL": 0,
+          "SKIP": 14,
+          "fail_ids": [],
+          "warn_ids": []
+        },
+        "lc": {
+          "status": "ok",
+          "scored": true,
+          "target_source": "control/target_lane_index",
+          "lane_count": 2,
+          "lane_width_m": 3.5999999046325684,
+          "in_band_m": 0.8999999523162842,
+          "n_eligible": 1052,
+          "eligible_pct": 83.16205533596838,
+          "time_in_target_lane_frac": 1.0,
+          "ct_target_abs_p95_m": 0.00824520587921142,
+          "lane_changes": [],
+          "n_changes": 0,
+          "n_success": 0,
+          "n_aborted_justified": 0,
+          "abort_returns": [],
+          "n_failed": 0,
+          "n_incomplete": 0,
+          "n_aborted": 0,
+          "unintended_crossings": [],
+          "n_unintended_crossings": 0,
+          "n_abort_crossings": 0,
+          "lateral_accel_p95_mps2": NaN,
+          "lateral_jerk_p95_mps3": NaN,
+          "min_lead_gap_m": NaN,
+          "lateral_rate_clock": "physics_step",
+          "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+        },
+        "scenario_gate_exit": null,
+        "acc": {},
+        "quality_pass": true,
+        "recording": "/Users/philtullai/av/data/training_recordings/perception_command_clock_phase_20261206/recording_20261206_141929.h5",
+        "recording_sha256": "12456fe24d1bc3b6a7f1cd75263530b3bb58264a432c8095454e1a6cca0c37e9",
+        "clock": {
+          "supported": true,
+          "reason": "direct_capture_provenance",
+          "frames": 1265,
+          "metadata_valid_frames": 1265,
+          "monotonic_valid_frames": 1265,
+          "observed_valid_frames": 1265
+        },
+        "capture_minus_vehicle_ms": [
+          -63.125589941407156,
+          -50.44742451172013,
+          16.66387329101582
+        ],
+        "physics_clock": {
+          "camera": {
+            "supported": true,
+            "reason": "direct_physics_clock_provenance",
+            "frames": 1265,
+            "metadata_valid_frames": 1265,
+            "monotonic_valid_frames": 1265,
+            "pose_supported_frames": 1265,
+            "observed_valid_frames": 1265,
+            "pose_age_ms": [
+              0.006193310657653939,
+              10.055342970517245,
+              19.297064909297035,
+              19.979542233560466
+            ],
+            "fixed_step_s": [
+              0.019999992102384567
+            ],
+            "duplicate_pose_frames": 0
+          },
+          "vehicle": {
+            "supported": true,
+            "reason": "direct_physics_clock_provenance",
+            "frames": 1265,
+            "metadata_valid_frames": 1265,
+            "monotonic_valid_frames": 1265,
+            "pose_supported_frames": 1265,
+            "observed_valid_frames": 1265,
+            "pose_age_ms": [
+              0.015710034013238783,
+              10.207837301592804,
+              19.27258219954666,
+              19.998653628114482
+            ],
+            "fixed_step_s": [
+              0.019999992102384567
+            ],
+            "duplicate_pose_frames": 0
+          }
+        },
+        "command_clock": {
+          "enqueued_commands": 1725,
+          "client_events": 5175,
+          "unity_events": 3927,
+          "physics_applied_commands": 1309,
+          "verified_primary_commands": 1309,
+          "startup_commands": 0,
+          "unavailable_applied_commands": 0,
+          "failures": 0,
+          "writer_counts": {
+            "camera": 851,
+            "interframe": 458
+          },
+          "feedback_label_counts": {
+            "lane_model": 1309
+          },
+          "command_outcomes": {
+            "unobserved_before_newer_receipt": 414,
+            "physics_input": 1309,
+            "posted_or_end_censored": 2
+          },
+          "capture_to_physics_ms": {
+            "min": 79.99997165532591,
+            "p50": 119.99995748299597,
+            "p95": 159.99994331065716,
+            "p99": 179.9999362244833,
+            "max": 259.9999078798234
+          },
+          "image_capture_to_physics_ms": {
+            "min": 72.06451955782711,
+            "p50": 115.07710459183684,
+            "p95": 145.4077933673453,
+            "p99": 160.6153942743788,
+            "max": 243.64681122449383
+          },
+          "capture_to_receive_ms": {
+            "min": 73.05160147392797,
+            "p50": 114.82159863945895,
+            "p95": 146.7790405328827,
+            "p99": 162.66489767573708,
+            "max": 252.84151785714926
+          },
+          "receive_to_input_copy_ms": {
+            "min": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "input_copy_to_physics_ms": {
+            "min": 0.02045068027101138,
+            "p50": 9.888803854877892,
+            "p95": 19.056979875284696,
+            "p99": 19.85093424036286,
+            "max": 19.99365787981766
+          },
+          "sensor_to_physics_ms": {
+            "min": 59.99997874149443,
+            "p50": 79.99997165532591,
+            "p95": 99.99996456916449,
+            "p99": 119.99995748299597,
+            "max": 159.99994331065892
+          },
+          "beyond_research_200ms": 2,
+          "sampled_active_pose_age_ms": {
+            "min": 79.99997165532591,
+            "p50": 119.99995748299597,
+            "p95": 179.9999362244904,
+            "p99": 187.79993346088668,
+            "max": 239.99991496598838
+          },
+          "sampled_active_image_capture_age_ms": {
+            "min": 72.06451955782711,
+            "p50": 119.26707766439648,
+            "p95": 167.10965738378772,
+            "p99": 179.9966437783432,
+            "max": 237.30702947845828
+          },
+          "sampled_held_beyond_research_200ms": 6,
+          "host_queue_ms": {
+            "min": 0.0300002284348011,
+            "p50": 0.4422091878950596,
+            "p95": 0.7135169580578803,
+            "p99": 0.970574915409088,
+            "max": 28.64995924755931
+          },
+          "host_http_roundtrip_ms": {
+            "min": 0.4508751444518566,
+            "p50": 1.018540933728218,
+            "p95": 3.0628583393990993,
+            "p99": 3.7913260236382484,
+            "max": 12.889666948467493
+          }
+        },
+        "command_physics_rows": {
+          "unowned_or_startup": 3,
+          "av_owned": 1262,
+          "source_available": 1262
+        },
+        "command_metadata_gate": true
+      },
+      {
+        "track": "hairpin_15",
+        "regime": "asleep",
+        "started_at": "2026-12-06T14:20:36.676881-05:00",
+        "finished_at": "2026-12-06T14:21:45.386671-05:00",
+        "launch_exit": 0,
+        "physical_display_wakes": [],
+        "pass": true,
+        "failures": [],
+        "valid": true,
+        "duration": 59.98298081755638,
+        "frames": 1267,
+        "cadence": {
+          "pattern": "asleep",
+          "n_intervals": 1266,
+          "dt_median_ms": 35.4359000000013,
+          "dt_mean_ms": 47.36675862559242,
+          "regular_fraction": 0.029225908372827805,
+          "regular_window_ms": [
+            47.0,
+            53.0
+          ],
+          "render_hz": 57.71637142425422,
+          "render_state": "free-running",
+          "render_frames_per_control": {
+            "2": 0.6216429699842022,
+            "3": 0.030015797788309637,
+            "4": 0.344391785150079,
+            "other": 0.003949447077409185
+          },
+          "clock_field": "vehicle/timestamps"
+        },
+        "switches": {
+          "lane_assignment": "nearest_pair",
+          "single_line_completion": "lane_model_width"
+        },
+        "track_end": {
+          "available": true,
+          "closed": false,
+          "end_gap_m": 350.0,
+          "path_length_m": 389.9520126451737,
+          "path_length_plan_m": 389.9520126451737,
+          "sample_spacing_m": 0.5,
+          "gt_lookahead_m": 6.0,
+          "gt_lookahead_recorded": true,
+          "station_max_m": 312.7014043033123,
+          "stop_mode": "geometry",
+          "frames_lookahead_past_end": 0,
+          "frames_past_end": 0,
+          "run_end_reason": "duration",
+          "gt_station_recorded": true,
+          "gt_station_max_m": 312.45196533203125,
+          "frames_lookahead_past_end_gt": 0,
+          "frames_past_end_gt": 0
+        },
+        "layers": {
+          "Perception": 100.0,
+          "Trajectory": 96.91823506489466,
+          "Control": 99.99987126536257,
+          "LongitudinalComfort": 100.0,
+          "Safety": 100.0,
+          "SignalIntegrity": 100.0,
+          "SpeedCompliance": 100.0,
+          "LaneCompliance": 100.0
+        },
+        "model_proof": {
+          "segmentation_checkpoint_loaded": true,
+          "segmentation_checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+          "segmentation_checkpoint_resolved_path": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+          "segmentation_checkpoint_architecture": "segnet_rgb_refine_v1"
+        },
+        "recorded_track_id": "hairpin_15",
+        "overall": 99.28006394880505,
+        "perception": {
+          "lane_detection_rate": 100.0,
+          "lane_detection_basis": "lane_pair",
+          "lane_pair_delivery_rate": 100.0,
+          "two_line_detection_rate": 100.0,
+          "lane_pair_fields_available": true,
+          "accuracy_scoring_enabled": true,
+          "lane_accuracy": {
+            "status": "measured",
+            "frame": "recorded_lookahead_gt",
+            "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+            "eligible_frames": 1267,
+            "valid_frames": 1267,
+            "coverage_pct": 100.0,
+            "centre_median_abs_m": 0.025984108448028564,
+            "width_median_abs_m": 0.04282712936401367,
+            "penalty": 0.0,
+            "stretches": [
+              {
+                "start_frame": 0,
+                "end_frame": 1266,
+                "frames": 1267,
+                "centre_median_abs_m": 0.025984108448028564,
+                "width_median_abs_m": 0.04282712936401367,
+                "gt_width_m": 3.5999999046325684,
+                "penalty": 0.0
+              }
+            ]
+          },
+          "perception_confidence_mean": 0.9457105994224548,
+          "perception_jumps_detected": 0,
+          "perception_instability_detected": 0,
+          "perception_extreme_coeffs_detected": 0,
+          "perception_invalid_width_detected": 0,
+          "stale_perception_rate": 0.07892659826361484,
+          "stale_raw_rate": 0.07892659826361484,
+          "stale_hard_rate": 0.0,
+          "stale_fallback_visibility_rate": 0.07892659826361484,
+          "blind_perception_rate": 0.0,
+          "blind_perception_penalty": 0.0,
+          "perception_stability_score": 100.0,
+          "lane_position_variance": 0.04164580445009748,
+          "perception_stability_reference": "gt_residual",
+          "perception_centre_bias_m": -0.02793741457887588,
+          "perception_centre_rms_error_m": 0.2059764636638115,
+          "lane_width_variance": 0.03327133817897255,
+          "lane_line_jitter_p95": 0.07749608159065247,
+          "lane_line_jitter_p99": 0.12721838057041168,
+          "reference_jitter_p95": 0.06274063140153885,
+          "reference_jitter_p99": 0.11713796108961105,
+          "single_lane_rate": 0.0,
+          "right_lane_low_visibility_rate": 0.0,
+          "right_lane_edge_contact_rate": 0.07892659826361484,
+          "left_lane_low_visibility_rate": 0.4735595895816891
+        },
+        "collisions": 0,
+        "emergency_stops": 0,
+        "lint": {
+          "PASS": 36,
+          "WARN": 2,
+          "FAIL": 0,
+          "SKIP": 9,
+          "fail_ids": [],
+          "warn_ids": [
+            "throttle_band",
+            "map_odometer_vs_gt"
+          ]
+        },
+        "lc": {
+          "status": "ok",
+          "scored": true,
+          "target_source": "control/target_lane_index",
+          "lane_count": 2,
+          "lane_width_m": 3.5999999046325684,
+          "in_band_m": 0.8999999523162842,
+          "n_eligible": 1053,
+          "eligible_pct": 83.10970797158643,
+          "time_in_target_lane_frac": 1.0,
+          "ct_target_abs_p95_m": 0.1327043056488037,
+          "lane_changes": [],
+          "n_changes": 0,
+          "n_success": 0,
+          "n_aborted_justified": 0,
+          "abort_returns": [],
+          "n_failed": 0,
+          "n_incomplete": 0,
+          "n_aborted": 0,
+          "unintended_crossings": [],
+          "n_unintended_crossings": 0,
+          "n_abort_crossings": 0,
+          "lateral_accel_p95_mps2": NaN,
+          "lateral_jerk_p95_mps3": NaN,
+          "min_lead_gap_m": NaN,
+          "lateral_rate_clock": "physics_step",
+          "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+        },
+        "scenario_gate_exit": null,
+        "acc": {},
+        "quality_pass": true,
+        "recording": "/Users/philtullai/av/data/training_recordings/perception_command_clock_phase_20261206/recording_20261206_142041.h5",
+        "recording_sha256": "91ef9ddc9f7cc84819d4843a5fdb5e30988f449a7422994285b08500137e4431",
+        "clock": {
+          "supported": true,
+          "reason": "direct_capture_provenance",
+          "frames": 1267,
+          "metadata_valid_frames": 1267,
+          "monotonic_valid_frames": 1267,
+          "observed_valid_frames": 1267
+        },
+        "capture_minus_vehicle_ms": [
+          -66.77770446777487,
+          -50.56569001464695,
+          -16.66261298828431
+        ],
+        "physics_clock": {
+          "camera": {
+            "supported": true,
+            "reason": "direct_physics_clock_provenance",
+            "frames": 1267,
+            "metadata_valid_frames": 1267,
+            "monotonic_valid_frames": 1267,
+            "pose_supported_frames": 1267,
+            "observed_valid_frames": 1267,
+            "pose_age_ms": [
+              0.0009212018134974187,
+              10.158999433102167,
+              19.13815121882152,
+              19.972590702945325
+            ],
+            "fixed_step_s": [
+              0.019999992102384567
+            ],
+            "duplicate_pose_frames": 0
+          },
+          "vehicle": {
+            "supported": true,
+            "reason": "direct_physics_clock_provenance",
+            "frames": 1267,
+            "metadata_valid_frames": 1267,
+            "monotonic_valid_frames": 1267,
+            "pose_supported_frames": 1267,
+            "observed_valid_frames": 1267,
+            "pose_age_ms": [
+              0.009339569160715655,
+              9.860735544215515,
+              18.964815759637954,
+              19.98480725623608
+            ],
+            "fixed_step_s": [
+              0.019999992102384567
+            ],
+            "duplicate_pose_frames": 0
+          }
+        },
+        "command_clock": {
+          "enqueued_commands": 1485,
+          "client_events": 4455,
+          "unity_events": 3720,
+          "physics_applied_commands": 1240,
+          "verified_primary_commands": 1240,
+          "startup_commands": 0,
+          "unavailable_applied_commands": 0,
+          "failures": 0,
+          "writer_counts": {
+            "camera": 1022,
+            "interframe": 218
+          },
+          "feedback_label_counts": {
+            "lane_model": 1240
+          },
+          "command_outcomes": {
+            "physics_input": 1240,
+            "unobserved_before_newer_receipt": 244,
+            "posted_or_end_censored": 1
+          },
+          "capture_to_physics_ms": {
+            "min": 79.99997165532768,
+            "p50": 119.99995748299597,
+            "p95": 139.99995039682744,
+            "p99": 159.99994331065892,
+            "max": 239.99991496599193
+          },
+          "image_capture_to_physics_ms": {
+            "min": 76.02661564625812,
+            "p50": 114.91062570861655,
+            "p95": 136.88026254252338,
+            "p99": 157.59886040249492,
+            "max": 227.12166950113755
+          },
+          "capture_to_receive_ms": {
+            "min": 71.25537840136076,
+            "p50": 114.95082553854807,
+            "p95": 137.14222505669102,
+            "p99": 156.5414170209786,
+            "max": 232.2520408163271
+          },
+          "receive_to_input_copy_ms": {
+            "min": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "input_copy_to_physics_ms": {
+            "min": 0.02740221088615158,
+            "p50": 9.922477324266765,
+            "p95": 19.011190476190396,
+            "p99": 19.879670564059282,
+            "max": 19.99467828798629
+          },
+          "sensor_to_physics_ms": {
+            "min": 59.99997874149443,
+            "p50": 79.99997165532858,
+            "p95": 119.99995748299241,
+            "p99": 119.99995748299597,
+            "max": 159.99994331065764
+          },
+          "beyond_research_200ms": 1,
+          "sampled_active_pose_age_ms": {
+            "min": 79.99997165532768,
+            "p50": 139.99995039682034,
+            "p95": 179.9999362244904,
+            "p99": 199.99992913832187,
+            "max": 239.99991496598483
+          },
+          "sampled_active_image_capture_age_ms": {
+            "min": 76.02661564625812,
+            "p50": 120.5855938208602,
+            "p95": 169.30878791099744,
+            "p99": 183.92981944444725,
+            "max": 220.4556831065716
+          },
+          "sampled_held_beyond_research_200ms": 3,
+          "host_queue_ms": {
+            "min": 0.03029126673936844,
+            "p50": 0.47954078763723373,
+            "p95": 0.7503495551645756,
+            "p99": 1.0146632231771948,
+            "max": 13.00849998369813
+          },
+          "host_http_roundtrip_ms": {
+            "min": 0.4486250691115856,
+            "p50": 1.0282499715685844,
+            "p95": 2.8715162537992,
+            "p99": 3.9468899182975314,
+            "max": 39.2573750577867
+          }
+        },
+        "command_physics_rows": {
+          "unowned_or_startup": 3,
+          "av_owned": 1264,
+          "source_available": 1264
+        },
+        "command_metadata_gate": true
+      },
+      {
+        "track": "hill_highway",
+        "regime": "asleep",
+        "started_at": "2026-12-06T14:21:48.021166-05:00",
+        "finished_at": "2026-12-06T14:22:56.649665-05:00",
+        "launch_exit": 0,
+        "physical_display_wakes": [],
+        "pass": true,
+        "failures": [],
+        "valid": true,
+        "duration": 59.93300250172615,
+        "frames": 1275,
+        "cadence": {
+          "pattern": "asleep",
+          "n_intervals": 1274,
+          "dt_median_ms": 35.462345000000894,
+          "dt_mean_ms": 47.0697087912088,
+          "regular_fraction": 0.059654631083202514,
+          "regular_window_ms": [
+            47.0,
+            53.0
+          ],
+          "render_hz": 57.764501284585066,
+          "render_state": "free-running",
+          "render_frames_per_control": {
+            "2": 0.6130298273155416,
+            "3": 0.061224489795918366,
+            "4": 0.3226059654631083,
+            "other": 0.0031397174254317317
+          },
+          "clock_field": "vehicle/timestamps"
+        },
+        "switches": {
+          "lane_assignment": "nearest_pair",
+          "single_line_completion": "lane_model_width"
+        },
+        "track_end": {
+          "available": true,
+          "closed": false,
+          "end_gap_m": 96.56603957913977,
+          "path_length_m": 983.5311047855171,
+          "path_length_plan_m": 983.3159431386467,
+          "sample_spacing_m": 1.0,
+          "gt_lookahead_m": 6.0,
+          "gt_lookahead_recorded": true,
+          "station_max_m": 633.186990737915,
+          "stop_mode": "geometry",
+          "frames_lookahead_past_end": 0,
+          "frames_past_end": 0,
+          "run_end_reason": "duration",
+          "gt_station_recorded": true,
+          "gt_station_max_m": 633.3408203125,
+          "frames_lookahead_past_end_gt": 0,
+          "frames_past_end_gt": 0
+        },
+        "layers": {
+          "Perception": 100.0,
+          "Trajectory": 98.53908114958807,
+          "Control": 99.99997107941883,
+          "LongitudinalComfort": 100.0,
+          "Safety": 100.0,
+          "SignalIntegrity": 100.0,
+          "SpeedCompliance": 100.0,
+          "LaneCompliance": 100.0
+        },
+        "model_proof": {
+          "segmentation_checkpoint_loaded": true,
+          "segmentation_checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+          "segmentation_checkpoint_resolved_path": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+          "segmentation_checkpoint_architecture": "segnet_rgb_refine_v1"
+        },
+        "recorded_track_id": "hill_highway",
+        "overall": 99.65871640344562,
+        "perception": {
+          "lane_detection_rate": 100.0,
+          "lane_detection_basis": "lane_pair",
+          "lane_pair_delivery_rate": 100.0,
+          "two_line_detection_rate": 100.0,
+          "lane_pair_fields_available": true,
+          "accuracy_scoring_enabled": true,
+          "lane_accuracy": {
+            "status": "measured",
+            "frame": "recorded_lookahead_gt",
+            "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+            "eligible_frames": 1275,
+            "valid_frames": 1275,
+            "coverage_pct": 100.0,
+            "centre_median_abs_m": 0.005580127239227295,
+            "width_median_abs_m": 0.029465556144714355,
+            "penalty": 0.0,
+            "stretches": [
+              {
+                "start_frame": 0,
+                "end_frame": 1274,
+                "frames": 1275,
+                "centre_median_abs_m": 0.005580127239227295,
+                "width_median_abs_m": 0.029465556144714355,
+                "gt_width_m": 3.5999999046325684,
+                "penalty": 0.0
+              }
+            ]
+          },
+          "perception_confidence_mean": 0.9723190665245056,
+          "perception_jumps_detected": 0,
+          "perception_instability_detected": 0,
+          "perception_extreme_coeffs_detected": 0,
+          "perception_invalid_width_detected": 0,
+          "stale_perception_rate": 0.1568627450980392,
+          "stale_raw_rate": 0.1568627450980392,
+          "stale_hard_rate": 0.0,
+          "stale_fallback_visibility_rate": 0.1568627450980392,
+          "blind_perception_rate": 0.0,
+          "blind_perception_penalty": 0.0,
+          "perception_stability_score": 100.0,
+          "lane_position_variance": 0.00010889789416310521,
+          "perception_stability_reference": "gt_residual",
+          "perception_centre_bias_m": 0.002203071210898605,
+          "perception_centre_rms_error_m": 0.01066543093003726,
+          "lane_width_variance": 0.003944572867739096,
+          "lane_line_jitter_p95": 0.037122540175914764,
+          "lane_line_jitter_p99": 0.05761435627937317,
+          "reference_jitter_p95": 0.017789555713534355,
+          "reference_jitter_p99": 0.029482830315828323,
+          "single_lane_rate": 0.0,
+          "right_lane_low_visibility_rate": 0.0,
+          "right_lane_edge_contact_rate": 0.0,
+          "left_lane_low_visibility_rate": 0.0
+        },
+        "collisions": 0,
+        "emergency_stops": 0,
+        "lint": {
+          "PASS": 39,
+          "WARN": 1,
+          "FAIL": 0,
+          "SKIP": 7,
+          "fail_ids": [],
+          "warn_ids": [
+            "throttle_band"
+          ]
+        },
+        "lc": {
+          "status": "ok",
+          "scored": true,
+          "target_source": "control/target_lane_index",
+          "lane_count": 2,
+          "lane_width_m": 3.5999999046325684,
+          "in_band_m": 0.8999999523162842,
+          "n_eligible": 1060,
+          "eligible_pct": 83.13725490196079,
+          "time_in_target_lane_frac": 1.0,
+          "ct_target_abs_p95_m": 0.0731555938720703,
+          "lane_changes": [],
+          "n_changes": 0,
+          "n_success": 0,
+          "n_aborted_justified": 0,
+          "abort_returns": [],
+          "n_failed": 0,
+          "n_incomplete": 0,
+          "n_aborted": 0,
+          "unintended_crossings": [],
+          "n_unintended_crossings": 0,
+          "n_abort_crossings": 0,
+          "lateral_accel_p95_mps2": NaN,
+          "lateral_jerk_p95_mps3": NaN,
+          "min_lead_gap_m": NaN,
+          "lateral_rate_clock": "physics_step",
+          "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+        },
+        "scenario_gate_exit": null,
+        "acc": {},
+        "quality_pass": true,
+        "recording": "/Users/philtullai/av/data/training_recordings/perception_command_clock_phase_20261206/recording_20261206_142152.h5",
+        "recording_sha256": "c9ea18710144fcb1a976f6b3426bab98f640522243f21bc7038cf6a832351dc5",
+        "clock": {
+          "supported": true,
+          "reason": "direct_capture_provenance",
+          "frames": 1275,
+          "metadata_valid_frames": 1275,
+          "monotonic_valid_frames": 1275,
+          "observed_valid_frames": 1275
+        },
+        "capture_minus_vehicle_ms": [
+          -86.13245318603546,
+          -50.522724975586186,
+          -16.662625732422498
+        ],
+        "physics_clock": {
+          "camera": {
+            "supported": true,
+            "reason": "direct_physics_clock_provenance",
+            "frames": 1275,
+            "metadata_valid_frames": 1275,
+            "monotonic_valid_frames": 1275,
+            "pose_supported_frames": 1275,
+            "observed_valid_frames": 1275,
+            "pose_age_ms": [
+              0.01555413832221575,
+              9.994401927436058,
+              19.176116780045405,
+              19.959041950112777
+            ],
+            "fixed_step_s": [
+              0.019999992102384567
+            ],
+            "duplicate_pose_frames": 0
+          },
+          "vehicle": {
+            "supported": true,
+            "reason": "direct_physics_clock_provenance",
+            "frames": 1275,
+            "metadata_valid_frames": 1275,
+            "monotonic_valid_frames": 1275,
+            "pose_supported_frames": 1275,
+            "observed_valid_frames": 1275,
+            "pose_age_ms": [
+              0.01623441043108187,
+              10.089994331067942,
+              19.219735685941686,
+              19.995755385487257
+            ],
+            "fixed_step_s": [
+              0.019999992102384567
+            ],
+            "duplicate_pose_frames": 0
+          }
+        },
+        "command_clock": {
+          "enqueued_commands": 1741,
+          "client_events": 5223,
+          "unity_events": 4032,
+          "physics_applied_commands": 1344,
+          "verified_primary_commands": 1344,
+          "startup_commands": 0,
+          "unavailable_applied_commands": 0,
+          "failures": 0,
+          "writer_counts": {
+            "camera": 885,
+            "interframe": 459
+          },
+          "feedback_label_counts": {
+            "lane_model": 1344
+          },
+          "command_outcomes": {
+            "unobserved_before_newer_receipt": 396,
+            "physics_input": 1344,
+            "posted_or_end_censored": 1
+          },
+          "capture_to_physics_ms": {
+            "min": 79.99997165532591,
+            "p50": 119.99995748299597,
+            "p95": 159.99994331065759,
+            "p99": 171.39993927153753,
+            "max": 239.99991496598838
+          },
+          "image_capture_to_physics_ms": {
+            "min": 69.17847222222662,
+            "p50": 115.35184240362995,
+            "p95": 146.792538265308,
+            "p99": 159.54233191610217,
+            "max": 230.79264455782322
+          },
+          "capture_to_receive_ms": {
+            "min": 70.08274518140567,
+            "p50": 115.18571428571533,
+            "p95": 146.83754109977318,
+            "p99": 159.99120025510354,
+            "max": 233.37789824262956
+          },
+          "receive_to_input_copy_ms": {
+            "min": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "input_copy_to_physics_ms": {
+            "min": 0.040950963718699995,
+            "p50": 10.010824121316375,
+            "p95": 19.218051658161528,
+            "p99": 19.85607454648619,
+            "max": 19.98443877550926
+          },
+          "sensor_to_physics_ms": {
+            "min": 59.99997874149443,
+            "p50": 79.99997165532591,
+            "p95": 99.99996456916449,
+            "p99": 119.99995748299597,
+            "max": 179.9999362244904
+          },
+          "beyond_research_200ms": 1,
+          "sampled_active_pose_age_ms": {
+            "min": 79.99997165532591,
+            "p50": 119.99995748299597,
+            "p95": 179.9999362244904,
+            "p99": 199.99992913832187,
+            "max": 239.99991496598838
+          },
+          "sampled_active_image_capture_age_ms": {
+            "min": 69.17847222222662,
+            "p50": 119.52067035147351,
+            "p95": 166.947592120181,
+            "p99": 183.61184339569138,
+            "max": 230.79264455782322
+          },
+          "sampled_held_beyond_research_200ms": 3,
+          "host_queue_ms": {
+            "min": 0.03270898014307022,
+            "p50": 0.44129230082035065,
+            "p95": 0.7012910209596157,
+            "p99": 0.9102171286940569,
+            "max": 1.9954168237745762
+          },
+          "host_http_roundtrip_ms": {
+            "min": 0.43624965474009514,
+            "p50": 0.9986674413084984,
+            "p95": 2.962749917060137,
+            "p99": 3.818107862025497,
+            "max": 27.652207762002945
+          }
+        },
+        "command_physics_rows": {
+          "unowned_or_startup": 3,
+          "av_owned": 1272,
+          "source_available": 1272
+        },
+        "command_metadata_gate": true
+      }
+    ],
+    "purpose": "Image/command application provenance and unchanged baseline checks; no feedback qualification",
+    "source_plan_sha256": "2dcc0abc95757e30efd3451d45ec55ebaaa8bf43d0228115e39389990092ddc3"
+  },
+  "source_plan": {
+    "prepared_at": "2026-12-06T14:15:53.951863-05:00",
+    "purpose": "First-attempt command application provenance with unchanged baseline, no feedback qualification",
+    "cases": [
+      [
+        "awake",
+        "highway_65",
+        60
+      ],
+      [
+        "awake",
+        "hairpin_15",
+        60
+      ],
+      [
+        "awake",
+        "hill_highway",
+        60
+      ],
+      [
+        "asleep",
+        "highway_65",
+        60
+      ],
+      [
+        "asleep",
+        "hairpin_15",
+        60
+      ],
+      [
+        "asleep",
+        "hill_highway",
+        60
+      ]
+    ],
+    "source_sha256": {
+      "av_stack/__init__.py": "c85c7cbe843b7bec850e249c41e42484951b021ef31163b370134faeed0e1037",
+      "av_stack/config.py": "f4193d8a9f830b903a546944342a97d6514ffb65ac7045b028c02cf0e13a4e24",
+      "av_stack/fall_detector.py": "9d9ca3962e66951123741599fdb6b427fd19caef87a749f3b4daf13e55c86698",
+      "av_stack/lane_change_reference.py": "76cc59993871b958986f6855d340fe83417b5ac7c9047d44047ccce912734789",
+      "av_stack/lane_gating.py": "a81ce191716b3278ee1120da6f157268137792a3bd6ca6f081cad6d322a06864",
+      "av_stack/lane_model.py": "59a0a57722fbb77ca88eb6bb28e71817c2d3dba56fab30b63c1acd62e393eee5",
+      "av_stack/orchestrator.py": "6b9cae1f1303054c023ca41db330312d2b78285a85692e77dc2874adda38cebc",
+      "av_stack/speed_helpers.py": "c3974a387023b4f0b6f43c6b84d3aa2c6e81a93638c4981a6c38123cf7935ed9",
+      "av_stack/track_geometry.py": "29fe07cbc1418b92326caf3c0540254a0b616ab94c4f3ba101eaf4922602ba3a",
+      "bridge/__init__.py": "e8ca7aa734a7780c30913d7e5f141b5e316ea7f0a2f885138cbf72e4b4e0bca0",
+      "bridge/client.py": "6aac8a6fc2cf419d282fb76e83e6cddc523bb05728c9243f8b738771dabcf14f",
+      "bridge/server.py": "3a9c300780f3c5be29d2f8ef13c35146504f0587d06374f73b61bb9c47b34449",
+      "build_unity_player.sh": "aa2d526ac372efa21f84a0d9394f55bb13241996a568ae16094388d38d21eea7",
+      "config/acc_autobahn.yaml": "1e5382d07f1edde79558f9d56d057bad8ed5eecb865474f28484093b26f35b61",
+      "config/acc_corridor.yaml": "4a5f12b43464704425c4b57ba9fa6a51a491c343142714cbd44908ed851cc889",
+      "config/acc_highway.yaml": "cf5b44b5084ec68e938cadd1521c90e2761e36bca3b3612e79bd1fcca5852fdb",
+      "config/acc_hill_highway.yaml": "b977d6b536c6071e69091cddd98ee51f5c10e7798523fd3fb0bf25dc3730aed3",
+      "config/av_stack_config.yaml": "ef016cefadbaf1b0d952380b7d7eb6a5761c01cb92d45c3c7da4932c81c56ba2",
+      "config/exp_ab_at_car_no_preview.yaml": "df0e6530ecd1e0ed37e5b624d859e02eadd7f82056d0144b2618cde386983dfc",
+      "config/exp_ab_at_car_no_preview_h2.yaml": "28d023e04d431110685077c8f7c7d5d5565e67a8cc4fea9ddacea7e7d73c908e",
+      "config/exp_ab_blend_partner_pp.yaml": "a03bed059802d97b4c66e1fc42ea2113530d7953f62e318b890406d60d2c8e35",
+      "config/exp_ab_budget_0_08.yaml": "ca273200e6dd967c8639cfb258179d70a757e8eab19c252ba9253c955648ae9a",
+      "config/exp_ab_budget_0_10.yaml": "cad7dcad5cb56f9590e9cdebc2224774ebe927b9fe2db277441ab1b21b8a7154",
+      "config/exp_ab_budget_0_10_acc_highway.yaml": "ce0ffd62ef0a6ff231add69d2f9038dbbd4175979349f61cd009ac17b1c3f267",
+      "config/exp_ab_budget_0_12.yaml": "8884d1686bec16c8bf2d1d2561bf0bdf1791a4b7f0e56b5203b11240ad9b2d57",
+      "config/exp_ab_budget_0_12_acc_highway.yaml": "92a5cc8731be715b03c936b662db670f43723835bc59b8b3d8e7ed336a9e3ea4",
+      "config/exp_ab_budget_0_12_acc_highway_camera_only.yaml": "31e6ddc1f6f54b24ca69bf640fb5f7bb78e0cfdb9152b6d401e1d2c1ed96431b",
+      "config/exp_ab_budget_0_12_acc_hill_highway.yaml": "0b0445841eff54554d0ff48c7d950b886f893c809c1082370c81ea2bb6969135",
+      "config/exp_ab_budget_0_12_margin_0_20_acc_highway.yaml": "112414bc04e308f86946d39412be1fa397c8a2aaccd4d311bce61bc753b69563",
+      "config/exp_ab_budget_0_13.yaml": "e969feee56176e333257daa0b1207e35350c35a8d69531750b4255b6927587e6",
+      "config/exp_ab_budget_0_15.yaml": "30b3ede5141c244eb865af9cf9f60f12b20325ffbe0ca3f40bd2dbe3613e4f7e",
+      "config/exp_ab_budget_0_17.yaml": "390f2c2701dbcece18580ff644ab8b233866f59975a2bd8ed62d893428f6d502",
+      "config/exp_ab_camera_only_legacy_ref.yaml": "458187665390016812e42c774dfa7ffcd058535c450fe2e24644ad11805aecee",
+      "config/exp_ab_confidence_speed_scaling_always.yaml": "dce0a3a8207656e77b2e830b8167587cdd8e371d1cb581487b799c23e9b3f47f",
+      "config/exp_ab_grade_legacy.yaml": "acbb32bf85df21f365467c7cc62e28eec654620631311d426dc4cf4bf2bb8313",
+      "config/exp_ab_grade_legacy_acc_highway.yaml": "9b064a2d5d0efb66cc6b65cd1a7b5d86b6457c2c40c29c561e42d384c6f7580f",
+      "config/exp_ab_grade_legacy_acc_hill_highway.yaml": "7d2ca9ad7e70c947c4050dc93fcdd4dfe95c1a1b6f234f15786455b1ab3aadb8",
+      "config/exp_ab_grade_physical.yaml": "7b2d79a10b32f6995a57df166f0aa2e42f7104e2f8dc5ea1f92119cbe86af35b",
+      "config/exp_ab_grade_physical_acc_hill_highway.yaml": "dad1f0680e181903c6a057151945b9cd371379f0891f603b88510d37d3069b83",
+      "config/exp_ab_grade_physical_hold.yaml": "4b442413ab3ff8ad73e11b749ebdff4eb4127b2e8c5d434d4a39ee25d2711847",
+      "config/exp_ab_grade_physical_hold_acc_highway.yaml": "f6d287ec23cb1cb89419ef3a49ef106156f40e95c73cf0dea8e7553fd26dbc31",
+      "config/exp_ab_grade_physical_hold_acc_hill_highway.yaml": "26ca2e50f8438f090c0eb4c66ffbf596ba4d948d053fa14b4b17611cf3915057",
+      "config/exp_ab_grade_reference_offset_legacy.yaml": "f2e9efa663f37d6ec48cd9151b357515ebeb43ce889c9173c9e5e7da75899ef3",
+      "config/exp_ab_grade_reference_offset_legacy_acc_hill_highway.yaml": "266490b303b88aa32b67f293b6695982c645609fc7c0c7bdecfaaf79d3b921ca",
+      "config/exp_ab_grade_reference_offset_single.yaml": "a23535b260075dcee63da7eb4b770b32476329e8f625d8e303eb7926a2dff59f",
+      "config/exp_ab_heading_body_minus_slow_slip.yaml": "82cf34766d1e5f4981d88dbe6aaf84ccda6824e0c1d141c6a7a625908c364e78",
+      "config/exp_ab_heading_course_yaw_lead.yaml": "1c48bd345d8862dbbe433a86070cf9a91cac2150484c79387b2545f3ab3e74e4",
+      "config/exp_ab_heading_course_yaw_lead_h2.yaml": "29d2a3ac6010cadf7cc67a9be8135560b45990cc03c73ca46d285ade42990602",
+      "config/exp_ab_heading_course_yaw_lead_l2.yaml": "43fe3e0113ecb1ec38c8f4c3b4be961b0401116762287e437fa5b22155324f5b",
+      "config/exp_ab_heading_lead_at_car.yaml": "7f5888a316ec1985aa1ee8048d554e509955f208dd04a27a5042a988609baad0",
+      "config/exp_ab_heading_slip_2026_11_12.yaml": "b5061959b01237d6b47e9ffc10f2a9b321709d547f7c7b67b170e0652eb34caa",
+      "config/exp_ab_heading_slip_legacy.yaml": "2d489caf677254ed7bb598470ee968dfba96380ba0ff2f67ad758c54fc1bb367",
+      "config/exp_ab_lane_change_abort_budget_quintic.yaml": "ca7d055a4ec4050e26089d1acdebf443375231b4001e8de06ab638bbcbc9e0fa",
+      "config/exp_ab_lane_change_abort_comfort_arrest.yaml": "7d6a4ed4f56f891a19702b37540c025d21f8c922a736e9661d1d9e4375d40909",
+      "config/exp_ab_lane_change_abort_full_change.yaml": "2c5b14444dac6fab69d2fb899815f54c1a580349c88411f32453b3758e367472",
+      "config/exp_ab_lane_change_abort_margin_0_15_acc_highway.yaml": "c6f32fb7ee82b6379c44384ff73832b2767917bad2571a030b6f7d507bfd5d1e",
+      "config/exp_ab_lane_change_abort_progress_rule.yaml": "a6eed8248ad0201b2c5900f621b47054967fe9f41154f518cefda3969341245e",
+      "config/exp_ab_lane_change_free_flow_governor_reference.yaml": "f28c7b80a8af002d0fe98d4ac9f582d11701813579b67ca9e71fb298e40956a7",
+      "config/exp_ab_lane_change_in_lane_fraction_legacy.yaml": "ff402dcacdf36b2f7fb5bf479f2ae113ddfda1d260eb13c4723c719babc92af6",
+      "config/exp_ab_lane_change_in_time_commit_speed.yaml": "9ef93e183052a452ac8c2538eb8202ff53607365712ad16c42c6b84261b548ea",
+      "config/exp_ab_lane_change_in_time_idm_following.yaml": "caa2a1dc0d091848388b7c8d901299bb992fea8ea9f89d742e4831af33149bf3",
+      "config/exp_ab_lane_change_no_keep_right.yaml": "e5a4d61b8e50c1d36abd5c5987f156e9ba6edabb2834176289db44db26b3b176",
+      "config/exp_ab_lane_change_off.yaml": "4de2aab38c855943c222ee192219d1bbb0d241e859a982beded3c730bd3e9158",
+      "config/exp_ab_lane_change_on.yaml": "02a276433f61eb58ed2c6a98a8821ac84b328c66312a9329d0e04f85213906bf",
+      "config/exp_ab_lane_change_on_acc_highway.yaml": "b17ea9fec2ed24a0dcc653f4df30b0c401aa65c94d32dec76632ff3749100c1a",
+      "config/exp_ab_lane_change_overhead_ratio_0.yaml": "8b6af081b4567f22be3c679a952b978557e87b7a1abca1b7d2c3f6b7f092ee62",
+      "config/exp_ab_lane_change_overhead_ratio_0_35_acc_highway.yaml": "154aa4241da52b2c7b9be32415647a143d474178ce23deb923fb01b2fae5cb6c",
+      "config/exp_ab_lane_change_overhead_ratio_0_47.yaml": "d214d2c244de330e0a6bf50f1127b14d0c73b03206888c20d01172a43897792d",
+      "config/exp_ab_lane_change_overhead_ratio_0_50_acc_highway.yaml": "248bc37e5e5aff59dba1a53c83e4bd41a068f3b0ca2d8d68bfda2430b8668013",
+      "config/exp_ab_lane_change_traffic_radar.yaml": "53159eeb2b11cdec517d438a4c56b10041a392d3142d519d89f8115342f041e2",
+      "config/exp_ab_lane_reference_unity_selected.yaml": "c44ef545d977a7c3461f79e6b46b8ff7ec043af4fa37500b0b2e11eb2b589f95",
+      "config/exp_ab_lmpc_accept_inaccurate.yaml": "dacb09b17a6ee14f9024aeb2b41ab9be65f83a19e5555af5c74fd4b81a8c12ba",
+      "config/exp_ab_lmpc_gain_hold_w05.yaml": "6370ce59496da12820c54e31efa2762ae6da06002c96eca6bb0e33d0006bb659",
+      "config/exp_ab_lmpc_gate_9.yaml": "0b18cb597a9d089b2ce558230134776081af9a6fe313c22c3cf3f0764e6c7096",
+      "config/exp_ab_lmpc_heading_body.yaml": "8fe148c0b41f73bd27e3b2611010345b8721af98d7db4327654bf3fdb6d72a39",
+      "config/exp_ab_lmpc_legacy_interface.yaml": "e0349a61506f34158e2d07f6f9d73c4dcf490aa3b28c571928970a3f2657f55e",
+      "config/exp_ab_lookahead_reference.yaml": "d79eeba7c2a69bb97b90df8c6f4af439af9e7876705ec7b89b51c67b965f8730",
+      "config/exp_ab_lookahead_row_camera_model.yaml": "3257a2167ce66506d2df40417c734ba6cc302859d0f7aad9bad2fbdb5075213f",
+      "config/exp_ab_lookahead_row_camera_model_acc_highway.yaml": "29ab1122fd9950481bfb00ccba0504ed06ad2ae3d3e87fe8616273012bafeeaf",
+      "config/exp_ab_lookahead_row_camera_model_acc_hill_highway.yaml": "52fcf87ff1b12277b047599ef9a089351004b9fa3687eb7ca2fde7870fea59f2",
+      "config/exp_ab_lookahead_row_unity_reported.yaml": "28c8491815b79e7ca3ac4786f8f861920900776186b50209ac196ca93e7e2861",
+      "config/exp_ab_map_odometer_legacy.yaml": "7acc751c7a9de15d747b59de99ae1fefdb19bb4ea2f3d9f7dde6fd1227ed44a5",
+      "config/exp_ab_map_odometer_seed_track_yaml.yaml": "7f8e8fc1aa263a6fd4fafd4290a53182eee7861abddfd1696d8dc4912cc9670f",
+      "config/exp_ab_odometer_teleport_fixed.yaml": "e23a3c2e9f7eeedd496a8a1f6a8b540988938bb9f740b44733b874879fae3cdc",
+      "config/exp_ab_odometer_teleport_kinematic.yaml": "71e569137624fbe47f244763940a6026505440a593b1ee353b5eb9df975ec01a",
+      "config/exp_ab_perception_ego_lane_decoder.yaml": "d908abb25a0e32bce3149040e6d373f106f47bfbf2078322c107d5f01359077e",
+      "config/exp_ab_perception_ego_lane_decoder_legacy.yaml": "168f0fcb06f23825924d8f79aeaf29774d227ccd984f761cff03dfb7251881e0",
+      "config/exp_ab_perception_lane_assignment_class_median.yaml": "f09dec64cf11f49101237bab843325c9d0e8e55789e3806d63624f88a214cbc7",
+      "config/exp_ab_perception_lane_assignment_nearest_pair.yaml": "c49e357320886b3a2be336dd61290f7ea48b2a4c476c11f06a683ff9d66c317e",
+      "config/exp_ab_perception_single_line_completion_history.yaml": "9cf57c3a7bde9d583584f923f4576c4e479d71671703c00ecc878469b74de789",
+      "config/exp_ab_perception_single_line_completion_legacy.yaml": "a7cd6b0d03679f1222995d6cd4aea13fec7c2d54da11b1a31a5677c14753fe3f",
+      "config/exp_ab_regime_preview_legacy.yaml": "9d0f64dedbc190bfb5fa27ce2e4d617a1f97da689b34a13c3b948b1b5c4e7a9e",
+      "config/exp_ab_slip_curvature_reference.yaml": "6cf25b9472f38a5f7eda93f4af808acf654d22262071710e0936cb995ff8d2af",
+      "config/exp_ab_slip_curvature_reference_only.yaml": "66ef1533246f8d74b9dd55f71a95155795b3deda5521f5c131c66065390ab4f4",
+      "config/exp_ab_slip_curvature_road_gt.yaml": "8e3561224a883350890b614441db9cee0f318f795d402013bc5c693210b1b4aa",
+      "config/exp_ab_stale_speed_hold_always.yaml": "89be8a8324d5ade9e478fa5f23434ed92739bd6a06e73e08b4ebf4bcb345682a",
+      "config/exp_ab_stale_speed_hold_always_acc_corridor.yaml": "313f4d1b367d91dbb436114f0a16f2fd2abf5d229a8507cec6aa31d8d93cb8c4",
+      "config/exp_ab_standstill_launch_legacy.yaml": "bedcad8abcb7d9b168b998082a11363a9532f23e09fa82dd9e5c514288c3e355",
+      "config/exp_ab_standstill_launch_legacy_acc_corridor.yaml": "0ddfebd0e03db31e7e9299bf9fd9b756f9c57d778a102c16e94eb056310e6c37",
+      "config/exp_ab_standstill_launch_legacy_acc_highway.yaml": "a4b4168ae2e1fb6a22626a5ffd2664de099e41ce9b3e6aee73a618f015a382bc",
+      "config/exp_ab_standstill_launch_legacy_acc_hill_highway.yaml": "a2efa12a6e574112a4c5e42bc05ef8c5f8579720920c4da8d4783e146c8f6743",
+      "config/exp_ab_target_lane_command_camera_only.yaml": "4cbf6d6ac82ce005f79b6b6fecc5ed743949cd15e2a66d10ada76f26d0f99138",
+      "config/exp_ab_target_speed_15.yaml": "3bb1a1cb426fb68be7bb6cb0c02ab38e09d4c42c58e8a5e41b502d74ccd117b8",
+      "config/exp_ab_target_speed_15_acc_hill_highway.yaml": "dd4b73dce964373994d873295311116eb776706d39c6364f5b2d5365f9fc459c",
+      "config/exp_ab_target_speed_18.yaml": "d963f72648aa59aca5cd0dd239bb939a58bb3c214ad8814140ad5d52b5328942",
+      "config/exp_ab_track_end_stop_legacy.yaml": "84811dd0202199ce996b7709fae71817be8ed345861f88c1a788c2931e2c307f",
+      "config/exp_sysid2_v08.yaml": "10c4339ca8cd6ff22e19e5211632333ebe836201bca0f4b9335fa95017f51e95",
+      "config/exp_sysid2_v10.yaml": "c9ee227b0119614a9437a37b8a462b8e095259a504b6fa423098d732d23434b6",
+      "config/exp_sysid2_v12.yaml": "f0c3d6fefc51f04efccad660b79f0e362e34e2442b78a9fdc96d3562c93c240b",
+      "config/exp_sysid2_v14.yaml": "5450886aea6272c52ceaf55ae1213b4fe430501b472261a1a3271dddd85cbf94",
+      "config/exp_sysid_v08.yaml": "c34dd312fbd3d6a740e7d0f36c584183af2d7fc741ddf9df4f938d9114da2ded",
+      "config/exp_sysid_v10.yaml": "bbb4302b867d58dd4ab2e3cc7396e721eb62c941f3894e50ceeae5e8900751a0",
+      "config/exp_sysid_v12.yaml": "05ac3ffccfa300727021b868a005d70a24239c93ae7f2e03cc82ee37b712c8cf",
+      "config/exp_sysid_v14.yaml": "5d2950291927336803cff17a5afb80da13674cbb15d58c5377f91ffb2d57c9ae",
+      "config/highway_15mps.yaml": "8fe988f2f6cb259dcce19b9e0adf2883b519d98c44a29fa6162a92c6045095b9",
+      "config/legacy/acc_autobahn_full_2026-03.yaml": "d0e8ab3dd1abbd75c3ede946d26eafc7016d4b0ed821256b927f5520bf9ca799",
+      "config/legacy/acc_highway_full_2026-03.yaml": "45189f39489c88349f06b0eb1f7c7078e53bcaecc4df67187f0a266af6538b92",
+      "config/legacy/acc_hill_highway_full_2026-03.yaml": "5af8783dc48f1e305084c65b6336891775c434a11428fafeb1bb8a0615e02070",
+      "config/mpc_autobahn.yaml": "da4e40ca627d6eba0403afec5718d354e137b6c4ca9765e920897be42deff319",
+      "config/mpc_autobahn_nmpc_test.yaml": "ca79e646cf0668b7185617b316e04d6fd7ce590d2ce1be3065764834aa32fcb9",
+      "config/mpc_hairpin.yaml": "f9929aa159aecc9e0f35aef663ab3c0bf298622ac175d371aa58b98536078728",
+      "config/mpc_highway.yaml": "8f021633b3e3ba4ce0fd7f62f5eaa118c87fe0675b63f8bfafada189f0bd5f3c",
+      "config/mpc_hill_highway.yaml": "cfaf9547ce81b22779aad47276ea2d7ab304bc476b154431e24670cc64b7323f",
+      "config/mpc_mixed.yaml": "73b9f50b59cca1e62e94794fb8bce54561ab5f377802ad084bf5842f020deaa3",
+      "config/mpc_sloop.yaml": "fcc4061984ffcd4309e4dbe37e4c7ea15feb46dd203b72ce2c7cba7e2c50bd01",
+      "control/__init__.py": "eb98a06ff20e2179c4aac1943b313eac098e6bdc8637fbfe04f67c9a66468628",
+      "control/acc_controller.py": "dd4908aa1d67cd71182bef6c4bac953f4b4600062d8fb1fa20075e8d0ec67f50",
+      "control/curve_capability.py": "75064befd2dd1dfcdb68300bbe436a452770d00d37033f0808f5822a3adf1317",
+      "control/mpc_controller.py": "14ca4ae01aa099cb105478ffde4d49e8bed06710bcf89852172f3f0b72cad1ad",
+      "control/nmpc_controller.py": "8a00ba834dee692b14c89cef889a0fc97c7221739e92c285e673d5b43b501cc3",
+      "control/pid_controller.py": "4a3cc01300a7776b96c7c7ad01150723fd54085aab9b720d42343d382f8bbabb",
+      "control/radar_sensor.py": "9a208e6d5bc9371e779abf933003bbcc1afcbbc91a8e305885f75836d0d9377d",
+      "control/regime_selector.py": "0b93585d2c5a6fb54439124f160a4772eab5b7efb3e0321f88d7c81a673a5b34",
+      "control/sideslip_plant.py": "da7b10f4f2f95c31af1428ac54cb6fa04927be69b9a95815c351e376c5370cd0",
+      "control/solve_deadline.py": "f5b7a10548ca75ad7b5f3f1b72830fdd4004bdf7500a622709a5aa281846b00c",
+      "control/speed_governor.py": "b3393d2048dc7b1cb1a4b787babd71357461ec6d2cf0e98dc7cd10bfec86683c",
+      "control/steer_interface.py": "3bb92d1f07356274c14446b89f7e4b57277d25e0ac823ee645d949a8f897fe65",
+      "control/vehicle_model.py": "afccb5e439475ccdd5bebe914ce1af0db79cbd350326d38a8888021142b36eec",
+      "data/formats/data_format.py": "b1b3152080daaa253dcb76f0b34313ecb82b355f2dd7ca5aba79a94bfe577ba3",
+      "data/recorder.py": "c8d218888a63f5ee6bc3f8f57d94a1305ff978388899667dd3a12eb5206e7216",
+      "perception/__init__.py": "be9e27a6514674c532ea8b680d21d488c62bc0f6430485ad78f0ccc6c3a1d7cf",
+      "perception/capture_context.py": "3fa112928d9e996924e08178b952fddf9f833887c42353dbec1bd292a9878d83",
+      "perception/device_utils.py": "5d93e737b5e0a496390c2c333475575ae7997fc6981cb1ca1fb8ff1a6d2a95fc",
+      "perception/inference.py": "12f89e1fbb0ab15359523c0f502e597dafada40c717632f501b76224063dd10d",
+      "perception/lane_geometry.py": "ad0626975c1d9f59705efaf83f62ab88188e508ad3f13bc379c20e014f20073d",
+      "perception/lane_state.py": "e8b319d6ed9f236bda5fced8131ce1e1aa84ceb00bda1d4a4c9bcaeb27cfc5ae",
+      "perception/lookahead_row.py": "3488eb6c1bfa05766c4bfc5d16167580bd86a7379f8555ba7075a29542062ee0",
+      "perception/models/__init__.py": "408da7112f2e7a36bbfc7928260eba912f9e839810423fe60a46219e62e3d255",
+      "perception/models/lane_detection.py": "a4e93a5b292803978688451474784c7232408c16765db9b1fa97af7422b31f97",
+      "perception/models/lane_detection_improved.py": "7bf9b13c36d027a8d7208606a9b2cdf5794ae001bc0ff6fad6ed9845264bfdb6",
+      "perception/models/segmentation_model.py": "7978c6533184ad55e2ebceee60936b8b28ccf1a780010db119ca707f4379932a",
+      "perception/test_cv_detection.py": "efe2aae4df852800033889a76cf7f6ecc22c785286119d737bea60782275bc18",
+      "perception/training/__init__.py": "47325d31a14f2fbabe7dc31168529d77442c67b2986583b6d87c1624e304aaa8",
+      "perception/training/dataset.py": "91d540cab8b6091e1be9e6f02cf54799bf43b71ede21b49abf7bd6c5a4e30e12",
+      "perception/training/train_lane_detection.py": "927bfe2435269c18ab5c3418848717f57ca2ce884dd1f64f7f4b17bdf5788e95",
+      "start_av_stack.sh": "69b915ab3cdffbb07d75a75caabc48ffbae6559b23fc22479819127c3fc98e19",
+      "sync_contract.py": "070041af68969dcad90b2cb64220d2776e7f03335084109d6dd498b4762e2b9f",
+      "tools/analyze/analyze_capture_lane_geometry.py": "8fe1f926169e66ae69a6d7d22075a21fbcffe98d1703bc06f7708c2fb4966c26",
+      "tools/analyze/analyze_physics_lane_state.py": "1dbfb34f51dcdccdd95e9ee6dd0ddfe019ebdf241c506fb52c1d67560a54a95a",
+      "tools/camera_clock.py": "1ce73b6febcc2dd49893700f1e17f7567654a6dec24824b2d281f1565607f2f3",
+      "tools/debug_visualizer/backend/invariant_lint.py": "014a1ba78446a33d060dc8424021a2fa02bcd4e8364335fdff92eb7b5c1dc615",
+      "tools/drive_summary_core.py": "76e94279da19e8b19e840da9b7fda0bb36d8ca622d70f0adc482ea4f5741aae4",
+      "tools/pose_clock.py": "6b24d7609fcaa9fe5320a00dbb93ebd70b1bcce1e285a238166369881d8925ad",
+      "tools/scoring_registry.py": "a4ce54fba6c9fb0465f740f40f2bf587364d1720c1e0c70dd30b283e81c7a3a0",
+      "trajectory/__init__.py": "49ca8e882120e0f9c3ec681d8d9718cf18ead919a769992a3e5f2c476675157b",
+      "trajectory/inference.py": "612cbfe2510e8da2e9973e7fbe6145df29ba11b9aec0ce57ebcd770244238d01",
+      "trajectory/lookahead_profiler.py": "315a2c794ead2d2169ec04ebdf6414270102d8fa9aa6e4b6f3224bf91e85e014",
+      "trajectory/models/__init__.py": "b30c4f57f7f7b550d53f24574f68c32782e463a1639948fa8b9b10391e86f8c4",
+      "trajectory/models/trajectory_planner.py": "1177b0af421e0ad960c95004717e17f661391dcda239029888c03dad715344c9",
+      "trajectory/speed_planner.py": "c1911762359b88c516714e5a26e3bb60ed4fe27870d88f9cca9c5288a858aa5b",
+      "trajectory/utils.py": "43877d3b27d63a8bc44bdbf5f71653305c613ad3cb76241b7030f0ee964f077a",
+      "trajectory/velocity_profiler.py": "14a53961e7f8c1ae2e5f57c4b843d8a644880a9f0de6a47a15b584feed9ef815",
+      "unity/AVSimulation/Assets/Art.meta": "ba46d55c759f34ae082906e261a4e23f54f8e1b6ee9e3b663e2467500406ee87",
+      "unity/AVSimulation/Assets/Art/KenneyCarKit.meta": "834ac8cdad77b42c9ab8507287c51d073441ba7cfa4d58ef6c693b1052b43686",
+      "unity/AVSimulation/Assets/Art/KenneyCarKit/License.txt": "abbfe5e59c835e2e7578994f019dca5f1b2bb9aa3aa50e7efd42717535356bee",
+      "unity/AVSimulation/Assets/Art/KenneyCarKit/License.txt.meta": "3f489d6486a25bf4b613219b928395bc16996898e661482ae9b30110e3316dd8",
+      "unity/AVSimulation/Assets/Art/KenneyCarKit/Models.meta": "3c2866ab3f39cc5161a8a41523bc771119d6b085ba71f5cc548e44a259c63784",
+      "unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format.meta": "e10256881a38da55121b6688e7f1490ac5c412d9ca3ba5113d188b5ff1c5a97a",
+      "unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format/Textures.meta": "4fc7a544362fa848a8b59b9dec129431fb12bd5c90443ed9b951a55b9fb940ae",
+      "unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format/Textures/colormap.png": "2ab4aad26098bbf8258be9a884527f9f61438f35f40ed9dbf1a195bad9f793fe",
+      "unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format/Textures/colormap.png.meta": "40099b43c785cd69c6e7229dde6c305eb6d583f54bd322007e4183652795311c",
+      "unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format/sedan-sports.fbx": "655ed5a87b37834eb4d52d45fea28de5eb119480027ec644a1ee89e816f8ce9f",
+      "unity/AVSimulation/Assets/Art/KenneyCarKit/Models/FBX format/sedan-sports.fbx.meta": "a4282874b4260ae2ec9af3d1243b5f0550ac91384bb3c4a05df89723486914d0",
+      "unity/AVSimulation/Assets/Editor.meta": "475d2de8a5d0462d7baea03dab99f7ac10de6802f6d2c4c2d0e8ae2d780cd943",
+      "unity/AVSimulation/Assets/Editor/Tests.meta": "3c55b188da221cf04da15a86bd7fb2aeeb402921eaf42d77ccafdc76601e7860",
+      "unity/AVSimulation/Assets/Editor/Tests/GroundTruthReporterTests.cs": "139a5e62bde496dd1020f27a8547246576b7a9d0f4012bb997138e6aa915310f",
+      "unity/AVSimulation/Assets/Editor/Tests/GroundTruthReporterTests.cs.meta": "a8f0c637067e40f596cdd5b8714e8b3c4a3bf758d913288e7dbd2cd2a067ad6e",
+      "unity/AVSimulation/Assets/InputSystem_Actions.inputactions": "1c6cbb519d65ecfe19a29231735b7f54741a20ac1a8ad4f46a18e1bfb28a3c39",
+      "unity/AVSimulation/Assets/InputSystem_Actions.inputactions.meta": "3b4e424a80f5b4fa76b6abd774884a24285eaa61f22ff9bb20e5ad505fd8b569",
+      "unity/AVSimulation/Assets/Materials.meta": "5174d6c7666649d86dad9db9634a6029763eabfda751305255a11996115aa1da",
+      "unity/AVSimulation/Assets/Materials/CarMaterialBlue.mat": "9858c5c046be012fd65e0efb7a68a17a98c8fda6a12b22c3becb0365aac74626",
+      "unity/AVSimulation/Assets/Materials/CarMaterialBlue.mat.meta": "992ad82f07309d2a35bafb8eb12a11782831fc89df9bec6db046b9cd84849d3b",
+      "unity/AVSimulation/Assets/Materials/RoadMaterial.mat": "1e5e60b7d69c7f633752e7fe732f2902b1253a9c05499a2a6a065fbc0be630b7",
+      "unity/AVSimulation/Assets/Materials/RoadMaterial.mat.meta": "872b2b706aa91a1755d19079613f08fde8a4d7a5631a016a613c7ba84383c5d6",
+      "unity/AVSimulation/Assets/Materials/WhiteLaneMarking.mat": "77005b1a800b4bc8292420620f4cb3af84fab7e2260d944ccf36b3568c555081",
+      "unity/AVSimulation/Assets/Materials/WhiteLaneMarking.mat.meta": "c0e66d521db49ccef77862e3587fe27bcf77c41eff48435f0ed73aea1c56ac99",
+      "unity/AVSimulation/Assets/Materials/YellowLaneMarking.mat": "a31205eef9d12a4850fb701442f8a3e136ad06f4d92b0add0fb96a1d15a14748",
+      "unity/AVSimulation/Assets/Materials/YellowLaneMarking.mat.meta": "605aa650e699333580e0cb027cc42706434429b34467b7a9c6ccca48cb34b644",
+      "unity/AVSimulation/Assets/Prefabs.meta": "fa756da81be519899ea28b9e0ef96d8be8a202d2d201f21447acc44b1a62ac8a",
+      "unity/AVSimulation/Assets/Prefabs/CarPrefab.prefab": "84a8bc5acf2614514f4cfd44623ea408225e7b1ac4f73300b52f99aea7d58f6c",
+      "unity/AVSimulation/Assets/Prefabs/CarPrefab.prefab.meta": "0147182fdcffe0280628bff255143568396fc7704d6b143260631ecc6f14a3db",
+      "unity/AVSimulation/Assets/Readme.asset": "6d098604e909b6a0e64fe5910c2719704864d49678bcf5413bd47b67e5490107",
+      "unity/AVSimulation/Assets/Readme.asset.meta": "46c6b89ac1d47bd0c0d1a8b141ae3e32cd95d3e74c49381f0d9f942488c254ce",
+      "unity/AVSimulation/Assets/Resources.meta": "399554836cc7563ab6b65cf49c945d6d4f9d6764ec7b45b4c0728b7364eb9e9c",
+      "unity/AVSimulation/Assets/Scenes.meta": "cf8c3477d73cb3f4f0827b4e50fe80e2525bb0a3ba2fd4b5d8ede45c26999ecf",
+      "unity/AVSimulation/Assets/Scenes/OvalTrackScene.unity": "be94c3b239c3ce7027749e23add3fb83dfc312721659cee74adc9f1180cbdb4a",
+      "unity/AVSimulation/Assets/Scenes/OvalTrackScene.unity.meta": "41dc96e5aace07e5ecebf66e4f36deddc9b99ed86bbc227ec83deeaba9e6b031",
+      "unity/AVSimulation/Assets/Scenes/SampleScene.unity": "eced119013c9e51477965a7f2dfd82aa5b1e9f3fdac38461790a7b191cd89ed9",
+      "unity/AVSimulation/Assets/Scenes/SampleScene.unity.meta": "b5815a6b12afaf810577bc89041c4ce46516c7cd6609693f8db616f8e5584d80",
+      "unity/AVSimulation/Assets/Scripts.meta": "8873061dddf2bb77a83f3681e3ef6ed148692d7a7861db48a77145d0d9f52b91",
+      "unity/AVSimulation/Assets/Scripts/AVBridge.cs": "a5b9e47c686dbf5ef2a9cac7e2491851fda9943dc65d575d5d9b60bfc18a54dc",
+      "unity/AVSimulation/Assets/Scripts/AVBridge.cs.meta": "9dcd936eab1f02e6885d73924383faf0230bfb4c5a2469b8f010ece43cd99501",
+      "unity/AVSimulation/Assets/Scripts/CameraCalibration.cs": "0efd9371178d0e80e972e887f722bd6011d26cce5b58483f57cd94287a1a0e70",
+      "unity/AVSimulation/Assets/Scripts/CameraCalibration.cs.meta": "3dfcb8637b1ceb1734081b229bddf97110614c822606ba350ac8c424707f07b3",
+      "unity/AVSimulation/Assets/Scripts/CameraCapture.cs": "14433fbbdbb501f3bc68c0d22b88f08a355255344956a5b4a1913b5197138a69",
+      "unity/AVSimulation/Assets/Scripts/CameraCapture.cs.meta": "6ca062c2af39ad07d113dfe063a6b96d79172678cdb2ab3bbeadf0f6cee2d1fb",
+      "unity/AVSimulation/Assets/Scripts/CameraFollow.cs": "8ac00edb47ea781cd654477cd709139ad78ffd04e71debc706d1d197e715e92b",
+      "unity/AVSimulation/Assets/Scripts/CameraFollow.cs.meta": "dbae6877eccd97b8ef684ee728ee4a675ec85ac3856d263f08c91ac8fcdafabf",
+      "unity/AVSimulation/Assets/Scripts/CarController.cs": "fe14829b774eede9fd05f17db1cbacec80941e481bf035527da5a056888e52be",
+      "unity/AVSimulation/Assets/Scripts/CarController.cs.meta": "3f0ad7e9217ccee3ea3fb5758ae7642b56acda2cd55668a929463611357eb5ae",
+      "unity/AVSimulation/Assets/Scripts/Editor.meta": "ad91f5b16ac2dc66f410a606880045ebc385cd7231965fdfc3cd0b7976226266",
+      "unity/AVSimulation/Assets/Scripts/Editor/AutoPlayScene.cs": "cff4bd9bed4da4b8a87e4370afa87a9db157365fdbf09cfcebfbadccb6dd9ca9",
+      "unity/AVSimulation/Assets/Scripts/Editor/AutoPlayScene.cs.meta": "64ba95408db1069ff5173e0a8989ad2edf8a69e28ed81a05547389a56b6f5d10",
+      "unity/AVSimulation/Assets/Scripts/Editor/BuildPlayerCLI.cs": "838c8147682e524427f6f4a70cad01e458304c2b56496bcf16a6cdb18ef0d702",
+      "unity/AVSimulation/Assets/Scripts/Editor/BuildPlayerCLI.cs.meta": "fa0ccc83d8a27fb13de0ec542b7ac662462cd9c859e6f891e064393b8f27668b",
+      "unity/AVSimulation/Assets/Scripts/GroundTruthReporter.cs": "0bf3bd7a938505cac70a610b95ba81e2c19ec64117a0be78d882a78e6c884999",
+      "unity/AVSimulation/Assets/Scripts/GroundTruthReporter.cs.meta": "dcbac2a0bb59800e81f9937bb75e2df4c35bc10eb368400f2f643dba9e925754",
+      "unity/AVSimulation/Assets/Scripts/LeadVehicle.cs": "1e7d5d522822969441917ce165010bbe08c4801a518a11e3a48dc5474e93ffc6",
+      "unity/AVSimulation/Assets/Scripts/LeadVehicle.cs.meta": "e121dcf98bc5083d3b2c41d9c04582caf9d496c09aebd0e22b0df33c9b5733cc",
+      "unity/AVSimulation/Assets/Scripts/PhysicsClockTrace.cs": "5785e22111da47f8900723d26daba61e5192728a394db4c8510a0e4ee99c9e5d",
+      "unity/AVSimulation/Assets/Scripts/PhysicsClockTrace.cs.meta": "2ebc553b45e2882a2451a00292db4cc7dd3388953938ca6b2c9283a06d9033b3",
+      "unity/AVSimulation/Assets/Scripts/RoadGenerator.cs": "d14f25207517c24e1ca750df900a7ddf086566ebcf7f6c9213a1631742dd063d",
+      "unity/AVSimulation/Assets/Scripts/RoadGenerator.cs.meta": "656c1536cfa485dafb529c1be1b8e0c374f25dc44ffe6366c76001aba732f696",
+      "unity/AVSimulation/Assets/Scripts/RunInBackground.cs": "92d7b949f635d5df176e4d5f0c999ff3d5e4a07f93a49cbf2d819b2711acb074",
+      "unity/AVSimulation/Assets/Scripts/RunInBackground.cs.meta": "be85df30be4bec82fbc69867b1f15456c111384cabdc7085e7208cf64b3d9791",
+      "unity/AVSimulation/Assets/Scripts/ShaderPrewarmer.cs": "bcf9b2f9d3a02116ea1ae2f9ad846b6921f3bd373284de7f179729e182f60a4b",
+      "unity/AVSimulation/Assets/Scripts/ShaderPrewarmer.cs.meta": "ed1fa5c0f195788a4735fed613c21d4ae9acf42fc8ba0700bf841ae5ba33e00f",
+      "unity/AVSimulation/Assets/Scripts/SpeedProfiler.cs": "ff647e9698d2112a9dfbb2aed721fb7c128dd45d7e6fb9db817101cd0a6449a3",
+      "unity/AVSimulation/Assets/Scripts/SpeedProfiler.cs.meta": "538f64974149d19b15014ff979f62468d52329b581dc79d9a12d6b33c47e8685",
+      "unity/AVSimulation/Assets/Scripts/TRAJECTORY_VISUALIZATION_SETUP.md": "415e7fbfa545ba4f99ef69de9a9a15e013c412c2c924c4058ef33ddc6a8b9154",
+      "unity/AVSimulation/Assets/Scripts/TRAJECTORY_VISUALIZATION_SETUP.md.meta": "7a016826f493c187df2f9b4d5cc32f42c132a60708b74707aeb1592421cd9886",
+      "unity/AVSimulation/Assets/Scripts/TrackBuilder.cs": "268055ceeaa7170314e9a55b9a4371cbb51c1d683865465295b9bb2b7bbc457f",
+      "unity/AVSimulation/Assets/Scripts/TrackBuilder.cs.meta": "0e385b423bdbb0d02fdccf517675d23be0d1b37dca667e76dfadbad7848f3505",
+      "unity/AVSimulation/Assets/Scripts/TrackConfig.cs": "04ff1413a5a33ff0e4df80627c49ebc5445c622477f7560b99bb9b026ea9f8ac",
+      "unity/AVSimulation/Assets/Scripts/TrackConfig.cs.meta": "3a4a4d563eaf8c390b0dec33e46f77522d6d03a7c39be2affc784a4d704fd045",
+      "unity/AVSimulation/Assets/Scripts/TrackLoader.cs": "64fdee434818fa57dc80f1a2b89dc13586bdaef9a78a70e0b2e4bfe5fd670b0d",
+      "unity/AVSimulation/Assets/Scripts/TrackLoader.cs.meta": "e62e75a1a9cd9c412a2957fa2382bb6296d9b9c773b0dc6063d8379f934f58d4",
+      "unity/AVSimulation/Assets/Scripts/TrackPath.cs": "c075b1ddd1247a8288f08d362bfbd0993aab15e97fce898bd6abf21e97ac78eb",
+      "unity/AVSimulation/Assets/Scripts/TrackPath.cs.meta": "b33a80afd2102c602b276b0cbc76294da8ce363824c5402000e6c18998103f39",
+      "unity/AVSimulation/Assets/Scripts/TrackWaypointFollower.cs": "4eebc1fb0abb509a0b6fcfe0c38f5e8a1dba5d316a494be41822f339585c3f24",
+      "unity/AVSimulation/Assets/Scripts/TrackWaypointFollower.cs.meta": "7585f25545555ffd5751d962d752358238d47fe5b172bad68d8b699967a0ccd6",
+      "unity/AVSimulation/Assets/Scripts/TrajectoryVisualizer.cs": "3b4f92f9fb7f76324f390c7b3f50f0b506e5ef1679fe94541006fe276fd11dde",
+      "unity/AVSimulation/Assets/Scripts/TrajectoryVisualizer.cs.meta": "67c2010f62a7e743d31d825ce909738ee7209737b5cf086d805d9e4beadf48a8",
+      "unity/AVSimulation/Assets/Settings.meta": "73c8e19843240273facb0af6bdbf430d719e397aded705629594060ce25ce7ad",
+      "unity/AVSimulation/Assets/Settings/Build Profiles.meta": "71bbde64a6a1b4923930112addd6faa4dde2fab6c38240f0d556fc93429021bf",
+      "unity/AVSimulation/Assets/Settings/Build Profiles/macOS.asset": "81bfb51043051605bddbc219869aa468e33d58bb5dcd31aa6a7ef66ddf749e99",
+      "unity/AVSimulation/Assets/Settings/Build Profiles/macOS.asset.meta": "18dc413f8c452568a990eee2e69e62e7ebac7919c5492498b2a3a16ca0d1d3b8",
+      "unity/AVSimulation/Assets/Settings/DefaultVolumeProfile.asset": "463776c51ae49d4fef980e8fd268081b2f505610d79315003faae1acff8f4115",
+      "unity/AVSimulation/Assets/Settings/DefaultVolumeProfile.asset.meta": "efbcb026cee6b8e32fdf27018c06b0515296a6ccbb43969e792fea270310700a",
+      "unity/AVSimulation/Assets/Settings/Mobile_RPAsset.asset": "2d5182d2b8884ac88bc6ed033a0a722c23cfb15a7bc8b7daa38db37227bafd09",
+      "unity/AVSimulation/Assets/Settings/Mobile_RPAsset.asset.meta": "53ea46647712c615fd1a3f2e0dddfa8559eeedc649e9a1dbf93ff913de28544c",
+      "unity/AVSimulation/Assets/Settings/Mobile_Renderer.asset": "aa93274c9521fa941170becec9e87c5fa36b8587eefd5eeb5c0eed0d1d4b1dbe",
+      "unity/AVSimulation/Assets/Settings/Mobile_Renderer.asset.meta": "a148ee2b4987b05b8ff7ae5f9bf84916184f77aefddc821dceb551f5a69f8179",
+      "unity/AVSimulation/Assets/Settings/PC_RPAsset.asset": "70b76a59fb5b3ee0bbc0269df512833053efb96fd7abd681fd0b064a6c5cb564",
+      "unity/AVSimulation/Assets/Settings/PC_RPAsset.asset.meta": "bb469b9b6f318e9e9bed29c3b2e73e79371c04743c6f95dd6603941f1cd3e53e",
+      "unity/AVSimulation/Assets/Settings/PC_Renderer.asset": "3d0b01d8ded3327263b6690be128a3de58d17c514943ae42fe743a3e084a9c79",
+      "unity/AVSimulation/Assets/Settings/PC_Renderer.asset.meta": "b5df8ddb2708c6ed4c133a5ff9ee95a75cc20e4ee3ed6181366a61aedbaf31ec",
+      "unity/AVSimulation/Assets/Settings/SampleSceneProfile.asset": "a8677d4bac051d24caa11cd622e39f968155ee277bfce132274f1de225692fe9",
+      "unity/AVSimulation/Assets/Settings/SampleSceneProfile.asset.meta": "2e23abc214069f0adbf2b2207f1db54be7876629ec2a3681d0f4aa5b61622ef0",
+      "unity/AVSimulation/Assets/Settings/UniversalRenderPipelineGlobalSettings.asset": "dbf94469422b1c760ef3bb7256d80043033854aa45886ce6d2338018f4c0f01b",
+      "unity/AVSimulation/Assets/Settings/UniversalRenderPipelineGlobalSettings.asset.meta": "f61661d8bc8dbe531daf09f6211ef978c7ba145c9207c8e76524396ae0722d7c",
+      "unity/AVSimulation/Assets/Tests.meta": "233926e3e01e5e2aff9d194a3f464621519377b2afde6cc84b49ebb89674ec02",
+      "unity/AVSimulation/Assets/Textures.meta": "541aa66ce63342946a1e01db08c7a6aac24ed14b35413c2b0c157df06eeecd81",
+      "unity/AVSimulation/Assets/TutorialInfo.meta": "07f022e5932c833d026e020b27d73452ebd781993b616d76003494af1e140946",
+      "unity/AVSimulation/Assets/TutorialInfo/Icons.meta": "546e7d7af6b4d5e17d284c8f1188d05472e681911b8359905ee9b9e20769a106",
+      "unity/AVSimulation/Assets/TutorialInfo/Icons/URP.png": "1d17a9ff3537859abe2c008603d29d90cf43191ae77aa386167cc65e53ba03d9",
+      "unity/AVSimulation/Assets/TutorialInfo/Icons/URP.png.meta": "b330f1fcfc4e6ceccc95fc34a38434141603469b135633e1c4e8a03c19f9fdbc",
+      "unity/AVSimulation/Assets/TutorialInfo/Layout.wlt": "0a18bf035aa7ce914f19f7ce6b60a5a2d33e2371af6f492a8ea7a1bc78755b8b",
+      "unity/AVSimulation/Assets/TutorialInfo/Layout.wlt.meta": "b8745a251df078ffa75dbaac0c4c6debecb61ab306b5b119a490ce6c635a11d8",
+      "unity/AVSimulation/Assets/TutorialInfo/Scripts.meta": "930d0c8276cea1559a3e315f8500ea6ca8b58d980eee3b44aaa1d461742c47e0",
+      "unity/AVSimulation/Assets/TutorialInfo/Scripts/Editor.meta": "7036bdbc8af05799b5fd508484343b35c28a68b390198da4673d34357d7d667f",
+      "unity/AVSimulation/Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs": "d2023934bc2be23af69cd930ade85eff41c5db0a6f6666b05324b975befdb5b5",
+      "unity/AVSimulation/Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs.meta": "f59080b424c16fa13edd105bf006fdbad98c11fce0c921043e63c8877f144cd9",
+      "unity/AVSimulation/Assets/TutorialInfo/Scripts/Readme.cs": "c09c93844f93eb252a6fb39c222d169c63a63e96008fd040b9e7628c3e7ccc2e",
+      "unity/AVSimulation/Assets/TutorialInfo/Scripts/Readme.cs.meta": "80a3df9969fab6e656583ee9bbca884d0507e2b7de3417f6ea3118fba901cd60",
+      "unity/AVSimulation/Assets/_Recovery.meta": "f44910916d27980978ee3593f56487659db3e8f9473098768dce7e92691ab14c",
+      "unity/AVSimulation/Packages/manifest.json": "aa50c2089f57f5c88cd91ef7bccba65338f45447f5701a5305f481b40249379b",
+      "unity/AVSimulation/Packages/packages-lock.json": "5025f646133194e8f2a64ad5eadecb3be9b67d02c991640d89db0c62a33311d1",
+      "unity/AVSimulation/ProjectSettings/AudioManager.asset": "aeedeb3243f07b61dbbe854aa08b5ef6f0b5274dd9852ad9f6129dde3e105a31",
+      "unity/AVSimulation/ProjectSettings/ClusterInputManager.asset": "40e65dd214bf254955d2c8829ca8ce2130fd3510485560ce012e9a1ddd93e623",
+      "unity/AVSimulation/ProjectSettings/DynamicsManager.asset": "245badf7db822820e83f5ad2f0e22e09bd28ee7be14ce8aa0a95f9e415b26c1a",
+      "unity/AVSimulation/ProjectSettings/EditorBuildSettings.asset": "71ed281bf08b90f8911f8bb96653dbd68e1c620ec1266094c6e959b66bec40f0",
+      "unity/AVSimulation/ProjectSettings/EditorSettings.asset": "32d6a9be4c9aa9795a96bd951820a2d9be1bfefab82ed05a5db111af0863938f",
+      "unity/AVSimulation/ProjectSettings/GraphicsSettings.asset": "6736f33dc62c35b0e7a88e275242080bc7a1d94c91154d18fceb332b661a6bce",
+      "unity/AVSimulation/ProjectSettings/InputManager.asset": "7a1bb836a1008d26d0860d143e9d9df7ca41731d30a72901b518063819c62df2",
+      "unity/AVSimulation/ProjectSettings/MemorySettings.asset": "1e8379a461b10ae09f3f696911088c16875d63e87ed5f2d95df9e1892703f9fd",
+      "unity/AVSimulation/ProjectSettings/MultiplayerManager.asset": "aba89fd1a1ddad182727ad82727e536d27372e90328a8196da2a4560398983dd",
+      "unity/AVSimulation/ProjectSettings/NavMeshAreas.asset": "80106cfa7e6181a1928b142c075f3e510d527441e3d79bc83590e4ac91e7cd66",
+      "unity/AVSimulation/ProjectSettings/PackageManagerSettings.asset": "a7dabba589abe7fc2b45bd3d3fba3fe9be97043492703f716da2d9131c13a807",
+      "unity/AVSimulation/ProjectSettings/Packages/com.unity.dedicated-server/MultiplayerRolesSettings.asset": "66f5310616983159b47ac6b1dfa249b1ea29385b1cecf077e5d596132fc5f0d8",
+      "unity/AVSimulation/ProjectSettings/Physics2DSettings.asset": "e3cbdbf0be15244b7b67d2f07bdb8e8981911c11a8c7fe8035f5261272fec658",
+      "unity/AVSimulation/ProjectSettings/PresetManager.asset": "29c125923fe6e29f90190d4fce1c82d660e7051546e2c9d02908d18c9cf2436c",
+      "unity/AVSimulation/ProjectSettings/ProjectSettings.asset": "f9b333efd80819cb3ad66be1b9a81004b9190d8e5b1f8eda683d837fb7830160",
+      "unity/AVSimulation/ProjectSettings/ProjectVersion.txt": "1378d2e073601f5c7acf18b6f191225922c87c6a591aab460e503fe0b8d80f21",
+      "unity/AVSimulation/ProjectSettings/QualitySettings.asset": "6814d6cc3eb850dd7d2a069a8b17ba9f7591deba8b1758a855978bd9c8627643",
+      "unity/AVSimulation/ProjectSettings/SceneTemplateSettings.json": "bb9098b3bfcde78d93e264b96f7b77b5430e64e8c57a7aad7f5a5d9c3945e16a",
+      "unity/AVSimulation/ProjectSettings/ShaderGraphSettings.asset": "cdba1e5d65bcf6e3269d76ed3e60b6c21f98322002996642c9d74f1eb89f6b91",
+      "unity/AVSimulation/ProjectSettings/TagManager.asset": "23fc56b484aa3d7edf5914cd3591f7a823ccef5e3f3496f8a51f30388ead63dc",
+      "unity/AVSimulation/ProjectSettings/TimeManager.asset": "1a83e54adbbda7c9f4851103a0c6ab7f6448a3343d4ea5b7620452fa08416ecd",
+      "unity/AVSimulation/ProjectSettings/TimelineSettings.asset": "de43ff94910a26c658e7228213b553ac66f7c5d27cb513c3bc6ba2924eb0455c",
+      "unity/AVSimulation/ProjectSettings/URPProjectSettings.asset": "c317fe22b9488785c0611f0642429922e5d324430d929bffb41648130f30c218",
+      "unity/AVSimulation/ProjectSettings/UnityConnectSettings.asset": "98f142992d8a623501c99648e1b7363adca08b67bb50390b566df368d00bc9a0",
+      "unity/AVSimulation/ProjectSettings/VFXManager.asset": "f066c6483919961332415ee64204f74fe52f38c02e82892eb02b7a5b2e381f0e",
+      "unity/AVSimulation/ProjectSettings/VersionControlSettings.asset": "e7bda45bf7a394745fee1316e6c71fa676004d591ad1f3aa247fd3e4ceb86071",
+      "unity/AVSimulation/ProjectSettings/XRSettings.asset": "edd2beb4a2e388312b4b7da241aa51070434005d82c59363f1237dd2e567585f",
+      "control_trace.py": "41d55a5d862743b0f269aae71e95882339e5c0aea846c39e8375fb34c7a73ab9",
+      "tools/command_clock.py": "370a061bddc5586270cd7b1bfe2e35903602c022922c07ed3212601d1892867b",
+      "tools/analyze/analyze_command_clock.py": "ed321d67f66028fdf502b4a63e9d2881be699707c29c839a2b97c27e2ac6af30",
+      "unity/AVSimulation/Assets/Scripts/ControlCommandTrace.cs": "267164d8e6f5b0703dc6213857206bc03a792d5e1707cd7d4d7eb3f5746d39ac",
+      "unity/AVSimulation/Assets/Scripts/ControlCommandTrace.cs.meta": "a117709adbeab21ae9799f7fff18d5600dddf8244624116d82205a7e6f1fad3b",
+      "unity/AVSimulation/Assets/Editor/Tests/ControlCommandTraceTests.cs": "8680f9db5967160fc43ed48db67c452ce3e4dde2a7b2b8bcbad0ebfaffb1327a",
+      "unity/AVSimulation/Assets/Editor/Tests/ControlCommandTraceTests.cs.meta": "9f4499d40a8b101895f5e0aafce063985df17dcb9cd41631cf220d3ead0becdc",
+      "physics_clock_contract.py": "97c0a2cd406d8db38e4c4f0cc42ea4b135ff99df98b4f2eb4ce77a1b5f5d7a01",
+      "unity/AVSimulation/mybuild.app.stamp": "765ef948c1886c124a95863893e7a84043aae3a0d168b72ad4c74123008bad6f",
+      "unity/AVSimulation/mybuild.app/Contents/MacOS/AVSimulation": "cac808bfd2a617abc4ae0eebfb542e2c617b550b46da45351b6530329a140654",
+      "unity/AVSimulation/mybuild.app/Contents/Resources/Data/Managed/Assembly-CSharp.dll": "dc0913260152583305678d0c1c67e1c3e4bf79adc919d4d4d5f46e46110ec2b2",
+      "tracks/highway_65.yml": "7edb99c6ad9b638df91f1b2edd98f787ccadba31dfa35f1be6f7268387b8fd40",
+      "tracks/hairpin_15.yml": "9c5e7b365581127766738f1b9047cd4b626d457b6142d4b444dc6daebccb5d5b",
+      "tracks/hill_highway.yml": "4b97c45151393a38056e0592f9c55cac94acf65b7e0c59a4fb6f2458291998c9"
+    },
+    "external_sha256": {
+      "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-command-clock-phase-20261206/run_fresh_clocks.py": "03cdbb1e096fd29319e9f2e386874a950c7588c3fc77ea014f9e669752904012",
+      "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5-perception-validation-20261205/assess_case.py": "bf570c3c9074ebad3933854ff06b1fd0d6e2839b0f3c3aac8b807add16dcc03f",
+      "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o5_coverage_helpers.py": "b4ac2bb8dd97a166cc96d22979bdf516af767ad29702759213b297efa3d892ca"
+    },
+    "prospective_sha256": "5a57df8ee9329c5718e8b3bb40fe74ccdd82634dc4aed72138acf6f39a87b76e",
+    "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "gates": [
+      "all actual physics-input events have causal complete image/vehicle/source identity and stage chain",
+      "no journal sequence gaps or conflicting event claims",
+      "unchanged baseline layers>=95, lane delivery>=99, measured accuracy>=95%,0collision/e-stop/lintFAIL",
+      "recorded cadence matches intended display regime; no physical asleep wakes",
+      "queue/superseded/unavailable/end-censored command counts retained; no age cap chosen from results",
+      "100% selected-image and vehicle direct physics clocks; no reconstructed epochs",
+      "Startup without an image is explicitly labeled; full command outcomes and unsupported tails retained",
+      "Effective feedback label is baseline map/Unity-assisted; image attachment does not establish feedback independence"
+    ]
+  },
+  "preserved_first_misses": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-command-clock-20261206/fresh-clock-verdict.json",
+      "sha256": "fb1d80abeeabb5d5ed05dbea0230b509bc17fd7616c52221db0822afee225cce",
+      "verdict": {
+        "status": "NOT_MET",
+        "failure": "AssertionError((0, []))",
+        "cells": [
+          {
+            "track": "highway_65",
+            "regime": "awake",
+            "started_at": "2026-12-06T13:42:10.096815-05:00",
+            "finished_at": "2026-12-06T13:42:12.617009-05:00",
+            "launch_exit": 0,
+            "physical_display_wakes": [],
+            "pass": false,
+            "failures": []
+          }
+        ],
+        "purpose": "Image/command application provenance and unchanged baseline checks; no feedback qualification",
+        "source_plan_sha256": "10c2376cbf0f4b33f766992539dea2fec193d4894622e331887761fee9ebc3e5"
+      }
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-command-clock-corrected-20261206/fresh-clock-verdict.json",
+      "sha256": "466b6cef5844623777f268b9334686bf5e5a4ec46fdfa37017547d7dc34130f6",
+      "verdict": {
+        "status": "NOT_MET",
+        "failure": "AssertionError(['safety/recording-contract gate', \"Command/image/receive/input-copy/physics provenance gate failed: [{'reason': 'invalid_or_backward_unity_event_clock', 'event_seq': 124}, {'reason': 'invalid_or_backward_unity_event_clock', 'event_seq': 166}, {'reason': 'invalid_or_backward_unity_event_clock', 'event_seq': 193}, {'reason': 'invalid_or_backward_unity_event_clock', 'event_seq': 217}, {'reason': 'invalid_or_backward_unity_event_clock', 'event_seq': 247}]\"])",
+        "cells": [
+          {
+            "track": "highway_65",
+            "regime": "awake",
+            "started_at": "2026-12-06T13:56:54.562382-05:00",
+            "finished_at": "2026-12-06T13:58:02.233363-05:00",
+            "launch_exit": 0,
+            "physical_display_wakes": [],
+            "pass": false,
+            "failures": [
+              "safety/recording-contract gate",
+              "Command/image/receive/input-copy/physics provenance gate failed: [{'reason': 'invalid_or_backward_unity_event_clock', 'event_seq': 124}, {'reason': 'invalid_or_backward_unity_event_clock', 'event_seq': 166}, {'reason': 'invalid_or_backward_unity_event_clock', 'event_seq': 193}, {'reason': 'invalid_or_backward_unity_event_clock', 'event_seq': 217}, {'reason': 'invalid_or_backward_unity_event_clock', 'event_seq': 247}]"
+            ],
+            "valid": true,
+            "duration": 59.98355096578598,
+            "frames": 1293,
+            "cadence": {
+              "pattern": "awake-mixed",
+              "n_intervals": 1292,
+              "dt_median_ms": 49.99920000000202,
+              "dt_mean_ms": 46.426826625386994,
+              "regular_fraction": 0.4713622291021672,
+              "regular_window_ms": [
+                47.0,
+                53.0
+              ],
+              "render_hz": 59.74971375142959,
+              "render_state": "vsync-locked",
+              "render_frames_per_control": {
+                "2": 0.39164086687306504,
+                "3": 0.4713622291021672,
+                "4": 0.12538699690402477,
+                "other": 0.011609907120742946
+              },
+              "clock_field": "vehicle/timestamps"
+            },
+            "switches": {
+              "lane_assignment": "nearest_pair",
+              "single_line_completion": "lane_model_width"
+            },
+            "track_end": {
+              "available": true,
+              "closed": false,
+              "end_gap_m": 1930.0259065618782,
+              "path_length_m": 7012.388196189156,
+              "path_length_plan_m": 7012.388196188856,
+              "sample_spacing_m": 1.0,
+              "gt_lookahead_m": 6.0,
+              "gt_lookahead_recorded": true,
+              "station_max_m": 682.8413707315922,
+              "stop_mode": "geometry",
+              "frames_lookahead_past_end": 0,
+              "frames_past_end": 0,
+              "run_end_reason": "duration",
+              "gt_station_recorded": true,
+              "gt_station_max_m": 682.898193359375,
+              "frames_lookahead_past_end_gt": 0,
+              "frames_past_end_gt": 0
+            },
+            "layers": {
+              "Perception": 100.0,
+              "Trajectory": 99.7171192558521,
+              "Control": 100.0,
+              "LongitudinalComfort": 100.0,
+              "Safety": 100.0,
+              "SignalIntegrity": 100.0,
+              "SpeedCompliance": 100.0,
+              "LaneCompliance": 100.0
+            },
+            "model_proof": {
+              "segmentation_checkpoint_loaded": true,
+              "segmentation_checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+              "segmentation_checkpoint_resolved_path": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+              "segmentation_checkpoint_architecture": "segnet_rgb_refine_v1"
+            },
+            "recorded_track_id": "highway_65",
+            "overall": 99.9339172477303,
+            "perception": {
+              "lane_detection_rate": 100.0,
+              "lane_detection_basis": "lane_pair",
+              "lane_pair_delivery_rate": 100.0,
+              "two_line_detection_rate": 100.0,
+              "lane_pair_fields_available": true,
+              "accuracy_scoring_enabled": true,
+              "lane_accuracy": {
+                "status": "measured",
+                "frame": "recorded_lookahead_gt",
+                "aggregation": "worst_between_manoeuvre_stretch_median_absolute",
+                "eligible_frames": 1293,
+                "valid_frames": 1293,
+                "coverage_pct": 100.0,
+                "centre_median_abs_m": 0.0046808719635009766,
+                "width_median_abs_m": 0.03358876705169678,
+                "penalty": 0.0,
+                "stretches": [
+                  {
+                    "start_frame": 0,
+                    "end_frame": 1292,
+                    "frames": 1293,
+                    "centre_median_abs_m": 0.0046808719635009766,
+                    "width_median_abs_m": 0.03358876705169678,
+                    "gt_width_m": 3.5999999046325684,
+                    "penalty": 0.0
+                  }
+                ]
+              },
+              "perception_confidence_mean": 0.9927516579627991,
+              "perception_jumps_detected": 0,
+              "perception_instability_detected": 0,
+              "perception_extreme_coeffs_detected": 0,
+              "perception_invalid_width_detected": 0,
+              "stale_perception_rate": 0.07733952049497293,
+              "stale_raw_rate": 0.07733952049497293,
+              "stale_hard_rate": 0.0,
+              "stale_fallback_visibility_rate": 0.07733952049497293,
+              "blind_perception_rate": 0.0,
+              "blind_perception_penalty": 0.0,
+              "perception_stability_score": 100.0,
+              "lane_position_variance": 1.1641658980284632e-05,
+              "perception_stability_reference": "gt_residual",
+              "perception_centre_bias_m": 0.0054365075196946945,
+              "perception_centre_rms_error_m": 0.0064185101847688605,
+              "lane_width_variance": 4.7908318079740345e-05,
+              "lane_line_jitter_p95": 0.012063217349350452,
+              "lane_line_jitter_p99": 0.025218728929758072,
+              "reference_jitter_p95": 0.003818166209384799,
+              "reference_jitter_p99": 0.010382290929555893,
+              "single_lane_rate": 0.0,
+              "right_lane_low_visibility_rate": 0.0,
+              "right_lane_edge_contact_rate": 0.0,
+              "left_lane_low_visibility_rate": 0.0
+            },
+            "collisions": 0,
+            "emergency_stops": 0,
+            "lint": {
+              "PASS": 32,
+              "WARN": 0,
+              "FAIL": 1,
+              "SKIP": 14,
+              "fail_ids": [
+                "command_application_clock"
+              ],
+              "warn_ids": []
+            },
+            "lc": {
+              "status": "ok",
+              "scored": true,
+              "target_source": "control/target_lane_index",
+              "lane_count": 2,
+              "lane_width_m": 3.5999999046325684,
+              "in_band_m": 0.8999999523162842,
+              "n_eligible": 1077,
+              "eligible_pct": 83.29466357308584,
+              "time_in_target_lane_frac": 1.0,
+              "ct_target_abs_p95_m": 0.011745858192443835,
+              "lane_changes": [],
+              "n_changes": 0,
+              "n_success": 0,
+              "n_aborted_justified": 0,
+              "abort_returns": [],
+              "n_failed": 0,
+              "n_incomplete": 0,
+              "n_aborted": 0,
+              "unintended_crossings": [],
+              "n_unintended_crossings": 0,
+              "n_abort_crossings": 0,
+              "lateral_accel_p95_mps2": NaN,
+              "lateral_jerk_p95_mps3": NaN,
+              "min_lead_gap_m": NaN,
+              "lateral_rate_clock": "physics_step",
+              "lateral_rate_clock_reason": "the pose advances in whole physics steps"
+            },
+            "scenario_gate_exit": null,
+            "acc": {},
+            "quality_pass": false,
+            "recording": "/Users/philtullai/av/data/training_recordings/perception_command_clock_corrected_20261206/recording_20261206_135657.h5",
+            "recording_sha256": "e9d197a5a57620b4e0b9ca22873874f832e96bf90749695d4ad1296c7367d016",
+            "clock": {
+              "supported": true,
+              "reason": "direct_capture_provenance",
+              "frames": 1293,
+              "metadata_valid_frames": 1293,
+              "monotonic_valid_frames": 1293,
+              "observed_valid_frames": 1293
+            },
+            "capture_minus_vehicle_ms": [
+              -66.68431884765624,
+              -33.3328324707054,
+              -16.654948876954734
+            ],
+            "physics_clock": {
+              "camera": {
+                "supported": true,
+                "reason": "direct_physics_clock_provenance",
+                "frames": 1293,
+                "metadata_valid_frames": 1293,
+                "monotonic_valid_frames": 1293,
+                "pose_supported_frames": 1293,
+                "observed_valid_frames": 1293,
+                "pose_age_ms": [
+                  0.0050099206347908876,
+                  9.994954648526289,
+                  19.77131519274451,
+                  19.996896258502872
+                ],
+                "fixed_step_s": [
+                  0.019999992102384567
+                ],
+                "duplicate_pose_frames": 0
+              },
+              "vehicle": {
+                "supported": true,
+                "reason": "direct_physics_clock_provenance",
+                "frames": 1293,
+                "metadata_valid_frames": 1293,
+                "monotonic_valid_frames": 1293,
+                "pose_supported_frames": 1293,
+                "observed_valid_frames": 1293,
+                "pose_age_ms": [
+                  0.0035714285715471306,
+                  9.975595238095991,
+                  19.77473072562219,
+                  19.998171768706996
+                ],
+                "fixed_step_s": [
+                  0.019999992102384567
+                ],
+                "duplicate_pose_frames": 0
+              }
+            },
+            "command_clock": {
+              "enqueued_commands": 2043,
+              "client_events": 6129,
+              "unity_events": 3885,
+              "physics_applied_commands": 1295,
+              "verified_primary_commands": 1295,
+              "startup_commands": 0,
+              "unavailable_applied_commands": 0,
+              "failures": 82,
+              "writer_counts": {
+                "camera": 673,
+                "interframe": 622
+              },
+              "feedback_label_counts": {
+                "lane_model": 1295
+              },
+              "command_outcomes": {
+                "physics_input": 1295,
+                "sent_or_end_censored": 748
+              },
+              "capture_to_physics_ms": {
+                "min": 79.99997165532591,
+                "p50": 119.99995748299597,
+                "p95": 159.99994331065892,
+                "p99": 159.99994331065892,
+                "max": 339.9998795351474
+              },
+              "image_capture_to_physics_ms": {
+                "min": 74.78720946711803,
+                "p50": 113.13315617913844,
+                "p95": 146.6494699546466,
+                "p99": 153.37312103174511,
+                "max": 339.95597363945575
+              },
+              "capture_to_receive_ms": {
+                "min": 71.46157171202105,
+                "p50": 113.08252551020459,
+                "p95": 148.45830215419224,
+                "p99": 156.39719061791467,
+                "max": 327.3773667800453
+              },
+              "receive_to_input_copy_ms": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "p99": 0.0,
+                "max": 0.0
+              },
+              "input_copy_to_physics_ms": {
+                "min": 0.0030966553286049248,
+                "p50": 10.073511904764132,
+                "p95": 18.955852465983003,
+                "p99": 19.893190051022565,
+                "max": 19.994982993198462
+              },
+              "sensor_to_physics_ms": {
+                "min": 59.99997874149443,
+                "p50": 79.99997165532946,
+                "p95": 119.99995748299241,
+                "p99": 119.99995748299597,
+                "max": 299.99989370748295
+              },
+              "beyond_research_200ms": 2,
+              "sampled_active_pose_age_ms": {
+                "min": 79.99997165532591,
+                "p50": 139.9999503968239,
+                "p95": 179.9999362244904,
+                "p99": 199.99992913832187,
+                "max": 339.9998795351474
+              },
+              "sampled_active_image_capture_age_ms": {
+                "min": 74.78720946711803,
+                "p50": 123.36626629818869,
+                "p95": 163.55949546485186,
+                "p99": 180.2708757086158,
+                "max": 339.95597363945575
+              },
+              "sampled_held_beyond_research_200ms": 6,
+              "host_queue_ms": {
+                "min": 0.0315406359732151,
+                "p50": 0.2549588680267334,
+                "p95": 0.6925456691533327,
+                "p99": 0.9194437600672245,
+                "max": 1.9564158283174038
+              },
+              "host_http_roundtrip_ms": {
+                "min": 0.42341602966189384,
+                "p50": 0.9444593451917171,
+                "p95": 2.3424041457474223,
+                "p99": 3.5605063289403893,
+                "max": 4.2243339121341705
+              }
+            },
+            "command_physics_rows": {
+              "unowned_or_startup": 3,
+              "av_owned": 1290,
+              "source_available": 1290
+            },
+            "command_metadata_gate": false
+          }
+        ],
+        "purpose": "Image/command application provenance and unchanged baseline checks; no feedback qualification",
+        "source_plan_sha256": "399f3c0191ccf15a9b325d4af503bc0edf144d5181b4c459c03a43f74d045840"
+      }
+    }
+  ],
+  "neural_model_unchanged": true,
+  "config_control_laws_scoring_unchanged": true,
+  "clock_semantics": "Separate non-Fixed frame time and global fixed epochs/frame counts; per-command source/receive/copy/physics ordering; no clock offset/flooring",
+  "validation": {
+    "full": "6714 passed,16 skipped,8 xfailed;98.68s",
+    "isolated_timing": "4 passed+existing1XPASS;4.28s",
+    "unity_editmode": "6 passed",
+    "player": "Unity6000.4.1f1 build5f81c79309e6 matches source"
+  },
+  "limitations": [
+    "First physics-input use is distinct from wheel/body response",
+    "Active held ages sampled at recorded vehicle epochs, not every physics tick",
+    "Image attachment is provenance, not proof that the steering used camera feedback; labels remain lane_model",
+    "Research200ms cap is reported, not relabeled as a qualified controller deadline",
+    "All recordings are development/timing evidence, not independent uncertainty validation"
+  ]
+}

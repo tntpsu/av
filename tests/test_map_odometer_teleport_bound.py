@@ -42,7 +42,8 @@ class TestTheIntegrator:
     def _drive(mode: str) -> float:
         from av_stack.orchestrator import AVStack
         p = sorted(glob.glob("tracks/corridors/*.yml"))[0]
-        st = AVStack(bridge_url="http://127.0.0.1:9", record_data=False, track_yaml_path=p)
+        # This renderless integrator fixture supplies GT positions, not camera/native clocks.
+        st = AVStack(config_path="config/exp_ab_lane_reference_lane_model.yaml", bridge_url="http://127.0.0.1:9", record_data=False, track_yaml_path=p)
         st.config.setdefault("trajectory", {})["map_odometer_teleport_bound"] = mode
         t, x = 0.0, 0.0
         start = float(st._track_odometer_m)                                   # the spawn station (the YAML's start_distance)

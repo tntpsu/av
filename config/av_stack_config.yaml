@@ -1,14 +1,14 @@
 control:
   # ── Inter-frame control extrapolation ──────────────────────────────────────
   # Decouples MPC control rate from camera delivery rate.
-  # When enabled, fetches fresh GT vehicle state between camera frames and
-  # runs lightweight MPC at ~30 Hz even when camera delivers at ~7.5 Hz.
+  # When enabled, fetches fresh own-sensor state between camera frames and
+  # predicts the shared camera lane state for lightweight inter-frame control.
   interframe_extrapolation:
     enabled: true                     # Validated on all tracks — decouples control rate from camera
     max_interframe_updates: 3         # Max inter-frame updates per camera cycle
     min_interframe_dt_s: 0.025        # Floor on inter-frame dt (prevents busy-spin)
     max_interframe_dt_s: 0.10         # Ceiling on inter-frame dt (prevents steering discontinuity)
-    stale_vehicle_state_ms: 50.0      # Max GT age before skipping update
+    stale_vehicle_state_ms: 50.0      # Max own-state age before skipping update
     max_e_lat_jump_m: 0.5             # Discontinuity guard threshold
     max_speed_change_mps: 3.0         # Speed discontinuity guard threshold
     recording_mode: "summary"         # "summary" = 1 HDF5 row/camera; "full" = every update
@@ -534,7 +534,7 @@ trajectory:
   # after the Unity identity A/B on the rebuilt player (11 runs, asleep regime): lint lane_reference_identity 0 bad frames / max|Δ| 0.000 m on the six
   # tracks + H2 + H9 (1262–1901 frames each), H9 wrong_lane 100 %, same-player controls within run-to-run scatter (highway Δ 0.00, hill Traj 0.27).
   # `unity_selected` = kill-switch (overlay config/exp_ab_lane_reference_unity_selected.yaml); the LaneModel is built and recorded in both modes.
-  lane_reference_source: lane_model   # lane_model | unity_selected
+  lane_reference_source: camera_lane_map_context   # camera state + map context; rollback: exp_ab_lane_reference_lane_model.yaml
   # T-LONG-REFERENCE-VELOCITY-CONFIDENCE-DERATE (2026-11-15): the trajectory layer multiplies the reference velocity by 0.5…1.0 when PERCEPTION confidence
   # < 0.4 — a speed owner outside the owner chain (control/speed_owner_binding reads target_limit). Since lane_model the controllers steer on the lane
   # model (map + GT), not on the perception reference, so its confidence says nothing about the reference being driven; on L3b's lane 0 (confidence 0.32
@@ -1447,6 +1447,24 @@ stack:
   # Extra bridge GET+decode each tick; increase if chasing higher control Hz.
   topdown_recording_interval_frames: 3
 perception:
+  # Qualified camera observer; exact calibration and explicit assisted inputs in the release report.
+  lane_feedback:
+    observer:
+      lateral_accel_noise_mps2_per_sqrt_hz: 0.03
+      gyro_noise_radps_per_sqrt_hz: 0.0008
+      position_uncertainty_floor_m: 0.031
+      body_uncertainty_floor_rad: 0.0045
+      course_uncertainty_floor_rad: 0.0005
+      course_lateral_velocity_uncertainty_floor_mps: 0.009
+      course_lateral_velocity_yaw_gain_m: 0.135
+      uncertainty_model: development_causal_gyro_velocity_envelope_2026_12_06_v4
+      standstill_velocity_bound_mps: 0.05
+    retain_boundary_identity: true
+    delivery_horizon_s: 0.2
+    image_noise:
+      position_sigma_m: 0.05
+      heading_sigma_rad: 0.01
+      pixel_sigma_floor_px: 1.0
   # The image row where the lane lines are measured at the lookahead (T-PERC-LANE-WIDTH-ON-GRADE, arm 2026-11-21). unity_reported = Unity's
   # cameraLookaheadScreenY (a world-horizontal ground at carY - 0.5: wrong on grades, -1 on 39 % of rolling-terrain frames); camera_model = the
   # row of the road point D ahead from the camera's own FOV, height above the road and pitch relative to it (perception/lookahead_row.py).

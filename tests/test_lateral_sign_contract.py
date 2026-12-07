@@ -310,6 +310,9 @@ def _production_cfg(**mpc_overrides) -> dict:
     not here. Force it OFF so this file's steady-offset numbers stay the Unity SIGN-A/B calibration (actuator off)
     and do not become speed-dependent across the 9 m/s gate. A test can still override it."""
     cfg = copy.deepcopy(load_config(None))
+    # This renderless plant supplies truth state, without camera images or native clocks.
+    # Keep its controller/plant assertions on the explicit legacy reference.
+    cfg["trajectory"]["lane_reference_source"] = "lane_model"
     cfg['trajectory']['mpc'].setdefault('mpc_actuator_model_enabled', False)
     cfg['trajectory']['mpc']['mpc_actuator_model_enabled'] = False
     cfg['trajectory']['mpc']['mpc_actuator_speed_gate_mps'] = 0.0

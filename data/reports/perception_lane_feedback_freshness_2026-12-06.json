@@ -1,0 +1,294 @@
+{
+  "status": "PASS",
+  "checked_at": "2026-12-07T07:59:16.818933-05:00",
+  "expected_cases": 39,
+  "selected_from_qualified_publication": 39,
+  "all_five_preexisting_summaries_excluded_from_task_changes": true,
+  "external_overnight_report_updates": [
+    "data/reports/acc_sweep_report.txt",
+    "data/reports/acc_sweep_status.txt",
+    "data/reports/suite_history_report.json",
+    "data/reports/sweep_report.txt",
+    "data/reports/sweep_status.txt"
+  ],
+  "consumers": {
+    "lateral_and_corridor": [
+      {
+        "track": "hairpin_15",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_000942.h5",
+        "sha256": "c07d84b62af7d42ef0407127d9049ca3bdeb39439cf9eeee474f395de6cc8cb8",
+        "recorded_mtime": 1796620244.348236,
+        "age_hours": 7.809019081062741
+      },
+      {
+        "track": "highway_65",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_000716.h5",
+        "sha256": "61ab462fb596740b7287f346ceb08dabcffee54363ef51c08d8a17ab332de20f",
+        "recorded_mtime": 1796620098.5254953,
+        "age_hours": 7.84952540020148
+      },
+      {
+        "track": "hill_highway",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_001207.h5",
+        "sha256": "020e3817587c185d4de79178e876f3b8044055262d4fcdc487ec3062ce9c8bf6",
+        "recorded_mtime": 1796620389.6040587,
+        "age_hours": 7.768670247263379
+      },
+      {
+        "track": "i79_nb_km180_descent",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_073443.h5",
+        "sha256": "e0767e16fafb76629e20f00735df1bf3ee3cd0d06c9ec4a868bc5a900ac561c5",
+        "recorded_mtime": 1796647268.575695,
+        "age_hours": 0.30228923718134565
+      },
+      {
+        "track": "i79_nb_km37_rolling",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_071420.h5",
+        "sha256": "9ea5bb5959f0b4e3c832620f4870c9b0ecb78bd6c32fd2ed80752b33a0b9f238",
+        "recorded_mtime": 1796646045.5383935,
+        "age_hours": 0.6420218220684264
+      },
+      {
+        "track": "i79_nb_km37_rolling_noleadin",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_072109.h5",
+        "sha256": "f08664ae32e3b3f473bbd1c68184ef1e2bcfdfe686acebc2805a3265ed95fe12",
+        "recorded_mtime": 1796646449.2479286,
+        "age_hours": 0.5298802847994698
+      },
+      {
+        "track": "i79_nb_km3_steep_curve",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_072753.h5",
+        "sha256": "78c827853f11793b535b52f8ada50d0af60ed28c3663c13a8cccc5da0032f57d",
+        "recorded_mtime": 1796646858.744007,
+        "age_hours": 0.4161313749684228
+      },
+      {
+        "track": "i79_nb_km53_climb",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_070731.h5",
+        "sha256": "a377bcb3390033d69c8e93c992c73ead38f6c080f67c5008fdcd4bc64e575750",
+        "recorded_mtime": 1796645636.1251585,
+        "age_hours": 0.7557477226522233
+      },
+      {
+        "track": "mixed_radius",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_070618.h5",
+        "sha256": "d7bf4dc4705682177c739058edc6f54fa66298fb543ee32d3d106c212d081ec4",
+        "recorded_mtime": 1796645240.4296913,
+        "age_hours": 0.8656631304820379
+      },
+      {
+        "track": "s_loop",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_070353.h5",
+        "sha256": "c0eec0788ed8349c68e3a262931e39dcb076196f43157337b7e04b9f9cc54487",
+        "recorded_mtime": 1796645094.577628,
+        "age_hours": 0.9061775925424363
+      },
+      {
+        "track": "sweeping_highway",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_070505.h5",
+        "sha256": "efa7d02981412eefd321de9e75f453ec04d2280cd5289f22790bf8b55924523e",
+        "recorded_mtime": 1796645167.4586163,
+        "age_hours": 0.8859328738186094
+      }
+    ],
+    "acc_and_maneuvers": [
+      {
+        "track": "autobahn_a1_steady",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_061353.h5",
+        "sha256": "80f858e25f39360054e25eda4de9375be584a939b2fcf25ef0b9b0adf851ffa6",
+        "recorded_mtime": 1796642155.703923,
+        "age_hours": 1.7225313886006672
+      },
+      {
+        "track": "autobahn_a2_hard_brake",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_061609.h5",
+        "sha256": "5201b4b08594dd3ef5662e94266d361a44c10fb987089b9841df744a00b43238",
+        "recorded_mtime": 1796642292.1573625,
+        "age_hours": 1.6846276565392813
+      },
+      {
+        "track": "highway_3lane_l2_pass_slow_lead",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_075235.h5",
+        "sha256": "7dc39320d354cf4097ca72f3e1f7094cdef1f8581e5d39d306443bc3b9b950c2",
+        "recorded_mtime": 1796648048.0352805,
+        "age_hours": 0.08577268044153849
+      },
+      {
+        "track": "highway_3lane_l3_abort_accelerating_follower",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_001838.h5",
+        "sha256": "c12ef9bf6c40a8554a73d2bfd6685b14352fdb3ee222c91969130d8e9fb59b9b",
+        "recorded_mtime": 1796620811.2981257,
+        "age_hours": 7.651533001462618
+      },
+      {
+        "track": "highway_3lane_l3b_late_follower_commit_past",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_064432.h5",
+        "sha256": "618a184327c78708471d915879a8c2de224fa4719b4568cf9f01d9008beb29fc",
+        "recorded_mtime": 1796643965.1744826,
+        "age_hours": 1.2199006803830466
+      },
+      {
+        "track": "highway_3lane_l3c_reactive_aggressive_follower",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_064621.h5",
+        "sha256": "18a75b38a61a075532b29fde06aa1e3a7f238d06906991444bb956888ee17fac",
+        "recorded_mtime": 1796644073.5828884,
+        "age_hours": 1.1897872345977358
+      },
+      {
+        "track": "highway_3lane_l3d_two_reactive_followers",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_064809.h5",
+        "sha256": "9c0cec35faf0c78878152dfea7a1e57dcfc7f924201f62dccebe9a4d5f8a6f6a",
+        "recorded_mtime": 1796644182.0197427,
+        "age_hours": 1.1596658864948484
+      },
+      {
+        "track": "highway_3lane_l4_stay_when_unsafe",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_064056.h5",
+        "sha256": "647d41944261da4386cdfc5776ae4c7989930d0734ec7e6cfdbebbae14956352",
+        "recorded_mtime": 1796643748.9105809,
+        "age_hours": 1.2799739872746998
+      },
+      {
+        "track": "highway_3lane_l5_pass_and_return",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_064244.h5",
+        "sha256": "4ff118b51d0cfbccba819b82a5ad5bfece45e08240d1c97316f0b3b73f52c425",
+        "recorded_mtime": 1796643857.095158,
+        "age_hours": 1.249922716087765
+      },
+      {
+        "track": "highway_h10_oncoming_straight_reject",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_063358.h5",
+        "sha256": "24a8081ce5504b7d6c92b6eac5d6c0bbc791800f7674f6d783761a37172274b7",
+        "recorded_mtime": 1796643331.3108642,
+        "age_hours": 1.3959739090998968
+      },
+      {
+        "track": "highway_h11_freeflow_mild_curve",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_063543.h5",
+        "sha256": "405a78da09c84e7d4356fbbd2023745e18b4b1c59325176ebe83ec566b70e184",
+        "recorded_mtime": 1796643435.8953052,
+        "age_hours": 1.3669226757685344
+      },
+      {
+        "track": "highway_h2_steady",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_061826.h5",
+        "sha256": "cf882c6b21a7d5253787a9acde12fed5edb28a9060b1adc0c79ced717deae51b",
+        "recorded_mtime": 1796642398.9650123,
+        "age_hours": 1.6549588685565524
+      },
+      {
+        "track": "highway_h3_hard_brake",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_062011.h5",
+        "sha256": "ef705325d2238840bfeca07e7d8713f2c4257a77ed252d13db4cf203d8f2a3b5",
+        "recorded_mtime": 1796642503.5158699,
+        "age_hours": 1.625916963948144
+      },
+      {
+        "track": "highway_h4_accel_away",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_062155.h5",
+        "sha256": "b9b1fed5a3fe467c1f50cb1cb20296f8baa3bd39d06c100f3eaf3edd466171bf",
+        "recorded_mtime": 1796642638.249074,
+        "age_hours": 1.5884910741779539
+      },
+      {
+        "track": "highway_h5_stop_go",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_062411.h5",
+        "sha256": "04c07eaaa37fd45e0e1111537ff81d8f4f5be7e3fa8ea103a64b9ea8e226f814",
+        "recorded_mtime": 1796642744.4390357,
+        "age_hours": 1.5589938628673554
+      },
+      {
+        "track": "highway_h6_close_gap",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_062556.h5",
+        "sha256": "85f9ff207257cf520e5cde8f4290e2276b06fc183c532e9f67e138a367e40d26",
+        "recorded_mtime": 1796642879.0906446,
+        "age_hours": 1.521590638425615
+      },
+      {
+        "track": "highway_h7_straight_catchup",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_062813.h5",
+        "sha256": "b995f9d5ce426466ea6b9048795f8d6d12a8475c464a053fa6e66e84ddfd8500",
+        "recorded_mtime": 1796643015.583637,
+        "age_hours": 1.4836759185791015
+      },
+      {
+        "track": "highway_h8_curve_catchup",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_063029.h5",
+        "sha256": "91472f6e6dd96853aa1dda1c22277232a8d188f44aac6e25d5679ece7c2fe9c9",
+        "recorded_mtime": 1796643121.774395,
+        "age_hours": 1.454178486135271
+      },
+      {
+        "track": "highway_h9_adjacent_lane_parallel_reject",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_063214.h5",
+        "sha256": "b3623ae2ad7134d2c256ded8d0c43a4eb168d388aaf4fba3e8b9e07737134e87",
+        "recorded_mtime": 1796643226.669073,
+        "age_hours": 1.4250410758124457
+      },
+      {
+        "track": "hill_g1_grade_following",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_063728.h5",
+        "sha256": "b6b1cac954da59bb290d5191858a3299fdd22023288e7c50e6808406c19e63ad",
+        "recorded_mtime": 1796643540.2933788,
+        "age_hours": 1.3379232133759393
+      },
+      {
+        "track": "hill_g2_stop_on_grade",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_063912.h5",
+        "sha256": "20d6add27334aef64c56124f92954269862f33e8f3147fb0a01bf18eff8bfafd",
+        "recorded_mtime": 1796643644.7589874,
+        "age_hours": 1.3089049890306261
+      },
+      {
+        "track": "i79_nb_km37_c1_pass_and_return",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_064958.h5",
+        "sha256": "a782895ec54295c8880bd12d0827820f9ba6bf7121c8ee90b9ede579c97ec228",
+        "recorded_mtime": 1796644320.4366236,
+        "age_hours": 1.1212167573637433
+      },
+      {
+        "track": "i79_nb_km37_c4_abort_accelerating_follower",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_065547.h5",
+        "sha256": "b43bf07f4474c5d73864de46150c55784524c497a5e92da1b62c5106f1ebba31",
+        "recorded_mtime": 1796644669.7445912,
+        "age_hours": 1.0241867666112052
+      },
+      {
+        "track": "i79_nb_km37_c6_steady_follow_blocked",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_065952.h5",
+        "sha256": "7b5cf8057a548b6de602db4e0c35fb423c76766b580881ac006544b68086b8fb",
+        "recorded_mtime": 1796644915.132651,
+        "age_hours": 0.9560234169165294
+      },
+      {
+        "track": "i79_nb_km3_c3_hard_brake",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_065402.h5",
+        "sha256": "cf6305a86f4ae803e0314274ce5bc11c34d035906bb2d73b96d3bc01a4c6e9d3",
+        "recorded_mtime": 1796644534.9725435,
+        "age_hours": 1.061623447669877
+      },
+      {
+        "track": "i79_nb_km3_c5_brake_to_stop",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_065808.h5",
+        "sha256": "ed2a619bd79759731f8de37c203bc06a8b6d9a709b068d6e52af4810c876b985",
+        "recorded_mtime": 1796644780.50707,
+        "age_hours": 0.9934194127718607
+      },
+      {
+        "track": "i79_nb_km53_c2_stop_go_blocked",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_065218.h5",
+        "sha256": "b348e22db8c0918ffccf8a5b17009a7ddb71d07dc6e88fcb34c3b5ec6093e8c5",
+        "recorded_mtime": 1796644430.4540474,
+        "age_hours": 1.0906563640303082
+      },
+      {
+        "track": "i79_nb_km53_c7_stop_go_free_lane",
+        "recording": "/Users/philtullai/av/data/recordings/recording_20261207_070209.h5",
+        "sha256": "a5101c5bdc13cf4b90a0c9040ae108debc7ba2219bbba0d9563e96612b8c86bc",
+        "recorded_mtime": 1796645021.5638356,
+        "age_hours": 0.9264592009120517
+      }
+    ]
+  },
+  "missing": []
+}

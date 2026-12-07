@@ -1,0 +1,21 @@
+# Candidate only. Merge the canonical scenario overlay; keep speeds/controllers/model frozen.
+trajectory:
+  lane_reference_source: camera_lane_map_context
+perception:
+  lane_feedback:
+    observer:
+      lateral_accel_noise_mps2_per_sqrt_hz: 0.03
+      gyro_noise_radps_per_sqrt_hz: 0.0008
+      position_uncertainty_floor_m: 0.031
+      body_uncertainty_floor_rad: 0.0045
+      course_uncertainty_floor_rad: 0.0005
+      course_lateral_velocity_uncertainty_floor_mps: 0.009
+      course_lateral_velocity_yaw_gain_m: 0.135
+      uncertainty_model: development_causal_gyro_velocity_envelope_2026_12_06_v4
+      standstill_velocity_bound_mps: 0.05
+    retain_boundary_identity: true
+    delivery_horizon_s: 0.2
+    image_noise:
+      position_sigma_m: 0.05
+      heading_sigma_rad: 0.01
+      pixel_sigma_floor_px: 1.0

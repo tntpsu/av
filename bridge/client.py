@@ -3,6 +3,8 @@ Python client helper for Unity bridge communication.
 Provides convenient methods for AV stack components to interact with Unity.
 """
 
+from control_trace import ControlJournal
+
 import base64
 import io
 import json
@@ -81,6 +83,7 @@ class UnityBridgeClient:
         # set_control_command() enqueues and returns immediately (latest-wins,
         # maxsize=1).  A daemon thread drains the queue and does the actual
         # HTTP POST so the orchestrator is never blocked waiting for Unity.
+        self._control_trace = ControlJournal()
         self._control_queue: _queue.Queue = _queue.Queue(maxsize=1)
         self._control_dropped: int = 0   # commands superseded before being sent
         self._control_errors: int = 0    # HTTP errors from the sender thread
@@ -107,6 +110,8 @@ class UnityBridgeClient:
 
         # Optional background fetch of latest front camera (dedicated Session — not thread-safe with self.session).
         self._prefetch_camera_id = "front_center"
+        self.require_new_camera_prefetch_frames = False
+        self._cam_ready = threading.Event()
         self._cam_lock = threading.Lock()
         self._cam_slot: Optional[Tuple[np.ndarray, float, Optional[int], Dict]] = None
         self._cam_stop = threading.Event()
@@ -203,6 +208,7 @@ class UnityBridgeClient:
     def stop_camera_prefetch(self) -> None:
         """Stop the prefetch worker and clear the slot."""
         self._cam_stop.set()
+        self._cam_ready.set()
         t = self._cam_thread
         if t is not None and t.is_alive():
             t.join(timeout=2.0)
@@ -213,14 +219,23 @@ class UnityBridgeClient:
     def _camera_prefetch_loop(self) -> None:
         worker_session = self._new_bridge_session()
         cam = self._prefetch_camera_id
+        last_frame_id = None
         while not self._cam_stop.is_set():
             try:
-                data = self._sync_get_latest_camera_frame_with_metadata(cam, session=worker_session)
+                fresh = bool(self.require_new_camera_prefetch_frames)
+                data = (self._sync_get_latest_camera_frame_with_metadata(cam, session=worker_session,
+                            after_frame_id=last_frame_id, wait_ms=50) if fresh else
+                        self._sync_get_latest_camera_frame_with_metadata(cam, session=worker_session))
                 if data is not None:
+                    if fresh and data[2] == last_frame_id:
+                        self._cam_stop.wait(.002) # compatibility with an older server
+                        continue
+                    last_frame_id = data[2]
                     with self._cam_lock:
                         self._cam_slot = data
+                        self._cam_ready.set()
                 else:
-                    time.sleep(0.005)
+                    self._cam_stop.wait(.005)
             except Exception:
                 time.sleep(0.02)
 
@@ -244,15 +259,22 @@ class UnityBridgeClient:
         camera_id: str,
         *,
         session: requests.Session,
+        after_frame_id: Optional[int] = None,
+        wait_ms: int = 0,
     ) -> Optional[Tuple[np.ndarray, float, Optional[int], Dict]]:
-        """Synchronous HTTP fetch (used by main thread and prefetch worker)."""
+        """Synchronous HTTP fetch; conditional raw reads returnNone on no new frame."""
         try:
             if self.use_raw_camera:
+                params = {"camera_id": camera_id}
+                if after_frame_id is not None:
+                    params.update(after_frame_id=int(after_frame_id), wait_ms=int(wait_ms))
                 raw_resp = session.get(
                     f"{self.base_url}/api/camera/latest/raw",
-                    params={"camera_id": camera_id},
+                    params=params,
                     timeout=0.5,
                 )
+                if raw_resp.status_code == 204:
+                    return None
                 if raw_resp.status_code == 200:
                     try:
                         return self._parse_raw_camera_response(raw_resp)
@@ -331,10 +353,15 @@ class UnityBridgeClient:
             and self._cam_thread.is_alive()
             and camera_id == self._prefetch_camera_id
         ):
+            fresh = bool(getattr(self, 'require_new_camera_prefetch_frames', False))
+            if fresh:
+                self._cam_ready.wait(.003) # yield CPU while preserving inter-frame updates
             with self._cam_lock:
                 slot = self._cam_slot
                 self._cam_slot = None
-            if slot is not None:
+                if fresh:
+                    self._cam_ready.clear()
+            if slot is not None or fresh:
                 return slot
 
         return self._sync_get_latest_camera_frame_with_metadata(camera_id, session=self.session)
@@ -444,13 +471,13 @@ class UnityBridgeClient:
         except requests.RequestException:
             return None
     
-    def _sync_get_latest_vehicle_state(self, session: requests.Session) -> Optional[Dict]:
+    def _sync_get_latest_vehicle_state(self, session: requests.Session, *, own_history_after_physics_s=None) -> Optional[Dict]:
         """GET /api/vehicle/state/latest using the given Session (thread-local for parallel fetch)."""
         try:
-            response = session.get(
-                f"{self.base_url}/api/vehicle/state/latest",
-                timeout=0.5,
-            )
+            kwargs = {'timeout': 0.5}
+            if own_history_after_physics_s is not None:
+                kwargs['params'] = {'own_history_after_physics_s': float(own_history_after_physics_s)}
+            response = session.get(f"{self.base_url}/api/vehicle/state/latest", **kwargs)
             response.raise_for_status()
             return response.json()
         except requests.exceptions.Timeout:
@@ -462,14 +489,16 @@ class UnityBridgeClient:
         except requests.RequestException:
             return None
 
-    def get_latest_vehicle_state(self) -> Optional[Dict]:
+    def get_latest_vehicle_state(self, *, own_history_after_physics_s=None) -> Optional[Dict]:
         """
         Get latest vehicle state from Unity.
 
         Returns:
             Vehicle state dictionary or None if not available
         """
-        return self._sync_get_latest_vehicle_state(self.session)
+        if own_history_after_physics_s is None:
+            return self._sync_get_latest_vehicle_state(self.session)
+        return self._sync_get_latest_vehicle_state(self.session, own_history_after_physics_s=own_history_after_physics_s)
 
     def _sync_get_latest_sync_packet(self, session: requests.Session) -> Optional[Dict]:
         """GET /api/sim/packet/latest using the given Session."""
@@ -1290,12 +1319,15 @@ class UnityBridgeClient:
             if command is None:   # shutdown sentinel
                 break
             try:
-                self.session.post(
+                self._control_trace.note("http_attempt", command)
+                response = self.session.post(
                     f"{self.base_url}/api/vehicle/control",
                     json=command,
                     timeout=0.5,
                 )
+                self._control_trace.note("http_complete", command, status_code=getattr(response, "status_code", None))
             except requests.RequestException:
+                self._control_trace.note("http_error", command)
                 self._control_errors += 1
 
     def _trajectory_sender_loop(self) -> None:
@@ -1374,6 +1406,8 @@ class UnityBridgeClient:
         sun_altitude_deg: float = -1.0,
         sun_azimuth_deg: float = -1.0,
         target_lane_index: int = -1,   # T-CAP-MULTILANE-HIGHWAY Phase 2: the planner's target lane; -1 = not set
+        trace_context: Optional[dict] = None,
+        feedback_deadline_physics_s: Optional[float] = None,
     ) -> bool:
         """Enqueue a control command for fire-and-forget delivery to Unity.
 
@@ -1404,15 +1438,30 @@ class UnityBridgeClient:
             sun_azimuth_deg=sun_azimuth_deg,
             target_lane_index=target_lane_index,
         )
+        if feedback_deadline_physics_s is not None:
+            deadline = float(feedback_deadline_physics_s)
+            if not np.isfinite(deadline) or deadline < 0:
+                raise ValueError('Feedback deadline must be an explicit finite physics epoch')
+            command['feedback_deadline_physics_s'] = deadline
+            command['feedback_deadline_enabled'] = True
+        journal = getattr(self, "_control_trace", None)
+        if journal is None:
+            self._control_trace = journal = ControlJournal()
+        command = journal.enqueue(command, trace_context)
         # Latest-wins: drain any unsent command, then enqueue the new one.
         try:
-            self._control_queue.get_nowait()
+            superseded = self._control_queue.get_nowait()
+            journal.note("superseded_before_send", superseded)
             self._control_dropped += 1
         except _queue.Empty:
             pass
         self._control_queue.put_nowait(command)
         return True
     
+    def drain_control_trace_events(self) -> str:
+        journal = getattr(self, "_control_trace", None)
+        return journal.drain_json() if journal is not None else ""
+
     def request_unity_play(self) -> bool:
         """
         Request Unity to start playing (enter play mode).

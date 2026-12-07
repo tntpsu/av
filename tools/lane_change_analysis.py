@@ -164,6 +164,25 @@ def window_mask(f: h5py.File, n: Optional[int] = None) -> np.ndarray:
     return m
 
 
+def _camera_reference_mask(f, n):
+    source = _str(f, 'control/lane_reference_source', n)
+    return np.asarray([str(v).startswith('camera_lane_map_context') for v in source], dtype=bool) if source is not None else np.zeros(n, dtype=bool)
+
+
+def _graded_path_error(f, n):
+    """Independent physical grader; never grade camera steering with its own estimate."""
+    ref = _arr(f, F_REF_CT, n)
+    if ref is None:
+        return None
+    camera = _camera_reference_mask(f, n)
+    if not camera.any():
+        return ref
+    ref = ref.copy()
+    truth, offset = _arr(f, F_RFO, n), _arr(f, F_REF_OFF, n)
+    ref[camera] = (truth-offset)[camera] if truth is not None and offset is not None else np.nan
+    return ref
+
+
 def scored_at_car_series(f: h5py.File, raw: Optional[np.ndarray], n: Optional[int] = None,
                          mode: Optional[str] = None) -> Tuple[Optional[np.ndarray], Dict[str, Any]]:
     """The at-car cross-track series the scorer grades: `raw` (Unity's selected-lane field) with the manoeuvre windows replaced by the
@@ -180,14 +199,14 @@ def scored_at_car_series(f: h5py.File, raw: Optional[np.ndarray], n: Optional[in
     wins = manoeuvre_windows(f, n)
     if not wins:
         return raw, info
-    ref = _arr(f, F_REF_CT, n)
+    ref = _graded_path_error(f, n)
     if ref is None:
         return raw, info
     out = raw.copy()
     k = 0
     for a, b in wins:
         sl = slice(a, min(b, n - 1) + 1)
-        ok = np.isfinite(ref[sl])
+        ok = np.isfinite(ref[sl]) | _camera_reference_mask(f, n)[sl]
         seg = out[sl]
         seg[ok] = ref[sl][ok]
         out[sl] = seg
@@ -207,10 +226,24 @@ def reference_replay(f: h5py.File) -> Dict[str, Any]:
     if off is None or ref is None or rfo is None:
         return {"status": "absent", "n_checked": 0, "n_bad": 0, "max_abs_diff_m": float("nan"), "bad_frames": [], "n_paths": 0,
                 "n_aborted": 0, "path_max_abs_diff_m": float("nan")}
-    m = np.isfinite(off) & np.isfinite(ref) & np.isfinite(rfo)
-    d = np.abs(ref - (rfo - off))
-    bad = m & (d > ALGEBRA_TOL_M)
-    out: Dict[str, Any] = {"n_checked": int(m.sum()), "n_bad": int(bad.sum()), "max_abs_diff_m": float(np.nanmax(d[m])) if m.any() else float("nan"),
+    reference_position = rfo.copy()
+    camera = _camera_reference_mask(f, n)
+    missing_camera = np.zeros(n, dtype=bool)
+    if camera.any():
+        estimates = np.full(n, np.nan)
+        if 'control/lane_feedback_json' in f:
+            for i, raw in enumerate(f['control/lane_feedback_json'][:n]):
+                try:
+                    payload = json.loads(raw.decode() if isinstance(raw, bytes) else str(raw))
+                    estimates[i] = float(payload['state']['road_offset_right_m'])
+                except (ValueError,TypeError,KeyError):
+                    pass
+        reference_position[camera] = estimates[camera]
+        missing_camera = camera & ~np.isfinite(estimates)
+    m = np.isfinite(off) & np.isfinite(ref) & np.isfinite(reference_position)
+    d = np.abs(ref - (reference_position - off))
+    bad = (m & (d > ALGEBRA_TOL_M)) | missing_camera
+    out: Dict[str, Any] = {"n_checked": int((m | missing_camera).sum()), "n_bad": int(bad.sum()), "max_abs_diff_m": float(np.nanmax(d[m])) if m.any() else float("nan"),
                            "bad_frames": [int(i) for i in np.where(bad)[0][:50]], "n_paths": 0, "n_aborted": 0, "path_max_abs_diff_m": float("nan"),
                            "path_bad_frames": []}
     # committed paths: the recorded offset must follow the minimum-jerk path in DISTANCE TRAVELLED rebuilt from the commit frame
@@ -245,7 +278,7 @@ def reference_replay(f: h5py.File) -> Dict[str, Any]:
                 out["n_aborted"] += 1
     out["path_max_abs_diff_m"] = worst if out["n_paths"] else float("nan")
     out["path_bad_frames"] = pbad[:50]
-    if not m.any() and out["n_paths"] == 0:
+    if not m.any() and not missing_camera.any() and out["n_paths"] == 0:
         out["status"] = "no_frames"
     elif bad.any() or pbad:
         out["status"] = "mismatch"
@@ -317,8 +350,21 @@ def replay_in_lane_prediction(f: h5py.File, frame: int, origin_lane: int, length
     lg = np.asarray(f[F_LT_LEAD_GAP][:], dtype=float); ls = np.asarray(f[F_LT_LEAD_SPEED][:], dtype=float)
     if lg.ndim != 2 or t is None or frame >= min(len(lg), n):
         return None
-    est = LeadAccelerationEstimator(cfg.lead_accel_filter_tau_s); traffic = None
+    contract = (snap.get("runtime_contracts") or {}).get("lead_acceleration_samples", LeadAccelerationEstimator.LEGACY_SAMPLE_CONTRACT)
+    if contract not in (LeadAccelerationEstimator.SAMPLE_CONTRACT, LeadAccelerationEstimator.LEGACY_SAMPLE_CONTRACT):
+        return float("nan")  # Explicit unknown contract cannot earn replay agreement.
+    camera_rows = None
+    if contract == LeadAccelerationEstimator.SAMPLE_CONTRACT and (snap.get("trajectory") or {}).get("lane_reference_source") == "camera_lane_map_context":
+        from tools.camera_clock import direct_physics_clock
+        own_clock = direct_physics_clock(f, "vehicle")
+        camera_rows = _camera_reference_mask(f, n)
+        if not own_clock.get("supported") or own_clock.get("observed_valid_frames") != n or not camera_rows[frame]:
+            return float("nan")
+        t = own_clock["timestamps"]  # Same epoch the camera planner actually consumed.
+    est = LeadAccelerationEstimator(cfg.lead_accel_filter_tau_s, sample_contract=contract); traffic = None
     for j in range(max(0, frame - REPLAY_WARMUP_FRAMES), frame + 1):
+        if camera_rows is not None and not camera_rows[j]:
+            continue  # Runtime does not step behavior while camera state is unavailable.
         traffic = LaneTraffic.from_gt_lane_table({"gtLaneLeaderGapM": lg[j].tolist(), "gtLaneLeaderSpeedMps": ls[j].tolist()}, range_offset_m=off)
         est.update(float(t[j]), traffic)
     return float(predict_in_lane_time_s(cfg, lane_width_m, length_m, speed_mps, free_flow_mps, traffic.leader(int(origin_lane)) if traffic else None,
@@ -464,7 +510,7 @@ def curvature_bias(f: h5py.File) -> Dict[str, Any]:
     the path (`slip_kappa_follows_path`). Status: "bias" when slope > 20 m per 1/m and corr > 0.8 in any window; "ok" otherwise; "absent"
     without the fields or without a manoeuvre."""
     n = _n(f)
-    state = _str(f, F_STATE, n); e = _arr(f, F_REF_CT, n); k = _arr(f, F_KPATH, n); t = _time(f, n); v = _arr(f, F_SPEED, n)
+    state = _str(f, F_STATE, n); e = _graded_path_error(f, n); k = _arr(f, F_KPATH, n); t = _time(f, n); v = _arr(f, F_SPEED, n)
     if state is None or e is None or k is None or t is None:
         return {"status": "absent", "windows": [], "n_bias": 0}
     cfg_mpc = (snapshot(f).get("trajectory", {}) or {}).get("mpc", {}) or {}
@@ -574,7 +620,17 @@ def tracking_overhead(f: h5py.File) -> Dict[str, Any]:
         import pose_clock as pc  # type: ignore
     n = _n(f)
     clock = pc.pose_clock(f, n)
-    state = _str(f, F_STATE, n); e = _arr(f, F_REF_CT, n); rfo = _arr(f, F_RFO, n); t = _time(f, n); dur = _arr(f, F_DUR, n)
+    camera_mode = (snapshot(f).get('trajectory') or {}).get('lane_reference_source') == 'camera_lane_map_context'
+    if camera_mode:
+        # Candidate paths and actual poses are sampled at the declared own
+        # physics epoch. Legacy paths retain their historical render-stamp clock.
+        from tools.camera_clock import direct_physics_clock
+        direct = direct_physics_clock(f, 'vehicle')
+        if not direct.get('supported') or direct.get('observed_valid_frames') != n:
+            return dict(status='unavailable', changes=[], rho_planner=None, max_rho_measured=float('nan'),
+                        max_car_p95=float('nan'), car_rate_clock='unavailable', reason='camera_feedback_requires_direct_pose_rate_clock')
+        clock = dict(clock='physics_step', t=direct['timestamps'], evidence=None, native=True)
+    state = _str(f, F_STATE, n); e = _graded_path_error(f, n); rfo = _arr(f, F_RFO, n); t = _time(f, n); dur = _arr(f, F_DUR, n)
     length = _arr(f, F_LEN, n); speed = _arr(f, F_SPEED, n); v_target = _arr(f, F_TARGET_SPEED, n)
     if state is None or e is None or rfo is None or t is None:
         return {"status": "absent", "changes": [], "rho_planner": None, "max_rho_measured": float("nan"), "max_car_p95": float("nan"), "car_rate_clock": clock["clock"]}
@@ -593,7 +649,9 @@ def tracking_overhead(f: h5py.File) -> Dict[str, Any]:
             j += 1
         if j - i >= 10 and (t[j] - t[i]) >= 2.0:            # an aborted change (≈ 1 s of `changing`) is not a sized manoeuvre: no overhead to measure
             # 2026-12-01: the CAR is a pose, on the physics clock; the PATH (offset − error, the pose cancels) is the planner's value on the frame's stamp
-            tt = t[i:j + 1]; car = lateral_rates(*pc.pose_window(clock, t, rfo, i, j)); path = lateral_rates(tt, rfo[i:j + 1] - e[i:j + 1])
+            tt = t[i:j + 1]; car = lateral_rates(*pc.pose_window(clock, t, rfo, i, j))
+            path_series = rfo - e
+            path = lateral_rates(*pc.pose_window(clock, t, path_series, i, j)) if camera_mode else lateral_rates(tt, path_series[i:j + 1])
             cp, pp = float(car.get("accel_p95", float("nan"))), float(path.get("accel_p95", float("nan")))
             rho = (cp / pp - 1.0) if (np.isfinite(cp) and np.isfinite(pp) and pp > 1e-3) else float("nan")
             T = float(np.nanmedian(dur[i:j + 1])) if dur is not None and np.isfinite(dur[i:j + 1]).any() else float(tt[-1] - tt[0])
@@ -618,7 +676,7 @@ def tracking_overhead(f: h5py.File) -> Dict[str, Any]:
         i = j + 1
     status = "absent" if not out else ("over_budget" if any(c["car_over_budget"] for c in out) else ("under_reserved" if any(c["under_reserved"] for c in out) else "ok"))
     rhos = [c["rho_measured"] for c in out if c["rho_measured"] is not None]
-    return {"status": status, "changes": out, "rho_planner": rho_pl, "budget": budget, "car_rate_clock": clock["clock"], "car_rate_clock_label": pc.label(clock),
+    return {"status": status, "changes": out, "rho_planner": rho_pl, "budget": budget, "car_rate_clock": clock["clock"], "car_rate_clock_label": "direct native physics metadata" if camera_mode else pc.label(clock), "path_rate_clock": "direct_native_physics" if camera_mode else "render_stamp",
             "max_rho_measured": float(max(rhos)) if rhos else float("nan"), "max_car_p95": float(max(c["car_p95"] for c in out)) if out else float("nan")}
 
 

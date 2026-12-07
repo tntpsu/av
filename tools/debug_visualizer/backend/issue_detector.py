@@ -342,6 +342,20 @@ def detect_issues(recording_path: Path, analyze_to_failure: bool = False) -> Dic
             else:
                 return {"error": "No data found in recording"}
 
+            from tools.camera_lane_feedback import analyze_camera_lane_feedback
+            _camera_feedback = analyze_camera_lane_feedback(f)
+            if _camera_feedback.get('requested'):
+                for _kind, _rows, _severity, _description in (
+                    ('camera_feedback_contract_error', _camera_feedback.get('contract_error_frames', []), 'high', 'Camera steering source, clocks or uncertainty record is inconsistent'),
+                    ('camera_steering_unavailable', sorted(set(_camera_feedback.get('unavailable_frames', [])) | set(_camera_feedback.get('physics_unavailable_frames', []))), 'medium', 'Camera command unavailable at input or actual physics use; inspect priming and explicit stop trace'),
+                    ('camera_feedback_propagated', _camera_feedback.get('degraded_frames', []), 'medium', 'Camera state propagated from the last accepted observation')):
+                    if _rows:
+                        issues.append(dict(frame=int(_rows[0]),end_frame=int(_rows[-1]),type=_kind,severity=_severity,
+                            description=_description,duration=len(_rows)))
+                if any('row' not in e for e in _camera_feedback.get('failures', [])):
+                    issues.append(dict(frame=0,end_frame=max(0,num_frames-1),type='camera_feedback_contract_error',severity='high',
+                        description='Recording-level camera command provenance failed; inspect the command trace',duration=num_frames))
+
             # Scorer frame/clock resolution (T-PHILVIZ-FRAME-PARITY): `scored["lateral_error"]` is the car's lane
             # error in the scored frame (at_car when recorded); `scored["out_of_lane_mask"]` is the scorer's GT
             # out-of-lane test. Detectors about the CONTROLLER'S INPUT (reference geometry, MPC GT contract,

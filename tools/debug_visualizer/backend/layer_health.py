@@ -77,6 +77,13 @@ class LayerHealthAnalyzer:
         """
         with h5py.File(self.path, 'r') as f:
             n_frames = self._frame_count(f)
+            from tools.camera_lane_feedback import analyze_camera_lane_feedback
+            self._camera_feedback = analyze_camera_lane_feedback(f)
+            self._camera_unavailable = set(self._camera_feedback.get('unavailable_frames', [])) | set(self._camera_feedback.get('physics_unavailable_frames', []))
+            self._camera_degraded = set(self._camera_feedback.get('degraded_frames', []))
+            self._camera_errors = set(self._camera_feedback.get('contract_error_frames', []))
+            if any('row' not in e for e in self._camera_feedback.get('failures', [])):
+                self._camera_errors = set(range(n_frames))
             self._speed_owner_mode = self._read_speed_owner_mode(f)
             # Lateral error and dt come from the scorer's frame/clock, not the raw lookahead field / recorded clock.
             self._frames = resolve_scoring_frames(f, n_frames)
@@ -157,6 +164,7 @@ class LayerHealthAnalyzer:
             "frames": frames,
             "summary": summary,
             "scoring_frames": scoring_frame_labels(self._frames) if self._frames is not None else None,
+            "camera_feedback": {k:self._camera_feedback.get(k) for k in ('requested','status','source_counts','moving_available_pct')},
         }
 
     # ── Per-layer scorers ─────────────────────────────────────────────────────
@@ -239,6 +247,16 @@ class LayerHealthAnalyzer:
     def _score_control(self, f: h5py.File, i: int) -> dict:
         score = 1.0
         flags = []
+        # Operator health only; the official scoring ruler is unchanged.
+        if i in getattr(self, '_camera_errors', set()):
+            flags.append('camera_feedback_contract_error')
+            score = 0.0
+        elif i in getattr(self, '_camera_unavailable', set()):
+            flags.append('camera_steering_unavailable')
+            score = .5
+        elif i in getattr(self, '_camera_degraded', set()):
+            flags.append('camera_feedback_propagated')
+            score = .8
 
         # Lateral error (weight 0.40) — the SCORED frame (at the car when the recording carries it), not ref_x.
         lat_err = abs(self._scored_lateral_error(f, i))

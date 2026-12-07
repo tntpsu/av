@@ -194,6 +194,7 @@ public float speedLimitPreviewMaxTDelta = 0.15f;
     private int maxPendingVehicleStateSends = 4;
     private float sourceBundleDeadlineMs = 100.0f;
     private bool controlRequestInFlight = false;
+    private bool cameraFeedbackPollingActive = false;
     private float controlRequestStartRealtime = 0f;
     private float lastNonZeroSpeedLimit = 0f;
 private float? lastCarT = null;
@@ -976,6 +977,15 @@ private float? lastCarT = null;
             lastShutdownCheckTime = Time.time;
         }
         
+        // A bounded camera command must not wait for the slower sensor-publication
+        // cadence. Poll at the render cadence while that source is active, retaining
+        // one in-flight request. Repeated GETs preserve the original command identity
+        // and absolute physics deadline; they cannot renew observation freshness.
+        if (!useFixedUpdateBridgeLoop && cameraFeedbackPollingActive && enableAVControl && !controlRequestInFlight)
+        {
+            StartCoroutine(RequestControlCommands(currentUpdateSequence));
+        }
+
         // Send vehicle state and receive control commands (Update-driven when not GT sync).
         if (!useFixedUpdateBridgeLoop)
         {
@@ -2311,10 +2321,14 @@ private float? lastCarT = null;
                     {
                         Debug.Log($"[COMMAND RECEIVED] AVBridge: Applying controls - steering={command.steering:F3}, throttle={command.throttle:F3}, brake={command.brake:F3}");
                     }
+                    cameraFeedbackPollingActive = command.feedback_deadline_enabled;
                     carController.SetAVControls(
                         command.steering,
                         command.throttle,
-                        command.brake
+                        command.brake,
+                        command.trace_session,
+                        command.trace_seq,
+                        command.feedback_deadline_enabled ? command.feedback_deadline_physics_s : -1
                     );
                     // T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the planner's target lane drives the selected lane (GT fields + radar association).
                     if (command.target_lane_index >= 0 && groundTruthReporter != null)
@@ -2389,6 +2403,16 @@ private float? lastCarT = null;
                     $"duration={duration:F3}s, frame={Time.frameCount}, time={Time.time:F3}s)"
                 );
             }
+        }
+        // Coroutine completion resumes after Update. Waiting for the next Update
+        // to start another poll inserts an idle render frame (30Hz at60Hz).
+        // Keep exactly one request continuously in flight for bounded camera
+        // feedback. The new coroutine yields on its request; no busy-wait or
+        // recursive synchronous polling. Legacy and fixed-step GT paths retain
+        // their publication-driven polling.
+        if (cameraFeedbackPollingActive && enableAVControl && !useFixedUpdateBridgeLoop && isActiveAndEnabled)
+        {
+            StartCoroutine(RequestControlCommands(currentUpdateSequence));
         }
     }
     
@@ -3469,6 +3493,10 @@ private float? lastCarT = null;
 [System.Serializable]
 public class ControlCommand
 {
+    public string trace_session = "";
+    public long trace_seq;
+    public double feedback_deadline_physics_s = -1;
+    public bool feedback_deadline_enabled = false;
     public float steering;  // -1.0 to 1.0
     public float throttle;  // -1.0 to 1.0 (negative = reverse)
     public float brake;     // 0.0 to 1.0

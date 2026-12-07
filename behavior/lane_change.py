@@ -435,7 +435,13 @@ class LeadAccelerationEstimator:
     the loop's uneven frames reads ±0.1–0.15 m/s² around the truth. The estimate restarts when the lane has no leader or its gap jumps
     (LEAD_RESET_GAP_JUMP_M). The harness and `tools/lane_change_analysis.decision_contract` run this same class over their frames."""
 
-    def __init__(self, tau_s: float):
+    SAMPLE_CONTRACT = "idempotent_same_native_epoch_v1"
+    LEGACY_SAMPLE_CONTRACT = "duplicate_epoch_reset_v0"
+
+    def __init__(self, tau_s: float, *, sample_contract: str = SAMPLE_CONTRACT):
+        if sample_contract not in (self.SAMPLE_CONTRACT, self.LEGACY_SAMPLE_CONTRACT):
+            raise ValueError("Unknown lead-acceleration sample contract")
+        self.sample_contract = sample_contract
         self.tau_s = max(0.0, float(tau_s))
         self._state: Dict[int, Tuple[float, float, float, float]] = {}      # lane → (t, leader speed, leader gap, filtered acceleration)
 
@@ -443,8 +449,15 @@ class LeadAccelerationEstimator:
         seen = set()
         for lane, nb in traffic.leaders.items():
             lane = int(lane); seen.add(lane); prev = self._state.get(lane)
-            if prev is None or t <= prev[0] or abs(float(nb.gap_m) - prev[2]) > LEAD_RESET_GAP_JUMP_M:
+            if prev is None or t < prev[0] or abs(float(nb.gap_m) - prev[2]) > LEAD_RESET_GAP_JUMP_M:
                 self._state[lane] = (float(t), float(nb.speed_mps), float(nb.gap_m), 0.0)
+                continue
+            if t == prev[0]:
+                if self.sample_contract == self.LEGACY_SAMPLE_CONTRACT:
+                    self._state[lane] = (float(t), float(nb.speed_mps), float(nb.gap_m), 0.0)
+                # Re-reading one native sensor packet adds no time or evidence.
+                # Keep its braking estimate: resetting to zero makes the in-time
+                # guard optimistically treat a braking lead as constant-speed.
                 continue
             dt = float(t) - prev[0]
             raw = (float(nb.speed_mps) - prev[1]) / dt

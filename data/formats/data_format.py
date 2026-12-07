@@ -386,6 +386,8 @@ class VehicleState:
     acc_no_detect_run_length: float = 0.0
 
     physics_clock_json: str = ""
+    command_trace_events_json: str = ""
+    control_client_events_json: str = ""
 
 @dataclass
 class ControlCommand:
@@ -976,6 +978,10 @@ class ControlCommand:
     interframe_last_e_lat: float = 0.0       # Last GT e_lat used by inter-frame
     interframe_last_e_heading: float = 0.0   # Last GT heading used by inter-frame
     interframe_dt_actual: float = 0.0        # Actual inter-frame dt (seconds)
+
+    # Camera feedback contract, appended to preserve positional construction.
+    mpc_state_feedback_active: Optional[float] = None
+    lane_feedback_json: str = ''
 
 
 @dataclass

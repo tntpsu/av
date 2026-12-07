@@ -2423,6 +2423,7 @@ class VehicleState(BaseModel):
     fixedDeltaTime: float = 0.02
     unityTime: float = 0.0
     physicsClockJson: Optional[str] = None
+    commandTraceEventsJson: Optional[str] = None
     unityFrameCount: int = 0
     unityDeltaTime: float = 0.0
     unitySmoothDeltaTime: float = 0.0
@@ -2629,6 +2630,10 @@ class ControlCommand(BaseModel):
     sun_altitude_deg: float = -1.0  # Sun altitude (0=horizon, 90=overhead, -1=no change)
     sun_azimuth_deg: float = -1.0   # Sun azimuth (0=north, 90=east, -1=no change)
     target_lane_index: int = -1     # T-CAP-MULTILANE-HIGHWAY Phase 2: the planner's target lane (0 = left); -1 = not set. Unity reads it; the radar follows it from Phase 3
+    trace_session: str = ""
+    trace_seq: int = 0
+    feedback_deadline_physics_s: float = -1.0
+    feedback_deadline_enabled: bool = False
     rolling_start_speed_mps: float = 0.0   # T-CAP-ROLLING-START (2026-11-25): > 0 = start the drive at this speed; Unity applies it once, on the first command carrying it
 
 
@@ -3369,13 +3374,30 @@ async def get_latest_camera_frame(camera_id: str = "front_center"):
 
 
 @app.get("/api/camera/latest/raw")
-async def get_latest_camera_frame_raw(camera_id: str = "front_center"):
+async def get_latest_camera_frame_raw(camera_id: str = "front_center", after_frame_id: Optional[int] = None, wait_ms: int = 0):
     """
     Latest frame as raw RGB uint8 (HxWx3) octet-stream.
     Metadata in X-AV-* headers — avoids JPEG re-encode for the Python AV stack client.
     """
     global latest_camera_frame, latest_camera_frames
     camera_key = _normalize_camera_id(camera_id)
+    if after_frame_id is not None:
+        # Conditional latest-frame reads avoid repeatedly transferring an entire
+        # RGB image while the producer has not advanced. Awaiting yields to all
+        # vehicle/control requests; the wait is bounded independently of clients.
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + max(0, min(100, int(wait_ms))) / 1000.0
+        while True:
+            current_id = latest_frame_ids_by_id.get(camera_key)
+            if current_id is None and camera_key == "front_center":
+                current_id = latest_frame_id
+            parsed_id = _parse_optional_int(current_id)
+            if parsed_id is not None and parsed_id != after_frame_id:
+                break
+            remaining = deadline - loop.time()
+            if remaining <= 0:
+                return Response(status_code=204)
+            await asyncio.sleep(min(.002, remaining))
     frame = latest_camera_frames.get(camera_key)
     if frame is None and camera_key == "front_center":
         frame = latest_camera_frame
@@ -3527,7 +3549,7 @@ async def get_next_camera_frame_raw(camera_id: str = "front_center"):
 
 
 @app.get("/api/vehicle/state/latest")
-async def get_latest_vehicle_state():
+async def get_latest_vehicle_state(own_history_after_physics_s: Optional[float] = None):
     """
     Get latest vehicle state (for AV stack processing).
     
@@ -3541,6 +3563,37 @@ async def get_latest_vehicle_state():
 
     sanitized_state, replacements = _sanitize_json_compatible(latest_vehicle_state)
     _record_vehicle_state_sanitization(replacements, context="get_latest_vehicle_state")
+    if own_history_after_physics_s is not None:
+        if not math.isfinite(own_history_after_physics_s) or own_history_after_physics_s < 0:
+            raise HTTPException(status_code=400, detail="Own-history cursor must be a finite physics epoch")
+        from physics_clock_contract import parse_physics_clock
+        # Reuse the existing bounded receive queue. Do not consume FIFO state or
+        # fabricate samples across a transport hole. The latest pose and this
+        # history share one response/upper epoch, so no future sample leaks in.
+        end = parse_physics_clock(sanitized_state.get('physicsClockJson'), expected_kind='vehicle',
+                                  expected_unity_frame_count=sanitized_state.get('unityFrameCount'))
+        history = []
+        if end.clock is not None and end.clock.pose_clock_supported:
+            fields = ('unityFrameCount','unityTime','physicsClockJson','position','rotation',
+                      'angularVelocity','speed','wheelSteerAngleActual')
+            seen = set()
+            for state in tuple(vehicle_state_queue) + (sanitized_state,):
+                # Render time is >= its physics epoch. This cheap lower filter
+                # avoids parsing the older seconds of a normally full queue.
+                stamp = state.get('unityTime')
+                if not isinstance(stamp, (int,float)) or stamp <= own_history_after_physics_s:
+                    continue
+                clock = parse_physics_clock(state.get('physicsClockJson'), expected_kind='vehicle',
+                                            expected_unity_frame_count=state.get('unityFrameCount'))
+                if clock.clock is None or not clock.clock.pose_clock_supported:
+                    continue
+                epoch = clock.clock.physics_time_s
+                if not own_history_after_physics_s < epoch <= end.clock.physics_time_s or epoch in seen:
+                    continue
+                seen.add(epoch)
+                history.append((epoch, {key:state[key] for key in fields if key in state}))
+            history.sort(key=lambda row:row[0])
+        sanitized_state = dict(sanitized_state, _camera_own_sensor_history=[row[1] for row in history])
     return sanitized_state
 
 

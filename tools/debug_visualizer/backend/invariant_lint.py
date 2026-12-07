@@ -344,6 +344,50 @@ def check_direct_physics_clock(f: h5py.File) -> Dict[str, Any]:
                     fields=fields, motivated_by=ref)
 
 
+def check_command_application_clock(f: h5py.File) -> Dict[str, Any]:
+    """Selected-image and actual command-application clocks agree across all writers."""
+    from tools.command_clock import FIELDS, analyze_command_clock
+    fid, title, ref = 'command_application_clock', 'Image-to-physics command provenance', 'command trace contract (2026-12-06)'
+    if not any(field in f for field in FIELDS):
+        return _skip(fid, title, list(FIELDS), ref)
+    report = analyze_command_clock(f)
+    summary = report['summary']
+    failures = report['failures']
+    severity = ('WARN' if report.get('reason') == 'missing_command_trace_values' else
+                ('FAIL' if failures or not report['supported'] else ('PASS' if report.get('pass_metadata_gate') else 'WARN')))
+    details = (f"{summary.get('verified_primary_commands', 0)} verified primary physics commands; "
+               f"{summary.get('startup_commands', 0)} startup; {len(failures)} provenance errors. "
+               "Queue supersession and end-censored commands retained; no host/simulation clock conversion. "
+               "This checks provenance, not controller qualification.")
+    startup = summary.get('startup_unapplied_physics_rows', 0)
+    if startup:
+        details += f' {startup} unavailable startup physics rows before first traced application; no healthy authority credit.'
+        if severity == 'PASS': severity = 'WARN'
+    if failures:
+        details += ' First errors: ' + '; '.join(str(x.get('reason')) for x in failures[:3])
+    return _finding(fid, title, severity, details, value=len(failures), threshold='complete causal source/stage identities, no event gaps',
+                    fields=list(FIELDS), motivated_by=ref)
+
+
+def check_camera_lane_feedback(f: h5py.File) -> Dict[str, Any]:
+    """One source/epoch/budget convention shared by the CLI and PhilViz."""
+    from tools.camera_lane_feedback import analyze_camera_lane_feedback
+    report = analyze_camera_lane_feedback(f)
+    fid, title, ref = 'camera_lane_feedback', 'Camera steering source and physical uncertainty budget', 'camera feedback contract (2026-12-06)'
+    fields = ['control/lane_feedback_json', 'control/lane_reference_source', 'control/mpc_state_feedback_active']
+    if not report['requested']:
+        return _skip(fid, title, fields, ref)
+    details = (f"{report.get('available_frames',0)} available camera frames; "
+               f"{len(report.get('unavailable_frames',[]))} unavailable/priming; "
+               f"moving availability {report.get('moving_available_pct')}%; {len(report['failures'])} source/clock/budget errors. "
+               "Map localization/planning and simulated own sensors remain declared assistance.")
+    if report['failures']:
+        details += ' First: ' + '; '.join(str(e.get('reason')) for e in report['failures'][:3])
+    return _finding(fid, title, report['status'], details, value=len(report['failures']),
+                    threshold='0.10m position/heading;0.05m delivery;0.30m total; explicit source and independent epochs',
+                    fields=fields, motivated_by=ref)
+
+
 def _sign_agreement(a: np.ndarray, b: np.ndarray, mask: np.ndarray, expect_opposite: bool = False):
     sa, sb = np.sign(a[mask]), np.sign(b[mask])
     if expect_opposite:
@@ -2876,7 +2920,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 
 
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
-    check_clock, check_selected_camera_capture_clock, check_direct_physics_clock, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
+    check_clock, check_selected_camera_capture_clock, check_direct_physics_clock, check_command_application_clock, check_camera_lane_feedback, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_stale_speed_hold_binding, check_traffic_actor_reaction,
     check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_standstill_creep, check_pose_clock_physics_step, check_spawn_pose, check_rolling_start_speed, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
 ]

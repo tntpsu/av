@@ -1,12 +1,15 @@
 # Operational Design Domain (ODD)
 
+**Camera-led lane feedback released — 2026-12-07 08:04 EST:** `camera_lane_map_context` is the normal lateral-feedback default. All 39 registered cases in each display regime pass (78 unique cells), five matched baseline/camera pairs per regime pass, and both normal-default loading probes pass. Minimum actual moving camera-command availability 99.1786%; minimum layer 96.0037; minimum empirical position/body/course three-sigma coverage 100.0000%; maximum lane-position estimation error 0.05526 m. Measured maneuver tracking overhead is at most 0.1950, within the unchanged 0.50 reserve. The frozen refined CNN, speeds, controller laws/gains, scoring bars and 200 ms native freshness deadline are unchanged. Maps still provide route geometry and assisted GNSS/map-station localization; own sensors are simulated, and rear traffic remains `gt_lane_table`. Raw truth stays separate for grading/protection; unavailable camera state requests a stop and never a truth-steering fallback. Eighty byte-identical qualified recordings are published; failed and interrupted attempts remain uncredited. Rollback: `config/exp_ab_lane_reference_lane_model.yaml`. See `docs/plans/perception-lane-feedback-integration-report-2026-12-06.md` and `data/reports/perception_lane_feedback_release_2026-12-06.json`. O4 topology/route intent, then exits and merges, is next; implementation plan: `docs/plans/o4-exits-onramps-master-plan-2026-12-06.md`.
+
+
 Defines where, when, and how this AV system is designed to operate.
 
 ---
 
 ## System Capabilities
 
-- **Primary function:** Map/Unity-assisted lane keeping and registered traffic maneuvers on synthetic tracks and open I-79 corridor sections. The car is scored against the selected lane at the car (`ground_truth/selected_lane_cross_track_road_frame_at_car`).
+- **Primary function:** Camera-led lateral feedback with mapped planning/localization and simulated rear-traffic assistance for lane keeping and registered traffic maneuvers on synthetic tracks and open I-79 corridor sections. The car is scored against the selected lane at the car (`ground_truth/selected_lane_cross_track_road_frame_at_car`).
 - **Speed is scored (2026-10-11):** the `SpeedCompliance` layer grades utilisation of the allowed speed; the unified velocity profile is the ONLY curve-speed owner (`trajectory.speed_owner_mode: unified_profile` since 2026-10-18; `lateral_accel_budget_g` 0.08 → 0.10 on 2026-11-11 → **0.12 on 2026-11-19**)
 - **Speed governed:** today's target is 12.0 m/s on every road (15 m/s on the highway ACC scenarios), curve-capped by the 0.12 g velocity profile; 25 m/s was validated once on autobahn_30 under the NMPC (2026-03, disabled since) and is historical, not current
 - **Single scripted traffic actor supported for Step 5 ACC validation**
@@ -44,12 +47,12 @@ second actor). Intersections and pedestrians stay out of the ODD; mixed traffic 
 ## Sensor Assumptions
 
 - **Single forward camera** — Unity renders at 60 FPS; the Python pipeline runs at ~21.6 Hz (the '13 FPS' figure was a synthetic capture counter, fixed 2026-10-05)
-- **Lane detection:** the refined segmentation CNN is active on every frame (`segnet_best.pt`, SHA256 `0f248764…`, format `segnet_rgb_refine_v1`, promoted 2026-12-05). All 39 registered cases pass in each display state. Steering still uses map/Unity lane-position feedback. Training workflow and consumed-test restrictions: `training/TRAINING_GUIDE.md`; validation: `data/reports/o5_perception_model_promotion_2026-12-05.json`.
+- **Lane detection:** the refined segmentation CNN is active on every frame (`segnet_best.pt`, SHA256 `0f248764…`, format `segnet_rgb_refine_v1`, promoted 2026-12-05). All 39 registered cases pass in each display state. Steering now consumes the shared camera-derived body/course/lane state with static map context; unavailable feedback requests a stop. The qualified default and all retained assistance are pinned in `data/reports/perception_lane_feedback_release_2026-12-06.json`. Training workflow and consumed-test restrictions: `training/TRAINING_GUIDE.md`; validation: `data/reports/o5_perception_model_promotion_2026-12-05.json`.
 - **CV pipeline** only via the `--use-cv` flag, or when the segmentation checkpoint is missing
 - **Simulated forward radar/lead telemetry** for Step 5 ACC scenarios
 - **Lead association is producer-side and single-target only**
-- **No LIDAR or GPS**
-- **Ground truth reporter** provides `roadGrade` from track geometry
+- **No LIDAR. Assisted GNSS/map station:** simulated global planar position and a first-frame map-station seed support localization; this is not validated noisy physical GPS. Scalar speed, gyro, own wheel and yaw-free gravity are simulated own-sensor inputs.
+- **Static map geometry** provides grade, curvature and lane topology for planning; raw ground truth is retained separately for independent grading/protection.
 - **Pitch/roll telemetry** reflects chassis orientation, not road surface (Unity WheelCollider suspension keeps chassis level)
 
 ---
@@ -161,7 +164,7 @@ All layers must be ≥95 to pass (not 60/80). See `feedback_layer_score_threshol
 16-cell round-3 A/B (L2, C1, s_loop, highway_65; both cadence regimes; all preregistered criteria met). Perception is 97.5–100 on B;
 all other layers stay within 0.31 of A. One extra awake mask capture each on hairpin_15 and hill_highway gives Perception 100 and every layer ≥ 95.
 These are not a both-regime gate on the other traffic scenarios, dense/abort cases, or every real-road geometry. The one-line completion uses
-the lane model's width and the existing GT lookahead depth; lateral steering still follows the map lane model. This is not vision-only driving.
+the lane model's width and the existing GT lookahead depth; at that historical checkpoint lateral steering still followed the map lane model (superseded by the qualified camera-feedback release above). This is not vision-only driving.
 Full rollback: `config/exp_ab_perception_ego_lane_decoder_legacy.yaml`. The accuracy-aware scorer includes Perception in lane-change gates with
 no report-only exemption. Hairpin/hill speed-profile warnings and the hairpin map-odometer warning also occur in the registered goldens and remain open.
 

@@ -7310,10 +7310,8 @@ def analyze_recording_summary(
                 np.array(f['control/mpc_e_heading'][:])
                 if 'control/mpc_e_heading' in f else None
             )
-            data['mpc_using_ground_truth'] = (
-                np.array(f['control/mpc_using_ground_truth'][:])
-                if 'control/mpc_using_ground_truth' in f else None
-            )
+            from tools.feedback_contract import mpc_state_feedback_active
+            data['mpc_using_ground_truth'] = mpc_state_feedback_active(f)
             data['mpc_gt_cross_track_m'] = (
                 np.array(f['control/mpc_gt_cross_track_m'][:])
                 if 'control/mpc_gt_cross_track_m' in f else None

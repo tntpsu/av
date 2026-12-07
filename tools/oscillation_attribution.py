@@ -450,7 +450,8 @@ def analyze_oscillation_attribution(
         speed_raw = _read_1d(f, "vehicle/speed", n_ctrl)
         teleport_raw = _read_1d(f, "control/teleport_detected", n_ctrl)
         mpc_e = _read_1d(f, "control/mpc_e_lat", n_ctrl)
-        mpc_on = _read_1d(f, "control/mpc_using_ground_truth", n_ctrl)
+        from tools.feedback_contract import mpc_state_feedback_active
+        mpc_on = mpc_state_feedback_active(f, n_ctrl)
         if mpc_e is not None and mpc_on is not None and lat is not None:
             n = min(len(mpc_e), len(mpc_on), len(lat))
             m = mpc_on[:n] > 0.5

@@ -1,0 +1,65 @@
+{
+  "status": "PASS_DUPLICATE_SAMPLE_FIX_DEVELOPMENT_PREFLIGHT",
+  "recorded_at": "2026-12-06T23:55:37.689428-05:00",
+  "original_failed_case": "9d67d064bc7a19c0e8037e44cfa862a0dd178d21fc691b8696cef772eaf68e70",
+  "old_behavior_source_sha256": "513270348beea1310f8c858a38c0960aac4662b4b70e93889ba38bc897847db1",
+  "corrected_behavior_source_sha256": "58cfc5009955071e8cbe6f23b9e5f4ed793a1292cfd06ba12840e8dba2e8ec8d",
+  "duplicate_epochs_before_improper_commit": 83,
+  "commit_counterfactual": {
+    "row": 698,
+    "time_s": 32.9199883361678,
+    "duplicate": false,
+    "lead_speed_mps": 7.363411903381348,
+    "old_accel": -0.11502151686103301,
+    "idempotent_accel": -0.48968233891293883,
+    "recorded_prediction_s": 5.349999904632568,
+    "old_prediction_s": 5.349999999999989,
+    "idempotent_prediction_s": 5.649999999999988
+  },
+  "source_correction": "Same native timestamp adds no new observation; retain braking filter. Backwards/new-leader/absent reset semantics unchanged.",
+  "unchanged_guard": {
+    "max_duration_s": 6.0,
+    "model_margin_s": 0.5,
+    "acceptance_limit_s": 5.5,
+    "confirmation_s": 1.0
+  },
+  "functional_tests": "108passed",
+  "regression": {
+    "status": "PASS",
+    "parallel_exit": 0,
+    "parallel_summary": "=== 6864 passed, 16 skipped, 8 xfailed, 151316 warnings in 102.45s (0:01:42) ===",
+    "parallel_hardware_misses_passed_unchanged_in_isolation": [],
+    "integration_summary": "======================== 14 passed, 3 warnings in 1.13s ========================",
+    "timing_summary": "========= 4 passed, 6902 deselected, 1 xpassed, 174 warnings in 4.12s =========="
+  },
+  "preflight": [
+    {
+      "regime": "awake",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_preflight-duplicate-v1_20261206/recording_20261206_234830.h5",
+      "recording_sha256": "b02c098fd24c0a7c7862111f9c66da0999c51de25ff583f858526e36f01d3e6c",
+      "pass_": true,
+      "lane_changes": 0,
+      "camera_availability_pct": 99.44444444444444
+    },
+    {
+      "regime": "asleep",
+      "recording": "/Users/philtullai/av/data/training_recordings/perception_feedback_preflight-duplicate-v1_20261206/recording_20261206_235016.h5",
+      "recording_sha256": "ccfb89097d678909fe4ce780e5b4e7ad9af2b43757108aa44df1efb06d104694",
+      "pass_": true,
+      "lane_changes": 0,
+      "camera_availability_pct": 99.5965030262273
+    }
+  ],
+  "release_credit": false,
+  "release_rule": "All older runtime captures excluded; fresh20paired+78uniqueBmatrix required on corrected source",
+  "implementation_contract": "idempotent_same_native_epoch_v1",
+  "historical_missing_marker_contract": "duplicate_epoch_reset_v0",
+  "reproducer": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/perception-feedback-live-20261206/replay_duplicate_diagnosis.py",
+    "sha256": "4bf59cc548512c5b98632ee46f0cbe3c964149bbd953296577044f9bba9880e3",
+    "output": "c7-clock-diagnosis-replay.json",
+    "preserves_original_diagnosis": true,
+    "verification": "PASS exact old/new prediction reproduction across all29diagnostic rows",
+    "replay_output_sha256": "cac9b03ff4b103f09df19d03317555e648c1aa6c4c513635adb91032ce62562a"
+  }
+}

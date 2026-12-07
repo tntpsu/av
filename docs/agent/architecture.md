@@ -1,6 +1,22 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-06 10:18 — direct physics timing and native motion shadow validated; camera-control gates remain. Previous: 2026-12-06 08:14 — capture-clock gate and causal geometry replay verified; motion/command-age and uncertainty gates remain.
+**Last updated:** 2026-12-07 08:04 EST — camera feedback qualified and default; O4 planning next. Previous: 2026-12-06 18:12 — camera maneuver preflight passes after new-frame transport fix; qualification next.
+
+**Camera-led lane feedback released — 2026-12-07 08:04 EST:** `camera_lane_map_context` is the normal lateral-feedback default. All 39 registered cases in each display regime pass (78 unique cells), five matched baseline/camera pairs per regime pass, and both normal-default loading probes pass. Minimum actual moving camera-command availability 99.1786%; minimum layer 96.0037; minimum empirical position/body/course three-sigma coverage 100.0000%; maximum lane-position estimation error 0.05526 m. Measured maneuver tracking overhead is at most 0.1950, within the unchanged 0.50 reserve. The frozen refined CNN, speeds, controller laws/gains, scoring bars and 200 ms native freshness deadline are unchanged. Maps still provide route geometry and assisted GNSS/map-station localization; own sensors are simulated, and rear traffic remains `gt_lane_table`. Raw truth stays separate for grading/protection; unavailable camera state requests a stop and never a truth-steering fallback. Eighty byte-identical qualified recordings are published; failed and interrupted attempts remain uncredited. Rollback: `config/exp_ab_lane_reference_lane_model.yaml`. See `docs/plans/perception-lane-feedback-integration-report-2026-12-06.md` and `data/reports/perception_lane_feedback_release_2026-12-06.json`. O4 topology/route intent, then exits and merges, is next; implementation plan: `docs/plans/o4-exits-onramps-master-plan-2026-12-06.md`.
+
+## Camera-led lateral-feedback contract
+
+`perception/lane_inputs.py` admits typed native-clock own sensors and yaw-free gravity. `lane_geometry.py` fits observed pixels against declared static geometry; `lane_association.py` retains boundary identity, including single-edge inference. `lane_state.py` propagates separate body/course/position estimates and persistent uncertainty floors; `lane_estimator.py` owns causal history, image updates, eligibility and bounded reacquisition. The calibrated recent-gyro envelope is preserved in nonmutating prediction and interpolation.
+
+`av_stack/lane_feedback.py` projects one estimate into compatibility controller slots after removing raw pose/lateral/heading/course truth. Both camera and inter-frame writers, Stanley/blends, PP fallback, NMPC and lane-change behavior share that view and the same distance-parameterized path. Raw truth is recorded separately and used only for independent grading/localization/protection; a protection intervention disqualifies a qualifying drive. Existing course-yaw lead and controller gains remain unchanged.
+
+After neural inference, an optional bridge request reads actual native own-sensor samples from the existing bounded receive queue. Samples are causal, deduplicated, whitelisted and nonconsuming; a real missing history remains unavailable. The map odometer integrates declared planar localization deltas once, with estimated lateral correction. Placeholder recorded world velocity is never a course input.
+
+The command journal distinguishes enqueue, HTTP, native receipt, input copy and first physics use. Native deadlines are absolute and bounded by both own-input and accepted-image epochs. Expiry holds last fresh steering, removes throttle and brakes; repeated GETs cannot renew freshness. Camera-only polling keeps one asynchronous request in flight; conditional image prefetch avoids duplicate image transfers. Unavailable state requests an explicit stop without invoking truth steering. Startup and expired intervals never earn healthy camera-authority credit.
+
+Release qualification is external evidence in the canonical report, not a self-certifying observer flag. The normal source is camera_lane_map_context; map/Unity lane_model remains an explicit rollback. Map station/geometry, simulated own sensors and GT rear-traffic assistance remain declared. Read the integration report before changing this contract.
+
+
 
 ---
 
@@ -33,11 +49,11 @@ Unity (C#)
 
 ## Core Architectural Philosophy: Map + Perception
 
-**Current sources:** the camera model supplies detected lane geometry and perception health/accuracy. Stored maps supply road geometry and planning context. The active lane model also consumes privileged Unity vehicle/lane state for lateral feedback; rear traffic comes from Unity. Detector validation does not establish sensor-derived steering or localization.
+**Current sources:** Camera geometry and simulated own sensors provide the shared lateral position, body heading and course estimates for every steering writer. Maps provide planning geometry and assisted GNSS/map-station localization. Raw Unity pose is retained separately for independent grading/protection; rear traffic remains simulated gt_lane_table assistance. See the source/clock contract above and the registered release report.
 
-**Capture-aligned geometry — 2026-12-06:** Four first-attempt 60 s capture-clock cells (highway/hairpin × awake/asleep) PASS: all 5,163 images have matching, monotonic direct capture metadata; both asleep cells have no physical display wake; all layers>=95, zero collision/e-stop/lint FAIL. Hairpin WARNs retained. Median image-minus-vehicle time is about -33 ms awake/-50 ms asleep; these are not command ages. The new offline `perception/capture_context.py` and `tools/analyze/analyze_capture_lane_geometry.py` use a causal prior sensor anchor and explicit plan-view→3D surface-station conversion. All 5,049 moving/keep frames have geometry estimates; 4,415 have interpolated physics-clock development grades and 634 edge-ambiguous epochs remain censored. Per-drive position abs p95 1.83–3.31 cm, world body-heading 0.207–0.409°. No control qualification follows. PhilViz now checks direct capture identity/progression; historical missing fields SKIP, explicit unknowns WARN, contradictions FAIL. Full regression 6601 passed / 17 skipped / 8 xfailed; isolated timing 4 passed + 1 XPASS; 21 new mechanism checks pass. Report: `docs/plans/perception-capture-alignment-report-2026-12-06.md`; canonical JSONs: `data/reports/perception_capture_clock_validation_2026-12-06.json`, `perception_capture_geometry_development_2026-12-06.json`. NN/config/controller/scorer unchanged. Next: native-clock motion replay, exact capture-pose/command epochs, uncertainty calibration and maneuver association before a shared reference switch. Scratch captures remain outside production score/history; generated overnight reports excluded.
+**Historical capture-aligned geometry — 2026-12-06:** Four first-attempt 60 s capture-clock cells (highway/hairpin × awake/asleep) PASS: all 5,163 images have matching, monotonic direct capture metadata; both asleep cells have no physical display wake; all layers>=95, zero collision/e-stop/lint FAIL. Hairpin WARNs retained. Median image-minus-vehicle time is about -33 ms awake/-50 ms asleep; these are not command ages. The new offline `perception/capture_context.py` and `tools/analyze/analyze_capture_lane_geometry.py` use a causal prior sensor anchor and explicit plan-view→3D surface-station conversion. All 5,049 moving/keep frames have geometry estimates; 4,415 have interpolated physics-clock development grades and 634 edge-ambiguous epochs remain censored. Per-drive position abs p95 1.83–3.31 cm, world body-heading 0.207–0.409°. No control qualification follows. PhilViz now checks direct capture identity/progression; historical missing fields SKIP, explicit unknowns WARN, contradictions FAIL. Full regression 6601 passed / 17 skipped / 8 xfailed; isolated timing 4 passed + 1 XPASS; 21 new mechanism checks pass. Report: `docs/plans/perception-capture-alignment-report-2026-12-06.md`; canonical JSONs: `data/reports/perception_capture_clock_validation_2026-12-06.json`, `perception_capture_geometry_development_2026-12-06.json`. NN/config/controller/scorer unchanged. Next: native-clock motion replay, exact capture-pose/command epochs, uncertainty calibration and maneuver association before a shared reference switch. Scratch captures remain outside production score/history; generated overnight reports excluded.
 
-**Active control-integration work:** the master plan now has a typed motion-shadow observer (`perception/lane_state.py`) using image pose, simulated speed/gyro and own-wheel encoder with the existing neutral bicycle. See `docs/plans/perception-lane-state-shadow-report-2026-12-06.md`. Body/course and global/reference frames remain distinct. Uncertainty is provisional and capture alignment unverified; every output is control-unqualified. Historical `vehicle/velocity` is a synthetic speed placeholder and cannot grade global course. The controller and its explicit identified yaw lead remain unchanged.
+**Current control integration:** perception/lane_estimator.py owns the live causal observer, association, uncertainty and bounded reacquisition. av_stack/lane_feedback.py projects its estimates into legacy controller slots. All writers share this state; unavailable estimates request a stop. Placeholder vehicle/velocity is never an observer or independent course-grading input.
 
 ### Why maps are the right architecture
 
@@ -51,8 +67,8 @@ The current signal roles are:
 | Signal source | Current role | Boundary |
 |---|---|---|
 | Stored map (track YAML) | Curvature, road/lane topology, distance to curves and speed-planning geometry | A stored map alone does not measure the car's current position |
-| Camera segmentation | Visible paint/lane estimates, confidence, health and accuracy measurement | It is not yet the primary lane-position feedback for the active controller |
-| Unity ground truth and lane model | Car-to-lane feedback, lane-change reference construction and per-lane traffic state | Privileged simulation data; a future sensor-led mode must expose and remove its lane-feedback dependency explicitly |
+| Camera segmentation and causal own-sensor observer | Primary lane-position, body-heading and course feedback, plus confidence/health | Qualified only on the registered simulation ODD; missing or expired state requests a stop |
+| Raw Unity truth and assisted localization/traffic | Independent grading/protection, assisted GNSS station, simulated per-lane traffic | Raw lateral/heading/body-slip truth is removed from the controller view; rear traffic remains privileged assistance |
 
 ### Why perception alone cannot provide reliable curvature
 
@@ -130,7 +146,10 @@ The YAML is generated once from the simulation's known road geometry (not from d
 
 ### 3. Perception — `perception/inference.py` (489 lines)
 
-**Direct physics timing and native motion shadow — 2026-12-06:** Exact image/vehicle physics metadata now survives every transport/recording path. Original first attempt failed (camera metadata omitted at the Form→decoder handoff) and is preserved. Corrected frozen 6/6 highway/hairpin/hill × awake/asleep cells PASS: 7728 images with 100% matching supported physics clocks; all scored layers >= 96.9337; no collision/e-stop/lint FAIL/physical asleep wake. Full 6,684 pass / 16 skip / 8 xfail; isolated 4 pass + 1 XPASS. Only 611 of 7,561 states meet the unchanged provisional 0.30 m clearance-uncertainty budget; that gate remains open. Offline native-clock observer replay is development evidence with unchanged provisional priors, causal held own sensors and assisted map context, not a shared steering-source promotion. Neural weights/configuration/control laws/scoring thresholds unchanged. Generic command-apply epochs, bounded/calibrated uncertainty, maneuver association and all-writer closed-loop qualification remain before O4 exits/merges. Report: `docs/plans/perception-physics-clock-report-2026-12-06.md`; canonical JSONs `perception_physics_clock_validation_2026-12-06.json`, `perception_physics_motion_shadow_2026-12-06.json`.
+**Historical command-timing checkpoint — 2026-12-06:** Six fresh highway/hairpin/hill ×awake/asleep cells PASS with7,722images and7,723verified first physics-input commands; camera+interframe writers exercised in every cell, zero event gaps/conflicting IDs/collision/e-stop/lintFAIL or physical asleep wakes. Python queue/send events and Unity receive/input-copy/physics use are distinct; held commands retain first application time and growing sampled image age. Both initial launch and mixed-callback clock-check misses remain preserved. Full6,714pass/16skip/8xfail; isolated4pass+existingXPASS; Unity6EditModepasses. Neural weights/config/control laws/scoring unchanged; runtime steering remainslane_model. Uncertainty calibration, boundary association, all-writer camera integration and paired/39x2closed-loop qualification remain before O4. `docs/plans/perception-command-clock-report-2026-12-06.md`, `data/reports/perception_command_clock_validation_2026-12-06.json`.
+
+
+**Historical direct-physics/motion-shadow checkpoint — 2026-12-06:** Exact image/vehicle physics metadata now survives every transport/recording path. Original first attempt failed (camera metadata omitted at the Form→decoder handoff) and is preserved. Corrected frozen 6/6 highway/hairpin/hill × awake/asleep cells PASS: 7728 images with 100% matching supported physics clocks; all scored layers >= 96.9337; no collision/e-stop/lint FAIL/physical asleep wake. Full 6,684 pass / 16 skip / 8 xfail; isolated 4 pass + 1 XPASS. Only 611 of 7,561 states meet the unchanged provisional 0.30 m clearance-uncertainty budget; that gate remains open. Offline native-clock observer replay is development evidence with unchanged provisional priors, causal held own sensors and assisted map context, not a shared steering-source promotion. Neural weights/configuration/control laws/scoring thresholds unchanged. Generic command-apply epochs, bounded/calibrated uncertainty, maneuver association and all-writer closed-loop qualification remain before O4 exits/merges. Report: `docs/plans/perception-physics-clock-report-2026-12-06.md`; canonical JSONs `perception_physics_clock_validation_2026-12-06.json`, `perception_physics_motion_shadow_2026-12-06.json`.
 
 **Active model — 2026-12-05 22:45:** RGB-detail-refined `segnet_rgb_refine_v1`, SHA256`0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261`, through the default checkpoint alias. Joint base/detail training restores thin visible paint at full input resolution; decoder remains nearest_pair/lane_model_width. Offline paint IoU92.02%, left-edge recall92.03%, worst-drive IoU90.47%/left recall83.06%. Both-regime39-case matrix and default-loaded probes pass; quality/warning details, format compatibility, source pins and rollback are in `data/reports/o5_perception_model_promotion_2026-12-05.json`. April remains available with `--segmentation-checkpoint data/segmentation_dataset/checkpoints/segnet_legacy_5ff60c6f.pt`. Historical diagnoses below describe the earlier active model. Map/GT/rear-traffic assistance and teacher occlusion limitations remain.
 
@@ -348,7 +367,8 @@ Controls lookahead contraction as the car approaches curves. Three phases:
 1. Unity captures camera frame (30 FPS)
 2. Unity POSTs frame + vehicle_state + GT signals to FastAPI bridge
 3. Orchestrator fetches latest frame and state
-4. _pf_run_perception: image → lane polynomial coefficients (segmentation CNN)
+4. _pf_run_perception: image → lane geometry (segmentation CNN)
+4a. Native-clock geometry + actual own-sensor history → shared camera lane estimate
 5. _pf_compute_lane_geometry: map curvature lookup + curve-phase scheduler update
 6. _pf_apply_lane_gating: EMA smoothing, jump clamping, outlier rejection
 7. _pf_run_speed_governor: velocity profile lookup + v_max from map κ, cap-tracking
@@ -362,7 +382,7 @@ Controls lookahead contraction as the car approaches curves. Three phases:
 **Key signal sources per step:**
 - Step 5 curvature: **map primary**, perception fallback
 - Step 8 lookahead: phase-contracted via arc-distance gate (map-driven)
-- Step 9 MPC e_lat: `groundTruthLaneCenterX` (GT lane center) — not perception polynomial
+- Step 9 feedback: shared camera-derived position/body/course projected into compatibility slots. Historical groundTruth* slot names carry estimates in camera mode; raw truth is separate. Inter-frame writers predict the same state under absolute native deadlines.
 
 **Step 9 PP `steering_before_limits` — four additive terms (all upstream of rate/jerk limiter):**
 1. Geometric pure-pursuit base term from lookahead
@@ -667,6 +687,8 @@ lead that damps the loop (β leads steering by 7 frames, corr(β, ė) +0.64 on t
 Memory: `feedback_verify_metric_frame_before_tuning` #19 — a bias correction must be a LOW-PASSED estimate that keeps the fast part.
 
 ## Lane model — the reference lane is a Python object (2026-11-11, T-CAP-MULTILANE-HIGHWAY Phases 1–2)
+
+The dated history below describes the legacy lane_model reference and its original promotion. The current camera_lane_map_context default reuses LaneModel and the path interface with camera estimates; lane_model is now an explicit rollback.
 
 Until 2026-11-11 "which lane" lived in Unity: `GroundTruthReporter.currentLane` (a fixed field, the right lane), `startInRightLane`, and the
 scenario actor's `lane_offset_m` in metres; the Python stack consumed one derived number, `groundTruthSelectedLaneCrossTrackRoadFrameAtCar`.

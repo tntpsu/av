@@ -1,0 +1,190 @@
+{
+  "status": "PASS_FAULT_RECOVERY_NOT_RELEASE_CREDIT",
+  "marker": {
+    "injected_delay_s": 0.3,
+    "trigger_unity_time_s": 65.00138092041016,
+    "host_started": 4101556.060773666
+  },
+  "rows": [
+    {
+      "row": 1435,
+      "time": 64.89997700538548,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 1,
+      "obs": 64.839977026644
+    },
+    {
+      "row": 1436,
+      "time": 64.91997699829932,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 1,
+      "obs": 64.87997701247166
+    },
+    {
+      "row": 1437,
+      "time": 64.91997699829932,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 0,
+      "obs": 64.89997700538548
+    },
+    {
+      "row": 1438,
+      "time": 65.29997686366212,
+      "source": "camera_lane_unavailable",
+      "reason": "observation_age_exceeded",
+      "image_reason": "image_updated",
+      "history_admitted": 9,
+      "obs": null
+    },
+    {
+      "row": 1439,
+      "time": 65.33997684948979,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 1,
+      "obs": 65.2799768707483
+    },
+    {
+      "row": 1440,
+      "time": 65.39997682823129,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 1,
+      "obs": 65.33997684948979
+    },
+    {
+      "row": 1441,
+      "time": 65.43997681405895,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 0,
+      "obs": 65.37997683531746
+    },
+    {
+      "row": 1442,
+      "time": 65.49997679280045,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 1,
+      "obs": 65.45997680697279
+    },
+    {
+      "row": 1443,
+      "time": 65.55997677154195,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 1,
+      "obs": 65.47997679988661
+    },
+    {
+      "row": 1444,
+      "time": 65.55997677154195,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 0,
+      "obs": 65.51997678571428
+    },
+    {
+      "row": 1445,
+      "time": 65.59997675736962,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 0,
+      "obs": 65.57997676445578
+    },
+    {
+      "row": 1446,
+      "time": 65.6599767361111,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 0,
+      "obs": 65.61997675028344
+    },
+    {
+      "row": 1447,
+      "time": 65.69997672193877,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 0,
+      "obs": 65.67997672902494
+    },
+    {
+      "row": 1448,
+      "time": 65.75997670068027,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 0,
+      "obs": 65.7199767148526
+    },
+    {
+      "row": 1449,
+      "time": 65.79997668650793,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 0,
+      "obs": 65.77997669359411
+    },
+    {
+      "row": 1450,
+      "time": 65.87997665816326,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 1,
+      "obs": 65.81997667942177
+    },
+    {
+      "row": 1451,
+      "time": 65.87997665816326,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 0,
+      "obs": 65.85997666524943
+    },
+    {
+      "row": 1452,
+      "time": 65.91997664399092,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 0,
+      "obs": 65.8999766510771
+    },
+    {
+      "row": 1453,
+      "time": 65.97997662273242,
+      "source": "camera_lane_map_context",
+      "reason": "nonmutating_command_prediction",
+      "image_reason": "image_updated",
+      "history_admitted": 0,
+      "obs": 65.93997663690476
+    }
+  ],
+  "recovery_input_physics_s": 65.33997684948979,
+  "recovery_after_trigger_s": 0.33859592907963076,
+  "max_history_samples_admitted": 9,
+  "moving_camera_availability_pct": 99.5360824742268,
+  "collisions": 0,
+  "command_contract_failures": 0,
+  "healthy_commands_beyond_200ms": 0,
+  "held_healthy_beyond_200ms": 0,
+  "source_plan_sha256": "7329d6225c023de9b899b66d81afc78c1215cd1985d116cec4e7617b8d80e900"
+}

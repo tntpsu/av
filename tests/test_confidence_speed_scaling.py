@@ -18,10 +18,11 @@ from backend import invariant_lint as il  # noqa: E402
 from trajectory.inference import confidence_speed_scaling_enabled  # noqa: E402
 
 
-def test_base_config_is_reference_aware_and_off_on_the_lane_model():
+def test_base_config_is_reference_aware_for_camera_and_legacy_rollback():
     cfg = yaml.safe_load((REPO / "config" / "av_stack_config.yaml").read_text())["trajectory"]
-    assert cfg["perception_confidence_speed_scaling"] == "reference_aware" and cfg["lane_reference_source"] == "lane_model"
-    assert confidence_speed_scaling_enabled(cfg) is False
+    assert cfg["perception_confidence_speed_scaling"] == "reference_aware" and cfg["lane_reference_source"] == "camera_lane_map_context"
+    assert confidence_speed_scaling_enabled(cfg) is True
+    assert confidence_speed_scaling_enabled({**cfg,"lane_reference_source":"lane_model"}) is False
 
 
 @pytest.mark.parametrize("cfg,on", [
