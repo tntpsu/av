@@ -3170,5 +3170,50 @@
     "process_sub": "testing/wrong-threshold",
     "prevention": "Keep source/artifact checksums exact and use the existing geometric identity convention for computed numerical coordinates; preserve default controller/filter equality checks separately.",
     "detection_method": "Pre-push review; all40targeted geometry/handoff tests pass after test-only correction"
+  },
+  {
+    "date": "2026-12-07",
+    "commit_summary": "65dc6cc: preserve shared junction surfaces through native float conversion",
+    "issue": "Independent gore/road chord samples overlapped, and direct float32 conversion flipped or collapsed99thin mesh triangles.",
+    "deduction_eliminated": "No live score claim; static geometry validity only.",
+    "tracks_affected": [
+      "o4_connected_geometry_only"
+    ],
+    "root_cause": "Sampled intersections and a double-precision triangulation were assumed to preserve road membership and winding after native coordinate conversion.",
+    "process_stage": "design",
+    "process_sub": "proxy-approximation",
+    "prevention": "Clip physical gore against the rendered road union; quantize onto an exact binary float grid, bound displacement and verify independent area/winding before native loading.",
+    "detection_method": "Gore intersection check; independent double/float triangle comparison; Unity source-bound mesh loader",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-07",
+    "commit_summary": "65dc6cc: validate camera/paint startup before judging frozen perception",
+    "issue": "The first static preview RGB was blank while its teacher render was ready; a neural verdict alone would conflate invalid capture and model performance.",
+    "deduction_eliminated": "No release score claim. Initial attempt remains invalid and the corrected seven-frame development screen still fails.",
+    "tracks_affected": [
+      "o4_connected_geometry_only"
+    ],
+    "root_cause": "Editor render readiness was not checked before saving the first RGB/teacher pair; preview optics/scenery also differed from the qualified mounted camera.",
+    "process_stage": "testing",
+    "process_sub": "missing-coverage",
+    "prevention": "Warm shader/render paths, require paired RGB/teacher agreement before scoring, retain initial images/verdicts and measure actual mounted-camera calibration before a training decision.",
+    "detection_method": "Visual inspection and RGB-white versus teacher IoU; recorded640x480/84.93deg/hood comparison",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-07",
+    "commit_summary": "65dc6cc: load new analysis CLI tests by their exact file path",
+    "issue": "Full regression retained7040passes but collected an error because tools.analyze resolved the existing tools/analyze.py rather than the non-package CLI directory.",
+    "deduction_eliminated": "No driving deduction; restored complete regression collection,7046pass/16skip/8xfail.",
+    "tracks_affected": [
+      "test_junction_preview_evaluation"
+    ],
+    "root_cause": "A new test imported a non-package tools/analyze directory using a dotted name shadowed by an existing sibling module.",
+    "process_stage": "testing",
+    "process_sub": "missing-coverage",
+    "prevention": "Use explicit importlib file loading for standalone analysis CLIs where a sibling module occupies the same name; complete whole-suite collection before shipping.",
+    "detection_method": "First full-suite collection traceback; six corrected focused tests and complete rerun",
+    "detection_delay_iterations": 0
   }
 ]
