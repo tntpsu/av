@@ -165,12 +165,16 @@ class LaneStateObserver:
     def __init__(self, settings: ObserverSettings | None = None):
         self.settings = settings or ObserverSettings()
         self._lead = SideslipLead()
+        self._controller_feedback_blocked_reason = None
         self.reset('initial_absence')
 
     def reset(self, reason='explicit_reset'):
         self._x = self._p = self._motion = self._observation = None
         self._reason = reason
         self._assistance = ()
+        self._active_association_id = None
+        self._handoff_pending_image = False
+        self._frame_handoff_history = ()
 
     def _propagate(self, state, covariance, first, last):
         duration = last.time_s - first.time_s
@@ -239,7 +243,7 @@ class LaneStateObserver:
         duplicate = False
         if observation is not None:
             observation.validate()
-            if self._observation is not None and observation.road_id == self._observation.road_id:
+            if self._observation is not None and (observation.road_id == self._observation.road_id or self._frame_handoff_history):
                 if observation.frame_id < self._observation.frame_id:
                     raise ValueError('Out-of-order image cannot overwrite the current state')
                 if observation.frame_id == self._observation.frame_id:
@@ -266,6 +270,7 @@ class LaneStateObserver:
             self._p[:2, :2] = self._image_covariance(observation)
             self._x, self._p = self._standstill_bound(self._x, self._p, motion)
             self._observation = observation
+            self._active_association_id = observation.association_id
             self._motion = motion
             self._assistance = tuple(sorted(set(motion.assistance + observation.assistance)))
             self._reason = 'image_initialized_course_uncertain'
@@ -280,7 +285,7 @@ class LaneStateObserver:
                 reason = 'duplicate_image_not_reused'
             elif observation.time_s <= self._observation.time_s:
                 raise ValueError('New frame identity cannot reuse an observation epoch')
-            elif observation.association_id != self._observation.association_id:
+            elif observation.association_id != self._active_association_id:
                 self.reset('unqualified_boundary_association_change')
                 return LaneStateResult(None, self._reason)
             else:
@@ -296,6 +301,8 @@ class LaneStateObserver:
                     a = np.eye(3) - gain @ h
                     p = a @ p @ a.T + gain @ r @ gain.T
                     self._observation = observation
+                    self._active_association_id = observation.association_id
+                    self._handoff_pending_image = False
                     accepted, reason = True, 'image_updated'
                     self._assistance = tuple(sorted(set(self._assistance + observation.assistance)))
                 else:
@@ -347,6 +354,8 @@ class LaneStateObserver:
         return LaneStateResult(self._state(x, p, future), 'nonmutating_command_prediction')
 
     def _state(self, x, p, motion):
+        if self._handoff_pending_image:
+            return None
         age = motion.time_s - self._observation.time_s
         if age > self.settings.max_unobserved_s + 1e-9:
             return None
@@ -370,4 +379,4 @@ class LaneStateObserver:
                          wrap_angle(x[1] - beta - motion.map_heading_right_rad), float(x[2]), position_sigma,
                          max(math.sqrt(max(0., float(p[1, 1]))), self.settings.body_uncertainty_floor_rad), course_sigma, uncertainty, bool(uncertainty <= .30),
                          'fresh' if age < 1e-7 else 'propagated', bool(speed >= 2.), self._observation.capture_alignment_verified,
-                         self._observation.association_id, self._assistance, uncertainty_model=self.settings.uncertainty_model)
+                         self._active_association_id, self._assistance, uncertainty_model=self.settings.uncertainty_model)

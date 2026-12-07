@@ -1,6 +1,6 @@
 # O4 highway exits and on-ramp merges — implementation plan
 
-Prepared 2026-12-06. Status: first topology/passive-intent slice implemented2026-12-07;20/20 root-road preflights pass. Branch geometry/frame transfer and physical exits remain next, before merges. Contract/evidence: `o4-topology-route-intent-2026-12-07.md` and `data/reports/o4_route_intent_slice1_2026-12-07.json`. Canonical outcome: `docs/agent/roadmap.md` O4. This plan does not change runtime defaults, speeds, controllers or sensors.
+Prepared 2026-12-06. Status: topology/passive intent and connected-geometry/candidate-handoff slices implemented on 2026-12-07. Candidate feedback remains blocked; junction paint, road membership and station covariance qualification precede physical exits, before merges. Contract/evidence: `o4-topology-route-intent-2026-12-07.md` and `data/reports/o4_route_intent_slice1_2026-12-07.json`. Canonical outcome: `docs/agent/roadmap.md` O4. This plan does not change runtime defaults, speeds, controllers or sensors.
 
 The car must reach its intended exit lane before the gore, follow the exit branch continuously, and merge from an on-ramp when a valid gap exists. A blocked or late exit stays on the mainline and reports a missed exit. Unknown rear/side traffic is not a clear gap. The current simulation retains explicit assisted localization and GT lane-traffic tables; camera/front radar alone do not establish rear coverage.
 
@@ -21,6 +21,8 @@ Expose route intent without steering changes first: approach, prepare exit, exit
 Before steering at a branch, register the paint/gore/occlusion coverage the observer must handle. The current model was qualified on the registered mainline scenery, not unseen exit markings. If perception misses the unchanged requirements, collect separate development/validation drives and reserve a fresh whole-drive final holdout before training a candidate. Keep release/test captures out of tuning, retain failed candidates, and repeat the original39×2regression plus the new topology cases after any weight change. A map branch must never substitute perfect lateral pose when paint becomes ambiguous.
 
 ## Second slice: exits
+
+**Slice 2a implemented on 2026-12-07:** Connected flat-road placement, lane seam checks, full covariance coordinate transform and a quarantined camera candidate are available. Native read-only geometry loading and inspection/export share the same map source. See `o4-connected-geometry-handoff-2026-12-07.md`. The candidate does not activate branch driving. Slice2b must qualify junction pavement/paint/gore, unique road-image membership and longitudinal uncertainty propagation before all-writer exit integration and physical cases.
 
 Reuse the existing lane-change planner and all-writer path interface to reach the exit lane. Carry a continuous planned path through the branch. A topology/frame change must transform the estimated state and covariance with declared map geometry; it must not reset a moving car to a spawn-lane prior or introduce a perfect body/lane pose.
 

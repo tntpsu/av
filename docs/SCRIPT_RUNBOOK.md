@@ -1151,3 +1151,13 @@ Camera-feedback release provenance: see `data/reports/perception_lane_feedback_r
 - Existing PhilViz/video-export commands append route states with `(passive)` when recorded, alongside speed/maneuver labels. Historical recordings keep their existing labels.
 
 Contract and next physical-branch gates: `docs/plans/o4-topology-route-intent-2026-12-07.md`.
+
+
+## Connected O4 geometry and candidate handoff (2026-12-07)
+
+- `python tools/analyze/analyze_road_network.py TRACK --json`: read-only geometry/seam inspection; no Unity launch. PASS means valid supported geometry, never branch-driving qualification. Flat explicit straight/arc roads only; grades/templates/loop connectors and unanchored/incompatible graph placement fail.
+- Add `--export NEW.json --preview NEW.png --spacing 1` for a source-hashed resolved geometry artifact and PNG/SVG illustration. Outputs must be new distinct paths; existing artifacts are preserved. Plan stations and sampled surface distances are separate. Native sample interpolation/float precision still need control qualification.
+- `tests/fixtures/o4_road_network_geometry.yml` and its JSON export are a shared Python/Unity coordinate fixture, not a driving scenario. `RoadNetworkGeometry.LoadFile` requires expected artifact and track-file checksums and provides bounded read-only plan-station points; it does not alter RoadGenerator or vehicle state. Build/check native sources with the existing `build_unity_player.sh` / Unity EditMode workflow.
+- `perception/road_handoff.py` prepares an explicit candidate from a fresh observer and declared full station/state covariance. No live CLI/config enables it. Candidate controller feedback stays blocked even after new destination pixels until branch/station propagation qualification.
+
+Contract and remaining gates: `docs/plans/o4-connected-geometry-handoff-2026-12-07.md`.

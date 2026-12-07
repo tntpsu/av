@@ -72,7 +72,7 @@ class CameraLaneEstimator:
         return True
 
     def _at(self, time_s):
-        anchors = [s for s in self.sensors if s.time_s <= time_s]
+        anchors = [s for s in self.sensors if s.time_s <= time_s and s.road_id == self.road_id]
         if not anchors:
             raise ValueError('No causal own-sensor/map anchor')
         sample = anchors[-1]
@@ -90,8 +90,8 @@ class CameraLaneEstimator:
         # unobserved interval. Future sensors must not shrink or enlarge an
         # earlier capture's systematic uncertainty.
         window = max(.25, self.observer._lead.T(speed)) + self.observer.settings.max_unobserved_s
-        recent_yaw = max(abs(s.yaw_rate_right_radps) for s in anchors
-                         if s.time_s >= time_s - window or s is sample)
+        recent_yaw = max(abs(s.yaw_rate_right_radps) for s in self.sensors
+                         if s.time_s <= time_s and (s.time_s >= time_s - window or s is sample))
         motion = MotionSample(time_s, speed, sample.yaw_rate_right_radps,
                               sample.wheel_angle_left_rad, heading, curvature,
                               self.road_id, assistance=sample.assistance +
@@ -100,7 +100,7 @@ class CameraLaneEstimator:
         return motion, station, sample.gravity_up_body, age
 
     def _history(self, start, end):
-        return tuple(self._at(s.time_s)[0] for s in self.sensors if start < s.time_s < end)
+        return tuple(self._at(s.time_s)[0] for s in self.sensors if start < s.time_s < end and s.road_id == self.road_id)
 
     def _predict(self, time_s):
         if self.observer._motion is None:
@@ -187,7 +187,10 @@ class CameraLaneEstimator:
             state, reason = prediction.state, prediction.reason
         except ValueError as error:
             reason = str(error)
-        eligible = bool(state is not None and state.clearance_budget_met and state.capture_alignment_verified)
+        blocked = self.observer._controller_feedback_blocked_reason
+        eligible = bool(state is not None and state.clearance_budget_met and state.capture_alignment_verified and not blocked)
+        if blocked:
+            reason = blocked
         position_bound = 3 * state.position_sigma_m if state else None
         heading_bound = (3 * motion.speed_horizontal_mps *
             (max(.25, self.observer._lead.T(motion.speed_horizontal_mps)) + state.measurement_age_s) *

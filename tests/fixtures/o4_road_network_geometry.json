@@ -1,0 +1,4521 @@
+{
+  "branch_control_supported": false,
+  "connections": [
+    {
+      "branch_control_supported": false,
+      "connection_id": "exit_1",
+      "curvature_continuous": true,
+      "from_road": "main",
+      "from_station_m": 800.0,
+      "heading_error_rad": 0.0,
+      "lane_curvature_jump_per_m": 0.0,
+      "position_error_m": 0.0,
+      "to_road": "exit",
+      "to_station_m": 0.0
+    },
+    {
+      "branch_control_supported": false,
+      "connection_id": "merge_1",
+      "curvature_continuous": true,
+      "from_road": "ramp",
+      "from_station_m": 300.0,
+      "heading_error_rad": -4.440892098500626e-16,
+      "lane_curvature_jump_per_m": 0.0,
+      "position_error_m": 0.0,
+      "to_road": "main",
+      "to_station_m": 500.0
+    }
+  ],
+  "roads": [
+    {
+      "cross_sections": [
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 17.124912163829745,
+                "y": 3.0,
+                "z": -15.833465916652626
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 20.0,
+                "y": 3.0,
+                "z": -18.0
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 22.875087836170255,
+                "y": 3.0,
+                "z": -20.166534083347372
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 0.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 29.16121262687071,
+                "y": 3.0,
+                "z": 0.13924428429323
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 32.036300463040966,
+                "y": 3.0,
+                "z": -2.0272897990541434
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 34.91138829921122,
+                "y": 3.0,
+                "z": -4.193823882401516
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 20.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 41.19751308991168,
+                "y": 3.0,
+                "z": 16.111954485239085
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 44.07260092608193,
+                "y": 3.0,
+                "z": 13.945420401891713
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 46.947688762252184,
+                "y": 3.0,
+                "z": 11.778886318544341
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 40.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 53.23381355295265,
+                "y": 3.0,
+                "z": 32.084664686184944
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 56.1089013891229,
+                "y": 3.0,
+                "z": 29.91813060283757
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 58.98398922529315,
+                "y": 3.0,
+                "z": 27.7515965194902
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 60.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 65.27011401599361,
+                "y": 3.0,
+                "z": 48.0573748871308
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 68.14520185216386,
+                "y": 3.0,
+                "z": 45.890840803783426
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 71.02028968833412,
+                "y": 3.0,
+                "z": 43.724306720436054
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 80.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 77.30641447903457,
+                "y": 3.0,
+                "z": 64.03008508807666
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 80.18150231520482,
+                "y": 3.0,
+                "z": 61.86355100472929
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 83.05659015137508,
+                "y": 3.0,
+                "z": 59.697016921381916
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 100.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 89.34271494207555,
+                "y": 3.0,
+                "z": 80.00279528902252
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 92.2178027782458,
+                "y": 3.0,
+                "z": 77.83626120567514
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 95.09289061441605,
+                "y": 3.0,
+                "z": 75.66972712232777
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 120.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 101.3790154051165,
+                "y": 3.0,
+                "z": 95.97550548996837
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 104.25410324128676,
+                "y": 3.0,
+                "z": 93.808971406621
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 107.12919107745701,
+                "y": 3.0,
+                "z": 91.64243732327363
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 140.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 113.41531586815748,
+                "y": 3.0,
+                "z": 111.94821569091422
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 116.29040370432773,
+                "y": 3.0,
+                "z": 109.78168160756685
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 119.16549154049798,
+                "y": 3.0,
+                "z": 107.61514752421948
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 160.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 125.45161633119844,
+                "y": 3.0,
+                "z": 127.92092589186008
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 128.3267041673687,
+                "y": 3.0,
+                "z": 125.75439180851271
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 131.20179200353894,
+                "y": 3.0,
+                "z": 123.58785772516534
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 180.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 137.4879167942394,
+                "y": 3.0,
+                "z": 143.89363609280596
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 140.36300463040965,
+                "y": 3.0,
+                "z": 141.72710200945858
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 143.2380924665799,
+                "y": 3.0,
+                "z": 139.5605679261112
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 200.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 149.52421725728036,
+                "y": 3.0,
+                "z": 159.8663462937518
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 152.3993050934506,
+                "y": 3.0,
+                "z": 157.69981221040442
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 155.27439292962086,
+                "y": 3.0,
+                "z": 155.53327812705703
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 220.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 161.56051772032134,
+                "y": 3.0,
+                "z": 175.83905649469767
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 164.4356055564916,
+                "y": 3.0,
+                "z": 173.6725224113503
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 167.31069339266185,
+                "y": 3.0,
+                "z": 171.5059883280029
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 240.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 173.5968181833623,
+                "y": 3.0,
+                "z": 191.8117666956435
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 176.47190601953255,
+                "y": 3.0,
+                "z": 189.64523261229613
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 179.3469938557028,
+                "y": 3.0,
+                "z": 187.47869852894874
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 260.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 185.63311864640326,
+                "y": 3.0,
+                "z": 207.78447689658938
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 188.5082064825735,
+                "y": 3.0,
+                "z": 205.617942813242
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 191.38329431874376,
+                "y": 3.0,
+                "z": 203.4514087298946
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 280.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 197.66941910944422,
+                "y": 3.0,
+                "z": 223.75718709753522
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 200.54450694561447,
+                "y": 3.0,
+                "z": 221.59065301418784
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 203.41959478178472,
+                "y": 3.0,
+                "z": 219.42411893084045
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 300.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 209.7057195724852,
+                "y": 3.0,
+                "z": 239.7298972984811
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 212.58080740865546,
+                "y": 3.0,
+                "z": 237.5633632151337
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 215.4558952448257,
+                "y": 3.0,
+                "z": 235.39682913178632
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 320.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 221.74202003552617,
+                "y": 3.0,
+                "z": 255.70260749942693
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 224.61710787169642,
+                "y": 3.0,
+                "z": 253.53607341607955
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 227.49219570786667,
+                "y": 3.0,
+                "z": 251.36953933273216
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 340.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 233.77832049856713,
+                "y": 3.0,
+                "z": 271.6753177003728
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 236.65340833473738,
+                "y": 3.0,
+                "z": 269.5087836170254
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 239.52849617090763,
+                "y": 3.0,
+                "z": 267.34224953367806
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 360.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 245.81462096160809,
+                "y": 3.0,
+                "z": 287.64802790131864
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 248.68970879777834,
+                "y": 3.0,
+                "z": 285.4814938179713
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 251.5647966339486,
+                "y": 3.0,
+                "z": 283.3149597346239
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 380.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 257.850921424649,
+                "y": 3.0,
+                "z": 303.6207381022645
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 260.7260092608193,
+                "y": 3.0,
+                "z": 301.45420401891715
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 263.6010970969896,
+                "y": 3.0,
+                "z": 299.2876699355698
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 400.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 269.88722188769003,
+                "y": 3.0,
+                "z": 319.5934483032103
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 272.7623097238603,
+                "y": 3.0,
+                "z": 317.42691421986297
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 275.6373975600306,
+                "y": 3.0,
+                "z": 315.2603801365156
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 420.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 281.92352235073093,
+                "y": 3.0,
+                "z": 335.5661585041562
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 284.7986101869012,
+                "y": 3.0,
+                "z": 333.39962442080883
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 287.6736980230715,
+                "y": 3.0,
+                "z": 331.2330903374615
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 440.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 293.95982281377195,
+                "y": 3.0,
+                "z": 351.53886870510206
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 296.83491064994223,
+                "y": 3.0,
+                "z": 349.3723346217547
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 299.7099984861125,
+                "y": 3.0,
+                "z": 347.20580053840735
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 460.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 305.9961232768129,
+                "y": 3.0,
+                "z": 367.51157890604793
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 308.8712111129832,
+                "y": 3.0,
+                "z": 365.3450448227006
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 311.74629894915347,
+                "y": 3.0,
+                "z": 363.1785107393532
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 480.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 318.03242373985387,
+                "y": 3.0,
+                "z": 383.4842891069938
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 320.90751157602415,
+                "y": 3.0,
+                "z": 381.31775502364644
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 323.78259941219443,
+                "y": 3.0,
+                "z": 379.1512209402991
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 500.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 330.0687242028948,
+                "y": 3.0,
+                "z": 399.4569993079396
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 332.9438120390651,
+                "y": 3.0,
+                "z": 397.29046522459225
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 335.8188998752354,
+                "y": 3.0,
+                "z": 395.1239311412449
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 520.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 342.1050246659358,
+                "y": 3.0,
+                "z": 415.4297095088855
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 344.98011250210607,
+                "y": 3.0,
+                "z": 413.2631754255381
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 347.85520033827635,
+                "y": 3.0,
+                "z": 411.09664134219076
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 540.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 354.14132512897675,
+                "y": 3.0,
+                "z": 431.40241970983135
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 357.016412965147,
+                "y": 3.0,
+                "z": 429.235885626484
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 359.8915008013173,
+                "y": 3.0,
+                "z": 427.06935154313663
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 560.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 366.1776255920177,
+                "y": 3.0,
+                "z": 447.3751299107772
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 369.052713428188,
+                "y": 3.0,
+                "z": 445.20859582742986
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 371.92780126435827,
+                "y": 3.0,
+                "z": 443.0420617440825
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 580.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 378.21392605505866,
+                "y": 3.0,
+                "z": 463.34784011172303
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 381.08901389122894,
+                "y": 3.0,
+                "z": 461.1813060283757
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 383.9641017273992,
+                "y": 3.0,
+                "z": 459.0147719450283
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 600.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 390.2502265180996,
+                "y": 3.0,
+                "z": 479.3205503126689
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 393.1253143542699,
+                "y": 3.0,
+                "z": 477.15401622932154
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 396.0004021904402,
+                "y": 3.0,
+                "z": 474.9874821459742
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 620.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 402.28652698114064,
+                "y": 3.0,
+                "z": 495.29326051361477
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 405.1616148173109,
+                "y": 3.0,
+                "z": 493.1267264302674
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 408.0367026534812,
+                "y": 3.0,
+                "z": 490.96019234692005
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 640.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 414.3228274441816,
+                "y": 3.0,
+                "z": 511.26597071456064
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 417.1979152803519,
+                "y": 3.0,
+                "z": 509.0994366312133
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 420.07300311652216,
+                "y": 3.0,
+                "z": 506.9329025478659
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 660.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 426.35912790722256,
+                "y": 3.0,
+                "z": 527.2386809155065
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 429.23421574339284,
+                "y": 3.0,
+                "z": 525.0721468321591
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 432.1093035795631,
+                "y": 3.0,
+                "z": 522.9056127488117
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 680.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 438.3954283702635,
+                "y": 3.0,
+                "z": 543.2113911164524
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 441.2705162064338,
+                "y": 3.0,
+                "z": 541.044857033105
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 444.1456040426041,
+                "y": 3.0,
+                "z": 538.8783229497576
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 700.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 450.4317288333045,
+                "y": 3.0,
+                "z": 559.1841013173982
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 453.30681666947476,
+                "y": 3.0,
+                "z": 557.0175672340508
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 456.18190450564504,
+                "y": 3.0,
+                "z": 554.8510331507034
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 720.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 462.46802929634543,
+                "y": 3.0,
+                "z": 575.156811518344
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 465.3431171325157,
+                "y": 3.0,
+                "z": 572.9902774349966
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 468.218204968686,
+                "y": 3.0,
+                "z": 570.8237433516492
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 740.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 474.5043297593864,
+                "y": 3.0,
+                "z": 591.12952171929
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 477.3794175955567,
+                "y": 3.0,
+                "z": 588.9629876359426
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 480.25450543172695,
+                "y": 3.0,
+                "z": 586.7964535525952
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 760.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 486.54063022242735,
+                "y": 3.0,
+                "z": 607.1022319202358
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 489.41571805859763,
+                "y": 3.0,
+                "z": 604.9356978368884
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 492.2908058947679,
+                "y": 3.0,
+                "z": 602.769163753541
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 780.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 498.5769306854683,
+                "y": 3.0,
+                "z": 623.0749421211817
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 501.4520185216386,
+                "y": 3.0,
+                "z": 620.9084080378343
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 504.3271063578089,
+                "y": 3.0,
+                "z": 618.7418739544869
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 800.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 510.6132311485093,
+                "y": 3.0,
+                "z": 639.0476523221275
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 513.4883189846796,
+                "y": 3.0,
+                "z": 636.8811182387801
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 516.3634068208498,
+                "y": 3.0,
+                "z": 634.7145841554327
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 820.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 522.6495316115504,
+                "y": 3.0,
+                "z": 655.0203625230733
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 525.5246194477206,
+                "y": 3.0,
+                "z": 652.8538284397259
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 528.3997072838908,
+                "y": 3.0,
+                "z": 650.6872943563785
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 840.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 534.6858320745913,
+                "y": 3.0,
+                "z": 670.9930727240193
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 537.5609199107615,
+                "y": 3.0,
+                "z": 668.8265386406719
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 540.4360077469318,
+                "y": 3.0,
+                "z": 666.6600045573244
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 860.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 546.7221325376322,
+                "y": 3.0,
+                "z": 686.9657829249651
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 549.5972203738024,
+                "y": 3.0,
+                "z": 684.7992488416177
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 552.4723082099727,
+                "y": 3.0,
+                "z": 682.6327147582703
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 880.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 558.7584330006732,
+                "y": 3.0,
+                "z": 702.938493125911
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 561.6335208368434,
+                "y": 3.0,
+                "z": 700.7719590425636
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 564.5086086730137,
+                "y": 3.0,
+                "z": 698.6054249592162
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 900.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 570.7947334637142,
+                "y": 3.0,
+                "z": 718.9112033268568
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 573.6698212998845,
+                "y": 3.0,
+                "z": 716.7446692435094
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 576.5449091360547,
+                "y": 3.0,
+                "z": 714.578135160162
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 920.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 582.8310339267551,
+                "y": 3.0,
+                "z": 734.8839135278026
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 585.7061217629254,
+                "y": 3.0,
+                "z": 732.7173794444552
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 588.5812095990956,
+                "y": 3.0,
+                "z": 730.5508453611078
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 940.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 594.8673343897962,
+                "y": 3.0,
+                "z": 750.8566237287486
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 597.7424222259664,
+                "y": 3.0,
+                "z": 748.6900896454011
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 600.6175100621366,
+                "y": 3.0,
+                "z": 746.5235555620537
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 960.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 606.9036348528371,
+                "y": 3.0,
+                "z": 766.8293339296944
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 609.7787226890073,
+                "y": 3.0,
+                "z": 764.662799846347
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 612.6538105251775,
+                "y": 3.0,
+                "z": 762.4962657629995
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 980.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 618.9399353158781,
+                "y": 3.0,
+                "z": 782.8020441306403
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 621.8150231520483,
+                "y": 3.0,
+                "z": 780.6355100472929
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 624.6901109882185,
+                "y": 3.0,
+                "z": 778.4689759639455
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1000.0
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 629.8329867847675,
+                "y": 3.0,
+                "z": 797.8344170539416
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 632.7870733825977,
+                "y": 3.0,
+                "z": 795.7769009853482
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 635.7411599804278,
+                "y": 3.0,
+                "z": 793.7193849167548
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1018.6999562713678
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 640.1563424185155,
+                "y": 3.0,
+                "z": 813.2635821145739
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 643.1852962207806,
+                "y": 3.0,
+                "z": 811.3179616830037
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 646.2142500230458,
+                "y": 3.0,
+                "z": 809.3723412514335
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1037.3999125427356
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 649.8955640707977,
+                "y": 3.0,
+                "z": 829.0679602300455
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 652.9951488117176,
+                "y": 3.0,
+                "z": 827.2369565616011
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 656.0947335526375,
+                "y": 3.0,
+                "z": 825.4059528931567
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1056.0998688141035
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 659.0370305594814,
+                "y": 3.0,
+                "z": 845.225447548479
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 662.2029111895215,
+                "y": 3.0,
+                "z": 843.5116214673561
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 665.3687918195616,
+                "y": 3.0,
+                "z": 841.7977953862332
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1074.7998250854712
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 667.5679567170821,
+                "y": 3.0,
+                "z": 861.7134463628486
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 670.7957054659122,
+                "y": 3.0,
+                "z": 860.1191948097912
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 674.0234542147423,
+                "y": 3.0,
+                "z": 858.5249432567339
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1093.499781356839
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 675.4764112719744,
+                "y": 3.0,
+                "z": 878.508896715914
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 678.7615138411059,
+                "y": 3.0,
+                "z": 877.0364493958765
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 682.0466164102373,
+                "y": 3.0,
+                "z": 875.564002075839
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1112.199737628207
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 682.7513335353551,
+                "y": 3.0,
+                "z": 895.5883086516583
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 686.0891954117956,
+                "y": 3.0,
+                "z": 894.239724915361
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 689.427057288236,
+                "y": 3.0,
+                "z": 892.8911411790637
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1130.8996938995747
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 689.3825488706176,
+                "y": 3.0,
+                "z": 912.9277950681142
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 692.7685017527126,
+                "y": 3.0,
+                "z": 911.7049610318556
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 696.1544546348076,
+                "y": 3.0,
+                "z": 910.4821269955971
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1149.5996501709426
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 695.3607829234996,
+                "y": 3.0,
+                "z": 930.5031051256362
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 698.7900912499749,
+                "y": 3.0,
+                "z": 929.4077310333887
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 702.2193995764502,
+                "y": 3.0,
+                "z": 928.3123569411412
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1168.2996064423103
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 700.6776745931071,
+                "y": 3.0,
+                "z": 948.2896581638935
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 704.1455421661791,
+                "y": 3.0,
+                "z": 947.3232759953722
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 707.6134097392511,
+                "y": 3.0,
+                "z": 946.356893826851
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1186.9995627136782
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 705.3257877256699,
+                "y": 3.0,
+                "z": 966.2625780801445
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 708.8273644189619,
+                "y": 3.0,
+                "z": 965.4265394081956
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 712.3289411122539,
+                "y": 3.0,
+                "z": 964.5905007362467
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1205.6995189850459
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 709.2986215146746,
+                "y": 3.0,
+                "z": 984.3967281207176
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 712.8290100565573,
+                "y": 3.0,
+                "z": 983.6922022210211
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 716.3593985984401,
+                "y": 3.0,
+                "z": 982.9876763213247
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1224.3994752564138
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 712.5906195928312,
+                "y": 3.0,
+                "z": 1002.6667460370334
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 716.1448824156997,
+                "y": 3.0,
+                "z": 1002.0947182527653
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 719.6991452385682,
+                "y": 3.0,
+                "z": 1001.5226904684973
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1243.0994315277817
+        },
+        {
+          "boundary_ids": [
+            "main/b0",
+            "main/b1",
+            "main/b2",
+            "main/b3"
+          ],
+          "crossable_boundary_ids": [
+            "main/b1",
+            "main/b2"
+          ],
+          "lanes": [
+            {
+              "center_m": -3.6000000000000005,
+              "id": "main/lane/0",
+              "point": {
+                "x": 715.1971778031541,
+                "y": 3.0,
+                "z": 1021.0470795570018
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": -2.220446049250313e-16,
+              "id": "main/lane/1",
+              "point": {
+                "x": 718.7703439490629,
+                "y": 3.0,
+                "z": 1020.6083499207432
+              },
+              "width_m": 3.6
+            },
+            {
+              "center_m": 3.5999999999999996,
+              "id": "main/lane/2",
+              "point": {
+                "x": 722.3435100949716,
+                "y": 3.0,
+                "z": 1020.1696202844846
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 1261.7993877991494
+        }
+      ],
+      "curvatures_left_per_m": [
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002
+      ],
+      "headings_right_rad": [
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6083719106951664,
+        0.5709719981524306,
+        0.5335720856096948,
+        0.4961721730669595,
+        0.4587722605242237,
+        0.4213723479814879,
+        0.3839724354387526,
+        0.3465725228960168,
+        0.3091726103532815,
+        0.2717726978105457,
+        0.23437278526781036,
+        0.19697287272507413,
+        0.1595729601823388,
+        0.12217304763960346
+      ],
+      "id": "main",
+      "length_plan_m": 1261.7993877991494,
+      "plan_stations_m": [
+        0.0,
+        20.0,
+        40.0,
+        60.0,
+        80.0,
+        100.0,
+        120.0,
+        140.0,
+        160.0,
+        180.0,
+        200.0,
+        220.0,
+        240.0,
+        260.0,
+        280.0,
+        300.0,
+        320.0,
+        340.0,
+        360.0,
+        380.0,
+        400.0,
+        420.0,
+        440.0,
+        460.0,
+        480.0,
+        500.0,
+        520.0,
+        540.0,
+        560.0,
+        580.0,
+        600.0,
+        620.0,
+        640.0,
+        660.0,
+        680.0,
+        700.0,
+        720.0,
+        740.0,
+        760.0,
+        780.0,
+        800.0,
+        820.0,
+        840.0,
+        860.0,
+        880.0,
+        900.0,
+        920.0,
+        940.0,
+        960.0,
+        980.0,
+        1000.0,
+        1018.6999562713678,
+        1037.3999125427356,
+        1056.0998688141035,
+        1074.7998250854712,
+        1093.499781356839,
+        1112.199737628207,
+        1130.8996938995747,
+        1149.5996501709426,
+        1168.2996064423103,
+        1186.9995627136782,
+        1205.6995189850459,
+        1224.3994752564138,
+        1243.0994315277817,
+        1261.7993877991494
+      ],
+      "points": [
+        {
+          "x": 20.0,
+          "y": 3.0,
+          "z": -18.0
+        },
+        {
+          "x": 32.036300463040966,
+          "y": 3.0,
+          "z": -2.0272897990541434
+        },
+        {
+          "x": 44.07260092608193,
+          "y": 3.0,
+          "z": 13.945420401891713
+        },
+        {
+          "x": 56.1089013891229,
+          "y": 3.0,
+          "z": 29.91813060283757
+        },
+        {
+          "x": 68.14520185216386,
+          "y": 3.0,
+          "z": 45.890840803783426
+        },
+        {
+          "x": 80.18150231520482,
+          "y": 3.0,
+          "z": 61.86355100472929
+        },
+        {
+          "x": 92.2178027782458,
+          "y": 3.0,
+          "z": 77.83626120567514
+        },
+        {
+          "x": 104.25410324128676,
+          "y": 3.0,
+          "z": 93.808971406621
+        },
+        {
+          "x": 116.29040370432773,
+          "y": 3.0,
+          "z": 109.78168160756685
+        },
+        {
+          "x": 128.3267041673687,
+          "y": 3.0,
+          "z": 125.75439180851271
+        },
+        {
+          "x": 140.36300463040965,
+          "y": 3.0,
+          "z": 141.72710200945858
+        },
+        {
+          "x": 152.3993050934506,
+          "y": 3.0,
+          "z": 157.69981221040442
+        },
+        {
+          "x": 164.4356055564916,
+          "y": 3.0,
+          "z": 173.6725224113503
+        },
+        {
+          "x": 176.47190601953255,
+          "y": 3.0,
+          "z": 189.64523261229613
+        },
+        {
+          "x": 188.5082064825735,
+          "y": 3.0,
+          "z": 205.617942813242
+        },
+        {
+          "x": 200.54450694561447,
+          "y": 3.0,
+          "z": 221.59065301418784
+        },
+        {
+          "x": 212.58080740865546,
+          "y": 3.0,
+          "z": 237.5633632151337
+        },
+        {
+          "x": 224.61710787169642,
+          "y": 3.0,
+          "z": 253.53607341607955
+        },
+        {
+          "x": 236.65340833473738,
+          "y": 3.0,
+          "z": 269.5087836170254
+        },
+        {
+          "x": 248.68970879777834,
+          "y": 3.0,
+          "z": 285.4814938179713
+        },
+        {
+          "x": 260.7260092608193,
+          "y": 3.0,
+          "z": 301.45420401891715
+        },
+        {
+          "x": 272.7623097238603,
+          "y": 3.0,
+          "z": 317.42691421986297
+        },
+        {
+          "x": 284.7986101869012,
+          "y": 3.0,
+          "z": 333.39962442080883
+        },
+        {
+          "x": 296.83491064994223,
+          "y": 3.0,
+          "z": 349.3723346217547
+        },
+        {
+          "x": 308.8712111129832,
+          "y": 3.0,
+          "z": 365.3450448227006
+        },
+        {
+          "x": 320.90751157602415,
+          "y": 3.0,
+          "z": 381.31775502364644
+        },
+        {
+          "x": 332.9438120390651,
+          "y": 3.0,
+          "z": 397.29046522459225
+        },
+        {
+          "x": 344.98011250210607,
+          "y": 3.0,
+          "z": 413.2631754255381
+        },
+        {
+          "x": 357.016412965147,
+          "y": 3.0,
+          "z": 429.235885626484
+        },
+        {
+          "x": 369.052713428188,
+          "y": 3.0,
+          "z": 445.20859582742986
+        },
+        {
+          "x": 381.08901389122894,
+          "y": 3.0,
+          "z": 461.1813060283757
+        },
+        {
+          "x": 393.1253143542699,
+          "y": 3.0,
+          "z": 477.15401622932154
+        },
+        {
+          "x": 405.1616148173109,
+          "y": 3.0,
+          "z": 493.1267264302674
+        },
+        {
+          "x": 417.1979152803519,
+          "y": 3.0,
+          "z": 509.0994366312133
+        },
+        {
+          "x": 429.23421574339284,
+          "y": 3.0,
+          "z": 525.0721468321591
+        },
+        {
+          "x": 441.2705162064338,
+          "y": 3.0,
+          "z": 541.044857033105
+        },
+        {
+          "x": 453.30681666947476,
+          "y": 3.0,
+          "z": 557.0175672340508
+        },
+        {
+          "x": 465.3431171325157,
+          "y": 3.0,
+          "z": 572.9902774349966
+        },
+        {
+          "x": 477.3794175955567,
+          "y": 3.0,
+          "z": 588.9629876359426
+        },
+        {
+          "x": 489.41571805859763,
+          "y": 3.0,
+          "z": 604.9356978368884
+        },
+        {
+          "x": 501.4520185216386,
+          "y": 3.0,
+          "z": 620.9084080378343
+        },
+        {
+          "x": 513.4883189846796,
+          "y": 3.0,
+          "z": 636.8811182387801
+        },
+        {
+          "x": 525.5246194477206,
+          "y": 3.0,
+          "z": 652.8538284397259
+        },
+        {
+          "x": 537.5609199107615,
+          "y": 3.0,
+          "z": 668.8265386406719
+        },
+        {
+          "x": 549.5972203738024,
+          "y": 3.0,
+          "z": 684.7992488416177
+        },
+        {
+          "x": 561.6335208368434,
+          "y": 3.0,
+          "z": 700.7719590425636
+        },
+        {
+          "x": 573.6698212998845,
+          "y": 3.0,
+          "z": 716.7446692435094
+        },
+        {
+          "x": 585.7061217629254,
+          "y": 3.0,
+          "z": 732.7173794444552
+        },
+        {
+          "x": 597.7424222259664,
+          "y": 3.0,
+          "z": 748.6900896454011
+        },
+        {
+          "x": 609.7787226890073,
+          "y": 3.0,
+          "z": 764.662799846347
+        },
+        {
+          "x": 621.8150231520483,
+          "y": 3.0,
+          "z": 780.6355100472929
+        },
+        {
+          "x": 632.7870733825977,
+          "y": 3.0,
+          "z": 795.7769009853482
+        },
+        {
+          "x": 643.1852962207806,
+          "y": 3.0,
+          "z": 811.3179616830037
+        },
+        {
+          "x": 652.9951488117176,
+          "y": 3.0,
+          "z": 827.2369565616011
+        },
+        {
+          "x": 662.2029111895215,
+          "y": 3.0,
+          "z": 843.5116214673561
+        },
+        {
+          "x": 670.7957054659122,
+          "y": 3.0,
+          "z": 860.1191948097912
+        },
+        {
+          "x": 678.7615138411059,
+          "y": 3.0,
+          "z": 877.0364493958765
+        },
+        {
+          "x": 686.0891954117956,
+          "y": 3.0,
+          "z": 894.239724915361
+        },
+        {
+          "x": 692.7685017527126,
+          "y": 3.0,
+          "z": 911.7049610318556
+        },
+        {
+          "x": 698.7900912499749,
+          "y": 3.0,
+          "z": 929.4077310333887
+        },
+        {
+          "x": 704.1455421661791,
+          "y": 3.0,
+          "z": 947.3232759953722
+        },
+        {
+          "x": 708.8273644189619,
+          "y": 3.0,
+          "z": 965.4265394081956
+        },
+        {
+          "x": 712.8290100565573,
+          "y": 3.0,
+          "z": 983.6922022210211
+        },
+        {
+          "x": 716.1448824156997,
+          "y": 3.0,
+          "z": 1002.0947182527653
+        },
+        {
+          "x": 718.7703439490629,
+          "y": 3.0,
+          "z": 1020.6083499207432
+        }
+      ],
+      "surface_stations_m": [
+        0.0,
+        20.0,
+        40.0,
+        60.0,
+        80.0,
+        100.0,
+        120.0,
+        140.0,
+        160.0,
+        180.0,
+        200.0,
+        219.99999999999997,
+        240.0,
+        260.0,
+        280.0,
+        300.0,
+        320.0,
+        340.0,
+        360.0,
+        380.0,
+        400.0,
+        420.0,
+        440.0,
+        460.00000000000006,
+        480.00000000000006,
+        500.00000000000006,
+        520.0,
+        540.0,
+        560.0,
+        580.0,
+        600.0,
+        620.0,
+        640.0,
+        660.0,
+        680.0,
+        700.0,
+        720.0,
+        740.0,
+        760.0,
+        780.0,
+        800.0,
+        820.0,
+        840.0,
+        860.0,
+        879.9999999999999,
+        900.0,
+        920.0,
+        939.9999999999999,
+        960.0,
+        979.9999999999999,
+        1000.0,
+        1018.6988664309023,
+        1037.3977328618046,
+        1056.096599292707,
+        1074.795465723609,
+        1093.4943321545115,
+        1112.193198585414,
+        1130.892065016316,
+        1149.5909314472185,
+        1168.2897978781207,
+        1186.988664309023,
+        1205.6875307399253,
+        1224.3863971708276,
+        1243.08526360173,
+        1261.7841300326322
+      ]
+    },
+    {
+      "cross_sections": [
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 504.3271063578089,
+                "y": 3.0,
+                "z": 618.7418739544869
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 0.0
+        },
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 513.3543317050896,
+                "y": 3.0,
+                "z": 630.7214066051963
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 15.0
+        },
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 522.3815570523703,
+                "y": 3.0,
+                "z": 642.7009392559057
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 30.0
+        },
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 534.6285067564755,
+                "y": 3.0,
+                "z": 658.2996545843167
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 49.83328695448102
+        },
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 547.4844081685706,
+                "y": 3.0,
+                "z": 673.4004325720292
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 69.66657390896204
+        },
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 560.929035988749,
+                "y": 3.0,
+                "z": 687.979516210193
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 89.49986086344305
+        },
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 574.9412387145934,
+                "y": 3.0,
+                "z": 702.0139692355704
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 109.33314781792407
+        },
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 589.4989719173706,
+                "y": 3.0,
+                "z": 715.481712214572
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 129.1664347724051
+        },
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 604.5793329230052,
+                "y": 3.0,
+                "z": 728.361557279301
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 148.9997217268861
+        },
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 620.158596843272,
+                "y": 3.0,
+                "z": 740.6332414609592
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 168.83300868136712
+        },
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 636.2122539005202,
+                "y": 3.0,
+                "z": 752.277458568174
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 188.66629563584814
+        },
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 652.7150479872105,
+                "y": 3.0,
+                "z": 763.2758895600923
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 208.49958259032917
+        },
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 669.6410163996007,
+                "y": 3.0,
+                "z": 773.6112313664601
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 228.3328695448102
+        },
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 686.9635306830713,
+                "y": 3.0,
+                "z": 783.2672241093451
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 248.1661564992912
+        },
+        {
+          "boundary_ids": [
+            "exit/b0",
+            "exit/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "exit/lane/0",
+              "point": {
+                "x": 688.5827183877021,
+                "y": 3.0,
+                "z": 784.1281614835276
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 250.0
+        }
+      ],
+      "curvatures_left_per_m": [
+        -0.0,
+        -0.0,
+        -0.002,
+        -0.002,
+        -0.002,
+        -0.002,
+        -0.002,
+        -0.002,
+        -0.002,
+        -0.002,
+        -0.002,
+        -0.002,
+        -0.002,
+        -0.0,
+        -0.0
+      ],
+      "headings_right_rad": [
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6457718232379017,
+        0.6854383971468638,
+        0.7251049710558259,
+        0.7647715449647876,
+        0.8044381188737497,
+        0.8441046927827118,
+        0.8837712666916744,
+        0.923437840600636,
+        0.9631044145095977,
+        1.0027709884185603,
+        1.042437562327522,
+        1.0821041362364845,
+        1.0821041362364845
+      ],
+      "id": "exit",
+      "length_plan_m": 250.0,
+      "plan_stations_m": [
+        0.0,
+        15.0,
+        30.0,
+        49.83328695448102,
+        69.66657390896204,
+        89.49986086344305,
+        109.33314781792407,
+        129.1664347724051,
+        148.9997217268861,
+        168.83300868136712,
+        188.66629563584814,
+        208.49958259032917,
+        228.3328695448102,
+        248.1661564992912,
+        250.0
+      ],
+      "points": [
+        {
+          "x": 504.3271063578089,
+          "y": 3.0,
+          "z": 618.7418739544869
+        },
+        {
+          "x": 513.3543317050896,
+          "y": 3.0,
+          "z": 630.7214066051963
+        },
+        {
+          "x": 522.3815570523703,
+          "y": 3.0,
+          "z": 642.7009392559057
+        },
+        {
+          "x": 534.6285067564755,
+          "y": 3.0,
+          "z": 658.2996545843167
+        },
+        {
+          "x": 547.4844081685706,
+          "y": 3.0,
+          "z": 673.4004325720292
+        },
+        {
+          "x": 560.929035988749,
+          "y": 3.0,
+          "z": 687.979516210193
+        },
+        {
+          "x": 574.9412387145934,
+          "y": 3.0,
+          "z": 702.0139692355704
+        },
+        {
+          "x": 589.4989719173706,
+          "y": 3.0,
+          "z": 715.481712214572
+        },
+        {
+          "x": 604.5793329230052,
+          "y": 3.0,
+          "z": 728.361557279301
+        },
+        {
+          "x": 620.158596843272,
+          "y": 3.0,
+          "z": 740.6332414609592
+        },
+        {
+          "x": 636.2122539005202,
+          "y": 3.0,
+          "z": 752.277458568174
+        },
+        {
+          "x": 652.7150479872105,
+          "y": 3.0,
+          "z": 763.2758895600923
+        },
+        {
+          "x": 669.6410163996007,
+          "y": 3.0,
+          "z": 773.6112313664601
+        },
+        {
+          "x": 686.9635306830713,
+          "y": 3.0,
+          "z": 783.2672241093451
+        },
+        {
+          "x": 688.5827183877021,
+          "y": 3.0,
+          "z": 784.1281614835276
+        }
+      ],
+      "surface_stations_m": [
+        0.0,
+        15.00000000000004,
+        30.00000000000005,
+        49.83198671217003,
+        69.66397342434007,
+        89.49596013651012,
+        109.32794684868009,
+        129.1599335608501,
+        148.99192027302013,
+        168.82390698519015,
+        188.65589369736017,
+        208.48788040953025,
+        228.3198671217002,
+        248.1518538338703,
+        249.98569733457907
+      ]
+    },
+    {
+      "cross_sections": [
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 121.27639137013847,
+                "y": 3.0,
+                "z": 160.5209872661186
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 0.0
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 137.33147547607223,
+                "y": 3.0,
+                "z": 171.39563770814928
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 19.39254724438144
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 152.9528167880319,
+                "y": 3.0,
+                "z": 182.88465174331466
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 38.78509448876288
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 168.11691932478908,
+                "y": 3.0,
+                "z": 194.9707488031467
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 58.17764173314432
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 182.80097483566695,
+                "y": 3.0,
+                "z": 207.63575024959047
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 77.57018897752576
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 196.98289710631613,
+                "y": 3.0,
+                "z": 220.8606067174025
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 96.96273622190719
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 210.64135517847893,
+                "y": 3.0,
+                "z": 234.62542676620578
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 116.35528346628864
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 223.75580543377689,
+                "y": 3.0,
+                "z": 248.90950679910537
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 135.7478307106701
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 236.30652249326417,
+                "y": 3.0,
+                "z": 263.6913622028651
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 155.14037795505152
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 248.27462888627136,
+                "y": 3.0,
+                "z": 278.9487596628064
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 174.53292519943295
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 259.0614818185461,
+                "y": 3.0,
+                "z": 293.2633969881625
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 192.4567930280854
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 269.8483347508208,
+                "y": 3.0,
+                "z": 307.57803431351863
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 210.38066085673782
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 280.6351876830956,
+                "y": 3.0,
+                "z": 321.89267163887473
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 228.30452868539027
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 291.4220406153703,
+                "y": 3.0,
+                "z": 336.2073089642308
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 246.2283965140427
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 302.208893547645,
+                "y": 3.0,
+                "z": 350.52194628958694
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 264.15226434269516
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 312.9957464799197,
+                "y": 3.0,
+                "z": 364.83658361494304
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 282.0761321713476
+        },
+        {
+          "boundary_ids": [
+            "ramp/b0",
+            "ramp/b1"
+          ],
+          "crossable_boundary_ids": [],
+          "lanes": [
+            {
+              "center_m": 0.0,
+              "id": "ramp/lane/0",
+              "point": {
+                "x": 323.78259941219443,
+                "y": 3.0,
+                "z": 379.1512209402991
+              },
+              "width_m": 3.6
+            }
+          ],
+          "station_m": 300.0
+        }
+      ],
+      "curvatures_left_per_m": [
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "headings_right_rad": [
+        0.9948376736367681,
+        0.9560525791480057,
+        0.9172674846592423,
+        0.878482390170479,
+        0.8396972956817166,
+        0.8009122011929537,
+        0.7621271067041908,
+        0.7233420122154279,
+        0.684556917726665,
+        0.6457718232379022,
+        0.6457718232379022,
+        0.6457718232379022,
+        0.6457718232379022,
+        0.6457718232379022,
+        0.6457718232379022,
+        0.6457718232379022,
+        0.6457718232379022
+      ],
+      "id": "ramp",
+      "length_plan_m": 300.0,
+      "plan_stations_m": [
+        0.0,
+        19.39254724438144,
+        38.78509448876288,
+        58.17764173314432,
+        77.57018897752576,
+        96.96273622190719,
+        116.35528346628864,
+        135.7478307106701,
+        155.14037795505152,
+        174.53292519943295,
+        192.4567930280854,
+        210.38066085673782,
+        228.30452868539027,
+        246.2283965140427,
+        264.15226434269516,
+        282.0761321713476,
+        300.0
+      ],
+      "points": [
+        {
+          "x": 121.27639137013847,
+          "y": 3.0,
+          "z": 160.5209872661186
+        },
+        {
+          "x": 137.33147547607223,
+          "y": 3.0,
+          "z": 171.39563770814928
+        },
+        {
+          "x": 152.9528167880319,
+          "y": 3.0,
+          "z": 182.88465174331466
+        },
+        {
+          "x": 168.11691932478908,
+          "y": 3.0,
+          "z": 194.9707488031467
+        },
+        {
+          "x": 182.80097483566695,
+          "y": 3.0,
+          "z": 207.63575024959047
+        },
+        {
+          "x": 196.98289710631613,
+          "y": 3.0,
+          "z": 220.8606067174025
+        },
+        {
+          "x": 210.64135517847893,
+          "y": 3.0,
+          "z": 234.62542676620578
+        },
+        {
+          "x": 223.75580543377689,
+          "y": 3.0,
+          "z": 248.90950679910537
+        },
+        {
+          "x": 236.30652249326417,
+          "y": 3.0,
+          "z": 263.6913622028651
+        },
+        {
+          "x": 248.27462888627136,
+          "y": 3.0,
+          "z": 278.9487596628064
+        },
+        {
+          "x": 259.0614818185461,
+          "y": 3.0,
+          "z": 293.2633969881625
+        },
+        {
+          "x": 269.8483347508208,
+          "y": 3.0,
+          "z": 307.57803431351863
+        },
+        {
+          "x": 280.6351876830956,
+          "y": 3.0,
+          "z": 321.89267163887473
+        },
+        {
+          "x": 291.4220406153703,
+          "y": 3.0,
+          "z": 336.2073089642308
+        },
+        {
+          "x": 302.208893547645,
+          "y": 3.0,
+          "z": 350.52194628958694
+        },
+        {
+          "x": 312.9957464799197,
+          "y": 3.0,
+          "z": 364.83658361494304
+        },
+        {
+          "x": 323.78259941219443,
+          "y": 3.0,
+          "z": 379.1512209402991
+        }
+      ],
+      "surface_stations_m": [
+        0.0,
+        19.391331771824362,
+        38.782663543648724,
+        58.17399531547312,
+        77.56532708729749,
+        96.95665885912186,
+        116.34799063094624,
+        135.73932240277063,
+        155.130654174595,
+        174.52198594641933,
+        192.44585377507178,
+        210.3697216037242,
+        228.29358943237668,
+        246.21745726102907,
+        264.1413250896816,
+        282.065192918334,
+        299.98906074698635
+      ]
+    }
+  ],
+  "root_road_id": "main",
+  "schema_version": "road_network_geometry_v1",
+  "source_file_sha256": "3c7d3bda3a59601cc3cbb425144412599ab04c3c2a10836b67d3bf78f584d4c0",
+  "source_sha256": "a7e8ef43e2aa396687eedaab9def52c8267611237aba790ac4939b1ab367332a"
+}

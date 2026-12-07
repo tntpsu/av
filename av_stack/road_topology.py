@@ -125,10 +125,15 @@ class Road:
     length_m: float
     sections: tuple[LaneSection, ...]
 
-    def section(self, station_m):
-        station_m = number(station_m, "road station", minimum=0)
-        if station_m > self.length_m:
+    def station(self, station_m):
+        """Normalize only the same 1e-8m roundoff accepted at section joins."""
+        station_m = number(station_m, "road station")
+        if station_m < -1e-8 or station_m > self.length_m + 1e-8:
             raise ValueError("Station beyond road")
+        return min(self.length_m, max(0., station_m))
+
+    def section(self, station_m):
+        station_m = self.station(station_m)
         for section in self.sections:
             if section.start_m <= station_m < section.end_m:
                 return section
