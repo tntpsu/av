@@ -3122,5 +3122,53 @@
     "process_sub": "implementation/wrong-config",
     "prevention": "Check spawn/contact before an on/off campaign, retain every first attempt, and separate contract fixtures from already-qualified driving roots. Track the unresolved signal-quality failure explicitly.",
     "detection_method": "First preserved live preflight: station0, negative longitudinal position, no ground contact and vehicle fall; corrected fixture exposed a separate unchanged quality gate failure"
+  },
+  {
+    "date": "2026-12-07",
+    "tracks_affected": [
+      "o4_route_topology (geometry only)",
+      "o4_road_network_geometry (contract only)"
+    ],
+    "detection_delay_iterations": 0,
+    "commit_summary": "Preserve uncertainty and native evidence in candidate chart handoffs (e6f61ff)",
+    "issue": "Road changes had no uncertainty-preserving transfer contract; resetting a moving observer or rotating only its statistical lateral variance would lose station correlations, calibrated floors or measurement age.",
+    "deduction_eliminated": "No driving/scoring improvement claimed. New candidates remain controller-blocked until station propagation, observed membership and junction qualification.",
+    "root_cause": "Coordinate choice, camera evidence and release eligibility are separate concerns; persistent uncertainty floors live outside the statistical filter covariance.",
+    "process_stage": "design",
+    "process_sub": "design/missing-physics",
+    "prevention": "Transform the full joint covariance with a PSD envelope for existing floors, retain original image/own-sensor provenance, require new destination pixels, and keep an explicit qualification block after reset.",
+    "detection_method": "Design review, real synthetic pixel-fit test, three fixed200000sample covariance checks,21native checks and11exact baseline writer comparisons"
+  },
+  {
+    "date": "2026-12-07",
+    "tracks_affected": [
+      "o4_route_topology (geometry only)",
+      "o4_road_network_geometry (contract only)"
+    ],
+    "detection_delay_iterations": 0,
+    "commit_summary": "Use one geometric roundoff convention for connected-road endpoints (e6f61ff)",
+    "issue": "A nominal250m road could have an analytic length249.99999999999997; topology accepted the1e-8m join discrepancy but chart-window checks rejected its declared endpoint.",
+    "deduction_eliminated": "None; coordinate validation now accepts only the same existing numerical roundoff. Physical error, scoring, freshness and statistical gates remain unchanged.",
+    "root_cause": "Endpoint-domain validation was stricter than the geometry parser\u2019s accepted floating-point join identity.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Normalize endpoints consistently across topology, analytic projection and native bounded sample queries; test exact end, tiny roundoff and true out-of-domain input separately.",
+    "detection_method": "First preregistered covariance run stopped before its curved-destination case; preserved first result and reran identical seeds/statistical gates after the numerical correction"
+  },
+  {
+    "date": "2026-12-07",
+    "tracks_affected": [
+      "o4_route_topology (geometry only)",
+      "o4_road_network_geometry (contract only)"
+    ],
+    "detection_delay_iterations": 0,
+    "commit_summary": "Keep native geometry golden comparisons numerically portable (c07d214)",
+    "issue": "The exported coordinate fixture test initially required exact computed floating-point equality even though geometry identity already uses a declared numerical tolerance.",
+    "deduction_eliminated": "None; tests now compare coordinates within the existing1e-8geometry tolerance while source hashes, identities and structure remain exact.",
+    "root_cause": "A transported numerical fixture was treated as a byte-level computation ABI across math libraries.",
+    "process_stage": "testing",
+    "process_sub": "testing/wrong-threshold",
+    "prevention": "Keep source/artifact checksums exact and use the existing geometric identity convention for computed numerical coordinates; preserve default controller/filter equality checks separately.",
+    "detection_method": "Pre-push review; all40targeted geometry/handoff tests pass after test-only correction"
   }
 ]
