@@ -291,6 +291,10 @@ class DataRecorder:
         # merely an overlay path or a model label. Resolve with the same type the
         # estimator constructs; this is metadata-only and precedes live frames.
         from copy import deepcopy
+        from av_stack.route_intent import resolved_route_config
+        snap['behavior']['route_intent'] = resolved_route_config(cfg_public)
+        if track and 'route_topology' in track:
+            snap['track']['route_topology'] = deepcopy(track['route_topology'])
         lane_feedback_cfg = deepcopy((cfg_public.get("perception") or {}).get("lane_feedback") or {})
         if lane_feedback_cfg.get("observer"):
             from dataclasses import asdict
@@ -2959,6 +2963,7 @@ class DataRecorder:
         self.h5_file.create_dataset("control/mpc_using_ground_truth", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_state_feedback_active", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/lane_feedback_json", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8'))
+        self.h5_file.create_dataset("control/route_intent_json", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8'))
         self.h5_file.create_dataset("control/mpc_kappa_preview_used", shape=(0,), maxshape=max_shape, dtype=np.int8)
         self.h5_file.create_dataset("control/mpc_kappa_preview_range", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/regime", shape=(0,), maxshape=max_shape, dtype=np.int8)
@@ -8142,6 +8147,7 @@ class DataRecorder:
         mpc_using_ground_truth_list = []
         mpc_state_feedback_active_list = []
         lane_feedback_json_list = []
+        route_intent_json_list = []
         mpc_kappa_preview_used_list = []
         mpc_kappa_preview_range_list = []
         regime_list = []
@@ -9689,6 +9695,7 @@ class DataRecorder:
             _direct_feedback = getattr(cc, 'mpc_state_feedback_active', None)
             mpc_state_feedback_active_list.append(float(_direct_feedback) if _direct_feedback is not None else float('nan'))
             lane_feedback_json_list.append(str(getattr(cc, 'lane_feedback_json', '') or ''))
+            route_intent_json_list.append(str(getattr(cc, 'route_intent_json', '') or ''))
             mpc_kappa_preview_used_list.append(int(getattr(cc, 'mpc_kappa_preview_used', False)))
             mpc_kappa_preview_range_list.append(float(getattr(cc, 'mpc_kappa_preview_range', 0.0)))
             regime_list.append(int(getattr(cc, 'regime', 0)))
@@ -10120,7 +10127,7 @@ class DataRecorder:
                        "reference_accel_mps2", "reference_accel_source",
                        "acc_idm_accel_shadow_mps2",
                        "mpc_gt_heading_error_rad",
-                       "mpc_using_ground_truth", "mpc_state_feedback_active", "lane_feedback_json",
+                       "mpc_using_ground_truth", "mpc_state_feedback_active", "lane_feedback_json", "route_intent_json",
                        "mpc_kappa_preview_used", "mpc_kappa_preview_range",
                        "regime", "regime_blend_weight",
                        "regime_lateral_accel_mps2", "regime_lateral_accel_threshold_mps2",
@@ -11418,6 +11425,7 @@ class DataRecorder:
             self.h5_file["control/mpc_using_ground_truth"][current_size:] = mpc_using_ground_truth_list
             self.h5_file["control/mpc_state_feedback_active"][current_size:] = mpc_state_feedback_active_list
             self.h5_file["control/lane_feedback_json"][current_size:] = lane_feedback_json_list
+            self.h5_file["control/route_intent_json"][current_size:] = route_intent_json_list
             self.h5_file["control/mpc_kappa_preview_used"][current_size:] = mpc_kappa_preview_used_list
             self.h5_file["control/mpc_kappa_preview_range"][current_size:] = mpc_kappa_preview_range_list
             self.h5_file["control/regime"][current_size:] = regime_list

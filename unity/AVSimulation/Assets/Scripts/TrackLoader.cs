@@ -28,8 +28,46 @@ public static class TrackLoader
         return true;
     }
 
+    private static string WithoutRouteTopologyMetadata(string yamlText)
+    {
+        string[] lines = yamlText.Split('\n');
+        int rootIndent = int.MaxValue;
+        foreach (string raw in lines)
+        {
+            string clean = StripComment(raw);
+            if (string.IsNullOrWhiteSpace(clean) || clean.Trim() == "---") continue;
+            int indent = clean.Length - clean.TrimStart().Length;
+            rootIndent = Math.Min(rootIndent, indent);
+        }
+        bool skip = false;
+        var kept = new List<string>();
+        foreach (string raw in lines)
+        {
+            string clean = StripComment(raw);
+            if (string.IsNullOrWhiteSpace(clean))
+            {
+                if (!skip) kept.Add(raw);
+                continue;
+            }
+            int indent = clean.Length - clean.TrimStart().Length;
+            if (skip && indent > rootIndent) continue;
+            skip = false;
+            if (indent == rootIndent && clean.TrimStart().StartsWith("route_topology:"))
+            {
+                skip = true;
+                continue;
+            }
+            kept.Add(raw);
+        }
+        return string.Join("\n", kept);
+    }
+
     public static TrackConfig LoadFromText(string yamlText)
     {
+        // O4 metadata is parsed by the passive Python observer. Strip only its
+        // top-level block before the legacy parser/fallback scans; nested road
+        // segments/lanes must never replace the mainline being rendered.
+        yamlText = WithoutRouteTopologyMetadata(yamlText);
         TrackConfig config = new TrackConfig();
         TrackSegment currentSegment = null;
         bool inSegments = false;

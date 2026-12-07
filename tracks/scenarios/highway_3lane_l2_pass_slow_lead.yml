@@ -88,3 +88,86 @@ lead_vehicle:
   speed_profile:
     type: constant
     speed_mps: 10.0
+
+# Passive O4 map metadata. Root geometry, actors and scenario control config above are unchanged.
+route_topology:
+  connections:
+  - id: exit_1
+    kind: exit
+    from_road: mainline
+    from_lane: mainline/lane/2
+    from_station_m: 800
+    to_road: exit
+    to_lane: exit/lane/0
+    to_station_m: 0
+    decision_station_m: 700
+  - id: merge_1
+    kind: merge
+    from_road: ramp
+    from_lane: ramp/lane/0
+    from_station_m: 300
+    to_road: mainline
+    to_lane: mainline/lane/2
+    to_station_m: 500
+    decision_station_m: 250
+  no_cross_areas:
+  - id: exit_gore
+    road: mainline
+    start_m: 700
+    end_m: 800
+    boundary_ids:
+    - mainline/boundary/2
+  roads:
+    mainline:
+      sections:
+      - boundary_ids:
+        - mainline/boundary/0
+        - mainline/boundary/1
+        - mainline/boundary/2
+        - mainline/boundary/3
+        crossable_boundary_ids:
+        - mainline/boundary/1
+        - mainline/boundary/2
+        end_m: 7012.388980384689
+        id: main
+        lanes:
+        - id: mainline/lane/0
+          width_m: 3.6
+        - id: mainline/lane/1
+          width_m: 3.6
+        - id: mainline/lane/2
+          width_m: 3.6
+        left_edge_m: -5.4
+        start_m: 0
+    exit:
+      segments:
+      - type: straight
+        length: 250
+      sections:
+      - id: exit_section
+        start_m: 0
+        end_m: 250
+        left_edge_m: -1.8
+        lanes:
+        - id: exit/lane/0
+          width_m: 3.6
+        boundary_ids:
+        - exit/b0
+        - exit/b1
+    ramp:
+      segments:
+      - type: straight
+        length: 300
+      sections:
+      - id: ramp_section
+        start_m: 0
+        end_m: 300
+        left_edge_m: -1.8
+        lanes:
+        - id: ramp/lane/0
+          width_m: 3.6
+        boundary_ids:
+        - ramp/b0
+        - ramp/b1
+  root_road_id: mainline
+  schema_version: road_topology_v1

@@ -1,0 +1,7 @@
+# Passive O4 telemetry only; current controls and perception stay unchanged.
+# Requires an explicit track with route_topology; use the canonical L2 scenario.
+behavior:
+  route_intent:
+    enabled: true
+    mode: passive
+    connection_id: exit_1

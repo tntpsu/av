@@ -225,6 +225,8 @@ def export_video(clips: list[Clip], output: Path, *, view="front", labels=True, 
                 cache = {}
                 speeds = np.asarray(f["vehicle/speed"][:], dtype=float) if "vehicle/speed" in f else None
                 states = f["control/lane_change_state"][:] if "control/lane_change_state" in f else None
+                routes = f['control/route_intent_json'][:] if 'control/route_intent_json' in f else None
+                from route_intent_contract import route_label
                 for i in range(info["output_frames"]):
                     if cancelled and cancelled():
                         raise ExportCancelled("Export cancelled")
@@ -249,6 +251,10 @@ def export_video(clips: list[Clip], output: Path, *, view="front", labels=True, 
                         state = states[control_row] if states is not None and control_row < len(states) else ""
                         state = state.decode() if isinstance(state, bytes) else str(state)
                         maneuver = {"changing": "Changing lanes", "change": "Changing lanes", "abort": "Aborting lane change"}.get(state, "Lane keeping")
+                        if routes is not None and control_row < len(routes):
+                            label = route_label(routes[control_row])
+                            if label:
+                                maneuver += ' | ' + label
                         frame = _annotate(frame, clip.label or info["track"], seconds, speed, maneuver, font)
                     proc.stdin.write(np.ascontiguousarray(frame).tobytes())
                     done += 1

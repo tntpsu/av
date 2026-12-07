@@ -388,6 +388,21 @@ def check_camera_lane_feedback(f: h5py.File) -> Dict[str, Any]:
                     fields=fields, motivated_by=ref)
 
 
+def check_route_intent(f: h5py.File) -> Dict[str, Any]:
+    from tools.route_intent import analyze_route_intent
+    report = analyze_route_intent(f)
+    fid, title = 'route_intent', 'Passive route intent and declared coverage'
+    evidence = ['control/route_intent_json', 'meta/runtime_config_json']
+    if not report['requested'] and report['status'] == 'not_requested':
+        return _skip(fid, title, evidence, 'O4 passive route contract')
+    detail = f"States {report['states']}; {len(report['failures'])} contract errors; no command authority."
+    if report['failures']:
+        detail += ' First: ' + str(report['failures'][0])
+    return _finding(fid, title, report['status'], detail, value=len(report['failures']),
+                    threshold='valid passive schema, known map identity and explicit coverage/assistance',
+                    fields=evidence, motivated_by='O4 passive route contract')
+
+
 def _sign_agreement(a: np.ndarray, b: np.ndarray, mask: np.ndarray, expect_opposite: bool = False):
     sa, sb = np.sign(a[mask]), np.sign(b[mask])
     if expect_opposite:
@@ -2920,7 +2935,7 @@ def check_perception_lines_vs_gt_lane(f: h5py.File) -> Dict[str, Any]:
 
 
 CHECKS: List[Callable[[h5py.File], Dict[str, Any]]] = [
-    check_clock, check_selected_camera_capture_clock, check_direct_physics_clock, check_command_application_clock, check_camera_lane_feedback, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
+    check_clock, check_selected_camera_capture_clock, check_direct_physics_clock, check_command_application_clock, check_camera_lane_feedback, check_route_intent, check_curvature_sign_pair, check_curvature_vs_steering, check_at_car_pair,
     check_steer_gain_by_speed, check_brake_gain_by_speed, check_accel_tracking_measurement, check_speed_hold_authority, check_reference_velocity_vs_target, check_stale_speed_hold_binding, check_traffic_actor_reaction,
     check_posted_limit_in_target, check_throttle_band, check_grade_speed_hold, check_wheel_slip_band, check_lane_index_contract, check_lane_reference_identity, check_lmpc_heading_lead, check_gt_curvature_vs_map, check_map_odometer_vs_gt, check_standstill_rollback, check_standstill_creep, check_pose_clock_physics_step, check_spawn_pose, check_rolling_start_speed, check_track_end_reach, check_gt_station_quantisation, check_lane_traffic_vs_radar, check_lane_change_reference_replay, check_target_lane_command_latency, check_lane_change_decision_contract, check_regime_transition_partner, check_regime_handoff_lead, check_lmpc_solver_dispatch, check_lmpc_writer_references, check_lmpc_command_interface, check_lmpc_heading_source, check_signal_integrity_rate_limit_source, check_snapshot_arm_keys, check_scenario_config_overlay, check_perception_lines_vs_gt_lane, check_lookahead_row_vs_camera_model, check_field_health,
 ]

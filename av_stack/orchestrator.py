@@ -1153,6 +1153,11 @@ class AVStack:
 
         # Store config for use in _process_frame
         self.config = config
+        # O4 slice1: passive, opt-in telemetry. No route object enters a controller.
+        self._route_intent_recorder = None
+        if ((config.get('behavior') or {}).get('route_intent') or {}).get('enabled', False):
+            from av_stack.route_intent import RouteIntentRecorder
+            self._route_intent_recorder = RouteIntentRecorder(config, track_yaml_path)
         self.bridge.require_new_camera_prefetch_frames = _camera_lane_mode(self)
         # Sync target_speed to speed_planner BEFORE SpeedPlanner construction
         # reads accel_speed_max / decel_speed_max from the config dict.
@@ -9317,6 +9322,9 @@ class AVStack:
         """The loaded track's lane layout and traffic rule for the runtime snapshot (Phase 3): `lanes`, `lane_width_m`, `ego_lane`,
         `lane_change_permitted`. Also remembers the rule for the behaviour layer on a player that does not report it."""
         out: dict = {"yaml": Path(track_yaml_path).name if track_yaml_path else None}
+        route_recorder = getattr(self, '_route_intent_recorder', None)
+        if route_recorder is not None:
+            out['route_topology'] = route_recorder.snapshot()
         self._track_lane_change_permitted = False
         _v0, _v0_source = resolve_ego_initial_speed(track_yaml_path, getattr(self, '_ego_initial_speed_option', None))
         if _v0 > 0.0:
@@ -11280,6 +11288,11 @@ class AVStack:
         speed_limit = gated.get('speed_limit', 0.0)
         speed_horizon_guardrail_diag = gov.get('speed_horizon_guardrail_diag', {})
         perception_output = perc_out
+        # This runs after command send, including explicit unavailable-camera rows.
+        # It reads admitted estimates and cannot modify a command/path/target lane.
+        route_recorder = getattr(self, '_route_intent_recorder', None)
+        route_intent_json = (route_recorder.observe_json(self, cmd, vehicle_state_dict)
+                             if route_recorder is not None else '')
 
         # 5. Record data if enabled
         if self.recorder:
@@ -11322,6 +11335,7 @@ class AVStack:
                 topdown_frame_meta=topdown_frame_meta,
                 speed_horizon_guardrail_diag=speed_horizon_guardrail_diag,
                 latency_ctx=latency_ctx,
+                **({'route_intent_json': route_intent_json} if route_intent_json else {}),
             )
 
     def _pf_update_frame_state(self, fv: dict, gated: dict, pr: dict, cmd: dict, timestamp: float,
@@ -11716,6 +11730,7 @@ class AVStack:
         topdown_frame_meta: dict | None = None,
         speed_horizon_guardrail_diag: Optional[dict] = None,
         latency_ctx: Optional[dict] = None,
+        route_intent_json: str = '',
     ):
         """Record frame data."""
         # Create camera frame
@@ -13759,6 +13774,7 @@ class AVStack:
             mpc_state_feedback_active=float(control_command.get('mpc_state_feedback_active', control_command.get('mpc_using_ground_truth', 0.0))),
             lane_feedback_json=(json.dumps(control_command['_command_trace_context']['feedback'], separators=(',', ':'), allow_nan=False)
                 if isinstance(control_command.get('_command_trace_context'), dict) and 'feedback' in control_command['_command_trace_context'] else ''),
+            route_intent_json=route_intent_json,
             mpc_kappa_preview_used=bool(control_command.get('mpc_kappa_preview_used', False)),
             mpc_kappa_preview_range=float(control_command.get('mpc_kappa_preview_range', 0.0)),
             mpc_leff_value=float(control_command.get('mpc_leff_value', 0.0)),

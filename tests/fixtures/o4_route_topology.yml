@@ -1,0 +1,76 @@
+# Contract/preflight fixture: branches are declared, not rendered or driven yet.
+name: o4_route_intent_passive
+lanes: 3
+lane_width_m: 3.6
+road_width: 10.8
+ego_lane: 0
+lane_change_permitted: true
+loop: false
+start_distance: 10
+speed_limit: 15
+segments:
+  - type: straight
+    length: 1000
+  - type: arc
+    radius: 500
+    angle_deg: 30
+    direction: left
+route_topology:
+  schema_version: road_topology_v1
+  root_road_id: main
+  roads:
+    main:
+      sections:
+        - id: main_section
+          start_m: 0
+          end_m: 1261.7993877991494
+          left_edge_m: -5.4
+          lanes:
+            - {id: main/lane/0, width_m: 3.6}
+            - {id: main/lane/1, width_m: 3.6}
+            - {id: main/lane/2, width_m: 3.6}
+          boundary_ids: [main/b0, main/b1, main/b2, main/b3]
+          crossable_boundary_ids: [main/b1, main/b2]
+    exit:
+      segments: [{type: straight, length: 250}]
+      sections:
+        - id: exit_section
+          start_m: 0
+          end_m: 250
+          left_edge_m: -1.8
+          lanes: [{id: exit/lane/0, width_m: 3.6}]
+          boundary_ids: [exit/b0, exit/b1]
+    ramp:
+      segments: [{type: straight, length: 300}]
+      sections:
+        - id: ramp_section
+          start_m: 0
+          end_m: 300
+          left_edge_m: -1.8
+          lanes: [{id: ramp/lane/0, width_m: 3.6}]
+          boundary_ids: [ramp/b0, ramp/b1]
+  connections:
+    - id: exit_1
+      kind: exit
+      from_road: main
+      from_lane: main/lane/2
+      from_station_m: 800
+      to_road: exit
+      to_lane: exit/lane/0
+      to_station_m: 0
+      decision_station_m: 700
+    - id: merge_1
+      kind: merge
+      from_road: ramp
+      from_lane: ramp/lane/0
+      from_station_m: 300
+      to_road: main
+      to_lane: main/lane/2
+      to_station_m: 500
+      decision_station_m: 250
+  no_cross_areas:
+    - id: exit_gore
+      road: main
+      start_m: 700
+      end_m: 800
+      boundary_ids: [main/b2]

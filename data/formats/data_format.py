@@ -982,6 +982,7 @@ class ControlCommand:
     # Camera feedback contract, appended to preserve positional construction.
     mpc_state_feedback_active: Optional[float] = None
     lane_feedback_json: str = ''
+    route_intent_json: str = ''
 
 
 @dataclass

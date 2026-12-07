@@ -1141,3 +1141,13 @@ H8 camera qualification precondition: only an initial explicit stationary unavai
 
 
 Camera-feedback release provenance: see `data/reports/perception_lane_feedback_release_2026-12-06.json` for all78unique cases, normal loading and preserved analysis revision; no per-case score or age bars changed. Use the original session plans for acquisition, and the canonical shared analyzers above for replay.
+
+
+## Passive O4 route intent (2026-12-07)
+
+- `tools/analyze/analyze_route_intent.py RECORDING [--json]`: read-only, offline HDF5 route/topology/source/traffic-evidence validation; no Unity launch. Exit0 for PASS/WARN/historical not_requested,2 for FAIL. Shares the PhilViz invariant-lint reader; never changes scores.
+- Run canonical `tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml` for90s with a **merged** overlay: recursively merge the scenario’s `# config:` file first, then `config/exp_ab_route_intent_passive.yaml`, and pass that result as `--config <merged-overlay.yaml>`. A bare explicit route overlay replaces automatic scenario-config selection and is not the qualified L2 arm. The preregistered runner retained its exact merged overlays with every candidate recording. Root/actors/control configuration stay unchanged; declared branch roads are not rendered or executed. The left-lane contract fixture remains unqualified. Omit the route block for the normal arm.
+- `build_unity_player.sh`: rebuild after TrackLoader source changes; its legacy parser now excludes the top-level route_topology namespace before parsing root geometry/actors. Native EditMode tests cover namespace placement and nested-key isolation.
+- Existing PhilViz/video-export commands append route states with `(passive)` when recorded, alongside speed/maneuver labels. Historical recordings keep their existing labels.
+
+Contract and next physical-branch gates: `docs/plans/o4-topology-route-intent-2026-12-07.md`.

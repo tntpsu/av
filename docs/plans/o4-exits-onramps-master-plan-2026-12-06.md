@@ -1,12 +1,12 @@
 # O4 highway exits and on-ramp merges — implementation plan
 
-Prepared 2026-12-06. Status: ready for implementation after the qualified perception-led lane-feedback release. Canonical outcome: `docs/agent/roadmap.md` O4. This plan does not change runtime defaults, speeds, controllers or sensors.
+Prepared 2026-12-06. Status: first topology/passive-intent slice implemented2026-12-07;20/20 root-road preflights pass. Branch geometry/frame transfer and physical exits remain next, before merges. Contract/evidence: `o4-topology-route-intent-2026-12-07.md` and `data/reports/o4_route_intent_slice1_2026-12-07.json`. Canonical outcome: `docs/agent/roadmap.md` O4. This plan does not change runtime defaults, speeds, controllers or sensors.
 
 The car must reach its intended exit lane before the gore, follow the exit branch continuously, and merge from an on-ramp when a valid gap exists. A blocked or late exit stays on the mainline and reports a missed exit. Unknown rear/side traffic is not a clear gap. The current simulation retains explicit assisted localization and GT lane-traffic tables; camera/front radar alone do not establish rear coverage.
 
-## Entry gate
+## Entry gate — completed2026-12-07
 
-Finish the exact-source perception qualification: fresh paired comparisons and all39registered cases in both display states, followed by normal-default probes, complete evidence, regression/CI and rollback. Keep the trained segmentation checkpoint frozen. Preserve the current physical uncertainty, age, source, comfort and scoring limits.
+The exact-source perception qualification is complete (`perception-lane-feedback-integration-report-2026-12-06.md`): fresh paired comparisons and all39registered cases in both display states, followed by normal-default probes, complete evidence, regression/CI and rollback. Keep the trained segmentation checkpoint frozen. Preserve the current physical uncertainty, age, source, comfort and scoring limits.
 
 ## Ownership and dependencies
 
