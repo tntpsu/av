@@ -3074,5 +3074,53 @@
     "prevention": "Select the declared legacy reference in renderless truth-only fixtures. Read the actual production config loader when asserting the normal source, and keep camera source-isolation/default-loading unit and both-regime live checks separate. Preserve the first failing full logs.",
     "detection_method": "Normal-default full regression, explicit missing-camera input guard, focused7source/rollback assertions, then complete regression",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-07",
+    "tracks_affected": [
+      "highway_3lane_l2_pass_slow_lead",
+      "o4_route_topology"
+    ],
+    "detection_delay_iterations": 0,
+    "commit_summary": "Isolate topology metadata from the legacy Unity root parser (86fbb13)",
+    "issue": "The trim-based track parser would treat nested branch segments, lanes or actors as root keys.",
+    "deduction_eliminated": "No scoring improvement claimed; prevent root geometry/actor corruption when passive map metadata is added.",
+    "root_cause": "A new nested namespace can alias the old parser\u2019s content-based state machine unless removed before both parsing paths.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Strip only the top-level metadata namespace, validate the static graph separately, and assert root equivalence for metadata before/between/after root sections.",
+    "detection_method": "Source review plus14passing native EditMode tests, including4namespace-isolation cases and20canonical root on/off drives"
+  },
+  {
+    "date": "2026-12-07",
+    "tracks_affected": [
+      "highway_3lane_l2_pass_slow_lead",
+      "o4_route_topology"
+    ],
+    "detection_delay_iterations": 0,
+    "commit_summary": "Reject partially validated recorded route evidence without reader crashes (86fbb13)",
+    "issue": "A malformed runtime snapshot could leave a topology object set while its traffic freshness contract was uninitialized.",
+    "deduction_eliminated": "None; invalid evidence now reports FAIL instead of raising an unbound-variable exception.",
+    "root_cause": "Map/config validation assigned partial state before validating all prerequisites, then row checking reused that partial state.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/partial-validation",
+    "prevention": "Clear partially validated map/connection state on any configuration failure; keep shared CLI/lint reader negative controls for hash, freshness, authority, assistance and completion claims.",
+    "detection_method": "First focused negative-evidence tests failed; corrected reader passed final58route tests and99combined route/scenario-overlay checks"
+  },
+  {
+    "date": "2026-12-07",
+    "tracks_affected": [
+      "highway_3lane_l2_pass_slow_lead",
+      "o4_route_topology"
+    ],
+    "detection_delay_iterations": 0,
+    "commit_summary": "Preserve open-track fixture spawn clearance and failed preflights (86fbb13)",
+    "issue": "The new contract fixture omitted the established10m start offset, placing rear wheels beyond the open road edge and causing a fall before passive mode.",
+    "deduction_eliminated": "The spawn fall was corrected. The next baseline still failed SignalIntegrity87.9849 versus95 and remains unqualified; no score gain or exit execution credit claimed.",
+    "root_cause": "A synthetic map fixture was launched as a driving case without preserving the canonical open-track spawn convention.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-config",
+    "prevention": "Check spawn/contact before an on/off campaign, retain every first attempt, and separate contract fixtures from already-qualified driving roots. Track the unresolved signal-quality failure explicitly.",
+    "detection_method": "First preserved live preflight: station0, negative longitudinal position, no ground contact and vehicle fall; corrected fixture exposed a separate unchanged quality gate failure"
   }
 ]
