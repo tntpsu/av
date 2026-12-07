@@ -208,7 +208,7 @@
     "tests/test_map_odometer_teleport_bound.py": "bbf41bff5648b7b004f52a6b72a590ff45392fd79291b7b74d031f57fd7d252f",
     "tests/test_own_sensor_catchup.py": "39f9b2d4d994d957761dba3ab5bbd6c2f49abb6fc9ba4165ce5a398b3b0b4d0d",
     "tests/test_road_handoff.py": "f10665a1c197c87f7392d17948e06d660404303913ce540c740fe585862a09aa",
-    "tests/test_road_network.py": "d1f4d6873c0629fb81b309d50ec9aa1ff301734e873c93b0d795402c2af157df",
+    "tests/test_road_network.py": "9830c30e0058e586a276adf1fb2720e86209f5a962d2d9b82a9532cdab36f07e",
     "tests/test_route_intent.py": "1732dfd838c67e2a65f773f80bfd87d5162628c9a881af3575c07c07c9c1cf3a",
     "tests/test_route_topology.py": "5ed4963e2c8134bb2e0c5233fd029d3cbcab371417260be4b336b937d4f05408",
     "tests/test_stale_speed_hold_mode.py": "52e08ddd7ffa7b8554aa5ee161b7f55c87d5847b329f2e116213bf88e22b362b",
@@ -959,5 +959,14 @@
     "Read-only native sample interpolation is not an analytic branch-driving control interface",
     "Prior left-lane fixture SignalIntegrity87.9849<95 remains unqualified",
     "Current camera-led release retains map/localization and simulated GT surrounding-traffic assistance; no new weights, gains, speeds, scores or age limits"
+  ],
+  "post_validation_changes": [
+    {
+      "path": "tests/test_road_network.py",
+      "kind": "test-only geometry fixture portability",
+      "before_sha256": "d1f4d6873c0629fb81b309d50ec9aa1ff301734e873c93b0d795402c2af157df",
+      "after_sha256": "9830c30e0058e586a276adf1fb2720e86209f5a962d2d9b82a9532cdab36f07e",
+      "reason": "Use existing1e-8geometric identity tolerance for computed numbers; preserve exact hashes/IDs. No executed map/controller/filter logic changed."
+    }
   ]
 }

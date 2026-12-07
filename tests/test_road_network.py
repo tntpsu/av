@@ -164,7 +164,20 @@ def test_export_matches_checked_in_native_contract_and_cli_preserves_existing_ou
     path=Path('tests/fixtures/o4_road_network_geometry.yml')
     payload=RoadNetwork.from_track(__import__('yaml').safe_load(path.read_bytes())).snapshot(20)
     payload['source_file_sha256']=hashlib.sha256(path.read_bytes()).hexdigest()
-    assert payload==json.loads(path.with_suffix('.json').read_text())
+    # Numeric map points use the same geometric identity tolerance as the
+    # resolver; source hashes/IDs remain exact. libm output is not a byte ABI.
+    from av_stack.road_network import EPS
+    def compare(actual,expected):
+        if isinstance(actual,dict):
+            assert set(actual)==set(expected)
+            for key in actual:compare(actual[key],expected[key])
+        elif isinstance(actual,list):
+            assert len(actual)==len(expected)
+            for a,b in zip(actual,expected):compare(a,b)
+        elif isinstance(actual,float) or isinstance(expected,float):
+            assert actual==pytest.approx(expected,rel=0,abs=EPS)
+        else:assert actual==expected
+    compare(payload,json.loads(path.with_suffix('.json').read_text()))
     exported=tmp_path/'network.json';preview=tmp_path/'network.png'
     command=[sys.executable,'tools/analyze/analyze_road_network.py',str(path),'--export',str(exported),
              '--preview',str(preview),'--spacing','20','--json']
