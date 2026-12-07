@@ -41,3 +41,6 @@ python-dotenv>=1.0.0
 pyyaml>=6.0.1
 matplotlib>=3.8.0
 
+
+# Offline connected-junction surface export (not imported by driving runtime)
+shapely==2.1.2

@@ -1161,3 +1161,36 @@ Contract and next physical-branch gates: `docs/plans/o4-topology-route-intent-20
 - `perception/road_handoff.py` prepares an explicit candidate from a fresh observer and declared full station/state covariance. No live CLI/config enables it. Candidate controller feedback stays blocked even after new destination pixels until branch/station propagation qualification.
 
 Contract and remaining gates: `docs/plans/o4-connected-geometry-handoff-2026-12-07.md`.
+
+### O4 opt-in junction surface and static camera inspection (2026-12-07)
+
+`tools/analyze/export_junction_surface.py TRACK --spec SPEC --export NEW.json`
+uses the connected `RoadNetwork` geometry plus a paint/gore specification. It
+merges pavement, removes covered exterior paint, preserves dashed dividers and
+exports physical gore polygons separately from route-preparation boundary rules.
+Shapely2.1.2 is an offline dependency. Flat straight/arc roads with continuous
+lane/boundary layout are supported; spacing is bounded to0.05..1m and the total
+road-edge sampling/grid/float bound must stay below1mm. JSON pins both input
+files and parsed geometry; existing artifacts are never overwritten.
+
+The isolated Unity editor command `JunctionPreviewCLI.Capture` takes
+`-junctionSurface FILE -junctionTrack TRACK -junctionSpec SPEC -junctionViews VIEWS`
+and explicit `-junctionArtifactSha/-junctionTrackSha/-junctionSpecSha/-junctionViewsSha`
+SHA256 pins, plus a **new** `-junctionOutput DIRECTORY`. Run batchmode with graphics
+(no `-nographics`) and `-executeMethod JunctionPreviewCLI.Capture`. It creates an
+unsaved empty preview scene, renders matching RGB/independent white-paint teacher
+pairs through URP after explicit shader/render warm-up, and records actual camera matrices/source pins. Views JSON has
+width/height/vertical_fov_deg and view IDs, road IDs/stations, world camera XYZ,
+heading_right_deg and pitch_down_deg. This is a static development camera, not
+the runtime mounted camera, moving observer or command-delivery clock.
+
+`tools/analyze/evaluate_junction_preview.py CAPTURE_DIRECTORY --checkpoint PT
+--config YAML --expected-model-sha SHA256 --output NEW_DIRECTORY` runs the frozen
+checkpoint using the current resize/hood policy and retains each prediction,
+overlay, raw/full/top80% metrics and source hashes. RGB-white/teacher agreement below99%IoU invalidates this fixed-lighting preview before CNN scoring. Exit0=all static development
+rows meet80% IoU/precision/recall;1=retained screen failure;2=invalid input. The
+80% screen is diagnostic, never a replacement for existing driving gates. It
+does not train, change thresholds, associate a road or enable controller feedback.
+The preview mesh creates no collider or controller and is not called by normal
+`RoadGenerator`. See `docs/plans/o4-junction-surface-2026-12-07.md` and the
+controlled-exit case preregistration.

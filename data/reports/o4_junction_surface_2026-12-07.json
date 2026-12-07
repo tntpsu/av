@@ -1,0 +1,412 @@
+{
+  "schema_version": "o4_junction_surface_development_v1",
+  "date": "2026-12-07",
+  "baseline_commit": "9f7bd562a20084567f2e6bdd8037d3055c8d542c",
+  "status": "IMPLEMENTED_DEVELOPMENT_CAMERA_SCREEN_FAILED",
+  "runtime_defaults_changed": false,
+  "branch_control_supported": false,
+  "route_completion_qualified": false,
+  "live_driving_runs": 0,
+  "qualified_display_regimes": [],
+  "neural_training_runs": 0,
+  "checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+  "config_sha256": "dfda3ac05dd6828add3a77a6a389a21484c8dab292c779c498cd8ae5db98a75c",
+  "artifacts": {
+    "workspace": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-junction-render-20261207",
+    "surface_sha256": "c49aa23d0cef0fd999bffe1b7537c2d310d7b6ece5717d17c3068b3b8fc115e0",
+    "surface_file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-junction-render-20261207/surface-v2.json",
+    "camera_directory": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-junction-render-20261207/camera-fourth",
+    "camera_receipt_sha256": "160f9d0c04169622625f6956cf2ebd8e0724f8c18a71ec40d5cf6fcda0f39049",
+    "evaluation_sha256": "f5293ecfa6a87bebf912b00fce7a56903128ec64c51fe2c18d4ecda673d8e319",
+    "source_closure_sha256": "6402e0b132b8285971f7bf31f644feac7cfb962e1ecb192e20932dd47ad425d4",
+    "source_files": 886,
+    "contact_sheet": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-junction-render-20261207/junction-camera-views.png"
+  },
+  "source_pins": {
+    "artifact_sha256": "c49aa23d0cef0fd999bffe1b7537c2d310d7b6ece5717d17c3068b3b8fc115e0",
+    "track_sha256": "3c7d3bda3a59601cc3cbb425144412599ab04c3c2a10836b67d3bf78f584d4c0",
+    "specification_sha256": "b0dab3a1ef7c4a1bedd83a41a42afdeb58b65d423d432c380a2d970c25c3dd03",
+    "views_sha256": "d22baf802cd579a50c2e5538802d303bfbc014994d6f04052fc21a9d263b014e"
+  },
+  "geometry": {
+    "sampling": {
+      "grid_vertex_displacement_bound_m": 0.0003452669830012439,
+      "max_float_roundtrip_error_m": 8.392333983309186e-08,
+      "max_plan_spacing_m": 0.5,
+      "mesh_grid_m": 0.00048828125,
+      "road_edge_interpolation_bound_m": 6.30782914221331e-05,
+      "total_road_edge_error_bound_m": 0.0004084291977632101
+    },
+    "implementation": {
+      "geos": "3.13.1",
+      "shapely": "2.1.2"
+    },
+    "meshes": [
+      {
+        "id": "junction/pavement",
+        "kind": "pavement",
+        "area_m2": 15270.170067071915,
+        "quantization_area_change_m2": 0.00011742115020751953,
+        "vertices": 5993,
+        "triangles": 5997
+      },
+      {
+        "id": "junction/paint",
+        "kind": "paint",
+        "area_m2": 770.3740166425705,
+        "quantization_area_change_m2": 0.006954789161682129,
+        "vertices": 14019,
+        "triangles": 13619
+      }
+    ],
+    "gores": [
+      {
+        "id": "exit_1/physical_gore",
+        "connection_id": "exit_1",
+        "side": "right",
+        "tip_branch_station_m": 89.92815512120794,
+        "tip_source_station_m": 890.0,
+        "end_branch_station_m": 180.0,
+        "area_m2": 708.0133201880121,
+        "no_cross": true
+      }
+    ]
+  },
+  "static_camera": {
+    "schema_version": "junction_frozen_camera_development_v1",
+    "status": "FAIL",
+    "driving_qualified": false,
+    "road_membership_qualified": false,
+    "branch_control_supported": false,
+    "receipt_sha256": "160f9d0c04169622625f6956cf2ebd8e0724f8c18a71ec40d5cf6fcda0f39049",
+    "source_pins": {
+      "artifact_sha256": "c49aa23d0cef0fd999bffe1b7537c2d310d7b6ece5717d17c3068b3b8fc115e0",
+      "track_sha256": "3c7d3bda3a59601cc3cbb425144412599ab04c3c2a10836b67d3bf78f584d4c0",
+      "specification_sha256": "b0dab3a1ef7c4a1bedd83a41a42afdeb58b65d423d432c380a2d970c25c3dd03",
+      "views_sha256": "d22baf802cd579a50c2e5538802d303bfbc014994d6f04052fc21a9d263b014e"
+    },
+    "checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "config_sha256": "dfda3ac05dd6828add3a77a6a389a21484c8dab292c779c498cd8ae5db98a75c",
+    "input_size_hw": [
+      256,
+      512
+    ],
+    "screen": {
+      "floor_pct": 80,
+      "scope": "runtime_full_frame",
+      "purpose": "development only; full frame includes normal hood suppression"
+    },
+    "captures": [
+      {
+        "id": "main_760",
+        "road_id": "main",
+        "station_m": 760.0,
+        "rgb_sha256": "d78cf1051c3d7a85474a7b2ec3c25cb9baec2217cf856f36c7d16e6f02d6d0ff",
+        "paint_sha256": "715a0c21f03beb03ab071765b2c8c36a41089914f3df1de128f20efeab90b821",
+        "rgb_teacher_paint_iou": 1.0,
+        "raw_full_frame": {
+          "iou_pct": 16.119797401453425,
+          "recall_pct": 25.46086956521739,
+          "precision_pct": 30.525437864887405,
+          "truth_pixels": 2875,
+          "predicted_pixels": 2398
+        },
+        "runtime_full_frame": {
+          "iou_pct": 14.534243558687514,
+          "recall_pct": 22.956521739130434,
+          "precision_pct": 28.374892519346517,
+          "truth_pixels": 2875,
+          "predicted_pixels": 2326
+        },
+        "runtime_top80": {
+          "iou_pct": 20.999045497931913,
+          "recall_pct": 44.68517264725796,
+          "precision_pct": 28.374892519346517,
+          "truth_pixels": 1477,
+          "predicted_pixels": 2326
+        },
+        "development_screen_pass": false
+      },
+      {
+        "id": "main_825",
+        "road_id": "main",
+        "station_m": 825.0,
+        "rgb_sha256": "5c5fdd9b2266260b1fd97fcdc46ccbe82fbc8b0675f869dca0c84f79be870cbe",
+        "paint_sha256": "d1f2e730ef5536d1d2a85f1ae4b8de6df60777b92e26b73d9cf27b668d2d8eee",
+        "rgb_teacher_paint_iou": 1.0,
+        "raw_full_frame": {
+          "iou_pct": 26.118398923646147,
+          "recall_pct": 38.17600786627335,
+          "precision_pct": 45.26377149519091,
+          "truth_pixels": 4068,
+          "predicted_pixels": 3431
+        },
+        "runtime_full_frame": {
+          "iou_pct": 23.849654474970503,
+          "recall_pct": 34.78367748279253,
+          "precision_pct": 43.140243902439025,
+          "truth_pixels": 4068,
+          "predicted_pixels": 3280
+        },
+        "runtime_top80": {
+          "iou_pct": 31.676740541750615,
+          "recall_pct": 54.38124519600307,
+          "precision_pct": 43.140243902439025,
+          "truth_pixels": 2602,
+          "predicted_pixels": 3280
+        },
+        "development_screen_pass": false
+      },
+      {
+        "id": "main_875",
+        "road_id": "main",
+        "station_m": 875.0,
+        "rgb_sha256": "c2dbbd2bc165e7ced9193c197816660f820a2a57481f30952aa3526d611bbaea",
+        "paint_sha256": "966688932633b51088c66f9842a026dd2252389bc954afe91d615e1e4d3e2e5c",
+        "rgb_teacher_paint_iou": 1.0,
+        "raw_full_frame": {
+          "iou_pct": 22.786915542413603,
+          "recall_pct": 33.31532018373412,
+          "precision_pct": 41.896024464831804,
+          "truth_pixels": 3701,
+          "predicted_pixels": 2943
+        },
+        "runtime_full_frame": {
+          "iou_pct": 10.197119029567855,
+          "recall_pct": 14.53661172656039,
+          "precision_pct": 25.46142924751538,
+          "truth_pixels": 3701,
+          "predicted_pixels": 2113
+        },
+        "runtime_top80": {
+          "iou_pct": 15.00697350069735,
+          "recall_pct": 26.766169154228855,
+          "precision_pct": 25.46142924751538,
+          "truth_pixels": 2010,
+          "predicted_pixels": 2113
+        },
+        "development_screen_pass": false
+      },
+      {
+        "id": "main_915",
+        "road_id": "main",
+        "station_m": 915.0,
+        "rgb_sha256": "95787132c0c33e4adc905856c655e616e27d23beb502796b52fa51146a0fd3ff",
+        "paint_sha256": "8da58c2b856e91561645ff7624fe16ed06994438518a7c9f200ac30db8c1b16b",
+        "rgb_teacher_paint_iou": 1.0,
+        "raw_full_frame": {
+          "iou_pct": 27.804143998147932,
+          "recall_pct": 35.307952373952666,
+          "precision_pct": 56.67767815007079,
+          "truth_pixels": 6803,
+          "predicted_pixels": 4238
+        },
+        "runtime_full_frame": {
+          "iou_pct": 22.927281148679945,
+          "recall_pct": 29.10480670292518,
+          "precision_pct": 51.927616050354054,
+          "truth_pixels": 6803,
+          "predicted_pixels": 3813
+        },
+        "runtime_top80": {
+          "iou_pct": 34.98233215547703,
+          "recall_pct": 51.73765351450222,
+          "precision_pct": 51.927616050354054,
+          "truth_pixels": 3827,
+          "predicted_pixels": 3813
+        },
+        "development_screen_pass": false
+      },
+      {
+        "id": "exit_75",
+        "road_id": "exit",
+        "station_m": 75.0,
+        "rgb_sha256": "775f53c2b8c26fceb727d0440d7ecfb4bf08d30375c04bb200e8fe76388acfe6",
+        "paint_sha256": "a115b35afe54cfa584f5b336cca63bdfd94e9a4fc2630d2e6fbba179272618b0",
+        "rgb_teacher_paint_iou": 1.0,
+        "raw_full_frame": {
+          "iou_pct": 23.701366982124078,
+          "recall_pct": 33.48187759952466,
+          "precision_pct": 44.793322734499206,
+          "truth_pixels": 3366,
+          "predicted_pixels": 2516
+        },
+        "runtime_full_frame": {
+          "iou_pct": 18.472958642629905,
+          "recall_pct": 25.87641117052882,
+          "precision_pct": 39.234234234234236,
+          "truth_pixels": 3366,
+          "predicted_pixels": 2220
+        },
+        "runtime_top80": {
+          "iou_pct": 28.86973815048061,
+          "recall_pct": 52.21822541966427,
+          "precision_pct": 39.234234234234236,
+          "truth_pixels": 1668,
+          "predicted_pixels": 2220
+        },
+        "development_screen_pass": false
+      },
+      {
+        "id": "exit_115",
+        "road_id": "exit",
+        "station_m": 115.0,
+        "rgb_sha256": "09a74019f6e75d1322301f0996eebfa9a12a6122ba01eff2c33517b89e24b73b",
+        "paint_sha256": "920a17c16930b1a23a26d60e50a68ca501792a17843cadb9917d4d21b9636f55",
+        "rgb_teacher_paint_iou": 1.0,
+        "raw_full_frame": {
+          "iou_pct": 31.07017180707928,
+          "recall_pct": 38.42314091898118,
+          "precision_pct": 61.884147598433316,
+          "truth_pixels": 7813,
+          "predicted_pixels": 4851
+        },
+        "runtime_full_frame": {
+          "iou_pct": 21.63355408388521,
+          "recall_pct": 26.340714194291564,
+          "precision_pct": 54.763171899946784,
+          "truth_pixels": 7813,
+          "predicted_pixels": 3758
+        },
+        "runtime_top80": {
+          "iou_pct": 33.53430014665146,
+          "recall_pct": 46.38269100743746,
+          "precision_pct": 54.763171899946784,
+          "truth_pixels": 4437,
+          "predicted_pixels": 3758
+        },
+        "development_screen_pass": false
+      },
+      {
+        "id": "exit_180",
+        "road_id": "exit",
+        "station_m": 180.0,
+        "rgb_sha256": "1381c59e68172b26ef99435e454d40943949b58260565ee72f0c8e09bea10bb9",
+        "paint_sha256": "490218e557da163216ad7e5438b340b749c73f021e71a36e0f006536f4e10deb",
+        "rgb_teacher_paint_iou": 1.0,
+        "raw_full_frame": {
+          "iou_pct": 32.02550269740069,
+          "recall_pct": 39.73630831643002,
+          "precision_pct": 62.269548633184996,
+          "truth_pixels": 4930,
+          "predicted_pixels": 3146
+        },
+        "runtime_full_frame": {
+          "iou_pct": 21.21363258520366,
+          "recall_pct": 25.88235294117647,
+          "precision_pct": 54.04489623041084,
+          "truth_pixels": 4930,
+          "predicted_pixels": 2361
+        },
+        "runtime_top80": {
+          "iou_pct": 39.66428349393845,
+          "recall_pct": 59.849906191369605,
+          "precision_pct": 54.04489623041084,
+          "truth_pixels": 2132,
+          "predicted_pixels": 2361
+        },
+        "development_screen_pass": false
+      }
+    ],
+    "limitations": [
+      "static preview camera differs from mounted runtime camera",
+      "no hood or traffic",
+      "no native delivery or moving observer",
+      "no observed road membership or station covariance qualification",
+      "not a held-out drive dataset"
+    ]
+  },
+  "checks": {
+    "initial_surface_pytest": "19 passed",
+    "preview_validity_pytest": "6 passed",
+    "native_editmode": {
+      "result": "Passed",
+      "total": "32",
+      "passed": "32",
+      "failed": "0"
+    },
+    "full_regression": {
+      "status": "PASS",
+      "passed": 7046,
+      "skipped": 16,
+      "xfailed": 8,
+      "seconds": 208.48,
+      "log": "full-regression-corrected.log"
+    },
+    "solve_timing": {
+      "status": "PASS",
+      "passed": 4,
+      "existing_xpassed": 1,
+      "seconds": 4.35,
+      "log": "solve-timing.log"
+    },
+    "player_build": {
+      "status": "PASS",
+      "log": "player-build.log",
+      "purpose": "normal default macOSplayer compile; no driving run"
+    },
+    "runbook_sync": "PASS"
+  },
+  "failures_retained": [
+    {
+      "attempt": "surface-first-attempt.log",
+      "reason": "gore and road chord sampling had overlapping slivers; fixed by actual pavement-union subtraction"
+    },
+    {
+      "attempt": "surface-first.json",
+      "reason": "99 direct-float flipped/degenerate triangles; fixed with binary grid and explicit error bound"
+    },
+    {
+      "attempt": "unity-capture-first.log",
+      "reason": "nested type/method naming conflict"
+    },
+    {
+      "attempt": "unity-capture-second.log",
+      "reason": "read-only test direct index assignment"
+    },
+    {
+      "attempt": "camera-third / camera-evaluation-first/report.json",
+      "validity": "INVALID",
+      "reason": "first RGB blank; its paint teacher ready; original report retained without rewrite"
+    },
+    {
+      "attempt": "camera-fourth / camera-evaluation-corrected/report.json",
+      "validity": "VALID_STATIC_DEVELOPMENT",
+      "reason": "all seven unchanged model screens FAIL; no tuning/training/promotion"
+    },
+    {
+      "attempt": "full-regression-first.log",
+      "reason": "7040pass/16skip/8xfail plus new test import collision; test fixed, required full rerun"
+    }
+  ],
+  "remaining": [
+    "actual mounted-camera/scenery junction capture and reprojection/visibility check",
+    "separate whole-drive dev/validation/fresh holdout before any retraining decision",
+    "unique observed road membership",
+    "measured longitudinal station covariance propagation",
+    "all-writer branch path integration and independent physical grading",
+    "seven physical exit cases and original39x2 both displays",
+    "merge coverage/gap behavior; rear/side traffic explicitly assisted or unknown"
+  ],
+  "mounted_camera_diagnosis": {
+    "camera_field_of_view": 84.93000030517578,
+    "camera_horizontal_fov": 101.33174133300781,
+    "camera_forward_x": 0.0,
+    "camera_forward_y": 0.0,
+    "camera_forward_z": 1.0,
+    "camera_pos_x": 3.6000001430511475,
+    "camera_pos_y": 1.2000000476837158,
+    "camera_pos_z": 10.0,
+    "image_shape": [
+      480,
+      640,
+      3
+    ],
+    "reference_recording": "/Users/philtullai/av/data/recordings/recording_20261207_075235.h5",
+    "reference_camera_frame_id": 8,
+    "reference_recording_sha256": "7dc39320d354cf4097ca72f3e1f7094cdef1f8581e5d39d306443bc3b9b950c2",
+    "purpose": "diagnosis only; prior qualified release image never a new training/holdout frame",
+    "height_note": "Recorded camera_pos_y is hybrid/local mount metadata; do not treat as world camera height without the existing quaternion transform",
+    "difference": "Preview800x320,FOV60,pitch5,nohood versus recorded640x480,FOV84.93,forwardY0,visiblehood"
+  }
+}
