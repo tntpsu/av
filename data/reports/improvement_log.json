@@ -2993,5 +2993,86 @@
     "prevention": "Carry one immutable image-bound physics snapshot through async capture, upload, selection and HDF; validate independent identities/pose modes, exercise real multipart ASGI boundary and stop/preserve first qualifying miss. Never retime missing historical clocks or reduce uncertainty bars.",
     "detection_method": "Unity API/source audit; first-attempt direct-clock coverage gate; raw HDF clock inspection; multipart endpoint regression; native offline replay",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-07",
+    "commit_summary": "400ee13 Activate and qualify shared camera lateral feedback",
+    "issue": "Camera-command availability missed the unchanged 99% gate despite accurate state estimates. Conditional prefetch was initialized before its configuration existed, and the transport repeatedly fetched duplicate raw images.",
+    "deduction_eliminated": "Original availability misses remain failed and uncredited. All78fresh corrected-runtime cases pass with minimum99.17864476386036% actual moving camera-command availability; both normal-default probes also pass. No scoring, freshness or uncertainty threshold changed.",
+    "tracks_affected": [
+      "highway_3lane_l2_pass_slow_lead",
+      "registered highway camera-feedback suite"
+    ],
+    "root_cause": "Initialization ordering silently left camera prefetch inactive; publication-driven native control polling and duplicate synchronous image GETs added delivery stalls.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/initialization-order",
+    "prevention": "Exercise the real AVStack constructor and configuration, assert the active delivery policy in recorded metadata, keep one native control request in flight, and require a new-frame image handoff without a duplicate synchronous fallback.",
+    "detection_method": "Preserved live availability failures, raw HTTP/image-upload counts, constructor activation tests and native command-clock traces",
+    "detection_delay_iterations": 3
+  },
+  {
+    "date": "2026-12-07",
+    "commit_summary": "400ee13 Recover camera observation using actual buffered own-sensor history",
+    "issue": "An inference stall could leave the observer unable to propagate across a missing own-sensor interval; latest-only delivery then repeatedly rejected fresh images and never recovered.",
+    "deduction_eliminated": "The original low-availability/collision-flagged attempt remains failed and uncredited. A separate deliberate 300 ms stall requests an unavailable stop, admits nine real buffered samples and recovers on the next processed frame; the injected drive earns no release credit.",
+    "tracks_affected": [
+      "highway_3lane_l5_pass_and_return",
+      "camera-feedback inference-stall recovery"
+    ],
+    "root_cause": "The observer needed causal sample continuity, but the bridge consumer only requested the latest sample after inference even though the native receive queue retained the intervening measurements.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Read causal, deduplicated, whitelisted history from the existing bounded nonconsuming queue. Test real buffered catch-up, genuinely missing history, explicit expiry and next-image recovery; never synthesize measurements or extend native deadlines.",
+    "detection_method": "First-failure HDF/observer-history diagnosis and an explicit 300 ms inference-stall fault injection",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-07",
+    "commit_summary": "400ee13 Preserve the course uncertainty envelope during prediction",
+    "issue": "The asleep hill case missed the per-case 99.7% empirical course coverage requirement because prediction copies dropped the recent gyro envelope used by the calibrated uncertainty model.",
+    "deduction_eliminated": "The original coverage miss remains failed and uncredited. No calibration mean, per-track parameter or coverage threshold was adjusted to pass it.",
+    "tracks_affected": [
+      "hill_highway",
+      "camera observer prediction and interpolation"
+    ],
+    "root_cause": "Nonmutating state-copy/prediction paths omitted the recent yaw-rate history required to retain the course lateral-velocity uncertainty floor.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/state-copy",
+    "prevention": "Preserve every persistent calibration field across prediction and interpolation; require a negative control in which the omitted field recreates the old coverage failure, and test that prediction does not mutate the source state.",
+    "detection_method": "Independent body/course three-sigma grading, development-envelope replay and an old-versus-corrected prediction negative control",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-07",
+    "commit_summary": "400ee13 Keep lead braking estimates idempotent across duplicate native epochs",
+    "issue": "C7 stop-and-go with a free passing lane improperly initiated two lane changes even though the registered scenario requires zero. Duplicate sensor epochs reset filtered lead braking to zero and made the lane-entry prediction optimistic.",
+    "deduction_eliminated": "The original C7 attempt remains failed and uncredited. Retaining the measured braking changes the same recorded prediction from 5.35 s to 5.65 s, above the unchanged 5.5 s acceptance limit. All earlier-runtime captures are excluded from final release credit.",
+    "tracks_affected": [
+      "i79_nb_km53_c7_stop_go_free_lane",
+      "all lead-acceleration consumers"
+    ],
+    "root_cause": "LeadAccelerationEstimator treated equal native timestamps as a reset instead of an idempotent reread; the failed trace contains 83 duplicate epochs before the improper commit.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Retain the derivative anchor and filtered acceleration on equal epochs, while preserving resets for backwards clocks, absent leaders and identity jumps. Test the actual planner refusal with duplicate braking packets, version recorder/replay contracts and require a fresh whole-runtime qualification.",
+    "detection_method": "First-failure scenario gate, native-epoch duplicate counting, paired historical/current prediction replay and focused planner regression",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-07",
+    "commit_summary": "400ee13 Separate synthetic plant fixtures from production source defaults",
+    "issue": "Changing the normal default to camera feedback exposed29 legacy synthetic-fixture failures. A follow-on default assertion also read the deliberately legacy plant helper instead of the real production loader.",
+    "deduction_eliminated": "Test coverage and source declarations only. Original29-failure and one-failure logs are preserved; camera-source guards, assertions, controller laws and every numerical bar remain unchanged.",
+    "tracks_affected": [
+      "renderless sign/dynamic-bicycle/solve-deadline regressions",
+      "GT-only map-odometer fixtures",
+      "production-default source assertion"
+    ],
+    "root_cause": "Synthetic plants provide ground-truth state without images/native camera clocks but inherited the production source. A test helper named _production_cfg also modifies plant-specific parameters and was incorrectly reused as proof of the production default.",
+    "process_stage": "testing",
+    "process_sub": "testing/fixture-source-coupling",
+    "prevention": "Select the declared legacy reference in renderless truth-only fixtures. Read the actual production config loader when asserting the normal source, and keep camera source-isolation/default-loading unit and both-regime live checks separate. Preserve the first failing full logs.",
+    "detection_method": "Normal-default full regression, explicit missing-camera input guard, focused7source/rollback assertions, then complete regression",
+    "detection_delay_iterations": 1
   }
 ]
