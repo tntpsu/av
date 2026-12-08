@@ -1,0 +1,739 @@
+{
+  "schema_version": "o4_merge_world_shadow_development_v1",
+  "created_at": "2026-12-08T21:04:10.177988+00:00",
+  "status": "WORLD_PROJECTION_SHADOW_PASS",
+  "base_commit": "4c9478288133636612cb1bd726bb677fd4635e52",
+  "branch": "codex/onramp-gap-planner",
+  "plan": "docs/plans/o4-merge-world-shadow-2026-12-08.md",
+  "physical_merge_qualified": false,
+  "command_authority": false,
+  "acquisition_qualified": false,
+  "origin": "synthetic_fixture",
+  "runtime_versions": {
+    "h5py": "3.16.0",
+    "numpy": "2.4.4",
+    "python": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]"
+  },
+  "acceptance": {
+    "schema_version": "merge_world_shadow_acceptance_v1",
+    "created_at": "2026-12-08T21:02:24.398630+00:00",
+    "status": "PASS",
+    "source_sha256": {
+      "av_stack/merge_shadow.py": "09ebbb66ae99364ef132222ba4c24d650786568e8adb1bce82aa3725f17176d7",
+      "av_stack/road_network.py": "082c4bd54d75930a242d4e883425266d3a7214e7f96157d1b5b9214b885719c2",
+      "av_stack/road_topology.py": "73b22d898cb5a4be030a187076c64c48230bf0271268c64daddb163c33d6b065",
+      "av_stack/track_geometry.py": "29fe07cbc1418b92326caf3c0540254a0b616ab94c4f3ba101eaf4922602ba3a",
+      "av_stack/config.py": "f4193d8a9f830b903a546944342a97d6514ffb65ac7045b028c02cf0e13a4e24",
+      "av_stack/lane_model.py": "59a0a57722fbb77ca88eb6bb28e71817c2d3dba56fab30b63c1acd62e393eee5",
+      "av_stack/lane_change_reference.py": "76cc59993871b958986f6855d340fe83417b5ac7c9047d44047ccce912734789",
+      "control/acc_controller.py": "dd4908aa1d67cd71182bef6c4bac953f4b4600062d8fb1fa20075e8d0ec67f50",
+      "perception/lane_state.py": "6b50e858ba4b2f137f2a095cd9a52e623be642181ddc89c881471c6e132175c8",
+      "tests/acc_closedloop_harness.py": "c99a432db5546c29632bc6351e68dc11d2fbaa6da362a324a28d1e2d6f472301",
+      "behavior/merge_planner.py": "07e876332c107d3f02678248b158dc84756ee9ab738b9fcb73c7404f67ab7609",
+      "behavior/lane_change.py": "97477f3e64537aa249fe4adaa49115122609a43d957546ee5845f4983e305990",
+      "behavior/route_intent.py": "749002a77bca8a68cb59bae91701f5c23c214f20bc7eecb1d5677bafc55a9545",
+      "trajectory/velocity_profiler.py": "14a53961e7f8c1ae2e5f57c4b843d8a644880a9f0de6a47a15b584feed9ef815",
+      "physics_clock_contract.py": "97c0a2cd406d8db38e4c4f0cc42ea4b135ff99df98b4f2eb4ce77a1b5f5d7a01",
+      "tools/merge_planner_validation.py": "077712c8cfc60b13935d3f7a1fdf43c075ef3293b68c800e2718782d28c5bea5",
+      "tools/merge_shadow_validation.py": "aac86fc226615b45cc50a775b46d55c6d6df4ac38d590511d4d96dd5dbd2e8ce",
+      "tools/analyze/analyze_merge_shadow.py": "e38107da02b62a2429a3662142050d429e5363cdc3c4fa8e75e13b509952b01f",
+      "config/av_stack_config.yaml": "dfda3ac05dd6828add3a77a6a389a21484c8dab292c779c498cd8ae5db98a75c",
+      "config/acc_highway.yaml": "cf5b44b5084ec68e938cadd1521c90e2761e36bca3b3612e79bd1fcca5852fdb"
+    },
+    "contract_sha256": "4bbf8b35b8e51e50bfa3588b042b6c2800ec0c747c1394c8c5cf072219fc9a87",
+    "cases": [
+      {
+        "id": "free_gap",
+        "status": "PASS",
+        "expected": {
+          "state": "approach",
+          "gap_clear": true,
+          "speed_constraint_mps": 12.0
+        },
+        "advisory": {
+          "state": "approach",
+          "reason": "fresh_computed_gap",
+          "connection_id": "merge_in",
+          "time_s": 10.0,
+          "speed_constraint_mps": 12.0,
+          "constraint_station_m": 320.0,
+          "safe_hold_feasible": true,
+          "source_available": true,
+          "gap_clear": true,
+          "entry_station_m": 320.0,
+          "arrival_time_s": 8.333333333333323,
+          "entry_speed_mps": 12.0,
+          "lane_change_length_m": 61.76562657973865,
+          "safety_margin_mps2": 2.275773581417823,
+          "minimum_gap_m": 95.5700000000001,
+          "slot": [
+            "front",
+            "rear"
+          ],
+          "traffic_source": "gt_lane_table",
+          "traffic_age_s": 0.0,
+          "simulated_assistance": true,
+          "executor_reason": null,
+          "execution_source": null,
+          "abort_clearance_m": null,
+          "schema_version": "merge_planner_advisory_v1",
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "prediction_model": "constant_velocity_traffic_profile_ego",
+          "evidence_scope": "headless_planning_only",
+          "requires_external_safety_handling": false
+        },
+        "trace_sha256": "b359de73bb093db783cbde96fd7439a1391454a5a365dd77409682cf17984d62",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "slower_gap",
+        "status": "PASS",
+        "expected": {
+          "state": "approach",
+          "gap_clear": true,
+          "speed_constraint_mps": 8.0
+        },
+        "advisory": {
+          "state": "approach",
+          "reason": "fresh_computed_gap",
+          "connection_id": "merge_in",
+          "time_s": 10.0,
+          "speed_constraint_mps": 8.0,
+          "constraint_station_m": 320.0,
+          "safe_hold_feasible": true,
+          "source_available": true,
+          "gap_clear": true,
+          "entry_station_m": 320.0,
+          "arrival_time_s": 9.037127308541962,
+          "entry_speed_mps": 8.0,
+          "lane_change_length_m": 61.76562657973865,
+          "safety_margin_mps2": 2.2537257794740415,
+          "minimum_gap_m": 22.867018468335694,
+          "slot": [
+            "front",
+            "rear"
+          ],
+          "traffic_source": "gt_lane_table",
+          "traffic_age_s": 0.0,
+          "simulated_assistance": true,
+          "executor_reason": null,
+          "execution_source": null,
+          "abort_clearance_m": null,
+          "schema_version": "merge_planner_advisory_v1",
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "prediction_model": "constant_velocity_traffic_profile_ego",
+          "evidence_scope": "headless_planning_only",
+          "requires_external_safety_handling": false
+        },
+        "trace_sha256": "5825cdd4f3b3418f1ba57b395f940fd4c43243f09277931e22326f5248349c0d",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "occupied_target",
+        "status": "PASS",
+        "expected": {
+          "state": "wait",
+          "gap_clear": false
+        },
+        "advisory": {
+          "state": "wait",
+          "reason": "forecast_body_overlap_or_crossing",
+          "connection_id": "merge_in",
+          "time_s": 10.0,
+          "speed_constraint_mps": 0.0,
+          "constraint_station_m": 360.0,
+          "safe_hold_feasible": true,
+          "source_available": true,
+          "gap_clear": false,
+          "entry_station_m": null,
+          "arrival_time_s": null,
+          "entry_speed_mps": null,
+          "lane_change_length_m": null,
+          "safety_margin_mps2": null,
+          "minimum_gap_m": null,
+          "slot": [
+            null,
+            null
+          ],
+          "traffic_source": "gt_lane_table",
+          "traffic_age_s": 0.0,
+          "simulated_assistance": true,
+          "executor_reason": null,
+          "execution_source": null,
+          "abort_clearance_m": null,
+          "schema_version": "merge_planner_advisory_v1",
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "prediction_model": "constant_velocity_traffic_profile_ego",
+          "evidence_scope": "headless_planning_only",
+          "requires_external_safety_handling": false
+        },
+        "trace_sha256": "6ee48ac6abc61de87be6e6af904062bc600af2eb82bd7041913385ae160b20b1",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "fast_follower",
+        "status": "PASS",
+        "expected": {
+          "state": "wait",
+          "gap_clear": false
+        },
+        "advisory": {
+          "state": "wait",
+          "reason": "unsafe_predicted_follower",
+          "connection_id": "merge_in",
+          "time_s": 10.0,
+          "speed_constraint_mps": 0.0,
+          "constraint_station_m": 360.0,
+          "safe_hold_feasible": true,
+          "source_available": true,
+          "gap_clear": false,
+          "entry_station_m": null,
+          "arrival_time_s": null,
+          "entry_speed_mps": null,
+          "lane_change_length_m": null,
+          "safety_margin_mps2": null,
+          "minimum_gap_m": null,
+          "slot": [
+            null,
+            null
+          ],
+          "traffic_source": "gt_lane_table",
+          "traffic_age_s": 0.0,
+          "simulated_assistance": true,
+          "executor_reason": null,
+          "execution_source": null,
+          "abort_clearance_m": null,
+          "schema_version": "merge_planner_advisory_v1",
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "prediction_model": "constant_velocity_traffic_profile_ego",
+          "evidence_scope": "headless_planning_only",
+          "requires_external_safety_handling": false
+        },
+        "trace_sha256": "44664eaad9dfba2164ed2777e994955907501f2f99a223ae56e8ad7828d48452",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "occupied_source",
+        "status": "PASS",
+        "expected": {
+          "state": "unavailable",
+          "gap_clear": false,
+          "safe_hold_feasible": false
+        },
+        "advisory": {
+          "state": "unavailable",
+          "reason": "Source-ramp approach clearance is not explicitly established",
+          "connection_id": "merge_in",
+          "time_s": 10.0,
+          "speed_constraint_mps": 0.0,
+          "constraint_station_m": 435.0,
+          "safe_hold_feasible": false,
+          "source_available": false,
+          "gap_clear": false,
+          "entry_station_m": null,
+          "arrival_time_s": null,
+          "entry_speed_mps": null,
+          "lane_change_length_m": null,
+          "safety_margin_mps2": null,
+          "minimum_gap_m": null,
+          "slot": [
+            null,
+            null
+          ],
+          "traffic_source": "unavailable",
+          "traffic_age_s": null,
+          "simulated_assistance": false,
+          "executor_reason": null,
+          "execution_source": null,
+          "abort_clearance_m": null,
+          "schema_version": "merge_planner_advisory_v1",
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "prediction_model": "constant_velocity_traffic_profile_ego",
+          "evidence_scope": "headless_planning_only",
+          "requires_external_safety_handling": true
+        },
+        "trace_sha256": "64a9a841f2fc6828793b2e5509a9a6e21aec146c23ed98e4b858a77b9ade36d3",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "rear_unavailable",
+        "status": "PASS",
+        "expected": {
+          "state": "unavailable",
+          "gap_clear": false
+        },
+        "advisory": {
+          "state": "unavailable",
+          "reason": "Fresh complete front/side/rear coverage required",
+          "connection_id": "merge_in",
+          "time_s": 10.0,
+          "speed_constraint_mps": 0.0,
+          "constraint_station_m": 260.0,
+          "safe_hold_feasible": true,
+          "source_available": false,
+          "gap_clear": false,
+          "entry_station_m": null,
+          "arrival_time_s": null,
+          "entry_speed_mps": null,
+          "lane_change_length_m": null,
+          "safety_margin_mps2": null,
+          "minimum_gap_m": null,
+          "slot": [
+            null,
+            null
+          ],
+          "traffic_source": "unavailable",
+          "traffic_age_s": null,
+          "simulated_assistance": false,
+          "executor_reason": null,
+          "execution_source": null,
+          "abort_clearance_m": null,
+          "schema_version": "merge_planner_advisory_v1",
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "prediction_model": "constant_velocity_traffic_profile_ego",
+          "evidence_scope": "headless_planning_only",
+          "requires_external_safety_handling": true
+        },
+        "trace_sha256": "1f9c15a941a80f288ddc354265fca1da3a18352f67ec2c2934fbcf3ea71523bd",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "source_coverage_unknown",
+        "status": "PASS",
+        "expected": {
+          "state": "unavailable",
+          "gap_clear": false,
+          "safe_hold_feasible": false
+        },
+        "advisory": {
+          "state": "unavailable",
+          "reason": "Source-ramp approach clearance is not explicitly established",
+          "connection_id": "merge_in",
+          "time_s": 10.0,
+          "speed_constraint_mps": 0.0,
+          "constraint_station_m": 435.0,
+          "safe_hold_feasible": false,
+          "source_available": false,
+          "gap_clear": false,
+          "entry_station_m": null,
+          "arrival_time_s": null,
+          "entry_speed_mps": null,
+          "lane_change_length_m": null,
+          "safety_margin_mps2": null,
+          "minimum_gap_m": null,
+          "slot": [
+            null,
+            null
+          ],
+          "traffic_source": "unavailable",
+          "traffic_age_s": null,
+          "simulated_assistance": false,
+          "executor_reason": null,
+          "execution_source": null,
+          "abort_clearance_m": null,
+          "schema_version": "merge_planner_advisory_v1",
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "prediction_model": "constant_velocity_traffic_profile_ego",
+          "evidence_scope": "headless_planning_only",
+          "requires_external_safety_handling": true
+        },
+        "trace_sha256": "d3facb15214c38d9b14f6f6b2909945fac36a204c2d06eccc47e1ff2c232321b",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "stale_epoch",
+        "status": "PASS",
+        "expected": {
+          "state": "unavailable",
+          "gap_clear": false
+        },
+        "advisory": {
+          "state": "unavailable",
+          "reason": "World batch is stale/future",
+          "gap_clear": false,
+          "source_available": false,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "safe_hold_feasible": false,
+          "requires_external_safety_handling": true
+        },
+        "trace_sha256": "c3bf2e95458793a0b61d6ae555c536bb057385d6a131de4fd1f549b328d24ac5",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "future_epoch",
+        "status": "PASS",
+        "expected": {
+          "state": "unavailable",
+          "gap_clear": false
+        },
+        "advisory": {
+          "state": "unavailable",
+          "reason": "World batch is stale/future",
+          "gap_clear": false,
+          "source_available": false,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "safe_hold_feasible": false,
+          "requires_external_safety_handling": true
+        },
+        "trace_sha256": "dd87505f404444969344d2ec6e4fa8ad515847527016af601bb461b4ff5be02a",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "wrong_map",
+        "status": "PASS",
+        "expected": {
+          "state": "unavailable",
+          "gap_clear": false
+        },
+        "advisory": {
+          "state": "unavailable",
+          "reason": "Wrong world batch schema/map/connection",
+          "gap_clear": false,
+          "source_available": false,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "safe_hold_feasible": false,
+          "requires_external_safety_handling": true
+        },
+        "trace_sha256": "5865f93ea83027c3e87301eadef15caa27e33bfce325ae364d115203f68ae406",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "uncertain_own_state",
+        "status": "PASS",
+        "expected": {
+          "state": "unavailable",
+          "gap_clear": false
+        },
+        "advisory": {
+          "state": "unavailable",
+          "reason": "Nonzero uncertainty needs a qualified interval prediction adapter",
+          "gap_clear": false,
+          "source_available": false,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "safe_hold_feasible": false,
+          "requires_external_safety_handling": true
+        },
+        "trace_sha256": "fe7cd3d1e57434c0908ee89fe2fb58f87574aa2a1437153434db3bbf14492993",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "straddling_actor",
+        "status": "PASS",
+        "expected": {
+          "state": "unavailable",
+          "gap_clear": false
+        },
+        "advisory": {
+          "state": "unavailable",
+          "reason": "Body straddles or leaves its declared lane",
+          "gap_clear": false,
+          "source_available": false,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "safe_hold_feasible": false,
+          "requires_external_safety_handling": true
+        },
+        "trace_sha256": "d694e4991b1b204fc9d99c414ce51210b4f0c15042e2d0afc5c892db6469cc32",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "oncoming_actor",
+        "status": "PASS",
+        "expected": {
+          "state": "unavailable",
+          "gap_clear": false
+        },
+        "advisory": {
+          "state": "unavailable",
+          "reason": "Nonparallel or opposite-direction body requires another forecast model",
+          "gap_clear": false,
+          "source_available": false,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "safe_hold_feasible": false,
+          "requires_external_safety_handling": true
+        },
+        "trace_sha256": "2d36fe04cfecfd28a98fd6baca793d83797fcc1de8135ea0ec7aff31ddb99cea",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "duplicate_actor",
+        "status": "PASS",
+        "expected": {
+          "state": "unavailable",
+          "gap_clear": false
+        },
+        "advisory": {
+          "state": "unavailable",
+          "reason": "Conflicting/duplicate actor identity",
+          "gap_clear": false,
+          "source_available": false,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "safe_hold_feasible": false,
+          "requires_external_safety_handling": true
+        },
+        "trace_sha256": "b9bca8595781e71fe47037b075bb196358c381eac996ea6b8bc5a56655707444",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "untyped_coverage",
+        "status": "PASS",
+        "expected": {
+          "state": "unavailable",
+          "gap_clear": false
+        },
+        "advisory": {
+          "state": "unavailable",
+          "reason": "Explicit coverage booleans required",
+          "gap_clear": false,
+          "source_available": false,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "safe_hold_feasible": false,
+          "requires_external_safety_handling": true
+        },
+        "trace_sha256": "c56ef69e61efd6af595e40168c0ec4860191ec1f73d3b0e3655a0e8f3bfc56dc",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      },
+      {
+        "id": "unsupported_clock",
+        "status": "PASS",
+        "expected": {
+          "state": "unavailable",
+          "gap_clear": false
+        },
+        "advisory": {
+          "state": "unavailable",
+          "reason": "Supported original vehicle clock required",
+          "gap_clear": false,
+          "source_available": false,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "safe_hold_feasible": false,
+          "requires_external_safety_handling": true
+        },
+        "trace_sha256": "0ea2450f36f778bffd0b442e2f7f9eecf18b2716b6a6270ff0f874065aa5a097",
+        "replay": {
+          "status": "PASS",
+          "rows": 1,
+          "command_authority": false,
+          "physical_merge_qualified": false,
+          "acquisition_qualified": false
+        }
+      }
+    ],
+    "passed": 16,
+    "total": 16,
+    "ordered_stream": {
+      "status": "PASS",
+      "rows": 4,
+      "command_authority": false,
+      "physical_merge_qualified": false,
+      "acquisition_qualified": false
+    },
+    "command_authority": false,
+    "physical_merge_qualified": false,
+    "acquisition_qualified": false,
+    "limitations": [
+      "Synthetic ground-plane world inputs, not native acquisition or admitted camera state",
+      "Straight uniform adjacent corridors and declared zero uncertainty only",
+      "Occupied source interval refuses advice; production front-traffic ownership remains a later gate",
+      "Native producer, runtime/PhilViz binding, uncertain-input forecasts and physical qualification pending"
+    ]
+  },
+  "focused_regression": {
+    "passed": 394,
+    "new_world_shadow_tests": 61,
+    "warnings": 39325,
+    "duration_s": 65.57,
+    "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/world-shadow/regression-final2.log",
+    "log_sha256": "c25abdcac91c282ad23027cd8c3cd35006c63cb112a7f6e18b3ac99cd16bf608"
+  },
+  "test_source_sha256": {
+    "tests/test_merge_world_shadow.py": "3b7456971cd69efa3c3278cb8be050b2eb537f794dcf8743136d90688799cfcd"
+  },
+  "cli_verification": {
+    "ordered_stream": "PASS",
+    "log_sha256": "028112169a2ef1043dc53592eca7b6db2bb4b95f1fada5dbe2f3b6703d919be1",
+    "refused_overwrite_exit_code": 2,
+    "refused_overwrite_log_sha256": "f50aef8e827df28a8bd515c44c08fa03c32644b81707baa02a913da5ea753544"
+  },
+  "retained_reports": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/world-shadow/acceptance-round1/report.json",
+      "sha256": "fe06956b7cb31df815a23662a2c2e426b95a189a46dbbf0c30205184aa69e607"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/world-shadow/acceptance-final/report.json",
+      "sha256": "89233dc888c449171875b9f89d0a72942841b71c5c67c695c3ade80f361c8f8e"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/world-shadow/acceptance-final2/report.json",
+      "sha256": "e96429d87f38f8e2bcfbb685c64ef688d6455665948aafac850e4a961fdeb8fd"
+    }
+  ],
+  "retained_test_attempts": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/world-shadow/acceptance-final.log",
+      "sha256": "028112169a2ef1043dc53592eca7b6db2bb4b95f1fada5dbe2f3b6703d919be1"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/world-shadow/acceptance-final2.log",
+      "sha256": "028112169a2ef1043dc53592eca7b6db2bb4b95f1fada5dbe2f3b6703d919be1"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/world-shadow/acceptance-round1.log",
+      "sha256": "028112169a2ef1043dc53592eca7b6db2bb4b95f1fada5dbe2f3b6703d919be1"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/world-shadow/contracts-round1.log",
+      "sha256": "df8cce716c6253ad2d8368bbc7ca199b0bf5c6233d99edad89680ad2f83f34f1"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/world-shadow/contracts-round2.log",
+      "sha256": "2fab494d9ab0d1b8be6298b9b63235cf649e50cd1eecec6a4972be36b99db5ef"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/world-shadow/refused-overwrite.log",
+      "sha256": "f50aef8e827df28a8bd515c44c08fa03c32644b81707baa02a913da5ea753544"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/world-shadow/regression-final.log",
+      "sha256": "76580522ec0acefaef714f3a7a03605d929464dc0e15046f01bf5e7e892b1d9c"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/world-shadow/regression-final2.log",
+      "sha256": "c25abdcac91c282ad23027cd8c3cd35006c63cb112a7f6e18b3ac99cd16bf608"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/world-shadow/regression-round3.log",
+      "sha256": "01220697e060d2cfd0ecc8a4885b8103b5794f2ff332efaf298183414780e90d"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/world-shadow/verify-final.log",
+      "sha256": "028112169a2ef1043dc53592eca7b6db2bb4b95f1fada5dbe2f3b6703d919be1"
+    }
+  ],
+  "contract_review": "After the first pack, explicit synthetic permission, neighboring outer-road-edge checks and body-padded no-cross vetoes were added. Geometry, actor states, 16 expected outcomes and production speed/freshness/safety thresholds are unchanged. The new denial test exposed a helper overriding false; final source forwards that existing field explicitly.",
+  "corrected_failures": [
+    "HDF5 timestamp scalar type was not normalized at the storage boundary",
+    "Canonical JSON tuple/list representation differed during replay",
+    "Reused fixture helper overrode explicit denied permission"
+  ],
+  "isolation": {
+    "original_head": "832022fa410ae9888f2c611f655f9931a4fd883f",
+    "frozen_exit_inputs_unchanged": 1160,
+    "preexisting_files_unchanged": 14,
+    "original_exit_goal_and_21_00_schedule_untouched": true
+  },
+  "ci_receipts": "Exact reviewed head status is recorded on draft PR #6; local checks do not substitute for CI.",
+  "next_gate": "Qualify the native world/body/identity/coverage producer, then admitted camera uncertainty and passive runtime/PhilViz binding before any active merge.",
+  "limitations": [
+    "Synthetic ground-plane world inputs, not native acquisition or admitted camera state",
+    "Straight uniform adjacent corridors and declared zero uncertainty only",
+    "Occupied source interval refuses advice; production front-traffic ownership remains a later gate",
+    "Native producer, runtime/PhilViz binding, uncertain-input forecasts and physical qualification pending"
+  ]
+}

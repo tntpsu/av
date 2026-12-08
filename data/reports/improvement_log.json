@@ -3447,5 +3447,55 @@
     "prevention": "Maintain one canonical AV testing policy linked from the agent README, the local Codex validation workflow and Claude design/run/validation commands; report partial versus full evidence and preserve source/display contracts.",
     "detection_method": "User workflow review, inspection of existing command guidance and actual nightly fresh-run budgets; skill validator, link checks and frozen-input verification",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-08",
+    "commit": "9d114ce8d92c7c1c08d0a322ca3dba3e3f82bda8",
+    "commit_summary": "Add advisory on-ramp gap and speed planning with strict source and execution contracts",
+    "issue": "An empty target lane did not establish source-ramp clearance; invalid own state could earn a holding claim, and malformed or shape-changing harness execution paths could be accepted as matching a ready proposal.",
+    "deduction_eliminated": "No scoring deduction or physical merge improvement claimed. Final headless pack 18/18, 321 independent gap checks and 239 focused tests pass; the active runtime and frozen exit candidate are unchanged.",
+    "tracks_affected": [
+      "headless o4_merge_planner_cases; no native drive"
+    ],
+    "root_cause": "Safety-relevant scene assumptions and execution attribution were initially implicit or only partially validated. Production behavior owners cannot supply missing source evidence or prove an arbitrary caller receipt.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Require fresh, explicitly framed target traffic and source-approach clearance before readiness or holding claims; validate finite complete path geometry, declared lane endpoints and stable shape. Keep proposals, owner receipts and independently qualified physical execution separate. Use targeted adversarial checks during design and frozen native qualification for release.",
+    "detection_method": "Adversarial contract review, retained failing tests, final fixed scenario pack with independent dense forward gap checks",
+    "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-08",
+    "commit": "dcc7cc50811cac3381f9e38e2483a3037785ffa5",
+    "commit_summary": "Add source-bound world projection and merge shadow replay",
+    "issue": "Exact shadow replay rejected HDF5 timestamp scalars and JSON-normalized tuple/list representations. A reused fixture helper also overrode explicit denied corridor permission.",
+    "deduction_eliminated": "No scoring or physical driving claim. Final 16/16 input cases, 17 exact-replay traces and 394 focused tests pass; every output remains advisory and acquisition-unqualified.",
+    "tracks_affected": [
+      "synthetic o4_merge_world_shadow; no native drive"
+    ],
+    "root_cause": "Storage scalars and serialized containers were compared as external input types, while implicit helper defaults crossed an explicit permission boundary.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/serialization-boundary",
+    "prevention": "Normalize storage representation only at the replay boundary, preserve strict external input typing, compare canonical serialized decisions, and test explicit false/missing permission. Bind world geometry, full body/no-cross envelopes, original clocks and trace/source hashes before advisory readiness.",
+    "detection_method": "Retained failing HDF5 round-trip and denied-permission controls, independent projection checks, tamper tests and final replay pack",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-08",
+    "commit": "d6f5a2b",
+    "commit_summary": "Capture native actor/body clocks and carry camera uncertainty into read-only merge advice",
+    "issue": "Exact-input gap advice lacked native coverage/body/epoch closure and admitted current camera covariance; review also exposed off-center collider and other-lane lateral-incursion margins.",
+    "deduction_eliminated": "No scoring change or physical merge credit; four native source controls and conservative conditional advisory checks pass.",
+    "tracks_affected": [
+      "native_camera_merge_traffic",
+      "native_camera_merge_empty",
+      "o4_merge_planner_cases"
+    ],
+    "root_cause": "Body width alone did not enclose an offset collider about the motion origin, and target-lane-only forecast support ignored lateral entry from another lane. Native component IDs and collider GameObject IDs are distinct identities.",
+    "process_stage": "design",
+    "process_sub": "design/missing-physics",
+    "prevention": "Bind complete native bodies to original clocks/map/track; retain full camera covariance and original image identity. Enclose corners about the actual forecast origin and check every actor lane over the full CV horizon. Reject unqualified future tracking/uncertain holding; preserve acquisition pins and regrade offline corrections explicitly.",
+    "detection_method": "Independent source/geometry/covariance tests, four fresh awake/asleep traffic/empty native clips, two failing review regressions before correction, audited all-cell replay",
+    "detection_delay_iterations": 0
   }
 ]

@@ -61,6 +61,8 @@ public class TrackWaypointFollower : MonoBehaviour
 
     /// <summary>Current velocity vector (world space, m/s).</summary>
     public Vector3 Velocity { get; private set; } = Vector3.zero;
+    // Observation provenance only; never used by the movement law.
+    public double LastStatePhysicsTimeS { get; private set; } = -1;
 
     // ── T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): IDM car-following (the profile's speed is the DESIRED speed v0) ──
     public bool  reactionIdm = false;
@@ -149,6 +151,7 @@ public class TrackWaypointFollower : MonoBehaviour
 
     void FixedUpdate()
     {
+        LastStatePhysicsTimeS = Time.fixedTimeAsDouble;
         // Hold until AVBridge signals that the drive has started.
         if (!isMovementEnabled)
             return;
