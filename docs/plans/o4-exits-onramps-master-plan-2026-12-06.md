@@ -34,6 +34,8 @@ Register controlled cases before implementation: intended exit, stay on mainline
 
 ## Third slice: on-ramp merges
 
+A second isolated [world-input/shadow component](o4-merge-world-shadow-2026-12-08.md) passes 16 input cases and 394 focused checks. It consumes explicit synthetic world snapshots and writes replayable advisory HDF5 artifacts, with complete coverage, geometry/permission and source-age guards. Native capture, admitted camera uncertainty and active runtime binding remain subsequent gates. No frozen exit input changes.
+
 The first advisory planning component is implemented in isolated branch `codex/onramp-gap-planner`. Its detailed contract, acceptance results and subsequent native-integration gates are in [the on-ramp gap/speed plan](o4-onramp-gap-speed-planner-2026-12-08.md). All 18 headless cells and 239 focused tests pass; these results provide no physical merge or new sensor qualification. Preserve the frozen exit checkout until its scheduled qualification completes.
 
 Add a merge intention and gap-wait state using the same traffic/behavior abstraction. Require valid relevant traffic coverage, match the available gap using the existing speed planner, and commit through the existing lane-change path machinery. Define the safe wait/abort behavior before enabling the merge. Record whether rear/side evidence is simulated assistance or unavailable.

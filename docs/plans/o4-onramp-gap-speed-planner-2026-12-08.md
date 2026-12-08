@@ -88,3 +88,5 @@ Four case-pack rounds were retained. Rounds 1 and 2 passed under the original im
 5. **Frozen release gate:** once stable, schedule the complete registered merge matrix plus affected original-road controls, normal-loading/rollback checks, source-bound recordings and independent physical grading. Preserve existing camera, uncertainty, comfort and scoring gates. Only that evidence can qualify physical merging.
 
 The physical end goal is to leave the ramp, join the intended mainline lane within its valid merge window, and settle into traffic safely under the declared simulation sources; when that cannot be demonstrated, hold/refuse or use a qualified reachable abort. This advisory milestone supplies the planning component only.
+
+The first milestone was committed/pushed at `4c94782`, with exact-head CI success ([run 253](https://github.com/tntpsu/av/actions/runs/48142266288); 7,066 passing tests). The subsequent [world-input and shadow-replay component](o4-merge-world-shadow-2026-12-08.md) now passes its local development contract in the same isolated draft PR. It does not enable live merging or modify the waiting exit candidate.

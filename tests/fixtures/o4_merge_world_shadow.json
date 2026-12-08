@@ -1,0 +1,1276 @@
+{
+  "schema_version": "merge_world_shadow_contract_v1",
+  "config": "config/acc_highway.yaml",
+  "posted_limit_mps": 12.0,
+  "track": {
+    "name": "o4_merge_world_shadow_contract",
+    "lanes": 1,
+    "lane_width_m": 3.6,
+    "road_width": 3.6,
+    "ego_lane": 0,
+    "lane_change_permitted": true,
+    "loop": false,
+    "segments": [
+      {
+        "type": "straight",
+        "length": 1000
+      }
+    ],
+    "route_topology": {
+      "schema_version": "road_topology_v1",
+      "root_road_id": "main",
+      "roads": {
+        "main": {
+          "sections": [
+            {
+              "id": "main_section",
+              "start_m": 0,
+              "end_m": 1000,
+              "left_edge_m": -1.8,
+              "lanes": [
+                {
+                  "id": "main/l0",
+                  "width_m": 3.6
+                }
+              ],
+              "boundary_ids": [
+                "main/b0",
+                "main/b1"
+              ]
+            }
+          ]
+        },
+        "ramp": {
+          "segments": [
+            {
+              "type": "straight",
+              "length": 260
+            },
+            {
+              "type": "arc",
+              "radius": 100.0,
+              "angle_deg": 10.887482877261034,
+              "direction": "left"
+            },
+            {
+              "type": "arc",
+              "radius": 100.0,
+              "angle_deg": 10.887482877261034,
+              "direction": "right"
+            }
+          ],
+          "sections": [
+            {
+              "id": "ramp_section",
+              "start_m": 0,
+              "end_m": 298.0044846925421,
+              "left_edge_m": -1.8,
+              "lanes": [
+                {
+                  "id": "ramp/l0",
+                  "width_m": 3.6
+                }
+              ],
+              "boundary_ids": [
+                "ramp/b0",
+                "ramp/b1"
+              ]
+            }
+          ]
+        }
+      },
+      "connections": [
+        {
+          "id": "merge_in",
+          "kind": "merge",
+          "from_road": "ramp",
+          "from_lane": "ramp/l0",
+          "from_station_m": 298.0044846925421,
+          "to_road": "main",
+          "to_lane": "main/l0",
+          "to_station_m": 500,
+          "decision_station_m": 250
+        }
+      ]
+    }
+  },
+  "geometry": {
+    "connection_id": "merge_in",
+    "target_road_id": "main",
+    "source_lane": 1,
+    "target_lane": 0,
+    "lane_count": 2,
+    "lane_width_m": 3.6,
+    "start_m": 320.0,
+    "end_m": 440.0,
+    "hold_m": 435.0,
+    "permitted": true
+  },
+  "source_window": [
+    0.0,
+    250.0
+  ],
+  "target_window": [
+    0.0,
+    1000.0
+  ],
+  "cases": [
+    {
+      "id": "free_gap",
+      "input": {
+        "now_s": 10.0,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": true
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              220.0
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": [
+            {
+              "id": "front",
+              "road_id": "main",
+              "lane_id": "main/l0",
+              "position_m": [
+                0.0,
+                0.0,
+                520
+              ],
+              "velocity_mps": [
+                0.0,
+                0.0,
+                12
+              ],
+              "heading_rad": 0.0,
+              "length_m": 4.43,
+              "width_m": 1.9,
+              "position_uncertainty_m": 0.0,
+              "speed_uncertainty_mps": 0.0,
+              "heading_uncertainty_rad": 0.0
+            },
+            {
+              "id": "rear",
+              "road_id": "main",
+              "lane_id": "main/l0",
+              "position_m": [
+                0.0,
+                0.0,
+                120
+              ],
+              "velocity_mps": [
+                0.0,
+                0.0,
+                12
+              ],
+              "heading_rad": 0.0,
+              "length_m": 4.43,
+              "width_m": 1.9,
+              "position_uncertainty_m": 0.0,
+              "speed_uncertainty_mps": 0.0,
+              "heading_uncertainty_rad": 0.0
+            }
+          ]
+        }
+      },
+      "expect": {
+        "state": "approach",
+        "gap_clear": true,
+        "speed_constraint_mps": 12.0
+      }
+    },
+    {
+      "id": "slower_gap",
+      "input": {
+        "now_s": 10.0,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": true
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              220.0
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              8.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": [
+            {
+              "id": "front",
+              "road_id": "main",
+              "lane_id": "main/l0",
+              "position_m": [
+                0.0,
+                0.0,
+                275
+              ],
+              "velocity_mps": [
+                0.0,
+                0.0,
+                8
+              ],
+              "heading_rad": 0.0,
+              "length_m": 4.43,
+              "width_m": 1.9,
+              "position_uncertainty_m": 0.0,
+              "speed_uncertainty_mps": 0.0,
+              "heading_uncertainty_rad": 0.0
+            },
+            {
+              "id": "rear",
+              "road_id": "main",
+              "lane_id": "main/l0",
+              "position_m": [
+                0.0,
+                0.0,
+                180
+              ],
+              "velocity_mps": [
+                0.0,
+                0.0,
+                8
+              ],
+              "heading_rad": 0.0,
+              "length_m": 4.43,
+              "width_m": 1.9,
+              "position_uncertainty_m": 0.0,
+              "speed_uncertainty_mps": 0.0,
+              "heading_uncertainty_rad": 0.0
+            }
+          ]
+        }
+      },
+      "expect": {
+        "state": "approach",
+        "gap_clear": true,
+        "speed_constraint_mps": 8.0
+      }
+    },
+    {
+      "id": "occupied_target",
+      "input": {
+        "now_s": 10.0,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": true
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              320
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": [
+            {
+              "id": "alongside",
+              "road_id": "main",
+              "lane_id": "main/l0",
+              "position_m": [
+                0.0,
+                0.0,
+                320
+              ],
+              "velocity_mps": [
+                0.0,
+                0.0,
+                12
+              ],
+              "heading_rad": 0.0,
+              "length_m": 4.43,
+              "width_m": 1.9,
+              "position_uncertainty_m": 0.0,
+              "speed_uncertainty_mps": 0.0,
+              "heading_uncertainty_rad": 0.0
+            }
+          ]
+        }
+      },
+      "expect": {
+        "state": "wait",
+        "gap_clear": false
+      }
+    },
+    {
+      "id": "fast_follower",
+      "input": {
+        "now_s": 10.0,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": true
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              320
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": [
+            {
+              "id": "rear",
+              "road_id": "main",
+              "lane_id": "main/l0",
+              "position_m": [
+                0.0,
+                0.0,
+                305
+              ],
+              "velocity_mps": [
+                0.0,
+                0.0,
+                25
+              ],
+              "heading_rad": 0.0,
+              "length_m": 4.43,
+              "width_m": 1.9,
+              "position_uncertainty_m": 0.0,
+              "speed_uncertainty_mps": 0.0,
+              "heading_uncertainty_rad": 0.0
+            }
+          ]
+        }
+      },
+      "expect": {
+        "state": "wait",
+        "gap_clear": false
+      }
+    },
+    {
+      "id": "occupied_source",
+      "input": {
+        "now_s": 10.0,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": true
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              320
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": [
+            {
+              "id": "ramp_front",
+              "road_id": "ramp",
+              "lane_id": "ramp/l0",
+              "position_m": [
+                3.6,
+                0.0,
+                350
+              ],
+              "velocity_mps": [
+                0.0,
+                0.0,
+                8
+              ],
+              "heading_rad": 0.0,
+              "length_m": 4.43,
+              "width_m": 1.9,
+              "position_uncertainty_m": 0.0,
+              "speed_uncertainty_mps": 0.0,
+              "heading_uncertainty_rad": 0.0
+            }
+          ]
+        }
+      },
+      "expect": {
+        "state": "unavailable",
+        "gap_clear": false,
+        "safe_hold_feasible": false
+      }
+    },
+    {
+      "id": "rear_unavailable",
+      "input": {
+        "now_s": 10.0,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": false
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              220.0
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": []
+        }
+      },
+      "expect": {
+        "state": "unavailable",
+        "gap_clear": false
+      }
+    },
+    {
+      "id": "source_coverage_unknown",
+      "input": {
+        "now_s": 10.0,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": false,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": true
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              220.0
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": []
+        }
+      },
+      "expect": {
+        "state": "unavailable",
+        "gap_clear": false,
+        "safe_hold_feasible": false
+      }
+    },
+    {
+      "id": "stale_epoch",
+      "input": {
+        "now_s": 10.3,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": true
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              220.0
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": []
+        }
+      },
+      "expect": {
+        "state": "unavailable",
+        "gap_clear": false
+      }
+    },
+    {
+      "id": "future_epoch",
+      "input": {
+        "now_s": 9.99,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": true
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              220.0
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": []
+        }
+      },
+      "expect": {
+        "state": "unavailable",
+        "gap_clear": false
+      }
+    },
+    {
+      "id": "wrong_map",
+      "input": {
+        "now_s": 10.0,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": true
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              220.0
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": []
+        }
+      },
+      "expect": {
+        "state": "unavailable",
+        "gap_clear": false
+      }
+    },
+    {
+      "id": "uncertain_own_state",
+      "input": {
+        "now_s": 10.0,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": true
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              220.0
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.01,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": []
+        }
+      },
+      "expect": {
+        "state": "unavailable",
+        "gap_clear": false
+      }
+    },
+    {
+      "id": "straddling_actor",
+      "input": {
+        "now_s": 10.0,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": true
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              220.0
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": [
+            {
+              "id": "straddling",
+              "road_id": "main",
+              "lane_id": "main/l0",
+              "position_m": [
+                1.5,
+                0.0,
+                360
+              ],
+              "velocity_mps": [
+                0.0,
+                0.0,
+                12
+              ],
+              "heading_rad": 0.0,
+              "length_m": 4.43,
+              "width_m": 1.9,
+              "position_uncertainty_m": 0.0,
+              "speed_uncertainty_mps": 0.0,
+              "heading_uncertainty_rad": 0.0
+            }
+          ]
+        }
+      },
+      "expect": {
+        "state": "unavailable",
+        "gap_clear": false
+      }
+    },
+    {
+      "id": "oncoming_actor",
+      "input": {
+        "now_s": 10.0,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": true
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              220.0
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": [
+            {
+              "id": "oncoming",
+              "road_id": "main",
+              "lane_id": "main/l0",
+              "position_m": [
+                0.0,
+                0.0,
+                360
+              ],
+              "velocity_mps": [
+                0.0,
+                0.0,
+                -12
+              ],
+              "heading_rad": 3.141592653589793,
+              "length_m": 4.43,
+              "width_m": 1.9,
+              "position_uncertainty_m": 0.0,
+              "speed_uncertainty_mps": 0.0,
+              "heading_uncertainty_rad": 0.0
+            }
+          ]
+        }
+      },
+      "expect": {
+        "state": "unavailable",
+        "gap_clear": false
+      }
+    },
+    {
+      "id": "duplicate_actor",
+      "input": {
+        "now_s": 10.0,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": true
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              220.0
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": [
+            {
+              "id": "same",
+              "road_id": "main",
+              "lane_id": "main/l0",
+              "position_m": [
+                0.0,
+                0.0,
+                360
+              ],
+              "velocity_mps": [
+                0.0,
+                0.0,
+                12
+              ],
+              "heading_rad": 0.0,
+              "length_m": 4.43,
+              "width_m": 1.9,
+              "position_uncertainty_m": 0.0,
+              "speed_uncertainty_mps": 0.0,
+              "heading_uncertainty_rad": 0.0
+            },
+            {
+              "id": "same",
+              "road_id": "main",
+              "lane_id": "main/l0",
+              "position_m": [
+                0.0,
+                0.0,
+                400
+              ],
+              "velocity_mps": [
+                0.0,
+                0.0,
+                12
+              ],
+              "heading_rad": 0.0,
+              "length_m": 4.43,
+              "width_m": 1.9,
+              "position_uncertainty_m": 0.0,
+              "speed_uncertainty_mps": 0.0,
+              "heading_uncertainty_rad": 0.0
+            }
+          ]
+        }
+      },
+      "expect": {
+        "state": "unavailable",
+        "gap_clear": false
+      }
+    },
+    {
+      "id": "untyped_coverage",
+      "input": {
+        "now_s": 10.0,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": 1
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              220.0
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": []
+        }
+      },
+      "expect": {
+        "state": "unavailable",
+        "gap_clear": false
+      }
+    },
+    {
+      "id": "unsupported_clock",
+      "input": {
+        "now_s": 10.0,
+        "packet": {
+          "schema_version": "merge_world_batch_v1",
+          "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+          "connection_id": "merge_in",
+          "origin": "synthetic_fixture",
+          "batch_id": 0,
+          "unity_frame_count": 500,
+          "physics_clock_json": "{\"schema\": \"unity_physics_clock_v1\", \"source_kind\": \"vehicle\", \"source_frame_id\": -1, \"unity_frame_count\": 500, \"simulation_time_s\": 10.02, \"physics_time_s\": 10.0, \"fixed_delta_time_s\": 0.02, \"in_fixed_step\": false, \"interpolation_mode\": 0, \"direct_body_attachment\": true, \"ground_truth_mode\": false, \"body_is_kinematic\": false, \"pose_clock_supported\": false}",
+          "coverage": {
+            "source_complete": true,
+            "target_front": true,
+            "target_side": true,
+            "target_rear": true
+          },
+          "own": {
+            "id": "ego",
+            "road_id": "ramp",
+            "lane_id": "ramp/l0",
+            "position_m": [
+              3.6,
+              0.0,
+              220.0
+            ],
+            "velocity_mps": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "heading_rad": 0.0,
+            "length_m": 4.43,
+            "width_m": 1.9,
+            "position_uncertainty_m": 0.0,
+            "speed_uncertainty_mps": 0.0,
+            "heading_uncertainty_rad": 0.0
+          },
+          "actors": []
+        }
+      },
+      "expect": {
+        "state": "unavailable",
+        "gap_clear": false
+      }
+    }
+  ],
+  "ordered_stream": [
+    {
+      "now_s": 10.0,
+      "packet": {
+        "schema_version": "merge_world_batch_v1",
+        "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+        "connection_id": "merge_in",
+        "origin": "synthetic_fixture",
+        "batch_id": 0,
+        "unity_frame_count": 500,
+        "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":500,\"simulation_time_s\":10.02,\"physics_time_s\":10.0,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+        "coverage": {
+          "source_complete": true,
+          "target_front": true,
+          "target_side": true,
+          "target_rear": true
+        },
+        "own": {
+          "id": "ego",
+          "road_id": "ramp",
+          "lane_id": "ramp/l0",
+          "position_m": [
+            3.6,
+            0.0,
+            220.0
+          ],
+          "velocity_mps": [
+            0.0,
+            0.0,
+            12.0
+          ],
+          "heading_rad": 0.0,
+          "length_m": 4.43,
+          "width_m": 1.9,
+          "position_uncertainty_m": 0.0,
+          "speed_uncertainty_mps": 0.0,
+          "heading_uncertainty_rad": 0.0
+        },
+        "actors": []
+      }
+    },
+    {
+      "now_s": 10.05,
+      "packet": {
+        "schema_version": "merge_world_batch_v1",
+        "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+        "connection_id": "merge_in",
+        "origin": "synthetic_fixture",
+        "batch_id": 1,
+        "unity_frame_count": 501,
+        "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":501,\"simulation_time_s\":10.07,\"physics_time_s\":10.05,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+        "coverage": {
+          "source_complete": true,
+          "target_front": true,
+          "target_side": true,
+          "target_rear": true
+        },
+        "own": {
+          "id": "ego",
+          "road_id": "ramp",
+          "lane_id": "ramp/l0",
+          "position_m": [
+            3.6,
+            0.0,
+            220.6
+          ],
+          "velocity_mps": [
+            0.0,
+            0.0,
+            12.0
+          ],
+          "heading_rad": 0.0,
+          "length_m": 4.43,
+          "width_m": 1.9,
+          "position_uncertainty_m": 0.0,
+          "speed_uncertainty_mps": 0.0,
+          "heading_uncertainty_rad": 0.0
+        },
+        "actors": []
+      }
+    },
+    {
+      "now_s": 10.1,
+      "packet": {
+        "schema_version": "merge_world_batch_v1",
+        "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+        "connection_id": "merge_in",
+        "origin": "synthetic_fixture",
+        "batch_id": 2,
+        "unity_frame_count": 502,
+        "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":502,\"simulation_time_s\":10.12,\"physics_time_s\":10.1,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+        "coverage": {
+          "source_complete": true,
+          "target_front": true,
+          "target_side": true,
+          "target_rear": true
+        },
+        "own": {
+          "id": "ego",
+          "road_id": "ramp",
+          "lane_id": "ramp/l0",
+          "position_m": [
+            3.6,
+            0.0,
+            221.2
+          ],
+          "velocity_mps": [
+            0.0,
+            0.0,
+            12.0
+          ],
+          "heading_rad": 0.0,
+          "length_m": 4.43,
+          "width_m": 1.9,
+          "position_uncertainty_m": 0.0,
+          "speed_uncertainty_mps": 0.0,
+          "heading_uncertainty_rad": 0.0
+        },
+        "actors": []
+      }
+    },
+    {
+      "now_s": 10.15,
+      "packet": {
+        "schema_version": "merge_world_batch_v1",
+        "map_sha256": "da1264cc6660c289f7e851127c72dc778a4aee1a6abb5ca4827d98ae4adca01e",
+        "connection_id": "merge_in",
+        "origin": "synthetic_fixture",
+        "batch_id": 3,
+        "unity_frame_count": 503,
+        "physics_clock_json": "{\"schema\":\"unity_physics_clock_v1\",\"source_kind\":\"vehicle\",\"source_frame_id\":-1,\"unity_frame_count\":503,\"simulation_time_s\":10.17,\"physics_time_s\":10.15,\"fixed_delta_time_s\":0.02,\"in_fixed_step\":false,\"interpolation_mode\":0,\"direct_body_attachment\":true,\"ground_truth_mode\":false,\"body_is_kinematic\":false,\"pose_clock_supported\":true}",
+        "coverage": {
+          "source_complete": true,
+          "target_front": true,
+          "target_side": true,
+          "target_rear": true
+        },
+        "own": {
+          "id": "ego",
+          "road_id": "ramp",
+          "lane_id": "ramp/l0",
+          "position_m": [
+            3.6,
+            0.0,
+            221.8
+          ],
+          "velocity_mps": [
+            0.0,
+            0.0,
+            12.0
+          ],
+          "heading_rad": 0.0,
+          "length_m": 4.43,
+          "width_m": 1.9,
+          "position_uncertainty_m": 0.0,
+          "speed_uncertainty_mps": 0.0,
+          "heading_uncertainty_rad": 0.0
+        },
+        "actors": []
+      }
+    }
+  ]
+}
