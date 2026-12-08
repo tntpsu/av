@@ -1,0 +1,472 @@
+{
+  "schema_version": "o4_moving_junction_perception_v1",
+  "date": "2026-12-07",
+  "status": "MOVING_SHADOW_VALIDATED",
+  "baseline_head": "3e08801b0cd395f0764d6a78dad4482d67f1d497",
+  "contract": "docs/plans/o4-moving-junction-perception-2026-12-07.md",
+  "model_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+  "training_runs": 0,
+  "controller_feedback_enabled": false,
+  "physical_exit_qualified": false,
+  "road_membership_verified": false,
+  "mainline_default_unchanged": true,
+  "summary": {
+    "unique_validation_captures": 2,
+    "qualification_replays": 4,
+    "unique_validation_images": 1307,
+    "unique_moving_states": 1251,
+    "minimum_moving_pose_availability_pct": 99.51060358890702,
+    "minimum_moving_budget_eligibility_pct": 99.51060358890702,
+    "minimum_3sigma_coverage_pct": 100.0,
+    "maximum_lateral_error_m": 0.02125543519805051,
+    "maximum_world_position_error_m": 0.021255439151020687,
+    "maximum_station_error_m": 0.005044042716178865,
+    "maximum_body_heading_error_rad": 0.0012156562218095246,
+    "maximum_course_heading_error_rad": 0.000990013190112382,
+    "unresolved_pose_frames_by_regime": {
+      "awake": 104,
+      "asleep": 98
+    },
+    "physical_asleep_wakes": 0,
+    "coordinate_changes_verified": 4
+  },
+  "validation_plan": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/validation-plan-round4.json",
+    "sha256": "53dd257b563c968cf7faf7d667676a78b7f714af8e85e0a37d03d8322e601707"
+  },
+  "source_closure": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/validation-source-closure-round4.json",
+    "sha256": "addc6bd9b7c637e59f50e828a37af6f27fb1bb381db73354d1b0abd007a16288"
+  },
+  "source_files": 877,
+  "final_source_archive": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/final-source-archive/index.json",
+    "sha256": "f81d2645dfbaf46a3f6958eb2fb296b2f003146156916dcb01447533b4d28915"
+  },
+  "native_producer": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/native-sources-first.json",
+    "sha256": "4a801a0d1395ad71e8471157b861de76b2e6e470b2c4bdc100166052195f8f16"
+  },
+  "native_source_files": 72,
+  "native_source_archive": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/source-archive-first/index.json",
+    "sha256": "003f00c98178a65b0371ee0c72160cd0e50b4b58c411f306722c619bd03560ca"
+  },
+  "actual_rig_byte_parity": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/camera-control-parity.json",
+    "sha256": "ebfb735bf0e5571bbac8cbe6b6a57b70374f8aaeade7c843a2b41209805c1c55"
+  },
+  "settings": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/motion-settings-round2.json",
+    "sha256": "e7526dcfe924d6a069b2b2431f0dd5913e73855c2d2de334269ef598d93d4f7e"
+  },
+  "cases": [
+    {
+      "regime": "awake",
+      "variant": "main",
+      "report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/validation-round4-awake-main/report.json",
+        "sha256": "ae1f5f67a2ee680c249956e0e50c0fe5a857c91992c5f360c41bb672d65ea694"
+      },
+      "summary": {
+        "frames": 667,
+        "moving_frames": 638,
+        "moving_estimates": 638,
+        "moving_availability_pct": 100.0,
+        "moving_eligible_pct": 100.0,
+        "accepted_images": 619,
+        "unresolved_pose_frames": 104,
+        "localization_absolute_error_max_m": 0.0,
+        "elapsed_ms": {
+          "p50": 42.43416711688042,
+          "p95": 54.908904153853655,
+          "max": 102.06187516450882
+        },
+        "reasons": {
+          "No recent causal own-sensor/localization anchor": 1,
+          "image_updated": 515,
+          "pose_updated_paint_identity_unresolved": 104,
+          "no_accepted_image_hypothesis": 47
+        },
+        "station_3sigma_coverage_pct": 100.0,
+        "lateral_3sigma_coverage_pct": 100.0,
+        "body_3sigma_coverage_pct": 100.0,
+        "course_3sigma_coverage_pct": 100.0,
+        "station_error_m_abs_max": 0.001105295625279723,
+        "lateral_error_m_abs_max": 0.019462481106875984,
+        "body_heading_error_rad_abs_max": 0.001145103156578564,
+        "course_heading_error_rad_abs_max": 0.0008966379284567338,
+        "world_position_error_m_abs_max": 0.019462499998911014
+      },
+      "cadence": {
+        "pattern": "awake-mixed",
+        "n_intervals": 666,
+        "dt_median_ms": 49.99927999999976,
+        "dt_mean_ms": 44.99543543543543,
+        "regular_fraction": 0.6096096096096096,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 59.93267749752642,
+        "render_state": "vsync-locked",
+        "render_frames_per_control": {
+          "2": 0.35135135135135137,
+          "3": 0.6126126126126126,
+          "4": 0.028528528528528527,
+          "other": 0.007507507507507505
+        },
+        "clock_field": "vehicle/timestamps"
+      }
+    },
+    {
+      "regime": "awake",
+      "variant": "chart",
+      "report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/validation-round4-awake-chart/report.json",
+        "sha256": "2ff13665b15471f2b9330c682d90953f57aefd75cec9be0bfa49b1a40a3d9e9f"
+      },
+      "summary": {
+        "frames": 667,
+        "moving_frames": 638,
+        "moving_estimates": 638,
+        "moving_availability_pct": 100.0,
+        "moving_eligible_pct": 100.0,
+        "accepted_images": 619,
+        "unresolved_pose_frames": 104,
+        "localization_absolute_error_max_m": 0.0,
+        "elapsed_ms": {
+          "p50": 44.491750188171864,
+          "p95": 77.82525401562452,
+          "max": 101.04170814156532
+        },
+        "reasons": {
+          "No recent causal own-sensor/localization anchor": 1,
+          "image_updated": 515,
+          "pose_updated_paint_identity_unresolved": 104,
+          "no_accepted_image_hypothesis": 47
+        },
+        "station_3sigma_coverage_pct": 100.0,
+        "lateral_3sigma_coverage_pct": 100.0,
+        "body_3sigma_coverage_pct": 100.0,
+        "course_3sigma_coverage_pct": 100.0,
+        "station_error_m_abs_max": 0.004221968799811293,
+        "lateral_error_m_abs_max": 0.018959792550727883,
+        "body_heading_error_rad_abs_max": 0.001143339212331007,
+        "course_heading_error_rad_abs_max": 0.0008948784306306301,
+        "world_position_error_m_abs_max": 0.019391563387659207
+      },
+      "cadence": {
+        "pattern": "awake-mixed",
+        "n_intervals": 666,
+        "dt_median_ms": 49.99927999999976,
+        "dt_mean_ms": 44.99543543543543,
+        "regular_fraction": 0.6096096096096096,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 59.93267749752642,
+        "render_state": "vsync-locked",
+        "render_frames_per_control": {
+          "2": 0.35135135135135137,
+          "3": 0.6126126126126126,
+          "4": 0.028528528528528527,
+          "other": 0.007507507507507505
+        },
+        "clock_field": "vehicle/timestamps"
+      }
+    },
+    {
+      "regime": "asleep",
+      "variant": "main",
+      "report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/validation-round4-asleep-main/report.json",
+        "sha256": "07e4c055a1ec7422a56309d1e8953be9dba1ba175246b9952bcccb933705eb6e"
+      },
+      "summary": {
+        "frames": 640,
+        "moving_frames": 613,
+        "moving_estimates": 610,
+        "moving_availability_pct": 99.51060358890702,
+        "moving_eligible_pct": 99.51060358890702,
+        "accepted_images": 592,
+        "unresolved_pose_frames": 98,
+        "localization_absolute_error_max_m": 0.0,
+        "elapsed_ms": {
+          "p50": 43.55766670778394,
+          "p95": 56.60582077689469,
+          "max": 101.11529193818569
+        },
+        "reasons": {
+          "No recent causal own-sensor/localization anchor": 1,
+          "image_updated": 497,
+          "pose_updated_paint_identity_unresolved": 95,
+          "no_accepted_image_hypothesis": 47
+        },
+        "station_3sigma_coverage_pct": 100.0,
+        "lateral_3sigma_coverage_pct": 100.0,
+        "body_3sigma_coverage_pct": 100.0,
+        "course_3sigma_coverage_pct": 100.0,
+        "station_error_m_abs_max": 0.0010454207067596144,
+        "lateral_error_m_abs_max": 0.02125543519805051,
+        "body_heading_error_rad_abs_max": 0.0012156562218095246,
+        "course_heading_error_rad_abs_max": 0.000990013190112382,
+        "world_position_error_m_abs_max": 0.021255439151020687
+      },
+      "cadence": {
+        "pattern": "asleep",
+        "n_intervals": 639,
+        "dt_median_ms": 35.258299999998854,
+        "dt_mean_ms": 46.966757574334906,
+        "regular_fraction": 0.028169014084507043,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 57.70046831246508,
+        "render_state": "free-running",
+        "render_frames_per_control": {
+          "2": 0.6369327073552425,
+          "3": 0.026604068857589983,
+          "4": 0.3317683881064163,
+          "other": 0.0046948356807511304
+        },
+        "clock_field": "vehicle/timestamps"
+      }
+    },
+    {
+      "regime": "asleep",
+      "variant": "chart",
+      "report": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/validation-round4-asleep-chart/report.json",
+        "sha256": "e3854fdcbb23d32288ff1be9c0112823376679dc72e84344a5e2ddd9552ceb60"
+      },
+      "summary": {
+        "frames": 640,
+        "moving_frames": 613,
+        "moving_estimates": 610,
+        "moving_availability_pct": 99.51060358890702,
+        "moving_eligible_pct": 99.51060358890702,
+        "accepted_images": 592,
+        "unresolved_pose_frames": 98,
+        "localization_absolute_error_max_m": 0.0,
+        "elapsed_ms": {
+          "p50": 45.31708313152194,
+          "p95": 79.06208964996038,
+          "max": 100.00037495046854
+        },
+        "reasons": {
+          "No recent causal own-sensor/localization anchor": 1,
+          "image_updated": 497,
+          "pose_updated_paint_identity_unresolved": 95,
+          "no_accepted_image_hypothesis": 47
+        },
+        "station_3sigma_coverage_pct": 100.0,
+        "lateral_3sigma_coverage_pct": 100.0,
+        "body_3sigma_coverage_pct": 100.0,
+        "course_3sigma_coverage_pct": 100.0,
+        "station_error_m_abs_max": 0.005044042716178865,
+        "lateral_error_m_abs_max": 0.020615819466362595,
+        "body_heading_error_rad_abs_max": 0.0012151467598879861,
+        "course_heading_error_rad_abs_max": 0.0009895711596024093,
+        "world_position_error_m_abs_max": 0.021212349506581588
+      },
+      "cadence": {
+        "pattern": "asleep",
+        "n_intervals": 639,
+        "dt_median_ms": 35.258299999998854,
+        "dt_mean_ms": 46.966757574334906,
+        "regular_fraction": 0.028169014084507043,
+        "regular_window_ms": [
+          47.0,
+          53.0
+        ],
+        "render_hz": 57.70046831246508,
+        "render_state": "free-running",
+        "render_frames_per_control": {
+          "2": 0.6369327073552425,
+          "3": 0.026604068857589983,
+          "4": 0.3317683881064163,
+          "other": 0.0046948356807511304
+        },
+        "clock_field": "vehicle/timestamps"
+      }
+    }
+  ],
+  "coordinate_changes": [
+    {
+      "regime": "awake",
+      "kind": "chart_transfer",
+      "world_pose_difference_m": 0.0,
+      "max_covariance_difference": 2.168404344971009e-19,
+      "original_image_epoch_preserved": true,
+      "road_membership_verified": false
+    },
+    {
+      "regime": "awake",
+      "kind": "return_chart_transfer",
+      "world_pose_difference_m": 0.0,
+      "max_covariance_difference": 2.168404344971009e-19,
+      "original_image_epoch_preserved": true,
+      "road_membership_verified": false
+    },
+    {
+      "regime": "asleep",
+      "kind": "chart_transfer",
+      "world_pose_difference_m": 0.0,
+      "max_covariance_difference": 3.2526065174565133e-19,
+      "original_image_epoch_preserved": true,
+      "road_membership_verified": false
+    },
+    {
+      "regime": "asleep",
+      "kind": "return_chart_transfer",
+      "world_pose_difference_m": 0.0,
+      "max_covariance_difference": 2.168404344971009e-19,
+      "original_image_epoch_preserved": true,
+      "road_membership_verified": false
+    }
+  ],
+  "localization_contract": "Existing ideal simulator world-position GNSS/map assistance exposes only analytic scalar station. Raw measured lateral/body/course yaw never enters the estimator. Native sampled-path station remains a diagnostic; no noisy real-world GNSS claim.",
+  "covariance_contract": "Full [station,offset,world body yaw,body-left velocity] covariance and source-basis persistent max floors. Empirical gates cover station/lateral/body/course; recorded Mahalanobis is the station/lateral/body three-coordinate marginal, not a four-state calibration claim.",
+  "scope": "Dynamic mainline pilot beside the fork and subsequent mainline curve; alternate coordinate charts do not claim an actual exit maneuver. Offline causal replay has no live command-availability or wall-time freshness release credit.",
+  "preserved_attempts": [
+    {
+      "artifact": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/joint-tests-first.log",
+        "sha256": "93e753a0e3f422897871e1199725cce1c7b36f62ea82aa613d246d3ecb17d4fd"
+      },
+      "reason": "Immutable-map deepcopy error found and corrected before acquisition"
+    },
+    {
+      "artifact": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/development-main-first/report.json",
+        "sha256": "0877383aa0e326be994176429a4d63d0f2f327033b3510d5a7271cbc26e75fbf"
+      },
+      "reason": "Failed source-coordinate/uncertainty research attempt; native polyline station mismatch and duplicate covariance growth retained"
+    },
+    {
+      "artifact": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/validation-round2-stopped.json",
+        "sha256": "4d95cea5ec9283916580f21f05ddbbb059932bdc2bd2c23c4c2739c84c329c88"
+      },
+      "reason": "Earlier whole-drive validation stopped and uncredited after accepted-source freshness/initial-conditioning defects were proven"
+    },
+    {
+      "artifact": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/freshness-defect-proof.log",
+        "sha256": "a11b3f693e5d5a74cf77436feacd11a745ee2de439ff91789ba4d4bb2b9f4320"
+      },
+      "reason": "Both focused regression controls failed before the fixes"
+    }
+  ],
+  "pre_optimization_validation": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/validation-results-round3.json",
+    "sha256": "66244532d6eb2d49abb15384d19f91d4362b7e3a62706dac23bbd73037db0e7d"
+  },
+  "runtime_search": {
+    "configuration": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/runtime-search-config.json",
+      "sha256": "14532ae57f032acb0ae801f5fc3d8dfcc87e2325db87b475b3b408fccc8647db"
+    },
+    "candidates": 2,
+    "stop_reason": "max_iterations_reached; accepted candidate verified against fixed compute target",
+    "matcher_parity": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/runtime-candidate-parity.json",
+      "sha256": "f6598e506631fb64e11c4656952bcfcf660e33a60c87c893fa31651be0012d86"
+    },
+    "estimator_sequence_parity": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/runtime-estimator-sequence-parity.json",
+      "sha256": "22ffe4a968cbe6c4354e3222e75d058b8c42b276d98aa1a4cb45892ec9dc437a"
+    },
+    "default_mainline_parity": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/default-fit-parity.json",
+      "sha256": "1dc45bc5ec717dbaf3b2a678eb3e077d3256ebb2521c93d497507e94df456a92"
+    },
+    "focused_controls": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/runtime-focused-corrected.log",
+      "sha256": "975787b8f90ca4cb0c317390e9ab3d9bc773a6c2cce18e6d3c851b025c6cb1f1"
+    },
+    "worst_total_replay_p95_ms": 79.06208964996038,
+    "maximum_call_ms": 102.06187516450882,
+    "p95_target_met": true,
+    "maximum_call_target_met": true
+  },
+  "superseded_source_archives": [
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/before-round2",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/before-dropout-controls",
+    "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/before-freshness-fix"
+  ],
+  "captures_total": {
+    "development": 1,
+    "superseded_validation": 2,
+    "pre_optimization_validation": 2,
+    "final_validation": 2
+  },
+  "verification": {
+    "full_non_timing": {
+      "passed": 7145,
+      "failed": 1,
+      "skipped": 16,
+      "xfailed": 8,
+      "seconds": 217.77,
+      "evidence": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/full-regression-runtime.log",
+        "sha256": "0e841bc401d5fa1dd696f7622b8f0a51e7649d7935dcb9d0ac0e3c24fc102385"
+      },
+      "serial_recheck": {
+        "passed": 1,
+        "seconds": 0.04,
+        "evidence": {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/serial-runtime-recheck.log",
+          "sha256": "6a9a1825f2d6be4d994f81019c25b41be4775a107a5b410ee46085c47600f4db"
+        },
+        "reason": "Unchanged lookahead-profile performance assertion exceeded 20ms in parallel; isolated rerun passed by repository protocol."
+      }
+    },
+    "isolated_timing": {
+      "passed": 4,
+      "existing_xpassed": 1,
+      "seconds": 4.24,
+      "evidence": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/timing-runtime.log",
+        "sha256": "0952c0c473bf52960bf7219df7c534f5bd22e0c9b3ba6407dad05ca6e4cc78dc"
+      }
+    },
+    "native_editmode": {
+      "passed": 39,
+      "failed": 0,
+      "evidence": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/native-first.xml",
+        "sha256": "e445f919afbacf7c17b44721214068d3280ad5ddc3ff458637a1cc795395a51b"
+      }
+    },
+    "player_build": {
+      "status": "PASS",
+      "evidence": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/native-build-first.log",
+        "sha256": "cd0480626e5b04a77c687b443af350bef4b1856ec5b65915f3ea1fde86735ae2"
+      }
+    },
+    "protected_sources_unchanged": [
+      "config/av_stack_config.yaml",
+      "perception/lane_state.py",
+      "perception/lane_estimator.py",
+      "perception/lane_inputs.py",
+      "perception/inference.py",
+      "control/pid_controller.py",
+      "av_stack/orchestrator.py",
+      "bridge/server.py",
+      "data/recorder.py",
+      "unity/AVSimulation/Assets/Scripts/CameraCapture.cs",
+      "unity/AVSimulation/ProjectSettings/QualitySettings.asset"
+    ],
+    "foreign_outputs_preserved": 12
+  },
+  "next": [
+    "Shared physical branch collider/path and live integration through all existing steering writers; preserve source isolation and native deadlines.",
+    "Qualify actual command timing/availability and seven registered exits plus original39x2 matrix in both display states.",
+    "Retain separate fixture SignalIntegrity87.9849 failure; merges follow exits, with declared rear/side traffic assistance."
+  ]
+}

@@ -1250,3 +1250,21 @@ withholds unresolved-side confidence and cannot infer hidden paint/road identity
 Runtime RANSAC is unseeded; do not choose a better repeat. These are research
 helpers with no moving clocks, observer updates or steering integration. See
 `docs/plans/o4-mounted-camera-visible-paint-2026-12-07.md`.
+
+## O4 moving-junction shadow replay
+
+`tools/analyze/analyze_junction_motion.py` causally replays recorded raw neural paint points, native own sensors and explicit ideal scalar simulator-GNSS/map localization. It does not launch Unity, train a model or write controls. Require a new output directory and exact source-bound capture receipt:
+
+```bash
+python tools/analyze/analyze_junction_motion.py /absolute/recording.h5 \
+  --track tests/fixtures/o4_road_network_geometry.yml \
+  --surface /absolute/source-bound-surface.json \
+  --settings /absolute/frozen-motion-settings.json \
+  --capture-receipt /absolute/receipt.json --output /absolute/new-report-dir
+```
+
+Optional `--reframe-station 825 --return-station 180` studies bounded forward/reverse chart continuity, without claiming a physical exit. `report.json` retains unavailable rows, independent exact-physics grades, full state/covariance, paint ambiguity, measured cadence and separate offline compute timings. Exit 1 indicates a failed research gate. No live command/freshness qualification follows from offline timings. Settings specify existing observer calibration, joint process/source noise and frozen loaded-checkpoint fingerprint; this research configuration does not alter runtime defaults.
+
+`tools/junction_motion_sources.py` verifies `junction_motion_capture_v1` receipts: recording/track/surface hashes, native producer pins, complete code/model source closure, actual passive-installation epoch and asleep wake evidence. `junction_motion_source_closure_v1` enumerates path/SHA256 files. Source drift invalidates the receipt; preserve historical source snapshots and acquire a new frozen validation round after meaningful changes. Programmatic replay without a receipt is explicitly source_binding_verified=false and earns no final qualification.
+
+Native acquisition is opt-in through `AV_JUNCTION_SHADOW_MANIFEST=/absolute/manifest.json`, with junction_mainline_shadow_v1 schema, track/track_sha256, surface/surface_sha256 and specification_sha256 fields bound to the actual track and surface. RoadGenerator installs source-bound pavement/paint rendering while preserving the existing mainline pilot collider/path. The manifest is for shadow acquisition only; it adds no branch collider/controller. Without the option, normal native rendering is unchanged. Use the explicit lane_model rollback solely as the declared acquisition pilot. Capture awake/asleep evidence separately; retain physical power events and verify cadence from recordings. See `docs/plans/o4-moving-junction-perception-2026-12-07.md` for gates, assistance and remaining physical-exit work.

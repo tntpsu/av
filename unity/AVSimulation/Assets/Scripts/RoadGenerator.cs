@@ -493,6 +493,7 @@ public class RoadGenerator : MonoBehaviour
         }
         #endif
 
+        JunctionShadowSurface.InstallIfRequested(this);
         Debug.Log($"Track road generated: {config.name}, length={trackPath.TotalLength:F1}m, points={trackPath.Points.Count}");
     }
     

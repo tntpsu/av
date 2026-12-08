@@ -10,6 +10,11 @@ import math
 import numpy as np
 from perception.lane_association import AssociationPrior,wrap
 from perception.lane_geometry import MapContext,fit_lane,project
+from perception.junction_paint import readonly
+from perception.junction_bounds import PixelSupportBound,hypothesis_possible
+
+COST_LIMIT=9.
+PAINT_LIMIT_PX=6.
 
 
 def visible_segment_distance(points,pixel_paths):
@@ -38,6 +43,10 @@ class JunctionBoundaryAssociator:
         self.map=visible_map
 
     def fit(self,evidence,calibration,chart_road_id,station_plan_m,gravity_up_body,prior:AssociationPrior,*,retain_partial_identity_pose=False):
+        return self._fit(evidence,calibration,chart_road_id,station_plan_m,gravity_up_body,prior,
+                         retain_partial_identity_pose=retain_partial_identity_pose,_support=None,_prediction_cache={})
+
+    def _fit(self,evidence,calibration,chart_road_id,station_plan_m,gravity_up_body,prior,*,retain_partial_identity_pose=False,_support,_prediction_cache):
         prior.validate();calibration.validate()
         curve=self.map.network.curves[chart_road_id];frame=curve.frame(station_plan_m)
         left=np.asarray(evidence.left_x_px,float);right=np.asarray(evidence.right_x_px,float)
@@ -48,22 +57,38 @@ class JunctionBoundaryAssociator:
             observation_frame_id=evidence.frame_id,observation_capture_time_s=evidence.capture_time_s,chart_road_id=chart_road_id,
             station_plan_m=float(station_plan_m),candidates=[],rejections=[],partial_pose_candidates=[])
         if not left_ok and not right_ok:return dict(base,available=False,reason='no_supported_observed_boundary')
-        local={bid:self.map.local_paths(bid,chart_road_id,station_plan_m) for bid in self.map.boundaries}
-        local={bid:paths for bid,paths in local.items() if paths}
+        if _support is None:
+            local={bid:self.map.local_paths(bid,chart_road_id,station_plan_m) for bid in self.map.boundaries}
+            local={bid:paths for bid,paths in local.items() if paths}
+            concatenated={bid:readonly(np.concatenate(paths)) for bid,paths in local.items()}
+            _support=(local,concatenated)
+        else:
+            local,concatenated=_support
         if len(local)>16:raise ValueError('Too many visible boundaries for the bounded research matcher')
         hypotheses=list(permutations(local,2)) if left_ok and right_ok else [(bid,None) if left_ok else (None,bid) for bid in local]
         layout=list(curve.road.section(station_plan_m).layout(station_plan_m).values());nominal=min(width for _,width in layout if width>0)
         edge_left=layout[0][0]-layout[0][1]/2;edge_right=layout[-1][0]+layout[-1][1]/2
         bounds=(min(edge_left,prior.road_offset_right_m-3*prior.position_sigma_m),max(edge_right,prior.road_offset_right_m+3*prior.position_sigma_m))
         candidates=[];rejections=[]
+        try:
+            bound=PixelSupportBound(calibration,gravity_up_body,prior,frame.heading_right_rad,bounds,cost_limit=COST_LIMIT,pixel_limit=PAINT_LIMIT_PX)
+        except ValueError:
+            # Preserve the fitter's existing invalid-sensor rejection path.
+            # A failed bound never supplies permission to skip a hypothesis.
+            bound=None
+        possible={bid:{'left':(bound.possible(points,np.column_stack([left,ly])) if bound is not None else np.ones(len(left),bool)) if left_ok else np.array([],bool),
+                       'right':(bound.possible(points,np.column_stack([right,ry])) if bound is not None else np.ones(len(right),bool)) if right_ok else np.array([],bool)} for bid,points in concatenated.items()}
         for left_id,right_id in hypotheses:
-            points=lambda bid:np.concatenate(local[bid]) if bid is not None else None
+            if not hypothesis_possible(possible[left_id]['left'] if left_id else [],possible[right_id]['right'] if right_id else [],pixel_limit=PAINT_LIMIT_PX):
+                rejections.append(dict(left=left_id,right=right_id,reason='Outside certified prior/pixel support bound'))
+                continue
+            points=lambda bid:concatenated[bid] if bid is not None else None
             context=MapContext(points(left_id),points(right_id),0.,nominal,
                 ('source-bound visible network paint','declared assisted chart/station','uncertain temporal pose prior','simulated yaw-free gravity','no road membership or station-covariance qualification'))
             try:
                 fit=fit_lane(evidence,calibration,context,gravity_up_body,allow_single_boundary=True,offset_bounds=bounds,
                     initial_offset_right_m=prior.road_offset_right_m,initial_heading_right_rad=wrap(prior.body_heading_world_right_rad-frame.heading_right_rad),
-                    include_uncertainty=True,clip_to_image=True,max_evaluations=20)
+                    include_uncertainty=True,clip_to_image=True,max_evaluations=20,prediction_cache=_prediction_cache)
                 if not fit['optimizer_success'] or fit['at_bound']:raise ValueError('Unsuccessful or bounded pose hypothesis')
                 # The shared fitter may interpolate its provisional model. A
                 # candidate cannot be accepted using that interpolation across
@@ -74,10 +99,10 @@ class JunctionBoundaryAssociator:
                     pixels=[project(p,calibration,gravity_up_body,fit['offset_right_m'],fit['body_heading_right_rad']) for p in local[bid]]
                     residual.extend(visible_segment_distance(np.column_stack([x,y]),pixels))
                 p95=float(np.percentile(residual,95))
-                if not math.isfinite(p95) or p95>6:raise ValueError('Observed pixels lack visible paint support')
+                if not math.isfinite(p95) or p95>PAINT_LIMIT_PX:raise ValueError('Observed pixels lack visible paint support')
                 body=wrap(frame.heading_right_rad+fit['body_heading_right_rad'])
                 cost=(p95/2)**2+((fit['offset_right_m']-prior.road_offset_right_m)/max(.05,prior.position_sigma_m))**2+(wrap(body-prior.body_heading_world_right_rad)/max(.005,prior.heading_sigma_rad))**2
-                if cost>9:raise ValueError('Joint prior/image support cost exceeded')
+                if cost>COST_LIMIT:raise ValueError('Joint prior/image support cost exceeded')
                 fit.update(observed_boundary_ids=dict(left=left_id,right=right_id),body_heading_world_right_rad=body,
                     visible_paint_residual_p95_px=p95,association_cost=float(cost),qualified_for_control=False,
                     road_membership_verified=False,observation_frame_id=evidence.frame_id,observation_capture_time_s=evidence.capture_time_s)
@@ -92,7 +117,7 @@ class JunctionBoundaryAssociator:
                     else:single=replace(evidence,rows_px=np.array([]),left_x_px=np.array([]),right_rows_px=ry);other='left';observed=np.column_stack([left,ly])
                     # Reuse exactly the same single-boundary fit and limits.
                     # It cannot recurse into this branch with only one side.
-                    single_result=self.fit(single,calibration,chart_road_id,station_plan_m,gravity_up_body,prior)
+                    single_result=self._fit(single,calibration,chart_road_id,station_plan_m,gravity_up_body,prior,_support=_support,_prediction_cache=_prediction_cache)
                     for candidate in single_result['candidates']:
                         distances={}
                         for bid,paths in local.items():
@@ -100,7 +125,7 @@ class JunctionBoundaryAssociator:
                             distances[bid]=visible_segment_distance(observed,pixels)
                         residual=np.min(np.array(list(distances.values())),axis=0)
                         p95=float(np.percentile(residual,95));cost=candidate['association_cost']+(p95/2)**2
-                        if not math.isfinite(p95) or p95>6 or cost>9:continue
+                        if not math.isfinite(p95) or p95>PAINT_LIMIT_PX or cost>COST_LIMIT:continue
                         retained=dict(candidate)
                         retained.update(observed_boundary_sides=[anchored],inferred_boundary_sides=[],
                             input_observed_boundary_sides=['left','right'],input_observed_support_points=len(left)+len(right),

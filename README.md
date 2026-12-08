@@ -1,6 +1,8 @@
 # Autonomous Vehicle Stack for Unity 3D Simulation
 
-**O4 actual-camera and visible-paint study — 2026-12-07 19:15 EST:** The real car camera/hood now captures source-bound junction paint. Native projection and root-render controls pass; the unchanged runtime decoder has 1.08–2.05 px nearest-paint p95 error across 22 observed side sets. The quarantined matcher finds unique boundary hypotheses in 10/11 static images (maximum lateral error 0.02352 m). The remaining fork image retains a pose candidate while boundary identity stays unresolved and unavailable. The original 80% native-pixel screen remains FAIL, but its exact output-grid/hood ceiling is only 60.4–71.1%; that diagnostic cannot determine retraining or release. No training, new drive, default change or exit steering occurred. Next: causal hypothesis fusion, joint station covariance, then common-path/all-writer integration and registered physical exits in both display states. Contract: `docs/plans/o4-mounted-camera-visible-paint-2026-12-07.md`; evidence: `data/reports/o4_mounted_camera_visible_paint_2026-12-07.json`. Mainline camera-led qualification remains unchanged.
+**O4 moving-junction perception — 2026-12-08 00:35 EST:** Continuous joint station/lateral/body-heading estimation and full covariance are validated in shadow on two fresh native drives (awake/asleep), with four causal main/alternate-chart replays. Minimum moving availability and uncertainty eligibility 99.5106%; all station/lateral/body/course empirical three-sigma coverage 100%; maximum lateral error 0.02126 m. Four coordinate changes preserve world pose, covariance and original image identity; overlapping paint IDs remain unresolved where appropriate. Localization is explicitly ideal simulator GNSS/map assistance, exposing scalar analytic station only. Frozen CNN, normal mainline camera-feedback default, controllers, speeds and gates are unchanged. Conservative matching acceleration preserves exact hypotheses and full estimator sequences. This is offline moving-shadow evidence, without live command-delivery or physical exit completion credit. Next: shared physical branch path/collider and all-writer integration, then the seven registered exits plus original 39×2 matrix before promotion; merges follow exits. Contract: `docs/plans/o4-moving-junction-perception-2026-12-07.md`; report: `data/reports/o4_moving_junction_perception_2026-12-07.json`.
+
+**Historical O4 actual-camera and visible-paint study — 2026-12-07 19:15 EST:** The real car camera/hood now captures source-bound junction paint. Native projection and root-render controls pass; the unchanged runtime decoder has 1.08–2.05 px nearest-paint p95 error across 22 observed side sets. The quarantined matcher finds unique boundary hypotheses in 10/11 static images (maximum lateral error 0.02352 m). The remaining fork image retains a pose candidate while boundary identity stays unresolved and unavailable. The original 80% native-pixel screen remains FAIL, but its exact output-grid/hood ceiling is only 60.4–71.1%; that diagnostic cannot determine retraining or release. No training, new drive, default change or exit steering occurred. Next: causal hypothesis fusion, joint station covariance, then common-path/all-writer integration and registered physical exits in both display states. Contract: `docs/plans/o4-mounted-camera-visible-paint-2026-12-07.md`; evidence: `data/reports/o4_mounted_camera_visible_paint_2026-12-07.json`. Mainline camera-led qualification remains unchanged.
 
 **Camera-led lane feedback released — 2026-12-07 08:04 EST:** `camera_lane_map_context` is the normal lateral-feedback default. All 39 registered cases in each display regime pass (78 unique cells), five matched baseline/camera pairs per regime pass, and both normal-default loading probes pass. Minimum actual moving camera-command availability 99.1786%; minimum layer 96.0037; minimum empirical position/body/course three-sigma coverage 100.0000%; maximum lane-position estimation error 0.05526 m. Measured maneuver tracking overhead is at most 0.1950, within the unchanged 0.50 reserve. The frozen refined CNN, speeds, controller laws/gains, scoring bars and 200 ms native freshness deadline are unchanged. Maps still provide route geometry and assisted GNSS/map-station localization; own sensors are simulated, and rear traffic remains `gt_lane_table`. Raw truth stays separate for grading/protection; unavailable camera state requests a stop and never a truth-steering fallback. Eighty byte-identical qualified recordings are published; failed and interrupted attempts remain uncredited. Rollback: `config/exp_ab_lane_reference_lane_model.yaml`. See `docs/plans/perception-lane-feedback-integration-report-2026-12-06.md` and `data/reports/perception_lane_feedback_release_2026-12-06.json`. O4 physical exits, then merges, follow the opt-in topology/intent slice; implementation plan: `docs/plans/o4-exits-onramps-master-plan-2026-12-06.md`.
 
@@ -9,7 +11,7 @@ A complete autonomous vehicle stack implementing perception, trajectory planning
 
 **Status — 2026-12-07:** Camera-led lane feedback is the normal steering source, qualified on39cases in both display states. Maps provide planning/localization context and surrounding traffic retains simulated assistance. O4 passive route intent is opt-in; physical exits and merges remain open.
 
-Active work: [O4 exit/merge plan](docs/plans/o4-exits-onramps-master-plan-2026-12-06.md), with [actual-camera paint hypotheses](docs/plans/o4-mounted-camera-visible-paint-2026-12-07.md) implemented in research code. Joint station uncertainty, causal fusion and physical exit qualification are next. [Perception feedback qualification](docs/plans/perception-lane-feedback-integration-report-2026-12-06.md) remains the frozen baseline.
+Active work: [O4 exit/merge plan](docs/plans/o4-exits-onramps-master-plan-2026-12-06.md), with [actual-camera paint hypotheses](docs/plans/o4-mounted-camera-visible-paint-2026-12-07.md) implemented in research code. Joint moving-junction uncertainty/fusion are validated in shadow; shared physical branch/all-writer integration and actual exit qualification are next. [Perception feedback qualification](docs/plans/perception-lane-feedback-integration-report-2026-12-06.md) remains the frozen baseline.
 
 ## Current System State
 
@@ -41,16 +43,15 @@ Current traffic-model scope:
 ### 🔧 Current Architecture
 
 ```text
-Unity camera images → Segmentation CNN → Lane estimates, health and accuracy scoring
-                                              │
-Track map + Unity vehicle/lane state → Lane model + trajectory planner
-                                              ↓
-                         LMPC / Stanley (PP fallback) → Unity controls
-                                              ↓
-                   HDF5 recordings → PhilViz, scoring and labeled video export
+Camera → CNN paint observations + own-sensor fusion → lateral state
+Map + assisted station → route, speed and continuous path planning
+                              ↓
+             LMPC / Stanley (PP fallback) → Unity controls
+                              ↓
+        HDF5 → independent grading, PhilViz and labeled video
 ```
 
-The camera model runs on every frame. The current steering reference and rear-traffic feed still use simulator truth; camera-led lane feedback is a separate architecture change. Maps remain useful for routes, curvature and speed preview. Integration boundaries are described in [the agent architecture](docs/agent/architecture.md).
+The camera model runs on every frame. Camera estimates supply shared lateral feedback; maps and ideal simulator localization supply planning/station context, and rear traffic remains simulated assistance. Maps remain useful for routes, curvature and speed preview. Integration boundaries are described in [the agent architecture](docs/agent/architecture.md).
 
 ### Key Components
 

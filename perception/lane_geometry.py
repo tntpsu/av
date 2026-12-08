@@ -74,7 +74,7 @@ def project(points, calibration, gravity_up_body, offset_right_m, heading_right_
 
 def fit_lane(evidence, calibration, context, gravity_up_body, *, allow_single_boundary=False,
              offset_bounds=None, initial_offset_right_m=None, initial_heading_right_rad=0.,
-             include_uncertainty=False, clip_to_image=False, max_evaluations=60):
+             include_uncertainty=False, clip_to_image=False, max_evaluations=60, prediction_cache=None):
     calibration.validate()
     if isinstance(max_evaluations, bool) or not isinstance(max_evaluations, int) or max_evaluations < 1:
         raise ValueError('Optimizer evaluation limit must be a positive integer')
@@ -112,9 +112,20 @@ def fit_lane(evidence, calibration, context, gravity_up_body, *, allow_single_bo
     if not np.isfinite(evidence.capture_time_s) or not 1 < context.lane_width_m < 10:
         raise ValueError('Invalid capture clock or map width')
 
+    if prediction_cache is not None and any(np.asarray(points).flags.writeable for _, points, _, _ in observations):
+        raise ValueError('Cached image prediction requires immutable mapped points')
+
     def residual(state):
         result = []
         for _, points, observed, observed_rows in observations:
+            key = None
+            if prediction_cache is not None:
+                key = (id(points), calibration, tuple(gravity_up_body), clip_to_image,
+                       tuple(observed_rows), tuple(observed), float(state[0]), float(state[1]))
+                cached = prediction_cache.get(key)
+                if cached is not None:
+                    result.extend(cached[1])
+                    continue
             uv = project(points, calibration, gravity_up_body, *state)
             good = np.isfinite(uv).all(axis=1)
             if clip_to_image:
@@ -124,10 +135,14 @@ def fit_lane(evidence, calibration, context, gravity_up_body, *, allow_single_bo
             uv = uv[good]
             order = np.argsort(uv[:, 1])
             if len(uv) < 2:
-                result.extend(np.full(len(observed_rows), 1000.))
+                side_residual = np.full(len(observed_rows), 1000.)
             else:
                 predicted = np.interp(observed_rows, uv[order, 1], uv[order, 0], left=np.nan, right=np.nan)
-                result.extend(np.nan_to_num(predicted - observed, nan=1000.))
+                side_residual = np.nan_to_num(predicted - observed, nan=1000.)
+            if prediction_cache is not None:
+                side_residual.setflags(write=False)
+                prediction_cache[key] = (points, side_residual)  # retain geometry owner; IDs cannot be reused
+            result.extend(side_residual)
         return np.asarray(result)
 
     center = context.lane_center_right_m

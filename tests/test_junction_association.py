@@ -99,3 +99,8 @@ def test_partial_mode_cannot_ignore_unexplained_removed_edge(setup):
     x=[project(np.column_stack([np.full(len(z),d),np.full(len(z),.05),z]),c,[0,1,0],3.6,0)[:,0] for d in (1.8,5.4)]
     result=JunctionBoundaryAssociator(m).fit(LaneEvidence(rows,x[0],x[1],10.,42),c,'main',860,[0,1,0],prior(setup,860),retain_partial_identity_pose=True)
     assert not result['available'] and not result['partial_pose_candidates']
+
+
+def test_invalid_gravity_keeps_existing_unavailable_decision(setup):
+    result=JunctionBoundaryAssociator(setup[1]).fit(evidence(setup,100,'main/b2','main/b3'),setup[2],'main',100,[0,0,0],prior(setup,100))
+    assert not result['available'] and not result['candidates']
