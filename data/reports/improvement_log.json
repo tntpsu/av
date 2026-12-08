@@ -3479,5 +3479,23 @@
     "prevention": "Normalize storage representation only at the replay boundary, preserve strict external input typing, compare canonical serialized decisions, and test explicit false/missing permission. Bind world geometry, full body/no-cross envelopes, original clocks and trace/source hashes before advisory readiness.",
     "detection_method": "Retained failing HDF5 round-trip and denied-permission controls, independent projection checks, tamper tests and final replay pack",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-08",
+    "commit": "d6f5a2b",
+    "commit_summary": "Capture native actor/body clocks and carry camera uncertainty into read-only merge advice",
+    "issue": "Exact-input gap advice lacked native coverage/body/epoch closure and admitted current camera covariance; review also exposed off-center collider and other-lane lateral-incursion margins.",
+    "deduction_eliminated": "No scoring change or physical merge credit; four native source controls and conservative conditional advisory checks pass.",
+    "tracks_affected": [
+      "native_camera_merge_traffic",
+      "native_camera_merge_empty",
+      "o4_merge_planner_cases"
+    ],
+    "root_cause": "Body width alone did not enclose an offset collider about the motion origin, and target-lane-only forecast support ignored lateral entry from another lane. Native component IDs and collider GameObject IDs are distinct identities.",
+    "process_stage": "design",
+    "process_sub": "design/missing-physics",
+    "prevention": "Bind complete native bodies to original clocks/map/track; retain full camera covariance and original image identity. Enclose corners about the actual forecast origin and check every actor lane over the full CV horizon. Reject unqualified future tracking/uncertain holding; preserve acquisition pins and regrade offline corrections explicitly.",
+    "detection_method": "Independent source/geometry/covariance tests, four fresh awake/asleep traffic/empty native clips, two failing review regressions before correction, audited all-cell replay",
+    "detection_delay_iterations": 0
   }
 ]
