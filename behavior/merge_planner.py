@@ -77,6 +77,8 @@ class MergeActor:
     station_m: float
     speed_mps: float
     length_m: float = 4.43
+    station_uncertainty_m: float = 0.0
+    speed_uncertainty_mps: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -100,6 +102,10 @@ class MergeObservation:
     free_flow_speed_mps: float
     frame_id: str
     source_available: bool = True
+    station_uncertainty_m: float = 0.0
+    speed_uncertainty_mps: float = 0.0
+    footprint_extra_m: float = 0.0
+    uncertainty_model: str = "exact_declared"
 
 
 @dataclass(frozen=True)
@@ -150,6 +156,7 @@ class MergePlan:
     execution_source: str | None = None
     abort_clearance_m: float | None = None
     speed_proposal: SpeedProposal | None = None
+    forecast_horizon_s: float | None = None
 
     @property
     def command_authority(self):
@@ -246,6 +253,14 @@ class MergeGapPlanner:
         observed = _number(obs.observed_time_s, "own observation time", 0)
         _number(obs.station_m, "own station", 0)
         _number(obs.speed_mps, "own speed", 0)
+        bounds = [
+            _number(getattr(obs, key), key, 0)
+            for key in ("station_uncertainty_m", "speed_uncertainty_mps", "footprint_extra_m")
+        ]
+        if obs.uncertainty_model not in ("exact_declared", "camera_current_3sigma_ideal_profile"):
+            raise ValueError("Unknown own forecast uncertainty model")
+        if any(bounds) and obs.uncertainty_model != "camera_current_3sigma_ideal_profile":
+            raise ValueError("Nonzero own uncertainty requires its explicit forecast model")
         if _number(obs.free_flow_speed_mps, "free flow speed", 0) <= 0:
             raise ValueError("Free flow speed must be positive")
         if type(obs.source_available) is not bool or not obs.source_available:
@@ -303,6 +318,8 @@ class MergeGapPlanner:
             ids.add(actor.id)
             _number(actor.station_m, "actor station")
             _number(actor.speed_mps, "actor speed", 0)
+            _number(actor.station_uncertainty_m, "actor position uncertainty", 0)
+            _number(actor.speed_uncertainty_mps, "actor speed uncertainty", 0)
             if _number(actor.length_m, "actor length", 0) <= 0:
                 raise ValueError("Actor length must be positive")
         stamp = traffic.coverage.observed_time_s
@@ -315,7 +332,19 @@ class MergeGapPlanner:
             coverage["side"],
             coverage["rear"],
             traffic.source_lane_clear,
-            tuple(sorted((a.id, a.station_m, a.speed_mps, a.length_m) for a in traffic.actors)),
+            tuple(
+                sorted(
+                    (
+                        a.id,
+                        a.station_m,
+                        a.speed_mps,
+                        a.length_m,
+                        a.station_uncertainty_m,
+                        a.speed_uncertainty_mps,
+                    )
+                    for a in traffic.actors
+                )
+            ),
         )
         if self._last_traffic is not None:
             epoch, previous = self._last_traffic
@@ -386,6 +415,8 @@ class MergeGapPlanner:
         )
 
     def _hold(self, obs):
+        if obs.station_uncertainty_m or obs.speed_uncertainty_mps or obs.footprint_extra_m:
+            return False, self.window.hold_m, None
         cfg = self.profile_owner.config
         required = obs.speed_mps**2 / (2 * cfg.a_lon_brake_mps2)
         stop = min(self.window.hold_m, obs.station_m + required)
@@ -464,6 +495,14 @@ class MergeGapPlanner:
                         probes.append(vertex)
                 deltas = [delta0 + (actor.speed_mps - v0) * t - 0.5 * accel * t * t for t in probes]
                 clearance = (min(deltas) if ahead else -max(deltas)) - half
+                horizon = arrival + t0 + dt
+                clearance -= (
+                    obs.station_uncertainty_m
+                    + obs.speed_uncertainty_mps * horizon
+                    + obs.footprint_extra_m
+                    + actor.station_uncertainty_m
+                    + actor.speed_uncertainty_mps * (coverage["age_s"] + horizon)
+                )
                 if clearance <= 0:
                     return None, "forecast_body_overlap_or_crossing"
                 minimum_gap = clearance if minimum_gap is None else min(minimum_gap, clearance)
@@ -476,17 +515,20 @@ class MergeGapPlanner:
                     ),
                 )
                 if ahead:
-                    worst_v = max(v0, v1)
+                    worst_v = max(v0, v1) + obs.speed_uncertainty_mps
+                    leader_min = max(0.0, actor.speed_mps - actor.speed_uncertainty_mps)
                     demand = idm_acceleration(
-                        cfg.idm, worst_v, free_flow, clearance, worst_v - actor.speed_mps
+                        cfg.idm, worst_v, free_flow, clearance, worst_v - leader_min
                     )
                 else:
                     demand = idm_acceleration(
                         cfg.idm,
-                        actor.speed_mps,
+                        actor.speed_mps + actor.speed_uncertainty_mps,
                         free_flow,
                         clearance,
-                        actor.speed_mps - min(v0, v1),
+                        actor.speed_mps
+                        + actor.speed_uncertainty_mps
+                        - max(0.0, min(v0, v1) - obs.speed_uncertainty_mps),
                     )
                 margin = min(margin, demand + cfg.b_safe_mps2)
                 if margin < 0:
@@ -500,6 +542,7 @@ class MergeGapPlanner:
                 speed=speed,
                 arrival=arrival,
                 length=length,
+                full_time=arrival + total,
                 margin=margin,
                 minimum_gap=minimum_gap,
                 slot=slot,
@@ -686,7 +729,15 @@ class MergeGapPlanner:
             if candidate is None:
                 return MergePlan(
                     "wait" if hold[0] else "unavailable",
-                    reason if hold[0] else "safe_hold_unreachable",
+                    reason
+                    if hold[0]
+                    else (
+                        "uncertain_hold_unqualified"
+                        if obs.station_uncertainty_m
+                        or obs.speed_uncertainty_mps
+                        or obs.footprint_extra_m
+                        else "safe_hold_unreachable"
+                    ),
                     self.window.connection_id,
                     obs.time_s,
                     0.0,
@@ -722,6 +773,7 @@ class MergeGapPlanner:
                 speed_proposal=self._proposal(
                     candidate["profile"], self.window.end_m, candidate["ceiling"]
                 ),
+                forecast_horizon_s=candidate["full_time"],
             )
             if state == "ready":
                 self._last_ready = result

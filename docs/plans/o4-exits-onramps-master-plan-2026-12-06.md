@@ -1,6 +1,6 @@
 # O4 highway exits and on-ramp merges — implementation plan
 
-Prepared 2026-12-06; updated 2026-12-08. Camera-led mainline feedback is released. Physical exits pass focused native qualification; the complete frozen matrix is scheduled separately for 21:00 EST. An isolated on-ramp advisory planner now passes targeted headless development checks; live merge integration follows qualified exits. Canonical outcome: `docs/agent/roadmap.md` O4. Keep the waiting exit candidate frozen.
+Prepared 2026-12-06; updated 2026-12-08. Camera-led mainline feedback is released. Physical exits pass focused native qualification; the complete frozen matrix is scheduled separately for 21:00 EST. Isolated advisory planning, world-input replay and native mainline/current-camera-uncertainty source controls now pass targeted development checks; live merge integration follows qualified exits. Canonical outcome: `docs/agent/roadmap.md` O4. Keep the waiting exit candidate frozen.
 
 The car must reach its intended exit lane before the gore, follow the exit branch continuously, and merge from an on-ramp when a valid gap exists. A blocked or late exit stays on the mainline and reports a missed exit. Unknown rear/side traffic is not a clear gap. The current simulation retains explicit assisted localization and GT lane-traffic tables; camera/front radar alone do not establish rear coverage.
 
@@ -34,7 +34,9 @@ Register controlled cases before implementation: intended exit, stay on mainline
 
 ## Third slice: on-ramp merges
 
-A second isolated [world-input/shadow component](o4-merge-world-shadow-2026-12-08.md) passes 16 input cases and 394 focused checks. It consumes explicit synthetic world snapshots and writes replayable advisory HDF5 artifacts, with complete coverage, geometry/permission and source-age guards. Native capture, admitted camera uncertainty and active runtime binding remain subsequent gates. No frozen exit input changes.
+The [native camera/observation component](o4-native-camera-merge-shadow-2026-12-08.md) now passes four fresh 35-second traffic/empty controls in both display regimes. It retains the full current camera covariance and uses a conservative conditional gap forecast, with no command authority or physical merge credit. Native capture is complete for this source primitive; passive runtime/recorded/PhilViz binding, future tracking/process/holding qualification and physical ramp integration remain. The raw simulator own pose is grading evidence, never camera repair.
+
+A second isolated [world-input/shadow component](o4-merge-world-shadow-2026-12-08.md) passes 16 input cases and 394 focused checks. It consumes explicit synthetic world snapshots and writes replayable advisory HDF5 artifacts, with complete coverage, geometry/permission and source-age guards. The native mainline/current-camera component above supplies the next source gate; runtime binding and full ramp execution remain subsequent gates. No frozen exit input changes.
 
 The first advisory planning component is implemented in isolated branch `codex/onramp-gap-planner`. Its detailed contract, acceptance results and subsequent native-integration gates are in [the on-ramp gap/speed plan](o4-onramp-gap-speed-planner-2026-12-08.md). All 18 headless cells and 239 focused tests pass; these results provide no physical merge or new sensor qualification. Preserve the frozen exit checkout until its scheduled qualification completes.
 
