@@ -3418,5 +3418,21 @@
     "prevention": "Hold future captures without restamping, preserve the original200ms expiry on every writer/request retry, trace actual native use, and verify exact-support batching on retained frames before fresh display-specific driving.",
     "detection_method": "Existing cadence breakdown, client/native event journals, future-capture/inter-frame tests and1220-frame exact hypothesis/availability/joint-mean equivalence",
     "detection_delay_iterations": 3
+  },
+  {
+    "date": "2026-12-08",
+    "commit_summary": "74841f0: Prepare long-lived exit model heap while parked",
+    "issue": "First final exit round failed awake mainline native availability98.98989898989899%, nine unavailable/expired samples of891moving, despite15other passing cells.",
+    "deduction_eliminated": "Fresh development availability99.4331% awake mainline,99.6802% asleep mainline,99.6361% asleep traffic exit; full7273Python/fourtiming pass. Fresh final qualification remains required.",
+    "tracks_affected": [
+      "o4_stay_mainline",
+      "o4_traffic_exit"
+    ],
+    "root_cause": "Incremental cyclic GC scanned the long-lived loaded graph under the interpreter lock; a measured91.318ms planning pause and a separate90.66ms recorder-triggered pause could consume the remaining native deadline.",
+    "process_stage": "implementation",
+    "process_sub": "scheduling",
+    "prevention": "Measure collector pauses separately from function-stage timers; collect/freeze only an owned startup heap, leave dynamic collection enabled, restore after recorder/vehicle stop, and keep first failures plus fresh both-display whole-drive qualification.",
+    "detection_method": "First frozen16-case final assessment, native command journal and scoped GC callback traces; nine ownership/lifecycle tests",
+    "detection_delay_iterations": 2
   }
 ]
