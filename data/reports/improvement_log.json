@@ -3463,5 +3463,21 @@
     "prevention": "Require fresh, explicitly framed target traffic and source-approach clearance before readiness or holding claims; validate finite complete path geometry, declared lane endpoints and stable shape. Keep proposals, owner receipts and independently qualified physical execution separate. Use targeted adversarial checks during design and frozen native qualification for release.",
     "detection_method": "Adversarial contract review, retained failing tests, final fixed scenario pack with independent dense forward gap checks",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-08",
+    "commit": "dcc7cc50811cac3381f9e38e2483a3037785ffa5",
+    "commit_summary": "Add source-bound world projection and merge shadow replay",
+    "issue": "Exact shadow replay rejected HDF5 timestamp scalars and JSON-normalized tuple/list representations. A reused fixture helper also overrode explicit denied corridor permission.",
+    "deduction_eliminated": "No scoring or physical driving claim. Final 16/16 input cases, 17 exact-replay traces and 394 focused tests pass; every output remains advisory and acquisition-unqualified.",
+    "tracks_affected": [
+      "synthetic o4_merge_world_shadow; no native drive"
+    ],
+    "root_cause": "Storage scalars and serialized containers were compared as external input types, while implicit helper defaults crossed an explicit permission boundary.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/serialization-boundary",
+    "prevention": "Normalize storage representation only at the replay boundary, preserve strict external input typing, compare canonical serialized decisions, and test explicit false/missing permission. Bind world geometry, full body/no-cross envelopes, original clocks and trace/source hashes before advisory readiness.",
+    "detection_method": "Retained failing HDF5 round-trip and denied-permission controls, independent projection checks, tamper tests and final replay pack",
+    "detection_delay_iterations": 0
   }
 ]
