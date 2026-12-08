@@ -3275,5 +3275,95 @@
     "process_sub": "missing-detection",
     "prevention": "Snapshot settings and producer inputs, restore only recognized temporary Unity tier/serialization changes, fail while preserving unrelated edits, verify final source hashes and archive historical producers portably.",
     "detection_method": "Source-manifest verification and git diff; capture transaction controls and byte-exact image/default parity"
+  },
+  {
+    "date": "2026-12-08",
+    "commit_summary": "31e2e76: Copy mutable observer state without cloning immutable map owners",
+    "issue": "Default deepcopy failed on immutable network MappingProxy structures in the first focused controls.",
+    "deduction_eliminated": "No production scoring change. Research-only moving-junction shadow validated; default CNN/controllers/speeds/gates remain unchanged and every prior failure is retained.",
+    "tracks_affected": [
+      "o4_road_network_geometry_shadow"
+    ],
+    "root_cause": "The joint observer attempted to recursively clone the full source-bound road network.",
+    "process_stage": "implementation",
+    "process_sub": "wrong-formula",
+    "prevention": "Share the immutable network and clone only mutable estimator state; keep chart changes transactional.",
+    "detection_method": "Initial 7 failed focused controls, then all joint-state controls passed",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-08",
+    "commit_summary": "31e2e76: Distinguish native sampled-path distance from analytic map station",
+    "issue": "First development replay missed station coverage with a source-coordinate discrepancy up to 5.61 mm.",
+    "deduction_eliminated": "No production scoring change. Research-only moving-junction shadow validated; default CNN/controllers/speeds/gates remain unchanged and every prior failure is retained.",
+    "tracks_affected": [
+      "o4_road_network_geometry_shadow"
+    ],
+    "root_cause": "Native one-metre sampled polyline arc distance was treated as identical to analytic chart station.",
+    "process_stage": "design",
+    "process_sub": "proxy-approximation",
+    "prevention": "Convert declared ideal simulator-GNSS world X/Z into scalar analytic station explicitly; retain native distance as a diagnostic and reject insufficient float precision.",
+    "detection_method": "Retained failed development report and independent analytic/native projection comparisons",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-08",
+    "commit_summary": "31e2e76: Fuse ambiguous image alternatives with conservative union and source-basis max floors",
+    "issue": "Only 4.94% of first development moving states met the unchanged uncertainty budget.",
+    "deduction_eliminated": "No production scoring change. Research-only moving-junction shadow validated; default CNN/controllers/speeds/gates remain unchanged and every prior failure is retained.",
+    "tracks_affected": [
+      "o4_road_network_geometry_shadow"
+    ],
+    "root_cause": "Summing all same-image hypotheses repeatedly duplicated uncertainty; persistent systematic floors were added twice instead of max(floor,statistical sigma).",
+    "process_stage": "implementation",
+    "process_sub": "wrong-formula",
+    "prevention": "Use a PSD-dominating covariance union, retain every plausible identity, and rotate source-basis persistent max-floor deficits with all cross terms.",
+    "detection_method": "Failed development replay, covariance-envelope/duplicate/PSD controls and fresh whole-drive validation",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-08",
+    "commit_summary": "31e2e76: Keep rejected localization separate from accepted-source freshness",
+    "issue": "A rejected GNSS sample could renew the healthy localization clock.",
+    "deduction_eliminated": "No production scoring change. Research-only moving-junction shadow validated; default CNN/controllers/speeds/gates remain unchanged and every prior failure is retained.",
+    "tracks_affected": [
+      "o4_road_network_geometry_shadow"
+    ],
+    "root_cause": "Seen and accepted observation epochs shared one clock.",
+    "process_stage": "implementation",
+    "process_sub": "wrong-formula",
+    "prevention": "Track seen/accepted epochs separately; a rejected reading may advance seen history but never accepted-source freshness.",
+    "detection_method": "Dedicated control failed on archived old source before the fix; prior validation round stopped and uncredited",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-08",
+    "commit_summary": "31e2e76: Condition the initial localization datum exactly once",
+    "issue": "The first GNSS reading incorrectly halved the initial station variance.",
+    "deduction_eliminated": "No production scoring change. Research-only moving-junction shadow validated; default CNN/controllers/speeds/gates remain unchanged and every prior failure is retained.",
+    "tracks_affected": [
+      "o4_road_network_geometry_shadow"
+    ],
+    "root_cause": "Initialization used the datum variance and immediately conditioned the same datum again.",
+    "process_stage": "implementation",
+    "process_sub": "wrong-formula",
+    "prevention": "Mark initialization consumption explicitly and assert the single-datum variance before admitting later observations.",
+    "detection_method": "Dedicated initial-variance control failed before fix; fresh frozen-source validation followed",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-08",
+    "commit_summary": "31e2e76: Skip provably impossible paint hypotheses without altering accepted arithmetic",
+    "issue": "Qualified pre-optimization replay p95 compute reached 232.31 ms.",
+    "deduction_eliminated": "No production scoring change. Research-only moving-junction shadow validated; default CNN/controllers/speeds/gates remain unchanged and every prior failure is retained.",
+    "tracks_affected": [
+      "o4_road_network_geometry_shadow"
+    ],
+    "root_cause": "The research matcher repeatedly solved every incompatible paint pairing and rebuilt shared same-frame geometry.",
+    "process_stage": "design",
+    "process_sub": "proxy-approximation",
+    "prevention": "Use conservative rejection-only support bounds derived from the existing gates, immutable frame-local memoization, exact accepted-output/complete-state parity, and fresh source-bound performance validation.",
+    "detection_method": "Profile, bounded two-candidate search, 658 exact matcher comparisons, four exact estimator sequences and fresh awake/asleep validation",
+    "detection_delay_iterations": 0
   }
 ]
