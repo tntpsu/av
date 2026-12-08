@@ -3215,5 +3215,65 @@
     "prevention": "Use explicit importlib file loading for standalone analysis CLIs where a sibling module occupies the same name; complete whole-suite collection before shipping.",
     "detection_method": "First full-suite collection traceback; six corrected focused tests and complete rerun",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-07",
+    "tracks_affected": [
+      "o4_connected_geometry_only"
+    ],
+    "detection_delay_iterations": 0,
+    "commit_summary": "0fd970b: parse root placement scalars after native segment/topology blocks",
+    "issue": "The first real-rig preflight rendered the legacy road at the origin while the translated/rotated camera fixture used its declared root placement.",
+    "deduction_eliminated": "No driving credit. Invalid preflight retained; all 43 existing production-track parsed configurations compare exactly with the old native loader.",
+    "root_cause": "Native list-section parsing did not terminate on scalar root position/heading/offset keys, silently treating them as segment properties.",
+    "process_stage": "implementation",
+    "process_sub": "wrong-config",
+    "prevention": "Assert native fixture placement against the analytic map and compare every existing track configuration before shipping parser corrections.",
+    "detection_method": "Native camera fiducials and root placement inspection, then 43-track old/new native parser parity"
+  },
+  {
+    "date": "2026-12-07",
+    "tracks_affected": [
+      "o4_connected_geometry_only"
+    ],
+    "detection_delay_iterations": 0,
+    "commit_summary": "0fd970b: bind actual rendered dash paths instead of guessing native phase",
+    "issue": "The corrected mounted-camera native/new root controls failed the preregistered 95% IoU bar at 83.36% and 85.40%.",
+    "deduction_eliminated": "No driving score change. Source-bound native dash paths yield 99.813%/100% controls; original failures and strict float-endcap rejection retained.",
+    "root_cause": "The legacy mesh sampler extends strip endpoints differently from nominal 3 m / 1 m analytic dash intervals; native float endcaps also need the same physical mesh error bound.",
+    "process_stage": "design",
+    "process_sub": "proxy-approximation",
+    "prevention": "Export rendered source-bound paint support and validate ownership/style/progression plus the unchanged total 1 mm geometry bound. Never widen body-station projection or observer tolerances to repair static mesh endcaps.",
+    "detection_method": "Native/new near-field root controls, connected mesh-component inspection and analytic paint-deviation checks"
+  },
+  {
+    "date": "2026-12-07",
+    "tracks_affected": [
+      "o4_connected_geometry_only"
+    ],
+    "detection_delay_iterations": 0,
+    "commit_summary": "0fd970b: prove diagnostic metric feasibility before inferring retraining",
+    "issue": "The newly registered 80% native-pixel IoU screen was impossible for the existing output-grid/nearest-upsample/hood-mask representation, yet its failure was initially interpreted as potential model inadequacy.",
+    "deduction_eliminated": "Original FAIL reports remain unchanged. Exact representational ceilings are 60.4\u201371.1%; no threshold or driving gate lowered and no new checkpoint promoted.",
+    "root_cause": "A foreground-pixel threshold was selected without measuring the best representable label map at the runtime output resolution and occlusion policy.",
+    "process_stage": "requirements",
+    "process_sub": "wrong-metric",
+    "prevention": "Establish an exact representational ceiling before choosing a pixel threshold. Grade unchanged decoded observed points and physical estimation separately; retain training/release holdouts and all original failures.",
+    "detection_method": "Exact grid-cell IoU optimization verified against exhaustive tiny-grid enumeration; 22 decoded side sets independently graded at p95 1.08\u20132.05 px"
+  },
+  {
+    "date": "2026-12-07",
+    "tracks_affected": [
+      "o4_connected_geometry_only"
+    ],
+    "detection_delay_iterations": 0,
+    "commit_summary": "0fd970b: restore temporary Unity capture quality rewrites transactionally",
+    "issue": "Actual runtime optics application selected quality tier 0 and Unity reserialized QualitySettings on editor exit, leaving a task-owned project-default diff.",
+    "deduction_eliminated": "No default or image change. Known temporary edits restored byte-for-byte; 33 PNGs and 11 camera records compare exactly before/after the correction.",
+    "root_cause": "Calling the real runtime quality owner from an editor evidence capture has a persistent Unity serialization side effect beyond the temporary in-memory tier selection.",
+    "process_stage": "tooling",
+    "process_sub": "missing-detection",
+    "prevention": "Snapshot settings and producer inputs, restore only recognized temporary Unity tier/serialization changes, fail while preserving unrelated edits, verify final source hashes and archive historical producers portably.",
+    "detection_method": "Source-manifest verification and git diff; capture transaction controls and byte-exact image/default parity"
   }
 ]
