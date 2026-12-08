@@ -47,6 +47,11 @@ public static class JunctionMountedCameraCLI
                 if(File.Exists(path)) { paths.Add(path); if(File.Exists(path+".meta")) paths.Add(path+".meta"); }
             }
             foreach(string path in new[]{"ProjectSettings/QualitySettings.asset","ProjectSettings/GraphicsSettings.asset","ProjectSettings/EditorBuildSettings.asset","Packages/manifest.json","Packages/packages-lock.json", "Assets/Scripts/Editor/JunctionMountedCameraCLI.cs", "Assets/Scripts/Editor/JunctionPreviewCLI.cs", "Assets/Scripts/RoadJunctionSurface.cs","Assets/Scripts/JunctionShadowSurface.cs","Assets/Scripts/RoadGenerator.cs","Assets/Scripts/TrackBuilder.cs","Assets/Scripts/TrackConfig.cs","Assets/Scripts/TrackLoader.cs"}) paths.Add(Path.Combine(Project,path));
+            // Static runtime dependencies added by code are absent from the
+            // scene asset dependency graph. Pin all script sources and GUIDs.
+            foreach(string script in Directory.GetFiles(Path.Combine(Project,"Assets"),"*.cs",SearchOption.AllDirectories)) {
+                paths.Add(script); if(File.Exists(script+".meta")) paths.Add(script+".meta");
+            }
             var sources=new Sources { unity_version=Application.unityVersion,files=paths.OrderBy(p=>p,StringComparer.Ordinal).Select(p=>new FilePin {path=p,sha256=RoadJunctionSurface.Sha256(File.ReadAllBytes(p))}).ToArray() };
             using(var writer=new StreamWriter(new FileStream(output,FileMode.CreateNew))) writer.Write(JsonUtility.ToJson(sources,true));
             Debug.Log("Mounted camera: froze "+sources.files.Length+" source files."); EditorApplication.Exit(0);

@@ -222,6 +222,7 @@ class DataRecorder:
                 "vehicle_ride_height_m": cfg_public.get("perception", {}).get("vehicle_ride_height_m"),
             },
             "safety": {"max_speed": cfg_public.get("safety", {}).get("max_speed"),
+                       "car_width": cfg_public.get("safety", {}).get("car_width"),
                        # T-SLOOP-OPEN-TRACK-END (2026-11-18): which rule ends a run at the end of an open track
                        "track_end_stop_mode": cfg_public.get("safety", {}).get("track_end_stop_mode")},
             "control": {

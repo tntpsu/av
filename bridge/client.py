@@ -1444,6 +1444,12 @@ class UnityBridgeClient:
                 raise ValueError('Feedback deadline must be an explicit finite physics epoch')
             command['feedback_deadline_physics_s'] = deadline
             command['feedback_deadline_enabled'] = True
+        route = ((trace_context or {}).get('feedback') or {}).get('route')
+        if route is not None:
+            names={'route_road_id':'command_road_id','route_connection_id':'connection_id','route_track_sha256':'track_sha256'}
+            if any(not isinstance(route.get(key),str) or not route[key] for key in names.values()):
+                raise ValueError('Incomplete connected-road command metadata')
+            command.update({name:route[key] for name,key in names.items()})
         journal = getattr(self, "_control_trace", None)
         if journal is None:
             self._control_trace = journal = ControlJournal()

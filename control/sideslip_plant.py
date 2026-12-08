@@ -12,6 +12,7 @@ course_yaw_lead`. Re-fit after any tyre / mass change.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Dict, Sequence, Tuple
 
 import numpy as np
@@ -87,6 +88,14 @@ def model_lead(c: BicycleConstants, v: float) -> Dict[str, float]:
     return lead_regression(s["t"][m], s["beta"][m], s["kappa_car"][m], np.full(m.sum(), v))
 
 
+@lru_cache(maxsize=32)
+def _lead_table(constants, speeds):
+    # Frozen parameters identify the exact deterministic response table.
+    # Cache scalars; each consumer still owns its mutable NumPy arrays.
+    values = [max(0.0, float(model_lead(constants, float(v))["lead_s"])) for v in speeds]
+    return tuple(value if np.isfinite(value) else 0.0 for value in values)
+
+
 class SideslipLead:
     """T(v): the identified plant's sideslip lead (s) as a function of speed — the regression lead c₂/c₁ of β on [β_ss(κ_car), κ̇_car] on the model's
     step response, tabulated once over a speed grid and interpolated (clipped ≥ 0). At 12 m/s 0.40 s, 9.9 → 0.23, 14.5 → 0.70, ≤ 5 → ≈ 0."""
@@ -94,8 +103,7 @@ class SideslipLead:
     def __init__(self, constants: BicycleConstants = NEUTRAL_BICYCLE_2026_11_13, speeds: Sequence[float] = tuple(np.arange(2.0, 20.01, 1.0))):
         self.constants = constants
         self._v = np.asarray(speeds, dtype=float)
-        self._t = np.array([max(0.0, float(model_lead(constants, float(v))["lead_s"])) for v in self._v])
-        self._t = np.where(np.isfinite(self._t), self._t, 0.0)
+        self._t = np.array(_lead_table(constants, tuple(self._v)))
 
     def T(self, v: float) -> float:
         v = float(v)

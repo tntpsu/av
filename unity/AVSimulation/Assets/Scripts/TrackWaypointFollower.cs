@@ -192,11 +192,13 @@ public class TrackWaypointFollower : MonoBehaviour
             {
                 targetArcDistance = 0.0f;
                 CurrentSpeed = 0.0f;
+                if(!reactionIdm) DesiredSpeed=0.0f;  // the finite scripted path ends here
             }
             else if (targetArcDistance >= _totalPathLength)
             {
                 targetArcDistance = _totalPathLength;
                 CurrentSpeed = 0.0f;
+                if(!reactionIdm) DesiredSpeed=0.0f;  // the finite scripted path ends here
             }
         }
 

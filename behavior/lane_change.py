@@ -225,6 +225,7 @@ class LaneChangeObservation:
     permitted: bool = False
     regime_is_lmpc: bool = True
     kappa_horizon: Optional[Sequence[Tuple[float, float]]] = None   # (distance_m, signed κ) ahead of the car
+    mandatory_target_lane: Optional[int] = None  # route purpose; never bypasses safety/budget/confirmation/abort
 
 
 @dataclass
@@ -529,6 +530,14 @@ class LaneChangePlanner:
         return d
 
     def _candidates(self, obs: LaneChangeObservation) -> list:
+        if obs.mandatory_target_lane is not None:
+            goal = obs.mandatory_target_lane
+            if type(goal) is not int or not 0 <= goal < obs.lane_count:
+                raise ValueError("Mandatory lane request outside declared lane topology")
+            if goal == obs.current_target:
+                return []
+            adjacent = obs.physical_lane + (1 if goal > obs.physical_lane else -1)
+            return [adjacent] if 0 <= adjacent < obs.lane_count and adjacent != obs.current_target else []
         lanes = []
         for j in (obs.physical_lane - 1, obs.physical_lane + 1):
             if 0 <= j < obs.lane_count and j != obs.current_target:
@@ -634,7 +643,7 @@ class LaneChangePlanner:
         if not best.safe:                                   # the safety criterion is a hard constraint — reported before the utility
             self.state = "keep"; self.prepare_lane = -1
             return self._decide(obs, reason=best.unsafe_reason, target_lane=self.target, **common)
-        if best.incentive_mps2 <= cfg.incentive_threshold_mps2:
+        if obs.mandatory_target_lane is None and best.incentive_mps2 <= cfg.incentive_threshold_mps2:
             self.state = "keep"; self.prepare_lane = -1
             return self._decide(obs, reason="no_incentive", target_lane=self.target, **common)
         dur, a_rem = change_duration_s(cfg, obs.lane_width_m, obs.speed_mps, obs.kappa_horizon)

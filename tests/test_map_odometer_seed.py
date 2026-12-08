@@ -299,12 +299,17 @@ class TestAMovedStartIsAnExperiment:
         del stack._start_position_option                                           # a stack built without the option
         assert "start_position_source" not in stack._track_snapshot_dict(path)
 
+    def test_road_height_and_world_pose_do_not_change_the_declared_route_station(self, tmp_path):
+        path=self._yaml(tmp_path,'placed_road',start_distance=300.,start_x=17.,start_y=2.,start_z=-25.,start_heading_deg=37.)
+        assert orch.resolve_start_position_source(path,{'distance':300.})=='track_yaml'
+        assert orch.resolve_start_position_source(path,{'distance':301.})=='launch_option'
+
     def test_no_track_file_declares_a_start_the_resolver_cannot_read(self):
         """The rule compares the launch against `start_distance` / `start_t`. A track file that placed its start by another key would make every
         `--start-distance` on it read as a move (or none) without anyone noticing."""
         for path in sorted(glob.glob(str(REPO / "tracks" / "**" / "*.yml"), recursive=True)):
             cfg = yaml.safe_load(open(path)) or {}
-            other = {k for k in cfg if k.startswith("start_")} - {"start_distance", "start_t", "start_x", "start_z", "start_heading_deg"}
+            other = {k for k in cfg if k.startswith("start_")} - {"start_distance", "start_t", "start_x", "start_y", "start_z", "start_heading_deg"}
             assert not other, (path, other)
             assert orch.resolve_start_position_source(path, {"distance": cfg.get("start_distance"), "t": cfg.get("start_t")}) == "track_yaml", path
 

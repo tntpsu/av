@@ -139,3 +139,56 @@ def test_missing_source_pins_are_not_accepted_as_unknown_equal_values(setup):
 def test_projection_reuses_static_calibration_validation(setup):
     n,_,p=setup;m=reader(n,p)
     with pytest.raises(ValueError):m.project_paths('main/b0','main',10,Calibration(0,480,100,85),[0,1,0],offset_right_m=3.6,body_heading_world_right_rad=0)
+
+
+@pytest.mark.parametrize('seed',range(8))
+def test_monotone_vector_clipping_preserves_general_geometry_at_window_edges(seed):
+    from perception.junction_paint import _clip_path_general
+    rng=np.random.default_rng(seed)
+    z=np.cumsum(rng.uniform(.01,3.,200))-100.
+    path=np.column_stack([rng.normal(size=200),rng.normal(size=200),z])
+    for lo,hi in ((-2.,40.),(z[10],z[120]),(z[5]+1e-13,z[180]-1e-13),(1000.,1100.)):
+        actual=clip_path(path,lo,hi);expected=_clip_path_general(path,lo,hi)
+        assert len(actual)==len(expected)
+        assert all(np.array_equal(a,b) for a,b in zip(actual,expected))
+
+
+def test_gore_support_is_rendered_paint_and_never_a_boundary(setup):
+    import shapely
+    from shapely.geometry import Polygon,LineString
+    n,spec,p=setup;m=reader(n,p)
+    assert m.nonboundary_paint and not(set(m.nonboundary_paint)&set(m.boundaries))
+    mesh=next(v for v in p['meshes'] if v['kind']=='paint');vertices=np.array([[v['x'],v['z']] for v in mesh['vertices']]);triangles=np.array(mesh['triangles']).reshape(-1,3)
+    painted=shapely.union_all([Polygon(vertices[tri]) for tri in triangles])
+    tolerance=p['sampling']['total_road_edge_error_bound_m']
+    for record in m.nonboundary_paint.values():
+        assert record.style=='gore_hatch'
+        for path in record.paths_world_xyz:
+            assert LineString(path[:,[0,2]]).difference(painted.buffer(tolerance)).length<1e-7
+            with pytest.raises(ValueError):path[0,0]+=1
+    # Additional support metadata does not alter the rendered mesh or collider.
+    assert build_surface(n,spec,include_boundaries=False)['meshes']==p['meshes']
+
+
+@pytest.mark.parametrize('defect',['boundary_identity','owner','nan'])
+def test_invalid_nonboundary_support_is_rejected(setup,defect):
+    n,_,original=setup;p=deepcopy(original);record=p['visible_nonboundary_paint'][0]
+    if defect=='boundary_identity':record['id']=p['visible_boundaries'][0]['boundary_id']
+    if defect=='owner':record['connection_id']='nonexistent'
+    if defect=='nan':record['paths_world_xyz'][0][0][0]=float('nan')
+    with pytest.raises(ValueError):reader(n,p)
+
+
+
+def test_registered_sparse_paint_case_changes_paint_not_physical_pavement(setup):
+    from perception.lane_geometry import project
+    n,_,normal=setup;path=ROOT/'tests/fixtures/o4_junction_sparse_surface_spec.yml'
+    sparse=build_surface(n,yaml.safe_load(path.read_bytes()),include_boundaries=True)
+    sparse.update(source_file_sha256=normal['source_file_sha256'],specification_file_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    m=reader(n,sparse)
+    assert next(v for v in sparse['meshes'] if v['kind']=='pavement')==next(v for v in normal['meshes'] if v['kind']=='pavement')
+    assert next(v['area_m2'] for v in sparse['meshes'] if v['kind']=='paint')<next(v['area_m2'] for v in normal['meshes'] if v['kind']=='paint')
+    phi=n.curves['main'].frame(10).heading_right_rad
+    paths=m.project_paths('main/b2','main',10,calibration(),[0,1,0],offset_right_m=3.6,body_heading_world_right_rad=phi)
+    row=project(np.array([[-1.8,.05,3.5]]),calibration(),[0,1,0],0.,0.)[0,1]
+    assert np.isnan(predict_unique_rows(paths,[row])[0])

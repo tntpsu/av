@@ -28,7 +28,8 @@ def analyze_route_intent(recording):
     populated = any(bool(v) for v in values)
     if not requested and not populated:
         return dict(requested=False, supported=False, status='not_requested', failures=[], states={}, rows=[])
-    if not requested or route.get('mode') != 'passive':
+    active = requested and route.get('mode') == 'exit'
+    if not requested or route.get('mode') not in ('passive', 'exit'):
         failures.append(dict(row=None, reason='unexpected_or_nonpassive_route_telemetry'))
     topology, connection, freshness = None, None, None
     try:
@@ -54,6 +55,8 @@ def analyze_route_intent(recording):
             row = decode_route_intent(value)
             if row is None or row.get('connection_id') != route.get('connection_id'):
                 raise ValueError('Missing or mismatched route connection')
+            if (row.get('mode') == 'exit') != active:
+                raise ValueError('Route configuration and telemetry mode differ')
             counts[row['state']] += 1
             if row['state'] == 'unavailable':
                 if row['source_available']:
@@ -62,6 +65,29 @@ def analyze_route_intent(recording):
                 if topology is None or connection is None or not row['source_available']:
                     raise ValueError('Missing validated route source')
                 now, station = float(row['time_s']), float(row['station_m'])
+                if active:
+                    from physics_clock_contract import parse_physics_clock
+                    feedback = json.loads(recording['control/lane_feedback_json'][i])
+                    state = feedback.get('state') or {}
+                    raw_clock = recording['vehicle/physics_clock_json'][i]
+                    clock = parse_physics_clock(raw_clock.decode() if isinstance(raw_clock, bytes) else raw_clock, expected_kind='vehicle',
+                        expected_unity_frame_count=int(recording['vehicle/unity_frame_count'][i])).clock
+                    if (clock is None or not clock.pose_clock_supported or now != clock.physics_time_s or
+                            state.get('time_s') != now or feedback.get('road_id') != row['road_id'] or
+                            feedback.get('mean', [None])[0] != station or
+                            not feedback.get('local_candidate_eligible') or row.get('track_sha256') != route.get('track_sha256')):
+                        raise ValueError('Exit telemetry differs from its camera/native/source contract')
+                    if row.get('lane_feedback_source') != 'camera_lane_map_context':
+                        raise ValueError('Active exit requires camera-led feedback')
+                    if row['road_id'] not in (connection.from_road, connection.to_road):
+                        raise ValueError('Unrelated road cannot be the active exit chart')
+                    if (row['state'] == 'exit_following') != (row['road_id'] == connection.to_road):
+                        raise ValueError('Exit execution state differs from its coordinate chart')
+                    if type(row.get('requested')) is not bool or type(row.get('estimated_completion')) is not bool:
+                        raise ValueError('Explicit route request/estimate flags required')
+                    if row['state'] == 'exit_following' and not row['requested']:
+                        raise ValueError('Unrequested exit cannot authorize a destination chart')
+
                 if not math.isfinite(now) or now < 0 or not math.isfinite(station):
                     raise ValueError('Invalid route clock/station')
                 if previous_time is not None and now < previous_time:
@@ -93,6 +119,19 @@ def analyze_route_intent(recording):
                     traffic['front'], traffic['side'], traffic['rear'], traffic['gap']).snapshot(now, freshness)
                 if any(traffic.get(k) != rebuilt_traffic[k] for k in rebuilt_traffic):
                     raise ValueError('Traffic coverage/age claim disagrees with its evidence')
+                if active and row['road_id']==connection.to_road and traffic['fresh']:
+                    raise ValueError('Branch side/rear coverage has not been independently qualified')
+                if active and traffic['fresh']:
+                    keys = ('vehicle/lane_traffic_leader_gap_m', 'vehicle/lane_traffic_leader_speed_mps',
+                            'vehicle/lane_traffic_follower_gap_m', 'vehicle/lane_traffic_follower_speed_mps')
+                    import numpy as np
+                    width = len(section.lanes)
+                    if any(key not in recording or len(recording[key][i]) < width or
+                           not np.isfinite(recording[key][i]).all() or
+                           np.any(np.asarray(recording[key][i])[width:] != -1.) for key in keys):
+                        raise ValueError('Claimed traffic coverage lacks its complete native lane table')
+                    if traffic['source'] != 'gt_lane_table' or traffic['observed_time_s'] != now:
+                        raise ValueError('Exit traffic assistance/epoch differs from native evidence')
                 if traffic['simulated_assistance'] and 'gt_lane_table' not in row.get('assistance', []):
                     raise ValueError('Unreported simulated traffic assistance')
                 if row['state'] == 'merge_ready' and not rebuilt_traffic['decision_supported']:
@@ -106,4 +145,4 @@ def analyze_route_intent(recording):
     return dict(requested=requested, supported=topology is not None,
                 status='FAIL' if failures else 'WARN' if counts['unavailable'] else 'PASS',
                 failures=failures, states=dict(counts), rows=rows,
-                passive_only=True, command_authority=False)
+                passive_only=not active, command_authority=active)

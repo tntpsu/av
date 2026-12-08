@@ -1,4 +1,4 @@
-"""Offline junction meshes from connected road charts; never a controller input.
+"""Offline source-bound junction meshes; geometry alone grants no driving authority.
 
 Shapely is imported only by this opt-in export module. A surface specification
 styles existing map geometry; it cannot introduce a second road centerline.
@@ -242,7 +242,7 @@ def build_surface(network, raw_spec, *, spacing_m=.5, include_boundaries=False, 
             raise ValueError('Physical gores overlap')
         gores.append(shape); gore_records.append(record)
     surface = checked(shapely.union_all(list(pavement.values())+gores), 'unioned pavement')
-    paint, ownership, visible_boundaries = [], [], []
+    paint, ownership, visible_boundaries, visible_nonboundary_paint = [], [], [], []
     for rid, curve in network.curves.items():
         stations = samples[rid]
         others = shapely.union_all([p for other,p in pavement.items() if other != rid])
@@ -288,6 +288,7 @@ def build_surface(network, raw_spec, *, spacing_m=.5, include_boundaries=False, 
     # White diagonal gore hatching. The polygon is also exported independently
     # as a no-cross region; a triangle in the asphalt mesh grants no route access.
     for shape,declaration in zip(gores,raw_spec['gores']):
+        hatch_paths=[]
         c = network.topology.connections[declaration['connection_id']]
         anchor = network.curves[c.from_road].frame(c.from_station_m)
         angle = anchor.heading_right_rad+math.pi/4
@@ -304,6 +305,14 @@ def build_surface(network, raw_spec, *, spacing_m=.5, include_boundaries=False, 
             center = origin+normal*intercept
             line = LineString([center-direction*span,center+direction*span])
             paint.extend(polygons(line.buffer(width/2, cap_style='flat').intersection(shape)))
+            if include_boundaries:
+                clipped=line.intersection(shape)
+                segments=[clipped] if clipped.geom_type=='LineString' else list(getattr(clipped,'geoms',()))
+                hatch_paths.extend([[[float(x),height+style['paint_lift_m'],float(z)] for x,z in part.coords]
+                    for part in segments if part.geom_type=='LineString' and part.length>0])
+        if include_boundaries:
+            visible_nonboundary_paint.append(dict(id=declaration['id']+'/hatching',kind='gore_hatch',
+                connection_id=c.id,paths_world_xyz=hatch_paths))
     painted = checked(shapely.union_all(paint), 'paint')
     meshes = [mesh(surface,height,'junction/pavement','pavement'),mesh(painted,height+style['paint_lift_m'],'junction/paint','paint')]
     roundtrip = max(float(np.max(np.linalg.norm(np.array([[v[k] for k in ('x','y','z')] for v in m['vertices']])-
@@ -325,5 +334,5 @@ def build_surface(network, raw_spec, *, spacing_m=.5, include_boundaries=False, 
         if result['native_paint_total_error_bound_m']>.001:raise ValueError('Native paint exceeds the fixed total mesh/map error bound')
     if include_boundaries:
         result.update(visibility_schema='visible_paint_boundaries_v1',paint_lift_m=style['paint_lift_m'],
-                      visible_boundaries=visible_boundaries,boundary_projection_qualified_for_control=False)
+                      visible_boundaries=visible_boundaries,visible_nonboundary_paint=visible_nonboundary_paint,boundary_projection_qualified_for_control=False)
     return result

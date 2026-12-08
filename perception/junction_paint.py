@@ -1,4 +1,4 @@
-"""Quarantined visible-paint map support, retaining gaps and road ownership.
+"""Source-bound visible-paint support, retaining gaps and road ownership.
 
 No automatic road selection, state reset, controller call or maneuver authority.
 Only declared static geometry, station and an uncertain caller pose are inputs.
@@ -27,9 +27,38 @@ class PaintBoundary:
 
 
 def clip_path(path,lo,hi):
+    """Exact vector clipping for monotone support; general paths retain splits."""
+    path=np.asarray(path);dz=np.diff(path[:,2])
+    if len(path)<2 or not np.all(dz>1e-10):
+        return _clip_path_general(path,lo,hi)
+    z=path[:,2]
+    indices=np.flatnonzero((z[:-1]<=hi)&(z[1:]>=lo))
+    if not len(indices):return ()
+    a,b=path[indices],path[indices+1];delta=b-a
+    first=np.maximum(0.,(lo-a[:,2])/delta[:,2])
+    last=np.minimum(1.,(hi-a[:,2])/delta[:,2])
+    x=a+first[:,None]*delta;y=a+last[:,None]*delta
+    points=np.vstack([x[0],y])
+    # Positive station spacing leaves only possible clipped endpoint duplicates.
+    keep=np.r_[True,np.linalg.norm(np.diff(points,axis=0),axis=1)>1e-12]
+    points=points[keep]
+    return (readonly(points),) if len(points)>=2 else ()
+
+
+def _clip_path_general(path,lo,hi):
     """Clip each connected polyline to longitudinal support, never span a gap."""
     pieces=[];current=[]
-    for a,b in zip(path,path[1:]):
+    # The window is exact, including endpoints. Unsupported segments only
+    # terminate a piece; avoid running scalar clipping on the rest of a road.
+    z=np.asarray(path)[:,2]
+    supported=np.flatnonzero((np.minimum(z[:-1],z[1:])<=hi)&(np.maximum(z[:-1],z[1:])>=lo))
+    previous=-2
+    for index in supported:
+        if index!=previous+1:
+            if len(current)>=2:pieces.append(readonly(current))
+            current=[]
+        previous=index
+        a,b=path[index],path[index+1]
         dz=b[2]-a[2]
         if abs(dz)<1e-12:
             support=(0.,1.) if lo<=a[2]<=hi else None
@@ -40,7 +69,7 @@ def clip_path(path,lo,hi):
             if len(current)>=2:pieces.append(readonly(current))
             current=[];continue
         x,y=(a+u*(b-a) for u in support)
-        if current and not np.allclose(current[-1],x,atol=1e-8,rtol=0):
+        if current and any(abs(float(a)-float(b))>1e-8 for a,b in zip(current[-1],x)):
             if len(current)>=2:pieces.append(readonly(current))
             current=[]
         if not current:current.append(x)
@@ -98,7 +127,25 @@ class VisiblePaintMap:
                 paths.append(readonly(points))
             records[bid]=PaintBoundary(rid,bid,record['style'],tuple(paths))
         if set(records)!=set(owners):raise ValueError('Incomplete visible paint identities')
+        distractors={}
+        for record in payload.get('visible_nonboundary_paint',[]):
+            identity=record.get('id');connection=network.topology.connections.get(record.get('connection_id'))
+            if (not isinstance(identity,str) or not identity or identity in records or identity in distractors or
+                record.get('kind')!='gore_hatch' or connection is None):raise ValueError('Invalid non-boundary paint identity')
+            paths=[]
+            for raw in record.get('paths_world_xyz',[]):
+                points=np.asarray(raw,dtype=float)
+                if points.ndim!=2 or points.shape[1]!=3 or not 2<=len(points)<=100_000 or not np.isfinite(points).all():raise ValueError('Malformed non-boundary paint path')
+                paths.append(readonly(points))
+            distractors[identity]=PaintBoundary(connection.from_road,identity,'gore_hatch',tuple(paths))
         self.network=network;self.boundaries=MappingProxyType(records)
+        self.nonboundary_paint=MappingProxyType(distractors)
+        self._paint_support=MappingProxyType({**records,**distractors})
+        # Immutable world bounds only reject paths wholly outside the exact
+        # longitudinal window. Keep a conservative numerical guard at edges.
+        self._path_bounds={bid:(readonly([p.min(axis=0) for p in record.paths_world_xyz]).reshape(-1,3),
+                                readonly([p.max(axis=0) for p in record.paths_world_xyz]).reshape(-1,3))
+                           for bid,record in self._paint_support.items()}
 
     @classmethod
     def load_file(cls,network,path,*,expected_artifact_sha256,expected_track_sha256,expected_specification_sha256):
@@ -112,8 +159,14 @@ class VisiblePaintMap:
         frame=self.network.curves[chart_road_id].frame(station_plan_m)
         basis=np.column_stack([frame.right,[0.,1.,0.],frame.tangent])
         paths=[]
-        for world in self.boundaries[boundary_id].paths_world_xyz:
-            local=(world-np.asarray(frame.point))@basis
+        lower,upper=self._path_bounds[boundary_id]
+        tangent=np.asarray(frame.tangent);origin=np.asarray(frame.point)
+        low=(np.where(tangent>=0,lower,upper)-origin)@tangent
+        high=(np.where(tangent>=0,upper,lower)-origin)@tangent
+        relevant=np.flatnonzero((low<=hi+1e-9)&(high>=lo-1e-9))
+        for index in relevant:
+            world=self._paint_support[boundary_id].paths_world_xyz[index]
+            local=(world-origin)@basis
             paths.extend(clip_path(local,lo,hi))
         return tuple(paths)
 

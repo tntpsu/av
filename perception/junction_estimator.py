@@ -25,6 +25,8 @@ class JunctionLaneEstimator:
         self.last_seen_image = None
         self.last_result = None
         self.last_reason = 'initial_absence'
+        self._lead = SideslipLead()
+        self._prediction_cache = {}
 
     def add_sensor(self, sensor, station=None):
         sensor.validate()
@@ -39,17 +41,21 @@ class JunctionLaneEstimator:
             if sensor.time_s == previous.time_s:
                 return False
         self.sensors.append((sensor, station))
+        self._prediction_cache.clear()
         return True
 
     def _motion(self, sensor):
         speed = sensor.speed_3d_mps  # this network's explicitly flat charts
-        window = max(.25, SideslipLead().T(speed)) + self.settings.max_unobserved_s
+        window = max(.25, self._lead.T(speed)) + self.settings.max_unobserved_s
         yaw = max([abs(s.yaw_rate_right_radps) for s, _ in self.sensors
                    if sensor.time_s - window <= s.time_s <= sensor.time_s] or [abs(sensor.yaw_rate_right_radps)])
         return MotionSample(sensor.time_s, speed, sensor.yaw_rate_right_radps, sensor.wheel_angle_left_rad,
                             0., 0., self.road_id, assistance=sensor.assistance, recent_abs_yaw_rate_radps=yaw)
 
     def _at(self, time_s):
+        if time_s in self._prediction_cache:
+            observer, gravity = self._prediction_cache[time_s]
+            return deepcopy(observer), gravity
         available = [(s, l) for s, l in self.sensors if s.time_s <= time_s]
         if not available or time_s - available[-1][0].time_s > self.settings.max_unobserved_s:
             raise ValueError('No recent causal own-sensor/localization anchor')
@@ -85,7 +91,11 @@ class JunctionLaneEstimator:
                 candidate.observe_station(localization)
         if candidate.motion.time_s < time_s:
             candidate.advance(replace(candidate.motion, time_s=time_s))
-        return candidate, available[-1][0].gravity_up_body
+        gravity = available[-1][0].gravity_up_body
+        if len(self._prediction_cache) >= 4:
+            self._prediction_cache.clear()
+        self._prediction_cache[time_s] = (deepcopy(candidate), gravity)
+        return candidate, gravity
 
     def _fixed_fit(self, evidence, calibration, gravity, observer, original, station):
         ids = original['observed_boundary_ids']
@@ -107,7 +117,7 @@ class JunctionLaneEstimator:
                        initial_offset_right_m=original['offset_right_m'],
                        initial_heading_right_rad=wrap_angle(original['body_heading_world_right_rad'] - curve.frame(station).heading_right_rad),
                        offset_bounds=bounds,
-                       include_uncertainty=True, clip_to_image=True, max_evaluations=20)
+                       include_uncertainty=True, clip_to_image=True, max_evaluations=20, centered_pose=True,analytic_pose_jacobian=True)
         if not fit['optimizer_success'] or fit['at_bound']:
             raise ValueError('Station sensitivity fit is unsupported or bounded')
         return np.array([fit['offset_right_m'], wrap_angle(fit['body_heading_right_rad'] + curve.frame(station).heading_right_rad)])
@@ -157,6 +167,7 @@ class JunctionLaneEstimator:
                     continue
             accepted = observer.observe_images(epoch, fid, hypotheses, identity_unique=result['available'])
             self.observer = observer
+            self._prediction_cache.clear()
             self.last_reason = observer.reason
             return accepted
         except ValueError as error:
@@ -172,7 +183,7 @@ class JunctionLaneEstimator:
             result['localization_age_s'] = None if observer.last_station is None else time_s - observer.last_station.time_s
             result['last_localization_accepted'] = observer.last_station_accepted
             result['localization_innovation_squared'] = observer.last_station_innovation_squared
-            horizon = max(.25, SideslipLead().T(observer.motion.speed_horizontal_mps))
+            horizon = max(.25, self._lead.T(observer.motion.speed_horizontal_mps))
             result['position_bound_3sigma_m'] = 3 * math.sqrt(result['covariance'][1, 1])
             result['heading_displacement_bound_3sigma_m'] = None if state is None else 3 * observer.motion.speed_horizontal_mps * (horizon + state.measurement_age_s) * state.course_heading_sigma_rad
             result['delivery_reserve_m'] = .05
@@ -191,4 +202,5 @@ class JunctionLaneEstimator:
         observer, _ = self._at(time_s)
         j = observer.reframe(connection_id, source_window=source_window, destination_window=destination_window, reverse=reverse)
         self.observer = observer; self.road_id = observer.road_id
+        self._prediction_cache.clear()
         return j

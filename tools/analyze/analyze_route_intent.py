@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect passive route intent; never treats it as executed exit/merge credit."""
+"""Inspect route contracts; physical exit completion requires independent grading."""
 import argparse
 import json
 from pathlib import Path
@@ -21,7 +21,7 @@ def main():
     if args.json:
         print(json.dumps(result, indent=2, allow_nan=False))
     else:
-        print(f"Route intent: {result['status']} (passive; no command authority)")
+        print(f"Route intent: {result['status']} (command authority: {result.get('command_authority', False)}; physical completion separate)")
         print('States:', result['states'])
         for error in result['failures'][:10]:
             print(error)

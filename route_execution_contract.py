@@ -1,0 +1,44 @@
+"""Lightweight explicit exit configuration/telemetry shared with the recorder."""
+from copy import deepcopy
+import math
+
+SCHEMA='exit_route_execution_v1'
+STATES=frozenset(('approach','prepare_exit','exit_selected','exit_following','missed_exit','abort','unavailable'))
+CONFIG_KEYS=frozenset(('enabled','mode','connection_id','requested','request_station_m','track_path','track_sha256','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m'))
+
+
+def resolved_exit_config(raw):
+    if not isinstance(raw,dict) or set(raw)-CONFIG_KEYS:raise ValueError('Unknown exit configuration')
+    result=deepcopy(raw)
+    if type(result.get('enabled')) is not bool or result.get('mode')!='exit':raise ValueError('Explicit exit mode/enabled flag required')
+    result.setdefault('requested',True);result.setdefault('request_station_m',0.)
+    if type(result['requested']) is not bool:raise ValueError('Explicit exit request flag required')
+    if not result['enabled']:return result
+    for name in ('connection_id','track_path','surface_path'):
+        if not isinstance(result.get(name),str) or not result[name]:raise ValueError('Missing exit source: '+name)
+    for name in ('track_sha256','surface_sha256','specification_sha256'):
+        value=result.get(name)
+        if not isinstance(value,str) or len(value)!=64 or any(c not in '0123456789abcdef' for c in value):raise ValueError('Missing complete exit source fingerprint: '+name)
+    for name in ('request_station_m','localization_sigma_m'):
+        value=result.get(name)
+        if type(value) not in (float,int) or not math.isfinite(value) or value<0 or name=='localization_sigma_m' and value==0:raise ValueError('Invalid exit scalar: '+name)
+    joint=result.get('joint')
+    if not isinstance(joint,dict) or set(joint)!={'station_speed_noise_mps_per_sqrt_hz','station_floor_sigma_m','station_uncertainty_model'}:raise ValueError('Explicit joint localization calibration required')
+    if not isinstance(joint['station_uncertainty_model'],str) or not joint['station_uncertainty_model']:raise ValueError('Missing station uncertainty model')
+    for name in ('station_speed_noise_mps_per_sqrt_hz','station_floor_sigma_m'):
+        if type(joint[name]) not in (float,int) or not math.isfinite(joint[name]) or joint[name]<=0:raise ValueError('Invalid joint calibration')
+    return result
+
+
+def validate_exit_row(row):
+    if (row.get('schema_version')!=SCHEMA or row.get('mode')!='exit' or row.get('command_authority') is not True or
+        type(row.get('maneuver_authorized')) is not bool or row.get('physical_exit_qualified') is not False or row.get('road_frame_verified') is not False):
+        raise ValueError('Active exit telemetry cannot self-certify physical road membership/completion')
+    if row.get('state') not in STATES or type(row.get('source_available')) is not bool:raise ValueError('Invalid exit execution state/source')
+    if row['state']=='unavailable' and (row['source_available'] or row['maneuver_authorized']):raise ValueError('Unavailable exit cannot authorize execution')
+    if row['state']!='unavailable':
+        if not row['source_available']:raise ValueError('Exit state lacks source')
+        for key in ('time_s','station_m'):
+            value=row.get(key)
+            if type(value) not in (float,int) or not math.isfinite(value) or value<0:raise ValueError('Invalid native exit epoch/station')
+    return row

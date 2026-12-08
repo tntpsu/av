@@ -32,6 +32,8 @@ public class ControlTraceBatch
     public double latest_physics_time_s;
     public int latest_physics_unity_frame_count;
     public string physics_mode = "not_used";
+    public string reporting_road_id = "";
+    public string connected_track_sha256 = "";
     public List<ControlTraceEvent> events = new List<ControlTraceEvent>();
 }
 
@@ -53,6 +55,11 @@ public class ControlCommandTrace
     private bool dirty = true;
     private ControlTraceBatch batch = new ControlTraceBatch();
     private string cachedJson = "";
+
+    public void SetReportingRoad(string roadId,string trackSha) {
+        if(batch.reporting_road_id==roadId && batch.connected_track_sha256==trackSha)return;
+        batch.reporting_road_id=roadId;batch.connected_track_sha256=trackSha;dirty=true;
+    }
 
     public string EventsJson {
         get {

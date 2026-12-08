@@ -12,6 +12,9 @@ def decode_route_intent(value):
     if not value:
         return None
     result = json.loads(str(value))
+    if isinstance(result,dict) and result.get('schema_version')=='exit_route_execution_v1':
+        from route_execution_contract import validate_exit_row
+        return validate_exit_row(result)
     if not isinstance(result, dict) or result.get('schema_version') != SCHEMA:
         raise ValueError('Unknown route-intent schema')
     if (result.get('mode') != 'passive' or result.get('command_authority') is not False
@@ -33,4 +36,5 @@ def route_label(value):
                   missed_exit='Missed exit', merge_approach='Approaching merge', merge_wait='Waiting to merge',
                   merge_ready='Merge gap ready', merge_committed='Merge committed', abort='Route maneuver aborted',
                   completed='Route connection observed', unavailable='Route state unavailable')
+    if row['mode']=='exit':return ('Taking exit' if row['state']=='exit_following' else labels[row['state']])
     return labels[row['state']] + ' (passive)'

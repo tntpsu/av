@@ -1,7 +1,7 @@
-"""Offline map-assisted image fit. No vehicle/lane truth dictionary is accepted.
+"""Image fit using declared map geometry and a simulated gravity sensor.
 
-Prototype for the Phase 0 geometry gate, not a runtime controller reference.
-The caller supplies declared map localization and a simulated gravity sensor.
+No vehicle/lane truth dictionary is accepted. Consumers separately enforce
+capture provenance, freshness, uncertainty and controller eligibility.
 """
 from dataclasses import dataclass
 
@@ -60,7 +60,7 @@ def body_rotation(gravity_up_body, heading_right_rad):
     return np.outer(yaw_right, right) + np.outer([0., 1., 0.], gravity) + np.outer(yaw_forward, horizontal)
 
 
-def project(points, calibration, gravity_up_body, offset_right_m, heading_right_rad):
+def project(points, calibration, gravity_up_body, offset_right_m, heading_right_rad, *, with_pose_jacobian=False):
     rotation = body_rotation(gravity_up_body, heading_right_rad)
     origin = np.array([offset_right_m, calibration.ride_height_m, 0.]) + rotation @ np.array([0., calibration.mount_height_m, 0.])
     camera = (np.asarray(points) - origin) @ rotation
@@ -69,12 +69,30 @@ def project(points, calibration, gravity_up_body, offset_right_m, heading_right_
         y = calibration.height / 2 - camera[:, 1] / camera[:, 2] * calibration.height / (2 * np.tan(np.deg2rad(calibration.vertical_fov_deg / 2)))
     uv = np.column_stack([x, y])
     uv[camera[:, 2] <= .5] = np.nan
+    if with_pose_jacobian:
+        gravity=np.asarray(gravity_up_body,dtype=float)
+        horizontal=np.array([0.,0.,1.])-gravity[2]*gravity;horizontal/=np.linalg.norm(horizontal)
+        right=np.cross(gravity,horizontal)
+        angle=float(heading_right_rad)
+        derivative=(np.outer([-np.sin(angle),0.,-np.cos(angle)],right)+
+                    np.outer([np.cos(angle),0.,-np.sin(angle)],horizontal))
+        dc=np.empty((len(camera),3,2))
+        dc[:,:,0]=-rotation[0,:]
+        dc[:,:,1]=(np.asarray(points)-origin)@derivative-(derivative@np.array([0.,calibration.mount_height_m,0.]))@rotation
+        fx=calibration.width/(2*np.tan(np.deg2rad(calibration.horizontal_fov_deg/2)))
+        fy=calibration.height/(2*np.tan(np.deg2rad(calibration.vertical_fov_deg/2)))
+        z=camera[:,2,None];dz=dc[:,2,:]
+        with np.errstate(divide='ignore',invalid='ignore'):
+            jac=np.stack([fx*(dc[:,0,:]*z-camera[:,0,None]*dz)/(z*z),
+                          -fy*(dc[:,1,:]*z-camera[:,1,None]*dz)/(z*z)],axis=1)
+        jac[camera[:,2]<=.5]=np.nan
+        return uv,jac
     return uv
 
 
 def fit_lane(evidence, calibration, context, gravity_up_body, *, allow_single_boundary=False,
              offset_bounds=None, initial_offset_right_m=None, initial_heading_right_rad=0.,
-             include_uncertainty=False, clip_to_image=False, max_evaluations=60, prediction_cache=None):
+             include_uncertainty=False, clip_to_image=False, max_evaluations=60, prediction_cache=None, centered_pose=False, analytic_pose_jacobian=False):
     calibration.validate()
     if isinstance(max_evaluations, bool) or not isinstance(max_evaluations, int) or max_evaluations < 1:
         raise ValueError('Optimizer evaluation limit must be a positive integer')
@@ -115,7 +133,46 @@ def fit_lane(evidence, calibration, context, gravity_up_body, *, allow_single_bo
     if prediction_cache is not None and any(np.asarray(points).flags.writeable for _, points, _, _ in observations):
         raise ValueError('Cached image prediction requires immutable mapped points')
 
+    analytic_cache={}
+    def residual_jacobian(state):
+        key=tuple(map(float,state))
+        if key in analytic_cache:return analytic_cache[key]
+        residuals=[];jacobians=[]
+        for _,points,observed,observed_rows in observations:
+            shared=None
+            if prediction_cache is not None:
+                shared=(id(points),calibration,tuple(gravity_up_body),clip_to_image,
+                        tuple(observed_rows),tuple(observed),*key,'analytic_pose')
+                cached=prediction_cache.get(shared)
+                if cached is not None:
+                    residuals.append(cached[1]);jacobians.append(cached[2]);continue
+            uv,jac=project(points,calibration,gravity_up_body,*state,with_pose_jacobian=True)
+            good=np.isfinite(uv).all(axis=1)
+            if clip_to_image:
+                visible=good&(uv[:,0]>=0)&(uv[:,0]<=calibration.width)&(uv[:,1]>=0)&(uv[:,1]<=calibration.height)
+                adjacent=np.r_[False,visible[:-1]]|np.r_[visible[1:],False]
+                good&=visible|adjacent
+            uv,jac=uv[good],jac[good];order=np.argsort(uv[:,1]);uv,jac=uv[order],jac[order]
+            sr=np.full(len(observed_rows),1000.);sj=np.zeros((len(observed_rows),2))
+            if len(uv)>=2:
+                predicted=np.interp(observed_rows,uv[:,1],uv[:,0],left=np.nan,right=np.nan)
+                sr=np.nan_to_num(predicted-observed,nan=1000.)
+                index=np.clip(np.searchsorted(uv[:,1],observed_rows,side='right')-1,0,len(uv)-2)
+                a,b=uv[index],uv[index+1];ja,jb=jac[index],jac[index+1];dy=b[:,1]-a[:,1]
+                valid=np.isfinite(predicted)&(abs(dy)>1e-12)
+                t=np.zeros(len(observed_rows));t[valid]=(observed_rows[valid]-a[valid,1])/dy[valid]
+                dt=np.zeros((len(observed_rows),2))
+                dt[valid]=(-ja[valid,1,:]-t[valid,None]*(jb[valid,1,:]-ja[valid,1,:]))/dy[valid,None]
+                sj[valid]=ja[valid,0,:]+t[valid,None]*(jb[valid,0,:]-ja[valid,0,:])+(b[valid,0]-a[valid,0])[:,None]*dt[valid]
+            sr.setflags(write=False);sj.setflags(write=False)
+            if shared is not None:prediction_cache[shared]=(points,sr,sj)
+            residuals.append(sr);jacobians.append(sj)
+        value=(np.concatenate(residuals),np.vstack(jacobians))
+        analytic_cache.clear();analytic_cache[key]=value
+        return value
+
     def residual(state):
+        if analytic_pose_jacobian:return residual_jacobian(state)[0]
         result = []
         for _, points, observed, observed_rows in observations:
             key = None
@@ -154,16 +211,31 @@ def fit_lane(evidence, calibration, context, gravity_up_body, *, allow_single_bo
         raise ValueError('Invalid pose hypothesis initialization')
     initial = float(np.clip(initial, low + 1e-9, high - 1e-9))
     heading = float(np.clip(initial_heading_right_rad, -.35 + 1e-9, .35 - 1e-9))
-    fit = least_squares(residual, [initial, heading], bounds=([low, -.35], [high, .35]), loss='soft_l1', f_scale=2., max_nfev=max_evaluations)
-    error = residual(fit.x)
+    initial_pose = np.array([initial, heading])
+    if centered_pose:
+        # TRF derives its initial trust radius from ||x0||. A physically centered
+        # lane can have a nonzero 1e-12 rounding residue: that tiny radius spends
+        # the entire bounded solve growing instead of fitting observed paint.
+        # Optimize exact pose increments from zero with the same physical bounds,
+        # residual, loss, evaluation budget and covariance Jacobian.
+        fit = least_squares(lambda delta: residual(initial_pose + delta), np.zeros(2),
+                            bounds=(np.array([low, -.35])-initial_pose, np.array([high, .35])-initial_pose),
+                            loss='soft_l1', f_scale=2., max_nfev=max_evaluations,
+                            jac=(lambda delta:residual_jacobian(initial_pose+delta)[1]) if analytic_pose_jacobian else '2-point')
+        fitted_pose = initial_pose + fit.x
+    else:
+        fit = least_squares(residual, initial_pose, bounds=([low, -.35], [high, .35]), loss='soft_l1', f_scale=2., max_nfev=max_evaluations,
+                            jac=(lambda state:residual_jacobian(state)[1]) if analytic_pose_jacobian else '2-point')
+        fitted_pose = fit.x
+    error = residual(fitted_pose)
     if np.any(np.abs(error) >= 500):
         raise ValueError('Mapped boundary does not cover the observed image depths')
     singular = np.linalg.svd(fit.jac, compute_uv=False)
     if len(singular) < 2 or singular[-1] < 1e-6:
         raise ValueError('Image geometry cannot distinguish offset from heading')
     result = {'frame_id': evidence.frame_id, 'capture_time_s': evidence.capture_time_s,
-              'offset_right_m': float(fit.x[0]), 'cross_track_right_m': float(fit.x[0] - center),
-              'body_heading_right_rad': float(fit.x[1]),
+              'offset_right_m': float(fitted_pose[0]), 'cross_track_right_m': float(fitted_pose[0] - center),
+              'body_heading_right_rad': float(fitted_pose[1]),
               'image_residual_p95_px': float(np.percentile(np.abs(error), 95)),
               'optimizer_success': bool(fit.success), 'evaluations': int(fit.nfev),
               'jacobian_condition': float(singular[0] / singular[-1]), 'at_bound': bool(np.any(fit.active_mask)),

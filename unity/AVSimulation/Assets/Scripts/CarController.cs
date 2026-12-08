@@ -1806,6 +1806,8 @@ public class CarController : MonoBehaviour
     /// <summary>
     /// Set AV control inputs (called by AVBridge)
     /// </summary>
+    public void SetReportingRoadContext(string roadId,string trackSha) { commandTrace.SetReportingRoad(roadId,trackSha); }
+
     public void SetAVControls(float steering, float throttle, float brake, string traceSession = "", long traceSeq = 0, double feedbackDeadlinePhysicsS = -1)
     {
         avSteering = Mathf.Clamp(steering, -1f, 1f);

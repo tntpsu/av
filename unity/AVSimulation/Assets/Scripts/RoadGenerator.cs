@@ -81,6 +81,12 @@ public class RoadGenerator : MonoBehaviour
     public TrackPath TrackPath => trackPath;
     private TrackConfig activeTrackConfig = null;
     public TrackConfig ActiveTrackConfig => activeTrackConfig;
+    // Reporting/localization context only; physical surface and car are untouched.
+    public void SetConnectedReportingPath(TrackPath path, TrackConfig config) {
+        if(path==null || config==null || path.TotalLength<=0) throw new System.ArgumentException("Valid reporting chart required");
+        trackPath=path;activeTrackConfig=config;roadWidth=config.roadWidth;
+    }
+
 
     void OnEnable()
     {
@@ -494,6 +500,7 @@ public class RoadGenerator : MonoBehaviour
         #endif
 
         JunctionShadowSurface.InstallIfRequested(this);
+        ConnectedRoadRuntime.InstallIfRequested(this);
         Debug.Log($"Track road generated: {config.name}, length={trackPath.TotalLength:F1}m, points={trackPath.Points.Count}");
     }
     

@@ -1,4 +1,4 @@
-"""Quarantined multi-road paint hypotheses; no controller or moving-state API.
+"""Multi-road image/paint hypotheses; no controller or moving-state authority.
 
 A coordinate chart and route intent are distinct from observed paint identity.
 The original observation epoch is preserved across all hypotheses. Station
@@ -22,18 +22,34 @@ def visible_segment_distance(points,pixel_paths):
     points=np.asarray(points,float)
     if points.ndim!=2 or points.shape[1]!=2 or not np.isfinite(points).all():raise ValueError('Invalid observed image points')
     minimum=np.full(len(points),np.inf)
+    starts=[];ends=[]
     for path in pixel_paths:
-        for a,b in zip(path,path[1:]):
-            if not np.isfinite(a).all() or not np.isfinite(b).all():continue
-            delta=b-a;length=float(delta@delta)
-            if length<=1e-12:continue
-            fraction=np.clip((points-a)@delta/length,0,1)
-            minimum=np.minimum(minimum,np.linalg.norm(points-(a+fraction[:,None]*delta),axis=1))
+        path=np.asarray(path,float)
+        if len(path)<2:continue
+        a,b=path[:-1],path[1:]
+        valid=np.isfinite(a).all(axis=1)&np.isfinite(b).all(axis=1)
+        starts.append(a[valid]);ends.append(b[valid])
+    if not starts:return minimum
+    a,b=np.concatenate(starts),np.concatenate(ends);delta=b-a
+    length=np.sum(delta*delta,axis=1);valid=length>1e-12
+    a,delta,length=a[valid],delta[valid],length[valid]
+    # Bound temporary storage while computing the same independent segments.
+    # Concatenation never joins one visible piece to the next across a gap.
+    for point_start in range(0,len(points),1024):
+        selected=points[point_start:point_start+1024];best=np.full(len(selected),np.inf)
+        for start in range(0,len(a),128):
+            origin=a[start:start+128];direction=delta[start:start+128];denom=length[start:start+128]
+            relative=selected[:,None,:]-origin[None,:,:]
+            fraction=np.clip(np.sum(relative*direction[None,:,:],axis=2)/denom,0.,1.)
+            error=relative-fraction[:,:,None]*direction[None,:,:]
+            best=np.minimum(best,np.min(np.sqrt(np.sum(error*error,axis=2)),axis=1))
+        minimum[point_start:point_start+len(selected)]=best
     return minimum
 
 
+
 class JunctionBoundaryAssociator:
-    """Research candidate generator using the existing camera geometry fitter.
+    """Image hypothesis generator using the existing camera geometry fitter.
 
     No temporal state, route request, traffic table or steering writer is read.
     Identity ambiguity keeps the result unavailable and all candidates visible.
@@ -88,7 +104,7 @@ class JunctionBoundaryAssociator:
             try:
                 fit=fit_lane(evidence,calibration,context,gravity_up_body,allow_single_boundary=True,offset_bounds=bounds,
                     initial_offset_right_m=prior.road_offset_right_m,initial_heading_right_rad=wrap(prior.body_heading_world_right_rad-frame.heading_right_rad),
-                    include_uncertainty=True,clip_to_image=True,max_evaluations=20,prediction_cache=_prediction_cache)
+                    include_uncertainty=True,clip_to_image=True,max_evaluations=20,prediction_cache=_prediction_cache,centered_pose=True,analytic_pose_jacobian=True)
                 if not fit['optimizer_success'] or fit['at_bound']:raise ValueError('Unsuccessful or bounded pose hypothesis')
                 # The shared fitter may interpolate its provisional model. A
                 # candidate cannot be accepted using that interpolation across
@@ -123,7 +139,16 @@ class JunctionBoundaryAssociator:
                         for bid,paths in local.items():
                             pixels=[project(path,calibration,gravity_up_body,candidate['offset_right_m'],candidate['body_heading_right_rad']) for path in paths]
                             distances[bid]=visible_segment_distance(observed,pixels)
-                        residual=np.min(np.array(list(distances.values())),axis=0)
+                        # Diagonal gore paint can explain an unresolved observed
+                        # side, but can never anchor a lane/pose hypothesis.
+                        # Apply the same measured-pixel support and joint cost.
+                        nonboundary={}
+                        for identity in self.map.nonboundary_paint:
+                            paths=self.map.local_paths(identity,chart_road_id,station_plan_m)
+                            if not paths:continue
+                            pixels=[project(path,calibration,gravity_up_body,candidate['offset_right_m'],candidate['body_heading_right_rad']) for path in paths]
+                            nonboundary[identity]=visible_segment_distance(observed,pixels)
+                        residual=np.min(np.array(list(distances.values())+list(nonboundary.values())),axis=0)
                         p95=float(np.percentile(residual,95));cost=candidate['association_cost']+(p95/2)**2
                         if not math.isfinite(p95) or p95>PAINT_LIMIT_PX or cost>COST_LIMIT:continue
                         retained=dict(candidate)
@@ -133,6 +158,7 @@ class JunctionBoundaryAssociator:
                             unresolved_boundary_sides=[other],covariance_measurement_sides=[anchored],
                             unresolved_side_residual_p95_px=p95,association_cost=float(cost),
                             possible_unresolved_boundary_ids={bid:int(np.count_nonzero(d<=6)) for bid,d in distances.items() if np.any(d<=6)},
+                            possible_unresolved_nonboundary_paint_ids={bid:int(np.count_nonzero(d<=6)) for bid,d in nonboundary.items() if np.any(d<=6)},
                             qualified_for_control=False,road_membership_verified=False)
                         partial.append(retained)
                 partial.sort(key=lambda fit:fit['association_cost']);base['partial_pose_candidates']=partial

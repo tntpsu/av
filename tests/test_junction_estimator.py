@@ -135,3 +135,19 @@ def test_first_gnss_measurement_is_not_conditioned_twice(rig):
     add(rig,0.,850.)
     observer,_=rig[3]._at(0.)
     assert observer.p[0,0]==pytest.approx(.001**2,abs=1e-14)
+
+
+def test_reused_prediction_is_detached_from_callers_and_image_updates(rig):
+    add(rig,0.,850.)
+    assert rig[3].observe(pixels(rig,0.,850.,1),rig[2])
+    add(rig,.05,850.)
+    before=rig[3].snapshot(.05)
+    candidate,_=rig[3]._at(.05)
+    candidate.mean[:]=99.;candidate.p[:]=0.
+    after=rig[3].snapshot(.05)
+    assert np.array_equal(before['mean'],after['mean'])
+    assert np.array_equal(before['covariance'],after['covariance'])
+    assert rig[3].observe(pixels(rig,.05,850.,2,offset=3.64),rig[2])
+    updated=rig[3].snapshot(.05)
+    assert updated['observation_frame_id']==2
+    assert updated['mean'][1]>before['mean'][1]

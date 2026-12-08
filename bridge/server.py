@@ -186,6 +186,7 @@ SYNC_PACKET_MAX_COMPONENT_AGE_MS = _read_nonnegative_float_env(
 vehicle_state_queue: deque = deque(maxlen=600)
 latest_vehicle_state: Optional[dict] = None
 latest_control_command: Optional[dict] = None
+control_command_waiters: set = set()  # request-local futures; one native exit poll in flight
 latest_trajectory_data: Optional[dict] = None  # Trajectory data for visualization
 latest_unity_feedback: Optional[dict] = None  # Unity feedback/status data
 shutdown_requested: bool = False  # Track if AV stack is shutting down
@@ -2630,6 +2631,9 @@ class ControlCommand(BaseModel):
     sun_altitude_deg: float = -1.0  # Sun altitude (0=horizon, 90=overhead, -1=no change)
     sun_azimuth_deg: float = -1.0   # Sun azimuth (0=north, 90=east, -1=no change)
     target_lane_index: int = -1     # T-CAP-MULTILANE-HIGHWAY Phase 2: the planner's target lane (0 = left); -1 = not set. Unity reads it; the radar follows it from Phase 3
+    route_road_id: str = ""
+    route_connection_id: str = ""
+    route_track_sha256: str = ""
     trace_session: str = ""
     trace_seq: int = 0
     feedback_deadline_physics_s: float = -1.0
@@ -3203,7 +3207,8 @@ async def receive_vehicle_state(state: VehicleState):
 
 
 @app.get("/api/vehicle/control")
-async def get_control_command(request_id: int = 0, unity_send_utc_ms: int = 0):
+async def get_control_command(request_id: int = 0, unity_send_utc_ms: int = 0,
+                              after_trace_session: str = "", after_trace_seq: int = -1):
     """
     Get latest control command for Unity.
     
@@ -3261,6 +3266,22 @@ async def get_control_command(request_id: int = 0, unity_send_utc_ms: int = 0):
             )
         return response
     
+    # Active connected-road consumers can leave a request pending for the next
+    # identity instead of spending a render frame receiving the previous one.
+    # A timeout returns the unchanged identity AND absolute source deadline.
+    current = latest_control_command
+    if (after_trace_session and after_trace_seq >= 0 and current.get('route_road_id') and
+            current.get('feedback_deadline_enabled') is True and
+            current.get('trace_session') == after_trace_session and current.get('trace_seq') == after_trace_seq):
+        waiter = asyncio.get_running_loop().create_future()
+        control_command_waiters.add(waiter)
+        try:
+            await asyncio.wait_for(waiter, timeout=.2)
+        except asyncio.TimeoutError:
+            pass
+        finally:
+            control_command_waiters.discard(waiter)
+
     # Ensure ground truth fields are present (for backward compatibility)
     result = latest_control_command.copy()
     if "ground_truth_mode" not in result:
@@ -3293,7 +3314,12 @@ async def set_control_command(command: ControlCommand):
     """
     global latest_control_command
     
+    previous = latest_control_command or {}
+    previous_identity = (previous.get('trace_session'), previous.get('trace_seq'))
     latest_control_command = command.model_dump()
+    if previous_identity != (latest_control_command.get('trace_session'), latest_control_command.get('trace_seq')):
+        for waiter in tuple(control_command_waiters):
+            if not waiter.done():waiter.set_result(None)
     
     return {"status": "set"}
 

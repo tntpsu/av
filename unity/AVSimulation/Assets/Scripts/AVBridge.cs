@@ -2149,6 +2149,10 @@ private float? lastCarT = null;
 
         long sendUtcMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         string url = $"{apiUrl}{controlEndpoint}?request_id={updateId}&unity_send_utc_ms={sendUtcMs}";
+        if(cameraFeedbackPollingActive && connectedReportingRoad!=null && lastControlCommand!=null &&
+           !String.IsNullOrEmpty(lastControlCommand.trace_session) && lastControlCommand.trace_seq>0) {
+            url+="&after_trace_session="+UnityWebRequest.EscapeURL(lastControlCommand.trace_session)+"&after_trace_seq="+lastControlCommand.trace_seq;
+        }
         
         using (UnityWebRequest request = UnityWebRequest.Get(url))
         {
@@ -2320,6 +2324,13 @@ private float? lastCarT = null;
                     if (showDebugInfo && Time.frameCount % 30 == 0)
                     {
                         Debug.Log($"[COMMAND RECEIVED] AVBridge: Applying controls - steering={command.steering:F3}, throttle={command.throttle:F3}, brake={command.brake:F3}");
+                    }
+                    if(!String.IsNullOrEmpty(command.route_road_id) &&
+                       (!command.feedback_deadline_enabled || Time.fixedTimeAsDouble<=command.feedback_deadline_physics_s)) {
+                        if(connectedReportingRoad==null) connectedReportingRoad=FindFirstObjectByType<ConnectedRoadRuntime>();
+                        if(connectedReportingRoad==null || groundTruthReporter==null) throw new ArgumentException("Connected reporting runtime unavailable");
+                        connectedReportingRoad.SelectReportingRoad(command.route_road_id,command.route_connection_id,command.route_track_sha256,groundTruthReporter);
+                        carController.SetReportingRoadContext(connectedReportingRoad.CurrentRoadId,connectedReportingRoad.TrackSha256);
                     }
                     cameraFeedbackPollingActive = command.feedback_deadline_enabled;
                     carController.SetAVControls(
@@ -2778,13 +2789,14 @@ private float? lastCarT = null;
     }
 
     /// <summary>Arc distance of an actor relative to the ego along the track (+ ahead), wrapped to (−L/2, L/2] on a loop (Phase 4).</summary>
-    private bool TryActorArcDelta(LeadVehicle actor, Transform carTx, Vector3 egoForward, out float arcDelta, out float actorLateralOffset)
+    private bool TryActorArcDelta(LeadVehicle actor, Transform carTx, Vector3 egoForward, out float arcDelta, out float actorLateralOffset, out float actorHeadingDeltaDeg)
     {
-        arcDelta = 0f; actorLateralOffset = 0f;
+        arcDelta = 0f; actorLateralOffset = 0f; actorHeadingDeltaDeg=0f;
         if (actor == null || groundTruthReporter == null) return false;
         float h1, h2, h3, egoOff, egoArc, a1, a2, a3, actArc;
         if (!groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(carTx.position, egoForward, out h1, out h2, out h3, out egoOff, out egoArc)) return false;
         if (!groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(actor.transform.position, actor.transform.forward.normalized, out a1, out a2, out a3, out actorLateralOffset, out actArc)) return false;
+        actorHeadingDeltaDeg=a3;
         arcDelta = actArc - egoArc;
         if (trackIsLoop && trackTotalLengthM > 1f)
         {
@@ -2794,9 +2806,15 @@ private float? lastCarT = null;
         return true;
     }
 
-    private int ActorLaneIndex(LeadVehicle actor, float lateralOffset)
+    private ConnectedRoadRuntime connectedReportingRoad;
+
+    private int ActorLaneIndex(LeadVehicle actor, float lateralOffset, float headingDeltaDeg=0f)
     {
         TrackWaypointFollower f = actor != null ? actor.GetComponent<TrackWaypointFollower>() : null;
+        if (connectedReportingRoad != null) {
+            Vector3 size=actor.vehicleBoxSize;
+            return connectedReportingRoad.ReportingActorLane(f != null ? f.laneIndex : -1,lateralOffset,size.x*.5f,size.z*.5f,headingDeltaDeg);
+        }
         if (f != null && f.laneIndex >= 0) return f.laneIndex;
         if (groundTruthReporter == null) return -1;
         int n = Mathf.Max(1, groundTruthReporter.GetLaneCount()); float w = Mathf.Max(0.1f, groundTruthReporter.GetLaneWidthMeters());
@@ -2823,9 +2841,9 @@ private float? lastCarT = null;
         LeadVehicle bestLane = null, bestAny = null; float dLane = float.MaxValue, dAny = float.MaxValue;
         foreach (LeadVehicle a in trafficActors)
         {
-            float d, off;
-            if (a == null || !TryActorArcDelta(a, carTx, fwd, out d, out off) || d <= 0f) continue;
-            int lane = ActorLaneIndex(a, off);
+            float d, off, actorHeading;
+            if (a == null || !TryActorArcDelta(a, carTx, fwd, out d, out off, out actorHeading) || d <= 0f) continue;
+            int lane = ActorLaneIndex(a, off, actorHeading);
             if (d < dAny) { dAny = d; bestAny = a; }
             if ((lane == egoLane || lane == physLane) && d < dLane) { dLane = d; bestLane = a; }
         }
@@ -2847,9 +2865,9 @@ private float? lastCarT = null;
                 if (a == null) continue;
                 TrackWaypointFollower f = a.GetComponent<TrackWaypointFollower>();
                 if (f == null || f.travelDirectionSign < 0) continue;          // opposite-direction actors are not lane-change traffic on a one-way road
-                float d, off;
-                if (!TryActorArcDelta(a, carTx, fwd, out d, out off)) continue;
-                int lane = ActorLaneIndex(a, off);
+                float d, off, actorHeading;
+                if (!TryActorArcDelta(a, carTx, fwd, out d, out off, out actorHeading)) continue;
+                int lane = ActorLaneIndex(a, off, actorHeading);
                 if (lane < 0 || lane >= n) continue;
                 if (d >= 0f) { if (lg[lane] < 0f || d < lg[lane]) { lg[lane] = d; ls[lane] = f.CurrentSpeed; } }
                 else { float g = -d; if (fg[lane] < 0f || g < fg[lane]) { fg[lane] = g; fs[lane] = f.CurrentSpeed; } }
@@ -2874,9 +2892,9 @@ private float? lastCarT = null;
         float[] arc = new float[m]; int[] lane = new int[m]; bool[] ok = new bool[m];
         for (int i = 0; i < m; i++)
         {
-            LeadVehicle a = trafficActors[i]; float h1, h2, h3, off = 0f, s = 0f;
+            LeadVehicle a = trafficActors[i]; float h1, h2, h3 = 0f, off = 0f, s = 0f;
             ok[i] = a != null && groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(a.transform.position, a.transform.forward.normalized, out h1, out h2, out h3, out off, out s);
-            if (ok[i]) { arc[i] = s; lane[i] = ActorLaneIndex(a, off); }
+            if (ok[i]) { arc[i] = s; lane[i] = ActorLaneIndex(a, off, h3); }
         }
         Transform carTx = carController.transform; float e1, e2, e3, egoOff, egoArc;
         bool egoOk = groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(carTx.position, carTx.forward, out e1, out e2, out e3, out egoOff, out egoArc);
@@ -3493,6 +3511,9 @@ private float? lastCarT = null;
 [System.Serializable]
 public class ControlCommand
 {
+    public string route_road_id = "";
+    public string route_connection_id = "";
+    public string route_track_sha256 = "";
     public string trace_session = "";
     public long trace_seq;
     public double feedback_deadline_physics_s = -1;

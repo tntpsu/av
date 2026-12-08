@@ -16,6 +16,9 @@ from physics_clock_contract import parse_physics_clock
 
 def resolved_route_config(config):
     raw = deepcopy(((config.get('behavior') or {}).get('route_intent') or {}))
+    if isinstance(raw,dict) and raw.get('mode')=='exit':
+        from route_execution_contract import resolved_exit_config
+        return resolved_exit_config(raw)
     if not isinstance(raw, dict) or set(raw) - {'enabled', 'mode', 'connection_id'}:
         raise ValueError('Unknown route-intent configuration')
     raw.setdefault('enabled', False)

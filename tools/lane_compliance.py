@@ -122,6 +122,10 @@ def target_lane_command_latency(f: h5py.File) -> Dict:
     n = min(f[F_TARGET].shape[0], f[F_SEL_IDX].shape[0], f[F_TIME].shape[0])
     tgt, sel, t = (np.asarray(f[k][:n]).astype(float) for k in (F_TARGET, F_SEL_IDX, F_TIME))
     idx = [i for i in range(1, n) if tgt[i] != tgt[i - 1] and tgt[i] >= 0 and tgt[i - 1] >= 0]
+    from tools.exit_execution import active_config,verified_coordinate_changes
+    if active_config(f) is not None:
+        chart_changes=verified_coordinate_changes(f)
+        idx=[i for i in idx if i not in chart_changes]
     if not idx:
         return {"status": "no_change", "n_changes": 0}
     lat, frames, unapplied = [], [], 0
@@ -188,6 +192,11 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
         lane_count = int(np.nanmax(_arr(f, F_LANE_COUNT, n))) if F_LANE_COUNT in f else LANE_COUNT_DEFAULT
         lane_width = float(np.nanmedian(_arr(f, F_LANE_WIDTH, n))) if F_LANE_WIDTH in f else lane_width_from_lines(left, right)
         clock = _pose_clock().pose_clock(f, n)
+        connected_errors=connected_widths=None;chart_changes=set()
+        from tools.exit_execution import active_config,independent_target_errors,verified_coordinate_changes
+        if active_config(f) is not None and scored:
+            connected_errors,connected_widths=independent_target_errors(f,n)
+            chart_changes=verified_coordinate_changes(f)
     if any(a is None for a in (t, v, sel_idx, ego_idx, sel_off, ct_sel)) or (scored and tgt is None):
         return {"status": "absent", "scored": False, "missing": ["length mismatch"]}
     # Phase 2 (2026-11-11): −1 = no LaneModel on that frame (pre-launch / missing GT) → the ego lane, never a clamp to lane 0.
@@ -197,6 +206,10 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
     in_band = half - float(reg.EGO_HALF_WIDTH_M)
     # cross-track to the TARGET lane centre: car road-frame position = selected offset + selected cross-track
     ct_target = ct_sel + (sel_off - lane_center_offset(target, lane_count, lane_width))
+    if connected_errors is not None:
+        ct_target=connected_errors
+        in_band=connected_widths/2.-float(reg.EGO_HALF_WIDTH_M)
+        target_source+=' (independent connected world projection)'
     in_target = np.isfinite(ct_target) & (np.abs(ct_target) <= in_band)
     t0 = float(t[0])
     eligible = ((t - t0) >= STARTUP_S) & (v > MIN_SPEED_MPS) & np.isfinite(ct_target)
@@ -210,7 +223,7 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
     abort_returns: List[Dict] = []; return_windows: List[tuple] = []; last_justified_abort = None          # Phase 4 (2026-11-14)
     T_MAX = float(reg.LANE_CHANGE_T_MAX_S); HOLD = float(reg.LANE_CHANGE_HOLD_S)
     censor_run_end = str(getattr(reg, "LANE_CHANGE_RUN_END_CENSORING", "failed")) == "incomplete"
-    idx_changes = np.where(np.diff(target) != 0)[0] + 1
+    idx_changes = [i for i in np.where(np.diff(target) != 0)[0] + 1 if i not in chart_changes]
     for i in idx_changes:
         if not eligible[i]:
             continue
@@ -304,7 +317,7 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
                 j += 1
             if j - i + 1 >= CROSSING_MIN_FRAMES:
                 crossings.append({"frame": int(i), "end_frame": int(j), "t_s": round(float(t[i] - t0), 2),
-                                  "max_excess_m": round(float(np.max(np.abs(ct_target[i:j + 1])) - in_band), 3),
+                                  "max_excess_m": round(float(np.max(np.abs(ct_target[i:j + 1])-in_band[i:j + 1])) if np.ndim(in_band) else float(np.max(np.abs(ct_target[i:j + 1]))-in_band), 3),
                                   "during_abort": bool(abort_safety[i])})
             i = j + 1
         else:
@@ -335,7 +348,7 @@ def compute_lane_compliance(path: str | Path, *, target_field: Optional[str] = N
     tit = float(np.mean(in_target[_tit_mask])) if _tit_mask.any() else float(np.mean(in_target[eligible]))
     return {
         "status": "ok", "scored": scored, "target_source": target_source, "lane_count": lane_count, "lane_width_m": lane_width,
-        "in_band_m": in_band, "n_eligible": n_el, "eligible_pct": 100.0 * n_el / n,
+        "in_band_m": float(np.nanmin(in_band)) if np.ndim(in_band) else in_band, "n_eligible": n_el, "eligible_pct": 100.0 * n_el / n,
         "time_in_target_lane_frac": tit, "ct_target_abs_p95_m": float(np.percentile(np.abs(ct_target[eligible]), 95)),
         "lane_changes": changes, "n_changes": len(changes),
         "n_success": sum(c["outcome"] == "success" for c in changes),

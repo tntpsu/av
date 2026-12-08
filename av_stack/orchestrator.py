@@ -1155,9 +1155,16 @@ class AVStack:
         self.config = config
         # O4 slice1: passive, opt-in telemetry. No route object enters a controller.
         self._route_intent_recorder = None
+        self._exit_route_runtime = None
         if ((config.get('behavior') or {}).get('route_intent') or {}).get('enabled', False):
-            from av_stack.route_intent import RouteIntentRecorder
-            self._route_intent_recorder = RouteIntentRecorder(config, track_yaml_path)
+            if config['behavior']['route_intent'].get('mode') == 'exit':
+                if not _camera_lane_mode(self):raise ValueError('Exit execution requires camera-led feedback')
+                from av_stack.exit_route import ExitRouteRuntime
+                self._exit_route_runtime = ExitRouteRuntime(config, track_yaml_path)
+                self._route_intent_recorder = self._exit_route_runtime
+            else:
+                from av_stack.route_intent import RouteIntentRecorder
+                self._route_intent_recorder = RouteIntentRecorder(config, track_yaml_path)
         self.bridge.require_new_camera_prefetch_frames = _camera_lane_mode(self)
         # Sync target_speed to speed_planner BEFORE SpeedPlanner construction
         # reads accel_speed_max / decel_speed_max from the config dict.
@@ -1741,7 +1748,7 @@ class AVStack:
         self._reference_distractor_input_guard_last_exit_center_error_m = float("nan")
         self._curve_anticipation_prev_far_metric = None
 
-    def _load_reference_entry_track_profile(self, track_name: str, track_yaml_path: Optional[str] = None) -> None:
+    def _load_reference_entry_track_profile(self, track_name: str, track_yaml_path: Optional[str] = None, *, geometry_override=None) -> None:
         """Load curve windows (with curvature) for lookahead entry preview — the map every station lookup indexes.
 
         The file the run was launched with (`--track-yaml`) is the map (2026-11-20, T-CAP-REAL-CORRIDOR-I79): the name lookup below found only
@@ -1762,8 +1769,12 @@ class AVStack:
             return
 
         try:
-            with open(track_path, "r") as f:
-                cfg = yaml.safe_load(f) or {}
+            if geometry_override is None:
+                with open(track_path, "r") as f:
+                    cfg = yaml.safe_load(f) or {}
+            else:
+                from copy import deepcopy
+                cfg = deepcopy(geometry_override)
 
             # ── Geometry validation: detect self-intersecting tracks ──────────
             from av_stack.track_geometry import validate_track_geometry
@@ -4069,7 +4080,7 @@ class AVStack:
                     active_inputs = self._capture_active_sync_packet_inputs()
                     if active_inputs is None:
                         if not self._sync_packet_active_allow_legacy_fallback:
-                            time.sleep(self.frame_interval)
+                            self._wait_for_required_camera_packet()
                             continue
                         (
                             frame_data,
@@ -4112,7 +4123,7 @@ class AVStack:
                             }:
                                 fallback_reason = PACKET_FALLBACK_PACKET_TIMEOUT
                             if not self._sync_packet_active_allow_legacy_fallback:
-                                time.sleep(self.frame_interval)
+                                self._wait_for_required_camera_packet()
                                 continue
                             (
                                 frame_data,
@@ -4365,6 +4376,17 @@ class AVStack:
         front_ready_mono_s = time.monotonic() if frame_data is not None else 0.0
         vehicle_ready_mono_s = time.monotonic() if vehicle_state_dict is not None else 0.0
         return frame_data, vehicle_state_dict, front_ready_mono_s, vehicle_ready_mono_s
+
+    def _wait_for_required_camera_packet(self) -> None:
+        delay=self.frame_interval
+        if getattr(self,'_exit_route_runtime',None) is not None and self._interframe_enabled:
+            # A missing coherent image packet cannot manufacture a new capture.
+            # Keep the existing bounded inter-frame writer alive on measured own
+            # sensors, retaining its original image and absolute native expiry.
+            if self._last_full_frame_context is not None:
+                self._run_interframe_update()
+            delay=min(delay,self._interframe_cfg.min_interframe_dt_s)
+        time.sleep(delay)
 
     def _capture_active_sync_packet_inputs(self) -> Optional[dict]:
         if self.sync_packet_mode != PACKET_MODE_PACKET_FIFO_ACTIVE:
@@ -4955,7 +4977,7 @@ class AVStack:
             # control input after CNN work; every sample uses its native epoch.
             self._camera_lane_estimator()
             self._update_track_odometer(vehicle_state_dict)
-            self._camera_lane_ingest(vehicle_state_dict, reset=bool(fv.get('teleport_detected')))
+            self._camera_lane_ingest(vehicle_state_dict, reset=bool(fv.get('teleport_detected')), sensor_only=True)
 
         t_perc0 = time.perf_counter()
         pr = self._pf_run_perception(image, vehicle_state_dict, fv)
@@ -4991,8 +5013,12 @@ class AVStack:
                                     not since < clock.clock.physics_time_s <= fresh.clock.physics_time_s):
                                 continue
                             self._update_track_odometer(own)
-                            admitted = sensor_from_bridge(own, float(self._track_odometer_m), estimator.road_id)
-                            if estimator.add_sensor(admitted):
+                            if getattr(self, '_exit_route_runtime', None) is not None:
+                                added, admitted = estimator.add_raw(own)
+                            else:
+                                admitted = sensor_from_bridge(own, float(self._track_odometer_m), estimator.road_id)
+                                added = estimator.add_sensor(admitted)
+                            if added:
                                 late_own_history_samples += 1
                             since = admitted.time_s
                         late_own_available = True
@@ -5285,6 +5311,10 @@ class AVStack:
 
     def _camera_lane_estimator(self):
         """Construct the opt-in provider from explicit static map and calibration."""
+        route = getattr(self, '_exit_route_runtime', None)
+        if route is not None:
+            self._camera_lane_layout = route.layout()
+            return route.estimator
         estimator = getattr(self, '_camera_lane_estimator_instance', None)
         if estimator is not None:
             return estimator
@@ -5313,8 +5343,16 @@ class AVStack:
         self._camera_accepted_camera = None
         return estimator
 
-    def _camera_lane_ingest(self, raw, *, image=None, pr=None, frame_id=None, metadata=None, reset=False):
+    def _camera_lane_ingest(self, raw, *, image=None, pr=None, frame_id=None, metadata=None, reset=False, sensor_only=False):
         """Ingest only independent clocks, own sensors and actual observed pixels."""
+        route = getattr(self, '_exit_route_runtime', None)
+        if route is not None:
+            try:
+                return route.ingest(self, raw, image=image, pr=pr, frame_id=frame_id, metadata=metadata, reset=reset, sensor_only=sensor_only)
+            except (ValueError, TypeError, KeyError) as error:
+                snapshot = dict(schema_version='camera_lane_estimate_v1',requested_source='camera_lane_map_context',effective_source='camera_lane_unavailable',local_candidate_eligible=False,state=None,reason=str(error),image_reason=str(error),qualified_for_control=False,assistance=[],input_physics_time_s=None)
+                self._camera_lane_snapshot = snapshot
+                return snapshot
         from perception.lane_inputs import sensor_from_bridge, selected_image_clock
         from perception.lane_geometry import LaneEvidence, Calibration
         estimator = self._camera_lane_estimator()
@@ -5365,11 +5403,16 @@ class AVStack:
         self._camera_lane_snapshot = snapshot
         return snapshot
 
+    def _camera_lane_station(self):
+        if getattr(self, '_exit_route_runtime', None) is not None:
+            return float(self._camera_lane_snapshot['mean'][0])
+        return float(self._track_odometer_m)
+
     def _camera_lane_control_view(self, raw):
         from av_stack.lane_feedback import control_view
         estimator = self._camera_lane_estimator()
         view, model = control_view(raw, self._camera_lane_snapshot, estimator.map,
-            float(self._track_odometer_m), self._camera_latest_sensor.gravity_up_body,
+            self._camera_lane_station(), self._camera_latest_sensor.gravity_up_body,
             estimator.spawn_lane, getattr(self, '_lane_target_index', None),
             self._camera_lane_layout.lane_change_permitted,
             forward_sign=float(getattr(self,'_camera_own_forward_sign',1.)))
@@ -5400,7 +5443,7 @@ class AVStack:
         reference = traj.get('reference_point')
         if reference is None:
             raise ValueError('Camera feedback requires a planned reference')
-        point = path_point(estimator.map, float(self._track_odometer_m), float(traj['reference_lookahead']),
+        point = path_point(estimator.map, self._camera_lane_station(), float(traj['reference_lookahead']),
             model.center_offset(model.target_lane_index), state['body_heading_world_right_rad'],
             state['road_offset_right_m'], getattr(self, '_lane_change_path', None),
             _lane_change_station(self, vehicle_state_dict))
@@ -5415,7 +5458,7 @@ class AVStack:
         """Metric estimate quality owns feedback confidence and stale behavior."""
         state = self._camera_lane_snapshot['state']
         confidence = float(np.clip((.30 - state['clearance_uncertainty_3sigma_m']) / .05, 0., 1.))
-        stale = self._camera_lane_snapshot.get('image_reason') not in ('image_updated', 'image_initialized_course_uncertain')
+        stale = self._camera_lane_snapshot.get('image_reason') not in ('image_updated', 'image_initialized_course_uncertain', 'pose_updated_paint_identity_unresolved')
         return (dict(pr, confidence=confidence), dict(gated, using_stale_data=stale,
                 stale_data_reason='camera_observation_not_refreshed' if stale else None))
 
@@ -5423,6 +5466,9 @@ class AVStack:
         snapshot = dict(getattr(self, '_camera_lane_snapshot', {}) or {})
         model = getattr(self, '_lane_model', None)
         snapshot['target_lane_index'] = int(model.target_lane_index) if model is not None else None
+        route = getattr(self, '_exit_route_runtime', None)
+        if route is not None:
+            snapshot['route'] = route.command_context()
         path = getattr(self, '_lane_change_path', None)
         planner_origin = getattr(getattr(self, '_lane_change_planner', None), 'origin_lane', -1)
         snapshot['origin_lane_index'] = (int(planner_origin) if planner_origin >= 0 else int(path.from_lane)) if path is not None else None
@@ -5453,6 +5499,8 @@ class AVStack:
         return context
 
     def _camera_lane_ready(self):
+        route = getattr(self, '_exit_route_runtime', None)
+        if route is not None:return route.ready(self)
         snapshot = self._camera_lane_snapshot
         if not snapshot.get('local_candidate_eligible'):
             return False
@@ -9325,6 +9373,8 @@ class AVStack:
         route_recorder = getattr(self, '_route_intent_recorder', None)
         if route_recorder is not None:
             out['route_topology'] = route_recorder.snapshot()
+            if getattr(route_recorder, 'track_yaml_source', None) is not None:
+                out['connected_source_yaml'] = route_recorder.track_yaml_source
         self._track_lane_change_permitted = False
         _v0, _v0_source = resolve_ego_initial_speed(track_yaml_path, getattr(self, '_ego_initial_speed_option', None))
         if _v0 > 0.0:
@@ -9408,7 +9458,17 @@ class AVStack:
             permitted=bool(model.lane_change_permitted or getattr(self, '_track_lane_change_permitted', False)),
             regime_is_lmpc=(int(getattr(self, '_last_regime', 0)) == 1), kappa_horizon=horizon,
         )
+        route = getattr(self, '_exit_route_runtime', None)
+        if route is not None:
+            from dataclasses import replace
+            target, permitted = route.prepare_lane(self, vehicle_state_dict)
+            # Exit preparation shares the joint observer's plan station with
+            # every primary/inter-frame path and reference consumer.
+            station=float(self._camera_lane_snapshot['mean'][0])
+            self._lane_change_u=station
+            obs = replace(obs, station_m=station, mandatory_target_lane=target, permitted=bool(obs.permitted and permitted))
         decision = planner.step(obs)
+        if route is not None:route.after_decision(decision)
         self._lane_change_decision = decision
         self._lane_change_path = decision.path
         self._lane_target_index = int(decision.target_lane)
@@ -14551,6 +14611,10 @@ def resolve_start_position_source(track_yaml_path: Optional[str], launch_option:
 def _lane_change_station(owner, vehicle_state_dict) -> Optional[float]:
     """The path's parameter for this frame: the distance travelled since the behaviour layer started counting (`_lane_change_u`, advanced
     once per camera frame), extrapolated by speed × elapsed Unity time for a fresher state (the inter-frame writer). None = no station."""
+    if getattr(owner,'_exit_route_runtime',None) is not None:
+        snapshot=getattr(owner,'_camera_lane_snapshot',{})
+        if not snapshot.get('local_candidate_eligible'):return None
+        return float(snapshot['mean'][0])
     u = getattr(owner, '_lane_change_u', None)
     if u is None:
         return None

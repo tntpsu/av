@@ -46,6 +46,16 @@ public sealed class RoadNetworkGeometry
             stations = (double[])plan.Clone();
         }
 
+        public TrackPath CreateTrackPath(float speedLimit) {
+            var xyz=new List<Vector3>(points);var distance=new List<float> {0f};
+            for(int i=1;i<points.Length;i++)distance.Add(distance[i-1]+Vector3.Distance(points[i-1],points[i]));
+            return new TrackPath(xyz,distance,EnumerableSpeed(points.Length,speedLimit),new List<float>(new float[points.Length])) {
+                SampleSpacing=(float)(LengthPlanM/(points.Length-1)) };
+        }
+        private static List<float> EnumerableSpeed(int count,float speed) {
+            var values=new List<float>();for(int i=0;i<count;i++)values.Add(speed);return values;
+        }
+
         public Vector3 PointAtPlanStation(double station)
         {
             if (!Finite(station) || station < -1e-8 || station > LengthPlanM + 1e-8)

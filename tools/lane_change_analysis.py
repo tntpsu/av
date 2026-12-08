@@ -130,9 +130,14 @@ def target_changes(f: h5py.File, n: Optional[int] = None) -> List[Tuple[int, int
     if tgt is None:
         return []
     out = []
+    route = ((snapshot(f).get('behavior') or {}).get('route_intent') or {})
+    chart_changes = set()
+    if route.get('enabled') is True and route.get('mode') == 'exit':
+        from tools.exit_execution import verified_coordinate_changes
+        chart_changes = verified_coordinate_changes(f)
     valid = tgt >= 0
     for i in range(1, n):
-        if valid[i] and valid[i - 1] and int(round(tgt[i])) != int(round(tgt[i - 1])):
+        if i not in chart_changes and valid[i] and valid[i - 1] and int(round(tgt[i])) != int(round(tgt[i - 1])):
             out.append((i, int(round(tgt[i - 1])), int(round(tgt[i]))))
     return out
 
@@ -179,6 +184,10 @@ def _graded_path_error(f, n):
         return ref
     ref = ref.copy()
     truth, offset = _arr(f, F_RFO, n), _arr(f, F_REF_OFF, n)
+    route = ((snapshot(f).get('behavior') or {}).get('route_intent') or {})
+    if route.get('enabled') is True and route.get('mode') == 'exit':
+        from tools.exit_execution import independent_chart_offsets
+        truth = independent_chart_offsets(f)[:n]
     ref[camera] = (truth-offset)[camera] if truth is not None and offset is not None else np.nan
     return ref
 
@@ -193,6 +202,10 @@ def scored_at_car_series(f: h5py.File, raw: Optional[np.ndarray], n: Optional[in
     if raw is None:
         return raw, info
     raw = np.asarray(raw, dtype=float)
+    route = ((snapshot(f).get('behavior') or {}).get('route_intent') or {})
+    if route.get('enabled') is True and route.get('mode') == 'exit':
+        from tools.exit_execution import independent_target_errors
+        raw = independent_target_errors(f,len(raw))[0]
     n = int(raw.size) if n is None else int(n)
     if mode != "planner_reference" or F_REF_CT not in f:
         return raw, info
@@ -425,10 +438,32 @@ def decision_contract(f: h5py.File) -> Dict[str, Any]:
     viol = []
     frac_source = str(cfg.get("in_lane_fraction_source") or "legacy_constant")
     in_time_rule = str(cfg.get("in_time_prediction") or "commit_speed"); margin_s = float(cfg.get("in_time_margin_s", 0.5) or 0.0)
+    route_report = None
+    route_cfg = ((snapshot(f).get('behavior') or {}).get('route_intent') or {})
+    if route_cfg.get('enabled') is True and route_cfg.get('mode') == 'exit':
+        from tools.route_intent import analyze_route_intent
+        route_report = analyze_route_intent(f)
     for ev in events:
         if ev["kind"] != "commit":
             continue
-        if ev["incentive_mps2"] is not None and np.isfinite(ev["incentive_mps2"]) and ev["incentive_mps2"] <= thr:
+        mandatory = False
+        if route_report is not None:
+            try:
+                from tools.exit_execution import recorded_network
+                network = recorded_network(f); connection = network.topology.connections[route_cfg['connection_id']]
+                row = route_report['rows'][ev['frame']]; traffic = row['traffic']
+                lanes = list(network.topology.roads[connection.from_road].sections[0].layout(0.))
+                required = lanes.index(connection.from_lane); origin = ev['from']; target = ev['to']
+                mandatory = bool(not route_report['failures'] and row['requested'] and row['road_id'] == connection.from_road and
+                    row['state'] == 'prepare_exit' and row['maneuver_authorized'] and
+                    row['station_m'] < connection.decision_station_m and origin is not None and origin != required and
+                    target == origin + (1 if required > origin else -1) and
+                    traffic['fresh'] and traffic['front'] and traffic['side'] and traffic['rear'])
+            except (KeyError,ValueError,TypeError,IndexError):
+                pass
+            if not mandatory:
+                viol.append({'frame':ev['frame'], 'what':'exit commit lacks a valid timely adjacent mandatory request'})
+        if not mandatory and ev["incentive_mps2"] is not None and np.isfinite(ev["incentive_mps2"]) and ev["incentive_mps2"] <= thr:
             viol.append({"frame": ev["frame"], "what": f"commit with incentive {ev['incentive_mps2']:.2f} ≤ Δa_th {thr:.2f}"})
         if ev["safety_margin_mps2"] is not None and np.isfinite(ev["safety_margin_mps2"]) and ev["safety_margin_mps2"] < 0.0:
             viol.append({"frame": ev["frame"], "what": f"commit with safety margin {ev['safety_margin_mps2']:.2f} < 0"})

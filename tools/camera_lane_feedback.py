@@ -111,7 +111,7 @@ def analyze_camera_lane_feedback(f,*,include_commands=True):
             ids=p.get('observed_boundary_ids')
             if not isinstance(ids,dict) or all(ids.get(side) is None for side in ('left','right')):
                 raise ValueError('missing_observed_paint_identity')
-            if p.get('image_reason') not in ('image_updated','image_initialized_course_uncertain'):
+            if p.get('image_reason') not in ('image_updated','image_initialized_course_uncertain','pose_updated_paint_identity_unresolved'):
                 result['degraded_frames'].append(i)
             healthy.append(i)
         except (ValueError,TypeError,KeyError,OverflowError) as error:fail(i,str(error))

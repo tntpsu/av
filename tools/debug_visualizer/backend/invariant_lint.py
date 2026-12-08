@@ -391,15 +391,15 @@ def check_camera_lane_feedback(f: h5py.File) -> Dict[str, Any]:
 def check_route_intent(f: h5py.File) -> Dict[str, Any]:
     from tools.route_intent import analyze_route_intent
     report = analyze_route_intent(f)
-    fid, title = 'route_intent', 'Passive route intent and declared coverage'
+    fid, title = 'route_intent', 'Route intent and declared coverage'
     evidence = ['control/route_intent_json', 'meta/runtime_config_json']
     if not report['requested'] and report['status'] == 'not_requested':
         return _skip(fid, title, evidence, 'O4 passive route contract')
-    detail = f"States {report['states']}; {len(report['failures'])} contract errors; no command authority."
+    detail = f"States {report['states']}; {len(report['failures'])} contract errors; command authority {report.get("command_authority", False)}; physical completion graded separately."
     if report['failures']:
         detail += ' First: ' + str(report['failures'][0])
     return _finding(fid, title, report['status'], detail, value=len(report['failures']),
-                    threshold='valid passive schema, known map identity and explicit coverage/assistance',
+                    threshold='explicit mode/schema, known map identity and native coverage/assistance',
                     fields=evidence, motivated_by='O4 passive route contract')
 
 

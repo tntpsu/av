@@ -97,3 +97,43 @@ def test_independently_sampled_crossed_boundaries_fail_closed():
     evidence = dataclasses.replace(evidence, right_rows_px=evidence.rows_px.copy(), right_x_px=evidence.left_x_px - 1)
     with pytest.raises(ValueError, match='ordered'):
         fit_lane(evidence, calibration, context, gravity)
+
+
+@pytest.mark.parametrize('residue',[0.,1e-12,-1e-12,1e-8])
+def test_centered_joint_solve_is_not_starved_by_near_zero_spawn_roundoff(residue):
+    evidence,calibration,context,gravity,_=scene(0.,0.,0.,.012,.07)
+    result=fit_lane(evidence,calibration,context,gravity,initial_offset_right_m=residue,
+        initial_heading_right_rad=residue,max_evaluations=20,centered_pose=True,include_uncertainty=True)
+    assert result['optimizer_success'] and not result['at_bound']
+    assert result['offset_right_m']==pytest.approx(.07,abs=1e-5)
+    assert result['cross_track_right_m']==pytest.approx(.07,abs=1e-5)
+    assert result['body_heading_right_rad']==pytest.approx(.012,abs=1e-6)
+    assert result['image_residual_p95_px']<.001
+    assert np.linalg.eigvalsh(result['jacobian_covariance_unit_px']).min()>0
+
+
+@pytest.mark.parametrize('case',CASES)
+def test_projection_pose_jacobian_matches_independent_finite_differences(case):
+    from perception.lane_geometry import project
+    evidence,calibration,context,gravity,_=scene(*case)
+    state=np.array([case[4],case[3]]);points=context.left_boundary_xyz
+    uv,jac=project(points,calibration,gravity,*state,with_pose_jacobian=True)
+    np.testing.assert_array_equal(uv,project(points,calibration,gravity,*state))
+    numerical=[]
+    for j in range(2):
+        delta=np.eye(2)[j]*1e-6
+        numerical.append((project(points,calibration,gravity,*(state+delta))-project(points,calibration,gravity,*(state-delta)))/(2e-6))
+    np.testing.assert_allclose(jac,np.stack(numerical,axis=2),atol=2e-5,rtol=2e-6)
+
+
+@pytest.mark.parametrize('case',CASES)
+def test_analytic_joint_fit_keeps_the_same_image_objective_and_pose(case):
+    evidence,calibration,context,gravity,_=scene(*case)
+    options=dict(include_uncertainty=True,centered_pose=True,max_evaluations=20,initial_offset_right_m=1e-12)
+    numeric=fit_lane(evidence,calibration,context,gravity,**options)
+    analytic=fit_lane(evidence,calibration,context,gravity,analytic_pose_jacobian=True,**options)
+    assert analytic['optimizer_success'] and not analytic['at_bound']
+    assert analytic['offset_right_m']==pytest.approx(numeric['offset_right_m'],abs=1e-7)
+    assert analytic['body_heading_right_rad']==pytest.approx(numeric['body_heading_right_rad'],abs=1e-8)
+    assert analytic['image_residual_p95_px']<.001
+    np.testing.assert_allclose(analytic['jacobian_covariance_unit_px'],numeric['jacobian_covariance_unit_px'],rtol=2e-5,atol=1e-9)
