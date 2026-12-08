@@ -3365,5 +3365,58 @@
     "prevention": "Use conservative rejection-only support bounds derived from the existing gates, immutable frame-local memoization, exact accepted-output/complete-state parity, and fresh source-bound performance validation.",
     "detection_method": "Profile, bounded two-candidate search, 658 exact matcher comparisons, four exact estimator sequences and fresh awake/asleep validation",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-08",
+    "commit_summary": "7750a82: Grade connected lanes and traffic challenges from physical evidence",
+    "issue": "Initial exit development used a global lane-count interpretation of branch lane0, and traffic fixture stations were mistakenly relative rather than absolute.",
+    "deduction_eliminated": "Corrected the false ~42.5 LaneCompliance penalty using independent per-road world geometry. Blocked refusal and actual accelerating-follower abort now pass development gates; final qualification is still pending.",
+    "tracks_affected": [
+      "o4_traffic_exit",
+      "o4_blocked_exit",
+      "o4_follower_abort",
+      "o4_curved_exit"
+    ],
+    "root_cause": "Coordinate renumbering and scenario names were treated as adequate evidence without binding the real road geometry, actor positions and post-commit reaction.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Require world-pose/covariance/image-preserving handoff receipts before chart-renumber exemptions; grade physical footprints independently and demand the actual named traffic challenge, including a real commit and abort.",
+    "detection_method": "Retained source-frozen native development failures, independent body/gore projection, recorded per-lane traffic tables and adversarial scoring/receipt tests",
+    "detection_delay_iterations": 3
+  },
+  {
+    "date": "2026-12-08",
+    "commit_summary": "7750a82: Preserve bounded image fitting near a zero-centered lane and actual gore paint",
+    "issue": "A supported stationary center lane could fail to initialize for an entire drive; fork paint hypotheses also omitted rendered diagonal gore markings.",
+    "deduction_eliminated": "Startup fitting now succeeds consistently in retained-image replay; blocked and follower development pilots pass. Actual gore paint can explain unresolved pixels but never supplies a lane/pose anchor. No gate, speed or CNN weight changed.",
+    "tracks_affected": [
+      "o4_blocked_exit",
+      "o4_follower_abort",
+      "o4_stay_mainline",
+      "o4_taper_paint_loss"
+    ],
+    "root_cause": "TRF derived a tiny initial trust radius from near-zero coordinate roundoff, while the static paint representation covered road stripes but omitted non-boundary hatching.",
+    "process_stage": "implementation",
+    "process_sub": "wrong-formula",
+    "prevention": "Optimize pose increments from exact zero under the same bounds/loss/evaluation budget; check derivatives against independent finite differences and preserve separate source-bound boundary/non-boundary paint identities.",
+    "detection_method": "Same-image replay, optimizer rejection reasons, coordinate-roundoff regression tests and physical paint-mesh/support oracle tests",
+    "detection_delay_iterations": 3
+  },
+  {
+    "date": "2026-12-08",
+    "commit_summary": "7750a82: Keep selected-image causality and native deadlines through connected exit delivery",
+    "issue": "Future images could be fused ahead of measured own state, repeated hot work delayed commands, and missing coherent packets slept a full camera interval instead of retaining bounded inter-frame updates.",
+    "deduction_eliminated": "Fresh development mainline availability reaches99.2832% awake and99.2489% asleep; asleep traffic exit99.4420%, sparse paint99.4495% awake/99.3115% asleep. Final whole-drive qualification remains required.",
+    "tracks_affected": [
+      "o4_stay_mainline",
+      "o4_traffic_exit",
+      "o4_taper_paint_loss"
+    ],
+    "root_cause": "Perception, own-sensor, packet and native-input epochs were not treated as separate causal stages; expensive repeated fit/support work consumed the remaining delivery budget.",
+    "process_stage": "implementation",
+    "process_sub": "signal-routing",
+    "prevention": "Hold future captures without restamping, preserve the original200ms expiry on every writer/request retry, trace actual native use, and verify exact-support batching on retained frames before fresh display-specific driving.",
+    "detection_method": "Existing cadence breakdown, client/native event journals, future-capture/inter-frame tests and1220-frame exact hypothesis/availability/joint-mean equivalence",
+    "detection_delay_iterations": 3
   }
 ]
