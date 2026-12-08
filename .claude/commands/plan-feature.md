@@ -2,6 +2,8 @@ Create a detailed, phased implementation plan for a new feature or architecture 
 
 The user's request is: $ARGUMENTS
 
+**Validation scope:** Read `docs/agent/testing.md` before choosing live runs. Use focused changed-behavior, safety-negative and representative-control checks during design, with required code tests and relevant display regimes. Reserve the complete frozen driving matrix for separate unattended milestone qualification, normally overnight. Routine nightly rescoring is different coverage. Report targeted success separately from milestone completion.
+
 ## Step 1 — Understand the problem
 
 Read context before planning:
@@ -240,10 +242,10 @@ Plus:
 - Specify test file name and class name
 
 ### Phase G: E2E Validation
-- Primary track to validate on (the one with the problem)
-- Regression tracks (must not break)
-- Expected score improvement with reasoning
-- Use `/e2e <track>` for each validation run
+- Define the focused design set: changed behavior, relevant safety-negative cases and representative controls, plus affected display/operating regimes. Explain the selection from the actual change.
+- Specify expected improvements and unchanged acceptance gates. Use `/e2e <track>` for selected design runs.
+- Define the separate frozen milestone matrix from the active contract, including required comparisons/default/rollback checks. Plan an unattended overnight window under the user's timing authorization; ordinary nightly rescoring does not supply this matrix.
+- State which evidence is targeted development and which requirements remain pending before promotion.
 - **Scoring-layer plans** (any plan that modifies `tools/drive_summary_core.py`, `tools/scoring_registry.py`, or `tools/analyze/run_gate_and_triage.py`): before running fresh Unity validation, use `/revalidate --golden` to re-score existing golden recordings under the new scoring code. This separates pipeline-drift from controller-change on historical data BEFORE burning Unity cycles, and tells you whether `tests/fixtures/scoring_baselines.json` needs re-freezing. Skip this step and the new Unity runs will be compared against a baseline that was frozen under the old scoring — every delta becomes ambiguous.
 
 ### Phase H: Documentation & Memory

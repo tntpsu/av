@@ -2,6 +2,8 @@ Resolve a scenario alias and output the exact `start_av_stack.sh` command(s) to 
 
 The user's request is: $ARGUMENTS
 
+**Validation scope:** Read `docs/agent/testing.md` before choosing live runs. Use focused changed-behavior, safety-negative and representative-control checks during design, with required code tests and relevant display regimes. Reserve the complete frozen driving matrix for separate unattended milestone qualification, normally overnight. Routine nightly rescoring is different coverage. Report targeted success separately from milestone completion.
+
 ## Step 1 — Resolve the scenario alias
 
 Look up the scenario in `.claude/docs/scenario_registry.md`. Accept fuzzy/natural language names:

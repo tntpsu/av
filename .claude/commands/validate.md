@@ -2,6 +2,8 @@ Run acceptance gate checks for a recording or suite, and return a structured PAS
 
 The user's request is: $ARGUMENTS
 
+**Validation scope:** Read `docs/agent/testing.md` before choosing live runs. Use focused changed-behavior, safety-negative and representative-control checks during design, with required code tests and relevant display regimes. Reserve the complete frozen driving matrix for separate unattended milestone qualification, normally overnight. Routine nightly rescoring is different coverage. Report targeted success separately from milestone completion.
+
 ## Step 1 — Determine what to validate
 
 Parse $ARGUMENTS:
@@ -11,7 +13,7 @@ Parse $ARGUMENTS:
 - If `--gate comfort` → only run comfort gates
 - If `--gate acc` → only run ACC gates
 - If `--gate scoring` → only run scoring regression
-- Default (no flag) → run all applicable gates
+- Default (no flag) → run all applicable gates on the selected recording or explicitly requested suite; this does not expand a design check into a fresh full driving campaign
 
 ## Step 2 — Run the tests
 
@@ -64,17 +66,18 @@ From the `analyze_drive_overall.py` output, extract:
 - Radar detection rate ≥ 95%
 - Lateral regression vs baseline ≤ 0.5 pts
 
-### Scoring regression gates:
+### Scoring regression drift checks:
 - Overall score within ±tolerance of frozen baseline
-- Every layer score ≥ 60
-- Trajectory layer ≥ 80
+- Every layer score ≥60 and Trajectory ≥80 are historical drift-test floors only
+- A good live run and milestone qualification still require every applicable layer at `LAYER_SCORE_MIN_PASS` from `tools/scoring_registry.py` (currently 95), plus the active contract's other gates. Passing 60/80 does not establish qualification.
 
 ## Step 5 — Output validation report
 
 ```
 VALIDATION REPORT — <recording or suite>
 ==========================================
-OVERALL: PASS / FAIL
+OVERALL: PASS / FAIL for the selected scope
+MILESTONE QUALIFICATION: PASS / FAIL / PENDING
 
 Comfort Gates:
   [PASS/FAIL] Accel P95:     <value> m/s²  / 3.0
@@ -92,7 +95,7 @@ ACC Gates (if applicable):
 
 Scoring:
   [PASS/FAIL] Overall score: <value>       / baseline ± tolerance
-  [PASS/FAIL] Trajectory:    <value>       / ≥ 80
+  [PASS/FAIL] All applicable layers: <values> / LAYER_SCORE_MIN_PASS
 
 NEXT STEPS (if FAIL):
   - /diagnose <recording>   → identify root cause

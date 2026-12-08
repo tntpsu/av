@@ -2,6 +2,8 @@ End-to-end: build, run, analyze, and validate a scenario in one shot. Outputs a 
 
 The user's request is: $ARGUMENTS
 
+**Validation scope:** Read `docs/agent/testing.md` before choosing live runs. Use focused changed-behavior, safety-negative and representative-control checks during design, with required code tests and relevant display regimes. Reserve the complete frozen driving matrix for separate unattended milestone qualification, normally overnight. Routine nightly rescoring is different coverage. Report targeted success separately from milestone completion.
+
 ## Step 1 — Resolve scenario (same as /run)
 
 Parse $ARGUMENTS using the alias table in `.claude/docs/scenario_registry.md`. Accept fuzzy names:
@@ -63,20 +65,12 @@ Special cases:
 
 Wait for the run to complete.
 
-**Crash prevention (Unity stability):**
-Unity degrades after ~36 consecutive launch/kill cycles. To prevent segfaults:
-- If this is part of a multi-track validation sweep (e.g., regression testing 5+ tracks), **force a Unity player rebuild every 6 runs** by omitting `--skip-unity-build-if-clean` on every 6th invocation.
-- If the run fails with a segfault (exit code 139 or "Segmentation fault" in output), **force rebuild and retry once**:
-  ```bash
-  ./start_av_stack.sh --build-unity-player \
-    --config config/<overlay>.yaml \
-    --track-yaml tracks/<track>.yml \
-    --duration <seconds>
-  ```
-- If a recording is produced but is < 500KB, treat it as a failed run (empty stub from crashed Unity). Delete it and retry with forced rebuild.
-- When running A/B batches (`run_ab_batch.py` with ≥5 runs), note that the batch script handles its own launches — warn the user if total runs across all tracks in the session exceeds 30.
-
-If the run fails (non-zero exit) after retry, report the error and stop.
+**Capture integrity and recovery:**
+- Frozen qualification uses its registered acquisition runner, pinned player, exact case inputs and durations. Do not substitute generic commands, periodic rebuilds or automatic retries for that contract.
+- Keep a current verified player when its producer sources are unchanged. Rebuild when source changes or a diagnosed build problem require it; a rebuild during qualification changes the pinned artifact and needs a new audit.
+- Preserve every crash log and tiny/empty recording as a failed attempt. Do not delete stubs to hide an invalid capture. A separately labeled development recovery attempt may follow diagnosis; it earns no frozen qualification credit.
+- A functional failure is not rerun unchanged hoping it passes. An environment-only interruption can receive a prospectively audited replacement with identical inputs; retain the original and every valid prefix.
+- Stop and report a nonrecovering failure. Never displace a competing simulator or another agent's display work.
 
 ## Step 3 — Analyze
 

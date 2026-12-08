@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Project Overview
 
-**Last updated:** 2026-12-08 11:59 EST — focused exit qualification passes; full sweep scheduled tonight. Previous: 2026-12-08 10:24 EST — exit timing repair verified in development; fresh qualification pending.
+**Last updated:** 2026-12-08 12:07 EST — reusable targeted-design/overnight-qualification policy linked. Previous: 2026-12-08 11:59 EST — focused exit qualification passes; full sweep scheduled tonight.
+
+**Validation workflow:** Read [testing.md](testing.md) before selecting live runs: targeted design checks, then a separate frozen full milestone qualification, normally overnight. Routine nightly maintenance is different coverage.
 
 **O4 physical exits — focused qualification passes; full sweep tonight:** All16physical exit cases pass in both displays, as do all10feature-on matched comparisons. All10feature-off fork comparators fail and remain reported. The18valid original highway recordings pass partial analysis;60original cells and4default/rollback probes remain. Two display-interrupted recordings are retained without credit. The user requested selective daytime checks and a separate full qualification tonight; the one-time21:00EST task resumes the prepared frozen continuation. Tested executable head9fa283c has exact-head CI success; full7,273Python/four isolated timing/44native checks pass. No CNN/gain/speed/gate/default change. Root rear/side traffic is declared simulator assistance; branch rear/side remains unknown. Full milestone completion, publication and exact-final-head CI remain pending. Report: `data/reports/o4_exit_execution_focused_2026_12_08.json`.
 

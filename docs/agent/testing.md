@@ -1,0 +1,46 @@
+# AV validation workflow
+
+**Last updated:** 2026-12-08 — selective design checks and separately scheduled milestone qualification.
+
+Choose the validation scope before launching Unity. The user's default is focused checks during design and a separate unattended overnight run for the full milestone qualification. Honor an explicit request for a different scope or time. This policy organizes when tests run; the acceptance criteria remain in CLAUDE.md, the scoring registry and the active feature's registered contract.
+
+## During design
+
+Start with the affected unit, integration or existing closed-loop harness checks. Select live cases from the change's causal impact: the changed maneuver, its relevant safety-negative or failure case, and representative unaffected controls. For an exit-preparation change, that can mean an intended/traffic exit, blocked or accelerating-follower refusal/abort, and mainline continuation. Select the actual cases from the current feature contract rather than treating that example as a permanent list.
+
+Expand the focused set when evidence or dependencies warrant it. A shared estimator, steering writer, bridge clock or speed-owner change needs controls from the affected operating conditions. Keep the relevant awake/asleep arms for cadence-sensitive or lateral changes. If one display regime is unavailable, record it as pending and continue useful independent design work. Do not convert every iteration into a complete fresh driving matrix.
+
+Use the registered scenario duration and enough road to include the trigger, maneuver, completion or safe refusal, and settling behavior. An explicitly bounded development clip can answer a narrow mechanism question, but it earns no full-road qualification credit. Never shorten a registered qualification or lengthen it to dilute failures.
+
+Required code checks still follow CLAUDE.md. Targeted live driving does not waive scoring regression, affected controller/harness suites, native tests or full Python/isolated timing checks when the repository requires them. Do not add broad native runs for prose-only changes.
+
+Read existing cross-track results for context, matching the recording's scenario, configuration, producer and source history. Historical data cannot demonstrate a new controller's behavior. It can still support diagnosis; fresh live design checks are needed on the selected changed-code cases. A scorer-only change is first evaluated by offline revalidation, with scoring drift distinguished from behavior change.
+
+## Frozen milestone qualification
+
+After the focused checks pass and the implementation is stable, freeze the executable/model/configuration, native player, maps/assets, acquisition/grading helpers, case IDs and durations required by the milestone contract. Run that complete registered matrix, including both display regimes, comparisons and default/rollback probes when specified. The active contract defines the matrix; a new feature does not silently inherit a different feature's count.
+
+While that run waits for its overnight window, preserve the frozen checkout and artifacts. Continue further design in an isolated checkout or candidate so the queued qualification remains reproducible. Its eventual verdict applies to the tested version; later executable changes need their own appropriate validation.
+
+Schedule the broad run separately for an unattended overnight window using the user's existing authorization and preferences. Verify the saved job, local time and execution environment; account for the existing nightly jobs and repository operating window. Do not change other schedules or assume a reminder runs a local simulator. Keep the selected host available and avoid other computer-use activity during captures. Run captures sequentially, with heavy analysis, builds, tests and video encoding outside the acquisition interval.
+
+Retain valid frozen captures across documentation-only commits and an audited environment interruption. Verify the relevant pins and complete unique case coverage. Keep interrupted recordings without credit, and register any environment-only replacement prospectively with the original inputs. Do not retry a functional failure on unchanged code hoping it passes. Relevant executable drift invalidates the affected evidence and requires an appropriate new qualification; do not silently rebaseline pins.
+
+Development/training data and final qualifying whole drives stay separate. Keep all failures, raw receipts and explicit simulated/ground-truth assistance. A chart label, observer flag or partial pass cannot establish physical maneuver completion.
+
+## Routine nightly maintenance
+
+The normal code-test job and road/traffic sweeps have different coverage. The sweeps primarily recheck saved recordings and have bounded fresh-run budgets, documented in [SCRIPT_RUNBOOK](../SCRIPT_RUNBOOK.md). They do not automatically capture the complete fresh matrix in both display regimes. Report actual new captures and actual source freshness. Do not call saved-recording rescoring a fresh end-to-end run, or turn every maintenance night into a full milestone campaign.
+
+## Reporting and release
+
+State the purpose, cases/display regimes exercised, source/configuration and verdict. Distinguish targeted design checks passed, full qualification pending, and full qualification passed. Include deferred cases and retained failures. Keep the existing safety, uncertainty, freshness, comfort and score gates unchanged.
+
+Do not declare the milestone released or complete until all of its required qualification, evidence publication, default/rollback checks and exact-final-head CI requirements actually pass. A documentation/skill update needs documentation and skill validation, not a repeat of previously qualified native driving.
+
+## Entry points
+
+- Codex: the local `av-validation-workflow` skill routes here.
+- Claude: `/iterate`, `/plan-feature`, `/run`, `/e2e` and `/validate` route here; `/revalidate` remains the offline scorer check.
+- Current case lists, source flags, model identity and display requirements: [current state](current_state.md), [architecture](architecture.md), [roadmap](roadmap.md), and the active plan they reference.
+- Script behavior and routine nightly coverage: [SCRIPT_RUNBOOK](../SCRIPT_RUNBOOK.md).

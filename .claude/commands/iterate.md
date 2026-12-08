@@ -2,6 +2,8 @@ Autonomous improvement loop: diagnose, fix, and validate until a goal is met acr
 
 The user's request is: $ARGUMENTS
 
+**Validation scope:** Read `docs/agent/testing.md` before choosing live runs. Use focused changed-behavior, safety-negative and representative-control checks during design, with required code tests and relevant display regimes. Reserve the complete frozen driving matrix for separate unattended milestone qualification, normally overnight. Routine nightly rescoring is different coverage. Report targeted success separately from milestone completion.
+
 ## Step 0 — Parse request
 
 Extract from $ARGUMENTS:
@@ -15,7 +17,7 @@ If no target track specified, ask the user.
 
 ## Step 1 — BASELINE (run once at start)
 
-Before changing anything, establish the current state of ALL tracks.
+Establish the baseline for the changed behavior and selected controls. Read existing cross-track results for context; fresh live baselines are limited to the focused design set until the milestone candidate is frozen.
 
 ### 1a — Read existing recordings
 
@@ -37,7 +39,7 @@ For tracks without recent recordings, note them as "no baseline."
 
 1. Check when the recording was made: `ls -lt data/recordings/*.h5`
 2. Check when key source files were last modified: `git log -1 --format=%ci control/regime_selector.py control/pid_controller.py av_stack/orchestrator.py trajectory/inference.py`
-3. If ANY **controller/trajectory** code file was modified AFTER the recording was created → the recording cannot validate the code change. Re-run `/e2e` on that track first.
+3. A recording predating a relevant **controller/trajectory** change cannot validate that new behavior. It may still inform diagnosis. Acquire fresh `/e2e` runs for the selected design cases; do not launch every historical track merely to refresh the context table. Relevant source pins and runtime snapshots, not a documentation-only commit date, determine evidence reuse.
 4. If ANY **scoring** code file was modified after the recording (`tools/drive_summary_core.py`, `tools/scoring_registry.py`, `tools/analyze/run_gate_and_triage.py`) → run **`/revalidate <recording>`** first. The score you see from `analyze_drive_overall.py` reflects the NEW scoring, not the recording's as-recorded score. Diffing that against a pre-scoring-change baseline gives a false result. `/revalidate` classifies the delta as pipeline-drift vs controller-change and tells you whether the baseline needs updating before you can trust any iterate-loop outcome.
 
 This prevents two mistakes:
@@ -74,7 +76,7 @@ This envelope is the reference for predicting impact of any fix.
 
 ### 1d — Identify all tracks below goal
 
-Don't just focus on the target — list every track that fails the goal. Check if they share symptoms.
+Read known cross-track failures for shared symptoms. Expand the design test set when the mechanism crosses a shared boundary. Record unrelated failures as follow-ups unless the user requested a global repair; the full frozen milestone matrix remains a separate gate.
 
 ---
 
@@ -531,6 +533,8 @@ If tests fail, fix before proceeding to validation.
 
 ## Step 6 — VALIDATE
 
+Choose the focused design cases before starting this step. Include the changed maneuver, relevant unsafe/refusal/abort behavior and representative unaffected controls; add affected display/operating conditions. Full fresh driving coverage belongs to the frozen milestone run in `docs/agent/testing.md`.
+
 ### 6a — Run target track
 Use the `/e2e` skill workflow:
 ```
@@ -539,13 +543,7 @@ Use the `/e2e` skill workflow:
 
 ### 6a1 — Run duration sanity check
 
-**CRITICAL:** Before running `/e2e`, verify the run duration matches the track geometry:
-
-- **Non-looping tracks** (e.g., sloop — net 0° heading, car drives off end after ~1.5 laps): use `--duration 60` for a single clean lap. Duration 120 produces ~1740 frames that hit track-end geometry → OOL events and inflated RMSE.
-- **Looping tracks** (e.g., mixed_radius, highway): can use longer durations, but prefer single-lap runs for consistency. Duration 120 on mixed produces 2-lap runs that average more tracking errors.
-- **Default:** Use `--duration 60` unless you have a specific reason for longer runs. Single-lap scores are more stable and comparable across iterations.
-
-Check track geometry: `tracks/<track>.yml` — if the waypoints don't form a closed circuit, the track doesn't loop.
+Use the registered scenario duration and enough geometry to include the trigger, complete maneuver/refusal and recovery. Inspect open-track endpoints before capture. A bounded development window can answer a narrow question, but cannot earn whole-road qualification credit. Generic 60 s defaults do not override registered 90 s scenarios, complete corridor drives or frozen qualification durations. Never lengthen a qualification run to dilute failures.
 
 ### 6a2 — Validate code changes BEFORE tuning
 
@@ -593,8 +591,9 @@ Goal met: <target> all layers >= 95
 No regressions detected.
 
 Remaining tracks below goal: <list or "none">
-→ If none: ALL DONE
-→ If some: continue with next target (set target = worst failing track)
+→ Report TARGETED DESIGN CHECKS PASSED when the focused set passes.
+→ Keep required full milestone qualification explicitly pending until its registered matrix passes.
+→ Continue with another target only within the user-requested scope or a demonstrated shared regression.
 ============================================================
 ```
 
@@ -709,10 +708,10 @@ If goal is not met and no guard has stopped the loop:
 - Increment iteration counter
 - Return to Step 2 (DIAGNOSE) with updated recordings
 
-If goal IS met on target track:
-- Check: are there other tracks below goal (from step 1d)?
-- If yes: set target to the worst failing track, return to step 2
-- If no: proceed to step 10
+If the focused design goal is met:
+- Resolve demonstrated regressions caused by this change.
+- Keep unrelated failures as follow-ups unless included in the requested goal.
+- Proceed to Step 10 with a targeted-design verdict; queue the frozen full matrix separately when milestone qualification is required.
 
 ---
 
@@ -739,9 +738,10 @@ Remaining work:
   - <any exposed latent issues to address>
 
 Promotion checklist:
-  [ ] Update baselines: tests/fixtures/scoring_baselines.json
+  [ ] Update baselines only when justified by qualified evidence and scorer provenance
   [ ] Update docs: docs/agent/current_state.md
-  [ ] Run full test suite: pytest tests/ -v
+  [ ] Complete code checks required by CLAUDE.md, with solve-timing tests isolated
+  [ ] Complete the frozen full driving matrix before milestone promotion; report pending overnight work explicitly
   [ ] Log fixes: /log-fix for each fix applied (updates improvement_log.json)
   [ ] Commit changes
 ============================================================
