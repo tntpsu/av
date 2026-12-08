@@ -1,6 +1,6 @@
 # O4 highway exits and on-ramp merges — implementation plan
 
-Prepared 2026-12-06; updated 2026-12-08. Topology/passive intent, connected geometry, source-bound junction rendering and continuous joint moving-junction perception are implemented and validated in shadow. No branch controller is enabled. Shared physical branch path/collider and live all-writer integration, followed by actual exit qualification, precede merges. Latest contract/evidence: `o4-moving-junction-perception-2026-12-07.md` and `data/reports/o4_moving_junction_perception_2026-12-07.json`. Canonical outcome: `docs/agent/roadmap.md` O4. Runtime default, speeds, controller and sensors remain unchanged.
+Prepared 2026-12-06; updated 2026-12-08. Camera-led mainline feedback is released. Physical exits pass focused native qualification; the complete frozen matrix is scheduled separately for 21:00 EST. An isolated on-ramp advisory planner now passes targeted headless development checks; live merge integration follows qualified exits. Canonical outcome: `docs/agent/roadmap.md` O4. Keep the waiting exit candidate frozen.
 
 The car must reach its intended exit lane before the gore, follow the exit branch continuously, and merge from an on-ramp when a valid gap exists. A blocked or late exit stays on the mainline and reports a missed exit. Unknown rear/side traffic is not a clear gap. The current simulation retains explicit assisted localization and GT lane-traffic tables; camera/front radar alone do not establish rear coverage.
 
@@ -33,6 +33,8 @@ Reuse the existing lane-change planner and all-writer path interface to reach th
 Register controlled cases before implementation: intended exit, stay on mainline beside an exit, blocked exit, late request/missed exit, curved exit, taper/paint loss and a follower-triggered aborted preparation. Passing the gore must never provoke a forced crossing or abrupt path jump.
 
 ## Third slice: on-ramp merges
+
+The first advisory planning component is implemented in isolated branch `codex/onramp-gap-planner`. Its detailed contract, acceptance results and subsequent native-integration gates are in [the on-ramp gap/speed plan](o4-onramp-gap-speed-planner-2026-12-08.md). All 18 headless cells and 239 focused tests pass; these results provide no physical merge or new sensor qualification. Preserve the frozen exit checkout until its scheduled qualification completes.
 
 Add a merge intention and gap-wait state using the same traffic/behavior abstraction. Require valid relevant traffic coverage, match the available gap using the existing speed planner, and commit through the existing lane-change path machinery. Define the safe wait/abort behavior before enabling the merge. Record whether rear/side evidence is simulated assistance or unavailable.
 

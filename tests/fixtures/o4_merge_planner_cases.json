@@ -1,0 +1,19 @@
+{
+  "schema_version": "merge_planner_development_cases_v1",
+  "scope": "headless advisory planning; no physical merge or live perception qualification",
+  "config": "config/acc_highway.yaml",
+  "posted_limit_mps": 12.0,
+  "source_lane_clear": true,
+  "geometry": {"connection_id": "ramp_to_main", "frame_id": "common-chart", "target_road_id": "main", "source_lane": 0, "target_lane": 1, "lane_count": 2, "lane_width_m": 3.6, "start_m": 100.0, "end_m": 300.0, "hold_m": 295.0},
+  "cases": [
+    {"id": "free_gap", "primary": true, "station_m": 0, "speed_mps": 8, "duration_s": 25, "actors": [{"id": "leader", "station_m": 300, "speed_mps": 12}, {"id": "follower", "station_m": -100, "speed_mps": 12}], "expect": {"initial": "approach", "commit": true, "abort": false}},
+    {"id": "occupied_gap", "primary": true, "station_m": 100, "speed_mps": 12, "duration_s": 15, "actors": [{"id": "alongside", "station_m": 100, "speed_mps": 12}], "expect": {"initial": "wait", "initial_clear": false}},
+    {"id": "fast_follower", "primary": true, "station_m": 100, "speed_mps": 12, "duration_s": 15, "actors": [{"id": "fast", "station_m": 85, "speed_mps": 25}], "expect": {"initial": "wait", "initial_clear": false}},
+    {"id": "closing_gap_after_commit", "primary": true, "station_m": 100, "speed_mps": 12, "duration_s": 15, "actors": [{"id": "leader", "station_m": 300, "speed_mps": 12}, {"id": "follower", "station_m": 40, "speed_mps": 10, "accel_after_commit_s": 0.1, "accel_mps2": 8, "maximum_speed_mps": 25}], "expect": {"initial": "ready", "commit": true, "abort": true}},
+    {"id": "blocked_merge", "primary": true, "station_m": 100, "speed_mps": 12, "duration_s": 15, "permitted": false, "actors": [], "expect": {"initial": "wait", "never_ready": true, "commit": false}},
+    {"id": "stopped_mainline", "primary": true, "station_m": 100, "speed_mps": 12, "duration_s": 15, "stopped_queue": {"first_m": 100, "last_m": 400, "spacing_m": 7}, "actors": [], "expect": {"initial": "wait", "never_ready": true, "commit": false}},
+    {"id": "rear_unavailable", "primary": true, "station_m": 100, "speed_mps": 12, "duration_s": 15, "rear": false, "actors": [], "expect": {"initial": "unavailable", "never_ready": true, "commit": false}},
+    {"id": "slower_gap_speed_match", "primary": false, "station_m": 0, "speed_mps": 8, "duration_s": 30, "actors": [{"id": "leader", "station_m": 55, "speed_mps": 8}, {"id": "follower", "station_m": -40, "speed_mps": 8}], "expect": {"initial": "approach", "commit": true, "abort": false, "initial_speed_ceiling_mps": 8}},
+    {"id": "late_closing_gap", "primary": false, "station_m": 100, "speed_mps": 12, "duration_s": 15, "actors": [{"id": "leader", "station_m": 300, "speed_mps": 12}, {"id": "follower", "station_m": 40, "speed_mps": 10, "accel_after_commit_s": 2.4, "accel_mps2": 8, "maximum_speed_mps": 25}], "expect": {"initial": "ready", "commit": true, "abort": false, "past_abort_point": true}}
+  ]
+}

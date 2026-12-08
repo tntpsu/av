@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Project Overview
 
-**Last updated:** 2026-12-08 12:07 EST — reusable targeted-design/overnight-qualification policy linked. Previous: 2026-12-08 11:59 EST — focused exit qualification passes; full sweep scheduled tonight.
+**Last updated:** 2026-12-08 14:26 EST — isolated on-ramp advisory development passes. Previous: 2026-12-08 12:07 EST — reusable targeted-design/overnight-qualification policy linked.
+
+**O4 on-ramp advisory planning — isolated development pass:** The `codex/onramp-gap-planner` branch adds a reusable gap/speed adviser without runtime command authority. All 14 primary cells and four controls pass in two offline time-step patterns, including slower-flow speed matching, early reachable abort and explicit late/past-abort reporting. The 239 focused tests pass; 321 independent forward gap checks pass. Fresh complete target-lane coverage and explicit source-approach clearance are required. Existing velocity-profile, IDM/MOBIL and lane-change owners remain unchanged. This is headless evidence using declared `gt_lane_table` assistance, not live projection, camera delivery or physical merge qualification. The original exit checkout and its 21:00 EST qualification stay frozen. Plan: `docs/plans/o4-onramp-gap-speed-planner-2026-12-08.md`; report: `data/reports/o4_onramp_planner_development_2026_12_08.json`. Branch publication and exact-head CI are recorded on the draft PR; native integration follows qualified exits.
 
 **Validation workflow:** Read [testing.md](testing.md) before selecting live runs: targeted design checks, then a separate frozen full milestone qualification, normally overnight. Routine nightly maintenance is different coverage.
 
@@ -16,7 +18,7 @@
 
 **Historical command-timing checkpoint — 2026-12-06:** Six fresh highway/hairpin/hill ×awake/asleep cells PASS with7,722images and7,723verified first physics-input commands; camera+interframe writers exercised in every cell, zero event gaps/conflicting IDs/collision/e-stop/lintFAIL or physical asleep wakes. Python queue/send events and Unity receive/input-copy/physics use are distinct; held commands retain first application time and growing sampled image age. Both initial launch and mixed-callback clock-check misses remain preserved. Full6,714pass/16skip/8xfail; isolated4pass+existingXPASS; Unity6EditModepasses. Neural weights/config/control laws/scoring unchanged; runtime steering remainslane_model. Uncertainty calibration, boundary association, all-writer camera integration and paired/39x2closed-loop qualification remain before O4. `docs/plans/perception-command-clock-report-2026-12-06.md`, `data/reports/perception_command_clock_validation_2026-12-06.json`.
 
-**Current work:** Qualify the opt-in physical exit implementation on fresh whole drives while preserving the camera-led mainline default. Merges follow qualified exits.
+**Current work:** Complete the isolated advisory-planning review/CI while the frozen physical exit qualification waits for 21:00 EST. Live merge integration follows qualified exits.
 
 ---
 

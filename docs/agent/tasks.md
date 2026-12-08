@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-08 11:59 EST — focused exit qualification passes; full sweep scheduled tonight. Previous: 2026-12-08 10:24 EST — exit timing repair verified in development; fresh qualification pending.
+**Last updated:** 2026-12-08 14:26 EST — isolated on-ramp advisory development passes. Previous: 2026-12-08 11:59 EST — focused exit qualification passes; full sweep scheduled tonight.
+
+**O4 on-ramp advisory planning — isolated development pass:** The `codex/onramp-gap-planner` branch adds a reusable gap/speed adviser without runtime command authority. All 14 primary cells and four controls pass in two offline time-step patterns, including slower-flow speed matching, early reachable abort and explicit late/past-abort reporting. The 239 focused tests pass; 321 independent forward gap checks pass. Fresh complete target-lane coverage and explicit source-approach clearance are required. Existing velocity-profile, IDM/MOBIL and lane-change owners remain unchanged. This is headless evidence using declared `gt_lane_table` assistance, not live projection, camera delivery or physical merge qualification. The original exit checkout and its 21:00 EST qualification stay frozen. Plan: `docs/plans/o4-onramp-gap-speed-planner-2026-12-08.md`; report: `data/reports/o4_onramp_planner_development_2026_12_08.json`. Branch publication and exact-head CI are recorded on the draft PR; native integration follows qualified exits.
 
 **O4 physical exits — focused qualification passes; full sweep tonight:** All16physical exit cases pass in both displays, as do all10feature-on matched comparisons. All10feature-off fork comparators fail and remain reported. The18valid original highway recordings pass partial analysis;60original cells and4default/rollback probes remain. Two display-interrupted recordings are retained without credit. The user requested selective daytime checks and a separate full qualification tonight; the one-time21:00EST task resumes the prepared frozen continuation. Tested executable head9fa283c has exact-head CI success; full7,273Python/four isolated timing/44native checks pass. No CNN/gain/speed/gate/default change. Root rear/side traffic is declared simulator assistance; branch rear/side remains unknown. Full milestone completion, publication and exact-final-head CI remain pending. Report: `data/reports/o4_exit_execution_focused_2026_12_08.json`.
 
@@ -12,9 +14,9 @@
 
 
 
-## O4 next slice — physical branch and live handoff qualification
+## O4 follow-up — frozen exits, then native merge integration
 
-Joint moving estimation and uncertainty are validated in research shadow; see `docs/plans/o4-moving-junction-perception-2026-12-07.md`. Implement a shared physical branch path/collider and connect the continuous reference through every existing steering writer. Preserve genuine paint-identity ambiguity, assisted scalar localization, source isolation, image/own-input deadlines and full covariance. Coordinate choice never certifies observed road membership or maneuver completion. Qualify actual native command timing/availability and all eight registered physical exits plus the original 39×2 matrix in both display states before any promotion. Keep CNN/gains/speeds/scoring fixed. On-ramp merges follow exits, with declared rear/side assistance or unavailable evidence.
+The physical exit implementation has passed focused native checks; complete its separately scheduled frozen full matrix and release gates before changing that checkout. In parallel, the isolated on-ramp advisory planner passes its fixed headless cases and relevant regressions. Finish branch review and exact-head CI. Then define live common-frame traffic projection and source-approach coverage, shadow runtime recording, independently graded native merge scenarios and safe handling of hazards beyond the reachable abort. Do not infer physical merge qualification from advisory readiness. See the two O4 plans and the development report linked above.
 
 ## O4 slice1 follow-up: unqualified free-lane contract fixture
 
