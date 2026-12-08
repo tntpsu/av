@@ -3447,5 +3447,21 @@
     "prevention": "Maintain one canonical AV testing policy linked from the agent README, the local Codex validation workflow and Claude design/run/validation commands; report partial versus full evidence and preserve source/display contracts.",
     "detection_method": "User workflow review, inspection of existing command guidance and actual nightly fresh-run budgets; skill validator, link checks and frozen-input verification",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-08",
+    "commit": "9d114ce8d92c7c1c08d0a322ca3dba3e3f82bda8",
+    "commit_summary": "Add advisory on-ramp gap and speed planning with strict source and execution contracts",
+    "issue": "An empty target lane did not establish source-ramp clearance; invalid own state could earn a holding claim, and malformed or shape-changing harness execution paths could be accepted as matching a ready proposal.",
+    "deduction_eliminated": "No scoring deduction or physical merge improvement claimed. Final headless pack 18/18, 321 independent gap checks and 239 focused tests pass; the active runtime and frozen exit candidate are unchanged.",
+    "tracks_affected": [
+      "headless o4_merge_planner_cases; no native drive"
+    ],
+    "root_cause": "Safety-relevant scene assumptions and execution attribution were initially implicit or only partially validated. Production behavior owners cannot supply missing source evidence or prove an arbitrary caller receipt.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Require fresh, explicitly framed target traffic and source-approach clearance before readiness or holding claims; validate finite complete path geometry, declared lane endpoints and stable shape. Keep proposals, owner receipts and independently qualified physical execution separate. Use targeted adversarial checks during design and frozen native qualification for release.",
+    "detection_method": "Adversarial contract review, retained failing tests, final fixed scenario pack with independent dense forward gap checks",
+    "detection_delay_iterations": 1
   }
 ]
