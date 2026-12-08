@@ -1,0 +1,3885 @@
+{
+  "schema_version": "physical_exit_focused_qualification_checkpoint_v1",
+  "status": "FOCUSED_PASS_FULL_HIGHWAY_QUALIFICATION_PENDING",
+  "created_at": "2026-12-08T11:59:20.101996-05:00",
+  "goal_complete": false,
+  "full_highway_qualified": false,
+  "tested_code_head": "9fa283c0d4f3027361276d3bd4d07575cb75b0d7",
+  "tested_code_ci": {
+    "repo": "tntpsu/av",
+    "commit_sha": "9fa283c0d4f3027361276d3bd4d07575cb75b0d7",
+    "event": "push",
+    "run_id": 48093268812,
+    "run_number": 250,
+    "status": "completed",
+    "conclusion": "success",
+    "verified_at": "2026-12-08T15:57:04.643487+00:00",
+    "url": "https://github.com/tntpsu/av/actions/runs/48093268812",
+    "method": "Connected GitHub exact-commit workflow runs and all job steps"
+  },
+  "groups": {
+    "exits": {
+      "verdict": {
+        "status": "PASS",
+        "qualifying": true,
+        "complete": true,
+        "planned_cells": 16,
+        "assessed_cells": 16,
+        "required_passes": 16,
+        "required_cells": 16,
+        "comparator_failures": [],
+        "failures": [],
+        "plan_sha256": "05bfaee167a69bcda9fdf3c10bcc75880402a24522bef6504e54f11e0d21bc76"
+      },
+      "plan_sha256": "05bfaee167a69bcda9fdf3c10bcc75880402a24522bef6504e54f11e0d21bc76",
+      "assessment_sha256": "2162fa151263a34f6bf17fac994027c4a299dbf1c7a29134a2d560caccfb98ca",
+      "results": [
+        {
+          "cell": {
+            "id": "awake_intended_exit",
+            "kind": "exit",
+            "case": "intended_exit",
+            "regime": "awake",
+            "track": "tracks/exits/o4_intended_exit.yml",
+            "duration_s": 90,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/intended_exit/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/intended_exit/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/intended_exit/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 99.58814233590928,
+            "Trajectory": 98.92426374866982,
+            "Control": 99.99998364066758,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "intended_exit",
+            "status": "PASS",
+            "failures": [],
+            "frames": 1494,
+            "moving_frames": 1461,
+            "native_moving_camera_availability_pct": 99.7262149212868,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.029866158486284267,
+            "physical_exit_completed": true,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1032.1150723221797,
+            "end_branch_station_m": 241.47524424002884,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 407,
+              "prepare_exit": 225,
+              "exit_selected": 400,
+              "exit_following": 457
+            },
+            "scenario_evidence": {
+              "commit_frames": [
+                325,
+                579
+              ],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.7262149212868,
+            "moving_frames": 1461,
+            "available_frames": 1489,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/000_awake_intended_exit/recordings/recording_20261208_102537.h5",
+          "recording_sha256": "143fee52f822931e85c11898ea45dfa2d3fbc6b7555d360c03818175fcd1349a"
+        },
+        {
+          "cell": {
+            "id": "awake_traffic_exit",
+            "kind": "exit",
+            "case": "traffic_exit",
+            "regime": "awake",
+            "track": "tracks/exits/o4_traffic_exit.yml",
+            "duration_s": 90,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/traffic_exit/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/traffic_exit/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/traffic_exit/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 99.56947952046836,
+            "Trajectory": 98.94757567137346,
+            "Control": 99.99998630459685,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "traffic_exit",
+            "status": "PASS",
+            "failures": [],
+            "frames": 1552,
+            "moving_frames": 1510,
+            "native_moving_camera_availability_pct": 99.47019867549669,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.031607569462467566,
+            "physical_exit_completed": true,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1031.5270897438816,
+            "end_branch_station_m": 240.74629797759818,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 446,
+              "prepare_exit": 226,
+              "exit_selected": 414,
+              "exit_following": 461
+            },
+            "scenario_evidence": {
+              "commit_frames": [
+                370,
+                622
+              ],
+              "abort_frames": [],
+              "unsafe_gap_frames": [],
+              "moving_nearby_front_traffic": true,
+              "moving_nearby_rear_traffic": true
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.47019867549669,
+            "moving_frames": 1510,
+            "available_frames": 1547,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/001_awake_traffic_exit/recordings/recording_20261208_102652.h5",
+          "recording_sha256": "49548324a54b5f45bacfa30c3384c80475dce0a57fa4a31d9c31924b32194f19"
+        },
+        {
+          "cell": {
+            "id": "awake_stay_mainline",
+            "kind": "exit",
+            "case": "stay_mainline",
+            "regime": "awake",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 40,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/stay_mainline/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 99.01971757603191,
+            "Trajectory": 99.45921340274329,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "stay_mainline",
+            "status": "PASS",
+            "failures": [],
+            "frames": 912,
+            "moving_frames": 875,
+            "native_moving_camera_availability_pct": 99.31428571428572,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.018576123415646073,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1219.2992246418062,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 907
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.31428571428572,
+            "moving_frames": 875,
+            "available_frames": 907,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/002_awake_stay_mainline/recordings/recording_20261208_102808.h5",
+          "recording_sha256": "ec69ba8e7b5220d619cb1fe5429df59fb844df768459967f133dd669637fe448"
+        },
+        {
+          "cell": {
+            "id": "awake_blocked_exit",
+            "kind": "exit",
+            "case": "blocked_exit",
+            "regime": "awake",
+            "track": "tracks/exits/o4_blocked_exit.yml",
+            "duration_s": 90,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/blocked_exit/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/blocked_exit/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/blocked_exit/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.74554172238811,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "blocked_exit",
+            "status": "PASS",
+            "failures": [],
+            "frames": 2046,
+            "moving_frames": 2006,
+            "native_moving_camera_availability_pct": 99.95014955134596,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.007939553356935818,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": false,
+            "end_root_station_m": 1204.6731508436133,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 602,
+              "prepare_exit": 49,
+              "missed_exit": 1390
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": [
+                607,
+                608,
+                609,
+                610,
+                611,
+                612,
+                613,
+                614,
+                615,
+                616,
+                617,
+                618,
+                619,
+                620,
+                621,
+                622,
+                623,
+                624,
+                625,
+                626,
+                627,
+                628,
+                629,
+                630,
+                631,
+                632,
+                633,
+                634,
+                635,
+                636,
+                637,
+                638,
+                639,
+                640,
+                641,
+                642,
+                643,
+                644,
+                645,
+                646,
+                647,
+                648,
+                649,
+                650,
+                651,
+                652,
+                653,
+                654,
+                655
+              ]
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.95014955134596,
+            "moving_frames": 2006,
+            "available_frames": 2041,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/003_awake_blocked_exit/recordings/recording_20261208_102857.h5",
+          "recording_sha256": "655bc4e8ec4476f99f6b1798f7cb4a41aaf8e059c3e06049021ef717748004d1"
+        },
+        {
+          "cell": {
+            "id": "awake_late_missed_exit",
+            "kind": "exit",
+            "case": "late_missed_exit",
+            "regime": "awake",
+            "track": "tracks/exits/o4_late_missed_exit.yml",
+            "duration_s": 40,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/late_missed_exit/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/late_missed_exit/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/late_missed_exit/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.4984644356158,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "late_missed_exit",
+            "status": "PASS",
+            "failures": [],
+            "frames": 931,
+            "moving_frames": 895,
+            "native_moving_camera_availability_pct": 100.0,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.018742650481451406,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": false,
+            "end_root_station_m": 1105.44161838096,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 156,
+              "missed_exit": 770
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 100.0,
+            "moving_frames": 895,
+            "available_frames": 926,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/004_awake_late_missed_exit/recordings/recording_20261208_103036.h5",
+          "recording_sha256": "d9f336cdfc10b73665be3d41ae4459b7a260994b77dab426af5245167403a62a"
+        },
+        {
+          "cell": {
+            "id": "awake_curved_exit",
+            "kind": "exit",
+            "case": "curved_exit",
+            "regime": "awake",
+            "track": "tracks/exits/o4_curved_exit.yml",
+            "duration_s": 40,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/curved_exit/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/curved_exit/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/curved_exit/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 97.5310980791768,
+            "Trajectory": 99.68953264583064,
+            "Control": 99.99999681020535,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "curved_exit",
+            "status": "PASS",
+            "failures": [],
+            "frames": 582,
+            "moving_frames": 547,
+            "native_moving_camera_availability_pct": 99.6343692870201,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.00789511002836945,
+            "physical_exit_completed": true,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1031.934031253167,
+            "end_branch_station_m": 241.25048231726316,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "exit_selected": 81,
+              "exit_following": 496
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.6343692870201,
+            "moving_frames": 547,
+            "available_frames": 577,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/005_awake_curved_exit/recordings/recording_20261208_103125.h5",
+          "recording_sha256": "106c0cf3d518f53c75b34ab9fa801d9f48569b80eb2ea2790636f1982ab0abc2"
+        },
+        {
+          "cell": {
+            "id": "awake_taper_paint_loss",
+            "kind": "exit",
+            "case": "taper_paint_loss",
+            "regime": "awake",
+            "track": "tracks/exits/o4_taper_paint_loss.yml",
+            "duration_s": 40,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/taper_paint_loss/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/taper_paint_loss/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/taper_paint_loss/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 98.81408720250973,
+            "Trajectory": 99.61030632466465,
+            "Control": 99.99999905439212,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "taper_paint_loss",
+            "status": "PASS",
+            "failures": [],
+            "frames": 571,
+            "moving_frames": 537,
+            "native_moving_camera_availability_pct": 99.62756052141528,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.01284384995764798,
+            "physical_exit_completed": true,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1032.1532558150725,
+            "end_branch_station_m": 241.52355718068128,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "exit_selected": 80,
+              "exit_following": 486
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.62756052141528,
+            "moving_frames": 537,
+            "available_frames": 566,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/006_awake_taper_paint_loss/recordings/recording_20261208_103159.h5",
+          "recording_sha256": "43c63ec0e15bc7bd58737949f6706a4d564fcc8901fd7f48fe558bc5da7f2ff7"
+        },
+        {
+          "cell": {
+            "id": "awake_follower_abort",
+            "kind": "exit",
+            "case": "follower_abort",
+            "regime": "awake",
+            "track": "tracks/exits/o4_follower_abort.yml",
+            "duration_s": 90,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/follower_abort/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/follower_abort/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/follower_abort/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 98.9318270293023,
+            "Control": 99.99997599269261,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "follower_abort",
+            "status": "PASS",
+            "failures": [],
+            "frames": 2053,
+            "moving_frames": 2013,
+            "native_moving_camera_availability_pct": 99.95032290114257,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.01937508820184425,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": false,
+            "end_root_station_m": 1204.8512691038634,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 601,
+              "prepare_exit": 45,
+              "abort": 1402
+            },
+            "scenario_evidence": {
+              "commit_frames": [
+                628
+              ],
+              "abort_frames": [
+                651
+              ],
+              "unsafe_gap_frames": [],
+              "post_commit_abort_frames": [
+                651
+              ],
+              "actor_accelerated_before_abort": true
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.95032290114257,
+            "moving_frames": 2013,
+            "available_frames": 2048,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/007_awake_follower_abort/recordings/recording_20261208_103234.h5",
+          "recording_sha256": "715ac480966ce5aa93488f7ac869a5f6d28d369c940156b95f12fd8c7c32537d"
+        },
+        {
+          "cell": {
+            "id": "asleep_intended_exit",
+            "kind": "exit",
+            "case": "intended_exit",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_intended_exit.yml",
+            "duration_s": 90,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/intended_exit/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/intended_exit/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/intended_exit/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 99.74425044392613,
+            "Trajectory": 99.04738745786082,
+            "Control": 99.99999363053801,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "intended_exit",
+            "status": "PASS",
+            "failures": [],
+            "frames": 1645,
+            "moving_frames": 1608,
+            "native_moving_camera_availability_pct": 99.93781094527363,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.030146739718358795,
+            "physical_exit_completed": true,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1031.8162365144321,
+            "end_branch_station_m": 241.10517352667225,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 448,
+              "prepare_exit": 241,
+              "exit_selected": 449,
+              "exit_following": 502
+            },
+            "scenario_evidence": {
+              "commit_frames": [
+                354,
+                633
+              ],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.93781094527363,
+            "moving_frames": 1608,
+            "available_frames": 1640,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/008_asleep_intended_exit/recordings/recording_20261208_103415.h5",
+          "recording_sha256": "695c4b21593651fc38b43582fdb914f61f5b828ca4a6712bd149fd2b0b1eb509"
+        },
+        {
+          "cell": {
+            "id": "asleep_traffic_exit",
+            "kind": "exit",
+            "case": "traffic_exit",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_traffic_exit.yml",
+            "duration_s": 90,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/traffic_exit/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/traffic_exit/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/traffic_exit/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 99.8013828158546,
+            "Trajectory": 99.03942355561266,
+            "Control": 99.99999596932582,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "traffic_exit",
+            "status": "PASS",
+            "failures": [],
+            "frames": 1670,
+            "moving_frames": 1628,
+            "native_moving_camera_availability_pct": 99.87714987714988,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.02713430672724204,
+            "physical_exit_completed": true,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1032.3873970167854,
+            "end_branch_station_m": 241.81447528069268,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 483,
+              "prepare_exit": 237,
+              "exit_selected": 452,
+              "exit_following": 493
+            },
+            "scenario_evidence": {
+              "commit_frames": [
+                391,
+                669
+              ],
+              "abort_frames": [],
+              "unsafe_gap_frames": [],
+              "moving_nearby_front_traffic": true,
+              "moving_nearby_rear_traffic": true
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.87714987714988,
+            "moving_frames": 1628,
+            "available_frames": 1665,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/009_asleep_traffic_exit/recordings/recording_20261208_103532.h5",
+          "recording_sha256": "d7859c0b6b5dce591025fc85e2299d80b7e050fdf7f146705b4df61c4e372711"
+        },
+        {
+          "cell": {
+            "id": "asleep_stay_mainline",
+            "kind": "exit",
+            "case": "stay_mainline",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 40,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/stay_mainline/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 98.33423062980866,
+            "Trajectory": 99.47691798171128,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "stay_mainline",
+            "status": "PASS",
+            "failures": [],
+            "frames": 980,
+            "moving_frames": 943,
+            "native_moving_camera_availability_pct": 99.78791092258749,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.018237302806435096,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1219.2763415835934,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 975
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.78791092258749,
+            "moving_frames": 943,
+            "available_frames": 975,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/010_asleep_stay_mainline/recordings/recording_20261208_103651.h5",
+          "recording_sha256": "cff78cd04f5f375f91c2184a63dc278ceb1aeecbec0e393ea2db3d89741485d2"
+        },
+        {
+          "cell": {
+            "id": "asleep_blocked_exit",
+            "kind": "exit",
+            "case": "blocked_exit",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_blocked_exit.yml",
+            "duration_s": 90,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/blocked_exit/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/blocked_exit/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/blocked_exit/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.7444585785253,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "blocked_exit",
+            "status": "PASS",
+            "failures": [],
+            "frames": 2300,
+            "moving_frames": 2260,
+            "native_moving_camera_availability_pct": 100.0,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.008002591195577035,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": false,
+            "end_root_station_m": 1205.0703573894345,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 668,
+              "prepare_exit": 53,
+              "missed_exit": 1574
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": [
+                673,
+                674,
+                675,
+                676,
+                677,
+                678,
+                679,
+                680,
+                681,
+                682,
+                683,
+                684,
+                685,
+                686,
+                687,
+                688,
+                689,
+                690,
+                691,
+                692,
+                693,
+                694,
+                695,
+                696,
+                697,
+                698,
+                699,
+                700,
+                701,
+                702,
+                703,
+                704,
+                705,
+                706,
+                707,
+                708,
+                709,
+                710,
+                711,
+                712,
+                713,
+                714,
+                715,
+                716,
+                717,
+                718,
+                719,
+                720,
+                721,
+                722,
+                723,
+                724,
+                725
+              ]
+            }
+          },
+          "camera": {
+            "moving_available_pct": 100.0,
+            "moving_frames": 2260,
+            "available_frames": 2295,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/011_asleep_blocked_exit/recordings/recording_20261208_103742.h5",
+          "recording_sha256": "d963e674e2c46e7a40b280b6a56ec343638532f0da2057b99218ddd38d6c0b7f"
+        },
+        {
+          "cell": {
+            "id": "asleep_late_missed_exit",
+            "kind": "exit",
+            "case": "late_missed_exit",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_late_missed_exit.yml",
+            "duration_s": 40,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/late_missed_exit/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/late_missed_exit/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/late_missed_exit/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.4932675935248,
+            "Control": 99.99999994701486,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "late_missed_exit",
+            "status": "PASS",
+            "failures": [],
+            "frames": 996,
+            "moving_frames": 961,
+            "native_moving_camera_availability_pct": 100.0,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.016095554537204126,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": false,
+            "end_root_station_m": 1106.116740022965,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 154,
+              "missed_exit": 837
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 100.0,
+            "moving_frames": 961,
+            "available_frames": 991,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/012_asleep_late_missed_exit/recordings/recording_20261208_103923.h5",
+          "recording_sha256": "af778b5c7d775a22232721b4c7e08fcf7fc7e656deb85c3ba0ffcefd0ba9a005"
+        },
+        {
+          "cell": {
+            "id": "asleep_curved_exit",
+            "kind": "exit",
+            "case": "curved_exit",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_curved_exit.yml",
+            "duration_s": 40,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/curved_exit/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/curved_exit/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/curved_exit/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 98.5391028830728,
+            "Trajectory": 99.69732432282183,
+            "Control": 99.99999695433152,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "curved_exit",
+            "status": "PASS",
+            "failures": [],
+            "frames": 614,
+            "moving_frames": 580,
+            "native_moving_camera_availability_pct": 99.6551724137931,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.00923733223943311,
+            "physical_exit_completed": true,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1032.5321467557717,
+            "end_branch_station_m": 241.99422804064855,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "exit_selected": 77,
+              "exit_following": 532
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.6551724137931,
+            "moving_frames": 580,
+            "available_frames": 609,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/013_asleep_curved_exit/recordings/recording_20261208_104014.h5",
+          "recording_sha256": "b63ba5e87c1f77d64d1f6a42519f35926e941478f0da1cac8f65b229ec019044"
+        },
+        {
+          "cell": {
+            "id": "asleep_taper_paint_loss",
+            "kind": "exit",
+            "case": "taper_paint_loss",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_taper_paint_loss.yml",
+            "duration_s": 40,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/taper_paint_loss/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/taper_paint_loss/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/taper_paint_loss/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 98.77442144705206,
+            "Trajectory": 99.60584508036493,
+            "Control": 99.999994567188,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "taper_paint_loss",
+            "status": "PASS",
+            "failures": [],
+            "frames": 614,
+            "moving_frames": 578,
+            "native_moving_camera_availability_pct": 99.65397923875432,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.01371449781509293,
+            "physical_exit_completed": true,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1032.0248298065278,
+            "end_branch_station_m": 241.3638024920893,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "exit_selected": 83,
+              "exit_following": 526
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.65397923875432,
+            "moving_frames": 578,
+            "available_frames": 609,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/014_asleep_taper_paint_loss/recordings/recording_20261208_104050.h5",
+          "recording_sha256": "154ba187cecd190afafac41867cb5bb5f5e9778950e0e8e075a075045709539f"
+        },
+        {
+          "cell": {
+            "id": "asleep_follower_abort",
+            "kind": "exit",
+            "case": "follower_abort",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_follower_abort.yml",
+            "duration_s": 90,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/follower_abort/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/follower_abort/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/follower_abort/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.05859063207181,
+            "Control": 99.99997807439118,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "follower_abort",
+            "status": "PASS",
+            "failures": [],
+            "frames": 2257,
+            "moving_frames": 2214,
+            "native_moving_camera_availability_pct": 99.95483288166214,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.018214391275645433,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": false,
+            "end_root_station_m": 1205.0846415120582,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 657,
+              "prepare_exit": 54,
+              "abort": 1541
+            },
+            "scenario_evidence": {
+              "commit_frames": [
+                689
+              ],
+              "abort_frames": [
+                716
+              ],
+              "unsafe_gap_frames": [],
+              "post_commit_abort_frames": [
+                716
+              ],
+              "actor_accelerated_before_abort": true
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.95483288166214,
+            "moving_frames": 2214,
+            "available_frames": 2252,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/015_asleep_follower_abort/recordings/recording_20261208_104127.h5",
+          "recording_sha256": "862544bf548f2e8e9e9ae7aaf244a0663eef2e605bac94b07f0506017a2da202"
+        }
+      ]
+    },
+    "matched_comparisons": {
+      "verdict": {
+        "status": "PASS",
+        "qualifying": true,
+        "complete": true,
+        "planned_cells": 20,
+        "assessed_cells": 20,
+        "required_passes": 10,
+        "required_cells": 10,
+        "comparator_failures": [
+          "awake_pair1_A",
+          "awake_pair2_A",
+          "awake_pair3_A",
+          "awake_pair4_A",
+          "awake_pair5_A",
+          "asleep_pair1_A",
+          "asleep_pair2_A",
+          "asleep_pair3_A",
+          "asleep_pair4_A",
+          "asleep_pair5_A"
+        ],
+        "failures": [],
+        "plan_sha256": "fdea585e7010f7e15dca0963e238f659833114154b56f5532a4a0b3f9dd10134"
+      },
+      "plan_sha256": "fdea585e7010f7e15dca0963e238f659833114154b56f5532a4a0b3f9dd10134",
+      "assessment_sha256": "41265b2a12483541eea67032da65418c65c0c1cff50033d582e797fef98f74c7",
+      "results": [
+        {
+          "cell": {
+            "id": "awake_pair1_A",
+            "kind": "pair",
+            "pair": 1,
+            "arm": "A",
+            "case": "stay_mainline",
+            "regime": "awake",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "FAIL",
+          "failures": [
+            "snapshot/cadence/length invalid",
+            "layer below 95",
+            "native_moving_camera_availability_or_contract",
+            "body_error_rad empirical 3sigma coverage below99.7%",
+            "course_error_rad empirical 3sigma coverage below99.7%"
+          ],
+          "layers": {
+            "Perception": 77.45642706306032,
+            "Trajectory": 89.88993244111616,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 16.51509010796309
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 67.29857819905213,
+            "moving_frames": 211,
+            "available_frames": 170,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 142,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.0058195233345031735,
+                "abs_max": 0.008514404296875,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.6459806705954088,
+                "abs_max": 0.6469448716042656,
+                "coverage_3sigma_pct": 0.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.6459258195011031,
+                "abs_max": 0.6469576760293112,
+                "coverage_3sigma_pct": 0.0
+              }
+            },
+            "failures": [
+              "body_error_rad empirical 3sigma coverage below99.7%",
+              "course_error_rad empirical 3sigma coverage below99.7%"
+            ]
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/000_awake_pair1_A/recordings/recording_20261208_104710.h5",
+          "recording_sha256": "06fd19c187ad7acbf0660d3074ec887171651c33474fc190b91c64c3259fa89b"
+        },
+        {
+          "cell": {
+            "id": "awake_pair1_B",
+            "kind": "pair",
+            "pair": 1,
+            "arm": "B",
+            "case": "stay_mainline",
+            "regime": "awake",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 98.7345239151669,
+            "Trajectory": 99.44298809544902,
+            "Control": 99.99999780765913,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "stay_mainline",
+            "status": "PASS",
+            "failures": [],
+            "frames": 802,
+            "moving_frames": 769,
+            "native_moving_camera_availability_pct": 99.60988296488947,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.020986165576780014,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1160.3977790584745,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 6,
+              "approach": 796
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.60988296488947,
+            "moving_frames": 769,
+            "available_frames": 796,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/001_awake_pair1_B/recordings/recording_20261208_104754.h5",
+          "recording_sha256": "a28407705e2d9fbfd8017b02333d68369d5d848cf88bfa99dbafe299cd898b43"
+        },
+        {
+          "cell": {
+            "id": "awake_pair2_B",
+            "kind": "pair",
+            "pair": 2,
+            "arm": "B",
+            "case": "stay_mainline",
+            "regime": "awake",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 98.59796855608496,
+            "Trajectory": 99.41789531456396,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "stay_mainline",
+            "status": "PASS",
+            "failures": [],
+            "frames": 801,
+            "moving_frames": 766,
+            "native_moving_camera_availability_pct": 99.21671018276761,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.020954505072563467,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1159.6038223987823,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 796
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.21671018276761,
+            "moving_frames": 766,
+            "available_frames": 796,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/002_awake_pair2_B/recordings/recording_20261208_104838.h5",
+          "recording_sha256": "349d5e9e8d71707c01feed9af7fddd5ceff78c0fafee39e0e7c18e2270967417"
+        },
+        {
+          "cell": {
+            "id": "awake_pair2_A",
+            "kind": "pair",
+            "pair": 2,
+            "arm": "A",
+            "case": "stay_mainline",
+            "regime": "awake",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "FAIL",
+          "failures": [
+            "snapshot/cadence/length invalid",
+            "layer below 95",
+            "native_moving_camera_availability_or_contract",
+            "body_error_rad empirical 3sigma coverage below99.7%",
+            "course_error_rad empirical 3sigma coverage below99.7%"
+          ],
+          "layers": {
+            "Perception": 77.84587936576293,
+            "Trajectory": 85.37466722374751,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 16.51508973656651
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 67.45283018867924,
+            "moving_frames": 212,
+            "available_frames": 171,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 145,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.005448770523071287,
+                "abs_max": 0.01696157455444336,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.6460792986145713,
+                "abs_max": 0.6472824239414106,
+                "coverage_3sigma_pct": 0.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.6460248600364265,
+                "abs_max": 0.64731944382428,
+                "coverage_3sigma_pct": 0.0
+              }
+            },
+            "failures": [
+              "body_error_rad empirical 3sigma coverage below99.7%",
+              "course_error_rad empirical 3sigma coverage below99.7%"
+            ]
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/003_awake_pair2_A/recordings/recording_20261208_104923.h5",
+          "recording_sha256": "57e1037d6707b0eb7c6508539413fa59de930a783fdc6bebb7d807ae406f203b"
+        },
+        {
+          "cell": {
+            "id": "awake_pair3_A",
+            "kind": "pair",
+            "pair": 3,
+            "arm": "A",
+            "case": "stay_mainline",
+            "regime": "awake",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "FAIL",
+          "failures": [
+            "snapshot/cadence/length invalid",
+            "layer below 95",
+            "native_moving_camera_availability_or_contract",
+            "body_error_rad empirical 3sigma coverage below99.7%",
+            "course_error_rad empirical 3sigma coverage below99.7%"
+          ],
+          "layers": {
+            "Perception": 79.58564049069626,
+            "Trajectory": 91.5231454743944,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 16.515089844227134
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 67.96116504854369,
+            "moving_frames": 206,
+            "available_frames": 167,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 140,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.0053841233253478955,
+                "abs_max": 0.008587121963500977,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.645916629877296,
+                "abs_max": 0.6469197295543885,
+                "coverage_3sigma_pct": 0.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.6458630948524441,
+                "abs_max": 0.6469419178653717,
+                "coverage_3sigma_pct": 0.0
+              }
+            },
+            "failures": [
+              "body_error_rad empirical 3sigma coverage below99.7%",
+              "course_error_rad empirical 3sigma coverage below99.7%"
+            ]
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/004_awake_pair3_A/recordings/recording_20261208_105007.h5",
+          "recording_sha256": "d5dae6ef110269f68158ad355700c71ddbf067f46bf9b14499a7b0516e5794b8"
+        },
+        {
+          "cell": {
+            "id": "awake_pair3_B",
+            "kind": "pair",
+            "pair": 3,
+            "arm": "B",
+            "case": "stay_mainline",
+            "regime": "awake",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 98.63028536642986,
+            "Trajectory": 99.43240737533192,
+            "Control": 99.99999959872636,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "stay_mainline",
+            "status": "PASS",
+            "failures": [],
+            "frames": 802,
+            "moving_frames": 768,
+            "native_moving_camera_availability_pct": 99.73958333333334,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.02042095918629272,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1159.882975031069,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 797
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.73958333333334,
+            "moving_frames": 768,
+            "available_frames": 797,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/005_awake_pair3_B/recordings/recording_20261208_105052.h5",
+          "recording_sha256": "354c1ef77f3c92cd870323d2d1a3518e2662308702225f5ee64bd3fdaeceae72"
+        },
+        {
+          "cell": {
+            "id": "awake_pair4_B",
+            "kind": "pair",
+            "pair": 4,
+            "arm": "B",
+            "case": "stay_mainline",
+            "regime": "awake",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 98.81924446007365,
+            "Trajectory": 99.43884739895503,
+            "Control": 99.99999671760816,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "stay_mainline",
+            "status": "PASS",
+            "failures": [],
+            "frames": 792,
+            "moving_frames": 759,
+            "native_moving_camera_availability_pct": 99.60474308300395,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.019356163413615235,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1158.9919413144007,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 787
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.60474308300395,
+            "moving_frames": 759,
+            "available_frames": 787,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/006_awake_pair4_B/recordings/recording_20261208_105136.h5",
+          "recording_sha256": "9c787578650254d72038f264ec1df2f5eecea6f7d34823ba76785384133c6e01"
+        },
+        {
+          "cell": {
+            "id": "awake_pair4_A",
+            "kind": "pair",
+            "pair": 4,
+            "arm": "A",
+            "case": "stay_mainline",
+            "regime": "awake",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "FAIL",
+          "failures": [
+            "snapshot/cadence/length invalid",
+            "layer below 95",
+            "native_moving_camera_availability_or_contract",
+            "body_error_rad empirical 3sigma coverage below99.7%",
+            "course_error_rad empirical 3sigma coverage below99.7%"
+          ],
+          "layers": {
+            "Perception": 82.68193630564802,
+            "Trajectory": 93.58553589335408,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 16.51508968244117
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 70.1923076923077,
+            "moving_frames": 208,
+            "available_frames": 173,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 146,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.006015419960021973,
+                "abs_max": 0.009112119674682617,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.6458972943596736,
+                "abs_max": 0.646833583075995,
+                "coverage_3sigma_pct": 0.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.6458175053172577,
+                "abs_max": 0.646850601517325,
+                "coverage_3sigma_pct": 0.0
+              }
+            },
+            "failures": [
+              "body_error_rad empirical 3sigma coverage below99.7%",
+              "course_error_rad empirical 3sigma coverage below99.7%"
+            ]
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/007_awake_pair4_A/recordings/recording_20261208_105220.h5",
+          "recording_sha256": "c598c2019c154d48171240ec715e240a4ac8994248bec4717a261913a8703fd0"
+        },
+        {
+          "cell": {
+            "id": "awake_pair5_A",
+            "kind": "pair",
+            "pair": 5,
+            "arm": "A",
+            "case": "stay_mainline",
+            "regime": "awake",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "FAIL",
+          "failures": [
+            "snapshot/cadence/length invalid",
+            "layer below 95",
+            "native_moving_camera_availability_or_contract",
+            "body_error_rad empirical 3sigma coverage below99.7%",
+            "course_error_rad empirical 3sigma coverage below99.7%"
+          ],
+          "layers": {
+            "Perception": 79.70064559693645,
+            "Trajectory": 89.58094211362035,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 16.51508967519524
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 68.93203883495146,
+            "moving_frames": 206,
+            "available_frames": 169,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 144,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.008855354785919188,
+                "abs_max": 0.01179361343383789,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.6460310775417141,
+                "abs_max": 0.6472695081716173,
+                "coverage_3sigma_pct": 0.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.6459593049139969,
+                "abs_max": 0.6473115211066278,
+                "coverage_3sigma_pct": 0.0
+              }
+            },
+            "failures": [
+              "body_error_rad empirical 3sigma coverage below99.7%",
+              "course_error_rad empirical 3sigma coverage below99.7%"
+            ]
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/008_awake_pair5_A/recordings/recording_20261208_105304.h5",
+          "recording_sha256": "fd499765c980d662cc1e6a471b9420fd8bcc58a173b48531768ab4dbfbb8fbb6"
+        },
+        {
+          "cell": {
+            "id": "awake_pair5_B",
+            "kind": "pair",
+            "pair": 5,
+            "arm": "B",
+            "case": "stay_mainline",
+            "regime": "awake",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 97.45707819042028,
+            "Trajectory": 99.40242154984075,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "stay_mainline",
+            "status": "PASS",
+            "failures": [],
+            "frames": 810,
+            "moving_frames": 776,
+            "native_moving_camera_availability_pct": 99.48453608247422,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.018436536050427055,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1158.8461818636042,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 805
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.48453608247422,
+            "moving_frames": 776,
+            "available_frames": 805,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/009_awake_pair5_B/recordings/recording_20261208_105349.h5",
+          "recording_sha256": "73299995db07633a2a487348b3683d76cbe7ab77f8041d41bb131bda60415318"
+        },
+        {
+          "cell": {
+            "id": "asleep_pair1_A",
+            "kind": "pair",
+            "pair": 1,
+            "arm": "A",
+            "case": "stay_mainline",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "FAIL",
+          "failures": [
+            "snapshot/cadence/length invalid",
+            "layer below 95",
+            "native_moving_camera_availability_or_contract",
+            "body_error_rad empirical 3sigma coverage below99.7%",
+            "course_error_rad empirical 3sigma coverage below99.7%"
+          ],
+          "layers": {
+            "Perception": 85.3280156701893,
+            "Trajectory": 91.5554932454393,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 16.51508972736984
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 69.11764705882352,
+            "moving_frames": 204,
+            "available_frames": 172,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 143,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.006421136856079106,
+                "abs_max": 0.011188983917236328,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.6458966118219556,
+                "abs_max": 0.6470571780608774,
+                "coverage_3sigma_pct": 0.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.6458306254484202,
+                "abs_max": 0.6471011643309659,
+                "coverage_3sigma_pct": 0.0
+              }
+            },
+            "failures": [
+              "body_error_rad empirical 3sigma coverage below99.7%",
+              "course_error_rad empirical 3sigma coverage below99.7%"
+            ]
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/010_asleep_pair1_A/recordings/recording_20261208_105435.h5",
+          "recording_sha256": "53cf136663c34c717cb14850acb6b0a8b41a8244e4fa7b42a599088f8212eb90"
+        },
+        {
+          "cell": {
+            "id": "asleep_pair1_B",
+            "kind": "pair",
+            "pair": 1,
+            "arm": "B",
+            "case": "stay_mainline",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 98.53891758157285,
+            "Trajectory": 99.405170153322,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "stay_mainline",
+            "status": "PASS",
+            "failures": [],
+            "frames": 848,
+            "moving_frames": 813,
+            "native_moving_camera_availability_pct": 99.7539975399754,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.02230234292230726,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1159.856664468351,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 843
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.7539975399754,
+            "moving_frames": 813,
+            "available_frames": 843,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/011_asleep_pair1_B/recordings/recording_20261208_105521.h5",
+          "recording_sha256": "ff6eb669ff2ad62be4e74aab525c73601712cf58362b740e5111fde98a6e726d"
+        },
+        {
+          "cell": {
+            "id": "asleep_pair2_B",
+            "kind": "pair",
+            "pair": 2,
+            "arm": "B",
+            "case": "stay_mainline",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 95.90060403620477,
+            "Trajectory": 99.41177567257456,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "stay_mainline",
+            "status": "PASS",
+            "failures": [],
+            "frames": 855,
+            "moving_frames": 820,
+            "native_moving_camera_availability_pct": 99.7560975609756,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.019777617059566488,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1158.7210006177897,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 850
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.7560975609756,
+            "moving_frames": 820,
+            "available_frames": 850,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/012_asleep_pair2_B/recordings/recording_20261208_105608.h5",
+          "recording_sha256": "8c6cc7536dc9c11d4ff54637c180976c888a8a925f377c8e1310ba85fa704f0c"
+        },
+        {
+          "cell": {
+            "id": "asleep_pair2_A",
+            "kind": "pair",
+            "pair": 2,
+            "arm": "A",
+            "case": "stay_mainline",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "FAIL",
+          "failures": [
+            "snapshot/cadence/length invalid",
+            "layer below 95",
+            "native_moving_camera_availability_or_contract",
+            "body_error_rad empirical 3sigma coverage below99.7%",
+            "course_error_rad empirical 3sigma coverage below99.7%"
+          ],
+          "layers": {
+            "Perception": 82.39903404772417,
+            "Trajectory": 90.81987918936849,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 16.515090316945788
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 68.93203883495146,
+            "moving_frames": 206,
+            "available_frames": 169,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 143,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.0062475919723510775,
+                "abs_max": 0.010891914367675781,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.6460444444355575,
+                "abs_max": 0.6471078185472021,
+                "coverage_3sigma_pct": 0.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.6459989174570759,
+                "abs_max": 0.6471232326176266,
+                "coverage_3sigma_pct": 0.0
+              }
+            },
+            "failures": [
+              "body_error_rad empirical 3sigma coverage below99.7%",
+              "course_error_rad empirical 3sigma coverage below99.7%"
+            ]
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/013_asleep_pair2_A/recordings/recording_20261208_105654.h5",
+          "recording_sha256": "677d678025e8a37bbeb87bbfb5e38bdb51e0f1d3cd5f54f0de2c5d307d2ae364"
+        },
+        {
+          "cell": {
+            "id": "asleep_pair3_A",
+            "kind": "pair",
+            "pair": 3,
+            "arm": "A",
+            "case": "stay_mainline",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "FAIL",
+          "failures": [
+            "snapshot/cadence/length invalid",
+            "layer below 95",
+            "native_moving_camera_availability_or_contract",
+            "body_error_rad empirical 3sigma coverage below99.7%",
+            "course_error_rad empirical 3sigma coverage below99.7%"
+          ],
+          "layers": {
+            "Perception": 83.21243056675777,
+            "Trajectory": 93.18299496036988,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 16.51509000892574
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 68.62745098039215,
+            "moving_frames": 204,
+            "available_frames": 170,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 142,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.005457544326782224,
+                "abs_max": 0.007416248321533203,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.6459417276856756,
+                "abs_max": 0.6468874275130401,
+                "coverage_3sigma_pct": 0.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.6458747874033031,
+                "abs_max": 0.6469006293424893,
+                "coverage_3sigma_pct": 0.0
+              }
+            },
+            "failures": [
+              "body_error_rad empirical 3sigma coverage below99.7%",
+              "course_error_rad empirical 3sigma coverage below99.7%"
+            ]
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/014_asleep_pair3_A/recordings/recording_20261208_105740.h5",
+          "recording_sha256": "e3c9efa518321d16f6b59d418ca5ae76863a9007c26cdbc732d10f1ce74e94c9"
+        },
+        {
+          "cell": {
+            "id": "asleep_pair3_B",
+            "kind": "pair",
+            "pair": 3,
+            "arm": "B",
+            "case": "stay_mainline",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 98.80468593911357,
+            "Trajectory": 99.42314665318524,
+            "Control": 99.99999719877617,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "stay_mainline",
+            "status": "PASS",
+            "failures": [],
+            "frames": 857,
+            "moving_frames": 821,
+            "native_moving_camera_availability_pct": 99.7563946406821,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.019773492447481722,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1160.2843073503736,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 852
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.7563946406821,
+            "moving_frames": 821,
+            "available_frames": 852,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/015_asleep_pair3_B/recordings/recording_20261208_105826.h5",
+          "recording_sha256": "de80a8c8ec607a3ae99ca0c4026ea42de7645e622146ef4ec6c2e8db2213f24b"
+        },
+        {
+          "cell": {
+            "id": "asleep_pair4_B",
+            "kind": "pair",
+            "pair": 4,
+            "arm": "B",
+            "case": "stay_mainline",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 98.83011997985784,
+            "Trajectory": 99.42179505917585,
+            "Control": 99.99999904752949,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "stay_mainline",
+            "status": "PASS",
+            "failures": [],
+            "frames": 859,
+            "moving_frames": 822,
+            "native_moving_camera_availability_pct": 99.63503649635037,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.019503493651388926,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1159.4136349058813,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 854
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.63503649635037,
+            "moving_frames": 822,
+            "available_frames": 854,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/016_asleep_pair4_B/recordings/recording_20261208_105913.h5",
+          "recording_sha256": "052632c8e4c4bf80b90d7d6770b87f1f51883693a0cd5ed5e529f9c82fd7b209"
+        },
+        {
+          "cell": {
+            "id": "asleep_pair4_A",
+            "kind": "pair",
+            "pair": 4,
+            "arm": "A",
+            "case": "stay_mainline",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "FAIL",
+          "failures": [
+            "snapshot/cadence/length invalid",
+            "layer below 95",
+            "native_moving_camera_availability_or_contract",
+            "body_error_rad empirical 3sigma coverage below99.7%",
+            "course_error_rad empirical 3sigma coverage below99.7%"
+          ],
+          "layers": {
+            "Perception": 77.18952678286242,
+            "Trajectory": 89.28813120658275,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 16.51508984738075
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 66.34615384615384,
+            "moving_frames": 208,
+            "available_frames": 166,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 139,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.005926704406738278,
+                "abs_max": 0.009302854537963867,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.645988861776171,
+                "abs_max": 0.6470005871100106,
+                "coverage_3sigma_pct": 0.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.645910670936793,
+                "abs_max": 0.6470121773868076,
+                "coverage_3sigma_pct": 0.0
+              }
+            },
+            "failures": [
+              "body_error_rad empirical 3sigma coverage below99.7%",
+              "course_error_rad empirical 3sigma coverage below99.7%"
+            ]
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/017_asleep_pair4_A/recordings/recording_20261208_105959.h5",
+          "recording_sha256": "4ed04d5f7bca262bd0e41bca7b95928e93e60c8acade71086ce7933196d0e638"
+        },
+        {
+          "cell": {
+            "id": "asleep_pair5_A",
+            "kind": "pair",
+            "pair": 5,
+            "arm": "A",
+            "case": "stay_mainline",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "FAIL",
+          "failures": [
+            "snapshot/cadence/length invalid",
+            "layer below 95",
+            "native_moving_camera_availability_or_contract",
+            "body_error_rad empirical 3sigma coverage below99.7%",
+            "course_error_rad empirical 3sigma coverage below99.7%"
+          ],
+          "layers": {
+            "Perception": 82.69548186251762,
+            "Trajectory": 87.99060893175704,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 16.515090166417906
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 69.90291262135922,
+            "moving_frames": 206,
+            "available_frames": 171,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 144,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.007356572151184079,
+                "abs_max": 0.015381097793579102,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.6459937813147021,
+                "abs_max": 0.6473589072032104,
+                "coverage_3sigma_pct": 0.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.645929307833025,
+                "abs_max": 0.6474016719767715,
+                "coverage_3sigma_pct": 0.0
+              }
+            },
+            "failures": [
+              "body_error_rad empirical 3sigma coverage below99.7%",
+              "course_error_rad empirical 3sigma coverage below99.7%"
+            ]
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/018_asleep_pair5_A/recordings/recording_20261208_110046.h5",
+          "recording_sha256": "72ef774c70a8682fdcd4d4bcfdf1ea3e4e8bfada53378dc32b307c67f4d46f93"
+        },
+        {
+          "cell": {
+            "id": "asleep_pair5_B",
+            "kind": "pair",
+            "pair": 5,
+            "arm": "B",
+            "case": "stay_mainline",
+            "regime": "asleep",
+            "track": "tracks/exits/o4_stay_mainline.yml",
+            "duration_s": 35,
+            "continuous_station": true,
+            "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+            "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+            "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 98.22157889486628,
+            "Trajectory": 99.43881812568935,
+            "Control": 99.9999932018642,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": {
+            "schema_version": "physical_exit_grade_v1",
+            "case": "stay_mainline",
+            "status": "PASS",
+            "failures": [],
+            "frames": 850,
+            "moving_frames": 813,
+            "native_moving_camera_availability_pct": 99.50799507995079,
+            "empirical_three_sigma_pct": {
+              "station": 100.0,
+              "lateral": 100.0,
+              "body": 100.0,
+              "lateral_velocity": 100.0,
+              "course": 100.0
+            },
+            "max_lateral_estimation_error_m": 0.018828168909467813,
+            "physical_exit_completed": false,
+            "body_prepared_before_boundary": true,
+            "end_root_station_m": 1160.0287899852276,
+            "end_branch_station_m": null,
+            "gore_entry_frames": [],
+            "off_pavement_frames": [],
+            "prohibited_crossing_frames": [],
+            "assistance": [
+              "ideal simulator GNSS scalar map station",
+              "simulated own sensors",
+              "gt_lane_table front/side/rear"
+            ],
+            "body_dimensions_m": {
+              "width": 1.9,
+              "length": 4.43
+            },
+            "route_states": {
+              "unavailable": 5,
+              "approach": 845
+            },
+            "scenario_evidence": {
+              "commit_frames": [],
+              "abort_frames": [],
+              "unsafe_gap_frames": []
+            }
+          },
+          "camera": {
+            "moving_available_pct": 99.50799507995079,
+            "moving_frames": 813,
+            "available_frames": 845,
+            "failures": []
+          },
+          "grade": null,
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/019_asleep_pair5_B/recordings/recording_20261208_110132.h5",
+          "recording_sha256": "259c76349927c73c1ec48f666615ecb7ae1616f48d8247114a41a056a9b480a7"
+        }
+      ]
+    },
+    "partial_highway": {
+      "verdict": {
+        "status": "PASS",
+        "qualifying": false,
+        "complete": true,
+        "planned_cells": 18,
+        "assessed_cells": 18,
+        "required_passes": 18,
+        "required_cells": 18,
+        "comparator_failures": [],
+        "failures": [],
+        "plan_sha256": "3c5a257581daf4fdfaea56e9a1579e96633ff98bba937be0900112d2c9f0ac0d"
+      },
+      "plan_sha256": "3c5a257581daf4fdfaea56e9a1579e96633ff98bba937be0900112d2c9f0ac0d",
+      "assessment_sha256": "af240d21a37d649a5b21c7bfcc524fea94114001c2630313abbc0d392876109e",
+      "results": [
+        {
+          "cell": {
+            "id": "awake_autobahn_a1_steady",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "autobahn_a1_steady",
+            "track": "tracks/scenarios/autobahn_a1_steady.yml",
+            "duration_s": 120
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.83883069892734,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.69650986342944,
+            "moving_frames": 2636,
+            "available_frames": 2671,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 2636,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.004288017749786377,
+                "abs_max": 0.006326913833618164,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.000379494890187404,
+                "abs_max": 0.0016887216070484712,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.0004653238915780511,
+                "abs_max": 0.0016998246230146563,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/000_awake_autobahn_a1_steady/recordings/recording_20261208_110450.h5",
+          "recording_sha256": "7ba48a89f006c8c184ddde09a894f0a1a142c86a5f2dd037fc3f9b0a13ae3fdf"
+        },
+        {
+          "cell": {
+            "id": "awake_autobahn_a2_hard_brake",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "autobahn_a2_hard_brake",
+            "track": "tracks/scenarios/autobahn_a2_hard_brake.yml",
+            "duration_s": 120
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.82422420750251,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.6982270841192,
+            "moving_frames": 2651,
+            "available_frames": 2687,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 2651,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.003779768943786621,
+                "abs_max": 0.006159067153930664,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.0003770842679384767,
+                "abs_max": 0.00148357374020458,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.00039941138445498403,
+                "abs_max": 0.001477845090012142,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/001_awake_autobahn_a2_hard_brake/recordings/recording_20261208_110659.h5",
+          "recording_sha256": "e3a43f23cf1892d0f09126c7b52974f605087d6d98eb7ceeabe34624be2d7bc3"
+        },
+        {
+          "cell": {
+            "id": "awake_highway_h2_steady",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "highway_h2_steady",
+            "track": "tracks/scenarios/highway_h2_steady.yml",
+            "duration_s": 90
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.82329886856594,
+            "Control": 99.99999457341744,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.69604863221885,
+            "moving_frames": 1974,
+            "available_frames": 2014,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 1974,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.004407894611358642,
+                "abs_max": 0.006603240966796875,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.0005058520266424393,
+                "abs_max": 0.0008641352987956985,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.0005805867422731259,
+                "abs_max": 0.0008406693852744951,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/002_awake_highway_h2_steady/recordings/recording_20261208_110908.h5",
+          "recording_sha256": "51b03ec199c6e3d81eedce31f230d8c5025e9fad229aca26b1ebd32bccd8abb1"
+        },
+        {
+          "cell": {
+            "id": "awake_highway_h3_hard_brake",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "highway_h3_hard_brake",
+            "track": "tracks/scenarios/highway_h3_hard_brake.yml",
+            "duration_s": 90
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.8267029849529,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.6009975062344,
+            "moving_frames": 2005,
+            "available_frames": 2042,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 2005,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.004305911064147949,
+                "abs_max": 0.0065708160400390625,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.0005007779127988776,
+                "abs_max": 0.0006406777787710816,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.0005675554155909701,
+                "abs_max": 0.000758340805547153,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/003_awake_highway_h3_hard_brake/recordings/recording_20261208_111047.h5",
+          "recording_sha256": "23008a3751a894821ef641ebc4ce31a18b257170ae93427c03a83106f6ee60f2"
+        },
+        {
+          "cell": {
+            "id": "awake_highway_h4_accel_away",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "highway_h4_accel_away",
+            "track": "tracks/scenarios/highway_h4_accel_away.yml",
+            "duration_s": 120
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.73273039346334,
+            "Control": 99.99999564517981,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.65818458032662,
+            "moving_frames": 2633,
+            "available_frames": 2671,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 2633,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.0043842077255249025,
+                "abs_max": 0.009548783302307129,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.0005202167145627713,
+                "abs_max": 0.0015955173172068626,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.000592067908401539,
+                "abs_max": 0.00139830460639212,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/004_awake_highway_h4_accel_away/recordings/recording_20261208_111227.h5",
+          "recording_sha256": "0abd2ad6259e88fadb50006d9d84b39d3f9b3672417c5b6814838988f15800b5"
+        },
+        {
+          "cell": {
+            "id": "awake_highway_h5_stop_go",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "highway_h5_stop_go",
+            "track": "tracks/scenarios/highway_h5_stop_go.yml",
+            "duration_s": 90
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.7939060132762,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.0819209039548,
+            "moving_frames": 1416,
+            "available_frames": 2036,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 1416,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.005251705646514893,
+                "abs_max": 0.006797432899475098,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.0009555036799421268,
+                "abs_max": 0.0015427445427387276,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.000957085068805319,
+                "abs_max": 0.0015767117557587973,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/005_awake_highway_h5_stop_go/recordings/recording_20261208_111436.h5",
+          "recording_sha256": "ebc6d7c9a2e021b9af713a60225b544a57ad60b2bfcee3e82a39bf675c042ddd"
+        },
+        {
+          "cell": {
+            "id": "awake_highway_h6_close_gap",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "highway_h6_close_gap",
+            "track": "tracks/scenarios/highway_h6_close_gap.yml",
+            "duration_s": 120
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.80728753099015,
+            "Control": 99.99999816401257,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.23576614444019,
+            "moving_frames": 2617,
+            "available_frames": 2653,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 2617,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.0025389671325683587,
+                "abs_max": 0.0043801069259643555,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.0004573731304697404,
+                "abs_max": 0.0008971153757699746,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.0004552316714621085,
+                "abs_max": 0.0008695794815816171,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/006_awake_highway_h6_close_gap/recordings/recording_20261208_111616.h5",
+          "recording_sha256": "a9492132b79e366ce9a5ce8a7ef5c506df17df0ac62c146fbd2b0d0e3f488260"
+        },
+        {
+          "cell": {
+            "id": "awake_highway_h7_straight_catchup",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "highway_h7_straight_catchup",
+            "track": "tracks/scenarios/highway_h7_straight_catchup.yml",
+            "duration_s": 120
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.7728840372378,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.58459214501511,
+            "moving_frames": 2648,
+            "available_frames": 2688,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 2648,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.005348473787307739,
+                "abs_max": 0.0070056915283203125,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.00039897539256490423,
+                "abs_max": 0.0010703485281542413,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.0005022284918561938,
+                "abs_max": 0.0010249432145301718,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/007_awake_highway_h7_straight_catchup/recordings/recording_20261208_111825.h5",
+          "recording_sha256": "6128645ef3aaff9b1873170cb621c6777f16f62ac3dda0522e2f5b6c7eb0c392"
+        },
+        {
+          "cell": {
+            "id": "awake_highway_h8_curve_catchup",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "highway_h8_curve_catchup",
+            "track": "tracks/scenarios/highway_h8_curve_catchup.yml",
+            "duration_s": 90
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.80201213791464,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.581589958159,
+            "moving_frames": 1912,
+            "available_frames": 1945,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 1912,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.005610138177871702,
+                "abs_max": 0.008127450942993164,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.0004668877452094433,
+                "abs_max": 0.0008150923867518145,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.0005499564574807491,
+                "abs_max": 0.0008092249514701777,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/008_awake_highway_h8_curve_catchup/recordings/recording_20261208_112035.h5",
+          "recording_sha256": "8ed67bc8fba2eceff4b6fa84ce23222723b5edeb22d09a6d8a87d1c7ea0fa565"
+        },
+        {
+          "cell": {
+            "id": "awake_highway_h9_adjacent_lane_parallel_reject",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "highway_h9_adjacent_lane_parallel_reject",
+            "track": "tracks/scenarios/highway_h9_adjacent_lane_parallel_reject.yml",
+            "duration_s": 90
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.83431186751064,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.63389121338912,
+            "moving_frames": 1912,
+            "available_frames": 1939,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 1912,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.004859262704849243,
+                "abs_max": 0.010094761848449707,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.0004182756041416046,
+                "abs_max": 0.000712723404264981,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.00039191702943464074,
+                "abs_max": 0.0006820540061913682,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/009_awake_highway_h9_adjacent_lane_parallel_reject/recordings/recording_20261208_112214.h5",
+          "recording_sha256": "7f58eae800e4b96335b84d47f43cdd407a487c8c4b2d46fd391c23dfbea29f19"
+        },
+        {
+          "cell": {
+            "id": "awake_highway_h10_oncoming_straight_reject",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "highway_h10_oncoming_straight_reject",
+            "track": "tracks/scenarios/highway_h10_oncoming_straight_reject.yml",
+            "duration_s": 90
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.80110844396633,
+            "Control": 99.99999121437912,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.4155154091392,
+            "moving_frames": 1882,
+            "available_frames": 1907,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 1882,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.005360043048858638,
+                "abs_max": 0.0081709623336792,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.00043772195763660534,
+                "abs_max": 0.0009587573233731383,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.00041481996979297886,
+                "abs_max": 0.0008955134519608166,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/010_awake_highway_h10_oncoming_straight_reject/recordings/recording_20261208_112354.h5",
+          "recording_sha256": "32188f79051ea4bb5dc56ef6d3087790f4168ee049894c1465938c60d6dbf4c8"
+        },
+        {
+          "cell": {
+            "id": "awake_highway_h11_freeflow_mild_curve",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "highway_h11_freeflow_mild_curve",
+            "track": "tracks/scenarios/highway_h11_freeflow_mild_curve.yml",
+            "duration_s": 90
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.79527275118603,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.68668407310705,
+            "moving_frames": 1915,
+            "available_frames": 1941,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 1915,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.005024743080139159,
+                "abs_max": 0.009134173393249512,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.0004323535796287192,
+                "abs_max": 0.0006806228714428819,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.0004044966660702087,
+                "abs_max": 0.0006461858166355583,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/011_awake_highway_h11_freeflow_mild_curve/recordings/recording_20261208_112533.h5",
+          "recording_sha256": "7f7f5fd38bf6fad65d81ecbac453d6f6ceaa351b1a1b8433c46c95044d7474a2"
+        },
+        {
+          "cell": {
+            "id": "awake_hill_g1_grade_following",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "hill_g1_grade_following",
+            "track": "tracks/scenarios/hill_g1_grade_following.yml",
+            "duration_s": 90
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.68152504427454,
+            "Control": 99.99999732592542,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.79144942648593,
+            "moving_frames": 1918,
+            "available_frames": 1958,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 1918,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.008126062154769896,
+                "abs_max": 0.01100468635559082,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.000821402353882905,
+                "abs_max": 0.0020093707177766262,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.0009211740475353335,
+                "abs_max": 0.0020848478129011916,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/012_awake_hill_g1_grade_following/recordings/recording_20261208_112712.h5",
+          "recording_sha256": "fa22441346cca9affbe9cb64cf823ba4cc1fc6e8143f26a1b1fca7a465f1f625"
+        },
+        {
+          "cell": {
+            "id": "awake_hill_g2_stop_on_grade",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "hill_g2_stop_on_grade",
+            "track": "tracks/scenarios/hill_g2_stop_on_grade.yml",
+            "duration_s": 90
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.9087407192206,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 100.0,
+            "moving_frames": 392,
+            "available_frames": 1931,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 392,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.004313725233078003,
+                "abs_max": 0.00491940975189209,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.0006436963773157389,
+                "abs_max": 0.0008659474801682165,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.0006580682047287122,
+                "abs_max": 0.0008824377095639768,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/013_awake_hill_g2_stop_on_grade/recordings/recording_20261208_112851.h5",
+          "recording_sha256": "e14fa787f0dd32dd071bd3937d520b8126dd179deb6eb039ecbf0b995d054939"
+        },
+        {
+          "cell": {
+            "id": "awake_highway_3lane_l2_pass_slow_lead",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "highway_3lane_l2_pass_slow_lead",
+            "track": "tracks/scenarios/highway_3lane_l2_pass_slow_lead.yml",
+            "duration_s": 90
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 99.86438975389251,
+            "Trajectory": 99.35100376340027,
+            "Control": 99.99999824190046,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.17864476386036,
+            "moving_frames": 1948,
+            "available_frames": 1985,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 1947,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.012504167854785912,
+                "abs_max": 0.025885850191116333,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.0012039125207311734,
+                "abs_max": 0.0019389025784843916,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.001094385320919988,
+                "abs_max": 0.0018139651273374469,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/014_awake_highway_3lane_l2_pass_slow_lead/recordings/recording_20261208_113031.h5",
+          "recording_sha256": "3552d5fdcfa27775277ba45146547de5d41ba6887e9dc484068887afa967855a"
+        },
+        {
+          "cell": {
+            "id": "awake_highway_3lane_l4_stay_when_unsafe",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "highway_3lane_l4_stay_when_unsafe",
+            "track": "tracks/scenarios/highway_3lane_l4_stay_when_unsafe.yml",
+            "duration_s": 90
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 100.0,
+            "Trajectory": 99.8307484996811,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.30278884462152,
+            "moving_frames": 2008,
+            "available_frames": 2041,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 2008,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.004524481296539304,
+                "abs_max": 0.006568431854248047,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.00041169271017509334,
+                "abs_max": 0.0013410905048210076,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.0005162164112805011,
+                "abs_max": 0.0013260857271055748,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/015_awake_highway_3lane_l4_stay_when_unsafe/recordings/recording_20261208_113210.h5",
+          "recording_sha256": "e47f12942b1fba246f1ed54b1e82d328562b0ae1f36ed27deb03d30037fc04b7"
+        },
+        {
+          "cell": {
+            "id": "awake_highway_3lane_l3_abort_accelerating_follower",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "highway_3lane_l3_abort_accelerating_follower",
+            "track": "tracks/scenarios/highway_3lane_l3_abort_accelerating_follower.yml",
+            "duration_s": 90
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 99.81751824817518,
+            "Trajectory": 99.18416456890903,
+            "Control": 99.99994508394909,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.15674603174604,
+            "moving_frames": 2016,
+            "available_frames": 2051,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 2016,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.012691795825958252,
+                "abs_max": 0.02213907241821289,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.001086430319019449,
+                "abs_max": 0.003448096368259268,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.0010369049317983103,
+                "abs_max": 0.0035061342437257004,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/016_awake_highway_3lane_l3_abort_accelerating_follower/recordings/recording_20261208_113350.h5",
+          "recording_sha256": "a64893b2131781376b724b0e92062a8b5a1c2b359f561e42b2858abe55be621d"
+        },
+        {
+          "cell": {
+            "id": "awake_highway_3lane_l5_pass_and_return",
+            "kind": "regression",
+            "regime": "awake",
+            "track_id": "highway_3lane_l5_pass_and_return",
+            "track": "tracks/scenarios/highway_3lane_l5_pass_and_return.yml",
+            "duration_s": 90
+          },
+          "status": "PASS",
+          "failures": [],
+          "layers": {
+            "Perception": 99.85721442885772,
+            "Trajectory": 99.36407701981673,
+            "Control": 100.0,
+            "LongitudinalComfort": 100.0,
+            "Safety": 100.0,
+            "SignalIntegrity": 100.0,
+            "SpeedCompliance": 100.0,
+            "LaneCompliance": 100.0
+          },
+          "physical": null,
+          "camera": {
+            "moving_available_pct": 99.2842535787321,
+            "moving_frames": 1956,
+            "available_frames": 1991,
+            "failures": []
+          },
+          "grade": {
+            "graded_moving": 1956,
+            "metrics": {
+              "position_error_m": {
+                "abs_p95": 0.012961536645889282,
+                "abs_max": 0.026388704776763916,
+                "coverage_3sigma_pct": 100.0
+              },
+              "body_error_rad": {
+                "abs_p95": 0.0011488740018172905,
+                "abs_max": 0.0019529968641309736,
+                "coverage_3sigma_pct": 100.0
+              },
+              "course_error_rad": {
+                "abs_p95": 0.001064863615943934,
+                "abs_max": 0.0018166639223937686,
+                "coverage_3sigma_pct": 100.0
+              }
+            },
+            "failures": []
+          },
+          "recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation1/000_awake_highway_3lane_l5_pass_and_return/recordings/recording_20261208_113953.h5",
+          "recording_sha256": "11bcc8b45906c53b1a369ad7b310a66f9d663b35704c2b737a1e45c4f48835f4"
+        }
+      ]
+    }
+  },
+  "required_passes_completed": {
+    "exit_cases": 16,
+    "feature_on_comparisons": 10,
+    "partial_highway_checks": 18
+  },
+  "feature_off_fork_comparator_failures": 10,
+  "environment_invalid_recordings_retained": 2,
+  "remaining": {
+    "original_highway_cases": 60,
+    "default_rollback_probes": 4,
+    "final_evidence_publication": true,
+    "final_commit_push_exact_head_ci": true
+  },
+  "schedule": {
+    "id": "finish-av-exit-qualification-tonight",
+    "kind": "heartbeat",
+    "status": "ACTIVE",
+    "one_time": true,
+    "scheduled_local": "2026-12-08T21:00:00-05:00",
+    "target_thread_id": "01a2448d-f07f-78a2-a585-25fabc3f1a40",
+    "saved_configuration_sha256": "2e584d3ae5f02c0030455dff05f9fb49fe242540f7acecf71e441412fd7aafcf",
+    "handoff": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/OVERNIGHT_QUALIFICATION_HANDOFF.md",
+    "handoff_sha256": "461fcbbff3f6b74ecde75a8f0b13fbd4421bc415b31151cd486b6587540c5c46"
+  },
+  "test_policy": "Use targeted changed-flow and safety-negative checks during design. Run a frozen full fresh highway matrix in both display regimes for milestone qualification. Existing nightly code/lateral/ACC jobs are not that complete matrix; their fresh road/traffic budgets are2and5.",
+  "model_unchanged": true,
+  "gains_speeds_gates_default_unchanged": true,
+  "simulation_assistance": [
+    "Ideal scalar GNSS/map station",
+    "Simulated own sensors/front radar",
+    "Root rear/side gt_lane_table; branch rear/side unknown"
+  ],
+  "first_final_failure_retained": "data/reports/o4_exit_execution_qualification_round1_2026_12_08.json",
+  "presentation_video": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/media/exit-maneuvers-qualified.mp4"
+}
