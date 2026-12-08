@@ -42,6 +42,15 @@ def validate_pair(bgr, teacher, expected_shape):
     return truth,agreement
 
 
+def predict_masks(model,rgb,size):
+    tensor=torch.from_numpy(cv2.resize(rgb,(size[1],size[0])).astype(np.float32)/255).permute(2,0,1)[None]
+    with torch.inference_mode():classes=model(tensor).argmax(1)[0].numpy().astype(np.uint8)
+    raw=cv2.resize(classes,(rgb.shape[1],rgb.shape[0]),interpolation=cv2.INTER_NEAREST)>0
+    runtime=classes.copy(); runtime[int(runtime.shape[0]*.8):]=0  # exact existing inference hood policy
+    pred=cv2.resize(runtime,(rgb.shape[1],rgb.shape[0]),interpolation=cv2.INTER_NEAREST)>0
+    return raw,pred
+
+
 def evaluate(directory, checkpoint, config, expected_model_sha, output):
     if output.exists():raise ValueError('Evaluation directory must be new')
     receipt_path=directory/'receipt.json'; receipt=json.loads(receipt_path.read_text())
@@ -69,11 +78,7 @@ def evaluate(directory, checkpoint, config, expected_model_sha, output):
         bgr=cv2.imread(str(files[0])); teacher=cv2.imread(str(files[1]),cv2.IMREAD_GRAYSCALE)
         truth,agreement=validate_pair(bgr,teacher,(receipt['height'],receipt['width']))
         rgb=cv2.cvtColor(bgr,cv2.COLOR_BGR2RGB)
-        tensor=torch.from_numpy(cv2.resize(rgb,(size[1],size[0])).astype(np.float32)/255).permute(2,0,1)[None]
-        with torch.inference_mode():classes=model(tensor).argmax(1)[0].numpy().astype(np.uint8)
-        raw=cv2.resize(classes,(rgb.shape[1],rgb.shape[0]),interpolation=cv2.INTER_NEAREST)>0
-        runtime=classes.copy(); runtime[int(runtime.shape[0]*.8):]=0  # exact existing inference hood policy
-        pred=cv2.resize(runtime,(rgb.shape[1],rgb.shape[0]),interpolation=cv2.INTER_NEAREST)>0
+        raw,pred=predict_masks(model,rgb,size)
         row=dict(id=capture['id'],road_id=capture['road_id'],station_m=capture['station_m'],rgb_sha256=digest(files[0]),paint_sha256=digest(files[1]),
                  rgb_teacher_paint_iou=agreement,raw_full_frame=metrics(raw,truth,np.s_[:,:]),runtime_full_frame=metrics(pred,truth,np.s_[:,:]),
                  runtime_top80=metrics(pred,truth,np.s_[:int(rgb.shape[0]*.8),:]))

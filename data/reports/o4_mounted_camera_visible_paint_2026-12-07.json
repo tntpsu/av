@@ -1,0 +1,292 @@
+{
+  "schema_version": "o4_mounted_camera_visible_paint_v1",
+  "date": "2026-12-07",
+  "status": "IMPLEMENTED_RESEARCH_ONLY",
+  "baseline_head": "1f28c0fcc3f4d317e5828ee5f6908cf49c49ba1d",
+  "contract": "docs/plans/o4-mounted-camera-visible-paint-2026-12-07.md",
+  "training_runs": 0,
+  "new_drives": 0,
+  "controller_feedback_enabled": false,
+  "road_membership_verified": false,
+  "station_covariance_qualified": false,
+  "exit_steering_released": false,
+  "mainline_release_unchanged": true,
+  "model": {
+    "path": "/Users/philtullai/av/data/segmentation_dataset/checkpoints/segnet_best.pt",
+    "sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261"
+  },
+  "source_closure": {
+    "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/source-closure.json",
+    "sha256": "fce98797b07a6da0d8aa2dc79e2507b6e5098aa4d703291533c3652a97cec547"
+  },
+  "source_binding": {
+    "file_count": 71,
+    "manifest": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/mounted-sources-fourth.json",
+      "sha256": "2ba54b0d2beba7d9ec6bd00002e228c02bde0d3458b32797d6cba01f22edccd5"
+    },
+    "source_archive": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/source-archive-fourth/index.json",
+      "sha256": "f239545eaa9c283ada18aba90e64a3cd52cd3ee7bc61cc5079b7ddd842edb1d3"
+    },
+    "historical_manifest": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/mounted-sources-third.json",
+      "sha256": "353997f0f64bdac8e2f94fe3c97e57181b79bad42a0dcb8758aab5b33797e903"
+    },
+    "historical_archive": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/source-archive-third/index.json",
+      "sha256": "db45d29eee7c72f285655090c9bbfce566bee904f5acf9f469011ddeda429241"
+    },
+    "current_and_both_archives_verified": true
+  },
+  "preregistration": {
+    "implementation-plan.json": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/implementation-plan.json",
+      "sha256": "021507769482569d2b022f4d379eee755796fd8a7925d644b03cb0c19c6a48ab"
+    },
+    "plan-round3.json": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/plan-round3.json",
+      "sha256": "021507769482569d2b022f4d379eee755796fd8a7925d644b03cb0c19c6a48ab"
+    },
+    "association-plan.json": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/association-plan.json",
+      "sha256": "a351801ddf200bf7beedd183ad8bc2a400412d85d34529b58312be5367c7db57"
+    },
+    "partial-identity-plan.json": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/partial-identity-plan.json",
+      "sha256": "f3c26a4c3b97d3cb1a4c6b05ead4fdbce8af9abec986e3246afd78f7b82c19b4"
+    },
+    "static-association-study-plan.json": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/static-association-study-plan.json",
+      "sha256": "ce7bd9279700b64bc6111d0b485bc368071fae2e8b5a9ed65c4f991fb961c5dc"
+    }
+  },
+  "actual_rig": {
+    "capture": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/camera-fourth/receipt.json",
+      "sha256": "3897bd7b7741c07e84b2846ff6597db79ad9b9f1b232afcdf19da3a5f516bb88"
+    },
+    "views": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/mounted-views.json",
+      "sha256": "a550ae5f42621cf55c175c7a2c4418283eb0c2188bd21c9a3d6125258ed9e9f2"
+    },
+    "body_height_m": 0.797,
+    "width": 640,
+    "height": 480,
+    "vertical_fov_deg": 84.93,
+    "hood_included": true,
+    "static_kinematic_controllers_disabled": true,
+    "native_parser_parity": {
+      "production_tracks": 43,
+      "exact_parsed_configuration_equality": true,
+      "receipt": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/native-loader-parity.json",
+        "sha256": "d5038c8e83327c7df1aa9b1fe6a16399cd6faed8052b9b04d262cf08d4cf69dd"
+      }
+    },
+    "geometry": {
+      "surface": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/surface-preserved-defaults.json",
+        "sha256": "0b9fe69e2e5fa2caefb2f58249834beb91701b515e0b7e611ea0b571e5311482"
+      },
+      "native_paint": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/native-paint-second.json",
+        "sha256": "2d844ee2172557c5d2dce449f2f0e96428e7426ab3539fd2dd0fe897f6d420eb"
+      },
+      "native_paint_paths": 632,
+      "max_native_paint_map_deviation_m": 0.00039035893489282683,
+      "combined_mesh_map_error_bound_m": 0.0007987518930318465,
+      "unchanged_maximum_m": 0.001
+    },
+    "pre_model_validation": {
+      "status": "PASS",
+      "evidence": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/evaluation-native-first/validation.json",
+        "sha256": "045da09a65372c9372a1eed5bff5bbed43f96479acd6669c720558a2c8e17790"
+      },
+      "captures": 11,
+      "minimum_contrast_teacher_iou": 1.0,
+      "maximum_independent_reprojection_error_px": 0.0067522497825927225,
+      "legacy_control_iou_pct": [
+        99.81285090455395,
+        100.0
+      ],
+      "proof_to_current_capture": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/quality-preservation-image-parity.json",
+        "sha256": "a2f0b1f8e593fdbd568ce50b898417da6d9e45b19a76e7308905e935b3597093"
+      }
+    },
+    "project_quality_transaction": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/quality-transaction-fourth.json",
+      "sha256": "04d056bbbac0308a476bbabbf36df3af6da818fafbf0da6428a193146a5c0b29"
+    },
+    "original_quality_bytes_restored": true
+  },
+  "original_pixel_screen": {
+    "status": "FAIL",
+    "evidence": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/evaluation-native-first/report.json",
+      "sha256": "f81601203843d5b35dd667485373bc0865caaaf74a790c45755037c2f86270f6"
+    },
+    "interpretation": "Infeasible native foreground-IoU target under the exact grid/nearest resize/hood policy; original failures retained, no lowered gate or training/release credit.",
+    "target_iou_pct": 80,
+    "exact_representational_ceiling_pct": {
+      "minimum": 60.37338573834924,
+      "maximum": 71.09872611464968
+    },
+    "ceiling_proof": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/pixel-resolution-ceiling.json",
+      "sha256": "0ce5647a0fc01578899e7bbf239e06f20773de88083525a39299523f7f5eadc5"
+    }
+  },
+  "decoded_support": {
+    "status": "STATIC_DIAGNOSTIC_ONLY",
+    "evidence": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/support-first/report.json",
+      "sha256": "5d4f2c49cde86b1fe929f70de7910776458a58226efd3f9984200ce99afb2230"
+    },
+    "detector_input": "RGB only",
+    "native_pose": "independent grader only",
+    "runtime_ransac": "first unseeded pass retained; no best-of selection",
+    "observed_side_sets": 22,
+    "nearest_visible_paint_p95_px": {
+      "minimum": 1.0829700185067521,
+      "maximum": 2.045690919964971
+    },
+    "existing_p95_limit_px": 6,
+    "no_moving_or_covariance_credit": true
+  },
+  "image_hypotheses": {
+    "status": "STATIC_RESEARCH_ONLY",
+    "initializer": "Independent registered stationary nominal spawn prior, sigma 0.05m / 0.01rad; never a moving reset",
+    "observation_epoch": "Static index only, not native physics time",
+    "evidence": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/association-actual-comparison-contract-v1.json",
+      "sha256": "a04a4e9fea212ae3fafe25784004f1a8e576d9272e8342906501914b9af93703"
+    },
+    "original_paired_evidence": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/association-actual-comparison/report.json",
+      "sha256": "c8214f9b29d5da5c2d41866c270e1d5bdd49339b0ef73d030bc0519416f3db40"
+    },
+    "metadata_migration": {
+      "original_report_sha256": "c8214f9b29d5da5c2d41866c270e1d5bdd49339b0ef73d030bc0519416f3db40",
+      "original_matcher_source_sha256": "90b4e4a8928a59d4662e1f7e844bc9e62ff2759f184dcbdca4ea23092759223a",
+      "meaning": "Clarify input-observed sides versus covariance fit sides only; no pose, covariance, gate or decision value changed; original report retained"
+    },
+    "captures": 11,
+    "unique": 10,
+    "maximum_absolute_lateral_error_m": 0.023517706577163455,
+    "maximum_absolute_body_heading_error_rad": 0.0050100043740224365,
+    "same_once_decoded_input_for_both_modes": true,
+    "pair_only_decisions_preserved": true,
+    "unresolved": [
+      {
+        "id": "main_875",
+        "reason": "visible_pose_candidates_identity_unresolved",
+        "available": false,
+        "retained_partial_candidates": 1,
+        "partial_position_errors_m": [
+          -0.004664125386323992
+        ]
+      }
+    ],
+    "partial_contract": "No inferred paint. Anchored side only enters covariance. Unresolved identity stays unavailable. No membership, station covariance, or controller authority."
+  },
+  "default_preservation": {
+    "exact_surface_and_inference_parity": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/default-parity.json",
+      "sha256": "1962f3212abfefc36d7def9a61be898e0575256451201012d005aa960b8af285"
+    },
+    "native_43_track_parity": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/native-loader-parity.json",
+      "sha256": "d5038c8e83327c7df1aa9b1fe6a16399cd6faed8052b9b04d262cf08d4cf69dd"
+    },
+    "all_33_capture_pngs_and_11_frame_records_equal": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/quality-preservation-image-parity.json",
+      "sha256": "a2f0b1f8e593fdbd568ce50b898417da6d9e45b19a76e7308905e935b3597093"
+    },
+    "checkpoint_sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "no_production_config_controller_threshold_or_default_change": true
+  },
+  "retained_attempts": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/export-first.log",
+      "meaning": "Initial draft exporter failed syntax before artifact creation"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/first-native-preflight.json",
+      "meaning": "Invalid native root placement / insufficient fiducials; no CNN verdict"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/evaluation-first/validation.json",
+      "meaning": "Native paint phase mismatch failed registered root controls; no CNN verdict"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/native-paint-projection-first-failure.json",
+      "meaning": "Static float endcap rejected before same-bound geometry correction"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/evaluation-native-first/report.json",
+      "meaning": "Original infeasible pixel-screen FAIL; retained unchanged"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/association-actual-first/report.json",
+      "meaning": "First actual image smoke study retained"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/association-actual-comparison/report.json",
+      "meaning": "Original paired study retained before metadata-only clarification"
+    }
+  ],
+  "verification": {
+    "full_non_timing": {
+      "passed": 7093,
+      "skipped": 16,
+      "xfailed": 8,
+      "seconds": 210.76,
+      "log": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/full-regression-final.log",
+        "sha256": "e612498e98092a8ade9992c11e210cd819ecc25ee63a415cbbc5cc125358fa10"
+      }
+    },
+    "isolated_timing": {
+      "passed": 4,
+      "existing_xpassed": 1,
+      "seconds": 4.12,
+      "log": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/timing-final.log",
+        "sha256": "b3e6a64a0657d2468a13857193c1c5df3ecb9f04ef8af840aacad2df7555dcea"
+      }
+    },
+    "native_editmode": {
+      "passed": 36,
+      "failed": 0,
+      "xml": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/native-ship-tests.xml",
+        "sha256": "997f7076f0813e0fd2d8c18852366fcfa43b53a7e8b9568192996d62e660fe5a"
+      }
+    },
+    "normal_player_build": {
+      "status": "PASS",
+      "log": {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/player-build-final.log",
+        "sha256": "caed0444b2b9fcfa9a94be50bc5b969f6ccbe01f73d73409a04fe2a4bc30cdab"
+      }
+    },
+    "new_junction_association_tests": 7,
+    "script_runbook": {
+      "status": "PASS",
+      "changed_paths": 35,
+      "manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/task-files.json",
+      "log": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/runbook-final.log"
+    },
+    "git_diff_check": "PASS"
+  },
+  "next_steps": [
+    "Propagate/condition measured joint longitudinal station covariance with pose cross terms.",
+    "Causally fuse image-supported hypotheses and preserve overlap ambiguity without a moving spawn reset.",
+    "Integrate shared physical branch surface/path into every existing writer while retaining candidate block until qualified.",
+    "Run seven preregistered exits and original 39x2 matrix in both display states with unchanged gates.",
+    "Keep the separate free-lane fixture SignalIntegrity 87.9849 failure open; merges require declared rear/side coverage."
+  ]
+}

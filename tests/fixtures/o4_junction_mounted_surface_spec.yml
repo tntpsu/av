@@ -1,0 +1,10 @@
+schema_version: road_junction_surface_spec_v1
+paint_width_m: 0.2
+dash_length_m: 3
+dash_gap_m: 1
+hatch_spacing_m: 3
+gores:
+- id: exit_1/physical_gore
+  connection_id: exit_1
+  end_station_m: 180
+paint_lift_m: 0.05

@@ -138,6 +138,19 @@ public static class TrackLoader
                         line.StartsWith("sample_spacing:") ||
                         line.StartsWith("start_distance:") ||   // top-level (no _m suffix)
                         line.StartsWith("start_t:") ||
+                        // Scalar root placement keys may follow segments/topology.
+                        // None is a segment or lane-traffic field.
+                        line.StartsWith("start_random:") ||
+                        line.StartsWith("start_x:") ||
+                        line.StartsWith("start_y:") ||
+                        line.StartsWith("start_z:") ||
+                        line.StartsWith("start_heading_deg:") ||
+                        line.StartsWith("offset_x:") ||
+                        line.StartsWith("offset_y:") ||
+                        line.StartsWith("offset_z:") ||
+                        line.StartsWith("track_offset_x:") ||
+                        line.StartsWith("track_offset_y:") ||
+                        line.StartsWith("track_offset_z:") ||
                         line.StartsWith("ego_initial_speed_mps:") ||   // the stack's key (T-CAP-ROLLING-START); listed so it closes a list section
                         // speed_limit_mph removed: it is also a valid segment property
                         line.StartsWith("template:") ||

@@ -18,22 +18,22 @@ public static class JunctionPreviewCLI
         public bool driving_qualified=false, branch_control_supported=false;
         public int width,height; public float vertical_fov_deg; public FrameReceipt[] captures;
     }
-    private static string Arg(string key) {
+    internal static string Arg(string key) {
         var args=Environment.GetCommandLineArgs();
         for(int i=0;i+1<args.Length;i++) if(args[i]==key) return args[i+1];
         throw new ArgumentException("Missing "+key);
     }
-    private static Material Material(Color color, bool lit) {
+    internal static Material Material(Color color, bool lit) {
         var shader=Shader.Find(lit?"Universal Render Pipeline/Lit":"Universal Render Pipeline/Unlit");
         if(shader==null) throw new InvalidOperationException("Required URP shader unavailable.");
         var material=new Material(shader); material.SetColor("_BaseColor",color);
         if(lit) { material.SetFloat("_Smoothness",0); material.SetFloat("_Metallic",0); }
         return material;
     }
-    private static float[] Matrix(Matrix4x4 matrix) {
+    internal static float[] Matrix(Matrix4x4 matrix) {
         var values=new float[16]; for(int r=0;r<4;r++) for(int c=0;c<4;c++) values[4*r+c]=matrix[r,c]; return values;
     }
-    private static void Render(Camera camera, RenderTexture target, string path) {
+    internal static void Render(Camera camera, RenderTexture target, string path) {
         // Editor startup can otherwise save an empty RGB while the following
         // teacher is already ready. Warm both geometry and material variants.
         for(int i=0;i<3;i++) RenderPipeline.SubmitRenderRequest(camera,new UniversalRenderPipeline.SingleCameraRequest { destination=target });

@@ -35,4 +35,16 @@ public class RouteTopologyMetadataTests
         Assert.AreEqual(3, config.lanes);
         Assert.AreEqual(2, config.segments.Count);
     }
+
+    [Test]
+    public void RootPlacementFollowingTopologyIsNotConsumedByLastSegment()
+    {
+        string root=System.IO.Path.GetFullPath(System.IO.Path.Combine(UnityEngine.Application.dataPath,"../../.."));
+        var config=TrackLoader.LoadFromText(System.IO.File.ReadAllText(System.IO.Path.Combine(root,"tests/fixtures/o4_road_network_geometry.yml")));
+        Assert.AreEqual(17,config.startX);Assert.AreEqual(2,config.startY);Assert.AreEqual(-25,config.startZ);
+        Assert.AreEqual(37,config.startHeadingDeg);Assert.AreEqual(3,config.offsetX);Assert.AreEqual(1,config.offsetY);Assert.AreEqual(7,config.offsetZ);
+        var path=TrackBuilder.BuildPath(config,new UnityEngine.Vector3(config.offsetX,config.offsetY,config.offsetZ));
+        Assert.Less(UnityEngine.Vector3.Distance(path.Points[0],new UnityEngine.Vector3(20,3,-18)),.00001f);
+        Assert.AreEqual(2,config.segments.Count);
+    }
 }

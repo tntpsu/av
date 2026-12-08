@@ -27,3 +27,7 @@ The corrected full non-timing regression passes7,046tests with16skips/8expected 
 ## Next gate
 
 Before choosing a training replacement, collect source-pinned development drives/captures with the actual mounted camera/scenery and verify reprojection/visibility at the junction. Establish separate whole-drive development/validation and fresh final holdout sets if those representative captures also miss the unchanged perception requirements. Keep both frozen checkpoints and all first failures. Unique image-road membership, measured longitudinal covariance propagation, all-writer branch-path integration and independent physical grading are still open; the candidate handoff remains quarantined. Physical exits require the registered controlled cases and original39×2regression in both display states, with every existing perception/uncertainty/age/safety/comfort bar. Only then proceed to merges; rear/side traffic remains explicitly assisted or unknown.
+
+## Actual-rig follow-up — 2026-12-07
+
+The real camera/hood and source-matched native paint study is recorded in `o4-mounted-camera-visible-paint-2026-12-07.md`. Its original 80% native-pixel screen also remains FAIL. Exact grid/hood ceilings of 60.4–71.1% show that target cannot decide retraining or release. The unchanged runtime decoded points and quarantined static association are encouraging; no moving or exit qualification is inferred. Historical failed/invalid reports above remain untouched.

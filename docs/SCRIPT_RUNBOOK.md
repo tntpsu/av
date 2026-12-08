@@ -1194,3 +1194,59 @@ does not train, change thresholds, associate a road or enable controller feedbac
 The preview mesh creates no collider or controller and is not called by normal
 `RoadGenerator`. See `docs/plans/o4-junction-surface-2026-12-07.md` and the
 controlled-exit case preregistration.
+
+### O4 actual-rig capture and visible paint hypotheses (2026-12-07)
+
+`JunctionMountedCameraCLI.FreezeSources -junctionSources NEW.json` freezes native
+assets/materials/scripts/settings (Unity batchmode, project path, nographics is
+valid here). `ExportNativePaint -junctionSources FILE -junctionSourcesSha SHA
+-junctionTrack TRACK -nativePaintOutput NEW.json` exports the actual native-root
+dash strips, with source/track/style binding. Native placement keys after a
+segments/topology block now parse correctly;43 existing track configurations match the old
+loader exactly. Original invalid preflights remain retained.
+
+`tools/analyze/export_junction_surface.py TRACK --spec SPEC --visible-boundaries
+--native-paint PAINT.json --native-sources SOURCES.json --export NEW.json`
+optionally uses those verified paths. `paint_lift_m` is optional (old default
+0.012 m preserved); the actual-rig style explicitly uses0.05 m, 3 m / 1 m dashes and the
+effective native 0.2 m paint width. The same paths feed paint and projected boundary
+support. `--native-source-archive DIRECTORY` verifies a historical producer
+against a portable snapshot when current files have changed.
+
+Prepare a Unity argument-array JSON for `-executeMethod JunctionMountedCameraCLI.Capture`
+with the existing surface/track/spec/views paths and SHA pins, plus
+`-junctionSources FILE -junctionSourcesSha SHA -junctionOutput NEW_DIRECTORY`.
+Views contain static_ride_height_m and IDs/roads/stations/bodyXYZ/heading plus
+legacy_root_control. Run graphics capture through
+`tools/analyze/capture_junction_mounted.py --command COMMAND.json --audit NEW.json
+--source-archive NEW_DIRECTORY`. The wrapper saves source/settings snapshots,
+restores only recognized Unity quality serialization/tier changes, rejects
+unrelated edits, and verifies every source again after exit. It never changes
+production defaults; both invalid and successful attempts remain reviewable.
+The actual rig reuses the runtime optics owner with screen resizing suppressed,
+keeps hood occlusion and records native fiducials/matrices/render quality.
+
+`tools/analyze/evaluate_junction_mounted.py CAPTURE_DIRECTORY --sources FILE
+--surface FILE --plan PLAN.json --checkpoint PT --config YAML --output NEW_DIR`
+validates all registered cases/source pins, contrast/teacher ≥ 99%, independent
+reprojection ≤ 2 px and preregistered native/new root geometry before model scoring.
+Optional `--source-archive DIRECTORY` supports historical verification. Exit0=all
+registered diagnostic rows pass;1=retained screen failure;2=invalid evidence.
+The retained 80% native-pixel screen is infeasible under the current output-grid/
+hood pipeline and must NOT decide training/release. `tools/junction_metric_limits.py`
+computes the exact representational IoU ceiling; original failures are never
+rewritten as passes and every physical driving gate stays unchanged.
+
+`tools/analyze/analyze_junction_paint_support.py CAPTURE_DIRECTORY --surface FILE
+--track TRACK --checkpoint PT --config YAML --previous-evaluation DIRECTORY
+--output NEW_DIR` grades actual decoded points against visible paint; native
+pose is used only by the independent grader. `analyze_junction_association.py`
+takes the same capture/surface/track/checkpoint/config plus `--plan PLAN.json`
+and `--output NEW_DIR`, explicitly initializes independent stationary fixtures
+from nominal spawn priors, and retains all unavailable/ambiguous outcomes.
+`--retain-partial-identity-pose` compares pair-only and partial modes on the same
+once-decoded evidence, retaining raw points. Partial mode keeps available=false,
+withholds unresolved-side confidence and cannot infer hidden paint/road identity.
+Runtime RANSAC is unseeded; do not choose a better repeat. These are research
+helpers with no moving clocks, observer updates or steering integration. See
+`docs/plans/o4-mounted-camera-visible-paint-2026-12-07.md`.
