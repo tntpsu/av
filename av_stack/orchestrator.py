@@ -4014,8 +4014,16 @@ class AVStack:
         last_loop_time: Optional[float] = None
         last_frame_time = time.time()
         start_time = time.time()
-        
+        steady_gc = None
+        if getattr(self,'_exit_route_runtime',None) is not None:
+            from av_stack.runtime_gc import RuntimeGcEpoch
+            steady_gc = RuntimeGcEpoch(enabled=True)
         try:
+            if steady_gc is not None:
+                steady_gc.start()
+                # Parked preparation precedes the unchanged drive-duration
+                # window; traffic still starts with the first real throttle.
+                last_frame_time = start_time = time.time()
             while self.running:
                 loop_start = time.time()
                 # Check frame limit
@@ -4284,7 +4292,10 @@ class AVStack:
         except KeyboardInterrupt:
             logger.info("\nStopping AV Stack...")
         finally:
-            self.stop()
+            try:
+                self.stop()
+            finally:
+                if steady_gc is not None:steady_gc.close()
     
     def _wait_for_bridge(self, max_retries: int = 10, initial_delay: float = 1.0) -> bool:
         """Wait for bridge server to be available with exponential backoff."""
