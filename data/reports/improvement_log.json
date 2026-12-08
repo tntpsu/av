@@ -3434,5 +3434,18 @@
     "prevention": "Measure collector pauses separately from function-stage timers; collect/freeze only an owned startup heap, leave dynamic collection enabled, restore after recorder/vehicle stop, and keep first failures plus fresh both-display whole-drive qualification.",
     "detection_method": "First frozen16-case final assessment, native command journal and scoped GC callback traces; nine ownership/lifecycle tests",
     "detection_delay_iterations": 2
+  },
+  {
+    "date": "2026-12-08",
+    "commit_summary": "142667b: Separate focused AV design validation from overnight milestone qualification",
+    "issue": "Reusable workflow guidance could expand a focused design loop into broad fresh driving or confuse a targeted pass with complete milestone qualification; routine nightlies do not cover the full fresh matrix.",
+    "deduction_eliminated": "Process clarification only; no measured scoring change or additional driving qualification credit. Current frozen inputs and the one-time21:00schedule remain unchanged.",
+    "tracks_affected": [],
+    "root_cause": "Design checks, frozen milestone qualification and routine nightly maintenance were not clearly distinguished in the reusable command entry points.",
+    "process_stage": "testing",
+    "process_sub": "coverage-selection",
+    "prevention": "Maintain one canonical AV testing policy linked from the agent README, the local Codex validation workflow and Claude design/run/validation commands; report partial versus full evidence and preserve source/display contracts.",
+    "detection_method": "User workflow review, inspection of existing command guidance and actual nightly fresh-run budgets; skill validator, link checks and frozen-input verification",
+    "detection_delay_iterations": 0
   }
 ]
