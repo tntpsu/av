@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "qualifying": true,
+  "complete": true,
+  "planned_cells": 20,
+  "assessed_cells": 20,
+  "required_passes": 10,
+  "required_cells": 10,
+  "comparator_failures": [
+    "awake_pair1_A",
+    "awake_pair2_A",
+    "awake_pair3_A",
+    "awake_pair4_A",
+    "awake_pair5_A",
+    "asleep_pair1_A",
+    "asleep_pair2_A",
+    "asleep_pair3_A",
+    "asleep_pair4_A",
+    "asleep_pair5_A"
+  ],
+  "failures": [],
+  "plan_sha256": "fdea585e7010f7e15dca0963e238f659833114154b56f5532a4a0b3f9dd10134"
+}

@@ -1,0 +1,101 @@
+"""Read-only qualification using the existing scorers and independent pose gates."""
+from pathlib import Path
+from dataclasses import asdict
+import contextlib,hashlib,json,math,sys,importlib.util
+R=Path('/Users/philtullai/av');W=Path(__file__).resolve().parent
+sys.path[:0]=[str(R),str(W.parent/'perception-feedback-live-20261206'),str(W.parent)]
+import h5py,numpy as np
+from assess_feedback_case import assess
+from run_cells_environment import recorded_grades
+from tools.drive_summary_core import analyze_recording_summary
+from tools.debug_visualizer.backend.invariant_lint import lint_path
+from tools.exit_execution import analyze_exit_execution
+from tools.camera_lane_feedback import analyze_camera_lane_feedback
+from tools.command_clock import analyze_command_clock
+from tools.camera_clock import direct_physics_clock
+from tools.cadence_pattern import recording_cadence
+from tools.lane_change_analysis import tracking_overhead,decision_contract
+spec=importlib.util.spec_from_file_location('exit_ab_existing',R/'tools/analyze/run_ab_batch.py')
+ab_module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=ab_module;spec.loader.exec_module(ab_module)
+_analyze_recording=ab_module._analyze_recording;_summarize=ab_module._summarize
+MODEL='0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261'
+def sha(p):
+    with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def clean(value):
+    if isinstance(value,dict):return {str(k):clean(v) for k,v in value.items()}
+    if isinstance(value,(tuple,list)):return [clean(v) for v in value]
+    if isinstance(value,np.ndarray):return clean(value.tolist())
+    if isinstance(value,np.generic):return clean(value.item())
+    if isinstance(value,float) and not math.isfinite(value):return None
+    return value
+def write(path,obj):path.write_text(json.dumps(clean(obj),indent=2,allow_nan=False)+'\n')
+
+def main():
+    base=Path(sys.argv[1]).resolve();plan=json.loads((base/'plan.json').read_text());results=[];ab={}
+    assert all(Path(p).is_file() and sha(p)==h for p,h in plan['source_sha256'].items()),'Frozen source drift'
+    for receipt_path in sorted(base.glob('[0-9][0-9][0-9]_*/receipt.json')):
+        receipt=json.loads(receipt_path.read_text());cell=receipt['cell'];out=receipt_path.parent
+        print('ASSESS',out.name,flush=True);failures=list(receipt['failures']);rec=Path(receipt['recordings'][0]['path'])
+        assert sha(rec)==receipt['recordings'][0]['sha256'],'Recording changed'
+        active=cell['kind']=='exit' or cell['kind']=='pair' and cell['arm']=='B'
+        if active:
+            summary=analyze_recording_summary(rec);lint=lint_path(rec,summary=summary);cadence=recording_cadence(rec)
+            with h5py.File(rec) as f:
+                physical=analyze_exit_execution(f,case=cell['case'],surface_path=cell['surface'])
+                metadata=json.loads(f.attrs['metadata']);collisions=int(np.count_nonzero(f['vehicle/lead_collision_detected'][:]>0.5))
+            failures+=physical['failures'];layers=summary['layer_scores'];quality=summary['perception_quality']
+            if lint['summary']['FAIL']:failures.append('recording_lint:'+str(lint['summary']['fail_ids']))
+            if any(not math.isfinite(v) or v<95 for v in layers.values()):failures.append('scored_layer_below95')
+            if quality['lane_pair_delivery_rate']<99 or quality['lane_accuracy']['status']!='measured' or (quality['lane_accuracy'].get('coverage_pct') or 0)<95:failures.append('perception_delivery_or_measured_coverage')
+            if collisions or summary['executive_summary']['emergency_stops']:failures.append('collision_or_emergency_stop')
+            if cadence['render_state']!=('vsync-locked' if cell['regime']=='awake' else 'free-running'):failures.append('display_regime')
+            if metadata.get('segmentation_checkpoint_loaded') is not True or metadata.get('segmentation_checkpoint_sha256')!=MODEL or metadata.get('segmentation_checkpoint_architecture')!='segnet_rgb_refine_v1':failures.append('frozen_loaded_model')
+            write(out/'summary.json',summary);write(out/'lint.json',lint);write(out/'physical-grade.json',physical)
+            details=dict(layers=layers,cadence=cadence,physical={k:v for k,v in physical.items() if k!='independent_grades'},collisions=collisions,emergency_stops=summary['executive_summary']['emergency_stops'])
+        else:
+            details=assess(rec,out,cell['regime'],cell['duration_s'],cell.get('track_id',Path(cell['track']).stem),cell['track'],MODEL,'segnet_rgb_refine_v1')
+            failures+=details['failures']
+        with h5py.File(rec) as f:
+            config=json.loads(f['meta/runtime_config_json'][0]);requested=config['trajectory']['lane_reference_source']
+            clocks={}
+            for stream,field in [('camera','camera/frame_ids'),('vehicle','vehicle/unity_frame_count')]:
+                d=direct_physics_clock(f,stream);n=len(f[field]);keys=('metadata_valid_frames','monotonic_valid_frames','pose_supported_frames','observed_valid_frames')
+                clocks[stream]={k:d.get(k) for k in ('supported','reason','frames',*keys)}
+                if not d['supported'] or any(d.get(k,0)!=n for k in keys):failures.append(stream+'_direct_physics_clock')
+            commands=analyze_command_clock(f);write(out/'command-clock.json',commands)
+            if not commands['pass_metadata_gate']:failures.append('command_clock_contract')
+            overhead=tracking_overhead(f);decisions=decision_contract(f)
+            if overhead['status'] not in ('ok','absent'):failures.append('tracking_overhead_contract')
+            if overhead['changes'] and (not math.isfinite(overhead['max_rho_measured']) or overhead['max_rho_measured']>overhead['rho_planner']+1e-9):failures.append('tracking_reserve_exceeded')
+            camera=None;grades=None
+            if requested=='camera_lane_map_context':
+                camera=analyze_camera_lane_feedback(f);write(out/'camera-feedback.json',camera)
+                if camera['failures'] or camera['moving_available_pct'] is None or camera['moving_available_pct']<99:failures.append('native_moving_camera_availability_or_contract')
+                if not active:
+                    grades=recorded_grades(f);write(out/'independent-grades.json',grades);failures+=grades['failures']
+            if cell['kind']=='probe':
+                expected='lane_model' if cell['arm']=='rollback' else 'camera_lane_map_context'
+                if requested!=expected:failures.append('normal_or_rollback_loading_source')
+                if config.get('behavior',{}).get('route_intent',{}).get('enabled') is True:failures.append('exit_mode_enabled_in_default_probe')
+        row=dict(cell=cell,status='FAIL' if failures else 'PASS',failures=failures,details=details,clocks=clocks,
+            command_summary=commands['summary'],tracking_overhead=overhead,decision=decisions,
+            camera_summary=None if camera is None else {k:camera.get(k) for k in ('moving_available_pct','moving_frames','available_frames','failures')},
+            grade_summary=None if grades is None else {k:v for k,v in grades.items() if k!='rows'},recording=str(rec),recording_sha256=sha(rec))
+        write(out/'assessment.json',row);results.append(row);write(base/'assessments.json',results)
+        print('RESULT',cell['id'],row['status'],failures,flush=True)
+        if cell['kind']=='pair':
+            metrics=_analyze_recording(rec,0,800.,180.);write(out/'ab-existing-metrics.json',asdict(metrics));ab.setdefault((cell['regime'],cell['arm']),[]).append(metrics)
+    if ab:
+        with (base/'ab-existing-summary.txt').open('w') as log,contextlib.redirect_stdout(log):
+            for (regime,arm),trials in sorted(ab.items()):_summarize(regime+'_'+arm,trials)
+        for regime in ('awake','asleep'):
+            assert all(len(ab.get((regime,arm),[]))==5 for arm in ('A','B')),'Incomplete five-pair comparison'
+    required=[v for v in results if not(v['cell']['kind']=='pair' and v['cell']['arm']=='A')]
+    complete=len(results)==len(plan['cells']);passed=complete and all(v['status']=='PASS' for v in required)
+    verdict=dict(status='PASS' if passed else 'NOT_MET',qualifying=bool(plan.get('qualifying')),complete=complete,planned_cells=len(plan['cells']),assessed_cells=len(results),
+        required_passes=sum(v['status']=='PASS' for v in required),required_cells=len(required),
+        comparator_failures=[v['cell']['id'] for v in results if v not in required and v['status']!='PASS'],
+        failures=[dict(id=v['cell']['id'],failures=v['failures']) for v in required if v['status']!='PASS'],plan_sha256=sha(base/'plan.json'))
+    write(base/'qualification-verdict.json',verdict);print('QUALIFICATION',verdict,flush=True)
+    return 0 if passed else 3
+if __name__=='__main__':raise SystemExit(main())

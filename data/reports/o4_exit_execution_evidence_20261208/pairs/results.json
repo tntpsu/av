@@ -1,0 +1,622 @@
+[
+  {
+    "cell": {
+      "id": "awake_pair1_A",
+      "kind": "pair",
+      "pair": 1,
+      "arm": "A",
+      "case": "stay_mainline",
+      "regime": "awake",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:47:07.408890-05:00",
+    "finished_at": "2026-12-08T10:47:49.641054-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/000_awake_pair1_A/recordings/recording_20261208_104710.h5",
+        "sha256": "06fd19c187ad7acbf0660d3074ec887171651c33474fc190b91c64c3259fa89b"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_pair1_B",
+      "kind": "pair",
+      "pair": 1,
+      "arm": "B",
+      "case": "stay_mainline",
+      "regime": "awake",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:47:51.875284-05:00",
+    "finished_at": "2026-12-08T10:48:33.834576-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/001_awake_pair1_B/recordings/recording_20261208_104754.h5",
+        "sha256": "a28407705e2d9fbfd8017b02333d68369d5d848cf88bfa99dbafe299cd898b43"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_pair2_B",
+      "kind": "pair",
+      "pair": 2,
+      "arm": "B",
+      "case": "stay_mainline",
+      "regime": "awake",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:48:36.099701-05:00",
+    "finished_at": "2026-12-08T10:49:18.117774-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/002_awake_pair2_B/recordings/recording_20261208_104838.h5",
+        "sha256": "349d5e9e8d71707c01feed9af7fddd5ceff78c0fafee39e0e7c18e2270967417"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_pair2_A",
+      "kind": "pair",
+      "pair": 2,
+      "arm": "A",
+      "case": "stay_mainline",
+      "regime": "awake",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:49:20.537174-05:00",
+    "finished_at": "2026-12-08T10:50:02.732543-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/003_awake_pair2_A/recordings/recording_20261208_104923.h5",
+        "sha256": "57e1037d6707b0eb7c6508539413fa59de930a783fdc6bebb7d807ae406f203b"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_pair3_A",
+      "kind": "pair",
+      "pair": 3,
+      "arm": "A",
+      "case": "stay_mainline",
+      "regime": "awake",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:50:04.975928-05:00",
+    "finished_at": "2026-12-08T10:50:47.767572-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/004_awake_pair3_A/recordings/recording_20261208_105007.h5",
+        "sha256": "d5dae6ef110269f68158ad355700c71ddbf067f46bf9b14499a7b0516e5794b8"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_pair3_B",
+      "kind": "pair",
+      "pair": 3,
+      "arm": "B",
+      "case": "stay_mainline",
+      "regime": "awake",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:50:50.147759-05:00",
+    "finished_at": "2026-12-08T10:51:32.124011-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/005_awake_pair3_B/recordings/recording_20261208_105052.h5",
+        "sha256": "354c1ef77f3c92cd870323d2d1a3518e2662308702225f5ee64bd3fdaeceae72"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_pair4_B",
+      "kind": "pair",
+      "pair": 4,
+      "arm": "B",
+      "case": "stay_mainline",
+      "regime": "awake",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:51:34.404964-05:00",
+    "finished_at": "2026-12-08T10:52:16.182811-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/006_awake_pair4_B/recordings/recording_20261208_105136.h5",
+        "sha256": "9c787578650254d72038f264ec1df2f5eecea6f7d34823ba76785384133c6e01"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_pair4_A",
+      "kind": "pair",
+      "pair": 4,
+      "arm": "A",
+      "case": "stay_mainline",
+      "regime": "awake",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:52:18.448447-05:00",
+    "finished_at": "2026-12-08T10:53:00.213945-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/007_awake_pair4_A/recordings/recording_20261208_105220.h5",
+        "sha256": "c598c2019c154d48171240ec715e240a4ac8994248bec4717a261913a8703fd0"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_pair5_A",
+      "kind": "pair",
+      "pair": 5,
+      "arm": "A",
+      "case": "stay_mainline",
+      "regime": "awake",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:53:02.431858-05:00",
+    "finished_at": "2026-12-08T10:53:44.306014-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/008_awake_pair5_A/recordings/recording_20261208_105304.h5",
+        "sha256": "fd499765c980d662cc1e6a471b9420fd8bcc58a173b48531768ab4dbfbb8fbb6"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_pair5_B",
+      "kind": "pair",
+      "pair": 5,
+      "arm": "B",
+      "case": "stay_mainline",
+      "regime": "awake",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:53:46.551872-05:00",
+    "finished_at": "2026-12-08T10:54:28.334845-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/009_awake_pair5_B/recordings/recording_20261208_105349.h5",
+        "sha256": "73299995db07633a2a487348b3683d76cbe7ab77f8041d41bb131bda60415318"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_pair1_A",
+      "kind": "pair",
+      "pair": 1,
+      "arm": "A",
+      "case": "stay_mainline",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:54:30.604194-05:00",
+    "finished_at": "2026-12-08T10:55:14.511045-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/010_asleep_pair1_A/recordings/recording_20261208_105435.h5",
+        "sha256": "53cf136663c34c717cb14850acb6b0a8b41a8244e4fa7b42a599088f8212eb90"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_pair1_B",
+      "kind": "pair",
+      "pair": 1,
+      "arm": "B",
+      "case": "stay_mainline",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:55:16.952375-05:00",
+    "finished_at": "2026-12-08T10:56:01.198508-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/011_asleep_pair1_B/recordings/recording_20261208_105521.h5",
+        "sha256": "ff6eb669ff2ad62be4e74aab525c73601712cf58362b740e5111fde98a6e726d"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_pair2_B",
+      "kind": "pair",
+      "pair": 2,
+      "arm": "B",
+      "case": "stay_mainline",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:56:03.468399-05:00",
+    "finished_at": "2026-12-08T10:56:47.290924-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/012_asleep_pair2_B/recordings/recording_20261208_105608.h5",
+        "sha256": "8c6cc7536dc9c11d4ff54637c180976c888a8a925f377c8e1310ba85fa704f0c"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_pair2_A",
+      "kind": "pair",
+      "pair": 2,
+      "arm": "A",
+      "case": "stay_mainline",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:56:49.590824-05:00",
+    "finished_at": "2026-12-08T10:57:33.485165-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/013_asleep_pair2_A/recordings/recording_20261208_105654.h5",
+        "sha256": "677d678025e8a37bbeb87bbfb5e38bdb51e0f1d3cd5f54f0de2c5d307d2ae364"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_pair3_A",
+      "kind": "pair",
+      "pair": 3,
+      "arm": "A",
+      "case": "stay_mainline",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:57:35.764117-05:00",
+    "finished_at": "2026-12-08T10:58:19.766355-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/014_asleep_pair3_A/recordings/recording_20261208_105740.h5",
+        "sha256": "e3c9efa518321d16f6b59d418ca5ae76863a9007c26cdbc732d10f1ce74e94c9"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_pair3_B",
+      "kind": "pair",
+      "pair": 3,
+      "arm": "B",
+      "case": "stay_mainline",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:58:22.021279-05:00",
+    "finished_at": "2026-12-08T10:59:05.926122-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/015_asleep_pair3_B/recordings/recording_20261208_105826.h5",
+        "sha256": "de80a8c8ec607a3ae99ca0c4026ea42de7645e622146ef4ec6c2e8db2213f24b"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_pair4_B",
+      "kind": "pair",
+      "pair": 4,
+      "arm": "B",
+      "case": "stay_mainline",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:59:08.364539-05:00",
+    "finished_at": "2026-12-08T10:59:52.477987-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/016_asleep_pair4_B/recordings/recording_20261208_105913.h5",
+        "sha256": "052632c8e4c4bf80b90d7d6770b87f1f51883693a0cd5ed5e529f9c82fd7b209"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_pair4_A",
+      "kind": "pair",
+      "pair": 4,
+      "arm": "A",
+      "case": "stay_mainline",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:59:54.755037-05:00",
+    "finished_at": "2026-12-08T11:00:38.914949-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/017_asleep_pair4_A/recordings/recording_20261208_105959.h5",
+        "sha256": "4ed04d5f7bca262bd0e41bca7b95928e93e60c8acade71086ce7933196d0e638"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_pair5_A",
+      "kind": "pair",
+      "pair": 5,
+      "arm": "A",
+      "case": "stay_mainline",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/baseline-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T11:00:41.275535-05:00",
+    "finished_at": "2026-12-08T11:01:25.558712-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/018_asleep_pair5_A/recordings/recording_20261208_110046.h5",
+        "sha256": "72ef774c70a8682fdcd4d4bcfdf1ea3e4e8bfada53378dc32b307c67f4d46f93"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_pair5_B",
+      "kind": "pair",
+      "pair": 5,
+      "arm": "B",
+      "case": "stay_mainline",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 35,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T11:01:27.825563-05:00",
+    "finished_at": "2026-12-08T11:02:11.680549-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/019_asleep_pair5_B/recordings/recording_20261208_110132.h5",
+        "sha256": "259c76349927c73c1ec48f666615ecb7ae1616f48d8247114a41a056a9b480a7"
+      }
+    ],
+    "purpose": "pairs",
+    "qualifying": true
+  }
+]

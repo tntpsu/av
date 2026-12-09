@@ -1,0 +1,64 @@
+
+=== asleep_A summary (5 trials) ===
+centerline_cross_frame: n/a
+first_failure_frame: n/a
+time_to_failure_s: n/a
+authority_gap_mean: n/a
+transfer_ratio_mean: n/a
+stale_pct: n/a
+speed_limited_pct: n/a
+lateral_error_rmse: median=0.184 p25=0.169 p75=0.214
+steering_jerk_max: median=5.541 p25=5.219 p75=9.079
+oscillation_rms_growth_slope: median=0.000 p25=0.000 p75=0.000
+commanded_jerk_p95: median=1.417 p25=1.388 p75=1.419
+lateral_jerk_p95: median=0.000 p25=0.000 p75=0.000
+lateral_accel_p95: median=0.000 p25=0.000 p75=0.000
+feasibility_class_counts: {'unknown': 5}
+
+=== asleep_B summary (5 trials) ===
+centerline_cross_frame: n/a
+first_failure_frame: n/a
+time_to_failure_s: n/a
+authority_gap_mean: n/a
+transfer_ratio_mean: n/a
+stale_pct: n/a
+speed_limited_pct: n/a
+lateral_error_rmse: median=0.012 p25=0.012 p75=0.012
+steering_jerk_max: median=18.000 p25=18.000 p75=18.000
+oscillation_rms_growth_slope: median=0.000 p25=0.000 p75=0.000
+commanded_jerk_p95: median=1.000 p25=1.000 p75=1.000
+lateral_jerk_p95: median=0.054 p25=0.053 p75=0.057
+lateral_accel_p95: median=0.287 p25=0.287 p75=0.287
+feasibility_class_counts: {'unknown': 5}
+
+=== awake_A summary (5 trials) ===
+centerline_cross_frame: n/a
+first_failure_frame: n/a
+time_to_failure_s: n/a
+authority_gap_mean: n/a
+transfer_ratio_mean: n/a
+stale_pct: n/a
+speed_limited_pct: n/a
+lateral_error_rmse: median=0.202 p25=0.170 p75=0.208
+steering_jerk_max: median=5.322 p25=4.522 p75=14.237
+oscillation_rms_growth_slope: median=0.000 p25=0.000 p75=0.000
+commanded_jerk_p95: median=1.430 p25=1.421 p75=1.440
+lateral_jerk_p95: median=0.000 p25=0.000 p75=0.000
+lateral_accel_p95: median=0.000 p25=0.000 p75=0.000
+feasibility_class_counts: {'unknown': 5}
+
+=== awake_B summary (5 trials) ===
+centerline_cross_frame: n/a
+first_failure_frame: n/a
+time_to_failure_s: n/a
+authority_gap_mean: n/a
+transfer_ratio_mean: n/a
+stale_pct: n/a
+speed_limited_pct: n/a
+lateral_error_rmse: median=0.011 p25=0.011 p75=0.012
+steering_jerk_max: median=18.000 p25=18.000 p75=18.000
+oscillation_rms_growth_slope: median=0.000 p25=0.000 p75=0.000
+commanded_jerk_p95: median=1.000 p25=1.000 p75=1.000
+lateral_jerk_p95: median=0.053 p25=0.051 p75=0.053
+lateral_accel_p95: median=0.287 p25=0.287 p75=0.287
+feasibility_class_counts: {'unknown': 5}

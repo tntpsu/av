@@ -1,0 +1,2095 @@
+{
+  "schema_version": "physical_exit_execution_qualification_v1",
+  "status": "PASS",
+  "goal_driving_qualification_complete": true,
+  "created_at": "2026-12-08T23:46:40.675039-05:00",
+  "tested_code_head": "9fa283c0d4f3027361276d3bd4d07575cb75b0d7",
+  "evidence_checkpoint_head": "832022fa410ae9888f2c611f655f9931a4fd883f",
+  "default_changed": false,
+  "required_cells": 108,
+  "required_passes": 108,
+  "exit_cells": 16,
+  "original_regression_cells": 78,
+  "matched_candidate_cells": 10,
+  "loading_rollback_cells": 4,
+  "comparator_cells": 10,
+  "comparator_failures": [
+    {
+      "cell": "awake_pair1_A",
+      "failures": [
+        "snapshot/cadence/length invalid",
+        "layer below 95",
+        "native_moving_camera_availability_or_contract",
+        "body_error_rad empirical 3sigma coverage below99.7%",
+        "course_error_rad empirical 3sigma coverage below99.7%"
+      ]
+    },
+    {
+      "cell": "awake_pair2_A",
+      "failures": [
+        "snapshot/cadence/length invalid",
+        "layer below 95",
+        "native_moving_camera_availability_or_contract",
+        "body_error_rad empirical 3sigma coverage below99.7%",
+        "course_error_rad empirical 3sigma coverage below99.7%"
+      ]
+    },
+    {
+      "cell": "awake_pair3_A",
+      "failures": [
+        "snapshot/cadence/length invalid",
+        "layer below 95",
+        "native_moving_camera_availability_or_contract",
+        "body_error_rad empirical 3sigma coverage below99.7%",
+        "course_error_rad empirical 3sigma coverage below99.7%"
+      ]
+    },
+    {
+      "cell": "awake_pair4_A",
+      "failures": [
+        "snapshot/cadence/length invalid",
+        "layer below 95",
+        "native_moving_camera_availability_or_contract",
+        "body_error_rad empirical 3sigma coverage below99.7%",
+        "course_error_rad empirical 3sigma coverage below99.7%"
+      ]
+    },
+    {
+      "cell": "awake_pair5_A",
+      "failures": [
+        "snapshot/cadence/length invalid",
+        "layer below 95",
+        "native_moving_camera_availability_or_contract",
+        "body_error_rad empirical 3sigma coverage below99.7%",
+        "course_error_rad empirical 3sigma coverage below99.7%"
+      ]
+    },
+    {
+      "cell": "asleep_pair1_A",
+      "failures": [
+        "snapshot/cadence/length invalid",
+        "layer below 95",
+        "native_moving_camera_availability_or_contract",
+        "body_error_rad empirical 3sigma coverage below99.7%",
+        "course_error_rad empirical 3sigma coverage below99.7%"
+      ]
+    },
+    {
+      "cell": "asleep_pair2_A",
+      "failures": [
+        "snapshot/cadence/length invalid",
+        "layer below 95",
+        "native_moving_camera_availability_or_contract",
+        "body_error_rad empirical 3sigma coverage below99.7%",
+        "course_error_rad empirical 3sigma coverage below99.7%"
+      ]
+    },
+    {
+      "cell": "asleep_pair3_A",
+      "failures": [
+        "snapshot/cadence/length invalid",
+        "layer below 95",
+        "native_moving_camera_availability_or_contract",
+        "body_error_rad empirical 3sigma coverage below99.7%",
+        "course_error_rad empirical 3sigma coverage below99.7%"
+      ]
+    },
+    {
+      "cell": "asleep_pair4_A",
+      "failures": [
+        "snapshot/cadence/length invalid",
+        "layer below 95",
+        "native_moving_camera_availability_or_contract",
+        "body_error_rad empirical 3sigma coverage below99.7%",
+        "course_error_rad empirical 3sigma coverage below99.7%"
+      ]
+    },
+    {
+      "cell": "asleep_pair5_A",
+      "failures": [
+        "snapshot/cadence/length invalid",
+        "layer below 95",
+        "native_moving_camera_availability_or_contract",
+        "body_error_rad empirical 3sigma coverage below99.7%",
+        "course_error_rad empirical 3sigma coverage below99.7%"
+      ]
+    }
+  ],
+  "groups": {
+    "exits": {
+      "directory": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2",
+      "verdict": {
+        "status": "PASS",
+        "qualifying": true,
+        "complete": true,
+        "planned_cells": 16,
+        "assessed_cells": 16,
+        "required_passes": 16,
+        "required_cells": 16,
+        "comparator_failures": [],
+        "failures": [],
+        "plan_sha256": "05bfaee167a69bcda9fdf3c10bcc75880402a24522bef6504e54f11e0d21bc76"
+      },
+      "plan_sha256": "05bfaee167a69bcda9fdf3c10bcc75880402a24522bef6504e54f11e0d21bc76",
+      "assessments_sha256": "2162fa151263a34f6bf17fac994027c4a299dbf1c7a29134a2d560caccfb98ca"
+    },
+    "pairs": {
+      "directory": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2",
+      "verdict": {
+        "status": "PASS",
+        "qualifying": true,
+        "complete": true,
+        "planned_cells": 20,
+        "assessed_cells": 20,
+        "required_passes": 10,
+        "required_cells": 10,
+        "comparator_failures": [
+          "awake_pair1_A",
+          "awake_pair2_A",
+          "awake_pair3_A",
+          "awake_pair4_A",
+          "awake_pair5_A",
+          "asleep_pair1_A",
+          "asleep_pair2_A",
+          "asleep_pair3_A",
+          "asleep_pair4_A",
+          "asleep_pair5_A"
+        ],
+        "failures": [],
+        "plan_sha256": "fdea585e7010f7e15dca0963e238f659833114154b56f5532a4a0b3f9dd10134"
+      },
+      "plan_sha256": "fdea585e7010f7e15dca0963e238f659833114154b56f5532a4a0b3f9dd10134",
+      "assessments_sha256": "41265b2a12483541eea67032da65418c65c0c1cff50033d582e797fef98f74c7"
+    },
+    "regression": {
+      "directory": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-assembled",
+      "verdict": {
+        "status": "PASS",
+        "qualifying": true,
+        "complete": true,
+        "planned_cells": 78,
+        "assessed_cells": 78,
+        "required_passes": 78,
+        "required_cells": 78,
+        "comparator_failures": [],
+        "failures": [],
+        "plan_sha256": "865a864d69115150d28bd46ece288eaa98561bf69dc548034927b02988ae6696"
+      },
+      "plan_sha256": "865a864d69115150d28bd46ece288eaa98561bf69dc548034927b02988ae6696",
+      "assessments_sha256": "8c2577dd0e21b46f7e988a926a0f2733f8def7fa9a4b8e17c64a0c87a6cfba19"
+    },
+    "probes": {
+      "directory": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-probes-round2",
+      "verdict": {
+        "status": "PASS",
+        "qualifying": true,
+        "complete": true,
+        "planned_cells": 4,
+        "assessed_cells": 4,
+        "required_passes": 4,
+        "required_cells": 4,
+        "comparator_failures": [],
+        "failures": [],
+        "plan_sha256": "f5706612a1dec184b4519c6e687f544ba64a9220b7225c105556b49723294365"
+      },
+      "plan_sha256": "f5706612a1dec184b4519c6e687f544ba64a9220b7225c105556b49723294365",
+      "assessments_sha256": "b10652998c1487cf116f54c52c917ac4c9fa5e8f50e9e4d3d23e8abbf1d8d9a3"
+    }
+  },
+  "environment_invalid_recordings_retained": 2,
+  "minima": {
+    "native_moving_camera_availability_pct": 99.0819209039548,
+    "scored_layer": 95.87755405366325,
+    "exit_empirical_three_sigma_pct": 100.0
+  },
+  "maxima": {
+    "exit_lateral_estimation_error_m": 0.031607569462467566
+  },
+  "exit_results": [
+    {
+      "cell": "awake_intended_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 99.58814233590928,
+        "Trajectory": 98.92426374866982,
+        "Control": 99.99998364066758,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "intended_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 1494,
+        "moving_frames": 1461,
+        "native_moving_camera_availability_pct": 99.7262149212868,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.029866158486284267,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.1150723221797,
+        "end_branch_station_m": 241.47524424002884,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 407,
+          "prepare_exit": 225,
+          "exit_selected": 400,
+          "exit_following": 457
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            325,
+            579
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      }
+    },
+    {
+      "cell": "awake_traffic_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 99.56947952046836,
+        "Trajectory": 98.94757567137346,
+        "Control": 99.99998630459685,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 1552,
+        "moving_frames": 1510,
+        "native_moving_camera_availability_pct": 99.47019867549669,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.031607569462467566,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1031.5270897438816,
+        "end_branch_station_m": 240.74629797759818,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 446,
+          "prepare_exit": 226,
+          "exit_selected": 414,
+          "exit_following": 461
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            370,
+            622
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      }
+    },
+    {
+      "cell": "awake_stay_mainline",
+      "status": "PASS",
+      "layers": {
+        "Perception": 99.01971757603191,
+        "Trajectory": 99.45921340274329,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "stay_mainline",
+        "status": "PASS",
+        "failures": [],
+        "frames": 912,
+        "moving_frames": 875,
+        "native_moving_camera_availability_pct": 99.31428571428572,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.018576123415646073,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1219.2992246418062,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 907
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      }
+    },
+    {
+      "cell": "awake_blocked_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.74554172238811,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "blocked_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2046,
+        "moving_frames": 2006,
+        "native_moving_camera_availability_pct": 99.95014955134596,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.007939553356935818,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1204.6731508436133,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 602,
+          "prepare_exit": 49,
+          "missed_exit": 1390
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": [
+            607,
+            608,
+            609,
+            610,
+            611,
+            612,
+            613,
+            614,
+            615,
+            616,
+            617,
+            618,
+            619,
+            620,
+            621,
+            622,
+            623,
+            624,
+            625,
+            626,
+            627,
+            628,
+            629,
+            630,
+            631,
+            632,
+            633,
+            634,
+            635,
+            636,
+            637,
+            638,
+            639,
+            640,
+            641,
+            642,
+            643,
+            644,
+            645,
+            646,
+            647,
+            648,
+            649,
+            650,
+            651,
+            652,
+            653,
+            654,
+            655
+          ]
+        }
+      }
+    },
+    {
+      "cell": "awake_late_missed_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.4984644356158,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "late_missed_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 931,
+        "moving_frames": 895,
+        "native_moving_camera_availability_pct": 100.0,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.018742650481451406,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1105.44161838096,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 156,
+          "missed_exit": 770
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      }
+    },
+    {
+      "cell": "awake_curved_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 97.5310980791768,
+        "Trajectory": 99.68953264583064,
+        "Control": 99.99999681020535,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "curved_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 582,
+        "moving_frames": 547,
+        "native_moving_camera_availability_pct": 99.6343692870201,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.00789511002836945,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1031.934031253167,
+        "end_branch_station_m": 241.25048231726316,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "exit_selected": 81,
+          "exit_following": 496
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      }
+    },
+    {
+      "cell": "awake_taper_paint_loss",
+      "status": "PASS",
+      "layers": {
+        "Perception": 98.81408720250973,
+        "Trajectory": 99.61030632466465,
+        "Control": 99.99999905439212,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "taper_paint_loss",
+        "status": "PASS",
+        "failures": [],
+        "frames": 571,
+        "moving_frames": 537,
+        "native_moving_camera_availability_pct": 99.62756052141528,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.01284384995764798,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.1532558150725,
+        "end_branch_station_m": 241.52355718068128,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "exit_selected": 80,
+          "exit_following": 486
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      }
+    },
+    {
+      "cell": "awake_follower_abort",
+      "status": "PASS",
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 98.9318270293023,
+        "Control": 99.99997599269261,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "follower_abort",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2053,
+        "moving_frames": 2013,
+        "native_moving_camera_availability_pct": 99.95032290114257,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.01937508820184425,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1204.8512691038634,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 601,
+          "prepare_exit": 45,
+          "abort": 1402
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            628
+          ],
+          "abort_frames": [
+            651
+          ],
+          "unsafe_gap_frames": [],
+          "post_commit_abort_frames": [
+            651
+          ],
+          "actor_accelerated_before_abort": true
+        }
+      }
+    },
+    {
+      "cell": "asleep_intended_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 99.74425044392613,
+        "Trajectory": 99.04738745786082,
+        "Control": 99.99999363053801,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "intended_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 1645,
+        "moving_frames": 1608,
+        "native_moving_camera_availability_pct": 99.93781094527363,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.030146739718358795,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1031.8162365144321,
+        "end_branch_station_m": 241.10517352667225,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 448,
+          "prepare_exit": 241,
+          "exit_selected": 449,
+          "exit_following": 502
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            354,
+            633
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      }
+    },
+    {
+      "cell": "asleep_traffic_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 99.8013828158546,
+        "Trajectory": 99.03942355561266,
+        "Control": 99.99999596932582,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 1670,
+        "moving_frames": 1628,
+        "native_moving_camera_availability_pct": 99.87714987714988,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.02713430672724204,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.3873970167854,
+        "end_branch_station_m": 241.81447528069268,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 483,
+          "prepare_exit": 237,
+          "exit_selected": 452,
+          "exit_following": 493
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            391,
+            669
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      }
+    },
+    {
+      "cell": "asleep_stay_mainline",
+      "status": "PASS",
+      "layers": {
+        "Perception": 98.33423062980866,
+        "Trajectory": 99.47691798171128,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "stay_mainline",
+        "status": "PASS",
+        "failures": [],
+        "frames": 980,
+        "moving_frames": 943,
+        "native_moving_camera_availability_pct": 99.78791092258749,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.018237302806435096,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1219.2763415835934,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 975
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      }
+    },
+    {
+      "cell": "asleep_blocked_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.7444585785253,
+        "Control": 100.0,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "blocked_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2300,
+        "moving_frames": 2260,
+        "native_moving_camera_availability_pct": 100.0,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.008002591195577035,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1205.0703573894345,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 668,
+          "prepare_exit": 53,
+          "missed_exit": 1574
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": [
+            673,
+            674,
+            675,
+            676,
+            677,
+            678,
+            679,
+            680,
+            681,
+            682,
+            683,
+            684,
+            685,
+            686,
+            687,
+            688,
+            689,
+            690,
+            691,
+            692,
+            693,
+            694,
+            695,
+            696,
+            697,
+            698,
+            699,
+            700,
+            701,
+            702,
+            703,
+            704,
+            705,
+            706,
+            707,
+            708,
+            709,
+            710,
+            711,
+            712,
+            713,
+            714,
+            715,
+            716,
+            717,
+            718,
+            719,
+            720,
+            721,
+            722,
+            723,
+            724,
+            725
+          ]
+        }
+      }
+    },
+    {
+      "cell": "asleep_late_missed_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.4932675935248,
+        "Control": 99.99999994701486,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "late_missed_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 996,
+        "moving_frames": 961,
+        "native_moving_camera_availability_pct": 100.0,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.016095554537204126,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1106.116740022965,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 154,
+          "missed_exit": 837
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      }
+    },
+    {
+      "cell": "asleep_curved_exit",
+      "status": "PASS",
+      "layers": {
+        "Perception": 98.5391028830728,
+        "Trajectory": 99.69732432282183,
+        "Control": 99.99999695433152,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "curved_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 614,
+        "moving_frames": 580,
+        "native_moving_camera_availability_pct": 99.6551724137931,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.00923733223943311,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.5321467557717,
+        "end_branch_station_m": 241.99422804064855,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "exit_selected": 77,
+          "exit_following": 532
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      }
+    },
+    {
+      "cell": "asleep_taper_paint_loss",
+      "status": "PASS",
+      "layers": {
+        "Perception": 98.77442144705206,
+        "Trajectory": 99.60584508036493,
+        "Control": 99.999994567188,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "SpeedCompliance": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "taper_paint_loss",
+        "status": "PASS",
+        "failures": [],
+        "frames": 614,
+        "moving_frames": 578,
+        "native_moving_camera_availability_pct": 99.65397923875432,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.01371449781509293,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.0248298065278,
+        "end_branch_station_m": 241.3638024920893,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "exit_selected": 83,
+          "exit_following": 526
+        },
+        "scenario_evidence": {
+          "commit_frames": [],
+          "abort_frames": [],
+          "unsafe_gap_frames": []
+        }
+      }
+    },
+    {
+      "cell": "asleep_follower_abort",
+      "status": "PASS",
+      "layers": {
+        "Perception": 100.0,
+        "Trajectory": 99.05859063207181,
+        "Control": 99.99997807439118,
+        "LongitudinalComfort": 100.0,
+        "Safety": 100.0,
+        "SignalIntegrity": 100.0,
+        "LaneCompliance": 100.0
+      },
+      "physical": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "follower_abort",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2257,
+        "moving_frames": 2214,
+        "native_moving_camera_availability_pct": 99.95483288166214,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.018214391275645433,
+        "physical_exit_completed": false,
+        "body_prepared_before_boundary": false,
+        "end_root_station_m": 1205.0846415120582,
+        "end_branch_station_m": null,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 657,
+          "prepare_exit": 54,
+          "abort": 1541
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            689
+          ],
+          "abort_frames": [
+            716
+          ],
+          "unsafe_gap_frames": [],
+          "post_commit_abort_frames": [
+            716
+          ],
+          "actor_accelerated_before_abort": true
+        }
+      }
+    }
+  ],
+  "published_recordings": [
+    {
+      "cell": "awake_intended_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/000_awake_intended_exit/recordings/recording_20261208_102537.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_102537.h5",
+      "sha256": "143fee52f822931e85c11898ea45dfa2d3fbc6b7555d360c03818175fcd1349a",
+      "bytes": 196143391
+    },
+    {
+      "cell": "awake_traffic_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/001_awake_traffic_exit/recordings/recording_20261208_102652.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_102652.h5",
+      "sha256": "49548324a54b5f45bacfa30c3384c80475dce0a57fa4a31d9c31924b32194f19",
+      "bytes": 204551265
+    },
+    {
+      "cell": "awake_stay_mainline",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/002_awake_stay_mainline/recordings/recording_20261208_102808.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_102808.h5",
+      "sha256": "ec69ba8e7b5220d619cb1fe5429df59fb844df768459967f133dd669637fe448",
+      "bytes": 116503722
+    },
+    {
+      "cell": "awake_blocked_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/003_awake_blocked_exit/recordings/recording_20261208_102857.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_102857.h5",
+      "sha256": "655bc4e8ec4476f99f6b1798f7cb4a41aaf8e059c3e06049021ef717748004d1",
+      "bytes": 271068373
+    },
+    {
+      "cell": "awake_late_missed_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/004_awake_late_missed_exit/recordings/recording_20261208_103036.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_103036.h5",
+      "sha256": "d9f336cdfc10b73665be3d41ae4459b7a260994b77dab426af5245167403a62a",
+      "bytes": 114213154
+    },
+    {
+      "cell": "awake_curved_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/005_awake_curved_exit/recordings/recording_20261208_103125.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_103125.h5",
+      "sha256": "106c0cf3d518f53c75b34ab9fa801d9f48569b80eb2ea2790636f1982ab0abc2",
+      "bytes": 85647755
+    },
+    {
+      "cell": "awake_taper_paint_loss",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/006_awake_taper_paint_loss/recordings/recording_20261208_103159.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_103159.h5",
+      "sha256": "43c63ec0e15bc7bd58737949f6706a4d564fcc8901fd7f48fe558bc5da7f2ff7",
+      "bytes": 84005980
+    },
+    {
+      "cell": "awake_follower_abort",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/007_awake_follower_abort/recordings/recording_20261208_103234.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_103234.h5",
+      "sha256": "715ac480966ce5aa93488f7ac869a5f6d28d369c940156b95f12fd8c7c32537d",
+      "bytes": 267400362
+    },
+    {
+      "cell": "asleep_intended_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/008_asleep_intended_exit/recordings/recording_20261208_103415.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_103415.h5",
+      "sha256": "695c4b21593651fc38b43582fdb914f61f5b828ca4a6712bd149fd2b0b1eb509",
+      "bytes": 212309558
+    },
+    {
+      "cell": "asleep_traffic_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/009_asleep_traffic_exit/recordings/recording_20261208_103532.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_103532.h5",
+      "sha256": "d7859c0b6b5dce591025fc85e2299d80b7e050fdf7f146705b4df61c4e372711",
+      "bytes": 216224010
+    },
+    {
+      "cell": "asleep_stay_mainline",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/010_asleep_stay_mainline/recordings/recording_20261208_103651.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_103651.h5",
+      "sha256": "cff78cd04f5f375f91c2184a63dc278ceb1aeecbec0e393ea2db3d89741485d2",
+      "bytes": 122930552
+    },
+    {
+      "cell": "asleep_blocked_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/011_asleep_blocked_exit/recordings/recording_20261208_103742.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_103742.h5",
+      "sha256": "d963e674e2c46e7a40b280b6a56ec343638532f0da2057b99218ddd38d6c0b7f",
+      "bytes": 303593786
+    },
+    {
+      "cell": "asleep_late_missed_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/012_asleep_late_missed_exit/recordings/recording_20261208_103923.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_103923.h5",
+      "sha256": "af778b5c7d775a22232721b4c7e08fcf7fc7e656deb85c3ba0ffcefd0ba9a005",
+      "bytes": 120894117
+    },
+    {
+      "cell": "asleep_curved_exit",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/013_asleep_curved_exit/recordings/recording_20261208_104014.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_104014.h5",
+      "sha256": "b63ba5e87c1f77d64d1f6a42519f35926e941478f0da1cac8f65b229ec019044",
+      "bytes": 88656285
+    },
+    {
+      "cell": "asleep_taper_paint_loss",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/014_asleep_taper_paint_loss/recordings/recording_20261208_104050.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_104050.h5",
+      "sha256": "154ba187cecd190afafac41867cb5bb5f5e9778950e0e8e075a075045709539f",
+      "bytes": 87985848
+    },
+    {
+      "cell": "asleep_follower_abort",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/015_asleep_follower_abort/recordings/recording_20261208_104127.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_104127.h5",
+      "sha256": "862544bf548f2e8e9e9ae7aaf244a0663eef2e605bac94b07f0506017a2da202",
+      "bytes": 289594445
+    },
+    {
+      "cell": "awake_pair1_B",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/001_awake_pair1_B/recordings/recording_20261208_104754.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_104754.h5",
+      "sha256": "a28407705e2d9fbfd8017b02333d68369d5d848cf88bfa99dbafe299cd898b43",
+      "bytes": 103539649
+    },
+    {
+      "cell": "awake_pair2_B",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/002_awake_pair2_B/recordings/recording_20261208_104838.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_104838.h5",
+      "sha256": "349d5e9e8d71707c01feed9af7fddd5ceff78c0fafee39e0e7c18e2270967417",
+      "bytes": 103574917
+    },
+    {
+      "cell": "awake_pair3_B",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/005_awake_pair3_B/recordings/recording_20261208_105052.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_105052.h5",
+      "sha256": "354c1ef77f3c92cd870323d2d1a3518e2662308702225f5ee64bd3fdaeceae72",
+      "bytes": 103735279
+    },
+    {
+      "cell": "awake_pair4_B",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/006_awake_pair4_B/recordings/recording_20261208_105136.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_105136.h5",
+      "sha256": "9c787578650254d72038f264ec1df2f5eecea6f7d34823ba76785384133c6e01",
+      "bytes": 102513047
+    },
+    {
+      "cell": "awake_pair5_B",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/009_awake_pair5_B/recordings/recording_20261208_105349.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_105349.h5",
+      "sha256": "73299995db07633a2a487348b3683d76cbe7ab77f8041d41bb131bda60415318",
+      "bytes": 104858777
+    },
+    {
+      "cell": "asleep_pair1_B",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/011_asleep_pair1_B/recordings/recording_20261208_105521.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_105521.h5",
+      "sha256": "ff6eb669ff2ad62be4e74aab525c73601712cf58362b740e5111fde98a6e726d",
+      "bytes": 108043886
+    },
+    {
+      "cell": "asleep_pair2_B",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/012_asleep_pair2_B/recordings/recording_20261208_105608.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_105608.h5",
+      "sha256": "8c6cc7536dc9c11d4ff54637c180976c888a8a925f377c8e1310ba85fa704f0c",
+      "bytes": 108767053
+    },
+    {
+      "cell": "asleep_pair3_B",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/015_asleep_pair3_B/recordings/recording_20261208_105826.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_105826.h5",
+      "sha256": "de80a8c8ec607a3ae99ca0c4026ea42de7645e622146ef4ec6c2e8db2213f24b",
+      "bytes": 109052208
+    },
+    {
+      "cell": "asleep_pair4_B",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/016_asleep_pair4_B/recordings/recording_20261208_105913.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_105913.h5",
+      "sha256": "052632c8e4c4bf80b90d7d6770b87f1f51883693a0cd5ed5e529f9c82fd7b209",
+      "bytes": 109674649
+    },
+    {
+      "cell": "asleep_pair5_B",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-pairs-round2/019_asleep_pair5_B/recordings/recording_20261208_110132.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_110132.h5",
+      "sha256": "259c76349927c73c1ec48f666615ecb7ae1616f48d8247114a41a056a9b480a7",
+      "bytes": 108322380
+    },
+    {
+      "cell": "awake_autobahn_a1_steady",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/000_awake_autobahn_a1_steady/recordings/recording_20261208_110450.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_110450.h5",
+      "sha256": "7ba48a89f006c8c184ddde09a894f0a1a142c86a5f2dd037fc3f9b0a13ae3fdf",
+      "bytes": 344182077
+    },
+    {
+      "cell": "awake_autobahn_a2_hard_brake",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/001_awake_autobahn_a2_hard_brake/recordings/recording_20261208_110659.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_110659.h5",
+      "sha256": "e3a43f23cf1892d0f09126c7b52974f605087d6d98eb7ceeabe34624be2d7bc3",
+      "bytes": 345802684
+    },
+    {
+      "cell": "awake_highway_h2_steady",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/002_awake_highway_h2_steady/recordings/recording_20261208_110908.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_110908.h5",
+      "sha256": "51b03ec199c6e3d81eedce31f230d8c5025e9fad229aca26b1ebd32bccd8abb1",
+      "bytes": 237054995
+    },
+    {
+      "cell": "awake_highway_h3_hard_brake",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/003_awake_highway_h3_hard_brake/recordings/recording_20261208_111047.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_111047.h5",
+      "sha256": "23008a3751a894821ef641ebc4ce31a18b257170ae93427c03a83106f6ee60f2",
+      "bytes": 240117660
+    },
+    {
+      "cell": "awake_highway_h4_accel_away",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/004_awake_highway_h4_accel_away/recordings/recording_20261208_111227.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_111227.h5",
+      "sha256": "0abd2ad6259e88fadb50006d9d84b39d3f9b3672417c5b6814838988f15800b5",
+      "bytes": 316683421
+    },
+    {
+      "cell": "awake_highway_h5_stop_go",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/005_awake_highway_h5_stop_go/recordings/recording_20261208_111436.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_111436.h5",
+      "sha256": "ebc6d7c9a2e021b9af713a60225b544a57ad60b2bfcee3e82a39bf675c042ddd",
+      "bytes": 240780222
+    },
+    {
+      "cell": "awake_highway_h6_close_gap",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/006_awake_highway_h6_close_gap/recordings/recording_20261208_111616.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_111616.h5",
+      "sha256": "a9492132b79e366ce9a5ce8a7ef5c506df17df0ac62c146fbd2b0d0e3f488260",
+      "bytes": 313138010
+    },
+    {
+      "cell": "awake_highway_h7_straight_catchup",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/007_awake_highway_h7_straight_catchup/recordings/recording_20261208_111825.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_111825.h5",
+      "sha256": "6128645ef3aaff9b1873170cb621c6777f16f62ac3dda0522e2f5b6c7eb0c392",
+      "bytes": 316383770
+    },
+    {
+      "cell": "awake_highway_h8_curve_catchup",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/008_awake_highway_h8_curve_catchup/recordings/recording_20261208_112035.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_112035.h5",
+      "sha256": "8ed67bc8fba2eceff4b6fa84ce23222723b5edeb22d09a6d8a87d1c7ea0fa565",
+      "bytes": 229839819
+    },
+    {
+      "cell": "awake_highway_h9_adjacent_lane_parallel_reject",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/009_awake_highway_h9_adjacent_lane_parallel_reject/recordings/recording_20261208_112214.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_112214.h5",
+      "sha256": "7f58eae800e4b96335b84d47f43cdd407a487c8c4b2d46fd391c23dfbea29f19",
+      "bytes": 231976857
+    },
+    {
+      "cell": "awake_highway_h10_oncoming_straight_reject",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/010_awake_highway_h10_oncoming_straight_reject/recordings/recording_20261208_112354.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_112354.h5",
+      "sha256": "32188f79051ea4bb5dc56ef6d3087790f4168ee049894c1465938c60d6dbf4c8",
+      "bytes": 227140365
+    },
+    {
+      "cell": "awake_highway_h11_freeflow_mild_curve",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/011_awake_highway_h11_freeflow_mild_curve/recordings/recording_20261208_112533.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_112533.h5",
+      "sha256": "7f7f5fd38bf6fad65d81ecbac453d6f6ceaa351b1a1b8433c46c95044d7474a2",
+      "bytes": 229723606
+    },
+    {
+      "cell": "awake_hill_g1_grade_following",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/012_awake_hill_g1_grade_following/recordings/recording_20261208_112712.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_112712.h5",
+      "sha256": "fa22441346cca9affbe9cb64cf823ba4cc1fc6e8143f26a1b1fca7a465f1f625",
+      "bytes": 247644807
+    },
+    {
+      "cell": "awake_hill_g2_stop_on_grade",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/013_awake_hill_g2_stop_on_grade/recordings/recording_20261208_112851.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_112851.h5",
+      "sha256": "e14fa787f0dd32dd071bd3937d520b8126dd179deb6eb039ecbf0b995d054939",
+      "bytes": 242795502
+    },
+    {
+      "cell": "awake_highway_3lane_l2_pass_slow_lead",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/014_awake_highway_3lane_l2_pass_slow_lead/recordings/recording_20261208_113031.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_113031.h5",
+      "sha256": "3552d5fdcfa27775277ba45146547de5d41ba6887e9dc484068887afa967855a",
+      "bytes": 236013942
+    },
+    {
+      "cell": "awake_highway_3lane_l4_stay_when_unsafe",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/015_awake_highway_3lane_l4_stay_when_unsafe/recordings/recording_20261208_113210.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_113210.h5",
+      "sha256": "e47f12942b1fba246f1ed54b1e82d328562b0ae1f36ed27deb03d30037fc04b7",
+      "bytes": 237902345
+    },
+    {
+      "cell": "awake_highway_3lane_l3_abort_accelerating_follower",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/016_awake_highway_3lane_l3_abort_accelerating_follower/recordings/recording_20261208_113350.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_113350.h5",
+      "sha256": "a64893b2131781376b724b0e92062a8b5a1c2b359f561e42b2858abe55be621d",
+      "bytes": 249991868
+    },
+    {
+      "cell": "awake_highway_3lane_l5_pass_and_return",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation1/000_awake_highway_3lane_l5_pass_and_return/recordings/recording_20261208_113953.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_113953.h5",
+      "sha256": "11bcc8b45906c53b1a369ad7b310a66f9d663b35704c2b737a1e45c4f48835f4",
+      "bytes": 236300151
+    },
+    {
+      "cell": "awake_highway_3lane_l3b_late_follower_commit_past",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/000_awake_highway_3lane_l3b_late_follower_commit_past/recordings/recording_20261208_210309.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_210309.h5",
+      "sha256": "daff37f6caa06f9c86c0b59c1904af1328b49e3ded4a9cd1910d44f3033a4edc",
+      "bytes": 242234821
+    },
+    {
+      "cell": "awake_highway_3lane_l3c_reactive_aggressive_follower",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/001_awake_highway_3lane_l3c_reactive_aggressive_follower/recordings/recording_20261208_210450.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_210450.h5",
+      "sha256": "d31028f862d136dbcecb28669f802c9e68207d425446fc0be22da8ab0f5aa27f",
+      "bytes": 243296314
+    },
+    {
+      "cell": "awake_highway_3lane_l3d_two_reactive_followers",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/002_awake_highway_3lane_l3d_two_reactive_followers/recordings/recording_20261208_210629.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_210629.h5",
+      "sha256": "b3a031778ad630072097ed11058415770619308de9cfe494c1e568cd45647535",
+      "bytes": 244585617
+    },
+    {
+      "cell": "awake_i79_nb_km37_c1_pass_and_return",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/003_awake_i79_nb_km37_c1_pass_and_return/recordings/recording_20261208_210808.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_210808.h5",
+      "sha256": "a4f5fc2fb5ee3b22bad99d333e1aa798f63db78b5e76589773e6b2e65fc645f0",
+      "bytes": 309656875
+    },
+    {
+      "cell": "awake_i79_nb_km53_c2_stop_go_blocked",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/004_awake_i79_nb_km53_c2_stop_go_blocked/recordings/recording_20261208_211017.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_211017.h5",
+      "sha256": "fa211ef624765f6b6b4c74b4f4b832866faa8fa9ffc556586602511c6332fafa",
+      "bytes": 238300631
+    },
+    {
+      "cell": "awake_i79_nb_km3_c3_hard_brake",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/005_awake_i79_nb_km3_c3_hard_brake/recordings/recording_20261208_211157.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_211157.h5",
+      "sha256": "06376e2e4ca5b623cb8221768490a1fde5cf8594f0bd5297801fcf7c9f3a108d",
+      "bytes": 239327206
+    },
+    {
+      "cell": "awake_i79_nb_km37_c4_abort_accelerating_follower",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/006_awake_i79_nb_km37_c4_abort_accelerating_follower/recordings/recording_20261208_211336.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_211336.h5",
+      "sha256": "75186944781447fdf96fe706e29a7a7c30a862077ca67bf0f4d229f1c7f7c2e3",
+      "bytes": 317906608
+    },
+    {
+      "cell": "awake_i79_nb_km3_c5_brake_to_stop",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/007_awake_i79_nb_km3_c5_brake_to_stop/recordings/recording_20261208_211545.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_211545.h5",
+      "sha256": "7538a2e4d5ba52b48cc1d279be6d966e3176a0c6a33b20b785247d72993475da",
+      "bytes": 243172533
+    },
+    {
+      "cell": "awake_i79_nb_km37_c6_steady_follow_blocked",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/008_awake_i79_nb_km37_c6_steady_follow_blocked/recordings/recording_20261208_211724.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_211724.h5",
+      "sha256": "a84507fae6557b0dcb1dde73ca7c17669f692a65eca45afacbefb56008792304",
+      "bytes": 317834654
+    },
+    {
+      "cell": "awake_i79_nb_km53_c7_stop_go_free_lane",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/009_awake_i79_nb_km53_c7_stop_go_free_lane/recordings/recording_20261208_211933.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_211933.h5",
+      "sha256": "b2e216831d9d9ba3c6e0a7a6835ee5922f171dc98bafc14aed5cb23766231bca",
+      "bytes": 238412709
+    },
+    {
+      "cell": "awake_s_loop",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/010_awake_s_loop/recordings/recording_20261208_212112.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_212112.h5",
+      "sha256": "6d7d4826b51ced0e457ccc03d98bf08b93d7f8dc91b6fcc0e90a7e7256218272",
+      "bytes": 170479069
+    },
+    {
+      "cell": "awake_highway_65",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/011_awake_highway_65/recordings/recording_20261208_212220.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_212220.h5",
+      "sha256": "5b6118485f87e2f2076b34cce016a7bfa6698a4977daf657e3061188db0d2c60",
+      "bytes": 158271763
+    },
+    {
+      "cell": "awake_hairpin_15",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/012_awake_hairpin_15/recordings/recording_20261208_212329.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_212329.h5",
+      "sha256": "e0815f3c51e357ad20b4b58ef4483c056052a4c4e1d57c38cda1885f8a58e330",
+      "bytes": 178583591
+    },
+    {
+      "cell": "awake_sweeping_highway",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/013_awake_sweeping_highway/recordings/recording_20261208_212437.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_212437.h5",
+      "sha256": "2e39eef4a498fa39d428c37b27ae965c56415398059d2ae5b95c54f081958326",
+      "bytes": 159051152
+    },
+    {
+      "cell": "awake_mixed_radius",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/014_awake_mixed_radius/recordings/recording_20261208_212547.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_212547.h5",
+      "sha256": "5aa718b7a10778a4891bebd4817eaf7322bdf79396adde73df66af954dcf2171",
+      "bytes": 164922279
+    },
+    {
+      "cell": "awake_hill_highway",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/015_awake_hill_highway/recordings/recording_20261208_212656.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_212656.h5",
+      "sha256": "278a20159b02207e46a13668587db4d8546a5030886a0b45f2dc6b95fbff76ea",
+      "bytes": 166553223
+    },
+    {
+      "cell": "awake_i79_nb_km53_climb",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/016_awake_i79_nb_km53_climb/recordings/recording_20261208_212805.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_212805.h5",
+      "sha256": "7f262b9d55b4df6b8e1c647e8c5ccf9f9007bf653abdb86723111bed883872c0",
+      "bytes": 978069947
+    },
+    {
+      "cell": "awake_i79_nb_km37_rolling",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/017_awake_i79_nb_km37_rolling/recordings/recording_20261208_213437.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_213437.h5",
+      "sha256": "742f0c21a6cc0e253e5bc96719888204fbfa8782d0abbab62f375723c4608d52",
+      "bytes": 984930345
+    },
+    {
+      "cell": "awake_i79_nb_km37_rolling_noleadin",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/018_awake_i79_nb_km37_rolling_noleadin/recordings/recording_20261208_214110.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_214110.h5",
+      "sha256": "457c396d51923ad87a07c6ffa6dffd84085a7ce1dde25c70b417cce33993b70b",
+      "bytes": 981447524
+    },
+    {
+      "cell": "awake_i79_nb_km3_steep_curve",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/019_awake_i79_nb_km3_steep_curve/recordings/recording_20261208_214737.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_214737.h5",
+      "sha256": "c057d6429db722ab2cb95bc0611b30739e2725002722e2c26e75c9a2b6843c33",
+      "bytes": 983247510
+    },
+    {
+      "cell": "awake_i79_nb_km180_descent",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/020_awake_i79_nb_km180_descent/recordings/recording_20261208_215411.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_215411.h5",
+      "sha256": "84005237433a1da06f17ff55c05f60884b5c83a8ba9ff3595464b9ca55988a62",
+      "bytes": 977947033
+    },
+    {
+      "cell": "asleep_autobahn_a1_steady",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/021_asleep_autobahn_a1_steady/recordings/recording_20261208_220045.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_220045.h5",
+      "sha256": "4cdf328cfa18daf67044859c8718300ff85dfe5e6edf486e9c0daa2905d0036b",
+      "bytes": 356109101
+    },
+    {
+      "cell": "asleep_autobahn_a2_hard_brake",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/022_asleep_autobahn_a2_hard_brake/recordings/recording_20261208_220257.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_220257.h5",
+      "sha256": "c068a3f3d898634ef936a2d59182182a68cc0985fccb2a865c80f49735acee88",
+      "bytes": 353463740
+    },
+    {
+      "cell": "asleep_highway_h2_steady",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/023_asleep_highway_h2_steady/recordings/recording_20261208_220508.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_220508.h5",
+      "sha256": "c5af4a88c2b51cce15bbcfdeea7a1a70f5cde37f083d83fa683ad8d3bbc3c098",
+      "bytes": 250828308
+    },
+    {
+      "cell": "asleep_highway_h3_hard_brake",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/024_asleep_highway_h3_hard_brake/recordings/recording_20261208_220649.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_220649.h5",
+      "sha256": "7e6f52a155133d8f4885fdb5de758b9dfd2762e8387463e6513e6e92ff932a9e",
+      "bytes": 253921971
+    },
+    {
+      "cell": "asleep_highway_h4_accel_away",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/025_asleep_highway_h4_accel_away/recordings/recording_20261208_220831.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_220831.h5",
+      "sha256": "21b065d80c3e2e5944bcfa19620bf7bf19265b0aaab3aa3a7c2c76fb20a4cd04",
+      "bytes": 331639978
+    },
+    {
+      "cell": "asleep_highway_h5_stop_go",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/026_asleep_highway_h5_stop_go/recordings/recording_20261208_221042.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_221042.h5",
+      "sha256": "7936748224c51ff19c05351085924ec00f9bdcb0fcca2c14bd996b983b5b91e4",
+      "bytes": 256286503
+    },
+    {
+      "cell": "asleep_highway_h6_close_gap",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/027_asleep_highway_h6_close_gap/recordings/recording_20261208_221223.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_221223.h5",
+      "sha256": "8fd00dd3abd8739a9602dfa74932d103cde41cc532a356d3e287eaa9180b26fc",
+      "bytes": 333135138
+    },
+    {
+      "cell": "asleep_highway_h7_straight_catchup",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/028_asleep_highway_h7_straight_catchup/recordings/recording_20261208_221434.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_221434.h5",
+      "sha256": "d24dc2fc3aaf56056000e69ca29b4095af9a78f3f5acca13f730a11455bfb17c",
+      "bytes": 335170382
+    },
+    {
+      "cell": "asleep_highway_h8_curve_catchup",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/029_asleep_highway_h8_curve_catchup/recordings/recording_20261208_221646.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_221646.h5",
+      "sha256": "03eea74dcab14337e8b88f67ac152412f174256a15b81b30c505531e08d40450",
+      "bytes": 251830661
+    },
+    {
+      "cell": "asleep_highway_h9_adjacent_lane_parallel_reject",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/030_asleep_highway_h9_adjacent_lane_parallel_reject/recordings/recording_20261208_221829.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_221829.h5",
+      "sha256": "ebdeffc4a0d996e10ed80a49ddd9c68bf0d973c49437f758446be029d950d51d",
+      "bytes": 235472536
+    },
+    {
+      "cell": "asleep_highway_h10_oncoming_straight_reject",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/031_asleep_highway_h10_oncoming_straight_reject/recordings/recording_20261208_222011.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_222011.h5",
+      "sha256": "500f6c92d0548730b68473c86cf829c816535757a017167b68ac0e470a40698d",
+      "bytes": 233082565
+    },
+    {
+      "cell": "asleep_highway_h11_freeflow_mild_curve",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/032_asleep_highway_h11_freeflow_mild_curve/recordings/recording_20261208_222152.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_222152.h5",
+      "sha256": "a4d308513fcd0c81f62d6482850b78b70a5b180341d459971b77ab9bdeb78c33",
+      "bytes": 231834575
+    },
+    {
+      "cell": "asleep_hill_g1_grade_following",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/033_asleep_hill_g1_grade_following/recordings/recording_20261208_222333.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_222333.h5",
+      "sha256": "4b890c834c862d3957285a502a4b950a779a6d3d195bca5c95eb0a6bdffa9aec",
+      "bytes": 247050415
+    },
+    {
+      "cell": "asleep_hill_g2_stop_on_grade",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/034_asleep_hill_g2_stop_on_grade/recordings/recording_20261208_222515.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_222515.h5",
+      "sha256": "556faba779a2fffa07d415cd55571d4fb348e2c415d568025cdea993a1c12743",
+      "bytes": 245322580
+    },
+    {
+      "cell": "asleep_highway_3lane_l2_pass_slow_lead",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/035_asleep_highway_3lane_l2_pass_slow_lead/recordings/recording_20261208_222656.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_222656.h5",
+      "sha256": "1c0526dfb52148ae552e0d9c0cde0712f8ac7823e5ddd457467271fb0b797cb3",
+      "bytes": 246327596
+    },
+    {
+      "cell": "asleep_highway_3lane_l4_stay_when_unsafe",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/036_asleep_highway_3lane_l4_stay_when_unsafe/recordings/recording_20261208_222837.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_222837.h5",
+      "sha256": "641498f8750af7054481cc83546735412a148c94866cdfbba45e1997f53e0372",
+      "bytes": 247587529
+    },
+    {
+      "cell": "asleep_highway_3lane_l3_abort_accelerating_follower",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/037_asleep_highway_3lane_l3_abort_accelerating_follower/recordings/recording_20261208_223018.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_223018.h5",
+      "sha256": "ae5afa9ef260b38a843c5820cd5332bbd5e7ceee1c30ebaa016a44828d1d33f8",
+      "bytes": 255016353
+    },
+    {
+      "cell": "asleep_highway_3lane_l5_pass_and_return",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/038_asleep_highway_3lane_l5_pass_and_return/recordings/recording_20261208_223159.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_223159.h5",
+      "sha256": "1526367c650691146fab1128ee0cb35c4ecc222928b6fc357e1ac754f9f780f8",
+      "bytes": 247865831
+    },
+    {
+      "cell": "asleep_highway_3lane_l3b_late_follower_commit_past",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/039_asleep_highway_3lane_l3b_late_follower_commit_past/recordings/recording_20261208_223343.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_223343.h5",
+      "sha256": "3d3c5ff1788b5e9a8f9d8ab544fb8a5581a60c6e56d00c56bc7a0321d8202f75",
+      "bytes": 252431282
+    },
+    {
+      "cell": "asleep_highway_3lane_l3c_reactive_aggressive_follower",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/040_asleep_highway_3lane_l3c_reactive_aggressive_follower/recordings/recording_20261208_223525.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_223525.h5",
+      "sha256": "aaf655e7ea52a5731f513212ab5215199b42ed7ecc6b60755e48199d50090baf",
+      "bytes": 255502349
+    },
+    {
+      "cell": "asleep_highway_3lane_l3d_two_reactive_followers",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/041_asleep_highway_3lane_l3d_two_reactive_followers/recordings/recording_20261208_223706.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_223706.h5",
+      "sha256": "c49940c126f3414058673d6a9c4714728e41a2bfb247f16d4e7b333d5e08a6c9",
+      "bytes": 255802315
+    },
+    {
+      "cell": "asleep_i79_nb_km37_c1_pass_and_return",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/042_asleep_i79_nb_km37_c1_pass_and_return/recordings/recording_20261208_223850.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_223850.h5",
+      "sha256": "4b7011f3eb93394673cba4b6bf1dca64d96c209f6ed0528181b7d3b3c234f4ea",
+      "bytes": 314608188
+    },
+    {
+      "cell": "asleep_i79_nb_km53_c2_stop_go_blocked",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/043_asleep_i79_nb_km53_c2_stop_go_blocked/recordings/recording_20261208_224101.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_224101.h5",
+      "sha256": "b9431f1f21812524dac33f5b7d268072445d413bab59a97c245b3bebe36d23e9",
+      "bytes": 256163520
+    },
+    {
+      "cell": "asleep_i79_nb_km3_c3_hard_brake",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/044_asleep_i79_nb_km3_c3_hard_brake/recordings/recording_20261208_224242.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_224242.h5",
+      "sha256": "42085076aae281e8748c271466df34f98b9dfe4ef9b4b97d2ea2e39bb8838846",
+      "bytes": 246666962
+    },
+    {
+      "cell": "asleep_i79_nb_km37_c4_abort_accelerating_follower",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/045_asleep_i79_nb_km37_c4_abort_accelerating_follower/recordings/recording_20261208_224423.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_224423.h5",
+      "sha256": "f501e4afc6b7cdacf4ae06902d6ed2bf2b1bdeba0aab89ee18a953c568c9ed0d",
+      "bytes": 323977080
+    },
+    {
+      "cell": "asleep_i79_nb_km3_c5_brake_to_stop",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/046_asleep_i79_nb_km3_c5_brake_to_stop/recordings/recording_20261208_224635.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_224635.h5",
+      "sha256": "2fee17e45eefd6448395c039c0026e3236549afcfcc4b1beebcb2ba697a3f786",
+      "bytes": 251596511
+    },
+    {
+      "cell": "asleep_i79_nb_km37_c6_steady_follow_blocked",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/047_asleep_i79_nb_km37_c6_steady_follow_blocked/recordings/recording_20261208_224818.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_224818.h5",
+      "sha256": "ed771e4eacc156f09b8d972be8a21bc3a4bb6c7b5c77752e7611fa315ceb489d",
+      "bytes": 321064150
+    },
+    {
+      "cell": "asleep_i79_nb_km53_c7_stop_go_free_lane",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/048_asleep_i79_nb_km53_c7_stop_go_free_lane/recordings/recording_20261208_225029.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_225029.h5",
+      "sha256": "d6e3470e22aaeef73a258dbdea4f6136783f8bd240f913e8b1339fe8830e60ce",
+      "bytes": 247910041
+    },
+    {
+      "cell": "asleep_s_loop",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/049_asleep_s_loop/recordings/recording_20261208_225211.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_225211.h5",
+      "sha256": "e3356e2367d72715f433863b6ec241056dda4432f1557d5ddb9136af19119bce",
+      "bytes": 169718466
+    },
+    {
+      "cell": "asleep_highway_65",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/050_asleep_highway_65/recordings/recording_20261208_225320.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_225320.h5",
+      "sha256": "a5081eb85f9a75576281143dbece9dc9b5e3b527e8b72643c8b0e76a20bddee8",
+      "bytes": 158925276
+    },
+    {
+      "cell": "asleep_hairpin_15",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/051_asleep_hairpin_15/recordings/recording_20261208_225431.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_225431.h5",
+      "sha256": "c71106e896d506321c58f50161ec272f3e3c2ba403a6d283f3d537ca6807d008",
+      "bytes": 178508465
+    },
+    {
+      "cell": "asleep_sweeping_highway",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/052_asleep_sweeping_highway/recordings/recording_20261208_225542.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_225542.h5",
+      "sha256": "9096e59520f5e650081acb72ce8fd436a09c45dd7ac35ea769fb30cc20387522",
+      "bytes": 158497656
+    },
+    {
+      "cell": "asleep_mixed_radius",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/053_asleep_mixed_radius/recordings/recording_20261208_225653.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_225653.h5",
+      "sha256": "5e68eee2f73c8137e320d1131defe5e216d372d32abec62e68c7258873201bda",
+      "bytes": 164732806
+    },
+    {
+      "cell": "asleep_hill_highway",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/054_asleep_hill_highway/recordings/recording_20261208_225804.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_225804.h5",
+      "sha256": "5095095569b481cf13cab1bc31959f822f67a0de3e9ff9a0ca8eeb30b9f907bb",
+      "bytes": 168345455
+    },
+    {
+      "cell": "asleep_i79_nb_km53_climb",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/055_asleep_i79_nb_km53_climb/recordings/recording_20261208_225915.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_225915.h5",
+      "sha256": "2fef78b7cb6378bb21a469994b072f416404100b0ddc2ed4bdb819c2ab758523",
+      "bytes": 979102657
+    },
+    {
+      "cell": "asleep_i79_nb_km37_rolling",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/056_asleep_i79_nb_km37_rolling/recordings/recording_20261208_230549.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_230549.h5",
+      "sha256": "abbeb12e0dcd4b3920eb0e1d632bb9bf58616836fc51cfb49bfe681bfc392cfe",
+      "bytes": 991345489
+    },
+    {
+      "cell": "asleep_i79_nb_km37_rolling_noleadin",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/057_asleep_i79_nb_km37_rolling_noleadin/recordings/recording_20261208_231226.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_231226.h5",
+      "sha256": "2346b82865253ebf69c885997603e1eaac508f0b87beed51130c5130d120a609",
+      "bytes": 979403023
+    },
+    {
+      "cell": "asleep_i79_nb_km3_steep_curve",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/058_asleep_i79_nb_km3_steep_curve/recordings/recording_20261208_231857.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_231857.h5",
+      "sha256": "c2bbdcf6e4965fee2f0f8d374150d640d33b2becdda44d3144c6bd291de2d729",
+      "bytes": 984391080
+    },
+    {
+      "cell": "asleep_i79_nb_km180_descent",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation2/059_asleep_i79_nb_km180_descent/recordings/recording_20261208_232531.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_232531.h5",
+      "sha256": "d429686aff3d8f520e9e2e1f5759be37934f5fbf9ee0f1d53b34640d12b3f969",
+      "bytes": 975337790
+    },
+    {
+      "cell": "awake_default",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-probes-round2/000_awake_default/recordings/recording_20261208_233234.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_233234.h5",
+      "sha256": "fb85939079372166834381ddeda4e0077bbc0c6898efac230947090258ae527a",
+      "bytes": 101325311
+    },
+    {
+      "cell": "awake_rollback",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-probes-round2/001_awake_rollback/recordings/recording_20261208_233323.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_233323.h5",
+      "sha256": "988cdece9f51ba407e844ee8274751ddc5ea5ce64d8a429e602759a5c0a1117d",
+      "bytes": 92431023
+    },
+    {
+      "cell": "asleep_default",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-probes-round2/002_asleep_default/recordings/recording_20261208_233415.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_233415.h5",
+      "sha256": "69655beccc4ed9bd4bc57c25941619798ca97e77a62bd9200a1f8f2f0977123d",
+      "bytes": 104961294
+    },
+    {
+      "cell": "asleep_rollback",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-probes-round2/003_asleep_rollback/recordings/recording_20261208_233506.h5",
+      "destination": "/Users/philtullai/av/data/recordings/recording_20261208_233506.h5",
+      "sha256": "bf2a900c5ae6722aaa24fad3798a8076b91a634a52561d652dad45ec64ed50d7",
+      "bytes": 88941386
+    }
+  ],
+  "evidence_bundle": "data/reports/o4_exit_execution_evidence_20261208",
+  "evidence_sha256": {
+    "probes/qualification-verdict.json": "4f904f670fc27336cd0dcfed375e631e2678bfda1b40df6110d29a41c8a9ab2c",
+    "probes/plan.json": "f5706612a1dec184b4519c6e687f544ba64a9220b7225c105556b49723294365",
+    "probes/acquisition-verdict.json": "1eba5e9570a9aad127de33f334d704e0955c58105ad7f42193be87296c175cc0",
+    "probes/results.json": "8cac1013b369544dcb3236e254a5238673b7d645107ccd4f6da3d37b647d60b4",
+    "probes/assessments.json": "b10652998c1487cf116f54c52c917ac4c9fa5e8f50e9e4d3d23e8abbf1d8d9a3",
+    "pairs/qualification-verdict.json": "3631a533408e0d8599776b423fc58231a5aebd4b0119ebb242dd0a54bf2f85ac",
+    "pairs/plan.json": "fdea585e7010f7e15dca0963e238f659833114154b56f5532a4a0b3f9dd10134",
+    "pairs/ab-existing-summary.txt": "a522c385b763c76d88bf994241e19beab8cfe30e184b48b9452defbfb1babefb",
+    "pairs/acquisition-verdict.json": "4790aa1151498080834b3c8901cad3f01253b54feaffab4c90dfa414cf889e07",
+    "pairs/results.json": "842c0c22cff1849b97a81ae4f3303ab6c404978876fe2592bc51b99c079822eb",
+    "pairs/assessments.json": "41265b2a12483541eea67032da65418c65c0c1cff50033d582e797fef98f74c7",
+    "checks/python-source-drift.json": "a85f2e184775bb421da716a69e838c1e6dfd4880886acce9dccdcba753d3fbfe",
+    "checks/python-source-pins.json": "8367da03a2857c33d20a4eae87af638b0b0f6e5ea25503af71a194ed75242dc9",
+    "checks/tested-code-ci.json": "16a9a7272fab483907712eb703a98244e83eeac9c4d98748841ee169ddff38ee",
+    "checks/python-summary.txt": "7cfe1909fc4b3647c9287a25b7df9d6938e4f79d99538108eecd9195a933a8bc",
+    "checks/native44.xml": "e86748c7b3a6b200a9fc47675632bd3fe5bf0c77c76080b5600605413ef0af64",
+    "checks/native-source-pins.json": "56a3f24d7e6b569ebbba75643d3bd4362fa3e199cdecb18d8861d776adc535f9",
+    "regression/qualification-verdict.json": "f851b7bd326e10b371b87d4c2c01e21c2bcdda2aa7959f47b9be74f69794c77b",
+    "regression/plan.json": "865a864d69115150d28bd46ece288eaa98561bf69dc548034927b02988ae6696",
+    "regression/acquisition-verdict.json": "04d44a7018cb0dc48312db4c631286d79a07babfc52e7011f4bd0ca12643de31",
+    "regression/prior-segment-2-acquisition.json": "7764b0eb6055179a07c893bc870a7856c8fbe496aef368646eef537817ce2a12",
+    "regression/retained-environment-invalid-receipt-2.json": "d302714e761588b12a53dd508caf4034b8836eccc83189a78924b47984ae6edf",
+    "regression/results.json": "9dae3385440ac38de20cf150f8f81de8cf22c74513560eec8418ad353f8499c2",
+    "regression/prior-segment-2-plan.json": "6887c95c850981369f020185bd031f4fd83aa9c5536f6f3c0e0ab38982d9b1da",
+    "regression/remaining60-plan.json": "ce1dc1aacd6551a54d256232f5dab093d218129b5cae25c9f48d5061bcc37ded",
+    "regression/prior-segment-1-acquisition.json": "33708710efcc166f09baf8ae6e236fd454a00b944e0906024e4964ab639c18e2",
+    "regression/continuation-audit.json": "520628aa9b6ed81b4281baf26c4033ffe8d4b865f6a7d396f63547ee4dd99b55",
+    "regression/original-prospective-plan.json": "548ec9cdce2bb187de52b5b5f55ee79a7c0660a1a809a06c57dab9be9dba7db7",
+    "regression/retained-environment-invalid-receipt-1.json": "a7a0dc68f50681a6b62f1bff5d62e8f8c21eec223fd76e21c4d50eae2a61ae3b",
+    "regression/prior-segment-1-plan.json": "548ec9cdce2bb187de52b5b5f55ee79a7c0660a1a809a06c57dab9be9dba7db7",
+    "regression/assessments.json": "8c2577dd0e21b46f7e988a926a0f2733f8def7fa9a4b8e17c64a0c87a6cfba19",
+    "regression/original-stopped-acquisition.json": "33708710efcc166f09baf8ae6e236fd454a00b944e0906024e4964ab639c18e2",
+    "helpers/assemble_regression_qualification.py.txt": "0275708505c04b2f126ec1d1781fc55786264717bd9cc7f3f2636d7dfb94c5b5",
+    "helpers/prepare_frozen_qualification.py.txt": "5cef7aac63a295ada7d2008ac5b2d30bc989c897fc305dd6cbc00e1aa1b9c625",
+    "helpers/assess_feedback_case.py.txt": "1d27ae1e019134a042e081e2714099d1bba4a29de04e3cf5e529b863cc256940",
+    "helpers/prepare_regression_continuation2.py.txt": "66579cb84de7464144c11d911d43220aa97a58e5f314ca3b58f51edc917bcc0b",
+    "helpers/o5_coverage_helpers.py.txt": "b4ac2bb8dd97a166cc96d22979bdf516af767ad29702759213b297efa3d892ca",
+    "helpers/run_frozen_qualification.py.txt": "2fb4888013c98d15aae75996740315806b2fce24f99734d8b201959253faa808",
+    "helpers/assess_frozen_qualification.py.txt": "08075d5d19cd74db569b2a88a8a0eae51eb047e931b74bea8c721538b7e5ad16",
+    "helpers/run_cells_environment.py.txt": "d590cb1d1653471d187612d45a23e2df39f8ec904c09cc570c13f0c006e076e6",
+    "exits/qualification-verdict.json": "867f2edfe84d9dde8073cf6443fee037ea979866d0215d1dad024b6c0006bb3b",
+    "exits/plan.json": "05bfaee167a69bcda9fdf3c10bcc75880402a24522bef6504e54f11e0d21bc76",
+    "exits/acquisition-verdict.json": "76a2f2941c6096260f46225f43a4eef16608ee86b99c5d926d804a0b69a690c7",
+    "exits/results.json": "6e32ff1565e47be4a1a3f1ecdb685be15d7108f49bc29472397ddd0bb1262ac4",
+    "exits/assessments.json": "2162fa151263a34f6bf17fac994027c4a299dbf1c7a29134a2d560caccfb98ca"
+  },
+  "retained_failed_first_final": "data/reports/o4_exit_execution_qualification_round1_2026_12_08.json",
+  "development_repair": "data/reports/o4_exit_runtime_gc_development_2026_12_08.json",
+  "model": {
+    "sha256": "0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261",
+    "architecture": "segnet_rgb_refine_v1",
+    "retrained": false
+  },
+  "checks": {
+    "python_passed": 7273,
+    "isolated_timing_passed": 4,
+    "native_passed": 44
+  },
+  "assistance": [
+    "Camera-led lane/branch feedback",
+    "Mapped route geometry and ideal simulated scalar GNSS station",
+    "Simulated own speed/gyro/wheel/gravity and front radar",
+    "Root side/rear traffic: explicit gt_lane_table assistance; branch side/rear remains unknown"
+  ],
+  "limits": [
+    "Simulation-only registered cases; no real-road certification",
+    "Exit mode remains explicit opt-in; ordinary mainline camera default unchanged",
+    "No branch lane changes or on-ramp merging authority",
+    "No CNN, controller-gain, speed, source, freshness, uncertainty, comfort or scoring-gate relaxation"
+  ],
+  "final_ci": "Required on the final documentation/evidence commit; save exact-head proof outside the self-referential committed report"
+}

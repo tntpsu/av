@@ -1,0 +1,30 @@
+"""Assemble all78original IDs without score-dependent recording selection."""
+from pathlib import Path
+import hashlib,json,shutil
+W=Path(__file__).resolve().parent
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def write(p,v):p.write_text(json.dumps(v,indent=2,allow_nan=False)+'\n')
+old=W/'qualification-original39-round2';cont=W/'qualification-original39-round2-continuation2';base=W/'qualification-original39-round2-assembled'
+plan=json.loads((old/'plan.json').read_text());cp=json.loads((cont/'plan.json').read_text());audit=json.loads((cont/'continuation-audit.json').read_text())
+assert sha(old/'plan.json')==audit['original_plan_sha256']
+assert json.loads((cont/'acquisition-verdict.json').read_text())['acquisition_complete']
+assert all(cp['source_sha256'][p]==h for p,h in plan['source_sha256'].items())
+assert all(Path(p).is_file() and sha(p)==h for p,h in cp['source_sha256'].items())
+directories=dict(audit['retained_valid_directories'])
+for i,row in enumerate(json.loads((cont/'results.json').read_text())):
+ cell=row['cell']['id'];assert row['acquisition_valid'] and cell not in directories
+ directories[cell]=str(cont/(f'{i:03d}_'+cell))
+assert len(directories)==78 and set(directories)=={x['id'] for x in plan['cells']}
+base.mkdir(exist_ok=False);combined=dict(plan);combined.update(source_sha256=cp['source_sha256'],continuation=audit,assembled_from_original_prospective_plan=True)
+write(base/'plan.json',combined);rows=[]
+for i,cell in enumerate(plan['cells']):
+ source=Path(directories[cell['id']]);row=json.loads((source/'receipt.json').read_text());assert row['acquisition_valid'] and row['cell']==cell
+ for recording in row['recordings']:assert sha(recording['path'])==recording['sha256']
+ dest=base/(f'{i:03d}_'+cell['id']);dest.mkdir()
+ for p in source.iterdir():
+  if p.is_file():shutil.copyfile(p,dest/p.name)
+ assert sha(dest/'receipt.json')==sha(source/'receipt.json');rows.append(row)
+write(base/'results.json',rows);write(base/'continuation-audit.json',audit)
+write(base/'acquisition-verdict.json',dict(acquisition_complete=True,error=None,cells=78,planned_cells=78,plan_sha256=sha(base/'plan.json'),functional_qualification='PENDING_INDEPENDENT_ASSESSMENT',environment_invalid_recordings_retained=2))
+print('Assembled78unique original cells;18valid earlier captures+60remaining;2invalid originals retained')

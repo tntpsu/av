@@ -1,0 +1,30 @@
+{
+  "cell": {
+    "id": "awake_highway_3lane_l3b_late_follower_commit_past",
+    "kind": "regression",
+    "regime": "awake",
+    "track_id": "highway_3lane_l3b_late_follower_commit_past",
+    "track": "tracks/scenarios/highway_3lane_l3b_late_follower_commit_past.yml",
+    "duration_s": 90
+  },
+  "started_at": "2026-12-08T11:41:30.030835-05:00",
+  "finished_at": "2026-12-08T11:43:06.585380-05:00",
+  "returncode": 0,
+  "acquisition_valid": false,
+  "failures": [
+    "external_display_interaction"
+  ],
+  "physical_display_wakes": [],
+  "external_display_interactions": [
+    "2026-12-08 11:41:48 -0500 Assertions          \tPID 52618(SkyComputerUseService) Created UserIsActive \"Codex Computer Use interaction\" 00:00:00  id:0x0x900008290 [System: PrevIdle PrevDisp DeclUser IntPrevDisp kDisp]          ",
+    "2026-12-08 11:41:48 -0500 Assertions          \tPID 52618(SkyComputerUseService) Created PreventUserIdleDisplaySleep \"Codex Computer Use interaction\" 00:00:00  id:0x0x500008291 [System: PrevIdle PrevDisp DeclUser IntPrevDisp kDisp]          "
+  ],
+  "recordings": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation1/001_awake_highway_3lane_l3b_late_follower_commit_past/recordings/recording_20261208_114132.h5",
+      "sha256": "559aaadb0379c0a7d33455243c4ef0edf4edf52e9e83ad4c616b5de3c0a21542"
+    }
+  ],
+  "purpose": "regression",
+  "qualifying": true
+}

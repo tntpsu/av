@@ -1,0 +1,8 @@
+{
+  "acquisition_complete": true,
+  "error": null,
+  "cells": 20,
+  "planned_cells": 20,
+  "plan_sha256": "fdea585e7010f7e15dca0963e238f659833114154b56f5532a4a0b3f9dd10134",
+  "functional_qualification": "PENDING_INDEPENDENT_ASSESSMENT"
+}

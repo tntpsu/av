@@ -1,0 +1,129 @@
+{
+  "original_plan": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/plan.json",
+  "original_plan_sha256": "548ec9cdce2bb187de52b5b5f55ee79a7c0660a1a809a06c57dab9be9dba7db7",
+  "segments": [
+    {
+      "directory": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2",
+      "plan_sha256": "548ec9cdce2bb187de52b5b5f55ee79a7c0660a1a809a06c57dab9be9dba7db7",
+      "results_sha256": "8dd56df8133ceb8a18e8cb6d6c32bd007b96fbcd6e1f91b3b72c99b2336ccc39",
+      "acquisition_sha256": "33708710efcc166f09baf8ae6e236fd454a00b944e0906024e4964ab639c18e2"
+    },
+    {
+      "directory": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation1",
+      "plan_sha256": "6887c95c850981369f020185bd031f4fd83aa9c5536f6f3c0e0ab38982d9b1da",
+      "results_sha256": "e9cbacfa4aa7ec8bdeb0b498fbffcc83fe178705dbed1f12d9df29b6354976c7",
+      "acquisition_sha256": "7764b0eb6055179a07c893bc870a7856c8fbe496aef368646eef537817ce2a12"
+    }
+  ],
+  "retained_valid_directories": {
+    "awake_autobahn_a1_steady": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/000_awake_autobahn_a1_steady",
+    "awake_autobahn_a2_hard_brake": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/001_awake_autobahn_a2_hard_brake",
+    "awake_highway_h2_steady": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/002_awake_highway_h2_steady",
+    "awake_highway_h3_hard_brake": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/003_awake_highway_h3_hard_brake",
+    "awake_highway_h4_accel_away": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/004_awake_highway_h4_accel_away",
+    "awake_highway_h5_stop_go": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/005_awake_highway_h5_stop_go",
+    "awake_highway_h6_close_gap": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/006_awake_highway_h6_close_gap",
+    "awake_highway_h7_straight_catchup": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/007_awake_highway_h7_straight_catchup",
+    "awake_highway_h8_curve_catchup": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/008_awake_highway_h8_curve_catchup",
+    "awake_highway_h9_adjacent_lane_parallel_reject": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/009_awake_highway_h9_adjacent_lane_parallel_reject",
+    "awake_highway_h10_oncoming_straight_reject": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/010_awake_highway_h10_oncoming_straight_reject",
+    "awake_highway_h11_freeflow_mild_curve": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/011_awake_highway_h11_freeflow_mild_curve",
+    "awake_hill_g1_grade_following": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/012_awake_hill_g1_grade_following",
+    "awake_hill_g2_stop_on_grade": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/013_awake_hill_g2_stop_on_grade",
+    "awake_highway_3lane_l2_pass_slow_lead": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/014_awake_highway_3lane_l2_pass_slow_lead",
+    "awake_highway_3lane_l4_stay_when_unsafe": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/015_awake_highway_3lane_l4_stay_when_unsafe",
+    "awake_highway_3lane_l3_abort_accelerating_follower": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/016_awake_highway_3lane_l3_abort_accelerating_follower",
+    "awake_highway_3lane_l5_pass_and_return": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation1/000_awake_highway_3lane_l5_pass_and_return"
+  },
+  "environment_invalid_receipts": [
+    {
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/017_awake_highway_3lane_l5_pass_and_return/receipt.json",
+      "receipt_sha256": "a7a0dc68f50681a6b62f1bff5d62e8f8c21eec223fd76e21c4d50eae2a61ae3b",
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/017_awake_highway_3lane_l5_pass_and_return/recordings/recording_20261208_113529.h5",
+          "sha256": "7763dd5c303643ed16116a95f664412babc827bc2ff8fd2767e125475206ca85"
+        }
+      ],
+      "reason": [
+        "external_display_interaction"
+      ]
+    },
+    {
+      "receipt": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation1/001_awake_highway_3lane_l3b_late_follower_commit_past/receipt.json",
+      "receipt_sha256": "d302714e761588b12a53dd508caf4034b8836eccc83189a78924b47984ae6edf",
+      "recordings": [
+        {
+          "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2-continuation1/001_awake_highway_3lane_l3b_late_follower_commit_past/recordings/recording_20261208_114132.h5",
+          "sha256": "559aaadb0379c0a7d33455243c4ef0edf4edf52e9e83ad4c616b5de3c0a21542"
+        }
+      ],
+      "reason": [
+        "external_display_interaction"
+      ]
+    }
+  ],
+  "registered_remaining_ids": [
+    "awake_highway_3lane_l3b_late_follower_commit_past",
+    "awake_highway_3lane_l3c_reactive_aggressive_follower",
+    "awake_highway_3lane_l3d_two_reactive_followers",
+    "awake_i79_nb_km37_c1_pass_and_return",
+    "awake_i79_nb_km53_c2_stop_go_blocked",
+    "awake_i79_nb_km3_c3_hard_brake",
+    "awake_i79_nb_km37_c4_abort_accelerating_follower",
+    "awake_i79_nb_km3_c5_brake_to_stop",
+    "awake_i79_nb_km37_c6_steady_follow_blocked",
+    "awake_i79_nb_km53_c7_stop_go_free_lane",
+    "awake_s_loop",
+    "awake_highway_65",
+    "awake_hairpin_15",
+    "awake_sweeping_highway",
+    "awake_mixed_radius",
+    "awake_hill_highway",
+    "awake_i79_nb_km53_climb",
+    "awake_i79_nb_km37_rolling",
+    "awake_i79_nb_km37_rolling_noleadin",
+    "awake_i79_nb_km3_steep_curve",
+    "awake_i79_nb_km180_descent",
+    "asleep_autobahn_a1_steady",
+    "asleep_autobahn_a2_hard_brake",
+    "asleep_highway_h2_steady",
+    "asleep_highway_h3_hard_brake",
+    "asleep_highway_h4_accel_away",
+    "asleep_highway_h5_stop_go",
+    "asleep_highway_h6_close_gap",
+    "asleep_highway_h7_straight_catchup",
+    "asleep_highway_h8_curve_catchup",
+    "asleep_highway_h9_adjacent_lane_parallel_reject",
+    "asleep_highway_h10_oncoming_straight_reject",
+    "asleep_highway_h11_freeflow_mild_curve",
+    "asleep_hill_g1_grade_following",
+    "asleep_hill_g2_stop_on_grade",
+    "asleep_highway_3lane_l2_pass_slow_lead",
+    "asleep_highway_3lane_l4_stay_when_unsafe",
+    "asleep_highway_3lane_l3_abort_accelerating_follower",
+    "asleep_highway_3lane_l5_pass_and_return",
+    "asleep_highway_3lane_l3b_late_follower_commit_past",
+    "asleep_highway_3lane_l3c_reactive_aggressive_follower",
+    "asleep_highway_3lane_l3d_two_reactive_followers",
+    "asleep_i79_nb_km37_c1_pass_and_return",
+    "asleep_i79_nb_km53_c2_stop_go_blocked",
+    "asleep_i79_nb_km3_c3_hard_brake",
+    "asleep_i79_nb_km37_c4_abort_accelerating_follower",
+    "asleep_i79_nb_km3_c5_brake_to_stop",
+    "asleep_i79_nb_km37_c6_steady_follow_blocked",
+    "asleep_i79_nb_km53_c7_stop_go_free_lane",
+    "asleep_s_loop",
+    "asleep_highway_65",
+    "asleep_hairpin_15",
+    "asleep_sweeping_highway",
+    "asleep_mixed_radius",
+    "asleep_hill_highway",
+    "asleep_i79_nb_km53_climb",
+    "asleep_i79_nb_km37_rolling",
+    "asleep_i79_nb_km37_rolling_noleadin",
+    "asleep_i79_nb_km3_steep_curve",
+    "asleep_i79_nb_km180_descent"
+  ],
+  "policy": "Retain18valid acquisitions and both environment-invalid raw recordings. Fresh first environment-valid acquisition for the60remaining exact original case IDs. No code/config/model/player/gain/speed/threshold/duration change and no selection on functional scores."
+}

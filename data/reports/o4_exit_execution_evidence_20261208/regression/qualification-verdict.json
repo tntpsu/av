@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "qualifying": true,
+  "complete": true,
+  "planned_cells": 78,
+  "assessed_cells": 78,
+  "required_passes": 78,
+  "required_cells": 78,
+  "comparator_failures": [],
+  "failures": [],
+  "plan_sha256": "865a864d69115150d28bd46ece288eaa98561bf69dc548034927b02988ae6696"
+}

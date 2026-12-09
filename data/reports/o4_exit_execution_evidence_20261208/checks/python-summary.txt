@@ -1,0 +1,7 @@
+suite_exit=0
+suite_summary=7273 passed, 16 skipped, 8 xfailed, 151479 warnings in 216.98s (0:03:36)
+timing_exit=0
+timing_summary=4 passed, 7297 deselected, 1 xpassed, 174 warnings in 4.33s
+timing_failed_ids=
+failed_ids=0
+serial_reproduced=n/a

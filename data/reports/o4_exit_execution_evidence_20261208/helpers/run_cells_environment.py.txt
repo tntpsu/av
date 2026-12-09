@@ -1,0 +1,146 @@
+"""Prospective source-frozen camera control acquisition; no automatic retries."""
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
+import hashlib,json,math,socket,subprocess,sys,time
+R=Path('/Users/philtullai/av');W=Path(__file__).resolve().parent
+sys.path[:0]=[str(R),str(W.parent/'o5-perception-validation-20261205'),str(W.parent)]
+import h5py,numpy as np,yaml
+from assess_feedback_case import assess
+from o5_coverage_helpers import run
+from tools.camera_lane_feedback import analyze_camera_lane_feedback
+from tools.command_clock import analyze_command_clock
+from tools.camera_clock import direct_physics_clock
+from perception.lane_state import wrap_angle
+from scipy.spatial.transform import Rotation
+MODEL='0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261'
+
+def sha(p):
+    with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def merge(a,b):
+    for k,v in b.items():
+        if isinstance(v,dict) and isinstance(a.get(k),dict):merge(a[k],v)
+        else:a[k]=v
+    return a
+
+def recorded_grades(f):
+    """Read ground truth only after runtime estimates have been recorded/fixed."""
+    states=[json.loads(s.decode() if isinstance(s,bytes) else s).get('state') for s in f['control/lane_feedback_json'][:]]
+    v=f['vehicle/speed'][:];d=f['vehicle/road_frame_lateral_offset'][:]
+    forward=Rotation.from_quat(f['vehicle/rotation'][:]).apply([0.,0.,1.])
+    body=np.arctan2(forward[:,0],forward[:,2]);slip=np.deg2rad(f['vehicle/body_slip_deg'][:])
+    clock=direct_physics_clock(f,'vehicle');rows=[]
+    for i,s in enumerate(states):
+        if v[i]<=2 or s is None:continue
+        row=dict(row=i,exact=bool(clock['observed_valid'][i] and abs(s['time_s']-clock['timestamps'][i])<1e-9))
+        row.update(position_error_m=float(s['road_offset_right_m']-d[i]),
+            body_error_rad=float(wrap_angle(s['body_heading_world_right_rad']-body[i])),
+            course_error_rad=float(wrap_angle(s['course_heading_world_right_rad']-body[i]+slip[i])))
+        rows.append(row)
+    metrics={};fail=[]
+    for key,sigma in [('position_error_m','position_sigma_m'),('body_error_rad','body_heading_sigma_rad'),('course_error_rad','course_heading_sigma_rad')]:
+        values=np.abs([r[key] for r in rows]);sig=np.array([states[r['row']][sigma] for r in rows])
+        coverage=float(100*np.mean(values<=3*sig)) if len(rows) else None
+        metrics[key]=dict(abs_p95=float(np.percentile(values,95)) if len(rows) else None,abs_max=float(np.max(values)) if len(rows) else None,coverage_3sigma_pct=coverage)
+        if coverage is None or coverage<99.7:fail.append(key+' empirical 3sigma coverage below99.7%')
+    if rows and max(abs(r['position_error_m']) for r in rows)>.10+1e-9:fail.append('Actual estimated position error exceeds unchanged0.10m gate')
+    if not rows or not all(r['exact'] for r in rows):fail.append('Moving estimate grader absent or not exact')
+    return dict(graded_moving=len(rows),metrics=metrics,failures=fail,rows=rows)
+
+def power(path,args):
+    p=subprocess.run(args,capture_output=True,text=True,timeout=30);path.write_text(p.stdout+p.stderr)
+
+def main():
+    out=Path(sys.argv[1]).resolve();plan=json.loads((out/'plan.json').read_text())
+    pool=Path(plan['pool']);pool.mkdir(parents=True,exist_ok=False)
+    rows=[];failure=None
+    try:
+        for number,c in enumerate(plan['cells']):
+            now=datetime.now(ZoneInfo('America/New_York'))
+            assert not(2<=now.hour<6 or now.hour==1 and now.minute>=30),'Nightly window'
+            assert not(W/'stop_after_cell').exists(),'Requested boundary stop'
+            for name,expected in plan['source_sha256'].items():assert sha(R/name)==expected,name
+            assert sha(R/'data/segmentation_dataset/checkpoints/segnet_best.pt')==MODEL
+            assert sha(Path(__file__))==plan['runner_sha256']
+            for name,expected in plan.get('external_sha256',{}).items():assert sha(Path(name))==expected,name
+            with socket.socket() as sock:assert sock.connect_ex(('127.0.0.1',8000))!=0,'Bridge busy; no displacement'
+            cell=out/(str(number).zfill(2)+'_'+c['track']+'_'+c['regime']+'_'+c['arm']);cell.mkdir()
+            command=[str(R/'start_av_stack.sh'),'--build-unity-player','--run-unity-player','--skip-unity-build-if-clean',
+                '--track-yaml',c['yaml'],'--duration',str(c['duration']),'--camera-stride','1','--recording_dir',str(pool)]
+            # Explicit candidate overlay merges, rather than drops, canonical scenario control settings.
+            scenario={}
+            for line in (R/c['yaml']).read_text().splitlines():
+                if line.startswith('# config:'):
+                    scenario=yaml.safe_load((R/line.split(':',1)[1].strip().split()[0]).read_text()) or {};break
+            if c['arm']=='B':
+                overlay=merge(scenario,yaml.safe_load((R/'config/exp_ab_camera_lane_map_context.yaml').read_text()))
+                cfg=cell/'merged-overlay.yaml';cfg.write_text(yaml.safe_dump(overlay,sort_keys=False));command+=['--config',str(cfg)]
+            if c['regime']=='asleep':
+                subprocess.run(['pmset','displaysleepnow'],check=True);time.sleep(2);command=['caffeinate','-i',*command]
+            else:command=['caffeinate','-d','-u','-i',*command]
+            (cell/'command.json').write_text(json.dumps(command,indent=2)+'\n')
+            power(cell/'power_before.txt',['pmset','-g','assertions'])
+            before=set(pool.glob('*.h5'))
+            (W/'IN_PROGRESS.json').write_text(json.dumps(dict(active=str(cell),started_at=now.isoformat(),completed=len(rows)),indent=2)+'\n')
+            print('START',cell.name,now.isoformat(),flush=True)
+            rc=run(command,cell/'launch.log',c['duration']+300)
+            finished=datetime.now(ZoneInfo('America/New_York'))
+            power(cell/'power_after.txt',['pmset','-g','assertions'])
+            events=subprocess.check_output(['pmset','-g','log'],text=True,timeout=30)
+            external=[]
+            for line in events.splitlines():
+                if ' Created ' not in line or not any(label in line for label in ['Codex Computer Use interaction','Jump Desktop Connect Remote Connection','Jump Desktop Connect virtual display active']):
+                    continue
+                try:event_time=datetime.strptime(line[:19],'%Y-%m-%d %H:%M:%S').replace(tzinfo=ZoneInfo('America/New_York'))
+                except ValueError:continue
+                if now<=event_time<=finished:external.append(line)
+            (cell/'external_display_activity_events.txt').write_text('\n'.join(external)+'\n')
+            events=[s for s in events.splitlines() if 'Display is turned' in s]
+            (cell/'display_events.txt').write_text('\n'.join(events)+'\n')
+            wakes=[s for s in events if 'Display is turned on' in s and now<=datetime.strptime(s[:19],'%Y-%m-%d %H:%M:%S').replace(tzinfo=ZoneInfo('America/New_York'))<=finished]
+            paths=list(set(pool.glob('*.h5'))-before)
+            row=dict(**c,started_at=now.isoformat(),finished_at=finished.isoformat(),launch_exit=rc,physical_display_wakes=wakes,pass_=False,failures=[])
+            row['external_display_activity_events']=external
+            if external:row['failures'].append('External display interaction changed test conditions')
+            rows.append(row)
+            assert rc==0 and len(paths)==1,(rc,paths)
+            rec=paths[0];row['recording']=str(rec);row['recording_sha256']=sha(rec)
+            row.update(assess(rec,cell,c['regime'],c['duration'],c['track'],c['yaml'],MODEL,'segnet_rgb_refine_v1'))
+            with h5py.File(rec) as f:
+                config=json.loads(f['meta/runtime_config_json'][0]);row['resolved_config_sha256']=hashlib.sha256(json.dumps(config,sort_keys=True).encode()).hexdigest()
+                row['direct_physics_clocks']={}
+                for stream,field in [('camera','camera/frame_ids'),('vehicle','vehicle/unity_frame_count')]:
+                    physical=direct_physics_clock(f,stream);count=len(f[field])
+                    keys=['metadata_valid_frames','monotonic_valid_frames','pose_supported_frames','observed_valid_frames']
+                    row['direct_physics_clocks'][stream]={k:physical.get(k) for k in ['supported','reason','frames',*keys]}
+                    if not physical['supported'] or any(physical.get(k,0)!=count for k in keys):row['failures'].append(stream+' direct physics identity/clock/pose availability below100%')
+                cmd=analyze_command_clock(f);(cell/'command_clock.json').write_text(json.dumps(cmd,indent=2,allow_nan=False)+'\n')
+                row['command_summary']=cmd['summary'];row['command_physics_rows']=cmd['physics_rows']
+                if not cmd.get('pass_metadata_gate'):row['failures'].append('Direct command clock contract failed: '+str(cmd['failures'][:5]))
+                if c['arm']=='B':
+                    feedback=analyze_camera_lane_feedback(f);(cell/'feedback.json').write_text(json.dumps(feedback,indent=2,allow_nan=False)+'\n')
+                    row['feedback_summary']={k:feedback.get(k) for k in ['status','available_frames','moving_frames','moving_available_pct','source_counts','failures']}
+                    row['feedback_unavailable_moving']=sum(f['vehicle/speed'][i]>2 for i in feedback['unavailable_frames'])
+                    if feedback['status']=='FAIL' or feedback['moving_available_pct'] is None or feedback['moving_available_pct']<99:row['failures'].append('Camera feedback source/availability gate')
+                    grades=recorded_grades(f);(cell/'grades.json').write_text(json.dumps(grades,indent=2,allow_nan=False)+'\n')
+                    row['grade_summary']={k:v for k,v in grades.items() if k!='rows'};row['failures']+=grades['failures']
+                    from tools.lane_change_analysis import tracking_overhead
+                    overhead=tracking_overhead(f)
+                    row['tracking_overhead']=overhead
+                    (cell/'tracking_overhead.json').write_text(json.dumps(overhead,indent=2,default=str)+'\n')
+                    if overhead['status'] not in ('ok','absent'):row['failures'].append('Actual maneuver tracking reserve gate: '+overhead['status'])
+                    if overhead['changes'] and (not math.isfinite(overhead['max_rho_measured']) or overhead['max_rho_measured']>overhead['rho_planner']+1e-9):row['failures'].append('Measured maneuver tracking overhead exceeds frozen planner reserve')
+            if c['regime']=='asleep' and wakes:row['failures'].append('Physical display woke during asleep run')
+            row['pass_']=not row['failures']
+            (cell/'result.json').write_text(json.dumps(row,indent=2,default=str)+'\n')
+            (out/'results.json').write_text(json.dumps(rows,indent=2,default=str)+'\n')
+            print('RESULT',cell.name,row['pass_'],row['failures'],row.get('feedback_summary'),flush=True)
+            if plan['qualifying']:assert row['pass_'],row['failures']
+    except BaseException as e:failure=repr(e)
+    status='PASS' if not failure and len(rows)==len(plan['cells']) and all(r['pass_'] for r in rows) else 'NOT_MET'
+    verdict=dict(status=status,purpose=plan['purpose'],qualifying=plan['qualifying'],failure=failure,plan_sha256=sha(out/'plan.json'),cells=rows)
+    (out/'verdict.json').write_text(json.dumps(verdict,indent=2,default=str)+'\n')
+    (W/'IN_PROGRESS.json').write_text(json.dumps(dict(status=status,active=None,completed=len(rows)),indent=2)+'\n')
+    print(status,failure,flush=True)
+    return int(failure is not None)
+if __name__=='__main__':sys.exit(main())

@@ -1,0 +1,80 @@
+"""Create a prospective exact-source plan after development gates pass."""
+from pathlib import Path
+from datetime import datetime,timezone
+import hashlib,json,shutil,subprocess,sys
+import yaml
+
+R=Path('/Users/philtullai/av');W=Path(__file__).resolve().parent
+sys.path.insert(0,str(R))
+from tools.export_connected_drive import export
+def sha(path):
+    with Path(path).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def write(path,obj):path.write_text(json.dumps(obj,indent=2,allow_nan=False)+'\n')
+
+def main():
+    kind,name=sys.argv[1:];assert kind in ('exits','pairs','regression','probes')
+    base=W/name;base.mkdir(exist_ok=False);assets=base/'assets';assets.mkdir();cells=[]
+    if kind=='exits':
+        cases=json.loads((W/'cases-development.json').read_text())
+        for case in cases:
+            export(R/case['track'],R/case.get('surface_spec','tests/fixtures/o4_junction_mounted_surface_spec.yml'),assets/case['id'],
+                requested=case['requested'],request_station_m=case['request_station_m'])
+        for regime in ('awake','asleep'):
+            for case in cases:
+                a=assets/case['id'];cells.append(dict(id=regime+'_'+case['id'],kind='exit',case=case['id'],regime=regime,
+                    track=case['track'],duration_s=case['timeout_s'],continuous_station=True,config=str(a/'route-overlay.yaml'),
+                    native_manifest=str(a/'native-manifest.json'),surface=str(a/'surface.json')))
+    elif kind=='pairs':
+        a=assets/'stay_mainline';export(R/'tracks/exits/o4_stay_mainline.yml',R/'tests/fixtures/o4_junction_mounted_surface_spec.yml',a,requested=False)
+        baseline=yaml.safe_load((a/'route-overlay.yaml').read_text());baseline['behavior']['route_intent']['enabled']=False
+        (a/'baseline-overlay.yaml').write_text(yaml.safe_dump(baseline,sort_keys=False))
+        for regime in ('awake','asleep'):
+            for pair in range(5):
+                # Counterbalance order; each pair uses identical map/actors/start.
+                for arm in (('A','B') if pair%2==0 else ('B','A')):
+                    cells.append(dict(id=f'{regime}_pair{pair+1}_{arm}',kind='pair',pair=pair+1,arm=arm,case='stay_mainline',
+                        regime=regime,track='tracks/exits/o4_stay_mainline.yml',duration_s=35,continuous_station=True,
+                        config=str(a/('baseline-overlay.yaml' if arm=='A' else 'route-overlay.yaml')),
+                        native_manifest=str(a/'native-manifest.json'),surface=str(a/'surface.json')))
+    elif kind=='regression':
+        registry=json.loads((W.parent/'o5-perception-validation-20261205/registry.json').read_text());assert len(registry)==39
+        for regime in ('awake','asleep'):
+            for track_id,track,duration in registry:
+                cells.append(dict(id=regime+'_'+track_id,kind='regression',regime=regime,track_id=track_id,track=track,duration_s=duration))
+    else:
+        for regime in ('awake','asleep'):
+            for arm in ('default','rollback'):
+                cells.append(dict(id=regime+'_'+arm,kind='probe',regime=regime,arm=arm,track_id='highway_3lane',
+                    track='tracks/highway_3lane.yml',duration_s=40,**({'config':str(R/'config/exp_ab_lane_reference_lane_model.yaml')} if arm=='rollback' else {})))
+    paths=subprocess.check_output(['git','ls-files','-z'],cwd=R).decode().split('\0')+subprocess.check_output(['git','ls-files','--others','--exclude-standard','-z'],cwd=R).decode().split('\0')
+    extensions={'.py','.cs','.meta','.yml','.yaml','.sh','.unity','.prefab','.shader','.hlsl','.cginc','.asmdef'}
+    source={str(R/p):sha(R/p) for p in sorted(set(paths)) if p and Path(p).suffix in extensions and not p.startswith('data/reports/')}
+    # Pin actual native producer dependencies in addition to executable source.
+    native=json.loads((W/'native-followup3/native-sources-final.json').read_text())
+    for item in native['files']:
+        path=Path(item['path']);source[str(path)]=sha(path)
+        assert source[str(path)]==item['sha256'],str(path)
+    model=R/'data/segmentation_dataset/checkpoints/segnet_best.pt';source[str(model)]=sha(model)
+    assert source[str(model)]=='0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261'
+    for p in assets.rglob('*'):
+        if p.is_file():source[str(p)]=sha(p)
+    for p in (W/'run_frozen_qualification.py',Path(__file__),W/'assess_frozen_qualification.py',
+              W.parent/'perception-feedback-live-20261206/assess_feedback_case.py',
+              W.parent/'perception-feedback-live-20261206/run_cells_environment.py',W.parent/'o5_coverage_helpers.py'):
+        assert p.is_file();source[str(p)]=sha(p)
+    player=W/'player/AVSimulation.app'
+    for p in player.rglob('*'):
+        if p.is_file():source[str(p)]=sha(p)
+    archive=base/'source-archive';archive.mkdir()
+    for p,h in source.items():
+        path=Path(p)
+        if path.is_relative_to(R) and path.suffix in extensions:
+            dest=archive/path.relative_to(R);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)
+    plan=dict(schema_version='physical_exit_qualification_plan_v1',created_at=datetime.now(timezone.utc).isoformat(),
+        purpose=kind,qualifying=True,baseline_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip(),
+        player=str(player),source_sha256=source,runner_sha256=sha(W/'run_frozen_qualification.py'),cells=cells,
+        policy='One prospective first attempt per cell; no tuning/training on qualification; preserve failures; source drift invalidates acquisition',
+        pair_policy='A: unchanged normal camera-led estimator on the connected surface; B: opt-in joint exit mode, no exit request. All B and all original-regression cells must meet unchanged gates; A is the retained comparator.',
+        gates=json.loads((W/'implementation-plan.json').read_text())['hard_gates'])
+    write(base/'plan.json',plan);print('FROZEN',kind,len(cells),'cells',len(source),'inputs',base)
+if __name__=='__main__':main()

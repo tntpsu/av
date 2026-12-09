@@ -1,0 +1,56 @@
+"""Keep both verified archives while sharing immutable APFS data blocks."""
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+
+R = Path('/Users/philtullai/av')
+W = Path(__file__).resolve().parent
+def sha(p):
+    with Path(p).open('rb') as f:
+        return hashlib.file_digest(f, 'sha256').hexdigest()
+
+report_path = R/'data/reports/o4_exit_execution_qualification_2026_12_08.json'
+report = json.loads(report_path.read_text())
+assert report['status'] == 'PASS' and len(report['published_recordings']) == 108
+out = R/'data/reports/o4_exit_evidence_storage_2026_12_08.json'
+assert not out.exists()
+before = shutil.disk_usage(R).free
+count = 0
+logical = 0
+for row in report['published_recordings']:
+    source, destination = Path(row['source']), Path(row['destination'])
+    assert source.is_relative_to(W)
+    assert destination.parent == R/'data/recordings'
+    assert source.stat().st_dev == destination.stat().st_dev
+    assert source.stat().st_ino != destination.stat().st_ino
+    assert sha(source) == sha(destination) == row['sha256']
+    temp = destination.with_suffix('.h5.clone-verifying')
+    assert not temp.exists()
+    subprocess.run(['/bin/cp', '-c', str(source), str(temp)], check=True)
+    assert temp.stat().st_ino != source.stat().st_ino
+    assert temp.stat().st_size == row['bytes'] and sha(temp) == row['sha256']
+    assert sha(destination) == row['sha256']
+    os.replace(temp, destination)
+    count += 1
+    logical += row['bytes']
+    print('VERIFIED_CLONE', count, row['cell'], flush=True)
+after = shutil.disk_usage(R).free
+receipt = dict(
+    created_at=datetime.now(ZoneInfo('America/New_York')).isoformat(),
+    status='PASS', method='independent APFS copy-on-write clones; not hard links',
+    original_recordings_preserved=True, destination_names_bytes_and_hashes_preserved=True,
+    qualified_copies=count, logical_bytes=logical,
+    free_GiB_before=before/1024**3, free_GiB_after=after/1024**3,
+    qualification_report_sha256=sha(report_path), helper_sha256=sha(__file__),
+    source_and_destination_inodes_distinct=True,
+    rationale='Preserve both byte-identical archives and all failed attempts while avoiding duplicate physical storage.',
+)
+assert count == 108 and after >= 15*1024**3
+out.write_text(json.dumps(receipt, indent=2)+'\n')
+(W/'qualified-evidence-clone-receipt.json').write_text(json.dumps(receipt, indent=2)+'\n')
+print(json.dumps(receipt), flush=True)

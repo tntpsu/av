@@ -1,0 +1,15 @@
+{
+  "created_at": "2026-12-08T23:49:28.841581-05:00",
+  "status": "PASS",
+  "method": "independent APFS copy-on-write clones; not hard links",
+  "original_recordings_preserved": true,
+  "destination_names_bytes_and_hashes_preserved": true,
+  "qualified_copies": 108,
+  "logical_bytes": 31039143290,
+  "free_GiB_before": 15.501541137695312,
+  "free_GiB_after": 44.51251983642578,
+  "qualification_report_sha256": "62cce81922a132b7ccb059e1284c38f4a1ffb9625e06c0103a990d763ed830b0",
+  "helper_sha256": "44062ea59f465293ae2fda070ed88c6f02b3370cfd144dbcfe6e200413a44ba5",
+  "source_and_destination_inodes_distinct": true,
+  "rationale": "Preserve both byte-identical archives and all failed attempts while avoiding duplicate physical storage."
+}

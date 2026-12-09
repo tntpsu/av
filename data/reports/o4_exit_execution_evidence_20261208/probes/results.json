@@ -1,0 +1,108 @@
+[
+  {
+    "cell": {
+      "id": "awake_default",
+      "kind": "probe",
+      "regime": "awake",
+      "arm": "default",
+      "track_id": "highway_3lane",
+      "track": "tracks/highway_3lane.yml",
+      "duration_s": 40
+    },
+    "started_at": "2026-12-08T23:32:31.272429-05:00",
+    "finished_at": "2026-12-08T23:33:18.462994-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-probes-round2/000_awake_default/recordings/recording_20261208_233234.h5",
+        "sha256": "fb85939079372166834381ddeda4e0077bbc0c6898efac230947090258ae527a"
+      }
+    ],
+    "purpose": "probes",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_rollback",
+      "kind": "probe",
+      "regime": "awake",
+      "arm": "rollback",
+      "track_id": "highway_3lane",
+      "track": "tracks/highway_3lane.yml",
+      "duration_s": 40,
+      "config": "/Users/philtullai/av/config/exp_ab_lane_reference_lane_model.yaml"
+    },
+    "started_at": "2026-12-08T23:33:20.896804-05:00",
+    "finished_at": "2026-12-08T23:34:07.585810-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-probes-round2/001_awake_rollback/recordings/recording_20261208_233323.h5",
+        "sha256": "988cdece9f51ba407e844ee8274751ddc5ea5ce64d8a429e602759a5c0a1117d"
+      }
+    ],
+    "purpose": "probes",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_default",
+      "kind": "probe",
+      "regime": "asleep",
+      "arm": "default",
+      "track_id": "highway_3lane",
+      "track": "tracks/highway_3lane.yml",
+      "duration_s": 40
+    },
+    "started_at": "2026-12-08T23:34:10.195091-05:00",
+    "finished_at": "2026-12-08T23:34:59.432781-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-probes-round2/002_asleep_default/recordings/recording_20261208_233415.h5",
+        "sha256": "69655beccc4ed9bd4bc57c25941619798ca97e77a62bd9200a1f8f2f0977123d"
+      }
+    ],
+    "purpose": "probes",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_rollback",
+      "kind": "probe",
+      "regime": "asleep",
+      "arm": "rollback",
+      "track_id": "highway_3lane",
+      "track": "tracks/highway_3lane.yml",
+      "duration_s": 40,
+      "config": "/Users/philtullai/av/config/exp_ab_lane_reference_lane_model.yaml"
+    },
+    "started_at": "2026-12-08T23:35:01.902589-05:00",
+    "finished_at": "2026-12-08T23:35:51.232941-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-probes-round2/003_asleep_rollback/recordings/recording_20261208_233506.h5",
+        "sha256": "bf2a900c5ae6722aaa24fad3798a8076b91a634a52561d652dad45ec64ed50d7"
+      }
+    ],
+    "purpose": "probes",
+    "qualifying": true
+  }
+]

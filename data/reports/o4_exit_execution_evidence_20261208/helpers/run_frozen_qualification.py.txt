@@ -1,0 +1,82 @@
+"""Prospective acquisition only; assessment runs after native capture finishes."""
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
+import hashlib,json,os,shutil,signal,socket,subprocess,sys,time
+
+R=Path('/Users/philtullai/av')
+W=Path(__file__).resolve().parent
+def sha(path):
+    with Path(path).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def stamp():return datetime.now(ZoneInfo('America/New_York'))
+def write(path,value):path.write_text(json.dumps(value,indent=2,allow_nan=False)+'\n')
+def check_sources(plan):
+    changed=[p for p,h in plan['source_sha256'].items() if not Path(p).is_file() or sha(p)!=h]
+    if changed:raise ValueError('Frozen source changed: '+str(changed))
+def power(out,label):
+    for name,command in [('power',['pmset','-g','assertions']),('display',['ioreg','-n','IODisplayWrangler','-r','-d','1','-w','0'])]:
+        (out/(name+'-'+label+'.txt')).write_text(subprocess.check_output(command,text=True))
+
+def main():
+    base=Path(sys.argv[1]).resolve();plan=json.loads((base/'plan.json').read_text())
+    if (base/'results.json').exists():raise ValueError('No implicit resumption or retry')
+    assert plan['qualifying'] is True
+    assert sha(__file__)==plan['runner_sha256']
+    results=[];error=None
+    try:
+        check_sources(plan)
+        for number,cell in enumerate(plan['cells']):
+            now=stamp()
+            assert not (2<=now.hour<5 or now.hour==5 and now.minute<30 or now.hour==1 and now.minute>=30),'Nightly window'
+            assert not (base/'STOP_AFTER_CELL').exists(),'Boundary stop requested'
+            check_sources(plan)
+            with socket.socket() as sock:assert sock.connect_ex(('127.0.0.1',8000))!=0,'Bridge busy; no displacement'
+            out=base/(f'{number:03d}_'+cell['id']);out.mkdir();pool=out/'recordings';pool.mkdir()
+            command=[str(R/'start_av_stack.sh'),'--build-unity-player','--run-unity-player','--skip-unity-build-if-clean',
+                '--unity-build-path',plan['player'],'--track-yaml',cell['track'],'--duration',str(cell['duration_s']),
+                '--camera-stride','1','--recording_dir',str(pool)]
+            if cell.get('config'):command+=['--config',cell['config']]
+            if cell.get('continuous_station'):command+=['--gt-ego-station-continuous','true']
+            env=os.environ.copy();env.pop('AV_JUNCTION_SHADOW_MANIFEST',None);env.pop('AV_CONNECTED_ROAD_MANIFEST',None)
+            if cell.get('native_manifest'):env['AV_CONNECTED_ROAD_MANIFEST']=cell['native_manifest']
+            if cell['regime']=='asleep':
+                subprocess.run(['pmset','displaysleepnow'],check=True);time.sleep(2);command=['caffeinate','-i',*command]
+            else:command=['caffeinate','-d','-u','-i',*command]
+            write(out/'command.json',command);power(out,'before')
+            print('START',number,cell['id'],now.isoformat(),flush=True)
+            with (out/'launch.log').open('w') as log:
+                proc=subprocess.Popen(command,cwd=R,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+                try:code=proc.wait(timeout=cell['duration_s']+300)
+                except subprocess.TimeoutExpired:
+                    os.killpg(proc.pid,signal.SIGTERM);code=proc.wait(timeout=20)
+            finished=stamp();power(out,'after')
+            player_log=Path('/Users/philtullai/Library/Logs/DefaultCompany/AVSimulation/Player.log')
+            if player_log.exists():shutil.copyfile(player_log,out/'player.log')
+            events=subprocess.check_output(['pmset','-g','log'],text=True)
+            (out/'display-events.txt').write_text('\n'.join(v for v in events.splitlines() if 'Display is turned' in v)+'\n')
+            wakes=[];interactions=[]
+            for line in events.splitlines():
+                try:t=datetime.strptime(line[:19],'%Y-%m-%d %H:%M:%S').replace(tzinfo=ZoneInfo('America/New_York'))
+                except ValueError:continue
+                if not now<=t<=finished:continue
+                if 'Display is turned on' in line:wakes.append(line)
+                if ' Created ' in line and any(s in line for s in ('Codex Computer Use interaction','Jump Desktop Connect Remote Connection','Jump Desktop Connect virtual display active')):interactions.append(line)
+            records=list(pool.glob('*.h5'));check_sources(plan)
+            failures=[]
+            if code!=0:failures.append('launch_exit')
+            if len(records)!=1:failures.append('recording_count')
+            if 'Traceback (most recent call last)' in (out/'launch.log').read_text():failures.append('python_traceback')
+            if cell['regime']=='asleep' and wakes:failures.append('physical_display_woke')
+            if interactions:failures.append('external_display_interaction')
+            row=dict(cell=cell,started_at=now.isoformat(),finished_at=finished.isoformat(),returncode=code,
+                acquisition_valid=not failures,failures=failures,physical_display_wakes=wakes,external_display_interactions=interactions,
+                recordings=[dict(path=str(p),sha256=sha(p)) for p in records],purpose=plan['purpose'],qualifying=True)
+            write(out/'receipt.json',row);results.append(row);write(base/'results.json',results)
+            print('CAPTURE',number,cell['id'],not failures,failures,flush=True)
+            if failures:raise ValueError(failures)
+    except BaseException as e:error=repr(e)
+    verdict=dict(acquisition_complete=error is None and len(results)==len(plan['cells']),error=error,cells=len(results),
+        planned_cells=len(plan['cells']),plan_sha256=sha(base/'plan.json'),functional_qualification='PENDING_INDEPENDENT_ASSESSMENT')
+    write(base/'acquisition-verdict.json',verdict);print('ACQUISITION_FINISHED',verdict,flush=True)
+    return 0 if verdict['acquisition_complete'] else 3
+if __name__=='__main__':raise SystemExit(main())

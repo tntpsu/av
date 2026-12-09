@@ -1,0 +1,32 @@
+{
+  "cell": {
+    "id": "awake_highway_3lane_l5_pass_and_return",
+    "kind": "regression",
+    "regime": "awake",
+    "track_id": "highway_3lane_l5_pass_and_return",
+    "track": "tracks/scenarios/highway_3lane_l5_pass_and_return.yml",
+    "duration_s": 90
+  },
+  "started_at": "2026-12-08T11:35:26.270712-05:00",
+  "finished_at": "2026-12-08T11:37:03.312302-05:00",
+  "returncode": 0,
+  "acquisition_valid": false,
+  "failures": [
+    "external_display_interaction"
+  ],
+  "physical_display_wakes": [],
+  "external_display_interactions": [
+    "2026-12-08 11:35:33 -0500 Assertions          \tPID 52618(SkyComputerUseService) Created UserIsActive \"Codex Computer Use interaction\" 00:00:00  id:0x0x9000081ae [System: PrevIdle PrevDisp DeclUser IntPrevDisp kDisp]          ",
+    "2026-12-08 11:35:33 -0500 Assertions          \tPID 52618(SkyComputerUseService) Created PreventUserIdleDisplaySleep \"Codex Computer Use interaction\" 00:00:00  id:0x0x5000081af [System: PrevIdle PrevDisp DeclUser IntPrevDisp kDisp]          ",
+    "2026-12-08 11:35:33 -0500 Assertions          \tPID 52618(SkyComputerUseService) Created UserIsActive \"Codex Computer Use interaction\" 00:00:00  id:0x0x9000081b0 [System: PrevIdle PrevDisp DeclUser IntPrevDisp kDisp]          ",
+    "2026-12-08 11:35:33 -0500 Assertions          \tPID 52618(SkyComputerUseService) Created PreventUserIdleDisplaySleep \"Codex Computer Use interaction\" 00:00:00  id:0x0x5000081b1 [System: PrevIdle PrevDisp DeclUser IntPrevDisp kDisp]          "
+  ],
+  "recordings": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-original39-round2/017_awake_highway_3lane_l5_pass_and_return/recordings/recording_20261208_113529.h5",
+      "sha256": "7763dd5c303643ed16116a95f664412babc827bc2ff8fd2767e125475206ca85"
+    }
+  ],
+  "purpose": "regression",
+  "qualifying": true
+}

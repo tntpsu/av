@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-08T23:51:08.186542-05:00",
+  "qualification_report_sha256": "62cce81922a132b7ccb059e1284c38f4a1ffb9625e06c0103a990d763ed830b0",
+  "storage_report_sha256": "575c3d0a31a672c14c88f67935550481a782b7ca10d5b4ff433fe4844bc442f6",
+  "published_required_recordings": 108,
+  "all_required_cells_pass": true,
+  "retained_feature_off_comparator_failures": 10,
+  "retained_environment_invalid_recordings": 2,
+  "source_checks": {
+    "capture_inputs": 1160,
+    "full_python_inputs": 919,
+    "native_inputs": 129,
+    "source_drift": [],
+    "foreign_files_unchanged": 14,
+    "improvement_prefix_preserved": 199
+  },
+  "files": {
+    "reconcile_exit_completion_docs.py.txt": "34b30f483ba2289e14c05ebaf7778222a0d1b2d8f46bbe282a974a9ddb733a4d",
+    "clone_qualified_evidence.py.txt": "44062ea59f465293ae2fda070ed88c6f02b3370cfd144dbcfe6e200413a44ba5",
+    "qualified-evidence-clone-receipt.json": "575c3d0a31a672c14c88f67935550481a782b7ca10d5b4ff433fe4844bc442f6",
+    "update_final_exit_docs.py.txt": "052dc0c23bf9be5503cddff9e9b1db6e90aa22e54f497957ca8e196f6231f929",
+    "publish_final_exit_evidence.py.txt": "162d7e5f99a9fe0390f2dbe1d345252a5b967f1a9cca3497919dcd4c8ee57118",
+    "overnight-preflight-20261208.json": "5ce8eadf1c501c180c83aae1164fd45cc890aa4b4ee211c1e583377f37b1b734"
+  },
+  "final_ci": "Verify on exact final published head; receipt saved with the task artifacts."
+}

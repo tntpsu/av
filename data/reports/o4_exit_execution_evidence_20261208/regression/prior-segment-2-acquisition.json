@@ -1,0 +1,8 @@
+{
+  "acquisition_complete": false,
+  "error": "ValueError(['external_display_interaction'])",
+  "cells": 2,
+  "planned_cells": 61,
+  "plan_sha256": "6887c95c850981369f020185bd031f4fd83aa9c5536f6f3c0e0ab38982d9b1da",
+  "functional_qualification": "PENDING_INDEPENDENT_ASSESSMENT"
+}

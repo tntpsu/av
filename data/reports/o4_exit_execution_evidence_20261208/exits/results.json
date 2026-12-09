@@ -1,0 +1,468 @@
+[
+  {
+    "cell": {
+      "id": "awake_intended_exit",
+      "kind": "exit",
+      "case": "intended_exit",
+      "regime": "awake",
+      "track": "tracks/exits/o4_intended_exit.yml",
+      "duration_s": 90,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/intended_exit/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/intended_exit/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/intended_exit/surface.json"
+    },
+    "started_at": "2026-12-08T10:25:34.949670-05:00",
+    "finished_at": "2026-12-08T10:26:47.321855-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [
+      "2026-12-08 10:25:35 -0500 Notification        \tDisplay is turned on                                                       \t          "
+    ],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/000_awake_intended_exit/recordings/recording_20261208_102537.h5",
+        "sha256": "143fee52f822931e85c11898ea45dfa2d3fbc6b7555d360c03818175fcd1349a"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_traffic_exit",
+      "kind": "exit",
+      "case": "traffic_exit",
+      "regime": "awake",
+      "track": "tracks/exits/o4_traffic_exit.yml",
+      "duration_s": 90,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/traffic_exit/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/traffic_exit/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/traffic_exit/surface.json"
+    },
+    "started_at": "2026-12-08T10:26:49.596166-05:00",
+    "finished_at": "2026-12-08T10:28:03.762715-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/001_awake_traffic_exit/recordings/recording_20261208_102652.h5",
+        "sha256": "49548324a54b5f45bacfa30c3384c80475dce0a57fa4a31d9c31924b32194f19"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_stay_mainline",
+      "kind": "exit",
+      "case": "stay_mainline",
+      "regime": "awake",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 40,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/stay_mainline/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:28:06.036542-05:00",
+    "finished_at": "2026-12-08T10:28:52.855098-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/002_awake_stay_mainline/recordings/recording_20261208_102808.h5",
+        "sha256": "ec69ba8e7b5220d619cb1fe5429df59fb844df768459967f133dd669637fe448"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_blocked_exit",
+      "kind": "exit",
+      "case": "blocked_exit",
+      "regime": "awake",
+      "track": "tracks/exits/o4_blocked_exit.yml",
+      "duration_s": 90,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/blocked_exit/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/blocked_exit/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/blocked_exit/surface.json"
+    },
+    "started_at": "2026-12-08T10:28:55.090203-05:00",
+    "finished_at": "2026-12-08T10:30:31.408455-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/003_awake_blocked_exit/recordings/recording_20261208_102857.h5",
+        "sha256": "655bc4e8ec4476f99f6b1798f7cb4a41aaf8e059c3e06049021ef717748004d1"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_late_missed_exit",
+      "kind": "exit",
+      "case": "late_missed_exit",
+      "regime": "awake",
+      "track": "tracks/exits/o4_late_missed_exit.yml",
+      "duration_s": 40,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/late_missed_exit/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/late_missed_exit/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/late_missed_exit/surface.json"
+    },
+    "started_at": "2026-12-08T10:30:33.902345-05:00",
+    "finished_at": "2026-12-08T10:31:21.042194-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/004_awake_late_missed_exit/recordings/recording_20261208_103036.h5",
+        "sha256": "d9f336cdfc10b73665be3d41ae4459b7a260994b77dab426af5245167403a62a"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_curved_exit",
+      "kind": "exit",
+      "case": "curved_exit",
+      "regime": "awake",
+      "track": "tracks/exits/o4_curved_exit.yml",
+      "duration_s": 40,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/curved_exit/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/curved_exit/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/curved_exit/surface.json"
+    },
+    "started_at": "2026-12-08T10:31:23.297293-05:00",
+    "finished_at": "2026-12-08T10:31:55.087373-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/005_awake_curved_exit/recordings/recording_20261208_103125.h5",
+        "sha256": "106c0cf3d518f53c75b34ab9fa801d9f48569b80eb2ea2790636f1982ab0abc2"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_taper_paint_loss",
+      "kind": "exit",
+      "case": "taper_paint_loss",
+      "regime": "awake",
+      "track": "tracks/exits/o4_taper_paint_loss.yml",
+      "duration_s": 40,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/taper_paint_loss/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/taper_paint_loss/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/taper_paint_loss/surface.json"
+    },
+    "started_at": "2026-12-08T10:31:57.338373-05:00",
+    "finished_at": "2026-12-08T10:32:29.284153-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/006_awake_taper_paint_loss/recordings/recording_20261208_103159.h5",
+        "sha256": "43c63ec0e15bc7bd58737949f6706a4d564fcc8901fd7f48fe558bc5da7f2ff7"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "awake_follower_abort",
+      "kind": "exit",
+      "case": "follower_abort",
+      "regime": "awake",
+      "track": "tracks/exits/o4_follower_abort.yml",
+      "duration_s": 90,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/follower_abort/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/follower_abort/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/follower_abort/surface.json"
+    },
+    "started_at": "2026-12-08T10:32:31.538829-05:00",
+    "finished_at": "2026-12-08T10:34:07.819146-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/007_awake_follower_abort/recordings/recording_20261208_103234.h5",
+        "sha256": "715ac480966ce5aa93488f7ac869a5f6d28d369c940156b95f12fd8c7c32537d"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_intended_exit",
+      "kind": "exit",
+      "case": "intended_exit",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_intended_exit.yml",
+      "duration_s": 90,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/intended_exit/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/intended_exit/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/intended_exit/surface.json"
+    },
+    "started_at": "2026-12-08T10:34:10.342072-05:00",
+    "finished_at": "2026-12-08T10:35:24.953138-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/008_asleep_intended_exit/recordings/recording_20261208_103415.h5",
+        "sha256": "695c4b21593651fc38b43582fdb914f61f5b828ca4a6712bd149fd2b0b1eb509"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_traffic_exit",
+      "kind": "exit",
+      "case": "traffic_exit",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_traffic_exit.yml",
+      "duration_s": 90,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/traffic_exit/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/traffic_exit/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/traffic_exit/surface.json"
+    },
+    "started_at": "2026-12-08T10:35:27.418422-05:00",
+    "finished_at": "2026-12-08T10:36:44.170273-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/009_asleep_traffic_exit/recordings/recording_20261208_103532.h5",
+        "sha256": "d7859c0b6b5dce591025fc85e2299d80b7e050fdf7f146705b4df61c4e372711"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_stay_mainline",
+      "kind": "exit",
+      "case": "stay_mainline",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_stay_mainline.yml",
+      "duration_s": 40,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/stay_mainline/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/stay_mainline/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/stay_mainline/surface.json"
+    },
+    "started_at": "2026-12-08T10:36:46.452310-05:00",
+    "finished_at": "2026-12-08T10:37:35.311712-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/010_asleep_stay_mainline/recordings/recording_20261208_103651.h5",
+        "sha256": "cff78cd04f5f375f91c2184a63dc278ceb1aeecbec0e393ea2db3d89741485d2"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_blocked_exit",
+      "kind": "exit",
+      "case": "blocked_exit",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_blocked_exit.yml",
+      "duration_s": 90,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/blocked_exit/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/blocked_exit/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/blocked_exit/surface.json"
+    },
+    "started_at": "2026-12-08T10:37:37.571855-05:00",
+    "finished_at": "2026-12-08T10:39:15.940940-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/011_asleep_blocked_exit/recordings/recording_20261208_103742.h5",
+        "sha256": "d963e674e2c46e7a40b280b6a56ec343638532f0da2057b99218ddd38d6c0b7f"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_late_missed_exit",
+      "kind": "exit",
+      "case": "late_missed_exit",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_late_missed_exit.yml",
+      "duration_s": 40,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/late_missed_exit/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/late_missed_exit/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/late_missed_exit/surface.json"
+    },
+    "started_at": "2026-12-08T10:39:18.386435-05:00",
+    "finished_at": "2026-12-08T10:40:06.782790-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/012_asleep_late_missed_exit/recordings/recording_20261208_103923.h5",
+        "sha256": "af778b5c7d775a22232721b4c7e08fcf7fc7e656deb85c3ba0ffcefd0ba9a005"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_curved_exit",
+      "kind": "exit",
+      "case": "curved_exit",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_curved_exit.yml",
+      "duration_s": 40,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/curved_exit/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/curved_exit/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/curved_exit/surface.json"
+    },
+    "started_at": "2026-12-08T10:40:09.239578-05:00",
+    "finished_at": "2026-12-08T10:40:43.490245-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/013_asleep_curved_exit/recordings/recording_20261208_104014.h5",
+        "sha256": "b63ba5e87c1f77d64d1f6a42519f35926e941478f0da1cac8f65b229ec019044"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_taper_paint_loss",
+      "kind": "exit",
+      "case": "taper_paint_loss",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_taper_paint_loss.yml",
+      "duration_s": 40,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/taper_paint_loss/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/taper_paint_loss/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/taper_paint_loss/surface.json"
+    },
+    "started_at": "2026-12-08T10:40:45.882588-05:00",
+    "finished_at": "2026-12-08T10:41:20.032262-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/014_asleep_taper_paint_loss/recordings/recording_20261208_104050.h5",
+        "sha256": "154ba187cecd190afafac41867cb5bb5f5e9778950e0e8e075a075045709539f"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  },
+  {
+    "cell": {
+      "id": "asleep_follower_abort",
+      "kind": "exit",
+      "case": "follower_abort",
+      "regime": "asleep",
+      "track": "tracks/exits/o4_follower_abort.yml",
+      "duration_s": 90,
+      "continuous_station": true,
+      "config": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/follower_abort/route-overlay.yaml",
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/follower_abort/native-manifest.json",
+      "surface": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/assets/follower_abort/surface.json"
+    },
+    "started_at": "2026-12-08T10:41:22.297804-05:00",
+    "finished_at": "2026-12-08T10:43:00.971150-05:00",
+    "returncode": 0,
+    "acquisition_valid": true,
+    "failures": [],
+    "physical_display_wakes": [],
+    "external_display_interactions": [],
+    "recordings": [
+      {
+        "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/qualification-exits-round2/015_asleep_follower_abort/recordings/recording_20261208_104127.h5",
+        "sha256": "862544bf548f2e8e9e9ae7aaf244a0663eef2e605bac94b07f0506017a2da202"
+      }
+    ],
+    "purpose": "exits",
+    "qualifying": true
+  }
+]

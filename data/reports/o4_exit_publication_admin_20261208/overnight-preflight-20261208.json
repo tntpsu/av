@@ -1,0 +1,24 @@
+{
+  "checked_at": "2026-12-08T21:02:41.578899-05:00",
+  "plans": {
+    "qualification-original39-round2-continuation2": {
+      "plan_sha256": "ce1dc1aacd6551a54d256232f5dab093d218129b5cae25c9f48d5061bcc37ded",
+      "pins": 1160,
+      "cells": 60,
+      "total_duration_s": 8770
+    },
+    "qualification-probes-round2": {
+      "plan_sha256": "f5706612a1dec184b4519c6e687f544ba64a9220b7225c105556b49723294365",
+      "pins": 1158,
+      "cells": 4,
+      "total_duration_s": 160
+    }
+  },
+  "free_GiB": 67.42951202392578,
+  "foreign_files_unchanged": 14,
+  "bridge_idle": true,
+  "no_competing_unity": true,
+  "recent_external_display_events": 0,
+  "legacy_remote_assertions": "Preserved in baseline snapshot; no new interaction/display events in prior 10 minutes. Frozen runner continues to reject any new remote/Codex interaction or asleep display wake.",
+  "head": "832022fa410ae9888f2c611f655f9931a4fd883f"
+}

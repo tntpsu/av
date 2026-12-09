@@ -1,0 +1,9 @@
+{
+  "acquisition_complete": true,
+  "error": null,
+  "cells": 78,
+  "planned_cells": 78,
+  "plan_sha256": "865a864d69115150d28bd46ece288eaa98561bf69dc548034927b02988ae6696",
+  "functional_qualification": "PENDING_INDEPENDENT_ASSESSMENT",
+  "environment_invalid_recordings_retained": 2
+}

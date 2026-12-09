@@ -1,0 +1,87 @@
+"""Publish only a complete, independently passing prospective qualification."""
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
+import hashlib,json,os,shutil,subprocess
+R=Path('/Users/philtullai/av');W=Path(__file__).resolve().parent
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def write(p,v):p.write_text(json.dumps(v,indent=2,allow_nan=False)+'\n')
+def main():
+ groups={};required=[];comparators=[]
+ for kind,name,n in [('exits','qualification-exits-round2',16),('pairs','qualification-pairs-round2',20),('regression','qualification-original39-round2-assembled',78),('probes','qualification-probes-round2',4)]:
+  base=W/name;plan=json.loads((base/'plan.json').read_text());verdict=json.loads((base/'qualification-verdict.json').read_text());rows=json.loads((base/'assessments.json').read_text())
+  assert verdict['status']=='PASS' and verdict['qualifying'] and verdict['complete'] and len(rows)==n,(kind,verdict)
+  assert all(Path(p).is_file() and sha(p)==h for p,h in plan['source_sha256'].items()),kind+' source drift'
+  assert json.loads((base/'acquisition-verdict.json').read_text())['acquisition_complete']
+  for row in rows:
+   assert sha(row['recording'])==row['recording_sha256']
+   if row['cell']['kind']=='pair' and row['cell']['arm']=='A':comparators.append(row)
+   else:assert row['status']=='PASS';required.append(row)
+  groups[kind]=dict(directory=str(base),verdict=verdict,plan_sha256=sha(base/'plan.json'),assessments_sha256=sha(base/'assessments.json'))
+ assert len(required)==108 and len(comparators)==10
+ for p,h in json.loads((W/'foreign-files.json').read_text()).items():assert sha(R/p)==h,p
+ head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip()
+ tested='9fa283c0d4f3027361276d3bd4d07575cb75b0d7'
+ subprocess.run(['git','merge-base','--is-ancestor',tested,head],cwd=R,check=True)
+ changed=subprocess.check_output(['git','diff','--name-only',tested,head],cwd=R,text=True).splitlines()
+ assert all(p.startswith('data/reports/') or (p.startswith('docs/') or p.startswith('.claude/commands/')) and p.endswith('.md') for p in changed),'Executable commit changed after tested head'
+ missing=[Path(x['recording']) for x in required if not (R/'data/recordings'/Path(x['recording']).name).exists()]
+ needed=sum(p.stat().st_size for p in missing);assert shutil.disk_usage(R).free-needed>=15*1024**3,'Keep15GiBfree'
+ published=[]
+ for row in required:
+  source=Path(row['recording']);dest=R/'data/recordings'/source.name
+  if dest.exists():assert sha(dest)==row['recording_sha256'],'No overwrite'
+  else:
+   temp=dest.with_suffix('.h5.publishing');assert not temp.exists();shutil.copyfile(source,temp);assert sha(temp)==row['recording_sha256'];os.replace(temp,dest)
+  published.append(dict(cell=row['cell']['id'],source=str(source),destination=str(dest),sha256=row['recording_sha256'],bytes=dest.stat().st_size))
+ bundle=R/'data/reports/o4_exit_execution_evidence_20261208';bundle.mkdir(exist_ok=False)
+ for kind,g in groups.items():
+  base=Path(g['directory']);out=bundle/kind;out.mkdir()
+  for name in ['plan.json','results.json','acquisition-verdict.json','assessments.json','qualification-verdict.json']:
+   shutil.copyfile(base/name,out/name)
+  if (base/'ab-existing-summary.txt').exists():shutil.copyfile(base/'ab-existing-summary.txt',out/'ab-existing-summary.txt')
+  if (base/'continuation-audit.json').exists():
+   shutil.copyfile(base/'continuation-audit.json',out/'continuation-audit.json')
+   audit=json.loads((base/'continuation-audit.json').read_text())
+   shutil.copyfile(audit['original_plan'],out/'original-prospective-plan.json')
+   original=Path(audit['original_plan']).parent
+   shutil.copyfile(original/'acquisition-verdict.json',out/'original-stopped-acquisition.json')
+   for i,item in enumerate(audit['environment_invalid_receipts']):shutil.copyfile(item['receipt'],out/f'retained-environment-invalid-receipt-{i+1}.json')
+   for i,item in enumerate(audit['segments']):
+    segment=Path(item['directory']);shutil.copyfile(segment/'plan.json',out/f'prior-segment-{i+1}-plan.json');shutil.copyfile(segment/'acquisition-verdict.json',out/f'prior-segment-{i+1}-acquisition.json')
+   shutil.copyfile(W/'qualification-original39-round2-continuation2/plan.json',out/'remaining60-plan.json')
+ helpers=bundle/'helpers';helpers.mkdir()
+ plan=json.loads((W/'qualification-exits-round2/plan.json').read_text())
+ for path,h in plan['source_sha256'].items():
+  p=Path(path)
+  if p.suffix=='.py' and p.is_relative_to(W.parent):
+   target=helpers/(p.name+'.txt');shutil.copyfile(p,target);assert sha(target)==h
+ for p in [W/'prepare_regression_continuation2.py',W/'assemble_regression_qualification.py']:
+  shutil.copyfile(p,helpers/(p.name+'.txt'))
+ proofs=bundle/'checks';proofs.mkdir()
+ for source,name in [(W/'full-regression-gc/nightly_pytest_summary.txt','python-summary.txt'),(W/'full-regression-gc/result.json','python-source-drift.json'),(W/'full-regression-gc/source-before.json','python-source-pins.json'),(W/'native-followup3/native-final.xml','native44.xml'),(W/'native-followup3/native-sources-final.json','native-source-pins.json'),(W/'gc-checkpoint-ci-verification.json','tested-code-ci.json')]:shutil.copyfile(source,proofs/name)
+ exits=[x for x in required if x['cell']['kind']=='exit'];physical=[x['details']['physical'] for x in exits]
+ camera=[x['camera_summary']['moving_available_pct'] for x in required if x['camera_summary'] is not None]
+ all_layers=[]
+ for row in required:
+  details=row['details'];layers=details.get('layers') or details.get('layer_scores') or details.get('summary',{}).get('layer_scores',{})
+  all_layers.extend(layers.values())
+ report=dict(schema_version='physical_exit_execution_qualification_v1',status='PASS',goal_driving_qualification_complete=True,created_at=datetime.now(ZoneInfo('America/New_York')).isoformat(),tested_code_head=tested,evidence_checkpoint_head=head,default_changed=False,
+  required_cells=108,required_passes=108,exit_cells=16,original_regression_cells=78,matched_candidate_cells=10,loading_rollback_cells=4,comparator_cells=10,
+  comparator_failures=[dict(cell=x['cell']['id'],failures=x['failures']) for x in comparators if x['status']!='PASS'],groups=groups,
+  environment_invalid_recordings_retained=2,
+  minima=dict(native_moving_camera_availability_pct=min(camera),scored_layer=min(all_layers) if all_layers else None,exit_empirical_three_sigma_pct=min(v for p in physical for v in p['empirical_three_sigma_pct'].values())),
+  maxima=dict(exit_lateral_estimation_error_m=max(x['max_lateral_estimation_error_m'] for x in physical)),
+  exit_results=[dict(cell=x['cell']['id'],status=x['status'],layers=x['details']['layers'],physical=x['details']['physical']) for x in exits],
+  published_recordings=published,evidence_bundle=str(bundle.relative_to(R)),evidence_sha256={str(p.relative_to(bundle)):sha(p) for p in bundle.rglob('*') if p.is_file()},
+  retained_failed_first_final='data/reports/o4_exit_execution_qualification_round1_2026_12_08.json',development_repair='data/reports/o4_exit_runtime_gc_development_2026_12_08.json',
+  model=dict(sha256='0f248764299ab5b65d5db8b0acb3d07d88929d67bba312ac2cce3af1a641c261',architecture='segnet_rgb_refine_v1',retrained=False),
+  checks=dict(python_passed=7273,isolated_timing_passed=4,native_passed=44),
+  assistance=['Camera-led lane/branch feedback','Mapped route geometry and ideal simulated scalar GNSS station','Simulated own speed/gyro/wheel/gravity and front radar','Root side/rear traffic: explicit gt_lane_table assistance; branch side/rear remains unknown'],
+  limits=['Simulation-only registered cases; no real-road certification','Exit mode remains explicit opt-in; ordinary mainline camera default unchanged','No branch lane changes or on-ramp merging authority','No CNN, controller-gain, speed, source, freshness, uncertainty, comfort or scoring-gate relaxation'],
+  final_ci='Required on the final documentation/evidence commit; save exact-head proof outside the self-referential committed report')
+ write(R/'data/reports/o4_exit_execution_qualification_2026_12_08.json',report)
+ write(W/'published-qualified-recordings.json',published)
+ print('Published108byte-identical required recordings and complete final evidence',report['minima'],report['maxima'],flush=True)
+if __name__=='__main__':main()

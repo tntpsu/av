@@ -1,0 +1,74 @@
+"""Reconcile current outcome pointers without importing isolated merge code."""
+from pathlib import Path
+import json
+import re
+
+R = Path('/Users/philtullai/av')
+report = json.loads((R/'data/reports/o4_exit_execution_qualification_2026_12_08.json').read_text())
+assert report['status'] == 'PASS' and report['required_passes'] == 108
+next_work = (
+    '**On-ramp foundations already developed separately:** Advisory gap/speed planning, '
+    'world-input replay and native observation/current-camera-uncertainty controls pass on '
+    'the isolated `codex/onramp-gap-planner` branch, with exact-head CI at `6019610`. '
+    '[Draft PR #6](https://github.com/tntpsu/av/pull/6) remains unmerged. '
+    'Next: passive runtime/recorded/PhilViz advice, then future tracking/process uncertainty '
+    'and source-lane holding/abort ownership before an opt-in physical ramp executor. '
+    'Those four 35-second mainline source controls do not qualify an executed merge; '
+    'traffic observations remain explicit simulator assistance.'
+)
+active = (
+    '**Active work:** Continue the existing isolated on-ramp foundations with passive '
+    'runtime/recorded/PhilViz advice. Qualify future execution uncertainty and '
+    'source-lane holding/abort ownership before active ramp merging. Physical exits '
+    'have passed the registered simulated driving matrix; exact-final-head CI is '
+    'recorded separately in the publication receipt.'
+)
+for name in ['README', 'roadmap', 'current_state', 'tasks', 'architecture', 'performance']:
+    p = R/f'docs/agent/{name}.md'
+    s = p.read_text()
+    assert '**O4 physical exits — qualified in registered simulation:**' in s
+    s = s.replace('Final evidence-commit CI is the remaining ship check.',
+                  'Exact-final-head CI is verified separately in the publication receipt.')
+    if name != 'performance':
+        lines = s.splitlines()
+        i = next(i for i,l in enumerate(lines) if l.startswith('**O4 physical exits — qualified'))
+        lines[i+1:i+1] = ['', next_work]
+        s = '\n'.join(lines)+'\n'
+    if name in ['roadmap', 'current_state']:
+        s = re.sub(r'^\*\*Active work:\*\*[^\n]*', active, s, flags=re.M)
+    s = s.replace('## O4 next slice — physical branch and live handoff qualification',
+                  '## Physical-exit implementation history')
+    if name == 'roadmap':
+        lines = s.splitlines()
+        for i,line in enumerate(lines):
+            if line.startswith('| **O4** |'):
+                cells = line.split('|')
+                cells[4] = (' **IN PROGRESS: physical exits pass all108required simulated '
+                            'cells in both display regimes. Exit mode stays opt-in; '
+                            'merging remains a separate pending gate. Advisory/source '
+                            'foundations pass on isolated draft PR#6; next is passive '
+                            'runtime advice, future tracking/holding/abort qualification '
+                            'and physical ramp integration.** ')
+                lines[i] = '|'.join(cells)
+        s = '\n'.join(lines)+'\n'
+    p.write_text(s)
+
+p = R/'docs/plans/o4-exits-onramps-master-plan-2026-12-06.md'
+lines = p.read_text().splitlines()
+lines[2] = ('Prepared 2026-12-06; updated 2026-12-08. Camera-led physical exits pass '
+            'the complete registered simulated driving qualification: 16 exit cases, '
+            '10 feature-on comparisons, 78 original highway cells and four default/rollback '
+            'probes. Exit mode remains explicit opt-in. On-ramp advisory/source foundations '
+            'are developed on isolated draft PR #6; passive runtime advice and future '
+            'execution/holding/abort qualification precede active ramp merging. '
+            'Canonical outcome: `docs/agent/roadmap.md` O4. Controllers, model, speeds, '
+            'source gates and the normal mainline default remain unchanged.')
+s = '\n'.join(lines)+'\n'
+s = s.replace('## Third slice: on-ramp merges\n', '## Third slice: on-ramp merges\n\n'+next_work+'\n')
+p.write_text(s)
+p = R/'docs/plans/o4-controlled-exit-cases-2026-12-07.md'
+s = p.read_text().replace(
+    'Moving perception is validated in shadow. These eight cases are required physical driving cases, not completed tests. The original 39 cases in both display regimes remain mandatory.',
+    'All eight physical exit cases now pass in both display regimes, as do all 39 original highway cases per regime. The preregistered gates below remain unchanged; the final result and retained attempts are recorded at the end of this plan.')
+p.write_text(s)
+print('Reconciled active outcome/table/plan pointers and retained isolated merge scope.')

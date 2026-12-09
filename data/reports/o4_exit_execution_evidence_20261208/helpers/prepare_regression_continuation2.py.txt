@@ -1,0 +1,30 @@
+"""Prospectively register only unqualified cells after two environment stops."""
+from pathlib import Path
+from datetime import datetime,timezone
+import hashlib,json,shutil
+W=Path(__file__).resolve().parent
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def write(p,v):p.write_text(json.dumps(v,indent=2,allow_nan=False)+'\n')
+old=W/'qualification-original39-round2';plan=json.loads((old/'plan.json').read_text());valid={};invalid=[];segments=[]
+for base in [old,W/'qualification-original39-round2-continuation1']:
+ p=json.loads((base/'plan.json').read_text());assert p['source_sha256']==plan['source_sha256']
+ segments.append(dict(directory=str(base),plan_sha256=sha(base/'plan.json'),results_sha256=sha(base/'results.json'),acquisition_sha256=sha(base/'acquisition-verdict.json')))
+ for i,row in enumerate(json.loads((base/'results.json').read_text())):
+  cell=row['cell']['id'];directory=base/(f'{i:03d}_'+cell)
+  if row['acquisition_valid']:
+   assert cell not in valid;valid[cell]=str(directory)
+  else:
+   assert row['failures']==['external_display_interaction'] and row['returncode']==0
+   invalid.append(dict(receipt=str(directory/'receipt.json'),receipt_sha256=sha(directory/'receipt.json'),recordings=row['recordings'],reason=row['failures']))
+assert len(valid)==18 and len(invalid)==2 and set(valid)=={x['id'] for x in plan['cells'][:18]}
+assert all(Path(p).is_file() and sha(p)==h for p,h in plan['source_sha256'].items())
+base=W/'qualification-original39-round2-continuation2';base.mkdir(exist_ok=False)
+audit=dict(original_plan=str(old/'plan.json'),original_plan_sha256=sha(old/'plan.json'),segments=segments,
+ retained_valid_directories=valid,environment_invalid_receipts=invalid,registered_remaining_ids=[x['id'] for x in plan['cells'][18:]],
+ policy='Retain18valid acquisitions and both environment-invalid raw recordings. Fresh first environment-valid acquisition for the60remaining exact original case IDs. No code/config/model/player/gain/speed/threshold/duration change and no selection on functional scores.')
+source=dict(plan['source_sha256'])
+for helper in [Path(__file__),W/'assemble_regression_qualification.py']:source[str(helper)]=sha(helper)
+continuation=dict(plan);continuation.update(created_at=datetime.now(timezone.utc).isoformat(),cells=plan['cells'][18:],source_sha256=source,continuation=audit)
+write(base/'plan.json',continuation);write(base/'continuation-audit.json',audit);shutil.copytree(old/'source-archive',base/'source-archive')
+print('Registered60remaining original cells;18valid retained;2environment-invalid preserved; administrative helpers pinned')

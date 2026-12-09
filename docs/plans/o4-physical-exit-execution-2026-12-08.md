@@ -34,3 +34,31 @@ The paint-loss case uses a distinct3m-on/2m-off surface specification rather tha
 **O4 physical exits — focused qualification passes; full sweep tonight:** All16physical exit cases pass in both displays, as do all10feature-on matched comparisons. All10feature-off fork comparators fail and remain reported. The18valid original highway recordings pass partial analysis;60original cells and4default/rollback probes remain. Two display-interrupted recordings are retained without credit. The user requested selective daytime checks and a separate full qualification tonight; the one-time21:00EST task resumes the prepared frozen continuation. Tested executable head9fa283c has exact-head CI success; full7,273Python/four isolated timing/44native checks pass. No CNN/gain/speed/gate/default change. Root rear/side traffic is declared simulator assistance; branch rear/side remains unknown. Full milestone completion, publication and exact-final-head CI remain pending. Report: `data/reports/o4_exit_execution_focused_2026_12_08.json`.
 
 During design, test the changed maneuvers and relevant safety-negative cases. A complete fresh39×two driving matrix is a milestone qualification gate, not an every-edit design loop. The user explicitly chose a separate one-time run tonight, preserving the tested source and the18valid highway captures. The normal nightly jobs recheck existing recordings and allow at most2fresh lateral/5fresh traffic runs; they do not automatically supply the full matrix. Documentation-only checkpoints preserve valid frozen capture credit; executable source drift requires a new appropriate qualification.
+
+
+## Final registered driving qualification
+
+**O4 physical exits — qualified in registered simulation:** All16physical exit cases pass across awake/asleep displays, including traffic, blocked/late refusal, curved/sparse-paint branches and post-commit accelerating-follower abort. All10feature-on matched candidates,78original highway cells and4default/rollback probes pass (108required cells). All10feature-off fork comparators fail and remain reported; the first final round's98.9899% native-delivery miss is also preserved. Required-cell minimum native camera-command availability99.0819%, minimum layer95.8776; exit empirical3sigma minimum100.0000%, maximum lateral-estimation error0.03161m. Published108byte-identical qualifying recordings. The frozen CNN, controller gains, speeds, source/uncertainty/freshness/comfort/scoring limits and normal mainline default remain unchanged. Exit execution is explicit opt-in. Root rear/side traffic still uses declared simulator assistance; branch rear/side remains unknown, with no new branch lane-change or merge authority. Full7,273Python/four isolated timing/44native tests pass; tested code9fa283c has exact-head CI success. Final evidence-commit CI is the remaining ship check. Report: `data/reports/o4_exit_execution_qualification_2026_12_08.json`. Next O4 slice: on-ramp merging.
+
+| Display/case | Result | Native camera availability | Physical exit complete | Prepared before boundary |
+|---|---|---:|---|---|
+| awake_intended_exit | PASS | 99.726215% | True | True |
+| awake_traffic_exit | PASS | 99.470199% | True | True |
+| awake_stay_mainline | PASS | 99.314286% | False | True |
+| awake_blocked_exit | PASS | 99.950150% | False | False |
+| awake_late_missed_exit | PASS | 100.000000% | False | False |
+| awake_curved_exit | PASS | 99.634369% | True | True |
+| awake_taper_paint_loss | PASS | 99.627561% | True | True |
+| awake_follower_abort | PASS | 99.950323% | False | False |
+| asleep_intended_exit | PASS | 99.937811% | True | True |
+| asleep_traffic_exit | PASS | 99.877150% | True | True |
+| asleep_stay_mainline | PASS | 99.787911% | False | True |
+| asleep_blocked_exit | PASS | 100.000000% | False | False |
+| asleep_late_missed_exit | PASS | 100.000000% | False | False |
+| asleep_curved_exit | PASS | 99.655172% | True | True |
+| asleep_taper_paint_loss | PASS | 99.653979% | True | True |
+| asleep_follower_abort | PASS | 99.954833% | False | False |
+
+The evidence bundle preserves prospective source/model/player/asset pins, first-attempt receipts, all case assessments, the existing A/B summaries, helper source snapshots and local full/native test proofs. Failed feature-off comparators are excluded from the108qualifying raw copies. Runtime chart flags remain non-certifying; completion is established by independent world/body/pavement/gore grading. Final evidence-commit CI is verified separately to avoid embedding a commit’s own hash inside itself.
+
+Both original recordings and published copies remain available as independent APFS copies, with every byte hash verified before atomic replacement. Sharing immutable storage blocks recovers about29GiB without removing a recording, comparator or failed attempt. Storage audit: `data/reports/o4_exit_evidence_storage_2026_12_08.json`; publication administration and final integrity checks: `data/reports/o4_exit_publication_admin_20261208/`.
