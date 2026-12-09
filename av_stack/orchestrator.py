@@ -36,6 +36,7 @@ from trajectory.velocity_profiler import VelocityProfiler, VelocityProfilerConfi
 from trajectory.lookahead_profiler import LookaheadProfiler, LookaheadProfilerConfig, LookaheadProfile
 from control.regime_selector import ControlRegime
 from data.recorder import DataRecorder
+from data.traffic_actors import actor_array
 from data.formats.data_format import (
     CameraFrame, VehicleState, ControlCommand,
     PerceptionOutput, TrajectoryOutput, RecordingFrame,
@@ -12826,13 +12827,13 @@ class AVStack:
             gt_lane_leader_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneLeaderSpeedMps')),
             gt_lane_follower_gap_m=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerGapM')),
             gt_lane_follower_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerSpeedMps')),
-            traffic_actor_reaction=_pad_lane_table(vehicle_state_dict.get('trafficActorReaction')),   # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor
-            traffic_actor_speed_mps=_pad_lane_table(vehicle_state_dict.get('trafficActorSpeedMps')),
-            traffic_actor_desired_speed_mps=_pad_lane_table(vehicle_state_dict.get('trafficActorDesiredSpeedMps')),
-            traffic_actor_idm_accel_mps2=_pad_lane_table(vehicle_state_dict.get('trafficActorIdmAccelMps2')),
-            traffic_actor_leader_gap_m=_pad_lane_table(vehicle_state_dict.get('trafficActorLeaderGapM')),
-            traffic_actor_leader_kind=_pad_lane_table(vehicle_state_dict.get('trafficActorLeaderKind')),
-            traffic_actor_station_m=_pad_lane_table(vehicle_state_dict.get('trafficActorStationM')),
+            traffic_actor_reaction=actor_array(vehicle_state_dict.get('trafficActorReaction')),   # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor
+            traffic_actor_speed_mps=actor_array(vehicle_state_dict.get('trafficActorSpeedMps')),
+            traffic_actor_desired_speed_mps=actor_array(vehicle_state_dict.get('trafficActorDesiredSpeedMps')),
+            traffic_actor_idm_accel_mps2=actor_array(vehicle_state_dict.get('trafficActorIdmAccelMps2')),
+            traffic_actor_leader_gap_m=actor_array(vehicle_state_dict.get('trafficActorLeaderGapM')),
+            traffic_actor_leader_kind=actor_array(vehicle_state_dict.get('trafficActorLeaderKind')),
+            traffic_actor_station_m=actor_array(vehicle_state_dict.get('trafficActorStationM')),
             wheel_rpm=np.array(
                 vehicle_state_dict.get('wheelRpm', [0.0, 0.0, 0.0, 0.0]),
                 dtype=np.float32,
@@ -14638,24 +14639,24 @@ def _lane_change_station(owner, vehicle_state_dict) -> Optional[float]:
 
 
 def _lane_change_path_offset(path, vehicle_state_dict, u: Optional[float]) -> Optional[float]:
-    """The path's reference offset (+right) at station u, None while no path is ACTIVE (idle = the lane centre)."""
-    if path is None or u is None or not path.active(u):
+    """A committed path keeps its origin through station revisions; idle after completion."""
+    if path is None or u is None or path.finished(u):
         return None
-    return float(path.offset(u))
+    return float(path.offset(max(float(u), path.u0)))
 
 
 def _lane_change_path_heading_rad(path, vehicle_state_dict, u: Optional[float]) -> float:
     """The path's heading relative to the road tangent (+right, Unity's headingDeltaDeg sign) at station u; 0 when idle."""
-    if path is None or u is None or not path.active(u):
+    if path is None or u is None or path.finished(u):
         return 0.0
-    return float(path.heading_rad(u))
+    return float(path.heading_rad(max(float(u), path.u0)))
 
 
 def _lane_change_path_curvature(path, vehicle_state_dict, u: Optional[float]) -> float:
     """The path's curvature (+left, the orchestrator's convention) at station u; 0 when idle."""
-    if path is None or u is None or not path.active(u):
+    if path is None or u is None or path.finished(u):
         return 0.0
-    return float(path.curvature(u))
+    return float(path.curvature(max(float(u), path.u0)))
 
 
 if __name__ == "__main__":
