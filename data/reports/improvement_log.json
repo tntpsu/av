@@ -3447,5 +3447,23 @@
     "prevention": "Maintain one canonical AV testing policy linked from the agent README, the local Codex validation workflow and Claude design/run/validation commands; report partial versus full evidence and preserve source/display contracts.",
     "detection_method": "User workflow review, inspection of existing command guidance and actual nightly fresh-run budgets; skill validator, link checks and frozen-input verification",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-08",
+    "commit": "ff1140b",
+    "commit_summary": "Complete frozen simulated-exit qualification and preserve both verified evidence archives",
+    "issue": "Exit development had passing physical cases but only a partial original highway matrix after external display interruptions; treating those partial/comparator records as complete would overstate qualification.",
+    "deduction_eliminated": "No scoring or safety gate changed. All108required cells pass; ten failed feature-off comparators and two environment-invalid recordings remain excluded and preserved.",
+    "tracks_affected": [
+      "o4_exit_cases",
+      "original39_awake_asleep",
+      "normal_default_and_rollback"
+    ],
+    "root_cause": "A complete milestone requires unique prospective case coverage and source-valid acquisition across stopped segments, independently of partial daytime success or historical pool freshness. Physically duplicating both full archives also approached the disk reserve.",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "Freeze sources/model/player/helpers and case IDs; capture sequentially in the authorized window, preserve invalid attempts and audit valid-prefix assembly. Keep comparator failures separate from qualifying passes. Verify every published byte hash and retain independent APFS archive copies to share storage without deleting evidence.",
+    "detection_method": "Frozen60-cell continuation plus four probes; complete78-cell independent assessment and108-cell publication checks; source/native/foreign-file and archive hash audits",
+    "detection_delay_iterations": 0
   }
 ]
