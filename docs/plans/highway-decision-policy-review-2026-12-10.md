@@ -1,6 +1,6 @@
 # Highway decision policy: efficient, effective and safe
 
-Status: review completed at fafa9d6; the [observational diagnostics slice](exit-decision-diagnostics-2026-12-10.md) is now implemented and passes four targeted live cases. Driving rules and numeric limits remain unchanged. Coupled speed/path assessment and earlier admission are still proposed work. The validated driving branch 13526cb and its prior 24 attempts remain preserved.
+Status: review completed at fafa9d6; the [observational diagnostics slice](exit-decision-diagnostics-2026-12-10.md) is now implemented and passes four targeted live cases. Driving rules and numeric limits remain unchanged. The [offline coupled reference assessment](coupled-exit-assessment-2026-12-10.md) is implemented as a further prerequisite. Actual tracking, future uncertainty/recovery and earlier admission remain unqualified. The validated driving branch 13526cb and its prior 24 attempts remain preserved.
 
 ## Goal and decision principle
 

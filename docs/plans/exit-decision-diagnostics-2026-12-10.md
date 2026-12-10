@@ -37,6 +37,8 @@ Run required full Python, isolated timing and applicable golden scoring/comfort 
 
 ## Next slice
 
+The [offline reference-assessment prerequisite](coupled-exit-assessment-2026-12-10.md) is implemented and passes its design checks. Its conditional reference results do not complete actual speed/traffic/recovery feasibility or change navigation admission.
+
 Use the observed blockers to build one non-authoritative assessment of the actual proposed longitudinal profile and lateral path on a common timeline. Only after that assessment and its counterexamples pass should navigation admission be changed. Keep existing controllers, confirmation, source/model limits, physical/deadline checks and numeric bars initially. Review dwell/speed-floor/recovery simplifications separately rather than adding another timing constant.
 
 
