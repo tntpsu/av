@@ -1,0 +1,1767 @@
+{
+  "purpose": "Restore historical local-test fixture availability; no new driving or qualifying credit",
+  "files": [
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260417_173145.h5",
+      "clone": "repo/data/recordings/recording_20260417_173145.h5",
+      "bytes": 133665154,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260417_173342.h5",
+      "clone": "repo/data/recordings/recording_20260417_173342.h5",
+      "bytes": 140644319,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260417_173502.h5",
+      "clone": "repo/data/recordings/recording_20260417_173502.h5",
+      "bytes": 156869486,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260417_181652.h5",
+      "clone": "repo/data/recordings/recording_20260417_181652.h5",
+      "bytes": 145925317,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260418_105316.h5",
+      "clone": "repo/data/recordings/recording_20260418_105316.h5",
+      "bytes": 154279229,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260418_185440.h5",
+      "clone": "repo/data/recordings/recording_20260418_185440.h5",
+      "bytes": 155400783,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260418_195233.h5",
+      "clone": "repo/data/recordings/recording_20260418_195233.h5",
+      "bytes": 253230419,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260419_140403.h5",
+      "clone": "repo/data/recordings/recording_20260419_140403.h5",
+      "bytes": 260088359,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260419_165036.h5",
+      "clone": "repo/data/recordings/recording_20260419_165036.h5",
+      "bytes": 196215426,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260419_165335.h5",
+      "clone": "repo/data/recordings/recording_20260419_165335.h5",
+      "bytes": 141786155,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260419_182847.h5",
+      "clone": "repo/data/recordings/recording_20260419_182847.h5",
+      "bytes": 195869053,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260419_183229.h5",
+      "clone": "repo/data/recordings/recording_20260419_183229.h5",
+      "bytes": 154106750,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260419_234404.h5",
+      "clone": "repo/data/recordings/recording_20260419_234404.h5",
+      "bytes": 126010740,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260420_000022.h5",
+      "clone": "repo/data/recordings/recording_20260420_000022.h5",
+      "bytes": 138205557,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260421_214920.h5",
+      "clone": "repo/data/recordings/recording_20260421_214920.h5",
+      "bytes": 63234204,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260421_224130.h5",
+      "clone": "repo/data/recordings/recording_20260421_224130.h5",
+      "bytes": 46938840,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260421_230013.h5",
+      "clone": "repo/data/recordings/recording_20260421_230013.h5",
+      "bytes": 306042885,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260502_163502.h5",
+      "clone": "repo/data/recordings/recording_20260502_163502.h5",
+      "bytes": 145099402,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260506_042045.h5",
+      "clone": "repo/data/recordings/recording_20260506_042045.h5",
+      "bytes": 84150266,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260506_042710.h5",
+      "clone": "repo/data/recordings/recording_20260506_042710.h5",
+      "bytes": 16558026,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260812_100323.h5",
+      "clone": "repo/data/recordings/recording_20260812_100323.h5",
+      "bytes": 157457632,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260812_100455.h5",
+      "clone": "repo/data/recordings/recording_20260812_100455.h5",
+      "bytes": 167174279,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260812_102123.h5",
+      "clone": "repo/data/recordings/recording_20260812_102123.h5",
+      "bytes": 141083076,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260812_102440.h5",
+      "clone": "repo/data/recordings/recording_20260812_102440.h5",
+      "bytes": 142025847,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260813_184354.h5",
+      "clone": "repo/data/recordings/recording_20260813_184354.h5",
+      "bytes": 140739962,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260815_112837.h5",
+      "clone": "repo/data/recordings/recording_20260815_112837.h5",
+      "bytes": 141310494,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260908_041941.h5",
+      "clone": "repo/data/recordings/recording_20260908_041941.h5",
+      "bytes": 172472827,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260923_040935.h5",
+      "clone": "repo/data/recordings/recording_20260923_040935.h5",
+      "bytes": 392798190,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260926_170112.h5",
+      "clone": "repo/data/recordings/recording_20260926_170112.h5",
+      "bytes": 132119778,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260926_170250.h5",
+      "clone": "repo/data/recordings/recording_20260926_170250.h5",
+      "bytes": 153867488,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260926_170411.h5",
+      "clone": "repo/data/recordings/recording_20260926_170411.h5",
+      "bytes": 139893055,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260926_171857.h5",
+      "clone": "repo/data/recordings/recording_20260926_171857.h5",
+      "bytes": 144984105,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260926_173102.h5",
+      "clone": "repo/data/recordings/recording_20260926_173102.h5",
+      "bytes": 159091195,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20260928_110401.h5",
+      "clone": "repo/data/recordings/recording_20260928_110401.h5",
+      "bytes": 141592432,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261005_002539.h5",
+      "clone": "repo/data/recordings/recording_20261005_002539.h5",
+      "bytes": 131542893,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261005_002657.h5",
+      "clone": "repo/data/recordings/recording_20261005_002657.h5",
+      "bytes": 109683348,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261005_002831.h5",
+      "clone": "repo/data/recordings/recording_20261005_002831.h5",
+      "bytes": 132336512,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261005_002938.h5",
+      "clone": "repo/data/recordings/recording_20261005_002938.h5",
+      "bytes": 115880063,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261005_003047.h5",
+      "clone": "repo/data/recordings/recording_20261005_003047.h5",
+      "bytes": 115395278,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261005_003154.h5",
+      "clone": "repo/data/recordings/recording_20261005_003154.h5",
+      "bytes": 119159524,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261005_040914.h5",
+      "clone": "repo/data/recordings/recording_20261005_040914.h5",
+      "bytes": 20861508,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261007_195034.h5",
+      "clone": "repo/data/recordings/recording_20261007_195034.h5",
+      "bytes": 123220782,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261007_195140.h5",
+      "clone": "repo/data/recordings/recording_20261007_195140.h5",
+      "bytes": 122832521,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261011_125946.h5",
+      "clone": "repo/data/recordings/recording_20261011_125946.h5",
+      "bytes": 23997635,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261011_133034.h5",
+      "clone": "repo/data/recordings/recording_20261011_133034.h5",
+      "bytes": 371096,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261011_140140.h5",
+      "clone": "repo/data/recordings/recording_20261011_140140.h5",
+      "bytes": 120289960,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261011_140830.h5",
+      "clone": "repo/data/recordings/recording_20261011_140830.h5",
+      "bytes": 124088871,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261103_040934.h5",
+      "clone": "repo/data/recordings/recording_20261103_040934.h5",
+      "bytes": 38688511,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261103_155350.h5",
+      "clone": "repo/data/recordings/recording_20261103_155350.h5",
+      "bytes": 23111338,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261103_155628.h5",
+      "clone": "repo/data/recordings/recording_20261103_155628.h5",
+      "bytes": 22739732,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261104_204044.h5",
+      "clone": "repo/data/recordings/recording_20261104_204044.h5",
+      "bytes": 118717291,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261105_001121.h5",
+      "clone": "repo/data/recordings/recording_20261105_001121.h5",
+      "bytes": 119964316,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261107_143609.h5",
+      "clone": "repo/data/recordings/recording_20261107_143609.h5",
+      "bytes": 120671081,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261107_144348.h5",
+      "clone": "repo/data/recordings/recording_20261107_144348.h5",
+      "bytes": 156508490,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261108_115331.h5",
+      "clone": "repo/data/recordings/recording_20261108_115331.h5",
+      "bytes": 117292366,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261108_132650.h5",
+      "clone": "repo/data/recordings/recording_20261108_132650.h5",
+      "bytes": 118180088,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261108_133821.h5",
+      "clone": "repo/data/recordings/recording_20261108_133821.h5",
+      "bytes": 117352661,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261108_163838.h5",
+      "clone": "repo/data/recordings/recording_20261108_163838.h5",
+      "bytes": 117492597,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261108_164254.h5",
+      "clone": "repo/data/recordings/recording_20261108_164254.h5",
+      "bytes": 117025938,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261108_192326.h5",
+      "clone": "repo/data/recordings/recording_20261108_192326.h5",
+      "bytes": 117571268,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261108_192742.h5",
+      "clone": "repo/data/recordings/recording_20261108_192742.h5",
+      "bytes": 116303270,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261108_192906.h5",
+      "clone": "repo/data/recordings/recording_20261108_192906.h5",
+      "bytes": 117641587,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261108_215325.h5",
+      "clone": "repo/data/recordings/recording_20261108_215325.h5",
+      "bytes": 124507228,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261108_215518.h5",
+      "clone": "repo/data/recordings/recording_20261108_215518.h5",
+      "bytes": 124619168,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261108_233841.h5",
+      "clone": "repo/data/recordings/recording_20261108_233841.h5",
+      "bytes": 126772613,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261108_234030.h5",
+      "clone": "repo/data/recordings/recording_20261108_234030.h5",
+      "bytes": 135422620,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261109_223941.h5",
+      "clone": "repo/data/recordings/recording_20261109_223941.h5",
+      "bytes": 120230082,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261109_224054.h5",
+      "clone": "repo/data/recordings/recording_20261109_224054.h5",
+      "bytes": 120754979,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261109_225301.h5",
+      "clone": "repo/data/recordings/recording_20261109_225301.h5",
+      "bytes": 117860891,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261110_102426.h5",
+      "clone": "repo/data/recordings/recording_20261110_102426.h5",
+      "bytes": 110901192,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261110_102543.h5",
+      "clone": "repo/data/recordings/recording_20261110_102543.h5",
+      "bytes": 117625318,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261110_102657.h5",
+      "clone": "repo/data/recordings/recording_20261110_102657.h5",
+      "bytes": 118184204,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261110_205446.h5",
+      "clone": "repo/data/recordings/recording_20261110_205446.h5",
+      "bytes": 109362996,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261110_205613.h5",
+      "clone": "repo/data/recordings/recording_20261110_205613.h5",
+      "bytes": 117681358,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261110_210608.h5",
+      "clone": "repo/data/recordings/recording_20261110_210608.h5",
+      "bytes": 116880072,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261111_040953.h5",
+      "clone": "repo/data/recordings/recording_20261111_040953.h5",
+      "bytes": 26436501,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261111_125107.h5",
+      "clone": "repo/data/recordings/recording_20261111_125107.h5",
+      "bytes": 106953534,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261111_130513.h5",
+      "clone": "repo/data/recordings/recording_20261111_130513.h5",
+      "bytes": 156674855,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261111_130735.h5",
+      "clone": "repo/data/recordings/recording_20261111_130735.h5",
+      "bytes": 156683749,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261111_180212.h5",
+      "clone": "repo/data/recordings/recording_20261111_180212.h5",
+      "bytes": 108876334,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261111_180328.h5",
+      "clone": "repo/data/recordings/recording_20261111_180328.h5",
+      "bytes": 156860303,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261111_182846.h5",
+      "clone": "repo/data/recordings/recording_20261111_182846.h5",
+      "bytes": 117364413,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261111_194752.h5",
+      "clone": "repo/data/recordings/recording_20261111_194752.h5",
+      "bytes": 126659369,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261111_194906.h5",
+      "clone": "repo/data/recordings/recording_20261111_194906.h5",
+      "bytes": 128544269,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261111_195020.h5",
+      "clone": "repo/data/recordings/recording_20261111_195020.h5",
+      "bytes": 107075371,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261111_195203.h5",
+      "clone": "repo/data/recordings/recording_20261111_195203.h5",
+      "bytes": 117493881,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261112_040508.h5",
+      "clone": "repo/data/recordings/recording_20261112_040508.h5",
+      "bytes": 26725787,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261112_040718.h5",
+      "clone": "repo/data/recordings/recording_20261112_040718.h5",
+      "bytes": 37163239,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261112_041220.h5",
+      "clone": "repo/data/recordings/recording_20261112_041220.h5",
+      "bytes": 26442277,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261112_182226.h5",
+      "clone": "repo/data/recordings/recording_20261112_182226.h5",
+      "bytes": 132976007,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261112_183139.h5",
+      "clone": "repo/data/recordings/recording_20261112_183139.h5",
+      "bytes": 166743764,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261112_184720.h5",
+      "clone": "repo/data/recordings/recording_20261112_184720.h5",
+      "bytes": 107260895,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261113_062048.h5",
+      "clone": "repo/data/recordings/recording_20261113_062048.h5",
+      "bytes": 164540982,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261113_062300.h5",
+      "clone": "repo/data/recordings/recording_20261113_062300.h5",
+      "bytes": 167408370,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261113_093706.h5",
+      "clone": "repo/data/recordings/recording_20261113_093706.h5",
+      "bytes": 118051114,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261113_140138.h5",
+      "clone": "repo/data/recordings/recording_20261113_140138.h5",
+      "bytes": 156387624,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261113_140815.h5",
+      "clone": "repo/data/recordings/recording_20261113_140815.h5",
+      "bytes": 118478965,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261113_141309.h5",
+      "clone": "repo/data/recordings/recording_20261113_141309.h5",
+      "bytes": 109671060,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261113_141838.h5",
+      "clone": "repo/data/recordings/recording_20261113_141838.h5",
+      "bytes": 128021127,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261113_152735.h5",
+      "clone": "repo/data/recordings/recording_20261113_152735.h5",
+      "bytes": 118282723,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261113_153148.h5",
+      "clone": "repo/data/recordings/recording_20261113_153148.h5",
+      "bytes": 117747440,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261113_153314.h5",
+      "clone": "repo/data/recordings/recording_20261113_153314.h5",
+      "bytes": 109458306,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261113_154049.h5",
+      "clone": "repo/data/recordings/recording_20261113_154049.h5",
+      "bytes": 172727600,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261113_194944.h5",
+      "clone": "repo/data/recordings/recording_20261113_194944.h5",
+      "bytes": 127270226,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261113_195059.h5",
+      "clone": "repo/data/recordings/recording_20261113_195059.h5",
+      "bytes": 125735187,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261113_200032.h5",
+      "clone": "repo/data/recordings/recording_20261113_200032.h5",
+      "bytes": 166857111,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261114_112622.h5",
+      "clone": "repo/data/recordings/recording_20261114_112622.h5",
+      "bytes": 118316814,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261115_030228.h5",
+      "clone": "repo/data/recordings/recording_20261115_030228.h5",
+      "bytes": 22032401,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261115_164828.h5",
+      "clone": "repo/data/recordings/recording_20261115_164828.h5",
+      "bytes": 160613504,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261116_030341.h5",
+      "clone": "repo/data/recordings/recording_20261116_030341.h5",
+      "bytes": 21910816,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261116_103050.h5",
+      "clone": "repo/data/recordings/recording_20261116_103050.h5",
+      "bytes": 165210218,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261116_165736.h5",
+      "clone": "repo/data/recordings/recording_20261116_165736.h5",
+      "bytes": 166943816,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261116_171746.h5",
+      "clone": "repo/data/recordings/recording_20261116_171746.h5",
+      "bytes": 164291560,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261116_173132.h5",
+      "clone": "repo/data/recordings/recording_20261116_173132.h5",
+      "bytes": 165322301,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261117_101325.h5",
+      "clone": "repo/data/recordings/recording_20261117_101325.h5",
+      "bytes": 165317002,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261117_103353.h5",
+      "clone": "repo/data/recordings/recording_20261117_103353.h5",
+      "bytes": 122237442,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261117_103735.h5",
+      "clone": "repo/data/recordings/recording_20261117_103735.h5",
+      "bytes": 126381101,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261117_225657.h5",
+      "clone": "repo/data/recordings/recording_20261117_225657.h5",
+      "bytes": 125260825,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261118_010721.h5",
+      "clone": "repo/data/recordings/recording_20261118_010721.h5",
+      "bytes": 157673837,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261118_070406.h5",
+      "clone": "repo/data/recordings/recording_20261118_070406.h5",
+      "bytes": 158931940,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261118_102637.h5",
+      "clone": "repo/data/recordings/recording_20261118_102637.h5",
+      "bytes": 166144158,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261118_111131.h5",
+      "clone": "repo/data/recordings/recording_20261118_111131.h5",
+      "bytes": 161279752,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261118_114733.h5",
+      "clone": "repo/data/recordings/recording_20261118_114733.h5",
+      "bytes": 160790501,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261118_125200.h5",
+      "clone": "repo/data/recordings/recording_20261118_125200.h5",
+      "bytes": 122668511,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261119_174808.h5",
+      "clone": "repo/data/recordings/recording_20261119_174808.h5",
+      "bytes": 76263554,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261119_180116.h5",
+      "clone": "repo/data/recordings/recording_20261119_180116.h5",
+      "bytes": 178000424,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261119_180406.h5",
+      "clone": "repo/data/recordings/recording_20261119_180406.h5",
+      "bytes": 121883780,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261119_180657.h5",
+      "clone": "repo/data/recordings/recording_20261119_180657.h5",
+      "bytes": 103638857,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261119_180802.h5",
+      "clone": "repo/data/recordings/recording_20261119_180802.h5",
+      "bytes": 115931099,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261120_134751.h5",
+      "clone": "repo/data/recordings/recording_20261120_134751.h5",
+      "bytes": 13793001,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261120_135339.h5",
+      "clone": "repo/data/recordings/recording_20261120_135339.h5",
+      "bytes": 666615678,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261120_140250.h5",
+      "clone": "repo/data/recordings/recording_20261120_140250.h5",
+      "bytes": 656484209,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261120_150214.h5",
+      "clone": "repo/data/recordings/recording_20261120_150214.h5",
+      "bytes": 112576539,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261120_150959.h5",
+      "clone": "repo/data/recordings/recording_20261120_150959.h5",
+      "bytes": 22872476,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261120_174457.h5",
+      "clone": "repo/data/recordings/recording_20261120_174457.h5",
+      "bytes": 30199688,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261121_003723.h5",
+      "clone": "repo/data/recordings/recording_20261121_003723.h5",
+      "bytes": 112159386,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261121_165049.h5",
+      "clone": "repo/data/recordings/recording_20261121_165049.h5",
+      "bytes": 117017108,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261121_182413.h5",
+      "clone": "repo/data/recordings/recording_20261121_182413.h5",
+      "bytes": 112343924,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261122_030430.h5",
+      "clone": "repo/data/recordings/recording_20261122_030430.h5",
+      "bytes": 21944396,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261122_030542.h5",
+      "clone": "repo/data/recordings/recording_20261122_030542.h5",
+      "bytes": 22232934,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261122_172928.h5",
+      "clone": "repo/data/recordings/recording_20261122_172928.h5",
+      "bytes": 124566380,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261122_174309.h5",
+      "clone": "repo/data/recordings/recording_20261122_174309.h5",
+      "bytes": 29900039,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261122_220832.h5",
+      "clone": "repo/data/recordings/recording_20261122_220832.h5",
+      "bytes": 29088310,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261125_142649.h5",
+      "clone": "repo/data/recordings/recording_20261125_142649.h5",
+      "bytes": 29597121,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261125_144203.h5",
+      "clone": "repo/data/recordings/recording_20261125_144203.h5",
+      "bytes": 29736174,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261125_144357.h5",
+      "clone": "repo/data/recordings/recording_20261125_144357.h5",
+      "bytes": 29091695,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261205_192517.h5",
+      "clone": "repo/data/recordings/recording_20261205_192517.h5",
+      "bytes": 178518648,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_060016.h5",
+      "clone": "repo/data/recordings/recording_20261207_060016.h5",
+      "bytes": 978544286,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_060704.h5",
+      "clone": "repo/data/recordings/recording_20261207_060704.h5",
+      "bytes": 969657742,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_061353.h5",
+      "clone": "repo/data/recordings/recording_20261207_061353.h5",
+      "bytes": 350077939,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_061609.h5",
+      "clone": "repo/data/recordings/recording_20261207_061609.h5",
+      "bytes": 350777482,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_061826.h5",
+      "clone": "repo/data/recordings/recording_20261207_061826.h5",
+      "bytes": 248700111,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_062011.h5",
+      "clone": "repo/data/recordings/recording_20261207_062011.h5",
+      "bytes": 249533817,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_062155.h5",
+      "clone": "repo/data/recordings/recording_20261207_062155.h5",
+      "bytes": 328083948,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_062411.h5",
+      "clone": "repo/data/recordings/recording_20261207_062411.h5",
+      "bytes": 254828160,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_062556.h5",
+      "clone": "repo/data/recordings/recording_20261207_062556.h5",
+      "bytes": 329334975,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_062813.h5",
+      "clone": "repo/data/recordings/recording_20261207_062813.h5",
+      "bytes": 330860919,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_063029.h5",
+      "clone": "repo/data/recordings/recording_20261207_063029.h5",
+      "bytes": 249772118,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_063214.h5",
+      "clone": "repo/data/recordings/recording_20261207_063214.h5",
+      "bytes": 235147378,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_063358.h5",
+      "clone": "repo/data/recordings/recording_20261207_063358.h5",
+      "bytes": 231209691,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_063543.h5",
+      "clone": "repo/data/recordings/recording_20261207_063543.h5",
+      "bytes": 231583908,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_063728.h5",
+      "clone": "repo/data/recordings/recording_20261207_063728.h5",
+      "bytes": 245970425,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_063912.h5",
+      "clone": "repo/data/recordings/recording_20261207_063912.h5",
+      "bytes": 242418476,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_064056.h5",
+      "clone": "repo/data/recordings/recording_20261207_064056.h5",
+      "bytes": 249466649,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_064244.h5",
+      "clone": "repo/data/recordings/recording_20261207_064244.h5",
+      "bytes": 245128478,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_064432.h5",
+      "clone": "repo/data/recordings/recording_20261207_064432.h5",
+      "bytes": 249590819,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_064621.h5",
+      "clone": "repo/data/recordings/recording_20261207_064621.h5",
+      "bytes": 255215330,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_064809.h5",
+      "clone": "repo/data/recordings/recording_20261207_064809.h5",
+      "bytes": 255902852,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_064958.h5",
+      "clone": "repo/data/recordings/recording_20261207_064958.h5",
+      "bytes": 317071281,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_065218.h5",
+      "clone": "repo/data/recordings/recording_20261207_065218.h5",
+      "bytes": 253731112,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_065402.h5",
+      "clone": "repo/data/recordings/recording_20261207_065402.h5",
+      "bytes": 247892038,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_065547.h5",
+      "clone": "repo/data/recordings/recording_20261207_065547.h5",
+      "bytes": 322234921,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_065808.h5",
+      "clone": "repo/data/recordings/recording_20261207_065808.h5",
+      "bytes": 251516826,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_065952.h5",
+      "clone": "repo/data/recordings/recording_20261207_065952.h5",
+      "bytes": 319339127,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_070209.h5",
+      "clone": "repo/data/recordings/recording_20261207_070209.h5",
+      "bytes": 245032265,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_070353.h5",
+      "clone": "repo/data/recordings/recording_20261207_070353.h5",
+      "bytes": 168172915,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_070505.h5",
+      "clone": "repo/data/recordings/recording_20261207_070505.h5",
+      "bytes": 158997810,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_070618.h5",
+      "clone": "repo/data/recordings/recording_20261207_070618.h5",
+      "bytes": 165362428,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_070731.h5",
+      "clone": "repo/data/recordings/recording_20261207_070731.h5",
+      "bytes": 972973896,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_071420.h5",
+      "clone": "repo/data/recordings/recording_20261207_071420.h5",
+      "bytes": 989523868,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_072109.h5",
+      "clone": "repo/data/recordings/recording_20261207_072109.h5",
+      "bytes": 973360975,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_072753.h5",
+      "clone": "repo/data/recordings/recording_20261207_072753.h5",
+      "bytes": 984816071,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_073443.h5",
+      "clone": "repo/data/recordings/recording_20261207_073443.h5",
+      "bytes": 975045874,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_075044.h5",
+      "clone": "repo/data/recordings/recording_20261207_075044.h5",
+      "bytes": 229768406,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261207_075235.h5",
+      "clone": "repo/data/recordings/recording_20261207_075235.h5",
+      "bytes": 244800044,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_102537.h5",
+      "clone": "repo/data/recordings/recording_20261208_102537.h5",
+      "bytes": 196143391,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_102652.h5",
+      "clone": "repo/data/recordings/recording_20261208_102652.h5",
+      "bytes": 204551265,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_102808.h5",
+      "clone": "repo/data/recordings/recording_20261208_102808.h5",
+      "bytes": 116503722,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_102857.h5",
+      "clone": "repo/data/recordings/recording_20261208_102857.h5",
+      "bytes": 271068373,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_103036.h5",
+      "clone": "repo/data/recordings/recording_20261208_103036.h5",
+      "bytes": 114213154,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_103125.h5",
+      "clone": "repo/data/recordings/recording_20261208_103125.h5",
+      "bytes": 85647755,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_103159.h5",
+      "clone": "repo/data/recordings/recording_20261208_103159.h5",
+      "bytes": 84005980,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_103234.h5",
+      "clone": "repo/data/recordings/recording_20261208_103234.h5",
+      "bytes": 267400362,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_103415.h5",
+      "clone": "repo/data/recordings/recording_20261208_103415.h5",
+      "bytes": 212309558,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_103532.h5",
+      "clone": "repo/data/recordings/recording_20261208_103532.h5",
+      "bytes": 216224010,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_103651.h5",
+      "clone": "repo/data/recordings/recording_20261208_103651.h5",
+      "bytes": 122930552,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_103742.h5",
+      "clone": "repo/data/recordings/recording_20261208_103742.h5",
+      "bytes": 303593786,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_103923.h5",
+      "clone": "repo/data/recordings/recording_20261208_103923.h5",
+      "bytes": 120894117,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_104014.h5",
+      "clone": "repo/data/recordings/recording_20261208_104014.h5",
+      "bytes": 88656285,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_104050.h5",
+      "clone": "repo/data/recordings/recording_20261208_104050.h5",
+      "bytes": 87985848,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_104127.h5",
+      "clone": "repo/data/recordings/recording_20261208_104127.h5",
+      "bytes": 289594445,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_104754.h5",
+      "clone": "repo/data/recordings/recording_20261208_104754.h5",
+      "bytes": 103539649,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_104838.h5",
+      "clone": "repo/data/recordings/recording_20261208_104838.h5",
+      "bytes": 103574917,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_105052.h5",
+      "clone": "repo/data/recordings/recording_20261208_105052.h5",
+      "bytes": 103735279,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_105136.h5",
+      "clone": "repo/data/recordings/recording_20261208_105136.h5",
+      "bytes": 102513047,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_105349.h5",
+      "clone": "repo/data/recordings/recording_20261208_105349.h5",
+      "bytes": 104858777,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_105521.h5",
+      "clone": "repo/data/recordings/recording_20261208_105521.h5",
+      "bytes": 108043886,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_105608.h5",
+      "clone": "repo/data/recordings/recording_20261208_105608.h5",
+      "bytes": 108767053,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_105826.h5",
+      "clone": "repo/data/recordings/recording_20261208_105826.h5",
+      "bytes": 109052208,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_105913.h5",
+      "clone": "repo/data/recordings/recording_20261208_105913.h5",
+      "bytes": 109674649,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_110132.h5",
+      "clone": "repo/data/recordings/recording_20261208_110132.h5",
+      "bytes": 108322380,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_110450.h5",
+      "clone": "repo/data/recordings/recording_20261208_110450.h5",
+      "bytes": 344182077,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_110659.h5",
+      "clone": "repo/data/recordings/recording_20261208_110659.h5",
+      "bytes": 345802684,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_110908.h5",
+      "clone": "repo/data/recordings/recording_20261208_110908.h5",
+      "bytes": 237054995,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_111047.h5",
+      "clone": "repo/data/recordings/recording_20261208_111047.h5",
+      "bytes": 240117660,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_111227.h5",
+      "clone": "repo/data/recordings/recording_20261208_111227.h5",
+      "bytes": 316683421,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_111436.h5",
+      "clone": "repo/data/recordings/recording_20261208_111436.h5",
+      "bytes": 240780222,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_111616.h5",
+      "clone": "repo/data/recordings/recording_20261208_111616.h5",
+      "bytes": 313138010,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_111825.h5",
+      "clone": "repo/data/recordings/recording_20261208_111825.h5",
+      "bytes": 316383770,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_112035.h5",
+      "clone": "repo/data/recordings/recording_20261208_112035.h5",
+      "bytes": 229839819,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_112214.h5",
+      "clone": "repo/data/recordings/recording_20261208_112214.h5",
+      "bytes": 231976857,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_112354.h5",
+      "clone": "repo/data/recordings/recording_20261208_112354.h5",
+      "bytes": 227140365,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_112533.h5",
+      "clone": "repo/data/recordings/recording_20261208_112533.h5",
+      "bytes": 229723606,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_112712.h5",
+      "clone": "repo/data/recordings/recording_20261208_112712.h5",
+      "bytes": 247644807,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_112851.h5",
+      "clone": "repo/data/recordings/recording_20261208_112851.h5",
+      "bytes": 242795502,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_113031.h5",
+      "clone": "repo/data/recordings/recording_20261208_113031.h5",
+      "bytes": 236013942,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_113210.h5",
+      "clone": "repo/data/recordings/recording_20261208_113210.h5",
+      "bytes": 237902345,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_113350.h5",
+      "clone": "repo/data/recordings/recording_20261208_113350.h5",
+      "bytes": 249991868,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_113953.h5",
+      "clone": "repo/data/recordings/recording_20261208_113953.h5",
+      "bytes": 236300151,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_210309.h5",
+      "clone": "repo/data/recordings/recording_20261208_210309.h5",
+      "bytes": 242234821,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_210450.h5",
+      "clone": "repo/data/recordings/recording_20261208_210450.h5",
+      "bytes": 243296314,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_210629.h5",
+      "clone": "repo/data/recordings/recording_20261208_210629.h5",
+      "bytes": 244585617,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_210808.h5",
+      "clone": "repo/data/recordings/recording_20261208_210808.h5",
+      "bytes": 309656875,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_211017.h5",
+      "clone": "repo/data/recordings/recording_20261208_211017.h5",
+      "bytes": 238300631,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_211157.h5",
+      "clone": "repo/data/recordings/recording_20261208_211157.h5",
+      "bytes": 239327206,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_211336.h5",
+      "clone": "repo/data/recordings/recording_20261208_211336.h5",
+      "bytes": 317906608,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_211545.h5",
+      "clone": "repo/data/recordings/recording_20261208_211545.h5",
+      "bytes": 243172533,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_211724.h5",
+      "clone": "repo/data/recordings/recording_20261208_211724.h5",
+      "bytes": 317834654,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_211933.h5",
+      "clone": "repo/data/recordings/recording_20261208_211933.h5",
+      "bytes": 238412709,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_212112.h5",
+      "clone": "repo/data/recordings/recording_20261208_212112.h5",
+      "bytes": 170479069,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_212220.h5",
+      "clone": "repo/data/recordings/recording_20261208_212220.h5",
+      "bytes": 158271763,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_212329.h5",
+      "clone": "repo/data/recordings/recording_20261208_212329.h5",
+      "bytes": 178583591,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_212437.h5",
+      "clone": "repo/data/recordings/recording_20261208_212437.h5",
+      "bytes": 159051152,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_212547.h5",
+      "clone": "repo/data/recordings/recording_20261208_212547.h5",
+      "bytes": 164922279,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_212656.h5",
+      "clone": "repo/data/recordings/recording_20261208_212656.h5",
+      "bytes": 166553223,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_212805.h5",
+      "clone": "repo/data/recordings/recording_20261208_212805.h5",
+      "bytes": 978069947,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_213437.h5",
+      "clone": "repo/data/recordings/recording_20261208_213437.h5",
+      "bytes": 984930345,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_214110.h5",
+      "clone": "repo/data/recordings/recording_20261208_214110.h5",
+      "bytes": 981447524,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_214737.h5",
+      "clone": "repo/data/recordings/recording_20261208_214737.h5",
+      "bytes": 983247510,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_215411.h5",
+      "clone": "repo/data/recordings/recording_20261208_215411.h5",
+      "bytes": 977947033,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_220045.h5",
+      "clone": "repo/data/recordings/recording_20261208_220045.h5",
+      "bytes": 356109101,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_220257.h5",
+      "clone": "repo/data/recordings/recording_20261208_220257.h5",
+      "bytes": 353463740,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_220508.h5",
+      "clone": "repo/data/recordings/recording_20261208_220508.h5",
+      "bytes": 250828308,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_220649.h5",
+      "clone": "repo/data/recordings/recording_20261208_220649.h5",
+      "bytes": 253921971,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_220831.h5",
+      "clone": "repo/data/recordings/recording_20261208_220831.h5",
+      "bytes": 331639978,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_221042.h5",
+      "clone": "repo/data/recordings/recording_20261208_221042.h5",
+      "bytes": 256286503,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_221223.h5",
+      "clone": "repo/data/recordings/recording_20261208_221223.h5",
+      "bytes": 333135138,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_221434.h5",
+      "clone": "repo/data/recordings/recording_20261208_221434.h5",
+      "bytes": 335170382,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_221646.h5",
+      "clone": "repo/data/recordings/recording_20261208_221646.h5",
+      "bytes": 251830661,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_221829.h5",
+      "clone": "repo/data/recordings/recording_20261208_221829.h5",
+      "bytes": 235472536,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_222011.h5",
+      "clone": "repo/data/recordings/recording_20261208_222011.h5",
+      "bytes": 233082565,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_222152.h5",
+      "clone": "repo/data/recordings/recording_20261208_222152.h5",
+      "bytes": 231834575,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_222333.h5",
+      "clone": "repo/data/recordings/recording_20261208_222333.h5",
+      "bytes": 247050415,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_222515.h5",
+      "clone": "repo/data/recordings/recording_20261208_222515.h5",
+      "bytes": 245322580,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_222656.h5",
+      "clone": "repo/data/recordings/recording_20261208_222656.h5",
+      "bytes": 246327596,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_222837.h5",
+      "clone": "repo/data/recordings/recording_20261208_222837.h5",
+      "bytes": 247587529,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_223018.h5",
+      "clone": "repo/data/recordings/recording_20261208_223018.h5",
+      "bytes": 255016353,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_223159.h5",
+      "clone": "repo/data/recordings/recording_20261208_223159.h5",
+      "bytes": 247865831,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_223343.h5",
+      "clone": "repo/data/recordings/recording_20261208_223343.h5",
+      "bytes": 252431282,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_223525.h5",
+      "clone": "repo/data/recordings/recording_20261208_223525.h5",
+      "bytes": 255502349,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_223706.h5",
+      "clone": "repo/data/recordings/recording_20261208_223706.h5",
+      "bytes": 255802315,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_223850.h5",
+      "clone": "repo/data/recordings/recording_20261208_223850.h5",
+      "bytes": 314608188,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_224101.h5",
+      "clone": "repo/data/recordings/recording_20261208_224101.h5",
+      "bytes": 256163520,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_224242.h5",
+      "clone": "repo/data/recordings/recording_20261208_224242.h5",
+      "bytes": 246666962,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_224423.h5",
+      "clone": "repo/data/recordings/recording_20261208_224423.h5",
+      "bytes": 323977080,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_224635.h5",
+      "clone": "repo/data/recordings/recording_20261208_224635.h5",
+      "bytes": 251596511,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_224818.h5",
+      "clone": "repo/data/recordings/recording_20261208_224818.h5",
+      "bytes": 321064150,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_225029.h5",
+      "clone": "repo/data/recordings/recording_20261208_225029.h5",
+      "bytes": 247910041,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_225211.h5",
+      "clone": "repo/data/recordings/recording_20261208_225211.h5",
+      "bytes": 169718466,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_225320.h5",
+      "clone": "repo/data/recordings/recording_20261208_225320.h5",
+      "bytes": 158925276,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_225431.h5",
+      "clone": "repo/data/recordings/recording_20261208_225431.h5",
+      "bytes": 178508465,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_225542.h5",
+      "clone": "repo/data/recordings/recording_20261208_225542.h5",
+      "bytes": 158497656,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_225653.h5",
+      "clone": "repo/data/recordings/recording_20261208_225653.h5",
+      "bytes": 164732806,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_225804.h5",
+      "clone": "repo/data/recordings/recording_20261208_225804.h5",
+      "bytes": 168345455,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_225915.h5",
+      "clone": "repo/data/recordings/recording_20261208_225915.h5",
+      "bytes": 979102657,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_230549.h5",
+      "clone": "repo/data/recordings/recording_20261208_230549.h5",
+      "bytes": 991345489,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_231226.h5",
+      "clone": "repo/data/recordings/recording_20261208_231226.h5",
+      "bytes": 979403023,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_231857.h5",
+      "clone": "repo/data/recordings/recording_20261208_231857.h5",
+      "bytes": 984391080,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_232531.h5",
+      "clone": "repo/data/recordings/recording_20261208_232531.h5",
+      "bytes": 975337790,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_233234.h5",
+      "clone": "repo/data/recordings/recording_20261208_233234.h5",
+      "bytes": 101325311,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_233323.h5",
+      "clone": "repo/data/recordings/recording_20261208_233323.h5",
+      "bytes": 92431023,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_233415.h5",
+      "clone": "repo/data/recordings/recording_20261208_233415.h5",
+      "bytes": 104961294,
+      "distinct_inode": true
+    },
+    {
+      "source": "/Users/philtullai/av/data/recordings/recording_20261208_233506.h5",
+      "clone": "repo/data/recordings/recording_20261208_233506.h5",
+      "bytes": 88941386,
+      "distinct_inode": true
+    }
+  ],
+  "count": 293,
+  "logical_bytes": 64734596928,
+  "free_before": 38955778048,
+  "free_after": 38954328064
+}

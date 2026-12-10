@@ -1,6 +1,6 @@
 # AV validation workflow
 
-**Last updated:** 2026-12-08 — selective design checks and separately scheduled milestone qualification.
+**Last updated:** 2026-12-10 13:31 EST — clarify hazard coverage versus safe avoidance. Previous: 2026-12-08 — selective design checks and separately scheduled milestone qualification.
 
 Choose the validation scope before launching Unity. The user's default is focused checks during design and a separate unattended overnight run for the full milestone qualification. Honor an explicit request for a different scope or time. This policy organizes when tests run; the acceptance criteria remain in CLAUDE.md, the scoring registry and the active feature's registered contract.
 
@@ -9,6 +9,8 @@ Choose the validation scope before launching Unity. The user's default is focuse
 Start with the affected unit, integration or existing closed-loop harness checks. Select live cases from the change's causal impact: the changed maneuver, its relevant safety-negative or failure case, and representative unaffected controls. For an exit-preparation change, that can mean an intended/traffic exit, blocked or accelerating-follower refusal/abort, and mainline continuation. Select the actual cases from the current feature contract rather than treating that example as a permanent list.
 
 Expand the focused set when evidence or dependencies warrant it. A shared estimator, steering writer, bridge clock or speed-owner change needs controls from the affected operating conditions. Keep the relevant awake/asleep arms for cadence-sensitive or lateral changes. If one display regime is unavailable, record it as pending and continue useful independent design work. Do not convert every iteration into a complete fresh driving matrix.
+
+Explain the difference between the safety of the observed behavior and whether a named negative hazard was exercised. Safe preemptive avoidance can be a useful driving result while a registered post-commit-abort control remains NOT_MET for coverage. Preserve its original outcome and source; prospectively construct a separate threat that actually occurs. Do not add a driving restriction only to force a test's sequence. Model-domain limits need their own assumptions/evidence; changing those limits requires appropriate validation.
 
 Use the registered scenario duration and enough road to include the trigger, maneuver, completion or safe refusal, and settling behavior. An explicitly bounded development clip can answer a narrow mechanism question, but it earns no full-road qualification credit. Never shorten a registered qualification or lengthen it to dilute failures.
 

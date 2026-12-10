@@ -1,0 +1,18 @@
+{
+  "data/reports/acc_sweep_report.txt": "e52c67d8ddee742341b9fdd993eb0b6dd38a59f01d848a5d31ad2ea31828f9ae",
+  "data/reports/acc_sweep_status.txt": "d075ff88a42e8bf762690b7b6f7bc5c42ca63ef6a5b422683013d3130d17cc8e",
+  "data/reports/suite_history.jsonl": "29837e9083d4684922b0e85b9cf66971001932ee5d247dfb13d4a1c930bcb5cc",
+  "data/reports/suite_history_report.json": "162b8d3bedfb50cfc9a2c866b98b42078a14fd6a4337a4f827b7c90216c51a87",
+  "data/reports/sweep_report.txt": "bf9cee125fcfd5d4b54416a8efd0172a69dcc88baf1da71671d6b7bc7c84c5f6",
+  "data/reports/sweep_status.txt": "ecb0b71620d03c9c64890cff1c466d54a20c3d0ed9dab98507a83c308d11e9d9",
+  "data/reports/process_health_2026-12-06.md": "3c5256c474c252c503d399527f563117e522267beba303d30a4ee1f6d067bd12",
+  "data/reports/prune/prune_2026-12-06_030606.json": "d05c8b56bef2388e559408c33ab396ad2f392aae759c7d6cf158cc5691ed7a09",
+  "data/reports/prune/prune_2026-12-06_041156.json": "e72935a0fd2312e01d58d7b87e51c130aab658f00417e3bf35632c20c0bf74c9",
+  "data/reports/prune/prune_2026-12-07_031010.json": "f3beaceba8bbf902d61a550c21522e564856b8e645e830305658bee36d1ea047",
+  "data/reports/prune/prune_2026-12-07_041844.json": "0b1717d5970f237191ee8960ca035c7083acc2667081876ad9dbfdea01e2b5b7",
+  "data/reports/prune/prune_2026-12-08_030616.json": "f1e5ef387394b274ae5bad7873d1fa34b67e51c6013f33aa60061bad829e4a01",
+  "data/reports/prune/prune_2026-12-08_041450.json": "579dcf8b9f8d018ec789d220664a3926c72ba0cb41d22afc90b027e3e5953cd1",
+  "data/reports/prune/prune_2026-12-09_030601.json": "3bebc6c4379f07c2bb39eecb8cbb8bfc98af9a76953ed3bce35f948eb8727da6",
+  "data/reports/prune/prune_2026-12-09_041400.json": "aaa5d3b93992d531b2970ec4ad08ce7da4bf35d2e54bcf4ad6b15a14aaf657cc",
+  "data/reports/storage_cleanup_2026-12-07_115411_69b0af88.json": "8cd50d19b68e6ec65627d7dd209bacce64adb758ecb78f2f58dd45dbf83694e4"
+}
