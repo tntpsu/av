@@ -3554,5 +3554,23 @@
     "prevention": "Bind current/target actor dynamics to the supported forecast model and reject unmodeled populations before advancing route advice. Check that the named negative trigger really occurs. Preserve failed verdicts and source, change the candidate prospectively, and repeat the original cases/gates rather than relabeling safe avoidance as an abort pass.",
     "detection_method": "Two retained native control failures, four scripted-actor and one custom-dynamics regression tests, byte-exact13file failed-source replay, two fresh abort passes followed by all12final cells",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-10",
+    "commit": "67b21f470db4efaa221c5ef2e6876b4ccd260ae1",
+    "commit_summary": "Explain exit decision blockers without granting observer command authority",
+    "issue": "One recorded lane-change reason did not distinguish the late navigation window, current traffic-gap observation, speed matching and unevaluated future speed/path feasibility.",
+    "deduction_eliminated": "No driving-score or delay improvement claimed. Four fresh awake/asleep observer controls pass, with 11.46\u201311.50 seconds of current-gap/navigation overlap that includes matching and is not proven excess delay. Whole-maneuver feasibility remains unknown.",
+    "tracks_affected": [
+      "o4_exit_decision_diagnostics",
+      "o4_yield_behind_exit",
+      "route_intent_recording"
+    ],
+    "root_cause": "Existing owners evaluate checks in sequence and use different speed assumptions; a passing current-gap proposal cannot establish complete maneuver readiness or explain skipped checks.",
+    "process_stage": "tooling",
+    "process_sub": "missing-trace",
+    "prevention": "Record already-computed owner decisions, timer snapshots and source epochs after the real decision. Keep skipped checks unknown, optional proposal rejection separate from lane-change vetoes, and whole-profile feasibility unassessed until one actual speed/path profile is tested. Prove observer nonmutation and command parity under failure. Mark legacy reconstruction explicitly and leave missing inputs unknown.",
+    "detection_method": "User video review and policy audit; 28 new tests, 122 affected checks, twin production-planner state/decision parity, injected-failure writer parity, four fresh source-valid captures and 12 explicitly historical reconstructions",
+    "detection_delay_iterations": 0
   }
 ]
