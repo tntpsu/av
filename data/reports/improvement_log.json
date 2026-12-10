@@ -3518,5 +3518,41 @@
     "prevention": "Inspect launch semantics, target only a private app, require clean native-tree/stamp and explicit skip-if-clean, hash before/after and retain a distinct exact backup outside allowed launch paths. Preserve original pins and rejected attempts; document unrecovered archive bytes.",
     "detection_method": "Post-launch source drift rejected the interrupted run; recovery hashes found two exact files and five missing originals; private-path guard,12fresh source-valid captures and189file backup verification",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-10",
+    "commit": "b81d00a8909283c97d3474234856904015d25d09",
+    "commit_summary": "Create a measured behind-gap with an opt-in route speed constraint",
+    "issue": "The exit planner could select an already available lane gap or refuse a blocked lane, but it had no active longitudinal policy to move behind the adjacent target-lane car.",
+    "deduction_eliminated": "Twelve fresh final awake/asleep cells pass. In the matched24-actor world, feature-off stays blocked; feature-on slows from8.0to6.0m/s, commits behind the same original blocker now23.2-23.5m ahead, and physically exits. Minimum native availability99.7361%, minimum layer98.9588; default/model/gains/gates unchanged.",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "o4_heavy_blocked_exit",
+      "route_longitudinal_owner"
+    ],
+    "root_cause": "Lane selection and gap admission did not own speed-gap creation; the derived lane preparation window alone was too late to establish a trailing gap.",
+    "process_stage": "behavior",
+    "process_sub": "route-speed-planning",
+    "prevention": "Plan a lowering-only speed proposal during approach using current complete source-bound traffic and own covariance. Keep free-flow design speed independent, bound the whole reference ramp including settling, preserve stronger ACC/stop constraints and existing crossing/abort ownership. Grade initial blockage, same-actor passage and continuous footage; general density or a large initial slot cannot prove yielding.",
+    "detection_method": "User video review; deterministic and production-owner closed-loop comparison,31new tests,12fresh final native cells,7333full Python passes plus isolated timing and verified uncut video",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-10",
+    "commit": "b81d00a8909283c97d3474234856904015d25d09",
+    "commit_summary": "Keep scripted-follower abort controls meaningful when adding yielding",
+    "issue": "Candidate1 early yielding let the scripted follower pass before commitment, so both registered accelerating-follower abort controls safely exited without exercising abort.",
+    "deduction_eliminated": "Both candidate1 controls remain NOT_MET with all recordings/source bytes preserved. Candidate2 returns no speed proposal for scripted/reverse/custom unmodeled traffic, preserves route timers on rejection, and freshly passes all12unchanged cells including both actual post-commit aborts.",
+    "tracks_affected": [
+      "o4_follower_abort",
+      "exit_yield_model_boundary",
+      "validation_contract"
+    ],
+    "root_cause": "A new longitudinal policy changed the negative scenario stimulus; safe physical completion was a different outcome from its registered abort requirement. The proposal model was broader than the modeled IDM population.",
+    "process_stage": "testing",
+    "process_sub": "negative-stimulus-and-model-scope",
+    "prevention": "Bind current/target actor dynamics to the supported forecast model and reject unmodeled populations before advancing route advice. Check that the named negative trigger really occurs. Preserve failed verdicts and source, change the candidate prospectively, and repeat the original cases/gates rather than relabeling safe avoidance as an abort pass.",
+    "detection_method": "Two retained native control failures, four scripted-actor and one custom-dynamics regression tests, byte-exact13file failed-source replay, two fresh abort passes followed by all12final cells",
+    "detection_delay_iterations": 1
   }
 ]
