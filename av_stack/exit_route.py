@@ -24,7 +24,7 @@ class ExitRouteRuntime:
     def __init__(self,config,track_path):
         from route_execution_contract import resolved_exit_config
         self.cfg=resolved_exit_config(config['behavior']['route_intent']);self.config=config;self.track_path=Path(track_path).resolve()
-        allowed={'enabled','mode','connection_id','requested','request_station_m','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','track_path','track_sha256'}
+        allowed={'enabled','mode','connection_id','requested','request_station_m','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','track_path','track_sha256','yield_behind'}
         if set(self.cfg)-allowed or self.cfg.get('enabled') is not True or self.cfg.get('mode')!='exit':raise ValueError('Explicit exit configuration required')
         if type(self.cfg.get('requested',True)) is not bool:raise ValueError('Explicit route request flag required')
         raw=self.track_path.read_bytes();self.track_yaml_source=raw.decode('utf-8');self.track_sha256=hashlib.sha256(raw).hexdigest();self.track=yaml.safe_load(raw)
@@ -48,6 +48,8 @@ class ExitRouteRuntime:
         self.missed=False;self.aborted=False;self.committed=False;self.handoff=None;self.preparing=False
         self.last_intent=self.unavailable('initial_absence')
         self._monitor_epoch=None;self._monitor_row=None;self._traffic_ready=False;self._pending_images=[]
+        from av_stack.exit_yield import ExitYieldRuntime
+        self.yield_runtime=ExitYieldRuntime(self) if self.cfg['yield_behind'] else None
 
     def snapshot(self):return self.topology.snapshot()
     def layout(self):return LaneLayout(self.estimator.map.lanes,self.estimator.map.lane_width_m,self.estimator.spawn_lane,self.estimator.road_id==self.topology.root_road_id and bool(self.track.get('lane_change_permitted',False)))
@@ -108,6 +110,11 @@ class ExitRouteRuntime:
 
     @property
     def required_lane(self):return list(self.topology.roads[self.connection.from_road].sections[0].layout(0.)).index(self.connection.from_lane)
+
+    def speed_constraint(self,owner,raw,normal_target,free_flow):
+        if self.yield_runtime is None:return None
+        result=self.yield_runtime.step(owner,raw,normal_target,free_flow)
+        return result
 
     def prepare_lane(self,owner,raw):
         row=self._route_row(owner,raw);self.last_intent=row
@@ -236,4 +243,5 @@ class ExitRouteRuntime:
             command_road_id=self.estimator.road_id,handoff=self.handoff,road_membership_verified=False,physical_exit_qualified=False)
 
     def observe_json(self,owner,command,raw):
+        if self.yield_runtime is not None:self.last_intent['yield_plan']=self.yield_runtime.last
         return json.dumps(plain(self.last_intent) if owner._camera_lane_snapshot.get('local_candidate_eligible') and getattr(owner,'_lane_model',None) is not None else self.unavailable('camera_lane_feedback_unavailable'),allow_nan=False,separators=(',',':'))

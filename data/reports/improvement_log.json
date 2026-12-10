@@ -3465,5 +3465,94 @@
     "prevention": "Freeze sources/model/player/helpers and case IDs; capture sequentially in the authorized window, preserve invalid attempts and audit valid-prefix assembly. Keep comparator failures separate from qualifying passes. Verify every published byte hash and retain independent APFS archive copies to share storage without deleting evidence.",
     "detection_method": "Frozen60-cell continuation plus four probes; complete78-cell independent assessment and108-cell publication checks; source/native/foreign-file and archive hash audits",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-09",
+    "commit": "307841dc351d4546a8acd09b0b5f77b27667e266",
+    "commit_summary": "Preserve accepted lane-change origin across station corrections",
+    "issue": "An eligible camera station revision just behind a committed origin made active-span testing fall through to the target center and jump3.6m, triggering an emergency stop.",
+    "deduction_eliminated": "The unchanged light control and all12targeted traffic cases pass with the path-origin fix; no safety or scoring limit changed.",
+    "tracks_affected": [
+      "o4_traffic_exit",
+      "moderate_heavy_exit_controls",
+      "shared_lane_change_reference"
+    ],
+    "root_cause": "Path activity was treated as reference ownership. An accepted path remains the reference before its origin under a corrected station, including matched abort derivatives.",
+    "process_stage": "control",
+    "process_sub": "reference-continuity",
+    "prevention": "Keep the committed origin and matched derivatives until the estimated station reaches the profile; retain normal completed-path semantics. Test backward corrections and aborts before native controls.",
+    "detection_method": "Retained native control failure at recording frame371;4failing regression witnesses before fix,124affected tests and12fresh targeted drives after fix",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-09",
+    "commit": "307841dc351d4546a8acd09b0b5f77b27667e266",
+    "commit_summary": "Record complete reactive traffic arrays independently of lane-table width",
+    "issue": "Actor diagnostics reused the four-lane padding helper and fixed-width recorder, silently dropping vehicles beyond the fourth actor.",
+    "deduction_eliminated": "All12/24native actors survive recording; measured nearby density and real actor/follower responses are checked independently of configured counts.",
+    "tracks_affected": [
+      "moderate12",
+      "heavy24",
+      "traffic_recording_schema"
+    ],
+    "root_cause": "Per-actor arrays and per-lane nearest-traffic tables shared a width despite representing different populations.",
+    "process_stage": "recording",
+    "process_sub": "data-contract",
+    "prevention": "Grow all actor datasets together, retain an explicit aligned count, and distinguish empty0from unknown-1. Keep wheel/lane widths unchanged; test growth across flushes, shrinkage, padding and partial payloads.",
+    "detection_method": "Recorder roundtrip/adversarial tests plus12native density/source/physical checks and7302test full suite",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-09",
+    "commit": "307841dc351d4546a8acd09b0b5f77b27667e266",
+    "commit_summary": "Protect frozen simulator producers from implicit launcher builds",
+    "issue": "A development launcher run implied build and overwrote seven files in the archived qualified app before interruption; only two could be recovered exactly.",
+    "deduction_eliminated": "No original-app recovery claim: five files remain unavailable. All108historical raw recordings were rehashed intact. The new private producer passes12fresh targeted checks and has a separately verified189file backup.",
+    "tracks_affected": [
+      "frozen_native_producer",
+      "traffic_acquisition"
+    ],
+    "root_cause": "The run flag was assumed to launch only; start_av_stack.sh auto-enables build. A shared archived app path was therefore an unsafe development target.",
+    "process_stage": "testing",
+    "process_sub": "artifact-preservation",
+    "prevention": "Inspect launch semantics, target only a private app, require clean native-tree/stamp and explicit skip-if-clean, hash before/after and retain a distinct exact backup outside allowed launch paths. Preserve original pins and rejected attempts; document unrecovered archive bytes.",
+    "detection_method": "Post-launch source drift rejected the interrupted run; recovery hashes found two exact files and five missing originals; private-path guard,12fresh source-valid captures and189file backup verification",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-10",
+    "commit": "b81d00a8909283c97d3474234856904015d25d09",
+    "commit_summary": "Create a measured behind-gap with an opt-in route speed constraint",
+    "issue": "The exit planner could select an already available lane gap or refuse a blocked lane, but it had no active longitudinal policy to move behind the adjacent target-lane car.",
+    "deduction_eliminated": "Twelve fresh final awake/asleep cells pass. In the matched24-actor world, feature-off stays blocked; feature-on slows from8.0to6.0m/s, commits behind the same original blocker now23.2-23.5m ahead, and physically exits. Minimum native availability99.7361%, minimum layer98.9588; default/model/gains/gates unchanged.",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "o4_heavy_blocked_exit",
+      "route_longitudinal_owner"
+    ],
+    "root_cause": "Lane selection and gap admission did not own speed-gap creation; the derived lane preparation window alone was too late to establish a trailing gap.",
+    "process_stage": "behavior",
+    "process_sub": "route-speed-planning",
+    "prevention": "Plan a lowering-only speed proposal during approach using current complete source-bound traffic and own covariance. Keep free-flow design speed independent, bound the whole reference ramp including settling, preserve stronger ACC/stop constraints and existing crossing/abort ownership. Grade initial blockage, same-actor passage and continuous footage; general density or a large initial slot cannot prove yielding.",
+    "detection_method": "User video review; deterministic and production-owner closed-loop comparison,31new tests,12fresh final native cells,7333full Python passes plus isolated timing and verified uncut video",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-10",
+    "commit": "b81d00a8909283c97d3474234856904015d25d09",
+    "commit_summary": "Keep scripted-follower abort controls meaningful when adding yielding",
+    "issue": "Candidate1 early yielding let the scripted follower pass before commitment, so both registered accelerating-follower abort controls safely exited without exercising abort.",
+    "deduction_eliminated": "Both candidate1 controls remain NOT_MET with all recordings/source bytes preserved. Candidate2 returns no speed proposal for scripted/reverse/custom unmodeled traffic, preserves route timers on rejection, and freshly passes all12unchanged cells including both actual post-commit aborts.",
+    "tracks_affected": [
+      "o4_follower_abort",
+      "exit_yield_model_boundary",
+      "validation_contract"
+    ],
+    "root_cause": "A new longitudinal policy changed the negative scenario stimulus; safe physical completion was a different outcome from its registered abort requirement. The proposal model was broader than the modeled IDM population.",
+    "process_stage": "testing",
+    "process_sub": "negative-stimulus-and-model-scope",
+    "prevention": "Bind current/target actor dynamics to the supported forecast model and reject unmodeled populations before advancing route advice. Check that the named negative trigger really occurs. Preserve failed verdicts and source, change the candidate prospectively, and repeat the original cases/gates rather than relabeling safe avoidance as an abort pass.",
+    "detection_method": "Two retained native control failures, four scripted-actor and one custom-dynamics regression tests, byte-exact13file failed-source replay, two fresh abort passes followed by all12final cells",
+    "detection_delay_iterations": 1
   }
 ]

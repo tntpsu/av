@@ -4,13 +4,15 @@ import math
 
 SCHEMA='exit_route_execution_v1'
 STATES=frozenset(('approach','prepare_exit','exit_selected','exit_following','missed_exit','abort','unavailable'))
-CONFIG_KEYS=frozenset(('enabled','mode','connection_id','requested','request_station_m','track_path','track_sha256','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m'))
+CONFIG_KEYS=frozenset(('enabled','mode','connection_id','requested','request_station_m','track_path','track_sha256','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','yield_behind'))
 
 
 def resolved_exit_config(raw):
     if not isinstance(raw,dict) or set(raw)-CONFIG_KEYS:raise ValueError('Unknown exit configuration')
     result=deepcopy(raw)
     if type(result.get('enabled')) is not bool or result.get('mode')!='exit':raise ValueError('Explicit exit mode/enabled flag required')
+    result.setdefault('yield_behind',False)
+    if type(result['yield_behind']) is not bool:raise ValueError('Explicit yield flag required')
     result.setdefault('requested',True);result.setdefault('request_station_m',0.)
     if type(result['requested']) is not bool:raise ValueError('Explicit exit request flag required')
     if not result['enabled']:return result
