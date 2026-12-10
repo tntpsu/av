@@ -1,6 +1,6 @@
 # Highway decision policy: efficient, effective and safe
 
-Status: code and recorded-evidence review complete; implementation sequence proposed. This is documentation only, based on13526cb. The validated yield-behind branch, its24attempt recordings, twelve final passes and exact-head CI remain unchanged. No controller, model, source, speed, comfort, uncertainty or scoring limit is changed here.
+Status: review completed at fafa9d6; the [observational diagnostics slice](exit-decision-diagnostics-2026-12-10.md) is now implemented and passes four targeted live cases. Driving rules and numeric limits remain unchanged. Coupled speed/path assessment and earlier admission are still proposed work. The validated driving branch 13526cb and its prior 24 attempts remain preserved.
 
 ## Goal and decision principle
 

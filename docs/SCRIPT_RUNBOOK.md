@@ -1305,3 +1305,10 @@ Grade with python tools/analyze/analyze_exit_yield.py DRIVE.h5 --case yield_behi
 
 
 Yield gap creation supports only current/target fixed-lane IDM actors with the source-bound IDM dynamics matching the forecast owner. Scripted actors, opposite travel or custom unmodeled IDM parameters return an unavailable yield proposal and retain ordinary lane-change/abort behavior. This keeps the accelerating-follower abort control meaningful; avoiding its trigger does not pass its registered abort outcome. Candidate1's two failed controls and all its source bytes remain preserved before candidate2 repeats the same12cells with this narrowed boundary.
+
+
+### Exit decision diagnostics
+
+Explicit exit mode now records an observational decision_diagnostics object inside the existing route_intent_json. It distinguishes navigation admission, mapped permissions, input coverage, current-gap evaluation, minimum speed, maneuver-time evaluation, controller regime, confirmation and dwell. Checks skipped by the actual owner remain not_evaluated. The optional yield proposal's current-gap observation is separate from the lane-change owner's check; unsupported speed proposals do not add a lane-change veto. Whole-maneuver readiness and coupled future-speed/path agreement remain unassessed in this slice. Diagnostic errors are visible unavailable records and cannot modify commands or timers.
+
+Use python tools/analyze/analyze_decision_diagnostics.py DRIVE.h5 --mode recorded --output NEW_DIRECTORY for new recordings. For historical explicit-exit data, --mode reconstruct rebuilds explanations only from recorded decisions/context and leaves unrecorded timer/free-flow inputs unknown. It never steps a planner, reads future profiles or changes a recording. Missing recorded diagnostics require explicit reconstruction; no silent fallback earns fresh-observer credit. Output is report.json plus compressed diagnostics.jsonl.gz. Current-gap/navigation overlap is not proven avoidable delay or an earlier-drive qualification. Output directories must be new.

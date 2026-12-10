@@ -9470,6 +9470,7 @@ class AVStack:
             permitted=bool(model.lane_change_permitted or getattr(self, '_track_lane_change_permitted', False)),
             regime_is_lmpc=(int(getattr(self, '_last_regime', 0)) == 1), kappa_horizon=horizon,
         )
+        road_permitted = obs.permitted
         route = getattr(self, '_exit_route_runtime', None)
         if route is not None:
             from dataclasses import replace
@@ -9481,6 +9482,7 @@ class AVStack:
             obs = replace(obs, station_m=station, mandatory_target_lane=target, permitted=bool(obs.permitted and permitted))
         decision = planner.step(obs)
         if route is not None:route.after_decision(decision)
+        if route is not None:route.note_decision(planner,obs,decision,road_permitted,gov)
         self._lane_change_decision = decision
         self._lane_change_path = decision.path
         self._lane_target_index = int(decision.target_lane)

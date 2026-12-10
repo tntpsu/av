@@ -1,0 +1,30 @@
+{
+  "count": 4,
+  "recordings": [
+    {
+      "cell": "awake_yield_behind",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/highway-rule-review-20261210/artifacts/observer-c1/awake_yield_behind/recordings/recording_20261210_154755.h5",
+      "published": "/Users/philtullai/av/data/recordings/recording_20261210_154755.h5",
+      "sha256": "b8cef93a505d14258e18321aada38e75a514529588e9eb96083a8839a3327caf"
+    },
+    {
+      "cell": "awake_no_request",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/highway-rule-review-20261210/artifacts/observer-c1/awake_no_request/recordings/recording_20261210_154940.h5",
+      "published": "/Users/philtullai/av/data/recordings/recording_20261210_154940.h5",
+      "sha256": "5fbad32801e1d893b8633eb09278434b609b33fbdc2bdffef815f099a12e48a3"
+    },
+    {
+      "cell": "asleep_yield_behind",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/highway-rule-review-20261210/artifacts/observer-c1/asleep_yield_behind/recordings/recording_20261210_155151.h5",
+      "published": "/Users/philtullai/av/data/recordings/recording_20261210_155151.h5",
+      "sha256": "c4c99b2a0906538cc46e0f73b94acf89e1a489c34ca14583141c1afe2c63037e"
+    },
+    {
+      "cell": "asleep_no_gap",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/highway-rule-review-20261210/artifacts/observer-c1/asleep_no_gap/recordings/recording_20261210_155337.h5",
+      "published": "/Users/philtullai/av/data/recordings/recording_20261210_155337.h5",
+      "sha256": "f69366c3c99b1fdf7a4cbd78a6d26c2a773a101d7e349d74bbe19e0aea692a46"
+    }
+  ],
+  "original_foreign_files_preserved": 18
+}

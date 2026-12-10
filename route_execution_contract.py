@@ -43,4 +43,25 @@ def validate_exit_row(row):
         for key in ('time_s','station_m'):
             value=row.get(key)
             if type(value) not in (float,int) or not math.isfinite(value) or value<0:raise ValueError('Invalid native exit epoch/station')
+    if 'decision_diagnostics' in row:validate_decision_diagnostics(row['decision_diagnostics'])
     return row
+
+
+def validate_decision_diagnostics(value):
+    if (not isinstance(value,dict) or value.get('schema_version')!='exit_decision_diagnostics_v1'
+        or value.get('command_authority') is not False or value.get('read_only') is not True
+        or value.get('whole_maneuver_feasibility')!='not_evaluated'):
+        raise ValueError('Decision diagnostics cannot authorize or certify a maneuver')
+    now=value.get('time_s')
+    if now is not None and (type(now) not in (int,float) or not math.isfinite(now) or now<0):
+        raise ValueError('Invalid diagnostic source epoch')
+    checks=value.get('checks')
+    if not isinstance(checks,dict):raise ValueError('Diagnostic check states required')
+    allowed={'pass','fail','not_evaluated','not_applicable'}
+    if any(not isinstance(v,dict) or v.get('status') not in allowed for v in checks.values()):
+        raise ValueError('Unknown diagnostic check status')
+    if sorted(value.get('blockers',[]))!=sorted(k for k,v in checks.items() if v['status']=='fail'):
+        raise ValueError('Diagnostic blockers disagree with check states')
+    if value.get('future_profile_alignment',{}).get('status')!='not_evaluated':
+        raise ValueError('This observer has no coupled future-profile assessment')
+    return value

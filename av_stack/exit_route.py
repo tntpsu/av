@@ -48,6 +48,7 @@ class ExitRouteRuntime:
         self.missed=False;self.aborted=False;self.committed=False;self.handoff=None;self.preparing=False
         self.last_intent=self.unavailable('initial_absence')
         self._monitor_epoch=None;self._monitor_row=None;self._traffic_ready=False;self._pending_images=[]
+        self._decision_diagnostics=None
         from av_stack.exit_yield import ExitYieldRuntime
         self.yield_runtime=ExitYieldRuntime(self) if self.cfg['yield_behind'] else None
 
@@ -133,6 +134,23 @@ class ExitRouteRuntime:
         self.last_intent['lane_change_reason']=decision.reason
         self.last_intent['lane_change_safety_margin_mps2']=float(decision.safety_margin_mps2) if math.isfinite(decision.safety_margin_mps2) else None
         if self.aborted:self.last_intent.update(state='abort',reason=decision.reason,execution_state='abort',execution_connection_id=self.connection.id)
+
+    def note_decision(self,planner,observation,decision,road_permitted,speed_context):
+        # Optional telemetry only. Never call a planner/monitor update here.
+        try:
+            from av_stack.exit_diagnostics import describe
+            self._decision_diagnostics=describe(row=self.last_intent,decision=decision,
+                observation=observation,cfg=self.lane_cfg,goal_lane=self.required_lane,
+                road_permitted=road_permitted,speed_context=speed_context,
+                yield_plan=self.yield_runtime.last if self.yield_runtime is not None else None,
+                prepare_since=planner.prepare_since,cooldown_until=planner.cooldown_until)
+            from route_execution_contract import validate_decision_diagnostics
+            validate_decision_diagnostics(self._decision_diagnostics)
+        except Exception as error:
+            self._decision_diagnostics=dict(schema_version='exit_decision_diagnostics_v1',
+                command_authority=False,read_only=True,whole_maneuver_feasibility='not_evaluated',
+                time_s=observation.t if type(observation.t) in (int,float) and math.isfinite(observation.t) else None,outcome='unavailable',reason='diagnostic_error:'+type(error).__name__,
+                checks={},blockers=[],future_profile_alignment=dict(status='not_evaluated'))
 
     def _may_handoff(self,owner,epoch):
         if self.committed or self.missed or self.aborted or not self.cfg.get('requested',True):return False
@@ -244,4 +262,12 @@ class ExitRouteRuntime:
 
     def observe_json(self,owner,command,raw):
         if self.yield_runtime is not None:self.last_intent['yield_plan']=self.yield_runtime.last
-        return json.dumps(plain(self.last_intent) if owner._camera_lane_snapshot.get('local_candidate_eligible') and getattr(owner,'_lane_model',None) is not None else self.unavailable('camera_lane_feedback_unavailable'),allow_nan=False,separators=(',',':'))
+        row=plain(self.last_intent) if owner._camera_lane_snapshot.get('local_candidate_eligible') and getattr(owner,'_lane_model',None) is not None else self.unavailable('camera_lane_feedback_unavailable')
+        from av_stack.exit_diagnostics import unavailable
+        clock=parse_physics_clock(raw.get('physicsClockJson'),expected_kind='vehicle',expected_unity_frame_count=raw.get('unityFrameCount'))
+        now=clock.clock.physics_time_s if clock.clock is not None and clock.clock.pose_clock_supported else None
+        diag=self._decision_diagnostics
+        if row['state']=='unavailable' or now is None or diag is None or diag.get('time_s') is None or abs(diag['time_s']-now)>1e-6:
+            diag=unavailable(row.get('reason','decision_snapshot_unavailable') if row['state']=='unavailable' else 'decision_snapshot_unavailable_or_epoch_mismatch',now)
+        row['decision_diagnostics']=plain(diag)
+        return json.dumps(row,allow_nan=False,separators=(',',':'))
