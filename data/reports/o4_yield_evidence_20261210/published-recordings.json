@@ -1,0 +1,175 @@
+{
+  "count": 24,
+  "independent_apfs_clones": true,
+  "original_foreign_files_preserved": 18,
+  "recordings": [
+    {
+      "candidate": "candidate1",
+      "cell": "awake_yield_behind",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/awake_yield_behind/recordings/recording_20261210_105448.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_105448.h5",
+      "sha256": "3362d22879c15e7b022a9f4e3208fbaca550d083c538378e7b5dfefd86c701bb"
+    },
+    {
+      "candidate": "candidate1",
+      "cell": "awake_yield_disabled",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/awake_yield_disabled/recordings/recording_20261210_105237.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_105237.h5",
+      "sha256": "2833724c43c6fe7d3e00c12a6f97c55de8f9e644b99503cedd032c3288eab104"
+    },
+    {
+      "candidate": "candidate1",
+      "cell": "awake_no_gap",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/awake_no_gap/recordings/recording_20261210_105632.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_105632.h5",
+      "sha256": "038e2483c78b144f64c3ee33f7e1c58772f4e1b011e2b61c471c6579026523ae"
+    },
+    {
+      "candidate": "candidate1",
+      "cell": "awake_rear_risk",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/awake_rear_risk/recordings/recording_20261210_110209.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_110209.h5",
+      "sha256": "5dd5ae7eda6a29d7c9d6e38b43cd4a727aa41f45080e83c1ae56c86dfc88b110"
+    },
+    {
+      "candidate": "candidate1",
+      "cell": "awake_available_gap",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/awake_available_gap/recordings/recording_20261210_105842.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_105842.h5",
+      "sha256": "83c499db9168704dbc4ddc0276cb5b27515b145d59197a2eb630fbba6bfbaca5"
+    },
+    {
+      "candidate": "candidate1",
+      "cell": "awake_no_request",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/awake_no_request/recordings/recording_20261210_110335.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_110335.h5",
+      "sha256": "46e65596365bd0d3d02206bce98fe914688bca25938bb3d2d745a2d56542e48e"
+    },
+    {
+      "candidate": "candidate1",
+      "cell": "asleep_yield_behind",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/asleep_yield_behind/recordings/recording_20261210_110759.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_110759.h5",
+      "sha256": "27240a360cdb26a29aef206d88859f032b433b45baa14bbf8af1a3d471cf2146"
+    },
+    {
+      "candidate": "candidate1",
+      "cell": "asleep_yield_disabled",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/asleep_yield_disabled/recordings/recording_20261210_110547.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_110547.h5",
+      "sha256": "1e7d13660255cdf2376e3f88bae96e44dbd24b4e6a1d08c1e98e9e9b2312daa5"
+    },
+    {
+      "candidate": "candidate1",
+      "cell": "asleep_no_gap",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/asleep_no_gap/recordings/recording_20261210_110944.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_110944.h5",
+      "sha256": "2f0afc410c3816fd82ec7b061aaea41defdb1ad2faf2bb94d9ef64f843d280a5"
+    },
+    {
+      "candidate": "candidate1",
+      "cell": "asleep_rear_risk",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/asleep_rear_risk/recordings/recording_20261210_111156.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_111156.h5",
+      "sha256": "f4f32af4bd33f2bedad1889dc7c2758ed9dbff37e971ccbde7eb41fd6337611b"
+    },
+    {
+      "candidate": "candidate1",
+      "cell": "asleep_available_gap",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/asleep_available_gap/recordings/recording_20261210_111324.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_111324.h5",
+      "sha256": "b88cd537faaf83c8c443bc17a0ee6f30d0e21613f63c36c5ed20d57c21f10c57"
+    },
+    {
+      "candidate": "candidate1",
+      "cell": "asleep_no_request",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/asleep_no_request/recordings/recording_20261210_111502.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_111502.h5",
+      "sha256": "6bb5fc7f9ff02579730b3f64439d9ec8920e5b117936481988d3ab7a2f468cd1"
+    },
+    {
+      "candidate": "candidate2",
+      "cell": "awake_yield_behind",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/awake_yield_behind/recordings/recording_20261210_113027.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_113027.h5",
+      "sha256": "3d595fcea2cf26d75cf8b09a764682ccd612406ad5c2ed5fd19f99db93a37d17"
+    },
+    {
+      "candidate": "candidate2",
+      "cell": "awake_yield_disabled",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/awake_yield_disabled/recordings/recording_20261210_112816.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_112816.h5",
+      "sha256": "fb750c5035d55d2373fadc52ad67622a8bacc61900034ba13f73b3ab2920f6ce"
+    },
+    {
+      "candidate": "candidate2",
+      "cell": "awake_no_gap",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/awake_no_gap/recordings/recording_20261210_113210.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_113210.h5",
+      "sha256": "ee07bdb67598edcde513f3f677537e05c5295e9b35160693401daa95522d251f"
+    },
+    {
+      "candidate": "candidate2",
+      "cell": "awake_rear_risk",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/awake_rear_risk/recordings/recording_20261210_112341.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_112341.h5",
+      "sha256": "7cd86b6f6d33c046c6e17552a81353fa56447af207d569dd13deeb62f09e4999"
+    },
+    {
+      "candidate": "candidate2",
+      "cell": "awake_available_gap",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/awake_available_gap/recordings/recording_20261210_113420.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_113420.h5",
+      "sha256": "62facae704275d43fe373e52aba580cd50620e06b47970b72eb883d17c13ae9a"
+    },
+    {
+      "candidate": "candidate2",
+      "cell": "awake_no_request",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/awake_no_request/recordings/recording_20261210_113555.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_113555.h5",
+      "sha256": "638ca6c2dd1e4bcc6cb08525cbb6d2c63f3bbd0b29c72c307f1d72b179dae79f"
+    },
+    {
+      "candidate": "candidate2",
+      "cell": "asleep_yield_behind",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/asleep_yield_behind/recordings/recording_20261210_114019.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_114019.h5",
+      "sha256": "91af0403f6b5f90ca553341e6cd625c46b8e3bb4e70683b0fab9a950315e21c4"
+    },
+    {
+      "candidate": "candidate2",
+      "cell": "asleep_yield_disabled",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/asleep_yield_disabled/recordings/recording_20261210_113807.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_113807.h5",
+      "sha256": "7d84dd179a106f71bd69fc3a90435528e601811386105a01688d3d45d98b2f34"
+    },
+    {
+      "candidate": "candidate2",
+      "cell": "asleep_no_gap",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/asleep_no_gap/recordings/recording_20261210_114205.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_114205.h5",
+      "sha256": "6cd5475a3291f5667e8d438be5c6fc8df27ed86e476aca0dbb437b906c053f54"
+    },
+    {
+      "candidate": "candidate2",
+      "cell": "asleep_rear_risk",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/asleep_rear_risk/recordings/recording_20261210_112523.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_112523.h5",
+      "sha256": "f119b55e2af2418434bba0d73311e506bc57ac2e1b07f860005ca87f188c7fc1"
+    },
+    {
+      "candidate": "candidate2",
+      "cell": "asleep_available_gap",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/asleep_available_gap/recordings/recording_20261210_114417.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_114417.h5",
+      "sha256": "286ff4a7c57b3a3035643742d1d9b7fa7c12211e495601aaf746c71c8c9db408"
+    },
+    {
+      "candidate": "candidate2",
+      "cell": "asleep_no_request",
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate2/asleep_no_request/recordings/recording_20261210_114554.h5",
+      "published_path": "/Users/philtullai/av/data/recordings/recording_20261210_114554.h5",
+      "sha256": "5b0c9774dad4b9a67ab7a03fc52509f6d7ca5d85621d56b73f64f33fc42337ac"
+    }
+  ]
+}

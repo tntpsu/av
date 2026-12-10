@@ -133,7 +133,7 @@ def grade_density(times, own_station, own_speed, actors, lanes, settings, *, ego
     )
 
 
-def analyze(recording, *, case_id, surface_path, regime, output):
+def analyze(recording, *, case_id, surface_path, regime, output, registry_path=REGISTRY):
     from tools.drive_summary_core import analyze_recording_summary
     from tools.debug_visualizer.backend.invariant_lint import lint_path
     from tools.camera_clock import direct_physics_clock
@@ -143,7 +143,8 @@ def analyze(recording, *, case_id, surface_path, regime, output):
 
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
-    registry = json.loads(REGISTRY.read_text())
+    registry_path = Path(registry_path)
+    registry = json.loads(registry_path.read_text())
     case = next(c for c in registry["cases"] if c["id"] == case_id)
     failures = []
     summary = analyze_recording_summary(Path(recording), analyze_to_failure=False)
@@ -308,7 +309,7 @@ def analyze(recording, *, case_id, surface_path, regime, output):
         tracking_overhead=overhead,
         decision=decisions,
         collisions=collisions,
-        registry_sha256=sha(REGISTRY),
+        registry_sha256=sha(registry_path),
         recording_sha256=sha(recording),
         surface_sha256=sha(surface_path),
         evidence_scope="targeted_development",

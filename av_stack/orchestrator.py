@@ -9846,6 +9846,13 @@ class AVStack:
                 _reference_accel_for_ctrl = (
                     _idm_accel_shadow if _route_idm_to_ctrl else planned_accel
                 )
+                _route_exit_accel = False
+                if gov.get('final_longitudinal_owner_code') == 'exit_yield':
+                    _exit_accel = float(gov['exit_yield_accel_mps2'])
+                    if _reference_accel_for_ctrl is None or _exit_accel < _reference_accel_for_ctrl:
+                        _reference_accel_for_ctrl = _exit_accel
+                        _route_exit_accel = True
+
 
                 # T-G2-ROLLBACK-UNSIGNED-SPEED: the longitudinal controller's standstill hold also brakes against a backward roll |v| cannot show.
                 _v_signed = signed_longitudinal_speed(vehicle_state_dict)
@@ -9860,7 +9867,7 @@ class AVStack:
                     using_stale_perception=using_stale_data,
                     grade_rad=fv.get('smoothed_grade', 0.0),
                     acc_state_code=_acc_state_code_now,
-                    reference_accel_is_idm=bool(_route_idm_to_ctrl),
+                    reference_accel_is_idm=bool(_route_idm_to_ctrl and not _route_exit_accel),
                 )
                 # Silent e_lat dropout detection.
                 # A "silent dropout" is when the perception layer returns e_lat≈0
@@ -9894,7 +9901,10 @@ class AVStack:
                 # ACC IDM-accel routing telemetry. The routing decision itself
                 # was made pre-compute_control above; here we just populate the
                 # fields so downstream recorders know which path was taken.
-                if _route_idm_to_ctrl:
+                if _route_exit_accel:
+                    control_command['reference_accel_mps2'] = _reference_accel_for_ctrl
+                    control_command['reference_accel_source'] = 'exit_yield'
+                elif _route_idm_to_ctrl:
                     control_command['reference_accel_mps2'] = _idm_accel_shadow
                     control_command['reference_accel_source'] = 'acc_idm'
                 else:
@@ -11326,6 +11336,22 @@ class AVStack:
                         )
                     self.emergency_stop_logged = True
                     self.emergency_stop_type = stop_type
+
+        route = getattr(self, '_exit_route_runtime', None)
+        if route is not None and route.yield_runtime is not None:
+            from behavior.lane_change import free_flow_speed
+            # A route proposal can only lower the already resolved normal target.
+            # Free-flow design speed remains independent of this temporary cap.
+            proposal = route.speed_constraint(
+                self, vehicle_state_dict, final_target,
+                free_flow_speed(route.lane_cfg, governor_target,
+                                gov.get('free_flow_target_speed_mps'))
+            )
+            cap = proposal.get('cap_mps') if proposal else None
+            if cap is not None and math.isfinite(cap) and 0 <= cap < final_target:
+                final_target = cap
+                final_owner_code = 'exit_yield'
+                gov['exit_yield_accel_mps2'] = proposal['cap_accel_mps2']
 
         gov['adjusted_target_speed'] = final_target
         gov['target_speed_final'] = final_target
