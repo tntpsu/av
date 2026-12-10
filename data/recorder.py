@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Optional, Dict, Any, List
 from datetime import datetime
 import cv2
+from data.traffic_actors import ACTOR_FIELDS, actor_array, create_actor_datasets, write_actor_batch
 
 logger = logging.getLogger(__name__)
 
@@ -575,8 +576,9 @@ class DataRecorder:
             dtype=np.float32
         )
         for _k in ("vehicle/lane_traffic_leader_gap_m", "vehicle/lane_traffic_leader_speed_mps", "vehicle/lane_traffic_follower_gap_m", "vehicle/lane_traffic_follower_speed_mps",
-                   "vehicle/traffic_actor_reaction", "vehicle/traffic_actor_speed_mps", "vehicle/traffic_actor_desired_speed_mps", "vehicle/traffic_actor_idm_accel_mps2", "vehicle/traffic_actor_leader_gap_m", "vehicle/traffic_actor_leader_kind", "vehicle/traffic_actor_station_m"):
+                   ):
             self.h5_file.create_dataset(_k, shape=(0, 4), maxshape=(None, 4), dtype=np.float32)   # Phase 4 (2026-11-14): the GT per-lane traffic table (4 lanes max, -1 = none)
+        create_actor_datasets(self.h5_file["vehicle"])
         self.h5_file.create_dataset(
             "vehicle/wheel_rpm",
             shape=(0, 4),
@@ -5944,7 +5946,8 @@ class DataRecorder:
                                 ('gt_lane_follower_gap_m', lane_traffic_follower_gap_m_list), ('gt_lane_follower_speed_mps', lane_traffic_follower_speed_mps_list),
                                 ('traffic_actor_reaction', traffic_actor_reaction_list), ('traffic_actor_speed_mps', traffic_actor_speed_mps_list), ('traffic_actor_desired_speed_mps', traffic_actor_desired_speed_mps_list), ('traffic_actor_idm_accel_mps2', traffic_actor_idm_accel_mps2_list), ('traffic_actor_leader_gap_m', traffic_actor_leader_gap_m_list), ('traffic_actor_leader_kind', traffic_actor_leader_kind_list), ('traffic_actor_station_m', traffic_actor_station_m_list)):
                 _v = getattr(vs, _attr, None)
-                _lst.append(np.array(_v, dtype=np.float32) if _v is not None else np.full(4, -1.0, dtype=np.float32))
+                _lst.append(actor_array(_v) if _attr.startswith("traffic_actor_") else
+                            (np.array(_v, dtype=np.float32) if _v is not None else np.full(4, -1.0, dtype=np.float32)))
             _w_rpm = getattr(vs, 'wheel_rpm', None)
             wheel_rpm_list.append(
                 np.array(_w_rpm, dtype=np.float32) if _w_rpm is not None else np.zeros(4, dtype=np.float32)
@@ -6732,7 +6735,7 @@ class DataRecorder:
             _WHEEL_4_KEYS = {
                 "wheel_sideways_slip", "wheel_forward_slip", "wheel_contact_force",
                 "wheel_rpm", "wheel_sprung_mass", "wheel_contact_normal_y",
-                "lane_traffic_leader_gap_m", "lane_traffic_leader_speed_mps", "lane_traffic_follower_gap_m", "lane_traffic_follower_speed_mps", "traffic_actor_reaction", "traffic_actor_speed_mps", "traffic_actor_desired_speed_mps", "traffic_actor_idm_accel_mps2", "traffic_actor_leader_gap_m", "traffic_actor_leader_kind", "traffic_actor_station_m",
+                "lane_traffic_leader_gap_m", "lane_traffic_leader_speed_mps", "lane_traffic_follower_gap_m", "lane_traffic_follower_speed_mps",
             }
             for key in ["timestamps", "position", "rotation", "velocity",
                        "angular_velocity", "speed", "speed_limit", "speed_limit_preview",
@@ -6790,6 +6793,8 @@ class DataRecorder:
                        "physics_clock_json", "command_trace_events_json", "control_client_events_json", "unity_time", "unity_frame_count", "unity_delta_time",
                        "unity_smooth_delta_time", "unity_unscaled_delta_time",
                        "unity_time_scale"]:
+                if key in ACTOR_FIELDS:
+                    continue  # independently sized actor datasets are written as one batch
                 if key in _WHEEL_4_KEYS:
                     self.h5_file[f"vehicle/{key}"].resize((new_size, 4))
                 elif key in ("position", "velocity", "angular_velocity"):
@@ -6931,13 +6936,15 @@ class DataRecorder:
             self.h5_file["vehicle/lane_traffic_leader_speed_mps"][current_size:] = np.array(lane_traffic_leader_speed_mps_list, dtype=np.float32)
             self.h5_file["vehicle/lane_traffic_follower_gap_m"][current_size:] = np.array(lane_traffic_follower_gap_m_list, dtype=np.float32)
             self.h5_file["vehicle/lane_traffic_follower_speed_mps"][current_size:] = np.array(lane_traffic_follower_speed_mps_list, dtype=np.float32)
-            self.h5_file["vehicle/traffic_actor_reaction"][current_size:] = np.array(traffic_actor_reaction_list, dtype=np.float32)
-            self.h5_file["vehicle/traffic_actor_speed_mps"][current_size:] = np.array(traffic_actor_speed_mps_list, dtype=np.float32)
-            self.h5_file["vehicle/traffic_actor_desired_speed_mps"][current_size:] = np.array(traffic_actor_desired_speed_mps_list, dtype=np.float32)
-            self.h5_file["vehicle/traffic_actor_idm_accel_mps2"][current_size:] = np.array(traffic_actor_idm_accel_mps2_list, dtype=np.float32)
-            self.h5_file["vehicle/traffic_actor_leader_gap_m"][current_size:] = np.array(traffic_actor_leader_gap_m_list, dtype=np.float32)
-            self.h5_file["vehicle/traffic_actor_leader_kind"][current_size:] = np.array(traffic_actor_leader_kind_list, dtype=np.float32)
-            self.h5_file["vehicle/traffic_actor_station_m"][current_size:] = np.array(traffic_actor_station_m_list, dtype=np.float32)
+            write_actor_batch(self.h5_file["vehicle"], {
+                "traffic_actor_reaction": traffic_actor_reaction_list,
+                "traffic_actor_speed_mps": traffic_actor_speed_mps_list,
+                "traffic_actor_desired_speed_mps": traffic_actor_desired_speed_mps_list,
+                "traffic_actor_idm_accel_mps2": traffic_actor_idm_accel_mps2_list,
+                "traffic_actor_leader_gap_m": traffic_actor_leader_gap_m_list,
+                "traffic_actor_leader_kind": traffic_actor_leader_kind_list,
+                "traffic_actor_station_m": traffic_actor_station_m_list,
+            }, current_size)
             self.h5_file["vehicle/wheel_rpm"][current_size:] = np.array(
                 wheel_rpm_list, dtype=np.float32
             )
