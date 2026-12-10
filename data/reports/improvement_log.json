@@ -3572,5 +3572,23 @@
     "prevention": "Record already-computed owner decisions, timer snapshots and source epochs after the real decision. Keep skipped checks unknown, optional proposal rejection separate from lane-change vetoes, and whole-profile feasibility unassessed until one actual speed/path profile is tested. Prove observer nonmutation and command parity under failure. Mark legacy reconstruction explicitly and leave missing inputs unknown.",
     "detection_method": "User video review and policy audit; 28 new tests, 122 affected checks, twin production-planner state/decision parity, injected-failure writer parity, four fresh source-valid captures and 12 explicitly historical reconstructions",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-10",
+    "commit": "a79f0a5e7ab5ba9d3fd82555a14fbd0cec910fd5",
+    "commit_summary": "Use one explicit speed ramp for conditional exit path assessment",
+    "issue": "A passing current gap and an IDM time prediction can describe a different future from the yielding owner's proposed speed ramp. The first offline assessor also raised ego/follower desired speeds, understating overspeed braking.",
+    "deduction_eliminated": "No driving improvement or avoidable-delay claim. Final 38 new tests, 163 targeted checks and 7399 full Python tests pass. In both historical yield drives the first gap-pass reference needs about5.65s against the unchanged5.5s bar; later selected references pass conditionally at about5.40s while actual speed remains0.26-0.29m/s below the reference.",
+    "tracks_affected": [
+      "coupled_exit_reference",
+      "yield_matching_reference",
+      "offline_reference_prediction"
+    ],
+    "root_cause": "Timing, path occupancy and braking had different implicit speed assumptions. A reference-profile pass also cannot certify actual tracking, future uncertainty, stronger constraints or recovery.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Integrate the production reference slew and shared lateral path on one timeline. Enclose whole intervals, include rotated footprints and the y_prime*longitudinal_acceleration term, and preserve the original timing ruler separately from full-body containment. Keep ego free-flow and actor desired speeds distinct. Prove causal single-frame analysis and immutable inputs; leave unqualified future/tracking/recovery checks unknown. Keep offline results outside runtime admission until the complete candidate is validated.",
+    "detection_method": "User-requested rule audit; analytical current-safe/future-unsafe and between-sample witnesses, two review regressions, production-slew parity, future-row mutation test and82historical counterfactual frames. Candidate1 source, reports and passing-but-incomplete suite retained before candidate2 revalidation.",
+    "detection_delay_iterations": 1
   }
 ]
