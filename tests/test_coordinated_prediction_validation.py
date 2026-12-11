@@ -3,10 +3,17 @@ import hashlib
 import json
 
 import h5py
+import numpy as np
 import pytest
 
 from tests.test_physics_clock import snapshot
 from tools.coordinated_prediction_validation import analyze
+from tests import test_exit_runtime as exit_helpers
+from av_stack.road_network import RoadNetwork
+import yaml
+from copy import deepcopy
+
+assets = exit_helpers.assets
 
 
 def recording(path, role):
@@ -71,6 +78,27 @@ def test_native_future_values_are_used_only_for_error_statistics(tmp_path):
         analyze(p, tmp_path / "out")
 
 
+def test_source_bound_body_pose_is_the_station_truth_on_the_physics_clock(tmp_path, assets):
+    p = tmp_path / "body.h5"
+    recording(p, "executed_commit")
+    cfg = deepcopy(assets[0])
+    source = assets[1].read_text()
+    network = RoadNetwork.from_track(yaml.safe_load(source))
+    root = network.curves["main"]
+    cfg["track"] = dict(route_topology=network.topology.snapshot(), connected_source_yaml=source)
+    with h5py.File(p, "r+") as f:
+        f["meta/runtime_config_json"] = [json.dumps(cfg)]
+        f["vehicle/position"] = np.array(
+            [root.world_point(100 + 8 * t, 0.0) for t in (0.0, 0.1, 0.2)]
+        )
+        f["vehicle/gt_station_m"][:] += 0.2
+    report = analyze(p, tmp_path / "out")
+    assert report["truth_basis"] == "native_body_position_in_source_bound_straight_root_chart"
+    assert report["horizon_bands"]["to_1s"]["station_error_m"]["maximum_abs"] == pytest.approx(
+        0.5, abs=1e-5
+    )
+
+
 def test_keep_prediction_is_censored_at_observed_commit_without_changing_input(tmp_path):
     p = tmp_path / "source.h5"
     recording(p, "executed_keep")
@@ -81,6 +109,30 @@ def test_keep_prediction_is_censored_at_observed_commit_without_changing_input(t
     r = analyze(p, tmp_path / "out")
     assert r["scored_future_points"] == 1
     assert r["forecasts"][0]["outside_domain_points"] == 1
+
+
+@pytest.mark.parametrize("fault", [None, "count", "extra", "missing"])
+def test_minimum_recorder_width_does_not_create_an_extra_actor(tmp_path, fault):
+    p = tmp_path / "padded.h5"
+    recording(p, "executed_commit")
+    with h5py.File(p, "r+") as f:
+        for field in ("station_m", "speed_mps"):
+            key = "vehicle/traffic_actor_" + field
+            values = np.pad(f[key][:], ((0, 0), (0, 3)), constant_values=-1.0)
+            if fault == "extra":
+                values[:, 1] = 2.0
+            if fault == "missing":
+                values[:, 0] = -1.0
+            del f[key]
+            f[key] = values
+        f["vehicle/traffic_actor_count"] = [1, 2 if fault == "count" else 1, 1]
+    if fault:
+        with pytest.raises(ValueError):
+            analyze(p, tmp_path / "out")
+    else:
+        report = analyze(p, tmp_path / "out")
+        assert report["scored_future_points"] == 2
+        assert report["horizon_bands"]["to_1s"]["max_actor_station_error_m"]["maximum_abs"] < 1e-8
 
 
 @pytest.mark.parametrize("fault", [None, "hash", "source_frame", "authority"])

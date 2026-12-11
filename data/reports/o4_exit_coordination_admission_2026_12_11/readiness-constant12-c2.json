@@ -1,0 +1,331 @@
+{
+  "qualified": false,
+  "scope": "development only; no executed early maneuver",
+  "results": [
+    {
+      "case": "awake_yield_behind",
+      "first_pre_window_complete_candidate": {
+        "frame": 751,
+        "station_m": 520.9737738513652,
+        "speed_mps": 7.5067138671875,
+        "source_time_s": 35.759987329931974,
+        "pass_candidate": true,
+        "blockers": {
+          "primary": [],
+          "recovery": []
+        }
+      },
+      "evaluated": [
+        {
+          "frame": 575,
+          "station_m": 468.306876833996,
+          "speed_mps": 6.034949779510498,
+          "source_time_s": 27.47999026360544,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "traffic_braking",
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 597,
+          "station_m": 474.45915019520106,
+          "speed_mps": 6.0375566482543945,
+          "source_time_s": 28.499989902210885,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 619,
+          "station_m": 480.6132681386323,
+          "speed_mps": 6.0257463455200195,
+          "source_time_s": 29.519989540816326,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "traffic_braking",
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 644,
+          "station_m": 486.7642087706072,
+          "speed_mps": 6.0246453285217285,
+          "source_time_s": 30.539989179421767,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "traffic_braking",
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 665,
+          "station_m": 493.03248327146713,
+          "speed_mps": 6.022096633911133,
+          "source_time_s": 31.579988810941042,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "traffic_braking",
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 687,
+          "station_m": 499.3188688218047,
+          "speed_mps": 6.097009658813477,
+          "source_time_s": 32.61998844246032,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "traffic_braking",
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 708,
+          "station_m": 506.05691541992263,
+          "speed_mps": 6.701247692108154,
+          "source_time_s": 33.67998806689342,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "traffic_braking",
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 729,
+          "station_m": 513.3029022119398,
+          "speed_mps": 7.1446685791015625,
+          "source_time_s": 34.719987698412694,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "traffic_braking",
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 751,
+          "station_m": 520.9737738513652,
+          "speed_mps": 7.5067138671875,
+          "source_time_s": 35.759987329931974,
+          "pass_candidate": true,
+          "blockers": {
+            "primary": [],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 772,
+          "station_m": 528.8864861044505,
+          "speed_mps": 7.684791088104248,
+          "source_time_s": 36.799986961451246,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 797,
+          "station_m": 536.933575446457,
+          "speed_mps": 7.772805690765381,
+          "source_time_s": 37.83998659297052,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "traffic_braking"
+            ],
+            "recovery": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "asleep_yield_behind",
+      "first_pre_window_complete_candidate": {
+        "frame": 876,
+        "station_m": 520.8174489588876,
+        "speed_mps": 7.5661773681640625,
+        "source_time_s": 35.39998745748299,
+        "pass_candidate": true,
+        "blockers": {
+          "primary": [],
+          "recovery": []
+        }
+      },
+      "evaluated": [
+        {
+          "frame": 667,
+          "station_m": 467.83487524001384,
+          "speed_mps": 6.030221462249756,
+          "source_time_s": 27.139990384070295,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 694,
+          "station_m": 474.0998952892261,
+          "speed_mps": 6.023684501647949,
+          "source_time_s": 28.179990015589567,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "traffic_braking",
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 721,
+          "station_m": 480.3632505086559,
+          "speed_mps": 6.0213751792907715,
+          "source_time_s": 29.219989647108843,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 746,
+          "station_m": 486.50452587577325,
+          "speed_mps": 6.023265838623047,
+          "source_time_s": 30.239989285714284,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "traffic_braking",
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 773,
+          "station_m": 492.76734813943744,
+          "speed_mps": 6.023077964782715,
+          "source_time_s": 31.27998891723356,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "traffic_braking",
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 801,
+          "station_m": 499.10930300950406,
+          "speed_mps": 6.321781635284424,
+          "source_time_s": 32.31998854875283,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "traffic_braking",
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 826,
+          "station_m": 505.9564531674911,
+          "speed_mps": 6.89823579788208,
+          "source_time_s": 33.359988180272104,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "traffic_braking",
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 850,
+          "station_m": 513.218457567788,
+          "speed_mps": 7.344778537750244,
+          "source_time_s": 34.37998781887755,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "traffic_braking",
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 876,
+          "station_m": 520.8174489588876,
+          "speed_mps": 7.5661773681640625,
+          "source_time_s": 35.39998745748299,
+          "pass_candidate": true,
+          "blockers": {
+            "primary": [],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 903,
+          "station_m": 528.7777424205902,
+          "speed_mps": 7.723056793212891,
+          "source_time_s": 36.439987089002265,
+          "pass_candidate": false,
+          "blockers": {
+            "primary": [
+              "target_lane_time"
+            ],
+            "recovery": []
+          }
+        },
+        {
+          "frame": 930,
+          "station_m": 536.6860258227288,
+          "speed_mps": 7.783364295959473,
+          "source_time_s": 37.459986727607706,
+          "pass_candidate": true,
+          "blockers": {
+            "primary": [],
+            "recovery": []
+          }
+        }
+      ]
+    }
+  ]
+}

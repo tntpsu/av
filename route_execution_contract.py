@@ -4,7 +4,7 @@ import math
 
 SCHEMA='exit_route_execution_v1'
 STATES=frozenset(('approach','prepare_exit','exit_selected','exit_following','missed_exit','abort','unavailable'))
-CONFIG_KEYS=frozenset(('enabled','mode','connection_id','requested','request_station_m','track_path','track_sha256','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','yield_behind','coordination_mode'))
+CONFIG_KEYS=frozenset(('enabled','mode','connection_id','requested','request_station_m','track_path','track_sha256','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','yield_behind','coordination_mode','coordination_qualification'))
 
 
 def resolved_exit_config(raw):
@@ -13,9 +13,10 @@ def resolved_exit_config(raw):
     if type(result.get('enabled')) is not bool or result.get('mode')!='exit':raise ValueError('Explicit exit mode/enabled flag required')
     result.setdefault('yield_behind',False)
     result.setdefault('coordination_mode','off')
-    if result['coordination_mode'] not in ('off','shadow'):raise ValueError('Only off/shadow coordination is implemented')
+    if result['coordination_mode'] not in ('off','shadow','enabled'):raise ValueError('Unknown coordination mode')
     if type(result['yield_behind']) is not bool:raise ValueError('Explicit yield flag required')
-    if result['coordination_mode']=='shadow' and not result['yield_behind']:raise ValueError('Shadow coordination requires the current yield observation adapter')
+    if result['coordination_mode']!='off' and not result['yield_behind']:raise ValueError('Coordination requires the current yield observation adapter')
+    if result['coordination_mode']=='enabled' and not isinstance(result.get('coordination_qualification'),str):raise ValueError('Enabled coordination requires independent model qualification')
     result.setdefault('requested',True);result.setdefault('request_station_m',0.)
     if type(result['requested']) is not bool:raise ValueError('Explicit exit request flag required')
     if not result['enabled']:return result
@@ -47,6 +48,18 @@ def validate_exit_row(row):
             value=row.get(key)
             if type(value) not in (float,int) or not math.isfinite(value) or value<0:raise ValueError('Invalid native exit epoch/station')
     if 'decision_diagnostics' in row:validate_decision_diagnostics(row['decision_diagnostics'])
+    if 'coordination_decision' in row:
+        value=row['coordination_decision']
+        if (not isinstance(value,dict) or value.get('schema_version')!='exit_coordination_decision_v1'
+            or value.get('command_authority') is not False or value.get('time_s')!=row.get('time_s')
+            or value.get('result') not in ('unavailable','blocked','pass')):
+            raise ValueError('Coordinated assessment requires current source and separate execution owner')
+        if value['result']=='pass':
+            receipt=value.get('model_qualification_sha256')
+            if (not isinstance(receipt,str) or len(receipt)!=64
+                or any(c not in '0123456789abcdef' for c in receipt)
+                or any(value.get(k,{}).get('result')!='conditional_pass' for k in ('primary','recovery'))):
+                raise ValueError('Complete source-bound candidate and safe hold required')
     if 'coordination_prediction' in row:
         value=row['coordination_prediction']
         if not isinstance(value,dict) or value.get('schema_version')!='coupled_motion_prediction_v1' or value.get('command_authority') is not False or value.get('qualified_for_admission') is not False or value.get('state') not in ('unavailable','not_sampled','shadow'):

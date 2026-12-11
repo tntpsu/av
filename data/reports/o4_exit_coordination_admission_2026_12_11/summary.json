@@ -1,0 +1,732 @@
+{
+  "schema_version": "exit_coordination_admission_checkpoint_v1",
+  "status": "ACTIVE_NOT_QUALIFIED",
+  "coordination_default": "off",
+  "native_enabled_admission_exercised": false,
+  "driving_release_complete": false,
+  "cells": [
+    {
+      "candidate": "holdout-c1",
+      "id": "asleep_available_gap",
+      "physical_status": "PASS",
+      "failures": [],
+      "native": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2135,
+        "moving_frames": 2094,
+        "native_moving_camera_availability_pct": 99.90448901623687,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.017735968453465478,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1031.9958990824514,
+        "end_branch_station_m": 241.32760129498172,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 864,
+          "prepare_exit": 122,
+          "exit_selected": 581,
+          "exit_following": 563
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            895
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "minimum_layer": 99.68735901335498
+    },
+    {
+      "candidate": "holdout-c1",
+      "id": "asleep_braking_follow",
+      "physical_status": "NOT_MET",
+      "failures": [
+        "empirical_three_sigma_coverage",
+        "native_moving_camera_availability",
+        "recording_lint:['rolling_start_speed']"
+      ],
+      "native": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "FAIL",
+        "failures": [
+          "native_moving_camera_availability",
+          "empirical_three_sigma_coverage"
+        ],
+        "frames": 1780,
+        "moving_frames": 1775,
+        "native_moving_camera_availability_pct": 97.9718309859155,
+        "empirical_three_sigma_pct": {
+          "station": 98.08450704225352,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.0202255089309471,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.469914286598,
+        "end_branch_station_m": 241.9169704837115,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 35,
+          "approach": 683,
+          "prepare_exit": 107,
+          "exit_selected": 465,
+          "exit_following": 490
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            746
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "minimum_layer": 99.58196428325043
+    },
+    {
+      "candidate": "holdout-c1",
+      "id": "asleep_yield_behind",
+      "physical_status": "PASS",
+      "failures": [],
+      "native": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2305,
+        "moving_frames": 2263,
+        "native_moving_camera_availability_pct": 99.82324348210341,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.017053455700218656,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.496790914287,
+        "end_branch_station_m": 241.95045486200735,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 921,
+          "prepare_exit": 120,
+          "exit_selected": 693,
+          "exit_following": 566
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            951
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "minimum_layer": 99.68844616524609
+    },
+    {
+      "candidate": "holdout-c1",
+      "id": "awake_available_gap",
+      "physical_status": "PASS",
+      "failures": [],
+      "native": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 1944,
+        "moving_frames": 1905,
+        "native_moving_camera_availability_pct": 99.89501312335958,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.017716599255579446,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1031.9953586445,
+        "end_branch_station_m": 241.3271228171656,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 779,
+          "prepare_exit": 115,
+          "exit_selected": 529,
+          "exit_following": 516
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            806
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "minimum_layer": 99.6461562479374
+    },
+    {
+      "candidate": "holdout-c1",
+      "id": "awake_braking_follow",
+      "physical_status": "NOT_MET",
+      "failures": [
+        "empirical_three_sigma_coverage",
+        "native_moving_camera_availability",
+        "recording_lint:['rolling_start_speed']"
+      ],
+      "native": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "FAIL",
+        "failures": [
+          "native_moving_camera_availability",
+          "empirical_three_sigma_coverage"
+        ],
+        "frames": 1642,
+        "moving_frames": 1637,
+        "native_moving_camera_availability_pct": 97.55650580329872,
+        "empirical_three_sigma_pct": {
+          "station": 97.79951100244499,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.019033358128922817,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.407246510467,
+        "end_branch_station_m": 241.83896350144465,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 38,
+          "approach": 630,
+          "prepare_exit": 103,
+          "exit_selected": 431,
+          "exit_following": 440
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            694
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "minimum_layer": 99.47068948087124
+    },
+    {
+      "candidate": "holdout-c1",
+      "id": "awake_yield_behind",
+      "physical_status": "PASS",
+      "failures": [],
+      "native": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2070,
+        "moving_frames": 2031,
+        "native_moving_camera_availability_pct": 99.85228951255539,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.01968833267906067,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.2515932102224,
+        "end_branch_station_m": 241.6446455893451,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 4,
+          "approach": 846,
+          "prepare_exit": 111,
+          "exit_selected": 626,
+          "exit_following": 483
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            875
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "minimum_layer": 99.66374129303932
+    },
+    {
+      "candidate": "holdout-c2",
+      "id": "asleep_available_gap",
+      "physical_status": "PASS",
+      "failures": [],
+      "native": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2118,
+        "moving_frames": 2077,
+        "native_moving_camera_availability_pct": 99.75926817525277,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.0177236923448425,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.6827994546084,
+        "end_branch_station_m": 242.1820211734519,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 7,
+          "approach": 844,
+          "prepare_exit": 120,
+          "exit_selected": 586,
+          "exit_following": 561
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            876
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "minimum_layer": 99.67871766341067
+    },
+    {
+      "candidate": "holdout-c2",
+      "id": "asleep_braking_follow",
+      "physical_status": "PASS",
+      "failures": [],
+      "native": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 1821,
+        "moving_frames": 1780,
+        "native_moving_camera_availability_pct": 99.8314606741573,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.018949677928061792,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.4466266025743,
+        "end_branch_station_m": 241.88821995658122,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 6,
+          "approach": 735,
+          "prepare_exit": 108,
+          "exit_selected": 472,
+          "exit_following": 500
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            764
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "minimum_layer": 99.6039320214554
+    },
+    {
+      "candidate": "holdout-c2",
+      "id": "asleep_yield_behind",
+      "physical_status": "PASS",
+      "failures": [],
+      "native": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2347,
+        "moving_frames": 2305,
+        "native_moving_camera_availability_pct": 99.78308026030369,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.017325138688875974,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.3663059811531,
+        "end_branch_station_m": 241.788176000685,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 7,
+          "approach": 944,
+          "prepare_exit": 124,
+          "exit_selected": 706,
+          "exit_following": 566
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            977
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "minimum_layer": 99.68720450426106
+    },
+    {
+      "candidate": "holdout-c2",
+      "id": "awake_available_gap",
+      "physical_status": "PASS",
+      "failures": [],
+      "native": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 1928,
+        "moving_frames": 1886,
+        "native_moving_camera_availability_pct": 99.78791092258749,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.018642473774083346,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1031.971707935387,
+        "end_branch_station_m": 241.29808852489487,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 5,
+          "approach": 771,
+          "prepare_exit": 110,
+          "exit_selected": 533,
+          "exit_following": 509
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            797
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "minimum_layer": 99.62137092595901
+    },
+    {
+      "candidate": "holdout-c2",
+      "id": "awake_braking_follow",
+      "physical_status": "PASS",
+      "failures": [],
+      "native": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 1640,
+        "moving_frames": 1600,
+        "native_moving_camera_availability_pct": 99.8125,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.018369198104281725,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1032.1045368829152,
+        "end_branch_station_m": 241.4626690469607,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 6,
+          "approach": 662,
+          "prepare_exit": 99,
+          "exit_selected": 421,
+          "exit_following": 452
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            690
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "minimum_layer": 99.51499563683801
+    },
+    {
+      "candidate": "holdout-c2",
+      "id": "awake_yield_behind",
+      "physical_status": "PASS",
+      "failures": [],
+      "native": {
+        "schema_version": "physical_exit_grade_v1",
+        "case": "traffic_exit",
+        "status": "PASS",
+        "failures": [],
+        "frames": 2003,
+        "moving_frames": 1964,
+        "native_moving_camera_availability_pct": 99.69450101832994,
+        "empirical_three_sigma_pct": {
+          "station": 100.0,
+          "lateral": 100.0,
+          "body": 100.0,
+          "lateral_velocity": 100.0,
+          "course": 100.0
+        },
+        "max_lateral_estimation_error_m": 0.0189611107216745,
+        "physical_exit_completed": true,
+        "body_prepared_before_boundary": true,
+        "end_root_station_m": 1031.6797129036709,
+        "end_branch_station_m": 240.93458734245567,
+        "gore_entry_frames": [],
+        "off_pavement_frames": [],
+        "prohibited_crossing_frames": [],
+        "assistance": [
+          "ideal simulator GNSS scalar map station",
+          "simulated own sensors",
+          "gt_lane_table front/side/rear"
+        ],
+        "body_dimensions_m": {
+          "width": 1.9,
+          "length": 4.43
+        },
+        "route_states": {
+          "unavailable": 6,
+          "approach": 806,
+          "prepare_exit": 104,
+          "exit_selected": 596,
+          "exit_following": 491
+        },
+        "scenario_evidence": {
+          "commit_frames": [
+            833
+          ],
+          "abort_frames": [],
+          "unsafe_gap_frames": [],
+          "moving_nearby_front_traffic": true,
+          "moving_nearby_rear_traffic": true
+        }
+      },
+      "minimum_layer": 99.66095548864723
+    }
+  ],
+  "c1": "Four physical passes, two cold rolling source failures; future model/error and constructor binding fail. Retain all.",
+  "c2": "All six physical/source/uncertainty/comfort/scoring passes; five model cells pass, awake available-gap has eight ego-speed envelope violations, max0.929836m/s against0.8. No qualification.",
+  "fixes": [
+    "250m producer radar range; exact constructor model configuration",
+    "native body/physics-clock truth; actor count/padding contract",
+    "qualified receipt gate, common body/timing/primary-and-hold assessment, immutable live owners",
+    "independent JSON/native commit replay and corruption negatives"
+  ],
+  "checks": {
+    "full_python": "7533 passed,16 skipped,8 xfailed",
+    "isolated_timing": "4 passed,1 existing XPASS",
+    "focused_cancel_and_replay": "49 passed",
+    "code_style_and_runbook": "PASS"
+  },
+  "final_candidate": "Development-only1.2m/s future speed bound; fresh six-cell holdout still required. All18 earlier recordings excluded.",
+  "runtime_budget": "50ms integration retained; complete synchronous assessment p50~80ms, native enabled timing remains unvalidated. Coarser models rejected.",
+  "roadmap": "docs/agent/capability_roadmap.md",
+  "active_contract": "docs/plans/exit-coordination-2026-12-10.md",
+  "assistance": [
+    "front camera lane feedback",
+    "front radar",
+    "simulator side/rear actor table",
+    "assisted GNSS/map station"
+  ],
+  "unsupported": [
+    "cold rolling new admission",
+    "arbitrary cut-ins/lane-changing actors",
+    "real rear/side sensing"
+  ],
+  "remaining": [
+    "independent model qualification",
+    "enabled targeted awake/asleep driving and recovery/controls",
+    "full frozen broader overnight release",
+    "final exact-head CI"
+  ],
+  "storage": "~16.5GiB free;15GiB reserve. Specific cache approval and larger release destination pending.",
+  "published_data": "/Users/philtullai/av/data/training_recordings/exit_coordination_admission_development_20261211/publication-manifest.json"
+}

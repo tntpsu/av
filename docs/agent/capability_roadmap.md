@@ -1,6 +1,6 @@
 # Driving behaviors and capability roadmap
 
-Updated 2026-12-10. This is the maintained behavior-to-capability index under the [outcome roadmap](roadmap.md). The user's current order is **complete exit coordination, then on-ramp merging**. Proposed later families are planning options, not active work or qualified capabilities.
+Updated 2026-12-11. This is the maintained behavior-to-capability index under the [outcome roadmap](roadmap.md). The user's current order is **complete exit coordination, then on-ramp merging**. Proposed later families are planning options, not active work or qualified capabilities.
 
 ## How work is selected
 
@@ -34,13 +34,13 @@ Status means: **qualified** for an exact tested source/condition set; **targeted
 | Map and route context | Lane connections, boundaries, gore/no-cross areas, speed limits and available road | Existing topology/route owners; retain one geometry source. |
 | Ego motion prediction | Actual speed/position response to the same final speed constraints, controller state and actuator history | Private production-owner rollout has native awake/asleep development observations. B05 still needs a qualified envelope and complete admission integration. Requested speed is not actual speed. |
 | Traffic motion prediction | Supported evolving actor motion and error growth from current observations | Missing qualified future envelope for B05; never consume future scenario schedules. |
-| Common maneuver assessment | One speed/path timeline, full body occupancy, braking effect, time/road/control budgets and continuation/recovery | Offline reference kernel exists; actual-motion/uncertainty/recovery integration remains. |
+| Common maneuver assessment | One speed/path timeline, full body occupancy, braking effect, time/road/control budgets and continuation/recovery | Actual-motion kernel and opt-in admission/replay are implemented. Independent model qualification, runtime budget and fresh driving/recovery evidence remain. |
 | Behavior selection | Useful feasible option, route progress and stability; admission and cancellation | Replace the late navigation-only veto only after the same candidate is adequately assessed. Preserve existing commitment safety owners. |
 | Execution and supervision | Existing longitudinal/lateral owners, fresh rechecks, completion, refusal and recovery | Reuse controllers and path writers. No duplicate steering controller. |
 | Evidence and release | Registered scenarios, source pins, independent whole-drive grading, display regimes, rollback and CI | Targeted design checks first; complete frozen release campaign separately overnight. |
 
 ## Bounded active milestone
 
-The [exit coordination contract](../plans/exit-coordination-2026-12-10.md) owns the finish line, candidate boundaries, validation and release. Stop adding traffic appearance, general actor behaviors, sensors or unrelated rule cleanup to this milestone. Once its required evidence passes, close B05 and move to B06. Do not label a partial observer/replay slice as completed coordinated driving.
+The [exit coordination contract](../plans/exit-coordination-2026-12-10.md) owns the finish line, candidate boundaries, validation and release. Stop adding traffic appearance, general actor behaviors, sensors or unrelated rule cleanup to this milestone. Once its required evidence passes, close B05 and move to B06. Do not label a partial observer/replay slice as completed coordinated driving. Both independent model holdouts failed and are retained: producer-range/configuration binding is repaired, but candidate2 misses its future speed-error envelope. Connected cold rolling initialization remains an explicit B09 source gap. The active admission scope uses supported standing camera priming and moving route activation; broader initial-state support needs separate evidence.
 
 Scenario dimensions remain orthogonal: traffic density and acceleration, current/target-lane placement, road geometry/permissions/deadline, camera/source quality, initial state, and execution phase. Register representative combinations and relevant negatives; do not attempt the Cartesian product during design.

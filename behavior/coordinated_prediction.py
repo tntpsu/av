@@ -10,12 +10,17 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 import math
 
-from av_stack.lane_change_reference import LaneChangePath
+from av_stack.lane_change_reference import LaneChangePath, TwoPhaseReturnPath
 from av_stack.lane_model import lane_center_offset
 from behavior.exit_yield import ExitYieldPlanner, YieldActor
 from behavior.lane_change import LaneChangeConfig, PREDICT_DT_S, PREDICT_HORIZON_S
 from control.acc_controller import idm_acceleration
 from control.longitudinal_plant import PointMassPlant
+
+# Existing private-player producer, AVBridge.cs: radarMaxRangeM. This is
+# source-bound in the model identity and native acquisition manifest. The
+# ACC controller's detection_range_m is a different controller parameter.
+NATIVE_RADAR_MAX_RANGE_M = 250.0
 
 
 def number(value, *, nonnegative=False):
@@ -58,7 +63,7 @@ class MotionInput:
     origin_lane: int
     target_lane: int
     actors: tuple[YieldActor, ...]
-    path: LaneChangePath
+    path: LaneChangePath | TwoPhaseReturnPath
     command_history: tuple[CommandSample, ...]
     # Static, source-bound road speed ceiling; not a future actor schedule.
     ceiling: tuple[tuple[float, float], ...]
@@ -66,6 +71,7 @@ class MotionInput:
     cap_accel_mps2: float
     selected_lead_id: str | None
     first_control: FirstControl
+    radar_max_range_m: float = NATIVE_RADAR_MAX_RANGE_M
 
 
 @dataclass(frozen=True)
@@ -81,6 +87,8 @@ class SpeedOwners:
 
 
 def validate(o):
+    if o.radar_max_range_m != NATIVE_RADAR_MAX_RANGE_M:
+        raise ValueError("Unsupported native radar producer range")
     for value in (o.time_s, o.station_m, o.speed_mps, o.free_flow_mps, o.lane_width_m):
         number(value, nonnegative=True)
     if min(o.free_flow_mps, o.lane_width_m) <= 0 or type(o.lane_count) is not int:
@@ -94,7 +102,7 @@ def validate(o):
     ):
         raise ValueError("Same or adjacent integer lanes required")
     if (
-        not isinstance(o.path, LaneChangePath)
+        not isinstance(o.path, (LaneChangePath, TwoPhaseReturnPath))
         or (o.path.from_lane, o.path.to_lane) != (o.origin_lane, o.target_lane)
         or not o.path.u0 <= o.station_m < o.path.u0 + o.path.length_m
     ):
@@ -325,7 +333,7 @@ def rollout(
                 key=lambda a: a.station_m,
                 default=None,
             )
-            detected = front is not None and front.station_m - s <= acc_cfg["detection_range_m"]
+            detected = front is not None and front.station_m - s <= o.radar_max_range_m
             reading = radar.read_frame(
                 dict(
                     radar_fwd_detected=detected,
@@ -389,7 +397,8 @@ def rollout(
                     current_lane=physical,
                     distance_to_decision_m=yield_observation.distance_to_decision_m
                     - (s - o.station_m),
-                    finished=o.origin_lane != o.target_lane and previous_finished,
+                    finished=yield_observation.finished
+                    or (o.origin_lane != o.target_lane and previous_finished),
                 )
                 proposal = policy.step(yo, target)
                 cap = proposal.get("cap_mps")

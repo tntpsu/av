@@ -5083,7 +5083,7 @@ class AVStack:
         gov = self._pf_apply_acc_override(gov, vehicle_state_dict)
         gov = self._pf_resolve_longitudinal_target(gov, vehicle_state_dict)
         traj = self._pf_plan_trajectory(pr, gated, gov, vehicle_state_dict, timestamp)
-        self._pf_plan_lane_change(traj, gov, gated, vehicle_state_dict)   # T-CAP-MULTILANE-HIGHWAY Phase 3: the behaviour layer
+        self._pf_plan_lane_change(traj, gov, gated, vehicle_state_dict, fv)   # T-CAP-MULTILANE-HIGHWAY Phase 3: the behaviour layer
         if camera_feedback:
             self._camera_lane_reference(vehicle_state_dict)
             self._camera_lane_apply_reference(traj, vehicle_state_dict)
@@ -9410,7 +9410,7 @@ class AVStack:
             logger.warning("track snapshot unavailable for %s: %r", track_yaml_path, _exc)
         return out
 
-    def _pf_plan_lane_change(self, traj: dict, gov: dict, gated: dict, vehicle_state_dict: dict) -> None:
+    def _pf_plan_lane_change(self, traj: dict, gov: dict, gated: dict, vehicle_state_dict: dict, frame_values=None) -> None:
         """The behaviour layer's per-frame step (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12): MOBIL on the production IDM decides the
         TARGET lane and owns the reference path (`_lane_change_path`) that `_lane_reference_cross_track`, both heading helpers and the
         curvature feeds read. Inputs: the LaneModel from this frame's GT state (physical lane, lane count / width, the road's
@@ -9480,6 +9480,10 @@ class AVStack:
             station=float(self._camera_lane_snapshot['mean'][0])
             self._lane_change_u=station
             obs = replace(obs, station_m=station, mandatory_target_lane=target, permitted=bool(obs.permitted and permitted))
+            coordination = getattr(route, 'coordination_runtime', None)
+            if coordination is not None and coordination.qualification is not None:
+                obs = coordination.admission(self,obs,gov,vehicle_state_dict,
+                    traj.get('reference_point'),frame_values,road_permitted)
         decision = planner.step(obs)
         if route is not None:route.after_decision(decision)
         if route is not None:route.note_decision(planner,obs,decision,road_permitted,gov)

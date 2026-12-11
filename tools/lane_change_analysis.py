@@ -493,8 +493,16 @@ def decision_contract(f: h5py.File) -> Dict[str, Any]:
             if pred is not None and np.isfinite(pred) and pred > bar + IN_LANE_TIME_TOL_S:
                 viol.append({"frame": ev["frame"], "what": f"commit with a predicted in-lane time {pred:.2f} s > the bar {bar:.2f} s (max_duration_s {tmax:.1f} − margin {margin_s:.2f})"})
             if L is not None and np.isfinite(L) and v_c is not None and np.isfinite(v_c) and dur_ev is not None and np.isfinite(dur_ev) and dur_ev > 0:
-                rep = replay_in_lane_prediction(f, ev["frame"], ev["from"] if ev.get("from") is not None else -1, float(L), float(v_c), float(L) / float(dur_ev),
+                coordinated=None
+                if route_report is not None:
+                    try:
+                        from tools.coordination_replay import replay_commit
+                        coordinated=replay_commit(f,ev,route_report['rows'])
+                    except (KeyError,ValueError,TypeError,IndexError,OSError) as error:
+                        viol.append({'frame':ev['frame'],'what':'coordinated prediction replay failed: '+str(error)})
+                rep = coordinated if coordinated is not None else replay_in_lane_prediction(f, ev["frame"], ev["from"] if ev.get("from") is not None else -1, float(L), float(v_c), float(L) / float(dur_ev),
                                                 ev.get("lane_width_m") or 3.6)
+                if coordinated is not None:ev['in_lane_replay_model']='qualified_common_motion_timeline_v1'
                 ev["in_lane_predicted_replay_s"] = rep
                 if rep is not None and pred is not None and np.isfinite(pred) and (not np.isfinite(rep) or abs(rep - pred) > IN_LANE_PRED_TOL_S):
                     viol.append({"frame": ev["frame"], "what": f"recorded in-time prediction {pred:.2f} s differs from its replay {rep:.2f} s (leader table + the planner's rule)"})

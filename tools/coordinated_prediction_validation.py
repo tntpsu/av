@@ -28,6 +28,34 @@ def summary(values):
     )
 
 
+def modeled_actor_row(stations, speeds, count, observed_count=None):
+    """Use the complete actor count; unused recorder columns are explicit -1.
+
+    The minimum four-column storage width is not a fourth physical actor.
+    Missing actors, extra nonpadding values and count changes remain errors.
+    """
+    if (
+        type(count) is not int
+        or count < 0
+        or observed_count is not None
+        and observed_count != count
+    ):
+        raise ValueError("Actor identity count changed")
+    result = []
+    for values in (stations, speeds):
+        values = np.asarray(values, float)
+        if (
+            values.ndim != 1
+            or len(values) < count
+            or not np.isfinite(values).all()
+            or np.any(values[:count] < 0)
+            or np.any(values[count:] != -1)
+        ):
+            raise ValueError("Incomplete actor source or nonpadding extra actor")
+        result.append(values[:count])
+    return tuple(result)
+
+
 def completed_artifact(reference, recording):
     if (
         reference.get("command_authority") is not False
@@ -84,11 +112,49 @@ def analyze(recording, output):
                 "vehicle/traffic_actor_speed_mps",
             )
         }
+        truth_basis = "legacy_native_station_diagnostic"
+        if "vehicle/position" in f and "meta/runtime_config_json" in f:
+            # Grade the direct body position on its native physics clock in the
+            # independently source-bound chart. The separate station reporter
+            # is not needed as a second geometric sampling approximation.
+            from tools.exit_execution import recorded_network
+
+            network = recorded_network(f)
+            root = network.curves[network.topology.root_road_id]
+            segment = root.segments[0]
+            if segment.curvature_right_per_m != 0:
+                raise ValueError("Straight initial body-truth chart required")
+            frame = root.frame(0.0)
+            positions = np.asarray(f["vehicle/position"][:], float)
+            stations = (positions - frame.point) @ frame.tangent
+            eligible = np.array(
+                [r.get("road_id") == network.topology.root_road_id for r in feedback]
+            )
+            eligible &= (stations >= segment.start_m) & (stations <= segment.end_m)
+            arrays["vehicle/gt_station_m"] = np.where(eligible, stations, np.nan)
+            truth_basis = "native_body_position_in_source_bound_straight_root_chart"
         commands = {
             key: np.asarray(f["control/" + key][:], float)
             for key in ("throttle", "brake")
             if "control/" + key in f
         }
+        actor_counts = (
+            np.asarray(f["vehicle/traffic_actor_count"][:], int)
+            if "vehicle/traffic_actor_count" in f
+            else None
+        )
+        checked_actor_rows = set()
+
+        def check_actor_row(index, count):
+            if (index, count) not in checked_actor_rows:
+                modeled_actor_row(
+                    arrays["vehicle/traffic_actor_station_m"][index],
+                    arrays["vehicle/traffic_actor_speed_mps"][index],
+                    count,
+                    None if actor_counts is None else actor_counts[index],
+                )
+                checked_actor_rows.add((index, count))
+
         if (
             any(len(a) != len(times) for a in arrays.values())
             or len(rows) != len(times)
@@ -141,15 +207,23 @@ def analyze(recording, output):
                     ("station_m", "vehicle/traffic_actor_station_m"),
                     ("speed_mps", "vehicle/traffic_actor_speed_mps"),
                 ):
+                    count = len(first["actors"])
+                    check_actor_row(source_frame, count)
                     if not np.array_equal(
                         np.asarray([a[key] for a in first["actors"]], np.float32),
-                        np.asarray(arrays[field][source_frame], np.float32),
+                        np.asarray(arrays[field][source_frame][:count], np.float32),
                     ):
                         raise ValueError("Background actor state differs from original source")
                 frame = source_frame
             observations.append((frame, prediction))
             if isinstance(prediction, dict) and prediction.get("continuation_forecast"):
-                observations.append((frame, prediction["continuation_forecast"]))
+                child = dict(prediction["continuation_forecast"])
+                for key in ("model_identity", "model_configuration", "source_free_flow_mps"):
+                    if key in prediction:
+                        child[key] = prediction[key]
+                observations.append((frame, child))
+        producer_contexts = {}
+        missing_contexts = 0
         for frame, p in observations:
             if not isinstance(p, dict):
                 continue
@@ -165,6 +239,14 @@ def analyze(recording, output):
             ):
                 raise ValueError("Shadow prediction authority contract changed")
             source = p["source_time_s"]
+            if p.get("model_identity") is not None and p.get("model_configuration") is not None:
+                context = dict(identity=p["model_identity"], configuration=p["model_configuration"])
+                key = hashlib.sha256(
+                    json.dumps(context, sort_keys=True, allow_nan=False).encode()
+                ).hexdigest()
+                producer_contexts[key] = context
+            else:
+                missing_contexts += 1
             if abs(source - times[frame]) > 1e-6:
                 raise ValueError("Forecast source epoch mismatch")
             identity = (source, p["role"])
@@ -182,12 +264,30 @@ def analyze(recording, output):
                 role=p["role"],
                 scored_points=0,
                 outside_domain_points=0,
+                source_speed_mps=first["speed_mps"],
+                source_free_flow_mps=p.get("source_free_flow_mps"),
+                source_max_actor_desired_mps=max(
+                    (a.get("desired_speed_mps", float("inf")) for a in first["actors"]), default=0.0
+                ),
             )
+            covariance = feedback[frame].get("covariance")
+            info["source_station_bound_m"] = (
+                3 * float(np.sqrt(covariance[0][0]))
+                if covariance is not None and covariance[0][0] >= 0
+                else None
+            )
+            if not np.isfinite(info["source_max_actor_desired_mps"]):
+                info["source_max_actor_desired_mps"] = None
             if p["role"] == "counterfactual_commit_now":
                 info["reason"] = "hypothetical_path_not_executed"
                 forecasts.append(info)
                 continue
-            if p["role"] not in ("executed_commit", "executed_continuation", "executed_keep"):
+            if p["role"] not in (
+                "executed_commit",
+                "executed_continuation",
+                "executed_keep",
+                "executed_recovery",
+            ):
                 raise ValueError("Unknown forecast role")
             keep_transition = next(
                 (
@@ -218,7 +318,12 @@ def analyze(recording, output):
                 if any(
                     feedback[k].get("road_id") != "main"
                     or not feedback[k].get("local_candidate_eligible")
-                    or rows[k].get("state") in ("abort", "missed_exit", "exit_following")
+                    or rows[k].get("state")
+                    in (
+                        ("missed_exit", "exit_following")
+                        if p["role"] == "executed_recovery"
+                        else ("abort", "missed_exit", "exit_following")
+                    )
                     for k in (lo, hi)
                 ):
                     info["outside_domain_points"] += 1
@@ -236,12 +341,16 @@ def analyze(recording, output):
                     return values[key][j - 1] * (1 - fraction) + values[key][j] * fraction
 
                 actual_s = interpolate("vehicle/gt_station_m")
+                if not np.isfinite(actual_s):
+                    info["outside_domain_points"] += 1
+                    continue
                 actual_v = interpolate("vehicle/speed")
                 actor_s = interpolate("vehicle/traffic_actor_station_m")
                 actor_v = interpolate("vehicle/traffic_actor_speed_mps")
                 predicted = point["actors"]
-                if len(predicted) != len(actor_s):
-                    raise ValueError("Actor identity count changed")
+                check_actor_row(lo, len(predicted))
+                check_actor_row(hi, len(predicted))
+                actor_s, actor_v = actor_s[: len(predicted)], actor_v[: len(predicted)]
                 ids = [a["id"] for a in predicted]
                 if ids != ["traffic/" + str(k) for k in range(len(predicted))]:
                     raise ValueError("Actor identities not source-bound order")
@@ -292,13 +401,16 @@ def analyze(recording, output):
         forecasts=forecasts,
         scored_future_points=len(errors),
         first_command_absolute_error=summary(first_command_errors),
+        producer_model_contexts=list(producer_contexts.values()),
+        missing_model_context_forecasts=missing_contexts,
+        truth_basis=truth_basis,
         horizon_bands=bands,
         dependence=(
             "Forecasts and horizon samples within each drive are correlated; "
             "counts are not independent trials."
         ),
         truth=(
-            "Direct native body station/speed and complete simulator actor states; "
+            "Direct native body position/speed and complete simulator actor states; "
             "no lateral truth is fed to prediction."
         ),
     )

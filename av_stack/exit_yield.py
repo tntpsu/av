@@ -125,7 +125,7 @@ class ExitYieldRuntime:
         distance = preparation.get("lane_sequence_distance_m")
         # Once crossing, the ordinary route monitor can report zero changes.
         # The existing path/abort owner still handles completion.
-        if distance is None and changing:
+        if distance is None and state in ('changing','abort'):
             distance = 0.0
         if distance is None:
             return self.unavailable("route_lane_budget_unavailable")

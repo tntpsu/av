@@ -2,6 +2,8 @@
 from dataclasses import replace
 from copy import deepcopy
 import pickle
+from pathlib import Path
+import re
 
 import pytest
 
@@ -13,10 +15,11 @@ from behavior.coordinated_prediction import (
     MotionInput,
     rollout,
     seed_actuator,
+    NATIVE_RADAR_MAX_RANGE_M,
 )
 from behavior.exit_yield import YieldActor
 from behavior.exit_yield import ExitYieldPlanner, YieldObservation
-from behavior.lane_change import LaneChangeConfig
+from behavior.lane_change import LaneChangeConfig, abort_reachable, change_duration_s
 from control.radar_sensor import ForwardRadarSensor
 from control.longitudinal_plant import PointMassPlant
 from tests.acc_closedloop_harness import build_acc_controller, build_longitudinal_controller
@@ -92,6 +95,30 @@ def test_reactive_traffic_changes_speed_from_current_leader_state():
     result = rollout(obs, **owners, horizon_s=1.0)
     after = {a.id: a for a in result["trace"][-1]["actors"]}
     assert after["fast"].speed_mps < 10 and after["slow"].speed_mps > 3
+
+
+def test_future_radar_keeps_the_native_return_beyond_the_acc_parameter():
+    obs, owners = scene()
+    assert owners["config"]["acc"]["detection_range_m"] == 60.0
+    obs = replace(
+        obs,
+        actors=(YieldActor("far-current-lead", 1, 380.0, 8.0, 9.0, True),),
+        cap_mps=None,
+        selected_lead_id=None,
+        first_control=FirstControl(8.0, 0.0, "ACC_ACTIVE", 0.0, True),
+    )
+    result = rollout(obs, **owners, horizon_s=0.2)
+    # A fabricated loss would switch to the12m/s road ceiling. The native
+    # producer still sees this80m lead and ACC continues its current target.
+    assert result["trace"][1]["target_mps"] < 9.0
+    assert owners["config"]["acc"]["detection_range_m"] == 60.0
+    native = (
+        Path(__file__).resolve().parents[1] / "unity/AVSimulation/Assets/Scripts/AVBridge.cs"
+    ).read_text()
+    declared = float(re.search(r"public float radarMaxRangeM = ([0-9.]+)f;", native)[1])
+    assert NATIVE_RADAR_MAX_RANGE_M == declared == 250.0
+    with pytest.raises(ValueError, match="native radar"):
+        rollout(replace(obs, radar_max_range_m=60.0), **owners, horizon_s=0.2)
 
 
 def test_stronger_front_constraint_can_override_a_matching_reference():
@@ -182,6 +209,39 @@ def test_default_horizon_covers_a_complete_path_at_the_existing_speed_floor():
     obs, owners = scene()
     result = rollout(obs, **owners)
     assert result["trace"][-1]["time_s"] >= obs.path.length_m / 6
+
+
+def test_reachable_two_phase_return_uses_the_same_private_motion_owners():
+    obs, owners = scene()
+    station = obs.path.u0 + 0.15 * obs.path.length_m
+    _, remaining = change_duration_s(owners["lane_cfg"], 3.6, 12, None)
+    reachable, _, _, back = abort_reachable(
+        owners["lane_cfg"], obs.path, station, 0, 1, 3.6, 12, remaining, t=obs.time_s
+    )
+    assert reachable
+    obs = replace(obs, station_m=station, origin_lane=2, target_lane=1, path=back)
+    before = pickle.dumps((obs, owners))
+    prediction = rollout(obs, **owners, horizon_s=2)
+    assert prediction["trace"][0]["offset_m"] == pytest.approx(back.offset(station))
+    assert prediction["trace"][-1]["speed_mps"] >= 0
+    assert pickle.dumps((obs, owners)) == before
+
+
+def test_private_cancel_drops_matching_policy_after_the_exact_current_command():
+    obs, owners = scene()
+    policy = ExitYieldPlanner(owners["lane_cfg"], reference_accel_mps2=0.6, reference_jerk_mps3=3)
+    policy.cap, policy.last_time, policy.last_actors = 6.0, obs.time_s, obs.actors
+    policy.pair = (obs.actors[0].id, obs.actors[1].id)
+    yo = YieldObservation(
+        obs.time_s, obs.station_m, obs.speed_mps, 12, 1, 2, 400, 65, obs.actors, 0.01, finished=True
+    )
+    hold = replace(obs.path, y1=0, to_lane=1)
+    obs = replace(obs, path=hold, target_lane=1)
+    before = pickle.dumps((policy, yo))
+    result = rollout(obs, **owners, yield_policy=policy, yield_observation=yo, horizon_s=1)
+    assert result["trace"][0]["target_mps"] == 6
+    assert result["trace"][1]["yield_state"] == "idle"
+    assert pickle.dumps((policy, yo)) == before
 
 
 @pytest.mark.parametrize(

@@ -1,11 +1,14 @@
 """Non-commanding native observation adapter for model validation."""
 from dataclasses import asdict, replace
+from copy import deepcopy
+import hashlib
+import json
 import math
 from pathlib import Path
 import pickle
 import time
 
-from av_stack.lane_change_reference import LaneChangePath
+from av_stack.lane_change_reference import LaneChangePath, TwoPhaseReturnPath
 from av_stack.lane_model import lane_center_offset
 from behavior.coordinated_prediction import (
     CommandSample,
@@ -14,7 +17,7 @@ from behavior.coordinated_prediction import (
     SpeedOwners,
     rollout,
 )
-from behavior.lane_change import change_duration_s
+from behavior.lane_change import change_duration_s, mobil_terms, CoordinatedTiming
 from av_stack.prediction_worker import PredictionWorker
 
 
@@ -30,12 +33,35 @@ def calculate_snapshot(blob):
         role=role,
         path=asdict(inp.path),
         source_speed_mps=inp.speed_mps,
+        source_free_flow_mps=inp.free_flow_mps,
         source_station_m=inp.station_m,
         source_unity_frame_count=job["source_unity_frame_count"],
         source_recording_frame=job["source_recording_frame"],
         command_history_basis="previous_sent_commands_on_original_native_body_epochs",
         observation_period_s=job["observation_period_s"],
+        first_control=asdict(inp.first_control),
     )
+    if "model_configuration" in job:
+        result["model_configuration"] = job["model_configuration"]
+        result["model_identity"] = job["model_identity"]
+    if job.get("model_qualification_packet") is not None:
+        result["model_qualification_packet"] = job["model_qualification_packet"]
+        from behavior.coordinated_options import evaluate
+        from behavior.coordinated_assessment import ErrorEnvelope
+
+        context = job["assessment_context"]
+        options = evaluate(
+            job,
+            envelope=ErrorEnvelope(**json.loads(job["model_qualification_packet"])["policy"]),
+            **context,
+            continuation=role in ("executed_continuation", "executed_recovery"),
+            prediction=result
+        )
+        result["common_assessment"] = {
+            k: v for k, v in options.items() if k not in ("prediction", "recovery_prediction")
+        }
+        if options.get("recovery_prediction") is not None:
+            result["recovery_forecast"] = options["recovery_prediction"]
 
     def serialize_trace(prediction):
         prediction["trace"] = [
@@ -47,6 +73,8 @@ def calculate_snapshot(blob):
         ]
 
     serialize_trace(result)
+    if result.get("recovery_forecast") is not None:
+        serialize_trace(result["recovery_forecast"])
     keep_time = None
     if role == "counterfactual_commit_now":
         center = lane_center_offset(inp.origin_lane, inp.lane_count, inp.lane_width_m)
@@ -71,6 +99,28 @@ class ExitCoordinationRuntime:
         self.worker = None
         self.ready = None
         self.waiting = None
+        self.qualification = None
+        self.qualification_packet = None
+        self.assessment = None
+        from behavior.coordination_evidence import model_config, model_identity
+
+        # This is the complete constructor configuration, before the existing
+        # later map-derived lateral thresholds mutate the shared config dict.
+        # Those derived values are not inputs to this straight-road rollout.
+        self.model_configuration = deepcopy(model_config(route.config))
+        self.model_identity = model_identity(self.model_configuration)
+        if route.cfg["coordination_mode"] == "enabled":
+            from behavior.coordination_evidence import load_qualification
+
+            self.qualification = load_qualification(
+                route.cfg["coordination_qualification"], route.config
+            )
+            self.qualification_packet = Path(route.cfg["coordination_qualification"]).read_text()
+            if (
+                hashlib.sha256(self.qualification_packet.encode()).hexdigest()
+                != self.qualification.receipt_sha256
+            ):
+                raise ValueError("Qualification receipt changed during initialization")
         actors = [a for a in route.track.get("traffic_actors", []) if a.get("enabled", True)]
         if route.track.get("lead_vehicle", {}).get("enabled", False):
             actors.insert(0, route.track["lead_vehicle"])
@@ -154,10 +204,176 @@ class ExitCoordinationRuntime:
     def freeze_snapshot(job):
         return pickle.dumps(job, protocol=5)
 
-    def note(self, owner, obs, decision, gov, raw, first):
+    @staticmethod
+    def preview_first_control(owner, gov, raw, reference, frame_values):
+        """Preview the existing pre-controller inputs; never step an owner.
+
+        Initial admission is limited to a straight, positive-speed from-rest
+        path without post-teleport intervention. The post-decision snapshot
+        independently records the actual inputs for native parity/replay.
+        """
+        if (
+            reference is None
+            or frame_values is None
+            or getattr(owner, "post_jump_cooldown_frames", 0) > 0
+            or getattr(owner.controller.longitudinal_controller, "rolling_back", False)
+        ):
+            raise ValueError("Unmodified current longitudinal source required")
+        lc = owner.config["control"]["longitudinal"]
+        idm = float(raw.get("acc_idm_accel_mps2", 0.0) or 0.0)
+        routed = bool(
+            lc.get("acc_idm_accel_routing_enabled")
+            and not lc.get("acc_idm_accel_routing_shadow_mode", True)
+            and raw.get("acc_active", 0.0)
+            and (idm < 0 or lc.get("acc_idm_accel_routing_positive"))
+        )
+        accel = idm if routed else gov["planned_accel"]
+        if gov.get("final_longitudinal_owner_code") == "exit_yield":
+            proposed = float(gov["exit_yield_accel_mps2"])
+            if accel is None or proposed < accel:
+                accel, routed = proposed, False
+        velocity = reference["velocity"]
+        maximum = owner.safety_config.get("max_speed", 10.0)
+        if velocity > maximum:
+            velocity = 0.9 * maximum
+        floor = owner.speed_governor.config.comfort_governor_min_speed
+        return FirstControl(
+            velocity,
+            accel,
+            str(raw.get("acc_state_code", "") or ""),
+            idm,
+            routed,
+            bool(getattr(owner, "emergency_stop_latched", False)),
+            frame_values["control_dt"],
+            reference.get("curvature"),
+            float(floor) if floor > 0 else reference.get("min_speed_floor"),
+            frame_values.get("smoothed_grade", 0.0),
+        )
+
+    def admission(self, owner, observation, gov, raw, reference, frame_values, road_permitted):
+        """Return one same-epoch observation for the existing planner."""
+        from types import SimpleNamespace
+        from behavior.coordinated_options import evaluate
+
+        r, o = self.route, observation
+        self.assessment = dict(
+            schema_version="exit_coordination_decision_v1",
+            time_s=o.t,
+            command_authority=False,
+            result="unavailable",
+            reason="outside_supported_new_admission",
+            model_qualification_sha256=None,
+        )
+        initial_speed = max(
+            float(
+                getattr(
+                    owner, "_track_ego_initial_speed_mps", r.track.get("ego_initial_speed_mps", 0.0)
+                )
+                or 0.0
+            ),
+            float(raw.get("egoInitialSpeedMps", 0.0) or 0.0),
+        )
+        if initial_speed > 0:
+            self.assessment["reason"] = "cold_rolling_camera_initialization_not_qualified"
+            return o
+        if (
+            self.qualification is None
+            or not road_permitted
+            or not r.last_intent.get("requested")
+            or not r.last_intent.get("source_available")
+            or r.committed
+            or r.missed
+            or r.aborted
+            or o.physical_lane != o.current_target
+            or abs(r.required_lane - o.physical_lane) != 1
+            or getattr(getattr(owner, "_lane_change_decision", None), "state", "")
+            in ("changing", "abort")
+            or o.speed_mps < r.lane_cfg.min_speed_ratio * o.free_flow_speed_mps
+            or not mobil_terms(
+                r.lane_cfg,
+                o.speed_mps,
+                o.free_flow_speed_mps,
+                o.physical_lane,
+                r.required_lane,
+                o.traffic,
+            ).safe
+        ):
+            return o
+        try:
+            first = self.preview_first_control(owner, gov, raw, reference, frame_values)
+            job = self.snapshot(
+                owner, o, SimpleNamespace(state="keep", reason="candidate"), gov, raw, first
+            )
+            if job is None:
+                self.assessment["reason"] = self.last["reason"]
+                return o
+            inp = job["input"]
+            if not self.qualification.supports(inp):
+                self.assessment["reason"] = "outside_qualified_speed_domain"
+                return o
+            covariance = owner._camera_lane_snapshot["covariance"]
+            envelope = self.qualification.envelope(3 * math.sqrt(float(covariance[0][0])))
+            lateral = 3 * math.sqrt(float(covariance[1][1])) + r.lane_cfg.abort_tracking_margin_m
+            options = evaluate(
+                job,
+                envelope=envelope,
+                lateral_bound_m=lateral,
+                deadline_station_m=r.connection.decision_station_m,
+                crossing_permitted=True,
+            )
+            passed = all(
+                options[k] is not None and options[k]["result"] == "conditional_pass"
+                for k in ("primary", "recovery")
+            )
+            self.assessment.update(
+                result="pass" if passed else "blocked",
+                reason="same_timeline_candidate_and_origin_hold"
+                if passed
+                else "complete_candidate_blocked",
+                model_qualification_sha256=self.qualification.receipt_sha256,
+                original_navigation_state=r.last_intent["state"],
+                source_unity_frame_count=raw.get("unityFrameCount"),
+                source_recording_frame=job["source_recording_frame"],
+                path=asdict(inp.path),
+                first_control=asdict(first),
+                primary=options["primary"],
+                recovery=options["recovery"],
+                recovery_kind=options["recovery_kind"],
+                lateral_bound_m=lateral,
+            )
+            if not passed:
+                return replace(o, permitted=False, coordinated_timing=None)
+            target_time = options["primary"]["metrics"]["target_lane_time_s"]
+            timing = CoordinatedTiming(
+                o.t,
+                o.station_m,
+                o.speed_mps,
+                o.free_flow_speed_mps,
+                inp.origin_lane,
+                inp.target_lane,
+                inp.lane_count,
+                inp.lane_width_m,
+                inp.path.length_m,
+                target_time,
+                self.qualification.receipt_sha256,
+            )
+            coverage = r.last_intent.get("traffic", {})
+            if not all(coverage.get(k) for k in ("fresh", "front", "side", "rear")):
+                raise ValueError("Current complete traffic coverage required")
+            r.last_intent.update(state="prepare_exit", reason="qualified_coordinated_candidate")
+            return replace(
+                o, permitted=True, mandatory_target_lane=inp.target_lane, coordinated_timing=timing
+            )
+        except Exception as error:
+            self.assessment.update(
+                result="unavailable", reason="assessment_unavailable:" + str(error)
+            )
+            # Unsupported model conditions retain the original live owner.
+            return o
+
+    def snapshot(self, owner, obs, decision, gov, raw, first):
         r = self.route
         now = obs.t
-        self.poll()
         self.last = self.unavailable("not_selected_for_model_observation", now, "not_sampled")
         y = r.yield_runtime
         current = y.current_observation if y is not None else None
@@ -167,6 +383,7 @@ class ExitCoordinationRuntime:
             or current.time_s != now
             or not current.supported
             or current.finished
+            and decision.state != "abort"
             or not row.get("source_available")
             or not row.get("requested")
         ):
@@ -181,28 +398,25 @@ class ExitCoordinationRuntime:
         ):
             self.last = self.unavailable("fixed_current_desired_speed_domain_required", now)
             return
-        state = (row["state"], decision.state, decision.reason == "committed")
-        changed = state != self.last_state
-        # Sampling is telemetry cadence only; this mode never authorizes a
-        # maneuver or delays/advances an existing planner timer.
-        if now - self.last_sample < r.lane_cfg.confirm_s and state == self.last_state:
-            return
-        if self.worker is not None and self.worker.busy and not changed:
-            self.last = self.unavailable("background_snapshot_in_progress", now, "not_sampled")
-            return
-        self.last_sample = now
-        self.last_state = state
-        if decision.state == "abort" or r.committed or r.missed or r.aborted:
+        if r.committed or r.missed or r.aborted and decision.state != "abort":
             self.last = self.unavailable("outside_supported_prediction_execution", now)
             return
         lane = obs.physical_lane
         goal = r.required_lane
-        if decision.state == "changing":
+        if decision.state in ("changing", "abort"):
             path = decision.path
-            if not isinstance(path, LaneChangePath) or path.finished(obs.station_m):
+            if not isinstance(path, (LaneChangePath, TwoPhaseReturnPath)) or path.finished(
+                obs.station_m
+            ):
                 self.last = self.unavailable("remaining_production_path_required", now)
                 return
-            role = "executed_commit" if decision.reason == "committed" else "executed_continuation"
+            role = (
+                "executed_recovery"
+                if decision.state == "abort"
+                else "executed_commit"
+                if decision.reason == "committed"
+                else "executed_continuation"
+            )
             lane, goal = path.from_lane, path.to_lane
         else:
             if abs(goal - lane) != 1 or obs.current_target != lane:
@@ -280,7 +494,9 @@ class ExitCoordinationRuntime:
                 owner._velocity_profiler_shadow_mode,
             ),
             yield_policy=y.planner,
-            yield_observation=current,
+            yield_observation=replace(current, finished=True)
+            if decision.state == "abort"
+            else current,
         )
         recorder = getattr(owner, "recorder", None)
         output = getattr(recorder, "output_file", None)
@@ -298,7 +514,40 @@ class ExitCoordinationRuntime:
             source_unity_frame_count=raw.get("unityFrameCount"),
             source_recording_frame=frame,
             observation_period_s=r.lane_cfg.confirm_s,
+            model_configuration=self.model_configuration,
+            model_identity=self.model_identity,
         )
+        if self.qualification_packet is not None:
+            job["model_qualification_packet"] = self.qualification_packet
+            covariance = owner._camera_lane_snapshot["covariance"]
+            job["assessment_context"] = dict(
+                lateral_bound_m=3 * math.sqrt(float(covariance[1][1]))
+                + r.lane_cfg.abort_tracking_margin_m,
+                deadline_station_m=r.connection.decision_station_m,
+                crossing_permitted=bool(owner._lane_model.lane_change_permitted),
+            )
+        return job
+
+    def note(self, owner, obs, decision, gov, raw, first):
+        r = self.route
+        now = obs.t
+        self.poll()
+        self.last = self.unavailable("not_selected_for_model_observation", now, "not_sampled")
+        state = (r.last_intent.get("state"), decision.state, decision.reason == "committed")
+        changed = state != self.last_state
+        # Telemetry cadence only; fresh decision assessment is a separate call.
+        if now - self.last_sample < r.lane_cfg.confirm_s and not changed:
+            return
+        if self.worker is not None and self.worker.busy and not changed:
+            self.last = self.unavailable("background_snapshot_in_progress", now, "not_sampled")
+            return
+        job = self.snapshot(owner, obs, decision, gov, raw, first)
+        if job is None:
+            return
+        self.last_sample, self.last_state = now, state
+        role = job["role"]
+        frame = job["source_recording_frame"]
+        output = owner.recorder.output_file
         # Pickling on this thread freezes the epoch before live owners step.
         # The worker never reads an owner, current HDF row or future schedule.
         blob = self.freeze_snapshot(job)

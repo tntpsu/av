@@ -24,7 +24,7 @@ class ExitRouteRuntime:
     def __init__(self,config,track_path):
         from route_execution_contract import resolved_exit_config
         self.cfg=resolved_exit_config(config['behavior']['route_intent']);self.config=config;self.track_path=Path(track_path).resolve()
-        allowed={'enabled','mode','connection_id','requested','request_station_m','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','track_path','track_sha256','yield_behind','coordination_mode'}
+        allowed={'enabled','mode','connection_id','requested','request_station_m','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','track_path','track_sha256','yield_behind','coordination_mode','coordination_qualification'}
         if set(self.cfg)-allowed or self.cfg.get('enabled') is not True or self.cfg.get('mode')!='exit':raise ValueError('Explicit exit configuration required')
         if type(self.cfg.get('requested',True)) is not bool:raise ValueError('Explicit route request flag required')
         raw=self.track_path.read_bytes();self.track_yaml_source=raw.decode('utf-8');self.track_sha256=hashlib.sha256(raw).hexdigest();self.track=yaml.safe_load(raw)
@@ -54,7 +54,7 @@ class ExitRouteRuntime:
         from av_stack.exit_yield import ExitYieldRuntime
         self.yield_runtime=ExitYieldRuntime(self) if self.cfg['yield_behind'] else None
         from av_stack.exit_coordination import ExitCoordinationRuntime
-        self.coordination_runtime=ExitCoordinationRuntime(self) if self.cfg['coordination_mode']=='shadow' else None
+        self.coordination_runtime=ExitCoordinationRuntime(self) if self.cfg['coordination_mode']!='off' else None
 
     def close(self):
         runtime=getattr(self,'coordination_runtime',None)
@@ -293,6 +293,8 @@ class ExitRouteRuntime:
         row['decision_diagnostics']=plain(diag)
         runtime=getattr(self,'coordination_runtime',None)
         if runtime is not None:
+            if runtime.assessment is not None and runtime.assessment['time_s']==now:
+                row['coordination_decision']=plain(runtime.assessment)
             try:prediction=runtime.recording_result(now)
             except Exception as error:prediction=runtime.unavailable('prediction_error:'+type(error).__name__+':'+str(error),now)
             row['coordination_prediction']=plain(prediction)
