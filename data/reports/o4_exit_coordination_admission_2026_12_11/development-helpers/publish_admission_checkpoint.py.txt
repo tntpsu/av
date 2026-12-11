@@ -1,0 +1,115 @@
+"""Publish all failed native holdouts as development, preserving raw sources."""
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
+import hashlib
+import json
+import shutil
+import subprocess
+
+D = Path(__file__).resolve().parent
+C = D / "repo"
+report = C / "data/reports/o4_exit_coordination_admission_2026_12_11"
+raw = Path("/Users/philtullai/av/data/training_recordings/exit_coordination_admission_development_20261211")
+assert not report.exists() and not raw.exists()
+report.mkdir()
+raw.mkdir()
+
+
+def sha(path):
+    with Path(path).open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+copies = []
+cells = []
+for candidate in ("holdout-c1", "holdout-c2"):
+    source = D / "artifacts" / candidate
+    target = report / candidate
+    target.mkdir()
+    for name in ("plan.json", "frozen-source-bundle-manifest.json", "failed-candidate-summary.json",
+                 "qualification-console.log", "physical-grade-console.log", "acquisition-console.log"):
+        if (source / name).exists():
+            shutil.copyfile(source / name, target / name)
+    if (source / "independent-qualification/qualification.json").exists():
+        shutil.copyfile(source / "independent-qualification/qualification.json", target / "qualification.json")
+    manifests = json.loads((source / "frozen-source-bundle-manifest.json").read_text())["entries"]
+    for item in manifests:
+        original = Path(item["original"])
+        frozen = Path(item["frozen"])
+        assert sha(frozen) == item["sha256"]
+        relative = original.relative_to(C) if original.is_relative_to(C) else None
+        if relative is not None and (not original.exists() or sha(original) != item["sha256"]):
+            p = target / "changed-producer-sources" / relative
+        elif relative is None and original.suffix == ".py":
+            p = target / "acquisition-helpers" / (original.name + ".txt")
+        else:
+            continue
+        p.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(frozen, p)
+        assert sha(p) == item["sha256"]
+    for receipt_path in sorted(source.glob("*/receipt.json")):
+        receipt = json.loads(receipt_path.read_text())
+        name = receipt["cell"]["id"]
+        dest = target / name
+        dest.mkdir()
+        for input_path, filename in [(receipt_path, "receipt.json"),
+                                     (receipt_path.parent / "assessment/report.json", "physical.json"),
+                                     (receipt_path.parent / "model-observation/report.json", "model.json"),
+                                     (receipt_path.parent / "model-causality.json", "model-causality.json"),
+                                     (source / "independent-qualification" / name / "envelope-violations.json", "envelope-violations.json")]:
+            if input_path.exists():
+                shutil.copyfile(input_path, dest / filename)
+        physical = json.loads((dest / "physical.json").read_text())
+        cells.append(dict(candidate=candidate, id=name, physical_status=physical["status"],
+                          failures=physical["failures"], native=physical["physical"],
+                          minimum_layer=min(physical["layers"].values())))
+        for item in receipt["recordings"] + receipt["sidecar_artifacts"]:
+            p = Path(item["path"])
+            assert sha(p) == item["sha256"]
+            q = raw / candidate / name / p.relative_to(receipt_path.parent / "recordings")
+            q.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["/bin/cp", "-c", str(p), str(q)], check=True)
+            assert p.stat().st_ino != q.stat().st_ino and sha(q) == item["sha256"]
+            copies.append(dict(source=str(p), destination=str(q), sha256=item["sha256"],
+                               distinct_inode_verified=True, source_preserved=True))
+helpers = report / "development-helpers"
+helpers.mkdir()
+for name in ("prepare_holdout.py", "prepare_holdout_c3.py", "assess_holdout.py", "run_native_batch.py",
+             "prepare_enabled_drives.py", "assess_enabled_drive.py", "publish_admission_checkpoint.py"):
+    shutil.copyfile(D / name, helpers / (name + ".txt"))
+for name in ("admission-sync-benchmark.json", "admission-step-design-comparison.json",
+             "holdout-c3-development-proposal.json", "cache-cleanup-proposal.json",
+             "c2-conditional-readiness-probe-r2.json", "c2-conditional-readiness-probe.json",
+             "readiness-constant12-c1.json", "readiness-constant12-c2.json",
+             "checkpoint-ci-receipt.json"):
+    if (D / "artifacts" / name).exists():
+        shutil.copyfile(D / "artifacts" / name, report / name)
+publication = dict(schema_version="exit_coordination_admission_development_publication_v1",
+                   published_at=datetime.now(ZoneInfo("America/New_York")).isoformat(),
+                   partition="failed_holdouts_consumed_as_development_only", copies=copies,
+                   all_expected_sha256_verified=True, originals_preserved=True)
+(raw / "publication-manifest.json").write_text(json.dumps(publication, indent=2) + "\n")
+(report / "publication.json").write_text(json.dumps(publication, indent=2) + "\n")
+summary = dict(schema_version="exit_coordination_admission_checkpoint_v1", status="ACTIVE_NOT_QUALIFIED",
+               coordination_default="off", native_enabled_admission_exercised=False,
+               driving_release_complete=False, cells=cells,
+               c1="Four physical passes, two cold rolling source failures; future model/error and constructor binding fail. Retain all.",
+               c2="All six physical/source/uncertainty/comfort/scoring passes; five model cells pass, awake available-gap has eight ego-speed envelope violations, max0.929836m/s against0.8. No qualification.",
+               fixes=["250m producer radar range; exact constructor model configuration",
+                      "native body/physics-clock truth; actor count/padding contract",
+                      "qualified receipt gate, common body/timing/primary-and-hold assessment, immutable live owners",
+                      "independent JSON/native commit replay and corruption negatives"],
+               checks=dict(full_python="7533 passed,16 skipped,8 xfailed", isolated_timing="4 passed,1 existing XPASS",
+                           focused_cancel_and_replay="49 passed", code_style_and_runbook="PASS"),
+               final_candidate="Development-only1.2m/s future speed bound; fresh six-cell holdout still required. All18 earlier recordings excluded.",
+               runtime_budget="50ms integration retained; complete synchronous assessment p50~80ms, native enabled timing remains unvalidated. Coarser models rejected.",
+               roadmap="docs/agent/capability_roadmap.md", active_contract="docs/plans/exit-coordination-2026-12-10.md",
+               assistance=["front camera lane feedback", "front radar", "simulator side/rear actor table", "assisted GNSS/map station"],
+               unsupported=["cold rolling new admission", "arbitrary cut-ins/lane-changing actors", "real rear/side sensing"],
+               remaining=["independent model qualification", "enabled targeted awake/asleep driving and recovery/controls",
+                          "full frozen broader overnight release", "final exact-head CI"],
+               storage="~16.5GiB free;15GiB reserve. Specific cache approval and larger release destination pending.",
+               published_data=str(raw / "publication-manifest.json"))
+(report / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
+print("Published", len(copies), "verified distinct raw/model artifacts;12attempts preserved; milestone remains active", flush=True)

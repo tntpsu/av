@@ -1,0 +1,83 @@
+"""Freeze the first enabled/disabled coordination comparison; no acquisition."""
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
+import hashlib
+import json
+import shutil
+import sys
+import yaml
+
+D = Path(__file__).resolve().parent
+C = D / "repo"
+sys.path.insert(0, str(C))
+from av_stack.config import load_config
+from behavior.coordination_evidence import load_qualification
+from tools.export_connected_drive import export
+
+
+def sha(path):
+    with Path(path).open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+base = D / "artifacts/admission-c1"
+assert not base.exists()
+assert len(sys.argv) == 2, "Supply the independently passing qualification.json explicitly"
+qpath = Path(sys.argv[1]).resolve()
+qualification = json.loads(qpath.read_text())
+assert qualification["status"] == "PASS"
+old = json.loads((qpath.parent.parent / "plan.json").read_text())
+for p, expected in old["source_sha256"].items():
+    assert sha(p) == expected, p
+base.mkdir()
+case = next(c for c in old["registry"]["cases"] if c["id"] == "yield_behind")
+assets = {}
+for mode in ("enabled", "off"):
+    a = export(C / case["track"], C / "tests/fixtures/o4_junction_mounted_surface_spec.yml",
+               base / "assets" / mode, requested=True, request_station_m=case["request_station_m"])
+    p = Path(a["overlay"])
+    cfg = yaml.safe_load(p.read_text())
+    cfg["behavior"]["route_intent"].update(yield_behind=True, coordination_mode=mode)
+    if mode == "enabled":
+        cfg["behavior"]["route_intent"]["coordination_qualification"] = str(qpath)
+    p.write_text(yaml.safe_dump(cfg, sort_keys=False))
+    load_qualification(qpath, load_config(p))
+    assets[mode] = a
+cells = [dict(id=regime + "_" + mode, case=case, regime=regime,
+              assets=assets[mode], duration_s=case["duration_s"], coordination_mode=mode)
+         for regime in ("awake", "asleep") for mode in ("enabled", "off")]
+pins = dict(old["source_sha256"])
+for p in [qpath, Path(__file__), D / "assess_enabled_drive.py", D / "run_native_batch.py",
+          *(base / "assets").rglob("*")]:
+    if p.is_file():
+        pins[str(p)] = sha(p)
+assert shutil.disk_usage(C).free >= 15 * 1024**3 + sum(c["duration_s"] for c in cells) * 3300000
+plan = dict(schema_version="exit_coordination_enabled_design_plan_v1",
+            created_at=datetime.now(ZoneInfo("America/New_York")).isoformat(),
+            purpose="Targeted enabled coordination and identical-world feature-off comparison",
+            qualifying_full_milestone=False, player=old["player"], checkpoint=old["checkpoint"],
+            registry=old["registry"], registry_path=old["registry_path"], cells=cells,
+            source_sha256=pins, model_qualification=str(qpath),
+            model_qualification_sha256=sha(qpath), candidate_index=1, candidate_limit=3,
+            acceptance=["Every unchanged registered physical/source/uncertainty/comfort/scoring gate",
+                        "Enabled commit independently replays from original native/JSON sources",
+                        "Enabled commit precedes the old derived navigation window",
+                        "Existing confirmation and all current safety/control owners remain intact",
+                        "Identical-world off comparison retains the original owner"],
+            pending_families=["supported future-unsafe motion", "fast rear", "own-lane follower",
+                              "genuine post-commit recovery", "blocked platoon", "late request",
+                              "available gap", "no request", "multi-lane/curved parity"],
+            policy="Design only. Stop after functional failure; preserve attempts. No unchanged retry, implicit build, source rebaseline or simultaneous native/analysis.")
+(base / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
+entries = []
+for source, expected in pins.items():
+    p = Path(source)
+    target = base / "frozen-source-bundle" / str(p).lstrip("/")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    import subprocess
+    subprocess.run(["/bin/cp", "-c", str(p), str(target)], check=True)
+    assert sha(target) == expected and p.stat().st_ino != target.stat().st_ino
+    entries.append(dict(original=source, frozen=str(target), sha256=expected))
+(base / "frozen-source-bundle-manifest.json").write_text(json.dumps(entries, indent=2) + "\n")
+print("FROZEN", base, "cells", [c["id"] for c in cells], flush=True)

@@ -1,0 +1,114 @@
+"""Assess crossing, continuation and reachable recovery with the same owners."""
+from dataclasses import asdict, replace
+
+from av_stack.lane_change_reference import TwoPhaseReturnPath
+from av_stack.lane_model import lane_center_offset
+from behavior.coordinated_assessment import assess
+from behavior.coordinated_prediction import rollout
+from behavior.lane_change import abort_reachable, change_duration_s
+
+
+def evaluate(
+    job,
+    *,
+    envelope,
+    lateral_bound_m,
+    deadline_station_m,
+    crossing_permitted,
+    continuation=False,
+    prediction=None
+):
+    """Pure; every branch starts at the supplied current source epoch.
+
+    Before departure the fallback is a bounded origin hold/cancel. During a
+    change it is the production two-phase return, only when reachable. The
+    existing live commitment/recovery owner still makes the execution decision.
+    """
+    observation, owners = job["input"], job["owners"]
+    cfg = owners["lane_cfg"]
+    path = observation.path
+    primary = rollout(observation, **owners) if prediction is None else prediction
+    arguments = dict(
+        envelope=envelope,
+        cfg=cfg,
+        lane_count=observation.lane_count,
+        lane_width_m=observation.lane_width_m,
+        lateral_bound_m=lateral_bound_m,
+        deadline_station_m=deadline_station_m,
+        crossing_permitted=crossing_permitted,
+        source_verified=True,
+        free_flow_mps=observation.free_flow_mps,
+        straight_road=True,
+    )
+    primary_assessment = assess(
+        prediction=primary,
+        path=path,
+        **arguments,
+        recovery=isinstance(path, TwoPhaseReturnPath),
+        continuation=continuation
+    )
+    if isinstance(path, TwoPhaseReturnPath):
+        return dict(
+            primary=primary_assessment,
+            recovery=primary_assessment,
+            recovery_kind="executed_two_phase_return",
+            prediction=primary,
+        )
+    if not continuation:
+        center = lane_center_offset(
+            observation.origin_lane, observation.lane_count, observation.lane_width_m
+        )
+        back = replace(
+            path,
+            y0=center,
+            y1=center,
+            from_lane=observation.origin_lane,
+            to_lane=observation.origin_lane,
+            slope0=0.0,
+            curv0=0.0,
+        )
+        kind = "origin_hold_cancel"
+    else:
+        center = lane_center_offset(
+            path.from_lane, observation.lane_count, observation.lane_width_m
+        )
+        _, remaining = change_duration_s(cfg, observation.lane_width_m, observation.speed_mps, None)
+        reachable, clearance, turnaround, back = abort_reachable(
+            cfg,
+            path,
+            observation.station_m,
+            center,
+            path.from_lane,
+            observation.lane_width_m,
+            max(observation.speed_mps, path.design_speed_mps),
+            remaining,
+            t=observation.time_s,
+        )
+        if not reachable or path.progress(observation.station_m) >= cfg.abort_progress_max:
+            return dict(
+                primary=primary_assessment,
+                recovery=None,
+                recovery_kind="outside_existing_reachable_set",
+                prediction=primary,
+                recovery_clearance_m=clearance,
+                turnaround_offset_m=turnaround,
+            )
+        kind = "reachable_two_phase_return"
+    recovery_input = replace(
+        observation, path=back, origin_lane=back.from_lane, target_lane=back.to_lane
+    )
+    recovery_owners = dict(owners)
+    if recovery_owners.get("yield_observation") is not None:
+        recovery_owners["yield_observation"] = replace(
+            recovery_owners["yield_observation"], finished=True
+        )
+    recovery = rollout(recovery_input, **recovery_owners, horizon_s=primary["trace"][-1]["time_s"])
+    recovery.update(path=asdict(back), role="counterfactual_recovery")
+    recovery_assessment = assess(prediction=recovery, path=back, recovery=True, **arguments)
+    return dict(
+        primary=primary_assessment,
+        recovery=recovery_assessment,
+        recovery_kind=kind,
+        prediction=primary,
+        recovery_prediction=recovery,
+    )

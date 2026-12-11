@@ -211,6 +211,39 @@ class LaneChangeConfig:
         return float(self.lateral_accel_budget_g) * G_MPS2
 
 
+@dataclass(frozen=True)
+class CoordinatedTiming:
+    """Same-epoch qualified motion timing for one exact from-rest candidate."""
+    time_s: float
+    station_m: float
+    speed_mps: float
+    free_flow_mps: float
+    origin_lane: int
+    target_lane: int
+    lane_count: int
+    lane_width_m: float
+    length_m: float
+    in_lane_upper_s: float
+    qualification_sha256: str
+
+    def matches(self, observation, length_m):
+        o = observation
+        return (type(self.qualification_sha256) is str
+                and len(self.qualification_sha256) == 64
+                and all(c in '0123456789abcdef' for c in self.qualification_sha256)
+                and all(type(v) in (int,float) and math.isfinite(v) for v in (self.time_s, self.station_m,
+                    self.speed_mps, self.free_flow_mps, self.lane_width_m, self.length_m, self.in_lane_upper_s))
+                and all(type(v) is int for v in (self.origin_lane,self.target_lane,self.lane_count))
+                and self.in_lane_upper_s > 0
+                and self.lane_count == o.lane_count and self.lane_width_m == o.lane_width_m
+                and self.time_s == o.t and self.station_m == o.station_m
+                and self.speed_mps == o.speed_mps and self.free_flow_mps == o.free_flow_speed_mps
+                and self.origin_lane == o.physical_lane == o.current_target
+                and self.target_lane == o.mandatory_target_lane
+                and abs(self.target_lane-self.origin_lane) == 1
+                and math.isclose(self.length_m, length_m, rel_tol=0., abs_tol=1e-7))
+
+
 @dataclass
 class LaneChangeObservation:
     t: float                              # Unity time (s)
@@ -226,6 +259,7 @@ class LaneChangeObservation:
     regime_is_lmpc: bool = True
     kappa_horizon: Optional[Sequence[Tuple[float, float]]] = None   # (distance_m, signed κ) ahead of the car
     mandatory_target_lane: Optional[int] = None  # route purpose; never bypasses safety/budget/confirmation/abort
+    coordinated_timing: Optional[CoordinatedTiming] = None
 
 
 @dataclass
@@ -554,6 +588,10 @@ class LaneChangePlanner:
         cfg = self.cfg
         if not math.isfinite(dur):
             return float("inf"), cfg.max_duration_s
+        timing = obs.coordinated_timing
+        if isinstance(timing, CoordinatedTiming) and timing.matches(obs, dur*v_d):
+            bar = cfg.max_duration_s - (cfg.in_time_margin_s if str(cfg.in_time_prediction) == "idm_following" else 0.)
+            return timing.in_lane_upper_s, bar
         if str(cfg.in_time_prediction) == "idm_following":
             return (predict_in_lane_time_s(cfg, obs.lane_width_m, dur * v_d, obs.speed_mps, obs.free_flow_speed_mps,
                                            obs.traffic.leader(obs.physical_lane), self.lead_accel.accel(obs.physical_lane)),

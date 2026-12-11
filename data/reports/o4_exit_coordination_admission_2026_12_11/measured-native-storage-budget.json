@@ -1,0 +1,16 @@
+{
+  "scope": "storage planning only; no physical/qualification gate change",
+  "per_case_observed_max_bytes": {
+    "awake_yield_behind": 347200966,
+    "asleep_yield_behind": 381596173,
+    "asleep_available_gap": 362737424,
+    "awake_available_gap": 336711666,
+    "asleep_braking_follow": 256104561,
+    "awake_braking_follow": 236481241
+  },
+  "headroom_ratio": 0.1,
+  "native_budget_bytes": 2112915234.1000001,
+  "reserve_bytes": 16106127360,
+  "free_bytes": 18253160448,
+  "ready": true
+}

@@ -1,0 +1,50 @@
+{
+  "all_pass": true,
+  "results": [
+    {
+      "cell": "awake_moderate_exit",
+      "target_lane": 2,
+      "body_overlaps_target_lane": true,
+      "native_target_follower_seconds": 12.079995719954645,
+      "measured_follower_interaction_effect_seconds": 12.079995719954645,
+      "criterion_effect_mps2": 0.05,
+      "minimum_required_seconds": 0.5,
+      "pass": true,
+      "scope": "Supplemental recorded-root insertion audit; no new driving or relaxed registered criterion"
+    },
+    {
+      "cell": "awake_heavy_exit",
+      "target_lane": 2,
+      "body_overlaps_target_lane": true,
+      "native_target_follower_seconds": 12.17999568452381,
+      "measured_follower_interaction_effect_seconds": 7.499997342687074,
+      "criterion_effect_mps2": 0.05,
+      "minimum_required_seconds": 0.5,
+      "pass": true,
+      "scope": "Supplemental recorded-root insertion audit; no new driving or relaxed registered criterion"
+    },
+    {
+      "cell": "asleep_moderate_exit",
+      "target_lane": 2,
+      "body_overlaps_target_lane": true,
+      "native_target_follower_seconds": 12.179995684523806,
+      "measured_follower_interaction_effect_seconds": 12.179995684523806,
+      "criterion_effect_mps2": 0.05,
+      "minimum_required_seconds": 0.5,
+      "pass": true,
+      "scope": "Supplemental recorded-root insertion audit; no new driving or relaxed registered criterion"
+    },
+    {
+      "cell": "asleep_heavy_exit",
+      "target_lane": 2,
+      "body_overlaps_target_lane": true,
+      "native_target_follower_seconds": 12.099995712868477,
+      "measured_follower_interaction_effect_seconds": 7.039997505668929,
+      "criterion_effect_mps2": 0.05,
+      "minimum_required_seconds": 0.5,
+      "pass": true,
+      "scope": "Supplemental recorded-root insertion audit; no new driving or relaxed registered criterion"
+    }
+  ],
+  "method": "Native follower identifies ego leader, actor lane2, independent ego body/lane overlap, native acceleration at least.05m/s2 below its free-IDM acceleration with desired-speed deficit>=.25m/s, over original physics time."
+}

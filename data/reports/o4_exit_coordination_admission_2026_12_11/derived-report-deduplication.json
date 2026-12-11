@@ -1,0 +1,80 @@
+{
+  "status": "BYTE_IDENTICAL_DISTINCT_APFS_COPIES",
+  "files": [
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c2/awake_yield_behind/model-observation/errors.json",
+      "distinct_clone": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c2/independent-qualification/awake_yield_behind/errors.json",
+      "sha256": "3fa988ba9dedd900155effbca22ba4e76e3cd54a386d138c29127499a5db0b72",
+      "all_paths_and_content_retained": true
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c2/asleep_yield_behind/model-observation/errors.json",
+      "distinct_clone": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c2/independent-qualification/asleep_yield_behind/errors.json",
+      "sha256": "4ca790d1f8450f3b07cb9b7ec072361150725b5bb82abeae615c2b230c7be3f2",
+      "all_paths_and_content_retained": true
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c2/asleep_available_gap/model-observation/errors.json",
+      "distinct_clone": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c2/independent-qualification/asleep_available_gap/errors.json",
+      "sha256": "527f0775a96542b479b8e05f66fa85b2bc6bea94564b5e10fb92e2aef9caddee",
+      "all_paths_and_content_retained": true
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c2/awake_available_gap/model-observation/errors.json",
+      "distinct_clone": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c2/independent-qualification/awake_available_gap/errors.json",
+      "sha256": "9b06464beecc091a14f366febbec8d1380c0c5174073d5245f64d31a7e5dbf0f",
+      "all_paths_and_content_retained": true
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c2/asleep_braking_follow/model-observation/errors.json",
+      "distinct_clone": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c2/independent-qualification/asleep_braking_follow/errors.json",
+      "sha256": "0420110d9a13ea20fea1ba41080461b9232e828e7242b5f073c24e93e5e184f2",
+      "all_paths_and_content_retained": true
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c2/awake_braking_follow/model-observation/errors.json",
+      "distinct_clone": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c2/independent-qualification/awake_braking_follow/errors.json",
+      "sha256": "ab1287bbd9872910a6ea8bd89f40ed881efa0c45467c7cfc1993e63ed8768825",
+      "all_paths_and_content_retained": true
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/model-observation/errors.json",
+      "distinct_clone": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/independent-qualification/awake_yield_behind/errors.json",
+      "sha256": "c56b72e89f678334e3ccb12dc9ec050dfa57d6a96b5f2f1743a844efeba397cd",
+      "all_paths_and_content_retained": true
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/asleep_yield_behind/model-observation/errors.json",
+      "distinct_clone": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/independent-qualification/asleep_yield_behind/errors.json",
+      "sha256": "2440ed39e140307ac87989035c606dd97160fa24866aca3ef281f0d39ffde25a",
+      "all_paths_and_content_retained": true
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/asleep_available_gap/model-observation/errors.json",
+      "distinct_clone": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/independent-qualification/asleep_available_gap/errors.json",
+      "sha256": "944faa3298f5212a82de2fc9b08c503a9403b7340463404da55488c2e777b381",
+      "all_paths_and_content_retained": true
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_available_gap/model-observation/errors.json",
+      "distinct_clone": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/independent-qualification/awake_available_gap/errors.json",
+      "sha256": "881c2c0f6ee152d8a0749f7fc50506c74cf559d75a74e6bd8365da21a2c7db86",
+      "all_paths_and_content_retained": true
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/asleep_braking_follow/model-observation/errors.json",
+      "distinct_clone": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/independent-qualification/asleep_braking_follow/errors.json",
+      "sha256": "511abccf949520a32ed9e2c3f074d66626e24c4f2a858f5c65f242a268bcf1c6",
+      "all_paths_and_content_retained": true
+    },
+    {
+      "source": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_braking_follow/model-observation/errors.json",
+      "distinct_clone": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/independent-qualification/awake_braking_follow/errors.json",
+      "sha256": "151b2390f2e025550c332c812b1152c0403a67e7074c3ae9d104343d556e2e2d",
+      "all_paths_and_content_retained": true
+    }
+  ],
+  "reclaimed_bytes": 18493440,
+  "free_bytes": 16106668032,
+  "native_raw_and_failed_attempts_preserved": true
+}

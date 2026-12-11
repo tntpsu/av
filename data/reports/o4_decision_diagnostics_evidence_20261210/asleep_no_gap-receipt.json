@@ -1,0 +1,43 @@
+{
+  "cell": {
+    "id": "asleep_no_gap",
+    "case": {
+      "id": "no_gap",
+      "track": "tracks/exits/o4_heavy_blocked_exit.yml",
+      "expected": "mainline",
+      "physical_case": "blocked_exit",
+      "duration_s": 120,
+      "requested": true,
+      "yield_behind": true,
+      "level": "heavy",
+      "request_station_m": 400.0,
+      "require_ego_response": false
+    },
+    "regime": "asleep",
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/highway-rule-review-20261210/artifacts/observer-c1/assets/no_gap/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/highway-rule-review-20261210/artifacts/observer-c1/assets/no_gap/route-overlay.yaml",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/highway-rule-review-20261210/repo/tracks/exits/o4_heavy_blocked_exit.yml",
+      "track_sha256": "4a43fbdc7f4c2bf35c9593f474f8989172dbc08138febe795e4635f8daa9a59a",
+      "surface_sha256": "431dbde5ba8afbbc0285a7329fc79c2fe2872f1e1393b8793f9d1f74998e345d",
+      "geometry_sha256": "0488e40915d003064a07726de9ee4f92bc2c4e813de4ce64cad1cae9db110ad2",
+      "physical_exit_qualified": false
+    },
+    "duration_s": 120
+  },
+  "started_at": "2026-12-10T15:53:34.387314-05:00",
+  "finished_at": "2026-12-10T15:55:41.044514-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/highway-rule-review-20261210/artifacts/observer-c1/asleep_no_gap/recordings/recording_20261210_155337.h5",
+      "sha256": "f69366c3c99b1fdf7a4cbd78a6d26c2a773a101d7e349d74bbe19e0aea692a46"
+    }
+  ],
+  "purpose": "targeted read-only decision diagnostics; four selected cases; no original-road full qualification",
+  "qualifying_full_milestone": false
+}
