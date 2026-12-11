@@ -3590,5 +3590,41 @@
     "prevention": "Integrate the production reference slew and shared lateral path on one timeline. Enclose whole intervals, include rotated footprints and the y_prime*longitudinal_acceleration term, and preserve the original timing ruler separately from full-body containment. Keep ego free-flow and actor desired speeds distinct. Prove causal single-frame analysis and immutable inputs; leave unqualified future/tracking/recovery checks unknown. Keep offline results outside runtime admission until the complete candidate is validated.",
     "detection_method": "User-requested rule audit; analytical current-safe/future-unsafe and between-sample witnesses, two review regressions, production-slew parity, future-row mutation test and82historical counterfactual frames. Candidate1 source, reports and passing-but-incomplete suite retained before candidate2 revalidation.",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-10",
+    "commit": "78d2b3d23866024f60b6014867ccbb5e34de5af8",
+    "commit_summary": "Keep coupled exit observations outside the control loop",
+    "issue": "The second model observer passed code checks but its synchronous computation delayed camera delivery, triggered native expiry safe stops and changed the intended traffic interaction.",
+    "deduction_eliminated": "Both c2 physical/source failures remain NOT_MET. The c3 bounded background observer passes both120s awake/asleep cells: minimum moving camera availability99.8057%, station three-sigma coverage100%, minimum scored layer99.6634. This is model-development evidence; coordinated admission and full release remain pending.",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "model_observation_transport",
+      "native_delivery_cadence"
+    ],
+    "root_cause": "Private state copies and absence of command authority did not make the observer operationally passive: replaying future policy and serializing large traces still consumed the command thread budget.",
+    "process_stage": "design",
+    "process_sub": "realtime-observer-isolation",
+    "prevention": "Freeze input bytes before live control steps. Use one bounded background process and a bounded prioritized pending snapshot; write full immutable hashed artifacts outside the command thread and record small original-source/delivery references. Judge the total source-to-command timeline with fresh awake/asleep driving gates, not an isolated model benchmark. Preserve failed attempts and prospectively frozen source bytes.",
+    "detection_method": "Native c2 source/physical/traffic/scoring failures and expiry traces; nonblocking worker/fault/clock/immutability checks; c3 two fresh source-bound passes,7445full Python passes and isolated timing",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-10",
+    "commit": "78d2b3d23866024f60b6014867ccbb5e34de5af8",
+    "commit_summary": "Bind a coupled forecast to the exact current controller input and original source row",
+    "issue": "The initial private predictor used a fixed50ms current control interval and an earlier input boundary; its first command could differ from the real recorded command even before predicting a future.",
+    "deduction_eliminated": "The final c3 forecasts reproduce original-row first throttle/brake within3.71e-9 across both display regimes. Counterfactuals remain unscored as actual execution; delayed results retain their original recording/native frame. No future-error or early-driving qualification is implied.",
+    "tracks_affected": [
+      "coupled_motion_prediction",
+      "longitudinal_owner_snapshot",
+      "model_validation_source_identity"
+    ],
+    "root_cause": "A copied speed owner and requested target omitted the exact interval, resolved feedforward routing, curvature, floor, grade and control-boundary state that determined the actual command.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Snapshot immediately before actual longitudinal control, after final target/feedforward resolution. Preserve source epochs and original recording/native identity through background delivery, verify immutable input/output hashes and reject misbound artifacts. Compare first commands at their original row before interpreting future error; retain the original identified plant sequence as a numerical compatibility witness.",
+    "detection_method": "Same-frame c1 audit; exact-input cadence tests, original-plant witnesses, late-delivery/hash/source-frame negatives and c3 original-row native forecast grading",
+    "detection_delay_iterations": 0
   }
 ]
