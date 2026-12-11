@@ -1,0 +1,42 @@
+{
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/_CodeSignature/CodeResources": {
+    "expected": "aa64f97783fc8fe8db5be9387118512adfa86479c155bfa211a58852b44688e3",
+    "matches": []
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/MacOS/AVSimulation": {
+    "expected": "2b4f8e74b74c3440280f21700498b51c718ae074ef7c3f7749b80d08f9aa70d8",
+    "matches": []
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/PlugIns/lib_burst_generated.bundle": {
+    "expected": "8bbee38e410c3204f5a751f7135abd5b59f67ebf5f1ac7d9bd571dda246233fb",
+    "matches": [
+      "/Users/philtullai/av/unity/AVSimulation/Library/Bee/artifacts/MacStandalonePlayerBuildProgram/AsyncPluginsFromLinker/lib_burst_generated.bundle",
+      "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-mounted-camera-20261207/player/AVSimulation.app/Contents/PlugIns/lib_burst_generated.bundle",
+      "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-moving-junction-20261207/player/AVSimulation.app/Contents/PlugIns/lib_burst_generated.bundle",
+      "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/onramp-planner-20261208/artifacts/native-camera/player/AVSimulation.app/Contents/PlugIns/lib_burst_generated.bundle",
+      "/Users/philtullai/av/unity/AVSimulation/mybuild.app/Contents/PlugIns/lib_burst_generated.bundle"
+    ]
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/globalgamemanagers": {
+    "expected": "c8ae0a7232c7f0215f06ab176f6d11e318c2a8185584d25257e551dd84533a6d",
+    "matches": []
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/boot.config": {
+    "expected": "ed46c82a587d44e8bc07e80bab7a1386c22ba5ca9bf23ede01d172c4b6300c42",
+    "matches": []
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/resources.assets": {
+    "expected": "2c360d39c60d159835c41dc6368241a571e0e032fa3f22eb08371d7218216c47",
+    "matches": []
+  },
+  "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/o4-exit-driving-20261208/player/AVSimulation.app/Contents/Resources/Data/Managed/Assembly-CSharp.dll": {
+    "expected": "351e83de7370f23d0c871a3f98817712116b8ae6b0fbda85c7d9e02ef5666839",
+    "matches": [
+      "/Users/philtullai/av/unity/AVSimulation/Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll",
+      "/Users/philtullai/av/unity/AVSimulation/Library/Bee/artifacts/200b0aP.dag/Assembly-CSharp.dll",
+      "/Users/philtullai/av/unity/AVSimulation/Library/Bee/artifacts/200b0aP.dag/post-processed/Assembly-CSharp.dll",
+      "/Users/philtullai/av/unity/AVSimulation/Library/Bee/artifacts/MacStandalonePlayerBuildProgram/ManagedStripped/Assembly-CSharp.dll",
+      "/Users/philtullai/av/unity/AVSimulation/mybuild.app/Contents/Resources/Data/Managed/Assembly-CSharp.dll"
+    ]
+  }
+}

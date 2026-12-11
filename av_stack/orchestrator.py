@@ -36,6 +36,7 @@ from trajectory.velocity_profiler import VelocityProfiler, VelocityProfilerConfi
 from trajectory.lookahead_profiler import LookaheadProfiler, LookaheadProfilerConfig, LookaheadProfile
 from control.regime_selector import ControlRegime
 from data.recorder import DataRecorder
+from data.traffic_actors import actor_array
 from data.formats.data_format import (
     CameraFrame, VehicleState, ControlCommand,
     PerceptionOutput, TrajectoryOutput, RecordingFrame,
@@ -9469,6 +9470,7 @@ class AVStack:
             permitted=bool(model.lane_change_permitted or getattr(self, '_track_lane_change_permitted', False)),
             regime_is_lmpc=(int(getattr(self, '_last_regime', 0)) == 1), kappa_horizon=horizon,
         )
+        road_permitted = obs.permitted
         route = getattr(self, '_exit_route_runtime', None)
         if route is not None:
             from dataclasses import replace
@@ -9480,6 +9482,7 @@ class AVStack:
             obs = replace(obs, station_m=station, mandatory_target_lane=target, permitted=bool(obs.permitted and permitted))
         decision = planner.step(obs)
         if route is not None:route.after_decision(decision)
+        if route is not None:route.note_decision(planner,obs,decision,road_permitted,gov)
         self._lane_change_decision = decision
         self._lane_change_path = decision.path
         self._lane_target_index = int(decision.target_lane)
@@ -9845,10 +9848,28 @@ class AVStack:
                 _reference_accel_for_ctrl = (
                     _idm_accel_shadow if _route_idm_to_ctrl else planned_accel
                 )
+                _route_exit_accel = False
+                if gov.get('final_longitudinal_owner_code') == 'exit_yield':
+                    _exit_accel = float(gov['exit_yield_accel_mps2'])
+                    if _reference_accel_for_ctrl is None or _exit_accel < _reference_accel_for_ctrl:
+                        _reference_accel_for_ctrl = _exit_accel
+                        _route_exit_accel = True
+
 
                 # T-G2-ROLLBACK-UNSIGNED-SPEED: the longitudinal controller's standstill hold also brakes against a backward roll |v| cannot show.
                 _v_signed = signed_longitudinal_speed(vehicle_state_dict)
                 self.controller.longitudinal_controller.rolling_back = bool(_v_signed is not None and _v_signed < -ROLLBACK_SPEED_MPS)
+                _coord_route = getattr(self, '_exit_route_runtime', None)
+                if _coord_route is not None and getattr(_coord_route, 'coordination_runtime', None) is not None:
+                    from behavior.coordinated_prediction import FirstControl
+                    _coord_route.note_prediction(self, gov, vehicle_state_dict, FirstControl(
+                        reference_point.get('velocity'), _reference_accel_for_ctrl,
+                        _acc_state_code_now, _idm_accel_shadow,
+                        bool(_route_idm_to_ctrl and not _route_exit_accel),
+                        bool(getattr(self, 'emergency_stop_latched', False)),
+                        control_dt, reference_point.get('curvature'),
+                        reference_point.get('min_speed_floor'), fv.get('smoothed_grade', 0.0),
+                    ))
                 # Get control command with metadata for recording
                 control_command = self.controller.compute_control(
                     current_state,
@@ -9859,7 +9880,7 @@ class AVStack:
                     using_stale_perception=using_stale_data,
                     grade_rad=fv.get('smoothed_grade', 0.0),
                     acc_state_code=_acc_state_code_now,
-                    reference_accel_is_idm=bool(_route_idm_to_ctrl),
+                    reference_accel_is_idm=bool(_route_idm_to_ctrl and not _route_exit_accel),
                 )
                 # Silent e_lat dropout detection.
                 # A "silent dropout" is when the perception layer returns e_lat≈0
@@ -9893,7 +9914,10 @@ class AVStack:
                 # ACC IDM-accel routing telemetry. The routing decision itself
                 # was made pre-compute_control above; here we just populate the
                 # fields so downstream recorders know which path was taken.
-                if _route_idm_to_ctrl:
+                if _route_exit_accel:
+                    control_command['reference_accel_mps2'] = _reference_accel_for_ctrl
+                    control_command['reference_accel_source'] = 'exit_yield'
+                elif _route_idm_to_ctrl:
                     control_command['reference_accel_mps2'] = _idm_accel_shadow
                     control_command['reference_accel_source'] = 'acc_idm'
                 else:
@@ -11325,6 +11349,22 @@ class AVStack:
                         )
                     self.emergency_stop_logged = True
                     self.emergency_stop_type = stop_type
+
+        route = getattr(self, '_exit_route_runtime', None)
+        if route is not None and route.yield_runtime is not None:
+            from behavior.lane_change import free_flow_speed
+            # A route proposal can only lower the already resolved normal target.
+            # Free-flow design speed remains independent of this temporary cap.
+            proposal = route.speed_constraint(
+                self, vehicle_state_dict, final_target,
+                free_flow_speed(route.lane_cfg, governor_target,
+                                gov.get('free_flow_target_speed_mps'))
+            )
+            cap = proposal.get('cap_mps') if proposal else None
+            if cap is not None and math.isfinite(cap) and 0 <= cap < final_target:
+                final_target = cap
+                final_owner_code = 'exit_yield'
+                gov['exit_yield_accel_mps2'] = proposal['cap_accel_mps2']
 
         gov['adjusted_target_speed'] = final_target
         gov['target_speed_final'] = final_target
@@ -12826,13 +12866,13 @@ class AVStack:
             gt_lane_leader_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneLeaderSpeedMps')),
             gt_lane_follower_gap_m=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerGapM')),
             gt_lane_follower_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerSpeedMps')),
-            traffic_actor_reaction=_pad_lane_table(vehicle_state_dict.get('trafficActorReaction')),   # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor
-            traffic_actor_speed_mps=_pad_lane_table(vehicle_state_dict.get('trafficActorSpeedMps')),
-            traffic_actor_desired_speed_mps=_pad_lane_table(vehicle_state_dict.get('trafficActorDesiredSpeedMps')),
-            traffic_actor_idm_accel_mps2=_pad_lane_table(vehicle_state_dict.get('trafficActorIdmAccelMps2')),
-            traffic_actor_leader_gap_m=_pad_lane_table(vehicle_state_dict.get('trafficActorLeaderGapM')),
-            traffic_actor_leader_kind=_pad_lane_table(vehicle_state_dict.get('trafficActorLeaderKind')),
-            traffic_actor_station_m=_pad_lane_table(vehicle_state_dict.get('trafficActorStationM')),
+            traffic_actor_reaction=actor_array(vehicle_state_dict.get('trafficActorReaction')),   # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor
+            traffic_actor_speed_mps=actor_array(vehicle_state_dict.get('trafficActorSpeedMps')),
+            traffic_actor_desired_speed_mps=actor_array(vehicle_state_dict.get('trafficActorDesiredSpeedMps')),
+            traffic_actor_idm_accel_mps2=actor_array(vehicle_state_dict.get('trafficActorIdmAccelMps2')),
+            traffic_actor_leader_gap_m=actor_array(vehicle_state_dict.get('trafficActorLeaderGapM')),
+            traffic_actor_leader_kind=actor_array(vehicle_state_dict.get('trafficActorLeaderKind')),
+            traffic_actor_station_m=actor_array(vehicle_state_dict.get('trafficActorStationM')),
             wheel_rpm=np.array(
                 vehicle_state_dict.get('wheelRpm', [0.0, 0.0, 0.0, 0.0]),
                 dtype=np.float32,
@@ -14276,6 +14316,13 @@ class AVStack:
     def stop(self):
         """Stop AV stack."""
         self.running = False
+        _coord_route = getattr(self, '_exit_route_runtime', None)
+        _close_prediction = getattr(_coord_route, 'close', None)
+        if callable(_close_prediction):
+            try:
+                _close_prediction()
+            except Exception as exc:
+                logger.warning("Exit prediction worker cleanup failed: %s", exc)
         
         if self.recorder and callable(getattr(self.recorder, 'set_control_trace_tail', None)):
             try:
@@ -14638,24 +14685,24 @@ def _lane_change_station(owner, vehicle_state_dict) -> Optional[float]:
 
 
 def _lane_change_path_offset(path, vehicle_state_dict, u: Optional[float]) -> Optional[float]:
-    """The path's reference offset (+right) at station u, None while no path is ACTIVE (idle = the lane centre)."""
-    if path is None or u is None or not path.active(u):
+    """A committed path keeps its origin through station revisions; idle after completion."""
+    if path is None or u is None or path.finished(u):
         return None
-    return float(path.offset(u))
+    return float(path.offset(max(float(u), path.u0)))
 
 
 def _lane_change_path_heading_rad(path, vehicle_state_dict, u: Optional[float]) -> float:
     """The path's heading relative to the road tangent (+right, Unity's headingDeltaDeg sign) at station u; 0 when idle."""
-    if path is None or u is None or not path.active(u):
+    if path is None or u is None or path.finished(u):
         return 0.0
-    return float(path.heading_rad(u))
+    return float(path.heading_rad(max(float(u), path.u0)))
 
 
 def _lane_change_path_curvature(path, vehicle_state_dict, u: Optional[float]) -> float:
     """The path's curvature (+left, the orchestrator's convention) at station u; 0 when idle."""
-    if path is None or u is None or not path.active(u):
+    if path is None or u is None or path.finished(u):
         return 0.0
-    return float(path.curvature(u))
+    return float(path.curvature(max(float(u), path.u0)))
 
 
 if __name__ == "__main__":

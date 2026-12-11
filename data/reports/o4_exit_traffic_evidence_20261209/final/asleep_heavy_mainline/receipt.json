@@ -1,0 +1,42 @@
+{
+  "cell": {
+    "id": "asleep_heavy_mainline",
+    "case": {
+      "id": "heavy_mainline",
+      "level": "heavy",
+      "track": "tracks/exits/o4_heavy_exit.yml",
+      "requested": false,
+      "physical_case": "stay_mainline",
+      "expected": "mainline",
+      "duration_s": 120,
+      "require_ego_response": false,
+      "declared_initial_insertion_slot_m": 140
+    },
+    "regime": "asleep",
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/heavy_mainline/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/assets/heavy_mainline/route-overlay.yaml",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/repo/tracks/exits/o4_heavy_exit.yml",
+      "track_sha256": "1c9874a1fc453a6c2b90e0088a2f4b91e0e74fb3c240a37d2b3bb4ec6567a206",
+      "surface_sha256": "cf4a7e0760e4db24d73ef53b02c2c0a7152b7ef00d050d15012b6e60b3bc2c07",
+      "geometry_sha256": "b61f4317a901ee660fb908a1adddecd1197554b46df07af1afbac93deee1fd8d",
+      "physical_exit_qualified": false
+    },
+    "duration_s": 120
+  },
+  "started_at": "2026-12-09T13:19:51.605551-05:00",
+  "finished_at": "2026-12-09T13:21:58.585616-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/traffic-levels-20261209/artifacts/round5-available-slots/asleep_heavy_mainline/recordings/recording_20261209_131954.h5",
+      "sha256": "2582089bc6b40ce69734f162cb8012732d0c08f23b0ca616e8d4737c54e80b9d"
+    }
+  ],
+  "purpose": "targeted design; two additional traffic levels; no original-road full qualification",
+  "qualifying_full_milestone": false
+}

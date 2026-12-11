@@ -210,6 +210,8 @@ class VelocityProfiler:
         base_profile: VelocityProfile,
         constraint_station_m: float,
         constraint_speed_mps: float,
+        *,
+        vectorized_open_profile: bool = False,
     ) -> VelocityProfile:
         """Rebuild profile with an additional speed constraint (e.g. lead vehicle).
 
@@ -229,8 +231,24 @@ class VelocityProfiler:
         v[idx] = min(v[idx], max(0.0, constraint_speed_mps))
 
         # Re-run kinematic passes
-        v = self._backward_pass(v, stations, cfg.a_lon_brake_mps2, base_profile.is_loop)
-        v = self._forward_pass(v, stations, cfg.a_lon_accel_mps2, base_profile.is_loop)
+        if vectorized_open_profile:
+            if (base_profile.is_loop or cfg.a_lon_brake_mps2 <= 0
+                    or cfg.a_lon_accel_mps2 <= 0 or len(v) < 2
+                    or not np.all(np.isfinite(stations)) or not np.all(np.diff(stations) > 0)
+                    or not np.all(np.isfinite(v)) or not np.all(v >= 0)):
+                raise ValueError("Vectorized rebuild requires a finite open monotone profile")
+            # The same recurrences in squared speed: a suffix/prefix minimum
+            # propagates every constraint exactly as the scalar passes do.
+            # Use relative stations to reduce cancellation at large odometers.
+            distance = stations - stations[0]
+            brake = 2.0 * cfg.a_lon_brake_mps2 * distance
+            squared = np.minimum.accumulate((v * v + brake)[::-1])[::-1] - brake
+            accel = 2.0 * cfg.a_lon_accel_mps2 * distance
+            squared = np.minimum.accumulate(np.maximum(0.0, squared) - accel) + accel
+            v = np.sqrt(np.maximum(0.0, squared))
+        else:
+            v = self._backward_pass(v, stations, cfg.a_lon_brake_mps2, base_profile.is_loop)
+            v = self._forward_pass(v, stations, cfg.a_lon_accel_mps2, base_profile.is_loop)
 
         return VelocityProfile(
             stations_m=stations.copy(),

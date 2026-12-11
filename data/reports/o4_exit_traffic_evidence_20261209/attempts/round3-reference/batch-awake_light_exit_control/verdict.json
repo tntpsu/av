@@ -1,0 +1,10 @@
+{
+  "acquisition_complete": true,
+  "error": null,
+  "selected": [
+    "awake_light_exit_control"
+  ],
+  "completed": 1,
+  "functional_grade": "PENDING",
+  "plan_sha256": "3dc0adc445d1d98aaa7938854390efd7182b85961c86e68e0d9269ad02e57184"
+}
