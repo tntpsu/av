@@ -3626,5 +3626,41 @@
     "prevention": "Snapshot immediately before actual longitudinal control, after final target/feedforward resolution. Preserve source epochs and original recording/native identity through background delivery, verify immutable input/output hashes and reject misbound artifacts. Compare first commands at their original row before interpreting future error; retain the original identified plant sequence as a numerical compatibility witness.",
     "detection_method": "Same-frame c1 audit; exact-input cadence tests, original-plant witnesses, late-delivery/hash/source-frame negatives and c3 original-row native forecast grading",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-11",
+    "commit": "d6c9dc4f161ef42e845730c0b14b0c456a591e82",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "o4_heavy_exit",
+      "coordination_braking_follow"
+    ],
+    "detection_delay_iterations": 0,
+    "commit_summary": "Bind motion predictions to native range and complete constructor configuration",
+    "issue": "The private predictor treated a60m ACC setting as the250m native radar range, and a sparse recording config as the complete predictor constructor input. Two-actor recorder padding also needed its explicit actual-count contract.",
+    "deduction_eliminated": "Candidate2 passes all six physical/source/uncertainty/comfort/scoring cells; original-command parity and producer configuration are source-bound. Its independent future envelope still fails eight samples in one cell; no admission or release qualification is claimed.",
+    "root_cause": "Controller configuration, producer sensor range, derived mutable configuration and sparse recorded projection have different owners/epochs and cannot substitute for one another.",
+    "process_stage": "design",
+    "process_sub": "source-contract-binding",
+    "prevention": "Bind the native producer default and source hashes, capture the complete initial constructor configuration before existing derived thresholds mutate it, preserve physical body truth on its physics clock, and verify actual actor counts. Qualify independently; retain failures and disjoint partitions.",
+    "detection_method": "Failed C1 holdout, native-source/configuration/clock diagnosis, count/padding/range/provenance regressions, six fresh C2 whole drives and independent error grading"
+  },
+  {
+    "date": "2026-12-11",
+    "commit": "d6c9dc4f161ef42e845730c0b14b0c456a591e82",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "o4_heavy_exit",
+      "coordination_braking_follow"
+    ],
+    "detection_delay_iterations": 0,
+    "commit_summary": "Keep baseline cancel ownership separate from new-maneuver braking demand",
+    "issue": "Applying the crossing imposed-braking veto to a canceled constant-lane fallback rejected ordinary existing ACC following even when a complete crossing candidate passed.",
+    "deduction_eliminated": "49focused assessment/admission/replay checks and7533full Python checks pass; development replay finds pre-window complete candidates in both regimes. Enabled driving remains unqualified.",
+    "root_cause": "The common assessor charged a baseline stay/cancel option for a new lane exposure or lowering request that it did not introduce.",
+    "process_stage": "design",
+    "process_sub": "duplicate-safety-owner",
+    "prevention": "Limit the distinction to a constant origin-lane path with a proven canceled production policy. Preserve whole-horizon body/road/lane containment. Keep the unchanged crossing/return braking limit and all current safety/confirmation/time owners; replay the same distinction independently.",
+    "detection_method": "Conditional readiness blocker diagnosis, canceled-policy and unknown-owner negatives, continuous body-collision negatives, native/JSON replay and full suite"
   }
 ]
