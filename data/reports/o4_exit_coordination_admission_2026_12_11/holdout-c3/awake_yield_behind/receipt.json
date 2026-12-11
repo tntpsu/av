@@ -1,0 +1,295 @@
+{
+  "cell": {
+    "id": "awake_yield_behind",
+    "case": {
+      "id": "yield_behind",
+      "track": "tracks/exits/o4_yield_behind_exit.yml",
+      "expected": "exit",
+      "physical_case": "traffic_exit",
+      "duration_s": 120,
+      "requested": true,
+      "yield_behind": true,
+      "level": "heavy",
+      "request_station_m": 400.0,
+      "require_ego_response": true
+    },
+    "regime": "awake",
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/assets/yield_behind/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/assets/yield_behind/route-overlay.yaml",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/repo/tracks/exits/o4_yield_behind_exit.yml",
+      "track_sha256": "9d5a24c4ab9f95bd0153de51ac0658cd3223f8f6ef1e888394d412d92cd421a9",
+      "surface_sha256": "25698d3e879e01e45bbdb1eea64212d8eee5e79158f456a939abc35d8d963a61",
+      "geometry_sha256": "34f8ca851b445ac76f5c018793dc154027d7425bf839aaaf96b65f3d3577fb45",
+      "physical_exit_qualified": false
+    },
+    "duration_s": 120
+  },
+  "started_at": "2026-12-11T01:04:16.918316-05:00",
+  "finished_at": "2026-12-11T01:05:58.208234-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [
+    "2026-12-11 01:04:17 -0500 Notification        \tDisplay is turned on                                                       \t          "
+  ],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.h5",
+      "sha256": "3c5d0c50e43439c436abc76629d55237b6c538d1d4ecb252f381311ff849b5fe"
+    }
+  ],
+  "purpose": "independent prospective future-error qualification of frozen private motion model; shadow only",
+  "qualifying_full_milestone": false,
+  "sidecar_artifacts": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-1.json",
+      "sha256": "6fc1fa0f536a6c2ff3e23fbeea1ee0c5e7b49cdb18933c071f365bc4b2fd5927"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-1.pickle",
+      "sha256": "80d3ceb95444248be54fc130a5d33dbd1ef9b5e42af53baf71051f13369cca34"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-10.json",
+      "sha256": "c8545dcd01c235af5944289c4301c4d3733667e524d6a82a577ecb7c2d027f48"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-10.pickle",
+      "sha256": "711c1ecec70b9576b6d48b055735c1516194f45d05696e9b193014929915614c"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-11.json",
+      "sha256": "538cc7dc99f0005d1e4225c361095ea8773d57c42d2bbaf9a1302ca533544642"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-11.pickle",
+      "sha256": "c11ad4ce6381a948c0b34bba0e5889049884017891570c8410644e04bc6d3659"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-12.json",
+      "sha256": "2975d648086f122fe30d6eb8a7c5e29f8e936e7886b49d3077285c5140d45452"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-12.pickle",
+      "sha256": "3fffd31e96a6f657d98c8d619598701ad3857cf15ed935e4629c0a86741b6339"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-13.json",
+      "sha256": "6ae8d8589323eae9961593244f29dd2e2316eb7fd617509c03547234469a5cdd"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-13.pickle",
+      "sha256": "c128629d9384f85313e9136ddea6663ff89e2d35852810d2d907843c4294ab7a"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-14.json",
+      "sha256": "cabe549efaca4c22826d13d5e84864a3054dcf24946114c8cc2d069e61d2c8e7"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-14.pickle",
+      "sha256": "7184c1932a23395b30b10ef70667e92b6de17b112442de8ea9ba8ed0b3fc8326"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-15.json",
+      "sha256": "44b8317f8b435994550b25186b5959db278b44afc351e6767d58456067a1fa84"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-15.pickle",
+      "sha256": "a31331d68cf0a3028bb06b9bc0fb2e2d39b7600e1b7c60c0da4b8e3791181cac"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-16.json",
+      "sha256": "451c6fe14042eddc3abcad3896d7731b4d8e800972ed62b57e443a5e0eed30bd"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-16.pickle",
+      "sha256": "a17163778fe61288aef96eee552c9fcc1697be9f4de48aa33def7edf1791ddd5"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-17.json",
+      "sha256": "48908aa4027ac42b6a4cc89f082337ac64d0b512c3713fd20e6fa443258c9439"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-17.pickle",
+      "sha256": "b274984d2bcc2c600b9f6fb2e9f9d2856bb866102f2698c69f7181b0f3ad6756"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-18.json",
+      "sha256": "b43ad3d5ec2b08074d101c02812cfcef20bf8b09ff414687a6bfedf10394fcd5"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-18.pickle",
+      "sha256": "9faa0ff5d461ae19f9faebbdf5c6df68cc2f9220f9fa63445b65fb006b075902"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-19.json",
+      "sha256": "7adfc314bfd0285cb7eb4a04ac85fd2c22118d0a410afe3f92ece1827e1ef599"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-19.pickle",
+      "sha256": "d9ebde51404b0ec6e09766773100d48080f174b586b7975aa0c88a88098e3278"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-2.json",
+      "sha256": "50529b97069b188b63237efd2d3f518dc61ce406c972c7c6a228432ad0099dea"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-2.pickle",
+      "sha256": "f09c2f03153e354dba1c2a4e3a244bc2a0399b73356cbc14878b890137d13a35"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-20.json",
+      "sha256": "c2a06a4a3a3f8481fb88bcbb744b13665a2d85dbfcda724a40229c3dabba966b"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-20.pickle",
+      "sha256": "e17dd96055e5fca26df058e0c165e081caad1d9ef62d34a7941a3492554f3818"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-21.json",
+      "sha256": "445872b23ba090e8d5c5e0abdd6f60ea125336078b9931defae40a353f7a8bbe"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-21.pickle",
+      "sha256": "af338f7b958c5bc05a792401c0567ae84f05bfe095e3ac2bebc6c58c5ba5d882"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-22.json",
+      "sha256": "a667bfdee8a3a4192add4b7735b1477a56848722403488e6da7c1d54090d85fa"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-22.pickle",
+      "sha256": "879556f251983ffa1b0b4ecc63d07aa56e7814344e9351eb4336dec8768cf391"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-23.json",
+      "sha256": "a255bcf3cedc632c37ef7ce9c0deabe44d49590dbc35c16d177158c0bd5b478a"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-23.pickle",
+      "sha256": "4cb12687fef86c6c5ea16746f850791aa0cd1e73eea785baf52f15b8a1cd527c"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-24.json",
+      "sha256": "2c06e19a5e4f671685308e15e16c607f6a133a1d8476f76176e1306c789d3f8e"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-24.pickle",
+      "sha256": "be9ac3d5b8943bc7e37cf6912e1539ce06064ae39c1a9e8d2d7dbae8d8ea698d"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-25.json",
+      "sha256": "db516c146e4642947d3507d4fc2966cbc21ef97f942a85e05ce9b1679b6e4033"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-25.pickle",
+      "sha256": "c0be98ee57cd0faa9f0ec9b220c61a1d9a2b80c06f4aa324fc98d04c41ef3f5f"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-26.json",
+      "sha256": "8f9e3c94238f4a3b0974c25c1cca6abb1afe42c02873287d49af4c2d0bfeda14"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-26.pickle",
+      "sha256": "4c4e95453b4647809489e3f89808aa46338a7f7232a27488b1d60de56d7dfc0e"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-27.json",
+      "sha256": "7f7954b8ea5029bf8a76670265986a6bd15bc0ba4279b3884a89eb619e2f0d9a"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-27.pickle",
+      "sha256": "d4bbad597cd7ef07b7e9ec3ff3ff5889d37e5b47a57d24f2427f7c874bce4089"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-28.json",
+      "sha256": "c2995ade3b34e56e72fb258794a3135b42a09316eb5733711742ecd98d486bd1"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-28.pickle",
+      "sha256": "a725f14662db582ed2cda860d00e17498adb8657ff711466775d9428bb59a5e6"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-29.json",
+      "sha256": "123732f058c000c395166fd01bb7cd97a5e59d24956a82089f739ba2b5c9c106"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-29.pickle",
+      "sha256": "fd3036cb62c485c640b5be34ec025877f974335864874e885e732c4554c84205"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-3.json",
+      "sha256": "d8999003d53a3a4d724cce8ee70dce113a15a55c65a8b260c93f623ef63176b1"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-3.pickle",
+      "sha256": "5fd58693330b892bea40fab2179f2fe9c673c28f1570a2a0ec8def933d40cac3"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-30.json",
+      "sha256": "0b732668b9d13accb7fa39c87ce50293402791089822d417bcde16388a10ff11"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-30.pickle",
+      "sha256": "c58129a881d278513624d9fba87985952f3ebb8099fe0c65cce0cf3334ee5577"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-31.json",
+      "sha256": "95af505e5d4255322a419326a0b0c5e884347ab9df81f19b8862286933e1bb49"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-31.pickle",
+      "sha256": "7c7e95e4ba8f6f653da1d1f16ca545444cf0c125b5f96f2b04ecd80b2114c747"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-4.json",
+      "sha256": "296f9e45c8b2c6881fa4d6a37efd463f437ce4af2b95db89a20171e1ce31a062"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-4.pickle",
+      "sha256": "345e0682e6b44fb830c451469ca919e0a08f8c77f1474ab86df4a5aa31f175d0"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-5.json",
+      "sha256": "d8263f961f05bc9ff64227500b90bbc3bb503928c27d31db1ebc992a7800126e"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-5.pickle",
+      "sha256": "f43cd6db7cc90dd810cf4f5b8979ee078bb589da135c2aa11abac1b7bf7e1402"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-6.json",
+      "sha256": "e59f46edf61d0cc314184511cbb48a209387417d4293474c5b97b5cac527a9e0"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-6.pickle",
+      "sha256": "d993427f51966a887620113ba36dcee970c5c216d13d79dbab26ac179f21bef0"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-7.json",
+      "sha256": "4e808c312b5aa55ac7c40ac73b21bc215b0604a9af48a66a5df4b6db8db4e32c"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-7.pickle",
+      "sha256": "de90f5922e8dbf58db5f6f63776395a3d613e5e61003fa287d4903d5e5a06a8a"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-8.json",
+      "sha256": "7bdddb5afafe620fc877cee53e27445158b95a6fcb58d37063fdfbe465aec355"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-8.pickle",
+      "sha256": "45c798945da18cb52f5d889287d181f541d98838df20b30e9753cf7ea0295931"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-9.json",
+      "sha256": "e736b8b40296468b8b9738e7dd9b7975515b952da74d244b692fc8b7a40cb8bd"
+    },
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3/awake_yield_behind/recordings/recording_20261211_010419.coordination/c0ba3dab6d994c3ab2db55f7cca08e83-9.pickle",
+      "sha256": "cbe3dbc561be172a4c8c335b1cefdd2882ab45a398bc01d2ff726292fb51b017"
+    }
+  ]
+}

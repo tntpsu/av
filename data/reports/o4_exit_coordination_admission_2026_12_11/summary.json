@@ -1,6 +1,6 @@
 {
   "schema_version": "exit_coordination_admission_checkpoint_v1",
-  "status": "ACTIVE_NOT_QUALIFIED",
+  "status": "MODEL_QUALIFIED_ENABLED_DRIVING_PENDING",
   "coordination_default": "off",
   "native_enabled_admission_exercised": false,
   "driving_release_complete": false,
@@ -706,7 +706,7 @@
     "focused_cancel_and_replay": "49 passed",
     "code_style_and_runbook": "PASS"
   },
-  "final_candidate": "Development-only1.2m/s future speed bound; fresh six-cell holdout still required. All18 earlier recordings excluded.",
+  "final_candidate": "C3 independent six-cell qualification PASS;1.2m/s future speed error and all other declared bounds; producer code unchanged from c72c0c7.",
   "runtime_budget": "50ms integration retained; complete synchronous assessment p50~80ms, native enabled timing remains unvalidated. Coarser models rejected.",
   "roadmap": "docs/agent/capability_roadmap.md",
   "active_contract": "docs/plans/exit-coordination-2026-12-10.md",
@@ -722,11 +722,32 @@
     "real rear/side sensing"
   ],
   "remaining": [
-    "independent model qualification",
-    "enabled targeted awake/asleep driving and recovery/controls",
+    "enabled targeted awake/asleep driving and runtime timing",
+    "recovery, safety negatives and controls",
     "full frozen broader overnight release",
-    "final exact-head CI"
+    "exact final-head CI"
   ],
-  "storage": "~16.5GiB free;15GiB reserve. Specific cache approval and larger release destination pending.",
-  "published_data": "/Users/philtullai/av/data/training_recordings/exit_coordination_admission_development_20261211/publication-manifest.json"
+  "storage": "~15GiB free;15GiB reserve. App cache proposal approval and larger release destination pending. Owned generated cache cleanup performed; all evidence retained.",
+  "published_data": "/Users/philtullai/av/data/training_recordings/exit_coordination_admission_development_20261211/publication-manifest.json",
+  "updated_at": "2026-12-11T01:27:07.383719-05:00",
+  "c3": {
+    "independent_model_qualification": "PASS",
+    "physical_source_cells_passed": 6,
+    "model_cells_passed": 6,
+    "scored_future_points": 33625,
+    "envelope_violations": 0,
+    "receipt_sha256": "010d30bb4a4c11d011aae162f5f9b4adabc9eb956b76286e2b1cf516344b9d3a",
+    "minimum_camera_availability_pct": 99.68135953266065,
+    "minimum_scored_layer": 99.53819629294719,
+    "first_command_maximum_absolute_error": 1.0160709051909578e-08,
+    "partition": "independent_holdout;not_development_training",
+    "raw_data_location": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3",
+    "all_raw_recordings_sidecars_and_frozen_sources_preserved": true
+  },
+  "enabled_comparison": "Four120s cells frozen: enabled/off in identical world, awake/asleep. Not acquired; storage guard blocks until sufficient space.",
+  "exact_head_code_ci": {
+    "head": "c72c0c7442c45a3a96e7b5dd169df57ada2aad57",
+    "status": "PASS",
+    "run_id": 48723959213
+  }
 }
