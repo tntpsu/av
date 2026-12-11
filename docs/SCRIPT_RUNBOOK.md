@@ -2,6 +2,12 @@
 
 Single source of truth for what each top-level script does, when to use it, and whether it launches Unity.
 
+Exit coordination model development uses an explicit behavior.route_intent.coordination_mode: shadow overlay with yield_behind enabled. Off is the default; active admission is not implemented by this mode. The adapter freezes current production longitudinal/ACC/radar/speed/yield owners, previous sent-command history and supported IDM actors before control. A bounded background process calculates forecasts sampled at the existing confirmation period and execution-state changes. Sampling grants no command/admission authority. Counterfactual commit-now, executed keep/yield and executed commit/continuation have distinct roles; unavailable inputs/errors stay visible.
+
+Preserve each DRIVE.coordination directory beside its DRIVE.h5. It contains immutable input snapshots and complete forecast JSON artifacts; small HDF references carry their hashes, original recording/native frame and completion epoch. Historical completion cannot become a current admission result. The analyzer checks the artifacts and grades at the original source row; keep forecasts are censored at a later observed lane-change transition. The failed synchronous second development candidate is retained and receives no physical/calibration credit; background acquisition still needs its own prospective physical/source checks.
+
+Use python tools/analyze/analyze_coordinated_prediction.py DRIVE.h5 --output NEW_DIRECTORY to compare executed shadow forecasts against later direct native body station/speed and complete simulated actor observations. Counterfactual paths are counted but never scored as an execution that did not occur. Original body times/identities are preserved, model-domain exits/missing future observations are counted separately, and correlated forecast/horizon samples are not independent trials. Output report.json/errors.json are model-development statistics, not admission qualification. The CLI launches no simulator and hashes its source recording before/after reading. Sources and expected cells must be frozen before any native acquisition using the existing private-player/backup protocol.
+
 If you are unsure which command to run, start here first.
 
 ## Quick Intent Map

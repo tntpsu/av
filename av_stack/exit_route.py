@@ -24,7 +24,7 @@ class ExitRouteRuntime:
     def __init__(self,config,track_path):
         from route_execution_contract import resolved_exit_config
         self.cfg=resolved_exit_config(config['behavior']['route_intent']);self.config=config;self.track_path=Path(track_path).resolve()
-        allowed={'enabled','mode','connection_id','requested','request_station_m','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','track_path','track_sha256','yield_behind'}
+        allowed={'enabled','mode','connection_id','requested','request_station_m','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','track_path','track_sha256','yield_behind','coordination_mode'}
         if set(self.cfg)-allowed or self.cfg.get('enabled') is not True or self.cfg.get('mode')!='exit':raise ValueError('Explicit exit configuration required')
         if type(self.cfg.get('requested',True)) is not bool:raise ValueError('Explicit route request flag required')
         raw=self.track_path.read_bytes();self.track_yaml_source=raw.decode('utf-8');self.track_sha256=hashlib.sha256(raw).hexdigest();self.track=yaml.safe_load(raw)
@@ -41,6 +41,7 @@ class ExitRouteRuntime:
         self.initial_spawn=int(self.track.get('ego_lane',0));self.reset()
 
     def reset(self):
+        self.close()
         cfg=self.config['perception']['lane_feedback'];horizon=float(cfg.get('delivery_horizon_s',.2))
         reserve=.5*float(self.config['trajectory']['lateral_accel_budget_g'])*9.80665*(1+self.lane_cfg.tracking_overhead_ratio)*horizon**2
         self.estimator=JunctionFeedback(self.paint,self.topology.root_road_id,self.initial_spawn,JointSettings(**self.cfg['joint']),self.settings,ImageNoise(**cfg.get('image_noise',{})),localization_sigma_m=float(self.cfg['localization_sigma_m']),delivery_horizon_s=horizon,delivery_uncertainty_m=reserve)
@@ -49,8 +50,15 @@ class ExitRouteRuntime:
         self.last_intent=self.unavailable('initial_absence')
         self._monitor_epoch=None;self._monitor_row=None;self._traffic_ready=False;self._pending_images=[]
         self._decision_diagnostics=None
+        self._prediction_context=None
         from av_stack.exit_yield import ExitYieldRuntime
         self.yield_runtime=ExitYieldRuntime(self) if self.cfg['yield_behind'] else None
+        from av_stack.exit_coordination import ExitCoordinationRuntime
+        self.coordination_runtime=ExitCoordinationRuntime(self) if self.cfg['coordination_mode']=='shadow' else None
+
+    def close(self):
+        runtime=getattr(self,'coordination_runtime',None)
+        if runtime is not None:runtime.close()
 
     def snapshot(self):return self.topology.snapshot()
     def layout(self):return LaneLayout(self.estimator.map.lanes,self.estimator.map.lane_width_m,self.estimator.spawn_lane,self.estimator.road_id==self.topology.root_road_id and bool(self.track.get('lane_change_permitted',False)))
@@ -136,6 +144,7 @@ class ExitRouteRuntime:
         if self.aborted:self.last_intent.update(state='abort',reason=decision.reason,execution_state='abort',execution_connection_id=self.connection.id)
 
     def note_decision(self,planner,observation,decision,road_permitted,speed_context):
+        self._prediction_context=(observation,decision)
         # Optional telemetry only. Never call a planner/monitor update here.
         try:
             from av_stack.exit_diagnostics import describe
@@ -151,6 +160,18 @@ class ExitRouteRuntime:
                 command_authority=False,read_only=True,whole_maneuver_feasibility='not_evaluated',
                 time_s=observation.t if type(observation.t) in (int,float) and math.isfinite(observation.t) else None,outcome='unavailable',reason='diagnostic_error:'+type(error).__name__,
                 checks={},blockers=[],future_profile_alignment=dict(status='not_evaluated'))
+
+    def note_prediction(self,owner,speed_context,raw,first):
+        runtime=getattr(self,'coordination_runtime',None)
+        if runtime is None:return
+        context=getattr(self,'_prediction_context',None)
+        if context is None:
+            runtime.last=runtime.unavailable('current_decision_snapshot_required')
+            return
+        observation,decision=context
+        try:runtime.note(owner,observation,decision,speed_context,raw,first)
+        except Exception as error:
+            runtime.last=runtime.unavailable('prediction_error:'+type(error).__name__+':'+str(error),observation.t)
 
     def _may_handoff(self,owner,epoch):
         if self.committed or self.missed or self.aborted or not self.cfg.get('requested',True):return False
@@ -270,4 +291,11 @@ class ExitRouteRuntime:
         if row['state']=='unavailable' or now is None or diag is None or diag.get('time_s') is None or abs(diag['time_s']-now)>1e-6:
             diag=unavailable(row.get('reason','decision_snapshot_unavailable') if row['state']=='unavailable' else 'decision_snapshot_unavailable_or_epoch_mismatch',now)
         row['decision_diagnostics']=plain(diag)
+        runtime=getattr(self,'coordination_runtime',None)
+        if runtime is not None:
+            try:prediction=runtime.recording_result(now)
+            except Exception as error:prediction=runtime.unavailable('prediction_error:'+type(error).__name__+':'+str(error),now)
+            row['coordination_prediction']=plain(prediction)
+            try:runtime.note_command(now,command)
+            except Exception as error:row['coordination_prediction']=runtime.unavailable('command_history_error:'+type(error).__name__,now)
         return json.dumps(row,allow_nan=False,separators=(',',':'))

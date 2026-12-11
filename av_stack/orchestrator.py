@@ -9859,6 +9859,17 @@ class AVStack:
                 # T-G2-ROLLBACK-UNSIGNED-SPEED: the longitudinal controller's standstill hold also brakes against a backward roll |v| cannot show.
                 _v_signed = signed_longitudinal_speed(vehicle_state_dict)
                 self.controller.longitudinal_controller.rolling_back = bool(_v_signed is not None and _v_signed < -ROLLBACK_SPEED_MPS)
+                _coord_route = getattr(self, '_exit_route_runtime', None)
+                if _coord_route is not None and getattr(_coord_route, 'coordination_runtime', None) is not None:
+                    from behavior.coordinated_prediction import FirstControl
+                    _coord_route.note_prediction(self, gov, vehicle_state_dict, FirstControl(
+                        reference_point.get('velocity'), _reference_accel_for_ctrl,
+                        _acc_state_code_now, _idm_accel_shadow,
+                        bool(_route_idm_to_ctrl and not _route_exit_accel),
+                        bool(getattr(self, 'emergency_stop_latched', False)),
+                        control_dt, reference_point.get('curvature'),
+                        reference_point.get('min_speed_floor'), fv.get('smoothed_grade', 0.0),
+                    ))
                 # Get control command with metadata for recording
                 control_command = self.controller.compute_control(
                     current_state,
@@ -14305,6 +14316,13 @@ class AVStack:
     def stop(self):
         """Stop AV stack."""
         self.running = False
+        _coord_route = getattr(self, '_exit_route_runtime', None)
+        _close_prediction = getattr(_coord_route, 'close', None)
+        if callable(_close_prediction):
+            try:
+                _close_prediction()
+            except Exception as exc:
+                logger.warning("Exit prediction worker cleanup failed: %s", exc)
         
         if self.recorder and callable(getattr(self.recorder, 'set_control_trace_tail', None)):
             try:

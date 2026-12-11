@@ -47,9 +47,11 @@ class ExitYieldRuntime:
         ):
             raise ValueError("Yield preparation requires explicit fixed actor lanes")
         self.last = dict(state="idle", reason="initial", cap_mps=None)
+        self.current_observation = None
 
     def unavailable(self, reason):
         self.planner.reset()
+        self.current_observation = None
         self.last = dict(
             schema_version="exit_yield_v1",
             state="unavailable",
@@ -150,5 +152,6 @@ class ExitYieldRuntime:
                 and not changing
             ),
         )
+        self.current_observation = obs
         self.last = self.planner.step(obs, normal_target)
         return self.last

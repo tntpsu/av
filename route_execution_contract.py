@@ -4,7 +4,7 @@ import math
 
 SCHEMA='exit_route_execution_v1'
 STATES=frozenset(('approach','prepare_exit','exit_selected','exit_following','missed_exit','abort','unavailable'))
-CONFIG_KEYS=frozenset(('enabled','mode','connection_id','requested','request_station_m','track_path','track_sha256','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','yield_behind'))
+CONFIG_KEYS=frozenset(('enabled','mode','connection_id','requested','request_station_m','track_path','track_sha256','surface_path','surface_sha256','specification_sha256','joint','localization_sigma_m','yield_behind','coordination_mode'))
 
 
 def resolved_exit_config(raw):
@@ -12,7 +12,10 @@ def resolved_exit_config(raw):
     result=deepcopy(raw)
     if type(result.get('enabled')) is not bool or result.get('mode')!='exit':raise ValueError('Explicit exit mode/enabled flag required')
     result.setdefault('yield_behind',False)
+    result.setdefault('coordination_mode','off')
+    if result['coordination_mode'] not in ('off','shadow'):raise ValueError('Only off/shadow coordination is implemented')
     if type(result['yield_behind']) is not bool:raise ValueError('Explicit yield flag required')
+    if result['coordination_mode']=='shadow' and not result['yield_behind']:raise ValueError('Shadow coordination requires the current yield observation adapter')
     result.setdefault('requested',True);result.setdefault('request_station_m',0.)
     if type(result['requested']) is not bool:raise ValueError('Explicit exit request flag required')
     if not result['enabled']:return result
@@ -44,6 +47,16 @@ def validate_exit_row(row):
             value=row.get(key)
             if type(value) not in (float,int) or not math.isfinite(value) or value<0:raise ValueError('Invalid native exit epoch/station')
     if 'decision_diagnostics' in row:validate_decision_diagnostics(row['decision_diagnostics'])
+    if 'coordination_prediction' in row:
+        value=row['coordination_prediction']
+        if not isinstance(value,dict) or value.get('schema_version')!='coupled_motion_prediction_v1' or value.get('command_authority') is not False or value.get('qualified_for_admission') is not False or value.get('state') not in ('unavailable','not_sampled','shadow'):
+            raise ValueError('Shadow prediction cannot authorize admission')
+        if value.get('delivery_kind')=='bounded_background_snapshot':
+            source=value.get('source_time_s');recorded=value.get('recorded_time_s')
+            if (type(source) not in (float,int) or type(recorded) not in (float,int)
+                or not math.isfinite(source) or not math.isfinite(recorded) or not 0<=source<=recorded
+                or type(value.get('source_recording_frame')) is not int or value['source_recording_frame']<0):
+                raise ValueError('Background observation needs original and delivery identities')
     return row
 
 
