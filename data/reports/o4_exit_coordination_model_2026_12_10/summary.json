@@ -1,0 +1,483 @@
+{
+  "schema_version": "exit_coordination_model_development_v1",
+  "created_at": "2026-12-10T21:39:06.530077-05:00",
+  "behavior": "B05",
+  "branch": "codex/exit-coordination",
+  "baseline": "06b3718fe94a43dfd07e9d6e05b6dfcfe59c4378",
+  "checkpoint_scope": "Behavior/capability roadmap and private coupled model observations; no runtime admission",
+  "default_coordination_mode": "off",
+  "supported_opt_in_mode": "shadow",
+  "command_authority": false,
+  "qualified_for_admission": false,
+  "exit_coordination_goal_complete": false,
+  "onramp_execution_started": false,
+  "complete_release_qualification": "PENDING",
+  "candidates": [
+    {
+      "id": "model-c1",
+      "source_pins": 1199,
+      "cells": [
+        {
+          "id": "awake_yield_behind",
+          "acquisition_valid": true,
+          "physical_status": "PASS",
+          "physical_failures": [],
+          "raw_sha256": "907218d223fac0064f309eaaa72622531193c4d05c8195419fd540c98384e701",
+          "original_raw_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/artifacts/model-c1/awake_yield_behind/recordings/recording_20261210_200757.h5",
+          "published_development_path": "/Users/philtullai/av/data/training_recordings/exit_coordination_model_development_20261210/model-c1/awake_yield_behind/recording_20261210_200757.h5",
+          "calibration_development_usable": false,
+          "final_holdout_credit": false,
+          "admission_credit": false,
+          "release_credit": false,
+          "camera_availability_pct": 99.8592210229939,
+          "station_3sigma_pct": 100.0,
+          "minimum_scored_layer": 99.67129784548429,
+          "first_command_error": null,
+          "forecast_roles": {
+            "counterfactual_commit_now": 21,
+            "executed_commit": 1,
+            "executed_continuation": 8
+          },
+          "scored_future_points": 1170
+        },
+        {
+          "id": "asleep_yield_behind",
+          "acquisition_valid": true,
+          "physical_status": "PASS",
+          "physical_failures": [],
+          "raw_sha256": "e938e2f708fbf0823db442c8c85e46795f2024c8380a7f16912f6318a5db4700",
+          "original_raw_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/artifacts/model-c1/asleep_yield_behind/recordings/recording_20261210_200944.h5",
+          "published_development_path": "/Users/philtullai/av/data/training_recordings/exit_coordination_model_development_20261210/model-c1/asleep_yield_behind/recording_20261210_200944.h5",
+          "calibration_development_usable": false,
+          "final_holdout_credit": false,
+          "admission_credit": false,
+          "release_credit": false,
+          "camera_availability_pct": 99.55849889624724,
+          "station_3sigma_pct": 100.0,
+          "minimum_scored_layer": 99.68251954021048,
+          "first_command_error": null,
+          "forecast_roles": {
+            "counterfactual_commit_now": 21,
+            "executed_commit": 1,
+            "executed_continuation": 8
+          },
+          "scored_future_points": 1170
+        }
+      ],
+      "original_source_bundle": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/artifacts/model-c1/frozen-source-bundle-manifest.json"
+    },
+    {
+      "id": "model-c2",
+      "source_pins": 1200,
+      "cells": [
+        {
+          "id": "awake_yield_behind",
+          "acquisition_valid": true,
+          "physical_status": "NOT_MET",
+          "physical_failures": [
+            "actor_body_overlap_under_station_bound",
+            "empirical_three_sigma_coverage",
+            "native_moving_camera_availability",
+            "nearby_traffic_not_in_all_lanes",
+            "scored_layer_below95",
+            "selected_actor_pair_changed_before_commit",
+            "traffic_not_sufficiently_nearby"
+          ],
+          "raw_sha256": "17e8f04ab1132b00f47fbaf402c0959f39a757d796dd8b3ac33e2781cdc5161c",
+          "original_raw_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/artifacts/model-c2/awake_yield_behind/recordings/recording_20261210_205315.h5",
+          "published_development_path": "/Users/philtullai/av/data/training_recordings/exit_coordination_model_development_20261210/model-c2/awake_yield_behind/recording_20261210_205315.h5",
+          "calibration_development_usable": false,
+          "final_holdout_credit": false,
+          "admission_credit": false,
+          "release_credit": false,
+          "camera_availability_pct": 94.8779320248923,
+          "station_3sigma_pct": 98.18007662835248,
+          "minimum_scored_layer": 27.058303586702237,
+          "first_command_error": {
+            "count": 65,
+            "mean": 1.1415070840115577e-09,
+            "p50_abs": 3.4349109667708433e-10,
+            "p95_abs": 3.5762786898541066e-09,
+            "maximum_abs": 6.390683371382266e-09,
+            "minimum": 0.0,
+            "maximum": 6.390683371382266e-09
+          },
+          "forecast_roles": {
+            "counterfactual_commit_now": 28,
+            "executed_keep": 28,
+            "executed_commit": 1,
+            "executed_continuation": 8
+          },
+          "scored_future_points": 5176
+        },
+        {
+          "id": "asleep_yield_behind",
+          "acquisition_valid": true,
+          "physical_status": "NOT_MET",
+          "physical_failures": [
+            "body_not_in_exit_lane_before_no_cross_boundary",
+            "independent_moving_estimate_coverage",
+            "missing_blockage_yield_or_commit",
+            "native_moving_camera_availability",
+            "physical_exit_not_completed",
+            "reactive_actor_interaction_not_exercised",
+            "scored_layer_below95"
+          ],
+          "raw_sha256": "98d8bcc3fe0b166fdb7c5dd1e70a70b9547419946e1eb217a0502c19f659d036",
+          "original_raw_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/artifacts/model-c2/asleep_yield_behind/recordings/recording_20261210_205525.h5",
+          "published_development_path": "/Users/philtullai/av/data/training_recordings/exit_coordination_model_development_20261210/model-c2/asleep_yield_behind/recording_20261210_205525.h5",
+          "calibration_development_usable": false,
+          "final_holdout_credit": false,
+          "admission_credit": false,
+          "release_credit": false,
+          "camera_availability_pct": 91.45833333333333,
+          "station_3sigma_pct": 100.0,
+          "minimum_scored_layer": 16.515088887405582,
+          "first_command_error": {
+            "count": 8,
+            "mean": 1.887582649548775e-09,
+            "p50_abs": 5.036165032771449e-10,
+            "p95_abs": 6.543097591515945e-09,
+            "maximum_abs": 6.543097591515945e-09,
+            "minimum": 1.248645419767105e-19,
+            "maximum": 6.543097591515945e-09
+          },
+          "forecast_roles": {
+            "counterfactual_commit_now": 4,
+            "executed_keep": 4
+          },
+          "scored_future_points": 123
+        }
+      ],
+      "original_source_bundle": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/artifacts/model-c2/frozen-source-bundle-manifest.json"
+    },
+    {
+      "id": "model-c3",
+      "source_pins": 1202,
+      "cells": [
+        {
+          "id": "awake_yield_behind",
+          "acquisition_valid": true,
+          "physical_status": "PASS",
+          "physical_failures": [],
+          "raw_sha256": "1e2d949f1eeb74f5866f2c86f5e29972e3bbf3ab8c630c42dc655b1dcd03c956",
+          "original_raw_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/artifacts/model-c3/awake_yield_behind/recordings/recording_20261210_211952.h5",
+          "published_development_path": "/Users/philtullai/av/data/training_recordings/exit_coordination_model_development_20261210/model-c3/awake_yield_behind/recording_20261210_211952.h5",
+          "calibration_development_usable": true,
+          "final_holdout_credit": false,
+          "admission_credit": false,
+          "release_credit": false,
+          "camera_availability_pct": 99.80573093734823,
+          "station_3sigma_pct": 100.0,
+          "minimum_scored_layer": 99.66340890411846,
+          "first_command_error": {
+            "count": 53,
+            "mean": 2.0661783795603733e-10,
+            "p50_abs": 8.394747744167042e-11,
+            "p95_abs": 6.451656223149804e-10,
+            "maximum_abs": 1.848709990648345e-09,
+            "minimum": 0.0,
+            "maximum": 1.848709990648345e-09
+          },
+          "forecast_roles": {
+            "counterfactual_commit_now": 22,
+            "executed_keep": 22,
+            "executed_commit": 1,
+            "executed_continuation": 8
+          },
+          "scored_future_points": 5048
+        },
+        {
+          "id": "asleep_yield_behind",
+          "acquisition_valid": true,
+          "physical_status": "PASS",
+          "physical_failures": [],
+          "raw_sha256": "e25a77e4e9b7fd2ccbb5572287997bde442a42adcbcc30687db6aec868199d26",
+          "original_raw_path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/artifacts/model-c3/asleep_yield_behind/recordings/recording_20261210_212139.h5",
+          "published_development_path": "/Users/philtullai/av/data/training_recordings/exit_coordination_model_development_20261210/model-c3/asleep_yield_behind/recording_20261210_212139.h5",
+          "calibration_development_usable": true,
+          "final_holdout_credit": false,
+          "admission_credit": false,
+          "release_credit": false,
+          "camera_availability_pct": 99.82355535950596,
+          "station_3sigma_pct": 100.0,
+          "minimum_scored_layer": 99.67424674075845,
+          "first_command_error": {
+            "count": 53,
+            "mean": 5.477257425771693e-10,
+            "p50_abs": 1.2212446765663687e-10,
+            "p95_abs": 3.3872501747911343e-09,
+            "maximum_abs": 3.7027269167433374e-09,
+            "minimum": 0.0,
+            "maximum": 3.7027269167433374e-09
+          },
+          "forecast_roles": {
+            "counterfactual_commit_now": 22,
+            "executed_keep": 22,
+            "executed_commit": 1,
+            "executed_continuation": 8
+          },
+          "scored_future_points": 5101
+        }
+      ],
+      "original_source_bundle": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/artifacts/model-c3/frozen-source-bundle-manifest.json"
+    }
+  ],
+  "validations": {
+    "affected": "101 passed;39.20s",
+    "full": "7445 passed16skipped8xfailed;290.90s;6workers",
+    "isolated": "4passed plus1existingXPASS;4.44s",
+    "source_pins": "1202 exact pins for c3 and immutable bundles for all candidates",
+    "legacy_plant_numerical_witnesses": "3 original-source command sequences preserved",
+    "native_dependencies": "129 unchanged; existing44native source checks reusable",
+    "runbook_sync": "PASS",
+    "new_python_lint": "PASS",
+    "claude_bytes": 44873
+  },
+  "retained_failures": {
+    "c1": "First version used fixed current control interval; descriptive model data only",
+    "c2": "Both physical/source failures retained; synchronous forecast work delayed camera delivery and caused native expiry safe stops",
+    "serial_suite": "Accidentally serial invocation interrupted to use established six-worker runner; no full/isolation credit",
+    "early_unit_failures": "All round logs retained in task artifact directory"
+  },
+  "source_preservation": {
+    "c1": "Nine edited source files reconstructed exactly against original SHA256; all1199pins verified and bundled",
+    "c2": "All1200source pins bundled before subsequent edits",
+    "c3": "All1202source pins bundled prospectively"
+  },
+  "assistance": [
+    "front camera lane feedback",
+    "front radar",
+    "simulated own sensors",
+    "assisted GNSS scalar map station",
+    "complete simulator actor identities/states and gt_lane_table side/rear"
+  ],
+  "model_limits": [
+    "identified model response is an estimate, not requested speed",
+    "fixed lane same direction IDM actors with declared fixed current desired speed",
+    "straight root road and source-bound production speed/ACC/radar/yield state",
+    "previous sent commands on original body epochs, not claimed native application-history equivalence",
+    "historical async completion remains non-authoritative",
+    "future-error envelope, continuation/recovery admission and independent holdout still pending"
+  ],
+  "next": [
+    "Freeze and validate a future error envelope on an independent holdout",
+    "Combine actual speed/traffic/body/timing with continuation/recovery",
+    "Integrate opt-in coordinated admission with unchanged current gaps, permission, confirmation and numeric bars",
+    "Run prospectively selected changed/threat/control driving, then complete separately frozen overnight qualification",
+    "Commit/push subsequent implementation and verify exact-final-head CI; finish B05 before B06"
+  ],
+  "logs": {
+    "assessment-prototype-round1.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/assessment-prototype-round1.log",
+      "sha256": "e9fd214f46e1ac09df4b020b8628263be47d39fc7c8d29d0e1c2f9f046a83df9",
+      "bytes": 843
+    },
+    "assessment-prototype-round2.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/assessment-prototype-round2.log",
+      "sha256": "b2a7031327ebf2744658443d814a3c71a3a36c53c65d345df6b70497b156bbfe",
+      "bytes": 99
+    },
+    "assessment-prototype-round3.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/assessment-prototype-round3.log",
+      "sha256": "3692b2615a2af4700edaf1d9161aacb3a61fe97edea32927d5e7c321d9052ad1",
+      "bytes": 99
+    },
+    "async-observer-round1.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/async-observer-round1.log",
+      "sha256": "4997662d8bde414e84476066705facad67c09687f75025b93f08321ecaf730e7",
+      "bytes": 880
+    },
+    "async-observer-round2.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/async-observer-round2.log",
+      "sha256": "015f140c5b6b87249c1ad760db6b0c1f9b12ca6f070cd3b970da95cf573b6885",
+      "bytes": 2100
+    },
+    "control-parity-round1.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/control-parity-round1.log",
+      "sha256": "dd84e73d183a00dce93df984404a39c9077381981d81175040f8fbca8705a476",
+      "bytes": 836
+    },
+    "format-round1.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/format-round1.log",
+      "sha256": "d3ac4b877c33045d19e0a47438719b6818b2b331165f06181acd7b2289716555",
+      "bytes": 225
+    },
+    "model-c3-conditional-probe-round2.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c3-conditional-probe-round2.log",
+      "sha256": "023bbb084eacb0afb7c552456940cfe7664ad9550597f481e9438b5511bd5e92",
+      "bytes": 1320
+    },
+    "model-owners-round1.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-owners-round1.log",
+      "sha256": "f46f5dfd5c5656654702f6249a4bbb00499d1f8f5d22956008ea252723038f1a",
+      "bytes": 961
+    },
+    "model-owners-round2.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-owners-round2.log",
+      "sha256": "88be4b1787baa3323f53912debc37f37cb487d1f474f3817acd113ecc3e6ebd0",
+      "bytes": 1490
+    },
+    "passive-runtime-round1.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/passive-runtime-round1.log",
+      "sha256": "0599e7ffd7cfc94e610a2abed2531ea158482e139127e8af281aa0ab7c5e900e",
+      "bytes": 3724
+    },
+    "passive-runtime-round2.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/passive-runtime-round2.log",
+      "sha256": "0ecabcd8a8fca5d07a0cf49c879505319f2edff94c9687cecfe98712051ba8cb",
+      "bytes": 6613
+    },
+    "passive-runtime-round3.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/passive-runtime-round3.log",
+      "sha256": "386ce311b0c7e1d8a9f964e7bee07fe59d1bf6856e8b948d569328ff27b9e125",
+      "bytes": 6613
+    },
+    "passive-runtime-round4.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/passive-runtime-round4.log",
+      "sha256": "9679abba55d66419bdbdce59a32a06fd7a6f502195fac6b5b015d890013c2113",
+      "bytes": 593
+    },
+    "passive-runtime-round5.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/passive-runtime-round5.log",
+      "sha256": "e811f9098bf90a309ed8a53a685c8ae9e3338e8cecaaa64d862ae00bbc52ecb9",
+      "bytes": 2234
+    },
+    "prediction-round1.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/prediction-round1.log",
+      "sha256": "78ef9583e9a650ff904de5e4b0c81b9ec7c919f260a01733e2cb92bf7b36a649",
+      "bytes": 657
+    },
+    "prediction-round2.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/prediction-round2.log",
+      "sha256": "aeecfcbddfaa97188aa6e2b6d33a8eb5c247f2834d04ad40f3c6845da565f7eb",
+      "bytes": 2626
+    },
+    "model-c1-acquisition.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c1-acquisition.log",
+      "sha256": "084a60651c58458341d28e5696aa6620047d56880c9c3a1b277dc2fa512fac2f",
+      "bytes": 208
+    },
+    "model-c1-assessment.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c1-assessment.log",
+      "sha256": "d2bc321a08e18e92b7df2a7bd8af788118db9b696e35cc2a7388cbc28c5b72bf",
+      "bytes": 5832
+    },
+    "model-c2-acquisition.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c2-acquisition.log",
+      "sha256": "e3a725df71dc72addfb06cd355cf18d83143610c76b30612363c82d4776ec869",
+      "bytes": 208
+    },
+    "model-c2-affected.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c2-affected.log",
+      "sha256": "2b3d7c4b73e4eb0aaa04706cfdf4ce1ba78117c3bc98513ebfd267754474d9ad",
+      "bytes": 3911
+    },
+    "model-c2-assessment.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c2-assessment.log",
+      "sha256": "465f42eed851dd2f7ade34ed5e195a66bf385760675a043fb8f757f10173d7e9",
+      "bytes": 738
+    },
+    "model-c2-diagnostic.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c2-diagnostic.log",
+      "sha256": "897105cba547bda6a817f09a066bde56af81a0823529e69db4fa9a8d2b351c61",
+      "bytes": 792
+    },
+    "model-c2-format.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c2-format.log",
+      "sha256": "5be84cd0063b1565ade01f716e46e93a3f9c2fc9a2ee4e85cc0d9fc335c383aa",
+      "bytes": 366
+    },
+    "model-c2-full-python-parallel.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c2-full-python-parallel.log",
+      "sha256": "6b15f7ba7419311fa871688903315974836e51f759261fb463eb452a1b8ceef2",
+      "bytes": 1834023
+    },
+    "model-c2-full-python.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c2-full-python.log",
+      "sha256": "c35f92639eb9b3ba5681ac697753733a177ef5c1b2d8458237112adbdca8fe8a",
+      "bytes": 81270
+    },
+    "model-c2-isolated.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c2-isolated.log",
+      "sha256": "059c74156f2e9af2e0ff16808d973abb4d7126e1bfbe06fa93bb0398c5620769",
+      "bytes": 1069
+    },
+    "model-c2-preparation.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c2-preparation.log",
+      "sha256": "f6eb6e777c7bd0f43b5c59d416161b53f80de95eacc8c98650c857b973267b87",
+      "bytes": 158
+    },
+    "model-c3-acquisition.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c3-acquisition.log",
+      "sha256": "416bca30316d65a221269782d980dd110fd97c7918b221d858e0d00623b8de2f",
+      "bytes": 208
+    },
+    "model-c3-assessment.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c3-assessment.log",
+      "sha256": "3783df77e3e95834fac69e975cb684ce0a8cb1a71b74b3061bf3fbaa452009b1",
+      "bytes": 5852
+    },
+    "model-c3-conditional-probe.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c3-conditional-probe.log",
+      "sha256": "733d90b31dd4d3522a30d840fe20266d87475e98c5d9dd24e5fab5946675ba95",
+      "bytes": 784
+    },
+    "model-c3-full-python.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c3-full-python.log",
+      "sha256": "01eae6a376753abe7872a270b2329970c05f4c5dc29902797595109a7285d51c",
+      "bytes": 1835919
+    },
+    "model-c3-isolated.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c3-isolated.log",
+      "sha256": "7afb14694ac19c6ea084b1369c19f4a21a50171ec58b1a385dd7f67814ebc384",
+      "bytes": 1069
+    },
+    "model-c3-preparation.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-c3-preparation.log",
+      "sha256": "904d3b9e4504a01b33b110d06ffe573c36c072fe07f08f7160cf56bc1d2d13dd",
+      "bytes": 158
+    },
+    "model-checkpoint-preparation.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/model-checkpoint-preparation.log",
+      "sha256": "efe42a3367f0b249750db2e4d831867e5e4f2ab36e2511450f591976003c8d82",
+      "bytes": 237
+    },
+    "shadow-affected-final.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/shadow-affected-final.log",
+      "sha256": "a2f1b5034bb69cbad97a83dbe7e090d9f87bcf0317dccdafd50b0d319b2904a7",
+      "bytes": 3965
+    },
+    "shadow-full-python.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/shadow-full-python.log",
+      "sha256": "b581745b81020c267f9f15d1f38ac1d2bbea38d402aeb78e52325cb26f6dd6b4",
+      "bytes": 1830271
+    },
+    "shadow-isolated-preparation-overlap.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/shadow-isolated-preparation-overlap.log",
+      "sha256": "803cc0b563231c92cd2c22fdc91e0d136804b83db4e8a80a119330d6407d663f",
+      "bytes": 1069
+    },
+    "shadow-isolated.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/shadow-isolated.log",
+      "sha256": "364a7c5374d18ad8a546a1b563a74277df05902bc834876ae7070df50320c72b",
+      "bytes": 1069
+    },
+    "lint-shadow-final.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/lint-shadow-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "lint-shadow.log": {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/lint-shadow.log",
+      "sha256": "77c9fb5c11f6b3917c8fc4d4580373adb6cadfc7870f828aad18f904e56a72df",
+      "bytes": 1498
+    }
+  },
+  "published_data": "/Users/philtullai/av/data/training_recordings/exit_coordination_model_development_20261210/publication-manifest.json",
+  "roadmap": "docs/agent/capability_roadmap.md",
+  "contract": "docs/plans/exit-coordination-2026-12-10.md",
+  "notes": "Forecast/horizon samples within each drive are correlated; descriptive counts are not independent trials.",
+  "publication_validation": "SHA256 verified originals and copies; both c3 artifacts regraded from published relative paths with identical model statistics",
+  "checkpoint_status": "OBSERVATION_MODEL_DEVELOPMENT_PASSED; ADMISSION_AND_MILESTONE_RELEASE_PENDING"
+}

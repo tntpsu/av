@@ -1,0 +1,43 @@
+{
+  "cell": {
+    "id": "awake_no_gap",
+    "case": {
+      "id": "no_gap",
+      "track": "tracks/exits/o4_heavy_blocked_exit.yml",
+      "expected": "mainline",
+      "physical_case": "blocked_exit",
+      "duration_s": 120,
+      "requested": true,
+      "yield_behind": true,
+      "level": "heavy",
+      "request_station_m": 400.0,
+      "require_ego_response": false
+    },
+    "regime": "awake",
+    "assets": {
+      "native_manifest": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/assets/no_gap/native-manifest.json",
+      "overlay": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/assets/no_gap/route-overlay.yaml",
+      "track": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/repo/tracks/exits/o4_heavy_blocked_exit.yml",
+      "track_sha256": "4a43fbdc7f4c2bf35c9593f474f8989172dbc08138febe795e4635f8daa9a59a",
+      "surface_sha256": "431dbde5ba8afbbc0285a7329fc79c2fe2872f1e1393b8793f9d1f74998e345d",
+      "geometry_sha256": "0488e40915d003064a07726de9ee4f92bc2c4e813de4ce64cad1cae9db110ad2",
+      "physical_exit_qualified": false
+    },
+    "duration_s": 120
+  },
+  "started_at": "2026-12-10T10:56:29.833511-05:00",
+  "finished_at": "2026-12-10T10:58:36.368204-05:00",
+  "acquisition_valid": true,
+  "failures": [],
+  "returncode": 0,
+  "physical_display_wakes": [],
+  "external_display_interactions": [],
+  "recordings": [
+    {
+      "path": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/yield-behind-20261210/artifacts/candidate1/awake_no_gap/recordings/recording_20261210_105632.h5",
+      "sha256": "038e2483c78b144f64c3ee33f7e1c58772f4e1b011e2b61c471c6579026523ae"
+    }
+  ],
+  "purpose": "targeted design; yield behind adjacent car; no original-road full qualification",
+  "qualifying_full_milestone": false
+}
