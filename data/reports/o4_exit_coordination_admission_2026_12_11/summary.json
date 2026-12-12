@@ -1,8 +1,8 @@
 {
   "schema_version": "exit_coordination_admission_checkpoint_v1",
-  "status": "MODEL_QUALIFIED_ENABLED_DRIVING_PENDING",
+  "status": "MODEL_QUALIFIED_ENABLED_DRIVING_NOT_MET",
   "coordination_default": "off",
-  "native_enabled_admission_exercised": false,
+  "native_enabled_admission_exercised": true,
   "driving_release_complete": false,
   "cells": [
     {
@@ -729,7 +729,7 @@
   ],
   "storage": "~15GiB free;15GiB reserve. App cache proposal approval and larger release destination pending. Owned generated cache cleanup performed; all evidence retained.",
   "published_data": "/Users/philtullai/av/data/training_recordings/exit_coordination_admission_development_20261211/publication-manifest.json",
-  "updated_at": "2026-12-11T01:27:07.383719-05:00",
+  "updated_at": "2026-12-12T11:55:50.257270-05:00",
   "c3": {
     "independent_model_qualification": "PASS",
     "physical_source_cells_passed": 6,
@@ -744,10 +744,83 @@
     "raw_data_location": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/holdout-c3",
     "all_raw_recordings_sidecars_and_frozen_sources_preserved": true
   },
-  "enabled_comparison": "Four120s cells frozen: enabled/off in identical world, awake/asleep. Not acquired; storage guard blocks until sufficient space.",
+  "enabled_comparison": {
+    "status": "STOPPED_AFTER_FUNCTIONAL_FAILURE",
+    "completed": [
+      "awake_enabled"
+    ],
+    "remaining": [
+      "awake_off",
+      "asleep_enabled",
+      "asleep_off"
+    ],
+    "unchanged_retry_allowed": false
+  },
   "exact_head_code_ci": {
     "head": "c72c0c7442c45a3a96e7b5dd169df57ada2aad57",
     "status": "PASS",
     "run_id": 48723959213
+  },
+  "enabled_driving_attempt": {
+    "status": "NOT_MET",
+    "scope": "first enabled targeted design attempt; no full release credit",
+    "acquired_at": "2026-12-12T11:39:18.683920-05:00",
+    "producer_commit": "cc32ba405e0c15062f28c9e6fbb91f87afb38f81",
+    "plan_sha256": "853c3f78ad7301503058f99f98d5dc1a43bcbf79feea14c42723a0c7ed496140",
+    "source_pins_verified": 1239,
+    "source_producers_changed": false,
+    "physical_exit_completed": false,
+    "commits": 0,
+    "failures": [
+      "actor_body_overlap_under_station_bound",
+      "body_not_in_exit_lane_before_no_cross_boundary",
+      "empirical_three_sigma_coverage",
+      "missing_blockage_yield_or_commit",
+      "native_moving_camera_availability",
+      "physical_exit_not_completed",
+      "scored_layer_below95",
+      "traffic_not_sufficiently_nearby",
+      "exactly_one_commit_required"
+    ],
+    "moving_camera_command_availability_pct": 86.66092943201377,
+    "station_empirical_three_sigma_pct": 88.7263339070568,
+    "expired_feedback_commands": 1501,
+    "route_unavailable_frames": 1483,
+    "localization_age_exceeded_frames": 1478,
+    "synchronous_assessment_planning_ms_observed": [
+      75.19970703125,
+      109.68
+    ],
+    "recorded_decisions": {
+      "blocked": 22,
+      "pass_count": 4,
+      "unavailable": 1131,
+      "absent": 1483
+    },
+    "first_localization_rejection": {
+      "frame": 592,
+      "innovation_squared": 47.204784943164604,
+      "last_accepted_age_s": 0.1399999503968239
+    },
+    "first_following_localization_age_stop_frame": 594,
+    "interpretation": "Admission computation is followed by rejected localization innovations and extended localization-age safe stops. Timing/source handoff is the next measured bottleneck; a complete causal fix remains unproven.",
+    "rejected_shortcut": "Exact polynomial-enclosure caching has zero cache hits in three recorded snapshots; output identity alone does not establish a useful speedup. Not adopted.",
+    "next_gate": [
+      "Reproduce localization/command/source-epoch handoff offline on the retained frame sequence",
+      "Remove or bound admission cost on the command path while retaining exact live source validity and current confirmation/abort owners",
+      "Preserve the original model, freshness, uncertainty, body/braking, comfort and scoring gates",
+      "Freeze a changed candidate and source/qualification compatibility before new targeted native testing",
+      "Complete enabled/off awake/asleep comparison and registered threats/controls; then full frozen qualification on external storage"
+    ],
+    "remaining_cells_not_run": [
+      "awake_off",
+      "asleep_enabled",
+      "asleep_off"
+    ],
+    "no_unchanged_native_retry": true,
+    "raw_recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-admission-20261210/artifacts/admission-c1/awake_enabled/recordings/recording_20261212_113922.h5",
+    "raw_recording_sha256": "0ff1553630f525e32e401c75c116d641e4024c1332a2120f7bd84e20f04bf680",
+    "raw_and_sidecars_retained": true,
+    "assistance": "Native fixed-lane actors, gt_lane_table, simulator own sensors and GNSS station; no new sensors. Forecast guidance uses only current traffic, not future YAML profiles."
   }
 }
