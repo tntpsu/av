@@ -34,6 +34,11 @@ NC='\033[0m' # No Color
 BRIDGE_URL="http://localhost:8000"
 BRIDGE_PORT=8000
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Keep storage supervision outside the existing launcher/cleanup process group.
+# Help is read-only; the child marker prevents recursive wrapping.
+if [ "${AV_STORAGE_GUARD_ACTIVE:-}" != "$SCRIPT_DIR" ] && [[ ! " $* " =~ " --help "|" -h " ]]; then
+    exec python3 -B "$SCRIPT_DIR/tools/nightly/storage_guard.py" run --repo "$SCRIPT_DIR" -- "$SCRIPT_DIR/start_av_stack.sh" "$@"
+fi
 VENV_PATH="$SCRIPT_DIR/venv"
 FORCE_KILL=false
 LAUNCH_UNITY=false
@@ -87,7 +92,7 @@ usage() {
     echo "  --spawn-at-ride-height BOOL           Start pose: rigidbody at static ride height (true, default) / origin on the road surface (false, legacy)"
     echo "  --traffic-vehicle-typed-visuals BOOL  Draw traffic actors as typed cars (true, default) / the legacy white box (false)"
     echo "  --camera-stride N      Record 1 camera image in N (storage only; default 1 = full rate, or AV_RECORD_CAMERA_STRIDE)"
-    echo "  --min-free-gb N        Refuse to launch with under N GB free on the recordings volume (default 15, or AV_MIN_FREE_GB; 0 = off)"
+    echo "  --min-free-gb N        Preserve N GiB free before/during capture; also reserve duration × 3.63 MB/s (default 15, or AV_MIN_FREE_GB; 0 = off)"
     echo "  --help, -h             Show this help message"
     echo ""
     echo "Start (passed through to av_stack/orchestrator.py):"

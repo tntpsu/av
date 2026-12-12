@@ -153,10 +153,13 @@ run_job() {
   PREFLIGHT_LOG="$RUNTIME/logs/sweep/preflight-$DATE.log"
   PREFLIGHT_REC_DIR="$RUNTIME/preflight_recordings"
   mkdir -p "$PREFLIGHT_REC_DIR"
+  python3 -B tools/nightly/storage_guard.py prune-preflight --pool "$PREFLIGHT_REC_DIR" --repo "$REPO" --apply \
+    || echo "preflight retention unavailable; preserving recordings"
   PREFLIGHT_START=$(date +%s)
+  PREFLIGHT_EXIT=0
   caffeinate -di ./start_av_stack.sh --force --skip-unity-build-if-clean \
     --duration 10 --track-yaml tracks/highway_65.yml \
-    --recording_dir "$PREFLIGHT_REC_DIR" > "$PREFLIGHT_LOG" 2>&1 || true
+    --recording_dir "$PREFLIGHT_REC_DIR" > "$PREFLIGHT_LOG" 2>&1 || PREFLIGHT_EXIT=$?
   PREFLIGHT_DT_P95=$(PREFLIGHT_START="$PREFLIGHT_START" PREFLIGHT_REC_DIR="$PREFLIGHT_REC_DIR" /opt/homebrew/bin/python3 - <<'PYEOF' 2>/dev/null || echo 9999
 import glob, os, sys
 import h5py, numpy as np
@@ -175,6 +178,9 @@ print(int(np.percentile(np.diff(ts), 95) * 1000))
 PYEOF
 )
   echo "preflight dt_p95: ${PREFLIGHT_DT_P95}ms (threshold <=250ms)"
+  python3 -B tools/nightly/storage_guard.py mark-preflight --pool "$PREFLIGHT_REC_DIR" \
+    --started "$PREFLIGHT_START" --dt-p95 "${PREFLIGHT_DT_P95:-9999}" --returncode "$PREFLIGHT_EXIT" \
+    || echo "preflight receipt unavailable; preserving recording"
   if [ "${PREFLIGHT_DT_P95:-9999}" -gt 250 ]; then
     export AV_NIGHTLY_NO_FRESH_E2E=1
     echo "PRE-FLIGHT FAIL — Step 2.5 fresh runs disabled tonight (env var set)"
