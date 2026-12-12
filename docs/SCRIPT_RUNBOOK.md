@@ -323,6 +323,42 @@ These scripts replay recordings offline and do not require Unity runtime interac
 - **Use when:** `python3 tools/speed_utilization.py <recording.h5>`, or via `analyze_drive_overall.py` (section "SPEED UTILISATION"). Nightly lateral sweep reports the vs-allowed median per track.
 - **Tests:** `tests/test_speed_utilization.py` (synthetic HDF5; eligibility rules, both ratios, attribution).
 
+### `tools/nightly/storage_guard.py` (2026-12-12)
+
+`start_av_stack.sh` now delegates to `tools/nightly/storage_guard.py run` before
+building or launching services. The helper reserves the requested duration at
+3.63 MB/s (full-rate 3.3 MB/s plus ten percent), in addition to the existing
+15 GiB free-space floor. It checks the actual recording destination, including
+custom directories. Missing external-drive links, unmounted `/Volumes` destinations or unreadable space refuse
+acquisition. Nightly captures require an explicit positive duration. Manual
+unbounded captures retain live floor supervision without a duration reservation;
+`--min-free-gb 0` remains an explicit opt-out.
+
+The supervisor checks actual free space every second. A floor breach or an
+unreadable volume terminates only its own launched process group, preserves the
+interrupted recording and returns nonzero even if launcher cleanup exits zero.
+The estimate is not a volume quota; other applications and buffered writes can
+consume space between checks. Sparse nightly image storage and all driving,
+freshness, uncertainty and scoring gates are unchanged.
+
+The lateral/ACC wrappers now prune the dedicated runtime `preflight_recordings`
+pool before their smoke test and write a digest receipt for its measured result.
+Healthy requires a successful launcher, passing cadence and a readable launch log
+without a Python traceback or storage interruption (cleanup may mask a child exit).
+Only receipted, unchanged **healthy** captures can later be deleted: keep the
+newest six, files younger than ten minutes, current references across registered
+worktrees/durable reports, and normally fourteen days, shortened toward a
+512 MiB logical pool bound. Failed, altered and legacy unreceipted files stay.
+An unmet bound is reported, never resolved by deleting protected evidence.
+Actual free-space change is reported separately from logical sizes.
+
+Preview with `python3 -B tools/nightly/storage_guard.py prune-preflight --pool
+/Users/philtullai/av_runtime/preflight_recordings --repo .` (one shell line);
+`--apply` enables deletion. Training, development and qualifying archives are
+outside this disposable pool. Their retirement needs a verified archive plan.
+Tests: `tests/test_capture_storage_guard.py`, existing recording-retention and
+nightly-run-guard suites. Job schedules remain unchanged.
+
 ### `tools/nightly/prune_recordings.py`
 
 - **Purpose:** nightly recording retention (2026-10-01, after `data/recordings` reached 156 GB and the disk 99 %). Deletes `data/recordings/recording_*.h5` that are NOT referenced anywhere in the repo (tests/fixtures, tests, tools, docs, .claude, config, tracks — goldens, ACC references, doc citations), NOT newer than `--keep-days` (14), NOT among the newest `--keep-per-track` (3) per `track_id`, and NOT written in the last 10 min. Dry run by default; `--apply` deletes.
