@@ -34,12 +34,27 @@ def option(args: list[str], name: str, default: str | None = None) -> str | None
     return value
 
 
+def require_external_mount(path: Path) -> None:
+    if path.is_absolute() and len(path.parts) >= 3 and path.parts[1] == "Volumes":
+        mount = Path(*path.parts[:3])
+        if not mount.is_mount():
+            raise OSError(f"External recording volume is not mounted: {mount}")
+
+
 def existing_volume(path: Path) -> Path:
+    require_external_mount(path)
     while not path.exists():
         if path.is_symlink():
             raise ValueError(f"Recording destination is an unavailable symlink: {path}")
         path = path.parent
+    require_external_mount(path.resolve())
     return path
+
+
+def destination_free(path: Path) -> int:
+    # Recheck on every poll, including mount roots left behind after an eject.
+    require_external_mount(path.resolve(strict=True))
+    return shutil.disk_usage(path).free
 
 
 def capture_budget(args: list[str], env: dict[str, str]) -> tuple[int, int]:
@@ -74,7 +89,7 @@ def stop_group(proc: subprocess.Popen, grace: float = 20) -> None:
 
 def supervise(command: list[str], *, volume: Path, reserve: int, budget: int,
               env: dict[str, str], free=None, poll_s: float = 1.0) -> int:
-    free = free or (lambda: shutil.disk_usage(volume).free)
+    free = free or (lambda: destination_free(volume))
     try:
         available = free()
     except OSError as error:
@@ -131,8 +146,13 @@ def preflight_pool(path: Path) -> Path:
     return path.resolve()
 
 
-def mark_preflight(pool: Path, started: float, dt_p95: int, returncode: int) -> list[str]:
+def mark_preflight(pool: Path, started: float, dt_p95: int, returncode: int, log: Path) -> list[str]:
     """Only newly measured healthy smoke captures become disposable later."""
+    if not math.isfinite(started) or started <= 0:
+        raise ValueError("A valid preflight start time is required")
+    text = log.read_text()  # Missing/unreadable log never marks anything disposable.
+    log_failed = any(s in text for s in ("Traceback (most recent call last)",
+                                        "CAPTURE_STORAGE stopped:", "CAPTURE_STORAGE refused:"))
     marked = []
     for p in pool.glob("recording_*.h5"):
         if p.is_symlink() or not p.is_file() or p.stat().st_mtime < started:
@@ -142,8 +162,9 @@ def mark_preflight(pool: Path, started: float, dt_p95: int, returncode: int) -> 
             continue
         with receipt.open("x") as stream:
             json.dump(dict(schema="nightly_preflight_v1", file=p.name, sha256=digest(p),
-                           healthy=returncode == 0 and 0 <= dt_p95 <= 250,
+                           healthy=returncode == 0 and not log_failed and 0 <= dt_p95 <= 250,
                            dt_p95_ms=dt_p95, returncode=returncode,
+                           log_sha256=hashlib.sha256(text.encode()).hexdigest(),
                            recorded_at=p.stat().st_mtime), stream)
         marked.append(p.name)
     return marked
@@ -210,6 +231,7 @@ def main(argv=None) -> int:
     mark.add_argument("--started", type=float, required=True)
     mark.add_argument("--dt-p95", type=int, required=True)
     mark.add_argument("--returncode", type=int, required=True)
+    mark.add_argument("--log", type=Path, required=True)
     prune = sub.add_parser("prune-preflight")
     prune.add_argument("--pool", type=Path, required=True)
     prune.add_argument("--repo", type=Path, required=True)
@@ -230,7 +252,7 @@ def main(argv=None) -> int:
         pool = preflight_pool(args.pool)
         pool.mkdir(parents=True, exist_ok=True)
         if args.action == "mark-preflight":
-            result = dict(marked=mark_preflight(pool, args.started, args.dt_p95, args.returncode))
+            result = dict(marked=mark_preflight(pool, args.started, args.dt_p95, args.returncode, args.log))
         else:
             sys.path.insert(0, str(args.repo))
             result = prune_preflight(pool, protected_names(args.repo), apply=args.apply)

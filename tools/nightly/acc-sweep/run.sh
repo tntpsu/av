@@ -210,7 +210,7 @@ PYEOF
 )
   echo "preflight dt_p95: ${PREFLIGHT_DT_P95}ms (threshold ≤250ms)"
   python3 -B tools/nightly/storage_guard.py mark-preflight --pool "$PREFLIGHT_REC_DIR" \
-    --started "$PREFLIGHT_START" --dt-p95 "${PREFLIGHT_DT_P95:-9999}" --returncode "$PREFLIGHT_EXIT" \
+    --started "$PREFLIGHT_START" --dt-p95 "${PREFLIGHT_DT_P95:-9999}" --returncode "$PREFLIGHT_EXIT" --log "$PREFLIGHT_LOG" \
     || echo "preflight receipt unavailable; preserving recording"
   if [ "${PREFLIGHT_DT_P95:-9999}" -gt 250 ]; then
     export AV_NIGHTLY_NO_FRESH_E2E=1

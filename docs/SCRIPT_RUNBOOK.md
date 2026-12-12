@@ -329,7 +329,7 @@ These scripts replay recordings offline and do not require Unity runtime interac
 building or launching services. The helper reserves the requested duration at
 3.63 MB/s (full-rate 3.3 MB/s plus ten percent), in addition to the existing
 15 GiB free-space floor. It checks the actual recording destination, including
-custom directories. Missing external-drive links or unreadable space refuse
+custom directories. Missing external-drive links, unmounted `/Volumes` destinations or unreadable space refuse
 acquisition. Nightly captures require an explicit positive duration. Manual
 unbounded captures retain live floor supervision without a duration reservation;
 `--min-free-gb 0` remains an explicit opt-out.
@@ -343,6 +343,8 @@ freshness, uncertainty and scoring gates are unchanged.
 
 The lateral/ACC wrappers now prune the dedicated runtime `preflight_recordings`
 pool before their smoke test and write a digest receipt for its measured result.
+Healthy requires a successful launcher, passing cadence and a readable launch log
+without a Python traceback or storage interruption (cleanup may mask a child exit).
 Only receipted, unchanged **healthy** captures can later be deleted: keep the
 newest six, files younger than ten minutes, current references across registered
 worktrees/durable reports, and normally fourteen days, shortened toward a

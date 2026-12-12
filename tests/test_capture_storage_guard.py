@@ -125,7 +125,9 @@ def test_marking_never_adopts_legacy_or_symlinked_recordings(tmp_path):
     new = smoke(tmp_path, "recording_20260402_000000.h5", age=0, managed=False)
     link = tmp_path / "recording_20260403_000000.h5"
     link.symlink_to(new)
-    marked = sg.mark_preflight(tmp_path, time.time() - 10, 200, 0)
+    log = tmp_path / "launch.log"
+    log.write_text("completed")
+    marked = sg.mark_preflight(tmp_path, time.time() - 10, 200, 0, log)
     assert marked == [new.name]
     assert not old.with_suffix(".preflight.json").exists()
     assert not link.with_suffix(".preflight.json").exists()
@@ -133,7 +135,17 @@ def test_marking_never_adopts_legacy_or_symlinked_recordings(tmp_path):
 
 def test_failed_launcher_cannot_mark_a_healthy_disposable_smoke(tmp_path):
     path = smoke(tmp_path, "recording_20260404_000000.h5", age=0, managed=False)
-    sg.mark_preflight(tmp_path, time.time() - 10, 200, 3)
+    log = tmp_path / "launch.log"
+    log.write_text("completed")
+    sg.mark_preflight(tmp_path, time.time() - 10, 200, 3, log)
+    assert json.loads(path.with_suffix(".preflight.json").read_text())["healthy"] is False
+
+
+def test_launcher_cleanup_zero_cannot_hide_a_traceback_from_retention(tmp_path):
+    path = smoke(tmp_path, "recording_20260405_000000.h5", age=0, managed=False)
+    log = tmp_path / "launch.log"
+    log.write_text("Traceback (most recent call last):\nerror\ncleanup exit 0")
+    sg.mark_preflight(tmp_path, time.time() - 10, 200, 0, log)
     assert json.loads(path.with_suffix(".preflight.json").read_text())["healthy"] is False
 
 
@@ -150,6 +162,23 @@ def test_missing_external_destination_is_not_measured_on_internal_parent(tmp_pat
     destination.symlink_to(tmp_path / "missing-ssd", target_is_directory=True)
     with pytest.raises(ValueError, match="unavailable symlink"):
         sg.existing_volume(destination / "recordings")
+
+
+def test_unmounted_explicit_external_destination_is_refused(monkeypatch):
+    monkeypatch.setattr(Path, "is_mount", lambda self: False)
+    with pytest.raises(OSError, match="not mounted"):
+        sg.existing_volume(Path('/Volumes/AV_Test_SSD/recordings'))
+
+
+def test_external_mount_is_rechecked_during_capture(monkeypatch):
+    monkeypatch.setattr(Path, "resolve", lambda self, **kwargs: self)
+    mounted = iter([True, False])
+    monkeypatch.setattr(Path, "is_mount", lambda self: next(mounted))
+    monkeypatch.setattr(sg.shutil, "disk_usage", lambda path: type('Usage', (), {'free': 100})())
+    path = Path('/Volumes/AV_Test_SSD/recordings')
+    assert sg.destination_free(path) == 100
+    with pytest.raises(OSError, match="not mounted"):
+        sg.destination_free(path)
 
 
 def test_reference_scan_covers_other_worktrees_and_durable_reports(tmp_path, monkeypatch):
