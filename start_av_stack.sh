@@ -34,11 +34,7 @@ NC='\033[0m' # No Color
 BRIDGE_URL="http://localhost:8000"
 BRIDGE_PORT=8000
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# Keep storage supervision outside the existing launcher/cleanup process group.
-# Help is read-only; the child marker prevents recursive wrapping.
-if [ "${AV_STORAGE_GUARD_ACTIVE:-}" != "$SCRIPT_DIR" ] && [[ ! " $* " =~ " --help "|" -h " ]]; then
-    exec python3 -B "$SCRIPT_DIR/tools/nightly/storage_guard.py" run --repo "$SCRIPT_DIR" -- "$SCRIPT_DIR/start_av_stack.sh" "$@"
-fi
+ORIGINAL_ARGS=("$@")
 VENV_PATH="$SCRIPT_DIR/venv"
 FORCE_KILL=false
 LAUNCH_UNITY=false
@@ -302,6 +298,12 @@ if [ "$MIN_FREE_GB" -gt 0 ]; then
         echo "  Launch anyway: --min-free-gb 0"
         exit 3
     fi
+fi
+
+# Preserve the launcher's original argument-validation order and diagnostics.
+# Reserve the duration before services/builds; supervise the child's own group.
+if [ "${AV_STORAGE_GUARD_ACTIVE:-}" != "$SCRIPT_DIR" ]; then
+    exec python3 -B "$SCRIPT_DIR/tools/nightly/storage_guard.py" run --repo "$SCRIPT_DIR" -- "$SCRIPT_DIR/start_av_stack.sh" "${ORIGINAL_ARGS[@]}"
 fi
 
 # Default: always build + run the standalone player.
