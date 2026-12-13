@@ -1,0 +1,14 @@
+{
+  "schema_version": "exit_coordination_exact_head_ci_receipt_v1",
+  "commit_sha": "c72c0c7442c45a3a96e7b5dd169df57ada2aad57",
+  "pr": "https://github.com/tntpsu/av/pull/13",
+  "event": "pull_request",
+  "run_id": 48723959213,
+  "run_number": 262,
+  "job_id": 149776842294,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/tntpsu/av/actions/runs/48723959213",
+  "all_required_steps_passed": true,
+  "scope": "Code CI only; independent model and enabled driving/full release remain separate."
+}

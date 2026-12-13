@@ -1,0 +1,373 @@
+{
+  "schema_version": "coordinated_prediction_validation_v1",
+  "status": "OBSERVED",
+  "evidence_scope": "model_development_on_executed_paths_only",
+  "source_recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/artifacts/model-c1/awake_yield_behind/recordings/recording_20261210_200757.h5",
+  "source_sha256": "907218d223fac0064f309eaaa72622531193c4d05c8195419fd540c98384e701",
+  "command_authority": false,
+  "qualified_for_admission": false,
+  "state_counts": {
+    "unavailable": 1464,
+    "not_sampled": 678,
+    "shadow": 30
+  },
+  "unavailable_and_unsampled_reasons": {
+    "current_prediction_unavailable_or_epoch_mismatch": 5,
+    "current_supported_yield_observation_required": 1457,
+    "unclipped_reference_state_required": 1,
+    "not_selected_for_model_observation": 678,
+    "adjacent_from_rest_candidate_required": 1
+  },
+  "forecasts": [
+    {
+      "frame": 401,
+      "source_time_s": 18.37999348781179,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 427,
+      "source_time_s": 19.399993126417233,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 450,
+      "source_time_s": 20.43999275793651,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 475,
+      "source_time_s": 21.519992375283447,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 498,
+      "source_time_s": 22.539992013888888,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 520,
+      "source_time_s": 23.55999165249433,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 544,
+      "source_time_s": 24.579991291099773,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 570,
+      "source_time_s": 25.619990922619046,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 594,
+      "source_time_s": 26.63999056122449,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 619,
+      "source_time_s": 27.679990192743762,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 643,
+      "source_time_s": 28.699989831349207,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 669,
+      "source_time_s": 29.719989469954648,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 691,
+      "source_time_s": 30.73998910856009,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 714,
+      "source_time_s": 31.759988747165533,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 740,
+      "source_time_s": 32.81998837159864,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 761,
+      "source_time_s": 33.83998801020408,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 784,
+      "source_time_s": 34.899987634637185,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 809,
+      "source_time_s": 35.919987273242626,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 831,
+      "source_time_s": 36.939986911848074,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 858,
+      "source_time_s": 37.959986550453515,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 880,
+      "source_time_s": 38.99998618197279,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 903,
+      "source_time_s": 40.01998582057823,
+      "role": "executed_commit",
+      "scored_points": 130,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 904,
+      "source_time_s": 40.07998579931973,
+      "role": "executed_continuation",
+      "scored_points": 130,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 928,
+      "source_time_s": 41.119985430839,
+      "role": "executed_continuation",
+      "scored_points": 130,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 952,
+      "source_time_s": 42.13998506944444,
+      "role": "executed_continuation",
+      "scored_points": 130,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 976,
+      "source_time_s": 43.199984693877546,
+      "role": "executed_continuation",
+      "scored_points": 130,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 994,
+      "source_time_s": 43.999984410430834,
+      "role": "executed_continuation",
+      "scored_points": 130,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 1018,
+      "source_time_s": 45.01998404903628,
+      "role": "executed_continuation",
+      "scored_points": 130,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 1044,
+      "source_time_s": 46.059983680555554,
+      "role": "executed_continuation",
+      "scored_points": 130,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 1067,
+      "source_time_s": 47.079983319160995,
+      "role": "executed_continuation",
+      "scored_points": 130,
+      "outside_domain_points": 0
+    }
+  ],
+  "scored_future_points": 1170,
+  "horizon_bands": {
+    "to_1s": {
+      "station_error_m": {
+        "count": 180,
+        "mean": 0.017066882517007623,
+        "p50_abs": 0.010938786641418119,
+        "p95_abs": 0.049521544813222795,
+        "maximum_abs": 0.06026400821235711,
+        "minimum": 3.236158170238923e-05,
+        "maximum": 0.06026400821235711
+      },
+      "speed_error_mps": {
+        "count": 180,
+        "mean": 0.02206781829591554,
+        "p50_abs": 0.012720162010736669,
+        "p95_abs": 0.10465916849883268,
+        "maximum_abs": 0.2188112434941747,
+        "minimum": -0.028800084471909848,
+        "maximum": 0.2188112434941747
+      },
+      "max_actor_station_error_m": {
+        "count": 180,
+        "mean": 0.674646329381586,
+        "p50_abs": 0.6868488169045577,
+        "p95_abs": 0.8782835233601645,
+        "maximum_abs": 0.9441635274855571,
+        "minimum": 0.22232672783422913,
+        "maximum": 0.9441635274855571
+      },
+      "max_actor_speed_error_mps": {
+        "count": 180,
+        "mean": 0.03254671671373923,
+        "p50_abs": 0.03258400608717382,
+        "p95_abs": 0.06088136375391264,
+        "maximum_abs": 0.07369049080366263,
+        "minimum": 0.0029065283165383704,
+        "maximum": 0.07369049080366263
+      }
+    },
+    "1_to_3s": {
+      "station_error_m": {
+        "count": 369,
+        "mean": 0.09267655481033236,
+        "p50_abs": 0.09717731606360758,
+        "p95_abs": 0.3009986607680958,
+        "maximum_abs": 0.3313046931896224,
+        "minimum": -0.17519416129357523,
+        "maximum": 0.3313046931896224
+      },
+      "speed_error_mps": {
+        "count": 369,
+        "mean": 0.02792175949444161,
+        "p50_abs": 0.0289596617753336,
+        "p95_abs": 0.2818719529986763,
+        "maximum_abs": 0.3714358374491873,
+        "minimum": -0.3714358374491873,
+        "maximum": 0.3179529176192659
+      },
+      "max_actor_station_error_m": {
+        "count": 369,
+        "mean": 0.6785424885444867,
+        "p50_abs": 0.6780623361361222,
+        "p95_abs": 0.8641416924856001,
+        "maximum_abs": 0.9157240975586092,
+        "minimum": 0.34833930735737795,
+        "maximum": 0.9157240975586092
+      },
+      "max_actor_speed_error_mps": {
+        "count": 369,
+        "mean": 0.060789296319003136,
+        "p50_abs": 0.05877031384788989,
+        "p95_abs": 0.08481388030437155,
+        "maximum_abs": 0.08951597597206629,
+        "minimum": 0.036828443853269555,
+        "maximum": 0.08951597597206629
+      }
+    },
+    "3_to_end": {
+      "station_error_m": {
+        "count": 630,
+        "mean": 0.20307392473224276,
+        "p50_abs": 0.18288816216147552,
+        "p95_abs": 0.4616154265578984,
+        "maximum_abs": 0.516102929007161,
+        "minimum": -0.18005230201981703,
+        "maximum": 0.516102929007161
+      },
+      "speed_error_mps": {
+        "count": 630,
+        "mean": 0.029880671364055814,
+        "p50_abs": 0.034661001382821244,
+        "p95_abs": 0.22230920597129927,
+        "maximum_abs": 0.3724785557509058,
+        "minimum": -0.3724785557509058,
+        "maximum": 0.23540230629365588
+      },
+      "max_actor_station_error_m": {
+        "count": 630,
+        "mean": 0.6634206298801274,
+        "p50_abs": 0.6605620561033447,
+        "p95_abs": 0.8721240689891943,
+        "maximum_abs": 0.9868922948072623,
+        "minimum": 0.3635382694993723,
+        "maximum": 0.9868922948072623
+      },
+      "max_actor_speed_error_mps": {
+        "count": 630,
+        "mean": 0.050990324546954964,
+        "p50_abs": 0.05104349888628157,
+        "p95_abs": 0.06924732439962057,
+        "maximum_abs": 0.08925231201089812,
+        "minimum": 0.029708376644729917,
+        "maximum": 0.08925231201089812
+      }
+    }
+  },
+  "dependence": "Forecasts and horizon samples within each drive are correlated; counts are not independent trials.",
+  "truth": "Direct native body station/speed and complete simulator actor states; no lateral truth is fed to prediction."
+}
