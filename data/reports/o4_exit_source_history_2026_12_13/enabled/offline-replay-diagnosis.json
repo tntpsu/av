@@ -1,0 +1,255 @@
+{
+  "scope": "offline original-source reproduction; no command authority",
+  "source": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-source-history-20261212/enabled-exit-20261213-c1/awake_enabled/recordings/recording_20261213_163135.coordination/aea4c4449f0f432ca8e3f50934748354-18.pickle",
+    "frame": 668,
+    "time": 34.739987691326526,
+    "role": "counterfactual_commit_now"
+  },
+  "recorded_primary": {
+    "schema_version": "coupled_motion_assessment_v1",
+    "command_authority": false,
+    "qualified_for_admission": false,
+    "result": "blocked",
+    "checks": {
+      "mapped_crossing": {
+        "status": "pass",
+        "reason": "existing_mapped_permission",
+        "time_s": null
+      },
+      "body_clearance": {
+        "status": "pass",
+        "reason": "whole_interval_footprints",
+        "time_s": null
+      },
+      "traffic_braking": {
+        "status": "fail",
+        "reason": "actor:traffic/20",
+        "time_s": 5.09999999999999
+      },
+      "road_body_clearance": {
+        "status": "pass",
+        "reason": "continuous_rotated_body",
+        "time_s": 0.0
+      },
+      "lateral_acceleration": {
+        "status": "pass",
+        "reason": "nominal_model_and_existing_phase_tracking_budget",
+        "time_s": 0.0
+      },
+      "normal_motion": {
+        "status": "pass",
+        "reason": "no_predicted_estop_for_new_crossing",
+        "time_s": 0.0
+      },
+      "profile_completion": {
+        "status": "pass",
+        "reason": "whole_selected_path_reached",
+        "time_s": 8.04999999999998
+      },
+      "target_lane_time": {
+        "status": "pass",
+        "reason": "unchanged_production_in_lane_ruler_and_bar",
+        "time_s": 5.1999999999999895
+      },
+      "deadline": {
+        "status": "pass",
+        "reason": "whole_body_before_decision",
+        "time_s": null
+      }
+    },
+    "metrics": {
+      "completion_time_s": 8.04999999999998,
+      "target_lane_time_s": 5.1999999999999895,
+      "minimum_body_gap_lower_m": 11.249940507083963,
+      "minimum_braking_margin_lower_mps2": -0.9103159535104388,
+      "lateral_acceleration_upper_mps2": 0.6855580786218206
+    },
+    "missing_qualification": [
+      "independent_future_error_holdout",
+      "source_bound_runtime_admission",
+      "fresh_physical_continuation_and_recovery"
+    ]
+  },
+  "replayed_primary": {
+    "schema_version": "coupled_motion_assessment_v1",
+    "command_authority": false,
+    "qualified_for_admission": false,
+    "result": "blocked",
+    "checks": {
+      "mapped_crossing": {
+        "status": "pass",
+        "reason": "existing_mapped_permission",
+        "time_s": null
+      },
+      "body_clearance": {
+        "status": "pass",
+        "reason": "whole_interval_footprints",
+        "time_s": null
+      },
+      "traffic_braking": {
+        "status": "fail",
+        "reason": "actor:traffic/20",
+        "time_s": 5.09999999999999
+      },
+      "road_body_clearance": {
+        "status": "pass",
+        "reason": "continuous_rotated_body",
+        "time_s": 0.0
+      },
+      "lateral_acceleration": {
+        "status": "pass",
+        "reason": "nominal_model_and_existing_phase_tracking_budget",
+        "time_s": 0.0
+      },
+      "normal_motion": {
+        "status": "pass",
+        "reason": "no_predicted_estop_for_new_crossing",
+        "time_s": 0.0
+      },
+      "profile_completion": {
+        "status": "pass",
+        "reason": "whole_selected_path_reached",
+        "time_s": 8.04999999999998
+      },
+      "target_lane_time": {
+        "status": "pass",
+        "reason": "unchanged_production_in_lane_ruler_and_bar",
+        "time_s": 5.1999999999999895
+      },
+      "deadline": {
+        "status": "pass",
+        "reason": "whole_body_before_decision",
+        "time_s": null
+      }
+    },
+    "metrics": {
+      "completion_time_s": 8.04999999999998,
+      "target_lane_time_s": 5.1999999999999895,
+      "minimum_body_gap_lower_m": 11.249940507083963,
+      "minimum_braking_margin_lower_mps2": -0.9103159535104388,
+      "lateral_acceleration_upper_mps2": 0.6855580786218206
+    },
+    "missing_qualification": [
+      "independent_future_error_holdout",
+      "source_bound_runtime_admission",
+      "fresh_physical_continuation_and_recovery"
+    ]
+  },
+  "same_primary": true,
+  "same_recovery": true,
+  "profiled_wall_ms": 208.07887520641088,
+  "profile_cumulative": [
+    {
+      "file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/repo/behavior/coordinated_options.py",
+      "line": 11,
+      "function": "evaluate",
+      "calls": 1,
+      "cumulative_s": 0.208022167
+    },
+    {
+      "file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/repo/behavior/coordinated_prediction.py",
+      "line": 238,
+      "function": "rollout",
+      "calls": 2,
+      "cumulative_s": 0.14571029100000002
+    },
+    {
+      "file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/repo/behavior/coordinated_assessment.py",
+      "line": 122,
+      "function": "assess",
+      "calls": 2,
+      "cumulative_s": 0.062183792
+    },
+    {
+      "file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/repo/behavior/coordinated_prediction.py",
+      "line": 196,
+      "function": "actor_step",
+      "calls": 432,
+      "cumulative_s": 0.045464255
+    },
+    {
+      "file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/repo/behavior/exit_yield.py",
+      "line": 232,
+      "function": "step",
+      "calls": 430,
+      "cumulative_s": 0.021805719
+    },
+    {
+      "file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/repo/behavior/maneuver_assessment.py",
+      "line": 19,
+      "function": "finite",
+      "calls": 32781,
+      "cumulative_s": 0.021079363
+    },
+    {
+      "file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/repo/control/pid_controller.py",
+      "line": 5025,
+      "function": "compute_control",
+      "calls": 432,
+      "cumulative_s": 0.019233217
+    },
+    {
+      "file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/repo/control/acc_controller.py",
+      "line": 101,
+      "function": "idm_acceleration",
+      "calls": 14904,
+      "cumulative_s": 0.01770019
+    },
+    {
+      "file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/repo/behavior/exit_yield.py",
+      "line": 95,
+      "function": "_validate",
+      "calls": 430,
+      "cumulative_s": 0.01647683
+    },
+    {
+      "file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/repo/trajectory/velocity_profiler.py",
+      "line": 208,
+      "function": "rebuild_with_constraint",
+      "calls": 430,
+      "cumulative_s": 0.015349848000000001
+    },
+    {
+      "file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/repo/control/speed_governor.py",
+      "line": 203,
+      "function": "compute_target_speed",
+      "calls": 430,
+      "cumulative_s": 0.015184065000000002
+    },
+    {
+      "file": "/opt/homebrew/lib/python3.14/site-packages/numpy/_core/fromnumeric.py",
+      "line": 2207,
+      "function": "clip",
+      "calls": 4567,
+      "cumulative_s": 0.010749124
+    },
+    {
+      "file": "/opt/homebrew/lib/python3.14/site-packages/numpy/_core/fromnumeric.py",
+      "line": 48,
+      "function": "_wrapfunc",
+      "calls": 5427,
+      "cumulative_s": 0.009948396
+    },
+    {
+      "file": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-source-history-20261212/repo/av_stack/lane_model.py",
+      "line": 21,
+      "function": "lane_center_offset",
+      "calls": 19633,
+      "cumulative_s": 0.009696287000000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.max>",
+      "calls": 167799,
+      "cumulative_s": 0.00870485
+    }
+  ],
+  "unprofiled_replay_wall_ms": [
+    80.76808415353298,
+    79.97870817780495,
+    78.58854159712791
+  ],
+  "timing_scope": "offline same-source microbenchmark; profiling overhead is reported separately; not a live cadence certificate"
+}
