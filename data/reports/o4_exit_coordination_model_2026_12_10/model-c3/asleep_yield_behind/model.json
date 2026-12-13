@@ -1,0 +1,545 @@
+{
+  "schema_version": "coordinated_prediction_validation_v1",
+  "status": "OBSERVED",
+  "evidence_scope": "model_development_on_executed_paths_only",
+  "source_recording": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-coordination-20261210/artifacts/model-c3/asleep_yield_behind/recordings/recording_20261210_212139.h5",
+  "source_sha256": "e25a77e4e9b7fd2ccbb5572287997bde442a42adcbcc30687db6aec868199d26",
+  "command_authority": false,
+  "qualified_for_admission": false,
+  "state_counts": {
+    "not_sampled": 734,
+    "unavailable": 1542,
+    "shadow": 53
+  },
+  "unavailable_and_unsampled_reasons": {
+    "no_completed_snapshot_at_this_recording_epoch": 6,
+    "current_supported_yield_observation_required": 1541,
+    "background_snapshot_pending": 30,
+    "not_selected_for_model_observation": 691,
+    "background_snapshot_in_progress": 7,
+    "adjacent_from_rest_candidate_required": 1
+  },
+  "forecasts": [
+    {
+      "frame": 389,
+      "source_time_s": 16.599994118480726,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 389,
+      "source_time_s": 16.599994118480726,
+      "role": "executed_keep",
+      "scored_points": 216,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 419,
+      "source_time_s": 17.879993664965987,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 419,
+      "source_time_s": 17.879993664965987,
+      "role": "executed_keep",
+      "scored_points": 216,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 442,
+      "source_time_s": 18.899993303571428,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 442,
+      "source_time_s": 18.899993303571428,
+      "role": "executed_keep",
+      "scored_points": 216,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 469,
+      "source_time_s": 19.959992928004535,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 469,
+      "source_time_s": 19.959992928004535,
+      "role": "executed_keep",
+      "scored_points": 216,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 493,
+      "source_time_s": 20.999992559523808,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 493,
+      "source_time_s": 20.999992559523808,
+      "role": "executed_keep",
+      "scored_points": 216,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 519,
+      "source_time_s": 22.039992191043083,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 519,
+      "source_time_s": 22.039992191043083,
+      "role": "executed_keep",
+      "scored_points": 216,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 546,
+      "source_time_s": 23.079991822562356,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 546,
+      "source_time_s": 23.079991822562356,
+      "role": "executed_keep",
+      "scored_points": 216,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 571,
+      "source_time_s": 24.0999914611678,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 571,
+      "source_time_s": 24.0999914611678,
+      "role": "executed_keep",
+      "scored_points": 216,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 597,
+      "source_time_s": 25.139991092687072,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 597,
+      "source_time_s": 25.139991092687072,
+      "role": "executed_keep",
+      "scored_points": 216,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 622,
+      "source_time_s": 26.159990731292517,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 622,
+      "source_time_s": 26.159990731292517,
+      "role": "executed_keep",
+      "scored_points": 216,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 648,
+      "source_time_s": 27.19999036281179,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 648,
+      "source_time_s": 27.19999036281179,
+      "role": "executed_keep",
+      "scored_points": 216,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 675,
+      "source_time_s": 28.219990001417234,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 675,
+      "source_time_s": 28.219990001417234,
+      "role": "executed_keep",
+      "scored_points": 216,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 700,
+      "source_time_s": 29.259989632936506,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 700,
+      "source_time_s": 29.259989632936506,
+      "role": "executed_keep",
+      "scored_points": 199,
+      "outside_domain_points": 17
+    },
+    {
+      "frame": 727,
+      "source_time_s": 30.27998927154195,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 727,
+      "source_time_s": 30.27998927154195,
+      "role": "executed_keep",
+      "scored_points": 179,
+      "outside_domain_points": 37
+    },
+    {
+      "frame": 754,
+      "source_time_s": 31.29998891014739,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 754,
+      "source_time_s": 31.29998891014739,
+      "role": "executed_keep",
+      "scored_points": 158,
+      "outside_domain_points": 58
+    },
+    {
+      "frame": 779,
+      "source_time_s": 32.33998854166666,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 779,
+      "source_time_s": 32.33998854166666,
+      "role": "executed_keep",
+      "scored_points": 137,
+      "outside_domain_points": 79
+    },
+    {
+      "frame": 805,
+      "source_time_s": 33.359988180272104,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 805,
+      "source_time_s": 33.359988180272104,
+      "role": "executed_keep",
+      "scored_points": 117,
+      "outside_domain_points": 99
+    },
+    {
+      "frame": 829,
+      "source_time_s": 34.37998781887755,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 829,
+      "source_time_s": 34.37998781887755,
+      "role": "executed_keep",
+      "scored_points": 97,
+      "outside_domain_points": 119
+    },
+    {
+      "frame": 853,
+      "source_time_s": 35.419987450396825,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 853,
+      "source_time_s": 35.419987450396825,
+      "role": "executed_keep",
+      "scored_points": 76,
+      "outside_domain_points": 140
+    },
+    {
+      "frame": 880,
+      "source_time_s": 36.47998707482993,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 880,
+      "source_time_s": 36.47998707482993,
+      "role": "executed_keep",
+      "scored_points": 55,
+      "outside_domain_points": 161
+    },
+    {
+      "frame": 906,
+      "source_time_s": 37.55998669217687,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 906,
+      "source_time_s": 37.55998669217687,
+      "role": "executed_keep",
+      "scored_points": 33,
+      "outside_domain_points": 183
+    },
+    {
+      "frame": 924,
+      "source_time_s": 38.259986444160994,
+      "role": "counterfactual_commit_now",
+      "scored_points": 0,
+      "outside_domain_points": 0,
+      "reason": "hypothetical_path_not_executed"
+    },
+    {
+      "frame": 924,
+      "source_time_s": 38.259986444160994,
+      "role": "executed_keep",
+      "scored_points": 19,
+      "outside_domain_points": 197
+    },
+    {
+      "frame": 950,
+      "source_time_s": 39.27998608276644,
+      "role": "executed_commit",
+      "scored_points": 216,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 951,
+      "source_time_s": 39.319986068594105,
+      "role": "executed_continuation",
+      "scored_points": 215,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 977,
+      "source_time_s": 40.339985707199546,
+      "role": "executed_continuation",
+      "scored_points": 189,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 1001,
+      "source_time_s": 41.359985345804986,
+      "role": "executed_continuation",
+      "scored_points": 163,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 1026,
+      "source_time_s": 42.37998498441043,
+      "role": "executed_continuation",
+      "scored_points": 136,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 1046,
+      "source_time_s": 43.239984679705216,
+      "role": "executed_continuation",
+      "scored_points": 130,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 1070,
+      "source_time_s": 44.25998431831066,
+      "role": "executed_continuation",
+      "scored_points": 130,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 1095,
+      "source_time_s": 45.2799839569161,
+      "role": "executed_continuation",
+      "scored_points": 130,
+      "outside_domain_points": 0
+    },
+    {
+      "frame": 1123,
+      "source_time_s": 46.31998358843537,
+      "role": "executed_continuation",
+      "scored_points": 130,
+      "outside_domain_points": 0
+    }
+  ],
+  "scored_future_points": 5101,
+  "first_command_absolute_error": {
+    "count": 53,
+    "mean": 5.477257425771693e-10,
+    "p50_abs": 1.2212446765663687e-10,
+    "p95_abs": 3.3872501747911343e-09,
+    "maximum_abs": 3.7027269167433374e-09,
+    "minimum": 0.0,
+    "maximum": 3.7027269167433374e-09
+  },
+  "horizon_bands": {
+    "to_1s": {
+      "station_error_m": {
+        "count": 619,
+        "mean": 0.006753573664098984,
+        "p50_abs": 0.004108959580207738,
+        "p95_abs": 0.02685683333299949,
+        "maximum_abs": 0.053328564083471974,
+        "minimum": -0.010209109058848753,
+        "maximum": 0.053328564083471974
+      },
+      "speed_error_mps": {
+        "count": 619,
+        "mean": 0.008511396148795437,
+        "p50_abs": 0.00931566139971629,
+        "p95_abs": 0.04276281180486558,
+        "maximum_abs": 0.14223602280864345,
+        "minimum": -0.07024776539918243,
+        "maximum": 0.14223602280864345
+      },
+      "max_actor_station_error_m": {
+        "count": 619,
+        "mean": 0.6643390674083764,
+        "p50_abs": 0.6666725524680714,
+        "p95_abs": 0.8688427898244868,
+        "maximum_abs": 0.9567498218114565,
+        "minimum": 0.2296999065230807,
+        "maximum": 0.9567498218114565
+      },
+      "max_actor_speed_error_mps": {
+        "count": 619,
+        "mean": 0.030552781249845902,
+        "p50_abs": 0.02774367517319387,
+        "p95_abs": 0.06362135007618948,
+        "maximum_abs": 0.08504562124976545,
+        "minimum": 0.0005015622608981474,
+        "maximum": 0.08504562124976545
+      }
+    },
+    "1_to_3s": {
+      "station_error_m": {
+        "count": 1198,
+        "mean": 0.01505803775350975,
+        "p50_abs": 0.029898947644596774,
+        "p95_abs": 0.2121954081016324,
+        "maximum_abs": 0.37171553829705317,
+        "minimum": -0.37171553829705317,
+        "maximum": 0.28032824680758495
+      },
+      "speed_error_mps": {
+        "count": 1198,
+        "mean": 0.003968910820843697,
+        "p50_abs": 0.01514567732926686,
+        "p95_abs": 0.1863886475479199,
+        "maximum_abs": 0.4748448004145578,
+        "minimum": -0.4748448004145578,
+        "maximum": 0.422376621604883
+      },
+      "max_actor_station_error_m": {
+        "count": 1198,
+        "mean": 0.655058640166506,
+        "p50_abs": 0.6551968554992413,
+        "p95_abs": 0.854028050222939,
+        "maximum_abs": 0.9751378323426252,
+        "minimum": 0.27370620939814216,
+        "maximum": 0.9751378323426252
+      },
+      "max_actor_speed_error_mps": {
+        "count": 1198,
+        "mean": 0.05713500060474343,
+        "p50_abs": 0.05718191992186972,
+        "p95_abs": 0.09102026072944015,
+        "maximum_abs": 0.10328409938483052,
+        "minimum": 0.021505140931605382,
+        "maximum": 0.10328409938483052
+      }
+    },
+    "3_to_end": {
+      "station_error_m": {
+        "count": 3314,
+        "mean": 0.0955377186623487,
+        "p50_abs": 0.10642609542810533,
+        "p95_abs": 0.3571754949637977,
+        "maximum_abs": 0.46532875510195026,
+        "minimum": -0.3656923928206197,
+        "maximum": 0.46532875510195026
+      },
+      "speed_error_mps": {
+        "count": 3314,
+        "mean": 0.023059619802727794,
+        "p50_abs": 0.022864597469832493,
+        "p95_abs": 0.10607357169770583,
+        "maximum_abs": 0.46841419911528703,
+        "minimum": -0.1956322673097315,
+        "maximum": 0.46841419911528703
+      },
+      "max_actor_station_error_m": {
+        "count": 3314,
+        "mean": 0.6088898802699299,
+        "p50_abs": 0.6004159324273814,
+        "p95_abs": 0.8002939355929299,
+        "maximum_abs": 0.9999579844813979,
+        "minimum": 0.25359204595451956,
+        "maximum": 0.9999579844813979
+      },
+      "max_actor_speed_error_mps": {
+        "count": 3314,
+        "mean": 0.044103020637019485,
+        "p50_abs": 0.04203365442968243,
+        "p95_abs": 0.07041214126798655,
+        "maximum_abs": 0.09789997443612908,
+        "minimum": 0.010495516816138029,
+        "maximum": 0.09789997443612908
+      }
+    }
+  },
+  "dependence": "Forecasts and horizon samples within each drive are correlated; counts are not independent trials.",
+  "truth": "Direct native body station/speed and complete simulator actor states; no lateral truth is fed to prediction."
+}
