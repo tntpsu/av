@@ -1,4 +1,4 @@
-# Same actors throughout; yield into a45m target-lane interval.
+# Same 24 actors and 45m target-lane interval; 25m left-lane platoon sustains the registered response stimulus.
 name: o4_yield_behind_exit
 lanes: 3
 lane_width_m: 3.6
@@ -86,15 +86,6 @@ offset_y: 1
 offset_z: 7
 start_heading_deg: 37
 traffic_actors:
-- start_distance_m: 200
-  lane: 0
-  reaction: idm
-  speed_profile:
-    type: accel_at_time
-    speed_mps: 0.0
-    accel_at_time_s: 0.0
-    accel_mps2: 2.0
-    accel_to_speed_mps: 9.0
 - start_distance_m: 225
   lane: 0
   reaction: idm
@@ -114,6 +105,15 @@ traffic_actors:
     accel_mps2: 2.0
     accel_to_speed_mps: 9.0
 - start_distance_m: 275
+  lane: 0
+  reaction: idm
+  speed_profile:
+    type: accel_at_time
+    speed_mps: 0.0
+    accel_at_time_s: 0.0
+    accel_mps2: 2.0
+    accel_to_speed_mps: 9.0
+- start_distance_m: 300
   lane: 0
   reaction: idm
   speed_profile:

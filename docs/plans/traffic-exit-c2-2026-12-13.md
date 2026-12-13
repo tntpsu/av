@@ -1,0 +1,13 @@
+# Traffic exit candidate 2
+
+Status: native writer precision fix and stronger interaction stimulus implemented, unpromoted. B05 remains active. Preserve candidate 1 at `4bfe190`, its frozen sources/player and four captures (three awake checks PASS; first asleep holdout NOT_MET). Two asleep cells and enabled admission were not run after that failure.
+
+The [candidate report](../../data/reports/o4_exit_traffic_c2_2026_12_13/README.md) contains the exact float replay and traffic exposure diagnosis. Use local double displacement for the existing native tangent window; do not change lint/scoring thresholds, geometry, point samples or controller laws. The same 24 cars and 45 m target-lane gap remain; only the left-lane platoon's original 50 m interruption becomes 25 m to sustain the registered interaction stimulus.
+
+1. Complete native49, related Python, full Python, isolated timing, scoring/comfort and exact-head CI. Review the built private player/stamp and distinct exact backup. Preserve the old failed measurement and source.
+2. Freeze six entirely fresh prospective yield-behind120s, available-gap90s and braking-follow120s cells, each awake/asleep, with unchanged policy/domain/source/count/horizon/physical gates. Add all four candidate1 recordings to earlier development exclusions. Keep complete-output storage reservation, exact SSD UUID and both15GiB floors; acquire sequentially with no heavy analysis/UI alongside. Stop and retain failures without unchanged retries.
+3. Independently recompute and verify all six before loading a new model receipt. Then freeze matched enabled/off awake/asleep120s comparisons in the same world. Start with enabled awake and grade before more acquisition. Require exactly one commit, physical exit, source-reproduced complete primary/recovery, existing confirmation and commitment before the original navigation window.
+4. After positive driving passes, complete relevant refusal/fast-rear/evolving-traffic/current-lane-follower/exercised-recovery and unaffected controls in both regimes, including longitudinal effects of the lead-speed fix. Safe avoidance does not count as exercised post-commit recovery.
+5. Freeze the stable result and complete the applicable full release campaign separately overnight without displacing protected jobs; preserve default/rollback and exact publication-head CI. B06 follows qualified B05.
+
+The [parent B05 contract](exit-coordination-2026-12-10.md) and [continuation plan](exit-coordination-next-2026-12-13.md) still define completion. These fixes do not retrain the CNN or add sensors; simulator own sensors, ideal GNSS/map station and declared GT side/rear traffic remain assistance.
