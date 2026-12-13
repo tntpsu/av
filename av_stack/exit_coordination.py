@@ -320,6 +320,7 @@ class ExitCoordinationRuntime:
                 lateral_bound_m=lateral,
                 deadline_station_m=r.connection.decision_station_m,
                 crossing_permitted=True,
+                skip_blocked_recovery=True,
             )
             passed = all(
                 options[k] is not None and options[k]["result"] == "conditional_pass"

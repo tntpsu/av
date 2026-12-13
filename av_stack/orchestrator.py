@@ -11368,7 +11368,9 @@ class AVStack:
             )
             if acc_state_active and reading is not None and reading.detected and reading.gap_m > 0:
                 lead_station = self._track_odometer_m + reading.gap_m
-                lead_speed = max(0.0, ego_speed + reading.range_rate_mps)
+                # Radar range rate is positive when closing. Reuse ACC's
+                # physical lead estimate (ego minus rate), never ego plus rate.
+                lead_speed = output.lead_speed_estimate_mps
                 self._velocity_profile = self._velocity_profiler.rebuild_with_constraint(
                     self._velocity_profile_base,
                     lead_station,

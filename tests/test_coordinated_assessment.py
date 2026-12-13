@@ -66,6 +66,49 @@ def test_same_actual_speed_timeline_drives_time_clearance_and_completion():
     assert kw == original
 
 
+def test_live_blocked_candidate_skips_unused_recovery_but_diagnostics_retain_it(monkeypatch):
+    from tests.test_coordinated_prediction import scene as motion_scene
+    from behavior.coordinated_options import evaluate
+    import behavior.coordinated_options as options
+    obs, owners = motion_scene()
+    job = dict(input=obs, owners=owners)
+    original = options.rollout
+    calls = []
+    def counted(*a, **kw):
+        calls.append(1)
+        return original(*a, **kw)
+    monkeypatch.setattr(options, 'rollout', counted)
+    kw = dict(envelope=scene()['envelope'], lateral_bound_m=.1,
+        deadline_station_m=0, crossing_permitted=True)
+    live = evaluate(job, **kw, skip_blocked_recovery=True)
+    assert len(calls)==1 and live['primary']['result']=='blocked'
+    assert live['recovery'] is None and live['recovery_kind']=='not_evaluated_primary_blocked'
+    calls.clear()
+    recorded = evaluate(job, **kw)
+    assert len(calls)==2 and recorded['recovery'] is not None
+    assert recorded['primary']==live['primary']
+
+
+def test_live_passing_candidate_still_requires_a_separate_recovery(monkeypatch):
+    from tests.test_coordinated_prediction import scene as motion_scene
+    from behavior.coordinated_options import evaluate
+    import behavior.coordinated_options as options
+    obs, owners = motion_scene()
+    obs = replace(obs, speed_mps=12., actors=(), cap_mps=None, cap_accel_mps2=0.,
+        selected_lead_id=None, first_control=replace(obs.first_control,
+            final_target_mps=12., reference_accel_mps2=0.))
+    calls = []
+    original = options.rollout
+    def counted(*a, **kw):
+        calls.append(1)
+        return original(*a, **kw)
+    monkeypatch.setattr(options, 'rollout', counted)
+    result=evaluate(dict(input=obs,owners=owners), envelope=scene()['envelope'],
+        lateral_bound_m=.1,deadline_station_m=700,crossing_permitted=True,skip_blocked_recovery=True)
+    assert result['primary']['result']=='conditional_pass', result['primary']
+    assert len(calls)==2 and result['recovery'] is not None
+
+
 def test_accelerating_actual_motion_can_pass_where_constant_current_speed_fails():
     constant = assess(**scene(speed=6.5))
     accelerating = assess(**scene(speed=6.5, accel=0.4))

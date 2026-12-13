@@ -16,7 +16,8 @@ def evaluate(
     deadline_station_m,
     crossing_permitted,
     continuation=False,
-    prediction=None
+    prediction=None,
+    skip_blocked_recovery=False,
 ):
     """Pure; every branch starts at the supplied current source epoch.
 
@@ -47,6 +48,15 @@ def evaluate(
         recovery=isinstance(path, TwoPhaseReturnPath),
         continuation=continuation,
     )
+    # A blocked departure cannot authorize motion. Live admission need not
+    # calculate an unused recovery for it; diagnostic callers retain both.
+    if skip_blocked_recovery and primary_assessment["result"] == "blocked":
+        return dict(
+            primary=primary_assessment,
+            recovery=None,
+            recovery_kind="not_evaluated_primary_blocked",
+            prediction=primary,
+        )
     if isinstance(path, TwoPhaseReturnPath):
         return dict(
             primary=primary_assessment,

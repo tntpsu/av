@@ -371,7 +371,7 @@ def rollout(
                     future.profiler.rebuild_with_constraint(
                         future.base_profile,
                         s + reading.gap_m,
-                        max(0.0, v + reading.range_rate_mps),
+                        ao.lead_speed_estimate_mps,
                         vectorized_open_profile=True,
                     )
                     if active and reading.detected and reading.gap_m > 0
