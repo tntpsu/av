@@ -4988,6 +4988,12 @@ class AVStack:
             # Keep the early causal own sample for image alignment. Refresh the
             # control input after CNN work; every sample uses its native epoch.
             self._camera_lane_estimator()
+            pre_frame_history_samples = 0
+            if not fv.get('teleport_detected'):
+                try:
+                    pre_frame_history_samples = self._camera_lane_recover_pre_frame_history(vehicle_state_dict)
+                except Exception as error:
+                    logger.debug('Pre-frame camera own history unavailable: %s', error)
             self._update_track_odometer(vehicle_state_dict)
             self._camera_lane_ingest(vehicle_state_dict, reset=bool(fv.get('teleport_detected')), sensor_only=True)
 
@@ -5015,24 +5021,8 @@ class AVStack:
                         # Keep the native samples received during CNN work. A
                         # latest-only refresh loses them and can permanently
                         # break the strict association-continuity gate.
-                        from perception.lane_inputs import sensor_from_bridge
-                        for own in latest.get('_camera_own_sensor_history', ()):
-                            if not isinstance(own, dict):
-                                continue
-                            clock = parse_physics_clock(own.get('physicsClockJson'), expected_kind='vehicle',
-                                expected_unity_frame_count=own.get('unityFrameCount'))
-                            if (clock.clock is None or not clock.clock.pose_clock_supported or
-                                    not since < clock.clock.physics_time_s <= fresh.clock.physics_time_s):
-                                continue
-                            self._update_track_odometer(own)
-                            if getattr(self, '_exit_route_runtime', None) is not None:
-                                added, admitted = estimator.add_raw(own)
-                            else:
-                                admitted = sensor_from_bridge(own, float(self._track_odometer_m), estimator.road_id)
-                                added = estimator.add_sensor(admitted)
-                            if added:
-                                late_own_history_samples += 1
-                            since = admitted.time_s
+                        late_own_history_samples = self._camera_lane_admit_own_history(
+                            latest, after_physics_s=since, through_physics_s=fresh.clock.physics_time_s)
                         late_own_available = True
                         raw_vehicle_state = {key:value for key,value in latest.items() if key != '_camera_own_sensor_history'}
                         self._apply_sync_packet_shadow(raw_vehicle_state, sync_packet_shadow)
@@ -5047,6 +5037,7 @@ class AVStack:
             snapshot['sensor_input_stage'] = 'causal early history; command view at the selected verified own physics epoch'
             snapshot['late_own_refresh_available'] = late_own_available
             snapshot['late_own_history_samples_admitted'] = late_own_history_samples
+            snapshot['pre_frame_own_history_samples_admitted'] = pre_frame_history_samples
             vehicle_state_dict = raw_vehicle_state
             if snapshot.get('local_candidate_eligible'):
                 vehicle_state_dict = self._camera_lane_control_view(raw_vehicle_state)
@@ -5354,6 +5345,75 @@ class AVStack:
         self._camera_lane_estimator_instance = estimator
         self._camera_accepted_camera = None
         return estimator
+
+    def _camera_lane_admit_own_history(self, response, *, after_physics_s, through_physics_s,
+                                     include_endpoint=True):
+        """Admit only measured native samples in one bounded response interval.
+
+        Current-frame ingestion stays with its existing owner. Catch-up before
+        that frame therefore excludes its endpoint; a later refresh may include
+        its own endpoint. Neither path can introduce future or duplicate epochs.
+        """
+        from physics_clock_contract import parse_physics_clock
+        from perception.lane_inputs import sensor_from_bridge
+        end = parse_physics_clock(response.get('physicsClockJson'), expected_kind='vehicle',
+            expected_unity_frame_count=response.get('unityFrameCount'))
+        if end.clock is None or not end.clock.pose_clock_supported:
+            return 0
+        upper = min(through_physics_s, end.clock.physics_time_s)
+        estimator = self._camera_lane_estimator()
+        cursor = max(after_physics_s, estimator.sensors[-1].time_s if estimator.sensors else after_physics_s)
+        rows = []
+        for own in response.get('_camera_own_sensor_history', ()):
+            if not isinstance(own, dict):
+                continue
+            clock = parse_physics_clock(own.get('physicsClockJson'), expected_kind='vehicle',
+                expected_unity_frame_count=own.get('unityFrameCount'))
+            if clock.clock is None or not clock.clock.pose_clock_supported:
+                continue
+            epoch = clock.clock.physics_time_s
+            if (cursor < epoch <= upper and (include_endpoint or epoch < through_physics_s)):
+                rows.append((epoch, own))
+        count = 0
+        for epoch, own in sorted(rows, key=lambda row: row[0]):
+            if epoch <= cursor:
+                continue
+            # Validate independent inputs before changing the odometer. The
+            # actual station is still supplied by the existing localization owner.
+            sensor_from_bridge(own, float(self._track_odometer_m), estimator.road_id)
+            position = own.get('position')
+            if (not isinstance(position, dict) or any(
+                    isinstance(position.get(k), bool) or not isinstance(position.get(k), (int, float))
+                    or not np.isfinite(position[k]) for k in ('x', 'y', 'z'))):
+                raise ValueError('Measured native own position unavailable')
+            self._update_track_odometer(own)
+            if getattr(self, '_exit_route_runtime', None) is not None:
+                added, admitted = estimator.add_raw(own)
+            else:
+                admitted = sensor_from_bridge(own, float(self._track_odometer_m), estimator.road_id)
+                added = estimator.add_sensor(admitted)
+            count += int(added)
+            cursor = admitted.time_s
+        return count
+
+    def _camera_lane_recover_pre_frame_history(self, raw):
+        """Close the previous-frame gap before ingesting the early frame itself."""
+        from physics_clock_contract import parse_physics_clock
+        estimator = self._camera_lane_estimator()
+        if not estimator.sensors:
+            return 0  # preserve the registered initial datum/spawn owner
+        current = parse_physics_clock(raw.get('physicsClockJson'), expected_kind='vehicle',
+            expected_unity_frame_count=raw.get('unityFrameCount'))
+        if current.clock is None or not current.clock.pose_clock_supported:
+            return 0
+        since = estimator.sensors[-1].time_s
+        if current.clock.physics_time_s <= since:
+            return 0
+        response = self.bridge.get_latest_vehicle_state(own_history_after_physics_s=since)
+        if not isinstance(response, dict):
+            return 0
+        return self._camera_lane_admit_own_history(response, after_physics_s=since,
+            through_physics_s=current.clock.physics_time_s, include_endpoint=False)
 
     def _camera_lane_ingest(self, raw, *, image=None, pr=None, frame_id=None, metadata=None, reset=False, sensor_only=False):
         """Ingest only independent clocks, own sensors and actual observed pixels."""
@@ -5666,7 +5726,12 @@ class AVStack:
 
         # Fetch fresh vehicle state (no camera needed)
         try:
-            vehicle_state_dict = self.bridge.get_latest_vehicle_state()
+            if _camera_lane_mode(self):
+                estimator = self._camera_lane_estimator()
+                since = estimator.sensors[-1].time_s if estimator.sensors else 0.
+                vehicle_state_dict = self.bridge.get_latest_vehicle_state(own_history_after_physics_s=since)
+            else:
+                vehicle_state_dict = self.bridge.get_latest_vehicle_state()
         except Exception as _exc:
             logger.debug("Interframe: vehicle state fetch failed: %s", _exc)
             return
@@ -5683,8 +5748,19 @@ class AVStack:
 
         raw_vehicle_state = vehicle_state_dict
         if _camera_lane_mode(self):
+            history_count = 0
+            try:
+                from physics_clock_contract import parse_physics_clock
+                current = parse_physics_clock(raw_vehicle_state.get('physicsClockJson'), expected_kind='vehicle',
+                    expected_unity_frame_count=raw_vehicle_state.get('unityFrameCount'))
+                if current.clock is not None and current.clock.pose_clock_supported:
+                    history_count = self._camera_lane_admit_own_history(raw_vehicle_state,
+                        after_physics_s=since, through_physics_s=current.clock.physics_time_s, include_endpoint=False)
+            except Exception as error:
+                logger.debug('Interframe camera own history unavailable: %s', error)
             self._update_track_odometer(raw_vehicle_state)
             snapshot = self._camera_lane_ingest(raw_vehicle_state)
+            snapshot['pre_frame_own_history_samples_admitted'] = history_count
             if not snapshot.get('local_candidate_eligible'):
                 self._lane_reference_source_used = 'camera_lane_unavailable'
                 self._lane_reference_cross_track_used = self._lane_reference_offset_used = float('nan')
