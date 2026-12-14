@@ -9,3 +9,11 @@ The existing 24-actor fixture had a 50 m interruption in its left-lane platoon. 
 Validation: all 49 native EditMode tests pass, including five new precision, translation and wrap cases; 77 related Python checks pass. Full Python: 7,546 passed, 20 skipped, eight expected failures; isolated timing: four pass plus the existing XPASS. All66scoring/comfort checks pass; hosted CI is checked separately. A new private native player and independent exact backup are built; three of 129 old native dependencies differ intentionally (two runtime sources and their test source). Controller gains, neural weights, prediction grid/policy and every physical/source/uncertainty/freshness/comfort/scoring gate are unchanged.
 
 Fresh six-cell qualification and enabled traffic driving remain pending. Old candidate recordings are excluded from new independent credit. The [C2 plan](../../../docs/plans/traffic-exit-c2-2026-12-13.md) continues B05; no promotion or on-ramp execution follows yet.
+
+## Fresh validation outcome
+
+All six new model trajectories pass the unchanged physical/source/uncertainty/scoring and independent future-error gates: 34,107 correlated future observations, zero envelope violations. All three asleep acquisitions have no display wake/remote interaction. The former asleep writer/interaction failure is retained in candidate1. Exact executable-head CI run271 succeeds.
+
+The first enabled120s awake traffic exit is NOT_MET: zero commits/no physical exit, moving camera-command availability96.6108453% against the unchanged99% bar, and110 feedback expirations. There are115 complete candidates: eight pass departure and recovery,107 are blocked. Passing episodes do not sustain the existing1s confirmation. Same-input saved frame716 takes86.00–86.21ms unprofiled. This timing is diagnostic; it does not alone prove the cause of every expiration. The other three comparison arms remain unrun. Raw inputs, frozen source/app, receipts and failures are preserved on the SSD.
+
+Next: evaluate exact early rejection of a candidate after an existing interval safety check has failed, retaining full evaluation for passing candidates and all original numeric bars. Use an isolated source with relevant fresh qualification; no unchanged native retry or B05 completion claim. [Checkpoint](summary.json).

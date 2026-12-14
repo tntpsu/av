@@ -1,6 +1,6 @@
 # Traffic exit candidate 2
 
-Status: native writer precision fix and stronger interaction stimulus implemented, unpromoted. B05 remains active. Preserve candidate 1 at `4bfe190`, its frozen sources/player and four captures (three awake checks PASS; first asleep holdout NOT_MET). Two asleep cells and enabled admission were not run after that failure.
+Status: six fresh model checks PASS, first enabled traffic exit NOT_MET; unpromoted. B05 remains active. Preserve candidate 1 at `4bfe190`, its frozen sources/player and four captures (three awake checks PASS; first asleep holdout NOT_MET). Two asleep cells and enabled admission were not run after that failure.
 
 The [candidate report](../../data/reports/o4_exit_traffic_c2_2026_12_13/README.md) contains the exact float replay and traffic exposure diagnosis. Use local double displacement for the existing native tangent window; do not change lint/scoring thresholds, geometry, point samples or controller laws. The same 24 cars and 45 m target-lane gap remain; only the left-lane platoon's original 50 m interruption becomes 25 m to sustain the registered interaction stimulus.
 
@@ -11,3 +11,5 @@ The [candidate report](../../data/reports/o4_exit_traffic_c2_2026_12_13/README.m
 5. Freeze the stable result and complete the applicable full release campaign separately overnight without displacing protected jobs; preserve default/rollback and exact publication-head CI. B06 follows qualified B05.
 
 The [parent B05 contract](exit-coordination-2026-12-10.md) and [continuation plan](exit-coordination-next-2026-12-13.md) still define completion. These fixes do not retrain the CNN or add sensors; simulator own sensors, ideal GNSS/map station and declared GT side/rear traffic remain assistance.
+
+Fresh outcome: all six trajectories pass with34,107correlated future observations and zero envelope violations; executable-head CI271 succeeds. First enabled awake120s is NOT_MET:0commits/noexit,96.6108453% camera-command availability,110expirations. Eight complete candidates pass but do not sustain existing confirmation. Preserve the raw/frozen evidence and three unrun comparison arms. Next candidate investigates exact safety-failure short-circuiting without changing integration, prediction, controls, model bounds or admission criteria.

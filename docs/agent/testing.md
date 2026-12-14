@@ -1,6 +1,8 @@
 # AV validation workflow
 
-**Last updated:** 2026-12-10 13:31 EST — clarify hazard coverage versus safe avoidance. Previous: 2026-12-08 — selective design checks and separately scheduled milestone qualification.
+**Last updated:** 2026-12-13 19:15 EST — fresh C2 model PASS, enabled traffic exit NOT_MET. Previous: 2026-12-10 13:31 EST — clarify hazard coverage versus safe avoidance.
+
+**Traffic-exit C2 checkpoint:** All six fresh model checks pass;34,107correlated future observations,zero envelope violations. Executable f7476a5 has green exact-head CI. Enabled awake traffic exit remains NOT_MET:0commits/noexit,96.6108% camera-command availability,110expirations; eight complete candidates pass transiently. Comparisons/threats/full release remain pending. Preserve all failed sources and raw SSD captures; no unchanged retry or promotion. Next isolated candidate investigates exact early rejection after an existing safety failure, with full passing-candidate/recovery assessment and unchanged gates. See the [C2 result](../plans/traffic-exit-c2-2026-12-13.md).
 
 Choose the validation scope before launching Unity. The user's default is focused checks during design and a separate unattended overnight run for the full milestone qualification. Honor an explicit request for a different scope or time. This policy organizes when tests run; the acceptance criteria remain in CLAUDE.md, the scoring registry and the active feature's registered contract.
 

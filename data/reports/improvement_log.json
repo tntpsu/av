@@ -3662,5 +3662,54 @@
     "process_sub": "duplicate-safety-owner",
     "prevention": "Limit the distinction to a constant origin-lane path with a proven canceled production policy. Preserve whole-horizon body/road/lane containment. Keep the unchanged crossing/return braking limit and all current safety/confirmation/time owners; replay the same distinction independently.",
     "detection_method": "Conditional readiness blocker diagnosis, canceled-policy and unknown-owner negatives, continuous body-collision negatives, native/JSON replay and full suite"
+  },
+  {
+    "date": "2026-12-13",
+    "commit_summary": "4bfe190: correct physical lead-speed profile constraints",
+    "issue": "Live and predicted profiles added closing-positive range rate to ego speed, fabricating slow pulling-away leads",
+    "deduction_eliminated": "Not yet established by fresh driving; code/source validation is separate",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "ACC following and lane-change production chain"
+    ],
+    "root_cause": "Velocity-profile consumers recomputed a sign convention instead of reusing the ACC physical lead-speed output",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Closing/receding/stopped/same-speed regressions plus live/predictor/current-harness parity; dated reproductions explicitly pin their historical producer",
+    "detection_method": "Saved-source exit replay and radar/ACC/profile signal trace",
+    "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "f7476a5a6ba2d464480212108d86f842eb31113b",
+    "commit_summary": "Preserve local displacement precision in native centered tangent",
+    "issue": "Asleep exit heading repeated despite continuously advancing native station, failing the existing quantisation lint.",
+    "deduction_eliminated": "No scoring claim from replay; exact old float replay reproduces 71/71 held headings; stable local displacement reduces existing staircase count from 30/195 to 2/195.",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "connected exit branch"
+    ],
+    "root_cause": "Subtraction after rounding interpolated large world coordinates to float loses the small tangent-window displacement.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/wrong-formula",
+    "prevention": "Test translation invariance and submillimeter displacement at representative large world coordinates; retain the original window and lint bars.",
+    "detection_method": "Retained whole-drive failure and exact native-float heading replay",
+    "detection_delay_iterations": 2
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "f7476a5a6ba2d464480212108d86f842eb31113b",
+    "commit_summary": "Sustain left-lane traffic interaction stimulus without altering target lane",
+    "issue": "One of twelve required responding actors had 0.46s exposure, below the unchanged 0.5s gate.",
+    "deduction_eliminated": "Pending fresh evidence; no credit transferred.",
+    "tracks_affected": [
+      "o4_yield_behind_exit"
+    ],
+    "root_cause": "A 50m interruption among otherwise 25m spaced left-lane actors made the registered coverage stimulus marginal across regimes.",
+    "process_stage": "testing",
+    "process_sub": "testing/missing-coverage",
+    "prevention": "Audit per-actor interaction exposure before freezing fixtures. Keep target-lane geometry, all actors and acceptance thresholds unchanged.",
+    "detection_method": "Exact per-actor timing from retained awake/asleep drives",
+    "detection_delay_iterations": 0
   }
 ]
