@@ -97,6 +97,7 @@ class ExitCoordinationRuntime:
         self.last_state = None
         self.last = self.unavailable("initial_absence")
         self.worker = None
+        self.recovery_worker = None
         self.ready = None
         self.waiting = None
         self.qualification = None
@@ -125,6 +126,9 @@ class ExitCoordinationRuntime:
         if route.track.get("lead_vehicle", {}).get("enabled", False):
             actors.insert(0, route.track["lead_vehicle"])
         self.fixed_desired = tuple(self.fixed_desired_speed(a) for a in actors)
+        if self.qualification is not None:
+            from av_stack.coordination_recovery_worker import InitialRecoveryWorker
+            self.recovery_worker = InitialRecoveryWorker()
 
     @staticmethod
     def fixed_desired_speed(actor):
@@ -170,6 +174,9 @@ class ExitCoordinationRuntime:
         if self.worker is not None:
             self.worker.close()
             self.worker = None
+        if self.recovery_worker is not None:
+            self.recovery_worker.close()
+            self.recovery_worker = None
         self.ready = self.waiting = None
 
     def poll(self):
@@ -300,6 +307,7 @@ class ExitCoordinationRuntime:
         ):
             return o
         try:
+            assessment_wall_start = time.monotonic()
             first = self.preview_first_control(owner, gov, raw, reference, frame_values)
             job = self.snapshot(
                 owner, o, SimpleNamespace(state="keep", reason="candidate"), gov, raw, first
@@ -314,14 +322,25 @@ class ExitCoordinationRuntime:
             covariance = owner._camera_lane_snapshot["covariance"]
             envelope = self.qualification.envelope(3 * math.sqrt(float(covariance[0][0])))
             lateral = 3 * math.sqrt(float(covariance[1][1])) + r.lane_cfg.abort_tracking_margin_m
-            options = evaluate(
-                job,
-                envelope=envelope,
-                lateral_bound_m=lateral,
-                deadline_station_m=r.connection.decision_station_m,
-                crossing_permitted=True,
-                skip_blocked_recovery=True,
-            )
+            context = dict(envelope=envelope, lateral_bound_m=lateral,
+                deadline_station_m=r.connection.decision_station_m, crossing_permitted=True)
+            request = None
+            provider = None
+            if self.recovery_worker is not None:
+                from behavior.coordinated_options import assessment_arguments
+                deadline = owner._camera_lane_snapshot.get('feedback_deadline_physics_s')
+                if type(deadline) not in (int, float) or not math.isfinite(deadline):
+                    raise ValueError('Current native feedback deadline required')
+                request = self.recovery_worker.prepare(job, assessment_arguments(job, **context),
+                    deadline_wall_s=assessment_wall_start + max(0.0, deadline - o.t))
+                provider = lambda current, arguments, horizon: self.recovery_worker.finish(
+                    request, current, arguments, horizon)
+            try:
+                options = evaluate(job, **context, skip_blocked_recovery=True,
+                                   recovery_provider=provider)
+            finally:
+                if request is not None:
+                    self.recovery_worker.discard(request)
             passed = all(
                 options[k] is not None and options[k]["result"] == "conditional_pass"
                 for k in ("primary", "recovery")
@@ -341,6 +360,8 @@ class ExitCoordinationRuntime:
                 recovery=options["recovery"],
                 recovery_kind=options["recovery_kind"],
                 lateral_bound_m=lateral,
+                assessment_wall_ms=1000 * (time.monotonic() - assessment_wall_start),
+                recovery_delivery=options.get('recovery_delivery'),
             )
             if not passed:
                 return replace(o, permitted=False, coordinated_timing=None)

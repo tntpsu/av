@@ -8,6 +8,38 @@ from behavior.coordinated_prediction import rollout
 from behavior.lane_change import abort_reachable, change_duration_s
 
 
+def assessment_arguments(job, *, envelope, lateral_bound_m, deadline_station_m, crossing_permitted):
+    observation = job['input']
+    return dict(envelope=envelope, cfg=job['owners']['lane_cfg'],
+        lane_count=observation.lane_count, lane_width_m=observation.lane_width_m,
+        lateral_bound_m=lateral_bound_m, deadline_station_m=deadline_station_m,
+        crossing_permitted=crossing_permitted, source_verified=True,
+        free_flow_mps=observation.free_flow_mps, straight_road=True)
+
+
+def initial_recovery(job, arguments, *, horizon_s=None):
+    """The original independent origin hold, from the supplied immutable job."""
+    observation, owners = job['input'], job['owners']
+    center = lane_center_offset(observation.origin_lane, observation.lane_count,
+                                observation.lane_width_m)
+    back = replace(observation.path, y0=center, y1=center,
+        from_lane=observation.origin_lane, to_lane=observation.origin_lane,
+        slope0=0.0, curv0=0.0)
+    recovery_input = replace(observation, path=back, origin_lane=back.from_lane,
+                             target_lane=back.to_lane)
+    recovery_owners = dict(owners)
+    if recovery_owners.get('yield_observation') is not None:
+        recovery_owners['yield_observation'] = replace(
+            recovery_owners['yield_observation'], finished=True)
+    prediction = rollout(recovery_input, **recovery_owners, horizon_s=horizon_s)
+    prediction.update(path=asdict(back), role='counterfactual_recovery')
+    assessment = assess(prediction=prediction, path=back, recovery=True,
+        existing_acc_hold=recovery_owners.get('yield_observation') is not None,
+        **arguments)
+    return dict(assessment=assessment, prediction=prediction, kind='origin_hold_cancel',
+                horizon_s=prediction['trace'][-1]['time_s'])
+
+
 def evaluate(
     job,
     *,
@@ -18,28 +50,22 @@ def evaluate(
     continuation=False,
     prediction=None,
     skip_blocked_recovery=False,
+    recovery_provider=None,
 ):
-    """Pure; every branch starts at the supplied current source epoch.
+    """Assess one current snapshot without stepping any live owner.
 
     Before departure the fallback is a bounded origin hold/cancel. During a
     change it is the production two-phase return, only when reachable. The
     existing live commitment/recovery owner still makes the execution decision.
+    An optional provider resolves the independent hold for this exact job;
+    diagnostic callers retain the original full synchronous calculation.
     """
     observation, owners = job["input"], job["owners"]
     cfg = owners["lane_cfg"]
     path = observation.path
-    arguments = dict(
-        envelope=envelope,
-        cfg=cfg,
-        lane_count=observation.lane_count,
-        lane_width_m=observation.lane_width_m,
-        lateral_bound_m=lateral_bound_m,
-        deadline_station_m=deadline_station_m,
-        crossing_permitted=crossing_permitted,
-        source_verified=True,
-        free_flow_mps=observation.free_flow_mps,
-        straight_road=True,
-    )
+    arguments = assessment_arguments(job, envelope=envelope,
+        lateral_bound_m=lateral_bound_m, deadline_station_m=deadline_station_m,
+        crossing_permitted=crossing_permitted)
     if (prediction is None and skip_blocked_recovery and not continuation
             and not isinstance(path, TwoPhaseReturnPath)):
         incremental = DepartureAssessment(path=path, **arguments)
@@ -71,19 +97,16 @@ def evaluate(
             prediction=primary,
         )
     if not continuation:
-        center = lane_center_offset(
-            observation.origin_lane, observation.lane_count, observation.lane_width_m
-        )
-        back = replace(
-            path,
-            y0=center,
-            y1=center,
-            from_lane=observation.origin_lane,
-            to_lane=observation.origin_lane,
-            slope0=0.0,
-            curv0=0.0,
-        )
-        kind = "origin_hold_cancel"
+        horizon = primary['trace'][-1]['time_s']
+        hold = (initial_recovery(job, arguments, horizon_s=horizon)
+                if recovery_provider is None else recovery_provider(job, arguments, horizon))
+        result = dict(primary=primary_assessment, recovery=hold['assessment'],
+            recovery_kind=hold['kind'], prediction=primary)
+        if hold.get('prediction') is not None:
+            result['recovery_prediction'] = hold['prediction']
+        if hold.get('delivery') is not None:
+            result['recovery_delivery'] = hold['delivery']
+        return result
     else:
         center = lane_center_offset(
             path.from_lane, observation.lane_count, observation.lane_width_m

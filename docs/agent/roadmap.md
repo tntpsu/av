@@ -1,6 +1,8 @@
 # AV Stack — Outcome Roadmap
 
-**Last updated:** 2026-12-13 — C3 model PASS, enabled exit NOT_MET; current-job parallel prototype. Previous: 2026-12-13 — C3 exact interval rejection under validation.
+**Last updated:** 2026-12-13 20:16 EST — C4 same-current-input parallel recovery under validation. Previous: 2026-12-13 — C3 model PASS, enabled exit NOT_MET; current-job parallel prototype.
+
+**Active traffic-exit C4:** Bounded prewarmed independent-recovery process pool; exact input/token/native-frame/epoch/horizon binding, current feedback deadline, failure/stale/malformed/closure checks and same-source serial fallback. Original full diagnostic and passing prediction/recovery math remains. All145affected checks and30saved native-source replays pass; measured offline passing median46.86ms versus88.13ms serial. Fresh source model/driving/full release remain pending. Preserve C3's NOT_MET enabled drive and all earlier evidence. No model policy, scene, controllers, confirmation, thresholds or default change. [Current plan](../plans/traffic-exit-c4-2026-12-13.md).
 
 **C3 fresh outcome:** All6model trajectories PASS (33,705correlated future observations,zero envelope violations); runtime db7d053 has green CI273 and full7,560local passes. Enabled awake120s remains NOT_MET:0commits/noexit,98.1191%camera availability,72expirations,100%all-five empirical3sigma.11complete candidates pass transiently. Same-input parallel recovery preserves all4saved passing snapshots while reducing median assessment88.96ms to47.05ms offline. Next isolated source: bounded current-job worker, exact epoch/input binding, fault/stale/deadline/shutdown checks, then fresh relevant qualification. Preserve all failures; B05 and full release remain active before B06. [Evidence](../../data/reports/o4_exit_traffic_c3_2026_12_13/summary.json).
 
