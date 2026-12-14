@@ -119,7 +119,7 @@ def recording(scene, tmp_path):
         }.items():
             f.create_dataset(key, data=value)
     event = dict(
-        frame=0, **{"from": 1, "to": 2}, length_m=path.length_m, lane_width_m=float(np.float32(3.6))
+        frame=0, **{"from": 1, "to": 2}, length_m=path.length_m, lane_width_m=float(np.float32(np.float32(10.8) / np.float32(3)))
     )
     try:
         yield filename, event, rows, directory
@@ -158,4 +158,15 @@ def test_telemetry_flags_cannot_cover_missing_or_inconsistent_evidence(recording
                 f["control/throttle"][0] += 0.01
     with h5py.File(filename, "r") as f:
         with pytest.raises(ValueError):
+            replay_commit(f, event, rows)
+
+
+@pytest.mark.parametrize("direction", [-1., 1.])
+def test_even_one_native_width_ulp_of_corruption_is_rejected(recording, direction):
+    filename, event, rows, _ = recording
+    expected = np.float32(np.float32(10.8) / np.float32(3))
+    assert expected != np.float32(3.6)
+    event["lane_width_m"] = float(np.nextafter(expected, np.float32(direction * np.inf)))
+    with h5py.File(filename, "r") as f:
+        with pytest.raises(ValueError, match="lane frame"):
             replay_commit(f, event, rows)

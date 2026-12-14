@@ -229,3 +229,128 @@ def test_default_diagnostics_keep_full_recovery_forecast():
     hold = initial_recovery(job, args, horizon_s=result['prediction']['trace'][-1]['time_s'])
     assert result['recovery'] == hold['assessment']
     assert result['recovery_prediction'] == hold['prediction']
+
+
+def prepared_pair():
+    job, context, args = inputs()
+    executor = ManualExecutor()
+    clock = [0.]
+    worker = InitialRecoveryWorker(executor=executor, clock=lambda: clock[0])
+    request = worker.prepare(job, args, deadline_wall_s=1., include_primary=True)
+    return job, context, args, executor, clock, worker, request
+
+
+def test_both_branches_match_the_original_full_same_input_results():
+    job, context, args, executor, _, worker, request = prepared_pair()
+    before = __import__('pickle').dumps(job)
+    expected = evaluate(job, **context, skip_blocked_recovery=True)
+    executor.complete(0)
+    executor.complete(1)
+    actual = worker.finish_departure(request, job, args)
+    assert actual['primary'] == expected['primary']
+    assert actual['recovery'] == expected['recovery']
+    assert actual['primary_delivery']['kind'] == 'parallel_current_epoch'
+    assert __import__('pickle').dumps(job) == before
+    assert len(worker.pending) == 2
+    worker.close()
+
+
+@pytest.mark.parametrize('fault', [
+    'token', 'hash', 'time', 'native_frame', 'recording_frame', 'horizon', 'authority',
+    'kind', 'missing_check', 'unknown_check', 'inconsistent_result', 'authority_flag', 'malformed',
+])
+def test_wrong_or_incomplete_departure_reply_cannot_authorize_a_crossing(fault):
+    job, _, args, executor, _, worker, request = prepared_pair()
+    def corrupt(packet):
+        field = dict(token='token', hash='input_sha256', time='source_time_s',
+            native_frame='source_unity_frame_count', recording_frame='source_recording_frame',
+            horizon='horizon_s', authority='command_authority', kind='kind').get(fault)
+        if field is not None:
+            packet[field] = 'stale' if field in ('token', 'input_sha256', 'kind') else -1
+        elif fault == 'missing_check':
+            packet['assessment']['checks'].pop('body_clearance')
+        elif fault == 'unknown_check':
+            packet['assessment']['checks']['body_clearance']['status'] = 'not_evaluated'
+        elif fault == 'inconsistent_result':
+            packet['assessment']['result'] = 'blocked' if packet['assessment']['result'] != 'blocked' else 'conditional_pass'
+        elif fault == 'malformed':
+            return None
+        else:
+            packet['assessment']['command_authority'] = True
+        return packet
+    executor.complete(0)
+    executor.complete(1, transform=corrupt)
+    with pytest.raises(ValueError):
+        worker.finish_departure(request, job, args)
+    worker.close()
+
+
+def test_blocked_primary_never_waits_for_or_consumes_the_other_branch():
+    job, _, args, executor, _, worker, request = prepared_pair()
+    worker.discard(request)
+    executor.complete(0)
+    executor.complete(1)
+    args = dict(args, deadline_station_m=0.)
+    request = worker.prepare(job, args, deadline_wall_s=1., include_primary=True)
+    executor.complete(3)  # Hold intentionally remains running.
+    actual = worker.finish_departure(request, job, args)
+    assert actual['primary']['result'] == 'blocked' and actual['recovery'] is None
+    assert not request.future.done()
+    worker.discard(request)
+    assert len(worker.pending) == 2
+    worker.close()
+
+
+def test_pair_saturation_keeps_original_current_serial_fallback_and_two_slot_bound():
+    job, _, args, executor, _, worker, request = prepared_pair()
+    worker.discard(request)
+    second = worker.prepare(job, args, deadline_wall_s=1., include_primary=True)
+    assert second.future is second.primary_future is None
+    assert len(worker.pending) == len(executor.calls) == 2
+    executor.complete(0)
+    executor.complete(1)
+    third = worker.prepare(job, args, deadline_wall_s=1., include_primary=True)
+    assert third.future is not None and third.primary_future is not None
+    assert len(worker.pending) == 2
+    worker.close()
+
+
+def test_departure_late_changed_old_and_failed_results_never_transfer_to_another_epoch():
+    job, _, args, executor, clock, worker, request = prepared_pair()
+    executor.complete(0)
+    executor.complete(1)
+    changed = dict(job, input=replace(job['input'], speed_mps=job['input'].speed_mps+.01))
+    with pytest.raises(ValueError, match='input changed'):
+        worker.finish_departure(request, changed, args)
+    clock[0] = 2.
+    with pytest.raises(TimeoutError):
+        worker.finish_departure(request, job, args)
+    clock[0] = 0.
+    newer = worker.prepare(job, args, deadline_wall_s=1., include_primary=True)
+    with pytest.raises(ValueError, match='current worker'):
+        worker.finish_departure(request, job, args)
+    newer.primary_future.set_exception(RuntimeError('departure child failed'))
+    with pytest.raises(RuntimeError, match='departure child failed'):
+        worker.finish_departure(newer, job, args)
+    worker.discard(newer)
+    with pytest.raises(ValueError, match='current worker'):
+        worker.finish_departure(newer, job, args)
+    worker.close()
+
+
+def test_real_pair_performs_no_primary_forecast_on_the_waiting_control_thread(monkeypatch):
+    import av_stack.coordination_recovery_worker as module
+    job, context, args = inputs()
+    expected = evaluate(job, **context, skip_blocked_recovery=True)
+    worker = InitialRecoveryWorker()
+    try:
+        assert all(f.result(timeout=15) for f in worker.warmup)
+        def forbidden(*a, **kw):
+            pytest.fail('Primary forecast executed on waiting control thread')
+        monkeypatch.setattr(module, 'initial_departure', forbidden)
+        request = worker.prepare(job, args, deadline_wall_s=time.monotonic()+10, include_primary=True)
+        actual = worker.finish_departure(request, job, args)
+        assert actual['primary'] == expected['primary']
+        assert actual['recovery'] == expected['recovery']
+    finally:
+        worker.close()

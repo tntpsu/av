@@ -332,12 +332,17 @@ class ExitCoordinationRuntime:
                 if type(deadline) not in (int, float) or not math.isfinite(deadline):
                     raise ValueError('Current native feedback deadline required')
                 request = self.recovery_worker.prepare(job, assessment_arguments(job, **context),
-                    deadline_wall_s=assessment_wall_start + max(0.0, deadline - o.t))
+                    deadline_wall_s=assessment_wall_start + max(0.0, deadline - o.t),
+                    include_primary=True)
                 provider = lambda current, arguments, horizon: self.recovery_worker.finish(
                     request, current, arguments, horizon)
             try:
-                options = evaluate(job, **context, skip_blocked_recovery=True,
-                                   recovery_provider=provider)
+                if getattr(request, 'primary_future', None) is not None:
+                    options = self.recovery_worker.finish_departure(
+                        request, job, assessment_arguments(job, **context))
+                else:
+                    options = evaluate(job, **context, skip_blocked_recovery=True,
+                                       recovery_provider=provider)
             finally:
                 if request is not None:
                     self.recovery_worker.discard(request)
@@ -362,6 +367,7 @@ class ExitCoordinationRuntime:
                 lateral_bound_m=lateral,
                 assessment_wall_ms=1000 * (time.monotonic() - assessment_wall_start),
                 recovery_delivery=options.get('recovery_delivery'),
+                primary_delivery=options.get('primary_delivery'),
             )
             if not passed:
                 return replace(o, permitted=False, coordinated_timing=None)

@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-13 — C5 model PASS and physical traffic exit; camera/replay qualification remains NOT_MET. Previous: 2026-12-13 20:43 EST — C5producer complete-path interval and idle-worker cleanup.
+**Last updated:** 2026-12-13 — C6 same-source worker departure/hold and exact native width replay; native qualification pending. Previous: 2026-12-13 — C5 model PASS and physical traffic exit; camera/replay qualification remains NOT_MET.
+
+**C6 implementation checkpoint:** Same-current-input primary and independent hold can run in the existing bounded workers, with strict epoch/hash/deadline/full-passing-horizon/check-set validation;165affected checks and22original-source replays pass(all3saved passing candidates exact). Native width replay uses exact float road-width/division arithmetic with one-ULP negatives. Offline wall time remains about49ms; actual delivery improvement is unproven. Fresh6model checks then enabled driving/full release remain pending. Preserve allC5failures and raw sources; no gate/default/controller/CNN/traffic changes. [Plan](../plans/traffic-exit-c6-2026-12-13.md).
 
 **C5 fresh outcome:** All6model checks PASS (33,518correlated future observations,zero envelope violations); runtime716cd1b CI277/full7,595/timing/scoring PASS. Enabled awake physically exits with one pre-window commit after1.02s confirmation, no collision/boundary violation, all5empirical3sigma100%. Qualification NOT_MET:97.7261%camera availability/65expirations and replay lane-width representation mismatch. Exact native float road-width/division arithmetic explains the reader failure offline without tolerance; remaining computation latency needs correction. All7raw drives retained;3comparisons/full release pending. No unchanged retry/promotion; B05active before B06. [Evidence](../../data/reports/o4_exit_traffic_c5_2026_12_13/summary.json).
 

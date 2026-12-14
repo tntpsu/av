@@ -40,6 +40,14 @@ def initial_recovery(job, arguments, *, horizon_s=None):
                 horizon_s=prediction['trace'][-1]['time_s'])
 
 
+def initial_departure(job, arguments):
+    """The original exact live departure assessment, on one private input."""
+    incremental = DepartureAssessment(path=job['input'].path, **arguments)
+    prediction = rollout(job['input'], **job['owners'], stop_after_interval=incremental.interval)
+    return dict(assessment=incremental.finish(), prediction=prediction,
+                horizon_s=prediction['trace'][-1]['time_s'])
+
+
 def evaluate(
     job,
     *,
@@ -68,9 +76,8 @@ def evaluate(
         crossing_permitted=crossing_permitted)
     if (prediction is None and skip_blocked_recovery and not continuation
             and not isinstance(path, TwoPhaseReturnPath)):
-        incremental = DepartureAssessment(path=path, **arguments)
-        primary = rollout(observation, **owners, stop_after_interval=incremental.interval)
-        primary_assessment = incremental.finish()
+        departure = initial_departure(job, arguments)
+        primary, primary_assessment = departure['prediction'], departure['assessment']
     else:
         primary = rollout(observation, **owners) if prediction is None else prediction
         primary_assessment = assess(

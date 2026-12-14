@@ -112,9 +112,12 @@ def replay_commit(f, event, rows):
     )
     count = len(layout)
     width = layout[path.from_lane][1]
+    # Native GroundTruthReporter divides float road width by integer lane
+    # count. For an odd count this can differ from directly rounding width.
+    # Reproduce that producer arithmetic exactly; do not add a tolerance.
     if int(f["ground_truth/lane_count"][frame]) != count or np.float32(
         event.get("lane_width_m")
-    ) != np.float32(width):
+    ) != np.float32(np.float32(count * width) / np.float32(count)):
         raise ValueError("Recorded lane frame differs from source geometry")
     complete_model_config = dict(model_configuration)
     complete_model_config["behavior"] = dict(lane_change=complete_model_config.pop("lane_change"))

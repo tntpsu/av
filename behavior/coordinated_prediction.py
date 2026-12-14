@@ -235,6 +235,23 @@ def actor_step(actors, station, speed, offset, obs, cfg, dt):
     return tuple(result), tuple(demands)
 
 
+def prediction_horizon(o, lane_cfg, horizon_s=None):
+    """The existing full-path horizon, shared with current-job reply checks."""
+    return (
+        min(
+            PREDICT_HORIZON_S,
+            max(
+                lane_cfg.max_duration_s + lane_cfg.in_time_margin_s,
+                (o.path.u0 + o.path.length_m - o.station_m)
+                / max(0.5, lane_cfg.min_speed_ratio * o.free_flow_mps)
+                + lane_cfg.in_time_margin_s,
+            ),
+        )
+        if horizon_s is None
+        else number(horizon_s, nonnegative=True)
+    )
+
+
 def rollout(
     observation,
     *,
@@ -259,19 +276,7 @@ def rollout(
     number(dt, nonnegative=True)
     if dt <= 0 or dt > 0.2:
         raise ValueError("Supported bounded forecast step required")
-    horizon = (
-        min(
-            PREDICT_HORIZON_S,
-            max(
-                lane_cfg.max_duration_s + lane_cfg.in_time_margin_s,
-                (o.path.u0 + o.path.length_m - o.station_m)
-                / max(0.5, lane_cfg.min_speed_ratio * o.free_flow_mps)
-                + lane_cfg.in_time_margin_s,
-            ),
-        )
-        if horizon_s is None
-        else number(horizon_s, nonnegative=True)
-    )
+    horizon = prediction_horizon(o, lane_cfg, horizon_s)
     if horizon <= 0:
         raise ValueError("Positive prediction horizon required")
     lon, ac, radar = deepcopy(longitudinal), deepcopy(acc), deepcopy(sensor)

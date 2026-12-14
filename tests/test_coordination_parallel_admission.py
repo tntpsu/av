@@ -102,3 +102,31 @@ def test_blocked_departure_never_uses_a_precomputed_recovery_to_authorize_motion
         lateral_bound_m=.1, deadline_station_m=0, crossing_permitted=True,
         skip_blocked_recovery=True, recovery_provider=forbidden)
     assert result['primary']['result'] == 'blocked' and result['recovery'] is None
+
+
+@pytest.mark.parametrize('fault', ['short_horizon', 'missing_check', 'wrong_time', 'child_error'])
+def test_passing_primary_reply_must_still_be_complete_current_and_owned(scene, fault):
+    r, owner, raw, gov, obs, _, ref, fv = helpers.setup(scene)
+    runtime = r.coordination_runtime
+    owner._camera_lane_snapshot['feedback_deadline_physics_s'] = obs.t+10
+    class CorruptExecutor(ImmediateExecutor):
+        def submit(self, fn, *args):
+            future = super().submit(fn, *args)
+            if fn.__name__ == '_calculate_departure':
+                packet = future.result()
+                assert packet['assessment']['result'] == 'conditional_pass'
+                if fault == 'short_horizon':
+                    packet['horizon_s'] -= .05
+                elif fault == 'missing_check':
+                    packet['assessment']['checks'].pop('deadline')
+                elif fault == 'wrong_time':
+                    packet['source_time_s'] += .02
+                else:
+                    failed = Future()
+                    failed.set_exception(RuntimeError('primary child failed'))
+                    return failed
+            return future
+    runtime.recovery_worker = InitialRecoveryWorker(executor=CorruptExecutor())
+    actual = runtime.admission(owner, obs, gov, raw, ref, fv, True)
+    assert actual == obs and actual.coordinated_timing is None
+    assert runtime.assessment['result'] == 'unavailable'
