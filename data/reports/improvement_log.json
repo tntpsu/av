@@ -3711,5 +3711,22 @@
     "prevention": "Audit per-actor interaction exposure before freezing fixtures. Keep target-lane geometry, all actors and acceptance thresholds unchanged.",
     "detection_method": "Exact per-actor timing from retained awake/asleep drives",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "db7d0539cc62bfbfd0071dd5cf29718f41c23505",
+    "commit_summary": "Stop live rejected departure evaluation after an original interval failure",
+    "issue": "Synchronous full rollouts continued beyond an already-proven candidate rejection, consuming the camera-control deadline.",
+    "deduction_eliminated": "Offline parity only:27original source snapshots preserved all decisions/full passing outputs. New rejected-path median13.54ms; physical cadence/exit validation pending.",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "coordinated straight-root exit admission"
+    ],
+    "root_cause": "Live admission computed the entire private motion horizon before inspecting any interval failure.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Consume exact timeline intervals while producing them; preserve complete passing horizon/recovery and source-bound offline diagnostics. Test future ACC/estop endpoints after their own control resolution.",
+    "detection_method": "Retained enabled failure plus SHA-verified full JSON/snapshot replay and profiling",
+    "detection_delay_iterations": 1
   }
 ]

@@ -1,6 +1,8 @@
 # AV validation workflow
 
-**Last updated:** 2026-12-13 — C3 exact interval rejection under validation. Previous: 2026-12-13 19:15 EST — fresh C2 model PASS, enabled traffic exit NOT_MET.
+**Last updated:** 2026-12-13 — C3 model PASS, enabled exit NOT_MET; current-job parallel prototype. Previous: 2026-12-13 — C3 exact interval rejection under validation.
+
+**C3 fresh outcome:** All6model trajectories PASS (33,705correlated future observations,zero envelope violations); runtime db7d053 has green CI273 and full7,560local passes. Enabled awake120s remains NOT_MET:0commits/noexit,98.1191%camera availability,72expirations,100%all-five empirical3sigma.11complete candidates pass transiently. Same-input parallel recovery preserves all4saved passing snapshots while reducing median assessment88.96ms to47.05ms offline. Next isolated source: bounded current-job worker, exact epoch/input binding, fault/stale/deadline/shutdown checks, then fresh relevant qualification. Preserve all failures; B05 and full release remain active before B06. [Evidence](../../data/reports/o4_exit_traffic_c3_2026_12_13/summary.json).
 
 **Active traffic-exit candidate3:** Stop live new-departure evaluation after an unchanged interval check has already failed; passing candidates retain complete predictions and independent recovery. Original-source replay27snapshots matches full diagnostic results, decisions and exact motion prefixes. Fresh model/native driving remains pending for this changed source. Preserve candidate2's six model passes and failed enabled drive separately. B05 stays active before B06; no gates, controllers, traffic fixture or defaults change. [Current plan](../plans/traffic-exit-c3-2026-12-13.md).
 
