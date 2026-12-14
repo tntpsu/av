@@ -1,0 +1,22 @@
+{
+  "cell": "awake_available_gap",
+  "status": "PASS",
+  "checks": {
+    "physical_source_contract": true,
+    "native_body_truth_frame": true,
+    "source_model_identity": true,
+    "future_error_envelope": true,
+    "future_observation_count": true,
+    "future_horizon_coverage": true,
+    "first_command_parity": true,
+    "independent_recording": true
+  },
+  "failures": [],
+  "scored_future_points": 6426,
+  "raw_future_points": 6642,
+  "qualified_source_frames": 37,
+  "maximum_horizon_s": 10.794271096623106,
+  "first_command_maximum_abs": 3.2189190063425244e-09,
+  "envelope_violations": [],
+  "full_six_case_qualification": false
+}
