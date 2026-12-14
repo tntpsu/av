@@ -3781,5 +3781,24 @@
     "prevention": "Native producer arithmetic parity and exact-ULP negatives; real spawned both-branch tests, current-token/input/epoch/horizon/deadline corruption checks and saved-source parity before fresh native validation.",
     "detection_method": "Retained C5 physical traffic exit, strict commit replay and per-frame calculation/expiry diagnostics",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "913353281de1bbc8cb1d11decc8b6efd4efc4e91",
+    "commit_summary": "Reduce exact coupled forecast numeric and validation overhead",
+    "issue": "Passing same-source forecasts still took about50.72ms and camera availability remained98.0143pct after worker isolation.",
+    "deduction_eliminated": "No native credit claimed; unloaded exact-result benchmark improves15.7081pct and fresh native qualification remains required",
+    "tracks_affected": [
+      "yield_behind",
+      "available_gap",
+      "braking_follow",
+      "shared longitudinal and path numeric primitives"
+    ],
+    "root_cause": "Repeated generic scalar dispatch, NumPy scalar arithmetic, invariant path/lane calculations, unused ceiling lookup and duplicate full-timeline validation consumed the delivery budget.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/duplicate-computation",
+    "prevention": "Profile complete candidate critical path against actual camera delivery; preserve original full traces/assessments and invalid-tail validation during optimization, then validate fresh native availability.",
+    "detection_method": "Retained C6 native failure, source-bound per-frame timing, profiling and sequential unloaded20snapshot/4passing-case comparison",
+    "detection_delay_iterations": 1
   }
 ]
