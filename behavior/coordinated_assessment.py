@@ -441,7 +441,7 @@ def assess(
         source_verified=source_verified, free_flow_mps=free_flow_mps,
         straight_road=straight_road, recovery=recovery, continuation=continuation,
         existing_acc_hold=existing_acc_hold)
-    trace = [_validated_point(point, lane_count) for point in prediction['trace']]
+    trace = list(prediction['trace'])
     if len(trace) < 2 or trace[0]['time_s'] != 0:
         raise ValueError('Complete motion timeline required')
     if arguments.get('existing_acc_hold', False) and not (
@@ -457,9 +457,14 @@ def assess(
         raise ValueError('Existing ACC hold requires a canceled production policy and constant lane')
     machine = _assess_timeline(first=trace[0], **arguments)
     next(machine)
-    for after in [*trace[1:], None]:
+    for index, after in enumerate([*trace[1:], None], start=1):
         try:
             machine.send(after)
         except StopIteration as done:
+            # The machine validates every consumed endpoint. Preserve full
+            # validation after path completion too, without validating the
+            # same endpoint twice before assessment.
+            for remaining in trace[index + 1:]:
+                _validated_point(remaining, lane_count)
             return done.value
     raise AssertionError('Assessment did not terminate')

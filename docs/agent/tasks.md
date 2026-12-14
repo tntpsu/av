@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-13 — C6 model/physical exit/replayPASS; camera delivery remains NOT_MET. Previous: 2026-12-13 — C6 same-source worker departure/hold and exact native width replay; native qualification pending.
+**Last updated:** 2026-12-13 — C7 exact calculation optimization/parityPASS; native qualification pending. Previous: 2026-12-13 — C6 model/physical exit/replayPASS; camera delivery remains NOT_MET.
+
+**C7 implementation checkpoint:**231affected checks PASS;20SHA-verified C6inputs match all original complete primary/recovery traces and assessments, including4passing snapshots. Exact numeric/geometry/validation overhead reduction lowers unloaded both-worker median47.5287to40.0628ms(15.7081%). Every original50ms point/full passing horizon and invalid-tail check remains; no measurement/source/forecast authority cache or numeric parameter/gate change. Native/model/driving/full release pending. Preserve C6physical exit/replayPASS and98.0143%camera failure. [Plan](../plans/traffic-exit-c7-2026-12-13.md).
 
 **C6 fresh outcome:** All6model checks PASS(33,519correlated future observations,zero envelope violations). Enabled awake physically exits with one pre-window commit,1.08s confirmation and original-source replay5.45s; same blocker20 passesahead, no collision/boundary violation,all5sigma100%. StillNOT_MET98.0143%camera availability/57expirations; median passing calculation50.72ms. Exact runtimeCI279attempt2/full7619/timing/scoringPASS; cancelledattempt1basedonstale logsretained/corrected. Thread separation preserves results but does not solve delivery. Next isolated source reduces actual exact calculation overhead; all7raw drives/3unruncomparisons/fullrelease retained. B05active beforeB06. [Evidence](../../data/reports/o4_exit_traffic_c6_2026_12_13/summary.json).
 

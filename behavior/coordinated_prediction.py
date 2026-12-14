@@ -193,14 +193,18 @@ def seed_actuator(plant, history, now, dt):
     plant._buf_frames = frames
 
 
-def actor_step(actors, station, speed, offset, obs, cfg, dt):
+def actor_step(actors, station, speed, offset, obs, cfg, dt, *, lane_centers=None):
     """Native fixed-lane leader selection, synchronous current-state IDM step."""
-    rows = {
-        lane: sorted((a for a in actors if a.lane == lane), key=lambda a: a.station_m)
-        for lane in range(obs.lane_count)
-    }
+    rows = {lane: [] for lane in range(obs.lane_count)}
+    for actor in actors:
+        rows[actor.lane].append(actor)
+    if lane_centers is None:
+        lane_centers = tuple(lane_center_offset(lane, obs.lane_count, obs.lane_width_m)
+                             for lane in range(obs.lane_count))
     leaders = {}
-    for lane, ordered in rows.items():
+    for lane, values in rows.items():
+        ordered = sorted(values, key=lambda a: a.station_m)
+        ego_in_lane = abs(offset - lane_centers[lane]) < obs.lane_width_m / 2 + 0.95
         for i, a in enumerate(ordered):
             leader = ordered[i + 1] if i + 1 < len(ordered) else None
             gap = math.inf if leader is None else leader.station_m - a.station_m
@@ -208,8 +212,7 @@ def actor_step(actors, station, speed, offset, obs, cfg, dt):
             # This is the producer's response rule, not the physical body
             # clearance test: AVBridge.UpdateReactiveTrafficLeaders.
             if (
-                abs(offset - lane_center_offset(lane, obs.lane_count, obs.lane_width_m))
-                < obs.lane_width_m / 2 + 0.95
+                ego_in_lane
                 and 0 < station - a.station_m < gap
             ):
                 gap, lv = station - a.station_m, speed
@@ -310,6 +313,8 @@ def rollout(
     reference.cap = o.cap_mps
     reference.cap_accel = o.cap_accel_mps2
     actors = o.actors
+    lane_centers = tuple(lane_center_offset(lane, o.lane_count, o.lane_width_m)
+                         for lane in range(o.lane_count))
     s, v = o.station_m, o.speed_mps
     elapsed = 0.0
     latched = o.first_control.estop
@@ -349,7 +354,6 @@ def rollout(
                     radar_fwd_snr=1.0,
                 )
             )
-            ceiling, planned = ceiling_at(o.ceiling, s)
             if future is not None:
                 profile_speed = future.profiler.lookup_speed(profile, s)
                 go = future.governor.compute_target_speed(
@@ -363,6 +367,8 @@ def rollout(
                     profile_shadow_mode=future.profile_shadow,
                 )
                 ceiling, planned = go.target_speed, go.planned_accel
+            else:
+                ceiling, planned = ceiling_at(o.ceiling, s)
             ao = ac.compute_target_speed(
                 ego_speed=v,
                 free_flow_target=ceiling,
@@ -479,7 +485,8 @@ def rollout(
             break
         previous_finished = o.path.finished(s)
         next_v = model.step(v, throttle, brake, 0.0, step)
-        actors, last_demand = actor_step(actors, s, v, offset, o, lane_cfg, step)
+        actors, last_demand = actor_step(actors, s, v, offset, o, lane_cfg, step,
+                                       lane_centers=lane_centers)
         s += 0.5 * (v + next_v) * step
         v = next_v
         elapsed += step
