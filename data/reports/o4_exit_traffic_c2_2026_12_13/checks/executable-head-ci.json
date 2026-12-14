@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "requested_commit": "f7476a5a6ba2d464480212108d86f842eb31113b",
+  "run_id": 49180732985,
+  "job_id": 151292696335,
+  "url": "https://github.com/tntpsu/av/actions/runs/49180732985",
+  "event": "pull_request",
+  "new_admission_allowed": "Only after independent six-cell model qualification PASS",
+  "workflow_status": "completed",
+  "conclusion": "success",
+  "all_job_steps_success": true,
+  "evidence": "Exact-commit connector workflow query and successful completed job/steps, observed 2026-12-13."
+}

@@ -487,7 +487,9 @@ public class GroundTruthReporter : MonoBehaviour
             a = Mathf.Clamp(a, 0f, tp.TotalLength - 0.001f);
             b = Mathf.Clamp(b, 0f, tp.TotalLength - 0.001f);
         }
-        Vector3 centred = roadGenerator.GetCenterPointAtDistance(b) - roadGenerator.GetCenterPointAtDistance(a);
+        Vector3 centred = tp != null
+            ? tp.GetDisplacementBetweenDistances(a, b)
+            : roadGenerator.GetCenterPointAtDistance(b) - roadGenerator.GetCenterPointAtDistance(a);
         centred.y = 0.0f;
         return centred.sqrMagnitude > 1e-6f ? centred.normalized : Vector3.zero;
     }

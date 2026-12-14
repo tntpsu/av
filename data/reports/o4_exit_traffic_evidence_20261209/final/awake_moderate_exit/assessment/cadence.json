@@ -1,0 +1,20 @@
+{
+  "pattern": "awake-mixed",
+  "n_intervals": 1701,
+  "dt_median_ms": 49.99759999999753,
+  "dt_mean_ms": 44.591527060552615,
+  "regular_fraction": 0.4503233392122281,
+  "regular_window_ms": [
+    47.0,
+    53.0
+  ],
+  "render_hz": 59.70931221631387,
+  "render_state": "vsync-locked",
+  "render_frames_per_control": {
+    "2": 0.3680188124632569,
+    "3": 0.3991769547325103,
+    "4": 0.09053497942386832,
+    "other": 0.14226925338036445
+  },
+  "clock_field": "vehicle/timestamps"
+}
