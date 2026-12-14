@@ -1,0 +1,10 @@
+test_active_remote_connection_is_not_confused_with_old_user_activity (__main__.CaptureStorageContract.test_active_remote_connection_is_not_confused_with_old_user_activity) ... ok
+test_complete_output_reserved_before_launch_but_internal_os_floor_stays_independent (__main__.CaptureStorageContract.test_complete_output_reserved_before_launch_but_internal_os_floor_stays_independent) ... ok
+test_missing_volume_cannot_fall_back_to_internal_mount_directory (__main__.CaptureStorageContract.test_missing_volume_cannot_fall_back_to_internal_mount_directory) ... ok
+test_os_metadata_never_counts_as_a_second_recording (__main__.CaptureStorageContract.test_os_metadata_never_counts_as_a_second_recording) ... ok
+test_wrong_volume_uuid_is_rejected_before_any_creation (__main__.CaptureStorageContract.test_wrong_volume_uuid_is_rejected_before_any_creation) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
