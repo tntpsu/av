@@ -3745,5 +3745,23 @@
     "prevention": "Prewarm bounded isolated calculation workers; bind exact full input/token/native frame/epoch/horizon, retain existing feedback deadline and original-source replay. Exercise stale/error/timeout/real shutdown before native capture.",
     "detection_method": "Retained C3whole drive, original-source paired scheduling probes and real process cleanup test",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "716cd1b668c9d76e68a5aab15e529a9267eb123a",
+    "commit_summary": "Align producer continuation dispatch with the existing path domain and join idle workers",
+    "issue": "Producer dispatched a just-before-start continuation that the existing strict consumer rejected; idle process cleanup raced manager termination.",
+    "deduction_eliminated": "None claimed; fresh qualification pending",
+    "tracks_affected": [
+      "exits/yield_behind",
+      "braking_follow",
+      "available_gap"
+    ],
+    "root_cause": "Producer omitted the consumer lower path bound. Idle cleanup used asynchronous worker kill rather than joining already completed futures and manager.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/missing-boundary-guard",
+    "prevention": "Assert complete producer-consumer domain parity at exact start, just before start, continuation and end; verify actual spawned process lifecycle.",
+    "detection_method": "Retained C4 whole-drive model failure, SHA-verified original source replay and focused process lifecycle regression",
+    "detection_delay_iterations": 0
   }
 ]
