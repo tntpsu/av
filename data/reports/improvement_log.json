@@ -3803,7 +3803,7 @@
   },
   {
     "date": "2026-12-13",
-    "commit": "PENDING",
+    "commit": "d8c73cad6af2af12fdee13a79df8a74c4d725b5f",
     "commit_summary": "Preserve actor validation while reducing repeated dispatch and lane geometry work",
     "issue": "Traffic-exit camera delivery remains below qualification; C7 also retains an unrelated unobserved native sensor gap.",
     "deduction_eliminated": "No native credit; exact full saved-source trajectory/assessment parity established",

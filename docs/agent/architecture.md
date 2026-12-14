@@ -1,6 +1,9 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-13 — candidate 8 exact actor validation optimization; qualification pending. Previous: 2026-12-13 — C7 first shadow drive NOT_MET; native sensor gap retained.
+**Last updated:** 2026-12-14 — C8 six models PASS; enabled traffic exit NOT_MET on camera delivery. Previous: 2026-12-13 — candidate 8 exact actor validation optimization; qualification pending.
+
+**C8 fresh outcome (2026-12-14):** All6model trajectories PASS,33,411correlated future observations,zero envelope violations. Enabled awake physically exits with one early source-replayed commit,1.06s confirmation,5.4s target time and intentional slowing behind the same blocker. StillNOT_MET:98.2447% native camera-command availability below99%;77expirations,all5sigma100%,no body/boundary violation.29of34native misses overlap the admission span; recorded assessments median35.21ms. This correlation does not establish a sole cause. All7raw drives and3unruncomparisons retained; no unchanged retry/promotion. Offline82checksPASS and136-cell non-executable release draft prepared; multi-lane/curved preparation unbound. Next isolate source-bound delivery work, then fresh qualification and enabled positive before remaining B05families/full release/B06. [Evidence](../../data/reports/o4_exit_traffic_c8_2026_12_14/README.md).
+
 
 **Candidate 8 implementation:** Actor validation keeps every original finite/type/nonnegative/identity/lane check while reducing dispatch; lane geometry is prepared within one assessment. Twenty SHA-bound saved inputs retain equal complete trajectories and assessments. Timing under a live remote-display workload is diagnostic only. The native scheduling probe ruled out the proposed child-completion delay, so its runtime change was removed. C7 native sensor-gap failure remains unresolved and preserved. Fresh model, enabled-exit and full qualification remain pending. [Plan](../plans/traffic-exit-c8-2026-12-13.md).
 
