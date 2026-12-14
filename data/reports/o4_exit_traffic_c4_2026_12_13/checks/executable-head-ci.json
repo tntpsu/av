@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "requested_commit": "cf8128de34c6140c61443024e66a915abb181eb9",
+  "event": "pull_request",
+  "run_id": 49190732619,
+  "url": "https://github.com/tntpsu/av/actions/runs/49190732619",
+  "new_admission_allowed": false,
+  "workflow_status": "completed",
+  "conclusion": "success",
+  "job_id": 151324998937,
+  "reason": "Exact-head CI succeeds; model qualification NOT_MET, so enabled driving remains forbidden."
+}

@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-13 20:16 EST — C4 same-current-input parallel recovery under validation. Previous: 2026-12-13 — C3 model PASS, enabled exit NOT_MET; current-job parallel prototype.
+**Last updated:** 2026-12-13 20:34 EST — C4model NOT_MET on missing producer lower-path guard. Previous: 2026-12-13 20:16 EST — C4 same-current-input parallel recovery under validation.
+
+**C4fresh checkpoint:** First2awake model checks PASS; braking physically PASS but model NOT_MET on one continuation source6.73026e-11m before path start at the same epoch. Consumer interval validation correctly rejects it; producer omits the matching lower bound. All3attempts/raw/frozen sources retained; asleep3and enabled0unrun. Runtime cf8128d CI275/full7,590/timing/scoring checks pass separately. Next isolated fix aligns producer with its existing domain, without correcting source values, tolerance, gate relaxation or driving restriction. B05 remains active before B06. [Evidence](../../data/reports/o4_exit_traffic_c4_2026_12_13/summary.json).
 
 **Active traffic-exit C4:** Bounded prewarmed independent-recovery process pool; exact input/token/native-frame/epoch/horizon binding, current feedback deadline, failure/stale/malformed/closure checks and same-source serial fallback. Original full diagnostic and passing prediction/recovery math remains. All145affected checks and30saved native-source replays pass; measured offline passing median46.86ms versus88.13ms serial. Fresh source model/driving/full release remain pending. Preserve C3's NOT_MET enabled drive and all earlier evidence. No model policy, scene, controllers, confirmation, thresholds or default change. [Current plan](../plans/traffic-exit-c4-2026-12-13.md).
 

@@ -3728,5 +3728,22 @@
     "prevention": "Consume exact timeline intervals while producing them; preserve complete passing horizon/recovery and source-bound offline diagnostics. Test future ACC/estop endpoints after their own control resolution.",
     "detection_method": "Retained enabled failure plus SHA-verified full JSON/snapshot replay and profiling",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "cf8128de34c6140c61443024e66a915abb181eb9",
+    "commit_summary": "Run independent origin-hold assessment concurrently for one exact current admission job",
+    "issue": "Full passing departure and recovery rollouts ran serially before command delivery; C3 still missed camera availability and the traffic exit.",
+    "deduction_eliminated": "Offline30original-source snapshots preserve full assessment/motion and all decisions; production passing latency median88.13ms to46.86ms. Fresh native outcome pending.",
+    "tracks_affected": [
+      "o4_yield_behind_exit",
+      "coordinated straight-root admission"
+    ],
+    "root_cause": "Independent recovery shared the synchronous critical path despite depending only on the same immutable initial snapshot.",
+    "process_stage": "design",
+    "process_sub": "design/signal-routing",
+    "prevention": "Prewarm bounded isolated calculation workers; bind exact full input/token/native frame/epoch/horizon, retain existing feedback deadline and original-source replay. Exercise stale/error/timeout/real shutdown before native capture.",
+    "detection_method": "Retained C3whole drive, original-source paired scheduling probes and real process cleanup test",
+    "detection_delay_iterations": 1
   }
 ]
