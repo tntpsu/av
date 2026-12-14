@@ -1,0 +1,5 @@
+{
+  "status": "PREPARATION_ONLY_NO_CAPTURES",
+  "reason": "The isolated checkout has no ignored Unity PackageCache. Reuse the original unchanged dependencies of the pinned compiled player instead of copying/rebuilding a cache.",
+  "prepare_sha256": "a53d729143b0558e089ba8905e584d71f3f674847f89357e18c8213391fec687"
+}

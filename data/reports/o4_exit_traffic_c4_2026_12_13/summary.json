@@ -1,0 +1,20 @@
+{
+  "schema_version": "traffic_exit_candidate4_checkpoint_v1",
+  "runtime_head": "cf8128de34c6140c61443024e66a915abb181eb9",
+  "status": "MODEL_NOT_MET",
+  "goal_complete": false,
+  "native_captures": 3,
+  "model_passed_cells": [
+    "awake_yield_behind",
+    "awake_available_gap"
+  ],
+  "failed_cell": "awake_braking_follow",
+  "failure": "prediction_error:ValueError:Current source and path origin differ",
+  "all_three_physical_drives_pass": true,
+  "source_snapshot_station_before_path_m": 6.730260793119669e-11,
+  "asleep_cells_unrun": 3,
+  "enabled_native_captures": 0,
+  "raw_frozen_failure_preserved": true,
+  "unchanged_retry": false,
+  "promoted": false
+}
