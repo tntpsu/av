@@ -1,5 +1,6 @@
 """Shadow model observations must never alter owners or authorize a crossing."""
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 import json
 import pickle
@@ -19,6 +20,8 @@ from route_execution_contract import resolved_exit_config, validate_exit_row
 from tests import test_exit_yield_runtime as helpers
 from tests import test_exit_runtime as runtime_helpers
 from tests.acc_closedloop_harness import build_acc_controller, build_longitudinal_controller
+from av_stack.lane_change_reference import LaneChangePath
+from behavior.coordinated_prediction import validate
 
 scene = helpers.scene
 assets = runtime_helpers.assets
@@ -89,6 +92,30 @@ def inputs(scene):
         r.coordination_runtime.note_command(9.5 + 0.05 * i, dict(throttle=0.02, brake=0.0))
     r._prediction_context = (obs, decision)
     return r, o, b, gov, obs, planner, decision
+
+
+@pytest.mark.parametrize('offset, eligible', [
+    (-1., False), (-6.730260793119669e-11, False), (0., True), (.5, True), (60., False),
+])
+def test_continuation_dispatch_obeys_the_consumers_existing_complete_path_interval(scene, offset, eligible):
+    r, owner, raw, gov, obs, _, _ = inputs(scene)
+    path = LaneChangePath.minimum_jerk(obs.station_m, 0., 3.6, 60., 1, 2,
+                                      design_speed_mps=12., t0=obs.t)
+    obs = replace(obs, station_m=path.u0+offset)
+    decision = SimpleNamespace(state='changing', reason='tracking', path=path)
+    before = pickle.dumps((obs, path, owner.controller, r.yield_runtime.planner))
+    first = FirstControl(gov['final_longitudinal_target_mps'],
+                         gov['exit_yield_accel_mps2'], 'FREE_FLOW', 0., False)
+    job = r.coordination_runtime.snapshot(owner, obs, decision, gov, raw, first)
+    if eligible:
+        assert job is not None and job['role'] == 'executed_continuation'
+        validate(job['input'])
+        assert job['input'].station_m == obs.station_m and job['input'].path == path
+    else:
+        assert job is None
+        assert r.coordination_runtime.last['reason'] == 'remaining_production_path_required'
+        assert r.coordination_runtime.worker is None
+    assert before == pickle.dumps((obs, path, owner.controller, r.yield_runtime.planner))
 
 
 def test_shadow_is_explicit_and_default_is_off(scene):

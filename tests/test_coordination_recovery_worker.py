@@ -32,6 +32,10 @@ class ManualExecutor:
     def kill_workers(self):
         self.closed = True
 
+    def shutdown(self, *, wait, cancel_futures):
+        assert wait and cancel_futures
+        self.closed = True
+
 
 def inputs():
     obs, owners = motion_scene()

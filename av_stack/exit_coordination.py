@@ -427,9 +427,8 @@ class ExitCoordinationRuntime:
         goal = r.required_lane
         if decision.state in ("changing", "abort"):
             path = decision.path
-            if not isinstance(path, (LaneChangePath, TwoPhaseReturnPath)) or path.finished(
-                obs.station_m
-            ):
+            if (not isinstance(path, (LaneChangePath, TwoPhaseReturnPath))
+                    or obs.station_m < path.u0 or path.finished(obs.station_m)):
                 self.last = self.unavailable("remaining_production_path_required", now)
                 return
             role = (

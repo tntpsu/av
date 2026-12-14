@@ -28,6 +28,10 @@ class ImmediateExecutor:
     def kill_workers(self):
         self.closed = True
 
+    def shutdown(self, *, wait, cancel_futures):
+        assert wait and cancel_futures
+        self.closed = True
+
 
 @pytest.fixture(autouse=True)
 def close_owned_workers():

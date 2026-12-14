@@ -145,10 +145,16 @@ class InitialRecoveryWorker:
             return
         self.closed = True
         self.current_token = None
-        for future in [*self.warmup, *self.pending.values()]:
+        futures = [*self.warmup, *self.pending.values()]
+        for future in futures:
             future.cancel()
-        # Python3.14 is pinned locally and in CI. These isolated calculations
-        # have no command/file-writing authority. Kill only this executor's
-        # workers so a fault or inherited signal handler cannot prolong close.
-        self.executor.kill_workers()
+        if all(future.done() for future in futures):
+            # No calculation remains. Let the manager finish its public join
+            # path so close returns with idle workers fully reaped.
+            self.executor.shutdown(wait=True, cancel_futures=True)
+        else:
+            # Python3.14 is pinned locally and in CI. Pure calculation workers
+            # have no command/file-write authority. Outstanding/faulty work must
+            # not hold up reset or shutdown; kill only this executor's workers.
+            self.executor.kill_workers()
         self.pending.clear()

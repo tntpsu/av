@@ -1,0 +1,9 @@
+# Producer path-domain alignment and idle worker cleanup
+
+Status: implementation/affected checks PASS; fresh source qualification and enabled traffic exit remain pending. Preserve [C4's full failed holdout](../o4_exit_traffic_c4_2026_12_13/summary.json). B05 remains active before B06.
+
+C4physically passed its first three awake drives but its braking model check failed on a continuation input6.73026e-11m before path.u0at the same physics epoch. The unchanged consumer correctly rejects sources outside[u0,end); the producer had checked only the finished end. Producer dispatch now applies that existing lower bound too, reporting remaining_production_path_required before worker dispatch. No input/path value is corrected, no tolerance or threshold is added, and no driving decision changes. An exact SHA-verified retained-input replay confirms the consumer still rejects the original values while the producer classifies them as already outside its model domain. Exact-start and valid remaining-path inputs still pass unchanged.
+
+Normal idle recovery-worker close now uses the public executor shutdown/join path when all calculations are done, so close waits for the manager to reap idle children. Outstanding/faulty calculations still use owned-worker kill without waiting for them. Both original unit shutdown failures remain retained. The original same-current-job parallel recovery math, bounded queue, source/epoch/hash/deadline checks, feature-off behavior and all controller/CNN/traffic/safety/scoring constants remain unchanged.
+
+All150affected checks pass, including five path-interval boundary regressions and real spawned-process lifecycle/admission tests. The [exact source replay](domain-boundary-replay.json) earns no new native or model qualification credit. All3C4raw drives and earlier failures remain excluded from the next fresh independent set. No unchanged native retry.

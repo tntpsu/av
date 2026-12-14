@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-13 20:34 EST — C4model NOT_MET on missing producer lower-path guard. Previous: 2026-12-13 20:16 EST — C4 same-current-input parallel recovery under validation.
+**Last updated:** 2026-12-13 20:43 EST — C5producer complete-path interval and idle-worker cleanup. Previous: 2026-12-13 20:34 EST — C4model NOT_MET on missing producer lower-path guard.
+
+**Active traffic-exit C5:** Producer now rejects remaining-path observations before path.u0using the consumer's already-existing domain. Exact failed C4input remains unchanged/rejected; no tolerance/value correction/driving restriction. Idle recovery workers use public shutdown/join after work completes; outstanding work retains bounded owned-worker kill. All150affected checks PASS. C4three raw captures/failure remain preserved and excluded; new6model/native and enabled driving/full release remain pending. Parallel same-current-source assessment, CNN/controllers/traffic/confirmation and all thresholds unchanged. [Current plan](../plans/traffic-exit-c5-2026-12-13.md).
 
 **C4fresh checkpoint:** First2awake model checks PASS; braking physically PASS but model NOT_MET on one continuation source6.73026e-11m before path start at the same epoch. Consumer interval validation correctly rejects it; producer omits the matching lower bound. All3attempts/raw/frozen sources retained; asleep3and enabled0unrun. Runtime cf8128d CI275/full7,590/timing/scoring checks pass separately. Next isolated fix aligns producer with its existing domain, without correcting source values, tolerance, gate relaxation or driving restriction. B05 remains active before B06. [Evidence](../../data/reports/o4_exit_traffic_c4_2026_12_13/summary.json).
 
