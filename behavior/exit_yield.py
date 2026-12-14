@@ -118,9 +118,10 @@ class ExitYieldPlanner:
             ids.add(a.id)
             if type(a.lane) is not int or a.lane < 0 or type(a.reactive) is not bool:
                 raise ValueError("Explicit lane and reaction required")
-            if not all(math.isfinite(v) for v in (a.station_m, a.speed_mps, a.desired_speed_mps)):
+            station, speed, desired = a.station_m, a.speed_mps, a.desired_speed_mps
+            if not (math.isfinite(station) and math.isfinite(speed) and math.isfinite(desired)):
                 raise ValueError("Finite traffic state required")
-            if min(a.station_m, a.speed_mps, a.desired_speed_mps) < 0:
+            if station < 0 or speed < 0 or desired < 0:
                 raise ValueError("Unknown traffic cannot become an empty gap")
 
     def _traffic(self, o, station, actors, seconds=0.0):

@@ -132,8 +132,13 @@ def _validated_point(point, lane_count):
             or not 0 <= a["lane"] < lane_count
         ):
             raise ValueError("Actor outside identity/lane frame")
-        for name in ("station_m", "speed_mps", "desired_speed_mps"):
-            finite(a[name], 0)
+        for value in (a["station_m"], a["speed_mps"], a["desired_speed_mps"]):
+            # The original strict finite/nonnegative check. Its converted
+            # return value was unused; avoid three dispatches per actor/row.
+            if type(value) not in (int, float) or not math.isfinite(value):
+                raise ValueError("Explicit finite numbers required")
+            if value < 0:
+                raise ValueError("Input outside declared domain")
         actors.append(a)
     return dict(point, actors=actors)
 
@@ -208,6 +213,8 @@ def _assess_timeline(
     path_end = path.u0 + path.length_m
     threshold = path.u0 + in_lane_path_fraction(cfg, lane_width_m) * path.length_m
     road_half = lane_count * lane_width_m / 2
+    lane_centers = tuple(lane_center_offset(lane, lane_count, lane_width_m)
+                         for lane in range(lane_count))
     initial_ids = [a["id"] for a in first["actors"]]
     enclosures = path_enclosures(path)
     if len(set(initial_ids)) != len(initial_ids):
@@ -245,7 +252,7 @@ def _assess_timeline(
             start,
         )
         if recovery:
-            center = lane_center_offset(path.to_lane, lane_count, lane_width_m)
+            center = lane_centers[path.to_lane]
             note(
                 "recovery_lane_containment",
                 lo >= center - lane_width_m / 2 and hi <= center + lane_width_m / 2,
@@ -290,7 +297,7 @@ def _assess_timeline(
         for a, b in zip(before["actors"], after["actors"]):
             if a["lane"] != b["lane"] or a["desired_speed_mps"] != b["desired_speed_mps"]:
                 raise ValueError("Unsupported actor lane/desired-speed change")
-            center = lane_center_offset(a["lane"], lane_count, lane_width_m)
+            center = lane_centers[a["lane"]]
             if hi < center - 1.0 or lo > center + 1.0:
                 continue
             relative = (

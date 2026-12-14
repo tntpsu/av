@@ -3800,5 +3800,24 @@
     "prevention": "Profile complete candidate critical path against actual camera delivery; preserve original full traces/assessments and invalid-tail validation during optimization, then validate fresh native availability.",
     "detection_method": "Retained C6 native failure, source-bound per-frame timing, profiling and sequential unloaded20snapshot/4passing-case comparison",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "PENDING",
+    "commit_summary": "Preserve actor validation while reducing repeated dispatch and lane geometry work",
+    "issue": "Traffic-exit camera delivery remains below qualification; C7 also retains an unrelated unobserved native sensor gap.",
+    "deduction_eliminated": "No native credit; exact full saved-source trajectory/assessment parity established",
+    "tracks_affected": [
+      "yield_behind",
+      "available_gap",
+      "braking_follow",
+      "route yield actor validation"
+    ],
+    "root_cause": "Repeated strict actor checks discarded converted scalars; immutable lane geometry was repeatedly revalidated in each forecast interval.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/duplicate-computation",
+    "prevention": "Require real source-packet parity and native gates; abandon optimizations refuted by measurement and retain every failed drive.",
+    "detection_method": "Retained native failures, original full-input profiling, invalid actor regression and native coroutine probe",
+    "detection_delay_iterations": 1
   }
 ]
