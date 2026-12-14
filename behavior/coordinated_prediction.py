@@ -249,6 +249,7 @@ def rollout(
     speed_owners=None,
     yield_policy=None,
     yield_observation=None,
+    stop_after_interval=None,
 ):
     """Copy only the supplied owners; never step or alter live objects."""
     o = observation
@@ -310,6 +311,7 @@ def rollout(
     trace = []
     last_demand = tuple(0.0 for _ in actors)
     previous_finished = False
+    stopped = False
     while elapsed < horizon - 1e-9:
         step = min(dt, horizon - elapsed)
         offset = o.path.offset(s)
@@ -462,6 +464,14 @@ def rollout(
                 estop=latched,
             )
         )
+        # Both endpoints must include their own epoch's resolved ACC/estop
+        # state, just as in the full trace. The next private command has been
+        # computed but not stepped when a failing interval stops evaluation.
+        if (stop_after_interval is not None and len(trace) > 1
+                and stop_after_interval(trace[-2], trace[-1])):
+            trace.pop()
+            stopped = True
+            break
         previous_finished = o.path.finished(s)
         next_v = model.step(v, throttle, brake, 0.0, step)
         actors, last_demand = actor_step(actors, s, v, offset, o, lane_cfg, step)
@@ -479,6 +489,8 @@ def rollout(
             estop=latched,
         )
     )
+    if stop_after_interval is not None and not stopped:
+        stop_after_interval(trace[-2], trace[-1])
     return dict(
         schema_version="coupled_motion_prediction_v1",
         source_time_s=o.time_s,

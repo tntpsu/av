@@ -3,7 +3,7 @@ from dataclasses import asdict, replace
 
 from av_stack.lane_change_reference import TwoPhaseReturnPath
 from av_stack.lane_model import lane_center_offset
-from behavior.coordinated_assessment import assess
+from behavior.coordinated_assessment import assess, DepartureAssessment
 from behavior.coordinated_prediction import rollout
 from behavior.lane_change import abort_reachable, change_duration_s
 
@@ -28,7 +28,6 @@ def evaluate(
     observation, owners = job["input"], job["owners"]
     cfg = owners["lane_cfg"]
     path = observation.path
-    primary = rollout(observation, **owners) if prediction is None else prediction
     arguments = dict(
         envelope=envelope,
         cfg=cfg,
@@ -41,13 +40,20 @@ def evaluate(
         free_flow_mps=observation.free_flow_mps,
         straight_road=True,
     )
-    primary_assessment = assess(
-        prediction=primary,
-        path=path,
-        **arguments,
-        recovery=isinstance(path, TwoPhaseReturnPath),
-        continuation=continuation,
-    )
+    if (prediction is None and skip_blocked_recovery and not continuation
+            and not isinstance(path, TwoPhaseReturnPath)):
+        incremental = DepartureAssessment(path=path, **arguments)
+        primary = rollout(observation, **owners, stop_after_interval=incremental.interval)
+        primary_assessment = incremental.finish()
+    else:
+        primary = rollout(observation, **owners) if prediction is None else prediction
+        primary_assessment = assess(
+            prediction=primary,
+            path=path,
+            **arguments,
+            recovery=isinstance(path, TwoPhaseReturnPath),
+            continuation=continuation,
+        )
     # A blocked departure cannot authorize motion. Live admission need not
     # calculate an unused recovery for it; diagnostic callers retain both.
     if skip_blocked_recovery and primary_assessment["result"] == "blocked":

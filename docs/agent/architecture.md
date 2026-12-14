@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-13 19:15 EST — fresh C2 model PASS, enabled traffic exit NOT_MET. Previous: 2026-12-13 — C2 precise native heading and sustained response fixture; fresh validation pending.
+**Last updated:** 2026-12-13 — C3 exact interval rejection under validation. Previous: 2026-12-13 19:15 EST — fresh C2 model PASS, enabled traffic exit NOT_MET.
+
+**Active traffic-exit candidate3:** Stop live new-departure evaluation after an unchanged interval check has already failed; passing candidates retain complete predictions and independent recovery. Original-source replay27snapshots matches full diagnostic results, decisions and exact motion prefixes. Fresh model/native driving remains pending for this changed source. Preserve candidate2's six model passes and failed enabled drive separately. B05 stays active before B06; no gates, controllers, traffic fixture or defaults change. [Current plan](../plans/traffic-exit-c3-2026-12-13.md).
 
 **Traffic-exit C2 checkpoint:** All six fresh model checks pass;34,107correlated future observations,zero envelope violations. Executable f7476a5 has green exact-head CI. Enabled awake traffic exit remains NOT_MET:0commits/noexit,96.6108% camera-command availability,110expirations; eight complete candidates pass transiently. Comparisons/threats/full release remain pending. Preserve all failed sources and raw SSD captures; no unchanged retry or promotion. Next isolated candidate investigates exact early rejection after an existing safety failure, with full passing-candidate/recovery assessment and unchanged gates. See the [C2 result](../plans/traffic-exit-c2-2026-12-13.md).
 

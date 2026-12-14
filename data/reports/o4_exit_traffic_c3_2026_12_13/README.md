@@ -1,0 +1,9 @@
+# Exact interval rejection for traffic exit coordination
+
+Status: implementation under validation; no candidate3 native or release credit yet. Candidate2's six model passes and failed enabled drive remain preserved in [its checkpoint](../o4_exit_traffic_c2_2026_12_13/summary.json). B05 is active; B06 follows qualified B05.
+
+The live new-departure path now consumes the same 50ms private rollout intervals through the original continuous assessment equations. Once an original interval safety check fails, the rejected candidate stops; remaining checks are explicitly not evaluated and cannot grant authority. Full offline diagnostics and background model observations retain complete predictions. A passing live candidate retains its entire original horizon, exact departure result and independently assessed recovery.
+
+Replay of27 SHA-verified saved source snapshots matches both original full primary/recovery JSON assessments, all pass/fail decisions, every evaluated failing check, every generated motion prefix and live-owner immutability. The three passing snapshots retain identical complete outputs. The24rejected snapshots take13.54ms median on the new path; full two-branch diagnostics take88.29ms. Passing evaluation remains87.64ms. This offline timing does not establish native cadence or a successful exit. A developing replay mismatch exposed the need to wait for both endpoints' own resolved ACC/estop state; that was corrected before any native capture.
+
+No controller laws/gains, numerical step, CNN, road, actors, target gap, speed limits, model domain/envelope or acceptance bars changed. The129native producer dependencies equal candidate2; its49native tests are reusable, with newly copied independent active/backup players. Source identity changes require six new independent model checks before enabled driving. Preserve every prior failure; no unchanged native retry.

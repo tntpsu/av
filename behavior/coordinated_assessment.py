@@ -119,9 +119,29 @@ def geometry_bounds(path, lower_s, upper_s, enclosures=None):
     return min(offsets), max(offsets), max_slope, max_second
 
 
-def assess(
+def _validated_point(point, lane_count):
+    actors = []
+    for actor in point["actors"]:
+        if not isinstance(actor, (dict, YieldActor)):
+            raise ValueError("Explicit evolving actor state required")
+        a = actor if isinstance(actor, dict) else vars(actor)
+        if (
+            not isinstance(a["id"], str)
+            or not a["id"]
+            or type(a["lane"]) is not int
+            or not 0 <= a["lane"] < lane_count
+        ):
+            raise ValueError("Actor outside identity/lane frame")
+        for name in ("station_m", "speed_mps", "desired_speed_mps"):
+            finite(a[name], 0)
+        actors.append(a)
+    return dict(point, actors=actors)
+
+
+def _assess_timeline(
     *,
-    prediction,
+    first,
+    stop_on_failure=False,
     path,
     envelope,
     cfg,
@@ -166,42 +186,13 @@ def assess(
         raise ValueError("Path outside explicit lane frame")
     if type(crossing_permitted) is not bool:
         raise ValueError("Explicit mapped permission required")
-    # The live pure rollout keeps frozen YieldActor objects. The recorded
-    # artifact uses plain dictionaries; neither representation is mutated.
-    trace = []
-    for point in prediction["trace"]:
-        actors = []
-        for actor in point["actors"]:
-            if not isinstance(actor, (dict, YieldActor)):
-                raise ValueError("Explicit evolving actor state required")
-            a = actor if isinstance(actor, dict) else vars(actor)
-            if (
-                not isinstance(a["id"], str)
-                or not a["id"]
-                or type(a["lane"]) is not int
-                or not 0 <= a["lane"] < lane_count
-            ):
-                raise ValueError("Actor outside identity/lane frame")
-            for name in ("station_m", "speed_mps", "desired_speed_mps"):
-                finite(a[name], 0)
-            actors.append(a)
-        trace.append(dict(point, actors=actors))
-    if len(trace) < 2 or trace[0]["time_s"] != 0:
+    first = _validated_point(first, lane_count)
+    if first['time_s'] != 0:
         raise ValueError("Complete motion timeline required")
-    if existing_acc_hold and not (
-        recovery is True
-        and isinstance(path, LaneChangePath)
-        and path.from_lane == path.to_lane
-        and path.y0 == path.y1
-        and path.slope0 == path.curv0 == 0
-        and prediction.get("future_yield_owner") == "production_copy"
-        and len(trace) >= 3
-        # The final trace row is the terminal body state, without a command.
-        and all(p.get("yield_state") == "idle" for p in trace[1:-1])
-    ):
-        raise ValueError(
-            "Existing ACC hold requires a canceled production policy and constant lane"
-        )
+    if stop_on_failure and (recovery or continuation or existing_acc_hold):
+        raise ValueError("Early rejection is only for a new departure")
+    truncated = False
+    last_time = first['time_s']
     checks = {}
 
     def note(name, passed, reason, time_s=None):
@@ -217,11 +208,17 @@ def assess(
     path_end = path.u0 + path.length_m
     threshold = path.u0 + in_lane_path_fraction(cfg, lane_width_m) * path.length_m
     road_half = lane_count * lane_width_m / 2
-    initial_ids = [a["id"] for a in trace[0]["actors"]]
+    initial_ids = [a["id"] for a in first["actors"]]
     enclosures = path_enclosures(path)
     if len(set(initial_ids)) != len(initial_ids):
         raise ValueError("Duplicate actor identity")
-    for before, after in zip(trace, trace[1:]):
+    before = first
+    while True:
+        after = yield
+        if after is None:
+            break
+        after = _validated_point(after, lane_count)
+        last_time = after['time_s']
         start, end = before["time_s"], after["time_s"]
         dt = end - start
         if not 0 < dt <= 0.2 + 1e-8:
@@ -318,50 +315,58 @@ def assess(
             margin = demand + cfg.b_safe_mps2
             minimum_braking = margin if minimum_braking is None else min(minimum_braking, margin)
             note("traffic_braking", margin >= 0, "actor:" + a["id"], start)
+        if stop_on_failure and any(v['status'] == 'fail' for v in checks.values()):
+            truncated = True
+            break
         if complete is not None and not recovery:
             break
-    if not recovery:
-        note("profile_completion", complete is not None, "whole_selected_path_reached", complete)
+        before = after
+    if truncated:
+        checks['remaining_assessment'] = dict(status='not_evaluated',
+            reason='departure_already_blocked_by_existing_interval_check', time_s=last_time)
     else:
-        checks["profile_completion"] = dict(
-            status="not_applicable",
-            reason="bounded_return_or_safe_hold;no_departure_required",
-            time_s=complete,
-        )
-    if not recovery:
-        bar = cfg.max_duration_s - (
-            cfg.in_time_margin_s if cfg.in_time_prediction == "idm_following" else 0.0
-        )
-        if not continuation:
-            note(
-                "target_lane_time",
-                target is not None and target <= bar,
-                "unchanged_production_in_lane_ruler_and_bar",
-                target,
-            )
+        if not recovery:
+            note("profile_completion", complete is not None, "whole_selected_path_reached", complete)
         else:
-            checks["target_lane_time"] = dict(
+            checks["profile_completion"] = dict(
                 status="not_applicable",
-                reason="existing_commit_owns_original_time_budget",
-                time_s=target,
+                reason="bounded_return_or_safe_hold;no_departure_required",
+                time_s=complete,
             )
-        error = envelope.at(complete if complete is not None else trace[-1]["time_s"])[0]
-        note(
-            "deadline",
-            deadline_station_m is not None and path_end + 4.43 / 2 + error <= deadline_station_m,
-            "whole_body_before_decision",
-        )
-    if existing_acc_hold:
-        # Canceling a lowering request while holding the original lane adds no
-        # crossing or new braking demand. Existing ACC/stop remains the owner;
-        # bounded whole-body clearance and containment above remain mandatory.
-        # Crossing/return candidates retain the unchanged imposed-braking bar.
-        checks["traffic_braking"] = dict(
-            status="not_applicable",
-            reason="cancel_adds_no_lowering_or_lane_exposure;existing_acc_stop_owner",
-            time_s=None,
-        )
-    return dict(
+        if not recovery:
+            bar = cfg.max_duration_s - (
+                cfg.in_time_margin_s if cfg.in_time_prediction == "idm_following" else 0.0
+            )
+            if not continuation:
+                note(
+                    "target_lane_time",
+                    target is not None and target <= bar,
+                    "unchanged_production_in_lane_ruler_and_bar",
+                    target,
+                )
+            else:
+                checks["target_lane_time"] = dict(
+                    status="not_applicable",
+                    reason="existing_commit_owns_original_time_budget",
+                    time_s=target,
+                )
+            error = envelope.at(complete if complete is not None else last_time)[0]
+            note(
+                "deadline",
+                deadline_station_m is not None and path_end + 4.43 / 2 + error <= deadline_station_m,
+                "whole_body_before_decision",
+            )
+        if existing_acc_hold:
+            # Canceling a lowering request while holding the original lane adds no
+            # crossing or new braking demand. Existing ACC/stop remains the owner;
+            # bounded whole-body clearance and containment above remain mandatory.
+            # Crossing/return candidates retain the unchanged imposed-braking bar.
+            checks["traffic_braking"] = dict(
+                status="not_applicable",
+                reason="cancel_adds_no_lowering_or_lane_exposure;existing_acc_stop_owner",
+                time_s=None,
+            )
+    result = dict(
         schema_version="coupled_motion_assessment_v1",
         command_authority=False,
         qualified_for_admission=False,
@@ -382,3 +387,79 @@ def assess(
             "fresh_physical_continuation_and_recovery",
         ],
     )
+    if truncated:
+        result.update(assessment_complete=False, assessment_interval_end_s=last_time)
+    return result
+
+
+class DepartureAssessment:
+    """Consume the exact rollout intervals; a failed check grants no authority.
+
+    Passing candidates retain the original full rollout and assessment result.
+    This object belongs to one current immutable job, never a later epoch.
+    """
+    def __init__(self, **arguments):
+        self.arguments = arguments
+        self.machine = None
+        self.result = None
+
+    def interval(self, before, after):
+        if self.machine is None:
+            self.machine = _assess_timeline(first=before, stop_on_failure=True, **self.arguments)
+            next(self.machine)
+        if self.result is None:
+            try:
+                self.machine.send(after)
+            except StopIteration as done:
+                self.result = done.value
+        else:
+            # The original assessor validates every row, even after completion.
+            _validated_point(after, self.arguments['lane_count'])
+        return self.result is not None and self.result['result'] == 'blocked'
+
+    def finish(self):
+        if self.machine is None:
+            raise ValueError('Complete motion timeline required')
+        if self.result is None:
+            try:
+                self.machine.send(None)
+            except StopIteration as done:
+                self.result = done.value
+        return self.result
+
+
+def assess(
+    *, prediction, path, envelope, cfg, lane_count, lane_width_m,
+    lateral_bound_m, deadline_station_m, crossing_permitted, source_verified,
+    free_flow_mps, straight_road, recovery=False, continuation=False,
+    existing_acc_hold=False,
+):
+    """Full diagnostic/replay assessment, including complete row validation."""
+    arguments = dict(path=path, envelope=envelope, cfg=cfg, lane_count=lane_count,
+        lane_width_m=lane_width_m, lateral_bound_m=lateral_bound_m,
+        deadline_station_m=deadline_station_m, crossing_permitted=crossing_permitted,
+        source_verified=source_verified, free_flow_mps=free_flow_mps,
+        straight_road=straight_road, recovery=recovery, continuation=continuation,
+        existing_acc_hold=existing_acc_hold)
+    trace = [_validated_point(point, lane_count) for point in prediction['trace']]
+    if len(trace) < 2 or trace[0]['time_s'] != 0:
+        raise ValueError('Complete motion timeline required')
+    if arguments.get('existing_acc_hold', False) and not (
+        arguments.get('recovery') is True
+        and isinstance(arguments['path'], LaneChangePath)
+        and arguments['path'].from_lane == arguments['path'].to_lane
+        and arguments['path'].y0 == arguments['path'].y1
+        and arguments['path'].slope0 == arguments['path'].curv0 == 0
+        and prediction.get('future_yield_owner') == 'production_copy'
+        and len(trace) >= 3
+        and all(p.get('yield_state') == 'idle' for p in trace[1:-1])
+    ):
+        raise ValueError('Existing ACC hold requires a canceled production policy and constant lane')
+    machine = _assess_timeline(first=trace[0], **arguments)
+    next(machine)
+    for after in [*trace[1:], None]:
+        try:
+            machine.send(after)
+        except StopIteration as done:
+            return done.value
+    raise AssertionError('Assessment did not terminate')
