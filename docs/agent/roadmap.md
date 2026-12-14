@@ -1,6 +1,8 @@
 # AV Stack — Outcome Roadmap
 
-**Last updated:** 2026-12-13 — C6 same-source worker departure/hold and exact native width replay; native qualification pending. Previous: 2026-12-13 — C5 model PASS and physical traffic exit; camera/replay qualification remains NOT_MET.
+**Last updated:** 2026-12-13 — C6 model/physical exit/replayPASS; camera delivery remains NOT_MET. Previous: 2026-12-13 — C6 same-source worker departure/hold and exact native width replay; native qualification pending.
+
+**C6 fresh outcome:** All6model checks PASS(33,519correlated future observations,zero envelope violations). Enabled awake physically exits with one pre-window commit,1.08s confirmation and original-source replay5.45s; same blocker20 passesahead, no collision/boundary violation,all5sigma100%. StillNOT_MET98.0143%camera availability/57expirations; median passing calculation50.72ms. Exact runtimeCI279attempt2/full7619/timing/scoringPASS; cancelledattempt1basedonstale logsretained/corrected. Thread separation preserves results but does not solve delivery. Next isolated source reduces actual exact calculation overhead; all7raw drives/3unruncomparisons/fullrelease retained. B05active beforeB06. [Evidence](../../data/reports/o4_exit_traffic_c6_2026_12_13/summary.json).
 
 **C6 implementation checkpoint:** Same-current-input primary and independent hold can run in the existing bounded workers, with strict epoch/hash/deadline/full-passing-horizon/check-set validation;165affected checks and22original-source replays pass(all3saved passing candidates exact). Native width replay uses exact float road-width/division arithmetic with one-ULP negatives. Offline wall time remains about49ms; actual delivery improvement is unproven. Fresh6model checks then enabled driving/full release remain pending. Preserve allC5failures and raw sources; no gate/default/controller/CNN/traffic changes. [Plan](../plans/traffic-exit-c6-2026-12-13.md).
 

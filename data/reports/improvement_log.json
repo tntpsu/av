@@ -3763,5 +3763,23 @@
     "prevention": "Assert complete producer-consumer domain parity at exact start, just before start, continuation and end; verify actual spawned process lifecycle.",
     "detection_method": "Retained C4 whole-drive model failure, SHA-verified original source replay and focused process lifecycle regression",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "f4fc34556e6032b392318b7fe14099e04acdde4c",
+    "commit_summary": "Move exact departure calculation to current-job workers and reproduce native width arithmetic",
+    "issue": "Strict replay compared differently rounded lane widths; primary forecast still ran on the control caller during enabled driving.",
+    "deduction_eliminated": "No new driving credit claimed; camera availability and complete release remain unqualified",
+    "tracks_affected": [
+      "yield_behind",
+      "available_gap",
+      "braking_follow"
+    ],
+    "root_cause": "Reader rounded source lane width directly instead of reproducing native float road width divided by lane count. Only independent recovery computation had left the control caller.",
+    "process_stage": "implementation",
+    "process_sub": "implementation/source-arithmetic-and-work-dispatch",
+    "prevention": "Native producer arithmetic parity and exact-ULP negatives; real spawned both-branch tests, current-token/input/epoch/horizon/deadline corruption checks and saved-source parity before fresh native validation.",
+    "detection_method": "Retained C5 physical traffic exit, strict commit replay and per-frame calculation/expiry diagnostics",
+    "detection_delay_iterations": 0
   }
 ]
