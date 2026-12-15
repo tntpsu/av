@@ -1,6 +1,6 @@
 # Exit coordination — bounded implementation and acceptance contract
 
-Status: ACTIVE, authorized 2026-12-10. The model-observer checkpoint is e789c3e (draft PR12); active implementation is isolated on codex/exit-coordination-admission. Preserve PR7–PR12 and their sources/evidence. Complete this milestone before active on-ramp work. Behavior IDs B04/B05 and shared capabilities are indexed in [the capability roadmap](../agent/capability_roadmap.md).
+Status: ACTIVE. C12 runtime dd5b6cc (draft PR27) passes targeted supported traffic exits and matched awake/asleep controls. Broader causal/control and full release qualification remain open before on-ramps; preserve all earlier sources and failures. Behavior IDs B04/B05 and shared capabilities are indexed in [the capability roadmap](../agent/capability_roadmap.md).
 
 ## End condition
 
@@ -77,3 +77,7 @@ Next design slice: offline reproduction of the first localization-rejection epoc
 ## Source-history repair candidate
 
 The [bounded source-history plan](exit-source-history-2026-12-12.md) implements the next prerequisite after the first enabled failure. Offline mechanism/affected checks pass; no native or release credit is transferred. The orchestrator identity changes, requiring a new six-cell independent model receipt before another enabled comparison. Retain all original failure/source packets and gates.
+
+## C12 targeted driving checkpoint — December 15, 2026
+
+**C12 fresh targeted outcome:** All six fresh model checks PASS (33,620 correlated future observations, zero envelope violations), and runtime CI291 PASS. All four 120 s, 24-actor matched traffic-exit arms PASS: enabled/off, awake/asleep. Both enabled drives deliberately slow from about 8.0 to 6.0 m/s, let the same initially blocking actor20 pass, then make one source-replayed lane change and physically exit. Current-gap confirmation is 3.20/3.28 s against the unchanged 1 s requirement; each departs on the first fresh passing full trajectory, before the old navigation window by 27.08/27.56 m. Original-source replay is 5.5 s; decision/reference/transport checks now pass for actual native committed events. Enabled camera availability is 99.2813%/99.6837% (original >=99% gate); all five empirical three-sigma metrics are 100%. Off controls pass with later commitments. All ten raw drives, sidecars and frozen sources are hash-verified and retained. C11/C10 and earlier failures remain unchanged. This closes the targeted traffic-exit prerequisite, with B05's other causal/control families, two unbound preparation families and separate full release still pending before B06. No default promotion or merge. [Evidence](../../data/reports/o4_exit_gap_confirmation_c12_2026_12_15/outcome/summary.json).

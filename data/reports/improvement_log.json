@@ -3868,5 +3868,23 @@
     "prevention": "Stamp actual target at send; independently record decision target; exercise real camera\u2192productionwriter\u2192HDF plus original path corruption gates.",
     "detection_method": "Original C10 native report and source-hashed actual-decision/admitted-path comparison; event-only diagnostic replay",
     "detection_delay_iterations": 0
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "dd5b6cc0e8232998978beab93664d742156459f9",
+    "commit_summary": "Separate current-gap preparation confirmation from fresh full-trajectory exit departure authority",
+    "issue": "Blocked future candidates clear the shared permission flag despite continuous safe current measured gaps; native C11 never commits",
+    "deduction_eliminated": "C11 zero-commit/no-exit failure resolved prospectively: four C12 matched traffic-exit arms PASS with all original gates; full B05 release remains pending",
+    "tracks_affected": [
+      "yield_behind",
+      "B05 supported exit coordination"
+    ],
+    "root_cause": "Current-gap confirmation and fresh future-trajectory departure authority shared a permission/reset signal",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Explicit departure-required gate, measured-gap confirmation telemetry/history audit and preconfirmed real-dispatcher veto regressions",
+    "detection_method": "Original C11 native source-bound timeline and old-source causal unit failures",
+    "detection_delay_iterations": 0,
+    "validation": "Six fresh model checks/33620 correlated observations/zero envelope violations; awake/asleep enabled/off physical exit, source replay, confirmation audit, camera >=99%, all five uncertainty metrics 100%; runtime CI291 PASS"
   }
 ]
