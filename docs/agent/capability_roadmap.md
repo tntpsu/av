@@ -2,6 +2,8 @@
 
 Updated 2026-12-15. This is the maintained behavior-to-capability index under the [outcome roadmap](roadmap.md). The user's current order is **complete exit coordination, then on-ramp merging**. Proposed later families are planning options, not active work or qualified capabilities.
 
+**Active next slice:** Finish the exit refusal/recovery baseline before broader traffic reactions. Fast-rear coverage requires new actor 15 motion qualification after a private radar visibility correction. Then bind multi-lane/curved preparation, add bounded open/hold/close gap responses with matching prediction and uncertainty, and prepare the separate full release. [Current plan](../plans/exit-radar-forecast-2026-12-15.md).
+
 ## How work is selected
 
 A behavior is an observable driving outcome. A capability supplies the information, prediction, decision or control needed to perform it. A scenario tests a behavior under a declared combination of road, traffic, visibility and failure conditions. Keep these three levels distinct: passing many scenarios or adding diagnostics does not by itself unlock a new behavior.

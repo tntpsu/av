@@ -22,6 +22,40 @@ from behavior.actor_motion_kernel import native_step
 # source-bound in the model identity and native acquisition manifest. The
 # ACC controller's detection_range_m is a different controller parameter.
 NATIVE_RADAR_MAX_RANGE_M = 250.0
+NATIVE_RADAR_ASSOCIATION_HALF_ANGLE_DEG = 12.0
+NATIVE_RADAR_HEADING_DELTA_MAX_DEG = 60.0
+NATIVE_RADAR_MIN_ARC_AHEAD_M = 1.0
+
+
+def predicted_forward_radar(actors, station, speed, offset, heading, lane_count, lane_width, target_lane):
+    """Noise-free AVBridge return for the supported straight, level road frame.
+
+    Native selection precedes visibility: an out-of-cone closest candidate
+    produces no return rather than a fallback to another visible actor. Both
+    physical and selected lanes are candidates. Within this2D domain, the
+    native hold cannot extend the12-degree association cone: its azimuth
+    confidence beyond12degrees is below0.35 with18-degree scaling. Random
+    sensor noise and future tracking error retain their qualified envelopes.
+    """
+    physical = max(0, min(lane_count-1, round(offset/lane_width+(lane_count-1)/2)))
+    front = min((a for a in actors if a.station_m > station and a.lane in (physical,target_lane)),
+                key=lambda a:a.station_m, default=None)
+    empty = dict(radar_fwd_detected=False,radar_fwd_distance_m=0.,
+                 radar_fwd_range_rate_mps=0.,radar_fwd_snr=0.)
+    if front is None:
+        return empty
+    ds = front.station_m-station
+    lateral = lane_center_offset(front.lane,lane_count,lane_width)-offset
+    distance = math.hypot(ds,lateral)
+    heading = (heading+math.pi)%(2*math.pi)-math.pi
+    azimuth = math.atan2(lateral,ds)-heading
+    if (ds <= NATIVE_RADAR_MIN_ARC_AHEAD_M or distance > NATIVE_RADAR_MAX_RANGE_M
+            or abs(heading) > math.radians(NATIVE_RADAR_HEADING_DELTA_MAX_DEG)
+            or abs(azimuth) > math.radians(NATIVE_RADAR_ASSOCIATION_HALF_ANGLE_DEG)):
+        return empty
+    return dict(radar_fwd_detected=True,radar_fwd_distance_m=distance,
+                radar_fwd_range_rate_mps=speed-front.speed_mps*math.cos(heading),
+                radar_fwd_snr=900./max(.1,distance*distance))
 
 
 def number(value, *, nonnegative=False):
@@ -355,25 +389,11 @@ def rollout(
                 f.reference_accel_is_idm,
             )
         else:
-            # The existing execution owner follows both the origin and target
-            # lane leads until the change finishes.
             physical = max(
                 0, min(o.lane_count - 1, round(offset / o.lane_width_m + (o.lane_count - 1) / 2))
             )
-            front = min(
-                (a for a in actors if a.station_m > s and a.lane in (physical, o.target_lane)),
-                key=lambda a: a.station_m,
-                default=None,
-            )
-            detected = front is not None and front.station_m - s <= o.radar_max_range_m
-            reading = radar.read_frame(
-                dict(
-                    radar_fwd_detected=detected,
-                    radar_fwd_distance_m=front.station_m - s if detected else 0.0,
-                    radar_fwd_range_rate_mps=v - front.speed_mps if detected else 0.0,
-                    radar_fwd_snr=1.0,
-                )
-            )
+            reading = radar.read_frame(predicted_forward_radar(
+                actors,s,v,offset,o.path.heading_rad(s),o.lane_count,o.lane_width_m,o.target_lane))
             if future is not None:
                 profile_speed = future.profiler.lookup_speed(profile, s)
                 go = future.governor.compute_target_speed(
