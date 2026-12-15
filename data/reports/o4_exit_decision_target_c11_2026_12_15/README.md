@@ -1,0 +1,5 @@
+# C11 logical decision target checkpoint
+
+C10 delivery/physical gates passed, but the original enabled report remains NOT_MET on commit recording/replay. The original raw, six-model receipt, failed report and exact source remain retained. C11 stamps the actual camera-send target and records the actual planner decision destination separately. Decision/path readers consume the explicit logical target; original command identity/transport and every numeric gate remain unchanged.
+
+Nine new real-writer/recorder/path-reader tests and existing staging/recorder checks pass46focused cases. Full7,773Python/16skip/8xfail,4isolated timing+existingXPASS,66scoring/comfort and5SSDguards PASS.189appfiles/129native dependencies and independent active/backup copies match,49native source tests reused;8MBHDFreadback PASS. Fresh six models,exact runtimeCI and enabled physical driving remain pending. No new native or full release credit yet. B05 stays active before B06. See the [plan](../../../docs/plans/exit-decision-target-c11-2026-12-15.md).

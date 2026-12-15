@@ -935,6 +935,8 @@ class ControlCommand:
     mpc_command_scale: float = 0.0           # interface factor applied: 1.0 speed_map, 0.7 (= control.lateral.max_steering) legacy; 0 = not LMPC
     # T-CAP-MULTILANE-HIGHWAY Phase 2 (2026-11-11): the LaneModel's reference lane. target_lane_index -1 = no lane model this frame.
     target_lane_index: int = -1
+    # Planner decision destination can change after the camera command is sent.
+    lane_change_target_lane_index: Optional[int] = None
     lane_reference_source: str = ''          # 'lane_model' | 'unity_selected' (kill-switch) | '' (no lane reference formed)
     lane_reference_cross_track_m: float = float('nan')   # the at-car cross-track handed to the controller (+right), the quantity the identity lint checks
     # T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the behaviour layer's decision and its reference path (behavior/lane_change.py, av_stack/lane_change_reference.py).

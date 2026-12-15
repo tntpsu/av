@@ -35,6 +35,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 F_TARGET = "control/target_lane_index"
+F_DECISION_TARGET = "control/lane_change_target_lane_index"
 F_STATE = "control/lane_change_state"
 F_REASON = "control/lane_change_reason"
 F_INC = "control/lane_change_incentive_mps2"
@@ -90,6 +91,16 @@ def _arr(f: h5py.File, key: str, n: int) -> Optional[np.ndarray]:
     except (TypeError, ValueError):
         return None
     return a if a.size == n else None
+
+
+def _decision_targets(f: h5py.File, n: int) -> Optional[np.ndarray]:
+    """Read the planner destination; historical recordings used the sent target."""
+    if F_DECISION_TARGET not in f:
+        return _arr(f, F_TARGET, n)
+    target = _arr(f, F_DECISION_TARGET, n)
+    if target is None or not np.all(np.isfinite(target)):
+        raise ValueError('Complete finite logical lane-decision targets required')
+    return target
 
 
 def _str(f: h5py.File, key: str, n: int) -> Optional[np.ndarray]:
@@ -260,7 +271,7 @@ def reference_replay(f: h5py.File) -> Dict[str, Any]:
                            "bad_frames": [int(i) for i in np.where(bad)[0][:50]], "n_paths": 0, "n_aborted": 0, "path_max_abs_diff_m": float("nan"),
                            "path_bad_frames": []}
     # committed paths: the recorded offset must follow the minimum-jerk path in DISTANCE TRAVELLED rebuilt from the commit frame
-    reason = _str(f, F_REASON, n); state = _str(f, F_STATE, n); length = _arr(f, F_LEN, n); station = _arr(f, F_STATION, n); tgt = _arr(f, F_TARGET, n)
+    reason = _str(f, F_REASON, n); state = _str(f, F_STATE, n); length = _arr(f, F_LEN, n); station = _arr(f, F_STATION, n); tgt = _decision_targets(f, n)
     dur = _arr(f, F_DUR, n)
     lc = _arr(f, F_LANE_COUNT, n); lw = _arr(f, F_LANE_WIDTH, n)
     worst = 0.0; pbad: List[int] = []
@@ -308,7 +319,7 @@ def decision_events(f: h5py.File) -> List[Dict[str, Any]]:
     reason = _str(f, F_REASON, n)
     if reason is None:
         return []
-    t = _time(f, n); tgt = _arr(f, F_TARGET, n); inc = _arr(f, F_INC, n); mar = _arr(f, F_MARGIN, n); dur = _arr(f, F_DUR, n)
+    t = _time(f, n); tgt = _decision_targets(f, n); inc = _arr(f, F_INC, n); mar = _arr(f, F_MARGIN, n); dur = _arr(f, F_DUR, n)
     reg = _arr(f, F_REGIME, n); perm = _arr(f, F_PERMITTED, n); gap = _arr(f, F_GAP, n); owner = _str(f, F_OWNER, n)
     speed = _arr(f, F_SPEED, n); lw = _arr(f, F_LANE_WIDTH, n)
     t0 = float(t[0]) if t is not None else 0.0

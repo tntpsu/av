@@ -11121,11 +11121,13 @@ class AVStack:
                 self._steering_injection_log.append((int(self.frame_count), float(self.last_vehicle_unity_time if self.last_vehicle_unity_time is not None else float('nan')), float(_now), float(_r), float(steering_to_send)))
             deadline_args = ({'feedback_deadline_physics_s': control_command['_feedback_deadline_physics_s']}
                              if control_command.get('_feedback_deadline_physics_s') is not None else {})
+            sent_target = self._command_target_lane_index()
+            control_command['_sent_target_lane_index'] = sent_target
             self.bridge.set_control_command(
                 steering=steering_to_send,
                 throttle=control_command['throttle'],
                 brake=control_command['brake'],
-                target_lane_index=self._command_target_lane_index(),
+                target_lane_index=sent_target,
                 trace_context=control_command.get('_command_trace_context'),
                 **deadline_args,
             )
@@ -14054,7 +14056,8 @@ class AVStack:
             mpc_preview_ld_m=float(control_command.get('mpc_preview_ld_m', 0.0)),
             mpc_steering_normalized=float(control_command.get('mpc_steering_normalized', 0.0)),
             mpc_command_scale=float(control_command.get('mpc_command_scale', 0.0)),
-            target_lane_index=self._command_target_lane_index(),
+            target_lane_index=control_command.get('_sent_target_lane_index', self._command_target_lane_index()),
+            lane_change_target_lane_index=getattr(getattr(self, '_lane_change_decision', None), 'target_lane', None),
             lane_reference_source=str(getattr(self, '_lane_reference_source_used', '') or ''),
             lane_reference_cross_track_m=float(getattr(self, '_lane_reference_cross_track_used', float('nan'))),
             # T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the behaviour layer's decision and the path the reference followed this frame.

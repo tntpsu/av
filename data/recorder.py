@@ -2990,6 +2990,7 @@ class DataRecorder:
         self.h5_file.create_dataset("control/mpc_q_lat_effective", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/mpc_preview_ld_m", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/target_lane_index", shape=(0,), maxshape=max_shape, dtype=np.int8)
+        self.h5_file.create_dataset("control/lane_change_target_lane_index", shape=(0,), maxshape=max_shape, dtype=np.int8)
         self.h5_file.create_dataset("control/lane_reference_source", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8', length=64))
         self.h5_file.create_dataset("control/regime_blend_partner_cmd", shape=(0,), maxshape=max_shape, dtype=np.float32)
         self.h5_file.create_dataset("control/regime_blend_partner_source", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding='utf-8', length=16))
@@ -8179,6 +8180,7 @@ class DataRecorder:
         mpc_q_lat_effective_list = []
         mpc_preview_ld_m_list = []
         target_lane_index_list = []
+        lane_change_target_lane_index_list = []
         lane_reference_source_list = []
         lane_change_state_list = []
         lane_change_reason_list = []
@@ -9727,6 +9729,10 @@ class DataRecorder:
             mpc_q_lat_effective_list.append(float(getattr(cc, 'mpc_q_lat_effective', 0.0)))
             mpc_preview_ld_m_list.append(float(getattr(cc, 'mpc_preview_ld_m', 0.0)))
             target_lane_index_list.append(int(getattr(cc, 'target_lane_index', -1)))
+            decision_target = getattr(cc, 'lane_change_target_lane_index', None)
+            # Legacy ControlCommand callers used the sent target for both.
+            lane_change_target_lane_index_list.append(int(
+                cc.target_lane_index if decision_target is None else decision_target))
             lane_reference_source_list.append(str(getattr(cc, 'lane_reference_source', '') or ''))
             regime_blend_partner_cmd_list.append(float(getattr(cc, 'regime_blend_partner_cmd', float('nan'))))
             regime_blend_partner_source_list.append(str(getattr(cc, 'regime_blend_partner_source', '') or ''))
@@ -10149,7 +10155,7 @@ class DataRecorder:
                        "mpc_actuator_model_active",
                        "mpc_q_lat_effective",
                        "mpc_preview_ld_m",
-                       "target_lane_index", "lane_reference_source", "lane_reference_cross_track_m",
+                       "target_lane_index", "lane_change_target_lane_index", "lane_reference_source", "lane_reference_cross_track_m",
                        "lane_change_state", "lane_change_reason", "lane_change_incentive_mps2", "lane_change_safety_margin_mps2", "lane_change_progress", "lane_change_duration_s", "lane_change_length_m", "lane_change_abort_clearance_m", "lane_change_in_lane_predicted_s", "lane_change_abort_turnaround_m", "lane_change_station_m", "lane_reference_offset_m", "lane_change_curvature_ref",
                        "regime_blend_partner_cmd", "regime_blend_partner_source", "regime_blend_incoming_cmd",
                        "interframe_steering_sent",
@@ -11457,6 +11463,7 @@ class DataRecorder:
             self.h5_file["control/mpc_q_lat_effective"][current_size:] = np.array(mpc_q_lat_effective_list, dtype=np.float32)
             self.h5_file["control/mpc_preview_ld_m"][current_size:] = np.array(mpc_preview_ld_m_list, dtype=np.float32)
             self.h5_file["control/target_lane_index"][current_size:] = np.array(target_lane_index_list, dtype=np.int8)
+            self.h5_file["control/lane_change_target_lane_index"][current_size:] = np.array(lane_change_target_lane_index_list, dtype=np.int8)
             self.h5_file["control/lane_reference_source"][current_size:] = np.array(lane_reference_source_list, dtype=h5py.string_dtype(encoding='utf-8', length=64))
             self.h5_file["control/regime_blend_partner_cmd"][current_size:] = regime_blend_partner_cmd_list
             self.h5_file["control/regime_blend_partner_source"][current_size:] = np.array(regime_blend_partner_source_list, dtype=h5py.string_dtype(encoding='utf-8', length=16))

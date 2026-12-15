@@ -1,6 +1,9 @@
 # AV Stack — Outcome Roadmap
 
-**Last updated:** 2026-12-15 — C10 delivery gate passes; commit recording mismatch remains.
+**Last updated:** 2026-12-15 — C11 local checks PASS; fresh model/driving pending.
+
+**C11 local checkpoint:**46affected checks PASS(9new real-writer/recorder/analysis regressions),full7,773PythonPASS(16skip/8xfail),4isolated timing+existingXPASS,66scoring/comfort and5SSDguards PASS.189-file active/backup player and129native dependencies verified;49native source tests reused under equality,8MBHDFroundtripPASS. Actual command target and logical decision destination are separate without changing control math or gates; historical files and corruption failures are preserved. Commit/CI,fresh six-model qualification and enabled driving remain pending; B05/full release open beforeB06. [Evidence](../../data/reports/o4_exit_decision_target_c11_2026_12_15/README.md).
+
 
 **C10 fresh outcome (2026-12-15):** Six models PASS(33,576correlated observations,zero violations) and runtimeCI287PASS. Enabled heavy-traffic drive physically exits and passes the original99%camera gate at99.5007%(17expirations),all five3sigma metrics100% and all layers99.68–100. StillNOT_MET on decision/reference/commit replay: the recorder conflates sent-command target1 with the post-send logical decision target2, producing a1→1event. The source-bound actual planner path and admitted1→2path are exactly equal; diagnostic event-only replay is5.45s, without changing the original failed verdict/raw. Preserve all7drives and3unrun comparisons. Next isolate logical-decision target recording/reading while retaining actual sent target and every gate. B05/full release remain open beforeB06. [Evidence](../../data/reports/o4_exit_command_stage_c10_2026_12_14/outcome/summary.json).
 
