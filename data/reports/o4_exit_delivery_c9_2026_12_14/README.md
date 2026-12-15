@@ -1,3 +1,15 @@
+# Retained C9 fresh outcome
+
+All6fresh models pass independent qualification:33,703correlated future observations,zero envelope violations. Runtime dc40764has completed CI285success, including the explicit Linux kernel build and all code checks.
+
+The enabled awake trial physically exits behind the same blocker with one early commit at523.4162m,176.5838m before the exit versus the old157.7656m window. Continuous readiness is1.02s and original-source replay establishes5.4s target time. All5sigma metrics are100%; no collision/gore/pavement/prohibited-crossing violation occurs.
+
+It remains **NOT_MET**: native camera-command availability98.5586481%<99%,63expiration events. This improves the observed C8value98.2447%, but is not qualification or sole-cause proof.27of29native misses coincide with admission; recorded assessment median31.99ms/p9541.70ms. Computation still precedes camera-command publication. Preserve all7raw drives and3unrun comparisons; no unchanged retry or promotion. Next investigate staged publication with immutable pre-control owners and exact source/first-command checks, rather than reentering the stateful interframe writer.
+
+See outcome/summary.json and outcome/delivery-diagnosis-c9.json. Full release remains unrun, multi-lane/curved preparation unbound, B05active before B06.
+
+---
+
 # C9 exact compiled prediction: local checkpoint
 
 C8 physically exits but fails98.2447%camera delivery. C9 leaves command ownership and scheduling unchanged; it compiles the existing scalar actor update and strict endpoint checks. Stable actor order/ties, ego insertion, synchronous IDM, complete validation and Python fallback remain. Build flags prohibit fast math/FMA/builtin pow-sqrt replacement; source, loader and binary are bound into the new qualification identity. No runtime build is implicit.

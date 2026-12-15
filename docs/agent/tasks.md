@@ -1,6 +1,9 @@
 # AV Stack — Agent Memory: Tasks
 
-**Last updated:** 2026-12-14 — candidate9 exact compiled prediction prototype; native validation pending. Previous: 2026-12-14 — C8 six models PASS; enabled traffic exit NOT_MET on camera delivery.
+**Last updated:** 2026-12-14 — C9 models PASS; delivery improvement remains below native gate. Previous: 2026-12-14 — candidate9 exact compiled prediction prototype; native validation pending.
+
+**C9 fresh outcome:** All6models PASS(33,703correlated observations,zero violations), exact runtimeCI285PASS. Enabled awake physically exits with one source-replayed early commit,1.02s readiness and5.4s target time. StillNOT_MET:98.5586%native camera-command availability/63expirations; all5sigma100%,no physical boundary violation.27of29native misses overlap admission; calculation median31.99ms/p9541.70ms remains before camera publication. All7raw drives/3unruncomparisons preserved; no unchanged retry/promotion. Next isolate staged current-lane command publication with frozen pre-control owners and source/first-command proof. B05/fullrelease remain open beforeB06. [Evidence](../../data/reports/o4_exit_delivery_c9_2026_12_14/README.md).
+
 
 **C9 local checkpoint:** Full7,729Python checks PASS(16skip/8xfail),4isolated timing+existingXPASS,283affected+existingxfail,37kernel/66scoringcomfort/5SSDguards PASS.189-file private player/backup and129Unity dependencies verified;49native tests reused under equality only. Full production-unit results match;1,621,164original-JSON actor-state component comparisons are bitwise equal, without native/full-rollout credit. Source/loader/binary-bound compiled predictor requires fresh6model checks and enabled driving; no candidate9native evidence yet. [Evidence](../../data/reports/o4_exit_delivery_c9_2026_12_14/README.md).
 
