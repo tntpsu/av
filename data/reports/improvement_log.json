@@ -3886,5 +3886,24 @@
     "detection_method": "Original C11 native source-bound timeline and old-source causal unit failures",
     "detection_delay_iterations": 0,
     "validation": "Six fresh model checks/33620 correlated observations/zero envelope violations; awake/asleep enabled/off physical exit, source replay, confirmation audit, camera >=99%, all five uncertainty metrics 100%; runtime CI291 PASS"
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "94d2835ac3531ebf5793f8c0c0f3c41a43f8b9de",
+    "commit_summary": "Apply native radar selection and visibility in private exit forecast",
+    "issue": "Future ACC always saw the nearest candidate even when native radar had no return; faster rear-actor coverage exposed unqualified ego forecast errors",
+    "deduction_eliminated": "Unknown; fresh model and driving qualification pending",
+    "tracks_affected": [
+      "fast_rear_future_unsafe",
+      "braking_follow",
+      "yield_behind",
+      "available_gap"
+    ],
+    "root_cause": "Private radar proxy omitted native visibility and geometry, preserving an ACC lead across real detection losses",
+    "process_stage": "design",
+    "process_sub": "missing-physics",
+    "prevention": "Native-law component and causal ACC regressions plus fresh independent model error-envelope checks",
+    "detection_method": "Retained native drive domain audit, future-error analysis, radar component parity and failing no-return regression",
+    "detection_delay_iterations": 1
   }
 ]
