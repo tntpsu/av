@@ -3838,5 +3838,20 @@
     "prevention": "Verify exact scalar/fallback behavior and source/binary identity before fresh qualification; preserve all existing gates and failed native attempts",
     "detection_method": "Original command-clock expiry fixture, production-chain profiling and bitwise parity checks",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-14",
+    "commit_summary": "Publish camera control before same-input exit assessment (C10,325475b)",
+    "issue": "Qualified admission waited before current camera control publication; C9 retained98.5586%native availability below99%.",
+    "deduction_eliminated": "Native improvement unproven;35staging checks and required local runtime checks pass. Fresh six models/enabled/CI pending.",
+    "tracks_affected": [
+      "o4_yield_behind_exit"
+    ],
+    "root_cause": "Control publication scheduled after synchronous current-input assessment; scalar optimization did not close delivery gate. No sole-cause claim.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Publish current-source control before private pre-control assessment; exact source/first-command/deadline ownership and single-step ordering harness.",
+    "detection_method": "C9native command trace/admission overlap plus deterministic real-dispatcher wait-before-send witness",
+    "detection_delay_iterations": 3
   }
 ]

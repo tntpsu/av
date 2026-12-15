@@ -1,6 +1,9 @@
 # AV Stack — Performance Brief
 
-**Last updated:** 2026-12-14 — C10 local checks PASS; fresh model/driving pending.
+**Last updated:** 2026-12-15 — C10 delivery gate passes; commit recording mismatch remains.
+
+**C10 fresh outcome (2026-12-15):** Six models PASS(33,576correlated observations,zero violations) and runtimeCI287PASS. Enabled heavy-traffic drive physically exits and passes the original99%camera gate at99.5007%(17expirations),all five3sigma metrics100% and all layers99.68–100. StillNOT_MET on decision/reference/commit replay: the recorder conflates sent-command target1 with the post-send logical decision target2, producing a1→1event. The source-bound actual planner path and admitted1→2path are exactly equal; diagnostic event-only replay is5.45s, without changing the original failed verdict/raw. Preserve all7drives and3unrun comparisons. Next isolate logical-decision target recording/reading while retaining actual sent target and every gate. B05/full release remain open beforeB06. [Evidence](../../data/reports/o4_exit_command_stage_c10_2026_12_14/outcome/summary.json).
+
 
 **C10 local checkpoint:**35staging checks PASS; full runtime Python7,763PASS(16skip/8xfail),4isolated timing+existingXPASS,66scoring/comfort and5SSDguards PASS. Independently copied189-file player/backup and129native dependencies verified,49native source tests reused under equality only;8MBHDF read-back PASS. Command order, private pre-control state, first-command/source/deadline/safety failures and actual camera hook are checked. Commit/CI, fresh six-model qualification and enabled driving remain pending; B05/full release stay open before B06. [Evidence](../../data/reports/o4_exit_command_stage_c10_2026_12_14/README.md).
 
