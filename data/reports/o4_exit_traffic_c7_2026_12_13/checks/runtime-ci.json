@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "requested_commit": "913353281de1bbc8cb1d11decc8b6efd4efc4e91",
+  "event": "pull_request",
+  "run_id": 49205891495,
+  "job_id": 151374039724,
+  "url": "https://github.com/tntpsu/av/actions/runs/49205891495",
+  "enabled_admission_allowed": false,
+  "reason": "Actual exact-head CI success; model qualification failed, no enabled driving"
+}

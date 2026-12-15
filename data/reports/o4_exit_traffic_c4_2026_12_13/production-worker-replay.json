@@ -1,0 +1,253 @@
+{
+  "status": "PASS",
+  "scope": "Offline original-source parity and scheduling only; no native/driving/qualification credit",
+  "recording": {
+    "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c3-20261213/enabled-exit-20261213-c3/awake_enabled/recordings/recording_20261213_194810.h5",
+    "sha256": "065c275b500651773c98b3f73f4bb0597241cfde345873a7d2620df7374b3c61"
+  },
+  "source_snapshots": 30,
+  "all_full_primary_and_recovery_equal_original_json": true,
+  "all_pass_fail_decisions_equal": true,
+  "all_passing_full_motion_and_recovery_equal": true,
+  "all_live_owners_unchanged": true,
+  "all_current_epoch_bound": true,
+  "pending_limit": 2,
+  "cases": [
+    {
+      "frame": 369,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 402,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 428,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 450,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 472,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 496,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 520,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 544,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 566,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 590,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 608,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 630,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 651,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 668,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 692,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 707,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 719,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 722,
+      "result": "conditional_pass",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 723,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 732,
+      "result": "conditional_pass",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 736,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 743,
+      "result": "conditional_pass",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 745,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 747,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 751,
+      "result": "conditional_pass",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 753,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 773,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 790,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 810,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    },
+    {
+      "frame": 829,
+      "result": "blocked",
+      "all_original_full_results_equal": true,
+      "pending_bound_preserved": true
+    }
+  ],
+  "passing_timings": [
+    {
+      "frame": 722,
+      "serial_ms": [
+        87.546749971807,
+        86.99950017035007,
+        86.9090836495161
+      ],
+      "parallel_ms": [
+        46.85512464493513,
+        47.3365830257535,
+        47.661250457167625
+      ]
+    },
+    {
+      "frame": 732,
+      "serial_ms": [
+        88.80133274942636,
+        87.22258266061544,
+        90.35458322614431
+      ],
+      "parallel_ms": [
+        46.74954246729612,
+        47.28220868855715,
+        46.675958670675755
+      ]
+    },
+    {
+      "frame": 743,
+      "serial_ms": [
+        90.66754207015038,
+        99.44037534296513,
+        88.9773340895772
+      ],
+      "parallel_ms": [
+        48.02358243614435,
+        46.87012545764446,
+        46.43995873630047
+      ]
+    },
+    {
+      "frame": 751,
+      "serial_ms": [
+        88.1580002605915,
+        87.30770833790302,
+        88.09766639024019
+      ],
+      "parallel_ms": [
+        46.72104213386774,
+        47.18166682869196,
+        46.80383298546076
+      ]
+    }
+  ],
+  "serial_median_ms": 88.12783332541585,
+  "parallel_median_ms": 46.8626250512898
+}
