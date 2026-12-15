@@ -1,0 +1,27 @@
+# Staged camera command and exit admission — candidate10
+
+B05 remains active before B06 on-ramps. C9's six fresh model checks and runtime/publication CI285/286 pass, but its enabled traffic exit is NOT_MET: native moving camera-command availability98.5586481% against99%. Its physical exit, one early commit and100% empirical coverage of all five three-sigma metrics do not close that failure. Preserve all seven recordings and three unrun comparisons.27of29 unavailable moving samples overlap admission; this temporal association is not proof that assessment is the sole cause.
+
+## Goal
+
+Publish a valid current-lane camera command before waiting for a same-current-input coordinated exit assessment. Keep exactly one live longitudinal/lateral control step, one lane-planner step and the current native image/pose identity. Demonstrate the unchanged99% native availability gate and all physical, first-command, source, uncertainty, comfort and scoring requirements on fresh supported traffic exits. Full B05 also requires matched comparisons, exercised threats/recovery/controls and the separately frozen release matrix; no default promotion or B06 follows from a targeted positive.
+
+## Implementation
+
+A camera-cycle token scopes a pending candidate only to eligible early approach while the physical/current target lanes agree and no path is active. Default/off/shadow, direct planner callers and other execution states retain their existing path. At the actual pre-control FirstControl hook, copy only model owners in one deepcopy, preserving speed-profile aliases. Copy the longitudinal controller, ACC/radar, speed governor/profiles, camera/model/configuration and recorder path/frame values; never copy HDF handles, bridge or MPC solver. Preserve the original rollback/post-teleport domain gates.
+
+Compute and safety-process C0 once, freeze its source feedback and publish it with its original deadline and origin target. Measure input-ready-to-send latency there. Consume the pending input after publication without reentering control or the estimator. Assess from the private pre-control owners using the actual resolved FirstControl. Keep complete passing forecasts, independent origin hold, original worker token/hash/native-frame/epoch ownership, and the existing deadline measured from before control; time spent capturing and sending consumes that budget.
+
+Bind the primary reply's first throttle/brake to its existing source packet and compare against C0 at the existing1e-6 tolerance. A missing/malformed/mismatched command, safety/rollback intervention, missed deadline, worker failure or changed camera/pose/lane/traffic/cycle cannot grant new departure authority. No pass survives into another frame. Finalize the original planner once, then snapshot the real decision with the private pre-control owners so executed_commit observation remains source-correct. Record the immutable sent-command feedback alongside the logical decision at the original input epoch. Normal subsequent interframe updates apply the path using a fresh pose.
+
+No new timer, sensor, driving constraint, stale command relabeling, deadline extension, shortened horizon, changed forecast grid/envelope, model/CNN retraining, traffic-scene or gate change. Keep the verified C9 scalar C backend without rebuilding it.
+
+## Evidence and progression
+
+A pre-fix test around the real dispatcher/planner/PID and full coupled assessment records wait→PID→send, failing the new ordering property. Images/geometry/MPC output and a35ms Future wait are synthetic; this establishes ordering, not native availability. The implemented order is PID→send→wait with byte-identical live PID state to one ordinary step and a pre-step private model snapshot. Regressions cover stale/malformed packets, changed inputs, safety, source/deadline/target mismatch, duplicate and later camera cycles, missing/double snapshots, serial fallback, unavailable recovery and immutable command metadata, plus the actual camera steering hook.
+
+Required before native: complete Python, isolated timing,66scoring/comfort checks, SSD guards/probe, independently copied active/backup player and129-dependency native audit. Reuse49native source tests only under exact dependency equality. Commit/push and exact-head CI; prospective six-cell fresh model plan excludes1198 prior recording hashes and pins source/backend binary/manifest/player/assets/acquisition/grading. All six model checks and runtimeCI PASS precede one enabled awake attempt. Keep registered durations and24actors. Retain any functional failure and stop without an unchanged retry. Only a passing positive unlocks comparisons and remaining B05 families. Full release is separate unattended work outside protected01:30–05:30America/New_York, preserving other jobs.
+
+## Local checkpoint
+
+**C10 local checkpoint:**35staging checks PASS; full runtime Python7,763PASS(16skip/8xfail),4isolated timing+existingXPASS,66scoring/comfort and5SSDguards PASS. Independently copied189-file player/backup and129native dependencies verified,49native source tests reused under equality only;8MBHDF read-back PASS. Command order, private pre-control state, first-command/source/deadline/safety failures and actual camera hook are checked. Commit/CI, fresh six-model qualification and enabled driving remain pending; B05/full release stay open before B06. [Evidence](../../data/reports/o4_exit_command_stage_c10_2026_12_14/README.md).

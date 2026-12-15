@@ -46,6 +46,7 @@ def _calculate_departure(blob, token):
         source_unity_frame_count=job['source_unity_frame_count'],
         source_recording_frame=job['source_recording_frame'],
         assessment=result['assessment'], kind='initial_departure',
+        first_command={k: result['prediction']['trace'][0][k] for k in ('throttle', 'brake')},
         horizon_s=result['horizon_s'], command_authority=False)
 
 
@@ -153,7 +154,8 @@ class InitialRecoveryWorker:
         delivery = dict(kind='parallel_current_epoch', input_sha256=request.input_sha256,
             source_time_s=job['input'].time_s,
             source_unity_frame_count=job['source_unity_frame_count'],
-            source_recording_frame=job['source_recording_frame'])
+            source_recording_frame=job['source_recording_frame'],
+            first_command=packet.get('first_command'))
         if assessment['result'] == 'blocked':
             return dict(primary=assessment, recovery=None,
                 recovery_kind='not_evaluated_primary_blocked', primary_delivery=delivery)

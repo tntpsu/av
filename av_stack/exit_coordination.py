@@ -257,7 +257,9 @@ class ExitCoordinationRuntime:
             frame_values.get("smoothed_grade", 0.0),
         )
 
-    def admission(self, owner, observation, gov, raw, reference, frame_values, road_permitted):
+    def admission(self, owner, observation, gov, raw, reference, frame_values, road_permitted,
+                  *, first_control=None, actual_command=None, current_source=None,
+                  deadline_wall_s=None):
         """Return one same-epoch observation for the existing planner."""
         from types import SimpleNamespace
         from behavior.coordinated_options import evaluate
@@ -308,7 +310,10 @@ class ExitCoordinationRuntime:
             return o
         try:
             assessment_wall_start = time.monotonic()
-            first = self.preview_first_control(owner, gov, raw, reference, frame_values)
+            if current_source is not None and not current_source():
+                raise ValueError('Staged input is no longer current')
+            first = (self.preview_first_control(owner, gov, raw, reference, frame_values)
+                     if first_control is None else first_control)
             job = self.snapshot(
                 owner, o, SimpleNamespace(state="keep", reason="candidate"), gov, raw, first
             )
@@ -331,8 +336,11 @@ class ExitCoordinationRuntime:
                 deadline = owner._camera_lane_snapshot.get('feedback_deadline_physics_s')
                 if type(deadline) not in (int, float) or not math.isfinite(deadline):
                     raise ValueError('Current native feedback deadline required')
+                limit = assessment_wall_start + max(0.0, deadline - o.t)
+                if deadline_wall_s is not None:
+                    limit = min(limit, deadline_wall_s)
                 request = self.recovery_worker.prepare(job, assessment_arguments(job, **context),
-                    deadline_wall_s=assessment_wall_start + max(0.0, deadline - o.t),
+                    deadline_wall_s=limit,
                     include_primary=True)
                 provider = lambda current, arguments, horizon: self.recovery_worker.finish(
                     request, current, arguments, horizon)
@@ -346,6 +354,23 @@ class ExitCoordinationRuntime:
             finally:
                 if request is not None:
                     self.recovery_worker.discard(request)
+            if current_source is not None and not current_source():
+                raise ValueError('Staged input changed while assessing')
+            if deadline_wall_s is not None and time.monotonic() > deadline_wall_s:
+                raise TimeoutError('Staged assessment exceeded original feedback deadline')
+            if actual_command is not None:
+                predicted = options.get('primary_delivery', {}).get('first_command')
+                if predicted is None:
+                    trace = options.get('prediction', {}).get('trace', ())
+                    predicted = trace[0] if trace else None
+                if (not isinstance(predicted, dict) or any(
+                        type(predicted.get(k)) not in (int, float)
+                        or not math.isfinite(predicted[k]) or not 0 <= predicted[k] <= 1
+                        or type(actual_command.get(k)) not in (int, float)
+                        or not math.isfinite(actual_command[k])
+                        or abs(predicted[k] - actual_command[k]) > 1e-6
+                        for k in ('throttle', 'brake'))):
+                    raise ValueError('Staged first command does not match published control')
             passed = all(
                 options[k] is not None and options[k]["result"] == "conditional_pass"
                 for k in ("primary", "recovery")
@@ -593,3 +618,154 @@ class ExitCoordinationRuntime:
             if self.waiting is None or priority >= self.waiting[2]:
                 self.waiting = (blob, info, priority)
         self.last = self.unavailable("background_snapshot_pending", now, "not_sampled")
+
+
+class StagedAdmission:
+    """One camera cycle's private assessment, with no independent authority.
+
+    Capture before the real PID call; finish after the real command publication.
+    The original planner and admission protocol still own the decision.
+    """
+
+    @staticmethod
+    def eligible(owner, route, observation, road_permitted):
+        return bool(getattr(owner, '_admission_cycle_token', None) is not None
+            and road_permitted and observation.physical_lane == observation.current_target
+            and getattr(owner, '_lane_change_path', None) is None
+            and getattr(owner, '_gt_control_override', None) is None
+            and not getattr(getattr(owner, '_steering_injection', None), 'enabled', False)
+            and observation.regime_is_lmpc
+            and observation.speed_mps >= route.lane_cfg.min_speed_ratio * observation.free_flow_speed_mps
+            and abs(route.required_lane - observation.physical_lane) == 1
+            and mobil_terms(route.lane_cfg, observation.speed_mps, observation.free_flow_speed_mps,
+                            observation.physical_lane, route.required_lane, observation.traffic).safe
+            and route.last_intent.get('state') == 'approach'
+            and route.last_intent.get('requested') and route.last_intent.get('source_available')
+            and not (route.committed or route.missed or route.aborted)
+            and getattr(owner, '_camera_lane_snapshot', {}).get('local_candidate_eligible'))
+
+    @staticmethod
+    def fingerprint(owner, raw):
+        # Control annotations may change; the estimator, image and native pose
+        # used to build this input must not. Serialize only semantic inputs.
+        snapshot = owner._camera_lane_snapshot
+        keys = ('road_id', 'local_candidate_eligible', 'state', 'mean', 'covariance',
+                'observation_frame_id', 'observation_time_s', 'measurement_age_s')
+        from perception.junction_feedback import json_value
+        value = {k: snapshot.get(k) for k in keys}
+        model = owner._lane_model
+        value['lane_model'] = {k: getattr(model, k, None) for k in (
+            'physical_lane_index', 'ego_lane_index', 'target_lane_index',
+            'lane_count', 'lane_width_m', 'lane_change_permitted')}
+        value['traffic'] = {k: v for k, v in raw.items()
+                            if k.startswith(('trafficActor', 'gtLane'))}
+        value['speed_mps'] = raw.get('speed')
+        value.update(camera=getattr(owner, '_camera_accepted_camera', None),
+                     native_frame=raw.get('unityFrameCount'),
+                     native_clock=raw.get('physicsClockJson'), native_time=raw.get('unityTime'))
+        return json.dumps(json_value(value), sort_keys=True, allow_nan=False)
+
+    def __init__(self, owner, observation, gov, raw, reference, frame_values, road_permitted):
+        self.started = time.monotonic()
+        self.token = owner._admission_cycle_token
+        self.source = self.fingerprint(owner, raw)
+        self.observation = deepcopy(observation)
+        self.raw_live = raw
+        self.gov = gov
+        self.reference = reference
+        self.frame_values = frame_values
+        self.road_permitted = road_permitted
+        deadline = owner._camera_lane_snapshot.get('feedback_deadline_physics_s')
+        self.deadline = (self.started + max(0., deadline - observation.t)
+            if type(deadline) in (int, float) and math.isfinite(deadline) else self.started)
+        self.frozen = self.first = None
+        self.error = None
+        self.consumed = False
+
+    def current(self, owner):
+        try:
+            return (owner._admission_cycle_token is self.token
+                and self.source == self.fingerprint(owner, self.raw_live))
+        except (AttributeError, TypeError, ValueError):
+            return False
+
+    def capture(self, owner, gov, raw, first):
+        """Copy only model owners; HDF, bridge and MPC solver stay live/uncopied."""
+        from types import SimpleNamespace
+        try:
+            if self.frozen is not None or self.first is not None:
+                raise ValueError('Duplicate pre-control capture')
+            if not self.current(owner) or not isinstance(first, FirstControl):
+                raise ValueError('Current actual FirstControl required')
+            if (getattr(owner, 'post_jump_cooldown_frames', 0) > 0
+                    or getattr(owner.controller.longitudinal_controller, 'rolling_back', False)):
+                raise ValueError('Unmodified current longitudinal source required')
+            recorder = owner.recorder
+            values = dict(controller=SimpleNamespace(
+                longitudinal_controller=owner.controller.longitudinal_controller),
+                recorder=SimpleNamespace(output_file=recorder.output_file,
+                                         frame_count=recorder.frame_count))
+            for key in ('acc_controller', 'acc_sensor', 'speed_governor',
+                        '_velocity_profiler', '_velocity_profile_base', '_velocity_profile',
+                        '_velocity_profiler_shadow_mode', 'original_target_speed', 'config',
+                        'safety_config', '_camera_lane_snapshot', '_lane_model'):
+                values[key] = getattr(owner, key)
+            for key, default in (('emergency_stop_latched', False),
+                                 ('_track_ego_initial_speed_mps', 0.),
+                                 ('post_jump_cooldown_frames', 0),
+                                 ('_lane_change_decision', None)):
+                values[key] = getattr(owner, key, default)
+            self.frozen, self.gov, self.raw, self.reference, self.frame_values = deepcopy((
+                SimpleNamespace(**values), gov, raw, self.reference, self.frame_values))
+            self.first = first
+        except Exception as error:
+            self.error = 'pre_control_capture:' + str(error)
+
+    def finish(self, owner, command, sent_mono):
+        wait_start = time.monotonic()
+        if self.consumed:
+            raise ValueError('Staged admission already consumed')
+        self.consumed = True
+        route = owner._exit_route_runtime
+        runtime = route.coordination_runtime
+        observation = self.observation
+        try:
+            if self.error or self.frozen is None or self.first is None:
+                raise ValueError(self.error or 'Actual pre-control capture required')
+            if not self.current(owner):
+                raise ValueError('Staged input is no longer current')
+            trace = command.get('_command_trace_context', {})
+            if (type(sent_mono) not in (int, float) or not math.isfinite(sent_mono)
+                    or trace.get('writer') != 'camera'
+                    or trace.get('vehicle', {}).get('unity_frame_count') != self.raw.get('unityFrameCount')
+                    or trace.get('vehicle', {}).get('physics_clock_json') != self.raw.get('physicsClockJson')
+                    or trace.get('feedback', {}).get('target_lane_index') != observation.current_target
+                    or command.get('emergency_stop')
+                    or command.get('b1_bypass_active')
+                    or getattr(owner, 'emergency_stop_latched', False)
+                    or command.get('regime') != 1):
+                raise ValueError('Unmodified camera LMPC command required')
+            observation = runtime.admission(self.frozen, observation, self.gov, self.raw,
+                self.reference, self.frame_values, self.road_permitted,
+                first_control=self.first, actual_command=command,
+                current_source=lambda: self.current(owner), deadline_wall_s=self.deadline)
+        except Exception as error:
+            runtime.assessment = dict(schema_version='exit_coordination_decision_v1',
+                time_s=observation.t, command_authority=False, result='unavailable',
+                reason='staged_assessment_unavailable:' + str(error),
+                model_qualification_sha256=None)
+        if not self.current(owner):
+            # A reentrant/new camera cycle owns its own planner state.
+            runtime.assessment['result'] = 'unavailable'
+            runtime.assessment['reason'] = 'staged_input_changed'
+            return
+        runtime.assessment.update(command_publication='before_current_assessment',
+            post_send_assessment_ms=1000 * (time.monotonic() - wait_start),
+            staging_elapsed_ms=1000 * (time.monotonic() - self.started))
+        owner._pf_finish_lane_change(observation, self.road_permitted, self.gov)
+        if self.frozen is not None and self.first is not None and self.error is None:
+            decision = owner._lane_change_decision
+            try:
+                runtime.note(self.frozen, observation, decision, self.gov, self.raw, self.first)
+            except Exception as error:
+                runtime.last = runtime.unavailable('prediction_error:' + str(error), observation.t)

@@ -4957,6 +4957,22 @@ class AVStack:
         sync_packet_shadow: Optional[dict] = None,
         input_timing: Optional[dict] = None,
     ) -> None:
+        """Scope any deferred admission to exactly this camera cycle."""
+        token = object()
+        self._admission_cycle_token = token
+        self._pending_exit_admission = None
+        try:
+            return self._process_frame_cycle(image, timestamp, vehicle_state_dict,
+                camera_frame_id, camera_frame_meta, topdown_frame_data,
+                sync_packet_shadow, input_timing)
+        finally:
+            if self._admission_cycle_token is token:
+                self._pending_exit_admission = None
+                self._admission_cycle_token = None
+
+    def _process_frame_cycle(self, image, timestamp, vehicle_state_dict,
+            camera_frame_id=None, camera_frame_meta=None, topdown_frame_data=None,
+            sync_packet_shadow=None, input_timing=None):
         """Process a single frame through the AV stack (slim dispatcher)."""
         fv = self._pf_validate_frame(timestamp, vehicle_state_dict)
         if fv is None:
@@ -5115,6 +5131,10 @@ class AVStack:
             cmd['_command_trace_context'] = self._camera_lane_trace_context('camera', raw_vehicle_state,
                 self._last_control_trace_camera)
             cmd['_feedback_deadline_physics_s'] = self._camera_lane_snapshot['feedback_deadline_physics_s']
+        if getattr(self, '_pending_exit_admission', None) is not None:
+            # Later logical decisions cannot change the command already sent.
+            from copy import deepcopy
+            cmd['_command_trace_context'] = deepcopy(cmd['_command_trace_context'])
         latency_ctx = self._pf_send_control(
             cmd,
             traj,
@@ -5135,6 +5155,13 @@ class AVStack:
             and np.isfinite(float(sent_mono))
         ):
             self._prev_frame_control_sent_mono_s = float(sent_mono)
+
+        pending = getattr(self, '_pending_exit_admission', None)
+        if pending is not None:
+            # The current-lane camera command is already published. This wait
+            # neither reenters control nor advances the live estimator/owners.
+            self._pending_exit_admission = None
+            pending.finish(self, cmd, sent_mono)
 
         # Keep independent recorded pose/sensors, with the ACC outputs actually
         # computed on the sanitized control view (the sensor stage has zeros).
@@ -9558,8 +9585,20 @@ class AVStack:
             obs = replace(obs, station_m=station, mandatory_target_lane=target, permitted=bool(obs.permitted and permitted))
             coordination = getattr(route, 'coordination_runtime', None)
             if coordination is not None and coordination.qualification is not None:
+                from av_stack.exit_coordination import StagedAdmission
+                if StagedAdmission.eligible(self, route, obs, road_permitted):
+                    self._pending_exit_admission = StagedAdmission(
+                        self, obs, gov, vehicle_state_dict, traj.get('reference_point'),
+                        frame_values, road_permitted)
+                    return
                 obs = coordination.admission(self,obs,gov,vehicle_state_dict,
                     traj.get('reference_point'),frame_values,road_permitted)
+        self._pf_finish_lane_change(obs, road_permitted, gov)
+
+    def _pf_finish_lane_change(self, obs, road_permitted, gov):
+        """Advance the existing planner once, with a resolved current input."""
+        planner = self._lane_change_planner
+        route = getattr(self, '_exit_route_runtime', None)
         decision = planner.step(obs)
         if route is not None:route.after_decision(decision)
         if route is not None:route.note_decision(planner,obs,decision,road_permitted,gov)

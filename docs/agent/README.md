@@ -1,6 +1,9 @@
 # AV Stack — Agent Memory: Project Overview
 
-**Last updated:** 2026-12-14 — C9 models PASS; delivery improvement remains below native gate. Previous: 2026-12-14 — candidate9 exact compiled prediction prototype; native validation pending.
+**Last updated:** 2026-12-14 — C10 local checks PASS; fresh model/driving pending.
+
+**C10 local checkpoint:**35staging checks PASS; full runtime Python7,763PASS(16skip/8xfail),4isolated timing+existingXPASS,66scoring/comfort and5SSDguards PASS. Independently copied189-file player/backup and129native dependencies verified,49native source tests reused under equality only;8MBHDF read-back PASS. Command order, private pre-control state, first-command/source/deadline/safety failures and actual camera hook are checked. Commit/CI, fresh six-model qualification and enabled driving remain pending; B05/full release stay open before B06. [Evidence](../../data/reports/o4_exit_command_stage_c10_2026_12_14/README.md).
+
 
 **C9 fresh outcome:** All6models PASS(33,703correlated observations,zero violations), exact runtimeCI285PASS. Enabled awake physically exits with one source-replayed early commit,1.02s readiness and5.4s target time. StillNOT_MET:98.5586%native camera-command availability/63expirations; all5sigma100%,no physical boundary violation.27of29native misses overlap admission; calculation median31.99ms/p9541.70ms remains before camera publication. All7raw drives/3unruncomparisons preserved; no unchanged retry/promotion. Next isolate staged current-lane command publication with frozen pre-control owners and source/first-command proof. B05/fullrelease remain open beforeB06. [Evidence](../../data/reports/o4_exit_delivery_c9_2026_12_14/README.md).
 

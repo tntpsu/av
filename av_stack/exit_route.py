@@ -164,6 +164,10 @@ class ExitRouteRuntime:
     def note_prediction(self,owner,speed_context,raw,first):
         runtime=getattr(self,'coordination_runtime',None)
         if runtime is None:return
+        pending=getattr(owner,'_pending_exit_admission',None)
+        if pending is not None:
+            pending.capture(owner, speed_context, raw, first)
+            return
         context=getattr(self,'_prediction_context',None)
         if context is None:
             runtime.last=runtime.unavailable('current_decision_snapshot_required')
