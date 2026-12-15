@@ -1,3 +1,7 @@
+# C11 outcome: no exit, preparation resets identified
+
+**C11 fresh outcome:** Six models PASS(33,489correlated observations,zero violations),runtimeCI289PASS. Enabled camera99.0518%passes99%,all5sigma100%,but zero commits/noexit; originalNOT_MET retained. The measured-gap/source preconditions hold for133consecutive assessments/10.06s, while full candidate passes fragment(max0.64s) and reset the shared confirmation flag.129blocked candidates retain original braking/time limits. The recording change has no committed native event to exercise. All7raw and3unrun comparisons preserved. Next isolate measured-gap preparation confirmation from the fresh complete departure gate without changing its1s bar or any safety/model bound. B05/fullrelease remain open beforeB06. [Evidence](outcome/summary.json).
+
 # C11 logical decision target checkpoint
 
 C10 delivery/physical gates passed, but the original enabled report remains NOT_MET on commit recording/replay. The original raw, six-model receipt, failed report and exact source remain retained. C11 stamps the actual camera-send target and records the actual planner decision destination separately. Decision/path readers consume the explicit logical target; original command identity/transport and every numeric gate remain unchanged.

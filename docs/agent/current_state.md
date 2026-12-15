@@ -1,6 +1,9 @@
 # AV Stack — Agent Memory: Current State
 
-**Last updated:** 2026-12-15 — C11 local checks PASS; fresh model/driving pending.
+**Last updated:** 2026-12-15 — C11 delivery passes; preparation resets prevent traffic exit.
+
+**C11 fresh outcome:** Six models PASS(33,489correlated observations,zero violations),runtimeCI289PASS. Enabled camera99.0518%passes99%,all5sigma100%,but zero commits/noexit; originalNOT_MET retained. The measured-gap/source preconditions hold for133consecutive assessments/10.06s, while full candidate passes fragment(max0.64s) and reset the shared confirmation flag.129blocked candidates retain original braking/time limits. The recording change has no committed native event to exercise. All7raw and3unrun comparisons preserved. Next isolate measured-gap preparation confirmation from the fresh complete departure gate without changing its1s bar or any safety/model bound. B05/fullrelease remain open beforeB06. [Evidence](../../data/reports/o4_exit_decision_target_c11_2026_12_15/outcome/summary.json).
+
 
 **C11 local checkpoint:**46affected checks PASS(9new real-writer/recorder/analysis regressions),full7,773PythonPASS(16skip/8xfail),4isolated timing+existingXPASS,66scoring/comfort and5SSDguards PASS.189-file active/backup player and129native dependencies verified;49native source tests reused under equality,8MBHDFroundtripPASS. Actual command target and logical decision destination are separate without changing control math or gates; historical files and corruption failures are preserved. Commit/CI,fresh six-model qualification and enabled driving remain pending; B05/full release open beforeB06. [Evidence](../../data/reports/o4_exit_decision_target_c11_2026_12_15/README.md).
 

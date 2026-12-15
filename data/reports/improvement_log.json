@@ -3853,5 +3853,20 @@
     "prevention": "Publish current-source control before private pre-control assessment; exact source/first-command/deadline ownership and single-step ordering harness.",
     "detection_method": "C9native command trace/admission overlap plus deterministic real-dispatcher wait-before-send witness",
     "detection_delay_iterations": 3
+  },
+  {
+    "date": "2026-12-15",
+    "commit_summary": "Separate logical lane decisions from sent command targets (C11,54dd337)",
+    "issue": "C10 recorded post-send commit state with the already-sent lane1 target, yielding false1\u21921decision/path replay.",
+    "deduction_eliminated": "46focused and7773fullPython checks pass; native improvement unproven until fresh model/CI/enabled checks.",
+    "tracks_affected": [
+      "o4_yield_behind_exit"
+    ],
+    "root_cause": "One telemetry field conflated a published command target and later planner decision destination.",
+    "process_stage": "design",
+    "process_sub": "signal-routing",
+    "prevention": "Stamp actual target at send; independently record decision target; exercise real camera\u2192productionwriter\u2192HDF plus original path corruption gates.",
+    "detection_method": "Original C10 native report and source-hashed actual-decision/admitted-path comparison; event-only diagnostic replay",
+    "detection_delay_iterations": 0
   }
 ]
