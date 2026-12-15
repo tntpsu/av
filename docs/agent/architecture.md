@@ -1,6 +1,8 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-15 — C16 delivery/recorder fixes pass focused Python and fresh native checks; qualification pending. Previous: radar actor15 qualification NOT_MET.
+**Last updated:** 2026-12-15 — C16 model/CI PASS; fast-rear exit NOT_MET; C17 reachable-gap search in validation. Previous: C16 delivery fixes in local validation.
+
+**C16 model PASS; enabled fast-rear exit NOT_MET:** All six fresh models pass (33,096 correlated qualified future observations, zero envelope violations) and actual CI294 passes. Enabled fast-rear refusal is causally exercised; camera 99.8875%, all five uncertainty metrics 100%, no collision/boundary violation. No commit/physical exit, so the original expected-exit case stays NOT_MET and 13 other cells are unrun. All seven raw drives and sidecars are hash-verified. C17 corrects a lead-only slot search that becomes non-finite at or above free-flow speed; four old-source failures now pass, with every departure gate retained. New qualification remains pending. [Outcome](../../data/reports/o4_exit_camera_delivery_c16_2026_12_15/outcome/summary.json); [next plan](../plans/exit-fast-lead-gap-c17-2026-12-15.md).
 
 **C16 delivery fixes in validation:** Writer shutdown now drains before file close; per-image camera projection preparation preserves exact math; suppressed native commands retain cause identity without fresh authority. All 135 focused Python and 51 fresh Unity checks pass. 3,600 bit-exact projection cases and an 8.438% synthetic component improvement are diagnostic evidence only. Broader code checks, exact-head CI, six fresh model checks and enabled safety coverage remain pending. C15 NOT_MET and CI293 FAIL remain retained. B05 stays active before bounded driver reactions and B06. [Evidence](../../data/reports/o4_exit_camera_delivery_c16_2026_12_15/README.md); [plan](../plans/exit-camera-delivery-c16-2026-12-15.md).
 

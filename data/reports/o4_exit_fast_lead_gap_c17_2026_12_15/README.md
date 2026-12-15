@@ -1,0 +1,9 @@
+# Reachable gap behind a faster departing car
+
+C16 qualifies all six fresh models and passes CI294, but its enabled fast-rear drive misses the exit. The original failure is retained. Its required fast-rear refusal is causally exercised; camera/source, uncertainty, comfort and scoring checks pass separately.
+
+The lead-only gap search targets a steady IDM equilibrium at min(lead speed, free-flow speed). When the lead equals or exceeds free-flow speed, the equilibrium is not finite; the old denominator clamp creates an artificial slot about 632 m behind a 15 m/s car when ego free flow is 12 m/s. The actual opening speed is also omitted. This makes an otherwise relevant behind-gap proposal unreachable. It is one identified contributor, not yet proof of complete native exit success.
+
+C17 searches a finite transient slot only for a lead at or above free flow, using its actual opening rate and the already configured bounded reference deceleration in the same IDM law. Slower-lead equilibrium arithmetic, internal platoon slots, reference acceleration/jerk limits, current follower safety and full source-bound departure/recovery gates stay fixed. The search still produces a lowering-only speed proposal and cannot authorize crossing. Four old-source failures and two unchanged negatives become six passes; 88 affected yielding/prediction/assessment checks and 76 runtime/admission/confirmation/timing/radar checks pass (164 total). One earlier test command named a nonexistent file and is retained without coverage credit.
+
+Remaining: full Python, isolated timing, scoring/comfort, exact-source hosted CI, six fresh model checks excluding 1,238 consumed raw recordings, then the original enabled safety cases. No unchanged functional retry, gate relaxation, default promotion, B05 completion or broader traffic claim.

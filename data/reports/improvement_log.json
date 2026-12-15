@@ -3905,5 +3905,57 @@
     "prevention": "Native-law component and causal ACC regressions plus fresh independent model error-envelope checks",
     "detection_method": "Retained native drive domain audit, future-error analysis, radar component parity and failing no-return regression",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "d7cfd59445e448feb67c2f1b477275f4850cb977",
+    "deduction_eliminated": "Focused checks pass; native/model/CI outcome pending",
+    "process_stage": "design",
+    "detection_delay_iterations": 0,
+    "commit_summary": "Drain live HDF writer before recorder close",
+    "issue": "CI293 saved zero final throttle after writer join timed out and file closed during write",
+    "tracks_affected": [
+      "recording lifecycle"
+    ],
+    "root_cause": "Finite writer join was treated as completion",
+    "process_sub": "signal-routing",
+    "prevention": "Real blocked-writer regression, explicit drain and error propagation",
+    "detection_method": "Actual CI293 failure and two old-source failing regressions",
+    "validation": "C16 full 7799 PASS, isolated timing/scoring/comfort/fresh Unity51 PASS, six fresh models33096 correlated qualified points zero violations, actual CI294 PASS; enabled fast-rear refusal exercised but exit NOT_MET, retained"
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "d7cfd59445e448feb67c2f1b477275f4850cb977",
+    "deduction_eliminated": "Focused checks pass; native/model/CI outcome pending",
+    "process_stage": "design",
+    "detection_delay_iterations": 0,
+    "commit_summary": "Prepare exact per-image projection constants and poses",
+    "issue": "Camera geometry contributes measured per-frame CPU time during strict delivery budgets",
+    "tracks_affected": [
+      "camera lane feedback",
+      "B05 exit coordination"
+    ],
+    "root_cause": "Repeated fixed camera/gravity and identical pose transformations within one image fit",
+    "process_sub": "implementation",
+    "prevention": "Fit-local context, unchanged numeric association and 3600 bit-exact projection cases",
+    "detection_method": "1893-cycle native diagnostic followed by paired output-equivalent component benchmark",
+    "validation": "C16 full 7799 PASS, isolated timing/scoring/comfort/fresh Unity51 PASS, six fresh models33096 correlated qualified points zero violations, actual CI294 PASS; enabled fast-rear refusal exercised but exit NOT_MET, retained"
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "d7cfd59445e448feb67c2f1b477275f4850cb977",
+    "deduction_eliminated": "Focused checks pass; native/model/CI outcome pending",
+    "process_stage": "design",
+    "detection_delay_iterations": 0,
+    "commit_summary": "Retain suppressed command cause identity without fresh authority",
+    "issue": "C15 asleep braking trace loses causal command identity before camera expiry",
+    "tracks_affected": [
+      "native command provenance"
+    ],
+    "root_cause": "Generic stale suppression cleared identity needed by later deadline event",
+    "process_sub": "signal-routing",
+    "prevention": "Fresh native cases for stale-then-expiry and subsequent fresh-command restoration",
+    "detection_method": "Actual row1077 failure and original native trace source audit",
+    "validation": "C16 full 7799 PASS, isolated timing/scoring/comfort/fresh Unity51 PASS, six fresh models33096 correlated qualified points zero violations, actual CI294 PASS; enabled fast-rear refusal exercised but exit NOT_MET, retained"
   }
 ]

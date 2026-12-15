@@ -180,9 +180,20 @@ class ExitYieldPlanner:
         p = self.cfg.idm
         # Lead-only target follows the existing IDM equilibrium, not a
         # scenario-specific slot distance.
-        equilibrium = (p.min_gap_m + v * p.time_headway_s) / math.sqrt(
-            max(1e-3, 1 - (v / o.free_flow_mps) ** 4)
-        )
+        if lead.speed_mps >= o.free_flow_mps:
+            # No finite same-speed equilibrium exists at the ego's free-flow
+            # speed. Search a transient slot using the actual opening rate
+            # and the existing bounded reference deceleration instead. This
+            # is only a search target; _safe, rear safety and full departure
+            # assessment still decide whether any maneuver is admissible.
+            desired_gap = p.min_gap_m + max(0.0, v * p.time_headway_s +
+                v * (v - lead.speed_mps) / (2 * math.sqrt(
+                    p.max_accel_mps2 * p.comfortable_decel_mps2)))
+            equilibrium = desired_gap / math.sqrt(self.accel / p.max_accel_mps2)
+        else:
+            equilibrium = (p.min_gap_m + v * p.time_headway_s) / math.sqrt(
+                max(1e-3, 1 - (v / o.free_flow_mps) ** 4)
+            )
         return ls - equilibrium - 4.465 - o.position_bound_m
 
     def _select(self, o, target, floor):
