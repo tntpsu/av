@@ -278,7 +278,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
                  behavior_overrides: Optional[Dict] = None, scripted_change: Optional[Tuple[float, int]] = None,
                  planner_enabled: bool = True, planner_start_s: float = 12.0, body_slip: bool = False,
                  slip_scale: float = UNITY_SLIP_SCALE_2026_11_13, plant: str = "kinematic", station_quantisation_m: float = 0.0,
-                 free_flow_chain: str = "constant") -> LaneChangeTrace:
+                 free_flow_chain: str = "constant", legacy_profile_lead_speed: bool = False) -> LaneChangeTrace:
     """`station_quantisation_m` (T-TRAFFIC-STATION-QUANTISED-1M, 2026-11-16): > 0 = Unity's legacy ground-truth station (the nearest path sample, 1.0 m)
     in MOBIL's lane table and the reactive actors' leader gaps; the radar range (a SphereCast in Unity) stays continuous. 0 = exact gaps.
 
@@ -300,7 +300,7 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
     orchestrator's own line, looked up one frame later). The governor's target is then the planner-owned reference and the ACC's free-flow
     target; the lane-change planner's free-flow speed is `behavior.lane_change.free_flow_speed` of it and the lead-free target under the BASE
     profile (`free_flow_speed_source`: `governor_reference` = the legacy contract, the governor's target itself). Not modelled: the
-    stale-perception speed hold (no perception here)."""
+    stale-perception speed hold (no perception here). `legacy_profile_lead_speed=True` is test-only: it preserves the incorrect ego-plus-closing-rate profile for dated historical reproductions, never current production parity."""
     cfg = cfg or _harness_cfg(behavior_overrides={"enabled": planner_enabled, **(behavior_overrides or {})})
     acc_cfg = cfg.get("acc", {}); lon_cfg = cfg.get("control", {}).get("longitudinal", {})
     v0_free = float(cfg["trajectory"].get("target_speed", 15.0))
@@ -443,7 +443,8 @@ def run_scenario(*, actors: Sequence[Actor] = (), lanes: int = 3, lane_width_m: 
         if chain:
             # `_pf_apply_acc_override`: the lead as a constraint on the base profile, with the orchestrator's own lead-speed line
             if acc_state not in _ACC_OWNER_INACTIVE_STATES and reading.detected and reading.gap_m > 0:
-                profile = profiler.rebuild_with_constraint(base_profile, u + reading.gap_m, max(0.0, v + reading.range_rate_mps))
+                lead_speed = max(0.0, v + reading.range_rate_mps) if legacy_profile_lead_speed else acc_out.lead_speed_estimate_mps
+                profile = profiler.rebuild_with_constraint(base_profile, u + reading.gap_m, lead_speed)
             else:
                 profile = base_profile
         if acc_out.request_estop:

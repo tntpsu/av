@@ -1,0 +1,50 @@
+{
+  "scope": "Prospective C9 preparation before any capture; preserve C8 originals. Same capture/grading; C9 paths, backend source/binary pins, all seven new C8 exclusions, and correct pre-existing resume admission-hash location.",
+  "helpers": [
+    {
+      "helper": "ssd_native_capture.py",
+      "original_sha256": "799502626ecef354d02ca795d657922e533d6dfcb0d65cb26b3db27271c64335",
+      "prepared_sha256": "799502626ecef354d02ca795d657922e533d6dfcb0d65cb26b3db27271c64335"
+    },
+    {
+      "helper": "verify_ssd_capture_setup.py",
+      "original_sha256": "9e873014d5eca070c9d684f1ec1a909e4609e3d44dc343bdbb19dade289fc0e1",
+      "prepared_sha256": "9e873014d5eca070c9d684f1ec1a909e4609e3d44dc343bdbb19dade289fc0e1"
+    },
+    {
+      "helper": "test_ssd_capture_contract.py",
+      "original_sha256": "7b404309291df1243ec0c0c25c7e6f4f1d616b05d4e55d4fbd83c895386d861f",
+      "prepared_sha256": "7b404309291df1243ec0c0c25c7e6f4f1d616b05d4e55d4fbd83c895386d861f"
+    },
+    {
+      "helper": "assess_holdout.py",
+      "original_sha256": "c0b18a1ced6c9cb7ccd74fd5c851b285bc337a2c4ea2d3fe24c52bf819610ffe",
+      "prepared_sha256": "c0b18a1ced6c9cb7ccd74fd5c851b285bc337a2c4ea2d3fe24c52bf819610ffe"
+    },
+    {
+      "helper": "assess_enabled_drive.py",
+      "original_sha256": "6bc7fe1051f3153aab25e9c79c6734283b436f9eb57b4ff15ded05468beb3f5a",
+      "prepared_sha256": "6bc7fe1051f3153aab25e9c79c6734283b436f9eb57b4ff15ded05468beb3f5a"
+    },
+    {
+      "helper": "check_model_cell.py",
+      "original_sha256": "dd877b59e9c8dac6781869e22347c83376ed98fedfcac667af811f662eb0bd9f",
+      "prepared_sha256": "dd877b59e9c8dac6781869e22347c83376ed98fedfcac667af811f662eb0bd9f"
+    },
+    {
+      "helper": "prepare_fresh_model_holdout.py",
+      "original_sha256": "c80e66055a45c28d47f2fc54356d96a87ab76b748f55053ff8fa760e27e918e5",
+      "prepared_sha256": "2ea076b4c7a2077cc663f3be109cbfd21913134148348db27f6643c6ee755db1"
+    },
+    {
+      "helper": "prepare_fresh_enabled_exit.py",
+      "original_sha256": "6007f61df1cb9e341a52ca8d147918be05b763cc7f0cc28a8c5e36a62f8fb935",
+      "prepared_sha256": "dd85d95db1df86454509b46146f23047fbd46fa9b7bba4b033e71b0a57d305dd"
+    },
+    {
+      "helper": "finish_model_checks.py",
+      "original_sha256": "1ba9c33015af04236dce9777f438386ee62fa21f79ec2f51f3210a661bc0b74e",
+      "prepared_sha256": "4e16252bc5abeed689cd0899f8d9a26bf468d2785f42a756591cb7347fdbe614"
+    }
+  ]
+}

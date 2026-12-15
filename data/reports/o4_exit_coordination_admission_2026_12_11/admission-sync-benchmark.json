@@ -1,0 +1,8 @@
+{
+  "scope": "development computation only; not native loop timing",
+  "samples": 15,
+  "p50_s": 0.08005912508815527,
+  "max_s": 0.09626579191535711,
+  "primary": "blocked",
+  "recovery": "conditional_pass"
+}
