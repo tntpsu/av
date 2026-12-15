@@ -12598,10 +12598,12 @@ class DataRecorder:
                     self.frame_buffer = []
                     self.flush_queue.put(frames)
             self.flush_stop_event.set()
-            self.flush_thread.join(timeout=5.0)
+            # A timed join can return while HDF5 writes are still in flight.
+            # Final metadata and close must wait for the writer to drain.
+            self.flush_thread.join()
         except Exception as e:
             logger.error(f"Error during final flush: {e}", exc_info=True)
-            # Continue to close the file even if flush fails
+            raise
         
         for field, raw in zip(("tail_client_json", "tail_unity_json"), getattr(self, "_control_trace_tail", ("", ""))):
             if raw:
