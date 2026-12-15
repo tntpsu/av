@@ -37,7 +37,7 @@ IN_LANE_FRACTION_LEGACY = 0.58   # the 2026-11-12 constant, written as "the poin
                                  # (1.27 m remains); the 0.75 point is 0.6406. Kept as `in_lane_fraction_source: legacy_constant` (T-LC-IN-LANE-FRACTION)
 STATES = ("keep", "prepare", "changing", "abort", "cooldown")
 REASONS = ("disabled", "not_permitted", "no_candidate_lane", "no_incentive", "unsafe_follower", "unsafe_leader", "infeasible_budget",
-           "regime_not_lmpc", "below_min_speed", "confirming", "committed", "changing", "committed_past_abort_point", "aborted_follower", "aborted_leader",
+           "regime_not_lmpc", "below_min_speed", "awaiting_coordinated_candidate", "confirming", "committed", "changing", "committed_past_abort_point", "aborted_follower", "aborted_leader",
            "aborting", "cooldown")
 
 
@@ -211,6 +211,39 @@ class LaneChangeConfig:
         return float(self.lateral_accel_budget_g) * G_MPS2
 
 
+@dataclass(frozen=True)
+class CoordinatedTiming:
+    """Same-epoch qualified motion timing for one exact from-rest candidate."""
+    time_s: float
+    station_m: float
+    speed_mps: float
+    free_flow_mps: float
+    origin_lane: int
+    target_lane: int
+    lane_count: int
+    lane_width_m: float
+    length_m: float
+    in_lane_upper_s: float
+    qualification_sha256: str
+
+    def matches(self, observation, length_m):
+        o = observation
+        return (type(self.qualification_sha256) is str
+                and len(self.qualification_sha256) == 64
+                and all(c in '0123456789abcdef' for c in self.qualification_sha256)
+                and all(type(v) in (int,float) and math.isfinite(v) for v in (self.time_s, self.station_m,
+                    self.speed_mps, self.free_flow_mps, self.lane_width_m, self.length_m, self.in_lane_upper_s))
+                and all(type(v) is int for v in (self.origin_lane,self.target_lane,self.lane_count))
+                and self.in_lane_upper_s > 0
+                and self.lane_count == o.lane_count and self.lane_width_m == o.lane_width_m
+                and self.time_s == o.t and self.station_m == o.station_m
+                and self.speed_mps == o.speed_mps and self.free_flow_mps == o.free_flow_speed_mps
+                and self.origin_lane == o.physical_lane == o.current_target
+                and self.target_lane == o.mandatory_target_lane
+                and abs(self.target_lane-self.origin_lane) == 1
+                and math.isclose(self.length_m, length_m, rel_tol=0., abs_tol=1e-7))
+
+
 @dataclass
 class LaneChangeObservation:
     t: float                              # Unity time (s)
@@ -226,6 +259,8 @@ class LaneChangeObservation:
     regime_is_lmpc: bool = True
     kappa_horizon: Optional[Sequence[Tuple[float, float]]] = None   # (distance_m, signed κ) ahead of the car
     mandatory_target_lane: Optional[int] = None  # route purpose; never bypasses safety/budget/confirmation/abort
+    coordinated_timing: Optional[CoordinatedTiming] = None
+    coordinated_departure_required: bool = False  # current gap may prepare; only an exact current full pass can depart
 
 
 @dataclass
@@ -529,6 +564,12 @@ class LaneChangePlanner:
         self.last = d
         return d
 
+    def _begin_confirmation(self, lane: int, time_s: float) -> None:
+        if self.prepare_lane != lane or not math.isfinite(self.prepare_since):
+            self.prepare_lane = lane
+            self.prepare_since = time_s
+        self.state = "prepare"
+
     def _candidates(self, obs: LaneChangeObservation) -> list:
         if obs.mandatory_target_lane is not None:
             goal = obs.mandatory_target_lane
@@ -554,6 +595,10 @@ class LaneChangePlanner:
         cfg = self.cfg
         if not math.isfinite(dur):
             return float("inf"), cfg.max_duration_s
+        timing = obs.coordinated_timing
+        if isinstance(timing, CoordinatedTiming) and timing.matches(obs, dur*v_d):
+            bar = cfg.max_duration_s - (cfg.in_time_margin_s if str(cfg.in_time_prediction) == "idm_following" else 0.)
+            return timing.in_lane_upper_s, bar
         if str(cfg.in_time_prediction) == "idm_following":
             return (predict_in_lane_time_s(cfg, obs.lane_width_m, dur * v_d, obs.speed_mps, obs.free_flow_speed_mps,
                                            obs.traffic.leader(obs.physical_lane), self.lead_accel.accel(obs.physical_lane)),
@@ -650,6 +695,23 @@ class LaneChangePlanner:
         # feasibility in TIME: the car must reach the target lane (the in-lane point of the path, sized for the free-flow speed) within the bar —
         # `_in_lane_time_s` holds the two rules (the commit speed held, or the car driven by the IDM behind the lead it is leaving)
         v_d_feas = max(obs.speed_mps, obs.free_flow_speed_mps, SPEED_FLOOR_MPS)
+        if (obs.coordinated_departure_required
+                and not (isinstance(obs.coordinated_timing, CoordinatedTiming)
+                         and obs.coordinated_timing.matches(obs, dur * v_d_feas))):
+            # Preparing does not move the reference. Preserve the existing
+            # measured-gap confirmation while a future candidate is blocked;
+            # never fall back to a nominal timing rule to authorize departure.
+            if not math.isfinite(dur):
+                self.state = "keep"; self.prepare_lane = -1
+                return self._decide(obs, reason="infeasible_budget", target_lane=self.target,
+                                    duration_s=dur, **common)
+            if not obs.regime_is_lmpc:
+                self.state = "keep"; self.prepare_lane = -1
+                return self._decide(obs, reason="regime_not_lmpc", target_lane=self.target,
+                                    duration_s=dur, **common)
+            self._begin_confirmation(best.lane, t)
+            return self._decide(obs, reason="awaiting_coordinated_candidate", target_lane=self.target,
+                                duration_s=dur, **common)
         t_in_lane, t_bar = self._in_lane_time_s(obs, dur, v_d_feas)
         if not math.isfinite(dur) or t_in_lane > t_bar:
             self.state = "keep"; self.prepare_lane = -1
@@ -658,9 +720,7 @@ class LaneChangePlanner:
             self.state = "keep"; self.prepare_lane = -1
             return self._decide(obs, reason="regime_not_lmpc", target_lane=self.target, duration_s=dur, **common)
         # confirm in time
-        if self.prepare_lane != best.lane or not math.isfinite(self.prepare_since):
-            self.prepare_lane = best.lane; self.prepare_since = t
-        self.state = "prepare"
+        self._begin_confirmation(best.lane, t)
         if t - self.prepare_since < cfg.confirm_s:
             return self._decide(obs, reason="confirming", target_lane=self.target, duration_s=dur, in_lane_predicted_s=t_in_lane, **common)
         # commit: the path starts from the current reference (the origin lane's centre), at rest

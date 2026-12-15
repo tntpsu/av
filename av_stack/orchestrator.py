@@ -36,6 +36,7 @@ from trajectory.velocity_profiler import VelocityProfiler, VelocityProfilerConfi
 from trajectory.lookahead_profiler import LookaheadProfiler, LookaheadProfilerConfig, LookaheadProfile
 from control.regime_selector import ControlRegime
 from data.recorder import DataRecorder
+from data.traffic_actors import actor_array
 from data.formats.data_format import (
     CameraFrame, VehicleState, ControlCommand,
     PerceptionOutput, TrajectoryOutput, RecordingFrame,
@@ -4956,6 +4957,22 @@ class AVStack:
         sync_packet_shadow: Optional[dict] = None,
         input_timing: Optional[dict] = None,
     ) -> None:
+        """Scope any deferred admission to exactly this camera cycle."""
+        token = object()
+        self._admission_cycle_token = token
+        self._pending_exit_admission = None
+        try:
+            return self._process_frame_cycle(image, timestamp, vehicle_state_dict,
+                camera_frame_id, camera_frame_meta, topdown_frame_data,
+                sync_packet_shadow, input_timing)
+        finally:
+            if self._admission_cycle_token is token:
+                self._pending_exit_admission = None
+                self._admission_cycle_token = None
+
+    def _process_frame_cycle(self, image, timestamp, vehicle_state_dict,
+            camera_frame_id=None, camera_frame_meta=None, topdown_frame_data=None,
+            sync_packet_shadow=None, input_timing=None):
         """Process a single frame through the AV stack (slim dispatcher)."""
         fv = self._pf_validate_frame(timestamp, vehicle_state_dict)
         if fv is None:
@@ -4987,6 +5004,12 @@ class AVStack:
             # Keep the early causal own sample for image alignment. Refresh the
             # control input after CNN work; every sample uses its native epoch.
             self._camera_lane_estimator()
+            pre_frame_history_samples = 0
+            if not fv.get('teleport_detected'):
+                try:
+                    pre_frame_history_samples = self._camera_lane_recover_pre_frame_history(vehicle_state_dict)
+                except Exception as error:
+                    logger.debug('Pre-frame camera own history unavailable: %s', error)
             self._update_track_odometer(vehicle_state_dict)
             self._camera_lane_ingest(vehicle_state_dict, reset=bool(fv.get('teleport_detected')), sensor_only=True)
 
@@ -5014,24 +5037,8 @@ class AVStack:
                         # Keep the native samples received during CNN work. A
                         # latest-only refresh loses them and can permanently
                         # break the strict association-continuity gate.
-                        from perception.lane_inputs import sensor_from_bridge
-                        for own in latest.get('_camera_own_sensor_history', ()):
-                            if not isinstance(own, dict):
-                                continue
-                            clock = parse_physics_clock(own.get('physicsClockJson'), expected_kind='vehicle',
-                                expected_unity_frame_count=own.get('unityFrameCount'))
-                            if (clock.clock is None or not clock.clock.pose_clock_supported or
-                                    not since < clock.clock.physics_time_s <= fresh.clock.physics_time_s):
-                                continue
-                            self._update_track_odometer(own)
-                            if getattr(self, '_exit_route_runtime', None) is not None:
-                                added, admitted = estimator.add_raw(own)
-                            else:
-                                admitted = sensor_from_bridge(own, float(self._track_odometer_m), estimator.road_id)
-                                added = estimator.add_sensor(admitted)
-                            if added:
-                                late_own_history_samples += 1
-                            since = admitted.time_s
+                        late_own_history_samples = self._camera_lane_admit_own_history(
+                            latest, after_physics_s=since, through_physics_s=fresh.clock.physics_time_s)
                         late_own_available = True
                         raw_vehicle_state = {key:value for key,value in latest.items() if key != '_camera_own_sensor_history'}
                         self._apply_sync_packet_shadow(raw_vehicle_state, sync_packet_shadow)
@@ -5046,6 +5053,7 @@ class AVStack:
             snapshot['sensor_input_stage'] = 'causal early history; command view at the selected verified own physics epoch'
             snapshot['late_own_refresh_available'] = late_own_available
             snapshot['late_own_history_samples_admitted'] = late_own_history_samples
+            snapshot['pre_frame_own_history_samples_admitted'] = pre_frame_history_samples
             vehicle_state_dict = raw_vehicle_state
             if snapshot.get('local_candidate_eligible'):
                 vehicle_state_dict = self._camera_lane_control_view(raw_vehicle_state)
@@ -5082,7 +5090,7 @@ class AVStack:
         gov = self._pf_apply_acc_override(gov, vehicle_state_dict)
         gov = self._pf_resolve_longitudinal_target(gov, vehicle_state_dict)
         traj = self._pf_plan_trajectory(pr, gated, gov, vehicle_state_dict, timestamp)
-        self._pf_plan_lane_change(traj, gov, gated, vehicle_state_dict)   # T-CAP-MULTILANE-HIGHWAY Phase 3: the behaviour layer
+        self._pf_plan_lane_change(traj, gov, gated, vehicle_state_dict, fv)   # T-CAP-MULTILANE-HIGHWAY Phase 3: the behaviour layer
         if camera_feedback:
             self._camera_lane_reference(vehicle_state_dict)
             self._camera_lane_apply_reference(traj, vehicle_state_dict)
@@ -5123,6 +5131,10 @@ class AVStack:
             cmd['_command_trace_context'] = self._camera_lane_trace_context('camera', raw_vehicle_state,
                 self._last_control_trace_camera)
             cmd['_feedback_deadline_physics_s'] = self._camera_lane_snapshot['feedback_deadline_physics_s']
+        if getattr(self, '_pending_exit_admission', None) is not None:
+            # Later logical decisions cannot change the command already sent.
+            from copy import deepcopy
+            cmd['_command_trace_context'] = deepcopy(cmd['_command_trace_context'])
         latency_ctx = self._pf_send_control(
             cmd,
             traj,
@@ -5143,6 +5155,13 @@ class AVStack:
             and np.isfinite(float(sent_mono))
         ):
             self._prev_frame_control_sent_mono_s = float(sent_mono)
+
+        pending = getattr(self, '_pending_exit_admission', None)
+        if pending is not None:
+            # The current-lane camera command is already published. This wait
+            # neither reenters control nor advances the live estimator/owners.
+            self._pending_exit_admission = None
+            pending.finish(self, cmd, sent_mono)
 
         # Keep independent recorded pose/sensors, with the ACC outputs actually
         # computed on the sanitized control view (the sensor stage has zeros).
@@ -5353,6 +5372,75 @@ class AVStack:
         self._camera_lane_estimator_instance = estimator
         self._camera_accepted_camera = None
         return estimator
+
+    def _camera_lane_admit_own_history(self, response, *, after_physics_s, through_physics_s,
+                                     include_endpoint=True):
+        """Admit only measured native samples in one bounded response interval.
+
+        Current-frame ingestion stays with its existing owner. Catch-up before
+        that frame therefore excludes its endpoint; a later refresh may include
+        its own endpoint. Neither path can introduce future or duplicate epochs.
+        """
+        from physics_clock_contract import parse_physics_clock
+        from perception.lane_inputs import sensor_from_bridge
+        end = parse_physics_clock(response.get('physicsClockJson'), expected_kind='vehicle',
+            expected_unity_frame_count=response.get('unityFrameCount'))
+        if end.clock is None or not end.clock.pose_clock_supported:
+            return 0
+        upper = min(through_physics_s, end.clock.physics_time_s)
+        estimator = self._camera_lane_estimator()
+        cursor = max(after_physics_s, estimator.sensors[-1].time_s if estimator.sensors else after_physics_s)
+        rows = []
+        for own in response.get('_camera_own_sensor_history', ()):
+            if not isinstance(own, dict):
+                continue
+            clock = parse_physics_clock(own.get('physicsClockJson'), expected_kind='vehicle',
+                expected_unity_frame_count=own.get('unityFrameCount'))
+            if clock.clock is None or not clock.clock.pose_clock_supported:
+                continue
+            epoch = clock.clock.physics_time_s
+            if (cursor < epoch <= upper and (include_endpoint or epoch < through_physics_s)):
+                rows.append((epoch, own))
+        count = 0
+        for epoch, own in sorted(rows, key=lambda row: row[0]):
+            if epoch <= cursor:
+                continue
+            # Validate independent inputs before changing the odometer. The
+            # actual station is still supplied by the existing localization owner.
+            sensor_from_bridge(own, float(self._track_odometer_m), estimator.road_id)
+            position = own.get('position')
+            if (not isinstance(position, dict) or any(
+                    isinstance(position.get(k), bool) or not isinstance(position.get(k), (int, float))
+                    or not np.isfinite(position[k]) for k in ('x', 'y', 'z'))):
+                raise ValueError('Measured native own position unavailable')
+            self._update_track_odometer(own)
+            if getattr(self, '_exit_route_runtime', None) is not None:
+                added, admitted = estimator.add_raw(own)
+            else:
+                admitted = sensor_from_bridge(own, float(self._track_odometer_m), estimator.road_id)
+                added = estimator.add_sensor(admitted)
+            count += int(added)
+            cursor = admitted.time_s
+        return count
+
+    def _camera_lane_recover_pre_frame_history(self, raw):
+        """Close the previous-frame gap before ingesting the early frame itself."""
+        from physics_clock_contract import parse_physics_clock
+        estimator = self._camera_lane_estimator()
+        if not estimator.sensors:
+            return 0  # preserve the registered initial datum/spawn owner
+        current = parse_physics_clock(raw.get('physicsClockJson'), expected_kind='vehicle',
+            expected_unity_frame_count=raw.get('unityFrameCount'))
+        if current.clock is None or not current.clock.pose_clock_supported:
+            return 0
+        since = estimator.sensors[-1].time_s
+        if current.clock.physics_time_s <= since:
+            return 0
+        response = self.bridge.get_latest_vehicle_state(own_history_after_physics_s=since)
+        if not isinstance(response, dict):
+            return 0
+        return self._camera_lane_admit_own_history(response, after_physics_s=since,
+            through_physics_s=current.clock.physics_time_s, include_endpoint=False)
 
     def _camera_lane_ingest(self, raw, *, image=None, pr=None, frame_id=None, metadata=None, reset=False, sensor_only=False):
         """Ingest only independent clocks, own sensors and actual observed pixels."""
@@ -5665,7 +5753,12 @@ class AVStack:
 
         # Fetch fresh vehicle state (no camera needed)
         try:
-            vehicle_state_dict = self.bridge.get_latest_vehicle_state()
+            if _camera_lane_mode(self):
+                estimator = self._camera_lane_estimator()
+                since = estimator.sensors[-1].time_s if estimator.sensors else 0.
+                vehicle_state_dict = self.bridge.get_latest_vehicle_state(own_history_after_physics_s=since)
+            else:
+                vehicle_state_dict = self.bridge.get_latest_vehicle_state()
         except Exception as _exc:
             logger.debug("Interframe: vehicle state fetch failed: %s", _exc)
             return
@@ -5682,8 +5775,19 @@ class AVStack:
 
         raw_vehicle_state = vehicle_state_dict
         if _camera_lane_mode(self):
+            history_count = 0
+            try:
+                from physics_clock_contract import parse_physics_clock
+                current = parse_physics_clock(raw_vehicle_state.get('physicsClockJson'), expected_kind='vehicle',
+                    expected_unity_frame_count=raw_vehicle_state.get('unityFrameCount'))
+                if current.clock is not None and current.clock.pose_clock_supported:
+                    history_count = self._camera_lane_admit_own_history(raw_vehicle_state,
+                        after_physics_s=since, through_physics_s=current.clock.physics_time_s, include_endpoint=False)
+            except Exception as error:
+                logger.debug('Interframe camera own history unavailable: %s', error)
             self._update_track_odometer(raw_vehicle_state)
             snapshot = self._camera_lane_ingest(raw_vehicle_state)
+            snapshot['pre_frame_own_history_samples_admitted'] = history_count
             if not snapshot.get('local_candidate_eligible'):
                 self._lane_reference_source_used = 'camera_lane_unavailable'
                 self._lane_reference_cross_track_used = self._lane_reference_offset_used = float('nan')
@@ -9409,7 +9513,7 @@ class AVStack:
             logger.warning("track snapshot unavailable for %s: %r", track_yaml_path, _exc)
         return out
 
-    def _pf_plan_lane_change(self, traj: dict, gov: dict, gated: dict, vehicle_state_dict: dict) -> None:
+    def _pf_plan_lane_change(self, traj: dict, gov: dict, gated: dict, vehicle_state_dict: dict, frame_values=None) -> None:
         """The behaviour layer's per-frame step (T-CAP-MULTILANE-HIGHWAY Phase 3, 2026-11-12): MOBIL on the production IDM decides the
         TARGET lane and owns the reference path (`_lane_change_path`) that `_lane_reference_cross_track`, both heading helpers and the
         curvature feeds read. Inputs: the LaneModel from this frame's GT state (physical lane, lane count / width, the road's
@@ -9469,6 +9573,7 @@ class AVStack:
             permitted=bool(model.lane_change_permitted or getattr(self, '_track_lane_change_permitted', False)),
             regime_is_lmpc=(int(getattr(self, '_last_regime', 0)) == 1), kappa_horizon=horizon,
         )
+        road_permitted = obs.permitted
         route = getattr(self, '_exit_route_runtime', None)
         if route is not None:
             from dataclasses import replace
@@ -9478,8 +9583,37 @@ class AVStack:
             station=float(self._camera_lane_snapshot['mean'][0])
             self._lane_change_u=station
             obs = replace(obs, station_m=station, mandatory_target_lane=target, permitted=bool(obs.permitted and permitted))
+            coordination = getattr(route, 'coordination_runtime', None)
+            if coordination is not None and coordination.qualification is not None:
+                from av_stack.exit_coordination import StagedAdmission
+                if StagedAdmission.eligible(self, route, obs, road_permitted):
+                    self._pending_exit_admission = StagedAdmission(
+                        self, obs, gov, vehicle_state_dict, traj.get('reference_point'),
+                        frame_values, road_permitted)
+                    return
+                obs = coordination.admission(self,obs,gov,vehicle_state_dict,
+                    traj.get('reference_point'),frame_values,road_permitted)
+        self._pf_finish_lane_change(obs, road_permitted, gov)
+
+    def _pf_finish_lane_change(self, obs, road_permitted, gov):
+        """Advance the existing planner once, with a resolved current input."""
+        planner = self._lane_change_planner
+        route = getattr(self, '_exit_route_runtime', None)
+        previous_preparation = (planner.prepare_lane, planner.prepare_since)
         decision = planner.step(obs)
+        runtime = getattr(route, 'coordination_runtime', None) if route is not None else None
+        assessment = getattr(runtime, 'assessment', None)
+        if (obs.coordinated_departure_required and isinstance(assessment, dict)
+                and assessment.get('time_s') == obs.t):
+            target = decision.target_lane if decision.reason == 'committed' else decision.candidate_lane
+            lane, since = (previous_preparation if decision.reason == 'committed'
+                           else (planner.prepare_lane, planner.prepare_since))
+            elapsed = max(0., obs.t - since) if lane == target and math.isfinite(since) else 0.
+            assessment['current_gap_confirmation'] = dict(required_s=planner.cfg.confirm_s,
+                elapsed_s=elapsed, target_lane=int(target), time_s=obs.t,
+                basis='existing_current_measured_gap')
         if route is not None:route.after_decision(decision)
+        if route is not None:route.note_decision(planner,obs,decision,road_permitted,gov)
         self._lane_change_decision = decision
         self._lane_change_path = decision.path
         self._lane_target_index = int(decision.target_lane)
@@ -9845,10 +9979,28 @@ class AVStack:
                 _reference_accel_for_ctrl = (
                     _idm_accel_shadow if _route_idm_to_ctrl else planned_accel
                 )
+                _route_exit_accel = False
+                if gov.get('final_longitudinal_owner_code') == 'exit_yield':
+                    _exit_accel = float(gov['exit_yield_accel_mps2'])
+                    if _reference_accel_for_ctrl is None or _exit_accel < _reference_accel_for_ctrl:
+                        _reference_accel_for_ctrl = _exit_accel
+                        _route_exit_accel = True
+
 
                 # T-G2-ROLLBACK-UNSIGNED-SPEED: the longitudinal controller's standstill hold also brakes against a backward roll |v| cannot show.
                 _v_signed = signed_longitudinal_speed(vehicle_state_dict)
                 self.controller.longitudinal_controller.rolling_back = bool(_v_signed is not None and _v_signed < -ROLLBACK_SPEED_MPS)
+                _coord_route = getattr(self, '_exit_route_runtime', None)
+                if _coord_route is not None and getattr(_coord_route, 'coordination_runtime', None) is not None:
+                    from behavior.coordinated_prediction import FirstControl
+                    _coord_route.note_prediction(self, gov, vehicle_state_dict, FirstControl(
+                        reference_point.get('velocity'), _reference_accel_for_ctrl,
+                        _acc_state_code_now, _idm_accel_shadow,
+                        bool(_route_idm_to_ctrl and not _route_exit_accel),
+                        bool(getattr(self, 'emergency_stop_latched', False)),
+                        control_dt, reference_point.get('curvature'),
+                        reference_point.get('min_speed_floor'), fv.get('smoothed_grade', 0.0),
+                    ))
                 # Get control command with metadata for recording
                 control_command = self.controller.compute_control(
                     current_state,
@@ -9859,7 +10011,7 @@ class AVStack:
                     using_stale_perception=using_stale_data,
                     grade_rad=fv.get('smoothed_grade', 0.0),
                     acc_state_code=_acc_state_code_now,
-                    reference_accel_is_idm=bool(_route_idm_to_ctrl),
+                    reference_accel_is_idm=bool(_route_idm_to_ctrl and not _route_exit_accel),
                 )
                 # Silent e_lat dropout detection.
                 # A "silent dropout" is when the perception layer returns e_lat≈0
@@ -9893,7 +10045,10 @@ class AVStack:
                 # ACC IDM-accel routing telemetry. The routing decision itself
                 # was made pre-compute_control above; here we just populate the
                 # fields so downstream recorders know which path was taken.
-                if _route_idm_to_ctrl:
+                if _route_exit_accel:
+                    control_command['reference_accel_mps2'] = _reference_accel_for_ctrl
+                    control_command['reference_accel_source'] = 'exit_yield'
+                elif _route_idm_to_ctrl:
                     control_command['reference_accel_mps2'] = _idm_accel_shadow
                     control_command['reference_accel_source'] = 'acc_idm'
                 else:
@@ -10978,11 +11133,13 @@ class AVStack:
                 self._steering_injection_log.append((int(self.frame_count), float(self.last_vehicle_unity_time if self.last_vehicle_unity_time is not None else float('nan')), float(_now), float(_r), float(steering_to_send)))
             deadline_args = ({'feedback_deadline_physics_s': control_command['_feedback_deadline_physics_s']}
                              if control_command.get('_feedback_deadline_physics_s') is not None else {})
+            sent_target = self._command_target_lane_index()
+            control_command['_sent_target_lane_index'] = sent_target
             self.bridge.set_control_command(
                 steering=steering_to_send,
                 throttle=control_command['throttle'],
                 brake=control_command['brake'],
-                target_lane_index=self._command_target_lane_index(),
+                target_lane_index=sent_target,
                 trace_context=control_command.get('_command_trace_context'),
                 **deadline_args,
             )
@@ -11264,7 +11421,9 @@ class AVStack:
             )
             if acc_state_active and reading is not None and reading.detected and reading.gap_m > 0:
                 lead_station = self._track_odometer_m + reading.gap_m
-                lead_speed = max(0.0, ego_speed + reading.range_rate_mps)
+                # Radar range rate is positive when closing. Reuse ACC's
+                # physical lead estimate (ego minus rate), never ego plus rate.
+                lead_speed = output.lead_speed_estimate_mps
                 self._velocity_profile = self._velocity_profiler.rebuild_with_constraint(
                     self._velocity_profile_base,
                     lead_station,
@@ -11325,6 +11484,22 @@ class AVStack:
                         )
                     self.emergency_stop_logged = True
                     self.emergency_stop_type = stop_type
+
+        route = getattr(self, '_exit_route_runtime', None)
+        if route is not None and route.yield_runtime is not None:
+            from behavior.lane_change import free_flow_speed
+            # A route proposal can only lower the already resolved normal target.
+            # Free-flow design speed remains independent of this temporary cap.
+            proposal = route.speed_constraint(
+                self, vehicle_state_dict, final_target,
+                free_flow_speed(route.lane_cfg, governor_target,
+                                gov.get('free_flow_target_speed_mps'))
+            )
+            cap = proposal.get('cap_mps') if proposal else None
+            if cap is not None and math.isfinite(cap) and 0 <= cap < final_target:
+                final_target = cap
+                final_owner_code = 'exit_yield'
+                gov['exit_yield_accel_mps2'] = proposal['cap_accel_mps2']
 
         gov['adjusted_target_speed'] = final_target
         gov['target_speed_final'] = final_target
@@ -12826,13 +13001,13 @@ class AVStack:
             gt_lane_leader_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneLeaderSpeedMps')),
             gt_lane_follower_gap_m=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerGapM')),
             gt_lane_follower_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerSpeedMps')),
-            traffic_actor_reaction=_pad_lane_table(vehicle_state_dict.get('trafficActorReaction')),   # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor
-            traffic_actor_speed_mps=_pad_lane_table(vehicle_state_dict.get('trafficActorSpeedMps')),
-            traffic_actor_desired_speed_mps=_pad_lane_table(vehicle_state_dict.get('trafficActorDesiredSpeedMps')),
-            traffic_actor_idm_accel_mps2=_pad_lane_table(vehicle_state_dict.get('trafficActorIdmAccelMps2')),
-            traffic_actor_leader_gap_m=_pad_lane_table(vehicle_state_dict.get('trafficActorLeaderGapM')),
-            traffic_actor_leader_kind=_pad_lane_table(vehicle_state_dict.get('trafficActorLeaderKind')),
-            traffic_actor_station_m=_pad_lane_table(vehicle_state_dict.get('trafficActorStationM')),
+            traffic_actor_reaction=actor_array(vehicle_state_dict.get('trafficActorReaction')),   # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor
+            traffic_actor_speed_mps=actor_array(vehicle_state_dict.get('trafficActorSpeedMps')),
+            traffic_actor_desired_speed_mps=actor_array(vehicle_state_dict.get('trafficActorDesiredSpeedMps')),
+            traffic_actor_idm_accel_mps2=actor_array(vehicle_state_dict.get('trafficActorIdmAccelMps2')),
+            traffic_actor_leader_gap_m=actor_array(vehicle_state_dict.get('trafficActorLeaderGapM')),
+            traffic_actor_leader_kind=actor_array(vehicle_state_dict.get('trafficActorLeaderKind')),
+            traffic_actor_station_m=actor_array(vehicle_state_dict.get('trafficActorStationM')),
             wheel_rpm=np.array(
                 vehicle_state_dict.get('wheelRpm', [0.0, 0.0, 0.0, 0.0]),
                 dtype=np.float32,
@@ -13893,7 +14068,8 @@ class AVStack:
             mpc_preview_ld_m=float(control_command.get('mpc_preview_ld_m', 0.0)),
             mpc_steering_normalized=float(control_command.get('mpc_steering_normalized', 0.0)),
             mpc_command_scale=float(control_command.get('mpc_command_scale', 0.0)),
-            target_lane_index=self._command_target_lane_index(),
+            target_lane_index=control_command.get('_sent_target_lane_index', self._command_target_lane_index()),
+            lane_change_target_lane_index=getattr(getattr(self, '_lane_change_decision', None), 'target_lane', None),
             lane_reference_source=str(getattr(self, '_lane_reference_source_used', '') or ''),
             lane_reference_cross_track_m=float(getattr(self, '_lane_reference_cross_track_used', float('nan'))),
             # T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the behaviour layer's decision and the path the reference followed this frame.
@@ -14276,6 +14452,13 @@ class AVStack:
     def stop(self):
         """Stop AV stack."""
         self.running = False
+        _coord_route = getattr(self, '_exit_route_runtime', None)
+        _close_prediction = getattr(_coord_route, 'close', None)
+        if callable(_close_prediction):
+            try:
+                _close_prediction()
+            except Exception as exc:
+                logger.warning("Exit prediction worker cleanup failed: %s", exc)
         
         if self.recorder and callable(getattr(self.recorder, 'set_control_trace_tail', None)):
             try:
@@ -14638,24 +14821,24 @@ def _lane_change_station(owner, vehicle_state_dict) -> Optional[float]:
 
 
 def _lane_change_path_offset(path, vehicle_state_dict, u: Optional[float]) -> Optional[float]:
-    """The path's reference offset (+right) at station u, None while no path is ACTIVE (idle = the lane centre)."""
-    if path is None or u is None or not path.active(u):
+    """A committed path keeps its origin through station revisions; idle after completion."""
+    if path is None or u is None or path.finished(u):
         return None
-    return float(path.offset(u))
+    return float(path.offset(max(float(u), path.u0)))
 
 
 def _lane_change_path_heading_rad(path, vehicle_state_dict, u: Optional[float]) -> float:
     """The path's heading relative to the road tangent (+right, Unity's headingDeltaDeg sign) at station u; 0 when idle."""
-    if path is None or u is None or not path.active(u):
+    if path is None or u is None or path.finished(u):
         return 0.0
-    return float(path.heading_rad(u))
+    return float(path.heading_rad(max(float(u), path.u0)))
 
 
 def _lane_change_path_curvature(path, vehicle_state_dict, u: Optional[float]) -> float:
     """The path's curvature (+left, the orchestrator's convention) at station u; 0 when idle."""
-    if path is None or u is None or not path.active(u):
+    if path is None or u is None or path.finished(u):
         return 0.0
-    return float(path.curvature(u))
+    return float(path.curvature(max(float(u), path.u0)))
 
 
 if __name__ == "__main__":

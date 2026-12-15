@@ -1,0 +1,31 @@
+Diagnostic original commit assessment only; profiler overhead included; not worker wall time or qualification.
+Recording SHA256 9afe5f4d6ed0346dcc6ac7fefa4b9478dc1f495f97e0b76cd864e98c1392efd8
+Source-verified target time 5.399999999999989
+         193945 function calls in 0.037 seconds
+
+   Ordered by: internal time
+   List reduced from 88 to 22 due to restriction <22>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      434    0.009    0.000    0.012    0.000 coordinated_assessment.py:122(_validated_point)
+      385    0.008    0.000    0.035    0.000 coordinated_assessment.py:146(_assess_timeline)
+     3384    0.003    0.000    0.004    0.000 acc_controller.py:101(idm_acceleration)
+    32706    0.002    0.000    0.002    0.000 {built-in method builtins.max}
+     3384    0.002    0.000    0.003    0.000 coordinated_assessment.py:74(quadratic_bounds)
+    25474    0.002    0.000    0.002    0.000 {built-in method builtins.min}
+      764    0.001    0.000    0.006    0.000 coordinated_assessment.py:104(geometry_bounds)
+    31639    0.001    0.000    0.001    0.000 {built-in method builtins.isinstance}
+    32790    0.001    0.000    0.001    0.000 {built-in method math.isfinite}
+     1728    0.001    0.000    0.002    0.000 coordinated_assessment.py:66(enclose)
+     7923    0.001    0.000    0.001    0.000 coordinated_assessment.py:203(note)
+     3523    0.001    0.000    0.001    0.000 coordinated_assessment.py:60(evaluate)
+     1528    0.001    0.000    0.002    0.000 lane_change_reference.py:122(offset)
+    10430    0.001    0.000    0.001    0.000 {method 'append' of 'list' objects}
+     6780    0.001    0.000    0.001    0.000 coordinated_assessment.py:77(evaluate)
+     9463    0.000    0.000    0.000    0.000 {built-in method builtins.abs}
+     1530    0.000    0.000    0.000    0.000 lane_change_reference.py:107(_coeffs)
+     2304    0.000    0.000    0.001    0.000 {method 'extend' of 'list' objects}
+     1528    0.000    0.000    0.001    0.000 lane_change_reference.py:110(tau_u)
+     1542    0.000    0.000    0.000    0.000 maneuver_assessment.py:19(finite)
+     3384    0.000    0.000    0.000    0.000 lane_change.py:205(b_safe_mps2)
+     3384    0.000    0.000    0.000    0.000 {built-in method math.sqrt}

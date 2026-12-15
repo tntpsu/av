@@ -1,0 +1,76 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/philtullai/.codex/worktrees/exit-decision-target-c11-20261215/av
+configfile: pytest.ini
+plugins: cov-7.1.0, xdist-3.8.0, anyio-4.13.0
+collected 7 items
+
+tests/test_lane_change_decision_target.py FF....F                        [100%]
+
+=================================== FAILURES ===================================
+_______ test_recorder_keeps_logical_target_separate_and_all_rows_aligned _______
+tests/test_lane_change_decision_target.py:31: in test_recorder_keeps_logical_target_separate_and_all_rows_aligned
+    np.testing.assert_array_equal(f['control/lane_change_target_lane_index'][:], [1, 2, 2])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/lib/python3.14/site-packages/h5py/_hl/group.py:407: in __getitem__
+    return self._get(name)
+           ^^^^^^^^^^^^^^^
+h5py/_objects.pyx:54: in h5py._objects.with_phil.wrapper
+    ???
+h5py/_objects.pyx:55: in h5py._objects.with_phil.wrapper
+    ???
+/opt/homebrew/lib/python3.14/site-packages/h5py/_hl/group.py:421: in _get
+    oid = h5o.open(self.id, self._e(name), lapl=lapl)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+h5py/_objects.pyx:54: in h5py._objects.with_phil.wrapper
+    ???
+h5py/_objects.pyx:55: in h5py._objects.with_phil.wrapper
+    ???
+h5py/h5o.pyx:255: in h5py.h5o.open
+    ???
+E   KeyError: "Unable to synchronously open object (object 'lane_change_target_lane_index' doesn't exist)"
+----------------------------- Captured stdout call -----------------------------
+Recording saved to: /private/var/folders/yl/72gwc1bn6z10zv81n_td182h0000gn/T/pytest-of-philtullai/pytest-2260/test_recorder_keeps_logical_ta0/decision_target.h5
+------------------------------ Captured log call -------------------------------
+WARNING  data.recorder:recorder.py:5220 [RECORDER] ⚠️  No perception outputs! Sample frame has perception_output=False
+WARNING  data.recorder:recorder.py:5222 [RECORDER] ⚠️  Sample frame perception_output is None - frames are being collected without perception data!
+WARNING  data.recorder:recorder.py:5228 [RECORDER] ⚠️  No trajectory outputs! Sample frame has trajectory_output=False
+WARNING  data.recorder:recorder.py:5230 [RECORDER] ⚠️  Sample frame trajectory_output is None - frames are being collected without trajectory data!
+_ test_decision_and_path_replay_use_logical_destination_without_relabeling_command _
+tests/test_lane_change_decision_target.py:75: in test_decision_and_path_replay_use_logical_destination_without_relabeling_command
+    assert (event['from'], event['to']) == (1, 2)
+E   assert (1, 1) == (1, 2)
+E
+E     At index 1 diff: 1 != 2
+E     Use -v to get more diff
+____ test_actual_camera_writer_records_sent_and_post_send_decision_targets _____
+tests/test_lane_change_decision_target.py:134: in test_actual_camera_writer_records_sent_and_post_send_decision_targets
+    assert f['control/target_lane_index'][0] == 2
+E   assert np.int8(1) == 2
+----------------------------- Captured stdout call -----------------------------
+Recording saved to: /private/var/folders/yl/72gwc1bn6z10zv81n_td182h0000gn/T/pytest-of-philtullai/pytest-2260/test_actual_camera_writer_reco0/real_camera_writer.h5
+------------------------------ Captured log call -------------------------------
+WARNING  av_stack.orchestrator:orchestrator.py:1829 [TRACK GEOMETRY] 'highway_3lane' declares loop: true but its path does not close (end 1930.0 m from the start): Unity clamps the station at 7012.4 m, so the run ends before the ground truth runs off the end (safety.track_end_stop_mode).
+WARNING  av_stack.orchestrator:orchestrator.py:12236 [GT DEBUG] Ground truth is 0.0 - check Unity: Is GroundTruthReporter enabled? Is it attached to the car? Vehicle state keys: ['unityFrameCount', 'unityTime', 'physicsClockJson', 'position', 'rotation', 'angularVelocity', 'speed', 'wheelSteerAngleActual', 'steeringAngleActual', 'maxSteerAtSpeedDeg', 'cameraHorizontalFOV', 'cameraFieldOfView', 'roadGrade', 'gtStationM', 'speedLimit', 'roadFrameLateralOffset', 'groundTruthLaneCount', 'groundTruthLaneWidthM', 'groundTruthEgoLaneIndex', 'groundTruthSelectedLaneIndex', 'groundTruthSelectedLaneCrossTrackRoadFrameAtCar', 'groundTruthLaneCenterXAtCar', 'headingDeltaDeg', 'courseDeltaDeg', 'bodySlipDeg', 'groundTruthLookaheadDistance', 'groundTruthPathCurvature', 'sync_packet_mode', 'sync_packet_schema_version', 'sync_packet_id', 'sync_packet_unity_frame_count', 'sync_packet_consume_policy', 'sync_packet_complete', 'sync_packet_fallback_active', 'sync_packet_fallback_reason_code', 'sync_packet_queue_depth', 'sync_packet_drop_count', 'sync_packet_payload_queue_depth', 'sync_packet_payload_drop_count', 'sync_packet_orphan_camera_count', 'sync_packet_orphan_vehicle_count', 'sync_packet_timeout_count', 'sync_packet_skipped_unity_frames', 'sync_packet_age_ms', 'sync_packet_payload_oldest_age_ms', 'sync_packet_payload_bytes', 'sync_packet_payload_fallback_reason_code', 'sync_packet_payload_selected_age_ms', 'sync_packet_payload_selected_fresh', 'sync_packet_payload_warn_age_exceeded', 'sync_packet_payload_stale_drop_count', 'sync_packet_payload_drained_count', 'sync_packet_payload_max_drained_age_ms', 'sync_packet_payload_selection_source', 'sync_packet_payload_selection_fallback_active', 'sync_packet_payload_selection_fallback_reason_code', 'sync_packet_payload_server_queue_depth_after_select', 'sync_packet_payload_server_oldest_age_ms_after_select', 'sync_packet_selection_result', 'sync_packet_join_source', 'sync_packet_join_key_present', 'sync_packet_join_failure_reason_code', 'sync_packet_join_failure_side_code', 'sync_packet_selected_failure_contract_reason_code', 'sync_packet_selected_failure_source_stage_code', 'sync_packet_source_key_present_camera', 'sync_packet_source_key_present_vehicle', 'sync_packet_selected_packet_key', 'sync_packet_timeout_event_delta', 'sync_packet_coherence_pass', 'sync_packet_coherence_reason_code', 'sync_packet_complete_but_incoherent', 'sync_packet_front_vehicle_time_delta_budget_exceeded', 'sync_packet_front_vehicle_frame_delta_budget_exceeded', 'sync_packet_join_wait_budget_exceeded', 'sync_packet_component_age_budget_exceeded', 'sync_packet_source_context_queue_depth', 'sync_packet_source_context_dropped_stale_count', 'sync_packet_source_context_missing_count', 'sync_packet_source_context_frame_delta', 'sync_packet_source_context_time_delta_ms', 'sync_packet_source_bundle_close_reason', 'sync_packet_source_bundle_deadline_ms', 'sync_packet_source_bundle_age_ms', 'sync_packet_source_bundle_inflight_count', 'sync_packet_source_bundle_vehicle_state_built', 'sync_packet_source_bundle_vehicle_state_enqueued', 'sync_packet_source_bundle_vehicle_state_sent', 'sync_packet_source_bundle_camera_requested', 'sync_packet_source_camera_request_attempted', 'sync_packet_source_camera_request_accepted', 'sync_packet_source_camera_request_rejected_reason', 'sync_packet_source_camera_request_skipped_reason', 'sync_packet_source_camera_request_disposition_code', 'sync_packet_source_camera_request_attempt_age_ms', 'sync_packet_source_camera_request_accept_age_ms', 'sync_packet_source_camera_request_queue_depth', 'sync_packet_source_bundle_active_transport_eligible', 'sync_packet_source_bundle_debug_unbundled_capture', 'sync_packet_camera_capture_contract_reason', 'sync_packet_source_bundle_camera_sent', 'sync_packet_source_bundle_aborted_before_vehicle_send', 'sync_packet_source_bundle_abort_reason', 'sync_packet_source_vehicle_send_blocked_by_camera_request', 'sync_packet_source_bundle_superseded_before_send', 'sync_packet_active_camera_excluded_event_delta', 'sync_packet_active_camera_excluded_reason_code', 'sync_packet_unbundled_camera_entered_active_path_event_delta', 'sync_packet_join_wait_ms', 'sync_packet_key_match_count', 'sync_packet_unity_fallback_count', 'sync_packet_superseded_camera_count', 'sync_packet_superseded_vehicle_count', 'sync_packet_packet_superseded_camera_count', 'sync_packet_packet_superseded_vehicle_count', 'sync_front_age_ms', 'sync_vehicle_age_ms', 'sync_front_vehicle_frame_delta', 'sync_front_vehicle_time_delta_ms', 'sync_packet_missing_front', 'sync_packet_missing_vehicle', 'radar_fwd_detected', 'radar_fwd_distance_m', 'radar_fwd_range_rate_mps', 'radar_fwd_snr', 'radar_fwd_candidate_present', 'radar_fwd_reject_reason', 'radar_fwd_target_azimuth_deg', 'radar_fwd_target_heading_delta_deg', 'radar_fwd_target_same_lane_confidence', 'radar_fwd_target_lane_offset_m', 'radar_fwd_target_lane_index', 'radar_fwd_target_arc_distance_m', 'radar_fwd_association_eligible', 'radar_fwd_track_active', 'radar_fwd_track_source', 'radar_fwd_track_age_ms', 'radar_fwd_track_confidence', 'radar_fwd_track_hold_reason', 'radar_fwd_track_drop_reason', 'acc_active', 'acc_target_gap_m', 'acc_gap_error_m', 'acc_ttc_s', 'acc_idm_dynamic_gap_m', 'acc_idm_equilibrium_gap_m', 'acc_idm_accel_mps2', 'acc_lead_speed_estimate_mps', 'acc_closure_reserve_mps', 'acc_convergence_mode', 'acc_detection_stable_frames', 'acc_recent_detection_loss', 'acc_detection_loss_event_delta', 'acc_no_detect_run_length', 'acc_state_code', 'acc_target_speed_mps', 'acc_request_estop', 'acc_safety_mode_code']
+ERROR    data.recorder:recorder.py:5319 Error writing Unity feedback: Can't broadcast (1, 0) -> (1,)
+Traceback (most recent call last):
+  File "/Users/philtullai/.codex/worktrees/exit-decision-target-c11-20261215/av/data/recorder.py", line 5313, in _flush_frames
+    self._write_unity_feedback(unity_feedbacks)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/philtullai/.codex/worktrees/exit-decision-target-c11-20261215/av/data/recorder.py", line 12545, in _write_unity_feedback
+    self.h5_file["unity_feedback/timestamps"][current_size:] = timestamps
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "/opt/homebrew/lib/python3.14/site-packages/h5py/_hl/dataset.py", line 1108, in __setitem__
+    mspace = h5s.create_simple(selection.expand_shape(mshape))
+                               ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/opt/homebrew/lib/python3.14/site-packages/h5py/_hl/selections.py", line 265, in expand_shape
+    raise TypeError("Can't broadcast %s -> %s" % (source_shape, self.array_shape))  # array shape
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Can't broadcast (1, 0) -> (1,)
+=========================== short test summary info ============================
+FAILED tests/test_lane_change_decision_target.py::test_recorder_keeps_logical_target_separate_and_all_rows_aligned
+FAILED tests/test_lane_change_decision_target.py::test_decision_and_path_replay_use_logical_destination_without_relabeling_command
+FAILED tests/test_lane_change_decision_target.py::test_actual_camera_writer_records_sent_and_post_send_decision_targets
+=================== 3 failed, 4 passed, 5 warnings in 2.27s ====================
