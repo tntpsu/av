@@ -9599,7 +9599,19 @@ class AVStack:
         """Advance the existing planner once, with a resolved current input."""
         planner = self._lane_change_planner
         route = getattr(self, '_exit_route_runtime', None)
+        previous_preparation = (planner.prepare_lane, planner.prepare_since)
         decision = planner.step(obs)
+        runtime = getattr(route, 'coordination_runtime', None) if route is not None else None
+        assessment = getattr(runtime, 'assessment', None)
+        if (obs.coordinated_departure_required and isinstance(assessment, dict)
+                and assessment.get('time_s') == obs.t):
+            target = decision.target_lane if decision.reason == 'committed' else decision.candidate_lane
+            lane, since = (previous_preparation if decision.reason == 'committed'
+                           else (planner.prepare_lane, planner.prepare_since))
+            elapsed = max(0., obs.t - since) if lane == target and math.isfinite(since) else 0.
+            assessment['current_gap_confirmation'] = dict(required_s=planner.cfg.confirm_s,
+                elapsed_s=elapsed, target_lane=int(target), time_s=obs.t,
+                basis='existing_current_measured_gap')
         if route is not None:route.after_decision(decision)
         if route is not None:route.note_decision(planner,obs,decision,road_permitted,gov)
         self._lane_change_decision = decision

@@ -169,7 +169,10 @@ def test_supported_infeasibility_remains_a_veto_after_navigation_opens(scene, mo
     r.last_intent["state"] = "prepare_exit"
     result = runtime.admission(o, obs, g, b, reference, fv, True)
     assert runtime.assessment["result"] == "blocked"
-    assert not result.permitted and result.coordinated_timing is None
+    assert result.permitted and result.coordinated_departure_required
+    assert result.coordinated_timing is None
+    assert planner.step(result).path is None
+    assert planner.step(replace(result, t=result.t+2., station_m=result.station_m+24.)).path is None
     assert runtime.assessment["primary"]["checks"]["deadline"]["status"] == "fail"
 
 

@@ -8,6 +8,10 @@ On the declared supported simulator roads/traffic, choose a useful exit maneuver
 
 Completion requires prospective focused awake/asleep driving evidence, all applicable code/source/physical/uncertainty/comfort/score gates, publication and exact-head CI, plus the applicable frozen broader release campaign under the user's overnight preference. An offline conditional pass or passive observation alone cannot close the milestone. If a required condition cannot be supported, report it explicitly rather than expanding the model claim or changing a test outcome.
 
+## Current preparation/departure ownership
+
+C12 prospectively separates the existing one-second current measured-gap confirmation from fresh full-trajectory authority at commitment. Supported blocked future candidates may preserve preparation while the target/reference remains in the origin lane. A required exact-current coordinated timing gate prevents fallback to nominal admission; current measured-gap/source/road/regime/speed/target failures retain reset behavior. A fresh qualified full primary and recovery, their original numeric bounds and original-source replay remain mandatory at departure. Consecutive full-forecast passing time remains a diagnostic rather than an additional dwell. Earlier failed recordings and the full release requirements remain unchanged. See the [C12 plan](exit-gap-confirmation-c12-2026-12-15.md).
+
 ## Scope and fixed boundaries
 
 Start with current fixed-lane, same-direction simulator IDM traffic whose model parameters and current identities/epochs are source-bound. Traffic may accelerate/decelerate reactively. Future speed-profile schedules are not planner inputs. Source-validity/model-domain limits stay explicit; arbitrary cut-ins, lane-changing actors and real rear/side sensing are outside this milestone. Supported map geometry and camera feedback stay the existing owners' responsibility. Unsupported new admission conditions retain existing behavior; they do not become a new veto on the old lane-change owner.

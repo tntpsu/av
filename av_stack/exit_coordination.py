@@ -394,8 +394,14 @@ class ExitCoordinationRuntime:
                 recovery_delivery=options.get('recovery_delivery'),
                 primary_delivery=options.get('primary_delivery'),
             )
+            coverage = r.last_intent.get("traffic", {})
+            if not all(coverage.get(k) for k in ("fresh", "front", "side", "rear")):
+                raise ValueError("Current complete traffic coverage required")
+            prepared = replace(o, permitted=True, mandatory_target_lane=inp.target_lane,
+                coordinated_departure_required=True, coordinated_timing=None)
+            self.assessment['confirmation_basis'] = 'current_measured_gap_then_fresh_trajectory'
             if not passed:
-                return replace(o, permitted=False, coordinated_timing=None)
+                return prepared
             target_time = options["primary"]["metrics"]["target_lane_time_s"]
             timing = CoordinatedTiming(
                 o.t,
@@ -410,13 +416,8 @@ class ExitCoordinationRuntime:
                 target_time,
                 self.qualification.receipt_sha256,
             )
-            coverage = r.last_intent.get("traffic", {})
-            if not all(coverage.get(k) for k in ("fresh", "front", "side", "rear")):
-                raise ValueError("Current complete traffic coverage required")
             r.last_intent.update(state="prepare_exit", reason="qualified_coordinated_candidate")
-            return replace(
-                o, permitted=True, mandatory_target_lane=inp.target_lane, coordinated_timing=timing
-            )
+            return replace(prepared, coordinated_timing=timing)
         except Exception as error:
             self.assessment.update(
                 result="unavailable", reason="assessment_unavailable:" + str(error)

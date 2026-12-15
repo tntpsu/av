@@ -143,6 +143,9 @@ def test_camera_command_is_sent_before_same_input_worker_wait(scene):
     assert pickle.dumps(d.owner.controller.longitudinal_controller) == pickle.dumps(d.expected_lon)
     assert d.notes[0][0] == d.before
     assert d.notes[0][1].t == 10.
+    assert d.runtime.assessment['current_gap_confirmation'] == dict(
+        required_s=1., elapsed_s=0., target_lane=2, time_s=10.,
+        basis='existing_current_measured_gap')
 
 
 @pytest.mark.parametrize('fault', ['first_command', 'missing_first_command', 'nan_first_command',
@@ -152,6 +155,9 @@ def test_camera_command_is_sent_before_same_input_worker_wait(scene):
     'clock_trace', 'target_trace', 'send_skipped', 'deadline', 'worker_error', 'blocked'])
 def test_staged_failure_never_gets_new_lane_authority(scene, fault):
     d = dispatcher(scene)
+    # A previously confirmed gap cannot bypass any latest departure veto.
+    d.owner._lane_change_planner.prepare_lane = 2
+    d.owner._lane_change_planner.prepare_since = 8.
     if fault in ('first_command', 'missing_first_command', 'nan_first_command',
                   'first_command_type', 'stale_reply', 'worker_error', 'blocked'):
         submit = d.runtime.recovery_worker.executor.submit
@@ -226,6 +232,9 @@ def test_staged_failure_never_gets_new_lane_authority(scene, fault):
     assert d.route.last_intent['state'] == 'approach'
     assert d.owner._lane_change_path is None and d.owner._lane_target_index == 1
     assert d.owner._pending_exit_admission is None
+    if fault == 'blocked':
+        assert d.owner._lane_change_decision.reason == 'awaiting_coordinated_candidate'
+        assert d.runtime.assessment['current_gap_confirmation']['elapsed_s'] == 2.
     assert pickle.dumps(d.owner.controller.longitudinal_controller) == pickle.dumps(d.expected_lon)
 
 
@@ -243,6 +252,9 @@ def test_committed_decision_keeps_published_origin_feedback_and_pre_pid_model(sc
     assert d.sent[0]['_command_trace_context']['vehicle']['unity_frame_count'] == 300
     assert d.notes[0][0] == d.before
     assert d.notes[0][2].reason == 'committed'
+    assert d.runtime.assessment['current_gap_confirmation'] == dict(
+        required_s=1., elapsed_s=2., target_lane=2, time_s=10.,
+        basis='existing_current_measured_gap')
     assert d.notes[0][1].station_m == d.owner._lane_change_path.u0
     assert d.events == ['pid', 'send', 'wait']
 
