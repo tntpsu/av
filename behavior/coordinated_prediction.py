@@ -16,6 +16,7 @@ from behavior.exit_yield import ExitYieldPlanner, YieldActor
 from behavior.lane_change import LaneChangeConfig, PREDICT_DT_S, PREDICT_HORIZON_S
 from control.acc_controller import idm_acceleration
 from control.longitudinal_plant import PointMassPlant
+from behavior.actor_motion_kernel import native_step
 
 # Existing private-player producer, AVBridge.cs: radarMaxRangeM. This is
 # source-bound in the model identity and native acquisition manifest. The
@@ -193,7 +194,7 @@ def seed_actuator(plant, history, now, dt):
     plant._buf_frames = frames
 
 
-def actor_step(actors, station, speed, offset, obs, cfg, dt, *, lane_centers=None):
+def _actor_step_python(actors, station, speed, offset, obs, cfg, dt, *, lane_centers=None):
     """Native fixed-lane leader selection, synchronous current-state IDM step."""
     rows = {lane: [] for lane in range(obs.lane_count)}
     for actor in actors:
@@ -236,6 +237,25 @@ def actor_step(actors, station, speed, offset, obs, cfg, dt, *, lane_centers=Non
         )
         demands.append(demand)
     return tuple(result), tuple(demands)
+
+
+def actor_step(actors, station, speed, offset, obs, cfg, dt, *, lane_centers=None):
+    """Same synchronous update; unsupported kernel inputs use the reference."""
+    if lane_centers is None:
+        lane_centers = tuple(lane_center_offset(lane, obs.lane_count, obs.lane_width_m)
+                             for lane in range(obs.lane_count))
+    scalars = (station, speed, offset, obs.lane_width_m, dt, cfg.idm.max_accel_mps2,
+               cfg.idm.comfortable_decel_mps2, cfg.idm.min_gap_m, cfg.idm.time_headway_s)
+    supported = (all(type(v) in (int, float) for v in scalars)
+                 and all(type(a) is YieldActor and type(a.id) is str for a in actors)
+                 and len({a.id for a in actors}) == len(actors))
+    values = native_step(actors, station, speed, offset, obs.lane_width_m,
+                         lane_centers, dt, cfg) if supported else None
+    if values is None:
+        return _actor_step_python(actors, station, speed, offset, obs, cfg, dt,
+                                  lane_centers=lane_centers)
+    return (tuple(YieldActor(a.id, a.lane, row[0], row[1], a.desired_speed_mps, True)
+                  for a, row in zip(actors, values)), tuple(row[2] for row in values))
 
 
 def prediction_horizon(o, lane_cfg, horizon_s=None):

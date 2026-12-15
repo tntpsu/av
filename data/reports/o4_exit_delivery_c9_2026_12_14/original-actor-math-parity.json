@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "scope": "Exact component parity on identical inputs from original hash-bound JSON; no reconstructed owner state, full rollout/native delivery or qualification credit",
+  "qualification_credit": false,
+  "records": [
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/model-holdout-20261213-c8/awake_yield_behind/recordings/recording_20261213_232431.h5",
+      "sha256": "e8ad9d8bfd621a5869570fc0c2782cc5cf77529e855b63ccc994545018b132af"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/model-holdout-20261213-c8/awake_available_gap/recordings/recording_20261213_232642.h5",
+      "sha256": "aef4081d06dabd4ba2d48878089d8f5af743589700b755f65754581b3ad80ecc"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/model-holdout-20261213-c8/awake_braking_follow/recordings/recording_20261213_232842.h5",
+      "sha256": "62cb5d336a0830c59fc43a6e8fdfe6c56f4652821803062fb6b9cd7801321441"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/model-holdout-20261213-c8/asleep_yield_behind/recordings/recording_20261214_180705.h5",
+      "sha256": "7a16f31e5cc92bf4dfe9f750cf8cbf35f4039abcc2b80a9674f1a843f57afec6"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/model-holdout-20261213-c8/asleep_available_gap/recordings/recording_20261214_180916.h5",
+      "sha256": "bed2e4f69f44b9b5a58a55b5ff37c782b6786aa2ce3b3fd3a3fdcd386969788a"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/model-holdout-20261213-c8/asleep_braking_follow/recordings/recording_20261214_181119.h5",
+      "sha256": "7fda58bd5e5a3219b3fbd27a8f565ad8dff6788ba987b5153ef658f3ed53cb72"
+    },
+    {
+      "path": "/Volumes/KINGSTON/AV/captures/exit-traffic-coordination-c8-20261213/enabled-exit-20261213-c8/awake_enabled/recordings/recording_20261214_181503.h5",
+      "sha256": "9afe5f4d6ed0346dcc6ac7fefa4b9478dc1f495f97e0b76cd864e98c1392efd8"
+    }
+  ],
+  "artifact_count": 236,
+  "forecasts": 435,
+  "endpoints": 90935,
+  "actor_steps": 90500,
+  "actor_states_bitwise_equal": 1621164,
+  "backend": {
+    "name": "scalar_c_v1",
+    "source_sha256": "2007ef57bea5793b625ffbd334ae38130aebd72917c02455444234fa1a8646d2",
+    "loader_sha256": "2643b61d798d1506bacca4ca80b6a2ebcea55224dd5b0ed3e193c362cc850bd4",
+    "binary_sha256": "e07d75cc5d4eb4ca0bac06cb83ec220d6026afd9036a0f1cd5789392c4aee756"
+  },
+  "helper_sha256": "3130f056529d422e47cb72b7da4d7786dd311686db072396c63a97bc8a6e1407"
+}

@@ -14,6 +14,7 @@ from behavior.lane_change import LaneChangeConfig, in_lane_path_fraction
 from behavior.exit_yield import YieldActor
 from behavior.maneuver_assessment import finite
 from control.acc_controller import idm_acceleration
+from behavior.actor_motion_kernel import native_validated_actors
 
 
 @dataclass(frozen=True)
@@ -119,7 +120,7 @@ def geometry_bounds(path, lower_s, upper_s, enclosures=None):
     return min(offsets), max(offsets), max_slope, max_second
 
 
-def _validated_point(point, lane_count):
+def _validated_point_python(point, lane_count):
     actors = []
     for actor in point["actors"]:
         if not isinstance(actor, (dict, YieldActor)):
@@ -140,6 +141,13 @@ def _validated_point(point, lane_count):
             if value < 0:
                 raise ValueError("Input outside declared domain")
         actors.append(a)
+    return dict(point, actors=actors)
+
+
+def _validated_point(point, lane_count):
+    actors = native_validated_actors(point['actors'], lane_count, YieldActor)
+    if actors is None:
+        return _validated_point_python(point, lane_count)
     return dict(point, actors=actors)
 
 

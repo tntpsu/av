@@ -13,6 +13,7 @@ import sys
 import numpy as np
 
 from behavior.coordinated_assessment import ErrorEnvelope
+from behavior.actor_motion_kernel import IDENTITY as ACTOR_BACKEND_IDENTITY
 from behavior.coordinated_prediction import NATIVE_RADAR_MAX_RANGE_M
 
 
@@ -67,6 +68,7 @@ def model_identity(config, root=None):
         python_version=sys.version,
         numpy_version=np.__version__,
         native_radar_max_range_m=NATIVE_RADAR_MAX_RANGE_M,
+        actor_prediction_backend=dict(ACTOR_BACKEND_IDENTITY),
     )
 
 

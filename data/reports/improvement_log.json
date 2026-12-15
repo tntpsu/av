@@ -3819,5 +3819,24 @@
     "prevention": "Require real source-packet parity and native gates; abandon optimizations refuted by measurement and retain every failed drive.",
     "detection_method": "Retained native failures, original full-input profiling, invalid actor regression and native coroutine probe",
     "detection_delay_iterations": 1
+  },
+  {
+    "date": "2026-12-14",
+    "commit": "PENDING",
+    "commit_summary": "Compile the exact private actor update and strict endpoint checks",
+    "issue": "C8 physically exits but camera-command availability98.2447% remains below99%",
+    "deduction_eliminated": "Offline parity and unit-fixture timing only; native delivery improvement unproven",
+    "tracks_affected": [
+      "yield_behind",
+      "available_gap",
+      "braking_follow",
+      "compiled prediction source identity"
+    ],
+    "root_cause": "Profile identifies repeated Python actor update and validation work; this does not establish the sole cause of native expiration",
+    "process_stage": "implementation",
+    "process_sub": "implementation/repeated-dispatch",
+    "prevention": "Verify exact scalar/fallback behavior and source/binary identity before fresh qualification; preserve all existing gates and failed native attempts",
+    "detection_method": "Original command-clock expiry fixture, production-chain profiling and bitwise parity checks",
+    "detection_delay_iterations": 1
   }
 ]
