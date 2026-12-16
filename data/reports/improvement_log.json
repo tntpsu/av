@@ -4145,5 +4145,25 @@
     "detection_method": "Pre-acquisition source/prefab review and115fresh native tests including real visual-mesh bounds",
     "detection_delay_iterations": 0,
     "validation": "Final7904Python/115native/4isolated timing+existingXPASS/66golden pass. No native drive acquired/retried. New-head CI and full120s matched mechanism drives remain pending."
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "2506f13bdc45c0243dd99af6954da27e339649c2",
+    "commit_summary": "Validate native probe against authored geometry before traffic spawn",
+    "issue": "A valid3-lane probe was rejected against the reporter's temporary2-lane startup default, aborting actor spawn; the recorded control had0cars on2716frames.",
+    "deduction_eliminated": "No gate changes; zero-actor capture remains failed/unqualified and7arms remain unrun.",
+    "tracks_affected": [
+      "response_off",
+      "response_open",
+      "response_hold",
+      "response_close"
+    ],
+    "process_stage": "implementation",
+    "process_sub": "wrong-frame",
+    "root_cause": "Configuration validation used a not-yet-initialized runtime reporter instead of authored track geometry.",
+    "prevention": "Validate authoring inputs before state mutation; test the complete3-actor spawn path while reporter layout is still default. Validate complete Python route constructors before native acquisition.",
+    "detection_method": "Original actor-count grade raised; native player log and complete HDF arrays showed0actors; real-spawn121native regression checks",
+    "detection_delay_iterations": 0,
+    "validation": "7904Python/121native/4timing+existingXPASS/66golden PASS. Independent player/backup:189files,215build inputs+1native test fixture. New-head CI/fresh driving pending; raw failed attempts retained."
   }
 ]
