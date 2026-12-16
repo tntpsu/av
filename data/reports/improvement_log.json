@@ -4086,6 +4086,24 @@
     "prevention": "Rotated rectangular-footprint association in both producer and predictor; signed/yawed/cleared-body/visibility regressions and prospectively bound native coverage",
     "detection_method": "Fresh C22 failed heavy exit HDF and JSON causal timeline; original source136 forecast loses lead12 at offset1.8365m",
     "detection_delay_iterations": 0,
-    "validation": "101affectedPASS;7880fullPASS16skip8xfail;4isolatedPASS+existingXPASS;66goldenPASS;80freshnativePASS;14storage/anticipation and11coverage-helperPASS. Independent209-input/189-file native artifacts verified. Fresh12model/exact-headCI/enabled evidence pending."
+    "validation": "14freshmodelsPASS68544future observations/0violations; exact runtimeCI300PASS;14safety and4matched120s blocked-lane drivesPASS awake/asleep. Both dense exits physically complete; minimumcamera99.565007%,all5sigma at least100.000000%. All33raw/ sealed artifacts byte-verified. Original failed QA controls retained/uncredited. FullB05 remains pending; no merge/default promotion."
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "1dc97672aff02aa566a660828f09e523547ee493",
+    "commit_summary": "Qualify native lead retention with native-time evidence and a complete traffic fixture",
+    "issue": "Additional sensor control assumed an exact-zero lane centre, treated authored lane labels as measured lanes, relied on periodic forecast starts during a short transient, and initially omitted a rear actor required by the traffic contract.",
+    "deduction_eliminated": "No driving/visibility/physical gate changes; complete additional native/traffic coverage now passes",
+    "tracks_affected": [
+      "native_body_lead_control",
+      "default_heavy_available_gap"
+    ],
+    "process_stage": "testing",
+    "process_sub": "missing-coverage",
+    "root_cause": "Coverage was bound before checking its full physical contract and measurement cadence.",
+    "prevention": "Read the complete grader before freezing fixtures; use measured geometry and native epochs, require scored support from two qualified full forecasts, and preflight front/rear/ego-following coverage.",
+    "detection_method": "Retained original helper exception, unmet source-start coverage and failed two-car traffic control; corrected19/28/18helper checks and fresh three-car controls",
+    "detection_delay_iterations": 3,
+    "validation": "14model/18drivingchecksPASS; all original failures and unrun arms retained; no unchanged native retry or error-bound calibration"
   }
 ]
