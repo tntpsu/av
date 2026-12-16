@@ -4125,5 +4125,25 @@
     "detection_method": "Source review,105/112fresh native checks, retained count/historical-source/EditMode fixture failures,104affected and7904full Python regressions",
     "detection_delay_iterations": 0,
     "validation": "112native,7904Python,4isolated timing+existingXPASS,66golden,10grader and5SSD guards PASS. Fresh native world-mechanism drives and uncertainty/integration remain pending."
+  },
+  {
+    "date": "2026-12-16",
+    "commit": "9174da4ce65d66d136524f651e69da0fbd8da4c4",
+    "commit_summary": "Correct real-prefab indicator meter frame and retain a probe-only world experiment",
+    "issue": "A unit-scale stand-in missed the actual1.85x1x4parent scale; the reserved signal-command API was premature without accepted/expiry receipt coupling.",
+    "deduction_eliminated": "No driving/scoring/error-policy changes. All predecessor builds remain unlaunched; native driving commands/payload match C23.",
+    "tracks_affected": [
+      "response_off",
+      "response_open",
+      "response_hold",
+      "response_close"
+    ],
+    "process_stage": "implementation",
+    "process_sub": "wrong-frame",
+    "root_cause": "Meter-valued visual geometry was authored in a scaled local frame, and the first slice exceeded its needed command-integration boundary.",
+    "prevention": "Instantiate the actual prefab at multiple headings; check world dimensions, visible exterior faces and footprint; integrate future signals only through accepted command receipts.",
+    "detection_method": "Pre-acquisition source/prefab review and115fresh native tests including real visual-mesh bounds",
+    "detection_delay_iterations": 0,
+    "validation": "Final7904Python/115native/4isolated timing+existingXPASS/66golden pass. No native drive acquired/retried. New-head CI and full120s matched mechanism drives remain pending."
   }
 ]
