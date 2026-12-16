@@ -19,8 +19,8 @@ def progress(v):
     global last
     n=int(v*10)
     if n>last:last=n;print('VIDEO',min(100,n*10),'percent',flush=True)
-result=export_video([Clip(recording,start=8.,end=95.,label='Traffic exit - continuous drive, same 24 cars')],
+result=export_video([Clip(recording,start=8.,end=None,label='Traffic exit - continuous drive, same 24 cars')],
     out,view='split',labels=True,fps=30,playback_rate=1.,progress=progress)
 alias=D/'exports';alias.symlink_to(out.parent,target_is_directory=True)
 print(json.dumps(dict(status='EXPORTED',video=str(alias/out.name),source_recording=str(recording),
-    source_start_s=8,source_end_s=95,continuous_single_clip=True,labels='recorded speed and maneuver',export=result)),flush=True)
+    source_start_s=8,source_end_s=None,continuous_single_clip=True,labels='recorded speed and maneuver',export=result)),flush=True)

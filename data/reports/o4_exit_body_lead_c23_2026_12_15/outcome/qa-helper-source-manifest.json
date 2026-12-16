@@ -114,7 +114,7 @@
     {
       "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/export_goal_video.py",
       "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/export_goal_video.py",
-      "sha256": "7c41c032225ce2b0856b0f6d8b18b2533c87e343dba46b443780cd82d534b72f"
+      "sha256": "c19f6ecaa5a2d8d836ba56314df0e4d38bc68cca076f714523dbc5a174614cc8"
     },
     {
       "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/record_local_checks.py",
@@ -345,6 +345,14 @@
       "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/ordinary_flow_proof.py",
       "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-helper-source/ordinary_flow_proof.py",
       "sha256": "0bfce3bb8db9a75e892b0d47766a2a509f3b79a4126af17c5ba4749ad0956dcc"
+    }
+  ],
+  "retained_history": [
+    {
+      "original": "/Users/philtullai/Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/export_goal_video_requested_end.py",
+      "published": "data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/qa-history/export_goal_video_requested_end.py",
+      "sha256": "7c41c032225ce2b0856b0f6d8b18b2533c87e343dba46b443780cd82d534b72f",
+      "reason": "Video range initially exceeded actual recorded-clock duration; original validator error retained. Working export uses the complete remaining recording with end=None."
     }
   ]
 }
