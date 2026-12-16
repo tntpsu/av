@@ -4031,6 +4031,24 @@
     "prevention": "Directional state synchronization with dynamic falling-limit regressions and unchanged ceiling-release/jerk checks",
     "detection_method": "Fresh C19 model qualification failure; HDF/JSON source372 timeline, then four failing old-source regressions",
     "detection_delay_iterations": 0,
-    "validation": "141affectedPASS; full7837PASS20skip8xfail, four reports-dir rendering smokes restored and separatelyPASS; isolated4PASS+existingXPASS;66scoring/comfortPASS;55native tests reused under207dependency/189file equality. Fresh six-model/CI/enableddriving pending."
+    "validation": "C20 full7837/isolated/scoringPASS plus4restored rendering smokes, six fresh models31577correlated points zero violations, actualCI297PASS. Enabled fast-rear named367/latercommit548/physicalexitPASS, camera99.9407/all5sigma100; second control physicalPASS butSpeed88.8114/hazardUNEXERCISED, twelvearmsUNRUN.8raw/518artifacts verified."
+  },
+  {
+    "date": "2026-12-15",
+    "commit": "8f034c208d320e036f11ab23d443446c31c58c3e",
+    "commit_summary": "Keep ordinary progress when already passing target-lane traffic",
+    "issue": "Behind-only gap creation slowed ego from12 toward6 although all target-lane cars were already behind and moving9; ordinary speed opens a safe gap sooner.",
+    "deduction_eliminated": "Original SpeedCompliance88.8114 failure retained; native improvement pending, scoring limits unchanged",
+    "tracks_affected": [
+      "ordinary_gap_control",
+      "follower_limited_yield"
+    ],
+    "root_cause": "Optional route slowdown was selected without considering an already progressing ordinary-speed opportunity.",
+    "process_stage": "design",
+    "process_sub": "missing-physics",
+    "prevention": "Current-source bounded ordinary-progress choice with unknown/fast/front/selected-pair negatives and explicit fresh branch coverage in both display regimes",
+    "detection_method": "C20 native control failure; HDF source285 current geometry and source-bound projection, three failing old-source regressions",
+    "detection_delay_iterations": 0,
+    "validation": "Full7857PASS16skip8xfail, affected134and88PASS, isolated4PASS+existingXPASS,66scoring/comfortPASS;55native tests reused after207dependency/189file equality. Exact-headCI/eightfreshmodels/enabledcontrols pending."
   }
 ]
