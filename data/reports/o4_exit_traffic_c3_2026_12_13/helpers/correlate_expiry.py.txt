@@ -1,0 +1,17 @@
+from pathlib import Path
+import sys,json,collections
+import h5py
+D=Path(__file__).resolve().parent;sys.path.insert(0,str(D/'repo'));p=D/'artifacts/admission-traffic-exit-c3/awake_enabled/receipt.json';r=json.loads(p.read_text())['recordings'][0]
+from tools.command_clock import analyze_command_clock
+with h5py.File(r['path'],'r') as f:
+ rows=[json.loads(x) for x in f['control/route_intent_json'][:]];enq={};seen={};events=[]
+ for raw in f['vehicle/control_client_events_json'][:]:
+  for e in json.loads(raw).get('events',[]):
+   if e['stage']=='enqueued':enq[(e['session'],e['command_seq'])]=e
+ for i,raw in enumerate(f['vehicle/command_trace_events_json'][:]):
+  for e in json.loads(raw).get('events',[]):
+   k=(e.get('session'),e.get('command_seq'))
+   if e.get('stage')=='feedback_expired' and k not in seen:
+    seen[k]=True;command=enq[k];source=command.get('source',{});sensor=source.get('sensor',{});near=rows[max(0,i-1):i+1];events.append(dict(frame=i,time_s=e['physics_time_s'],source=source,prior_decision=[a.get('coordination_decision') for a in near],prior_model=[a.get('coordination_prediction') for a in near]))
+ out=dict(events=events,by_current_result=collections.Counter(x['prior_decision'][-1].get('result') if x['prior_decision'][-1] else None for x in events))
+(D/'artifacts/admission-traffic-exit-c3/expiry-correlation.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out['by_current_result']));print(json.dumps(events[:2],indent=2)[:10000])

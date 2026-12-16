@@ -1,0 +1,67 @@
+FFF.......                                                               [100%]
+=================================== FAILURES ===================================
+_ test_old_lane_lead_remains_associated_after_the_center_crosses_the_divider[1.8001-0.0] _
+
+offset = 1.8001, heading = 0.0
+
+    @pytest.mark.parametrize('offset,heading',[(1.8001,0.),(1.8365293606320745,math.radians(6.25)),
+        (-1.8001,0.)])
+    def test_old_lane_lead_remains_associated_after_the_center_crosses_the_divider(offset,heading):
+        target=2 if offset>0 else 0
+        actors=(YieldActor('old-lead',1,325.,7.5,7.5,True),
+                YieldActor('target-front',target,400.,9.,9.,True))
+        reading=predicted_forward_radar(actors,300.,8.,offset,heading,3,3.6,target)
+        assert reading['radar_fwd_detected']
+>       assert reading['radar_fwd_distance_m']==pytest.approx(math.hypot(25.,offset))
+E       assert 100.01619688835405 == 25.064723417783807 ± 2.5e-05
+E
+E         comparison failed
+E         Obtained: 100.01619688835405
+E         Expected: 25.064723417783807 ± 2.5e-05
+
+../../../../Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_body_lead_radar.py:15: AssertionError
+_ test_old_lane_lead_remains_associated_after_the_center_crosses_the_divider[1.8365293606320745-0.1090830782496456] _
+
+offset = 1.8365293606320745, heading = 0.1090830782496456
+
+    @pytest.mark.parametrize('offset,heading',[(1.8001,0.),(1.8365293606320745,math.radians(6.25)),
+        (-1.8001,0.)])
+    def test_old_lane_lead_remains_associated_after_the_center_crosses_the_divider(offset,heading):
+        target=2 if offset>0 else 0
+        actors=(YieldActor('old-lead',1,325.,7.5,7.5,True),
+                YieldActor('target-front',target,400.,9.,9.,True))
+        reading=predicted_forward_radar(actors,300.,8.,offset,heading,3,3.6,target)
+        assert reading['radar_fwd_detected']
+>       assert reading['radar_fwd_distance_m']==pytest.approx(math.hypot(25.,offset))
+E       assert 100.01554793478819 == 25.067366038187252 ± 2.5e-05
+E
+E         comparison failed
+E         Obtained: 100.01554793478819
+E         Expected: 25.067366038187252 ± 2.5e-05
+
+../../../../Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_body_lead_radar.py:15: AssertionError
+_ test_old_lane_lead_remains_associated_after_the_center_crosses_the_divider[-1.8001-0.0] _
+
+offset = -1.8001, heading = 0.0
+
+    @pytest.mark.parametrize('offset,heading',[(1.8001,0.),(1.8365293606320745,math.radians(6.25)),
+        (-1.8001,0.)])
+    def test_old_lane_lead_remains_associated_after_the_center_crosses_the_divider(offset,heading):
+        target=2 if offset>0 else 0
+        actors=(YieldActor('old-lead',1,325.,7.5,7.5,True),
+                YieldActor('target-front',target,400.,9.,9.,True))
+        reading=predicted_forward_radar(actors,300.,8.,offset,heading,3,3.6,target)
+        assert reading['radar_fwd_detected']
+>       assert reading['radar_fwd_distance_m']==pytest.approx(math.hypot(25.,offset))
+E       assert 100.01619688835405 == 25.064723417783807 ± 2.5e-05
+E
+E         comparison failed
+E         Obtained: 100.01619688835405
+E         Expected: 25.064723417783807 ± 2.5e-05
+
+../../../../Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_body_lead_radar.py:15: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_body_lead_radar.py::test_old_lane_lead_remains_associated_after_the_center_crosses_the_divider[1.8001-0.0]
+FAILED ../../../../Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_body_lead_radar.py::test_old_lane_lead_remains_associated_after_the_center_crosses_the_divider[1.8365293606320745-0.1090830782496456]
+FAILED ../../../../Documents/Codex/2026-12-04/can-u-find-out-av-project/exit-body-lead-c23-20261215/test_body_lead_radar.py::test_old_lane_lead_remains_associated_after_the_center_crosses_the_divider[-1.8001-0.0]
+3 failed, 7 passed in 1.92s

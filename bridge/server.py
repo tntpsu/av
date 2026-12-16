@@ -2593,11 +2593,17 @@ class VehicleState(BaseModel):
     radar_fwd_target_speed_mps: float = float('nan')   # the candidate actor's road speed, accepted or not (Phase 3); NaN = pre-rebuild player
     # T-CAP-MULTILANE-HIGHWAY Phase 4 (2026-11-14): the ground-truth per-lane traffic table (nearest same-direction actor ahead / behind the ego per lane;
     # centre-to-centre arc gap m, road speed m/s; -1 = none; length = lane count; [] = pre-rebuild player). The behaviour layer's MOBIL view.
+    # 1 = complete current same-direction IDM table; 0 = legacy/unmodeled source.
+    gtLaneDesiredSpeedSchema: int = 0
+    gtLaneLeaderDesiredSpeedMps: list[float] = []
+    gtLaneFollowerDesiredSpeedMps: list[float] = []
     gtLaneLeaderGapM: list[float] = []
     gtLaneLeaderSpeedMps: list[float] = []
     gtLaneFollowerGapM: list[float] = []
     gtLaneFollowerSpeedMps: list[float] = []
     # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor — reaction (0 scripted / 1 idm), speed, desired speed, IDM accel, leader bumper gap (-1 none), leader kind (0/1 actor/2 ego)
+    trafficDriverResponseObservationJson: str = ""
+    trafficDriverResponseAuditJson: str = ""
     trafficActorReaction: list[float] = []
     trafficActorSpeedMps: list[float] = []
     trafficActorDesiredSpeedMps: list[float] = []

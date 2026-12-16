@@ -1,0 +1,130 @@
+"""Publish small retained evidence after closing the failed C8 design attempt."""
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
+import hashlib
+import json
+import socket
+import subprocess
+
+D = Path(__file__).resolve().parent
+C = D / 'repo'
+P = D.parent / 'exit-coordination-offline-20261214'
+OUT = C / 'data/reports/o4_exit_traffic_c8_2026_12_14'
+MODEL = D / 'artifacts/holdout-traffic-exit-c8'
+ENABLED = D / 'artifacts/admission-traffic-exit-c8'
+
+def read(p): return json.loads(p.read_text())
+def sha(p):
+    with p.open('rb') as f: return hashlib.file_digest(f, 'sha256').hexdigest()
+def write(p, d):
+    with p.open('x') as f: json.dump(d, f, indent=2, allow_nan=False); f.write('\n')
+
+with socket.socket() as s:
+    assert s.connect_ex(('127.0.0.1', 8000)) != 0
+model_plan = read(MODEL / 'plan.json')
+plan = read(ENABLED / 'plan.json')
+head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=C, text=True).strip()
+assert head == plan['baseline_head'] == model_plan['baseline_head']
+pins = {**model_plan['source_sha256'], **plan['source_sha256']}
+assert all(sha(Path(p)) == h for p, h in pins.items())
+q = read(MODEL / 'independent-qualification/qualification.json')
+report = read(ENABLED / 'awake_enabled/assessment/report.json')
+detail = read(ENABLED / 'awake_enabled/coordination-driving-evidence.json')
+assert q['status'] == 'PASS' and report['status'] == 'NOT_MET'
+assert report['failures'] == ['native_moving_camera_availability']
+assert all(not (ENABLED / name).exists() for name in ('awake_off', 'asleep_enabled', 'asleep_off'))
+raw = []
+for b, cells in ((MODEL, model_plan['cells']), (ENABLED, [plan['cells'][0]])):
+    for cell in cells:
+        receipt = read(b / cell['id'] / 'receipt.json')
+        assert receipt['acquisition_valid'] and not receipt['failures']
+        for record in receipt['recordings']:
+            assert sha(Path(record['path'])) == record['sha256']
+            raw.append(dict(cell=cell['id'], **record))
+assert len(raw) == len({r['sha256'] for r in raw}) == 7
+OUT.mkdir(exist_ok=False)
+manifest = []
+def copy(src, relative):
+    target = OUT / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    assert src.is_file() and src.stat().st_size < 5_000_000, str(src)
+    with target.open('xb') as f: f.write(src.read_bytes())
+    assert sha(src) == sha(target)
+    manifest.append(dict(original=str(src), published=str(target.relative_to(C)), sha256=sha(target)))
+
+for name in ('local-check-receipt.json', 'ci-receipt.json', 'continuation-preflight-20261214.json',
+             'prospective-continuation-note.json', 'enabled-awake-contract-20261214.json',
+             'delivery-diagnosis-c8-20261214.json', 'cadence-enabled-c8-20261214.json',
+             'assessment-profile-c8-20261214.txt', 'continuation-model-checks-20261214.log',
+             'awake-enabled-c8-20261214-capture.log', 'awake-enabled-c8-20261214-grade.log'):
+    copy(D / name, name)
+copy(MODEL / 'plan.json', 'model/plan.json')
+copy(MODEL / 'independent-qualification/qualification.json', 'model/qualification.json')
+for cell in model_plan['cells']:
+    name = cell['id']
+    for filename in ('receipt.json', 'storage-admission.json', 'assessment/report.json'):
+        copy(MODEL / name / filename, 'model/' + name + '/' + filename)
+    copy(MODEL / 'incremental-checks' / (name + '.json'), 'model/' + name + '/model-check.json')
+copy(ENABLED / 'plan.json', 'enabled/plan.json')
+for filename in ('receipt.json', 'storage-admission.json', 'assessment/report.json', 'coordination-driving-evidence.json'):
+    copy(ENABLED / 'awake_enabled' / filename, 'enabled/awake_enabled/' + filename)
+for name in ('README.md', 'tests-source-attestation.log', 'artifacts/offline-validation-receipt.json',
+             'artifacts/campaign-dry-run.json', 'artifacts/prepared-matrix-final/matrix.json',
+             'artifacts/c6-diagnostic-source-attested/causal-report.json',
+             'review/model-check-existing-exit-planner.evidence.json'):
+    copy(P / name, 'offline-preparation/' + name)
+for src in [*P.glob('*.py'), *P.glob('tests/*.py')]:
+    copy(src, 'offline-preparation/source/' + str(src.relative_to(P)) + '.txt')
+for name in ('ssd_native_capture.py', 'assess_holdout.py', 'check_model_cell.py', 'assess_enabled_drive.py',
+             'finish_model_checks.py', 'resume_frozen_model_checks.py', 'prepare_fresh_enabled_exit.py',
+             'diagnose_c8_delivery.py', Path(__file__).name):
+    copy(D / name, 'helper-snapshots/' + name + '.txt')
+summary = dict(status='B05_NOT_MET', runtime_head=head, checked_at=datetime.now(ZoneInfo('America/New_York')).isoformat(),
+    model_status=q['status'], independent_model_trajectories=6,
+    correlated_future_observations=sum(c['scored_future_points'] for c in q['cells']), envelope_violations=0,
+    enabled_status=report['status'], enabled_failures=report['failures'],
+    native_moving_camera_availability_pct=report['physical']['native_moving_camera_availability_pct'],
+    required_availability_pct=99, physical_exit_completed=report['physical']['physical_exit_completed'],
+    empirical_three_sigma_pct=report['physical']['empirical_three_sigma_pct'],
+    yield_causality=report['yield_causality'], coordination_evidence=detail, layers=report['layers'],
+    expired_feedback_commands=report['command_summary']['expired_feedback_commands'], raw_recordings=raw,
+    source_audit=dict(model_pins=len(model_plan['source_sha256']), enabled_pins=len(plan['source_sha256']),
+                      unique_pins=len(pins), drift=[]), remaining_comparisons=['awake_off', 'asleep_enabled', 'asleep_off'],
+    offline_preparation_tests_passed=82, full_release_complete=False, full_campaign_scheduled=False,
+    promotion=False, onramp_execution_started=False,
+    next='Profile and reduce the source-bound admission delivery cost in an isolated candidate; preserve all gates and complete prediction/recovery/source checks. Then fresh relevant qualification and positive before comparisons, causal/control families and frozen overnight release.')
+write(OUT / 'summary.json', summary)
+write(OUT / 'copied-evidence-manifest.json', manifest)
+(OUT / 'README.md').write_text('''# C8 traffic-exit checkpoint, December 14, 2026
+
+All six fresh model trajectories pass: 33,411 correlated future observations, zero envelope violations. The independent units are six whole drives. Runtime d8c73ca has exact-head CI283 success and all required local code checks.
+
+The fresh enabled awake drive completes a physical traffic exit after deliberately slowing behind the same blocker. It commits once at station527.3816m, 172.6184m before the exit versus the old157.7656m window, following1.06s continuous readiness. Original-source replay independently establishes5.4s target-lane time. No collision, gore entry, pavement departure, prohibited crossing or uncertainty coverage failure occurs.
+
+The trial remains **NOT_MET**: moving native camera-command availability98.2447342% is below99%. All five empirical three-sigma metrics are100%; maximum lateral-estimation error0.01787m. Keep all77 expiration events and the35 unavailable moving samples.29of34 native misses fall within the admission span including the next recorded pose;112 recorded assessments take median35.21ms/p9541.50ms. This is temporal correlation, not proof that all misses share one cause. The official cadence report is retained; its known queue-depth warning is not a new backlog diagnosis. Assessment-only profiling includes profiler overhead and is not native worker timing.
+
+All seven unique raw recordings, original acquisition receipts, frozen plans and independent source bundles remain at their guarded SSD/workspace paths. All1,439unique current source pins match. Three comparison arms remain unrun after the failed positive; no unchanged retry or runtime promotion is allowed. B05 remains active before B06.
+
+Offline preparation adds82passing targeted checks, supplemental causal graders and a guarded sequential runner. The release inventory remains a non-executable draft:136boundcells/14,320drive seconds/74.68GiB output reservation plus15GiB free-space floors. Multi-lane and curved preparation still need exact bindings. No full campaign has been scheduled. Its source snapshots are archived as text to avoid accidental test collection or execution outside their original workspace layout. The labeled continuous reference video is an existing-admission/shadow model check, not this enabled result.
+
+See summary.json, copied-evidence-manifest.json, delivery-diagnosis-c8-20261214.json and enabled/awake_enabled/assessment/report.json. A future candidate needs a demonstrated current-source timing improvement without stale authority or relaxed gates, then new relevant model/driving evidence, comparisons/threats/controls, full frozen overnight release, publication and exact-final-head CI.
+''')
+paragraph = ('**C8 fresh outcome (2026-12-14):** All6model trajectories PASS,33,411correlated future observations,zero envelope violations. Enabled awake physically exits with one early source-replayed commit,1.06s confirmation,5.4s target time and intentional slowing behind the same blocker. StillNOT_MET:98.2447% native camera-command availability below99%;77expirations,all5sigma100%,no body/boundary violation.29of34native misses overlap the admission span; recorded assessments median35.21ms. This correlation does not establish a sole cause. All7raw drives and3unruncomparisons retained; no unchanged retry/promotion. Offline82checksPASS and136-cell non-executable release draft prepared; multi-lane/curved preparation unbound. Next isolate source-bound delivery work, then fresh qualification and enabled positive before remaining B05families/full release/B06. [Evidence](../../data/reports/o4_exit_traffic_c8_2026_12_14/README.md).\n\n')
+changed = []
+for name in ('roadmap.md', 'README.md', 'current_state.md', 'tasks.md', 'architecture.md', 'performance.md'):
+    p = C / 'docs/agent' / name
+    old = p.read_text()
+    lines = old.splitlines(keepends=True)
+    i = next(i for i, line in enumerate(lines) if line.startswith('**Last updated:**'))
+    previous = lines[i].split('**Last updated:**', 1)[1].split('Previous:', 1)[0].strip().rstrip('.')
+    lines[i] = '**Last updated:** 2026-12-14 — C8 six models PASS; enabled traffic exit NOT_MET on camera delivery. Previous: ' + previous + '.\n'
+    lines.insert(i + 1, '\n' + paragraph)
+    p.write_text(''.join(lines)); changed.append(str(p.relative_to(C)))
+p = C / 'docs/plans/traffic-exit-c8-2026-12-13.md'
+with p.open('a') as f:
+    f.write('\n## Retained December 14 outcome\n\n' + paragraph + 'Three comparison arms and all subsequent family/full-release work remain unrun. The frozen runtime remains the evidence producer; publication is documentation and evidence only.\n')
+changed.append(str(p.relative_to(C)))
+assert all(sha(Path(p)) == h for p, h in pins.items())
+write(D / 'publication-files-20261214.json', dict(files=[str(p.relative_to(C)) for p in OUT.rglob('*') if p.is_file()] + changed + ['data/reports/improvement_log.json'], runtime_head=head, original_source_pins_unchanged=True))
+print(json.dumps(dict(status='PREPARED_PUBLICATION', report=str(OUT), files=len(manifest), original_source_pins=len(pins)), indent=2))
