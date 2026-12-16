@@ -120,6 +120,10 @@ public class AVBridge : MonoBehaviour
     // forward radar's CANDIDATE, chosen per frame among them (nearest ahead in the ego's physical or target lane; the one actor on a single-actor track).
     public List<LeadVehicle> trafficActors = new List<LeadVehicle>();
     private float trackTotalLengthM = 0f;
+    private EgoLaneSignal egoLaneSignal;
+    private int driverSignalProbeLane = -1;
+    private float driverSignalProbeStationM = -1f;
+    private bool hasGapResponseActors;
     private int lastAppliedTargetLaneIndex = -1;   // Phase 4: the planner's target lane as last applied (its change = the ego's commit)
     private bool trackIsLoop = true;
     [Tooltip("SphereCast sphere radius (m). Controls detection cone width at distance.")]
@@ -1012,6 +1016,7 @@ private float? lastCarT = null;
 
     void FixedUpdate()
     {
+        UpdateDriverGapResponses();
         UpdateReactiveTrafficLeaders();
         if (!useFixedUpdateBridgeLoop)
         {
@@ -2341,6 +2346,14 @@ private float? lastCarT = null;
                         command.trace_seq,
                         command.feedback_deadline_enabled ? command.feedback_deadline_physics_s : -1
                     );
+                    if (command.indicator_schema == 1 && driverSignalProbeLane < 0)
+                    {
+                        if (command.indicator_target_lane_index >= 0 && (groundTruthReporter == null ||
+                            command.indicator_target_lane_index >= groundTruthReporter.GetLaneCount()))
+                            throw new ArgumentException("Invalid indicated lane");
+                        if (egoLaneSignal == null) egoLaneSignal = new EgoLaneSignal(carController.transform);
+                        egoLaneSignal.Set(command.indicator_target_lane_index, command.indicator_direction);
+                    }
                     // T-CAP-MULTILANE-HIGHWAY Phase 3 (2026-11-12): the planner's target lane drives the selected lane (GT fields + radar association).
                     if (command.target_lane_index >= 0 && groundTruthReporter != null)
                     {
@@ -2746,11 +2759,20 @@ private float? lastCarT = null;
         TrackConfig trackCfg = rg.ActiveTrackConfig;
         if (trackCfg == null)
             return;
+        driverSignalProbeLane = trackCfg.driverSignalProbeLane;
+        driverSignalProbeStationM = trackCfg.driverSignalProbeStationM;
+        if (driverSignalProbeLane >= 0 && (driverSignalProbeLane >= groundTruthReporter.GetLaneCount() ||
+            float.IsNaN(driverSignalProbeStationM) || float.IsInfinity(driverSignalProbeStationM) || driverSignalProbeStationM < 0))
+            throw new ArgumentException("A valid explicit native signal probe station/lane is required");
         List<LeadVehicleConfig> actorCfgs = new List<LeadVehicleConfig>();
         if (trackCfg.leadVehicle != null && trackCfg.leadVehicle.enabled)
             actorCfgs.Add(trackCfg.leadVehicle);
         foreach (LeadVehicleConfig ac in trackCfg.trafficActors)
             if (ac != null && ac.enabled) actorCfgs.Add(ac);
+        hasGapResponseActors = actorCfgs.Exists(a => DriverGapResponse.ParseMode(a.gapResponseMode) != DriverGapResponse.Mode.Off);
+        // This world-mechanism candidate has no qualified prediction/admission model yet.
+        if (hasGapResponseActors && trackCfg.laneChangePermitted)
+            throw new ArgumentException("Experimental driver responses require lane changes disabled until their prediction domain is qualified");
         if (actorCfgs.Count == 0)
         {
             if (showDebugInfo) Debug.Log("AVBridge: no traffic actor enabled — skipping spawn.");
@@ -2903,6 +2925,91 @@ private float? lastCarT = null;
         state.gtLaneDesiredSpeedSchema = table.DesiredSpeedSchema;
     }
 
+    private void UpdateDriverGapResponses()
+    {
+        if (groundTruthReporter == null || carController == null) return;
+        if (!hasGapResponseActors && driverSignalProbeLane < 0 && egoLaneSignal == null) return;
+        Transform ego = carController.transform;
+        float h1,h2,h3,off,station;
+        if (!groundTruthReporter.TryGetRoadFrameMetricsAtWorldPosition(ego.position,ego.forward,out h1,out h2,out h3,out off,out station))
+        {
+            if (egoLaneSignal != null) egoLaneSignal.Set(-1,0);
+            return;
+        }
+        int n = groundTruthReporter.GetLaneCount();
+        float w = groundTruthReporter.GetLaneWidthMeters();
+        int physicalLane = Mathf.Clamp(Mathf.RoundToInt(off/w + (n-1)*.5f),0,n-1);
+        if (driverSignalProbeLane >= 0)
+        {
+            if (egoLaneSignal == null) egoLaneSignal = new EgoLaneSignal(ego);
+            if (station >= driverSignalProbeStationM && physicalLane != driverSignalProbeLane)
+                egoLaneSignal.Set(driverSignalProbeLane,driverSignalProbeLane > physicalLane ? 1 : -1);
+            else egoLaneSignal.Set(-1,0);
+        }
+        if (egoLaneSignal != null) egoLaneSignal.Step(Time.fixedDeltaTime);
+        if (!hasGapResponseActors) return;
+        foreach (LeadVehicle actor in trafficActors)
+        {
+            var f = actor != null ? actor.GetComponent<TrackWaypointFollower>() : null;
+            if (f == null || f.GapResponse == null || !f.GapResponse.Capable) continue;
+            float delta,actorOff,heading;
+            bool ok = TryActorArcDelta(actor,ego,ego.forward,out delta,out actorOff,out heading);
+            int lane = ok ? ActorLaneIndex(actor,actorOff,heading) : -1;
+            f.GapResponse.Observe(ok && egoLaneSignal != null && egoLaneSignal.TargetLane >= 0,
+                egoLaneSignal != null ? egoLaneSignal.TargetLane : -1,lane,
+                ok && Mathf.Abs(lane-physicalLane)==1,delta);
+        }
+    }
+
+    [Serializable] private class DriverResponseActorObservation
+    {
+        public int actorId,phase,role;
+        public bool capable;
+        public double baseDesiredMps,effectiveDesiredMps,ageS,offsetMps,offsetRateMps2;
+        public double deltaMps,delayS,rateMps2,jerkMps3,rangeM,idmMaxAccelMps2;
+    }
+    [Serializable] private class DriverResponseObservation
+    {
+        public int schema=1,unityFrameCount,targetLane=-1,side;
+        public bool signalProbe,lit;
+        public double signalAgeS;
+        public DriverResponseActorObservation[] actors;
+    }
+    [Serializable] private class DriverResponseAudit
+    {
+        public int schema=1,unityFrameCount;
+        public int[] actorIds,modes;
+    }
+
+    private void PopulateDriverResponseState(VehicleState state)
+    {
+        if (!hasGapResponseActors && driverSignalProbeLane < 0 && egoLaneSignal == null) return;
+        int m=trafficActors.Count;
+        var packet=new DriverResponseObservation {unityFrameCount=state.unityFrameCount,
+            signalProbe=driverSignalProbeLane>=0, actors=new DriverResponseActorObservation[m]};
+        var audit=new DriverResponseAudit {unityFrameCount=state.unityFrameCount,actorIds=new int[m],modes=new int[m]};
+        if (egoLaneSignal != null)
+        {
+            packet.targetLane=egoLaneSignal.TargetLane;packet.side=egoLaneSignal.Side;
+            packet.signalAgeS=egoLaneSignal.AgeS;packet.lit=egoLaneSignal.Lit;
+        }
+        for (int i=0;i<m;i++)
+        {
+            var f=trafficActors[i]!=null ? trafficActors[i].GetComponent<TrackWaypointFollower>() : null;
+            if(f==null) throw new InvalidOperationException("Stable response actor identity required");
+            var r=f.GapResponse;
+            packet.actors[i]=new DriverResponseActorObservation {actorId=i,capable=r!=null && r.Capable,
+                baseDesiredMps=f.BaseDesiredSpeed,effectiveDesiredMps=f.DesiredSpeed,
+                phase=r!=null?r.Phase:0,role=r!=null?r.Role:0,ageS=r!=null?r.AgeS:0,
+                offsetMps=r!=null?r.OffsetMps:0,offsetRateMps2=r!=null?r.OffsetRateMps2:0,
+                idmMaxAccelMps2=f.idmMaxAccelMps2,deltaMps=r!=null?r.DeltaMps:0,delayS=r!=null?r.DelayS:0,rateMps2=r!=null?r.RateMps2:0,
+                jerkMps3=r!=null?r.JerkMps3:0,rangeM=r!=null?r.RangeM:0};
+            audit.actorIds[i]=i;audit.modes[i]=r!=null?(int)r.AuditMode:0;
+        }
+        state.trafficDriverResponseObservationJson=JsonUtility.ToJson(packet);
+        state.trafficDriverResponseAuditJson=JsonUtility.ToJson(audit);
+    }
+
     private const float TrafficBumperOffsetM = 4.43f;   // centre-to-centre → bumper gap (= acc.radar_range_offset_m)
     private const float EgoHalfWidthM = 0.95f;          // safety.car_width / 2
 
@@ -2982,6 +3089,7 @@ private float? lastCarT = null;
         state.trafficActorReaction = r; state.trafficActorSpeedMps = v; state.trafficActorDesiredSpeedMps = v0;
         state.trafficActorIdmAccelMps2 = acc; state.trafficActorLeaderGapM = gap; state.trafficActorLeaderKind = kind;
         state.trafficActorStationM = station;
+        PopulateDriverResponseState(state);
     }
 
     private static float HeadingDegFromDirection(Vector3 dir)
@@ -3563,6 +3671,9 @@ public class ControlCommand
     // Scene lighting: sun altitude in degrees (0=horizon, 90=overhead, -1=no change)
     public float sun_altitude_deg = -1.0f;
     public float sun_azimuth_deg = -1.0f;
+    public int indicator_schema = 0; // absent legacy command must not activate lane zero
+    public int indicator_target_lane_index = -1;
+    public int indicator_direction = 0;
     public int target_lane_index = -1;  // T-CAP-MULTILANE-HIGHWAY Phase 2: the planner's target lane (0 = left); -1 = not set. Read now, drives the radar's lane from Phase 3
     public float rolling_start_speed_mps = 0.0f;  // T-CAP-ROLLING-START (2026-11-25): > 0 = start the drive at this speed on the first command carrying it; 0 = a standing start
 }

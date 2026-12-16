@@ -75,6 +75,15 @@ public class LeadVehicle : MonoBehaviour
         _follower.idmComfortableDecelMps2 = Mathf.Max(0.1f, cfg.idmComfortableDecelMps2);
         bool profileAccelerates = cfg.speedProfileType == "accel_at_time" || cfg.speedProfileType == "accel_on_ego_commit" || cfg.speedProfileType == "accel_away";
         _follower.idmMaxAccelMps2  = cfg.idmMaxAccelMps2 > 0.0f ? cfg.idmMaxAccelMps2 : (profileAccelerates && cfg.accelMps2 > 0.0f ? cfg.accelMps2 : 2.0f);
+        var response = new DriverGapResponse(DriverGapResponse.ParseMode(cfg.gapResponseMode),
+            cfg.gapResponseDeltaSpeedMps,cfg.gapResponseDelayS,cfg.gapResponseRateMps2,cfg.gapResponseJerkMps3,cfg.gapResponseRangeM);
+        if (response.Capable && (!_follower.reactionIdm || cfg.travelDirection != "same" ||
+            !(cfg.speedProfileType == "constant" || cfg.speedProfileType == "slower" ||
+              cfg.speedProfileType == "accel_at_time" && cfg.accelAtTimeS == 0)))
+            throw new System.ArgumentException("Gap responses require same-direction IDM with constant/startup preference");
+        if (response.Capable && response.RateMps2 >= 4*_follower.idmComfortableDecelMps2)
+            throw new System.ArgumentException("Response preference rate must be below the native braking clamp");
+        _follower.GapResponse = response;
         _follower.SetTravelDirection(cfg.travelDirection);
         _follower.isMovementEnabled = false;
 

@@ -9584,9 +9584,9 @@ class AVStack:
             self._lane_change_u=station
             obs = replace(obs, station_m=station, mandatory_target_lane=target, permitted=bool(obs.permitted and permitted))
             coordination = getattr(route, 'coordination_runtime', None)
-            if coordination is not None and coordination.qualification is not None:
+            if coordination is not None and (coordination.qualification is not None or getattr(coordination, 'has_unqualified_gap_responses', False)):
                 from av_stack.exit_coordination import StagedAdmission
-                if StagedAdmission.eligible(self, route, obs, road_permitted):
+                if coordination.qualification is not None and StagedAdmission.eligible(self, route, obs, road_permitted):
                     self._pending_exit_admission = StagedAdmission(
                         self, obs, gov, vehicle_state_dict, traj.get('reference_point'),
                         frame_values, road_permitted)
@@ -13004,6 +13004,8 @@ class AVStack:
             gt_lane_leader_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneLeaderSpeedMps')),
             gt_lane_follower_gap_m=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerGapM')),
             gt_lane_follower_speed_mps=_pad_lane_table(vehicle_state_dict.get('gtLaneFollowerSpeedMps')),
+            traffic_driver_response_observation_json=str(vehicle_state_dict.get('trafficDriverResponseObservationJson', '') or ''),
+            traffic_driver_response_audit_json=str(vehicle_state_dict.get('trafficDriverResponseAuditJson', '') or ''),
             traffic_actor_reaction=actor_array(vehicle_state_dict.get('trafficActorReaction')),   # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor
             traffic_actor_speed_mps=actor_array(vehicle_state_dict.get('trafficActorSpeedMps')),
             traffic_actor_desired_speed_mps=actor_array(vehicle_state_dict.get('trafficActorDesiredSpeedMps')),

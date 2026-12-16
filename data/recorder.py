@@ -706,7 +706,7 @@ class DataRecorder:
             dtype=np.float32
         )
         self.h5_file.create_dataset("vehicle/physics_clock_json", shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding="utf-8"))
-        for field in ("command_trace_events_json", "control_client_events_json"):
+        for field in ("traffic_driver_response_observation_json", "traffic_driver_response_audit_json", "command_trace_events_json", "control_client_events_json"):
             self.h5_file.create_dataset("vehicle/" + field, shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding="utf-8"))
         for field in ("tail_client_json", "tail_unity_json"):
             self.h5_file.create_dataset("control_trace/" + field, shape=(0,), maxshape=max_shape, dtype=h5py.string_dtype(encoding="utf-8"))
@@ -5604,6 +5604,8 @@ class DataRecorder:
         timestamps = []
         unity_times = []
         vehicle_physics_clocks = []
+        driver_response_observations = []
+        driver_response_audits = []
         command_trace_batches = []
         control_client_batches = []
         unity_frame_counts = []
@@ -6024,6 +6026,8 @@ class DataRecorder:
             timestamps.append(vs.timestamp)
             unity_times.append(unity_time)
             vehicle_physics_clocks.append(str(getattr(vs, "physics_clock_json", "") or ""))
+            driver_response_observations.append(str(getattr(vs, "traffic_driver_response_observation_json", "") or ""))
+            driver_response_audits.append(str(getattr(vs, "traffic_driver_response_audit_json", "") or ""))
             command_trace_batches.append(str(getattr(vs, "command_trace_events_json", "") or ""))
             control_client_batches.append(str(getattr(vs, "control_client_events_json", "") or ""))
             unity_frame_counts.append(unity_frame_count)
@@ -6798,6 +6802,7 @@ class DataRecorder:
                        "camera_lookahead_screen_y", "ground_truth_lookahead_distance",
                        "right_lane_fiducials_point_count", "right_lane_fiducials_horizon_meters",
                        "right_lane_fiducials_spacing_meters", "right_lane_fiducials_enabled",
+                       "traffic_driver_response_observation_json", "traffic_driver_response_audit_json",
                        "physics_clock_json", "command_trace_events_json", "control_client_events_json", "unity_time", "unity_frame_count", "unity_delta_time",
                        "unity_smooth_delta_time", "unity_unscaled_delta_time",
                        "unity_time_scale"]:
@@ -7017,6 +7022,8 @@ class DataRecorder:
             self.h5_file["vehicle/tyre_substeps"][current_size:] = tyre_substeps_list
             self.h5_file["vehicle/unity_time"][current_size:] = np.array(unity_times, dtype=np.float64)
             self.h5_file["vehicle/physics_clock_json"][current_size:] = vehicle_physics_clocks
+            self.h5_file["vehicle/traffic_driver_response_observation_json"][current_size:] = driver_response_observations
+            self.h5_file["vehicle/traffic_driver_response_audit_json"][current_size:] = driver_response_audits
             self.h5_file["vehicle/command_trace_events_json"][current_size:] = command_trace_batches
             self.h5_file["vehicle/control_client_events_json"][current_size:] = control_client_batches
             self.h5_file["vehicle/unity_frame_count"][current_size:] = np.array(unity_frame_counts, dtype=np.int32)

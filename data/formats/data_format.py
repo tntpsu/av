@@ -335,6 +335,8 @@ class VehicleState:
     gt_lane_leader_speed_mps: Optional[np.ndarray] = None   # shape (4,)
     gt_lane_follower_gap_m: Optional[np.ndarray] = None     # shape (4,)
     gt_lane_follower_speed_mps: Optional[np.ndarray] = None # shape (4,)
+    traffic_driver_response_observation_json: str = ""
+    traffic_driver_response_audit_json: str = ""
     traffic_actor_reaction: Optional[np.ndarray] = None   # shape (M,), complete actor array, per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
     traffic_actor_speed_mps: Optional[np.ndarray] = None   # shape (M,), complete actor array, per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)
     traffic_actor_desired_speed_mps: Optional[np.ndarray] = None   # shape (M,), complete actor array, per traffic actor (T-TRAFFIC-REACTIVE-ACTORS 2026-11-15)

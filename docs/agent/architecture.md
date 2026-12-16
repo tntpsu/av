@@ -1,6 +1,11 @@
 # AV Stack — Agent Memory: Architecture
 
-**Last updated:** 2026-12-16 — C23 targeted traffic exits and controls pass; full B05 pending. Previous: C23 local checkpoint.
+**Last updated:** 2026-12-16 — C24 bounded nearby-driver response experiment and explicit prediction boundary. Previous: C23 targeted traffic-exit validation.
+
+C24 experimental nearby-driver response: see [design and qualification boundary](../plans/driver-gap-response-c24-2026-12-16.md). Driver mode is world/audit-only; current indicator/state/bounds are public simulator observations. Preference changes are quintic and pass through unchanged IDM. The fixed-preference model cannot admit new departures around enabled response actors. The initial native experiment explicitly disables road lane changes; uncertainty qualification and driving integration remain separate. Legacy traffic keeps its existing free-road0.1m/s preference allowance. Responsive actors add the derived `vmax*((1+r/a)**0.25-1)` lag bound under monotone base profiles and r below the native braking clamp. This recording-domain extension changes no ego safety/scoring threshold or motion forecast error envelope.
+
+
+
 
 **Traffic exit C23 targeted PASS:** Both dense exits, all14 safety/control drives and all4 matched blocked-lane comparisons pass awake/asleep. Fourteen fresh models pass (68,544 future observations/zero envelope violations); exact runtimeCI300 and required local7880Python/80native/timing/scoring checks PASS. Minimum driving camera availability99.565007%, all5sigma at least100.000000%. All33raw retained, including the unqualified two-car fixture; original extra visibility-coverage failures remain explicit. Full B05 remains open for genuine follower hazard, multi-lane/curved preparation and separate full qualification before B06. [Evidence](../../data/reports/o4_exit_body_lead_c23_2026_12_15/outcome/README.md).
 

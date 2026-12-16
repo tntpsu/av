@@ -125,6 +125,7 @@ class ExitCoordinationRuntime:
         actors = [a for a in route.track.get("traffic_actors", []) if a.get("enabled", True)]
         if route.track.get("lead_vehicle", {}).get("enabled", False):
             actors.insert(0, route.track["lead_vehicle"])
+        self.has_unqualified_gap_responses = any(a.get("gap_response_mode", "off") != "off" for a in actors)
         self.fixed_desired = tuple(self.fixed_desired_speed(a) for a in actors)
         if self.qualification is not None:
             from av_stack.coordination_recovery_worker import InitialRecoveryWorker
@@ -134,6 +135,8 @@ class ExitCoordinationRuntime:
     def fixed_desired_speed(actor):
         # Domain identification only. Forecasts receive current native desired
         # speed, never the future values/timing of an actor's scenario script.
+        if actor.get("gap_response_mode", "off") != "off":
+            return None
         profile = actor.get("speed_profile", {})
         kind = profile.get("type", "constant")
         if kind in ("constant", "slower"):
@@ -273,6 +276,11 @@ class ExitCoordinationRuntime:
             reason="outside_supported_new_admission",
             model_qualification_sha256=None,
         )
+        if (self.has_unqualified_gap_responses and r.last_intent.get("requested")
+            and not (r.committed or r.missed or r.aborted)
+            and getattr(getattr(owner, "_lane_change_decision", None), "state", "") not in ("changing", "abort")):
+            self.assessment["reason"] = "driver_response_domain_not_qualified"
+            return replace(o, coordinated_departure_required=True, coordinated_timing=None)
         initial_speed = max(
             float(
                 getattr(

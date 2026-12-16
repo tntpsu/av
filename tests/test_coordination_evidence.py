@@ -125,6 +125,10 @@ def test_current_driver_adapter_and_native_pairing_are_bound(packet, source):
 def test_legacy_identity_is_diagnostic_only_and_cannot_authorize(packet):
     from behavior.coordination_evidence import verify_qualification
     cfg, path, value = packet
+    from behavior.coordination_evidence import C23_MODEL_SOURCES
+    value["model_identity"]["source_sha256"] = {
+        k: v for k, v in value["model_identity"]["source_sha256"].items() if k in C23_MODEL_SOURCES
+    }
     for name in ("av_stack/exit_yield.py",
                  "unity/AVSimulation/Assets/Scripts/CarController.cs",
                  "unity/AVSimulation/Assets/Scripts/LaneTrafficTable.cs"):

@@ -17,7 +17,7 @@ from behavior.actor_motion_kernel import IDENTITY as ACTOR_BACKEND_IDENTITY
 from behavior.coordinated_prediction import NATIVE_RADAR_MAX_RANGE_M
 
 
-MODEL_SOURCES = (
+C23_MODEL_SOURCES = (
     "behavior/coordinated_prediction.py",
     "behavior/exit_yield.py",
     "behavior/lane_change.py",
@@ -38,6 +38,16 @@ MODEL_SOURCES = (
     "unity/AVSimulation/Assets/Scripts/AVBridge.cs",
     "unity/AVSimulation/Assets/Scripts/CarController.cs",
     "unity/AVSimulation/Assets/Scripts/LaneTrafficTable.cs",
+)
+
+
+MODEL_SOURCES = C23_MODEL_SOURCES + (
+    "unity/AVSimulation/Assets/Scripts/DriverGapResponse.cs",
+    "unity/AVSimulation/Assets/Scripts/EgoLaneSignal.cs",
+    "unity/AVSimulation/Assets/Scripts/TrackWaypointFollower.cs",
+    "unity/AVSimulation/Assets/Scripts/LeadVehicle.cs",
+    "unity/AVSimulation/Assets/Scripts/TrackConfig.cs",
+    "unity/AVSimulation/Assets/Scripts/TrackLoader.cs",
 )
 
 
@@ -125,7 +135,7 @@ def verify_qualification(raw, config, *, root=None, require_current_sources=True
         and recorded_identity != identity
         or set(recorded_identity.get("source_sha256", {})) not in (
             [set(MODEL_SOURCES)] if require_current_sources else
-            [set(MODEL_SOURCES), set(MODEL_SOURCES) - {
+            [set(MODEL_SOURCES), set(C23_MODEL_SOURCES), set(C23_MODEL_SOURCES) - {
                 "av_stack/exit_yield.py",
                 "unity/AVSimulation/Assets/Scripts/CarController.cs",
                 "unity/AVSimulation/Assets/Scripts/LaneTrafficTable.cs",

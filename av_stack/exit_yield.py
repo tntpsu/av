@@ -37,7 +37,7 @@ class ExitYieldRuntime:
                 (actor.get("idm_comfortable_decel_mps2", 3.0), expected.comfortable_decel_mps2),
                 (maximum, expected.max_accel_mps2),
             ]
-            if actor.get("travel_direction", "same") != "same" or any(
+            if actor.get("gap_response_mode", "off") != "off" or actor.get("travel_direction", "same") != "same" or any(
                 not math.isclose(float(a), float(b)) for a, b in pairs
             ):
                 self.unsupported_model_lanes.add(lane)

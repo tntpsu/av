@@ -2602,6 +2602,8 @@ class VehicleState(BaseModel):
     gtLaneFollowerGapM: list[float] = []
     gtLaneFollowerSpeedMps: list[float] = []
     # T-TRAFFIC-REACTIVE-ACTORS (2026-11-15): per traffic actor — reaction (0 scripted / 1 idm), speed, desired speed, IDM accel, leader bumper gap (-1 none), leader kind (0/1 actor/2 ego)
+    trafficDriverResponseObservationJson: str = ""
+    trafficDriverResponseAuditJson: str = ""
     trafficActorReaction: list[float] = []
     trafficActorSpeedMps: list[float] = []
     trafficActorDesiredSpeedMps: list[float] = []

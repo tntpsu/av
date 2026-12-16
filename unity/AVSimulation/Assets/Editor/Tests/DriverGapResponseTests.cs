@@ -1,0 +1,170 @@
+using System;
+using NUnit.Framework;
+using UnityEngine;
+
+public class DriverGapResponseTests
+{
+    private static DriverGapResponse Response(DriverGapResponse.Mode mode) => new DriverGapResponse(mode,1.5,.75,1,2,75);
+
+    [TestCase(DriverGapResponse.Mode.Open, 30, 1)]
+    [TestCase(DriverGapResponse.Mode.Open, -30, -1)]
+    [TestCase(DriverGapResponse.Mode.Hold, 30, 0)]
+    [TestCase(DriverGapResponse.Mode.Hold, -30, 0)]
+    [TestCase(DriverGapResponse.Mode.Close, 30, -1)]
+    [TestCase(DriverGapResponse.Mode.Close, -30, 1)]
+    public void ObservableIndicationPrecedesBoundedPreferenceAndActualMotion(DriverGapResponse.Mode mode,double gap,int sign)
+    {
+        var r=Response(mode);
+        for(int i=0;i<200;i++) {r.Observe(false,-1,2,true,gap); Assert.AreEqual(9,r.Step(9,.02));}
+        r.Observe(true,2,2,true,gap);
+        double lastRate=0,oldOffset=0;float v=9;double station=0;
+        for(int i=0;i<500;i++)
+        {
+            float desired=r.Step(9,.02);
+            if(i<37) Assert.AreEqual(9,desired);
+            Assert.LessOrEqual(Math.Abs(r.OffsetMps),1.5+1e-9);
+            Assert.LessOrEqual(Math.Abs(r.OffsetRateMps2),1+1e-9);
+            Assert.LessOrEqual(Math.Abs(r.OffsetRateMps2-lastRate)/.02,2+1e-9);
+            Assert.LessOrEqual(Math.Abs(r.OffsetMps-oldOffset)/.02,1+1e-9);
+            float acc=TrackWaypointFollower.IdmAcceleration(v,desired,1e6f,0,1.5f,2,2,3);
+            v=Mathf.Max(0,v+acc*.02f);station+=v*.02;
+            double excessBound=.1+10.5*(Math.Pow(1+1.0/2,.25)-1);
+            Assert.LessOrEqual(v-desired,excessBound);
+            lastRate=r.OffsetRateMps2;oldOffset=r.OffsetMps;
+        }
+        Assert.AreEqual(1.5*sign,r.OffsetMps,1e-9);
+        Assert.AreEqual(90,station,sign==0 ? .001 : 20);
+        if(sign!=0) Assert.Greater(sign*(station-90),0);
+    }
+
+    [Test]
+    public void RoleDoesNotReverseWhenActorPassesEgo()
+    {
+        var r=Response(DriverGapResponse.Mode.Open);r.Observe(true,2,2,true,-1);
+        for(int i=0;i<500;i++) {r.Observe(true,2,2,true,20);r.Step(9,.02);}
+        Assert.AreEqual(-1,r.Role);Assert.AreEqual(-1.5,r.OffsetMps,1e-9);
+    }
+
+    [TestCase(0.2)] [TestCase(1.4)] [TestCase(5.0)]
+    public void CancellationKeepsRateAndJerkBoundsThroughTheReturn(double cancelAt)
+    {
+        var r=Response(DriverGapResponse.Mode.Open);r.Observe(true,2,2,true,30);
+        double lastRate=0,oldOffset=0;
+        for(int i=0;i<1000;i++)
+        {
+            if(i*.02>=cancelAt) r.Observe(false,-1,2,true,30);
+            r.Step(9,.02);
+            Assert.LessOrEqual(Math.Abs(r.OffsetRateMps2-lastRate)/.02,2+1e-8);
+            Assert.LessOrEqual(Math.Abs(r.OffsetMps-oldOffset)/.02,1+1e-8);
+            lastRate=r.OffsetRateMps2;oldOffset=r.OffsetMps;
+        }
+        Assert.AreEqual(0,r.OffsetMps,1e-9);Assert.AreEqual(0,r.Phase);
+    }
+
+    [TestCase(false,2,2,true,30)] [TestCase(true,1,2,true,30)]
+    [TestCase(true,2,2,false,30)] [TestCase(true,2,2,true,76)]
+    public void UnobservedOrOutOfScopeIndicationsDoNotTrigger(bool on,int target,int lane,bool adjacent,double gap)
+    {
+        var r=Response(DriverGapResponse.Mode.Open);r.Observe(on,target,lane,adjacent,gap);
+        for(int i=0;i<500;i++) Assert.AreEqual(9,r.Step(9,.02));
+    }
+
+    [Test]
+    public void DisabledResponsePreservesEveryInputFloatExactly()
+    {
+        var r=new DriverGapResponse(DriverGapResponse.Mode.Off,0,0,0,0,0);
+        foreach(float input in new[]{0f,-0f,1.234567f,9f,25f})
+        {r.Observe(true,2,2,true,30);Assert.AreEqual(BitConverter.GetBytes(input),BitConverter.GetBytes(r.Step(input,.02)));}
+    }
+
+    [Test]
+    public void OpeningNeverOverridesEmergencyFollowing()
+    {
+        var r=Response(DriverGapResponse.Mode.Open);r.Observe(true,2,2,true,30);
+        float desired=9;for(int i=0;i<500;i++) desired=r.Step(9,.02);
+        Assert.Greater(desired,9);
+        Assert.AreEqual(-12,TrackWaypointFollower.IdmAcceleration(9,desired,.5f,9,1.5f,2,2,3));
+    }
+
+    [TestCase(0,0,1,2,75)] [TestCase(1,-1,1,2,75)] [TestCase(1,0,0,2,75)]
+    [TestCase(1,0,1,0,75)] [TestCase(1,0,1,2,0)] [TestCase(double.NaN,0,1,2,75)]
+    public void InvalidEnabledBoundsFail(double delta,double delay,double rate,double jerk,double range)
+    {Assert.Throws<ArgumentException>(()=>new DriverGapResponse(DriverGapResponse.Mode.Open,delta,delay,rate,jerk,range));}
+
+    [Test]
+    public void FlatYamlSettingsAndFollowingRootKeysSurviveNativeParser()
+    {
+        var cfg=TrackLoader.LoadFromText("name: response\nlanes: 3\ntraffic_actors:\n  - enabled: true\n    reaction: idm\n    lane: 2\n    gap_response_mode: close\n    gap_response_delta_speed_mps: 1.5\n    gap_response_delay_s: 0.75\n    gap_response_rate_mps2: 1\n    gap_response_jerk_mps3: 2\n    gap_response_range_m: 75\ndriver_signal_probe_lane: 2\ndriver_signal_probe_station_m: 400\nsegments:\n  - type: straight\n    length: 2000\n");
+        Assert.AreEqual(1,cfg.trafficActors.Count);Assert.AreEqual("close",cfg.trafficActors[0].gapResponseMode);
+        Assert.AreEqual(1.5f,cfg.trafficActors[0].gapResponseDeltaSpeedMps);Assert.AreEqual(.75f,cfg.trafficActors[0].gapResponseDelayS);
+        Assert.AreEqual(1,cfg.trafficActors[0].gapResponseRateMps2);Assert.AreEqual(2,cfg.trafficActors[0].gapResponseJerkMps3);
+        Assert.AreEqual(75,cfg.trafficActors[0].gapResponseRangeM);Assert.AreEqual(2,cfg.driverSignalProbeLane);
+        Assert.AreEqual(400,cfg.driverSignalProbeStationM);Assert.AreEqual(2000,cfg.segments[0].length);
+    }
+
+    [Test]
+    public void SignalRendersOnlyTheIndicatedSideWithoutAddingPhysicsObjects()
+    {
+        var ego=new GameObject("signal-test");
+        try
+        {
+            var s=new EgoLaneSignal(ego.transform);s.Set(2,1);
+            Assert.AreEqual(4,ego.GetComponentsInChildren<MeshRenderer>(true).Length);
+            Assert.AreEqual(0,ego.GetComponentsInChildren<Collider>(true).Length);
+            Assert.AreEqual(0,ego.GetComponentsInChildren<Rigidbody>(true).Length);
+            foreach(var r in ego.GetComponentsInChildren<MeshRenderer>(true)) if(r.gameObject.activeSelf) Assert.Greater(r.transform.localPosition.x,0);
+            s.Step(.5);Assert.IsFalse(s.Lit);s.Step(.5);Assert.IsTrue(s.Lit);
+            s.Set(-1,0);Assert.AreEqual(-1,s.TargetLane);
+            foreach(var r in ego.GetComponentsInChildren<MeshRenderer>(true)) Assert.IsFalse(r.gameObject.activeSelf);
+        }
+        finally {UnityEngine.Object.DestroyImmediate(ego);}
+    }
+
+    [Test]
+    public void LegacyCommandsCannotAccidentallySignalLaneZero()
+    {
+        var command=JsonUtility.FromJson<ControlCommand>("{\"target_lane_index\":2,\"throttle\":0.1}");
+        Assert.AreEqual(0,command.indicator_schema);
+    }
+    [TestCase("scripted","same","constant",1)]
+    [TestCase("idm","opposite","constant",1)]
+    [TestCase("idm","same","hard_brake",1)]
+    [TestCase("idm","same","constant",12)]
+    public void UnsupportedWorldDynamicsAreRejectedAtActualActorInitialization(string reaction,string direction,string profile,float rate)
+    {
+        var go=new GameObject("invalid-response-test");
+        try
+        {
+            var actor=go.AddComponent<LeadVehicle>();
+            typeof(LeadVehicle).GetMethod("Awake",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(actor,null);
+            typeof(TrackWaypointFollower).GetMethod("Awake",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(go.GetComponent<TrackWaypointFollower>(),null);
+            var cfg=new LeadVehicleConfig {gapResponseMode="open",gapResponseDeltaSpeedMps=1.5f,
+                gapResponseDelayS=.75f,gapResponseRateMps2=rate,gapResponseJerkMps3=2,gapResponseRangeM=75,
+                reaction=reaction,travelDirection=direction,speedProfileType=profile};
+            Assert.Throws<ArgumentException>(()=>actor.Initialise(cfg,new System.Collections.Generic.List<Vector3>{Vector3.zero,Vector3.forward*100},
+                new System.Collections.Generic.List<float>{0,100},false));
+        }
+        finally {UnityEngine.Object.DestroyImmediate(go);}
+    }
+
+    [TestCase("open")] [TestCase("hold")] [TestCase("close")]
+    public void ExperimentalResponseRoadCannotEnableLaneChangesBeforePredictionQualification(string mode)
+    {
+        var rgObject=new GameObject("invalid-response-road");var bridgeObject=new GameObject("bridge-test");var gtObject=new GameObject("gt-test");
+        try
+        {
+            var rg=rgObject.AddComponent<RoadGenerator>();rg.generateOnStart=false;
+            var cfg=new TrackConfig {laneChangePermitted=true};
+            cfg.trafficActors.Add(new LeadVehicleConfig {enabled=true,gapResponseMode=mode});
+            typeof(RoadGenerator).GetField("activeTrackConfig",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).SetValue(rg,cfg);
+            var bridge=bridgeObject.AddComponent<AVBridge>();
+            bridge.groundTruthReporter=gtObject.AddComponent<GroundTruthReporter>();
+            var ex=Assert.Throws<System.Reflection.TargetInvocationException>(()=>typeof(AVBridge).GetMethod("SpawnLeadVehicle",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(bridge,null));
+            Assert.IsInstanceOf<ArgumentException>(ex.InnerException);
+            StringAssert.Contains("lane changes disabled",ex.InnerException.Message);
+            Assert.AreEqual(0,bridge.trafficActors.Count);
+        }
+        finally {UnityEngine.Object.DestroyImmediate(bridgeObject);UnityEngine.Object.DestroyImmediate(rgObject);UnityEngine.Object.DestroyImmediate(gtObject);}
+    }
+
+}
